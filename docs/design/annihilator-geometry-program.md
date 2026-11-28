@@ -76,7 +76,8 @@ statement 8), with predictions written before the run:
 - 36 signed two-term directions w give nullity 4 with kernel inside K8 = ker L_y0, constant along y0 + s w; they span six
   planes in three orthogonal pairs, and E_k = 2 P_k - P_K8 anticommute, square to P_K8 and are traceless: Cl(3,0) on K8.
 - Lossless bridges: for every ordered pair of the six planes, including the orthogonal pairs, the w with L_w A inside B
-  form a space of dimension 14 (from the first pair) or 8, and a generic such w maps A onto B with rank 4 and a Gram
+  form a space whose dimension follows the source plane A: 14 when A is plane 0 or 1 (the E_1 pair), 8 when A is one of
+  planes 2 to 5. A generic such w maps A onto B with rank 4 and a Gram
   equal to a scalar multiple of A's: an isometry up to scale. Hypothesis to settle: whether every bridge in the space is
   isometric, and whether a bridge restricts to a Clifford generator.
 - Inverse synthesis: each of the six planes is realizable (a generic element of A(K) has kernel exactly K); a fixed
