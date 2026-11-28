@@ -93,18 +93,20 @@ x^2 - 2 re(x) x + B(x, x) = 0.
 ## Machine proofs
 
 gororoba-math `lean/GororobaMath/CayleyDickson/ScalarMutation.lean` (sha256
-`e08bd94dd0c0986e30c4413428d24a8a2009c4ac57016a68fce7e4e3007b9a9c` at commit
-`7b76e6c6bd43a0036d984cdd37cf389c37562fe0`, pull request 160) proves statements 1 to 4 at every level k of the tower, with
-`Tower.mutMul t x y = (1 + t) • (x * y) + (1 - t) • (y * x)`, twice the product above. Its build is warning-free
-(Lean 4.35.0) and `sh ci/check.sh` passes, the kernel replay included. The commit is the pull request's head; the
-citation moves to the merge commit once the pull request lands.
+`7539050c357e848f6cea1841e9d70f7e361cae7d0301a4897a82e7ce6251033c` at commit
+`04a9584ce3c0dcceb9d10c613309c962b35b6f2a`, pull request 160) proves the identities behind statements 1 to 4 at every
+level k of the tower, with `Tower.mutMul t x y = (1 + t) • (x * y) + (1 - t) • (y * x)`, twice the product above:
+statements 1, 2 and 4 as stated, and statement 3 as the entrywise compression identity, from which the commutant and
+Lie-closure consequences follow by linear algebra. Its build is warning-free (Lean 4.35.0) and `sh ci/check.sh` passes
+at that commit, the kernel replay of 104 modules included. The commit is the pull request's head; the citation moves to
+the merge commit once the pull request lands.
 
 | Statement | Lean theorem | Hypotheses |
 | --- | --- | --- |
 | 1 | `Tower.mutMul_eq_zero_iff` (left kernels; the right kernels are the same theorem with the factors exchanged) | ordered domain (the integers included), t != 0 |
 | 2 | `Tower.mutMul_eq_zero_iff_mul_scaleRe_inv`, with `Tower.scaleRe s` the scaling D_s | field, 2 != 0, t != 0, x pure |
 | 3 | `Tower.dot_mutMul_of_re_eq_zero`: B(v, w *_t z) = t B(v, w z) for pure v, w, z | every commutative ring with the identity as star |
-| 4 | `Tower.sq_eq_sq_of_mutMul_equiv` (a linear isomorphism from B_s to B_t forces s^2 = t^2), `Tower.star_mutMul` (conjugation reverses t), `Tower.sum_dot_mutMul_e_self` (the Gram trace (2 + (2^k - 2) t^2) B(u, u) of a pure u, 2 + 30 t^2 at k = 5 for a unit) | field with 2 != 0 and 2^k - 2 != 0, k >= 2, for the isomorphism theorem (F_p included when p divides neither 2 nor 2^k - 2); the traces over every commutative ring |
+| 4 | `Tower.exists_mutMul_equiv_iff` (B_s and B_t are isomorphic exactly when s^2 = t^2, through the identity or `Tower.conjEquiv`), `Tower.sq_eq_sq_of_mutMul_equiv` (its necessity half), `Tower.star_mutMul` (conjugation reverses t), `Tower.sum_dot_mutMul_e_self` (the Gram trace (2 + (2^k - 2) t^2) B(u, u) of a pure u, 2 + 30 t^2 at k = 5 for a unit) | field with 2 != 0 and 2^k - 2 != 0, k >= 2, for the isomorphism theorem (F_p included when p divides neither 2 nor 2^k - 2); the traces over every commutative ring |
 
 The Lean statements are general; this record holds their level-5 instances and the computations the proofs do not
 cover: the unit Gram spectra, the commutant dimensions, the complex instances over Q(i) and the kernels modulo p.
@@ -141,7 +143,10 @@ mod-p nullities of x_q (A5-689). Within {B_t}, the real annihilator geometry and
    types and Lie closures are therefore invariants of {B_t}, not of the real annihilator geometry. The unit Gram traces
    of <>_Q are 2 + sum_k d_k^2 - d_i^2 (32, 776/25 and 824/25 at e_1, e_2, e_3 for Q). An isomorphism fixes 1 and the
    quadratic relation, so it is orthogonal, and it carries the constant trace function 2 + 30 t^2 of B_t on the unit
-   sphere to that of the image; a nonconstant function rules out every B_t.
+   sphere to that of the image; a nonconstant function rules out every B_t. A review round proposed the wider family
+   (a + u) o (b + v) = ab - g(u, v) + a v + b u + P(uv + B(u, v)), with P of definite symmetric part and g a positive
+   form that vanishes on the zero pairs (statement 7 supplies such g beyond B); the same pairing argument covers it
+   (hypothesis: no instance is computed here).
 6. **The skew-twist condition admits only scalars** (`twist_nullity_mod_p`; M11). The linear maps T of the pure
    subspace with T A_(e_i) skew for B for all 31 imaginary units, A_u v the pure part of uv, form a space of nullity 1
    modulo 32009, which bounds the rational nullity above; the scalars solve it, so the space is the scalars. That
