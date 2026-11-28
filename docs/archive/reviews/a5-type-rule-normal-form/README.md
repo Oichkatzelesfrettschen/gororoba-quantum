@@ -31,4 +31,15 @@ checks there.
 
 ## Advisor
 
-The Advisor reviews last, on the findings above and the fix commit.
+The Advisor reviewed before the round and last, on the findings above and the fix commit a9dc30f4d. Its findings and
+their resolution in the commit after it:
+
+| Finding | Resolution |
+|---|---|
+| The J_k identities were checked on Singular's syzygy frame and the determinant on the explicit frame, with nothing tying the two | `upper_bound` checks L_y J_k F = 0 and the 31 identities on the explicit frame |
+| A5-682 said H at every dim A = 4 point, while (0, a) had only its commutant dimension | `zero_half_type` runs the trace-form test there: commutant 4, traceless rank 3, negative definite |
+| The review record had no inbound link | the transition README links it under "Reviews" |
+| The `upper_bound` checks reproduce a reviewer computation and were not predicted | the README Predictions say so |
+| The frame docstring named the red team, a reviewer breadcrumb in source | removed; the README and this record carry the credit |
+| Only the perturbed-frame mutant covered the upper bound | the control with the identity in place of J_k keeps a 4-dimensional centralizer |
+| The commutant-module syzygies needed the Z -> P Z bridge (also Codex) | statement 24 states it |

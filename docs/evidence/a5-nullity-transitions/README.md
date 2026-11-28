@@ -251,12 +251,12 @@ Each statement has a `require` in the script's `validate`; the name of the recor
     the compression of phi w. A point with a zero half and dim A > 0 is (a, 0) or (0, b) with a or b a sedenion zero
     divisor; by Proposition 12.1 such a zero divisor has orthogonal imaginary halves of equal norm, and G_2 acts
     transitively on orthonormal pairs of imaginary octonions, so with scaling each case is one orbit: alpha = 0 is the
-    point (a, 0) with a = (t, kt), and the record computes (0, a) exactly (kernel 8, dim A 4, commutant 4, J_k
-    commuting).
+    point (a, 0) with a = (t, kt), and the record computes (0, a) exactly (kernel 8, dim A 4, J_k commuting, and a
+    commutant of dimension 4 whose traceless trace form is negative definite, so H).
     - **A frame for every alpha** (`upper_bound`). An explicit 32 x 8 frame F over Q[a0, a1, a2, a3], first found by
       the agy Neon red team of the change, satisfies L_y F = 0, and det(F^T F) = 256 D(alpha)^2 with
       D = |alpha - k|^2 |alpha + k|^2, which vanishes only at alpha = +-k (Case 2). F therefore spans the kernel at
-      every Case-1 alpha. J_k is skew, squares to -I, and the Singular syzygies satisfy L_y J_k F = 0 and
+      every Case-1 alpha. J_k is skew, squares to -I, and both F and the Singular syzygies satisfy L_y J_k F = 0 and
       F^T L_w J_k F + (J_k F)^T L_w F = 0 for all 31 imaginary units w as polynomial identities; with J_k F = F M and
       G = F^T F, these give M^T G = -G M and so [G^-1 F^T L_w F, M] = 0. J_k lies in the commutant at every Case-1
       alpha. The mutant +L_k on the complement fails at 16 of the 31 units.
@@ -265,8 +265,8 @@ Each statement has a `require` in the script's `validate`; the name of the recor
       C_8^2 + I = diag(0, 4 (a1^2 + a2^2) / D) I_4. Off the plane a commuting X commutes with that projector, so
       X = diag(P, S), and P commutes with the constant blocks J_0 of C_16 and A_8 of C_8, whose commutant has dimension
       4. The upper-right blocks satisfy det U_5 = (a1^2 + a2^2)^2 and U_6 = (J_k on K_1) U_5, so [C_5, X] = 0 fixes S
-      from P and [C_6, X] = 0 makes P commute with J_k on K_1, whose centralizer there has dimension 2. The commutant
-      is exactly C = <I, J_k> at every Case-1 alpha off <1, k>.
+      from P and [C_6, X] = 0 makes P commute with J_k on K_1, whose centralizer there has dimension 2 (with the identity in place of J_k the
+      control keeps dimension 4). The commutant is exactly C = <I, J_k> at every Case-1 alpha off <1, k>.
     - **Exactly H on the plane.** On alpha = a0 + a3 k a constant frame with Gram matrix 2 I spans the kernel, so every
       compression, and with it the commutant, is the same at every point of the plane other than +-k. The commutant
       there has dimension 4, and the trace form on its traceless part (dimension 3) is negative definite, so it is H.
@@ -337,13 +337,15 @@ run. The fifth round, in `type-rule-normal-form.json`, was committed and pushed 
 P35 (dim A = 2 generically, 4 on <1, k>) and P37 (commutant 2 generically, 4 on <1, k>) held. P36 failed: none of the 64 members
 of its named family (signed slot diagonals of L_q or R_q, q = i, j, with a sign on H^perp) commutes with the pencil
 at alpha = 2 + 3k (`p36_family_commuting_at_2+3k`), and the record proves the 4-dimensional commutant on the plane
-from a constant frame instead. A session probe outside the record searched signed slot permutations of L_q R_r and
+from a constant frame instead. The `upper_bound` checks were not predicted: they reproduce a computation of the agy
+Neon red team of the change, run after its report. A session probe outside the record searched signed slot permutations of L_q R_r and
 found operators that commute everywhere but restrict to +-J_k on the kernel.
 
 ## Reviews
 
 The certificate change has its own [review record](../../archive/reviews/a5-pencil-certificates/README.md), and so
-does the [types-and-loci change](../../archive/reviews/a5-pencil-types-loci/README.md). Two
+does the [types-and-loci change](../../archive/reviews/a5-pencil-types-loci/README.md), and so does the
+[type-rule change](../../archive/reviews/a5-type-rule-normal-form/README.md). Two
 red-team reports ([review record](../../archive/reviews/a5-outside-transition-report/README.md), "Red team") supplied the
 tangent-cone derivation of statement 6, the involution formula of statement 8 and the test that separates the
 quaternions from the other algebras of dimension 4.

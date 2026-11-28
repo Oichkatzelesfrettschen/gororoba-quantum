@@ -174,9 +174,12 @@
   "c8_c16_block_diagonal": true,
   "c8_square_plus_one": true,
   "centralizer_of_jk_in_it": 2,
+  "centralizer_with_identity_control": 4,
   "commutant_of_j0_a8": 4,
   "det_u5_is_norm_squared": true,
   "frame_in_kernel": true,
+  "frame_j_commutes_with_all_31": true,
+  "frame_j_in_kernel": true,
   "gram_det_is_256_d_squared": true,
   "jk1_squares_to_minus_one": true,
   "jk_block_diagonal": true,
@@ -187,5 +190,10 @@
   "plane_trace_form_negative_definite": true,
   "plane_traceless_rank": 3,
   "u6_is_jk_u5": true
+ },
+ "zero_half_type": {
+  "commutant": 4,
+  "negative_definite": true,
+  "traceless_rank": 3
  }
 }

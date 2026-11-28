@@ -368,8 +368,8 @@ FRAME_ENTRIES: tuple[tuple[int, int, int, tuple[int, int, int, int]], ...] = (
     (31, 7, 1, (0, 1, 0, 0)),
 )
 """A 32 x 8 frame of ker L_y over Q[a0, a1, a2, a3]: (row, column, sign, exponent of a0..a3) per entry. Its first four
-columns are constant (the Omega x Omega part) and its last four linear in alpha. Found by the agy Neon red team of the
-change from the Singular syzygies; the record checks it rather than trusting its origin."""
+columns are constant (the Omega x Omega part) and its last four linear in alpha. The record checks it rather than
+trusting its origin."""
 PLANE_FRAME_ENTRIES: tuple[tuple[int, int, int], ...] = (
     (1, 1, -1),
     (2, 0, 1),
@@ -418,6 +418,34 @@ def commutant_basis(matrices: list[Any], size: int) -> list[Any]:
     return [sp.Matrix(size, size, [int(space[r, n]) for r in range(size * size)]) for n in range(nullity)]
 
 
+def is_quaternion(forms: list[Any]) -> dict[str, Any]:
+    """Commutant dimension of a list of 8 x 8 forms and whether the trace form on its traceless part is negative
+    definite of rank 3, which makes a 4-dimensional commutant H."""
+    basis = commutant_basis(forms, 8)
+    pure: list[Any] = []
+    for m in basis:
+        candidate = m - (m.trace() / 8) * sp.eye(8)
+        if sp.Matrix([list(x) for x in [*pure, candidate]]).rank() > len(pure):
+            pure.append(candidate)
+    gram_trace = sp.Matrix(len(pure), len(pure), lambda i, j: (pure[i] * pure[j]).trace())
+    return {
+        "commutant": len(basis),
+        "traceless_rank": len(pure),
+        "negative_definite": all((-1) ** (n + 1) * gram_trace[: n + 1, : n + 1].det() > 0 for n in range(len(pure))),
+    }
+
+
+def zero_half_quaternion(_: int) -> dict[str, Any]:
+    """The commutant at the point (0, a), a = (t, kt), from its integer kernel frame."""
+    y = [0] * 16 + [int(v) for v in point_y([0] * 8)[:16]]
+    frame = sp.Matrix(integer_frame(y).tolist())
+    inverse = (frame.T * frame).inv()
+    forms = [
+        inverse * frame.T * sp.Matrix(certificates.left(32, TABLE32, {w: 1}).tolist()) * frame for w in range(1, 32)
+    ]
+    return is_quaternion(forms)
+
+
 def upper_bound_item(perturb: int) -> dict[str, Any]:
     """The exact commutant at every Case-1 alpha from an explicit frame; perturb != 0 is the self-test mutant, which
     adds perturb * a1 to one frame entry."""
@@ -440,6 +468,16 @@ def upper_bound_item(perturb: int) -> dict[str, Any]:
 
     units = {w: compression(certificates.left(32, TABLE32, {w: 1}).tolist()) for w in (5, 6, 8, 16)}
     jk = compression(j_operator(-1).tolist())
+    j_full = sp.Matrix(j_operator(-1).tolist())
+    jf = j_full * frame
+    out["frame_j_in_kernel"] = zero(ly * jf)
+    out["frame_j_commutes_with_all_31"] = all(
+        zero(
+            frame.T * sp.Matrix(certificates.left(32, TABLE32, {w: 1}).tolist()) * jf
+            + jf.T * sp.Matrix(certificates.left(32, TABLE32, {w: 1}).tolist()) * frame
+        )
+        for w in range(1, 32)
+    )
     c5, c6, c8, c16 = units[5], units[6], units[8], units[16]
     j0, a8, jk1 = c16[:4, :4], c8[:4, :4], jk[:4, :4]
     u5, u6 = c5[:4, 4:], c6[:4, 4:]
@@ -447,6 +485,7 @@ def upper_bound_item(perturb: int) -> dict[str, Any]:
     eye4 = sp.eye(4)
     quaternion = commutant_basis([j0, a8], 4)
     centralizer = commutant_basis([j0, a8, jk1], 4)
+    out["centralizer_with_identity_control"] = len(commutant_basis([j0, a8, eye4], 4))
     out.update(
         {
             "c8_c16_block_diagonal": all(zero(m[:4, 4:]) and zero(m[4:, :4]) for m in (c8, c16)),
@@ -466,18 +505,10 @@ def upper_bound_item(perturb: int) -> dict[str, Any]:
     out["plane_frame_in_kernel"] = zero(ly_plane * plane)
     out["plane_gram_is_2i"] = plane.T * plane == 2 * sp.eye(8)
     forms = [(plane.T * sp.Matrix(certificates.left(32, TABLE32, {w: 1}).tolist()) * plane) / 2 for w in range(1, 32)]
-    basis = commutant_basis(forms, 8)
-    pure: list[Any] = []
-    for m in basis:
-        candidate = m - (m.trace() / 8) * sp.eye(8)
-        if sp.Matrix([list(x) for x in [*pure, candidate]]).rank() > len(pure):
-            pure.append(candidate)
-    gram_trace = sp.Matrix(len(pure), len(pure), lambda i, j: (pure[i] * pure[j]).trace())
-    out["plane_commutant"] = len(basis)
-    out["plane_trace_form_negative_definite"] = all(
-        (-1) ** (n + 1) * gram_trace[: n + 1, : n + 1].det() > 0 for n in range(gram_trace.shape[0])
-    )
-    out["plane_traceless_rank"] = len(pure)
+    plane_type = is_quaternion(forms)
+    out["plane_commutant"] = plane_type["commutant"]
+    out["plane_traceless_rank"] = plane_type["traceless_rank"]
+    out["plane_trace_form_negative_definite"] = plane_type["negative_definite"]
     return out
 
 
@@ -501,6 +532,7 @@ def build_result() -> dict[str, Any]:
         "p36_family_commuting_at_2+3k": sum(row["commutes"] for row in family),
         "p36_family_size": len(FAMILY),
         "upper_bound": upper,
+        "zero_half_type": zero_half_quaternion(0),
         "prediction_held": predictions,
         "kernel": kernel,
         "commutant": commutant,
@@ -546,6 +578,9 @@ def validate(result: dict[str, Any]) -> None:
     ):
         require(upper[key] is True, f"upper bound: {key}")
     require(upper["commutant_of_j0_a8"] == 4 and upper["centralizer_of_jk_in_it"] == 2, "upper bound: H, then C")
+    require(upper["centralizer_with_identity_control"] == 4, "control: the identity in place of J_k leaves H")
+    zero_half = result["zero_half_type"]
+    require(zero_half == {"commutant": 4, "traceless_rank": 3, "negative_definite": True}, "(0, a): commutant H")
     require(upper["plane_commutant"] == 4 and upper["plane_traceless_rank"] == 3, "plane commutant: H, dimension 4")
     require(np.array_equal(j.T, -j), "J_k is skew")
     require(
