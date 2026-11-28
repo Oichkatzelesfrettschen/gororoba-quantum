@@ -40,3 +40,10 @@ The `tests (scripts)` check failed at `a1e204e06` in
 A first regeneration under a narrower interpreter rewrote eight roles to the fallback summary. `70100adc8` keeps a
 retained role whenever the interpreter cannot observe the distribution
 (`test_regeneration_under_a_narrower_interpreter_keeps_the_retained_role`).
+
+## Hosted Codex round (head `e7827778c`)
+
+| Thread | Disposition |
+|---|---|
+| Serial native and fractional compiles (`scripts/iqm_native_compile.py:124`) | Fixed in `e5e0a9df3`: one pool item per circuit through `parallel.ordered_map`; the fractional comparison keeps both arms of a circuit in one item for the shared placement |
+| QRNG sources missing from the DD and resilience reports (`scripts/ibm_dd_compare.py:209`) | Fixed in `0b2d88b8f`: both reports write `seed_source` with a `qrng_seeds.seed_record` entry per seed flag |
