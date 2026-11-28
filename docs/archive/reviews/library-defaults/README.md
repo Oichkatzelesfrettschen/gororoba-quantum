@@ -10,7 +10,7 @@ Each finding was read against the source at the fix head.
 
 | Finding | Disposition | Mechanism and check |
 |---|---|---|
-| 1. The lock cannot recreate the environment | Fixed in `5fbdefa1f`, refreshed in `8571535fe` | the lock holds requirement lines only, from `uv pip freeze` with diagnostics off stdout; every body line matches a requirement pattern |
+| 1. The lock cannot recreate the environment | Fixed in `5fbdefa1f`, refreshed in `8571535fe` and the lock commit after it | the lock holds requirement lines only, from `uv pip freeze` with diagnostics off stdout. A dry-run resolve into a fresh CPython 3.14 venv first failed: gq-max holds iqm-pulla 16.0.0, whose IQM requirements conflict with the iqm-client 34.0.3 set (`uv pip check`, four incompatibilities). The lock leaves iqm-pulla out and says why in its header; `uv pip install --dry-run -r docs/notes/gq-max.lock.txt` then resolves (exit 0) |
 | 2. Collection routed through the submission wrapper | Fixed in `604c7aa52` | collection runs `live_run.py --collect RUN_DIR` on the pinned interpreter |
 | 3. The live map test can skip an installed pyoctonion | Fixed in `1f2923566` | each distribution has its own import gate and table builder; pytest and pytest-xdist are in the lock |
 | 4. The map note overstates the live test | Fixed in `999466a2c` | an Evidence column names the live test, the retained table or the sampled record per row; hyprat and SageMath rows added, the SageMath row with the e3, e5, e6 sign flip |
