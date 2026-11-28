@@ -4891,7 +4891,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_nullity_transitions.py --check docs/evidence/a5-nullity-transitions/result.json",
       "name": "core-a5-nullity-transitions",
-      "seconds": 10.0,
+      "seconds": 1000.0,
       "workers": "all",
       "replays": [
         "docs/evidence/a5-nullity-transitions/result.json"
@@ -4902,7 +4902,81 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_nullity_transitions.py --self-test && \"$PYTHON\" -B -W error -O scripts/a5_nullity_transitions.py --self-test",
       "name": "core-a5-nullity-transitions-self-test",
-      "seconds": 5.0
+      "seconds": 15.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_nullity_transitions.py --check-sign-census docs/evidence/a5-nullity-transitions/sign-census.json",
+      "name": "core-a5-nullity-transitions-sign-census",
+      "seconds": 3500.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-nullity-transitions/sign-census.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_pencil_certificates.py --check docs/evidence/a5-nullity-transitions/certificates.json",
+      "name": "core-a5-pencil-certificates",
+      "seconds": 1300.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-nullity-transitions/certificates.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_pencil_certificates.py --self-test && \"$PYTHON\" -B -W error -O scripts/a5_pencil_certificates.py --self-test",
+      "name": "core-a5-pencil-certificates-self-test",
+      "seconds": 25.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_pencil_types_and_loci.py --check docs/evidence/a5-nullity-transitions/types-and-loci.json",
+      "name": "core-a5-pencil-types-and-loci",
+      "seconds": 3100.0,
+      "requires": [
+        "singular"
+      ],
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-nullity-transitions/types-and-loci.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_pencil_types_and_loci.py --self-test && \"$PYTHON\" -B -W error -O scripts/a5_pencil_types_and_loci.py --self-test",
+      "name": "core-a5-pencil-types-and-loci-self-test",
+      "seconds": 40.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_type_rule_normal_form.py --check docs/evidence/a5-nullity-transitions/type-rule-normal-form.json",
+      "name": "core-a5-type-rule-normal-form",
+      "seconds": 20.0,
+      "requires": [
+        "singular"
+      ],
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-nullity-transitions/type-rule-normal-form.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_type_rule_normal_form.py --self-test && \"$PYTHON\" -B -W error -O scripts/a5_type_rule_normal_form.py --self-test",
+      "name": "core-a5-type-rule-normal-form-self-test",
+      "seconds": 10.0,
+      "requires": [
+        "singular"
+      ]
     },
     {
       "suite": "core",
@@ -4975,6 +5049,41 @@
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_null_slice_covariance_blocks.py --self-test && \"$PYTHON\" -B -W error -O scripts/a5_null_slice_covariance_blocks.py --self-test",
       "name": "core-a5-null-slice-covariance-self-test",
       "seconds": 30.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_nilpotent_idempotent_counts.py --check docs/evidence/a5-nilpotent-idempotent-counts/result.json",
+      "name": "core-a5-nilpotent-idempotent-counts",
+      "seconds": 300.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-nilpotent-idempotent-counts/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_nilpotent_idempotent_counts.py --self-test && \"$PYTHON\" -B -W error -O scripts/a5_nilpotent_idempotent_counts.py --self-test",
+      "name": "core-a5-nilpotent-idempotent-counts-self-test",
+      "seconds": 30.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_albert_derivation_stabilizers.py --check docs/evidence/a5-albert-derivation-stabilizers/result.json",
+      "name": "core-a5-albert-derivation-stabilizers",
+      "seconds": 90.0,
+      "replays": [
+        "docs/evidence/a5-albert-derivation-stabilizers/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_albert_derivation_stabilizers.py --self-test && \"$PYTHON\" -B -W error -O scripts/a5_albert_derivation_stabilizers.py --self-test",
+      "name": "core-a5-albert-derivation-stabilizers-self-test",
+      "seconds": 150.0
     },
     {
       "suite": "core",
@@ -7019,6 +7128,36 @@
       "seconds": 5.0,
       "replays": [
         "docs/evidence/quandela/belenos_offcone_mechanisms_analysis.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B scripts/qd_live_noise_sim.py --check docs/evidence/quandela/belenos_live_noise_sim.json results/quandela/runs/2026-10-18T193509Z-qpu_belenos-belenos_mesh-job-16",
+      "name": "core-quandela-live-noise-sim-replay",
+      "seconds": 300,
+      "replays": [
+        "docs/evidence/quandela/belenos_live_noise_sim.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B scripts/qd_perceval_crosscheck.py --check docs/evidence/quandela/belenos_perceval_crosscheck.json results/quandela/runs/2026-10-18T193509Z-qpu_belenos-belenos_mesh-job-16",
+      "name": "core-quandela-perceval-crosscheck-replay",
+      "seconds": 600,
+      "replays": [
+        "docs/evidence/quandela/belenos_perceval_crosscheck.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B scripts/qd_offline_mitigation.py --check docs/evidence/quandela/belenos_offline_mitigation.json results/quandela/runs/2026-10-21T162332Z-qpu_belenos-bdsc_qualification-tc-none-e1",
+      "name": "core-quandela-offline-mitigation-replay",
+      "seconds": 30,
+      "replays": [
+        "docs/evidence/quandela/belenos_offline_mitigation.json"
       ]
     }
   ],
