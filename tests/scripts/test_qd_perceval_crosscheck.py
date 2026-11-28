@@ -2,30 +2,18 @@
 
 from __future__ import annotations
 
-from pathlib import Path
+from typing import Any
 
+import numpy as np
 import pytest
 import qd_native_circuit as native
 import qd_perceval_crosscheck as xc
 
-ROOT = Path(__file__).resolve().parents[2]
-JOB16 = ROOT / "results/quandela/runs/2026-10-18T193509Z-qpu_belenos-belenos_mesh-job-16"
 
+def small_circuit() -> Any:
+    from perceval import BS, PS, Circuit
 
-def served() -> list[dict[str, object]]:
-    if not (JOB16 / "raw/result.json").exists():
-        pytest.skip("results/quandela job-16 is not checked out")
-    return xc.served_entries(JOB16)
-
-
-def test_our_mesh_unitary_equals_perceval_compute_unitary_on_two_served_meshes() -> None:
-    entries = served()
-    for index in (0, 2):
-        row = xc.served_unitary(entries[index])
-        if row["max_abs_difference"] > 1e-12 or row["unitarity_error_perceval"] > 1e-12:
-            raise AssertionError((index, row))
-        if (row["couplers"], row["phase_shifters"], row["mzi_cells"]) != (552, 574, 276):
-            raise AssertionError(row)
+    return Circuit(2).add(0, PS(0.3)).add(0, BS()).add(0, PS(1.1)).add(0, BS()).add(1, PS(2.0))
 
 
 def test_a_served_circuit_with_a_symbolic_expression_is_refused_not_evaluated() -> None:
@@ -37,18 +25,6 @@ def test_a_served_circuit_with_a_symbolic_expression_is_refused_not_evaluated() 
         text = str(serialize(Circuit(2).add(0, component)))
         with pytest.raises(native.NativeCircuitError, match="symbolic"):
             xc.native.circuit_from_text(text)
-
-
-def test_the_served_mesh_builds_without_a_perceval_deserializer(monkeypatch: pytest.MonkeyPatch) -> None:
-    import perceval.serialization as serialization
-
-    def forbidden(*args: object, **kwargs: object) -> None:
-        raise AssertionError("deserialize reached a served string")
-
-    monkeypatch.setattr(serialization, "deserialize", forbidden)
-    circuit = xc.served_circuit(served()[0])
-    if circuit.ncomponents() != 552 + 574:
-        raise AssertionError(circuit.ncomponents())
 
 
 def test_postselected_cz_success_equals_one_ninth_and_five_minus_four_m_over_nine() -> None:
@@ -73,46 +49,6 @@ def test_heralded_cz_succeeds_with_two_over_twenty_seven_at_unit_overlap() -> No
             raise AssertionError(rail_input)
 
 
-def test_optimizer_started_at_mesh_phases_reaches_fidelity_one() -> None:
-    result = xc.optimizer_check(served()[0])
-    if result["variable_phases"] != 574 or result["start_fidelity"] < 1 - 1e-9:
-        raise AssertionError(result)
-    if result["optimized_vs_target_fidelity"] < 1 - 1e-9:
-        raise AssertionError(result)
-
-
-def test_a_permuted_mesh_phases_lowers_the_start_fidelity() -> None:
-    entry = served()[0]
-    elements = xc.mesh_lib.decode(str(entry["computed_circuit"]))
-    arch = xc.mesh_lib.run_architecture(elements)
-    phases = xc.mesh_lib.mesh_phases(arch, elements)
-    swapped = list(phases)
-    swapped[100], swapped[101] = swapped[101], swapped[100]
-    circuit = xc.served_circuit(entry)
-    template, _ = xc.symbolic_template(circuit)
-    import numpy as np
-    from perceval.utils import Matrix
-
-    target = Matrix(np.array(circuit.compute_unitary()))
-    if xc.start_fidelity(template, swapped, target) > 1 - 1e-6:
-        raise AssertionError("a swap of two phases left the fidelity at one")
-
-
-def test_native_decomposition_reaches_a_dense_control_and_the_served_unitary_is_recorded() -> None:
-    control = xc.decompose(xc.fourier(8))
-    if control["status"] != "circuit" or control["max_abs_error"] > 1e-6:
-        raise AssertionError(control)
-    matrix = xc.served_matrix(served()[0])
-    plain = xc.decompose(matrix)
-    if plain["status"] != "none":
-        raise AssertionError(plain)
-    retry = xc.decompose(matrix, allow_error=True)
-    if retry["status"] != "circuit" or xc.error_class(retry["max_abs_error"]) != "below_1e-2":
-        raise AssertionError(retry)
-    if xc.decompose(matrix, allow_error=True) != retry:
-        raise AssertionError("the seeded retry did not repeat")
-
-
 def test_a_decomposition_leaves_the_python_generator_at_the_seeded_start_state() -> None:
     import random
 
@@ -126,3 +62,49 @@ def test_a_decomposition_leaves_the_python_generator_at_the_seeded_start_state()
 def test_the_decade_keeps_five_e_minus_sixteen_apart_from_five_e_minus_ten() -> None:
     if xc.decade(5.3e-16) == xc.decade(4.9e-10) or xc.decade(0.0) is not None:
         raise AssertionError((xc.decade(5.3e-16), xc.decade(4.9e-10)))
+
+
+def test_a_circuit_builds_from_its_text_without_a_perceval_deserializer(monkeypatch: pytest.MonkeyPatch) -> None:
+    import perceval.serialization as serialization
+    from perceval.serialization import serialize
+
+    original = small_circuit()
+    text = str(serialize(original))
+
+    def forbidden(*args: object, **kwargs: object) -> None:
+        raise AssertionError("deserialize reached a circuit string")
+
+    monkeypatch.setattr(serialization, "deserialize", forbidden)
+    built = native.circuit_from_text(text)
+    difference = np.abs(np.array(built.compute_unitary()) - np.array(original.compute_unitary())).max()
+    if built.ncomponents() != original.ncomponents() or difference > 1e-12:
+        raise AssertionError((built.ncomponents(), difference))
+
+
+def test_the_symbolic_template_at_the_circuit_phases_has_fidelity_one() -> None:
+    from perceval.utils import Matrix
+
+    circuit = small_circuit()
+    template, phases = xc.symbolic_template(circuit)
+    target = Matrix(np.array(circuit.compute_unitary()))
+    if phases != [0.3, 1.1, 2.0] or xc.start_fidelity(template, phases, target) < 1 - 1e-9:
+        raise AssertionError(phases)
+
+
+def test_a_permuted_phase_list_lowers_the_start_fidelity() -> None:
+    from perceval.utils import Matrix
+
+    circuit = small_circuit()
+    template, phases = xc.symbolic_template(circuit)
+    target = Matrix(np.array(circuit.compute_unitary()))
+    swapped = [phases[1], phases[0], phases[2]]
+    if xc.start_fidelity(template, swapped, target) > 1 - 1e-6:
+        raise AssertionError("a swap of two phases left the fidelity at one")
+
+
+def test_a_seeded_decomposition_of_a_dense_control_repeats() -> None:
+    control = xc.decompose(xc.fourier(8))
+    if control["status"] != "circuit" or control["max_abs_error"] > 1e-6:
+        raise AssertionError(control)
+    if xc.decompose(xc.fourier(8)) != control:
+        raise AssertionError("the seeded decomposition did not repeat")

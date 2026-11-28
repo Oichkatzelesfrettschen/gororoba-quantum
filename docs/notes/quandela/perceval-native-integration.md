@@ -7,8 +7,10 @@ reaches `perceval.serialization.deserialize`, which evaluates parameter expressi
 `scripts/qd_native_circuit.py` builds the Perceval `Circuit` from the couplers and numeric phases of
 `qd_belenos_mesh.decode` and refuses any symbol or expression field before it evaluates one. Every
 call that draws from Perceval's generators runs after `perceval.random_seed` with a value of a
-retained QRNG draw (see "Generators in Perceval 1.3.1"). Tests: `tests/scripts/test_qd_live_noise_sim.py`,
-`test_qd_perceval_crosscheck.py` and `test_qd_offline_mitigation.py`.
+retained QRNG draw (see "Generators in Perceval 1.3.1"). Tests on constructed fixtures:
+`tests/scripts/test_qd_live_noise_sim.py`, `test_qd_perceval_crosscheck.py` and `test_qd_offline_mitigation.py`.
+The retained records replay as the on-demand gates `core-quandela-live-noise-sim-replay`,
+`core-quandela-perceval-crosscheck-replay` and `core-quandela-offline-mitigation-replay` of `ci/gates.json`.
 
 ## Live-figure noisy simulation
 

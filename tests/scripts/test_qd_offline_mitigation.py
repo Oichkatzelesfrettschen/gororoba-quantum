@@ -3,23 +3,39 @@
 from __future__ import annotations
 
 import json
-import shutil
 from pathlib import Path
+from typing import Any
 
 import perceval as pcvl
 import pytest
 import qd_offline_mitigation as mit
 
-ROOT = Path(__file__).resolve().parents[2]
-RAW_RUN = ROOT / "results/quandela/runs/2026-10-21T162332Z-qpu_belenos-bdsc_qualification-tc-none-e1"
 # Values 2 and 3 of docs/evidence/anu_qrng/draw-2026-11-28T081947Z.json.
 TEST_SEEDS = (38115, 8531)
-JOB16 = ROOT / "results/quandela/runs/2026-10-18T193509Z-qpu_belenos-belenos_mesh-job-16"
 
 
-def need(run: Path) -> None:
-    if not (run / "raw/result.json").exists():
-        pytest.skip(f"{run.name} is not checked out")
+EMPTY_BODY = {"payload": {"mitigations": mit.EMPTY_MITIGATIONS}}
+ONE_PHOTON = "|" + ",".join("1" if k == 0 else "0" for k in range(mit.MODES)) + ">"
+SECOND_MODE = "|" + ",".join("1" if k == 1 else "0" for k in range(mit.MODES)) + ">"
+
+
+class FakeRecords:
+    def __init__(self, files: dict[str, dict[str, Any]]) -> None:
+        self.files = files
+
+    def json_of(self, name: str) -> dict[str, Any]:
+        return self.files[name]
+
+
+def fake_run(monkeypatch: pytest.MonkeyPatch, manifest: dict[str, Any], body: dict[str, Any]) -> Path:
+    """A two-entry constructed run: one-photon threshold counts on the first two modes."""
+    counts = f"{ONE_PHOTON}=60\n{SECOND_MODE}=40\n"
+    entries = [{"results": counts, "computed_input": ONE_PHOTON}] * 2
+    records = FakeRecords({"cases.json": manifest, "job-body.json": body})
+    monkeypatch.setattr(mit.qd_records, "load_run", lambda run: records)
+    monkeypatch.setattr(mit.qd_records, "validate_run", lambda loaded: None)
+    monkeypatch.setattr(mit.mesh_lib, "raw_result", lambda run: {"results_list": entries})
+    return Path("constructed-run")
 
 
 def test_mitigation_state_reads_the_manifest_field() -> None:
@@ -80,17 +96,6 @@ def test_the_body_sent_decides_the_mitigation_state() -> None:
         raise AssertionError("an explicit list in the body")
 
 
-def test_a_manifest_that_disagrees_with_the_body_sent_is_refused(tmp_path: Path) -> None:
-    need(RAW_RUN)
-    run = tmp_path / RAW_RUN.name
-    shutil.copytree(RAW_RUN, run)
-    body = json.loads((run / "job-body.json").read_text(encoding="utf-8"))
-    del body["payload"]["mitigations"]
-    (run / "job-body.json").write_text(json.dumps(body), encoding="utf-8")
-    with pytest.raises(Exception, match="differs from the body|body the receipt sent|mitigations"):
-        mit.read_run(run)
-
-
 def test_the_self_test_rejects_a_wrong_normalized_distribution() -> None:
     if mit.three_to_one(mit.counts_distribution("|1,0>=1\n|0,1>=1\n")):
         raise AssertionError("the self-test condition accepted a 0.5 distribution")
@@ -121,15 +126,28 @@ def test_a_seeded_conversion_to_counts_reproduces_and_an_unseeded_one_does_not()
         raise AssertionError((first, second, other))
 
 
-def test_a_run_with_the_server_default_mitigation_is_refused_without_the_opt_in() -> None:
-    need(JOB16)
+def test_a_manifest_that_disagrees_with_the_body_sent_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    run = fake_run(monkeypatch, {"mitigations": []}, {"payload": {}})
+    with pytest.raises(mit.MitigationError, match="body sent"):
+        mit.read_run(run)
+
+
+def test_a_run_with_the_server_default_mitigation_is_refused_without_the_opt_in(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    run = fake_run(monkeypatch, {}, {"payload": {}})
     with pytest.raises(mit.MitigationError, match="server"):
-        mit.read_run(JOB16, allow_server_default=False)
+        mit.read_run(run, allow_server_default=False)
+    record = mit.read_run(run, allow_server_default=True)
+    if record["state"] != "server_default" or record["warning"] is None:
+        raise AssertionError(record)
 
 
-def test_an_unmitigated_run_reads_with_balancing_applied_and_the_rest_classified() -> None:
-    need(RAW_RUN)
-    record = mit.read_run(RAW_RUN, allow_server_default=False, only=(0,))
+def test_an_unmitigated_run_reads_with_balancing_applied_and_the_rest_classified(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    run = fake_run(monkeypatch, {"mitigations": []}, EMPTY_BODY)
+    record = mit.read_run(run, allow_server_default=False, only=(0,))
     entry = record["entries"][0]
     if record["state"] != "none" or entry["detector_balancing"]["status"] != "applied":
         raise AssertionError(entry)
@@ -142,4 +160,6 @@ def test_an_unmitigated_run_reads_with_balancing_applied_and_the_rest_classified
         or entry["distinguishable_photon"]["status"] != "needs_server"
     ):
         raise AssertionError(entry)
+    if len(mit.read_run(run)["entries"]) != 2:
+        raise AssertionError("the whole constructed run reads two entries")
     json.dumps(record)

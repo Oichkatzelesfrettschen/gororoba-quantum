@@ -7056,6 +7056,36 @@
       "replays": [
         "results/quantum_inspire/pathion_null_rotation_scan_tuna_17_phase_refit.json"
       ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B scripts/qd_live_noise_sim.py --check docs/evidence/quandela/belenos_live_noise_sim.json results/quandela/runs/2026-10-18T193509Z-qpu_belenos-belenos_mesh-job-16",
+      "name": "core-quandela-live-noise-sim-replay",
+      "seconds": 300,
+      "replays": [
+        "docs/evidence/quandela/belenos_live_noise_sim.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B scripts/qd_perceval_crosscheck.py --check docs/evidence/quandela/belenos_perceval_crosscheck.json results/quandela/runs/2026-10-18T193509Z-qpu_belenos-belenos_mesh-job-16",
+      "name": "core-quandela-perceval-crosscheck-replay",
+      "seconds": 600,
+      "replays": [
+        "docs/evidence/quandela/belenos_perceval_crosscheck.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B scripts/qd_offline_mitigation.py --check docs/evidence/quandela/belenos_offline_mitigation.json results/quandela/runs/2026-10-21T162332Z-qpu_belenos-bdsc_qualification-tc-none-e1",
+      "name": "core-quandela-offline-mitigation-replay",
+      "seconds": 30,
+      "replays": [
+        "docs/evidence/quandela/belenos_offline_mitigation.json"
+      ]
     }
   ],
   "excluded": [
