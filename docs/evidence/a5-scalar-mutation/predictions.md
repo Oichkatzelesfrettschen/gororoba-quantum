@@ -33,3 +33,13 @@ first run and before the second:
 - M8: the non-pure complex zero divisor 1 + i e_1 has complex nullity 16 at t = 1 and 1 at t in {1/2, 2, -3}: its
   kernel is the i-eigenspace of L^(t)_(e_1), whose eigenvalues are +-i on <1, e_1> and +-i t on the complement.
   Refuted by any other nullity.
+
+After the review round of 2026-11-28 and before the third run; the table is the one the codex reviewer derived:
+
+- M9: for p in {32009, 32029}, c a square root of -1 modulo p and x_q = 1 + (c/q) e_1, the nullity of L^(s)_(x_q)
+  modulo p is [q^2 = 1] + 15 [q^2 = s^2] for q, s in {1, 1/2, 2, -3}: the kernel is the eigenspace of L^(s)_(e_1) at
+  q c, whose eigenvalues are +-c on <1, e_1> and +-c s, fifteen times each, on the complement. Refuted by any other
+  nullity at either prime.
+
+The chronology of M1 to M9 is as documented here by the author: the repository holds the predictions, the producer
+and the first record in one commit, so git does not establish the order.

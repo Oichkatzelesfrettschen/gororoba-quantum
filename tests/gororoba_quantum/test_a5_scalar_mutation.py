@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -44,7 +45,32 @@ def test_non_pure_complex_zero_divisor_loses_its_kernel() -> None:
     expect(record.complex_item(("1+ie1", Fraction(1, 2)))["complex_nullity"], 1)
 
 
+def record_copy() -> dict[str, object]:
+    path = ROOT / "docs" / "evidence" / "a5-scalar-mutation" / "result.json"
+    return json.loads(path.read_text())
+
+
 def test_validate_rejects_a_moved_kernel() -> None:
-    row = {"nullity": 8, "right_nullity": 8, "left_same": {"1/2": False}, "right_same": {"1/2": True}}
+    result = record_copy()
+    result["kernels"]["e1+e10"]["left_same"]["1/2"] = False  # type: ignore[index]
     with pytest.raises(SystemExit, match="ker L"):
-        record.validate({"kernels": {"e1+e10": row}})
+        record.validate(result)
+
+
+def test_validate_rejects_a_missing_row() -> None:
+    result = record_copy()
+    del result["kernels"]["e1+e10"]  # type: ignore[attr-defined]
+    with pytest.raises(SystemExit, match="kernels: exactly the expected rows"):
+        record.validate(result)
+
+
+def test_validate_rejects_a_stored_prediction_that_differs() -> None:
+    result = record_copy()
+    result["prediction_held"]["M6"] = True  # type: ignore[index]
+    with pytest.raises(SystemExit, match="M6 failed"):
+        record.validate(result)
+
+
+def test_finite_field_point_separates_the_mutations() -> None:
+    expect(record.finite_field_item((32029, Fraction(-3), Fraction(-3))), 15)
+    expect(record.finite_field_item((32029, Fraction(1), Fraction(2))), 1)

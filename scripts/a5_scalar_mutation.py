@@ -27,7 +27,7 @@ from math import lcm
 from pathlib import Path
 from typing import Any
 
-from flint import fmpq, fmpq_mat, fmpq_poly, fmpz_mat
+from flint import fmpq, fmpq_mat, fmpq_poly, fmpz_mat, nmod_mat
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -72,6 +72,10 @@ COMPLEX_POINTS: dict[str, tuple[dict[int, int], dict[int, int]]] = {
 }
 """Complex zero divisors of A_5 over Q(i), as (real part, imaginary part): the pure square-zero element e_1 + i e_2 and
 the non-pure 1 + i e_1, whose product with 1 - i e_1 is 1 + e_1^2 = 0."""
+PRIMES: tuple[int, ...] = (32009, 32029)
+"""The retained primes of the exceptional-fiber computations, both 1 modulo 4."""
+FINITE_PARAMETERS: tuple[Fraction, ...] = (Fraction(1), Fraction(1, 2), Fraction(2), Fraction(-3))
+"""Values of q (the point x_q = 1 + (c/q) e_1) and of the mutation parameter s modulo p."""
 
 
 def require(condition: bool, message: str) -> None:
@@ -286,6 +290,36 @@ def complex_item(job: tuple[str, Fraction]) -> dict[str, Any]:
     }
 
 
+def sqrt_minus_one(p: int) -> int:
+    """The least c in [2, p) with c^2 = -1 modulo p, for p = 1 modulo 4."""
+    for g in range(2, p):
+        c = pow(g, (p - 1) // 4, p)
+        if c * c % p == p - 1:
+            return min(c, p - c)
+    raise SystemExit(f"requirement failed: {p} has a square root of -1")
+
+
+def modular(value: Fraction, p: int) -> int:
+    return value.numerator * pow(value.denominator, -1, p) % p
+
+
+def finite_field_item(job: tuple[int, Fraction, Fraction]) -> int:
+    """Nullity modulo p of L^(s) at x_q = 1 + (c/q) e_1, with c^2 = -1 modulo p."""
+    p, q, s = job
+    coefficient = sqrt_minus_one(p) * pow(modular(q, p), -1, p) % p
+    unit_part, e1_part = left(unit(0), s), left(unit(1), s)
+    entries = [
+        (modular(unit_part[i][j], p) + coefficient * modular(e1_part[i][j], p)) % p
+        for i in range(DIMENSION)
+        for j in range(DIMENSION)
+    ]
+    return DIMENSION - int(nmod_mat(DIMENSION, DIMENSION, entries, p).rank())
+
+
+def finite_field_expected(q: Fraction, s: Fraction) -> int:
+    return int(q * q == 1) + 15 * int(q * q == s * s)
+
+
 def build_result() -> dict[str, Any]:
     names = list(OPERANDS)
     kernels = dict(zip(names, parallel.ordered_map(kernel_item, names, 1), strict=True))
@@ -302,6 +336,8 @@ def build_result() -> dict[str, Any]:
     conjugation = parallel.ordered_map(conjugation_item, conjugation_jobs, 1)
     complex_jobs = [(name, t) for name in COMPLEX_POINTS for t in (Fraction(1), *TS)]
     complex_rows = parallel.ordered_map(complex_item, complex_jobs, 1)
+    finite_jobs = [(p, q, s) for p in PRIMES for q in FINITE_PARAMETERS for s in FINITE_PARAMETERS]
+    finite_rows = parallel.ordered_map(finite_field_item, finite_jobs, 1)
     e110 = [square_trace_item(("e1+e10", t)) for t in (Fraction(1, 2), Fraction(1), Fraction(2))]
     result: dict[str, Any] = {
         "kernels": kernels,
@@ -317,6 +353,7 @@ def build_result() -> dict[str, Any]:
             f"t={t} sign={sign:+d}": count for (t, sign), count in zip(conjugation_jobs, conjugation, strict=True)
         },
         "complex": {f"{name} t={t}": row for (name, t), row in zip(complex_jobs, complex_rows, strict=True)},
+        "finite_field": {f"p={p} q={q} s={s}": n for (p, q, s), n in zip(finite_jobs, finite_rows, strict=True)},
     }
     result["prediction_held"] = predictions(result)
     return result
@@ -354,6 +391,10 @@ def predictions(result: dict[str, Any]) -> dict[str, bool]:
     m8 = complex_rows["1+ie1 t=1"]["complex_nullity"] == 16 and all(
         complex_rows[f"1+ie1 t={t}"]["complex_nullity"] == 1 for t in TS
     )
+    m9 = all(
+        n == finite_field_expected(Fraction(key.split(" q=")[1].split(" ")[0]), Fraction(key.split(" s=")[1]))
+        for key, n in result["finite_field"].items()
+    )
     return {
         "M1": m1,
         "M2": result["degenerate_t0_left_nullity"] == [30],
@@ -363,10 +404,48 @@ def predictions(result: dict[str, Any]) -> dict[str, bool]:
         "M6": m6,
         "M7": m7,
         "M8": m8,
+        "M9": m9,
     }
 
 
+def expected_keys() -> dict[str, set[str]]:
+    """The exact entries of every section of the record, so a truncated record fails validation."""
+    ts = (Fraction(1), *TS)
+    compressions = {f"{name} t={t}" for name in PENCIL_POINTS for t in ts}
+    compressions |= {f"{name} t=1/2 with e0" for name in PENCIL_POINTS}
+    pure = [name for name in OPERANDS if OPERANDS[name][0].get(0, 0) == 0]
+    return {
+        "kernels": set(OPERANDS),
+        "compressions": compressions,
+        "gram": {f"e{index} t={t}" for t in ts for index in range(1, DIMENSION)},
+        "trace_square": {f"{name} t={t}" for name in pure for t in ts},
+        "conjugation_failures": {f"t={t} sign={sign:+d}" for t in TS for sign in (-1, 1)},
+        "complex": {f"{name} t={t}" for name in COMPLEX_POINTS for t in ts},
+        "finite_field": {f"p={p} q={q} s={s}" for p in PRIMES for q in FINITE_PARAMETERS for s in FINITE_PARAMETERS},
+    }
+
+
+TOP_KEYS = {
+    "kernels",
+    "degenerate_t0_left_nullity",
+    "compressions",
+    "gram",
+    "trace_square",
+    "e1+e10_gram_traces",
+    "conjugation_failures",
+    "complex",
+    "finite_field",
+    "prediction_held",
+}
+
+
 def validate(result: dict[str, Any]) -> None:
+    require(set(result) == TOP_KEYS, "the record has exactly its top-level sections")
+    for section, keys in expected_keys().items():
+        require(set(result[section]) == keys, f"{section}: exactly the expected rows")
+    for key, n in result["finite_field"].items():
+        q, s = Fraction(key.split(" q=")[1].split(" ")[0]), Fraction(key.split(" s=")[1])
+        require(n == finite_field_expected(q, s), f"{key}: nullity [q^2 = 1] + 15 [q^2 = s^2] modulo p")
     for name, row in result["kernels"].items():
         expected = OPERANDS[name][1]
         require(row["nullity"] == expected == row["right_nullity"], f"{name}: left and right nullity {expected}")
@@ -408,11 +487,9 @@ def validate(result: dict[str, Any]) -> None:
         )
         require(result["complex"][f"1+ie1 t={t}"]["complex_nullity"] == 1, f"t = {t}: 1 + i e_1 has complex nullity 1")
     require(result["complex"]["1+ie1 t=1"]["complex_nullity"] == 16, "t = 1: 1 + i e_1 has complex nullity 16")
-    require(
-        result["prediction_held"]
-        == {"M1": True, "M2": True, "M3": True, "M4": True, "M5": True, "M6": False, "M7": True, "M8": True},
-        "M1 to M5, M7 and M8 held and M6 failed",
-    )
+    held = {"M1": True, "M2": True, "M3": True, "M4": True, "M5": True, "M6": False, "M7": True, "M8": True}
+    held["M9"] = True
+    require(result["prediction_held"] == predictions(result) == held, "M1 to M5 and M7 to M9 held; M6 failed")
 
 
 def self_test() -> None:
@@ -424,10 +501,25 @@ def self_test() -> None:
     bad = compression_item(("e1+e10", Fraction(1, 2), True))
     require(good["scaled"] and not bad["scaled"], "compression control: e_0 in the frame breaks the scaling")
     require(conjugation_item((Fraction(1, 2), -1)) == 0 < conjugation_item((Fraction(1, 2), 1)), "conjugation control")
-    half, one = gram_item((1, Fraction(1, 2))), gram_item((1, Fraction(1)))
-    require(half["spectrum_one_twice_t2_thirty"] and half["trace"] == "19/2" and one["trace"] == "32", "Gram control")
-    require(kernel_item("e1+e10")["nullity"] == 8 and kernel_item("e1+e17")["nullity"] == 0, "nullity control")
-    print("self-test: 5 controls pass")
+    half = left(unit(1), Fraction(1, 2))
+    charpoly = to_fmpq(matmul(transpose(half), half)).charpoly()
+    lam = fmpq_poly([0, 1])
+    require(
+        charpoly == (lam - 1) ** 2 * (lam - fmpq(1, 4)) ** 30 and charpoly != (lam - 1) ** 32,
+        "Gram control: the t = 1/2 spectrum holds and the t = 1 spectrum fails",
+    )
+    OPERANDS["mutant e1+2e10"] = ({1: 1, 10: 2}, 8)
+    try:
+        mutant = kernel_item("mutant e1+2e10")["nullity"]
+    finally:
+        del OPERANDS["mutant e1+2e10"]
+    require(kernel_item("e1+e10")["nullity"] == 8 and mutant == 0, "nullity control: e1 + 2 e10 has no kernel")
+    require(
+        finite_field_item((PRIMES[0], Fraction(1, 2), Fraction(1, 2))) == 15
+        and finite_field_item((PRIMES[0], Fraction(1, 2), Fraction(2))) == 0,
+        "finite-field control: x_(1/2) has nullity 15 in B_(1/2) and 0 in B_2",
+    )
+    print("self-test: 6 controls pass")
 
 
 def serialize(result: dict[str, Any]) -> str:
