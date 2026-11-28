@@ -104,3 +104,17 @@ before the next:
   (t = e_4, k = e_3) for every integer quaternion alpha with coordinates in {-1, 0, 1, 2} and alpha^2 != -1, with
   their kernel neighbors, raises the zero-tensor rank modulo 32009 to 961. Refuted by a rank below 961 (inconclusive
   for the span; the lower bound stands) or above it (a defect).
+
+Sixth run, 2026-11-28: M18 failed. The 2,500 normal-form zero divisors and their neighbors left the rank at 868, so the
+sample had saturated. An exploratory computation, then, read the annihilator: 868 independent zero tensors have a
+rational null space of dimension 93 on the pure tensors, spanned exactly by the form B, the 31 coordinates of the cross
+product and the 61 independent forms x_16 y_i +- x_i y_16. No sampled zero divisor has an e_16 coordinate, while 28
+have an e_8 and 29 an e_24 coordinate, and none of 1,640 elements built with an e_16 term is a zero divisor. The
+mechanism is a lemma for every doubling: for a nonzero zero pair x = (a, b), y = (c, d) of A_n, ac = conj(d) b and
+d a = b c, so B(d a, a) = |a|^2 re d and B(b c, a) = -B(b, conj(d) b) = -|b|^2 re d, hence re d = 0, and re b = 0 by
+yx = 0. The pure tensors on the complement W of <1, e_16> with B = 0 and cross product 0 then bound the span by
+961 - 93 = 868. Written after that run and before the next:
+
+- M19: on a fresh sample, the W8 normal-form points y(alpha) for alpha with coordinates in {-2, 3} and their kernel
+  neighbors, (a) no zero divisor has an e_16 coordinate, and (b) adding their tensors to the earlier ones leaves the
+  rank modulo 32009 at 868. Refuted by one zero divisor with x_16 != 0, or by any other rank.
