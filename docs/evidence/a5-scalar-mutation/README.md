@@ -4,7 +4,8 @@
 `--check` recomputes it and compares bytes; `--self-test` runs five controls, each a property that fails on a mutated
 input, in normal and `-O` modes. Every decision is an exact rational rank, kernel, characteristic polynomial or
 product; no random draw enters. [predictions.md](predictions.md) holds M1 to M8 as written before the runs they concern.
-Ledger rows A5-684 to A5-688 of [the claim ledger](../a5-exceptional-fibers/ledger.tsv) carry the statements.
+Ledger rows A5-684 to A5-688 of [the claim ledger](../a5-exceptional-fibers/ledger.tsv) carry the statements, and
+gororoba-math proves them in Lean ([machine proofs](#machine-proofs)).
 
 The question the record answers: which conclusions of the annihilator program ([nullity
 transitions](../a5-nullity-transitions/README.md), [kernel bundles](../a5-kernel-bundles/README.md), [zero-divisor
@@ -68,6 +69,24 @@ x^2 - 2 re(x) x + B(x, x) = 0.
    element, hence re and B, and it conjugates left multiplications, so it preserves trace((L_u)^2): s^2 = t^2.
    Conjugation maps B_t onto B_(-t) (conj(x *_t y) = conj(x) *_(-t) conj(y) on all 1,024 basis pairs, and fails with
    the parameter kept). The family is classified up to isomorphism by |t|.
+
+## Machine proofs
+
+gororoba-math `lean/GororobaMath/CayleyDickson/ScalarMutation.lean` (sha256
+`d41bfde883467c67219d462e78a0094f054175d948f5c38a02e75a9c398ee81d` at commit `385034e748b87e36efb64a183d10f309cdff6012`, pull request 160) proves statements 1 to 4 at every level k of the tower, with
+`Tower.mutMul t x y = (1 + t) • (x * y) + (1 - t) • (y * x)`, twice the product above. Its build is warning-free
+(Lean 4.35.0) and `sh ci/check.sh` passes, the kernel replay included. The commit is the pull request's head; the
+citation moves to the merge commit once the pull request lands.
+
+| Statement | Lean theorem | Hypotheses |
+| --- | --- | --- |
+| 1 | `Tower.mutMul_eq_zero_iff` (left kernels; the right kernels are the same theorem with the factors exchanged) | ordered field, 2 != 0, t != 0 |
+| 2 | `Tower.mutMul_eq_zero_iff_mul_scaleRe_inv`, with `Tower.scaleRe s` the scaling D_s | field, 2 != 0, t != 0, x pure |
+| 3 | `Tower.dot_mutMul_of_re_eq_zero`: B(v, w *_t z) = t B(v, w z) for pure v, w, z | commutative ring with the identity as star |
+| 4 | `Tower.sq_eq_sq_of_mutMul_equiv` (an isomorphism fixing 1 forces s^2 = t^2), `Tower.star_mutMul` (conjugation reverses t), `Tower.sum_dot_mutMul_e_self` (the Gram trace (2 + (2^k - 2) t^2) B(u, u) of a pure u, 2 + 30 t^2 at k = 5 for a unit) | characteristic zero and k >= 2 for the isomorphism theorem |
+
+The Lean statements are general; this record holds their level-5 instances and the computations the proofs do not
+cover: the unit Gram spectra, the commutant dimensions and the complex instances over Q(i).
 
 ## What the program's records determine
 
