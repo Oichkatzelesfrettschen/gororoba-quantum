@@ -1,5 +1,23 @@
 # Python in this repository: multi-environment audit and governance
 
+## Defaults
+
+Start every task from its row. Retained records and approved case bytes stay on their pinned interpreters; `gq-max` is exploratory, unpinned, and enters no retained record.
+
+| Task class | Interpreter | What it holds | Rule |
+| --- | --- | --- | --- |
+| Exploratory hypercomplex and quantum work: probes, scans, cross-checks | `~/venvs/gq-max` on the compute workstation (CPython 3.14) | the repository pins of qiskit, Aer, runtime, samplomatic and perceval-quandela; python-flint, sympy, numpy, scipy, galois; the algebra libraries of [hypercomplex-libraries.md](notes/hypercomplex-libraries.md) that it lists as present; qiskit-addon-utils, -cutting, -sqd, -mpf, -obp and -aqc-tensor, mthree, stim, pymatching, mitiq, qiskit-experiments; iqm-client; the lock is [gq-max.lock.txt](notes/gq-max.lock.txt) | Start here for a new idea. Rerun the result on a pinned interpreter before it enters a record. A package result enters evidence only through a declared map onto `cd_core` ([AGENTS.md](../AGENTS.md#grounding-and-algebra)). |
+| Retained records, case bytes, gates, replay | the pinned CI interpreters `ci-py3.14.7` and `replay-py3.14.7` under `${XDG_CACHE_HOME:-~/.cache}/gororoba-quantum/`, or `$PYTHON` where it matches them | the pins of the manifests below | `sh ci/pr_checks.sh` and `ci/run_gates.py` pick them ([ci/AGENTS.md](../ci/AGENTS.md)). A retained byte never comes from `gq-max`. |
+| IBM submission and collection | `$PYTHON` on the pinned stack: submission through `scripts/approved_run.sh`, collection through `live_run.py --collect RUN_DIR` (from `gororoba_quantum/`, same account value) | qiskit, runtime and Aer at the `requirements.txt` pins | The approval rules of [AGENTS.md](../AGENTS.md#qpu-time-and-calibration) apply. Runtime 0.51.0 requires pydantic 2.13 or newer, so an IQM client that pins pydantic below 2.13 never shares this interpreter. |
+| IQM case bytes | `~/venvs/iqm-pin` on the compute workstation (CPython 3.14) | the `requirements.txt` pins, with no IQM client | Approved case bytes build here and nowhere else. |
+| IQM reads and submission | `iqm-python` of the iqm-resonance-stack package on the build host | iqm-client 36 on qiskit 2.1.2 | [iqm/README.md](notes/iqm/README.md) holds the procedure. A submission through iqm-client needs a transport hash to bind the approved bytes by digest. |
+| Quandela (Perceval, Belenos) | `$PYTHON`; `QD_PYTHON` only for the MCP server | perceval-quandela and exqalibur at the pins | [quandela/README.md](notes/quandela/README.md). |
+| Quantum Inspire | `QI_PYTHON`, the replay venv: a CPython 3.13 venv from [requirements-qi.txt](notes/quantum_inspire/requirements-qi.txt) (`~/venvs/qi-z127` on the compute workstation) | quantuminspire 4.1.0, qiskit-quantuminspire 0.18.5, qiskit 2.3.1 (the lock's lines 47 to 49) | The SDK declares Python below 3.14 ([setup.md](notes/quantum_inspire/setup.md#environment)); no 3.14 interpreter runs it. The build host's Arch package stack (`qi-stack-python`, also CPython 3.13) is a second stack with quantuminspire 4.2.0, qiskit-quantuminspire 0.18.6 and qiskit 2.3.0 ([quantum-inspire-family.md](notes/qiskit-packages/quantum-inspire-family.md)); neither stack stands in for the other. |
+| Computer algebra | Singular, msolve, Macaulay2 and Sage on the build host; python-flint in `$PYTHON` or `gq-max` | [computer-algebra.md](runbooks/computer-algebra.md) | Exact replays run in global orderings. Bertini 1.7 (serial and an OpenMPI 5 build) and Julia 1.13 with HomotopyContinuation 2.24.1 run on the compute workstation from its user prefix, which the infrastructure chart records. |
+| Hosted CI | a pinned venv that each runner restores or builds (CPython 3.14.7, [.github/actions/pins-venv/action.yml](../.github/actions/pins-venv/action.yml)) on the Ubuntu and macOS runners of `pr.yml` | the locked manifests below | Hosted checks admit a merge; no local interpreter substitutes. The container of [ci/AGENTS.md](../ci/AGENTS.md#on-demand-gates) serves only the image-bound replays of records that the runner-image ledger binds, and no workflow runs those. |
+
+A task class missing from the table runs on `$PYTHON`. Every interpreter starts with `GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096`.
+
 This document is the central governance and routing authority for Python libraries,
 environments, dependency manifests and interpreters across the repository.
 Versions live in the locked manifests and machine-audited inventories, never in
@@ -49,7 +67,7 @@ platform boundaries:
      register when a scanned tree imports it.
 
 2. **Hosted CI / Pull-Request Verification (`ci/`)**
-   - Python 3.14.7 container environment.
+   - A per-runner pinned venv (CPython 3.14.7, built by `.github/actions/pins-venv/action.yml` through `ci/install_pins.sh`) on the Ubuntu and macOS runners; the image-bound replays of `ci/AGENTS.md` run in a container and belong to no workflow.
    - Strictly locked dependencies from `requirements.txt` and `ci/requirements-ci.txt`.
    - Tool pinning: `ci/pinned_tool.py` runs pinned `ruff==0.17.4` and `mypy==2.4.1` via uv.
    - Browser checks: `ci/requirements-browser.txt` installs `playwright==1.64.0` for
@@ -147,7 +165,9 @@ The repository audit recognizes four operational statuses across all Python dist
 | `$PYTHON`, exported | default-stack scripts, gates and dry runs; a provider-dependent script or gate half runs under its provider interpreter below | [AGENTS.md](../AGENTS.md) "Layout and gates" |
 | `--replay-python` or `REPLAY_PYTHON` | gates marked `"runtime": "qiskit-2.5"`; with neither, the running interpreter serves when it holds every replay pin, and an unresolved runtime exits 127 | [ci/AGENTS.md](../ci/AGENTS.md) |
 | `${XDG_CACHE_HOME:-~/.cache}/gororoba-quantum/ci-py3.14.7` and `replay-py3.14.7` | `sh ci/pr_checks.sh` lanes and gates when `$PYTHON` differs from the pins (Arch's pytest-xdist reports a git `3.8.1.dev0` version, so the system interpreter never matches exactly); `sh ci/build_host_envs.sh` builds both from the pin files through CI's installer, and `XDG_CACHE_HOME` relocates them for a branch whose pins differ from main's | [ci/AGENTS.md](../ci/AGENTS.md) |
-| `QI_PYTHON` (Python 3.13) | Quantum Inspire SDK, qxelarator, cQASM, OpenSquirrel | [quantum_inspire/README.md](notes/quantum_inspire/README.md) |
+| `~/venvs/gq-max` (CPython 3.14), compute workstation | the exploratory environment of "Defaults" | [gq-max.lock.txt](notes/gq-max.lock.txt) |
+| `~/venvs/iqm-pin` (CPython 3.14), compute workstation | IQM case bytes on the repository pins | [iqm/README.md](notes/iqm/README.md) |
+| `QI_PYTHON` (Python 3.13) | Quantum Inspire SDK, qxelarator, cQASM, OpenSquirrel; locked by [requirements-qi.txt](notes/quantum_inspire/requirements-qi.txt) | [quantum_inspire/README.md](notes/quantum_inspire/README.md) |
 | `OQ_PYTHON` | Open Quantum SDK | [open_quantum/README.md](notes/open_quantum/README.md) |
 | `QD_PYTHON` | the Quandela MCP server; Perceval itself runs on `$PYTHON` | [quandela/README.md](notes/quandela/README.md) |
 | `iqm-python` | IQM Resonance client stack | [iqm/README.md](notes/iqm/README.md) |
@@ -166,12 +186,31 @@ many also run under `-O`, so a check raises explicitly instead of using
 `assert`.
 
 
+## Inventory reconciliation
+
+Source: package metadata and imports read on the compute workstation and the build host on 2026-11-28 (single reads), and PyPI `Requires-Dist` and `Requires-Python` fields read the same day. Versions stay in the manifests; this section names packages and the conflicts between manifests.
+
+**Present and previously undocumented here.** `gq-max` holds qiskit-addon-utils, -cutting, -sqd, -mpf, -obp and -aqc-tensor, mthree, stim, pymatching, mitiq, qiskit-experiments, iqm-client and iqm-station-control-client. Their role is exploratory. The register of [state/hypercomplex-libraries/libraries.md](state/hypercomplex-libraries/libraries.md) keeps each one's admission status, and the presence of qiskit-addon-mpf in `gq-max` does not reverse its declined workflow above. The build host carries pari, gap and flint as system packages without a row in "Libraries by job".
+
+**Documented and present.** `gq-max` imports `hypercomplex_engine`, `hypercomplex`, `pyoctonion` and `Octonion_Sedenion` (case-sensitive module names, checked 2026-11-28), and the build host carries the same libraries as Arch packages ([hypercomplex-libraries.md](notes/hypercomplex-libraries.md) lists each library's hosts). The witness-set solvers Bertini 1.7 and HomotopyContinuation 2.24.1 run on the compute workstation only.
+
+**Version drift.**
+- [setup.md](notes/quantum_inspire/setup.md#environment) named qiskit 2.5.2 as the repository pin; `requirements.txt` pins 2.6.2 and 2.5.2 is the replay pin. The lock `requirements-qi.txt` (qiskit 2.3.1) governs the Quantum Inspire interpreter.
+- The Arch `quantuminspire-qiskit-stack` (`qi-stack-python`) carries quantuminspire 4.2.0, qiskit-quantuminspire 0.18.6 and qiskit 2.3.0, against the replay lock's 4.1.0, 0.18.5 and 2.3.1; the two stacks differ in all three versions.
+- iqm-client is 34 in `gq-max`, 36 in the iqm-resonance-stack and 37 on PyPI.
+- hypercomplex-engine is 0.5.0 in the digest-bound [tables.json](evidence/algebra_packages/tables.json) and 0.7.2 in `gq-max`. The 0.5.0 record holds exhaustive standard tables at D = 8 and 16 and 3000 sampled pairs per dimension from D = 32 to 4096, each pair evaluated by the fast and the holographic engine and compared with `cd_core`. [test_hypercomplex_library_maps.py](../tests/gororoba_quantum/test_hypercomplex_library_maps.py) compares every basis pair at D = 4, 8, 16, 32 and 64 for whichever release imports (0.7.2 on `gq-max`); no retained record covers 0.7.2.
+
+**Conflicts that fix the interpreter split.**
+- IQM against runtime: iqm-client 37.0.0 requires `pydantic<2.13.0,>=2.12.4`; qiskit-ibm-runtime 0.51.0 requires `pydantic>=2.13.0` (PyPI metadata). The two never share an interpreter. Its `qiskit` extra also caps qiskit below 2.2 and Aer below 0.18, which the repository pins exceed.
+- Quantum Inspire against Python 3.14: quantuminspire 4.2.0 declares `Requires-Python <3.14,>=3.10` (PyPI metadata); the 4.1.0 lock declares the same ([setup.md](notes/quantum_inspire/setup.md#environment)). The SDK needs the 3.13 interpreter.
+
 ## Dependency manifests and inventory verification
 
 | Manifest / Register | Scope and purpose | Verification gate |
 | --- | --- | --- |
 | [requirements.txt](../requirements.txt) | Primary runtime dependencies (Qiskit 2.6.2, Aer 0.18.2, runtime 0.51.0, FLINT, SymPy, SciPy, NumPy) | `sh ci/pr_checks.sh tests` |
 | [ci/requirements-ci.txt](../ci/requirements-ci.txt) | CI gate tools, testing plugins, Quandela adapters, CVXPY/Clarabel solvers, MCP | `sh ci/pr_checks.sh lint\|types\|tests` |
+| [notes/gq-max.lock.txt](notes/gq-max.lock.txt) | The exploratory `gq-max` environment, unpinned in use and frozen as a record of what it holds | none; no gate reads it |
 | [ci/requirements-browser.txt](../ci/requirements-browser.txt) | Headless Playwright browser automation for measured explorer verification | `scripts/validate_measured_explorer.py` |
 | [ci/requirements-replay.txt](../ci/requirements-replay.txt) | Pinned Qiskit 2.5.2 compiler stack for bit-for-bit historical replay | `ci/run_gates.py --replay-python` |
 | [packaging/qiskit-aer-cuda/build-requirements.txt](../packaging/qiskit-aer-cuda/build-requirements.txt) | Build tools (`build`, `scikit-build`, `pybind11`, `wheel`) for native Aer CUDA package | [notes/build_host/custatevec.md](notes/build_host/custatevec.md) |
@@ -383,8 +422,15 @@ has shown the two agree.
 
 ## Native SDK tools
 
-Each tool below compares a native vendor feature with the repository's own submission path, offline: it sends no
-job and changes no default of the submitters, and its note names the interpreter it runs on.
+Each tool below compares a native vendor feature with the repository's own submission path: it sends no job and
+changes no default of the submitters, and its note names the interpreter it runs on. Every mode runs offline except
+`--backend live:NAME` of the dynamical-decoupling and resilience tools, which reads a free live calibration of the
+saved account.
 
+- IBM (qiskit, qiskit-ibm-runtime): dynamical decoupling, fractional gates, EstimatorV2 resilience and stretch
+  support, in [ibm_quantum/native-sdk-opt-ins.md](notes/ibm_quantum/native-sdk-opt-ins.md).
+- IQM (iqm-client and its Qiskit bridge): native compilation of a retained case, offline readout inversion and the
+  request-byte comparison, in [iqm/native-sdk-comparison.md](notes/iqm/native-sdk-comparison.md). An IQM receipt
+  names the posted bytes by `wire_sha256` and retains them as `submitted-body.json`.
 - Quandela (Perceval): noise simulation of retained Belenos runs, mesh and gate cross-checks, and offline
   mitigations, in [quandela/perceval-native-integration.md](notes/quandela/perceval-native-integration.md).

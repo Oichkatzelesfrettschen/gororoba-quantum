@@ -18,7 +18,7 @@ Placement, naming, linking and immutability rules for every new or moved documen
 | A5 and photonic candidates | Exact rank witnesses, heralding limits and retained Ascella and Belenos results | [A5 photonic cross-checks](evidence/a5-photonic-crosschecks/README.md) |
 | A5 associator observables | exact rank and spectrum of the left alternative associator operator over the twelve rank strata, with automorphism controls | [A5 associator observables](evidence/a5-associator-observables/README.md) |
 | A5 Lorentzian slice | exact Clifford-defect operators on a (6,1) slice of the zero-divisor cone: Gram spectrum, so(6,1) relations, kernel formula, covariance algebra, tower controls in dimensions 16 to 128 | [A5 null-slice boost algebra](evidence/a5-null-slice-boost-algebra/README.md) |
-| A5 nullity transitions | exact real lines joining the annihilator dimensions 4, 8, 12, 16, limiting kernels at a W8 point, and the compression pencil there: a quaternion commutant, Lie closure sp(2), Pfaffian 16 (Q^2 - 4 Delta) equal to the squared modulus of the tangent cone of G, and a 2-sphere of limiting planes | [A5 nullity transitions](evidence/a5-nullity-transitions/README.md), [program](design/a5-nullity-transitions-program.md), [review of the outside report](archive/reviews/a5-outside-transition-report/README.md) |
+| A5 nullity transitions | exact real lines joining the annihilator dimensions 4, 8, 12, 16, limiting kernels at a W8 point, and the compression pencil there: a quaternion commutant, Lie closure sp(2), Pfaffian 16 (Q^2 - 4 Delta) equal to the squared modulus of the tangent cone of G, and a 2-sphere of limiting planes; exact certificates of the tower sp(2^(n-4)) up to A_8, the N+- Pfaffian and the even common kernels of sedenion zero divisors; the W8 type census, the VB rank-4 locus and arc limits through third order | [A5 nullity transitions](evidence/a5-nullity-transitions/README.md), [program](design/a5-nullity-transitions-program.md), [review of the outside report](archive/reviews/a5-outside-transition-report/README.md) |
 | A5 null-slice family proof | the two so(m,1) families for every n: the commutation-set lemma from the cd_sign recursion (Lemmas T, U, R) | [A5 null-slice family proof](evidence/a5-null-slice-family-proof/README.md) |
 | A5 null-slice covariance | covariance algebras by XOR-block decomposition: G_2 on the octonion-space slice of A_n for every n >= 6 (coset decomposition), su(3) (the e_2 stabilizer) on A_5 | [A5 null-slice covariance](evidence/a5-null-slice-covariance/README.md) |
 | A5 null-slice family relations | exhaustive so(m,1) relation checks of the first family at n = 10, 11 and 12 | [A5 null-slice family relations](evidence/a5-null-slice-family-relations/README.md) |
@@ -46,7 +46,8 @@ Placement, naming, linking and immutability rules for every new or moved documen
 | Simulation | Kaggle CPU and GPU kernels, host Aer build | [kaggle/README.md](notes/kaggle/README.md) |
 | Local simulator cross-check | full-output photonic probabilities and precision-preserving cQASM export | [simulation evidence](../results/local-simulation/README.md), [complete optical outputs](../results/local-simulation/optical-operator-replay.json), [serialized Ascella request](../results/local-simulation/ascella-serialized-order-replay/README.md), [compiler replay provenance](../results/local-simulation/compiler-replay-provenance.md) |
 | Packages and tools | hypercomplex stack, quantum tool manuals, Aer packaging | [packages/README.md](notes/packages/README.md) |
-| Python | interpreters, library roles, optimization ladder | [PYTHON.md](PYTHON.md) |
+| Python | default interpreters per task, library roles, optimization ladder | [PYTHON.md](PYTHON.md#defaults) |
+| Hypercomplex libraries | which algebra library serves which dimension, with the map and speed of each | [hypercomplex-libraries.md](notes/hypercomplex-libraries.md) |
 | CI and gates | gate list, ledger, runtime measurements | [ci/AGENTS.md](../ci/AGENTS.md) |
 | Planning | work records, next actions, blockers and completion receipts | [plan records](state/plans/), [commands](runbooks/plan-tracker.md), [migration evidence](evidence/plan-reconciliation/README.md) |
 | Repository layout | measured checkout shape, producer-side record slimming, document and code homes, package hierarchy waves, owner decisions | [layout reconciliation](design/repository-layout-reconciliation.md) |
@@ -628,8 +629,12 @@ differs from it only in the `cd_core.py` digest.
 | [evidence/local_idle_padding/README.md](evidence/local_idle_padding/README.md) | list-schedule idle written into ISA circuits before submission: issue 526's falsifier over the retained dynamic runs, ALAP against the service schedule, and idle-scale, CZ-factor, event and placebo controls |
 | [learning-quantum-teleportation.md](notes/ibm_quantum/learning-quantum-teleportation.md) | IBM Quantum Learning teleportation lesson: outcome-to-correction table |
 | [qiskit-ecosystem.md](notes/qiskit-ecosystem.md) | Qiskit ecosystem audit |
+| [native-sdk-opt-ins.md](notes/ibm_quantum/native-sdk-opt-ins.md) | IBM native stretch, DD, fractional gates and Estimator resilience as local opt-in comparisons |
+| [native-sdk-comparison.md](notes/iqm/native-sdk-comparison.md) | IQM native transpile, offline readout inversion and transport bytes against our case bytes |
 | [qiskit-ecosystem-install-plan.md](notes/qiskit-ecosystem-install-plan.md) | Qiskit ecosystem install plan |
 | [qiskit-packages/README.md](notes/qiskit-packages/README.md) | installed Qiskit-adjacent packages: install surfaces, per-package notes, interconnections, open items |
+| [hypercomplex-libraries.md](notes/hypercomplex-libraries.md) | selection table of the hypercomplex and Clifford libraries: dimension, map onto `cd_core`, measured speed, hosts and role |
+| [gq-max.lock.txt](notes/gq-max.lock.txt) | the frozen manifest of the exploratory `gq-max` environment |
 
 ### Providers
 
