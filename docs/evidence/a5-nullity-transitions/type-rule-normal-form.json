@@ -1,0 +1,199 @@
+{
+ "common_kernel": {
+  "generic": {
+   "generators": 2,
+   "halves_times_syzygies_nonzero": 0,
+   "rank_at_point_0": 2,
+   "rank_at_point_1": 2,
+   "setup": "generic"
+  },
+  "plane": {
+   "generators": 4,
+   "halves_times_syzygies_nonzero": 0,
+   "rank_at_point_0": 4,
+   "rank_at_point_1": 4,
+   "setup": "plane"
+  }
+ },
+ "commutant": {
+  "generic": {
+   "generators": 2,
+   "gram_det_zero": 0,
+   "rank_at_point_0": 2,
+   "rank_at_point_1": 2,
+   "setup": "generic",
+   "system_times_syzygies_nonzero": 0
+  },
+  "plane": {
+   "generators": 4,
+   "gram_det_zero": 0,
+   "rank_at_point_0": 4,
+   "rank_at_point_1": 4,
+   "setup": "plane",
+   "system_times_syzygies_nonzero": 0
+  }
+ },
+ "kernel": {
+  "generic perp +1": {
+   "generators": 8,
+   "ly_f_nonzero": 0,
+   "ly_jf_nonzero": 0,
+   "perp_sign": 1,
+   "rank_at_point": 8,
+   "setup": "generic",
+   "units_failing": 16
+  },
+  "generic perp -1": {
+   "generators": 8,
+   "ly_f_nonzero": 0,
+   "ly_jf_nonzero": 0,
+   "perp_sign": -1,
+   "rank_at_point": 8,
+   "setup": "generic",
+   "units_failing": 0
+  },
+  "plane perp -1": {
+   "generators": 8,
+   "ly_f_nonzero": 0,
+   "ly_jf_nonzero": 0,
+   "perp_sign": -1,
+   "rank_at_point": 8,
+   "setup": "plane",
+   "units_failing": 0
+  }
+ },
+ "p36_family_commuting_at_2+3k": 0,
+ "p36_family_size": 64,
+ "points": {
+  "(0, a)": {
+   "alpha": "(0, a)",
+   "commutant": 4,
+   "dim_a": 4,
+   "j_commutes_with_all_31": true,
+   "j_preserves_kernel": true,
+   "kernel": 8,
+   "perp_sign": -1
+  },
+  "0": {
+   "alpha": "0",
+   "commutant": 4,
+   "dim_a": 4,
+   "j_commutes_with_all_31": true,
+   "j_preserves_kernel": true,
+   "kernel": 8,
+   "perp_sign": -1
+  },
+  "1": {
+   "alpha": "1",
+   "commutant": 4,
+   "dim_a": 4,
+   "j_commutes_with_all_31": true,
+   "j_preserves_kernel": true,
+   "kernel": 8,
+   "perp_sign": -1
+  },
+  "1+2i+3j+5k": {
+   "alpha": "1+2i+3j+5k",
+   "commutant": 2,
+   "dim_a": 2,
+   "j_commutes_with_all_31": true,
+   "j_preserves_kernel": true,
+   "kernel": 8,
+   "perp_sign": -1
+  },
+  "2+3k": {
+   "alpha": "2+3k",
+   "commutant": 4,
+   "dim_a": 4,
+   "j_commutes_with_all_31": true,
+   "j_preserves_kernel": true,
+   "kernel": 8,
+   "perp_sign": -1
+  },
+  "2-i+j+3k": {
+   "alpha": "2-i+j+3k",
+   "commutant": 2,
+   "dim_a": 2,
+   "j_commutes_with_all_31": true,
+   "j_preserves_kernel": true,
+   "kernel": 8,
+   "perp_sign": -1
+  },
+  "2k": {
+   "alpha": "2k",
+   "commutant": 4,
+   "dim_a": 4,
+   "j_commutes_with_all_31": true,
+   "j_preserves_kernel": true,
+   "kernel": 8,
+   "perp_sign": -1
+  },
+  "3-k": {
+   "alpha": "3-k",
+   "commutant": 4,
+   "dim_a": 4,
+   "j_commutes_with_all_31": true,
+   "j_preserves_kernel": true,
+   "kernel": 8,
+   "perp_sign": -1
+  },
+  "i": {
+   "alpha": "i",
+   "commutant": 1,
+   "dim_a": 2,
+   "j_commutes_with_all_31": false,
+   "j_preserves_kernel": false,
+   "kernel": 12,
+   "perp_sign": -1
+  },
+  "i+k": {
+   "alpha": "i+k",
+   "commutant": 2,
+   "dim_a": 2,
+   "j_commutes_with_all_31": true,
+   "j_preserves_kernel": true,
+   "kernel": 8,
+   "perp_sign": -1
+  }
+ },
+ "prediction_held": {
+  "P34": true,
+  "P35": true,
+  "P36": false,
+  "P37": true
+ },
+ "products": {
+  "a1_a2_is_k": true,
+  "b1_b2_is_norm_times_k": true,
+  "b_halves_equal_norm": true,
+  "b_halves_imaginary": true,
+  "b_halves_orthogonal": true
+ },
+ "upper_bound": {
+  "c5_c6_block_off_diagonal": true,
+  "c8_c16_block_diagonal": true,
+  "c8_square_plus_one": true,
+  "centralizer_of_jk_in_it": 2,
+  "centralizer_with_identity_control": 4,
+  "commutant_of_j0_a8": 4,
+  "det_u5_is_norm_squared": true,
+  "frame_in_kernel": true,
+  "frame_j_commutes_with_all_31": true,
+  "frame_j_in_kernel": true,
+  "gram_det_is_256_d_squared": true,
+  "jk1_squares_to_minus_one": true,
+  "jk_block_diagonal": true,
+  "k1_blocks_constant": true,
+  "plane_commutant": 4,
+  "plane_frame_in_kernel": true,
+  "plane_gram_is_2i": true,
+  "plane_trace_form_negative_definite": true,
+  "plane_traceless_rank": 3,
+  "u6_is_jk_u5": true
+ },
+ "zero_half_type": {
+  "commutant": 4,
+  "negative_definite": true,
+  "traceless_rank": 3
+ }
+}

@@ -1,6 +1,6 @@
 # Python libraries in the hypercomplex campaign
 
-The inventory explains 359 distributions over the declared source surfaces.
+The inventory explains 360 distributions over the declared source surfaces.
 
 Each row names a distribution, its scientific or operational role, and the observed host version. The JSON register retains environment pins and the import-root mapping separately. A missing host distribution may belong to an isolated provider environment. Current import locations and unresolved roots are computed at check time from a tracked-source AST scan through the retained normalized module mapping. Archived historical import locations remain recorded per distribution.
 
@@ -50,6 +50,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | cotengra | 0.8.2 | Contraction planning for tensor-network references. |
 | cryptography | 50.0.2 | SDK/environment infrastructure: cryptography is a package which provides cryptographic recipes and primitives to Python developers. |
 | cupy | 14.2.0 | Qualified CUDA array and contraction reference path. |
+| cupy-cuda12x | 14.2.0 | SDK/environment infrastructure: CuPy: NumPy & SciPy for GPU |
 | cuquantum-cu11 | separate/unobserved | CUDA 11 cuQuantum dependency bundle for the isolated Aer GPU wheel; shared simulator engine infrastructure. |
 | custatevec-cu13 | separate/unobserved | CUDA 13 cuQuantum statevector primitives loaded by the qualified Aer cuStateVec path; shared simulator infrastructure, not an independent algebra witness. |
 | cutensor-cu11 | separate/unobserved | CUDA 11 tensor contraction library beneath cuTensorNet in the qualified Aer GPU runtime. |
@@ -305,7 +306,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | referencing | 0.37.0 | SDK/environment infrastructure: JSON Referencing + Python |
 | requests | 2.34.2 | SDK/environment infrastructure: Python HTTP for Humans. |
 | requests-ntlm | 1.3.0 | SDK/environment infrastructure: This package allows for HTTP NTLM authentication using the requests library. |
-| rich | 15.0.0 | SDK/environment infrastructure: Environment support dependency |
+| rich | 15.0.0 | SDK/environment infrastructure: Render rich text, tables, progress bars, syntax highlighting, markdown and more to the terminal |
 | roman-numerals | 4.1.0 | SDK/environment infrastructure: Manipulate well-formed Roman numerals |
 | rpds-py | 2026.9.1 | SDK/environment infrastructure: Python bindings to Rust's persistent data structures (rpds) |
 | ruamel-yaml | 0.19.1 | SDK/environment infrastructure: ruamel.yaml is a YAML parser/emitter that supports roundtrip preservation of comments, seq/map flow style, and map key order |
@@ -325,7 +326,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | sinter | separate/unobserved | Documented ecosystem candidate: skip, same reason as pymatching |
 | six | 1.17.0 | SDK/environment infrastructure: Python 2 and 3 compatibility utilities |
 | snowballstemmer | 3.1.1 | SDK/environment infrastructure: This package provides 36 stemmers for 34 languages generated from Snowball algorithms. |
-| sparse | 0.17.0 | SDK/environment infrastructure: Environment support dependency |
+| sparse | 0.17.0 | SDK/environment infrastructure: Sparse n-dimensional arrays for the PyData ecosystem |
 | sparsediffpy | 0.8.0 | SDK/environment infrastructure: Python bindings for SparseDiffEngine algorithmic differentiation |
 | sphinx | 9.1.0 | SDK/environment infrastructure: Python documentation generator |
 | sphinxcontrib-applehelp | 2.0.0 | SDK/environment infrastructure: sphinxcontrib-applehelp is a Sphinx extension which outputs Apple help books |
@@ -361,7 +362,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | types-tqdm | separate/unobserved | SDK/environment infrastructure: Typing stubs for tqdm |
 | typing-extensions | 4.16.0 | SDK/environment infrastructure: Backported and Experimental Type Hints for Python 3.9+ |
 | typing-inspection | 0.4.4 | SDK/environment infrastructure: Runtime typing introspection tools |
-| tzdata | 2026.5 | SDK/environment infrastructure: Environment support dependency |
+| tzdata | 2026.5 | SDK/environment infrastructure: Provider of IANA time zone data |
 | uncertainties | 3.2.4 | SDK/environment infrastructure: calculations with values with uncertainties, error propagation |
 | urllib3 | 2.8.0 | SDK/environment infrastructure: HTTP library with thread-safe connection pooling, file post, and more. |
 | uv | separate/unobserved | Pinned environment installer used by Kaggle kernel bootstrap; records package resolution rather than quantum evidence. |
