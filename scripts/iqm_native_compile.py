@@ -105,6 +105,12 @@ def compile_circuit(circuit: dict[str, Any], backend: Any, optimization_level: i
     return {"before": before, "after": after, "moves": after.get("move", 0)}
 
 
+def compile_item(item: tuple[dict[str, Any], dict[str, Any], int]) -> dict[str, Any]:
+    """One pool item: the circuit compiled against an offline backend built in the worker from the architecture."""
+    architecture, circuit, optimization_level = item
+    return compile_circuit(circuit, offline_backend(architecture), optimization_level)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("case", type=Path)
@@ -114,14 +120,16 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     cases = json.loads((args.case / "cases.json").read_text(encoding="utf-8"))
     architecture = json.loads((args.case / "calibration/dynamic-quantum-architecture.json").read_text(encoding="utf-8"))
-    backend = offline_backend(architecture)
     entries = [entry for job in cases["jobs"] for entry in job["circuits"][: args.limit]]
     circuits = [json.loads((args.case / entry["file"]).read_text(encoding="utf-8")) for entry in entries]
     keys = row_keys(entries, [circuit["name"] for circuit in circuits])
-    rows: dict[str, Any] = {
-        key: compile_circuit(circuit, backend, args.optimization_level)
-        for key, circuit in zip(keys, circuits, strict=True)
-    }
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
+    import parallel
+
+    compiled = parallel.ordered_map(
+        compile_item, [(architecture, circuit, args.optimization_level) for circuit in circuits], min_items=2
+    )
+    rows: dict[str, Any] = dict(zip(keys, compiled, strict=True))
     totals: dict[str, Counter[str]] = {"before": Counter(), "after": Counter()}
     for row in rows.values():
         for arm in totals:

@@ -204,27 +204,36 @@ def summarize(circuit: QuantumCircuit, target: Target) -> dict[str, Any]:
     }
 
 
+def compare_circuit(item: tuple[dict[str, Any], QuantumCircuit, int | None, str]) -> dict[str, Any]:
+    """One pool item: both arms of one circuit, in order, since shared placement hands the standard layout on."""
+    entry, circuit, seed_transpiler, placement = item
+    standard = target_from_snapshot(entry, fractional=False)
+    fractional = target_from_snapshot(entry, fractional=True)
+    row: dict[str, Any] = {"input_ops": count_ops(circuit)}
+    layout: list[int] | None = None
+    for label, target, flag in (("standard", standard, False), ("fractional", fractional, True)):
+        compiled = compile_arm(circuit, target, flag, seed_transpiler, layout if placement == "shared" else None)
+        row[label] = summarize(compiled, target)
+        layout = row[label]["layout"]
+    base, frac = row["standard"]["duration_dt"], row["fractional"]["duration_dt"]
+    row["duration_ratio"] = None if base is None or frac is None else frac / base
+    row["error_budget_ratio"] = row["fractional"]["error_budget"] / row["standard"]["error_budget"]
+    return row
+
+
 def compare(
     entry: dict[str, Any], seed_transpiler: int | None = None, placement: str = "independent"
 ) -> dict[str, Any]:
     """Rows of both arms per circuit; placement "shared" gives the fractional arm the standard arm's layout."""
+    import parallel
+
     if placement not in PLACEMENTS:
         raise ValueError(f"placement is one of {PLACEMENTS}")
-    standard = target_from_snapshot(entry, fractional=False)
-    fractional = target_from_snapshot(entry, fractional=True)
-    out: dict[str, Any] = {}
-    for name, circuit in named_circuits().items():
-        row: dict[str, Any] = {"input_ops": count_ops(circuit)}
-        layout: list[int] | None = None
-        for label, target, flag in (("standard", standard, False), ("fractional", fractional, True)):
-            compiled = compile_arm(circuit, target, flag, seed_transpiler, layout if placement == "shared" else None)
-            row[label] = summarize(compiled, target)
-            layout = row[label]["layout"]
-        base, frac = row["standard"]["duration_dt"], row["fractional"]["duration_dt"]
-        row["duration_ratio"] = None if base is None or frac is None else frac / base
-        row["error_budget_ratio"] = row["fractional"]["error_budget"] / row["standard"]["error_budget"]
-        out[name] = row
-    return out
+    circuits = named_circuits()
+    rows = parallel.ordered_map(
+        compare_circuit, [(entry, circuit, seed_transpiler, placement) for circuit in circuits.values()], min_items=2
+    )
+    return dict(zip(circuits, rows, strict=True))
 
 
 def format_report(
