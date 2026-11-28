@@ -198,19 +198,64 @@ def arm_inputs(arm: str, perfs: Perfs) -> tuple[dict[str, float] | None, list[fl
     )
 
 
+def simulate_arm(arm: str, circuit: str, input_text: str, perfs: Perfs) -> dict[str, Any]:
+    noise, weights, _ = arm_inputs(arm, perfs)
+    return one_click_distribution(input_text, circuit, noise, weights)
+
+
 @dataclass(frozen=True)
-class Item:
-    entry: int
-    arm: str
-    which: str
+class Entry:
+    """Plain inputs of one served entry's reading; the pool pickles it."""
+
+    index: int
     circuit: str
     input_text: str
+    reference_text: str
+    reference: int
+    samples: int
+    served_perf: float
+    low: int
+    width: int
+    labels: tuple[int, ...]
+    arms: tuple[str, ...]
     perfs: Perfs
 
 
-def simulate_item(item: Item) -> dict[str, Any]:
-    noise, weights, _ = arm_inputs(item.arm, item.perfs)
-    return one_click_distribution(item.input_text, item.circuit, noise, weights)
+def read_entry(item: Entry) -> dict[str, dict[str, dict[str, Any]]]:
+    """Every arm's distribution and cone reading of one served entry, with the served input and the block's
+    reference input."""
+    elements = mesh_lib.decode(item.circuit)
+    arch = mesh_lib.run_architecture(elements)
+    phases = mesh_lib.mesh_phases(arch, elements)
+    served_mode = cone_lib.source_mode(item.input_text)
+    inputs = [("served_input", item.input_text, served_mode)]
+    if served_mode != item.reference:
+        inputs.append(("reference_input", item.reference_text, item.reference))
+    arms: dict[str, dict[str, dict[str, Any]]] = {}
+    for arm in item.arms:
+        _, _, dark = arm_inputs(arm, item.perfs)
+        for which, text, source in inputs:
+            distribution = simulate_arm(arm, item.circuit, text, item.perfs)
+            counts, total = expected_counts(distribution, item.samples, item.served_perf, item.perfs, dark)
+            reading = cone_lib.cell(
+                counts,
+                total,
+                arch,
+                phases,
+                source,
+                item.low,
+                item.width,
+                list(item.labels),
+                item.served_perf,
+                item.perfs.clock_mhz,
+            )
+            out = {key: reading[key] for key in KEEP}
+            out["simulated_global_perf"] = distribution["global_perf"]
+            out["multi_click_mass"] = distribution["multi"]
+            arms.setdefault(arm, {})[which] = out
+    for pair in arms.values():
+        pair.setdefault("reference_input", pair["served_input"])
+    return arms
 
 
 def expected_counts(
@@ -267,48 +312,38 @@ def read_run(
     served = inner.get("results_list") or [inner]
     require(len(served) == len(retained), "the retained cells and the served entries differ in number")
     chosen = range(len(served)) if only is None else only
-    items: list[Item] = []
+    items: list[Entry] = []
     for index in chosen:
         entry = served[index]
         occupation = [0] * MODES
         occupation[reference] = 1
-        reference_text = ":PCVL:BasicState:|" + ",".join(str(v) for v in occupation) + ">"
-        for arm in arms:
-            items.append(Item(index, arm, "served_input", entry["computed_circuit"], entry["computed_input"], perfs))
-            if cone_lib.source_mode(entry["computed_input"]) != reference:
-                items.append(Item(index, arm, "reference_input", entry["computed_circuit"], reference_text, perfs))
-    distributions = parallel.ordered_map(simulate_item, items, min_items=2)
-    rows: list[dict[str, Any]] = []
-    for index in chosen:
-        entry = served[index]
-        elements = mesh_lib.decode(entry["computed_circuit"])
-        arch = mesh_lib.run_architecture(elements)
-        phases = mesh_lib.mesh_phases(arch, elements)
-        samples = retained[index]["samples"]
-        served_perf = float(entry["physical_perf"])
-        row: dict[str, Any] = {
-            "name": retained[index]["name"],
-            "mesh_sha256": retained[index]["mesh_sha256"],
-            "input_mode": cone_lib.source_mode(entry["computed_input"]),
-            "served_physical_perf": round(served_perf, 9),
-            "retained": {key: retained[index][key] for key in KEEP},
-            "arms": {},
-        }
-        for item, distribution in zip(items, distributions, strict=True):
-            if item.entry != index:
-                continue
-            _, _, dark = arm_inputs(item.arm, perfs)
-            counts, total = expected_counts(distribution, samples, served_perf, perfs, dark)
-            source = row["input_mode"] if item.which == "served_input" else reference
-            reading = cone_lib.cell(
-                counts, total, arch, phases, source, low, width, labels, served_perf, perfs.clock_mhz
+        items.append(
+            Entry(
+                index=index,
+                circuit=entry["computed_circuit"],
+                input_text=entry["computed_input"],
+                reference_text=":PCVL:BasicState:|" + ",".join(str(v) for v in occupation) + ">",
+                reference=reference,
+                samples=retained[index]["samples"],
+                served_perf=float(entry["physical_perf"]),
+                low=low,
+                width=width,
+                labels=tuple(labels),
+                arms=arms,
+                perfs=perfs,
             )
-            out = {key: reading[key] for key in KEEP}
-            out["simulated_global_perf"] = distribution["global_perf"]
-            out["multi_click_mass"] = distribution["multi"]
-            row["arms"].setdefault(item.arm, {})[item.which] = out
-        for pair in row["arms"].values():
-            pair.setdefault("reference_input", pair["served_input"])
+        )
+    readings = parallel.ordered_map(read_entry, items, min_items=2)
+    rows: list[dict[str, Any]] = []
+    for item, arm_readings in zip(items, readings, strict=True):
+        row: dict[str, Any] = {
+            "name": retained[item.index]["name"],
+            "mesh_sha256": retained[item.index]["mesh_sha256"],
+            "input_mode": cone_lib.source_mode(item.input_text),
+            "served_physical_perf": round(item.served_perf, 9),
+            "retained": {key: retained[item.index][key] for key in KEEP},
+            "arms": arm_readings,
+        }
         rows.append(row)
     return round_tree({"run": run.name, "entries": rows, "summary": summarize(rows, arms)})
 

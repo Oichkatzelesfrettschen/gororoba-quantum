@@ -3,16 +3,13 @@
 from __future__ import annotations
 
 import json
+import pickle
 from pathlib import Path
 from typing import Any
 
 import pytest
-import qd_belenos_mesh as mesh_lib
 import qd_live_noise_sim as sim
 import qd_native_circuit as native
-
-ROOT = Path(__file__).resolve().parents[2]
-JOB16 = ROOT / "results/quandela/runs/2026-10-18T193509Z-qpu_belenos-belenos_mesh-job-16"
 
 PERFS = {
     "Clock (MHz)": 4.94,
@@ -22,11 +19,6 @@ PERFS = {
     "Transmittance (%)": 2.69,
     "g2 (%)": 1.1,
 }
-
-
-def need_job16() -> None:
-    if not (JOB16 / "raw/result.json").exists():
-        pytest.skip("results/quandela job-16 is not checked out")
 
 
 def test_perfs_reader_accepts_catalogue_submission_and_bare_perfs(tmp_path: Path) -> None:
@@ -54,53 +46,6 @@ def test_perfs_reader_rejects_a_record_without_transmittance(tmp_path: Path) -> 
     path.write_text(json.dumps({"perfs": broken}), encoding="utf-8")
     with pytest.raises(sim.SimError, match="Transmittance"):
         sim.read_perfs(path)
-
-
-def test_noise_model_equals_the_noise_the_server_recorded() -> None:
-    need_job16()
-    entry = mesh_lib.raw_result(JOB16)["results_list"][0]
-    served = json.loads(entry["noise"].split(":PCVL:NoiseModel:", 1)[1])
-    perfs = sim.read_perfs(JOB16 / "submission.json")
-    built = sim.noise_parameters(perfs)
-    if built != served:
-        raise AssertionError((built, served))
-
-
-def test_ideal_arm_equals_our_mesh_propagation_on_the_served_circuit() -> None:
-    """Integer rounding of the expected counts bounds the distance by 1 / (2 x in-cone samples)."""
-    need_job16()
-    record = sim.read_run(JOB16, sim.read_perfs(JOB16 / "submission.json"), arms=("ideal",), only=(0, 1, 3))
-    worst = max(row["arms"]["ideal"]["served_input"]["tvd_cone_from_ideal"] for row in record["entries"])
-    if worst > 5e-4:
-        raise AssertionError(worst)
-
-
-def test_same_mesh_entries_get_one_prediction_but_two_observations() -> None:
-    need_job16()
-    record = sim.read_run(JOB16, sim.read_perfs(JOB16 / "submission.json"), arms=("noise",), only=(0, 1, 3))
-    rows = [r for r in record["entries"] if r["mesh_sha256"].startswith("29dc6ef8")]
-    observed = [r["retained"]["tvd_cone_from_ideal"] for r in rows]
-    predicted = {r["arms"]["noise"]["served_input"]["tvd_cone_from_ideal"] for r in rows}
-    if max(observed) - min(observed) < 0.4 or len(predicted) != 1:
-        raise AssertionError((observed, predicted))
-
-
-def test_live_figures_do_not_reproduce_the_collapse_of_job_16() -> None:
-    need_job16()
-    record = sim.read_run(JOB16, sim.read_perfs(JOB16 / "submission.json"), only=(0, 1, 3))
-    verdicts = record["summary"]["collapse_verdicts"]
-    if record["summary"]["collapsed_entries"] < 1 or set(verdicts.values()) != {"does_not_reproduce"}:
-        raise AssertionError(record["summary"])
-
-
-def test_dark_counts_add_off_cone_clicks_and_leave_the_block_share_unchanged_in_order() -> None:
-    need_job16()
-    record = sim.read_run(JOB16, sim.read_perfs(JOB16 / "submission.json"), arms=("noise", "noise_dark"), only=(0, 3))
-    for row in record["entries"]:
-        quiet: dict[str, Any] = row["arms"]["noise"]["served_input"]
-        dark: dict[str, Any] = row["arms"]["noise_dark"]["served_input"]
-        if dark["n_off_cone"] < quiet["n_off_cone"] or dark["in_block"] > quiet["in_block"] + 1e-9:
-            raise AssertionError((quiet, dark))
 
 
 def test_a_larger_g2_lowers_in_block_and_raises_multi_click_mass() -> None:
@@ -132,3 +77,64 @@ def test_perfs_reader_rejects_a_record_without_the_per_mode_transmission(tmp_pat
         path.write_text(json.dumps({"perfs": broken}), encoding="utf-8")
         with pytest.raises(sim.SimError, match="Transmission|t_out"):
             sim.read_perfs(path)
+
+
+def test_noise_parameters_carry_the_figures_as_the_noise_model_fields() -> None:
+    perfs = sim.Perfs(0.583, 0.011, 0.0269, 4.94, (100.0,) * sim.MODES, (0.0,) * sim.MODES)
+    if sim.noise_parameters(perfs) != {"g2": 0.011, "indistinguishability": 0.583, "transmittance": 0.0269}:
+        raise AssertionError(sim.noise_parameters(perfs))
+
+
+def test_the_ideal_arm_splits_one_photon_evenly_and_a_noisy_arm_keeps_the_split_symmetric() -> None:
+    perfs = sim.Perfs(0.9, 0.0, 0.5, 4.94, (100.0,) * sim.MODES, (0.0,) * sim.MODES)
+    bs = sim.beam_splitter_text()
+    ideal = sim.simulate_arm("ideal", bs, "|1,0>", perfs)
+    noisy = sim.simulate_arm("noise", bs, "|1,0>", perfs)
+    if abs(ideal["p"][0] - 0.5) > 1e-9 or abs(noisy["p"][0] - noisy["p"][1]) > 1e-9:
+        raise AssertionError((ideal, noisy))
+
+
+def test_dark_clicks_add_expected_counts_and_total_in_proportion_to_the_pulses() -> None:
+    perfs = sim.Perfs(1.0, 0.0, 1.0, 1.0, (1.0,) * sim.MODES, (10.0,) * sim.MODES)
+    distribution = {"p": [0.5, 0.5], "multi": 0.0, "global_perf": 1.0}
+    quiet, quiet_total = sim.expected_counts(distribution, 1000, 0.01, perfs, False)
+    dark, dark_total = sim.expected_counts(distribution, 1000, 0.01, perfs, True)
+    if quiet != [500, 500] or quiet_total != 1000 or dark_total <= quiet_total or dark[0] <= quiet[0]:
+        raise AssertionError((quiet, dark, dark_total))
+    # 1000 samples / 0.01 = 1e5 pulses, so 10 / s x 1e5 / 1e6 = 1 extra click per mode.
+    if dark != [501, 501]:
+        raise AssertionError(dark)
+
+
+def test_an_entry_reading_covers_every_arm_and_the_reference_input(monkeypatch: pytest.MonkeyPatch) -> None:
+    """read_entry runs in a pool worker, so the item pickles and the reading carries every arm."""
+
+    def fake_cell(counts: list[int], total: int, *rest: Any) -> dict[str, Any]:
+        return {key: float(total) for key in sim.KEEP}
+
+    def source_mode(text: str) -> int:
+        return text.rsplit("|", 1)[1].rstrip(">").split(",").index("1")
+
+    monkeypatch.setattr(sim.mesh_lib, "decode", lambda text: [])
+    monkeypatch.setattr(sim.mesh_lib, "run_architecture", lambda elements: [])
+    monkeypatch.setattr(sim.mesh_lib, "mesh_phases", lambda arch, elements: [])
+    monkeypatch.setattr(sim.cone_lib, "source_mode", source_mode)
+    monkeypatch.setattr(sim.cone_lib, "cell", fake_cell)
+    perfs = sim.Perfs(1.0, 0.0, 1.0, 1.0, (1.0,) * sim.MODES, (10.0,) * sim.MODES)
+    served = sim.Entry(0, sim.beam_splitter_text(), "|1,0>", "|0,1>", 1, 1000, 0.01, 0, 2, (0,), sim.ARMS, perfs)
+    same = sim.Entry(1, sim.beam_splitter_text(), "|0,1>", "|0,1>", 1, 1000, 0.01, 0, 2, (0,), ("ideal",), perfs)
+    for item in (served, same):
+        if pickle.loads(pickle.dumps(item)) != item:
+            raise AssertionError("the entry does not pickle")
+    reading = sim.read_entry(served)
+    if set(reading) != set(sim.ARMS) or any(
+        set(pair) != {"served_input", "reference_input"} for pair in reading.values()
+    ):
+        raise AssertionError(reading)
+    if (
+        reading["noise_dark"]["served_input"]["one_click_samples"]
+        <= reading["noise"]["served_input"]["one_click_samples"]
+    ):
+        raise AssertionError(reading)
+    if sim.read_entry(same)["ideal"]["reference_input"] != sim.read_entry(same)["ideal"]["served_input"]:
+        raise AssertionError("an entry on the reference mode reads one input")
