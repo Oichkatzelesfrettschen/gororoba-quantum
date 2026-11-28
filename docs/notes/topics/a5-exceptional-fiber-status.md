@@ -205,6 +205,8 @@ a W8 point ([review](../../archive/reviews/a5-outside-transition-report/README.m
 | A5-679 | the VB real rank-4 locus is a 4-plane of rank exactly 4 | proved |
 | A5-680 | at e_1 + e_10 the second- and third-order Schur terms lie in the pencil, so arcs of effective order at most 3 limit on the sphere | certified |
 | A5-681 | on 284 unit-sum directions of the VB plane the second-order form vanishes exactly on the nullity-8 lines | certified |
+| A5-682 | in the normal form of Theorem 14.6, J_k lies in the commutant at every Case-1 alpha (no type R when dim A > 0), and the commutant has dimension at least 4 on alpha in <1, k> | proved |
+| A5-683 | in that normal form dim A = 4 exactly on alpha in <1, k> and 2 elsewhere | proved |
 | A5-671 | L_(e_8) anticommutes with every other imaginary unit of A_4 (known: Biss, Dugger and Isaksen, Lemmas 9.5, 9.6, 9.9), so sedenion zero divisors are doubly pure and ker L_p n ker L_q is complex, of dimension 0, 2 or 4 | proved |
 
 ## Next computations

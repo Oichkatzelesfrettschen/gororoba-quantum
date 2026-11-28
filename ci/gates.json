@@ -4957,6 +4957,30 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_type_rule_normal_form.py --check docs/evidence/a5-nullity-transitions/type-rule-normal-form.json",
+      "name": "core-a5-type-rule-normal-form",
+      "seconds": 20.0,
+      "requires": [
+        "singular"
+      ],
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-nullity-transitions/type-rule-normal-form.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_type_rule_normal_form.py --self-test && \"$PYTHON\" -B -W error -O scripts/a5_type_rule_normal_form.py --self-test",
+      "name": "core-a5-type-rule-normal-form-self-test",
+      "seconds": 10.0,
+      "requires": [
+        "singular"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_null_slice_associator_envelope.py --check docs/evidence/a5-null-slice-associator-envelope/result.json",
       "name": "core-a5-null-slice-associator-envelope",
       "seconds": 90.0,

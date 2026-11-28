@@ -242,6 +242,29 @@ Each statement has a `require` in the script's `validate`; the name of the recor
     terms out of it (self-test). So the first nonzero effective form of an arc of effective order at most 3 is an
     element of the pencil. When its rank is 4, which is the nullity step of a nullity-4 arc, its kernel is the
     limiting plane, a point of the 2-sphere by statement 8. Arcs of effective order above 3 are not covered.
+24. **The type rule in the normal form, for every alpha** (`type-rule-normal-form.json`). Theorem 14.6 of Biss,
+    Dugger and Isaksen gives nullity 16, 12 or 8 for a pair a, b of A_4 with Ann a n Ann b nonzero and (a, b) nonzero,
+    and in its proof nullity 8 is Case 1, alpha^2 + 1 != 0 (pages 24 and 25). The moves to the normal form, a common
+    real scaling and an automorphism phi of the octonions applied to all four octonion slots, preserve the pencil type:
+    the slotwise phi is an orthogonal automorphism of A_5, so it carries ker L_y onto ker L_(phi y) and conjugates each
+    compression to the compression of phi w. Over Q[a0, a1, a2, a3], Singular (dp) gives 8 syzygies F of L_y with rank
+    8 at alpha = 1 + 2i + 3j + 5k, and the identities L_y F = 0, L_y J_k F = 0 and
+    F^T L_w J_k F + (J_k F)^T L_w F = 0 for all 31 imaginary units w hold as polynomial identities; the mutant +L_k on
+    the complement fails at 16 units. F spans the kernel on a dense open subset of the region alpha^2 + 1 != 0, where
+    the nullity is constantly 8, so the kernel moves continuously there, and preserving the kernel and commuting with
+    each compression are closed conditions. J_k therefore lies in the commutant at every alpha of the region, and no
+    W8 point with both halves nonzero and dim A > 0 has type R. On the plane alpha = a0 + a3 k the commutant, written
+    as the syzygies Z of N_w P Z = Z P N_w with N_w = F^T L_w F and P the adjugate of the Gram matrix F^T F, has 4
+    generators of rank 4 at alpha = 2 + 3k and alpha = 1; a commutant of dimension at least 4 is a closed condition,
+    so it holds on the whole plane. Over Q[a0, a1, a2, a3] the same module has 2 generators of rank 2, so off the
+    plane the commutant is exactly C at a generic alpha. The halves satisfy a1 a2 = k and b1 b2 = |alpha|^2 k with b1,
+    b2 orthogonal, imaginary and of equal norm, so the annihilators of a and b meet for alpha != 0 (Lemma 14.2) and
+    agree exactly when H<alpha t, (alpha k) t> = H<t, kt>, that is alpha in <1, k> (Lemma 14.3). Then dim A = 4 on the
+    plane, and off it dim A = 2, since dim A is even (gororoba-math `lean/GororobaMath/CayleyDickson/CommonKernelParity.lean`,
+    pull request 155) and below dim Ann a = 4. The syzygy ranks of the stacked halves (2 generic, 4 on the plane)
+    and the exact values at nine rational alpha agree. Open: that the commutant never exceeds dimension 2 off the
+    plane, or 4 on it, at a special alpha (an open condition, checked at the rational points only); the points with a
+    zero half; and dim A = 0.
 
 ## Reading and open questions (ledger rows A5-656, A5-657, A5-660)
 
@@ -251,8 +274,8 @@ overlap law. The record covers lines in the six coordinate units, two curved arc
 of zero-compression units (statement 15), all of which limit on the 2-sphere. Statement 23 proves the claim for every
 arc of effective order at most 3; the general case is open (A5-660). The quaternion commutant is absent at four of the ten named W8
 points, so the hypothesis that every W8 point carries it is refuted (A5-656). The dimension of ker L_p n ker L_q decides
-the type on every tested point (A5-667, survives); a proof is open, and statement 18 proves that the dimension is
-even. A red-team derivation
+the type on every tested point (A5-667, survives); statement 24 proves its closed half for every alpha of the normal form (J_k in the commutant, and a commutant of
+dimension at least 4 on alpha in <1, k>), and statement 18 proves that the dimension is even. A red-team derivation
 ([review](../../archive/reviews/a5-nullity-tower-split/README.md)) argues that dimension 4 forces type H and that
 the tower of statement 12 continues as sp(2^(n-4)) at every level; statement 16 confirms the tower at levels 7 and
 8, and both remain arguments awaiting a machine proof for every level. On the doubly pure coordinates the
@@ -294,7 +317,12 @@ alpha = 3 + 2j was new. P28 was first
 run on dim-0 pairs that shared few first halves; the record samples them across the census. A first calibration run used
 two pencil elements as Lie generators and read the bounds 2 and 15 at the type-R point. Its bounds did not meet,
 so it certified nothing, and three generators close them. P25 (the pencil type on W8 points of the census) is not
-run.
+run. The fifth round, in `type-rule-normal-form.json`, was committed and pushed before its runs
+([fifth-round-predictions.md](fifth-round-predictions.md)): P34 (J_k as polynomial identities over Q(a0, a1, a2, a3)),
+P35 (dim A = 2 generically, 4 on <1, k>) and P37 (commutant 2 generically, 4 on <1, k>) held. P36 failed: no operator
+of its named family (signed slot diagonals of L_q or R_q, q = i, j, with a sign on H^perp) commutes with the pencil
+on <1, k>. A search over signed slot permutations of L_q R_r found operators that commute everywhere but restrict to
++-J_k on the kernel, and the record proves the 4-dimensional commutant on the plane from the syzygy module instead.
 
 ## Reviews
 
@@ -317,8 +345,12 @@ quaternions from the other algebras of dimension 4.
     "$PYTHON" -B -W error scripts/a5_pencil_types_and_loci.py --check docs/evidence/a5-nullity-transitions/types-and-loci.json
     "$PYTHON" -B -W error scripts/a5_pencil_types_and_loci.py --self-test
 
+    "$PYTHON" -B -W error scripts/a5_type_rule_normal_form.py --check docs/evidence/a5-nullity-transitions/type-rule-normal-form.json
+    "$PYTHON" -B -W error scripts/a5_type_rule_normal_form.py --self-test
+
 Measured on the compute workstation (32 threads): the record takes 102 s of wall time and 992 CPU seconds at
 260 MiB, the self-test 12 s, the sign census 326 s of wall time and 3,470 CPU seconds. The certificates take 359 s of wall
 time and 968 CPU seconds at a peak of 3.3 GiB resident; the level-8 item takes most of the wall time, and the
 self-test takes 11 s. The types and loci take 132 s of wall time and 3,052 CPU seconds, most of it the type census,
-with Singular 4.4.1 on the path; the self-test takes 7 s.
+with Singular 4.4.1 on the path; the self-test takes 7 s. The type rule in the normal form takes 3.3 s of wall time
+and its self-test 0.7 s.
