@@ -336,6 +336,13 @@ def main(argv: list[str] | None = None) -> int:
         layout=args.layout,
     )
     report["group"] = args.group
+    report["seed_source"] = [
+        qrng_seeds.seed_record("scripts/ibm_dd_compare.py", flag, "dd_compare", source)
+        for flag, source in (
+            ("--seed-transpiler", args.seed_transpiler_source),
+            ("--seed-simulator", args.seed_simulator_source),
+        )
+    ]
     print(format_report(report))
     if args.out:
         args.out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")

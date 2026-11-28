@@ -171,6 +171,13 @@ def main(argv: list[str] | None = None) -> int:
     report = run_check(
         name, target, props, shots=args.shots, seed_transpiler=args.seed_transpiler, seed_simulator=args.seed_simulator
     )
+    report["seed_source"] = [
+        qrng_seeds.seed_record("scripts/ibm_resilience_local_check.py", flag, "resilience_local_check", source)
+        for flag, source in (
+            ("--seed-transpiler", args.seed_transpiler_source),
+            ("--seed-simulator", args.seed_simulator_source),
+        )
+    ]
     print(format_report(report))
     if args.out:
         args.out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
