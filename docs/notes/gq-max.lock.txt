@@ -1,5 +1,6 @@
 # gq-max: the exploratory environment of docs/PYTHON.md "Defaults". CPython 3.14.9, resolved with uv 0.13.6 on Linux x86_64
-# (`uv pip freeze`, sorted). Unpinned by design: no retained record, approved case or gate runs on it.
+# (`uv pip freeze`, sorted). iqm-pulla 16.0.0 is left out: it requires iqm-pulse 16, iqm-station-control-client 15, iqm-exa-common 29 and
+# iqm-data-definitions 3, against the 13, 12, 27 and 2.24 that iqm-client 34.0.3 holds here (`uv pip check`), so a fresh resolve fails with it. Unpinned by design: no retained record, approved case or gate runs on it.
 # Recreate: uv venv --python 3.14 ~/venvs/gq-max && VIRTUAL_ENV=~/venvs/gq-max uv pip install -r docs/notes/gq-max.lock.txt
 # Absent here, present elsewhere: quantuminspire (Python < 3.14; QI_PYTHON), iqm-client 36 and 37 (iqm-python; pydantic < 2.13); gq-max holds iqm-client 34.0.3.
 # Present (case-sensitive imports, 2026-11-28): hypercomplex_engine, hypercomplex, pyoctonion, Octonion_Sedenion; pytest and pytest-xdist; z3-solver, python-sat, igraph, pynauty, gudhi, ripser, quimb, cotengra, torch, cupy-cuda12x.
@@ -62,7 +63,6 @@ ipywidgets==8.1.9
 iqm-client==34.0.3
 iqm-data-definitions==2.24
 iqm-exa-common==27.5.3
-iqm-pulla==16.0.0
 iqm-pulse==13.0.3
 iqm-station-control-client==12.1.3
 jax==0.12.1
