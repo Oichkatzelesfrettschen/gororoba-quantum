@@ -11,8 +11,9 @@ imaginary units. (4) conj(x *_t y) = conj(x) *_(-t) conj(y) on all basis pairs. 
 element e_1 + i e_2, ker L^(t) = D_t ker L^(1) with D_t the scaling of the real coordinate by t, and the non-pure zero
 divisor 1 + i e_1 is recorded at each t, t = -1 included; the positivity argument behind (1) reaches neither. (6) For a
 symmetric positive Q on the pure subspace, x <>_Q y = (xy + yx)/2 + Q((xy - yx)/2) keeps every kernel of OPERANDS; the
-compression pencil at e_1 + e_10 changes exactly when Q moves its kernel, and the unit Gram traces 2 + sum d_k^2 - d_i^2
-differ from unit to unit. (7) The maps T with T A_(e_i) skew for every i are the scalars (rank modulo SPAN_PRIME). (8)
+compression pencil at e_1 + e_10 is the A_5 pencil when Q acts as the identity on its kernel and changes otherwise,
+and the unit Gram traces 2 + sum d_k^2 - d_i^2 differ from unit to unit. (7) The maps T with T A_(e_i) skew for every i
+are the scalars (rank modulo SPAN_PRIME). (8)
 The zero tensors x (x) y of a sample of real zero pairs have rank 868 modulo SPAN_PRIME, the bound 961 - 93 that B, the
 cross product and the e_16 forms (both halves of a zero divisor are pure) leave. (9) L^(t)_x = t D_t^-1 L_x D_t^-1 for
 pure x, and the second-order forms of ledger row A5-681 at VB scale by t. (10) The principal isotope (x e_1)(e_2 y) has

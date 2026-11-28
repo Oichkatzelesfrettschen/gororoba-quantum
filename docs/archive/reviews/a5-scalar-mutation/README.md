@@ -8,7 +8,7 @@ and computed nothing; the orchestrator ran every check on the compute workstatio
 ignored files. The Advisor reviews last ([Advisor](#advisor)).
 
 The fixes land in b392e82a3 (validation, mod-p separation, narrowed invariance), 164b4fb8c (Lean citation), 988817391,
-405303826, 28257b798 and 1edae2b71 (predictions M10 to M19, each committed ahead of its run) and 08cf8cd41 (the producer,
+405303826, 28257b798 and 1edae2b71 (predictions M10 to M19, each committed ahead of the producer commit that tests them; the runs themselves are not in git, so the order of M16 to M19 against the runs between them is documented by the author) and 08cf8cd41 (the producer,
 README and ledger rows A5-690 to A5-694) and 6692fefee (the Lean citation at 04a9584c).
 
 ## First round
@@ -38,13 +38,23 @@ README and ledger rows A5-690 to A5-694) and 6692fefee (the Lean citation at 04a
 | codex | The Lean citation says the module proves statement 3 wholesale | Fixed in 6692fefee: statement 3 is proved as the entrywise identity, the commutant consequences by linear algebra |
 | codex, agy Neon | Two self-test controls without mutants; e_1 + i e_2 not pinned at nullity 16 | Fixed in b392e82a3 and 08cf8cd41 (eleven controls, nullity 16 at every t) |
 | agy Neon | OPERANDS holds e_1 + e_10 twice | Fixed in 08cf8cd41: 22 distinct operands |
-| agy Neon (red team) | A family x <>_Q y with Q symmetric positive keeps the real zero products and breaks the compression scaling | Confirmed and extended in 08cf8cd41 (statement 5, A5-690): the kernels hold for two Q; the pencil changes only when Q moves the kernel (M10 (b) failed for a Q that fixes it, M16 held for one that moves it, commutant 4 to 1); an indefinite Q moves kernels |
+| agy Neon (red team) | A family x <>_Q y with Q symmetric positive keeps the real zero products and breaks the compression scaling | Confirmed and extended in 08cf8cd41 (statement 5, A5-690): the kernels hold for two diagonal Q (and for a dense random positive Q in the final check); the pencil is the A_5 pencil when Q acts as the identity on the kernel (M10 (b) failed for such a Q) and changes otherwise (M16 held, commutant 4 to 1); the indefinite Q = -1 on e_10 moves the kernels of 1 + e_1 and e_1 + e_10, while a dense indefinite Q need not |
 | orchestrator | Neon's nonisomorphism argument read one Gram spectrum, which an isomorphism need not preserve | Corrected in 08cf8cd41: an isomorphism is orthogonal, so the unit Gram-trace function is invariant, constant on B_t and not on <>_Q |
 | agy Neon | L^(t)_x = t D_t^-1 L_x D_t^-1 for pure x, so the Schur complements scale | Confirmed in 08cf8cd41 (A5-693), with the Moore-Penrose identity proved and checked at VB |
 | agy Neon | Der(B_t) = Der(A_5) for t != 0 | Open: a written argument (adding the identities for (x, y) and (y, x) splits a derivation into one of each half of the product), not entered in the record |
 | agy Neon | Associator ranks, the left-table census and the null-slice relations separate the B_t | Open hypotheses for those records' own checks |
 | codex | The worktree head differs from the pull-request head | Refuted: later commits of the session that owned the branch, after the review head |
 | codex (gororoba-math round) | Bilinear-span rigidity: the zero tensors span the 961-dimensional kernel of x (x) y -> (xy, yx), so scalar mutation is the complete family | Refuted in 08cf8cd41: the span is 868 (A5-692), bounded by Lemma 9.5, B and the cross product, and reached by a rank modulo 32009; the definite twists refute the completeness |
+
+## Final check
+
+A read-only agent following the skill verify-claims-and-review-work re-ran the record on the compute workstation at
+4dc9fb2de and checked claims 1 to 9 of its brief: nine confirmed, one refuted as worded, one unproven. The refuted
+wording ("the pencil changes only when Q moves the kernel") and the unproven chronology phrase are corrected in the
+commit that records this check, with the dependent case of the statement-5 argument, the inclusion
+ker L_x within ker L^Q_x and the stale head sentence of the machine-proof citation. It confirmed independently the
+twist nullity 1 at two primes, the span rank 868 from a different sample at two primes, the 93 independent forms, the
+Moore-Penrose conditions, the isotope unit and the HELD table.
 
 ## Advisor
 

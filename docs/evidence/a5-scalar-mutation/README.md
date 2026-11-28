@@ -98,8 +98,8 @@ gororoba-math `lean/GororobaMath/CayleyDickson/ScalarMutation.lean` (sha256
 level k of the tower, with `Tower.mutMul t x y = (1 + t) • (x * y) + (1 - t) • (y * x)`, twice the product above:
 statements 1, 2 and 4 as stated, and statement 3 as the entrywise compression identity, from which the commutant and
 Lie-closure consequences follow by linear algebra. Its build is warning-free (Lean 4.35.0) and `sh ci/check.sh` passes
-at that commit, the kernel replay of 104 modules included. The commit is the pull request's head; the citation moves to
-the merge commit once the pull request lands.
+at that commit, the kernel replay of 104 modules included. Later commits of the pull request add only its review record
+and leave the file's digest unchanged; the citation moves to the merge commit once the pull request lands.
 
 | Statement | Lean theorem | Hypotheses |
 | --- | --- | --- |
@@ -133,12 +133,16 @@ mod-p nullities of x_q (A5-689). Within {B_t}, the real annihilator geometry and
    B_t. For pure u, v the pure part of (a + u) <>_Q (b + v) is a v + b u + Q(uv + B(u, v)), and B(uv, u) = B(uv, v) = 0,
    so pairing it with Q^-1 v and Q^-1 u leaves the Gram system of (v, u) in the definite form B(., Q^-1 .), which forces
    a = b = 0 for independent u, v; the real and pure parts then vanish separately, so (a + u) <>_Q (b + v) = 0 exactly
-   when the A_5 product vanishes. The family has 496 parameters (the symmetric 31 x 31 maps of one sign). The record
+   when the A_5 product vanishes. For dependent u, v the product uv is real, the Q term vanishes and <>_Q agrees with
+   A_5. For pure operands xy = 0 gives yx = 0, so ker L_x lies in ker L^Q_x for every Q; definiteness excludes the
+   new kernel vectors. The family has 496 parameters (the symmetric 31 x 31 maps of one sign). The record
    checks every left and right kernel of its 22 operands for Q = diag(7/5, 1/5) on (e_2, e_3) and for
    Q' = diag(7/5, 1/5) on (e_4, e_5). Definiteness carries the argument: the indefinite Q = -1 on e_10 moves the kernels
-   of 1 + e_1 and e_1 + e_10 (a self-test control). On a pure kernel frame K, K^T L^Q_w K = (Q K)^T L_w K. Q fixes the
-   kernel of e_1 + e_10, which lies on e_4 to e_7, e_12 to e_15, e_20 to e_23 and e_28 to e_31, so its pencil is the A_5
-   pencil with commutant H (prediction M10 (b), which expected a change, failed for that reason). Q' moves that kernel:
+   of 1 + e_1 and e_1 + e_10 (a self-test control). On a pure kernel frame K, K^T L^Q_w K = (Q K)^T L_w K, the A_5 pencil
+   when Q acts as the identity on the kernel. Q does so on the kernel of e_1 + e_10, which lies on e_4 to e_7, e_12 to
+   e_15, e_20 to e_23 and e_28 to e_31, so its pencil is the A_5 pencil with commutant H (prediction M10 (b), which
+   expected a change, failed for that reason). A Q that only preserves the kernel as a subspace still changes the pencil
+   (a final reviewer's check: Q = I + 4 v v^T / B(v, v) with v a kernel vector gave commutant 1). Q' acts on that kernel:
    15 imaginary units give compressions that are no multiple of A_5's, and the commutant falls from 4 to 1. Commutant
    types and Lie closures are therefore invariants of {B_t}, not of the real annihilator geometry. The unit Gram traces
    of <>_Q are 2 + sum_k d_k^2 - d_i^2 (32, 776/25 and 824/25 at e_1, e_2, e_3 for Q). An isomorphism fixes 1 and the
