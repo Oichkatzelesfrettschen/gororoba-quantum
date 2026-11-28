@@ -1,0 +1,30 @@
+# Predictions of the zero-product jet record
+
+Each block was written before the run it names; times are UTC. The run labels name the exploratory script that
+preceded `zero_product_jets.py`; the record reproduces every predicted run.
+
+```text
+Predictions written 2026-11-28T23:07Z (PST 15:07), before runs R2-R4 of zero_product_jets.py.
+R1 (A4 and A5 class table, survey of 2 samples per x0 with coefficients in -3..3) ran before any prediction: exploratory.
+P-R2 (limit): at p = (e1+e18, e4-e23) of A5, y_s = e4-e23 + s w with w generic in ann_R(e1+e18) and s = 1/1000
+  gives rank dmu = 30 and two obstruction forms of rank 4, so p lies in the closure of the obstructed points.
+P-R3 (third order): every sampled 1-jet in ker dmu at p lifts to a 3-jet of the scheme {ab = 0}.
+P-R4 (x0 determines the type): with generic coefficients (nonzero, |c| <= 50) every nullity-12 two-term x0 of A5 gives
+  one (rank dmu, obstruction ranks) value across 4 samples; no mechanism is predicted for which x0 are smooth.
+
+Outcomes of R2-R4 (run 2026-11-28 23:07-23:13Z): P-R2 held; P-R3 refuted (all 8 sampled jets at p fail to lift to order 3,
+while the solver lifts every sampled jet at three points where dmu is onto); P-R4 held (224 nullity-12 two-terms: 168
+VB, 56 V, 14 V^a_+, 14 V^a_- by the closure equations of a5-strata-regularity; the obstructed type is exactly VB).
+Predictions written 2026-11-28T23:16Z, before run R5 at the orbit representatives REPS of strata_regularity.py
+(none is a two-term element), each with one generic annihilator partner (nonzero coefficients, |c| <= 50):
+P-R5a: VB representative (n, 0, 0): rank dmu = 30, two obstruction forms of rank 4.
+P-R5b: V (3e'_1, 4, 5e'_1), V^a_+ and V^a_- representatives: rank dmu = 32.
+P-R5c: B9 representative (n + 2k, 0, 3n + 5k): rank dmu = 32 (the obstruction is a crossing phenomenon of V and B9).
+P-R5d: N_+ and N_- representatives (nullity 16): no prediction (exploratory).
+P-R5e: W8, E8-bar, Iso, X_+, X_- representatives (nullity 8): rank dmu = 32.
+
+R5 first run: the E8-bar, X_+ and X_- points were transcribed wrongly (nullity 0; A = e'_2 + e'_3 was dropped) and are
+rerun with the REPS of strata_regularity.py; the other nine held as predicted (VB 30 with forms [4, 4]; V, V^a_+-, B9,
+W8, Iso 32; N_+- 32, exploratory).
+R5 rerun outcome: P-R5e held for E8-bar, X_+ and X_- (rank 32); VB is the only obstructed representative.
+```

@@ -1,0 +1,111 @@
+# Jets of the zero-product scheme of A_4 and A_5
+
+`result.json` is the output of [`zero_product_jets.py`](zero_product_jets.py) `--out`; `--check` recomputes it and
+compares its bytes, and `--self-test` runs three controls that must fail. The record asks where the scheme
+Z_n = {(x, y) : x y = 0}, cut out by the 2^n bilinear coordinates of the product, is smooth at a zero pair of A_n, and
+what the answer means for the valuation jump v(x y) - v(x) - v(y) of an arc of pairs over a valued field.
+Ledger rows A5-700 to A5-707 of [the claim ledger](../a5-exceptional-fibers/ledger.tsv) carry the statements.
+
+## Conventions
+
+The product is the cd_core doubling (a, b)(c, d) = (a c - conj(d) b, d a + b conj(c)); the script binds the cd_core
+sign table to that recursion on every basis pair at n = 4 and 5 and checks (e_1 + e_10)(e_4 - e_15) = 0. Orbit names,
+split coordinates and representatives are those of [the strata-regularity record](../a5-strata-regularity/README.md)
+and [the strata record](../a5-zero-divisor-strata/README.md); an orbit label of a two-term element comes from the
+closure equations of its nullity-12 orbit (VB, V, V^a_+, V^a_-) evaluated exactly in Gaussian integers.
+
+## Mechanism
+
+Along an arc x = x0 + t x1 + t^2 x2 + ..., y = y0 + t y1 + ... with x0 y0 = 0 the coefficient of t^m in x y is
+sum_(i + j = m) x_i y_j:
+
+    c1 = dmu(x1, y1),   dmu = [R_(y0) | L_(x0)],   (a, b) -> a y0 + x0 b,
+    c2 = dmu(x2, y2) + x1 y1,
+    c3 = dmu(x3, y3) + x1 y2 + x2 y1.
+
+- **Onto.** When rank dmu = 2^n, Z_n is smooth of dimension 2^n at (x0, y0) and every 1-jet in ker dmu extends to
+  every order, so every jump m >= 1 and the exact zero product both occur along arcs with that tangent.
+- **Second order.** A functional lam on coker dmu gives the form Q_lam(x1, y1) = lam(x1 y1) on ker dmu. A 1-jet with
+  some Q_lam != 0 has c2 != 0 for every (x2, y2): every arc with that tangent has jump exactly 2.
+- **Third order.** With the 1-jet fixed, c2 = c3 = 0 is linear in (x2, y2, x3, y3), so extension to order 3 is one
+  exact rank comparison.
+
+A generic partner is a combination of a rational basis of ker L_(x0) with coefficients drawn from the nonzero
+integers of [-50, 50] (`random.Random(20261128)`); every rank is an exact Fraction elimination.
+
+## Results
+
+1. **A_4 is smooth at every two-term zero pair** (`A4`). The 336 ordered two-term zero pairs form one class,
+   nullities (4, 4), and dmu has rank 16 at each representative pair and at a generic partner. The local dimension 16
+   is the 14 of the normalized pairs, which Reggiani (arXiv:2411.18881) identifies with G_2, plus the two scalings.
+2. **A_5 classes** (`A5`). The 5040 ordered two-term zero pairs fall into five (nullity L_x, nullity R_y) classes:
+
+   | Nullities | Pairs | Representative | Type at the pair | Type at a generic partner |
+   |---|---|---|---|---|
+   | (4, 4) | 336 | (e_1 + e_26, e_2 + e_25) | rank 32 | rank 32 |
+   | (4, 12) | 336 | (e_1 + e_26, e_3 + e_24) | rank 32 | rank 32 |
+   | (8, 8) | 1344 | (e_1 + e_10, e_4 - e_15) | rank 32 | rank 32 |
+   | (12, 4) | 336 | (e_1 + e_24, e_2 + e_27) | rank 32 | rank 32 |
+   | (12, 12) | 2688 | (e_1 + e_18, e_4 - e_23) | rank 28, four forms, all zero | rank 30, two forms of rank 4 |
+
+   A type is (nullity R_y, rank dmu, ranks of the obstruction forms).
+3. **The obstruction sits on VB** (`nullity12`, `orbit_reps`). Of the 224 two-term x0 with nullity L_x0 = 12, the
+   168 in VB = V n B9 give rank dmu = 30 and two obstruction forms of rank 4 at each of four generic partners; the
+   56 in V and the 28 in V^a_+ and V^a_- give rank 32. At the twelve orbit representatives of the strata-regularity
+   record, none of them two-term elements, VB is the only orbit with an obstruction at its two generic partners; V,
+   B9, V^a_+-, N_+-, W8, E8-bar, Iso and X_+- give rank 32. VB is where the two irreducible pieces V and B9 of R_12
+   meet, and the strata-regularity record finds the normal link S^1 u S^3 at e_1 + e_18, one sphere per sheet.
+4. **A third-order obstruction at p** (`point_p`). At p = (e_1 + e_18, e_4 - e_23) rank dmu = 28 and all four
+   second-order forms vanish, yet none of eight generic 1-jets in ker dmu extends to order 3; three points
+   (e_1 + e_18, e_4 - e_23 + w / 1000) with generic w in ker L_(e_1 + e_18) have the type of result 3, so p lies in
+   the closure of the obstructed points.
+5. **The order-3 solver is calibrated** (`controls`). At (e_1 + e_10, e_4 - e_15) in A_4, (e_1 + e_26, e_2 + e_25)
+   in A_5 and (e_8 + e_25, generic partner) in A_5, where dmu is onto, all twelve sampled 1-jets extend to order 3.
+
+**What the statements cover.** Results 1 to 5 are exact statements about the listed points and the listed random
+draws. The generic forms (every VB point with a partner in a dense open subset of its annihilator; every other
+orbit point smooth at a generic partner) are hypotheses, ledger row A5-704. Results 3 and 4 concern the scheme of the
+32 bilinear equations, which is the object the valuation jump reads; whether the reduced variety is singular at the
+same points needs its local dimension (ledger row A5-707).
+
+## Valued coefficients
+
+Over a valued field K with valuation ring O, maximal ideal m and residue field O / m = R (a Hahn field R((t^Gamma))
+inside the surreal numbers is one), write x = t^(v(x)) x' with x' in Tower O n and in(x) the residue of x'. The
+residue map O -> R is a ring map, so `CayleyDickson.Tower.map_mul` of gororoba-math
+(`lean/GororobaMath/CayleyDickson/BaseChange.lean`) gives in(x') in(y') as the residue of x' y': the jump is positive
+exactly when in(x) in(y) = 0. For n <= 3 that never happens for nonzero residues
+(`CayleyDickson.Tower.mul_eq_zero_iff_of_le_three`), so the jump is identically 0 on the composition levels. Each
+statement of results 1 to 5 fixes a jet order and is first-order in the coefficients, so by Tarski's transfer
+principle it holds over every real-closed field, the surreal numbers included; surreal coefficients add no
+fixed-order statement. The jet obstructions of results 3 and 4 are the part of the valuation-jump picture that
+depends on the algebra.
+
+## Relation to other records
+
+The strata records classify the nullity strata of single elements; this record studies pairs. Statement 22 of
+[the nullity-transitions record](../a5-nullity-transitions/README.md) finds a rank-4 locus of the compression pencil
+at the VB point e_3 + e_20; whether the two rank-4 obstruction forms of result 3 are restrictions of that pencil is
+ledger row A5-708.
+
+## Predictions
+
+[PREDICTIONS.md](PREDICTIONS.md) holds the predictions in the order they were written and the outcome of each. The
+first class table and a survey with coefficients in [-3, 3] ran before any prediction and count as exploratory;
+their observations reappear here only through the predicted runs. One prediction failed: extension to order 3 at p
+(result 4).
+
+## Files
+
+| File | Content |
+|---|---|
+| [zero_product_jets.py](zero_product_jets.py) | the record script: `--out`, `--check`, `--self-test` |
+| [result.json](result.json) | sections `convention`, `A4`, `A5`, `nullity12`, `orbit_reps`, `point_p`, `controls` |
+| [PREDICTIONS.md](PREDICTIONS.md) | predictions written before each run and their outcomes |
+
+## Reproduction
+
+    "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/zero_product_jets.py --self-test
+    "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/zero_product_jets.py --check
+
+Measured: 45 s wall on 32 workers (16 cores), 31 MB maximum resident set, Python 3.14.9 with the standard library only.
