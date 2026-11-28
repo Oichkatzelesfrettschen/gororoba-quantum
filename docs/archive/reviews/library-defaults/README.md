@@ -19,3 +19,10 @@ Each finding was read against the source at the fix head.
 | 7. The two Python 3.13 Quantum Inspire stacks | Fixed in `db093e1f3`, `3071c49b8` | the replay venv pins 4.1.0, 0.18.5 and qiskit 2.3.1 (`requirements-qi.txt` lines 47 to 49); the Arch package stack carries 4.2.0, 0.18.6 and 2.3.0 |
 | 8. Hosted CI uses runner venvs | Fixed in `3071c49b8` | `docs/PYTHON.md` names the per-runner pinned venv (CPython 3.14.7, `.github/actions/pins-venv/action.yml`) and the container of image-bound replays separately |
 | 9. Captured SSH warnings in five files | Fixed in `6f4fd5846` | `git diff --check origin/main...HEAD` is clean |
+
+## Hosted Codex round (head `3099ef718`)
+
+| Thread | Disposition |
+|---|---|
+| Serial basis-pair checks (`tests/gororoba_quantum/test_hypercomplex_library_maps.py:33`) | Fixed in `03694f97c`: one row per left basis index through `parallel.ordered_map`, in row-major order |
+| Octonion-Sedenion cases gated on pyoctonion (`:113`) | Fixed in `03694f97c`: a dedicated builder gated on `quaternion` and `Octonion_Sedenion` alone; the digest-bound `scripts/algebra_package_tables.py` keeps its bytes |
