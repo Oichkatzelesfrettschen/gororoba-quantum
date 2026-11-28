@@ -1,0 +1,90 @@
+# Scalar mutation of A_5: fixed real annihilators, scaled compressions, one separating trace
+
+`result.json` is the output of [`scripts/a5_scalar_mutation.py`](../../../scripts/a5_scalar_mutation.py) `--out`.
+`--check` recomputes it and compares bytes; `--self-test` runs five controls, each a property that fails on a mutated
+input, in normal and `-O` modes. Every decision is an exact rational rank, kernel, characteristic polynomial or
+product; no random draw enters. [predictions.md](predictions.md) holds M1 to M8 as written before the runs they concern.
+Ledger rows A5-684 to A5-688 of [the claim ledger](../a5-exceptional-fibers/ledger.tsv) carry the statements.
+
+The question the record answers: which conclusions of the annihilator program ([nullity
+transitions](../a5-nullity-transitions/README.md), [kernel bundles](../a5-kernel-bundles/README.md), [zero-divisor
+strata](../a5-zero-divisor-strata/README.md)) hold for every algebra with the same real annihilator geometry as A_5,
+and which observations single out the Cayley-Dickson product. The mutation family below answers it for one
+comparison class. An outside report proposed the family and statements 1, 3 and 4; it attributes the construction to
+Elduque, Kamiya and Okubo (arXiv:math/0404550), a paper this record has not read. Statement 2 and the complex
+instances are first computed here.
+
+## Conventions
+
+The product is the cd_core doubling (a,b)(c,d) = (ac - conj(d) b, da + b conj(c)). For a rational t,
+
+    x *_t y = (xy + yx)/2 + t (xy - yx)/2,
+
+B_t = (R^32, *_t), L^(t)_x y = x *_t y and R^(t)_x y = y *_t x; B_1 = A_5. B(x, y) is the coordinate bilinear form,
+re x the coordinate of e_0, and x is pure when re x = 0. For pure u and v, uv + vu = -2 B(u, v), so
+
+    u *_t v = -B(u, v) + t (uv + B(u, v)).
+
+Every B_t keeps the unit, the conjugation and every square (x *_t x = x^2), so it keeps the quadratic relation
+x^2 - 2 re(x) x + B(x, x) = 0.
+
+## Statements
+
+1. **Real annihilators are fixed** (`kernels`, `degenerate_t0_left_nullity`; M1, M2). For t != 0 and real x, y:
+   x *_t y = 0 exactly when xy = 0, so ker L^(t)_x = ker L_x and ker R^(t)_x = ker R_x as subspaces. Proof:
+   L^(t)_(a + u) = a I + S with S skew for pure u (left and right multiplication by a pure element are skew for B,
+   [TraceForm](https://github.com/Oichkatzelesfrettschen/gororoba-math/blob/main/lean/GororobaMath/CayleyDickson/TraceForm.lean)
+   `dot_mul_left_of_star_eq_neg`), so B(x *_t y, y) = a B(y, y) and a zero product with y != 0 forces a = 0; the
+   right-hand argument forces re y = 0; for pure factors the real and pure parts of u *_t v vanish separately, and
+   t != 0 makes that the condition uv = 0. The record checks the subspaces for 23 operands (the six two-term operands
+   of the Fez kernel map, the four-term nullity-16 witness e_1 - e_10 + e_18 + e_25, ten W8 points, VB, N-, N+, and
+   three operands with a nonzero real part) at t = 1/2, 2, -3. At t = 0 every imaginary unit has left nullity 30: the
+   symmetrized product is the degeneration the proof excludes.
+2. **The kernel rule for a pure element holds over every field in which 2 is invertible** (`complex`; M6 to M8). For
+   pure x and y = a + v, x *_t y = a x - B(x, v) + t (xv + B(x, v)) and xy = a x + xv, so
+   ker L^(t)_x = D_t ker L_x, where D_t multiplies the real coordinate by t. Over R every kernel vector of a pure
+   x != 0 has a = 0, which D_t fixes; that is statement 1 again. Over Q(i) the pure square-zero element e_1 + i e_2
+   keeps complex nullity 16 at every t (prediction M6, which expected a change, failed), and its kernel moves to
+   D_t of itself (M7): x e_3 is a multiple of x, so the kernel holds vectors with a != 0. The non-pure zero divisor
+   1 + i e_1 has complex nullity 16 at t = 1 and 1 at t = 1/2, 2, -3 (M8): its kernel is the i-eigenspace of
+   L^(t)_(e_1), whose eigenvalues are +-i on <1, e_1> and +-i t on the complement. Complex zero-product geometry
+   therefore separates the B_t; real geometry does not. Over F_p with p = 1 mod 4 (both retained primes 32009 and
+   32029) a square root c of -1 makes 1 + c e_1 a zero divisor, so the finite-field computations of the
+   [exceptional fibers](../a5-exceptional-fibers/README.md) may separate them too (hypothesis: no F_p rank enters this
+   record).
+3. **Kernel compressions scale by t** (`compressions`; M3). For a frame K of ker L_x, x a real zero divisor, and pure
+   w: K^T L^(t)_w K = t K^T L_w K, since the symmetric part of w *_t k is the real number -B(w, k) and every kernel
+   vector is pure. A common nonzero scalar leaves the commutant and the generated real Lie and associative algebras of
+   the pencil unchanged: the record finds commutant dimension 4, 2, 1 at the W8 points e_1 + e_10 (type H),
+   e_1 + e_10 + 2(e_20 + e_31) (type C) and e_1 + e_10 + e_3 + e_20 (type R) at t = 1, 1/2, 2, -3. With e_0 adjoined
+   to the frame the scaling fails. The type rule of [statement 24 of the nullity-transition
+   record](../a5-nullity-transitions/README.md) and the sp(2) closure of its statement 5 are therefore properties of
+   every B_t with t != 0.
+4. **One trace separates the algebras** (`gram`, `trace_square`, `conjugation_failures`; M4, M5). For a pure
+   unit e_i the Gram operator (L^(t)_(e_i))^T L^(t)_(e_i) has eigenvalue 1 twice (on <1, e_i>) and t^2 thirty times,
+   so its trace is 2 + 30 t^2, and |e_i *_t e_j|^2 = t^2 for distinct imaginary units. For every pure operand u,
+   trace((L^(t)_u)^2) = -(2 + 30 t^2) B(u, u); at e_1 + e_10 the Gram traces at t = 1/2, 1, 2 are 19, 64, 244. An
+   isomorphism B_s -> B_t fixes 1, so it preserves the coefficients of the quadratic relation of each non-real
+   element, hence re and B, and it conjugates left multiplications, so it preserves trace((L_u)^2): s^2 = t^2.
+   Conjugation maps B_t onto B_(-t) (conj(x *_t y) = conj(x) *_(-t) conj(y) on all 1,024 basis pairs, and fails with
+   the parameter kept). The family is classified up to isomorphism by |t|.
+
+## What the program's records determine
+
+Statements 1 and 3 make these records mutation-invariant: the nullity strata and their topology, the orthogonal
+projectors onto the annihilators, the kernel bundles and any transport built from the projectors alone, commutant
+types and Lie closures of the compressed pencils. They are statements about the class {B_t : t != 0}, of which A_5 is
+the member t = 1. Calibrated operator magnitudes are not invariant: Gram spectra
+([Gram operator witnesses](../a5-gram-operator-witnesses/README.md)), the visibilities of the Fez kernel map, and the
+complex kernel map ([complex kernel map](../a5-complex-kernel-map/README.md)) separate the B_t. A characterization of
+the Cayley-Dickson product among a larger admissible class (which products, which retained data, which equivalence)
+stays open; this record supplies its first comparison family and one restricted reconstruction (statement 4: the real
+annihilator geometry and one calibrated Gram trace determine |t|).
+
+## Replay
+
+    "$PYTHON" -B -W error scripts/a5_scalar_mutation.py --check docs/evidence/a5-scalar-mutation/result.json
+    "$PYTHON" -B -W error scripts/a5_scalar_mutation.py --self-test
+    "$PYTHON" -B -W error -O scripts/a5_scalar_mutation.py --self-test
+
+The check takes about 9 seconds on 16 workers (measured on the Windows compute workstation, WSL, python-flint 0.9).
