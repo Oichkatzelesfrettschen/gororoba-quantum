@@ -446,6 +446,14 @@ def zero_half_quaternion(_: int) -> dict[str, Any]:
     return is_quaternion(forms)
 
 
+def frame_unit_item(w: int) -> bool:
+    """F^T L_w J_k F + (J_k F)^T L_w F = 0 on the explicit frame, for the imaginary unit w."""
+    frame = frame_matrix(FRAME_ENTRIES)
+    jf = sp.Matrix(j_operator(-1).tolist()) * frame
+    unit = sp.Matrix(certificates.left(32, TABLE32, {w: 1}).tolist())
+    return zero(frame.T * unit * jf + jf.T * unit * frame)
+
+
 def upper_bound_item(perturb: int) -> dict[str, Any]:
     """The exact commutant at every Case-1 alpha from an explicit frame; perturb != 0 is the self-test mutant, which
     adds perturb * a1 to one frame entry."""
@@ -471,13 +479,6 @@ def upper_bound_item(perturb: int) -> dict[str, Any]:
     j_full = sp.Matrix(j_operator(-1).tolist())
     jf = j_full * frame
     out["frame_j_in_kernel"] = zero(ly * jf)
-    out["frame_j_commutes_with_all_31"] = all(
-        zero(
-            frame.T * sp.Matrix(certificates.left(32, TABLE32, {w: 1}).tolist()) * jf
-            + jf.T * sp.Matrix(certificates.left(32, TABLE32, {w: 1}).tolist()) * frame
-        )
-        for w in range(1, 32)
-    )
     c5, c6, c8, c16 = units[5], units[6], units[8], units[16]
     j0, a8, jk1 = c16[:4, :4], c8[:4, :4], jk[:4, :4]
     u5, u6 = c5[:4, 4:], c6[:4, 4:]
@@ -518,6 +519,7 @@ def build_result() -> dict[str, Any]:
     common = parallel.ordered_map(common_kernel_item, ["generic", "plane"], 1)
     points = parallel.ordered_map(point_item, [(name, -1) for name in [*POINTS, ZERO_FIRST_HALF]], 1)
     upper = upper_bound_item(0)
+    upper["frame_j_commutes_with_all_31"] = all(parallel.ordered_map(frame_unit_item, list(range(1, 32)), 1))
     family = parallel.ordered_map(family_item, [("2+3k", n) for n in range(len(FAMILY))], 1)
     kernel = {f"{row['setup']} perp {row['perp_sign']:+d}": row for row in kernels}
     commutant = {row["setup"]: row for row in commutants}
@@ -579,6 +581,8 @@ def validate(result: dict[str, Any]) -> None:
         require(upper[key] is True, f"upper bound: {key}")
     require(upper["commutant_of_j0_a8"] == 4 and upper["centralizer_of_jk_in_it"] == 2, "upper bound: H, then C")
     require(upper["centralizer_with_identity_control"] == 4, "control: the identity in place of J_k leaves H")
+    require(upper["frame_j_in_kernel"] is True, "explicit frame: L_y J_k F = 0")
+    require(upper["frame_j_commutes_with_all_31"] is True, "explicit frame: J_k commutes with all 31 compressions")
     zero_half = result["zero_half_type"]
     require(zero_half == {"commutant": 4, "traceless_rank": 3, "negative_definite": True}, "(0, a): commutant H")
     require(upper["plane_commutant"] == 4 and upper["plane_traceless_rank"] == 3, "plane commutant: H, dimension 4")
