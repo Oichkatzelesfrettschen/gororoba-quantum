@@ -115,7 +115,6 @@ def test_an_entry_reading_covers_every_arm_and_the_reference_input(monkeypatch: 
     def source_mode(text: str) -> int:
         return text.rsplit("|", 1)[1].rstrip(">").split(",").index("1")
 
-    monkeypatch.setattr(sim.mesh_lib, "decode", lambda text: [])
     monkeypatch.setattr(sim.mesh_lib, "run_architecture", lambda elements: [])
     monkeypatch.setattr(sim.mesh_lib, "mesh_phases", lambda arch, elements: [])
     monkeypatch.setattr(sim.cone_lib, "source_mode", source_mode)
