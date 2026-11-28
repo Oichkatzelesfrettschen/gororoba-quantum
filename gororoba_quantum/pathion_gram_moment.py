@@ -174,9 +174,9 @@ def pathion_gram_moment_group() -> Group:
     def summarize(dist: dict[str, np.ndarray]) -> dict[str, float]:
         summary: dict[str, float] = {}
         for operand in OPERANDS:
-            values = []
-            nulls = []
-            signals = []
+            values: list[float] = []
+            nulls: list[float] = []
+            signals: list[float] = []
             for block in blocks(operand):
                 p2 = selectors_zero(dist[f"{block.name}_p2"])
                 values.append(p2)
