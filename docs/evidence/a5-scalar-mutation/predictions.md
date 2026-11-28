@@ -75,3 +75,21 @@ whose antisymmetric part is pure.
 - M15: the principal isotope x o y = (x e_1)(e_2 y) has the two-sided unit e_2 e_1, and some element x with three or
   fewer basis terms has x o x outside the span of that unit and x, so the isotope is not quadratic and is isomorphic
   to no B_t. Refuted by a missing unit or by x o x in that span for every tested x.
+
+Fourth run, 2026-11-28 (producer of this branch before its retained run): M10 (a) and (c), M11, M13 and M14 held;
+M10 (b) failed (every compression at e_1 + e_10 is the A_5 one and the commutant stays 4); M12 held for the pair map
+(rank 63) and stayed inconclusive for the span (rank 824 modulo 32009 from 5,212 zero tensors of 606 zero divisors);
+M15 was not decided, since the producer compared the tuple that cd_core returns with a list and reported no unit, a
+producer defect fixed before the retained run. The M10 (b) failure has a mechanism: the kernel of e_1 + e_10 is
+supported on e_4 to e_7, e_12 to e_15, e_20 to e_23 and e_28 to e_31, so Q fixes every kernel vector, and
+K^T L^Q_w K = (Q K)^T L_w K is the A_5 compression. Written after that run and before the next:
+
+- M16: Q' with Q' e_4 = (7/5) e_4, Q' e_5 = (1/5) e_5 and Q' e_i = e_i otherwise keeps every left and right kernel of
+  the record; in the kernel frame K of e_1 + e_10, (Q' K)^T L_w K is no multiple of K^T L_w K for some imaginary unit w,
+  and the commutant of the Gram-normalized pencil has a dimension other than 4 (hypothesis: Q' K leaves the span of K,
+  so the pencil changes by more than a common scalar); the Gram traces of L^(Q')_(e_4) and L^(Q')_(e_5) are 776/25 and
+  824/25 and the other 29 are 32. Refuted by a moved kernel, a pencil that scales, commutant 4, or other traces.
+- M17: adding as left factors every kernel basis vector y found in the M12 sample (each is a zero divisor, since
+  xy = 0 for pure x, y gives yx = conj(xy) = 0) and the sum of each kernel basis, one round, raises the rank of the
+  zero tensors modulo 32009 to 961. Refuted by a rank below 961 (inconclusive for the span) or above it (a defect,
+  since 961 bounds the rational rank).
