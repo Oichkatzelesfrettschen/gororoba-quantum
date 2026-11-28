@@ -432,3 +432,5 @@ saved account.
 - IQM (iqm-client and its Qiskit bridge): native compilation of a retained case, offline readout inversion and the
   request-byte comparison, in [iqm/native-sdk-comparison.md](notes/iqm/native-sdk-comparison.md). An IQM receipt
   names the posted bytes by `wire_sha256` and retains them as `submitted-body.json`.
+- Quandela (Perceval): noise simulation of retained Belenos runs, mesh and gate cross-checks, and offline
+  mitigations, in [quandela/perceval-native-integration.md](notes/quandela/perceval-native-integration.md).
