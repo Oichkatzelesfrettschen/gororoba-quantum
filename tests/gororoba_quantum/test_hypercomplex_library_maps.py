@@ -14,31 +14,45 @@ the packages import (the exploratory environment of docs/PYTHON.md).
 from __future__ import annotations
 
 import importlib
+import sys
 from collections.abc import Callable
 
 import algebra_package_tables as tables
 import pytest
 
 import cd_core
+import parallel
 
 Table = dict[str, list[list[int]]]
 
 
+def row_mismatches(item: tuple[int, int, list[int], list[int]]) -> list[tuple[int, int]]:
+    """The pairs (p, q) of one left basis index p whose retained sign or index differs from cd_core."""
+    dim, p, signs, index = item
+    return [(p, q) for q in range(dim) if signs[q] != cd_core.cd_sign(dim, p, q) or index[q] != p ^ q]
+
+
 def identity_mismatches(dim: int, table: Table) -> list[tuple[int, int]]:
-    """Every pair (p, q) whose retained sign or index differs from cd_core."""
-    bad = []
-    for p in range(dim):
-        for q in range(dim):
-            if table["signs"][p][q] != cd_core.cd_sign(dim, p, q) or table["index"][p][q] != p ^ q:
-                bad.append((p, q))
-    return bad
+    """Every pair (p, q) whose retained sign or index differs from cd_core, in row-major order.
+
+    One item per left basis index; dimensions below parallel.MIN_PARALLEL_ITEMS rows run in-process.
+    """
+    rows = parallel.ordered_map(
+        row_mismatches,
+        [(dim, p, table["signs"][p], table["index"][p]) for p in range(dim)],
+        min_items=parallel.MIN_PARALLEL_ITEMS,
+    )
+    return [pair for row in rows for pair in row]
+
+
+def cd_core_row(item: tuple[int, int]) -> tuple[list[int], list[int]]:
+    dim, p = item
+    return [cd_core.cd_sign(dim, p, q) for q in range(dim)], [p ^ q for q in range(dim)]
 
 
 def cd_core_table(dim: int) -> Table:
-    return {
-        "signs": [[cd_core.cd_sign(dim, p, q) for q in range(dim)] for p in range(dim)],
-        "index": [[p ^ q for q in range(dim)] for p in range(dim)],
-    }
+    rows = parallel.ordered_map(cd_core_row, [(dim, p) for p in range(dim)], min_items=parallel.MIN_PARALLEL_ITEMS)
+    return {"signs": [signs for signs, _ in rows], "index": [index for _, index in rows]}
 
 
 @pytest.mark.parametrize("dim", [4, 8, 16, 32])
@@ -106,11 +120,33 @@ def pyoctonion_table(dim: int) -> Table:
     return tables.unit_table(dim, product)
 
 
-def octonion_sedenion_rows() -> dict[tuple[str, int], Table]:
-    """Octonion-Sedenion tables; the shared builder imports pyoctonion too, so each case has its own gate."""
-    for module in ("pyoctonion", "Octonion_Sedenion.octonion"):
-        pytest.importorskip(module, reason=f"{module} is not installed in this interpreter")
-    return {(name, dim): table for name, dim, table, _ in tables.octonion_and_sedenion_tables()}
+def octonion_sedenion_table(dim: int) -> Table:
+    """Octonion-Sedenion at D = 8 or 16, gated on the package and its numpy-quaternion dependency alone.
+
+    tables.octonion_and_sedenion_tables is digest-bound and imports pyoctonion too, so this builder follows
+    its import sequence without that package. Octonion_Sedenion.sedenion runs `from octonion import Octonion`,
+    which resolves to python-octonion's top-level module, so the import runs with sys.modules["octonion"]
+    bound to the package's own Octonion_Sedenion.octonion and restores the entry afterwards.
+    """
+    pytest.importorskip("quaternion", reason="quaternion is not installed in this interpreter")
+    own = pytest.importorskip("Octonion_Sedenion.octonion", reason="Octonion_Sedenion is not installed")
+    if dim == 8:
+        return tables.unit_table(
+            8, lambda p, q: (own.Octonion(*tables.basis(p, 8)) * own.Octonion(*tables.basis(q, 8))).components
+        )
+    saved = sys.modules.get("octonion")
+    sys.modules.pop("Octonion_Sedenion.sedenion", None)
+    sys.modules["octonion"] = own
+    try:
+        sedenion = importlib.import_module("Octonion_Sedenion.sedenion")
+    finally:
+        if saved is None:
+            sys.modules.pop("octonion", None)
+        else:
+            sys.modules["octonion"] = saved
+    return tables.unit_table(
+        16, lambda p, q: (sedenion.Sedenion(*tables.basis(p, 16)) * sedenion.Sedenion(*tables.basis(q, 16))).components
+    )
 
 
 # Distribution -> (import name that gates the case, dimensions checked, builder).
@@ -134,7 +170,7 @@ def test_package_table_is_identical_to_cd_core(name: str, dim: int) -> None:
 
 @pytest.mark.parametrize(("name", "dim"), [("pyoctonion", 8), ("Octonion-Sedenion", 8), ("Octonion-Sedenion", 16)])
 def test_octonion_and_sedenion_table_is_identical_to_cd_core(name: str, dim: int) -> None:
-    table = pyoctonion_table(dim) if name == "pyoctonion" else octonion_sedenion_rows()[(name, dim)]
+    table = pyoctonion_table(dim) if name == "pyoctonion" else octonion_sedenion_table(dim)
     mismatches = identity_mismatches(dim, table)
     if mismatches:
         raise AssertionError(f"{name} D={dim}: {len(mismatches)} of {dim * dim} pairs differ, first {mismatches[0]}")
