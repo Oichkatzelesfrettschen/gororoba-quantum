@@ -519,6 +519,22 @@ def declared_libraries() -> dict[str, Any]:
     }
 
 
+def row_role(
+    name: str, installed_summary: str | None, fallback_summary: str, documentary: dict[str, str], retained: str | None
+) -> str:
+    """Authored role first; an interpreter that cannot observe the distribution keeps the retained role.
+
+    The SDK/environment role text comes from the installed distribution's metadata, so a regeneration under an
+    interpreter that lacks the distribution would otherwise rewrite it to the fallback summary."""
+    if name in ROLES:
+        return ROLES[name]
+    if name in documentary:
+        return documentary[name]
+    if installed_summary is None and retained is not None:
+        return retained
+    return f"SDK/environment infrastructure: {installed_summary or fallback_summary}"
+
+
 def inventory(prior: dict[str, Any] | None = None) -> dict[str, Any]:
     """Build the retained record; a prior record keeps its nonempty import-root mapping so a regeneration
     under an interpreter that lacks an optional distribution leaves the retained mapping intact."""
@@ -533,6 +549,7 @@ def inventory(prior: dict[str, Any] | None = None) -> dict[str, Any]:
     package_map = metadata.packages_distributions()
     roots, local_modules = tracked_imports(ROOT)
     retained_mapping = (prior or {}).get("import_root_distributions", {})
+    retained_roles = {row["distribution"]: row["role"] for row in (prior or {}).get("libraries", [])}
     mapping = {
         name: retained_mapping.get(name)
         or sorted(
@@ -549,19 +566,23 @@ def inventory(prior: dict[str, Any] | None = None) -> dict[str, Any]:
         declarations.setdefault(name, {})
     rows = []
     for name, pins in sorted(declarations.items()):
+        installed_summary: str | None
         try:
             installed = metadata.distribution(name)
             observed = installed.version
-            summary = installed.metadata.get("Summary", "Runtime dependency")
+            installed_summary = installed.metadata.get("Summary", "Runtime dependency")
         except metadata.PackageNotFoundError:
             observed = None
-            summary = stack.get(name, {}).get("summary", "Environment support dependency")
+            installed_summary = None
+        fallback_summary = stack.get(name, {}).get("summary", "Environment support dependency")
         rows.append(
             {
                 "distribution": name,
                 "declared_versions": pins,
                 "observed_host_version": observed,
-                "role": ROLES.get(name, documentary_roles.get(name, f"SDK/environment infrastructure: {summary}")),
+                "role": row_role(
+                    name, installed_summary, fallback_summary, documentary_roles, retained_roles.get(name)
+                ),
                 "documentation_mentions": sorted(set(mentions.get(name, []))),
                 "role_sources": (
                     [ROLE_GROUNDING, "docs/notes/quandela/python-stack.md:63"]
