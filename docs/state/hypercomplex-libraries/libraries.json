@@ -1,7 +1,7 @@
 {
  "schema": "hypercomplex-library-inventory-v1",
  "coverage_counts": {
-  "distributions": 359,
+  "distributions": 360,
   "execution_pin_distributions": 39,
   "execution_pin_declarations": 51,
   "execution_source_files": 2
@@ -549,6 +549,17 @@
    "historical_imported_by": [
     "gororoba_quantum/demarrais_structures.py"
    ]
+  },
+  {
+   "distribution": "cupy-cuda12x",
+   "declared_versions": {},
+   "observed_host_version": "14.2.0",
+   "role": "SDK/environment infrastructure: CuPy: NumPy & SciPy for GPU",
+   "documentation_mentions": [],
+   "role_sources": [],
+   "independent_algebra_witness": false,
+   "hardware_execution": false,
+   "qualification": "admit only the documented API and declared convention; installation is not a run"
   },
   {
    "distribution": "cuquantum-cu11",
@@ -4861,7 +4872,7 @@
     "docs/notes/quantum_inspire/requirements-qi.txt": "15.0.0"
    },
    "observed_host_version": "15.0.0",
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: Render rich text, tables, progress bars, syntax highlighting, markdown and more to the terminal",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -5266,7 +5277,7 @@
     "docs/notes/quafu/requirements-quafu.txt": "0.19.2"
    },
    "observed_host_version": "0.17.0",
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: Sparse n-dimensional arrays for the PyData ecosystem",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -5811,7 +5822,7 @@
     "docs/notes/quafu/requirements-quafu.txt": "2026.5"
    },
    "observed_host_version": "2026.5",
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: Provider of IANA time zone data",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -5991,7 +6002,7 @@
   "scripts/kaggle_run.py": "ec06fdf11377576598e3ddd60e6567c96113f120dd1d5193dd2fcc37d4542ac5",
   "docs/notes/kaggle/recipes/aer-gpu-cu13-runtime-pins.txt": "91341759b26f68f39d0764b256139b147f538e39824de48eb3acc0ea828da1d2",
   "docs/state/hypercomplex-libraries/solver-role-grounding.json": "391c884cce2ee0ce4f468aa3739a233f1ee7cc8642fcc1207aa8fc2bbcd7aeed",
-  "scripts/hypercomplex_libraries.py": "40758d832f03c10a200b62c0cfddb26816eb097b310e64b3610d75546fa2e6a4",
+  "scripts/hypercomplex_libraries.py": "fc0c0e323a1e289d113a19c5ca21bb1f999d35dc2078011186012c401036906b",
   "docs/notes/quandela/python-stack.md": "e9ccf726ac8f136c9be0fb570fc4442846d50809620eb91726543d2ea43d4571",
   "docs/notes/kaggle/recipes/build_aer_gpu_cu13_wheel.sh": "3253fac412585aa0321ab568e78140b6139289c4be9f8bd16f27f62d7da2151e",
   "docs/notes/iqm/python-stack-versions.json": "295941539dd0065d5ece5eb164df8131d38157e2e1ba8d9f5d95a7db5ef74062"
@@ -6003,11 +6014,15 @@
    "anyio"
   ],
   "cayley_dickson": [],
-  "clifford": [],
+  "clifford": [
+   "clifford"
+  ],
   "cqasm": [
    "libqasm"
   ],
-  "cupy": [],
+  "cupy": [
+   "cupy-cuda12x"
+  ],
   "cvxpy": [
    "cvxpy"
   ],
@@ -6017,18 +6032,35 @@
   "flint": [
    "python-flint"
   ],
-  "galgebra": [],
-  "hypercomplex": [],
+  "galgebra": [
+   "galgebra"
+  ],
+  "hypercomplex": [
+   "hypercomplex"
+  ],
   "hypercomplex_algebra": [],
-  "hypercomplex_engine": [],
+  "hypercomplex_engine": [
+   "hypercomplex-engine"
+  ],
   "hyprat": [],
-  "jax": [],
+  "iqm": [
+   "iqm-client",
+   "iqm-data-definitions",
+   "iqm-pulla",
+   "iqm-pulse",
+   "iqm-station-control-client"
+  ],
+  "jax": [
+   "jax"
+  ],
   "jsonschema": [
    "jsonschema"
   ],
   "kaggle": [],
   "kagglesdk": [],
-  "kingdon": [],
+  "kingdon": [
+   "kingdon"
+  ],
   "matplotlib": [
    "matplotlib"
   ],
@@ -6041,7 +6073,9 @@
   "networkx": [
    "networkx"
   ],
-  "numba": [],
+  "numba": [
+   "numba"
+  ],
   "numpy": [
    "numpy"
   ],
@@ -6055,7 +6089,9 @@
   "opensquirrel": [
    "opensquirrel"
   ],
-  "pandas": [],
+  "pandas": [
+   "pandas"
+  ],
   "perceval": [
    "perceval-quandela"
   ],
@@ -6064,8 +6100,12 @@
   "pydantic": [
    "pydantic"
   ],
-  "pyoctonion": [],
-  "pyquaternion": [],
+  "pyoctonion": [
+   "pyoctonion"
+  ],
+  "pyquaternion": [
+   "pyquaternion"
+  ],
   "qiskit": [
    "qiskit"
   ],
@@ -6078,8 +6118,12 @@
   "quantuminspire": [
    "quantuminspire"
   ],
-  "quaternion": [],
-  "quaternionic": [],
+  "quaternion": [
+   "numpy-quaternion"
+  ],
+  "quaternionic": [
+   "quaternionic"
+  ],
   "qxelarator": [
    "qxelarator"
   ],
@@ -6106,7 +6150,9 @@
   "threadpoolctl": [
    "threadpoolctl"
   ],
-  "torch": []
+  "torch": [
+   "torch"
+  ]
  },
  "import_mapping_origin": "normalized importlib.metadata.packages_distributions observation with ISOLATED_IMPORTS fallback; importing files and unresolved roots are computed from the tracked tree through this retained map at check time (current_imports) and are not stored",
  "execution_flag_scope": "recognized provider dispatch surfaces; false does not prove absence of remote effects",

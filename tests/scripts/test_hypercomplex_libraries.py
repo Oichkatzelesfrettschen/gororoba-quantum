@@ -22,6 +22,7 @@ from hypercomplex_libraries import (
     main,
     markdown,
     project_imports,
+    row_role,
     tracked_sources,
 )
 
@@ -259,6 +260,19 @@ def test_import_mapping_rejects_noncanonical_or_undeclared_distributions(
     record["import_root_distributions"]["numpy"] = ["NumPy"] if field == "noncanonical" else ["not-a-row"]
     with pytest.raises(ValueError, match="inventory import distribution mapping is not normalized"):
         check_import_coverage(record, root)
+
+
+def test_regeneration_under_a_narrower_interpreter_keeps_the_retained_role() -> None:
+    retained = "SDK/environment infrastructure: Model Context Protocol SDK"
+    if row_role("example-dist", None, "Environment support dependency", {}, retained) != retained:
+        raise AssertionError("an unobserved distribution lost its retained role")
+    observed = row_role("example-dist", "Newer summary", "Environment support dependency", {}, retained)
+    if observed != "SDK/environment infrastructure: Newer summary":
+        raise AssertionError("an installed distribution must take its observed summary")
+    if row_role("example-dist", None, "Fallback", {}, None) != "SDK/environment infrastructure: Fallback":
+        raise AssertionError("a new unobserved distribution takes the fallback summary")
+    if row_role("example-dist", None, "Fallback", {"example-dist": "Authored"}, retained) != "Authored":
+        raise AssertionError("a documentary role outranks the retained one")
 
 
 # The retained inventory against the tree. The importing files and unresolved roots are computed from
