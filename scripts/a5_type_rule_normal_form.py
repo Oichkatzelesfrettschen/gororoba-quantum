@@ -59,6 +59,8 @@ POINTS: dict[str, tuple[int, int, int, int]] = {
 }
 """Rational alpha: four off the plane <1, k> (i is the alpha^2 = -1 control), five on it."""
 PLANE = ("2+3k", "1", "2k", "3-k", "0")
+ZERO_FIRST_HALF = "(0, a)"
+"""The point (0, a) with a = (t, kt): the other zero-half case; alpha = 0 is the point (a, 0)."""
 
 
 def require(condition: bool, message: str) -> None:
@@ -195,6 +197,7 @@ def commutant_item(setup: str) -> dict[str, Any]:
         lines.append("S = B;" if w == 1 else "S = transpose(concat(transpose(S), transpose(B)));")
     lines += [
         "module Z = syz(S); matrix ZM = Z;",
+        'print("out system_times_syzygies_nonzero " + string(size(ideal(S*ZM))));',
         'print("out generators " + string(ncols(ZM)));',
         *[
             f'print("out rank_at_point_{n} " + string(rank({substitution("ZM", p, variables)})));'
@@ -211,6 +214,7 @@ def common_kernel_item(setup: str) -> dict[str, Any]:
     lines += [
         matrix_line("AB", left_symbolic(y[:16], 16) + left_symbolic(y[16:], 16)),
         "module Sy = syz(AB); matrix C = Sy;",
+        'print("out halves_times_syzygies_nonzero " + string(size(ideal(AB*C))));',
         'print("out generators " + string(ncols(C)));',
         *[
             f'print("out rank_at_point_{n} " + string(rank({substitution("C", p, variables)})));'
@@ -246,7 +250,10 @@ def integer_frame(y: list[int]) -> np.ndarray:
 def point_item(job: tuple[str, int]) -> dict[str, Any]:
     """Exact kernel, dim A, J_k identities and commutant dimension at a rational alpha; job = (alpha, J_k perp sign)."""
     name, perp_sign = job
-    y = [int(v) for v in point_y([*POINTS[name], 0, 0, 0, 0])]
+    if name == ZERO_FIRST_HALF:
+        y = [0] * 16 + [int(v) for v in point_y([0] * 8)[:16]]
+    else:
+        y = [int(v) for v in point_y([*POINTS[name], 0, 0, 0, 0])]
     frame = integer_frame(y)
     size = frame.shape[1]
     j = j_operator(perp_sign).astype(object)
@@ -280,15 +287,58 @@ def point_item(job: tuple[str, int]) -> dict[str, Any]:
     }
 
 
+def family_item(job: tuple[str, int]) -> dict[str, Any]:
+    """Prediction P36's family at a plane alpha: diag(s) x (M on H, sign * M on H^perp), M = L_q or R_q, q = i, j;
+    job = (alpha, index of the family member). Returns whether the member commutes with the pencil."""
+    name, index = job
+    kind, q, sign, signs = FAMILY[index]
+    function = (lambda x: octonion(unit8(q), x)) if kind == "L" else (lambda x: octonion(x, unit8(q)))
+    m = operator(function)
+    h = np.diag([1, 1, 1, 1, 0, 0, 0, 0]).astype(np.int64)
+    member = np.kron(np.diag(signs).astype(np.int64), m @ h + sign * m @ (np.eye(8, dtype=np.int64) - h))
+    y = [int(v) for v in point_y([*POINTS[name], 0, 0, 0, 0])]
+    frame = integer_frame(y)
+    jf = member.astype(object) @ frame
+    if int(fmpz_mat(np.hstack([frame, jf]).tolist()).rank()) != frame.shape[1]:
+        return {"commutes": False}
+    units = [certificates.left(32, TABLE32, {w: 1}).astype(object) for w in range(1, 32)]
+    return {"commutes": all(not np.any(frame.T @ u @ jf + jf.T @ u @ frame) for u in units)}
+
+
+FAMILY = [
+    (kind, q, sign, (1, s2, s3, s4))
+    for kind in ("L", "R")
+    for q in (1, 2)
+    for sign in (1, -1)
+    for s2 in (1, -1)
+    for s3 in (1, -1)
+    for s4 in (1, -1)
+]
+"""The 64 members of P36's family up to an overall sign."""
+
+
 def build_result() -> dict[str, Any]:
     kernels = parallel.ordered_map(kernel_item, [("generic", -1), ("generic", 1), ("plane", -1)], 1)
     commutants = parallel.ordered_map(commutant_item, ["generic", "plane"], 1)
     common = parallel.ordered_map(common_kernel_item, ["generic", "plane"], 1)
-    points = parallel.ordered_map(point_item, [(name, -1) for name in POINTS], 1)
+    points = parallel.ordered_map(point_item, [(name, -1) for name in [*POINTS, ZERO_FIRST_HALF]], 1)
+    family = parallel.ordered_map(family_item, [("2+3k", n) for n in range(len(FAMILY))], 1)
+    kernel = {f"{row['setup']} perp {row['perp_sign']:+d}": row for row in kernels}
+    commutant = {row["setup"]: row for row in commutants}
+    common_kernel = {row["setup"]: row for row in common}
+    predictions = {
+        "P34": kernel["generic perp -1"]["units_failing"] == 0 and kernel["generic perp -1"]["ly_jf_nonzero"] == 0,
+        "P35": common_kernel["generic"]["rank_at_point_0"] == 2 and common_kernel["plane"]["rank_at_point_0"] == 4,
+        "P36": any(row["commutes"] for row in family),
+        "P37": commutant["generic"]["rank_at_point_0"] == 2 and commutant["plane"]["rank_at_point_0"] == 4,
+    }
     return {
-        "kernel": {f"{row['setup']} perp {row['perp_sign']:+d}": row for row in kernels},
-        "commutant": {row["setup"]: row for row in commutants},
-        "common_kernel": {row["setup"]: row for row in common},
+        "p36_family_commuting_at_2+3k": sum(row["commutes"] for row in family),
+        "p36_family_size": len(FAMILY),
+        "prediction_held": predictions,
+        "kernel": kernel,
+        "commutant": commutant,
+        "common_kernel": common_kernel,
         "products": product_item(0),
         "points": {row["alpha"]: row for row in points},
     }
@@ -301,7 +351,21 @@ def validate(result: dict[str, Any]) -> None:
         require(row["ly_f_nonzero"] == 0 and row["ly_jf_nonzero"] == 0, f"{key}: L_y F = 0 and L_y J_k F = 0")
         require(row["units_failing"] == 0, f"{key}: J_k commutes with all 31 compressions as polynomial identities")
     mutant = result["kernel"]["generic perp +1"]
-    require(mutant["units_failing"] > 0, "the mutant +L_k on the complement fails the commutation identity")
+    require(mutant["units_failing"] == 16, "the mutant +L_k on the complement fails at 16 of the 31 units")
+    j = j_operator(-1)
+    require(np.array_equal(j @ j, -np.eye(32, dtype=np.int64)), "J_k squares to -I")
+    for name in ("commutant", "common_kernel"):
+        for setup, row in result[name].items():
+            key = "system_times_syzygies_nonzero" if name == "commutant" else "halves_times_syzygies_nonzero"
+            require(row[key] == 0, f"{name} {setup}: the syzygies solve the system")
+    require(
+        result["p36_family_size"] == 64 and result["p36_family_commuting_at_2+3k"] == 0,
+        "no member of P36's family commutes with the pencil at alpha = 2 + 3k",
+    )
+    require(
+        result["prediction_held"] == {"P34": True, "P35": True, "P36": False, "P37": True},
+        "P34, P35 and P37 held and P36 failed",
+    )
     generic, plane = result["commutant"]["generic"], result["commutant"]["plane"]
     require(
         generic["gram_det_zero"] == 0 and plane["gram_det_zero"] == 0, "the Gram determinant is a nonzero polynomial"
@@ -321,6 +385,12 @@ def validate(result: dict[str, Any]) -> None:
         all(result["products"].values()), "a1 a2 = k, b1 b2 = |alpha|^2 k, b halves orthogonal, imaginary, equal norm"
     )
     for name, row in result["points"].items():
+        if name == ZERO_FIRST_HALF:
+            require(
+                row["kernel"] == 8 and row["dim_a"] == 4 and row["commutant"] == 4,
+                "(0, a): kernel 8, dim A 4, commutant 4",
+            )
+            continue
         if name == "i":
             require(row["kernel"] == 12, "alpha = i (alpha^2 = -1): kernel 12, outside W8")
             continue

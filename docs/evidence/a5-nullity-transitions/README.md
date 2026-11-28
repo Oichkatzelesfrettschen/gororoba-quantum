@@ -250,21 +250,24 @@ Each statement has a `require` in the script's `validate`; the name of the recor
     compression to the compression of phi w. Over Q[a0, a1, a2, a3], Singular (dp) gives 8 syzygies F of L_y with rank
     8 at alpha = 1 + 2i + 3j + 5k, and the identities L_y F = 0, L_y J_k F = 0 and
     F^T L_w J_k F + (J_k F)^T L_w F = 0 for all 31 imaginary units w hold as polynomial identities; the mutant +L_k on
-    the complement fails at 16 units. F spans the kernel on a dense open subset of the region alpha^2 + 1 != 0, where
+    the complement fails at 16 of the 31 units, and J_k squares to -I. F spans the kernel on a dense open subset of the region alpha^2 + 1 != 0, where
     the nullity is constantly 8, so the kernel moves continuously there, and preserving the kernel and commuting with
     each compression are closed conditions. J_k therefore lies in the commutant at every alpha of the region, and no
-    W8 point with both halves nonzero and dim A > 0 has type R. On the plane alpha = a0 + a3 k the commutant, written
+    W8 point with both halves nonzero and dim A > 0 has type R. A point with a zero half and dim A > 0 is (a, 0) or
+    (0, b) with a or b a sedenion zero divisor. By Proposition 12.1 of the paper such a zero divisor has orthogonal
+    imaginary halves of equal norm, and G_2 acts transitively on orthonormal pairs of imaginary octonions, so with
+    scaling each case is one orbit: alpha = 0 is the point (a, 0) with a = (t, kt), and the record computes (0, a)
+    exactly (kernel 8, dim A 4, commutant 4, J_k commuting). On the plane alpha = a0 + a3 k the commutant, written
     as the syzygies Z of N_w P Z = Z P N_w with N_w = F^T L_w F and P the adjugate of the Gram matrix F^T F, has 4
     generators of rank 4 at alpha = 2 + 3k and alpha = 1; a commutant of dimension at least 4 is a closed condition,
     so it holds on the whole plane. Over Q[a0, a1, a2, a3] the same module has 2 generators of rank 2, so off the
     plane the commutant is exactly C at a generic alpha. The halves satisfy a1 a2 = k and b1 b2 = |alpha|^2 k with b1,
     b2 orthogonal, imaginary and of equal norm, so the annihilators of a and b meet for alpha != 0 (Lemma 14.2) and
     agree exactly when H<alpha t, (alpha k) t> = H<t, kt>, that is alpha in <1, k> (Lemma 14.3). Then dim A = 4 on the
-    plane, and off it dim A = 2, since dim A is even (gororoba-math `lean/GororobaMath/CayleyDickson/CommonKernelParity.lean`,
-    pull request 155) and below dim Ann a = 4. The syzygy ranks of the stacked halves (2 generic, 4 on the plane)
-    and the exact values at nine rational alpha agree. Open: that the commutant never exceeds dimension 2 off the
-    plane, or 4 on it, at a special alpha (an open condition, checked at the rational points only); the points with a
-    zero half; and dim A = 0.
+    plane, and off it dim A = 2, since dim A is even (Lemma 9.9 of the paper) and below dim Ann a = 4. The syzygy ranks of the stacked halves (2 generic, 4 on the plane)
+    and the exact values at nine rational alpha agree. In each Singular item the system times its syzygies is zero (`system_times_syzygies_nonzero`,
+    `halves_times_syzygies_nonzero`). Open: that the commutant never exceeds dimension 2 off the plane, or 4 on it,
+    at a special alpha (an open condition, checked at the rational points only), and dim A = 0.
 
 ## Reading and open questions (ledger rows A5-656, A5-657, A5-660)
 
@@ -319,10 +322,11 @@ two pencil elements as Lie generators and read the bounds 2 and 15 at the type-R
 so it certified nothing, and three generators close them. P25 (the pencil type on W8 points of the census) is not
 run. The fifth round, in `type-rule-normal-form.json`, was committed and pushed before its runs
 ([fifth-round-predictions.md](fifth-round-predictions.md)): P34 (J_k as polynomial identities over Q(a0, a1, a2, a3)),
-P35 (dim A = 2 generically, 4 on <1, k>) and P37 (commutant 2 generically, 4 on <1, k>) held. P36 failed: no operator
+P35 (dim A = 2 generically, 4 on <1, k>) and P37 (commutant 2 generically, 4 on <1, k>) held. P36 failed: none of the 64 members
 of its named family (signed slot diagonals of L_q or R_q, q = i, j, with a sign on H^perp) commutes with the pencil
-on <1, k>. A search over signed slot permutations of L_q R_r found operators that commute everywhere but restrict to
-+-J_k on the kernel, and the record proves the 4-dimensional commutant on the plane from the syzygy module instead.
+at alpha = 2 + 3k (`p36_family_commuting_at_2+3k`), and the record proves the 4-dimensional commutant on the plane
+from the syzygy module instead. A session probe outside the record searched signed slot permutations of L_q R_r and
+found operators that commute everywhere but restrict to +-J_k on the kernel.
 
 ## Reviews
 
@@ -352,5 +356,5 @@ Measured on the compute workstation (32 threads): the record takes 102 s of wall
 260 MiB, the self-test 12 s, the sign census 326 s of wall time and 3,470 CPU seconds. The certificates take 359 s of wall
 time and 968 CPU seconds at a peak of 3.3 GiB resident; the level-8 item takes most of the wall time, and the
 self-test takes 11 s. The types and loci take 132 s of wall time and 3,052 CPU seconds, most of it the type census,
-with Singular 4.4.1 on the path; the self-test takes 7 s. The type rule in the normal form takes 3.3 s of wall time
+with Singular 4.4.1 on the path; the self-test takes 7 s. The type rule in the normal form takes 4.4 s of wall time
 and its self-test 0.7 s.

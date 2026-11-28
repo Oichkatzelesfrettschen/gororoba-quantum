@@ -29,6 +29,11 @@ def test_commutant_and_common_kernel_follow_the_plane() -> None:
     expect((on["dim_a"], on["commutant"]), (4, 4))
 
 
+def test_zero_first_half_point_has_commutant_four() -> None:
+    row = record.point_item((record.ZERO_FIRST_HALF, -1))
+    expect((row["kernel"], row["dim_a"], row["commutant"]), (8, 4, 4))
+
+
 def test_case_two_control_has_kernel_twelve() -> None:
     expect(record.point_item(("i", -1))["kernel"], 12)
 

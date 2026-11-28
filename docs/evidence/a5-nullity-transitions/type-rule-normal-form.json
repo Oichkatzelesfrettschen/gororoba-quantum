@@ -2,12 +2,14 @@
  "common_kernel": {
   "generic": {
    "generators": 2,
+   "halves_times_syzygies_nonzero": 0,
    "rank_at_point_0": 2,
    "rank_at_point_1": 2,
    "setup": "generic"
   },
   "plane": {
    "generators": 4,
+   "halves_times_syzygies_nonzero": 0,
    "rank_at_point_0": 4,
    "rank_at_point_1": 4,
    "setup": "plane"
@@ -19,14 +21,16 @@
    "gram_det_zero": 0,
    "rank_at_point_0": 2,
    "rank_at_point_1": 2,
-   "setup": "generic"
+   "setup": "generic",
+   "system_times_syzygies_nonzero": 0
   },
   "plane": {
    "generators": 4,
    "gram_det_zero": 0,
    "rank_at_point_0": 4,
    "rank_at_point_1": 4,
-   "setup": "plane"
+   "setup": "plane",
+   "system_times_syzygies_nonzero": 0
   }
  },
  "kernel": {
@@ -58,7 +62,18 @@
    "units_failing": 0
   }
  },
+ "p36_family_commuting_at_2+3k": 0,
+ "p36_family_size": 64,
  "points": {
+  "(0, a)": {
+   "alpha": "(0, a)",
+   "commutant": 4,
+   "dim_a": 4,
+   "j_commutes_with_all_31": true,
+   "j_preserves_kernel": true,
+   "kernel": 8,
+   "perp_sign": -1
+  },
   "0": {
    "alpha": "0",
    "commutant": 4,
@@ -140,6 +155,12 @@
    "kernel": 8,
    "perp_sign": -1
   }
+ },
+ "prediction_held": {
+  "P34": true,
+  "P35": true,
+  "P36": false,
+  "P37": true
  },
  "products": {
   "a1_a2_is_k": true,
