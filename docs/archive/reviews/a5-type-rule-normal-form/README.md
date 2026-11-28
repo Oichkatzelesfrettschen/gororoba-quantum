@@ -43,3 +43,9 @@ their resolution in the commit after it:
 | The frame docstring named the red team, a reviewer breadcrumb in source | removed; the README and this record carry the credit |
 | Only the perturbed-frame mutant covered the upper bound | the control with the identity in place of J_k keeps a 4-dimensional centralizer |
 | The commutant-module syzygies needed the Z -> P Z bridge (also Codex) | statement 24 states it |
+
+## Hosted Codex
+
+The hosted round on 60eb9f851 posted two findings, both fixed in 8d1dbae1d: `validate` lacked `require` checks for
+the two explicit-frame J_k fields (a validate mutant is now rejected), and the 31 per-unit symbolic checks ran serially
+(they map through `parallel.ordered_map`).
