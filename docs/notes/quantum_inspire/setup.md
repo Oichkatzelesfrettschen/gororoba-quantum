@@ -13,7 +13,7 @@ conflict with the repository's:
   `ci/requirements-replay.txt`).
 - pennylane-quantuminspire 0.15.5 requires Python >= 3.11 and
   PennyLane >= 0.43, < 0.46 (not installed here).
-- No Arch package or local PKGBUILD carries quantuminspire.
+- The build host's Arch package `quantuminspire-qiskit-stack` carries quantuminspire 4.2.0, qiskit-quantuminspire 0.18.6 and qiskit 2.3.0 in its own Python 3.13 environment ([quantum-inspire-family.md](../qiskit-packages/quantum-inspire-family.md)). It is a separate stack from the replay venv of the lock below.
 
 ```sh
 uv venv --python 3.13 "$QI_ENV"
