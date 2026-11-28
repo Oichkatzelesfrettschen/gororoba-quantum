@@ -93,3 +93,14 @@ K^T L^Q_w K = (Q K)^T L_w K is the A_5 compression. Written after that run and b
   xy = 0 for pure x, y gives yx = conj(xy) = 0) and the sum of each kernel basis, one round, raises the rank of the
   zero tensors modulo 32009 to 961. Refuted by a rank below 961 (inconclusive for the span) or above it (a defect,
   since 961 bounds the rational rank).
+
+Fifth run, 2026-11-28: M15 held (the isotope has the two-sided unit -e_3, and 250 of the 498 tested elements have a
+square outside the span of that unit and themselves) and M16 held (kernels kept, 15 units with a compression no
+multiple of A_5's, commutant 1); M17 failed (the widened sample of 1,201 zero divisors and 9,904 tensors reaches rank
+868). Every zero divisor sampled so far has small integer coordinates on few basis units. Written after that run and
+before the next:
+
+- M18: adding the W8 normal-form points y(alpha) = (t, kt, alpha t, (alpha k) t) of the type-rule record
+  (t = e_4, k = e_3) for every integer quaternion alpha with coordinates in {-1, 0, 1, 2} and alpha^2 != -1, with
+  their kernel neighbors, raises the zero-tensor rank modulo 32009 to 961. Refuted by a rank below 961 (inconclusive
+  for the span; the lower bound stands) or above it (a defect).
