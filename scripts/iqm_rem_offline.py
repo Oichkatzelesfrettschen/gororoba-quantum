@@ -24,10 +24,24 @@ CHECKOUT holds scripts/iqm_complex_kernel_analyze.py and the case (the branch th
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import sys
 from pathlib import Path
+from types import ModuleType
 from typing import Any
+
+
+def analysis_module(root: Path, name: str) -> ModuleType:
+    """Module NAME from CHECKOUT/scripts, the branch that retains the case; the reviewed tree does not hold it."""
+    path = root / "scripts" / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise FileNotFoundError(f"{path} is not a loadable module")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
 
 
 def invert_zero_fraction(q0: float, e01: float, e10: float) -> float:
@@ -83,8 +97,8 @@ def propagate_rem(estimate: dict[str, Any], e01: float, e10: float) -> dict[str,
 
 def compare(run_dir: Path, root: Path) -> dict[str, Any]:
     sys.path[:0] = [str(root / "scripts"), str(root / "gororoba_quantum")]
-    import a5_complex_kernel_decision as decision
-    import iqm_complex_kernel_analyze as analyzer
+    decision = analysis_module(root, "a5_complex_kernel_decision")
+    analyzer = analysis_module(root, "iqm_complex_kernel_analyze")
 
     import iqm_records
 
