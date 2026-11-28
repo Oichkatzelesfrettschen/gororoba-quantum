@@ -1,7 +1,7 @@
 # pyoctonion 3.12
 
 - Release: [PyPI pyoctonion 3.12](https://pypi.org/project/pyoctonion/3.12/), sdist sha256 `a0ed5c58dc0f19368cc794eb076403b48a7cc6e35cf0a8bfe1e45f7d6b906d0c`; no license file or license metadata.
-- Module: `pyoctonion`; pure Python on numpy, sympy and pyquaternion. Arch package python-pyoctonion (local PKGBUILD).
+- Module: `pyoctonion`; pure Python on numpy, sympy and pyquaternion; `gq-max` imports it ([gq-max.lock.txt](../gq-max.lock.txt), line 5). Arch package python-pyoctonion (local PKGBUILD).
 
 ## What it implements
 
