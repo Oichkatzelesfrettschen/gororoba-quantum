@@ -25,11 +25,17 @@ The `tests (scripts)` check failed at `a1e204e06` in
 `test_retained_inventory_maps_every_tracked_import_root`, for two reasons:
 
 - `scripts/iqm_native_compile.py` and `scripts/iqm_transport_capture.py` import the `iqm` namespace, which the
-  retained inventory mapping lacked. `a85f063c9` regenerates `docs/state/hypercomplex-libraries` under an
-  interpreter that holds iqm-client. That interpreter also resolves fourteen roots that the earlier interpreter
-  could not observe, and it adds a `cupy-cuda12x` row whose host version comes from that interpreter.
+  retained inventory mapping lacked. `a85f063c9` regenerates `docs/state/hypercomplex-libraries` under the
+  exploratory `gq-max` interpreter (CPython 3.14.9 with iqm-client 34.0.3), where `ci/AGENTS.md` names the pinned
+  CI venv extended with the new distribution; the pinned venv holds no iqm-client. `gq-max` also resolves fourteen
+  roots that the earlier interpreter could not observe (`cupy` maps to `cupy-cuda12x`, whose row and host version
+  14.2.0 come from `gq-max`). Neither `library-defaults` nor `native-sdk-quandela` adds an unmapped root or
+  changes a hashed source.
 - `scripts/iqm_rem_offline.py` imported two modules that only the case branch holds. `d47c886dd` loads them by
-  path from `--analysis-root`, as its usage line already stated.
+  path from `--analysis-root`, as its usage line already stated, and `5eeaed2db` corrects the decision module's
+  directory to `gororoba_quantum/` (`96b0a7b51` adds the test). Run on the retained Garnet run
+  `2026-11-28T034418Z-garnet-a5-complex-kernel-garnet-kernel` with the case commit `768f44d62` as analysis root,
+  the tool reproduces the note's N_c values 15.9391, 4.8344, 12.1205 and 8.1297 with deltas 0.0.
 
 A first regeneration under a narrower interpreter rewrote eight roles to the fallback summary. `70100adc8` keeps a
 retained role whenever the interpreter cannot observe the distribution
