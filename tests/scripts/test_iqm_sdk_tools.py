@@ -122,3 +122,13 @@ def test_native_compile_rejects_duplicate_circuit_names() -> None:
     with pytest.raises(ValueError, match="duplicate circuit name"):
         nc.row_keys(entries, ["c0", "c0"])
     require(nc.row_keys(entries, ["c0", "c1"]) == ["c0", "c1"], "distinct names pass")
+
+
+def test_analysis_modules_load_from_their_own_directories(tmp_path: Path) -> None:
+    # The case branch keeps the decision module in gororoba_quantum and the analyzer in scripts.
+    (tmp_path / "gororoba_quantum").mkdir()
+    (tmp_path / "gororoba_quantum" / "probe_decision_module.py").write_text("VALUE = 7\n", encoding="utf-8")
+    module = rem.analysis_module(tmp_path, "gororoba_quantum/probe_decision_module.py")
+    require(getattr(module, "VALUE", None) == 7, "the module did not load from its own directory")
+    with pytest.raises(FileNotFoundError):
+        rem.analysis_module(tmp_path, "scripts/probe_decision_module.py")
