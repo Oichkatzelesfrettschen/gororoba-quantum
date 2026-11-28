@@ -189,8 +189,8 @@ Each statement has a `require` in the script's `validate`; the name of the recor
     Biss, Dugger and Isaksen ("Large annihilators in Cayley-Dickson algebras", arXiv math/0511691, read for this
     record) prove it for every A_n with n >= 4: A_n is a vector space over C_n = <1, i_n> by left multiplication
     (Proposition 5.3), L_x is conjugate-linear for x orthogonal to C_n (Lemma 6.4), every zero divisor is
-    orthogonal to C_n (Lemma 9.5), Ann(x) is a C_n-vector space (Lemma 9.6), and Ann(a) n Ann(b) has even real
-    dimension (Lemma 9.9). Proposition 9.10 bounds Ann(x) in A_4 by 4. The record contributes the basis check and
+    orthogonal to C_n (Lemma 9.5), and Ann(x) is a C_n-vector space (Lemma 9.6), so Ann(a) n Ann(b) has even
+    real dimension; Lemma 9.9 bounds dim Ann(a, b) by 2^(n-1) - 2 + dim (Ann a n Ann b). Proposition 9.10 bounds Ann(x) in A_4 by 4. The record contributes the basis check and
     the census. In the notation here: for p = p_0 + p_8 e_8 + p' the Gram operator is
     (p_0^2 + p_8^2) I + L_(p')^T L_(p'), so a zero divisor has p_0 = p_8 = 0. Then L_p anticommutes with
     L_(e_8), so ker L_p is invariant under L_(e_8), and ker L_p n ker L_q is a complex subspace of a 4-dimensional
@@ -242,32 +242,44 @@ Each statement has a `require` in the script's `validate`; the name of the recor
     terms out of it (self-test). So the first nonzero effective form of an arc of effective order at most 3 is an
     element of the pencil. When its rank is 4, which is the nullity step of a nullity-4 arc, its kernel is the
     limiting plane, a point of the 2-sphere by statement 8. Arcs of effective order above 3 are not covered.
-24. **The type rule in the normal form, for every alpha** (`type-rule-normal-form.json`). Theorem 14.6 of Biss,
-    Dugger and Isaksen gives nullity 16, 12 or 8 for a pair a, b of A_4 with Ann a n Ann b nonzero and (a, b) nonzero,
-    and in its proof nullity 8 is Case 1, alpha^2 + 1 != 0 (pages 24 and 25). The moves to the normal form, a common
-    real scaling and an automorphism phi of the octonions applied to all four octonion slots, preserve the pencil type:
-    the slotwise phi is an orthogonal automorphism of A_5, so it carries ker L_y onto ker L_(phi y) and conjugates each
-    compression to the compression of phi w. Over Q[a0, a1, a2, a3], Singular (dp) gives 8 syzygies F of L_y with rank
-    8 at alpha = 1 + 2i + 3j + 5k, and the identities L_y F = 0, L_y J_k F = 0 and
-    F^T L_w J_k F + (J_k F)^T L_w F = 0 for all 31 imaginary units w hold as polynomial identities; the mutant +L_k on
-    the complement fails at 16 of the 31 units, and J_k squares to -I. F spans the kernel on a dense open subset of the region alpha^2 + 1 != 0, where
-    the nullity is constantly 8, so the kernel moves continuously there, and preserving the kernel and commuting with
-    each compression are closed conditions. J_k therefore lies in the commutant at every alpha of the region, and no
-    W8 point with both halves nonzero and dim A > 0 has type R. A point with a zero half and dim A > 0 is (a, 0) or
-    (0, b) with a or b a sedenion zero divisor. By Proposition 12.1 of the paper such a zero divisor has orthogonal
-    imaginary halves of equal norm, and G_2 acts transitively on orthonormal pairs of imaginary octonions, so with
-    scaling each case is one orbit: alpha = 0 is the point (a, 0) with a = (t, kt), and the record computes (0, a)
-    exactly (kernel 8, dim A 4, commutant 4, J_k commuting). On the plane alpha = a0 + a3 k the commutant, written
-    as the syzygies Z of N_w P Z = Z P N_w with N_w = F^T L_w F and P the adjugate of the Gram matrix F^T F, has 4
-    generators of rank 4 at alpha = 2 + 3k and alpha = 1; a commutant of dimension at least 4 is a closed condition,
-    so it holds on the whole plane. Over Q[a0, a1, a2, a3] the same module has 2 generators of rank 2, so off the
-    plane the commutant is exactly C at a generic alpha. The halves satisfy a1 a2 = k and b1 b2 = |alpha|^2 k with b1,
-    b2 orthogonal, imaginary and of equal norm, so the annihilators of a and b meet for alpha != 0 (Lemma 14.2) and
-    agree exactly when H<alpha t, (alpha k) t> = H<t, kt>, that is alpha in <1, k> (Lemma 14.3). Then dim A = 4 on the
-    plane, and off it dim A = 2, since dim A is even (Lemma 9.9 of the paper) and below dim Ann a = 4. The syzygy ranks of the stacked halves (2 generic, 4 on the plane)
-    and the exact values at nine rational alpha agree. In each Singular item the system times its syzygies is zero (`system_times_syzygies_nonzero`,
-    `halves_times_syzygies_nonzero`). Open: that the commutant never exceeds dimension 2 off the plane, or 4 on it,
-    at a special alpha (an open condition, checked at the rational points only), and dim A = 0.
+24. **The type rule for dim A > 0** (`type-rule-normal-form.json`). Theorem 14.6 of Biss, Dugger and Isaksen
+    gives nullity 16, 12 or 8 for a pair a, b of A_4 with Ann a n Ann b nonzero and (a, b) nonzero, and in its proof
+    nullity 8 is Case 1, alpha^2 + 1 != 0 (pages 24 and 25), reached from a = (t, kt), b = (alpha t, (alpha k) t) with
+    t = e_4, k = e_3 and alpha = a0 + a1 i + a2 j + a3 k. The moves to that normal form, a common real scaling and an
+    automorphism phi of the octonions applied to all four octonion slots, preserve the pencil type: the slotwise phi
+    is an orthogonal automorphism of A_5, so it carries ker L_y onto ker L_(phi y) and conjugates each compression to
+    the compression of phi w. A point with a zero half and dim A > 0 is (a, 0) or (0, b) with a or b a sedenion zero
+    divisor; by Proposition 12.1 such a zero divisor has orthogonal imaginary halves of equal norm, and G_2 acts
+    transitively on orthonormal pairs of imaginary octonions, so with scaling each case is one orbit: alpha = 0 is the
+    point (a, 0) with a = (t, kt), and the record computes (0, a) exactly (kernel 8, dim A 4, commutant 4, J_k
+    commuting).
+    - **A frame for every alpha** (`upper_bound`). An explicit 32 x 8 frame F over Q[a0, a1, a2, a3], first found by
+      the agy Neon red team of the change, satisfies L_y F = 0, and det(F^T F) = 256 D(alpha)^2 with
+      D = |alpha - k|^2 |alpha + k|^2, which vanishes only at alpha = +-k (Case 2). F therefore spans the kernel at
+      every Case-1 alpha. J_k is skew, squares to -I, and the Singular syzygies satisfy L_y J_k F = 0 and
+      F^T L_w J_k F + (J_k F)^T L_w F = 0 for all 31 imaginary units w as polynomial identities; with J_k F = F M and
+      G = F^T F, these give M^T G = -G M and so [G^-1 F^T L_w F, M] = 0. J_k lies in the commutant at every Case-1
+      alpha. The mutant +L_k on the complement fails at 16 of the 31 units.
+    - **Exactly C off the plane.** Write C_w = G^-1 F^T L_w F on the split of F into its constant first four columns
+      K_1 and its last four. C_8 and C_16 are block diagonal, C_5 and C_6 block off-diagonal, and
+      C_8^2 + I = diag(0, 4 (a1^2 + a2^2) / D) I_4. Off the plane a commuting X commutes with that projector, so
+      X = diag(P, S), and P commutes with the constant blocks J_0 of C_16 and A_8 of C_8, whose commutant has dimension
+      4. The upper-right blocks satisfy det U_5 = (a1^2 + a2^2)^2 and U_6 = (J_k on K_1) U_5, so [C_5, X] = 0 fixes S
+      from P and [C_6, X] = 0 makes P commute with J_k on K_1, whose centralizer there has dimension 2. The commutant
+      is exactly C = <I, J_k> at every Case-1 alpha off <1, k>.
+    - **Exactly H on the plane.** On alpha = a0 + a3 k a constant frame with Gram matrix 2 I spans the kernel, so every
+      compression, and with it the commutant, is the same at every point of the plane other than +-k. The commutant
+      there has dimension 4, and the trace form on its traceless part (dimension 3) is negative definite, so it is H.
+    - **dim A.** The halves satisfy a1 a2 = k and b1 b2 = |alpha|^2 k, with b1, b2 orthogonal, imaginary and of equal
+      norm. For alpha != 0, b / |alpha| has the same annihilator as b and the product k, so the annihilators of a and b
+      meet (Lemma 14.2) and agree exactly when H<alpha t, (alpha k) t> = H<t, kt>, that is alpha in <1, k>
+      (Lemma 14.3); at alpha = 0, A = Ann a. Hence dim A = 4 on the plane and 2 off it, since dim A is even (the
+      intersection of two C_4-vector spaces, Lemma 9.6) and below dim Ann a = 4. The stacked-halves syzygies (2
+      generic, 4 on the plane) and nine rational alpha agree.
+    - So at every W8 point with dim A > 0 the commutant is C when dim A = 2 and H when dim A = 4. The commutant
+      module of Singular (syzygies Z of N_w P Z = Z P N_w, P the adjugate of G, so that P Z is a commutant element where
+      det G != 0) has ranks 2 and 4, in agreement. Open: the Lie closures su(4) and sp(2) at every point (computed at
+      points only), and dim A = 0 (type R), which has no normal form.
 
 ## Reading and open questions (ledger rows A5-656, A5-657, A5-660)
 
@@ -277,8 +289,8 @@ overlap law. The record covers lines in the six coordinate units, two curved arc
 of zero-compression units (statement 15), all of which limit on the 2-sphere. Statement 23 proves the claim for every
 arc of effective order at most 3; the general case is open (A5-660). The quaternion commutant is absent at four of the ten named W8
 points, so the hypothesis that every W8 point carries it is refuted (A5-656). The dimension of ker L_p n ker L_q decides
-the type on every tested point (A5-667, survives); statement 24 proves its closed half for every alpha of the normal form (J_k in the commutant, and a commutant of
-dimension at least 4 on alpha in <1, k>), and statement 18 proves that the dimension is even. A red-team derivation
+the type on every tested point (A5-667, survives); statement 24 proves its commutant half for every W8 point with dim A > 0 (C at dimension 2, H at dimension 4), and
+statement 18 proves that the dimension is even. A red-team derivation
 ([review](../../archive/reviews/a5-nullity-tower-split/README.md)) argues that dimension 4 forces type H and that
 the tower of statement 12 continues as sp(2^(n-4)) at every level; statement 16 confirms the tower at levels 7 and
 8, and both remain arguments awaiting a machine proof for every level. On the doubly pure coordinates the
@@ -325,7 +337,7 @@ run. The fifth round, in `type-rule-normal-form.json`, was committed and pushed 
 P35 (dim A = 2 generically, 4 on <1, k>) and P37 (commutant 2 generically, 4 on <1, k>) held. P36 failed: none of the 64 members
 of its named family (signed slot diagonals of L_q or R_q, q = i, j, with a sign on H^perp) commutes with the pencil
 at alpha = 2 + 3k (`p36_family_commuting_at_2+3k`), and the record proves the 4-dimensional commutant on the plane
-from the syzygy module instead. A session probe outside the record searched signed slot permutations of L_q R_r and
+from a constant frame instead. A session probe outside the record searched signed slot permutations of L_q R_r and
 found operators that commute everywhere but restrict to +-J_k on the kernel.
 
 ## Reviews
@@ -356,5 +368,5 @@ Measured on the compute workstation (32 threads): the record takes 102 s of wall
 260 MiB, the self-test 12 s, the sign census 326 s of wall time and 3,470 CPU seconds. The certificates take 359 s of wall
 time and 968 CPU seconds at a peak of 3.3 GiB resident; the level-8 item takes most of the wall time, and the
 self-test takes 11 s. The types and loci take 132 s of wall time and 3,052 CPU seconds, most of it the type census,
-with Singular 4.4.1 on the path; the self-test takes 7 s. The type rule in the normal form takes 4.4 s of wall time
-and its self-test 0.7 s.
+with Singular 4.4.1 on the path; the self-test takes 7 s. The type rule takes 8.4 s of wall time and its self-test
+2.3 s.

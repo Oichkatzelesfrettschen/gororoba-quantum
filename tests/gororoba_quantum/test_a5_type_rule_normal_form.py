@@ -34,6 +34,10 @@ def test_zero_first_half_point_has_commutant_four() -> None:
     expect((row["kernel"], row["dim_a"], row["commutant"]), (8, 4, 4))
 
 
+def test_perturbed_frame_leaves_the_kernel() -> None:
+    expect(record.upper_bound_item(1)["frame_in_kernel"], False)
+
+
 def test_case_two_control_has_kernel_twelve() -> None:
     expect(record.point_item(("i", -1))["kernel"], 12)
 

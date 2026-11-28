@@ -168,5 +168,24 @@
   "b_halves_equal_norm": true,
   "b_halves_imaginary": true,
   "b_halves_orthogonal": true
+ },
+ "upper_bound": {
+  "c5_c6_block_off_diagonal": true,
+  "c8_c16_block_diagonal": true,
+  "c8_square_plus_one": true,
+  "centralizer_of_jk_in_it": 2,
+  "commutant_of_j0_a8": 4,
+  "det_u5_is_norm_squared": true,
+  "frame_in_kernel": true,
+  "gram_det_is_256_d_squared": true,
+  "jk1_squares_to_minus_one": true,
+  "jk_block_diagonal": true,
+  "k1_blocks_constant": true,
+  "plane_commutant": 4,
+  "plane_frame_in_kernel": true,
+  "plane_gram_is_2i": true,
+  "plane_trace_form_negative_definite": true,
+  "plane_traceless_rank": 3,
+  "u6_is_jk_u5": true
  }
 }

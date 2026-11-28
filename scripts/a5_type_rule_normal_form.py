@@ -317,11 +317,176 @@ FAMILY = [
 """The 64 members of P36's family up to an overall sign."""
 
 
+FRAME_ENTRIES: tuple[tuple[int, int, int, tuple[int, int, int, int]], ...] = (
+    (1, 1, -1, (0, 0, 0, 0)),
+    (2, 0, 1, (0, 0, 0, 0)),
+    (4, 4, 1, (0, 0, 1, 0)),
+    (4, 5, -1, (0, 1, 0, 0)),
+    (5, 4, 1, (0, 0, 0, 1)),
+    (5, 5, 1, (1, 0, 0, 0)),
+    (5, 7, 1, (0, 0, 0, 0)),
+    (6, 4, -1, (1, 0, 0, 0)),
+    (6, 5, 1, (0, 0, 0, 1)),
+    (6, 6, -1, (0, 0, 0, 0)),
+    (7, 4, -1, (0, 1, 0, 0)),
+    (7, 5, -1, (0, 0, 1, 0)),
+    (9, 0, 1, (0, 0, 0, 0)),
+    (10, 1, 1, (0, 0, 0, 0)),
+    (12, 4, -1, (0, 1, 0, 0)),
+    (12, 5, -1, (0, 0, 1, 0)),
+    (13, 4, 1, (1, 0, 0, 0)),
+    (13, 5, -1, (0, 0, 0, 1)),
+    (13, 6, 1, (0, 0, 0, 0)),
+    (14, 4, 1, (0, 0, 0, 1)),
+    (14, 5, 1, (1, 0, 0, 0)),
+    (14, 7, 1, (0, 0, 0, 0)),
+    (15, 4, -1, (0, 0, 1, 0)),
+    (15, 5, 1, (0, 1, 0, 0)),
+    (17, 3, -1, (0, 0, 0, 0)),
+    (18, 2, 1, (0, 0, 0, 0)),
+    (20, 6, 1, (0, 0, 1, 0)),
+    (20, 7, -1, (0, 1, 0, 0)),
+    (21, 5, -1, (0, 0, 0, 0)),
+    (21, 6, 1, (0, 0, 0, 1)),
+    (21, 7, 1, (1, 0, 0, 0)),
+    (22, 4, 1, (0, 0, 0, 0)),
+    (22, 6, -1, (1, 0, 0, 0)),
+    (22, 7, 1, (0, 0, 0, 1)),
+    (23, 6, -1, (0, 1, 0, 0)),
+    (23, 7, -1, (0, 0, 1, 0)),
+    (25, 2, 1, (0, 0, 0, 0)),
+    (26, 3, 1, (0, 0, 0, 0)),
+    (28, 6, -1, (0, 1, 0, 0)),
+    (28, 7, -1, (0, 0, 1, 0)),
+    (29, 4, -1, (0, 0, 0, 0)),
+    (29, 6, 1, (1, 0, 0, 0)),
+    (29, 7, -1, (0, 0, 0, 1)),
+    (30, 5, -1, (0, 0, 0, 0)),
+    (30, 6, 1, (0, 0, 0, 1)),
+    (30, 7, 1, (1, 0, 0, 0)),
+    (31, 6, -1, (0, 0, 1, 0)),
+    (31, 7, 1, (0, 1, 0, 0)),
+)
+"""A 32 x 8 frame of ker L_y over Q[a0, a1, a2, a3]: (row, column, sign, exponent of a0..a3) per entry. Its first four
+columns are constant (the Omega x Omega part) and its last four linear in alpha. Found by the agy Neon red team of the
+change from the Singular syzygies; the record checks it rather than trusting its origin."""
+PLANE_FRAME_ENTRIES: tuple[tuple[int, int, int], ...] = (
+    (1, 1, -1),
+    (2, 0, 1),
+    (5, 3, 1),
+    (6, 2, -1),
+    (9, 0, 1),
+    (10, 1, 1),
+    (13, 2, 1),
+    (14, 3, 1),
+    (17, 5, -1),
+    (18, 4, 1),
+    (21, 7, 1),
+    (22, 6, -1),
+    (25, 4, 1),
+    (26, 5, 1),
+    (29, 6, 1),
+    (30, 7, 1),
+)
+"""A constant 32 x 8 frame of ker L_y on alpha = a0 + a3 k."""
+
+
+def frame_matrix(entries: tuple[tuple[int, int, int, tuple[int, int, int, int]], ...]) -> sp.Matrix:
+    frame = sp.zeros(32, 8)
+    for row, column, sign, exponents in entries:
+        frame[row, column] += sign * sp.prod([v**e for v, e in zip(A, exponents, strict=True)])
+    return frame
+
+
+def zero(matrix: sp.Matrix) -> bool:
+    return all(sp.cancel(v) == 0 for v in matrix)
+
+
+def commutant_basis(matrices: list[Any], size: int) -> list[Any]:
+    """Rational basis of the matrices commuting with every member of a list of rational size x size matrices."""
+    rows = []
+    for m in matrices:
+        for i in range(size):
+            for c in range(size):
+                row = [sp.Rational(0)] * (size * size)
+                for col in range(size):
+                    row[col * size + c] += sp.Rational(m[i, col])
+                    row[i * size + col] -= sp.Rational(m[col, c])
+                scale = sp.ilcm(*[v.q for v in row]) if any(row) else 1
+                rows.append([int(v * scale) for v in row])
+    space, nullity = fmpz_mat(rows).nullspace()
+    return [sp.Matrix(size, size, [int(space[r, n]) for r in range(size * size)]) for n in range(nullity)]
+
+
+def upper_bound_item(perturb: int) -> dict[str, Any]:
+    """The exact commutant at every Case-1 alpha from an explicit frame; perturb != 0 is the self-test mutant, which
+    adds perturb * a1 to one frame entry."""
+    a0, a1, a2, a3 = A
+    frame = frame_matrix(FRAME_ENTRIES)
+    frame[4, 4] += perturb * a1
+    ly = sp.Matrix(left_symbolic(point_y([a0, a1, a2, a3, 0, 0, 0, 0]), 32))
+    gram = (frame.T * frame).applyfunc(sp.expand)
+    d = sp.expand((a0**2 + a1**2 + a2**2 + (a3 - 1) ** 2) * (a0**2 + a1**2 + a2**2 + (a3 + 1) ** 2))
+    out: dict[str, Any] = {
+        "frame_in_kernel": zero(ly * frame),
+        "gram_det_is_256_d_squared": sp.expand(gram.det() - 256 * d**2) == 0,
+    }
+    if not (out["frame_in_kernel"] and out["gram_det_is_256_d_squared"]):
+        return out
+    inverse = gram.inv().applyfunc(sp.cancel)
+
+    def compression(m: Any) -> sp.Matrix:
+        return (inverse * frame.T * sp.Matrix(m) * frame).applyfunc(sp.cancel)
+
+    units = {w: compression(certificates.left(32, TABLE32, {w: 1}).tolist()) for w in (5, 6, 8, 16)}
+    jk = compression(j_operator(-1).tolist())
+    c5, c6, c8, c16 = units[5], units[6], units[8], units[16]
+    j0, a8, jk1 = c16[:4, :4], c8[:4, :4], jk[:4, :4]
+    u5, u6 = c5[:4, 4:], c6[:4, 4:]
+    block = 4 * (a1**2 + a2**2) / d
+    eye4 = sp.eye(4)
+    quaternion = commutant_basis([j0, a8], 4)
+    centralizer = commutant_basis([j0, a8, jk1], 4)
+    out.update(
+        {
+            "c8_c16_block_diagonal": all(zero(m[:4, 4:]) and zero(m[4:, :4]) for m in (c8, c16)),
+            "c5_c6_block_off_diagonal": all(zero(m[:4, :4]) and zero(m[4:, 4:]) for m in (c5, c6)),
+            "c8_square_plus_one": zero(c8 * c8 + sp.eye(8) - sp.diag(0, 0, 0, 0, block, block, block, block)),
+            "k1_blocks_constant": all(not v.free_symbols for v in [*j0, *a8, *jk1]),
+            "det_u5_is_norm_squared": sp.expand(sp.cancel(u5.det()) - (a1**2 + a2**2) ** 2) == 0,
+            "u6_is_jk_u5": zero(u6 - jk1 * u5),
+            "jk_block_diagonal": zero(jk[:4, 4:]) and zero(jk[4:, :4]),
+            "commutant_of_j0_a8": len(quaternion),
+            "centralizer_of_jk_in_it": len(centralizer),
+            "jk1_squares_to_minus_one": jk1 * jk1 == -eye4,
+        }
+    )
+    plane = frame_matrix(tuple((r, c, s, (0, 0, 0, 0)) for r, c, s in PLANE_FRAME_ENTRIES))
+    ly_plane = ly.subs({a1: 0, a2: 0})
+    out["plane_frame_in_kernel"] = zero(ly_plane * plane)
+    out["plane_gram_is_2i"] = plane.T * plane == 2 * sp.eye(8)
+    forms = [(plane.T * sp.Matrix(certificates.left(32, TABLE32, {w: 1}).tolist()) * plane) / 2 for w in range(1, 32)]
+    basis = commutant_basis(forms, 8)
+    pure: list[Any] = []
+    for m in basis:
+        candidate = m - (m.trace() / 8) * sp.eye(8)
+        if sp.Matrix([list(x) for x in [*pure, candidate]]).rank() > len(pure):
+            pure.append(candidate)
+    gram_trace = sp.Matrix(len(pure), len(pure), lambda i, j: (pure[i] * pure[j]).trace())
+    out["plane_commutant"] = len(basis)
+    out["plane_trace_form_negative_definite"] = all(
+        (-1) ** (n + 1) * gram_trace[: n + 1, : n + 1].det() > 0 for n in range(gram_trace.shape[0])
+    )
+    out["plane_traceless_rank"] = len(pure)
+    return out
+
+
 def build_result() -> dict[str, Any]:
     kernels = parallel.ordered_map(kernel_item, [("generic", -1), ("generic", 1), ("plane", -1)], 1)
     commutants = parallel.ordered_map(commutant_item, ["generic", "plane"], 1)
     common = parallel.ordered_map(common_kernel_item, ["generic", "plane"], 1)
     points = parallel.ordered_map(point_item, [(name, -1) for name in [*POINTS, ZERO_FIRST_HALF]], 1)
+    upper = upper_bound_item(0)
     family = parallel.ordered_map(family_item, [("2+3k", n) for n in range(len(FAMILY))], 1)
     kernel = {f"{row['setup']} perp {row['perp_sign']:+d}": row for row in kernels}
     commutant = {row["setup"]: row for row in commutants}
@@ -335,6 +500,7 @@ def build_result() -> dict[str, Any]:
     return {
         "p36_family_commuting_at_2+3k": sum(row["commutes"] for row in family),
         "p36_family_size": len(FAMILY),
+        "upper_bound": upper,
         "prediction_held": predictions,
         "kernel": kernel,
         "commutant": commutant,
@@ -361,6 +527,30 @@ def validate(result: dict[str, Any]) -> None:
     require(
         result["p36_family_size"] == 64 and result["p36_family_commuting_at_2+3k"] == 0,
         "no member of P36's family commutes with the pencil at alpha = 2 + 3k",
+    )
+    upper = result["upper_bound"]
+    for key in (
+        "frame_in_kernel",
+        "gram_det_is_256_d_squared",
+        "c8_c16_block_diagonal",
+        "c5_c6_block_off_diagonal",
+        "c8_square_plus_one",
+        "k1_blocks_constant",
+        "det_u5_is_norm_squared",
+        "u6_is_jk_u5",
+        "jk_block_diagonal",
+        "jk1_squares_to_minus_one",
+        "plane_frame_in_kernel",
+        "plane_gram_is_2i",
+        "plane_trace_form_negative_definite",
+    ):
+        require(upper[key] is True, f"upper bound: {key}")
+    require(upper["commutant_of_j0_a8"] == 4 and upper["centralizer_of_jk_in_it"] == 2, "upper bound: H, then C")
+    require(upper["plane_commutant"] == 4 and upper["plane_traceless_rank"] == 3, "plane commutant: H, dimension 4")
+    require(np.array_equal(j.T, -j), "J_k is skew")
+    require(
+        result["common_kernel"]["generic"]["generators"] == 2 and result["common_kernel"]["plane"]["generators"] == 4,
+        "common kernel: 2 generic and 4 plane syzygies",
     )
     require(
         result["prediction_held"] == {"P34": True, "P35": True, "P36": False, "P37": True},
@@ -390,6 +580,7 @@ def validate(result: dict[str, Any]) -> None:
                 row["kernel"] == 8 and row["dim_a"] == 4 and row["commutant"] == 4,
                 "(0, a): kernel 8, dim A 4, commutant 4",
             )
+            require(row["j_preserves_kernel"] and row["j_commutes_with_all_31"], "(0, a): J_k commutes")
             continue
         if name == "i":
             require(row["kernel"] == 12, "alpha = i (alpha^2 = -1): kernel 12, outside W8")
@@ -414,7 +605,8 @@ def self_test() -> None:
     good_poly = kernel_item(("plane", -1))
     bad_poly = kernel_item(("plane", 1))
     require(good_poly["units_failing"] == 0 and bad_poly["units_failing"] > 0, "polynomial control: the mutant fails")
-    print("self-test: 4 controls pass")
+    require(not upper_bound_item(1)["frame_in_kernel"], "frame control: a perturbed frame leaves the kernel")
+    print("self-test: 5 controls pass")
 
 
 def serialize(result: dict[str, Any]) -> str:
