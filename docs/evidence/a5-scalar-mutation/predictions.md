@@ -43,3 +43,35 @@ After the review round of 2026-11-28 and before the third run; the table is the 
 
 The chronology of M1 to M9 is as documented here by the author: the repository holds the predictions, the producer
 and the first record in one commit, so git does not establish the order.
+
+After the second review round of 2026-11-28 (codex and agy Neon on cb2387c73) and before the fourth run; this block
+enters git in a commit of its own, ahead of the producer that tests it. Q is the diagonal map on the pure subspace with
+Q e_2 = (7/5) e_2, Q e_3 = (1/5) e_3 and Q e_i = e_i for every other pure unit; x <>_Q y = (xy + yx)/2 + Q((xy - yx)/2),
+whose antisymmetric part is pure.
+
+- M10: (a) for every operand of the record, ker L^Q_x = ker L_x and ker R^Q_x = ker R_x as subspaces, since for pure u,
+  v the pairings of the pure part of (a + u) <>_Q (b + v) with Q^-1 v and Q^-1 u give a Gram system in the positive
+  form B(., Q^-1 .) that forces a = b = 0; (b) in the kernel frame K of e_1 + e_10, K^T L^Q_w K is not a multiple of
+  K^T L_w K for at least one imaginary unit w, and the commutant of the Gram-normalized pencil there has a dimension
+  other than 4; (c) the Gram trace of L^Q_(e_i) is 2 + 31 - d_i^2: 32 at e_1, 776/25 at e_2 and 824/25 at e_3, so the
+  trace function on the unit sphere is not constant and <>_Q is isomorphic to no B_t (an isomorphism fixes 1 and the
+  quadratic relation, so it is orthogonal and carries the constant function 2 + 30 t^2 of B_t to that of <>_Q).
+  Refuted by one operand with a moved kernel, a pencil that scales, commutant dimension 4, or other traces.
+- M11: the linear maps T of the pure subspace with T A_(e_i) skew for B for all 31 imaginary units (A_u v the pure part
+  of uv) form a space of dimension 1, the scalars, so that sufficient condition of the cross-product twist adds nothing
+  beyond B_t. Refuted by a larger solution space.
+- M12: the map x (x) y -> (xy, yx) from R^32 (x) R^32 to R^64 has rank 63 (the real parts of xy and yx agree), and the
+  tensors x (x) y over the real zero pairs (x a zero divisor of the record or a two-term zero divisor e_i +- e_j, y a
+  basis vector of ker L_x) span its whole kernel, of dimension 961, by a rank modulo 32009, which bounds the rational
+  rank from below. Then every bilinear product that vanishes on every real zero pair of A_5 is A(xy) + B(yx) for
+  linear maps A, B of R^32. Refuted by a rank below 961 (inconclusive for the span, since the sample may miss a cohort)
+  or a rank of the pair map other than 63.
+- M13: 1 + i e_1 has complex nullity 16 at t = -1, so its nullity is 1 + 15 [t^2 = 1]; prediction M8, which listed
+  t = 1 alone, missed the isomorphic member B_(-1). Refuted by another nullity.
+- M14: for every pure operand x and every t of the record, L^(t)_x = t D_t^-1 L_x D_t^-1 as matrices. At the VB point
+  e_3 + e_20 the Moore-Penrose inverse obeys (L^(t)_x)^+ = t^-1 D_t L_x^+ D_t, and for each of the 31 imaginary units w
+  the second-order form K^T L^(t)_w (L^(t)_x)^+ L^(t)_w K of ledger row A5-681 is t times its value in A_5. Refuted by
+  one matrix entry.
+- M15: the principal isotope x o y = (x e_1)(e_2 y) has the two-sided unit e_2 e_1, and some element x with three or
+  fewer basis terms has x o x outside the span of that unit and x, so the isotope is not quadratic and is isomorphic
+  to no B_t. Refuted by a missing unit or by x o x in that span for every tested x.
