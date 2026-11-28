@@ -74,7 +74,9 @@ At y0 = e_1 + e_10 (nullity 8, the W8 point of [A5 nullity transitions](../evide
 statement 8), with predictions written before the run:
 
 - 36 signed two-term directions w give nullity 4 with kernel inside K8 = ker L_y0, constant along y0 + s w; they span six
-  planes in three orthogonal pairs, and E_k = 2 P_k - P_K8 anticommute, square to P_K8 and are traceless: Cl(3,0) on K8.
+  planes in three orthogonal pairs (0, 1), (2, 3), (4, 5). The generators take one plane from each pair, E_1, E_2, E_3 =
+  2 P_k - P_K8 for planes 0, 2, 4 (as `ann_geom.py` builds them); each complement gives -E_k, since P_b = P_K8 - P_a. These
+  three anticommute, square to P_K8 and are traceless: Cl(3,0) on K8, with n.E = n_1 E_1 + n_2 E_2 + n_3 E_3 below.
 - Lossless bridges: for every ordered pair of the six planes, including the orthogonal pairs, the w with L_w A inside B
   form a space whose dimension follows the source plane A: 14 when A is plane 0 or 1 (the E_1 pair), 8 when A is one of
   planes 2 to 5. A generic such w maps A onto B with rank 4 and a Gram
