@@ -121,3 +121,12 @@ yx = 0. The pure tensors on the complement W of <1, e_16> with B = 0 and cross p
 
 Seventh run, 2026-11-28, the retained one: M19 held (no zero divisor of the fresh sample has an e_16 coordinate, and
 the rank stays 868), and the earlier outcomes repeat. The outcomes of M1 to M19 are the HELD table of the producer.
+
+After the Advisor's review of 2026-11-28 and before the eighth run:
+
+- M20: the derivations of B_t equal those of A_5 for t != 0: a derivation D of B_t satisfies the identity for (x, y)
+  and for (y, x), whose sum and difference make D a derivation of the symmetric and of the antisymmetric half of the
+  product, hence of A_5, and conversely. The linear system D(e_i *_t e_j) = D(e_i) *_t e_j + e_i *_t D(e_j) over all
+  basis pairs, in the 1,024 entries of D, has nullity 14 modulo 32009 at t = 1 and t = 1/2, and the two systems stacked
+  have nullity 14 as well (one common solution space, the 14-dimensional derivation algebra of the octonions, g_2).
+  Refuted by another nullity at either t or a larger stacked rank.
