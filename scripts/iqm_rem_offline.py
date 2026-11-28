@@ -32,9 +32,10 @@ from types import ModuleType
 from typing import Any
 
 
-def analysis_module(root: Path, name: str) -> ModuleType:
-    """Module NAME from CHECKOUT/scripts, the branch that retains the case; the reviewed tree does not hold it."""
-    path = root / "scripts" / f"{name}.py"
+def analysis_module(root: Path, relative: str) -> ModuleType:
+    """The module at CHECKOUT/RELATIVE, on the branch that retains the case; the reviewed tree does not hold it."""
+    path = root / relative
+    name = path.stem
     spec = importlib.util.spec_from_file_location(name, path)
     if spec is None or spec.loader is None:
         raise FileNotFoundError(f"{path} is not a loadable module")
@@ -97,8 +98,8 @@ def propagate_rem(estimate: dict[str, Any], e01: float, e10: float) -> dict[str,
 
 def compare(run_dir: Path, root: Path) -> dict[str, Any]:
     sys.path[:0] = [str(root / "scripts"), str(root / "gororoba_quantum")]
-    decision = analysis_module(root, "a5_complex_kernel_decision")
-    analyzer = analysis_module(root, "iqm_complex_kernel_analyze")
+    decision = analysis_module(root, "gororoba_quantum/a5_complex_kernel_decision.py")
+    analyzer = analysis_module(root, "scripts/iqm_complex_kernel_analyze.py")
 
     import iqm_records
 
