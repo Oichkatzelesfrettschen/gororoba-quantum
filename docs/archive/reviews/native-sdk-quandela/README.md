@@ -19,3 +19,13 @@ Each finding was read against the source at the fix head `1fc9f0f0e`.
 | 7. Nits | Fixed in `cd8b8abf4`, `7a08eccf6`, except the dark-click item | `read_perfs` requires the transmission and `t_out` keys; `read_run` validates the run; the CZ law imports `rail_rate_ratio`; the test exercises `allow_error=True`. Refuted by `scripts/qd_live_noise_sim.py:220` (`pulses = samples / served_perf`): `expected_counts` divides by the observed efficiency because `samples / served_perf` is the acquisition's pulse count, which sets its dark-click exposure; a simulated efficiency would describe another run |
 
 The seeds of draw `081947Z` (values 0 to 3) have no other user: the native IBM and IQM branch takes none of them.
+
+## Hosted Codex round (head `53c72c71c`)
+
+| Thread | Disposition |
+|---|---|
+| Historical replays inside the behavioral suite (`tests/scripts/test_qd_live_noise_sim.py:90`) | Fixed in `b070e8e47`: three on-demand gates replay the retained records, and the suite tests the same functions on constructed fixtures. The gates bind their records in the runner-image ledger (`2c5e8b9f6`): `runner_image_records.py write` reproduced each record's bytes in the runner image before `add` |
+| Serial cone readings (`scripts/qd_live_noise_sim.py:305`) | Fixed in `c0481e04e`: one `Entry` per served entry through `parallel.ordered_map`; `core-quandela-live-noise-sim-replay` matches the retained record |
+
+CI at `b070e8e47` caught a fixture that stubbed `mesh_lib.decode` and emptied the circuit the simulator builds;
+the fixture keeps the decoded elements since the ledger commit's parent.
