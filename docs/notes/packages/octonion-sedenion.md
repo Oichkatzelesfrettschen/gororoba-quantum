@@ -1,7 +1,7 @@
 # Octonion-Sedenion 1.0.0
 
 - Release: [PyPI Octonion-Sedenion 1.0.0](https://pypi.org/project/Octonion-Sedenion/1.0.0/), published only as the wheel `octonion_sedenion-1.0.0-py3-none-any.whl`, sha256 `365374433649809b50c542b28cc60ec8433cfdd61d19b90c233ec631bb5cf00e`; no license file or license metadata, and its project URLs point at a packaging template (github.com/pypa/Octonion_Sedenion).
-- Module: `Octonion_Sedenion` (submodules `complex`, `octonion`, `sedenion`); depends on numpy-quaternion. Arch package python-octonion-sedenion (local PKGBUILD installing the wheel).
+- Module: `Octonion_Sedenion` (submodules `complex`, `octonion`, `sedenion`); the import name is case-sensitive, so `import octonion_sedenion` fails on an installed package and says nothing about presence. `gq-max` imports it ([gq-max.lock.txt](../gq-max.lock.txt), line 5). Depends on numpy-quaternion. Arch package python-octonion-sedenion (local PKGBUILD installing the wheel).
 
 ## What it implements
 
