@@ -9,7 +9,14 @@ frame the scaling fails. (3) The Gram operator of an imaginary unit has spectrum
 trace is 2 + 30 t^2; trace((L^(t)_u)^2) = -(2 + 30 t^2) |u|^2 for each pure operand; |e_i *_t e_j|^2 = t^2 for distinct
 imaginary units. (4) conj(x *_t y) = conj(x) *_(-t) conj(y) on all basis pairs. (5) Over Q(i), at the pure square-zero
 element e_1 + i e_2, ker L^(t) = D_t ker L^(1) with D_t the scaling of the real coordinate by t, and the non-pure zero
-divisor 1 + i e_1 is recorded at each t; the positivity argument behind (1) reaches neither.
+divisor 1 + i e_1 is recorded at each t, t = -1 included; the positivity argument behind (1) reaches neither. (6) For a
+symmetric positive Q on the pure subspace, x <>_Q y = (xy + yx)/2 + Q((xy - yx)/2) keeps every kernel of OPERANDS; the
+compression pencil at e_1 + e_10 changes exactly when Q moves its kernel, and the unit Gram traces 2 + sum d_k^2 - d_i^2
+differ from unit to unit. (7) The maps T with T A_(e_i) skew for every i are the scalars (rank modulo SPAN_PRIME). (8)
+The zero tensors x (x) y of a sample of real zero pairs have rank 868 modulo SPAN_PRIME, the bound 961 - 93 that B, the
+cross product and the e_16 forms (both halves of a zero divisor are pure) leave. (9) L^(t)_x = t D_t^-1 L_x D_t^-1 for
+pure x, and the second-order forms of ledger row A5-681 at VB scale by t. (10) The principal isotope (x e_1)(e_2 y) has
+the two-sided unit e_2 e_1 and is not quadratic.
 
 Arithmetic. Python Fraction for the products (cd_core.cd_multiply_exact), python-flint fmpz_mat for ranks and kernel
 frames, fmpq_mat for the commutant systems and characteristic polynomials. No random draw enters. The derivation that
@@ -35,6 +42,7 @@ sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 sys.path.insert(0, str(ROOT / "docs" / "evidence" / "a5-exceptional-fibers" / "hardware-orbits"))
 
 import a5_nullity_transitions as transitions  # noqa: E402
+import a5_type_rule_normal_form as normal_form  # noqa: E402
 
 import cd_core  # noqa: E402
 import parallel  # noqa: E402
@@ -52,14 +60,15 @@ OPERANDS: dict[str, tuple[dict[int, int], int]] = {
     "e1+e18": ({1: 1, 18: 1}, 12),
     "e1+e24": ({1: 1, 24: 1}, 12),
     "e1-e10+e18+e25": ({1: 1, 10: -1, 18: 1, 25: 1}, 16),
-    **{f"W8 {name}": (terms, 8) for name, (terms, _) in transitions.W8_POINTS.items()},
+    **{f"W8 {name}": (terms, 8) for name, (terms, _) in transitions.W8_POINTS.items() if terms != {1: 1, 10: 1}},
     **{name: (terms, 16 if name.startswith("N") else 12) for name, terms in transitions.STRATA_POINTS.items()},
     "1+e1": ({0: 1, 1: 1}, 0),
     "2+e1+e10": ({0: 2, 1: 1, 10: 1}, 0),
     "3+e3+e20": ({0: 3, 3: 1, 20: 1}, 0),
 }
-"""Operand, expected nullity: the six two-term operands of the Fez kernel map, the four-term nullity-16 witness, the W8
-points of the nullity-transition record, its VB and N+- points, and three operands with a nonzero real part."""
+"""Operand, expected nullity: the six two-term operands of the Fez kernel map (e_1 + e_10 among them, also a W8 point),
+the four-term nullity-16 witness, the nine further W8 points of the nullity-transition record, its VB and N+- points,
+and three operands with a nonzero real part: 22 distinct vectors."""
 PENCIL_POINTS: dict[str, tuple[dict[int, int], int]] = {
     "e1+e10": ({1: 1, 10: 1}, 4),
     "e1+e10+2(e20+e31)": ({1: 1, 10: 1, 20: 2, 31: 2}, 2),
@@ -320,6 +329,343 @@ def finite_field_expected(q: Fraction, s: Fraction) -> int:
     return int(q * q == 1) + 15 * int(q * q == s * s)
 
 
+Q_DIAGONAL: dict[int, Fraction] = {2: Fraction(7, 5), 3: Fraction(1, 5)}
+"""The diagonal entries of Q on the pure subspace that differ from 1; Q is symmetric and positive definite."""
+Q_MOVING: dict[int, Fraction] = {4: Fraction(7, 5), 5: Fraction(1, 5)}
+"""A second Q, with its nonscalar entries on coordinates that the kernel of e_1 + e_10 uses."""
+SPAN_PRIME = 32009
+"""The prime of the zero-pair span and twist-system ranks; a rank modulo p bounds the rational rank from below."""
+CONGRUENCE_POINT = "VB e3+e20"
+"""The base point of the second-order forms of ledger row A5-681."""
+ISOTOPE_UNITS = (1, 2)
+"""The principal isotope x o y = (x e_a)(e_b y) for (a, b)."""
+COMPLEX_TS: tuple[Fraction, ...] = (Fraction(1), *TS, Fraction(-1))
+"""Parameters of the complex rows; t = -1 is the conjugate image of A_5."""
+
+
+def q_product(x: Vector, y: Vector, diagonal: dict[int, Fraction]) -> Vector:
+    """x <>_Q y = (xy + yx)/2 + Q((xy - yx)/2), Q diagonal on the pure subspace."""
+    xy = cd_core.cd_multiply_exact(DIMENSION, x, y)
+    yx = cd_core.cd_multiply_exact(DIMENSION, y, x)
+    return [
+        (a + b) / 2 + diagonal.get(i, Fraction(1)) * (a - b) / 2 for i, (a, b) in enumerate(zip(xy, yx, strict=True))
+    ]
+
+
+def q_left(x: Vector, diagonal: dict[int, Fraction]) -> Rows:
+    columns = [q_product(x, unit(j), diagonal) for j in range(DIMENSION)]
+    return [[columns[j][i] for j in range(DIMENSION)] for i in range(DIMENSION)]
+
+
+def q_right(x: Vector, diagonal: dict[int, Fraction]) -> Rows:
+    columns = [q_product(unit(j), x, diagonal) for j in range(DIMENSION)]
+    return [[columns[j][i] for j in range(DIMENSION)] for i in range(DIMENSION)]
+
+
+def q_kernel_item(job: tuple[str, tuple[tuple[int, Fraction], ...]]) -> dict[str, bool]:
+    name, entries = job
+    diagonal = dict(entries)
+    x = vector(OPERANDS[name][0])
+    return {
+        "left_same": same_kernel(left(x, Fraction(1)), q_left(x, diagonal)),
+        "right_same": same_kernel(right(x, Fraction(1)), q_right(x, diagonal)),
+    }
+
+
+def proportional(a: Rows, b: Rows) -> bool:
+    """a = c b for one scalar c (any c when b = 0 and a = 0)."""
+    pairs = [(p, q) for row_a, row_b in zip(a, b, strict=True) for p, q in zip(row_a, row_b, strict=True)]
+    ratio = next((p / q for p, q in pairs if q != 0), None)
+    if ratio is None:
+        return not any(p for p, _ in pairs)
+    return all(p == ratio * q for p, q in pairs)
+
+
+def q_pencil_item(diagonal: dict[int, Fraction]) -> dict[str, Any]:
+    """Pencil of <>_Q in the kernel frame of e_1 + e_10: units where it is no multiple of A_5's, and its commutant."""
+    frame = kernel_frame(left(vector({1: 1, 10: 1}), Fraction(1)))
+    forms = [compression(frame, q_left(unit(w), diagonal)) for w in range(1, DIMENSION)]
+    originals = [compression(frame, left(unit(w), Fraction(1))) for w in range(1, DIMENSION)]
+    gram_inverse = to_fmpq(
+        compression(frame, [[Fraction(int(i == j)) for j in range(DIMENSION)] for i in range(DIMENSION)])
+    ).inv()
+    return {
+        "non_proportional_units": [
+            w
+            for w, (form, original) in enumerate(zip(forms, originals, strict=True), 1)
+            if not proportional(form, original)
+        ],
+        "commutant": commutant_dimension([gram_inverse * to_fmpq(form) for form in forms], len(frame)),
+    }
+
+
+def q_gram_trace_item(job: tuple[int, tuple[tuple[int, Fraction], ...]]) -> str:
+    index, entries = job
+    lq = q_left(unit(index), dict(entries))
+    return str(trace(matmul(transpose(lq), lq)))
+
+
+def cross_matrix(index: int) -> list[list[int]]:
+    """A_(e_i) on the pure subspace: column j - 1 is the pure part of e_i e_j, integer entries."""
+    columns = [cd_core.cd_multiply_exact(DIMENSION, unit(index), unit(j)) for j in range(1, DIMENSION)]
+    return [[int(columns[j][i]) for j in range(DIMENSION - 1)] for i in range(1, DIMENSION)]
+
+
+def twist_rows(index: int) -> list[list[int]]:
+    """Equations (T A)_(ab) + (T A)_(ba) = 0, a <= b, in the 31^2 entries T_(ac) at position a * 31 + c."""
+    a_matrix, size = cross_matrix(index), DIMENSION - 1
+    rows = []
+    for a in range(size):
+        for b in range(a, size):
+            row = [0] * (size * size)
+            for c in range(size):
+                row[a * size + c] += a_matrix[c][b]
+                row[b * size + c] += a_matrix[c][a]
+            rows.append(row)
+    return rows
+
+
+def twist_nullity() -> int:
+    """Nullity modulo SPAN_PRIME of the twist system over the 31 imaginary units, an upper bound of the rational one."""
+    blocks = parallel.ordered_map(twist_rows, list(range(1, DIMENSION)), 1)
+    rows = [row for block in blocks for row in block]
+    size = (DIMENSION - 1) ** 2
+    matrix = nmod_mat(len(rows), size, [value % SPAN_PRIME for row in rows for value in row], SPAN_PRIME)
+    return size - int(matrix.rank())
+
+
+def zero_divisor_candidates() -> list[dict[int, int]]:
+    """The record's operands and every two-term element e_i +- e_j of the pure units."""
+    candidates = [terms for terms, _ in OPERANDS.values()]
+    candidates += [{i: 1, j: sign} for i in range(1, DIMENSION) for j in range(i + 1, DIMENSION) for sign in (1, -1)]
+    return candidates
+
+
+def kernel_neighbors(terms: dict[int, int]) -> list[dict[int, int]]:
+    """Each integer kernel basis vector y of L_x and their sum: zero divisors, since yx = conj(xy) = 0 for pure x, y."""
+    basis, nullity = integer(left(vector(terms), Fraction(1))).nullspace()
+    columns = [[int(basis[i, c]) for i in range(DIMENSION)] for c in range(int(nullity))]
+    if columns:
+        columns.append([sum(values) for values in zip(*columns, strict=True)])
+    return [{i: v for i, v in enumerate(column) if v} for column in columns if any(column)]
+
+
+def zero_tensor_rows(terms: dict[int, int]) -> list[list[int]]:
+    """x (x) y for y in an integer basis of ker L_x, flattened at position 32 i + j."""
+    x = [int(v) for v in vector(terms)]
+    basis, nullity = integer(left(vector(terms), Fraction(1))).nullspace()
+    rows = []
+    for column in range(int(nullity)):
+        y = [int(basis[i, column]) for i in range(DIMENSION)]
+        rows.append([a * b for a in x for b in y])
+    return rows
+
+
+def pair_map_rank() -> int:
+    """Rank of x (x) y -> (xy, yx) on R^32 (x) R^32: the basis tensor e_i (x) e_j maps to (e_i e_j, e_j e_i)."""
+    columns = []
+    for i in range(DIMENSION):
+        for j in range(DIMENSION):
+            xy = cd_core.cd_multiply_exact(DIMENSION, unit(i), unit(j))
+            yx = cd_core.cd_multiply_exact(DIMENSION, unit(j), unit(i))
+            columns.append([int(v) for v in (*xy, *yx)])
+    return int(fmpz_mat([[columns[c][r] for c in range(DIMENSION**2)] for r in range(2 * DIMENSION)]).rank())
+
+
+def normal_form_point(alpha: tuple[int, int, int, int]) -> dict[int, int]:
+    """The W8 point y(alpha) = (t, kt, alpha t, (alpha k) t), t = e_4 and k = e_3, of the type-rule record."""
+    return {i: int(v) for i, v in enumerate(normal_form.point_y([*alpha, 0, 0, 0, 0])) if v}
+
+
+def normal_form_alphas(values: tuple[int, ...] = (-1, 0, 1, 2)) -> list[tuple[int, int, int, int]]:
+    """Integer quaternions with coordinates in values and alpha^2 != -1 (alpha is no pure unit)."""
+    return [
+        (a, b, c, d)
+        for a in values
+        for b in values
+        for c in values
+        for d in values
+        if not (a == 0 and b * b + c * c + d * d == 1)
+    ]
+
+
+def known_annihilator_rank() -> int:
+    """Rank of the forms on pure tensors that vanish on every real zero pair by proof: B, the 31 cross-product
+    coordinates, and x_16 y_i + x_i y_16 and x_16 y_i - x_i y_16, which vanish since both halves of a zero divisor are
+    pure."""
+    units = range(1, DIMENSION)
+    forms = [[int(i == j) for i in units for j in units]]
+    for k in units:
+        forms.append([int(cd_core.cd_multiply_exact(DIMENSION, unit(i), unit(j))[k]) for i in units for j in units])
+    for k in units:
+        for sign in (1, -1):
+            forms.append([int(i == 16 and j == k) + sign * int(j == 16 and i == k) for i in units for j in units])
+    return int(fmpz_mat(forms).rank())
+
+
+def tensor_rank(rows: list[list[int]]) -> int:
+    return int(
+        nmod_mat(len(rows), DIMENSION**2, [value % SPAN_PRIME for row in rows for value in row], SPAN_PRIME).rank()
+    )
+
+
+def bilinear_span_item() -> dict[str, int]:
+    """Zero tensors of the first sample (M12) and of the sample widened by one round of kernel neighbors (M17)."""
+    candidates = zero_divisor_candidates()
+    blocks = parallel.ordered_map(zero_tensor_rows, candidates, 1)
+    rows = [row for block in blocks for row in block]
+    seen = {tuple(sorted(terms.items())) for terms in candidates}
+    widened = []
+    for neighbors in parallel.ordered_map(kernel_neighbors, candidates, 1):
+        for terms in neighbors:
+            key = tuple(sorted(terms.items()))
+            if key not in seen:
+                seen.add(key)
+                widened.append(terms)
+    extra = [row for block in parallel.ordered_map(zero_tensor_rows, widened, 1) for row in block]
+    points = [normal_form_point(alpha) for alpha in normal_form_alphas()]
+    points += [terms for block in parallel.ordered_map(kernel_neighbors, points, 1) for terms in block]
+    normal_rows = [row for block in parallel.ordered_map(zero_tensor_rows, points, 1) for row in block]
+    fresh = [normal_form_point(alpha) for alpha in normal_form_alphas((-2, 3))]
+    fresh += [terms for block in parallel.ordered_map(kernel_neighbors, fresh, 1) for terms in block]
+    fresh_rows = [row for block in parallel.ordered_map(zero_tensor_rows, fresh, 1) for row in block]
+    every = rows + extra + normal_rows + fresh_rows
+    e16 = DIMENSION * 16
+    return {
+        "known_annihilator_rank": known_annihilator_rank(),
+        "tensors_with_e16": sum(1 for row in every if any(row[e16 : e16 + DIMENSION]) or any(row[16::DIMENSION])),
+        "fresh_zero_divisors": len(fresh),
+        "fresh_rank_mod_p": tensor_rank(every),
+        "normal_form_zero_divisors": len(points),
+        "normal_form_rank_mod_p": tensor_rank(rows + extra + normal_rows),
+        "pair_map_rank": pair_map_rank(),
+        "zero_tensors": len(rows),
+        "zero_divisors": sum(1 for block in blocks if block),
+        "zero_tensor_rank_mod_p": tensor_rank(rows),
+        "widened_zero_divisors": len(widened),
+        "widened_zero_tensors": len(rows) + len(extra),
+        "widened_rank_mod_p": tensor_rank(rows + extra),
+    }
+
+
+def scale_real(rows: Rows, left_factor: Fraction, right_factor: Fraction) -> Rows:
+    """diag(left_factor, 1, ..., 1) rows diag(right_factor, 1, ..., 1)."""
+    return [
+        [value * (left_factor if i == 0 else 1) * (right_factor if j == 0 else 1) for j, value in enumerate(row)]
+        for i, row in enumerate(rows)
+    ]
+
+
+def congruence_item(job: tuple[str, Fraction]) -> bool:
+    """L^(t)_x = t D_t^-1 L_x D_t^-1 for a pure operand x."""
+    name, t = job
+    x = vector(OPERANDS[name][0])
+    target = [[t * value for value in row] for row in scale_real(left(x, Fraction(1)), 1 / t, 1 / t)]
+    return left(x, t) == target
+
+
+def from_fmpq(matrix: fmpq_mat) -> Rows:
+    return [
+        [Fraction(int(matrix[i, j].p), int(matrix[i, j].q)) for j in range(matrix.ncols())]
+        for i in range(matrix.nrows())
+    ]
+
+
+def pseudo_inverse(rows: Rows) -> Rows:
+    """Moore-Penrose inverse (L^T L + K (K^T K)^-1 K^T)^-1 L^T, K a kernel frame of L."""
+    frame = kernel_frame(rows)
+    k = to_fmpq(transpose(frame))
+    projector = k * (k.transpose() * k).inv() * k.transpose()
+    l_matrix = to_fmpq(rows)
+    return from_fmpq((l_matrix.transpose() * l_matrix + projector).inv() * l_matrix.transpose())
+
+
+def second_order_item(t: Fraction) -> dict[str, Any]:
+    """At the VB point: (L^(t))^+ = t^-1 D_t L^+ D_t, and each form K^T L^(t)_w (L^(t))^+ L^(t)_w K is t times A_5's."""
+    base = vector(transitions.STRATA_POINTS[CONGRUENCE_POINT])
+    frame = kernel_frame(left(base, Fraction(1)))
+    plus_t, plus_1 = pseudo_inverse(left(base, t)), pseudo_inverse(left(base, Fraction(1)))
+    target = [[value / t for value in row] for row in scale_real(plus_1, t, t)]
+    scaled = []
+    for w in range(1, DIMENSION):
+        lw_t, lw_1 = left(unit(w), t), left(unit(w), Fraction(1))
+        form_t = compression(frame, matmul(lw_t, matmul(plus_t, lw_t)))
+        form_1 = compression(frame, matmul(lw_1, matmul(plus_1, lw_1)))
+        scaled.append(form_t == [[t * value for value in row] for row in form_1])
+    return {"pseudo_inverse_congruent": plus_t == target, "forms_scaled": sum(scaled), "forms": len(scaled)}
+
+
+def q_expected_trace(index: int, diagonal: dict[int, Fraction]) -> Fraction:
+    """2 + sum_k d_k^2 - d_i^2: columns 1 and e_i have norm 1, column e_j has norm d_(i xor j)^2."""
+    total = sum((diagonal.get(k, Fraction(1)) ** 2 for k in range(1, DIMENSION)), Fraction(0))
+    return 2 + total - diagonal.get(index, Fraction(1)) ** 2
+
+
+def annihilated(row: list[int]) -> bool:
+    """Every form of known_annihilator_rank vanishes on the tensor row (flattened at 32 i + j)."""
+    pure = [[row[DIMENSION * i + j] for j in range(1, DIMENSION)] for i in range(1, DIMENSION)]
+    if any(row[j] for j in range(DIMENSION)) or any(row[DIMENSION * i] for i in range(DIMENSION)):
+        return False
+    if sum(pure[i][i] for i in range(DIMENSION - 1)) != 0:
+        return False
+    for k in range(1, DIMENSION):
+        total = 0
+        for i in range(1, DIMENSION):
+            for j in range(1, DIMENSION):
+                if pure[i - 1][j - 1]:
+                    total += int(cd_core.cd_multiply_exact(DIMENSION, unit(i), unit(j))[k]) * pure[i - 1][j - 1]
+        if total:
+            return False
+    return not any(pure[15]) and not any(pure[i][15] for i in range(DIMENSION - 1))
+
+
+def twist_residual(diagonal: dict[int, int]) -> int:
+    """Nonzero entries of (T A_(e_i))^T + T A_(e_i) over all i for the diagonal T on the pure subspace."""
+    size = DIMENSION - 1
+    entries = [diagonal.get(a + 1, 1) for a in range(size)]
+    count = 0
+    for index in range(1, DIMENSION):
+        a_matrix = cross_matrix(index)
+        ta = [[entries[a] * a_matrix[a][b] for b in range(size)] for a in range(size)]
+        count += sum(1 for a in range(size) for b in range(size) if ta[a][b] + ta[b][a])
+    return count
+
+
+def isotope_product(x: Vector, y: Vector) -> Vector:
+    a, b = ISOTOPE_UNITS
+    return list(
+        cd_core.cd_multiply_exact(
+            DIMENSION,
+            cd_core.cd_multiply_exact(DIMENSION, x, unit(a)),
+            cd_core.cd_multiply_exact(DIMENSION, unit(b), y),
+        )
+    )
+
+
+def isotope_item() -> dict[str, Any]:
+    """Two-sided unit e_b e_a of the principal isotope, and the test elements whose square leaves <unit, x>."""
+    a, b = ISOTOPE_UNITS
+    identity = list(cd_core.cd_multiply_exact(DIMENSION, unit(b), unit(a)))
+    two_sided = all(
+        list(isotope_product(identity, unit(j))) == unit(j) == list(isotope_product(unit(j), identity))
+        for j in range(DIMENSION)
+    )
+    tests = [{i: 1, j: 1} for i in range(DIMENSION) for j in range(i + 1, DIMENSION)]
+    tests += [{1: 1, 4: 1, 8: 1}, {3: 1, 5: 1, 16: 1}]
+    outside = []
+    for terms in tests:
+        x = vector(terms)
+        if rank([identity, x, list(isotope_product(x, x))]) == 3:
+            outside.append("+".join(f"e{i}" for i in sorted(terms)))
+    return {
+        "unit": "".join(f"{'-' if v < 0 else ''}e{i}" for i, v in enumerate(identity) if v),
+        "two_sided": two_sided,
+        "tested": len(tests),
+        "not_quadratic": len(outside),
+        "first_not_quadratic": outside[:3],
+    }
+
+
 def build_result() -> dict[str, Any]:
     names = list(OPERANDS)
     kernels = dict(zip(names, parallel.ordered_map(kernel_item, names, 1), strict=True))
@@ -334,11 +680,24 @@ def build_result() -> dict[str, Any]:
     squares = parallel.ordered_map(square_trace_item, square_jobs, 1)
     conjugation_jobs = [(t, sign) for t in TS for sign in (-1, 1)]
     conjugation = parallel.ordered_map(conjugation_item, conjugation_jobs, 1)
-    complex_jobs = [(name, t) for name in COMPLEX_POINTS for t in (Fraction(1), *TS)]
+    complex_jobs = [(name, t) for name in COMPLEX_POINTS for t in COMPLEX_TS]
     complex_rows = parallel.ordered_map(complex_item, complex_jobs, 1)
     finite_jobs = [(p, q, s) for p in PRIMES for q in FINITE_PARAMETERS for s in FINITE_PARAMETERS]
     finite_rows = parallel.ordered_map(finite_field_item, finite_jobs, 1)
     e110 = [square_trace_item(("e1+e10", t)) for t in (Fraction(1, 2), Fraction(1), Fraction(2))]
+    q_sections = {}
+    for label, diagonal in (("q_family", Q_DIAGONAL), ("q_moving_family", Q_MOVING)):
+        entries = tuple(sorted(diagonal.items()))
+        q_kernels = parallel.ordered_map(q_kernel_item, [(name, entries) for name in names], 1)
+        q_traces = parallel.ordered_map(q_gram_trace_item, [(index, entries) for index in range(1, DIMENSION)], 1)
+        q_sections[label] = {
+            "kernels": dict(zip(names, q_kernels, strict=True)),
+            "pencil": q_pencil_item(diagonal),
+            "gram_traces": {f"e{index}": value for index, value in zip(range(1, DIMENSION), q_traces, strict=True)},
+        }
+    congruence_jobs = [(name, t) for name in pure for t in TS]
+    congruence = parallel.ordered_map(congruence_item, congruence_jobs, 1)
+    second_order = parallel.ordered_map(second_order_item, list(TS), 1)
     result: dict[str, Any] = {
         "kernels": kernels,
         "degenerate_t0_left_nullity": sorted(set(degenerate)),
@@ -354,6 +713,12 @@ def build_result() -> dict[str, Any]:
         },
         "complex": {f"{name} t={t}": row for (name, t), row in zip(complex_jobs, complex_rows, strict=True)},
         "finite_field": {f"p={p} q={q} s={s}": n for (p, q, s), n in zip(finite_jobs, finite_rows, strict=True)},
+        **q_sections,
+        "twist_nullity_mod_p": twist_nullity(),
+        "bilinear_span": bilinear_span_item(),
+        "congruence": {f"{name} t={t}": ok for (name, t), ok in zip(congruence_jobs, congruence, strict=True)},
+        "second_order": {f"t={t}": row for t, row in zip(TS, second_order, strict=True)},
+        "isotope": isotope_item(),
     }
     result["prediction_held"] = predictions(result)
     return result
@@ -395,6 +760,21 @@ def predictions(result: dict[str, Any]) -> dict[str, bool]:
         n == finite_field_expected(Fraction(key.split(" q=")[1].split(" ")[0]), Fraction(key.split(" s=")[1]))
         for key, n in result["finite_field"].items()
     )
+    q_rows, q_moving = result["q_family"], result["q_moving_family"]
+    span = result["bilinear_span"]
+    isotope = result["isotope"]
+
+    def kernels_kept(section: dict[str, Any]) -> bool:
+        return all(row["left_same"] and row["right_same"] for row in section["kernels"].values())
+
+    def traces_match(section: dict[str, Any], diagonal: dict[int, Fraction]) -> bool:
+        return all(
+            Fraction(value) == q_expected_trace(int(key[1:]), diagonal) for key, value in section["gram_traces"].items()
+        )
+
+    def pencil_moves(section: dict[str, Any]) -> bool:
+        return bool(section["pencil"]["non_proportional_units"]) and section["pencil"]["commutant"] != 4
+
     return {
         "M1": m1,
         "M2": result["degenerate_t0_left_nullity"] == [30],
@@ -405,6 +785,23 @@ def predictions(result: dict[str, Any]) -> dict[str, bool]:
         "M7": m7,
         "M8": m8,
         "M9": m9,
+        "M10a": kernels_kept(q_rows),
+        "M10b": pencil_moves(q_rows),
+        "M10c": traces_match(q_rows, Q_DIAGONAL),
+        "M11": result["twist_nullity_mod_p"] == 1,
+        "M12a": span["pair_map_rank"] == 63,
+        "M12b": span["zero_tensor_rank_mod_p"] == 961,
+        "M13": complex_rows["1+ie1 t=-1"]["complex_nullity"] == 16,
+        "M14": all(result["congruence"].values())
+        and all(
+            row["pseudo_inverse_congruent"] and row["forms_scaled"] == row["forms"]
+            for row in result["second_order"].values()
+        ),
+        "M15": isotope["two_sided"] and isotope["not_quadratic"] > 0,
+        "M16": kernels_kept(q_moving) and pencil_moves(q_moving) and traces_match(q_moving, Q_MOVING),
+        "M17": span["widened_rank_mod_p"] == 961,
+        "M18": span["normal_form_rank_mod_p"] == 961,
+        "M19": span["tensors_with_e16"] == 0 and span["fresh_rank_mod_p"] == 868,
     }
 
 
@@ -420,7 +817,9 @@ def expected_keys() -> dict[str, set[str]]:
         "gram": {f"e{index} t={t}" for t in ts for index in range(1, DIMENSION)},
         "trace_square": {f"{name} t={t}" for name in pure for t in ts},
         "conjugation_failures": {f"t={t} sign={sign:+d}" for t in TS for sign in (-1, 1)},
-        "complex": {f"{name} t={t}" for name in COMPLEX_POINTS for t in ts},
+        "complex": {f"{name} t={t}" for name in COMPLEX_POINTS for t in COMPLEX_TS},
+        "congruence": {f"{name} t={t}" for name in pure for t in TS},
+        "second_order": {f"t={t}" for t in TS},
         "finite_field": {f"p={p} q={q} s={s}" for p in PRIMES for q in FINITE_PARAMETERS for s in FINITE_PARAMETERS},
     }
 
@@ -435,8 +834,59 @@ TOP_KEYS = {
     "conjugation_failures",
     "complex",
     "finite_field",
+    "q_family",
+    "q_moving_family",
+    "twist_nullity_mod_p",
+    "bilinear_span",
+    "congruence",
+    "second_order",
+    "isotope",
     "prediction_held",
 }
+MOVING_UNITS = [1, 2, 3, 8, 9, 10, 11, 16, 17, 18, 19, 24, 25, 26, 27]
+"""Imaginary units whose compression at e_1 + e_10 under Q_MOVING is no multiple of the A_5 compression."""
+SPAN_COUNTS = {
+    "pair_map_rank": 63,
+    "known_annihilator_rank": 93,
+    "tensors_with_e16": 0,
+    "zero_divisors": 606,
+    "zero_tensors": 5212,
+    "zero_tensor_rank_mod_p": 824,
+    "widened_zero_divisors": 595,
+    "widened_zero_tensors": 9904,
+    "widened_rank_mod_p": 868,
+    "normal_form_zero_divisors": 2500,
+    "normal_form_rank_mod_p": 868,
+    "fresh_zero_divisors": 160,
+    "fresh_rank_mod_p": 868,
+}
+"""The retained zero-pair sample: 868 = 961 - 93 is the span the known annihilator allows, reached at every stage after
+the first."""
+HELD = {
+    "M1": True,
+    "M2": True,
+    "M3": True,
+    "M4": True,
+    "M5": True,
+    "M6": False,
+    "M7": True,
+    "M8": True,
+    "M9": True,
+    "M10a": True,
+    "M10b": False,
+    "M10c": True,
+    "M11": True,
+    "M12a": True,
+    "M12b": False,
+    "M13": True,
+    "M14": True,
+    "M15": True,
+    "M16": True,
+    "M17": False,
+    "M18": False,
+    "M19": True,
+}
+"""The outcome of every prediction of predictions.md; M6, M10 (b), M12 (b), M17 and M18 failed."""
 
 
 def validate(result: dict[str, Any]) -> None:
@@ -475,21 +925,46 @@ def validate(result: dict[str, Any]) -> None:
             require(count == 0, f"{key}: conjugation maps B_t onto B_(-t)")
         else:
             require(count > 0, f"{key}: conjugation is no automorphism of B_t")
-    for key, row in result["complex"].items():
-        if key.startswith("e1+ie2"):
-            require(row["square_zero"], f"{key}: e_1 + i e_2 squares to zero in B_t")
-            require(row["kernel_is_d_t_image"], f"{key}: the complex kernel is D_t times the kernel at t = 1")
-        require(0 <= row["complex_nullity"] <= DIMENSION, f"{key}: a complex nullity within the dimension")
-    for t in TS:
+    for t in COMPLEX_TS:
+        pure_row, unit_row = result["complex"][f"e1+ie2 t={t}"], result["complex"][f"1+ie1 t={t}"]
+        require(pure_row["square_zero"], f"t = {t}: e_1 + i e_2 squares to zero in B_t")
+        require(pure_row["complex_nullity"] == 16, f"t = {t}: e_1 + i e_2 has complex nullity 16")
+        require(pure_row["kernel_is_d_t_image"], f"t = {t}: the complex kernel is D_t times the kernel at t = 1")
+        require(pure_row["same_kernel_as_t1"] == (t == 1), f"t = {t}: the complex kernel at e_1 + i e_2 moves")
+        expected = 1 + 15 * int(t * t == 1)
+        require(unit_row["complex_nullity"] == expected, f"t = {t}: 1 + i e_1 has complex nullity {expected}")
+    for label, diagonal, pencil in (
+        ("q_family", Q_DIAGONAL, {"commutant": 4, "non_proportional_units": []}),
+        ("q_moving_family", Q_MOVING, {"commutant": 1, "non_proportional_units": MOVING_UNITS}),
+    ):
+        section = result[label]
+        require(set(section) == {"kernels", "pencil", "gram_traces"}, f"{label}: exactly its sections")
+        require(set(section["kernels"]) == set(OPERANDS), f"{label}: one kernel row per operand")
+        for name, row in section["kernels"].items():
+            require(row["left_same"] and row["right_same"], f"{label} {name}: ker L^Q = ker L and ker R^Q = ker R")
+        require(section["pencil"] == pencil, f"{label}: the compression pencil at e_1 + e_10 is {pencil}")
+        require(set(section["gram_traces"]) == {f"e{i}" for i in range(1, DIMENSION)}, f"{label}: one trace per unit")
+        for key, value in section["gram_traces"].items():
+            require(Fraction(value) == q_expected_trace(int(key[1:]), diagonal), f"{label} {key}: Gram trace")
+    require(result["twist_nullity_mod_p"] == 1, "the twist system has only the scalars")
+    require(result["bilinear_span"] == SPAN_COUNTS, "the zero-pair sample has the retained counts and ranks")
+    require(all(result["congruence"].values()), "L^(t)_x = t D_t^-1 L_x D_t^-1 for every pure operand")
+    for key, row in result["second_order"].items():
         require(
-            not result["complex"][f"e1+ie2 t={t}"]["same_kernel_as_t1"],
-            f"t = {t}: the complex kernel at e_1 + i e_2 moves",
+            row == {"pseudo_inverse_congruent": True, "forms_scaled": 31, "forms": 31}, f"{key}: A5-681 forms scale"
         )
-        require(result["complex"][f"1+ie1 t={t}"]["complex_nullity"] == 1, f"t = {t}: 1 + i e_1 has complex nullity 1")
-    require(result["complex"]["1+ie1 t=1"]["complex_nullity"] == 16, "t = 1: 1 + i e_1 has complex nullity 16")
-    held = {"M1": True, "M2": True, "M3": True, "M4": True, "M5": True, "M6": False, "M7": True, "M8": True}
-    held["M9"] = True
-    require(result["prediction_held"] == predictions(result) == held, "M1 to M5 and M7 to M9 held; M6 failed")
+    require(
+        result["isotope"]
+        == {
+            "unit": "-e3",
+            "two_sided": True,
+            "tested": 498,
+            "not_quadratic": 250,
+            "first_not_quadratic": ["e1+e12", "e1+e13", "e1+e14"],
+        },
+        "the principal isotope has the unit -e_3 and is not quadratic",
+    )
+    require(result["prediction_held"] == predictions(result) == HELD, "the outcomes of M1 to M19")
 
 
 def self_test() -> None:
@@ -519,7 +994,39 @@ def self_test() -> None:
         and finite_field_item((PRIMES[0], Fraction(1, 2), Fraction(2))) == 0,
         "finite-field control: x_(1/2) has nullity 15 in B_(1/2) and 0 in B_2",
     )
-    print("self-test: 6 controls pass")
+    y = vector({1: 1, 10: 1})
+    unit_operand = vector({0: 1, 1: 1})
+    indefinite = {10: Fraction(-1)}
+    require(
+        same_kernel(left(y, Fraction(1)), q_left(y, Q_MOVING))
+        and same_kernel(left(unit_operand, Fraction(1)), q_left(unit_operand, Q_MOVING))
+        and not same_kernel(left(y, Fraction(1)), q_left(y, indefinite))
+        and not same_kernel(left(unit_operand, Fraction(1)), q_left(unit_operand, indefinite)),
+        "Q control: a positive Q keeps the kernels of e_1 + e_10 and 1 + e_1, an indefinite Q moves both",
+    )
+    require(
+        twist_residual({}) == 0 < twist_residual({1: 2}), "twist control: T = I solves the system, diag(2, 1, ...) not"
+    )
+    zero_rows = zero_tensor_rows({1: 1, 10: 1})
+    mutant_row = [int(i == 1 and j == 2) for i in range(DIMENSION) for j in range(DIMENSION)]
+    require(
+        bool(zero_rows) and all(annihilated(row) for row in zero_rows) and not annihilated(mutant_row),
+        "span control: the zero tensors of e_1 + e_10 satisfy every known form, e_1 (x) e_2 does not",
+    )
+    require(
+        congruence_item(("e1+e10", Fraction(2)))
+        and left(unit_operand, Fraction(2))
+        != [
+            [2 * v for v in row] for row in scale_real(left(unit_operand, Fraction(1)), Fraction(1, 2), Fraction(1, 2))
+        ],
+        "congruence control: it holds for the pure e_1 + e_10 and fails for 1 + e_1",
+    )
+    wrong_unit = unit(3)
+    require(
+        isotope_item()["two_sided"] and list(isotope_product(wrong_unit, unit(5))) != unit(5),
+        "isotope control: e_2 e_1 is a two-sided unit, e_3 is none",
+    )
+    print("self-test: 11 controls pass")
 
 
 def serialize(result: dict[str, Any]) -> str:

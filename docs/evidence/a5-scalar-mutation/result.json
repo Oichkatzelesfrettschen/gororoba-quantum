@@ -1,5 +1,26 @@
 {
+ "bilinear_span": {
+  "fresh_rank_mod_p": 868,
+  "fresh_zero_divisors": 160,
+  "known_annihilator_rank": 93,
+  "normal_form_rank_mod_p": 868,
+  "normal_form_zero_divisors": 2500,
+  "pair_map_rank": 63,
+  "tensors_with_e16": 0,
+  "widened_rank_mod_p": 868,
+  "widened_zero_divisors": 595,
+  "widened_zero_tensors": 9904,
+  "zero_divisors": 606,
+  "zero_tensor_rank_mod_p": 824,
+  "zero_tensors": 5212
+ },
  "complex": {
+  "1+ie1 t=-1": {
+   "complex_nullity": 16,
+   "kernel_is_d_t_image": false,
+   "same_kernel_as_t1": false,
+   "square_zero": false
+  },
   "1+ie1 t=-3": {
    "complex_nullity": 1,
    "kernel_is_d_t_image": false,
@@ -23,6 +44,12 @@
    "kernel_is_d_t_image": false,
    "same_kernel_as_t1": false,
    "square_zero": false
+  },
+  "e1+ie2 t=-1": {
+   "complex_nullity": 16,
+   "kernel_is_d_t_image": true,
+   "same_kernel_as_t1": false,
+   "square_zero": true
   },
   "e1+ie2 t=-3": {
    "complex_nullity": 16,
@@ -125,6 +152,65 @@
    "frame": 8,
    "scaled": true
   }
+ },
+ "congruence": {
+  "N+ gamma3(-1) t=-3": true,
+  "N+ gamma3(-1) t=1/2": true,
+  "N+ gamma3(-1) t=2": true,
+  "N- gamma3(1) t=-3": true,
+  "N- gamma3(1) t=1/2": true,
+  "N- gamma3(1) t=2": true,
+  "VB e3+e20 t=-3": true,
+  "VB e3+e20 t=1/2": true,
+  "VB e3+e20 t=2": true,
+  "W8 2(e1+e10)+e3+e20 t=-3": true,
+  "W8 2(e1+e10)+e3+e20 t=1/2": true,
+  "W8 2(e1+e10)+e3+e20 t=2": true,
+  "W8 e1+e10+2(e18-e25) t=-3": true,
+  "W8 e1+e10+2(e18-e25) t=1/2": true,
+  "W8 e1+e10+2(e18-e25) t=2": true,
+  "W8 e1+e10+2(e20+e31) t=-3": true,
+  "W8 e1+e10+2(e20+e31) t=1/2": true,
+  "W8 e1+e10+2(e20+e31) t=2": true,
+  "W8 e1+e10+2(e21-e30) t=-3": true,
+  "W8 e1+e10+2(e21-e30) t=1/2": true,
+  "W8 e1+e10+2(e21-e30) t=2": true,
+  "W8 e1+e10+e17+e26 t=-3": true,
+  "W8 e1+e10+e17+e26 t=1/2": true,
+  "W8 e1+e10+e17+e26 t=2": true,
+  "W8 e1+e10+e3+e20 t=-3": true,
+  "W8 e1+e10+e3+e20 t=1/2": true,
+  "W8 e1+e10+e3+e20 t=2": true,
+  "W8 e1+e10+e4+e15 t=-3": true,
+  "W8 e1+e10+e4+e15 t=1/2": true,
+  "W8 e1+e10+e4+e15 t=2": true,
+  "W8 e1-e10 t=-3": true,
+  "W8 e1-e10 t=1/2": true,
+  "W8 e1-e10 t=2": true,
+  "W8 e17+e26 t=-3": true,
+  "W8 e17+e26 t=1/2": true,
+  "W8 e17+e26 t=2": true,
+  "e1+e10 t=-3": true,
+  "e1+e10 t=1/2": true,
+  "e1+e10 t=2": true,
+  "e1+e17 t=-3": true,
+  "e1+e17 t=1/2": true,
+  "e1+e17 t=2": true,
+  "e1+e18 t=-3": true,
+  "e1+e18 t=1/2": true,
+  "e1+e18 t=2": true,
+  "e1+e24 t=-3": true,
+  "e1+e24 t=1/2": true,
+  "e1+e24 t=2": true,
+  "e1+e26 t=-3": true,
+  "e1+e26 t=1/2": true,
+  "e1+e26 t=2": true,
+  "e1-e10+e18+e25 t=-3": true,
+  "e1-e10+e18+e25 t=1/2": true,
+  "e1-e10+e18+e25 t=2": true,
+  "e2+e27 t=-3": true,
+  "e2+e27 t=1/2": true,
+  "e2+e27 t=2": true
  },
  "conjugation_failures": {
   "t=-3 sign=+1": 930,
@@ -1170,6 +1256,17 @@
    "unit_norm": "1"
   }
  },
+ "isotope": {
+  "first_not_quadratic": [
+   "e1+e12",
+   "e1+e13",
+   "e1+e14"
+  ],
+  "not_quadratic": 250,
+  "tested": 498,
+  "two_sided": true,
+  "unit": "-e3"
+ },
  "kernels": {
   "1+e1": {
    "left_same": {
@@ -1256,20 +1353,6 @@
    }
   },
   "W8 2(e1+e10)+e3+e20": {
-   "left_same": {
-    "-3": true,
-    "1/2": true,
-    "2": true
-   },
-   "nullity": 8,
-   "right_nullity": 8,
-   "right_same": {
-    "-3": true,
-    "1/2": true,
-    "2": true
-   }
-  },
-  "W8 e1+e10": {
    "left_same": {
     "-3": true,
     "1/2": true,
@@ -1496,6 +1579,19 @@
  },
  "prediction_held": {
   "M1": true,
+  "M10a": true,
+  "M10b": false,
+  "M10c": true,
+  "M11": true,
+  "M12a": true,
+  "M12b": false,
+  "M13": true,
+  "M14": true,
+  "M15": true,
+  "M16": true,
+  "M17": false,
+  "M18": false,
+  "M19": true,
   "M2": true,
   "M3": true,
   "M4": true,
@@ -1504,6 +1600,297 @@
   "M7": true,
   "M8": true,
   "M9": true
+ },
+ "q_family": {
+  "gram_traces": {
+   "e1": "32",
+   "e10": "32",
+   "e11": "32",
+   "e12": "32",
+   "e13": "32",
+   "e14": "32",
+   "e15": "32",
+   "e16": "32",
+   "e17": "32",
+   "e18": "32",
+   "e19": "32",
+   "e2": "776/25",
+   "e20": "32",
+   "e21": "32",
+   "e22": "32",
+   "e23": "32",
+   "e24": "32",
+   "e25": "32",
+   "e26": "32",
+   "e27": "32",
+   "e28": "32",
+   "e29": "32",
+   "e3": "824/25",
+   "e30": "32",
+   "e31": "32",
+   "e4": "32",
+   "e5": "32",
+   "e6": "32",
+   "e7": "32",
+   "e8": "32",
+   "e9": "32"
+  },
+  "kernels": {
+   "1+e1": {
+    "left_same": true,
+    "right_same": true
+   },
+   "2+e1+e10": {
+    "left_same": true,
+    "right_same": true
+   },
+   "3+e3+e20": {
+    "left_same": true,
+    "right_same": true
+   },
+   "N+ gamma3(-1)": {
+    "left_same": true,
+    "right_same": true
+   },
+   "N- gamma3(1)": {
+    "left_same": true,
+    "right_same": true
+   },
+   "VB e3+e20": {
+    "left_same": true,
+    "right_same": true
+   },
+   "W8 2(e1+e10)+e3+e20": {
+    "left_same": true,
+    "right_same": true
+   },
+   "W8 e1+e10+2(e18-e25)": {
+    "left_same": true,
+    "right_same": true
+   },
+   "W8 e1+e10+2(e20+e31)": {
+    "left_same": true,
+    "right_same": true
+   },
+   "W8 e1+e10+2(e21-e30)": {
+    "left_same": true,
+    "right_same": true
+   },
+   "W8 e1+e10+e17+e26": {
+    "left_same": true,
+    "right_same": true
+   },
+   "W8 e1+e10+e3+e20": {
+    "left_same": true,
+    "right_same": true
+   },
+   "W8 e1+e10+e4+e15": {
+    "left_same": true,
+    "right_same": true
+   },
+   "W8 e1-e10": {
+    "left_same": true,
+    "right_same": true
+   },
+   "W8 e17+e26": {
+    "left_same": true,
+    "right_same": true
+   },
+   "e1+e10": {
+    "left_same": true,
+    "right_same": true
+   },
+   "e1+e17": {
+    "left_same": true,
+    "right_same": true
+   },
+   "e1+e18": {
+    "left_same": true,
+    "right_same": true
+   },
+   "e1+e24": {
+    "left_same": true,
+    "right_same": true
+   },
+   "e1+e26": {
+    "left_same": true,
+    "right_same": true
+   },
+   "e1-e10+e18+e25": {
+    "left_same": true,
+    "right_same": true
+   },
+   "e2+e27": {
+    "left_same": true,
+    "right_same": true
+   }
+  },
+  "pencil": {
+   "commutant": 4,
+   "non_proportional_units": []
+  }
+ },
+ "q_moving_family": {
+  "gram_traces": {
+   "e1": "32",
+   "e10": "32",
+   "e11": "32",
+   "e12": "32",
+   "e13": "32",
+   "e14": "32",
+   "e15": "32",
+   "e16": "32",
+   "e17": "32",
+   "e18": "32",
+   "e19": "32",
+   "e2": "32",
+   "e20": "32",
+   "e21": "32",
+   "e22": "32",
+   "e23": "32",
+   "e24": "32",
+   "e25": "32",
+   "e26": "32",
+   "e27": "32",
+   "e28": "32",
+   "e29": "32",
+   "e3": "32",
+   "e30": "32",
+   "e31": "32",
+   "e4": "776/25",
+   "e5": "824/25",
+   "e6": "32",
+   "e7": "32",
+   "e8": "32",
+   "e9": "32"
+  },
+  "kernels": {
+   "1+e1": {
+    "left_same": true,
+    "right_same": true
+   },
+   "2+e1+e10": {
+    "left_same": true,
+    "right_same": true
+   },
+   "3+e3+e20": {
+    "left_same": true,
+    "right_same": true
+   },
+   "N+ gamma3(-1)": {
+    "left_same": true,
+    "right_same": true
+   },
+   "N- gamma3(1)": {
+    "left_same": true,
+    "right_same": true
+   },
+   "VB e3+e20": {
+    "left_same": true,
+    "right_same": true
+   },
+   "W8 2(e1+e10)+e3+e20": {
+    "left_same": true,
+    "right_same": true
+   },
+   "W8 e1+e10+2(e18-e25)": {
+    "left_same": true,
+    "right_same": true
+   },
+   "W8 e1+e10+2(e20+e31)": {
+    "left_same": true,
+    "right_same": true
+   },
+   "W8 e1+e10+2(e21-e30)": {
+    "left_same": true,
+    "right_same": true
+   },
+   "W8 e1+e10+e17+e26": {
+    "left_same": true,
+    "right_same": true
+   },
+   "W8 e1+e10+e3+e20": {
+    "left_same": true,
+    "right_same": true
+   },
+   "W8 e1+e10+e4+e15": {
+    "left_same": true,
+    "right_same": true
+   },
+   "W8 e1-e10": {
+    "left_same": true,
+    "right_same": true
+   },
+   "W8 e17+e26": {
+    "left_same": true,
+    "right_same": true
+   },
+   "e1+e10": {
+    "left_same": true,
+    "right_same": true
+   },
+   "e1+e17": {
+    "left_same": true,
+    "right_same": true
+   },
+   "e1+e18": {
+    "left_same": true,
+    "right_same": true
+   },
+   "e1+e24": {
+    "left_same": true,
+    "right_same": true
+   },
+   "e1+e26": {
+    "left_same": true,
+    "right_same": true
+   },
+   "e1-e10+e18+e25": {
+    "left_same": true,
+    "right_same": true
+   },
+   "e2+e27": {
+    "left_same": true,
+    "right_same": true
+   }
+  },
+  "pencil": {
+   "commutant": 1,
+   "non_proportional_units": [
+    1,
+    2,
+    3,
+    8,
+    9,
+    10,
+    11,
+    16,
+    17,
+    18,
+    19,
+    24,
+    25,
+    26,
+    27
+   ]
+  }
+ },
+ "second_order": {
+  "t=-3": {
+   "forms": 31,
+   "forms_scaled": 31,
+   "pseudo_inverse_congruent": true
+  },
+  "t=1/2": {
+   "forms": 31,
+   "forms_scaled": 31,
+   "pseudo_inverse_congruent": true
+  },
+  "t=2": {
+   "forms": 31,
+   "forms_scaled": 31,
+   "pseudo_inverse_congruent": true
+  }
  },
  "trace_square": {
   "N+ gamma3(-1) t=-3": {
@@ -1585,26 +1972,6 @@
    "gram_trace": "1220",
    "norm": "10",
    "trace_square": "-1220"
-  },
-  "W8 e1+e10 t=-3": {
-   "gram_trace": "544",
-   "norm": "2",
-   "trace_square": "-544"
-  },
-  "W8 e1+e10 t=1": {
-   "gram_trace": "64",
-   "norm": "2",
-   "trace_square": "-64"
-  },
-  "W8 e1+e10 t=1/2": {
-   "gram_trace": "19",
-   "norm": "2",
-   "trace_square": "-19"
-  },
-  "W8 e1+e10 t=2": {
-   "gram_trace": "244",
-   "norm": "2",
-   "trace_square": "-244"
   },
   "W8 e1+e10+2(e18-e25) t=-3": {
    "gram_trace": "2720",
@@ -1906,5 +2273,6 @@
    "norm": "2",
    "trace_square": "-244"
   }
- }
+ },
+ "twist_nullity_mod_p": 1
 }

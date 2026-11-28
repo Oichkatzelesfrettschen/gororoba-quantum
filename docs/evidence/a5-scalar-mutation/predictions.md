@@ -118,3 +118,6 @@ yx = 0. The pure tensors on the complement W of <1, e_16> with B = 0 and cross p
 - M19: on a fresh sample, the W8 normal-form points y(alpha) for alpha with coordinates in {-2, 3} and their kernel
   neighbors, (a) no zero divisor has an e_16 coordinate, and (b) adding their tensors to the earlier ones leaves the
   rank modulo 32009 at 868. Refuted by one zero divisor with x_16 != 0, or by any other rank.
+
+Seventh run, 2026-11-28, the retained one: M19 held (no zero divisor of the fresh sample has an e_16 coordinate, and
+the rank stays 868), and the earlier outcomes repeat. The outcomes of M1 to M19 are the HELD table of the producer.

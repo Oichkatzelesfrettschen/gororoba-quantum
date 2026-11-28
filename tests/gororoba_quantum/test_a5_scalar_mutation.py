@@ -67,8 +67,28 @@ def test_validate_rejects_a_missing_row() -> None:
 def test_validate_rejects_a_stored_prediction_that_differs() -> None:
     result = record_copy()
     result["prediction_held"]["M6"] = True  # type: ignore[index]
-    with pytest.raises(SystemExit, match="M6 failed"):
+    with pytest.raises(SystemExit, match="outcomes of M1 to M19"):
         record.validate(result)
+
+
+def test_positive_q_keeps_a_kernel_and_an_indefinite_q_moves_it() -> None:
+    x = record.vector({1: 1, 10: 1})
+    expect(record.same_kernel(record.left(x, Fraction(1)), record.q_left(x, record.Q_MOVING)), True)
+    expect(record.same_kernel(record.left(x, Fraction(1)), record.q_left(x, {10: Fraction(-1)})), False)
+
+
+def test_pure_left_multiplication_is_congruent_to_its_mutation() -> None:
+    expect(record.congruence_item(("VB e3+e20", Fraction(-3))), True)
+
+
+def test_zero_tensors_satisfy_the_known_forms() -> None:
+    rows = record.zero_tensor_rows({1: 1, 18: 1})
+    expect(len(rows), 12)
+    expect(all(record.annihilated(row) for row in rows), True)
+
+
+def test_isotope_unit_is_two_sided() -> None:
+    expect(record.isotope_item()["unit"], "-e3")
 
 
 def test_finite_field_point_separates_the_mutations() -> None:
