@@ -1,0 +1,29 @@
+# W8 unit-replacement cells at a 12 h limit
+
+The four W8 cells of `scripts/a5_weight_slice_unit_cells.py` (W8 -> N- and W8 -> N+ at the roots of -1
+10754 and 21255, modulo 32009) ran once each under a 12 h timeout and a 26 GiB address-space limit,
+all four at once on one 16-vCPU, 128 GiB cloud VM with Singular 4.4.1 (`singular-version.txt`). The
+300 s route of the parent record leaves these cells at `timeout`; the longer limit locates the stall.
+
+Each `.sing` file equals `cell_script("w8", root, orbit=orbit)` of the producer at the commit that adds
+this directory, byte for byte (sha256 in `SHA256SUMS`). Each `.out` file is the Singular output, and
+`status.txt` holds the exit status and wall seconds of each cell.
+
+| Cell | Root | satstd basis: generators, seconds | Leading power of u | Exit |
+|---|---|---|---|---|
+| W8 -> N- | 10754 | 1,524, 19,377 | 5 generators | 124 at 43,201 s |
+| W8 -> N- | 21255 | 1,524, 19,491 | 5 generators | 124 at 43,201 s |
+| W8 -> N+ | 10754 | 1,524, 19,606 | 5 generators | 124 at 43,201 s |
+| W8 -> N+ | 21255 | 1,524, 19,629 | 5 generators | 124 at 43,201 s |
+
+Every cell prints `CERT unit_identity_bad 0 all_positive_degree 1`, the quadric ideal K with 144
+generators, dimension 6 and multiplicity 50, `CERT pivot_nonzerodivisor_mod_J 1` and
+`CERT satstd_isSB 1`. The saturated standard basis keeps 5 generators whose leading monomial contains u,
+so each cell enters the colon iteration by u. None prints `CERT colon_equal_after_iterations` or a
+`FIBER` line before the limit: the iteration runs for the remaining 6.6 h without stabilizing.
+
+The cells write their basis to one shared file name, `iso-nm-p.c-u-full.hs.ssi`, so the single
+55,343,989-byte file left on the VM is the last writer's and cannot be attributed to one cell. It is not
+retained here; a rerun that resumes from a saved basis needs a per-cell file name first.
+
+Ledger row: A5-713.
