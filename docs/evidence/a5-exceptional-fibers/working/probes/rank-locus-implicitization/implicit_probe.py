@@ -1,7 +1,7 @@
 """Find homogeneous forms of degree <= 3 in the 32 ambient coordinates that vanish on the germ M, mod p."""
 import itertools, random, sys
 from pathlib import Path
-ROOT = Path("~/Projects/IBMQuantum")
+ROOT = Path(__file__).resolve().parents[6]
 sys.path.insert(0, str(ROOT / "scripts"))
 import flint
 import rank_locus_padic_lift as L
