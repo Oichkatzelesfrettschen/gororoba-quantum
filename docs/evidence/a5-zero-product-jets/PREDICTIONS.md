@@ -114,3 +114,4 @@ P-K1: (n, 0, 3n) and (2k, 0, 5k) in split coordinates (n = e'_1 + e'_3, k = e'_4
   closure equations, have left nullity 12 and four nonzero coordinates, and at two generic partners give rank 30
   with obstruction pencil rank 4, the VB type.
 ```
+Outcome (2026-11-29T02:37Z): P-K1 held: both points carry the VB label, nullity 12, four nonzero coordinates, and give rank 30 with pencil rank 4 at both partners.
