@@ -130,7 +130,9 @@ exploratory:
   infinity (84 each), that is, it lies on one sheet. Rank 28 holds exactly when x and y lie on the same sheet
   (672 pairs), and rank 26 when they lie on opposite sheets (672).
 
-Prediction written 2026-11-29T06:09Z, before the retained run:
+Prediction written 2026-11-29T06:09Z, before the retained run. The fences of 06:09Z and 06:14Z read P-M1 and P-M2,
+the labels of the mirror predictions above; the README and the ledger cite them as P-S1 and P-S2, and the fences
+keep the text as written:
 
 ```text
 P-M1: (a) on the 1344 pairs, the sheet of each factor equals bit 3 of its low index, and rank dmu = 28 exactly when
@@ -202,7 +204,7 @@ P-N2: at each of the 672 VB x VB pairs of rank 28, A_j vanishes for every basis 
 
 Outcome (2026-11-29T06:26Z): P-N2 held at all 672 same-sheet VB x VB pairs of rank 28. A_j vanishes, v vanishes on
 every basis jet, and the values of v at the 16 fixed jets have rank 4. At 588 pairs all 16 jets are obstructed, and
-at 84 pairs 14 of 16 are. At p, v(j) = 0 exactly where lifts_to_order3 extends j.
+at 84 pairs 14 of 16 are (a count of repeated rows; see the correction of 06:50Z). At p, v(j) = 0 exactly where lifts_to_order3 extends j.
 
 Correction (2026-11-29T06:36Z) to the reading of P-M2. The strata-regularity table defines the open VB orbit by
 (alpha n, beta n) with alpha^2 != beta^2, and alpha^2 = beta^2 is N_+ or N_-. The boosted points of ratio +-1 have
@@ -218,3 +220,13 @@ extension to order 3 is the closed condition v(j) = 0. In both cases one obstruc
 first P-N2 run took its 16 combinations from 7 distinct coefficient rows, so "14 of 16" at 84 pairs counted
 repeats. order3_obstruction.py now requires 16 distinct rows; all 16 are obstructed at all 672 pairs and the value
 rank stays 4.
+
+Correction (2026-11-29T17:45Z) after the review of results 8 and 9 (codex, grok and a grok red team on one brief).
+The boosted section enumerated each twin pair in both orientations, so the 21504 and 18816 above count generated
+tuples, and the same point carried the ratio r in one orientation and 1/r in the other. vb_sheet_rank.py now builds
+each boosted point once with x on the u sheet: 10752 distinct pairs, rank 28 at the 9408 pairs of the fourteen
+open-orbit ratios and 26 at the 1344 of ratio +-1, so the outcome of P-S2 stands. The reviewers also found rank 26
+at two zero pairs with both factors off their sheets in the open orbit, which refutes ledger A5-716 (section
+`off_sheet`). The sentence of P-N2 that the extending jets are not one cubic hypersurface does not follow from
+value rank 4; at p it follows from the greatest common divisor 1 of the four cubics, and the ideal they generate has
+dimension 8 and multiplicity 81 in the 12 variables they use (result 9).

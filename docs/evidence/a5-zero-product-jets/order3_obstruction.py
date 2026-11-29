@@ -22,8 +22,18 @@ decides:
 
 The jets are fixed combinations; the script draws no random value.
 
---self-test runs two mutants, each of which must change the outcome at p: the order-3 system without the cross
-terms x1 y2, x2 y1 (J then extends), and the fixed jet replaced by zero (which extends trivially).
+At p the section also builds the four coordinate cubics of v as polynomials in the coordinates of ker dmu, records
+their greatest common divisor (a common factor is the only way the common zero set can contain a hypersurface) and
+the variables they use, and writes order3-cubics-p.sing, the Singular input that computes the dimension and
+multiplicity of the ideal they generate.
+
+Each section passes only when every row matches the README sentence it supports: the pairs table, all 36 basis jets
+and the whole line at p, and coker 4, A_zero, v zero on the basis, value rank 4 and 16 of 16 obstructed at all 672
+pairs.
+
+--self-test runs three mutants, each of which must change the outcome at p: the order-3 system without the cross
+terms x1 y2, x2 y1 (J then extends), the fixed jet replaced by zero (which extends trivially, so the p section
+fails), and a solver that accepts every jet (the row test fails).
 
 Usage:
     "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/order3_obstruction.py --self-test
@@ -43,12 +53,16 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
+from sympy.polys.domains import QQ
+from sympy.polys.rings import ring
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import zero_product_jets as zpj  # noqa: E402
 
 RESULT = HERE / "order3-obstruction.json"
+SINGULAR_INPUT = HERE / "order3-cubics-p.sing"
 LINE = range(-10, 11)
 Vec = zpj.Vec
 
@@ -71,12 +85,18 @@ def lifts_order2(x0: Vec, y0: Vec, jet: Vec) -> bool:
     return zpj.rank(dmu) == zpj.rank([row + [-q] for row, q in zip(dmu, quad, strict=True)])
 
 
-def pair_item(item: tuple[Vec, Vec, bool]) -> dict[str, Any]:
-    x0, y0, drop_cross = item
+def accept_every_jet(item: tuple[int, Vec, Vec, Vec, Vec, bool]) -> bool:
+    """A self-test mutant: a solver that reports extension for every jet."""
+    return True
+
+
+def pair_item(item: tuple[Vec, Vec, str]) -> dict[str, Any]:
+    x0, y0, mutant = item
     t = zpj.point_type((5, x0, y0))
     ker = zpj.nullspace(zpj.dmu_matrix(5, x0, y0))
     jet = fixed_jet(ker)
-    solver = zpj.lifts_without_cross_terms if drop_cross else zpj.lifts_to_order3
+    solvers = {"": zpj.lifts_to_order3, "drop_cross": zpj.lifts_without_cross_terms, "accept_all": accept_every_jet}
+    solver = solvers[mutant]
     return {
         "rank_dmu": t["rank_dmu"],
         "form_ranks": t["form_ranks"],
@@ -174,11 +194,18 @@ def class_pairs() -> list[tuple[str, Vec, Vec]]:
     return out
 
 
-def pairs_section(drop_cross: bool = False) -> dict[str, Any]:
+def row_ok(tag: str, r: dict[str, Any]) -> bool:
+    """The README sentence for one pair: order 3 exactly at the forms-zero VB x VB rank-28 pairs, order 2 elsewhere."""
+    if all(f == 0 for f in r["form_ranks"]):
+        return tag == "VB x VB" and r["rank_dmu"] == 28 and r["jet_order2"] and not r["jet_order3"]
+    return not r["jet_order2"] and not r["jet_order3"]
+
+
+def pairs_section() -> dict[str, Any]:
     pairs = class_pairs()
     ranks = zpj.parallel.ordered_map(zpj.pair_rank, [(5, x, y) for _, x, y in pairs])
     low = [(tag, x, y) for (tag, x, y), (r, _) in zip(pairs, ranks, strict=True) if r < 32]
-    res = zpj.parallel.ordered_map(pair_item, [(x, y, drop_cross) for _, x, y in low], min_items=1)
+    res = zpj.parallel.ordered_map(pair_item, [(x, y, "") for _, x, y in low], min_items=1)
     table: dict[str, Counter[str]] = {}
     for (tag, _, _), r in zip(low, res, strict=True):
         forms = "forms zero" if all(f == 0 for f in r["form_ranks"]) else f"forms {r['form_ranks']}"
@@ -189,7 +216,9 @@ def pairs_section(drop_cross: bool = False) -> dict[str, Any]:
         "pairs_rank_below_32": len(low),
         "by_orbit_pair_and_rank": {k: dict(sorted(v.items())) for k, v in sorted(table.items())},
         "obstruction_at_order3_everywhere": at_order3,
-        "pass": len(low) > 0,
+        "pass": len(low) == 2352
+        and all(row_ok(tag, r) for (tag, _, _), r in zip(low, res, strict=True))
+        and sum(all(f == 0 for f in r["form_ranks"]) for r in res) == 672,
     }
 
 
@@ -205,16 +234,15 @@ def p_section(zero_jet: bool = False) -> dict[str, Any]:
         "fixed_jet_order3": lift_item((x0, y0, jet)),
         "basis_jets_extending": [k for k, ok in enumerate(basis) if ok],
         "line_s_extending": [s for s, ok in zip(LINE, line, strict=True) if ok],
-        "pass": True,
+        "pass": all(basis) and all(line) and len(ker) == 36 and not zero_jet and not lift_item((x0, y0, jet)),
     }
 
 
 def cubic_section() -> dict[str, Any]:
     x0p, y0p = p_point()
-    items: list[tuple[Vec, Vec, bool]] = []
-    for tag, x, y in class_pairs():
-        if tag == "VB x VB" and zpj.pair_rank((5, x, y))[0] == 28:
-            items.append((x, y, x == x0p and y == y0p))
+    vbvb = [(x, y) for tag, x, y in class_pairs() if tag == "VB x VB"]
+    ranks = zpj.parallel.ordered_map(zpj.pair_rank, [(5, x, y) for x, y in vbvb], min_items=1)
+    items = [(x, y, x == x0p and y == y0p) for (x, y), (r, _) in zip(vbvb, ranks, strict=True) if r == 28]
     res = zpj.parallel.ordered_map(cubic_item, items, min_items=1)
     summary = Counter(
         f"coker {r['coker_dim']}, A_zero {r['A_zero']}, v zero on basis {r['v_zero_on_basis']}, "
@@ -226,7 +254,74 @@ def cubic_section() -> dict[str, Any]:
         "pairs": len(items),
         "summary": dict(sorted(summary.items())),
         "p": at_p[0] if at_p else None,
-        "pass": len(at_p) == 1 and bool(at_p[0].get("v_zero_matches_solver")),
+        "polynomials_at_p": cubic_polynomials(),
+        "pass": len(items) == 672
+        and len(at_p) == 1
+        and bool(at_p[0].get("v_zero_matches_solver"))
+        and all(
+            r["coker_dim"] == 4
+            and r["A_zero"]
+            and r["v_zero_on_basis"]
+            and r["v_values_rank"] == 4
+            and r["combinations_obstructed"] == 16
+            for r in res
+        ),
+    }
+
+
+def cubic_polynomials() -> dict[str, Any]:
+    """The four coordinate cubics of v at p in the coordinates t_k of the rational basis b_k of ker dmu.
+
+    The particular solution of dmu(x2, y2) = -x1 y1 is the reduced-row-echelon one, linear in the right side; since
+    A_j vanishes at p, v does not depend on that choice. The cubics are written to SINGULAR_INPUT, which asks for
+    the Krull dimension and multiplicity of the ideal they generate in the variables they use.
+    """
+    x0, y0 = p_point()
+    dmu = zpj.dmu_matrix(5, x0, y0)
+    ker = zpj.nullspace(dmu)
+    coker = zpj.nullspace(zpj.transpose(dmu))
+    ring_, *t = ring(",".join(f"t{k}" for k in range(len(ker))), QQ)
+
+    def c(f: Any) -> Any:
+        q = Fraction(f)
+        return ring_(QQ(q.numerator, q.denominator))
+
+    j = [sum((c(b[i]) * t[k] for k, b in enumerate(ker) if b[i]), ring_(0)) for i in range(64)]
+    q = zpj.mul(5, j[:32], j[32:])
+    reduced, pivots = zpj.rref([list(row) + [Fraction(int(i == r)) for i in range(32)] for r, row in enumerate(dmu)])
+    sol = [ring_(0)] * 64
+    for i, col in enumerate(pivots):
+        if col < 64:
+            sol[col] = sum((c(e) * -q[r] for r, e in enumerate(reduced[i][64:]) if e), ring_(0))
+    w = [a + b for a, b in zip(zpj.mul(5, j[:32], sol[32:]), zpj.mul(5, sol[:32], j[32:]), strict=True)]
+    v = [sum((c(lam[i]) * w[i] for i in range(32) if lam[i]), ring_(0)) for lam in coker]
+    used = sorted({i for f in v for m in f.monoms() for i, e in enumerate(m) if e})
+    gcd_all = v[0]
+    for f in v[1:]:
+        gcd_all = gcd_all.gcd(f)
+    pairwise = [v[a].gcd(v[b]) == 1 for a in range(4) for b in range(a + 1, 4)]
+    names = [f"t{i}" for i in used]
+    SINGULAR_INPUT.write_text(
+        "\n".join(
+            [
+                "// generated by order3_obstruction.py --out; Singular -q " + SINGULAR_INPUT.name,
+                "ring r = 0, (" + ",".join(names) + "), dp;",
+                "ideal I = " + ", ".join(str(f).replace("**", "^") for f in v) + ";",
+                "ideal G = std(I);",
+                'print("dim " + string(dim(G)) + ", mult " + string(mult(G)));',
+                "quit;",
+            ]
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    return {
+        "homogeneous_cubics": all(sum(m) == 3 for f in v for m in f.monoms()),
+        "terms": [len(f.terms()) for f in v],
+        "variables_used": len(used),
+        "gcd_of_all_four": str(gcd_all),
+        "pairwise_coprime": all(pairwise),
+        "singular_input_sha256": hashlib.sha256(SINGULAR_INPUT.read_bytes()).hexdigest(),
     }
 
 
@@ -240,10 +335,12 @@ def build() -> dict[str, Any]:
 def self_test() -> list[str]:
     failures = []
     x0, y0 = p_point()
-    if not pair_item((x0, y0, True))["jet_order3"]:
+    if not pair_item((x0, y0, "drop_cross"))["jet_order3"]:
         failures.append("the order-3 system without cross terms still obstructs the fixed jet at p")
-    if not p_section(zero_jet=True)["fixed_jet_order3"]:
-        failures.append("the zero jet failed to extend at p")
+    if p_section(zero_jet=True)["pass"]:
+        failures.append("the p section passed with the zero jet in place of the fixed jet")
+    if row_ok("VB x VB", pair_item((x0, y0, "accept_all"))):
+        failures.append("a solver that accepts every jet passed the order-3 row test at p")
     return failures
 
 
@@ -257,7 +354,7 @@ def main() -> int:
         failures = self_test()
         for line in failures:
             print("FAIL", line)
-        print(f"order3_obstruction self-test: {2 - len(failures)} of 2 mutants changed the outcome")
+        print(f"order3_obstruction self-test: {3 - len(failures)} of 3 mutants changed the outcome")
         return 1 if failures else 0
     report = build()
     text = json.dumps(report, indent=1, sort_keys=True) + "\n"

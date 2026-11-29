@@ -88,13 +88,17 @@ integers of [-50, 50] (`random.Random(56305)`, value 4 of the ANU QRNG draw
      dmu is 28 at the 672 same-sheet pairs and 26 at the 672 opposite-sheet pairs.
    - ker L_y = ker R_y at all 168 VB two-terms, so the common left annihilator, whose dimension is 6 or 4, restates
      32 - rank dmu.
-   - Off the sheets the rule changes. Take a x + c x~ (x~ the twin of x on the other sheet with the same null
-     direction) with a single-sheet partner y, at 21504 pairs. Rank is 28 at all fourteen tested ratios c b / a in the
-     open VB orbit (+-2, +-3, +-1/2, +-i, +-2i, +-3i, +-i/2), 18816 pairs, on either sheet of y.
-   - Ratio +-1 is alpha^2 = beta^2, so the point lies in N_+ or N_-, of nullity 16. There rank is 26, a change of
-     stratum rather than a VB x VB value (P-M1 (b) refuted, P-M2 held).
-   - Within the open orbit, rank 26 is so far seen only at opposite-sheet two-term pairs. The value at pairs with
-     both factors off their sheets is open (ledger A5-716).
+   - Off the sheets the rule changes. Take x on the u sheet, its twin x~ on the v sheet with the same null
+     direction, the boosted point a x + c x~ with ratio beta / alpha = c b / a (b the Gaussian unit relating the
+     twins), and a single-sheet partner y. Each boosted point counts once: 168 twin pairs, 1344 points, 10752
+     distinct pairs. Rank is 28 at all fourteen ratios in the open VB orbit (+-2, +-3, +-1/2, +-i, +-2i, +-3i,
+     +-i/2), 9408 pairs.
+   - Ratio +-1 is alpha^2 = beta^2, so the point lies in N_+ or N_-, of nullity 16. There rank is 26 (1344 pairs), a
+     change of stratum rather than a VB x VB value (P-S1 (b) refuted, P-S2 held).
+   - With both factors off their sheets the opposite-sheet rule fails. x = e_1 + e_9 + e_18 + e_26 with
+     y = e_4 - e_12 - e_23 + e_31, or with y = e_5 - e_13 + e_22 - e_30, is a zero pair of two nullity-12 points off
+     their sheets with non-proportional null directions, and its rank is 26 (section `off_sheet`; ledger A5-716
+     refuted). Which datum of the two boost ratios decides 26 against 28 there is open (ledger A5-719).
 
 9. **Order of the generic obstruction** ([order3_obstruction.py](order3_obstruction.py), record
    [order3-obstruction.json](order3-obstruction.json)). The record covers the 2352 class (12, 12) two-term pairs
@@ -108,13 +112,19 @@ integers of [-50, 50] (`random.Random(56305)`, value 4 of the ANU QRNG draw
    - At every order-3 pair, the term A_j(a, b) = pi(x1 b + a y1) of the free part (a, b) in ker dmu vanishes
      identically. The order-3 obstruction is then a well-defined cubic map v: ker dmu -> coker dmu = Q^4, and it
      vanishes on every basis jet. Its values at 16 distinct fixed jets, all obstructed, have rank 4, so its four
-     coordinate cubics are independent, and the extending jets form the common zero set of four cubics rather than
-     one cubic hypersurface. At p, v = 0 exactly where the solver of result 4 extends a jet, on 36 jets with v = 0
-     and 16 with v != 0.
+     coordinate cubics are linearly independent. At p, v = 0 exactly where the solver of result 4 extends a jet, on
+     36 jets with v = 0 and 16 with v != 0.
+   - At p the four cubics, in the coordinates of the rational basis of ker dmu, are homogeneous in 12 of the 36
+     coordinates and have greatest common divisor 1, so their common zero set contains no hypersurface (value rank 4
+     alone would not exclude one: four independent cubics can share a factor). Singular 4.4.1 gives the ideal they
+     generate dimension 8 and multiplicity 81 = 3^4 in those 12 variables ([order3-cubics-p.sing](order3-cubics-p.sing)).
+     The extending jets at p therefore form a complete-intersection cone of codimension 4 and degree 81 in ker dmu,
+     invariant under translation by the 24-dimensional span of the unused basis vectors. At the other 671 pairs the
+     codimension is not computed.
    - Extension to order 4 is open (ledger A5-718).
 
-**What the statements cover.** Results 1 to 7 are exact statements about the listed points and the listed random
-draws. The generic forms (every VB point with a partner in a dense open subset of its annihilator; every other
+**What the statements cover.** Results 1 to 9 are exact statements about the listed points and the listed random
+draws; the generic-jet statements of result 9 follow from the closed-condition argument stated there. The generic forms (every VB point with a partner in a dense open subset of its annihilator; every other
 orbit point smooth at a generic partner) are hypotheses, ledger row A5-704. Results 3 and 4 concern the scheme of the
 32 bilinear equations, which is the object the valuation jump reads; whether the reduced variety is singular at the
 same points needs its local dimension (ledger row A5-707).
@@ -127,10 +137,10 @@ residue map O -> R is a ring map, so `CayleyDickson.Tower.map_mul` of gororoba-m
 (`lean/GororobaMath/CayleyDickson/BaseChange.lean`) gives in(x') in(y') as the residue of x' y': the jump is positive
 exactly when in(x) in(y) = 0. For n <= 3 that never happens for nonzero residues
 (`CayleyDickson.Tower.mul_eq_zero_iff_of_le_three`), so the jump is identically 0 on the composition levels. Each
-statement of results 1 to 7 is a rank or a solvability statement at fixed rational points, hence a first-order
+statement of results 1 to 9 is a rank, solvability, divisibility or dimension statement at fixed rational points, hence a first-order
 sentence, so by Tarski's transfer principle it holds over every real-closed field, the surreal numbers included;
-surreal coefficients add no statement of that kind. The generic statements of ledger rows A5-704 and A5-705
-quantify over dense open sets and generic jets and are not covered by this transfer as written. The jet obstructions of results 3 and 4 are the part of the valuation-jump picture that
+surreal coefficients add no statement of that kind. The generic statement of ledger row A5-704
+quantifies over dense open sets of the annihilator and is not covered by this transfer as written. The jet obstructions of results 3 and 4 are the part of the valuation-jump picture that
 depends on the algebra.
 
 ## Relation to other records
@@ -144,8 +154,10 @@ ledger row A5-708.
 
 [PREDICTIONS.md](PREDICTIONS.md) holds the predictions in the order they were written and the outcome of each. The
 first class table and a survey with coefficients in [-3, 3] ran before any prediction and count as exploratory;
-their observations reappear here only through the predicted runs. One prediction failed: extension to order 3 at p
-(result 4).
+their observations reappear here only through the predicted runs. Four predictions failed in whole or in part:
+extension to order 3 at p (result 4), P-S1 (b) (result 8), and P-N1 (a) and its line test (b) (result 9). The
+greatest common divisor and the dimension of the cubics at p were computed after the review of results 8 and 9,
+with no prediction written first.
 
 ## Files
 
@@ -154,9 +166,10 @@ their observations reappear here only through the predicted runs. One prediction
 | [zero_product_jets.py](zero_product_jets.py) | the record script: `--out`, `--check`, `--self-test` |
 | [result.json](result.json) | sections `convention`, `A4`, `A5`, `nullity12`, `orbit_reps`, `point_p`, `controls`, `mirror` |
 | [vb_sheet_rank.py](vb_sheet_rank.py) | rank dmu on VB x VB pairs against the sheets and boost ratios of the factors: `--out`, `--check`, `--self-test` |
-| [vb-sheet-rank.json](vb-sheet-rank.json) | sections `annihilators`, `pairs` and `boosted` |
+| [vb-sheet-rank.json](vb-sheet-rank.json) | sections `annihilators`, `pairs`, `boosted` and `off_sheet` |
 | [order3_obstruction.py](order3_obstruction.py) | order of the generic obstruction at the class (12, 12) pairs below rank 32, and the cubic order-3 obstruction map: `--out`, `--check`, `--self-test` |
-| [order3-obstruction.json](order3-obstruction.json) | sections `pairs`, `p` and `cubic` |
+| [order3-obstruction.json](order3-obstruction.json) | sections `pairs`, `p` and `cubic` (with `polynomials_at_p`) |
+| [order3-cubics-p.sing](order3-cubics-p.sing) | the four cubics at p as a Singular input, written by `order3_obstruction.py --out`; `Singular -q` on it prints `dim 8, mult 81` |
 | [PREDICTIONS.md](PREDICTIONS.md) | predictions written before each run and their outcomes |
 | [exploratory/](exploratory/README.md) | the first pass that preceded every prediction: its script as text and its three outputs |
 
@@ -170,9 +183,14 @@ Measured: 45 s wall on 32 workers (16 cores), 31 MB maximum resident set, Python
     "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/vb_sheet_rank.py --self-test
     "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/vb_sheet_rank.py --check
 
-Measured: 20 s wall for `--out` on the compute workstation under `ci-py3.14.7`.
+Measured: 7 s wall for `--out` on the compute workstation under `ci-py3.14.7`, 29 MB maximum resident set.
 
     "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/order3_obstruction.py --self-test
     "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/order3_obstruction.py --check
 
-Measured: 180 s wall for `--out` on the compute workstation under `ci-py3.14.7`, at load near 30.
+Measured: 156 s wall for `--out` on the compute workstation under `ci-py3.14.7`, 78 MB maximum resident set;
+the script imports sympy for the cubics at p. Then:
+
+    Singular -q docs/evidence/a5-zero-product-jets/order3-cubics-p.sing
+
+prints `dim 8, mult 81` (Singular 4.4.1, under 1 s).

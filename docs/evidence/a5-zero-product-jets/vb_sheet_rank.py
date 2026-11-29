@@ -8,14 +8,18 @@ lies on one sheet, u = 0 or v = 0. The record decides:
   32 - rank dmu (result 7 of the README) and is no separate invariant;
 - pairs: at the 1344 non-proportional VB x VB two-term zero pairs, the sheet of each factor is bit 3 of its low
   index, and rank dmu is 28 exactly when the two sheets agree and 26 when they differ;
-- boosted: for each VB two-term x and its twin x~ (the VB two-term on the other sheet with a proportional null
-  direction, split(x~) = b split(x) on the twin sheet for a Gaussian unit b), each (a, c) of BOOSTS and each VB
-  two-term y with x y = x~ y = 0 and a null direction not proportional to that of x, the point a x + c x~ lies in VB
-  off both sheets, with twin-sheet ratio c b / a. The section tallies rank dmu by that ratio and by the left
-  nullity of the boosted point, and states the outcome of predictions P-M1 (b) (rank 26 at every boosted pair;
-  refuted) and P-M2 (rank 26 exactly at ratio +-1) of PREDICTIONS.md. Ratio +-1 is alpha^2 = beta^2, the closure
-  stratum N_+ or N_- of nullity 16 (the strata-regularity table), so the section also states that every boosted
-  point of nullity 12, in the open VB orbit, gives rank 28;
+- boosted: for each VB two-term x on the u sheet and its twin x~ (the VB two-term on the v sheet with a
+  proportional null direction, split(x~) on v equal to b split(x) on u for a Gaussian unit b), each (a, c) of BOOSTS
+  and each VB two-term y with x y = x~ y = 0 and a null direction not proportional to that of x, the point
+  a x + c x~ lies in VB off both sheets with ratio beta / alpha = c b / a. Each boosted point is kept once, as a
+  primitive integer vector, and each (point, partner) pair once. The section tallies rank dmu by the ratio and by
+  the left nullity of the boosted point, and states the outcome of predictions P-S1 (b) (rank 26 at every boosted
+  pair; refuted) and P-S2 (rank 26 exactly at ratio +-1) of PREDICTIONS.md. Ratio +-1 is alpha^2 = beta^2, the
+  closure stratum N_+ or N_- of nullity 16 (the strata-regularity table); the section passes when ratio +-1 is
+  exactly nullity 16 with rank 26 and every boosted point of nullity 12, in the open VB orbit, gives rank 28;
+- off_sheet: three zero pairs with both factors off their sheets and of nullity 12 (the open VB orbit). Two have
+  rank 26 with non-proportional null directions, against the rule "rank 26 exactly on opposite sheets" of ledger
+  A5-716; the third has proportional null directions and rank 24;
 - controls: the sign product s t of the two factors mixes the ranks under the same separation test (known-bad).
 
 --self-test runs three mutants of the separation test, each of which must report a mixed label: a constant label,
@@ -35,6 +39,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import sys
 from collections import Counter
 from collections.abc import Hashable, Sequence
@@ -77,12 +82,17 @@ def proportional(x: Sequence[int], y: Sequence[int]) -> bool:
 
 
 def vb_two_terms() -> list[Elem]:
-    out = []
-    for key, v in zpj.two_terms(5):
-        vi = ints(v)
-        if zpj.left_nullity((5, as_vec(vi))) == 12 and zpj.orbit_label(vi) == "VB":
-            out.append((key, vi))
-    return out
+    terms = [(key, ints(v)) for key, v in zpj.two_terms(5)]
+    nullities = zpj.parallel.ordered_map(zpj.left_nullity, [(5, as_vec(v)) for _, v in terms], min_items=1)
+    return [(key, v) for (key, v), n in zip(terms, nullities, strict=True) if n == 12 and zpj.orbit_label(v) == "VB"]
+
+
+def primitive(v: Sequence[int]) -> tuple[int, ...]:
+    """v divided by the gcd of its entries, signed so that its first nonzero entry is positive."""
+    g = math.gcd(*v)
+    lead = next(c for c in v if c)
+    s = g if lead > 0 else -g
+    return tuple(c // s for c in v)
 
 
 def kernels_equal(item: tuple[int, list[int]]) -> bool:
@@ -122,7 +132,7 @@ def pairs_section(pairs: list[tuple[Elem, Elem]], ranks: list[int]) -> dict[str,
     same = ["same" if sheet(a[1]) == sheet(b[1]) else "opposite" for a, b in pairs]
     bit3 = {(sheet(e[1]), bool(e[0][0] & 8)) for p in pairs for e in p}
     signs = [a[0][2] * b[0][2] for a, b in pairs]
-    sheet_is_bit3 = len(bit3) == 2 and len({s for s, _ in bit3}) == 2
+    sheet_is_bit3 = bit3 == {("u", False), ("v", True)}
     sep = separates(same, ranks)
     expected = tally(same, ranks) == {"opposite": {"26": 672}, "same": {"28": 672}}
     return {
@@ -138,9 +148,10 @@ def pairs_section(pairs: list[tuple[Elem, Elem]], ranks: list[int]) -> dict[str,
 
 
 def twin_unit(x: Sequence[int], xt: Sequence[int]) -> zpj.Gauss:
-    """The Gaussian unit b with split(x~) on the twin sheet equal to b times split(x) on the sheet of x."""
+    """The Gaussian unit b with split(x~) on the v sheet equal to b times split(x) on the u sheet."""
+    zpj.require(sheet(x) == "u" and sheet(xt) == "v", "twin_unit: x must lie on the u sheet and x~ on the v sheet")
     zx, zt = zpj.split_coordinates(x), zpj.split_coordinates(xt)
-    ax, at = (zx[:7], zt[8:]) if sheet(x) == "u" else (zx[8:], zt[:7])
+    ax, at = zx[:7], zt[8:]
     p = next(i for i in range(7) if ax[i] != (0, 0))
     units = [(1, 0), (-1, 0), (0, 1), (0, -1)]
     found = [b for b in units if all(zpj.gmul(b, ax[i]) == at[i] for i in range(7))]
@@ -149,19 +160,22 @@ def twin_unit(x: Sequence[int], xt: Sequence[int]) -> zpj.Gauss:
 
 
 def ratio_label(a: int, c: int, b: zpj.Gauss) -> str:
-    """The twin-sheet ratio c b / a of the boosted point a x + c x~, written as a Gaussian rational."""
+    """The ratio beta / alpha = c b / a of the boosted point a x + c x~ (x on the u sheet), as a Gaussian rational."""
     re, im = Fraction(c * b[0], a), Fraction(c * b[1], a)
     return f"{re}" if im == 0 else (f"{im}i" if re == 0 else f"{re}+{im}i")
 
 
 def boosted_section() -> dict[str, Any]:
+    """Distinct (boosted point, partner) pairs, each boosted point written once with x on the u sheet."""
     vb = vb_two_terms()
-    items: list[tuple[list[int], list[int]]] = []
-    labels: list[str] = []
+    ratio_of: dict[tuple[int, ...], str] = {}
+    partners_of: dict[tuple[int, ...], list[list[int]]] = {}
     twins = 0
     for _, x in vb:
+        if sheet(x) != "u":
+            continue
         for _, xt in vb:
-            if sheet(xt) == sheet(x) or not proportional(x, xt):
+            if sheet(xt) != "v" or not proportional(x, xt):
                 continue
             twins += 1
             b = twin_unit(x, xt)
@@ -171,26 +185,79 @@ def boosted_section() -> dict[str, Any]:
                 if zpj.is_zero(zpj.mul(5, x, y)) and zpj.is_zero(zpj.mul(5, xt, y)) and not proportional(x, y)
             ]
             for a, c in BOOSTS:
-                xb = [a * p + c * q for p, q in zip(x, xt, strict=True)]
-                zpj.require(zpj.orbit_label(xb) == "VB" and sheet(xb) == "boosted", "boosted point left VB")
-                nullity = zpj.left_nullity((5, as_vec(xb)))
-                for y in partners:
-                    items.append((xb, y))
-                    labels.append(f"{ratio_label(a, c, b)} nullity {nullity}")
+                xb = primitive([a * p + c * q for p, q in zip(x, xt, strict=True)])
+                zpj.require(zpj.orbit_label(list(xb)) == "VB" and sheet(xb) == "boosted", "boosted point left VB")
+                label = ratio_label(a, c, b)
+                zpj.require(ratio_of.setdefault(xb, label) == label, "boosted point with two ratios")
+                known = partners_of.setdefault(xb, [])
+                known.extend(y for y in partners if y not in known)
+    points = sorted(ratio_of)
+    nullity = dict(
+        zip(
+            points,
+            zpj.parallel.ordered_map(zpj.left_nullity, [(5, as_vec(list(p))) for p in points], min_items=1),
+            strict=True,
+        )
+    )
+    items = [(list(p), y) for p in points for y in partners_of[p]]
+    labels = [f"{ratio_of[tuple(p)]} nullity {nullity[tuple(p)]}" for p, _ in items]
     ranks = zpj.parallel.ordered_map(rank_at, items, min_items=1)
-    unit = [lab.split()[0] in ("1", "-1") for lab in labels]
-    open_orbit = [lab.endswith("nullity 12") for lab in labels]
+    unit = [ratio_of[tuple(p)] in ("1", "-1") for p, _ in items]
+    nul = [nullity[tuple(p)] for p, _ in items]
     p_m1b = all(r == 26 for r in ranks)
     p_m2 = all((r == 26) == u for r, u in zip(ranks, unit, strict=True))
+    unit_is_16 = all((n == 16) == u and n in (12, 16) for n, u in zip(nul, unit, strict=True))
+    open_28 = all(r == 28 for r, n in zip(ranks, nul, strict=True) if n == 12)
+    unit_26 = all(r == 26 for r, u in zip(ranks, unit, strict=True) if u)
     return {
         "twin_pairs": twins,
+        "boosted_points": len(points),
         "boosted_pairs": len(items),
-        "rank_by_twin_ratio": tally(labels, ranks),
-        "prediction_P_M1b_rank_26_everywhere": p_m1b,
-        "prediction_P_M2_rank_26_iff_ratio_plus_minus_1": p_m2,
-        "ratio_plus_minus_1_is_nullity_16": all(u == (not o) for u, o in zip(unit, open_orbit, strict=True)),
-        "open_orbit_rank_28": all(r == 28 for r, o in zip(ranks, open_orbit, strict=True) if o),
-        "pass": bool(items),
+        "rank_by_ratio": tally(labels, ranks),
+        "prediction_P_S1b_rank_26_everywhere": p_m1b,
+        "prediction_P_S2_rank_26_iff_ratio_plus_minus_1": p_m2,
+        "ratio_plus_minus_1_is_nullity_16": unit_is_16,
+        "open_orbit_rank_28": open_28,
+        "pass": bool(items) and unit_is_16 and open_28 and unit_26 and any(unit) and not all(unit),
+    }
+
+
+# Pairs with both factors off their sheets, in the open VB orbit (ledger A5-716, refuted by the first two).
+OFF_SHEET = (
+    ((1, 1, 9, 1, 18, 1, 26, 1), (4, 1, 12, -1, 23, -1, 31, 1)),
+    ((1, 1, 9, 1, 18, 1, 26, 1), (5, 1, 13, -1, 22, 1, 30, -1)),
+    ((1, 1, 9, 1, 18, 1, 26, 1), (1, 1, 9, -1, 18, 1, 26, -1)),
+)
+
+
+def from_terms(terms: Sequence[int]) -> list[int]:
+    v = [0] * 32
+    for k in range(0, len(terms), 2):
+        v[terms[k]] = terms[k + 1]
+    return v
+
+
+def off_sheet_section() -> dict[str, Any]:
+    rows = []
+    for xt, yt in OFF_SHEET:
+        x, y = from_terms(xt), from_terms(yt)
+        zpj.require(zpj.is_zero(zpj.mul(5, x, y)), "off_sheet: not a zero pair")
+        rows.append(
+            {
+                "x": list(xt),
+                "y": list(yt),
+                "sheets": [sheet(x), sheet(y)],
+                "orbit_labels": [zpj.orbit_label(x), zpj.orbit_label(y)],
+                "left_nullities": [zpj.left_nullity((5, as_vec(x))), zpj.left_nullity((5, as_vec(y)))],
+                "proportional": proportional(x, y),
+                "rank_dmu": rank_at((x, y)),
+            }
+        )
+    open_pairs = all(r["sheets"] == ["boosted", "boosted"] and r["left_nullities"] == [12, 12] for r in rows)
+    return {
+        "rows": rows,
+        "opposite_sheet_rule_refuted": any(r["rank_dmu"] == 26 and not r["proportional"] for r in rows),
+        "pass": open_pairs and [r["rank_dmu"] for r in rows] == [26, 26, 24],
     }
 
 
@@ -203,6 +270,7 @@ def build() -> dict[str, Any]:
     pairs, ranks = pair_data()
     report["pairs"] = pairs_section(pairs, ranks)
     report["boosted"] = boosted_section()
+    report["off_sheet"] = off_sheet_section()
     report["script_sha256"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     report["zero_product_jets_sha256"] = hashlib.sha256((HERE / "zero_product_jets.py").read_bytes()).hexdigest()
     return report
