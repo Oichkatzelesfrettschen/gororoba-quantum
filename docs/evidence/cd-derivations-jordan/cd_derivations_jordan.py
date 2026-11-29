@@ -88,7 +88,8 @@ def anticommutator_pair(task: tuple[int, int, int]) -> tuple[int, int]:
         1
         for x in range(dim)
         if x < x ^ m
-        and cd_core.cd_sign(dim, i, x) * cd_core.cd_sign(dim, i, x ^ m) == cd_core.cd_sign(dim, j, x) * cd_core.cd_sign(dim, j, x ^ m)
+        and cd_core.cd_sign(dim, i, x) * cd_core.cd_sign(dim, i, x ^ m)
+        == cd_core.cd_sign(dim, j, x) * cd_core.cd_sign(dim, j, x ^ m)
     )
     return total, aligned
 

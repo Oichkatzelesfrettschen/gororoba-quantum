@@ -1,4 +1,26 @@
 {
+ "anticommutator_census": {
+  "16": {
+   "identity_violations": 0,
+   "noncommuting_pairs": 42,
+   "pairs": 105
+  },
+  "32": {
+   "identity_violations": 0,
+   "noncommuting_pairs": 294,
+   "pairs": 465
+  },
+  "64": {
+   "identity_violations": 0,
+   "noncommuting_pairs": 1518,
+   "pairs": 1953
+  },
+  "8": {
+   "identity_violations": 0,
+   "noncommuting_pairs": 0,
+   "pairs": 21
+  }
+ },
  "derivation_dimension_mod_p": {
   "16": 14,
   "32": 14,
