@@ -30,7 +30,8 @@ Four groups:
   the measured pattern table, so each count there is the measured classification of its patterns, weighted by
   cd_core's block census, and not an independent device reading per block.
 
-`pathion_gram_moment` keeps its bytes because the retained run binds its digest; this module carries the general form.
+`pathion_gram_moment` stays the producer that the retained kingston run names (each run reproduces at its recorded
+commit, since `live_run.experiment_digest` hashes the whole source manifest); this module carries the general form.
 
 Noise bounds are those of `pathion_gram_moment`: independent selector relaxation r lifts the null to (1 + r)^2 / 4 and
 selector depolarization p lowers an aligned block to 1/2 - p/4, so N_count holds while r < sqrt(3/2) - 1 and p < 1/2.

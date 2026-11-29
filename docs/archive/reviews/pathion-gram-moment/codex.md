@@ -1,6 +1,6 @@
 ## Findings
 
-1. **SERIOUS — proved:** PR 1059 is not merge-ready because retention requires more than the missing acquisition row. [AGENTS.md:205](AGENTS.md:205) requires the refreshed inventory or ledger in the retaining change and requires the interpreting claim to land later. This PR adds the raw acquisition and interpretation together at [PATHION_KERNEL_MAP_FINDINGS.md:470](results/live/PATHION_KERNEL_MAP_FINDINGS.md:470), while omitting `docs/state/research_state.json`, the instance observation, retention audit, submitted-circuit row, and default-instance calibration index. The dependency is real: `a5-242-orientation-run` contains job `dc56efeq4uuc73a9r0i0`, while `origin/main` does not. This defect blocks landing but does not invalidate the collected bytes or numerical result.
+1. **SERIOUS — proved:** PR 1059 is not merge-ready because retention requires more than the missing acquisition row. `AGENTS.md:205` (`AGENTS.md:205`) requires the refreshed inventory or ledger in the retaining change and requires the interpreting claim to land later. This PR adds the raw acquisition and interpretation together at `PATHION_KERNEL_MAP_FINDINGS.md:470` (`results/live/PATHION_KERNEL_MAP_FINDINGS.md:470`), while omitting `docs/state/research_state.json`, the instance observation, retention audit, submitted-circuit row, and default-instance calibration index. The dependency is real: `a5-242-orientation-run` contains job `dc56efeq4uuc73a9r0i0`, while `origin/main` does not. This defect blocks landing but does not invalidate the collected bytes or numerical result.
 
    After that branch lands, the operator should run:
 
@@ -14,21 +14,21 @@
 
    Expected: `retain_run: retained ... as ibm-kingston-pathion-gram-moment`; every inventory and registry check passes. Land the findings interpretation in a later change.
 
-2. **SERIOUS — proved:** the preregistration and findings miscount the null population. [CASE.md:45](results/live/2026-11-28T230656.807321Z/CASE.md:45) and [PATHION_KERNEL_MAP_FINDINGS.md:489](results/live/PATHION_KERNEL_MAP_FINDINGS.md:489) say 36 misaligned blocks. The four operands contain 64 blocks and nullities \(8+12+4+0=24\), hence 40 misaligned blocks. The reported mean, 0.2505, is consistent with weighting the per-operand means by \(8,4,12,16\), so the numerical result appears to use all 40; the cardinality and preregistered description are wrong.
+2. **SERIOUS — proved:** the preregistration and findings miscount the null population. `CASE.md:45` (`results/live/2026-11-28T230656.807321Z/CASE.md:45`) and `PATHION_KERNEL_MAP_FINDINGS.md:489` (`results/live/PATHION_KERNEL_MAP_FINDINGS.md:489`) say 36 misaligned blocks. The four operands contain 64 blocks and nullities \(8+12+4+0=24\), hence 40 misaligned blocks. The reported mean, 0.2505, is consistent with weighting the per-operand means by \(8,4,12,16\), so the numerical result appears to use all 40; the cardinality and preregistered description are wrong.
 
-3. **SERIOUS — proved:** the visibility-free conclusion exceeds its channel model. [pathion_gram_moment.py:22](gororoba_quantum/pathion_gram_moment.py:22) proves that complete depolarization maps the selector pair to \(P(00)=1/4\). It does not prove invariance under realistic non-unital noise. For an ideal misaligned block followed by independent selector \(1\to0\) relaxation or readout error \(r\),
+3. **SERIOUS — proved:** the visibility-free conclusion exceeds its channel model. `pathion_gram_moment.py:22` (`gororoba_quantum/pathion_gram_moment.py:22`) proves that complete depolarization maps the selector pair to \(P(00)=1/4\). It does not prove invariance under realistic non-unital noise. For an ideal misaligned block followed by independent selector \(1\to0\) relaxation or readout error \(r\),
 
    \[
    P_{\mathrm{obs}}(00)=\frac{(1+r)^2}{4}.
    \]
 
-   The null therefore moves immediately and crosses the fixed \(3/8\) threshold at \(r>\sqrt{3/2}-1\approx0.2247\). Under this one-sided model, the measured upper endpoint 0.2547 bounds \(r\) near 0.0094, but compensating \(0\to1\) errors can hide a larger channel. Replace “needs no visibility” at [PATHION_KERNEL_MAP_FINDINGS.md:497](results/live/PATHION_KERNEL_MAP_FINDINGS.md:497) with the narrower result: the estimator needs no visibility division and retained its threshold margin on these 14 Kingston placements.
+   The null therefore moves immediately and crosses the fixed \(3/8\) threshold at \(r>\sqrt{3/2}-1\approx0.2247\). Under this one-sided model, the measured upper endpoint 0.2547 bounds \(r\) near 0.0094, but compensating \(0\to1\) errors can hide a larger channel. Replace “needs no visibility” at `PATHION_KERNEL_MAP_FINDINGS.md:497` (`results/live/PATHION_KERNEL_MAP_FINDINGS.md:497`) with the narrower result: the estimator needs no visibility division and retained its threshold margin on these 14 Kingston placements.
 
-4. **SLOPPY — computed:** the direct circuit-versus-closed-form test covers only the first four blocks of one operand at [test_pathion_gram_moment.py:39](tests/gororoba_quantum/test_pathion_gram_moment.py:39); those four are all misaligned. The group-summary test exercises every circuit indirectly but can miss a per-block ordering error that preserves aggregate counts. Extend the direct oracle across all 64 blocks and both moments.
+4. **SLOPPY — computed:** the direct circuit-versus-closed-form test covers only the first four blocks of one operand at `test_pathion_gram_moment.py:39` (`tests/gororoba_quantum/test_pathion_gram_moment.py:39`); those four are all misaligned. The group-summary test exercises every circuit indirectly but can miss a per-block ordering error that preserves aggregate counts. Extend the direct oracle across all 64 blocks and both moments.
 
 ## Claim dispositions
 
-1. **Proved:** the block orientation in [pathion_gram_moment.py:76](gororoba_quantum/pathion_gram_moment.py:76) is correct. With rows \((x\mathbin{\mathrm{XOR}}i,x\mathbin{\mathrm{XOR}}j)\) and columns \((x,x\mathbin{\mathrm{XOR}}m)\), the four coefficients give exactly \(D_i+tXD_j\). Each singular signed \(2\times2\) block has rank one, so its kernel contributes one dimension.
+1. **Proved:** the block orientation in `pathion_gram_moment.py:76` (`gororoba_quantum/pathion_gram_moment.py:76`) is correct. With rows \((x\mathbin{\mathrm{XOR}}i,x\mathbin{\mathrm{XOR}}j)\) and columns \((x,x\mathbin{\mathrm{XOR}}m)\), the four coefficients give exactly \(D_i+tXD_j\). Each singular signed \(2\times2\) block has rank one, so its kernel contributes one dimension.
 
 2. **Proved, with exhaustive computation pending:** Qiskit’s little-endian ordering makes `diag(U0,U1)` correct on `[DATA, selector]`. Postselecting the first selector applies \(B\); postselecting the second applies \(B^T\). The Bell-state identity gives \(\operatorname{tr}((B^TB)^2)/2\). The source contains no adjoint error because every matrix is real.
 

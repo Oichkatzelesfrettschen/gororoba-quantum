@@ -72,11 +72,11 @@ Beyond the missing acquisition row in `docs/state/research_state.json`:
 
 ## Defects Ranked by Consequence
 
-1. **[PATHION_KERNEL_MAP_FINDINGS.md:489](results/live/PATHION_KERNEL_MAP_FINDINGS.md#L489) & [CASE.md:47](results/live/2026-11-28T230656.807321Z/CASE.md#L47) (measured):** Misaligned block count misstated as 36 instead of 40 ($64 - 24 = 40$).
+1. **`PATHION_KERNEL_MAP_FINDINGS.md:489` (`results/live/PATHION_KERNEL_MAP_FINDINGS.md#L489`) & `CASE.md:47` (`results/live/2026-11-28T230656.807321Z/CASE.md#L47`) (measured):** Misaligned block count misstated as 36 instead of 40 ($64 - 24 = 40$).
    - *Verification:* `python3 -c "import pathion_gram_moment as gm; print(sum(not gm.aligned(b) for op in gm.OPERANDS for b in gm.blocks(op)))"` outputs `40`.
-2. **[PATHION_KERNEL_MAP_FINDINGS.md:472](results/live/PATHION_KERNEL_MAP_FINDINGS.md#L472) (measured):** Cites `sha256 4b58d6c3` for `pathion_gram_moment.py`, but commit `fb0a44751` modified the file (`eeb77b1e...`).
+2. **`PATHION_KERNEL_MAP_FINDINGS.md:472` (`results/live/PATHION_KERNEL_MAP_FINDINGS.md#L472`) (measured):** Cites `sha256 4b58d6c3` for `pathion_gram_moment.py`, but commit `fb0a44751` modified the file (`eeb77b1e...`).
    - *Verification:* `sha256sum gororoba_quantum/pathion_gram_moment.py` outputs `eeb77b1e3a51a0bc...`.
-3. **[PATHION_KERNEL_MAP_FINDINGS.md:470-501](results/live/PATHION_KERNEL_MAP_FINDINGS.md#L470-L501) (documented):** Findings interpret run `dc5lvouq4uuc73aagfr0` before retention in `docs/state/research_state.json`, violating `AGENTS.md` ("Records").
-4. **[pathion_gram_moment.py:190-194](gororoba_quantum/pathion_gram_moment.py#L190-L194) (proved):** `summary` records `f"{block.name}_p2"` but omits `f"{block.name}_p1"`, preventing verification of Rule 4 from summary records.
-5. **[PATHION_KERNEL_MAP_FINDINGS.md:489](results/live/PATHION_KERNEL_MAP_FINDINGS.md#L489) (measured):** Reports replica-mean spread `0.029` rather than pooled block spread `0.018`.
-6. **[test_pathion_gram_moment.py:40](tests/gororoba_quantum/test_pathion_gram_moment.py#L40) (hypothesis):** `test_ideal_laws_match_the_closed_form` only tests `blocks((1, 10, 1))[:4]`, leaving the remaining 3 operands untested against statevector simulation.
+3. **`PATHION_KERNEL_MAP_FINDINGS.md:470-501` (`results/live/PATHION_KERNEL_MAP_FINDINGS.md#L470-L501`) (documented):** Findings interpret run `dc5lvouq4uuc73aagfr0` before retention in `docs/state/research_state.json`, violating `AGENTS.md` ("Records").
+4. **`pathion_gram_moment.py:190-194` (`gororoba_quantum/pathion_gram_moment.py#L190-L194`) (proved):** `summary` records `f"{block.name}_p2"` but omits `f"{block.name}_p1"`, preventing verification of Rule 4 from summary records.
+5. **`PATHION_KERNEL_MAP_FINDINGS.md:489` (`results/live/PATHION_KERNEL_MAP_FINDINGS.md#L489`) (measured):** Reports replica-mean spread `0.029` rather than pooled block spread `0.018`.
+6. **`test_pathion_gram_moment.py:40` (`tests/gororoba_quantum/test_pathion_gram_moment.py#L40`) (hypothesis):** `test_ideal_laws_match_the_closed_form` only tests `blocks((1, 10, 1))[:4]`, leaving the remaining 3 operands untested against statevector simulation.
