@@ -598,7 +598,8 @@ def point_p(rng: random.Random, drop_quadratic: bool = False, drop_cross: bool =
     ker_r = nullspace(right_matrix(5, y0))
     zero32: Vec = [0] * 32
     known_good = lifts_to_order3((5, x0, y0, combine(ker_r, draw(rng, len(ker_r)), 32), zero32, False))
-    deriv = octonion_derivation(unit(8, 1), unit(8, 2))
+    derivations = [(a, b, octonion_derivation(unit(8, a), unit(8, b))) for a in range(1, 8) for b in range(a + 1, 8)]
+    deriv = derivations[0][2]
     leibniz = all(
         apply_block_derivation(deriv, mul(5, unit(32, i), unit(32, j)))
         == [
@@ -612,9 +613,13 @@ def point_p(rng: random.Random, drop_quadratic: bool = False, drop_cross: bool =
         for i in range(32)
         for j in range(32)
     )
-    dx, dy = apply_block_derivation(deriv, x0), apply_block_derivation(deriv, y0)
-    derivation_jet_quadratic_nonzero = not is_zero(mul(5, dx, dy))
-    derivation_jet_lifts = lifts_to_order3((5, x0, y0, dx, dy, False))
+    jets_d = [(a, b, apply_block_derivation(d, x0), apply_block_derivation(d, y0)) for a, b, d in derivations]
+    nonzero = [(a, b) for a, b, dx, dy in jets_d if not is_zero(mul(5, dx, dy))]
+    lifted = parallel.ordered_map(
+        lifts_to_order3, [(5, x0, y0, dx, dy, False) for _, _, dx, dy in jets_d], min_items=1
+    )
+    derivation_jet_quadratic_nonzero = bool(nonzero)
+    derivation_jet_lifts = all(lifted)
     ok = (
         known_good
         and leibniz
@@ -633,6 +638,7 @@ def point_p(rng: random.Random, drop_quadratic: bool = False, drop_cross: bool =
         "known_good_jet_lifts": known_good,
         "derivation_is_leibniz_on_basis": leibniz,
         "derivation_jet_x1y1_nonzero": derivation_jet_quadratic_nonzero,
+        "derivations_with_x1y1_nonzero": [list(t) for t in nonzero],
         "derivation_jet_lifts": derivation_jet_lifts,
         "pass": ok,
     }

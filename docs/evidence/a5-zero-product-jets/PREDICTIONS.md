@@ -98,3 +98,8 @@ P-J1: D = D_(e_1, e_2), a derivation of the octonions acting on the four octonio
   all 1024 basis pairs; at p the jet (D x0, D y0) has x1 y1 != 0 and extends to order 3 (it is tangent to the curve
   exp(tD) applied to (x0, y0), which stays in the zero-product scheme).
 ```
+
+Outcome (2026-11-29T01:54Z): P-J1 partly refuted: D_(e_1, e_2) satisfies Leibniz and its jet extends, but
+D x0 D y0 = 0 at p, so it is again a homogeneous control. Prediction written 2026-11-29T01:55Z: P-J2: among the 21
+derivations D_(e_a, e_b), 1 <= a < b <= 7, at least one gives D x0 D y0 != 0 at p, and every one of the 21 jets
+extends to order 3.
