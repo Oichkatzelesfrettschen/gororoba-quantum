@@ -466,36 +466,3 @@ seed-specific table removes, and one anchor mesh per slot puts that mesh's error
 block case that folds several blocks per photon calibrates its slots from many anchor seeds or a per-mesh table, and a
 block level is admitted only after that calibration; the
 [runbook](../../docs/runbooks/ascella-block-run-design.md) carries the rules and the open questions.
-
-# Gram-moment coset blocks on ibm_kingston (2026-11-28)
-
-The written case [2026-11-28T230656.807321Z/CASE.md](2026-11-28T230656.807321Z/CASE.md) measured the unconditional
-second moment p_2 = tr((B^T B)^2)/2 of the 64 two-dimensional coset blocks of e_1 + e_10, e_1 + e_18, e_1 + e_26 and
-e_1 + e_17 (`gororoba_quantum/pathion_gram_moment.py`, group `pathion_gram_moment`, sha256 4b58d6c3 of the bytes
-that ran, 2 to 3 routed CZ per circuit) and the first moment of the 16 blocks of e_1 + e_10. It ran through
-`scripts/approved_run.sh` with the check `pathion_kernel_map_check.py pathion_gram_moment 8 30`: binding dry run
-`2026-11-28T231045.476264Z`, run [2026-11-28T231158.410069Z](2026-11-28T231158.410069Z/collect.json), job
-`dc5lvouq4uuc73aagfr0` on ibm_kingston, primary account, 81 PUBs, 8,192 shots, 14 replicas, none void, 23 s charged
-(16.9 s estimated). An aligned block has ideal p_2 = 1/2, a misaligned block 1/4, and the block count above 3/8 is
-the nullity.
-
-| Operand | N | Count, pooled | Replicas with count N | N_hat pooled [replica interval] |
-|---|---:|---:|---:|---|
-| e1 + e10 | 8 | 8 | 14 of 14 | 7.18 [6.72, 7.64] |
-| e1 + e18 | 12 | 12 | 14 of 14 | 10.78 [10.24, 11.31] |
-| e1 + e26 | 4 | 4 | 14 of 14 | 3.77 [3.48, 4.07] |
-| e1 + e17 | 0 | 0 | 14 of 14 | -0.09 [-0.41, 0.24] |
-
-Misaligned null (36 blocks): 0.2505 [0.2464, 0.2547], pooled block range 0.2458 to 0.2546. Aligned signal (24 blocks):
-0.4745 [0.4644, 0.4847], range 0.465 to 0.484, against the calibrated model's 0.484. First moment: 0.492
-[0.483, 0.501], block spread 0.029.
-
-Preregistered rules: (1) resolution holds, every count exact pooled and on 14 of 14 replicas, no block misclassified;
-(2) the null holds at 1/4 to within its interval, so readout relaxation did not lift it on these placements; (3) the
-signal holds above 0.45, and N_hat / N reads 0.90 (e1 + e18) to 0.94 (e1 + e26), the measured visibility of the
-linear estimate, which the integer count does not need; (4) the blind control holds in 0.5 +- 0.03 and every block in
-[0.45, 0.55]; (5) no replica void. The integer count recovers the nullity on hardware with no visibility division,
-because the misaligned blocks sit at the depolarizing fixed point 1/4. The retention bookkeeping (instance
-observation, retention audit, acquisition row) waits for branch `a5-242-orientation-run`, whose retained job
-`dc56efeq4uuc73a9r0i0` the account's service lists and `origin/main` does not yet hold; until then the inventory audit
-of `scripts/retain_run.sh` reports the difference and the acquisition stays unregistered.

@@ -37,7 +37,7 @@ def test_aligned_blocks_count_the_nullity() -> None:
 
 
 def test_ideal_laws_match_the_closed_form() -> None:
-    for block in gm.blocks((1, 10, 1))[:4]:
+    for block in (block for operand in gm.OPERANDS for block in gm.blocks(operand)):
         for moment in (1, 2):
             circuit = gm.moment_circuit(block, moment)
             expect(round(gm.selectors_zero(gm.law(circuit)), 12), round(gm.ideal_moment(block, moment), 12))

@@ -188,7 +188,11 @@ def pathion_gram_moment_group() -> Group:
             summary[f"{tag}_nullity_hat"] = float(sum(4.0 * (value - 0.25) for value in values))
             summary[f"{tag}_misaligned_mean"] = float(np.mean(nulls)) if nulls else float("nan")
             summary[f"{tag}_aligned_mean"] = float(np.mean(signals)) if signals else float("nan")
-        first = [selectors_zero(dist[f"{block.name}_p1"]) for block in blocks(FIRST_MOMENT_OPERAND)]
+        first = []
+        for block in blocks(FIRST_MOMENT_OPERAND):
+            p1 = selectors_zero(dist[f"{block.name}_p1"])
+            summary[f"{block.name}_p1"] = p1
+            first.append(p1)
         summary["first_moment_mean"] = float(np.mean(first))
         summary["first_moment_spread"] = float(np.max(first) - np.min(first))
         return summary
