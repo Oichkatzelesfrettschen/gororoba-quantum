@@ -49,7 +49,8 @@ equal the producer's N- lines line for line. At N+ the roles of X+ and X- swap, 
 gives the threefold of degree 12 and the opposite-sign X- the plane. The record requires the A5-416 dimension and
 multiplicity at every finished N+ cell. E8-bar -> N+ and N-
 are already completed by the same route in 11 to 14 h (A5-572, A5-573). W8 needs a longer limit or another
-presentation.
+presentation; at a 12 h limit the four W8 cells reach the saturated basis and stall in the colon iteration by u
+([w8-12h](w8-12h/README.md), A5-713).
 
 ## Control (`--self-test`)
 

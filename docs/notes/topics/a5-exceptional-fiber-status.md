@@ -219,6 +219,7 @@ a W8 point ([review](../../archive/reviews/a5-outside-transition-report/README.m
 | A5-673 | modulo 32009 the top-dimensional part of the E8-bar closure is irreducible over F_p-bar and generically reduced, from five zero-dimensional sections in 1.2 s (A5-605 stopped at 1 h) ([sections](../../evidence/a5-e8bar-sections/README.md)) | certified |
 | A5-674 | engine v16 skips the structural zero rows of the generator operator: equal ranks, products stage 1.37 times shorter at W8 d = 4, N = 12 ([memory-bounded](../../evidence/a5-exceptional-fibers/memory-bounded/README.md#structural-zero-rows-engine-v16)) | certified |
 | A5-675 | weight-slice unit-replacement fibers of Iso, X+ and X- into N+ and N- at both roots in seconds, agreeing with A5-416; W8 times out at 300 s ([cells](../../evidence/a5-weight-slice-unit-cells/README.md)) | certified |
+| A5-713 | the four W8 cells at a 12 h limit reach the saturated basis (1,524 generators, about 5.4 h) with 5 generators led by u; the colon iteration by u does not stabilize in the remaining 6.6 h, so no fiber is reached ([12 h cells](../../evidence/a5-weight-slice-unit-cells/w8-12h/README.md)) | stalled |
 
 ## Next computations
 
