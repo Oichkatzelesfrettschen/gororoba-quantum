@@ -115,3 +115,15 @@ P-K1: (n, 0, 3n) and (2k, 0, 5k) in split coordinates (n = e'_1 + e'_3, k = e'_4
   with obstruction pencil rank 4, the VB type.
 ```
 Outcome (2026-11-29T02:37Z): P-K1 held: both points carry the VB label, nullity 12, four nonzero coordinates, and give rank 30 with pencil rank 4 at both partners.
+
+Pool row QPU-132 asks for a cross-check of the arc jumps against the gororoba-open binding `surreal_algebra_py`.
+Prediction written 2026-11-29T05:56Z in the docstring of `valuation_jump_crosscheck.py`, before its first run:
+
+```text
+P-L1: the binding's product equals cd_core on every basis pair at n = 4 and 5; on every arc the binding's
+  valuation_jump equals the jump from the product coefficients of zero_product_jets.mul; at a zero pair, constant and
+  annihilator arcs are infinite, a basis tangent has jump 1 or infinite, a kernel or pair jet has jump at least 2, and a
+  degree-3 truncated derivation flow at p has jump at least 4; a pair with nonzero product has jump 0.
+```
+Outcome (2026-11-29T05:57Z): P-L1 held: 256 and 1024 basis pairs equal, 823 arcs with 0 disagreements and 0 arcs
+outside the predicted ranges; 16 of the 21 derivation flows have jump exactly 4 and 5 are infinite.
