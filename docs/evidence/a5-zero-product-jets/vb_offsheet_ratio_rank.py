@@ -18,8 +18,8 @@ rank-28 pair whose product is +-1; P-R3 fails when a witness is missing or carri
 
 Outcome of the first run (2026-11-29): P-R1 and P-R3 hold, and P-R2 is refuted, since every pair of product -1 has rank
 28. The record states the rule found after the run, finding_rank_26_iff_product_one: rank dmu is 26 exactly when
-r_P r_Q = 1, so r_Q = 1 / r_P, and 28 at every other pair. On the sheets the u ratio is 0 and the v ratio infinite, so the
-opposite-sheet rule of A5-715 agrees with this rule only heuristically: along r_Q = c / r_P every c reaches the same
+r_P r_Q = 1, so r_Q = 1 / r_P, and 28 at every other pair. On the sheets the u ratio is 0 and the v ratio
+infinite, so the opposite-sheet rule of A5-715 agrees with this rule only heuristically: along r_Q = c / r_P every c reaches the same
 (0, infinity) limit, and only c = 1 gives rank 26. Real points carry only the axis ratios c b / a (c and a real, b a
 Gaussian unit). The section passes when the counts (1512 points, 108864 distinct pairs), P-R1, P-R3 and the rule hold
 and P-R2 fails.
