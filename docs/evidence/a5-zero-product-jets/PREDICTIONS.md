@@ -159,3 +159,6 @@ P-M2: for x' = x + c x~ (c in {1, -1, 2, -2, 3, -3}) and x'' = 2 x + c x~ (c in 
   partners y of P-M1 (b), rank dmu = 26 exactly when the twin-sheet ratio of the boosted point is +-1, and 28 at every
   other ratio (+-2, +-3, +-1/2, +-i, +-2i, +-3i, +-i/2).
 ```
+
+Outcome (2026-11-29T06:14Z): P-M2 held. At the 21504 boosted pairs, rank is 26 at the 2688 pairs of ratio +-1 and 28
+at every pair of the fourteen other ratios, the new ratios +-3, -3i and +-1/2 among them.

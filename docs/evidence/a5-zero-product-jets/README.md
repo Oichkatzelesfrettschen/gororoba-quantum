@@ -81,6 +81,18 @@ integers of [-50, 50] (`random.Random(56305)`, value 4 of the ANU QRNG draw
    the split cross product) separates 26 from 28 (ledger A5-712). At all 5376 pairs, coker dmu has the dimension
    of ker L_x0 n ker R_y0, as the skew symmetry of L and R on pure imaginary elements predicts.
 
+8. **Sheets of the VB factors** ([vb_sheet_rank.py](vb_sheet_rank.py), record [vb-sheet-rank.json](vb-sheet-rank.json)).
+   In split coordinates a VB point is (alpha w, 0, beta w) with w null, and a VB two-term lies on one sheet (alpha = 0
+   or beta = 0).
+   - At the 1344 non-proportional VB x VB two-term pairs, the sheet of each factor is bit 3 of its low index. Rank
+     dmu is 28 at the 672 same-sheet pairs and 26 at the 672 opposite-sheet pairs.
+   - ker L_y = ker R_y at all 168 VB two-terms, so the common left annihilator, whose dimension is 6 or 4, restates
+     32 - rank dmu.
+   - The sheet rule does not extend off the sheets. Take a x + c x~ (x~ the twin of x on the other sheet with the
+     same null direction) with a single-sheet partner y, at 21504 pairs. Rank is 26 exactly when the twin-sheet ratio
+     c b / a is +-1, and 28 at +-2, +-3, +-1/2, +-i, +-2i, +-3i and +-i/2 (P-M1 (b) refuted, P-M2 held).
+   - The relation between the two ratios when both factors leave their sheets is open (ledger A5-716).
+
 **What the statements cover.** Results 1 to 7 are exact statements about the listed points and the listed random
 draws. The generic forms (every VB point with a partner in a dense open subset of its annihilator; every other
 orbit point smooth at a generic partner) are hypotheses, ledger row A5-704. Results 3 and 4 concern the scheme of the
@@ -121,6 +133,8 @@ their observations reappear here only through the predicted runs. One prediction
 |---|---|
 | [zero_product_jets.py](zero_product_jets.py) | the record script: `--out`, `--check`, `--self-test` |
 | [result.json](result.json) | sections `convention`, `A4`, `A5`, `nullity12`, `orbit_reps`, `point_p`, `controls`, `mirror` |
+| [vb_sheet_rank.py](vb_sheet_rank.py) | rank dmu on VB x VB pairs against the sheets and boost ratios of the factors: `--out`, `--check`, `--self-test` |
+| [vb-sheet-rank.json](vb-sheet-rank.json) | sections `annihilators`, `pairs` and `boosted` |
 | [PREDICTIONS.md](PREDICTIONS.md) | predictions written before each run and their outcomes |
 | [exploratory/](exploratory/README.md) | the first pass that preceded every prediction: its script as text and its three outputs |
 
@@ -130,3 +144,8 @@ their observations reappear here only through the predicted runs. One prediction
     "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/zero_product_jets.py --check
 
 Measured: 45 s wall on 32 workers (16 cores), 31 MB maximum resident set, Python 3.14.9 with the standard library only.
+
+    "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/vb_sheet_rank.py --self-test
+    "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/vb_sheet_rank.py --check
+
+Measured: 20 s wall for `--out` on the compute workstation under `ci-py3.14.7`.
