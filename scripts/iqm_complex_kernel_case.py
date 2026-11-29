@@ -536,6 +536,15 @@ def counts_from_zero(zero: dict[str, dict[str, dict[str, float]]], kept: int) ->
     }
 
 
+def law_item(
+    item: tuple[str, str, str, QuantumCircuit, str, tuple[str, ...]],
+) -> tuple[str, str, str, np.ndarray]:
+    """The exact outcome law of one (operand, kind, orientation) circuit under the retained calibration."""
+    name, kind, orientation, bound, calibration_dir, patch = item
+    calibration = iqm_sim.Calibration.from_directory(Path(calibration_dir))
+    return name, kind, orientation, exact_law(bound, calibration, patch)
+
+
 def audit_item(
     item: tuple[str, tuple[str, str, bool], QuantumCircuit, dict[str, Any], str, tuple[str, ...]],
 ) -> tuple[str, str, bool, float]:
@@ -656,14 +665,16 @@ def build_from(calibration_dir: Path) -> tuple[dict[str, str], dict[str, Any]]:
     shots = sized["shots"]
     copies = len(plan) // (2 * len(KIND_ORDER) * 2)  # copies per orientation: 4 per kind
     kept = int(PLANNING_RETENTION * shots * copies * 2)  # two + circuits (or two -) per quad, two quads
-    laws = {
-        name: {
-            kind: {o: exact_law(info["bound"][(kind, o == "plus")], calibration, patch) for o in ("plus", "minus")}
-            for kind in info["operand"].kinds
-            if kind != "sent"
-        }
+    law_tasks = [
+        (name, kind, o, info["bound"][(kind, o == "plus")], str(calibration_dir), patch)
         for name, info in built.items()
-    }
+        for kind in info["operand"].kinds
+        if kind != "sent"
+        for o in ("plus", "minus")
+    ]
+    laws: dict[str, dict[str, dict[str, np.ndarray]]] = {name: {} for name in built}
+    for name, kind, o, law in ordered_map(law_item, law_tasks, min_items=1):
+        laws[name].setdefault(kind, {})[o] = law
     for name, info in built.items():
         if "sent" in info["operand"].kinds:
             laws[name]["sent"] = laws[name]["real"]  # the sentinel is the real circuit again
