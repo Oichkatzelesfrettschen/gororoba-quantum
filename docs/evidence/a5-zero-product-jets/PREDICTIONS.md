@@ -162,3 +162,18 @@ P-M2: for x' = x + c x~ (c in {1, -1, 2, -2, 3, -3}) and x'' = 2 x + c x~ (c in 
 
 Outcome (2026-11-29T06:14Z): P-M2 held. At the 21504 boosted pairs, rank is 26 at the 2688 pairs of ratio +-1 and 28
 at every pair of the fourteen other ratios, the new ratios +-3, -3i and +-1/2 among them.
+
+Pool row MATH-263 (ledger A5-705) asks where a generic 1-jet is obstructed at the class (12, 12) two-term pairs
+with rank dmu below 32. Extension of a fixed 1-jet to order k is a rank condition on its coefficients, so
+obstruction is a Zariski-open condition on the vector space ker dmu. One obstructed jet therefore shows that generic
+jets are obstructed, and it needs no random draw. A timing run at 06:17Z (one pair, p) gave 0.7 s and reproduced
+result 4. Prediction written 2026-11-29T06:17Z, before the retained run:
+
+```text
+P-N1: (a) at each of the 2352 ordered class (12, 12) two-term pairs with rank dmu < 32 (VB x VB of rank 24, 26 and
+  28; V x VB and VB x V of rank 28), every second-order obstruction form vanishes on ker dmu, so every 1-jet extends
+  to order 2. The fixed jet J = sum_k (k + 1) b_k over the rational basis b_k of ker dmu does not extend to order 3,
+  so the obstruction of a generic 1-jet sits exactly at order 3. (b) At p, some of the basis jets b_k extend to
+  order 3, so the obstructed jets do not fill ker dmu. On the line b_1 + s b_2 for integer s in [-10, 10], at most 3
+  values of s extend, as for a cubic hypersurface that does not contain the line.
+```
