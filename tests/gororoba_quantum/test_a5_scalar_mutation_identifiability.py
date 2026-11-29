@@ -46,6 +46,13 @@ def test_vanishing_forms_are_independent() -> None:
     expect(record.form_rank([*forms[:-1], forms[1]]), 155)
 
 
+def test_unsigned_product_coordinates_keep_rank_and_fail_to_vanish() -> None:
+    tensors = record.zero_tensors()
+    expect(len(tensors), 40)
+    expect(record.form_violations(record.vanishing_forms(), tensors), 0)
+    expect(record.form_violations(record.unsigned_forms(), tensors) > 0, True)
+
+
 def record_copy() -> dict[str, object]:
     path = ROOT / "docs" / "evidence" / "a5-scalar-mutation-identifiability" / "result.json"
     return json.loads(path.read_text())
@@ -55,6 +62,13 @@ def test_validate_rejects_a_moved_twist_trace() -> None:
     result = record_copy()
     result["claim9_twist_gram_traces"]["e2"] = "32"  # type: ignore[index]
     with pytest.raises(SystemExit, match="I9"):
+        record.validate(result)
+
+
+def test_validate_rejects_an_empty_kernel_vector_section() -> None:
+    result = record_copy()
+    result["claim6_kernel_vector_residual"] = {}
+    with pytest.raises(SystemExit, match="I6"):
         record.validate(result)
 
 

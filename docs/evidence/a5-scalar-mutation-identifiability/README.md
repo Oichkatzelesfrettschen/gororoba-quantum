@@ -49,8 +49,9 @@ null subtraction the s124 estimate is 4.834440 with standard error 0.110601, 7.5
 null offset lowers it. At s016 and
 s412 the distances are -1.73 and -0.92 standard errors from the prediction. The three null-subtracted estimates share
 the s808 null reading, so their errors are correlated, and a z of 5 here is no independent 5-sigma event. Sampling
-error does not account for the s124 displacement; calibration bias, the noise model and the encoding remain the
-candidate mechanisms, and no retained measurement separates them. The A5-669 verdict (within the preregistered
+error does not account for the s124 displacement, which ledger row A5-669 records at 5.2 standard errors; the
+distances from the case prediction and before the null subtraction are this record's additions. Calibration bias, the
+noise model and the encoding remain candidate mechanisms, and this record separates none of them. The A5-669 verdict (within the preregistered
 tolerance of 2.0 nullity units) stands.
 
 ## Successor design (proposal)
@@ -61,8 +62,9 @@ any precision separates A_5 from its mutations. The observables that separate th
 
 - the ordinary-pair amplitude of J_t (eigenvalue +-i t against the exceptional +-i). In the analysis's two-qubit
   selector circuit the selector Z expectation is (1 - r^2)/(1 + r^2) with r = t/q, which moves at first order in
-  r - 1 (hypothesis until a circuit is compiled); a contrast of the singular values 1 - r and 1 + r of one ordinary
-  block, -2r/(1 + r^2), is stationary at r = 1, so the readout must weight the squared moduli 1 and r^2;
+  r - 1 (hypothesis until a circuit is compiled); the normalized contrast of the squared singular values (1 - r)^2
+  and (1 + r)^2 of one ordinary block, -2r/(1 + r^2), which is also the analysis's selector X law, is stationary at
+  r = 1, so the readout must weight the squared moduli 1 and r^2;
 - the non-pure witness x_q, whose nullity [q^2 = 1] + 15 [q^2 = t^2] is 16 at q^2 = t^2 = 1 and 1 at q^2 = 1 != t^2, so
   an encoding keeps the exceptional and ordinary blocks apart with their multiplicities 1 and 15;
 - the kernel orientation t e_0 + i e_3 at e_1 + i e_2, a one-qubit witness of |t| whose preparation must stay separate

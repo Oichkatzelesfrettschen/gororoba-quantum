@@ -76,6 +76,8 @@ TWIST: dict[int, Fraction] = {2: Fraction(7, 5), 3: Fraction(1, 5)}
 """The definite twist Q of claim 9 on (e_2, e_3); the identity on every other pure unit."""
 TWIST_SWAPPED: dict[int, Fraction] = {2: Fraction(1, 5), 3: Fraction(7, 5)}
 """A mutated twist for the claim-9 control."""
+TWIST_E1: dict[int, Fraction] = {2: Fraction(2)}
+"""A definite twist whose e_1 Gram trace is 35, the mutant of the claim-5 control."""
 MOMENT_POWERS: tuple[int, ...] = (1, 2, 3, 4)
 SPAN = 868
 """Dimension of the span of the real zero-pair tensors, ledger row A5-692 (lower bound: rank modulo 32009)."""
@@ -129,13 +131,13 @@ def flipped_cd(x: Vector, y: Vector) -> Vector:
 
 
 def product(kind: str, t: Fraction, x: Vector, y: Vector) -> Vector:
-    """x *_t y for kind "mut", the same mutation of the flipped tensor for "flip", and x <>_Q y for "twist"/"twist2"."""
+    """x *_t y for kind "mut", the same mutation of the flipped tensor for "flip", and x <>_Q y for the twist kinds."""
     base = flipped_cd if kind == "flip" else cd
     xy, yx = base(x, y), base(y, x)
     symmetric = [(a + b) / 2 for a, b in zip(xy, yx, strict=True)]
     anti = [(a - b) / 2 for a, b in zip(xy, yx, strict=True)]
-    if kind in ("twist", "twist2"):
-        diagonal = TWIST if kind == "twist" else TWIST_SWAPPED
+    if kind in ("twist", "twist2", "twist3"):
+        diagonal = {"twist": TWIST, "twist2": TWIST_SWAPPED, "twist3": TWIST_E1}[kind]
         anti = [anti[0], *(diagonal.get(k, Fraction(1)) * anti[k] for k in range(1, DIMENSION))]
     else:
         anti = [t * value for value in anti]
@@ -530,17 +532,12 @@ def self_test() -> None:
         Fraction(moment_item(("twist", 2, one))["2"]) != 32,
         "I4 Gram moment against the twist",
     )
-    # The bilinear transpose L^T in place of the conjugate transpose gives 32 - (2 + 30 t^2)/q^2.
-    real, imaginary = left("mut", two, unit(0)), left("mut", two, vector({1: Fraction(1, 3)}))
-    bilinear = mat(realify(real, imaginary))
-    bilinear_trace = sum((v * v for row in real for v in row), Fraction(0)) - sum(
-        (v * v for row in imaginary for v in row), Fraction(0)
-    )
+    # Q3 = diag(2) on e_2 moves the unit Gram trace of e_1 to 35, so the witness trace of x_q moves with it; the
+    # record's Q keeps e_1 at 32 because (7/5)^2 + (1/5)^2 = 2.
     control(
-        Fraction(witness_item(("mut", two, Fraction(3)))["gram_trace"]) == 32 + Fraction(122, 9)
-        and bilinear.nrows() == 64,
-        bilinear_trace != 32 + Fraction(122, 9),
-        "I5 Hermitian trace against the bilinear transpose",
+        Fraction(witness_item(("mut", one, two))["gram_trace"]) == 32 + Fraction(32, 4),
+        Fraction(witness_item(("twist3", one, two))["gram_trace"]) != 32 + Fraction(32, 4),
+        "I5 witness trace against a twist that moves the e_1 Gram trace",
     )
     control(
         kernel_vector_residual("mut", half, 1) == 0,
