@@ -1,6 +1,6 @@
 """Bounded checks of the Gram-moment tower groups: each block is the restriction of L_a, the aligned blocks count the
-exact nullity for both signs at D = 32, 64 and 128 and over C at t = +-i, the block sums obey the Lean identity, and a sign mutant moves a
-block."""
+exact nullity for both signs at D = 32, 64 and 128 and over C at t = +-i, the block sums obey the Lean identity, and a
+sign mutant moves a block."""
 
 from __future__ import annotations
 
@@ -72,8 +72,8 @@ def test_a_sign_mutant_changes_an_aligned_block() -> None:
     m = gt.block_matrix(block)
     mutant = m.copy()
     mutant[1, 0] = -mutant[1, 0]
-    expect(abs(float(np.linalg.det(m))) < 1e-9, True)
-    expect(abs(float(np.linalg.det(mutant))) < 1e-9, False)
+    expect(float(abs(np.linalg.det(m))) < 1e-9, True)
+    expect(float(abs(np.linalg.det(mutant))) < 1e-9, False)
 
 
 def test_group_summaries_read_the_ideal_nullities() -> None:

@@ -3,7 +3,8 @@
 The circuit is the one of `pathion_gram_moment`: for a = e_i + t e_j (t = +-1 or +-i) in the Cayley-Dickson algebra of
 dimension D = 2^k and m = i XOR j, left multiplication maps the pair {x, x XOR m} onto {x XOR i, x XOR j} through the
 2 x 2 block M = D_i + t X D_j, and with B = M / 2 the probability that both selectors read 0 is
-p_2 = tr((B^* B)^2) / 2 = tr(G^2) / 32 with G = M^* M (the second selector encodes W^*, which is W^T for real t): 1/2 on an aligned block (det M = 0) and 1/4 on a misaligned one.
+p_2 = tr((B^* B)^2) / 2 = tr(G^2) / 32 with G = M^* M (the second selector encodes W^*, W^T for real t): 1/2 on an
+aligned block (det M = 0) and 1/4 on a misaligned one.
 The nullity N of L_a, over R for real t and over C for t = +-i, is the number of aligned blocks, at every level, since
 the D / 2 blocks tile L_a. det M = s_i(x) s_i(y) - t^2 s_j(x) s_j(y), so t = +-i aligns exactly the blocks that are
 misaligned at t = +-1, and N(e_i + i e_j) = D / 2 - N(e_i + e_j).
@@ -78,7 +79,9 @@ class Block:
         if dim not in (32, 64, 128):
             raise ValueError(f"dimension {dim} is not 32, 64 or 128")
         if not (0 < i < dim and 0 < j < dim and i != j and t in PHASES):
-            raise ValueError(f"operand {self.operand} is not e_i + t e_j with distinct imaginary units and t = +-1, +-i")
+            raise ValueError(
+                f"operand {self.operand} is not e_i + t e_j with distinct imaginary units and t = +-1, +-i"
+            )
         if not 0 <= self.x < self.x ^ (i ^ j) < dim:
             raise ValueError(f"{self.x} is not the smaller member of its pair for m = {i ^ j}")
 
