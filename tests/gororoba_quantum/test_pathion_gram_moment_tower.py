@@ -97,6 +97,7 @@ def test_basis_holds_every_distinct_circuit_once() -> None:
     keys = {gt.pattern_key(b) for o in gt.BASIS_SOURCES for b in gt.blocks(o)}
     expect({gt.pattern_key(b) for b in representatives}, keys)
     expect(sum(gt.aligned(b) for b in representatives), 8)
+    expect(sum(b.operand[3] in (1j, -1j) for b in representatives), 8)
 
 
 def test_basis_summary_reproduces_every_nullity() -> None:
