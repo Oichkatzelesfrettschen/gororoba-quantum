@@ -524,6 +524,7 @@ def standalone_campaign_groups() -> list[Group]:
     from maximal_experiments import spectator_wavefront_ramsey_group
     from pathion_coset_block import pathion_coset_map_group
     from pathion_gram_moment import pathion_gram_moment_group
+    from pathion_gram_moment_tower import pathion_gram_moment_signs_group, pathion_gram_moment_tower_group
     from pathion_kernel_map import pathion_kernel_map_group
     from pathion_kernel_map_orientation import pathion_kernel_map_orientation_group
     from pathion_parallel_coset import pathion_parallel_coset_group
@@ -552,6 +553,8 @@ def standalone_campaign_groups() -> list[Group]:
         pathion_kernel_map_orientation_group(),
         pathion_coset_map_group(),
         pathion_gram_moment_group(),
+        pathion_gram_moment_signs_group(),
+        pathion_gram_moment_tower_group(),
         pathion_parallel_coset_group(),
         pathion_wide_coset_group(),
         pathion_wide_coset_d32_group(),
