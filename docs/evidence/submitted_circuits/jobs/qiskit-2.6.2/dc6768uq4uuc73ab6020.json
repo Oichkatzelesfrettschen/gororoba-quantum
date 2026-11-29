@@ -1,0 +1,51 @@
+{
+ "schema": "submitted-circuit-row-v1",
+ "row": {
+  "job_id": "dc6768uq4uuc73ab6020",
+  "run": "results/live/2026-11-29T184621.210235Z",
+  "retained_file": "results/live/2026-11-29T184621.210235Z/isa.qpy",
+  "retained_sha256": "8bbb62c51b7bd505c5e3b851a206c617f427f11d0f022d0c73df78a47eae9a3a",
+  "order_source": "record.json submission.jobs[].pubs",
+  "expected_pubs": [
+   "ibm_marrakesh_static_pub_01",
+   "ibm_marrakesh_static_pub_02",
+   "ibm_marrakesh_static_pub_03",
+   "ibm_marrakesh_static_pub_04",
+   "ibm_marrakesh_static_pub_05",
+   "ibm_marrakesh_static_pub_06",
+   "ibm_marrakesh_static_pub_07",
+   "ibm_marrakesh_static_pub_08",
+   "ibm_marrakesh_static_pub_09",
+   "ibm_marrakesh_static_pub_10",
+   "ibm_marrakesh_static_pub_11"
+  ],
+  "items": 11,
+  "item_kinds": [
+   "CircuitItem"
+  ],
+  "positional_matches": 11,
+  "submitted_qpy_sha256": [
+   "b44d45962956ec44a17c72cd6082c491a24affb7cab45a7dbd6209cbd8ed71bf",
+   "6794a0c512abe55be9132922c1a7673ae1770fa8217189b63766c51ca74e87ba",
+   "29517f5d24052b158372a5f1447203c5558e67b524744454cedd500467fdaf8c",
+   "d4d113b51f68d02683990aac20ff54864847e3adfa63a21e31203f926f16c5ba",
+   "c30223fe52381c3311484635d3cc88f29b9854157257eece954461bca16edf3a",
+   "52f7c8b8d947896ae1be239518360f1e9b3f9f53572f51a5ca0f1bcc8f5081ad",
+   "fe8f96074feef4868498e50a7c00a4e172676faece7b2e9bc4d86d84b93b8110",
+   "127d2896d0b02a39b755910463d040fd64e62ff90f0baa369fec91c934ba3619",
+   "176a0c71cddc50d3fb7d4a744524e3e9a55523b1f7a8a08a793a7bdb86e43176",
+   "15c5604c4ef023e4f9dd8b09a3c24d7167ce88428435dacf4f35aed12984dee7",
+   "2c6bd9918824c2090ca7810f862492ffe1de02875177d399bcb7da4beb9a6c71"
+  ]
+ },
+ "provenance": {
+  "origin": "service",
+  "retrieved_utc": "2026-11-29T21:03:04.776884+00:00",
+  "operation": "read existing job inputs; submissions and uploads excluded",
+  "runtime_versions": {
+   "qiskit": "2.6.2",
+   "qiskit-ibm-runtime": "0.51.0"
+  },
+  "collector_sha256": "f4a09c11354074974f2268af2e48ec636f832260f9de8f2a1a4db61eb85ce888"
+ }
+}

@@ -4648,6 +4648,27 @@
       "run": "results/live/2026-11-29T165013.404827Z",
       "family": "pathion Gram-moment pattern basis (A_5 to A_7, real and complex)",
       "question": "Does each of the 16 sign patterns of the four-qubit Gram-moment circuit, 8 of them at t = +-i, read on its side of 3/8 on this device, so that every two-term nullity of A_5, A_6 and A_7 and over C follows by counting?"
+    },
+    {
+      "id": "ibm-fez-pathion-complex-kernel-map",
+      "provider": "ibm",
+      "run": "results/live/2026-11-29T184307.452373Z",
+      "family": "pathion complex kernel map (A_5, six qubits, t = +-i)",
+      "question": "Does the six-qubit kernel map of e_1 + i e_3 and e_1 +- i e_26, beside their real twins e_1 + e_3 and e_1 + e_26, read the nullity over C on this device through the twin-pair selector contrast 16 c_C / (c_C + c_R)?"
+    },
+    {
+      "id": "ibm-kingston-pathion-complex-kernel-map",
+      "provider": "ibm",
+      "run": "results/live/2026-11-29T184443.771480Z",
+      "family": "pathion complex kernel map (A_5, six qubits, t = +-i)",
+      "question": "Does the six-qubit kernel map of e_1 + i e_3 and e_1 +- i e_26, beside their real twins e_1 + e_3 and e_1 + e_26, read the nullity over C on this device through the twin-pair selector contrast 16 c_C / (c_C + c_R)?"
+    },
+    {
+      "id": "ibm-marrakesh-pathion-complex-kernel-map",
+      "provider": "ibm",
+      "run": "results/live/2026-11-29T184621.210235Z",
+      "family": "pathion complex kernel map (A_5, six qubits, t = +-i)",
+      "question": "Does the six-qubit kernel map of e_1 + i e_3 and e_1 +- i e_26, beside their real twins e_1 + e_3 and e_1 + e_26, read the nullity over C on this device through the twin-pair selector contrast 16 c_C / (c_C + c_R)?"
     }
   ],
   "claims": [
