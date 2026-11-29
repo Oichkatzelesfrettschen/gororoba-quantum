@@ -331,6 +331,25 @@ def orbit_label(y: Sequence[int]) -> str:
     return "other"
 
 
+def null_direction(y: Sequence[int]) -> list[Gauss]:
+    z = split_coordinates(y)
+    u, v = z[:7], z[8:]
+    return list(u) if any(c != (0, 0) for c in u) else list(v)
+
+
+def vb_pair_invariants(x: Sequence[int], y: Sequence[int]) -> str:
+    """(proportional, eta(w_x, w_y) = 0, eta(w_x, conj w_y) = 0) for the null directions of a VB x VB pair."""
+    a, b = null_direction(x), null_direction(y)
+    prop = all(gmul(a[i], b[j]) == gmul(a[j], b[i]) for i in range(7) for j in range(i + 1, 7))
+
+    def eta(p: Sequence[Gauss], q: Sequence[Gauss]) -> Gauss:
+        t = [gmul(s, r) for s, r in zip(p, q, strict=True)]
+        return (sum(e * c[0] for e, c in zip(ETA, t, strict=True)), sum(e * c[1] for e, c in zip(ETA, t, strict=True)))
+
+    conj_b = [(c[0], -c[1]) for c in b]
+    return f"proportional={prop} eta0={eta(a, b) == (0, 0)} eta_conj0={eta(a, conj_b) == (0, 0)}"
+
+
 def y_from_split(u: dict[int, int], mu: int, v: dict[int, int]) -> list[int]:
     """a5_zero_divisor_strata.y_from_split for an integer split point."""
     zp = [0] * 15
@@ -387,13 +406,19 @@ def all_pairs(n: int) -> dict[str, Any]:
     results = parallel.ordered_map(pair_rank, [(n, tt[k][1], tt[m][1]) for k, m in pairs])
     ranks: dict[str, list[int]] = {}
     orbit_pairs: dict[str, int] = {}
+    vb_pairs: dict[str, int] = {}
     for (k, m), (r, _) in zip(pairs, results, strict=True):
         ranks.setdefault(f"{nullities[k]},{rnull[m]}", []).append(r)
         if n == 5 and nullities[k] == 12 and rnull[m] == 12:
-            tag = f"{orbit_label([int(c) for c in tt[k][1]])} x {orbit_label([int(c) for c in tt[m][1]])} rank {r}"
+            xi, yi = [int(c) for c in tt[k][1]], [int(c) for c in tt[m][1]]
+            tag = f"{orbit_label(xi)} x {orbit_label(yi)} rank {r}"
             orbit_pairs[tag] = orbit_pairs.get(tag, 0) + 1
+            if orbit_label(xi) == "VB" and orbit_label(yi) == "VB":
+                vtag = f"{vb_pair_invariants(xi, yi)} rank {r}"
+                vb_pairs[vtag] = vb_pairs.get(vtag, 0) + 1
     return {
         "orbit_pair_ranks_12_12": dict(sorted(orbit_pairs.items())),
+        "vb_pair_invariant_ranks": dict(sorted(vb_pairs.items())),
         "pairs": len(pairs),
         "rank_dmu_by_class": {key: sorted(set(v)) for key, v in sorted(ranks.items())},
         "coker_equals_common_kernel": all(ok for _, ok in results),

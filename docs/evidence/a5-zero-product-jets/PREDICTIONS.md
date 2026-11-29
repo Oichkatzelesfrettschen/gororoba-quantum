@@ -65,3 +65,13 @@ Predictions written 2026-11-29T01:25Z, before the orbit-pair tally of class (12,
 P-G1: on class (12, 12) rank dmu is a function of the orbit pair (orbit of x0, orbit of y0) among VB, V, V^a_+, V^a_-.
 P-G2: rank 32 occurs only on pairs with an x0 or y0 outside VB; ranks 24 and 26 occur only on VB x VB pairs.
 ```
+
+Outcome of the orbit-pair tally (2026-11-29T01:29Z): P-G1 refuted: VB x VB pairs take rank 24 (336 pairs), 26 (672)
+and 28 (672); V x VB and VB x V pairs take 28, V^a_+ x V^a_- and V^a_- x V^a_+ take 32. P-G2 held.
+
+Predictions written 2026-11-29T01:31Z, before the null-direction tally of the VB x VB pairs:
+
+```text
+P-H1: for a VB x VB zero pair, write w_x, w_y for the null directions (the nonzero one of u', v' in split
+  coordinates). rank dmu is determined by (w_y proportional to w_x, eta(w_x, w_y) = 0, eta(w_x, conj w_y) = 0).
+```

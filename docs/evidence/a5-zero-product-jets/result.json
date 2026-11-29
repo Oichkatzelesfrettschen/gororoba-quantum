@@ -207,6 +207,7 @@
  },
  "all_pairs_A4": {
   "coker_equals_common_kernel": true,
+  "orbit_pair_ranks_12_12": {},
   "pairs": 336,
   "pass": true,
   "rank_dmu_by_class": {
@@ -217,6 +218,15 @@
  },
  "all_pairs_A5": {
   "coker_equals_common_kernel": true,
+  "orbit_pair_ranks_12_12": {
+   "V x VB rank 28": 336,
+   "VB x V rank 28": 336,
+   "VB x VB rank 24": 336,
+   "VB x VB rank 26": 672,
+   "VB x VB rank 28": 672,
+   "V^a_+ x V^a_- rank 32": 168,
+   "V^a_- x V^a_+ rank 32": 168
+  },
   "pairs": 5040,
   "pass": true,
   "rank_dmu_by_class": {
@@ -5093,6 +5103,6 @@
    ]
   ]
  },
- "script_sha256": "e63a853a4bd592088a07e8290054202d65ca746c8b267087b281f761dbc5cbab",
+ "script_sha256": "a50bb7aac071fb93c9c9fbe81dacc45566b7ac8ae6733da288a8f17b7eb3490a",
  "seed": 56305
 }
