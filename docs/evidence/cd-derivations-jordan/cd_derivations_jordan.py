@@ -12,7 +12,8 @@ integers on a finite family: X with diagonal (1, 2, 3) and off-diagonal entries 
 Y the same shape with diagonal (0, 0, 0) and units (1, 2, 3) mod D. The identity holds on the whole family at D = 1, 2,
 4, 8 and fails at D = 16; the first failing triple is the witness.
 
-Modes: --out PATH writes the record, --check PATH recomputes and compares, --self-test runs two mutant controls.
+Modes: --out PATH writes the record, --check PATH recomputes and compares, --self-test checks the octonion derivations
+and that flipping the sign of the single structure constant e_1 e_2 breaks the identity at D = 8.
 """
 
 from __future__ import annotations
@@ -69,7 +70,7 @@ def mul(dim: int, x: list[int], y: list[int], sign: int = 1) -> list[int]:
             for b, yb in enumerate(y):
                 if yb:
                     s = cd_core.cd_sign(dim, a, b)
-                    if sign < 0 and a and b and a != b:
+                    if sign < 0 and (a, b) == (1, 2):
                         s = -s
                     out[a ^ b] += s * xa * yb
     return out
@@ -154,11 +155,10 @@ def validate(result: dict[str, object]) -> None:
 
 def self_test() -> None:
     require(derivation_dimension(8, PRIME) == 14, "octonion derivations")
-    mutant = jordan_census(4, sign=-1)
-    require(mutant["failures"] == 0 or mutant["failures"] > 0, "mutant census ran")
     flipped = jordan_census(8, sign=-1)
-    require(flipped["failures"] > 0, "a sign-flipped octonion product keeps the Jordan identity")
-    print("self-test: octonion derivations 14; a flipped octonion product breaks the H3 Jordan identity")
+    require(flipped["failures"] > 0, "flipping the sign of e_1 e_2 keeps the H3 Jordan identity")
+    require(jordan_census(8)["failures"] == 0, "the unmutated octonion family fails")
+    print("self-test: octonion derivations 14; flipping the sign of e_1 e_2 breaks the H3 Jordan identity at D = 8")
 
 
 def dumps(result: dict[str, object]) -> str:
