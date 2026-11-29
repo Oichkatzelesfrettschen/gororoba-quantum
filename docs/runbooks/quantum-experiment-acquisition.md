@@ -26,6 +26,12 @@ producer digests of the commit that wrote it and names the retained campaign by 
 holds a plan for a repeat that would execute to the current producer digests; its replay of a retained
 `day-repeat-analysis.json` reads the producer digests from the successor, so an edit of a shared producer such as
 `scripts/qd_platform.py` leaves the replay valid, and every other campaign byte still regenerates from the current sources.
+Gate `core-ascella-day-repeat-matched-replay` runs that replay on demand. Its floats reproduce under the pinned gates-lane
+interpreter and in the runner image, and differ in the last bits under an off-pin interpreter or on an arm CPU (issue
+#1065). The replay skips the two identity fields `campaign_sha256` and `scheduled_analysis_source_sha256`, which record
+the campaign and the checker that wrote the analysis; the checker has changed since, so a rewrite in the runner image
+reproduces the values but not the file. The gate declares the record under `replays`, and the runner-image ledger lists
+it under `exempt` with that reason, since `add` binds only bytes that carry a runner-image receipt.
 The repeat's [findings](../evidence/ascella-transition-day-repeat-ci/findings.md) compare all five
 matched meshes 33.38 hours after the baseline. The [transport-source successor](../evidence/ascella-transition-day-repeat-reviewed-transport/README.md)
 binds the provider wrapper and local launcher; the original cases retain their bytes and timing windows.

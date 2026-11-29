@@ -1,0 +1,32 @@
+{
+ "schema": "qi-provider-probe-cases-v1",
+ "backend": "tuna_17",
+ "backend_type_id": 7,
+ "nqubits": 17,
+ "shots": 256,
+ "purpose": "Diagnostic probe of the Tuna-17 failure \"No space left on device\" (batches 965177, 965181): an idle readout of all qubits, the native gate set on q1, q2, q4 (couplers 1-4, 2-4) with every gate followed by its inverse, and X on q11, the qubit named in the failing path. Each job either runs or fails; which ones fail separates a device-wide fault from a circuit or q11 dependence. Bit strings put qubit 0 at the rightmost character; 256 shots each, about 2.7 s per job, 0 credits.",
+ "approval": "owner 2026-11-24T06:58Z: \"Try a very tiny probe run to Qx and Ry for these with gatesmaxxing and a tiny run to tuna-17 as well to see what else is up\"",
+ "circuits": [
+  {
+   "file": "tuna-idle.cq",
+   "sha256": "1cc7649f221ea2c05667dd527732fb33bc4658b0c9a82ad617a8ad4ec0a3c9fe",
+   "expected": {
+    "00000000000000000": 1
+   }
+  },
+  {
+   "file": "tuna-gate-cover.cq",
+   "sha256": "5d91b72cf11c6b8968fa73cbc7e83817e18e1fe5c42703e86c26516a0dd2d458",
+   "expected": {
+    "00000000000000010": 1
+   }
+  },
+  {
+   "file": "tuna-x-q11.cq",
+   "sha256": "cdd01c00f668d55f396195d1c99b52f620cd7fb84dc644bb38d88153431cfc55",
+   "expected": {
+    "00000100000000000": 1
+   }
+  }
+ ]
+}

@@ -232,3 +232,15 @@ at two zero pairs with both factors off their sheets in the open orbit, which re
 `off_sheet`). The sentence of P-N2 that the extending jets are not one cubic hypersurface does not follow from
 value rank 4; at p it follows from the greatest common divisor 1 of the four cubics, and the ideal they generate has
 dimension 8 and multiplicity 81 in the 12 variables they use (result 9).
+
+Pool row QPU-132 asks for a cross-check of the arc jumps against the gororoba-open binding `surreal_algebra_py`.
+Prediction written 2026-11-29T05:56Z in the docstring of `valuation_jump_crosscheck.py`, before its first run:
+
+```text
+P-L1: the binding's product equals cd_core on every basis pair at n = 4 and 5; on every arc the binding's
+  valuation_jump equals the jump from the product coefficients of zero_product_jets.mul; at a zero pair, constant and
+  annihilator arcs are infinite, a basis tangent has jump 1 or infinite, a kernel or pair jet has jump at least 2, and a
+  degree-3 truncated derivation flow at p has jump at least 4; a pair with nonzero product has jump 0.
+```
+Outcome (2026-11-29T05:57Z): P-L1 held: 256 and 1024 basis pairs equal, 823 arcs with 0 disagreements and 0 arcs
+outside the predicted ranges; 16 of the 21 derivation flows have jump exactly 4 and 5 are infinite.

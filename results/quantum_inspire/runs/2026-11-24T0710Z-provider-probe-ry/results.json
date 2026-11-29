@@ -1,0 +1,84 @@
+{
+ "schema": "qi-collection-v1",
+ "collected_utc": "2026-11-24T07:11:02+00:00",
+ "jobs": [
+  {
+   "file": "ry-gate-max.cq",
+   "job": {
+    "id": 1757906,
+    "created_on": "2026-11-24T07:10:06.818419Z",
+    "file_id": 1769055,
+    "algorithm_type": "quantum",
+    "status": "completed",
+    "batch_job_id": 965184,
+    "queued_at": "2026-11-24T07:10:08.872424Z",
+    "finished_at": "2026-11-24T07:10:34.103685Z",
+    "number_of_shots": 256,
+    "raw_data_enabled": true,
+    "session_id": "74a9a518-16fd-4f24-97ac-a77d179e875b",
+    "trace_id": "",
+    "message": "",
+    "source": ""
+   },
+   "results": [
+    {
+     "id": 1717769,
+     "created_on": "2026-11-24T07:10:34.061530Z",
+     "job_id": 1757906,
+     "execution_time_in_seconds": 25.065806,
+     "shots_requested": 256,
+     "shots_done": 256,
+     "results": {
+      "000000001": 3,
+      "010000000": 1,
+      "010000001": 3,
+      "100000000": 18,
+      "100000001": 217,
+      "100100000": 1,
+      "100100001": 5,
+      "101000001": 1,
+      "101100000": 1,
+      "101100001": 2,
+      "110000000": 1,
+      "110000001": 3
+     }
+    }
+   ],
+   "logs": null
+  },
+  {
+   "file": "ry-x-baseline.cq",
+   "job": {
+    "id": 1757907,
+    "created_on": "2026-11-24T07:10:07.493895Z",
+    "file_id": 1769056,
+    "algorithm_type": "quantum",
+    "status": "completed",
+    "batch_job_id": 965184,
+    "queued_at": "2026-11-24T07:10:34.142628Z",
+    "finished_at": "2026-11-24T07:10:52.115216Z",
+    "number_of_shots": 256,
+    "raw_data_enabled": true,
+    "session_id": "74a9a518-16fd-4f24-97ac-a77d179e875b",
+    "trace_id": "",
+    "message": "",
+    "source": ""
+   },
+   "results": [
+    {
+     "id": 1717770,
+     "created_on": "2026-11-24T07:10:52.067007Z",
+     "job_id": 1757907,
+     "execution_time_in_seconds": 17.841712,
+     "shots_requested": 256,
+     "shots_done": 256,
+     "results": {
+      "10": 256
+     }
+    }
+   ],
+   "logs": null
+  }
+ ],
+ "transactions": []
+}

@@ -1,0 +1,26 @@
+{
+ "schema": "qi-provider-probe-cases-v1",
+ "backend": "Rydberg",
+ "backend_type_id": 5,
+ "nqubits": 9,
+ "shots": 256,
+ "purpose": "Service probe on the Ry emulator: every gate of the Ry gate set with its inverse on nine qubits, and the X-only baseline that completed on 2026-10-17. Ry measures every qubit at the end with qubit 0 at the leftmost character.",
+ "approval": "owner 2026-11-24T06:58Z: \"Try a very tiny probe run to Qx and Ry for these with gatesmaxxing and a tiny run to tuna-17 as well to see what else is up\"",
+ "circuits": [
+  {
+   "file": "ry-gate-max.cq",
+   "sha256": "90b007a7596eb7c964c8487f6fe578d8df4e59eae20f41fa2b8b7668827d4f66",
+   "expected": {
+    "100000001": 1
+   }
+  },
+  {
+   "file": "ry-x-baseline.cq",
+   "sha256": "bd08a6b8a6749768d9c7375dd3f2ec0785918ceeccc609d7926a2e51c875bd96",
+   "expected": {
+    "10": 1
+   },
+   "nqubits": 2
+  }
+ ]
+}

@@ -1,0 +1,59 @@
+{
+ "schema": "qi-submission-state-v1",
+ "phase": "enqueued",
+ "started_utc": "2026-11-24T07:10:05+00:00",
+ "approval": "owner 2026-11-24T06:58Z: \"Try a very tiny probe run to Qx and Ry for these with gatesmaxxing and a tiny run to tuna-17 as well to see what else is up\"",
+ "backend": "Rydberg",
+ "backend_type_id": 5,
+ "cases_sha256": "b814f415c2d4c791fb7d8404cbd44b7b8da985ab9fc89df39cb1344209f368ac",
+ "shots": 256,
+ "jobs": [
+  {
+   "file": "ry-gate-max.cq",
+   "job": 1757906,
+   "sha256": "90b007a7596eb7c964c8487f6fe578d8df4e59eae20f41fa2b8b7668827d4f66"
+  },
+  {
+   "file": "ry-x-baseline.cq",
+   "job": 1757907,
+   "sha256": "bd08a6b8a6749768d9c7375dd3f2ec0785918ceeccc609d7926a2e51c875bd96"
+  }
+ ],
+ "project": 866403,
+ "batch_job": 965184,
+ "submission": {
+  "schema": "qi-submission-v2",
+  "state": "enqueued",
+  "created_utc": "2026-11-24T07:10:07+00:00",
+  "approval": "owner 2026-11-24T06:58Z: \"Try a very tiny probe run to Qx and Ry for these with gatesmaxxing and a tiny run to tuna-17 as well to see what else is up\"",
+  "backend": "Rydberg",
+  "backend_type_id": 5,
+  "cases_sha256": "b814f415c2d4c791fb7d8404cbd44b7b8da985ab9fc89df39cb1344209f368ac",
+  "backend_status_at_submit": "idle",
+  "queue_at_submit": {
+   "number_of_jobs_in_queue": 0,
+   "min_wait_time_in_queue_secs": 0.0,
+   "avg_wait_time_in_queue_secs": 0.0,
+   "max_wait_time_in_queue_secs": 0.0
+  },
+  "queue_user_only": true,
+  "queue_limit_at_submit": 1,
+  "batch_job": 965184,
+  "project": 866403,
+  "shots": 256,
+  "jobs": [
+   {
+    "file": "ry-gate-max.cq",
+    "job": 1757906,
+    "sha256": "90b007a7596eb7c964c8487f6fe578d8df4e59eae20f41fa2b8b7668827d4f66"
+   },
+   {
+    "file": "ry-x-baseline.cq",
+    "job": 1757907,
+    "sha256": "bd08a6b8a6749768d9c7375dd3f2ec0785918ceeccc609d7926a2e51c875bd96"
+   }
+  ],
+  "submitted_utc": "2026-11-24T07:10:07+00:00"
+ },
+ "confirmed_utc": "2026-11-24T07:10:07+00:00"
+}
