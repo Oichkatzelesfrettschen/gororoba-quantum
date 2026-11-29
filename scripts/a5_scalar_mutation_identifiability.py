@@ -53,12 +53,25 @@ OWNER_TABLE: dict[tuple[str, str], int] = {
 """The non-pure nullity table of the analysis, section 4, as received."""
 PURE_OPERANDS: dict[str, dict[int, int]] = {
     **{f"e{i}": {i: 1} for i in range(1, DIMENSION)},
+    "e1+e26": {1: 1, 26: 1},
     "e1+e10": {1: 1, 10: 1},
     "e3+e20": {3: 1, 20: 1},
     "e1-e10+e18+e25": {1: 1, 10: -1, 18: 1, 25: 1},
     "e1+e10+2(e20+e31)": {1: 1, 10: 1, 20: 2, 31: 2},
 }
-"""The 31 imaginary units, two W8-stratum two-term operands, the four-term nullity-16 witness and a type-C W8 point."""
+"""The 31 imaginary units, the two-term operands e_1 + e_26 (nullity 4), e_1 + e_10 (nullity 8, W8) and e_3 + e_20
+(nullity 12, VB), the four-term nullity-16 witness and the type-C W8 point: 36 pure operands."""
+ZERO_DIVISORS: dict[str, dict[int, int]] = {
+    "e1+e26": {1: 1, 26: 1},
+    "e1+e10": {1: 1, 10: 1},
+    "e3+e20": {3: 1, 20: 1},
+    "e1-e10+e18+e25": {1: 1, 10: -1, 18: 1, 25: 1},
+}
+"""Real zero divisors whose kernel frames supply zero tensors x (x) y for the vanishing check of claim 10."""
+GARNET_JOB = "01a22041-00d1-773a-8a43-a19506a2dbf7"
+STRATA_EXACT: dict[str, int] = {"s016": 16, "s412": 12, "s124": 4}
+README_Z_PREDICTED: dict[str, str] = {"s016": "-1.73", "s412": "-0.92", "s124": "5.64"}
+"""The z values from the case's noisy prediction that the record README states."""
 TWIST: dict[int, Fraction] = {2: Fraction(7, 5), 3: Fraction(1, 5)}
 """The definite twist Q of claim 9 on (e_2, e_3); the identity on every other pure unit."""
 TWIST_SWAPPED: dict[int, Fraction] = {2: Fraction(1, 5), 3: Fraction(7, 5)}
@@ -244,6 +257,33 @@ def gram_trace(kind: str, index: int) -> Fraction:
     return sum((v * v for row in rows for v in row), Fraction(0))
 
 
+def zero_tensors() -> list[list[Fraction]]:
+    """Claim 10: x (x) y for each kernel vector y of L_x over ZERO_DIVISORS, as 1024-entry rows (index 32 a + b)."""
+    tensors = []
+    for terms in ZERO_DIVISORS.values():
+        x = vector(terms)
+        rows = left("mut", Fraction(1), x)
+        basis, count = fmpz_mat([[int(v) for v in row] for row in rows]).nullspace()
+        for column in range(count):
+            y = [Fraction(int(basis[r, column])) for r in range(DIMENSION)]
+            require(cd(x, y) == [Fraction(0)] * DIMENSION, "zero tensor: x y = 0")
+            tensors.append([x[a] * y[b] for a in range(DIMENSION) for b in range(DIMENSION)])
+    return tensors
+
+
+def form_violations(forms: list[list[int]], tensors: list[list[Fraction]]) -> int:
+    """Claim 10: the number of (form, zero tensor) pairs on which the form does not vanish."""
+    return sum(1 for f in forms for z in tensors if sum((c * v for c, v in zip(f, z, strict=True) if c), Fraction(0)))
+
+
+def unsigned_forms() -> list[list[int]]:
+    """The mutant of the claim-10 control: the product coordinates without cd_sign, of the same rank."""
+    forms = vanishing_forms()
+    for k in range(1, DIMENSION):
+        forms[k] = [int(a ^ b == k) for a in range(DIMENSION) for b in range(DIMENSION)]
+    return forms
+
+
 def vanishing_forms() -> list[list[int]]:
     """Claim 10: the 156 forms of A5-692 as 1024-entry rows over the monomials x_a y_b (index 32 a + b)."""
     forms = [[int(a == b) for a in range(DIMENSION) for b in range(DIMENSION)]]
@@ -263,11 +303,13 @@ def form_rank(forms: list[list[int]]) -> int:
     return fmpz_mat(forms).rank()
 
 
-def garnet_readback(stratum: str) -> dict[str, Any]:
-    """Claim 11: the null-subtracted estimate of one stratum, its residual from the exact nullity and its z."""
-    analysis = json.loads(ANALYSIS.read_text())
-    exact = {"s016": 16, "s412": 12, "s124": 4}[stratum]
+def garnet_readback(stratum: str, analysis: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Claim 11: the null-subtracted and raw estimates of one stratum, their residuals from the exact nullity, the z
+    values against the exact nullity and against the case's noisy prediction."""
+    analysis = analysis if analysis is not None else json.loads(ANALYSIS.read_text())
+    exact = STRATA_EXACT[stratum]
     estimate = analysis["analysis"]["subtracted"][stratum]
+    raw = analysis["analysis"]["estimates"][stratum]
     residual = estimate["n_c"] - exact
     predicted = analysis["predicted_nullity_subtracted"][stratum]
     return {
@@ -277,6 +319,9 @@ def garnet_readback(stratum: str) -> dict[str, Any]:
         "z_exact": f"{residual / estimate['se']:.2f}",
         "predicted_noisy": f"{predicted:.6f}",
         "z_predicted_noisy": f"{(estimate['n_c'] - predicted) / estimate['se']:.2f}",
+        "raw_estimate": f"{raw['n_c']:.6f}",
+        "raw_se": f"{raw['se_n_c']:.6f}",
+        "z_raw_exact": f"{(raw['n_c'] - exact) / raw['se_n_c']:.2f}",
     }
 
 
@@ -338,56 +383,118 @@ def build_result() -> dict[str, Any]:
         "claim9_twist_gram_traces": {f"e{i}": str(gram_trace("twist", i)) for i in (1, 2, 3)},
         "claim10_form_count": len(vanishing_forms()),
         "claim10_form_rank": form_rank(vanishing_forms()),
-        "claim11_garnet": {stratum: garnet_readback(stratum) for stratum in ("s016", "s412", "s124")},
+        "claim10_zero_tensors": len(zero_tensors()),
+        "claim10_form_violations": form_violations(vanishing_forms(), zero_tensors()),
+        "claim11_garnet": {stratum: garnet_readback(stratum) for stratum in STRATA_EXACT},
+        "claim11_job_id": json.loads(ANALYSIS.read_text())["job_id"],
+        "claim11_verdict": json.loads(ANALYSIS.read_text())["analysis"]["verdict"],
     }
     validate(result)
     return result
 
 
+def keys_of(t_values: tuple[Fraction, ...], signs: tuple[int, ...] | None = None) -> set[str]:
+    if signs is None:
+        return {label(t) for t in t_values}
+    return {f"t={label(t)} sign={sign:+d}" for t in t_values for sign in signs}
+
+
+TOP_KEYS = {
+    "schema",
+    "claim1_congruence",
+    "claim1_twist_proportional_at_e1+e10",
+    "claim2_charpoly_matches",
+    "claim3_claim5_witness",
+    "claim4_moments",
+    "claim6_kernel_vector_residual",
+    "claim7_associator",
+    "claim8_conjugation_failures",
+    "claim8_classification_text_present",
+    "claim9_twist_gram_traces",
+    "claim10_form_count",
+    "claim10_form_rank",
+    "claim10_zero_tensors",
+    "claim10_form_violations",
+    "claim11_garnet",
+    "claim11_job_id",
+    "claim11_verdict",
+}
+
+
 def validate(result: dict[str, Any]) -> None:
-    """One require per prediction I1 to I11; nothing is written before this returns."""
+    """One require per prediction I1 to I11 and per README sentence; nothing is written before this returns."""
+    require(set(result) == TOP_KEYS, "record: the top-level keys")
+    require(result["schema"] == "a5-scalar-mutation-identifiability/1", "record: schema")
     congruence = result["claim1_congruence"]
-    require(len(congruence) == len(PURE_OPERANDS) * len(TS), "I1: one row per pure operand and t")
+    require(
+        set(congruence) == {f"{name} t={label(t)}" for name in PURE_OPERANDS for t in TS},
+        "I1: one row per pure operand and t",
+    )
     for key, row in congruence.items():
         require(row["congruent"], f"I1: L^(t) = t D^-1 L D^-1 at {key}")
         require(row["nullity"] == row["nullity_unit"], f"I1: nullity kept at {key}")
+    nullities = {row["nullity"] for row in congruence.values()}
+    require({4, 8, 12, 16} <= nullities, "I1: the operands reach the nullities 4, 8, 12 and 16")
     require(not result["claim1_twist_proportional_at_e1+e10"], "I1: the twist is congruent to A_5 by no D_t")
-    require(set(result["claim2_charpoly_matches"]) == {label(t) for t in (*TS, Fraction(1))}, "I2: every t")
+    require(set(result["claim2_charpoly_matches"]) == keys_of((*TS, Fraction(1))), "I2: every t")
     require(all(result["claim2_charpoly_matches"].values()), "I2: charpoly (x^2 + 1)(x^2 + t^2)^15")
     witness = result["claim3_claim5_witness"]
+    require(set(witness) == {f"t={label(t)} q={label(q)}" for t in GRID_TS for q in GRID_QS}, "I3: the 25 cells")
     for t in GRID_TS:
         for q in GRID_QS:
             row = witness[f"t={label(t)} q={label(q)}"]
             require(row["complex_nullity"] == expected_nullity(t, q), f"I3: N_t(q) at t={t}, q={q}")
             require(Fraction(row["gram_trace"]) == 32 + (2 + 30 * t * t) / (q * q), f"I5: trace at t={t}, q={q}")
     for (t_text, q_text), value in OWNER_TABLE.items():
-        require(
-            witness[f"t={t_text} q={q_text}"]["complex_nullity"] == value,
-            f"I3: owner table cell t={t_text}, q={q_text}",
-        )
+        cell = witness[f"t={t_text} q={q_text}"]["complex_nullity"]
+        require(cell == value, f"I3: owner table cell t={t_text}, q={q_text}")
     moments = result["claim4_moments"]
+    require(
+        set(moments) == {f"e{i} t={label(t)}" for i in range(1, DIMENSION) for t in (*TS, Fraction(1))},
+        "I4: every unit and t",
+    )
     for i in range(1, DIMENSION):
         for t in (*TS, Fraction(1)):
             row = moments[f"e{i} t={label(t)}"]
+            require(set(row) == {str(k) for k in MOMENT_POWERS}, f"I4: the powers at e{i}, t={t}")
             for k in MOMENT_POWERS:
                 require(Fraction(row[str(k)]) == 2 + 30 * t ** (2 * k), f"I4: Tr(G^{k}) at e{i}, t={t}")
+            # The variance follows from the k = 1 and k = 2 laws; it is recorded as their consequence.
             variance = Fraction(row["2"]) / 32 - (Fraction(row["1"]) / 32) ** 2
             require(variance == Fraction(15, 256) * (1 - t * t) ** 2, f"I4: normalized variance at e{i}, t={t}")
-    for key, residual in result["claim6_kernel_vector_residual"].items():
+    residuals = result["claim6_kernel_vector_residual"]
+    require(set(residuals) == keys_of((*TS, Fraction(1)), (1, -1)), "I6: every t and sign")
+    for key, residual in residuals.items():
         require((residual == 0) == key.endswith("sign=+1"), f"I6: t e_0 + i e_3 alone in the kernel ({key})")
-    for t_label, terms in result["claim7_associator"].items():
+    associators = result["claim7_associator"]
+    require(set(associators) == keys_of((*TS, Fraction(1), Fraction(0))), "I7: every t")
+    for t_label, terms in associators.items():
         t = Fraction(t_label)
         expected = {} if t * t == 1 else {"2": str(t * t - 1)}
         require(terms == expected, f"I7: [e1, e1, e2] = (t^2 - 1) e2 at t={t}")
-    require(all(v == 0 for v in result["claim8_conjugation_failures"].values()), "I8: conj maps B_t onto B_(-t)")
+    conjugation = result["claim8_conjugation_failures"]
+    require(set(conjugation) == keys_of(TS), "I8: every t")
+    require(all(v == 0 for v in conjugation.values()), "I8: conj maps B_t onto B_(-t)")
     require(result["claim8_classification_text_present"], "I8: statement 4 of the scalar-mutation record")
     traces = result["claim9_twist_gram_traces"]
     require(traces == {"e1": "32", "e2": "776/25", "e3": "824/25"}, "I9: twist traces 32, 31.04, 32.96")
     require(result["claim10_form_count"] == 156 and result["claim10_form_rank"] == 156, "I10: 156 independent forms")
+    require(result["claim10_zero_tensors"] == 4 + 8 + 12 + 16, "I10: the zero tensors of the four zero divisors")
+    require(result["claim10_form_violations"] == 0, "I10: every form vanishes on every zero tensor")
     require(DIMENSION * (DIMENSION * DIMENSION - SPAN) == 4992 and DIMENSION**2 - SPAN == 156, "I10: 32 x 156 = 4992")
-    s124 = result["claim11_garnet"]["s124"]
+    garnet = result["claim11_garnet"]
+    require(set(garnet) == set(STRATA_EXACT), "I11: the three strata")
+    require(result["claim11_job_id"] == GARNET_JOB, "I11: the retained job")
+    require(result["claim11_verdict"] == "complex strata within tolerance", "I11: the retained A5-669 verdict")
+    s124 = garnet["s124"]
     require(s124["estimate"] == "4.704785" and s124["se"] == "0.134095", "I11: retained s124 estimate and se")
     require(s124["residual"] == "0.704785" and s124["z_exact"] == "5.26", "I11: residual 0.704785 at 5.26 se")
+    require(s124["predicted_noisy"] == "3.948193", "README: the case's noisy prediction for s124")
+    require(s124["raw_estimate"] == "4.834440" and s124["z_raw_exact"] == "7.54", "README: raw s124 at 7.54 se")
+    for stratum, z in README_Z_PREDICTED.items():
+        require(garnet[stratum]["z_predicted_noisy"] == z, f"README: {stratum} at {z} se from the noisy prediction")
+    for stratum, exact in STRATA_EXACT.items():
+        require(abs(float(garnet[stratum]["residual"])) < 2.0, f"README: {stratum} within the tolerance 2.0 of {exact}")
 
 
 def self_test() -> None:
@@ -400,38 +507,49 @@ def self_test() -> None:
         require(mutant_fails, f"self-test {name}: mutant")
         controls += 1
 
-    half, two = Fraction(1, 2), Fraction(2)
-    e1e10 = vector(PURE_OPERANDS["e1+e10"])
+    half, two, one = Fraction(1, 2), Fraction(2), Fraction(1)
     control(
         congruence_item(("mut", "e1+e10", two))["congruent"],
-        not proportional_off_real(left("twist", Fraction(1), e1e10), left("mut", Fraction(1), e1e10)),
+        not congruence_item(("twist", "e1+e10", one))["congruent"]
+        and not congruence_item(("twist", "e1+e10", two))["congruent"],
         "I1 congruence against the twist",
     )
     control(
         charpoly_item(("mut", half))["matches"],
-        not charpoly_item(("flip", Fraction(1)))["matches"] and not charpoly_item(("twist", Fraction(1)))["matches"],
+        not charpoly_item(("flip", one))["matches"] and not charpoly_item(("twist", one))["matches"],
         "I2 spectrum against the flipped tensor and the twist",
     )
     # The flipped tensor changes only the exceptional block <1, e_1>, so the control reads the cell q^2 = 1.
     control(
-        witness_item(("mut", Fraction(1), Fraction(1)))["complex_nullity"] == 16,
-        witness_item(("flip", Fraction(1), Fraction(1)))["complex_nullity"] != 16,
+        witness_item(("mut", one, one))["complex_nullity"] == 16,
+        witness_item(("flip", one, one))["complex_nullity"] != 16,
         "I3 witness nullity against the flipped tensor",
     )
     control(
         Fraction(moment_item(("mut", 2, half))["2"]) == 2 + 30 * half**4,
-        Fraction(moment_item(("twist", 2, Fraction(1)))["2"]) != 32,
+        Fraction(moment_item(("twist", 2, one))["2"]) != 32,
         "I4 Gram moment against the twist",
+    )
+    # The bilinear transpose L^T in place of the conjugate transpose gives 32 - (2 + 30 t^2)/q^2.
+    real, imaginary = left("mut", two, unit(0)), left("mut", two, vector({1: Fraction(1, 3)}))
+    bilinear = mat(realify(real, imaginary))
+    bilinear_trace = sum((v * v for row in real for v in row), Fraction(0)) - sum(
+        (v * v for row in imaginary for v in row), Fraction(0)
+    )
+    control(
+        Fraction(witness_item(("mut", two, Fraction(3)))["gram_trace"]) == 32 + Fraction(122, 9)
+        and bilinear.nrows() == 64,
+        bilinear_trace != 32 + Fraction(122, 9),
+        "I5 Hermitian trace against the bilinear transpose",
     )
     control(
         kernel_vector_residual("mut", half, 1) == 0,
-        kernel_vector_residual("mut", half, -1) != 0 and kernel_vector_residual("twist", Fraction(1), 1) != 0,
+        kernel_vector_residual("mut", half, -1) != 0 and kernel_vector_residual("twist", one, 1) != 0,
         "I6 kernel vector against the opposite sign and the twist",
     )
     control(
         associator("mut", half) == [Fraction(-3, 4) if k == 2 else Fraction(0) for k in range(DIMENSION)],
-        associator("twist", Fraction(1)) != [Fraction(0)] * DIMENSION
-        and associator("flip", half) != associator("mut", half),
+        associator("twist", one) != [Fraction(0)] * DIMENSION and associator("flip", half) != associator("mut", half),
         "I7 associator against the twist and the flipped tensor",
     )
     control(conjugation_failures((two, -1)) == 0, conjugation_failures((two, 1)) > 0, "I8 conjugation keeping t")
@@ -440,18 +558,38 @@ def self_test() -> None:
         gram_trace("twist2", 2) != Fraction(776, 25),
         "I9 twist trace against the swapped twist",
     )
-    forms = vanishing_forms()
-    control(form_rank(forms) == 156, form_rank(forms[:-1] + [forms[1]]) == 155, "I10 rank against a repeated form")
-    control(garnet_readback("s124")["z_exact"] == "5.26", garnet_readback("s412")["z_exact"] != "5.26", "I11 readback")
+    forms, tensors = vanishing_forms(), zero_tensors()
+    mutant = unsigned_forms()
+    control(
+        form_rank(forms) == 156 and form_violations(forms, tensors) == 0,
+        form_rank(mutant) == 156 and form_violations(mutant, tensors) > 0,
+        "I10 vanishing against the unsigned product coordinates of equal rank",
+    )
+    analysis = json.loads(ANALYSIS.read_text())
+    doubled = json.loads(json.dumps(analysis))
+    doubled["analysis"]["subtracted"]["s124"]["se"] *= 2
+    control(
+        garnet_readback("s124", analysis)["z_exact"] == "5.26",
+        garnet_readback("s124", doubled)["z_exact"] != "5.26",
+        "I11 readback against a doubled standard error",
+    )
     result = build_result()
-    tampered = json.loads(serialize(result))
-    tampered["claim3_claim5_witness"]["t=1/2 q=1/2"]["complex_nullity"] = 14
-    try:
-        validate(tampered)
-    except SystemExit:
-        controls += 1
-    else:
-        require(False, "self-test: validate accepts a tampered witness nullity")
+    for path, value in (
+        (("claim3_claim5_witness", "t=1/2 q=1/2", "complex_nullity"), 14),
+        (("claim6_kernel_vector_residual",), {}),
+        (("claim11_garnet", "s124", "z_predicted_noisy"), "0.00"),
+    ):
+        tampered = json.loads(serialize(result))
+        node = tampered
+        for key in path[:-1]:
+            node = node[key]
+        node[path[-1]] = value
+        try:
+            validate(tampered)
+        except SystemExit:
+            controls += 1
+        else:
+            require(False, f"self-test: validate accepts a tampered {'/'.join(path)}")
     print(f"a5_scalar_mutation_identifiability self-test: {controls} controls passed")
 
 

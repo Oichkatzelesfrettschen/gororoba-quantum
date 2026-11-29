@@ -1,32 +1,45 @@
 {
  "claim10_form_count": 156,
  "claim10_form_rank": 156,
+ "claim10_form_violations": 0,
+ "claim10_zero_tensors": 40,
  "claim11_garnet": {
   "s016": {
    "estimate": "15.809414",
    "predicted_noisy": "16.026588",
+   "raw_estimate": "15.939068",
+   "raw_se": "0.099899",
    "residual": "-0.190586",
    "se": "0.125415",
    "z_exact": "-1.52",
-   "z_predicted_noisy": "-1.73"
+   "z_predicted_noisy": "-1.73",
+   "z_raw_exact": "-0.61"
   },
   "s124": {
    "estimate": "4.704785",
    "predicted_noisy": "3.948193",
+   "raw_estimate": "4.834440",
+   "raw_se": "0.110601",
    "residual": "0.704785",
    "se": "0.134095",
    "z_exact": "5.26",
-   "z_predicted_noisy": "5.64"
+   "z_predicted_noisy": "5.64",
+   "z_raw_exact": "7.54"
   },
   "s412": {
    "estimate": "11.990801",
    "predicted_noisy": "12.109102",
+   "raw_estimate": "12.120455",
+   "raw_se": "0.103488",
    "residual": "-0.009199",
    "se": "0.128291",
    "z_exact": "-0.07",
-   "z_predicted_noisy": "-0.92"
+   "z_predicted_noisy": "-0.92",
+   "z_raw_exact": "1.16"
   }
  },
+ "claim11_job_id": "01a22041-00d1-773a-8a43-a19506a2dbf7",
+ "claim11_verdict": "complex strata within tolerance",
  "claim1_congruence": {
   "e1 t=-3": {
    "congruent": true,
@@ -72,6 +85,21 @@
    "congruent": true,
    "nullity": 8,
    "nullity_unit": 8
+  },
+  "e1+e26 t=-3": {
+   "congruent": true,
+   "nullity": 4,
+   "nullity_unit": 4
+  },
+  "e1+e26 t=1/2": {
+   "congruent": true,
+   "nullity": 4,
+   "nullity_unit": 4
+  },
+  "e1+e26 t=2": {
+   "congruent": true,
+   "nullity": 4,
+   "nullity_unit": 4
   },
   "e1-e10+e18+e25 t=-3": {
    "congruent": true,
