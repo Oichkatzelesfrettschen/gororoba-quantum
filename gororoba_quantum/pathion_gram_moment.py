@@ -21,8 +21,10 @@ selector 3, and measures all four qubits. The probability that both selectors re
 (selector 3 left idle) gives p_1 = tr(B^T B) / 2 = 1/2 on every block, the blind control: the first moment carries no
 nullity. Full depolarization of the two selectors also gives P(00) = 1/4, the misaligned value, so the aligned blocks
 carry the signal and the misaligned blocks the null. The block count N_count of blocks above 3/8 is an integer
-estimate of N that needs no visibility; N_hat = sum of 4 (p_2 - 1/4) is the linear estimate, which a visibility V
-scales to V N.
+estimate of N with no visibility division; it holds while the noise keeps both classes on their side of 3/8:
+independent selector relaxation r lifts the null to (1 + r)^2 / 4 (crossing at r = sqrt(3/2) - 1), and selector
+depolarization p lowers an aligned block to 1/2 - p/4 (crossing at p = 1/2). N_hat = sum of 4 (p_2 - 1/4) is the
+linear estimate, which a visibility V scales to V N.
 """
 
 from __future__ import annotations
@@ -186,8 +188,10 @@ def pathion_gram_moment_group() -> Group:
             summary[f"{tag}_nullity_ideal"] = float(sum(aligned(block) for block in blocks(operand)))
             summary[f"{tag}_nullity_count"] = float(sum(value > THRESHOLD for value in values))
             summary[f"{tag}_nullity_hat"] = float(sum(4.0 * (value - 0.25) for value in values))
-            summary[f"{tag}_misaligned_mean"] = float(np.mean(nulls)) if nulls else float("nan")
-            summary[f"{tag}_aligned_mean"] = float(np.mean(signals)) if signals else float("nan")
+            if nulls:
+                summary[f"{tag}_misaligned_mean"] = float(np.mean(nulls))
+            if signals:
+                summary[f"{tag}_aligned_mean"] = float(np.mean(signals))
         first = []
         for block in blocks(FIRST_MOMENT_OPERAND):
             p1 = selectors_zero(dist[f"{block.name}_p1"])
