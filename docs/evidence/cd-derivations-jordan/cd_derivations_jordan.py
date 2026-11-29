@@ -12,8 +12,14 @@ integers on a finite family: X with diagonal (1, 2, 3) and off-diagonal entries 
 Y the same shape with diagonal (0, 0, 0) and units (1, 2, 3) mod D. The identity holds on the whole family at D = 1, 2,
 4, 8 and fails at D = 16; the first failing triple is the witness.
 
+Anticommutator: for distinct nonzero i, j the sum of the squared entries of L_i L_j + L_j L_i equals eight times the
+aligned-pair count of e_i + e_j (the nullity of its left multiplication), the identity
+`Tower.sum_sq_anticommEntry_eq_finrank` of gororoba-math; the record checks it on every pair at D = 8, 16, 32, 64 and
+counts the pairs whose anticommutator is nonzero.
+
 Modes: --out PATH writes the record, --check PATH recomputes and compares, --self-test checks the octonion derivations
-and that flipping the sign of the single structure constant e_1 e_2 breaks the identity at D = 8.
+and, as a smoke check of the Jordan test, that flipping the single structure constant e_1 e_2 at D = 8 (which also
+breaks anticommutativity and the involution, so it is no alternativity control) makes the test fail.
 """
 
 from __future__ import annotations
@@ -35,6 +41,7 @@ import parallel  # noqa: E402
 
 PRIME = 1000003
 DER_DIMS = (4, 8, 16, 32)
+ANTICOMM_DIMS = (8, 16, 32, 64)
 JORDAN_DIMS = (1, 2, 4, 8, 16)
 
 
@@ -62,6 +69,43 @@ def derivation_dimension(dim: int, prime: int = PRIME) -> int:
                     matrix[row, column] = value % prime
                 row += 1
     return dim * dim - matrix.rank()
+
+
+def anticommutator_pair(task: tuple[int, int, int]) -> tuple[int, int]:
+    """(sum of squared entries of L_i L_j + L_j L_i, aligned-pair count of e_i + e_j) for one pair."""
+    dim, i, j = task
+    li, lj = _left(dim, i), _left(dim, j)
+    total = 0
+    for c in range(dim):
+        column = [0] * dim
+        for left, right in ((li, lj), (lj, li)):
+            k, s1 = right[c]
+            r, s2 = left[k]
+            column[r] += s1 * s2
+        total += sum(v * v for v in column)
+    m = i ^ j
+    aligned = sum(
+        1
+        for x in range(dim)
+        if x < x ^ m
+        and cd_core.cd_sign(dim, i, x) * cd_core.cd_sign(dim, i, x ^ m) == cd_core.cd_sign(dim, j, x) * cd_core.cd_sign(dim, j, x ^ m)
+    )
+    return total, aligned
+
+
+def _left(dim: int, p: int) -> list[tuple[int, int]]:
+    """Left multiplication by e_p as a signed permutation: column c maps to (row, sign)."""
+    return [(p ^ c, cd_core.cd_sign(dim, p, c)) for c in range(dim)]
+
+
+def anticommutator_census(dim: int) -> dict[str, int]:
+    tasks = [(dim, i, j) for i in range(1, dim) for j in range(i + 1, dim)]
+    results = parallel.ordered_map(anticommutator_pair, tasks)
+    return {
+        "pairs": len(tasks),
+        "identity_violations": sum(total != 8 * aligned for total, aligned in results),
+        "noncommuting_pairs": sum(total != 0 for total, _ in results),
+    }
 
 
 def mul(dim: int, x: list[int], y: list[int], sign: int = 1) -> list[int]:
@@ -141,6 +185,7 @@ def compute() -> dict[str, Any]:
         "prime": PRIME,
         "derivation_dimension_mod_p": {str(d): derivation_dimension(d) for d in DER_DIMS},
         "jordan_identity_H3": {str(d): jordan_census(d) for d in JORDAN_DIMS},
+        "anticommutator_census": {str(d): anticommutator_census(d) for d in ANTICOMM_DIMS},
     }
 
 
@@ -152,6 +197,9 @@ def validate(result: dict[str, Any]) -> None:
     for d in ("1", "2", "4", "8"):
         require(jor[d]["failures"] == 0, f"H3 Jordan identity fails at D = {d}")
     require(jor["16"]["failures"] > 0, "H3 Jordan identity holds on the D = 16 family")
+    anti = result["anticommutator_census"]
+    require(all(anti[d]["identity_violations"] == 0 for d in anti), "sum of squares differs from 8 N on some pair")
+    require([anti[d]["noncommuting_pairs"] for d in ("8", "16", "32", "64")] == [0, 42, 294, 1518], f"census {anti}")
 
 
 def self_test() -> None:
