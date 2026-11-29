@@ -1,7 +1,7 @@
 {
  "approval": "User, 2026-10-24: \"I approve but get me those questions, maybe 7 jobs?\"; answers: design \"elucidate the optimal jobs, runs, etc.\", spacing \"Every 2 h, ~12 h span (Recommended)\", on failure \"Skip it, continue (Recommended)\", timing \"Ticks + wait-until-due (Recommended)\". Written case: docs/design/bdsc-qualification.md#drift-series-of-one-frozen-request, 7 jobs of 1.12 credits, 7.84 credits.",
  "case": "docs/design/bdsc-qualification.md",
- "enabled": true,
+ "enabled": false,
  "jobs": [
   {
    "admit_statuses": [
