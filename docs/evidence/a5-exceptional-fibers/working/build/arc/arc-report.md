@@ -11,6 +11,11 @@ Scope: step 2 of section 10 of `docs/local/a5-failed-runs/decision-record.md`. A
 
 Geometric irreducibility: P2 is geometrically irreducible, because V(P2) is the closure of the image of the rational parametrization (u1,u2,k) -> F (A^3 is geometrically irreducible and the map is dominant, rank 3). P1 is geometrically irreducible, because it equals the 2x2 minors of [[y3, z6, y8],[z6, y7, y9]] with z6 = y6 - 2562*y10 (checked by hand against the three quadrics; modulo the four linear generators), the rank-1 locus parametrized by (mu1, lam, mu3, y10) with y3=mu1, z6=lam*mu1, y7=lam^2*mu1, y8=mu3, y9=lam*mu3. Singular's `absPrimdecGTZ` refuses characteristic p (`s5.log`), so no absFactorize output exists.
 
+The Singular scripts read their inputs relative to this directory, from the tracked copies
+`../../runs/e8vb_a2/k2.rel` and `../logs/part-b/hdr/vb.sing` (the bytes of the original `docs/local/a5-failed-runs`
+inputs, sha256 977af3c0 and cefd373c); run them with `Singular -q` from `docs/evidence/a5-exceptional-fibers/working/build/arc`.
+The logs beside them keep the paths of the original runs.
+
 ## Step 1: minimal primes (`s1_primes.sing`, `s1.log`)
 
 `minAssChar` of std(radical(K2)) returns two primes in seconds: prime 1 has dim 3, degree 3, 7 generators; prime 2 has dim 3, degree 4, 12 elements of its std basis (9 minimal generators in `primeP2.txt`: y7, y4+y6, y3, six quadrics). They match `runs/k2struct/e8vb.log`.
