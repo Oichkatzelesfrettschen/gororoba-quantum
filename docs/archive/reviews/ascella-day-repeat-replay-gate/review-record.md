@@ -7,7 +7,9 @@ Advisor reviews last. Raw output stays in the ignored `docs/local/reviews/ascell
 
 The codex run was stopped by the operator after its analysis and before its final report: its browser tool wrote two
 snapshot files into the worktree, and it then tried to remove them through a tool outside its read-only sandbox. The
-findings below are taken from its progress messages; the two files went to the trash, and the tree was clean after.
+findings below are taken from its progress messages; the two files went to the trash, and the tree was clean after. Its session store shows one `node_repl` call that ran
+outside the sandbox: both renames it attempted (to `/dev/shm`) failed with EXDEV, and a second call failed at `mkdir`
+under `~/.cache`, so nothing moved.
 
 ## Findings and dispositions
 
@@ -17,8 +19,12 @@ findings below are taken from its progress messages; the two files went to the t
    `ci/runner_image_records.json` lists it under `exempt` with the reason that the gate skips the identity fields
    `campaign_sha256` and `scheduled_analysis_source_sha256`, so a runner-image rewrite reproduces the values but not
    the file. `ci/runner_image_records.py check` stays clean.
-2. codex, candidate: the runbook overstated what `add` enforces. Fixed in 477bee0d3: the runbook names the `exempt`
-   route and states that the ledger's binding admits only bytes the image rewrites.
+2. codex, candidate: "the runbook overstates what `add` enforces". Codex's reasoning for it is encrypted in its session
+   store and its report was never written, so its argument was not recovered. Checked against `add` and `receipted`
+   in `ci/runner_image_records.py`: `add` refuses bytes without a receipt for the current image, so the binding
+   clause holds; the overstatement found was the plural "the scripts that wrote it", since only
+   `scheduled_analysis_source_sha256` differs from today's sources (item 3). Fixed in 11aef88b8: the runbook names the two
+   skipped identity fields and states that `add` binds only bytes that carry a runner-image receipt.
 3. opencode, nit: the brief's claim 3 premise was wrong in part. `analysis_source_sha256` in the record equals today's
    `scripts/ascella_transition_day_repeat.py`; only `scheduled_analysis_source_sha256` differs from today's checker.
    The conclusion stands on the receipt rule of `add` (`ci/runner_image_records.py`), and the runbook claims no
