@@ -169,7 +169,8 @@ def validation_and_decomposition() -> tuple[dict[str, Any], dict[str, Any]]:
         charge_err = 0.0
         for name, m in p["members"].items():
             durs = []
-            for rep in p["replicas_record"]:
+            # the isolated reference runs on replica 0 alone, so its PUB duration is that region's, not the maximum
+            for rep in p["replicas_record"][:1] if "isolated" in name else p["replicas_record"]:
                 base_to_k = {int(b): ph for b, ph in rep["mapping"].items()}
                 mapping = {base_to_r0[b]: base_to_k[b] for b in base_to_r0}
                 durs.append(M.duration(M.moved_ops(m["ops"], mapping), dev))
@@ -502,21 +503,19 @@ def invariants(designs: dict[str, Any]) -> dict[str, Any]:
 def build() -> dict[str, Any]:
     val, dec = validation_and_decomposition()
     designs = design_tables()
-    return rnd(
-        {
-            "schema": "orientation-architecture-v1",
-            "devices": device_tables(),
-            "validation": val,
-            "decomposition": dec,
-            "ledger": ledger(),
-            "operator_invariants": operator_invariants(),
-            "designs": designs,
-            "current_calibration_prediction": current_calibration_prediction(),
-            "coset_blocks": coset_tables(),
-            "invariants": invariants(designs),
-            "power_by_regions": power_by_regions(),
-        }
-    )
+    return {
+        "schema": "orientation-architecture-v1",
+        "devices": device_tables(),
+        "validation": val,
+        "decomposition": dec,
+        "ledger": ledger(),
+        "operator_invariants": operator_invariants(),
+        "designs": designs,
+        "current_calibration_prediction": current_calibration_prediction(),
+        "coset_blocks": coset_tables(),
+        "invariants": invariants(designs),
+        "power_by_regions": power_by_regions(),
+    }
 
 
 def verdicts(res: dict[str, Any]) -> list[str]:
@@ -552,19 +551,19 @@ def main() -> int:
     if args.recompute_circuits:
         return subprocess.call([sys.executable, str(HERE / "orientation_recompute.py"), str(HERE / "circuits.json")])
     res = build()
-    bad = verdicts(res)
+    bad = verdicts(res)  # tolerances apply to the unrounded values; rnd() only shapes the serialized record
     if args.write:
         if bad:
             print("\n".join(bad), file=sys.stderr)
             return 1
-        (HERE / "results.json").write_text(json.dumps(res, sort_keys=True, indent=1) + "\n")
+        (HERE / "results.json").write_text(json.dumps(rnd(res), sort_keys=True, indent=1) + "\n")
         print(
             "results.json written; placed regions: "
             + ", ".join(f"{b} {v['placed']}" for b, v in res["validation"].items())
         )
         return 0
     stored = json.loads((HERE / "results.json").read_text())
-    if stored != json.loads(json.dumps(res, sort_keys=True)):
+    if stored != json.loads(json.dumps(rnd(res), sort_keys=True)):
         bad.append("results.json departs from the recomputed tables")
     for line in bad:
         print(f"orientation_architecture check: {line}", file=sys.stderr)
