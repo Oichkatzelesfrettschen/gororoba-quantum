@@ -4578,6 +4578,34 @@
       "run": "results/quandela/cases/belenos_job16_replay/job-00",
       "family": "belenos_job16_replay",
       "question": "Replay belenos_mesh/job-16's circuit byte for byte on qpu:belenos to separate a chip or server change after the 2026-11-27 outage from a property of the off-cone mechanisms case."
+    },
+    {
+      "id": "ibm-kingston-pathion-gram-moment",
+      "provider": "ibm",
+      "run": "results/live/2026-11-28T231158.410069Z",
+      "family": "pathion Gram moment (A_5, dimension 32)",
+      "question": "Does ibm_kingston read the second Gram moment of the 2 x 2 coset blocks of four two-term A_5 operands on the correct side of 3/8, so that the aligned-block counts equal the nullities 8, 12, 4 and 0 with no visibility division?"
+    },
+    {
+      "id": "ibm-fez-pathion-gram-moment-basis",
+      "provider": "ibm",
+      "run": "results/live/2026-11-29T164815.625191Z",
+      "family": "pathion Gram-moment pattern basis (A_5 to A_7, real and complex)",
+      "question": "Does each of the 16 sign patterns of the four-qubit Gram-moment circuit, 8 of them at t = +-i, read on its side of 3/8 on this device, so that every two-term nullity of A_5, A_6 and A_7 and over C follows by counting?"
+    },
+    {
+      "id": "ibm-marrakesh-pathion-gram-moment-basis",
+      "provider": "ibm",
+      "run": "results/live/2026-11-29T164915.521637Z",
+      "family": "pathion Gram-moment pattern basis (A_5 to A_7, real and complex)",
+      "question": "Does each of the 16 sign patterns of the four-qubit Gram-moment circuit, 8 of them at t = +-i, read on its side of 3/8 on this device, so that every two-term nullity of A_5, A_6 and A_7 and over C follows by counting?"
+    },
+    {
+      "id": "ibm-kingston-pathion-gram-moment-basis",
+      "provider": "ibm",
+      "run": "results/live/2026-11-29T165013.404827Z",
+      "family": "pathion Gram-moment pattern basis (A_5 to A_7, real and complex)",
+      "question": "Does each of the 16 sign patterns of the four-qubit Gram-moment circuit, 8 of them at t = +-i, read on its side of 3/8 on this device, so that every two-term nullity of A_5, A_6 and A_7 and over C follows by counting?"
     }
   ],
   "claims": [
