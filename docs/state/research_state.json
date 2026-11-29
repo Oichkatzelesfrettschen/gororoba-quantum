@@ -4076,6 +4076,34 @@
       "question": "On Garnet, does the mark 101 Grover retention depart from the geometric law at depths 1 to 4 on mirrored pairs, and does the plane rotation fit adequately?"
     },
     {
+      "id": "iqm-garnet-mock-a5-complex-kernel-6500",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-11-28T003432Z-garnet_mock-a5-complex-kernel-garnet-kernel",
+      "family": "A_5 complex kernel map, coset blocks on Garnet",
+      "question": "Does the garnet:mock station accept the 6,500-shot A_5 complex-kernel case and what runtime does it estimate?"
+    },
+    {
+      "id": "iqm-garnet-mock-a5-complex-kernel-6000",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-11-28T025536Z-garnet_mock-a5-complex-kernel-garnet-kernel",
+      "family": "A_5 complex kernel map, coset blocks on Garnet",
+      "question": "Does the garnet:mock station accept the 6,000-shot A_5 complex-kernel case and what runtime does it estimate?"
+    },
+    {
+      "id": "iqm-garnet-mock-a5-complex-kernel-5800",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-11-28T034252Z-garnet_mock-a5-complex-kernel-garnet-kernel",
+      "family": "A_5 complex kernel map, coset blocks on Garnet",
+      "question": "Does the garnet:mock station accept the 5,800-shot A_5 complex-kernel case and what runtime does it estimate?"
+    },
+    {
+      "id": "iqm-garnet-a5-complex-kernel",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-11-28T034418Z-garnet-a5-complex-kernel-garnet-kernel",
+      "family": "A_5 complex kernel map, coset blocks on Garnet",
+      "question": "On Garnet, does the null-subtracted coset-block reading of the complex kernel map read the complex nullities 16, 12 and 4 within the preregistered tolerance?"
+    },
+    {
       "id": "qi-pathion-null-phase-scan-qx-2026-11-21t1650-batch-00",
       "provider": "quantum_inspire",
       "run": "results/quantum_inspire/runs/2026-11-21T1650Z-pathion_null_phase_scan_qx-batch-00",
@@ -4515,6 +4543,13 @@
       "run": "results/quantum_inspire/runs/2026-11-19T1735Z-t17-characterization_interleaved_tuna_17-q12_phase-batch-03",
       "family": "Tuna-17 interleaved characterization series (interleaved T1 at per-qubit delays, drive-context crosstalk contrasts and q12 Ramsey phase arms)",
       "question": "On Tuna-17, does the q12 Ramsey fringe carry the static phase offset of about -0.15 rad that the null-rotation scan refit predicts, at waits of 0 and 25 cycles?"
+    },
+    {
+      "id": "ibm-kingston-a5-242-orientation-merged",
+      "provider": "ibm",
+      "run": "results/live/2026-11-28T053047.595383Z",
+      "family": "A5-242 orientation bit, merged diagonal on ibm_kingston",
+      "question": "On ibm_kingston, does the bit-4 orientation character gap follow the orientation qubit, the compiled SELECT or the physical qubit, on the merged-diagonal circuits with the tile pin?"
     }
   ],
   "claims": [

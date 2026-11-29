@@ -526,6 +526,7 @@ def standalone_campaign_groups() -> list[Group]:
     from pathion_gram_moment import pathion_gram_moment_group
     from pathion_kernel_map import pathion_kernel_map_group
     from pathion_kernel_map_orientation import pathion_kernel_map_orientation_group
+    from pathion_kernel_map_orientation_merged import pathion_kernel_map_orientation_merged_group
     from pathion_parallel_coset import pathion_parallel_coset_group
     from pathion_wide_coset import pathion_wide_coset_d32_group, pathion_wide_coset_group
     from primorial_campaigns import coherence_probe_group, gap88_group
@@ -550,6 +551,7 @@ def standalone_campaign_groups() -> list[Group]:
         idle_readout_group(),
         pathion_kernel_map_group(),
         pathion_kernel_map_orientation_group(),
+        pathion_kernel_map_orientation_merged_group(),
         pathion_coset_map_group(),
         pathion_gram_moment_group(),
         pathion_parallel_coset_group(),
