@@ -1922,7 +1922,7 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" -W error scripts/heron_target_snapshot.py --check docs/evidence/heron_platform/targets.json",
+      "cmd": "\"$PYTHON\" -W error scripts/heron_target_snapshot.py --check docs/evidence/heron_platform/targets.json docs/evidence/heron_platform/targets-v2.json",
       "name": "core-254",
       "seconds": 0.2
     },
@@ -2518,6 +2518,20 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/qd_belenos_cone.py --check docs/evidence/quandela/belenos_light_cone.json results/quandela/runs/2026-10-17T213646Z-qpu_belenos-box_kite_photonic_single-job-04 results/quandela/runs/2026-10-18T025441Z-qpu_belenos-box_kite_photonic_single-job-04 results/quandela/runs/2026-10-18T042403Z-qpu_belenos-belenos_mesh-job-08 results/quandela/runs/2026-10-18T074524Z-qpu_belenos-belenos_mesh-job-09 results/quandela/runs/2026-10-18T090333Z-qpu_belenos-belenos_mesh-job-10 results/quandela/runs/2026-10-18T090434Z-qpu_belenos-belenos_mesh-job-11 results/quandela/runs/2026-10-18T090534Z-qpu_belenos-belenos_mesh-job-12 results/quandela/runs/2026-10-18T155323Z-qpu_belenos-belenos_mesh-job-13 results/quandela/runs/2026-10-18T190504Z-qpu_belenos-belenos_mesh-job-14 results/quandela/runs/2026-10-18T193509Z-qpu_belenos-belenos_mesh-job-16",
       "name": "core-546",
+      "seconds": 2.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/qd_belenos_offcone_packets.py --self-test",
+      "name": "core-778",
+      "seconds": 1.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/qd_belenos_offcone_packets.py --check docs/evidence/quandela/belenos_offcone_packets.json docs/evidence/quandela/belenos_light_cone.json results/quandela/runs/2026-10-17T213646Z-qpu_belenos-box_kite_photonic_single-job-04 results/quandela/runs/2026-10-18T025441Z-qpu_belenos-box_kite_photonic_single-job-04 results/quandela/runs/2026-10-18T042403Z-qpu_belenos-belenos_mesh-job-08 results/quandela/runs/2026-10-18T074524Z-qpu_belenos-belenos_mesh-job-09 results/quandela/runs/2026-10-18T090333Z-qpu_belenos-belenos_mesh-job-10 results/quandela/runs/2026-10-18T090434Z-qpu_belenos-belenos_mesh-job-11 results/quandela/runs/2026-10-18T090534Z-qpu_belenos-belenos_mesh-job-12 results/quandela/runs/2026-10-18T155323Z-qpu_belenos-belenos_mesh-job-13 results/quandela/runs/2026-10-18T190504Z-qpu_belenos-belenos_mesh-job-14 results/quandela/runs/2026-10-18T193509Z-qpu_belenos-belenos_mesh-job-16",
+      "name": "core-779",
       "seconds": 2.0
     },
     {
@@ -4981,6 +4995,24 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_scalar_mutation.py --check docs/evidence/a5-scalar-mutation/result.json",
+      "name": "core-a5-scalar-mutation",
+      "seconds": 120.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-scalar-mutation/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_scalar_mutation.py --self-test && \"$PYTHON\" -B -W error -O scripts/a5_scalar_mutation.py --self-test",
+      "name": "core-a5-scalar-mutation-self-test",
+      "seconds": 10.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_null_slice_associator_envelope.py --check docs/evidence/a5-null-slice-associator-envelope/result.json",
       "name": "core-a5-null-slice-associator-envelope",
       "seconds": 90.0,
@@ -5030,6 +5062,24 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_left_table_census.py --self-test && \"$PYTHON\" -B -W error -O scripts/a5_left_table_census.py --self-test",
       "name": "core-a5-left-table-census-self-test",
+      "seconds": 30.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-sign-pauli-structure/cd_sign_pauli_structure.py --check",
+      "name": "core-cd-sign-pauli-structure",
+      "seconds": 30.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-sign-pauli-structure/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-sign-pauli-structure/cd_sign_pauli_structure.py --self-test && \"$PYTHON\" -B -W error -O docs/evidence/cd-sign-pauli-structure/cd_sign_pauli_structure.py --self-test",
+      "name": "core-cd-sign-pauli-structure-self-test",
       "seconds": 30.0
     },
     {
@@ -7187,6 +7237,16 @@
       "workers": "all",
       "replays": [
         "results/quantum_inspire/pathion_null_rotation_scan_tuna_17_phase_refit.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/belenos_offcone_mechanisms_analyze.py --check docs/evidence/quandela/belenos_offcone_mechanisms_analysis.json results/quandela/cases/belenos_offcone_mechanisms/job-00 results/quandela/cases/belenos_offcone_mechanisms/job-01 results/quandela/cases/belenos_offcone_mechanisms/job-02",
+      "name": "core-belenos-offcone-mechanisms-analysis-replay",
+      "seconds": 5.0,
+      "replays": [
+        "docs/evidence/quandela/belenos_offcone_mechanisms_analysis.json"
       ]
     },
     {

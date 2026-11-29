@@ -1,0 +1,61 @@
+{
+ "A4": {
+  "classes": [
+   {
+    "count": 336,
+    "generic_partner": {
+     "arc_counts": {
+      "generic_dv1": 10,
+      "ker_obstructed_dv2": 0,
+      "ker_unobstructed_dv_ge3": 10
+     },
+     "dim_coker_dmu": 0,
+     "dim_ker_dmu": 16,
+     "nullity_L_x0": 4,
+     "nullity_R_y0": 4,
+     "obstruction_form_ranks": [],
+     "rank_dmu": 16
+    },
+    "nullities": [
+     4,
+     4
+    ],
+    "representative": [
+     [
+      1,
+      10,
+      1
+     ],
+     [
+      4,
+      15,
+      -1
+     ]
+    ],
+    "two_term_partner": {
+     "arc_counts": {
+      "generic_dv1": 10,
+      "ker_obstructed_dv2": 0,
+      "ker_unobstructed_dv_ge3": 10
+     },
+     "dim_coker_dmu": 0,
+     "dim_ker_dmu": 16,
+     "nullity_L_x0": 4,
+     "nullity_R_y0": 4,
+     "obstruction_form_ranks": [],
+     "rank_dmu": 16
+    }
+   }
+  ],
+  "two_term_zero_pairs": 336
+ },
+ "composition_levels_no_zero_product": [
+  1,
+  2,
+  3
+ ],
+ "convention": "Tower.mk_mul_mk",
+ "e1_e10_times_e4_m_e15_is_zero": true,
+ "seed": 20261128,
+ "trials": 10
+}
