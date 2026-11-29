@@ -197,21 +197,24 @@ def convention() -> dict[str, Any]:
     return out
 
 
-def derivation_flows(dim: int, x0: Vec, y0: Vec) -> list[tuple[Arc, Arc]]:
-    flows = []
-    for a in range(1, 8):
-        for b in range(a + 1, 8):
-            d = zpj.octonion_derivation(zpj.unit(8, a), zpj.unit(8, b))
+def derivation_flow(item: tuple[Vec, Vec, int, int]) -> tuple[Arc, Arc]:
+    """The degree-3 truncation of exp(t D_(e_a, e_b)) applied blockwise to x0 and y0."""
+    x0, y0, a, b = item
+    d = zpj.octonion_derivation(zpj.unit(8, a), zpj.unit(8, b))
 
-            def flow(v: Vec, d: list[list[Any]] = d) -> Arc:
-                terms, power = [v], v
-                for k in range(1, 4):
-                    power = [Fraction(t) for t in zpj.apply_block_derivation(d, power)]
-                    terms.append(scale(Fraction(1, math.factorial(k)), power))
-                return terms
+    def flow(v: Vec) -> Arc:
+        terms, power = [v], v
+        for k in range(1, 4):
+            power = [Fraction(t) for t in zpj.apply_block_derivation(d, power)]
+            terms.append(scale(Fraction(1, math.factorial(k)), power))
+        return terms
 
-            flows.append((flow(x0), flow(y0)))
-    return flows
+    return flow(x0), flow(y0)
+
+
+def derivation_flows(x0: Vec, y0: Vec) -> list[tuple[Arc, Arc]]:
+    pairs = [(x0, y0, a, b) for a in range(1, 8) for b in range(a + 1, 8)]
+    return zpj.parallel.ordered_map(derivation_flow, pairs, min_items=1)
 
 
 def arc_families(n: int, x0: Vec, y0: Vec, at_p: bool) -> dict[str, list[tuple[Arc, Arc]]]:
@@ -230,7 +233,7 @@ def arc_families(n: int, x0: Vec, y0: Vec, at_p: bool) -> dict[str, list[tuple[A
         ([x0, add(j[:dim], k[:dim])], [y0, add(j[dim:], k[dim:])]) for j, k in zip(jets, jets[1:], strict=False)
     ]
     if at_p:
-        fams["derivation_flow"] = derivation_flows(dim, x0, y0)
+        fams["derivation_flow"] = derivation_flows(x0, y0)
     return fams
 
 
@@ -255,16 +258,25 @@ def predicted(family: str, j: Jump, zero_pair: bool) -> bool:
 def items_for(
     flip: tuple[int, int] | None = None, off_by_one: bool = False, precision: int | None = None
 ) -> list[tuple[str, str, bool, Item]]:
-    out: list[tuple[str, str, bool, Item]] = []
-    for name, n, xs, ys in ZERO_POINTS + NONZERO_POINTS:
-        dim = 1 << n
-        x0, y0 = vec(dim, xs), vec(dim, ys)
-        zero_pair = zpj.is_zero(zpj.mul(n, x0, y0))
-        zpj.require(zero_pair == ((name, n, xs, ys) in ZERO_POINTS), f"{name}: product disagrees with its list")
-        fams = arc_families(n, x0, y0, name == P_NAME) if zero_pair else {"constant": [([x0], [y0])]}
-        for family, arcs in fams.items():
-            out.extend((name, family, zero_pair, (n, ax, ay, flip, off_by_one, precision)) for ax, ay in arcs)
-    return out
+    listed = [(point, True, flip, off_by_one, precision) for point in ZERO_POINTS] + [
+        (point, False, flip, off_by_one, precision) for point in NONZERO_POINTS
+    ]
+    return [entry for chunk in zpj.parallel.ordered_map(point_items, listed, min_items=1) for entry in chunk]
+
+
+def point_items(item: tuple[Any, bool, tuple[int, int] | None, bool, int | None]) -> list[tuple[str, str, bool, Item]]:
+    """The comparison items of one point: its arc families, each arc carrying the mutant settings."""
+    (name, n, xs, ys), listed_zero, flip, off_by_one, precision = item
+    dim = 1 << n
+    x0, y0 = vec(dim, xs), vec(dim, ys)
+    zero_pair = zpj.is_zero(zpj.mul(n, x0, y0))
+    zpj.require(zero_pair == listed_zero, f"{name}: product disagrees with its list")
+    fams = arc_families(n, x0, y0, name == P_NAME) if zero_pair else {"constant": [([x0], [y0])]}
+    return [
+        (name, family, zero_pair, (n, ax, ay, flip, off_by_one, precision))
+        for family, arcs in fams.items()
+        for ax, ay in arcs
+    ]
 
 
 def points(
