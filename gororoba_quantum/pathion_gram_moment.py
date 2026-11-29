@@ -37,6 +37,7 @@ from qiskit.circuit.library import UnitaryGate
 from qiskit.quantum_info import Statevector
 
 import cd_core
+import parallel
 from experiments import Group, Member
 
 DIM = 32
@@ -152,16 +153,17 @@ def ideal_moment(block: Block, moment: int) -> float:
     return float(np.trace(np.linalg.matrix_power(g, moment)) / 2.0)
 
 
+def member_item(task: tuple[Block, int]) -> Member:
+    """One member: the circuit of a block at one moment and its ideal law (a parallel.ordered_map worker)."""
+    block, moment = task
+    circuit = moment_circuit(block, moment)
+    return Member(circuit.name, circuit, law(circuit))
+
+
 def members() -> tuple[Member, ...]:
-    out: list[Member] = []
-    for operand in OPERANDS:
-        for block in blocks(operand):
-            circuit = moment_circuit(block, 2)
-            out.append(Member(circuit.name, circuit, law(circuit)))
-    for block in blocks(FIRST_MOMENT_OPERAND):
-        circuit = moment_circuit(block, 1)
-        out.append(Member(circuit.name, circuit, law(circuit)))
-    return tuple(out)
+    tasks = [(block, 2) for operand in OPERANDS for block in blocks(operand)]
+    tasks += [(block, 1) for block in blocks(FIRST_MOMENT_OPERAND)]
+    return tuple(parallel.ordered_map(member_item, tasks))
 
 
 def operand_tag(operand: tuple[int, int, int]) -> str:

@@ -47,6 +47,7 @@ from qiskit.circuit.library import UnitaryGate
 from qiskit.quantum_info import Statevector
 
 import cd_core
+import parallel
 from experiments import Group, Member
 
 DATA, REFERENCE, SELECTOR_B, SELECTOR_BT = 0, 1, 2, 3
@@ -184,16 +185,17 @@ def ideal_moment(block: Block, moment: int) -> float:
     return float(np.real(np.trace(np.linalg.matrix_power(g, moment))) / 2.0)
 
 
+def member_item(task: tuple[Block, int]) -> Member:
+    """One member: the circuit of a block at one moment and its ideal law (a parallel.ordered_map worker)."""
+    block, moment = task
+    circuit = moment_circuit(block, moment)
+    return Member(circuit.name, circuit, law(circuit))
+
+
 def _group(name: str, operands: tuple[Operand, ...], first: Operand) -> Group:
     first_blocks = blocks(first)[:FIRST_MOMENT_BLOCKS]
-    group_members: list[Member] = []
-    for operand in operands:
-        for block in blocks(operand):
-            circuit = moment_circuit(block, 2)
-            group_members.append(Member(circuit.name, circuit, law(circuit)))
-    for block in first_blocks:
-        circuit = moment_circuit(block, 1)
-        group_members.append(Member(circuit.name, circuit, law(circuit)))
+    tasks = [(block, 2) for operand in operands for block in blocks(operand)] + [(block, 1) for block in first_blocks]
+    group_members: list[Member] = parallel.ordered_map(member_item, tasks)
 
     def summarize(dist: dict[str, np.ndarray]) -> dict[str, float]:
         summary: dict[str, float] = {}
@@ -259,11 +261,9 @@ def basis_blocks() -> list[Block]:
 def pathion_gram_moment_basis_group() -> Group:
     representatives = basis_blocks()
     by_key = {pattern_key(block): block for block in representatives}
-    group_members: list[Member] = []
-    for block in representatives:
-        for moment in (2, 1):
-            circuit = moment_circuit(block, moment)
-            group_members.append(Member(circuit.name, circuit, law(circuit)))
+    group_members: list[Member] = parallel.ordered_map(
+        member_item, [(block, moment) for block in representatives for moment in (2, 1)]
+    )
 
     def summarize(dist: dict[str, np.ndarray]) -> dict[str, float]:
         summary: dict[str, float] = {}
