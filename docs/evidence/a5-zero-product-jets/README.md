@@ -111,7 +111,7 @@ The jump of an arc is computed twice and the two agree on every arc
 The binding's product equals the cd_core table on all 256 basis pairs of A_4 and all 1024 of A_5. On 823 polynomial
 arcs at the A_4 pair, the five A_5 class representatives and two pairs with nonzero product, the two jumps agree:
 
-- Constant and annihilator arcs are infinite.
+- At the zero pairs, constant and annihilator arcs are infinite.
 - Every basis tangent has jump 1.
 - Kernel and pair jets have jump 2 or are infinite.
 - At p, the degree-3 truncations of exp(t D) for the 21 octonion derivations have jump 4 (16 of them) or are
@@ -119,7 +119,9 @@ arcs at the A_4 pair, the five A_5 class representatives and two pairs with nonz
 - The pairs with nonzero product have jump 0.
 
 A reference with one negated sign, a jump shifted by one and binding coordinates truncated at precision 2 each
-produce disagreements (`--self-test`).
+produce disagreements (`--self-test`). The binding coordinates are exact series, so an exact-zero product reads
+as an infinite jump; a finite precision censors it to a lower bound. The record carries the sha256 of the loaded
+extension, and `--check` rejects any other build, a pure-Python stand-in and a module that fails to import.
 
 ## Relation to other records
 

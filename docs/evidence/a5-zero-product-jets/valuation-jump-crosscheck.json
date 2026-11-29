@@ -1,4 +1,5 @@
 {
+ "binding_sha256": "67e34c49bc7043a6040265b14104ef4f625627fab7fd48084943315fe8658ca1",
  "convention": {
   "A4": {
    "basis_pairs": 256,
@@ -311,6 +312,6 @@
   "pass": true,
   "unpredicted": 0
  },
- "script_sha256": "93cd688d32cf4cdb49ea3378169cb39140337725410023a7b90b3938a95415cf",
+ "script_sha256": "734e61242dca9d1cf20afec7d15e0f20a7fab9d97c8ba431d30f24bb3ab93857",
  "zero_product_jets_sha256": "cac10f0f4794a22a46367118e834a8655f229681157ac4f239ada49665a5c114"
 }

@@ -31,8 +31,13 @@ entry, a reference jump one larger than computed, and binding coordinates trunca
 infinite jump into an "at_least" bound.
 
 The binding is a compiled extension (docs/PYTHON.md, "Rust extension surreal_algebra_py"). SURREAL_ALGEBRA_PY_DIR,
-when set, names the directory that holds it. When the module is not importable, every mode prints a skipped: line and
-exits 77.
+when set, names the directory that holds it. When no module of that name exists, every mode prints a skipped: line
+and exits 77; a module that exists but fails to import, or that is not a compiled extension, stops the run with an
+error. The record carries the sha256 of the loaded extension, so --check fails against any other build and names the
+two digests; a rebuild is accepted by regenerating the record with --out after --self-test passes.
+
+Binding coordinates are exact Hahn series (no precision argument), so an exact-zero product reads as an infinite
+jump; any finite precision censors it to an "at_least" bound, which is what the precision-2 mutant exploits.
 
 Usage:
     "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/valuation_jump_crosscheck.py --self-test
@@ -46,6 +51,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import importlib
+import importlib.machinery
 import json
 import math
 import os
@@ -88,10 +94,21 @@ MUTANT_FLIP = (1, 4)
 
 
 def binding() -> ModuleType | None:
+    """The compiled binding, None when it is absent; a present but broken or pure-Python module is an error."""
     try:
-        return importlib.import_module("surreal_algebra_py")
-    except ImportError:
-        return None
+        module = importlib.import_module("surreal_algebra_py")
+    except ModuleNotFoundError as exc:
+        if exc.name == "surreal_algebra_py":
+            return None
+        raise
+    origin = getattr(module, "__file__", None) or ""
+    if not origin.endswith(tuple(importlib.machinery.EXTENSION_SUFFIXES)):
+        raise SystemExit(f"surreal_algebra_py at {origin!r} is not a compiled extension module")
+    return module
+
+
+def binding_sha256() -> str:
+    return hashlib.sha256(Path(need_binding().__file__ or "").read_bytes()).hexdigest()
 
 
 def need_binding() -> ModuleType:
@@ -278,6 +295,7 @@ def points(
 
 def build() -> dict[str, Any]:
     report: dict[str, Any] = {"convention": convention(), "points": points()}
+    report["binding_sha256"] = binding_sha256()
     report["script_sha256"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     report["zero_product_jets_sha256"] = hashlib.sha256((HERE / "zero_product_jets.py").read_bytes()).hexdigest()
     return report
@@ -313,8 +331,14 @@ def main() -> int:
     text = json.dumps(report, indent=1, sort_keys=True) + "\n"
     failed = [k for k, v in report.items() if isinstance(v, dict) and v.get("pass") is False]
     if args.check:
-        same = RESULT.read_text(encoding="utf-8") == text
+        retained = RESULT.read_text(encoding="utf-8")
+        same = retained == text
         print("check:", "bytes equal" if same else "bytes differ")
+        recorded = json.loads(retained).get("binding_sha256")
+        if recorded != report["binding_sha256"]:
+            print(
+                f"check: the loaded binding (sha256 {report['binding_sha256']}) is not the recorded build ({recorded})"
+            )
         return 0 if same and not failed else 1
     if args.out:
         args.out.write_text(text, encoding="utf-8")
