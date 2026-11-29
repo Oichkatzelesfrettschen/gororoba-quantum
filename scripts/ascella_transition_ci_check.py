@@ -23,6 +23,8 @@ BOUND_IDENTITIES = ("campaign_sha256", "scheduled_analysis_source_sha256")
 # sources; the replay of the completed repeat reads them from the frozen successor, so an edit of a shared producer
 # (qd_platform.py serves every Quandela platform) leaves the retained analysis checkable.
 PRODUCER_IDENTITIES = ("dependencies", "producer_sha256")
+# The bytes of the frozen successor, so the replay reads producer digests only from the campaign this commit froze.
+SUCCESSOR_CAMPAIGN_SHA256 = "c44e69836c65f4e534dd3d1eefa25c8ad9e545817d8a7dffdd243d860d9c73ee"
 
 # Ascella's Explorer row reads running while it serves other users' jobs, so the
 # scheduler admits that status beside available (scheduler-admission.md).
@@ -77,7 +79,7 @@ def check_files(bundle: Path, *, live_producers: bool) -> None:
     files = successor_files()
     if not live_producers:
         frozen_path = bundle / SUCCESSOR_CAMPAIGN
-        if not frozen_path.is_file():
+        if not frozen_path.is_file() or context._sha(frozen_path.read_bytes()) != SUCCESSOR_CAMPAIGN_SHA256:
             raise ValueError(f"the frozen next-day case differs: {frozen_path}")
         frozen = json.loads(frozen_path.read_bytes())
         campaign = json.loads(files[SUCCESSOR_CAMPAIGN])

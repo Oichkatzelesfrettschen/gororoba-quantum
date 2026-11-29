@@ -161,15 +161,41 @@ def _bundle_copy(checker: Any, tmp_path: Path) -> tuple[Path, dict[str, Any]]:
     return bundle, json.loads((bundle / checker.SUCCESSOR_CAMPAIGN).read_bytes())
 
 
-def test_replay_reads_producer_digests_from_the_frozen_successor(tmp_path: Path) -> None:
-    checker = importlib.import_module("ascella_transition_ci_check")
-    bundle, campaign = _bundle_copy(checker, tmp_path)
+def _drifted_sources(checker: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Make the current sources build a successor whose producer digests differ, as a producer edit does."""
+    built = checker.successor_files()
+    campaign = json.loads(built[checker.SUCCESSOR_CAMPAIGN])
     campaign["dependencies"][3]["sha256"] = "0" * 64
     campaign["producer_sha256"] = "0" * 64
-    (bundle / checker.SUCCESSOR_CAMPAIGN).write_bytes(checker.context._json_bytes(campaign))
+    built[checker.SUCCESSOR_CAMPAIGN] = checker.context._json_bytes(campaign)
+    monkeypatch.setattr(checker, "successor_files", lambda: dict(built))
+
+
+def test_replay_reads_producer_digests_from_the_frozen_successor(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    checker = importlib.import_module("ascella_transition_ci_check")
+    bundle, _ = _bundle_copy(checker, tmp_path)
+    _drifted_sources(checker, monkeypatch)
     checker.check_files(bundle, live_producers=False)
     with pytest.raises(ValueError, match="differs"):
         checker.check_files(bundle, live_producers=True)
+
+
+def test_replay_refuses_an_edited_frozen_successor(tmp_path: Path) -> None:
+    checker = importlib.import_module("ascella_transition_ci_check")
+    bundle, campaign = _bundle_copy(checker, tmp_path)
+    campaign["dependencies"][3]["sha256"] = "0" * 64
+    (bundle / checker.SUCCESSOR_CAMPAIGN).write_bytes(checker.context._json_bytes(campaign))
+    with pytest.raises(ValueError, match="differs"):
+        checker.check_files(bundle, live_producers=False)
+
+
+def test_plan_check_binds_the_current_producer_digests(monkeypatch: pytest.MonkeyPatch) -> None:
+    checker = importlib.import_module("ascella_transition_ci_check")
+    _drifted_sources(checker, monkeypatch)
+    with pytest.raises(ValueError, match="differs"):
+        checker.check_plan({})
 
 
 def test_replay_refuses_a_changed_field_outside_the_producer_digests(tmp_path: Path) -> None:
