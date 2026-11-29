@@ -12,8 +12,9 @@ import sys
 import tarfile
 from pathlib import Path
 
-WT = Path.home() / "worktrees/IBMQuantum/a5-kernel-attachments"
-A5 = Path.home() / "Projects/IBMQuantum/docs/local/a5-failed-runs"
+WT = Path(__file__).resolve().parents[5]
+# docs/local is ignored, so the failed-run inputs exist only in the primary checkout.
+A5 = Path.home() / "Projects/gororoba-workspace/gororoba-quantum/docs/local/a5-failed-runs"
 OWNER = "probablyeric"
 
 SHIM = """#!/bin/sh
