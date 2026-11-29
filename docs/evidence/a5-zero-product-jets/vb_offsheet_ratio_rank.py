@@ -10,6 +10,10 @@ Predictions, written before the first run:
 
 - P-R1: rank dmu is a function of the ordered ratio pair: no pair (r_P, r_Q) carries two ranks.
 - P-R2: rank dmu is 26 exactly when the Gaussian product r_P r_Q is a real unit (+1 or -1), and 28 otherwise.
+- P-R4 (written 2026-11-29 after the first run and after the agy red-team spot check at r_P = 1 + i, before the run of
+  this family): at the off-axis points x + c1 x~1 + c2 x~2 / a of OFF_AXIS, built from both twins x~1, x~2 of x (Gaussian
+  units b1, b2, ratio (c1 b1 + c2 b2) / a), and over all pairs of the combined point set, rank dmu is 26 exactly when
+  r_P r_Q = 1 and 28 otherwise.
 - P-R3 (control): the two rank-26 off-sheet witnesses of vb_sheet_rank.OFF_SHEET (rows 0 and 1), which refuted
   A5-716, appear among the enumerated pairs with rank 26.
 
@@ -20,8 +24,7 @@ Outcome of the first run (2026-11-29): P-R1 and P-R3 hold, and P-R2 is refuted, 
 rank 28. The record states the rule found after the run, finding_rank_26_iff_product_one: rank dmu is 26 exactly
 when r_P r_Q = 1, so r_Q = 1 / r_P, and 28 at every other pair. On the sheets the u ratio is 0 and the v ratio
 infinite, so the opposite-sheet rule of A5-715 agrees with this rule only heuristically: along r_Q = c / r_P every c
-reaches the same (0, infinity) limit, and only c = 1 gives rank 26. Real points carry only the axis ratios c b / a
-(c and a real, b a Gaussian unit). The section passes when the counts (1512 points, 108864 distinct pairs), P-R1,
+reaches the same (0, infinity) limit, and only c = 1 gives rank 26. The section passes when the counts (1512 points, 108864 distinct pairs), P-R1,
 P-R3 and the rule hold and P-R2 fails.
 
 --self-test runs three mutants of the separation test, each of which must report a mixed label: a constant label,
@@ -53,6 +56,8 @@ import vb_sheet_rank as vsr  # noqa: E402
 import zero_product_jets as zpj  # noqa: E402
 
 RESULT = HERE / "vb-offsheet-ratio-rank.json"
+# (a, c1, c2): the off-axis point (a x + c1 x~1 + c2 x~2), x on the u sheet and x~1, x~2 its two twins on the v sheet.
+OFF_AXIS = ((1, 1, 1), (1, 1, -1), (1, -1, 1), (1, -1, -1), (2, 1, 1), (2, 1, -1), (2, -1, 1), (2, -1, -1))
 Point = tuple[int, ...]
 Ratio = tuple[Fraction, Fraction]
 
@@ -85,6 +90,20 @@ def boosted_of(item: tuple[list[int], list[vsr.Elem]]) -> list[tuple[Point, Rati
     return out
 
 
+def off_axis_of(item: tuple[list[int], list[vsr.Elem]]) -> list[tuple[Point, Ratio]]:
+    """The off-axis points a x + c1 x~1 + c2 x~2 of one u-sheet x over OFF_AXIS, with their exact ratios."""
+    x, vb = item
+    twins = [xt for _, xt in vb if vsr.sheet(xt) == "v" and vsr.proportional(x, xt)]
+    zpj.require(len(twins) == 2, "off_axis_of: x does not have exactly two twins")
+    (t1, t2), (b1, b2) = twins, [vsr.twin_unit(x, t) for t in twins]
+    out = []
+    for a, c1, c2 in OFF_AXIS:
+        p = vsr.primitive([a * u + c1 * v + c2 * w for u, v, w in zip(x, t1, t2, strict=True)])
+        r1, r2 = ratio_value(a, c1, b1), ratio_value(a, c2, b2)
+        out.append((p, (r1[0] + r2[0], r1[1] + r2[1])))
+    return out
+
+
 def nullity_of(p: Point) -> int:
     return zpj.left_nullity((5, vsr.as_vec(list(p))))
 
@@ -98,7 +117,8 @@ def partners(item: tuple[int, list[Point]]) -> list[int]:
 
 def points() -> tuple[list[Point], dict[Point, Ratio]]:
     vb = vsr.vb_two_terms()
-    found = zpj.parallel.ordered_map(boosted_of, [(x, vb) for _, x in vb if vsr.sheet(x) == "u"], min_items=1)
+    us = [(x, vb) for _, x in vb if vsr.sheet(x) == "u"]
+    found = zpj.parallel.ordered_map(boosted_of, us, min_items=1) + zpj.parallel.ordered_map(off_axis_of, us, min_items=1)
     ratio_of: dict[Point, Ratio] = {}
     for chunk in found:
         for p, r in chunk:
@@ -122,6 +142,7 @@ def pair_data() -> tuple[list[tuple[Point, Point]], list[int], dict[Point, Ratio
     found = zpj.parallel.ordered_map(partners, [(i, pts) for i in range(len(pts))], min_items=1)
     pairs = [(pts[i], pts[j]) for i, js in enumerate(found) for j in js]
     ranks = zpj.parallel.ordered_map(vsr.rank_at, [(list(p), list(q)) for p, q in pairs], min_items=1)
+    zpj.require({p for pq in pairs for p in pq} == set(pts), "an open boosted point has no partner")
     return pairs, ranks, ratio_of
 
 
@@ -144,11 +165,25 @@ def build() -> dict[str, Any]:
     p_r3 = all(c["found"] and c["rank_dmu"] == 26 for c in controls)
     # Found after the run, not predicted: the reciprocal rule r_Q = 1 / r_P.
     reciprocal = [pr == (Fraction(1), Fraction(0)) for pr in products]
-    reciprocal_rule = all(r == (26 if u else 28) for r, u in zip(ranks, reciprocal, strict=True))
+    def on_axis(p: Point) -> bool:
+        return ratio_of[p][0] == 0 or ratio_of[p][1] == 0
+
     open_pts = {p for pq in pairs for p in pq}
-    counts = len(open_pts) == 1512 and len(pairs) == 108864 and len(set(pairs)) == len(pairs)
+    axis = [on_axis(p) and on_axis(q) for p, q in pairs]
+    rule = [r == (26 if u else 28) for r, u in zip(ranks, reciprocal, strict=True)]
+    reciprocal_rule = all(ok for ok, a in zip(rule, axis, strict=True) if a)
+    p_r4 = all(ok for ok, a in zip(rule, axis, strict=True) if not a)
+    counts = (
+        len({p for p in open_pts if on_axis(p)}) == 1512
+        and sum(axis) == 108864
+        and len(open_pts) == len([p for p in ratio_of if p in open_pts])
+        and len(set(pairs)) == len(pairs)
+    )
     return {
         "open_boosted_points": len(open_pts),
+        "open_axis_points": len({p for p in open_pts if on_axis(p)}),
+        "off_axis_pairs": len(pairs) - sum(axis),
+        "off_axis_rank_tally": vsr.tally(["off-axis"] * (len(pairs) - sum(axis)), [r for r, a in zip(ranks, axis, strict=True) if not a]),
         "counts_as_stated": counts,
         "pairs": len(pairs),
         "rank_tally": vsr.tally(["all"] * len(ranks), ranks),
@@ -160,11 +195,13 @@ def build() -> dict[str, Any]:
         "prediction_P_R2_rank_26_iff_product_real_unit": p_r2,
         "prediction_P_R3_off_sheet_witnesses": p_r3,
         "finding_rank_26_iff_product_one": reciprocal_rule,
+        "prediction_P_R4_off_axis_reciprocal_rule": p_r4,
         "controls": controls,
         "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "vb_sheet_rank_sha256": hashlib.sha256((HERE / "vb_sheet_rank.py").read_bytes()).hexdigest(),
         "zero_product_jets_sha256": hashlib.sha256((HERE / "zero_product_jets.py").read_bytes()).hexdigest(),
         "pass": bool(pairs) and counts and p_r1 and p_r3 and reciprocal_rule and not p_r2,
+        "pass_off_axis": p_r4,
     }
 
 
