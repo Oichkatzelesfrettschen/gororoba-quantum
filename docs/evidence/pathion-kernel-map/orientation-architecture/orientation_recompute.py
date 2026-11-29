@@ -79,6 +79,37 @@ def best_tile(
     return best[1]
 
 
+def confirm_counts(
+    target: Any,
+    kinds: dict[str, dict[str, Any]],
+    pending: dict[str, tuple[str, list[tuple[int, ...]]]],
+    units: list[str],
+    min_items: int = 8,
+) -> dict[str, list[list[list[int]]]]:
+    """CZ counts of every top layout under every confirmation seed: [layout][seed][unit] per search key.
+
+    The compiles are independent, so one flat list of (kind, seed, unit, layout) items goes through
+    parallel.ordered_map and the ordered results are cut back into the layout x seed x unit nesting.
+    """
+    items = [
+        (kind, seed, u, tuple(lay))
+        for kind, layouts in pending.values()
+        for lay in layouts
+        for seed in CONFIRM_SEEDS
+        for u in units
+    ]
+    counts = parallel.ordered_map(C.CompileKinds(target, kinds), items, min_items=min_items)
+    out: dict[str, list[list[list[int]]]] = {}
+    pos = 0
+    for key, (_kind, layouts) in pending.items():
+        rows = []
+        for _lay in layouts:
+            rows.append([counts[pos + s * len(units) : pos + (s + 1) * len(units)] for s in range(len(CONFIRM_SEEDS))])
+            pos += len(CONFIRM_SEEDS) * len(units)
+        out[key] = rows
+    return out
+
+
 def main(out: Path) -> None:
     from qiskit_ibm_runtime import QiskitRuntimeService
 
@@ -137,6 +168,7 @@ def main(out: Path) -> None:
     # layout search
     result["tiles"] = {}
     result["search"] = {}
+    pending: dict[str, tuple[str, list[tuple[int, ...]]]] = {}
     for shape, (qs, es) in shape_edges().items():
         tile = best_tile(dev, ex_q, ex_e, qs, es)
         result["tiles"][shape] = tile
@@ -149,11 +181,8 @@ def main(out: Path) -> None:
             top = []
             for k in ranked[:TOP]:
                 lay = tuple(tile[p] for p in C.assignments()[k])
-                confirm = []
-                for s in CONFIRM_SEEDS:
-                    cj = C.Compile(target, templates, s)
-                    confirm.append([cj((u, lay)) for u in units])
-                top.append({"perm": list(C.assignments()[k]), "layout": list(lay), "cz": table[k], "confirm": confirm})
+                top.append({"perm": list(C.assignments()[k]), "layout": list(lay), "cz": table[k]})
+            pending[f"{kind}:{shape}"] = (kind, [tuple(t["layout"]) for t in top])
             sums = sorted(sum(r) for r in table)
             result["search"][f"{kind}:{shape}"] = {
                 "table": table,
@@ -162,6 +191,10 @@ def main(out: Path) -> None:
                 "sum_median": statistics.median(sums),
                 "sum_max": sums[-1],
             }
+    # confirmation stage: every (search, layout, seed, unit) compile at once
+    for key, per_layout in confirm_counts(target, kinds, pending, units).items():
+        for entry, confirm in zip(result["search"][key]["top"], per_layout, strict=True):
+            entry["confirm"] = confirm
     out.write_text(json.dumps(result, sort_keys=True, separators=(",", ":")) + "\n")
     print(f"{out.name}: {len(result['search'])} searches")
     designs_out = {}

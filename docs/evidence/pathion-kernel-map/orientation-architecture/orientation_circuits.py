@@ -209,6 +209,18 @@ class Compile:
         return cz(isa)
 
 
+class CompileKinds:
+    """Picklable compile job over several template sets: one (kind, seed, template, layout) per item."""
+
+    def __init__(self, target: Any, kinds: dict[str, dict[str, QuantumCircuit]]) -> None:
+        self.target = target
+        self.kinds = kinds
+
+    def __call__(self, item: tuple[str, int, str, tuple[int, ...]]) -> int:
+        kind, seed, name, layout = item
+        return Compile(self.target, self.kinds[kind], seed)((name, layout))
+
+
 def all_templates(kind: str) -> dict[str, QuantumCircuit]:
     """Templates of the eight units (role x operand): kind retained, merged or sparse."""
     out: dict[str, QuantumCircuit] = {}
