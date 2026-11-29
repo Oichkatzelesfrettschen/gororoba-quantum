@@ -164,6 +164,7 @@ repository-relative; a branch name stands for its worktree.
 | [iqm-emerald-idle-schedule-t1-run/](iqm-emerald-idle-schedule-t1-run/README.md) | grok review and opencode Nemotron red team of the Emerald idle-schedule successor run's retention (PR 973): thirteen findings on the result note's descriptive readings and hypotheses, each with its disposition |
 | [iqm-grover-plane-case/](iqm-grover-plane-case/README.md) | codex review (five rounds), agy Neon and opencode red team of the Grover-plane case for a fourth Grover depth on Garnet (PR 987): the plane model, gates, held-out false alarms, response binding and the two variants |
 | [pathion-complex-kernel-map/](pathion-complex-kernel-map/justifications.md) | Review of the six-qubit complex kernel map and its three runs (PR 1077): codex reviewer, agy Neon low red team, justifications |
+| [cd-derivations-jordan/](cd-derivations-jordan/justifications.md) | Review of the exact derivation and H3 Jordan record (PR 1083): codex reviewer, agy Neon low red team, justifications |
 | [pathion-gram-moment/](pathion-gram-moment/advisor-agent.md) | Review of the Gram-moment coset-block campaign (PR 1059): codex reviewer, agy Flash red team, justifications, and the Opus agent that called its own Advisor last; round 2 on the pattern basis: codex, agy Neon low, justifications and the Advisor pass |
 | [a5-arc-scripts/](a5-arc-scripts/advisor-agent.md) | Review of the arc-script input paths (PR 1064): justifications and the Opus agent that called its own Advisor last |
 
