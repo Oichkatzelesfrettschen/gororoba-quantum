@@ -50,3 +50,24 @@ def test_a_misplaced_phase_moves_the_contrast() -> None:
     plus = pkm.ideal_law(mutant.assign_parameters({pkm.ORIENTATION: 3.141592653589793}))
     minus = pkm.ideal_law(mutant.assign_parameters({pkm.ORIENTATION: 0.0}))
     expect(abs(pkm.selector_zero(plus) - pkm.selector_zero(minus) - 12 / 16) > 1e-6, True)
+
+
+def test_a_misplaced_data_phase_moves_the_contrast() -> None:
+    template = ck.complex_template((1, 26, 1j))
+    target = pkm.upper_bit((1, 26, 1))
+    mutant = template.copy()
+    mutant.data = [
+        ins
+        for ins in mutant.data
+        if not (ins.operation.name == "s" and template.find_bit(ins.qubits[0]).index == target)
+    ]
+    plus = pkm.ideal_law(mutant.assign_parameters({pkm.ORIENTATION: 3.141592653589793}))
+    minus = pkm.ideal_law(mutant.assign_parameters({pkm.ORIENTATION: 0.0}))
+    expect(abs(pkm.selector_zero(plus) - pkm.selector_zero(minus) - 12 / 16) > 1e-6, True)
+
+
+def test_nullities_match_the_exact_real_form() -> None:
+    for (i, j, t), key in zip(ck.COMPLEX_OPERANDS, ("e1pie3", "e1pie26", "e1mie26"), strict=True):
+        expect(pkm.nullity((i, j, 1)), 16 - ck.NULLITIES[key])
+    for twin, key in zip(ck.REAL_TWINS, ("e1pe3", "e1pe26"), strict=True):
+        expect(pkm.nullity(twin), ck.NULLITIES[key])

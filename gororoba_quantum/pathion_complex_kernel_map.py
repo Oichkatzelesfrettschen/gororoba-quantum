@@ -46,16 +46,18 @@ def complex_template(operand: tuple[int, int, complex]) -> QuantumCircuit:
     target = pkm.upper_bit((i, j, 1))
     out = QuantumCircuit(*template.qregs, *template.cregs)
     selector_done = False
+    oracle_done = False
     for instruction in template.data:
         out.append(instruction.operation, instruction.qubits, instruction.clbits)
         indices = [template.find_bit(q).index for q in instruction.qubits]
         if instruction.operation.name == "diagonal" and len(indices) == DATA:
+            oracle_done = True
             (out.s if t == 1j else out.sdg)(target)
         if instruction.operation.name == "h" and indices == [DATA] and not selector_done:
             selector_done = True
             (out.s if t == 1j else out.sdg)(DATA)
-    if not selector_done:
-        raise RuntimeError("the template has no selector H")
+    if not (oracle_done and selector_done):
+        raise RuntimeError("the template lacks the five-qubit oracle or the selector H")
     return out
 
 
