@@ -98,7 +98,7 @@ integers of [-50, 50] (`random.Random(56305)`, value 4 of the ANU QRNG draw
    - With both factors off their sheets the opposite-sheet rule fails. x = e_1 + e_9 + e_18 + e_26 with
      y = e_4 - e_12 - e_23 + e_31, or with y = e_5 - e_13 + e_22 - e_30, is a zero pair of two nullity-12 points off
      their sheets with non-proportional null directions, and its rank is 26 (section `off_sheet`; ledger A5-716
-     refuted). Which datum of the two boost ratios decides 26 against 28 there is open (ledger A5-719).
+     refuted). There rank dmu is 26 exactly when the two boost ratios multiply to 1, r_Q = 1 / r_P, and 28 otherwise (ledger A5-719, [vb-offsheet-ratio-rank.json](vb-offsheet-ratio-rank.json)).
 
 9. **Order of the generic obstruction** ([order3_obstruction.py](order3_obstruction.py), record
    [order3-obstruction.json](order3-obstruction.json)). The record covers the 2352 class (12, 12) two-term pairs
@@ -197,6 +197,8 @@ with no prediction written first.
 | [order3-cubics-p.sing](order3-cubics-p.sing) | the four cubics at p as a Singular input, written by `order3_obstruction.py --out`; `Singular -q` on it prints `dim 8, mult 81` |
 | [valuation_jump_crosscheck.py](valuation_jump_crosscheck.py) | the arc valuation jump of this record against `surreal_algebra_py.valuation_jump`: `--out`, `--check`, `--self-test` |
 | [valuation-jump-crosscheck.json](valuation-jump-crosscheck.json) | sections `convention` and `points` (jump tally and disagreements per arc family) |
+| [vb_offsheet_ratio_rank.py](vb_offsheet_ratio_rank.py) | rank dmu at the off-sheet VB x VB pairs against the ratio pair of the factors: `--out`, `--check`, `--self-test` |
+| [vb-offsheet-ratio-rank.json](vb-offsheet-ratio-rank.json) | tallies by ratio pair and ratio product over the axis and off-axis points, predictions P-R1 to P-R4, the reciprocal-rule finding and the A5-716 controls |
 | [PREDICTIONS.md](PREDICTIONS.md) | predictions written before each run and their outcomes |
 | [exploratory/](exploratory/README.md) | the first pass that preceded every prediction: its script as text and its three outputs |
 
@@ -230,3 +232,9 @@ a `skipped:` line without it:
 
 Measured: 1 s wall on the compute workstation under `ci-py3.14.7` (CPython 3.14.7), binding built from gororoba-open
 commit 86af6ba6d.
+
+    "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/vb_offsheet_ratio_rank.py --self-test
+    "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/vb_offsheet_ratio_rank.py --check
+
+Measured: about 8 minutes wall for `--out` on the compute workstation (iqm-pin interpreter, 32 CPUs shared with other
+work at load near 55), in a 16 GiB scope.
