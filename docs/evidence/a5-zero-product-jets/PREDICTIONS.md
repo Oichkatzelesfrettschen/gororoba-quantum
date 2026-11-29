@@ -203,3 +203,10 @@ P-N2: at each of the 672 VB x VB pairs of rank 28, A_j vanishes for every basis 
 Outcome (2026-11-29T06:26Z): P-N2 held at all 672 same-sheet VB x VB pairs of rank 28. A_j vanishes, v vanishes on
 every basis jet, and the values of v at the 16 fixed jets have rank 4. At 588 pairs all 16 jets are obstructed, and
 at 84 pairs 14 of 16 are. At p, v(j) = 0 exactly where lifts_to_order3 extends j.
+
+Correction (2026-11-29T06:36Z) to the reading of P-M2. The strata-regularity table defines the open VB orbit by
+(alpha n, beta n) with alpha^2 != beta^2, and alpha^2 = beta^2 is N_+ or N_-. The boosted points of ratio +-1 have
+left nullity 16 (all 336 of them), so they lie in N_+ or N_-, and their rank 26 belongs to that stratum. Every
+boosted point of nullity 12 gives rank 28. zero_product_jets.orbit_label tests the closure equations of VB, which
+N_+ and N_- also satisfy, and this hid the change of stratum. vb_sheet_rank.py now tallies the nullity with the
+ratio.

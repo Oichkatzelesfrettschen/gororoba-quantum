@@ -11,9 +11,11 @@ lies on one sheet, u = 0 or v = 0. The record decides:
 - boosted: for each VB two-term x and its twin x~ (the VB two-term on the other sheet with a proportional null
   direction, split(x~) = b split(x) on the twin sheet for a Gaussian unit b), each (a, c) of BOOSTS and each VB
   two-term y with x y = x~ y = 0 and a null direction not proportional to that of x, the point a x + c x~ lies in VB
-  off both sheets, with twin-sheet ratio c b / a. The section tallies rank dmu by that ratio and states the outcome
-  of predictions P-M1 (b) (rank 26 at every boosted pair; refuted) and P-M2 (rank 26 exactly at ratio +-1) of
-  PREDICTIONS.md;
+  off both sheets, with twin-sheet ratio c b / a. The section tallies rank dmu by that ratio and by the left
+  nullity of the boosted point, and states the outcome of predictions P-M1 (b) (rank 26 at every boosted pair;
+  refuted) and P-M2 (rank 26 exactly at ratio +-1) of PREDICTIONS.md. Ratio +-1 is alpha^2 = beta^2, the closure
+  stratum N_+ or N_- of nullity 16 (the strata-regularity table), so the section also states that every boosted
+  point of nullity 12, in the open VB orbit, gives rank 28;
 - controls: the sign product s t of the two factors mixes the ranks under the same separation test (known-bad).
 
 --self-test runs three mutants of the separation test, each of which must report a mixed label: a constant label,
@@ -171,11 +173,13 @@ def boosted_section() -> dict[str, Any]:
             for a, c in BOOSTS:
                 xb = [a * p + c * q for p, q in zip(x, xt, strict=True)]
                 zpj.require(zpj.orbit_label(xb) == "VB" and sheet(xb) == "boosted", "boosted point left VB")
+                nullity = zpj.left_nullity((5, as_vec(xb)))
                 for y in partners:
                     items.append((xb, y))
-                    labels.append(ratio_label(a, c, b))
+                    labels.append(f"{ratio_label(a, c, b)} nullity {nullity}")
     ranks = zpj.parallel.ordered_map(rank_at, items, min_items=1)
-    unit = [lab in ("1", "-1") for lab in labels]
+    unit = [lab.split()[0] in ("1", "-1") for lab in labels]
+    open_orbit = [lab.endswith("nullity 12") for lab in labels]
     p_m1b = all(r == 26 for r in ranks)
     p_m2 = all((r == 26) == u for r, u in zip(ranks, unit, strict=True))
     return {
@@ -184,6 +188,8 @@ def boosted_section() -> dict[str, Any]:
         "rank_by_twin_ratio": tally(labels, ranks),
         "prediction_P_M1b_rank_26_everywhere": p_m1b,
         "prediction_P_M2_rank_26_iff_ratio_plus_minus_1": p_m2,
+        "ratio_plus_minus_1_is_nullity_16": all(u == (not o) for u, o in zip(unit, open_orbit, strict=True)),
+        "open_orbit_rank_28": all(r == 28 for r, o in zip(ranks, open_orbit, strict=True) if o),
         "pass": bool(items),
     }
 

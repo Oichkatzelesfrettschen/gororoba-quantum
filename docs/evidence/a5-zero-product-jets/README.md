@@ -88,10 +88,13 @@ integers of [-50, 50] (`random.Random(56305)`, value 4 of the ANU QRNG draw
      dmu is 28 at the 672 same-sheet pairs and 26 at the 672 opposite-sheet pairs.
    - ker L_y = ker R_y at all 168 VB two-terms, so the common left annihilator, whose dimension is 6 or 4, restates
      32 - rank dmu.
-   - The sheet rule does not extend off the sheets. Take a x + c x~ (x~ the twin of x on the other sheet with the
-     same null direction) with a single-sheet partner y, at 21504 pairs. Rank is 26 exactly when the twin-sheet ratio
-     c b / a is +-1, and 28 at +-2, +-3, +-1/2, +-i, +-2i, +-3i and +-i/2 (P-M1 (b) refuted, P-M2 held).
-   - The relation between the two ratios when both factors leave their sheets is open (ledger A5-716).
+   - Off the sheets the rule changes. Take a x + c x~ (x~ the twin of x on the other sheet with the same null
+     direction) with a single-sheet partner y, at 21504 pairs. Rank is 28 at all twelve tested ratios c b / a in the
+     open VB orbit (+-2, +-3, +-1/2, +-i, +-2i, +-3i, +-i/2), on either sheet of y.
+   - Ratio +-1 is alpha^2 = beta^2, so the point lies in N_+ or N_-, of nullity 16. There rank is 26, a change of
+     stratum rather than a VB x VB value (P-M1 (b) refuted, P-M2 held).
+   - Within the open orbit, rank 26 is so far seen only at opposite-sheet two-term pairs. The value at pairs with
+     both factors off their sheets is open (ledger A5-716).
 
 9. **Order of the generic obstruction** ([order3_obstruction.py](order3_obstruction.py), record
    [order3-obstruction.json](order3-obstruction.json)). At the 2352 class (12, 12) two-term pairs with rank dmu < 32,

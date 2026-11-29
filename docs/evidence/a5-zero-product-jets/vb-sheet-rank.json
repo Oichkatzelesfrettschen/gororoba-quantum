@@ -6,59 +6,61 @@
  },
  "boosted": {
   "boosted_pairs": 21504,
+  "open_orbit_rank_28": true,
   "pass": true,
   "prediction_P_M1b_rank_26_everywhere": false,
   "prediction_P_M2_rank_26_iff_ratio_plus_minus_1": true,
   "rank_by_twin_ratio": {
-   "-1": {
+   "-1 nullity 16": {
     "26": 1344
    },
-   "-1/2": {
+   "-1/2 nullity 12": {
     "28": 1344
    },
-   "-1/2i": {
+   "-1/2i nullity 12": {
     "28": 1344
    },
-   "-1i": {
+   "-1i nullity 12": {
     "28": 1344
    },
-   "-2": {
+   "-2 nullity 12": {
     "28": 1344
    },
-   "-2i": {
+   "-2i nullity 12": {
     "28": 1344
    },
-   "-3": {
+   "-3 nullity 12": {
     "28": 1344
    },
-   "-3i": {
+   "-3i nullity 12": {
     "28": 1344
    },
-   "1": {
+   "1 nullity 16": {
     "26": 1344
    },
-   "1/2": {
+   "1/2 nullity 12": {
     "28": 1344
    },
-   "1/2i": {
+   "1/2i nullity 12": {
     "28": 1344
    },
-   "1i": {
+   "1i nullity 12": {
     "28": 1344
    },
-   "2": {
+   "2 nullity 12": {
     "28": 1344
    },
-   "2i": {
+   "2i nullity 12": {
     "28": 1344
    },
-   "3": {
+   "3 nullity 12": {
     "28": 1344
    },
-   "3i": {
+   "3i nullity 12": {
     "28": 1344
    }
   },
+  "ratio_plus_minus_1_is_nullity_16": true,
   "twin_pairs": 336
  },
  "pairs": {
@@ -96,6 +98,6 @@
   },
   "sign_product_separates": false
  },
- "script_sha256": "2847883519c7c046d9c982ec7cefecb357cf6ab34e8c098dec62c2e20eea107c",
+ "script_sha256": "333c517392cc3d845f14c781a06f43a217549e46ac3fafca38a2679227d55cab",
  "zero_product_jets_sha256": "cac10f0f4794a22a46367118e834a8655f229681157ac4f239ada49665a5c114"
 }
