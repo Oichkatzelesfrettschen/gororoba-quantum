@@ -18,8 +18,11 @@ rank-28 pair whose product is +-1; P-R3 fails when a witness is missing or carri
 
 Outcome of the first run (2026-11-29): P-R1 and P-R3 hold, and P-R2 is refuted, since every pair of product -1 has rank
 28. The record states the rule found after the run, finding_rank_26_iff_product_one: rank dmu is 26 exactly when
-r_P r_Q = 1, so r_Q = 1 / r_P. On the sheets the u ratio is 0 and the v ratio infinite, and the rule specializes to
-the opposite-sheet rule of A5-715. The section passes when P-R1, P-R3 and that rule hold and P-R2 fails.
+r_P r_Q = 1, so r_Q = 1 / r_P, and 28 at every other pair. On the sheets the u ratio is 0 and the v ratio infinite, so the
+opposite-sheet rule of A5-715 agrees with this rule only heuristically: along r_Q = c / r_P every c reaches the same
+(0, infinity) limit, and only c = 1 gives rank 26. Real points carry only the axis ratios c b / a (c and a real, b a
+Gaussian unit). The section passes when the counts (1512 points, 108864 distinct pairs), P-R1, P-R3 and the rule hold
+and P-R2 fails.
 
 --self-test runs three mutants of the separation test, each of which must report a mixed label: a constant label,
 the ratio-pair label with one pair's label replaced by another pair's, and the label of r_P alone.
@@ -141,9 +144,12 @@ def build() -> dict[str, Any]:
     p_r3 = all(c["found"] and c["rank_dmu"] == 26 for c in controls)
     # Found after the run, not predicted: the reciprocal rule r_Q = 1 / r_P.
     reciprocal = [pr == (Fraction(1), Fraction(0)) for pr in products]
-    reciprocal_rule = all((r == 26) == u for r, u in zip(ranks, reciprocal, strict=True))
+    reciprocal_rule = all(r == (26 if u else 28) for r, u in zip(ranks, reciprocal, strict=True))
+    open_pts = {p for pq in pairs for p in pq}
+    counts = len(open_pts) == 1512 and len(pairs) == 108864 and len(set(pairs)) == len(pairs)
     return {
-        "open_boosted_points": len({p for pq in pairs for p in pq}),
+        "open_boosted_points": len(open_pts),
+        "counts_as_stated": counts,
         "pairs": len(pairs),
         "rank_tally": vsr.tally(["all"] * len(ranks), ranks),
         "rank_by_ratio_pair": vsr.tally(pair_labels, ranks),
@@ -158,7 +164,7 @@ def build() -> dict[str, Any]:
         "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "vb_sheet_rank_sha256": hashlib.sha256((HERE / "vb_sheet_rank.py").read_bytes()).hexdigest(),
         "zero_product_jets_sha256": hashlib.sha256((HERE / "zero_product_jets.py").read_bytes()).hexdigest(),
-        "pass": bool(pairs) and p_r1 and p_r3 and reciprocal_rule and not p_r2,
+        "pass": bool(pairs) and counts and p_r1 and p_r3 and reciprocal_rule and not p_r2,
     }
 
 
