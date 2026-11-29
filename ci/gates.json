@@ -4983,7 +4983,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_scalar_mutation.py --check docs/evidence/a5-scalar-mutation/result.json",
       "name": "core-a5-scalar-mutation",
-      "seconds": 80.0,
+      "seconds": 120.0,
       "workers": "all",
       "replays": [
         "docs/evidence/a5-scalar-mutation/result.json"

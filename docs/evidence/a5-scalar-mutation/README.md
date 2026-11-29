@@ -3,19 +3,22 @@
 `result.json` is the output of [`scripts/a5_scalar_mutation.py`](../../../scripts/a5_scalar_mutation.py) `--out`.
 `--check` recomputes it and compares bytes; `--self-test` runs eleven controls, each a property that fails on a mutated
 input, in normal and `-O` modes. Every decision is an exact rational rank, kernel, characteristic polynomial or
-product; no random draw enters. [predictions.md](predictions.md) holds M1 to M19 as written before the runs they concern.
-M1 to M9 share a commit with the first record, so their order is documented by the author; M10 to M19 entered git in
+product; no random draw enters. [predictions.md](predictions.md) holds M1 to M20 as written before the runs they concern.
+M1 to M9 share a commit with the first record, so their order is documented by the author; M10 to M20 entered git in
 commits of their own ahead of the producer that tests them. M6, M10 (b), M12 (b), M17 and M18 failed, and each failure is
-kept with its mechanism. Ledger rows A5-684 to A5-694 of [the claim ledger](../a5-exceptional-fibers/ledger.tsv) carry
+kept with its mechanism. Ledger rows A5-684 to A5-695 of [the claim ledger](../a5-exceptional-fibers/ledger.tsv) carry
 the statements, and gororoba-math proves statements 1 to 4 in Lean ([machine proofs](#machine-proofs)).
 
 The question the record answers: which conclusions of the annihilator program ([nullity
 transitions](../a5-nullity-transitions/README.md), [kernel bundles](../a5-kernel-bundles/README.md), [zero-divisor
 strata](../a5-zero-divisor-strata/README.md)) hold for every algebra with the same real annihilator geometry as A_5,
 and which observations single out the Cayley-Dickson product. The mutation family below answers it for one
-comparison class. An outside report proposed the family and statements 1, 3 and 4; it attributes the construction to
-Elduque, Kamiya and Okubo (arXiv:math/0404550), a paper this record has not read. Statement 2 and the complex
-instances are first computed here.
+comparison class. An outside report proposed the family and statements 1, 3 and 4. The construction is the scalar
+mutation A^(alpha), x . y = alpha xy + (1 - alpha) yx, of Albert (1948) and McCrimmon (1966), with alpha = (1 + t)/2;
+Elduque, Kamiya and Okubo (arXiv:math/0404550, Section 5, page 12) record that for a flexible quadratic algebra
+Q = Q(V, (.|.), x) the mutation is Q(V, (.|.), (2 alpha - 1) x), the vector product scaled by t, and that rescaling V
+makes it isomorphic to the algebra with the bilinear form scaled by 1/t^2. The record claims none of this as new.
+Statement 2, the complex instances and statements 5 to 8 are first computed here.
 
 ## Conventions
 
@@ -89,6 +92,11 @@ x^2 - 2 re(x) x + B(x, x) = 0.
    element, hence re and B, and it conjugates left multiplications, so it preserves trace((L_u)^2): s^2 = t^2.
    Conjugation maps B_t onto B_(-t) (conj(x *_t y) = conj(x) *_(-t) conj(y) on all 1,024 basis pairs, and fails with
    the parameter kept). The family is classified up to isomorphism by |t|.
+   The derivations do not separate it (`derivations`; M20): a derivation of B_t satisfies the Leibniz identity for
+   (x, y) and for (y, x), and their sum and difference make it a derivation of both halves of the product, hence of
+   A_5, and conversely, so Der(B_t) = Der(A_5) for t != 0. The record finds the derivation system of 32,768 equations in
+   the 1,024 entries of D of nullity 14 modulo 32009 at t = 1 and t = 1/2 and for both stacked; the 14 derivations of
+   A_5 (g_2) solve it over Q, so the rational nullity is 14 as well.
 
 ## Machine proofs
 
@@ -141,8 +149,7 @@ mod-p nullities of x_q (A5-689). Within {B_t}, the real annihilator geometry and
    of 1 + e_1 and e_1 + e_10 (a self-test control). On a pure kernel frame K, K^T L^Q_w K = (Q K)^T L_w K, the A_5 pencil
    when Q acts as the identity on the kernel. Q does so on the kernel of e_1 + e_10, which lies on e_4 to e_7, e_12 to
    e_15, e_20 to e_23 and e_28 to e_31, so its pencil is the A_5 pencil with commutant H (prediction M10 (b), which
-   expected a change, failed for that reason). A Q that only preserves the kernel as a subspace still changes the pencil
-   (a final reviewer's check: Q = I + 4 v v^T / B(v, v) with v a kernel vector gave commutant 1). Q' acts on that kernel:
+   expected a change, failed for that reason). Q' acts on that kernel:
    15 imaginary units give compressions that are no multiple of A_5's, and the commutant falls from 4 to 1. Commutant
    types and Lie closures are therefore invariants of {B_t}, not of the real annihilator geometry. The unit Gram traces
    of <>_Q are 2 + sum_k d_k^2 - d_i^2 (32, 776/25 and 824/25 at e_1, e_2, e_3 for Q). An isomorphism fixes 1 and the
@@ -183,5 +190,5 @@ mod-p nullities of x_q (A5-689). Within {B_t}, the real annihilator geometry and
     "$PYTHON" -B -W error scripts/a5_scalar_mutation.py --self-test
     "$PYTHON" -B -W error -O scripts/a5_scalar_mutation.py --self-test
 
-The check takes about 80 seconds on 16 workers, most of it the zero-pair ranks, and the two self-tests about 9
+The check takes about 120 seconds on 16 workers, most of it the zero-pair and derivation ranks, and the two self-tests about 9
 seconds (measured on the Windows compute workstation, WSL, python-flint 0.9).

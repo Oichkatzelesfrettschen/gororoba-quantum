@@ -130,3 +130,5 @@ After the Advisor's review of 2026-11-28 and before the eighth run:
   basis pairs, in the 1,024 entries of D, has nullity 14 modulo 32009 at t = 1 and t = 1/2, and the two systems stacked
   have nullity 14 as well (one common solution space, the 14-dimensional derivation algebra of the octonions, g_2).
   Refuted by another nullity at either t or a larger stacked rank.
+
+Eighth run, 2026-11-28, the retained one: M20 held (nullity 14 at t = 1, at t = 1/2 and stacked).

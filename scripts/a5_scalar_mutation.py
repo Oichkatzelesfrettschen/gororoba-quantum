@@ -16,7 +16,8 @@ and the unit Gram traces 2 + sum d_k^2 - d_i^2 differ from unit to unit. (7) The
 are the scalars (rank modulo SPAN_PRIME). (8)
 The zero tensors x (x) y of a sample of real zero pairs have rank 868 modulo SPAN_PRIME, the bound 961 - 93 that B, the
 cross product and the e_16 forms (both halves of a zero divisor are pure) leave. (9) L^(t)_x = t D_t^-1 L_x D_t^-1 for
-pure x, and the second-order forms of ledger row A5-681 at VB scale by t. (10) The principal isotope (x e_1)(e_2 y) has
+pure x, and the second-order forms of ledger row A5-681 at VB scale by t. (11) Der(B_(1/2)) = Der(A_5), of dimension
+14. (10) The principal isotope (x e_1)(e_2 y) has
 the two-sided unit e_2 e_1 and is not quadratic.
 
 Arithmetic. Python Fraction for the products (cd_core.cd_multiply_exact), python-flint fmpz_mat for ranks and kernel
@@ -524,10 +525,10 @@ def bilinear_span_item() -> dict[str, int]:
                 seen.add(key)
                 widened.append(terms)
     extra = [row for block in parallel.ordered_map(zero_tensor_rows, widened, 1) for row in block]
-    points = [normal_form_point(alpha) for alpha in normal_form_alphas()]
+    points = parallel.ordered_map(normal_form_point, normal_form_alphas(), 1)
     points += [terms for block in parallel.ordered_map(kernel_neighbors, points, 1) for terms in block]
     normal_rows = [row for block in parallel.ordered_map(zero_tensor_rows, points, 1) for row in block]
-    fresh = [normal_form_point(alpha) for alpha in normal_form_alphas((-2, 3))]
+    fresh = parallel.ordered_map(normal_form_point, normal_form_alphas((-2, 3)), 1)
     fresh += [terms for block in parallel.ordered_map(kernel_neighbors, fresh, 1) for terms in block]
     fresh_rows = [row for block in parallel.ordered_map(zero_tensor_rows, fresh, 1) for row in block]
     every = rows + extra + normal_rows + fresh_rows
@@ -643,6 +644,56 @@ def isotope_product(x: Vector, y: Vector) -> Vector:
     )
 
 
+def isotope_outside(terms: dict[int, int]) -> bool:
+    """x o x leaves the span of the isotope unit e_b e_a and x."""
+    a, b = ISOTOPE_UNITS
+    identity = list(cd_core.cd_multiply_exact(DIMENSION, unit(b), unit(a)))
+    x = vector(terms)
+    return rank([identity, x, list(isotope_product(x, x))]) == 3
+
+
+def derivation_rows(job: tuple[int, Fraction]) -> list[list[int]]:
+    """Rows modulo SPAN_PRIME of D(e_i *_t e_j) - D(e_i) *_t e_j - e_i *_t D(e_j) = 0 for one i and every j, in the
+    entries D[a][b] at position 32 a + b."""
+    index, t = job
+    table = [[product(unit(a), unit(b), t) for b in range(DIMENSION)] for a in range(DIMENSION)]
+    rows = []
+    for j in range(DIMENSION):
+        for k in range(DIMENSION):
+            row = [0] * (DIMENSION * DIMENSION)
+            for c in range(DIMENSION):
+                if table[index][j][c]:
+                    row[k * DIMENSION + c] += modular(table[index][j][c], SPAN_PRIME)
+            for a in range(DIMENSION):
+                if table[a][j][k]:
+                    row[a * DIMENSION + index] -= modular(table[a][j][k], SPAN_PRIME)
+                if table[index][a][k]:
+                    row[a * DIMENSION + j] -= modular(table[index][a][k], SPAN_PRIME)
+            rows.append([value % SPAN_PRIME for value in row])
+    return rows
+
+
+def derivation_item() -> dict[str, int]:
+    """Nullity modulo SPAN_PRIME of the derivation system of B_1 = A_5, of B_(1/2), and of both stacked."""
+    size = DIMENSION * DIMENSION
+    systems = {}
+    for t in (Fraction(1), Fraction(1, 2)):
+        blocks = parallel.ordered_map(derivation_rows, [(i, t) for i in range(DIMENSION)], 1)
+        systems[t] = [row for block in blocks for row in block]
+
+    def echelon(rows: list[list[int]]) -> list[list[int]]:
+        """Nonzero rows of the reduced echelon form, reduced one block of 1,024 rows at a time to bound memory."""
+        basis: list[list[int]] = []
+        for start in range(0, len(rows), size):
+            stack = basis + rows[start : start + size]
+            reduced, rank_value = nmod_mat(len(stack), size, [v for row in stack for v in row], SPAN_PRIME).rref()
+            basis = [[int(reduced[i, j]) for j in range(size)] for i in range(int(rank_value))]
+        return basis
+
+    one, half = echelon(systems[Fraction(1)]), echelon(systems[Fraction(1, 2)])
+    return {"t=1": size - len(one), "t=1/2": size - len(half), "stacked": size - len(echelon(one + half))}
+
+
 def isotope_item() -> dict[str, Any]:
     """Two-sided unit e_b e_a of the principal isotope, and the test elements whose square leaves <unit, x>."""
     a, b = ISOTOPE_UNITS
@@ -653,11 +704,8 @@ def isotope_item() -> dict[str, Any]:
     )
     tests = [{i: 1, j: 1} for i in range(DIMENSION) for j in range(i + 1, DIMENSION)]
     tests += [{1: 1, 4: 1, 8: 1}, {3: 1, 5: 1, 16: 1}]
-    outside = []
-    for terms in tests:
-        x = vector(terms)
-        if rank([identity, x, list(isotope_product(x, x))]) == 3:
-            outside.append("+".join(f"e{i}" for i in sorted(terms)))
+    flags = parallel.ordered_map(isotope_outside, tests, 1)
+    outside = ["+".join(f"e{i}" for i in sorted(terms)) for terms, flag in zip(tests, flags, strict=True) if flag]
     return {
         "unit": "".join(f"{'-' if v < 0 else ''}e{i}" for i, v in enumerate(identity) if v),
         "two_sided": two_sided,
@@ -720,6 +768,7 @@ def build_result() -> dict[str, Any]:
         "congruence": {f"{name} t={t}": ok for (name, t), ok in zip(congruence_jobs, congruence, strict=True)},
         "second_order": {f"t={t}": row for t, row in zip(TS, second_order, strict=True)},
         "isotope": isotope_item(),
+        "derivations": derivation_item(),
     }
     result["prediction_held"] = predictions(result)
     return result
@@ -803,6 +852,7 @@ def predictions(result: dict[str, Any]) -> dict[str, bool]:
         "M17": span["widened_rank_mod_p"] == 961,
         "M18": span["normal_form_rank_mod_p"] == 961,
         "M19": span["tensors_with_e16"] == 0 and span["fresh_rank_mod_p"] == 868,
+        "M20": result["derivations"] == {"t=1": 14, "t=1/2": 14, "stacked": 14},
     }
 
 
@@ -842,6 +892,7 @@ TOP_KEYS = {
     "congruence",
     "second_order",
     "isotope",
+    "derivations",
     "prediction_held",
 }
 MOVING_UNITS = [1, 2, 3, 8, 9, 10, 11, 16, 17, 18, 19, 24, 25, 26, 27]
@@ -886,6 +937,7 @@ HELD = {
     "M17": False,
     "M18": False,
     "M19": True,
+    "M20": True,
 }
 """The outcome of every prediction of predictions.md; M6, M10 (b), M12 (b), M17 and M18 failed."""
 
@@ -965,7 +1017,11 @@ def validate(result: dict[str, Any]) -> None:
         },
         "the principal isotope has the unit -e_3 and is not quadratic",
     )
-    require(result["prediction_held"] == predictions(result) == HELD, "the outcomes of M1 to M19")
+    require(
+        result["derivations"] == {"t=1": 14, "t=1/2": 14, "stacked": 14},
+        "Der(B_(1/2)) = Der(A_5), of dimension 14 modulo SPAN_PRIME",
+    )
+    require(result["prediction_held"] == predictions(result) == HELD, "the outcomes of M1 to M20")
 
 
 def self_test() -> None:

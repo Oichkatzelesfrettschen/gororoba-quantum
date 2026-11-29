@@ -223,6 +223,11 @@
  "degenerate_t0_left_nullity": [
   30
  ],
+ "derivations": {
+  "stacked": 14,
+  "t=1": 14,
+  "t=1/2": 14
+ },
  "e1+e10_gram_traces": [
   "19",
   "64",
@@ -1593,6 +1598,7 @@
   "M18": false,
   "M19": true,
   "M2": true,
+  "M20": true,
   "M3": true,
   "M4": true,
   "M5": true,

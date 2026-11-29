@@ -67,7 +67,7 @@ def test_validate_rejects_a_missing_row() -> None:
 def test_validate_rejects_a_stored_prediction_that_differs() -> None:
     result = record_copy()
     result["prediction_held"]["M6"] = True  # type: ignore[index]
-    with pytest.raises(SystemExit, match="outcomes of M1 to M19"):
+    with pytest.raises(SystemExit, match="outcomes of M1 to M20"):
         record.validate(result)
 
 
