@@ -105,10 +105,31 @@ def compile_circuit(circuit: dict[str, Any], backend: Any, optimization_level: i
     return {"before": before, "after": after, "moves": after.get("move", 0)}
 
 
-def compile_item(item: tuple[dict[str, Any], dict[str, Any], int]) -> dict[str, Any]:
-    """One pool item: the circuit compiled against an offline backend built in the worker from the architecture."""
-    architecture, circuit, optimization_level = item
-    return compile_circuit(circuit, offline_backend(architecture), optimization_level)
+# A chunk smaller than this repays neither its worker's backend construction nor the transfer of the architecture:
+# issue 1058 timed one pool item per circuit at 21.2 s wall and 518 s CPU against 7.4 s serial on 80 circuits, and
+# chunks of 40 at 7.0 s.
+MIN_CHUNK = 40
+
+
+def chunk_circuits(count: int, workers: int) -> list[range]:
+    """Contiguous index ranges that cover count circuits in order, each of at least MIN_CHUNK, one per pool item.
+
+    The chunk number is the smaller of the worker count and count // MIN_CHUNK, so the chunks differ in size by at
+    most one circuit; fewer than two chunks leave a single range that runs serially in the calling process.
+    """
+    chunks = max(1, min(workers, count // MIN_CHUNK))
+    base, extra = divmod(count, chunks)
+    bounds = [0]
+    for index in range(chunks):
+        bounds.append(bounds[-1] + base + (1 if index < extra else 0))
+    return [range(bounds[index], bounds[index + 1]) for index in range(chunks)]
+
+
+def compile_chunk(item: tuple[dict[str, Any], list[dict[str, Any]], int]) -> list[dict[str, Any]]:
+    """One pool item: its circuits compiled in order against one offline backend built from the architecture."""
+    architecture, circuits, optimization_level = item
+    backend = offline_backend(architecture)
+    return [compile_circuit(circuit, backend, optimization_level) for circuit in circuits]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -126,9 +147,13 @@ def main(argv: list[str] | None = None) -> int:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
     import parallel
 
-    compiled = parallel.ordered_map(
-        compile_item, [(architecture, circuit, args.optimization_level) for circuit in circuits], min_items=2
+    ranges = chunk_circuits(len(circuits), parallel.workers())
+    chunks = parallel.ordered_map(
+        compile_chunk,
+        [(architecture, circuits[span.start : span.stop], args.optimization_level) for span in ranges],
+        min_items=2,
     )
+    compiled = [row for chunk in chunks for row in chunk]
     rows: dict[str, Any] = dict(zip(keys, compiled, strict=True))
     totals: dict[str, Counter[str]] = {"before": Counter(), "after": Counter()}
     for row in rows.values():
