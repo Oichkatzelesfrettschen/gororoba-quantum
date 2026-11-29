@@ -383,11 +383,20 @@ def proportional(a: Rows, b: Rows) -> bool:
     return all(p == ratio * q for p, q in pairs)
 
 
+def q_pencil_forms(job: tuple[int, tuple[tuple[int, Fraction], ...]]) -> tuple[Rows, Rows]:
+    """The compressions of L^Q_(e_w) and L_(e_w) in the kernel frame of e_1 + e_10."""
+    w, entries = job
+    frame = kernel_frame(left(vector({1: 1, 10: 1}), Fraction(1)))
+    return compression(frame, q_left(unit(w), dict(entries))), compression(frame, left(unit(w), Fraction(1)))
+
+
 def q_pencil_item(diagonal: dict[int, Fraction]) -> dict[str, Any]:
     """Pencil of <>_Q in the kernel frame of e_1 + e_10: units where it is no multiple of A_5's, and its commutant."""
     frame = kernel_frame(left(vector({1: 1, 10: 1}), Fraction(1)))
-    forms = [compression(frame, q_left(unit(w), diagonal)) for w in range(1, DIMENSION)]
-    originals = [compression(frame, left(unit(w), Fraction(1))) for w in range(1, DIMENSION)]
+    entries = tuple(sorted(diagonal.items()))
+    pairs = parallel.ordered_map(q_pencil_forms, [(w, entries) for w in range(1, DIMENSION)], 1)
+    forms = [form for form, _ in pairs]
+    originals = [original for _, original in pairs]
     gram_inverse = to_fmpq(
         compression(frame, [[Fraction(int(i == j)) for j in range(DIMENSION)] for i in range(DIMENSION)])
     ).inv()

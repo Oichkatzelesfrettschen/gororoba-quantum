@@ -46,6 +46,12 @@ README and ledger rows A5-690 to A5-694) and 6692fefee (the Lean citation at 04a
 | codex | The worktree head differs from the pull-request head | Refuted: later commits of the session that owned the branch, after the review head |
 | codex (gororoba-math round) | Bilinear-span rigidity: the zero tensors span the 961-dimensional kernel of x (x) y -> (xy, yx), so scalar mutation is the complete family | Refuted in 08cf8cd41: the span is 868 (A5-692), bounded by Lemma 9.5, B and the cross product, and reached by a rank modulo 32009; the definite twists refute the completeness |
 
+## Hosted review
+
+| Reviewer | Finding | Disposition |
+|---|---|---|
+| Codex (hosted, 8740bb76) | `q_pencil_item` computes its 31 independent compressions serially in the parent process | Fixed in the commit that records this row: a module-level worker through `parallel.ordered_map`; `--check` still reproduces `result.json` byte for byte |
+
 ## Final check
 
 A read-only agent following the skill verify-claims-and-review-work re-ran the record on the compute workstation at
