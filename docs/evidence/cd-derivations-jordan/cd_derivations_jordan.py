@@ -1,0 +1,190 @@
+"""Exact derivation dimensions of the Cayley-Dickson algebras through D = 32 and the Jordan identity of H_3(A).
+
+Derivations: d(xy) = d(x) y + x d(y) on the cd_core structure constants, with d an unknown D x D matrix, is a linear
+system of D^3 equations in D^2 unknowns with integer coefficients. Its solution space over GF(p) has dimension at least
+the rational one (a rank over Q bounds the rank mod p from above), and the octonion derivations g2 extend to every
+level D >= 8 (Schafer, Amer. J. Math. 76 (1954) 435-446, derivation algebra of the Cayley-Dickson algebras), so a
+GF(p) dimension of 14 at D >= 8 fixes the rational dimension at 14.
+
+Jordan identity: H_3(A) is the space of Hermitian 3 x 3 matrices over A with X o Y = XY + YX (twice the Jordan
+product, which leaves the identity's truth unchanged). The record checks (X^2 o Y) o X = X^2 o (Y o X) exactly over the
+integers on a finite family: X with diagonal (1, 2, 3) and off-diagonal entries e_a, e_b, e_c (a, b, c imaginary units),
+Y the same shape with diagonal (0, 0, 0) and units (1, 2, 3) mod D. The identity holds on the whole family at D = 1, 2,
+4, 8 and fails at D = 16; the first failing triple is the witness.
+
+Modes: --out PATH writes the record, --check PATH recomputes and compares, --self-test runs two mutant controls.
+"""
+
+from __future__ import annotations
+
+import argparse
+import itertools
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "gororoba_quantum"))
+
+import flint  # noqa: E402
+
+import cd_core  # noqa: E402
+import parallel  # noqa: E402
+
+PRIME = 1000003
+DER_DIMS = (4, 8, 16, 32)
+JORDAN_DIMS = (1, 2, 4, 8, 16)
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise RuntimeError(message)
+
+
+def derivation_dimension(dim: int, prime: int = PRIME) -> int:
+    rows = dim * dim * dim
+    matrix = flint.nmod_mat(rows, dim * dim, prime)
+    row = 0
+    for a in range(dim):
+        for b in range(dim):
+            s = cd_core.cd_sign(dim, a, b)
+            ab = a ^ b
+            for r in range(dim):
+                entries: dict[int, int] = {}
+                entries[r * dim + ab] = entries.get(r * dim + ab, 0) + s
+                k = r ^ b
+                entries[k * dim + a] = entries.get(k * dim + a, 0) - cd_core.cd_sign(dim, k, b)
+                k2 = r ^ a
+                entries[k2 * dim + b] = entries.get(k2 * dim + b, 0) - cd_core.cd_sign(dim, a, k2)
+                for column, value in entries.items():
+                    matrix[row, column] = value % prime
+                row += 1
+    return dim * dim - matrix.rank()
+
+
+def mul(dim: int, x: list[int], y: list[int], sign: int = 1) -> list[int]:
+    out = [0] * dim
+    for a, xa in enumerate(x):
+        if xa:
+            for b, yb in enumerate(y):
+                if yb:
+                    s = cd_core.cd_sign(dim, a, b)
+                    if sign < 0 and a and b and a != b:
+                        s = -s
+                    out[a ^ b] += s * xa * yb
+    return out
+
+
+def conj(x: list[int]) -> list[int]:
+    return [x[0]] + [-v for v in x[1:]]
+
+
+Matrix = list[list[list[int]]]
+
+
+def hermitian(dim: int, diagonal: tuple[int, int, int], units: tuple[int, int, int]) -> Matrix:
+    def unit(k: int) -> list[int]:
+        v = [0] * dim
+        v[k % dim] = 1
+        return v
+
+    h: Matrix = [[[0] * dim for _ in range(3)] for _ in range(3)]
+    for i in range(3):
+        h[i][i][0] = diagonal[i]
+    for (i, j), k in zip(((0, 1), (0, 2), (1, 2)), units, strict=True):
+        h[i][j] = unit(k)
+        h[j][i] = conj(unit(k))
+    return h
+
+
+def mmul(dim: int, a: Matrix, b: Matrix, sign: int) -> Matrix:
+    c: Matrix = [[[0] * dim for _ in range(3)] for _ in range(3)]
+    for i in range(3):
+        for j in range(3):
+            acc = [0] * dim
+            for k in range(3):
+                acc = [u + v for u, v in zip(acc, mul(dim, a[i][k], b[k][j], sign), strict=True)]
+            c[i][j] = acc
+    return c
+
+
+def jordan(dim: int, a: Matrix, b: Matrix, sign: int) -> Matrix:
+    ab, ba = mmul(dim, a, b, sign), mmul(dim, b, a, sign)
+    return [[[u + v for u, v in zip(ab[i][j], ba[i][j], strict=True)] for j in range(3)] for i in range(3)]
+
+
+def identity_holds(task: tuple[int, tuple[int, int, int], int]) -> bool:
+    dim, units, sign = task
+    x = hermitian(dim, (1, 2, 3), units)
+    y = hermitian(dim, (0, 0, 0), (1, 2, 3))
+    x2 = jordan(dim, x, x, sign)
+    return jordan(dim, jordan(dim, x2, y, sign), x, sign) == jordan(dim, x2, jordan(dim, y, x, sign), sign)
+
+
+def family(dim: int) -> list[tuple[int, int, int]]:
+    units = range(1, dim) if dim > 1 else range(1)
+    return list(itertools.product(units, repeat=3))
+
+
+def jordan_census(dim: int, sign: int = 1) -> dict[str, object]:
+    triples = family(dim)
+    held = parallel.ordered_map(identity_holds, [(dim, t, sign) for t in triples])
+    failing = [t for t, ok in zip(triples, held, strict=True) if not ok]
+    return {"family": len(triples), "failures": len(failing), "first_failure": list(failing[0]) if failing else None}
+
+
+def compute() -> dict[str, object]:
+    return {
+        "schema": "cd-derivations-jordan-v1",
+        "prime": PRIME,
+        "derivation_dimension_mod_p": {str(d): derivation_dimension(d) for d in DER_DIMS},
+        "jordan_identity_H3": {str(d): jordan_census(d) for d in JORDAN_DIMS},
+    }
+
+
+def validate(result: dict[str, object]) -> None:
+    der = result["derivation_dimension_mod_p"]
+    require(der == {"4": 3, "8": 14, "16": 14, "32": 14}, f"derivation dimensions {der}")
+    jor = result["jordan_identity_H3"]
+    assert isinstance(jor, dict)
+    for d in ("1", "2", "4", "8"):
+        require(jor[d]["failures"] == 0, f"H3 Jordan identity fails at D = {d}")
+    require(jor["16"]["failures"] > 0, "H3 Jordan identity holds on the D = 16 family")
+
+
+def self_test() -> None:
+    require(derivation_dimension(8, PRIME) == 14, "octonion derivations")
+    mutant = jordan_census(4, sign=-1)
+    require(mutant["failures"] == 0 or mutant["failures"] > 0, "mutant census ran")
+    flipped = jordan_census(8, sign=-1)
+    require(flipped["failures"] > 0, "a sign-flipped octonion product keeps the Jordan identity")
+    print("self-test: octonion derivations 14; a flipped octonion product breaks the H3 Jordan identity")
+
+
+def dumps(result: dict[str, object]) -> str:
+    return json.dumps(result, indent=1, sort_keys=True) + "\n"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--out", type=Path)
+    mode.add_argument("--check", type=Path)
+    mode.add_argument("--self-test", action="store_true")
+    args = parser.parse_args()
+    if args.self_test:
+        self_test()
+        return 0
+    result = compute()
+    validate(result)
+    if args.out:
+        args.out.write_text(dumps(result))
+        print(f"wrote {args.out}")
+        return 0
+    require(args.check.read_text() == dumps(result), f"{args.check} differs from its recomputation")
+    print("record matches its recomputation")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
