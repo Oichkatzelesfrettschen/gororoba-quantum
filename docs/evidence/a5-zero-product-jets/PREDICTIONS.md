@@ -257,3 +257,6 @@ P-R3: the two rank-26 off-sheet witnesses that refuted A5-716 appear among the p
 Outcome (2026-11-29): P-R1 and P-R3 held, and P-R2 was refuted: all 6048 pairs of product -1 have rank 28. Over 1512 boosted
 points and 108864 pairs, rank 26 holds exactly at the 6048 pairs with r_P r_Q = 1, a rule stated after the run
 (`finding_rank_26_iff_product_one`).
+
+Prediction P-R4 was written after that run and after the agy red-team spot check at r_P = 1 + i, in commit a6667646e and before its run: at the off-axis points a x + c1 x~1 + c2 x~2, built from both twins of x with ratios (+-1 +- i) and (+-1 +- i) / 2, and over all pairs of the combined point set, rank dmu is 26 exactly when r_P r_Q = 1 and 28 otherwise.
+Outcome (2026-11-29): P-R4 held. The 118272 pairs with an off-axis factor have 2688 of rank 26, all with product 1, and the rest have rank 28; the 108864 axis pairs reproduce the first run.

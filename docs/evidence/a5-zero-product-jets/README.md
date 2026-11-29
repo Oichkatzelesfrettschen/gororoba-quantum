@@ -198,7 +198,7 @@ with no prediction written first.
 | [valuation_jump_crosscheck.py](valuation_jump_crosscheck.py) | the arc valuation jump of this record against `surreal_algebra_py.valuation_jump`: `--out`, `--check`, `--self-test` |
 | [valuation-jump-crosscheck.json](valuation-jump-crosscheck.json) | sections `convention` and `points` (jump tally and disagreements per arc family) |
 | [vb_offsheet_ratio_rank.py](vb_offsheet_ratio_rank.py) | rank dmu at the off-sheet VB x VB pairs against the ratio pair of the factors: `--out`, `--check`, `--self-test` |
-| [vb-offsheet-ratio-rank.json](vb-offsheet-ratio-rank.json) | tallies by ratio pair and ratio product, predictions P-R1 to P-R3, the reciprocal-rule finding and the A5-716 controls |
+| [vb-offsheet-ratio-rank.json](vb-offsheet-ratio-rank.json) | tallies by ratio pair and ratio product over the axis and off-axis points, predictions P-R1 to P-R4, the reciprocal-rule finding and the A5-716 controls |
 | [PREDICTIONS.md](PREDICTIONS.md) | predictions written before each run and their outcomes |
 | [exploratory/](exploratory/README.md) | the first pass that preceded every prediction: its script as text and its three outputs |
 
@@ -236,5 +236,5 @@ commit 86af6ba6d.
     "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/vb_offsheet_ratio_rank.py --self-test
     "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/vb_offsheet_ratio_rank.py --check
 
-Measured: about 5 minutes wall for `--out` on the compute workstation (iqm-pin interpreter, 32 CPUs shared with other
+Measured: about 8 minutes wall for `--out` on the compute workstation (iqm-pin interpreter, 32 CPUs shared with other
 work at load near 55), in a 16 GiB scope.
