@@ -38,7 +38,7 @@ def surface(**records: dict[str, object]) -> dict[str, object]:
             "type": "qpu",
             "price_per_shot": 1e-6,
             "max_duration": 300,
-            "locked": False,
+            "is_locked": False,
             "bookable": True,
             "status": "available",
         }
@@ -162,6 +162,17 @@ def test_explorer_price_limit_lock_and_kind_changes_exit_nonzero() -> None:
         {"explorer.price_per_shot", "explorer.max_duration", "explorer.locked", "explorer.kind", "kind"} <= items,
         str(items),
     )
+
+
+def test_explorer_lock_reads_the_row_field_is_locked() -> None:
+    def built(locked: bool) -> dict[str, object]:
+        rows = [{"name": "p", "type": "qpu", "is_locked": locked}]
+        return qd_surface.build(rows, {"p": record()}, "2026-11-27T23:42:00+00:00")
+
+    base, live = built(False), built(True)
+    check(live["platforms"]["p"]["explorer"]["locked"] is True, str(live["platforms"]))  # type: ignore[index]
+    items = {row[1] for row in qd_surface.diff(base, live)["policy"]}
+    check(items == {"explorer.locked"}, str(items))
 
 
 def test_version_figure_change_is_a_policy_change() -> None:

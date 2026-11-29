@@ -53,6 +53,8 @@ FIGURE_CHARS = 40
 SHORT_LISTS = ("available_commands", "connected_input_modes", "default_mitigations", "known_mitigations")
 # Explorer row fields that carry price, limits, availability and class.
 EXPLORER_FIELDS = ("price_per_shot", "max_duration", "locked", "bookable", "status")
+# The Explorer row names the lock flag is_locked (qd_platform.PLATFORM_FIELDS); the surface keeps it as locked.
+EXPLORER_SOURCE = {"locked": "is_locked"}
 
 
 def classify(value: Any) -> str:
@@ -126,7 +128,8 @@ def build(rows: list[dict[str, Any]], records: dict[str, Any], stamp: str) -> di
     platforms = {}
     for row in sorted(rows, key=lambda r: r["name"]):
         name = row["name"]
-        explorer = {"kind": row.get("type"), **{field: row.get(field) for field in EXPLORER_FIELDS}}
+        fields = {field: row.get(EXPLORER_SOURCE.get(field, field)) for field in EXPLORER_FIELDS}
+        explorer = {"kind": row.get("type"), **fields}
         platforms[name] = {
             "kind": row.get("type"),
             "explorer": explorer,
