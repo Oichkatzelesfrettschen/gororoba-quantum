@@ -214,7 +214,8 @@
    "4,4": [
     16
    ]
-  }
+  },
+  "vb_pair_invariant_ranks": {}
  },
  "all_pairs_A5": {
   "coker_equals_common_kernel": true,
@@ -248,6 +249,12 @@
    "8,8": [
     32
    ]
+  },
+  "vb_pair_invariant_ranks": {
+   "proportional=False eta0=True eta_conj0=True rank 26": 672,
+   "proportional=False eta0=True eta_conj0=True rank 28": 672,
+   "proportional=True eta0=True eta_conj0=False rank 24": 144,
+   "proportional=True eta0=True eta_conj0=True rank 24": 192
   }
  },
  "coefficient_bound": 50,
@@ -5103,6 +5110,6 @@
    ]
   ]
  },
- "script_sha256": "a50bb7aac071fb93c9c9fbe81dacc45566b7ac8ae6733da288a8f17b7eb3490a",
+ "script_sha256": "2956dd6afe75a242815dd0bde188ac71bf4dae64842d9cf0445ff90168261e0e",
  "seed": 56305
 }

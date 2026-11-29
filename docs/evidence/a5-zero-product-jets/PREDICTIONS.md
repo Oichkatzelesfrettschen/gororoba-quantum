@@ -75,3 +75,14 @@ Predictions written 2026-11-29T01:31Z, before the null-direction tally of the VB
 P-H1: for a VB x VB zero pair, write w_x, w_y for the null directions (the nonzero one of u', v' in split
   coordinates). rank dmu is determined by (w_y proportional to w_x, eta(w_x, w_y) = 0, eta(w_x, conj w_y) = 0).
 ```
+
+Outcome of the null-direction tally (2026-11-29T01:34Z): P-H1 refuted. The 336 VB x VB pairs with proportional null
+directions all have rank 24; the 1344 others have eta(w_x, w_y) = eta(w_x, conj w_y) = 0 and split 672 rank 26,
+672 rank 28, which the three invariants do not separate.
+
+Prediction written 2026-11-29T01:35Z, before the cross-product tally:
+
+```text
+P-H2: among the non-proportional VB x VB pairs, rank dmu = 26 exactly when the split cross product w_x x w_y
+  vanishes (the special isotropic planes of the B9 closure equation u' x v' = 0), and 28 otherwise.
+```
