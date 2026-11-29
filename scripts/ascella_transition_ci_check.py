@@ -126,7 +126,10 @@ def check_result(directory: Path) -> dict[str, Any]:
     if absolute.parent != (repeat.ROOT / "results/quandela/runs").resolve():
         raise ValueError("the scheduled result must be a retained Quandela run")
     bundle = repeat.ROOT / repeat.BUNDLE
-    campaign, expected = _reported_case(bundle, live_producers=False)
+    retained_path = absolute / "day-repeat-analysis.json"
+    # A first retention writes an analysis that names the successor, so it needs the current producers; only the
+    # replay of an analysis already retained reads the producer digests from the frozen successor.
+    campaign, expected = _reported_case(bundle, live_producers=not retained_path.exists())
     manifest, _, _ = repeat.qd.load_case(absolute)
     if manifest != expected:
         raise ValueError("the retained next-day manifest differs from its reviewed case")
@@ -161,7 +164,6 @@ def check_result(directory: Path) -> dict[str, Any]:
     }
     collected = context._read(absolute / "results.json")
     producer = context._sha(Path(repeat.__file__).read_bytes())
-    retained_path = absolute / "day-repeat-analysis.json"
     if retained_path.exists():
         result = _replay_retained(retained_path, result, bundle)
         validate_registration(result, collected, result["campaign_sha256"], producer)

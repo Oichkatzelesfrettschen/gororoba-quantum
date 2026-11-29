@@ -62,6 +62,37 @@ def test_timestamped_ci_run_keeps_the_frozen_campaign_run_identity(
         raise AssertionError("the frozen run identity changed to the scheduler's result path")
 
 
+@pytest.mark.parametrize("retained", [False, True])
+def test_only_a_retained_analysis_replays_against_frozen_producers(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, retained: bool
+) -> None:
+    checker = importlib.import_module("ascella_transition_ci_check")
+    run = tmp_path / "results/quandela/runs/scheduled-repeat"
+    run.mkdir(parents=True)
+    (run / "results.json").write_text("{}", encoding="utf-8")
+    if retained:
+        (run / "day-repeat-analysis.json").write_text("{}", encoding="utf-8")
+    bundle = tmp_path / checker.repeat.BUNDLE
+    bundle.mkdir(parents=True)
+    (bundle / checker.SUCCESSOR_CAMPAIGN).write_text("{}", encoding="utf-8")
+    seen: list[bool] = []
+
+    def reported(_: Path, *, live_producers: bool) -> tuple[dict[str, Any], dict[str, Any]]:
+        seen.append(live_producers)
+        return {"baseline_start_unix": 0}, {}
+
+    monkeypatch.setattr(checker.repeat, "ROOT", tmp_path)
+    monkeypatch.setattr(checker, "_reported_case", reported)
+    monkeypatch.setattr(checker.repeat.qd, "load_case", lambda _: ({}, None, None))
+    monkeypatch.setattr(checker.context, "read_run", lambda _: ({"start_time": 86_400}, [{"name": "setting"}]))
+    monkeypatch.setattr(checker.context, "ordered_map", lambda *args, **kwargs: [{"matched_mesh": True}] * 5)
+    monkeypatch.setattr(checker, "validate_registration", lambda *args: None)
+    monkeypatch.setattr(checker, "_replay_retained", lambda path, result, bundle: result)
+    checker.check_result(run)
+    if seen != [not retained]:
+        raise AssertionError(f"live_producers was {seen} for a run with retained analysis {retained}")
+
+
 def test_ci_window_admits_any_start_24_hours_after_the_baseline() -> None:
     checker = importlib.import_module("ascella_transition_ci_check")
     baseline = 1_793_147_885.339165
