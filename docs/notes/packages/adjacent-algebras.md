@@ -113,7 +113,12 @@ representation of Cl(0,1), Cl(0,3), Cl(0,7) on R^D) and 672 entry violations
 at D = 16. The cause is alternativity: `L_x^2 = L_{x^2}` holds through D = 8
 and fails at D = 16, so the sedenion left multiplications generate no
 Clifford representation. Method: the 16 x 16 anticommutator check on
-`cd_core._matmul` over all unit pairs.
+`cd_core._matmul` over all unit pairs. The failures sit exactly on the
+zero-divisor pairs: for distinct nonzero i, j the sum of the squared entries
+of `L_i L_j + L_j L_i` is eight times the nullity of `e_i + e_j`
+(gororoba-math `lean/GororobaMath/CayleyDickson/AnticommutatorNullity.lean`,
+`Tower.sum_sq_anticommEntry`; an exact integer check gives 0, 42, 294 and
+1518 failing pairs at D = 8, 16, 32, 64).
 
 ### Derivations
 
@@ -124,7 +129,8 @@ reproduces `Der(H) = so(3)`, `Der(O) = g2` and the reported
 `Der(S) = g2` (sedenion derivations collapse to the octonion ones); the
 sedenion automorphism group is G2 x S3 in the literature. The exact
 certificate over Q, with the commutant of `Der(S)` and its six automorphisms,
-is in [sedenion-automorphisms](../../evidence/sedenion-automorphisms/README.md).
+is in [sedenion-automorphisms](../../evidence/sedenion-automorphisms/README.md). An exact rank over GF(1000003)
+extends the dimension to 14 at D = 32 ([cd-derivations-jordan](../../evidence/cd-derivations-jordan/README.md)).
 
 ### Albert algebra and exceptional structures
 
@@ -132,7 +138,10 @@ is in [sedenion-automorphisms](../../evidence/sedenion-automorphisms/README.md).
 over O with `X o Y = (XY + YX)/2`; its derivation algebra is F4 (dimension
 52). The product uses only octonion multiplication and octonion conjugation,
 so the algebra depends on a convention, and the convention is exactly the one
-`cd_core` fixes at D = 8.
+`cd_core` fixes at D = 8. The same construction over the sedenions fails the
+Jordan identity (2616 of 3375 members of an exact integer family at D = 16,
+none at D <= 8; [cd-derivations-jordan](../../evidence/cd-derivations-jordan/README.md)),
+so no sedenion row extends the magic square.
 
 - **SageMath 10.10** builds it as `ExceptionalJordanAlgebra` on
   `OctonionAlgebra(R, a, b, c)` with `2` a unit in R. Its octonions are the
