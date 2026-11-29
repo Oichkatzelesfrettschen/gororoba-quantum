@@ -1,0 +1,39 @@
+{
+ "schema": "qi-submission-v2",
+ "state": "enqueued",
+ "created_utc": "2026-11-24T08:49:07+00:00",
+ "approval": "owner AskUserQuestion 2026-11-24T03:33Z: Approve, cap 60 (Recommended); 2026-11-24T06:27Z: Merge, then run (Recommended); 2026-11-24T06:50Z: resume and try again with Advisor; 2026-11-24T08:45Z: is the tuna-17 system ready for a job submission? lets do it!",
+ "backend": "tuna_17",
+ "backend_type_id": 7,
+ "cases_sha256": "a26ee6dadc5d8dc7a04c81798843df3f04fe045b5b841ebe8a528b6c7e9f245c",
+ "backend_status_at_submit": "idle",
+ "queue_at_submit": {
+  "number_of_jobs_in_queue": 0,
+  "min_wait_time_in_queue_secs": 0.0,
+  "avg_wait_time_in_queue_secs": 0.0,
+  "max_wait_time_in_queue_secs": 0.0
+ },
+ "queue_user_only": true,
+ "queue_limit_at_submit": 1,
+ "batch_job": 965260,
+ "project": 866448,
+ "shots": 16384,
+ "jobs": [
+  {
+   "file": "witness-a.cq",
+   "job": 1757988,
+   "sha256": "50946fe9d7e5211d841efad20fab79ee163335b7428726a413ba54fbb36d70c2"
+  },
+  {
+   "file": "witness-b.cq",
+   "job": 1757989,
+   "sha256": "2c1f0b172b8834f2ce44fc704c8ecb2f75b89a80520f7d3bd4eb483e49b57232"
+  },
+  {
+   "file": "readout-0.cq",
+   "job": 1757990,
+   "sha256": "7d2ee15155f14726fc71a235da3df2fada6f12d458a5095f023c31e8206efdc3"
+  }
+ ],
+ "submitted_utc": "2026-11-24T08:49:07+00:00"
+}

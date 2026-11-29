@@ -4578,6 +4578,48 @@
       "run": "results/quandela/cases/belenos_job16_replay/job-00",
       "family": "belenos_job16_replay",
       "question": "Replay belenos_mesh/job-16's circuit byte for byte on qpu:belenos to separate a chip or server change after the 2026-11-27 outage from a property of the off-cone mechanisms case."
+    },
+    {
+      "id": "qi-replicated-q11-tuna-17-2026-11-24t0630-rep-00",
+      "provider": "quantum_inspire",
+      "run": "results/quantum_inspire/runs/2026-11-24T0630Z-tuna17-replicated-q11-rep-00",
+      "family": "Tuna-17 matched zero-divisor response, replicated q11 series (stage 1, replicate rep-00)",
+      "question": "On Tuna-17, does the matched zero-divisor response at q11 replicate across batches of witness-a, witness-b and readout-0 at 16384 shots (proposal tuna17-zero-divisor-matched-response-replicated-q11)?"
+    },
+    {
+      "id": "qi-replicated-q11-tuna-17-2026-11-24t0700-rep-00",
+      "provider": "quantum_inspire",
+      "run": "results/quantum_inspire/runs/2026-11-24T0700Z-tuna17-replicated-q11-rep-00",
+      "family": "Tuna-17 matched zero-divisor response, replicated q11 series (stage 1, replicate rep-00)",
+      "question": "On Tuna-17, does the matched zero-divisor response at q11 replicate across batches of witness-a, witness-b and readout-0 at 16384 shots (proposal tuna17-zero-divisor-matched-response-replicated-q11)?"
+    },
+    {
+      "id": "qi-replicated-q11-tuna-17-2026-11-24t0850-rep-00",
+      "provider": "quantum_inspire",
+      "run": "results/quantum_inspire/runs/2026-11-24T0850Z-tuna17-replicated-q11-rep-00",
+      "family": "Tuna-17 matched zero-divisor response, replicated q11 series (stage 1, replicate rep-00)",
+      "question": "On Tuna-17, does the matched zero-divisor response at q11 replicate across batches of witness-a, witness-b and readout-0 at 16384 shots (proposal tuna17-zero-divisor-matched-response-replicated-q11)?"
+    },
+    {
+      "id": "qi-provider-probe-qx-2026-11-24t0710",
+      "provider": "quantum_inspire",
+      "run": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-qx",
+      "family": "Quantum Inspire provider probes of 2026-11-24 (QX emulator, Rydberg and Tuna-17 gate-set and idle probes)",
+      "question": "Do the account, the submission route and the remote toolchain run every QX gate name, the Tuna-17 native gate set and an idle readout end to end on the QX emulator with the expected outcomes?"
+    },
+    {
+      "id": "qi-provider-probe-rydberg-2026-11-24t0710",
+      "provider": "quantum_inspire",
+      "run": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-ry",
+      "family": "Quantum Inspire provider probes of 2026-11-24 (QX emulator, Rydberg and Tuna-17 gate-set and idle probes)",
+      "question": "Does the Rydberg backend run its gate set and an X baseline end to end with the expected outcomes?"
+    },
+    {
+      "id": "qi-provider-probe-tuna-17-2026-11-24t0710",
+      "provider": "quantum_inspire",
+      "run": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-tuna",
+      "family": "Quantum Inspire provider probes of 2026-11-24 (QX emulator, Rydberg and Tuna-17 gate-set and idle probes)",
+      "question": "Is the Tuna-17 failure \"No space left on device\" of batches 965177 and 965181 device-wide, or does it depend on the circuit or on q11 (idle readout, native gate cover on q1, q2, q4, and X on q11)?"
     }
   ],
   "claims": [

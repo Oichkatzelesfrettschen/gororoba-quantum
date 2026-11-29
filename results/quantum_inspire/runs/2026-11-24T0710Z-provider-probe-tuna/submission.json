@@ -1,0 +1,39 @@
+{
+ "schema": "qi-submission-v2",
+ "state": "enqueued",
+ "created_utc": "2026-11-24T08:46:40+00:00",
+ "approval": "owner 2026-11-24T06:58Z: \"Try a very tiny probe run to Qx and Ry for these with gatesmaxxing and a tiny run to tuna-17 as well to see what else is up\"; owner 2026-11-24T08:45Z: \"is the tuna-17 system ready for a job submission? lets do it!\"",
+ "backend": "tuna_17",
+ "backend_type_id": 7,
+ "cases_sha256": "78104c033f011fcfac8eee6020d15ded6322630955261fa7708bae620231433e",
+ "backend_status_at_submit": "idle",
+ "queue_at_submit": {
+  "number_of_jobs_in_queue": 0,
+  "min_wait_time_in_queue_secs": 0.0,
+  "avg_wait_time_in_queue_secs": 0.0,
+  "max_wait_time_in_queue_secs": 0.0
+ },
+ "queue_user_only": true,
+ "queue_limit_at_submit": 1,
+ "batch_job": 965259,
+ "project": 866447,
+ "shots": 256,
+ "jobs": [
+  {
+   "file": "tuna-idle.cq",
+   "job": 1757985,
+   "sha256": "1cc7649f221ea2c05667dd527732fb33bc4658b0c9a82ad617a8ad4ec0a3c9fe"
+  },
+  {
+   "file": "tuna-gate-cover.cq",
+   "job": 1757986,
+   "sha256": "5d91b72cf11c6b8968fa73cbc7e83817e18e1fe5c42703e86c26516a0dd2d458"
+  },
+  {
+   "file": "tuna-x-q11.cq",
+   "job": 1757987,
+   "sha256": "cdd01c00f668d55f396195d1c99b52f620cd7fb84dc644bb38d88153431cfc55"
+  }
+ ],
+ "submitted_utc": "2026-11-24T08:46:41+00:00"
+}

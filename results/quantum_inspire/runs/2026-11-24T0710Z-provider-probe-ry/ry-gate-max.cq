@@ -1,0 +1,28 @@
+version 3.0
+
+qubit[9] q
+
+H q[0]
+T q[0]
+S q[1]
+Rx(0.3) q[2]
+Rz(1.1) q[3]
+Z q[4]
+X q[5]
+CNOT q[0], q[1]
+H q[2]
+CNOT q[2], q[3]
+CNOT q[5], q[8]
+CNOT q[5], q[8]
+CNOT q[2], q[3]
+H q[2]
+CNOT q[0], q[1]
+X q[5]
+Z q[4]
+Rz(-1.1) q[3]
+Rx(-0.3) q[2]
+Rz(-1.5707963267949) q[1]
+Rz(-0.785398163397448) q[0]
+H q[0]
+X q[0]
+X q[8]

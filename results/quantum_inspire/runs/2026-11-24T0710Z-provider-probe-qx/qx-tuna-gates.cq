@@ -1,0 +1,49 @@
+version 3.0
+
+qubit[5] q
+bit[5] b
+
+init q
+I q[0]
+Rx(0.3) q[0]
+X q[1]
+X90 q[2]
+mX90 q[0]
+Ry(0.7) q[1]
+Y q[2]
+Y90 q[0]
+mY90 q[1]
+Rz(1.1) q[2]
+Z q[0]
+S q[1]
+T q[2]
+Sdag q[0]
+Tdag q[1]
+H q[2]
+CZ q[0], q[2]
+H q[0]
+CZ q[1], q[2]
+barrier q
+wait(2) q[0]
+CZ q[1], q[2]
+H q[0]
+CZ q[0], q[2]
+H q[2]
+T q[1]
+S q[0]
+Tdag q[2]
+Sdag q[1]
+Z q[0]
+Rz(-1.1) q[2]
+Y90 q[1]
+mY90 q[0]
+Y q[2]
+Ry(-0.7) q[1]
+X90 q[0]
+mX90 q[2]
+X q[1]
+Rx(-0.3) q[0]
+I q[0]
+X q[0]
+barrier q
+b = measure q
