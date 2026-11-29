@@ -3713,7 +3713,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/iqm_complex_kernel_case.py check results/iqm/cases/a5-complex-kernel-garnet",
       "name": "core-iqm-a5-complex-kernel-case",
-      "seconds": 600.0,
+      "seconds": 190.0,
       "replays": [
         "results/iqm/cases/a5-complex-kernel-garnet/cases.json",
         "results/iqm/cases/a5-complex-kernel-garnet/circuits",
