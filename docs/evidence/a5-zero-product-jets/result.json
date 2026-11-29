@@ -5059,7 +5059,73 @@
  "point_p": {
   "derivation_is_leibniz_on_basis": true,
   "derivation_jet_lifts": true,
-  "derivation_jet_x1y1_nonzero": false,
+  "derivation_jet_x1y1_nonzero": true,
+  "derivations_with_x1y1_nonzero": [
+   [
+    1,
+    3
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    2,
+    4
+   ],
+   [
+    2,
+    5
+   ],
+   [
+    2,
+    6
+   ],
+   [
+    2,
+    7
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    3,
+    7
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    4,
+    6
+   ],
+   [
+    5,
+    7
+   ],
+   [
+    6,
+    7
+   ]
+  ],
   "known_good_jet_lifts": true,
   "lifts_to_order3": [
    false,
@@ -5071,7 +5137,7 @@
    false,
    false
   ],
-  "pass": false,
+  "pass": true,
   "type_at_p": [
    12,
    28,
@@ -5113,6 +5179,6 @@
    ]
   ]
  },
- "script_sha256": "e23b1c4b420211a8f8125c291876e8a9e14681ae28e67c9b71b08bba43993776",
+ "script_sha256": "51cadc3bc9d0e42fbd5f9b17b403c3ee0ae3535d89fe1cf93a173d2c92dfca1f",
  "seed": 56305
 }

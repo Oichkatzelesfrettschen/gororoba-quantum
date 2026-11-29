@@ -615,9 +615,7 @@ def point_p(rng: random.Random, drop_quadratic: bool = False, drop_cross: bool =
     )
     jets_d = [(a, b, apply_block_derivation(d, x0), apply_block_derivation(d, y0)) for a, b, d in derivations]
     nonzero = [(a, b) for a, b, dx, dy in jets_d if not is_zero(mul(5, dx, dy))]
-    lifted = parallel.ordered_map(
-        lifts_to_order3, [(5, x0, y0, dx, dy, False) for _, _, dx, dy in jets_d], min_items=1
-    )
+    lifted = parallel.ordered_map(lifts_to_order3, [(5, x0, y0, dx, dy, False) for _, _, dx, dy in jets_d], min_items=1)
     derivation_jet_quadratic_nonzero = bool(nonzero)
     derivation_jet_lifts = all(lifted)
     ok = (

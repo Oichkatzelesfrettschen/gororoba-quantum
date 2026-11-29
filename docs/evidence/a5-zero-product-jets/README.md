@@ -60,7 +60,10 @@ integers of [-50, 50] (`random.Random(56305)`, value 4 of the ANU QRNG draw
    second-order forms vanish, yet none of eight generic 1-jets in ker dmu extends to order 3; three points
    (e_1 + e_18, e_4 - e_23 + w / 1000) with generic w in ker L_(e_1 + e_18) have the type of result 3, so p lies in
    the closure of the obstructed points.
-5. **The order-3 solver is calibrated** (`controls`). At (e_1 + e_10, e_4 - e_15) in A_4, (e_1 + e_26, e_2 + e_25)
+5. **The order-3 solver is calibrated** (`controls`, `point_p`). At p itself, the 21 jets (D x0, D y0) of the octonion
+   derivations D_(e_a, e_b), acting blockwise on A_5 and checked for Leibniz on all 1024 basis pairs, all extend to
+   order 3, and 16 of them have x1 y1 != 0, so the solver lifts non-homogeneous jets at the point where it rejects
+   the eight generic ones; a self-test mutant without the cross terms x1 y2, x2 y1 extends every jet. Elsewhere: At (e_1 + e_10, e_4 - e_15) in A_4, (e_1 + e_26, e_2 + e_25)
    in A_5 and (e_8 + e_25, generic partner) in A_5, where dmu is onto, all twelve sampled 1-jets extend to order 3.
 
 6. **The mirror side** (`mirror`). For every nullity-12 two-term y0 and four generic x0 in its left
