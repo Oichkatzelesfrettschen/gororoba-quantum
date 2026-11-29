@@ -1,0 +1,56 @@
+{
+ "schema": "qi-provider-failure-v1",
+ "read_utc": "2026-11-29T18:58:41.122461+00:00",
+ "batch_job": 965177,
+ "message": "Quantum backend error: Inter-kernel communication: execution failed with response {'status': 'error', 'ename': 'OSError', 'evalue': \"[Errno 28] No space left on device: '/home/user/shared/data/quantify/20261123/20261123-172333-467-4f0062-Rabi oscillation q11/schedule_profile.json'\"}.",
+ "jobs": [
+  {
+   "id": 1757893,
+   "created_on": "2026-11-24T06:29:54.488839Z",
+   "file_id": 1769036,
+   "algorithm_type": "quantum",
+   "status": "failed",
+   "batch_job_id": 965177,
+   "queued_at": "2026-11-24T06:29:57.953590Z",
+   "finished_at": "2026-11-24T06:30:02.487217Z",
+   "number_of_shots": 16384,
+   "raw_data_enabled": true,
+   "session_id": "9265a997-e722-4136-9d91-2d712662cda0",
+   "trace_id": "9b840557-71b3-4882-b86a-32ac77248228",
+   "message": "Quantum backend error: Inter-kernel communication: execution failed with response {'status': 'error', 'ename': 'OSError', 'evalue': \"[Errno 28] No space left on device: '/home/user/shared/data/quantify/20261123/20261123-172333-467-4f0062-Rabi oscillation q11/schedule_profile.json'\"}.",
+   "source": ""
+  },
+  {
+   "id": 1757894,
+   "created_on": "2026-11-24T06:29:55.283220Z",
+   "file_id": 1769037,
+   "algorithm_type": "quantum",
+   "status": "failed",
+   "batch_job_id": 965177,
+   "queued_at": "2026-11-24T06:30:02.678313Z",
+   "finished_at": "2026-11-24T06:30:05.540624Z",
+   "number_of_shots": 16384,
+   "raw_data_enabled": true,
+   "session_id": "9265a997-e722-4136-9d91-2d712662cda0",
+   "trace_id": "1dc3dd2e-6bfa-492b-8652-ceabf51cf0d6",
+   "message": "Quantum backend error: Inter-kernel communication: execution failed with response {'status': 'error', 'ename': 'OSError', 'evalue': \"[Errno 28] No space left on device: '/home/user/shared/data/quantify/20261123/20261123-172333-467-4f0062-Rabi oscillation q11/schedule_profile.json'\"}.",
+   "source": ""
+  },
+  {
+   "id": 1757895,
+   "created_on": "2026-11-24T06:29:55.942853Z",
+   "file_id": 1769038,
+   "algorithm_type": "quantum",
+   "status": "failed",
+   "batch_job_id": 965177,
+   "queued_at": "2026-11-24T06:30:05.576185Z",
+   "finished_at": "2026-11-24T06:30:07.106598Z",
+   "number_of_shots": 16384,
+   "raw_data_enabled": true,
+   "session_id": "9265a997-e722-4136-9d91-2d712662cda0",
+   "trace_id": "6428780b-5345-401c-866c-73aea16dc1c7",
+   "message": "Quantum backend error: Inter-kernel communication: execution failed with response {'status': 'error', 'ename': 'OSError', 'evalue': \"[Errno 28] No space left on device: '/home/user/shared/data/quantify/20261123/20261123-172333-467-4f0062-Rabi oscillation q11/schedule_profile.json'\"}.",
+   "source": ""
+  }
+ ]
+}
