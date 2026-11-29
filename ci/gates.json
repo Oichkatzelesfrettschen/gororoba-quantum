@@ -6731,6 +6731,17 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/pathion-kernel-map/orientation-architecture/orientation_architecture.py --check",
+      "name": "core-pathion-kernel-map-orientation-architecture-replay",
+      "seconds": 60,
+      "workers": 1,
+      "replays": [
+        "docs/evidence/pathion-kernel-map/orientation-architecture/results.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/pathion-kernel-map/nhat-bias/nhat_bias.py --self-test",
       "name": "core-nhat-bias-loader-agreement",
       "seconds": 1.5,
