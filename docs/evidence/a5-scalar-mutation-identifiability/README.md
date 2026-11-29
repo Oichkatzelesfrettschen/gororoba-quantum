@@ -1,0 +1,93 @@
+# Identifiability of the scalar mutations B_t: exact check of an outside analysis and a successor design
+
+`result.json` is the output of [`scripts/a5_scalar_mutation_identifiability.py`](../../../scripts/a5_scalar_mutation_identifiability.py)
+`--out`; `--check` recomputes it and compares bytes, and `--self-test` runs eleven controls, each a property that
+fails on a mutated product or input, in normal and `-O` modes. [predictions.md](predictions.md) holds I1 to I11, which
+entered git in a commit of their own before the producer. Every prediction held on the first complete run.
+
+The record answers one question: which statements of an outside analysis of the scalar-mutation family, supplied by the
+owner on 2026-11-29 for the successor rule of issue [#1067](https://github.com/Oichkatzelesfrettschen/gororoba-quantum/issues/1067),
+hold exactly. Notation, the product convention and the family B_t = (R^32, *_t) follow the
+[scalar-mutation record](../a5-scalar-mutation/README.md); J_t = L^(t)_(e_1), G_t = J_t^T J_t, D_t scales the real
+coordinate by t, i is the external complex scalar, and Q is the definite twist diag(7/5, 1/5) on (e_2, e_3).
+
+## Arithmetic and independence
+
+The producer builds every product from `gororoba_quantum/cd_core.py` (`cd_multiply_exact`) in Fraction arithmetic and
+decides each rank, characteristic polynomial and trace with python-flint `fmpq_mat` and `fmpz_mat`. It imports
+nothing from `scripts/a5_scalar_mutation.py`, so claims that the scalar-mutation record also covers (1, 2, 4, 8, 9)
+are recomputed by a second implementation. Two lines of evidence stay shared: the convention of `cd_core` and the
+derivations of the scalar-mutation record, which this record restates and does not re-derive.
+
+## Verdicts
+
+| # | Claim | Verdict | Evidence in `result.json` |
+|---|---|---|---|
+| 1 | L^(t)_u = t D_t^-1 L_u D_t^-1 for pure u; nullity invariant for t != 0 | confirmed on 35 pure operands (31 units, four multi-term points) at t = 1/2, 2, -3; the twist Q is congruent to A_5 by no D_t at e_1 + e_10 | `claim1_congruence`, `claim1_twist_proportional_at_e1+e10` |
+| 2 | spec(J_t) = {+-i} once and {+-it} fifteen times | confirmed: the characteristic polynomial is (x^2 + 1)(x^2 + t^2)^15 at t = 1/2, 1, 2, -3 | `claim2_charpoly_matches` |
+| 3 | N_t(q) = [q^2 = 1] + 15 [q^2 = t^2] for x_q = 1 + (i/q) e_1 | confirmed on the 25 cells t in {1/2, 1, 2, -3, -1}, q in {1/2, 1, 2, 3, -3}, the owner's 16-cell table included | `claim3_claim5_witness` |
+| 4 | Tr(G_t^k) = 2 + 30 t^(2k); normalized variance (15/256)(1 - t^2)^2 | confirmed for k = 1 to 4 at all 31 imaginary units and t = 1/2, 1, 2, -3 | `claim4_moments` |
+| 5 | Tr[(L^(t)_(x_q))^dagger L^(t)_(x_q)] = 32 + (2 + 30 t^2)/q^2 | confirmed on the 25 cells of claim 3 | `claim3_claim5_witness` |
+| 6 | t e_0 + i e_3 lies in ker L^(t)_(e_1 + i e_2) | confirmed in the cd_core convention at t = 1/2, 1, 2, -3; t e_0 - i e_3 does not | `claim6_kernel_vector_residual` |
+| 7 | [e_1, e_1, e_2]_t = (t^2 - 1) e_2 | confirmed at t = 1/2, 1, 2, -3 and at the degenerate t = 0 | `claim7_associator` |
+| 8 | conjugation maps B_t onto B_(-t); the Gram trace classifies the family (attributed to PR 1057) | confirmed on all 1,024 basis pairs at t = 1/2, 2, -3; statement 4 of the scalar-mutation record, merged by PR 1057 (merge commit 36fa79c79), states both | `claim8_conjugation_failures`, `claim8_classification_text_present` |
+| 9 | unit Gram traces of Q: 32, 31.04, 32.96 at e_1, e_2, e_3 | confirmed: 32, 776/25, 824/25 | `claim9_twist_gram_traces` |
+| 10 | bilinear maps vanishing on the 868-dimensional zero-pair span: 32 (1024 - 868) = 4,992 dimensions | confirmed as arithmetic: the 156 forms of ledger row A5-692 have exact rank 156, which bounds the span above by 868; the lower bound 868 is A5-692's rank modulo 32009, inherited | `claim10_form_rank` |
+| 11 | the retained s124 residual 0.704785 lies about 5.26 standard errors from the exact 4 | confirmed by readback of the retained `analysis.json` of job 01a22041: 4.704785, standard error 0.134095, z = 5.26 | `claim11_garnet` |
+
+No claim of the checklist is refuted. Claim 10 counts maps that vanish on the span; it classifies no product with the
+same zero-product geometry, as the analysis itself states.
+
+## A finding beside claim 11
+
+The case's own noisy prediction for s124 is 3.948193 (`predicted_nullity_subtracted`), below the exact 4, so the
+retained estimate sits 5.64 standard errors from the case prediction, farther than from the exact value. At s016 and
+s412 the distances are -1.73 and -0.92 standard errors from the prediction. The three null-subtracted estimates share
+the s808 null reading, so their errors are correlated, and a z of 5 here is no independent 5-sigma event. Sampling
+error does not account for the s124 displacement; calibration bias, the noise model and the encoding remain the
+candidate mechanisms, and no retained measurement separates them. The A5-669 verdict (within the preregistered
+tolerance of 2.0 nullity units) stands.
+
+## Successor design (proposal)
+
+The surviving claims change what a successor experiment can measure. Every pure-complex nullity, the whole complex
+kernel map of A5-669 included, takes the same value in every B_t with t != 0, so no repetition of that observable at
+any precision separates A_5 from its mutations. The observables that separate them are continuous or non-pure:
+
+- the ordinary-pair amplitude of J_t (eigenvalue +-i t against the exceptional +-i), read as a signed population
+  contrast (1 - r^2)/(1 + r^2) with r = t/q, which moves at first order in t - 1;
+- the non-pure witness x_q, whose nullity is 1 + 15 [q^2 = t^2] at q^2 = 1 and t^2 != 1 and so needs the exceptional
+  and ordinary blocks kept apart with their multiplicities 1 and 15;
+- the kernel orientation t e_0 + i e_3 at e_1 + i e_2, a one-qubit witness of |t| whose preparation must stay separate
+  from the operator, or it tests state preparation alone;
+- the basis associator (t^2 - 1) e_2, which compares two multiplication paths;
+- the Gram quadratic form u -> Tr((L_u)^T L_u) on the pure subspace, (2 + 30 t^2) I_31 for every B_t; anisotropy
+  excludes the scalar family (the twist Q gives 32, 31.04 and 32.96), and isotropy alone does not prove membership.
+
+A first campaign, as the analysis proposes it, takes t in {1/2, 1, 2} as the comparison family, t = -1 and t = 0 as
+isomorphism and degeneration controls, and t in {0.95, 1.05} for resolution only. It interleaves orientations, block
+types, reference circuits and drift sentinels, and rotates the ordinary pair. Its decision has three outcomes:
+distinguished, compatible within a stated margin, and unresolved; a failure to reject t = 1 counts as no evidence of
+equality. Before any case is written, the preregistration names:
+
+1. the circuits and their compiled CZ counts on the chosen device, with a coherent-error audit per amplitude path;
+2. the fixed normalization C of the cancellation test, shared by every hypothesis, since a per-hypothesis
+   renormalization hides the magnitude under test;
+3. the mutation control: the ideal observable must change when the mutation is removed (the arms of
+   [Hardware probes](../../notes/algebra_circuit_rules.md#hardware-probes));
+4. a blind arm in which the parameter t is withheld from the analysis, since recovering a t that a gate angle supplies
+   tests the encoding, not the algebra;
+5. the shot budget from the first-order law n >= 2 phi k^2 / (V^2 epsilon^2), with phi, V and the kept fraction taken
+   from retained Garnet records, and its expected seconds and credits.
+
+The table is a proposal only. No hardware job follows from it without a written case and the owner's approval
+([AGENTS.md](../../../AGENTS.md#hardware-services)).
+
+## Replay
+
+    "$PYTHON" -B -W error scripts/a5_scalar_mutation_identifiability.py --check docs/evidence/a5-scalar-mutation-identifiability/result.json
+    "$PYTHON" -B -W error scripts/a5_scalar_mutation_identifiability.py --self-test
+    "$PYTHON" -B -W error -O scripts/a5_scalar_mutation_identifiability.py --self-test
+
+The record takes about 2 seconds of wall time (8 CPU seconds) and each self-test about 4 seconds on the build host,
+under the pinned interpreter `ci-py3.14.7` with python-flint 0.9.
