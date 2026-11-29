@@ -25,8 +25,8 @@ rank 28. The record states the rule found after the run, finding_rank_26_iff_pro
 when r_P r_Q = 1, so r_Q = 1 / r_P, and 28 at every other pair. On the sheets the u ratio is 0 and the v ratio
 infinite, so the opposite-sheet rule of A5-715 agrees with this rule only heuristically: along r_Q = c / r_P every c
 reaches the same (0, infinity) limit, and only c = 1 gives rank 26. The section passes when the axis counts (1512
-points, 108864 distinct pairs, as in the first run), P-R1, P-R3 and the rule on the axis hold and P-R2 fails;
-pass_off_axis records P-R4.
+points, 108864 distinct pairs, as in the first run), P-R1, P-R3, P-R4 and the rule on the axis hold and P-R2
+fails.
 
 --self-test runs three mutants of the separation test, each of which must report a mixed label: a constant label,
 the ratio-pair label with one pair's label replaced by another pair's, and the label of r_P alone.
@@ -206,7 +206,7 @@ def build() -> dict[str, Any]:
         "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "vb_sheet_rank_sha256": hashlib.sha256((HERE / "vb_sheet_rank.py").read_bytes()).hexdigest(),
         "zero_product_jets_sha256": hashlib.sha256((HERE / "zero_product_jets.py").read_bytes()).hexdigest(),
-        "pass": bool(pairs) and counts and p_r1 and p_r3 and reciprocal_rule and not p_r2,
+        "pass": bool(pairs) and counts and p_r1 and p_r3 and reciprocal_rule and p_r4 and not p_r2,
         "pass_off_axis": p_r4,
     }
 
