@@ -4583,22 +4583,22 @@
       "id": "qi-replicated-q11-tuna-17-2026-11-24t0630-rep-00",
       "provider": "quantum_inspire",
       "run": "results/quantum_inspire/runs/2026-11-24T0630Z-tuna17-replicated-q11-rep-00",
-      "family": "Tuna-17 matched zero-divisor response, replicated q11 series (stage 1, replicate rep-00)",
-      "question": "On Tuna-17, does the matched zero-divisor response at q11 replicate across batches of witness-a, witness-b and readout-0 at 16384 shots (proposal tuna17-zero-divisor-matched-response-replicated-q11)?"
+      "family": "Tuna-17 matched response, replicated design (proposal tuna17-zero-divisor-matched-response-replicated-q11, replicate rep-00)",
+      "question": "Is the Tuna-17 device response common-affine across region 1 (selector q4) and region 2 (selector q11), with the standard error taken from the scatter of replicate residuals (docs/design/tuna17-matched-response-replicated.md)?"
     },
     {
       "id": "qi-replicated-q11-tuna-17-2026-11-24t0700-rep-00",
       "provider": "quantum_inspire",
       "run": "results/quantum_inspire/runs/2026-11-24T0700Z-tuna17-replicated-q11-rep-00",
-      "family": "Tuna-17 matched zero-divisor response, replicated q11 series (stage 1, replicate rep-00)",
-      "question": "On Tuna-17, does the matched zero-divisor response at q11 replicate across batches of witness-a, witness-b and readout-0 at 16384 shots (proposal tuna17-zero-divisor-matched-response-replicated-q11)?"
+      "family": "Tuna-17 matched response, replicated design (proposal tuna17-zero-divisor-matched-response-replicated-q11, replicate rep-00)",
+      "question": "Is the Tuna-17 device response common-affine across region 1 (selector q4) and region 2 (selector q11), with the standard error taken from the scatter of replicate residuals (docs/design/tuna17-matched-response-replicated.md)?"
     },
     {
       "id": "qi-replicated-q11-tuna-17-2026-11-24t0850-rep-00",
       "provider": "quantum_inspire",
       "run": "results/quantum_inspire/runs/2026-11-24T0850Z-tuna17-replicated-q11-rep-00",
-      "family": "Tuna-17 matched zero-divisor response, replicated q11 series (stage 1, replicate rep-00)",
-      "question": "On Tuna-17, does the matched zero-divisor response at q11 replicate across batches of witness-a, witness-b and readout-0 at 16384 shots (proposal tuna17-zero-divisor-matched-response-replicated-q11)?"
+      "family": "Tuna-17 matched response, replicated design (proposal tuna17-zero-divisor-matched-response-replicated-q11, replicate rep-00)",
+      "question": "Is the Tuna-17 device response common-affine across region 1 (selector q4) and region 2 (selector q11), with the standard error taken from the scatter of replicate residuals (docs/design/tuna17-matched-response-replicated.md)?"
     },
     {
       "id": "qi-provider-probe-qx-2026-11-24t0710",
