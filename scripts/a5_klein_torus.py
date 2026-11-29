@@ -49,8 +49,11 @@ import sympy as sp
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs" / "evidence" / "a5-strata-regularity"))
+sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 
 import strata_regularity as sr  # noqa: E402
+
+from parallel import ordered_map  # noqa: E402
 
 KLEIN = ((1, -1), (4, 1), (5, -1))
 DIM = 15
@@ -114,6 +117,16 @@ def coefficient_space(
     return [[basis[i, j] for j in range(n)] for i in range(basis.rows) if any(basis[i, j] != 0 for j in range(n))]
 
 
+def eigenspace_item(
+    item: tuple[tuple[sp.Matrix, ...], tuple[sp.Rational, ...]],
+) -> tuple[tuple[sp.Rational, ...], sp.Matrix] | None:
+    """The joint eigenspace of one eigenvalue combination, or None where it is zero."""
+    elems, combo = item
+    stacked = sp.Matrix.vstack(*[x - v * sp.eye(DIM) for x, v in zip(elems, combo, strict=True)])
+    null = stacked.nullspace()
+    return (tuple(combo), sp.Matrix.hstack(*null)) if null else None
+
+
 def joint_eigenspaces(elems: list[sp.Matrix]) -> list[tuple[tuple[sp.Rational, ...], sp.Matrix]]:
     """Joint eigenspaces of commuting matrices with rational eigenvalues, as (weight, column basis)."""
     eigs = []
@@ -121,13 +134,8 @@ def joint_eigenspaces(elems: list[sp.Matrix]) -> list[tuple[tuple[sp.Rational, .
         vals = list(x.eigenvals())
         require(all(v.is_rational for v in vals), "an eigenvalue is irrational")
         eigs.append(sorted(vals))
-    out = []
-    for combo in itertools.product(*eigs):
-        stacked = sp.Matrix.vstack(*[x - v * sp.eye(DIM) for x, v in zip(elems, combo, strict=True)])
-        null = stacked.nullspace()
-        if null:
-            out.append((tuple(combo), sp.Matrix.hstack(*null)))
-    return out
+    items = [(tuple(elems), tuple(combo)) for combo in itertools.product(*eigs)]
+    return [space for space in ordered_map(eigenspace_item, items) if space is not None]
 
 
 def integer_hnf(rows: list[list[int]]) -> list[list[int]]:
