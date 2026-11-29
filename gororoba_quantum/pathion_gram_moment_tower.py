@@ -43,12 +43,16 @@ FIRST_MOMENT_BLOCKS = 16
 Operand = tuple[int, int, int, int]
 """(D, i, j, t) for the operand e_i + t e_j of the algebra of dimension D."""
 
-SIGNS_OPERANDS: tuple[Operand, ...] = tuple(
-    (32, 1, j, t) for t in (1, -1) for j in (10, 18, 26, 17)
-)
+SIGNS_OPERANDS: tuple[Operand, ...] = tuple((32, 1, j, t) for t in (1, -1) for j in (10, 18, 26, 17))
 SIGNS_NULLITIES: tuple[int, ...] = (8, 12, 4, 0, 8, 12, 4, 0)
 SIGNS_FIRST_MOMENT: Operand = (32, 1, 10, 1)
-TOWER_OPERANDS: tuple[Operand, ...] = ((64, 1, 34, 1), (64, 1, 18, -1), (64, 1, 2, 1), (128, 1, 66, 1), (128, 1, 10, -1))
+TOWER_OPERANDS: tuple[Operand, ...] = (
+    (64, 1, 34, 1),
+    (64, 1, 18, -1),
+    (64, 1, 2, 1),
+    (128, 1, 66, 1),
+    (128, 1, 10, -1),
+)
 TOWER_NULLITIES: tuple[int, ...] = (28, 24, 0, 60, 32)
 TOWER_FIRST_MOMENT: Operand = (64, 1, 18, -1)
 
