@@ -103,7 +103,7 @@ depends on the algebra.
 
 The jump of an arc is computed twice and the two agree on every arc
 ([valuation_jump_crosscheck.py](valuation_jump_crosscheck.py), record
-[valuation-jump-crosscheck.json](valuation-jump-crosscheck.json), ledger row A5-713):
+[valuation-jump-crosscheck.json](valuation-jump-crosscheck.json), ledger row A5-714):
 
 - Here, from the product coefficients c_m of `zero_product_jets.mul`.
 - In the gororoba-open binding `surreal_algebra_py`, from exact Hahn-series coordinates through `valuation_jump`.
