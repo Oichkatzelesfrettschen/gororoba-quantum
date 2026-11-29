@@ -53,3 +53,15 @@ P-F4: at every evaluated point the cokernel of dmu has the dimension of ker L_x0
 P-F5: at p the 1-jet (x1, 0) with x1 generic in ker R_(y0) extends to order 3; with the cross terms x1 y2 and x2 y1
   dropped from c3, every sampled generic 1-jet at p extends (so the record's obstruction rests on those terms).
 ```
+
+Outcome of the review-fix run (2026-11-29T01:24Z): P-F1 held (336 of 336 pairs rank 16); P-F2 refuted: class
+(12, 12) of A_5 takes rank dmu 24, 26, 28 and 32 across its 2688 pairs, the other four classes rank 32 throughout;
+P-F3 held (pencil member rank 4 at the three points near p); P-F4 held at all 5376 pairs; P-F5 held (the known-good
+jet at p extends, and the solver without cross terms extends every sampled jet: the self-test control).
+
+Predictions written 2026-11-29T01:25Z, before the orbit-pair tally of class (12, 12):
+
+```text
+P-G1: on class (12, 12) rank dmu is a function of the orbit pair (orbit of x0, orbit of y0) among VB, V, V^a_+, V^a_-.
+P-G2: rank 32 occurs only on pairs with an x0 or y0 outside VB; ranks 24 and 26 occur only on VB x VB pairs.
+```

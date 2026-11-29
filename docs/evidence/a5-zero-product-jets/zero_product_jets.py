@@ -223,7 +223,11 @@ def point_type(item: tuple[int, Vec, Vec]) -> dict[str, Any]:
             gram = [[(ev(prods[(s, t)]) + ev(prods[(t, s)])) / 2 for t in range(len(ker))] for s in range(len(ker))]
             ranks.append(rank(gram))
             grams.append(gram)
-    pencil = rank([[sum((i + 1) * g[s][t] for i, g in enumerate(grams)) for t in range(len(ker))] for s in range(len(ker))]) if grams else 0
+    pencil = (
+        rank([[sum((i + 1) * g[s][t] for i, g in enumerate(grams)) for t in range(len(ker))] for s in range(len(ker))])
+        if grams
+        else 0
+    )
     common = len(nullspace(left_matrix(n, x) + right_matrix(n, y)))
     return {
         "rank_dmu": dim - len(coker),
@@ -382,9 +386,14 @@ def all_pairs(n: int) -> dict[str, Any]:
     pairs = [(k, m) for k, ps in enumerate(partner_lists) for m in ps]
     results = parallel.ordered_map(pair_rank, [(n, tt[k][1], tt[m][1]) for k, m in pairs])
     ranks: dict[str, list[int]] = {}
+    orbit_pairs: dict[str, int] = {}
     for (k, m), (r, _) in zip(pairs, results, strict=True):
         ranks.setdefault(f"{nullities[k]},{rnull[m]}", []).append(r)
+        if n == 5 and nullities[k] == 12 and rnull[m] == 12:
+            tag = f"{orbit_label([int(c) for c in tt[k][1]])} x {orbit_label([int(c) for c in tt[m][1]])} rank {r}"
+            orbit_pairs[tag] = orbit_pairs.get(tag, 0) + 1
     return {
+        "orbit_pair_ranks_12_12": dict(sorted(orbit_pairs.items())),
         "pairs": len(pairs),
         "rank_dmu_by_class": {key: sorted(set(v)) for key, v in sorted(ranks.items())},
         "coker_equals_common_kernel": all(ok for _, ok in results),
@@ -527,8 +536,7 @@ def point_p(rng: random.Random, drop_quadratic: bool = False, drop_cross: bool =
     ok = (
         known_good
         and all(t["pencil_generic_rank"] == 4 for t in limit)
-        and 
-        at_p["rank_dmu"] == 28
+        and at_p["rank_dmu"] == 28
         and all(r == 0 for r in at_p["form_ranks"])
         and all(t["rank_dmu"] == 30 and t["form_ranks"] == [4, 4] for t in limit)
         and not any(lifts)
@@ -583,9 +591,10 @@ def build() -> dict[str, Any]:
     report["mirror"] = mirror(rng)
     report["all_pairs_A4"] = all_pairs(4)
     report["all_pairs_A5"] = all_pairs(5)
-    report["all_pairs_A4"]["pass"] = report["all_pairs_A4"]["rank_dmu_by_class"] == {"4,4": [16]} and report[
-        "all_pairs_A4"
-    ]["coker_equals_common_kernel"]
+    report["all_pairs_A4"]["pass"] = (
+        report["all_pairs_A4"]["rank_dmu_by_class"] == {"4,4": [16]}
+        and report["all_pairs_A4"]["coker_equals_common_kernel"]
+    )
     report["all_pairs_A5"]["pass"] = report["all_pairs_A5"]["coker_equals_common_kernel"]
     report["script_sha256"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     return report
