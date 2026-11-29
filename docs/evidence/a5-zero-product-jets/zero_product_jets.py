@@ -25,15 +25,18 @@ The record decides:
 - orbit_reps: the type at two generic partners of each of the twelve orbit representatives of that record;
 - point_p: at p = (e_1 + e_18, e_4 - e_23) the type, the types along y = e_4 - e_23 + w / 1000 for generic w in
   ker L_(e_1 + e_18), and extension to order 3 of eight generic 1-jets in ker dmu;
-- controls: extension to order 3 at three points where dmu is onto (known-good inputs of the order-3 solver).
+- controls: extension to order 3 at three points where dmu is onto (known-good inputs of the order-3 solver);
+- mirror: every nullity-12 two-term y0 with generic partners x0 in its left annihilator;
+- all_pairs_A4, all_pairs_A5: rank dmu at every ordered two-term zero pair, by class, and the identity
+  dim coker dmu = dim (ker L_x0 n ker R_y0) at each.
 
 A generic partner is a combination of a rational basis of ker L_x with coefficients drawn from the nonzero integers
 of [-50, 50] by random.Random(SEED); every draw happens in the parent before the parallel map. Every rank is an exact
 Fraction elimination.
 
---self-test runs three controls, each of which must fail: a sign table with one negated entry (the binding and the
-witness), the order-3 system with the x1 y1 term dropped (the obstruction at p disappears), and a rank routine
-that returns one less than the rank.
+--self-test runs four controls, each of which must fail: a sign table with one negated entry (the binding and the
+witness), the order-3 system with the x1 y1 term dropped and with the cross terms x1 y2, x2 y1 dropped (in each
+case the obstruction at p disappears), and a rank routine that returns one less than the rank.
 
 Usage:
     "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/zero_product_jets.py --self-test
@@ -207,6 +210,8 @@ def point_type(item: tuple[int, Vec, Vec]) -> dict[str, Any]:
     dmu = dmu_matrix(n, x, y)
     coker = nullspace(transpose(dmu))
     ranks: list[int] = []
+    grams: list[list[list[Fraction]]] = []
+    ker: list[list[Fraction]] = []
     if coker:
         ker = nullspace(dmu)
         prods = {(s, t): mul(n, ker[s][:dim], ker[t][dim:]) for s in range(len(ker)) for t in range(len(ker))}
@@ -217,19 +222,29 @@ def point_type(item: tuple[int, Vec, Vec]) -> dict[str, Any]:
 
             gram = [[(ev(prods[(s, t)]) + ev(prods[(t, s)])) / 2 for t in range(len(ker))] for s in range(len(ker))]
             ranks.append(rank(gram))
-    return {"rank_dmu": dim - len(coker), "nullity_R_y": dim - rank(right_matrix(n, y)), "form_ranks": ranks}
+            grams.append(gram)
+    pencil = rank([[sum((i + 1) * g[s][t] for i, g in enumerate(grams)) for t in range(len(ker))] for s in range(len(ker))]) if grams else 0
+    common = len(nullspace(left_matrix(n, x) + right_matrix(n, y)))
+    return {
+        "rank_dmu": dim - len(coker),
+        "nullity_R_y": dim - rank(right_matrix(n, y)),
+        "form_ranks": ranks,
+        "pencil_generic_rank": pencil,
+        "coker_dim_equals_common_kernel": common == len(coker),
+    }
 
 
-def lifts_to_order3(item: tuple[int, Vec, Vec, Vec, Vec, bool]) -> bool:
-    """Solve c2 = c3 = 0 for (x2, y2, x3, y3); drop_quadratic removes x1 y1 from c2 (a self-test mutant)."""
+def lifts_to_order3(item: tuple[int, Vec, Vec, Vec, Vec, bool], drop_cross: bool = False) -> bool:
+    """Solve c2 = c3 = 0 for (x2, y2, x3, y3); drop_quadratic removes x1 y1 from c2 and drop_cross removes x1 y2
+    and x2 y1 from c3 (self-test mutants)."""
     n, x0, y0, x1, y1, drop_quadratic = item
     dim = 1 << n
+    zeros: Vec = [0] * dim
     cols: list[Vec] = []
     for i in range(dim):
-        cols.append(mul(n, unit(dim, i), y0) + mul(n, unit(dim, i), y1))
+        cols.append(mul(n, unit(dim, i), y0) + (zeros if drop_cross else mul(n, unit(dim, i), y1)))
     for i in range(dim):
-        cols.append(mul(n, x0, unit(dim, i)) + mul(n, x1, unit(dim, i)))
-    zeros: Vec = [0] * dim
+        cols.append(mul(n, x0, unit(dim, i)) + (zeros if drop_cross else mul(n, x1, unit(dim, i))))
     for i in range(dim):
         cols.append(zeros + mul(n, unit(dim, i), y0))
     for i in range(dim):
@@ -238,6 +253,10 @@ def lifts_to_order3(item: tuple[int, Vec, Vec, Vec, Vec, bool]) -> bool:
     rhs: Vec = quad + zeros
     aug = [[cols[c][r] for c in range(4 * dim)] + [rhs[r]] for r in range(2 * dim)]
     return 4 * dim not in rref(aug)[1]
+
+
+def lifts_without_cross_terms(item: tuple[int, Vec, Vec, Vec, Vec, bool]) -> bool:
+    return lifts_to_order3(item, drop_cross=True)
 
 
 def two_terms(n: int) -> list[tuple[tuple[int, int, int], Vec]]:
@@ -342,7 +361,34 @@ REPS: dict[str, tuple[dict[int, int], int, dict[int, int]]] = {
 
 
 def type_key(t: dict[str, Any]) -> list[Any]:
-    return [t["nullity_R_y"], t["rank_dmu"], t["form_ranks"]]
+    return [t["nullity_R_y"], t["rank_dmu"], t["form_ranks"], t["pencil_generic_rank"]]
+
+
+def pair_rank(item: tuple[int, Vec, Vec]) -> tuple[int, bool]:
+    """rank dmu at a zero pair, and whether coker dmu has the dimension of ker L_x n ker R_y."""
+    n, x, y = item
+    dmu = dmu_matrix(n, x, y)
+    r = rank(dmu)
+    common = len(nullspace(left_matrix(n, x) + right_matrix(n, y)))
+    return r, common == (1 << n) - r
+
+
+def all_pairs(n: int) -> dict[str, Any]:
+    """rank dmu at every ordered two-term zero pair, grouped by the class key of classes()."""
+    tt = two_terms(n)
+    nullities = parallel.ordered_map(left_nullity, [(n, v) for _, v in tt])
+    rnull = parallel.ordered_map(right_nullity, [(n, v) for _, v in tt])
+    partner_lists = parallel.ordered_map(zero_partners, [(n, k) for k in range(len(tt))])
+    pairs = [(k, m) for k, ps in enumerate(partner_lists) for m in ps]
+    results = parallel.ordered_map(pair_rank, [(n, tt[k][1], tt[m][1]) for k, m in pairs])
+    ranks: dict[str, list[int]] = {}
+    for (k, m), (r, _) in zip(pairs, results, strict=True):
+        ranks.setdefault(f"{nullities[k]},{rnull[m]}", []).append(r)
+    return {
+        "pairs": len(pairs),
+        "rank_dmu_by_class": {key: sorted(set(v)) for key, v in sorted(ranks.items())},
+        "coker_equals_common_kernel": all(ok for _, ok in results),
+    }
 
 
 def convention() -> dict[str, Any]:
@@ -459,7 +505,7 @@ def orbit_reps(rng: random.Random) -> dict[str, Any]:
     return {"representatives": out, "obstructed": obstructed, "pass": obstructed == ["VB"]}
 
 
-def point_p(rng: random.Random, drop_quadratic: bool = False) -> dict[str, Any]:
+def point_p(rng: random.Random, drop_quadratic: bool = False, drop_cross: bool = False) -> dict[str, Any]:
     x0: Vec = [0] * 32
     x0[1] = x0[18] = 1
     y0: Vec = [0] * 32
@@ -473,10 +519,15 @@ def point_p(rng: random.Random, drop_quadratic: bool = False) -> dict[str, Any]:
     limit = parallel.ordered_map(point_type, [(5, x0, y) for y in nearby], min_items=1)
     ker = nullspace(dmu_matrix(5, x0, y0))
     jets = [combine(ker, draw(rng, len(ker)), 64) for _ in range(8)]
-    lifts = parallel.ordered_map(
-        lifts_to_order3, [(5, x0, y0, j[:32], j[32:], drop_quadratic) for j in jets], min_items=1
-    )
+    solver = lifts_without_cross_terms if drop_cross else lifts_to_order3
+    lifts = parallel.ordered_map(solver, [(5, x0, y0, j[:32], j[32:], drop_quadratic) for j in jets], min_items=1)
+    ker_r = nullspace(right_matrix(5, y0))
+    zero32: Vec = [0] * 32
+    known_good = lifts_to_order3((5, x0, y0, combine(ker_r, draw(rng, len(ker_r)), 32), zero32, False))
     ok = (
+        known_good
+        and all(t["pencil_generic_rank"] == 4 for t in limit)
+        and 
         at_p["rank_dmu"] == 28
         and all(r == 0 for r in at_p["form_ranks"])
         and all(t["rank_dmu"] == 30 and t["form_ranks"] == [4, 4] for t in limit)
@@ -486,6 +537,7 @@ def point_p(rng: random.Random, drop_quadratic: bool = False) -> dict[str, Any]:
         "type_at_p": type_key(at_p),
         "types_near_p": [type_key(t) for t in limit],
         "lifts_to_order3": lifts,
+        "known_good_jet_lifts": known_good,
         "pass": ok,
     }
 
@@ -529,6 +581,12 @@ def build() -> dict[str, Any]:
     report["point_p"] = point_p(rng)
     report["controls"] = controls(rng)
     report["mirror"] = mirror(rng)
+    report["all_pairs_A4"] = all_pairs(4)
+    report["all_pairs_A5"] = all_pairs(5)
+    report["all_pairs_A4"]["pass"] = report["all_pairs_A4"]["rank_dmu_by_class"] == {"4,4": [16]} and report[
+        "all_pairs_A4"
+    ]["coker_equals_common_kernel"]
+    report["all_pairs_A5"]["pass"] = report["all_pairs_A5"]["coker_equals_common_kernel"]
     report["script_sha256"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     return report
 
@@ -544,6 +602,9 @@ def self_test() -> list[str]:
     p = point_p(random.Random(SEED), drop_quadratic=True)
     if not any(p["lifts_to_order3"]):
         failures.append("the order-3 system without x1 y1 still reports the obstruction at p")
+    q = point_p(random.Random(SEED), drop_cross=True)
+    if not all(q["lifts_to_order3"]):
+        failures.append("the order-3 system without the cross terms still reports an obstruction at p")
     if rank([[1, 0], [0, 1]], offset=1) == 2:
         failures.append("a rank routine off by one passed the identity check")
     return failures
@@ -559,7 +620,7 @@ def main() -> int:
         failures = self_test()
         for line in failures:
             print("FAIL", line)
-        print(f"zero_product_jets self-test: {3 - len(failures)} of 3 controls behaved as required")
+        print(f"zero_product_jets self-test: {4 - len(failures)} of 4 controls behaved as required")
         return 1 if failures else 0
     report = build()
     text = json.dumps(report, indent=1, sort_keys=True) + "\n"

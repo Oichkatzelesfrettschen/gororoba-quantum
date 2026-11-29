@@ -41,3 +41,15 @@ P-M2: the generic left partners x0 of VB two-terms have left nullity 4 (they are
 
 Outcome of the `mirror` run (2026-11-29T00:28Z): P-M1 held (168 VB two-terms obstructed, 84 others onto); P-M2
 held (left nullity 4 for the partners of VB, and of V; 12 for V^a_+-).
+
+Predictions written 2026-11-29T01:21Z, before the review-fix run (review findings of agy and codex):
+
+```text
+P-F1: dmu has rank 16 at every one of the 336 ordered two-term zero pairs of A_4, not only at the class representative.
+P-F2: every ordered two-term zero pair of A_5 has the rank dmu of its class representative (32, 32, 32, 32 and 28).
+P-F3: the generic member of the two-dimensional obstruction pencil at a VB pair (coefficients 1 and 2 on the basis
+  forms) has rank 4, the rank of each basis form.
+P-F4: at every evaluated point the cokernel of dmu has the dimension of ker L_x0 n ker R_y0.
+P-F5: at p the 1-jet (x1, 0) with x1 generic in ker R_(y0) extends to order 3; with the cross terms x1 y2 and x2 y1
+  dropped from c3, every sampled generic 1-jet at p extends (so the record's obstruction rests on those terms).
+```
