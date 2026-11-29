@@ -1,8 +1,6 @@
 # Written case: Gram-moment pattern basis on ibm_fez, ibm_marrakesh and ibm_kingston
 
-Status: approved by the owner on 2026-11-29 (question tool, 16:47 UTC): "Approve and submit". Submitted the same hour;
-the submitted runs are 2026-11-29T164815.625191Z (ibm_fez), 2026-11-29T164915.521637Z (ibm_marrakesh) and
-2026-11-29T165013.404827Z (ibm_kingston). Each of the three jobs is
+Status: awaiting the owner's approval. Nothing is submitted until the owner approves this case. Each of the three jobs is
 a binding dry run and `--submit` back to back through `scripts/approved_run.sh`, with
 `scripts/pathion_kernel_map_check.py pathion_gram_moment_basis MIN_REPLICAS 15` as its check (MIN_REPLICAS 8 on fez and
 kingston, 6 on marrakesh), which re-plans on the calibration in force and admits the fresh plan only inside those bounds.
