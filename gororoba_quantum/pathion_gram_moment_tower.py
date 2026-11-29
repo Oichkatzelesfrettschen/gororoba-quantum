@@ -1,23 +1,28 @@
-"""Second Gram moments of the coset blocks of two-term operands at levels 5, 6 and 7, with both signs, on four qubits.
+"""Second Gram moments of the coset blocks of two-term operands at levels 5, 6 and 7, real and complex, on four qubits.
 
-The circuit is the one of `pathion_gram_moment`: for a = e_i + t e_j (t = +-1) in the Cayley-Dickson algebra of
+The circuit is the one of `pathion_gram_moment`: for a = e_i + t e_j (t = +-1 or +-i) in the Cayley-Dickson algebra of
 dimension D = 2^k and m = i XOR j, left multiplication maps the pair {x, x XOR m} onto {x XOR i, x XOR j} through the
 2 x 2 block M = D_i + t X D_j, and with B = M / 2 the probability that both selectors read 0 is
-p_2 = tr((B^T B)^2) / 2 = tr(G^2) / 32 with G = M^T M: 1/2 on an aligned block (det M = 0) and 1/4 on a misaligned one.
-The nullity N of L_a is the number of aligned blocks, at every level, since the D / 2 blocks tile L_a.
+p_2 = tr((B^* B)^2) / 2 = tr(G^2) / 32 with G = M^* M (the second selector encodes W^*, which is W^T for real t): 1/2 on an aligned block (det M = 0) and 1/4 on a misaligned one.
+The nullity N of L_a, over R for real t and over C for t = +-i, is the number of aligned blocks, at every level, since
+the D / 2 blocks tile L_a. det M = s_i(x) s_i(y) - t^2 s_j(x) s_j(y), so t = +-i aligns exactly the blocks that are
+misaligned at t = +-1, and N(e_i + i e_j) = D / 2 - N(e_i + e_j).
 
 Summing over the blocks, sum p_2 = (4 * 2^k + 8 N) / 32, the identity `sum_sq_twoTermGram` of gororoba-math
 lean/GororobaMath/CayleyDickson/TwoTermGramMoment.lean (proved for either sign over a commutative ring whose star is the
 identity), so N_hat = 4 * sum p_2 - D / 2 = sum 4 (p_2 - 1/4) is the linear estimate and N_count, the number of blocks
 above 3/8, the integer estimate. The nullity of e_i - e_j equals that of e_i + e_j (`finrank_ker_mulLeft_e_sub_e`).
 
-Two groups:
+Three groups:
 
 - `pathion_gram_moment_signs`: the four A_5 operands of `pathion_gram_moment` with t = +1 and t = -1 (nullities
   8, 12, 4, 0 for each sign), and the one-selector first moment of the 16 blocks of e_1 + e_10.
 - `pathion_gram_moment_tower`: e_1 + e_34 (N = 28, the largest nullity D / 2 - 4 at D = 64), e_1 - e_18 (24) and the
   invertible e_1 + e_2 (0) in A_6; e_1 + e_66 (60, the largest at D = 128) and e_1 - e_10 (32) in A_7; and the first
   moment of the 16 lowest blocks of e_1 - e_18.
+- `pathion_gram_moment_complex`: e_1 + i e_3 (N = 16 over C), e_1 + i e_26 and e_1 - i e_26 (12) and e_1 + i e_10 (8) in
+  A_5, the strata of gororoba-quantum docs/evidence/a5-complex-kernel-map/, and the first moment of e_1 + i e_26. The
+  Lean identity covers real t only; the complex nullities are the exact values of that record.
 
 Noise bounds are those of `pathion_gram_moment`: independent selector relaxation r lifts the null to (1 + r)^2 / 4 and
 selector depolarization p lowers an aligned block to 1/2 - p/4, so N_count holds while r < sqrt(3/2) - 1 and p < 1/2.
@@ -40,8 +45,9 @@ WIDTH = 4
 THRESHOLD = 3.0 / 8.0
 FIRST_MOMENT_BLOCKS = 16
 
-Operand = tuple[int, int, int, int]
-"""(D, i, j, t) for the operand e_i + t e_j of the algebra of dimension D."""
+Operand = tuple[int, int, int, complex]
+"""(D, i, j, t) for the operand e_i + t e_j of the algebra of dimension D, t in {1, -1, 1j, -1j}."""
+PHASES: tuple[complex, ...] = (1, -1, 1j, -1j)
 
 SIGNS_OPERANDS: tuple[Operand, ...] = tuple((32, 1, j, t) for t in (1, -1) for j in (10, 18, 26, 17))
 SIGNS_NULLITIES: tuple[int, ...] = (8, 12, 4, 0, 8, 12, 4, 0)
@@ -55,6 +61,9 @@ TOWER_OPERANDS: tuple[Operand, ...] = (
 )
 TOWER_NULLITIES: tuple[int, ...] = (28, 24, 0, 60, 32)
 TOWER_FIRST_MOMENT: Operand = (64, 1, 18, -1)
+COMPLEX_OPERANDS: tuple[Operand, ...] = ((32, 1, 3, 1j), (32, 1, 26, 1j), (32, 1, 26, -1j), (32, 1, 10, 1j))
+COMPLEX_NULLITIES: tuple[int, ...] = (16, 12, 12, 8)
+COMPLEX_FIRST_MOMENT: Operand = (32, 1, 26, 1j)
 
 
 @dataclass(frozen=True)
@@ -68,8 +77,8 @@ class Block:
         dim, i, j, t = self.operand
         if dim not in (32, 64, 128):
             raise ValueError(f"dimension {dim} is not 32, 64 or 128")
-        if not (0 < i < dim and 0 < j < dim and i != j and t in (1, -1)):
-            raise ValueError(f"operand {self.operand} is not e_i + t e_j with distinct imaginary units and t = +-1")
+        if not (0 < i < dim and 0 < j < dim and i != j and t in PHASES):
+            raise ValueError(f"operand {self.operand} is not e_i + t e_j with distinct imaginary units and t = +-1, +-i")
         if not 0 <= self.x < self.x ^ (i ^ j) < dim:
             raise ValueError(f"{self.x} is not the smaller member of its pair for m = {i ^ j}")
 
@@ -80,7 +89,8 @@ class Block:
 
 def operand_tag(operand: Operand) -> str:
     dim, i, j, t = operand
-    return f"gt{dim}_e{i}{'p' if t > 0 else 'm'}e{j}"
+    sign = {1: "p", -1: "m", 1j: "pi", -1j: "mi"}[t]
+    return f"gt{dim}_e{i}{sign}e{j}"
 
 
 def blocks(operand: Operand) -> list[Block]:
@@ -94,18 +104,22 @@ def block_matrix(block: Block) -> np.ndarray:
     dim, i, j, t = block.operand
     x, y = block.x, block.x ^ (i ^ j)
     s = cd_core.cd_sign
-    return np.array([[s(dim, i, x), t * s(dim, j, y)], [t * s(dim, j, x), s(dim, i, y)]], dtype=float)
+    return np.array([[s(dim, i, x), t * s(dim, j, y)], [t * s(dim, j, x), s(dim, i, y)]], dtype=complex)
 
 
 def left_block(block: Block) -> np.ndarray:
-    """The same block read from cd_core.left_mult_matrix_exact."""
+    """The same block read from L_i + t L_j, each from cd_core.left_mult_matrix_exact."""
     dim, i, j, t = block.operand
-    a = [0] * dim
-    a[i], a[j] = 1, t
-    full = cd_core.left_mult_matrix_exact(dim, a)
+    full = left_matrix(dim, i) + t * left_matrix(dim, j)
     x, y = block.x, block.x ^ (i ^ j)
     rows, columns = (x ^ i, x ^ j), (x, y)
-    return np.array([[float(full[r][c]) for c in columns] for r in rows])
+    return full[np.ix_(rows, columns)]
+
+
+def left_matrix(dim: int, k: int) -> np.ndarray:
+    unit = [0] * dim
+    unit[k] = 1
+    return np.array(cd_core.left_mult_matrix_exact(dim, unit), dtype=complex)
 
 
 def aligned(block: Block) -> bool:
@@ -117,9 +131,9 @@ def select_unitary(block: Block) -> np.ndarray:
     dim, i, j, t = block.operand
     x, y = block.x, block.x ^ (i ^ j)
     s = cd_core.cd_sign
-    u0 = np.diag([float(s(dim, i, x)), float(s(dim, i, y))])
-    u1 = t * np.array([[0.0, 1.0], [1.0, 0.0]]) @ np.diag([float(s(dim, j, x)), float(s(dim, j, y))])
-    w = np.zeros((4, 4))
+    u0 = np.diag([complex(s(dim, i, x)), complex(s(dim, i, y))])
+    u1 = t * np.array([[0.0, 1.0], [1.0, 0.0]]) @ np.diag([complex(s(dim, j, x)), complex(s(dim, j, y))])
+    w = np.zeros((4, 4), dtype=complex)
     w[:2, :2], w[2:, 2:] = u0, u1
     return w
 
@@ -137,7 +151,7 @@ def moment_circuit(block: Block, moment: int) -> QuantumCircuit:
     qc.h(SELECTOR_B)
     if moment == 2:
         qc.h(SELECTOR_BT)
-        qc.append(UnitaryGate(w.T, label="Wt"), [DATA, SELECTOR_BT])
+        qc.append(UnitaryGate(w.conj().T, label="Wt"), [DATA, SELECTOR_BT])
         qc.h(SELECTOR_BT)
     qc.measure(range(WIDTH), range(WIDTH))
     return qc
@@ -155,8 +169,8 @@ def selectors_zero(dist: np.ndarray) -> float:
 
 def ideal_moment(block: Block, moment: int) -> float:
     b = block_matrix(block) / 2.0
-    g = b.T @ b
-    return float(np.trace(np.linalg.matrix_power(g, moment)) / 2.0)
+    g = b.conj().T @ b
+    return float(np.real(np.trace(np.linalg.matrix_power(g, moment))) / 2.0)
 
 
 def _group(name: str, operands: tuple[Operand, ...], first: Operand) -> Group:
@@ -206,3 +220,7 @@ def pathion_gram_moment_signs_group() -> Group:
 
 def pathion_gram_moment_tower_group() -> Group:
     return _group("pathion_gram_moment_tower", TOWER_OPERANDS, TOWER_FIRST_MOMENT)
+
+
+def pathion_gram_moment_complex_group() -> Group:
+    return _group("pathion_gram_moment_complex", COMPLEX_OPERANDS, COMPLEX_FIRST_MOMENT)

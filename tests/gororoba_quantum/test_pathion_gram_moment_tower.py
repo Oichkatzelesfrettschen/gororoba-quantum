@@ -1,5 +1,5 @@
 """Bounded checks of the Gram-moment tower groups: each block is the restriction of L_a, the aligned blocks count the
-exact nullity for both signs at D = 32, 64 and 128, the block sums obey the Lean identity, and a sign mutant moves a
+exact nullity for both signs at D = 32, 64 and 128 and over C at t = +-i, the block sums obey the Lean identity, and a sign mutant moves a
 block."""
 
 from __future__ import annotations
@@ -15,7 +15,9 @@ sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 import cd_core  # noqa: E402
 import pathion_gram_moment_tower as gt  # noqa: E402
 
-ALL = tuple(zip(gt.SIGNS_OPERANDS + gt.TOWER_OPERANDS, gt.SIGNS_NULLITIES + gt.TOWER_NULLITIES, strict=True))
+REAL = tuple(zip(gt.SIGNS_OPERANDS + gt.TOWER_OPERANDS, gt.SIGNS_NULLITIES + gt.TOWER_NULLITIES, strict=True))
+COMPLEX = tuple(zip(gt.COMPLEX_OPERANDS, gt.COMPLEX_NULLITIES, strict=True))
+ALL = REAL + COMPLEX
 
 
 def expect(actual: object, expected: object) -> None:
@@ -30,19 +32,31 @@ def test_blocks_are_restrictions_of_left_multiplication() -> None:
 
 
 def test_aligned_blocks_count_the_exact_nullity() -> None:
-    for operand, nullity in ALL:
+    for operand, nullity in REAL:
         dim, i, j, t = operand
         a = [0] * dim
-        a[i], a[j] = 1, t
+        a[i], a[j] = 1, int(t.real)
         rank = np.linalg.matrix_rank(np.array(cd_core.left_mult_matrix_exact(dim, a), dtype=float))
         expect(dim - int(rank), nullity)
         expect(sum(gt.aligned(block) for block in gt.blocks(operand)), nullity)
 
 
+def test_complex_blocks_count_the_nullity_over_c() -> None:
+    for operand, nullity in COMPLEX:
+        dim, i, j, t = operand
+        li, lj = gt.left_matrix(dim, i).real, gt.left_matrix(dim, j).real
+        s = int(t.imag)
+        real_form = np.block([[li, -s * lj], [s * lj, li]])
+        expect((2 * dim - int(np.linalg.matrix_rank(real_form))) // 2, nullity)
+        expect(sum(gt.aligned(block) for block in gt.blocks(operand)), nullity)
+        real_twin = (dim, i, j, 1)
+        expect(sum(gt.aligned(block) for block in gt.blocks(real_twin)), dim // 2 - nullity)
+
+
 def test_block_sums_obey_the_lean_identity() -> None:
-    for operand, nullity in ALL:
+    for operand, nullity in REAL:
         dim = operand[0]
-        total = sum(float(np.sum((gt.block_matrix(b).T @ gt.block_matrix(b)) ** 2)) for b in gt.blocks(operand))
+        total = sum(float(np.sum((gt.block_matrix(b).T @ gt.block_matrix(b)).real ** 2)) for b in gt.blocks(operand))
         expect(total, float(4 * dim + 8 * nullity))
 
 
@@ -66,6 +80,7 @@ def test_group_summaries_read_the_ideal_nullities() -> None:
     for group, operands, nullities in (
         (gt.pathion_gram_moment_signs_group(), gt.SIGNS_OPERANDS, gt.SIGNS_NULLITIES),
         (gt.pathion_gram_moment_tower_group(), gt.TOWER_OPERANDS, gt.TOWER_NULLITIES),
+        (gt.pathion_gram_moment_complex_group(), gt.COMPLEX_OPERANDS, gt.COMPLEX_NULLITIES),
     ):
         summary = group.summarize({member.name: member.ideal for member in group.members})
         for operand, nullity in zip(operands, nullities, strict=True):
