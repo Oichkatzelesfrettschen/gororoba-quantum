@@ -121,9 +121,17 @@ def tally(labels: Sequence[Hashable], ranks: Sequence[int]) -> dict[str, dict[st
     return {k: {str(r): c for r, c in sorted(v.items())} for k, v in sorted(out.items())}
 
 
+def zero_partners(item: tuple[int, list[Elem]]) -> list[int]:
+    """Indices j of vb with vb[i] vb[j] = 0 and null directions not proportional, for one i."""
+    i, vb = item
+    x = vb[i][1]
+    return [j for j, (_, y) in enumerate(vb) if zpj.is_zero(zpj.mul(5, x, y)) and not proportional(x, y)]
+
+
 def pair_data() -> tuple[list[tuple[Elem, Elem]], list[int]]:
     vb = vb_two_terms()
-    pairs = [(a, b) for a in vb for b in vb if zpj.is_zero(zpj.mul(5, a[1], b[1])) and not proportional(a[1], b[1])]
+    found = zpj.parallel.ordered_map(zero_partners, [(i, vb) for i in range(len(vb))], min_items=1)
+    pairs = [(vb[i], vb[j]) for i, js in enumerate(found) for j in js]
     ranks = zpj.parallel.ordered_map(rank_at, [(a[1], b[1]) for a, b in pairs], min_items=1)
     return pairs, ranks
 
@@ -165,32 +173,42 @@ def ratio_label(a: int, c: int, b: zpj.Gauss) -> str:
     return f"{re}" if im == 0 else (f"{im}i" if re == 0 else f"{re}+{im}i")
 
 
+Boost = tuple[tuple[int, ...], str, list[list[int]]]
+
+
+def boosts_of(item: tuple[list[int], list[Elem]]) -> tuple[int, list[Boost]]:
+    """For one VB two-term x on the u sheet: its twin count and each (boosted point, ratio, partners) of BOOSTS."""
+    x, vb = item
+    twins, out = 0, []
+    for _, xt in vb:
+        if sheet(xt) != "v" or not proportional(x, xt):
+            continue
+        twins += 1
+        b = twin_unit(x, xt)
+        partners = [
+            y
+            for _, y in vb
+            if zpj.is_zero(zpj.mul(5, x, y)) and zpj.is_zero(zpj.mul(5, xt, y)) and not proportional(x, y)
+        ]
+        for a, c in BOOSTS:
+            xb = primitive([a * p + c * q for p, q in zip(x, xt, strict=True)])
+            zpj.require(zpj.orbit_label(list(xb)) == "VB" and sheet(xb) == "boosted", "boosted point left VB")
+            out.append((xb, ratio_label(a, c, b), partners))
+    return twins, out
+
+
 def boosted_section() -> dict[str, Any]:
     """Distinct (boosted point, partner) pairs, each boosted point written once with x on the u sheet."""
     vb = vb_two_terms()
     ratio_of: dict[tuple[int, ...], str] = {}
     partners_of: dict[tuple[int, ...], list[list[int]]] = {}
-    twins = 0
-    for _, x in vb:
-        if sheet(x) != "u":
-            continue
-        for _, xt in vb:
-            if sheet(xt) != "v" or not proportional(x, xt):
-                continue
-            twins += 1
-            b = twin_unit(x, xt)
-            partners = [
-                y
-                for _, y in vb
-                if zpj.is_zero(zpj.mul(5, x, y)) and zpj.is_zero(zpj.mul(5, xt, y)) and not proportional(x, y)
-            ]
-            for a, c in BOOSTS:
-                xb = primitive([a * p + c * q for p, q in zip(x, xt, strict=True)])
-                zpj.require(zpj.orbit_label(list(xb)) == "VB" and sheet(xb) == "boosted", "boosted point left VB")
-                label = ratio_label(a, c, b)
-                zpj.require(ratio_of.setdefault(xb, label) == label, "boosted point with two ratios")
-                known = partners_of.setdefault(xb, [])
-                known.extend(y for y in partners if y not in known)
+    found = zpj.parallel.ordered_map(boosts_of, [(x, vb) for _, x in vb if sheet(x) == "u"], min_items=1)
+    twins = sum(t for t, _ in found)
+    for _, boosts in found:
+        for xb, label, partners in boosts:
+            zpj.require(ratio_of.setdefault(xb, label) == label, "boosted point with two ratios")
+            known = partners_of.setdefault(xb, [])
+            known.extend(y for y in partners if y not in known)
     points = sorted(ratio_of)
     nullity = dict(
         zip(
