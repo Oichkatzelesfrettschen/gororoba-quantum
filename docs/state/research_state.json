@@ -4620,6 +4620,34 @@
       "run": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-tuna",
       "family": "Quantum Inspire provider probes of 2026-11-24 (QX emulator, Rydberg and Tuna-17 gate-set and idle probes)",
       "question": "Is the Tuna-17 failure \"No space left on device\" of batches 965177 and 965181 device-wide, or does it depend on the circuit or on q11 (idle readout, native gate cover on q1, q2, q4, and X on q11)?"
+    },
+    {
+      "id": "ibm-kingston-pathion-gram-moment",
+      "provider": "ibm",
+      "run": "results/live/2026-11-28T231158.410069Z",
+      "family": "pathion Gram moment (A_5, dimension 32)",
+      "question": "Does ibm_kingston read the second Gram moment of the 2 x 2 coset blocks of four two-term A_5 operands on the correct side of 3/8, so that the aligned-block counts equal the nullities 8, 12, 4 and 0 with no visibility division?"
+    },
+    {
+      "id": "ibm-fez-pathion-gram-moment-basis",
+      "provider": "ibm",
+      "run": "results/live/2026-11-29T164815.625191Z",
+      "family": "pathion Gram-moment pattern basis (A_5 to A_7, real and complex)",
+      "question": "Does each of the 16 sign patterns of the four-qubit Gram-moment circuit, 8 of them at t = +-i, read on its side of 3/8 on this device, so that every two-term nullity of A_5, A_6 and A_7 and over C follows by counting?"
+    },
+    {
+      "id": "ibm-marrakesh-pathion-gram-moment-basis",
+      "provider": "ibm",
+      "run": "results/live/2026-11-29T164915.521637Z",
+      "family": "pathion Gram-moment pattern basis (A_5 to A_7, real and complex)",
+      "question": "Does each of the 16 sign patterns of the four-qubit Gram-moment circuit, 8 of them at t = +-i, read on its side of 3/8 on this device, so that every two-term nullity of A_5, A_6 and A_7 and over C follows by counting?"
+    },
+    {
+      "id": "ibm-kingston-pathion-gram-moment-basis",
+      "provider": "ibm",
+      "run": "results/live/2026-11-29T165013.404827Z",
+      "family": "pathion Gram-moment pattern basis (A_5 to A_7, real and complex)",
+      "question": "Does each of the 16 sign patterns of the four-qubit Gram-moment circuit, 8 of them at t = +-i, read on its side of 3/8 on this device, so that every two-term nullity of A_5, A_6 and A_7 and over C follows by counting?"
     }
   ],
   "claims": [
