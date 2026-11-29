@@ -23,6 +23,7 @@ from __future__ import annotations
 import numpy as np
 from qiskit import QuantumCircuit
 
+import parallel
 import pathion_kernel_map as pkm
 from experiments import Group, Member
 
@@ -61,21 +62,22 @@ def complex_template(operand: tuple[int, int, complex]) -> QuantumCircuit:
     return out
 
 
-def members() -> tuple[Member, ...]:
+def operand_members(operand: tuple[int, int, complex]) -> list[Member]:
+    """Both arms of one operand as one parametrized template, with their ideal laws (a parallel.ordered_map worker)."""
+    prefix = f"ckmap_{tag(operand)}"
+    template = complex_template(operand) if operand[2] in (1j, -1j) else pkm.kernel_map_template(operand)  # type: ignore[arg-type]
+    template.name = prefix
     out: list[Member] = []
+    for plus in (False, True):
+        phase = np.pi if plus else 0.0
+        ideal = pkm.ideal_law(template.assign_parameters({pkm.ORIENTATION: phase}))
+        out.append(Member(f"{prefix}_{'plus' if plus else 'minus'}", template, ideal, {pkm.ORIENTATION: phase}))
+    return out
 
-    def arms(prefix: str, template: QuantumCircuit) -> None:
-        template.name = prefix
-        for plus in (False, True):
-            phase = np.pi if plus else 0.0
-            ideal = pkm.ideal_law(template.assign_parameters({pkm.ORIENTATION: phase}))
-            out.append(Member(f"{prefix}_{'plus' if plus else 'minus'}", template, ideal, {pkm.ORIENTATION: phase}))
 
-    for operand in COMPLEX_OPERANDS:
-        arms(f"ckmap_{tag(operand)}", complex_template(operand))
-    for twin in REAL_TWINS:
-        arms(f"ckmap_{tag(twin)}", pkm.kernel_map_template(twin))
-    return tuple(out)
+def members() -> tuple[Member, ...]:
+    operands: list[tuple[int, int, complex]] = [*COMPLEX_OPERANDS, *REAL_TWINS]
+    return tuple(member for pair in parallel.ordered_map(operand_members, operands) for member in pair)
 
 
 def pathion_complex_kernel_map_group() -> Group:
