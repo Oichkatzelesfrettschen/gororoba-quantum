@@ -5035,6 +5035,24 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-derivations-jordan/cd_derivations_jordan.py --check docs/evidence/cd-derivations-jordan/result.json",
+      "name": "core-cd-derivations-jordan",
+      "seconds": 30.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-derivations-jordan/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-derivations-jordan/cd_derivations_jordan.py --self-test",
+      "name": "core-cd-derivations-jordan-self-test",
+      "seconds": 10.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_scalar_mutation_identifiability.py --check docs/evidence/a5-scalar-mutation-identifiability/result.json",
       "name": "core-a5-scalar-mutation-identifiability",
       "seconds": 5.0,

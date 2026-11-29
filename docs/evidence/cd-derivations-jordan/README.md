@@ -6,9 +6,11 @@
 ## Derivations
 
 `d(xy) = d(x) y + x d(y)`, with d an unknown D x D matrix, is D^3 integer equations in D^2 unknowns. Over GF(1000003)
-the solution space has dimension 3, 14, 14 and 14 at D = 4, 8, 16, 32. A rank over Q bounds the rank mod p from above,
-so the rational dimension is at most the GF(p) one, and the octonion derivations g2 (dimension 14) extend to every
-D >= 8 (Schafer 1954), so the rational dimension at D = 16 and 32 is exactly 14. The D = 32 value extends the float
+the solution space has dimension 3, 14, 14 and 14 at D = 4, 8, 16, 32, an upper bound for the rational dimension (a
+rational rank bounds the rank mod p from above). For the lower bound the record extends the integer basis of the D = 8
+solutions block-diagonally and checks exactly that the extensions solve the D = 16 and D = 32 systems with rank 14. So
+the rational dimension is exactly 14 at D = 16 and 32. The value is the one attributed to Schafer (Amer. J. Math. 76
+(1954) 435-446, Zbl 0059.02901); the record checks it in the cd_core convention without relying on the citation. The D = 32 value extends the float
 solve of D = 4, 8, 16 in [adjacent algebras](../../notes/packages/adjacent-algebras.md#derivations).
 
 ## Jordan identity of H_3(A)

@@ -117,7 +117,7 @@ Clifford representation. Method: the 16 x 16 anticommutator check on
 zero-divisor pairs: for distinct nonzero i, j the sum of the squared entries
 of `L_i L_j + L_j L_i` is eight times the nullity of `e_i + e_j` over the
 reals (gororoba-math `lean/GororobaMath/CayleyDickson/AnticommutatorNullity.lean`,
-`Tower.sum_sq_anticommEntry_eq_finrank`, commit 6b83e10c2; the exact census of
+`Tower.sum_sq_anticommEntry_eq_finrank`, sha256 827ad546a3d3aba2, commit 6b83e10c2; the exact census of
 0, 42, 294 and 1518 failing pairs at D = 8, 16, 32, 64 is in
 [cd-derivations-jordan](../../evidence/cd-derivations-jordan/README.md#anticommutator-census)).
 
@@ -130,8 +130,8 @@ reproduces `Der(H) = so(3)`, `Der(O) = g2` and the reported
 `Der(S) = g2` (sedenion derivations collapse to the octonion ones); the
 sedenion automorphism group is G2 x S3 in the literature. The exact
 certificate over Q, with the commutant of `Der(S)` and its six automorphisms,
-is in [sedenion-automorphisms](../../evidence/sedenion-automorphisms/README.md). An exact rank over GF(1000003),
-with the extension of g2 as the lower bound, gives dimension 14 at D = 32 ([cd-derivations-jordan](../../evidence/cd-derivations-jordan/README.md)).
+is in [sedenion-automorphisms](../../evidence/sedenion-automorphisms/README.md). An exact rank over GF(1000003) as the upper bound,
+with the exact block-diagonal extension of g2 as the lower bound, gives dimension 14 at D = 32 ([cd-derivations-jordan](../../evidence/cd-derivations-jordan/README.md)).
 
 ### Albert algebra and exceptional structures
 
