@@ -115,3 +115,28 @@ P-K1: (n, 0, 3n) and (2k, 0, 5k) in split coordinates (n = e'_1 + e'_3, k = e'_4
   with obstruction pencil rank 4, the VB type.
 ```
 Outcome (2026-11-29T02:37Z): P-K1 held: both points carry the VB label, nullity 12, four nonzero coordinates, and give rank 30 with pencil rank 4 at both partners.
+
+Pool row MATH-291 (ledger A5-712) asks what separates rank 26 from rank 28 among the 1344 non-proportional VB x VB
+two-term pairs. Three exploratory tallies ran at 2026-11-29T06:07Z to 06:08Z, before any prediction, and count as
+exploratory:
+
+- (1) The signs s, t, their product, i xor j, k xor l, the xor of all four indices and the high-bit pattern each mix
+  the two ranks. The common left annihilator dim(ker L_x n ker L_y) separates them: 6 at rank 26 and 4 at rank 28.
+  ker L_y = ker R_y at all 168 VB two-terms, so that dimension equals dim(ker L_x n ker R_y), which is 32 - rank dmu
+  by result 7. It restates the rank and adds no invariant.
+- (2) For x = e_i + s e_j and y = e_k + t e_l with i, k < 16, rank 26 holds exactly when bit 3 of i xor k is set,
+  16 pairs in each of the 84 cells (m, d) with m = (i xor j) & 15 and d = i xor k.
+- (3) In split coordinates a VB point is (alpha w, 0, beta w) with w null. Every VB two-term has alpha : beta = 0 or
+  infinity (84 each), that is, it lies on one sheet. Rank 28 holds exactly when x and y lie on the same sheet
+  (672 pairs), and rank 26 when they lie on opposite sheets (672).
+
+Prediction written 2026-11-29T06:09Z, before the retained run:
+
+```text
+P-M1: (a) on the 1344 pairs, the sheet of each factor equals bit 3 of its low index, and rank dmu = 28 exactly when
+  the sheets agree. (b) For a VB two-term x, let x~ be the VB two-term on the other sheet with the same null
+  direction. Take x' = x + c x~ for c in {2, 3, -1, -2}, so alpha : beta is c or 1/c. Then x' lies in VB, and for
+  every VB two-term y with x y = x~ y = 0 and a null direction not proportional to that of x, (x', y) is a zero pair
+  with rank dmu = 26. (c) A known-bad candidate, the sign product s t, mixes the ranks under the same separation
+  test.
+```
