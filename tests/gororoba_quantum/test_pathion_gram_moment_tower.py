@@ -27,8 +27,14 @@ def expect(actual: object, expected: object) -> None:
 
 def test_blocks_are_restrictions_of_left_multiplication() -> None:
     for operand, _ in ALL:
+        dim, i, j, t = operand
+        full = gt.left_matrix(dim, i) + t * gt.left_matrix(dim, j)
         for block in gt.blocks(operand):
-            expect(bool(np.array_equal(gt.block_matrix(block), gt.left_block(block))), True)
+            x, y = block.x, block.x ^ (i ^ j)
+            restriction = full[np.ix_((x ^ i, x ^ j), (x, y))]
+            expect(bool(np.array_equal(gt.block_matrix(block), restriction)), True)
+    sample = gt.blocks((32, 1, 26, 1j))[0]
+    expect(bool(np.array_equal(gt.block_matrix(sample), gt.left_block(sample))), True)
 
 
 def test_aligned_blocks_count_the_exact_nullity() -> None:
