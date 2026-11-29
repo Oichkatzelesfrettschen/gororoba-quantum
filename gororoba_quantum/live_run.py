@@ -227,6 +227,8 @@ EXPERIMENT_SOURCE_MANIFEST = (
     "pathion_complex_kernel_map.py",
     "pathion_coset_block.py",
     "pathion_four_term_block.py",
+    "pathion_gram_moment.py",
+    "pathion_gram_moment_tower.py",
     "pathion_kernel_map.py",
     "pathion_kernel_map_orientation.py",
     "pathion_kernel_map_orientation_merged.py",

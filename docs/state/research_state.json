@@ -4550,6 +4550,104 @@
       "run": "results/live/2026-11-28T053047.595383Z",
       "family": "A5-242 orientation bit, merged diagonal on ibm_kingston",
       "question": "On ibm_kingston, does the bit-4 orientation character gap follow the orientation qubit, the compiled SELECT or the physical qubit, on the merged-diagonal circuits with the tile pin?"
+    },
+    {
+      "id": "qd-belenos-offcone-mechanisms-default",
+      "provider": "quandela",
+      "run": "results/quandela/cases/belenos_offcone_mechanisms/job-00",
+      "family": "belenos_offcone_mechanisms",
+      "question": "Measure off-cone presences per sample on qpu:belenos with the server's default mitigations, sources 20 and 22 at 1500 and 60000 recorded samples, to separate the episodes, window and balancing origins of the off-cone packets."
+    },
+    {
+      "id": "qd-belenos-offcone-mechanisms-mitigations-off",
+      "provider": "quandela",
+      "run": "results/quandela/cases/belenos_offcone_mechanisms/job-01",
+      "family": "belenos_offcone_mechanisms",
+      "question": "Repeat the off-cone presence measurement with mitigations = [] to test whether DetectorBalancing amplifies rare raw clicks into packets."
+    },
+    {
+      "id": "qd-belenos-offcone-mechanisms-default-repeat",
+      "provider": "quandela",
+      "run": "results/quandela/cases/belenos_offcone_mechanisms/job-02",
+      "family": "belenos_offcone_mechanisms",
+      "question": "Repeat the default-mitigation off-cone presence measurement after job-01 to bound drift across the three jobs."
+    },
+    {
+      "id": "qd-belenos-job16-replay",
+      "provider": "quandela",
+      "run": "results/quandela/cases/belenos_job16_replay/job-00",
+      "family": "belenos_job16_replay",
+      "question": "Replay belenos_mesh/job-16's circuit byte for byte on qpu:belenos to separate a chip or server change after the 2026-11-27 outage from a property of the off-cone mechanisms case."
+    },
+    {
+      "id": "qi-replicated-q11-tuna-17-2026-11-24t0630-rep-00",
+      "provider": "quantum_inspire",
+      "run": "results/quantum_inspire/runs/2026-11-24T0630Z-tuna17-replicated-q11-rep-00",
+      "family": "Tuna-17 matched response, replicated design (proposal tuna17-zero-divisor-matched-response-replicated-q11, replicate rep-00)",
+      "question": "Is the Tuna-17 device response common-affine across region 1 (selector q4) and region 2 (selector q11), with the standard error taken from the scatter of replicate residuals (docs/design/tuna17-matched-response-replicated.md)?"
+    },
+    {
+      "id": "qi-replicated-q11-tuna-17-2026-11-24t0700-rep-00",
+      "provider": "quantum_inspire",
+      "run": "results/quantum_inspire/runs/2026-11-24T0700Z-tuna17-replicated-q11-rep-00",
+      "family": "Tuna-17 matched response, replicated design (proposal tuna17-zero-divisor-matched-response-replicated-q11, replicate rep-00)",
+      "question": "Is the Tuna-17 device response common-affine across region 1 (selector q4) and region 2 (selector q11), with the standard error taken from the scatter of replicate residuals (docs/design/tuna17-matched-response-replicated.md)?"
+    },
+    {
+      "id": "qi-replicated-q11-tuna-17-2026-11-24t0850-rep-00",
+      "provider": "quantum_inspire",
+      "run": "results/quantum_inspire/runs/2026-11-24T0850Z-tuna17-replicated-q11-rep-00",
+      "family": "Tuna-17 matched response, replicated design (proposal tuna17-zero-divisor-matched-response-replicated-q11, replicate rep-00)",
+      "question": "Is the Tuna-17 device response common-affine across region 1 (selector q4) and region 2 (selector q11), with the standard error taken from the scatter of replicate residuals (docs/design/tuna17-matched-response-replicated.md)?"
+    },
+    {
+      "id": "qi-provider-probe-qx-2026-11-24t0710",
+      "provider": "quantum_inspire",
+      "run": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-qx",
+      "family": "Quantum Inspire provider probes of 2026-11-24 (QX emulator, Rydberg and Tuna-17 gate-set and idle probes)",
+      "question": "Do the account, the submission route and the remote toolchain run every QX gate name, the Tuna-17 native gate set and an idle readout end to end on the QX emulator with the expected outcomes?"
+    },
+    {
+      "id": "qi-provider-probe-rydberg-2026-11-24t0710",
+      "provider": "quantum_inspire",
+      "run": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-ry",
+      "family": "Quantum Inspire provider probes of 2026-11-24 (QX emulator, Rydberg and Tuna-17 gate-set and idle probes)",
+      "question": "Does the Rydberg backend run its gate set and an X baseline end to end with the expected outcomes?"
+    },
+    {
+      "id": "qi-provider-probe-tuna-17-2026-11-24t0710",
+      "provider": "quantum_inspire",
+      "run": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-tuna",
+      "family": "Quantum Inspire provider probes of 2026-11-24 (QX emulator, Rydberg and Tuna-17 gate-set and idle probes)",
+      "question": "Is the Tuna-17 failure \"No space left on device\" of batches 965177 and 965181 device-wide, or does it depend on the circuit or on q11 (idle readout, native gate cover on q1, q2, q4, and X on q11)?"
+    },
+    {
+      "id": "ibm-kingston-pathion-gram-moment",
+      "provider": "ibm",
+      "run": "results/live/2026-11-28T231158.410069Z",
+      "family": "pathion Gram moment (A_5, dimension 32)",
+      "question": "Does ibm_kingston read the second Gram moment of the 2 x 2 coset blocks of four two-term A_5 operands on the correct side of 3/8, so that the aligned-block counts equal the nullities 8, 12, 4 and 0 with no visibility division?"
+    },
+    {
+      "id": "ibm-fez-pathion-gram-moment-basis",
+      "provider": "ibm",
+      "run": "results/live/2026-11-29T164815.625191Z",
+      "family": "pathion Gram-moment pattern basis (A_5 to A_7, real and complex)",
+      "question": "Does each of the 16 sign patterns of the four-qubit Gram-moment circuit, 8 of them at t = +-i, read on its side of 3/8 on this device, so that every two-term nullity of A_5, A_6 and A_7 and over C follows by counting?"
+    },
+    {
+      "id": "ibm-marrakesh-pathion-gram-moment-basis",
+      "provider": "ibm",
+      "run": "results/live/2026-11-29T164915.521637Z",
+      "family": "pathion Gram-moment pattern basis (A_5 to A_7, real and complex)",
+      "question": "Does each of the 16 sign patterns of the four-qubit Gram-moment circuit, 8 of them at t = +-i, read on its side of 3/8 on this device, so that every two-term nullity of A_5, A_6 and A_7 and over C follows by counting?"
+    },
+    {
+      "id": "ibm-kingston-pathion-gram-moment-basis",
+      "provider": "ibm",
+      "run": "results/live/2026-11-29T165013.404827Z",
+      "family": "pathion Gram-moment pattern basis (A_5 to A_7, real and complex)",
+      "question": "Does each of the 16 sign patterns of the four-qubit Gram-moment circuit, 8 of them at t = +-i, read on its side of 3/8 on this device, so that every two-term nullity of A_5, A_6 and A_7 and over C follows by counting?"
     }
   ],
   "claims": [
