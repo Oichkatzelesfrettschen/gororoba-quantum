@@ -4,7 +4,7 @@
 compares its bytes, and `--self-test` runs three controls that must fail. The record asks where the scheme
 Z_n = {(x, y) : x y = 0}, cut out by the 2^n bilinear coordinates of the product, is smooth at a zero pair of A_n, and
 what the answer means for the valuation jump v(x y) - v(x) - v(y) of an arc of pairs over a valued field.
-Ledger rows A5-700 to A5-710 of [the claim ledger](../a5-exceptional-fibers/ledger.tsv) carry the statements.
+Ledger rows A5-700 to A5-712 of [the claim ledger](../a5-exceptional-fibers/ledger.tsv) carry the statements.
 
 ## Conventions
 
@@ -36,8 +36,8 @@ integers of [-50, 50] (`random.Random(56305)`, value 4 of the ANU QRNG draw
 
 ## Results
 
-1. **A_4 is smooth at every two-term zero pair** (`A4`). The 336 ordered two-term zero pairs form one class,
-   nullities (4, 4), and dmu has rank 16 at each representative pair and at a generic partner. The local dimension 16
+1. **A_4 is smooth at every two-term zero pair** (`A4`, `all_pairs_A4`). The 336 ordered two-term zero pairs form one
+   class, nullities (4, 4); dmu has rank 16 at every one of them and at a generic partner of the representative. The local dimension 16
    is the 14 of the normalized pairs, which Reggiani (arXiv:2411.18881) identifies with G_2, plus the two scalings.
 2. **A_5 classes** (`A5`). The 5040 ordered two-term zero pairs fall into five (nullity L_x, nullity R_y) classes:
 
@@ -50,8 +50,8 @@ integers of [-50, 50] (`random.Random(56305)`, value 4 of the ANU QRNG draw
    | (12, 12) | 2688 | (e_1 + e_18, e_4 - e_23) | rank 28, four forms, all zero | rank 30, two forms of rank 4 |
 
    A type is (nullity R_y, rank dmu, ranks of the obstruction forms).
-3. **The obstruction sits on VB** (`nullity12`, `orbit_reps`). Of the 224 two-term x0 with nullity L_x0 = 12, the
-   168 in VB = V n B9 give rank dmu = 30 and two obstruction forms of rank 4 at each of four generic partners; the
+3. **The obstruction sits on VB** (`nullity12`, `orbit_reps`). Of the 252 two-term x0 with nullity L_x0 = 12, the
+   168 in VB = V n B9 give rank dmu = 30 at each of four generic partners: coker dmu has dimension 2, the obstruction pencil it spans has basis forms of rank 4 and its generic member (coefficients 1 and 2) has rank 4; the
    56 in V and the 28 in V^a_+ and V^a_- give rank 32. At the twelve orbit representatives of the strata-regularity
    record, none of them two-term elements, VB is the only orbit with an obstruction at its two generic partners; V,
    B9, V^a_+-, N_+-, W8, E8-bar, Iso and X_+- give rank 32. VB is where the two irreducible pieces V and B9 of R_12
@@ -68,7 +68,14 @@ integers of [-50, 50] (`random.Random(56305)`, value 4 of the ANU QRNG draw
    of VB and V two-terms have left nullity 4, those of V^a_+- nullity 12. Conjugation, which sends a zero pair
    (x, y) to (conj y, conj x), predicts this symmetry, and the prediction was written before the run.
 
-**What the statements cover.** Results 1 to 5 are exact statements about the listed points and the listed random
+7. **Every two-term pair of A_5** (`all_pairs_A5`). Four classes have rank 32 at every pair. Class (12, 12) does not
+   have one rank. By orbit pair: VB x VB pairs take rank 24 (336), 26 (672) and 28 (672); V x VB and VB x V take 28
+   (336 each); V^a_+ x V^a_- and V^a_- x V^a_+ take 32 (168 each). Rank 24 occurs exactly where the null directions of
+   the two factors are proportional. No tested invariant of the null directions (eta, eta against the conjugate,
+   the split cross product) separates 26 from 28 (ledger A5-712). At all 5376 pairs, coker dmu has the dimension
+   of ker L_x0 n ker R_y0, as the skew symmetry of L and R on pure imaginary elements predicts.
+
+**What the statements cover.** Results 1 to 7 are exact statements about the listed points and the listed random
 draws. The generic forms (every VB point with a partner in a dense open subset of its annihilator; every other
 orbit point smooth at a generic partner) are hypotheses, ledger row A5-704. Results 3 and 4 concern the scheme of the
 32 bilinear equations, which is the object the valuation jump reads; whether the reduced variety is singular at the
@@ -82,7 +89,7 @@ residue map O -> R is a ring map, so `CayleyDickson.Tower.map_mul` of gororoba-m
 (`lean/GororobaMath/CayleyDickson/BaseChange.lean`) gives in(x') in(y') as the residue of x' y': the jump is positive
 exactly when in(x) in(y) = 0. For n <= 3 that never happens for nonzero residues
 (`CayleyDickson.Tower.mul_eq_zero_iff_of_le_three`), so the jump is identically 0 on the composition levels. Each
-statement of results 1 to 5 fixes a jet order and is first-order in the coefficients, so by Tarski's transfer
+statement of results 1 to 7 fixes a jet order and is first-order in the coefficients, so by Tarski's transfer
 principle it holds over every real-closed field, the surreal numbers included; surreal coefficients add no
 fixed-order statement. The jet obstructions of results 3 and 4 are the part of the valuation-jump picture that
 depends on the algebra.

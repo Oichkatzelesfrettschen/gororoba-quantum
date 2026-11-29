@@ -251,10 +251,10 @@
    ]
   },
   "vb_pair_invariant_ranks": {
-   "proportional=False eta0=True eta_conj0=True rank 26": 672,
-   "proportional=False eta0=True eta_conj0=True rank 28": 672,
-   "proportional=True eta0=True eta_conj0=False rank 24": 144,
-   "proportional=True eta0=True eta_conj0=True rank 24": 192
+   "proportional=False eta0=True eta_conj0=True cross0=True rank 26": 672,
+   "proportional=False eta0=True eta_conj0=True cross0=True rank 28": 672,
+   "proportional=True eta0=True eta_conj0=False cross0=True rank 24": 144,
+   "proportional=True eta0=True eta_conj0=True cross0=True rank 24": 192
   }
  },
  "coefficient_bound": 50,
@@ -5110,6 +5110,6 @@
    ]
   ]
  },
- "script_sha256": "2956dd6afe75a242815dd0bde188ac71bf4dae64842d9cf0445ff90168261e0e",
+ "script_sha256": "b8e4114a8ef3dec9c49f78d548277ea6c9453601f6611c88a1b46ba469283677",
  "seed": 56305
 }

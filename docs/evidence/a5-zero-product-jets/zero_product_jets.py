@@ -359,9 +359,7 @@ def vb_pair_invariants(x: Sequence[int], y: Sequence[int]) -> str:
                 t = gmul(a[i - 1], b[j - 1])
                 cross[i ^ j] = (cross[i ^ j][0] + s * t[0], cross[i ^ j][1] + s * t[1])
     cross0 = all(c == (0, 0) for c in cross[1:])
-    return (
-        f"proportional={prop} eta0={eta(a, b) == (0, 0)} eta_conj0={eta(a, conj_b) == (0, 0)} cross0={cross0}"
-    )
+    return f"proportional={prop} eta0={eta(a, b) == (0, 0)} eta_conj0={eta(a, conj_b) == (0, 0)} cross0={cross0}"
 
 
 def y_from_split(u: dict[int, int], mu: int, v: dict[int, int]) -> list[int]:

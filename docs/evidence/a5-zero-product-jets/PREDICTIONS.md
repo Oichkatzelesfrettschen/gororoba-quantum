@@ -86,3 +86,7 @@ Prediction written 2026-11-29T01:35Z, before the cross-product tally:
 P-H2: among the non-proportional VB x VB pairs, rank dmu = 26 exactly when the split cross product w_x x w_y
   vanishes (the special isotropic planes of the B9 closure equation u' x v' = 0), and 28 otherwise.
 ```
+
+Outcome of the cross-product tally (2026-11-29T01:37Z): P-H2 refuted: w_x x w_y = 0 at every VB x VB pair, so it
+does not separate rank 26 from 28. Three invariants of the null directions failed to separate the two ranks; the
+next candidate is the boost ratio alpha : beta of the VB normal form (alpha n, beta n) of each factor (ledger A5-712).
