@@ -4550,6 +4550,34 @@
       "run": "results/live/2026-11-28T053047.595383Z",
       "family": "A5-242 orientation bit, merged diagonal on ibm_kingston",
       "question": "On ibm_kingston, does the bit-4 orientation character gap follow the orientation qubit, the compiled SELECT or the physical qubit, on the merged-diagonal circuits with the tile pin?"
+    },
+    {
+      "id": "qd-belenos-offcone-mechanisms-default",
+      "provider": "quandela",
+      "run": "results/quandela/cases/belenos_offcone_mechanisms/job-00",
+      "family": "belenos_offcone_mechanisms",
+      "question": "Measure off-cone presences per sample on qpu:belenos with the server's default mitigations, sources 20 and 22 at 1500 and 60000 recorded samples, to separate the episodes, window and balancing origins of the off-cone packets."
+    },
+    {
+      "id": "qd-belenos-offcone-mechanisms-mitigations-off",
+      "provider": "quandela",
+      "run": "results/quandela/cases/belenos_offcone_mechanisms/job-01",
+      "family": "belenos_offcone_mechanisms",
+      "question": "Repeat the off-cone presence measurement with mitigations = [] to test whether DetectorBalancing amplifies rare raw clicks into packets."
+    },
+    {
+      "id": "qd-belenos-offcone-mechanisms-default-repeat",
+      "provider": "quandela",
+      "run": "results/quandela/cases/belenos_offcone_mechanisms/job-02",
+      "family": "belenos_offcone_mechanisms",
+      "question": "Repeat the default-mitigation off-cone presence measurement after job-01 to bound drift across the three jobs."
+    },
+    {
+      "id": "qd-belenos-job16-replay",
+      "provider": "quandela",
+      "run": "results/quandela/cases/belenos_job16_replay/job-00",
+      "family": "belenos_job16_replay",
+      "question": "Replay belenos_mesh/job-16's circuit byte for byte on qpu:belenos to separate a chip or server change after the 2026-11-27 outage from a property of the off-cone mechanisms case."
     }
   ],
   "claims": [
