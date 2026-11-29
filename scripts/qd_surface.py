@@ -49,7 +49,8 @@ READABLE = ("qd-surface-v1", SCHEMA)
 BASELINE = ROOT / "docs/evidence/quandela/platform-surface-2026-11-27.json"
 # A scalar longer than this many characters is a document or a serialized chip, not a figure.
 FIGURE_CHARS = 40
-# Short lists whose members are policy (commands, input modes, mitigations): kept whole, by the last path component.
+# Short lists whose members are policy (commands, input modes, mitigations): kept whole, by the last path component,
+# as a list or as the serialized string some platforms send (pcvlar:zip:... for default_mitigations).
 SHORT_LISTS = ("available_commands", "connected_input_modes", "default_mitigations", "known_mitigations")
 # Explorer row fields that carry price, limits, availability and class.
 EXPLORER_FIELDS = ("price_per_shot", "max_duration", "locked", "bookable", "status")
@@ -98,7 +99,9 @@ def surface_of(record: Any) -> dict[str, Any]:
         if isinstance(leaf, str) and len(leaf) > FIGURE_CHARS
     }
     lists = {
-        path: leaf for path, leaf in leaves.items() if path.rsplit(".", 1)[-1] in SHORT_LISTS and isinstance(leaf, list)
+        path: leaf
+        for path, leaf in leaves.items()
+        if path.rsplit(".", 1)[-1] in SHORT_LISTS and isinstance(leaf, list | str)
     }
     numeric = {
         path: {

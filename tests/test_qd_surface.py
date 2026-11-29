@@ -175,6 +175,15 @@ def test_explorer_lock_reads_the_row_field_is_locked() -> None:
     check(items == {"explorer.locked"}, str(items))
 
 
+def test_serialized_mitigation_change_is_a_policy_change() -> None:
+    # Ascella's retained catalogue row carries default_mitigations as a 39-character serialized string.
+    base = record(default_mitigations="pcvlar:zip:eJxTMFAwVDBQyMksLlEwAAAS5AMe")
+    live = record(default_mitigations="pcvlar:zip:eJxTMFAwVDBQyMksLgEyDBVcUktS")
+    result = qd_surface.diff(surface(p=base), surface(p=live))
+    items = {row[1] for row in result["policy"]}
+    check("lists.specs.default_mitigations" in items, str(items))
+
+
 def test_version_figure_change_is_a_policy_change() -> None:
     live = record(software_versions={"pcvl-worker": "1.2"})
     base = record(software_versions={"pcvl-worker": "1.1"})
