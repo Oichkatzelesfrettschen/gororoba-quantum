@@ -90,9 +90,7 @@ def partners(item: tuple[int, list[Point]]) -> list[int]:
     """Indices j with P_i P_j = 0 and null directions not proportional, for one i."""
     i, pts = item
     x = list(pts[i])
-    return [
-        j for j, q in enumerate(pts) if zpj.is_zero(zpj.mul(5, x, list(q))) and not vsr.proportional(x, list(q))
-    ]
+    return [j for j, q in enumerate(pts) if zpj.is_zero(zpj.mul(5, x, list(q))) and not vsr.proportional(x, list(q))]
 
 
 def points() -> tuple[list[Point], dict[Point, Ratio]]:
@@ -107,7 +105,10 @@ def points() -> tuple[list[Point], dict[Point, Ratio]]:
     open_pts = [p for p, n in zip(pts, nul, strict=True) if n == 12]
     zpj.require(all(n in (12, 16) for n in nul), "boosted point of nullity other than 12 or 16")
     zpj.require(
-        all((n == 16) == (ratio_of[p] in ((Fraction(1), Fraction(0)), (Fraction(-1), Fraction(0)))) for p, n in zip(pts, nul, strict=True)),
+        all(
+            (n == 16) == (ratio_of[p] in ((Fraction(1), Fraction(0)), (Fraction(-1), Fraction(0))))
+            for p, n in zip(pts, nul, strict=True)
+        ),
         "nullity 16 is not exactly ratio +-1",
     )
     return open_pts, ratio_of
@@ -134,7 +135,9 @@ def build() -> dict[str, Any]:
     for xt, yt in vsr.OFF_SHEET[:2]:
         x, y = vsr.primitive(vsr.from_terms(xt)), vsr.primitive(vsr.from_terms(yt))
         k = index.get((x, y))
-        controls.append({"x": list(xt), "y": list(yt), "found": k is not None, "rank_dmu": None if k is None else ranks[k]})
+        controls.append(
+            {"x": list(xt), "y": list(yt), "found": k is not None, "rank_dmu": None if k is None else ranks[k]}
+        )
     p_r3 = all(c["found"] and c["rank_dmu"] == 26 for c in controls)
     # Found after the run, not predicted: the reciprocal rule r_Q = 1 / r_P.
     reciprocal = [pr == (Fraction(1), Fraction(0)) for pr in products]
