@@ -3711,6 +3711,18 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_complex_kernel_case.py check results/iqm/cases/a5-complex-kernel-garnet",
+      "name": "core-iqm-a5-complex-kernel-case",
+      "seconds": 600.0,
+      "replays": [
+        "results/iqm/cases/a5-complex-kernel-garnet/cases.json",
+        "results/iqm/cases/a5-complex-kernel-garnet/circuits",
+        "results/iqm/cases/a5-complex-kernel-garnet/prediction.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/iqm_grover_plane_case.py check results/iqm/cases/grover-plane-mirrored",
       "name": "core-iqm-grover-plane-case",
       "seconds": 3600.0,
