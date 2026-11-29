@@ -20,6 +20,7 @@ complex nullity. No random draw enters. Independent items map through parallel.o
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import sys
 from collections.abc import Callable
@@ -278,6 +279,35 @@ def form_violations(forms: list[list[int]], tensors: list[list[Fraction]]) -> in
     return sum(1 for f in forms for z in tensors if sum((c * v for c, v in zip(f, z, strict=True) if c), Fraction(0)))
 
 
+FORM_CHUNK = 13
+"""Forms per pool item of the vanishing check: 156 forms in 12 items."""
+
+
+@functools.cache
+def cached_forms(kind: str) -> tuple[tuple[int, ...], ...]:
+    """The forms of kind "record" (vanishing_forms) or "unsigned" (the control's mutant), built once per process."""
+    forms = vanishing_forms() if kind == "record" else unsigned_forms()
+    return tuple(tuple(row) for row in forms)
+
+
+@functools.cache
+def cached_tensors() -> tuple[tuple[Fraction, ...], ...]:
+    return tuple(tuple(row) for row in zero_tensors())
+
+
+def violation_item(job: tuple[str, int]) -> int:
+    """Violations of the forms [start, start + FORM_CHUNK) of one kind on the zero tensors; one pool item."""
+    kind, start = job
+    forms = [list(row) for row in cached_forms(kind)[start : start + FORM_CHUNK]]
+    return form_violations(forms, [list(row) for row in cached_tensors()])
+
+
+def pooled_violations(kind: str) -> int:
+    """Claim 10: the vanishing check of every form of one kind, mapped over the pool in form chunks."""
+    jobs = [(kind, start) for start in range(0, len(cached_forms(kind)), FORM_CHUNK)]
+    return sum(parallel.ordered_map(violation_item, jobs, min_items=2))
+
+
 def unsigned_forms() -> list[list[int]]:
     """The mutant of the claim-10 control: the product coordinates without cd_sign, of the same rank."""
     forms = vanishing_forms()
@@ -386,7 +416,7 @@ def build_result() -> dict[str, Any]:
         "claim10_form_count": len(vanishing_forms()),
         "claim10_form_rank": form_rank(vanishing_forms()),
         "claim10_zero_tensors": len(zero_tensors()),
-        "claim10_form_violations": form_violations(vanishing_forms(), zero_tensors()),
+        "claim10_form_violations": pooled_violations("record"),
         "claim11_garnet": {stratum: garnet_readback(stratum) for stratum in STRATA_EXACT},
         "claim11_job_id": json.loads(ANALYSIS.read_text())["job_id"],
         "claim11_verdict": json.loads(ANALYSIS.read_text())["analysis"]["verdict"],
@@ -555,11 +585,9 @@ def self_test() -> None:
         gram_trace("twist2", 2) != Fraction(776, 25),
         "I9 twist trace against the swapped twist",
     )
-    forms, tensors = vanishing_forms(), zero_tensors()
-    mutant = unsigned_forms()
     control(
-        form_rank(forms) == 156 and form_violations(forms, tensors) == 0,
-        form_rank(mutant) == 156 and form_violations(mutant, tensors) > 0,
+        form_rank(vanishing_forms()) == 156 and pooled_violations("record") == 0,
+        form_rank(unsigned_forms()) == 156 and pooled_violations("unsigned") > 0,
         "I10 vanishing against the unsigned product coordinates of equal rank",
     )
     analysis = json.loads(ANALYSIS.read_text())

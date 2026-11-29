@@ -49,3 +49,16 @@ thirteen dispositions and asked for these corrections, all made before the push:
 - ruff format, ruff check and mypy through `ci/pinned_tool.py`: clean.
 
 Reports: `docs/local/reviews/pr1081/` in the session worktree. The directory is ignored, and each report's findings are carried above.
+
+## Hosted Codex round (head 32c510020)
+
+1. P1, `scripts/a5_scalar_mutation_identifiability.py`: the claim-10 vanishing check ran 6,240 independent form and
+   tensor pairs serially after the pooled batch, against the rule of `AGENTS.md` ("Layout and gates"). Fixed:
+   `pooled_violations` maps chunks of 13 forms through `parallel.ordered_map`, each worker building the forms and
+   the tensors once, with the exact Fraction sums kept. `--check` gives equal bytes under the default pool and under
+   `GOROROBA_WORKERS=1`.
+
+The same head failed the `tests (core)` shard: `tests/test_a5_findings_ledger.py` requires every A5 evidence
+directory to be cited by a findings-ledger row. Fixed: ledger row A5-720 cites the record. The local core shard then
+passed (4195 passed, 32 skipped).
+
