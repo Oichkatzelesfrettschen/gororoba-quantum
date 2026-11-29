@@ -1,6 +1,6 @@
 """Offline model of the A5-242 orientation-bit plan: device tables, region scores and region placement.
 
-Reads the retained JSON next to this file (collect.py writes it) and the retained dry-run records of
+Reads the retained JSON next to this file (orientation_collect.py writes it) and the retained dry-run records of
 results/live. No network, no qiskit: the score model re-derives live_run.layout_score (esp x coherence) from the
 properties, and the placement model re-derives live_run.place_replicas (packing.candidate_replicas, then greedy
 disjoint selection with a one-coupler guard). Each is checked against the records before it predicts anything.

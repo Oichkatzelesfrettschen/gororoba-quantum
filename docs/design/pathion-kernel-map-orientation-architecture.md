@@ -225,7 +225,8 @@ the merged optimum (maximum 1.03).
   each backend before any approval, because the retained path leaves the layout to Sabre (marrakesh drew a worse shape).
 - Admission: MIN_REGIONS 14 cannot be met; a minimum near 8 (kingston) or 11 (floor 0.5, merged) follows from section 3.
 - Records: the three results/live/archives/*.qpy files are the isa.qpy of the three dry runs (each record's
-  isa.qpy.sha256 names its file); collect.py reads them to build patterns.json, and the offline check does not.
+  isa.qpy.sha256 names its file); orientation_collect.py reads them to build patterns.json, and the offline check
+  does not.
 - Reproduce: "$PYTHON" docs/evidence/pathion-kernel-map/orientation-architecture/orientation_architecture.py --check
   (offline); --recompute-circuits needs the live Target of ibm_kingston.
 
