@@ -93,6 +93,21 @@ integers of [-50, 50] (`random.Random(56305)`, value 4 of the ANU QRNG draw
      c b / a is +-1, and 28 at +-2, +-3, +-1/2, +-i, +-2i, +-3i and +-i/2 (P-M1 (b) refuted, P-M2 held).
    - The relation between the two ratios when both factors leave their sheets is open (ledger A5-716).
 
+9. **Order of the generic obstruction** ([order3_obstruction.py](order3_obstruction.py), record
+   [order3-obstruction.json](order3-obstruction.json)). At the 2352 class (12, 12) two-term pairs with rank dmu < 32,
+   one obstructed fixed jet shows that generic jets are obstructed, since obstruction is a Zariski-open condition
+   on ker dmu.
+   - At the 672 same-sheet VB x VB pairs of rank 28, p among them, every second-order form vanishes. The fixed jet
+     extends to order 2 and not to order 3, so the generic obstruction sits at order 3.
+   - At the opposite-sheet VB x VB pairs of rank 26 (forms of rank 4 and 12), the proportional ones of rank 24 and
+     the V x VB and VB x V pairs (forms of rank 8), it sits at order 2.
+   - At every order-3 pair, the term pi(x1 b + a y1) of the free part (a, b) in ker dmu vanishes identically. The
+     order-3 obstruction is then a well-defined cubic map v: ker dmu -> coker dmu = Q^4, and it vanishes on every
+     basis jet. Its values at 16 fixed jets have rank 4, so its four coordinate cubics are independent, and the
+     extending jets form the common zero set of four cubics rather than one cubic hypersurface. At p, v = 0 exactly
+     where the solver of result 4 extends a jet.
+   - Extension to order 4 is open (ledger A5-718).
+
 **What the statements cover.** Results 1 to 7 are exact statements about the listed points and the listed random
 draws. The generic forms (every VB point with a partner in a dense open subset of its annihilator; every other
 orbit point smooth at a generic partner) are hypotheses, ledger row A5-704. Results 3 and 4 concern the scheme of the
@@ -135,6 +150,8 @@ their observations reappear here only through the predicted runs. One prediction
 | [result.json](result.json) | sections `convention`, `A4`, `A5`, `nullity12`, `orbit_reps`, `point_p`, `controls`, `mirror` |
 | [vb_sheet_rank.py](vb_sheet_rank.py) | rank dmu on VB x VB pairs against the sheets and boost ratios of the factors: `--out`, `--check`, `--self-test` |
 | [vb-sheet-rank.json](vb-sheet-rank.json) | sections `annihilators`, `pairs` and `boosted` |
+| [order3_obstruction.py](order3_obstruction.py) | order of the generic obstruction at the class (12, 12) pairs below rank 32, and the cubic order-3 obstruction map: `--out`, `--check`, `--self-test` |
+| [order3-obstruction.json](order3-obstruction.json) | sections `pairs`, `p` and `cubic` |
 | [PREDICTIONS.md](PREDICTIONS.md) | predictions written before each run and their outcomes |
 | [exploratory/](exploratory/README.md) | the first pass that preceded every prediction: its script as text and its three outputs |
 
@@ -149,3 +166,8 @@ Measured: 45 s wall on 32 workers (16 cores), 31 MB maximum resident set, Python
     "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/vb_sheet_rank.py --check
 
 Measured: 20 s wall for `--out` on the compute workstation under `ci-py3.14.7`.
+
+    "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/order3_obstruction.py --self-test
+    "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/order3_obstruction.py --check
+
+Measured: 212 s wall for `--out` on the compute workstation under `ci-py3.14.7`, at load near 30.

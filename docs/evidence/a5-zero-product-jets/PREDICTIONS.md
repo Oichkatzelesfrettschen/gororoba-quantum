@@ -199,3 +199,7 @@ P-N2: at each of the 672 VB x VB pairs of rank 28, A_j vanishes for every basis 
   of (x2p, y2p). v vanishes on every basis jet, and its four coordinate cubics are linearly independent. The jets
   that extend to order 3 then form the common zero set of four independent cubics, not one cubic hypersurface.
 ```
+
+Outcome (2026-11-29T06:26Z): P-N2 held at all 672 same-sheet VB x VB pairs of rank 28. A_j vanishes, v vanishes on
+every basis jet, and the values of v at the 16 fixed jets have rank 4. At 588 pairs all 16 jets are obstructed, and
+at 84 pairs 14 of 16 are. At p, v(j) = 0 exactly where lifts_to_order3 extends j.
