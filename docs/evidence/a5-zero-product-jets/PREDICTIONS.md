@@ -140,3 +140,22 @@ P-M1: (a) on the 1344 pairs, the sheet of each factor equals bit 3 of its low in
   with rank dmu = 26. (c) A known-bad candidate, the sign product s t, mixes the ranks under the same separation
   test.
 ```
+
+Outcome of the first retained run (2026-11-29T06:11Z): P-M1 (a) and (c) held, and P-M1 (b) was refuted. On the 1344
+pairs, the sheet of each factor is bit 3 of its low index. Rank is 28 on the 672 same-sheet pairs and 26 on the 672
+opposite-sheet pairs, while the sign product mixes the ranks. At the 10752 boosted pairs, c = 2, 3 and -2 give rank
+28 at every pair, and c = -1 gives 26 at 1344 pairs and 28 at 1344. An agreement of sheets is therefore not the
+general invariant.
+
+An exploratory breakdown followed at 06:12Z: rank against c in {1, -1, 2}, against the Gaussian unit b with
+split(x~) = b split(x) on the twin sheet, and against the sheet of y. The split coordinate of x' on the twin sheet is
+c b times that of x. Rank is 26 exactly when c b = +-1 (c = +-1 and b real) for either sheet of y, and 28 when c b is
++-i, +-2 or +-2i.
+
+Prediction written 2026-11-29T06:14Z, before the second retained run:
+
+```text
+P-M2: for x' = x + c x~ (c in {1, -1, 2, -2, 3, -3}) and x'' = 2 x + c x~ (c in {1, -1}, ratio c b / 2), with the
+  partners y of P-M1 (b), rank dmu = 26 exactly when the twin-sheet ratio of the boosted point is +-1, and 28 at every
+  other ratio (+-2, +-3, +-1/2, +-i, +-2i, +-3i, +-i/2).
+```
