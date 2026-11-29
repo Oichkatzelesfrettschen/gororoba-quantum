@@ -55,3 +55,9 @@ See the verdict section: explicit rational parametrizations for P1 and P2 replac
 - P1 is unreached. The next test is the three remaining charts (t5=1, t7=1 and the strata above) and an order-2 build at singular points of the normalization; alternatively the VB degree-4 Hilbert value (h4 vs 155) may show that no fiber relation of degree 4 reaches P1.
 - The certificate covers the reduced support over F_32009 only; the second prime p=32029 replay (step 7) and kernel-plane limits (step 3 of section 10) are not run.
 - Scripts depend on `strict_transform.txt`, `G.txt`, `J.txt`, `cone.txt` dumped by `s2_tc.sing` and `s3_dump.sing`.
+
+## Running the scripts
+
+The Singular scripts read their inputs relative to this directory, from the tracked copies `../../runs/e8vb_a2/k2.rel` and `../logs/part-b/hdr/vb.sing`, whose sha256 values (977af3c0 and cefd373c) are those the run records cite for the original `docs/local/a5-failed-runs` inputs; run them with `Singular -q` from `docs/evidence/a5-exceptional-fibers/working/build/arc`. A rerun rewrites the tracked outputs in place (`primeP1.txt`, `primeP2.txt`, `strict_transform.txt`, `J.txt`, `G.txt`, `cone.txt`), and `strict_transform.txt` is pinned in `n5/inputs.sha256`, so check `sha256sum -c n5/inputs.sha256` and `git status --short .` after one. The logs under `../logs` keep the paths of the original runs.
+
+A full rerun of `s1_primes`, `s2_tc`, `s2b`, `s2c`, `s3_dump` and `t` on a fresh copy of this directory at commit 82f121365 (Singular 4.4.1, 2026-11-29, each script under two seconds) reproduced all six outputs byte for byte, passed every line of `n5/inputs.sha256`, and printed the logs `s1.log`, `s2.log`, `s2b.log`, `s2c.log` and `s3.log` except their last line, `exit 0`, which `run.sh` appends.

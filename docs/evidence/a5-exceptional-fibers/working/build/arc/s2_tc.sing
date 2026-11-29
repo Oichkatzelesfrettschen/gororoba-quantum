@@ -1,5 +1,5 @@
 
-execute(read("~/Projects/IBMQuantum/docs/local/a5-failed-runs/build/logs/part-b/hdr/vb.sing"));
+execute(read("../logs/part-b/hdr/vb.sing"));
 // remove the LIB line effect: header already loaded primdec
 ring R=32009,(h,t1,t2,t3,t4,t5,t6,t7,t8),dp;
 ideal JJ=imap(r,J); ideal GG=imap(r,G);
