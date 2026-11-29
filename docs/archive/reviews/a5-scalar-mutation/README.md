@@ -41,7 +41,7 @@ README and ledger rows A5-690 to A5-694) and 6692fefee (the Lean citation at 04a
 | agy Neon (red team) | A family x <>_Q y with Q symmetric positive keeps the real zero products and breaks the compression scaling | Confirmed and extended in 08cf8cd41 (statement 5, A5-690): the kernels hold for two diagonal Q (and for a dense random positive Q in the final check); the pencil is the A_5 pencil when Q acts as the identity on the kernel (M10 (b) failed for such a Q) and changes otherwise (M16 held, commutant 4 to 1); the indefinite Q = -1 on e_10 moves the kernels of 1 + e_1 and e_1 + e_10, while a dense indefinite Q need not |
 | orchestrator | Neon's nonisomorphism argument read one Gram spectrum, which an isomorphism need not preserve | Corrected in 08cf8cd41: an isomorphism is orthogonal, so the unit Gram-trace function is invariant, constant on B_t and not on <>_Q |
 | agy Neon | L^(t)_x = t D_t^-1 L_x D_t^-1 for pure x, so the Schur complements scale | Confirmed in 08cf8cd41 (A5-693), with the Moore-Penrose identity proved and checked at VB |
-| agy Neon | Der(B_t) = Der(A_5) for t != 0 | Open: a written argument (adding the identities for (x, y) and (y, x) splits a derivation into one of each half of the product), not entered in the record |
+| agy Neon | Der(B_t) = Der(A_5) for t != 0 | Confirmed: the halves argument and an exact system of nullity 14 at t = 1, 1/2 and stacked (M20, row A5-695) |
 | agy Neon | Associator ranks, the left-table census and the null-slice relations separate the B_t | Open hypotheses for those records' own checks |
 | codex | The worktree head differs from the pull-request head | Refuted: later commits of the session that owned the branch, after the review head |
 | codex (gororoba-math round) | Bilinear-span rigidity: the zero tensors span the 961-dimensional kernel of x (x) y -> (xy, yx), so scalar mutation is the complete family | Refuted in 08cf8cd41: the span is 868 (A5-692), bounded by Lemma 9.5, B and the cross product, and reached by a rank modulo 32009; the definite twists refute the completeness |
@@ -58,4 +58,22 @@ Moore-Penrose conditions, the isotope unit and the HELD table.
 
 ## Advisor
 
-Pending at the time of writing; the verdicts follow in the commit that records them.
+The Advisor reviewed last, after the final check, with every finding and its disposition. Its verdicts:
+
+- Confirmed against the runs and diffs: every "Fixed" and "Refuted" row above, rows A5-690 to A5-694, the t = -1
+  nullity, the iff of gororoba-math 04a9584c and the green `ci/check.sh` at that commit.
+- Confirmed then on reviewer reports only: the Fez selector contrast N/16. The orchestrator has since read
+  `gororoba_quantum/pathion_kernel_map.py` (module docstring: the ideal selector contrast is N/16, N the real nullity).
+- Not accepted: the instance Q = I + 4 v v^T / B(v, v) that statement 5 cited from the final check's scratch run;
+  statement 5 keeps the identity K^T L^Q_w K = (Q K)^T L_w K and drops the instance.
+- Blocking items and their resolution: main merged into the branch (no rebase, no ledger id collision); briefs added
+  beside this record; the normal-form and isotope loops moved onto the process pool; the attribution to Elduque,
+  Kamiya and Okubo read and cited by section (Section 5, page 12, after Albert and McCrimmon); Der(B_t) = Der(A_5)
+  decided by an exact system under a prediction committed first (M20 held, row A5-695); the hosted checks read on
+  the final head before the Codex request; the citation moves to the merge commit of gororoba-math pull request 160
+  before the hosted review of this pull request.
+- Recorded for the owner: four prediction commits (988817391, 405303826, 28257b798, 1edae2b71) carry commit bodies
+  longer than 72 columns; they are pushed and stay as they are.
+
+Briefs: [first round](brief-round1.md), [first-round red team](brief-round1-redteam.md),
+[second round](brief-round2.md), [final check](brief-final-check.md).
