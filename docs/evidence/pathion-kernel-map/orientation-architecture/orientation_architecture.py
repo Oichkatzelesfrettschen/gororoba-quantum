@@ -1,8 +1,8 @@
 """Analysis of the three IBM Heron devices and the A5-242 orientation-bit circuits, with redesigns that place regions.
 
-Everything here is offline: the retained JSON beside this file (orientation_collect.py: device calibrations and compiled patterns
-of the three 2026-11-27 dry runs; orientation_recompute.py: compiled layouts of ibm_kingston) and the retained records of
-results/live. Nothing is submitted.
+Everything here is offline: the retained JSON beside this file (orientation_collect.py: device calibrations and compiled
+patterns of the three 2026-11-27 dry runs; orientation_recompute.py: compiled layouts of ibm_kingston) and the retained
+records of results/live. Nothing is submitted.
 
   "$PYTHON" orientation_architecture.py --check             recompute every table and compare with results.json
   "$PYTHON" orientation_architecture.py --write             write results.json
