@@ -217,7 +217,7 @@ def derivation_flows(x0: Vec, y0: Vec) -> list[tuple[Arc, Arc]]:
     return zpj.parallel.ordered_map(derivation_flow, pairs, min_items=1)
 
 
-def arc_families(n: int, x0: Vec, y0: Vec, at_p: bool) -> dict[str, list[tuple[Arc, Arc]]]:
+def arc_families(n: int, x0: Vec, y0: Vec) -> dict[str, list[tuple[Arc, Arc]]]:
     dim = 1 << n
     zero = [Fraction(0)] * dim
     fams: dict[str, list[tuple[Arc, Arc]]] = {"constant": [([x0], [y0])]}
@@ -232,8 +232,6 @@ def arc_families(n: int, x0: Vec, y0: Vec, at_p: bool) -> dict[str, list[tuple[A
     fams["pair_jet"] = [
         ([x0, add(j[:dim], k[:dim])], [y0, add(j[dim:], k[dim:])]) for j, k in zip(jets, jets[1:], strict=False)
     ]
-    if at_p:
-        fams["derivation_flow"] = derivation_flows(x0, y0)
     return fams
 
 
@@ -261,7 +259,17 @@ def items_for(
     listed = [(point, True, flip, off_by_one, precision) for point in ZERO_POINTS] + [
         (point, False, flip, off_by_one, precision) for point in NONZERO_POINTS
     ]
-    return [entry for chunk in zpj.parallel.ordered_map(point_items, listed, min_items=1) for entry in chunk]
+    chunks = zpj.parallel.ordered_map(point_items, listed, min_items=1)
+    # The derivation flows at p map from this parent process: a pool worker holds one slot, so a map inside
+    # point_items would run serially.
+    (name, n, xs, ys) = ZERO_POINTS[[point[0] for point in ZERO_POINTS].index(P_NAME)]
+    dim = 1 << n
+    flows = derivation_flows(vec(dim, xs), vec(dim, ys))
+    at_p = [point[0][0] for point in listed].index(P_NAME)
+    chunks[at_p] = chunks[at_p] + [
+        (P_NAME, "derivation_flow", True, (n, ax, ay, flip, off_by_one, precision)) for ax, ay in flows
+    ]
+    return [entry for chunk in chunks for entry in chunk]
 
 
 def point_items(item: tuple[Any, bool, tuple[int, int] | None, bool, int | None]) -> list[tuple[str, str, bool, Item]]:
@@ -271,7 +279,7 @@ def point_items(item: tuple[Any, bool, tuple[int, int] | None, bool, int | None]
     x0, y0 = vec(dim, xs), vec(dim, ys)
     zero_pair = zpj.is_zero(zpj.mul(n, x0, y0))
     zpj.require(zero_pair == listed_zero, f"{name}: product disagrees with its list")
-    fams = arc_families(n, x0, y0, name == P_NAME) if zero_pair else {"constant": [([x0], [y0])]}
+    fams = arc_families(n, x0, y0) if zero_pair else {"constant": [([x0], [y0])]}
     return [
         (name, family, zero_pair, (n, ax, ay, flip, off_by_one, precision))
         for family, arcs in fams.items()
