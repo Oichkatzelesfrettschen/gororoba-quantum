@@ -178,7 +178,7 @@ def test_replay_reads_producer_digests_from_the_frozen_successor(
     bundle, _ = _bundle_copy(checker, tmp_path)
     _drifted_sources(checker, monkeypatch)
     checker.check_files(bundle, live_producers=False)
-    with pytest.raises(ValueError, match="differs"):
+    with pytest.raises(ValueError, match="frozen next-day case"):
         checker.check_files(bundle, live_producers=True)
 
 
@@ -191,11 +191,29 @@ def test_replay_refuses_an_edited_frozen_successor(tmp_path: Path) -> None:
         checker.check_files(bundle, live_producers=False)
 
 
+def _undrifted_sources(checker: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Make the current sources build exactly the frozen bundle, as on the commit that froze it."""
+    bundle = checker.repeat.ROOT / checker.repeat.BUNDLE
+    built = {name: (bundle / name).read_bytes() for name in checker.successor_files()}
+    monkeypatch.setattr(checker, "successor_files", lambda: dict(built))
+
+
 def test_plan_check_binds_the_current_producer_digests(monkeypatch: pytest.MonkeyPatch) -> None:
     checker = importlib.import_module("ascella_transition_ci_check")
+    bundle = checker.repeat.ROOT / checker.repeat.BUNDLE
+    _undrifted_sources(checker, monkeypatch)
+    checker.check_files(bundle, live_producers=True)
+    _, manifest = checker._reported_case(bundle, live_producers=True)
+    plan = {
+        "cases_sha256": checker.context._sha(checker.context._json_bytes(manifest)),
+        "platform": "qpu:ascella",
+        "credit_ceiling": checker.context.CREDIT_CEILING,
+        "admitted_statuses": ["available", "running"],
+    }
+    checker.check_plan(plan)
     _drifted_sources(checker, monkeypatch)
-    with pytest.raises(ValueError, match="differs"):
-        checker.check_plan({})
+    with pytest.raises(ValueError, match="frozen next-day case"):
+        checker.check_plan(plan)
 
 
 def test_replay_refuses_a_changed_field_outside_the_producer_digests(tmp_path: Path) -> None:
