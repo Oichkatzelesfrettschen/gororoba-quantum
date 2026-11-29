@@ -5,8 +5,8 @@ operand e_i + e_j with two added gates, S for t = i and S-dagger for t = -i: one
 m = i XOR j, after the orientation oracle, and one on the selector after its first H. The oracle then carries the phase
 t on every upper member and the selector the phase t before the SELECT, which is the complex map of
 docs/evidence/a5-complex-kernel-map/ (scripts/a5_complex_kernel_map_statevector.py checks the same construction
-against an exact statevector on all 465 pairs). The selector contrast P_plus(s = 0) - P_minus(s = 0) is N / 16 with N the
-nullity of L_(e_i + t e_j) over C, and t^2 = -1 swaps aligned and misaligned pairs, so N(e_i + i e_j) =
+against an exact statevector on all 465 pairs). The selector contrast P_plus(s = 0) - P_minus(s = 0) is N / 16
+with N the nullity of L_(e_i + t e_j) over C, and t^2 = -1 swaps aligned and misaligned pairs, so N(e_i + i e_j) =
 16 - N(e_i + e_j).
 
 Members, each in the minus and plus arms (one parametrized circuit per operand):

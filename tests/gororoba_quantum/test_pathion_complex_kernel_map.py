@@ -42,7 +42,11 @@ def test_complex_template_adds_two_phase_gates() -> None:
 def test_a_misplaced_phase_moves_the_contrast() -> None:
     template = ck.complex_template((1, 26, 1j))
     mutant = template.copy()
-    mutant.data = [ins for ins in mutant.data if not (ins.operation.name == "s" and template.find_bit(ins.qubits[0]).index == pkm.DATA)]
+    mutant.data = [
+        ins
+        for ins in mutant.data
+        if not (ins.operation.name == "s" and template.find_bit(ins.qubits[0]).index == pkm.DATA)
+    ]
     plus = pkm.ideal_law(mutant.assign_parameters({pkm.ORIENTATION: 3.141592653589793}))
     minus = pkm.ideal_law(mutant.assign_parameters({pkm.ORIENTATION: 0.0}))
     expect(abs(pkm.selector_zero(plus) - pkm.selector_zero(minus) - 12 / 16) > 1e-6, True)
