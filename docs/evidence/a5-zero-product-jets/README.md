@@ -4,7 +4,7 @@
 compares its bytes, and `--self-test` runs three controls that must fail. The record asks where the scheme
 Z_n = {(x, y) : x y = 0}, cut out by the 2^n bilinear coordinates of the product, is smooth at a zero pair of A_n, and
 what the answer means for the valuation jump v(x y) - v(x) - v(y) of an arc of pairs over a valued field.
-Ledger rows A5-700 to A5-707 of [the claim ledger](../a5-exceptional-fibers/ledger.tsv) carry the statements.
+Ledger rows A5-700 to A5-710 of [the claim ledger](../a5-exceptional-fibers/ledger.tsv) carry the statements.
 
 ## Conventions
 
@@ -31,7 +31,8 @@ sum_(i + j = m) x_i y_j:
   exact rank comparison.
 
 A generic partner is a combination of a rational basis of ker L_(x0) with coefficients drawn from the nonzero
-integers of [-50, 50] (`random.Random(20261128)`); every rank is an exact Fraction elimination.
+integers of [-50, 50] (`random.Random(56305)`, value 4 of the ANU QRNG draw
+`docs/evidence/anu_qrng/draw-2026-11-28T081947Z.json`); every rank is an exact Fraction elimination.
 
 ## Results
 
@@ -61,6 +62,11 @@ integers of [-50, 50] (`random.Random(20261128)`); every rank is an exact Fracti
    the closure of the obstructed points.
 5. **The order-3 solver is calibrated** (`controls`). At (e_1 + e_10, e_4 - e_15) in A_4, (e_1 + e_26, e_2 + e_25)
    in A_5 and (e_8 + e_25, generic partner) in A_5, where dmu is onto, all twelve sampled 1-jets extend to order 3.
+
+6. **The mirror side** (`mirror`). For every nullity-12 two-term y0 and four generic x0 in its left
+   annihilator ker R_(y0), the type is (rank 30, two forms of rank 4) exactly for the 168 y0 in VB. The partners x0
+   of VB and V two-terms have left nullity 4, those of V^a_+- nullity 12. Conjugation, which sends a zero pair
+   (x, y) to (conj y, conj x), predicts this symmetry, and the prediction was written before the run.
 
 **What the statements cover.** Results 1 to 5 are exact statements about the listed points and the listed random
 draws. The generic forms (every VB point with a partner in a dense open subset of its annihilator; every other
@@ -100,8 +106,9 @@ their observations reappear here only through the predicted runs. One prediction
 | File | Content |
 |---|---|
 | [zero_product_jets.py](zero_product_jets.py) | the record script: `--out`, `--check`, `--self-test` |
-| [result.json](result.json) | sections `convention`, `A4`, `A5`, `nullity12`, `orbit_reps`, `point_p`, `controls` |
+| [result.json](result.json) | sections `convention`, `A4`, `A5`, `nullity12`, `orbit_reps`, `point_p`, `controls`, `mirror` |
 | [PREDICTIONS.md](PREDICTIONS.md) | predictions written before each run and their outcomes |
+| [exploratory/](exploratory/README.md) | the first pass that preceded every prediction: its script as text and its three outputs |
 
 ## Reproduction
 

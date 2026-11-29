@@ -38,3 +38,6 @@ P-M1: for every nullity-12 two-term y0 of A_5 and a generic x0 in its left annih
 P-M2: the generic left partners x0 of VB two-terms have left nullity 4 (they are the nullity-4 points of A5-701's
   partners read from the other side).
 ```
+
+Outcome of the `mirror` run (2026-11-29T00:28Z): P-M1 held (168 VB two-terms obstructed, 84 others onto); P-M2
+held (left nullity 4 for the partners of VB, and of V; 12 for V^a_+-).

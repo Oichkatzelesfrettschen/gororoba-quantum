@@ -218,6 +218,15 @@
   },
   "e1_e10_times_e4_m_e15_zero": true
  },
+ "mirror": {
+  "pass": true,
+  "tally": {
+   "V [12, 32, []] left nullity of x0 [4]": 56,
+   "VB [12, 30, [4, 4]] left nullity of x0 [4]": 168,
+   "V^a_+ [12, 32, []] left nullity of x0 [12]": 14,
+   "V^a_- [12, 32, []] left nullity of x0 [12]": 14
+  }
+ },
  "nullity12": {
   "pass": true,
   "rows": [
@@ -4756,6 +4765,6 @@
    ]
   ]
  },
- "script_sha256": "49b3fe8bc27b62d4164d52909d00312a3786afe3fb37f1d8b69ffc867f670212",
- "seed": 20261128
+ "script_sha256": "428f9b80294a407aada6a122db911583b0b4c1259744d59337310eaa7d7f5c37",
+ "seed": 56305
 }
