@@ -89,3 +89,22 @@ def test_group_summaries_read_the_ideal_nullities() -> None:
             expect(round(summary[f"{tag}_nullity_hat"], 9), float(nullity))
         expect(round(summary["first_moment_mean"], 12), 0.5)
         expect(len(group.members), sum(len(gt.blocks(o)) for o in operands) + gt.FIRST_MOMENT_BLOCKS)
+
+
+def test_basis_holds_every_distinct_circuit_once() -> None:
+    representatives = gt.basis_blocks()
+    expect(len(representatives), 16)
+    keys = {gt.pattern_key(b) for o in gt.BASIS_SOURCES for b in gt.blocks(o)}
+    expect({gt.pattern_key(b) for b in representatives}, keys)
+    expect(sum(gt.aligned(b) for b in representatives), 8)
+
+
+def test_basis_summary_reproduces_every_nullity() -> None:
+    group = gt.pathion_gram_moment_basis_group()
+    expect(len(group.members), 32)
+    summary = group.summarize({member.name: member.ideal for member in group.members})
+    expect(summary["pattern_misclassified"], 0.0)
+    for operand, nullity in ALL:
+        tag = gt.operand_tag(operand)
+        expect(summary[f"{tag}_nullity_count"], float(nullity))
+        expect(round(summary[f"{tag}_nullity_hat"], 9), float(nullity))

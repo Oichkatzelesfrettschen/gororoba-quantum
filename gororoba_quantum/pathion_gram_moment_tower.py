@@ -14,7 +14,7 @@ lean/GororobaMath/CayleyDickson/TwoTermGramMoment.lean (proved for either sign o
 identity), so N_hat = 4 * sum p_2 - D / 2 = sum 4 (p_2 - 1/4) is the linear estimate and N_count, the number of blocks
 above 3/8, the integer estimate. The nullity of e_i - e_j equals that of e_i + e_j (`finrank_ker_mulLeft_e_sub_e`).
 
-Three groups:
+Four groups:
 
 - `pathion_gram_moment_signs`: the four A_5 operands of `pathion_gram_moment` with t = +1 and t = -1 (nullities
   8, 12, 4, 0 for each sign), and the one-selector first moment of the 16 blocks of e_1 + e_10.
@@ -24,6 +24,13 @@ Three groups:
 - `pathion_gram_moment_complex`: e_1 + i e_3 (N = 16 over C), e_1 + i e_26 and e_1 - i e_26 (12) and e_1 + i e_10 (8) in
   A_5, the strata of gororoba-quantum docs/evidence/a5-complex-kernel-map/, and the first moment of e_1 + i e_26. The
   Lean identity covers real t only; the complex nullities are the exact values of that record.
+- `pathion_gram_moment_basis`: the circuit depends only on the block's sign pattern, so the 416 blocks of the three
+  groups above use 16 distinct circuits up to global phase (8 real, which the retained run already used, and 8 at
+  t = +-i). The basis group runs each once with both moments; its summary maps every operand of the three groups onto
+  the measured pattern table, so each count there is the measured classification of its patterns, weighted by
+  cd_core's block census, and not an independent device reading per block.
+
+`pathion_gram_moment` keeps its bytes because the retained run binds its digest; this module carries the general form.
 
 Noise bounds are those of `pathion_gram_moment`: independent selector relaxation r lifts the null to (1 + r)^2 / 4 and
 selector depolarization p lowers an aligned block to 1/2 - p/4, so N_count holds while r < sqrt(3/2) - 1 and p < 1/2.
@@ -227,3 +234,61 @@ def pathion_gram_moment_tower_group() -> Group:
 
 def pathion_gram_moment_complex_group() -> Group:
     return _group("pathion_gram_moment_complex", COMPLEX_OPERANDS, COMPLEX_FIRST_MOMENT)
+
+
+def pattern_key(block: Block) -> tuple[complex, ...]:
+    """W up to global phase, rounded: two blocks with one key run the same circuit."""
+    w = select_unitary(block).ravel()
+    first = w[np.flatnonzero(np.abs(w) > 1e-9)[0]]
+    return tuple(complex(round(v.real, 9), round(v.imag, 9)) for v in w / first)
+
+
+BASIS_SOURCES: tuple[Operand, ...] = SIGNS_OPERANDS + TOWER_OPERANDS + COMPLEX_OPERANDS
+
+
+def basis_blocks() -> list[Block]:
+    """One representative block per distinct circuit, in first-seen order over BASIS_SOURCES."""
+    seen: dict[tuple[complex, ...], Block] = {}
+    for operand in BASIS_SOURCES:
+        for block in blocks(operand):
+            seen.setdefault(pattern_key(block), block)
+    return list(seen.values())
+
+
+def pathion_gram_moment_basis_group() -> Group:
+    representatives = basis_blocks()
+    by_key = {pattern_key(block): block for block in representatives}
+    group_members: list[Member] = []
+    for block in representatives:
+        for moment in (2, 1):
+            circuit = moment_circuit(block, moment)
+            group_members.append(Member(circuit.name, circuit, law(circuit)))
+
+    def summarize(dist: dict[str, np.ndarray]) -> dict[str, float]:
+        summary: dict[str, float] = {}
+        measured: dict[tuple[complex, ...], float] = {}
+        for key, block in by_key.items():
+            p2 = selectors_zero(dist[f"{block.name}_p2"])
+            p1 = selectors_zero(dist[f"{block.name}_p1"])
+            measured[key] = p2
+            summary[f"{block.name}_p2"] = p2
+            summary[f"{block.name}_p1"] = p1
+        aligned_values = [measured[k] for k, b in by_key.items() if aligned(b)]
+        null_values = [measured[k] for k, b in by_key.items() if not aligned(b)]
+        summary["pattern_aligned_mean"] = float(np.mean(aligned_values))
+        summary["pattern_misaligned_mean"] = float(np.mean(null_values))
+        summary["pattern_misclassified"] = float(
+            sum((measured[k] > THRESHOLD) != aligned(b) for k, b in by_key.items())
+        )
+        first = [summary[f"{b.name}_p1"] for b in representatives]
+        summary["first_moment_mean"] = float(np.mean(first))
+        summary["first_moment_spread"] = float(np.max(first) - np.min(first))
+        for operand in BASIS_SOURCES:
+            values = [measured[pattern_key(block)] for block in blocks(operand)]
+            tag = operand_tag(operand)
+            summary[f"{tag}_nullity_ideal"] = float(sum(aligned(block) for block in blocks(operand)))
+            summary[f"{tag}_nullity_count"] = float(sum(value > THRESHOLD for value in values))
+            summary[f"{tag}_nullity_hat"] = float(4.0 * sum(values) - operand[0] / 2)
+        return summary
+
+    return Group("pathion_gram_moment_basis", tuple(group_members), summarize)
