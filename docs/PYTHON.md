@@ -434,3 +434,22 @@ saved account.
   names the posted bytes by `wire_sha256` and retains them as `submitted-body.json`.
 - Quandela (Perceval): noise simulation of retained Belenos runs, mesh and gate cross-checks, and offline
   mitigations, in [quandela/perceval-native-integration.md](notes/quandela/perceval-native-integration.md).
+
+## Rust extension surreal_algebra_py
+
+`surreal_algebra_py` is the PyO3 binding of the gororoba-open crate `surreal_algebra` (`crates/surreal_algebra_py`): the
+`HahnSeries` type, `hahn_cd_multiply` and `valuation_jump`. It is a compiled extension outside every manifest
+here, and [valuation_jump_crosscheck.py](evidence/a5-zero-product-jets/valuation_jump_crosscheck.py) is its only
+consumer.
+
+The workspace pins pyo3 with `extension-module` and without `abi3`. The library therefore binds the CPython minor
+version of the interpreter named at build time, and it loads only in that interpreter. Build and install it on the
+compute workstation without maturin, from a gororoba-open checkout:
+
+    PYO3_PYTHON="$PYTHON" CARGO_TARGET_DIR="$(pwd)/.cache/gate-target" cargo build --release -p surreal_algebra_py
+    SUFFIX=$("$PYTHON" -c 'import sysconfig; print(sysconfig.get_config_var("EXT_SUFFIX"))')
+    mkdir -p "$DIR" && cp .cache/gate-target/release/libsurreal_algebra_py.so "$DIR/surreal_algebra_py$SUFFIX"
+
+`DIR` is a directory outside every checkout, such as `~/opt/surreal_algebra_py/COMMIT` named by the gororoba-open
+commit it was built from. A script finds the module through `SURREAL_ALGEBRA_PY_DIR=DIR`. Without it, the cross-check
+prints a `skipped:` line and exits 77, and no hosted check imports it.

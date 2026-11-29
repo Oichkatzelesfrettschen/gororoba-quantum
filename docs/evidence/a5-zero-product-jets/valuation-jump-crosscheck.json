@@ -1,0 +1,316 @@
+{
+ "convention": {
+  "A4": {
+   "basis_pairs": 256,
+   "equal": 256
+  },
+  "A5": {
+   "basis_pairs": 1024,
+   "equal": 1024
+  },
+  "pass": true
+ },
+ "points": {
+  "arcs": 823,
+  "by_point": {
+   "A4 (e_1 + e_10, e_4 - e_15)": {
+    "annihilator": {
+     "arcs": 8,
+     "disagreements": 0,
+     "jumps": {
+      "infinite": 8
+     },
+     "unpredicted": 0
+    },
+    "basis_tangent": {
+     "arcs": 32,
+     "disagreements": 0,
+     "jumps": {
+      "finite 1": 32
+     },
+     "unpredicted": 0
+    },
+    "constant": {
+     "arcs": 1,
+     "disagreements": 0,
+     "jumps": {
+      "infinite": 1
+     },
+     "unpredicted": 0
+    },
+    "kernel_jet": {
+     "arcs": 16,
+     "disagreements": 0,
+     "jumps": {
+      "finite 2": 10,
+      "infinite": 6
+     },
+     "unpredicted": 0
+    },
+    "pair_jet": {
+     "arcs": 15,
+     "disagreements": 0,
+     "jumps": {
+      "finite 2": 12,
+      "infinite": 3
+     },
+     "unpredicted": 0
+    }
+   },
+   "A5 (12, 12) p = (e_1 + e_18, e_4 - e_23)": {
+    "annihilator": {
+     "arcs": 24,
+     "disagreements": 0,
+     "jumps": {
+      "infinite": 24
+     },
+     "unpredicted": 0
+    },
+    "basis_tangent": {
+     "arcs": 64,
+     "disagreements": 0,
+     "jumps": {
+      "finite 1": 64
+     },
+     "unpredicted": 0
+    },
+    "constant": {
+     "arcs": 1,
+     "disagreements": 0,
+     "jumps": {
+      "infinite": 1
+     },
+     "unpredicted": 0
+    },
+    "derivation_flow": {
+     "arcs": 21,
+     "disagreements": 0,
+     "jumps": {
+      "finite 4": 16,
+      "infinite": 5
+     },
+     "unpredicted": 0
+    },
+    "kernel_jet": {
+     "arcs": 36,
+     "disagreements": 0,
+     "jumps": {
+      "finite 2": 18,
+      "infinite": 18
+     },
+     "unpredicted": 0
+    },
+    "pair_jet": {
+     "arcs": 35,
+     "disagreements": 0,
+     "jumps": {
+      "finite 2": 23,
+      "infinite": 12
+     },
+     "unpredicted": 0
+    }
+   },
+   "A5 (12, 4) (e_1 + e_24, e_2 + e_27)": {
+    "annihilator": {
+     "arcs": 16,
+     "disagreements": 0,
+     "jumps": {
+      "infinite": 16
+     },
+     "unpredicted": 0
+    },
+    "basis_tangent": {
+     "arcs": 64,
+     "disagreements": 0,
+     "jumps": {
+      "finite 1": 64
+     },
+     "unpredicted": 0
+    },
+    "constant": {
+     "arcs": 1,
+     "disagreements": 0,
+     "jumps": {
+      "infinite": 1
+     },
+     "unpredicted": 0
+    },
+    "kernel_jet": {
+     "arcs": 32,
+     "disagreements": 0,
+     "jumps": {
+      "finite 2": 26,
+      "infinite": 6
+     },
+     "unpredicted": 0
+    },
+    "pair_jet": {
+     "arcs": 31,
+     "disagreements": 0,
+     "jumps": {
+      "finite 2": 28,
+      "infinite": 3
+     },
+     "unpredicted": 0
+    }
+   },
+   "A5 (4, 12) (e_1 + e_26, e_3 + e_24)": {
+    "annihilator": {
+     "arcs": 16,
+     "disagreements": 0,
+     "jumps": {
+      "infinite": 16
+     },
+     "unpredicted": 0
+    },
+    "basis_tangent": {
+     "arcs": 64,
+     "disagreements": 0,
+     "jumps": {
+      "finite 1": 64
+     },
+     "unpredicted": 0
+    },
+    "constant": {
+     "arcs": 1,
+     "disagreements": 0,
+     "jumps": {
+      "infinite": 1
+     },
+     "unpredicted": 0
+    },
+    "kernel_jet": {
+     "arcs": 32,
+     "disagreements": 0,
+     "jumps": {
+      "finite 2": 18,
+      "infinite": 14
+     },
+     "unpredicted": 0
+    },
+    "pair_jet": {
+     "arcs": 31,
+     "disagreements": 0,
+     "jumps": {
+      "finite 2": 20,
+      "infinite": 11
+     },
+     "unpredicted": 0
+    }
+   },
+   "A5 (4, 4) (e_1 + e_26, e_2 + e_25)": {
+    "annihilator": {
+     "arcs": 8,
+     "disagreements": 0,
+     "jumps": {
+      "infinite": 8
+     },
+     "unpredicted": 0
+    },
+    "basis_tangent": {
+     "arcs": 64,
+     "disagreements": 0,
+     "jumps": {
+      "finite 1": 64
+     },
+     "unpredicted": 0
+    },
+    "constant": {
+     "arcs": 1,
+     "disagreements": 0,
+     "jumps": {
+      "infinite": 1
+     },
+     "unpredicted": 0
+    },
+    "kernel_jet": {
+     "arcs": 32,
+     "disagreements": 0,
+     "jumps": {
+      "finite 2": 26,
+      "infinite": 6
+     },
+     "unpredicted": 0
+    },
+    "pair_jet": {
+     "arcs": 31,
+     "disagreements": 0,
+     "jumps": {
+      "finite 2": 27,
+      "infinite": 4
+     },
+     "unpredicted": 0
+    }
+   },
+   "A5 (8, 8) (e_1 + e_10, e_4 - e_15)": {
+    "annihilator": {
+     "arcs": 16,
+     "disagreements": 0,
+     "jumps": {
+      "infinite": 16
+     },
+     "unpredicted": 0
+    },
+    "basis_tangent": {
+     "arcs": 64,
+     "disagreements": 0,
+     "jumps": {
+      "finite 1": 64
+     },
+     "unpredicted": 0
+    },
+    "constant": {
+     "arcs": 1,
+     "disagreements": 0,
+     "jumps": {
+      "infinite": 1
+     },
+     "unpredicted": 0
+    },
+    "kernel_jet": {
+     "arcs": 32,
+     "disagreements": 0,
+     "jumps": {
+      "finite 2": 20,
+      "infinite": 12
+     },
+     "unpredicted": 0
+    },
+    "pair_jet": {
+     "arcs": 31,
+     "disagreements": 0,
+     "jumps": {
+      "finite 2": 24,
+      "infinite": 7
+     },
+     "unpredicted": 0
+    }
+   },
+   "A5 (e_0, e_0)": {
+    "constant": {
+     "arcs": 1,
+     "disagreements": 0,
+     "jumps": {
+      "finite 0": 1
+     },
+     "unpredicted": 0
+    }
+   },
+   "A5 (e_1 + e_26, e_1 + e_26)": {
+    "constant": {
+     "arcs": 1,
+     "disagreements": 0,
+     "jumps": {
+      "finite 0": 1
+     },
+     "unpredicted": 0
+    }
+   }
+  },
+  "disagreements": 0,
+  "pass": true,
+  "unpredicted": 0
+ },
+ "script_sha256": "93cd688d32cf4cdb49ea3378169cb39140337725410023a7b90b3938a95415cf",
+ "zero_product_jets_sha256": "cac10f0f4794a22a46367118e834a8655f229681157ac4f239ada49665a5c114"
+}

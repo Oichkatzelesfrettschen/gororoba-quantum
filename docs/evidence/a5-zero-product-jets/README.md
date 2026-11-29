@@ -101,6 +101,26 @@ surreal coefficients add no statement of that kind. The generic statements of le
 quantify over dense open sets and generic jets and are not covered by this transfer as written. The jet obstructions of results 3 and 4 are the part of the valuation-jump picture that
 depends on the algebra.
 
+The jump of an arc is computed twice and the two agree on every arc
+([valuation_jump_crosscheck.py](valuation_jump_crosscheck.py), record
+[valuation-jump-crosscheck.json](valuation-jump-crosscheck.json), ledger row A5-713):
+
+- Here, from the product coefficients c_m of `zero_product_jets.mul`.
+- In the gororoba-open binding `surreal_algebra_py`, from exact Hahn-series coordinates through `valuation_jump`.
+
+The binding's product equals the cd_core table on all 256 basis pairs of A_4 and all 1024 of A_5. On 823 polynomial
+arcs at the A_4 pair, the five A_5 class representatives and two pairs with nonzero product, the two jumps agree:
+
+- Constant and annihilator arcs are infinite.
+- Every basis tangent has jump 1.
+- Kernel and pair jets have jump 2 or are infinite.
+- At p, the degree-3 truncations of exp(t D) for the 21 octonion derivations have jump 4 (16 of them) or are
+  infinite (5).
+- The pairs with nonzero product have jump 0.
+
+A reference with one negated sign, a jump shifted by one and binding coordinates truncated at precision 2 each
+produce disagreements (`--self-test`).
+
 ## Relation to other records
 
 The strata records classify the nullity strata of single elements; this record studies pairs. Statement 22 of
@@ -121,6 +141,8 @@ their observations reappear here only through the predicted runs. One prediction
 |---|---|
 | [zero_product_jets.py](zero_product_jets.py) | the record script: `--out`, `--check`, `--self-test` |
 | [result.json](result.json) | sections `convention`, `A4`, `A5`, `nullity12`, `orbit_reps`, `point_p`, `controls`, `mirror` |
+| [valuation_jump_crosscheck.py](valuation_jump_crosscheck.py) | the arc valuation jump of this record against `surreal_algebra_py.valuation_jump`: `--out`, `--check`, `--self-test` |
+| [valuation-jump-crosscheck.json](valuation-jump-crosscheck.json) | sections `convention` and `points` (jump tally and disagreements per arc family) |
 | [PREDICTIONS.md](PREDICTIONS.md) | predictions written before each run and their outcomes |
 | [exploratory/](exploratory/README.md) | the first pass that preceded every prediction: its script as text and its three outputs |
 
@@ -130,3 +152,12 @@ their observations reappear here only through the predicted runs. One prediction
     "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/zero_product_jets.py --check
 
 Measured: 45 s wall on 32 workers (16 cores), 31 MB maximum resident set, Python 3.14.9 with the standard library only.
+
+The cross-check needs the compiled binding (`docs/PYTHON.md`, "Rust extension surreal_algebra_py") and exits 77 with
+a `skipped:` line without it:
+
+    SURREAL_ALGEBRA_PY_DIR=DIR "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/valuation_jump_crosscheck.py --self-test
+    SURREAL_ALGEBRA_PY_DIR=DIR "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/valuation_jump_crosscheck.py --check
+
+Measured: 1 s wall on the compute workstation under `ci-py3.14.7` (CPython 3.14.7), binding built from gororoba-open
+commit 86af6ba6d.
