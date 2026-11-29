@@ -522,6 +522,7 @@ def standalone_campaign_groups() -> list[Group]:
     from idle_penalty import idle_penalty_group
     from idle_readout import idle_readout_group
     from maximal_experiments import spectator_wavefront_ramsey_group
+    from pathion_complex_kernel_map import pathion_complex_kernel_map_group
     from pathion_coset_block import pathion_coset_map_group
     from pathion_gram_moment import pathion_gram_moment_group
     from pathion_gram_moment_tower import (
@@ -559,6 +560,7 @@ def standalone_campaign_groups() -> list[Group]:
         pathion_kernel_map_orientation_group(),
         pathion_kernel_map_orientation_merged_group(),
         pathion_coset_map_group(),
+        pathion_complex_kernel_map_group(),
         pathion_gram_moment_group(),
         pathion_gram_moment_signs_group(),
         pathion_gram_moment_tower_group(),
