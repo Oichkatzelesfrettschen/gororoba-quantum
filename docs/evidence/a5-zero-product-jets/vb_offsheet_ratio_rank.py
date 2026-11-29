@@ -16,6 +16,11 @@ Predictions, written before the first run:
 Falsifiers: P-R1 fails on one ratio pair with two ranks; P-R2 fails on a rank-26 pair whose product is not +-1 or a
 rank-28 pair whose product is +-1; P-R3 fails when a witness is missing or carries another rank.
 
+Outcome of the first run (2026-11-29): P-R1 and P-R3 hold, and P-R2 is refuted, since every pair of product -1 has rank
+28. The record states the rule found after the run, finding_rank_26_iff_product_one: rank dmu is 26 exactly when
+r_P r_Q = 1, so r_Q = 1 / r_P. On the sheets the u ratio is 0 and the v ratio infinite, and the rule specializes to
+the opposite-sheet rule of A5-715. The section passes when P-R1, P-R3 and that rule hold and P-R2 fails.
+
 --self-test runs three mutants of the separation test, each of which must report a mixed label: a constant label,
 the ratio-pair label with one pair's label replaced by another pair's, and the label of r_P alone.
 
@@ -131,6 +136,9 @@ def build() -> dict[str, Any]:
         k = index.get((x, y))
         controls.append({"x": list(xt), "y": list(yt), "found": k is not None, "rank_dmu": None if k is None else ranks[k]})
     p_r3 = all(c["found"] and c["rank_dmu"] == 26 for c in controls)
+    # Found after the run, not predicted: the reciprocal rule r_Q = 1 / r_P.
+    reciprocal = [pr == (Fraction(1), Fraction(0)) for pr in products]
+    reciprocal_rule = all((r == 26) == u for r, u in zip(ranks, reciprocal, strict=True))
     return {
         "open_boosted_points": len({p for pq in pairs for p in pq}),
         "pairs": len(pairs),
@@ -142,11 +150,12 @@ def build() -> dict[str, Any]:
         "prediction_P_R1_function_of_ratio_pair": p_r1,
         "prediction_P_R2_rank_26_iff_product_real_unit": p_r2,
         "prediction_P_R3_off_sheet_witnesses": p_r3,
+        "finding_rank_26_iff_product_one": reciprocal_rule,
         "controls": controls,
         "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "vb_sheet_rank_sha256": hashlib.sha256((HERE / "vb_sheet_rank.py").read_bytes()).hexdigest(),
         "zero_product_jets_sha256": hashlib.sha256((HERE / "zero_product_jets.py").read_bytes()).hexdigest(),
-        "pass": bool(pairs) and p_r3 and len(set(ranks)) > 1,
+        "pass": bool(pairs) and p_r1 and p_r3 and reciprocal_rule and not p_r2,
     }
 
 
