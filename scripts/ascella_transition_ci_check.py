@@ -19,6 +19,10 @@ RETAINED_CAMPAIGN = "campaign.json"
 SUCCESSOR_CAMPAIGN = "campaign-v2.json"
 # The two identity fields that bind a retained analysis to the campaign and checker bytes of its own commit.
 BOUND_IDENTITIES = ("campaign_sha256", "scheduled_analysis_source_sha256")
+# The campaign fields that record producer digests. A plan for a repeat that would execute binds them to the current
+# sources; the replay of the completed repeat reads them from the frozen successor, so an edit of a shared producer
+# (qd_platform.py serves every Quandela platform) leaves the retained analysis checkable.
+PRODUCER_IDENTITIES = ("dependencies", "producer_sha256")
 
 # Ascella's Explorer row reads running while it serves other users' jobs, so the
 # scheduler admits that status beside available (scheduler-admission.md).
@@ -64,16 +68,30 @@ def write_successor(bundle: Path) -> None:
         path.write_bytes(value)
 
 
-def check_files(bundle: Path) -> None:
-    """Require the successor campaign and the retained case files to equal what the current sources build."""
-    for name, value in successor_files().items():
+def check_files(bundle: Path, *, live_producers: bool) -> None:
+    """Require the successor campaign and the retained case files to equal what the current sources build.
+
+    With live_producers false the campaign's producer digests come from the frozen successor, and every other
+    byte still has to regenerate from the current sources.
+    """
+    files = successor_files()
+    if not live_producers:
+        frozen_path = bundle / SUCCESSOR_CAMPAIGN
+        if not frozen_path.is_file():
+            raise ValueError(f"the frozen next-day case differs: {frozen_path}")
+        frozen = json.loads(frozen_path.read_bytes())
+        campaign = json.loads(files[SUCCESSOR_CAMPAIGN])
+        for field in PRODUCER_IDENTITIES:
+            campaign[field] = frozen.get(field)
+        files[SUCCESSOR_CAMPAIGN] = context._json_bytes(campaign)
+    for name, value in files.items():
         path = bundle / name
         if not path.is_file() or path.read_bytes() != value:
             raise ValueError(f"the frozen next-day case differs: {path}")
 
 
-def _reported_case(bundle: Path) -> tuple[dict[str, Any], dict[str, Any]]:
-    check_files(bundle)
+def _reported_case(bundle: Path, *, live_producers: bool) -> tuple[dict[str, Any], dict[str, Any]]:
+    check_files(bundle, live_producers=live_producers)
     campaign = context._read(bundle / SUCCESSOR_CAMPAIGN)
     source = context._read(bundle / campaign["case"]["file"])
     source.update(
@@ -86,7 +104,7 @@ def _reported_case(bundle: Path) -> tuple[dict[str, Any], dict[str, Any]]:
 
 def check_plan(plan: dict[str, Any]) -> None:
     """Reject a scheduler plan that differs from the source-bound case."""
-    _, manifest = _reported_case(repeat.ROOT / repeat.BUNDLE)
+    _, manifest = _reported_case(repeat.ROOT / repeat.BUNDLE, live_producers=True)
     expected = context._sha(context._json_bytes(manifest))
     ceiling = plan.get("credit_ceiling")
     if (
@@ -108,7 +126,7 @@ def check_result(directory: Path) -> dict[str, Any]:
     if absolute.parent != (repeat.ROOT / "results/quandela/runs").resolve():
         raise ValueError("the scheduled result must be a retained Quandela run")
     bundle = repeat.ROOT / repeat.BUNDLE
-    campaign, expected = _reported_case(bundle)
+    campaign, expected = _reported_case(bundle, live_producers=False)
     manifest, _, _ = repeat.qd.load_case(absolute)
     if manifest != expected:
         raise ValueError("the retained next-day manifest differs from its reviewed case")

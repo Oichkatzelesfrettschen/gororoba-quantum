@@ -14,7 +14,7 @@ import pytest
 def test_ci_plan_checks_manifest_and_bounds(monkeypatch: pytest.MonkeyPatch) -> None:
     checker = importlib.import_module("ascella_transition_ci_check")
     manifest = {"settings": [1]}
-    monkeypatch.setattr(checker, "_reported_case", lambda _: ({}, manifest))
+    monkeypatch.setattr(checker, "_reported_case", lambda *_, **__: ({}, manifest))
     plan: dict[str, Any] = {
         "cases_sha256": checker.context._sha(checker.context._json_bytes(manifest)),
         "platform": "qpu:ascella",
@@ -52,7 +52,7 @@ def test_timestamped_ci_run_keeps_the_frozen_campaign_run_identity(
     bundle.mkdir(parents=True)
     (bundle / checker.SUCCESSOR_CAMPAIGN).write_text("{}", encoding="utf-8")
     monkeypatch.setattr(checker.repeat, "ROOT", tmp_path)
-    monkeypatch.setattr(checker, "_reported_case", lambda _: ({"baseline_start_unix": 0}, {}))
+    monkeypatch.setattr(checker, "_reported_case", lambda *_, **__: ({"baseline_start_unix": 0}, {}))
     monkeypatch.setattr(checker.repeat.qd, "load_case", lambda _: ({}, None, None))
     monkeypatch.setattr(checker.context, "read_run", lambda _: ({"start_time": 86_400}, [{"name": "setting"}]))
     monkeypatch.setattr(checker.context, "ordered_map", lambda *args, **kwargs: [{"matched_mesh": True}] * 5)
@@ -107,7 +107,7 @@ def test_ci_registration_admits_a_start_33_hours_after_the_baseline() -> None:
 def test_successor_campaign_binds_current_sources_and_the_retained_campaign_by_digest() -> None:
     checker = importlib.import_module("ascella_transition_ci_check")
     bundle = checker.repeat.ROOT / checker.repeat.BUNDLE
-    checker.check_files(bundle)
+    checker.check_files(bundle, live_producers=False)
     campaign = json.loads((bundle / checker.SUCCESSOR_CAMPAIGN).read_bytes())
     retained = (bundle / checker.RETAINED_CAMPAIGN).read_bytes()
     if campaign["successor_of"] != {"file": "campaign.json", "sha256": checker.context._sha(retained)}:
@@ -116,12 +116,46 @@ def test_successor_campaign_binds_current_sources_and_the_retained_campaign_by_d
         raise AssertionError("the successor repeats the retained campaign's stale dependency digests")
 
 
-def test_retained_campaign_fails_the_current_source_check_and_the_successor_passes() -> None:
+def test_retained_campaign_fails_the_current_source_check_and_the_successor_replays() -> None:
     checker = importlib.import_module("ascella_transition_ci_check")
     bundle = checker.repeat.ROOT / checker.repeat.BUNDLE
     with pytest.raises(ValueError, match="differs"):
         checker.repeat.check_files(bundle)
-    checker.check_files(bundle)
+    checker.check_files(bundle, live_producers=False)
+
+
+def _bundle_copy(checker: Any, tmp_path: Path) -> tuple[Path, dict[str, Any]]:
+    bundle = tmp_path / "bundle"
+    shutil.copytree(checker.repeat.ROOT / checker.repeat.BUNDLE, bundle)
+    return bundle, json.loads((bundle / checker.SUCCESSOR_CAMPAIGN).read_bytes())
+
+
+def test_replay_reads_producer_digests_from_the_frozen_successor(tmp_path: Path) -> None:
+    checker = importlib.import_module("ascella_transition_ci_check")
+    bundle, campaign = _bundle_copy(checker, tmp_path)
+    campaign["dependencies"][3]["sha256"] = "0" * 64
+    campaign["producer_sha256"] = "0" * 64
+    (bundle / checker.SUCCESSOR_CAMPAIGN).write_bytes(checker.context._json_bytes(campaign))
+    checker.check_files(bundle, live_producers=False)
+    with pytest.raises(ValueError, match="differs"):
+        checker.check_files(bundle, live_producers=True)
+
+
+def test_replay_refuses_a_changed_field_outside_the_producer_digests(tmp_path: Path) -> None:
+    checker = importlib.import_module("ascella_transition_ci_check")
+    bundle, campaign = _bundle_copy(checker, tmp_path)
+    campaign["baseline_start_unix"] = campaign["baseline_start_unix"] + 1
+    (bundle / checker.SUCCESSOR_CAMPAIGN).write_bytes(checker.context._json_bytes(campaign))
+    with pytest.raises(ValueError, match="differs"):
+        checker.check_files(bundle, live_producers=False)
+
+
+def test_replay_refuses_a_missing_successor(tmp_path: Path) -> None:
+    checker = importlib.import_module("ascella_transition_ci_check")
+    bundle, _ = _bundle_copy(checker, tmp_path)
+    (bundle / checker.SUCCESSOR_CAMPAIGN).unlink()
+    with pytest.raises(ValueError, match="differs"):
+        checker.check_files(bundle, live_producers=False)
 
 
 def test_successor_with_a_wrong_dependency_digest_fails(tmp_path: Path) -> None:
@@ -134,7 +168,7 @@ def test_successor_with_a_wrong_dependency_digest_fails(tmp_path: Path) -> None:
     campaign["dependencies"][3]["sha256"] = "0" * 64
     path.write_bytes(checker.context._json_bytes(campaign))
     with pytest.raises(ValueError, match="differs"):
-        checker.check_files(bundle)
+        checker.check_files(bundle, live_producers=True)
 
 
 def test_retained_analysis_replays_with_its_own_campaign_and_refuses_changed_measurements(tmp_path: Path) -> None:
