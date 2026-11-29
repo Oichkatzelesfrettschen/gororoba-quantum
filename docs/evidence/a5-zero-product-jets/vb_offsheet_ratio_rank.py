@@ -10,10 +10,10 @@ Predictions, written before the first run:
 
 - P-R1: rank dmu is a function of the ordered ratio pair: no pair (r_P, r_Q) carries two ranks.
 - P-R2: rank dmu is 26 exactly when the Gaussian product r_P r_Q is a real unit (+1 or -1), and 28 otherwise.
-- P-R4 (written 2026-11-29 after the first run and after the agy red-team spot check at r_P = 1 + i, before the run of
-  this family): at the off-axis points x + c1 x~1 + c2 x~2 / a of OFF_AXIS, built from both twins x~1, x~2 of x (Gaussian
-  units b1, b2, ratio (c1 b1 + c2 b2) / a), and over all pairs of the combined point set, rank dmu is 26 exactly when
-  r_P r_Q = 1 and 28 otherwise.
+- P-R4 (written 2026-11-29 after the first run and after the agy red-team spot check at r_P = 1 + i, before the run
+  of this family): at the off-axis points a x + c1 x~1 + c2 x~2 of OFF_AXIS, built from both twins x~1, x~2 of x
+  (Gaussian units b1, b2, ratio (c1 b1 + c2 b2) / a), and over all pairs of the combined point set, rank dmu is 26
+  exactly when r_P r_Q = 1 and 28 otherwise.
 - P-R3 (control): the two rank-26 off-sheet witnesses of vb_sheet_rank.OFF_SHEET (rows 0 and 1), which refuted
   A5-716, appear among the enumerated pairs with rank 26.
 
@@ -24,8 +24,9 @@ Outcome of the first run (2026-11-29): P-R1 and P-R3 hold, and P-R2 is refuted, 
 rank 28. The record states the rule found after the run, finding_rank_26_iff_product_one: rank dmu is 26 exactly
 when r_P r_Q = 1, so r_Q = 1 / r_P, and 28 at every other pair. On the sheets the u ratio is 0 and the v ratio
 infinite, so the opposite-sheet rule of A5-715 agrees with this rule only heuristically: along r_Q = c / r_P every c
-reaches the same (0, infinity) limit, and only c = 1 gives rank 26. The section passes when the counts (1512 points, 108864 distinct pairs), P-R1,
-P-R3 and the rule hold and P-R2 fails.
+reaches the same (0, infinity) limit, and only c = 1 gives rank 26. The section passes when the axis counts (1512
+points, 108864 distinct pairs, as in the first run), P-R1, P-R3 and the rule on the axis hold and P-R2 fails;
+pass_off_axis records P-R4.
 
 --self-test runs three mutants of the separation test, each of which must report a mixed label: a constant label,
 the ratio-pair label with one pair's label replaced by another pair's, and the label of r_P alone.
@@ -118,7 +119,9 @@ def partners(item: tuple[int, list[Point]]) -> list[int]:
 def points() -> tuple[list[Point], dict[Point, Ratio]]:
     vb = vsr.vb_two_terms()
     us = [(x, vb) for _, x in vb if vsr.sheet(x) == "u"]
-    found = zpj.parallel.ordered_map(boosted_of, us, min_items=1) + zpj.parallel.ordered_map(off_axis_of, us, min_items=1)
+    found = zpj.parallel.ordered_map(boosted_of, us, min_items=1) + zpj.parallel.ordered_map(
+        off_axis_of, us, min_items=1
+    )
     ratio_of: dict[Point, Ratio] = {}
     for chunk in found:
         for p, r in chunk:
@@ -165,6 +168,7 @@ def build() -> dict[str, Any]:
     p_r3 = all(c["found"] and c["rank_dmu"] == 26 for c in controls)
     # Found after the run, not predicted: the reciprocal rule r_Q = 1 / r_P.
     reciprocal = [pr == (Fraction(1), Fraction(0)) for pr in products]
+
     def on_axis(p: Point) -> bool:
         return ratio_of[p][0] == 0 or ratio_of[p][1] == 0
 
@@ -183,7 +187,9 @@ def build() -> dict[str, Any]:
         "open_boosted_points": len(open_pts),
         "open_axis_points": len({p for p in open_pts if on_axis(p)}),
         "off_axis_pairs": len(pairs) - sum(axis),
-        "off_axis_rank_tally": vsr.tally(["off-axis"] * (len(pairs) - sum(axis)), [r for r, a in zip(ranks, axis, strict=True) if not a]),
+        "off_axis_rank_tally": vsr.tally(
+            ["off-axis"] * (len(pairs) - sum(axis)), [r for r, a in zip(ranks, axis, strict=True) if not a]
+        ),
         "counts_as_stated": counts,
         "pairs": len(pairs),
         "rank_tally": vsr.tally(["all"] * len(ranks), ranks),
