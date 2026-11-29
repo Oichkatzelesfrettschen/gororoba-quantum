@@ -23,6 +23,7 @@ import itertools
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
@@ -124,17 +125,17 @@ def identity_holds(task: tuple[int, tuple[int, int, int], int]) -> bool:
 
 def family(dim: int) -> list[tuple[int, int, int]]:
     units = range(1, dim) if dim > 1 else range(1)
-    return list(itertools.product(units, repeat=3))
+    return [(a, b, c) for a, b, c in itertools.product(units, units, units)]
 
 
-def jordan_census(dim: int, sign: int = 1) -> dict[str, object]:
+def jordan_census(dim: int, sign: int = 1) -> dict[str, Any]:
     triples = family(dim)
     held = parallel.ordered_map(identity_holds, [(dim, t, sign) for t in triples])
     failing = [t for t, ok in zip(triples, held, strict=True) if not ok]
     return {"family": len(triples), "failures": len(failing), "first_failure": list(failing[0]) if failing else None}
 
 
-def compute() -> dict[str, object]:
+def compute() -> dict[str, Any]:
     return {
         "schema": "cd-derivations-jordan-v1",
         "prime": PRIME,
@@ -143,11 +144,11 @@ def compute() -> dict[str, object]:
     }
 
 
-def validate(result: dict[str, object]) -> None:
+def validate(result: dict[str, Any]) -> None:
     der = result["derivation_dimension_mod_p"]
     require(der == {"4": 3, "8": 14, "16": 14, "32": 14}, f"derivation dimensions {der}")
     jor = result["jordan_identity_H3"]
-    assert isinstance(jor, dict)
+    require(isinstance(jor, dict), "jordan_identity_H3 is not a mapping")
     for d in ("1", "2", "4", "8"):
         require(jor[d]["failures"] == 0, f"H3 Jordan identity fails at D = {d}")
     require(jor["16"]["failures"] > 0, "H3 Jordan identity holds on the D = 16 family")
@@ -161,7 +162,7 @@ def self_test() -> None:
     print("self-test: octonion derivations 14; flipping the sign of e_1 e_2 breaks the H3 Jordan identity at D = 8")
 
 
-def dumps(result: dict[str, object]) -> str:
+def dumps(result: dict[str, Any]) -> str:
     return json.dumps(result, indent=1, sort_keys=True) + "\n"
 
 
