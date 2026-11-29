@@ -61,7 +61,8 @@ sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 import cd_core  # noqa: E402
 import parallel  # noqa: E402
 
-SEED = 20261128
+# Value 4 of docs/evidence/anu_qrng/draw-2026-11-28T081947Z.json: the generator state of every generic draw.
+SEED = 56305
 BOUND = 50
 RESULT = HERE / "result.json"
 Scalar = int | Fraction
@@ -420,6 +421,29 @@ def nullity12(rng: random.Random) -> dict[str, Any]:
     return {"rows": rows, "tally": dict(sorted(tally.items())), "pass": obstructed_iff_vb and single_type}
 
 
+def mirror(rng: random.Random) -> dict[str, Any]:
+    """Every nullity-12 two-term y0 with four generic partners x0 in its left annihilator ker R_(y0)."""
+    tt = two_terms(5)
+    nullities = parallel.ordered_map(left_nullity, [(5, v) for _, v in tt])
+    chosen = [k for k, nu in enumerate(nullities) if nu == 12]
+    kernels = [nullspace(right_matrix(5, tt[k][1])) for k in chosen]
+    xs = [combine(ker, draw(rng, len(ker)), 32) for ker in kernels for _ in range(4)]
+    items = [(5, x, tt[k][1]) for k, x in zip([k for k in chosen for _ in range(4)], xs, strict=True)]
+    types = parallel.ordered_map(point_type, items)
+    xnull = parallel.ordered_map(left_nullity, [(5, x) for x in xs])
+    tally: dict[str, int] = {}
+    ok = True
+    for idx, k in enumerate(chosen):
+        label = orbit_label([int(c) for c in tt[k][1]])
+        keys = sorted({json.dumps(type_key(t)) for t in types[4 * idx : 4 * idx + 4]})
+        nulls = sorted(set(xnull[4 * idx : 4 * idx + 4]))
+        tag = f"{label} {'; '.join(keys)} left nullity of x0 {nulls}"
+        tally[tag] = tally.get(tag, 0) + 1
+        obstructed = any(json.loads(s)[2] for s in keys)
+        ok = ok and obstructed == (label == "VB") and len(keys) == 1
+    return {"tally": dict(sorted(tally.items())), "pass": ok}
+
+
 def orbit_reps(rng: random.Random) -> dict[str, Any]:
     names = list(REPS)
     points = [y_from_split(*REPS[name]) for name in names]
@@ -504,6 +528,7 @@ def build() -> dict[str, Any]:
     report["orbit_reps"] = orbit_reps(rng)
     report["point_p"] = point_p(rng)
     report["controls"] = controls(rng)
+    report["mirror"] = mirror(rng)
     report["script_sha256"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     return report
 
