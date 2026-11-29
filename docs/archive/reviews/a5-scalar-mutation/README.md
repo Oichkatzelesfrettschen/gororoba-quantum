@@ -70,8 +70,8 @@ The Advisor reviewed last, after the final check, with every finding and its dis
   beside this record; the normal-form and isotope loops moved onto the process pool; the attribution to Elduque,
   Kamiya and Okubo read and cited by section (Section 5, page 12, after Albert and McCrimmon); Der(B_t) = Der(A_5)
   decided by an exact system under a prediction committed first (M20 held, row A5-695); the hosted checks read on
-  the final head before the Codex request; the citation moves to the merge commit of gororoba-math pull request 160
-  before the hosted review of this pull request.
+  the final head before the Codex request; the citation moved to ff5c5bc11, the merge commit of gororoba-math pull request 160 (62097f033), before
+  the hosted review of this pull request.
 - Recorded for the owner: four prediction commits (988817391, 405303826, 28257b798, 1edae2b71) carry commit bodies
   longer than 72 columns; they are pushed and stay as they are.
 
