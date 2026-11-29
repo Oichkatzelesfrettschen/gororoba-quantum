@@ -25,3 +25,7 @@ Validation at the final head, on the compute workstation:
 - `--self-test` rejected 3 of 3 mutants at a6667646e. The later commits change only formatting and the docstring.
 - `--check` found the bytes equal.
 - ruff format, ruff check and mypy were clean.
+
+## Hosted Codex round (head bea59874b)
+
+1. P2, `vb_offsheet_ratio_rank.py`: `pass` ignored P-R4, so a record refuting P-R4 would still exit 0. Fixed: `pass` now requires P-R4. The rerun on the compute workstation gave `pass` true and `--check` bytes equal, and the stored script digest matches the committed file.
