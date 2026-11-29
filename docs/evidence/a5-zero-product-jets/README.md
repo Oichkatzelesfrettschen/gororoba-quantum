@@ -89,26 +89,28 @@ integers of [-50, 50] (`random.Random(56305)`, value 4 of the ANU QRNG draw
    - ker L_y = ker R_y at all 168 VB two-terms, so the common left annihilator, whose dimension is 6 or 4, restates
      32 - rank dmu.
    - Off the sheets the rule changes. Take a x + c x~ (x~ the twin of x on the other sheet with the same null
-     direction) with a single-sheet partner y, at 21504 pairs. Rank is 28 at all twelve tested ratios c b / a in the
-     open VB orbit (+-2, +-3, +-1/2, +-i, +-2i, +-3i, +-i/2), on either sheet of y.
+     direction) with a single-sheet partner y, at 21504 pairs. Rank is 28 at all fourteen tested ratios c b / a in the
+     open VB orbit (+-2, +-3, +-1/2, +-i, +-2i, +-3i, +-i/2), 18816 pairs, on either sheet of y.
    - Ratio +-1 is alpha^2 = beta^2, so the point lies in N_+ or N_-, of nullity 16. There rank is 26, a change of
      stratum rather than a VB x VB value (P-M1 (b) refuted, P-M2 held).
    - Within the open orbit, rank 26 is so far seen only at opposite-sheet two-term pairs. The value at pairs with
      both factors off their sheets is open (ledger A5-716).
 
 9. **Order of the generic obstruction** ([order3_obstruction.py](order3_obstruction.py), record
-   [order3-obstruction.json](order3-obstruction.json)). At the 2352 class (12, 12) two-term pairs with rank dmu < 32,
-   one obstructed fixed jet shows that generic jets are obstructed, since obstruction is a Zariski-open condition
-   on ker dmu.
+   [order3-obstruction.json](order3-obstruction.json)). The record covers the 2352 class (12, 12) two-term pairs
+   with rank dmu < 32. Extension to order 2 is the closed condition Q_lam(j) = 0 on ker dmu. Where A_j (below)
+   vanishes, extension to order 3 is the closed condition v(j) = 0. In either case one obstructed jet shows that
+   generic jets are obstructed.
    - At the 672 same-sheet VB x VB pairs of rank 28, p among them, every second-order form vanishes. The fixed jet
      extends to order 2 and not to order 3, so the generic obstruction sits at order 3.
    - At the opposite-sheet VB x VB pairs of rank 26 (forms of rank 4 and 12), the proportional ones of rank 24 and
      the V x VB and VB x V pairs (forms of rank 8), it sits at order 2.
-   - At every order-3 pair, the term pi(x1 b + a y1) of the free part (a, b) in ker dmu vanishes identically. The
-     order-3 obstruction is then a well-defined cubic map v: ker dmu -> coker dmu = Q^4, and it vanishes on every
-     basis jet. Its values at 16 fixed jets have rank 4, so its four coordinate cubics are independent, and the
-     extending jets form the common zero set of four cubics rather than one cubic hypersurface. At p, v = 0 exactly
-     where the solver of result 4 extends a jet.
+   - At every order-3 pair, the term A_j(a, b) = pi(x1 b + a y1) of the free part (a, b) in ker dmu vanishes
+     identically. The order-3 obstruction is then a well-defined cubic map v: ker dmu -> coker dmu = Q^4, and it
+     vanishes on every basis jet. Its values at 16 distinct fixed jets, all obstructed, have rank 4, so its four
+     coordinate cubics are independent, and the extending jets form the common zero set of four cubics rather than
+     one cubic hypersurface. At p, v = 0 exactly where the solver of result 4 extends a jet, on 36 jets with v = 0
+     and 16 with v != 0.
    - Extension to order 4 is open (ledger A5-718).
 
 **What the statements cover.** Results 1 to 7 are exact statements about the listed points and the listed random
@@ -173,4 +175,4 @@ Measured: 20 s wall for `--out` on the compute workstation under `ci-py3.14.7`.
     "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/order3_obstruction.py --self-test
     "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/order3_obstruction.py --check
 
-Measured: 212 s wall for `--out` on the compute workstation under `ci-py3.14.7`, at load near 30.
+Measured: 180 s wall for `--out` on the compute workstation under `ci-py3.14.7`, at load near 30.

@@ -1,8 +1,9 @@
 """Order of the obstruction of a 1-jet at the class (12, 12) two-term zero pairs of A_5 with rank dmu below 32.
 
-Extension of a fixed 1-jet (x1, y1) in ker dmu to order k is a rank condition on its coefficients, so the set of
-obstructed jets is Zariski open in the vector space ker dmu, and one obstructed jet shows that generic jets are
-obstructed. Every 1-jet extends to order 2 exactly when every second-order form Q_lam vanishes on ker dmu. The record
+A 1-jet j = (x1, y1) in ker dmu extends to order 2 exactly when Q_lam(j) = 0 for every functional lam on coker dmu,
+a closed condition on the vector space ker dmu; one jet that fails it shows that generic jets fail it, and every jet
+extends exactly when every Q_lam vanishes. Where every Q_lam vanishes and A_j (below) vanishes identically,
+extension to order 3 is the closed condition v(j) = 0, so one obstructed jet again covers generic jets. The record
 decides:
 
 - pairs: at each ordered class (12, 12) two-term pair (x0, y0) with rank dmu < 32, with its orbit pair and rank, the
@@ -14,9 +15,10 @@ decides:
   (x2p, y2p) a fixed solution of dmu(x2, y2) = -x1 y1 and (a, b) in ker dmu, and let pi be the projection onto
   coker dmu. The section decides whether A_j(a, b) = pi(x1 b + a y1) vanishes for every pair of basis vectors j and
   (a, b) (A_j is linear in each). If it does, the order-3 obstruction is the cubic map v(j) = pi(x1 y2p + x2p y1)
-  into coker dmu. The section evaluates v on the basis jets and at 16 fixed combinations, and reports the rank of
-  the values, a lower bound on the number of linearly independent coordinate cubics of v. At p it also checks
-  that v(j) = 0 exactly when zero_product_jets.lifts_to_order3 accepts j.
+  into coker dmu. The section evaluates v on the basis jets and at 16 distinct fixed combinations, and reports the
+  rank of the values, a lower bound on the number of linearly independent coordinate cubics of v. At p it also
+  checks, on the basis jets and the 16 combinations, that v(j) = 0 exactly when zero_product_jets.lifts_to_order3
+  accepts j.
 
 The jets are fixed combinations; the script draws no random value.
 
@@ -94,12 +96,15 @@ def solve(m: list[list[Any]], rhs: list[Any]) -> list[Fraction]:
 
 
 def combos(ker: list[list[Fraction]]) -> list[Vec]:
-    """16 fixed combinations sum_k c_(m,k) b_k with integer coefficients in [-6, 6]."""
+    """16 distinct fixed combinations sum_k c_(m,k) b_k with integer coefficients in [-8, 8]."""
     out: list[Vec] = []
+    table = []
     for m in range(16):
-        coeffs = [((k + 1) * (m + 2) * (m + 5)) % 13 - 6 for k in range(len(ker))]
+        coeffs = [((k + 1) ** 2 * (m + 1) + 3 * m) % 17 - 8 for k in range(len(ker))]
+        table.append(tuple(coeffs))
         row: Vec = [sum((c * b[i] for c, b in zip(coeffs, ker, strict=True)), Fraction(0)) for i in range(64)]
         out.append(row)
+    zpj.require(len(set(table)) == 16 and all(any(t) for t in table), "combos: coefficient rows not distinct")
     return out
 
 
@@ -133,10 +138,17 @@ def cubic_item(item: tuple[Vec, Vec, bool]) -> dict[str, Any]:
         "combinations_obstructed": sum(not zpj.is_zero(val) for val in values),
     }
     if at_p:
+        checked: list[Vec] = []
+        for b in ker:
+            row: Vec = [c for c in b]
+            checked.append(row)
+        checked.extend(points)
+        vals = [v(j) for j in checked]
         out["v_zero_matches_solver"] = all(
             zpj.is_zero(val) == zpj.lifts_to_order3((5, x0, y0, j[:32], j[32:], False))
-            for j, val in zip(points, values, strict=True)
+            for j, val in zip(checked, vals, strict=True)
         )
+        out["v_zero_jets_checked"] = sum(zpj.is_zero(val) for val in vals)
     return out
 
 

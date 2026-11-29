@@ -210,3 +210,11 @@ left nullity 16 (all 336 of them), so they lie in N_+ or N_-, and their rank 26 
 boosted point of nullity 12 gives rank 28. zero_product_jets.orbit_label tests the closure equations of VB, which
 N_+ and N_- also satisfy, and this hid the change of stratum. vb_sheet_rank.py now tallies the nullity with the
 ratio.
+
+Correction (2026-11-29T06:50Z) to the argument written before P-N1. Extension to order k is not in general a closed
+condition on the jet, because the matrix of the order-3 system depends on the jet. The record rests on two narrower
+facts. Extension to order 2 is the closed condition Q_lam(j) = 0, since dmu does not depend on j. Where A_j vanishes,
+extension to order 3 is the closed condition v(j) = 0. In both cases one obstructed jet covers generic jets. The
+first P-N2 run took its 16 combinations from 7 distinct coefficient rows, so "14 of 16" at 84 pairs counted
+repeats. order3_obstruction.py now requires 16 distinct rows; all 16 are obstructed at all 672 pairs and the value
+rank stays 4.

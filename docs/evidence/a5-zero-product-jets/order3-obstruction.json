@@ -5,14 +5,14 @@
    "coker_dim": 4,
    "combinations_obstructed": 16,
    "v_values_rank": 4,
+   "v_zero_jets_checked": 36,
    "v_zero_matches_solver": true,
    "v_zero_on_basis": true
   },
   "pairs": 672,
   "pass": true,
   "summary": {
-   "coker 4, A_zero True, v zero on basis True, value rank 4, obstructed 14 of 16": 84,
-   "coker 4, A_zero True, v zero on basis True, value rank 4, obstructed 16 of 16": 588
+   "coker 4, A_zero True, v zero on basis True, value rank 4, obstructed 16 of 16": 672
   }
  },
  "p": {
@@ -105,6 +105,6 @@
   "pairs_rank_below_32": 2352,
   "pass": true
  },
- "script_sha256": "e4ff3dfd21063fd89059577f84564903531bb1316c547deb35f1d73ae6849919",
+ "script_sha256": "3a1adada00801d87dd4421661c2091d993c7d4ac502b6d74478ed5b3f19fdcff",
  "zero_product_jets_sha256": "cac10f0f4794a22a46367118e834a8655f229681157ac4f239ada49665a5c114"
 }
