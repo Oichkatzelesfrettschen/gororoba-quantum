@@ -263,6 +263,33 @@ def lifts_without_cross_terms(item: tuple[int, Vec, Vec, Vec, Vec, bool]) -> boo
     return lifts_to_order3(item, drop_cross=True)
 
 
+def octonion_derivation(a: Vec, b: Vec) -> list[list[Scalar]]:
+    """Matrix of D_(a,b)(x) = [[a, b], x] - 3 (a, b, x) on the octonions (Schafer, An Introduction to Nonassociative
+    Algebras, III.8: the inner derivations of an alternative algebra)."""
+
+    def comm(p: Vec, q: Vec) -> Vec:
+        return [s - t for s, t in zip(mul(3, p, q), mul(3, q, p), strict=True)]
+
+    def assoc(p: Vec, q: Vec, r: Vec) -> Vec:
+        return [s - t for s, t in zip(mul(3, mul(3, p, q), r), mul(3, p, mul(3, q, r)), strict=True)]
+
+    ab = comm(a, b)
+    cols = []
+    for i in range(8):
+        e = unit(8, i)
+        cols.append([s - 3 * t for s, t in zip(comm(ab, e), assoc(a, b, e), strict=True)])
+    return [[cols[c][r] for c in range(8)] for r in range(8)]
+
+
+def apply_block_derivation(d: list[list[Scalar]], x: Sequence[Scalar]) -> Vec:
+    """A derivation of the octonions that commutes with conjugation acts on each octonion block of A_5."""
+    out: Vec = []
+    for blk in range(len(x) // 8):
+        part = x[8 * blk : 8 * blk + 8]
+        out.extend(sum((d[r][c] * part[c] for c in range(8)), Fraction(0)) for r in range(8))
+    return out
+
+
 def two_terms(n: int) -> list[tuple[tuple[int, int, int], Vec]]:
     dim = 1 << n
     out = []
@@ -519,6 +546,7 @@ def mirror(rng: random.Random) -> dict[str, Any]:
     nullities = parallel.ordered_map(left_nullity, [(5, v) for _, v in tt])
     chosen = [k for k, nu in enumerate(nullities) if nu == 12]
     kernels = [nullspace(right_matrix(5, tt[k][1])) for k in chosen]
+    require(all(len(ker) == 12 for ker in kernels), "mirror: a two-term with left nullity 12 has right nullity != 12")
     xs = [combine(ker, draw(rng, len(ker)), 32) for ker in kernels for _ in range(4)]
     items = [(5, x, tt[k][1]) for k, x in zip([k for k in chosen for _ in range(4)], xs, strict=True)]
     types = parallel.ordered_map(point_type, items)
@@ -570,8 +598,28 @@ def point_p(rng: random.Random, drop_quadratic: bool = False, drop_cross: bool =
     ker_r = nullspace(right_matrix(5, y0))
     zero32: Vec = [0] * 32
     known_good = lifts_to_order3((5, x0, y0, combine(ker_r, draw(rng, len(ker_r)), 32), zero32, False))
+    deriv = octonion_derivation(unit(8, 1), unit(8, 2))
+    leibniz = all(
+        apply_block_derivation(deriv, mul(5, unit(32, i), unit(32, j)))
+        == [
+            s + t
+            for s, t in zip(
+                mul(5, apply_block_derivation(deriv, unit(32, i)), unit(32, j)),
+                mul(5, unit(32, i), apply_block_derivation(deriv, unit(32, j))),
+                strict=True,
+            )
+        ]
+        for i in range(32)
+        for j in range(32)
+    )
+    dx, dy = apply_block_derivation(deriv, x0), apply_block_derivation(deriv, y0)
+    derivation_jet_quadratic_nonzero = not is_zero(mul(5, dx, dy))
+    derivation_jet_lifts = lifts_to_order3((5, x0, y0, dx, dy, False))
     ok = (
         known_good
+        and leibniz
+        and derivation_jet_quadratic_nonzero
+        and derivation_jet_lifts
         and all(t["pencil_generic_rank"] == 4 for t in limit)
         and at_p["rank_dmu"] == 28
         and all(r == 0 for r in at_p["form_ranks"])
@@ -583,6 +631,9 @@ def point_p(rng: random.Random, drop_quadratic: bool = False, drop_cross: bool =
         "types_near_p": [type_key(t) for t in limit],
         "lifts_to_order3": lifts,
         "known_good_jet_lifts": known_good,
+        "derivation_is_leibniz_on_basis": leibniz,
+        "derivation_jet_x1y1_nonzero": derivation_jet_quadratic_nonzero,
+        "derivation_jet_lifts": derivation_jet_lifts,
         "pass": ok,
     }
 

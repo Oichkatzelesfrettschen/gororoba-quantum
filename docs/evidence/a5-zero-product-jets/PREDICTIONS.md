@@ -90,3 +90,11 @@ P-H2: among the non-proportional VB x VB pairs, rank dmu = 26 exactly when the s
 Outcome of the cross-product tally (2026-11-29T01:37Z): P-H2 refuted: w_x x w_y = 0 at every VB x VB pair, so it
 does not separate rank 26 from 28. Three invariants of the null directions failed to separate the two ranks; the
 next candidate is the boost ratio alpha : beta of the VB normal form (alpha n, beta n) of each factor (ledger A5-712).
+
+Predictions written 2026-11-29T01:53Z, before the derivation-jet control:
+
+```text
+P-J1: D = D_(e_1, e_2), a derivation of the octonions acting on the four octonion blocks of A_5, satisfies Leibniz on
+  all 1024 basis pairs; at p the jet (D x0, D y0) has x1 y1 != 0 and extends to order 3 (it is tangent to the curve
+  exp(tD) applied to (x0, y0), which stays in the zero-product scheme).
+```
