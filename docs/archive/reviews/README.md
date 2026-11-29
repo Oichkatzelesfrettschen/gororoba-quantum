@@ -7,6 +7,8 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [a5-evidence-real-checkout-paths/review-record.md](a5-evidence-real-checkout-paths/review-record.md) | Advisor, hosted Codex and an opencode red team on the a5 kernel generator and rank-locus probes re-pointed at the workspace checkout (PR 1061): the lint scope, the probe import path, the missed make_kernel.py, the restored vb manifest and the arc scripts moved to PR 1064 |
+| [ascella-ci-check-split/review-record.md](ascella-ci-check-split/review-record.md) | opencode-go red team and the Advisor on the Ascella check split (PR 1066): the plan-path boundary, the pinned frozen successor and the caller sweep |
 | [2026-10-30-ascella-cz-tomography-case-review.md](2026-10-30-ascella-cz-tomography-case-review.md) | Adversarial review of the Ascella postselected CZ process tomography case at its first three commits: the nonlinear conditional estimand, the shot and clock time model, bootstrap coverage, seed pairing and the pooling rule |
 | [2026-10-30-belenos-suppression-law-case-review.md](2026-10-30-belenos-suppression-law-case-review.md) | Adversarial review of the Belenos three-photon suppression-law case at its first three commits: partial and repeated jobs, compile-error bias, the accepted-event floor, the timing model and the paired contrast |
 | [2026-11-06-ascella-cz-ensemble-final-review.md](2026-11-06-ascella-cz-ensemble-final-review.md) | Final three-reviewer review of the Ascella CZ compilation-ensemble design and its served-mesh record: surviving findings, their resolutions and the refuted billing finding |
