@@ -115,3 +115,132 @@ P-K1: (n, 0, 3n) and (2k, 0, 5k) in split coordinates (n = e'_1 + e'_3, k = e'_4
   with obstruction pencil rank 4, the VB type.
 ```
 Outcome (2026-11-29T02:37Z): P-K1 held: both points carry the VB label, nullity 12, four nonzero coordinates, and give rank 30 with pencil rank 4 at both partners.
+
+Pool row MATH-291 (ledger A5-712) asks what separates rank 26 from rank 28 among the 1344 non-proportional VB x VB
+two-term pairs. Three exploratory tallies ran at 2026-11-29T06:07Z to 06:08Z, before any prediction, and count as
+exploratory:
+
+- (1) The signs s, t, their product, i xor j, k xor l, the xor of all four indices and the high-bit pattern each mix
+  the two ranks. The common left annihilator dim(ker L_x n ker L_y) separates them: 6 at rank 26 and 4 at rank 28.
+  ker L_y = ker R_y at all 168 VB two-terms, so that dimension equals dim(ker L_x n ker R_y), which is 32 - rank dmu
+  by result 7. It restates the rank and adds no invariant.
+- (2) For x = e_i + s e_j and y = e_k + t e_l with i, k < 16, rank 26 holds exactly when bit 3 of i xor k is set,
+  16 pairs in each of the 84 cells (m, d) with m = (i xor j) & 15 and d = i xor k.
+- (3) In split coordinates a VB point is (alpha w, 0, beta w) with w null. Every VB two-term has alpha : beta = 0 or
+  infinity (84 each), that is, it lies on one sheet. Rank 28 holds exactly when x and y lie on the same sheet
+  (672 pairs), and rank 26 when they lie on opposite sheets (672).
+
+Prediction written 2026-11-29T06:09Z, before the retained run. The fences of 06:09Z and 06:14Z read P-M1 and P-M2,
+the labels of the mirror predictions above; the README and the ledger cite them as P-S1 and P-S2, and the fences
+keep the text as written:
+
+```text
+P-M1: (a) on the 1344 pairs, the sheet of each factor equals bit 3 of its low index, and rank dmu = 28 exactly when
+  the sheets agree. (b) For a VB two-term x, let x~ be the VB two-term on the other sheet with the same null
+  direction. Take x' = x + c x~ for c in {2, 3, -1, -2}, so alpha : beta is c or 1/c. Then x' lies in VB, and for
+  every VB two-term y with x y = x~ y = 0 and a null direction not proportional to that of x, (x', y) is a zero pair
+  with rank dmu = 26. (c) A known-bad candidate, the sign product s t, mixes the ranks under the same separation
+  test.
+```
+
+Outcome of the first retained run (2026-11-29T06:11Z): P-M1 (a) and (c) held, and P-M1 (b) was refuted. On the 1344
+pairs, the sheet of each factor is bit 3 of its low index. Rank is 28 on the 672 same-sheet pairs and 26 on the 672
+opposite-sheet pairs, while the sign product mixes the ranks. At the 10752 boosted pairs, c = 2, 3 and -2 give rank
+28 at every pair, and c = -1 gives 26 at 1344 pairs and 28 at 1344. An agreement of sheets is therefore not the
+general invariant.
+
+An exploratory breakdown followed at 06:12Z: rank against c in {1, -1, 2}, against the Gaussian unit b with
+split(x~) = b split(x) on the twin sheet, and against the sheet of y. The split coordinate of x' on the twin sheet is
+c b times that of x. Rank is 26 exactly when c b = +-1 (c = +-1 and b real) for either sheet of y, and 28 when c b is
++-i, +-2 or +-2i.
+
+Prediction written 2026-11-29T06:14Z, before the second retained run:
+
+```text
+P-M2: for x' = x + c x~ (c in {1, -1, 2, -2, 3, -3}) and x'' = 2 x + c x~ (c in {1, -1}, ratio c b / 2), with the
+  partners y of P-M1 (b), rank dmu = 26 exactly when the twin-sheet ratio of the boosted point is +-1, and 28 at every
+  other ratio (+-2, +-3, +-1/2, +-i, +-2i, +-3i, +-i/2).
+```
+
+Outcome (2026-11-29T06:14Z): P-M2 held. At the 21504 boosted pairs, rank is 26 at the 2688 pairs of ratio +-1 and 28
+at every pair of the fourteen other ratios, the new ratios +-3, -3i and +-1/2 among them.
+
+Pool row MATH-263 (ledger A5-705) asks where a generic 1-jet is obstructed at the class (12, 12) two-term pairs
+with rank dmu below 32. Extension of a fixed 1-jet to order k is a rank condition on its coefficients, so
+obstruction is a Zariski-open condition on the vector space ker dmu. One obstructed jet therefore shows that generic
+jets are obstructed, and it needs no random draw. A timing run at 06:17Z (one pair, p) gave 0.7 s and reproduced
+result 4. Prediction written 2026-11-29T06:17Z, before the retained run:
+
+```text
+P-N1: (a) at each of the 2352 ordered class (12, 12) two-term pairs with rank dmu < 32 (VB x VB of rank 24, 26 and
+  28; V x VB and VB x V of rank 28), every second-order obstruction form vanishes on ker dmu, so every 1-jet extends
+  to order 2. The fixed jet J = sum_k (k + 1) b_k over the rational basis b_k of ker dmu does not extend to order 3,
+  so the obstruction of a generic 1-jet sits exactly at order 3. (b) At p, some of the basis jets b_k extend to
+  order 3, so the obstructed jets do not fill ker dmu. On the line b_1 + s b_2 for integer s in [-10, 10], at most 3
+  values of s extend, as for a cubic hypersurface that does not contain the line.
+```
+
+Outcome (2026-11-29T06:21Z): P-N1 (a) is refuted except on one orbit pair, and P-N1 (b) is refuted on its line test.
+
+- At the 672 VB x VB pairs of rank 28, p among them, every form vanishes and J extends to order 2 but not to order 3.
+  The generic obstruction sits at order 3 there.
+- At the 672 VB x VB pairs of rank 26 the forms have ranks 4 and 12. At the 336 of rank 24 and the 672 V x VB and
+  VB x V pairs of rank 28 they have rank 8. J fails already at order 2, so a generic jet there has jump exactly 2.
+- The order-3 pairs are the same-sheet VB x VB pairs of A5-715.
+- At p, all 36 basis jets and every point of b_1 + s b_2, s in [-10, 10], extend to order 3. The line lies in the
+  locus of extending jets, so it cannot separate a hypersurface from a smaller locus.
+
+When every form vanishes, write (x2, y2) = (x2p, y2p) + (a, b), where (x2p, y2p) is a fixed solution of
+dmu(x2, y2) = -x1 y1 and (a, b) lies in ker dmu. Let pi be the projection onto coker dmu (dimension 4 at these
+pairs). The order-3 condition reads pi(x1 y2p + x2p y1) + A_j(a, b) = 0, with A_j(a, b) = pi(x1 b + a y1) linear in
+both j and (a, b). Prediction written 2026-11-29T06:22Z, before the run:
+
+```text
+P-N2: at each of the 672 VB x VB pairs of rank 28, A_j vanishes for every basis jet j, hence for every jet. The
+  order-3 obstruction is then the cubic map v(j) = pi(x1 y2p + x2p y1) from ker dmu to Q^4, independent of the choice
+  of (x2p, y2p). v vanishes on every basis jet, and its four coordinate cubics are linearly independent. The jets
+  that extend to order 3 then form the common zero set of four independent cubics, not one cubic hypersurface.
+```
+
+Outcome (2026-11-29T06:26Z): P-N2 held at all 672 same-sheet VB x VB pairs of rank 28. A_j vanishes, v vanishes on
+every basis jet, and the values of v at the 16 fixed jets have rank 4. At 588 pairs all 16 jets are obstructed, and
+at 84 pairs 14 of 16 are (a count of repeated rows; see the correction of 06:50Z). At p, v(j) = 0 exactly where lifts_to_order3 extends j.
+
+Correction (2026-11-29T06:36Z) to the reading of P-M2. The strata-regularity table defines the open VB orbit by
+(alpha n, beta n) with alpha^2 != beta^2, and alpha^2 = beta^2 is N_+ or N_-. The boosted points of ratio +-1 have
+left nullity 16 (all 336 of them), so they lie in N_+ or N_-, and their rank 26 belongs to that stratum. Every
+boosted point of nullity 12 gives rank 28. zero_product_jets.orbit_label tests the closure equations of VB, which
+N_+ and N_- also satisfy, and this hid the change of stratum. vb_sheet_rank.py now tallies the nullity with the
+ratio.
+
+Correction (2026-11-29T06:50Z) to the argument written before P-N1. Extension to order k is not in general a closed
+condition on the jet, because the matrix of the order-3 system depends on the jet. The record rests on two narrower
+facts. Extension to order 2 is the closed condition Q_lam(j) = 0, since dmu does not depend on j. Where A_j vanishes,
+extension to order 3 is the closed condition v(j) = 0. In both cases one obstructed jet covers generic jets. The
+first P-N2 run took its 16 combinations from 7 distinct coefficient rows, so "14 of 16" at 84 pairs counted
+repeats. order3_obstruction.py now requires 16 distinct rows; all 16 are obstructed at all 672 pairs and the value
+rank stays 4.
+
+Correction (2026-11-29T17:45Z) after the review of results 8 and 9 (codex, grok and a grok red team on one brief).
+The boosted section enumerated each twin pair in both orientations, so the 21504 and 18816 above count generated
+tuples, and the same point carried the ratio r in one orientation and 1/r in the other. vb_sheet_rank.py now builds
+each boosted point once with x on the u sheet. The old enumeration held 13440 distinct pairs up to scale, the v-sheet
+orientation reaching the ratios +-1/3 and +-i/3 as well; BOOSTS now carries (3, 1) and (3, -1), which give those
+ratios from the u orientation, so the record keeps all 13440: rank 28 at the 12096 pairs of the eighteen open-orbit
+ratios and 26 at the 1344 of ratio +-1, and the outcome of P-S2 stands. The reviewers also found rank 26
+at two zero pairs with both factors off their sheets in the open orbit, which refutes ledger A5-716 (section
+`off_sheet`). The sentence of P-N2 that the extending jets are not one cubic hypersurface does not follow from
+value rank 4; at p it follows from the greatest common divisor 1 of the four cubics, and the ideal they generate has
+dimension 8 and multiplicity 81 in the 12 variables they use (result 9).
+
+Pool row QPU-132 asks for a cross-check of the arc jumps against the gororoba-open binding `surreal_algebra_py`.
+Prediction written 2026-11-29T05:56Z in the docstring of `valuation_jump_crosscheck.py`, before its first run:
+
+```text
+P-L1: the binding's product equals cd_core on every basis pair at n = 4 and 5; on every arc the binding's
+  valuation_jump equals the jump from the product coefficients of zero_product_jets.mul; at a zero pair, constant and
+  annihilator arcs are infinite, a basis tangent has jump 1 or infinite, a kernel or pair jet has jump at least 2, and a
+  degree-3 truncated derivation flow at p has jump at least 4; a pair with nonzero product has jump 0.
+```
+Outcome (2026-11-29T05:57Z): P-L1 held: 256 and 1024 basis pairs equal, 823 arcs with 0 disagreements and 0 arcs
+outside the predicted ranges; 16 of the 21 derivation flows have jump exactly 4 and 5 are infinite.

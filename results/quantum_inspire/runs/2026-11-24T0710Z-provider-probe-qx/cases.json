@@ -1,0 +1,32 @@
+{
+ "schema": "qi-provider-probe-cases-v1",
+ "backend": "QXsinglenodesimulator",
+ "backend_type_id": 1,
+ "nqubits": 5,
+ "shots": 256,
+ "purpose": "Service and toolchain probe on the QX emulator: every gate name of the QX gate set (each followed later by its exact inverse, plus init, barrier, wait and reset), the Tuna-17 native gate set on five qubits, and an idle readout. Bit strings put qubit 0 at the rightmost character. A completed job with the expected outcome shows the account, the submission route and the remote toolchain working end to end.",
+ "approval": "owner 2026-11-24T06:58Z: \"Try a very tiny probe run to Qx and Ry for these with gatesmaxxing and a tiny run to tuna-17 as well to see what else is up\"",
+ "circuits": [
+  {
+   "file": "qx-gate-max.cq",
+   "sha256": "5951d396898bb7c2f08dfd26448762e9da65b9d32eb79c14b588ea03c8747200",
+   "expected": {
+    "00101": 1
+   }
+  },
+  {
+   "file": "qx-tuna-gates.cq",
+   "sha256": "b34fc29bb7ddefd2b02765c42d0b15cd20a73dc9a59b646fb3316629175953b2",
+   "expected": {
+    "00001": 1
+   }
+  },
+  {
+   "file": "qx-idle.cq",
+   "sha256": "e025ddaf4ac802a6b5926eea63389bef06b4b635e100f59ef42c19b669eb9acb",
+   "expected": {
+    "00000": 1
+   }
+  }
+ ]
+}

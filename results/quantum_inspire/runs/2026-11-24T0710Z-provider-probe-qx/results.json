@@ -1,0 +1,94 @@
+{
+ "schema": "qi-collection-v1",
+ "collected_utc": "2026-11-29T18:55:53+00:00",
+ "jobs": [
+  {
+   "file": "qx-gate-max.cq",
+   "job": {
+    "id": 1757903,
+    "created_on": "2026-11-24T07:08:39.931129Z",
+    "file_id": 1769052,
+    "algorithm_type": "quantum",
+    "status": "failed",
+    "batch_job_id": 965183,
+    "queued_at": "2026-11-24T07:08:47.248337Z",
+    "finished_at": "2026-11-24T07:08:47.360623Z",
+    "number_of_shots": 256,
+    "raw_data_enabled": true,
+    "session_id": "19b8b941-8ec3-494c-acc4-ba908016e1b0",
+    "trace_id": "64c8b0f7-d16c-4054-8e7d-75559333384e",
+    "message": "Compilation error:\nparsing error: Error at <unknown file name>:18:1..4: couldn't find instruction 'Z90', Error at <unknown file name>:21:1..5: couldn't find instruction 'mZ90', Error at <unknown file name>:25:1..2: couldn't find instruction 'U', Error at <unknown file name>:32:1..9: couldn't find instruction 'Hadamard', Error at <unknown file name>:33:1..9: couldn't find instruction 'Identity', Error at <unknown file name>:36:1..9: couldn't find instruction 'Identity', Error at <unknown file name>:37:1..9: couldn't find instruction 'Hadamard', Error at <unknown file name>:44:5..6: couldn't find instruction 'U', Error at <unknown file name>:48:1..4: couldn't find instruction 'Z90', Error at <unknown file name>:51:1..5: couldn't find instruction 'mZ90'",
+    "source": ""
+   },
+   "results": [],
+   "logs": "logs: unavailable (timeout)"
+  },
+  {
+   "file": "qx-tuna-gates.cq",
+   "job": {
+    "id": 1757904,
+    "created_on": "2026-11-24T07:08:40.597054Z",
+    "file_id": 1769053,
+    "algorithm_type": "quantum",
+    "status": "completed",
+    "batch_job_id": 965183,
+    "queued_at": "2026-11-24T07:08:47.410022Z",
+    "finished_at": "2026-11-24T07:08:47.618488Z",
+    "number_of_shots": 256,
+    "raw_data_enabled": true,
+    "session_id": "19b8b941-8ec3-494c-acc4-ba908016e1b0",
+    "trace_id": "",
+    "message": "",
+    "source": ""
+   },
+   "results": [
+    {
+     "id": 1717768,
+     "created_on": "2026-11-24T07:08:47.565624Z",
+     "job_id": 1757904,
+     "execution_time_in_seconds": 0.024754,
+     "shots_requested": 256,
+     "shots_done": 256,
+     "results": {
+      "00001": 256
+     }
+    }
+   ],
+   "logs": null
+  },
+  {
+   "file": "qx-idle.cq",
+   "job": {
+    "id": 1757905,
+    "created_on": "2026-11-24T07:08:41.459291Z",
+    "file_id": 1769054,
+    "algorithm_type": "quantum",
+    "status": "completed",
+    "batch_job_id": 965183,
+    "queued_at": "2026-11-24T07:08:47.031357Z",
+    "finished_at": "2026-11-24T07:08:47.200876Z",
+    "number_of_shots": 256,
+    "raw_data_enabled": true,
+    "session_id": "19b8b941-8ec3-494c-acc4-ba908016e1b0",
+    "trace_id": "",
+    "message": "",
+    "source": ""
+   },
+   "results": [
+    {
+     "id": 1717767,
+     "created_on": "2026-11-24T07:08:47.149691Z",
+     "job_id": 1757905,
+     "execution_time_in_seconds": 0.002938,
+     "shots_requested": 256,
+     "shots_done": 256,
+     "results": {
+      "00000": 256
+     }
+    }
+   ],
+   "logs": null
+  }
+ ],
+ "transactions": []
+}
