@@ -620,7 +620,9 @@ def build() -> dict[str, Any]:
     report["A4"]["pass"] = report["A4"]["zero_pairs"] == 336 and all(
         r["type_at_pair"][1] == 16 and r["type_at_generic_partner"][1] == 16 for r in report["A4"]["classes"]
     )
-    report["A5"]["pass"] = report["A5"]["zero_pairs"] == 5040
+    report["A5"]["pass"] = report["A5"]["zero_pairs"] == 5040 and [
+        (r["nullities"], r["type_at_pair"][1], r["type_at_generic_partner"][1]) for r in report["A5"]["classes"]
+    ] == [([4, 4], 32, 32), ([4, 12], 32, 32), ([8, 8], 32, 32), ([12, 4], 32, 32), ([12, 12], 28, 30)]
     report["nullity12"] = nullity12(rng)
     report["orbit_reps"] = orbit_reps(rng)
     report["point_p"] = point_p(rng)
@@ -632,7 +634,9 @@ def build() -> dict[str, Any]:
         report["all_pairs_A4"]["rank_dmu_by_class"] == {"4,4": [16]}
         and report["all_pairs_A4"]["coker_equals_common_kernel"]
     )
-    report["all_pairs_A5"]["pass"] = report["all_pairs_A5"]["coker_equals_common_kernel"]
+    report["all_pairs_A5"]["pass"] = report["all_pairs_A5"]["coker_equals_common_kernel"] and report["all_pairs_A5"][
+        "rank_dmu_by_class"
+    ] == {"12,12": [24, 26, 28, 32], "12,4": [32], "4,12": [32], "4,4": [32], "8,8": [32]}
     report["script_sha256"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     return report
 

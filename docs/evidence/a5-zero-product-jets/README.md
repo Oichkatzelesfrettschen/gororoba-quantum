@@ -89,9 +89,10 @@ residue map O -> R is a ring map, so `CayleyDickson.Tower.map_mul` of gororoba-m
 (`lean/GororobaMath/CayleyDickson/BaseChange.lean`) gives in(x') in(y') as the residue of x' y': the jump is positive
 exactly when in(x) in(y) = 0. For n <= 3 that never happens for nonzero residues
 (`CayleyDickson.Tower.mul_eq_zero_iff_of_le_three`), so the jump is identically 0 on the composition levels. Each
-statement of results 1 to 7 fixes a jet order and is first-order in the coefficients, so by Tarski's transfer
-principle it holds over every real-closed field, the surreal numbers included; surreal coefficients add no
-fixed-order statement. The jet obstructions of results 3 and 4 are the part of the valuation-jump picture that
+statement of results 1 to 7 is a rank or a solvability statement at fixed rational points, hence a first-order
+sentence, so by Tarski's transfer principle it holds over every real-closed field, the surreal numbers included;
+surreal coefficients add no statement of that kind. The generic statements of ledger rows A5-704 and A5-705
+quantify over dense open sets and generic jets and are not covered by this transfer as written. The jet obstructions of results 3 and 4 are the part of the valuation-jump picture that
 depends on the algebra.
 
 ## Relation to other records
