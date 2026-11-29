@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -12,6 +13,8 @@ pytest.importorskip("qiskit_ibm_runtime")
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import ibm_dd_compare as dd  # noqa: E402
 import ibm_resilience_local_check as rc  # noqa: E402
+
+import live_run  # noqa: E402
 
 
 def require(condition: bool, message: str) -> None:
@@ -52,11 +55,25 @@ def test_an_unfolded_affine_readout_biases_the_exponential_fit() -> None:
     require(abs(biased + 1.0) > 0.05, "a fixed readout channel moves the zero-noise value off the ideal")
 
 
-def test_report_separates_folding_fits_and_scheduled_duration() -> None:
-    name, target, props = dd.load_target("fake:fez")
-    report = rc.run_check(name, target, props, shots=200, seed_transpiler=None, seed_simulator=None)
+def require_report_fields(report: dict[str, Any]) -> None:
     require("qpu_cost_ratio" not in report, "the duration ratio carries its own name")
     require(report["repetition_delay_included"] is False, "the ratio omits the repetition delay")
     require("not folded" in report["folding"], "the report states that the readout stays unfolded")
     require("exponential" in report["fit_assumptions"], "the report states the fit assumptions")
     require(report["scheduled_duration_ratio"] > 3.0, "the ratio sums the three scheduled circuits")
+
+
+@pytest.mark.audit
+def test_report_separates_folding_fits_and_scheduled_duration() -> None:
+    name, target, props = dd.load_target("fake:fez")
+    require_report_fields(rc.run_check(name, target, props, shots=200, seed_transpiler=None, seed_simulator=None))
+
+
+def test_report_fields_with_an_ideal_simulator(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The report fields and the scheduled-duration ratio come from the compiled circuits and the Target, not from the
+    # noise model, whose construction over 156 qubits dominates the audit test above.
+    from qiskit_aer import AerSimulator
+
+    monkeypatch.setattr(live_run, "noise_simulator", lambda name, target, props: AerSimulator())
+    name, target, props = dd.load_target("fake:fez")
+    require_report_fields(rc.run_check(name, target, props, shots=200, seed_transpiler=None, seed_simulator=None))
