@@ -224,8 +224,10 @@ rank stays 4.
 Correction (2026-11-29T17:45Z) after the review of results 8 and 9 (codex, grok and a grok red team on one brief).
 The boosted section enumerated each twin pair in both orientations, so the 21504 and 18816 above count generated
 tuples, and the same point carried the ratio r in one orientation and 1/r in the other. vb_sheet_rank.py now builds
-each boosted point once with x on the u sheet: 10752 distinct pairs, rank 28 at the 9408 pairs of the fourteen
-open-orbit ratios and 26 at the 1344 of ratio +-1, so the outcome of P-S2 stands. The reviewers also found rank 26
+each boosted point once with x on the u sheet. The old enumeration held 13440 distinct pairs up to scale, the v-sheet
+orientation reaching the ratios +-1/3 and +-i/3 as well; BOOSTS now carries (3, 1) and (3, -1), which give those
+ratios from the u orientation, so the record keeps all 13440: rank 28 at the 12096 pairs of the eighteen open-orbit
+ratios and 26 at the 1344 of ratio +-1, and the outcome of P-S2 stands. The reviewers also found rank 26
 at two zero pairs with both factors off their sheets in the open orbit, which refutes ledger A5-716 (section
 `off_sheet`). The sentence of P-N2 that the extending jets are not one cubic hypersurface does not follow from
 value rank 4; at p it follows from the greatest common divisor 1 of the four cubics, and the ideal they generate has

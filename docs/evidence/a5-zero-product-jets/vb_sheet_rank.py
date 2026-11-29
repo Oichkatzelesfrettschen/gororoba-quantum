@@ -54,7 +54,7 @@ import zero_product_jets as zpj  # noqa: E402
 
 RESULT = HERE / "vb-sheet-rank.json"
 # (a, c): the boosted point a x + c x~.
-BOOSTS = ((1, 1), (1, -1), (1, 2), (1, -2), (1, 3), (1, -3), (2, 1), (2, -1))
+BOOSTS = ((1, 1), (1, -1), (1, 2), (1, -2), (1, 3), (1, -3), (2, 1), (2, -1), (3, 1), (3, -1))
 Key = tuple[int, int, int]
 Elem = tuple[Key, list[int]]
 

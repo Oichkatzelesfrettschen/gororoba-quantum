@@ -90,9 +90,9 @@ integers of [-50, 50] (`random.Random(56305)`, value 4 of the ANU QRNG draw
      32 - rank dmu.
    - Off the sheets the rule changes. Take x on the u sheet, its twin x~ on the v sheet with the same null
      direction, the boosted point a x + c x~ with ratio beta / alpha = c b / a (b the Gaussian unit relating the
-     twins), and a single-sheet partner y. Each boosted point counts once: 168 twin pairs, 1344 points, 10752
-     distinct pairs. Rank is 28 at all fourteen ratios in the open VB orbit (+-2, +-3, +-1/2, +-i, +-2i, +-3i,
-     +-i/2), 9408 pairs.
+     twins), and a single-sheet partner y. Each boosted point counts once: 168 twin pairs, 1680 points, 13440
+     distinct pairs. Rank is 28 at all eighteen ratios in the open VB orbit (+-2, +-3, +-1/2, +-1/3, +-i, +-2i,
+     +-3i, +-i/2, +-i/3), 12096 pairs.
    - Ratio +-1 is alpha^2 = beta^2, so the point lies in N_+ or N_-, of nullity 16. There rank is 26 (1344 pairs), a
      change of stratum rather than a VB x VB value (P-S1 (b) refuted, P-S2 held).
    - With both factors off their sheets the opposite-sheet rule fails. x = e_1 + e_9 + e_18 + e_26 with
@@ -137,9 +137,12 @@ residue map O -> R is a ring map, so `CayleyDickson.Tower.map_mul` of gororoba-m
 (`lean/GororobaMath/CayleyDickson/BaseChange.lean`) gives in(x') in(y') as the residue of x' y': the jump is positive
 exactly when in(x) in(y) = 0. For n <= 3 that never happens for nonzero residues
 (`CayleyDickson.Tower.mul_eq_zero_iff_of_le_three`), so the jump is identically 0 on the composition levels. Each
-statement of results 1 to 9 is a rank, solvability, divisibility or dimension statement at fixed rational points, hence a first-order
+rank or solvability statement of results 1 to 9 is a statement at fixed rational points, hence a first-order
 sentence, so by Tarski's transfer principle it holds over every real-closed field, the surreal numbers included;
-surreal coefficients add no statement of that kind. The generic statement of ledger row A5-704
+surreal coefficients add no statement of that kind. The greatest common divisor and the dimension of the cubics at
+p in result 9 are properties of polynomials with rational coefficients and are unchanged by extending the field;
+they describe the zero set over an algebraically closed field, and the real points of that cone, over the reals or
+any real-closed field, may have smaller dimension. The generic statement of ledger row A5-704
 quantifies over dense open sets of the annihilator and is not covered by this transfer as written. The jet obstructions of results 3 and 4 are the part of the valuation-jump picture that
 depends on the algebra.
 
