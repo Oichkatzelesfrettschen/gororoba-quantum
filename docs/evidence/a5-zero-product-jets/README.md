@@ -24,7 +24,8 @@ sum_(i + j = m) x_i y_j:
     c3 = dmu(x3, y3) + x1 y2 + x2 y1.
 
 - **Onto.** When rank dmu = 2^n, Z_n is smooth of dimension 2^n at (x0, y0) and every 1-jet in ker dmu extends to
-  every order, so every jump m >= 1 and the exact zero product both occur along arcs with that tangent.
+  every order, so along arcs with a fixed tangent in ker dmu every jump m >= 2 and the exact zero product
+  occur (c1 = 0 there, so jump 1 needs a tangent outside ker dmu).
 - **Second order.** A functional lam on coker dmu gives the form Q_lam(x1, y1) = lam(x1 y1) on ker dmu. A 1-jet with
   some Q_lam != 0 has c2 != 0 for every (x2, y2): every arc with that tangent has jump exactly 2.
 - **Third order.** With the 1-jet fixed, c2 = c3 = 0 is linear in (x2, y2, x3, y3), so extension to order 3 is one
@@ -53,7 +54,9 @@ integers of [-50, 50] (`random.Random(56305)`, value 4 of the ANU QRNG draw
 3. **The obstruction sits on VB** (`nullity12`, `orbit_reps`). Of the 252 two-term x0 with nullity L_x0 = 12, the
    168 in VB = V n B9 give rank dmu = 30 at each of four generic partners: coker dmu has dimension 2, the obstruction pencil it spans has basis forms of rank 4 and its generic member (coefficients 1 and 2) has rank 4; the
    56 in V and the 28 in V^a_+ and V^a_- give rank 32. At the twelve orbit representatives of the strata-regularity
-   record, none of them two-term elements, VB is the only orbit with an obstruction at its two generic partners; V,
+   record (four of them, VB, W8, V^a_+ and V^a_-, are themselves two-term elements) and at two VB points with four
+   nonzero coordinates, (n, 0, 3n) and (2k, 0, 5k), the VB points are the only ones with an obstruction at their two
+   generic partners; V,
    B9, V^a_+-, N_+-, W8, E8-bar, Iso and X_+- give rank 32. VB is where the two irreducible pieces V and B9 of R_12
    meet, and the strata-regularity record finds the normal link S^1 u S^3 at e_1 + e_18, one sphere per sheet.
 4. **A third-order obstruction at p** (`point_p`). At p = (e_1 + e_18, e_4 - e_23) rank dmu = 28 and all four

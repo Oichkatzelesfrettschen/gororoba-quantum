@@ -104,3 +104,13 @@ D x0 D y0 = 0 at p, so it is again a homogeneous control. Prediction written 202
 derivations D_(e_a, e_b), 1 <= a < b <= 7, at least one gives D x0 D y0 != 0 at p, and every one of the 21 jets
 extends to order 3.
 Outcome (2026-11-29T01:56Z): P-J2 held: 16 of the 21 derivations give D x0 D y0 != 0 at p, and all 21 jets extend.
+
+Hosted Codex review (2026-11-29T02:33Z) found that the VB, W8, V^a_+ and V^a_- representatives are themselves two-term
+elements (VB is -e_3 + e_17), so the R5 sentence "none is a two-term element" was wrong for those four. Prediction
+written 2026-11-29T02:35Z, before the run that adds two VB points with four nonzero coordinates:
+
+```text
+P-K1: (n, 0, 3n) and (2k, 0, 5k) in split coordinates (n = e'_1 + e'_3, k = e'_4 + e'_6, both null) lie in VB by the
+  closure equations, have left nullity 12 and four nonzero coordinates, and at two generic partners give rank 30
+  with obstruction pencil rank 4, the VB type.
+```

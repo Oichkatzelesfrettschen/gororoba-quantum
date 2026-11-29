@@ -302,6 +302,16 @@ def two_terms(n: int) -> list[tuple[tuple[int, int, int], Vec]]:
     return out
 
 
+def left_kernel(item: tuple[int, Vec]) -> list[list[Fraction]]:
+    n, x = item
+    return nullspace(left_matrix(n, x))
+
+
+def right_kernel(item: tuple[int, Vec]) -> list[list[Fraction]]:
+    n, y = item
+    return nullspace(right_matrix(n, y))
+
+
 def left_nullity(item: tuple[int, Vec]) -> int:
     n, x = item
     return (1 << n) - rank(left_matrix(n, x))
@@ -417,6 +427,8 @@ REPS: dict[str, tuple[dict[int, int], int, dict[int, int]]] = {
     "VB": ({1: 1, 3: 1}, 0, {}),
     "Vap": ({1: 1}, 0, {1: 1}),
     "Vam": ({1: 1}, 0, {1: -1}),
+    "VB_alt1": ({1: 1, 3: 1}, 0, {1: 3, 3: 3}),
+    "VB_alt2": ({4: 2, 6: 2}, 0, {4: 5, 6: 5}),
     "Np": ({1: 1, 3: 1}, 0, {1: 1, 3: 1}),
     "Nm": ({1: 1, 3: 1}, 0, {1: -1, 3: -1}),
 }
@@ -491,7 +503,7 @@ def classes(n: int, rng: random.Random) -> dict[str, Any]:
             groups.setdefault((nullities[k], rnull[m]), []).append((k, m))
     keys = sorted(groups)
     reps = [groups[key][0] for key in keys]
-    kernels = [nullspace(left_matrix(n, tt[k][1])) for k, _ in reps]
+    kernels = parallel.ordered_map(left_kernel, [(n, tt[k][1]) for k, _ in reps], min_items=1)
     generic = [combine(ker, draw(rng, len(ker)), 1 << n) for ker in kernels]
     at_pair = parallel.ordered_map(point_type, [(n, tt[k][1], tt[m][1]) for k, m in reps], min_items=1)
     at_generic = parallel.ordered_map(
@@ -520,7 +532,7 @@ def nullity12(rng: random.Random) -> dict[str, Any]:
     tt = two_terms(5)
     nullities = parallel.ordered_map(left_nullity, [(5, v) for _, v in tt])
     chosen = [k for k, nu in enumerate(nullities) if nu == 12]
-    kernels = [nullspace(left_matrix(5, tt[k][1])) for k in chosen]
+    kernels = parallel.ordered_map(left_kernel, [(5, tt[k][1]) for k in chosen])
     items = [
         (5, tt[k][1], combine(ker, draw(rng, len(ker)), 32))
         for k, ker in zip(chosen, kernels, strict=True)
@@ -545,7 +557,7 @@ def mirror(rng: random.Random) -> dict[str, Any]:
     tt = two_terms(5)
     nullities = parallel.ordered_map(left_nullity, [(5, v) for _, v in tt])
     chosen = [k for k, nu in enumerate(nullities) if nu == 12]
-    kernels = [nullspace(right_matrix(5, tt[k][1])) for k in chosen]
+    kernels = parallel.ordered_map(right_kernel, [(5, tt[k][1]) for k in chosen])
     require(all(len(ker) == 12 for ker in kernels), "mirror: a two-term with left nullity 12 has right nullity != 12")
     xs = [combine(ker, draw(rng, len(ker)), 32) for ker in kernels for _ in range(4)]
     items = [(5, x, tt[k][1]) for k, x in zip([k for k in chosen for _ in range(4)], xs, strict=True)]
@@ -567,7 +579,7 @@ def mirror(rng: random.Random) -> dict[str, Any]:
 def orbit_reps(rng: random.Random) -> dict[str, Any]:
     names = list(REPS)
     points = [y_from_split(*REPS[name]) for name in names]
-    kernels = [nullspace(left_matrix(5, p)) for p in points]
+    kernels = parallel.ordered_map(left_kernel, [(5, p) for p in points], min_items=1)
     items = [
         (5, p, combine(ker, draw(rng, len(ker)), 32)) for p, ker in zip(points, kernels, strict=True) for _ in range(2)
     ]
@@ -576,7 +588,10 @@ def orbit_reps(rng: random.Random) -> dict[str, Any]:
     for i, name in enumerate(names):
         out[name] = {"nullity_L": len(kernels[i]), "types": [type_key(t) for t in types[2 * i : 2 * i + 2]]}
     obstructed = sorted(name for name, r in out.items() if any(t[2] for t in r["types"]))
-    return {"representatives": out, "obstructed": obstructed, "pass": obstructed == ["VB"]}
+    labels = {name: orbit_label(points[i]) for i, name in enumerate(names) if name.startswith("VB")}
+    support = {name: sum(1 for c in points[i] if c) for i, name in enumerate(names)}
+    ok = obstructed == ["VB", "VB_alt1", "VB_alt2"] and all(v == "VB" for v in labels.values())
+    return {"representatives": out, "obstructed": obstructed, "vb_labels": labels, "support_size": support, "pass": ok}
 
 
 def point_p(rng: random.Random, drop_quadratic: bool = False, drop_cross: bool = False) -> dict[str, Any]:
