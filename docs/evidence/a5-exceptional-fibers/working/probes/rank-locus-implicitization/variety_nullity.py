@@ -1,7 +1,8 @@
 """Exact nullity of L_y at Q(i)-rational points of V = {z'' = lam z', z.z = 0}, z = p + i q, p0 = q0 = 0."""
 import random, sys
+from pathlib import Path
 from fractions import Fraction as F
-sys.path.insert(0, "~/Projects/IBMQuantum/scripts")
+sys.path.insert(0, str(Path(__file__).resolve().parents[6] / "scripts"))
 import flint
 import rank_locus_padic_lift as L
 
