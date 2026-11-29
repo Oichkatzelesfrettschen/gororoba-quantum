@@ -4391,7 +4391,10 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/ascella_transition_ci_check.py --matched-check results/quandela/runs/2026-10-29T093948Z-qpu_ascella-transition-matched-mesh-day-repeat",
       "name": "core-ascella-day-repeat-matched-replay",
-      "seconds": 3.5
+      "seconds": 3.5,
+      "replays": [
+        "results/quandela/runs/2026-10-29T093948Z-qpu_ascella-transition-matched-mesh-day-repeat/day-repeat-analysis.json"
+      ]
     },
     {
       "suite": "core",

@@ -29,7 +29,8 @@ holds a plan for a repeat that would execute to the current producer digests; it
 Gate `core-ascella-day-repeat-matched-replay` runs that replay on demand. Its floats reproduce under the pinned gates-lane
 interpreter and in the runner image, and differ in the last bits under an off-pin interpreter or on an arm CPU (issue
 #1065). The analysis records the sha256 of the scripts that wrote it, so a rewrite under later sources changes those
-fields, and the record stays outside the runner-image ledger, whose binding admits only bytes the image rewrites.
+fields; the gate declares the record under `replays`, and the runner-image ledger lists it under `exempt` with that
+reason, since its binding admits only bytes the image rewrites.
 The repeat's [findings](../evidence/ascella-transition-day-repeat-ci/findings.md) compare all five
 matched meshes 33.38 hours after the baseline. The [transport-source successor](../evidence/ascella-transition-day-repeat-reviewed-transport/README.md)
 binds the provider wrapper and local launcher; the original cases retain their bytes and timing windows.
