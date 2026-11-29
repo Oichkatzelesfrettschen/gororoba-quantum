@@ -255,22 +255,23 @@ def from_terms(terms: Sequence[int]) -> list[int]:
     return v
 
 
+def off_sheet_row(item: tuple[Sequence[int], Sequence[int]]) -> dict[str, Any]:
+    xt, yt = item
+    x, y = from_terms(xt), from_terms(yt)
+    zpj.require(zpj.is_zero(zpj.mul(5, x, y)), "off_sheet: not a zero pair")
+    return {
+        "x": list(xt),
+        "y": list(yt),
+        "sheets": [sheet(x), sheet(y)],
+        "orbit_labels": [zpj.orbit_label(x), zpj.orbit_label(y)],
+        "left_nullities": [zpj.left_nullity((5, as_vec(x))), zpj.left_nullity((5, as_vec(y)))],
+        "proportional": proportional(x, y),
+        "rank_dmu": rank_at((x, y)),
+    }
+
+
 def off_sheet_section() -> dict[str, Any]:
-    rows = []
-    for xt, yt in OFF_SHEET:
-        x, y = from_terms(xt), from_terms(yt)
-        zpj.require(zpj.is_zero(zpj.mul(5, x, y)), "off_sheet: not a zero pair")
-        rows.append(
-            {
-                "x": list(xt),
-                "y": list(yt),
-                "sheets": [sheet(x), sheet(y)],
-                "orbit_labels": [zpj.orbit_label(x), zpj.orbit_label(y)],
-                "left_nullities": [zpj.left_nullity((5, as_vec(x))), zpj.left_nullity((5, as_vec(y)))],
-                "proportional": proportional(x, y),
-                "rank_dmu": rank_at((x, y)),
-            }
-        )
+    rows = zpj.parallel.ordered_map(off_sheet_row, list(OFF_SHEET), min_items=1)
     open_pairs = all(r["sheets"] == ["boosted", "boosted"] and r["left_nullities"] == [12, 12] for r in rows)
     return {
         "rows": rows,

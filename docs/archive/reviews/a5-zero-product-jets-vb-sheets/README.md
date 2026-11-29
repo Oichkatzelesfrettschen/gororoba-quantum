@@ -66,3 +66,19 @@ team, with codex and agy Hydrogen as the red team only if grok's failed; grok's 
     structure of the cubics (codex, grok); one orbit of the 672 cubic maps (codex); the rank-26 form-rank multiset
     (grok); proportional rank-24 pairs on opposite sheets (red team). The A5-718 costing of both reviewers (an
     unmeasured Groebner step) stands as the row's next step.
+
+## Hosted Codex round and its parallel.py fix
+
+The hosted Codex review raised one P1 thread. It found a CPU-bound construction loop over independent items that ran serially, against the parallel.py rule of AGENTS.md. The partner search of each VB element, the twin and boost construction of each u-sheet element, and the off-sheet rows now map through the pool, in element order.
+
+Local review of the fix: `codex` on gpt-daybreak-blue-latest at low effort, with MCP servers off, and agy on gemini-4-neon-low as red team. Both read one brief, read-only, and `git status` was clean after the runs. Both found the same defect in PR 1071. The nested `ordered_map` inside a pool worker ran serially, because `parallel.py` gives each worker one slot. The fix maps the 21 derivation flows from the parent process. agy also named the three-item serial loop in `off_sheet_section` of PR 1072, which now maps through the pool too. Both reviewers judged the shared `vb` list in each item not worth changing, because pickle memoizes it once per chunk. Neither reviewer found any other defect.
+
+Validation on the compute workstation (iqm-pin interpreter; PR 1071 used the binding built from gororoba-open 86af6ba6d):
+- `--out` gave a record that differs from its predecessor only in `script_sha256`.
+- `--self-test` rejected 3 of 3 mutants.
+- `--check` found the bytes equal.
+- ruff format, ruff check and mypy were clean.
+
+Before the push, `--check` and `--self-test` ran on the committed heads, checked out clean on the workstation with no `--out`. Both records gave bytes equal with exit 0, and the self-tests rejected 3 of 3 mutants.
+
+The Advisor reviewed last. It found that the first verification ran `--check` only after `--out`, so the check compared bytes the same run had just written. The clean check-only run above answers that finding. The brief lives in the session's ignored `docs/local/briefs/2026-11-29-parallel-threads/`, and its text is quoted in the findings above.
