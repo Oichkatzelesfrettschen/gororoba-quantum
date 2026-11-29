@@ -101,20 +101,20 @@ x^2 - 2 re(x) x + B(x, x) = 0.
 ## Machine proofs
 
 gororoba-math `lean/GororobaMath/CayleyDickson/ScalarMutation.lean` (sha256
-`7539050c357e848f6cea1841e9d70f7e361cae7d0301a4897a82e7ce6251033c` at commit
-`04a9584ce3c0dcceb9d10c613309c962b35b6f2a`, pull request 160) proves the identities behind statements 1 to 4 at every
+`04d414bb707ef9659484031aba3765bce931ff7a2d8713cd5da74420016658df` at commit
+`ff5c5bc1114ecb3813b2558c57b9a103f5262a14`, the merge of pull request 160) proves the identities behind statements 1 to 4 at every
 level k of the tower, with `Tower.mutMul t x y = (1 + t) • (x * y) + (1 - t) • (y * x)`, twice the product above:
 statements 1, 2 and 4 as stated, and statement 3 as the entrywise compression identity, from which the commutant and
-Lie-closure consequences follow by linear algebra. Its build is warning-free (Lean 4.35.0) and `sh ci/check.sh` passes
-at that commit, the kernel replay of 104 modules included. Later commits of the pull request add only its review record
-and leave the file's digest unchanged; the citation moves to the merge commit once the pull request lands.
+Lie-closure consequences follow by linear algebra. Its build is warning-free (Lean 4.35.0), `sh ci/check.sh` passes
+on the pull request's last code commit, the kernel replay of 104 modules included, and the `lean` and `rocq` runs of
+`main` at the merge commit are green.
 
 | Statement | Lean theorem | Hypotheses |
 | --- | --- | --- |
 | 1 | `Tower.mutMul_eq_zero_iff` (left kernels; the right kernels are the same theorem with the factors exchanged) | ordered domain (the integers included), t != 0 |
 | 2 | `Tower.mutMul_eq_zero_iff_mul_scaleRe_inv`, with `Tower.scaleRe s` the scaling D_s | field, 2 != 0, t != 0, x pure |
 | 3 | `Tower.dot_mutMul_of_re_eq_zero`: B(v, w *_t z) = t B(v, w z) for pure v, w, z | every commutative ring with the identity as star |
-| 4 | `Tower.exists_mutMul_equiv_iff` (B_s and B_t are isomorphic exactly when s^2 = t^2, through the identity or `Tower.conjEquiv`), `Tower.sq_eq_sq_of_mutMul_equiv` (its necessity half), `Tower.star_mutMul` (conjugation reverses t), `Tower.sum_dot_mutMul_e_self` (the Gram trace (2 + (2^k - 2) t^2) B(u, u) of a pure u, 2 + 30 t^2 at k = 5 for a unit) | field with 2 != 0 and 2^k - 2 != 0, k >= 2, for the isomorphism theorem (F_p included when p divides neither 2 nor 2^k - 2); the traces over every commutative ring |
+| 4 | `Tower.exists_mutMul_equiv_iff` (B_s and B_t are isomorphic exactly when s^2 = t^2, through the identity or `Tower.conjEquiv`), `Tower.sq_eq_sq_of_mutMul_equiv` (its necessity half), `Tower.star_mutMul` (conjugation reverses t), `Tower.sum_dot_mutMul_e_self` (the Gram trace (2 + (2^k - 2) t^2) B(u, u) of a pure u, 2 + 30 t^2 at k = 5 for a unit) | commutative domain with 2 != 0 and 2^k - 2 != 0, k >= 2, for the isomorphism theorems (the integers and F_p included when p divides neither 2 nor 2^k - 2); the traces over every commutative ring |
 
 The Lean statements are general; this record holds their level-5 instances and the computations the proofs do not
 cover: the unit Gram spectra, the commutant dimensions, the complex instances over Q(i) and the kernels modulo p.
