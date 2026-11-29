@@ -63,12 +63,19 @@ selection_trace of the three records holds only the capability and routing admis
 rejected placements above are the model's. Validation (--check): exclusion sets equal the records, floor candidate
 counts equal the records (18, 49, 30), placed counts are 4, 8 and 3, every placed score and every region's esp,
 coherence and duration equal the records, and the per-PUB duration bound (hence the charge of 11.37, 12.23 and 12.74
-s) equals the records' to one dt. The three runs are the sample; the model had no free parameter.
+s) equals the records' to one dt (the isolated reference runs on replica 0 alone, so its duration is that region's).
+The three runs are the sample; the model had no free parameter.
 
-The case's 15 regions are a geometric tile count. With guard 1 the exact maximum of disjoint, guard-separated
-embeddings (0-1 program, floor 0) is 11 (fez), 13 (kingston) and 13 (marrakesh) for the retained pattern, so the
-admission minimum of 14 regions in scripts/pathion_kernel_map_orientation_check.py is unreachable on all three devices
-whatever the calibration. Lifting the operator exclusions gains at most one region (kingston 8 to 9).
+The case's 15 regions are a geometric tile count. With guard 1 and the exclusions of the three dry-run calibrations
+(health exclusions plus the operator list), the exact maximum of disjoint, guard-separated embeddings (0-1 program,
+floor 0) is 11 (fez), 13 (kingston) and 13 (marrakesh) for the retained pattern, so the admission minimum of 14
+regions in scripts/pathion_kernel_map_orientation_check.py is unreachable on those three sampled calibrations. The
+bound belongs to the sampled exclusions, not to the topology: with every qubit and coupler admitted the same 0-1
+program gives 16 (fez), 16 (kingston) and 19 (marrakesh) embeddings, so a calibration that excludes fewer qubits and
+couplers can reach 14 (enumeration of M.max_packing over all embeddings with no exclusions, measured once and not
+retained in results.json; an external review reports 15, 15 and 19, which agrees on the conclusion and on marrakesh
+and differs by one on fez and kingston). The operator exclusions leave the maxima unchanged (11, 13, 13 with health
+exclusions alone); lifting them gains at most one placed region (kingston 8 to 9).
 
 ## 2. Circuits
 
@@ -223,7 +230,8 @@ the merged optimum (maximum 1.03).
 
 - Pin: the merged optimum needs the tile shape and assignment held through placement; run a dry run with --pin-layout on
   each backend before any approval, because the retained path leaves the layout to Sabre (marrakesh drew a worse shape).
-- Admission: MIN_REGIONS 14 cannot be met; a minimum near 8 (kingston) or 11 (floor 0.5, merged) follows from section 3.
+- Admission: MIN_REGIONS 14 cannot be met under the sampled calibration exclusions (section 1); a minimum near 8
+  (kingston) or 11 (floor 0.5, merged) follows from section 3.
 - Records: the three results/live/archives/*.qpy files are the isa.qpy of the three dry runs (each record's
   isa.qpy.sha256 names its file); orientation_collect.py reads them to build patterns.json, and the offline check
   does not.
