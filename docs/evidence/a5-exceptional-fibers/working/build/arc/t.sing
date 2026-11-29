@@ -1,3 +1,3 @@
-< "~/Projects/gororoba-workspace/gororoba-quantum/docs/local/a5-failed-runs/build/logs/part-b/hdr/vb.sing";
+< "~/Projects/IBMQuantum/docs/local/a5-failed-runs/build/logs/part-b/hdr/vb.sing";
 size(J); size(G); basering;
 quit;

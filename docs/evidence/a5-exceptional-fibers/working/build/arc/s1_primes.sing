@@ -1,5 +1,5 @@
 LIB "primdec.lib";
-ring Y=32009,(y(1..10)),dp; execute("ideal K="+read(system("getenv","HOME")+"/Projects/gororoba-workspace/gororoba-quantum/docs/local/a5-failed-runs/runs/e8vb_a2/k2.rel")+";");
+ring Y=32009,(y(1..10)),dp; execute("ideal K="+read("~/Projects/IBMQuantum/docs/local/a5-failed-runs/runs/e8vb_a2/k2.rel")+";");
 ideal rK=std(radical(K));
 list P=minAssChar(rK); int c;
 for(c=1;c<=size(P);c++){ideal q=std(P[c]); "RESULT prime",c,dim(q)-1,mult(q),size(q);
