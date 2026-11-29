@@ -35,5 +35,6 @@ therefore differ from the values below, and their derived counts read 15/16 of e
 
 Rules 1, 3, 4, 5 and 6 pass on every device. Rule 2 passes on ibm_marrakesh and ibm_kingston; on ibm_fez the complex
 aligned patterns read 0.004 below the real ones, outside the replica interval, which the rule records as a
-phase-dependent device error. It leaves every pattern far from the 3/8 threshold (lowest aligned pattern 0.4657), so
+phase-dependent device error. It is one of six complex-against-real intervals (two classes on three devices), the only
+one that excludes zero. It leaves every pattern far from the 3/8 threshold (lowest aligned pattern 0.4657), so
 the classification of rule 1, and every derived count, is unaffected.
