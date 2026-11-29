@@ -177,3 +177,25 @@ P-N1: (a) at each of the 2352 ordered class (12, 12) two-term pairs with rank dm
   order 3, so the obstructed jets do not fill ker dmu. On the line b_1 + s b_2 for integer s in [-10, 10], at most 3
   values of s extend, as for a cubic hypersurface that does not contain the line.
 ```
+
+Outcome (2026-11-29T06:21Z): P-N1 (a) is refuted except on one orbit pair, and P-N1 (b) is refuted on its line test.
+
+- At the 672 VB x VB pairs of rank 28, p among them, every form vanishes and J extends to order 2 but not to order 3.
+  The generic obstruction sits at order 3 there.
+- At the 672 VB x VB pairs of rank 26 the forms have ranks 4 and 12. At the 336 of rank 24 and the 672 V x VB and
+  VB x V pairs of rank 28 they have rank 8. J fails already at order 2, so a generic jet there has jump exactly 2.
+- The order-3 pairs are the same-sheet VB x VB pairs of A5-715.
+- At p, all 36 basis jets and every point of b_1 + s b_2, s in [-10, 10], extend to order 3. The line lies in the
+  locus of extending jets, so it cannot separate a hypersurface from a smaller locus.
+
+When every form vanishes, write (x2, y2) = (x2p, y2p) + (a, b), where (x2p, y2p) is a fixed solution of
+dmu(x2, y2) = -x1 y1 and (a, b) lies in ker dmu. Let pi be the projection onto coker dmu (dimension 4 at these
+pairs). The order-3 condition reads pi(x1 y2p + x2p y1) + A_j(a, b) = 0, with A_j(a, b) = pi(x1 b + a y1) linear in
+both j and (a, b). Prediction written 2026-11-29T06:22Z, before the run:
+
+```text
+P-N2: at each of the 672 VB x VB pairs of rank 28, A_j vanishes for every basis jet j, hence for every jet. The
+  order-3 obstruction is then the cubic map v(j) = pi(x1 y2p + x2p y1) from ker dmu to Q^4, independent of the choice
+  of (x2p, y2p). v vanishes on every basis jet, and its four coordinate cubics are linearly independent. The jets
+  that extend to order 3 then form the common zero set of four independent cubics, not one cubic hypersurface.
+```
