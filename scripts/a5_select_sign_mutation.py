@@ -422,6 +422,13 @@ def member_item(job: tuple[str, dict[str, Any], list[float], Table]) -> dict[str
     base = closed_law(spec, a5, a5)
     out: dict[str, Any] = {"ideal_reproduced": deviation(base, ideal) <= IDEAL_TOLERANCE}
     out["bt_design_equal"] = [closed_law(spec, b_table(t), b_table(t)) == base for t in TS]
+    if spec["variant"] == "xor":
+        _, outputs = labels(spec)
+        expected = sorted({i, j} & set(outputs))
+        out["bt_design_xor_changed"] = [
+            changed_labels(spec, closed_law(spec, b_table(t), b_table(t)), base) == expected for t in TS if t < 0
+        ]
+        out["bt_design_xor_moves"] = bool(expected)
     if spec["variant"] in ("plain", "flip"):
         inputs, outputs = labels(spec)
         expected = sorted({i, j} & set(outputs))
@@ -459,6 +466,12 @@ def law_comparison(a5: Table) -> dict[str, Any]:
         out[key] |= {
             "ideal_reproduced": sum(r["ideal_reproduced"] for r in rows),
             "bt_design_equal_all_t": sum(all(r["bt_design_equal"]) for r in rows),
+            "bt_design_equal_positive_t": sum(
+                all(e for e, t in zip(r["bt_design_equal"], TS, strict=True) if t > 0) for r in rows
+            ),
+            "cocycle_free_members": sum("bt_design_xor_changed" in r for r in rows),
+            "cocycle_free_moved_at_negative_t": sum(r.get("bt_design_xor_moves", False) for r in rows),
+            "cocycle_free_changed_in_i_j": sum(all(r.get("bt_design_xor_changed", [False])) for r in rows),
             "signed_members": sum("select_only_changed_as_predicted" in r for r in rows),
             "select_only_changed_as_predicted": sum(
                 all(r.get("select_only_changed_as_predicted", [False])) for r in rows
@@ -647,7 +660,12 @@ def validate(result: dict[str, Any]) -> None:
     for key, row in laws.items():
         n = row["members"]
         require(n > 0 and row["ideal_reproduced"] == n, f"P7: {key} reproduces {row['ideal_reproduced']} of {n}")
-        require(row["bt_design_equal_all_t"] == n, f"P8: {key}")
+        # P8 as predicted fails on the cocycle-free controls at t < 0 (predictions.md, "Deviation"): the record keeps
+        # the measured pattern, every other member equal at every t and those controls moved in the bins i and j.
+        xor, moved = row["cocycle_free_members"], row["cocycle_free_moved_at_negative_t"]
+        require(row["bt_design_equal_positive_t"] == n, f"P8: {key} at t > 0")
+        require(row["bt_design_equal_all_t"] == n - moved and 0 < moved <= xor, f"P8: {key} at t < 0")
+        require(row["cocycle_free_changed_in_i_j"] == xor, f"P8 deviation: {key} bins")
         signed = row["signed_members"]
         require(signed > 0 and row["select_only_changed_as_predicted"] == signed, f"P9a: {key}")
         require(row["one_flip_mutant_departs"] == signed, f"P9b: {key}")
