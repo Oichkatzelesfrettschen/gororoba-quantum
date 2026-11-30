@@ -17,3 +17,7 @@ The [brief](brief.txt) bounds the input and the [Hydrogen report](hydrogen.txt) 
 The final local checks on the corrected sources include 78 ideal-circuit cases, the exact coefficient and
 stabilizer replay, routing replay, pinned type and lint tools, plan validation and the claim registry check.
 Experimental power, practical device cost, extension across orbits and literature priority remain open.
+
+Hosted Codex reviews `06471c977e2fb69cff479137656139450d4c971d`. Its single finding identifies three independent
+symbolic kernel calculations executed serially. The replay dispatches them with `ordered_map`, preserves projector
+order in the trace, and reproduces the same certificate bytes with one and two workers.

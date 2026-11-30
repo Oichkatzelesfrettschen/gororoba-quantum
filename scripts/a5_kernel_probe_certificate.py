@@ -196,9 +196,14 @@ def sign_degrees(bits: int) -> dict[str, Any]:
     return {"bits": bits, "fixed_imaginary_row_degrees": degrees, "joint_degree": max(m.bit_count() for m in joint)}
 
 
+def complex_kernel(pair: tuple[int, int]) -> sp.Matrix:
+    a, b = pair
+    return projector(left({a: 1, b: sp.I}))
+
+
 def certificate() -> dict[str, Any]:
     rows = ordered_map(mixture, list(REPRESENTATIVES), min_items=1)
-    projectors = [projector(left({a: 1, b: sp.I})) for a, b in ((1, 26), (3, 26), (1, 3))]
+    projectors = ordered_map(complex_kernel, [(1, 26), (3, 26), (1, 3)], min_items=1)
     p, q, r = projectors
     direct, reverse = (p * q * r).trace(), (p * r * q).trace()
     require(reverse == sp.conjugate(direct) and direct == (5 + 5 * sp.I) / 2, "ordered trace")
