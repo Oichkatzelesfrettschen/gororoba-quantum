@@ -52,3 +52,37 @@ three subtracted estimates share the one null reading, so they are correlated, a
 common shift. Hypothesis: the s124 displacement on set a8782702 and the common upward shift here have different mechanisms; s124
 exceeds the other two strata on both sets before subtraction (+0.41 here against +0.36 and -0.02). The next discriminating
 reading is a second star on one set, which separates the patch from the encoding.
+
+## Corrections after the local review (codex and grok, 2026-11-30)
+
+The measured result stands: `analysis.json` recomputes byte for byte from the raw files (codex), and every control holds.
+The case text above and in CASE.md overstated four things.
+
+- **The calibration set is not the only variable.** `rank_stars` picked the first run's four qubits, but `build_operand` ranks
+  logical layouts by the predicted visibility on the live set. It re-chose the layouts of s016 ([3, 2] to [1, 2]), s412
+  ([2, 3, 0, 1] to [2, 0, 3, 1]) and the s808 null ([2, 3, 1] to [2, 1, 0]), each by a predicted margin under 0.005. Their
+  64 circuit files differ from the first run. Only the 16 s124 circuits are byte-identical, so s124 alone compares one
+  circuit across two sets. The run is a calibration-adaptive rebuild on the same star, and the null's shift from +0.016 to
+  -0.048 mixes a set change with a layout change.
+- **The s124 rule was stated before the run and bound by no digest.** CASE.md was written at 19:11 UTC, before the 21:20 UTC
+  submission, but it entered git at 21:24 UTC. The digest-bound `cases.json` and `prediction.json` carry only the original
+  rule. The s124 reading is therefore a stated threshold applied after the run, not a repository-proved preregistration.
+  A future case binds such a rule inside `prediction.json`.
+- **The star is centred on QB8.** `rank_stars` puts the centre at index 2 of the patch (QB13, QB3, QB8, QB9). CASE.md, like
+  the parent case, says QB9.
+- **The mutation falsifier** fails whenever the s412 plain mutation does not read below zero by at least five standard
+  errors (`a5_complex_kernel_decision.py`), not only when it reads non-negative. The reading here is 45.7 below.
+
+Two numbers are sharpened:
+
+- Before subtraction, s124 sits 2.95 standard errors above 4, not 3.0.
+- After the common null cancels, s124 exceeds s412's excess by 0.046 +- 0.195. No s124-specific excess is separated from
+  the common shift.
+
+Split by halves of the job, the subtracted s124 reads 2.97 and 3.77 standard errors (grok). The s016-cplx half-to-half z is
+3.52, which is not one of the four controls.
+
+The byte check: `iqm_complex_kernel_replicate.py check` matches under ALIENWARE `~/venvs/iqm-pin` (qiskit 2.6.2, aer 0.18.2,
+numpy 2.5.4), and so does the parent case's check under `~/venvs/gq-max`. Both reviewers saw s124-real-plus-00 differ under
+the build host's `ci-py3.14.7`, and the parent case fails there the same way. That host dependence belongs to the parent
+builder and is not new here.
