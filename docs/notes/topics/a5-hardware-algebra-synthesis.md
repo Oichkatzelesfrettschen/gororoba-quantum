@@ -238,10 +238,10 @@ cited record or recomputed.
   against 0.888 to 0.973 on the other placements; no qubit of it is among the drain case's excluded placements. The
   loss follows those qubits (inference, moderate confidence).
 
-- Contact order (A5-219): the matrix orders are 1 (W8 -> N-) and 2 (E8-bar -> VB) in the singular values. An
-  amplitude-like observable inherits those orders, and a probability-like one (a squared amplitude) shows 2 and 4.
-  This turns A5-219's hypothesis into a forward-model prediction per observable, testable on the local block simulator
-  before any hardware scan.
+- The matrix orders of A5-219 are 1 (W8 -> N-) and 2 (E8-bar -> VB) in the opening singular values.
+  The fixed boundary inputs on the two witness blocks both give order 2 in selector-zero probability.
+  First-order input correction exposes order 4 on E8-bar -> VB. The exact coefficients and the circuit observable
+  appear in the [annihilator geometry program](../../design/annihilator-geometry-program.md#contact-order-and-state-preparation).
 
 **Algebra: what the three PRs move.**
 - PR #790 certifies h_5 = 952 for E8-bar -> N- at both primes (A5-183, A5-220). Rows A5-100 and A5-009 are reconciled
@@ -350,10 +350,11 @@ while no boost acts covariantly on L_y (615), so a Lorentz reading of the slice 
 3. A branch-count variant of the ladder for same-dimension components (W8 degree 30, E8-bar -> VB degree 3), with the
    X and E8-bar arc certificates as controls.
 4. A hardware arc-probe case on the four-term lines of rows 208 and 209, one with the doubling N+ end. Its first
-   steps are an observable-specific noisy forward model of the contrast against b, and a check of which instrument
-   encodes a weighted four-term operand. IBM's coset-block sign circuits encode coefficients +-1 only; Ascella's mesh
-   sets real coefficients. It would then scan b toward the boundary and fit the contrast's order (1 against 2). A written case and owner approval are required. Its value is an attachment invariant measured on hardware,
-   with the algebraic order as the exact prediction.
+   step is an observable-specific noisy forward model of contrast against b. The retained IBM sign circuits encode
+   unit-magnitude coefficients and Ascella's mesh sets real coefficients. The four-qubit weighted block sets b
+   continuously with a selector rotation. The candidate measurement compares the corrected and fixed inputs against
+   the [two predicted survival laws](../../design/annihilator-geometry-program.md#contact-order-and-state-preparation).
+   A written case and owner approval precede a hardware scan.
 5. Close the running acquisitions:
    - the Tuna-17 6-CZ null-block case ran (PR #789) and its preregistered rule read unresolved_batch, so row 186 stays
      a hypothesis; a rerun needs the q11 guard below. Its design separates dropout from the bounded over-rotation, with a
