@@ -604,6 +604,12 @@ def main() -> int:
         return 0
     columns = len(read_script()["headers"])
     start = time.perf_counter()
+    try:
+        read_records(UNIT.read_text(encoding="utf-8"), "unit")
+    except (CertificateError, ValueError) as error:
+        print("PROBLEM unit:", error, file=sys.stderr)
+        print("check_column: FAIL")
+        return 1
     problems = [p for found in ordered_map(unit_item, [0], min_items=2) for p in found]
     problems += [p for found in ordered_map(check_item, list(range(columns)), min_items=2) for p in found]
     chunks = [list(range(start, 127, 8)) for start in range(1, 9)]
