@@ -136,12 +136,12 @@ MACHINE_GPUS = {"NvidiaTeslaT4": 2}
 # A CPU or TPU host has no NVIDIA GPU, and the cu11 wheel ships cp313 only,
 # so those kernels take the CPU build of the same Aer release.
 CPU_KERNEL_PINS = ("qiskit==2.6.1", "qiskit-aer==0.18.2", "qiskit-ibm-runtime==0.51.0")
-# Usage guides every bundle carries, so an agent or author inside a kernel
-# reads the same package manuals, workflow and substrate notes as the host:
-# every tracked file under each directory except the captured upstream
-# references, which are hash-pinned copies of pages the kernel never reads
-# and which alone exceed half of KERNEL_SOURCE_LIMIT, and the wheel build
-# recipes, which run on the build host or in their own kernel.
+# Usage guides a smoke kernel carries, so an agent probing a kernel reads the
+# host's package manuals, workflow and substrate notes; an entry kernel carries
+# its import closure alone, which with the guides packs above the limit. Every
+# tracked file under each directory except the captured upstream references,
+# hash-pinned pages the kernel never reads that alone exceed half of
+# KERNEL_SOURCE_LIMIT, and the wheel build recipes, which run on the build host.
 KERNEL_DOCS = (
     "docs/notes/kaggle",
     "docs/notes/packages",
@@ -402,7 +402,7 @@ def calibration_identity(content: bytes) -> dict[str, Any] | None:
     """
     try:
         data = json.loads(content)
-    except (UnicodeDecodeError, json.JSONDecodeError):
+    except UnicodeDecodeError, json.JSONDecodeError:
         return None
     if not (isinstance(data, dict) and str(data.get("schema", "")).startswith(CALIBRATION_SCHEMA_PREFIX)):
         return None
@@ -433,7 +433,8 @@ def build_kernel(args: argparse.Namespace, run_dir: Path, owner: str, stamp: str
         files = import_closure(entry)
     for always in KERNEL_FILES:
         files.extend(import_closure(ROOT / always) if always.endswith(".py") else [ROOT / always])
-    files.extend(kernel_docs())
+    if smoke:
+        files.extend(kernel_docs())
     for include in args.include:
         files.extend(tracked_files(include))
     ci_env = None
@@ -759,6 +760,7 @@ def self_test(args: argparse.Namespace) -> int:
         )
     for machine in (DEFAULT_MACHINE, GPU_MACHINE, TPU_MACHINE):
         submission = _self_test_kernel(entry, data, machine)
+    _smoke_docs_self_test()
     _native_tls_self_test()
     _killed_entry_self_test()
     _calibration_identity_self_test()
@@ -1307,6 +1309,24 @@ def bundled_job(run_py: Path) -> dict[str, Any]:
     return dict(json.loads(archive.read("kaggle_kernel/kernel_job.json")))
 
 
+def _smoke_docs_self_test() -> None:
+    """A smoke kernel carries every usage guide of KERNEL_DOCS, none of the captures, and fits KERNEL_SOURCE_LIMIT."""
+    import tempfile
+
+    build_args = argparse.Namespace(
+        entry=None, smoke=True, include=[], args=[], slug="self-test", machine=DEFAULT_MACHINE, with_groups=[]
+    )
+    with tempfile.TemporaryDirectory() as scratch:
+        run_dir = Path(scratch) / "run"
+        submission = build_kernel(build_args, run_dir, "owner", "2000-01-01T000000Z", "0" * 40)
+        for path in kernel_docs():
+            require(path.relative_to(ROOT).as_posix() in submission["bundle"], f"smoke bundle lacks {path}")
+        for name in KERNEL_DOC_CAPTURES:
+            require(not any(rel.startswith(name + "/") for rel in submission["bundle"]), f"bundle carries {name}")
+        size = len((run_dir / "kernel/run.py").read_bytes())
+        require(size <= KERNEL_SOURCE_LIMIT, f"smoke run.py is {size} bytes, above KERNEL_SOURCE_LIMIT")
+
+
 def _self_test_kernel(entry: str, data: str, machine: str) -> dict[str, Any]:
     import py_compile
     import tempfile
@@ -1359,7 +1379,7 @@ def _self_test_kernel(entry: str, data: str, machine: str) -> dict[str, Any]:
         require(all(pin in runner for pin in kernel_pins(machine)), f"{machine}: run.py lacks a pin")
         require(all(pin in runner for pin in PIN_GROUPS["quantum-tools"]), f"{machine}: run.py lacks a group pin")
         for path in kernel_docs():
-            require(path.relative_to(ROOT).as_posix() in submission["bundle"], f"bundle lacks {path}")
+            require(path.relative_to(ROOT).as_posix() not in submission["bundle"], f"entry bundle carries {path}")
         for name in KERNEL_DOC_CAPTURES:
             require(not any(rel.startswith(name + "/") for rel in submission["bundle"]), f"bundle carries {name}")
         require(

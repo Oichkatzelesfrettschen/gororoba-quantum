@@ -86,7 +86,7 @@ and stop with a named error under an interpreter that lacks it:
   `exact-arithmetic`, and `qx-emulator`, qxelarator at the Quantum Inspire
   environment's version) at the build host's versions, installed under a
   constraints file that holds the core pins and the image's numpy, scipy
-  and JAX fixed; `pin_groups.json` records what installed. Every bundle
+  and JAX fixed; `pin_groups.json` records what installed. A smoke bundle
   carries the usage guides in `KERNEL_DOCS` (docs/notes/kaggle,
   docs/notes/packages, docs/notes/quantum-tools and the Qiskit ecosystem
   audit), less the captured `site/` and `cli/` pages and the wheel build
