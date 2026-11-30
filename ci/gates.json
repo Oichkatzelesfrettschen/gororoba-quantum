@@ -7056,6 +7056,17 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/pathion_evidence_table_build.py --check",
+      "name": "core-pathion-evidence-table",
+      "seconds": 30,
+      "replays": [
+        "docs/evidence/pathion-kernel-map/evidence_pivots.md",
+        "docs/evidence/pathion-kernel-map/evidence_table.csv"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/pathion-kernel-map/nhat-bias/nhat_bias.py --self-test",
       "name": "core-nhat-bias-loader-agreement",
       "seconds": 1.5,
