@@ -8,8 +8,8 @@ module rebinds its source and cells to Iso and keeps its bytes.
 
 The canonical Iso headers at the two basepoints share J and agree generator by generator up to a sign vector c
 (header_signs, read from the canonical inputs at 32009 and 32029). A retained header relation file names its
-generators in one convention: the 32009 and 32029 files in that of iso-np (the header-pair rows of witnesses.jsonl),
-the 32057 file in that of iso-nm (its receipt). The header ideal of a cell is the file, or its image under
+generators in one convention: the 32009 and 32029 files in that of iso-np, the 32057 file in that of iso-nm (the
+receipt-d2.json beside each file names its header input). The header ideal of a cell is the file, or its image under
 y_j -> c_j y_j when the conventions differ.
 
 --emit CELL CHAR ROOT [map|relations|high] writes a Singular script (CELL im for N- or ip for N+, CHAR 0 for Q(i));
@@ -18,7 +18,8 @@ reductions, the six at the other root of -1 and the six under the other sign con
 parallel.ordered_map, and writes transport.json;
 --verify reads the retained records, logs and digest list of this directory, runs no Singular, and exits nonzero on
 any departure;
---self-test runs verify on tampered copies of this directory in a temporary directory and requires each to fail.
+--self-test runs verify on copies of this directory in a temporary directory: fifteen tampered copies must fail and
+two clean ones (the retained files, and the files with a __pycache__ directory) must pass.
 """
 
 from __future__ import annotations
@@ -54,6 +55,78 @@ ENGINE = FIBERS / "replay" / "engine"
 CANONICAL = {32009: "working/build/inputs/p32009-r10754", 32029: "working/build/inputs/p32029-r9115"}
 SCHEMA = "a5-iso-induced-slice-map-v1"
 KINDS = ("check", "control", "convention")
+# The RESULT keys of each Singular stage log, in order; a key missing, repeated or added departs from the run.
+LOG_KEYS = {
+    "map": (
+        "header_adjugate_identity",
+        "weight_pivot_square",
+        "weight_pivot_on_axis",
+        "pivot_units_at_origin",
+        "axis_unit",
+        "germ_before",
+        "component",
+        "germ_after",
+        "germ_inhomogeneous",
+        "pfaffian_nonzero",
+        "pfaffian_max_weight",
+        "pfaffian_inhomogeneous",
+        "generators",
+        "selected",
+        "generator_weights",
+        "header_max_weight",
+        "header_normal_forms_nonzero",
+        "coefficient_split",
+        "header_outside_span",
+        "lift_residual",
+        "lift_shape",
+        "lift_determinant_nonzero",
+        "control_nonmember_residual",
+        "done",
+    ),
+    "relations": (
+        "germ_before",
+        "component",
+        "germ_after",
+        "germ_inhomogeneous",
+        "pfaffian_nonzero",
+        "pfaffian_max_weight",
+        "pfaffian_inhomogeneous",
+        "generators",
+        "selected",
+        "generator_weights",
+        "products",
+        "normal_forms",
+        "relations",
+        "done",
+    ),
+    "high": (
+        "header_adjugate_identity",
+        "weight_pivot_square",
+        "weight_pivot_on_axis",
+        "pivot_units_at_origin",
+        "axis_unit",
+        "germ_before",
+        "component",
+        "germ_after",
+        "germ_inhomogeneous",
+        "pfaffian_nonzero",
+        "pfaffian_max_weight",
+        "pfaffian_inhomogeneous",
+        "generators",
+        "selected",
+        "generator_weights",
+        "header_max_weight",
+        "header_high_weight_outside",
+        "done",
+    ),
+}
+# Remainders (transported modulo header, header modulo transported) and the three controls of each reduction kind, the
+# same on both cells and at all three primes.
+REDUCTION_COUNTS = {
+    "check": ((0, 0), (68, 68, 18, 53, 50, 50)),
+    "control": ((53, 43), (68, 68, 53, 58, 66, 66)),
+    "convention": ((53, 61), (68, 68, 58, 64, 63, 63)),
+}
 
 
 def _bind() -> None:
@@ -175,6 +248,42 @@ def check_script(record: dict[str, Any], prime: int, root: int, signs: list[int]
     return "\n".join(lines) + "\n"
 
 
+def expected_reduction_log(kind: str, prime: int, root: int) -> list[str]:
+    """The whole log of a reduction as the record states it; every line is required, in order and once."""
+    (a1, a2), controls = REDUCTION_COUNTS[kind]
+    generators, quadrics = w8.counts("im")
+    dimension, multiplicity = w8.cone("im")
+    c = controls
+    return [
+        f"RESULT transported modulo header {a1} header modulo transported {a2}",
+        f"RESULT generators {quadrics} dim {dimension} mult {multiplicity} det nonzero 1",
+        f"RESULT header generators {quadrics} dim {dimension} mult {multiplicity}",
+        f"RESULT control identity {c[0]} {c[1]} control perturbed {c[2]} {c[3]}"
+        f" control header generators 1 and 2 swapped {c[4]} {c[5]}",
+        f"INDUCED VERDICT p {prime} root {root} {'PASS' if kind == 'check' else 'FAIL'}",
+        "EXIT 0",
+    ]
+
+
+def key_problems(name: str, lines: list[str], mode: str) -> list[str]:
+    keys = [line.split()[1] for line in lines if line.startswith("RESULT ") and len(line.split()) > 1]
+    return [] if tuple(keys) == LOG_KEYS[mode] else [f"{name}: its RESULT lines differ from those of the stage"]
+
+
+def map_problems(record: dict[str, Any]) -> list[str]:
+    """The lift must be a nonzero-determinant matrix over Q(i), read from the record itself and not from a log line."""
+    import sympy
+
+    try:
+        matrix = sympy.Matrix([[w8.gaussian(entry) for entry in row] for row in record["map"]])
+    except (KeyError, TypeError, ValueError, sympy.SympifyError) as error:
+        return [f"the map does not parse ({error})"]
+    generators = w8.counts(record["source"])[0]
+    if matrix.shape != (generators, generators):
+        return [f"the map has shape {matrix.shape}"]
+    return [] if sympy.expand(matrix.det(method="bareiss")) != 0 else ["the map is singular"]
+
+
 def reductions() -> list[tuple[str, str, int, int]]:
     items = [("check", cell, prime, root) for cell in CELLS for prime, root in ROOTS]
     items += [("control", cell, prime, prime - root) for cell in CELLS for prime, root in ROOTS]
@@ -223,6 +332,8 @@ def transport_identity(directory: Path | None = None) -> dict[str, Any]:
         if len(ratios) != 1 or not ratios <= {1, -1}:
             return {"holds": False, "reason": "G_ip is not a signed image of G_im under diag(c)"}
         rows.append(int(next(iter(ratios))))
+    if len(set(records["im"]["relations"])) != len(set(records["ip"]["relations"])):
+        return {"holds": False, "reason": "the two cells hold different numbers of quadrics", "rows": rows}
 
     def polynomial(line: str, scale: list[int] | None = None) -> frozenset[tuple[tuple[int, ...], Any]]:
         terms = {}
@@ -256,6 +367,7 @@ def verify(directory: Path | None = None) -> list[str]:
                 found.append(f"{name}.sing: differs from the regenerated script")
             lines = (here / f"{name}.log").read_text(encoding="utf-8").splitlines()
             found += w8.log_problems(f"{name}.log", lines, "RESULT done 1")
+            found += key_problems(f"{name}.log", lines, mode)
         retained = (here / f"induced-{cell}.json").read_text(encoding="utf-8")
         try:
             record = collect(cell, here)
@@ -268,8 +380,10 @@ def verify(directory: Path | None = None) -> list[str]:
             f"induced-{cell}.json: {message}"
             for message in xmap.record_problems(record, generators, quadrics, w8.header_selected(cell))
         ]
+        found += [f"induced-{cell}.json: {message}" for message in map_problems(record)]
         high = (here / f"high-{cell}-qi.log").read_text(encoding="utf-8").splitlines()
-        if "RESULT header_high_weight_outside 0" not in high:
+        outside = [line for line in high if line.startswith("RESULT header_high_weight_outside")]
+        if outside != ["RESULT header_high_weight_outside 0"]:
             found.append(f"high-{cell}-qi.log: a high-weight part outside J + m I")
     invariants = f"RESULT generators {quadrics} dim {dimension} mult {multiplicity} det nonzero 1"
     header = f"RESULT header generators {quadrics} dim {dimension} mult {multiplicity}"
@@ -290,6 +404,16 @@ def verify(directory: Path | None = None) -> list[str]:
             found.append(f"{name}.log: a control left no remainder")
         if not reduction_good(kind, prime, root, lines) or (kind == "check" and not {invariants, header} <= set(lines)):
             found.append(f"{name}.log: not the {kind} the record states")
+        if lines != expected_reduction_log(kind, prime, root):
+            found.append(f"{name}.log: differs from the counts the record states")
+    for kind, cell, prime, root in reductions():
+        if cell != "im":
+            continue
+        names = [f"{kind}-{other}-p{prime}-r{root}" for other in CELLS]
+        logs = [(here / f"{name}.log").read_bytes() for name in names]
+        scripts = [(here / f"{name}.sing").read_bytes() for name in names]
+        if logs[0] != logs[1] or scripts[0] == scripts[1]:
+            found.append(f"{kind} at {prime}, root {root}: the logs of the two cells differ or their scripts agree")
     try:
         outcome = transport_identity(here)
     except (RuntimeError, KeyError, ValueError) as error:
@@ -297,6 +421,8 @@ def verify(directory: Path | None = None) -> list[str]:
     else:
         if (here / "transport.json").read_text(encoding="utf-8") != json.dumps(outcome, indent=1) + "\n":
             found.append("transport.json: differs from the recomputed outcome")
+        if outcome.get("holds") is not True:
+            found.append(f"transport identity: does not hold ({outcome.get('reason')})")
     return found
 
 
@@ -346,6 +472,37 @@ def _mutate(name: str, directory: Path) -> None:
         _edit(directory, "high-im-qi.log", lambda text: "? error\n" + text)
     elif name == "a drifted transport outcome":
         _edit(directory, "transport.json", lambda text: text.replace('"holds": true', '"holds": false', 1))
+    elif name == "a zero map, recollected, its scripts and transport regenerated":
+        _edit(
+            directory,
+            "map-im-qi.log",
+            lambda text: re.sub(r"^MAPROW .*$", "MAPROW " + " ".join(["0"] * 17), text, flags=re.MULTILINE),
+        )
+        record = collect("im", directory)
+        (directory / "induced-im.json").write_text(
+            json.dumps(record, indent=1, sort_keys=True) + "\n", encoding="utf-8"
+        )
+        for kind, cell, prime, root in reductions():
+            if cell == "im":
+                script = reduction_script(kind, cell, prime, root, directory)
+                (directory / f"{kind}-{cell}-p{prime}-r{root}.sing").write_text(script, encoding="utf-8")
+        outcome = transport_identity(directory)
+        (directory / "transport.json").write_text(json.dumps(outcome, indent=1) + "\n", encoding="utf-8")
+        _rehash(directory)
+    elif name == "a contradictory high log":
+        _edit(directory, "high-im-qi.log", lambda text: "RESULT header_high_weight_outside 17\n" + text)
+    elif name == "a prepended FAIL verdict":
+        _edit(directory, "check-im-p32009-r10754.log", lambda text: "INDUCED VERDICT p 32009 root 10754 FAIL\n" + text)
+    elif name == "a convention log with its invariants stripped":
+        _edit(
+            directory,
+            "convention-im-p32057-r8059.log",
+            lambda text: text.replace(
+                "generators 68 dim 5 mult 23 det nonzero 1", "generators 0 dim 0 mult 0 det nonzero 0"
+            ),
+        )
+    elif name == "a control zero in one direction":
+        _edit(directory, "check-im-p32009-r10754.log", lambda text: text.replace("identity 68 68", "identity 0 68"))
     elif name == "a drifted sign vector":
         flipped = header_signs()
         globals()["header_signs"] = lambda: [-flipped[0], *flipped[1:]]
@@ -365,6 +522,11 @@ SELF_TEST_CASES: tuple[tuple[str, bool], ...] = (
     ("a zeroed control", False),
     ("an error line in the high log", False),
     ("a drifted transport outcome", False),
+    ("a zero map, recollected, its scripts and transport regenerated", False),
+    ("a contradictory high log", False),
+    ("a prepended FAIL verdict", False),
+    ("a convention log with its invariants stripped", False),
+    ("a control zero in one direction", False),
     ("a drifted sign vector", False),
 )
 """Each control: its name and whether verify must pass on the copy it builds."""
