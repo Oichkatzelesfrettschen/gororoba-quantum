@@ -550,7 +550,10 @@ def expected_register_shots(job: dict[str, Any], run: Path) -> int:
     if not policy.get("twirl"):
         return int(job["shots_per_pub"])
     total = int(read(record)["shots"])
-    require(total == job["shots_per_pub"] * TWIRLING_RANDOMIZATIONS, "twirled shot count differs from its randomizations")
+    require(
+        total == job["shots_per_pub"] * TWIRLING_RANDOMIZATIONS,
+        "twirled shot count differs from its randomizations",
+    )
     return total
 
 
