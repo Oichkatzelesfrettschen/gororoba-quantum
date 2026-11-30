@@ -1,0 +1,70 @@
+# Tuna-17 case inventory: built cases, their run state and owed retention
+
+This inventory answers pool row FC-037. It covers every Quantum Inspire case directory under `results/quantum_inspire/cases/` and `results/quantum_inspire/proposals/` on main at 9f13e44c4 whose backend is tuna_17, and the fourteen `origin/archive/*` branches (two of them touch `results/quantum_inspire/`).
+
+## How a run names its case
+
+- A run's `submission.json` `cases_sha256` is the sha256 of the run's own `cases.json`, which is byte-identical to the case's batch manifest (`cases/CASE/batch-NN/cases.json`).
+  - Of the 324 top-level run directories with a `submission.json`, 314 carry `cases_sha256`, and the equality holds in all 314 (0 mismatches, recomputed with `git show` at 9f13e44c4).
+  - Ten receipts carry no digest; this inventory binds them by run-directory name (not checked receipt by receipt).
+  - Fourteen further receipts sit in nested directories; their digest equality was not checked.
+  - `qi_records.validate_run` checks the equality where the field exists.
+- Hashing the series-level `cases/CASE/cases.json` matches nothing, which is why a series-level join reports every case as unrun.
+- Run directories are named `UTC-STAMP-CASE-batch-NN`, or `-SERIES-batch-NN` and `-rep-NN`.
+- Campaign runs have no top-level `submission.json`. They bind through `campaign.json`: its `plan_sha256` is the sha256 of the proposal's `campaign.json`, and the per-batch digests sit beside it.
+- A join on circuit-file digests is rejected, because circuit text recurs across series. The bracketed case imports its predecessor's circuits, and the replicated reps share texts.
+
+## Cases that ran in full
+
+All batches of these cases ran, and their runs are on main. None owes retention.
+
+- bdsc_pauli_tuna_17 (9)
+- box_kite_tuna_follow (7), box_kite_tuna_ladder (7), box_kite_tuna_pre (1), box_kite_tuna_t0 (3)
+- characterization_interleaved_tuna_17 (30), characterization_tuna_17 (6)
+- kernel_cancellation_tuna_17 (6)
+- pathion_coset_coin_tuna_17 (4), pathion_null_phase_scan_tuna_17 (29), pathion_null_rotation_scan_tuna_17 (21), pathion_one_cz_null_tuna_17 (19; findings row A5-186)
+- readout_ringdown_tuna_17_P (9), readout_ringdown_tuna_17_Q (9)
+- walsh_exemplar_tuna_17 (4), zero_divisor_tuna_17 (3)
+- the proposals tuna-readout-destination-sequential and tuna-readout-destination-one, bound through their campaign digests, and tuna-projector-geometry, whose Tuna run has a top-level `submission.json` and whose run `cases.json` equals the proposal's manifest (git blob ca0d0451...)
+
+`tuna_17` (the crosstalk teleport case) ran as one batch of five jobs under qi-submission-v1, which records no `cases_sha256`. It binds by name only.
+
+## Cases that ran under another layout (owed binding)
+
+| Case | What ran | Owed |
+|---|---|---|
+| coupler_zz_tuna_17 | The runs `2026-10-16T224924Z-...-batch-00..03` hold 4 batches of 3, 3, 3 and 1 circuits. The case manifest holds 5 batches of 2. All 10 circuit digests appear in the runs, but no run's `cases_sha256` matches a case file. | The runs are the authority. The case manifest is a later repackaging, so a note binding the runs to the circuits is owed. |
+| demarrais_tuna17_8192d | Batches 01 and 02 match by digest. Batch 00 ran as `2026-10-30T015009Z-...-batch-00`, after which the case was regenerated: 3 circuit digests and a `dmz_scaling_8192d_*` field differ. | A by-name binding of batch 00 to its run. The case bytes are not what ran. |
+
+## Cases with batches not run or not retained on main
+
+| Case | State | Retention |
+|---|---|---|
+| pathion_coset_block_tuna_17 batches 04 to 07 | stopped after batch 03 on purpose ([case note](tuna17-pathion-coset-block-case.md)); the analysis reads `stopped: true` | kept as the drift record; the series gate pins the files |
+| pathion_one_cz_null_bracketed_tuna_17 (35 batches) | never submitted; CASE.md: "awaits its own approval and has not been submitted"; the QX twin ran on 2026-11-15 | on main with CASE.md and prediction.json |
+| zz_map_tuna_17 and six zz-map-tuna17-* variants (139 batches each) | `plan.json` reads `proposed_not_submitted` | on main, design only |
+| zz-map-tuna17-pause-ladder-floor (proposal) | `proposed_not_submitted` (qi-zz-map-plan-v2) | on main, design only |
+| tuna17-zero-divisor-matched-response and its ordered-map-cancel, region2-selector-q11 and token-recovery variants (3 batches each) | never submitted; FC-008 found the 9-job design unable to decide and replaced it with the replicated design | on main as the design record |
+| tuna17-zero-divisor-matched-response-replicated-q11 (attempted, incomplete) | rep-00 was attempted three times (2026-11-24 0630Z and 0700Z failed 3 of 3, 0850Z completed 2 of 3, provider disk full, FC-010 and FC-012); rep-01 to rep-59 were never submitted; FC-019 waits on the provider | the launches are retained by PR 1078 (FC-042); the raw copies on the lab host's `tuna17-successor` worktree remain until FC-044 |
+| tuna-destination-slot-alternatives | catalogue only: `working-unapproved`, `provider_execution_authorized: false` | on main |
+| tuna-readout-destination-invariance | not submitted as specified; its prepared-one circuits equal those of the executed one-response run, and its manifests match no campaign batch | hypothesis: superseded by the sequential and one campaigns; the proposal's text decides |
+
+## Archive branches
+
+Fourteen `origin/archive/*` branches exist; two of them touch Tuna-17 Quantum Inspire paths, and neither holds a case file outside main's history.
+
+- `archive/alienware-20261117/z46-pr944` is an ancestor of main. Its `circuits/` layout is reachable from history.
+- `qi-null-phase-scan-case` and `qi-null-rotation-scan-phase-refit` carry edits that main already holds: an empty diff and an identical blob.
+
+Each "never submitted" row reads absent from the retained runs of main; the lab host's worktree was not read, so that absence is the narrower claim.
+
+## Scope
+
+- Out of scope: `cases/tuna_5` and `cases/tuna_9` (their own backends, no runs) and `deprecated_cases/`.
+- FC-010, FC-012 and FC-042 are read from the infrastructure handoff pool, a secondary record.
+- Not read: the lab host's `tuna17-successor` worktree (which FC-044 deletes), non-archive remote branches, and the worktrees of the compute hosts. A built case that never reached main or an archive branch would sit there, so FC-037 stays open until those are read.
+- The run `tuna17-quaternion-order-noise` has no case or proposal directory in scope.
+
+Method: run-side joins on `submission.json` and `campaign.json` at 9f13e44c4, read-only, 2026-11-29. The join of the first section was spot-checked on `2026-10-22T104158Z-bdsc_pauli_tuna_17-batch-00`: `cases_sha256` and the sha256 of the run's `cases.json` are both bda225af...
+
+Review: [review record](../../archive/reviews/qi-tuna17-case-inventory/README.md).
