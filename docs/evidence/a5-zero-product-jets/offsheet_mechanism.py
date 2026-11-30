@@ -24,7 +24,8 @@ d_28 (P-C6).
 
 Every enumeration is exhaustive over the listed families and t0; the script draws no random value.
 
---self-test runs four mutants, each of which must be rejected for its named reason: the cokernel of dmu without
+--self-test checks that the verdict fails when any one held prediction is false, and runs four mutants, each of
+which must be rejected for its named reason: the cokernel of dmu without
 its L_P block (dimension of the cokernel differs from 32 - rank), the rank labels 26 and 28 exchanged (P-A1 and P-A2
 turn false), the claimed factor 1 + u t t0 in place of 1 - u t t0 (it divides no invariant factor of a real
 family, which fails the P-C1 test applied to it), and a complex family read at the wrong t0 (the quadratic of that
@@ -451,10 +452,7 @@ def build() -> dict[str, Any]:
     cases = zpj.parallel.ordered_map(smith_case, items, min_items=1)
     c = verdict_c(cases)
     exhaustive = exhaustive_a()
-    agy = a["P_A1_rank_28_has_mu_zero"] and a["P_A2_rank_26_has_mu_nonzero"] and exhaustive["P_A4_every_pair"]
-    codex = c["P_C1_two_invariant_factors_carry_1_minus_product"] and c["P_C2_product_minus_1_factor_absent"]
-    conjugate = c["P_C5_complex_roots_have_rank_27"] and c["P_C6_exponent_pairs"]
-    integrity = a["P_A0_coker_dim_and_rank_rule"] and c["P_C4_rank_26_at_root_and_specialization_consistent"]
+    agy, codex, conjugate, integrity = verdict_parts(a, c, exhaustive)
     return {
         "test_A": {
             "ratio_pair_labels": len({r["label"] for r in rows}),
@@ -477,9 +475,27 @@ def build() -> dict[str, Any]:
         "vb_offsheet_ratio_rank_sha256": hashlib.sha256((HERE / "vb_offsheet_ratio_rank.py").read_bytes()).hexdigest(),
         "vb_sheet_rank_sha256": hashlib.sha256((HERE / "vb_sheet_rank.py").read_bytes()).hexdigest(),
         "zero_product_jets_sha256": hashlib.sha256((HERE / "zero_product_jets.py").read_bytes()).hexdigest(),
-        # P-C3 failed as predicted-and-recorded, so it stays out of the verdict; every other prediction is required.
-        "pass": integrity and agy and codex and conjugate and bool(cases),
+        "pass": verdict_pass(a, c, exhaustive) and bool(cases),
     }
+
+
+def verdict_parts(a: dict[str, Any], c: dict[str, Any], exhaustive: dict[str, Any]) -> tuple[bool, bool, bool, bool]:
+    """The H-agy, H-codex (real families), conjugate-factor and integrity predicates of the record."""
+    agy = (
+        a["P_A1_rank_28_has_mu_zero"]
+        and a["P_A2_rank_26_has_mu_nonzero"]
+        and a["P_A3_rank_26_has_mu_two"]
+        and exhaustive["P_A4_every_pair"]
+    )
+    codex = c["P_C1_two_invariant_factors_carry_1_minus_product"] and c["P_C2_product_minus_1_factor_absent"]
+    conjugate = c["P_C5_complex_roots_have_rank_27"] and c["P_C6_exponent_pairs"]
+    integrity = a["P_A0_coker_dim_and_rank_rule"] and c["P_C4_rank_26_at_root_and_specialization_consistent"]
+    return agy, codex, conjugate, integrity
+
+
+def verdict_pass(a: dict[str, Any], c: dict[str, Any], exhaustive: dict[str, Any]) -> bool:
+    """Every held prediction; P-C3 failed as recorded in PREDICTIONS-mechanism.md and stays out."""
+    return all(verdict_parts(a, c, exhaustive))
 
 
 def self_test() -> list[str]:
@@ -509,6 +525,20 @@ def self_test() -> list[str]:
     ccase = smith_case((chosen["i"][0], Fraction(2), 0))
     if quadratic_exponents(ccase) != (0, 1) or ccase["complex_root_ranks"] != [27, 27]:
         failures.append("known-good: the complex family at t0 = 2 lacks the exponent pair (0, 1) or rank 27")
+    held_a = {k: True for k in ("P_A0_coker_dim_and_rank_rule", "P_A1_rank_28_has_mu_zero",
+                                 "P_A2_rank_26_has_mu_nonzero", "P_A3_rank_26_has_mu_two")}
+    held_c = {k: True for k in ("P_C1_two_invariant_factors_carry_1_minus_product", "P_C2_product_minus_1_factor_absent",
+                                 "P_C4_rank_26_at_root_and_specialization_consistent",
+                                 "P_C5_complex_roots_have_rank_27", "P_C6_exponent_pairs")}
+    held_x = {"P_A4_every_pair": True}
+    if not verdict_pass(held_a, held_c, held_x):
+        failures.append("known-good: the verdict fails with every held prediction true")
+    for table in (held_a, held_c, held_x):
+        for key in list(table):
+            table[key] = False
+            if verdict_pass(held_a, held_c, held_x):
+                failures.append(f"the verdict passed with {key} false")
+            table[key] = True
     wrong = {**ccase, "t0": "1"}  # the quadratic t^2 + 1 / t0^2 of the wrong t0 divides another factor or none
     if quadratic_exponents(wrong) == (0, 1):
         failures.append("the quadratic of the wrong t0 passed the P-C6 exponent test")
