@@ -45,7 +45,8 @@ outcome, its mechanism and what refutes it.
   at each output label the two amplitude terms change by one common sign. Refuted by one member and t with a different
   law.
 - P9 (the comparison has power): (a) with the B_t table in the SELECT and A_5's K signs in the oracle, t < 0, the law of
-  every kernel-map member that has a SELECT differs from A_5's in exactly the output bins whose label is i or j;
+  every kernel-map and coset-block member that has a signed SELECT differs from A_5's in exactly the output bins whose
+  label is i or j (for a block, those of its output labels);
   (b) negating one SELECT entry T_1(x) at one x outside {0, j} moves the law of every member with that x among its
   inputs, so the one-entry sign-flip mutant differs from the recorded ideal; (c) the A_5 closed form differs from the
   recorded cocycle-free and single-flip members, and their own variant reproduces them. Refuted by a mutant law equal to
