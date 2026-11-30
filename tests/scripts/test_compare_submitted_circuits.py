@@ -245,3 +245,33 @@ def test_check_rows_refuses_a_ledger_of_another_qiskit_release(tmp_path, monkeyp
     other.mkdir(parents=True)
     with pytest.raises(SystemExit, match="rows of another Qiskit release"):
         comparison.check_rows(other)
+
+
+def dd_run(tmp_path, monkeypatch, *, padded: bool):
+    from qiskit import QuantumCircuit, qpy
+
+    run = tmp_path / "results/live/ddrun"
+    run.mkdir(parents=True)
+    circuit = QuantumCircuit(1, name="pub_01")
+    with (run / "isa.qpy").open("wb") as stream:
+        qpy.dump([circuit], stream)
+    if padded:
+        with (run / comparison.PADDED_ISA).open("wb") as stream:
+            qpy.dump([circuit], stream)
+    record = {"policy": {"dd": "XX"}, "submission": {"jobs": [{"job_id": "ddjob", "pubs": [{"name": "pub_01"}]}]}}
+    (run / "record.json").write_text(json.dumps(record))
+    monkeypatch.setattr(comparison, "ROOT", tmp_path)
+    return {"job_id": "ddjob", "run": "results/live/ddrun"}
+
+
+def test_dd_run_compares_against_the_padded_isa(tmp_path, monkeypatch) -> None:
+    job = dd_run(tmp_path, monkeypatch, padded=True)
+    path, names = comparison.expected_order(job)
+    if path.name != comparison.PADDED_ISA or names != ["pub_01"]:
+        raise AssertionError((path, names))
+
+
+def test_dd_run_without_the_padded_isa_fails(tmp_path, monkeypatch) -> None:
+    job = dd_run(tmp_path, monkeypatch, padded=False)
+    with pytest.raises((SystemExit, ValueError), match="retains no"):
+        comparison.expected_order(job)

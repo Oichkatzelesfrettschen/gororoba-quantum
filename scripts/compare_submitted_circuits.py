@@ -76,6 +76,11 @@ def require(condition: bool, message: str) -> None:
         raise SystemExit(message)
 
 
+PADDED_ISA = "submitted-isa.qpy"
+"""A run with dynamical decoupling (record policy dd) submits its ISA circuits through the runtime's DD pass, so the
+service holds padded circuits; scripts/pad_dd_isa.py retains them, checked equal to job.inputs, under this name."""
+
+
 def audit_jobs() -> list[dict[str, Any]]:
     return list(json.loads(AUDIT.read_text(encoding="utf-8"))["jobs"])
 
@@ -88,7 +93,13 @@ def expected_order(job: dict[str, Any]) -> tuple[Path, list[str] | None]:
         submission = json.loads(record.read_text(encoding="utf-8")).get("submission") or {}
         for entry in submission.get("jobs", []):
             if entry.get("job_id") == job["job_id"]:
-                return run / "isa.qpy", [pub["name"] for pub in entry["pubs"]]
+                names = [pub["name"] for pub in entry["pubs"]]
+                policy = json.loads(record.read_text(encoding="utf-8")).get("policy") or {}
+                if policy.get("dd"):
+                    padded = run / PADDED_ISA
+                    require(padded.is_file(), f"{job['run']}: a dynamical-decoupling run retains no {PADDED_ISA}")
+                    return padded, names
+                return run / "isa.qpy", names
         raise SystemExit(f"{job['job_id']}: record.json lists no such submitted job")
     path = run / "submitted-circuits.qpy"
     require(path.is_file(), f"{job['run']} retains no circuit file")
