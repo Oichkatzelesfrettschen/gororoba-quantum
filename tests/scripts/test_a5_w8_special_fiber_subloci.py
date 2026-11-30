@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import sys
 from collections.abc import Callable
 from fractions import Fraction
@@ -38,8 +39,13 @@ def expect(actual: object, expected: object) -> None:
         raise AssertionError(f"{actual!r} differs from {expected!r}")
 
 
-def test_validate_accepts_synthetic_fixture() -> None:
-    synthetic, manifest = record.synthetic_result()
+@pytest.fixture(scope="module")
+def base_synthetic() -> tuple[dict[str, Any], dict[str, str]]:
+    return record.synthetic_result()
+
+
+def test_validate_accepts_synthetic_fixture(base_synthetic: tuple[dict[str, Any], dict[str, str]]) -> None:
+    synthetic, manifest = copy.deepcopy(base_synthetic)
     record.validate(synthetic, manifest=manifest)
     expect(len(synthetic["w8_cells"]), 6)
     expect(len(synthetic["minimal_mutation_h03"]["rows"]), 7)
@@ -133,9 +139,12 @@ TAMPER_CASES: dict[str, tuple[Callable[[dict[str, Any]], None], str]] = {
 
 
 @pytest.mark.parametrize("case_name", sorted(TAMPER_CASES))
-def test_validate_rejects_tampered_records(case_name: str) -> None:
+def test_validate_rejects_tampered_records(
+    case_name: str,
+    base_synthetic: tuple[dict[str, Any], dict[str, str]],
+) -> None:
     mutate, match = TAMPER_CASES[case_name]
-    tampered, manifest = record.synthetic_result()
+    tampered, manifest = copy.deepcopy(base_synthetic)
     mutate(tampered)
     with pytest.raises(SystemExit, match=match):
         record.validate(tampered, manifest=manifest)

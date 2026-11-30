@@ -803,7 +803,11 @@ def synthetic_result() -> tuple[dict[str, Any], dict[str, str]]:
                 **copy.deepcopy(EXPECTED_CELL_INVARIANTS),
             }
         )
-    mutation_rows = [mutation_h03_item(("mut", t)) for t in MUTATION_TS]
+    mutation_rows = parallel.ordered_map(
+        mutation_h03_item,
+        [("mut", t) for t in MUTATION_TS],
+        min_items=1,
+    )
     return (
         {
             "schema": SCHEMA,
