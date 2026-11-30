@@ -307,7 +307,8 @@ def main() -> int:
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
-    data = {name: load(name) for name in FIBERS}
+    names = list(FIBERS)
+    data = dict(zip(names, ordered_map(load, names, min_items=2), strict=True))
     if args.self_test:
         self_test(data)
         return 0
