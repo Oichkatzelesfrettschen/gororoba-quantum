@@ -42,12 +42,15 @@ Exact (Python int and Fraction; fmpq_mat ranks):
   cocycle-free controls depart from P8 at t < 0 (predictions.md, "Deviation"): their SELECT carries no algebra signs,
   so the oracle's flip at m stands alone and the law moves in the bins i and j, on the 4 cocycle-free members of the
   kernel map and on the 2 of 8 in each coset map whose block holds those labels.
-- The smallest structural reason (raised by the red team, and read off the closed form): with the oracle built from the
+- The smallest structural reason, read off the closed form and checked by the producer: with the oracle built from the
   same table as the SELECT, the relative sign of the two amplitude terms at an output is +-1 when the selector-0 input
   is the upper member of its XOR pair, and +- K[k, k ^ m] K[k ^ m, k] when it is the lower member, so the law of a
-  signed member depends only on the 16 alignment bits of K (and on the flip of a single-flip member). Any diagonal
+  signed member depends only on the alignment bits of the XOR pairs it addresses (16 for the full map; and on the flip
+  of a single-flip member). The producer computes every signed member's law a second time from the alignment bits alone
+  and requires equality with the closed form for A_5 and every B_t table, and one flipped alignment bit moves each law. Any diagonal
   sign gauge of the left multiplications conjugates K by a diagonal sign matrix and leaves those bits unchanged; S is
-  one such gauge, so P8 holds for every t != 0, not only on the grid. The B_t design is the sign-only design: it
+  one such gauge. The B_t table depends on t only through its sign (P2), and the grid holds both signs, so P8 holds for
+  every t != 0. The B_t design is the sign-only design: it
   applies signed permutations, not a block encoding of L^(t), whose entries have magnitudes 1 and |t| (A5-688).
 - The comparison has power (P9): the B_t table in the SELECT with A_5's oracle changes the law of every signed member
   exactly in its output bins labeled i or j, and leaves a block that holds neither label unchanged (it moves 19 of 19
@@ -73,7 +76,10 @@ Double precision, the build-evidence class:
 
 The sign network that A5-180 and A5-184 read is A_5's for every B_t with t > 0, as a sign table, and is A_5's up to
 the gauge S at t < 0. The laws of the signed readings (operands, twins, single flip, readout twins, repeats) are those
-of every B_t design with t != 0, so these runs cannot tell A_5 from any B_t with t != 0. The cocycle-free controls
+of every sign-only B_t design with t != 0, so these runs cannot tell A_5 from any B_t with t != 0 when each algebra's
+circuit is built by the same rule from its own signs. The circuit that ran is A_5's: a B_t table placed in its SELECT
+under A_5's oracle reads differently at t < 0, in the bins labeled i and j (P9a), so the runs separate the A_5 design
+from that mixed circuit, not A_5 from B_t. The cocycle-free controls
 of the kernel map and coset maps separate t > 0 from t < 0 only through the orientation oracle, which is design data
 built from the algebra's K, not an algebra reading. Nullities are shared for t != 0 by A5-684.
 

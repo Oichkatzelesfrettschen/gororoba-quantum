@@ -74,6 +74,14 @@ RUNS: dict[str, str] = {
 TUNA_CASES = "results/quantum_inspire/cases/pathion_coset_coin_tuna_17"
 """The Tuna-17 coin series behind ledger row A5-184; each batch's cases.json holds the compiled ideal contrasts."""
 FOUR_TERM_PREFIX = "ftb_"
+EXPECTED_MEMBERS: dict[str, int] = {
+    "kernel_map_ibm_fez": 24,
+    "coset_map_ibm_fez": 65,
+    "coset_map_ibm_marrakesh": 65,
+    "parallel_coset_ibm_fez": 97,
+    "parallel_coset_ibm_kingston": 97,
+}
+"""Two-term members of each record, one isolated reference included; a silent skip changes the count."""
 IDEAL_TOLERANCE = 1e-12
 COMPILED_TOLERANCE = 1e-9
 TUNA_TOLERANCE = 0.01
@@ -408,6 +416,37 @@ def closed_law(
     return law
 
 
+def alignment_law(spec: dict[str, Any], table: Table, *, flip_pair: int | None = None) -> list[Fraction]:
+    """The law of a signed member from the alignment bits of K alone (the structural reason of P8).
+
+    With the oracle built from the SELECT's own table, the two amplitude terms at output o have the relative sign
+    sigma (sigma = +1 on the plus arm, -1 on the minus arm) when the selector-0 input i ^ o is the upper member of its
+    XOR pair, and sigma a_k when it is the lower member k, where a_k = K[k, k ^ m] K[k ^ m, k]; a single-flip member
+    negates the term of the selector-1 input FLIP_INPUT. Then P(o, s) = (1 + (-1)^s R) / (2 n). flip_pair negates
+    a_k for that lower member k, the mutant."""
+    i, j, tau = spec["operand"]
+    m = i ^ j
+    inputs, outputs = labels(spec)
+    n = len(inputs)
+    sigma = 1 if spec["plus"] else -1
+    law = []
+    for s in (0, 1):
+        for o in outputs:
+            x0, x1 = i ^ o, j ^ o
+            if x0 > x0 ^ m:
+                relative = sigma
+            else:
+                bit = (tau * table[i][x0] * table[j][x0 ^ m]) * (tau * table[i][x0 ^ m] * table[j][x0])
+                relative = sigma * bit * (-1 if x0 == flip_pair else 1)
+            if spec["variant"] == "flip" and x1 == pkm.FLIP_INPUT:
+                relative = -relative
+            law.append(Fraction(1 + (-1) ** s * relative, 2 * n))
+    if spec.get("complemented"):
+        mask = len(law) - 1
+        law = [law[index ^ mask] for index in range(len(law))]
+    return law
+
+
 def deviation(law: list[Fraction], ideal: list[float]) -> float:
     return max(abs(float(a) - b) for a, b in zip(law, ideal, strict=True))
 
@@ -440,6 +479,11 @@ def member_item(job: tuple[str, dict[str, Any], list[float], Table]) -> dict[str
         changed = [changed_labels(spec, closed_law(spec, b_table(t), a5), base) for t in TS if t < 0]
         out["select_only_changed_as_predicted"] = [c == expected for c in changed]
         out["select_only_moved"] = any(changed)
+        out["alignment_law_equal"] = all(
+            alignment_law(spec, table) == closed_law(spec, table, table) for table in (a5, *(b_table(t) for t in TS))
+        )
+        lower = min(i ^ o for o in outputs if (i ^ o) < (i ^ o) ^ (i ^ j))
+        out["alignment_mutant_departs"] = alignment_law(spec, a5, flip_pair=lower) != base
         flip_at = min(x for x in inputs if x not in (0, j, pkm.FLIP_INPUT))
         mutant = closed_law(spec, a5, a5, flip_at=flip_at)
         out["one_flip_mutant_departs"] = mutant != base and deviation(mutant, ideal) > 0.5 / len(inputs)
@@ -491,6 +535,8 @@ def law_comparison(a5: Table) -> dict[str, Any]:
                 all(r.get("select_only_changed_as_predicted", [False])) for r in rows
             ),
             "select_only_moved": sum(r.get("select_only_moved", False) for r in rows),
+            "alignment_law_equal": sum(r.get("alignment_law_equal", False) for r in rows),
+            "alignment_mutant_departs": sum(r.get("alignment_mutant_departs", False) for r in rows),
             "one_flip_mutant_departs": sum(r.get("one_flip_mutant_departs", False) for r in rows),
             "control_members": sum("plain_law_departs" in r for r in rows),
             "control_plain_law_departs": sum(r.get("plain_law_departs", False) for r in rows),
@@ -696,6 +742,13 @@ def validate(result: dict[str, Any]) -> None:
         signed = row["signed_members"]
         require(signed > 0 and row["select_only_changed_as_predicted"] == signed, f"P9a: {key}")
         require(row["select_only_moved"] > 0, f"P9a: {key} moves no member")
+        require(row["alignment_law_equal"] == signed, f"P8 mechanism: {key} alignment-bit law")
+        require(row["alignment_mutant_departs"] == signed, f"P8 mechanism: {key} alignment mutant")
+        require(n == EXPECTED_MEMBERS[key] and row["isolated_references"] == 1, f"P7: {key} member count {n}")
+        compiled_row = result["p10_compiled"][key]
+        expected_regions = (n - 1) * compiled_row["regions"] + 1
+        require(compiled_row["member_regions"] == expected_regions, f"P10: {key} compares a member on too few regions")
+        require(compiled_row["isolated_reference_regions"] == 1, f"P10: {key} isolated reference")
         require(row["one_flip_mutant_departs"] == signed, f"P9b: {key}")
         controls = row["control_members"]
         require(controls > 0 and row["control_plain_law_departs"] == controls, f"P9c: {key}")
@@ -749,6 +802,11 @@ def self_test() -> None:
         deviation(closed_law(specs[flip], a5, a5), ideals[flip]) <= IDEAL_TOLERANCE,
         deviation(closed_law(specs[flip], a5, a5, variant="plain"), ideals[flip]) <= IDEAL_TOLERANCE,
         "P9c flip member against the plain table",
+    )
+    control(
+        alignment_law(specs[name], a5) == law,
+        alignment_law(specs[name], a5, flip_pair=0) == law,
+        "P8 mechanism: the alignment-bit law against one flipped alignment bit",
     )
     control(
         closed_law(specs[name], b_table(t), b_table(t)) == law,

@@ -5073,7 +5073,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_select_sign_mutation.py --check docs/evidence/a5-select-sign-mutation/result.json",
       "name": "core-a5-select-sign-mutation",
-      "seconds": 30.0,
+      "seconds": 60.0,
       "workers": "all",
       "replays": [
         "docs/evidence/a5-select-sign-mutation/result.json"
@@ -5084,7 +5084,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_select_sign_mutation.py --self-test && \"$PYTHON\" -B -W error -O scripts/a5_select_sign_mutation.py --self-test",
       "name": "core-a5-select-sign-mutation-self-test",
-      "seconds": 10.0
+      "seconds": 20.0
     },
     {
       "suite": "core",
