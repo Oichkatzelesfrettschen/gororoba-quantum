@@ -161,8 +161,9 @@ RESULT lift_shape 17 17 0
 RESULT lift_determinant_nonzero 1
 RESULT unit_witness_found 1
 RESULT unit_residual 0
-// ** redefining bad (int jc; poly Dj; matrix Cf; int bad=0; link out; int t0=timer;) export_column.sing:357
-RESULT columns 17 residual_columns 0 seconds 6
+RESULT germ_reverse_residual 0
+// ** redefining bad (int jc; poly Dj; matrix Cf; int bad=0; link out; int t0=timer;) export_column.sing:360
+RESULT columns 17 residual_columns 0 seconds 5
 RESULT span_coefficient_split 0
 RESULT span_outside 0
-RESULT span_targets 126 residual 0 seconds 36
+RESULT span_targets 126 residual 0 seconds 32
