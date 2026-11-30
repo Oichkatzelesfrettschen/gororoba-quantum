@@ -1,0 +1,27 @@
+**Review: `67e73dac5`**
+- Scope: `git diff origin/main...HEAD`; source review only. Python, builds, and test suites remain `not run` under the host rule.
+
+**Ranked Findings**
+- **1. SERIOUS — proved — Claim 5 is false as written.** `docs/notes/packages/adjacent-algebras.md:117` names `Tower.sum_sq_anticommEntry`, but that theorem yields `8 * alignedPairCount`; the nullity statement requires `Tower.sum_sq_anticommEntry_eq_finrank`. The counts `0, 42, 294, 1518` at `docs/notes/packages/adjacent-algebras.md:120` occur in neither `result.json` nor the named theorem. More decisively, `ci/gororoba_math.pin:1` points to `f69cf750...`, where `lean/GororobaMath/CayleyDickson/AnticommutatorNullity.lean` does not exist. This violates the proof citation rule at `../AGENTS.md:43`. Cite the exact theorem and a commit plus SHA-256 containing it; separately cite or retain the pair-count computation.
+- **2. MODERATE — proved — Claim 4 is falsified as a mechanism control.** `docs/evidence/cd-derivations-jordan/cd_derivations_jordan.py:73` flips only the ordered product `e_1 e_2`, while leaving `e_2 e_1` unchanged. The mutant therefore destroys both imaginary-unit anticommutativity and the involution law `conj(xy) = conj(y)conj(x)`. The failure at `docs/evidence/cd-derivations-jordan/cd_derivations_jordan.py:159` shows sensitivity to a malformed product; it does not isolate loss of alternativity. `docs/evidence/cd-derivations-jordan/README.md:25` should call this a smoke mutant rather than an alternativity control, unless a structure-preserving mutant replaces it.
+- **3. MODERATE — proved — the magic-square conclusion exceeds the evidence.** The witness at `docs/evidence/cd-derivations-jordan/README.md:19` proves that the stated anticommutator product on `H_3(S)` is not Jordan, so the standard `H_3`-based Tits construction does not acquire a sedenion row through that product. The universal wording “no sedenion row extends the magic square” at `docs/notes/packages/adjacent-algebras.md:144` also excludes different constructions, which the record does not examine. Narrow that sentence to the standard Tits construction.
+
+**Claims That Survive**
+- **4. PROVED — Claim 1.** Let `d(e_j) = sum_i D[i,j]e_i`. For output index `r`, `docs/evidence/cd-derivations-jordan/cd_derivations_jordan.py:56` supplies `s(a,b)D[r,a xor b]`; lines 57–58 supply `-s(r xor b,b)D[r xor b,a]`; lines 59–60 supply `-s(a,r xor a)D[r xor a,b]`. These are exactly the coefficients of `d(e_a e_b) - d(e_a)e_b - e_a d(e_b)`. For an integer matrix, reduction modulo a prime can only lower rank, so its GF(p) nullity equals the reduced derivation dimension and bounds the rational nullity from above.
+- **5. PROVED — Claim 2.** Schafer’s result is reported as: from dimension 16 onward, every derivation is the trivial componentwise extension of a derivation at the preceding Cayley–Dickson level. Eakin and Sathaye state the theorem and use the same doubling convention as `cd_core`, namely `(a,b)(c,d) = (ac + gamma*conj(d)b, b*conj(c) + da)`. Thus the 14-dimensional octonion `g2` extends recursively to every later level under this convention. citeturn106035search0
+- **6. PROVED/COMPUTED — Claim 3.** `docs/evidence/cd-derivations-jordan/cd_derivations_jordan.py:80` implements standard Cayley–Dickson conjugation; lines 87–99 construct Hermitian matrices; lines 102–115 implement matrix multiplication and `XY + YX`; lines 118–123 implement the homogeneous Jordan identity with the correctly scaled square `X o X`. The finite family is exactly `(D-1)^3` for `D > 1`, with the declared singleton at `D = 1`, by lines 126–128.
+- **7. COMPUTED — retained, not independently rerun.** `docs/evidence/cd-derivations-jordan/result.json:8` records zero failures for family sizes `1, 1, 27, 343` at `D = 1,2,4,8`; `docs/evidence/cd-derivations-jordan/result.json:14` records `2616/3375` failures and first witness `(1,1,12)` at `D = 16`. One valid failing pair suffices to refute the Jordan identity for the full algebra. The README correctly limits the lower-dimensional computation to this family at `docs/evidence/cd-derivations-jordan/README.md:20`.
+- **8. PROVED/COMPUTED — the derivation conclusion survives.** `docs/evidence/cd-derivations-jordan/result.json:2` records GF(1000003) nullities `3,14,14,14`. Claim 1 supplies rational upper bounds; Claim 2 supplies the 14-dimensional lower bound at `D = 16,32`. Therefore the rational derivation dimensions at those levels equal 14.
+
+**Deferred Commands**
+- Record verification:
+  `GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 "$PYTHON" -B -W error docs/evidence/cd-derivations-jordan/cd_derivations_jordan.py --check docs/evidence/cd-derivations-jordan/result.json`
+  Confirming output: `record matches its recomputation`
+- Self-test:
+  `GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 "$PYTHON" -B -W error docs/evidence/cd-derivations-jordan/cd_derivations_jordan.py --self-test`
+  Expected output: `self-test: octonion derivations 14; flipping the sign of e_1 e_2 breaks the H3 Jordan identity at D = 8`
+  That output confirms sensitivity only; it does not repair Finding 2.
+
+**Verdict**
+- The derivation system, modular-rank argument, Schafer lower bound, and Jordan-identity implementation are sound.
+- Merge readiness requires repairing the unpinned Lean citation, separating the four pair counts from that theorem, narrowing the magic-square statement, and relabeling the mutant control.
