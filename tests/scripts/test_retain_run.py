@@ -59,7 +59,14 @@ def _retain(
         (
             "results/live/qpu-job-inventory.json",
             "results/live/qpu-job-retention-audit.json",
-            ["scripts/compare_submitted_circuits.py", "scripts/ghost_calibrations.py"],
+            [
+                "scripts/compare_submitted_circuits.py",
+                "scripts/ghost_calibrations.py",
+                "scripts/ghost_run.py",
+                "scripts/local_idle_falsifier.py",
+                "ci/runner_image_records.py",
+                "ci/runner_image_records.py",
+            ],
         ),
         (
             "results/live/qpu-job-inventory.f59f9992321c.json",

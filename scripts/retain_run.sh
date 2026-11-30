@@ -1,7 +1,7 @@
 #!/bin/sh
 # Retain one collected IBM run with every register that enumerates retained jobs, in one command: the runtime seed
 # rows, a fresh observation of the run's instance, that instance's retention audit, the submitted-circuit row and
-# the ghost calibration index of a default-instance run, and the run's acquisition. The claim that cites the run
+# the ghost calibration index, ghost-run and local-idle records of a default-instance run, and the run's acquisition. The claim that cites the run
 # stays the operator's text: every acquisition must support a claim, so research_state.py --write renders the views
 # once that claim is written. research_state.py --check fails while an audit lists a run awaiting observation, so a
 # run retained without this sequence cannot pass the registry.
@@ -54,6 +54,15 @@ new=
 if [ "$audit" = results/live/qpu-job-retention-audit.json ]; then
 	"$PYTHON" scripts/compare_submitted_circuits.py --append
 	"$PYTHON" scripts/ghost_calibrations.py --add
+	# The ghost-run and local-idle records list every audited run (their --check requires it); each merge adds the
+	# new run without rerunning the retained ones, and the ghost report is a runner-image record bound by digest.
+	"$PYTHON" scripts/ghost_run.py --runs all --merge docs/evidence/ghost_runs/result.json \
+		--out docs/evidence/ghost_runs/result.json
+	"$PYTHON" scripts/local_idle_falsifier.py --merge docs/evidence/local_idle_padding/result.json.gz \
+		--out docs/evidence/local_idle_padding/result.json.gz
+	"$PYTHON" ci/runner_image_records.py write sh -c \
+		'"$PYTHON" -B -W error scripts/ghost_run.py --report docs/evidence/ghost_runs/result.json >docs/evidence/ghost_runs/report.json'
+	"$PYTHON" ci/runner_image_records.py add docs/evidence/ghost_runs/report.json
 fi
 "$PYTHON" scripts/research_state.py --add-acquisition "$id" ibm "$run" "$family" "$question"
 echo "retain_run: retained $run as $id; write the claim that cites it, then run scripts/research_state.py --write"

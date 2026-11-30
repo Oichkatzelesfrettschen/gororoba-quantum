@@ -19,6 +19,7 @@ Usage:
     "$PYTHON" scripts/local_idle_falsifier.py --runs all --out OUT --parts DIR
     "$PYTHON" scripts/local_idle_falsifier.py --plan
     "$PYTHON" scripts/local_idle_falsifier.py --check docs/evidence/local_idle_padding/result.json.gz --runs RUN[,RUN]
+    "$PYTHON" scripts/local_idle_falsifier.py --merge docs/evidence/local_idle_padding/result.json.gz --out OUT
 
 ``--check FILE`` requires FILE to list every audited run exactly once, recomputes its decision from its runs, and
 reruns each run named by ``--runs`` (``all`` reruns every one), requiring the fresh summary to equal the retained one
@@ -31,7 +32,8 @@ package versions and source digests (this script and the repository modules it e
 current ones, so a sweep that dies part way resumes at the first unfinished run. Each part and the result's
 ``platforms`` record the numeric path that computed the run (CPU model, numpy dispatch, OpenBLAS core, caps).
 ``--parts-only`` assembles the result from parts written elsewhere (the idle-falsifier workflow) and fails on a
-missing or mismatched part.
+missing or mismatched part. ``--merge RESULT --out OUT`` evaluates only the audited runs RESULT lacks, appends them,
+recomputes the decision and lists the merge under ``merged``, so a retention adds its run without rerunning the rest.
 """
 
 from __future__ import annotations
@@ -363,6 +365,27 @@ def evaluate_with_parts(
     return summary, computed_on
 
 
+def merge(retained: dict[str, Any], index: dict[str, Any]) -> dict[str, Any]:
+    """retained with each audited run it lacks evaluated and appended; every retained run keeps its summary.
+
+    The result's ``merged`` list records each merge's added runs and package versions, and the decision is
+    recomputed over every run, so a retention adds its run without rerunning the retained ones.
+    """
+    have = {run["run"] for run in retained["runs"]}
+    added = [name for name in ghost_run.audited_runs() if name not in have]
+    platforms = dict(retained.get("platforms", {}))
+    runs = list(retained["runs"])
+    for name in added:
+        runs.append(evaluate(name, index))
+        platforms[name] = platform()
+        print(json.dumps({k: v for k, v in runs[-1].items() if k != "per_replica"}), flush=True)
+    merged = [*retained.get("merged", []), {"runs": added, "versions": versions()}] if added else retained.get("merged")
+    result = dict(retained, platforms=platforms, runs=runs, decision=decision(runs))
+    if merged is not None:
+        result["merged"] = merged
+    return result
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--runs", default="all", help="all, or comma-separated run directories")
@@ -372,10 +395,16 @@ def main() -> int:
     parser.add_argument("--parts-only", action="store_true", help="assemble from --parts and refuse to evaluate")
     parser.add_argument("--inserted", type=Path, help="write the acting-replica estimate of a retained result to --out")
     parser.add_argument("--check", type=Path, help="rerun the --runs runs of a retained result and compare")
+    parser.add_argument("--merge", type=Path, help="evaluate only the audited runs a retained result lacks, into --out")
     args = parser.parse_args()
     index = json.loads(ghost_run.INDEX.read_text(encoding="utf-8"))
     if args.check:
         check(args.check, args.runs, index)
+        return 0
+    if args.merge:
+        if not args.out:
+            parser.error("--merge needs --out")
+        write_result(args.out, json.dumps(merge(read_result(args.merge), index), indent=1, sort_keys=True) + "\n")
         return 0
     if args.inserted:
         estimate = inserted_estimate(read_result(args.inserted))
