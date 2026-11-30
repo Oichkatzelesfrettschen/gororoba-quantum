@@ -3,7 +3,7 @@
 [slice_map_sign_parity.py](slice_map_sign_parity.py) reads the retained Q(i) records of the induced slice maps of
 E8-bar ([A5-598](../e8-induced-slice-map/README.md)), same-sign X ([A5-644](../x-induced-slice-map/README.md)), W8
 ([A5-724](../w8-induced-slice-map/README.md)) and Iso ([A5-727](../iso-induced-slice-map/README.md)) and writes
-[result.json](result.json) (ledger row A5-729). [predictions.md](predictions.md) holds Q1 to Q4, written before the
+[result.json](result.json) (ledger row A5-732). [predictions.md](predictions.md) holds Q1 to Q4, written before the
 script existed; the red-team report on pull request 1102 supplied them.
 
 ## Mechanism
