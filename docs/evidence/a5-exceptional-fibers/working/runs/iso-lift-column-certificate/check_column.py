@@ -38,6 +38,7 @@ SOURCE = HERE.parent / "iso-induced-slice-map"
 SCRIPT = SOURCE / "map-im-qi.sing"
 RECORD = SOURCE / "induced-im.json"
 UNIT = HERE / "unit.txt"
+SPAN = HERE / "span.txt"
 sys.path.insert(0, str(HERE.parents[5] / "gororoba_quantum"))
 
 from parallel import ordered_map  # noqa: E402
@@ -75,6 +76,11 @@ class G:
     def at_origin(self) -> tuple[Fraction, Fraction]:
         zero: dict[str | int, int] = dict.fromkeys(NAMES, 0)
         return value_of(self.re.subs(zero)), value_of(self.im.subs(zero))
+
+    def restrict_away(self, drop: str) -> G:
+        """The polynomial with the variable drop set to 0."""
+        zero: dict[str | int, int] = {drop: 0}
+        return G(self.re.subs(zero), self.im.subs(zero))
 
     def restrict(self, keep: str) -> G:
         others: dict[str | int, int] = {name: 0 for name in NAMES if name != keep}
@@ -323,6 +329,12 @@ def verdict(
     w = cert.get("W")
     if w is None or w.at_origin() == (0, 0):
         problems.append("the unit witness vanishes at the origin")
+    if (
+        w is None
+        or not (w - w.restrict_away("v")).is_zero()
+        or any(not (g - g.restrict_away("v")).is_zero() for g in cert["JG"].values())
+    ):
+        problems.append("the unit witness or a germ generator involves v")
     for idx, jg in cert["JG"].items():
         acc = ZERO
         for t, j0 in enumerate(data["J0"], start=1):
@@ -351,6 +363,58 @@ def check_item(column: int) -> list[str]:
     return [f"column {column + 1}: {p}" for p in problems]
 
 
+def read_span(text: str) -> dict[int, dict[str, Any]]:
+    """Per target q: SC constants, SJ cofactors of J_g, SV of v u0 - 1, SP of s_r PF_p."""
+    out: dict[int, dict[str, Any]] = {}
+    for line in text.splitlines():
+        parts = line.split(" ", 4)
+        entry = out.setdefault(int(parts[1]), {"SC": {}, "SJ": {}, "SV": None, "SP": {}})
+        if parts[0] == "SC":
+            entry["SC"][int(parts[2])] = parse(line.split(" ", 3)[3])
+        elif parts[0] == "SJ":
+            entry["SJ"][int(parts[2])] = parse(line.split(" ", 3)[3])
+        elif parts[0] == "SV":
+            entry["SV"] = parse(line.split(" ", 2)[2])
+        elif parts[0] == "SP":
+            entry["SP"][(int(parts[2]), int(parts[3]))] = parse(parts[4])
+    return out
+
+
+def span_problems(
+    forms: dict[str, Any], unit: dict[str, Any], span: dict[int, dict[str, Any]], targets: list[int]
+) -> list[str]:
+    """PF_q - sum_k c_qk PF_(sel k) = sum a_l J_g[l] + a_v (v u0 - 1) + sum b s_r PF_p for each target q."""
+    record = json.loads(RECORD.read_text(encoding="utf-8"))
+    selected = [int(k) for k in record["selected_weight"]]
+    raw = {a: pf4(forms["W"], QUADRUPLES[a - 1]) for a in range(1, 127)}
+    u0 = forms["pBW"].restrict("s2") * forms["pBH"].restrict("s2")
+    problems = []
+    for q in targets:
+        entry = span.get(q, {"SC": {}, "SJ": {}, "SV": None, "SP": {}})
+        d = raw[q]
+        for k, c in entry["SC"].items():
+            if c.re.total_degree() > 0 or c.im.total_degree() > 0:
+                problems.append(f"span target {q}: a non-constant coefficient")
+            d = d - c * raw[selected[k - 1]]
+        total = ZERO
+        for idx, cof in entry["SJ"].items():
+            total = total + cof * unit["JG"][idx]
+        if entry["SV"] is not None:
+            total = total + entry["SV"] * (G(GENS["v"]) * u0 - ONE)
+        for (r, a), cof in entry["SP"].items():
+            total = total + cof * G(GENS[f"s{r}"]) * raw[a]
+        if not (total - d).is_zero():
+            problems.append(f"span target {q}: the identity leaves a nonzero residual")
+    return problems
+
+
+def span_item(targets: list[int]) -> list[str]:
+    data = read_script()
+    forms = schur_forms(data)
+    unit = read_certificate(UNIT.read_text(encoding="utf-8"))
+    return span_problems(forms, unit, read_span(SPAN.read_text(encoding="utf-8")), targets)
+
+
 def self_test() -> None:
     data, forms, lm, cert = prepare(0)
     if verdict(data, forms, lm, cert):
@@ -367,7 +431,19 @@ def self_test() -> None:
     shifted = w - constant(re0) - IMAG * constant(im0)
     if "the unit witness vanishes at the origin" not in verdict(data, forms, lm, {**cert, "W": shifted}):
         raise AssertionError("control c: a witness vanishing at the origin passes")
-    print("self-test: 3 controls rejected")
+    with_v = {**cert, "W": cert["W"] + G(GENS["v"]) * G(GENS["s1"])}
+    if "the unit witness or a germ generator involves v" not in verdict(data, forms, lm, with_v):
+        raise AssertionError("control d: a witness involving v passes")
+    unit = read_certificate(UNIT.read_text(encoding="utf-8"))
+    span = read_span(SPAN.read_text(encoding="utf-8"))
+    target = next(q for q, e in sorted(span.items()) if e["SC"])
+    if span_problems(forms, unit, span, [target]):
+        raise AssertionError("the clean span target fails")
+    k = next(iter(span[target]["SC"]))
+    span[target]["SC"][k] = -span[target]["SC"][k]
+    if not span_problems(forms, unit, span, [target]):
+        raise AssertionError("control e: a negated span coefficient passes")
+    print("self-test: 5 controls rejected")
 
 
 def main() -> int:
@@ -382,9 +458,14 @@ def main() -> int:
     columns = len(read_script()["headers"])
     start = time.perf_counter()
     problems = [p for found in ordered_map(check_item, list(range(columns)), min_items=2) for p in found]
+    chunks = [list(range(start, 127, 8)) for start in range(1, 9)]
+    problems += [p for found in ordered_map(span_item, chunks, min_items=2) for p in found]
     for problem in problems:
         print("PROBLEM", problem, file=sys.stderr)
-    print(f"check_column: {columns} columns in {time.perf_counter() - start:.1f} s:", "FAIL" if problems else "PASS")
+    print(
+        f"check_column: {columns} columns and 126 span targets in {time.perf_counter() - start:.1f} s:",
+        "FAIL" if problems else "PASS",
+    )
     return 1 if problems else 0
 
 

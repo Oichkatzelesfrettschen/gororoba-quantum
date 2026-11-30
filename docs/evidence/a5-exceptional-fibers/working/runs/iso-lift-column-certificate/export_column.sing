@@ -347,4 +347,23 @@ for(jc=1;jc<=ncols(HR);jc++){
   close(out);
 }
 print("RESULT columns "+string(ncols(HR))+" residual_columns "+string(bad)+" seconds "+string(timer-t0));
+// Spanning: every raw PF_q is a constant combination of the selected PF_(sel k) modulo J + m PF, with cofactors.
+ideal NQ=reduce(RAW,T0); matrix CQ=coeffs(NQ,hmons);
+print("RESULT span_coefficient_split "+string(size(ideal(matrix(hmons)*CQ-matrix(NQ)))));
+print("RESULT span_outside "+string(size(reduce(module(CQ),std(module(CW))))));
+matrix SQ=lift(module(CW),module(CQ));
+int sbad=0; poly Sq; t0=timer;
+link so=":w span.txt";
+for(a=1;a<=126;a++){
+  Sq=RAW[a]; for(k=1;k<=g;k++){ Sq=Sq-SQ[k,a]*RAW[sel[k]]; }
+  Cf=lift(M,ideal(Sq));
+  if(size(ideal(matrix(M)*Cf-matrix(ideal(Sq))))!=0){sbad++;}
+  for(k=1;k<=g;k++){ if(SQ[k,a]!=0){ write(so,"SC "+string(a)+" "+string(k)+" "+string(SQ[k,a])); } }
+  for(b=1;b<=mm;b++){ if(Cf[b,1]!=0){
+    if(b<=nJ){ write(so,"SJ "+string(a)+" "+string(b)+" "+string(Cf[b,1])); }
+    if(b==nJ+1){ write(so,"SV "+string(a)+" "+string(Cf[b,1])); }
+    if(b>nJ+1){ write(so,"SP "+string(a)+" "+string(mr[b])+" "+string(ma[b])+" "+string(Cf[b,1])); } } }
+}
+close(so);
+print("RESULT span_targets 126 residual "+string(sbad)+" seconds "+string(timer-t0));
 quit;
