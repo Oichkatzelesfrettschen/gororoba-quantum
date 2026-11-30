@@ -237,4 +237,5 @@ the merged optimum (maximum 1.03).
   does not.
 - Reproduce: "$PYTHON" docs/evidence/pathion-kernel-map/orientation-architecture/orientation_architecture.py --check
   (offline); --recompute-circuits needs the live Target of ibm_kingston.
-
+- Charge offset: the model's per-PUB charge against the retained ibm_kingston run of the merged case is measured in
+  [charge-offset.md](../evidence/pathion-kernel-map/orientation-architecture/charge-offset.md) (pool row QPU-135).
