@@ -549,6 +549,8 @@ def compiled_item(job: tuple[str, int, bool]) -> dict[str, int]:
         register = f"{component['register_prefix']}r{replica}_c"
         if name.startswith(FOUR_TERM_PREFIX) or register not in {r.name for r in circuit.cregs}:
             continue
+        if swap_arms and component["reference"]:
+            continue
         if swap_arms:
             name = name.replace("_plus", "_MINUS").replace("_minus", "_plus").replace("_MINUS", "_minus")
         law = region_law(circuit, register, qubits)
