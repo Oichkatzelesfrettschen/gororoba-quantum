@@ -354,6 +354,19 @@ def validate(result: dict[str, Any]) -> None:
     for name in ("M0", "M3"):
         for twist in ("q1", "q2"):
             require(t5[name][twist]["separates"], f"T5: {name} does not separate {twist}")
+    # Recorded outcomes the README states (T4 and the unpredicted part of T5).
+    require(t2["mutant_rank"] == 303, f"T2: the README states mutant rank 303, got {t2['mutant_rank']}")
+    for dim, row in result["t4_lower_dimensions"].items():
+        require(row["rank"] == row["symmetric_dimension"], f"T4: rank at dimension {dim}")
+    require(t5["M5"]["bt_distinct"] == t5["M3"]["bt_distinct"], "T5: M5 differs from M3 at B_t")
+    for name, witnesses in (("M0", 0), ("M3", 0), ("M5", 0), ("M4", 48), ("M6", 24)):
+        for twist in ("q1", "q2"):
+            row = t5[name][twist]
+            require(row["separates"], f"T5: {name} does not separate {twist}")
+            require(row["single_pair_witnesses"] == witnesses, f"T5: {name} witnesses for {twist}")
+    for name in ("M4", "M6"):
+        expected = sorted(json.dumps([["2", "-4"], ["4", str(c)]]) for c in (-12, -28, 20, 4))
+        require(t5[name]["bt_distinct"] == expected, f"T5: {name} at B_t")
 
 
 def self_test() -> None:
