@@ -17331,7 +17331,7 @@
       "domain": "hardware",
       "evidence_class": "preregistered hardware inference",
       "status": "established",
-      "boundary": "The devices read each pattern's side of 3/8; the nullities follow from that classification by counting over the algebra, not from a direct device reading. The ibm_fez complex-against-real difference is one of six such intervals and the only one that excludes zero; the design does not isolate its mechanism, and it leaves the lowest aligned pattern at 0.4657, far from 3/8. One placement per device under one calibration each. The case dry runs of 2026-11-29T0636 keep pointers to archives that are lost (gororoba-quantum issue 1095); the submitted runs keep their own isa.qpy.",
+      "boundary": "The devices read each pattern's side of 3/8; the nullities follow from that classification by counting over the algebra, not from a direct device reading. The ibm_fez complex-against-real difference is one of six such intervals and the only one that excludes zero; the design does not isolate its mechanism, and it leaves the lowest aligned pattern at 0.4657, far from 3/8. One placement per device under one calibration each.",
       "evidence": [
         {
           "path": "results/live/2026-11-29T164815.625191Z/collect.json",
@@ -17370,7 +17370,7 @@
       "domain": "hardware",
       "evidence_class": "preregistered hardware inference",
       "status": "established",
-      "boundary": "The bin-dependent visibility V(y) that each twin pair shares, and the ordering of the complex strata by paired replica intervals, are post hoc readings of the same file, not decisions of the case. The runs used no dynamical decoupling and no twirling. Pair A on ibm_fez routes to 136 and 117 CZ, so the case's premise of one compiled skeleton per twin pair fails there. On ibm_marrakesh the packed-against-isolated reference flags a packing degradation (z = -8.4). The case dry run's archive is lost (gororoba-quantum issue 1095).",
+      "boundary": "The bin-dependent visibility V(y) that each twin pair shares, and the ordering of the complex strata by paired replica intervals, are post hoc readings of the same file, not decisions of the case. The runs used no dynamical decoupling and no twirling. Pair A on ibm_fez routes to 136 and 117 CZ, so the case's premise of one compiled skeleton per twin pair fails there. On ibm_marrakesh the packed-against-isolated reference flags a packing degradation (z = -8.4).",
       "evidence": [
         {
           "path": "results/live/2026-11-29T184307.452373Z/collect.json",
