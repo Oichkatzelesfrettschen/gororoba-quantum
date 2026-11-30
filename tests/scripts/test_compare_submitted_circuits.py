@@ -247,7 +247,6 @@ def test_check_rows_refuses_a_ledger_of_another_qiskit_release(tmp_path, monkeyp
         comparison.check_rows(other)
 
 
-
 def rewritten_run(tmp_path, monkeypatch, *, policy, manifest: bool = True, kind: str = "SamplexItem"):
     """A twirled or DD run: isa.qpy names the PUB, the retained template carries the service's own name."""
     from qiskit import QuantumCircuit, qpy

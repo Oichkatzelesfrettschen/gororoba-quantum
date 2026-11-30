@@ -142,7 +142,8 @@ def main() -> int:
         items = []
         for position, (name, built, item) in enumerate(zip(names, rebuilt.items, submitted.items, strict=True)):
             checks = same_item(built, item)
-            require(all(checks.values()), f"{entry['job_id']}: item {position} ({name}) differs from its rebuild: {checks}")
+            where = f"{entry['job_id']}: item {position} ({name})"
+            require(all(checks.values()), f"{where} differs from its rebuild: {checks}")
             template = item.circuit
             require(all(template.name != kept.name for kept in circuits), f"template name {template.name} repeats")
             circuits.append(template)
