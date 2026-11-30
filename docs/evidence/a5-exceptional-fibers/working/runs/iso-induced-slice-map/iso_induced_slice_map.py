@@ -353,6 +353,38 @@ def transport_identity(directory: Path | None = None) -> dict[str, Any]:
 CONTROLS = w8.CONTROLS
 
 
+def cell_problems(item: tuple[str, str]) -> list[str]:
+    """The departures of one cell's Q(i) stages, record and lift; a worker of verify through parallel.ordered_map."""
+    cell, directory = item
+    here = Path(directory)
+    generators, quadrics = w8.counts(cell)
+    found: list[str] = []
+    for mode in MODES:
+        name = f"{mode}-{cell}-qi"
+        if (here / f"{name}.sing").read_text(encoding="utf-8") != w8.emit(cell, 0, 0, mode):
+            found.append(f"{name}.sing: differs from the regenerated script")
+        lines = (here / f"{name}.log").read_text(encoding="utf-8").splitlines()
+        found += w8.log_problems(f"{name}.log", lines, "RESULT done 1")
+        found += key_problems(f"{name}.log", lines, mode)
+    retained = (here / f"induced-{cell}.json").read_text(encoding="utf-8")
+    try:
+        record = collect(cell, here)
+    except (RuntimeError, KeyError, IndexError, ValueError) as error:
+        return [*found, f"induced-{cell}.json: its logs do not collect ({error})"]
+    if retained != json.dumps(record, indent=1, sort_keys=True) + "\n":
+        found.append(f"induced-{cell}.json: differs from the record collected from its logs")
+    found += [
+        f"induced-{cell}.json: {message}"
+        for message in xmap.record_problems(record, generators, quadrics, w8.header_selected(cell))
+    ]
+    found += [f"induced-{cell}.json: {message}" for message in map_problems(record)]
+    high = (here / f"high-{cell}-qi.log").read_text(encoding="utf-8").splitlines()
+    outside = [line for line in high if line.startswith("RESULT header_high_weight_outside")]
+    if outside != ["RESULT header_high_weight_outside 0"]:
+        found.append(f"high-{cell}-qi.log: a high-weight part outside J + m I")
+    return found
+
+
 def verify(directory: Path | None = None) -> list[str]:
     """Every departure of the retained files of this directory from the finding; no Singular runs."""
     here = HERE if directory is None else directory
@@ -360,31 +392,10 @@ def verify(directory: Path | None = None) -> list[str]:
     generators, quadrics = w8.counts("im")
     dimension, multiplicity = w8.cone("im")
     base._require((generators, quadrics, dimension, multiplicity) == (*w8.counts("ip"), *w8.cone("ip")), "sizes differ")
-    for cell in CELLS:
-        for mode in MODES:
-            name = f"{mode}-{cell}-qi"
-            if (here / f"{name}.sing").read_text(encoding="utf-8") != w8.emit(cell, 0, 0, mode):
-                found.append(f"{name}.sing: differs from the regenerated script")
-            lines = (here / f"{name}.log").read_text(encoding="utf-8").splitlines()
-            found += w8.log_problems(f"{name}.log", lines, "RESULT done 1")
-            found += key_problems(f"{name}.log", lines, mode)
-        retained = (here / f"induced-{cell}.json").read_text(encoding="utf-8")
-        try:
-            record = collect(cell, here)
-        except (RuntimeError, KeyError, IndexError, ValueError) as error:
-            found.append(f"induced-{cell}.json: its logs do not collect ({error})")
-            continue
-        if retained != json.dumps(record, indent=1, sort_keys=True) + "\n":
-            found.append(f"induced-{cell}.json: differs from the record collected from its logs")
-        found += [
-            f"induced-{cell}.json: {message}"
-            for message in xmap.record_problems(record, generators, quadrics, w8.header_selected(cell))
-        ]
-        found += [f"induced-{cell}.json: {message}" for message in map_problems(record)]
-        high = (here / f"high-{cell}-qi.log").read_text(encoding="utf-8").splitlines()
-        outside = [line for line in high if line.startswith("RESULT header_high_weight_outside")]
-        if outside != ["RESULT header_high_weight_outside 0"]:
-            found.append(f"high-{cell}-qi.log: a high-weight part outside J + m I")
+    import weight_slice_fiber_relations as ws
+
+    for problems in ws.parallel.ordered_map(cell_problems, [(cell, str(here)) for cell in CELLS], min_items=2):
+        found += problems
     invariants = f"RESULT generators {quadrics} dim {dimension} mult {multiplicity} det nonzero 1"
     header = f"RESULT header generators {quadrics} dim {dimension} mult {multiplicity}"
     for kind, cell, prime, root in reductions():

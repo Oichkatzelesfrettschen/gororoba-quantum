@@ -42,6 +42,7 @@ tree clean. The raw reports stay in the session's ignored files. Fixes are in 6f
 | Neon: `header_signs` rebinding of the W8 module on import | no change: the module documents the rebinding, and the W8 module's own runs import it separately |
 | Neon conjecture: c(q) = (-1)^\|q cap {1,2,3}\| and r(q) = (-1)^\|q cap {1,3,7}\| on every principal 4-Pfaffian of all four fibers (77 of 77 checked by the red-teamer), and a conjugation-parity law with S_b = {4,8,9} | open, hypothesis: not recomputed here; cheapest test named in the report |
 | codex conjecture: c and r as products of diagonal characters d_c, d_r on the nine slice coordinates | open, hypothesis; consistent in form with the Neon subset-parity statement |
+| Hosted Codex round on head a4297dc29: one thread, the per-cell loop of `verify` ran serially against the rule that independent CPU-bound loops use `parallel.py` | fixed: `cell_problems` runs each cell through `parallel.ordered_map`; verify, the self-test and the tests pass unchanged |
 
 ## Advisor verdict (round 2)
 
