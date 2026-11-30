@@ -34,7 +34,11 @@ each measured qubit's own ordered sequence of cz partners. P3c, added with P3b, 
 gates within a run that only diagonal gates on that qubit separate in the unpadded ISA circuit (isa.qpy), since cz
 gates that share a qubit commute; it is a necessary condition for equivalence, checked qubit by qubit, each submitted
 program against its own run's ISA circuit. The three arms were transpiled in separate dry runs, so the record also
-reports, for each pair of arms, on how many PUBs their ISA circuits share every qubit's cz partner order.
+reports, for each pair of arms, on how many PUBs their ISA circuits share every qubit's cz partner order. P1b, added
+after review, repeats P1 on profiles normalized by the replicas' mean visibility instead of each replica's own, since a
+replica whose pair-B visibility is near zero dominates a per-replica normalization. The template diff requires every
+counts as a decoupling pulse only an x with a delay beside it on its own qubit, and reports the other x gates, which
+belong to the circuit, apart.
 """
 
 from __future__ import annotations
@@ -149,6 +153,8 @@ def run_reading(tag: str) -> dict[str, Any]:
     void = [i for i, row in enumerate(per) if con(row, "e1pie3") + con(row, "e1pe3") <= 0]
     good = [i for i in range(len(per)) if i not in void]
     corr, b_index, n_bp, n_bm, n_a, c_r3, k_u, k_m, profiles = [], [], [], [], [], [], [], [], []
+    raw_profiles: list[np.ndarray] = []
+    v_outs: list[float] = []
     for i in good:
         vc = output_contrast(measured["ckmap_e1pie26_plus"][i], measured["ckmap_e1pie26_minus"][i]) * ic
         vr = output_contrast(measured["ckmap_e1pe26_plus"][i], measured["ckmap_e1pe26_minus"][i]) * ir
@@ -162,6 +168,8 @@ def run_reading(tag: str) -> dict[str, Any]:
         k_u.append((i, (v_u - v_0) / v_out))
         k_m.append((i, (v_m - v_a) / v_out))
         profiles.append(v / v_out)
+        raw_profiles.append(v)
+        v_outs.append(v_out)
         row = per[i]
         n_bp.append(16 * con(row, "e1pie26") / (con(row, "e1pie26") + con(row, "e1pe26")))
         n_bm.append(16 * con(row, "e1mie26") / (con(row, "e1mie26") + con(row, "e1pe26")))
@@ -191,9 +199,11 @@ def run_reading(tag: str) -> dict[str, Any]:
             "n_c_hat_pair_b_interval": [interval(n_bp), interval(n_bm)],
             "n_c_hat_pair_a_pooled": r6(16 * pooled("e1pie3") / vis_a),
             "c_e1pe3": interval(c_r3),
+            "pair_b_v_out_per_replica": [r6(x) for x in v_outs],
         },
         "labels": labels,
         "profile": np.mean(profiles, axis=0),
+        "profile_pooled": np.mean(raw_profiles, axis=0) / statistics.fmean(v_outs),
         "k_u": dict(k_u),
         "k_m": dict(k_m),
     }
@@ -207,27 +217,40 @@ def paired(before: dict[int, float], after: dict[int, float]) -> dict[str, Any]:
 def delta_models(before: dict[str, Any], after: dict[str, Any]) -> dict[str, Any]:
     labels = before["labels"]
     delta = after["profile"] - before["profile"]
+    pooled = after["profile_pooled"] - before["profile_pooled"]
     means = {c: r6(float(delta[labels == c].mean())) for c in ("U", "L_M", "L_A")}
     return {
         "class_means": means,
         "classes": ols(delta, class_design(labels)),
         "bits": ols(delta, bit_design()),
+        "pooled_normalization": {
+            "class_means": {c: r6(float(pooled[labels == c].mean())) for c in ("U", "L_M", "L_A")},
+            "classes": ols(pooled, class_design(labels)),
+            "bits": ols(pooled, bit_design()),
+        },
         "k_u": paired(before["k_u"], after["k_u"]),
         "k_m": paired(before["k_m"], after["k_m"]),
     }
 
 
 def qubit_profile(circuit: QuantumCircuit) -> dict[int, dict[str, float]]:
+    """Per measured qubit: x count, x gates beside a delay on that qubit, and delay count, total and maximum.
+
+    A decoupling pass inserts its x pulses into idle windows, so each one has a delay on its own qubit as a
+    neighbor (delay-x-delay, or x-delay-x inside a twirling box); an x without one is a gate of the circuit.
+    """
     measured = {
         circuit.find_bit(q).index for inst in circuit.data if inst.operation.name == "measure" for q in inst.qubits
     }
-    out = {q: {"x": 0, "delays": 0, "delay_total": 0.0, "delay_max": 0.0} for q in measured}
+    out = {q: {"x": 0, "x_beside_delay": 0, "delays": 0, "delay_total": 0.0, "delay_max": 0.0} for q in measured}
+    timeline: dict[int, list[str]] = {q: [] for q in measured}
     for inst in circuit.data:
         name = inst.operation.name
         for qubit in inst.qubits:
             q = circuit.find_bit(qubit).index
             if q not in out:
                 continue
+            timeline[q].append(name)
             if name == "x":
                 out[q]["x"] += 1
             elif name == "delay":
@@ -235,6 +258,10 @@ def qubit_profile(circuit: QuantumCircuit) -> dict[int, dict[str, float]]:
                 out[q]["delays"] += 1
                 out[q]["delay_total"] += duration
                 out[q]["delay_max"] = max(out[q]["delay_max"], duration)
+    for q, names in timeline.items():
+        out[q]["x_beside_delay"] = sum(
+            name == "x" and "delay" in names[max(index - 1, 0) : index + 2] for index, name in enumerate(names)
+        )
     return out
 
 
@@ -307,7 +334,16 @@ def template_diff(
 ) -> dict[str, Any]:
     require(len(dd) == len(twirl), f"{len(dd)} DD programs against {len(twirl)} templates")
     require(all(len(v) == len(dd) for v in logical.values()), "logical program counts differ")
-    pubs, same_cz, same_partners, within, logical_equal, x_ratio, max_ratio = [], [], [], [], [], [], []
+    pubs, same_cz, same_partners, within, logical_equal, x_ratio, max_ratio, total_ratio = (
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+    )
     for index, (a, b) in enumerate(zip(dd, twirl, strict=True)):
         units = {inst.operation.unit for c in (a, b) for inst in c.data if inst.operation.name == "delay"}
         require(len(units) == 1, f"pub {index}: delay units {units}")
@@ -331,10 +367,14 @@ def template_diff(
                 "cz_counts": [len(two_qubit_sequence(logical[tag][index])) for tag in RUNS],
             }
         )
-        xa = sum(v["x"] for v in pa.values())
-        xb = sum(v["x"] for v in pb.values())
+        xa = sum(v["x_beside_delay"] for v in pa.values())
+        xb = sum(v["x_beside_delay"] for v in pb.values())
+        circuit_x = [sum(v["x"] - v["x_beside_delay"] for v in p.values()) for p in (pa, pb)]
+        da = sum(v["delay_total"] for v in pa.values())
+        db = sum(v["delay_total"] for v in pb.values())
+        total_ratio.append(db / da)
         shorter = sum(pb[q]["delay_max"] < pa[q]["delay_max"] for q in pa)
-        more = sum(pb[q]["x"] > pa[q]["x"] for q in pa)
+        more = sum(pb[q]["x_beside_delay"] > pa[q]["x_beside_delay"] for q in pa)
         x_ratio.append(xb / xa if xa else math.inf)
         max_ratio.append(
             statistics.fmean(pb[q]["delay_max"] / pa[q]["delay_max"] for q in pa if pa[q]["delay_max"] > 0)
@@ -351,6 +391,7 @@ def template_diff(
                 "ops_dd": dict(sorted(Counter(i.operation.name for i in a.data).items())),
                 "ops_twirl": dict(sorted(Counter(i.operation.name for i in b.data).items())),
                 "dd_pulses_measured_qubits": [xa, xb],
+                "circuit_x_measured_qubits": circuit_x,
                 "delay_total_measured_qubits": [
                     r6(sum(v["delay_total"] for v in pa.values())),
                     r6(sum(v["delay_total"] for v in pb.values())),
@@ -372,6 +413,7 @@ def template_diff(
         },
         "dd_pulse_ratio_range": [r6(min(x_ratio)), r6(max(x_ratio))],
         "longest_delay_ratio_range": [r6(min(max_ratio)), r6(max(max_ratio))],
+        "delay_total_ratio_range": [r6(min(total_ratio)), r6(max(total_ratio))],
     }
 
 
@@ -385,6 +427,8 @@ def compute() -> dict[str, Any]:
     predictions = {
         "P1_baseline_to_dd_loads_on_classes": to_dd["classes"]["p"] < 0.05
         and to_dd["classes"]["r2"] > to_dd["bits"]["r2"],
+        "P1b_pooled_profile_loads_on_classes": to_dd["pooled_normalization"]["classes"]["p"] < 0.05
+        and to_dd["pooled_normalization"]["classes"]["r2"] > to_dd["pooled_normalization"]["bits"]["r2"],
         "P2_twirl_moves_k_u_less_than_dd": abs(to_twirl["k_u"]["mean"]) < abs(to_dd["k_u"]["mean"]),
         "P3_twirl_keeps_cz_sequence": diff["cz_sequence_equal_all"],
         "P3b_twirl_keeps_cz_partner_order": diff["cz_partner_order_equal_all"],

@@ -90,6 +90,31 @@
     "low": "-0.315202",
     "mean": "0.220126",
     "n": 8
+   },
+   "pooled_normalization": {
+    "bits": {
+     "df": [
+      5,
+      26
+     ],
+     "f": "1.159748",
+     "p": "0.355201",
+     "r2": "0.182358"
+    },
+    "class_means": {
+     "L_A": "-0.397932",
+     "L_M": "0.176643",
+     "U": "-0.032999"
+    },
+    "classes": {
+     "df": [
+      2,
+      29
+     ],
+     "f": "4.044647",
+     "p": "0.028227",
+     "r2": "0.218103"
+    }
    }
   },
   "dd_to_twirl": {
@@ -127,11 +152,37 @@
     "low": "-0.058693",
     "mean": "0.001931",
     "n": 8
+   },
+   "pooled_normalization": {
+    "bits": {
+     "df": [
+      5,
+      26
+     ],
+     "f": "0.529915",
+     "p": "0.751559",
+     "r2": "0.092482"
+    },
+    "class_means": {
+     "L_A": "0.023286",
+     "L_M": "-0.009101",
+     "U": "0.001004"
+    },
+    "classes": {
+     "df": [
+      2,
+      29
+     ],
+     "f": "0.042603",
+     "p": "0.958352",
+     "r2": "0.002930"
+    }
    }
   }
  },
  "predictions": {
   "P1_baseline_to_dd_loads_on_classes": false,
+  "P1b_pooled_profile_loads_on_classes": true,
   "P2_twirl_moves_k_u_less_than_dd": true,
   "P3_twirl_keeps_cz_sequence": false,
   "P3b_twirl_keeps_cz_partner_order": false,
@@ -171,6 +222,16 @@
    "n_c_hat_pair_b_pooled": [
     "9.749820",
     "9.787610"
+   ],
+   "pair_b_v_out_per_replica": [
+    "0.205161",
+    "-0.061638",
+    "0.229183",
+    "0.465755",
+    "0.346438",
+    "0.150512",
+    "0.300631",
+    "0.353424"
    ],
    "replicas": 8,
    "run": "results/live/2026-11-30T013833.990255Z",
@@ -215,6 +276,16 @@
     "12.041964",
     "11.996347"
    ],
+   "pair_b_v_out_per_replica": [
+    "0.445325",
+    "0.273118",
+    "0.408019",
+    "0.277172",
+    "0.346727",
+    "0.289506",
+    "0.309089",
+    "0.352664"
+   ],
    "replicas": 8,
    "run": "results/live/2026-11-30T014017.250890Z",
    "twin_correlation_min_median": [
@@ -258,6 +329,16 @@
     "12.049891",
     "12.112171"
    ],
+   "pair_b_v_out_per_replica": [
+    "0.315794",
+    "0.317191",
+    "0.373164",
+    "0.147100",
+    "0.293634",
+    "0.103326",
+    "0.238438",
+    "0.189425"
+   ],
    "replicas": 8,
    "run": "results/live/2026-11-30T014308.566921Z",
    "twin_correlation_min_median": [
@@ -275,8 +356,12 @@
   "cz_reorder_within_commuting_runs_all": true,
   "cz_sequence_equal_all": false,
   "dd_pulse_ratio_range": [
-   "3.593846",
+   "3.616099",
    "4.160920"
+  ],
+  "delay_total_ratio_range": [
+   "0.249377",
+   "0.433846"
   ],
   "logical_cz_partner_order_equal_pubs": {
    "baseline_dd": 3,
@@ -289,6 +374,10 @@
   ],
   "pubs": [
    {
+    "circuit_x_measured_qubits": [
+     0,
+     0
+    ],
     "cz": [
      1088,
      1088
@@ -340,6 +429,10 @@
     "qubits_with_shorter_longest_delay": 39
    },
    {
+    "circuit_x_measured_qubits": [
+     0,
+     0
+    ],
     "cz": [
      136,
      136
@@ -391,6 +484,10 @@
     "qubits_with_shorter_longest_delay": 4
    },
    {
+    "circuit_x_measured_qubits": [
+     0,
+     0
+    ],
     "cz": [
      1088,
      1088
@@ -442,6 +539,10 @@
     "qubits_with_shorter_longest_delay": 39
    },
    {
+    "circuit_x_measured_qubits": [
+     8,
+     0
+    ],
     "cz": [
      1256,
      1192
@@ -450,7 +551,7 @@
     "cz_reorder_within_commuting_runs": true,
     "cz_sequence_equal": false,
     "dd_pulses_measured_qubits": [
-     1636,
+     1628,
      6240
     ],
     "delay_total_measured_qubits": [
@@ -493,6 +594,10 @@
     "qubits_with_shorter_longest_delay": 39
    },
    {
+    "circuit_x_measured_qubits": [
+     8,
+     0
+    ],
     "cz": [
      1256,
      1192
@@ -501,7 +606,7 @@
     "cz_reorder_within_commuting_runs": true,
     "cz_sequence_equal": false,
     "dd_pulses_measured_qubits": [
-     1636,
+     1628,
      6240
     ],
     "delay_total_measured_qubits": [
@@ -544,6 +649,10 @@
     "qubits_with_shorter_longest_delay": 39
    },
    {
+    "circuit_x_measured_qubits": [
+     8,
+     0
+    ],
     "cz": [
      1256,
      1192
@@ -552,7 +661,7 @@
     "cz_reorder_within_commuting_runs": true,
     "cz_sequence_equal": false,
     "dd_pulses_measured_qubits": [
-     1636,
+     1628,
      6240
     ],
     "delay_total_measured_qubits": [
@@ -595,6 +704,10 @@
     "qubits_with_shorter_longest_delay": 39
    },
    {
+    "circuit_x_measured_qubits": [
+     8,
+     0
+    ],
     "cz": [
      1256,
      1192
@@ -603,7 +716,7 @@
     "cz_reorder_within_commuting_runs": true,
     "cz_sequence_equal": false,
     "dd_pulses_measured_qubits": [
-     1636,
+     1628,
      6240
     ],
     "delay_total_measured_qubits": [
@@ -646,6 +759,10 @@
     "qubits_with_shorter_longest_delay": 39
    },
    {
+    "circuit_x_measured_qubits": [
+     8,
+     0
+    ],
     "cz": [
      1000,
      936
@@ -654,7 +771,7 @@
     "cz_reorder_within_commuting_runs": true,
     "cz_sequence_equal": false,
     "dd_pulses_measured_qubits": [
-     1300,
+     1292,
      4672
     ],
     "delay_total_measured_qubits": [
@@ -697,6 +814,10 @@
     "qubits_with_shorter_longest_delay": 39
    },
    {
+    "circuit_x_measured_qubits": [
+     8,
+     0
+    ],
     "cz": [
      1000,
      936
@@ -705,7 +826,7 @@
     "cz_reorder_within_commuting_runs": true,
     "cz_sequence_equal": false,
     "dd_pulses_measured_qubits": [
-     1300,
+     1292,
      4672
     ],
     "delay_total_measured_qubits": [
@@ -748,6 +869,10 @@
     "qubits_with_shorter_longest_delay": 39
    },
    {
+    "circuit_x_measured_qubits": [
+     8,
+     0
+    ],
     "cz": [
      1256,
      1192
@@ -756,7 +881,7 @@
     "cz_reorder_within_commuting_runs": true,
     "cz_sequence_equal": false,
     "dd_pulses_measured_qubits": [
-     1636,
+     1628,
      6240
     ],
     "delay_total_measured_qubits": [
@@ -799,6 +924,10 @@
     "qubits_with_shorter_longest_delay": 39
    },
    {
+    "circuit_x_measured_qubits": [
+     8,
+     0
+    ],
     "cz": [
      1256,
      1192
@@ -807,7 +936,7 @@
     "cz_reorder_within_commuting_runs": true,
     "cz_sequence_equal": false,
     "dd_pulses_measured_qubits": [
-     1636,
+     1628,
      6240
     ],
     "delay_total_measured_qubits": [
