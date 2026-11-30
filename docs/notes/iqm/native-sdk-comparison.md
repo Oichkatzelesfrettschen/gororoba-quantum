@@ -7,6 +7,8 @@ request. Our code stays authoritative for approval binding, digests and records.
 
 ## Native transpile: `scripts/iqm_native_compile.py`
 
+The compile pools chunks of at least 40 circuits over one backend each ([review record](../../archive/reviews/iqm-native-compile-chunked-pool/README.md), issue 1058).
+
 The tool reads each case circuit (native prx, cz, measure on QB names) back into Qiskit with
 `deserialize_instructions`, runs `transpile_to_IQM` (optimization level 1) against the retained dynamic architecture
 of calibration set a8782702 and serializes the result. The case writes one measure key `m` for all measured qubits;
