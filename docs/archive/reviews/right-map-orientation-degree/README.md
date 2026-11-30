@@ -23,6 +23,8 @@ could not import Qiskit in its read-only sandbox; the red-teamer replayed the re
 | Neon 5: the parameter `plus_right` held the minus-arm orientation | fixed: renamed |
 | Neon 6: O1 needs i > 0 (at i = 0 the two orientations differ at 2^(n-1) - 1 points) | noted in the program text ("for 0 < i < j"); the predictions file keeps its committed bytes |
 
+| Hosted Codex round on head 99590f03b | clean, no thread |
+
 ## Advisor verdict
 
 The Advisor confirmed the dispositions above except the first wording of the ablation: "the drop needs both"
