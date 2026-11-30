@@ -6,6 +6,7 @@ retentions that fork a chain fail on the pull request that brings them.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import ghost_run
@@ -25,6 +26,11 @@ def test_ghost_runs_cover_every_audited_run() -> None:
     _require(
         sorted(names) == ghost_run.audited_runs() and len(set(names)) == len(names), "not each audited run exactly once"
     )
+
+
+def test_folded_report_covers_every_audited_run() -> None:
+    rows = json.loads((ROOT / "docs/evidence/ghost_runs/result.chain/report.json").read_text(encoding="utf-8"))["runs"]
+    _require(sorted(row["run"] for row in rows) == ghost_run.audited_runs(), "the chain report misses a run")
 
 
 def test_local_idle_covers_every_audited_run() -> None:

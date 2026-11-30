@@ -15,7 +15,6 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-import sys
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -68,6 +67,8 @@ def apply(previous: dict[str, Any], step: dict[str, Any], serialize: Serialize, 
         raise RuntimeError(f"{name}: schema {step.get('schema')!r}, not {SCHEMA}")
     if digest(serialize(previous)) != step["previous_sha256"]:
         raise RuntimeError(f"{name}: written over another record than the one it follows (a forked chain)")
+    if len(set(step["order"])) != len(step["order"]):
+        raise RuntimeError(f"{name}: order names a run twice")
     runs = {run["run"]: run for run in previous["runs"]}
     runs.update(step["runs"])
     missing = [n for n in step["order"] if n not in runs]
@@ -105,24 +106,3 @@ def append(
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(step, indent=1) + "\n", encoding="utf-8")
     return path
-
-
-def latest(base: Path) -> Path | None:
-    """The newest change file of base's chain, or None for an unchanged base."""
-    found = changes(base)
-    return found[-1] if found else None
-
-
-def main(argv: list[str]) -> int:
-    """latest BASE: print the newest change file's path without its .json suffix, or BASE's stem when none exists."""
-    if len(argv) != 2 or argv[0] != "latest":
-        print("usage: record_chain.py latest BASE", file=sys.stderr)
-        return 2
-    base = Path(argv[1])
-    newest = latest(base)
-    print((newest.with_suffix("") if newest else base.with_name(base.name.split(".")[0])).as_posix())
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))

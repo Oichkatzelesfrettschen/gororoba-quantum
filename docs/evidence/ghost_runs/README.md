@@ -26,8 +26,8 @@ next change file of [result.chain/](result.chain/) (`gororoba_quantum/record_cha
 `NNNN.json` holds the runs and pairs the merge added or replaced, and the
 sha256 of the folded record before and after it, so a forked or edited chain
 fails. Every reader (`--check`, `--report`, `--provenance`, `--merge`) folds
-the chain, and `NNNN-report.json` is `--report result.json` of the folded
-record at that change. [result.chain/0001.json](result.chain/0001.json) ghosts the 14 runs
+the chain, and [result.chain/report.json](result.chain/report.json) is `--report
+result.json` of the folded record, rewritten with each change. [result.chain/0001.json](result.chain/0001.json) ghosts the 14 runs
 retained since 2026-11-06 in full and adds 156 (run, snapshot) pairs over 12
 snapshots to 30 retained runs, merged on CPU in 4,641 s. The table below covers the pinned base.
 
@@ -201,6 +201,6 @@ under two calibrations, hence two execution means.
   recomputes every summary and recorded-replay agreement from the retained
   distances, all on the record folded with its chain. `--report result.json
   --base-only` must reproduce [report.json](report.json), and `--report
-  result.json` the newest change file's report, correlations included, byte
+  result.json` [result.chain/report.json](result.chain/report.json), correlations included, byte
   for byte. `tests/scripts/test_run_audit_chains.py` folds the chain alone on
   every pull request and requires every audited run exactly once.

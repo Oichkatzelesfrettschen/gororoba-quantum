@@ -58,6 +58,14 @@ def test_a_forked_chain_fails(tmp_path: Path) -> None:
         record_chain.fold(path, _read, _serialize)
 
 
+def test_a_run_named_twice_fails(tmp_path: Path) -> None:
+    path, base = _base(tmp_path)
+    step = record_chain.change(base, {**base, "runs": [*base["runs"], {"run": "c", "x": 4}]}, _serialize)
+    step["order"].append("a")
+    with pytest.raises(RuntimeError, match="names a run twice"):
+        record_chain.apply(base, step, _serialize)
+
+
 def test_a_gap_or_an_edit_fails(tmp_path: Path) -> None:
     path, base = _base(tmp_path)
     record_chain.append(path, {**base, "runs": [*base["runs"], {"run": "c", "x": 4}]}, _read, _serialize)

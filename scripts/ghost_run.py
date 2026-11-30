@@ -931,6 +931,10 @@ def merge(path: Path, out: Path, device: str, index: dict[str, Any]) -> None:
         f"merge: {len(added)} runs in full ({len(replaced)} replace stale entries), {len(pairs)} (run, snapshot) pairs",
         flush=True,
     )
+    if not added and not pairs and not replaced:
+        # merged_result() would still record an empty merge; a retention whose run the record holds adds nothing.
+        print("merge: nothing to add; no change file", flush=True)
+        return
     costs = {name: pair_cost(added.get(name) or prepare(name, index)) for name in sorted({n for n, _ in pairs})}
     order = pool_order([costs[name] for name, _ in pairs])
     mapped = parallel.ordered_map(PairGhost(index, device), [pairs[k] for k in order], min_items=2)
