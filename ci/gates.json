@@ -5150,6 +5150,23 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/pathion_complex_map_coherent_record.py --check results/live/pathion_complex_map_coherent_phase.json",
+      "name": "core-pathion-complex-map-coherent-phase",
+      "seconds": 30.0,
+      "replays": [
+        "results/live/pathion_complex_map_coherent_phase.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/pathion_complex_map_coherent_record.py --self-test && \"$PYTHON\" -B -W error -O scripts/pathion_complex_map_coherent_record.py --self-test",
+      "name": "core-pathion-complex-map-coherent-phase-self-test",
+      "seconds": 30.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_left_table_census.py --check docs/evidence/a5-left-table-census/result.json",
       "name": "core-a5-left-table-census",
       "seconds": 60.0,
