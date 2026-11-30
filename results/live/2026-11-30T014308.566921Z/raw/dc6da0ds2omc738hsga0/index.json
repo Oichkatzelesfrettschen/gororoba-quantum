@@ -1,0 +1,24 @@
+{
+ "files": {
+  "pub_00.json": "5624d659b73286efd39e375bffc215cc3ce978570591e710e6676580ce460c71",
+  "pub_01.json": "0240c555bbca435d94cffbb3d3d2f8f7caf28afaf7d025fbeee7e42e1556ce75",
+  "pub_02.json": "81f4fceee02026791c8f8d96caabc0eaaa2cbf60c6942d21adab7a0934276790",
+  "pub_03.json": "61be91b301537a78024f9745f261a2a31b2a50d59d327fcb46595a33efd639be",
+  "pub_04.json": "fb68bbae40c3ca23b5da0d7ec1d5ec9c1253554764fac67d92a14845b005168c",
+  "pub_05.json": "29284b91ddd9df3df9a13601e96af1b17debdf9dc452944544f9c74f605ff9d2",
+  "pub_06.json": "3b75dc8582bc8dcf441385dcdb36ba8d6ea4cdb02edc4ac9406587d7d3d37cc9",
+  "pub_07.json": "5d46b69f073e5f7e5ba0b3cfac75d5ddb44d99e10ab5f2a80add700c33e0eb99",
+  "pub_08.json": "b7ef33f8b1fae13675b6bf22a36224a9b813e4d193af202075dacc7c4b39f18c",
+  "pub_09.json": "3d848d1bcb8787af19a4a2a5930e07c6e8d4cd46bad1e59804fe168ed59f7f42",
+  "pub_10.json": "960f8ff56a881aba991e8ab635ed2470a51882d18169496ec626f49b9376f845",
+  "result_metadata.json": "dd8a910a4cc2018c1fffafec3e1c35e80283b3394ce864253daf38c531c776b5"
+ },
+ "job_id": "dc6da0ds2omc738hsga0",
+ "metrics": [
+  "job_metrics.json"
+ ],
+ "metrics_latest": "job_metrics.json",
+ "metrics_sha256": [
+  "cf2754297e87d95e64de9135d5642c810adcbe7ccf0d44cf10a8a30225816456"
+ ]
+}
