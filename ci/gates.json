@@ -26,6 +26,42 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "QISKIT_NUM_PROCS=1 RAYON_NUM_THREADS=1 \"$PYTHON\" -B -W error scripts/right_kernel_map_routing.py --check",
+      "name": "core-right-kernel-map-routing",
+      "seconds": 35,
+      "workers": 2,
+      "replays": [
+        "docs/evidence/annihilator-geometry/right-map-routing.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/right_kernel_map_routing.py --self-test && \"$PYTHON\" -B -W error -O scripts/right_kernel_map_routing.py --self-test",
+      "name": "core-right-kernel-map-routing-self-test",
+      "seconds": 10
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "QISKIT_NUM_PROCS=1 RAYON_NUM_THREADS=1 \"$PYTHON\" -B -W error scripts/right_map_orientation_degree.py --check",
+      "name": "core-right-map-orientation-degree",
+      "seconds": 20,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/annihilator-geometry/right-map-orientation.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/right_map_orientation_degree.py --self-test && \"$PYTHON\" -B -W error -O scripts/right_map_orientation_degree.py --self-test",
+      "name": "core-right-map-orientation-degree-self-test",
+      "seconds": 10
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error -m pytest -q tests/gororoba_quantum/test_coherent_algebra_probes.py",
       "name": "core-coherent-algebra-operators",
       "seconds": 5
@@ -5100,6 +5136,42 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_twist_moments.py --check docs/evidence/a5-twist-moments/result.json",
+      "name": "core-a5-twist-moments",
+      "seconds": 40.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-twist-moments/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_twist_moments.py --self-test && \"$PYTHON\" -B -W error -O scripts/a5_twist_moments.py --self-test",
+      "name": "core-a5-twist-moments-self-test",
+      "seconds": 60.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_select_sign_mutation.py --check docs/evidence/a5-select-sign-mutation/result.json",
+      "name": "core-a5-select-sign-mutation",
+      "seconds": 60.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-select-sign-mutation/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_select_sign_mutation.py --self-test && \"$PYTHON\" -B -W error -O scripts/a5_select_sign_mutation.py --self-test",
+      "name": "core-a5-select-sign-mutation-self-test",
+      "seconds": 20.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_mutation_label_swap.py --check docs/evidence/a5-mutation-label-swap/result.json",
       "name": "core-a5-mutation-label-swap",
       "seconds": 10.0,
@@ -5179,6 +5251,23 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/pathion_complex_map_coherent_record.py --check results/live/pathion_complex_map_coherent_phase.json",
+      "name": "core-pathion-complex-map-coherent-phase",
+      "seconds": 30.0,
+      "replays": [
+        "results/live/pathion_complex_map_coherent_phase.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/pathion_complex_map_coherent_record.py --self-test && \"$PYTHON\" -B -W error -O scripts/pathion_complex_map_coherent_record.py --self-test",
+      "name": "core-pathion-complex-map-coherent-phase-self-test",
+      "seconds": 30.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_left_table_census.py --check docs/evidence/a5-left-table-census/result.json",
       "name": "core-a5-left-table-census",
       "seconds": 60.0,
@@ -5211,6 +5300,24 @@
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-sign-pauli-structure/cd_sign_pauli_structure.py --self-test && \"$PYTHON\" -B -W error -O docs/evidence/cd-sign-pauli-structure/cd_sign_pauli_structure.py --self-test",
       "name": "core-cd-sign-pauli-structure-self-test",
       "seconds": 30.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-sign-pauli-structure/right_columns.py --check",
+      "name": "core-cd-sign-right-columns",
+      "seconds": 10.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-sign-pauli-structure/right-columns.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-sign-pauli-structure/right_columns.py --self-test && \"$PYTHON\" -B -W error -O docs/evidence/cd-sign-pauli-structure/right_columns.py --self-test",
+      "name": "core-cd-sign-right-columns-self-test",
+      "seconds": 10.0
     },
     {
       "suite": "core",
@@ -6594,6 +6701,41 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/iso-induced-slice-map/iso_induced_slice_map.py --verify",
+      "name": "core-a5-iso-induced-slice-map-records",
+      "seconds": 6.0,
+      "workers": 2
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/iso-induced-slice-map/iso_induced_slice_map.py --self-test",
+      "name": "core-a5-iso-induced-slice-map-self-test",
+      "seconds": 60.0,
+      "workers": 1
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/slice-map-sign-parity/slice_map_sign_parity.py --check",
+      "name": "core-a5-slice-map-sign-parity",
+      "seconds": 5.0,
+      "workers": 4,
+      "replays": [
+        "docs/evidence/a5-exceptional-fibers/working/runs/slice-map-sign-parity/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/slice-map-sign-parity/slice_map_sign_parity.py --self-test && \"$PYTHON\" -B -W error -O docs/evidence/a5-exceptional-fibers/working/runs/slice-map-sign-parity/slice_map_sign_parity.py --self-test",
+      "name": "core-a5-slice-map-sign-parity-self-test",
+      "seconds": 15.0,
+      "workers": 4
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "if [ \"${GOROROBA_SINGULAR_REQUIRED:-0}\" = 1 ]; then \"$PYTHON\" -B -W error ci/replay_check.py docs/evidence/a5-kernel-attachments/e8-vb-quadric-ring-qi-result.json --skip .tools.singular -- \"$PYTHON\" -B -W error docs/evidence/a5-kernel-attachments/e8_vb_quadric_ring_qi.py --out {out}; else echo \"skipped: Singular 4.4 is absent here; rerun with GOROROBA_SINGULAR_REQUIRED=1 on a host with Singular 4.4 to replay this record\"; exit 77; fi",
       "name": "core-a5-e8-vb-quadric-ring-qi",
       "seconds": 185.0,
@@ -6964,6 +7106,17 @@
       "workers": 1,
       "replays": [
         "docs/evidence/pathion-kernel-map/orientation-architecture/results.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/pathion_evidence_table_build.py --check",
+      "name": "core-pathion-evidence-table",
+      "seconds": 30,
+      "replays": [
+        "docs/evidence/pathion-kernel-map/evidence_pivots.md",
+        "docs/evidence/pathion-kernel-map/evidence_table.csv"
       ]
     },
     {

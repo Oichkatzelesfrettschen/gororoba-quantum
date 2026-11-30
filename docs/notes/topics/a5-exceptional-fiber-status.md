@@ -34,7 +34,7 @@ Reproduce with `"$PYTHON" docs/evidence/a5-exceptional-fibers/ledger.py --summar
 |---|---|---|---|
 | 1, per-degree h_d | complete at both primes for the six fiber classes | A5-001, A5-005 to A5-009, A5-335 (E8-bar degree 6, the last cell of the earlier count) | none |
 | 2, F(I) = k[y] / K2 in every degree | complete at both primes: VB (A5-005, A5-015, A5-016), same-sign X (A5-304), Iso (A5-067), W8 (A5-066), E8-bar -> N+- on the header slices (A5-559) and by direct Rees saturation on the weight slice at all eight sign, prime and root cells (A5-572, A5-573, A5-587) | as listed | a receipt only: X+ -> N+ at 32009 has no retained K2 file (A5-304) |
-| 3, characteristic 0 | all 33 incidences have a fiber cone over Q(i) on a retained slice: the 22 incidences of nullity 8 to 12 and 12 to 16 (A5-402, A5-405, A5-408), opposite-sign X (A5-270), same-sign X (A5-305), Iso, W8 and E8-bar into N+- on the weight slice (A5-446, A5-448, A5-457 with A5-474 and A5-475), and E8-bar -> VB (A5-597) | as listed | the map between the header slice and the weight slice for Iso (A5-598 gives it for E8-bar, A5-644 for same-sign X and A5-724 for W8, over Q(i)); the boost direction of the V and VB orbits |
+| 3, characteristic 0 | all 33 incidences have a fiber cone over Q(i) on a retained slice: the 22 incidences of nullity 8 to 12 and 12 to 16 (A5-402, A5-405, A5-408), opposite-sign X (A5-270), same-sign X (A5-305), Iso, W8 and E8-bar into N+- on the weight slice (A5-446, A5-448, A5-457 with A5-474 and A5-475), and E8-bar -> VB (A5-597) | as listed; the header and weight slices are joined over Q(i) by the induced map for E8-bar (A5-598), same-sign X (A5-644), W8 (A5-724) and Iso (A5-727) | the boost direction of the V and VB orbits |
 | 4, real limit sets | proved on the retained slice germ at 26 of 33 incidences: 14 of nullity 8 to 12 (A5-411), 8 of nullity 12 to 16 (A5-412), the four X incidences into N+- (A5-417); G_2(C) x C^* equivariance moves the basepoint on B9, V^a+-, N+ and N- (A5-415) | as listed | E8-bar -> VB; Iso, W8 and E8-bar into N+- (A5-418, survives); the boost direction on V and VB (A5-419, survives); A5-250 stays open for these |
 | Kernel bundles and gluing | nullity-8 ordinary classes computed (A5-396, survives); composed limits lie in linear sections (A5-420) | as listed | nullity-4 classification (A5-389, open); the flat-family clause of A5-420; the global attaching maps |
 | Machine-checked | the algebra (signs, nullity doubling, two-term nullity, the G_2 derivation span) and the eight W8 arc-matrix ranks (gororoba-math `rocq/quantum/A5W8ArcMatrixRanks.v`) | A5-453, A5-500, A5-448 | no fiber-cone, Rees or Hilbert-function statement is formalized |
@@ -53,7 +53,7 @@ D done, P partial, O open; the cell names the deciding row. Sign-conjugate incid
 | B9, V, VB -> N+-; V^a+ -> N+, V^a- -> N- (8) | D A5-408 | D A5-408 | D A5-412, A5-415 |
 | X opposite sign -> N+- (2) | D A5-001 | D A5-270 | D A5-417 |
 | X same sign -> N+- (2) | D A5-304 (X+ -> N+ at 32009 without a retained K2 file) | D A5-305 | D A5-417 |
-| Iso -> N+- (2) | D A5-067 at N-, N+ by the sign isomorphism A5-013 | D on the weight slice, A5-446, A5-475 | P A5-418 |
+| Iso -> N+- (2) | D A5-067 at N-, N+ by the sign isomorphism A5-013 | D on the weight slice, A5-446, A5-475; induced slice map over Q(i), A5-727 | P A5-418 |
 | W8 -> N+- (2) | D A5-066 at N-, N+ by A5-013 | D on the weight slice, A5-448, A5-475; induced slice map over Q(i), A5-724 | P A5-418 |
 | E8-bar -> N+- (2) | D A5-559, A5-587 | D on the weight slice, A5-457; induced slice map over Q(i), A5-598 | P A5-418 |
 | Nullity-4 kernel bundles | not a fiber-cone question | | O A5-389 |
@@ -62,7 +62,7 @@ D done, P partial, O open; the cell names the deciding row. Sign-conjugate incid
 
 | Theorem | Content | Missing |
 |---|---|---|
-| T1 | characteristic-0 fiber cones for all 33 incidences, independent of the transverse slice | for E8-bar, A5-598 computes the induced slice map over Q(i) and checks it at three primes; for W8, A5-724 computes the same map over Q(i) and checks it at three primes (the N+ header by the sign transport of witnesses.jsonl); open: the same map for the Iso cells (X is decided on the header slice, A5-270 and A5-305), and a machine-checked form of the Pfaffian-ideal step that makes it the induced map |
+| T1 | characteristic-0 fiber cones for all 33 incidences, independent of the transverse slice | for E8-bar, A5-598 computes the induced slice map over Q(i) and checks it at three primes; for W8, A5-724 computes the same map over Q(i) and checks it at three primes (the N+ header by the sign transport of witnesses.jsonl); for Iso, A5-727 does the same for both cells against three header files in two generator conventions (X is decided on the header slice, A5-270 and A5-305); open: a machine-checked form of the Pfaffian-ideal step that makes it the induced map |
 | T2 | the fibers along each whole boundary orbit | for the four incidences of W8, Iso, X+ and X- into VB the ten-Pfaffian ideal is stable under the boost derivation modulo the closure ideal over Q(i) (A5-602), from which A5-603 argues that the fiber cone is constant along the boost in every degree (the argument is not machine-checked and rests on identifying each retained generating set with the ten-Pfaffian ideal); for E8-bar the ideal is not stable, so E8-bar -> VB rests on twelve sampled values (A5-600) and E8-bar -> V is undecided (A5-414, A5-605) |
 | T3 | the two-sided real limit theorem at all 33 incidences (A5-250) | E8-bar -> VB; A5-418 for Iso, W8 and E8-bar into N+-; the boost direction |
 | T4 | compatibility of composed limits 8 -> 12 -> 16 | the flat-family clause of A5-420 |
@@ -229,11 +229,18 @@ a W8 point ([review](../../archive/reviews/a5-outside-transition-report/README.m
 | The map that the change of slice induces on the 24 generators of W8 -> N- and W8 -> N+, over Q(i), by the construction of A5-598: the transported weight-slice ideal reduces to the header ideal at 32009, 32029 and 32057, six cells of six (three independent N- header files; the N+ header is their sign image, and G at N+ is a signed image of G at N-, so the N+ checks add no ideal-level test), the reduction at the other root of -1 fails on all six, and one flipped header sign fails at each prime | A5-724, certified | [w8-induced-slice-map](../../evidence/a5-exceptional-fibers/working/runs/w8-induced-slice-map/README.md) |
 | The four W8 unit-replacement cells of A5-713 hold two distinct quadric ideals: the relation lines of W8 -> N- at root 10754 equal those of W8 -> N+ at root 21255, and those of N- at 21255 equal N+ at 10754, although each pair's scripts differ, so the cells are two computations at one prime, not four | A5-713 | [w8-12h](../../evidence/a5-weight-slice-unit-cells/w8-12h/README.md) |
 
+## Results of 2026-11-30
+
+| Result | Row | Evidence |
+|---|---|---|
+| The map that the change of slice induces on the 17 generators of Iso -> N- and Iso -> N+, over Q(i), by the construction of A5-598 (induced by its prose deduction, not machine-checked): the transported weight-slice ideal reduces to the header ideal at 32009, 32029 and 32057 on both cells, with the header files read in their own generator conventions (iso-np at 32009 and 32029, iso-nm at 32057, related by the sign vector c of the canonical headers, c_j = -1 for the one-based labels j = 6 to 15); the other root of -1 and the other convention fail on all six cells; G at N+ is a signed image of G at N-, so the N+ checks add no ideal-level test | A5-727, certified | [iso-induced-slice-map](../../evidence/a5-exceptional-fibers/working/runs/iso-induced-slice-map/README.md) |
+| One sign law of the transport N- -> N+ on the four retained lifts of the induced slice maps (E8-bar, X, W8, Iso): G+ / G- = p_{1,3,7}(weight) p_{1,2,3}(header) entrywise, with p_S(q) = (-1)^\|q cap S\|, and one conjugation law with {4, 5, 8, 9}; the Iso-only set {4, 8, 9} of the red team does not transfer | A5-732, proved | [slice-map-sign-parity](../../evidence/a5-exceptional-fibers/working/runs/slice-map-sign-parity/README.md) |
+
 ## Next computations
 
 | Layer | Computation | Decides | Estimate from retained timings |
 |---|---|---|---|
-| T1 | `induced_slice_map.py` with the header selections of Iso, checked against its retained header relation files (W8 done, A5-724) | the slice map of the two Iso cells into N+- | 5 s a map and about 70 s a relation script for E8-bar (A5-598) |
+| T1 | a machine-checked form of the Pfaffian-ideal step of A5-598 (the identity of formal target 2, a cofactor certificate for the lift modulo J + m I of the kind target 4 checks, and the G_2(C) x C^* local-product step, which no target lists), applied to the maps of A5-598, A5-644, A5-724 and A5-727 | that each computed map is the induced map, not only an equivalence of the two ideals | symbolic; unmeasured |
 | T2 | the relations of E8-bar -> VB over F_p(w), by interpolation in w from point runs or a standard basis with a degree bound, then the arc certificate of A5-597 along the family; the same for the incidences into V | fibers along the whole orbit | 11 s a point (A5-600); the direct standard basis over F_32029(w) reached a 4 h limit at 1.5 GiB; the derivation test of A5-602 takes 9 min over Q(i) and leaves E8-bar alone |
 | T3 | the closure argument of A5-417 on the weight-slice fiber cones over Q(i) for Iso, W8 and E8-bar, which needs no header slice, then the product theorem for the boost direction | A5-418, A5-250 | symbolic; unmeasured |
 | T5 | the degree-3 part of the Gauss images in Gr(2, 15) and the image of z -> K(z), then charts and transition functions over the moduli | A5-389 | degree 2 takes 4 min at 2.9 GiB for 7,000 points (A5-601); the degree-3 monomials on 105 coordinates number 198,485 |
@@ -268,7 +275,7 @@ certificates that the kernel checks.
 - **Slice dependence.** A row marked characteristic 0 for Iso, W8 or E8-bar into N+- is a statement on the weight
   slice. A5-598 joins the two E8-bar presentations over Q(i) by the induced map; its identification of the relation
   ideals is a deduction in prose. A5-644 (same-sign X) and A5-724 (W8) join those presentations the same way, with the
-  same deduction; Iso has no such map yet. Each map joins two named slices, and the independence from the transverse
+  same deduction, and A5-727 does so for Iso. Each map joins two named slices, and the independence from the transverse
   slice that T1 names rests on the same deduction.
 - **Basepoint dependence.** On V and VB the group G_2(C) x C^* misses the boost direction, so a result at the
   retained basepoint is a result at that point of the orbit. A5-603 argues the dependence of the fiber cone away for W8, Iso, X+ and X- into VB, subject to its identification step; limiting kernel planes are not covered. A5-600 samples twelve

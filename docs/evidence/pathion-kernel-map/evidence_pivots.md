@@ -32,7 +32,7 @@
 
 The build uses the stdlib csv module (pandas is not in the interpreter's environment). IBM standard errors are the standard deviation over replicas divided by the square root of their count; readout-corrected IBM values, every four-term Ascella level and the pair job's raw level, normalized level and mirror difference carry no standard error because their records store no replica or counting variance for them (the pair job's per-slot level keeps the record's own error). Quantum Inspire values keep the series analysis's delta-method errors; their shots column sums each template's data circuits over its batches, and the stopped series' pinned reading has none. The unversioned QX analyses are superseded by their `.v2` successors, which the build compares template by template; the stopped Tuna-17 block series retains no template reading beyond the null selector contrast that the coin analysis pins, which enters as one row under the stopped series' path.
 
-Pathion directories under `results/live` without collected results:
+Pathion directories under `results/live` that the table excludes:
 
 | directory under results/live | reason |
 |---|---|
@@ -46,6 +46,49 @@ Pathion directories under `results/live` without collected results:
 | 2026-11-07T040239.842834Z | plan record: state planned, no job submitted (pathion_parallel_coset; no raw/ results) |
 | 2026-11-07T041623.255956Z | binding dry run: record state planned, approval consumed, no job submitted (pathion_parallel_coset; no raw/ results) |
 | 2026-11-07T041624.522872Z | binding dry run: record state planned, approval consumed, no job submitted (pathion_parallel_coset; no raw/ results) |
+| 2026-11-07T102253.403258Z | written case and plan: record state planned, no job submitted (pathion_wide_coset; no raw/ results) |
+| 2026-11-07T102337.840878Z | written case and plan: record state planned, no job submitted (pathion_wide_coset_d32; no raw/ results) |
+| 2026-11-07T153237.628673Z | binding dry run: record state planned, approval consumed, no job submitted (pathion_wide_coset_d32; no raw/ results) |
+| 2026-11-07T153238.421725Z | binding dry run: record state planned, approval consumed, no job submitted (pathion_wide_coset; no raw/ results) |
+| 2026-11-07T153325.440007Z | collected run of a group without a table family (pathion_wide_coset_d32) |
+| 2026-11-07T153325.886771Z | collected run of a group without a table family (pathion_wide_coset) |
+| 2026-11-27T225727.770557Z | plan record: state planned, no job submitted (pathion_kernel_map_orientation; no raw/ results) |
+| 2026-11-27T225850.191883Z | plan record: state planned, no job submitted (pathion_kernel_map_orientation; no raw/ results) |
+| 2026-11-27T230015.212103Z | plan record: state planned, no job submitted (pathion_kernel_map_orientation; no raw/ results) |
+| 2026-11-28T035012.386370Z | plan record: state planned, no job submitted (pathion_kernel_map_orientation_merged; no raw/ results) |
+| 2026-11-28T041415.297826Z | plan record: state planned, no job submitted (pathion_kernel_map_orientation_merged; no raw/ results) |
+| 2026-11-28T052940.223096Z | binding dry run: record state planned, approval consumed, no job submitted (pathion_kernel_map_orientation_merged; no raw/ results) |
+| 2026-11-28T053047.595383Z | collected run of a group without a table family (pathion_kernel_map_orientation_merged) |
+| 2026-11-28T230656.807321Z | written case and plan: record state planned, no job submitted (pathion_gram_moment; no raw/ results) |
+| 2026-11-28T231045.476264Z | binding dry run: record state planned, approval consumed, no job submitted (pathion_gram_moment; no raw/ results) |
+| 2026-11-28T231158.410069Z | collected run of a group without a table family (pathion_gram_moment) |
+| 2026-11-29T063605.864320Z | written case and plan: record state planned, no job submitted (pathion_gram_moment_basis; no raw/ results) |
+| 2026-11-29T063700.931743Z | plan record: state planned, no job submitted (pathion_gram_moment_basis; no raw/ results) |
+| 2026-11-29T063741.120047Z | plan record: state planned, no job submitted (pathion_gram_moment_basis; no raw/ results) |
+| 2026-11-29T164740.390461Z | binding dry run: record state planned, approval consumed, no job submitted (pathion_gram_moment_basis; no raw/ results) |
+| 2026-11-29T164815.625191Z | collected run of a group without a table family (pathion_gram_moment_basis) |
+| 2026-11-29T164838.459847Z | binding dry run: record state planned, approval consumed, no job submitted (pathion_gram_moment_basis; no raw/ results) |
+| 2026-11-29T164915.521637Z | collected run of a group without a table family (pathion_gram_moment_basis) |
+| 2026-11-29T164938.553669Z | binding dry run: record state planned, approval consumed, no job submitted (pathion_gram_moment_basis; no raw/ results) |
+| 2026-11-29T165013.404827Z | collected run of a group without a table family (pathion_gram_moment_basis) |
+| 2026-11-29T183039.871579Z | written case and plan: record state planned, no job submitted (pathion_complex_kernel_map; no raw/ results) |
+| 2026-11-29T183128.057508Z | plan record: state planned, no job submitted (pathion_complex_kernel_map; no raw/ results) |
+| 2026-11-29T183231.065195Z | plan record: state planned, no job submitted (pathion_complex_kernel_map; no raw/ results) |
+| 2026-11-29T184218.815418Z | binding dry run: record state planned, approval consumed, no job submitted (pathion_complex_kernel_map; no raw/ results) |
+| 2026-11-29T184307.452373Z | collected run of a group without a table family (pathion_complex_kernel_map) |
+| 2026-11-29T184344.031817Z | binding dry run: record state planned, approval consumed, no job submitted (pathion_complex_kernel_map; no raw/ results) |
+| 2026-11-29T184443.771480Z | collected run of a group without a table family (pathion_complex_kernel_map) |
+| 2026-11-29T184536.648810Z | binding dry run: record state planned, approval consumed, no job submitted (pathion_complex_kernel_map; no raw/ results) |
+| 2026-11-29T184621.210235Z | collected run of a group without a table family (pathion_complex_kernel_map) |
+| 2026-11-30T012150.797374Z | written case and plan: record state planned, no job submitted (pathion_complex_kernel_map; no raw/ results) |
+| 2026-11-30T012247.751612Z | plan record: state planned, no job submitted (pathion_complex_kernel_map; no raw/ results) |
+| 2026-11-30T012342.184351Z | plan record: state planned, no job submitted (pathion_complex_kernel_map; no raw/ results) |
+| 2026-11-30T013733.166221Z | binding dry run: record state planned, approval consumed, no job submitted (pathion_complex_kernel_map; no raw/ results) |
+| 2026-11-30T013833.990255Z | collected run of a group without a table family (pathion_complex_kernel_map) |
+| 2026-11-30T013922.181606Z | binding dry run: record state planned, approval consumed, no job submitted (pathion_complex_kernel_map; no raw/ results) |
+| 2026-11-30T014017.250890Z | collected run of a group without a table family (pathion_complex_kernel_map) |
+| 2026-11-30T014116.791576Z | binding dry run: record state planned, approval consumed, no job submitted (pathion_complex_kernel_map; no raw/ results) |
+| 2026-11-30T014308.566921Z | collected run of a group without a table family (pathion_complex_kernel_map) |
 
 ## Pivot a: readings per backend and observable
 

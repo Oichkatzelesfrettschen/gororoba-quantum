@@ -77,15 +77,19 @@ def ibm_candidates() -> list[Path]:
 
 
 def ibm_selection() -> tuple[list[Path], list[tuple[str, str]]]:
-    """Directories with collected results, and (name, reason) for each pathion directory without them."""
+    """Collected runs of the table families, and (name, reason) for each other pathion directory."""
     included: list[Path] = []
     excluded: list[tuple[str, str]] = []
     for directory in ibm_candidates():
         record = json.loads((directory / "record.json").read_text(encoding="utf-8"))
         groups = [g["group"] for g in record.get("groups", [])]
         collected = (directory / "collect.json").is_file() and (directory / "raw").is_dir()
-        if record.get("state") == "submitted" and collected and all(g.startswith("pathion_") for g in groups):
+        if record.get("state") == "submitted" and collected and pet.is_table_run(groups):
             included.append(directory)
+            continue
+        if record.get("state") == "submitted" and collected:
+            outside = ", ".join(groups) or "no group"
+            excluded.append((directory.name, f"collected run of a group without a table family ({outside})"))
             continue
         if (directory / "approval-consumed.json").is_file():
             reason = "binding dry run: record state planned, approval consumed, no job submitted"
@@ -835,7 +839,7 @@ def render_pivots(
         "template reading beyond the null selector contrast that the coin analysis pins, which enters as one row "
         "under the stopped series' path.",
         "",
-        "Pathion directories under `results/live` without collected results:",
+        "Pathion directories under `results/live` that the table excludes:",
         "",
         excluded_table,
         "",
