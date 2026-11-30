@@ -125,7 +125,8 @@ def test_native_compile_rejects_duplicate_circuit_names() -> None:
 
 
 def test_chunks_cover_the_circuits_in_order_and_hold_at_least_forty() -> None:
-    for count in (0, 1, 39, 40, 79, 80, 81, 119, 120, 161, 1000):
+    require(nc.chunk_circuits(0, 32) == [], "no circuit gives no chunk, so no backend is built")
+    for count in (1, 39, 40, 79, 80, 81, 119, 120, 161, 1000):
         for workers in (1, 2, 3, 32):
             spans = nc.chunk_circuits(count, workers)
             require([i for span in spans for i in span] == list(range(count)), f"{count}/{workers}: order and coverage")

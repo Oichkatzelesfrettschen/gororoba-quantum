@@ -115,8 +115,11 @@ def chunk_circuits(count: int, workers: int) -> list[range]:
     """Contiguous index ranges that cover count circuits in order, each of at least MIN_CHUNK, one per pool item.
 
     The chunk number is the smaller of the worker count and count // MIN_CHUNK, so the chunks differ in size by at
-    most one circuit; fewer than two chunks leave a single range that runs serially in the calling process.
+    most one circuit; fewer than two chunks leave a single range that runs serially in the calling process. No circuit
+    gives no chunk, so an empty case builds no backend.
     """
+    if count == 0:
+        return []
     chunks = max(1, min(workers, count // MIN_CHUNK))
     base, extra = divmod(count, chunks)
     bounds = [0]
