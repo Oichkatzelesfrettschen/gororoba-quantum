@@ -30,4 +30,4 @@ Ledger row: A5-713. On the two closed coordinate sections `S_1` and `S_2` of `V(
 unit-cleared Pfaffians `G_r[1..24]` from these scripts finishes in under 2 seconds per cell and certifies the Veronese
 surface `v_2(P^2) subset C_20`, the degree-5 scroll `S(2, 3)` and disjoint twisted cubic `v_3(P^1) subset C_30`, and the
 intersection conic in `C_20 cap C_30` inside the actual special fiber across all four cells and over `Q(i)`
-([a5-w8-special-fiber-subloci](../../a5-w8-special-fiber-subloci/README.md), ledger row A5-721).
+([a5-w8-special-fiber-subloci](../../a5-w8-special-fiber-subloci/README.md), ledger row A5-722).

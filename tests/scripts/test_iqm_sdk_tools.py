@@ -124,6 +124,21 @@ def test_native_compile_rejects_duplicate_circuit_names() -> None:
     require(nc.row_keys(entries, ["c0", "c1"]) == ["c0", "c1"], "distinct names pass")
 
 
+def test_chunks_cover_the_circuits_in_order_and_hold_at_least_forty() -> None:
+    require(nc.chunk_circuits(0, 32) == [], "no circuit gives no chunk, so no backend is built")
+    for count in (1, 39, 40, 79, 80, 81, 119, 120, 161, 1000):
+        for workers in (1, 2, 3, 32):
+            spans = nc.chunk_circuits(count, workers)
+            require([i for span in spans for i in span] == list(range(count)), f"{count}/{workers}: order and coverage")
+            sizes = [len(span) for span in spans]
+            require(max(sizes) - min(sizes) <= 1, f"{count}/{workers}: sizes differ by at most one")
+            require(len(spans) <= max(1, workers), f"{count}/{workers}: no more chunks than workers")
+            if len(spans) > 1:
+                require(min(sizes) >= nc.MIN_CHUNK, f"{count}/{workers}: a pooled chunk holds at least MIN_CHUNK")
+    require(len(nc.chunk_circuits(79, 32)) == 1, "below two chunks of forty the run stays serial")
+    require([len(s) for s in nc.chunk_circuits(80, 32)] == [40, 40], "the 80-circuit case splits in two chunks of 40")
+
+
 def test_analysis_modules_load_from_their_own_directories(tmp_path: Path) -> None:
     # The case branch keeps the decision module in gororoba_quantum and the analyzer in scripts.
     (tmp_path / "gororoba_quantum").mkdir()

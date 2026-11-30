@@ -9,7 +9,7 @@ the minimal mutation operator (one per mutation prediction M1 to M4), and three 
 before the producer commit. Every prediction held on the first complete run; the review round of 2026-11-29 added the
 full-grid normalization `C_grid = 20` beside the `|t| <= 2` campaign normalization `C = 10` and moved the workflow tests
 onto synthetic in-memory fixtures ([review record](../../archive/reviews/a5-w8-special-fiber-subloci/README.md)).
-Ledger rows A5-721 and A5-722.
+Ledger rows A5-722 and A5-723.
 
 The record answers two questions from the post-merge analysis of 2026-11-29 following pull requests 1077
 ([w8-12h](../a5-weight-slice-unit-cells/w8-12h/README.md), ledger row A5-713) and 1081
