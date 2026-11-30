@@ -1,4 +1,4 @@
-# Review of the right-multiplication columns and the right kernel map
+# Review of the right-multiplication columns and the right-multiplication kernel map
 
 The change adds statement S4 of [the sign-table Pauli structure](../../../evidence/cd-sign-pauli-structure/README.md)
 with `right_columns.py` and `right-columns.json`, the right kernel map routing comparison
@@ -19,7 +19,26 @@ head 5ac43dcf0 with the diff and the hosted checks of 9d83d4edb. Its findings ar
 | Advisor: the predictions of fb8686675 cover the routing producer only | stated in the pull-request body: `right_columns.py` checks a proved statement and had no written prediction |
 | Advisor: whether the S4 heading overstates the finite count | no change: the section separates the proved recursion from the count that rests on S1 |
 
+## Round 2: local reviewers (owner selection of 2026-11-30)
+
+The owner selected `codex` on gpt-daybreak-blue-latest at high effort as reviewer and `agy` on gemini-4-neon-high as
+red-teamer. Both read head fdf0a48d7 on one brief per role, MCP servers off (codex kept arxiv and zbmath); both left the
+tree clean. Codex could not run `right_kernel_map_routing.py --check` in its read-only sandbox (no temporary directory);
+the red-teamer reproduced it. The raw reports stay in the session's ignored files. Fixes are in 2accbd785.
+
+| Finding | Disposition |
+|---|---|
+| codex 1 and Neon 1: the program text called ker R_a the right kernel, against its own convention (right kernel ker L_a) | fixed: the right map reads the left kernel ker R_a = C ker L_a |
+| Neon 1: for a real pure imaginary a, ker R_a = ker L_a, so "a separate family" overstated the difference | fixed: v in ker L_a has v_0 = 0 (proved in the program text), C acts as -1 there, and the record checks ker R_a = ker L_a exactly on all six operands; the right map is a cheaper compilation of the same measurement for real operands |
+| Neon 2: R1 does not distinguish the right orientation diagonal from the left one | fixed: the record checks K_R = C K_L C per operand, which the left orientation fails on all six (checked), and the program text states that the half-sum cannot see the difference |
+| codex 2 and Neon 3: the column degree count is proved for every n by `right_row_degree` (gororoba-math `rocq/quantum/CdSignRowAnf.v`), and the S1 row degree by `sign_row_degree_all` | fixed: S4 cites the theorem and drops the finite qualifier; S1 and open item 1 now keep only the degree of f_n and of the associator sign open |
+| codex 3: the index summary of R_a = -C L_a C omitted "pure imaginary" | fixed in `docs/README.md` |
+| Neon 4: the record omitted the qiskit version, level, basis, seed source and input digests that `routing.json` carries | fixed |
+| Neon 4: only the bound minus arm is routed; over seeds 56793 to 56802 e2 + e27 routes in 100 against 99 on every seed (red-teamer computation) | boundary: the bound arm is the comparison `routing.json` makes; the seed sweep stays open in the program text |
+| Neon 5: seven right columns at every n >= 4 sit on the Walsh tie boundary, so their closest affine function is not unique | open, not recomputed here; S4 makes no closest-affine claim for columns |
+| Neon conjectures: an exact flip-size histogram of the columns for n >= 5, and a parity drop deg(R_orient) < deg(L_orient) on every real pair, which would explain part of the CZ drop | open, hypotheses with cheapest tests in the report |
+| codex conjecture: biregular incidence between degree-d right columns and degree-d associator phases | open, hypothesis |
+
 ## Open
 
-- The local reviewer selection for this pull request.
 - One seed and one optimization level fix the routed counts; a seed sweep is open.
