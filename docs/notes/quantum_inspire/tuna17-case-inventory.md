@@ -1,13 +1,13 @@
 # Tuna-17 case inventory: built cases, their run state and owed retention
 
-This inventory answers pool row FC-037. It covers every Quantum Inspire case directory under `results/quantum_inspire/cases/` and `results/quantum_inspire/proposals/` on main at 9f13e44c4 whose backend is tuna_17, and the fourteen `origin/archive/*` branches that touch `results/quantum_inspire/`.
+This inventory answers pool row FC-037. It covers every Quantum Inspire case directory under `results/quantum_inspire/cases/` and `results/quantum_inspire/proposals/` on main at 9f13e44c4 whose backend is tuna_17, and the fourteen `origin/archive/*` branches (two of them touch `results/quantum_inspire/`).
 
 ## How a run names its case
 
 - A run's `submission.json` `cases_sha256` is the sha256 of the run's own `cases.json`, which is byte-identical to the case's batch manifest (`cases/CASE/batch-NN/cases.json`).
   - Of the 324 top-level run directories with a `submission.json`, 314 carry `cases_sha256`, and the equality holds in all 314 (0 mismatches, recomputed with `git show` at 9f13e44c4).
-  - Ten receipts carry no digest and bind by name.
-  - Fourteen further receipts sit in nested directories.
+  - Ten receipts carry no digest; this inventory binds them by run-directory name (not checked receipt by receipt).
+  - Fourteen further receipts sit in nested directories; their digest equality was not checked.
   - `qi_records.validate_run` checks the equality where the field exists.
 - Hashing the series-level `cases/CASE/cases.json` matches nothing, which is why a series-level join reports every case as unrun.
 - Run directories are named `UTC-STAMP-CASE-batch-NN`, or `-SERIES-batch-NN` and `-rep-NN`.
@@ -51,7 +51,7 @@ All batches of these cases ran, and their runs are on main. None owes retention.
 
 ## Archive branches
 
-None of the fourteen archive branches holds a Tuna-17 case file outside main's history.
+Fourteen `origin/archive/*` branches exist; two of them touch Tuna-17 Quantum Inspire paths, and neither holds a case file outside main's history.
 
 - `archive/alienware-20261117/z46-pr944` is an ancestor of main. Its `circuits/` layout is reachable from history.
 - `qi-null-phase-scan-case` and `qi-null-rotation-scan-phase-refit` carry edits that main already holds: an empty diff and an identical blob.
@@ -62,7 +62,7 @@ Each "never submitted" row reads absent from the retained runs of main; the lab 
 
 - Out of scope: `cases/tuna_5` and `cases/tuna_9` (their own backends, no runs) and `deprecated_cases/`.
 - FC-010, FC-012 and FC-042 are read from the infrastructure handoff pool, a secondary record.
-- The lab host's worktree was not read.
+- Not read: the lab host's `tuna17-successor` worktree (which FC-044 deletes), non-archive remote branches, and the worktrees of the compute hosts. A built case that never reached main or an archive branch would sit there, so FC-037 stays open until those are read.
 - The run `tuna17-quaternion-order-noise` has no case or proposal directory in scope.
 
 Method: run-side joins on `submission.json` and `campaign.json` at 9f13e44c4, read-only, 2026-11-29. The join of the first section was spot-checked on `2026-10-22T104158Z-bdsc_pauli_tuna_17-batch-00`: `cases_sha256` and the sha256 of the run's `cases.json` are both bda225af...
