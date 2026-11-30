@@ -700,6 +700,8 @@
  },
  "p7_p9_member_laws": {
   "coset_map_ibm_fez": {
+   "alignment_law_equal": 57,
+   "alignment_mutant_departs": 57,
    "bt_design_equal_all_t": 63,
    "bt_design_equal_positive_t": 65,
    "cocycle_free_changed_labels_as_expected": 8,
@@ -717,6 +719,8 @@
    "signed_members": 57
   },
   "coset_map_ibm_marrakesh": {
+   "alignment_law_equal": 57,
+   "alignment_mutant_departs": 57,
    "bt_design_equal_all_t": 63,
    "bt_design_equal_positive_t": 65,
    "cocycle_free_changed_labels_as_expected": 8,
@@ -734,6 +738,8 @@
    "signed_members": 57
   },
   "kernel_map_ibm_fez": {
+   "alignment_law_equal": 19,
+   "alignment_mutant_departs": 19,
    "bt_design_equal_all_t": 20,
    "bt_design_equal_positive_t": 24,
    "cocycle_free_changed_labels_as_expected": 4,
@@ -751,6 +757,8 @@
    "signed_members": 19
   },
   "parallel_coset_ibm_fez": {
+   "alignment_law_equal": 89,
+   "alignment_mutant_departs": 89,
    "bt_design_equal_all_t": 95,
    "bt_design_equal_positive_t": 97,
    "cocycle_free_changed_labels_as_expected": 8,
@@ -768,6 +776,8 @@
    "signed_members": 89
   },
   "parallel_coset_ibm_kingston": {
+   "alignment_law_equal": 89,
+   "alignment_mutant_departs": 89,
    "bt_design_equal_all_t": 95,
    "bt_design_equal_positive_t": 97,
    "cocycle_free_changed_labels_as_expected": 8,

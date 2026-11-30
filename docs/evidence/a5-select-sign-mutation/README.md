@@ -100,9 +100,9 @@ Scope and limits:
     "$PYTHON" -B -W error -O scripts/a5_select_sign_mutation.py --self-test
 
 The record takes about 12 s and 0.3 GB on the compute workstation (python-flint, Qiskit 2.6.1). The self-test runs
-10 controls, each passing on the record input and failing on its mutant: the mutant product convention, the gauge
+11 controls, each passing on the record input and failing on its mutant: the mutant product convention, the gauge
 sign at t = -3, t = 2 against t = -3, the B_t table at t = -3 against the columns of L^(-3) (the t = 3 table as the
-mutant), the closed form under the mutant table, the flip member
-against the plain table, the B_t design against the B_t SELECT with the A_5 oracle, a coset block against a one-entry
-flip, the compiled arms against swapped arms, and the Tuna-17 contrasts against one flipped recorded bin.
+mutant), the closed form under the mutant table, the flip member against the plain table, the alignment-bit law
+against one flipped alignment bit, the B_t design against the B_t SELECT with the A_5 oracle, a coset block against a
+one-entry flip, the compiled arms against swapped arms, and the Tuna-17 contrasts against one flipped recorded bin.
 `tests/gororoba_quantum/test_a5_select_sign_mutation.py` holds the bounded checks.
