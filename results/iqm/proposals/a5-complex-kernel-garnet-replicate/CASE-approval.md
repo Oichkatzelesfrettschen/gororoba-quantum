@@ -9,7 +9,7 @@ The owner approved on 2026-11-30 (question tool, 19:13 UTC): "Approve mock + Gar
 
 | Run | QC | Job id | Billed | Credits | Kept shots per circuit |
 |---|---|---|---|---|---|
-| `results/iqm/runs/2026-11-30T211951Z-garnet_mock-a5-complex-kernel-garnet-replicate-kernel` | garnet:mock | 01a22e54-22ed-76f8-9cf6-f7c3fd1dda40 | 0 | 0 | 896 to 997 (mock bits are random; acceptance and estimate only) |
+| `results/iqm/runs/2026-11-30T211951Z-garnet_mock-a5-complex-kernel-garnet-replicate-kernel` | garnet:mock | 01a22e54-22ed-76f8-9cf6-f7c3fd1dda40 | 3 s (mock, unpriced) | 0 | 896 to 997 (mock bits are random; acceptance and estimate only) |
 | `results/iqm/runs/2026-11-30T212019Z-garnet-a5-complex-kernel-garnet-replicate-kernel` | garnet | 01a22e54-874d-70d7-80b9-74abd3e8e5e3 | 6 s | 3.0 | 3,203 or more of 3,800 (kept fraction 0.893) |
 
 The mock compile estimated 5.64 s. On Garnet the job ran 0.298 s of compilation and 5.439 s of execution, for a runtime of
@@ -78,6 +78,10 @@ Two numbers are sharpened:
 - Before subtraction, s124 sits 2.95 standard errors above 4, not 3.0.
 - After the common null cancels, s124 exceeds s412's excess by 0.046 +- 0.195. No s124-specific excess is separated from
   the common shift.
+
+The noise model predicted null ratios of -0.0033 and -0.0049 for the two builds (`prediction.json`). The measured
+null moved from +0.016 to -0.048, so the model accounts for neither reading. A same-layout s808 circuit on set
+3dc26f68 is the measurement that separates the set from the layout.
 
 Split by halves of the job, the subtracted s124 reads 2.97 and 3.77 standard errors (grok). The s016-cplx half-to-half z is
 3.52, which is not one of the four controls.
