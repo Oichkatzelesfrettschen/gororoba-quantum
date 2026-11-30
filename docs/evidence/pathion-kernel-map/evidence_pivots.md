@@ -32,7 +32,7 @@
 
 The build uses the stdlib csv module (pandas is not in the interpreter's environment). IBM standard errors are the standard deviation over replicas divided by the square root of their count; readout-corrected IBM values, every four-term Ascella level and the pair job's raw level, normalized level and mirror difference carry no standard error because their records store no replica or counting variance for them (the pair job's per-slot level keeps the record's own error). Quantum Inspire values keep the series analysis's delta-method errors; their shots column sums each template's data circuits over its batches, and the stopped series' pinned reading has none. The unversioned QX analyses are superseded by their `.v2` successors, which the build compares template by template; the stopped Tuna-17 block series retains no template reading beyond the null selector contrast that the coin analysis pins, which enters as one row under the stopped series' path.
 
-Pathion directories under `results/live` without collected results:
+Pathion directories under `results/live` that the table excludes:
 
 | directory under results/live | reason |
 |---|---|
