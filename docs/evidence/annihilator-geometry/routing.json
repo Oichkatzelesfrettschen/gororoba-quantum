@@ -1,6 +1,26 @@
 {
   "qiskit": "2.6.2",
-  "optimization_level": 3,
+  "seeded_optimization_level": 3,
+  "fixed_layout_optimization_level": 0,
+  "trace_input": 0,
+  "trace_edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      1
+    ]
+  ],
   "basis": [
     "cz",
     "rz",
@@ -93,176 +113,457 @@
   "rows": [
     {
       "circuit": "sign-A3",
+      "routing": "fixed layout and basic swaps",
       "qubits": 6,
-      "cz": 55,
-      "depth": 154
+      "cz": 129,
+      "depth": 333
     },
     {
       "circuit": "retained-1-17",
+      "routing": "retained seed level 3",
+      "qubits": 6,
+      "cz": 141,
+      "depth": 437
+    },
+    {
+      "circuit": "retained-1-17-unbound",
+      "routing": "retained seed level 3",
       "qubits": 6,
       "cz": 141,
       "depth": 437
     },
     {
       "circuit": "fused-1-17",
+      "routing": "retained seed level 3",
+      "qubits": 6,
+      "cz": 89,
+      "depth": 303
+    },
+    {
+      "circuit": "fused-1-17-unbound",
+      "routing": "retained seed level 3",
       "qubits": 6,
       "cz": 89,
       "depth": 303
     },
     {
       "circuit": "retained-1-26",
+      "routing": "retained seed level 3",
       "qubits": 6,
       "cz": 144,
       "depth": 452
     },
     {
+      "circuit": "retained-1-26-unbound",
+      "routing": "retained seed level 3",
+      "qubits": 6,
+      "cz": 146,
+      "depth": 452
+    },
+    {
       "circuit": "fused-1-26",
+      "routing": "retained seed level 3",
+      "qubits": 6,
+      "cz": 100,
+      "depth": 298
+    },
+    {
+      "circuit": "fused-1-26-unbound",
+      "routing": "retained seed level 3",
       "qubits": 6,
       "cz": 100,
       "depth": 298
     },
     {
       "circuit": "retained-2-27",
+      "routing": "retained seed level 3",
       "qubits": 6,
       "cz": 135,
       "depth": 464
     },
     {
+      "circuit": "retained-2-27-unbound",
+      "routing": "retained seed level 3",
+      "qubits": 6,
+      "cz": 135,
+      "depth": 465
+    },
+    {
       "circuit": "fused-2-27",
+      "routing": "retained seed level 3",
+      "qubits": 6,
+      "cz": 99,
+      "depth": 300
+    },
+    {
+      "circuit": "fused-2-27-unbound",
+      "routing": "retained seed level 3",
       "qubits": 6,
       "cz": 99,
       "depth": 300
     },
     {
       "circuit": "retained-1-10",
+      "routing": "retained seed level 3",
       "qubits": 6,
       "cz": 159,
       "depth": 398
     },
     {
+      "circuit": "retained-1-10-unbound",
+      "routing": "retained seed level 3",
+      "qubits": 6,
+      "cz": 159,
+      "depth": 399
+    },
+    {
       "circuit": "fused-1-10",
+      "routing": "retained seed level 3",
+      "qubits": 6,
+      "cz": 104,
+      "depth": 288
+    },
+    {
+      "circuit": "fused-1-10-unbound",
+      "routing": "retained seed level 3",
       "qubits": 6,
       "cz": 104,
       "depth": 288
     },
     {
       "circuit": "retained-1-18",
+      "routing": "retained seed level 3",
       "qubits": 6,
       "cz": 133,
       "depth": 412
     },
     {
+      "circuit": "retained-1-18-unbound",
+      "routing": "retained seed level 3",
+      "qubits": 6,
+      "cz": 135,
+      "depth": 414
+    },
+    {
       "circuit": "fused-1-18",
+      "routing": "retained seed level 3",
+      "qubits": 6,
+      "cz": 96,
+      "depth": 237
+    },
+    {
+      "circuit": "fused-1-18-unbound",
+      "routing": "retained seed level 3",
       "qubits": 6,
       "cz": 96,
       "depth": 237
     },
     {
       "circuit": "retained-1-24",
+      "routing": "retained seed level 3",
       "qubits": 6,
       "cz": 137,
       "depth": 469
     },
     {
+      "circuit": "retained-1-24-unbound",
+      "routing": "retained seed level 3",
+      "qubits": 6,
+      "cz": 137,
+      "depth": 470
+    },
+    {
       "circuit": "fused-1-24",
+      "routing": "retained seed level 3",
+      "qubits": 6,
+      "cz": 95,
+      "depth": 294
+    },
+    {
+      "circuit": "fused-1-24-unbound",
+      "routing": "retained seed level 3",
       "qubits": 6,
       "cz": 95,
       "depth": 294
     },
     {
       "circuit": "w8-c0",
+      "routing": "fixed layout and basic swaps",
       "qubits": 4,
-      "cz": 23,
-      "depth": 64
+      "cz": 52,
+      "depth": 131
     },
     {
       "circuit": "w8-c1",
+      "routing": "fixed layout and basic swaps",
       "qubits": 4,
-      "cz": 24,
-      "depth": 81
+      "cz": 52,
+      "depth": 130
     },
     {
       "circuit": "w8-c2",
+      "routing": "fixed layout and basic swaps",
       "qubits": 4,
-      "cz": 23,
-      "depth": 68
+      "cz": 52,
+      "depth": 132
     },
     {
       "circuit": "w8-c3",
+      "routing": "fixed layout and basic swaps",
       "qubits": 4,
-      "cz": 24,
-      "depth": 79
+      "cz": 52,
+      "depth": 130
     },
     {
       "circuit": "w8-c4",
+      "routing": "fixed layout and basic swaps",
       "qubits": 4,
-      "cz": 24,
-      "depth": 89
+      "cz": 52,
+      "depth": 134
     },
     {
       "circuit": "w8-c5",
+      "routing": "fixed layout and basic swaps",
       "qubits": 4,
-      "cz": 24,
-      "depth": 90
+      "cz": 52,
+      "depth": 134
     },
     {
       "circuit": "w8-c6",
+      "routing": "fixed layout and basic swaps",
       "qubits": 4,
-      "cz": 24,
-      "depth": 89
+      "cz": 52,
+      "depth": 134
     },
     {
       "circuit": "w8-c7",
+      "routing": "fixed layout and basic swaps",
       "qubits": 4,
-      "cz": 24,
-      "depth": 90
+      "cz": 52,
+      "depth": 134
     },
     {
       "circuit": "e8-c0",
+      "routing": "fixed layout and basic swaps",
       "qubits": 4,
-      "cz": 25,
-      "depth": 59
+      "cz": 52,
+      "depth": 130
     },
     {
       "circuit": "e8-c1",
+      "routing": "fixed layout and basic swaps",
       "qubits": 4,
-      "cz": 24,
-      "depth": 81
+      "cz": 52,
+      "depth": 130
     },
     {
       "circuit": "e8-c2",
+      "routing": "fixed layout and basic swaps",
       "qubits": 4,
-      "cz": 24,
-      "depth": 81
+      "cz": 52,
+      "depth": 131
     },
     {
       "circuit": "e8-c3",
+      "routing": "fixed layout and basic swaps",
       "qubits": 4,
-      "cz": 25,
-      "depth": 59
+      "cz": 52,
+      "depth": 129
     },
     {
       "circuit": "e8-c4",
+      "routing": "fixed layout and basic swaps",
       "qubits": 4,
-      "cz": 20,
-      "depth": 45
+      "cz": 52,
+      "depth": 128
     },
     {
       "circuit": "e8-c5",
+      "routing": "fixed layout and basic swaps",
       "qubits": 4,
-      "cz": 20,
-      "depth": 44
+      "cz": 52,
+      "depth": 128
     },
     {
       "circuit": "e8-c6",
+      "routing": "fixed layout and basic swaps",
       "qubits": 4,
-      "cz": 20,
-      "depth": 46
+      "cz": 52,
+      "depth": 128
     },
     {
       "circuit": "e8-c7",
+      "routing": "fixed layout and basic swaps",
       "qubits": 4,
-      "cz": 20,
+      "cz": 52,
+      "depth": 128
+    },
+    {
+      "circuit": "trace-forward-c0",
+      "routing": "fixed layout and basic swaps",
+      "qubits": 3,
+      "cz": 52,
+      "depth": 141
+    },
+    {
+      "circuit": "trace-reverse-c0",
+      "routing": "fixed layout and basic swaps",
+      "qubits": 3,
+      "cz": 55,
+      "depth": 150
+    },
+    {
+      "circuit": "trace-null-c0",
+      "routing": "fixed layout and basic swaps",
+      "qubits": 3,
+      "cz": 33,
+      "depth": 95
+    },
+    {
+      "circuit": "trace-forward-c1",
+      "routing": "fixed layout and basic swaps",
+      "qubits": 3,
+      "cz": 44,
+      "depth": 132
+    },
+    {
+      "circuit": "trace-reverse-c1",
+      "routing": "fixed layout and basic swaps",
+      "qubits": 3,
+      "cz": 47,
+      "depth": 128
+    },
+    {
+      "circuit": "trace-null-c1",
+      "routing": "fixed layout and basic swaps",
+      "qubits": 3,
+      "cz": 32,
+      "depth": 95
+    },
+    {
+      "circuit": "trace-forward-c4",
+      "routing": "fixed layout and basic swaps",
+      "qubits": 3,
+      "cz": 15,
+      "depth": 42
+    },
+    {
+      "circuit": "trace-reverse-c4",
+      "routing": "fixed layout and basic swaps",
+      "qubits": 3,
+      "cz": 12,
+      "depth": 38
+    },
+    {
+      "circuit": "trace-null-c4",
+      "routing": "fixed layout and basic swaps",
+      "qubits": 3,
+      "cz": 14,
+      "depth": 45
+    },
+    {
+      "circuit": "trace-forward-c5",
+      "routing": "fixed layout and basic swaps",
+      "qubits": 3,
+      "cz": 15,
+      "depth": 42
+    },
+    {
+      "circuit": "trace-reverse-c5",
+      "routing": "fixed layout and basic swaps",
+      "qubits": 3,
+      "cz": 12,
+      "depth": 37
+    },
+    {
+      "circuit": "trace-null-c5",
+      "routing": "fixed layout and basic swaps",
+      "qubits": 3,
+      "cz": 14,
+      "depth": 45
+    },
+    {
+      "circuit": "trace-forward-c8",
+      "routing": "fixed layout and basic swaps",
+      "qubits": 3,
+      "cz": 42,
+      "depth": 123
+    },
+    {
+      "circuit": "trace-reverse-c8",
+      "routing": "fixed layout and basic swaps",
+      "qubits": 3,
+      "cz": 39,
+      "depth": 114
+    },
+    {
+      "circuit": "trace-null-c8",
+      "routing": "fixed layout and basic swaps",
+      "qubits": 3,
+      "cz": 18,
+      "depth": 84
+    },
+    {
+      "circuit": "trace-forward-c9",
+      "routing": "fixed layout and basic swaps",
+      "qubits": 3,
+      "cz": 51,
+      "depth": 132
+    },
+    {
+      "circuit": "trace-reverse-c9",
+      "routing": "fixed layout and basic swaps",
+      "qubits": 3,
+      "cz": 42,
+      "depth": 123
+    },
+    {
+      "circuit": "trace-null-c9",
+      "routing": "fixed layout and basic swaps",
+      "qubits": 3,
+      "cz": 31,
+      "depth": 86
+    },
+    {
+      "circuit": "trace-forward-c12",
+      "routing": "fixed layout and basic swaps",
+      "qubits": 3,
+      "cz": 15,
+      "depth": 42
+    },
+    {
+      "circuit": "trace-reverse-c12",
+      "routing": "fixed layout and basic swaps",
+      "qubits": 3,
+      "cz": 12,
+      "depth": 37
+    },
+    {
+      "circuit": "trace-null-c12",
+      "routing": "fixed layout and basic swaps",
+      "qubits": 3,
+      "cz": 14,
+      "depth": 45
+    },
+    {
+      "circuit": "trace-forward-c13",
+      "routing": "fixed layout and basic swaps",
+      "qubits": 3,
+      "cz": 15,
+      "depth": 42
+    },
+    {
+      "circuit": "trace-reverse-c13",
+      "routing": "fixed layout and basic swaps",
+      "qubits": 3,
+      "cz": 12,
+      "depth": 38
+    },
+    {
+      "circuit": "trace-null-c13",
+      "routing": "fixed layout and basic swaps",
+      "qubits": 3,
+      "cz": 14,
       "depth": 45
     }
   ]

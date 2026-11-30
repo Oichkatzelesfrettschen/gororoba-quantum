@@ -238,17 +238,24 @@ so Im Tr(R1 R2 R3)/32 = 8 Im Tr(P1 P2 P3)/32 = 5/8. Each reflection preserves or
 difference. The three differences span two binary dimensions because their XOR is zero. Eight shared cosets
 therefore carry all three reflections. The [quadrature circuit](../../gororoba_quantum/pathion_projector_trace.py)
 averages the ancilla contrast over four basis inputs in each coset and uses three qubits. It gives ±5/8 for
-the two orders. Attribution to a specifically A5 geometry requires the generating projectors and rank checks;
+the two orders. On each XOR pair the exact reflection is -I, Y or -Y. One data bit selects the pair after
+alignment. The circuit emits each controlled reflection separately and reverses their order for the conjugate arm.
+Omitting the middle reflection gives zero imaginary trace on every coset. Cosets 4, 5, 12 and 13 have product iI
+and contribute 1/2 of the forward contrast. The four remaining cosets contribute 1/8, with mean 1/4 within
+that group. Report these groups separately in a device case. Attribution to a specifically A5 geometry requires the generating projectors and rank checks;
 a complex Bargmann phase by itself occurs already for qubit states.
 
 ### Compilation and experimental handoff
 
 The [routing record](../evidence/annihilator-geometry/routing.json) repeats the first Kingston replica's topology
-and transpiler seed from the retained case. The compiler chooses layouts within the induced graph. It uses a CZ
+and transpiler seed for the six real fusion comparisons. Level 3 chooses layouts within the induced graph and uses a CZ
 basis without timing, measurement, readout correction or dynamical decoupling. The six minus-arm real operands
 require 133–159 CZ before fusion and 89–104 CZ after fusion. Each saves 26.7–36.9% against its own baseline.
-The octonion sign oracle takes 55 CZ at depth 154 on that graph. The weighted blocks alone at b=1/2 use 23–24 CZ
-on W8 and 20–25 CZ on E8-bar on a four-node path. The existing 0.76–0.87 visibilities measure other circuits and
+The unbound orientation templates use 135–159 CZ before fusion and 89–104 after it.
+New circuits use deterministic basic-swap routing at fixed layout and optimization level 0. On that policy the
+octonion sign oracle takes 129 CZ at depth 333 on the six-node patch. Each weighted block at b=1/2 takes 52 CZ on a
+four-node path. On a three-node path the sequential trace at basis input zero uses 15–52 CZ forward, 12–55 in reverse
+and 14–33 in the deletion control. These compile bounds leave optimized placement open. The existing 0.76–0.87 visibilities measure other circuits and
 placements. They supply a prior for sensitivity analysis; they do not establish a floor for these circuits.
 The [fusion builder](../../gororoba_quantum/pathion_kernel_map_fusion.py) preserves the parameterized orientation,
 measurement wiring, sign mutation and the two null templates. Historical producers retain their identities.

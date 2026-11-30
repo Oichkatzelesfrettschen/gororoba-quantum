@@ -13,9 +13,9 @@ import cd_core
 from coherent_cd_sign import associator_oracle, associator_return, sign_oracle
 from pathion_attachment_probe import E8_TERMS, W8_TERMS, Arc, contact_probe, weighted_block
 from pathion_four_term_block import FourBlock, input_label, output_label
-from pathion_kernel_map import OPERANDS, ORIENTATION, kernel_map_template
+from pathion_kernel_map import OPERANDS, ORIENTATION, TWINS, kernel_map_template
 from pathion_kernel_map_fusion import fused_kernel_map_template
-from pathion_projector_trace import COSETS, trace_quadrature
+from pathion_projector_trace import COSETS, PAIRS, controlled_kernel_reflection, kernel_reflection, trace_quadrature
 
 
 @pytest.mark.parametrize("width", range(1, 7))
@@ -53,6 +53,16 @@ def test_omitting_controlled_swaps_changes_the_octonion_sign() -> None:
     np.testing.assert_equal(np.allclose(uniform.evolve(mutant).data, uniform.evolve(original).data), False)
 
 
+def test_inverse_swaps_restore_labels() -> None:
+    original = sign_oracle(3)
+    mutant = original.copy_empty_like()
+    for inst in original.data[:-2]:
+        mutant.append(inst)
+    state = Statevector.from_int(33, 64)
+    np.testing.assert_equal(np.argmax(state.evolve(mutant).probabilities()), 40)
+    np.testing.assert_equal(np.argmax(state.evolve(original).probabilities()), 33)
+
+
 @pytest.mark.parametrize(("terms", "signs"), [(W8_TERMS, (1, 1, 1, -1)), (E8_TERMS, (1, 1, 1, 1))])
 @pytest.mark.parametrize("b", [0, 0.125, 1, 2.25])
 def test_weighted_operator(terms: tuple[int, int, int, int], signs: tuple[int, int, int, int], b: float) -> None:
@@ -81,7 +91,7 @@ def test_contact_probability(arc: Arc, e: float, corrected: bool) -> None:
     np.testing.assert_allclose(observed, expected, rtol=1e-11, atol=1e-18)
 
 
-@pytest.mark.parametrize("operand", OPERANDS)
+@pytest.mark.parametrize("operand", OPERANDS + tuple(pair[0] for pair in TWINS))
 @pytest.mark.parametrize(
     ("cocycle_free", "skeleton", "flip"),
     [(False, False, None), (False, False, 3), (True, False, None), (False, True, None)],
@@ -112,13 +122,32 @@ def test_measurement_wiring_and_domains() -> None:
         sign_oracle(0)
 
 
+def test_fusion_below_a5() -> None:
+    old = kernel_map_template((1, 10, -1), dim=16, measure=False).assign_parameters({ORIENTATION: 0.5})
+    new = fused_kernel_map_template((1, 10, -1), dim=16, measure=False).assign_parameters({ORIENTATION: 0.5})
+    np.testing.assert_allclose(Operator(new).data, Operator(old).data, rtol=0, atol=3e-13)
+
+
 @pytest.mark.parametrize("reverse", [False, True])
-def test_compressed_imaginary_trace(reverse: bool) -> None:
+@pytest.mark.parametrize("omit_middle", [False, True])
+def test_compressed_imaginary_trace(reverse: bool, omit_middle: bool) -> None:
     contrasts = []
     for coset in COSETS:
         for basis_input in range(4):
-            circuit = trace_quadrature(coset, basis_input, reverse=reverse, measure=False)
+            circuit = trace_quadrature(coset, basis_input, reverse=reverse, omit_middle=omit_middle, measure=False)
             p0 = Statevector(circuit).probabilities([2])[0]
             contrasts.append(2 * p0 - 1)
     np.testing.assert_equal(len(contrasts), 32)
-    np.testing.assert_allclose(np.mean(contrasts), -5 / 8 if reverse else 5 / 8, atol=2e-12)
+    direction = 0 if omit_middle else (-1 if reverse else 1)
+    np.testing.assert_allclose(np.mean(contrasts), direction * 5 / 8, atol=2e-12)
+    expected = [1 if c in (4, 5, 12, 13) else 1 / 4 for c in COSETS]
+    np.testing.assert_allclose(
+        np.asarray(contrasts).reshape(8, 4).mean(axis=1), direction * np.array(expected), atol=2e-12
+    )
+
+
+def test_controlled_reflections_on_the_complete_basis() -> None:
+    for coset, pair in itertools.product(COSETS, PAIRS):
+        expected = np.eye(8, dtype=complex)
+        expected[4:, 4:] = kernel_reflection(coset, pair)
+        np.testing.assert_allclose(Operator(controlled_kernel_reflection(coset, pair)).data, expected, atol=1e-13)

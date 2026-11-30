@@ -232,9 +232,19 @@
       "action": "Bind source comparisons, prediction records, raw identities, denominators, exclusions, calibration and independent replays to article claims.",
       "acceptance": "Every asserted result has an evidence class, falsifier and domain. A priority claim needs a dated related-work search; empirical claims need a preregistered case and admitted data.",
       "depends_on": [
+        "coherent-sign",
+        "weighted-block",
         "stabilizer-frames",
         "projector-trace",
-        "power-and-placement"
+        "fused-template",
+        "retention-audit",
+        "power-and-placement",
+        "heron-interference",
+        "wide-registers",
+        "iqm-phase-matched",
+        "quandela-coincidences",
+        "tuna-drift",
+        "synthesis-crossover"
       ]
     }
   ]
