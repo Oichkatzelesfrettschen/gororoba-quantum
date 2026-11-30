@@ -107,3 +107,8 @@ The registry and its checks sit beside `working/` and read only from it:
 | [coefficient-structure/](coefficient-structure/README.md) | arithmetic identities on retained numbers: the reduced Hilbert numerators of Iso, W8 and E8-bar, the E8-bar numerator as the sum of its components and nilradical module (A5-595), and the block splits of the last jump as characters of nodal conics (A5-596) |
 | [quadric-census/](quadric-census/README.md) | saturation of the quadric ideals K2 at the irrelevant ideal for E8-bar -> VB, Iso, E8-bar -> N- and W8 -> N- at p = 32009 (all saturated, A5-308), and the radical of the E8-bar -> VB ideal: reduced, two components, Cohen-Macaulay with a linear resolution (A5-307); term supports and the Lie algebra of linear symmetries of the five K2, with a torus-rank bound that excludes a toric K2 on Iso and W8 -> N- (A5-310) |
 | [hardware-orbits/](hardware-orbits/README.md) | the H-orbit of every A_5 operand that a hardware case measured (cd_core nullity, split coordinates, closure memberships, H-generator rank): six orbits carry a measured operand (W8, E8-bar, B9, V, VB, N-), no nullity mismatch; the four-term arcs e1 + e10 -> A16 (W8 -> N-) and e1 + e18 -> C8 (E8-bar -> VB) between measured operands, the six-term chord A16 -> C8, and the ledger rows A5-206 to A5-213 |
+
+## Reinterpretation audits
+
+- [hardware-reinterpretation-audit.md](hardware-reinterpretation-audit.md) (FC-038): each hardware-backed row, checked against the newer scalar-mutation, identifiability and zero-product-jet rows.
+- [ca-vs-quantum-audit.md](ca-vs-quantum-audit.md) (FC-039): each hardware-backed row, checked against the exact computation that predicts its measured value.
