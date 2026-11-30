@@ -26,4 +26,8 @@ The cells write their basis to one shared file name, `iso-nm-p.c-u-full.hs.ssi`,
 55,343,989-byte file left on the VM is the last writer's and cannot be attributed to one cell. It is not
 retained here; a rerun that resumes from a saved basis needs a per-cell file name first.
 
-Ledger row: A5-713.
+Ledger row: A5-713. On the two closed coordinate sections `S_1` and `S_2` of `V(J_r)`, direct Rees elimination of the
+unit-cleared Pfaffians `G_r[1..24]` from these scripts finishes in under 2 seconds per cell and certifies the Veronese
+surface `v_2(P^2) subset C_20`, the degree-5 scroll `S(2, 3)` and disjoint twisted cubic `v_3(P^1) subset C_30`, and the
+intersection conic in `C_20 cap C_30` inside the actual special fiber across all four cells and over `Q(i)`
+([a5-w8-special-fiber-subloci](../../a5-w8-special-fiber-subloci/README.md), ledger row A5-722).
