@@ -1,0 +1,101 @@
+{
+ "executor": {
+  "chunk_timing": [
+   {
+    "parts": [
+     {
+      "idx_item": 0,
+      "size": 32
+     },
+     {
+      "idx_item": 1,
+      "size": 32
+     },
+     {
+      "idx_item": 2,
+      "size": 32
+     },
+     {
+      "idx_item": 3,
+      "size": 32
+     },
+     {
+      "idx_item": 4,
+      "size": 32
+     },
+     {
+      "idx_item": 5,
+      "size": 32
+     },
+     {
+      "idx_item": 6,
+      "size": 32
+     },
+     {
+      "idx_item": 7,
+      "size": 32
+     },
+     {
+      "idx_item": 8,
+      "size": 32
+     },
+     {
+      "idx_item": 9,
+      "size": 32
+     },
+     {
+      "idx_item": 10,
+      "size": 32
+     }
+    ],
+    "start": "2026-11-30T01:44:53.757960+00:00",
+    "stop": "2026-11-30T01:45:04.538782+00:00"
+   }
+  ]
+ },
+ "options": {
+  "default_shots": 16384,
+  "dynamical_decoupling": {
+   "enable": true,
+   "extra_slack_distribution": "middle",
+   "scheduling_method": "alap",
+   "sequence_type": "XX",
+   "skip_reset_qubits": true
+  },
+  "environment": {
+   "image": null,
+   "job_tags": [
+    "gororoba-quantum",
+    "gororoba-run-7633bd26004c7402e468",
+    "gororoba-batch-7cb629b6c64526d5873e2986"
+   ],
+   "log_level": "WARNING",
+   "max_execution_time": null,
+   "private": false
+  },
+  "execution": {
+   "init_qubits": true,
+   "meas_type": "classified",
+   "rep_delay": 2e-05,
+   "scheduler_timing": true,
+   "stretch_values": false
+  },
+  "experimental": {},
+  "max_execution_time": 40,
+  "simulator": {
+   "angle_decimals": 5,
+   "layer_noise_model": null,
+   "seed_simulator": null,
+   "warn_absent": true
+  },
+  "twirling": {
+   "enable_gates": true,
+   "enable_measure": true,
+   "group": "pauli",
+   "num_randomizations": 32,
+   "shots_per_randomization": 512,
+   "strategy": "active-accum"
+  }
+ },
+ "shots": 512
+}
