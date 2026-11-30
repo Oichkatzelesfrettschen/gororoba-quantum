@@ -34,9 +34,10 @@ H_j = pf4(N_H, q_j) for the 17 header quadruples; u0 = Pf(B)|axis Pf(B_H)|axis.
    So the 17 selected classes span I_W / m I_W.
 5. **Units free of v.** w and every generator of J_g lie in Q(i)[s1..s9], so w(0) != 0 makes w a unit of the local ring
    itself; a witness with a v term is a control that must fail.
-6. **Cost (C4).** On the compute workstation (Singular 4.4.1, python-flint 0.9.0): export 43 s wall and 229 MB peak
-   for the 17 columns and the 126 spanning targets; check 6.6 s and 80 MB through `parallel.ordered_map`; certificates
-   8.1 MB. The first runs of this pilot ran on the build host (11 s and 4.7 s), against the owner's standing order.
+6. **Cost (C4).** On the compute workstation at the final head (Singular 4.4.1, python-flint 0.9.0): export 37.5 s wall
+   and 229 MB peak for the 17 columns, the 126 spanning targets and both germ inclusions; check 5.6 s and 81 MB through
+   `parallel.ordered_map`; certificates 8.1 MB. The first pilot runs ran on the build host, against the owner's
+   standing order.
 
 ## What it establishes, and what it does not
 
@@ -62,10 +63,12 @@ Three obligations remain outside this certificate:
   G_2(C) x C^* action, is the geometric step of A5-598: equivariance and transversality, then the inverse-function
   step. It is a separate obligation, not a matrix test.
 
-The two Schur forms rest on two Lean identities in gororoba-math `lean/GororobaMath/LinearAlgebra/PfaffianBlock.lean`:
-`Matrix.schur_pfaffian_six` (Pf_4(det(B) D + X^T adj(B) X) = Pf(B)^3 Pf_10(T)) for W, and `Matrix.schur_cleared_of_mul`
-for N_H = Pf(B_H) D_H + X_H^T A_H X_H, whose 4-Pfaffians equal Pf(B_H) Pf_10(T_H) (the red team's computation on q_1);
-the checker verifies the hypothesis B_H A_H = Pf(B_H) I of the second.
+The two Schur forms rest on two theorems of gororoba-math `lean/GororobaMath/LinearAlgebra/PfaffianBlock.lean` (sha256
+556d29fb3da15975940be1631647f09a479d7732a81e7abdc367b11542d1199d at gororoba-math commit 4aad864be):
+`Matrix.schur_pfaffian_six` (Pf_4(det(B) D + X^T adj(B) X) = Pf(B)^3 Pf_10(T) over a domain with 2 and Pf(B)
+nonzero) for W, and `Matrix.schur_cleared_of_mul` (for B M = c X, c^|q| Pf(T restricted to B and q) =
+Pf(B) c^(|q|/2) Pf(c D + X^T M) on q) for N_H with c = Pf(B_H) and M = A_H X_H. The checker verifies its hypothesis
+B_H A_H = Pf(B_H) I, which gives B_H (A_H X_H) = Pf(B_H) X_H.
 
 ## Files
 
