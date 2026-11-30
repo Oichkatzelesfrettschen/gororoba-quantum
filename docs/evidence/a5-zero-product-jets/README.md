@@ -123,7 +123,42 @@ integers of [-50, 50] (`random.Random(56305)`, value 4 of the ANU QRNG draw
      codimension is not computed.
    - Extension to order 4 is open (ledger A5-718).
 
-**What the statements cover.** Results 1 to 9 are exact statements about the listed points and the listed random
+10. **Mechanism of the reciprocal ratio rule** ([offsheet_mechanism.py](offsheet_mechanism.py), record
+   [offsheet-mechanism.json](offsheet-mechanism.json), predictions [PREDICTIONS-mechanism.md](PREDICTIONS-mechanism.md),
+   written and committed before the run). Both hypotheses for ledger A5-719 survive in the form stated, and they answer
+   different questions: where the two extra cokernel directions sit (H-agy) and which factor of dmu makes them
+   appear (H-codex). The prediction P-C3 failed in part and is the finding that sharpens H-codex.
+   - Location of the cokernel (test A). The cokernel of dmu = [R_Q | L_P] is { lam in Q^32 : lam dmu = 0 }, and its mu
+     component is the pair (lam_8, lam_24), the output coordinates that carry the split coordinate mu. At every one of
+     the 227136 ordered pairs of the point set of result 8 the projection of the cokernel on mu has dimension 2 at the
+     8736 pairs of rank 26 (cokernel dimension 6) and 0 at the 218400 pairs of rank 28 (cokernel dimension 4), the 8736
+     pairs of product -1 among them. In the first-and-last-pair sample of the 676 ratio-pair labels the other blocks read
+     u 6, v 4 or 6 at rank 26 and u 4, v 4 at rank 28, and the identity block 0 throughout. The two extra directions
+     therefore carry the whole mu component, and the rank-28 cokernel has none.
+   - Factor of dmu (test C). Four VB two-terms x, x~, y, y~ (x~ and y~ the v-sheet twins, units b and b') with the four
+     products x y, x y~, x~ y, x~ y~ zero give the pencil P(t) = x + t x~, Q(t') = y + t' y~ of zero pairs with ratios
+     r_P = t b and r_Q = t' b'. The point set holds 168, 504, 336 and 336 such families for u = b b' = 1, -1, i, -i;
+     three of each (the first, the middle and the last found) run at six values of the other parameter and in both roles,
+     144 exact Smith forms over Q[t] (python-flint). At each of them dmu has generic rank 28, only the 27th and 28th
+     invariant factors are not 1, and for the real families (u = +-1, 72 cases) both equal (r^2 - 1)(1 - r_P r_Q) up to
+     a unit, r the ratio of the varying factor: 1 - r_P r_Q divides each exactly once (P-C1) and 1 + r_P r_Q divides
+     neither (P-C2, the refuted P-R2 as a control). The rank of dmu at 8 or 9 rational values of the parameter equals
+     the number of invariant factors that do not vanish there, and is 26 at the root of 1 - r_P r_Q (P-C4). The factor
+     r^2 - 1 is the closure stratum of nullity 16 at ratio +-1 of result 8.
+   - The complex families (u = +-i, 72 cases) are the deviation. The quadratic 1 + t0^2 t^2, whose roots are the two
+     complex solutions of r_P r_Q = 1, divides the 28th invariant factor once and the 27th not at all (P-C3 failed as
+     written; P-C6 held on all 72), and the rank of dmu over Q(i) at each of its two roots is 27 (P-C5 held). The
+     reading that fits all three: 1 - r_P r_Q is the product of 1 - rho_+ and 1 - rho_-, the ratio products of the
+     split coordinates and of their conjugates. Each factor lowers the rank by 1; at a real point the two coincide, so
+     the root has two independent kernel directions (exponent pair (1, 1), a semisimple double root) and the rank
+     falls from 28 to 26. This reading is an inference from these 144 cases; its falsifier is one family with another
+     exponent pair or rank.
+   - Boundaries. The invariant factors are one-variable slices at six rational values of the second parameter and at
+     twelve families, so the statement over Q(i)(r, s) in two variables is a hypothesis, and the families hold real
+     parameters only (a point with both ratios generic Gaussian is covered by test A and by result 8, not by test C).
+     The 1512 + 672 points of result 8 are the only points tested.
+
+**What the statements cover.** Results 1 to 10 are exact statements about the listed points and the listed random
 draws; the generic-jet statements of result 9 follow from the closed-condition argument stated there. The generic forms (every VB point with a partner in a dense open subset of its annihilator; every other
 orbit point smooth at a generic partner) are hypotheses, ledger row A5-704. Results 3 and 4 concern the scheme of the
 32 bilinear equations, which is the object the valuation jump reads; whether the reduced variety is singular at the
@@ -200,6 +235,9 @@ with no prediction written first.
 | [vb_offsheet_ratio_rank.py](vb_offsheet_ratio_rank.py) | rank dmu at the off-sheet VB x VB pairs against the ratio pair of the factors: `--out`, `--check`, `--self-test` |
 | [vb-offsheet-ratio-rank.json](vb-offsheet-ratio-rank.json) | tallies by ratio pair and ratio product over the axis and off-axis points, predictions P-R1 to P-R4, the reciprocal-rule finding and the A5-716 controls |
 | [PREDICTIONS.md](PREDICTIONS.md) | predictions written before each run and their outcomes |
+| [PREDICTIONS-mechanism.md](PREDICTIONS-mechanism.md) | predictions of the mechanism test of ledger A5-719 and the addendum of its extension, committed before each run |
+| [offsheet_mechanism.py](offsheet_mechanism.py) | the cokernel projection on mu at the off-sheet pairs and the Smith forms of dmu over Q[t] on the twin families: `--out`, `--check`, `--self-test` |
+| [offsheet-mechanism.json](offsheet-mechanism.json) | sections `test_A` (shape tally, exhaustive tally over 227136 pairs), `test_C` (144 cases with invariant factors, ranks at specialization points and at complex roots) and the verdicts per prediction |
 | [exploratory/](exploratory/README.md) | the first pass that preceded every prediction: its script as text and its three outputs |
 
 ## Reproduction
@@ -238,3 +276,9 @@ commit 86af6ba6d.
 
 Measured: about 8 minutes wall for `--out` on the compute workstation (iqm-pin interpreter, 32 CPUs shared with other
 work at load near 55), in a 16 GiB scope.
+
+    "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/offsheet_mechanism.py --self-test
+    "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/offsheet_mechanism.py --check
+
+Measured: 204 s wall for `--out` on ALIENWARE (iqm-pin interpreter, 12 workers, 32 CPUs shared with other work), in an
+8 GiB scope. The Smith forms need python-flint.
