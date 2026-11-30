@@ -702,7 +702,7 @@
   "coset_map_ibm_fez": {
    "bt_design_equal_all_t": 63,
    "bt_design_equal_positive_t": 65,
-   "cocycle_free_changed_in_i_j": 8,
+   "cocycle_free_changed_labels_as_expected": 8,
    "cocycle_free_members": 8,
    "cocycle_free_moved_at_negative_t": 2,
    "control_members": 8,
@@ -719,7 +719,7 @@
   "coset_map_ibm_marrakesh": {
    "bt_design_equal_all_t": 63,
    "bt_design_equal_positive_t": 65,
-   "cocycle_free_changed_in_i_j": 8,
+   "cocycle_free_changed_labels_as_expected": 8,
    "cocycle_free_members": 8,
    "cocycle_free_moved_at_negative_t": 2,
    "control_members": 8,
@@ -736,7 +736,7 @@
   "kernel_map_ibm_fez": {
    "bt_design_equal_all_t": 20,
    "bt_design_equal_positive_t": 24,
-   "cocycle_free_changed_in_i_j": 4,
+   "cocycle_free_changed_labels_as_expected": 4,
    "cocycle_free_members": 4,
    "cocycle_free_moved_at_negative_t": 4,
    "control_members": 6,
@@ -753,7 +753,7 @@
   "parallel_coset_ibm_fez": {
    "bt_design_equal_all_t": 95,
    "bt_design_equal_positive_t": 97,
-   "cocycle_free_changed_in_i_j": 8,
+   "cocycle_free_changed_labels_as_expected": 8,
    "cocycle_free_members": 8,
    "cocycle_free_moved_at_negative_t": 2,
    "control_members": 8,
@@ -770,7 +770,7 @@
   "parallel_coset_ibm_kingston": {
    "bt_design_equal_all_t": 95,
    "bt_design_equal_positive_t": 97,
-   "cocycle_free_changed_in_i_j": 8,
+   "cocycle_free_changed_labels_as_expected": 8,
    "cocycle_free_members": 8,
    "cocycle_free_moved_at_negative_t": 2,
    "control_members": 8,
