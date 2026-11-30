@@ -520,7 +520,9 @@ def region_law(isa: Any, register: str, qubits: list[int]) -> np.ndarray:
             require(index not in measured, f"{register} bit {index} is written twice")
             measured[index] = position[physical[0]]
             continue
-        require(not set(measured.values()) & {position[q] for q in physical}, f"a gate follows a measurement in {register}")
+        require(
+            not set(measured.values()) & {position[q] for q in physical}, f"a gate follows a measurement in {register}"
+        )
         circuit.append(instruction.operation, [position[q] for q in physical])
     require(sorted(measured) == list(range(len(qubits))), f"{register} does not measure every region qubit")
     probabilities = Statevector(circuit).probabilities()
