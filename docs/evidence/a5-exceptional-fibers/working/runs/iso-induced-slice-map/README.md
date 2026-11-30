@@ -72,7 +72,7 @@ which explains why the reduction logs of the two cells agree in every count.
 ## Files
 
 - `iso_induced_slice_map.py`: the producer. `--run` writes every script, log and record; `--verify` rereads them
-  without Singular; `--self-test` requires eleven tampered copies to behave as named.
+  without Singular; `--self-test` requires twelve tampered copies to behave as named.
 - `run_iso_induced.sh`: the run from the repository root, about 10 s wall with Singular 4.4.1.
 - `map-*`, `relations-*`, `high-*`: the Q(i) stages of each cell. `check-*`, `control-*`, `convention-*`: the reductions.
 - `induced-im.json`, `induced-ip.json`: the collected records. `transport.json`: P8.

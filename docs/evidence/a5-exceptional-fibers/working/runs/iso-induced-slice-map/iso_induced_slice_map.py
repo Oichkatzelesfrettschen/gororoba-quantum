@@ -345,7 +345,7 @@ def _mutate(name: str, directory: Path) -> None:
     elif name == "an error line in the high log":
         _edit(directory, "high-im-qi.log", lambda text: "? error\n" + text)
     elif name == "a drifted transport outcome":
-        _edit(directory, "transport.json", lambda text: text.replace("true", "false", 1).replace("false", "true", 1))
+        _edit(directory, "transport.json", lambda text: text.replace('"holds": true', '"holds": false', 1))
     elif name == "a drifted sign vector":
         flipped = header_signs()
         globals()["header_signs"] = lambda: [-flipped[0], *flipped[1:]]
@@ -364,6 +364,7 @@ SELF_TEST_CASES: tuple[tuple[str, bool], ...] = (
     ("a check log in place of its convention control", False),
     ("a zeroed control", False),
     ("an error line in the high log", False),
+    ("a drifted transport outcome", False),
     ("a drifted sign vector", False),
 )
 """Each control: its name and whether verify must pass on the copy it builds."""
@@ -375,11 +376,16 @@ def self_test_case(item: tuple[str, bool, str]) -> bool:
     import tempfile
 
     name, clean, source = item
-    with tempfile.TemporaryDirectory() as scratch:
-        copy = Path(scratch) / "copy"
-        shutil.copytree(source, copy, ignore=shutil.ignore_patterns("__pycache__"))
-        _mutate(name, copy)
-        return (verify(copy) == []) == clean
+    signs = globals()["header_signs"]
+    try:
+        with tempfile.TemporaryDirectory() as scratch:
+            copy = Path(scratch) / "copy"
+            shutil.copytree(source, copy, ignore=shutil.ignore_patterns("__pycache__"))
+            _mutate(name, copy)
+            return (verify(copy) == []) == clean
+    finally:
+        # The sign-vector control rebinds header_signs; a reused worker reads the canonical one again.
+        globals()["header_signs"] = signs
 
 
 def self_test() -> int:
