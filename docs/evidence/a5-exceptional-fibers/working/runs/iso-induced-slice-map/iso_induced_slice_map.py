@@ -585,6 +585,8 @@ def run() -> int:
         outcome = transport_identity()
         (HERE / "transport.json").write_text(json.dumps(outcome, indent=1) + "\n", encoding="utf-8")
         print("TRANSPORT", outcome["holds"], outcome.get("reason", ""))
+        if outcome["holds"] is not True:
+            failed.append(("transport", "P8"))
     for item in failed:
         print("FAILED", *item, file=sys.stderr)
     print("run_iso_induced:", "FAIL" if failed else "PASS")

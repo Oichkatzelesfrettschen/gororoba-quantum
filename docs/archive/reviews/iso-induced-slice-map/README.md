@@ -43,6 +43,16 @@ tree clean. The raw reports stay in the session's ignored files. Fixes are in 6f
 | Neon conjecture: c(q) = (-1)^\|q cap {1,2,3}\| and r(q) = (-1)^\|q cap {1,3,7}\| on every principal 4-Pfaffian of all four fibers (77 of 77 checked by the red-teamer), and a conjugation-parity law with S_b = {4,8,9} | open, hypothesis: not recomputed here; cheapest test named in the report |
 | codex conjecture: c and r as products of diagonal characters d_c, d_r on the nine slice coordinates | open, hypothesis; consistent in form with the Neon subset-parity statement |
 
+## Advisor verdict (round 2)
+
+The Advisor read both rounds' findings and dispositions. It confirmed the verify hardening (each new control fails for
+its own reason) and asked for: `--run` to fail when P8 fails (done: `run()` records it as a failure); the PR body's
+stale "12 controls" and "three independent header files" (rewritten); a note on `predictions.md`, which keeps its
+citation of the header-pair rows of `witnesses.jsonl` as committed before the run (left unchanged; this record and the
+run README carry the corrected source, the `receipt-d2.json` files); the briefs in this record
+([brief-review.md](brief-review.md), [brief-redteam.md](brief-redteam.md), worktree paths written as WORKTREE and
+WORKSPACE); and a drift check of the row identifier and merge state before the merge.
+
 ## Open
 
 - That the computed map is the induced map rests on the prose deduction of A5-598 (T1 of the status note).
