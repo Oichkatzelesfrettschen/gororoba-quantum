@@ -283,7 +283,17 @@ rejects it (`--self-test`). Under the same seed and level, the minus arm routes 
 Prediction R2, a lower count on every operand, fails at e2 + e27 by one CZ; the drop is operand-dependent, 7–47 CZ on the
 other five, and the depth falls on all six. For real operands the right map is therefore another compilation of the same
 kernel measurement, cheaper on five of the six operands at this seed; for a complex isotropic operand the two kernels differ by C, and a case that adopts the right
-map there names its kernel coordinates. A single seed and level fix these counts; a seed sweep is open.
+map there names its kernel coordinates. Over the 20 transpiler seeds 56793 to 56812 ([orientation record](../evidence/annihilator-geometry/right-map-orientation.json);
+[predictions](../evidence/annihilator-geometry/right-map-orientation-predictions.md) committed first) the ordering holds
+on every seed: the right map is lower on all 20 for five operands (right medians 54, 93, 53, 63 and 82 CZ against 89,
+100, 104, 96 and 95) and one CZ higher on all 20 for e2 + e27 (100 against 99).
+
+The orientation diagonals explain part of the compression. Because K_R = C K_L C and C changes only the entry with
+k = 0, the right orientation differs from the left one at the single point x = i XOR j (proved), which flips the parity
+of its truth-table weight and so the coefficient of its top monomial. For every pair 0 < i < j < 2^n and t = +-1 at
+n = 4 to 7 (210, 930, 3906 and 16002 operands) the left orientation has odd weight, F_2 degree n, and the right one
+degree at most n - 1 (computed; a proof of the odd weight is open). The right diagonal therefore drops the degree-n
+phase that the left one carries.
 
 | Instrument and dependency | Proposed discriminating measurement | Decision before acquisition |
 |---|---|---|
