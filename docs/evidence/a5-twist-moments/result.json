@@ -4,31 +4,52 @@
    "equals_prediction": true,
    "equals_q_not_squared": false,
    "equals_without_2b": false,
-   "isotropic": false
+   "isotropic": false,
+   "separating_pair": [
+    1,
+    2
+   ]
   },
   "q2": {
    "equals_prediction": true,
    "equals_q_not_squared": false,
    "equals_without_2b": false,
-   "isotropic": false
+   "isotropic": false,
+   "separating_pair": [
+    1,
+    4
+   ]
   },
   "q3": {
    "equals_prediction": true,
    "equals_q_not_squared": false,
    "equals_without_2b": false,
-   "isotropic": false
+   "isotropic": false,
+   "separating_pair": [
+    1,
+    2
+   ]
+  },
+  "qind": {
+   "equals_prediction": true,
+   "equals_q_not_squared": false,
+   "equals_without_2b": false,
+   "isotropic": true,
+   "separating_pair": null
   },
   "scalar:1/2": {
    "equals_prediction": true,
    "equals_q_not_squared": false,
    "equals_without_2b": false,
-   "isotropic": true
+   "isotropic": true,
+   "separating_pair": null
   },
   "scalar:2": {
    "equals_prediction": true,
    "equals_q_not_squared": false,
    "equals_without_2b": false,
-   "isotropic": true
+   "isotropic": true,
+   "separating_pair": null
   }
  },
  "t2_rank": {
