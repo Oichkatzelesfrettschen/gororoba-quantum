@@ -7,12 +7,36 @@ bound to its placement, and rule 3 had no drift control and an unclassified outc
 
 ```sh
 "$PYTHON" ../scripts/pathion_kernel_map_check.py pathion_complex_kernel_map 4 20 &&
+  REFERENCE=../results/live/2026-11-30T185916.031035Z \
   "$PYTHON" ../results/live/2026-11-30T074018.802086Z/same_placement.py
 ```
 
 `same_placement.py` admits a fresh plan only when it places the same replicas on the same qubits, with the same
-per-member cz counts and the same compiled archive, as the baseline dry run beside this file. A recalibration that moves
-the placement therefore stops every job before its send (exit 1), never after.
+per-member cz counts and the same compiled archive (`isa.qpy.sha256`, which every fresh dry-run directory carries),
+as the reference plan. A recalibration that moves the placement or the routing therefore stops a job before its send
+(exit 1), never after. Controls: the five re-planned dry runs below are admitted; the PR 1088 decoupling run
+2026-11-30T014017.250890Z (same qubits, permuted replicas, other routing) and the 07:40Z baseline are refused, exit 1.
+
+## Re-plan before the first send (2026-11-30T18:59Z)
+
+A fresh dry run of job 1 at 18:59Z kept the 8 replicas on the same qubits but routed pair B and the real twins
+differently after a recalibration: 155 cz per replica against 147, and 125 against 117; archive 8b96eaa6... against
+2915661b.... The 07:40Z dry runs therefore no longer describe the circuits that would run. Five fresh dry runs replace them
+as the binding reference (same flags, seeds and exclusions):
+
+| Arm | Dry run |
+|---|---|
+| baseline | 2026-11-30T185916.031035Z |
+| `--dd XX` | 2026-11-30T190105.948187Z |
+| `--dd XX --twirl gates` | 2026-11-30T190148.084154Z |
+| `--dd XX --twirl measure` | 2026-11-30T190243.224404Z |
+| `--dd XX --twirl` | 2026-11-30T190325.440514Z |
+
+All five share archive 8b96eaa6ccdc and every PUB's per-qubit cz partner order. `precheck.py` on them
+(`precheck-2026-11-30T1859Z.json`) reproduces the mechanism the case rests on: measurement-only twirling keeps the
+decoupling schedule exactly (15,101 pulses against 15,101; total delay within 0.1 percent; 1,458 template parameters),
+and gate twirling and full twirling share one denser schedule (59,028 pulses, 160,512 parameters each). The 07:40Z
+numbers below (14,925 and 58,900) stay as the record of the first plan.
 
 ## What it measures
 
@@ -72,7 +96,7 @@ The readout follows `scripts/pathion_complex_map_coherent_record.py` (PR 1100), 
 0. **Compilation.** Enforced before each send by `same_placement.py`: the plan's replicas, cz counts and compiled archive equal the baseline dry run's. After collection, each submitted run's `isa.qpy` must share the baseline's per-qubit cz partner order on every PUB. A job that fails enters no comparison.
 1. **Resolution.** Each twin pair's pooled c_C + c_R must exceed 4 pooled standard errors. An unresolved job reports and enters no comparison.
 2. **Offset present.** In job 2, c(e_1 + e_3) lies more than 2 replica standard errors above 0. Otherwise rules 3 and 4 are reported, not decided.
-3. **Measurement term.** First the drift control: the paired difference c(e_1 + e_3)[job 6] - c(e_1 + e_3)[job 2] is the drift D. If D's interval excludes 0, or |D| is at least half of |job 4 - job 2|, rule 3 is reported as undecided (drift). Otherwise, on the paired difference c(e_1 + e_3)[job 4] - c(e_1 + e_3)[job 2]:
+3. **Measurement term.** On the paired difference c(e_1 + e_3)[job 4] - c(e_1 + e_3)[job 2], gated by the drift D = c(e_1 + e_3)[job 6] - c(e_1 + e_3)[job 2] (paired, same Student t interval). A branch whose job 4 - job 2 interval excludes 0 is decided only when D's interval contains 0 and |D| is below half of |job 4 - job 2|; otherwise it is reported as undecided (drift). The branch whose interval contains 0 needs no drift gate:
    - interval below 0 and job 4's c(e_1 + e_3) within 2 replica standard errors of 0: a measurement-channel term carries the offset at a fixed decoupling schedule;
    - interval below 0 and job 4 more than 2 replica standard errors above 0: a measurement-channel term carries part of the offset;
    - interval containing 0: measurement twirling does not remove it;
@@ -88,3 +112,4 @@ The readout follows `scripts/pathion_complex_map_coherent_record.py` (PR 1100), 
 - **Rule 3 fails** (measurement twirling alone does not remove the offset). The readout-corrected contrast of PR 1088's DD arm, 0.0230 against 0.0226 raw, argues against a calibrated assignment asymmetry.
 - **Job 3 and job 5 both bring the offset to 0 within 2 replica standard errors.** Their paired difference contains 0.
 - **Rule 5 holds** on this placement.
+- **The drift D's interval contains 0**: job 6 repeats job 2 within the stated replica errors.

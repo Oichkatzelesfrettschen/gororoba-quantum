@@ -59,10 +59,14 @@ def schedule(circuit):
 
 
 def main() -> int:
+    """With no arguments, check the 07:40Z dry runs; with OUT ARM=STAMP ..., check those runs and write OUT here."""
+    arms, name = ARMS, "precheck.json"
+    if len(sys.argv) > 1:
+        name, arms = sys.argv[1], dict(pair.split("=", 1) for pair in sys.argv[2:])
     service = ibm_account.open_service(QiskitRuntimeService)
     backend = service.backend("ibm_kingston")
     result, reference = {}, None
-    for arm, stamp in ARMS.items():
+    for arm, stamp in arms.items():
         run = ROOT / "results/live" / stamp
         record = json.loads((run / "record.json").read_text())
         isa = qpy.load(io.BytesIO(run_archive.read_archive(run, expected_sha256=run_archive.pointer_digest(run))))
@@ -87,7 +91,7 @@ def main() -> int:
         print(
             arm, result[arm]["item_kinds"], sum(result[arm]["dd_pulses"]), sum(result[arm]["delay_total"]), flush=True
         )
-    out = Path(__file__).with_name("precheck.json")
+    out = Path(__file__).with_name(name)
     out.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n")
     print(f"wrote {out.relative_to(ROOT)}")
     return 0
