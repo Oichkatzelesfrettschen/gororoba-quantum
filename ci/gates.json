@@ -5071,6 +5071,24 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_mutation_label_swap.py --check docs/evidence/a5-mutation-label-swap/result.json",
+      "name": "core-a5-mutation-label-swap",
+      "seconds": 10.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-mutation-label-swap/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_mutation_label_swap.py --self-test && \"$PYTHON\" -B -W error -O scripts/a5_mutation_label_swap.py --self-test",
+      "name": "core-a5-mutation-label-swap-self-test",
+      "seconds": 20.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "if [ \"${GOROROBA_SINGULAR_REQUIRED:-0}\" = 1 ]; then \"$PYTHON\" -B -W error scripts/a5_w8_special_fiber_subloci.py --check docs/evidence/a5-w8-special-fiber-subloci/result.json; else echo \"skipped: Singular 4.4 is absent here; rerun with GOROROBA_SINGULAR_REQUIRED=1 on a host with Singular 4.4 to replay this record\"; exit 77; fi",
       "name": "core-a5-w8-special-fiber-subloci",
       "requires": [
