@@ -120,6 +120,8 @@ def twist_matrix(name: str) -> Matrix:
         q[1][2] = q[2][1] = Fraction(1, 5)
     elif name == "q4":
         q[1][1] = Fraction(11, 10)
+    elif name == "qind":
+        q[9][9] = Fraction(-1)
     elif name.startswith("scalar:"):
         value = Fraction(name.split(":")[1])
         q = [[value * entry for entry in row] for row in q]
@@ -146,8 +148,9 @@ def left_columns(job: tuple[str, int]) -> list[list[Fraction]]:
 
 
 def gram_form(name: str) -> dict[tuple[int, int], Fraction]:
-    """Coefficients h[c, d] = <L_c, L_d>_F of the Gram form, from the product definition."""
-    columns = parallel.ordered_map(left_columns, [(name, a) for a in range(1, DIMENSION)], min_items=8)
+    """Coefficients h[c, d] = <L_c, L_d>_F of the Gram form, from the product definition (serial: t1_item is the unit
+    the pool maps)."""
+    columns = [left_columns((name, a)) for a in range(1, DIMENSION)]
     out = {}
     for c, d in pairs(PURE):
         lc, ld = columns[c - 1], columns[d - 1]
@@ -291,11 +294,17 @@ def real_roots(p: fmpq_poly) -> int:
     return int(sympy.Poly(list(reversed(coefficients)), t, domain="QQ").count_roots())
 
 
+def no_real_root(difference: Poly) -> bool:
+    """A nonzero difference polynomial without a real root: one pair alone excludes every real t."""
+    p = to_fmpq_poly(difference)
+    return p.degree() >= 0 and real_roots(p) == 0
+
+
 def separation(differences: list[Poly]) -> dict[str, Any]:
     """Whether no real t matches every pair, and how many single pairs alone exclude every real t."""
     polys = [to_fmpq_poly(d) for d in differences]
     nonzero = [p for p in polys if p.degree() >= 0]
-    witnesses = sum(1 for p in nonzero if real_roots(p) == 0)
+    witnesses = sum(parallel.ordered_map(no_real_root, differences, min_items=64))
     if not nonzero:
         return {"separates": False, "single_pair_witnesses": 0, "gcd_degree": -1}
     g = nonzero[0]
@@ -322,16 +331,33 @@ def moment_table() -> dict[str, Any]:
     return out
 
 
+T1_TWISTS = ("q1", "q2", "q3", "qind", "scalar:2", "scalar:1/2")
+"""qind = -1 on e_10 is indefinite: Q^2 = I, so its Gram form is isotropic although it is no B_t."""
+
+
+def separating_pair(direct: dict[tuple[int, int], Fraction]) -> list[int] | None:
+    """A pair of units whose Gram coefficients fit no B_t: unequal diagonal values or a nonzero cross coefficient."""
+    for (c, d), value in sorted(direct.items()):
+        if c != d and value:
+            return [c, d]
+        if c == d and value != direct[(1, 1)]:
+            return [1, c]
+    return None
+
+
+def t1_item(name: str) -> dict[str, Any]:
+    direct = gram_form(name)
+    return {
+        "equals_prediction": direct == predicted_gram_form(name),
+        "equals_q_not_squared": direct == predicted_gram_form(name, square=False),
+        "equals_without_2b": direct == predicted_gram_form(name, with_b=False),
+        "isotropic": all(v == (direct[(1, 1)] if c == d else 0) for (c, d), v in direct.items()),
+        "separating_pair": separating_pair(direct),
+    }
+
+
 def build_result() -> dict[str, Any]:
-    t1 = {}
-    for name in ("q1", "q2", "q3", "scalar:2", "scalar:1/2"):
-        direct = gram_form(name)
-        t1[name] = {
-            "equals_prediction": direct == predicted_gram_form(name),
-            "equals_q_not_squared": direct == predicted_gram_form(name, square=False),
-            "equals_without_2b": direct == predicted_gram_form(name, with_b=False),
-            "isotropic": all(v == (direct[(1, 1)] if c == d else 0) for (c, d), v in direct.items()),
-        }
+    t1 = dict(zip(T1_TWISTS, parallel.ordered_map(t1_item, list(T1_TWISTS), min_items=2), strict=True))
     return {
         "t1_gram_form": t1,
         "t2_rank": {
@@ -348,12 +374,15 @@ def build_result() -> dict[str, Any]:
 
 
 def validate(result: dict[str, Any]) -> None:
-    require(sorted(result["t1_gram_form"]) == ["q1", "q2", "q3", "scalar:1/2", "scalar:2"], "T1: twist set")
+    require(sorted(result["t1_gram_form"]) == sorted(T1_TWISTS), "T1: twist set")
     for name, row in result["t1_gram_form"].items():
         require(row["equals_prediction"], f"T1: {name} departs from 2 B + Tr(Q^2 A A^T)")
         require(not row["equals_without_2b"], f"T1: {name} matches the form without 2 B")
-        require(row["isotropic"] == name.startswith("scalar:"), f"T1: isotropy of {name}")
-        require(not row["equals_q_not_squared"], f"T1: {name} matches Q in place of Q^2")
+        isotropic = name.startswith("scalar:") or name == "qind"
+        require(row["isotropic"] == isotropic, f"T1: isotropy of {name}")
+        require(name == "qind" or not row["equals_q_not_squared"], f"T1: {name} matches Q in place of Q^2")
+        # The corollary of T2 and T3: a non-scalar definite twist has a pair of units that fits no B_t.
+        require((row["separating_pair"] is None) == isotropic, f"T1: separating pair of {name}")
     t2 = result["t2_rank"]
     require(t2["symmetric_dimension"] == 496 and t2["rank"] == 496, f"T2: rank {t2['rank']}")
     require(t2["mutant_rank"] <= 465, f"T2: mutant rank {t2['mutant_rank']}")
@@ -365,7 +394,7 @@ def validate(result: dict[str, Any]) -> None:
     require(sorted(result["t4_lower_dimensions"]) == ["16", "4", "8"], "T4: dimension set")
     for name in ("M1", "M2"):
         require(t5[name]["bt_distinct"] == ["[]"], f"T5: {name} is not zero at B_t")
-        for twist in ("q1", "q2"):
+        for twist in TWISTS:
             require(not t5[name][twist]["separates"], f"T5: {name} separates {twist}")
     require(t5["M3"]["bt_distinct"] == [json.dumps([["0", "1"], ["2", "2"], ["4", "29"]])], "T5: M3 at B_t")
     for name in ("M0", "M3"):

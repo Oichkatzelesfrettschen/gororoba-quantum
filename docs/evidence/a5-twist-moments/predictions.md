@@ -33,3 +33,15 @@ mechanism and what refutes it.
 
 Outcome rule: the record passes only when every firm prediction holds; T4 and the unpredicted parts of T5 are recorded as
 computed. A failed prediction stays in this file and the README reports it as the finding.
+
+## Changes after the first run
+
+Recorded 2026-11-30 after the review; the predictions above keep their text, and each change below is a recorded
+outcome, not a prediction.
+
+- M0 is compared on all 31 units, since the pairs i < j never put e_31 first.
+- The small twist Q4 = diag(11/10) on e_2 joins T5; its outcome (joint separation, no single-pair witness) is recorded.
+- The indefinite twist qind = -1 on e_10 joins T1 as the control of the definiteness hypothesis: its Gram form is
+  isotropic, as Q^2 = I predicts.
+- T1 records, for each map, a pair of units whose Gram coefficients fit no B_t (the corollary of T2 and T3), and none for
+  the isotropic maps.

@@ -20,9 +20,11 @@ design"). Notation follows statement 5 of [the scalar-mutation record](../a5-sca
 
 Exact (Python int and Fraction, python-flint fmpz_mat ranks and fmpq_poly gcds, SymPy's exact real-root count):
 
-- **T1.** h_Q(u) = 2 B(u, u) + Tr(Q^2 A_u A_u^T) coefficient by coefficient, for Q1, Q2, Q3, 2 I and (1/2) I. Each h_Q is
+- **T1.** h_Q(u) = 2 B(u, u) + Tr(Q^2 A_u A_u^T) coefficient by coefficient, for Q1, Q2, Q3, 2 I, (1/2) I and the
+  indefinite qind = -1 on e_10 (added after review). Each h_Q is
   computed from the 32 x 32 matrices of the twisted product. For each of these five maps the forms with Q in place of
-  Q^2, or without 2 B, differ from the computed one. Only the two scalar maps give an isotropic form.
+  Q^2, or without 2 B, differ from the computed one. The two scalar maps and qind give an isotropic form, qind because
+  Q^2 = I. The record also names, for each non-isotropic map, a pair of units whose Gram coefficients fit no B_t.
 - **T2.** The map Phi from a symmetric H on P (496 coordinates) to the coefficients of u -> Tr(H A_u A_u^T) has rank 496
   over Q. The kernel mutant zeroes every structure constant that involves e_31. That makes the 31 coordinates H(31, b)
   invisible, which bounds its rank by 465, and it also deletes other constants; its computed rank is 303.
