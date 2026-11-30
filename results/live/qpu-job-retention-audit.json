@@ -2859,7 +2859,9 @@
         "results/live/2026-11-30T014017.250890Z/raw/dc6d8einj2vs73dml9mg/pub_09.json": "0a22f8b40124f32ff597f13c516b8cf39c5dd1215b8e002d393e75a120d23c21",
         "results/live/2026-11-30T014017.250890Z/raw/dc6d8einj2vs73dml9mg/pub_10.json": "f7ac016f4af4429d2bed033a38cb4e9f2dc034bcc1a14a86def920021c6ba46a",
         "results/live/2026-11-30T014017.250890Z/raw/dc6d8einj2vs73dml9mg/result_metadata.json": "e677cf491e42a5c57953240be0566b958305188297113d6c53f53ed6ccd06656",
-        "results/live/2026-11-30T014017.250890Z/record.json": "2f0e3afec4ad9681c00521f9757daa36a6ae870f958bb381f77ded9840d1845f"
+        "results/live/2026-11-30T014017.250890Z/record.json": "2f0e3afec4ad9681c00521f9757daa36a6ae870f958bb381f77ded9840d1845f",
+        "results/live/2026-11-30T014017.250890Z/submitted-isa.qpy": "6696d9b9e0e80ff36dd42551fd5d197a8a0d9526d7888c99f54b9abdc27a0dcd",
+        "results/live/2026-11-30T014017.250890Z/submitted-program.json": "50434c3dbb6980589249e4738faa248c6802f8b081062420292aa6deb5e1e123"
       },
       "status": "DONE",
       "submitted_pub_shots": 180224,
@@ -2900,10 +2902,13 @@
         "results/live/2026-11-30T014308.566921Z/raw/dc6da0ds2omc738hsga0/pub_09.json": "3d848d1bcb8787af19a4a2a5930e07c6e8d4cd46bad1e59804fe168ed59f7f42",
         "results/live/2026-11-30T014308.566921Z/raw/dc6da0ds2omc738hsga0/pub_10.json": "960f8ff56a881aba991e8ab635ed2470a51882d18169496ec626f49b9376f845",
         "results/live/2026-11-30T014308.566921Z/raw/dc6da0ds2omc738hsga0/result_metadata.json": "dd8a910a4cc2018c1fffafec3e1c35e80283b3394ce864253daf38c531c776b5",
-        "results/live/2026-11-30T014308.566921Z/record.json": "6749919741456d936e511170376b5e09f54e4bd692a20a3b33339add535b3dad"
+        "results/live/2026-11-30T014308.566921Z/record.json": "6749919741456d936e511170376b5e09f54e4bd692a20a3b33339add535b3dad",
+        "results/live/2026-11-30T014308.566921Z/submitted-isa.qpy": "76e6bed2c20f972ae452bffe434bb18b01c5093dbc2b60d92ca3a3b7e04f7b7d",
+        "results/live/2026-11-30T014308.566921Z/submitted-program.json": "7073d426ff4f8cacc0fb5da1e5050e88c8c3ce5153914b525de174c2124868f8",
+        "results/live/2026-11-30T014308.566921Z/submitted-samplex.json.gz": "451231f245cc97df6917a8589bf35cd1b6e2f5d54628656b6d03c4c4c56a283d"
       },
       "status": "DONE",
-      "submitted_pub_shots": 5632,
+      "submitted_pub_shots": 180224,
       "timestamps": {
         "created": "2026-11-30T01:44:35.035226Z",
         "finished": "2026-11-30T01:45:12.093052Z",
@@ -2918,10 +2923,10 @@
   "new_campaign_cutoff": "2026-10-14T00:00:00Z",
   "observed_at": "2026-11-30T01:50:34.890524+00:00",
   "pub_count": 1238,
-  "replay_source_sha256": "3d6176fa14ba6abeaeab727be0f64b951242450521133aafa8e83aa19b5d2c1a",
+  "replay_source_sha256": "f0ec8c0545ae0149b0e8495501176c5855f31dfa628ac015f7da4d203a6c60d0",
   "schema": "qpu-job-retention-audit-v1",
   "scope": "All completed jobs in the retained service inventory have lossless raw archives, and every failed job's settled charge is bound to the collection that records why it returned no result. Offline replay establishes retained coverage at the observation time; subsequent live jobs require a fresh inventory.",
-  "submitted_pub_shots": 8019904,
+  "submitted_pub_shots": 8194496,
   "unallocated_campaign_seconds": "19",
   "usage_window_charge_seconds": "230"
 }
