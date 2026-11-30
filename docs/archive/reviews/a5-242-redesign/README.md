@@ -109,6 +109,13 @@ reviewer's.
 | codex, deepseek | the +, -, -, + order and the null arm waived for a PUB cap | parent case (orientation-bit.md) | the rule in algebra_circuit_rules.md is binding; a cap waiver needs the owner | rule exists, waived |
 | codex, grok | a coverage claim the table does not meet | evidence_pivots.md drops the merged, Gram and complex-map runs | a coverage invariant in the table gate | no |
 
+## Local review of PR 1114
+
+codex and grok reviewed this record on one [brief](local-review-brief.md) ([codex](local-review-codex.md),
+[grok](local-review-grok.md)). Every finding is applied above: the arms are confounded, the replica pairing is undefined
+(Welch replaces it), the record gained `--check` and a gate, two carried-today cells are corrected, the power scatter
+source is corrected, and the shared-null row cites the PR 1112 run.
+
 ## Status after the Advisor
 
 The Advisor reviewed the reconciliation last. Its points, each with the action taken:
