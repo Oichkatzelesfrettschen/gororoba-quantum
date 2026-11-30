@@ -34,7 +34,7 @@ Rows left out: A5-238 (estimator algebra, no run), A5-178, A5-243, A5-262, A5-31
 | A5-213 | IBM rank-sector run, `results/live/2026-10-13T032011.664435Z` | A5-651, A5-684 | confirmed | real nullities; the path parameter t is a different symbol |
 | A5-228, A5-229, A5-231, A5-232, A5-233, A5-234, A5-239, A5-240, A5-241, A5-266 | five retained IBM runs | none | confirmed | estimator algebra and device bias; A5-232 stays refuted |
 | A5-242 | ibm_kingston merged run, `results/live/2026-11-28T053047.595383Z` | A5-606 | unresolved | as the row states; neither falsifier fires |
-| A5-184 to A5-187 | Tuna-17 coin series and the one-CZ case | A5-684, A5-688, A5-693 | confirmed | the sign network is read as stated but is not specific to A_5; A5-185 stays refuted |
+| A5-184 to A5-187 | Tuna-17 coin series and the one-CZ case | A5-684, A5-688, A5-693, A5-726 | confirmed | the sign network is read as stated but is not specific to A_5; A5-185 stays refuted |
 | A5-188 to A5-191, A5-200 to A5-204, A5-372 | Ascella jobs | A5-693 | confirmed | a programmed mesh confirms its programmed matrix; A5-202 stays open |
 | A5-206, A5-211, A5-212 | orbits of the measured operands | A5-359, A5-659, A5-669 | unresolved | the Garnet case lies outside the enumerated programs; A5-206's falsifier fires only if a Garnet operand lies in Iso, X+, X-, V^a+-, N+, which is undecided because `classify` takes real terms only |
 | A5-207 | V(Q) and V(G) membership | A5-684, A5-720 | confirmed | membership is a property of the operand; A5-684 keeps the real kernels for t != 0 (corrected on review of the ledger change) |
@@ -49,7 +49,7 @@ No row is refuted by a newer result. A5-206 waits on the classification of the G
 
 Each item narrows a reading and changes no number. The ledger edits land in a later change, one row per item.
 
-1. **A5-184:** "reads the A_5 sign network". **A5-180:** "one compiled A_5 SELECT ... reproduces the cd_core sign network". Both need a note that the network is shared by every B_t with t > 0. That sharing follows from A5-693 for the operator sign pattern (section above), and A5-726 retains the check with the compiled circuits. For A5-180, the twin e_17 - e_2 is the primary with the bit-4 states exchanged (A5-606), a control and not a second operand.
+1. **A5-184:** "reads the A_5 sign network". **A5-180:** "one compiled A_5 SELECT ... reproduces the cd_core sign network". Both need a note that the network is shared by every B_t with t > 0, and up to the gauge S for t < 0. That sharing follows from A5-693 for the operator sign pattern (section above), and A5-726 retains the check, with the compiled IBM circuits. For A5-180, the twin e_17 - e_2 is the primary with the bit-4 states exchanged (A5-606), a control and not a second operand.
 2. **A5-192:** "all 32 signs of each of eight operands". The eight readings are six operands, the cocycle-free control and the bit-4 exchanged twin.
 3. **A5-182:** "twin difference 0.008 and 0.014". These are bit-flip controls (A5-606).
 4. **A5-372:** "does not discriminate A_5 from A_4". Add "or from any scalar mutation B_t" (A5-693).
