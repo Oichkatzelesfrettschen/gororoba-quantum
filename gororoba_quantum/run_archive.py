@@ -10,6 +10,10 @@ the digest the run recorded, so a tampered or misplaced archive raises before an
 A submitted run materializes ``isa.qpy`` in its own directory: the retention audits, the inventory
 reconciliation and the collection of a retained run bind that path by digest, and a retained directory
 stays self-contained.
+
+A lost store entry is rebuilt from its run: live_run at the record's code commit, with the record's flags, under
+``backend.target_history`` and ``backend.properties`` read at the record's ``started`` time, writes the same archive
+bytes; the pointer's digest accepts only an identical archive (gororoba-quantum issue 1095).
 """
 
 from __future__ import annotations
