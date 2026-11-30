@@ -1,0 +1,315 @@
+{
+  "schema": "work-plan-v1",
+  "id": "annihilator-geometry-program",
+  "kind": "investigation",
+  "summary": "Coherent Cayley-Dickson arithmetic, weighted contact, stabilizer structure and ordered kernel traces with exact controls and device-specific power gates.",
+  "sources": [
+    "docs/design/annihilator-geometry-program.md"
+  ],
+  "state": "active",
+  "reconciliation": {
+    "status": "verified",
+    "note": "The exact, ideal and compiled results and the retention disposition replay independently. Device experiments remain prospective."
+  },
+  "scope": "The sign-oracle family, two attachment arcs, nine real representatives, six W8 planes, three complex kernels, six real fusion operands and the provider extensions of G1-G15. Raw evidence and approvals keep their original owners.",
+  "owner": "gororoba-quantum research maintainer",
+  "next_action": "Build a placement-level power model for the E8-bar corrected/static probability and the forward/reverse ordered trace.",
+  "related": [
+    "a5-kernel-attachments"
+  ],
+  "claims": [
+    "a5-kernel-stabilizer-mixtures",
+    "a5-weighted-contact-probes",
+    "cd-coherent-sign-and-associator",
+    "a5-ordered-kernel-trace",
+    "a5-kernel-map-diagonal-fusion"
+  ],
+  "steps": [
+    {
+      "id": "coherent-sign",
+      "state": "done",
+      "action": "Construct the restored sign and four-query bracket-order circuits.",
+      "acceptance": "Ideal tests cover signs through A6 and both bracketings through A3. A missing-swap mutation changes the octonion output.",
+      "receipts": [
+        {
+          "result": "Ideal tests cover signs through A6 and both bracketings through A3. A missing-swap mutation changes the octonion output.",
+          "observed_at": "2026-11-30T04:38:38+00:00",
+          "revision": "45ddb843e7da06a47934007a55ee5bbd4ff1e676",
+          "evidence": [
+            {
+              "ref": "tests/gororoba_quantum/test_coherent_algebra_probes.py",
+              "sha256": "3dd09a895c5760c972454a78d664a61e5e18ca110e12e405a3f821912099979a"
+            },
+            {
+              "ref": "gororoba_quantum/coherent_cd_sign.py",
+              "sha256": "5b6c38ea3cb98daa9bf2d329b4322e3baefe9b4e86781b0d73b047bb0ce558e4"
+            }
+          ],
+          "scope_sha256": "1770915b18d74805915c0030099b474d868b0d846c3c64035f4e81bfe1f285eb"
+        },
+        {
+          "scope_sha256": "1770915b18d74805915c0030099b474d868b0d846c3c64035f4e81bfe1f285eb",
+          "result": "Ideal tests cover signs through A6 and both bracketings through A3. A missing-swap mutation changes the octonion output.",
+          "evidence": [
+            {
+              "ref": "tests/gororoba_quantum/test_coherent_algebra_probes.py",
+              "sha256": "a5eeb9bc5aa53836ca1d26f8148f0f6732c652427ae9bbbe82dd1024d42ecda0"
+            },
+            {
+              "ref": "gororoba_quantum/coherent_cd_sign.py",
+              "sha256": "5b6c38ea3cb98daa9bf2d329b4322e3baefe9b4e86781b0d73b047bb0ce558e4"
+            }
+          ],
+          "revision": "d87bab95a96b02cd762e05c0f7d520b2f8d69ae6",
+          "observed_at": "2026-11-30T04:51:32+00:00"
+        }
+      ]
+    },
+    {
+      "id": "weighted-block",
+      "state": "done",
+      "action": "Connect continuous coefficients and corrected inputs to the eight coset blocks.",
+      "acceptance": "The weighted operator check covers four weights on every block of both lines. Rational replay reproduces both normalized survival curves.",
+      "receipts": [
+        {
+          "result": "The weighted operator check covers four weights on every block of both lines. Rational replay reproduces both normalized survival curves.",
+          "observed_at": "2026-11-30T04:38:38+00:00",
+          "revision": "45ddb843e7da06a47934007a55ee5bbd4ff1e676",
+          "evidence": [
+            {
+              "ref": "docs/evidence/annihilator-geometry/kernel-probes.json",
+              "sha256": "da33662c0acc061705eaeb9f130decee83decd3f59bf001ff6c9701bd8a914ca"
+            },
+            {
+              "ref": "tests/gororoba_quantum/test_coherent_algebra_probes.py",
+              "sha256": "3dd09a895c5760c972454a78d664a61e5e18ca110e12e405a3f821912099979a"
+            }
+          ],
+          "scope_sha256": "05771543466d2feb304d1f63cb8273fcb329a4790e4b99911fbe7dc4627982f3"
+        },
+        {
+          "scope_sha256": "05771543466d2feb304d1f63cb8273fcb329a4790e4b99911fbe7dc4627982f3",
+          "result": "The weighted operator check covers four weights on every block of both lines. Rational replay reproduces both normalized survival curves.",
+          "evidence": [
+            {
+              "ref": "docs/evidence/annihilator-geometry/kernel-probes.json",
+              "sha256": "da33662c0acc061705eaeb9f130decee83decd3f59bf001ff6c9701bd8a914ca"
+            },
+            {
+              "ref": "tests/gororoba_quantum/test_coherent_algebra_probes.py",
+              "sha256": "a5eeb9bc5aa53836ca1d26f8148f0f6732c652427ae9bbbe82dd1024d42ecda0"
+            }
+          ],
+          "revision": "d87bab95a96b02cd762e05c0f7d520b2f8d69ae6",
+          "observed_at": "2026-11-30T04:51:32+00:00"
+        }
+      ]
+    },
+    {
+      "id": "stabilizer-frames",
+      "state": "done",
+      "action": "Classify the nine real representatives and the six W8 planes in the declared encoding.",
+      "acceptance": "Rational positive frames reconstruct every projector. B9 has a nontwo-power denominator. All six W8 planes pass kernel and Pauli checks.",
+      "receipts": [
+        {
+          "result": "Rational positive frames reconstruct every projector. B9 has a nontwo-power denominator. All six W8 planes pass kernel and Pauli checks.",
+          "observed_at": "2026-11-30T04:38:38+00:00",
+          "revision": "45ddb843e7da06a47934007a55ee5bbd4ff1e676",
+          "evidence": [
+            {
+              "ref": "docs/evidence/annihilator-geometry/kernel-probes.json",
+              "sha256": "da33662c0acc061705eaeb9f130decee83decd3f59bf001ff6c9701bd8a914ca"
+            }
+          ],
+          "scope_sha256": "6585a4da502c4a9487a5e0099feabf7b53d3391e4a9c048b5dfda14185440fe2"
+        }
+      ]
+    },
+    {
+      "id": "projector-trace",
+      "state": "done",
+      "action": "Calculate the signed ordered trace and its compressed interferometer.",
+      "acceptance": "Exact Gaussian rational projectors have conjugate traces. The ideal ancilla contrasts over 32 input labels equal +5/8 and -5/8.",
+      "receipts": [
+        {
+          "result": "Exact Gaussian rational projectors have conjugate traces. The ideal ancilla contrasts over 32 input labels equal +5/8 and -5/8.",
+          "observed_at": "2026-11-30T04:38:38+00:00",
+          "revision": "45ddb843e7da06a47934007a55ee5bbd4ff1e676",
+          "evidence": [
+            {
+              "ref": "docs/evidence/annihilator-geometry/kernel-probes.json",
+              "sha256": "da33662c0acc061705eaeb9f130decee83decd3f59bf001ff6c9701bd8a914ca"
+            },
+            {
+              "ref": "tests/gororoba_quantum/test_coherent_algebra_probes.py",
+              "sha256": "3dd09a895c5760c972454a78d664a61e5e18ca110e12e405a3f821912099979a"
+            }
+          ],
+          "scope_sha256": "b1c396a1f3625233b6b2c348533373c44969ea3336c8e3c6c0162d1f777e8dbf"
+        },
+        {
+          "scope_sha256": "b1c396a1f3625233b6b2c348533373c44969ea3336c8e3c6c0162d1f777e8dbf",
+          "result": "Exact Gaussian rational projectors have conjugate traces. The ideal ancilla contrasts over 32 input labels equal +5/8 and -5/8.",
+          "evidence": [
+            {
+              "ref": "docs/evidence/annihilator-geometry/kernel-probes.json",
+              "sha256": "da33662c0acc061705eaeb9f130decee83decd3f59bf001ff6c9701bd8a914ca"
+            },
+            {
+              "ref": "tests/gororoba_quantum/test_coherent_algebra_probes.py",
+              "sha256": "a5eeb9bc5aa53836ca1d26f8148f0f6732c652427ae9bbbe82dd1024d42ecda0"
+            }
+          ],
+          "revision": "d87bab95a96b02cd762e05c0f7d520b2f8d69ae6",
+          "observed_at": "2026-11-30T04:51:32+00:00"
+        }
+      ]
+    },
+    {
+      "id": "fused-template",
+      "state": "done",
+      "action": "Compare the real bound operators, negative controls and induced Kingston coupling graph.",
+      "acceptance": "All six minus arms reduce the compiled CZ count. The original and fused operators agree at three orientation angles including both endpoints.",
+      "receipts": [
+        {
+          "result": "All six minus arms reduce the compiled CZ count. The original and fused operators agree at three orientation angles including both endpoints.",
+          "observed_at": "2026-11-30T04:38:38+00:00",
+          "revision": "45ddb843e7da06a47934007a55ee5bbd4ff1e676",
+          "evidence": [
+            {
+              "ref": "docs/evidence/annihilator-geometry/routing.json",
+              "sha256": "5b2abc164e2bd06c32f54704919b8a73fbc963d7f5f275c7df1b035a475be453"
+            },
+            {
+              "ref": "tests/gororoba_quantum/test_coherent_algebra_probes.py",
+              "sha256": "3dd09a895c5760c972454a78d664a61e5e18ca110e12e405a3f821912099979a"
+            }
+          ],
+          "scope_sha256": "151c74803a403204ec090ead28cf4f7a2a9d9487851fbf59b0a7059b47310c2a"
+        },
+        {
+          "scope_sha256": "151c74803a403204ec090ead28cf4f7a2a9d9487851fbf59b0a7059b47310c2a",
+          "result": "All six minus arms reduce the compiled CZ count. The original and fused operators agree at three orientation angles including both endpoints.",
+          "evidence": [
+            {
+              "ref": "docs/evidence/annihilator-geometry/routing.json",
+              "sha256": "5855a09a4e1910ad44ecf57df0dea6f395e01cc2dc1d2f35b09243735af15252"
+            },
+            {
+              "ref": "tests/gororoba_quantum/test_coherent_algebra_probes.py",
+              "sha256": "a5eeb9bc5aa53836ca1d26f8148f0f6732c652427ae9bbbe82dd1024d42ecda0"
+            }
+          ],
+          "revision": "d87bab95a96b02cd762e05c0f7d520b2f8d69ae6",
+          "observed_at": "2026-11-30T04:51:32+00:00"
+        }
+      ]
+    },
+    {
+      "id": "retention-audit",
+      "state": "done",
+      "action": "Reconcile the historical review with the merged source, tests and ledger.",
+      "acceptance": "The disposition binds Samplex argument values, the manifest and the 180224 physical shots of the 11-PUB twirled job.",
+      "receipts": [
+        {
+          "result": "The disposition binds Samplex argument values, the manifest and the 180224 physical shots of the 11-PUB twirled job.",
+          "observed_at": "2026-11-30T04:38:38+00:00",
+          "revision": "45ddb843e7da06a47934007a55ee5bbd4ff1e676",
+          "evidence": [
+            {
+              "ref": "docs/archive/reviews/complex-map-shared-visibility/justifications.md",
+              "sha256": "ae0936b1ef5a02264e074b779fc8e6ad2dff89246e0f26b814fbdb4b30698848"
+            }
+          ],
+          "scope_sha256": "6950a6648845b168ff4d748ec60e9c5c53528f3c701144ce4395da3c3aa064dd"
+        }
+      ]
+    },
+    {
+      "id": "power-and-placement",
+      "state": "todo",
+      "action": "Fit attempted-shot probabilities with additive dark floor, contrast, shared controls and placement drift. Compare static, corrected and mutated arms.",
+      "acceptance": "Require interval coverage and prospective power at a stated family-wise error level and priced shot budget. Reject a design whose slope cannot be identified under the calibrated floor.",
+      "depends_on": [
+        "weighted-block",
+        "fused-template"
+      ]
+    },
+    {
+      "id": "heron-interference",
+      "state": "todo",
+      "action": "Compare sign and trace interferometers with nulls, reversed order and matched placements.",
+      "acceptance": "Freeze calibration, layout, shot denominator, cost and decision thresholds. A separately approved acquisition must pass visibility and sign controls.",
+      "depends_on": [
+        "coherent-sign",
+        "projector-trace",
+        "retention-audit",
+        "power-and-placement"
+      ]
+    },
+    {
+      "id": "wide-registers",
+      "state": "todo",
+      "action": "Define Hermitian inter-register generators. Compare fractional rotations, static decompositions and sequential heralding with classical contraction of the same observable.",
+      "acceptance": "Verify gate identities and the control circuit at its actual angles. Retain measured time, accuracy, contraction width and target capability before pricing 20-plus qubits.",
+      "depends_on": [
+        "coherent-sign",
+        "heron-interference"
+      ]
+    },
+    {
+      "id": "iqm-phase-matched",
+      "state": "todo",
+      "action": "Port the informative block and sign mutations to native IQM compilation and compare the existing A5-632 controls.",
+      "acceptance": "Record mapped CZs, PRX phases, heralding per attempt and covariance. Reject a rotated calibration, failed null or failed mutation.",
+      "depends_on": [
+        "power-and-placement"
+      ]
+    },
+    {
+      "id": "quandela-coincidences",
+      "state": "todo",
+      "action": "Derive two-photon coincidences with partial distinguishability and threshold detection on the chosen mesh.",
+      "acceptance": "Require an explicit submatrix, calibrated HOM and sufficient coincidences to separate models. A Pfaffian claim also requires a discriminating encoding.",
+      "depends_on": [
+        "weighted-block"
+      ]
+    },
+    {
+      "id": "tuna-drift",
+      "state": "todo",
+      "action": "Test lag structure on held-out contiguous shot blocks against label swaps and readout alternatives.",
+      "acceptance": "Bind labels, timing and event order. A frequency requires a calibrated clock and phase attribution requires a measurement that separates coherent and readout drift."
+    },
+    {
+      "id": "synthesis-crossover",
+      "state": "todo",
+      "action": "Compare sparse reflections, direct diagonals and native sign recurrences with the same labels and phase convention.",
+      "acceptance": "Measure CZ and depth by row weight, target graph, ancilla budget and compiler seed. A proposed asymptotic crossover requires a cost derivation beyond the finite sample.",
+      "depends_on": [
+        "coherent-sign"
+      ]
+    },
+    {
+      "id": "publication-package",
+      "state": "todo",
+      "action": "Bind source comparisons, prediction records, raw identities, denominators, exclusions, calibration and independent replays to article claims.",
+      "acceptance": "Every asserted result has an evidence class, falsifier and domain. A priority claim needs a dated related-work search; empirical claims need a preregistered case and admitted data.",
+      "depends_on": [
+        "coherent-sign",
+        "weighted-block",
+        "stabilizer-frames",
+        "projector-trace",
+        "fused-template",
+        "retention-audit",
+        "power-and-placement",
+        "heron-interference",
+        "wide-registers",
+        "iqm-phase-matched",
+        "quandela-coincidences",
+        "tuna-drift",
+        "synthesis-crossover"
+      ]
+    }
+  ]
+}
