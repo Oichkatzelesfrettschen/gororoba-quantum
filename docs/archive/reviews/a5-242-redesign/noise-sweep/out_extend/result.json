@@ -1,5 +1,5 @@
 {
- "record": "/home/eirikr/scratch/qpu80-sweep/retained/results/live/2026-11-30T013833.990255Z/record.json",
+ "record": "~/scratch/qpu80-sweep/retained/results/live/2026-11-30T013833.990255Z/record.json",
  "record_sha256": "3bbb223526a9cbe43bc8e1835f2027b24405016a4c99f25f7e28461d46c07b78",
  "calibration_timestamp": "2026-11-29T17:16:35-08:00",
  "calibration": [
