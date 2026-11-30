@@ -1,0 +1,51 @@
+{
+ "schema": "submitted-circuit-row-v1",
+ "row": {
+  "job_id": "dc6siranj2vs73dnb0e0",
+  "run": "results/live/2026-11-30T190654.033086Z",
+  "retained_file": "results/live/2026-11-30T190654.033086Z/isa.qpy",
+  "retained_sha256": "8b96eaa6ccdc6a3dac6a2b60fbbe034aa7fe5d33179faf99d7a78755e8c92fd9",
+  "order_source": "record.json submission.jobs[].pubs",
+  "expected_pubs": [
+   "ibm_kingston_static_pub_01",
+   "ibm_kingston_static_pub_02",
+   "ibm_kingston_static_pub_03",
+   "ibm_kingston_static_pub_04",
+   "ibm_kingston_static_pub_05",
+   "ibm_kingston_static_pub_06",
+   "ibm_kingston_static_pub_07",
+   "ibm_kingston_static_pub_08",
+   "ibm_kingston_static_pub_09",
+   "ibm_kingston_static_pub_10",
+   "ibm_kingston_static_pub_11"
+  ],
+  "items": 11,
+  "item_kinds": [
+   "CircuitItem"
+  ],
+  "positional_matches": 11,
+  "submitted_qpy_sha256": [
+   "5fd6e1d1a10d835df613cd726040941420b75d1204c1feab81866f5783077017",
+   "64b85697a2025178a81e6c0fda73ac3106e616a0d9e528c0f8241aeb34470651",
+   "e59b878d59946d89e85a10b916d2f187051b118122dfc919716c85a616ee85a4",
+   "16e544ee06d4d08bb6b78fdea9308a99d9aecb86dc23cbc7c2fffec741e6e7f7",
+   "8ce3055f06d84a323c455df9ff074b8260775eec8cbac9f8d2d9c3ece41ed4ca",
+   "e83f7551fecff3c2b527137debaa6c0d1c2004be89bbf0a2b2004d708ac63d4a",
+   "80bdcf00ef32cdcacabc0acee9442080312b6ee33faee928b0879e415b0724e1",
+   "8a915d4fb8c96478b96df12af05c98f6342b1ede1e4c700c3649289400309ed9",
+   "b1b49ae0a593748f17cf012685019d51a1dbcd50a286c9922f2309e1b038f3fa",
+   "2d5156a8d06e3dbb74c394dd3fbec7549d52578845a9ad058e43d224de6d450c",
+   "23fde2b6103b11db6452e0534454867a6f890a5d06c0093586126652520f2fd5"
+  ]
+ },
+ "provenance": {
+  "origin": "service",
+  "retrieved_utc": "2026-11-30T20:11:55.337765+00:00",
+  "operation": "read existing job inputs; submissions and uploads excluded",
+  "runtime_versions": {
+   "qiskit": "2.6.2",
+   "qiskit-ibm-runtime": "0.51.0"
+  },
+  "collector_sha256": "2316cc96b17682005226d984e050a2d7e2a9a272e7dfbcf00c6e6f4b95f8003e"
+ }
+}

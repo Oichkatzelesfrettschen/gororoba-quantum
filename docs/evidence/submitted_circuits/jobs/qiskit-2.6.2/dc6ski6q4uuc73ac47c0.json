@@ -1,0 +1,51 @@
+{
+ "schema": "submitted-circuit-row-v1",
+ "row": {
+  "job_id": "dc6ski6q4uuc73ac47c0",
+  "run": "results/live/2026-11-30T191025.779596Z",
+  "retained_file": "results/live/2026-11-30T191025.779596Z/submitted-isa.qpy",
+  "retained_sha256": "6530500e96cd9d07c240185c83bace2d2ef85732ed7f13c4565b495f3dd24393",
+  "order_source": "record.json submission.jobs[].pubs",
+  "expected_pubs": [
+   "circuit-24425",
+   "circuit-24433",
+   "circuit-24441",
+   "circuit-24449",
+   "circuit-24457",
+   "circuit-24465",
+   "circuit-24473",
+   "circuit-24481",
+   "circuit-24489",
+   "circuit-24497",
+   "circuit-24505"
+  ],
+  "items": 11,
+  "item_kinds": [
+   "SamplexItem"
+  ],
+  "positional_matches": 11,
+  "submitted_qpy_sha256": [
+   "a20dea06889707f98d75c134dabd05c870f13a667b1390aff1b4598769c9a28d",
+   "ad6e9544aa487c02ba717f1b3512e09837c5ce48a6eee4a60a74f0480f900a74",
+   "b2b7715588a7bcca9b0c4e9db2822cd10a9f2a286a4cfa776a1fb3f009547844",
+   "cb09637630eec05888e68128330221dfa340935caafd355dc33a8f6467a934c1",
+   "f960b96fb5a21219bd99288828228cb3a886edcddd52080d539a62c6bd82ad40",
+   "4fab4c155f970f8c93ae9039b87bf8b28d5afc90c3f40c4c82c58faa0630935f",
+   "4260e6d7996e034a8d51737100f9ed0363b7b25886ecfd27091d5a40ad4f6465",
+   "7deae05a6701b8f900436612ecddecaa9738292418522d43a32595430a5db44f",
+   "7046fcbcef12173b6f76fa82d562e2a474b93b0dee78f2f828695f5f3ee2d91b",
+   "0eb6b2775d0ea9fb255ef9d02a75e4d0843591422144b17f75a523ff1d09dd43",
+   "34424d06b95f496f3005494e84f2258704f3d10eeb6f2bf1434bd57423103923"
+  ]
+ },
+ "provenance": {
+  "origin": "service",
+  "retrieved_utc": "2026-11-30T20:11:58.516606+00:00",
+  "operation": "read existing job inputs; submissions and uploads excluded",
+  "runtime_versions": {
+   "qiskit": "2.6.2",
+   "qiskit-ibm-runtime": "0.51.0"
+  },
+  "collector_sha256": "2316cc96b17682005226d984e050a2d7e2a9a272e7dfbcf00c6e6f4b95f8003e"
+ }
+}
