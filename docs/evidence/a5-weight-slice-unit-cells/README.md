@@ -50,7 +50,9 @@ gives the threefold of degree 12 and the opposite-sign X- the plane. The record 
 multiplicity at every finished N+ cell. E8-bar -> N+ and N-
 are already completed by the same route in 11 to 14 h (A5-572, A5-573). W8 needs a longer limit or another
 presentation; at a 12 h limit the four W8 cells reach the saturated basis and stall in the colon iteration by u
-([w8-12h](w8-12h/README.md), A5-713).
+([w8-12h](w8-12h/README.md), A5-713). One cell with the `modulo` colon of the E8-bar v4 runs reproduces the
+saturated basis and also stalls in the colon iteration at 12 h; a resume from its saved basis runs under a second 12 h
+limit ([w8-modulo-colon](w8-modulo-colon/README.md), A5-728).
 
 ## Control (`--self-test`)
 
