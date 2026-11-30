@@ -629,7 +629,8 @@ def validate(result: dict[str, Any]) -> None:
         n = k["operands"]
         require(n == 465 + len(HARDWARE_OPERANDS), "P4: operand count")
         require(k["equal_to_a5"] == (n if positive else 0), f"P4: K patterns at t = {key}")
-        require(k["equal_to_gauge"] == n and k["flips_as_predicted"] == n, f"P4: K gauge at t = {key}")
+        require(k["equal_to_gauge"] == (0 if positive else n), f"P4: K gauge at t = {key}")
+        require(k["flips_as_predicted"] == n, f"P4: K flips at t = {key}")
         require(k["aligned_equal_to_a5"] == n, f"P4: aligned counts at t = {key}")
         for operand in HARDWARE_OPERANDS:
             entry = k["hardware"][pkm.operand_tag(operand)]
