@@ -113,3 +113,39 @@ The readout follows `scripts/pathion_complex_map_coherent_record.py` (PR 1100), 
 - **Job 3 and job 5 both bring the offset to 0 within 2 replica standard errors.** Their paired difference contains 0.
 - **Rule 5 holds** on this placement.
 - **The drift D's interval contains 0**: job 6 repeats job 2 within the stated replica errors.
+
+
+## Result (2026-11-30, six jobs submitted 19:06Z to 19:16Z)
+
+Submitted through `approved_run.sh` from commit d44fc34fc, in the order 1, 2, 4, 3, 5, 6; every job exited 0. Job 1 billed
+11 s before the rest were sent; the six jobs together spent 68 s (370 s remaining before, 302 s after). Every binding dry
+run passed both checks. All six submitted runs carry archive 8b96eaa6ccdc, and `precheck.py` on them
+(`precheck-submitted.json`) reproduces the re-planned schedules (15,101 / 15,101 / 59,028 pulses). `readout.py` computes
+the rules below into `readout.json`; no replica is void.
+
+| Job | Options | Run | c(e_1 + e_3) [95% interval] | Pair-B N_C_hat (+i), pooled |
+|---|---|---|---|---|
+| 1 | none | 2026-11-30T190654.033086Z | 0.0311 [0.0171, 0.0452] | 10.37 |
+| 2 | `--dd XX` | 2026-11-30T190902.960695Z | 0.0182 [-0.0065, 0.0429] | 11.63 |
+| 4 | `--dd XX --twirl measure` | 2026-11-30T191025.779596Z | 0.0178 [-0.0024, 0.0380] | 11.92 |
+| 3 | `--dd XX --twirl gates` | 2026-11-30T191214.401663Z | 0.0035 [-0.0030, 0.0101] | 12.18 |
+| 5 | `--dd XX --twirl` | 2026-11-30T191420.408613Z | 0.0006 [-0.0095, 0.0107] | 12.09 |
+| 6 | `--dd XX` (repeat) | 2026-11-30T191603.857846Z | 0.0199 [0.0031, 0.0367] | 11.83 |
+
+- **Rule 0** holds for every job: each run's per-qubit cz partner order equals job 1's on every PUB.
+- **Rule 1** fails for job 1 alone: its pair-B visibility is 3.0 standard errors of the replica mean (the rule asks
+  for 4). Jobs 2 to 6 resolve every pair (5.1 to 11.5). Job 1 enters no comparison.
+- **Rule 2** fails narrowly: job 2's c(e_1 + e_3) is 0.0182 against a bar of 2 standard errors, 0.0209. Rules 3 and
+  4 are therefore reported, not decided.
+- **Rule 3 (reported):** job 4 minus job 2 is -0.0004 [-0.0111, 0.0103]; measurement twirling at the fixed
+  decoupling schedule leaves c(e_1 + e_3) where it was. Drift D (job 6 minus job 2) is 0.0017 [-0.0075, 0.0109].
+- **Rule 4 (reported):** job 3 lies within 2 standard errors of 0, and job 5 minus job 3 is -0.0029 [-0.0139,
+  0.0080]. The offset goes with gate twirling or the denser decoupling it brings, which this case cannot separate.
+- **Rule 5** is not decided, since job 1 failed rule 1. Its point estimates move as on PR 1088 (10.37 to 11.63).
+
+Every prediction held: rule 3 fails (as reported), jobs 3 and 5 lie within 2 standard errors of 0 and their difference
+contains 0, job 2 lies closer to 12 than job 1, and D contains 0. The decided content is narrower than the predictions:
+with rule 2 missed, the case decides nothing about the offset's mechanism. The reported pattern points away from the
+measurement channel: on the same replicas, at the same schedule, a measurement-only twirl moved c(e_1 + e_3) by
+-0.0004 while a gate twirl moved it by about -0.015. Job 6 alone places the decoupling arm's offset above 0 (interval
+0.0031 to 0.0367); pooling jobs 2 and 6 is not a preregistered reading.

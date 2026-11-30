@@ -1,0 +1,188 @@
+{
+ "jobs": {
+  "1": {
+   "c_e1pe3": {
+    "high": 0.045191,
+    "low": 0.017065,
+    "mean": 0.031128,
+    "n": 8
+   },
+   "c_e1pe3_se": 0.005947,
+   "cz_partner_order_equals_job1": true,
+   "n_c_hat_pair_b_plus_pooled": 10.368081,
+   "options": "none",
+   "replicas_used": 8,
+   "resolution_mean_over_se": {
+    "A": 6.342892,
+    "B+": 3.040675,
+    "B-": 2.961391
+   },
+   "run": "results/live/2026-11-30T190654.033086Z",
+   "void": []
+  },
+  "2": {
+   "c_e1pe3": {
+    "high": 0.042861,
+    "low": -0.006515,
+    "mean": 0.018173,
+    "n": 8
+   },
+   "c_e1pe3_se": 0.010441,
+   "cz_partner_order_equals_job1": true,
+   "n_c_hat_pair_b_plus_pooled": 11.634886,
+   "options": "--dd XX",
+   "replicas_used": 8,
+   "resolution_mean_over_se": {
+    "A": 11.494323,
+    "B+": 10.394341,
+    "B-": 10.084338
+   },
+   "run": "results/live/2026-11-30T190902.960695Z",
+   "void": []
+  },
+  "3": {
+   "c_e1pe3": {
+    "high": 0.010089,
+    "low": -0.003024,
+    "mean": 0.003532,
+    "n": 8
+   },
+   "c_e1pe3_se": 0.002773,
+   "cz_partner_order_equals_job1": true,
+   "n_c_hat_pair_b_plus_pooled": 12.176832,
+   "options": "--dd XX --twirl gates",
+   "replicas_used": 8,
+   "resolution_mean_over_se": {
+    "A": 6.457554,
+    "B+": 5.684101,
+    "B-": 5.451262
+   },
+   "run": "results/live/2026-11-30T191214.401663Z",
+   "void": []
+  },
+  "4": {
+   "c_e1pe3": {
+    "high": 0.037982,
+    "low": -0.002414,
+    "mean": 0.017784,
+    "n": 8
+   },
+   "c_e1pe3_se": 0.008542,
+   "cz_partner_order_equals_job1": true,
+   "n_c_hat_pair_b_plus_pooled": 11.923439,
+   "options": "--dd XX --twirl measure",
+   "replicas_used": 8,
+   "resolution_mean_over_se": {
+    "A": 10.961318,
+    "B+": 8.999121,
+    "B-": 9.125051
+   },
+   "run": "results/live/2026-11-30T191025.779596Z",
+   "void": []
+  },
+  "5": {
+   "c_e1pe3": {
+    "high": 0.01068,
+    "low": -0.009505,
+    "mean": 0.000587,
+    "n": 8
+   },
+   "c_e1pe3_se": 0.004268,
+   "cz_partner_order_equals_job1": true,
+   "n_c_hat_pair_b_plus_pooled": 12.085408,
+   "options": "--dd XX --twirl",
+   "replicas_used": 8,
+   "resolution_mean_over_se": {
+    "A": 6.485764,
+    "B+": 5.189375,
+    "B-": 5.120258
+   },
+   "run": "results/live/2026-11-30T191420.408613Z",
+   "void": []
+  },
+  "6": {
+   "c_e1pe3": {
+    "high": 0.036739,
+    "low": 0.003056,
+    "mean": 0.019897,
+    "n": 8
+   },
+   "c_e1pe3_se": 0.007122,
+   "cz_partner_order_equals_job1": true,
+   "n_c_hat_pair_b_plus_pooled": 11.830332,
+   "options": "--dd XX (repeat of job 2)",
+   "replicas_used": 8,
+   "resolution_mean_over_se": {
+    "A": 5.587892,
+    "B+": 5.300241,
+    "B-": 5.379072
+   },
+   "run": "results/live/2026-11-30T191603.857846Z",
+   "void": []
+  }
+ },
+ "predictions": {
+  "drift_contains_0": true,
+  "job5_minus_job3_contains_0": true,
+  "jobs_3_and_5_within_2se": true,
+  "rule_3_fails": true,
+  "rule_5_holds": true
+ },
+ "rules": {
+  "0_compilation": {
+   "1": true,
+   "2": true,
+   "3": true,
+   "4": true,
+   "5": true,
+   "6": true
+  },
+  "1_resolution": {
+   "1": false,
+   "2": true,
+   "3": true,
+   "4": true,
+   "5": true,
+   "6": true
+  },
+  "2_offset_present": {
+   "holds": false,
+   "job2_mean": 0.018173,
+   "two_se": 0.020882
+  },
+  "3_measurement_term": {
+   "decided": false,
+   "drift_job6_minus_job2": {
+    "high": 0.010944,
+    "low": -0.007496,
+    "mean": 0.001724,
+    "n": 8
+   },
+   "job4_minus_job2": {
+    "high": 0.010333,
+    "low": -0.011111,
+    "mean": -0.000389,
+    "n": 8
+   },
+   "job4_within_2se": false,
+   "verdict": "reported, not decided: measurement twirling does not remove the offset"
+  },
+  "4_dense_schedule": {
+   "decided": false,
+   "job3_within_2se": true,
+   "job5_minus_job3": {
+    "high": 0.008009,
+    "low": -0.013899,
+    "mean": -0.002945,
+    "n": 8
+   },
+   "measurement_term_on_dense_schedule": false
+  },
+  "5_replication": {
+   "decided": false,
+   "job1": 10.368081,
+   "job2": 11.634886,
+   "job2_closer_to_12": true
+  }
+ }
+}
