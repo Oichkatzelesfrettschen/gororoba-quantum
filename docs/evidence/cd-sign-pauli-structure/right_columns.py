@@ -147,10 +147,21 @@ def build_record(measured: dict[int, list[int]] | None = None) -> dict[str, Any]
     }
 
 
+def expected_column_degrees(n: int) -> dict[str, int]:
+    """n + 4 columns of degree 1 and 2^(k+1) - 1 of degree k for k = 2 to n - 2; at n = 3 all seven have degree 1."""
+    out = {"1": n + 4}
+    out.update({str(k): (1 << (k + 1)) - 1 for k in range(2, n - 1)})
+    return out
+
+
 def validate(record: dict[str, Any]) -> None:
     for n_text, entry in record["levels"].items():
         n = int(n_text)
         s2.require(entry["column_mismatches"] == 0, f"n = {n}: a column differs from its affine part plus G")
+        s2.require(
+            entry["column_degree_histogram"] == expected_column_degrees(n),
+            f"n = {n}: the column degree histogram differs from the stated count",
+        )
         s2.require(entry["recursion_differences"] == 0, f"n = {n}: the G recursion differs from F symdiff {{0, q}}")
         if n > LEVEL_MIN:
             s2.require(
@@ -177,7 +188,16 @@ def self_test() -> None:
     s2.require(column_mismatches(n, rows[n], column_flips(rows[n]), flipped) == 1, "control 3: a flipped sign passes")
     s2.require(operator_failures(3) == 0, "the clean operator identity fails")
     s2.require(operator_failures(3, conjugate=False) > 0, "control 4: R = -L passes without C")
-    print(f"self-test: 4 controls rejected (control 1 leaves {dropped} columns)")
+    retained = json.loads(RESULT.read_text(encoding="utf-8"))
+    validate(retained)
+    retained["levels"]["5"]["column_degree_histogram"] = {"1": 9, "2": 3, "3": 7}
+    try:
+        validate(retained)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("control 5: the count 2^k - 1 of degree k passes validate at n = 5")
+    print(f"self-test: 5 controls rejected (control 1 leaves {dropped} columns)")
 
 
 def main() -> int:

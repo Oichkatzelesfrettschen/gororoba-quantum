@@ -110,8 +110,8 @@ c_q + 1 + u_q . x + 1_(G(q))(x) with G(q) = F(q) symdiff {0, q}. Applied to the 
 A set of the form G U (D + G) has an indicator that ignores the top variable, so its F_2 degree on m + 1 variables is the
 degree of 1_G on m variables. Hence the column degree of q = D + p' at level m + 1 is the degree of 1_(F_m(p')) at level m,
 and a column of q < D keeps its degree from level m. Combined with the finite row degrees of S1 (each flip indicator of
-level m has degree m - 1, m = 3 to 7), the columns of level n have degree 1 for n + 4 of them and degree k for 2^k - 1 of
-them, k = 2 to n - 2 (script: n = 3 to 8; the count rests on S1 and so is finite).
+level m has degree m - 1, m = 3 to 7), the columns of level n have degree 1 for n + 4 of them and degree k for 2^(k+1) - 1 of
+them, k = 2 to n - 2 (`validate` asserts the histogram at n = 3 to 8; the count rests on S1 and so is finite).
 
 **Consequence.** A fixed right unit R_(e_q) is (-1)^(c_q + 1) X^q Z^(u_q) (I - 2 Pi_(G(q))), and its diagonal phase has the
 column degree. Degree at most 2 makes it a Clifford operator. Every sedenion right unit is Clifford (column degrees 1
@@ -120,7 +120,8 @@ statement "the non-Clifford phase starts at the sedenions" holds for left multip
 onset is one doubling later.
 
 Controls of `right_columns.py --self-test`, each rejected: F in place of G (15 of 15 sedenion columns differ), the
-recursion with G(D) = {0, D}, one flipped column sign (exactly one column differs), and R = -L without C.
+recursion with G(D) = {0, D}, one flipped column sign (exactly one column differs), R = -L without C, and the
+count 2^k - 1 of degree k in place of 2^(k+1) - 1.
 
 ## Controls (`--self-test`)
 
