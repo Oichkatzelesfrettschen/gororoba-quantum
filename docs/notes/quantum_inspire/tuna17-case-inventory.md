@@ -56,24 +56,41 @@ Fourteen `origin/archive/*` branches exist; two of them touch Tuna-17 Quantum In
 - `archive/alienware-20261117/z46-pr944` is an ancestor of main. Its `circuits/` layout is reachable from history.
 - `qi-null-phase-scan-case` and `qi-null-rotation-scan-phase-refit` carry edits that main already holds: an empty diff and an identical blob.
 
-Each "never submitted" row reads absent from the retained runs of main, and from every location read below.
+Each "never submitted" row reads absent from the retained runs of main and from the lab host's run directories; the
+other locations below were read for any change under `results/quantum_inspire/`.
 
-## Remaining locations (read 2026-11-30)
+## Remaining locations (read 2026-11-30, main at 221bb8c4f)
 
 These reads close the scope that the first pass left open. All were read-only.
 
-- **The lab host's `tuna17-successor` worktree.**
-  - It is detached at 39836a6c3, a commit on main, and holds nine untracked entries under `results/quantum_inspire/runs/`: the three 2026-11-24 rep-00 launches of the replicated q11 design, the three 2026-11-24T0710Z provider probes, and three `.collect.log` files.
-  - Every file of the six run directories is on main with the same sha256, and main also holds their `results.json`, `provider-failure.json` and `raw/` files.
-  - The three collect logs are not retained; they are provider collection logs, not case files.
-- **The lab host's other locations.** Its other two gororoba-quantum worktrees (orientation-bit and orientation-case) hold no Quantum Inspire change, and their commits are on main. The run scripts and logs under `~/qi-runs` include no `cases.json`, `CASE.md` or `plan.json`.
-- **Non-archive remote branches.** None of the eight non-archive branches on origin changes a Tuna-17 path under `results/quantum_inspire/cases/` or `proposals/` against main.
-- **Compute-host worktrees.**
-  - No gororoba-quantum worktree on the build host (8) or the compute workstation (21) has an untracked or modified Tuna-17 case or proposal.
-  - One compute-workstation worktree (`a5-w8-modulo-colon-check`) shows a QX simulator case as deleted from its working tree, a sparse local state and not a Tuna-17 case.
-  - The compute workstation's two unpushed local branches touch no Tuna-17 path.
+- **The lab host.** Its Tuna-17 successor worktree is detached at 39836a6c3, a commit on main, and holds nine untracked
+  entries under `results/quantum_inspire/runs/`.
+  - Six are the run directories of the three 2026-11-24 rep-00 launches of the replicated q11 design and the three
+    2026-11-24T0710Z provider probes. Every one of their files is on main with the same sha256, and main also holds each
+    run's `results.json` and either its `provider-failure.json` (the 0630Z and 0700Z launches) or its `raw/` files.
+  - The other three are provider collection logs, which main does not retain; they are not case files.
+  - The host's other two gororoba-quantum worktrees hold no change under `results/quantum_inspire/`, and their commits are
+    on main.
+  - Its run-script directory holds no `cases.json`, `campaign.json` or `submission.json`.
+- **Remote branches.** None of the 13 non-archive branches of origin (`a5-complex-kernel-garnet-replicate`,
+  `a5-complex-map-coherent-record`, `a5-slice-map-sign-parity`, `a5-successor-routing-review`,
+  `a5-twist-moment-identifiability`, `a5-w8-unit-cell-modulo-colon`, `kaggle-run-entry-kernel-docs`,
+  `live-run-twirl-targets`, `pathion-evidence-table-group-scope`, `qd-belenos-offcone-packets`,
+  `right-map-orientation-degree`, `run-audits-cover-new-retentions` and `tuna17-inventory-remaining-reads`) changes a
+  path under `results/quantum_inspire/` against main.
+- **The build host and the compute workstation.** None of their gororoba-quantum checkouts (13 and 22, primary
+  checkouts included) has a changed or untracked path under `results/quantum_inspire/`, and the compute workstation's
+  two unpushed local branches touch none.
 
-So no built-but-unrun Tuna-17 case exists outside the tables above, and FC-037 closes on this inventory. The lab host's `tuna17-successor` worktree holds nothing that main lacks except the three collect logs, which leaves FC-044's deletion free to proceed once its own dependencies clear.
+The reads, per host and checkout:
+
+    git -C CHECKOUT status --porcelain --untracked-files=normal -- results/quantum_inspire
+    git diff --name-only origin/main...origin/BRANCH -- results/quantum_inspire
+    git log --name-only --format= BRANCH --not --remotes -- results/quantum_inspire
+
+So no built-but-unrun Tuna-17 case exists outside the tables above, and FC-037 closes on this inventory. Apart from three
+collection logs, the lab host's successor worktree holds nothing that main lacks, which leaves FC-044's deletion
+free once its own dependencies clear.
 
 ## Scope
 
