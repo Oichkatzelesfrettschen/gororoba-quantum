@@ -30,3 +30,16 @@ header degree-2 relations and the stalled unit-replacement Rees cells of A5-713.
 | The N+ header run is not needed: `witnesses.py` `sign_iso` verifies on the canonical header inputs that t9 -> -t9 carries J and the 24 generators onto the N+ ones with signs c; the substitution fixes m, so the N+ relation ideal is the c-image of the N- one | read `witnesses.py` `sign_iso` (parse_header of both canonical inputs, a monomial-parity sign test per generator) and rows 17 and 18 of `witnesses.jsonl` (`ok` true at both primes) | accepted: the README and ledger row A5-724 state it; the run would test engine determinism only |
 | A5-713 is not needed to decide the W8 fiber cone (A5-066, A5-475, A5-608, A5-609 decide it); as a method test, one cell suffices, with per-cell checkpoints, the two linear germ equations substituted, and the `modulo` colon of the E8-bar v4 runs | the four cells are two computations (w8-12h README); the `modulo` speedup is the E8-bar measurement the report cites | recorded for the owner: an optional method run of about 9 to 11 h on ALIENWARE WSL, not started |
 | The header-slice degree-2 run splits by a Klein four-group into four product blocks (87, 73, 70, 70), but its cost is the global std(J + m P_2) (95 percent of 6,904 s), which m couples across blocks | not reproduced; the report computed the split by a parity scan | recorded as the report's `computed` claim; no change |
+
+## Advisor
+
+The Advisor reviewed last, after both red-team rounds, together with pull request 1093.
+
+| Finding | Outcome |
+|---|---|
+| The sign-drift self-test control ran on a copy already tampered by the previous mutant, so it could not fail for the reason it names | fixed: it runs on a fresh copy; ten controls |
+| `--verify` would reject a `__pycache__` directory left by an import | fixed: exempt, with a passing self-test case |
+| The quadric half of the N+ collapse and the block structure were copied from the red-team report | fixed: `transport_identity` also checks that diag(r) carries the 144 quadrics; the block sizes and the determinant are recomputed with SymPy on the compute workstation; the parity claim stays attributed |
+| Stale run time, reduction count and weight sentence | fixed in the README, the run script comment and ledger row A5-724 |
+| No bounded tests of the new verify helpers or the sign-flip kind | fixed: nine new test cases |
+| Checks ran on the owner's build host | the owner chose the compute workstation; every later run, and the final checks of both heads, ran there |
