@@ -26,6 +26,17 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "QISKIT_NUM_PROCS=1 RAYON_NUM_THREADS=1 \"$PYTHON\" -B -W error scripts/right_kernel_map_routing.py --check",
+      "name": "core-right-kernel-map-routing",
+      "seconds": 35,
+      "workers": 2,
+      "replays": [
+        "docs/evidence/annihilator-geometry/right-map-routing.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error -m pytest -q tests/gororoba_quantum/test_coherent_algebra_probes.py",
       "name": "core-coherent-algebra-operators",
       "seconds": 5

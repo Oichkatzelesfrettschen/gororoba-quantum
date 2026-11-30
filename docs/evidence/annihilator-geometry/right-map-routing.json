@@ -1,0 +1,142 @@
+{
+  "seed": 56793,
+  "patch": [
+    104,
+    105,
+    106,
+    107,
+    117,
+    125
+  ],
+  "patch_edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      4
+    ]
+  ],
+  "rows": [
+    {
+      "operand": [
+        1,
+        17,
+        1
+      ],
+      "nullity": 0,
+      "left_half_sum": 0.0,
+      "right_half_sum": 0.0,
+      "left_cz": 89,
+      "left_depth": 303,
+      "right_cz": 46,
+      "right_depth": 138
+    },
+    {
+      "operand": [
+        1,
+        26,
+        1
+      ],
+      "nullity": 4,
+      "left_half_sum": 4.0,
+      "right_half_sum": 4.0,
+      "left_cz": 100,
+      "left_depth": 298,
+      "right_cz": 93,
+      "right_depth": 215
+    },
+    {
+      "operand": [
+        2,
+        27,
+        1
+      ],
+      "nullity": 4,
+      "left_half_sum": 4.0,
+      "right_half_sum": 4.0,
+      "left_cz": 99,
+      "left_depth": 300,
+      "right_cz": 100,
+      "right_depth": 236
+    },
+    {
+      "operand": [
+        1,
+        10,
+        1
+      ],
+      "nullity": 8,
+      "left_half_sum": 8.0,
+      "right_half_sum": 8.0,
+      "left_cz": 104,
+      "left_depth": 288,
+      "right_cz": 57,
+      "right_depth": 125
+    },
+    {
+      "operand": [
+        1,
+        18,
+        1
+      ],
+      "nullity": 12,
+      "left_half_sum": 12.0,
+      "right_half_sum": 12.0,
+      "left_cz": 96,
+      "left_depth": 237,
+      "right_cz": 62,
+      "right_depth": 156
+    },
+    {
+      "operand": [
+        1,
+        24,
+        1
+      ],
+      "nullity": 12,
+      "left_half_sum": 12.0,
+      "right_half_sum": 12.0,
+      "left_cz": 95,
+      "left_depth": 294,
+      "right_cz": 82,
+      "right_depth": 191
+    }
+  ],
+  "R1_holds": true,
+  "left_matches_routing_json": true,
+  "R2_holds": false
+}
