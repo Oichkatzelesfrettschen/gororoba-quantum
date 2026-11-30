@@ -537,6 +537,23 @@ def failed_row(job: dict[str, Any], run: Path | None, charge: Decimal) -> dict[s
     }
 
 
+TWIRLING_RANDOMIZATIONS = 32
+"""live_run.TWIRLING_RANDOMIZATIONS: a twirled job runs this many randomizations of shots_per_pub shots each, so the
+service reports shots_per_pub per randomization while every retained register holds the full shot count."""
+
+
+def expected_register_shots(job: dict[str, Any], run: Path) -> int:
+    """Shots per retained register: shots_per_pub, or for a twirled run (record policy twirl) the record's shots, which
+    must equal shots_per_pub times the randomization count."""
+    record = run / "record.json"
+    policy = read(record).get("policy", {}) if record.exists() else {}
+    if not policy.get("twirl"):
+        return int(job["shots_per_pub"])
+    total = int(read(record)["shots"])
+    require(total == job["shots_per_pub"] * TWIRLING_RANDOMIZATIONS, "twirled shot count differs from its randomizations")
+    return total
+
+
 def archived_row(task: tuple[dict[str, Any], Path, Decimal]) -> dict[str, Any]:
     """One completed job's audit row after verifying its lossless archive: every indexed raw and metrics digest,
     the settled charge and timestamps, each PUB's order and shot denominator, every register's binary width, and
@@ -609,6 +626,7 @@ def archived_row(task: tuple[dict[str, Any], Path, Decimal]) -> dict[str, Any]:
     pub_paths = sorted(directory.glob("pub_*.json"), key=lambda path: int(path.stem.split("_")[1]))
     require(len(pub_paths) == job["pub_count"], "decoded service PUB count differs from raw count")
     require(job["shots_per_pub"] > 0 and job["pub_count"] > 0, "empty physical acquisition")
+    register_shots = expected_register_shots(job, run)
     for pub_number, path in enumerate(pub_paths):
         require(path.name in index["files"], "unindexed raw PUB")
         pub = read(path)
@@ -616,7 +634,7 @@ def archived_row(task: tuple[dict[str, Any], Path, Decimal]) -> dict[str, Any]:
         require(bool(pub["registers"]), "PUB registers missing")
         for register in pub["registers"].values():
             bits = register["bitstrings"]
-            require(register["num_shots"] == job["shots_per_pub"] == len(bits), "shot denominator differs")
+            require(register["num_shots"] == register_shots == len(bits), "shot denominator differs")
             width = register["num_bits"]
             require(width > 0 and binary_rows(bits, width), "register width or binary data differs")
     collection = run / "collect.json"
