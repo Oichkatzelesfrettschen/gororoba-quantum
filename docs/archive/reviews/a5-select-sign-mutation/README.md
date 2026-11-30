@@ -81,3 +81,10 @@ applied:
 - Pinned ruff format, ruff check and mypy: clean.
 - `ledger.py --check`: exit 0; `check_markdown_links.py`: 1635 files resolve; `scripts/research_state.py --check`:
   353 claims, 670 acquisitions.
+
+## Hosted review (Codex, one round on c9097e2c5)
+
+1. P1, `scripts/a5_select_sign_mutation.py`: `product_table` computed the 1,024 independent basis products serially,
+   against the repository rule that independent CPU-bound loops run through `parallel.py`. Upheld; the rows map
+   through `parallel.ordered_map` in order (762f168df). `--check` reproduces the record byte for byte, and the
+   self-test, pytest and pinned tools pass at that head.
