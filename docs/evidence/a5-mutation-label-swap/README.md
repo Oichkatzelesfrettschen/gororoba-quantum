@@ -2,7 +2,8 @@
 
 `result.json` is the output of [`scripts/a5_mutation_label_swap.py`](../../../scripts/a5_mutation_label_swap.py)
 `--out`; `--check` recomputes it and compares bytes, and `--self-test` runs seven controls in normal and `-O` modes.
-[predictions.md](predictions.md) holds L1 to L7, committed in bd0f42d0b before the producer; every prediction held.
+[predictions.md](predictions.md) holds L1 to L7, committed in bd0f42d0b before the producer. Six held as written. The
+offset clause of L5 failed at |t| = 1 (see the L5 row); the predictions file keeps its committed text.
 Ledger row A5-725 (the W8 induced slice map of pull request 1091 holds A5-724).
 
 The record checks a follow-up to the [identifiability record](../a5-scalar-mutation-identifiability/README.md) and its
@@ -32,7 +33,7 @@ algebra, the compiled schedules by device, and the map of the three requirements
 | L2 | perpendicular share of heralded shots t^2 / (1 + t^2): 1/2 at \|t\| = 1, 4/5 at \|t\| = 2 | confirmed for C in {2, 3, max(1, \|t\|)}, and equal to the law of A5-723; the share does not depend on C, so "fixed scale" means one scale shared by the two inputs | `fraction_shared_scale` |
 | L3 | per-input normalization erases the signal | holds by definition: each normalized column has norm 1, so the share is 1/2 | `fraction_per_input_normalized` |
 | L4 | L2 is the selector law r^2 / (1 + r^2) of the successor design at q = 1 | confirmed | `selector_law_q1` |
-| L5 | label swap cancels gains, not offsets | confirmed: the product of the two assignments' odds is t^4 for all gains (SymPy identity); with path-attached offsets d_a, d_b the residual numerator is C^2 (d_a + d_b)(t^2 - t^4) + C^4 d_a d_b (1 - t^4), and the product is 136/9 against 16 at C = 2, t = 2, d_a = 1/50 | `label_swap` |
+| L5 | label swap cancels gains, not offsets | gain clause confirmed: the product of the two assignments' odds is t^4 for all gains (SymPy identity). Offset clause partly refuted: it predicted a product other than t^4 whenever an offset is nonzero, and at \|t\| = 1 the product is 1 = t^4 for every path-attached offset (at C = 2, d_a = 1/50, d_b = 0 among them). Away from \|t\| = 1 it holds: the residual numerator is C^2 (d_a + d_b)(t^2 - t^4) + C^4 d_a d_b (1 - t^4), and the product is 136/9 against 16 at C = 2, t = 2, d_a = 1/50 | `label_swap` |
 | L6 | resolution arms | 361/761 (0.4744) at t = 19/20 and 441/841 (0.5244) at t = 21/20, shifts of -0.0256 and +0.0244 | `shift_from_half` |
 | L7 | compiled CZ counts of PR 1077 | confirmed on ibm_fez: every replica of e_1 + i e_3 carries 136 CZ, every replica of e_1 + e_3 117, the isolated reference pub one replica of 136, and pair B 149 throughout | `schedules` |
 

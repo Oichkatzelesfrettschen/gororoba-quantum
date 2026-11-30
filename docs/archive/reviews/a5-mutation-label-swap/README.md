@@ -11,3 +11,9 @@ pull request 1091. Its findings and their resolution:
 | L3 cannot fail, two self-test controls were tautologies, `commutator_sign` was unused | read the code | L3 labeled definitional; the two controls replaced by tampered-record controls (seven in all); `commutator_sign` removed |
 | "Build host" was asserted for the timing | the first record was written on the owner's build host, against the owner's order of 2026-11-16 | the record is regenerated on the compute workstation and the README names that host |
 | No review record | | this file |
+
+## Hosted Codex round (head d9469a532)
+
+| Finding | Outcome |
+|---|---|
+| P2: the record reported every prediction as held, but the offset clause of L5 (a product other than t^4 for any nonzero offset) fails at \|t\| = 1, as the record's own `offset_residual_vanishes_at_t1` shows | fixed: the README and ledger row A5-725 report six predictions held and the offset clause of L5 partly refuted at \|t\| = 1; predictions.md keeps its committed text |
