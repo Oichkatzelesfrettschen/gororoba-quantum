@@ -1,7 +1,8 @@
 # Gram form and mixed moments of the definite twists against the scalar mutations B_t
 
 `result.json` is the output of [`scripts/a5_twist_moments.py`](../../../scripts/a5_twist_moments.py) `--out`;
-[predictions.md](predictions.md) holds T1 to T5, written before the first run. It answers pool rows MATH-301 and
+[predictions.md](predictions.md) holds T1 to T5, written before the first run; the
+[review record](../../archive/reviews/a5-twist-moments/README.md) holds the review findings. It answers pool rows MATH-301 and
 MATH-302, which [the identifiability record](../a5-scalar-mutation-identifiability/README.md) opened ("Successor
 design"). Notation follows statement 5 of [the scalar-mutation record](../a5-scalar-mutation/README.md):
 
