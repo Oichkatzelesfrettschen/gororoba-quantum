@@ -17,8 +17,9 @@ falsifiers are in PREDICTIONS-mechanism.md, committed before the first run of th
   rank, and for every rational tau the rank of dmu(tau) is the number of d_k with d_k(tau) != 0, which the script
   checks against the direct rank at nine values of tau.
 
-The extension (PREDICTIONS-mechanism.md, addendum) adds test A at every ordered pair of the point set (P-A4), the rank over
-Q(i) at the complex roots of the families with u = +-i (P-C5), and the exponent pair of the factor in d_27 and d_28 (P-C6).
+The extension (PREDICTIONS-mechanism.md, addendum) adds test A at every ordered pair of the point set (P-A4), the rank
+over Q(i) at the complex roots of the families with u = +-i (P-C5), and the exponent pair of the factor in d_27 and
+d_28 (P-C6).
 
 Every enumeration is exhaustive over the listed families and t0; the script draws no random value.
 
@@ -355,9 +356,10 @@ def complex_root_rank(fam: Family, t0: Fraction, role: int, sign: int) -> int:
     """Rank over Q(i) of dmu at t = sign i / t0, as half the real rank of the block matrix [[A, -B], [B, A]]."""
     m0, m1 = pencil(fam, t0, role)
     c = Fraction(sign) / t0
-    a = m0
-    b = [[c * v for v in row] for row in m1]
-    block = [ra + [-v for v in rb] for ra, rb in zip(a, b, strict=True)] + [rb + ra for ra, rb in zip(a, b, strict=True)]
+    a: zpj.Mat = m0
+    b: zpj.Mat = [[c * v for v in row] for row in m1]
+    block: zpj.Mat = [ra + [-v for v in rb] for ra, rb in zip(a, b, strict=True)]
+    block += [rb + ra for ra, rb in zip(a, b, strict=True)]
     r = zpj.rank(block)
     zpj.require(r % 2 == 0, "complex_root_rank: odd real rank of the block matrix")
     return r // 2
