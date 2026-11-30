@@ -33,7 +33,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from flint import fmpq_mat
+from flint import fmpq, fmpq_mat
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
@@ -263,7 +263,8 @@ def aligned(signs: dict[tuple[int, int], int], m: int) -> int:
 
 
 def nullity(columns: Columns, t: Fraction, operand: Operand) -> int:
-    return DIMENSION - int(fmpq_mat(dense(columns, t, operand_terms(operand))).rank())
+    rows = [[fmpq(v.numerator, v.denominator) for v in row] for row in dense(columns, t, operand_terms(operand))]
+    return DIMENSION - int(fmpq_mat(rows).rank())
 
 
 def k_item(job: tuple[Fraction, Columns]) -> dict[str, Any]:
