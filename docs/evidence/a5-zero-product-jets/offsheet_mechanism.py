@@ -451,6 +451,7 @@ def build() -> dict[str, Any]:
     exhaustive = exhaustive_a()
     agy = a["P_A1_rank_28_has_mu_zero"] and a["P_A2_rank_26_has_mu_nonzero"] and exhaustive["P_A4_every_pair"]
     codex = c["P_C1_two_invariant_factors_carry_1_minus_product"] and c["P_C2_product_minus_1_factor_absent"]
+    conjugate = c["P_C5_complex_roots_have_rank_27"] and c["P_C6_exponent_pairs"]
     integrity = a["P_A0_coker_dim_and_rank_rule"] and c["P_C4_rank_26_at_root_and_specialization_consistent"]
     return {
         "test_A": {
@@ -469,7 +470,7 @@ def build() -> dict[str, Any]:
         "hypothesis_H_agy_survives": agy,
         "hypothesis_H_codex_holds_on_real_families": codex,
         "hypothesis_H_codex_holds_on_complex_families_as_worded": c["P_C3_complex_quadratic_on_last_two"],
-        "post_hoc_conjugate_factor_reading_supported": c["P_C5_complex_roots_have_rank_27"] and c["P_C6_exponent_pairs"],
+        "post_hoc_conjugate_factor_reading_supported": conjugate,
         "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "vb_offsheet_ratio_rank_sha256": hashlib.sha256((HERE / "vb_offsheet_ratio_rank.py").read_bytes()).hexdigest(),
         "vb_sheet_rank_sha256": hashlib.sha256((HERE / "vb_sheet_rank.py").read_bytes()).hexdigest(),
