@@ -10,7 +10,7 @@ Nothing is sampled, so no seed enters.
 | P1 | W reads cos(2 arctan r) and B reads (1 + eta r)^2/16 at r in {1/2, 1, 2} | held to 1e-12 (`laws`) |
 | P2 | Ideal per-shot standard error of r at r = 1: W 1.0, B sqrt(6) | held: 1.0 and 2.449, a shot ratio of 6.0 |
 | P3 | Depolarizing error on each entangler raises the ratio | held: 6.08, 6.21 and 6.43 at p2 = 0.002, 0.005 and 0.01 (W 1 entangler, B 3) |
-| P4 | Replacing the entangler by the identity fixes <X_s> at 1 | held (`mutation_reads_x_one`) |
+| P4 | Replacing the entangler by the identity fixes <X_s> at 1 | held: the mutated circuit reads 1.0 at r = 1/2, 1 and 2 (`mutation_x_by_r`), against the unmutated 0.6, 0 and -0.6 (`laws`) |
 
 The witness resolves r with about six times fewer shots than Protocol B at C = 2. It reads back the angle that the gate
 programs and holds no multiplication operator, so it calibrates the device and does not test the algebra. This record

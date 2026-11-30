@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 from qiskit import QuantumCircuit, transpile
-from qiskit.quantum_info import DensityMatrix, Operator
+from qiskit.quantum_info import DensityMatrix
 from qiskit_aer import AerSimulator
 from qiskit_aer.noise import NoiseModel, depolarizing_error
 
@@ -74,8 +74,8 @@ def entanglers(qc: QuantumCircuit) -> int:
     return int(ops.get("cz", 0) + ops.get("rzz", 0))
 
 
-def x_witness(r: float, p2: float) -> float:
-    p = probabilities(witness(r), p2)
+def x_witness(r: float, p2: float, mutated: bool = False) -> float:
+    p = probabilities(witness(r, mutated), p2)
     return (p[0] + p[2]) - (p[1] + p[3])  # qubit 0 is the selector (little-endian)
 
 
@@ -112,12 +112,12 @@ def build() -> dict[str, object]:
                 "b_law_minus": round((1 - r) ** 2 / (4 * C * C), 12),
             }
         )
-    mutated = Operator(witness(1.0, mutated=True)).equiv(Operator(witness(0.0)))
+    mutated = {str(r): round(x_witness(r, 0.0, mutated=True), 12) for r in R_GRID}
     return {
         "schema": "math-304-rzz-witness-v1",
         "laws": laws,
         "entanglers": {"w": entanglers(witness(1.0)), "b": entanglers(protocol_b(1.0, 1))},
-        "mutation_reads_x_one": bool(mutated),
+        "mutation_x_by_r": mutated,
         "resolution_at_r1": [resolution(p2) for p2 in NOISE],
     }
 

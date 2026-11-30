@@ -32,7 +32,11 @@
       "w_x_law": -0.6
     }
   ],
-  "mutation_reads_x_one": true,
+  "mutation_x_by_r": {
+    "0.5": 1.0,
+    "1.0": 1.0,
+    "2.0": 1.0
+  },
   "resolution_at_r1": [
     {
       "p2": 0.0,
