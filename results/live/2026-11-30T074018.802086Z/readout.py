@@ -63,7 +63,7 @@ def se(values: list[float]) -> float:
 def partners(stamp: str) -> list[dict[int, list[int]]]:
     run = rec.LIVE / stamp
     circuits = qpy.load(io.BytesIO(run_archive.read_archive(run, expected_sha256=run_archive.pointer_digest(run))))
-    return [rec.per_qubit_partners(c) for c in circuits]
+    return rec.parallel.ordered_map(rec.per_qubit_partners, list(circuits), min_items=2)
 
 
 def paired(a: dict[int, dict[str, float]], b: dict[int, dict[str, float]], key: str) -> dict[str, Any]:

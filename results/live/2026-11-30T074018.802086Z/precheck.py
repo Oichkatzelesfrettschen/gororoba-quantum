@@ -22,6 +22,7 @@ from qiskit_ibm_runtime.executor_sampler.prepare import prepare  # noqa: E402
 
 import ibm_account  # noqa: E402
 import live_run  # noqa: E402
+import parallel  # noqa: E402
 import run_archive  # noqa: E402
 
 ARMS = {
@@ -70,7 +71,7 @@ def main() -> int:
         run = ROOT / "results/live" / stamp
         record = json.loads((run / "record.json").read_text())
         isa = qpy.load(io.BytesIO(run_archive.read_archive(run, expected_sha256=run_archive.pointer_digest(run))))
-        order = [partners(c) for c in isa]
+        order = parallel.ordered_map(partners, list(isa), min_items=2)
         reference = reference or order
         policy = record["policy"]
         sampler = live_run.configure_sampler(
@@ -78,7 +79,7 @@ def main() -> int:
         )
         program, _ = prepare(list(isa), sampler.options, None, add_tags=False, backend=backend)
         templates = [getattr(item, "template", None) or item.circuit for item in program.items]
-        sched = [schedule(t) for t in templates]
+        sched = parallel.ordered_map(schedule, templates, min_items=2)
         result[arm] = {
             "run": f"results/live/{stamp}",
             "policy": {"dd": policy.get("dd"), "twirl": policy.get("twirl")},
