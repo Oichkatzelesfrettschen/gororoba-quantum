@@ -14,7 +14,7 @@ def _require(condition: object, message: str) -> None:
 
 
 def test_merge_evaluates_only_the_missing_runs(monkeypatch: pytest.MonkeyPatch) -> None:
-    retained = {
+    retained: dict[str, Any] = {
         "schema": lif.SCHEMA,
         "versions": {"numpy": "old"},
         "platforms": {"a": {"cpu": "old"}},
