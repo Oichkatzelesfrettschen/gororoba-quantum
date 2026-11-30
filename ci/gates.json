@@ -44,6 +44,24 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "QISKIT_NUM_PROCS=1 RAYON_NUM_THREADS=1 \"$PYTHON\" -B -W error scripts/right_map_orientation_degree.py --check",
+      "name": "core-right-map-orientation-degree",
+      "seconds": 20,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/annihilator-geometry/right-map-orientation.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/right_map_orientation_degree.py --self-test && \"$PYTHON\" -B -W error -O scripts/right_map_orientation_degree.py --self-test",
+      "name": "core-right-map-orientation-degree-self-test",
+      "seconds": 10
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error -m pytest -q tests/gororoba_quantum/test_coherent_algebra_probes.py",
       "name": "core-coherent-algebra-operators",
       "seconds": 5
@@ -6710,6 +6728,25 @@
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/check_column.py --self-test && \"$PYTHON\" -B -W error -O docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/check_column.py --self-test",
       "name": "core-a5-iso-lift-column-certificate-self-test",
       "seconds": 5.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/slice-map-sign-parity/slice_map_sign_parity.py --check",
+      "name": "core-a5-slice-map-sign-parity",
+      "seconds": 5.0,
+      "workers": 4,
+      "replays": [
+        "docs/evidence/a5-exceptional-fibers/working/runs/slice-map-sign-parity/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/slice-map-sign-parity/slice_map_sign_parity.py --self-test && \"$PYTHON\" -B -W error -O docs/evidence/a5-exceptional-fibers/working/runs/slice-map-sign-parity/slice_map_sign_parity.py --self-test",
+      "name": "core-a5-slice-map-sign-parity-self-test",
+      "seconds": 15.0,
+      "workers": 4
     },
     {
       "suite": "core",

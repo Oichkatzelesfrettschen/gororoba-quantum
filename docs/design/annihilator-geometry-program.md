@@ -283,7 +283,40 @@ rejects it (`--self-test`). Under the same seed and level, the minus arm routes 
 Prediction R2, a lower count on every operand, fails at e2 + e27 by one CZ; the drop is operand-dependent, 7–47 CZ on the
 other five, and the depth falls on all six. For real operands the right map is therefore another compilation of the same
 kernel measurement, cheaper on five of the six operands at this seed; for a complex isotropic operand the two kernels differ by C, and a case that adopts the right
-map there names its kernel coordinates. A single seed and level fix these counts; a seed sweep is open.
+map there names its kernel coordinates. Over the retained seed and 20 QRNG seeds (`docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json`, indices 0 to 19;
+[orientation record](../evidence/annihilator-geometry/right-map-orientation.json);
+[predictions](../evidence/annihilator-geometry/right-map-orientation-predictions.md) committed first) the ordering holds
+on every seed: the right map is lower on all 21 for five operands and one CZ higher on all 21 for e2 + e27 (100 against
+99).
+
+**Orientation degree (proved for n >= 3).** Because K_R = C K_L C and C changes only the entry with k = 0, the right
+orientation differs from the left one at the single point x = i XOR j for 0 < i < j. The left one has odd truth-table
+weight for every n >= 3: with m = i XOR j and h its top bit, the weight is the sum of f(i, q) over the half-cube q_h = 1
+plus the sum of f(j, q) over q_h = 0; by S2 each row is an affine function, which sums to 0 on a half-cube for n >= 3,
+plus the flip indicator of F_p, and |F_p cap {q_h = b}| has the parity of bit h of p (induction on the S2 doubling from
+F_3(p) = {0, p}), so the weight is i_h + j_h = 1 mod 2. The top ANF coefficient is that parity, so the left
+orientation has degree n and the right one degree at most n - 1. The record checks both at n = 3 to 7 (42 to 16002
+signed pairs) and keeps n = 2, where 4 of 6 pairs have even left weight. The proof is the reviewers' (codex and the red
+team on pull request 1111); `sign_row_leading` and `sign_row_top` of gororoba-math `rocq/quantum/CdSignRowAnf.v` give
+its half-cube sums directly.
+
+**The degree drop alone does not compress.** The record compiles the four combinations of left or right SELECT signs
+with left or right orientation under all 21 seeds (median CZ):
+
+| Operand | SELECT L, orientation L | L, R | R, L | R, R (right map) |
+|---|---:|---:|---:|---:|
+| e1 + e17 | 89 | 91 | 85 | 54 |
+| e1 + e26 | 100 | 102 | 93 | 93 |
+| e2 + e27 | 99 | 101 | 97 | 100 |
+| e1 + e10 | 104 | 102 | 87 | 53 |
+| e1 + e18 | 96 | 92 | 93 | 62 |
+| e1 + e24 | 95 | 101 | 99 | 82 |
+
+Switching the orientation alone raises the median on four of six operands (e1 + e17, e1 + e26, e2 + e27, e1 + e24).
+Both switches together beat either one alone on e1 + e17, e1 + e10, e1 + e18 and e1 + e24; on e1 + e26 the SELECT
+switch alone gives the whole drop (100 to 93); on e2 + e27 the SELECT-only variant is the lowest (97), and the full
+right map costs three CZ more (100 on every seed, against 99 on every seed for the left map). A mechanism for the
+interaction (the Walsh spectrum of the fused diagonal against the patch) is a hypothesis.
 
 | Instrument and dependency | Proposed discriminating measurement | Decision before acquisition |
 |---|---|---|
