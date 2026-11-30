@@ -266,9 +266,10 @@ committed first). R_a = -C L_a C ([S4](../evidence/cd-sign-pauli-structure/READM
 gives both maps one nullity, and the ideal half-sums agree on all six operands (prediction R1). The right map reads
 the left kernel ker R_a = C ker L_a. For a real pure imaginary a, every v in ker L_a has v_0 = 0, because
 <L_a v, a> = -<v, a^2> = |a|^2 v_0; C acts as -1 there, so ker R_a = ker L_a and the two maps measure one subspace. The
-record checks this exactly on the six operands, and checks K_R = C K_L C, which the left orientation fails. The
-half-sum of R1 does not distinguish the two orientation diagonals on these operands, since they differ only on the
-pair {0, i XOR j}, which no kernel vector reaches. Under the same seed and level, the minus arm routes in:
+record checks this exactly on the six operands, checks K_R = C K_L C, and requires the template diagonal to equal the
+one derived from the left tables through S4. The half-sum of R1 does not distinguish the two orientation diagonals:
+with the left orientation inside the right diagonal every half-sum stays 0, 4, 4, 8, 12, 12, and the diagonal check
+rejects it (`--self-test`). Under the same seed and level, the minus arm routes in:
 
 | Operand | Nullity | Fused left CZ (depth) | Right CZ (depth) |
 |---|---:|---:|---:|
@@ -280,8 +281,8 @@ pair {0, i XOR j}, which no kernel vector reaches. Under the same seed and level
 | e1 + e24 | 12 | 95 (294) | 82 (191) |
 
 Prediction R2, a lower count on every operand, fails at e2 + e27 by one CZ; the drop is operand-dependent, 7–47 CZ on the
-other five, and the depth falls on all six. For real operands the right map is therefore a cheaper compilation of the
-same kernel measurement; for a complex isotropic operand the two kernels differ by C, and a case that adopts the right
+other five, and the depth falls on all six. For real operands the right map is therefore another compilation of the same
+kernel measurement, cheaper on five of the six operands at this seed; for a complex isotropic operand the two kernels differ by C, and a case that adopts the right
 map there names its kernel coordinates. A single seed and level fix these counts; a seed sweep is open.
 
 | Instrument and dependency | Proposed discriminating measurement | Decision before acquisition |

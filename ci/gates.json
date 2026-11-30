@@ -37,6 +37,13 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/right_kernel_map_routing.py --self-test && \"$PYTHON\" -B -W error -O scripts/right_kernel_map_routing.py --self-test",
+      "name": "core-right-kernel-map-routing-self-test",
+      "seconds": 10
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error -m pytest -q tests/gororoba_quantum/test_coherent_algebra_probes.py",
       "name": "core-coherent-algebra-operators",
       "seconds": 5

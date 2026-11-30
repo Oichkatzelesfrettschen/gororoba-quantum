@@ -6,7 +6,9 @@ layer is unchanged. R_a = -C L_a C (docs/evidence/cd-sign-pauli-structure/README
 prediction R1 checks it on the ideal law and R2 compares routed CZ counts under the routing of
 coherent_algebra_routing.py (docs/evidence/annihilator-geometry/right-map-predictions.md).
 
---write writes docs/evidence/annihilator-geometry/right-map-routing.json; --check recomputes it and compares bytes.
+--write writes docs/evidence/annihilator-geometry/right-map-routing.json; --check recomputes it and compares bytes; both
+refuse a record whose right tables depart from S4 (kernel identity, K_R = C K_L C, the template diagonal derived from
+the left tables). --self-test runs the left-orientation mutant, which R1 cannot see and the diagonal check must reject.
 """
 
 from __future__ import annotations
@@ -122,6 +124,34 @@ def template(operand: tuple[int, int, int], right: bool) -> QuantumCircuit:
     return out
 
 
+def derived_right_signs(operand: tuple[int, int, int], dim: int = DIM) -> list[float]:
+    """The right diagonal built from the left tables alone: s(x, u) = -c(x) c(x XOR u) s(u, x) for the SELECT signs and
+    the orientation read from C K_L C, with c(0) = 1 and c(x) = -1 otherwise (S4)."""
+    i, j, t = operand
+    conj = np.diag([1.0] + [-1.0] * (dim - 1))
+    k_matrix = conj @ (left_matrix(i, dim).T @ (t * left_matrix(j, dim))) @ conj
+    m = i ^ j
+    orient = [1.0] * dim
+    for k in range(dim):
+        if k < k ^ m:
+            orient[k ^ m] = -float(k_matrix[k ^ m, k])
+    out = []
+    for z in range(2 * dim):
+        unit, x = (j if z >= dim else i), z % dim
+        sign = -conj[x, x] * conj[x ^ unit, x ^ unit] * cd_core.cd_sign(dim, unit, x)
+        out.append(float(sign) * orient[x])
+    return out
+
+
+def diagonal_matches_left_derivation(operand: tuple[int, int, int]) -> bool:
+    """Whether the one diagonal of the right template equals derived_right_signs; reads the circuit, not the tables."""
+    circuit = template(operand, True)
+    diagonals = [inst.operation for inst in circuit.data if isinstance(inst.operation, DiagonalGate)]
+    if len(diagonals) != 1:
+        return False
+    return bool(np.allclose([complex(v) for v in diagonals[0].params], derived_right_signs(operand)))
+
+
 def half_sum(operand: tuple[int, int, int], right: bool) -> float:
     circuit = template(operand, right)
     circuit.measure_all()
@@ -175,6 +205,7 @@ def report() -> dict[str, Any]:
                 "right_cz": right_row["cz"],
                 "right_depth": right_row["depth"],
                 **kernel_facts(operand),
+                "diagonal_from_left_tables": diagonal_matches_left_derivation(operand),
             }
         )
     retained = {row["circuit"]: row["cz"] for row in json.loads(routing.RECORD.read_bytes())["rows"]}
@@ -199,14 +230,39 @@ def report() -> dict[str, Any]:
     }
 
 
+def self_test() -> None:
+    """The left orientation inside the right diagonal keeps every half-sum of R1 and must fail the diagonal check."""
+    global right_orientation
+    clean = right_orientation
+    try:
+        right_orientation = lambda operand, dim=DIM: orientation_signs(operand, False, dim=dim)  # noqa: E731
+        if any(diagonal_matches_left_derivation(operand) for operand in OPERANDS):
+            raise AssertionError("the left orientation passes the right diagonal check")
+        if [round(half_sum(operand, True)) for operand in OPERANDS] != [nullity(operand) for operand in OPERANDS]:
+            raise AssertionError("the left orientation changed a half-sum; R1 was expected to be blind to it")
+    finally:
+        right_orientation = clean
+    if not all(diagonal_matches_left_derivation(operand) for operand in OPERANDS):
+        raise AssertionError("the clean right diagonal fails its check")
+    print("self-test: the left-orientation mutant keeps R1 and fails the diagonal check")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--write", action="store_true")
+    mode.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
+    if args.self_test:
+        self_test()
+        return
     record = report()
-    failed = [row["operand"] for row in record["rows"] if not (row["kernels_equal"] and row["orientation_conjugate"])]
+    failed = [
+        row["operand"]
+        for row in record["rows"]
+        if not (row["kernels_equal"] and row["orientation_conjugate"] and row["diagonal_from_left_tables"])
+    ]
     if failed or not record["R1_holds"] or not record["left_matches_routing_json"]:
         raise ValueError(f"the right tables depart from S4 or R1 on {failed}")
     data = (json.dumps(record, indent=2) + "\n").encode()

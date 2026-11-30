@@ -30,7 +30,7 @@ the red-teamer reproduced it. The raw reports stay in the session's ignored file
 |---|---|
 | codex 1 and Neon 1: the program text called ker R_a the right kernel, against its own convention (right kernel ker L_a) | fixed: the right map reads the left kernel ker R_a = C ker L_a |
 | Neon 1: for a real pure imaginary a, ker R_a = ker L_a, so "a separate family" overstated the difference | fixed: v in ker L_a has v_0 = 0 (proved in the program text), C acts as -1 there, and the record checks ker R_a = ker L_a exactly on all six operands; the right map is a cheaper compilation of the same measurement for real operands |
-| Neon 2: R1 does not distinguish the right orientation diagonal from the left one | fixed: the record checks K_R = C K_L C per operand, which the left orientation fails on all six (checked), and the program text states that the half-sum cannot see the difference |
+| Neon 2: R1 does not distinguish the right orientation diagonal from the left one | fixed after the Advisor round (below): the template diagonal must equal its derivation from the left tables |
 | codex 2 and Neon 3: the column degree count is proved for every n by `right_row_degree` (gororoba-math `rocq/quantum/CdSignRowAnf.v`), and the S1 row degree by `sign_row_degree_all` | fixed: S4 cites the theorem and drops the finite qualifier; S1 and open item 1 now keep only the degree of f_n and of the associator sign open |
 | codex 3: the index summary of R_a = -C L_a C omitted "pure imaginary" | fixed in `docs/README.md` |
 | Neon 4: the record omitted the qiskit version, level, basis, seed source and input digests that `routing.json` carries | fixed |
@@ -38,6 +38,19 @@ the red-teamer reproduced it. The raw reports stay in the session's ignored file
 | Neon 5: seven right columns at every n >= 4 sit on the Walsh tie boundary, so their closest affine function is not unique | open, not recomputed here; S4 makes no closest-affine claim for columns |
 | Neon conjectures: an exact flip-size histogram of the columns for n >= 5, and a parity drop deg(R_orient) < deg(L_orient) on every real pair, which would explain part of the CZ drop | open, hypotheses with cheapest tests in the report |
 | codex conjecture: biregular incidence between degree-d right columns and degree-d associator phases | open, hypothesis |
+
+## Advisor verdict (round 2)
+
+The Advisor found the first disposition of Neon 2 untrue: `kernel_facts` read only the tables, so the left-orientation
+mutant inside the right diagonal still passed. The record now requires the template's diagonal to equal the one derived
+from the left tables through S4 (s(x, u) = -c(x) c(x XOR u) s(u, x), orientation from C K_L C); under the mutant every
+half-sum stays 0, 4, 4, 8, 12, 12 and the diagonal check fails on all six operands, which `--self-test` (gate
+`core-right-kernel-map-routing-self-test`) runs. It also asked for: "cheaper compilation" bounded to five of six
+operands at this seed (done); the S4 consequence bounded by Proposition 4 of `docs/notes/cd_phase_degree.md`, which
+already gives the column degrees and the right-hand onset (done: S4 adds the flip sets, their recursion and the operator
+form); the PR body's stale kernel and finiteness statements (rewritten); the briefs in this record
+([brief-review.md](brief-review.md), [brief-redteam.md](brief-redteam.md), worktree paths written as WORKTREE and
+WORKSPACE); and a drift check before the merge.
 
 ## Open
 

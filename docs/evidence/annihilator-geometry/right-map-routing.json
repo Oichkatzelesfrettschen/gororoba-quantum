@@ -79,7 +79,8 @@
       "right_cz": 46,
       "right_depth": 138,
       "kernels_equal": true,
-      "orientation_conjugate": true
+      "orientation_conjugate": true,
+      "diagonal_from_left_tables": true
     },
     {
       "operand": [
@@ -95,7 +96,8 @@
       "right_cz": 93,
       "right_depth": 215,
       "kernels_equal": true,
-      "orientation_conjugate": true
+      "orientation_conjugate": true,
+      "diagonal_from_left_tables": true
     },
     {
       "operand": [
@@ -111,7 +113,8 @@
       "right_cz": 100,
       "right_depth": 236,
       "kernels_equal": true,
-      "orientation_conjugate": true
+      "orientation_conjugate": true,
+      "diagonal_from_left_tables": true
     },
     {
       "operand": [
@@ -127,7 +130,8 @@
       "right_cz": 57,
       "right_depth": 125,
       "kernels_equal": true,
-      "orientation_conjugate": true
+      "orientation_conjugate": true,
+      "diagonal_from_left_tables": true
     },
     {
       "operand": [
@@ -143,7 +147,8 @@
       "right_cz": 62,
       "right_depth": 156,
       "kernels_equal": true,
-      "orientation_conjugate": true
+      "orientation_conjugate": true,
+      "diagonal_from_left_tables": true
     },
     {
       "operand": [
@@ -159,7 +164,8 @@
       "right_cz": 82,
       "right_depth": 191,
       "kernels_equal": true,
-      "orientation_conjugate": true
+      "orientation_conjugate": true,
+      "diagonal_from_left_tables": true
     }
   ],
   "R1_holds": true,

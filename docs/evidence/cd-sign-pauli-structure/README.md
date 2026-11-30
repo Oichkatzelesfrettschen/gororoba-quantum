@@ -121,7 +121,9 @@ powers of two and q = 3, 5, 6, 7) and degree k for the 2^(k+1) - 1 columns 2^(k+
 column degree. Degree at most 2 makes it a Clifford operator. Every sedenion right unit is Clifford (column degrees 1
 and 2), while every left unit of degree n - 1 = 3 is not; at n = 5 the 15 right units e_17 to e_31 reach degree 3. The
 statement "the non-Clifford phase starts at the sedenions" holds for left multiplication only, and the right-hand
-onset is one doubling later.
+onset is one doubling later. The degrees and this onset follow from Proposition 4 of
+[cd_phase_degree.md](../../notes/cd_phase_degree.md); S4 adds the flip sets G(q), their doubling recursion and the
+operator form as a signed Pauli times a reflection of rank |G(q)|.
 
 Controls of `right_columns.py --self-test`, each rejected: F in place of G (15 of 15 sedenion columns differ), the
 recursion with G(D) = {0, D}, one flipped column sign (exactly one column differs), R = -L without C, and the
