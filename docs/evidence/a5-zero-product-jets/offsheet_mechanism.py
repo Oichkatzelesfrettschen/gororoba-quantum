@@ -525,11 +525,25 @@ def self_test() -> list[str]:
     ccase = smith_case((chosen["i"][0], Fraction(2), 0))
     if quadratic_exponents(ccase) != (0, 1) or ccase["complex_root_ranks"] != [27, 27]:
         failures.append("known-good: the complex family at t0 = 2 lacks the exponent pair (0, 1) or rank 27")
-    held_a = {k: True for k in ("P_A0_coker_dim_and_rank_rule", "P_A1_rank_28_has_mu_zero",
-                                 "P_A2_rank_26_has_mu_nonzero", "P_A3_rank_26_has_mu_two")}
-    held_c = {k: True for k in ("P_C1_two_invariant_factors_carry_1_minus_product", "P_C2_product_minus_1_factor_absent",
-                                 "P_C4_rank_26_at_root_and_specialization_consistent",
-                                 "P_C5_complex_roots_have_rank_27", "P_C6_exponent_pairs")}
+    held_a = {
+        k: True
+        for k in (
+            "P_A0_coker_dim_and_rank_rule",
+            "P_A1_rank_28_has_mu_zero",
+            "P_A2_rank_26_has_mu_nonzero",
+            "P_A3_rank_26_has_mu_two",
+        )
+    }
+    held_c = {
+        k: True
+        for k in (
+            "P_C1_two_invariant_factors_carry_1_minus_product",
+            "P_C2_product_minus_1_factor_absent",
+            "P_C4_rank_26_at_root_and_specialization_consistent",
+            "P_C5_complex_roots_have_rank_27",
+            "P_C6_exponent_pairs",
+        )
+    }
     held_x = {"P_A4_every_pair": True}
     if not verdict_pass(held_a, held_c, held_x):
         failures.append("known-good: the verdict fails with every held prediction true")
