@@ -1,0 +1,174 @@
+{
+  "qiskit": "2.6.2",
+  "optimization_level": 3,
+  "basis": [
+    "cz",
+    "rz",
+    "sx",
+    "x"
+  ],
+  "seed": 56793,
+  "seed_source": "results/live/2026-11-30T012150.797374Z/record.json: groups[0].seed_transpiler",
+  "inputs": {
+    "results/live/2026-11-30T012150.797374Z/record.json": "9ebd6aaa9a5f7a88ba7727d235e72c548a6e1d1458d22389b725c6e465007407",
+    "docs/evidence/heron_platform/targets-v2.json": "c6a7c466b4bb3a0e08bd4e99aec17d15db0058cfe67a7027533aa221ba3471b5",
+    "docs/evidence/annihilator-geometry/routing.json": "5855a09a4e1910ad44ecf57df0dea6f395e01cc2dc1d2f35b09243735af15252"
+  },
+  "patch": [
+    104,
+    105,
+    106,
+    107,
+    117,
+    125
+  ],
+  "patch_edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      4
+    ]
+  ],
+  "rows": [
+    {
+      "operand": [
+        1,
+        17,
+        1
+      ],
+      "nullity": 0,
+      "left_half_sum": 0,
+      "right_half_sum": 0,
+      "left_cz": 89,
+      "left_depth": 303,
+      "right_cz": 46,
+      "right_depth": 138,
+      "kernels_equal": true,
+      "orientation_conjugate": true,
+      "diagonal_from_left_tables": true
+    },
+    {
+      "operand": [
+        1,
+        26,
+        1
+      ],
+      "nullity": 4,
+      "left_half_sum": 4,
+      "right_half_sum": 4,
+      "left_cz": 100,
+      "left_depth": 298,
+      "right_cz": 93,
+      "right_depth": 215,
+      "kernels_equal": true,
+      "orientation_conjugate": true,
+      "diagonal_from_left_tables": true
+    },
+    {
+      "operand": [
+        2,
+        27,
+        1
+      ],
+      "nullity": 4,
+      "left_half_sum": 4,
+      "right_half_sum": 4,
+      "left_cz": 99,
+      "left_depth": 300,
+      "right_cz": 100,
+      "right_depth": 236,
+      "kernels_equal": true,
+      "orientation_conjugate": true,
+      "diagonal_from_left_tables": true
+    },
+    {
+      "operand": [
+        1,
+        10,
+        1
+      ],
+      "nullity": 8,
+      "left_half_sum": 8,
+      "right_half_sum": 8,
+      "left_cz": 104,
+      "left_depth": 288,
+      "right_cz": 57,
+      "right_depth": 125,
+      "kernels_equal": true,
+      "orientation_conjugate": true,
+      "diagonal_from_left_tables": true
+    },
+    {
+      "operand": [
+        1,
+        18,
+        1
+      ],
+      "nullity": 12,
+      "left_half_sum": 12,
+      "right_half_sum": 12,
+      "left_cz": 96,
+      "left_depth": 237,
+      "right_cz": 62,
+      "right_depth": 156,
+      "kernels_equal": true,
+      "orientation_conjugate": true,
+      "diagonal_from_left_tables": true
+    },
+    {
+      "operand": [
+        1,
+        24,
+        1
+      ],
+      "nullity": 12,
+      "left_half_sum": 12,
+      "right_half_sum": 12,
+      "left_cz": 95,
+      "left_depth": 294,
+      "right_cz": 82,
+      "right_depth": 191,
+      "kernels_equal": true,
+      "orientation_conjugate": true,
+      "diagonal_from_left_tables": true
+    }
+  ],
+  "R1_holds": true,
+  "left_matches_routing_json": true,
+  "R2_holds": false
+}

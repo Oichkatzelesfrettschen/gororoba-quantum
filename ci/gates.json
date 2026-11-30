@@ -26,6 +26,24 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "QISKIT_NUM_PROCS=1 RAYON_NUM_THREADS=1 \"$PYTHON\" -B -W error scripts/right_kernel_map_routing.py --check",
+      "name": "core-right-kernel-map-routing",
+      "seconds": 35,
+      "workers": 2,
+      "replays": [
+        "docs/evidence/annihilator-geometry/right-map-routing.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/right_kernel_map_routing.py --self-test && \"$PYTHON\" -B -W error -O scripts/right_kernel_map_routing.py --self-test",
+      "name": "core-right-kernel-map-routing-self-test",
+      "seconds": 10
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error -m pytest -q tests/gororoba_quantum/test_coherent_algebra_probes.py",
       "name": "core-coherent-algebra-operators",
       "seconds": 5
@@ -5229,6 +5247,24 @@
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-sign-pauli-structure/cd_sign_pauli_structure.py --self-test && \"$PYTHON\" -B -W error -O docs/evidence/cd-sign-pauli-structure/cd_sign_pauli_structure.py --self-test",
       "name": "core-cd-sign-pauli-structure-self-test",
       "seconds": 30.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-sign-pauli-structure/right_columns.py --check",
+      "name": "core-cd-sign-right-columns",
+      "seconds": 10.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-sign-pauli-structure/right-columns.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-sign-pauli-structure/right_columns.py --self-test && \"$PYTHON\" -B -W error -O docs/evidence/cd-sign-pauli-structure/right_columns.py --self-test",
+      "name": "core-cd-sign-right-columns-self-test",
+      "seconds": 10.0
     },
     {
       "suite": "core",
