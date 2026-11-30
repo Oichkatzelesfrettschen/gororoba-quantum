@@ -10,7 +10,7 @@ checked against the source; fixes land in 24ee46076 (code), aadb9dd61 (records) 
 | 2 | "Correlation near 0 because V(y) is flat" conflicts with job 3's B = 0.118 [0.038, 0.197] | codex 1 | Fixed in aadb9dd61 | rule 5 now leaves flatness against the shot-noise floor undetermined |
 | 3 | The residual e_1 + e_3 offset may be readout asymmetry (agy conjecture) | agy | Weakened, kept open | measured: `measured_summary_readout_corrected` gives 0.0230 against 0.0226 raw for job 2, so assignment asymmetry does not carry it; a measurement effect outside the assignment matrix stays possible, recorded in the reading |
 | 4 | `samplex_arguments` compared by `repr`, which shows specifications alone | codex 2, agy 2 | Fixed in 24ee46076 | `same_arguments` compares specs, bound names and values; `test_arguments_compare_by_bound_value` (control: equal reprs, unequal values) fails before and passes after. Retained jobs: `TensorInterface({})` (measured), so the committed rebuilds held |
-| 5 | Offline check trusts manifest-internal digests, ignores policy, shots, template digests, exact rebuild-check keys, samplex file name and contents | codex 3, agy 1 | Fixed in 24ee46076 and 7a141e4ea | `submitted_program` checks policy, shots, exact keys per kind, pinned samplex name, samplex template set; `_check_job` compares manifest template digests; the audit row now binds the manifest and its files in `source_files`, so a coordinated rewrite changes the audit; 12 of the new tests fail on ec5005b43 and pass after |
+| 5 | Offline check trusts manifest-internal digests, ignores policy, shots, template digests, exact rebuild-check keys, samplex file name and contents | codex 3, agy 1 | Fixed in 24ee46076 and 7a141e4ea | `submitted_program` checks policy, shots, exact keys per kind, pinned samplex name, samplex template set; `_check_job` compares manifest template digests; the audit row now binds the manifest and its files in `source_files`; measured: a coordinated rewrite of `submitted-samplex.json.gz` and its manifest digest passes `--check-rows` and `research_state.py --check` but fails the gate `reconcile_qpu_inventory.py --check` ("retention audit differs from offline replay"), which passes on the clean tree; 12 of the new tests fail on ec5005b43 and pass after |
 | 6 | Audit `submitted_pub_shots` undercounts a twirled job by 32 | codex 4 | Fixed in 24ee46076 and 7a141e4ea | the audit row for dc6da0ds2omc738hsga0 now reads 180224, equal to `collect.json` |
 | 7 | Hardcoded `"static"` kind in the rebuild and the twirl denominator | agy 3 | Fixed in 24ee46076 | the rebuild takes each job's PUB kind (one kind per job required); `expected_register_shots` applies the randomization count to static jobs only; `test_dynamic_job_of_a_twirled_run_keeps_the_service_count` |
 | 8 | B is signed and singular near zero visibility | codex 5 | Recorded | the readout states it and names the |V_out| form with a visibility floor for a future case; the approved CASE.md keeps its bytes |
@@ -18,11 +18,22 @@ checked against the source; fixes land in 24ee46076 (code), aadb9dd61 (records) 
 | 10 | Execution options (rep_delay, max_execution_time) outside the rebuild | agy 3 | Boundary | they are executor options, not part of the QuantumProgram `prepare()` returns; the audit already binds the record that holds them; stated in a source comment |
 | 11 | Claims 1, 2, 4 | both | Confirmed | algebra re-derived by both reviewers; codex reran the numbers (9.75 / 9.79, 12.04 / 12.00, 12.05 / 12.11, 0.075279 → 0.02256 → 0.007362) |
 
+## Advisor (last), on head 543c60f77
+
+| # | Finding | Verdict | Evidence |
+|---|---|---|---|
+| A1 | Row 5 claimed "Fixed" without showing an offline gate that rechecks the audit's `source_files` | Fixed | the mutation of row 5 above; `test_check_job_refuses_a_manifest_digest_that_differs` drives `_check_job` |
+| A2 | The pull-request body carried the refuted reading and stale counts | Fixed | body rewritten from the corrected readout |
+| A3 | The moved `retain_run.sh` step dies on rerun and runs on recovered and actor runs | Fixed in 5e7e3eb33 | a finished manifest validates and skips, a partial set fails naming its files, a run without `record.json` passes; three tests |
+| A4 | The shots factor accumulated across jobs; the randomization constant had no sync test | Fixed in 5e7e3eb33 | per-job factor; `test_randomization_count_matches_live_run` |
+| A5 | The readout-correction argument needs the correction to act on the y_h bit | Confirmed and stated | `gororoba_quantum/live_run.py` `readout_corrected` inverts every classical bit's calibrated channel |
+| A6 | Editing `reconcile_qpu_inventory.py` moves every audit's `replay_source_sha256` | Fixed in a4afb159b | the second-instance audit regenerated through `--snapshot`; its diff is that one line |
+
 Conjectures carried forward as open items (hypothesis): a class-selective DD phase (codex), uniformized stochastic
 contraction under twirl (codex), samplomatic boxing overhead behind job 3's visibility loss (agy, zero-QPU test: diff of
 the two retained `submitted-isa.qpy` files). Their cheapest tests are in the readout's follow-up paragraph.
 
-Validation after the fixes: 55 tests of the five retention test files pass; ruff, ruff format, mypy and
+Validation at a4afb159b: 60 tests of the five retention test files pass; `reconcile_qpu_inventory.py --check` and `check_reconcile_qpu_inventory.py` pass; ruff, ruff format, mypy and
 `shellcheck -S error scripts/retain_run.sh` clean; `compare_submitted_circuits.py --check-rows` 57 rows, 1238 items;
 `research_state.py --check` 348 claims, 670 acquisitions; `ci/seed_provenance.py --check` passes; regenerated
 manifests byte-identical to the committed ones.
