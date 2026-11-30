@@ -75,11 +75,13 @@ zero-QPU checks narrow the reading:
   replica (pair B and e_1 + e_26) and 125 against 117 (e_1 + e_3). The baseline-to-decoupling change therefore
   coincides with a recompiled, deeper circuit for exactly the members that moved.
 - The twirled programs box each circuit into layers before decoupling pads it, so they carry 3.6 to 4.2 times the
-  decoupling pulses of the decoupling arm and 0.25 to 0.43 of its delay. The twirled arm thus changes the decoupling
+  decoupling pulses of the decoupling arm (x gates beside a delay) and 0.25 to 0.43 of its total delay. The twirled arm thus changes the decoupling
   schedule as well as adding twirling, and "twirling removes the e_1 + e_3 offset" in the reading above is one of two
   candidates, the other being the denser decoupling.
-- Per output bin, the baseline-to-decoupling visibility change loads on neither the twins' sign classes (F test
-  p 0.53) nor the output bits (p 0.49) at 8 replicas.
+- Per output bin, normalized by the replicas' mean pair-B visibility, the baseline-to-decoupling change loads on the
+  twins' sign classes (F test p 0.028, R^2 0.22 against 0.18 for the output bits): L_A falls by 0.40 and L_M rises
+  by 0.18 of the pooled visibility, the direction that raises N_C_hat of pair B. Normalized replica by replica, one
+  baseline replica whose pair-B visibility reads -0.06 dominates, and the change loads on neither model (p 0.53).
 
 The discriminating follow-up therefore fixes the transpiler seed across its arms (one ISA circuit for every arm) and
 adds an arm with the twirled program's layering and decoupling but no randomization.

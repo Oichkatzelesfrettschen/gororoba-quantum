@@ -17426,7 +17426,7 @@
         },
         {
           "path": "results/live/2026-11-30T012150.797374Z/CASE-approval.md",
-          "sha256": "97b00614c9db53150b8a70b43f9f22a1f08303efe79629445837e086ec8027b6"
+          "sha256": "1d104686801098816e90f2a35eecc1106ad0d5a5907504ae753f4fabb1588416"
         }
       ],
       "documents": [
@@ -17448,11 +17448,11 @@
     },
     {
       "id": "ibm-kingston-pathion-complex-kernel-map-arm-readings",
-      "statement": "In the three arms of the ibm_kingston coherent-phase case (no suppression, XX dynamical decoupling, decoupling with twirling), pair B reads N_C_hat 9.75, 12.04 and 12.05 (+i, ideal 12), pair A 13.83, 15.38 and 15.75 (ideal 16), and the real twin e_1 + e_3 reads 0.075 [-0.024, 0.175], 0.023 [0.003, 0.042] and 0.007 [-0.002, 0.017] (ideal 0). Each arm compiled under its own transpiler seed: the decoupling arm's circuits differ from the other two on the eight PUBs that carry pair B and the real twins (157 against 149 CZ per replica for pair B and e_1 + e_26, 125 against 117 for e_1 + e_3), while the baseline and twirled arms compile identically; and the twirled programs carry 3.6 to 4.2 times the decoupling pulses of the decoupling arm with 0.25 to 0.43 of its delay, since twirling boxes the circuit into layers before decoupling pads it.",
+      "statement": "In the three arms of the ibm_kingston coherent-phase case (no suppression, XX dynamical decoupling, decoupling with twirling), pair B reads N_C_hat 9.75, 12.04 and 12.05 (+i, ideal 12), pair A 13.83, 15.38 and 15.75 (ideal 16), and the real twin e_1 + e_3 reads 0.075 [-0.024, 0.175], 0.023 [0.003, 0.042] and 0.007 [-0.002, 0.017] (ideal 0). Each arm compiled under its own transpiler seed: the decoupling arm's circuits differ from the other two on the eight PUBs that carry pair B and the real twins (157 against 149 CZ per replica for pair B and e_1 + e_26, 125 against 117 for e_1 + e_3), while the baseline and twirled arms share every qubit's CZ partner order; and the twirled programs carry 3.6 to 4.2 times the decoupling pulses of the decoupling arm (x gates beside a delay) with 0.25 to 0.43 of its total delay, since twirling boxes the circuit into layers before decoupling pads it. Normalized by the replicas' mean visibility, the baseline-to-decoupling change of pair B's per-output visibility loads on the twins' sign classes (F test p 0.028, R^2 0.22 against 0.18 for the output bits): L_A falls by 0.40 and L_M rises by 0.18 of the pooled visibility.",
       "domain": "hardware",
       "evidence_class": "exploratory reanalysis",
       "status": "exploratory",
-      "boundary": "Baseline against twirled is the one comparison at fixed compilation, and it confounds twirling with denser decoupling. The decoupling arm's gain over baseline coincides with a recompiled circuit for exactly the members that moved, though that circuit is deeper. From baseline to decoupling the per-bin visibility deltas load on neither the twins' sign classes (F test p 0.53) nor the output bits (p 0.49), so the class structure of the change is not resolved at 8 replicas. Of the record's predictions, P2 held and P1, P3, P3b and P4 failed; P3b and P3c were added after the first run. One placement under one calibration window.",
+      "boundary": "Baseline against twirled is the one comparison at fixed compilation, and it confounds twirling with denser decoupling. The decoupling arm's gain over baseline coincides with a recompiled circuit for exactly the members that moved, though that circuit is deeper. The class loading holds under the pooled normalization only: normalized replica by replica, a baseline replica whose pair-B visibility reads -0.06 dominates and the change loads on neither model (p 0.53 and 0.49). Of the record's predictions, P1b, P2 and P3c held and P1, P3, P3b and P4 failed; P1b, P3b and P3c were added after the first run, P1b after review. One placement under one calibration window.",
       "evidence": [
         {
           "path": "results/live/2026-11-30T013833.990255Z/collect.json",
@@ -17468,7 +17468,7 @@
         },
         {
           "path": "results/live/pathion_complex_map_coherent_phase.json",
-          "sha256": "22f5aaaeba2d04a55941952905831e2db3a906cc3016bf6b1a9b1b98a3c79e56"
+          "sha256": "beb7ce3756605836cef227856acdf4f68394cb55933e58090bc576f7aec94ea6"
         }
       ],
       "documents": [
