@@ -50,3 +50,5 @@ for v in c["jobs"].values():
 ```
 
 It prints 11.1686 and 13.67 (measured 2026-11-29 on the compute workstation).
+
+Review: [review record](../../../archive/reviews/orientation-architecture-charge-offset/README.md).
