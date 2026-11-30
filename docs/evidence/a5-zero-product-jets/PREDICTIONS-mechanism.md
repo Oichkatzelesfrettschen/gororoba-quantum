@@ -76,3 +76,30 @@ Each mutant must be rejected for its named reason:
 2. the rank labels 26 and 28 exchanged, rejected because P-A1 and P-A2 turn false;
 3. the claimed factor 1 + u t t0 in place of 1 - u t t0 in a real family, rejected because it divides no invariant
    factor (P-C1) and the control P-C2 reads it as present.
+
+## Addendum after the first run (UTC 2026-11-30), written before the run of the extension
+
+First run of `offsheet_mechanism.py` at e91e88107 (ALIENWARE, 1352 pairs of test A, 72 real and 72 complex cases of
+test C): P-A0, P-A1, P-A2, P-A3, P-C1, P-C2 and P-C4 held, and P-C3 was refuted: in a complex family the quadratic
+1 + t0^2 t^2 divides the 28th invariant factor once and the 27th not at all (read on the first three complex cases
+before this addendum). The prediction text above stays as written. The extension tests the reading of that deviation
+and widens test A from the first and last pair per label to every pair of the point set.
+
+Reading to test: 1 - r_P r_Q is the product of two conjugate factors 1 - rho_+ and 1 - rho_-, where rho_+ = u t t'
+reads the split coordinates (the Gaussian ratios r = t b) and rho_- reads their conjugates (ratios t conj b). At a real
+point of A the two coincide, both pivots d_27 and d_28 carry the factor once, and the rank falls by 2. In a complex
+family the two roots t t0 = -+i are distinct points of A (x) Q(i), each lies on one pivot (d_28), and the rank falls
+by 1 at each.
+
+- P-A4: at every ordered pair of the point set of vb_offsheet_ratio_rank (227136 pairs), P-A0, P-A1, P-A2 and P-A3
+  hold; dim pi_mu(coker) is 0 at every rank-28 pair and 2 at every rank-26 pair.
+- P-C5: in every complex case, the rank of dmu over Q(i) at each of the two roots t = +-i / t0 is 27 (computed as half
+  the real rank of the block matrix [[A, -B], [B, A]] for dmu = A + i B), and 28 minus the number of invariant factors
+  divisible by 1 + t0^2 t^2 gives the same 27.
+- P-C6: in every complex case, 1 + t0^2 t^2 divides d_28 exactly once and d_27 not at all; in every real case the
+  exponent pair of 1 - u t t0 at (d_27, d_28) is (1, 1). The complex half was read on three of the 72 cases, so the
+  other 69 cases test it.
+
+Falsifiers: one pair of the point set that breaks P-A0 to P-A3 refutes the widening of test A; one complex root with
+rank other than 27 refutes the conjugate-factor reading; one complex case with another exponent pair refutes P-C6.
+Predicted movement: P-A4, P-C5 and P-C6 true.
