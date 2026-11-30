@@ -99,6 +99,11 @@ def operator_item(n: int) -> int:
     return operator_failures(n)
 
 
+def degree_item(task: tuple[int, int]) -> int:
+    bits, n = task
+    return int(s2.degree(bits, n))
+
+
 def histogram(values: list[int]) -> dict[str, int]:
     return {str(key): values.count(key) for key in sorted(set(values))}
 
@@ -116,12 +121,20 @@ def build_record(measured: dict[int, list[int]] | None = None) -> dict[str, Any]
     columns_measured = measure() if measured is None else measured
     rows = s2.build_levels(s2.seed_level())
     recursion = column_levels(rows)
+    # Every F_2 degree is independent of the others, so all of them go through one ordered_map.
+    tasks = [(columns_measured[n][q], n) for n in range(LEVEL_MIN, LEVEL_MAX + 1) for q in range(1, 1 << n)]
+    tasks += [
+        (sum(1 << x for x in rows[n][p][2]), n) for n in range(LEVEL_MIN, LEVEL_MAX + 1) for p in range(1, 1 << n)
+    ]
+    degrees = iter(parallel.ordered_map(degree_item, tasks))
+    column_degree_of = {n: [next(degrees) for _q in range(1, 1 << n)] for n in range(LEVEL_MIN, LEVEL_MAX + 1)}
+    row_degree_of = {n: [next(degrees) for _p in range(1, 1 << n)] for n in range(LEVEL_MIN, LEVEL_MAX + 1)}
     levels: dict[str, Any] = {}
     for n in range(LEVEL_MIN, LEVEL_MAX + 1):
         direct = column_flips(rows[n])
         measured_n = columns_measured[n]
-        column_degrees = [s2.degree(measured_n[q], n) for q in range(1, 1 << n)]
-        row_flip_degrees = [s2.degree(sum(1 << x for x in rows[n][p][2]), n) for p in range(1, 1 << n)]
+        column_degrees = column_degree_of[n]
+        row_flip_degrees = row_degree_of[n]
         entry = {
             "columns": (1 << n) - 1,
             "column_mismatches": column_mismatches(n, rows[n], direct, measured_n),
@@ -133,7 +146,7 @@ def build_record(measured: dict[int, list[int]] | None = None) -> dict[str, Any]
         }
         if n > LEVEL_MIN:
             half = 1 << (n - 1)
-            below = [s2.degree(sum(1 << x for x in rows[n - 1][p][2]), n - 1) for p in range(1, half)]
+            below = row_degree_of[n - 1]
             upper = column_degrees[half:]
             entry["upper_columns_matching_row_flip_degree_below"] = sum(
                 a == max(b, 1) for a, b in zip(upper, below, strict=True)

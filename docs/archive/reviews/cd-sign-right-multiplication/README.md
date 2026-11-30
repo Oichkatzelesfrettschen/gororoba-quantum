@@ -38,6 +38,7 @@ the red-teamer reproduced it. The raw reports stay in the session's ignored file
 | Neon 5: seven right columns at every n >= 4 sit on the Walsh tie boundary, so their closest affine function is not unique | open, not recomputed here; S4 makes no closest-affine claim for columns |
 | Neon conjectures: an exact flip-size histogram of the columns for n >= 5, and a parity drop deg(R_orient) < deg(L_orient) on every real pair, which would explain part of the CZ drop | open, hypotheses with cheapest tests in the report |
 | codex conjecture: biregular incidence between degree-d right columns and degree-d associator phases | open, hypothesis |
+| Hosted Codex round on head 082e5b67b: one thread, the F_2 degree calculations of `build_record` ran serially against the rule that independent CPU-bound loops use `parallel.py` | fixed: every degree goes through one `parallel.ordered_map` call, and the row degrees one level down reuse it; `--check` reproduces the record byte for byte |
 
 ## Advisor verdict (round 2)
 
