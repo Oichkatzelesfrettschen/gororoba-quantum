@@ -410,9 +410,11 @@ def deviation(law: list[Fraction], ideal: list[float]) -> float:
 
 
 def changed_labels(spec: dict[str, Any], first: list[Fraction], second: list[Fraction]) -> list[int]:
+    """Output labels whose bins differ; a complemented member is read back through its outcome complement."""
     _, outputs = labels(spec)
     n = len(outputs)
-    return sorted({outputs[index % n] for index in range(2 * n) if first[index] != second[index]})
+    mask = 2 * n - 1 if spec.get("complemented") else 0
+    return sorted({outputs[(index ^ mask) % n] for index in range(2 * n) if first[index] != second[index]})
 
 
 def member_item(job: tuple[str, dict[str, Any], list[float], Table]) -> dict[str, Any]:
