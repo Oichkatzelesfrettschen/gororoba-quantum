@@ -318,7 +318,9 @@ def smith_case(item: tuple[Family, Fraction, int]) -> dict[str, Any]:
     fam, t0, role = item
     u = UNITS[zpj.gmul(fam[2], fam[5])]
     m0, m1 = pencil(fam, t0, role)
-    a = [[to_poly(Fraction(p), Fraction(q)) for p, q in zip(r0, r1, strict=True)] for r0, r1 in zip(m0, m1, strict=True)]
+    a = [
+        [to_poly(Fraction(p), Fraction(q)) for p, q in zip(r0, r1, strict=True)] for r0, r1 in zip(m0, m1, strict=True)
+    ]
     diag = smith_diagonal(a)
     factors = [factor_keys(d) for d in diag]
     # Direct rank of dmu(tau) against the number of invariant factors that do not vanish at tau.
@@ -414,16 +416,17 @@ def verdict_c(cases: list[dict[str, Any]]) -> dict[str, Any]:
     real = [c for c in cases if c["unit"] in ("1", "-1")]
     cplx = [c for c in cases if c["unit"] in ("i", "-i")]
     zpj.require(bool(real), "verdict_c: no real family")
-    root_rank_26 = all(c["direct_rank_at_tau"][str(Fraction(1) / (Fraction(int(c["unit"])) * Fraction(c["t0"])))] == 26 for c in real)
+    root_rank_26 = all(
+        c["direct_rank_at_tau"][str(Fraction(1) / (Fraction(int(c["unit"])) * Fraction(c["t0"])))] == 26 for c in real
+    )
     return {
         "P_C1_two_invariant_factors_carry_1_minus_product": all(claim_holds(c, 1) for c in real),
         "P_C2_product_minus_1_factor_absent": not any(divides_any(c, -1) for c in real),
         "P_C3_complex_quadratic_on_last_two": (all(claim_holds(c, 1) for c in cplx) if cplx else None),
-        "P_C4_rank_26_at_root_and_specialization_consistent": root_rank_26 and all(c["specialization_consistent"] for c in cases),
+        "P_C4_rank_26_at_root_and_specialization_consistent": root_rank_26
+        and all(c["specialization_consistent"] for c in cases),
         "P_C5_complex_roots_have_rank_27": bool(cplx)
-        and all(
-            c["complex_root_ranks"] == [27, 27] and c["generic_rank"] - quadratic_count(c) == 27 for c in cplx
-        ),
+        and all(c["complex_root_ranks"] == [27, 27] and c["generic_rank"] - quadratic_count(c) == 27 for c in cplx),
         "P_C6_exponent_pairs": bool(cplx)
         and all(quadratic_exponents(c) == (0, 1) for c in cplx)
         and all(linear_exponents(c) == (1, 1) for c in real),
