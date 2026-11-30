@@ -12,12 +12,15 @@ coherent_algebra_routing.py (docs/evidence/annihilator-geometry/right-map-predic
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+import qiskit
+import sympy
 from qiskit import QuantumCircuit
 from qiskit.circuit.library import DiagonalGate
 
@@ -50,6 +53,31 @@ def right_matrix(unit: int, dim: int = DIM) -> np.ndarray:
     for x in range(dim):
         matrix[x ^ unit, x] = cd_core.cd_sign(dim, x, unit)
     return matrix
+
+
+def left_matrix(unit: int, dim: int = DIM) -> np.ndarray:
+    """L_(e_unit): column x holds s(unit, x) at row x XOR unit."""
+    matrix = np.zeros((dim, dim))
+    for x in range(dim):
+        matrix[x ^ unit, x] = cd_core.cd_sign(dim, unit, x)
+    return matrix
+
+
+def kernel_facts(operand: tuple[int, int, int], dim: int = DIM) -> dict[str, bool]:
+    """Exact checks of the right tables against the left ones for a = e_i + t e_j: ker R_a = ker L_a (a real pure
+    imaginary a forces v_0 = 0 on ker L_a, where C acts as -1), and K_R = C K_L C, the orientation identity that
+    R_a = -C L_a C gives."""
+    i, j, t = operand
+    left = sympy.Matrix(left_matrix(i, dim) + t * left_matrix(j, dim)).applyfunc(int)
+    right = sympy.Matrix(right_matrix(i, dim) + t * right_matrix(j, dim)).applyfunc(int)
+    rank = left.rank()
+    conj = np.diag([1.0] + [-1.0] * (dim - 1))
+    k_left = left_matrix(i, dim).T @ (t * left_matrix(j, dim))
+    k_right = right_matrix(i, dim).T @ (t * right_matrix(j, dim))
+    return {
+        "kernels_equal": right.rank() == rank and left.col_join(right).rank() == rank,
+        "orientation_conjugate": bool(np.array_equal(k_right, conj @ k_left @ conj)),
+    }
 
 
 def right_orientation(operand: tuple[int, int, int], dim: int = DIM) -> list[float]:
@@ -146,11 +174,20 @@ def report() -> dict[str, Any]:
                 "left_depth": left_row["depth"],
                 "right_cz": right_row["cz"],
                 "right_depth": right_row["depth"],
+                **kernel_facts(operand),
             }
         )
     retained = {row["circuit"]: row["cz"] for row in json.loads(routing.RECORD.read_bytes())["rows"]}
     return {
+        "qiskit": qiskit.__version__,
+        "optimization_level": 3,
+        "basis": routing.BASIS,
         "seed": seed,
+        "seed_source": f"{routing.CASE.relative_to(routing.ROOT)}: groups[0].seed_transpiler",
+        "inputs": {
+            str(path.relative_to(routing.ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in (routing.CASE, routing.TARGET, routing.RECORD)
+        },
         "patch": patch,
         "patch_edges": patch_edges,
         "rows": rows,
@@ -168,7 +205,11 @@ def main() -> None:
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--write", action="store_true")
     args = parser.parse_args()
-    data = (json.dumps(report(), indent=2) + "\n").encode()
+    record = report()
+    failed = [row["operand"] for row in record["rows"] if not (row["kernels_equal"] and row["orientation_conjugate"])]
+    if failed or not record["R1_holds"] or not record["left_matches_routing_json"]:
+        raise ValueError(f"the right tables depart from S4 or R1 on {failed}")
+    data = (json.dumps(record, indent=2) + "\n").encode()
     if args.check:
         if RECORD.read_bytes() != data:
             raise ValueError("compiled circuits differ from the retained right-map comparison")

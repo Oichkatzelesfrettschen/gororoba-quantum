@@ -12,7 +12,9 @@ indicator of a set F, and L_a e_q = sum_p a_p s_n(p, q) e_(p XOR q) the left tab
 1. **Degrees (S1).** The F_2 degree of f_n is 2, 2, 3, 4, 5, 6, 7, 8 for n = 1 to 8. Each row q -> f_n(p, q), p != 0,
    has degree n - 1 for n = 2 to 8. The associator sign f(p, q) + f(p ^ q, r) + f(q, r) + f(p, q ^ r) has degree n for
    n = 3 to 8, and its support has (D - 2)(D - 4)(D + 6)/2 points (168, 1848, 15960, 130200, 1046808, 8385048). Finite
-   checks only; no proof for general n is recorded (open, item 1 below).
+   checks here. The row degree max(1, n - 1) is proved for every n by `sign_row_degree_all` of
+   [the sign-row ANF proof](../cd-sign-row-anf/README.md); the degrees of f_n and of the associator sign stay open (item 1
+   below).
 2. **Pauli phase plus sparse flips (S2), proved for every n >= 3.** Row p of A_n is f_n(p, q) = c_p + u_p . q + 1_(F_p)(q)
    with (u, c, F) given by the recursion below from the octonion seed. Hence
    L_(e_p) = (-1)^(c_p) X^p Z^(u_p) (I - 2 Pi_(F_p)), a signed Pauli operator times a diagonal reflection of rank |F_p|.
@@ -109,9 +111,11 @@ c_q + 1 + u_q . x + 1_(G(q))(x) with G(q) = F(q) symdiff {0, q}. Applied to the 
 
 A set of the form G U (D + G) has an indicator that ignores the top variable, so its F_2 degree on m + 1 variables is the
 degree of 1_G on m variables. Hence the column degree of q = D + p' at level m + 1 is the degree of 1_(F_m(p')) at level m,
-and a column of q < D keeps its degree from level m. Combined with the finite row degrees of S1 (each flip indicator of
-level m has degree m - 1, m = 3 to 7), the columns of level n have degree 1 for n + 4 of them and degree k for 2^(k+1) - 1 of
-them, k = 2 to n - 2 (`validate` asserts the histogram at n = 3 to 8; the count rests on S1 and so is finite).
+and a column of q < D keeps its degree from level m. The column degree itself is proved for every n by
+`right_row_degree` of [the sign-row ANF proof](../cd-sign-row-anf/README.md): degree 1 when q is a power of two and
+max(1, bitlen(q) - 2) otherwise. Counting the bit-length shells gives, at level n, degree 1 for n + 4 columns (the n
+powers of two and q = 3, 5, 6, 7) and degree k for the 2^(k+1) - 1 columns 2^(k+1) < q < 2^(k+2), k = 2 to n - 2;
+`validate` asserts this histogram at n = 3 to 8.
 
 **Consequence.** A fixed right unit R_(e_q) is (-1)^(c_q + 1) X^q Z^(u_q) (I - 2 Pi_(G(q))), and its diagonal phase has the
 column degree. Degree at most 2 makes it a Clifford operator. Every sedenion right unit is Clifford (column degrees 1
@@ -133,8 +137,9 @@ arbitrary closest-affine choice; the count depends on the choice, 12 for the lex
 
 ## Open items
 
-1. S1 for general n: the degree of f_n and of its rows (finite to n = 8) and of the associator sign (finite to n = 8) lacks a proof. The row degree
-   n - 1 does not follow from the recursion above, which controls the flip sets and not the algebraic normal form of 1_F.
+1. S1 for general n: the degree of f_n (finite to n = 8) and of the associator sign (finite to n = 8) lacks a proof here. The row degree is
+   proved by `sign_row_degree_all` (sign-row ANF proof); it does not follow from the recursion above, which controls the flip sets and not
+   the algebraic normal form of 1_F.
 2. Attainment of max |F_p| = 2^(n-2) - 2: observed at n = 4 to 8 (result.json, `max_flips`); only the upper bound is proved.
 3. The closed form of |F_p| through the 2-adic valuation and a Gray-code index, reported by the red team, is not recomputed here.
 

@@ -260,11 +260,15 @@ placements. They supply a prior for sensitivity analysis; they do not establish 
 The [fusion builder](../../gororoba_quantum/pathion_kernel_map_fusion.py) preserves the parameterized orientation,
 measurement wiring, sign mutation and the two null templates. Historical producers retain their identities.
 
-The [right-map record](../evidence/annihilator-geometry/right-map-routing.json) replaces the one fused diagonal by the
-right tables (`scripts/right_kernel_map_routing.py`; [predictions](../evidence/annihilator-geometry/right-map-predictions.md)
+The [right-multiplication map record](../evidence/annihilator-geometry/right-map-routing.json) replaces the one fused
+diagonal by the right tables (`scripts/right_kernel_map_routing.py`; [predictions](../evidence/annihilator-geometry/right-map-predictions.md)
 committed first). R_a = -C L_a C ([S4](../evidence/cd-sign-pauli-structure/README.md#right-multiplication-s4-proved-for-every-n--3))
-gives both maps one nullity, and the ideal half-sums agree on all six operands (prediction R1). Under the same seed and
-level, the minus arm routes in:
+gives both maps one nullity, and the ideal half-sums agree on all six operands (prediction R1). The right map reads
+the left kernel ker R_a = C ker L_a. For a real pure imaginary a, every v in ker L_a has v_0 = 0, because
+<L_a v, a> = -<v, a^2> = |a|^2 v_0; C acts as -1 there, so ker R_a = ker L_a and the two maps measure one subspace. The
+record checks this exactly on the six operands, and checks K_R = C K_L C, which the left orientation fails. The
+half-sum of R1 does not distinguish the two orientation diagonals on these operands, since they differ only on the
+pair {0, i XOR j}, which no kernel vector reaches. Under the same seed and level, the minus arm routes in:
 
 | Operand | Nullity | Fused left CZ (depth) | Right CZ (depth) |
 |---|---:|---:|---:|
@@ -276,9 +280,9 @@ level, the minus arm routes in:
 | e1 + e24 | 12 | 95 (294) | 82 (191) |
 
 Prediction R2, a lower count on every operand, fails at e2 + e27 by one CZ; the drop is operand-dependent, 7–47 CZ on the
-other five, and the depth falls on all six. The right map measures right kernels, which are the left kernels moved by C,
-so a hardware case that adopts it states its kernel coordinates and keeps the left map's prior records as a separate
-family. A single seed and level fix these counts; a seed sweep is open.
+other five, and the depth falls on all six. For real operands the right map is therefore a cheaper compilation of the
+same kernel measurement; for a complex isotropic operand the two kernels differ by C, and a case that adopts the right
+map there names its kernel coordinates. A single seed and level fix these counts; a seed sweep is open.
 
 | Instrument and dependency | Proposed discriminating measurement | Decision before acquisition |
 |---|---|---|
