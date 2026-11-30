@@ -45,3 +45,5 @@ with PR 1109 and gororoba-math PR 166. The Advisor reviewed last.
    - The disputed worktree reads clean, with errors shown: detached HEAD, no change under `results/quantum_inspire/`.
    - The lab host's primary checkout holds 12 untracked run directories whose 104 files are on main with the same sha256.
    - The note names the host set from the infrastructure chart.
+
+Validation: `scripts/check_markdown_links.py` at d983a51f5 on the compute workstation, 1650 files resolve.
