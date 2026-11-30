@@ -91,9 +91,12 @@ BACKEND_NAMES = {"tuna_17": "tuna-17", "QXsinglenodesimulator": "qx-emulator"}
 
 
 def is_table_run(groups: Iterable[str]) -> bool:
-    """True when every group of an IBM run has a table family in IBM_GROUPS; a later pathion group has none."""
+    """True when an IBM run holds one group and it has a table family in IBM_GROUPS.
+
+    find_group reads exactly one group entry from a collect record, and a later pathion group has no family.
+    """
     names = list(groups)
-    return bool(names) and all(name in IBM_GROUPS for name in names)
+    return len(names) == 1 and names[0] in IBM_GROUPS
 
 
 ARM_CONTROL = {

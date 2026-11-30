@@ -351,9 +351,14 @@ def test_ideal_drops_the_float_residue_of_the_numeric_stack() -> None:
 
 
 def test_table_runs_name_only_groups_with_a_table_family() -> None:
-    _check(pet.is_table_run(["pathion_kernel_map", "pathion_coset_map"]), "table families")
-    for groups in (["pathion_wide_coset_d32"], ["pathion_kernel_map", "pathion_complex_kernel_map"], []):
-        _check(not pet.is_table_run(groups), f"{groups} has a group outside the table families")
+    _check(pet.is_table_run(["pathion_kernel_map"]) and pet.is_table_run(["pathion_coset_map"]), "table families")
+    for groups in (
+        ["pathion_wide_coset_d32"],
+        ["pathion_kernel_map", "pathion_complex_kernel_map"],
+        ["pathion_kernel_map", "pathion_coset_map"],
+        [],
+    ):
+        _check(not pet.is_table_run(groups), f"{groups} is not one group of a table family")
 
 
 def test_ledger_citation_matches_the_run_directory_and_its_files() -> None:
