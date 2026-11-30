@@ -1,0 +1,51 @@
+{
+ "schema": "submitted-circuit-row-v1",
+ "row": {
+  "job_id": "dc6d8einj2vs73dml9mg",
+  "run": "results/live/2026-11-30T014017.250890Z",
+  "retained_file": "results/live/2026-11-30T014017.250890Z/submitted-isa.qpy",
+  "retained_sha256": "6696d9b9e0e80ff36dd42551fd5d197a8a0d9526d7888c99f54b9abdc27a0dcd",
+  "order_source": "record.json submission.jobs[].pubs",
+  "expected_pubs": [
+   "ibm_kingston_static_pub_01",
+   "ibm_kingston_static_pub_02",
+   "ibm_kingston_static_pub_03",
+   "ibm_kingston_static_pub_04",
+   "ibm_kingston_static_pub_05",
+   "ibm_kingston_static_pub_06",
+   "ibm_kingston_static_pub_07",
+   "ibm_kingston_static_pub_08",
+   "ibm_kingston_static_pub_09",
+   "ibm_kingston_static_pub_10",
+   "ibm_kingston_static_pub_11"
+  ],
+  "items": 11,
+  "item_kinds": [
+   "CircuitItem"
+  ],
+  "positional_matches": 11,
+  "submitted_qpy_sha256": [
+   "d24b4455d94268df676cd903f01ed88e3ffe8eda95af2ab41068a55f9a716b3b",
+   "a4b8fdaf21d1b54e751fb8ccbffa06a942ca8dacc4205f79316c4bff1f1dc6e4",
+   "a8247361d601ee9444ea8f0756f31f07b1f7405f2815dce4f28e6b507472b0b1",
+   "77e1927e35421c01e68bd00e9f71b79800dce5a2fb8f66025f5e4d2e77973bfa",
+   "dfd0bd387d2adc583061e736dd2276b10e887014cb6a7147e379f4e85efb31df",
+   "86b854edb3a70512e455814591fd8784f6c995ac6f2ee3899f760a753fb7c2c1",
+   "24592157c1dc4f8fa5ad6e74ecd75619131bf952e0a23924b928b12c0fb2f6fe",
+   "26f838e5c0ada5e2ec6ca2062a73ac0e78fc0d672ddd7678d266dd083b21d2b7",
+   "275374abcc541efddb3387ce3bef37d98aef985aaa1a23e766a1038cfd7ef6a9",
+   "86e73cf4494e2f2ba4a10e2fe5b0ed33c6854ab7332f0ae6b5ad4cf346b454aa",
+   "32628f4291f1e2d08ee45641a7ef35093b5dd7909fd24d57c64950a2b2d450bc"
+  ]
+ },
+ "provenance": {
+  "origin": "service",
+  "retrieved_utc": "2026-11-30T02:35:03.036921+00:00",
+  "operation": "read existing job inputs; submissions and uploads excluded",
+  "runtime_versions": {
+   "qiskit": "2.6.2",
+   "qiskit-ibm-runtime": "0.51.0"
+  },
+  "collector_sha256": "8d8a3bc5411da81d3c50b27bca876ca4149c684a43f92330e5adea0c83f0c2a0"
+ }
+}

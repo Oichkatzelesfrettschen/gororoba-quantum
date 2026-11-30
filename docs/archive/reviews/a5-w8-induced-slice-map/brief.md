@@ -1,0 +1,24 @@
+# Brief: red-team review of PR #1091, the W8 induced slice map over Q(i)
+
+Read first: the workspace `AGENTS.md`, then the "Reviews and merges detail" and "Comments, commits and pull-request detail" sections of `workspace/reference.md` of gororoba-infrastructure, then AGENTS.md of this worktree. You are a red-teamer: try to break the claims below, do not audit them politely. Work read-only: change no file (print your report as your answer); never commit, push, stash, submit to a provider or start a cloud resource; spawn no subagents. You may run git, python3 with GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096, and Singular 4.4.1 (stdin from /dev/null); keep each computation under 10 minutes, in a scratch directory under /tmp outside every repository.
+
+Material: this worktree, branch a5-w8-induced-slice-map (two commits over origin/main: `git diff origin/main...HEAD`). The new directory is docs/evidence/a5-exceptional-fibers/working/runs/w8-induced-slice-map/ (README.md, predictions.md, w8_induced_slice_map.py, the .sing scripts and .log outputs, induced-wm.json, induced-wp.json, sha256.txt); also tests/test_a5_w8_induced_slice_map.py, ci/gates.json, the last row of docs/evidence/a5-exceptional-fibers/ledger.tsv, and the status note docs/notes/topics/a5-exceptional-fiber-status.md. The constructions it follows: docs/evidence/a5-exceptional-fibers/working/runs/e8-induced-slice-map/ (README and induced_slice_map.py, ledger A5-598) and .../x-induced-slice-map/ (A5-644).
+
+## Claims under review
+
+1. Over Q(i), for W8 -> N- and W8 -> N+, the 24 selected header Pfaffians restricted to the weight slice lie in the span of the 24 weight-slice generators modulo J + m I, with an invertible 24 x 24 lift of degree 0. Status: computed. Support: map-wm-qi.log, map-wp-qi.log (header_outside_span 0, lift_residual 0, lift_determinant_nonzero 1), high-*.log (header_high_weight_outside 0). Falsifier: a nonzero residual, a singular lift, or a high-weight part outside J + m I; or a reason the truncation at weight 10 in the map stage hides a term the high stage does not test.
+2. The transported weight-slice ideal equals the retained W8 -> N- header ideal in both directions at (32009, 10754), (32029, 9115), (32057, 8059). Status: computed. Support: check-wm-*.log; header files named in HEADERS of w8_induced_slice_map.py. Falsifier: a nonzero remainder; a header file that is not the W8 -> N- quadric ideal (compare with witnesses.jsonl k2-span rows and the ledger rows A5-008, A5-026, A5-560); a reduction of i to the wrong root.
+3. At N+, the header ideal is the image of the N- header ideal under y_j -> c_j y_j with c the G_signs of the W8 sign-isomorphism rows of docs/evidence/a5-exceptional-fibers/witnesses.jsonl, and the transported N+ ideal equals it. Status: computed for the equality; the identification of the N+ header with that image rests on A5-025 and A5-013. Falsifier: a reason the sign vector maps the N- header generators to the N+ header generators of nullity16-rees-fibers-result.json in another order or with other signs; a reason the check would pass for any sign vector (test it: rerun one wp check script with one sign flipped and report the remainders).
+4. The controls discriminate: the identity, perturbed and swapped substitutions and the other root of -1 all leave nonzero remainders, so a passing check is not vacuous. Status: computed. Falsifier: a control that would fail for a reason unrelated to the map.
+5. The six checks rest on three independent header files (README "Scope"). Status: argument. Falsifier: a dependence of the three header files on each other or on the weight-slice computation.
+6. w8_induced_slice_map.py reuses induced_slice_map.py and x_induced_slice_map.py without changing their bytes, and its emit/collect/check_script differ from the X module only where the cell key and the N+ sign transport require. Status: claim about code. Falsifier: a behavioral difference elsewhere, or a copied function that could have been imported.
+7. --verify (gate core-a5-w8-induced-slice-map-records) fails on a tampered retained file and the unit tests reject the mutants they name. Status: computed for --verify on the retained tree only. Falsifier: a tampering --verify misses (try in a /tmp copy of the directory, with the module's HERE pointing there).
+
+## Questions
+
+- Which claim is weakest, and what single computation would break it?
+- Does the record overstate what it shows about T1 of the status note?
+- Conjecture where nothing is posited: what does the 24 x 24 map look like (permutation-like, block structure by weight)? Name a falsifier and cheapest test.
+- Defects in code, records or text, with file:line.
+
+Report ranked by consequence, every claim tied to a file:line, a command with its output, or a ledger row, each marked proved, computed, measured or hypothesis. Print it as your answer, under 150 lines.

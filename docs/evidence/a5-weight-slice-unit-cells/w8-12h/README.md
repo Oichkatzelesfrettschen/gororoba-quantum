@@ -26,6 +26,19 @@ The cells write their basis to one shared file name, `iso-nm-p.c-u-full.hs.ssi`,
 55,343,989-byte file left on the VM is the last writer's and cannot be attributed to one cell. It is not
 retained here; a rerun that resumes from a saved basis needs a per-cell file name first.
 
+The four cells hold two distinct computations. The REL, GEN, UNIT, NAKAYAMA, selected, generator-weight and
+K-quadric lines of `w8-Nm-10754.out` equal those of `w8-Np-21255.out`, and those of `w8-Nm-21255.out` equal those
+of `w8-Np-10754.out`, although the two scripts of each pair differ in 170 lines (the root and the slice matrix):
+
+    for c in Nm-10754 Np-21255 Nm-21255 Np-10754; do
+      grep -E '^(REL|GEN|UNIT|NAKAYAMA|selected|generator weights|K quadrics)' w8-$c.out | sha256sum
+    done
+
+This reads two digests, each twice. The sign automorphism of A5-013 exchanges N- and N+, and the substitution of the
+other root of -1 is the Galois conjugation of F_32009(i) = F_32009, so the pairing is the expected one. A replay of each
+script up to K on Singular 4.4.1 reproduces every one of those lines in about 28 s. The stall is therefore one
+computation, seen at one prime under both roots.
+
 Ledger row: A5-713. On the two closed coordinate sections `S_1` and `S_2` of `V(J_r)`, direct Rees elimination of the
 unit-cleared Pfaffians `G_r[1..24]` from these scripts finishes in under 2 seconds per cell and certifies the Veronese
 surface `v_2(P^2) subset C_20`, the degree-5 scroll `S(2, 3)` and disjoint twisted cubic `v_3(P^1) subset C_30`, and the

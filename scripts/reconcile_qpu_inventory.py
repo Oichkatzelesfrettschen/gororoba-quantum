@@ -537,6 +537,33 @@ def failed_row(job: dict[str, Any], run: Path | None, charge: Decimal) -> dict[s
     }
 
 
+TWIRLING_RANDOMIZATIONS = 32
+"""live_run.TWIRLING_RANDOMIZATIONS: a twirled job runs this many randomizations of shots_per_pub shots each, so the
+service reports shots_per_pub per randomization while every retained register holds the full shot count."""
+
+
+def expected_register_shots(job: dict[str, Any], run: Path) -> int:
+    """Shots per retained register: shots_per_pub, or for a twirled run (record policy twirl) the record's shots, which
+    must equal shots_per_pub times the randomization count."""
+    record = run / "record.json"
+    document = read(record) if record.exists() else {}
+    policy = document.get("policy", {})
+    entries = [
+        entry for entry in (document.get("submission") or {}).get("jobs", []) if entry.get("job_id") == job["job_id"]
+    ]
+    # live_run.configure_sampler twirls static jobs only.
+    static = all(pub.get("kind") == "static" for entry in entries for pub in entry["pubs"])
+    if not policy.get("twirl") or not static:
+        return int(job["shots_per_pub"])
+    # live_run._recorded_job_shots: a job of a nonuniform pub_shots allocation records its own shots.
+    total = int(entries[0].get("shots", document["shots"])) if len(entries) == 1 else int(document["shots"])
+    require(
+        total == job["shots_per_pub"] * TWIRLING_RANDOMIZATIONS,
+        "twirled shot count differs from its randomizations",
+    )
+    return total
+
+
 def archived_row(task: tuple[dict[str, Any], Path, Decimal]) -> dict[str, Any]:
     """One completed job's audit row after verifying its lossless archive: every indexed raw and metrics digest,
     the settled charge and timestamps, each PUB's order and shot denominator, every register's binary width, and
@@ -609,6 +636,7 @@ def archived_row(task: tuple[dict[str, Any], Path, Decimal]) -> dict[str, Any]:
     pub_paths = sorted(directory.glob("pub_*.json"), key=lambda path: int(path.stem.split("_")[1]))
     require(len(pub_paths) == job["pub_count"], "decoded service PUB count differs from raw count")
     require(job["shots_per_pub"] > 0 and job["pub_count"] > 0, "empty physical acquisition")
+    register_shots = expected_register_shots(job, run)
     for pub_number, path in enumerate(pub_paths):
         require(path.name in index["files"], "unindexed raw PUB")
         pub = read(path)
@@ -616,7 +644,7 @@ def archived_row(task: tuple[dict[str, Any], Path, Decimal]) -> dict[str, Any]:
         require(bool(pub["registers"]), "PUB registers missing")
         for register in pub["registers"].values():
             bits = register["bitstrings"]
-            require(register["num_shots"] == job["shots_per_pub"] == len(bits), "shot denominator differs")
+            require(register["num_shots"] == register_shots == len(bits), "shot denominator differs")
             width = register["num_bits"]
             require(width > 0 and binary_rows(bits, width), "register width or binary data differs")
     collection = run / "collect.json"
@@ -647,6 +675,11 @@ def archived_row(task: tuple[dict[str, Any], Path, Decimal]) -> dict[str, Any]:
         submitted = read(run / "record.json")["submission"]["qpy_archive_sha256"]
         require(digest(run / "isa.qpy") == submitted, "isa.qpy differs from the submitted circuit archive")
         evidence_names = ["record.json", "collect.json", "isa.qpy"]
+        # A run whose executor rewrote its circuits (dd or twirl) retains the submitted program beside them:
+        # scripts/retain_submitted_program.py writes the manifest and the files it lists.
+        program = run / "submitted-program.json"
+        if program.exists():
+            evidence_names += ["submitted-program.json", *(entry["file"] for entry in read(program)["files"].values())]
         provenance = "registered_collection"
     else:
         retention = read(run / "retention.json")
@@ -668,7 +701,7 @@ def archived_row(task: tuple[dict[str, Any], Path, Decimal]) -> dict[str, Any]:
         **job,
         "run": str(run.relative_to(ROOT)),
         "provenance": provenance,
-        "submitted_pub_shots": job["pub_count"] * job["shots_per_pub"],
+        "submitted_pub_shots": job["pub_count"] * register_shots,
         "raw_data_files": len(index["files"]),
         "metrics_snapshots": len(names),
         "source_files": sources,
