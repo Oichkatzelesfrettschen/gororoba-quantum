@@ -1,7 +1,8 @@
 # Certificate of the Iso -> N- lift over Q(i), checked independently
 
 The induced slice map of Iso -> N- ([A5-727](../iso-induced-slice-map/README.md)) rests on a lift Lm with
-H_j = sum_k Lm[k, j] PF_(sel k) modulo J + m PF, which Singular computed and checked by normal forms. This directory
+H_j = sum_k Lm[k, j] PF_(sel k) modulo J + m PF, which Singular computed and checked by normal forms modulo
+J + TR + m PF, TR the monomials above the Pfaffian weight bound; the export here re-establishes it exactly, without TR. This directory
 exports that statement for all 17 columns as exact polynomial identities with cofactors, and checks them with a
 separate program that recomputes every polynomial from the retained frames (ledger row A5-731).
 [predictions.md](predictions.md) holds C1 to C4, written before either program existed for one column; the owner's
@@ -19,11 +20,15 @@ H_j = pf4(N_H, q_j) for the 17 header quadruples; u0 = Pf(B)|axis Pf(B_H)|axis.
    inverse(transpose(G)), and checks each identity exactly. The exported Lm agrees with the derived one on every
    column.
 2. **Unit evidence (C2).** u0(0) != 0; the weight pivot Pfaffian depends on s2 alone; the witness w of `unit.txt` has
-   w(0) != 0 and w J_g[l] = sum_t c_(l, t) J0[t] for every generator of J_g. In the local ring O at the origin, w and
-   u0 are units, so J_g O = J0 O and each D_j lies in (J0 + m PF) O. Only these two certified units are cleared.
-3. **Controls (C3).** The checker rejects a negated nonzero entry of Lm, the certificate without v u0 - 1, a witness
-   shifted to vanish at the origin, a witness with a v term, and a negated spanning coefficient (`--self-test`, normal
-   and -O).
+   w(0) != 0 and w J_g[l] = sum_t c_(l, t) J0[t] for every generator of J_g, and each J0[t] is an exported combination
+   of J_g (the reverse inclusion). Here w = 1, so J_g = J0 in the polynomial ring itself; J0 is prime (a regular
+   sequence s4, s7, s8 and an irreducible quadric, the reviewers' argument) and vanishes at the origin.
+3. **Controls (C3).** `--self-test` (normal and -O) rejects fifteen tampered inputs, each for its named reason: a
+   negated Lm entry, the certificate without v u0 - 1, a nonzero witness vanishing at the origin (w = 1 - u0/u0(0)
+   with its cofactors scaled), a witness with a v term (scaled likewise), a germ ideal missing a generator, a negated
+   and a non-constant spanning coefficient, a negated exported lift entry, a repeated record, an unknown record, a unit
+   record in a column file, a doubled sign, an empty polynomial, a spanning index 0, and an NJ the JG records
+   contradict. Each certificate file has its own reader, so no file shadows another.
 4. **Spanning.** For each of the 126 Pfaffians PF_q, PF_q - sum_k c_qk PF_(sel k), with constants c_qk, equals a
    combination of J_g, v u0 - 1 and s_r PF_p, with exported cofactors (`span.txt`); the checker verifies all 126.
    So the 17 selected classes span I_W / m I_W.
@@ -35,24 +40,32 @@ H_j = pf4(N_H, q_j) for the 17 header quadruples; u0 = Pf(B)|axis Pf(B_H)|axis.
 
 ## What it establishes, and what it does not
 
-Let I_W = (PF_q) O and I_H = (H_j) O modulo J0. Items 1 and 2 give [H_j] = sum_k Lm[k, j] [PF_(sel k)] in
+The identities live in R = Q(i)[s1..s9, v]. Substituting v = 1/u0, which u0(0) != 0 licenses, removes the
+v u0 - 1 terms and places every cofactor in the local ring O of Q(i)[s1..s9] at the origin; the a_v (v u0 - 1) terms
+are disposed of by that substitution, not by a unit argument in R. Let I_W = (PF_q) O and I_H = (H_j) O modulo J0. Items 1 and 2 give [H_j] = sum_k Lm[k, j] [PF_(sel k)] in
 I_W / m I_W, so I_H lies in I_W modulo J0. Item 4 gives I_W = (PF_(sel k)) + m I_W modulo J0. Since Lm is invertible
 (the inverse transpose of the retained G), each PF_(sel k) lies in I_H + m I_W modulo J0, so I_W = I_H + m I_W, and
 Nakayama's lemma gives I_H = I_W in O modulo J0. Both frames are computed from the same C in the same coordinates s,
-so the chart identification is the identity on O and the map it induces on the generator classes is the matrix Lm.
+so Lm is a coefficient matrix between the two generator lists on the weight slice (the matrix, once independence is
+certified). Its reading as the map that the change from the header slice to the weight slice induces is the
+local-product step of A5-598 and stays conditional on it.
 
 Three obligations remain outside this certificate:
 
 - **Independence.** That the 17 spanning classes are linearly independent in I_W / m I_W, which makes Lm the unique
-  matrix of the map, rests on Singular's standard bases in the producer (`generators 17` of the map log).
+  matrix, rests on Singular's standard bases in the producer (`generators 17` of the map log). The reviewers proposed
+  two certificates: dual functionals on a truncation in s2 (the red team measured rank 17 of 17 at order 3 in 0.06 s),
+  and a rank certificate on the normal-form monomials with exported lifts; grok objected that s2 has weight 0, so the
+  truncation in s2 needs its own argument.
 - **Germ.** That J0 is the germ of the Iso closure at the basepoint is the input of A5-727 and is not rechecked here.
 - **Local product.** That the header slice and the weight slice are two slices of one germ, related by the
   G_2(C) x C^* action, is the geometric step of A5-598: equivariance and transversality, then the inverse-function
   step. It is a separate obligation, not a matrix test.
 
-The Pfaffian identity Pf_4(Schur) = Pf(B)^3 Pf_10(T) that the frame construction uses is
-`Matrix.schur_pfaffian_six` in gororoba-math `lean/GororobaMath/LinearAlgebra/PfaffianBlock.lean`, over a domain
-with 2 nonzero, which covers the localized ring here.
+The two Schur forms rest on two Lean identities in gororoba-math `lean/GororobaMath/LinearAlgebra/PfaffianBlock.lean`:
+`Matrix.schur_pfaffian_six` (Pf_4(det(B) D + X^T adj(B) X) = Pf(B)^3 Pf_10(T)) for W, and `Matrix.schur_cleared_of_mul`
+for N_H = Pf(B_H) D_H + X_H^T A_H X_H, whose 4-Pfaffians equal Pf(B_H) Pf_10(T_H) (the red team's computation on q_1);
+the checker verifies the hypothesis B_H A_H = Pf(B_H) I of the second.
 
 ## Files
 

@@ -332,6 +332,9 @@ for(a=1;a<=nJ;a++){ write(uo,"JG "+string(a)+" "+string(JG[a])); }
 write(uo,"U0 "+string(u0));
 write(uo,"W "+string(w));
 for(a=1;a<=nJ;a++){ for(k=1;k<=ncols(J0);k++){ if(Cw[k,a]!=0){ write(uo,"CW "+string(a)+" "+string(k)+" "+string(Cw[k,a])); } } }
+matrix Cj=lift(JG,J0);
+print("RESULT germ_reverse_residual "+string(size(ideal(matrix(JG)*Cj-matrix(J0)))));
+for(k=1;k<=ncols(J0);k++){ for(a=1;a<=nJ;a++){ if(Cj[a,k]!=0){ write(uo,"CJ "+string(k)+" "+string(a)+" "+string(Cj[a,k])); } } }
 close(uo);
 int jc; poly Dj; matrix Cf; int bad=0; link out; int t0=timer;
 for(jc=1;jc<=ncols(HR);jc++){
