@@ -1,8 +1,10 @@
 {
  "hypothesis_H_agy_survives": true,
- "hypothesis_H_codex_survives": true,
+ "hypothesis_H_codex_holds_on_complex_families_as_worded": false,
+ "hypothesis_H_codex_holds_on_real_families": true,
  "pass": true,
- "script_sha256": "621abed4ca2af32cb5cb03550adb31a38175818c38a1dd7d721127c38034b837",
+ "post_hoc_conjugate_factor_reading_supported": true,
+ "script_sha256": "b5d4d9d1cc34422920ca10965e3a13a2cf7c83d0ebc76b0c01fa3dfe6169c4dd",
  "test_A": {
   "exhaustive": {
    "P_A4_every_pair": true,
