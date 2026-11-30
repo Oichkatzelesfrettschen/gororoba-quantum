@@ -1,0 +1,18 @@
+RESULT header_adjugate_identity 1
+RESULT weight_pivot_square 1
+RESULT weight_pivot_on_axis 1
+RESULT pivot_units_at_origin 1 1
+RESULT axis_unit 64*s2^6+(-128*i)*s2^5-192*s2^4+(256*i)*s2^3+192*s2^2+(-128*i)*s2-64
+RESULT germ_before 6 2 4
+RESULT component 6 2 1
+RESULT germ_after 5 14 5
+RESULT germ_inhomogeneous 0
+RESULT pfaffian_nonzero 84
+RESULT pfaffian_max_weight 8
+RESULT pfaffian_inhomogeneous
+RESULT generators 17
+RESULT selected 12,15,18,27,30,33,49,51,52,54,55,84,109,123,124,125,126
+RESULT generator_weights 5,4,5,6,5,6,3,4,4,5,5,3,6,3,3,4,5
+RESULT header_max_weight 15 8
+RESULT header_high_weight_outside 0
+RESULT done 1

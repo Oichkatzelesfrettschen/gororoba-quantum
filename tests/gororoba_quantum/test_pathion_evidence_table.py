@@ -339,6 +339,28 @@ def test_row_builder_rejects_unknown_columns_and_a_missing_ideal() -> None:
     _check(row["status"] == "undefined" and row["measured"] is None, "a non-finite reading is undefined")
 
 
+def test_ideal_drops_the_float_residue_of_the_numeric_stack() -> None:
+    # Two hosts computed these ideals of one retained run; the table must write one value for each pair.
+    pairs = ((0.6545084971874731, 0.6545084971874734), (3.216497550467365e-32, 5.683955642650559e-32))
+    for first, second in pairs:
+        a = pet.make_row(run_dir="x", observable="level", ideal=first, measured=0.5)["ideal"]
+        b = pet.make_row(run_dir="x", observable="level", ideal=second, measured=0.5)["ideal"]
+        _check(a == b, f"ideals {first} and {second} write {a} and {b}")
+    zero = pet.make_row(run_dir="x", observable="level", ideal=-1e-40, measured=0.5)["ideal"]
+    _check(repr(zero) == "0.0", f"a negative residue writes {zero!r}")
+
+
+def test_table_runs_name_only_groups_with_a_table_family() -> None:
+    _check(pet.is_table_run(["pathion_kernel_map"]) and pet.is_table_run(["pathion_coset_map"]), "table families")
+    for groups in (
+        ["pathion_wide_coset_d32"],
+        ["pathion_kernel_map", "pathion_complex_kernel_map"],
+        ["pathion_kernel_map", "pathion_coset_map"],
+        [],
+    ):
+        _check(not pet.is_table_run(groups), f"{groups} is not one group of a table family")
+
+
 def test_ledger_citation_matches_the_run_directory_and_its_files() -> None:
     ledger = [
         {"id": "A5-1", "evidence": "results/live/RUN/collect.json;docs/x.md"},

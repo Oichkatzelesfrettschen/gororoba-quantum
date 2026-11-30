@@ -95,17 +95,6 @@ def test_missing_archive_and_malformed_pointer_raise(tmp_path: Path) -> None:
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Retained dry runs whose pointed-at archive bytes were lost before the store was checked: the worktrees that held
-# results/live/archives/<sha256>.qpy were removed after their pull requests merged, and no other copy carries that
-# digest. Each run keeps its record; its circuits cannot be decoded. An entry leaves this table when its bytes return
-# (gororoba-quantum issue 1095).
-LOST_ARCHIVES = {
-    "results/live/2026-11-29T063605.864320Z": "3efd3d6ffebefdfa",
-    "results/live/2026-11-29T063700.931743Z": "fea4ca47985a17ad",
-    "results/live/2026-11-29T063741.120047Z": "25e9acbbdb4a877c",
-    "results/live/2026-11-29T183039.871579Z": "8211e8f59be32941",
-}
-
 
 def _tracked_pointers() -> list[Path]:
     import subprocess
@@ -127,16 +116,6 @@ def test_every_retained_pointer_resolves_to_its_archive() -> None:
     unresolved = []
     for pointer in pointers:
         run_dir = pointer.parent
-        relative = run_dir.relative_to(ROOT).as_posix()
-        if relative in LOST_ARCHIVES:
-            digest = run_archive.pointer_digest(run_dir) or ""
-            _require(
-                digest.startswith(LOST_ARCHIVES[relative]), f"{relative}: the lost digest differs from its pointer"
-            )
-            _require(
-                not run_archive.has_archive(run_dir), f"{relative}: its archive returned; remove it from LOST_ARCHIVES"
-            )
-            continue
         try:
             run_archive.read_archive(run_dir, expected_sha256=run_archive.pointer_digest(run_dir))
         except run_archive.ArchiveError as error:
@@ -146,4 +125,3 @@ def test_every_retained_pointer_resolves_to_its_archive() -> None:
         f"{len(unresolved)} retained pointers resolve to no archive; commit results/live/archives/<sha256>.qpy "
         f"beside each dry run that keeps a pointer: {unresolved[:3]}",
     )
-    _require(all((ROOT / name).is_dir() for name in LOST_ARCHIVES), "every lost-archive entry names a retained run")
