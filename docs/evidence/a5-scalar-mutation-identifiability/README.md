@@ -63,7 +63,7 @@ any precision separates A_5 from its mutations. The observables that separate th
 - the ordinary-pair amplitude of J_t (eigenvalue +-i t against the exceptional +-i). In the analysis's two-qubit
   selector circuit the selector Z expectation is (1 - r^2)/(1 + r^2) with r = t/q, which moves at first order in
   r - 1 (hypothesis until a circuit is compiled); the normalized contrast of the squared singular values (1 - r)^2
-  and (1 + r)^2 of one ordinary block, -2r/(1 + r^2), which is also the analysis's selector X law, is stationary at
+  and (1 + r)^2 of one ordinary block, -2r/(1 + r^2), which is the analysis's selector X law 2 eta r/(1 + r^2) at eta = -1, is stationary at
   r = 1, so the readout must weight the squared moduli 1 and r^2;
 - the non-pure witness x_q, whose nullity [q^2 = 1] + 15 [q^2 = t^2] is 16 at q^2 = t^2 = 1 and 1 at q^2 = 1 != t^2, so
   an encoding keeps the exceptional and ordinary blocks apart with their multiplicities 1 and 15;
