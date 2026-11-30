@@ -4,7 +4,7 @@ Read first: WORKSPACE/AGENTS.md, then the sections "Comments, commits and pull-r
 
 Role: reviewer. Audit correctness of the code, records and claims; rank defects by consequence.
 
-Material: worktree WORKTREE, branch a5-slice-map-sign-parity; read the change with `git diff origin/main...HEAD`. Key files: docs/evidence/a5-exceptional-fibers/working/runs/slice-map-sign-parity/ (predictions.md, slice_map_sign_parity.py, result.json, README.md), the four input records docs/evidence/a5-exceptional-fibers/working/runs/{e8,x,w8,iso}-induced-slice-map/induced-*.json with their READMEs, ledger row A5-732 in docs/evidence/a5-exceptional-fibers/ledger.tsv, the status-note results row, ci/gates.json entries core-a5-slice-map-sign-parity*.
+Material: worktree WORKTREE, branch a5-slice-map-sign-parity; read the change with `git diff origin/main...HEAD`. Key files: docs/evidence/a5-exceptional-fibers/working/runs/slice-map-sign-parity/ (predictions.md, slice_map_sign_parity.py, result.json, README.md), the four input records docs/evidence/a5-exceptional-fibers/working/runs/{e8,x,w8,iso}-induced-slice-map/induced-*.json with their READMEs, ledger row A5-729 in docs/evidence/a5-exceptional-fibers/ledger.tsv, the status-note results row, ci/gates.json entries core-a5-slice-map-sign-parity*.
 
 ## Claims under review (each is a claim, not a fact; justify or falsify it)
 

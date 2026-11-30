@@ -1,7 +1,7 @@
 # Review of the sign-parity law of the induced slice maps
 
 The change adds [the sign-parity run](../../../evidence/a5-exceptional-fibers/working/runs/slice-map-sign-parity/README.md),
-ledger row A5-732, a status-note result row, two map rows of the evidence README and two gates (pull request 1110).
+ledger row A5-732 (A5-729 while reviewed; the briefs keep that number, and main took it for another row before the merge), a status-note result row, two map rows of the evidence README and two gates (pull request 1110).
 
 The owner selected `codex` on gpt-daybreak-blue-latest at high effort and `grok` as reviewers and `agy` on
 gemini-4-neon-high as red-teamer. All three read head ee69b0d1c on the briefs [brief-review.md](brief-review.md) and
