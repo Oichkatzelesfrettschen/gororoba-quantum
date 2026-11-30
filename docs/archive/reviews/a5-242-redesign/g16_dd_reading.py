@@ -6,17 +6,23 @@ nullity-4 operand of ledger row A5-242. For each replica the Walsh coefficients 
 divided by those of the ideal sign vector (docs/evidence/pathion-kernel-map/nhat-bias/nhat_spectral.py) and G16 is
 the character-16 contraction minus the character-0 contraction. The reading is post hoc and exploratory.
 
-Usage: "$PYTHON" g16_dd_reading.py  (from the repository root; prints JSON)
+The arms of PR 1088 compiled under separate transpiler seeds (266, 268, 270), so a replica of one arm has no identity
+in another; the arms are compared as independent samples (Welch). A visibility floor of 0.05 shows how much a near-dead
+replica moves each mean.
+
+Usage: "$PYTHON" -B docs/archive/reviews/a5-242-redesign/g16_dd_reading.py (--out FILE | --check FILE)
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import sys
 from pathlib import Path
 
 import numpy as np
+from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
@@ -35,6 +41,7 @@ RUNS = {
     "dd_xx_twirl": "results/live/2026-11-30T014308.566921Z",
 }
 UNIT = "ckmap_e1pe26"
+VISIBILITY_FLOOR = 0.05
 
 
 def walsh(n: int) -> np.ndarray:
@@ -62,8 +69,12 @@ def replica_gaps(run: str, h: np.ndarray, ideal_c: np.ndarray) -> tuple[np.ndarr
 
 def with_replicas(values: np.ndarray, visibility: list[float]) -> dict[str, object]:
     loo = [float(np.delete(values, j).mean()) for j in range(len(values))]
+    kept = values[np.abs(np.asarray(visibility)) >= VISIBILITY_FLOOR]
     return {
         **summary(values),
+        "t_against_zero": round(float(stats.ttest_1samp(values, 0.0).statistic), 4),
+        "mean_above_visibility_floor": round(float(kept.mean()), 6),
+        "replicas_above_visibility_floor": len(kept),
         "replicas": [round(float(v), 6) for v in values],
         "visibility": [round(v, 4) for v in visibility],
         "leave_one_out_range": [round(min(loo), 6), round(max(loo), 6)],
@@ -71,6 +82,11 @@ def with_replicas(values: np.ndarray, visibility: list[float]) -> dict[str, obje
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--out", type=Path)
+    group.add_argument("--check", type=Path)
+    args = parser.parse_args()
     ideal = {m.name: np.asarray(m.ideal, dtype=float) for m in pck.pathion_complex_kernel_map_group().members}
     sign = np.sign(pkm.output_contrast(ideal[f"{UNIT}_plus"], ideal[f"{UNIT}_minus"]))
     n = len(sign)
@@ -83,11 +99,22 @@ def main() -> int:
         report[arm] = with_replicas(values, visibility)
         if arm in RUNS:
             gaps[arm] = values
-    paired = {}
+    welch = {}
     for arm in ("dd_xx", "dd_xx_twirl"):
-        diff = gaps[arm] - gaps["baseline"]
-        paired[arm] = {**summary(diff), "t": round(float(diff.mean() / (diff.std(ddof=1) / math.sqrt(len(diff)))), 3)}
-    print(json.dumps({"unit": UNIT, "g16": report, "paired_minus_baseline": paired}, indent=2))
+        test = stats.ttest_ind(gaps[arm], gaps["baseline"], equal_var=False)
+        welch[arm] = {
+            "difference": round(float(gaps[arm].mean() - gaps["baseline"].mean()), 6),
+            "t": round(float(test.statistic), 4),
+            "p": round(float(test.pvalue), 4),
+        }
+    text = json.dumps({"unit": UNIT, "g16": report, "welch_against_baseline": welch}, indent=2, sort_keys=True) + "\n"
+    if args.out:
+        args.out.write_text(text, encoding="utf-8")
+        return 0
+    if args.check.read_text(encoding="utf-8") != text:
+        print("g16_dd_reading: the record differs from a fresh computation", file=sys.stderr)
+        return 1
+    print("g16_dd_reading: the record matches")
     return 0
 
 

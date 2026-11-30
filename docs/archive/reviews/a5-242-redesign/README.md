@@ -19,38 +19,40 @@ collects.
 | 1 | The kingston run leaves A5-242 unresolved, not refuted | holds (5 of 5) | no preregistered rejection: the smallest nominal p is 0.037 against a Holm threshold of 0.003125; neither falsifier fires (design doc `pathion-kernel-map-orientation-merged.md`, "Findings") |
 | 2 | A two-job rerun of the merged design resolves the retained effect | refuted (5 of 5) | at the measured region scatter (G16 0.147 and 0.125) two independent jobs reach about 0.5 power on e1 + e18, and correlated regions add nothing (codex C1: 0.817, 0.535, 0.536, 0.238 for the four tests; glm and agy agree within rounding) |
 | 3 | A5-242 is a device question, so IBM is admissible | holds (5 of 5) | A5-606 (proved) leaves the bit-4 difference without algebraic content; AGENTS.md admits a device question, and admission grants no submit authority |
-| 4 | The decay is identifiable at 92 to 102 routed CZ | split | visibility survives (0.32 to 0.47 on ten regions), but the Walsh-gap estimator's scatter hides the effect; a matched-schedule direct probe is the identifiability test |
+| 4 | The decay is identifiable at 92 to 102 routed CZ | qualified failure (agy falsified as implemented, codex partly falsified, grok rate unidentified, deepseek weakened, glm split); a direct probe is untested | visibility survives (0.32 to 0.47 on ten regions), but the Walsh-gap estimator's scatter hides the effect; a matched-schedule direct probe is the identifiability test |
 
-## The finding of the round (verified)
+## A reproduced observation (post hoc)
 
-agy found a zero-QPU reading that no record states. [g16_dd_reading.py](g16_dd_reading.py) reproduces it exactly and
-extends it to the earlier runs of the same circuit ([g16_dd_reading.json](g16_dd_reading.json)). The unit is the real twin
-`ckmap_e1pe26` of the six-qubit complex map. It is A5-242's nullity-4 operand, but on a different compiled circuit from the
-merged A5-242 units: 149 against 99 routed CZ on its PUBs.
+agy found a zero-QPU reading that no record states. [g16_dd_reading.py](g16_dd_reading.py) reproduces its means and extends
+it to the earlier runs of the same circuit. It writes [g16_dd_reading.json](g16_dd_reading.json), and gate
+`core-a5-242-g16-dd-reading` replays it with `--check`. The unit is the real twin `ckmap_e1pe26` of the six-qubit complex
+map, A5-242's nullity-4 operand, on a different compiled circuit from the merged A5-242 units. Every row below is a separate
+compile.
 
-| Run | G16 = lambda_16 - lambda_0, mean +- se | Leave-one-out range |
-|---|---|---|
-| PR 1077, ibm_fez, no DD (7 replicas) | -0.126 +- 0.028 | -0.139 to -0.105 |
-| PR 1077, ibm_kingston, no DD (10) | -0.125 +- 0.079 | -0.159 to -0.063 |
-| PR 1077, ibm_marrakesh, no DD (8) | -0.020 +- 0.014 | -0.026 to -0.011 |
-| PR 1088, ibm_kingston baseline (8, one placement) | -0.165 +- 0.051 | -0.190 to -0.136 |
-| PR 1088, XX decoupling | +0.004 +- 0.021; paired +0.169, t 3.48 on 7 dof | -0.004 to +0.024 |
-| PR 1088, XX decoupling and twirling | -0.012 +- 0.010; paired +0.153, t 3.07 | -0.017 to -0.005 |
+| Run | CZ per replica | G16 mean +- se | t against 0 | Mean with \|V\| >= 0.05 (replicas) |
+|---|---|---|---|---|
+| PR 1077, ibm_fez, no DD | 149 | -0.126 +- 0.028 | -4.53 | -0.137 (6 of 7) |
+| PR 1077, ibm_kingston, no DD | 155 | -0.125 +- 0.079 | -1.59 | -0.063 (9 of 10) |
+| PR 1077, ibm_marrakesh, no DD | 155 | -0.020 +- 0.014 | -1.51 | -0.026 (7 of 8) |
+| PR 1088, ibm_kingston baseline, seed 266 | 149 | -0.165 +- 0.051 | -3.24 | -0.165 (8 of 8) |
+| PR 1088, XX decoupling, seed 268 | 157, other partner order | +0.004 +- 0.021 | +0.18 | +0.004 |
+| PR 1088, XX decoupling and twirling, seed 270 | 149, baseline partner order | -0.012 +- 0.010 | -1.16 | -0.012 |
 
-The DD-free gap recurs on fez and on two kingston runs at the retained fez size of -0.155. It is small on marrakesh, and the
-merged run read -0.049 on its 11 regions. In the single A/B, decoupling removes it. One baseline replica has visibility near
-zero (-0.06), and dropping any one replica moves the baseline mean by at most 0.03 (leave-one-out). The paired standard
-deviation (0.137) equals the baseline scatter, so the collapse test asks mostly whether the baseline mean is nonzero.
+The arms carry no cross-job replica identity, so they are compared as independent samples. Against the baseline, the XX arm
+differs by +0.169 (Welch t 3.05, p 0.013) and the twirled arm by +0.153 (t 2.95, p 0.020). The three PR 1088 arms share
+one placement (the same eight physical-qubit tuples).
 
-Hypothesis, worded to the evidence: on this circuit the bit-4 gap is refocusable by XX decoupling, and its size depends on
-the device. XX decoupling also refocuses quasi-static dephasing, so the reading does not separate a coherent phase from
-slow dephasing, and it holds against an operand-dependent decay over the idle windows only. Four limits bound it:
+The six runs support an observational statement. On two 149-CZ compiles, one on fez and one on kingston, the DD-free gap
+sits near -0.13 to -0.16. The kingston PR 1077 compile (155 CZ) reaches -0.125 only through a replica of visibility 0.003.
+Marrakesh does not reject zero. On one kingston placement, the arm that keeps the baseline's CZ partner order, depth,
+duration and qubit map while adding XX decoupling and twirling reads -0.012. Its decoupling is 3.83 times denser than the XX
+arm on these PUBs (6,240 against 1,628 delay-adjacent X gates). A separately compiled XX arm reads +0.004.
 
-- It is post hoc and on one operand. e1 + e18 did not run in that case.
-- The decoupling arm compiled under its own seed. The twirled arm keeps the baseline's CZ partner order, but it combines
-  twirling with 4.16 times denser decoupling (CASE-approval.md, "Correction").
-- The two tests are not corrected for multiplicity.
-- The circuits differ from the merged A5-242 units.
+The runs do not isolate the cause. Decoupling, twirling, compilation, placement and device move together, so neither
+"XX decoupling removes it" nor "it depends on the device" follows (codex and grok review of this PR). The hypothesis carried
+forward is that the gap is an idle-window effect of the 149-CZ compile that the matched decoupled-and-twirled arm removes.
+The settling check is one frozen ISA with four arms (baseline, XX only, twirl only, both) under one calibration. The
+zero-QPU noise sweep below decides first whether static ZZ or slow dephasing on the bit-4 wire can move G16 by 0.15.
 
 ## Design candidates
 
@@ -76,9 +78,10 @@ qubit, and agy recommends closing at unresolved with this finding filed, or else
   `docs/state/research_state.json` lists `ibm-kingston-a5-242-orientation-merged`. Confirmed: the registry holds the entry and
   no claim cites it.
 
-- codex and grok disagree on which scatter the merged power table used. `power.json` (orientation-bit) holds both: for
-  e1 + e18 the per-replica G16 sd is 0.0808 and the pair-difference sd is 0.0818, and the design doc's "0.082" is the
-  latter. The two differ by about 1 percent and move no power figure.
+- The merged power table's 0.926 and 0.644 come from `sd_per_replica` (0.0906 and 0.0808 in orientation-bit
+  `power.json`), not the pair-difference sd (0.0835 and 0.0818) that the merged design doc names. Recomputed with
+  `power_at` at 11 regions, the pair-difference column gives 0.965 and 0.630 (grok review of this PR). The measured region
+  scatters 0.147 and 0.125 exceed both columns.
 
 The rows above are the ones whose sources were opened here: the merged design doc, power.json, the research-state
 registry, the three PR 1088 collects and the three PR 1077 collects. Every other citation in the reports stays the
@@ -95,9 +98,9 @@ reviewer's.
 | all | admission minima above the reachable packing | MIN_REGIONS 14 against exact maxima 11, 13, 13; the parent check still ships 14 | compute the packing bound on the live exclusion set first | corrected in the merged check only |
 | glm, codex | readings formed after the data and priced as full effect | A5-242 itself; operands chosen as the largest gaps | a half-effect power line, with the selection named | practice only |
 | glm | a ratio estimator near zero visibility | N_hat bias rows of PATHION_KERNEL_MAP_FINDINGS.md | a per-replica visibility floor and pooled beside replica-mean readings | per case |
-| glm | a rule that counts forced identities | coset rule 2: 10 of 32 blocks read 4 regardless of the device | a census of forced blocks before the run | corrected in records |
-| all | floors and bands chosen after the run | merged floors (sensitivity retained: no verdict changed) | the floor producer and its inputs named in the case | no |
-| glm, Garnet replication | a shared null correlating subtracted estimates | A5-669 and its replication (s808 null 0.016, then -0.048) | an independent null per difference, or a preregistered covariance | no |
+| glm | a rule that counts forced identities | coset rule 2: 10 of 32 blocks read 4 regardless of the device | a census of forced blocks before the run | partial: the mutation rule and gate core-nhat-bias-loader-agreement carry the self-test; no pre-run census |
+| all | floors and bands chosen after the run | merged floors (sensitivity retained: no verdict changed) | the floor producer and its inputs named in the case | rule exists (algebra_circuit_rules.md binds the decision prediction into the approved case); the merged case broke it; no gate |
+| glm, Garnet replication | a shared null correlating subtracted estimates | A5-669 (ledger row: one s808 null, ratio 0.016) and its replication in PR 1112 (results/iqm/runs/2026-11-30T212019Z-garnet-a5-complex-kernel-garnet-replicate-kernel, null ratio -0.048) | an independent null per difference, or a preregistered covariance | no |
 | glm | a model-predicted field read as data | the Ascella mechanism retraction | a class label (measured, model, derived) on every record field | no |
 | codex, deepseek | the +, -, -, + order and the null arm waived for a PUB cap | parent case (orientation-bit.md) | the rule in algebra_circuit_rules.md is binding; a cap waiver needs the owner | rule exists, waived |
 | codex, grok | a coverage claim the table does not meet | evidence_pivots.md drops the merged, Gram and complex-map runs | a coverage invariant in the table gate | no |
@@ -114,7 +117,7 @@ The Advisor reviewed the reconciliation last. Its points, each with the action t
   table, codex's common carrier and glm's injection check.
 - PR 1105 (twirl targets, draft) and the PR 1100 session build the same DD and twirl arm machinery, so any `live_run.py`
   change waits on them.
-- The hypothesis is worded as "refocusable by DD", above.
+- The hypothesis is narrowed to an observation, above, after the codex and grok review of this PR.
 - The two `isa.qpy` defects of agy remain unchecked. So do the stale "Open" note of `orientation-merged.md` and
   hardware-controls G5, which still says no retained run used twirling.
 

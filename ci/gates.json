@@ -6174,7 +6174,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -O -W error docs/evidence/a5-kernel-bundles-residuals/nullity4_kernel_gauss.py --self-test",
       "name": "core-nullity4-kernel-gauss-self-test",
-      "seconds": 20.40
+      "seconds": 20.4
     },
     {
       "suite": "core",
@@ -7562,6 +7562,17 @@
       "seconds": 30,
       "replays": [
         "docs/evidence/quandela/belenos_offline_mitigation.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/archive/reviews/a5-242-redesign/g16_dd_reading.py --check docs/archive/reviews/a5-242-redesign/g16_dd_reading.json",
+      "name": "core-a5-242-g16-dd-reading",
+      "seconds": 0.9,
+      "workers": 1,
+      "replays": [
+        "docs/archive/reviews/a5-242-redesign/g16_dd_reading.json"
       ]
     }
   ],
