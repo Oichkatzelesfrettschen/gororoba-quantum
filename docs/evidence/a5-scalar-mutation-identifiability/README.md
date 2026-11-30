@@ -72,7 +72,7 @@ any precision separates A_5 from its mutations. The observables that separate th
 - the basis associator (t^2 - 1) e_2, which compares two multiplication paths;
 - the Gram quadratic form u -> Tr((L_u)^T L_u) on the pure subspace, (2 + 30 t^2) I_31 for every B_t; anisotropy
   excludes the scalar family (the twist Q gives 32, 31.04 and 32.96). Among the definite twists isotropy forces
-  membership, and two fourth moments of a single unit pair separate a twist from every B_t
+  membership, and the Gram coefficients of one pair of units separate every non-scalar definite twist from every B_t
   ([twist-moment record](../a5-twist-moments/README.md), A5-729 and A5-730).
 
 A first campaign, as the analysis proposes it, takes t in {1/2, 1, 2} as the comparison family, t = -1 and t = 0 as
