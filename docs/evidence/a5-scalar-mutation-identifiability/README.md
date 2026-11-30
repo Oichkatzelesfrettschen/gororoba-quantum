@@ -96,7 +96,9 @@ equality. Before any case is written, the preregistration names:
 7. the expected seconds and credits.
 
 The campaign is a proposal only. No hardware job follows from it without a written case and the owner's approval
-([AGENTS.md](../../../AGENTS.md#hardware-services)).
+([AGENTS.md](../../../AGENTS.md#hardware-services)). The [label-swap record](../a5-mutation-label-swap/README.md)
+checks a follow-up to this design: the label swap cancels gains and leaves additive offsets, a dark-selector arm is the
+one requirement this list lacks, and the pair-A twins ran on different ordered schedules on two of the three devices.
 
 ## Replay
 
