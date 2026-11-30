@@ -228,9 +228,11 @@ def compute() -> dict[str, Any]:
         "schema": "cd-derivations-jordan-v1",
         "prime": PRIME,
         "derivation_dimension_mod_p": dict(
-            zip((str(d) for d in DER_DIMS), parallel.ordered_map(derivation_dimension, list(DER_DIMS)), strict=True)
+            zip((str(d) for d in DER_DIMS), parallel.ordered_map(derivation_dimension, list(DER_DIMS), min_items=1), strict=True)
         ),
-        "derivation_lower_bound_extension_rank": {str(d): extension_rank(d) for d in (16, 32)},
+        "derivation_lower_bound_extension_rank": dict(
+            zip(("16", "32"), parallel.ordered_map(extension_rank, [16, 32], min_items=1), strict=True)
+        ),
         "jordan_identity_H3": {str(d): jordan_census(d) for d in JORDAN_DIMS},
         "anticommutator_census": {str(d): anticommutator_census(d) for d in ANTICOMM_DIMS},
     }
