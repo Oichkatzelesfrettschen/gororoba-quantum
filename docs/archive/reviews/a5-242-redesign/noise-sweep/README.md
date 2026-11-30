@@ -33,21 +33,74 @@ law unchanged (max dP 2.4e-16).
 | C | T_phi 100 us | -0.008 | -0.008 | -0.008 |
 | C | T_phi 50 us | -0.015 | -0.015 | -0.015 |
 
-No single bit-4 mechanism reaches the measured -0.126 to -0.165 in the swept range. B tops out at -0.047, and XX removes it.
-C reaches -0.064 only at T_phi 10 us, and XX leaves it in place. A has the wrong sign at every strength from 5 to 200 kHz,
-and XX halves it. The marrakesh reading of -0.020 fits B at sigma 48 kHz or C at T_phi 37 us.
+## Superseded reading
 
-Within this model, the gap is not a property of the bit-4 wire's idle noise alone. It needs a mechanism on other wires or on
-the readout. The parent's prediction held for B and failed for A. The fresh-compile context run (fragment [0, 1, 2, 3, 4, 16],
-transpiler seed 64202) is confounded by qubit placement and is not retained.
+The first conclusion of this record was "no single bit-4 mechanism reproduces the gap; static ZZ has the wrong sign". The agy
+Neon high red team of 2026-11-30 refutes the reasoning behind it, and the extended sweep below confirms that.
 
-[out_retained/result.json](out_retained/result.json) holds the sweep (sha256 `bc3b0e6df9ee4cfe150232bad1e1f55903350de2cca5cf3024de447a90e23ba6`). The producer scripts
-stay on ALIENWARE in `~/scratch/qpu80-sweep/`:
+- **Carrier:** logical bit 4 does not stay on the measured wire q4 (physical 117). In replica 0 it starts on local wire q2,
+  takes the orientation phase on q5, and reaches q4 late in SELECT. The first sweep's noise sat on the wrong wire for most of
+  the schedule.
+- **Static ZZ arm:** it was gated on q4's idle windows only, and it applied twice the physical Hamiltonian. With
+  physical scheduling the sign is negative.
+
+The table above stays as the record of what that sweep computed. Its static-ZZ rows are not evidence about the device.
+
+## Extended sweep (second Sonnet worker, ALIENWARE, exact density matrices)
+
+It used the same retained ISA and estimator, and its controls hold:
+
+- noiseless G16 is 0 to 1e-15;
+- restricting the new code to wire 4 reproduces the first sweep's +0.0873 to 4e-15;
+- the readout map matches an explicit 64 x 64 matrix to 1e-17.
+
+[out_wires/result.json](out_wires/result.json) holds the per-wire and per-edge runs, and [out_extend/result.json](out_extend/result.json)
+holds the four new families.
+
+| Mechanism | G16, no DD | G16, XX on all qubits |
+|---|---|---|
+| quasi-static detuning on wire q1, sigma 20 kHz (12.16 us idle) | -0.217 | within 0.001 of 0 |
+| detuning on q3, 20 kHz (10.22 us idle) | -0.191 | within 0.001 of 0 |
+| detuning on q4, 20 kHz (6.13 us idle) | -0.004 | within 0.001 of 0 |
+| static ZZ on edge (0, 3), +-20 kHz, both idle | -0.149, -0.145 | within 0.001 of 0 |
+| static ZZ on every edge, +50 kHz | -0.196 | -0.024 |
+| readout asymmetry on bit 4, P(0\|1) - P(1\|0) = 0.03 | -0.117 | -0.117 |
+| T1 from the run's calibration, and halved | +0.008 | -0.003 to -0.006 |
+| sx over-rotation, +-2 percent | positive, at most 0.056 | |
+| CZ conditional phase, +-0.05 rad | -0.851, -1.101 | unchanged |
+
+agy's independent code gives -0.217, -0.191 and -0.004 for the three detuning rows. Agreement of two implementations on one
+schedule is computed evidence, not a device measurement. The parent's message to the worker named agy's values, so the
+worker knew the targets.
+
+What the calibration recorded with the run allows (`record.json` `placed_qubit_calibration`, calibration 2026-11-29T17:16 PST):
+
+- Readout asymmetry on the bit-4 qubits reads 0 to 0.0146, short of the 0.031 to 0.043 the gap needs.
+- T1 is too long to matter.
+- sx error excludes the 7.4 percent over-rotation that sx would need.
+- CZ error does not exclude a conditional phase of 0.015 rad, which would reach the gap but survives XX decoupling.
+- The repository holds no Heron ZZ value.
+
+A fit of the eight hardware Walsh characters, after one global scale, cannot separate q1 detuning, q3 detuning and edge
+(0, 3) ZZ near 25 kHz (chi-square 2.6 to 2.8 on 8 characters, against 12.6 for the ideal).
+
+## Status
+
+Hypothesis (agy's rank 1, unrefuted by both sweeps): the gap is coherent phase built up over several long idle windows on the
+wires q1 and q3 and the edge (0, 3) of the 149-CZ compile. Those wires idle twice as long as bit 4's own wire, and XX
+decoupling refocuses the phase.
+
+Several mechanisms reach the measured size at some strength, so the model needs a test on data it was not fitted to. agy names
+the test, at no QPU cost:
+
+- fit one per-region set of wire detunings and edge ZZ on e1 + e26;
+- predict the complex twins (which mirror the sign), e1 + e3 and the 155-CZ compiles;
+- then rerun it on the merged A5-242 ISA.
+
+The producer scripts stay on ALIENWARE in `~/scratch/qpu80-sweep/` by sha256 until they are rewritten to the producer rules:
 
 - `qpu80_retained.py` 878adad70731ba4c70f85da4e1a06c1d0d7754a5ce9ed41c53e66797ff50f496
 - `qpu80_core.py` 93352742e80e53ce615b988de276e665ef11a217ab9a09a95d4b072ad1d875a4
 - `qpu80_lib.py` 91cae867f8d05940c9671e4adcc3321365503717531ee1864830d17efca4c595
-
-They carry absolute paths, a transpiler seed outside the seed ledger, a `multiprocessing` pool in place of `parallel.py`, and
-lint and type findings. They enter the repository only after a rewrite to its producer rules (`--out`, `--check`,
-`parallel.py`, no seed for the retained-compile path), which is open under pool row QPU-138.
+- `qpu80_extend.py` ca24d2bd4b32fc13f6beef3d467afd0fbf4dde9969f8def25598c42ebfcc1209
+- `qpu80_wires.py` 9aea5afed89f3fcab91f8f69d06891b3116dfd9352092ee86e0d95c4cd6311d7
