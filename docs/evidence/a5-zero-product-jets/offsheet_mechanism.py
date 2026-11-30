@@ -237,7 +237,7 @@ def to_poly(c0: Fraction, c1: Fraction) -> Any:
 
 
 def pencil(fam: Family, t0: Fraction, role: int) -> tuple[zpj.Mat, zpj.Mat]:
-    """M0, M1 with dmu = M0 + t M1: P(t) = x + t x~ against Q(t0) (role 0), or P(t0) against Q(t) = y + t y~ (role 1)."""
+    """M0, M1 with dmu = M0 + t M1: P(t) = x + t x~ against Q(t0) (role 0), or P(t0) against Q(t) (role 1)."""
     x, xt, _, y, yt, _ = fam
     zero: zpj.Vec = [0] * DIM
     if role == 0:
