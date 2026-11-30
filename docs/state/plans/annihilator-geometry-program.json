@@ -46,6 +46,22 @@
             }
           ],
           "scope_sha256": "1770915b18d74805915c0030099b474d868b0d846c3c64035f4e81bfe1f285eb"
+        },
+        {
+          "scope_sha256": "1770915b18d74805915c0030099b474d868b0d846c3c64035f4e81bfe1f285eb",
+          "result": "Ideal tests cover signs through A6 and both bracketings through A3. A missing-swap mutation changes the octonion output.",
+          "evidence": [
+            {
+              "ref": "tests/gororoba_quantum/test_coherent_algebra_probes.py",
+              "sha256": "a5eeb9bc5aa53836ca1d26f8148f0f6732c652427ae9bbbe82dd1024d42ecda0"
+            },
+            {
+              "ref": "gororoba_quantum/coherent_cd_sign.py",
+              "sha256": "5b6c38ea3cb98daa9bf2d329b4322e3baefe9b4e86781b0d73b047bb0ce558e4"
+            }
+          ],
+          "revision": "d87bab95a96b02cd762e05c0f7d520b2f8d69ae6",
+          "observed_at": "2026-11-30T04:51:32+00:00"
         }
       ]
     },
@@ -70,6 +86,22 @@
             }
           ],
           "scope_sha256": "05771543466d2feb304d1f63cb8273fcb329a4790e4b99911fbe7dc4627982f3"
+        },
+        {
+          "scope_sha256": "05771543466d2feb304d1f63cb8273fcb329a4790e4b99911fbe7dc4627982f3",
+          "result": "The weighted operator check covers four weights on every block of both lines. Rational replay reproduces both normalized survival curves.",
+          "evidence": [
+            {
+              "ref": "docs/evidence/annihilator-geometry/kernel-probes.json",
+              "sha256": "da33662c0acc061705eaeb9f130decee83decd3f59bf001ff6c9701bd8a914ca"
+            },
+            {
+              "ref": "tests/gororoba_quantum/test_coherent_algebra_probes.py",
+              "sha256": "a5eeb9bc5aa53836ca1d26f8148f0f6732c652427ae9bbbe82dd1024d42ecda0"
+            }
+          ],
+          "revision": "d87bab95a96b02cd762e05c0f7d520b2f8d69ae6",
+          "observed_at": "2026-11-30T04:51:32+00:00"
         }
       ]
     },
@@ -114,6 +146,22 @@
             }
           ],
           "scope_sha256": "b1c396a1f3625233b6b2c348533373c44969ea3336c8e3c6c0162d1f777e8dbf"
+        },
+        {
+          "scope_sha256": "b1c396a1f3625233b6b2c348533373c44969ea3336c8e3c6c0162d1f777e8dbf",
+          "result": "Exact Gaussian rational projectors have conjugate traces. The ideal ancilla contrasts over 32 input labels equal +5/8 and -5/8.",
+          "evidence": [
+            {
+              "ref": "docs/evidence/annihilator-geometry/kernel-probes.json",
+              "sha256": "da33662c0acc061705eaeb9f130decee83decd3f59bf001ff6c9701bd8a914ca"
+            },
+            {
+              "ref": "tests/gororoba_quantum/test_coherent_algebra_probes.py",
+              "sha256": "a5eeb9bc5aa53836ca1d26f8148f0f6732c652427ae9bbbe82dd1024d42ecda0"
+            }
+          ],
+          "revision": "d87bab95a96b02cd762e05c0f7d520b2f8d69ae6",
+          "observed_at": "2026-11-30T04:51:32+00:00"
         }
       ]
     },
@@ -138,6 +186,22 @@
             }
           ],
           "scope_sha256": "151c74803a403204ec090ead28cf4f7a2a9d9487851fbf59b0a7059b47310c2a"
+        },
+        {
+          "scope_sha256": "151c74803a403204ec090ead28cf4f7a2a9d9487851fbf59b0a7059b47310c2a",
+          "result": "All six minus arms reduce the compiled CZ count. The original and fused operators agree at three orientation angles including both endpoints.",
+          "evidence": [
+            {
+              "ref": "docs/evidence/annihilator-geometry/routing.json",
+              "sha256": "5855a09a4e1910ad44ecf57df0dea6f395e01cc2dc1d2f35b09243735af15252"
+            },
+            {
+              "ref": "tests/gororoba_quantum/test_coherent_algebra_probes.py",
+              "sha256": "a5eeb9bc5aa53836ca1d26f8148f0f6732c652427ae9bbbe82dd1024d42ecda0"
+            }
+          ],
+          "revision": "d87bab95a96b02cd762e05c0f7d520b2f8d69ae6",
+          "observed_at": "2026-11-30T04:51:32+00:00"
         }
       ]
     },
