@@ -21,6 +21,7 @@ through parallel.ordered_map in input order.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from fractions import Fraction
@@ -72,17 +73,16 @@ def unit(index: int) -> list[Fraction]:
     return [Fraction(int(k == index)) for k in range(DIMENSION)]
 
 
-def mutated(t: Fraction, x: list[Fraction], y: list[Fraction], commutator_sign: int = 1) -> list[Fraction]:
-    """x *_t y = (xy + yx)/2 + t (xy - yx)/2; commutator_sign -1 is the mutant that swaps the factors of the
-    commutator term."""
+def mutated(t: Fraction, x: list[Fraction], y: list[Fraction]) -> list[Fraction]:
+    """x *_t y = (xy + yx)/2 + t (xy - yx)/2."""
     xy = cd_core.cd_multiply_exact(DIMENSION, x, y)
     yx = cd_core.cd_multiply_exact(DIMENSION, y, x)
-    return [(p + q) / 2 + commutator_sign * t * (p - q) / 2 for p, q in zip(xy, yx, strict=True)]
+    return [(p + q) / 2 + t * (p - q) / 2 for p, q in zip(xy, yx, strict=True)]
 
 
-def column_norms(t: Fraction, commutator_sign: int = 1) -> list[Fraction]:
+def column_norms(t: Fraction) -> list[Fraction]:
     e1 = unit(1)
-    return [sum((c * c for c in mutated(t, e1, unit(k), commutator_sign)), Fraction(0)) for k in range(DIMENSION)]
+    return [sum((c * c for c in mutated(t, e1, unit(k))), Fraction(0)) for k in range(DIMENSION)]
 
 
 def scale(name: str, t: Fraction) -> Fraction:
@@ -121,6 +121,10 @@ def label_swap() -> dict[str, Any]:
     residual = sympy.factor(sympy.together(offsets - t**4))
     numerator = sympy.expand(sympy.fraction(residual)[0])
     example = offsets.subs({c: 2, t: 2, da: sympy.Rational(1, 50), db: 0})
+    # At t = 1 the two inputs herald at one rate, so each assignment's odds is the reciprocal of the other's for any
+    # path-attached response; an offset attached to the input label instead of the path does not swap with it.
+    er, ep = sympy.symbols("e_ref e_perp", positive=True)
+    input_attached = ((rate["perp"] + ep) / (rate["ref"] + er)) ** 2
     return {
         "gain_product": str(gains),
         "gain_product_is_t4": bool(sympy.simplify(gains - t**4) == 0),
@@ -128,6 +132,7 @@ def label_swap() -> dict[str, Any]:
         "offset_residual_vanishes_at_zero_offsets": bool(numerator.subs({da: 0, db: 0}) == 0),
         "offset_residual_identically_zero": bool(numerator == 0),
         "offset_residual_vanishes_at_t1": bool(sympy.expand(numerator.subs({t: 1})) == 0),
+        "input_attached_offset_product_at_t1_is_one": bool(sympy.simplify(input_attached.subs({t: 1}) - 1) == 0),
         "offset_example": {key: label(value) for key, value in OFFSET_EXAMPLE.items()},
         "offset_example_product": str(sympy.nsimplify(example)),
     }
@@ -139,17 +144,21 @@ def schedule_item(device: str) -> dict[str, Any]:
     run = ROOT / RUNS[device]
     record = json.loads((run / "record.json").read_text(encoding="utf-8"))
     require(record["groups"][0]["backend"] == device, f"{run} is not a {device} run")
-    replicas = [set(r["physical_qubits"]) for r in record["groups"][0]["replicas"]]
+    replica_rows = record["groups"][0]["replicas"]
+    replicas = [set(r["physical_qubits"]) for r in replica_rows]
+    virtual = [{physical: index for index, physical in enumerate(r["initial_layout"])} for r in replica_rows]
     pubs = record["submission"]["jobs"][0]["pubs"]
     with (run / "isa.qpy").open("rb") as handle:
         circuits = qpy.load(handle)
     require(len(circuits) == len(pubs), f"{device}: pub and circuit counts differ")
     members: dict[str, list[int]] = {}
+    skeletons: dict[str, list[list[tuple[int, int]]]] = {}
     for pub, circuit in zip(pubs, circuits, strict=True):
         require(circuit.name == pub["name"], f"{device}: circuit {circuit.name} is not pub {pub['name']}")
         require(len(pub["components"]) == 1, f"{device}: {pub['name']} holds more than one member")
         component = pub["components"][0]
         counts = [0] * len(replicas)
+        sequence: list[list[tuple[int, int]]] = [[] for _ in replicas]
         outside = 0
         for instruction in circuit.data:
             if instruction.operation.name != "cz":
@@ -158,21 +167,36 @@ def schedule_item(device: str) -> dict[str, Any]:
             hits = [i for i, s in enumerate(replicas) if qubits <= s]
             if len(hits) == 1:
                 counts[hits[0]] += 1
+                ends = sorted(virtual[hits[0]][q] for q in qubits)
+                sequence[hits[0]].append((ends[0], ends[1]))
             else:
                 outside += 1
         require(outside == 0, f"{device}: {pub['name']} has a CZ outside every replica")
         used = [count for count in counts if count]
         require(len(used) == len(component["registers_by_replica"]), f"{device}: {pub['name']} replica count")
         members[component["member"]] = used
+        skeletons[component["member"]] = [s for s in sequence if s]
     per_member: dict[str, dict[str, Any]] = {}
     members_cz: dict[str, list[int]] = {}
-    for member, used in sorted(members.items()):
-        members_cz[member] = sorted(set(used))
-        per_member[member] = {"replicas": len(used), "cz_values": members_cz[member]}
-    twins = {}
+    for member_name, replica_counts in sorted(members.items()):
+        members_cz[member_name] = sorted(set(replica_counts))
+        per_member[member_name] = {
+            "replicas": len(replica_counts),
+            "cz_values": members_cz[member_name],
+            "ordered_skeleton_sha256": sorted(
+                {hashlib.sha256(json.dumps(s).encode("ascii")).hexdigest()[:16] for s in skeletons[member_name]}
+            ),
+        }
+    twins: dict[str, dict[str, Any]] = {}
     for pair, names in TWINS.items():
         values: dict[str, list[int]] = {name: list(members_cz[name]) for name in names}
-        twins[pair] = {"cz": values, "shared": len({tuple(v) for v in values.values()}) == 1}
+        orders = {tuple(tuple(map(tuple, s)) for s in skeletons[name]) for name in names}
+        twins[pair] = {
+            "cz": values,
+            "count_equal": len({tuple(v) for v in values.values()}) == 1,
+            "ordered_skeleton_equal": len(orders) == 1,
+            "replicas_with_one_skeleton": all(len({tuple(s) for s in skeletons[name]}) == 1 for name in names),
+        }
     return {"device": device, "members": per_member, "twins": twins}
 
 
@@ -217,6 +241,7 @@ def validate(result: dict[str, Any]) -> None:
     require(swap["offset_residual_vanishes_at_zero_offsets"], "L5 offset residual at zero offsets")
     require(not swap["offset_residual_identically_zero"], "L5 offsets cancel")
     require(swap["offset_example_product"] == "136/9", "L5 offset example")
+    require(not swap["input_attached_offset_product_at_t1_is_one"], "an input-attached offset cancels at t = 1")
     # Post hoc (not among the predictions): the offset residual carries the factor t^2 - 1, so at |t| = 1 the swapped
     # odds product equals t^4 whatever the offsets.
     require(swap["offset_residual_vanishes_at_t1"], "post hoc: offset residual at t = 1")
@@ -226,16 +251,17 @@ def validate(result: dict[str, Any]) -> None:
             require(len(data["cz_values"]) == 1, f"L7 {row['device']} {member} replicas differ")
     pair_a = fez["twins"]["pair A"]["cz"]
     require(pair_a["ckmap_e1pie3_minus"] == [136] and pair_a["ckmap_e1pe3_minus"] == [117], "L7 fez pair A")
-    require(fez["members"]["ckmap_e1pie3_minus_isolated"] == {"replicas": 1, "cz_values": [136]}, "L7 fez isolated")
-    require(fez["twins"]["pair B"]["shared"], "L7 fez pair B")
+    isolated = fez["members"]["ckmap_e1pie3_minus_isolated"]
+    require((isolated["replicas"], isolated["cz_values"]) == (1, [136]), "L7 fez isolated")
+    require(fez["twins"]["pair B"]["count_equal"], "L7 fez pair B")
+    require(not fez["twins"]["pair A"]["count_equal"], "L7 fez pair A counts agree")
+    require(not fez["twins"]["pair A"]["ordered_skeleton_equal"], "L7 fez pair A skeletons agree")
 
 
 def self_test() -> None:
     """Each control pairs the record's input with a mutant on which one prediction fails."""
     passed = 0
-    # L1: the commutator-swapped product is B_(-t), whose norms equal those of B_t, so the column norms alone do not
-    # see a sign of t; the control is the product with the commutator term dropped (t = 0), where every perpendicular
-    # norm is 0.
+    # L1: the product with the commutator term dropped (t = 0) leaves every perpendicular norm 0.
     zero = column_norms(Fraction(0))
     require(zero[0] == 1 and all(n == 0 for n in zero[2:]), "control L1: t = 0 keeps perpendicular norms")
     passed += 1
@@ -243,19 +269,15 @@ def self_test() -> None:
     norms = column_norms(Fraction(2))
     require(heralded_fraction(norms[0], norms[2], Fraction(1), Fraction(2)) != Fraction(4, 5), "control L2")
     passed += 1
-    # L3: per-input normalization erases the t dependence that L2 reads.
-    require(heralded_fraction(Fraction(1), Fraction(1), Fraction(1), Fraction(1)) == Fraction(1, 2), "control L3")
-    passed += 1
-    # L5: without the swap (one assignment alone) the gains stay in the odds.
-    t, ga, gb = sympy.symbols("t g_a g_b", positive=True)
-    require(sympy.simplify((gb * t**2) / ga - t**2) != 0, "control L5: one assignment cancels the gains")
-    passed += 1
+    # L3 is definitional (each normalized column has norm 1) and has no control.
     # validate rejects tampered records.
     good = build_result()
     for path, value in (
         (("norms", 1, "fraction_shared_scale", "2"), "1/2"),
         (("label_swap", "offset_example_product"), "16"),
-        (("schedules", 0, "twins", "pair B", "shared"), False),
+        (("schedules", 0, "twins", "pair B", "count_equal"), False),
+        (("schedules", 0, "twins", "pair A", "ordered_skeleton_equal"), True),
+        (("label_swap", "input_attached_offset_product_at_t1_is_one"), True),
     ):
         bad = json.loads(json.dumps(good))
         target = bad

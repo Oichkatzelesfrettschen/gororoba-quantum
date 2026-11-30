@@ -40,6 +40,7 @@ def test_gains_cancel_and_offsets_do_not_except_at_t_one() -> None:
     expect(swap["offset_residual_identically_zero"], False)
     expect(swap["offset_residual_vanishes_at_t1"], True)
     expect(swap["offset_example_product"], "136/9")
+    expect(swap["input_attached_offset_product_at_t1_is_one"], False)
 
 
 def synthetic() -> dict[str, object]:
@@ -54,7 +55,9 @@ def synthetic() -> dict[str, object]:
         twins = {
             pair: {
                 "cz": {n: members[n]["cz_values"] for n in names},
-                "shared": len({tuple(members[n]["cz_values"]) for n in names}) == 1,
+                "count_equal": len({tuple(members[n]["cz_values"]) for n in names}) == 1,
+                "ordered_skeleton_equal": len({tuple(members[n]["cz_values"]) for n in names}) == 1,
+                "replicas_with_one_skeleton": True,
             }
             for pair, names in record.TWINS.items()
         }
@@ -74,6 +77,7 @@ def test_validate_accepts_the_synthetic_record_and_rejects_its_mutants() -> None
         lambda r: r["schedules"][0]["twins"]["pair A"]["cz"].update(ckmap_e1pe3_minus=[136]),
         lambda r: r["norms"][0].update(fraction_per_input_normalized="4/5"),
         lambda r: r["label_swap"].update(offset_residual_vanishes_at_t1=False),
+        lambda r: r["schedules"][0]["twins"]["pair A"].update(ordered_skeleton_equal=True),
     ):
         bad = json.loads(json.dumps(good))
         mutate(bad)

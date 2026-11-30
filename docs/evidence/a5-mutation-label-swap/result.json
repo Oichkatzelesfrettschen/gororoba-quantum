@@ -2,6 +2,7 @@
  "label_swap": {
   "gain_product": "t**4",
   "gain_product_is_t4": true,
+  "input_attached_offset_product_at_t1_is_one": false,
   "offset_example": {
    "C": "2",
    "d_a": "1/50",
@@ -132,11 +133,17 @@
      "cz_values": [
       149
      ],
+     "ordered_skeleton_sha256": [
+      "441208580d7eaafe"
+     ],
      "replicas": 7
     },
     "ckmap_e1mie26_plus": {
      "cz_values": [
       149
+     ],
+     "ordered_skeleton_sha256": [
+      "441208580d7eaafe"
      ],
      "replicas": 7
     },
@@ -144,11 +151,17 @@
      "cz_values": [
       149
      ],
+     "ordered_skeleton_sha256": [
+      "441208580d7eaafe"
+     ],
      "replicas": 7
     },
     "ckmap_e1pe26_plus": {
      "cz_values": [
       149
+     ],
+     "ordered_skeleton_sha256": [
+      "441208580d7eaafe"
      ],
      "replicas": 7
     },
@@ -156,11 +169,17 @@
      "cz_values": [
       117
      ],
+     "ordered_skeleton_sha256": [
+      "9c824815159d7dd0"
+     ],
      "replicas": 7
     },
     "ckmap_e1pe3_plus": {
      "cz_values": [
       117
+     ],
+     "ordered_skeleton_sha256": [
+      "9c824815159d7dd0"
      ],
      "replicas": 7
     },
@@ -168,11 +187,17 @@
      "cz_values": [
       149
      ],
+     "ordered_skeleton_sha256": [
+      "441208580d7eaafe"
+     ],
      "replicas": 7
     },
     "ckmap_e1pie26_plus": {
      "cz_values": [
       149
+     ],
+     "ordered_skeleton_sha256": [
+      "441208580d7eaafe"
      ],
      "replicas": 7
     },
@@ -180,11 +205,17 @@
      "cz_values": [
       136
      ],
+     "ordered_skeleton_sha256": [
+      "ba3e29dd70fe199d"
+     ],
      "replicas": 7
     },
     "ckmap_e1pie3_minus_isolated": {
      "cz_values": [
       136
+     ],
+     "ordered_skeleton_sha256": [
+      "ba3e29dd70fe199d"
      ],
      "replicas": 1
     },
@@ -192,11 +223,15 @@
      "cz_values": [
       136
      ],
+     "ordered_skeleton_sha256": [
+      "ba3e29dd70fe199d"
+     ],
      "replicas": 7
     }
    },
    "twins": {
     "pair A": {
+     "count_equal": false,
      "cz": {
       "ckmap_e1pe3_minus": [
        117
@@ -211,9 +246,11 @@
        136
       ]
      },
-     "shared": false
+     "ordered_skeleton_equal": false,
+     "replicas_with_one_skeleton": true
     },
     "pair B": {
+     "count_equal": true,
      "cz": {
       "ckmap_e1mie26_minus": [
        149
@@ -234,7 +271,8 @@
        149
       ]
      },
-     "shared": true
+     "ordered_skeleton_equal": true,
+     "replicas_with_one_skeleton": true
     }
    }
   },
@@ -245,11 +283,17 @@
      "cz_values": [
       155
      ],
+     "ordered_skeleton_sha256": [
+      "b883ab19692b5c93"
+     ],
      "replicas": 10
     },
     "ckmap_e1mie26_plus": {
      "cz_values": [
       155
+     ],
+     "ordered_skeleton_sha256": [
+      "b883ab19692b5c93"
      ],
      "replicas": 10
     },
@@ -257,11 +301,17 @@
      "cz_values": [
       155
      ],
+     "ordered_skeleton_sha256": [
+      "b883ab19692b5c93"
+     ],
      "replicas": 10
     },
     "ckmap_e1pe26_plus": {
      "cz_values": [
       155
+     ],
+     "ordered_skeleton_sha256": [
+      "b883ab19692b5c93"
      ],
      "replicas": 10
     },
@@ -269,11 +319,17 @@
      "cz_values": [
       130
      ],
+     "ordered_skeleton_sha256": [
+      "8cd42c2392072789"
+     ],
      "replicas": 10
     },
     "ckmap_e1pe3_plus": {
      "cz_values": [
       130
+     ],
+     "ordered_skeleton_sha256": [
+      "8cd42c2392072789"
      ],
      "replicas": 10
     },
@@ -281,11 +337,17 @@
      "cz_values": [
       155
      ],
+     "ordered_skeleton_sha256": [
+      "b883ab19692b5c93"
+     ],
      "replicas": 10
     },
     "ckmap_e1pie26_plus": {
      "cz_values": [
       155
+     ],
+     "ordered_skeleton_sha256": [
+      "b883ab19692b5c93"
      ],
      "replicas": 10
     },
@@ -293,11 +355,17 @@
      "cz_values": [
       130
      ],
+     "ordered_skeleton_sha256": [
+      "8cd42c2392072789"
+     ],
      "replicas": 10
     },
     "ckmap_e1pie3_minus_isolated": {
      "cz_values": [
       130
+     ],
+     "ordered_skeleton_sha256": [
+      "8cd42c2392072789"
      ],
      "replicas": 1
     },
@@ -305,11 +373,15 @@
      "cz_values": [
       130
      ],
+     "ordered_skeleton_sha256": [
+      "8cd42c2392072789"
+     ],
      "replicas": 10
     }
    },
    "twins": {
     "pair A": {
+     "count_equal": true,
      "cz": {
       "ckmap_e1pe3_minus": [
        130
@@ -324,9 +396,11 @@
        130
       ]
      },
-     "shared": true
+     "ordered_skeleton_equal": true,
+     "replicas_with_one_skeleton": true
     },
     "pair B": {
+     "count_equal": true,
      "cz": {
       "ckmap_e1mie26_minus": [
        155
@@ -347,7 +421,8 @@
        155
       ]
      },
-     "shared": true
+     "ordered_skeleton_equal": true,
+     "replicas_with_one_skeleton": true
     }
    }
   },
@@ -358,11 +433,17 @@
      "cz_values": [
       155
      ],
+     "ordered_skeleton_sha256": [
+      "b883ab19692b5c93"
+     ],
      "replicas": 8
     },
     "ckmap_e1mie26_plus": {
      "cz_values": [
       155
+     ],
+     "ordered_skeleton_sha256": [
+      "b883ab19692b5c93"
      ],
      "replicas": 8
     },
@@ -370,11 +451,17 @@
      "cz_values": [
       155
      ],
+     "ordered_skeleton_sha256": [
+      "b883ab19692b5c93"
+     ],
      "replicas": 8
     },
     "ckmap_e1pe26_plus": {
      "cz_values": [
       155
+     ],
+     "ordered_skeleton_sha256": [
+      "b883ab19692b5c93"
      ],
      "replicas": 8
     },
@@ -382,11 +469,17 @@
      "cz_values": [
       130
      ],
+     "ordered_skeleton_sha256": [
+      "8cd42c2392072789"
+     ],
      "replicas": 8
     },
     "ckmap_e1pe3_plus": {
      "cz_values": [
       130
+     ],
+     "ordered_skeleton_sha256": [
+      "8cd42c2392072789"
      ],
      "replicas": 8
     },
@@ -394,11 +487,17 @@
      "cz_values": [
       155
      ],
+     "ordered_skeleton_sha256": [
+      "b883ab19692b5c93"
+     ],
      "replicas": 8
     },
     "ckmap_e1pie26_plus": {
      "cz_values": [
       155
+     ],
+     "ordered_skeleton_sha256": [
+      "b883ab19692b5c93"
      ],
      "replicas": 8
     },
@@ -406,11 +505,17 @@
      "cz_values": [
       130
      ],
+     "ordered_skeleton_sha256": [
+      "d52c6cc271c89021"
+     ],
      "replicas": 8
     },
     "ckmap_e1pie3_minus_isolated": {
      "cz_values": [
       130
+     ],
+     "ordered_skeleton_sha256": [
+      "d52c6cc271c89021"
      ],
      "replicas": 1
     },
@@ -418,11 +523,15 @@
      "cz_values": [
       130
      ],
+     "ordered_skeleton_sha256": [
+      "d52c6cc271c89021"
+     ],
      "replicas": 8
     }
    },
    "twins": {
     "pair A": {
+     "count_equal": true,
      "cz": {
       "ckmap_e1pe3_minus": [
        130
@@ -437,9 +546,11 @@
        130
       ]
      },
-     "shared": true
+     "ordered_skeleton_equal": false,
+     "replicas_with_one_skeleton": true
     },
     "pair B": {
+     "count_equal": true,
      "cz": {
       "ckmap_e1mie26_minus": [
        155
@@ -460,7 +571,8 @@
        155
       ]
      },
-     "shared": true
+     "ordered_skeleton_equal": true,
+     "replicas_with_one_skeleton": true
     }
    }
   }
