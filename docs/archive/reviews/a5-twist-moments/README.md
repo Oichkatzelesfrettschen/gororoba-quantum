@@ -38,7 +38,12 @@ The Advisor reviewed last.
 - A single-pair invariant J(e_1, e_2) built from second and fourth moments, zero exactly at B_t among definite twists
   (agy). Two restricted Gram operators of a pair (codex).
 
-## Validation after the corrections (compute workstation)
+## Validation after the corrections (compute workstation, 55287eb88)
+
+The Advisor's items, applied: the five Gram forms and the per-pair root counts map through parallel.py; the corollary
+pair is recorded and required for each T1 map, with the indefinite twist qind as the control whose form is isotropic;
+the M1 and M2 requires cover every twist; and predictions.md records the post-run changes with their date.
+
 
 - `scripts/a5_twist_moments.py --out`, then `--check`: matches; `--self-test` and `-O --self-test`: 8 controls.
 - pytest of the test module: 7 passed.
