@@ -66,3 +66,5 @@ Each "never submitted" row reads absent from the retained runs of main; the lab 
 - The run `tuna17-quaternion-order-noise` has no case or proposal directory in scope.
 
 Method: run-side joins on `submission.json` and `campaign.json` at 9f13e44c4, read-only, 2026-11-29. The join of the first section was spot-checked on `2026-10-22T104158Z-bdsc_pauli_tuna_17-batch-00`: `cases_sha256` and the sha256 of the run's `cases.json` are both bda225af...
+
+Review: [review record](../../archive/reviews/qi-tuna17-case-inventory/README.md).
