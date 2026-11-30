@@ -6,7 +6,7 @@ This inventory answers pool row FC-037. It covers every Quantum Inspire case dir
 
 - A run's `submission.json` `cases_sha256` is the sha256 of the run's own `cases.json`, which is byte-identical to the case's batch manifest (`cases/CASE/batch-NN/cases.json`).
   - Of the 324 top-level run directories with a `submission.json`, 314 carry `cases_sha256`, and the equality holds in all 314 (0 mismatches, recomputed with `git show` at 9f13e44c4).
-  - Ten legacy receipts (qi-submission-v1) carry no digest and bind by name.
+  - Ten receipts carry no digest and bind by name.
   - Fourteen further receipts sit in nested directories.
   - `qi_records.validate_run` checks the equality where the field exists.
 - Hashing the series-level `cases/CASE/cases.json` matches nothing, which is why a series-level join reports every case as unrun.
