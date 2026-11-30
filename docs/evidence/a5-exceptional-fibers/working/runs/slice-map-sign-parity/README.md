@@ -9,37 +9,49 @@ script existed; the red-team report on pull request 1102 supplied them.
 ## Mechanism
 
 Each lift G has rows indexed by weight-slice generators and columns by header generators; each generator is a
-principal 4-Pfaffian with a quadruple q of {1..9}. For a set S, p_S(q) = (-1)^|q cap S|. The support of G splits into
-blocks (`sign_blocks`: 8, 6, 10 and 7 for E8-bar, X, W8 and Iso), and each block carries its own sign freedom, so a
-row-and-column sign pair (r, c) is not unique; the law is therefore tested entry by entry.
+principal 4-Pfaffian with a quadruple q of {1..9}, an index of the nine-vector kernel frame at the basepoint, not of the
+slice coordinates s1..s9. For a set S, p_S(q) = (-1)^|q cap S|. The support of G splits into blocks (`sign_blocks`:
+8, 6, 10 and 7 for E8-bar, X, W8 and Iso), and each block carries its own sign freedom.
 
 ## Result
 
 | Statement | E8-bar | X | W8 | Iso |
 |---|---|---|---|---|
-| Q1: G at N+ and G at N- share their support and every ratio is plus or minus 1 | holds | holds | holds | holds |
-| Q2: G+[i, j] / G-[i, j] = p_{1,3,7}(weight i) p_{1,2,3}(header j) | holds | holds | holds | holds |
-| Q3 as predicted: conj(G-) / G- = p_{1,3,7}(weight i) p_{4,8,9}(header j) up to sign | fails | fails | fails | holds |
+| Q1: G at N+ = diag(r) G at N- diag(c) for some signs r, c (checked block by block) | holds | holds | holds | holds |
+| Q1 as predicted, "unique up to (-r, -c)" | fails | fails | fails | fails |
+| Q2: G+[i, j] / G-[i, j] = p_{1,3,7}(weight i) p_{1,2,3}(header j), sign +1 | holds | holds | holds | holds |
+| Q3 as predicted: conj(G-) / G- = p_{1,3,7}(weight i) p_{4,8,9}(header j) | fails | fails | fails | holds |
 | Every entry of G- real or imaginary | holds | holds | holds | holds |
-| conj(G-) / G- = p_{1,3,7}(weight i) p_{4,5,8,9}(header j), set found after the run | holds | holds | holds | holds |
+| conj(G-) / G- = p_{1,3,7}(weight i) p_{4,5,8,9}(header j), sign +1, set found after the run | holds | holds | holds | holds |
 | Set pairs (S_W, S_H) that fit the transport ratios | 32 | 32 | 64 | 64 |
 
-So one sign law of the transport N- -> N+ holds on all 77 header and 77 weight generators of the four fibers:
-G+ = diag(p_{1,3,7}) G- diag(p_{1,2,3}) entrywise on the support. The conjugation law that the red team found on Iso
-with {4, 8, 9} does not transfer; a common one does, with {4, 5, 8, 9} in its place, found by intersecting the fitting
-pairs of the four fibers and therefore post hoc.
+Q1 holds as existence and fails as predicted: the row and column signs are unique only block by block, so they are
+unique up to 2^(blocks - 1) sign choices, not up to one global pair. One sign law of the transport N- -> N+ holds on
+all 77 header and 77 weight generators of the four lifts: G+ = diag(p_{1,3,7}) G- diag(p_{1,2,3}) entrywise on the
+support. The conjugation law with {4, 8, 9} holds on Iso only, because no Iso header quadruple contains coordinate 5; a
+common law holds with {4, 5, 8, 9}, found by intersecting the fitting pairs of the four fibers and therefore post hoc.
 
 **Control (Q4).** The sets are not forced by the selections: of the 512 x 512 pairs (S_W, S_H), 32 or 64 fit each
-fiber's transport ratios and 32 fit all four (`common_to_all_fibers`). The fitting pairs differ by the equivalences
-the selected quadruples allow: a coordinate that no selected weight quadruple contains (4) may join S_W, and S_H may be
-replaced by its complement, since |q| = 4. The 32 common pairs are one law written 32 ways, the pair ({1,3,7}, {1,2,3})
-among them.
+fiber's transport ratios and 32 fit all four (`common_to_all_fibers`). The 32 common pairs form a five-dimensional
+affine space over GF(2) (`transport_pairs_affine_dimension`; the conjugation pairs likewise). Three dimensions are the
+evident equivalences: coordinate 4, which no selected weight quadruple contains, and the complements of S_W and S_H
+(|q| = 4). The other two come from two gradings of the 15-dimensional frame that act diagonally on both kernel frames
+(the red team's characters D_0100 and D_0001 of F_2^4, computed in its report, not in this record); the pair
+({1,3,7}, {1,6,7}) against ({1,2,3}, {2,3,4,5}) shows one of them.
+
+**Mechanism (reviewer computation, hypothesis for this record).** The red team on pull request 1110 computed, from the
+retained frames and without Singular, that the A5-013 involution phi = diag(+1 x 7, -1 x 8) carries the N- frames onto
+the N+ frames by diagonal matrices whose kernel blocks are -1 off {1,3,7} (weight) and off {1,2,3} (header), so the
+Pfaffian congruence Pf(D A D)_q = p_S(q) Pf(A_q) forces Q2 with sign +1; and that conj composed with the phase
+diag((-1)^popcount(k)) does the same for the conjugation law. This record checks the consequence, not the frame action;
+the cheapest test of the mechanism compares the two 9 x 9 Schur forms after phi and the diagonal matrices.
 
 ## Scope
 
-- Computed from the retained records; no Singular runs. The law is a statement about the four computed lifts, and its
-  mechanism, a diagonal frame congruence between the N- and N+ Schur frames induced by the involution of A5-013, is a
-  hypothesis that this run does not test.
+- Computed from the retained records; no Singular runs. The law is a statement about the four retained lifts.
+- The self-test rejects seven tampered inputs: a negated entry of G at N+, the header set {1, 2, 4}, one entry of both
+  lifts times 1 + i (which keeps Q1 and Q2 and must fail the conjugation law), G+ -> -G+, both lifts times i, a sign
+  change that no diagonal pair can produce, and a weight selection longer than the map.
 - The conjugation law is tested on the N- cells; on N+ it follows from Q2.
 
 ## Commands

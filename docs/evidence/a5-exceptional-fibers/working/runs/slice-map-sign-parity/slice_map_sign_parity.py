@@ -58,8 +58,14 @@ def gaussian(entry: str) -> sympy.Expr:
     return sympy.nsimplify(sympy.sympify(entry.replace("i", "I")))
 
 
-def parity(quadruple: tuple[int, ...], subset: tuple[int, ...]) -> int:
-    return -1 if len(set(quadruple) & set(subset)) % 2 else 1
+def shape_problems(fiber: str, record: dict[str, Any]) -> None:
+    """Rows match the weight selection and columns the header selection; selections are distinct indices 1..126."""
+    weight, header = [int(k) for k in record["selected_weight"]], [int(k) for k in record["selected_header"]]
+    for name, selection in (("weight", weight), ("header", header)):
+        require(len(set(selection)) == len(selection), f"{fiber}: a repeated {name} selection")
+        require(all(1 <= k <= len(QUADRUPLES) for k in selection), f"{fiber}: a {name} selection outside 1..126")
+    require(len(record["map"]) == len(weight), f"{fiber}: the map has {len(record['map'])} rows for {len(weight)}")
+    require(all(len(row) == len(header) for row in record["map"]), f"{fiber}: a map row of another width")
 
 
 def load(fiber: str) -> dict[str, Any]:
@@ -67,6 +73,8 @@ def load(fiber: str) -> dict[str, Any]:
     records = [json.loads((RUNS / directory / name).read_text(encoding="utf-8")) for name in (minus, plus)]
     require(records[0]["selected_header"] == records[1]["selected_header"], f"{fiber}: header selections differ")
     require(records[0]["selected_weight"] == records[1]["selected_weight"], f"{fiber}: weight selections differ")
+    for record in records:
+        shape_problems(fiber, record)
     return {
         "minus": [[gaussian(e) for e in row] for row in records[0]["map"]],
         "plus": [[gaussian(e) for e in row] for row in records[1]["map"]],
@@ -109,6 +117,26 @@ def conjugation_ratios(minus: list[list[sympy.Expr]]) -> dict[tuple[int, int], i
     return out
 
 
+def factorization(table: dict[tuple[int, int], int], rows: int) -> bool:
+    """Whether signs r, c exist with table[i, j] = r_i c_j on every entry: solved block by block from one seed each."""
+    r: dict[int, int] = {}
+    c: dict[int, int] = {}
+    pending = sorted(table)
+    while pending:
+        i0, _j0 = pending[0]
+        r[i0] = 1
+        changed = True
+        while changed:
+            changed = False
+            for i, j in pending:
+                if i in r and j not in c:
+                    c[j], changed = table[(i, j)] * r[i], True
+                elif j in c and i not in r:
+                    r[i], changed = table[(i, j)] * c[j], True
+        pending = [(i, j) for i, j in pending if i not in r]
+    return all(r[i] * c[j] == value for (i, j), value in table.items())
+
+
 def components(support: list[tuple[int, int]], rows: int) -> int:
     """Connected components of the bipartite support graph; each carries its own sign freedom (r, c) -> (-r, -c)."""
     parent = list(range(rows + 1 + max((j for _i, j in support), default=0)))
@@ -141,6 +169,21 @@ def law_pairs(table: dict[tuple[int, int], int], rows: list[int], columns: list[
     return [(a, b) for a in range(512) for b in range(512) if law_sign(table, rows, columns, a, b)]
 
 
+def affine_dimension(pairs: list[tuple[int, int]]) -> int:
+    """GF(2) dimension of the affine span of the pairs, each read as an 18-bit vector (S_row, S_col)."""
+    if not pairs:
+        return -1
+    base = pairs[0][0] | pairs[0][1] << 9
+    basis: list[int] = []
+    for a, b in pairs[1:]:
+        vector = (a | b << 9) ^ base
+        for element in basis:
+            vector = min(vector, vector ^ element)
+        if vector:
+            basis.append(vector)
+    return len(basis)
+
+
 def subset(bits: int) -> list[int]:
     return [k + 1 for k in range(9) if bits >> k & 1]
 
@@ -150,25 +193,28 @@ def analyze(item: tuple[str, dict[str, Any], tuple[int, ...]]) -> dict[str, Any]
     rows = [mask(q) for q in data["weight"]]
     columns = [mask(q) for q in data["header"]]
     table = ratios(data["minus"], data["plus"])
-    entry: dict[str, Any] = {"generators": len(columns), "Q1": table is not None}
+    entry: dict[str, Any] = {"generators": len(columns), "Q1": table is not None and factorization(table, len(rows))}
     if table is None:
         return entry
     entry["support"] = len(table)
     entry["sign_blocks"] = components(list(table), len(rows))
     sigma = law_sign(table, rows, columns, mask(WEIGHT_SET), mask(header_set))
-    entry["Q2"] = sigma != 0
+    entry["Q2"] = sigma == 1
     entry["Q2_sigma"] = sigma
     entry["transport_pairs"] = law_pairs(table, rows, columns)
     conj = conjugation_ratios(data["minus"])
     entry["Q3_entries_real_or_imaginary"] = conj is not None
     if conj is None:
         entry["Q3"] = False
+        entry["common_conjugation_law"] = False
         return entry
     tau = law_sign(conj, rows, columns, mask(WEIGHT_SET), mask(CONJUGATION_SET))
     entry["Q3"] = tau != 0
     entry["Q3_sigma"] = tau
     entry["conjugation_pairs"] = law_pairs(conj, rows, columns)
-    entry["common_conjugation_law"] = law_sign(conj, rows, columns, mask(WEIGHT_SET), mask(COMMON_CONJUGATION_SET)) != 0
+    common_sigma = law_sign(conj, rows, columns, mask(WEIGHT_SET), mask(COMMON_CONJUGATION_SET))
+    entry["common_conjugation_sigma"] = common_sigma
+    entry["common_conjugation_law"] = common_sigma == 1
     return entry
 
 
@@ -180,6 +226,7 @@ def build(data: dict[str, dict[str, Any]], header_set: tuple[int, ...] = HEADER_
     for kind in ("transport_pairs", "conjugation_pairs"):
         shared = set.intersection(*(set(map(tuple, f.get(kind, []))) for f in fibers.values()))
         common[kind] = [[subset(a), subset(b)] for a, b in sorted(shared)]
+        common[kind + "_affine_dimension"] = affine_dimension(sorted(shared))  # type: ignore[assignment]
     for f in fibers.values():
         for kind in ("transport_pairs", "conjugation_pairs"):
             if kind in f:
@@ -205,22 +252,52 @@ def render(record: dict[str, Any]) -> str:
     return json.dumps(record, indent=1, sort_keys=True) + "\n"
 
 
+def tampered(data: dict[str, dict[str, Any]], fiber: str, **cells: Any) -> dict[str, dict[str, Any]]:
+    return {**data, fiber: {**data[fiber], **cells}}
+
+
 def self_test(data: dict[str, dict[str, Any]]) -> None:
     clean = build(data)
     require(clean["Q1"] and clean["Q2"] and clean["common_conjugation_law"], "the clean records fail Q1, Q2 or the law")
-    tampered = {name: dict(value) for name, value in data.items()}
-    plus = [list(row) for row in data["Iso"]["plus"]]
+    iso = data["Iso"]
+    plus = [list(row) for row in iso["plus"]]
     i, j = next((i, j) for i, row in enumerate(plus) for j, v in enumerate(row) if v != 0)
     plus[i][j] = -plus[i][j]
-    tampered["Iso"] = {**data["Iso"], "plus": plus}
-    require(not build(tampered)["Q2"], "control 1: a negated entry of G at N+ passes Q2")
+    require(not build(tampered(data, "Iso", plus=plus))["Q2"], "control 1: a negated entry of G at N+ passes Q2")
     require(not build(data, header_set=(1, 2, 4))["Q2"], "control 2: the header set {1, 2, 4} passes Q2")
     minus = [list(row) for row in data["W8"]["minus"]]
+    plus = [list(row) for row in data["W8"]["plus"]]
     i, j = next((i, j) for i, row in enumerate(minus) for j, v in enumerate(row) if v != 0)
     minus[i][j] = sympy.expand(minus[i][j] * (1 + sympy.I))
-    fiber = analyze(("W8", {**data["W8"], "minus": minus}, HEADER_SET))
-    require(not fiber["Q1"] and not fiber.get("Q3", False), "control 3: an entry times 1 + i passes Q1 or Q3")
-    print("self-test: 3 controls rejected")
+    plus[i][j] = sympy.expand(plus[i][j] * (1 + sympy.I))
+    fiber = analyze(("W8", {**data["W8"], "minus": minus, "plus": plus}, HEADER_SET))
+    require(fiber["Q1"] and fiber["Q2"], "control 3: scaling one entry of both lifts breaks Q1 or Q2")
+    require(
+        fiber["Q3_entries_real_or_imaginary"] is False and fiber["common_conjugation_law"] is False,
+        "control 3: an entry times 1 + i passes the conjugation law",
+    )
+    negated = [[-v for v in row] for row in iso["plus"]]
+    require(not build(tampered(data, "Iso", plus=negated))["Q2"], "control 4: G+ -> -G+ passes Q2")
+    rotated = {"minus": [[sympy.I * v for v in row] for row in iso["minus"]],
+               "plus": [[sympy.I * v for v in row] for row in iso["plus"]]}  # fmt: skip
+    require(not build(tampered(data, "Iso", **rotated))["common_conjugation_law"], "control 5: i G passes the law")
+    e8 = data["E8-bar"]["plus"]
+    nonzero = [(i, j) for i, row in enumerate(e8) for j, v in enumerate(row) if v != 0]
+    square = next(
+        (i, j, k, c) for i, j in nonzero for k, c in nonzero if k > i and c > j and e8[i][c] != 0 and e8[k][j] != 0
+    )
+    broken = [list(row) for row in e8]
+    broken[square[0]][square[1]] = -broken[square[0]][square[1]]
+    require(not build(tampered(data, "E8-bar", plus=broken))["Q1"], "control 6: a non-factorizable sign passes Q1")
+    record = json.loads((RUNS / FIBERS["Iso"][0] / FIBERS["Iso"][1]).read_text(encoding="utf-8"))
+    record["selected_weight"] = [*record["selected_weight"], 1]
+    try:
+        shape_problems("Iso", record)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("control 7: an extra weight selection passes the shape check")
+    print("self-test: 7 controls rejected")
 
 
 def main() -> int:

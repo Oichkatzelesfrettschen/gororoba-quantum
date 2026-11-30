@@ -486,6 +486,7 @@
     ]
    ]
   ],
+  "conjugation_pairs_affine_dimension": 5,
   "transport_pairs": [
    [
     [
@@ -967,7 +968,8 @@
      9
     ]
    ]
-  ]
+  ],
+  "transport_pairs_affine_dimension": 5
  },
  "fibers": {
   "E8-bar": {
@@ -978,6 +980,7 @@
    "Q3_entries_real_or_imaginary": true,
    "Q3_sigma": 0,
    "common_conjugation_law": true,
+   "common_conjugation_sigma": 1,
    "conjugation_pairs_count": 32,
    "generators": 21,
    "sign_blocks": 8,
@@ -992,6 +995,7 @@
    "Q3_entries_real_or_imaginary": true,
    "Q3_sigma": 1,
    "common_conjugation_law": true,
+   "common_conjugation_sigma": 1,
    "conjugation_pairs_count": 64,
    "generators": 17,
    "sign_blocks": 7,
@@ -1006,6 +1010,7 @@
    "Q3_entries_real_or_imaginary": true,
    "Q3_sigma": 0,
    "common_conjugation_law": true,
+   "common_conjugation_sigma": 1,
    "conjugation_pairs_count": 64,
    "generators": 24,
    "sign_blocks": 10,
@@ -1020,6 +1025,7 @@
    "Q3_entries_real_or_imaginary": true,
    "Q3_sigma": 0,
    "common_conjugation_law": true,
+   "common_conjugation_sigma": 1,
    "conjugation_pairs_count": 32,
    "generators": 15,
    "sign_blocks": 6,
