@@ -6,7 +6,7 @@ run found. Notation follows [the scalar-mutation record](../a5-scalar-mutation/R
 t (xy - yx)/2 on the 32-dimensional cd_core algebra A_5, B_t = (R^32, *_t), L^(t)_x y = x *_t y, and
 S = diag(-1, 1, ..., 1) negates the real coordinate. The grid is t in {1/3, 1/2, 2, 3, -1/2, -1, -3}. For a two-term
 operand e_i + tau e_j, m = i XOR j, K = L_i^T (tau L_j), and the SELECT table T_a(x) is the sign of e_(m_a) *_t e_x with
-m_0 = i and m_1 = j. Findings-ledger row A5-726 carries the result.
+m_0 = i and m_1 = j. Findings-ledger row A5-726 carries the result; [the review record](../../archive/reviews/a5-select-sign-mutation/README.md) holds the red-team and review findings.
 
 ## What the record establishes
 
