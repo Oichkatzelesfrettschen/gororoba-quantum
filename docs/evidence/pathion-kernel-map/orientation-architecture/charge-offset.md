@@ -28,10 +28,10 @@ The model charges JOB_OVERHEAD + shots x sum over the 17 PUBs of (repetition del
 
 The gap between plan and bill is the scheduler residual, not the model: every PUB's scheduled duration exceeds its target-gate lower bound by 2245 or 2246 dt (8.98 us). Over 17 PUBs of 16,384 shots that adds 2.50 s, which takes the formula from 11.17 s to 13.67 s, within the bill's whole-second rounding of 14 s. The model's +0.029 s against the plan is about 1 percent of that residual, and it sits below the one-second resolution of the bill.
 
-No retained hardware run of the orientation architecture exists on ibm_fez or ibm_marrakesh. The search covered every `results/live` record that names the pathion kernel map or the orientation, and found two hardware runs, both of other models:
+No retained hardware run of the orientation architecture exists on ibm_fez or ibm_marrakesh. The search covered every `results/live` record that names the pathion kernel map or the orientation, and found three hardware runs, all of other models:
 
 - `2026-11-06T183538.809814Z`: the parent kernel map (group `pathion_kernel_map`), one ibm_fez job of 24 PUBs. Its record also names ibm_marrakesh, but its `collect.json` holds no marrakesh job.
-- `2026-10-19T151959.226467Z`: the N21 orbit case on ibm_fez.
+- `2026-10-19T151959.226467Z` and `2026-10-19T170620.832658Z`: the N21 orbit case on ibm_fez.
 
 The fez kernel-map job shows the same mechanism on another compile: it billed 18 s, against 14.79 s from the lower bounds and 17.49 s from the scheduled durations, a residual of 6.9 us per shot per PUB. On the three dry runs of 2026-11-27 the model reproduces each record's per-PUB durations exactly (`results.json` `validation`, `max_pub_duration_error_s` 0.0).
 
