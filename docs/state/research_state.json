@@ -17465,6 +17465,40 @@
       "superseded_by": null
     },
     {
+      "id": "ibm-kingston-pathion-gram-moment",
+      "statement": "On ibm_kingston (14 replicas, one job), the second Gram moment p_2 of the 2 x 2 coset blocks of the two-term A_5 operands e1 + e10, e1 + e18, e1 + e26 and e1 + e17 reads every aligned block above and every misaligned block below 3/8, so the aligned-block counts equal the nullities 8, 12, 4 and 0 pooled and on 14 of 14 replicas each (rule 1); the misaligned null reads 0.249 to 0.253 per operand (rule 2), the aligned mean 0.474 to 0.476 (rule 3, model 0.484), and the first-moment control 0.492 with every pooled block in [0.4844, 0.5024] (rule 4), with no replica void.",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "boundary": "The device reads each block's side of 3/8; the nullity is the count of aligned blocks, not a visibility-divided estimate (N_hat reads 7.18, 10.78, 3.77 and -0.09, visibility about 0.9). The correction beside the case states that the null pools 40 blocks, not 36, and that a selector relaxation or readout error above 0.22 or a selector depolarization above 1/2 would cross the threshold. One placement under one calibration; replica 8 reads a first moment of 0.443, inside the void band.",
+      "evidence": [
+        {
+          "path": "results/live/2026-11-28T231158.410069Z/collect.json",
+          "sha256": "2930233dfe2778b3e36c66cf1664adc7e1e1e5cf04c93dc3fbad6db994c10a46"
+        },
+        {
+          "path": "results/live/2026-11-28T230656.807321Z/CASE.md",
+          "sha256": "5f735bbddcd27bfbd49f56e2469e490d318221a7e7b03a6d92d99e9b73b3ba1f"
+        },
+        {
+          "path": "results/live/2026-11-28T230656.807321Z/CASE-correction.md",
+          "sha256": "d30ed0f2a27c4d2d017c78fb8d47179cf79053d09961a230cb0226308c02f43a"
+        }
+      ],
+      "documents": [
+        "results/live/2026-11-28T230656.807321Z/CASE.md",
+        "results/live/2026-11-28T230656.807321Z/CASE-correction.md"
+      ],
+      "gates": {},
+      "acquisitions": [
+        "ibm-kingston-pathion-gram-moment"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
       "id": "ibm-pathion-gram-moment-pattern-basis",
       "statement": "On ibm_fez, ibm_marrakesh and ibm_kingston (16, 15 of 16 and 15 replicas), each of the 16 sign patterns of the four-qubit Gram-moment circuit, 8 of them at t = +-i, reads on its preregistered side of 3/8 on every non-void replica (rule 1: 0 of 16 misclassified), so every two-term nullity of A_5, A_6 and A_7 over R and over C follows by counting; rules 3 to 6 pass on every device, and rule 2 passes on ibm_marrakesh and ibm_kingston, while on ibm_fez the complex aligned patterns read 0.0037 [0.0009, 0.0065] below the real ones.",
       "domain": "hardware",
