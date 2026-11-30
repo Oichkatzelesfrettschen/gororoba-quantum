@@ -101,8 +101,14 @@ def half_sum(operand: tuple[int, int, int], right: bool) -> float:
     return float(output_contrast(laws[0], laws[1]).sum() / 2.0)
 
 
-def ideal_item(task: tuple[tuple[int, int, int], bool]) -> float:
-    return half_sum(*task)
+def ideal_item(task: tuple[tuple[int, int, int], bool]) -> int:
+    """The half-sum as an integer; the replay gate admits float-free records only, so a non-integral half-sum is
+    refused rather than rounded."""
+    value = half_sum(*task)
+    whole = round(value)
+    if abs(value - whole) >= ZERO * 1e3:
+        raise ValueError(f"the half-sum {value!r} of {task} is not an integer")
+    return whole
 
 
 def report() -> dict[str, Any]:
@@ -134,8 +140,8 @@ def report() -> dict[str, Any]:
             {
                 "operand": list(operand),
                 "nullity": nullity(operand),
-                "left_half_sum": round(left_null, 9),
-                "right_half_sum": round(right_null, 9),
+                "left_half_sum": left_null,
+                "right_half_sum": right_null,
                 "left_cz": left_row["cz"],
                 "left_depth": left_row["depth"],
                 "right_cz": right_row["cz"],
@@ -148,7 +154,7 @@ def report() -> dict[str, Any]:
         "patch": patch,
         "patch_edges": patch_edges,
         "rows": rows,
-        "R1_holds": all(abs(r["right_half_sum"] - r["nullity"]) < ZERO * 1e3 for r in rows),
+        "R1_holds": all(r["right_half_sum"] == r["nullity"] for r in rows),
         "left_matches_routing_json": all(
             retained[f"fused-{r['operand'][0]}-{r['operand'][1]}"] == r["left_cz"] for r in rows
         ),
