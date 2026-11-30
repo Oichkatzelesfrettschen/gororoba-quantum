@@ -120,6 +120,7 @@ def _tracked_pointers() -> list[Path]:
     return [ROOT / name for name in listed]
 
 
+@pytest.mark.audit
 def test_every_retained_pointer_resolves_to_its_archive() -> None:
     pointers = _tracked_pointers()
     _require(bool(pointers), "the repository tracks pointer files")

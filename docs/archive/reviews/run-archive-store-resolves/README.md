@@ -12,3 +12,9 @@ Local reviewers: none (owner's choice, 2026-11-30). The Advisor reviewed last, t
 | 4 | The loss needs a resolution path beyond a test table | Issue 1095, cited in `LOST_ARCHIVES`'s comment and the pool |
 | 5 | The first commit body says fifteen pointers where it is fifteen archives for 22 pointers | Kept; the history is never rewritten, and the pull-request body gives the counts |
 | 6 | A hosted reviewer may cite the parallel rule on the test's loop | Answered in advance: the loop reads about 60 archives in 0.13 s on the compute workstation, I/O-bound test code with no CPU-bound item work |
+
+## Hosted Codex (chatgpt-codex-connector), on head df4eec268
+
+| # | Finding | Disposition |
+|---|---|---|
+| H1 (P1) | The retained-archive check ran in the pull-request workflow, where `AGENTS.md` ("Record integrity ... on bounded fixtures; historical replays, digest and source checks ... run on demand") forbids it | Fixed: `@pytest.mark.audit`; `ci/pr_checks.sh` deselects the marker and gate `core-615` runs it on demand (`pyproject.toml` marker text) |
