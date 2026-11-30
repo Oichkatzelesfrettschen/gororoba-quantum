@@ -27,6 +27,8 @@ it printed its report from the checks it had run on ee69b0d1c. Fixes are in the 
 | grok 3: the popcount form of the A5-013 action in `doubling_split_action.py` does not carry z(N-) to z(N+); the sign diagonal +1 on e1..e7, -1 on e8..e15 conjugates C(N-) to C(N+) and forces the header factor p_{1,2,3} | adopted: the README names that diagonal and records the dispute over whether it is the A5-013 action; the weight factor rests on the red team's computation |
 | grok: nothing checked singles {1,3,7} out of the fitting weight masks; {2,4,8} fails | adopted as part of the five-dimensional affine space |
 
+| Hosted Codex round on head 884e216cf: one thread, the four fiber records loaded serially against the rule that independent CPU-bound work uses `parallel.py` | fixed in 36cc75108: the loads run through `parallel.ordered_map`; record and self-test reproduce on the compute workstation |
+
 ## Advisor verdict
 
 The Advisor confirmed the code dispositions and asked for: the example pair written in (S_W, S_H) order (fixed), the
