@@ -4669,6 +4669,27 @@
       "run": "results/live/2026-11-29T184621.210235Z",
       "family": "pathion complex kernel map (A_5, six qubits, t = +-i)",
       "question": "Does the six-qubit kernel map of e_1 + i e_3 and e_1 +- i e_26, beside their real twins e_1 + e_3 and e_1 + e_26, read the nullity over C on this device through the twin-pair selector contrast 16 c_C / (c_C + c_R)?"
+    },
+    {
+      "id": "ibm-kingston-pathion-complex-kernel-map-baseline",
+      "provider": "ibm",
+      "run": "results/live/2026-11-30T013833.990255Z",
+      "family": "pathion complex kernel map, coherent-phase test (A_5, six qubits, ibm_kingston)",
+      "question": "On one ibm_kingston placement without dynamical decoupling, does the six-qubit complex kernel map reproduce the shared bin-dependent visibility of its twin pairs?"
+    },
+    {
+      "id": "ibm-kingston-pathion-complex-kernel-map-dd",
+      "provider": "ibm",
+      "run": "results/live/2026-11-30T014017.250890Z",
+      "family": "pathion complex kernel map, coherent-phase test (A_5, six qubits, ibm_kingston)",
+      "question": "On the same placement with XX dynamical decoupling, does the shared bin-dependent visibility vanish and the twin estimator read 16 and 12?"
+    },
+    {
+      "id": "ibm-kingston-pathion-complex-kernel-map-dd-twirl",
+      "provider": "ibm",
+      "run": "results/live/2026-11-30T014308.566921Z",
+      "family": "pathion complex kernel map, coherent-phase test (A_5, six qubits, ibm_kingston)",
+      "question": "On the same placement with XX dynamical decoupling and Pauli twirling, does the shared bin-dependent visibility vanish and the twin estimator read 16 and 12?"
     }
   ],
   "claims": [

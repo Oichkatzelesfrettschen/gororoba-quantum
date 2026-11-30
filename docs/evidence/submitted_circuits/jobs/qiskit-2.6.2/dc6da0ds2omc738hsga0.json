@@ -1,0 +1,51 @@
+{
+ "schema": "submitted-circuit-row-v1",
+ "row": {
+  "job_id": "dc6da0ds2omc738hsga0",
+  "run": "results/live/2026-11-30T014308.566921Z",
+  "retained_file": "results/live/2026-11-30T014308.566921Z/submitted-isa.qpy",
+  "retained_sha256": "76e6bed2c20f972ae452bffe434bb18b01c5093dbc2b60d92ca3a3b7e04f7b7d",
+  "order_source": "record.json submission.jobs[].pubs",
+  "expected_pubs": [
+   "circuit-25251",
+   "circuit-26085",
+   "circuit-26919",
+   "circuit-27816",
+   "circuit-28713",
+   "circuit-29610",
+   "circuit-30507",
+   "circuit-31215",
+   "circuit-31923",
+   "circuit-32820",
+   "circuit-33717"
+  ],
+  "items": 11,
+  "item_kinds": [
+   "SamplexItem"
+  ],
+  "positional_matches": 11,
+  "submitted_qpy_sha256": [
+   "b923b42bdbfa1b74404b8f01e82a4da2cf61e839dbef86abc26a0a054453a9c1",
+   "25b494dad8af05697178c98bc4b47655fbe11e9cd0f1c44db8af1ae837756956",
+   "efef19ea87b5f60af6e1682d0d1b515dae7951860262de5e9678216f8e61bfde",
+   "1eb43e97e6a1d6c2725fb36e8d470c8ef2a631020fb83be9407ba2ba846cc567",
+   "25e360f30226a64ce8e51d5e42c7630e005ccd093dd1e6698ae8d9bf139c7e78",
+   "23f5dfe2e0a2f268b2a6330871027aaee7fcdaa9eb89e8653fe80e18c7d7a037",
+   "4e5bd29bf633d4393c42b63479e9c84c6b6fc8398d151f0d104d66b5843f86de",
+   "07443c2b3a448145958276e76b9517767e16c828e4fe9343c95574d35c1fc821",
+   "345844fc0e671589d56050b314cb7d161a319631822314ed1dd48d1cec1f4498",
+   "ac66fd348baec195b7b5d4e6d5fba58c813dc58c8e952f97de37abdee2e94318",
+   "6b943e83ad3eee6e37a4f9825df49b53c38f86cda2c9e0fb7334ef4f53955ed9"
+  ]
+ },
+ "provenance": {
+  "origin": "service",
+  "retrieved_utc": "2026-11-30T02:35:19.959947+00:00",
+  "operation": "read existing job inputs; submissions and uploads excluded",
+  "runtime_versions": {
+   "qiskit": "2.6.2",
+   "qiskit-ibm-runtime": "0.51.0"
+  },
+  "collector_sha256": "8d8a3bc5411da81d3c50b27bca876ca4149c684a43f92330e5adea0c83f0c2a0"
+ }
+}

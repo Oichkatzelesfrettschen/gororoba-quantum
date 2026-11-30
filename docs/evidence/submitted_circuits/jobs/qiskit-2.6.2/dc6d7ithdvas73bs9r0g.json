@@ -1,0 +1,51 @@
+{
+ "schema": "submitted-circuit-row-v1",
+ "row": {
+  "job_id": "dc6d7ithdvas73bs9r0g",
+  "run": "results/live/2026-11-30T013833.990255Z",
+  "retained_file": "results/live/2026-11-30T013833.990255Z/isa.qpy",
+  "retained_sha256": "9b0b0e5c8f4ebf25cfd4f33f3e885ec6764a43b75511d9872709c15836e2a0b7",
+  "order_source": "record.json submission.jobs[].pubs",
+  "expected_pubs": [
+   "ibm_kingston_static_pub_01",
+   "ibm_kingston_static_pub_02",
+   "ibm_kingston_static_pub_03",
+   "ibm_kingston_static_pub_04",
+   "ibm_kingston_static_pub_05",
+   "ibm_kingston_static_pub_06",
+   "ibm_kingston_static_pub_07",
+   "ibm_kingston_static_pub_08",
+   "ibm_kingston_static_pub_09",
+   "ibm_kingston_static_pub_10",
+   "ibm_kingston_static_pub_11"
+  ],
+  "items": 11,
+  "item_kinds": [
+   "CircuitItem"
+  ],
+  "positional_matches": 11,
+  "submitted_qpy_sha256": [
+   "9f4b73e1fc2225f35dcc639a7c1eddc061b314925692931a1c25d35d0356455f",
+   "13f69b76976998297e432de83da2fd056eb76edc9eaa9cdde0a28098c61f77c1",
+   "9fae264cde1388a9c483ea85b928b1f827367552df0b9163e512546d4ae1d110",
+   "73431215fa32de247fd3cba23fd4d13ba90f7e4f82b3fb7691aa93ce0ea71032",
+   "2a6724e1d0806a1bae29d0818f652bb7c5624cc2f8b9c7b3d3ca6f53b9844ebb",
+   "ed2aa3e98678dfe733ad7c587d7d4c6a4a615c9c19f614044dedd5c132958299",
+   "4d503531696b99ede6755911ef13af160a02adc554c12297f3ba6e0baba21cba",
+   "0f907f9dc2232d9456bb6ed87a37b20573d5ca7e2c3cc025661042630d06bd5a",
+   "a4959c4b37afc3aed8f6d121958234c3c27bc8b7a1c4db9e7d9bbcdda3f61b80",
+   "0f91337bd082edfd7512c31f5481b73653da0e303e60cf97183a4a415e7b5a71",
+   "1ed3b6c6d95f9e74219e32a6f33a9dc544fc65e5fe76268d31c9e9ee4d22d6ab"
+  ]
+ },
+ "provenance": {
+  "origin": "service",
+  "retrieved_utc": "2026-11-30T01:54:27.702985+00:00",
+  "operation": "read existing job inputs; submissions and uploads excluded",
+  "runtime_versions": {
+   "qiskit": "2.6.2",
+   "qiskit-ibm-runtime": "0.51.0"
+  },
+  "collector_sha256": "f4a09c11354074974f2268af2e48ec636f832260f9de8f2a1a4db61eb85ce888"
+ }
+}
