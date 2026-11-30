@@ -128,17 +128,20 @@ def unit(index: int) -> list[Fraction]:
     return v
 
 
+def product_row(job: tuple[int, str]) -> tuple[int, ...]:
+    """Row p of the sign table: the coefficient of e_(p XOR q) in e_p e_q for every q."""
+    p, convention = job
+    row = []
+    for q in range(DIMENSION):
+        out = doubling([int(k == p) for k in range(DIMENSION)], [int(k == q) for k in range(DIMENSION)], convention)
+        require(sum(abs(c) for c in out) == 1 and abs(out[p ^ q]) == 1, f"e{p} e{q} is not a signed unit")
+        row.append(out[p ^ q])
+    return tuple(row)
+
+
 @functools.cache
 def product_table(convention: str = "record") -> Table:
-    rows = []
-    for p in range(DIMENSION):
-        row = []
-        for q in range(DIMENSION):
-            out = doubling([int(k == p) for k in range(DIMENSION)], [int(k == q) for k in range(DIMENSION)], convention)
-            require(sum(abs(c) for c in out) == 1 and abs(out[p ^ q]) == 1, f"e{p} e{q} is not a signed unit")
-            row.append(out[p ^ q])
-        rows.append(tuple(row))
-    return tuple(rows)
+    return tuple(parallel.ordered_map(product_row, [(p, convention) for p in range(DIMENSION)], min_items=2))
 
 
 def table_mismatches(table: Table) -> int:
