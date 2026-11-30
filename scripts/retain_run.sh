@@ -35,6 +35,8 @@ trap cleanup EXIT
 trap 'exit 130' INT TERM HUP
 
 "$PYTHON" ci/seed_provenance.py --add-runtime
+# A run with dd or twirl submitted rewritten circuits; their checked copy must exist before the audit binds it.
+"$PYTHON" scripts/retain_submitted_program.py "$run"
 observed=$("$PYTHON" scripts/observe_qpu_job_inventory.py --out results/live/qpu-job-inventory.json)
 echo "$observed"
 inventory=$(echo "$observed" | sed -n 's/.*; wrote //p')

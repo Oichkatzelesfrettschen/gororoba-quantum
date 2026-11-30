@@ -1,0 +1,29 @@
+== fez: isa names 11 sample ['ibm_fez_static_pub_01', 'ibm_fez_static_pub_02']; pair-B non-rz skeleton equal: False; |U|=16 |LM|=12 |LA|=4
+  r0: r=0.879 rms=0.035 vU=0.091/0.097 vM=0.052/0.056 vA=0.125/0.111
+  r1: r=0.988 rms=0.038 vU=0.095/0.097 vM=0.032/0.034 vA=0.286/0.286
+  r2: r=0.945 rms=0.039 vU=0.176/0.166 vM=0.127/0.104 vA=0.209/0.220
+  r3: r=0.949 rms=0.039 vU=0.047/0.038 vM=0.008/0.010 vA=0.040/0.048
+  r4: r=0.774 rms=0.030 vU=0.243/0.260 vM=0.218/0.217 vA=0.218/0.208
+  r5: r=0.921 rms=0.033 vU=0.161/0.156 vM=0.086/0.081 vA=0.057/0.054
+  r6: r=0.957 rms=0.030 vU=0.196/0.182 vM=0.087/0.085 vA=0.154/0.164
+== kingston: isa names 11 sample ['ibm_kingston_static_pub_01', 'ibm_kingston_static_pub_02']; pair-B non-rz skeleton equal: False; |U|=16 |LM|=12 |LA|=4
+  r0: r=0.957 rms=0.047 vU=0.418/0.413 vM=0.366/0.352 vA=0.338/0.361
+  r1: r=0.953 rms=0.034 vU=-0.068/-0.072 vM=-0.037/-0.039 vA=-0.076/-0.050
+  r2: r=0.949 rms=0.055 vU=0.276/0.267 vM=0.239/0.242 vA=-0.007/-0.003
+  r3: r=0.918 rms=0.050 vU=-0.302/-0.315 vM=-0.199/-0.202 vA=-0.207/-0.246
+  r4: r=0.986 rms=0.045 vU=0.200/0.213 vM=-0.227/-0.235 vA=-0.114/-0.119
+  r5: r=0.936 rms=0.046 vU=0.290/0.257 vM=0.213/0.204 vA=0.331/0.342
+  r6: r=0.980 rms=0.052 vU=0.198/0.193 vM=0.005/0.008 vA=0.088/0.106
+  r7: r=0.942 rms=0.026 vU=0.364/0.366 vM=0.331/0.322 vA=0.284/0.292
+  r8: r=0.973 rms=0.043 vU=0.325/0.340 vM=0.170/0.183 vA=0.238/0.238
+  r9: r=0.871 rms=0.032 vU=0.463/0.453 vM=0.384/0.383 vA=0.375/0.372
+== marrakesh: isa names 11 sample ['ibm_marrakesh_static_pub_01', 'ibm_marrakesh_static_pub_02']; pair-B non-rz skeleton equal: False; |U|=16 |LM|=12 |LA|=4
+  r0: r=0.924 rms=0.033 vU=0.126/0.128 vM=0.114/0.104 vA=0.065/0.075
+  r1: r=0.770 rms=0.031 vU=0.221/0.219 vM=0.198/0.196 vA=0.228/0.224
+  r2: r=0.969 rms=0.036 vU=0.168/0.167 vM=0.183/0.168 vA=0.126/0.143
+  r3: r=0.863 rms=0.034 vU=0.268/0.269 vM=0.181/0.194 vA=0.193/0.171
+  r4 void: r=0.947 rms=0.043 vU=0.104/0.091 vM=0.043/0.048 vA=0.070/0.031
+  r5: r=0.501 rms=0.077 vU=0.118/0.093 vM=0.100/0.098 vA=0.105/0.081
+  r6: r=0.354 rms=0.028 vU=-0.014/-0.011 vM=0.005/0.004 vA=0.004/0.009
+  r7: r=0.680 rms=0.033 vU=0.179/0.182 vM=0.164/0.158 vA=0.143/0.151
+Note: the pair-B skeleton comparison read False only because isa.qpy holds the fused PUB circuits (ibm_*_static_pub_NN), not per-member circuits; the member names did not match, so that test is inconclusive and needs a per-member extraction from the fused PUBs.

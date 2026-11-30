@@ -77,6 +77,7 @@ def test_retention_appends_every_register_of_the_run_instance(
     expected = [
         "scripts/reconcile_qpu_inventory.py",
         "ci/seed_provenance.py",
+        "scripts/retain_submitted_program.py",
         "scripts/observe_qpu_job_inventory.py",
         "scripts/reconcile_qpu_inventory.py",
         *registers,
@@ -98,9 +99,10 @@ def test_a_refused_acquisition_fails_the_retention(tmp_path: Path) -> None:
 
 def test_actor_retention_checks_external_receipt_before_inventory(tmp_path: Path) -> None:
     result, steps = _retain(tmp_path, "results/live/qpu-job-inventory.f59f9992321c.json", actor=True)
-    if result.returncode != 0 or steps[:3] != [
+    if result.returncode != 0 or steps[:4] != [
         "scripts/reconcile_qpu_inventory.py",
         "ci/seed_provenance.py",
+        "scripts/retain_submitted_program.py",
         "scripts/observe_qpu_job_inventory.py",
     ]:
         raise AssertionError(f"{result.returncode} {steps}")

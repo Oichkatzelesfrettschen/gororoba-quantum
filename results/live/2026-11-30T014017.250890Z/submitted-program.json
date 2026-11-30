@@ -1,0 +1,148 @@
+{
+  "files": {
+    "templates": {
+      "file": "submitted-isa.qpy",
+      "sha256": "6696d9b9e0e80ff36dd42551fd5d197a8a0d9526d7888c99f54b9abdc27a0dcd"
+    }
+  },
+  "jobs": [
+    {
+      "items": [
+        {
+          "kind": "CircuitItem",
+          "parameters": 0,
+          "pub": "ibm_kingston_static_pub_01",
+          "rebuild_checks": {
+            "circuit": true,
+            "kind": true
+          },
+          "template": "ibm_kingston_static_pub_01",
+          "template_qpy_sha256": "d24b4455d94268df676cd903f01ed88e3ffe8eda95af2ab41068a55f9a716b3b"
+        },
+        {
+          "kind": "CircuitItem",
+          "parameters": 0,
+          "pub": "ibm_kingston_static_pub_02",
+          "rebuild_checks": {
+            "circuit": true,
+            "kind": true
+          },
+          "template": "ibm_kingston_static_pub_02",
+          "template_qpy_sha256": "a4b8fdaf21d1b54e751fb8ccbffa06a942ca8dacc4205f79316c4bff1f1dc6e4"
+        },
+        {
+          "kind": "CircuitItem",
+          "parameters": 0,
+          "pub": "ibm_kingston_static_pub_03",
+          "rebuild_checks": {
+            "circuit": true,
+            "kind": true
+          },
+          "template": "ibm_kingston_static_pub_03",
+          "template_qpy_sha256": "a8247361d601ee9444ea8f0756f31f07b1f7405f2815dce4f28e6b507472b0b1"
+        },
+        {
+          "kind": "CircuitItem",
+          "parameters": 0,
+          "pub": "ibm_kingston_static_pub_04",
+          "rebuild_checks": {
+            "circuit": true,
+            "kind": true
+          },
+          "template": "ibm_kingston_static_pub_04",
+          "template_qpy_sha256": "77e1927e35421c01e68bd00e9f71b79800dce5a2fb8f66025f5e4d2e77973bfa"
+        },
+        {
+          "kind": "CircuitItem",
+          "parameters": 0,
+          "pub": "ibm_kingston_static_pub_05",
+          "rebuild_checks": {
+            "circuit": true,
+            "kind": true
+          },
+          "template": "ibm_kingston_static_pub_05",
+          "template_qpy_sha256": "dfd0bd387d2adc583061e736dd2276b10e887014cb6a7147e379f4e85efb31df"
+        },
+        {
+          "kind": "CircuitItem",
+          "parameters": 0,
+          "pub": "ibm_kingston_static_pub_06",
+          "rebuild_checks": {
+            "circuit": true,
+            "kind": true
+          },
+          "template": "ibm_kingston_static_pub_06",
+          "template_qpy_sha256": "86b854edb3a70512e455814591fd8784f6c995ac6f2ee3899f760a753fb7c2c1"
+        },
+        {
+          "kind": "CircuitItem",
+          "parameters": 0,
+          "pub": "ibm_kingston_static_pub_07",
+          "rebuild_checks": {
+            "circuit": true,
+            "kind": true
+          },
+          "template": "ibm_kingston_static_pub_07",
+          "template_qpy_sha256": "24592157c1dc4f8fa5ad6e74ecd75619131bf952e0a23924b928b12c0fb2f6fe"
+        },
+        {
+          "kind": "CircuitItem",
+          "parameters": 0,
+          "pub": "ibm_kingston_static_pub_08",
+          "rebuild_checks": {
+            "circuit": true,
+            "kind": true
+          },
+          "template": "ibm_kingston_static_pub_08",
+          "template_qpy_sha256": "26f838e5c0ada5e2ec6ca2062a73ac0e78fc0d672ddd7678d266dd083b21d2b7"
+        },
+        {
+          "kind": "CircuitItem",
+          "parameters": 0,
+          "pub": "ibm_kingston_static_pub_09",
+          "rebuild_checks": {
+            "circuit": true,
+            "kind": true
+          },
+          "template": "ibm_kingston_static_pub_09",
+          "template_qpy_sha256": "275374abcc541efddb3387ce3bef37d98aef985aaa1a23e766a1038cfd7ef6a9"
+        },
+        {
+          "kind": "CircuitItem",
+          "parameters": 0,
+          "pub": "ibm_kingston_static_pub_10",
+          "rebuild_checks": {
+            "circuit": true,
+            "kind": true
+          },
+          "template": "ibm_kingston_static_pub_10",
+          "template_qpy_sha256": "86e73cf4494e2f2ba4a10e2fe5b0ed33c6854ab7332f0ae6b5ad4cf346b454aa"
+        },
+        {
+          "kind": "CircuitItem",
+          "parameters": 0,
+          "pub": "ibm_kingston_static_pub_11",
+          "rebuild_checks": {
+            "circuit": true,
+            "kind": true
+          },
+          "template": "ibm_kingston_static_pub_11",
+          "template_qpy_sha256": "32628f4291f1e2d08ee45641a7ef35093b5dd7909fd24d57c64950a2b2d450bc"
+        }
+      ],
+      "job_id": "dc6d8einj2vs73dml9mg",
+      "shots": 16384
+    }
+  ],
+  "method": "live_run.configure_sampler(backend, 'static', twirl, dd, [], shots) then qiskit_ibm_runtime.executor_sampler.prepare.prepare(isa circuits in PUB order, sampler.options, None, add_tags=False, backend=backend); each item compared with job.inputs['quantum_program'].items",
+  "policy": {
+    "dd": "XX",
+    "twirl": false
+  },
+  "runtime_versions": {
+    "qiskit": "2.6.2",
+    "qiskit-ibm-runtime": "0.51.0",
+    "samplomatic": "0.21.0"
+  },
+  "schema": "submitted-program-v1"
+}

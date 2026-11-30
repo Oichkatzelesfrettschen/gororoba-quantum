@@ -245,3 +245,155 @@ def test_check_rows_refuses_a_ledger_of_another_qiskit_release(tmp_path, monkeyp
     other.mkdir(parents=True)
     with pytest.raises(SystemExit, match="rows of another Qiskit release"):
         comparison.check_rows(other)
+
+
+def rewritten_run(tmp_path, monkeypatch, *, policy, manifest: bool = True, kind: str = "SamplexItem"):
+    """A twirled or DD run: isa.qpy names the PUB, the retained template carries the service's own name."""
+    import gzip
+
+    from qiskit import QuantumCircuit, qpy
+
+    run = tmp_path / "results/live/rewritten"
+    run.mkdir(parents=True)
+    with (run / "isa.qpy").open("wb") as stream:
+        qpy.dump([QuantumCircuit(1, name="pub_01")], stream)
+    record = {
+        "policy": policy,
+        "shots": 1024,
+        "submission": {"jobs": [{"job_id": "rjob", "pubs": [{"name": "pub_01"}]}]},
+    }
+    (run / "record.json").write_text(json.dumps(record))
+    if manifest:
+        template = QuantumCircuit(1, name="circuit-7")
+        with (run / comparison.PROGRAM_TEMPLATES).open("wb") as stream:
+            qpy.dump([template], stream)
+        files = {"templates": {"file": comparison.PROGRAM_TEMPLATES}}
+        if kind == "SamplexItem":
+            (run / comparison.PROGRAM_SAMPLEXES).write_bytes(gzip.compress(json.dumps({"circuit-7": "{}"}).encode()))
+            files["samplexes"] = {"file": comparison.PROGRAM_SAMPLEXES}
+        for entry in files.values():
+            entry["sha256"] = hashlib.sha256((run / entry["file"]).read_bytes()).hexdigest()
+        item = {
+            "pub": "pub_01",
+            "kind": kind,
+            "template": "circuit-7",
+            "template_qpy_sha256": comparison.qpy_digest(template),
+            "rebuild_checks": dict.fromkeys(comparison.REBUILD_CHECKS[kind], True),
+        }
+        shots = 1024 // 32 if kind == "SamplexItem" else 1024
+        document = {
+            "schema": "submitted-program-v1",
+            "policy": {"dd": policy.get("dd"), "twirl": bool(policy.get("twirl"))},
+            "files": files,
+            "jobs": [{"job_id": "rjob", "shots": shots, "items": [item]}],
+        }
+        (run / comparison.PROGRAM_MANIFEST).write_text(json.dumps(document))
+    monkeypatch.setattr(comparison, "ROOT", tmp_path)
+    return run, {"job_id": "rjob", "run": "results/live/rewritten"}
+
+
+def mutate_manifest(run, change) -> None:
+    path = run / comparison.PROGRAM_MANIFEST
+    document = json.loads(path.read_text())
+    change(document)
+    path.write_text(json.dumps(document))
+
+
+def test_twirled_run_compares_against_the_retained_templates(tmp_path, monkeypatch) -> None:
+    _, job = rewritten_run(tmp_path, monkeypatch, policy={"dd": "XX", "twirl": True})
+    path, names = comparison.expected_order(job)
+    if path.name != comparison.PROGRAM_TEMPLATES or names != ["circuit-7"]:
+        raise AssertionError((path, names))
+    if comparison.item_kinds(job) != ["SamplexItem"]:
+        raise AssertionError(comparison.item_kinds(job))
+    circuits = comparison.expected_circuits(path, names)
+    if comparison.program_digests(job) != [comparison.qpy_digest(c) for c in circuits]:
+        raise AssertionError("the manifest's template digests equal the retained templates'")
+
+
+def test_dd_run_without_a_program_manifest_fails(tmp_path, monkeypatch) -> None:
+    _, job = rewritten_run(tmp_path, monkeypatch, policy={"dd": "XX"}, manifest=False)
+    with pytest.raises((SystemExit, ValueError), match="retains no"):
+        comparison.expected_order(job)
+
+
+def test_changed_template_file_fails(tmp_path, monkeypatch) -> None:
+    run, job = rewritten_run(tmp_path, monkeypatch, policy={"twirl": True})
+    (run / comparison.PROGRAM_TEMPLATES).write_bytes(b"changed")
+    with pytest.raises((SystemExit, ValueError), match="changed"):
+        comparison.expected_order(job)
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (lambda d: d["jobs"][0]["items"][0].update(pub="pub_02"), "manifest PUBs differ"),
+        (lambda d: d["jobs"][0]["items"][0]["rebuild_checks"].update(circuit=False), "failed its rebuild"),
+        (lambda d: d["jobs"][0]["items"][0]["rebuild_checks"].pop("samplex"), "rebuild check keys"),
+        (lambda d: d["jobs"][0]["items"][0]["rebuild_checks"].clear(), "rebuild check keys"),
+        (lambda d: d["policy"].update(dd="XY4"), "policy differs"),
+        (lambda d: d["jobs"][0].update(shots=1024), "shots differ"),
+        (lambda d: d["files"]["samplexes"].update(file="../other.json.gz"), "samplex file"),
+        (lambda d: d["jobs"][0]["items"][0].update(template="circuit-8"), "templates differ from the manifest"),
+    ],
+)
+def test_mutated_manifest_fails(tmp_path, monkeypatch, change, message) -> None:
+    run, job = rewritten_run(tmp_path, monkeypatch, policy={"twirl": True})
+    mutate_manifest(run, change)
+    with pytest.raises((SystemExit, ValueError, KeyError), match=message):
+        comparison.expected_order(job)
+
+
+def test_manifest_template_digest_that_differs_is_visible(tmp_path, monkeypatch) -> None:
+    run, job = rewritten_run(tmp_path, monkeypatch, policy={"twirl": True})
+    mutate_manifest(run, lambda d: d["jobs"][0]["items"][0].update(template_qpy_sha256="0" * 64))
+    if comparison.program_digests(job) == [
+        comparison.qpy_digest(c) for c in comparison.expected_circuits(*comparison.expected_order(job))
+    ]:
+        raise AssertionError("_check_job compares these digests; a changed one must differ")
+
+
+def test_unrewritten_run_keeps_isa_and_circuit_items(tmp_path, monkeypatch) -> None:
+    _, job = rewritten_run(tmp_path, monkeypatch, policy={}, manifest=False)
+    path, names = comparison.expected_order(job)
+    if path.name != "isa.qpy" or names != ["pub_01"] or comparison.item_kinds(job) != ["CircuitItem"]:
+        raise AssertionError((path, names))
+
+
+def test_randomization_count_matches_live_run() -> None:
+    text = (Path(comparison.__file__).resolve().parents[1] / "gororoba_quantum/live_run.py").read_text()
+    if f"TWIRLING_RANDOMIZATIONS = {comparison.TWIRLING_RANDOMIZATIONS}" not in text:
+        raise AssertionError("the comparison's randomization count must equal live_run's")
+
+
+def test_check_job_refuses_a_manifest_digest_that_differs(tmp_path, monkeypatch) -> None:
+    run, job = rewritten_run(tmp_path, monkeypatch, policy={"twirl": True})
+    path, names = comparison.expected_order(job)
+    circuits = comparison.expected_circuits(path, names)
+    digests = [comparison.qpy_digest(c) for c in circuits]
+    row = {
+        "job_id": "rjob",
+        "run": job["run"],
+        "retained_file": path.relative_to(tmp_path).as_posix(),
+        "retained_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "order_source": "record.json submission.jobs[].pubs",
+        "expected_pubs": names,
+        "items": 1,
+        "item_kinds": ["SamplexItem"],
+        "positional_matches": 1,
+        "submitted_qpy_sha256": digests,
+    }
+    task = (row, path, names, row["retained_file"], 1, ["SamplexItem"])
+    comparison._check_job((*task, digests))
+    with pytest.raises((SystemExit, ValueError), match="manifest template digests differ"):
+        comparison._check_job((*task, ["0" * 64]))
+
+
+def test_a_job_of_a_nonuniform_allocation_uses_its_own_shots(tmp_path, monkeypatch) -> None:
+    run, job = rewritten_run(tmp_path, monkeypatch, policy={"twirl": True})
+    record = json.loads((run / "record.json").read_text())
+    record["shots"], record["submission"]["jobs"][0]["shots"] = 4096, 1024
+    (run / "record.json").write_text(json.dumps(record))
+    path, _ = comparison.expected_order(job)
+    if path.name != comparison.PROGRAM_TEMPLATES:
+        raise AssertionError("the job's own shots, not the record's maximum, set its program shots")
