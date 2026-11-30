@@ -116,6 +116,12 @@ codex and grok reviewed this record on one [brief](local-review-brief.md) ([code
 (Welch replaces it), the record gained `--check` and a gate, two carried-today cells are corrected, the power scatter
 source is corrected, and the shared-null row cites the PR 1112 run.
 
+## Noise sweep (zero QPU)
+
+The [noise sweep](noise-sweep/README.md) ran on the retained 149-CZ compile. No single bit-4 idle mechanism reproduces
+the gap: static ZZ has the wrong sign, quasi-static detuning tops out at -0.047, and dephasing is too weak. The gap
+therefore needs a mechanism beyond the bit-4 wire's idle noise.
+
 ## Status after the Advisor
 
 The Advisor reviewed the reconciliation last. Its points, each with the action taken:
