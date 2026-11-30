@@ -74,14 +74,18 @@ zero-QPU checks narrow the reading:
   PUBs that carry pair B and the real twins, beyond a reordering of commuting CZ gates, at 157 against 149 CZ per
   replica (pair B and e_1 + e_26) and 125 against 117 (e_1 + e_3). The baseline-to-decoupling change therefore
   coincides with a recompiled, deeper circuit for exactly the members that moved.
-- The twirled programs box each circuit into layers before decoupling pads it, so they carry 3.6 to 4.2 times the
-  decoupling pulses of the decoupling arm (x gates beside a delay) and 0.25 to 0.43 of its total delay. The twirled arm thus changes the decoupling
+- The twirled programs box each circuit into layers before decoupling pads it. On the three PUBs the decoupling and
+  twirled arms compile alike, they carry 4.16 times the decoupling pulses (x gates beside a delay) at 0.25 to 0.42 of
+  the total delay. The twirled arm thus changes the decoupling
   schedule as well as adding twirling, and "twirling removes the e_1 + e_3 offset" in the reading above is one of two
   candidates, the other being the denser decoupling.
 - Per output bin, normalized by the replicas' mean pair-B visibility, the baseline-to-decoupling change loads on the
   twins' sign classes (F test p 0.028, R^2 0.22 against 0.18 for the output bits): L_A falls by 0.40 and L_M rises
-  by 0.18 of the pooled visibility, the direction that raises N_C_hat of pair B. Normalized replica by replica, one
-  baseline replica whose pair-B visibility reads -0.06 dominates, and the change loads on neither model (p 0.53).
+  by 0.18 of the pooled visibility. Through N_C_hat(B) = 8 + (6 v_M - 2 v_A) / v_U these class means give 10.15 and
+  12.03, so the loading restates the estimator's shift from 9.75 to 12.04 rather than adding evidence. Normalized
+  replica by replica, one baseline replica whose pair-B visibility reads -0.06 dominates, and the change loads on
+  neither model (p 0.53).
 
-The discriminating follow-up therefore fixes the transpiler seed across its arms (one ISA circuit for every arm) and
-adds an arm with the twirled program's layering and decoupling but no randomization.
+The discriminating follow-up therefore fixes the transpiler seed across its arms (one ISA circuit for every arm).
+Proposed beside it, if the runtime can build one: an arm with the twirled program's layering and decoupling but no
+randomization.

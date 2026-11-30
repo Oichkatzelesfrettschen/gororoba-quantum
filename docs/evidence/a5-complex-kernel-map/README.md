@@ -93,5 +93,6 @@ Gates `core-a5-complex-kernel-map` and `core-a5-complex-kernel-map-self-test` in
     record `results/live/pathion_complex_map_coherent_phase.json` measures
     (claim `ibm-kingston-pathion-complex-kernel-map-arm-readings`). The decoupling arm compiled a different, deeper
     circuit for the members that moved. The twirled arm also carries denser decoupling.
-- The next discriminating run fixes one ISA circuit for every arm. It adds an arm with the twirled program's layering
-  and decoupling but no randomization, and separates gate twirling from measurement twirling.
+- The next discriminating run fixes one ISA circuit for every arm and separates gate twirling from measurement
+  twirling. Proposed beside them: an arm with the twirled program's layering and decoupling but no randomization,
+  if the runtime can build one.
