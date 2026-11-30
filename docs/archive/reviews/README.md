@@ -7,6 +7,7 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [a5-242-redesign/README.md](a5-242-redesign/README.md) | Five red-teamers (agy Neon high, grok 4.7 xhigh, codex daybreak-blue, opencode glm-5.3 and deepseek) on the A5-242 next step (pool row QPU-80): the rerun refuted for power, the bit-4 gap collapsing under XX decoupling on the retained kingston run (post hoc), the candidate direct designs and a consolidated antipattern table |
 | [a5-w8-special-fiber-subloci/README.md](a5-w8-special-fiber-subloci/README.md) | Hosted Codex review on the W8 special-fiber sub-loci certificate and H_03 minimal mutation test (PR 1090): synthetic in-memory fixtures for workflow tests and the full-grid fixed normalization C_grid = 20 beside the \|t\| <= 2 campaign normalization C = 10 |
 | [a5-evidence-real-checkout-paths/review-record.md](a5-evidence-real-checkout-paths/review-record.md) | Advisor, hosted Codex and an opencode red team on the a5 kernel generator and rank-locus probes re-pointed at the workspace checkout (PR 1061): the lint scope, the probe import path, the missed make_kernel.py, the restored vb manifest and the arc scripts moved to PR 1064 |
 | [ascella-ci-check-split/review-record.md](ascella-ci-check-split/review-record.md) | opencode-go red team and the Advisor on the Ascella check split (PR 1066): the plan-path boundary, the pinned frozen successor and the caller sweep |
