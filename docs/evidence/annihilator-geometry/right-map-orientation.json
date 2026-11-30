@@ -1,11 +1,18 @@
 {
-  "schema": "right-map-orientation-v1",
-  "seeds": [
-    56793,
-    56812
-  ],
-  "optimization_level": 3,
+  "schema": "right-map-orientation-v2",
   "levels": {
+    "2": {
+      "pairs": 6,
+      "one_point": 6,
+      "left_odd": 2,
+      "right_even": 2
+    },
+    "3": {
+      "pairs": 42,
+      "one_point": 42,
+      "left_odd": 42,
+      "right_even": 42
+    },
     "4": {
       "pairs": 210,
       "one_point": 210,
@@ -31,9 +38,97 @@
       "right_even": 16002
     }
   },
-  "O1": true,
-  "O2": true,
-  "sweep": [
+  "qiskit": "2.6.2",
+  "optimization_level": 3,
+  "basis": [
+    "cz",
+    "rz",
+    "sx",
+    "x"
+  ],
+  "arm": "minus (ORIENTATION = 0), bound",
+  "seeds": [
+    56793,
+    40682,
+    40656,
+    44817,
+    14180,
+    44661,
+    48026,
+    32040,
+    11159,
+    4702,
+    12265,
+    39691,
+    27535,
+    60467,
+    41509,
+    60608,
+    54324,
+    31783,
+    1013,
+    52600,
+    16239
+  ],
+  "seed_source": {
+    "retained": "results/live/2026-11-30T012150.797374Z/record.json: groups[0].seed_transpiler",
+    "sweep": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json, indices 0 to 19"
+  },
+  "patch": [
+    104,
+    105,
+    106,
+    107,
+    117,
+    125
+  ],
+  "patch_edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      4
+    ]
+  ],
+  "inputs": {
+    "results/live/2026-11-30T012150.797374Z/record.json": "9ebd6aaa9a5f7a88ba7727d235e72c548a6e1d1458d22389b725c6e465007407",
+    "docs/evidence/heron_platform/targets-v2.json": "c6a7c466b4bb3a0e08bd4e99aec17d15db0058cfe67a7027533aa221ba3471b5"
+  },
+  "rows": [
     {
       "operand": [
         1,
@@ -45,49 +140,55 @@
         89,
         89,
         89,
+        89,
+        89,
+        91,
+        91,
+        91,
+        89,
+        91,
+        89,
         91,
         89,
         89,
         89,
         89,
         89,
-        89,
-        89,
-        89,
-        91,
-        89,
-        89,
         91,
         91,
-        89,
-        91
+        89
       ],
       "right_cz": [
         46,
         54,
         54,
         54,
-        54,
-        54,
-        54,
-        54,
+        46,
         54,
         54,
         46,
         54,
+        46,
         54,
-        54,
+        46,
         54,
         46,
         54,
         54,
+        46,
         54,
-        46
+        46,
+        46,
+        54
       ],
-      "right_lower_seeds": 20,
+      "right_lower_seeds": 21,
       "right_higher_seeds": 0,
-      "left_median_x2": 178,
-      "right_median_x2": 108
+      "median_x2": {
+        "sel_L_ori_L": 178,
+        "sel_L_ori_R": 182,
+        "sel_R_ori_L": 170,
+        "sel_R_ori_R": 108
+      }
     },
     {
       "operand": [
@@ -115,14 +216,16 @@
         100,
         100,
         100,
+        100,
         100
       ],
       "right_cz": [
         93,
         93,
         93,
-        97,
-        97,
+        93,
+        93,
+        93,
         93,
         93,
         93,
@@ -139,10 +242,14 @@
         93,
         93
       ],
-      "right_lower_seeds": 20,
+      "right_lower_seeds": 21,
       "right_higher_seeds": 0,
-      "left_median_x2": 200,
-      "right_median_x2": 186
+      "median_x2": {
+        "sel_L_ori_L": 200,
+        "sel_L_ori_R": 204,
+        "sel_R_ori_L": 186,
+        "sel_R_ori_R": 186
+      }
     },
     {
       "operand": [
@@ -151,6 +258,7 @@
         1
       ],
       "left_cz": [
+        99,
         99,
         99,
         99,
@@ -192,12 +300,17 @@
         100,
         100,
         100,
+        100,
         100
       ],
       "right_lower_seeds": 0,
-      "right_higher_seeds": 20,
-      "left_median_x2": 198,
-      "right_median_x2": 200
+      "right_higher_seeds": 21,
+      "median_x2": {
+        "sel_L_ori_L": 198,
+        "sel_L_ori_R": 202,
+        "sel_R_ori_L": 194,
+        "sel_R_ori_R": 200
+      }
     },
     {
       "operand": [
@@ -225,34 +338,40 @@
         104,
         104,
         104,
+        104,
         104
       ],
       "right_cz": [
         57,
         53,
-        53,
-        53,
-        53,
-        53,
-        53,
         57,
         53,
-        53,
-        57,
-        53,
-        57,
-        57,
         57,
         53,
         57,
         53,
         53,
-        53
+        53,
+        57,
+        53,
+        57,
+        53,
+        53,
+        53,
+        57,
+        57,
+        57,
+        53,
+        57
       ],
-      "right_lower_seeds": 20,
+      "right_lower_seeds": 21,
       "right_higher_seeds": 0,
-      "left_median_x2": 208,
-      "right_median_x2": 106
+      "median_x2": {
+        "sel_L_ori_L": 208,
+        "sel_L_ori_R": 204,
+        "sel_R_ori_L": 174,
+        "sel_R_ori_R": 106
+      }
     },
     {
       "operand": [
@@ -263,51 +382,57 @@
       "left_cz": [
         96,
         96,
-        100,
-        96,
-        100,
-        100,
-        100,
         96,
         96,
         100,
         100,
         96,
+        100,
+        100,
         96,
+        100,
+        96,
+        96,
+        96,
+        100,
+        100,
         100,
         100,
         96,
         96,
-        100,
-        96,
-        96
+        100
       ],
       "right_cz": [
         62,
         64,
         64,
-        62,
-        62,
-        62,
-        62,
+        64,
+        64,
         64,
         64,
         62,
-        64,
         62,
         64,
         62,
         64,
-        64,
+        62,
+        62,
         62,
         64,
         62,
-        64
+        64,
+        62,
+        62,
+        62
       ],
-      "right_lower_seeds": 20,
+      "right_lower_seeds": 21,
       "right_higher_seeds": 0,
-      "left_median_x2": 192,
-      "right_median_x2": 126
+      "median_x2": {
+        "sel_L_ori_L": 192,
+        "sel_L_ori_R": 184,
+        "sel_R_ori_L": 186,
+        "sel_R_ori_R": 124
+      }
     },
     {
       "operand": [
@@ -335,15 +460,11 @@
         95,
         95,
         95,
+        95,
         95
       ],
       "right_cz": [
         82,
-        82,
-        82,
-        82,
-        80,
-        80,
         80,
         82,
         82,
@@ -352,18 +473,30 @@
         80,
         82,
         82,
+        80,
         82,
         82,
         82,
+        80,
         82,
         82,
+        80,
+        82,
+        82,
+        80,
         82
       ],
-      "right_lower_seeds": 20,
+      "right_lower_seeds": 21,
       "right_higher_seeds": 0,
-      "left_median_x2": 190,
-      "right_median_x2": 164
+      "median_x2": {
+        "sel_L_ori_L": 190,
+        "sel_L_ori_R": 202,
+        "sel_R_ori_L": 198,
+        "sel_R_ori_R": 164
+      }
     }
   ],
+  "O1": true,
+  "O2": true,
   "S1": true
 }
