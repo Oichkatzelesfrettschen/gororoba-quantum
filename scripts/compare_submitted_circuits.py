@@ -122,17 +122,17 @@ def submitted_program(run: Path, job_id: str) -> dict[str, Any] | None:
     for entry in files.values():
         digest = hashlib.sha256((run / entry["file"]).read_bytes()).hexdigest()
         require(digest == entry["sha256"], f"{run / entry['file']} changed")
-    samplex_templates = set()
+    samplex_templates: set[str] = set()
     for job in manifest["jobs"]:
+        job_samplexes = {item["template"] for item in job["items"] if item["kind"] == "SamplexItem"}
         for item in job["items"]:
             require(
                 sorted(item["rebuild_checks"]) == REBUILD_CHECKS[item["kind"]], f"{item['pub']}: rebuild check keys"
             )
             require(all(item["rebuild_checks"].values()), f"{manifest_path}: {item['pub']} failed its rebuild")
-            if item["kind"] == "SamplexItem":
-                samplex_templates.add(item["template"])
-        per_randomization = TWIRLING_RANDOMIZATIONS if samplex_templates else 1
+        per_randomization = TWIRLING_RANDOMIZATIONS if job_samplexes else 1
         require(job["shots"] * per_randomization == record["shots"], f"{manifest_path}: {job['job_id']} shots differ")
+        samplex_templates |= job_samplexes
     require(("samplexes" in files) == bool(samplex_templates), f"{manifest_path}: samplex file mismatch")
     if samplex_templates:
         retained = json.loads(gzip.decompress((run / PROGRAM_SAMPLEXES).read_bytes()))

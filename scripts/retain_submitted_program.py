@@ -125,12 +125,24 @@ def qpy_digest(circuit: Any) -> str:
 def main() -> int:
     require(len(sys.argv) == 2, "usage: retain_submitted_program.py RUN")
     run = Path(sys.argv[1])
+    if not (run / "record.json").is_file():
+        print(f"retain_submitted_program: {run} keeps no record.json; its retention names its own circuit files")
+        return 0
     record = json.loads((run / "record.json").read_text(encoding="utf-8"))
     if not rewrites(record):
         print(f"retain_submitted_program: {run} submitted its ISA circuits unchanged; nothing to retain")
         return 0
-    for name in (PROGRAM, TEMPLATES, SAMPLEXES):
-        require(not (run / name).exists(), f"{run / name} exists; retained programs are never rewritten")
+    present = [name for name in (TEMPLATES, SAMPLEXES, PROGRAM) if (run / name).exists()]
+    if (run / PROGRAM).exists():
+        # The manifest is written last, so its presence marks a finished retention: a rerun of retain_run.sh after a
+        # later step failed validates the retained files and goes on.
+        manifest = json.loads((run / PROGRAM).read_text(encoding="utf-8"))
+        for entry in manifest["files"].values():
+            digest = hashlib.sha256((run / entry["file"]).read_bytes()).hexdigest()
+            require(digest == entry["sha256"], f"{run / entry['file']} differs from {PROGRAM}")
+        print(f"retain_submitted_program: {run / PROGRAM} already retained; its files keep their digests")
+        return 0
+    require(not present, f"{run} holds {present} without {PROGRAM}: an interrupted retention; inspect and trash them")
 
     from qiskit import qpy
     from qiskit_ibm_runtime import QiskitRuntimeService

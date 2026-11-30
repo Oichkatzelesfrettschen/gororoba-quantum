@@ -358,3 +358,32 @@ def test_unrewritten_run_keeps_isa_and_circuit_items(tmp_path, monkeypatch) -> N
     path, names = comparison.expected_order(job)
     if path.name != "isa.qpy" or names != ["pub_01"] or comparison.item_kinds(job) != ["CircuitItem"]:
         raise AssertionError((path, names))
+
+
+def test_randomization_count_matches_live_run() -> None:
+    text = (Path(comparison.__file__).resolve().parents[1] / "gororoba_quantum/live_run.py").read_text()
+    if f"TWIRLING_RANDOMIZATIONS = {comparison.TWIRLING_RANDOMIZATIONS}" not in text:
+        raise AssertionError("the comparison's randomization count must equal live_run's")
+
+
+def test_check_job_refuses_a_manifest_digest_that_differs(tmp_path, monkeypatch) -> None:
+    run, job = rewritten_run(tmp_path, monkeypatch, policy={"twirl": True})
+    path, names = comparison.expected_order(job)
+    circuits = comparison.expected_circuits(path, names)
+    digests = [comparison.qpy_digest(c) for c in circuits]
+    row = {
+        "job_id": "rjob",
+        "run": job["run"],
+        "retained_file": path.relative_to(tmp_path).as_posix(),
+        "retained_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "order_source": "record.json submission.jobs[].pubs",
+        "expected_pubs": names,
+        "items": 1,
+        "item_kinds": ["SamplexItem"],
+        "positional_matches": 1,
+        "submitted_qpy_sha256": digests,
+    }
+    task = (row, path, names, row["retained_file"], 1, ["SamplexItem"])
+    comparison._check_job((*task, digests))
+    with pytest.raises((SystemExit, ValueError), match="manifest template digests differ"):
+        comparison._check_job((*task, ["0" * 64]))

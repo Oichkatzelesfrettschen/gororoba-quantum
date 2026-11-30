@@ -53,3 +53,48 @@ def test_arguments_compare_by_bound_value() -> None:
         one, TensorInterface([spec]).bind(parameter_values=np.array([1.0]))
     ):
         raise AssertionError("arguments must compare by their bound values")
+
+
+def run_main(tmp_path, record, monkeypatch, files=()):  # noqa: ANN001, ANN201
+    import json
+    import sys
+
+    run = tmp_path / "run"
+    run.mkdir()
+    if record is not None:
+        (run / "record.json").write_text(json.dumps(record))
+    for name, data in files:
+        (run / name).write_bytes(data)
+    monkeypatch.setattr(sys, "argv", ["retain_submitted_program.py", str(run)])
+    return run, program.main
+
+
+def test_a_run_without_a_record_is_skipped(tmp_path, monkeypatch) -> None:
+    _, main = run_main(tmp_path, None, monkeypatch)
+    if main() != 0:
+        raise AssertionError("a recovered or actor run without record.json passes unchanged")
+
+
+def test_a_retained_program_is_validated_and_skipped(tmp_path, monkeypatch) -> None:
+    import hashlib
+    import json
+
+    import pytest
+
+    record = {"policy": {"dd": "XX"}}
+    run, main = run_main(tmp_path, record, monkeypatch, [(program.TEMPLATES, b"templates")])
+    files = {"templates": {"file": program.TEMPLATES, "sha256": hashlib.sha256(b"templates").hexdigest()}}
+    (run / program.PROGRAM).write_text(json.dumps({"files": files}))
+    if main() != 0:
+        raise AssertionError("a finished retention validates and passes")
+    (run / program.TEMPLATES).write_bytes(b"changed")
+    with pytest.raises(SystemExit, match="differs from"):
+        main()
+
+
+def test_an_interrupted_retention_fails(tmp_path, monkeypatch) -> None:
+    import pytest
+
+    _, main = run_main(tmp_path, {"policy": {"twirl": True}}, monkeypatch, [(program.TEMPLATES, b"partial")])
+    with pytest.raises(SystemExit, match="interrupted retention"):
+        main()
