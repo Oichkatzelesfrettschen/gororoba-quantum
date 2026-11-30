@@ -72,6 +72,9 @@ These reads close the scope that the first pass left open. All were read-only.
   - The host's other two gororoba-quantum worktrees hold no change under `results/quantum_inspire/`, and their commits are
     on main.
   - Its run-script directory holds no `cases.json`, `campaign.json` or `submission.json`.
+  - Its primary gororoba-quantum checkout, detached at ed55e4dbc, holds 12 untracked run directories: the six
+    2026-11-16T0355Z characterization_qx batches and the six 2026-11-16T0401Z characterization_tuna_17 batches. All 104
+    of their files are on main with the same sha256.
 - **Remote branches.** None of the 13 non-archive branches of origin (`a5-complex-kernel-garnet-replicate`,
   `a5-complex-map-coherent-record`, `a5-slice-map-sign-parity`, `a5-successor-routing-review`,
   `a5-twist-moment-identifiability`, `a5-w8-unit-cell-modulo-colon`, `kaggle-run-entry-kernel-docs`,
@@ -81,6 +84,10 @@ These reads close the scope that the first pass left open. All were read-only.
 - **The build host and the compute workstation.** None of their gororoba-quantum checkouts (13 and 22, primary
   checkouts included) has a changed or untracked path under `results/quantum_inspire/`, and the compute workstation's
   two unpushed local branches touch none.
+
+The host set is the one the infrastructure chart names with a gororoba-quantum checkout: the build host, the compute
+workstation and the lab host. The AWS instance was terminated on 2026-11-09, and the Azure proof-build VMs are
+deallocated and held the A5 fiber computations, so they are outside this read.
 
 The reads, per host and checkout:
 
