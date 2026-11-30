@@ -7,8 +7,9 @@ divided by those of the ideal sign vector (docs/evidence/pathion-kernel-map/nhat
 the character-16 contraction minus the character-0 contraction. The reading is post hoc and exploratory.
 
 The arms of PR 1088 compiled under separate transpiler seeds (266, 268, 270), so a replica of one arm has no identity
-in another; the arms are compared as independent samples (Welch). A visibility floor of 0.05 shows how much a near-dead
-replica moves each mean.
+in another; the arms are compared as independent samples (Welch).
+A signed visibility floor of +0.05 shows how much a near-dead
+or phase-inverted replica moves each mean.
 
 Usage: "$PYTHON" -B docs/archive/reviews/a5-242-redesign/g16_dd_reading.py (--out FILE | --check FILE)
 """
@@ -78,7 +79,7 @@ def replica_gaps(run: str, h: np.ndarray, ideal_c: np.ndarray) -> tuple[np.ndarr
 
 def with_replicas(values: np.ndarray, visibility: list[float]) -> dict[str, object]:
     loo = [float(np.delete(values, j).mean()) for j in range(len(values))]
-    kept = values[np.abs(np.asarray(visibility)) >= VISIBILITY_FLOOR]
+    kept = values[np.asarray(visibility) >= VISIBILITY_FLOOR]
     return {
         **summary(values),
         "t_against_zero": dec(float(stats.ttest_1samp(values, 0.0).statistic), 4),

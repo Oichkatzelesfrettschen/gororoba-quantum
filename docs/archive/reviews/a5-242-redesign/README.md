@@ -29,12 +29,12 @@ it to the earlier runs of the same circuit. It writes [g16_dd_reading.json](g16_
 map, A5-242's nullity-4 operand, on a different compiled circuit from the merged A5-242 units. Every row below is a separate
 compile.
 
-| Run | CZ per replica | G16 mean +- se | t against 0 | Mean with \|V\| >= 0.05 (replicas) |
+| Run | CZ per replica | G16 mean +- se | t against 0 | Mean with V >= +0.05 (replicas) |
 |---|---|---|---|---|
 | PR 1077, ibm_fez, no DD | 149 | -0.126 +- 0.028 | -4.53 | -0.137 (6 of 7) |
-| PR 1077, ibm_kingston, no DD | 155 | -0.125 +- 0.079 | -1.59 | -0.063 (9 of 10) |
+| PR 1077, ibm_kingston, no DD | 155 | -0.125 +- 0.079 | -1.59 | -0.115 (7 of 10) |
 | PR 1077, ibm_marrakesh, no DD | 155 | -0.020 +- 0.014 | -1.51 | -0.026 (7 of 8) |
-| PR 1088, ibm_kingston baseline, seed 266 | 149 | -0.165 +- 0.051 | -3.24 | -0.165 (8 of 8) |
+| PR 1088, ibm_kingston baseline, seed 266 | 149 | -0.165 +- 0.051 | -3.24 | -0.148 (7 of 8) |
 | PR 1088, XX decoupling, seed 268 | 157, other partner order | +0.004 +- 0.021 | +0.18 | +0.004 |
 | PR 1088, XX decoupling and twirling, seed 270 | 149, baseline partner order | -0.012 +- 0.010 | -1.16 | -0.012 |
 
@@ -47,7 +47,7 @@ differs by +0.169 (Welch t 3.05, p 0.013) and the twirled arm by +0.153 (t 2.95,
 one placement (the same eight physical-qubit tuples).
 
 The six runs support an observational statement. On two 149-CZ compiles, one on fez and one on kingston, the DD-free gap
-sits near -0.13 to -0.16. The kingston PR 1077 compile (155 CZ) reaches -0.125 only through a replica of visibility 0.003.
+sits near -0.13 to -0.16. The kingston PR 1077 compile (155 CZ) leans on low-visibility replicas: with a signed floor of +0.05 (agy found that the earlier |V| floor admitted a phase-inverted replica) it reads -0.115 on 7 of 10.
 Marrakesh does not reject zero. On one kingston placement, the arm that keeps the baseline's CZ partner order, depth,
 duration and qubit map while adding XX decoupling and twirling reads -0.012. Its decoupling is 3.83 times denser than the XX
 arm on these PUBs (6,240 against 1,628 delay-adjacent X gates). A separately compiled XX arm reads +0.004.
