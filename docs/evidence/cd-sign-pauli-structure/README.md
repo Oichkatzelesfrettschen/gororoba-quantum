@@ -12,7 +12,9 @@ indicator of a set F, and L_a e_q = sum_p a_p s_n(p, q) e_(p XOR q) the left tab
 1. **Degrees (S1).** The F_2 degree of f_n is 2, 2, 3, 4, 5, 6, 7, 8 for n = 1 to 8. Each row q -> f_n(p, q), p != 0,
    has degree n - 1 for n = 2 to 8. The associator sign f(p, q) + f(p ^ q, r) + f(q, r) + f(p, q ^ r) has degree n for
    n = 3 to 8, and its support has (D - 2)(D - 4)(D + 6)/2 points (168, 1848, 15960, 130200, 1046808, 8385048). Finite
-   checks only; no proof for general n is recorded (open, item 1 below).
+   checks here. The row degree max(1, n - 1) is proved for every n by `sign_row_degree_all` of
+   [the sign-row ANF proof](../cd-sign-row-anf/README.md); the degrees of f_n and of the associator sign stay open (item 1
+   below).
 2. **Pauli phase plus sparse flips (S2), proved for every n >= 3.** Row p of A_n is f_n(p, q) = c_p + u_p . q + 1_(F_p)(q)
    with (u, c, F) given by the recursion below from the octonion seed. Hence
    L_(e_p) = (-1)^(c_p) X^p Z^(u_p) (I - 2 Pi_(F_p)), a signed Pauli operator times a diagonal reflection of rank |F_p|.
@@ -88,6 +90,45 @@ only at s = r), so P_a and L_a map V into V. The restriction L_a|V equals P_a|V,
 (control 4: the mod-16 version has 14 violating flip points, in rows 9 to 15 at n = 4). The flip points split evenly: in every level the number of flips
 in the class r equals the number in the class 0 (result.json, `flips_in_class_r` and `flips_in_class_0`), so the residue statement is not vacuous.
 
+## Right multiplication (S4), proved for every n >= 3
+
+[`right_columns.py`](right_columns.py) checks this statement against `cd_core.cd_sign` for n = 3 to 8 and writes
+[right-columns.json](right-columns.json); `--check` recomputes it and compares bytes.
+
+**Operator form.** For a pure imaginary operand a, R_a = -C L_a C with C = diag(1, -1, ..., -1), the matrix of
+conjugation. This is Lemma 2 rewritten in matrix form: R_(e_q) e_x = s(x, q) e_(x XOR q) and -C L_(e_q) C e_x =
+-c(x) c(x XOR q) s(q, x) e_(x XOR q), with c(0) = 1 and c(x) = -1 otherwise. The factor -c(x) c(x XOR q) equals
+(-1)^t(q, x) in the three cases x = 0, x = q and the rest. So R_a and L_a share singular values and nullity, and
+ker R_a = C ker L_a (script: 0 failures at n = 1 to 8).
+
+**Columns.** For q > 0, Lemma 2 and the row lemma give the column x -> f(x, q) = f(q, x) + 1 + [x in {0, q}], that is
+c_q + 1 + u_q . x + 1_(G(q))(x) with G(q) = F(q) symdiff {0, q}. Applied to the recursion of S2:
+- 0 < p < D: G_(m+1)(p) = G_m(p) U (D + G_m(p)), because F_(m+1)(p) symdiff {0, p} is F_m(p) symdiff {0, p} on the lower half
+  and D + (F_m(p) symdiff {0, p}) on the upper half;
+- p = D: G_(m+1)(D) = {0, D} symdiff {0, D} = {};
+- p = D + p': G_(m+1)(D + p') = F_m(p') U (D + F_m(p')), since the symmetric differences with {0} and {D + p'} cancel;
+- the seed: G_3(p) = {0, p} symdiff {0, p} = {}, so every octonion right unit is a signed Pauli operator.
+
+A set of the form G U (D + G) has an indicator that ignores the top variable, so its F_2 degree on m + 1 variables is the
+degree of 1_G on m variables. Hence the column degree of q = D + p' at level m + 1 is the degree of 1_(F_m(p')) at level m,
+and a column of q < D keeps its degree from level m. The column degree itself is proved for every n by
+`right_row_degree` of [the sign-row ANF proof](../cd-sign-row-anf/README.md): degree 1 when q is a power of two and
+max(1, bitlen(q) - 2) otherwise. Counting the bit-length shells gives, at level n, degree 1 for n + 4 columns (the n
+powers of two and q = 3, 5, 6, 7) and degree k for the 2^(k+1) - 1 columns 2^(k+1) < q < 2^(k+2), k = 2 to n - 2;
+`validate` asserts this histogram at n = 3 to 8.
+
+**Consequence.** A fixed right unit R_(e_q) is (-1)^(c_q + 1) X^q Z^(u_q) (I - 2 Pi_(G(q))), and its diagonal phase has the
+column degree. Degree at most 2 makes it a Clifford operator. Every sedenion right unit is Clifford (column degrees 1
+and 2), while every left unit of degree n - 1 = 3 is not; at n = 5 the 15 right units e_17 to e_31 reach degree 3. The
+statement "the non-Clifford phase starts at the sedenions" holds for left multiplication only, and the right-hand
+onset is one doubling later. The degrees and this onset follow from Proposition 4 of
+[cd_phase_degree.md](../../notes/cd_phase_degree.md); S4 adds the flip sets G(q), their doubling recursion and the
+operator form as a signed Pauli times a reflection of rank |G(q)|.
+
+Controls of `right_columns.py --self-test`, each rejected: F in place of G (15 of 15 sedenion columns differ), the
+recursion with G(D) = {0, D}, one flipped column sign (exactly one column differs), R = -L without C, and the
+count 2^k - 1 of degree k in place of 2^(k+1) - 1.
+
 ## Controls (`--self-test`)
 
 Each must fail and does: one flipped sign of A_5 (31 of 32 rows reproduced, 1 differs from the closest affine function); a seed with u_3(1) changed
@@ -98,8 +139,9 @@ arbitrary closest-affine choice; the count depends on the choice, 12 for the lex
 
 ## Open items
 
-1. S1 for general n: the degree of f_n and of its rows (finite to n = 8) and of the associator sign (finite to n = 8) lacks a proof. The row degree
-   n - 1 does not follow from the recursion above, which controls the flip sets and not the algebraic normal form of 1_F.
+1. S1 for general n: the degree of f_n (finite to n = 8) and of the associator sign (finite to n = 8) lacks a proof here. The row degree is
+   proved by `sign_row_degree_all` (sign-row ANF proof); it does not follow from the recursion above, which controls the flip sets and not
+   the algebraic normal form of 1_F.
 2. Attainment of max |F_p| = 2^(n-2) - 2: observed at n = 4 to 8 (result.json, `max_flips`); only the upper bound is proved.
 3. The closed form of |F_p| through the 2-adic valuation and a Gray-code index, reported by the red team, is not recomputed here.
 
@@ -119,6 +161,8 @@ a formula of Ren and Zhao may imply them; the comparison is open because their t
 ## Commands
 
 ```
+"$PYTHON" -B -W error docs/evidence/cd-sign-pauli-structure/right_columns.py --self-test
+"$PYTHON" -B -W error docs/evidence/cd-sign-pauli-structure/right_columns.py --check
 "$PYTHON" -B -W error docs/evidence/cd-sign-pauli-structure/cd_sign_pauli_structure.py --self-test
 "$PYTHON" -B -W error docs/evidence/cd-sign-pauli-structure/cd_sign_pauli_structure.py --write
 "$PYTHON" -B -W error docs/evidence/cd-sign-pauli-structure/cd_sign_pauli_structure.py --check

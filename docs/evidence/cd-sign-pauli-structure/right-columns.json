@@ -1,0 +1,156 @@
+{
+ "levels": {
+  "3": {
+   "column_degree_histogram": {
+    "1": 7
+   },
+   "column_flip_size_histogram": {
+    "0": 7
+   },
+   "column_mismatches": 0,
+   "columns": 7,
+   "max_column_degree": 1,
+   "recursion_differences": 0,
+   "row_flip_degree_histogram": {
+    "2": 7
+   }
+  },
+  "4": {
+   "column_degree_histogram": {
+    "1": 8,
+    "2": 7
+   },
+   "column_flip_size_histogram": {
+    "0": 8,
+    "4": 7
+   },
+   "column_mismatches": 0,
+   "columns": 15,
+   "max_column_degree": 2,
+   "recursion_differences": 0,
+   "row_flip_degree_histogram": {
+    "3": 15
+   },
+   "upper_columns_matching_row_flip_degree_below": 7
+  },
+  "5": {
+   "column_degree_histogram": {
+    "1": 9,
+    "2": 7,
+    "3": 15
+   },
+   "column_flip_size_histogram": {
+    "0": 9,
+    "4": 15,
+    "8": 7
+   },
+   "column_mismatches": 0,
+   "columns": 31,
+   "max_column_degree": 3,
+   "recursion_differences": 0,
+   "row_flip_degree_histogram": {
+    "4": 31
+   },
+   "upper_columns_matching_row_flip_degree_below": 15
+  },
+  "6": {
+   "column_degree_histogram": {
+    "1": 10,
+    "2": 7,
+    "3": 15,
+    "4": 31
+   },
+   "column_flip_size_histogram": {
+    "0": 10,
+    "12": 14,
+    "16": 7,
+    "4": 17,
+    "8": 15
+   },
+   "column_mismatches": 0,
+   "columns": 63,
+   "max_column_degree": 4,
+   "recursion_differences": 0,
+   "row_flip_degree_histogram": {
+    "5": 63
+   },
+   "upper_columns_matching_row_flip_degree_below": 31
+  },
+  "7": {
+   "column_degree_histogram": {
+    "1": 11,
+    "2": 7,
+    "3": 15,
+    "4": 31,
+    "5": 63
+   },
+   "column_flip_size_histogram": {
+    "0": 11,
+    "12": 16,
+    "16": 15,
+    "20": 14,
+    "24": 14,
+    "28": 14,
+    "32": 7,
+    "4": 19,
+    "8": 17
+   },
+   "column_mismatches": 0,
+   "columns": 127,
+   "max_column_degree": 5,
+   "recursion_differences": 0,
+   "row_flip_degree_histogram": {
+    "6": 127
+   },
+   "upper_columns_matching_row_flip_degree_below": 63
+  },
+  "8": {
+   "column_degree_histogram": {
+    "1": 12,
+    "2": 7,
+    "3": 15,
+    "4": 31,
+    "5": 63,
+    "6": 127
+   },
+   "column_flip_size_histogram": {
+    "0": 12,
+    "12": 18,
+    "16": 17,
+    "20": 16,
+    "24": 16,
+    "28": 16,
+    "32": 15,
+    "36": 14,
+    "4": 21,
+    "40": 14,
+    "44": 14,
+    "48": 14,
+    "52": 14,
+    "56": 14,
+    "60": 14,
+    "64": 7,
+    "8": 19
+   },
+   "column_mismatches": 0,
+   "columns": 255,
+   "max_column_degree": 6,
+   "recursion_differences": 0,
+   "row_flip_degree_histogram": {
+    "7": 255
+   },
+   "upper_columns_matching_row_flip_degree_below": 127
+  }
+ },
+ "operator_identity_failures": {
+  "1": 0,
+  "2": 0,
+  "3": 0,
+  "4": 0,
+  "5": 0,
+  "6": 0,
+  "7": 0,
+  "8": 0
+ },
+ "schema": "cd-sign-right-columns-v1"
+}

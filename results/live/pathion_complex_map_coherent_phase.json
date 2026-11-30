@@ -1,0 +1,1001 @@
+{
+ "class_sizes": {
+  "L_A": 4,
+  "L_M": 12,
+  "U": 16
+ },
+ "compilation": {
+  "baseline": {
+   "pubs": [
+    "ibm_kingston_static_pub_01:ckmap_e1pie3_minus",
+    "ibm_kingston_static_pub_02:ckmap_e1pie3_minus_isolated",
+    "ibm_kingston_static_pub_03:ckmap_e1pie3_plus",
+    "ibm_kingston_static_pub_04:ckmap_e1pie26_minus",
+    "ibm_kingston_static_pub_05:ckmap_e1pie26_plus",
+    "ibm_kingston_static_pub_06:ckmap_e1mie26_minus",
+    "ibm_kingston_static_pub_07:ckmap_e1mie26_plus",
+    "ibm_kingston_static_pub_08:ckmap_e1pe3_minus",
+    "ibm_kingston_static_pub_09:ckmap_e1pe3_plus",
+    "ibm_kingston_static_pub_10:ckmap_e1pe26_minus",
+    "ibm_kingston_static_pub_11:ckmap_e1pe26_plus"
+   ],
+   "seed_transpiler": "qrng:docs/evidence/anu_qrng/draw-2026-11-28T081947Z.json#266"
+  },
+  "dd": {
+   "pubs": [
+    "ibm_kingston_static_pub_01:ckmap_e1pie3_minus",
+    "ibm_kingston_static_pub_02:ckmap_e1pie3_minus_isolated",
+    "ibm_kingston_static_pub_03:ckmap_e1pie3_plus",
+    "ibm_kingston_static_pub_04:ckmap_e1pie26_minus",
+    "ibm_kingston_static_pub_05:ckmap_e1pie26_plus",
+    "ibm_kingston_static_pub_06:ckmap_e1mie26_minus",
+    "ibm_kingston_static_pub_07:ckmap_e1mie26_plus",
+    "ibm_kingston_static_pub_08:ckmap_e1pe3_minus",
+    "ibm_kingston_static_pub_09:ckmap_e1pe3_plus",
+    "ibm_kingston_static_pub_10:ckmap_e1pe26_minus",
+    "ibm_kingston_static_pub_11:ckmap_e1pe26_plus"
+   ],
+   "seed_transpiler": "qrng:docs/evidence/anu_qrng/draw-2026-11-28T081947Z.json#268"
+  },
+  "dd_twirl": {
+   "pubs": [
+    "ibm_kingston_static_pub_01:ckmap_e1pie3_minus",
+    "ibm_kingston_static_pub_02:ckmap_e1pie3_minus_isolated",
+    "ibm_kingston_static_pub_03:ckmap_e1pie3_plus",
+    "ibm_kingston_static_pub_04:ckmap_e1pie26_minus",
+    "ibm_kingston_static_pub_05:ckmap_e1pie26_plus",
+    "ibm_kingston_static_pub_06:ckmap_e1mie26_minus",
+    "ibm_kingston_static_pub_07:ckmap_e1mie26_plus",
+    "ibm_kingston_static_pub_08:ckmap_e1pe3_minus",
+    "ibm_kingston_static_pub_09:ckmap_e1pe3_plus",
+    "ibm_kingston_static_pub_10:ckmap_e1pe26_minus",
+    "ibm_kingston_static_pub_11:ckmap_e1pe26_plus"
+   ],
+   "seed_transpiler": "qrng:docs/evidence/anu_qrng/draw-2026-11-28T081947Z.json#270"
+  }
+ },
+ "per_bin_deltas": {
+  "baseline_to_dd": {
+   "bits": {
+    "df": [
+     5,
+     26
+    ],
+    "f": 0.903462,
+    "p": 0.493765,
+    "r2": 0.148024
+   },
+   "class_means": {
+    "L_A": -0.283219,
+    "L_M": -0.052344,
+    "U": 0.110063
+   },
+   "classes": {
+    "df": [
+     2,
+     29
+    ],
+    "f": 0.652637,
+    "p": 0.528149,
+    "r2": 0.043071
+   },
+   "k_m": {
+    "high": 1.37433,
+    "low": -0.91258,
+    "mean": 0.230875,
+    "n": 8
+   },
+   "k_u": {
+    "high": 0.755455,
+    "low": -0.315202,
+    "mean": 0.220126,
+    "n": 8
+   },
+   "pooled_normalization": {
+    "bits": {
+     "df": [
+      5,
+      26
+     ],
+     "f": 1.159748,
+     "p": 0.355201,
+     "r2": 0.182358
+    },
+    "class_means": {
+     "L_A": -0.397932,
+     "L_M": 0.176643,
+     "U": -0.032999
+    },
+    "classes": {
+     "df": [
+      2,
+      29
+     ],
+     "f": 4.044647,
+     "p": 0.028227,
+     "r2": 0.218103
+    }
+   }
+  },
+  "dd_to_twirl": {
+   "bits": {
+    "df": [
+     5,
+     26
+    ],
+    "f": 0.448355,
+    "p": 0.810529,
+    "r2": 0.079378
+   },
+   "class_means": {
+    "L_A": 0.016906,
+    "L_M": -0.006923,
+    "U": 0.000966
+   },
+   "classes": {
+    "df": [
+     2,
+     29
+    ],
+    "f": 0.022241,
+    "p": 0.978021,
+    "r2": 0.001532
+   },
+   "k_m": {
+    "high": 0.108726,
+    "low": -0.156385,
+    "mean": -0.023829,
+    "n": 8
+   },
+   "k_u": {
+    "high": 0.062555,
+    "low": -0.058693,
+    "mean": 0.001931,
+    "n": 8
+   },
+   "pooled_normalization": {
+    "bits": {
+     "df": [
+      5,
+      26
+     ],
+     "f": 0.529915,
+     "p": 0.751559,
+     "r2": 0.092482
+    },
+    "class_means": {
+     "L_A": 0.023286,
+     "L_M": -0.009101,
+     "U": 0.001004
+    },
+    "classes": {
+     "df": [
+      2,
+      29
+     ],
+     "f": 0.042603,
+     "p": 0.958352,
+     "r2": 0.00293
+    }
+   }
+  }
+ },
+ "predictions": {
+  "P1_baseline_to_dd_loads_on_classes": false,
+  "P1b_pooled_profile_loads_on_classes": true,
+  "P2_twirl_moves_k_u_less_than_dd": true,
+  "P3_twirl_keeps_cz_sequence": false,
+  "P3b_twirl_keeps_cz_partner_order": false,
+  "P3c_reorders_only_within_commuting_runs": true,
+  "P4_twirl_densifies_dd": false
+ },
+ "runs": {
+  "baseline": {
+   "b_index": {
+    "high": 1.573837,
+    "low": -1.446004,
+    "mean": 0.063916,
+    "n": 8
+   },
+   "c_e1pe3": {
+    "high": 0.174921,
+    "low": -0.024363,
+    "mean": 0.075279,
+    "n": 8
+   },
+   "job": "dc6d7ithdvas73bs9r0g",
+   "n_c_hat_pair_a_pooled": 13.832381,
+   "n_c_hat_pair_b_from_class_means": 10.147339,
+   "n_c_hat_pair_b_interval": [
+    {
+     "high": 25.978566,
+     "low": -29.813208,
+     "mean": -1.917321,
+     "n": 8
+    },
+    {
+     "high": 48.532563,
+     "low": -85.253954,
+     "mean": -18.360696,
+     "n": 8
+    }
+   ],
+   "n_c_hat_pair_b_pooled": [
+    9.74982,
+    9.78761
+   ],
+   "pair_b_class_means_pooled": {
+    "L_A": 1.322657,
+    "L_M": 0.818598,
+    "U": 1.055387
+   },
+   "pair_b_v_out_per_replica": [
+    0.205161,
+    -0.061638,
+    0.229183,
+    0.465755,
+    0.346438,
+    0.150512,
+    0.300631,
+    0.353424
+   ],
+   "replicas": 8,
+   "run": "results/live/2026-11-30T013833.990255Z",
+   "twin_correlation_min_median": [
+    0.589294,
+    0.911076
+   ],
+   "visibility_pair_a": 0.555664,
+   "visibility_pair_b": 0.264641,
+   "void": []
+  },
+  "dd": {
+   "b_index": {
+    "high": 0.338759,
+    "low": 0.092988,
+    "mean": 0.215873,
+    "n": 8
+   },
+   "c_e1pe3": {
+    "high": 0.04173,
+    "low": 0.00339,
+    "mean": 0.02256,
+    "n": 8
+   },
+   "job": "dc6d8einj2vs73dml9mg",
+   "n_c_hat_pair_a_pooled": 15.375106,
+   "n_c_hat_pair_b_from_class_means": 12.031734,
+   "n_c_hat_pair_b_interval": [
+    {
+     "high": 12.695035,
+     "low": 11.28929,
+     "mean": 11.992163,
+     "n": 8
+    },
+    {
+     "high": 12.68899,
+     "low": 11.196318,
+     "mean": 11.942654,
+     "n": 8
+    }
+   ],
+   "n_c_hat_pair_b_pooled": [
+    12.041964,
+    11.996347
+   ],
+   "pair_b_class_means_pooled": {
+    "L_A": 0.924725,
+    "L_M": 0.995241,
+    "U": 1.022388
+   },
+   "pair_b_v_out_per_replica": [
+    0.445325,
+    0.273118,
+    0.408019,
+    0.277172,
+    0.346727,
+    0.289506,
+    0.309089,
+    0.352664
+   ],
+   "replicas": 8,
+   "run": "results/live/2026-11-30T014017.250890Z",
+   "twin_correlation_min_median": [
+    0.677295,
+    0.855434
+   ],
+   "visibility_pair_a": 0.577637,
+   "visibility_pair_b": 0.354889,
+   "void": []
+  },
+  "dd_twirl": {
+   "b_index": {
+    "high": 0.19729,
+    "low": 0.038458,
+    "mean": 0.117874,
+    "n": 8
+   },
+   "c_e1pe3": {
+    "high": 0.016802,
+    "low": -0.002077,
+    "mean": 0.007362,
+    "n": 8
+   },
+   "job": "dc6da0ds2omc738hsga0",
+   "n_c_hat_pair_a_pooled": 15.746894,
+   "n_c_hat_pair_b_from_class_means": 11.928913,
+   "n_c_hat_pair_b_interval": [
+    {
+     "high": 12.405199,
+     "low": 11.775009,
+     "mean": 12.090104,
+     "n": 8
+    },
+    {
+     "high": 12.460694,
+     "low": 11.870087,
+     "mean": 12.16539,
+     "n": 8
+    }
+   ],
+   "n_c_hat_pair_b_pooled": [
+    12.049891,
+    12.112171
+   ],
+   "pair_b_class_means_pooled": {
+    "L_A": 0.948011,
+    "L_M": 0.98614,
+    "U": 1.023392
+   },
+   "pair_b_v_out_per_replica": [
+    0.315794,
+    0.317191,
+    0.373164,
+    0.1471,
+    0.293634,
+    0.103326,
+    0.238438,
+    0.189425
+   ],
+   "replicas": 8,
+   "run": "results/live/2026-11-30T014308.566921Z",
+   "twin_correlation_min_median": [
+    -0.293717,
+    0.082409
+   ],
+   "visibility_pair_a": 0.465408,
+   "visibility_pair_b": 0.258133,
+   "void": []
+  }
+ },
+ "schema": "pathion-complex-map-coherent-phase/1",
+ "template_diff": {
+  "cz_partner_order_equal_all": false,
+  "cz_reorder_within_commuting_runs_all": true,
+  "cz_sequence_equal_all": false,
+  "dd_pulse_ratio_range": [
+   3.616099,
+   4.16092
+  ],
+  "delay_total_ratio_range": [
+   0.249377,
+   0.433846
+  ],
+  "logical_cz_partner_order_equal_pubs": {
+   "baseline_dd": 3,
+   "baseline_dd_twirl": 11,
+   "dd_dd_twirl": 3
+  },
+  "longest_delay_ratio_range": [
+   0.339936,
+   0.500764
+  ],
+  "pubs": [
+   {
+    "circuit_x_measured_qubits": [
+     0,
+     0
+    ],
+    "cz": [
+     1088,
+     1088
+    ],
+    "cz_partner_order_equal": true,
+    "cz_reorder_within_commuting_runs": true,
+    "cz_sequence_equal": false,
+    "dd_pulses_measured_qubits": [
+     1392,
+     5792
+    ],
+    "delay_total_measured_qubits": [
+     109548.0,
+     46444.0
+    ],
+    "delay_unit": "dt",
+    "logical_cz_partner_order_equal_across_arms": {
+     "baseline_dd": true,
+     "baseline_dd_twirl": true,
+     "baseline_dd_within_commuting_runs": true,
+     "cz_counts": [
+      1088,
+      1088,
+      1088
+     ],
+     "dd_dd_twirl": true
+    },
+    "mean_longest_delay_ratio": 0.34612,
+    "measured_qubits": 48,
+    "ops_dd": {
+     "cz": 1088,
+     "delay": 2225,
+     "measure": 48,
+     "rz": 1504,
+     "sx": 2312,
+     "x": 1392
+    },
+    "ops_twirl": {
+     "barrier": 357,
+     "cz": 1088,
+     "delay": 7426,
+     "measure": 48,
+     "rz": 15360,
+     "sx": 10240,
+     "x": 5792
+    },
+    "pub": 0,
+    "qubits_with_more_pulses": 48,
+    "qubits_with_shorter_longest_delay": 39
+   },
+   {
+    "circuit_x_measured_qubits": [
+     0,
+     0
+    ],
+    "cz": [
+     136,
+     136
+    ],
+    "cz_partner_order_equal": true,
+    "cz_reorder_within_commuting_runs": true,
+    "cz_sequence_equal": false,
+    "dd_pulses_measured_qubits": [
+     174,
+     724
+    ],
+    "delay_total_measured_qubits": [
+     11244.0,
+     2804.0
+    ],
+    "delay_unit": "dt",
+    "logical_cz_partner_order_equal_across_arms": {
+     "baseline_dd": true,
+     "baseline_dd_twirl": true,
+     "baseline_dd_within_commuting_runs": true,
+     "cz_counts": [
+      136,
+      136,
+      136
+     ],
+     "dd_dd_twirl": true
+    },
+    "mean_longest_delay_ratio": 0.500764,
+    "measured_qubits": 6,
+    "ops_dd": {
+     "cz": 136,
+     "delay": 413,
+     "measure": 6,
+     "rz": 188,
+     "sx": 289,
+     "x": 174
+    },
+    "ops_twirl": {
+     "barrier": 357,
+     "cz": 136,
+     "delay": 516,
+     "measure": 6,
+     "rz": 1920,
+     "sx": 1280,
+     "x": 724
+    },
+    "pub": 1,
+    "qubits_with_more_pulses": 6,
+    "qubits_with_shorter_longest_delay": 4
+   },
+   {
+    "circuit_x_measured_qubits": [
+     0,
+     0
+    ],
+    "cz": [
+     1088,
+     1088
+    ],
+    "cz_partner_order_equal": true,
+    "cz_reorder_within_commuting_runs": true,
+    "cz_sequence_equal": false,
+    "dd_pulses_measured_qubits": [
+     1392,
+     5792
+    ],
+    "delay_total_measured_qubits": [
+     109548.0,
+     46444.0
+    ],
+    "delay_unit": "dt",
+    "logical_cz_partner_order_equal_across_arms": {
+     "baseline_dd": true,
+     "baseline_dd_twirl": true,
+     "baseline_dd_within_commuting_runs": true,
+     "cz_counts": [
+      1088,
+      1088,
+      1088
+     ],
+     "dd_dd_twirl": true
+    },
+    "mean_longest_delay_ratio": 0.34612,
+    "measured_qubits": 48,
+    "ops_dd": {
+     "cz": 1088,
+     "delay": 2225,
+     "measure": 48,
+     "rz": 1504,
+     "sx": 2312,
+     "x": 1392
+    },
+    "ops_twirl": {
+     "barrier": 357,
+     "cz": 1088,
+     "delay": 7426,
+     "measure": 48,
+     "rz": 15360,
+     "sx": 10240,
+     "x": 5792
+    },
+    "pub": 2,
+    "qubits_with_more_pulses": 48,
+    "qubits_with_shorter_longest_delay": 39
+   },
+   {
+    "circuit_x_measured_qubits": [
+     8,
+     0
+    ],
+    "cz": [
+     1256,
+     1192
+    ],
+    "cz_partner_order_equal": false,
+    "cz_reorder_within_commuting_runs": true,
+    "cz_sequence_equal": false,
+    "dd_pulses_measured_qubits": [
+     1628,
+     6240
+    ],
+    "delay_total_measured_qubits": [
+     118522.0,
+     48370.0
+    ],
+    "delay_unit": "dt",
+    "logical_cz_partner_order_equal_across_arms": {
+     "baseline_dd": false,
+     "baseline_dd_twirl": true,
+     "baseline_dd_within_commuting_runs": false,
+     "cz_counts": [
+      1192,
+      1256,
+      1192
+     ],
+     "dd_dd_twirl": false
+    },
+    "mean_longest_delay_ratio": 0.339936,
+    "measured_qubits": 48,
+    "ops_dd": {
+     "cz": 1256,
+     "delay": 2557,
+     "measure": 48,
+     "rz": 1760,
+     "sx": 2512,
+     "x": 1636
+    },
+    "ops_twirl": {
+     "barrier": 384,
+     "cz": 1192,
+     "delay": 7932,
+     "measure": 48,
+     "rz": 16656,
+     "sx": 11104,
+     "x": 6240
+    },
+    "pub": 3,
+    "qubits_with_more_pulses": 48,
+    "qubits_with_shorter_longest_delay": 39
+   },
+   {
+    "circuit_x_measured_qubits": [
+     8,
+     0
+    ],
+    "cz": [
+     1256,
+     1192
+    ],
+    "cz_partner_order_equal": false,
+    "cz_reorder_within_commuting_runs": true,
+    "cz_sequence_equal": false,
+    "dd_pulses_measured_qubits": [
+     1628,
+     6240
+    ],
+    "delay_total_measured_qubits": [
+     118522.0,
+     48370.0
+    ],
+    "delay_unit": "dt",
+    "logical_cz_partner_order_equal_across_arms": {
+     "baseline_dd": false,
+     "baseline_dd_twirl": true,
+     "baseline_dd_within_commuting_runs": false,
+     "cz_counts": [
+      1192,
+      1256,
+      1192
+     ],
+     "dd_dd_twirl": false
+    },
+    "mean_longest_delay_ratio": 0.339936,
+    "measured_qubits": 48,
+    "ops_dd": {
+     "cz": 1256,
+     "delay": 2557,
+     "measure": 48,
+     "rz": 1760,
+     "sx": 2512,
+     "x": 1636
+    },
+    "ops_twirl": {
+     "barrier": 384,
+     "cz": 1192,
+     "delay": 7932,
+     "measure": 48,
+     "rz": 16656,
+     "sx": 11104,
+     "x": 6240
+    },
+    "pub": 4,
+    "qubits_with_more_pulses": 48,
+    "qubits_with_shorter_longest_delay": 39
+   },
+   {
+    "circuit_x_measured_qubits": [
+     8,
+     0
+    ],
+    "cz": [
+     1256,
+     1192
+    ],
+    "cz_partner_order_equal": false,
+    "cz_reorder_within_commuting_runs": true,
+    "cz_sequence_equal": false,
+    "dd_pulses_measured_qubits": [
+     1628,
+     6240
+    ],
+    "delay_total_measured_qubits": [
+     118522.0,
+     48370.0
+    ],
+    "delay_unit": "dt",
+    "logical_cz_partner_order_equal_across_arms": {
+     "baseline_dd": false,
+     "baseline_dd_twirl": true,
+     "baseline_dd_within_commuting_runs": false,
+     "cz_counts": [
+      1192,
+      1256,
+      1192
+     ],
+     "dd_dd_twirl": false
+    },
+    "mean_longest_delay_ratio": 0.339936,
+    "measured_qubits": 48,
+    "ops_dd": {
+     "cz": 1256,
+     "delay": 2557,
+     "measure": 48,
+     "rz": 1760,
+     "sx": 2512,
+     "x": 1636
+    },
+    "ops_twirl": {
+     "barrier": 384,
+     "cz": 1192,
+     "delay": 7932,
+     "measure": 48,
+     "rz": 16656,
+     "sx": 11104,
+     "x": 6240
+    },
+    "pub": 5,
+    "qubits_with_more_pulses": 48,
+    "qubits_with_shorter_longest_delay": 39
+   },
+   {
+    "circuit_x_measured_qubits": [
+     8,
+     0
+    ],
+    "cz": [
+     1256,
+     1192
+    ],
+    "cz_partner_order_equal": false,
+    "cz_reorder_within_commuting_runs": true,
+    "cz_sequence_equal": false,
+    "dd_pulses_measured_qubits": [
+     1628,
+     6240
+    ],
+    "delay_total_measured_qubits": [
+     118522.0,
+     48370.0
+    ],
+    "delay_unit": "dt",
+    "logical_cz_partner_order_equal_across_arms": {
+     "baseline_dd": false,
+     "baseline_dd_twirl": true,
+     "baseline_dd_within_commuting_runs": false,
+     "cz_counts": [
+      1192,
+      1256,
+      1192
+     ],
+     "dd_dd_twirl": false
+    },
+    "mean_longest_delay_ratio": 0.339936,
+    "measured_qubits": 48,
+    "ops_dd": {
+     "cz": 1256,
+     "delay": 2557,
+     "measure": 48,
+     "rz": 1760,
+     "sx": 2512,
+     "x": 1636
+    },
+    "ops_twirl": {
+     "barrier": 384,
+     "cz": 1192,
+     "delay": 7932,
+     "measure": 48,
+     "rz": 16656,
+     "sx": 11104,
+     "x": 6240
+    },
+    "pub": 6,
+    "qubits_with_more_pulses": 48,
+    "qubits_with_shorter_longest_delay": 39
+   },
+   {
+    "circuit_x_measured_qubits": [
+     8,
+     0
+    ],
+    "cz": [
+     1000,
+     936
+    ],
+    "cz_partner_order_equal": false,
+    "cz_reorder_within_commuting_runs": true,
+    "cz_sequence_equal": false,
+    "dd_pulses_measured_qubits": [
+     1292,
+     4672
+    ],
+    "delay_total_measured_qubits": [
+     101626.0,
+     44090.0
+    ],
+    "delay_unit": "dt",
+    "logical_cz_partner_order_equal_across_arms": {
+     "baseline_dd": false,
+     "baseline_dd_twirl": true,
+     "baseline_dd_within_commuting_runs": false,
+     "cz_counts": [
+      936,
+      1000,
+      936
+     ],
+     "dd_dd_twirl": false
+    },
+    "mean_longest_delay_ratio": 0.35552,
+    "measured_qubits": 48,
+    "ops_dd": {
+     "cz": 1000,
+     "delay": 2075,
+     "measure": 48,
+     "rz": 1648,
+     "sx": 2128,
+     "x": 1300
+    },
+    "ops_twirl": {
+     "barrier": 303,
+     "cz": 936,
+     "delay": 6494,
+     "measure": 48,
+     "rz": 12768,
+     "sx": 8512,
+     "x": 4672
+    },
+    "pub": 7,
+    "qubits_with_more_pulses": 48,
+    "qubits_with_shorter_longest_delay": 39
+   },
+   {
+    "circuit_x_measured_qubits": [
+     8,
+     0
+    ],
+    "cz": [
+     1000,
+     936
+    ],
+    "cz_partner_order_equal": false,
+    "cz_reorder_within_commuting_runs": true,
+    "cz_sequence_equal": false,
+    "dd_pulses_measured_qubits": [
+     1292,
+     4672
+    ],
+    "delay_total_measured_qubits": [
+     101626.0,
+     44090.0
+    ],
+    "delay_unit": "dt",
+    "logical_cz_partner_order_equal_across_arms": {
+     "baseline_dd": false,
+     "baseline_dd_twirl": true,
+     "baseline_dd_within_commuting_runs": false,
+     "cz_counts": [
+      936,
+      1000,
+      936
+     ],
+     "dd_dd_twirl": false
+    },
+    "mean_longest_delay_ratio": 0.35552,
+    "measured_qubits": 48,
+    "ops_dd": {
+     "cz": 1000,
+     "delay": 2075,
+     "measure": 48,
+     "rz": 1648,
+     "sx": 2128,
+     "x": 1300
+    },
+    "ops_twirl": {
+     "barrier": 303,
+     "cz": 936,
+     "delay": 6494,
+     "measure": 48,
+     "rz": 12768,
+     "sx": 8512,
+     "x": 4672
+    },
+    "pub": 8,
+    "qubits_with_more_pulses": 48,
+    "qubits_with_shorter_longest_delay": 39
+   },
+   {
+    "circuit_x_measured_qubits": [
+     8,
+     0
+    ],
+    "cz": [
+     1256,
+     1192
+    ],
+    "cz_partner_order_equal": false,
+    "cz_reorder_within_commuting_runs": true,
+    "cz_sequence_equal": false,
+    "dd_pulses_measured_qubits": [
+     1628,
+     6240
+    ],
+    "delay_total_measured_qubits": [
+     118522.0,
+     48370.0
+    ],
+    "delay_unit": "dt",
+    "logical_cz_partner_order_equal_across_arms": {
+     "baseline_dd": false,
+     "baseline_dd_twirl": true,
+     "baseline_dd_within_commuting_runs": false,
+     "cz_counts": [
+      1192,
+      1256,
+      1192
+     ],
+     "dd_dd_twirl": false
+    },
+    "mean_longest_delay_ratio": 0.339936,
+    "measured_qubits": 48,
+    "ops_dd": {
+     "cz": 1256,
+     "delay": 2557,
+     "measure": 48,
+     "rz": 1760,
+     "sx": 2512,
+     "x": 1636
+    },
+    "ops_twirl": {
+     "barrier": 384,
+     "cz": 1192,
+     "delay": 7932,
+     "measure": 48,
+     "rz": 16656,
+     "sx": 11104,
+     "x": 6240
+    },
+    "pub": 9,
+    "qubits_with_more_pulses": 48,
+    "qubits_with_shorter_longest_delay": 39
+   },
+   {
+    "circuit_x_measured_qubits": [
+     8,
+     0
+    ],
+    "cz": [
+     1256,
+     1192
+    ],
+    "cz_partner_order_equal": false,
+    "cz_reorder_within_commuting_runs": true,
+    "cz_sequence_equal": false,
+    "dd_pulses_measured_qubits": [
+     1628,
+     6240
+    ],
+    "delay_total_measured_qubits": [
+     118522.0,
+     48370.0
+    ],
+    "delay_unit": "dt",
+    "logical_cz_partner_order_equal_across_arms": {
+     "baseline_dd": false,
+     "baseline_dd_twirl": true,
+     "baseline_dd_within_commuting_runs": false,
+     "cz_counts": [
+      1192,
+      1256,
+      1192
+     ],
+     "dd_dd_twirl": false
+    },
+    "mean_longest_delay_ratio": 0.339936,
+    "measured_qubits": 48,
+    "ops_dd": {
+     "cz": 1256,
+     "delay": 2557,
+     "measure": 48,
+     "rz": 1760,
+     "sx": 2512,
+     "x": 1636
+    },
+    "ops_twirl": {
+     "barrier": 384,
+     "cz": 1192,
+     "delay": 7932,
+     "measure": 48,
+     "rz": 16656,
+     "sx": 11104,
+     "x": 6240
+    },
+    "pub": 10,
+    "qubits_with_more_pulses": 48,
+    "qubits_with_shorter_longest_delay": 39
+   }
+  ]
+ }
+}

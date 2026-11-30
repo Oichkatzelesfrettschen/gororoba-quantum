@@ -82,7 +82,17 @@ Gates `core-a5-complex-kernel-map` and `core-a5-complex-kernel-map-self-test` in
 
 ## Open
 
-- A5-632: on a device, the visibility-corrected estimate of the complex map reads 16 and 12. A run needs its own
-  written case under the repository's hardware rules. The hardware record of the real map left 23 of 32 signs
-  unresolved for the full map ([findings](../../../results/live/PATHION_KERNEL_MAP_FINDINGS.md)), so the coset-block
-  variant is the likely first candidate.
+- A5-632: on a Heron device, the visibility-corrected estimate of the complex map reads 16 and 12. Three acquisitions
+  bear on it, and none decides it:
+  - The six-qubit map on ibm_fez, ibm_kingston and ibm_marrakesh resolves every twin pair but misses the integer bands
+    (claim `ibm-pathion-complex-kernel-map-six-qubit`): pair B reads 8.9 to 11.4 against 12, and the real twin
+    e_1 + e_3 reads 0.02 off zero.
+  - The coherent-phase case on one ibm_kingston placement fails its own premise, so its rules 3 to 5 stay undecided
+    (claim `ibm-kingston-pathion-complex-kernel-map-coherent-phase-case`).
+  - Its arms read pair B at 12.0 and pair A at 15.4 to 15.75 under dynamical decoupling, with two confounds that the
+    record `results/live/pathion_complex_map_coherent_phase.json` measures
+    (claim `ibm-kingston-pathion-complex-kernel-map-arm-readings`). The decoupling arm compiled a different, deeper
+    circuit for the members that moved. The twirled arm also carries denser decoupling.
+- The next discriminating run fixes one ISA circuit for every arm and separates gate twirling from measurement
+  twirling. Proposed beside them: an arm with the twirled program's layering and decoupling but no randomization,
+  if the runtime can build one.
