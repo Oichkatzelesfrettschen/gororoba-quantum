@@ -38,6 +38,10 @@ compile.
 | PR 1088, XX decoupling, seed 268 | 157, other partner order | +0.004 +- 0.021 | +0.18 | +0.004 |
 | PR 1088, XX decoupling and twirling, seed 270 | 149, baseline partner order | -0.012 +- 0.010 | -1.16 | -0.012 |
 
+Sources of the table: the transpiler seeds are read from each run's `record.json` (draw-2026-11-28T081947Z.json indices 258,
+260, 262, 266, 268 and 270). The CZ counts, the partner orders, the 3.83 decoupling ratio and the shared physical-qubit
+tuples come from `results/live/pathion_complex_map_coherent_phase.json` as grok read it, and they are not recomputed here.
+
 The arms carry no cross-job replica identity, so they are compared as independent samples. Against the baseline, the XX arm
 differs by +0.169 (Welch t 3.05, p 0.013) and the twirled arm by +0.153 (t 2.95, p 0.020). The three PR 1088 arms share
 one placement (the same eight physical-qubit tuples).
@@ -91,15 +95,15 @@ reviewer's.
 
 | Raised by | Antipattern | Record that shows it | Check that catches it before a submit | Carried today |
 |---|---|---|---|---|
-| all | power priced from a scatter class the design does not have | merged power 0.926 and 0.644 at scatter 0.083 and 0.082 (a pair-difference sd of another circuit, codex defect 1), measured 0.147 and 0.125 | price power at the worst retained scatter of the same contrast and add a half-effect column; refuse after a pilot whose scatter exceeds the plan | no gate |
+| several (see reports) | power priced from a scatter class the design does not have | merged power 0.926 and 0.644 at scatter 0.083 and 0.082 (a pair-difference sd of another circuit, codex defect 1), measured 0.147 and 0.125 | price power at the worst retained scatter of the same contrast and add a half-effect column; refuse after a pilot whose scatter exceeds the plan | no gate |
 | glm, deepseek | one replication that moves device, depth and placement at once | fez 136 to 173 CZ on 5 regions against kingston 92 to 102 CZ on 11 | hold two axes fixed in a falsifying replication, or scope the falsifier | no |
-| all | equal CZ count taken for an equal schedule; arms compiled under separate seeds | the DD/twirl A/B (157 against 149 CZ); ibm_marrakesh pair A (label-swap record) | an ordered non-rz skeleton digest per arm pair, with one seed and one compile across the arms of a case | xtwin against ctrl only |
+| several (see reports) | equal CZ count taken for an equal schedule; arms compiled under separate seeds | the DD/twirl A/B (157 against 149 CZ); ibm_marrakesh pair A (label-swap record) | an ordered non-rz skeleton digest per arm pair, with one seed and one compile across the arms of a case | xtwin against ctrl only |
 | glm, deepseek | an all-replicas premise that voids a case on one tail | coherent-phase rule 2: median 0.91, minimum 0.59 | quantile premises sized below the family error | no |
-| all | admission minima above the reachable packing | MIN_REGIONS 14 against exact maxima 11, 13, 13; the parent check still ships 14 | compute the packing bound on the live exclusion set first | corrected in the merged check only |
+| several (see reports) | admission minima above the reachable packing | MIN_REGIONS 14 against exact maxima 11, 13, 13; the parent check still ships 14 | compute the packing bound on the live exclusion set first | corrected in the merged check only |
 | glm, codex | readings formed after the data and priced as full effect | A5-242 itself; operands chosen as the largest gaps | a half-effect power line, with the selection named | practice only |
 | glm | a ratio estimator near zero visibility | N_hat bias rows of PATHION_KERNEL_MAP_FINDINGS.md | a per-replica visibility floor and pooled beside replica-mean readings | per case |
 | glm | a rule that counts forced identities | coset rule 2: 10 of 32 blocks read 4 regardless of the device | a census of forced blocks before the run | partial: the mutation rule and gate core-nhat-bias-loader-agreement carry the self-test; no pre-run census |
-| all | floors and bands chosen after the run | merged floors (sensitivity retained: no verdict changed) | the floor producer and its inputs named in the case | rule exists (algebra_circuit_rules.md binds the decision prediction into the approved case); the merged case broke it; no gate |
+| several (see reports) | floors and bands chosen after the run | merged floors (sensitivity retained: no verdict changed) | the floor producer and its inputs named in the case | rule exists (algebra_circuit_rules.md binds the decision prediction into the approved case); the merged case broke it; no gate |
 | glm, Garnet replication | a shared null correlating subtracted estimates | A5-669 (ledger row: one s808 null, ratio 0.016) and its replication in PR 1112 (results/iqm/runs/2026-11-30T212019Z-garnet-a5-complex-kernel-garnet-replicate-kernel, null ratio -0.048) | an independent null per difference, or a preregistered covariance | no |
 | glm | a model-predicted field read as data | the Ascella mechanism retraction | a class label (measured, model, derived) on every record field | no |
 | codex, deepseek | the +, -, -, + order and the null arm waived for a PUB cap | parent case (orientation-bit.md) | the rule in algebra_circuit_rules.md is binding; a cap waiver needs the owner | rule exists, waived |
@@ -121,7 +125,7 @@ The Advisor reviewed the reconciliation last. Its points, each with the action t
 - The two `isa.qpy` defects of agy remain unchecked. So do the stale "Open" note of `orientation-merged.md` and
   hardware-controls G5, which still says no retained run used twirling.
 
-The cheapest discriminating step needs no QPU seconds: compile one frozen ISA of `ckmap_e1pe26` and of the merged
-`ctrl e1 + e18`, then run a noise-model sweep that injects static ZZ against slow dephasing on the bit-4 wire and checks
-which one XX decoupling removes at the measured sizes. A run waits for the owner's choice between closing at unresolved
-with this finding filed, and a preregistered ablation priced at the baseline scatter.
+The owner chose the zero-QPU noise sweep first (2026-11-30). Its result enters this record before any case is written. Two
+points follow from the Advisor's review of the sweep brief. XX decoupling padded on one wire does not reproduce
+`live_run.py --dd XX`, which can align pulses on both qubits of a ZZ pair. The idle windows come from the retained
+`isa.qpy` of the 149-CZ compile, not from a fresh compile.

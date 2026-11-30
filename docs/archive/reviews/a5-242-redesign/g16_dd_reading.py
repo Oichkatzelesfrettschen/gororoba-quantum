@@ -49,9 +49,14 @@ def walsh(n: int) -> np.ndarray:
     return np.asarray(1.0 - 2.0 * np.array([[bin(a & y).count("1") & 1 for y in idx] for a in idx]))
 
 
-def summary(values: np.ndarray) -> dict[str, float]:
+def dec(value: float, places: int = 6) -> str:
+    """A fixed-decimal string, so the record holds no JSON float and replays byte for byte across platforms."""
+    return f"{value:.{places}f}"
+
+
+def summary(values: np.ndarray) -> dict[str, str]:
     sd = float(values.std(ddof=1))
-    return {"mean": round(float(values.mean()), 6), "sd": round(sd, 6), "se": round(sd / math.sqrt(len(values)), 6)}
+    return {"mean": dec(float(values.mean())), "sd": dec(sd), "se": dec(sd / math.sqrt(len(values)))}
 
 
 def replica_gaps(run: str, h: np.ndarray, ideal_c: np.ndarray) -> tuple[np.ndarray, list[float]]:
@@ -72,12 +77,12 @@ def with_replicas(values: np.ndarray, visibility: list[float]) -> dict[str, obje
     kept = values[np.abs(np.asarray(visibility)) >= VISIBILITY_FLOOR]
     return {
         **summary(values),
-        "t_against_zero": round(float(stats.ttest_1samp(values, 0.0).statistic), 4),
-        "mean_above_visibility_floor": round(float(kept.mean()), 6),
+        "t_against_zero": dec(float(stats.ttest_1samp(values, 0.0).statistic), 4),
+        "mean_above_visibility_floor": dec(float(kept.mean())),
         "replicas_above_visibility_floor": len(kept),
-        "replicas": [round(float(v), 6) for v in values],
-        "visibility": [round(v, 4) for v in visibility],
-        "leave_one_out_range": [round(min(loo), 6), round(max(loo), 6)],
+        "replicas": [dec(float(v)) for v in values],
+        "visibility": [dec(v, 4) for v in visibility],
+        "leave_one_out_range": [dec(min(loo)), dec(max(loo))],
     }
 
 
@@ -103,9 +108,9 @@ def main() -> int:
     for arm in ("dd_xx", "dd_xx_twirl"):
         test = stats.ttest_ind(gaps[arm], gaps["baseline"], equal_var=False)
         welch[arm] = {
-            "difference": round(float(gaps[arm].mean() - gaps["baseline"].mean()), 6),
-            "t": round(float(test.statistic), 4),
-            "p": round(float(test.pvalue), 4),
+            "difference": dec(float(gaps[arm].mean() - gaps["baseline"].mean())),
+            "t": dec(float(test.statistic), 4),
+            "p": dec(float(test.pvalue), 4),
         }
     text = json.dumps({"unit": UNIT, "g16": report, "welch_against_baseline": welch}, indent=2, sort_keys=True) + "\n"
     if args.out:
