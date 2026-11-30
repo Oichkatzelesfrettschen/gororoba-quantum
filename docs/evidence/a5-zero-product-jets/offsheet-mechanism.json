@@ -4,7 +4,7 @@
  "hypothesis_H_codex_holds_on_real_families": true,
  "pass": true,
  "post_hoc_conjugate_factor_reading_supported": true,
- "script_sha256": "1accbee86d762e520cee449d73462c26e0f8fd57f615c354634fd0139bab521f",
+ "script_sha256": "d1f55cf79b27e3f340a151a8bad78beadd8cfb80b9f37d6df36166da66f5d258",
  "test_A": {
   "exhaustive": {
    "P_A4_every_pair": true,
