@@ -53,8 +53,9 @@ pair A to 15.75, while lowering the pooled visibilities (pair A 0.578 to 0.465, 
 consistent with a dominant idle-window coherent component that DD refocuses and a smaller residual that the combined
 twirl removes. They do not identify that residual: the case has no twirl-only arm and no gate-only or
 measurement-only twirl arm. The readout-corrected e_1 + e_3 contrast of job 2 (`measured_summary_readout_corrected`,
-0.0230 against 0.0226 raw) argues against assignment asymmetry as its source, though a measurement effect outside the
-assignment matrix remains possible. The preregistered premise (rule 2) held on the median replica but not on every
+which inverts every classical bit's calibrated assignment channel, the y_h bit included: 0.0230 against 0.0226 raw)
+argues against calibrated assignment asymmetry as its source, though a measurement effect outside that calibrated
+channel remains possible. The preregistered premise (rule 2) held on the median replica but not on every
 replica, so none of these readings is a verdict of the case.
 
 Discriminating follow-up: back-to-back arms on one placement under one calibration (DD only, DD with gate twirling
