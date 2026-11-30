@@ -1,0 +1,6 @@
+RESULT transported modulo header 132 header modulo transported 114
+RESULT generators 144 dim 6 mult 50 det nonzero 1
+RESULT header generators 144 dim 6 mult 50
+RESULT control identity 144 144 control perturbed 132 120 control header generators 1 and 2 swapped 132 118
+INDUCED VERDICT p 32029 root 22914 FAIL
+EXIT 0
