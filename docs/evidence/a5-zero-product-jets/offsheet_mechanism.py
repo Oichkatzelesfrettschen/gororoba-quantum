@@ -17,6 +17,9 @@ falsifiers are in PREDICTIONS-mechanism.md, committed before the first run of th
   rank, and for every rational tau the rank of dmu(tau) is the number of d_k with d_k(tau) != 0, which the script
   checks against the direct rank at nine values of tau.
 
+The extension (PREDICTIONS-mechanism.md, addendum) adds test A at every ordered pair of the point set (P-A4), the rank over
+Q(i) at the complex roots of the families with u = +-i (P-C5), and the exponent pair of the factor in d_27 and d_28 (P-C6).
+
 Every enumeration is exhaustive over the listed families and t0; the script draws no random value.
 
 --self-test runs three mutants, each of which must be rejected for its named reason: the cokernel of dmu without
@@ -105,6 +108,7 @@ def pair_row_without_left(item: Pair) -> dict[str, Any]:
     return {**row, "coker_dim": len(coker), "dims": block_dims(coker)}
 
 
+_PAIRS: list[Pair] | None = None
 _SELECTION: list[Pair] | None = None
 
 
@@ -113,25 +117,61 @@ def product_class(r: vor.Ratio, s: vor.Ratio) -> str:
     return "1" if p == (Fraction(1), Fraction(0)) else ("-1" if p == (Fraction(-1), Fraction(0)) else "other")
 
 
+def all_pairs() -> list[Pair]:
+    """Every ordered pair of the offsheet point set, in the enumeration order of vb_offsheet_ratio_rank."""
+    global _PAIRS
+    if _PAIRS is None:
+        pts, ratio_of = vor.points()
+        found = zpj.parallel.ordered_map(vor.partners, [(i, pts) for i in range(len(pts))], min_items=1)
+        _PAIRS = [
+            (
+                list(pts[i]),
+                list(pts[j]),
+                f"({vor.label(ratio_of[pts[i]])}, {vor.label(ratio_of[pts[j]])})",
+                product_class(ratio_of[pts[i]], ratio_of[pts[j]]),
+            )
+            for i, js in enumerate(found)
+            for j in js
+        ]
+    return _PAIRS
+
+
 def pair_selection() -> list[Pair]:
     """The first and the last pair, in enumeration order, of every ratio-pair label of the offsheet point set."""
     global _SELECTION
     if _SELECTION is None:
-        pts, ratio_of = vor.points()
-        found = zpj.parallel.ordered_map(vor.partners, [(i, pts) for i in range(len(pts))], min_items=1)
-        first: dict[str, tuple[int, int]] = {}
-        last: dict[str, tuple[int, int]] = {}
-        for i, js in enumerate(found):
-            for j in js:
-                label = f"({vor.label(ratio_of[pts[i]])}, {vor.label(ratio_of[pts[j]])})"
-                first.setdefault(label, (i, j))
-                last[label] = (i, j)
-        out: list[Pair] = []
-        for label in sorted(first):
-            for i, j in sorted({first[label], last[label]}):
-                out.append((list(pts[i]), list(pts[j]), label, product_class(ratio_of[pts[i]], ratio_of[pts[j]])))
-        _SELECTION = out
+        first: dict[str, int] = {}
+        last: dict[str, int] = {}
+        pairs = all_pairs()
+        for k, p in enumerate(pairs):
+            first.setdefault(p[2], k)
+            last[p[2]] = k
+        _SELECTION = [pairs[k] for label in sorted(first) for k in sorted({first[label], last[label]})]
     return _SELECTION
+
+
+def pair_shape(item: Pair) -> tuple[int, str, int, int]:
+    """(rank dmu, product class, dim pi_mu(coker), dim coker) of one pair."""
+    x, y, _, product = item
+    coker = cokernel(x, y)
+    return DIM - len(coker), product, block_dims(coker)["mu"], len(coker)
+
+
+def exhaustive_a() -> dict[str, Any]:
+    pairs = all_pairs()
+    shapes = zpj.parallel.ordered_map(pair_shape, pairs, min_items=1)
+    tally: dict[str, int] = {}
+    for rk, product, mu, cd in shapes:
+        key = f"rank {rk}, product {product}, mu {mu}, coker {cd}"
+        tally[key] = tally.get(key, 0) + 1
+    return {
+        "pairs": len(shapes),
+        "shape_tally": dict(sorted(tally.items())),
+        "P_A4_every_pair": all(
+            cd == DIM - rk and rk == (26 if product == "1" else 28) and mu == (2 if rk == 26 else 0)
+            for rk, product, mu, cd in shapes
+        ),
+    }
 
 
 def verdict_a(rows: list[dict[str, Any]]) -> dict[str, bool]:
@@ -291,7 +331,11 @@ def smith_case(item: tuple[Family, Fraction, int]) -> dict[str, Any]:
         count = sum(1 for d in diag if d(fmpq(tau.numerator, tau.denominator)) != 0)
         direct[str(tau)] = rk
         consistent = consistent and rk == count
+    roots: list[int] = []
+    if u in ("i", "-i"):
+        roots = [complex_root_rank(fam, t0, role, s) for s in (1, -1)]
     return {
+        "complex_root_ranks": roots,
         "unit": u,
         "x": list(fam[0]),
         "y": list(fam[3]),
@@ -305,6 +349,41 @@ def smith_case(item: tuple[Family, Fraction, int]) -> dict[str, Any]:
         "specialization_consistent": consistent,
         "_factors": factors,
     }
+
+
+def complex_root_rank(fam: Family, t0: Fraction, role: int, sign: int) -> int:
+    """Rank over Q(i) of dmu at t = sign i / t0, as half the real rank of the block matrix [[A, -B], [B, A]]."""
+    m0, m1 = pencil(fam, t0, role)
+    c = Fraction(sign) / t0
+    a = m0
+    b = [[c * v for v in row] for row in m1]
+    block = [ra + [-v for v in rb] for ra, rb in zip(a, b, strict=True)] + [rb + ra for ra, rb in zip(a, b, strict=True)]
+    r = zpj.rank(block)
+    zpj.require(r % 2 == 0, "complex_root_rank: odd real rank of the block matrix")
+    return r // 2
+
+
+def quadratic_exponents(case: dict[str, Any]) -> tuple[int, int]:
+    """The exponents of 1 + t0^2 t^2 in d_27 and d_28 (monic: t^2 + 1 / t0^2)."""
+    t0 = Fraction(case["t0"])
+    target = monic_key(1 / (t0 * t0), Fraction(0), Fraction(1))
+    f = case["_factors"]
+    return f[26].get(target, 0), f[27].get(target, 0)
+
+
+def quadratic_count(case: dict[str, Any]) -> int:
+    """The number of invariant factors divisible by 1 + t0^2 t^2."""
+    t0 = Fraction(case["t0"])
+    target = monic_key(1 / (t0 * t0), Fraction(0), Fraction(1))
+    return sum(1 for f in case["_factors"] if target in f)
+
+
+def linear_exponents(case: dict[str, Any]) -> tuple[int, int]:
+    """The exponents of 1 - u t t0 in d_27 and d_28 of a real case."""
+    t0 = Fraction(case["t0"])
+    target = monic_key(Fraction(-1) / (int(case["unit"]) * t0), Fraction(1))
+    f = case["_factors"]
+    return f[26].get(target, 0), f[27].get(target, 0)
 
 
 def claim_holds(case: dict[str, Any], sign: int) -> bool:
@@ -339,6 +418,13 @@ def verdict_c(cases: list[dict[str, Any]]) -> dict[str, Any]:
         "P_C2_product_minus_1_factor_absent": not any(divides_any(c, -1) for c in real),
         "P_C3_complex_quadratic_on_last_two": (all(claim_holds(c, 1) for c in cplx) if cplx else None),
         "P_C4_rank_26_at_root_and_specialization_consistent": root_rank_26 and all(c["specialization_consistent"] for c in cases),
+        "P_C5_complex_roots_have_rank_27": bool(cplx)
+        and all(
+            c["complex_root_ranks"] == [27, 27] and c["generic_rank"] - quadratic_count(c) == 27 for c in cplx
+        ),
+        "P_C6_exponent_pairs": bool(cplx)
+        and all(quadratic_exponents(c) == (0, 1) for c in cplx)
+        and all(linear_exponents(c) == (1, 1) for c in real),
     }
 
 
@@ -357,7 +443,8 @@ def build() -> dict[str, Any]:
     items = [(f, t0, role) for fams in chosen.values() for f in fams for t0 in T0S for role in (0, 1)]
     cases = zpj.parallel.ordered_map(smith_case, items, min_items=1)
     c = verdict_c(cases)
-    agy = a["P_A1_rank_28_has_mu_zero"] and a["P_A2_rank_26_has_mu_nonzero"]
+    exhaustive = exhaustive_a()
+    agy = a["P_A1_rank_28_has_mu_zero"] and a["P_A2_rank_26_has_mu_nonzero"] and exhaustive["P_A4_every_pair"]
     codex = c["P_C1_two_invariant_factors_carry_1_minus_product"] and c["P_C2_product_minus_1_factor_absent"]
     integrity = a["P_A0_coker_dim_and_rank_rule"] and c["P_C4_rank_26_at_root_and_specialization_consistent"]
     return {
@@ -366,6 +453,7 @@ def build() -> dict[str, Any]:
             "pairs_tested": len(rows),
             "shape_by_rank_and_product": tally_a(rows),
             "predictions": a,
+            "exhaustive": exhaustive,
         },
         "test_C": {
             "families_by_unit": counts,
@@ -405,6 +493,12 @@ def self_test() -> list[str]:
         failures.append("known-good: the family at t0 = 2 lacks generic rank 28 or consistency")
     if claim_holds(case, -1):
         failures.append("the factor 1 + u t t0 passed the P-C1 test of a real family")
+    ccase = smith_case((chosen["i"][0], Fraction(2), 0))
+    if quadratic_exponents(ccase) != (0, 1) or ccase["complex_root_ranks"] != [27, 27]:
+        failures.append("known-good: the complex family at t0 = 2 lacks the exponent pair (0, 1) or rank 27")
+    wrong = {**ccase, "t0": "1"}  # the quadratic t^2 + 1 / t0^2 of the wrong t0 divides another factor or none
+    if quadratic_exponents(wrong) == (0, 1):
+        failures.append("the quadratic of the wrong t0 passed the P-C6 exponent test")
     return failures
 
 
