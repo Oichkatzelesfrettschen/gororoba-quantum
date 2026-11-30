@@ -10,6 +10,8 @@
   "docs/evidence/measurement_sequence/envelope-run-raw-diagnostics.json": "4a6fbbbc08652b7e5feac78f9fa758d5a231e13ebf76ff7fde3fec2c7bc596fb",
   "docs/evidence/measurement_sequence/reset-persistence.json": "c6e930cd4afd1462483c889688e24a0bd15c3d4eb8bda6c0bb93bb1ddc13d794",
   "docs/evidence/measurement_sequence/successor-replay.json": "4f80c0808e15b5db70080b2ba8d623897ecd4a905b5ef9f8dae333f674153049",
+  "docs/evidence/pathion-kernel-map/evidence_pivots.md": "028e04d0c12813b571bfc0f4a277ada69e9f2daf564254e83d06659d695cfd17",
+  "docs/evidence/pathion-kernel-map/evidence_table.csv": "170388775cf352ab5957e0f49af736aed9e2ba3c9f043320a208256cd163f7ad",
   "docs/evidence/pathion-kernel-map/nhat-bias/result.json": "16f5d7d5514b788d16be138d666b8597b6230e1ae94c53302c599bd7b8979878",
   "docs/evidence/pathion-kernel-map/nhat-bias/result_spectral.json": "c1c56bca690760bded92dc4237ad24f984e0ffa8b74b4d12a3f30b85b2fcdb1e",
   "docs/evidence/pathion-kernel-map/orientation-architecture/results.json": "8f48906de094763809d2f2282b87b10d4f0bd91b47a93a7ae0aaa2a0aed678b2",

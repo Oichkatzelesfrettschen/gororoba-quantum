@@ -6942,7 +6942,11 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/pathion_evidence_table_build.py --check",
       "name": "core-pathion-evidence-table",
-      "seconds": 30
+      "seconds": 30,
+      "replays": [
+        "docs/evidence/pathion-kernel-map/evidence_pivots.md",
+        "docs/evidence/pathion-kernel-map/evidence_table.csv"
+      ]
     },
     {
       "suite": "core",
