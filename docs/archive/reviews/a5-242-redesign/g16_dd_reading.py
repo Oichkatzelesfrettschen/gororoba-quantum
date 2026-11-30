@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 import pathion_complex_kernel_map as pck  # noqa: E402
 import pathion_kernel_map as pkm  # noqa: E402
+from parallel import ordered_map  # noqa: E402
 
 # The three DD-free six-qubit complex-map runs of PR 1077 (one per device) carry the same unit.
 BASELINES = {
@@ -59,15 +60,18 @@ def summary(values: np.ndarray) -> dict[str, str]:
     return {"mean": dec(float(values.mean())), "sd": dec(sd), "se": dec(sd / math.sqrt(len(values)))}
 
 
+def replica_gap(item: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]) -> float:
+    """lambda_16 - lambda_0 of one replica: Walsh coefficients of its contrast over those of the ideal sign."""
+    plus, minus, h, ideal_c = item
+    obs = h @ pkm.output_contrast(plus, minus) / len(ideal_c)
+    return float(obs[16] / ideal_c[16] - obs[0] / ideal_c[0])
+
+
 def replica_gaps(run: str, h: np.ndarray, ideal_c: np.ndarray) -> tuple[np.ndarray, list[float]]:
     entry = json.loads((ROOT / run / "collect.json").read_text(encoding="utf-8"))[1]
     plus = np.asarray(entry["measured"][f"{UNIT}_plus"], dtype=float)
     minus = np.asarray(entry["measured"][f"{UNIT}_minus"], dtype=float)
-    n = len(ideal_c)
-    rows = []
-    for p, m in zip(plus, minus, strict=True):
-        obs = h @ pkm.output_contrast(p, m) / n
-        rows.append(obs[16] / ideal_c[16] - obs[0] / ideal_c[0])
+    rows = ordered_map(replica_gap, [(p, m, h, ideal_c) for p, m in zip(plus, minus, strict=True)])
     visibility = [float(r[f"{UNIT}_visibility"]) for r in entry["measured_statistics"]["summary_per_replica"]]
     return np.asarray(rows), visibility
 
