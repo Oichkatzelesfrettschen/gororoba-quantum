@@ -555,7 +555,8 @@ def expected_register_shots(job: dict[str, Any], run: Path) -> int:
     static = all(pub.get("kind") == "static" for entry in entries for pub in entry["pubs"])
     if not policy.get("twirl") or not static:
         return int(job["shots_per_pub"])
-    total = int(read(record)["shots"])
+    # live_run._recorded_job_shots: a job of a nonuniform pub_shots allocation records its own shots.
+    total = int(entries[0].get("shots", document["shots"])) if len(entries) == 1 else int(document["shots"])
     require(
         total == job["shots_per_pub"] * TWIRLING_RANDOMIZATIONS,
         "twirled shot count differs from its randomizations",

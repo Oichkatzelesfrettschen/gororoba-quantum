@@ -131,7 +131,13 @@ def submitted_program(run: Path, job_id: str) -> dict[str, Any] | None:
             )
             require(all(item["rebuild_checks"].values()), f"{manifest_path}: {item['pub']} failed its rebuild")
         per_randomization = TWIRLING_RANDOMIZATIONS if job_samplexes else 1
-        require(job["shots"] * per_randomization == record["shots"], f"{manifest_path}: {job['job_id']} shots differ")
+        # live_run._recorded_job_shots: a job of a nonuniform pub_shots allocation records its own shots.
+        entries = [
+            entry for entry in (record.get("submission") or {}).get("jobs", []) if entry.get("job_id") == job["job_id"]
+        ]
+        require(len(entries) == 1, f"{manifest_path}: {job['job_id']} is not one job of the record")
+        recorded = entries[0].get("shots", record["shots"])
+        require(job["shots"] * per_randomization == recorded, f"{manifest_path}: {job['job_id']} shots differ")
         samplex_templates |= job_samplexes
     require(("samplexes" in files) == bool(samplex_templates), f"{manifest_path}: samplex file mismatch")
     if samplex_templates:

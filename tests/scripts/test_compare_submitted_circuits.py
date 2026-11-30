@@ -387,3 +387,13 @@ def test_check_job_refuses_a_manifest_digest_that_differs(tmp_path, monkeypatch)
     comparison._check_job((*task, digests))
     with pytest.raises((SystemExit, ValueError), match="manifest template digests differ"):
         comparison._check_job((*task, ["0" * 64]))
+
+
+def test_a_job_of_a_nonuniform_allocation_uses_its_own_shots(tmp_path, monkeypatch) -> None:
+    run, job = rewritten_run(tmp_path, monkeypatch, policy={"twirl": True})
+    record = json.loads((run / "record.json").read_text())
+    record["shots"], record["submission"]["jobs"][0]["shots"] = 4096, 1024
+    (run / "record.json").write_text(json.dumps(record))
+    path, _ = comparison.expected_order(job)
+    if path.name != comparison.PROGRAM_TEMPLATES:
+        raise AssertionError("the job's own shots, not the record's maximum, set its program shots")

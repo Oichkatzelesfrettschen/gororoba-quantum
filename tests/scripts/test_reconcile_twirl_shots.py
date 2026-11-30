@@ -61,3 +61,11 @@ def test_constant_matches_live_run() -> None:
 def test_dynamic_job_of_a_twirled_run_keeps_the_service_count(tmp_path: Path) -> None:
     run = write_record(tmp_path, True, 16384, kind="dynamic")
     expect(reconcile.expected_register_shots({"job_id": "job", "shots_per_pub": 16384}, run), 16384)
+
+
+def test_a_job_of_a_nonuniform_allocation_uses_its_own_shots(tmp_path: Path) -> None:
+    submission = {"jobs": [{"job_id": "job", "shots": 4096, "pubs": [{"name": "pub_01", "kind": "static"}]}]}
+    (tmp_path / "record.json").write_text(
+        json.dumps({"policy": {"twirl": True}, "shots": 16384, "submission": submission})
+    )
+    expect(reconcile.expected_register_shots({"job_id": "job", "shots_per_pub": 128}, tmp_path), 4096)

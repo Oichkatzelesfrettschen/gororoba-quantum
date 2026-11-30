@@ -88,7 +88,7 @@ def test_a_retained_program_is_validated_and_skipped(tmp_path, monkeypatch) -> N
     if main() != 0:
         raise AssertionError("a finished retention validates and passes")
     (run / program.TEMPLATES).write_bytes(b"changed")
-    with pytest.raises(SystemExit, match="differs from"):
+    with pytest.raises(program.RetentionError, match="differs from"):
         main()
 
 
@@ -96,5 +96,5 @@ def test_an_interrupted_retention_fails(tmp_path, monkeypatch) -> None:
     import pytest
 
     _, main = run_main(tmp_path, {"policy": {"twirl": True}}, monkeypatch, [(program.TEMPLATES, b"partial")])
-    with pytest.raises(SystemExit, match="interrupted retention"):
+    with pytest.raises(program.RetentionError, match="interrupted retention"):
         main()

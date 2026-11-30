@@ -18,6 +18,10 @@ Samplex is unfinalized, and Samplex equality compares that flag). Only then does
 - submitted-program.json: per job and position, the PUB, its template's name and QPY sha256, the item kind and the
   rebuild checks, with the two files' sha256 and the runtime versions.
 
+samplex_to_json embeds each Samplex's circuits under Qiskit's process-local automatic names, so a second rebuild
+reproduces equal Samplexes (11 of 11 on the retained twirled run) but not equal samplex bytes; the run's audit row
+binds the bytes retained first, and a rerun validates them and skips.
+
 compare_submitted_circuits.py compares such a run against submitted-isa.qpy through the manifest, so its offline check
 needs no Target. A run whose record sets neither dd nor twirl is left unchanged. Needs the service and the account of
 the run (GOROROBA_IBM_ACCOUNT).
@@ -39,6 +43,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 import ibm_account  # noqa: E402
+from parallel import ordered_map  # noqa: E402
 
 PROGRAM = "submitted-program.json"
 TEMPLATES = "submitted-isa.qpy"
@@ -51,9 +56,13 @@ METHOD = (
 )
 
 
+class RetentionError(RuntimeError):
+    """A refused retention; raised as an ordinary exception so it crosses parallel.py's process pool intact."""
+
+
 def require(condition: bool, message: str) -> None:
     if not condition:
-        raise SystemExit(f"retain_submitted_program: {message}")
+        raise RetentionError(message)
 
 
 def rewrites(record: dict[str, Any]) -> bool:
@@ -114,6 +123,30 @@ def same_item(rebuilt: Any, submitted: Any) -> dict[str, bool]:
     return checks
 
 
+def check_item(task: tuple[str, int, str, Any, Any]) -> tuple[Any, str | None, dict[str, Any]]:
+    """One submitted item against its rebuild: the service's template, its serialized Samplex and its manifest row."""
+    job_id, position, name, built, item = task
+    checks = same_item(built, item)
+    require(sorted(checks) == REBUILD_CHECKS[type(item).__name__], f"{name}: rebuild checks {sorted(checks)}")
+    where = f"{job_id}: item {position} ({name})"
+    require(all(checks.values()), f"{where} differs from its rebuild: {checks}")
+    samplex = None
+    if hasattr(item, "samplex"):
+        from samplomatic.serialization.samplex_serializer import samplex_to_json
+
+        samplex = samplex_to_json(item.samplex)
+    template = item.circuit
+    row = {
+        "pub": name,
+        "kind": type(item).__name__,
+        "template": template.name,
+        "template_qpy_sha256": qpy_digest(template),
+        "parameters": len(template.parameters),
+        "rebuild_checks": checks,
+    }
+    return template, samplex, row
+
+
 def qpy_digest(circuit: Any) -> str:
     from qiskit import qpy
 
@@ -147,7 +180,6 @@ def main() -> int:
     from qiskit import qpy
     from qiskit_ibm_runtime import QiskitRuntimeService
     from qiskit_ibm_runtime.executor_sampler.prepare import prepare
-    from samplomatic.serialization.samplex_serializer import samplex_to_json
 
     import live_run
 
@@ -172,34 +204,27 @@ def main() -> int:
         backend = service.backend(backends.pop())
         # configure_sampler applies DD and twirling to static jobs only, so the job's own kind selects the rewrite;
         # rep_delay and max_execution_time are execution options outside the QuantumProgram prepare() returns.
+        # A nonuniform pub_shots allocation submits each shot tier as its own job; the record's shots is their maximum.
+        shots = live_run._recorded_job_shots(record, entry)
         sampler = live_run.configure_sampler(
-            backend, kinds.pop(), bool(policy.get("twirl")), policy.get("dd"), [], shots=int(record["shots"])
+            backend, kinds.pop(), bool(policy.get("twirl")), policy.get("dd"), [], shots=shots
         )
         rebuilt, _ = prepare([isa[name] for name in names], sampler.options, None, add_tags=False, backend=backend)
         submitted = service.job(entry["job_id"]).inputs["quantum_program"]
         require(rebuilt.shots == submitted.shots, f"{entry['job_id']}: shots {rebuilt.shots} != {submitted.shots}")
         require(len(rebuilt.items) == len(submitted.items) == len(names), f"{entry['job_id']}: item counts differ")
+        # Each item's rebuild comparison, Samplex serialization and QPY digest is independent and CPU-bound.
+        tasks = [
+            (entry["job_id"], position, name, built, item)
+            for position, (name, built, item) in enumerate(zip(names, rebuilt.items, submitted.items, strict=True))
+        ]
         items = []
-        for position, (name, built, item) in enumerate(zip(names, rebuilt.items, submitted.items, strict=True)):
-            checks = same_item(built, item)
-            require(sorted(checks) == REBUILD_CHECKS[type(item).__name__], f"{name}: rebuild checks {sorted(checks)}")
-            where = f"{entry['job_id']}: item {position} ({name})"
-            require(all(checks.values()), f"{where} differs from its rebuild: {checks}")
-            template = item.circuit
+        for template, samplex, record_item in ordered_map(check_item, tasks, min_items=1):
             require(all(template.name != kept.name for kept in circuits), f"template name {template.name} repeats")
             circuits.append(template)
-            if hasattr(item, "samplex"):
-                samplexes[template.name] = samplex_to_json(item.samplex)
-            items.append(
-                {
-                    "pub": name,
-                    "kind": type(item).__name__,
-                    "template": template.name,
-                    "template_qpy_sha256": qpy_digest(template),
-                    "parameters": len(template.parameters),
-                    "rebuild_checks": checks,
-                }
-            )
+            if samplex is not None:
+                samplexes[template.name] = samplex
+            items.append(record_item)
         manifest_jobs.append({"job_id": entry["job_id"], "shots": submitted.shots, "items": items})
 
     with (run / TEMPLATES).open("xb") as stream:
@@ -227,4 +252,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except RetentionError as error:
+        raise SystemExit(f"retain_submitted_program: {error}") from None
