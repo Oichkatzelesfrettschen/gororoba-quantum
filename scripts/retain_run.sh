@@ -54,15 +54,15 @@ new=
 if [ "$audit" = results/live/qpu-job-retention-audit.json ]; then
 	"$PYTHON" scripts/compare_submitted_circuits.py --append
 	"$PYTHON" scripts/ghost_calibrations.py --add
-	# The ghost-run and local-idle records list every audited run (their --check requires it); each merge adds the
-	# new run without rerunning the retained ones, and the ghost report is a runner-image record bound by digest.
-	"$PYTHON" scripts/ghost_run.py --runs all --merge docs/evidence/ghost_runs/result.json \
-		--out docs/evidence/ghost_runs/result.json
-	"$PYTHON" scripts/local_idle_falsifier.py --merge docs/evidence/local_idle_padding/result.json.gz \
-		--out docs/evidence/local_idle_padding/result.json.gz
+	# The ghost-run and local-idle records list every audited run (their --check requires it). Claims and bundles pin
+	# their base files, so each merge writes the next change file of the base's chain (gororoba_quantum/record_chain.py)
+	# without rerunning the retained runs, and the report of the folded ghost result is a runner-image record beside it.
+	"$PYTHON" scripts/ghost_run.py --runs all --merge docs/evidence/ghost_runs/result.json
+	"$PYTHON" scripts/local_idle_falsifier.py --merge docs/evidence/local_idle_padding/result.json.gz
+	report=$("$PYTHON" gororoba_quantum/record_chain.py latest docs/evidence/ghost_runs/result.json)-report.json
 	"$PYTHON" ci/runner_image_records.py write sh -c \
-		'"$PYTHON" -B -W error scripts/ghost_run.py --report docs/evidence/ghost_runs/result.json >docs/evidence/ghost_runs/report.json'
-	"$PYTHON" ci/runner_image_records.py add docs/evidence/ghost_runs/report.json
+		'"$PYTHON" -B -W error scripts/ghost_run.py --report docs/evidence/ghost_runs/result.json >'"$report"
+	"$PYTHON" ci/runner_image_records.py add "$report"
 fi
 "$PYTHON" scripts/research_state.py --add-acquisition "$id" ibm "$run" "$family" "$question"
 echo "retain_run: retained $run as $id; write the claim that cites it, then run scripts/research_state.py --write"

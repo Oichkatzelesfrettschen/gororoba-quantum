@@ -2256,11 +2256,12 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" -B -W error scripts/ghost_run.py --check docs/evidence/ghost_runs/result.json --runs results/live/2026-10-13T080216.451663Z,merged,pairs && \"$PYTHON\" -B -W error scripts/ghost_run.py --report docs/evidence/ghost_runs/result.json | cmp - docs/evidence/ghost_runs/report.json",
+      "cmd": "\"$PYTHON\" -B -W error scripts/ghost_run.py --check docs/evidence/ghost_runs/result.json --runs results/live/2026-10-13T080216.451663Z,merged,pairs && \"$PYTHON\" -B -W error scripts/ghost_run.py --report docs/evidence/ghost_runs/result.json --base-only | cmp - docs/evidence/ghost_runs/report.json && \"$PYTHON\" -B -W error scripts/ghost_run.py --report docs/evidence/ghost_runs/result.json | cmp - \"$(\"$PYTHON\" gororoba_quantum/record_chain.py latest docs/evidence/ghost_runs/result.json)-report.json\"",
       "name": "core-287",
-      "seconds": 112.6,
+      "seconds": 1374.0,
       "replays": [
-        "docs/evidence/ghost_runs/report.json"
+        "docs/evidence/ghost_runs/report.json",
+        "docs/evidence/ghost_runs/result.chain/0001-report.json"
       ]
     },
     {

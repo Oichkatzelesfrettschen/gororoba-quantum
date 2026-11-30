@@ -19,7 +19,7 @@ Usage:
     "$PYTHON" scripts/local_idle_falsifier.py --runs all --out OUT --parts DIR
     "$PYTHON" scripts/local_idle_falsifier.py --plan
     "$PYTHON" scripts/local_idle_falsifier.py --check docs/evidence/local_idle_padding/result.json.gz --runs RUN[,RUN]
-    "$PYTHON" scripts/local_idle_falsifier.py --merge docs/evidence/local_idle_padding/result.json.gz --out OUT
+    "$PYTHON" scripts/local_idle_falsifier.py --merge docs/evidence/local_idle_padding/result.json.gz [--out OUT]
 
 ``--check FILE`` requires FILE to list every audited run exactly once, recomputes its decision from its runs, and
 reruns each run named by ``--runs`` (``all`` reruns every one), requiring the fresh summary to equal the retained one
@@ -32,8 +32,10 @@ package versions and source digests (this script and the repository modules it e
 current ones, so a sweep that dies part way resumes at the first unfinished run. Each part and the result's
 ``platforms`` record the numeric path that computed the run (CPU model, numpy dispatch, OpenBLAS core, caps).
 ``--parts-only`` assembles the result from parts written elsewhere (the idle-falsifier workflow) and fails on a
-missing or mismatched part. ``--merge RESULT --out OUT`` evaluates only the audited runs RESULT lacks, appends them,
-recomputes the decision and lists the merge under ``merged``, so a retention adds its run without rerunning the rest.
+missing or mismatched part. ``--merge RESULT`` evaluates only the audited runs RESULT (folded with its chain) lacks,
+appends them, recomputes the decision and lists the merge under ``merged``, so a retention adds its run without
+rerunning the rest. The merge becomes the next change file of RESULT's chain (gororoba_quantum/record_chain.py) and
+RESULT keeps the bytes its plan pins; ``--out OUT`` writes the whole merged result to OUT instead.
 """
 
 from __future__ import annotations
@@ -62,6 +64,7 @@ from scheduled_idle_replay import _without_delays, relaxed  # noqa: E402
 import calibration_snapshot  # noqa: E402
 import idle_padding  # noqa: E402
 import parallel  # noqa: E402
+import record_chain  # noqa: E402
 import snapshot_laws  # noqa: E402
 
 SCHEMA = "local-idle-padding-falsifier-v1"
@@ -326,9 +329,18 @@ def platform() -> dict[str, Any]:
     }
 
 
-def read_result(path: Path) -> dict[str, Any]:
+def read_base(path: Path) -> dict[str, Any]:
     raw = path.read_bytes()
     return json.loads(gzip.decompress(raw) if path.suffix == ".gz" else raw)
+
+
+def serialize(result: dict[str, Any]) -> str:
+    return json.dumps(result, indent=1, sort_keys=True) + "\n"
+
+
+def read_result(path: Path) -> dict[str, Any]:
+    """The retained result: path, whose bytes a plan pins, folded with the change files of its chain (record_chain)."""
+    return record_chain.fold(path, read_base, serialize)
 
 
 def write_result(path: Path, text: str) -> None:
@@ -402,9 +414,12 @@ def main() -> int:
         check(args.check, args.runs, index)
         return 0
     if args.merge:
-        if not args.out:
-            parser.error("--merge needs --out")
-        write_result(args.out, json.dumps(merge(read_result(args.merge), index), indent=1, sort_keys=True) + "\n")
+        merged = merge(read_result(args.merge), index)
+        if args.out is None or args.out == args.merge:
+            written = record_chain.append(args.merge, merged, read_base, serialize)
+            print(f"merge: {written or 'nothing to add; no change file'}")
+        else:
+            write_result(args.out, serialize(merged))
         return 0
     if args.inserted:
         estimate = inserted_estimate(read_result(args.inserted))

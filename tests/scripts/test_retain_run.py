@@ -64,6 +64,7 @@ def _retain(
                 "scripts/ghost_calibrations.py",
                 "scripts/ghost_run.py",
                 "scripts/local_idle_falsifier.py",
+                "gororoba_quantum/record_chain.py",
                 "ci/runner_image_records.py",
                 "ci/runner_image_records.py",
             ],

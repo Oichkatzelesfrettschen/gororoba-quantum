@@ -67,7 +67,9 @@ replays the first PAIR_SAMPLE. A hand-altered distance is caught only when
 its pair is sampled. The token ``pairs-all`` replays every merge-added pair
 through the process pool (replay_all_pairs), so a hand-altered distance in
 any pair fails; gate core-597 runs it on the full tier.
-``--self-test`` exercises the merge, its removal and the exact path's rule
+A merge written back to RESULT itself becomes the next change file of RESULT's chain
+(gororoba_quantum/record_chain.py), so RESULT keeps the bytes that claims and bundles pin, and every reader
+folds the chain. ``--self-test`` exercises the merge, its removal and the exact path's rule
 and seeds on synthetic records.
 
 ``--runs all`` ghosts every audited run; ``--runs RUN[,RUN]`` names run
@@ -112,6 +114,7 @@ import calibration_snapshot  # noqa: E402
 import law_encoding  # noqa: E402
 import packing  # noqa: E402
 import parallel  # noqa: E402
+import record_chain  # noqa: E402
 
 AUDIT = ROOT / "results/live/qpu-job-retention-audit.json"
 INDEX = ROOT / "docs/evidence/calibration/history/index.json"
@@ -638,9 +641,12 @@ def calibration_change(run: dict[str, Any], current: str) -> dict[str, Any]:
     }
 
 
-def report(path: Path) -> dict[str, Any]:
-    """Per run: execution means, paired current-minus-execution difference, and every distinct state's mean."""
-    retained = json.loads(path.read_text(encoding="utf-8"))
+def report(path: Path, base_only: bool = False) -> dict[str, Any]:
+    """Per run: execution means, paired current-minus-execution difference, and every distinct state's mean.
+
+    The report covers path folded with its change files; base_only reads path alone, the record its pins name.
+    """
+    retained = read_base(path) if base_only else read_result(path)
     rows = []
     for run in retained["runs"]:
         if "skipped" in run:
@@ -710,6 +716,18 @@ def audited_runs() -> list[str]:
 
 def serialize(result: dict[str, Any]) -> str:
     return json.dumps(result, indent=1) + "\n"
+
+
+def read_base(path: Path) -> dict[str, Any]:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def read_result(path: Path) -> dict[str, Any]:
+    """The retained result: path, whose bytes claims and bundles pin, folded with the change files of its chain.
+
+    Every merge after the pins writes a change file (record_chain) and leaves path's bytes as they are.
+    """
+    return record_chain.fold(path, read_base, serialize)
 
 
 class PairGhost:
@@ -902,8 +920,12 @@ def pool_order(costs: list[float]) -> list[int]:
 
 
 def merge(path: Path, out: Path, device: str, index: dict[str, Any]) -> None:
-    """Ghost only the pairs path lacks, through the process pool, and write the merged result to out."""
-    retained = json.loads(path.read_text(encoding="utf-8"))
+    """Ghost only the pairs path lacks, through the process pool, and write the merged result.
+
+    With out equal to path the merge becomes the next change file of path's chain and path keeps its bytes;
+    another out receives the whole merged result.
+    """
+    retained = read_result(path)
     added, pairs, replaced = missing_pairs(retained, index, audited_runs())
     print(
         f"merge: {len(added)} runs in full ({len(replaced)} replace stale entries), {len(pairs)} (run, snapshot) pairs",
@@ -920,8 +942,13 @@ def merge(path: Path, out: Path, device: str, index: dict[str, Any]) -> None:
         "versions": {"qiskit": qiskit.__version__, "qiskit_aer": qiskit_aer.__version__},
         "seed": SEED,
     }
+    merged = merged_result(retained, added, pairs, entries, provenance, replaced)
+    if out == path:
+        written = record_chain.append(path, merged, read_base, serialize)
+        print(f"merge: {written or 'nothing to add; no change file'}", flush=True)
+        return
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(serialize(merged_result(retained, added, pairs, entries, provenance, replaced)), encoding="utf-8")
+    out.write_text(serialize(merged), encoding="utf-8")
 
 
 def base_without_replaced(result: dict[str, Any], base: dict[str, Any]) -> dict[str, Any]:
@@ -945,10 +972,13 @@ def base_without_replaced(result: dict[str, Any], base: dict[str, Any]) -> dict[
 
 
 def check_provenance(result_path: Path, base_path: Path) -> None:
-    """Require result_path without its merges to be base_path byte for byte, less the runs merges replaced."""
+    """Require result_path folded with its chain, without its merges, to be base_path byte for byte, less replaced runs.
+
+    result_path's own bytes must be in ghost_run's serialization too, since claims and bundles pin them.
+    """
     text = result_path.read_text(encoding="utf-8")
-    result = json.loads(text)
-    require(text == serialize(result), f"{result_path}: not in ghost_run's serialization")
+    require(text == serialize(json.loads(text)), f"{result_path}: not in ghost_run's serialization")
+    result = read_result(result_path)
     base_text = base_path.read_text(encoding="utf-8")
     base = json.loads(base_text)
     require(base_text == serialize(base), f"{base_path}: not in ghost_run's serialization")
@@ -1099,13 +1129,13 @@ def replay_all_pairs(result: dict[str, Any], index: dict[str, Any], device: str,
 
 
 def check(path: Path, runs: str, index: dict[str, Any], part: int | None = None) -> None:
-    """Validate every run of path, rerun the --runs execution ghosts, and replay merged runs bit for bit.
+    """Validate every run of path folded with its chain, rerun the --runs execution ghosts, and replay merged runs.
 
     ``--runs`` names runs by path, ``all`` or the token ``merged``: each run
     a merge ghosted in full replays bit for bit when this host's Aer device
     is the one that merge used, and within five standard errors otherwise.
     """
-    retained = json.loads(path.read_text(encoding="utf-8"))
+    retained = read_result(path)
     listed = [run["run"] for run in retained["runs"]]
     require(
         sorted(listed) == audited_runs() and len(set(listed)) == len(listed),
@@ -1329,6 +1359,7 @@ def main() -> int:
     parser.add_argument("--out", type=Path)
     parser.add_argument("--check", type=Path)
     parser.add_argument("--report", type=Path, help="print the paired summary of a retained result")
+    parser.add_argument("--base-only", action="store_true", help="--report reads the named file without its chain")
     parser.add_argument("--merge", type=Path, metavar="RESULT", help="ghost only the pairs RESULT lacks, into --out")
     parser.add_argument(
         "--provenance",
@@ -1343,7 +1374,7 @@ def main() -> int:
         self_test()
         return 0
     if args.report:
-        print(json.dumps(report(args.report), indent=1))
+        print(json.dumps(report(args.report, args.base_only), indent=1))
         return 0
     if args.provenance:
         check_provenance(*args.provenance)
