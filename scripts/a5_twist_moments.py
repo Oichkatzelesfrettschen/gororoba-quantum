@@ -5,10 +5,10 @@ definite map Q of the 31-dimensional pure subspace P of the cd_core algebra A_5,
 Q((xy - yx)/2), and Q = t I is the scalar mutation B_t (scalar-mutation record, statement 5). The Gram quadratic form
 h_Q(u) = Tr((L^Q_u)^T L^Q_u) on P equals 2 B(u, u) + Tr(Q^2 A_u A_u^T), A_u v the pure part of uv (T1). The linear map
 Phi from the 496 coordinates of a symmetric H on P to the 496 coefficients of u -> Tr(H A_u A_u^T) has full rank, so
-h_Q determines Q^2, and an isotropic Gram form forces Q = t I (T2, T3); the same rank is computed one level down at
-dimensions 4, 8 and 16 (T4). For distinct imaginary units the mixed moments M0 to M6 are computed as exact polynomials
-in t for B_t and as numbers for the twists Q1 and Q2, and a moment separates a twist from {B_t} when no real t matches
-it on every pair (T5).
+h_Q determines Q^2, and for a definite Q an isotropic Gram form forces Q = t I with t != 0 (T2, T3); the same rank is computed one level down at
+dimensions 4, 8 and 16 (T4). For distinct imaginary units the mixed moments M1 to M6 (and M0 on every unit) are
+computed as exact polynomials in t for B_t and as numbers for the twists Q1, Q2 and the small-anisotropy twist Q4, and
+a moment separates a twist from {B_t} when no real t matches it on every pair (T5).
 
 Arithmetic. Python int and Fraction; python-flint fmpz_mat for ranks and fmpq_poly for polynomial gcds; SymPy's exact
 real-root count (Sturm sequences over QQ). A left multiplication by a unit is a weighted signed permutation, so every
@@ -43,6 +43,9 @@ PURE = DIMENSION - 1
 SYMMETRIC = PURE * (PURE + 1) // 2
 """The kernel mutant of T2 zeroes every structure constant whose three indices include the top unit e_(dim - 1)."""
 LOWER_DIMENSIONS = (4, 8, 16)
+Q4_SEPARATES: dict[str, bool] = {"M0": True, "M3": True, "M4": True, "M5": True, "M6": True}
+Q4_WITNESSES: dict[str, int] = {"M0": 0, "M3": 0, "M4": 0, "M5": 0, "M6": 0}
+"""Recorded outcomes for the small-anisotropy twist Q4, filled from the first run after review."""
 Matrix = list[list[Fraction]]
 Poly = dict[int, Fraction]
 Weighted = tuple[tuple[int, ...], tuple[Poly, ...]]
@@ -114,6 +117,8 @@ def twist_matrix(name: str) -> Matrix:
         q[first][first], q[first + 1][first + 1] = Fraction(7, 5), Fraction(1, 5)
     elif name == "q3":
         q[1][2] = q[2][1] = Fraction(1, 5)
+    elif name == "q4":
+        q[1][1] = Fraction(11, 10)
     elif name.startswith("scalar:"):
         value = Fraction(name.split(":")[1])
         q = [[value * entry for entry in row] for row in q]
@@ -189,8 +194,11 @@ def poly_add(a: Poly, b: Poly) -> Poly:
     return {k: v for k, v in out.items() if v}
 
 
-def unit_operator(i: int, kind: str) -> Weighted:
-    """L_(e_i) for B_t (kind "bt", weights monomials in t) or a diagonal twist ("q1", "q2", weights numbers)."""
+def unit_operator(i: int, kind: str, *, placement: str = "output") -> Weighted:
+    """L_(e_i) for B_t (kind "bt", weights monomials in t) or a diagonal twist ("q1", "q2", "q4", weights numbers).
+
+    A twist scales the pure output coordinate i XOR col; placement "input" scales the input coordinate col instead,
+    the weight-placement mutant of the self-test."""
     q = twist_matrix(kind) if kind != "bt" else None
     perm, weights = [], []
     for col in range(DIMENSION):
@@ -202,7 +210,8 @@ def unit_operator(i: int, kind: str) -> Weighted:
         elif q is None:
             weights.append(monomial(Fraction(cd_core.cd_sign(DIMENSION, i, col)), 1))
         else:
-            weights.append(monomial(cd_core.cd_sign(DIMENSION, i, col) * q[(i ^ col) - 1][(i ^ col) - 1], 0))
+            k = (i ^ col) if placement == "output" else col
+            weights.append(monomial(cd_core.cd_sign(DIMENSION, i, col) * q[k - 1][k - 1], 0))
     return tuple(perm), tuple(weights)
 
 
@@ -235,6 +244,7 @@ def trace(op: Weighted) -> Poly:
 
 
 MOMENTS = ("M0", "M1", "M2", "M3", "M4", "M5", "M6")
+TWISTS = ("q1", "q2", "q4")
 
 
 def moments(u: Weighted, v: Weighted) -> dict[str, Poly]:
@@ -253,7 +263,7 @@ def moments(u: Weighted, v: Weighted) -> dict[str, Poly]:
 def pair_item(job: tuple[int, int]) -> dict[str, dict[str, list[list[str]]]]:
     i, j = job
     out = {}
-    for kind in ("bt", "q1", "q2"):
+    for kind in ("bt", *TWISTS):
         values = moments(unit_operator(i, kind), unit_operator(j, kind))
         out[kind] = {name: [[str(k), str(v)] for k, v in sorted(p.items())] for name, p in values.items()}
     return out
@@ -296,14 +306,17 @@ def separation(differences: list[Poly]) -> dict[str, Any]:
 def moment_table() -> dict[str, Any]:
     jobs = [(i, j) for i in range(1, DIMENSION) for j in range(i + 1, DIMENSION)]
     rows = parallel.ordered_map(pair_item, jobs, min_items=8)
-    out: dict[str, Any] = {"pairs": len(jobs)}
+    # M0 depends on u alone, so it is compared on all 31 units; the pairs i < j never put e_31 first.
+    units = parallel.ordered_map(pair_item, [(i, 1 if i != 1 else 2) for i in range(1, DIMENSION)], min_items=8)
+    out: dict[str, Any] = {"pairs": len(jobs), "units": len(units)}
     for name in MOMENTS:
-        bt = [to_poly(r["bt"][name]) for r in rows]
-        entry: dict[str, Any] = {"bt_distinct": sorted({json.dumps(r["bt"][name]) for r in rows})}
-        for twist in ("q1", "q2"):
-            tw = [to_poly(r[twist][name]) for r in rows]
+        source = units if name == "M0" else rows
+        bt = [to_poly(r["bt"][name]) for r in source]
+        entry: dict[str, Any] = {"bt_distinct": sorted({json.dumps(r["bt"][name]) for r in source})}
+        for twist in TWISTS:
+            tw = [to_poly(r[twist][name]) for r in source]
             entry[twist] = separation([poly_add(b, {k: -v for k, v in w.items()}) for b, w in zip(bt, tw, strict=True)])
-            entry[twist]["distinct_values"] = len({json.dumps(r[twist][name]) for r in rows})
+            entry[twist]["distinct_values"] = len({json.dumps(r[twist][name]) for r in source})
         out[name] = entry
     return out
 
@@ -334,18 +347,21 @@ def build_result() -> dict[str, Any]:
 
 
 def validate(result: dict[str, Any]) -> None:
+    require(sorted(result["t1_gram_form"]) == ["q1", "q2", "q3", "scalar:1/2", "scalar:2"], "T1: twist set")
     for name, row in result["t1_gram_form"].items():
         require(row["equals_prediction"], f"T1: {name} departs from 2 B + Tr(Q^2 A A^T)")
         require(not row["equals_without_2b"], f"T1: {name} matches the form without 2 B")
         require(row["isotropic"] == name.startswith("scalar:"), f"T1: isotropy of {name}")
-        require(name.startswith("scalar:") or not row["equals_q_not_squared"], f"T1: {name} matches Q in place of Q^2")
+        require(not row["equals_q_not_squared"], f"T1: {name} matches Q in place of Q^2")
     t2 = result["t2_rank"]
     require(t2["symmetric_dimension"] == 496 and t2["rank"] == 496, f"T2: rank {t2['rank']}")
     require(t2["mutant_rank"] <= 465, f"T2: mutant rank {t2['mutant_rank']}")
     t3 = result["t3_identity_image"]
     require(t3["phi_identity_equals_scaled_b"] and t3["scale"] == 30, "T3: Phi(I) is not 30 B")
     t5 = result["t5_moments"]
-    require(t5["pairs"] == 465, "T5: pair count")
+    require(t5["pairs"] == 465 and t5["units"] == 31, "T5: pair and unit counts")
+    require(t5["M0"]["bt_distinct"] == [json.dumps([["0", "2"], ["2", "30"]])], "T5: M0 at B_t")
+    require(sorted(result["t4_lower_dimensions"]) == ["16", "4", "8"], "T4: dimension set")
     for name in ("M1", "M2"):
         require(t5[name]["bt_distinct"] == ["[]"], f"T5: {name} is not zero at B_t")
         for twist in ("q1", "q2"):
@@ -364,6 +380,11 @@ def validate(result: dict[str, Any]) -> None:
             row = t5[name][twist]
             require(row["separates"], f"T5: {name} does not separate {twist}")
             require(row["single_pair_witnesses"] == witnesses, f"T5: {name} witnesses for {twist}")
+    # Added after review (outcome recorded, not predicted): the small-anisotropy twist Q4 = diag(11/10) on e_2.
+    for name in ("M0", "M3", "M4", "M5", "M6"):
+        row = t5[name]["q4"]
+        require(row["separates"] == Q4_SEPARATES[name], f"T5: {name} separation of q4")
+        require(row["single_pair_witnesses"] == Q4_WITNESSES[name], f"T5: {name} witnesses for q4")
     for name in ("M4", "M6"):
         expected = sorted(json.dumps([["2", "-4"], ["4", str(c)]]) for c in (-12, -28, 20, 4))
         require(t5[name]["bt_distinct"] == expected, f"T5: {name} at B_t")
@@ -386,6 +407,15 @@ def self_test() -> None:
         "unit Gram trace 2 + 30 t^2 against Tr(L L)",
     )
     control(trace(compose(u, v)) == {}, trace(compose(u, transpose(u))) == {}, "M2 zero against Tr(L L^T)")
+    w2, w3 = unit_operator(2, "q1"), unit_operator(3, "q1")
+    v2, v3 = unit_operator(2, "q1", placement="input"), unit_operator(3, "q1", placement="input")
+    m3_output = trace(compose(transpose(w2), w2, transpose(w3), w3))
+    m3_input = trace(compose(transpose(v2), v2, transpose(v3), v3))
+    control(
+        trace(compose(transpose(w2), w2)) == {0: Fraction(776, 25)},
+        m3_input == m3_output,
+        "twist weight on the output coordinate against the input coordinate (M3 at e_2, e_3)",
+    )
     control(
         predicted_gram_form("scalar:2")[(1, 1)] == 2 + 30 * 4,
         predicted_gram_form("scalar:2", square=False)[(1, 1)] == 2 + 30 * 4,
