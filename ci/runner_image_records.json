@@ -674,6 +674,7 @@
   "results/live/2026-10-21T064222.721454Z/line-switching-759d82d74c57.json": "66f4ab5295eba9c6304a9efb797caf66d902f8f49459ac9e675ee195f0ade9f7",
   "results/live/2026-10-27T014354.701394Z/dose-decisions.json": "518e9a039f5d358cace2508b5cd44d711c069c9b06b5f1c7b8e8cfc2b80c1fa0",
   "results/live/2026-10-27T173602.753176Z/detuning-sign-decisions.json": "89358388a379a10ae1613796bf6c131eb7e8c0b87e950a31520afd9ace4231b1",
+  "results/live/pathion_complex_map_coherent_phase.json": "10fa260e1bf511c14e62d99f6f0ef61b2dcbc6c7353efa35bd2e3120cb8ead87",
   "results/quandela/bdsc_diagnostic_readout-runner-image.json": "b4f9881dbd24053938322dffb6db646ad57295846b27cf9b08ed5de19815f4dc",
   "results/quandela/bdsc_drift_series_diagnostic_pinned.json": "699685b4be3be1ed22868854beb7a7746c2c33f9e14a42cf96f41c85d3b2026a",
   "results/quandela/bdsc_drift_series_readout_pinned.json": "b132e49cedced5160a6d046726a61f2c09176b6112559ce77efd79bf2f7ea4c0",

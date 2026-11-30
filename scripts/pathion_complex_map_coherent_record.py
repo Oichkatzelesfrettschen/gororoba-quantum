@@ -182,6 +182,8 @@ def run_reading(tag: str) -> dict[str, Any]:
     vis_a = pooled("e1pie3") + pooled("e1pe3")
     vis_b = pooled("e1pie26") + pooled("e1pe26")
     job = next(p.name for p in (run / "raw").iterdir() if p.is_dir())
+    pooled_profile = np.mean(raw_profiles, axis=0) / statistics.fmean(v_outs)
+    class_means_pooled = {c: r6(float(pooled_profile[labels == c].mean())) for c in ("U", "L_M", "L_A")}
     return {
         "reading": {
             "run": f"results/live/{RUNS[tag]}",
@@ -200,10 +202,14 @@ def run_reading(tag: str) -> dict[str, Any]:
             "n_c_hat_pair_a_pooled": r6(16 * pooled("e1pie3") / vis_a),
             "c_e1pe3": interval(c_r3),
             "pair_b_v_out_per_replica": [r6(x) for x in v_outs],
+            "pair_b_class_means_pooled": class_means_pooled,
+            "n_c_hat_pair_b_from_class_means": r6(
+                8 + (6 * class_means_pooled["L_M"] - 2 * class_means_pooled["L_A"]) / class_means_pooled["U"]
+            ),
         },
         "labels": labels,
         "profile": np.mean(profiles, axis=0),
-        "profile_pooled": np.mean(raw_profiles, axis=0) / statistics.fmean(v_outs),
+        "profile_pooled": pooled_profile,
         "k_u": dict(k_u),
         "k_m": dict(k_m),
     }
@@ -439,17 +445,15 @@ def compute() -> dict[str, Any]:
             for p in diff["pubs"]
         ),
     }
-    return freeze(
-        {
-            "schema": "pathion-complex-map-coherent-phase/1",
-            "runs": {tag: r["reading"] for tag, r in readings.items()},
-            "class_sizes": {c: int((first == c).sum()) for c in ("U", "L_M", "L_A")},
-            "per_bin_deltas": {"baseline_to_dd": to_dd, "dd_to_twirl": to_twirl},
-            "template_diff": diff,
-            "compilation": {tag: arm_compilation(tag) for tag in RUNS},
-            "predictions": predictions,
-        }
-    )
+    return {
+        "schema": "pathion-complex-map-coherent-phase/1",
+        "runs": {tag: r["reading"] for tag, r in readings.items()},
+        "class_sizes": {c: int((first == c).sum()) for c in ("U", "L_M", "L_A")},
+        "per_bin_deltas": {"baseline_to_dd": to_dd, "dd_to_twirl": to_twirl},
+        "template_diff": diff,
+        "compilation": {tag: arm_compilation(tag) for tag in RUNS},
+        "predictions": predictions,
+    }
 
 
 def validate(result: dict[str, Any]) -> None:
@@ -517,17 +521,6 @@ def self_test() -> None:
     across.cz(0, 2)
     require(reorder_within_blocks(logical, inside), "reorder inside a commuting run")
     require(not reorder_within_blocks(logical, across), "reorder across a non-diagonal gate")
-
-
-def freeze(value: Any) -> Any:
-    """The record's numbers as fixed six-decimal strings, so the replayed JSON is float-free."""
-    if isinstance(value, float):
-        return f"{value:.{PLACES}f}"
-    if isinstance(value, dict):
-        return {key: freeze(item) for key, item in value.items()}
-    if isinstance(value, list):
-        return [freeze(item) for item in value]
-    return value
 
 
 def dumps(result: dict[str, Any]) -> str:
