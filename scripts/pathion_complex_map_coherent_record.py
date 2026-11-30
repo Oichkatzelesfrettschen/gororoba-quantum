@@ -57,6 +57,10 @@ from qiskit import QuantumCircuit, qpy
 from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "gororoba_quantum"))
+
+import parallel  # noqa: E402
+
 LIVE = ROOT / "results" / "live"
 RUNS: dict[str, str] = {
     "baseline": "2026-11-30T013833.990255Z",
@@ -335,91 +339,68 @@ def load_programs(tag: str) -> list[QuantumCircuit]:
         return qpy.load(handle)
 
 
+def pub_diff(item: tuple[int, dict[str, QuantumCircuit], QuantumCircuit, QuantumCircuit]) -> dict[str, Any]:
+    """One PUB's comparison of the DD program with the twirled template and of the three arms' ISA circuits."""
+    index, logical, a, b = item
+    units = {inst.operation.unit for c in (a, b) for inst in c.data if inst.operation.name == "delay"}
+    require(len(units) == 1, f"pub {index}: delay units {units}")
+    pa, pb = qubit_profile(a), qubit_profile(b)
+    require(set(pa) == set(pb), f"pub {index}: measured qubits differ")
+    sa, sb = two_qubit_sequence(a), two_qubit_sequence(b)
+    arms = {tag: per_qubit_partners(logical[tag]) for tag in RUNS}
+    xa = sum(v["x_beside_delay"] for v in pa.values())
+    xb = sum(v["x_beside_delay"] for v in pb.values())
+    da = sum(v["delay_total"] for v in pa.values())
+    db = sum(v["delay_total"] for v in pb.values())
+    max_ratio = statistics.fmean(pb[q]["delay_max"] / pa[q]["delay_max"] for q in pa if pa[q]["delay_max"] > 0)
+    return {
+        "pub": index,
+        "measured_qubits": len(pa),
+        "cz": [len(sa), len(sb)],
+        "cz_sequence_equal": sa == sb,
+        "cz_partner_order_equal": per_qubit_partners(a) == per_qubit_partners(b),
+        "cz_reorder_within_commuting_runs": reorder_within_blocks(logical["dd"], a)
+        and reorder_within_blocks(logical["dd_twirl"], b),
+        "logical_cz_partner_order_equal_across_arms": {
+            "baseline_dd": arms["baseline"] == arms["dd"],
+            "dd_dd_twirl": arms["dd"] == arms["dd_twirl"],
+            "baseline_dd_twirl": arms["baseline"] == arms["dd_twirl"],
+            "baseline_dd_within_commuting_runs": reorder_within_blocks(logical["baseline"], logical["dd"]),
+            "cz_counts": [len(two_qubit_sequence(logical[tag])) for tag in RUNS],
+        },
+        "ops_dd": dict(sorted(Counter(i.operation.name for i in a.data).items())),
+        "ops_twirl": dict(sorted(Counter(i.operation.name for i in b.data).items())),
+        "dd_pulses_measured_qubits": [xa, xb],
+        "circuit_x_measured_qubits": [sum(v["x"] - v["x_beside_delay"] for v in p.values()) for p in (pa, pb)],
+        "delay_total_measured_qubits": [r6(da), r6(db)],
+        "qubits_with_more_pulses": sum(pb[q]["x_beside_delay"] > pa[q]["x_beside_delay"] for q in pa),
+        "qubits_with_shorter_longest_delay": sum(pb[q]["delay_max"] < pa[q]["delay_max"] for q in pa),
+        "mean_longest_delay_ratio": r6(max_ratio),
+        "delay_unit": units.pop(),
+        "ratios": {"pulses": xb / xa if xa else math.inf, "longest": max_ratio, "total": db / da},
+    }
+
+
 def template_diff(
     logical: dict[str, list[QuantumCircuit]], dd: list[QuantumCircuit], twirl: list[QuantumCircuit]
 ) -> dict[str, Any]:
     require(len(dd) == len(twirl), f"{len(dd)} DD programs against {len(twirl)} templates")
     require(all(len(v) == len(dd) for v in logical.values()), "logical program counts differ")
-    pubs, same_cz, same_partners, within, logical_equal, x_ratio, max_ratio, total_ratio = (
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-    )
-    for index, (a, b) in enumerate(zip(dd, twirl, strict=True)):
-        units = {inst.operation.unit for c in (a, b) for inst in c.data if inst.operation.name == "delay"}
-        require(len(units) == 1, f"pub {index}: delay units {units}")
-        pa, pb = qubit_profile(a), qubit_profile(b)
-        require(set(pa) == set(pb), f"pub {index}: measured qubits differ")
-        sa, sb = two_qubit_sequence(a), two_qubit_sequence(b)
-        same_cz.append(sa == sb)
-        same_partners.append(per_qubit_partners(a) == per_qubit_partners(b))
-        within.append(
-            reorder_within_blocks(logical["dd"][index], a) and reorder_within_blocks(logical["dd_twirl"][index], b)
-        )
-        arms = {tag: per_qubit_partners(logical[tag][index]) for tag in RUNS}
-        logical_equal.append(
-            {
-                "baseline_dd": arms["baseline"] == arms["dd"],
-                "dd_dd_twirl": arms["dd"] == arms["dd_twirl"],
-                "baseline_dd_twirl": arms["baseline"] == arms["dd_twirl"],
-                "baseline_dd_within_commuting_runs": reorder_within_blocks(
-                    logical["baseline"][index], logical["dd"][index]
-                ),
-                "cz_counts": [len(two_qubit_sequence(logical[tag][index])) for tag in RUNS],
-            }
-        )
-        xa = sum(v["x_beside_delay"] for v in pa.values())
-        xb = sum(v["x_beside_delay"] for v in pb.values())
-        circuit_x = [sum(v["x"] - v["x_beside_delay"] for v in p.values()) for p in (pa, pb)]
-        da = sum(v["delay_total"] for v in pa.values())
-        db = sum(v["delay_total"] for v in pb.values())
-        total_ratio.append(db / da)
-        shorter = sum(pb[q]["delay_max"] < pa[q]["delay_max"] for q in pa)
-        more = sum(pb[q]["x_beside_delay"] > pa[q]["x_beside_delay"] for q in pa)
-        x_ratio.append(xb / xa if xa else math.inf)
-        max_ratio.append(
-            statistics.fmean(pb[q]["delay_max"] / pa[q]["delay_max"] for q in pa if pa[q]["delay_max"] > 0)
-        )
-        pubs.append(
-            {
-                "pub": index,
-                "measured_qubits": len(pa),
-                "cz": [len(sa), len(sb)],
-                "cz_sequence_equal": sa == sb,
-                "cz_partner_order_equal": same_partners[-1],
-                "cz_reorder_within_commuting_runs": within[-1],
-                "logical_cz_partner_order_equal_across_arms": logical_equal[-1],
-                "ops_dd": dict(sorted(Counter(i.operation.name for i in a.data).items())),
-                "ops_twirl": dict(sorted(Counter(i.operation.name for i in b.data).items())),
-                "dd_pulses_measured_qubits": [xa, xb],
-                "circuit_x_measured_qubits": circuit_x,
-                "delay_total_measured_qubits": [
-                    r6(sum(v["delay_total"] for v in pa.values())),
-                    r6(sum(v["delay_total"] for v in pb.values())),
-                ],
-                "qubits_with_more_pulses": more,
-                "qubits_with_shorter_longest_delay": shorter,
-                "mean_longest_delay_ratio": r6(max_ratio[-1]),
-                "delay_unit": units.pop(),
-            }
-        )
+    items = [(index, {tag: logical[tag][index] for tag in RUNS}, dd[index], twirl[index]) for index in range(len(dd))]
+    pubs = parallel.ordered_map(pub_diff, items, min_items=2)
+    ratios = [pub.pop("ratios") for pub in pubs]
+    pairs = ("baseline_dd", "dd_dd_twirl", "baseline_dd_twirl")
     return {
         "pubs": pubs,
-        "cz_sequence_equal_all": all(same_cz),
-        "cz_partner_order_equal_all": all(same_partners),
-        "cz_reorder_within_commuting_runs_all": all(within),
+        "cz_sequence_equal_all": all(p["cz_sequence_equal"] for p in pubs),
+        "cz_partner_order_equal_all": all(p["cz_partner_order_equal"] for p in pubs),
+        "cz_reorder_within_commuting_runs_all": all(p["cz_reorder_within_commuting_runs"] for p in pubs),
         "logical_cz_partner_order_equal_pubs": {
-            pair: sum(row[pair] for row in logical_equal)
-            for pair in ("baseline_dd", "dd_dd_twirl", "baseline_dd_twirl")
+            pair: sum(p["logical_cz_partner_order_equal_across_arms"][pair] for p in pubs) for pair in pairs
         },
-        "dd_pulse_ratio_range": [r6(min(x_ratio)), r6(max(x_ratio))],
-        "longest_delay_ratio_range": [r6(min(max_ratio)), r6(max(max_ratio))],
-        "delay_total_ratio_range": [r6(min(total_ratio)), r6(max(total_ratio))],
+        "dd_pulse_ratio_range": [r6(min(r["pulses"] for r in ratios)), r6(max(r["pulses"] for r in ratios))],
+        "longest_delay_ratio_range": [r6(min(r["longest"] for r in ratios)), r6(max(r["longest"] for r in ratios))],
+        "delay_total_ratio_range": [r6(min(r["total"] for r in ratios)), r6(max(r["total"] for r in ratios))],
     }
 
 
