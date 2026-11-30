@@ -1,0 +1,188 @@
+"""Retain the program IBM received for a run whose executor rewrote its ISA circuits: dynamical decoupling or twirling.
+
+live_run.py turns dynamical decoupling (record policy dd) and Pauli twirling (policy twirl) on through the client-side
+Sampler's options, and qiskit_ibm_runtime.executor_sampler.prepare.prepare then rewrites each ISA circuit before
+submission: the DD pass pads idle windows, and twirling replaces the circuit with a parametrized template and a
+samplomatic Samplex that draws the randomizations. The circuits the service holds therefore differ from isa.qpy.
+
+For each job of such a run this script rebuilds the program with the same code path (live_run.configure_sampler with
+the record's policy and shots, then prepare on the record's PUBs in order, on the backend's Target) and requires each
+rebuilt item to equal the submitted item of job.inputs at its position: the same item kind, shape and samplex
+arguments; the same circuit once parameters are matched by name (Parameter equality compares a per-object UUID, so two
+builds of one template differ there alone); and an equal Samplex once the service copy is finalized (a deserialized
+Samplex is unfinalized, and Samplex equality compares that flag). Only then does it write, exclusively:
+
+- submitted-isa.qpy: the service's own circuits, in submission order, so their QPY digests equal those
+  scripts/compare_submitted_circuits.py records from job.inputs;
+- submitted-samplex.json.gz, for twirled jobs: each Samplex as samplomatic's samplex_to_json, keyed by its template;
+- submitted-program.json: per job and position, the PUB, its template's name and QPY sha256, the item kind and the
+  rebuild checks, with the two files' sha256 and the runtime versions.
+
+compare_submitted_circuits.py compares such a run against submitted-isa.qpy through the manifest, so its offline check
+needs no Target. A run whose record sets neither dd nor twirl is left unchanged. Needs the service and the account of
+the run (GOROROBA_IBM_ACCOUNT).
+
+Usage: "$PYTHON" scripts/retain_submitted_program.py RUN
+"""
+
+from __future__ import annotations
+
+import gzip
+import hashlib
+import importlib.metadata
+import io
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "gororoba_quantum"))
+import ibm_account  # noqa: E402
+
+PROGRAM = "submitted-program.json"
+TEMPLATES = "submitted-isa.qpy"
+SAMPLEXES = "submitted-samplex.json.gz"
+SCHEMA = "submitted-program-v1"
+METHOD = (
+    "live_run.configure_sampler(backend, 'static', twirl, dd, [], shots) then "
+    "qiskit_ibm_runtime.executor_sampler.prepare.prepare(isa circuits in PUB order, sampler.options, None, "
+    "add_tags=False, backend=backend); each item compared with job.inputs['quantum_program'].items"
+)
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise SystemExit(f"retain_submitted_program: {message}")
+
+
+def rewrites(record: dict[str, Any]) -> bool:
+    """Whether the executor rewrote the run's ISA circuits before submission."""
+    policy = record.get("policy") or {}
+    return bool(policy.get("dd") or policy.get("twirl"))
+
+
+def same_circuit(rebuilt: Any, submitted: Any) -> bool:
+    """Circuit equality once each parameter is matched to the submitted parameter of the same name."""
+    names = {parameter.name: parameter for parameter in submitted.parameters}
+    if sorted(names) != sorted(parameter.name for parameter in rebuilt.parameters) or len(names) != len(
+        submitted.parameters
+    ):
+        return False
+    if names:
+        rebuilt = rebuilt.assign_parameters({parameter: names[parameter.name] for parameter in rebuilt.parameters})
+    return bool(rebuilt == submitted)
+
+
+def same_item(rebuilt: Any, submitted: Any) -> dict[str, bool]:
+    """The rebuild checks of one item; every value must hold."""
+    checks = {
+        "kind": type(rebuilt).__name__ == type(submitted).__name__,
+        "circuit": same_circuit(rebuilt.circuit, submitted.circuit),
+    }
+    if hasattr(submitted, "samplex"):
+        samplex = submitted.samplex
+        if not samplex._finalized:
+            samplex.finalize()
+        checks["shape"] = tuple(rebuilt.shape) == tuple(submitted.shape)
+        checks["samplex_arguments"] = repr(rebuilt.samplex_arguments) == repr(submitted.samplex_arguments)
+        checks["samplex"] = bool(rebuilt.samplex == samplex)
+    return checks
+
+
+def qpy_digest(circuit: Any) -> str:
+    from qiskit import qpy
+
+    buffer = io.BytesIO()
+    qpy.dump(circuit, buffer)
+    return hashlib.sha256(buffer.getvalue()).hexdigest()
+
+
+def main() -> int:
+    require(len(sys.argv) == 2, "usage: retain_submitted_program.py RUN")
+    run = Path(sys.argv[1])
+    record = json.loads((run / "record.json").read_text(encoding="utf-8"))
+    if not rewrites(record):
+        print(f"retain_submitted_program: {run} submitted its ISA circuits unchanged; nothing to retain")
+        return 0
+    for name in (PROGRAM, TEMPLATES, SAMPLEXES):
+        require(not (run / name).exists(), f"{run / name} exists; retained programs are never rewritten")
+
+    from qiskit import qpy
+    from qiskit_ibm_runtime import QiskitRuntimeService
+    from qiskit_ibm_runtime.executor_sampler.prepare import prepare
+    from samplomatic.serialization.samplex_serializer import samplex_to_json
+
+    import live_run
+
+    policy = record["policy"]
+    with (run / "isa.qpy").open("rb") as stream:
+        isa = {circuit.name: circuit for circuit in qpy.load(stream)}
+    service = ibm_account.open_service(QiskitRuntimeService)
+    ibm_account.require_instance(
+        ibm_account.recorded_instance(run), live_run._instance_hash(service), f"{run}: program rebuild"
+    )
+    jobs = (record.get("submission") or {}).get("jobs", [])
+    require(bool(jobs), "record.json lists no submitted job")
+    circuits: list[Any] = []
+    samplexes: dict[str, str] = {}
+    manifest_jobs = []
+    for entry in jobs:
+        names = [pub["name"] for pub in entry["pubs"]]
+        backends = {pub["backend"] for pub in entry["pubs"]}
+        require(len(backends) == 1, f"{entry['job_id']}: PUBs name {sorted(backends)} backends")
+        backend = service.backend(backends.pop())
+        sampler = live_run.configure_sampler(
+            backend, "static", bool(policy.get("twirl")), policy.get("dd"), [], shots=int(record["shots"])
+        )
+        rebuilt, _ = prepare([isa[name] for name in names], sampler.options, None, add_tags=False, backend=backend)
+        submitted = service.job(entry["job_id"]).inputs["quantum_program"]
+        require(rebuilt.shots == submitted.shots, f"{entry['job_id']}: shots {rebuilt.shots} != {submitted.shots}")
+        require(len(rebuilt.items) == len(submitted.items) == len(names), f"{entry['job_id']}: item counts differ")
+        items = []
+        for position, (name, built, item) in enumerate(zip(names, rebuilt.items, submitted.items, strict=True)):
+            checks = same_item(built, item)
+            require(all(checks.values()), f"{entry['job_id']}: item {position} ({name}) differs from its rebuild: {checks}")
+            template = item.circuit
+            require(all(template.name != kept.name for kept in circuits), f"template name {template.name} repeats")
+            circuits.append(template)
+            if hasattr(item, "samplex"):
+                samplexes[template.name] = samplex_to_json(item.samplex)
+            items.append(
+                {
+                    "pub": name,
+                    "kind": type(item).__name__,
+                    "template": template.name,
+                    "template_qpy_sha256": qpy_digest(template),
+                    "parameters": len(template.parameters),
+                    "rebuild_checks": checks,
+                }
+            )
+        manifest_jobs.append({"job_id": entry["job_id"], "shots": submitted.shots, "items": items})
+
+    with (run / TEMPLATES).open("xb") as stream:
+        qpy.dump(circuits, stream)
+    files = {"templates": {"file": TEMPLATES, "sha256": hashlib.sha256((run / TEMPLATES).read_bytes()).hexdigest()}}
+    if samplexes:
+        payload = json.dumps(samplexes, sort_keys=True).encode()
+        with (run / SAMPLEXES).open("xb") as stream:
+            stream.write(gzip.compress(payload, mtime=0))
+        files["samplexes"] = {"file": SAMPLEXES, "sha256": hashlib.sha256((run / SAMPLEXES).read_bytes()).hexdigest()}
+    manifest = {
+        "schema": SCHEMA,
+        "method": METHOD,
+        "policy": {"dd": policy.get("dd"), "twirl": bool(policy.get("twirl"))},
+        "runtime_versions": {
+            name: importlib.metadata.version(name) for name in ("qiskit", "qiskit-ibm-runtime", "samplomatic")
+        },
+        "files": files,
+        "jobs": manifest_jobs,
+    }
+    with (run / PROGRAM).open("x", encoding="utf-8") as stream:
+        stream.write(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+    print(f"retain_submitted_program: wrote {run / PROGRAM} ({len(circuits)} items, each equal to its rebuild)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -50,7 +50,7 @@ new="$audit.new"
 mv "$new" "$audit"
 new=
 if [ "$audit" = results/live/qpu-job-retention-audit.json ]; then
-	"$PYTHON" scripts/pad_dd_isa.py "$run"
+	"$PYTHON" scripts/retain_submitted_program.py "$run"
 	"$PYTHON" scripts/compare_submitted_circuits.py --append
 	"$PYTHON" scripts/ghost_calibrations.py --add
 fi

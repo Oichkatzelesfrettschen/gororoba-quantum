@@ -247,31 +247,77 @@ def test_check_rows_refuses_a_ledger_of_another_qiskit_release(tmp_path, monkeyp
         comparison.check_rows(other)
 
 
-def dd_run(tmp_path, monkeypatch, *, padded: bool):
+
+def rewritten_run(tmp_path, monkeypatch, *, policy, manifest: bool = True, kind: str = "SamplexItem"):
+    """A twirled or DD run: isa.qpy names the PUB, the retained template carries the service's own name."""
     from qiskit import QuantumCircuit, qpy
 
-    run = tmp_path / "results/live/ddrun"
+    run = tmp_path / "results/live/rewritten"
     run.mkdir(parents=True)
-    circuit = QuantumCircuit(1, name="pub_01")
     with (run / "isa.qpy").open("wb") as stream:
-        qpy.dump([circuit], stream)
-    if padded:
-        with (run / comparison.PADDED_ISA).open("wb") as stream:
-            qpy.dump([circuit], stream)
-    record = {"policy": {"dd": "XX"}, "submission": {"jobs": [{"job_id": "ddjob", "pubs": [{"name": "pub_01"}]}]}}
+        qpy.dump([QuantumCircuit(1, name="pub_01")], stream)
+    record = {"policy": policy, "submission": {"jobs": [{"job_id": "rjob", "pubs": [{"name": "pub_01"}]}]}}
     (run / "record.json").write_text(json.dumps(record))
+    if manifest:
+        with (run / comparison.PROGRAM_TEMPLATES).open("wb") as stream:
+            qpy.dump([QuantumCircuit(1, name="circuit-7")], stream)
+        files = {"templates": {"file": comparison.PROGRAM_TEMPLATES}}
+        if kind == "SamplexItem":
+            (run / "submitted-samplex.json.gz").write_bytes(b"samplex")
+            files["samplexes"] = {"file": "submitted-samplex.json.gz"}
+        for entry in files.values():
+            entry["sha256"] = hashlib.sha256((run / entry["file"]).read_bytes()).hexdigest()
+        item = {"pub": "pub_01", "kind": kind, "template": "circuit-7", "rebuild_checks": {"circuit": True}}
+        document = {"schema": "submitted-program-v1", "files": files, "jobs": [{"job_id": "rjob", "items": [item]}]}
+        (run / comparison.PROGRAM_MANIFEST).write_text(json.dumps(document))
     monkeypatch.setattr(comparison, "ROOT", tmp_path)
-    return {"job_id": "ddjob", "run": "results/live/ddrun"}
+    return run, {"job_id": "rjob", "run": "results/live/rewritten"}
 
 
-def test_dd_run_compares_against_the_padded_isa(tmp_path, monkeypatch) -> None:
-    job = dd_run(tmp_path, monkeypatch, padded=True)
+def test_twirled_run_compares_against_the_retained_templates(tmp_path, monkeypatch) -> None:
+    _, job = rewritten_run(tmp_path, monkeypatch, policy={"dd": "XX", "twirl": True})
     path, names = comparison.expected_order(job)
-    if path.name != comparison.PADDED_ISA or names != ["pub_01"]:
+    if path.name != comparison.PROGRAM_TEMPLATES or names != ["circuit-7"]:
         raise AssertionError((path, names))
+    if comparison.item_kinds(job) != ["SamplexItem"]:
+        raise AssertionError(comparison.item_kinds(job))
+    if [c.name for c in comparison.expected_circuits(path, names)] != ["circuit-7"]:
+        raise AssertionError("the template lookup is by its retained name")
 
 
-def test_dd_run_without_the_padded_isa_fails(tmp_path, monkeypatch) -> None:
-    job = dd_run(tmp_path, monkeypatch, padded=False)
+def test_dd_run_without_a_program_manifest_fails(tmp_path, monkeypatch) -> None:
+    _, job = rewritten_run(tmp_path, monkeypatch, policy={"dd": "XX"}, manifest=False)
     with pytest.raises((SystemExit, ValueError), match="retains no"):
         comparison.expected_order(job)
+
+
+def test_changed_template_file_fails(tmp_path, monkeypatch) -> None:
+    run, job = rewritten_run(tmp_path, monkeypatch, policy={"twirl": True})
+    (run / comparison.PROGRAM_TEMPLATES).write_bytes(b"changed")
+    with pytest.raises((SystemExit, ValueError), match="changed"):
+        comparison.expected_order(job)
+
+
+def test_manifest_with_other_pubs_fails(tmp_path, monkeypatch) -> None:
+    run, job = rewritten_run(tmp_path, monkeypatch, policy={"twirl": True})
+    document = json.loads((run / comparison.PROGRAM_MANIFEST).read_text())
+    document["jobs"][0]["items"][0]["pub"] = "pub_02"
+    (run / comparison.PROGRAM_MANIFEST).write_text(json.dumps(document))
+    with pytest.raises((SystemExit, ValueError), match="manifest PUBs differ"):
+        comparison.expected_order(job)
+
+
+def test_failed_rebuild_check_fails(tmp_path, monkeypatch) -> None:
+    run, job = rewritten_run(tmp_path, monkeypatch, policy={"twirl": True})
+    document = json.loads((run / comparison.PROGRAM_MANIFEST).read_text())
+    document["jobs"][0]["items"][0]["rebuild_checks"]["circuit"] = False
+    (run / comparison.PROGRAM_MANIFEST).write_text(json.dumps(document))
+    with pytest.raises((SystemExit, ValueError), match="failed its rebuild"):
+        comparison.expected_order(job)
+
+
+def test_unrewritten_run_keeps_isa_and_circuit_items(tmp_path, monkeypatch) -> None:
+    _, job = rewritten_run(tmp_path, monkeypatch, policy={}, manifest=False)
+    path, names = comparison.expected_order(job)
+    if path.name != "isa.qpy" or names != ["pub_01"] or comparison.item_kinds(job) != ["CircuitItem"]:
+        raise AssertionError((path, names))
