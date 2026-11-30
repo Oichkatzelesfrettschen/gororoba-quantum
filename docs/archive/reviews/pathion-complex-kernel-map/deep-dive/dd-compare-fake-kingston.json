@@ -1,0 +1,51 @@
+backend fake_kingston  shots 4000  detuning 20000.0 Hz
+ckmap_e1pie3_minus  active qubits 6
+  XX        tvd 0.1920 +- 0.0062  gain +0.1285  x 220  idle 11802 dt  duration 4367 dt
+  XY4       tvd 0.1985 +- 0.0067  gain +0.1220  x 368  idle 10618 dt  duration 4367 dt
+  XpXm      tvd 0.1993 +- 0.0067  gain +0.1213  x 220  idle 11802 dt  duration 4367 dt
+  baseline  tvd 0.3205 +- 0.0074  gain +0.0000  x   0  idle 13562 dt  duration 4367 dt
+ckmap_e1pie3_plus  active qubits 6
+  XX        tvd 0.1898 +- 0.0062  gain +0.1225  x 220  idle 11802 dt  duration 4367 dt
+  XY4       tvd 0.2153 +- 0.0065  gain +0.0970  x 368  idle 10618 dt  duration 4367 dt
+  XpXm      tvd 0.1870 +- 0.0062  gain +0.1252  x 220  idle 11802 dt  duration 4367 dt
+  baseline  tvd 0.3123 +- 0.0073  gain +0.0000  x   0  idle 13562 dt  duration 4367 dt
+ckmap_e1pie26_minus  active qubits 6
+  XX        tvd 0.3018 +- 0.0073  gain +0.1925  x 220  idle 15242 dt  duration 5023 dt
+  XY4       tvd 0.3180 +- 0.0074  gain +0.1762  x 388  idle 13898 dt  duration 5023 dt
+  XpXm      tvd 0.3080 +- 0.0073  gain +0.1862  x 220  idle 15242 dt  duration 5023 dt
+  baseline  tvd 0.4943 +- 0.0079  gain +0.0000  x   0  idle 17002 dt  duration 5023 dt
+ckmap_e1pie26_plus  active qubits 6
+  XX        tvd 0.3043 +- 0.0073  gain +0.1945  x 220  idle 15242 dt  duration 5023 dt
+  XY4       tvd 0.3078 +- 0.0073  gain +0.1910  x 388  idle 13898 dt  duration 5023 dt
+  XpXm      tvd 0.3038 +- 0.0073  gain +0.1950  x 220  idle 15242 dt  duration 5023 dt
+  baseline  tvd 0.4988 +- 0.0079  gain +0.0000  x   0  idle 17002 dt  duration 5023 dt
+ckmap_e1mie26_minus  active qubits 6
+  XX        tvd 0.2920 +- 0.0072  gain +0.2273  x 220  idle 15242 dt  duration 5023 dt
+  XY4       tvd 0.3058 +- 0.0073  gain +0.2135  x 388  idle 13898 dt  duration 5023 dt
+  XpXm      tvd 0.2913 +- 0.0072  gain +0.2280  x 220  idle 15242 dt  duration 5023 dt
+  baseline  tvd 0.5193 +- 0.0079  gain +0.0000  x   0  idle 17002 dt  duration 5023 dt
+ckmap_e1mie26_plus  active qubits 6
+  XX        tvd 0.3120 +- 0.0073  gain +0.1915  x 220  idle 15242 dt  duration 5023 dt
+  XY4       tvd 0.3093 +- 0.0073  gain +0.1943  x 388  idle 13898 dt  duration 5023 dt
+  XpXm      tvd 0.3028 +- 0.0073  gain +0.2007  x 220  idle 15242 dt  duration 5023 dt
+  baseline  tvd 0.5035 +- 0.0079  gain +0.0000  x   0  idle 17002 dt  duration 5023 dt
+ckmap_e1pe3_minus  active qubits 6
+  XX        tvd 0.1900 +- 0.0062  gain +0.1228  x 220  idle 11794 dt  duration 4367 dt
+  XY4       tvd 0.2080 +- 0.0064  gain +0.1048  x 368  idle 10610 dt  duration 4367 dt
+  XpXm      tvd 0.2088 +- 0.0064  gain +0.1040  x 220  idle 11794 dt  duration 4367 dt
+  baseline  tvd 0.3128 +- 0.0073  gain +0.0000  x   0  idle 13554 dt  duration 4367 dt
+ckmap_e1pe3_plus  active qubits 6
+  XX        tvd 0.1963 +- 0.0063  gain +0.1247  x 220  idle 11794 dt  duration 4367 dt
+  XY4       tvd 0.2170 +- 0.0065  gain +0.1040  x 368  idle 10610 dt  duration 4367 dt
+  XpXm      tvd 0.2138 +- 0.0065  gain +0.1072  x 220  idle 11794 dt  duration 4367 dt
+  baseline  tvd 0.3210 +- 0.0074  gain +0.0000  x   0  idle 13554 dt  duration 4367 dt
+ckmap_e1pe26_minus  active qubits 6
+  XX        tvd 0.3178 +- 0.0074  gain +0.1793  x 220  idle 15242 dt  duration 5023 dt
+  XY4       tvd 0.3075 +- 0.0073  gain +0.1895  x 388  idle 13898 dt  duration 5023 dt
+  XpXm      tvd 0.3075 +- 0.0073  gain +0.1895  x 220  idle 15242 dt  duration 5023 dt
+  baseline  tvd 0.4970 +- 0.0079  gain +0.0000  x   0  idle 17002 dt  duration 5023 dt
+ckmap_e1pe26_plus  active qubits 6
+  XX        tvd 0.3118 +- 0.0073  gain +0.2037  x 220  idle 15242 dt  duration 5023 dt
+  XY4       tvd 0.3155 +- 0.0073  gain +0.2000  x 388  idle 13898 dt  duration 5023 dt
+  XpXm      tvd 0.3063 +- 0.0073  gain +0.2093  x 220  idle 15242 dt  duration 5023 dt
+  baseline  tvd 0.5155 +- 0.0079  gain +0.0000  x   0  idle 17002 dt  duration 5023 dt
