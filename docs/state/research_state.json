@@ -17466,11 +17466,11 @@
     },
     {
       "id": "ibm-kingston-pathion-gram-moment",
-      "statement": "On ibm_kingston (14 replicas, one job), the second Gram moment p_2 of the 2 x 2 coset blocks of the two-term A_5 operands e1 + e10, e1 + e18, e1 + e26 and e1 + e17 reads every aligned block above and every misaligned block below 3/8, so the aligned-block counts equal the nullities 8, 12, 4 and 0 pooled and on 14 of 14 replicas each (rule 1); the misaligned null reads 0.249 to 0.253 per operand (rule 2), the aligned mean 0.474 to 0.476 (rule 3, model 0.484), and the first-moment control 0.492 with every pooled block in [0.4844, 0.5024] (rule 4), with no replica void.",
+      "statement": "On ibm_kingston (14 replica layouts in one fused placement, one job), the second Gram moment p_2 of the 2 x 2 coset blocks of the two-term A_5 operands e1 + e10, e1 + e18, e1 + e26 and e1 + e17 classifies every block on its ideal side of 3/8: the aligned-block counts equal the ideal counts 8, 12, 4 and 0 pooled and on 14 of 14 replicas (rule 1); the 40 misaligned blocks read 0.2505 [0.2464, 0.2547] against the preregistered band [0.235, 0.265] (rule 2); the 24 aligned blocks read 0.4745 [0.4644, 0.4847] against the floor 0.45 (rule 3); the first-moment control reads 0.492 with every pooled block in [0.4844, 0.5024] against [0.47, 0.53] and [0.45, 0.55] (rule 4); no replica leaves the void band 0.5 +- 0.10 (rule 5); one job, no resubmission (rule 6).",
       "domain": "hardware",
       "evidence_class": "preregistered hardware inference",
       "status": "established",
-      "boundary": "The device reads each block's side of 3/8; the nullity is the count of aligned blocks, not a visibility-divided estimate (N_hat reads 7.18, 10.78, 3.77 and -0.09, visibility about 0.9). The correction beside the case states that the null pools 40 blocks, not 36, and that a selector relaxation or readout error above 0.22 or a selector depolarization above 1/2 would cross the threshold. One placement under one calibration; replica 8 reads a first moment of 0.443, inside the void band.",
+      "boundary": "The device classifies blocks by side of 3/8; reading those counts as the nullities of L over A_5 rests on the exact block restriction of left_mult_matrix_exact, which tests/gororoba_quantum/test_pathion_gram_moment.py checks and this claim does not bind. N_hat reads 7.18, 10.78 and 3.77 for the three positive nullities (visibility 0.897, 0.898 and 0.943) and -0.09 for the zero-nullity control, where visibility is undefined. CASE-correction.md records that the null pools 40 blocks, not 36; that a selector relaxation or readout error above 0.22 or a selector depolarization above 1/2 would cross the threshold; and that the code that ran is commit 882f78998, while the run record names fc1a3ff40 with modified sources. The eighth replica (index 7) reads a first moment of 0.443, inside the void band. One calibration. The retained collect.json carries bare NaN for the absent aligned mean of the zero-nullity operand, so it parses only in a non-strict JSON reader.",
       "evidence": [
         {
           "path": "results/live/2026-11-28T231158.410069Z/collect.json",
@@ -17493,7 +17493,10 @@
       "acquisitions": [
         "ibm-kingston-pathion-gram-moment"
       ],
-      "assumptions": [],
+      "assumptions": [
+        "Each measured 2 x 2 block is the restriction of left multiplication that pathion_gram_moment.blocks builds from cd_core, as the unbound exact test checks.",
+        "The module bytes of commit 882f78998 built the circuits the job ran (CASE-correction.md)."
+      ],
       "depends_on": [],
       "supersedes": [],
       "superseded_by": null
