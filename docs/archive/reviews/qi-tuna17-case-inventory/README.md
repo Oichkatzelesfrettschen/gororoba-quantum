@@ -40,3 +40,8 @@ with PR 1109 and gororoba-math PR 166. The Advisor reviewed last.
    change under `results/quantum_inspire/`.
 5. The reviewers' own hosts showed other worktree counts (grok, opencode). The counts are those of the build host and
    the compute workstation at the time of the read; a reviewer's checkout set is a different host or time.
+6. The Advisor, last: the first and second sweeps disagreed on one compute-workstation worktree, the second sweep
+   discarded errors, the lab host's primary checkout was unread, and the host set was unstated. Each is now read:
+   - The disputed worktree reads clean, with errors shown: detached HEAD, no change under `results/quantum_inspire/`.
+   - The lab host's primary checkout holds 12 untracked run directories whose 104 files are on main with the same sha256.
+   - The note names the host set from the infrastructure chart.
