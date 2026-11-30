@@ -4,6 +4,35 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_kernel_probe_certificate.py --check",
+      "name": "core-a5-kernel-probe-certificate",
+      "seconds": 3,
+      "workers": 2,
+      "replays": [
+        "docs/evidence/annihilator-geometry/kernel-probes.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "QISKIT_NUM_PROCS=1 RAYON_NUM_THREADS=1 \"$PYTHON\" -B -W error scripts/coherent_algebra_routing.py --check",
+      "name": "core-coherent-algebra-routing",
+      "seconds": 4,
+      "workers": 2,
+      "replays": [
+        "docs/evidence/annihilator-geometry/routing.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error -m pytest -q tests/gororoba_quantum/test_coherent_algebra_probes.py",
+      "name": "core-coherent-algebra-operators",
+      "seconds": 5
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "OPENBLAS_NUM_THREADS=1 \"$PYTHON\" -B -W error -O docs/evidence/ibm-fez-actor-pilot/analyze.py --check",
       "name": "core-ibm-fez-actor-pilot-replay",
       "seconds": 1.08,

@@ -1,0 +1,37 @@
+Red-team review of origin/main...29c069d22d62c955384c136bd27376fde71d9f63 (Gemini Hydrogen).
+
+FINDINGS
+
+1. Medium: Pre-multiplied reflection unitary in trace_quadrature
+Location: gororoba_quantum/pathion_projector_trace.py:36-54; docs/state/plans/annihilator-geometry-program.json:176-184
+Evidence: trace_quadrature forms product = matrices[0] @ matrices[1] @ matrices[2] (or product.conj().T when reverse=True) classically in numpy and emits a single 3-qubit UnitaryGate(product).control(1). It does not compose three separate controlled reflections R1, R2, R3 on qubits. Consequently, heron-interference citing projector-trace compares a compiled single-unitary Bargmann phase rather than sequential physical reflection order, and routing.json includes no compiled count for this circuit.
+Remedy: Keep trace_quadrature scoped strictly as a 3-qubit ideal conformance check, and require explicit sequential ctrl-Rj circuits plus native CZ/depth routing before heron-interference pricing.
+
+2. Low: Single historical transpiler seed reused for new circuits and fixed phase-zero pre-binding
+Location: scripts/coherent_algebra_routing.py:48-69; docs/evidence/annihilator-geometry/routing.json:9-10
+Evidence: coherent_algebra_routing.py reads seed = 56793 from the retained Kingston record and applies it both to the retained-vs-fused OPERANDS comparison and to new circuits (sign-A3, w8-c0..c7, e8-c0..c7 on an unweighted 4-node line), attributing seed_source to the retained case. It also binds ORIENTATION: 0 before transpile() at line 56, whereas kernel_map_members() compiles the unbound template. A read-only check across OPERANDS with unbound ORIENTATION, ORIENTATION=pi, and flip_input=3 shows fused CZ counts stay invariant (89, 100, 99, 104, 96, 95; flip3: 96 vs 163), while retained unbound increases on (1,26,1) (146 vs 144) and (1,18,1) (135 vs 133).
+Remedy: Draw a dedicated QRNG seed (or multi-seed ensemble) for sign-A3 and weighted-block routing, and benchmark unbound ORIENTATION alongside bound endpoints.
+
+3. Low: Fused-template and swap-ablation test blind spots
+Location: tests/gororoba_quantum/test_coherent_algebra_probes.py:46-53,84-101
+Evidence: test_omitting_controlled_swaps_changes_the_octonion_sign drops all cswap gates rather than separating the omitted m=1 last Fredkins from the uncomputation loop (dropping inverse m >= 2 Fredkins leaves uniform |+>^6 unchanged and is caught only by test_restored_labels_and_phase). test_fused_template omits negative-t TWINS (t = -1) and dim != 32, leaving the qc.z(data) commutation branch unexercised in pytest.
+Remedy: Add a TWINS (t = -1) case to test_fused_template and an inverse-cswap ablation check on non-uniform amplitudes.
+
+4. Low: Missing execution and audit dependencies on publication-package
+Location: docs/state/plans/annihilator-geometry-program.json:229-239
+Evidence: publication-package acceptance demands preregistered cases, raw identities, denominators, exclusions, and admitted data, yet depends_on lists only stabilizer-frames, projector-trace, and power-and-placement, omitting retention-audit, coherent-sign, heron-interference, iqm-phase-matched, quandela-coincidences, and tuna-drift.
+Remedy: Add the remaining prospective and audit nodes that feed empirical publication claims to publication-package depends_on, or narrow its action text to offline certificates.
+
+VERIFICATION OF TARGET CLAIMS AND EVIDENCE CLASSES
+
+- No-scratch recurrence and twist census (finite float64 conformance vs prose induction): sign_oracle restores labels and matches cd_core.cd_sign through A6 (12 qubits, atol=1e-9), and associator_oracle matches triple_sign through A3 (9 qubits, atol=1e-10). At m=1, CZ(1, bits+1) and CZ(1, bits) compute p_1*(q_1 ^ q_0) and omitting the m=1 Fredkin pair preserves CZ(p_0, q_0). docs/notes/topics/cd_associator_defect_census.md:19,69-70 already gives sum omega_D = 28D - 48, predicting the global return [(28D-48)/D^3]^2 in O(1) classical arithmetic; the doc acknowledges this.
+- B9 dyadic obstruction and stabilizer frames (exact rational certificate): SymPy replay confirms all 9 representatives reconstruct P exactly, with 8 orthonormal bases and B9 using weights 1/12 and 1/18 and diagonal 2/3. Because any orthonormal stabilizer basis yields sums of dyadic probabilities |<x|psi>|^2 in Z[1/2], 2/3 rules out an orthonormal stabilizer basis in the fixed basis. Hypothesis (orbit invariance): The 2/3 obstruction fails under continuous Aut(A_5) basis rotations (e.g., G_2 on the octonion subalgebra); cheap falsifier: apply a non-monomial orthogonal automorphism to B9's projector and check whether diagonal entries enter Z[1/2] or Pauli stabilizer frame exists.
+- Schur contact gauge and normalization (exact rational + float64 conformance): weighted_block matches cd_core/2(1+b) across all 8 cosets. On E8-bar->VB coset 4, ker(B0) is 2D, spanned by v1=(-1,1,0,0) and v2=(0,0,1,1); check confirms D*v1=0 (exact zero mode) and w=-B0^+ D v2=(-1,-1,0,0) leaves D*w=(0,0,2,-2) orthogonal to im(B0). Adding c*v1 alters only O(e^2) state normalization while preserving e^4 scaling; P_corrected(e=0.01) ~ 9.8e-9 remains far below hardware dark floors.
+- Three-qubit trace (exact Gaussian rational + float64 conformance): Tr(P1 P2 P3)=(5+5i)/2 yields Im Tr(R1 R2 R3)/32 = +-5/8, matching trace_quadrature contrasts (atol=2e-12) after H-ctrlU-Sdg-H (+Im).
+- Evidence classes: research_state.json cleanly separates exact finite certificates (1 claim) from circuit-conformance and routing checks (4 claims), with zero premature hardware claims.
+
+INSPECTED BOUNDARIES AND PASS STATUS
+
+Inspected all 14 diff files, cd_core.py, pathion_four_term_block.py, pathion_kernel_map.py, and cd_associator_defect_census.md (under 170 KB total). Executed read-only: a5_kernel_probe_certificate.py --check, coherent_algebra_routing.py --check, pytest on test_coherent_algebra_probes.py (65 passed), plan_tracker.py check, research_state.py --check, check_markdown_links.py, seed_provenance.py --check, ruff check/format, and mypy on the 7 Python files; all exited 0 with clean git status. No raw provider or private files read.
+
+Open blockers: None for the offline certificate, conformance, and routing claims within their stated finite boundaries; hardware transfer remains blocked on Finding 1 (sequential Rj synthesis) plus the plan's power-and-placement and calibration gates. Conditional pass on the offline diff scope.
