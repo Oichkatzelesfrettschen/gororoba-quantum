@@ -273,8 +273,9 @@ def k_item(job: tuple[Fraction, Columns]) -> dict[str, Any]:
     t, columns = job
     s = [-1] + [1] * (DIMENSION - 1)
     pairs = [(i, j, 1) for i in range(1, DIMENSION) for j in range(i + 1, DIMENSION)]
+    operands = list(dict.fromkeys(pairs + list(HARDWARE_OPERANDS)))
     equal = gauged = aligned_same = flips_ok = 0
-    for operand in pairs + list(HARDWARE_OPERANDS):
+    for operand in operands:
         i, j, _ = operand
         m = i ^ j
         base, now = k_signs(columns, Fraction(1), operand), k_signs(columns, t, operand)
@@ -295,7 +296,7 @@ def k_item(job: tuple[Fraction, Columns]) -> dict[str, Any]:
         mt, mp = twin[0] ^ twin[1], primary[0] ^ primary[1]
         twins[pkm.operand_tag(twin)] = [x for x in range(DIMENSION) if st[(x ^ mt, x)] != -sp[((x ^ 16) ^ mp, x ^ 16)]]
     return {
-        "operands": len(pairs) + len(HARDWARE_OPERANDS),
+        "operands": len(operands),
         "equal_to_a5": equal,
         "equal_to_gauge": gauged,
         "flips_as_predicted": flips_ok,
@@ -315,7 +316,9 @@ def builder_tables(columns: Columns) -> dict[str, Any]:
             builder = joint_select_signs(DIMENSION, i, j)
             require(all(columns[t][m][x][0] == m ^ x for m in (i, j) for x in range(DIMENSION)), "SELECT row moved")
             ours = [sgn(columns[t][m][x][1]) for m in (i, j) for x in range(DIMENSION)]
-            counts[pkm.operand_tag(operand)] = sum(int(b) != o for b, o in zip(builder, ours, strict=True))
+            agree = [index for index, (b, o) in enumerate(zip(builder, ours, strict=True)) if int(b) == o]
+            on_zero_and_m = agree == sorted([0, i, DIMENSION, DIMENSION + j])
+            counts[pkm.operand_tag(operand)] = {"mismatches": 64 - len(agree), "agree_on_0_and_m_a": on_zero_and_m}
         out[label(t)] = counts
     return out
 
@@ -429,13 +432,13 @@ def member_item(job: tuple[str, dict[str, Any], list[float], Table]) -> dict[str
         out["bt_design_xor_changed"] = [
             changed_labels(spec, closed_law(spec, b_table(t), b_table(t)), base) == expected for t in TS if t < 0
         ]
-        out["bt_design_xor_moves"] = bool(expected)
+        out["bt_design_xor_moves"] = not all(e for e, t in zip(out["bt_design_equal"], TS, strict=True) if t < 0)
     if spec["variant"] in ("plain", "flip"):
         inputs, outputs = labels(spec)
         expected = sorted({i, j} & set(outputs))
-        out["select_only_changed_as_predicted"] = [
-            changed_labels(spec, closed_law(spec, b_table(t), a5), base) == expected for t in TS if t < 0
-        ]
+        changed = [changed_labels(spec, closed_law(spec, b_table(t), a5), base) for t in TS if t < 0]
+        out["select_only_changed_as_predicted"] = [c == expected for c in changed]
+        out["select_only_moved"] = any(changed)
         flip_at = min(x for x in inputs if x not in (0, j, pkm.FLIP_INPUT))
         mutant = closed_law(spec, a5, a5, flip_at=flip_at)
         out["one_flip_mutant_departs"] = mutant != base and deviation(mutant, ideal) > 0.5 / len(inputs)
@@ -448,7 +451,12 @@ def member_item(job: tuple[str, dict[str, Any], list[float], Table]) -> dict[str
 def recorded_members(run: str) -> dict[str, list[float]]:
     record = json.loads((ROOT / run / "record.json").read_text())
     (group,) = record["groups"]
-    return {m["name"]: m["ideal"] for m in group["members"] if not m["reference"]}
+    return {m["name"]: m["ideal"] for m in group["members"]}
+
+
+def spec_of(specs: dict[str, dict[str, Any]], name: str) -> dict[str, Any]:
+    """The design of a member; an isolated reference is its member's circuit alone on one region."""
+    return specs[name.removesuffix("_isolated")]
 
 
 def law_comparison(a5: Table) -> dict[str, Any]:
@@ -458,9 +466,13 @@ def law_comparison(a5: Table) -> dict[str, Any]:
     for key, run in RUNS.items():
         ideals = recorded_members(run)
         names = sorted(n for n in ideals if not n.startswith(FOUR_TERM_PREFIX))
-        require(all(n in specs for n in names), f"{key}: a member outside the two-term designs")
-        out[key] = {"members": len(names), "four_term_excluded": sum(n.startswith(FOUR_TERM_PREFIX) for n in ideals)}
-        jobs += [(key, (n, specs[n], ideals[n], a5)) for n in names]
+        require(all(n.removesuffix("_isolated") in specs for n in names), f"{key}: a member outside the designs")
+        out[key] = {
+            "members": len(names),
+            "isolated_references": sum(n.endswith("_isolated") for n in names),
+            "four_term_excluded": sum(n.startswith(FOUR_TERM_PREFIX) for n in ideals),
+        }
+        jobs += [(key, (n, spec_of(specs, n), ideals[n], a5)) for n in names]
     results = parallel.ordered_map(member_item, [job for _, job in jobs], min_items=8)
     for key in RUNS:
         rows = [r for (k, _), r in zip(jobs, results, strict=True) if k == key]
@@ -477,6 +489,7 @@ def law_comparison(a5: Table) -> dict[str, Any]:
             "select_only_changed_as_predicted": sum(
                 all(r.get("select_only_changed_as_predicted", [False])) for r in rows
             ),
+            "select_only_moved": sum(r.get("select_only_moved", False) for r in rows),
             "one_flip_mutant_departs": sum(r.get("one_flip_mutant_departs", False) for r in rows),
             "control_members": sum("plain_law_departs" in r for r in rows),
             "control_plain_law_departs": sum(r.get("plain_law_departs", False) for r in rows),
@@ -497,13 +510,17 @@ def region_law(isa: Any, register: str, qubits: list[int]) -> np.ndarray:
     measured: dict[int, int] = {}
     for instruction in isa.data:
         physical = [isa.find_bit(q).index for q in instruction.qubits]
-        if instruction.operation.name == "barrier" or not set(physical) <= set(position):
+        inside = set(physical) & set(position)
+        if instruction.operation.name == "barrier" or not inside:
             continue
+        require(inside == set(physical), f"{instruction.operation.name} on {physical} crosses the region of {register}")
         if instruction.operation.name == "measure":
             ((reg, index),) = isa.find_bit(instruction.clbits[0]).registers
             require(reg.name == register, f"a measurement on {physical} writes outside {register}")
+            require(index not in measured, f"{register} bit {index} is written twice")
             measured[index] = position[physical[0]]
             continue
+        require(not set(measured.values()) & {position[q] for q in physical}, f"a gate follows a measurement in {register}")
         circuit.append(instruction.operation, [position[q] for q in physical])
     require(sorted(measured) == list(range(len(qubits))), f"{register} does not measure every region qubit")
     probabilities = Statevector(circuit).probabilities()
@@ -525,18 +542,20 @@ def compiled_item(job: tuple[str, int, bool]) -> dict[str, int]:
         circuits = qpy.load(handle)
     require(len(circuits) == len(record["execution_pubs"]), f"{run}: circuits and PUBs differ in number")
     qubits = group["replicas"][replica]["physical_qubits"]
-    compared = within = 0
+    compared = within = references = 0
     for pub, circuit in zip(record["execution_pubs"], circuits, strict=True):
         (component,) = pub["components"]
         name = component["member"]
-        if component["reference"] or name.startswith(FOUR_TERM_PREFIX) or name == "kmap_skeleton":
+        register = f"{component['register_prefix']}r{replica}_c"
+        if name.startswith(FOUR_TERM_PREFIX) or register not in {r.name for r in circuit.cregs}:
             continue
         if swap_arms:
             name = name.replace("_plus", "_MINUS").replace("_minus", "_plus").replace("_MINUS", "_minus")
-        law = region_law(circuit, f"{component['register_prefix']}r{replica}_c", qubits)
+        law = region_law(circuit, register, qubits)
         compared += 1
+        references += bool(component["reference"])
         within += float(np.max(np.abs(law - np.asarray(ideals[name])))) <= COMPILED_TOLERANCE
-    return {"compared": compared, "within": within}
+    return {"compared": compared, "within": within, "references": references}
 
 
 def compiled_comparison() -> dict[str, Any]:
@@ -551,6 +570,7 @@ def compiled_comparison() -> dict[str, Any]:
         out[key] = {
             "regions": len(rows),
             "member_regions": sum(r["compared"] for r in rows),
+            "isolated_reference_regions": sum(r["references"] for r in rows),
             "within_tolerance": sum(r["within"] for r in rows),
         }
     return out
@@ -572,7 +592,7 @@ def tuna_templates() -> dict[str, dict[str, Any]]:
     out: dict[str, dict[str, Any]] = {}
     for path in sorted((ROOT / TUNA_CASES).glob("batch-*/cases.json")):
         for name, template in json.loads(path.read_text())["templates"].items():
-            out.setdefault(name, template)
+            require(out.setdefault(name, template) == template, f"{path}: template {name} differs between batches")
     return out
 
 
@@ -641,7 +661,7 @@ def validate(result: dict[str, Any]) -> None:
         require(row["equal_to_gauge"] == (0 if positive else n), f"P3: gauged L patterns at t = {key}")
         k = result["p4_p6_k_patterns"][key]
         n = k["operands"]
-        require(n == 465 + len(HARDWARE_OPERANDS), "P4: operand count")
+        require(n == 465 + len(TWIN_PAIRS), "P4: operand count (the unit pairs and the two twins)")
         require(k["equal_to_a5"] == (n if positive else 0), f"P4: K patterns at t = {key}")
         require(k["equal_to_gauge"] == (0 if positive else n), f"P4: K gauge at t = {key}")
         require(k["flips_as_predicted"] == n, f"P4: K flips at t = {key}")
@@ -654,8 +674,9 @@ def validate(result: dict[str, Any]) -> None:
             require(primary[0] ^ primary[1] == m, "P6: twin and primary differ in m")
             expected = [] if positive else sorted({0, m, 16, m ^ 16})
             require(k["twin_relation_failing_states"][pkm.operand_tag(twin)] == expected, f"P6: twin at t = {key}")
-        for tag, count in result["p5_builder_table_mismatches"][key].items():
-            require(count == (0 if positive else 60), f"P5: {tag} at t = {key} mismatches {count}")
+        for tag, entry in result["p5_builder_table_mismatches"][key].items():
+            require(entry["mismatches"] == (0 if positive else 60), f"P5: {tag} at t = {key}")
+            require(positive or entry["agree_on_0_and_m_a"], f"P5: {tag} at t = {key} agrees off 0 and m_a")
     laws = result["p7_p9_member_laws"]
     require(set(laws) == set(RUNS), "P7: run set")
     for key, row in laws.items():
@@ -669,6 +690,7 @@ def validate(result: dict[str, Any]) -> None:
         require(row["cocycle_free_changed_in_i_j"] == xor, f"P8 deviation: {key} bins")
         signed = row["signed_members"]
         require(signed > 0 and row["select_only_changed_as_predicted"] == signed, f"P9a: {key}")
+        require(row["select_only_moved"] > 0, f"P9a: {key} moves no member")
         require(row["one_flip_mutant_departs"] == signed, f"P9b: {key}")
         controls = row["control_members"]
         require(controls > 0 and row["control_plain_law_departs"] == controls, f"P9c: {key}")
@@ -701,10 +723,11 @@ def self_test() -> None:
     control(negative == gauge(base, -1), negative == gauge(base, 1), "P3 gauge sign at t = -3 against +S P S")
     control(pattern(dense(columns, Fraction(2), {1: 1, 18: 1})) == base, negative == base, "P3 t = 2 against t = -3")
     t = Fraction(-3)
+    direct = {k: [sgn(v) for _, v in unit_columns((k, t))] for k in (1, 18)}
     control(
-        b_table(t)[1][18] == -a5[1][18] and b_table(t)[1][0] == a5[1][0],
-        b_table(t)[1][1] != a5[1][1],
-        "P2 table at t = -3: distinct units flip and squares keep",
+        all(list(b_table(t)[k]) == direct[k] for k in direct),
+        all(list(b_table(-t)[k]) == direct[k] for k in direct),
+        "P2 table at t = -3 against the columns of L^(-3), the t = 3 table its mutant",
     )
     specs = member_specs()
     ideals = recorded_members(RUNS["kernel_map_ibm_fez"])

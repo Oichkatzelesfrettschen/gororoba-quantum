@@ -68,7 +68,7 @@ def test_bt_design_keeps_the_signed_law_and_moves_the_cocycle_free_control() -> 
     ("path", "value"),
     [
         (("p2_monomial_form", "pairs_of_degree_one"), 929),
-        (("p5_builder_table_mismatches", "2", "e1pe18"), 1),
+        (("p5_builder_table_mismatches", "2", "e1pe18", "mismatches"), 1),
         (("p7_p9_member_laws", "kernel_map_ibm_fez", "cocycle_free_changed_in_i_j"), 0),
         (("p10_compiled", "coset_map_ibm_fez", "within_tolerance"), 0),
     ],
