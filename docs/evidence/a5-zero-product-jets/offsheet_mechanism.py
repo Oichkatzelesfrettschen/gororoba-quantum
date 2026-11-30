@@ -15,7 +15,7 @@ falsifiers are in PREDICTIONS-mechanism.md, committed before the first run of th
   linear in t over Q[t]; its invariant factors d_1 | d_2 | ... are computed exactly (fmpq_poly Euclidean
   elimination), and likewise over Q[t'] with t = t0 (role 1). The number of nonzero invariant factors is the generic
   rank, and for every rational tau the rank of dmu(tau) is the number of d_k with d_k(tau) != 0, which the script
-  checks against the direct rank at nine values of tau.
+  checks against the direct rank at eight values of tau, and at the root of the factor in a real family.
 
 The extension (PREDICTIONS-mechanism.md, addendum) adds test A at every ordered pair of the point set (P-A4), the rank
 over Q(i) at the complex roots of the families with u = +-i (P-C5), and the exponent pair of the factor in d_27 and
@@ -32,7 +32,7 @@ Usage:
     "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/offsheet_mechanism.py --self-test
     "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/offsheet_mechanism.py --time-unit
     "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/offsheet_mechanism.py \
-        --out docs/evidence/a5-zero-product-jets/result.json
+        --out docs/evidence/a5-zero-product-jets/offsheet-mechanism.json
     "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/offsheet_mechanism.py --check
 """
 
@@ -467,7 +467,9 @@ def build() -> dict[str, Any]:
             "predictions": c,
         },
         "hypothesis_H_agy_survives": agy,
-        "hypothesis_H_codex_survives": codex,
+        "hypothesis_H_codex_holds_on_real_families": codex,
+        "hypothesis_H_codex_holds_on_complex_families_as_worded": c["P_C3_complex_quadratic_on_last_two"],
+        "post_hoc_conjugate_factor_reading_supported": c["P_C5_complex_roots_have_rank_27"] and c["P_C6_exponent_pairs"],
         "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "vb_offsheet_ratio_rank_sha256": hashlib.sha256((HERE / "vb_offsheet_ratio_rank.py").read_bytes()).hexdigest(),
         "vb_sheet_rank_sha256": hashlib.sha256((HERE / "vb_sheet_rank.py").read_bytes()).hexdigest(),

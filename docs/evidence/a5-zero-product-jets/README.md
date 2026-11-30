@@ -125,9 +125,10 @@ integers of [-50, 50] (`random.Random(56305)`, value 4 of the ANU QRNG draw
 
 10. **Mechanism of the reciprocal ratio rule** ([offsheet_mechanism.py](offsheet_mechanism.py), record
    [offsheet-mechanism.json](offsheet-mechanism.json), predictions [PREDICTIONS-mechanism.md](PREDICTIONS-mechanism.md),
-   written and committed before the run). Both hypotheses for ledger A5-719 survive in the form stated, and they answer
-   different questions: where the two extra cokernel directions sit (H-agy) and which factor of dmu makes them
-   appear (H-codex). The prediction P-C3 failed in part and is the finding that sharpens H-codex.
+   written and committed before the run). H-agy survives in the form stated. H-codex holds on the real families
+   and fails as worded on the complex families (P-C3), where one pivot carries the factor, so its conjugate-factor
+   form below is a post-hoc inference. The two answer different questions: where the two extra cokernel directions sit
+   (H-agy) and which factor of dmu makes them appear (H-codex).
    - Location of the cokernel (test A). The cokernel of dmu = [R_Q | L_P] is { lam in Q^32 : lam dmu = 0 }, and its mu
      component is the pair (lam_8, lam_24), the output coordinates that carry the split coordinate mu. At every one of
      the 227136 ordered pairs of the point set of result 8 the projection of the cokernel on mu has dimension 2 at the
@@ -145,11 +146,12 @@ integers of [-50, 50] (`random.Random(56305)`, value 4 of the ANU QRNG draw
      neither (P-C2, the refuted P-R2 as a control). The rank of dmu at 8 or 9 rational values of the parameter equals
      the number of invariant factors that do not vanish there, and is 26 at the root of 1 - r_P r_Q (P-C4). The factor
      r^2 - 1 is the closure stratum of nullity 16 at ratio +-1 of result 8.
-   - The complex families (u = +-i, 72 cases) are the deviation. The quadratic 1 + t0^2 t^2, whose roots are the two
-     complex solutions of r_P r_Q = 1, divides the 28th invariant factor once and the 27th not at all (P-C3 failed as
+   - The complex families (u = +-i, 72 cases) are the deviation. The quadratic 1 + t0^2 t^2 = 1 - (u t t0)^2, whose two roots
+     give u t t0 = +1 and u t t0 = -1, divides the 28th invariant factor once and the 27th not at all (P-C3 failed as
      written; P-C6 held on all 72), and the rank of dmu over Q(i) at each of its two roots is 27 (P-C5 held). The
      reading that fits all three: 1 - r_P r_Q is the product of 1 - rho_+ and 1 - rho_-, the ratio products of the
-     split coordinates and of their conjugates. Each factor lowers the rank by 1; at a real point the two coincide, so
+     split coordinates and of their conjugates, with rho_- = -rho_+ when u = +-i, so the root rho_+ = -1 is the root
+     rho_- = 1 and the product -1 is inert only at real points (P-C2 is a statement about the real families). Each factor lowers the rank by 1; at a real point the two coincide, so
      the root has two independent kernel directions (exponent pair (1, 1), a semisimple double root) and the rank
      falls from 28 to 26. This reading is an inference from these 144 cases; its falsifier is one family with another
      exponent pair or rank.

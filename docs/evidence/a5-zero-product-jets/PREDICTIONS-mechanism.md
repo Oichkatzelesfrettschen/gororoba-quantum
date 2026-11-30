@@ -103,3 +103,15 @@ by 1 at each.
 Falsifiers: one pair of the point set that breaks P-A0 to P-A3 refutes the widening of test A; one complex root with
 rank other than 27 refutes the conjugate-factor reading; one complex case with another exponent pair refutes P-C6.
 Predicted movement: P-A4, P-C5 and P-C6 true.
+
+## Outcomes of the extension (UTC 2026-11-30)
+
+Run on ALIENWARE from the pushed head; the predictions above stay as written.
+
+- P-A4 held: 227136 of 227136 pairs obey P-A0 to P-A3; dim pi_mu(coker) is 2 at the 8736 pairs of rank 26 and 0 at
+  the 218400 pairs of rank 28 (8736 of product -1, 209664 of other products).
+- P-C5 held: all 72 complex cases have rank 27 over Q(i) at both roots t = +-i / t0.
+- P-C6 held: all 72 complex cases have the exponent pair (0, 1) of 1 + t0^2 t^2 at (d_27, d_28), and all 72 real cases
+  the pair (1, 1) of 1 - u t t0.
+- Not predicted, read from the record: the roots of 1 + t0^2 t^2 give u t t0 = +1 and -1 for u = +-i, so the quadratic
+  is 1 - (u t t0)^2 and the product -1 is inert only in the real families (P-C2 scope).
