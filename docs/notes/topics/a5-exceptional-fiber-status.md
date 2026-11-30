@@ -34,7 +34,7 @@ Reproduce with `"$PYTHON" docs/evidence/a5-exceptional-fibers/ledger.py --summar
 |---|---|---|---|
 | 1, per-degree h_d | complete at both primes for the six fiber classes | A5-001, A5-005 to A5-009, A5-335 (E8-bar degree 6, the last cell of the earlier count) | none |
 | 2, F(I) = k[y] / K2 in every degree | complete at both primes: VB (A5-005, A5-015, A5-016), same-sign X (A5-304), Iso (A5-067), W8 (A5-066), E8-bar -> N+- on the header slices (A5-559) and by direct Rees saturation on the weight slice at all eight sign, prime and root cells (A5-572, A5-573, A5-587) | as listed | a receipt only: X+ -> N+ at 32009 has no retained K2 file (A5-304) |
-| 3, characteristic 0 | all 33 incidences have a fiber cone over Q(i) on a retained slice: the 22 incidences of nullity 8 to 12 and 12 to 16 (A5-402, A5-405, A5-408), opposite-sign X (A5-270), same-sign X (A5-305), Iso, W8 and E8-bar into N+- on the weight slice (A5-446, A5-448, A5-457 with A5-474 and A5-475), and E8-bar -> VB (A5-597) | as listed | the map between the header slice and the weight slice for W8 and Iso (A5-598 gives it for E8-bar over Q(i)); the boost direction of the V and VB orbits |
+| 3, characteristic 0 | all 33 incidences have a fiber cone over Q(i) on a retained slice: the 22 incidences of nullity 8 to 12 and 12 to 16 (A5-402, A5-405, A5-408), opposite-sign X (A5-270), same-sign X (A5-305), Iso, W8 and E8-bar into N+- on the weight slice (A5-446, A5-448, A5-457 with A5-474 and A5-475), and E8-bar -> VB (A5-597) | as listed | the map between the header slice and the weight slice for Iso (A5-598 gives it for E8-bar, A5-644 for same-sign X and A5-724 for W8, over Q(i)); the boost direction of the V and VB orbits |
 | 4, real limit sets | proved on the retained slice germ at 26 of 33 incidences: 14 of nullity 8 to 12 (A5-411), 8 of nullity 12 to 16 (A5-412), the four X incidences into N+- (A5-417); G_2(C) x C^* equivariance moves the basepoint on B9, V^a+-, N+ and N- (A5-415) | as listed | E8-bar -> VB; Iso, W8 and E8-bar into N+- (A5-418, survives); the boost direction on V and VB (A5-419, survives); A5-250 stays open for these |
 | Kernel bundles and gluing | nullity-8 ordinary classes computed (A5-396, survives); composed limits lie in linear sections (A5-420) | as listed | nullity-4 classification (A5-389, open); the flat-family clause of A5-420; the global attaching maps |
 | Machine-checked | the algebra (signs, nullity doubling, two-term nullity, the G_2 derivation span) and the eight W8 arc-matrix ranks (gororoba-math `rocq/quantum/A5W8ArcMatrixRanks.v`) | A5-453, A5-500, A5-448 | no fiber-cone, Rees or Hilbert-function statement is formalized |
@@ -54,7 +54,7 @@ D done, P partial, O open; the cell names the deciding row. Sign-conjugate incid
 | X opposite sign -> N+- (2) | D A5-001 | D A5-270 | D A5-417 |
 | X same sign -> N+- (2) | D A5-304 (X+ -> N+ at 32009 without a retained K2 file) | D A5-305 | D A5-417 |
 | Iso -> N+- (2) | D A5-067 at N-, N+ by the sign isomorphism A5-013 | D on the weight slice, A5-446, A5-475 | P A5-418 |
-| W8 -> N+- (2) | D A5-066 at N-, N+ by A5-013 | D on the weight slice, A5-448, A5-475 | P A5-418 |
+| W8 -> N+- (2) | D A5-066 at N-, N+ by A5-013 | D on the weight slice, A5-448, A5-475; induced slice map over Q(i), A5-724 | P A5-418 |
 | E8-bar -> N+- (2) | D A5-559, A5-587 | D on the weight slice, A5-457; induced slice map over Q(i), A5-598 | P A5-418 |
 | Nullity-4 kernel bundles | not a fiber-cone question | | O A5-389 |
 
@@ -94,7 +94,6 @@ The reviews that selected these computations, with each finding checked against 
 |---|---|---|
 | The map that the change of slice induces on the 21 generators of E8-bar -> N+-, over Q(i): each header Pfaffian is a constant combination of the weight-slice generators modulo J + m I, and the transported weight-slice ideal reduces to the retained header ideal at 32009 (both roots), 32029 and 32057, six cells of six, with three rejecting controls; that it is the induced map rests on a deduction in prose | A5-598, certified | [e8-induced-slice-map](../../evidence/a5-exceptional-fibers/working/runs/e8-induced-slice-map/README.md) |
 | The map that the change of slice induces on the 15 generators of same-sign X (X- -> N-, X+ -> N+), over Q(i), by the construction of A5-598: the transported weight-slice ideal reduces to the retained header ideal at 32009, 32029 and 32057, six cells of six, and the reduction at the other root of -1 fails on all six; under it the module maps of the two slices are one map, with scalar 1 / 2 (X-) and -1 / 2 (X+) between the retained normalizations (A5-645) | A5-644, certified | [x-induced-slice-map](../../evidence/a5-exceptional-fibers/working/runs/x-induced-slice-map/README.md) |
-| The map that the change of slice induces on the 24 generators of W8 -> N- and W8 -> N+, over Q(i), by the construction of A5-598: the transported weight-slice ideal reduces to the header ideal at 32009, 32029 and 32057, six cells of six (three independent N- header files; the N+ header is their sign image), and the reduction at the other root of -1 fails on all six | A5-724, certified | [w8-induced-slice-map](../../evidence/a5-exceptional-fibers/working/runs/w8-induced-slice-map/README.md) |
 | Macaulay2 1.25.11 reproduces the invariants, minimal primes, three primary components and nilradical data of the E8-bar quadric ideals on both slices and the primality of the Iso ideal, modulo 32009 | A5-599, certified | [quadric-ideals-macaulay2-p32009](../../evidence/a5-exceptional-fibers/working/runs/quadric-ideals-macaulay2-p32009/README.md) |
 | E8-bar -> VB at twelve values of the boost parameter modulo 32029: the same invariants and one normal form of the quadric ideal | A5-600, certified | [e8-vb-boost-family-p32029](../../evidence/a5-exceptional-fibers/working/runs/e8-vb-boost-family-p32029/README.md) |
 | The ten-Pfaffian ideal is stable under the boost derivation modulo the closure ideals of W8, Iso, X+ and X- and not modulo that of E8-bar; on W8 and Iso the linear symmetries of the pair are G_2, the scaling and the boost | A5-602 proved, A5-603 survives, A5-604 certified, A5-605 stalled | [pfaffian-boost-derivation-stability](../../evidence/a5-exceptional-fibers/working/runs/pfaffian-boost-derivation-stability/README.md) |
@@ -223,6 +222,13 @@ a W8 point ([review](../../archive/reviews/a5-outside-transition-report/README.m
 | A5-713 | the four W8 cells at a 12 h limit reach the saturated basis (1,524 generators, about 5.4 h) with 5 generators led by u; the colon iteration by u does not stabilize in the remaining 6.6 h, so no fiber is reached ([12 h cells](../../evidence/a5-weight-slice-unit-cells/w8-12h/README.md)) | stalled |
 | A5-722 | on the two closed sections S_1 and S_2 of the W8 weight slice, the retained w8-12h unit-cleared Pfaffians produce a Veronese surface v_2(P^2) in C_20 (extending e_7), a degree-5 surface scroll S(2, 3) and disjoint twisted cubic v_3(P^1) in C_30 (extending e_1 and e_24), and a smooth conic on the Veronese surface in V_+(L(S_1)) cap V_+(L(S_2)) = V_+(L(S_1)) cap (C_20 cap C_30) inside the actual special fiber across all four modular cells and over Q(i) ([sub-loci](../../evidence/a5-w8-special-fiber-subloci/README.md)) | certified |
 
+## Results of 2026-11-29
+
+| Result | Row | Evidence |
+|---|---|---|
+| The map that the change of slice induces on the 24 generators of W8 -> N- and W8 -> N+, over Q(i), by the construction of A5-598: the transported weight-slice ideal reduces to the header ideal at 32009, 32029 and 32057, six cells of six (three independent N- header files; the N+ header is their sign image, and G at N+ is a signed image of G at N-, so the N+ checks add no ideal-level test), the reduction at the other root of -1 fails on all six, and one flipped header sign fails at each prime | A5-724, certified | [w8-induced-slice-map](../../evidence/a5-exceptional-fibers/working/runs/w8-induced-slice-map/README.md) |
+| The four W8 unit-replacement cells of A5-713 hold two distinct quadric ideals: the relation lines of W8 -> N- at root 10754 equal those of W8 -> N+ at root 21255, and those of N- at 21255 equal N+ at 10754, although each pair's scripts differ, so the cells are two computations at one prime, not four | A5-713 | [w8-12h](../../evidence/a5-weight-slice-unit-cells/w8-12h/README.md) |
+
 ## Next computations
 
 | Layer | Computation | Decides | Estimate from retained timings |
@@ -232,7 +238,7 @@ a W8 point ([review](../../archive/reviews/a5-outside-transition-report/README.m
 | T3 | the closure argument of A5-417 on the weight-slice fiber cones over Q(i) for Iso, W8 and E8-bar, which needs no header slice, then the product theorem for the boost direction | A5-418, A5-250 | symbolic; unmeasured |
 | T5 | the degree-3 part of the Gauss images in Gr(2, 15) and the image of z -> K(z), then charts and transition functions over the moduli | A5-389 | degree 2 takes 4 min at 2.9 GiB for 7,000 points (A5-601); the degree-3 monomials on 105 coordinates number 198,485 |
 | A5-596 | retain the final-layer quotient of an existing degree (an engine change) and test the multiplication of the conic model, which also decides nodal against smooth for the first conic | A5-278, A5-596 | minutes at d = 2, 3 once the engine writes the quotient |
-| Independence | the W8 quadric ideal and the Q(i) ideals in Macaulay2; the relation computations themselves in a second system | the single-engine risk that A5-599 leaves | 1 min 45 s for five ideals modulo 32009 (A5-599) |
+| Independence | the relation computations themselves in a second system (the quadric ideals are recomputed in Macaulay2: E8-bar and Iso by A5-599, W8 by A5-608 over Q(i) and A5-609 modulo 32009) | the single-engine risk of the relation step | 1 min 45 s for five ideals modulo 32009 (A5-599) |
 
 ## Formal proof targets (gororoba-math)
 
@@ -261,7 +267,9 @@ certificates that the kernel checks.
   of A5-457 depends on `primdecGTZ` returning every associated prime.
 - **Slice dependence.** A row marked characteristic 0 for Iso, W8 or E8-bar into N+- is a statement on the weight
   slice. A5-598 joins the two E8-bar presentations over Q(i) by the induced map; its identification of the relation
-  ideals is a deduction in prose, and W8 and Iso have no such map yet.
+  ideals is a deduction in prose. A5-644 (same-sign X) and A5-724 (W8) join those presentations the same way, with the
+  same deduction; Iso has no such map yet. Each map joins two named slices, and the independence from the transverse
+  slice that T1 names rests on the same deduction.
 - **Basepoint dependence.** On V and VB the group G_2(C) x C^* misses the boost direction, so a result at the
   retained basepoint is a result at that point of the orbit. A5-603 argues the dependence of the fiber cone away for W8, Iso, X+ and X- into VB, subject to its identification step; limiting kernel planes are not covered. A5-600 samples twelve
   values of the boost for E8-bar -> VB and decides no general value.

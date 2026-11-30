@@ -4,7 +4,7 @@ Ledger rows A5-008 and A5-066 prove the W8 fiber cone F(I) = k[y]/K2 on the head
 A5-474 and A5-475 prove F(I) = Q(i)[y]/K on the weight slice of A5-421 at both basepoints. The two presentations use
 unrelated generator coordinates. This directory computes the linear map between the two sets of 24 generators that the
 change of slice induces, over Q(i), and checks its reductions against the retained W8 header relation files at three
-primes (ledger row A5-724). [predictions.md](predictions.md) holds P1 to P6, committed before the producer; every one
+primes (ledger row A5-724; [review record](../../../../../archive/reviews/a5-w8-induced-slice-map/README.md)). [predictions.md](predictions.md) holds P1 to P6, committed before the producer; every one
 held on the first complete run.
 
 ## Mechanism
@@ -46,7 +46,9 @@ and a root of -1, the transported ideal equals the header ideal in both directio
 | W8 -> N+ | 32029, 9115 | sign image of the N- file | 0, 0 | 144, 144; 26, 78; 101, 74 | 22914: 132, 114 |
 | W8 -> N+ | 32057, 8059 | sign image of the N- file | 0, 0 | 144, 144; 26, 78; 101, 74 | 23998: 132, 114 |
 
-Each check also reads 144 minimal generators, dimension 6, multiplicity 50 and a nonzero determinant. The reduction at
+Each check also reads 144 minimal generators, dimension 6, multiplicity 50 and a nonzero determinant. A third
+control negates the sign of header generator 1 in the N+ transport and must fail: it leaves 36 and 70 remainders at
+32009 and 36 and 43 at 32029 and 32057 (`signflip-wp-*`). The reduction at
 the other root of -1 of each prime leaves nonzero remainders in both directions, so each header file fixes its root. A
 polynomial outside I (the first header Pfaffian plus s2) leaves a nonzero residual against the span.
 
@@ -54,14 +56,31 @@ polynomial outside I (the first header Pfaffian plus s2) leaves a nonzero residu
 
 - The three N- header relation files were computed by engines that never saw this map, at three primes. The 32009
   file is the `k2_source` of the W8 k2-span row of `witnesses.jsonl`.
-- The N+ reductions rest on the N- files and the sign vector; they test the N+ map and the sign transport together, not
-  an independent N+ header computation. The N+ and N- reduction logs agree byte for byte at each prime while their
-  scripts differ, which shows equal remainder counts and invariants and no more. The six checks are three independent
-  header files, not six.
+- The N+ reductions add no ideal-level test beyond the N- ones. Over Q(i) the N+ map is a signed image of the N- map,
+  G_wp = diag(r) G_wm diag(c), with c the header signs and r a sign vector on the weight-slice generators that carries
+  the 144 N- weight-slice quadrics onto the N+ ones (`transport_identity`, checked by `--verify`; found by the
+  red-team review below). The N+ check is therefore the image of the N- check under y_j -> c_j y_j, which explains why
+  the two cells' reduction logs agree byte for byte while their scripts differ. The checks rest on three independent
+  N- header files, not six. The sign-flip control shows that the quadrics see a relative sign of c; the global sign
+  -c fixes every quadric and would pass. No W8 -> N+ header relation file is retained, so an N+ header ideal computed
+  from `working/build/inputs/p32009-r10754/w8-np.sing` is the one test that would make N+ independent.
+- The three header files share one header construction (the `nullity16_basepoints` selection) and one engine
+  (Singular 4.4.1). They were computed at three primes by engines that never saw this map. The quadric ideals
+  themselves are recomputed in Macaulay2 by A5-608 (Q(i), weight slice) and A5-609 (32009, header).
 - The reductions compare ideals. That G is the induced map, and not another equivalence of the two ideals, rests on the
   deduction of the E8-bar README, which is prose.
-- With A5-475 this carries the W8 fiber cone over Q(i) on the weight slice to the header presentation, the W8 part of
-  T1 in the [status note](../../../../../notes/topics/a5-exceptional-fiber-status.md). Iso is not run.
+- With A5-475 this carries the W8 fiber cone over Q(i) from the weight slice to the header slice: two named slices.
+  The independence from the transverse slice that T1 of the
+  [status note](../../../../../notes/topics/a5-exceptional-fiber-status.md) names rests on the same prose deduction.
+  Iso is not run.
+- `emit`, `collect` and `check_script` restate the X module's functions with the cell keyed by basepoint, since the X
+  module binds its source table, header table and directory at module level and takes them as no parameters. `--check`
+  takes no header path, because the header follows from the prime.
+- `hypothesis` (red-team review): the map is block-diagonal by the characters of a diagonal sign subgroup of the
+  basepoint stabilizer. It splits into ten bipartite blocks of sizes 1, 1, 1, 1, 2, 2, 2, 4, 5, 5 with no mixing of
+  weight parity, every entry is real or imaginary, and det = -i 2^464. The test is to compute that subgroup's action
+  on G and on the header Pfaffians; an entry that couples two characters refutes it. Iso -> N- over Q(i) (about 5 s)
+  tests whether the same law holds on the next family.
 
 ## Replay
 
@@ -69,12 +88,16 @@ polynomial outside I (the first header Pfaffian plus s2) leaves a nonzero residu
 
 from the repository root, with Singular on PATH and sympy and python-flint in that interpreter. The driver calls
 `w8_induced_slice_map.py --run`, which sends the six Q(i) scripts and then the twelve reductions through
-`parallel.ordered_map`, and exits nonzero unless both records pass their internal checks, all six reductions print
+`parallel.ordered_map`, and exits nonzero unless both records pass their internal checks, the three sign-flip reductions fail, all six reductions print
 `INDUCED VERDICT ... PASS` and all six reductions at the other root print `FAIL` with nonzero remainders in both
 directions. The retained run used Singular 4.4.1 and Python 3.14 on an x86-64 Linux host: 51 s wall for the whole run,
-148 MiB maximum resident set as `/usr/bin/time` reports it. `w8_induced_slice_map.py --verify` reads the retained
-records, logs and digest list and runs no Singular; the on-demand gate `core-a5-w8-induced-slice-map-records` calls
-it. `tests/test_a5_w8_induced_slice_map.py` tests the W8-specific parts on constructed inputs.
+148 MiB maximum resident set as `/usr/bin/time` reports it. `w8_induced_slice_map.py --verify` runs no Singular:
+it regenerates every script and compares bytes, collects each record again from its logs, reads every log for error
+lines, its end marker and nonzero controls, rejects a repeated or missing digest line and a subdirectory, checks the
+transport identity and the cross-cell log agreement, and is the on-demand gate
+`core-a5-w8-induced-slice-map-records`. `--self-test` (gate `core-a5-w8-induced-slice-map-self-test`, about 38 s)
+copies the directory to a temporary one and requires nine tampered copies to fail. Seven of them are the red-team's
+mutants, which the first `--verify` passed. `tests/test_a5_w8_induced_slice_map.py` tests the W8-specific parts on constructed inputs.
 
 | File | Content |
 |---|---|
@@ -87,4 +110,5 @@ it. `tests/test_a5_w8_induced_slice_map.py` tests the W8-specific parts on const
 | `induced-CELL.json` | the record: map, relations, selections, digests, verdict |
 | `check-CELL-pPRIME-rROOT.sing`, `.log` | one reduction check |
 | `control-CELL-pPRIME-rROOT.sing`, `.log` | one reduction at the other root, which must fail |
+| `signflip-wp-pPRIME-rROOT.sing`, `.log` | one N+ reduction with the sign of header generator 1 negated, which must fail |
 | `sha256.txt` | sha256 of every other file of this directory |

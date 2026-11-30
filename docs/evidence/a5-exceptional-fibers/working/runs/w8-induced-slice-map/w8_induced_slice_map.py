@@ -15,9 +15,11 @@ witnesses.jsonl (A5-025, A5-013).
 --emit CELL CHAR ROOT [map|relations|high] writes a Singular script (CELL wm for N- or wp for N+, CHAR 0 for Q(i));
 --check OUT.json PRIME ROOT writes to stdout the reduction script of the Q(i) record at (PRIME, ROOT);
 --run writes and runs every script of the retained record in this directory: the six Q(i) scripts, then the six
-reductions and the six reductions at the other root of -1, each stage through parallel.ordered_map;
+reductions, the six reductions at the other root of -1 and the three N+ reductions with one header sign flipped, each
+stage through parallel.ordered_map;
 --verify reads the retained records, logs and digest list of this directory, runs no Singular, and exits nonzero on
-any departure.
+any departure;
+--self-test runs verify on tampered copies of this directory in a temporary directory and requires each to fail.
 """
 
 from __future__ import annotations
@@ -25,9 +27,12 @@ from __future__ import annotations
 import hashlib
 import itertools
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
+
+import sympy
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "e8-induced-slice-map"))
@@ -197,9 +202,9 @@ def collect(log: Path, relation_log: Path, cell: str) -> dict[str, Any]:
     return record
 
 
-def check_script(record: dict[str, Any], prime: int, root: int) -> str:
+def check_script(record: dict[str, Any], prime: int, root: int, flip: int | None = None) -> str:
     """The reduction of the Q(i) record at (prime, root) against the header ideal of its cell: the retained N- file,
-    or at N+ its image under y_j -> c_j y_j."""
+    or at N+ its image under y_j -> c_j y_j. flip names one generator whose sign c_j the sign-flip control negates."""
     import weight_slice_fiber_relations as ws
 
     cell = record["source"]
@@ -221,6 +226,8 @@ def check_script(record: dict[str, Any], prime: int, root: int) -> str:
     if header.startswith("ideal"):
         header = header.split("=", 1)[1].rstrip().rstrip(";")
     signs = header_signs() if CELLS[cell] == "N+" else [1] * generators
+    if flip is not None:
+        signs = [-sign if index == flip else sign for index, sign in enumerate(signs)]
     transport = ",".join(f"{sign}*y({index + 1})" for index, sign in enumerate(signs))
     lines = [
         f"ring r={prime},(y(1..{generators})),dp; option(redSB);",
@@ -258,40 +265,202 @@ def stage(item: tuple[str, str]) -> bool:
     return mode != "high" or "RESULT header_high_weight_outside 0" in lines
 
 
+def reduction_script(kind: str, cell: str, prime: int, root: int) -> str:
+    record = json.loads((HERE / f"induced-{cell}.json").read_text(encoding="utf-8"))
+    return check_script(record, prime, root, flip=FLIPPED if kind == "signflip" else None)
+
+
 def reduction(item: tuple[str, str, int, int]) -> bool:
     """Write and run one reduction of (kind, cell, prime, root)."""
     kind, cell, prime, root = item
-    record = json.loads((HERE / f"induced-{cell}.json").read_text(encoding="utf-8"))
     script = HERE / f"{kind}-{cell}-p{prime}-r{root}.sing"
-    script.write_text(check_script(record, prime, root), encoding="utf-8")
-    return xmap.reduction_good(kind, prime, root, xmap._singular(script))
+    script.write_text(reduction_script(kind, cell, prime, root), encoding="utf-8")
+    return reduction_good(kind, prime, root, xmap._singular(script))
+
+
+def reduction_good(kind: str, prime: int, root: int, lines: list[str]) -> bool:
+    """A check passes with zero remainders; a control at the other root and a sign-flip control fail with nonzero
+    remainders in both directions."""
+    return xmap.reduction_good("control" if kind == "signflip" else kind, prime, root, lines)
 
 
 def reductions() -> list[tuple[str, str, int, int]]:
     items = [("check", cell, prime, root) for cell in CELLS for prime, root in ROOTS]
-    return items + [("control", cell, prime, prime - root) for cell in CELLS for prime, root in ROOTS]
+    items += [("control", cell, prime, prime - root) for cell in CELLS for prime, root in ROOTS]
+    return items + [("signflip", "wp", prime, root) for prime, root in ROOTS]
+
+
+FLIPPED = 0
+"""The generator whose sign the sign-flip control negates: a relative sign of the transport, which the quadrics see,
+unlike the global sign y -> -y."""
+CONTROLS = re.compile(
+    r"^RESULT control identity (\d+) (\d+) control perturbed (\d+) (\d+) "
+    r"control header generators 1 and 2 swapped (\d+) (\d+)$"
+)
+
+
+def gaussian(entry: str) -> sympy.Expr:
+    return sympy.sympify(entry.replace("i", "I"))
+
+
+def transport_identity() -> list[int]:
+    """Row signs r with G_wp = diag(r) G_wm diag(c), c the header signs, over Q(i); raises when none exist.
+
+    With such r the N+ reduction is the image of the N- reduction under y_j -> c_j y_j, so it adds no ideal-level test
+    beyond the N- one and the sign vector."""
+    maps = {cell: json.loads((HERE / f"induced-{cell}.json").read_text(encoding="utf-8"))["map"] for cell in CELLS}
+    signs = header_signs()
+    rows: list[int] = []
+    for minus, plus in zip(maps["wm"], maps["wp"], strict=True):
+        ratios = {
+            sympy.simplify(gaussian(b) / (gaussian(a) * signs[column]))
+            for column, (a, b) in enumerate(zip(minus, plus, strict=True))
+            if gaussian(a) != 0 or gaussian(b) != 0
+        }
+        base._require(len(ratios) == 1 and ratios <= {1, -1}, "G_wp is not a signed image of G_wm")
+        rows.append(int(next(iter(ratios))))
+    return rows
+
+
+def strict_digest_problems(directory: Path) -> list[str]:
+    """digest_problems of the X module, which also rejects a repeated name and any subdirectory."""
+    names = [line.partition("  ")[2] for line in (directory / "sha256.txt").read_text(encoding="utf-8").splitlines()]
+    found = [f"{name}: listed twice" for name in sorted({n for n in names if names.count(n) > 1})]
+    found += [f"{path.name}: a subdirectory" for path in directory.iterdir() if path.is_dir()]
+    return found + xmap.digest_problems(directory)
+
+
+def log_problems(name: str, lines: list[str], end: str) -> list[str]:
+    found = [f"{name}: Singular error line" for line in lines if line.lstrip().startswith("?")]
+    return found + ([] if end in lines else [f"{name}: no {end} line"])
 
 
 def verify() -> list[str]:
-    """Every departure of the retained files of this directory from the finding; no Singular runs."""
-    found = xmap.digest_problems(HERE)
+    """Every departure of the retained files of this directory from the finding; no Singular runs. Each script is
+    regenerated and compared byte for byte, each record is collected again from its logs, and each log is read for
+    errors, its end marker and its controls."""
+    found = strict_digest_problems(HERE)
+    generators, quadrics = counts("wm")
+    dimension, multiplicity = cone("wm")
+    base._require((generators, quadrics, dimension, multiplicity) == (*counts("wp"), *cone("wp")), "cell sizes differ")
     for cell in CELLS:
-        generators, quadrics = counts(cell)
-        dimension, multiplicity = cone(cell)
-        record = json.loads((HERE / f"induced-{cell}.json").read_text(encoding="utf-8"))
+        for mode in MODES:
+            name = f"{mode}-{cell}-qi"
+            if (HERE / f"{name}.sing").read_text(encoding="utf-8") != emit(cell, 0, 0, mode):
+                found.append(f"{name}.sing: differs from the regenerated script")
+            lines = (HERE / f"{name}.log").read_text(encoding="utf-8").splitlines()
+            found += log_problems(f"{name}.log", lines, "RESULT done 1")
+        retained = (HERE / f"induced-{cell}.json").read_text(encoding="utf-8")
+        try:
+            record = collect(HERE / f"map-{cell}-qi.log", HERE / f"relations-{cell}-qi.log", cell)
+        except (RuntimeError, KeyError, IndexError, ValueError) as error:
+            found.append(f"induced-{cell}.json: its logs do not collect ({error})")
+            continue
+        if retained != json.dumps(record, indent=1, sort_keys=True) + "\n":
+            found.append(f"induced-{cell}.json: differs from the record collected from its logs")
         found += [
             f"induced-{cell}.json: {message}"
             for message in xmap.record_problems(record, generators, quadrics, header_selected(cell))
         ]
         high = (HERE / f"high-{cell}-qi.log").read_text(encoding="utf-8").splitlines()
-        if "RESULT header_high_weight_outside 0" not in high or "RESULT done 1" not in high:
-            found.append(f"high-{cell}-qi.log: a high-weight part outside J + m I, or an unfinished run")
-        invariants = f"RESULT generators {quadrics} dim {dimension} mult {multiplicity} det nonzero 1"
-        for kind, _cell, prime, root in (item for item in reductions() if item[1] == cell):
-            lines = (HERE / f"{kind}-{cell}-p{prime}-r{root}.log").read_text(encoding="utf-8").splitlines()
-            if not xmap.reduction_good(kind, prime, root, lines) or (kind == "check" and invariants not in lines):
-                found.append(f"{kind}-{cell}-p{prime}-r{root}.log: not the {kind} the record states")
+        if "RESULT header_high_weight_outside 0" not in high:
+            found.append(f"high-{cell}-qi.log: a high-weight part outside J + m I")
+    invariants = f"RESULT generators {quadrics} dim {dimension} mult {multiplicity} det nonzero 1"
+    header = f"RESULT header generators {quadrics} dim {dimension} mult {multiplicity}"
+    for kind, cell, prime, root in reductions():
+        name = f"{kind}-{cell}-p{prime}-r{root}"
+        if (HERE / f"{name}.sing").read_text(encoding="utf-8") != reduction_script(kind, cell, prime, root):
+            found.append(f"{name}.sing: differs from the regenerated script")
+        lines = (HERE / f"{name}.log").read_text(encoding="utf-8").splitlines()
+        found += log_problems(f"{name}.log", lines, "EXIT 0")
+        controls = [match for match in map(CONTROLS.match, lines) if match is not None]
+        values = [int(value) for value in controls[0].groups()] if len(controls) == 1 else []
+        if len(values) != 6 or 0 in (max(values[0:2]), max(values[2:4]), max(values[4:6])):
+            found.append(f"{name}.log: a control left no remainder")
+        if not reduction_good(kind, prime, root, lines) or (kind == "check" and not {invariants, header} <= set(lines)):
+            found.append(f"{name}.log: not the {kind} the record states")
+    for kind, _cell, prime, root in (item for item in reductions() if item[0] != "signflip" and item[1] == "wm"):
+        logs = [(HERE / f"{kind}-{cell}-p{prime}-r{root}.log").read_bytes() for cell in CELLS]
+        scripts = [(HERE / f"{kind}-{cell}-p{prime}-r{root}.sing").read_bytes() for cell in CELLS]
+        if logs[0] != logs[1] or scripts[0] == scripts[1]:
+            found.append(f"{kind} at {prime}, root {root}: the logs of the two cells differ or their scripts agree")
+    try:
+        transport_identity()
+    except RuntimeError as error:
+        found.append(f"transport identity: {error}")
     return found
+
+
+def self_test() -> int:
+    """Each control copies this directory to a temporary one, tampers one file and requires verify to report it."""
+    import hashlib
+    import shutil
+    import tempfile
+
+    global HERE
+    original, signs = HERE, header_signs
+
+    def rehash(directory: Path) -> None:
+        names = sorted(p.name for p in directory.iterdir() if p.is_file() and p.name != "sha256.txt")
+        (directory / "sha256.txt").write_text(
+            "".join(f"{hashlib.sha256((directory / n).read_bytes()).hexdigest()}  {n}\n" for n in names),
+            encoding="utf-8",
+        )
+
+    def edit(name: str, change: Any) -> Any:
+        def apply(directory: Path) -> None:
+            path = directory / name
+            path.write_text(change(path.read_text(encoding="utf-8")), encoding="utf-8")
+            rehash(directory)
+
+        return apply
+
+    def record_value(text: str) -> str:
+        record = json.loads(text)
+        record["values"]["lift_residual"] = ["999"]
+        return json.dumps(record, indent=1, sort_keys=True) + "\n"
+
+    def copy_script(directory: Path) -> None:
+        shutil.copy(directory / "check-wm-p32009-r10754.sing", directory / "check-wp-p32009-r10754.sing")
+        rehash(directory)
+
+    mutants: dict[str, Any] = {
+        "a repeated digest line": lambda directory: (directory / "sha256.txt").write_text(
+            "0" * 64 + "  README.md\n" + (directory / "sha256.txt").read_text(encoding="utf-8"), encoding="utf-8"
+        ),
+        "a subdirectory": lambda directory: (directory / "sub").mkdir(),
+        "a record value": edit("induced-wm.json", record_value),
+        "a replaced map log": edit("map-wm-qi.log", lambda _text: "? error\nTAMPERED\n"),
+        "the N- script in place of the N+ one": copy_script,
+        "a zeroed control": edit(
+            "check-wm-p32009-r10754.log",
+            lambda text: text.replace("RESULT control identity 144 143", "RESULT control identity 0 0"),
+        ),
+        "an error line in the high log": edit("high-wm-qi.log", lambda text: "? error\n" + text),
+    }
+    passed = 0
+    try:
+        with tempfile.TemporaryDirectory() as scratch:
+            for name, mutate in [("none", None), *mutants.items()]:
+                copy = Path(scratch) / "copy"
+                if copy.exists():
+                    shutil.rmtree(copy)
+                shutil.copytree(original, copy, ignore=shutil.ignore_patterns("__pycache__"))
+                HERE = copy
+                if mutate is not None:
+                    mutate(copy)
+                problems = verify()
+                base._require((problems == []) == (mutate is None), f"control {name}: verify reports {problems[:2]}")
+                passed += 1
+            flipped = signs()
+            globals()["header_signs"] = lambda: [-flipped[0], *flipped[1:]]
+            base._require(verify() != [], "control: a drifted sign vector passes")
+            passed += 1
+    finally:
+        HERE = original
+        globals()["header_signs"] = signs
+    print(f"self-test: {passed} controls passed")
+    return 0
 
 
 def run() -> int:
@@ -322,6 +491,8 @@ def main() -> None:
     arguments = sys.argv[1:]
     if arguments == ["--run"]:
         raise SystemExit(run())
+    if arguments == ["--self-test"]:
+        raise SystemExit(self_test())
     if arguments == ["--verify"]:
         found = verify()
         for line in found:
