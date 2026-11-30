@@ -88,6 +88,40 @@ only at s = r), so P_a and L_a map V into V. The restriction L_a|V equals P_a|V,
 (control 4: the mod-16 version has 14 violating flip points, in rows 9 to 15 at n = 4). The flip points split evenly: in every level the number of flips
 in the class r equals the number in the class 0 (result.json, `flips_in_class_r` and `flips_in_class_0`), so the residue statement is not vacuous.
 
+## Right multiplication (S4), proved for every n >= 3
+
+[`right_columns.py`](right_columns.py) checks this statement against `cd_core.cd_sign` for n = 3 to 8 and writes
+[right-columns.json](right-columns.json); `--check` recomputes it and compares bytes.
+
+**Operator form.** For a pure imaginary operand a, R_a = -C L_a C with C = diag(1, -1, ..., -1), the matrix of
+conjugation. This is Lemma 2 rewritten in matrix form: R_(e_q) e_x = s(x, q) e_(x XOR q) and -C L_(e_q) C e_x =
+-c(x) c(x XOR q) s(q, x) e_(x XOR q), with c(0) = 1 and c(x) = -1 otherwise. The factor -c(x) c(x XOR q) equals
+(-1)^t(q, x) in the three cases x = 0, x = q and the rest. So R_a and L_a share singular values and nullity, and
+ker R_a = C ker L_a (script: 0 failures at n = 1 to 8).
+
+**Columns.** For q > 0, Lemma 2 and the row lemma give the column x -> f(x, q) = f(q, x) + 1 + [x in {0, q}], that is
+c_q + 1 + u_q . x + 1_(G(q))(x) with G(q) = F(q) symdiff {0, q}. Applied to the recursion of S2:
+- 0 < p < D: G_(m+1)(p) = G_m(p) U (D + G_m(p)), because F_(m+1)(p) symdiff {0, p} is F_m(p) symdiff {0, p} on the lower half
+  and D + (F_m(p) symdiff {0, p}) on the upper half;
+- p = D: G_(m+1)(D) = {0, D} symdiff {0, D} = {};
+- p = D + p': G_(m+1)(D + p') = F_m(p') U (D + F_m(p')), since the symmetric differences with {0} and {D + p'} cancel;
+- the seed: G_3(p) = {0, p} symdiff {0, p} = {}, so every octonion right unit is a signed Pauli operator.
+
+A set of the form G U (D + G) has an indicator that ignores the top variable, so its F_2 degree on m + 1 variables is the
+degree of 1_G on m variables. Hence the column degree of q = D + p' at level m + 1 is the degree of 1_(F_m(p')) at level m,
+and a column of q < D keeps its degree from level m. Combined with the finite row degrees of S1 (each flip indicator of
+level m has degree m - 1, m = 3 to 7), the columns of level n have degree 1 for n + 4 of them and degree k for 2^k - 1 of
+them, k = 2 to n - 2 (script: n = 3 to 8; the count rests on S1 and so is finite).
+
+**Consequence.** A fixed right unit R_(e_q) is (-1)^(c_q + 1) X^q Z^(u_q) (I - 2 Pi_(G(q))), and its diagonal phase has the
+column degree. Degree at most 2 makes it a Clifford operator. Every sedenion right unit is Clifford (column degrees 1
+and 2), while every left unit of degree n - 1 = 3 is not; at n = 5 the 15 right units e_17 to e_31 reach degree 3. The
+statement "the non-Clifford phase starts at the sedenions" holds for left multiplication only, and the right-hand
+onset is one doubling later.
+
+Controls of `right_columns.py --self-test`, each rejected: F in place of G (15 of 15 sedenion columns differ), the
+recursion with G(D) = {0, D}, one flipped column sign (exactly one column differs), and R = -L without C.
+
 ## Controls (`--self-test`)
 
 Each must fail and does: one flipped sign of A_5 (31 of 32 rows reproduced, 1 differs from the closest affine function); a seed with u_3(1) changed
@@ -119,6 +153,8 @@ a formula of Ren and Zhao may imply them; the comparison is open because their t
 ## Commands
 
 ```
+"$PYTHON" -B -W error docs/evidence/cd-sign-pauli-structure/right_columns.py --self-test
+"$PYTHON" -B -W error docs/evidence/cd-sign-pauli-structure/right_columns.py --check
 "$PYTHON" -B -W error docs/evidence/cd-sign-pauli-structure/cd_sign_pauli_structure.py --self-test
 "$PYTHON" -B -W error docs/evidence/cd-sign-pauli-structure/cd_sign_pauli_structure.py --write
 "$PYTHON" -B -W error docs/evidence/cd-sign-pauli-structure/cd_sign_pauli_structure.py --check

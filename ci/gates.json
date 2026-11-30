@@ -5215,6 +5215,24 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-sign-pauli-structure/right_columns.py --check",
+      "name": "core-cd-sign-right-columns",
+      "seconds": 10.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-sign-pauli-structure/right-columns.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-sign-pauli-structure/right_columns.py --self-test && \"$PYTHON\" -B -W error -O docs/evidence/cd-sign-pauli-structure/right_columns.py --self-test",
+      "name": "core-cd-sign-right-columns-self-test",
+      "seconds": 10.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_null_slice_covariance_blocks.py --check docs/evidence/a5-null-slice-covariance/result.json",
       "name": "core-a5-null-slice-covariance",
       "seconds": 400.0,
