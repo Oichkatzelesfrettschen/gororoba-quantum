@@ -17324,6 +17324,145 @@
         "qi-pathion-null-phase-scan-tuna-17-2026-11-21t1650-batch-28"
       ],
       "related_claims": []
+    },
+    {
+      "id": "a5-kernel-stabilizer-mixtures",
+      "statement": "All nine named real representatives admit explicit stabilizer mixtures for the normalized right-kernel projector. Eight admit orthonormal stabilizer bases. B9 has diagonal 2/3 and a nonorthogonal positive frame. Six W8 eigenspaces equal the checked rank-four annihilators.",
+      "domain": "algebra",
+      "evidence_class": "exact finite certificate",
+      "status": "established",
+      "boundary": "Finite representatives in the fixed encoding. Orbit-wide invariance and coherent measurement costs remain open.",
+      "evidence": [
+        {
+          "path": "docs/evidence/annihilator-geometry/kernel-probes.json",
+          "sha256": "da33662c0acc061705eaeb9f130decee83decd3f59bf001ff6c9701bd8a914ca"
+        }
+      ],
+      "documents": [
+        "docs/design/annihilator-geometry-program.md"
+      ],
+      "gates": {
+        "core-a5-kernel-probe-certificate": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "The little-endian basis and signed XOR law of cd_core."
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "a5-weighted-contact-probes",
+      "statement": "Two weighted four-qubit LCU witnesses give quadratic fixed-input survival. Correction yields quartic survival on E8-bar to VB with product-state preparation and quadratic survival on W8 to N-minus.",
+      "domain": "implementation",
+      "evidence_class": "circuit-conformance check",
+      "status": "established",
+      "boundary": "Two specific cosets and normalized selector-zero probabilities. Physical order and visibility require a calibrated acquisition.",
+      "evidence": [
+        {
+          "path": "docs/evidence/annihilator-geometry/kernel-probes.json",
+          "sha256": "da33662c0acc061705eaeb9f130decee83decd3f59bf001ff6c9701bd8a914ca"
+        }
+      ],
+      "documents": [
+        "docs/design/annihilator-geometry-program.md"
+      ],
+      "gates": {
+        "core-a5-kernel-probe-certificate": "replay",
+        "core-coherent-algebra-operators": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "The little-endian basis and signed XOR law of cd_core."
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "cd-coherent-sign-and-associator",
+      "statement": "The table-free two-register sign oracle restores the tested labels through A6. Four queries reproduce the relative associator phase through A3.",
+      "domain": "implementation",
+      "evidence_class": "circuit-conformance check",
+      "status": "established",
+      "boundary": "Ideal circuit action in the tested dimensions. Fixed-row and joint phase degree differ. Advantage and silicon performance remain open.",
+      "evidence": [
+        {
+          "path": "docs/evidence/annihilator-geometry/kernel-probes.json",
+          "sha256": "da33662c0acc061705eaeb9f130decee83decd3f59bf001ff6c9701bd8a914ca"
+        }
+      ],
+      "documents": [
+        "docs/design/annihilator-geometry-program.md"
+      ],
+      "gates": {
+        "core-a5-kernel-probe-certificate": "replay",
+        "core-coherent-algebra-operators": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "The little-endian basis and signed XOR law of cd_core."
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "a5-ordered-kernel-trace",
+      "statement": "For complex pairs (1,26),(3,26),(1,3), ranks are 12,12,16 and the ordered trace is (5+5i)/2. Eight two-data-qubit blocks give a three-qubit reflection quadrature of +5/8 and its reverse -5/8.",
+      "domain": "implementation",
+      "evidence_class": "circuit-conformance check",
+      "status": "established",
+      "boundary": "Exact trace and ideal uniform-input measurement. Reversal alone does not establish an A5-exclusive phase or device visibility.",
+      "evidence": [
+        {
+          "path": "docs/evidence/annihilator-geometry/kernel-probes.json",
+          "sha256": "da33662c0acc061705eaeb9f130decee83decd3f59bf001ff6c9701bd8a914ca"
+        }
+      ],
+      "documents": [
+        "docs/design/annihilator-geometry-program.md"
+      ],
+      "gates": {
+        "core-a5-kernel-probe-certificate": "replay",
+        "core-coherent-algebra-operators": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "The little-endian basis and signed XOR law of cd_core."
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "a5-kernel-map-diagonal-fusion",
+      "statement": "The fused real template preserves the tested orientations and controls. Each of the six minus-arm compilations uses fewer routed CZ gates.",
+      "domain": "implementation",
+      "evidence_class": "circuit-conformance check",
+      "status": "established",
+      "boundary": "Qiskit 2.6.2, retained seed and induced Kingston graph. Counts exclude timing, acquisition and DD.",
+      "evidence": [
+        {
+          "path": "docs/evidence/annihilator-geometry/routing.json",
+          "sha256": "5855a09a4e1910ad44ecf57df0dea6f395e01cc2dc1d2f35b09243735af15252"
+        }
+      ],
+      "documents": [
+        "docs/design/annihilator-geometry-program.md"
+      ],
+      "gates": {
+        "core-coherent-algebra-routing": "replay",
+        "core-coherent-algebra-operators": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "The little-endian basis and signed XOR law of cd_core."
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
     }
   ]
 }
