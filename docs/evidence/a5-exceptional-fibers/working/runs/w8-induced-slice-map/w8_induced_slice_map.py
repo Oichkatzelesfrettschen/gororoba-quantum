@@ -414,85 +414,100 @@ def verify() -> list[str]:
     return found
 
 
-def self_test() -> int:
-    """Each control copies this directory to a temporary one, tampers one file and requires verify to report it."""
+def _rehash(directory: Path) -> None:
     import hashlib
+
+    names = sorted(p.name for p in directory.iterdir() if p.is_file() and p.name != "sha256.txt")
+    (directory / "sha256.txt").write_text(
+        "".join(f"{hashlib.sha256((directory / n).read_bytes()).hexdigest()}  {n}\n" for n in names),
+        encoding="utf-8",
+    )
+
+
+def _edit(directory: Path, name: str, change: Any) -> None:
+    path = directory / name
+    path.write_text(change(path.read_text(encoding="utf-8")), encoding="utf-8")
+    _rehash(directory)
+
+
+def _record_value(text: str) -> str:
+    record = json.loads(text)
+    record["values"]["lift_residual"] = ["999"]
+    return json.dumps(record, indent=1, sort_keys=True) + "\n"
+
+
+def _mutate(name: str, directory: Path) -> None:
+    import shutil
+
+    if name == "a __pycache__ directory":
+        (directory / "__pycache__").mkdir()
+    elif name == "a repeated digest line":
+        text = (directory / "sha256.txt").read_text(encoding="utf-8")
+        (directory / "sha256.txt").write_text("0" * 64 + "  README.md\n" + text, encoding="utf-8")
+    elif name == "a subdirectory":
+        (directory / "sub").mkdir()
+    elif name == "a record value":
+        _edit(directory, "induced-wm.json", _record_value)
+    elif name == "a replaced map log":
+        _edit(directory, "map-wm-qi.log", lambda _text: "? error\nTAMPERED\n")
+    elif name == "the N- script in place of the N+ one":
+        shutil.copy(directory / "check-wm-p32009-r10754.sing", directory / "check-wp-p32009-r10754.sing")
+        _rehash(directory)
+    elif name == "a zeroed control":
+        _edit(
+            directory,
+            "check-wm-p32009-r10754.log",
+            lambda text: text.replace("RESULT control identity 144 143", "RESULT control identity 0 0"),
+        )
+    elif name == "an error line in the high log":
+        _edit(directory, "high-wm-qi.log", lambda text: "? error\n" + text)
+    elif name == "a drifted sign vector":
+        flipped = header_signs()
+        globals()["header_signs"] = lambda: [-flipped[0], *flipped[1:]]
+    else:
+        base._require(name == "none", f"unknown control {name}")
+
+
+SELF_TEST_CASES: tuple[tuple[str, bool], ...] = (
+    ("none", True),
+    ("a __pycache__ directory", True),
+    ("a repeated digest line", False),
+    ("a subdirectory", False),
+    ("a record value", False),
+    ("a replaced map log", False),
+    ("the N- script in place of the N+ one", False),
+    ("a zeroed control", False),
+    ("an error line in the high log", False),
+    ("a drifted sign vector", False),
+)
+"""Each control: its name and whether verify must pass on the copy it builds."""
+
+
+def self_test_case(item: tuple[str, bool, str]) -> bool:
+    """One control in its own worker: copy the retained directory to a fresh temporary one, apply the named change and
+    return whether verify passes there as the control requires. HERE and header_signs are rebound only in the worker."""
     import shutil
     import tempfile
 
     global HERE
-    original, signs = HERE, header_signs
+    name, clean, source = item
+    with tempfile.TemporaryDirectory() as scratch:
+        copy = Path(scratch) / "copy"
+        shutil.copytree(source, copy, ignore=shutil.ignore_patterns("__pycache__"))
+        HERE = copy
+        _mutate(name, copy)
+        return (verify() == []) == clean
 
-    def rehash(directory: Path) -> None:
-        names = sorted(p.name for p in directory.iterdir() if p.is_file() and p.name != "sha256.txt")
-        (directory / "sha256.txt").write_text(
-            "".join(f"{hashlib.sha256((directory / n).read_bytes()).hexdigest()}  {n}\n" for n in names),
-            encoding="utf-8",
-        )
 
-    def edit(name: str, change: Any) -> Any:
-        def apply(directory: Path) -> None:
-            path = directory / name
-            path.write_text(change(path.read_text(encoding="utf-8")), encoding="utf-8")
-            rehash(directory)
+def self_test() -> int:
+    """Runs every control of SELF_TEST_CASES through parallel.ordered_map and requires each to behave as named."""
+    import weight_slice_fiber_relations as ws
 
-        return apply
-
-    def record_value(text: str) -> str:
-        record = json.loads(text)
-        record["values"]["lift_residual"] = ["999"]
-        return json.dumps(record, indent=1, sort_keys=True) + "\n"
-
-    def copy_script(directory: Path) -> None:
-        shutil.copy(directory / "check-wm-p32009-r10754.sing", directory / "check-wp-p32009-r10754.sing")
-        rehash(directory)
-
-    passing: dict[str, Any] = {"a __pycache__ directory": lambda directory: (directory / "__pycache__").mkdir()}
-    mutants: dict[str, Any] = {
-        "a repeated digest line": lambda directory: (directory / "sha256.txt").write_text(
-            "0" * 64 + "  README.md\n" + (directory / "sha256.txt").read_text(encoding="utf-8"), encoding="utf-8"
-        ),
-        "a subdirectory": lambda directory: (directory / "sub").mkdir(),
-        "a record value": edit("induced-wm.json", record_value),
-        "a replaced map log": edit("map-wm-qi.log", lambda _text: "? error\nTAMPERED\n"),
-        "the N- script in place of the N+ one": copy_script,
-        "a zeroed control": edit(
-            "check-wm-p32009-r10754.log",
-            lambda text: text.replace("RESULT control identity 144 143", "RESULT control identity 0 0"),
-        ),
-        "an error line in the high log": edit("high-wm-qi.log", lambda text: "? error\n" + text),
-    }
-    passed = 0
-    try:
-        with tempfile.TemporaryDirectory() as scratch:
-
-            def fresh() -> Path:
-                copy = Path(scratch) / "copy"
-                if copy.exists():
-                    shutil.rmtree(copy)
-                shutil.copytree(original, copy, ignore=shutil.ignore_patterns("__pycache__"))
-                return copy
-
-            cases = [("none", None, True)]
-            cases += [(name, mutate, True) for name, mutate in passing.items()]
-            cases += [(name, mutate, False) for name, mutate in mutants.items()]
-            for name, mutate, clean in cases:
-                HERE = fresh()
-                if mutate is not None:
-                    mutate(HERE)
-                problems = verify()
-                base._require((problems == []) == clean, f"control {name}: verify reports {problems[:2]}")
-                passed += 1
-            HERE = fresh()
-            flipped = signs()
-            globals()["header_signs"] = lambda: [-flipped[0], *flipped[1:]]
-            problems = verify()
-            base._require(problems != [], "control: a drifted sign vector passes on a clean copy")
-            passed += 1
-    finally:
-        HERE = original
-        globals()["header_signs"] = signs
-    print(f"self-test: {passed} controls passed")
+    items = [(name, clean, str(HERE)) for name, clean in SELF_TEST_CASES]
+    results = ws.parallel.ordered_map(self_test_case, items, min_items=2)
+    failed = [name for (name, _clean, _source), good in zip(items, results, strict=True) if not good]
+    base._require(failed == [], f"controls that did not behave as named: {failed}")
+    print(f"self-test: {len(items)} controls passed")
     return 0
 
 

@@ -102,8 +102,9 @@ build host before the sign-flip reductions were added (48.8 s with them), 148 Mi
 it regenerates every script and compares bytes, collects each record again from its logs, reads every log for error
 lines, its end marker and nonzero controls, rejects a repeated or missing digest line and a subdirectory, checks the
 transport identity and the cross-cell log agreement, and is the on-demand gate
-`core-a5-w8-induced-slice-map-records`. `--self-test` (gate `core-a5-w8-induced-slice-map-self-test`, about 38 s)
-copies the directory to a temporary one and requires nine tampered copies to fail. Seven of them are the red-team's
+`core-a5-w8-induced-slice-map-records`. `--self-test` (gate `core-a5-w8-induced-slice-map-self-test`) runs ten
+controls through `parallel.ordered_map`, each on its own temporary copy: two must pass and eight tampered copies must
+fail. Seven of them are the red-team's
 mutants, which the first `--verify` passed. `tests/test_a5_w8_induced_slice_map.py` tests the W8-specific parts on constructed inputs.
 
 | File | Content |

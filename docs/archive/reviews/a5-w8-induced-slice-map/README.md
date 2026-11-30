@@ -43,3 +43,9 @@ The Advisor reviewed last, after both red-team rounds, together with pull reques
 | Stale run time, reduction count and weight sentence | fixed in the README, the run script comment and ledger row A5-724 |
 | No bounded tests of the new verify helpers or the sign-flip kind | fixed: nine new test cases |
 | Checks ran on the owner's build host | the owner chose the compute workstation; every later run, and the final checks of both heads, ran there |
+
+## Hosted Codex round (head 91319fe6c)
+
+| Finding | Outcome |
+|---|---|
+| P1: `--self-test` ran its independent controls in a serial loop, against the `parallel.py` rule | fixed: each control is a picklable item that copies the directory to its own temporary one in a worker, rebinds `HERE` there and runs `verify`; `parallel.ordered_map` maps the ten items |
