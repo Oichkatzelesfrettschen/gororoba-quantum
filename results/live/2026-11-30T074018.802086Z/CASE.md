@@ -121,7 +121,8 @@ Submitted through `approved_run.sh` from commit d44fc34fc, in the order 1, 2, 4,
 11 s before the rest were sent; the six jobs together spent 68 s (370 s remaining before, 302 s after). Every binding dry
 run passed both checks. All six submitted runs carry archive 8b96eaa6ccdc, and `precheck.py` on them
 (`precheck-submitted.json`) reproduces the re-planned schedules (15,101 / 15,101 / 59,028 pulses). `readout.py` computes
-the rules below into `readout.json`; no replica is void.
+the rules below into `readout.json`; no replica is void. The readout was corrected after review (both readings of
+rule 1, predictions on undecided rules not scored, the exploratory paired differences); the numbers are unchanged.
 
 | Job | Options | Run | c(e_1 + e_3) [95% interval] | Pair-B N_C_hat (+i), pooled |
 |---|---|---|---|---|
@@ -133,19 +134,29 @@ the rules below into `readout.json`; no replica is void.
 | 6 | `--dd XX` (repeat) | 2026-11-30T191603.857846Z | 0.0199 [0.0031, 0.0367] | 11.83 |
 
 - **Rule 0** holds for every job: each run's per-qubit cz partner order equals job 1's on every PUB.
-- **Rule 1** fails for job 1 alone: its pair-B visibility is 3.0 standard errors of the replica mean (the rule asks
-  for 4). Jobs 2 to 6 resolve every pair (5.1 to 11.5). Job 1 enters no comparison.
-- **Rule 2** fails narrowly: job 2's c(e_1 + e_3) is 0.0182 against a bar of 2 standard errors, 0.0209. Rules 3 and
-  4 are therefore reported, not decided.
+- **Rule 1** names a "pooled standard error" without a formula, and the two readings differ.
+  - Over the replica scatter of c_C + c_R, job 1 fails on pair B (3.0 standard errors; the rule asks for 4) and enters no
+    comparison, while jobs 2 to 6 resolve every pair (5.1 to 11.5).
+  - Over pooled shots, the reading PR 1088's case applied (its baseline counted as resolved with a pair-B replica
+    interval of [-29.8, 26.0]), shot noise bounds the standard error of c_C + c_R by 0.0078 at 16,384 shots and 8
+    replicas, and every job resolves (job 1's pooled pair-B visibility is 0.20).
+- **Rule 2** fails narrowly: job 2's c(e_1 + e_3) is 0.0182 against a bar of 2 replica standard errors, 0.0209. Rules 3
+  and 4 are therefore reported, not decided.
 - **Rule 3 (reported):** job 4 minus job 2 is -0.0004 [-0.0111, 0.0103]; measurement twirling at the fixed
   decoupling schedule leaves c(e_1 + e_3) where it was. Drift D (job 6 minus job 2) is 0.0017 [-0.0075, 0.0109].
 - **Rule 4 (reported):** job 3 lies within 2 standard errors of 0, and job 5 minus job 3 is -0.0029 [-0.0139,
-  0.0080]. The offset goes with gate twirling or the denser decoupling it brings, which this case cannot separate.
-- **Rule 5** is not decided, since job 1 failed rule 1. Its point estimates move as on PR 1088 (10.37 to 11.63).
+  0.0080].
+- **Rule 5** is undecided under the replica reading of rule 1 and holds under the pooled-shot reading: job 2's pair-B
+  N_C_hat (11.63) lies closer to 12 than job 1's (10.37).
 
-Every prediction held: rule 3 fails (as reported), jobs 3 and 5 lie within 2 standard errors of 0 and their difference
-contains 0, job 2 lies closer to 12 than job 1, and D contains 0. The decided content is narrower than the predictions:
-with rule 2 missed, the case decides nothing about the offset's mechanism. The reported pattern points away from the
-measurement channel: on the same replicas, at the same schedule, a measurement-only twirl moved c(e_1 + e_3) by
--0.0004 while a gate twirl moved it by about -0.015. Job 6 alone places the decoupling arm's offset above 0 (interval
-0.0031 to 0.0367); pooling jobs 2 and 6 is not a preregistered reading.
+Exploratory, not preregistered (paired by replica index, `readout.json` "exploratory"): gate twirling moves
+c(e_1 + e_3) by -0.0146 [-0.0420, 0.0127] against job 2 and by -0.0164 [-0.0361, 0.0033] against job 6, and full
+twirling by -0.0176 [-0.0370, 0.0018] against job 2. Each interval contains 0, so this case does not establish that gate
+twirling removes the offset either; it shows a point estimate near -0.015 for the gate arms and near 0 for the
+measurement arm.
+
+Predictions: the drift prediction (D contains 0) holds. The predictions on rules 3 and 4 are not scored, since those
+rules are reported, not decided. The rule 5 prediction is not scored under the replica reading of rule 1 and holds under
+the pooled-shot reading. The reported pattern points away from the measurement channel at a fixed schedule: there the
+paired change is -0.0004 with an interval about 0.011 wide. Job 6 alone places the decoupling arm's offset above 0
+(interval 0.0031 to 0.0367); pooling jobs 2 and 6 is not a preregistered reading.

@@ -82,6 +82,7 @@ def main() -> int:
         good[job], void[job] = contrasts(stamp)
         rows = list(good[job].values())
         c3 = [r["e1pe3"] for r in rows]
+        vis_pooled = {}
         res = {}
         for name, (c, r) in {
             "A": ("e1pie3", "e1pe3"),
@@ -90,6 +91,7 @@ def main() -> int:
         }.items():
             vis = [x[c] + x[r] for x in rows]
             res[name] = rec.r6(statistics.fmean(vis) / se(vis))
+            vis_pooled[name] = rec.r6(statistics.fmean(vis))
         pc = statistics.fmean(r["e1pie26"] for r in rows)
         pr = statistics.fmean(r["e1pe26"] for r in rows)
         same = [o == r for o, r in zip(partners(stamp), order0, strict=True)]
@@ -101,6 +103,7 @@ def main() -> int:
             "c_e1pe3": rec.interval(c3),
             "c_e1pe3_se": rec.r6(se(c3)),
             "resolution_mean_over_se": res,
+            "visibility_pooled": vis_pooled,
             "n_c_hat_pair_b_plus_pooled": rec.r6(16 * pc / (pc + pr)),
             "cz_partner_order_equals_job1": all(same),
         }
@@ -153,11 +156,31 @@ def main() -> int:
         < abs(j["1"]["n_c_hat_pair_b_plus_pooled"] - 12),
         "decided": {"1", "2"} <= usable,
     }
+    # Rule 1 names a "pooled standard error" without a formula. The reading above takes the replica scatter of
+    # c_C + c_R. PR 1088's case read it over pooled shots: a contrast of +-1 outcomes over n = shots x replicas has
+    # standard error at most sqrt(2 / n), so c_C + c_R has at most twice that.
+    shots = json.loads((rec.LIVE / JOBS["1"] / "record.json").read_text(encoding="utf-8"))["shots"]
+    shot_se = {k: 2 * math.sqrt(2 / (shots * j[k]["replicas_used"])) for k in j}
+    shot_resolved = {k: all(v > 4 * shot_se[k] for v in j[k]["visibility_pooled"].values()) for k in j}
+    r["1_resolution_shot_noise_reading"] = {
+        "standard_error_bound": {k: rec.r6(v) for k, v in shot_se.items()},
+        "resolved": shot_resolved,
+        "rule_5_under_this_reading": r["5_replication"]["job2_closer_to_12"] if shot_resolved["1"] else None,
+    }
+    out["exploratory"] = {
+        "note": "not preregistered; paired by replica index",
+        "job3_minus_job2": paired(good["2"], good["3"], "e1pe3"),
+        "job3_minus_job6": paired(good["6"], good["3"], "e1pe3"),
+        "job5_minus_job2": paired(good["2"], good["5"], "e1pe3"),
+    }
+    # A prediction on a rule the case did not decide is not scored (None); its reported reading stays above.
     out["predictions"] = {
-        "rule_3_fails": verdict == "measurement twirling does not remove the offset",
-        "jobs_3_and_5_within_2se": near3 and abs(j["5"]["c_e1pe3"]["mean"]) <= 2 * j["5"]["c_e1pe3_se"],
-        "job5_minus_job3_contains_0": not excludes_zero(d53),
-        "rule_5_holds": r["5_replication"]["job2_closer_to_12"],
+        "rule_3_fails": (verdict == "measurement twirling does not remove the offset") if decided else None,
+        "jobs_3_and_5_within_2se": (near3 and abs(j["5"]["c_e1pe3"]["mean"]) <= 2 * j["5"]["c_e1pe3_se"])
+        if r["4_dense_schedule"]["decided"]
+        else None,
+        "job5_minus_job3_contains_0": (not excludes_zero(d53)) if r["4_dense_schedule"]["decided"] else None,
+        "rule_5_holds": r["5_replication"]["job2_closer_to_12"] if r["5_replication"]["decided"] else None,
         "drift_contains_0": not excludes_zero(drift),
     }
     (HERE / "readout.json").write_text(json.dumps(out, indent=1, sort_keys=True) + "\n", encoding="utf-8")
