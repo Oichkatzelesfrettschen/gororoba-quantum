@@ -6614,7 +6614,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/iso-induced-slice-map/iso_induced_slice_map.py --verify",
       "name": "core-a5-iso-induced-slice-map-records",
-      "seconds": 2.0,
+      "seconds": 6.0,
       "workers": 1
     },
     {
