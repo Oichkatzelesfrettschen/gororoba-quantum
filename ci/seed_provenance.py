@@ -12,7 +12,8 @@ integer literal in a seed position:
 - the first argument of a generator constructor or seeding call
   (``default_rng``, ``seed``, ``Random``, ``RandomState``, ``SeedSequence``,
   ``PCG64``, ``MT19937``, ``Philox``, ``SFC64``);
-- the ``default`` of an argparse option whose flag carries ``seed``.
+- the ``default`` of an argparse option whose flag carries ``seed``;
+- each value of a seeds-named ``range(...)`` with constant arguments.
 
 Each literal is keyed by (file, seed name, value). ci/reproduction_seeds.json
 lists the keys that reproduce retained records, approved plans and known
@@ -186,6 +187,11 @@ def literals(tree: ast.AST) -> Iterator[tuple[str, int]]:
                     for element in node.value.elts:
                         if (value := integer(element)) is not None:
                             yield name, value
+                elif seeds_name(name) and isinstance(node.value, ast.Call) and call_name(node.value) == "range":
+                    # A range of seeds generates values that no draw index names; each one is accounted as a literal.
+                    bounds = [integer(argument) for argument in node.value.args]
+                    if bounds and all(bound is not None for bound in bounds):
+                        yield from ((name, value) for value in range(*(b for b in bounds if b is not None)))
 
 
 def shard_of(relative: str) -> int:

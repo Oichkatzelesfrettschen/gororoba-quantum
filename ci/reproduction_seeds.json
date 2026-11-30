@@ -964,6 +964,102 @@
   },
   {
    "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 0,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 1,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 2,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 3,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 4,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 5,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 6,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 7,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 8,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 9,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 10,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 11,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 12,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 13,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 14,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 15,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
    "name": "default_rng",
    "value": 20261023,
    "count": 1
@@ -1044,6 +1140,102 @@
    "path": "scripts/qi_zero_divisor_cases.py",
    "name": "BOOTSTRAP_SEED",
    "value": 20261016,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 0,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 1,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 2,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 3,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 4,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 5,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 6,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 7,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 8,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 9,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 10,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 11,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 12,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 13,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 14,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 15,
    "count": 1
   },
   {
