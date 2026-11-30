@@ -320,7 +320,11 @@ def build_result() -> dict[str, Any]:
         }
     return {
         "t1_gram_form": t1,
-        "t2_rank": {"symmetric_dimension": SYMMETRIC, "rank": phi_rank(DIMENSION), "mutant_rank": phi_rank(DIMENSION, True)},
+        "t2_rank": {
+            "symmetric_dimension": SYMMETRIC,
+            "rank": phi_rank(DIMENSION),
+            "mutant_rank": phi_rank(DIMENSION, True),
+        },
         "t3_identity_image": identity_image(DIMENSION),
         "t4_lower_dimensions": {
             str(dim): {"symmetric_dimension": (dim - 1) * dim // 2, "rank": phi_rank(dim)} for dim in LOWER_DIMENSIONS
@@ -369,8 +373,16 @@ def self_test() -> None:
         "unit Gram trace 2 + 30 t^2 against Tr(L L)",
     )
     control(trace(compose(u, v)) == {}, trace(compose(u, transpose(u))) == {}, "M2 zero against Tr(L L^T)")
-    q1 = predicted_gram_form("q1")
-    control(q1 != predicted_gram_form("q1", square=False), q1 == predicted_gram_form("q1"), "Q^2 against Q")
+    control(
+        predicted_gram_form("scalar:2")[(1, 1)] == 2 + 30 * 4,
+        predicted_gram_form("scalar:2", square=False)[(1, 1)] == 2 + 30 * 4,
+        "Gram coefficient 2 + 30 t^2 at t = 2 against Q in place of Q^2",
+    )
+    control(
+        predicted_gram_form("scalar:1")[(1, 1)] == 32,
+        predicted_gram_form("scalar:1", with_b=False)[(1, 1)] == 32,
+        "Gram coefficient 32 at A_5 against the form without 2 B",
+    )
     separated = separation([{0: Fraction(1)}, {2: Fraction(1), 0: Fraction(1)}])
     joined = separation([{1: Fraction(1)}, {2: Fraction(1), 1: Fraction(-1)}])
     control(separated["separates"], joined["separates"], "separation against a common root t = 0")
