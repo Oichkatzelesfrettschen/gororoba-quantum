@@ -24,7 +24,7 @@ def _require(condition: object, message: str) -> None:
         (False, False, (False, False)),
     ],
 )
-def test_flag_policy_and_targets(flag: object, policy: object, targets: tuple[bool, bool]) -> None:
+def test_flag_policy_and_targets(flag: bool | str | None, policy: bool | str, targets: tuple[bool, bool]) -> None:
     _require(live_run.twirl_policy(flag) == policy, f"{flag!r} records {live_run.twirl_policy(flag)!r}")
     _require(live_run.twirl_targets(flag) == targets, f"{flag!r} twirls {live_run.twirl_targets(flag)}")
     _require(live_run.twirl_targets(policy) == targets, f"policy {policy!r} twirls {live_run.twirl_targets(policy)}")
