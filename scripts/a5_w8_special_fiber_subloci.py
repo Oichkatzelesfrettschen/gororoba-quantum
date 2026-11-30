@@ -69,6 +69,7 @@ W8_12H_SHA256SUMS = W8_12H_DIR / "SHA256SUMS"
 DIMENSION = 32
 GENERATORS = 24
 FIXED_NORMALIZATION_C = Fraction(10)
+FIXED_GRID_NORMALIZATION_C = Fraction(20)
 
 W8_CELLS: tuple[tuple[str, int, int], ...] = (
     ("N-", 0, 0),
@@ -221,6 +222,24 @@ EXPECTED_FIXED_P1: dict[str, str] = {
     "-2": "1/10",
     "-3": "2/5",
 }
+EXPECTED_FIXED_C20_P0: dict[str, str] = {
+    "0": "1/20",
+    "1/2": "1/80",
+    "1": "0",
+    "-1": "1/5",
+    "2": "1/20",
+    "-2": "9/20",
+    "-3": "4/5",
+}
+EXPECTED_FIXED_C20_P1: dict[str, str] = {
+    "0": "1/20",
+    "1/2": "9/80",
+    "1": "1/5",
+    "-1": "0",
+    "2": "9/20",
+    "-2": "1/20",
+    "-3": "1/5",
+}
 EXPECTED_COIMAGE_OVERLAP_P0: dict[str, str] = {
     "0": "1/2",
     "1/2": "1/10",
@@ -270,15 +289,16 @@ def cell_tag(orbit: str) -> str:
     return "Nm" if orbit == "N-" else "Np"
 
 
-def extract_rloc_prefix(orbit: str, characteristic: int, root: int) -> str:
+def extract_rloc_prefix(orbit: str, characteristic: int, root: int, sing_text: str | None = None) -> str:
     """Extract the retained w8-12h Singular script through rloc unit removal, skipping the 300-product syzygy."""
     tag = cell_tag(orbit)
     file_root = root if characteristic != 0 else 10754
     sing_path = W8_12H_DIR / f"w8-{tag}-{file_root}.sing"
+    source_text = sing_text if sing_text is not None else sing_path.read_text(encoding="utf-8")
     out_lines: list[str] = []
     skip_products = False
     found_ow = False
-    for line in sing_path.read_text(encoding="utf-8").splitlines():
+    for line in source_text.splitlines():
         if line.startswith("ring r=") and characteristic == 0:
             out_lines.append(
                 "ring r=(0,i),(s1,s2,s3,s4,s5,s6,s7,s8,s9),wp(1,1,3,2,2,1,4,4,3); minpoly=i^2+1; option(redSB);"
@@ -302,13 +322,20 @@ def extract_rloc_prefix(orbit: str, characteristic: int, root: int) -> str:
     return "\n".join(out_lines) + "\n"
 
 
-def k_ideal_polynomials(orbit: str, characteristic: int, root: int) -> str:
+def k_ideal_polynomials(
+    orbit: str,
+    characteristic: int,
+    root: int,
+    out_text: str | None = None,
+    expected_count: int = 144,
+) -> str:
     """Build the 144 quadrics of K from the retained REL lines of w8-12h (lifted to Q(i) when characteristic == 0)."""
     tag = cell_tag(orbit)
     file_root = root if characteristic != 0 else 10754
     out_path = W8_12H_DIR / f"w8-{tag}-{file_root}.out"
+    source_text = out_text if out_text is not None else out_path.read_text(encoding="utf-8")
     polynomials: list[str] = []
-    for line in out_path.read_text(encoding="utf-8").splitlines():
+    for line in source_text.splitlines():
         if line.startswith("REL "):
             terms: list[str] = []
             for token in line.split()[1:]:
@@ -323,7 +350,10 @@ def k_ideal_polynomials(orbit: str, characteristic: int, root: int) -> str:
                     coeff = coeff_text
                 terms.append(f"({coeff})*y({first})*y({second})")
             polynomials.append("+".join(terms))
-    require(len(polynomials) == 144, f"expected 144 REL lines in {out_path.name}, found {len(polynomials)}")
+    require(
+        len(polynomials) == expected_count,
+        f"expected {expected_count} REL lines in {out_path.name}, found {len(polynomials)}",
+    )
     return ",\n".join(polynomials)
 
 
@@ -675,13 +705,19 @@ def mutation_h03_item(job: tuple[str, Fraction]) -> dict[str, Any]:
 
     fixed_p0 = norm_prep0 / FIXED_NORMALIZATION_C
     fixed_p1 = norm_prep1 / FIXED_NORMALIZATION_C
+    fixed_c20_p0 = norm_prep0 / FIXED_GRID_NORMALIZATION_C
+    fixed_c20_p1 = norm_prep1 / FIXED_GRID_NORMALIZATION_C
     coim_p0 = norm_prep0 / frob_sq
     coim_p1 = norm_prep1 / frob_sq
 
-    # Recovery of t and p_leg(t) from fixed-normalization pair (P_0(t), P_1(t)) using reference P_0(0) = 1/10.
+    # Recovery of t and p_leg(t) from fixed-normalization pair (P_0(t), P_1(t)) using reference P_0(0) = 1/10
+    # (and identically from (P_(0,20)(t), P_(1,20)(t)) using reference P_(0,20)(0) = 1/20).
     p0_at_zero = Fraction(1, 10)
     recovered_t = (fixed_p1 - fixed_p0) / (4 * p0_at_zero)
     recovered_leg = (fixed_p0 + fixed_p1 - 2 * p0_at_zero) / (fixed_p0 + fixed_p1)
+    p0_c20_at_zero = Fraction(1, 20)
+    recovered_t_c20 = (fixed_c20_p1 - fixed_c20_p0) / (4 * p0_c20_at_zero)
+    recovered_leg_c20 = (fixed_c20_p0 + fixed_c20_p1 - 2 * p0_c20_at_zero) / (fixed_c20_p0 + fixed_c20_p1)
 
     return {
         "t": str(t),
@@ -697,11 +733,87 @@ def mutation_h03_item(job: tuple[str, Fraction]) -> dict[str, Any]:
         "prep1_norm_squared": str(norm_prep1),
         "fixed_c_p0": str(fixed_p0),
         "fixed_c_p1": str(fixed_p1),
+        "fixed_c20_p0": str(fixed_c20_p0),
+        "fixed_c20_p1": str(fixed_c20_p1),
         "coimage_overlap_p0": str(coim_p0),
         "coimage_overlap_p1": str(coim_p1),
         "recovered_t_from_fixed_pair": str(recovered_t),
         "recovered_leg_from_fixed_pair": str(recovered_leg),
+        "recovered_t_from_fixed_c20_pair": str(recovered_t_c20),
+        "recovered_leg_from_fixed_c20_pair": str(recovered_leg_c20),
     }
+
+
+def assemble_minimal_mutation_section(mutation_rows: list[dict[str, Any]]) -> dict[str, Any]:
+    by_t = {row["t"]: row for row in mutation_rows}
+    campaign_ts = ("0", "1/2", "1", "-1", "2", "-2")
+    return {
+        "fixed_normalization_c": str(FIXED_NORMALIZATION_C),
+        "fixed_grid_normalization_c": str(FIXED_GRID_NORMALIZATION_C),
+        "rows": mutation_rows,
+        "probabilities_bounded_on_campaign_c10": (
+            all(
+                Fraction(0) <= Fraction(by_t[k]["fixed_c_p0"]) <= Fraction(1)
+                and Fraction(0) <= Fraction(by_t[k]["fixed_c_p1"]) <= Fraction(1)
+                for k in campaign_ts
+            )
+            and Fraction(by_t["-3"]["fixed_c_p0"]) == Fraction(8, 5) > Fraction(1)
+        ),
+        "probabilities_bounded_on_full_grid_c20": all(
+            Fraction(0) <= Fraction(row["fixed_c20_p0"]) <= Fraction(1)
+            and Fraction(0) <= Fraction(row["fixed_c20_p1"]) <= Fraction(1)
+            for row in mutation_rows
+        ),
+        "single_state_fixed_c_collision_t2_t0": by_t["2"]["fixed_c_p0"] == by_t["0"]["fixed_c_p0"] == "1/10",
+        "single_state_fixed_c20_collision_t2_t0": by_t["2"]["fixed_c20_p0"] == by_t["0"]["fixed_c20_p0"] == "1/20",
+        "single_state_renormalized_collision_t2_thalf": (
+            by_t["2"]["coimage_overlap_p0"] == by_t["1/2"]["coimage_overlap_p0"] == "1/10"
+        ),
+        "two_state_fixed_c_pairs_distinct": (
+            len({(row["fixed_c_p0"], row["fixed_c_p1"]) for row in mutation_rows}) == len(MUTATION_TS)
+        ),
+        "two_state_fixed_c20_pairs_distinct": (
+            len({(row["fixed_c20_p0"], row["fixed_c20_p1"]) for row in mutation_rows}) == len(MUTATION_TS)
+        ),
+        "conjugation_swaps_p0_p1_at_pm1": (
+            by_t["1"]["fixed_c_p0"] == by_t["-1"]["fixed_c_p1"] == "0"
+            and by_t["1"]["fixed_c_p1"] == by_t["-1"]["fixed_c_p0"] == "2/5"
+        ),
+        "conjugation_swaps_p0_p1_at_pm2": (
+            by_t["2"]["fixed_c_p0"] == by_t["-2"]["fixed_c_p1"] == "1/10"
+            and by_t["2"]["fixed_c_p1"] == by_t["-2"]["fixed_c_p0"] == "9/10"
+        ),
+    }
+
+
+def synthetic_result() -> tuple[dict[str, Any], dict[str, str]]:
+    """Build a bounded in-memory synthetic record and manifest for validator unit tests without reading disk records."""
+    manifest = {"synthetic.sing": "0" * 64}
+    cells: list[dict[str, Any]] = []
+    for orbit, characteristic, root in W8_CELLS:
+        field_label = "Q(i)" if characteristic == 0 else f"F_{characteristic} (i={root})"
+        jr_quadric = "s5^2+4*s3*s6+4*s2*s8+4*s1*s9" if orbit == "N-" else "s4^2+4*s3*s6+4*s2*s7+4*s1*s9"
+        cells.append(
+            {
+                "orbit": orbit,
+                "characteristic": characteristic,
+                "root": root,
+                "field": field_label,
+                "jr_quadric": jr_quadric,
+                **copy.deepcopy(EXPECTED_CELL_INVARIANTS),
+            }
+        )
+    mutation_rows = [mutation_h03_item(("mut", t)) for t in MUTATION_TS]
+    return (
+        {
+            "schema": SCHEMA,
+            "predictions_commit": PREDICTIONS_COMMIT,
+            "w8_12h_inputs": copy.deepcopy(manifest),
+            "w8_cells": cells,
+            "minimal_mutation_h03": assemble_minimal_mutation_section(mutation_rows),
+        },
+        manifest,
+    )
 
 
 def build_result() -> dict[str, Any]:
@@ -712,37 +824,18 @@ def build_result() -> dict[str, Any]:
         [("mut", t) for t in MUTATION_TS],
         min_items=1,
     )
-    by_t = {row["t"]: row for row in mutation_rows}
     result: dict[str, Any] = {
         "schema": SCHEMA,
         "predictions_commit": PREDICTIONS_COMMIT,
         "w8_12h_inputs": input_digests,
         "w8_cells": cells,
-        "minimal_mutation_h03": {
-            "fixed_normalization_c": str(FIXED_NORMALIZATION_C),
-            "rows": mutation_rows,
-            "single_state_fixed_c_collision_t2_t0": by_t["2"]["fixed_c_p0"] == by_t["0"]["fixed_c_p0"] == "1/10",
-            "single_state_renormalized_collision_t2_thalf": (
-                by_t["2"]["coimage_overlap_p0"] == by_t["1/2"]["coimage_overlap_p0"] == "1/10"
-            ),
-            "two_state_fixed_c_pairs_distinct": (
-                len({(row["fixed_c_p0"], row["fixed_c_p1"]) for row in mutation_rows}) == len(MUTATION_TS)
-            ),
-            "conjugation_swaps_p0_p1_at_pm1": (
-                by_t["1"]["fixed_c_p0"] == by_t["-1"]["fixed_c_p1"] == "0"
-                and by_t["1"]["fixed_c_p1"] == by_t["-1"]["fixed_c_p0"] == "2/5"
-            ),
-            "conjugation_swaps_p0_p1_at_pm2": (
-                by_t["2"]["fixed_c_p0"] == by_t["-2"]["fixed_c_p1"] == "1/10"
-                and by_t["2"]["fixed_c_p1"] == by_t["-2"]["fixed_c_p0"] == "9/10"
-            ),
-        },
+        "minimal_mutation_h03": assemble_minimal_mutation_section(mutation_rows),
     }
     validate(result)
     return result
 
 
-def validate(result: dict[str, Any]) -> None:
+def validate(result: dict[str, Any], manifest: dict[str, str] | None = None) -> None:
     expected_top_keys = {
         "schema",
         "predictions_commit",
@@ -757,8 +850,8 @@ def validate(result: dict[str, Any]) -> None:
         f"predictions_commit {result['predictions_commit']!r} != {PREDICTIONS_COMMIT!r}",
     )
 
-    manifest = parse_w8_12h_sha256sums()
-    require(result["w8_12h_inputs"] == manifest, "w8_12h_inputs differ from w8-12h/SHA256SUMS")
+    expected_manifest = manifest if manifest is not None else parse_w8_12h_sha256sums()
+    require(result["w8_12h_inputs"] == expected_manifest, "w8_12h_inputs differ from w8-12h/SHA256SUMS")
 
     cells = result["w8_cells"]
     require(isinstance(cells, list) and len(cells) == len(W8_CELLS), "w8_cells count mismatch")
@@ -788,21 +881,43 @@ def validate(result: dict[str, Any]) -> None:
     mut = result["minimal_mutation_h03"]
     expected_mut_keys = {
         "fixed_normalization_c",
+        "fixed_grid_normalization_c",
         "rows",
+        "probabilities_bounded_on_campaign_c10",
+        "probabilities_bounded_on_full_grid_c20",
         "single_state_fixed_c_collision_t2_t0",
+        "single_state_fixed_c20_collision_t2_t0",
         "single_state_renormalized_collision_t2_thalf",
         "two_state_fixed_c_pairs_distinct",
+        "two_state_fixed_c20_pairs_distinct",
         "conjugation_swaps_p0_p1_at_pm1",
         "conjugation_swaps_p0_p1_at_pm2",
     }
     require(isinstance(mut, dict) and set(mut.keys()) == expected_mut_keys, "minimal_mutation_h03 keys mismatch")
     require(mut["fixed_normalization_c"] == str(FIXED_NORMALIZATION_C), "M3: fixed_normalization_c != 10")
+    require(
+        mut["fixed_grid_normalization_c"] == str(FIXED_GRID_NORMALIZATION_C),
+        "M4: fixed_grid_normalization_c != 20",
+    )
+    require(
+        mut["probabilities_bounded_on_campaign_c10"] is True,
+        "M3: campaign |t|<=2 probabilities must stay in [0, 1] under C=10 while t=-3 exceeds 1",
+    )
+    require(
+        mut["probabilities_bounded_on_full_grid_c20"] is True,
+        "M4: full-grid probabilities must stay in [0, 1] under C_grid=20",
+    )
     require(mut["single_state_fixed_c_collision_t2_t0"] is True, "M3: expected fixed-C collision at t=2 and t=0")
+    require(
+        mut["single_state_fixed_c20_collision_t2_t0"] is True,
+        "M3: expected fixed-C20 collision at t=2 and t=0",
+    )
     require(
         mut["single_state_renormalized_collision_t2_thalf"] is True,
         "M3: expected renormalized collision at t=2 and t=1/2",
     )
     require(mut["two_state_fixed_c_pairs_distinct"] is True, "M4: two-state fixed-C pairs are not distinct")
+    require(mut["two_state_fixed_c20_pairs_distinct"] is True, "M4: two-state fixed-C20 pairs are not distinct")
     require(mut["conjugation_swaps_p0_p1_at_pm1"] is True, "M4: conjugation swap at +-1 failed")
     require(mut["conjugation_swaps_p0_p1_at_pm2"] is True, "M4: conjugation swap at +-2 failed")
 
@@ -825,10 +940,14 @@ def validate(result: dict[str, Any]) -> None:
         "prep1_norm_squared",
         "fixed_c_p0",
         "fixed_c_p1",
+        "fixed_c20_p0",
+        "fixed_c20_p1",
         "coimage_overlap_p0",
         "coimage_overlap_p1",
         "recovered_t_from_fixed_pair",
         "recovered_leg_from_fixed_pair",
+        "recovered_t_from_fixed_c20_pair",
+        "recovered_leg_from_fixed_c20_pair",
     }
     for row, t in zip(rows, MUTATION_TS, strict=True):
         require(set(row.keys()) == expected_row_keys, f"M1-M4: row keys mismatch at t={t}")
@@ -856,6 +975,14 @@ def validate(result: dict[str, Any]) -> None:
             f"M4: fixed_c_p1 {row['fixed_c_p1']} != {EXPECTED_FIXED_P1[t_str]} at t={t_str}",
         )
         require(
+            row["fixed_c20_p0"] == EXPECTED_FIXED_C20_P0[t_str],
+            f"M4: fixed_c20_p0 {row['fixed_c20_p0']} != {EXPECTED_FIXED_C20_P0[t_str]} at t={t_str}",
+        )
+        require(
+            row["fixed_c20_p1"] == EXPECTED_FIXED_C20_P1[t_str],
+            f"M4: fixed_c20_p1 {row['fixed_c20_p1']} != {EXPECTED_FIXED_C20_P1[t_str]} at t={t_str}",
+        )
+        require(
             row["coimage_overlap_p0"] == EXPECTED_COIMAGE_OVERLAP_P0[t_str],
             f"M3: coimage_overlap_p0 {row['coimage_overlap_p0']} != {EXPECTED_COIMAGE_OVERLAP_P0[t_str]} at t={t_str}",
         )
@@ -866,6 +993,14 @@ def validate(result: dict[str, Any]) -> None:
         require(
             row["recovered_leg_from_fixed_pair"] == EXPECTED_LEG_PROBABILITIES[t_str],
             f"M4: recovered_leg_from_fixed_pair != {EXPECTED_LEG_PROBABILITIES[t_str]} at t={t_str}",
+        )
+        require(
+            row["recovered_t_from_fixed_c20_pair"] == t_str,
+            f"M4: recovered_t_from_fixed_c20_pair {row['recovered_t_from_fixed_c20_pair']} != {t_str}",
+        )
+        require(
+            row["recovered_leg_from_fixed_c20_pair"] == EXPECTED_LEG_PROBABILITIES[t_str],
+            f"M4: recovered_leg_from_fixed_c20_pair != {EXPECTED_LEG_PROBABILITIES[t_str]} at t={t_str}",
         )
 
 

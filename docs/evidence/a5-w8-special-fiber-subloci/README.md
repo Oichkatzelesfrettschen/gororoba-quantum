@@ -6,7 +6,10 @@ eight mutate a unit factor, matrix sign, arc sign, hyperplane form, scroll inter
 direction in the Singular certificate (one per W8 prediction W1 to W8), four test a product or normalization mutant on
 the minimal mutation operator (one per mutation prediction M1 to M4), and three feed `validate` a tampered record.
 [predictions.md](predictions.md) holds W1 to W8 and M1 to M4, which entered git in their own commit (`0fb0b70cb`)
-before the producer commit. Every prediction held on the first complete run. Ledger rows A5-721 and A5-722.
+before the producer commit. Every prediction held on the first complete run; the review round of 2026-11-29 added the
+full-grid normalization `C_grid = 20` beside the `|t| <= 2` campaign normalization `C = 10` and moved the workflow tests
+onto synthetic in-memory fixtures ([review record](../../archive/reviews/a5-w8-special-fiber-subloci/README.md)).
+Ledger rows A5-721 and A5-722.
 
 The record answers two questions from the post-merge analysis of 2026-11-29 following pull requests 1077
 ([w8-12h](../a5-weight-slice-unit-cells/w8-12h/README.md), ledger row A5-713) and 1081
@@ -106,28 +109,35 @@ In `B_t = (R^32, *_t)` with `x *_t y = (xy + yx)/2 + t(xy - yx)/2` on `cd_core`,
   `9/10` at `t = -3`.
 - **M3 (single-state collisions on `|0_prep> = (e_0 + i e_3) / sqrt(2)`):** applying `L^(t)_(e_1 + i e_2)` to the single
   fixed prepared state `|0_prep> = (e_0 + i e_3) / sqrt(2)` gives `||L^(t)_(e_1 + i e_2) |0_prep>||^2 = (1 - t)^2`. Under
-  the shared fixed normalization `C = 10 = max_(t in {0, 1/2, 1, -1, 2}) 2(1 + t^2)`, the survival ratio
-  `P_0(t) = (1 - t)^2 / 10` equals `1/10` at both `t = 2` and the collapse control `t = 0` (`(1 - 2)^2 = (1 - 0)^2 = 1`).
-  Under per-`t` operator renormalization `2(1 + t^2)`, the coimage overlap `|<coim(t) | 0_prep>|^2 = (1 - t)^2 / (2(1 + t^2))`
-  equals `1/10` at both `t = 2` and `t = 1/2`. Neither single-state ratio separates all five comparison values
-  `{0, 1/2, 1, -1, 2}` on `|0_prep>` alone.
-- **M4 (two-state complete identifiability under fixed normalization `C = 10`):** pairing `|0_prep>` with its conjugate
-  `|1_prep> = (e_0 - i e_3) / sqrt(2)` under the same fixed normalization `C = 10` gives
-  `(P_0(t), P_1(t)) = ((1 - t)^2 / 10, (1 + t)^2 / 10)`. The seven pairs across `t in {0, 1/2, 1, -1, 2, -2, -3}` are
-  pairwise distinct, swap `(P_0, P_1) <-> (P_1, P_0)` under the conjugation isomorphism `t -> -t` (`(0, 2/5)` at `t = 1`
-  against `(2/5, 0)` at `t = -1`; `(1/10, 9/10)` at `t = 2` against `(9/10, 1/10)` at `t = -2`), and recover both
-  `t = (P_1(t) - P_0(t)) / (4 P_0(0))` and `p_leg(t) = (P_0(t) + P_1(t) - 2 P_0(0)) / (P_0(t) + P_1(t)) = t^2 / (1 + t^2)`
-  from fixed-normalization counts alone.
+  the `|t| <= 2` campaign fixed normalization `C = 10 = max_(t in {0, 1/2, 1, -1, 2, -2}) 2(1 + t^2)`, the survival ratio
+  `P_0(t) = (1 - t)^2 / 10` stays in `[0, 9/10] subseteq [0, 1]` on the six `|t| <= 2` values, equals `1/10` at both
+  `t = 2` and the collapse control `t = 0` (`(1 - 2)^2 = (1 - 0)^2 = 1`), and takes the unnormalized ratio `8/5 > 1` at
+  `t = -3` (where `2(1 + (-3)^2) = 20 > 10`). Under the full-grid fixed normalization
+  `C_grid = 20 = max_(t in {0, 1/2, 1, -1, 2, -2, -3}) 2(1 + t^2)`, the survival probability
+  `P_(0,20)(t) = (1 - t)^2 / 20` stays in `[0, 4/5] subseteq [0, 1]` on all seven values and collides at `1/20` for
+  `t = 2` and `t = 0`. Under per-`t` operator renormalization `2(1 + t^2)`, the coimage overlap
+  `|<coim(t) | 0_prep>|^2 = (1 - t)^2 / (2(1 + t^2))` equals `1/10` at both `t = 2` and `t = 1/2`. Neither single-state
+  ratio separates all five comparison values `{0, 1/2, 1, -1, 2}` on `|0_prep>` alone.
+- **M4 (two-state complete identifiability under fixed normalization `C = 10` on `|t| <= 2` and `C_grid = 20` on the full
+  grid):** pairing `|0_prep>` with its conjugate `|1_prep> = (e_0 - i e_3) / sqrt(2)` gives
+  `(P_0(t), P_1(t)) = ((1 - t)^2 / 10, (1 + t)^2 / 10)` under `C = 10` and
+  `(P_(0,20)(t), P_(1,20)(t)) = ((1 - t)^2 / 20, (1 + t)^2 / 20)` under `C_grid = 20` (where every component across all
+  seven values `t in {0, 1/2, 1, -1, 2, -2, -3}` is a probability in `[0, 4/5] subseteq [0, 1]`). Under either fixed
+  normalization `C`, the seven pairs are pairwise distinct, swap `(P_0, P_1) <-> (P_1, P_0)` under the conjugation
+  isomorphism `t -> -t` (`(0, 2/5)` against `(2/5, 0)` under `C = 10` and `(0, 1/5)` against `(1/5, 0)` under
+  `C_grid = 20` at `t = +-1`; `(1/10, 9/10)` against `(9/10, 1/10)` under `C = 10` and `(1/20, 9/20)` against
+  `(9/20, 1/20)` under `C_grid = 20` at `t = +-2`), and recover both `t = (P_1(t) - P_0(t)) / (4 P_0(0))` and
+  `p_leg(t) = (P_0(t) + P_1(t) - 2 P_0(0)) / (P_0(t) + P_1(t)) = t^2 / (1 + t^2)` from fixed-normalization counts alone.
 
-| `t` | `||L(e_0)||^2` | `||L(i e_3)||^2` | `||L||_F^2` | `p_leg(t) = t^2 / (1 + t^2)` | `P_0(t) = (1 - t)^2 / 10` | `P_1(t) = (1 + t)^2 / 10` | `|<coim(t) \| 0_prep>|^2` |
+| `t` | `||L(e_0)||^2` | `||L(i e_3)||^2` | `||L||_F^2` | `p_leg(t) = t^2 / (1 + t^2)` | `P_0(t), P_1(t)` (`C = 10`) | `P_(0,20)(t), P_(1,20)(t)` (`C_grid = 20`) | `|<coim(t) \| 0_prep>|^2` |
 |---|---|---|---|---|---|---|---|
-| `0` | `2` | `0` | `2` | `0` | `1/10` | `1/10` | `1/2` |
-| `1/2` | `2` | `1/2` | `5/2` | `1/5` | `1/40` | `9/40` | `1/10` |
-| `1` | `2` | `2` | `4` | `1/2` | `0` | `2/5` | `0` |
-| `-1` | `2` | `2` | `4` | `1/2` | `2/5` | `0` | `1` |
-| `2` | `2` | `8` | `10` | `4/5` | `1/10` | `9/10` | `1/10` |
-| `-2` | `2` | `8` | `10` | `4/5` | `9/10` | `1/10` | `9/10` |
-| `-3` | `2` | `18` | `20` | `9/10` | `8/5` | `2/5` | `4/5` |
+| `0` | `2` | `0` | `2` | `0` | `1/10, 1/10` | `1/20, 1/20` | `1/2` |
+| `1/2` | `2` | `1/2` | `5/2` | `1/5` | `1/40, 9/40` | `1/80, 9/80` | `1/10` |
+| `1` | `2` | `2` | `4` | `1/2` | `0, 2/5` | `0, 1/5` | `0` |
+| `-1` | `2` | `2` | `4` | `1/2` | `2/5, 0` | `1/5, 0` | `1` |
+| `2` | `2` | `8` | `10` | `4/5` | `1/10, 9/10` | `1/20, 9/20` | `1/10` |
+| `-2` | `2` | `8` | `10` | `4/5` | `9/10, 1/10` | `9/20, 1/20` | `9/10` |
+| `-3` | `2` | `18` | `20` | `9/10` | `8/5, 2/5` (unnormalized) | `4/5, 1/5` | `4/5` |
 
 ## Replay
 

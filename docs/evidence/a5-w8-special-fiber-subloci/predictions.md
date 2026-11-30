@@ -91,3 +91,10 @@ Each item states the predicted outcome, its mechanism and what refutes it.
   (P_0, P_1) <-> (P_1, P_0) under t -> -t, have sum (1 + t^2) / 5 and difference -2t / 5, and recover both
   t = (P_1 - P_0) / (4 P_0(0)) and p_leg(t) = (P_0 + P_1 - 2 P_0(0)) / (P_0 + P_1) = t^2 / (1 + t^2) from fixed-C counts
   alone. Refuted by any collision of (P_0(t), P_1(t)) on {0, 1/2, 1, -1, 2, -2, -3}.
+  Post-review note (7f4a04b6b): C = 10 = max_(|t| <= 2) 2(1 + t^2) bounds P_0(t) and P_1(t) in [0, 1] on the six
+  campaign values |t| <= 2 ({0, 1/2, 1, -1, 2, -2}), while at t = -3 the squared Frobenius norm is 2(1 + (-3)^2) = 20 so
+  (1 - (-3))^2 / 10 = 8/5 > 1 is an unnormalized ratio rather than a probability; over the full seven-value grid
+  including t = -3, the shared bound C_grid = 20 = max_(t in {0, 1/2, 1, -1, 2, -2, -3}) 2(1 + t^2) keeps
+  (P_(0,20)(t), P_(1,20)(t)) = ((1 - t)^2 / 20, (1 + t)^2 / 20) inside [0, 4/5] subseteq [0, 1] for all seven values,
+  preserves the single-state collision at 1/20 for t = 2 and t = 0, and recovers t and t^2 / (1 + t^2) by the same
+  identities.
