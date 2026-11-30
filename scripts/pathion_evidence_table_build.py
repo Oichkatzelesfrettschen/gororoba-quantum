@@ -84,8 +84,12 @@ def ibm_selection() -> tuple[list[Path], list[tuple[str, str]]]:
         record = json.loads((directory / "record.json").read_text(encoding="utf-8"))
         groups = [g["group"] for g in record.get("groups", [])]
         collected = (directory / "collect.json").is_file() and (directory / "raw").is_dir()
-        if record.get("state") == "submitted" and collected and all(g.startswith("pathion_") for g in groups):
+        if record.get("state") == "submitted" and collected and pet.is_table_run(groups):
             included.append(directory)
+            continue
+        if record.get("state") == "submitted" and collected:
+            outside = ", ".join(g for g in groups if g not in pet.IBM_GROUPS)
+            excluded.append((directory.name, f"collected run of a group without a table family ({outside})"))
             continue
         if (directory / "approval-consumed.json").is_file():
             reason = "binding dry run: record state planned, approval consumed, no job submitted"

@@ -88,6 +88,14 @@ IBM_GROUPS: dict[str, tuple[str, str]] = {
     "pathion_parallel_coset": ("pathion_parallel_coset", "pathion_parallel_coset_group"),
 }
 BACKEND_NAMES = {"tuna_17": "tuna-17", "QXsinglenodesimulator": "qx-emulator"}
+
+
+def is_table_run(groups: Iterable[str]) -> bool:
+    """True when every group of an IBM run has a table family in IBM_GROUPS; a later pathion group has none."""
+    names = list(groups)
+    return bool(names) and all(name in IBM_GROUPS for name in names)
+
+
 ARM_CONTROL = {
     "T": "primary",
     "D": "primary",
@@ -209,6 +217,10 @@ def make_row(**fields: Any) -> Row:
         row["status"] = "undefined"
     for column in FLOAT_COLUMNS:
         value = finite(row[column])
+        if column == "ideal" and value is not None:
+            # An ideal is an exact quantity that a float summary reaches only to the last few ulps, which vary with the
+            # numeric stack; 12 decimals keep the table byte-stable across hosts, and adding 0.0 turns -0.0 into 0.0.
+            value = round(value, 12) + 0.0
         row[column] = value
     if row["ideal"] is None and row["status"] == "ok":
         raise ValueError(f"{row['run_dir']}: {row['observable']} has no ideal")

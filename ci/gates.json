@@ -6940,6 +6940,13 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/pathion_evidence_table_build.py --check",
+      "name": "core-pathion-evidence-table",
+      "seconds": 30
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/pathion-kernel-map/nhat-bias/nhat_bias.py --self-test",
       "name": "core-nhat-bias-loader-agreement",
       "seconds": 1.5,
