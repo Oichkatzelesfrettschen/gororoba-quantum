@@ -5,7 +5,8 @@ definite map Q of the 31-dimensional pure subspace P of the cd_core algebra A_5,
 Q((xy - yx)/2), and Q = t I is the scalar mutation B_t (scalar-mutation record, statement 5). The Gram quadratic form
 h_Q(u) = Tr((L^Q_u)^T L^Q_u) on P equals 2 B(u, u) + Tr(Q^2 A_u A_u^T), A_u v the pure part of uv (T1). The linear map
 Phi from the 496 coordinates of a symmetric H on P to the 496 coefficients of u -> Tr(H A_u A_u^T) has full rank, so
-h_Q determines Q^2, and for a definite Q an isotropic Gram form forces Q = t I with t != 0 (T2, T3); the same rank is computed one level down at
+h_Q determines Q^2, and for a definite Q an isotropic Gram form forces Q = t I with t != 0 (T2, T3); the same rank
+is computed one level down at
 dimensions 4, 8 and 16 (T4). For distinct imaginary units the mixed moments M1 to M6 (and M0 on every unit) are
 computed as exact polynomials in t for B_t and as numbers for the twists Q1, Q2 and the small-anisotropy twist Q4, and
 a moment separates a twist from {B_t} when no real t matches it on every pair (T5).
