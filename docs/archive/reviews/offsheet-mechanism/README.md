@@ -15,6 +15,13 @@ The owner chose `codex` on gpt-daybreak-blue-latest at high effort, and agy on g
    - Nothing showed the gate failing closed. Fixed: the self-test sets each held prediction false in turn and requires `pass` to be false.
    - Ledger row A5-721 now states the Smith-form scope: 12 of the 1344 families.
 
+## Hosted review
+
+One Codex round on the pull request.
+
+1. P2: the README stated 1 - r_P r_Q = (1 - rho_+)(1 - rho_-), which is false, since r_P r_Q = rho_+; in the complex families (rho_- = -rho_+) the product is the quadratic 1 - rho_+^2. Fixed in a157de190: the README and an appended note to the predictions addendum drop the identity. Each split factor lowers the rank by one; the two coincide at real points (rho_- = rho_+) and multiply to 1 - rho_+^2 in the complex families.
+2. P1: the specialization ranks ran in a serial loop outside `parallel.py`. Fixed in a157de190: `specialization_rank` is a module-level pool item, and `smith_case` maps the specializations through `parallel.ordered_map` (in process inside a pooled case). The record was regenerated in 4993fd344 with `--check` bytes equal and 0 self-test failures.
+
 ## Validation at the fixed head
 
 On the compute workstation, under an 8G scope:

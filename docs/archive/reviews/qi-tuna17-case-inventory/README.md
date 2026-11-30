@@ -12,6 +12,12 @@ The owner chose `codex` on gpt-daybreak-blue-latest at high effort on 2026-11-29
    - Of the fourteen archive branches, two touch Tuna-17 paths.
    - The by-name binding of the ten digest-less receipts and the nested receipts are stated as unchecked.
 
+## Hosted review
+
+One Codex round on the pull request.
+
+1. P1: the review record had no inbound link, so a reader following the documentation map could not reach it. Fixed in 9576e486a: the inventory note links its review record. The review records of PRs 1084 and 1085 and of gororoba-math PR 165 gained inbound links in the same round.
+
 ## Validation
 
 `scripts/check_markdown_links.py` passes on the compute workstation.
