@@ -23,28 +23,34 @@ collects.
 
 ## The finding of the round (verified)
 
-agy found a zero-QPU reading that no record states, and `g16_dd_reading.py` reproduces it exactly. The PR 1088 run carries
-the real twin `ckmap_e1pe26`, which is A5-242's nullity-4 operand. That run executed the operand on one ibm_kingston
-placement in three arms, 8 replicas each:
+agy found a zero-QPU reading that no record states. [g16_dd_reading.py](g16_dd_reading.py) reproduces it exactly and
+extends it to the earlier runs of the same circuit ([g16_dd_reading.json](g16_dd_reading.json)). The unit is the real twin
+`ckmap_e1pe26` of the six-qubit complex map. It is A5-242's nullity-4 operand, but on a different compiled circuit from the
+merged A5-242 units: 149 against 99 routed CZ on its PUBs.
 
-| Arm | G16 = lambda_16 - lambda_0, mean +- se (sd) | Paired against baseline |
+| Run | G16 = lambda_16 - lambda_0, mean +- se | Leave-one-out range |
 |---|---|---|
-| baseline | -0.1648 +- 0.0509 (0.144) | |
-| XX dynamical decoupling | +0.0038 +- 0.0214 (0.061) | +0.169, t 3.48 (7 dof) |
-| XX decoupling and twirling | -0.0119 +- 0.0102 (0.029) | +0.153, t 3.07 (7 dof) |
+| PR 1077, ibm_fez, no DD (7 replicas) | -0.126 +- 0.028 | -0.139 to -0.105 |
+| PR 1077, ibm_kingston, no DD (10) | -0.125 +- 0.079 | -0.159 to -0.063 |
+| PR 1077, ibm_marrakesh, no DD (8) | -0.020 +- 0.014 | -0.026 to -0.011 |
+| PR 1088, ibm_kingston baseline (8, one placement) | -0.165 +- 0.051 | -0.190 to -0.136 |
+| PR 1088, XX decoupling | +0.004 +- 0.021; paired +0.169, t 3.48 on 7 dof | -0.004 to +0.024 |
+| PR 1088, XX decoupling and twirling | -0.012 +- 0.010; paired +0.153, t 3.07 | -0.017 to -0.005 |
 
-The baseline reproduces the retained fez gap of -0.155 for this operand. Decoupling, which refocuses static Z and ZZ phase
-over idle windows and leaves relaxation in place, removes it. Hypothesis: the bit-4 gap of A5-242 is a coherent
-idle-window phase, not an operand-dependent decay.
+The DD-free gap recurs on fez and on two kingston runs at the retained fez size of -0.155. It is small on marrakesh, and the
+merged run read -0.049 on its 11 regions. In the single A/B, decoupling removes it. One baseline replica has visibility near
+zero (-0.06), and dropping any one replica moves the baseline mean by at most 0.03 (leave-one-out). The paired standard
+deviation (0.137) equals the baseline scatter, so the collapse test asks mostly whether the baseline mean is nonzero.
 
-Four limits bound the reading:
+Hypothesis, worded to the evidence: on this circuit the bit-4 gap is refocusable by XX decoupling, and its size depends on
+the device. XX decoupling also refocuses quasi-static dephasing, so the reading does not separate a coherent phase from
+slow dephasing, and it holds against an operand-dependent decay over the idle windows only. Four limits bound it:
 
-- It is post hoc and on one operand. The nullity-12 operand e1 + e18 did not run in that case.
-- The decoupling arm compiled under its own seed, with 157 against 149 CZ on these PUBs. The twirled arm keeps the baseline's
-  CZ partner order, but it combines twirling with the 4.16 times denser decoupling that boxing causes (CASE-approval.md,
-  "Correction").
-- The merged run read only -0.049 for the same operand on 11 other regions.
-- Two tests at t of about 3 on 7 degrees of freedom carry nominal p of 0.01 and 0.02, before any multiplicity correction.
+- It is post hoc and on one operand. e1 + e18 did not run in that case.
+- The decoupling arm compiled under its own seed. The twirled arm keeps the baseline's CZ partner order, but it combines
+  twirling with 4.16 times denser decoupling (CASE-approval.md, "Correction").
+- The two tests are not corrected for multiplicity.
+- The circuits differ from the merged A5-242 units.
 
 ## Design candidates
 
@@ -70,6 +76,14 @@ qubit, and agy recommends closing at unresolved with this finding filed, or else
   `docs/state/research_state.json` lists `ibm-kingston-a5-242-orientation-merged`. Confirmed: the registry holds the entry and
   no claim cites it.
 
+- codex and grok disagree on which scatter the merged power table used. `power.json` (orientation-bit) holds both: for
+  e1 + e18 the per-replica G16 sd is 0.0808 and the pair-difference sd is 0.0818, and the design doc's "0.082" is the
+  latter. The two differ by about 1 percent and move no power figure.
+
+The rows above are the ones whose sources were opened here: the merged design doc, power.json, the research-state
+registry, the three PR 1088 collects and the three PR 1077 collects. Every other citation in the reports stays the
+reviewer's.
+
 ## Antipatterns (consolidated; the first column names who raised each)
 
 | Raised by | Antipattern | Record that shows it | Check that catches it before a submit | Carried today |
@@ -88,6 +102,23 @@ qubit, and agy recommends closing at unresolved with this finding filed, or else
 | codex, deepseek | the +, -, -, + order and the null arm waived for a PUB cap | parent case (orientation-bit.md) | the rule in algebra_circuit_rules.md is binding; a cap waiver needs the owner | rule exists, waived |
 | codex, grok | a coverage claim the table does not meet | evidence_pivots.md drops the merged, Gram and complex-map runs | a coverage invariant in the table gate | no |
 
-## Status
+## Status after the Advisor
 
-The reconciliation stands. The Advisor's review follows, and then the owner's decision on spending QPU seconds.
+The Advisor reviewed the reconciliation last. Its points, each with the action taken:
+
+- Replicate the finding before any spend: done above, at no QPU cost, on three earlier runs.
+- No candidate design is ready to build. agy's ablation moves the circuit (ckmap 149 CZ, one placement) to the merged units
+  on 11 regions. Its 0.989 power covers equivalence at the DD-and-twirl scatter and not the baseline re-detecting the gap at
+  sd 0.145. A baseline near zero would pass every equivalence test vacuously, so a case must preregister "the baseline
+  rejects zero, else no reading". Each direct probe rests on a prerequisite its reviewer did not run: grok's idle-duration
+  table, codex's common carrier and glm's injection check.
+- PR 1105 (twirl targets, draft) and the PR 1100 session build the same DD and twirl arm machinery, so any `live_run.py`
+  change waits on them.
+- The hypothesis is worded as "refocusable by DD", above.
+- The two `isa.qpy` defects of agy remain unchecked. So do the stale "Open" note of `orientation-merged.md` and
+  hardware-controls G5, which still says no retained run used twirling.
+
+The cheapest discriminating step needs no QPU seconds: compile one frozen ISA of `ckmap_e1pe26` and of the merged
+`ctrl e1 + e18`, then run a noise-model sweep that injects static ZZ against slow dephasing on the bit-4 wire and checks
+which one XX decoupling removes at the measured sizes. A run waits for the owner's choice between closing at unresolved
+with this finding filed, and a preregistered ablation priced at the baseline scatter.

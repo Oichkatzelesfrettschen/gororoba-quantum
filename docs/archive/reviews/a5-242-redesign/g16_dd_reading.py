@@ -23,6 +23,12 @@ sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 import pathion_complex_kernel_map as pck  # noqa: E402
 import pathion_kernel_map as pkm  # noqa: E402
 
+# The three DD-free six-qubit complex-map runs of PR 1077 (one per device) carry the same unit.
+BASELINES = {
+    "pr1077_ibm_fez": "results/live/2026-11-29T184307.452373Z",
+    "pr1077_ibm_kingston": "results/live/2026-11-29T184443.771480Z",
+    "pr1077_ibm_marrakesh": "results/live/2026-11-29T184621.210235Z",
+}
 RUNS = {
     "baseline": "results/live/2026-11-30T013833.990255Z",
     "dd_xx": "results/live/2026-11-30T014017.250890Z",
@@ -41,6 +47,29 @@ def summary(values: np.ndarray) -> dict[str, float]:
     return {"mean": round(float(values.mean()), 6), "sd": round(sd, 6), "se": round(sd / math.sqrt(len(values)), 6)}
 
 
+def replica_gaps(run: str, h: np.ndarray, ideal_c: np.ndarray) -> tuple[np.ndarray, list[float]]:
+    entry = json.loads((ROOT / run / "collect.json").read_text(encoding="utf-8"))[1]
+    plus = np.asarray(entry["measured"][f"{UNIT}_plus"], dtype=float)
+    minus = np.asarray(entry["measured"][f"{UNIT}_minus"], dtype=float)
+    n = len(ideal_c)
+    rows = []
+    for p, m in zip(plus, minus, strict=True):
+        obs = h @ pkm.output_contrast(p, m) / n
+        rows.append(obs[16] / ideal_c[16] - obs[0] / ideal_c[0])
+    visibility = [float(r[f"{UNIT}_visibility"]) for r in entry["measured_statistics"]["summary_per_replica"]]
+    return np.asarray(rows), visibility
+
+
+def with_replicas(values: np.ndarray, visibility: list[float]) -> dict[str, object]:
+    loo = [float(np.delete(values, j).mean()) for j in range(len(values))]
+    return {
+        **summary(values),
+        "replicas": [round(float(v), 6) for v in values],
+        "visibility": [round(v, 4) for v in visibility],
+        "leave_one_out_range": [round(min(loo), 6), round(max(loo), 6)],
+    }
+
+
 def main() -> int:
     ideal = {m.name: np.asarray(m.ideal, dtype=float) for m in pck.pathion_complex_kernel_map_group().members}
     sign = np.sign(pkm.output_contrast(ideal[f"{UNIT}_plus"], ideal[f"{UNIT}_minus"]))
@@ -48,24 +77,17 @@ def main() -> int:
     h = walsh(n)
     ideal_c = h @ sign / n
     gaps: dict[str, np.ndarray] = {}
-    for arm, run in RUNS.items():
-        measured = json.loads((ROOT / run / "collect.json").read_text(encoding="utf-8"))[1]["measured"]
-        plus = np.asarray(measured[f"{UNIT}_plus"], dtype=float)
-        minus = np.asarray(measured[f"{UNIT}_minus"], dtype=float)
-        rows = []
-        for p, m in zip(plus, minus, strict=True):
-            obs = h @ pkm.output_contrast(p, m) / n
-            rows.append(obs[16] / ideal_c[16] - obs[0] / ideal_c[0])
-        gaps[arm] = np.asarray(rows)
+    report: dict[str, object] = {}
+    for arm, run in {**BASELINES, **RUNS}.items():
+        values, visibility = replica_gaps(run, h, ideal_c)
+        report[arm] = with_replicas(values, visibility)
+        if arm in RUNS:
+            gaps[arm] = values
     paired = {}
     for arm in ("dd_xx", "dd_xx_twirl"):
         diff = gaps[arm] - gaps["baseline"]
         paired[arm] = {**summary(diff), "t": round(float(diff.mean() / (diff.std(ddof=1) / math.sqrt(len(diff)))), 3)}
-    print(
-        json.dumps(
-            {"unit": UNIT, "g16": {k: summary(v) for k, v in gaps.items()}, "paired_minus_baseline": paired}, indent=2
-        )
-    )
+    print(json.dumps({"unit": UNIT, "g16": report, "paired_minus_baseline": paired}, indent=2))
     return 0
 
 
