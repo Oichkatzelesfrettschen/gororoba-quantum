@@ -422,7 +422,8 @@ def main() -> int:
             write_result(args.out, serialize(merged))
         return 0
     if args.inserted:
-        estimate = inserted_estimate(read_result(args.inserted))
+        # inserted.json is pinned by docs/state/plans/heron-local-idle-padding.json, so it reads the pinned base.
+        estimate = inserted_estimate(read_base(args.inserted))
         text = json.dumps(estimate, indent=1, sort_keys=True) + "\n"
         if args.out:
             args.out.write_text(text, encoding="utf-8")

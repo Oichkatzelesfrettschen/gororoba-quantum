@@ -1,7 +1,7 @@
 """The ghost-run and local-idle records, folded with their change files, list every audited run exactly once.
 
 Their on-demand gates replay the runs; this check folds the chains alone, so a retention that skips the merge or two
-retentions that fork a chain fail on the pull request that brings them.
+retentions that fork a chain fail core-615 without a replay.
 """
 
 from __future__ import annotations
@@ -11,8 +11,13 @@ from pathlib import Path
 
 import ghost_run
 import local_idle_falsifier as lif
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
+
+# The folds read the pinned ghost-run result and its change files, a large retained bundle, so the check runs on demand
+# through core-615 (ci/AGENTS.md, pull-request tests).
+pytestmark = pytest.mark.audit
 
 
 def _require(condition: object, message: str) -> None:

@@ -202,5 +202,5 @@ under two calibrations, hence two execution means.
   distances, all on the record folded with its chain. `--report result.json
   --base-only` must reproduce [report.json](report.json), and `--report
   result.json` [result.chain/report.json](result.chain/report.json), correlations included, byte
-  for byte. `tests/scripts/test_run_audit_chains.py` folds the chain alone on
-  every pull request and requires every audited run exactly once.
+  for byte. `tests/scripts/test_run_audit_chains.py` (marker `audit`, run by core-615)
+  folds the chain alone and requires every audited run exactly once.
