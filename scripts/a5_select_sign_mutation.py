@@ -6,7 +6,8 @@ monomial c t^d (P2), so the sign patterns of L^(t)_x at pure operands and of K =
 and equal them up to the diagonal gauge S = diag(-1, 1, ..., 1) for t < 0 (P3 to P6). The law of every two-term member
 circuit of the five retained IBM kernel-map and coset-map records follows in closed form from two sign sources, the
 SELECT table and the K signs of the orientation oracle (P7); the B_t design built by the same rule reads A_5's law for
-every t of the grid (P8); a B_t table in the SELECT alone, a one-entry sign flip and the cocycle-free table change the
+every t of the grid on every member with a signed SELECT, and the cocycle-free controls depart from it at t < 0 (P8 and
+its recorded deviation); a B_t table in the SELECT alone, a one-entry sign flip and the cocycle-free table change the
 law (P9); the compiled circuits of isa.qpy reproduce the recorded ideal laws region by region (P10); and the retained
 ideal contrasts of the Tuna-17 coin series carry the closed-form signs (P11).
 
@@ -484,7 +485,7 @@ def law_comparison(a5: Table) -> dict[str, Any]:
             ),
             "cocycle_free_members": sum("bt_design_xor_changed" in r for r in rows),
             "cocycle_free_moved_at_negative_t": sum(r.get("bt_design_xor_moves", False) for r in rows),
-            "cocycle_free_changed_in_i_j": sum(all(r.get("bt_design_xor_changed", [False])) for r in rows),
+            "cocycle_free_changed_labels_as_expected": sum(all(r.get("bt_design_xor_changed", [False])) for r in rows),
             "signed_members": sum("select_only_changed_as_predicted" in r for r in rows),
             "select_only_changed_as_predicted": sum(
                 all(r.get("select_only_changed_as_predicted", [False])) for r in rows
@@ -691,7 +692,7 @@ def validate(result: dict[str, Any]) -> None:
         xor, moved = row["cocycle_free_members"], row["cocycle_free_moved_at_negative_t"]
         require(row["bt_design_equal_positive_t"] == n, f"P8: {key} at t > 0")
         require(row["bt_design_equal_all_t"] == n - moved and 0 < moved <= xor, f"P8: {key} at t < 0")
-        require(row["cocycle_free_changed_in_i_j"] == xor, f"P8 deviation: {key} bins")
+        require(row["cocycle_free_changed_labels_as_expected"] == xor, f"P8 deviation: {key} bins")
         signed = row["signed_members"]
         require(signed > 0 and row["select_only_changed_as_predicted"] == signed, f"P9a: {key}")
         require(row["select_only_moved"] > 0, f"P9a: {key} moves no member")

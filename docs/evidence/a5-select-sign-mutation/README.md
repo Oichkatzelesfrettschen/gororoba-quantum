@@ -43,8 +43,8 @@ Exact (Python int and Fraction; fmpq_mat ranks):
   so the oracle's flip at m stands alone and the law moves in the bins i and j, on the 4 cocycle-free members of the
   kernel map and on the 2 of 8 in each coset map whose block holds those labels.
 - The smallest structural reason (raised by the red team, and read off the closed form): with the oracle built from the
-  same table as the SELECT, the relative sign of the two amplitude terms at an output is +-1 when the pair's lower
-  member is the selector-0 input, and +- K[k, k ^ m] K[k ^ m, k] when it is the selector-1 input, so the law of a
+  same table as the SELECT, the relative sign of the two amplitude terms at an output is +-1 when the selector-0 input
+  is the upper member of its XOR pair, and +- K[k, k ^ m] K[k ^ m, k] when it is the lower member, so the law of a
   signed member depends only on the 16 alignment bits of K (and on the flip of a single-flip member). Any diagonal
   sign gauge of the left multiplications conjugates K by a diagonal sign matrix and leaves those bits unchanged; S is
   one such gauge, so P8 holds for every t != 0, not only on the grid. The B_t design is the sign-only design: it
@@ -66,7 +66,7 @@ Double precision, the build-evidence class:
   circuits to every table with A_5's alignment bits, the B_t tables of P5 among them.
 - The Tuna-17 coin series records its ideal contrasts as the Statevector of the routed circuit rounded to the pi/36
   grid. They carry the closed-form sign of A_5 and of every B_t of the grid on every bin of ba, bb, b0 and xor_ba, within
-  0.01 (P11). The record has no isa.qpy; the cQASM files and the 32-outcome arm laws of cases.json were not compared
+  0.01 (P11). The xor_ba contrasts are -1 on all eight bins, so they carry no bin-order information. The record has no isa.qpy; the cQASM files and the 32-outcome arm laws of cases.json were not compared
   here, so the Tuna-17 side of the record checks the case's ideal contrasts, not its compiled circuits.
 
 ## Consequence for the hardware rows
@@ -80,7 +80,9 @@ built from the algebra's K, not an algebra reading. Nullities are shared for t !
 Scope and limits:
 
 - The grid is seven values of t. P2 covers every t: the monomial form is exact, so the sign statements hold for every
-  t > 0 and every t < 0, while the law statements were evaluated at the grid points.
+  t > 0 and every t < 0. The law statements were computed at the grid points; for the signed members they hold at
+  every t != 0 by the alignment-bit argument above, and the cocycle-free departure holds at every t < 0 by the same
+  expansion, since the B_t tables depend on t only through its sign.
 - P10 compares the compiled circuits with the recorded ideals in double precision; no noise model enters.
 - The four-term blocks and the complex Garnet operands lie outside this record.
 
