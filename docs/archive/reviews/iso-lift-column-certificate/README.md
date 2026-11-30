@@ -33,6 +33,8 @@ are in e7691bd47 and 45ac950cf.
 | Neon: the X map's colon witnesses all vanish at the origin (an embedded component), so the unit scheme needs a radical form there; W8 and E8-bar have w = 1 | open, recorded in the T1 row |
 | codex, conjecture: the N- certificate transports to N+ by the A5-732 signs | open, hypothesis |
 
+| Hosted Codex round on head 020217736 | clean, no thread |
+
 ## File-level replay of the reviewers' tampers
 
 On the compute workstation at head ac5ccee43, each tamper applied to its own copy of the certificate directory:
