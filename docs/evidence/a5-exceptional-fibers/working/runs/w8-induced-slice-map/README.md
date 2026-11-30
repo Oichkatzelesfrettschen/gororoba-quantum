@@ -33,8 +33,8 @@ the two rows to agree.
 | W8 -> N- | 24 of 24, residual 0 | 24 x 24 over Q(i), constant entries, invertible | 144, digest of the retained record |
 | W8 -> N+ | 24 of 24, residual 0 | 24 x 24 over Q(i), constant entries, invertible | 144, digest of the retained record |
 
-The header Pfaffians reach weight 24 and the weight-slice generators weight 10; the part of weight above 10 of every
-header Pfaffian lies in J + m I by an untruncated standard basis (`header_high_weight_outside 0`). Reduced at a prime
+The header Pfaffians reach weight 24, and the weight-slice Pfaffian stage truncates at weight 10 (the selected
+generators have weights 3 to 8); the part of weight above 10 of every header Pfaffian lies in J + m I by an untruncated standard basis (`header_high_weight_outside 0`). Reduced at a prime
 and a root of -1, the transported ideal equals the header ideal in both directions:
 
 | Cell | Prime, root | Header ideal | Transported modulo header, header modulo transported | Controls (identity; one entry raised; header generators 1 and 2 swapped) | Other root |
@@ -62,8 +62,12 @@ polynomial outside I (the first header Pfaffian plus s2) leaves a nonzero residu
   red-team review below). The N+ check is therefore the image of the N- check under y_j -> c_j y_j, which explains why
   the two cells' reduction logs agree byte for byte while their scripts differ. The checks rest on three independent
   N- header files, not six. The sign-flip control shows that the quadrics see a relative sign of c; the global sign
-  -c fixes every quadric and would pass. No W8 -> N+ header relation file is retained, so an N+ header ideal computed
-  from `working/build/inputs/p32009-r10754/w8-np.sing` is the one test that would make N+ independent.
+  -c fixes every quadric and would pass. No W8 -> N+ header relation file is retained. None is needed. The `sign-isomorphism`
+  rows of `witnesses.jsonl` (built by `witnesses.py` `sign_iso` on the canonical header inputs at 32009 and 32029)
+  check that t9 -> -t9 carries the N- germ J and each of the 24 header generators onto their N+ counterparts with the
+  signs c. The substitution fixes m, so it carries J + m I^2 onto its N+ counterpart, and the N+ degree-2 relation ideal
+  is the image of the N- one under y_j -> c_j y_j. A degree-2 run of `w8-np.sing` (about 2 h, 6.8 GiB, A5-560) would
+  test only that Singular respects this symmetry (second red-team review below).
 - The three header files share one header construction (the `nullity16_basepoints` selection) and one engine
   (Singular 4.4.1). They were computed at three primes by engines that never saw this map. The quadric ideals
   themselves are recomputed in Macaulay2 by A5-608 (Q(i), weight slice) and A5-609 (32009, header).
@@ -76,22 +80,25 @@ polynomial outside I (the first header Pfaffian plus s2) leaves a nonzero residu
 - `emit`, `collect` and `check_script` restate the X module's functions with the cell keyed by basepoint, since the X
   module binds its source table, header table and directory at module level and takes them as no parameters. `--check`
   takes no header path, because the header follows from the prime.
-- `hypothesis` (red-team review): the map is block-diagonal by the characters of a diagonal sign subgroup of the
-  basepoint stabilizer. It splits into ten bipartite blocks of sizes 1, 1, 1, 1, 2, 2, 2, 4, 5, 5 with no mixing of
-  weight parity, every entry is real or imaginary, and det = -i 2^464. The test is to compute that subgroup's action
-  on G and on the header Pfaffians; an entry that couples two characters refutes it. Iso -> N- over Q(i) (about 5 s)
-  tests whether the same law holds on the next family.
+- Map structure, computed with SymPy from `induced-wm.json` and `induced-wp.json` on the compute workstation: each
+  24 x 24 map has 50 nonzero entries, each real or purely imaginary. Its bipartite nonzero graph has ten components with
+  row counts 1, 1, 1, 1, 2, 2, 2, 4, 5, 5. det G_wm = -i 2^464 and det G_wp = i 2^464, so every odd prime reduces
+  the map invertibly. The red-team review also reports that no block mixes weight parity, which is not reproduced here.
+  `hypothesis` (red-team review): the blocks are the characters of a diagonal sign subgroup of the basepoint
+  stabilizer. The test is to compute that subgroup's action on G and on the header Pfaffians; an entry that couples two
+  characters refutes it. Iso -> N- over Q(i) (about 5 s) tests whether the same law holds on the next family.
 
 ## Replay
 
     PYTHON=python3 sh docs/evidence/a5-exceptional-fibers/working/runs/w8-induced-slice-map/run_w8_induced.sh
 
 from the repository root, with Singular on PATH and sympy and python-flint in that interpreter. The driver calls
-`w8_induced_slice_map.py --run`, which sends the six Q(i) scripts and then the twelve reductions through
+`w8_induced_slice_map.py --run`, which sends the six Q(i) scripts and then the fifteen reductions through
 `parallel.ordered_map`, and exits nonzero unless both records pass their internal checks, the three sign-flip reductions fail, all six reductions print
 `INDUCED VERDICT ... PASS` and all six reductions at the other root print `FAIL` with nonzero remainders in both
-directions. The retained run used Singular 4.4.1 and Python 3.14 on an x86-64 Linux host: 51 s wall for the whole run,
-148 MiB maximum resident set as `/usr/bin/time` reports it. `w8_induced_slice_map.py --verify` runs no Singular:
+directions. The retained run used Singular 4.4.1 and Python 3.14 on an x86-64 Linux host: about 50 s wall for the whole run on the
+build host before the sign-flip reductions were added (48.8 s with them), 148 MiB maximum resident set as
+`/usr/bin/time` reports it. `w8_induced_slice_map.py --verify` runs no Singular:
 it regenerates every script and compares bytes, collects each record again from its logs, reads every log for error
 lines, its end marker and nonzero controls, rejects a repeated or missing digest line and a subdirectory, checks the
 transport identity and the cross-cell log agreement, and is the on-demand gate

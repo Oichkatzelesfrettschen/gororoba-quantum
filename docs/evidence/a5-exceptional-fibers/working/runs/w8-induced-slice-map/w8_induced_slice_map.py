@@ -319,6 +319,27 @@ def transport_identity() -> list[int]:
         }
         base._require(len(ratios) == 1 and ratios <= {1, -1}, "G_wp is not a signed image of G_wm")
         rows.append(int(next(iter(ratios))))
+    import weight_slice_fiber_relations as ws
+
+    relations = {
+        cell: json.loads((HERE / f"induced-{cell}.json").read_text(encoding="utf-8"))["relations"] for cell in CELLS
+    }
+
+    def polynomial(line: str, signs: list[int] | None = None) -> frozenset[tuple[tuple[int, ...], sympy.Expr]]:
+        terms: dict[tuple[int, ...], sympy.Expr] = {}
+        for key, coefficient in ws.parse_relation(line):
+            scale = 1 if signs is None else signs[key[0] - 1] * signs[key[1] - 1]
+            terms[key] = sympy.nsimplify(gaussian(coefficient) * scale)
+        return frozenset(terms.items())
+
+    def negated(poly: frozenset[tuple[tuple[int, ...], sympy.Expr]]) -> frozenset[tuple[tuple[int, ...], sympy.Expr]]:
+        return frozenset((key, -value) for key, value in poly)
+
+    plus = {polynomial(line) for line in relations["wp"]}
+    for line in relations["wm"]:
+        image = polynomial(line, rows)
+        base._require(image in plus or negated(image) in plus, "diag(r) does not carry an N- quadric onto an N+ one")
+    base._require(len(plus) == len(relations["wm"]), "the two cells hold different numbers of quadrics")
     return rows
 
 
@@ -326,7 +347,9 @@ def strict_digest_problems(directory: Path) -> list[str]:
     """digest_problems of the X module, which also rejects a repeated name and any subdirectory."""
     names = [line.partition("  ")[2] for line in (directory / "sha256.txt").read_text(encoding="utf-8").splitlines()]
     found = [f"{name}: listed twice" for name in sorted({n for n in names if names.count(n) > 1})]
-    found += [f"{path.name}: a subdirectory" for path in directory.iterdir() if path.is_dir()]
+    found += [
+        f"{path.name}: a subdirectory" for path in directory.iterdir() if path.is_dir() and path.name != "__pycache__"
+    ]
     return found + xmap.digest_problems(directory)
 
 
@@ -424,6 +447,7 @@ def self_test() -> int:
         shutil.copy(directory / "check-wm-p32009-r10754.sing", directory / "check-wp-p32009-r10754.sing")
         rehash(directory)
 
+    passing: dict[str, Any] = {"a __pycache__ directory": lambda directory: (directory / "__pycache__").mkdir()}
     mutants: dict[str, Any] = {
         "a repeated digest line": lambda directory: (directory / "sha256.txt").write_text(
             "0" * 64 + "  README.md\n" + (directory / "sha256.txt").read_text(encoding="utf-8"), encoding="utf-8"
@@ -441,20 +465,29 @@ def self_test() -> int:
     passed = 0
     try:
         with tempfile.TemporaryDirectory() as scratch:
-            for name, mutate in [("none", None), *mutants.items()]:
+
+            def fresh() -> Path:
                 copy = Path(scratch) / "copy"
                 if copy.exists():
                     shutil.rmtree(copy)
                 shutil.copytree(original, copy, ignore=shutil.ignore_patterns("__pycache__"))
-                HERE = copy
+                return copy
+
+            cases = [("none", None, True)]
+            cases += [(name, mutate, True) for name, mutate in passing.items()]
+            cases += [(name, mutate, False) for name, mutate in mutants.items()]
+            for name, mutate, clean in cases:
+                HERE = fresh()
                 if mutate is not None:
-                    mutate(copy)
+                    mutate(HERE)
                 problems = verify()
-                base._require((problems == []) == (mutate is None), f"control {name}: verify reports {problems[:2]}")
+                base._require((problems == []) == clean, f"control {name}: verify reports {problems[:2]}")
                 passed += 1
+            HERE = fresh()
             flipped = signs()
             globals()["header_signs"] = lambda: [-flipped[0], *flipped[1:]]
-            base._require(verify() != [], "control: a drifted sign vector passes")
+            problems = verify()
+            base._require(problems != [], "control: a drifted sign vector passes on a clean copy")
             passed += 1
     finally:
         HERE = original

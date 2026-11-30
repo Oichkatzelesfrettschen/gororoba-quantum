@@ -17,3 +17,16 @@ The session added a correction outside the report. Ledger row A5-713's four W8 u
 relation lines pair N- at one root with N+ at the other. The [w8-12h README](../../../evidence/a5-weight-slice-unit-cells/w8-12h/README.md)
 and the status note record it. The status note's independence row no longer lists W8 in Macaulay2 as open, since
 A5-608 and A5-609 certify it.
+
+## Second red-team review: whether the two long Singular runs are needed
+
+At the owner's request, `agy` on `gemini-4-neon-medium` red-teamed the need for two runs, on
+[brief-singular-runs.md](brief-singular-runs.md). Its report is
+[redteam-singular-runs-agy-neon-medium.md](redteam-singular-runs-agy-neon-medium.md). The two runs are the W8 -> N+
+header degree-2 relations and the stalled unit-replacement Rees cells of A5-713.
+
+| Finding | Check | Outcome |
+|---|---|---|
+| The N+ header run is not needed: `witnesses.py` `sign_iso` verifies on the canonical header inputs that t9 -> -t9 carries J and the 24 generators onto the N+ ones with signs c; the substitution fixes m, so the N+ relation ideal is the c-image of the N- one | read `witnesses.py` `sign_iso` (parse_header of both canonical inputs, a monomial-parity sign test per generator) and rows 17 and 18 of `witnesses.jsonl` (`ok` true at both primes) | accepted: the README and ledger row A5-724 state it; the run would test engine determinism only |
+| A5-713 is not needed to decide the W8 fiber cone (A5-066, A5-475, A5-608, A5-609 decide it); as a method test, one cell suffices, with per-cell checkpoints, the two linear germ equations substituted, and the `modulo` colon of the E8-bar v4 runs | the four cells are two computations (w8-12h README); the `modulo` speedup is the E8-bar measurement the report cites | recorded for the owner: an optional method run of about 9 to 11 h on ALIENWARE WSL, not started |
+| The header-slice degree-2 run splits by a Klein four-group into four product blocks (87, 73, 70, 70), but its cost is the global std(J + m P_2) (95 percent of 6,904 s), which m couples across blocks | not reproduced; the report computed the split by a parity scan | recorded as the report's `computed` claim; no change |

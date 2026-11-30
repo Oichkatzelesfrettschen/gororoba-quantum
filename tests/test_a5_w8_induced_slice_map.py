@@ -117,3 +117,88 @@ def test_the_cells_cover_both_basepoints_and_every_reduction_pairs_a_control() -
     controls = [(cell, prime, prime - root) for kind, cell, prime, root in items if kind == "control"]
     if sorted(checks) != sorted(controls) or len(checks) != 6:
         raise AssertionError("each check needs one control at the other root")
+
+
+def test_strict_digests_reject_repeats_and_subdirectories_and_admit_pycache(tmp_path: Path) -> None:
+    import hashlib
+
+    mod = load()
+    (tmp_path / "a.txt").write_text("a\n", encoding="utf-8")
+    digest = hashlib.sha256(b"a\n").hexdigest()
+    (tmp_path / "sha256.txt").write_text(f"{digest}  a.txt\n", encoding="utf-8")
+    (tmp_path / "__pycache__").mkdir()
+    if mod.strict_digest_problems(tmp_path) != []:
+        raise AssertionError("a clean directory with __pycache__ is rejected")
+    (tmp_path / "sha256.txt").write_text(f"{'0' * 64}  a.txt\n{digest}  a.txt\n", encoding="utf-8")
+    if not any("listed twice" in p for p in mod.strict_digest_problems(tmp_path)):
+        raise AssertionError("a repeated digest line passes")
+    (tmp_path / "sha256.txt").write_text(f"{digest}  a.txt\n", encoding="utf-8")
+    (tmp_path / "sub").mkdir()
+    if not any("subdirectory" in p for p in mod.strict_digest_problems(tmp_path)):
+        raise AssertionError("a subdirectory passes")
+
+
+@pytest.mark.parametrize(
+    ("lines", "bad"),
+    [(["RESULT done 1"], False), (["? error", "RESULT done 1"], True), (["RESULT x"], True)],
+    ids=["clean", "error-line", "no-end-marker"],
+)
+def test_log_problems_need_the_end_marker_and_no_error_line(lines: list[str], bad: bool) -> None:
+    mod = load()
+    if (mod.log_problems("x.log", lines, "RESULT done 1") != []) != bad:
+        raise AssertionError(lines)
+
+
+def test_a_sign_flip_reduction_must_fail_like_a_control() -> None:
+    mod = load()
+    failing = [
+        "RESULT transported modulo header 36 header modulo transported 70",
+        "INDUCED VERDICT p 32009 root 10754 FAIL",
+    ]
+    passing = [
+        "RESULT transported modulo header 0 header modulo transported 0",
+        "INDUCED VERDICT p 32009 root 10754 PASS",
+    ]
+    if not mod.reduction_good("signflip", 32009, 10754, failing):
+        raise AssertionError("a failing sign-flip reduction is rejected")
+    if mod.reduction_good("signflip", 32009, 10754, passing):
+        raise AssertionError("a passing sign-flip reduction is accepted")
+    if len([item for item in mod.reductions() if item[0] == "signflip"]) != 3:
+        raise AssertionError("one sign-flip reduction per prime")
+
+
+def test_the_control_line_parses_six_counts() -> None:
+    mod = load()
+    line = "RESULT control identity 144 143 control perturbed 26 66 control header generators 1 and 2 swapped 101 119"
+    match = mod.CONTROLS.match(line)
+    if match is None or [int(v) for v in match.groups()] != [144, 143, 26, 66, 101, 119]:
+        raise AssertionError(line)
+
+
+def write_cell(directory: Path, cell: str, rows: list[list[str]], relations: list[str]) -> None:
+    (directory / f"induced-{cell}.json").write_text(json.dumps({"map": rows, "relations": relations}), encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("plus_rows", "plus_relations", "good"),
+    [
+        ([["-1", "0"], ["0", "(-i)"]], ["RELATION 1,2:(i) 2,2:1"], True),
+        ([["-1", "0"], ["0", "(2*i)"]], ["RELATION 1,2:(i) 2,2:1"], False),
+        ([["-1", "0"], ["0", "(-i)"]], ["RELATION 1,2:(i) 2,2:3"], False),
+    ],
+    ids=["signed-image", "map-not-signed", "quadric-not-carried"],
+)
+def test_the_transport_identity_needs_a_signed_map_and_carried_quadrics(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, plus_rows: list[list[str]], plus_relations: list[str], good: bool
+) -> None:
+    mod = load()
+    write_cell(tmp_path, "wm", [["1", "0"], ["0", "(i)"]], ["RELATION 1,2:(-i) 2,2:1"])
+    write_cell(tmp_path, "wp", plus_rows, plus_relations)
+    monkeypatch.setattr(mod, "HERE", tmp_path)
+    monkeypatch.setattr(mod, "header_signs", lambda: [-1, 1])
+    if good:
+        if mod.transport_identity() != [1, -1]:
+            raise AssertionError("the row signs of a signed image are not found")
+    else:
+        with pytest.raises(RuntimeError):
+            mod.transport_identity()
