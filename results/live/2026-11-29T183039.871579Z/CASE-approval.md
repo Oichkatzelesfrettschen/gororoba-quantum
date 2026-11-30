@@ -59,9 +59,11 @@ of the complex circuits are superseded by this one.
 
 Checks on the retained per-replica outcome laws (`docs/archive/reviews/pathion-complex-kernel-map/deep-dive/`):
 
-- Shared V(y): per replica, the per-output visibilities of e_1 + i e_26 and e_1 + e_26 correlate at 0.77 to 0.99 (all
-  but two replicas above 0.85), differ by an rms of 0.03 to 0.05 per output, and their class means v_U, v_M, v_A agree
-  within about 0.02 on every device.
+- Shared V(y): per replica, the per-output visibilities of e_1 + i e_26 and e_1 + e_26 correlate at 0.77 to 0.99 on
+  ibm_fez and 0.87 to 0.99 on ibm_kingston; on ibm_marrakesh the non-void replicas span 0.35 to 0.97, with three below
+  0.77 (0.50, 0.35 on a replica whose pair-B visibility is near zero, and 0.68). Per output they differ by an rms of
+  0.03 to 0.05 (0.08 on one marrakesh replica), and their class means v_U, v_M, v_A agree within about 0.02 on every
+  device.
 - Prediction: the class means solved from the retained summaries give N_C_hat for pair B of 9.34, 10.26 and 11.52 on
   ibm_fez, ibm_kingston and ibm_marrakesh against the measured 9.08, 9.96 and 11.40, and give c(e_1 + e_3) the sign
   measured on each device (v_U > v_0 on fez and kingston, v_U < v_0 on marrakesh).

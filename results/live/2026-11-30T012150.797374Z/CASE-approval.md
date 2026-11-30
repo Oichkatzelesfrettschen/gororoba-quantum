@@ -37,13 +37,27 @@ Against the preregistered rules:
   0.023 (2.8 replica standard errors) and 0.007 (within 1); the B criterion cannot be judged, because B in job 1 is
   undefined on replicas whose pair-B visibility is near zero (its interval spans -1.4 to 1.6).
 - Rule 4, reported: B is not the discriminating quantity here; N_C_hat and c(e_1 + e_3) move as rule 3 predicts.
-- Rule 5, reported: DD alone restores pair B (job 2); twirling then removes the remaining e_1 + e_3 offset and the
-  twins' residual V(y) structure (job 3, correlation near 0 because V(y) is then flat).
+- Rule 5, reported: DD alone restores pair B (job 2); DD with gate and measurement twirling then removes the remaining
+  e_1 + e_3 offset (job 3). The twins' V(y) correlation falls to a median of 0.08 in job 3, while its bin-dependence
+  index stays nonzero (0.118 [0.038, 0.197]); whether the structure is gone or now lies below the shot-noise floor of
+  the correlation is not determined here.
+- The bin-dependence index B divides nonnegative differences by the signed visibility V_out, so it is singular and
+  can change sign where a replica's pair-B visibility is near zero, as in job 1; a future case defines it on |V_out|
+  with a preregistered visibility floor.
 
 ## Reading
 
-On this placement, the shared bin-dependent visibility of the complex map's twin pairs is a coherent error:
-dynamical decoupling (XX) restores the twin estimator of pair B from 9.8 to 12.0 and pair A from 13.8 to 15.4, and Pauli
-twirling on top removes the e_1 + e_3 offset (0.075 to 0.007) and brings pair A to 15.75. The larger part refocuses as
-an idle-window phase; a smaller part behaves as a coherent gate error that twirling converts. The preregistered
-premise (rule 2) held on the median replica but not on every replica, so the verdicts above are reported, not decided.
+On this placement, dynamical decoupling (XX) restores the twin estimator of pair B from 9.8 to 12.0 and pair A from
+13.8 to 15.4, and twirling of gates and measurements on top removes the e_1 + e_3 offset (0.075 to 0.007) and brings
+pair A to 15.75, while lowering the pooled visibilities (pair A 0.578 to 0.465, pair B 0.355 to 0.258). The data are
+consistent with a dominant idle-window coherent component that DD refocuses and a smaller residual that the combined
+twirl removes. They do not identify that residual: the case has no twirl-only arm and no gate-only or
+measurement-only twirl arm. The readout-corrected e_1 + e_3 contrast of job 2 (`measured_summary_readout_corrected`,
+0.0230 against 0.0226 raw) argues against assignment asymmetry as its source, though a measurement effect outside the
+assignment matrix remains possible. The preregistered premise (rule 2) held on the median replica but not on every
+replica, so none of these readings is a verdict of the case.
+
+Discriminating follow-up: back-to-back arms on one placement under one calibration (DD only, DD with gate twirling
+only, DD with measurement twirling only, and a fresh baseline). Zero-QPU first: the per-bin baseline-to-DD and
+DD-to-twirl deltas, normalized by pooled visibility, regressed on the classes U, L_M, L_A and on each bin's scheduled
+idle exposure in the retained submitted programs.
