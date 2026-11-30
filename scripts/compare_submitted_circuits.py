@@ -83,8 +83,25 @@ isa.qpy; scripts/retain_submitted_program.py retains the service's circuits as P
 its rebuild, and lists them per job in PROGRAM_MANIFEST with the digest of every file it wrote."""
 
 
+REBUILD_CHECKS = {
+    "CircuitItem": ["circuit", "kind"],
+    "SamplexItem": ["circuit", "kind", "samplex", "samplex_arguments", "shape"],
+}
+PROGRAM_SAMPLEXES = "submitted-samplex.json.gz"
+TWIRLING_RANDOMIZATIONS = 32
+"""live_run.TWIRLING_RANDOMIZATIONS: a twirled job's program shots count one randomization."""
+
+
 def submitted_program(run: Path, job_id: str) -> dict[str, Any] | None:
-    """The manifest entry of one job of a run whose executor rewrote its circuits, None for an unrewritten run."""
+    """The manifest entry of one job of a run whose executor rewrote its circuits, None for an unrewritten run.
+
+    The manifest's files must keep their digests, its policy must be the record's, every item must carry exactly the
+    rebuild checks of its kind with each one true, the job's shots must give the record's shots, and the samplex file
+    must hold exactly the templates of the job's SamplexItems. scripts/reconcile_qpu_inventory.py binds the manifest
+    and both files in the run's audit row, so a coordinated rewrite of a file and its manifest digest changes the
+    audit."""
+    import gzip
+
     record = json.loads((run / "record.json").read_text(encoding="utf-8"))
     policy = record.get("policy") or {}
     manifest_path = run / PROGRAM_MANIFEST
@@ -94,18 +111,45 @@ def submitted_program(run: Path, job_id: str) -> dict[str, Any] | None:
     require(manifest_path.is_file(), f"{run}: a run with dd or twirl retains no {PROGRAM_MANIFEST}")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     require(manifest.get("schema") == "submitted-program-v1", f"{manifest_path}: unknown schema")
-    for entry in manifest["files"].values():
+    expected_policy = {"dd": policy.get("dd"), "twirl": bool(policy.get("twirl"))}
+    require(manifest.get("policy") == expected_policy, f"{manifest_path}: policy differs from the record")
+    files = manifest["files"]
+    require(files["templates"]["file"] == PROGRAM_TEMPLATES, f"{manifest_path}: templates file differs")
+    require(
+        files.get("samplexes", {}).get("file", PROGRAM_SAMPLEXES) == PROGRAM_SAMPLEXES, f"{manifest_path}: samplex file"
+    )
+    require(set(files) <= {"templates", "samplexes"}, f"{manifest_path}: unknown file entries")
+    for entry in files.values():
         digest = hashlib.sha256((run / entry["file"]).read_bytes()).hexdigest()
         require(digest == entry["sha256"], f"{run / entry['file']} changed")
-    require(manifest["files"]["templates"]["file"] == PROGRAM_TEMPLATES, f"{manifest_path}: templates file differs")
-    kinds = {item["kind"] for job in manifest["jobs"] for item in job["items"]}
-    require(("samplexes" in manifest["files"]) == ("SamplexItem" in kinds), f"{manifest_path}: samplex file mismatch")
+    samplex_templates = set()
     for job in manifest["jobs"]:
         for item in job["items"]:
+            require(
+                sorted(item["rebuild_checks"]) == REBUILD_CHECKS[item["kind"]], f"{item['pub']}: rebuild check keys"
+            )
             require(all(item["rebuild_checks"].values()), f"{manifest_path}: {item['pub']} failed its rebuild")
+            if item["kind"] == "SamplexItem":
+                samplex_templates.add(item["template"])
+        per_randomization = TWIRLING_RANDOMIZATIONS if samplex_templates else 1
+        require(job["shots"] * per_randomization == record["shots"], f"{manifest_path}: {job['job_id']} shots differ")
+    require(("samplexes" in files) == bool(samplex_templates), f"{manifest_path}: samplex file mismatch")
+    if samplex_templates:
+        retained = json.loads(gzip.decompress((run / PROGRAM_SAMPLEXES).read_bytes()))
+        require(set(retained) == samplex_templates, f"{run / PROGRAM_SAMPLEXES}: templates differ from the manifest")
+    for job in manifest["jobs"]:
         if job["job_id"] == job_id:
             return dict(job)
     raise SystemExit(f"{job_id}: {manifest_path} lists no such job")
+
+
+def program_digests(job: dict[str, Any]) -> list[str] | None:
+    """The template QPY digests a rewritten job's manifest records, in submission order; None for an unrewritten job."""
+    run = ROOT / job["run"]
+    if not (run / "record.json").is_file():
+        return None
+    program = submitted_program(run, job["job_id"])
+    return None if program is None else [item["template_qpy_sha256"] for item in program["items"]]
 
 
 def item_kinds(job: dict[str, Any]) -> list[str]:
@@ -276,12 +320,12 @@ def _check_rows(rows: list[dict[str, Any]], audited: dict[str, Any], *, complete
         path, names = expected_order(audited[row["job_id"]])
         relative = path.relative_to(ROOT).as_posix()
         job = audited[row["job_id"]]
-        tasks.append((row, path, names, relative, job["pub_count"], item_kinds(job)))
+        tasks.append((row, path, names, relative, job["pub_count"], item_kinds(job), program_digests(job)))
     ordered_map(_check_job, tasks, min_items=1)
 
 
-def _check_job(task: tuple[dict[str, Any], Path, list[str] | None, str, int, list[str]]) -> None:
-    row, path, names, relative, pub_count, kinds = task
+def _check_job(task: tuple[dict[str, Any], Path, list[str] | None, str, int, list[str], list[str] | None]) -> None:
+    row, path, names, relative, pub_count, kinds, manifest_digests = task
     require(relative == row["retained_file"], f"{row['job_id']}: retained file differs")
     require(hashlib.sha256(path.read_bytes()).hexdigest() == row["retained_sha256"], f"{path} changed")
     circuits = expected_circuits(path, names)
@@ -295,6 +339,7 @@ def _check_job(task: tuple[dict[str, Any], Path, list[str] | None, str, int, lis
         k for k, (got, want) in enumerate(zip(row["submitted_qpy_sha256"], expected, strict=True)) if got != want
     ]
     require(not mismatched, f"{row['job_id']}: submitted items {mismatched} differ from the retained circuits")
+    require(manifest_digests in (None, expected), f"{row['job_id']}: manifest template digests differ")
     require(row["positional_matches"] == row["items"], f"{row['job_id']}: an item differs from its circuit")
     require(row["item_kinds"] == kinds, f"{row['job_id']}: item kinds {row['item_kinds']}")
 

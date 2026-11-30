@@ -30,27 +30,34 @@ def expect(actual: object, expected: object) -> None:
         raise AssertionError(f"{actual!r} differs from {expected!r}")
 
 
-def write_record(tmp_path: Path, twirl: bool, shots: int) -> Path:
-    (tmp_path / "record.json").write_text(json.dumps({"policy": {"twirl": twirl}, "shots": shots}))
+def write_record(tmp_path: Path, twirl: bool, shots: int, kind: str = "static") -> Path:
+    submission = {"jobs": [{"job_id": "job", "pubs": [{"name": "pub_01", "kind": kind}]}]}
+    record = {"policy": {"twirl": twirl}, "shots": shots, "submission": submission}
+    (tmp_path / "record.json").write_text(json.dumps(record))
     return tmp_path
 
 
 def test_untwirled_run_keeps_the_service_count(tmp_path: Path) -> None:
     run = write_record(tmp_path, False, 16384)
-    expect(reconcile.expected_register_shots({"shots_per_pub": 16384}, run), 16384)
+    expect(reconcile.expected_register_shots({"job_id": "job", "shots_per_pub": 16384}, run), 16384)
 
 
 def test_twirled_run_counts_every_randomization(tmp_path: Path) -> None:
     run = write_record(tmp_path, True, 16384)
-    expect(reconcile.expected_register_shots({"shots_per_pub": 512}, run), 16384)
+    expect(reconcile.expected_register_shots({"job_id": "job", "shots_per_pub": 512}, run), 16384)
 
 
 def test_twirled_run_with_a_wrong_randomization_count_fails(tmp_path: Path) -> None:
     run = write_record(tmp_path, True, 16384)
     with pytest.raises(ValueError, match="twirled shot count"):
-        reconcile.expected_register_shots({"shots_per_pub": 1024}, run)
+        reconcile.expected_register_shots({"job_id": "job", "shots_per_pub": 1024}, run)
 
 
 def test_constant_matches_live_run() -> None:
     text = (ROOT / "gororoba_quantum" / "live_run.py").read_text()
     expect(f"TWIRLING_RANDOMIZATIONS = {reconcile.TWIRLING_RANDOMIZATIONS}" in text, True)
+
+
+def test_dynamic_job_of_a_twirled_run_keeps_the_service_count(tmp_path: Path) -> None:
+    run = write_record(tmp_path, True, 16384, kind="dynamic")
+    expect(reconcile.expected_register_shots({"job_id": "job", "shots_per_pub": 16384}, run), 16384)

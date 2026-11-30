@@ -38,3 +38,18 @@ def test_a_changed_gate_differs() -> None:
 def test_a_policy_without_dd_or_twirl_is_unrewritten() -> None:
     if program.rewrites({"policy": {"dd": None, "twirl": False}}) or not program.rewrites({"policy": {"dd": "XX"}}):
         raise AssertionError("rewrites follows the record's dd and twirl")
+
+
+def test_arguments_compare_by_bound_value() -> None:
+    import numpy as np
+    from samplomatic.tensor_interface import TensorInterface, TensorSpecification
+
+    spec = TensorSpecification("parameter_values", (1,), np.dtype("float64"), broadcastable=True)
+    one = TensorInterface([spec]).bind(parameter_values=np.array([1.0]))
+    two = TensorInterface([spec]).bind(parameter_values=np.array([2.0]))
+    if repr(one) != repr(two):
+        raise AssertionError("the control: repr shows specifications alone")
+    if program.same_arguments(one, two) or not program.same_arguments(
+        one, TensorInterface([spec]).bind(parameter_values=np.array([1.0]))
+    ):
+        raise AssertionError("arguments must compare by their bound values")

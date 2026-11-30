@@ -74,6 +74,30 @@ def same_circuit(rebuilt: Any, submitted: Any) -> bool:
     return bool(rebuilt == submitted)
 
 
+def same_arguments(rebuilt: Any, submitted: Any) -> bool:
+    """Samplex argument equality by content: the same specifications, the same bound names and equal bound values.
+    A TensorInterface's repr shows its specifications alone, so two different bound arrays print alike."""
+    import numpy as np
+
+    if list(rebuilt.specs) != list(submitted.specs) or sorted(rebuilt) != sorted(submitted):
+        return False
+    for name in rebuilt:
+        left, right = rebuilt[name], submitted[name]
+        if isinstance(left, np.ndarray) or isinstance(right, np.ndarray):
+            if not (np.shape(left) == np.shape(right) and np.array_equal(left, right)):
+                return False
+        elif left != right:
+            return False
+    return True
+
+
+REBUILD_CHECKS = {
+    "CircuitItem": ["circuit", "kind"],
+    "SamplexItem": ["circuit", "kind", "samplex", "samplex_arguments", "shape"],
+}
+"""The rebuild checks each item kind records; compare_submitted_circuits.py requires exactly these keys."""
+
+
 def same_item(rebuilt: Any, submitted: Any) -> dict[str, bool]:
     """The rebuild checks of one item; every value must hold."""
     checks = {
@@ -85,7 +109,7 @@ def same_item(rebuilt: Any, submitted: Any) -> dict[str, bool]:
         if not samplex._finalized:
             samplex.finalize()
         checks["shape"] = tuple(rebuilt.shape) == tuple(submitted.shape)
-        checks["samplex_arguments"] = repr(rebuilt.samplex_arguments) == repr(submitted.samplex_arguments)
+        checks["samplex_arguments"] = same_arguments(rebuilt.samplex_arguments, submitted.samplex_arguments)
         checks["samplex"] = bool(rebuilt.samplex == samplex)
     return checks
 
@@ -130,10 +154,14 @@ def main() -> int:
     for entry in jobs:
         names = [pub["name"] for pub in entry["pubs"]]
         backends = {pub["backend"] for pub in entry["pubs"]}
+        kinds = {pub["kind"] for pub in entry["pubs"]}
         require(len(backends) == 1, f"{entry['job_id']}: PUBs name {sorted(backends)} backends")
+        require(len(kinds) == 1, f"{entry['job_id']}: PUBs mix kinds {sorted(kinds)}")
         backend = service.backend(backends.pop())
+        # configure_sampler applies DD and twirling to static jobs only, so the job's own kind selects the rewrite;
+        # rep_delay and max_execution_time are execution options outside the QuantumProgram prepare() returns.
         sampler = live_run.configure_sampler(
-            backend, "static", bool(policy.get("twirl")), policy.get("dd"), [], shots=int(record["shots"])
+            backend, kinds.pop(), bool(policy.get("twirl")), policy.get("dd"), [], shots=int(record["shots"])
         )
         rebuilt, _ = prepare([isa[name] for name in names], sampler.options, None, add_tags=False, backend=backend)
         submitted = service.job(entry["job_id"]).inputs["quantum_program"]
@@ -142,6 +170,7 @@ def main() -> int:
         items = []
         for position, (name, built, item) in enumerate(zip(names, rebuilt.items, submitted.items, strict=True)):
             checks = same_item(built, item)
+            require(sorted(checks) == REBUILD_CHECKS[type(item).__name__], f"{name}: rebuild checks {sorted(checks)}")
             where = f"{entry['job_id']}: item {position} ({name})"
             require(all(checks.values()), f"{where} differs from its rebuild: {checks}")
             template = item.circuit

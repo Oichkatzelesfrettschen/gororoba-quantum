@@ -546,8 +546,14 @@ def expected_register_shots(job: dict[str, Any], run: Path) -> int:
     """Shots per retained register: shots_per_pub, or for a twirled run (record policy twirl) the record's shots, which
     must equal shots_per_pub times the randomization count."""
     record = run / "record.json"
-    policy = read(record).get("policy", {}) if record.exists() else {}
-    if not policy.get("twirl"):
+    document = read(record) if record.exists() else {}
+    policy = document.get("policy", {})
+    entries = [
+        entry for entry in (document.get("submission") or {}).get("jobs", []) if entry.get("job_id") == job["job_id"]
+    ]
+    # live_run.configure_sampler twirls static jobs only.
+    static = all(pub.get("kind") == "static" for entry in entries for pub in entry["pubs"])
+    if not policy.get("twirl") or not static:
         return int(job["shots_per_pub"])
     total = int(read(record)["shots"])
     require(
@@ -668,6 +674,11 @@ def archived_row(task: tuple[dict[str, Any], Path, Decimal]) -> dict[str, Any]:
         submitted = read(run / "record.json")["submission"]["qpy_archive_sha256"]
         require(digest(run / "isa.qpy") == submitted, "isa.qpy differs from the submitted circuit archive")
         evidence_names = ["record.json", "collect.json", "isa.qpy"]
+        # A run whose executor rewrote its circuits (dd or twirl) retains the submitted program beside them:
+        # scripts/retain_submitted_program.py writes the manifest and the files it lists.
+        program = run / "submitted-program.json"
+        if program.exists():
+            evidence_names += ["submitted-program.json", *(entry["file"] for entry in read(program)["files"].values())]
         provenance = "registered_collection"
     else:
         retention = read(run / "retention.json")
@@ -689,7 +700,7 @@ def archived_row(task: tuple[dict[str, Any], Path, Decimal]) -> dict[str, Any]:
         **job,
         "run": str(run.relative_to(ROOT)),
         "provenance": provenance,
-        "submitted_pub_shots": job["pub_count"] * job["shots_per_pub"],
+        "submitted_pub_shots": job["pub_count"] * register_shots,
         "raw_data_files": len(index["files"]),
         "metrics_snapshots": len(names),
         "source_files": sources,
