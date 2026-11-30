@@ -284,3 +284,5 @@ work at load near 55), in a 16 GiB scope.
 
 Measured: 204 s wall for `--out` on ALIENWARE (iqm-pin interpreter, 12 workers, 32 CPUs shared with other work), in an
 8 GiB scope. The Smith forms need python-flint.
+
+Review of result 10: [review record](../../archive/reviews/offsheet-mechanism/README.md).
