@@ -312,10 +312,11 @@ with left or right orientation under all 21 seeds (median CZ):
 | e1 + e18 | 96 | 92 | 93 | 62 |
 | e1 + e24 | 95 | 101 | 99 | 82 |
 
-Switching the orientation alone raises the median on four of six operands, and switching the SELECT signs alone gives
-less than half the drop; the compression comes from the two together, and on e2 + e27 the full switch costs three CZ
-over the SELECT-only variant. A mechanism for that interaction (the Walsh spectrum of the fused diagonal against the
-patch) is a hypothesis.
+Switching the orientation alone raises the median on four of six operands (e1 + e17, e1 + e26, e2 + e27, e1 + e24).
+Both switches together beat either one alone on e1 + e17, e1 + e10, e1 + e18 and e1 + e24; on e1 + e26 the SELECT
+switch alone gives the whole drop (100 to 93); on e2 + e27 the SELECT-only variant is the lowest (97), and the full
+right map costs three CZ more (100 on every seed, against 99 on every seed for the left map). A mechanism for the
+interaction (the Walsh spectrum of the fused diagonal against the patch) is a hypothesis.
 
 | Instrument and dependency | Proposed discriminating measurement | Decision before acquisition |
 |---|---|---|
