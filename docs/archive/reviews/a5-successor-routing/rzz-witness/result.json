@@ -1,0 +1,63 @@
+{
+  "entanglers": {
+    "b": 3,
+    "w": 1
+  },
+  "laws": [
+    {
+      "b_law_minus": 0.015625,
+      "b_law_plus": 0.140625,
+      "b_p_minus": 0.015625,
+      "b_p_plus": 0.140625,
+      "r": 0.5,
+      "w_x": 0.6,
+      "w_x_law": 0.6
+    },
+    {
+      "b_law_minus": 0.0,
+      "b_law_plus": 0.25,
+      "b_p_minus": 0.0,
+      "b_p_plus": 0.25,
+      "r": 1.0,
+      "w_x": 0.0,
+      "w_x_law": 0.0
+    },
+    {
+      "b_law_minus": 0.0625,
+      "b_law_plus": 0.5625,
+      "b_p_minus": 0.0625,
+      "b_p_plus": 0.5625,
+      "r": 2.0,
+      "w_x": -0.6,
+      "w_x_law": -0.6
+    }
+  ],
+  "mutation_reads_x_one": true,
+  "resolution_at_r1": [
+    {
+      "p2": 0.0,
+      "se_b": 2.44949,
+      "se_w": 1.0,
+      "shot_ratio": 6.0
+    },
+    {
+      "p2": 0.002,
+      "se_b": 2.471607,
+      "se_w": 1.002004,
+      "shot_ratio": 6.0844
+    },
+    {
+      "p2": 0.005,
+      "se_b": 2.505055,
+      "se_w": 1.005025,
+      "shot_ratio": 6.2127
+    },
+    {
+      "p2": 0.01,
+      "se_b": 2.561543,
+      "se_w": 1.010101,
+      "shot_ratio": 6.4309
+    }
+  ],
+  "schema": "math-304-rzz-witness-v1"
+}
