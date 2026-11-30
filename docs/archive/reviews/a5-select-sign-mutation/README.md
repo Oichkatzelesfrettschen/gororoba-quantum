@@ -56,9 +56,28 @@ each run. agy reviewed head 1ebd2bd2d; grok reviewed head e2b083f8c, after the c
 grok confirmed claims 1 and 2 as proved, independently derived the alignment-bit identity, and found every self-test
 control failing for its stated reason.
 
-## Validation after the corrections (head f4a018eb8, compute workstation)
+## Advisor
 
-- `--out` then `--check`: matches; `-O --self-test`: 10 controls.
+The Advisor reviewed last, after the two rounds above, and found the mathematics and the record sound. Its items, each
+applied:
+
+- `validate` pins the member count of each record (24, 65, 65, 97, 97, one isolated reference each) and the compiled
+  region count (each non-reference member on every region, the isolated reference on one), so a silently skipped member
+  fails the check.
+- The alignment-bit mechanism, stated in the A5-726 claim, gets an executable check: the producer recomputes every
+  signed member's law from the alignment bits alone, requires equality with the closed form for A_5 and every B_t
+  table, and requires one flipped alignment bit to move each law; a self-test control does the same. The extension to
+  every t != 0 rests on the B_t table depending on t only through its sign (P2), with both signs on the grid.
+- The README "Consequence" section, A5-726 and A5-180 now name both comparisons: the sign-only B_t design built from
+  each algebra's own signs reads A_5's law at every t != 0, while a B_t table placed in the SELECT that ran, under
+  A_5's oracle, reads differently at t < 0 in the bins i and j.
+- The gate estimates rise to 60 s (check) and 20 s (self-tests), reviewer names leave the A5-726 basis and the README,
+  and the alignment-bit count reads per block (16 for the full map).
+
+## Validation at the final head (1de38703f, compute workstation)
+
+- `--out` then `--check`: matches; `--self-test` and `-O --self-test`: 11 controls.
 - pytest of the test module: 9 passed.
 - Pinned ruff format, ruff check and mypy: clean.
-- `ledger.py --check`: exit 0; `check_markdown_links.py`: 1630 files resolve.
+- `ledger.py --check`: exit 0; `check_markdown_links.py`: 1635 files resolve; `scripts/research_state.py --check`:
+  353 claims, 670 acquisitions.
