@@ -62,3 +62,24 @@ Discriminating follow-up: back-to-back arms on one placement under one calibrati
 only, DD with measurement twirling only, and a fresh baseline). Zero-QPU first: the per-bin baseline-to-DD and
 DD-to-twirl deltas, normalized by pooled visibility, regressed on the classes U, L_M, L_A and on each bin's scheduled
 idle exposure in the retained submitted programs.
+
+## Correction: compilation and schedule of the arms (post hoc record)
+
+`scripts/pathion_complex_map_coherent_record.py` derives every reading above from the retained files
+(`results/live/pathion_complex_map_coherent_phase.json`, gate `core-pathion-complex-map-coherent-phase`), and its two
+zero-QPU checks narrow the reading:
+
+- Each arm compiled in its own dry run under its own transpiler seed (QRNG draw indices 266, 268 and 270). The baseline
+  and twirled arms share every qubit's CZ partner order on all 11 PUBs. The decoupling arm differs from both on the 8
+  PUBs that carry pair B and the real twins, beyond a reordering of commuting CZ gates, at 157 against 149 CZ per
+  replica (pair B and e_1 + e_26) and 125 against 117 (e_1 + e_3). The baseline-to-decoupling change therefore
+  coincides with a recompiled, deeper circuit for exactly the members that moved.
+- The twirled programs box each circuit into layers before decoupling pads it, so they carry 3.6 to 4.2 times the
+  decoupling pulses of the decoupling arm and 0.25 to 0.43 of its delay. The twirled arm thus changes the decoupling
+  schedule as well as adding twirling, and "twirling removes the e_1 + e_3 offset" in the reading above is one of two
+  candidates, the other being the denser decoupling.
+- Per output bin, the baseline-to-decoupling visibility change loads on neither the twins' sign classes (F test
+  p 0.53) nor the output bits (p 0.49) at 8 replicas.
+
+The discriminating follow-up therefore fixes the transpiler seed across its arms (one ISA circuit for every arm) and
+adds an arm with the twirled program's layering and decoupling but no randomization.

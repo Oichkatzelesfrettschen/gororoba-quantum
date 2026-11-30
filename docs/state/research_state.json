@@ -17324,6 +17324,172 @@
         "qi-pathion-null-phase-scan-tuna-17-2026-11-21t1650-batch-28"
       ],
       "related_claims": []
+    },
+    {
+      "id": "ibm-pathion-gram-moment-pattern-basis",
+      "statement": "On ibm_fez, ibm_marrakesh and ibm_kingston (16, 15 of 16 and 15 replicas), each of the 16 sign patterns of the four-qubit Gram-moment circuit, 8 of them at t = +-i, reads on its preregistered side of 3/8 on every non-void replica (rule 1: 0 of 16 misclassified), so every two-term nullity of A_5, A_6 and A_7 over R and over C follows by counting; rules 3 to 6 pass on every device, and rule 2 passes on ibm_marrakesh and ibm_kingston, while on ibm_fez the complex aligned patterns read 0.0037 [0.0009, 0.0065] below the real ones.",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "boundary": "The devices read each pattern's side of 3/8; the nullities follow from that classification by counting over the algebra, not from a direct device reading. The ibm_fez complex-against-real difference is one of six such intervals and the only one that excludes zero; the design does not isolate its mechanism, and it leaves the lowest aligned pattern at 0.4657, far from 3/8. One placement per device under one calibration each. The case dry runs of 2026-11-29T0636 keep pointers to archives that are lost (gororoba-quantum issue 1095); the submitted runs keep their own isa.qpy.",
+      "evidence": [
+        {
+          "path": "results/live/2026-11-29T164815.625191Z/collect.json",
+          "sha256": "07ab60cc7bec59f6d427a97e0a779bad384c40440ca45988232bc0c980d08e5f"
+        },
+        {
+          "path": "results/live/2026-11-29T164915.521637Z/collect.json",
+          "sha256": "31ab5891a565d4a79e4df03a5d769ed19a356e5ea6b07cbe16b7d53a0fccc87e"
+        },
+        {
+          "path": "results/live/2026-11-29T165013.404827Z/collect.json",
+          "sha256": "27be9b6b766c6b3dcc1a99faa244cda56a4c91870f73b5ec70694af0e5f3b5ab"
+        },
+        {
+          "path": "results/live/2026-11-29T063605.864320Z/CASE-approval.md",
+          "sha256": "f4ff5066e285fed670a61a33222685c409a1b9eda15249de9d67aa09790181f4"
+        }
+      ],
+      "documents": [
+        "results/live/2026-11-29T063605.864320Z/CASE-approval.md"
+      ],
+      "gates": {},
+      "acquisitions": [
+        "ibm-fez-pathion-gram-moment-basis",
+        "ibm-marrakesh-pathion-gram-moment-basis",
+        "ibm-kingston-pathion-gram-moment-basis"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "ibm-pathion-complex-kernel-map-six-qubit",
+      "statement": "On ibm_fez, ibm_kingston and ibm_marrakesh (7, 10 and 8 replicas, one ibm_marrakesh replica void), the six-qubit complex kernel map resolves both twin pairs (rule 1) and misses the preregistered integer bands: the real twin e_1 + e_3 reads 0.0196, 0.0205 and -0.0196 against 0 (13 to 17 binomial standard errors), pair B reads N_C_hat 9.08 and 8.91 on ibm_fez and 9.96 and 9.83 on ibm_kingston outside [10, 14], and pair A reads 16.76 on ibm_marrakesh outside [14, 16.5]; the two signs of e_1 +- i e_26 agree within 0.17.",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "boundary": "The bin-dependent visibility V(y) that each twin pair shares, and the ordering of the complex strata by paired replica intervals, are post hoc readings of the same file, not decisions of the case. The runs used no dynamical decoupling and no twirling. Pair A on ibm_fez routes to 136 and 117 CZ, so the case's premise of one compiled skeleton per twin pair fails there. On ibm_marrakesh the packed-against-isolated reference flags a packing degradation (z = -8.4). The case dry run's archive is lost (gororoba-quantum issue 1095).",
+      "evidence": [
+        {
+          "path": "results/live/2026-11-29T184307.452373Z/collect.json",
+          "sha256": "9fefbc7ca6ebcca13ee31057e4bbbe0ad28fc8ffa0af009978ea0016f7590a80"
+        },
+        {
+          "path": "results/live/2026-11-29T184443.771480Z/collect.json",
+          "sha256": "e7cfaf8e1d823304ca07df8fad6c156aca257722d1da2d660d1358387766802e"
+        },
+        {
+          "path": "results/live/2026-11-29T184621.210235Z/collect.json",
+          "sha256": "3d036a851d511507b848667e0736bd23ea97af9fbfca1b9fb77e081f8b574851"
+        },
+        {
+          "path": "results/live/2026-11-29T183039.871579Z/CASE-approval.md",
+          "sha256": "c1654782a529871cf04015af35844b782631b43752df51e373b0ab241314e550"
+        }
+      ],
+      "documents": [
+        "results/live/2026-11-29T183039.871579Z/CASE-approval.md",
+        "docs/evidence/a5-complex-kernel-map/README.md"
+      ],
+      "gates": {},
+      "acquisitions": [
+        "ibm-fez-pathion-complex-kernel-map",
+        "ibm-kingston-pathion-complex-kernel-map",
+        "ibm-marrakesh-pathion-complex-kernel-map"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "ibm-kingston-pathion-complex-kernel-map-coherent-phase-case",
+      "statement": "On one ibm_kingston placement (8 replicas), the coherent-phase case resolves both twin pairs in each of its three arms (no suppression, XX dynamical decoupling, and decoupling with gate and measurement twirling; rule 1), and its premise fails: in the baseline arm the twins' per-output visibilities correlate at a median of 0.91 and a minimum of 0.59, below the 0.8 that rule 2 requires of every replica, so rules 3 to 5 stay undecided.",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "boundary": "The case decides nothing about dynamical decoupling or twirling; the arm readings are exploratory and carry two confounds of compilation and schedule (claim ibm-kingston-pathion-complex-kernel-map-arm-readings). One placement under one calibration window.",
+      "evidence": [
+        {
+          "path": "results/live/2026-11-30T013833.990255Z/collect.json",
+          "sha256": "ec8e1ffaa969c04df78d96c539d47425efc6d0ea59dff0e07beba1d793cc7a53"
+        },
+        {
+          "path": "results/live/2026-11-30T014017.250890Z/collect.json",
+          "sha256": "e0e8f2fdd06cc2520942c27ec8ddc2efc044eb4b7698454a8d6ee3df826a88b5"
+        },
+        {
+          "path": "results/live/2026-11-30T014308.566921Z/collect.json",
+          "sha256": "23d96cae1a5826f5068a54d5d544b978cb04dbdc9c0691176ddd493a23c60c44"
+        },
+        {
+          "path": "results/live/2026-11-30T012150.797374Z/CASE-approval.md",
+          "sha256": "97b00614c9db53150b8a70b43f9f22a1f08303efe79629445837e086ec8027b6"
+        }
+      ],
+      "documents": [
+        "results/live/2026-11-30T012150.797374Z/CASE-approval.md"
+      ],
+      "gates": {},
+      "acquisitions": [
+        "ibm-kingston-pathion-complex-kernel-map-baseline",
+        "ibm-kingston-pathion-complex-kernel-map-dd",
+        "ibm-kingston-pathion-complex-kernel-map-dd-twirl"
+      ],
+      "related_claims": [
+        "ibm-kingston-pathion-complex-kernel-map-arm-readings"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "ibm-kingston-pathion-complex-kernel-map-arm-readings",
+      "statement": "In the three arms of the ibm_kingston coherent-phase case (no suppression, XX dynamical decoupling, decoupling with twirling), pair B reads N_C_hat 9.75, 12.04 and 12.05 (+i, ideal 12), pair A 13.83, 15.38 and 15.75 (ideal 16), and the real twin e_1 + e_3 reads 0.075 [-0.024, 0.175], 0.023 [0.003, 0.042] and 0.007 [-0.002, 0.017] (ideal 0). Each arm compiled under its own transpiler seed: the decoupling arm's circuits differ from the other two on the eight PUBs that carry pair B and the real twins (157 against 149 CZ per replica for pair B and e_1 + e_26, 125 against 117 for e_1 + e_3), while the baseline and twirled arms compile identically; and the twirled programs carry 3.6 to 4.2 times the decoupling pulses of the decoupling arm with 0.25 to 0.43 of its delay, since twirling boxes the circuit into layers before decoupling pads it.",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "boundary": "Baseline against twirled is the one comparison at fixed compilation, and it confounds twirling with denser decoupling. The decoupling arm's gain over baseline coincides with a recompiled circuit for exactly the members that moved, though that circuit is deeper. From baseline to decoupling the per-bin visibility deltas load on neither the twins' sign classes (F test p 0.53) nor the output bits (p 0.49), so the class structure of the change is not resolved at 8 replicas. Of the record's predictions, P2 held and P1, P3, P3b and P4 failed; P3b and P3c were added after the first run. One placement under one calibration window.",
+      "evidence": [
+        {
+          "path": "results/live/2026-11-30T013833.990255Z/collect.json",
+          "sha256": "ec8e1ffaa969c04df78d96c539d47425efc6d0ea59dff0e07beba1d793cc7a53"
+        },
+        {
+          "path": "results/live/2026-11-30T014017.250890Z/collect.json",
+          "sha256": "e0e8f2fdd06cc2520942c27ec8ddc2efc044eb4b7698454a8d6ee3df826a88b5"
+        },
+        {
+          "path": "results/live/2026-11-30T014308.566921Z/collect.json",
+          "sha256": "23d96cae1a5826f5068a54d5d544b978cb04dbdc9c0691176ddd493a23c60c44"
+        },
+        {
+          "path": "results/live/pathion_complex_map_coherent_phase.json",
+          "sha256": "22f5aaaeba2d04a55941952905831e2db3a906cc3016bf6b1a9b1b98a3c79e56"
+        }
+      ],
+      "documents": [
+        "results/live/2026-11-30T012150.797374Z/CASE-approval.md",
+        "docs/evidence/a5-complex-kernel-map/README.md"
+      ],
+      "gates": {
+        "core-pathion-complex-map-coherent-phase": "replay"
+      },
+      "acquisitions": [
+        "ibm-kingston-pathion-complex-kernel-map-baseline",
+        "ibm-kingston-pathion-complex-kernel-map-dd",
+        "ibm-kingston-pathion-complex-kernel-map-dd-twirl"
+      ],
+      "related_claims": [
+        "ibm-kingston-pathion-complex-kernel-map-coherent-phase-case"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
     }
   ]
 }
