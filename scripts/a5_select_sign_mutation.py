@@ -141,14 +141,16 @@ def mutated(x: list[Fraction], y: list[Fraction], t: Fraction) -> list[Fraction]
 
 
 def unit_columns(job: tuple[int, Fraction]) -> tuple[tuple[int, Fraction], ...]:
-    """Column c of L^(t)_(e_k) as its one nonzero (row, value)."""
+    """Column c of L^(t)_(e_k) as (k XOR c, its entry there); every other entry is zero, and the entry is zero only
+    at t = 0 for distinct imaginary units."""
     k, t = job
     out = []
     for c in range(DIMENSION):
         column = mutated(unit(k), unit(c), t)
         support = [r for r, v in enumerate(column) if v]
-        require(len(support) == 1, f"column {c} of L^({t})_e{k} has support {support}")
-        out.append((support[0], column[support[0]]))
+        require(set(support) <= {k ^ c}, f"column {c} of L^({t})_e{k} has support {support}")
+        require(bool(support) or t == 0, f"column {c} of L^({t})_e{k} vanishes")
+        out.append((k ^ c, column[k ^ c]))
     return tuple(out)
 
 
