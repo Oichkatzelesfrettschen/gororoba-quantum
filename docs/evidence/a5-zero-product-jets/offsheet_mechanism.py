@@ -5,8 +5,9 @@ is 1, and 28 at every other off-sheet pair, product -1 included. Two hypotheses 
 falsifiers are in PREDICTIONS-mechanism.md, committed before the first run of this script.
 
 - H-agy, test A: dmu = [R_Q | L_P] is a 32 x 64 matrix, and its cokernel is { lam in Q^32 : lam dmu = 0 } of dimension
-  32 - rank. The mu component of lam is the coordinate pair (lam_8, lam_24), since the split coordinate mu = z'_8
-  reads the pair (y_8, y_24) (zero_product_jets.split_coordinates). The script records dim pi_mu(coker), with the
+  32 - rank. The mu component of lam is read on the supporting coordinate pair (lam_8, lam_24): the split coordinate
+  mu = z'_8 of zero_product_jets.split_coordinates is (y_24, -y_8) after its phase -i, an invertible rotation of that
+  pair, so every projection dimension is the same. The script records dim pi_mu(coker), with the
   dimensions of the projections on the other blocks (u: k = 1..7, v: k = 9..15, identity: k = 0, each with k + 16),
   for the first and the last pair of every ratio-pair label of the point set of vb_offsheet_ratio_rank.
 - H-codex, test C: four VB two-terms x, x~, y, y~ (x~ twin of x with unit b, y~ twin of y with unit b'), all four
@@ -23,10 +24,11 @@ d_28 (P-C6).
 
 Every enumeration is exhaustive over the listed families and t0; the script draws no random value.
 
---self-test runs three mutants, each of which must be rejected for its named reason: the cokernel of dmu without
+--self-test runs four mutants, each of which must be rejected for its named reason: the cokernel of dmu without
 its L_P block (dimension of the cokernel differs from 32 - rank), the rank labels 26 and 28 exchanged (P-A1 and P-A2
-turn false), and the claimed factor 1 + u t t0 in place of 1 - u t t0 (it divides no invariant factor of a real
-family, which fails the P-C1 test applied to it).
+turn false), the claimed factor 1 + u t t0 in place of 1 - u t t0 (it divides no invariant factor of a real
+family, which fails the P-C1 test applied to it), and a complex family read at the wrong t0 (the quadratic of that
+t0 fails the P-C6 exponent test).
 
 Usage:
     "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/offsheet_mechanism.py --self-test
@@ -475,7 +477,8 @@ def build() -> dict[str, Any]:
         "vb_offsheet_ratio_rank_sha256": hashlib.sha256((HERE / "vb_offsheet_ratio_rank.py").read_bytes()).hexdigest(),
         "vb_sheet_rank_sha256": hashlib.sha256((HERE / "vb_sheet_rank.py").read_bytes()).hexdigest(),
         "zero_product_jets_sha256": hashlib.sha256((HERE / "zero_product_jets.py").read_bytes()).hexdigest(),
-        "pass": integrity and bool(cases),
+        # P-C3 failed as predicted-and-recorded, so it stays out of the verdict; every other prediction is required.
+        "pass": integrity and agy and codex and conjugate and bool(cases),
     }
 
 
@@ -492,8 +495,8 @@ def self_test() -> list[str]:
         failures.append("the cokernel without the L_P block passed the cokernel dimension check")
     swapped = [{**r, "rank": 54 - r["rank"]} for r in rows]
     v = verdict_a(swapped)
-    if v["P_A0_coker_dim_and_rank_rule"] and v["P_A1_rank_28_has_mu_zero"] and v["P_A2_rank_26_has_mu_nonzero"]:
-        failures.append("exchanged rank labels passed the predictions of test A")
+    if v["P_A1_rank_28_has_mu_zero"] or v["P_A2_rank_26_has_mu_nonzero"]:
+        failures.append("exchanged rank labels passed P-A1 or P-A2 of test A")
     _, chosen = select_families()
     fam = chosen["1"][0]
     case = smith_case((fam, Fraction(2), 0))
@@ -501,6 +504,8 @@ def self_test() -> list[str]:
         failures.append("known-good: the family at t0 = 2 lacks generic rank 28 or consistency")
     if claim_holds(case, -1):
         failures.append("the factor 1 + u t t0 passed the P-C1 test of a real family")
+    if not divides_any(case, 1):
+        failures.append("known-good: the factor 1 - u t t0 divides no invariant factor of a real family")
     ccase = smith_case((chosen["i"][0], Fraction(2), 0))
     if quadratic_exponents(ccase) != (0, 1) or ccase["complex_root_ranks"] != [27, 27]:
         failures.append("known-good: the complex family at t0 = 2 lacks the exponent pair (0, 1) or rank 27")
