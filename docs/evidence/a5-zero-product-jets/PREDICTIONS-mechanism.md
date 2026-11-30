@@ -115,3 +115,5 @@ Run on ALIENWARE from the pushed head; the predictions above stay as written.
   the pair (1, 1) of 1 - u t t0.
 - Not predicted, read from the record: the roots of 1 + t0^2 t^2 give u t t0 = +1 and -1 for u = +-i, so the quadratic
   is 1 - (u t t0)^2 and the product -1 is inert only in the real families (P-C2 scope).
+
+Correction after the hosted review of 2026-11-30, appended without editing the text above: the reading to test wrote 1 - r_P r_Q as the product (1 - rho_+)(1 - rho_-). That identity is false, since r_P r_Q = rho_+. The reading the record supports is that 1 - rho_+ and 1 - rho_- each lower the rank by 1, coinciding at real points (rho_- = rho_+) and multiplying to the quadratic 1 - rho_+^2 in the complex families (rho_- = -rho_+). The README states it so.

@@ -317,6 +317,12 @@ def monic_key(*coeffs: Fraction) -> tuple[str, ...]:
     return tuple(str(c / coeffs[-1]) for c in coeffs)
 
 
+def specialization_rank(job: tuple[Any, Any, Fraction]) -> int:
+    """The exact rank of dmu(tau) = m0 + tau m1, one pool item."""
+    m0, m1, tau = job
+    return int(zpj.rank([[p + tau * q for p, q in zip(r0, r1, strict=True)] for r0, r1 in zip(m0, m1, strict=True)]))
+
+
 def smith_case(item: tuple[Family, Fraction, int]) -> dict[str, Any]:
     fam, t0, role = item
     u = UNITS[zpj.gmul(fam[2], fam[5])]
@@ -332,8 +338,9 @@ def smith_case(item: tuple[Family, Fraction, int]) -> dict[str, Any]:
     taus = list(TAUS)
     if u in ("1", "-1"):
         taus.append(Fraction(1, 1) / (Fraction(int(u)) * t0))
-    for tau in taus:
-        rk = zpj.rank([[p + tau * q for p, q in zip(r0, r1, strict=True)] for r0, r1 in zip(m0, m1, strict=True)])
+    # Each specialization is an independent exact rank; inside a pooled Smith case the pool runs it in process.
+    ranks = zpj.parallel.ordered_map(specialization_rank, [(m0, m1, tau) for tau in taus], min_items=2)
+    for tau, rk in zip(taus, ranks, strict=True):
         count = sum(1 for d in diag if d(fmpq(tau.numerator, tau.denominator)) != 0)
         direct[str(tau)] = rk
         consistent = consistent and rk == count

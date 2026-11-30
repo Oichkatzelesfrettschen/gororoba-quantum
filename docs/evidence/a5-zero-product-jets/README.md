@@ -149,11 +149,12 @@ integers of [-50, 50] (`random.Random(56305)`, value 4 of the ANU QRNG draw
    - The complex families (u = +-i, 72 cases) are the deviation. The quadratic 1 + t0^2 t^2 = 1 - (u t t0)^2, whose two roots
      give u t t0 = +1 and u t t0 = -1, divides the 28th invariant factor once and the 27th not at all (P-C3 failed as
      written; P-C6 held on all 72), and the rank of dmu over Q(i) at each of its two roots is 27 (P-C5 held). The
-     reading that fits all three: 1 - r_P r_Q is the product of 1 - rho_+ and 1 - rho_-, the ratio products of the
-     split coordinates and of their conjugates, with rho_- = -rho_+ when u = +-i, so the root rho_+ = -1 is the root
-     rho_- = 1 and the product -1 is inert only at real points (P-C2 is a statement about the real families). Each factor lowers the rank by 1; at a real point the two coincide, so
-     the root has two independent kernel directions (exponent pair (1, 1), a semisimple double root) and the rank
-     falls from 28 to 26. This reading is an inference from these 144 cases; its falsifier is one family with another
+     reading that fits all three: the rank drop comes from two split factors 1 - rho_+ and 1 - rho_-, the ratio products
+     of the split coordinates and of their conjugates, each lowering the rank by 1. At a real point rho_+ = rho_- =
+     r_P r_Q, so both vanish together at r_P r_Q = 1 (a semisimple double root, exponent pair (1, 1)), the factor
+     1 - r_P r_Q appears in d_27 and in d_28, and the rank falls from 28 to 26; the product -1 is inert there (P-C2 is a
+     statement about the real families). In the complex families rho_- = -rho_+, so (1 - rho_+)(1 - rho_-) = 1 - rho_+^2
+     is the observed quadratic, and each of its roots lowers the rank by 1 (rank 27). This reading is an inference from these 144 cases; its falsifier is one family with another
      exponent pair or rank.
    - Boundaries. The invariant factors are one-variable slices at six rational values of the second parameter and at
      twelve families, so the statement over Q(i)(r, s) in two variables is a hypothesis, and the families hold real
