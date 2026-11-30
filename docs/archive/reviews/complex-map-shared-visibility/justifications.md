@@ -29,6 +29,13 @@ checked against the source; fixes land in 24ee46076 (code), aadb9dd61 (records) 
 | A5 | The readout-correction argument needs the correction to act on the y_h bit | Confirmed and stated | `gororoba_quantum/live_run.py` `readout_corrected` inverts every classical bit's calibrated channel |
 | A6 | Editing `reconcile_qpu_inventory.py` moves every audit's `replay_source_sha256` | Fixed in a4afb159b | the second-instance audit regenerated through `--snapshot`; its diff is that one line |
 
+## Hosted Codex (chatgpt-codex-connector), on head a7d135d1c
+
+| # | Finding | Verdict | Evidence |
+|---|---|---|---|
+| H1 (P1) | Serial loop over independent submitted-item checks breaks the repository's `parallel.py` rule | Fixed in 7ff7e881c | `check_item` through `parallel.ordered_map`; `RetentionError` crosses the pool; both runs rebuild 11 of 11 through it; twirled samplex bytes differ only by Qiskit's process-local circuit names, Samplexes equal after deserialization (11 of 11) |
+| H2 (P2) | A job of a nonuniform `pub_shots` allocation rebuilds and is counted at the record's maximum shots | Fixed in 7ff7e881c | `live_run._recorded_job_shots` in the rebuild, the job entry's `shots` in the comparison and the audit; a regression test in each; audits regenerated in 5fca2d7d0 |
+
 Conjectures carried forward as open items (hypothesis): a class-selective DD phase (codex), uniformized stochastic
 contraction under twirl (codex), samplomatic boxing overhead behind job 3's visibility loss (agy, zero-QPU test: diff of
 the two retained `submitted-isa.qpy` files). Their cheapest tests are in the readout's follow-up paragraph.
