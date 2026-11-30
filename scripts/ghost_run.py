@@ -931,9 +931,14 @@ def merge(path: Path, out: Path, device: str, index: dict[str, Any]) -> None:
         f"merge: {len(added)} runs in full ({len(replaced)} replace stale entries), {len(pairs)} (run, snapshot) pairs",
         flush=True,
     )
+    in_place = out.resolve() == path.resolve()
     if not added and not pairs and not replaced:
         # merged_result() would still record an empty merge; a retention whose run the record holds adds nothing.
-        print("merge: nothing to add; no change file", flush=True)
+        if in_place:
+            print("merge: nothing to add; no change file", flush=True)
+        else:
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(serialize(retained), encoding="utf-8")
         return
     costs = {name: pair_cost(added.get(name) or prepare(name, index)) for name in sorted({n for n, _ in pairs})}
     order = pool_order([costs[name] for name, _ in pairs])
@@ -947,7 +952,7 @@ def merge(path: Path, out: Path, device: str, index: dict[str, Any]) -> None:
         "seed": SEED,
     }
     merged = merged_result(retained, added, pairs, entries, provenance, replaced)
-    if out == path:
+    if in_place:
         written = record_chain.append(path, merged, read_base, serialize)
         print(f"merge: {written or 'nothing to add; no change file'}", flush=True)
         return

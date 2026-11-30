@@ -377,21 +377,61 @@ def evaluate_with_parts(
     return summary, computed_on
 
 
-def merge(retained: dict[str, Any], index: dict[str, Any]) -> dict[str, Any]:
-    """retained with each audited run it lacks evaluated and appended; every retained run keeps its summary.
+class Eligible:
+    """eligible_items() of one run under a fixed index, for the process pool."""
 
-    The result's ``merged`` list records each merge's added runs and package versions, and the decision is
-    recomputed over every run, so a retention adds its run without rerunning the retained ones.
+    def __init__(self, index: dict[str, Any]) -> None:
+        self.index = index
+
+    def __call__(self, name: str) -> tuple[dict[str, Any], list[tuple[str, int]], list[Item]]:
+        return eligible_items(name, self.index)
+
+
+def follows(run: dict[str, Any], prepared: tuple[dict[str, Any], list[tuple[str, int]], list[Item]]) -> bool:
+    """Whether a retained summary still follows from the run's current inputs (its header and replica count).
+
+    A newly indexed job of a listed run changes its members, execution snapshots or replicas, and so its header.
     """
-    have = {run["run"] for run in retained["runs"]}
-    added = [name for name in ghost_run.audited_runs() if name not in have]
+    header, _, items = prepared
+    if not items:
+        expected = {"out": "no member with an exact law", **header}
+        return all(run.get(key) == value for key, value in expected.items()) and "mean_difference" not in run
+    return all(run.get(key) == value for key, value in header.items()) and run.get("replicas") == len(items)
+
+
+def merge(retained: dict[str, Any], index: dict[str, Any]) -> dict[str, Any]:
+    """retained with each audited run it lacks, or whose inputs changed, evaluated; every other run keeps its summary.
+
+    Every audited run's inputs are prepared through the pool and compared with its retained summary; the replicas of
+    every run to evaluate then form one pooled map. The result's ``merged`` list records each merge's added and
+    replaced runs and package versions, and the decision is recomputed over every run.
+    """
+    names = ghost_run.audited_runs()
+    by_run = {run["run"]: run for run in retained["runs"]}
+    prepared = dict(zip(names, parallel.ordered_map(Eligible(index), names, min_items=2), strict=True))
+    todo = [name for name in names if name not in by_run or not follows(by_run[name], prepared[name])]
+    pairs = [item for name in todo for item in prepared[name][2]]
+    rows = parallel.ordered_map(replica_pair, pairs, min_items=2)
+    fresh: dict[str, dict[str, Any]] = {}
+    cursor = 0
+    for name in todo:
+        header, keys, items = prepared[name]
+        if not items:
+            fresh[name] = {"out": "no member with an exact law", **header}
+            continue
+        fresh[name] = run_summary(header, keys, rows[cursor : cursor + len(items)])
+        cursor += len(items)
+    added = [name for name in todo if name not in by_run]
+    replaced = [name for name in todo if name in by_run]
     platforms = dict(retained.get("platforms", {}))
-    runs = list(retained["runs"])
-    for name in added:
-        runs.append(evaluate(name, index))
+    for name in todo:
         platforms[name] = platform()
-        print(json.dumps({k: v for k, v in runs[-1].items() if k != "per_replica"}), flush=True)
-    merged = [*retained.get("merged", []), {"runs": added, "versions": versions()}] if added else retained.get("merged")
+        print(json.dumps({k: v for k, v in fresh[name].items() if k != "per_replica"}), flush=True)
+    runs = [fresh.get(run["run"], run) for run in retained["runs"]] + [fresh[name] for name in added]
+    entry: dict[str, Any] = {"runs": added, "versions": versions()}
+    if replaced:
+        entry["replaced"] = replaced
+    merged = [*retained.get("merged", []), entry] if todo else retained.get("merged")
     result = dict(retained, platforms=platforms, runs=runs, decision=decision(runs))
     if merged is not None:
         result["merged"] = merged
@@ -415,7 +455,7 @@ def main() -> int:
         return 0
     if args.merge:
         merged = merge(read_result(args.merge), index)
-        if args.out is None or args.out == args.merge:
+        if args.out is None or args.out.resolve() == args.merge.resolve():
             written = record_chain.append(args.merge, merged, read_base, serialize)
             print(f"merge: {written or 'nothing to add; no change file'}")
         else:
