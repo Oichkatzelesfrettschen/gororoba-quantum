@@ -2422,7 +2422,7 @@
   "new_campaign_cutoff": "2026-10-14T00:00:00Z",
   "observed_at": "2026-11-08T09:27:34.165468+00:00",
   "pub_count": 1446,
-  "replay_source_sha256": "79c3feb4d62f365cd7d052e8c33e7909bfcce8b9a9002ad8d113543dc91786b7",
+  "replay_source_sha256": "f0ec8c0545ae0149b0e8495501176c5855f31dfa628ac015f7da4d203a6c60d0",
   "schema": "qpu-job-retention-audit-v1",
   "scope": "All completed jobs in the retained service inventory have lossless raw archives, and every failed job's settled charge is bound to the collection that records why it returned no result. Offline replay establishes retained coverage at the observation time; subsequent live jobs require a fresh inventory.",
   "submitted_pub_shots": 8826060,
