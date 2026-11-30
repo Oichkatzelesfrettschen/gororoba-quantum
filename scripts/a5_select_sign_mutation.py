@@ -11,8 +11,9 @@ law (P9); the compiled circuits of isa.qpy reproduce the recorded ideal laws reg
 ideal contrasts of the Tuna-17 coin series carry the closed-form signs (P11).
 
 Arithmetic. Python int and Fraction for the products, signs, closed-form laws and contrasts; python-flint fmpq_mat for
-the ranks. The basis product comes from a doubling product written here, (a, b)(c, d) = (ac - conj(d) b, da + b conj(c)),
-which imports nothing from cd_core and is compared with cd_core.cd_sign on all 1024 pairs (P1). P10 and the comparison
+the ranks. The basis product comes from a doubling product written here,
+(a, b)(c, d) = (ac - conj(d) b, da + b conj(c)), which imports nothing from cd_core and is compared with cd_core.cd_sign
+on all 1024 pairs (P1). P10 and the comparison
 with the recorded ideal laws use double precision (Qiskit Statevector of the compiled region circuits and the floats of
 record.json); the record stores only the counts of those comparisons, so its bytes do not depend on floating-point
 summation order. No random draw enters. Independent items map through parallel.ordered_map in input order.
@@ -292,9 +293,7 @@ def k_item(job: tuple[Fraction, Columns]) -> dict[str, Any]:
     for twin, primary in TWIN_PAIRS:
         st, sp = k_signs(columns, t, twin), k_signs(columns, t, primary)
         mt, mp = twin[0] ^ twin[1], primary[0] ^ primary[1]
-        twins[pkm.operand_tag(twin)] = [
-            x for x in range(DIMENSION) if st[(x ^ mt, x)] != -sp[((x ^ 16) ^ mp, x ^ 16)]
-        ]
+        twins[pkm.operand_tag(twin)] = [x for x in range(DIMENSION) if st[(x ^ mt, x)] != -sp[((x ^ 16) ^ mp, x ^ 16)]]
     return {
         "operands": len(pairs) + len(HARDWARE_OPERANDS),
         "equal_to_a5": equal,
@@ -673,7 +672,9 @@ def validate(result: dict[str, Any]) -> None:
         require(row["one_flip_mutant_departs"] == signed, f"P9b: {key}")
         controls = row["control_members"]
         require(controls > 0 and row["control_plain_law_departs"] == controls, f"P9c: {key}")
-    require(laws["parallel_coset_ibm_fez"]["four_term_excluded"] > 0, "P7: the parallel record lost its four-term blocks")
+    require(
+        laws["parallel_coset_ibm_fez"]["four_term_excluded"] > 0, "P7: the parallel record lost its four-term blocks"
+    )
     for key, row in result["p10_compiled"].items():
         require(row["member_regions"] > 0 and row["within_tolerance"] == row["member_regions"], f"P10: {key}")
     tuna = result["p11_tuna_coin"]
@@ -691,10 +692,10 @@ def self_test() -> None:
         require(not fails, f"self-test: {name} passes on its mutant")
         controls += 1
 
-    control(table_mismatches(a5) == 0, table_mismatches(product_table("mutant")) == 0, "P1 against the mutant convention")
-    columns: Columns = {
-        t: {k: unit_columns((k, t)) for k in (1, 18)} for t in (Fraction(1), Fraction(2), Fraction(-3))
-    }
+    control(
+        table_mismatches(a5) == 0, table_mismatches(product_table("mutant")) == 0, "P1 against the mutant convention"
+    )
+    columns: Columns = {t: {k: unit_columns((k, t)) for k in (1, 18)} for t in (Fraction(1), Fraction(2), Fraction(-3))}
     base = pattern(dense(columns, Fraction(1), {1: 1, 18: 1}))
     negative = pattern(dense(columns, Fraction(-3), {1: 1, 18: 1}))
     control(negative == gauge(base, -1), negative == gauge(base, 1), "P3 gauge sign at t = -3 against +S P S")
