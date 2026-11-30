@@ -61,3 +61,19 @@ outcome, its mechanism and what refutes it.
 
 Outcome rule: the record passes only when every prediction holds; a failed prediction stays in this file and the
 README reports it as the finding.
+
+## Deviation found on the first run
+
+Recorded 2026-11-29 after the first complete run; the predictions above keep their text.
+
+- P8 fails on the cocycle-free controls. Every member with a signed SELECT reads A_5's law for every t of the grid, as
+  predicted. The cocycle-free members (`kmap_xor_*`, `cmap_xor_*`), whose SELECT carries no algebra signs, read the
+  oracle alone: at t < 0 the B_t oracle negates the upper member m of the pair {0, m}, the SELECT has no sign that
+  cancels it, and the law moves in the output bins i and j. The kernel map moves on 4 of its 4 cocycle-free members;
+  each coset map moves on the 2 members of the block whose output labels hold i and j, of 8; the Tuna-17 control
+  xor_ba holds neither label and keeps its contrasts. At t > 0 every member, cocycle-free ones included, reads A_5's
+  law. The record states this pattern (`cocycle_free_moved_at_negative_t`, `cocycle_free_changed_in_i_j`).
+- Three defects of the first draft of the producer were fixed before any prediction was scored: the Jordan column at
+  t = 0 vanishes for distinct units, the fmpq_mat rank needs fmpq entries, and the complemented readout twins are read
+  back through their complement before their bins are named. One validation line required the S gauge at t > 0, which
+  P4 does not state; it was corrected to P4's text.
