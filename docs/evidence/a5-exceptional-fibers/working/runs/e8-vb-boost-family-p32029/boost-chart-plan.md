@@ -26,6 +26,18 @@ Predictions:
 
 Falsifiers: P identically zero or constant; a sampled value among the roots; P(1) different from the retained value.
 
+## Probe result (2026-12-01, compute workstation, 3.8 s, 95 MB)
+
+[boost-chart-probe.json](boost-chart-probe.json): modulo 32029, P(w) = (-10951 w^4 + 2342) / w^2 = 2342 (9 w^4 + 1) / w^2.
+
+- B1 held: P is non-constant, with denominator w^2.
+- B2 held: P(1) = 23420 equals the value of the point script at w = 1, and none of the twelve sampled values is a root.
+- B3 held: P is even in w (P(iw) = -P(w), consistent with the equal frame scalars at 1 and 9115).
+- The numerator has no root in F_32029: w^4 = -1/9 has no solution there. Read in characteristic 0 (a rational
+  reconstruction of one modular result, a hypothesis until a second prime or Q(i) confirms it), the retained chart of
+  A5-600 fails exactly at the four complex values w^4 = -1/9 (|w| = 3^(-1/2), arguments pi/4 + k pi/2) and at w = 0, so
+  no real boost w > 0 leaves the chart; step B is needed only at those four complex values.
+
 ## Plan after the probe (not run here)
 
 | Step | Claim it decides | Cost from retained timings | Falsifier |
