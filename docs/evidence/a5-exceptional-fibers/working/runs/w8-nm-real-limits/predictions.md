@@ -23,3 +23,15 @@ recorded arc. Both values were first seen in scratch runs on the compute worksta
 - slice binding: all 105 C assignments equal the weight-slice frame matrix; orbit tangent rank 6, joint rank 15, with
   the boost in the generators and again without it (the producer keeps the G_2(C) x C^* tangent);
 - `b-tangent`: J_W8 = 0, rank 6 at r = 0 and 8 at r = 3/7 (nullity 12), no nonzero 12 x 12 minor.
+
+## Limit points (added 2026-12-01, after exploratory runs)
+
+The leading coefficients of the 24 selected Pfaffians of W along each arc, tested on the 144 relations of K. Values
+first seen in scratch runs on the compute workstation:
+
+| Arc | order (selected, all 126) | nonzero limit coordinates | relations nonzero at the limit |
+|---|---|---|---|
+| a | 2, 2 | 19 | 0 |
+| b | 4, 4 | 7 | 0 |
+| b-flip | 4, 4 | 8 | 8 (off V(K)) |
+| a with y(1) + 1 | 2, 2 | 19 | 19 (off V(K)) |

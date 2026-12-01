@@ -18,6 +18,10 @@ Arcs (coordinates s1..s9):
 - `iso`: the line r (1, 2, 3, 0, 5, 7, 0, 0, -109/4), inside the Iso germ, a rejecting control for the Iso residual.
 - `b-tangent`: the tangent line of arc b alone, r (1, 2, 0, 0, 0, 3, 0, 0, 0), which lies in V(J_W8) at nullity 12.
 
+For arcs a, b and b-flip, and for arc a with its limit moved, the record also takes the leading coefficients of the 24
+selected Pfaffians of the Schur form W (the generators G of map-wm-qi.log) and evaluates the 144 relations of K
+(relations-wm-qi.log) there: the limit of an arc in W8 lies on V_+(K), and the two mutants do not.
+
 The record also binds the C block to the weight-slice frame of weight_slice_fiber_relations.build_slice("N-") entry by
 entry, and checks that the orbit tangent space at z_0 and the nine normal vectors span C^15 (the slice is transverse).
 
@@ -53,6 +57,10 @@ sys.path.insert(0, str(ROOT / "docs" / "evidence" / "a5-kernel-attachments"))
 RECORD = HERE / "result.json"
 SCHEMA = "gororoba.a5.w8-nm-real-limits/1"
 SOURCE = HERE.parent / "w8-induced-slice-map" / "map-wm-qi.sing"
+SOURCE_LOG = HERE.parent / "w8-induced-slice-map" / "map-wm-qi.log"
+RELATIONS_LOG = HERE.parent / "w8-induced-slice-map" / "relations-wm-qi.log"
+# (arc, add 1 to the first limit coordinate): the limit-point test of the selected generators against K
+LIMITS: tuple[tuple[str, bool], ...] = (("a", False), ("b", False), ("b-flip", False), ("a", True))
 TIMEOUT_SECONDS = 1800
 SLICE = ("s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9")
 ARCS: dict[str, tuple[str, ...]] = {
@@ -162,10 +170,64 @@ def slice_binding(c_text: str | None = None) -> dict[str, int]:
     return {"c_entries": entries, "c_entries_differ": differ, "tangent_rank": tangent.shape[1], "joint_rank": joint}
 
 
-def run_arc(name: str) -> dict[str, Any]:
+def limit_script(name: str, perturb: bool) -> str:
+    """Leading coefficients of the 24 selected Pfaffians of the Schur form W along an arc, tested on the 144 relations.
+
+    W, the frame and the Pfaffian enumeration are the first 149 lines of map-wm-qi.sing; the selection is its log's
+    `selected` line; the relations are the RELATION lines of relations-wm-qi.log, each term i,j:c meaning c y_i y_j.
+    """
+    head = "\n".join(SOURCE.read_text(encoding="utf-8").splitlines()[:149])
+    _require(head.rstrip().endswith("matrix W=dB*Dm+transpose(X)*aB*X;"), "map-wm-qi.sing no longer builds W at line 149")
+    selected = [line for line in SOURCE_LOG.read_text(encoding="utf-8").splitlines() if line.startswith("RESULT selected ")]
+    _require(len(selected) == 1, "map-wm-qi.log: no single selected line")
+    selection = selected[0].removeprefix("RESULT selected ").strip()
+    _require(len(selection.split(",")) == 24, "the selection does not have 24 generators")
+    relations = []
+    for line in RELATIONS_LOG.read_text(encoding="utf-8").splitlines():
+        if line.startswith("RELATION "):
+            terms = []
+            for term in line.removeprefix("RELATION ").split():
+                pair, coefficient = term.split(":")
+                first, second = pair.split(",")
+                terms.append(f"({coefficient})*y({first})*y({second})")
+            relations.append("+".join(terms))
+    _require(len(relations) == 144, f"relations-wm-qi.log holds {len(relations)} relations, expected 144")
+    image = ",".join(x.replace("r", "t") for x in ARCS[name])
+    shift = "yl2[1]=yl2[1]+1;" if perturb else ""
+    return "\n".join(
+        (
+            head,
+            "proc pf4(matrix A,int a,int b,int c,int d){ return(A[a,b]*A[c,d]-A[a,c]*A[b,d]+A[a,d]*A[b,c]); }",
+            "ideal PF; int a; int b; int c; int d; int n=0;",
+            "for(a=1;a<=6;a++){for(b=a+1;b<=7;b++){for(c=b+1;c<=8;c++){for(d=c+1;d<=9;d++){",
+            " n++; PF[n]=pf4(W,a,b,c,d); }}}}",
+            f"intvec sel={selection};",
+            "ring A=(0,i),(t),dp; minpoly=i^2+1;",
+            f"map phi=r,{image},0;",
+            "ideal P=phi(PF);",
+            "proc lowdeg(poly f){ int k=0; while(jet(f,k)==0){k++;} return(k); }",
+            "int nu=-1; int nuall=-1; int j;",
+            "for(j=1;j<=size(sel);j++){ if(P[sel[j]]!=0){ if(nu<0 or lowdeg(P[sel[j]])<nu){nu=lowdeg(P[sel[j]]);} } }",
+            "for(j=1;j<=126;j++){ if(P[j]!=0){ if(nuall<0 or lowdeg(P[j])<nuall){nuall=lowdeg(P[j]);} } }",
+            'print("RESULT order_selected "+string(nu)); print("RESULT order_all "+string(nuall));',
+            "ideal yl; for(j=1;j<=size(sel);j++){ yl[j]=subst(jet(P[sel[j]],nu)-jet(P[sel[j]],nu-1),t,1); }",
+            "int nz=0; for(j=1;j<=size(sel);j++){ if(yl[j]!=0){nz++;} }",
+            'print("RESULT limit_nonzero "+string(nz));',
+            "ring Y=(0,i),(t,y(1..24)),dp; minpoly=i^2+1;",
+            "ideal K=" + ",".join(relations) + ";",
+            f"ideal yl2=imap(A,yl); {shift}",
+            "map at=Y,0,yl2[1..24]; ideal Kat=at(K);",
+            'print("RESULT relations "+string(ncols(K)));',
+            'print("RESULT relations_nonzero_at_limit "+string(size(simplify(Kat,2))));',
+            "quit;",
+        )
+    )
+
+
+def _singular(text: str, label: str) -> dict[str, str]:
     with tempfile.TemporaryDirectory() as tmp:
-        path = Path(tmp) / f"{name}.sing"
-        path.write_text(script(ARCS[name]), encoding="utf-8")
+        path = Path(tmp) / f"{label}.sing"
+        path.write_text(text, encoding="utf-8")
         done = subprocess.run(
             ["Singular", "-q", "--no-rc", str(path)],
             capture_output=True,
@@ -173,13 +235,32 @@ def run_arc(name: str) -> dict[str, Any]:
             timeout=TIMEOUT_SECONDS,
             check=False,
         )
-    _require(done.returncode == 0, f"arc {name}: Singular exit {done.returncode}: {done.stderr[-400:]}")
-    _require("error" not in done.stdout, f"arc {name}: Singular reported an error: {done.stdout[-400:]}")
+    _require(done.returncode == 0, f"{label}: Singular exit {done.returncode}: {done.stderr[-400:]}")
+    _require("error" not in done.stdout, f"{label}: Singular reported an error: {done.stdout[-400:]}")
     results: dict[str, str] = {}
     for line in done.stdout.splitlines():
         found = RESULT.match(line)
         if found:
             results[found.group(1)] = found.group(2)
+    return results
+
+
+def run_limit(item: tuple[str, bool]) -> dict[str, Any]:
+    name, perturb = item
+    results = _singular(limit_script(name, perturb), f"limit-{name}{'-perturbed' if perturb else ''}")
+    return {
+        "arc": name,
+        "perturbed": perturb,
+        "order_selected": int(results["order_selected"]),
+        "order_all": int(results["order_all"]),
+        "limit_nonzero": int(results["limit_nonzero"]),
+        "relations": int(results["relations"]),
+        "relations_nonzero_at_limit": int(results["relations_nonzero_at_limit"]),
+    }
+
+
+def run_arc(name: str) -> dict[str, Any]:
+    results = _singular(script(ARCS[name]), name)
     orders = [int(x) for x in results["minor10_orders"].split(",")]
     histogram = {str(k): n for k, n in enumerate(orders[:HISTOGRAM]) if n}
     if orders[HISTOGRAM]:
@@ -204,12 +285,16 @@ def run_arc(name: str) -> dict[str, Any]:
 def build() -> dict[str, Any]:
     names = list(ARCS)
     rows = parallel.ordered_map(run_arc, names, min_items=2)
+    limits = parallel.ordered_map(run_limit, list(LIMITS), min_items=2)
     return {
+        "limits": limits,
         "schema": SCHEMA,
         "inputs": {
             "producer_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
             "c_source": str(SOURCE.relative_to(ROOT)),
             "c_source_sha256": hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
+            "selection_log_sha256": hashlib.sha256(SOURCE_LOG.read_bytes()).hexdigest(),
+            "relations_log_sha256": hashlib.sha256(RELATIONS_LOG.read_bytes()).hexdigest(),
         },
         "germs": {"J_W8": J_W8, "J_Iso": J_ISO},
         "slice": slice_binding(),
@@ -239,6 +324,19 @@ def verdicts(record: dict[str, Any]) -> list[str]:
     tangent = arcs["b-tangent"]
     if any(x != "0" for x in tangent["jw_on_arc"]) or tangent["rank_at_3_7"] != 8 or tangent["minors12_nonzero"] != 0:
         out.append("b-tangent: the tangent line of b should lie in V(J_W8) with rank 8 (nullity 12)")
+    expected = {
+        ("a", False): (2, 0, True),
+        ("b", False): (4, 0, True),
+        ("b-flip", False): (4, None, False),
+        ("a", True): (2, None, False),
+    }
+    for limit in record["limits"]:
+        order, _, on_k = expected[(limit["arc"], limit["perturbed"])]
+        label = f"limit {limit['arc']}{' perturbed' if limit['perturbed'] else ''}"
+        if limit["order_selected"] != order or limit["order_all"] != order or limit["relations"] != 144:
+            out.append(f"{label}: orders {limit['order_selected']}, {limit['order_all']}, expected {order}")
+        if (limit["relations_nonzero_at_limit"] == 0) != on_k:
+            out.append(f"{label}: {limit['relations_nonzero_at_limit']} relations nonzero, on V(K) expected {on_k}")
     flip = arcs["b-flip"]
     if all(x == "0" for x in flip["jw_on_arc"]) or flip["minors12_nonzero"] == 0:
         out.append("b-flip: the mutated arc stays in V(J_W8) or keeps rank 10")
@@ -260,6 +358,10 @@ def self_test() -> list[str]:
         ("iso", "rank_at_3_7", 12),
         ("b-tangent", "rank_at_3_7", 10),
     )
+    limit_mutant = json.loads(json.dumps(record))
+    limit_mutant["limits"][0]["relations_nonzero_at_limit"] = 3
+    if not verdicts(limit_mutant):
+        problems.append("a limit of arc a off V(K) passes")
     for name, key, value in mutants:
         mutant = json.loads(json.dumps(record))
         mutant["arcs"][name][key] = value
