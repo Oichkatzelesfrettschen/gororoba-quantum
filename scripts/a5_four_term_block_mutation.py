@@ -270,7 +270,8 @@ def self_test() -> None:
     a5_laws, laws = arm_laws(zero, pft.sign_table(zero)), arm_laws(zero, table)
     top = pft.top_vector(pft.block_matrix(zero, pft.sign_table(zero)))
     moved = top.copy()
-    moved[1] = -moved[1]
+    nonzero = int(np.argmax(np.abs(top) > pft.ZERO))
+    moved[nonzero] = -moved[nonzero]
     control(
         equal(a5_laws["C"], laws["C"]),
         equal(circuit_law(zero, np.ones((4, 4)), moved), a5_laws["C"]),
