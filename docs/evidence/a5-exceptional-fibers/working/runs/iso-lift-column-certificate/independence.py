@@ -169,7 +169,7 @@ def self_test() -> None:
         raise AssertionError("the clean count at K = 3 is not 17")
     # Three selected Pfaffians of one weight; the first is replaced by the sum of the other two.
     raw, selected = images(3)
-    same = {}
+    same: dict[int, list[int]] = {}
     for i, a in enumerate(selected):
         if a in raw:
             same.setdefault(raw[a][1], []).append(i)
