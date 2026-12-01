@@ -2677,10 +2677,13 @@
  ],
  "census_t_minus_1": {
   "column0_orthogonal": 1085,
+  "degenerate_moved": 0,
+  "degenerate_probe_moves": 455,
   "gram_commutes_with_s": 1085,
-  "moved": 0,
   "operands": 1085,
-  "same_arms": 1085
+  "same_arms": 1085,
+  "simple_moved": 0,
+  "top_simple": 630
  },
  "grid": [
   "1/3",
