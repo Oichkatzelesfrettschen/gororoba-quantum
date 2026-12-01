@@ -7,6 +7,7 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [orientation-merged-readout-qubit/README.md](orientation-merged-readout-qubit/README.md) | opencode glm red team on the per-operand readout list of the A5-242 merged run (PR 1131) |
 | [bit4-idle-phase-producer/README.md](bit4-idle-phase-producer/README.md) | codex and an opencode glm red team on the bit-4 idle-phase producer and its CZ-phase competitor fit (PR 1126) |
 | [a5-e8-vb-boost-chart/README.md](a5-e8-vb-boost-chart/README.md) | The Advisor on the E8-bar -> VB boost plan and chart probe (PR 1129, A5-738): the retained chart holds except where 9 w^4 + 1 = 0 |
 | [a5-grading-characters/README.md](a5-grading-characters/README.md) | The Advisor and hosted Codex on the grading characters of A_5 (PR 1125, A5-734): the transport diagonal is chi_8, not the A5-013 action; products through cd_multiply_exact and the C conjugation checked |

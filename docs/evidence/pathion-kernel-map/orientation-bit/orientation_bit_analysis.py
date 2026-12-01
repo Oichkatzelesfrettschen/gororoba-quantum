@@ -5,8 +5,10 @@ The case is written in docs/design/pathion-kernel-map-orientation-bit.md.
 The case asks whether the paired character gap lambda_16 - lambda_0 of the ibm_fez kernel map follows the orientation
 qubit. For one operand it reads four units of group pathion_kernel_map_orientation over replicas (chip
 regions): ctrl (orientation on bit 4), move (orientation on bit 1), xtwin (ctrl with one X on data qubit 4 before
-readout) and swap (ctrl with data wires 1 and 4 exchanged, so that bit 4 sits on the physical qubit that carries bit 1
-in the other units). Per replica, with lambda_a = c^_obs,a / c^_ideal,a on the Walsh support of the ideal contrast
+readout) and swap (ctrl with data wires 1 and 4 exchanged, intended to put bit 4 on the physical qubit that carries
+bit 1 in the other units; on the pinned merged ibm_kingston compile the router returned bit 4 to the control's measured
+qubit in 11 of 11 regions, readout_qubits.py of orientation-bit-merged-kingston). Per replica, with
+lambda_a = c^_obs,a / c^_ideal,a on the Walsh support of the ideal contrast
 (nhat_spectral.coefficients, nhat_spectral.unit_spectrum; this module reuses both):
 
     ctrl   G16  = lambda_16 - lambda_0
@@ -61,10 +63,11 @@ signed visibility V_hat (nhat_bias.estimate, the quantity behind the retained 0.
 DEAD_VISIBILITY. When more than one third of the regions are dead the analysis runs a second time over the live regions
 and a verdict counts only when both runs read it; fewer than MIN_LIVE live regions leave every verdict unresolved.
 
-Exploratory output (outside the family, the power calculation and the verdict). With --readout-errors, one calibration
-readout error of the bit-4 physical qubit per replica, the analysis reports the correlation of the replica's control
-gap G16 with it. A per-qubit readout flip predicts negative gaps at both nullities, so the nullity-12 positive sign is
-the sign that readout cannot produce.
+Exploratory output (outside the family, the power calculation and the verdict). With --readout-errors, the calibration
+readout error of the bit-4 physical qubit per replica (one list per operand tag, since routing can place each operand's
+bit 4 on its own qubit; a single list only when the operands share it), the analysis reports the correlation of the
+replica's control gap G16 with it. A per-qubit readout flip predicts negative gaps at both nullities, so the
+nullity-12 positive sign is the sign that readout cannot produce.
 
 Modes:
     "$PYTHON" orientation_bit_analysis.py --self-test        decision rule on injected effects, with controls
@@ -402,16 +405,30 @@ def _readings(units: dict[str, nb.Unit], floors: Floors) -> tuple[dict[str, dict
     return tests, [readings(tests, operand, n - 1) for operand in pko.OPERANDS], n
 
 
-def readout_correlation(units: dict[str, nb.Unit], readout_errors: list[float]) -> dict[str, Any]:
+def readout_correlation(
+    units: dict[str, nb.Unit], readout_errors: list[float] | dict[str, list[float]]
+) -> dict[str, Any]:
     """Exploratory: per operand, the Pearson and Spearman correlation over replicas of the control gap G16 with the
-    calibration readout error of the bit-4 physical qubit of each replica's region."""
+    calibration readout error of the bit-4 physical qubit of each replica's region. Routing places bit 4 of each operand
+    on its own qubit, so a mapping keyed by operand tag gives each operand its own list; a single list serves every
+    operand and is right only when the operands share that qubit."""
     out: dict[str, Any] = {"status": "exploratory, outside the family and the verdict", "operands": {}}
+    if isinstance(readout_errors, dict):
+        unknown = sorted(set(readout_errors) - {tag(operand) for operand in pko.OPERANDS})
+        if unknown:
+            raise KeyError(f"readout errors name unknown operands {unknown}")
     for operand in pko.OPERANDS:
         gap = replica_statistics(units, operand)["ctrl_g16"]
-        if len(readout_errors) != len(gap):
-            raise ValueError(f"{len(readout_errors)} readout errors for {len(gap)} replicas")
-        pearson = stats.pearsonr(gap, readout_errors)
-        spearman = stats.spearmanr(gap, readout_errors)
+        if isinstance(readout_errors, dict):
+            if tag(operand) not in readout_errors:
+                raise KeyError(f"readout errors name no list for operand {tag(operand)}")
+            errors = readout_errors[tag(operand)]
+        else:
+            errors = readout_errors
+        if len(errors) != len(gap):
+            raise ValueError(f"{len(errors)} readout errors for {len(gap)} replicas")
+        pearson = stats.pearsonr(gap, errors)
+        spearman = stats.spearmanr(gap, errors)
         out["operands"][tag(operand)] = {
             "n": len(gap),
             "pearson_r": float(pearson.statistic),
@@ -475,14 +492,18 @@ def merge_jobs(
     return entry, merged_floors
 
 
-def analyze_flat(entry: dict[str, Any], readout_errors: list[float] | None = None) -> dict[str, Any]:
+def analyze_flat(
+    entry: dict[str, Any], readout_errors: list[float] | dict[str, list[float]] | None = None
+) -> dict[str, Any]:
     """analyze() against the band [0, 0] of every region (no model floor), for synthetic entries and the superseded
     rule."""
     n = len(next(iter(entry["measured"].values())))
     return analyze(entry, zero_floors(n), readout_errors)
 
 
-def analyze(entry: dict[str, Any], floors: Floors, readout_errors: list[float] | None = None) -> dict[str, Any]:
+def analyze(
+    entry: dict[str, Any], floors: Floors, readout_errors: list[float] | dict[str, list[float]] | None = None
+) -> dict[str, Any]:
     """Verdicts of one collected entry; floors holds, per operand tag, the lower and upper edge of the floor band of C
     for each region (block) of the entry."""
     units = units_from_entry(entry)
@@ -1021,7 +1042,11 @@ def main() -> int:
         "--floors", type=Path, nargs="+", help="per job, the floors.json of compile_case.py --floors-from (required)"
     )
     ap.add_argument("--retained-collect", type=Path, help=f"{RETAINED_COLLECT}, read by --power and --self-test")
-    ap.add_argument("--readout-errors", type=Path, help="JSON list: readout error of the bit-4 qubit per replica")
+    ap.add_argument(
+        "--readout-errors",
+        type=Path,
+        help="JSON: readout error of the bit-4 qubit per replica, a list or a mapping keyed by operand tag",
+    )
     args = ap.parse_args()
     retained = json.loads(args.retained_collect.read_text()) if args.retained_collect else None
     if args.self_test:
