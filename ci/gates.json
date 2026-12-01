@@ -7650,7 +7650,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/pathion-kernel-map/bit4-idle-phase/bit4_idle_phase.py --check docs/evidence/pathion-kernel-map/bit4-idle-phase",
       "name": "core-bit4-idle-phase-replay",
-      "seconds": 2450,
+      "seconds": 467,
       "workers": "all",
       "replays": [
         "docs/evidence/pathion-kernel-map/bit4-idle-phase/extend.json",
@@ -7663,7 +7663,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/pathion-kernel-map/bit4-idle-phase/bit4_idle_phase.py --self-test",
       "name": "core-bit4-idle-phase-self-test",
-      "seconds": 640,
+      "seconds": 416,
       "workers": "all"
     }
   ],

@@ -17,8 +17,9 @@ GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 "$PYTHON" -B -W error docs/ev
 GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 "$PYTHON" -B -W error docs/evidence/pathion-kernel-map/bit4-idle-phase/bit4_idle_phase.py --check docs/evidence/pathion-kernel-map/bit4-idle-phase
 ```
 
-`--out` and `--check` take WALL_CHECK on ALIENWARE and `--self-test` WALL_SELF (32 threads, qiskit 2.6.2, qiskit-aer 0.18.2, scipy 1.17.1,
-numpy 2.2.6, Python 3.14.9; the host was shared, see Limits). Platform of the records: AMD Ryzen 9 7945HX (Zen 4) under WSL2, numpy
+`--out` and `--check` take 467 s on ALIENWARE and `--self-test` 416 s (wall time at the default 32 workers, qiskit 2.6.2, qiskit-aer 0.18.2, scipy 1.17.1,
+numpy 2.2.6, Python 3.14.9; the host was shared, see Limits). The gates `core-bit4-idle-phase-replay` (`--check`) and
+`core-bit4-idle-phase-self-test` (`--self-test`) carry these wall times as their `seconds`. Platform of the records: AMD Ryzen 9 7945HX (Zen 4) under WSL2, numpy
 dispatch up to AVX512_ICL (AVX512_SPR not found), OpenBLAS 0.3.32 core Cooperlake with 32 threads; the gate is proven on that machine
 only. Every loop over independent items goes through `ordered_map` of `gororoba_quantum/parallel.py`: every fit start of every region,
 model and bound is one pool item, and the best fit of each region and model is reduced from them in start order. The one exception is
@@ -341,6 +342,8 @@ What else the competitor shows:
 - Fits use 32 bins of one unit per region. Held-out wins of one region are single comparisons; the known-bad control shows one
   chance M2 win in 32.
 - The XX-arm comparison crosses compiles. Its 8-region mean is a distributional statement.
-- The records fix the arithmetic of one machine class. The byte replay held on ALIENWARE at the default worker count (32 threads, 231 s) and at
-  GOROROBA_WORKERS=6 (361 s). Another CPU or library build can move the last printed digit of a fit.
+- The records fix the arithmetic of one machine class. The byte replay held on ALIENWARE at the default worker count (32 threads, 467 s) and at
+  GOROROBA_WORKERS=6 (745 s), and `--self-test` passed in 416 s. Another session's jobs held the host during these runs (load average 36 to
+  57 on 32 threads), so each wall time exceeds an idle host's: the first `--out` of the restructured producer, started at load 4, took 337 s.
+  Another CPU or library build can move the last printed digit of a fit.
 - Every number is simulation. The mechanisms are hypotheses that reproduce a measured gap; none identifies the cause.
