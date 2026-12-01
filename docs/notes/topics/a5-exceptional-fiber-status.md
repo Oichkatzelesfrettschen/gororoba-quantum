@@ -1,7 +1,7 @@
 # A_5 exceptional fibers: goal, status by layer and open theorems
 
 This page states what the A_5 fiber program is for, where each layer stood on 2026-11-23 by the claim ledger
-([`ledger.tsv`](../../evidence/a5-exceptional-fibers/ledger.tsv), then 585 rows; 707 on 2026-11-30), where each incidence stands
+([`ledger.tsv`](../../evidence/a5-exceptional-fibers/ledger.tsv), then 585 rows; 710 on 2026-12-01), where each incidence stands
 claim by claim on 2026-11-30, which theorems remain between the
 record and the registry claim, and what the next computations and formal proofs are. The measurements and methods
 live in [a5-exceptional-fiber-findings.md](a5-exceptional-fiber-findings.md) and in the evidence directories; this
