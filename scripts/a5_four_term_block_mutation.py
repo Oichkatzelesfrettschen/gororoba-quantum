@@ -225,7 +225,7 @@ def validate(result: dict[str, Any]) -> None:
     require(result["grid"] == [ssm.label(t) for t in TS], "grid differs")
     rows = result["blocks"]
     require(len(rows) == 16 * len(TS), f"block count {len(rows)}")
-    kinds = {}
+    kinds: dict[str, str] = {}
     for row in rows:
         kinds.setdefault(row["block"], row["kind"])
         where = f"{row['block']} at t = {row['t']}"

@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 
 import a5_four_term_block_mutation as record  # noqa: E402
+
 import pathion_four_term_block as pft  # noqa: E402
 
 
