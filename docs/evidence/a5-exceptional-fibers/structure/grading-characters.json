@@ -1,0 +1,280 @@
+{
+ "G1": true,
+ "automorphism_failures": {
+  "0": 0,
+  "1": 0,
+  "10": 0,
+  "11": 0,
+  "12": 0,
+  "13": 0,
+  "14": 0,
+  "15": 0,
+  "16": 0,
+  "17": 0,
+  "18": 0,
+  "19": 0,
+  "2": 0,
+  "20": 0,
+  "21": 0,
+  "22": 0,
+  "23": 0,
+  "24": 0,
+  "25": 0,
+  "26": 0,
+  "27": 0,
+  "28": 0,
+  "29": 0,
+  "3": 0,
+  "30": 0,
+  "31": 0,
+  "4": 0,
+  "5": 0,
+  "6": 0,
+  "7": 0,
+  "8": 0,
+  "9": 0
+ },
+ "exact_maps": [
+  8,
+  12,
+  19,
+  23
+ ],
+ "projective_maps": [
+  8,
+  9,
+  12,
+  13,
+  18,
+  19,
+  22,
+  23
+ ],
+ "schema": "a5-grading-characters-v1",
+ "transport": [
+  {
+   "anti_linear": false,
+   "exact": false,
+   "mask": 0,
+   "scalar": null,
+   "up_to_scalar": false
+  },
+  {
+   "anti_linear": false,
+   "exact": false,
+   "mask": 1,
+   "scalar": null,
+   "up_to_scalar": false
+  },
+  {
+   "anti_linear": false,
+   "exact": false,
+   "mask": 2,
+   "scalar": null,
+   "up_to_scalar": false
+  },
+  {
+   "anti_linear": false,
+   "exact": false,
+   "mask": 3,
+   "scalar": null,
+   "up_to_scalar": false
+  },
+  {
+   "anti_linear": false,
+   "exact": false,
+   "mask": 4,
+   "scalar": null,
+   "up_to_scalar": false
+  },
+  {
+   "anti_linear": false,
+   "exact": false,
+   "mask": 5,
+   "scalar": null,
+   "up_to_scalar": false
+  },
+  {
+   "anti_linear": false,
+   "exact": false,
+   "mask": 6,
+   "scalar": null,
+   "up_to_scalar": false
+  },
+  {
+   "anti_linear": false,
+   "exact": false,
+   "mask": 7,
+   "scalar": null,
+   "up_to_scalar": false
+  },
+  {
+   "anti_linear": false,
+   "exact": true,
+   "mask": 8,
+   "scalar": "1",
+   "up_to_scalar": true
+  },
+  {
+   "anti_linear": false,
+   "exact": false,
+   "mask": 9,
+   "scalar": "-1",
+   "up_to_scalar": true
+  },
+  {
+   "anti_linear": false,
+   "exact": false,
+   "mask": 10,
+   "scalar": null,
+   "up_to_scalar": false
+  },
+  {
+   "anti_linear": false,
+   "exact": false,
+   "mask": 11,
+   "scalar": null,
+   "up_to_scalar": false
+  },
+  {
+   "anti_linear": false,
+   "exact": true,
+   "mask": 12,
+   "scalar": "1",
+   "up_to_scalar": true
+  },
+  {
+   "anti_linear": false,
+   "exact": false,
+   "mask": 13,
+   "scalar": "-1",
+   "up_to_scalar": true
+  },
+  {
+   "anti_linear": false,
+   "exact": false,
+   "mask": 14,
+   "scalar": null,
+   "up_to_scalar": false
+  },
+  {
+   "anti_linear": false,
+   "exact": false,
+   "mask": 15,
+   "scalar": null,
+   "up_to_scalar": false
+  },
+  {
+   "anti_linear": true,
+   "exact": false,
+   "mask": 16,
+   "scalar": null,
+   "up_to_scalar": false
+  },
+  {
+   "anti_linear": true,
+   "exact": false,
+   "mask": 17,
+   "scalar": null,
+   "up_to_scalar": false
+  },
+  {
+   "anti_linear": true,
+   "exact": false,
+   "mask": 18,
+   "scalar": "-1",
+   "up_to_scalar": true
+  },
+  {
+   "anti_linear": true,
+   "exact": true,
+   "mask": 19,
+   "scalar": "1",
+   "up_to_scalar": true
+  },
+  {
+   "anti_linear": true,
+   "exact": false,
+   "mask": 20,
+   "scalar": null,
+   "up_to_scalar": false
+  },
+  {
+   "anti_linear": true,
+   "exact": false,
+   "mask": 21,
+   "scalar": null,
+   "up_to_scalar": false
+  },
+  {
+   "anti_linear": true,
+   "exact": false,
+   "mask": 22,
+   "scalar": "-1",
+   "up_to_scalar": true
+  },
+  {
+   "anti_linear": true,
+   "exact": true,
+   "mask": 23,
+   "scalar": "1",
+   "up_to_scalar": true
+  },
+  {
+   "anti_linear": true,
+   "exact": false,
+   "mask": 24,
+   "scalar": null,
+   "up_to_scalar": false
+  },
+  {
+   "anti_linear": true,
+   "exact": false,
+   "mask": 25,
+   "scalar": null,
+   "up_to_scalar": false
+  },
+  {
+   "anti_linear": true,
+   "exact": false,
+   "mask": 26,
+   "scalar": null,
+   "up_to_scalar": false
+  },
+  {
+   "anti_linear": true,
+   "exact": false,
+   "mask": 27,
+   "scalar": null,
+   "up_to_scalar": false
+  },
+  {
+   "anti_linear": true,
+   "exact": false,
+   "mask": 28,
+   "scalar": null,
+   "up_to_scalar": false
+  },
+  {
+   "anti_linear": true,
+   "exact": false,
+   "mask": 29,
+   "scalar": null,
+   "up_to_scalar": false
+  },
+  {
+   "anti_linear": true,
+   "exact": false,
+   "mask": 30,
+   "scalar": null,
+   "up_to_scalar": false
+  },
+  {
+   "anti_linear": true,
+   "exact": false,
+   "mask": 31,
+   "scalar": null,
+   "up_to_scalar": false
+  }
+ ]
+}

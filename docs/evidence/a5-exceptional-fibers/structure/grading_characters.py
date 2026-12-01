@@ -25,8 +25,9 @@ ROOT = HERE.parents[3]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 sys.path.insert(0, str(HERE.parent.parent / "a5-kernel-attachments"))
 
-import cd_core  # noqa: E402
 import weight_slice_fiber_relations as ws  # noqa: E402
+
+import cd_core  # noqa: E402
 from parallel import ordered_map  # noqa: E402
 
 RESULT = HERE / "grading-characters.json"
@@ -54,7 +55,9 @@ def transport(z_minus: sympy.Matrix, z_plus: sympy.Matrix) -> list[dict[str, Any
     rows = []
     for anti in (False, True):
         for mask in range(16):
-            image = sympy.Matrix([sign(mask, k + 1) * (sympy.conjugate(x) if anti else x) for k, x in enumerate(z_minus)])
+            image = sympy.Matrix(
+                [sign(mask, k + 1) * (sympy.conjugate(x) if anti else x) for k, x in enumerate(z_minus)]
+            )
             exact = bool(sympy.simplify(image - z_plus).is_zero_matrix)
             pivot = next(k for k in range(len(z_plus)) if z_plus[k] != 0)
             ratio = sympy.simplify(image[pivot] / z_plus[pivot]) if image[pivot] != 0 else None
