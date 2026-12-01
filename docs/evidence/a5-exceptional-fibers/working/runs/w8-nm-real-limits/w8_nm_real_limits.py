@@ -154,7 +154,8 @@ def slice_binding(c_text: str | None = None) -> dict[str, int]:
         if sp.expand(sp.sympify(found.group(3).replace("^", "**"), locals=names) - frame[a, b]) != 0:
             differ += 1
     phase = weight._phase_matrix()
-    generators = [phase * weight._derivation_matrix(k) * phase.inv() for k in range(len(weight.independent.DERS))]
+    derivations = range(len(weight.independent.DERS))
+    generators = [phase * weight._derivation_matrix(k) * phase.inv() for k in derivations]
     generators += [sp.eye(15)]
     tangent = sp.Matrix.hstack(*sp.Matrix.hstack(*[g * piece.z0 for g in generators]).columnspace())
     joint = sp.Matrix.hstack(tangent, *[vector for _, vector in piece.normal]).rank()
