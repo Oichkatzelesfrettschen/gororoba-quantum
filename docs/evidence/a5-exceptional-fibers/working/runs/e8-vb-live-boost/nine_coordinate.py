@@ -162,7 +162,7 @@ def axis_script() -> str:
         '"RESULT axis_J_nonzero",size(simplify(JA,2));\n'
         '"RESULT axis_F_nonzero",size(simplify(FA,2));\n'
         '"RESULT axis_F_at_beta1_nonzero",size(simplify(subst(FA,t9,1),2));\n'
-        '"RESULT germ_ideal_J_has_t9",size(simplify(J-subst(J,t9,0),2));\n'
+        '"RESULT germ_ideal_J_has_t9",size(ideal(matrix(J)-matrix(subst(J,t9,0))));\n'
         '"RESULT done 1";\nquit;\n'
     )
 
