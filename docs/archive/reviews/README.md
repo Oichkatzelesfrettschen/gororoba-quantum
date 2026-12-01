@@ -7,6 +7,7 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [a5-successor-routing/README.md](a5-successor-routing/README.md) | agy Neon red team and the Advisor on routing the A_5 scalar-mutation successor case to Heron r2: routing refuted, tile ranking of the three backends, the case routed to IQM Garnet (owner, 2026-11-30) |
 | [a5-w8-special-fiber-subloci/README.md](a5-w8-special-fiber-subloci/README.md) | Hosted Codex review on the W8 special-fiber sub-loci certificate and H_03 minimal mutation test (PR 1090): synthetic in-memory fixtures for workflow tests and the full-grid fixed normalization C_grid = 20 beside the \|t\| <= 2 campaign normalization C = 10 |
 | [a5-evidence-real-checkout-paths/review-record.md](a5-evidence-real-checkout-paths/review-record.md) | Advisor, hosted Codex and an opencode red team on the a5 kernel generator and rank-locus probes re-pointed at the workspace checkout (PR 1061): the lint scope, the probe import path, the missed make_kernel.py, the restored vb manifest and the arc scripts moved to PR 1064 |
 | [ascella-ci-check-split/review-record.md](ascella-ci-check-split/review-record.md) | opencode-go red team and the Advisor on the Ascella check split (PR 1066): the plan-path boundary, the pinned frozen successor and the caller sweep |
