@@ -152,6 +152,21 @@ def read_local(case: str) -> dict[str, Any]:
             "errors": len(re.findall(r"^\s*\? ", log, re.MULTILINE))}
 
 
+def axis_script() -> str:
+    """The nine-coordinate boost input cut after its generators, with t1..t8 = 0 and beta = t9 live."""
+    text = script("boost")
+    cut = text.index("intvec CandidateOriginal")
+    zero = ",".join(f"t{i},0" for i in range(1, 9))
+    return text[:cut] + (
+        f'ideal JA=subst(J,{zero}); ideal FA=subst(F,{zero});\n'
+        '"RESULT axis_J_nonzero",size(simplify(JA,2));\n'
+        '"RESULT axis_F_nonzero",size(simplify(FA,2));\n'
+        '"RESULT axis_F_at_beta1_nonzero",size(simplify(subst(FA,t9,1),2));\n'
+        '"RESULT germ_ideal_J_has_t9",size(simplify(J-subst(J,t9,0),2));\n'
+        '"RESULT done 1";\nquit;\n'
+    )
+
+
 def run_case(case: str) -> str:
     path = HERE / f"nine-{case}.sing"
     path.write_text(script(case), encoding="utf-8")
@@ -184,11 +199,20 @@ def main() -> int:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--write", action="store_true")
     mode.add_argument("--emit", choices=CASES)
+    mode.add_argument("--axis", action="store_true", help="J and the Schur entries on the boost axis t1..t8 = 0")
     mode.add_argument("--local", action="store_true", help="the local-ring relation stage for fixed, boost and g2")
     parser.add_argument("--order", type=int, default=LOCAL_ORDER)
     args = parser.parse_args()
     if args.emit:
         sys.stdout.write(script(args.emit))
+        return 0
+    if args.axis:
+        path = HERE / "axis-boost.sing"
+        path.write_text(axis_script(), encoding="utf-8")
+        done = subprocess.run(["Singular", "-q", "--no-warn", "--no-rc", str(path)], stdin=subprocess.DEVNULL,
+                              capture_output=True, text=True, check=False)
+        path.with_suffix(".log").write_text(done.stdout, encoding="utf-8")
+        print("\n".join(line for line in done.stdout.splitlines() if line.startswith("RESULT") or "?" in line))
         return 0
     import parallel
 
