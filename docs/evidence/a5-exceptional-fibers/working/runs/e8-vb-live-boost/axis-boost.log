@@ -1,0 +1,8 @@
+RESULT adjugate_identity 1
+RESULT pivot_pfaffian_at_origin_nonzero 1
+RESULT beta0_matches_retained 1
+RESULT axis_J_nonzero 0
+RESULT axis_F_nonzero 0
+RESULT axis_F_at_beta1_nonzero 0
+RESULT germ_ideal_J_has_t9 0
+RESULT done 1

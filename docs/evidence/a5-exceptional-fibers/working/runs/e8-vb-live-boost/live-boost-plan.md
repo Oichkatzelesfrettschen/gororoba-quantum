@@ -135,8 +135,21 @@ Result ([nine-local.json](nine-local.json) at N = 8, [local-n6/](local-n6/) at N
 - A direct check of whether J + I is m-primary at the origin (dim of J + I in the local ring, which decides whether
   any N can satisfy the Nakayama check) ran 15 min per case without output.
 
-Stopped here for the owner (two methods, each with partial evidence). Open: N2, by the global stage beyond 45 min (it
-stalls where the function-field run did), by a larger N with the Nakayama check, or by the m-primary check first.
+Stopped here for the owner (two methods, each with partial evidence).
+
+Owner decision (2026-12-01): land the pilots and N1 as a draft with N2 open, after one substitution check; no
+dimension job and no longer global run for now.
+
+Axis check (`nine_coordinate.py --axis`, [axis-boost.log](axis-boost.log), 1 s): in the nine-coordinate boost input
+with t1..t8 = 0 and beta live, J does not involve beta, and J and all 21 generators vanish identically. So the boosted
+basepoint curve lies in V(J + I) through the origin, J + I is not m-primary in that chart, and no truncation order
+can pass the Nakayama check there: the finite-length shortcut is ruled out, not every local method.
+
+Next run when resumed (one-sided): the 21 quadrics of K2 at N = 10 in the retained generator coordinates; one exact
+nonzero class of q(G) modulo J + m I^2 + m^10 refutes that relation in the local ring (a modular hit is a lead for
+an exact replay); all classes zero is a bound only. N = 12 only if N = 10 narrows the question; then exact local
+membership for the unresolved quadrics with the boost as a parameter. The global retry waits for a changed
+formulation.
 
 ## Reading
 
