@@ -34,6 +34,7 @@ sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import a5_twist_moments as tm  # noqa: E402
+
 import cd_core  # noqa: E402
 import parallel  # noqa: E402
 
@@ -221,7 +222,7 @@ def alternativity_item(k: int) -> dict[str, Any]:
 
 
 def commuting_block_item(k: int) -> dict[str, Any]:
-    """J6: at the two-value twist, which commutes with A_(e_1) and A_(e_2), L^T L = I on span(1, u) plus Q^2 on u^perp."""
+    """J6: at the two-value twist, which commutes with A_(e_1) and A_(e_2), L^T L = I on span(1, u), Q^2 elsewhere."""
     n = 2**k
     q = twist("two_value_half", n)
     out = {}
@@ -280,7 +281,8 @@ def validate(result: dict[str, Any]) -> None:
         where = f"{row['twist']} at level {row['level']}"
         require(row["S_is_half_commutator_norm"], f"J2: {where}")
         # Recorded deviation from J5: at level 2 the top index bit is the bit e_2 flips, so the half twists do not
-        # commute with A_(e_2); there J = 0 forces Q scalar without definiteness, and the indefinite control is positive.
+        # commute with A_(e_2); there J = 0 forces Q scalar without definiteness, and the indefinite control is
+        # positive.
         positive = row["twist"] in NON_SCALAR_DEFINITE or (row["twist"] == "indefinite_half" and row["level"] == 2)
         require((Fraction(row["J"]) > 0) == positive, f"J4/J5: J of {where}")
         require(Fraction(row["J"]) >= 0, f"J: negative at {where}")
