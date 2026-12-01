@@ -6717,6 +6717,21 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/check_column.py --check",
+      "name": "core-a5-iso-lift-column-certificate",
+      "seconds": 6.0,
+      "workers": "all"
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/check_column.py --self-test && \"$PYTHON\" -B -W error -O docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/check_column.py --self-test",
+      "name": "core-a5-iso-lift-column-certificate-self-test",
+      "seconds": 5.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/slice-map-sign-parity/slice_map_sign_parity.py --check",
       "name": "core-a5-slice-map-sign-parity",
       "seconds": 5.0,
