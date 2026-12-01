@@ -242,3 +242,16 @@ embedding matrices of the [nullity-16 Rees record](../../a5-kernel-attachments/R
 - the same conditions have rank 3 on the three opposite-sign generators for V^a and rank 0 for VB, so the V^a
   section holds no point of the opposite-sign fiber. Rank 18 alone would also arise from matrices in different
   frames; these source-against-stratum ranks separate the two images and show the shared frame.
+
+## Grading characters and the N- -> N+ basepoint (A5-734)
+
+[grading_characters.py](grading_characters.py) writes [grading-characters.json](grading-characters.json);
+[predictions](grading-characters-predictions.md) came first. For m in F_2^5, chi_m(e_k) = (-1)^popcount(k & m) e_k is an
+automorphism of A_5 (all 32 masks, 1024 basis products each through `cd_multiply_exact`), because e_p e_q = +-e_(p XOR q) and chi_m is a character.
+On z_k = y_k + i y_(16+k), chi_m with m < 16 is linear and chi_16, A5-013's phi(a, b) = (a, -b), is complex
+conjugation. Of the 32 maps, exactly chi_8, chi_12, chi_19 and chi_23 send the retained basepoint z0(N-) to z0(N+)
+(chi_9, chi_13, chi_18 and chi_22 send it to -z0(N+)); chi_16 itself sends it to neither. chi_8 and chi_12 also satisfy
+chi_m C(z0(N-)) chi_m = C(z0(N+)) on the C basis of `build_slice` (checked). So the sign diagonal that carries C(N-)
+to C(N+) and forces the transport law of A5-732 is chi_8, unique up to chi_4 (which fixes z0(N+)), the inner doubling sign of A_4 on both halves; A5-013
+carries the N- orbit to the N+ orbit but moves the basepoint, and composed with chi_3 it carries basepoint to
+basepoint anti-linearly.

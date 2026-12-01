@@ -40,13 +40,13 @@ evident equivalences: coordinate 4, which no selected weight quadruple contains,
 ({1,3,7}, {1,2,3}) against ({1,6,7}, {2,3,4,5}) shows one of them.
 
 **Mechanism (reviewer computations, hypothesis for this record).** Two reviewers of pull request 1110 computed, from the
-retained frames and without Singular, that the sign diagonal phi = diag(+1 on e1..e7, -1 on e8..e15), the doubling sign
-(a, b) -> (a, -b), satisfies phi C(N-) phi = C(N+) and carries the N- frames onto the N+ frames by diagonal matrices.
+retained frames and without Singular, that the sign diagonal phi = diag(+1 on e1..e7, -1 on e8..e15), the grading
+character chi_8, satisfies phi C(N-) phi = C(N+) and carries the N- frames onto the N+ frames by diagonal matrices.
 On the header kernel block its signs give p_{1,2,3} (both reviewers); the red team found p_{1,3,7} on the weight block
 as well, so the Pfaffian congruence Pf(D A D)_q = p_S(q) Pf(A_q) forces Q2 with sign +1, and found that conj composed
-with the phase diag((-1)^popcount(k)) does the same for the conjugation law. Grok found that the popcount form of the
-A5-013 action in `structure/doubling_split_action.py` does not carry z(N-) to z(N+), so whether phi is that action in
-another coordinate system is disputed between the reviewers. This record checks the consequence, not the frame action;
+with the phase diag((-1)^popcount(k)) does the same for the conjugation law. A5-734 settles the name: phi is the
+grading character chi_8, the inner doubling sign of A_4, which sends z0(N-) to z0(N+); the A5-013 action chi_16 is
+complex conjugation on z and moves the basepoint ([grading characters](../../../structure/README.md#grading-characters-and-the-n---n-basepoint-a5-734)). This record checks the consequence, not the frame action;
 the cheapest test of the mechanism compares the two 9 x 9 Schur forms after phi and the diagonal matrices.
 
 ## Scope
