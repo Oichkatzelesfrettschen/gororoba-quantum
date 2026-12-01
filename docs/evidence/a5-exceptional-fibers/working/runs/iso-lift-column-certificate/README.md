@@ -51,13 +51,17 @@ so Lm is a coefficient matrix between the two generator lists on the weight slic
 certified). Its reading as the map that the change from the header slice to the weight slice induces is the
 local-product step of A5-598 and stays conditional on it.
 
-Three obligations remain outside this certificate:
+Two obligations remain outside this certificate, after the independence record below:
 
-- **Independence.** That the 17 spanning classes are linearly independent in I_W / m I_W, which makes Lm the unique
-  matrix, rests on Singular's standard bases in the producer (`generators 17` of the map log). The reviewers proposed
-  two certificates: dual functionals on a truncation in s2 (the red team measured rank 17 of 17 at order 3 in 0.06 s),
-  and a rank certificate on the normal-form monomials with exported lifts; grok objected that s2 has weight 0, so the
-  truncation in s2 needs its own argument.
+- **Independence (closed by A5-733).** [independence.py](independence.py) shows the 17 spanning classes linearly
+  independent in I_W / m I_W, so Lm is the unique matrix between the two generator lists: in
+  A_K = Q(i)[s1..s9] / (J0 + (s2^K)) every Pfaffian is weight-homogeneous, and exact ranks in each weight piece give
+  12, 15, 17 and 17 independent selected classes at K = 1 to 4 ([independence.json](independence.json),
+  [predictions](independence-predictions.md)). A constant relation in I/mI of the local ring is one in the polynomial
+  ring modulo J0 + m I (clear the unit; its non-constant part lands in m I), and the quotient by s2^K only maps it, so
+  17 at K = 3 proves independence. Grok's objection that s2 has weight 0 bears on the finiteness of the weight pieces,
+  which the truncation supplies. The control (one selected Pfaffian replaced by the sum of two others) loses exactly
+  one class.
 - **Germ.** That J0 is the germ of the Iso closure at the basepoint is the input of A5-727 and is not rechecked here.
 - **Local product.** That the header slice and the weight slice are two slices of one germ, related by the
   G_2(C) x C^* action, is the geometric step of A5-598: equivariance and transversality, then the inverse-function
