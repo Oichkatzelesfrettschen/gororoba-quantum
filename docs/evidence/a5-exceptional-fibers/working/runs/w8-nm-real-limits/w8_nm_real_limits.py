@@ -177,8 +177,12 @@ def limit_script(name: str, perturb: bool) -> str:
     `selected` line; the relations are the RELATION lines of relations-wm-qi.log, each term i,j:c meaning c y_i y_j.
     """
     head = "\n".join(SOURCE.read_text(encoding="utf-8").splitlines()[:149])
-    _require(head.rstrip().endswith("matrix W=dB*Dm+transpose(X)*aB*X;"), "map-wm-qi.sing no longer builds W at line 149")
-    selected = [line for line in SOURCE_LOG.read_text(encoding="utf-8").splitlines() if line.startswith("RESULT selected ")]
+    _require(
+        head.rstrip().endswith("matrix W=dB*Dm+transpose(X)*aB*X;"), "map-wm-qi.sing no longer builds W at line 149"
+    )
+    selected = [
+        line for line in SOURCE_LOG.read_text(encoding="utf-8").splitlines() if line.startswith("RESULT selected ")
+    ]
     _require(len(selected) == 1, "map-wm-qi.log: no single selected line")
     selection = selected[0].removeprefix("RESULT selected ").strip()
     _require(len(selection.split(",")) == 24, "the selection does not have 24 generators")
