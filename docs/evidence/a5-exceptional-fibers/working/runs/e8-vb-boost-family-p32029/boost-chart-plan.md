@@ -48,7 +48,19 @@ origin with SymPy.
 - B4: over Q(i), P(w) = kappa (9 w^4 + 1) / w^2 for one nonzero constant kappa in Q(i), and its reduction with
   i = 9115 modulo 32029 equals the modular P(w) above. Falsifier: another numerator factor, or a reduction that differs.
 
+Result: B4 held. Over Q(i), P(w) = -27 i (w^2 - i/3)(w^2 + i/3) / (2 w^2) = -(3i/2)(9 w^4 + 1) / w^2, and its
+reduction with i = 9115 equals the modular P(w) up to the scalar (`B4_reduction_matches`). So the retained chart of
+A5-600 holds exactly for every w with w != 0 and 9 w^4 + 1 != 0, every real boost w > 0 included (4.4 s, 95 MB). The
+chart probe says the coordinates stay valid; it says nothing about whether the fiber cone stays the same, and the
+factor 9 w^4 + 1 governs the chart, not necessarily the fiber (owner, 2026-12-01).
+
 ## Plan after the probe (not run here)
+
+Owner order (2026-12-01): the live-boost question first: a redundancy and transversality check of the boost direction
+at w = 1, a few coupled arcs (w - 1 paired with the transverse approach at several orders) as pilots, graph closure
+before setting w = 1 with the source-stratum conditions kept, kernel planes compared in one ambient coordinate system,
+and the ninth-coordinate run once only if those do not decide; a few fixed-boost point checks for an early
+counterexample, not a full interpolation campaign.
 
 | Step | Claim it decides | Cost from retained timings | Falsifier |
 |---|---|---|---|

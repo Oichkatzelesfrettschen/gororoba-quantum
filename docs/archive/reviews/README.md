@@ -7,6 +7,7 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [a5-e8-vb-boost-chart/README.md](a5-e8-vb-boost-chart/README.md) | The Advisor on the E8-bar -> VB boost plan and chart probe (PR 1129, A5-738): the retained chart holds except where 9 w^4 + 1 = 0 |
 | [a5-grading-characters/README.md](a5-grading-characters/README.md) | The Advisor and hosted Codex on the grading characters of A_5 (PR 1125, A5-734): the transport diagonal is chi_8, not the A5-013 action; products through cd_multiply_exact and the C conjugation checked |
 | [seed-provenance-tuple-range/README.md](seed-provenance-tuple-range/README.md) | The Advisor on the seed scan for tuple(range()) and list(range()) seeds (PR 1124): the 56 reproduction rows, per-producer gate coverage and the forms still outside the scan |
 | [a5-iso-class-independence/README.md](a5-iso-class-independence/README.md) | The Advisor on the independence of the 17 Iso classes in I/mI (PR 1123, A5-733): the germ read from the certificate and a control on the J0 + m I rows |

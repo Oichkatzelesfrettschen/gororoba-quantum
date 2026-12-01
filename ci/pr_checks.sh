@@ -101,7 +101,7 @@ lint)
 	checked_files="$checked_files docs/evidence/qi-tuna17-interleaved-rounds/q12_batches.py"
 	checked_files="$checked_files docs/evidence/qi-tuna17-interleaved-rounds/hypothesis_tests.py"
 	checked_files="$checked_files docs/evidence/iqm-garnet-billing-v3/billing_v3.py docs/evidence/iqm-billing-v4/billing_v4.py"
-	checked_files="$checked_files docs/evidence/a5-exceptional-fibers/working/runs/iso-induced-slice-map/iso_induced_slice_map.py docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/check_column.py docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/independence.py docs/evidence/a5-exceptional-fibers/structure/grading_characters.py"
+	checked_files="$checked_files docs/evidence/a5-exceptional-fibers/working/runs/iso-induced-slice-map/iso_induced_slice_map.py docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/check_column.py docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/independence.py docs/evidence/a5-exceptional-fibers/structure/grading_characters.py docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-boost-family-p32029/boost_chart_probe.py"
 	# shellcheck disable=SC2086
 	"$PYTHON" ci/pinned_tool.py ruff check $code_dirs $checked_files
 	# shellcheck disable=SC2086

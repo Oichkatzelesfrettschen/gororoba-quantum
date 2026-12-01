@@ -1,5 +1,6 @@
 {
  "B2_control": true,
+ "B4_reduction_matches": true,
  "P_at_1_point_script": 23420,
  "P_generic": "(-10951*w^4+2342)/(w^2)",
  "analysis": {
@@ -31,6 +32,12 @@
   }
  },
  "even_in_w": true,
+ "exact_P": "-27*I*(w**2 - I/3)*(w**2 + I/3)/(2*w**2)",
+ "exact_denominator": "2*w**2",
+ "exact_numerator_factors": [
+  "w**2 - I/3",
+  "w**2 + I/3"
+ ],
  "prime": 32029,
  "sampled": {
   "-3": {
@@ -82,5 +89,5 @@
    "is_root": false
   }
  },
- "schema": "a5-e8-vb-boost-chart-v1"
+ "schema": "a5-e8-vb-boost-chart-v2"
 }
