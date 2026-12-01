@@ -1,4 +1,4 @@
-"""The W8 -> N- arc controls: the arcs satisfy the germ equations they claim, and the verdict rejects a mutant record."""
+"""The W8 -> N- arc controls: the arcs satisfy their germ equations, and the verdict rejects a mutant record."""
 
 import importlib.util
 import json

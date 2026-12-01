@@ -123,7 +123,11 @@ def run_arc(name: str) -> dict[str, Any]:
         path = Path(tmp) / f"{name}.sing"
         path.write_text(script(ARCS[name]), encoding="utf-8")
         done = subprocess.run(
-            ["Singular", "-q", "--no-rc", str(path)], capture_output=True, text=True, timeout=TIMEOUT_SECONDS, check=False
+            ["Singular", "-q", "--no-rc", str(path)],
+            capture_output=True,
+            text=True,
+            timeout=TIMEOUT_SECONDS,
+            check=False,
         )
     _require(done.returncode == 0, f"arc {name}: Singular exit {done.returncode}: {done.stderr[-400:]}")
     _require("error" not in done.stdout, f"arc {name}: Singular reported an error: {done.stdout[-400:]}")
@@ -200,7 +204,11 @@ def main() -> int:
     text = json.dumps(record, indent=2, sort_keys=True) + "\n"
     if a.check:
         same = RECORD.read_text(encoding="utf-8") == text
-        print("w8_nm_real_limits:", "record reproduced" if same else "record differs", "; predictions held" if not failed else f"; failed {failed}")
+        print(
+            "w8_nm_real_limits:",
+            "record reproduced" if same else "record differs",
+            "; predictions held" if not failed else f"; failed {failed}",
+        )
         return 0 if same and not failed else 1
     RECORD.write_text(text, encoding="utf-8")
     print("w8_nm_real_limits: wrote", RECORD.name, "; predictions held" if not failed else f"; failed {failed}")
