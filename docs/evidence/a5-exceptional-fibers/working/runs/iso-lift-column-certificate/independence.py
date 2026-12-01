@@ -52,9 +52,9 @@ def reduce(g: Any, level: int) -> Poly:
     out: dict[tuple[int, ...], tuple[Fraction, Fraction]] = {}
     for part, imaginary in ((g.re, False), (g.im, True)):
         for exponents, coefficient in part.to_dict().items():
-            if any(exponents[INDEX[name]] for name in ZEROED):
+            if any(int(exponents[INDEX[name]]) for name in ZEROED):
                 continue
-            mono = tuple(exponents[INDEX[name]] for name in VARIABLES)
+            mono = tuple(int(exponents[INDEX[name]]) for name in VARIABLES)
             if mono[1] >= level:
                 continue
             re, im = out.get(mono, (Fraction(0), Fraction(0)))
