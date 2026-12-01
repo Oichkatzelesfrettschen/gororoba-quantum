@@ -63,20 +63,26 @@ def mask_item(mask: int) -> int:
     return automorphism_failures([sign(mask, k) for k in range(DIM)])
 
 
-def transport(z_minus: sympy.Matrix, z_plus: sympy.Matrix) -> list[dict[str, Any]]:
-    rows = []
-    for anti in (False, True):
-        for mask in range(16):
-            image = sympy.Matrix(
-                [sign(mask, k + 1) * (sympy.conjugate(x) if anti else x) for k, x in enumerate(z_minus)]
-            )
-            exact = bool(sympy.simplify(image - z_plus).is_zero_matrix)
-            pivot = next(k for k in range(len(z_plus)) if z_plus[k] != 0)
-            ratio = sympy.simplify(image[pivot] / z_plus[pivot]) if image[pivot] != 0 else None
-            scaled = ratio is not None and bool(sympy.simplify(image - ratio * z_plus).is_zero_matrix)
-            rows.append({"mask": mask + (16 if anti else 0), "anti_linear": anti, "exact": exact,
-                         "up_to_scalar": scaled, "scalar": str(ratio) if scaled else None})  # fmt: skip
-    return rows
+def transport_item(task: tuple[int, bool]) -> dict[str, Any]:
+    """Whether z -> chi_m z, or its conjugate, sends z0(N-) exactly to z0(N+), or up to a nonzero scalar."""
+    mask, anti = task
+    z_minus, z_plus = ws.build_slice("N-").z0, ws.build_slice("N+").z0
+    image = sympy.Matrix([sign(mask, k + 1) * (sympy.conjugate(x) if anti else x) for k, x in enumerate(z_minus)])
+    exact = bool(sympy.simplify(image - z_plus).is_zero_matrix)
+    pivot = next(k for k in range(len(z_plus)) if z_plus[k] != 0)
+    ratio = sympy.simplify(image[pivot] / z_plus[pivot]) if image[pivot] != 0 else None
+    scaled = ratio is not None and bool(sympy.simplify(image - ratio * z_plus).is_zero_matrix)
+    return {
+        "mask": mask + (16 if anti else 0),
+        "anti_linear": anti,
+        "exact": exact,
+        "up_to_scalar": scaled,
+        "scalar": str(ratio) if scaled else None,
+    }
+
+
+def transport() -> list[dict[str, Any]]:
+    return ordered_map(transport_item, [(mask, anti) for anti in (False, True) for mask in range(16)], min_items=2)
 
 
 def conjugates_c(mask: int, z_minus: sympy.Matrix, z_plus: sympy.Matrix) -> bool:
@@ -91,7 +97,7 @@ def conjugates_c(mask: int, z_minus: sympy.Matrix, z_plus: sympy.Matrix) -> bool
 def build() -> dict[str, Any]:
     failures = ordered_map(mask_item, list(range(32)), min_items=2)
     z_minus, z_plus = ws.build_slice("N-").z0, ws.build_slice("N+").z0
-    rows = transport(z_minus, z_plus)
+    rows = transport()
     linear_exact = [r["mask"] for r in rows if r["exact"] and not r["anti_linear"]]
     return {
         "conjugating_C": [m for m in linear_exact if conjugates_c(m, z_minus, z_plus)],
