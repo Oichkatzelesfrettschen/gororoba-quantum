@@ -137,7 +137,9 @@ def value_mod(expression: sympy.Expr, point: int, root: int = bf.ROOT) -> int:
         total = 0
         for (power,), coefficient in sympy.Poly(sympy.expand(part), w).terms():
             re, im = sympy.Rational(sympy.re(coefficient)), sympy.Rational(sympy.im(coefficient))
-            scalar = (int(re.p) * pow(int(re.q), -1, bf.PRIME) + root * int(im.p) * pow(int(im.q), -1, bf.PRIME)) % bf.PRIME
+            scalar = (
+                int(re.p) * pow(int(re.q), -1, bf.PRIME) + root * int(im.p) * pow(int(im.q), -1, bf.PRIME)
+            ) % bf.PRIME
             total = (total + scalar * pow(point, int(power), bf.PRIME)) % bf.PRIME
         return total
 
