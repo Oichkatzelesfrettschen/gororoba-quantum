@@ -39,6 +39,22 @@ orders, keeping the source-stratum conditions, before any ninth-coordinate run.
 - Controls: the arc with T7 doubled (mutated) leaves Y (closure nonzero); the move with s doubled
   (c^2 - s^2 != 1, not a boost) leaves Y.
 
+## Amendment (before any coupled run, after the Advisor; the transversality and three smoke arcs had run)
+
+R1 held (ranks 6, 7, 14, 15, 15). Its ranks follow from A5-414 and A5-419, so it is a control, not the redundancy test.
+The smoke arcs reproduce nu = 2 and nu = 4 with the closure zero, and the non-boost move leaves the closure.
+
+- Slowed arcs: p(x) is replaced by p(x^m), m = 1, 2, 3, so the fixed limit has order m nu and the coupling term of
+  order at least k + m can set the limit alone (the boost-dominant regime), which the generic family with m = 1 cannot
+  reach.
+- D1 (the redundancy test with content): if the boost derivative of the Schur entries lay in J on the germ at z0,
+  every coupled arc would have difference_order >= k + m nu. Prediction (moderate, from A5-607 at multiplier level 1):
+  some coupled arc has difference_order < k + m nu, so the pair is not locally boost-stable at z0. Falsifier: every
+  arc at or above the threshold, which is consistent with a product.
+- Controls are now fail-closed: the fixed arcs reproduce A5-597, ten fixed points per family span 10 dimensions, two
+  held-out fixed arcs per family do not raise the rank, the closure vanishes on every boosted arc and not on either
+  control.
+
 ## Reading
 
 Agreement of every coupled limit with V(K2) does not prove that the ambient fiber equals V(K2): the arcs are samples.

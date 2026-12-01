@@ -303,7 +303,9 @@ def poly_expr(text: str) -> sympy.Expr:
 
 
 def number(text: str) -> sympy.Expr:
-    return sympy.nsimplify(sympy.sympify(text.replace("^", "**"), locals={"I": sympy.I}))
+    """A Singular number of Q(i), printed with I directly after its coefficient (3/5I+2)."""
+    text = re.sub(r"(\d)I", r"\1*I", text.replace("^", "**"))
+    return sympy.nsimplify(sympy.sympify(text, locals={"I": sympy.I}))
 
 
 def parse_arc(block: str) -> dict[str, Any]:
