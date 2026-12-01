@@ -64,7 +64,7 @@ The smoke arcs reproduce nu = 2 and nu = 4 with the closure zero, and the non-bo
 - L0 held: generic nu = 2, K2 and P2 zero, P1 not; special nu = 4, K2 and P1 zero, P2 not.
 - L1 held: the closure vanishes on every coupled arc; the coupled entries first differ at order >= k + 1, and the
   limit is the fixed one whenever k >= m nu.
-- D1 (hypothesis until the calibration below runs) held, on the special family only: its coupled entries first differ at order k + 3m, below the threshold k + 4m
+- D1 held, on the special family only (calibrated below): its coupled entries first differ at order k + 3m, below the threshold k + 4m
   that boost-stability of the pair at z0 would force; the generic family meets the threshold exactly (k + 2m). So the
   pair is not locally boost-stable at z0, at any multiplier level (A5-607 showed level 1 in one chart).
 - L2 held (H_same): no coupled limit has a generator of K2 nonzero on it, and none raises the rank over the fixed
@@ -86,6 +86,10 @@ On the special family (points 0 to 2, m = 1, 2, k = 1, 2), two moves that preser
   verify_regularity_independent): it preserves the pair (A5-414), so the difference has order at least k + 4m.
 
 Falsifier of the D1 reading: C2 below the threshold (then the threshold does not detect stability), or C1 off it.
+
+Result: C1 and C2 held on all twelve arcs each: both first differ at exactly k + 4m (5, 6, 9, 10), with the closure
+zero, where the boost differs at k + 3m (4, 5, 7, 8). So the threshold separates the pair-preserving moves from the
+boost, and D1 stands: the E8-bar pair is not boost-stable in the local ring at z0.
 
 ## Reading
 
