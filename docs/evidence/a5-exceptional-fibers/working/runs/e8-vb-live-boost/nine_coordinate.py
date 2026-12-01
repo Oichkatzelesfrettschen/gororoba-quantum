@@ -100,10 +100,14 @@ def script(case: str) -> str:
     scale = "32" if case == "boost" else "1"
     old = '"RESULT schur_matches_retained",size(ideal(matrix(FullF)-matrix(FullR)))==0;'
     require(text.count(old) == 1, "the retained comparison line changed")
-    text = text.replace(old, f'"RESULT beta0_matches_retained",size(ideal(matrix(subst(FullF,t9,0))-{scale}*matrix(FullR)))==0;')
+    text = text.replace(
+        old, f'"RESULT beta0_matches_retained",size(ideal(matrix(subst(FullF,t9,0))-{scale}*matrix(FullR)))==0;'
+    )
     ring = re.search(r"^ring s=32029,\(t1,t2,t3,t4,t5,t6,t7,t8\),dp;", text, re.MULTILINE)
     require(ring is not None, "ring s changed")
-    text = text.replace("ring s=32029,(t1,t2,t3,t4,t5,t6,t7,t8),dp;", "ring s=32029,(t1,t2,t3,t4,t5,t6,t7,t8,t9),dp;", 1)
+    text = text.replace(
+        "ring s=32029,(t1,t2,t3,t4,t5,t6,t7,t8),dp;", "ring s=32029,(t1,t2,t3,t4,t5,t6,t7,t8,t9),dp;", 1
+    )
     for old_text, new_text in (
         ("coef(CandidateForms,t1*t2*t3*t4*t5*t6*t7*t8)", "coef(CandidateForms,t1*t2*t3*t4*t5*t6*t7*t8*t9)"),
         ("ideal SliceM=t1,t2,t3,t4,t5,t6,t7,t8;", "ideal SliceM=t1,t2,t3,t4,t5,t6,t7,t8,t9;"),
@@ -137,19 +141,28 @@ def run_local(item: tuple[str, int]) -> str:
     with path.with_suffix(".log").open("w", encoding="utf-8") as handle:
         done = subprocess.run(
             ["timeout", "-k", "10", str(TIMEOUT_SECONDS), "Singular", "-q", "--no-warn", "--no-rc", str(path)],
-            stdin=subprocess.DEVNULL, stdout=handle, stderr=subprocess.STDOUT, check=False,
+            stdin=subprocess.DEVNULL,
+            stdout=handle,
+            stderr=subprocess.STDOUT,
+            check=False,
         )
     return f"{case} {done.returncode}"
 
 
 def read_local(case: str) -> dict[str, Any]:
     log = (HERE / f"local-{case}.log").read_text(encoding="utf-8")
-    keys = "beta0_matches_retained|schur_matches_retained|selected_count|relations|k_generators|nakayama_mN_in_Q_plus_mN1"
+    keys = (
+        "beta0_matches_retained|schur_matches_retained|selected_count|relations|k_generators|nakayama_mN_in_Q_plus_mN1"
+    )
     result = dict(re.findall(rf"^RESULT ({keys}) (.*)$", log, re.MULTILINE))
     kbasis = re.findall(r"^KBASIS (.*)$", log, re.MULTILINE)
     retained = re.findall(r"^KBASIS (.*)$", (BOOST / "bf-w1.log").read_text(encoding="utf-8"), re.MULTILINE)
-    return {**result, "done": "RESULT done 1" in log, "kbasis_equals_retained": bool(kbasis) and kbasis == retained,
-            "errors": len(re.findall(r"^\s*\? ", log, re.MULTILINE))}
+    return {
+        **result,
+        "done": "RESULT done 1" in log,
+        "kbasis_equals_retained": bool(kbasis) and kbasis == retained,
+        "errors": len(re.findall(r"^\s*\? ", log, re.MULTILINE)),
+    }
 
 
 def axis_script() -> str:
@@ -158,7 +171,7 @@ def axis_script() -> str:
     cut = text.index("intvec CandidateOriginal")
     zero = ",".join(f"t{i},0" for i in range(1, 9))
     return text[:cut] + (
-        f'ideal JA=subst(J,{zero}); ideal FA=subst(F,{zero});\n'
+        f"ideal JA=subst(J,{zero}); ideal FA=subst(F,{zero});\n"
         '"RESULT axis_J_nonzero",size(simplify(JA,2));\n'
         '"RESULT axis_F_nonzero",size(simplify(FA,2));\n'
         '"RESULT axis_F_at_beta1_nonzero",size(simplify(subst(FA,t9,1),2));\n'
@@ -174,14 +187,19 @@ def run_case(case: str) -> str:
     with log.open("w", encoding="utf-8") as handle:
         done = subprocess.run(
             ["timeout", "-k", "10", str(TIMEOUT_SECONDS), "Singular", "-q", "--no-warn", "--no-rc", str(path)],
-            stdin=subprocess.DEVNULL, stdout=handle, stderr=subprocess.STDOUT, check=False,
+            stdin=subprocess.DEVNULL,
+            stdout=handle,
+            stderr=subprocess.STDOUT,
+            check=False,
         )
     return f"{case} {done.returncode}"
 
 
 def read(case: str) -> dict[str, Any]:
     log = (HERE / f"nine-{case}.log").read_text(encoding="utf-8")
-    result = dict(re.findall(r"^RESULT (beta0_matches_retained|selected_count|relations|k_generators) (.*)$", log, re.MULTILINE))
+    result = dict(
+        re.findall(r"^RESULT (beta0_matches_retained|selected_count|relations|k_generators) (.*)$", log, re.MULTILINE)
+    )
     kbasis = re.findall(r"^KBASIS (.*)$", log, re.MULTILINE)
     retained = re.findall(r"^KBASIS (.*)$", (BOOST / "bf-w1.log").read_text(encoding="utf-8"), re.MULTILINE)
     selected = re.findall(r"^RESULT selected_\d+ (\d+)$", log, re.MULTILINE)
@@ -209,8 +227,13 @@ def main() -> int:
     if args.axis:
         path = HERE / "axis-boost.sing"
         path.write_text(axis_script(), encoding="utf-8")
-        done = subprocess.run(["Singular", "-q", "--no-warn", "--no-rc", str(path)], stdin=subprocess.DEVNULL,
-                              capture_output=True, text=True, check=False)
+        done = subprocess.run(
+            ["Singular", "-q", "--no-warn", "--no-rc", str(path)],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
         path.with_suffix(".log").write_text(done.stdout, encoding="utf-8")
         print("\n".join(line for line in done.stdout.splitlines() if line.startswith("RESULT") or "?" in line))
         return 0
@@ -218,8 +241,11 @@ def main() -> int:
 
     if args.local:
         print(parallel.ordered_map(run_local, [(case, args.order) for case in LOCAL_CASES], min_items=2))
-        local = {"schema": "a5-e8-vb-nine-coordinate-local-v1", "order": args.order,
-                 **{case: read_local(case) for case in LOCAL_CASES}}
+        local = {
+            "schema": "a5-e8-vb-nine-coordinate-local-v1",
+            "order": args.order,
+            **{case: read_local(case) for case in LOCAL_CASES},
+        }
         local_text = json.dumps(local, indent=1, sort_keys=True) + "\n"
         (HERE / "nine-local.json").write_text(local_text, encoding="utf-8")
         print(local_text)

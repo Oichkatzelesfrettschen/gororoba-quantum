@@ -51,8 +51,18 @@ import boost_family as bf  # noqa: E402,F401  (puts the attachments directory on
 import verify_regularity_independent as independent  # noqa: E402
 
 FIXED_POINTS = (
-    (2, 3, 5, 7), (13, 4, 9, 6), (3, -2, 7, 11), (5, 1, -3, 2), (7, 6, 1, -4), (1, 5, 2, 3),
-    (4, -3, 6, 5), (-2, 7, 3, 1), (6, 2, -5, 9), (9, -1, 4, -2), (11, 8, -7, 4), (-3, 9, 1, 8),
+    (2, 3, 5, 7),
+    (13, 4, 9, 6),
+    (3, -2, 7, 11),
+    (5, 1, -3, 2),
+    (7, 6, 1, -4),
+    (1, 5, 2, 3),
+    (4, -3, 6, 5),
+    (-2, 7, 3, 1),
+    (6, 2, -5, 9),
+    (9, -1, 4, -2),
+    (11, 8, -7, 4),
+    (-3, 9, 1, 8),
 )
 HELD_OUT = 2
 COUPLED_POINTS = 3
@@ -79,7 +89,8 @@ def retained() -> dict[str, Any]:
     ring_r = re.search(r"^ring r=.*$", text, re.MULTILINE)
     closure = re.search(r"^ideal Closure=.*$", text, re.MULTILINE)
     smap = re.search(r"^map sliceMap=r,(.*);$", text, re.MULTILINE)
-    require(ring_r is not None and closure is not None and smap is not None, "the header lines changed")
+    if ring_r is None or closure is None or smap is None:
+        raise RuntimeError("the header lines changed")
     entries = smap.group(1).split(",")
     require(len(entries) == 15, "the slice map has 15 entries")
     selected = [int(v) for v in re.findall(r"^RESULT selected_\d+ (\d+)$", log, re.MULTILINE)]
@@ -204,7 +215,9 @@ proc lowest21(matrix G, int dg) { int jj; int kk; for (kk=0;kk<=dg;kk++) { for (
 """
 
 
-def arc_script(data: dict[str, Any], lines: list[str], pivot: tuple[int, ...], free: tuple[int, ...], item: dict[str, Any]) -> str:
+def arc_script(
+    data: dict[str, Any], lines: list[str], pivot: tuple[int, ...], free: tuple[int, ...], item: dict[str, Any]
+) -> str:
     pmap = ",".join(re.sub(r"t(\d)", r"T[\1]", entry) for entry in data["entries"])
     procs = (
         PROCS.replace("@PMAP@", "ideal(" + pmap + ")")
@@ -222,12 +235,14 @@ def arc_script(data: dict[str, Any], lines: list[str], pivot: tuple[int, ...], f
             data["closure"],
             procs,
             f"int dg={dg}; ideal Ta=tarc({fam},{w0},{rr},{ss},{k0},{item['t7']},{item['slow']},dg);",
-            f"ideal Za=zarc(Ta,{item['k']},number({item['a_num']})/{item['a_den']},{item['sfac']},dg,{MODE[item['kind']]});",
+            f"ideal Za=zarc(Ta,{item['k']},number({item['a_num']})/{item['a_den']},{item['sfac']},dg,"
+            f"{MODE[item['kind']]});",
             "matrix FA=matrix(schur21(Za,dg)); map zm=r,Za;",
             '"RESULT closure_nonzero", size(simplify(jet(zm(Closure),dg),2));',
             "int nu=lowest21(FA,dg); int jj;",
             '"RESULT nu", nu;',
-            'for (jj=1;jj<=21;jj++) { "RESULT limit_"+string(jj)+" "+string(subst(jet(FA[1,jj],nu)-jet(FA[1,jj],nu-1),x,1)); }',
+            'for (jj=1;jj<=21;jj++) { "RESULT limit_"+string(jj)+" "'
+            "+string(subst(jet(FA[1,jj],nu)-jet(FA[1,jj],nu-1),x,1)); }",
             "matrix FX=matrix(schur21(zarc(Ta,1,0,1,dg,1),dg));",
             '"RESULT difference_order", lowest21(FA-FX,dg);',
             '"RESULT done 1";',
@@ -245,12 +260,31 @@ def nilpotent() -> list[list[Fraction]]:
 def items() -> list[dict[str, Any]]:
     out = []
 
-    def add(kind: str, family: str, index: int, point: tuple[int, ...], slow: int, k: int, a: str, t7: str = "1", sfac: str = "1") -> None:
+    def add(
+        kind: str,
+        family: str,
+        index: int,
+        point: tuple[int, ...],
+        slow: int,
+        k: int,
+        a: str,
+        t7: str = "1",
+        sfac: str = "1",
+    ) -> None:
         num, _, den = a.partition("/")
         out.append(
             {
-                "kind": kind, "family": family, "index": index, "point": point, "slow": slow, "k": k, "a": a,
-                "a_num": num, "a_den": den or "1", "t7": t7, "sfac": sfac,
+                "kind": kind,
+                "family": family,
+                "index": index,
+                "point": point,
+                "slow": slow,
+                "k": k,
+                "a": a,
+                "a_num": num,
+                "a_den": den or "1",
+                "t7": t7,
+                "sfac": sfac,
                 "order": FIXED_NU[family] * slow + 4,
             }
         )
@@ -280,7 +314,10 @@ def run_item(task: tuple[str, dict[str, Any]]) -> str:
         script.write_text(script_text, encoding="utf-8")
         done = subprocess.run(
             ["Singular", "-q", "--no-warn", "--no-rc", str(script)],
-            stdin=subprocess.DEVNULL, capture_output=True, text=True, check=False,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            check=False,
         )
     head = "ARC " + json.dumps({k: item[k] for k in ("kind", "family", "index", "slow", "k", "a")}, sort_keys=True)
     return head + "\n" + done.stdout
@@ -291,7 +328,8 @@ ring Y=(0,I),(y(1..10)),dp; minpoly=I2+1; LIB "primdec.lib";
 ideal K2={k2};
 ideal sK=std(K2); "RESULT K2 dimension", dim(sK), "multiplicity", mult(sK);
 list L=minAssGTZ(K2); "RESULT minimal primes", size(L); int ii; int jj;
-for (ii=1;ii<=size(L);ii++) {{ ideal Pi=std(L[ii]); "RESULT prime "+string(ii)+" dim "+string(dim(Pi))+" mult "+string(mult(Pi));
+for (ii=1;ii<=size(L);ii++) {{ ideal Pi=std(L[ii]);
+  "RESULT prime "+string(ii)+" dim "+string(dim(Pi))+" mult "+string(mult(Pi));
   for (jj=1;jj<=size(L[ii]);jj++) {{ "RESULT gen "+string(ii)+" "+string(L[ii][jj]); }} kill Pi; }}
 "RESULT done 1";
 quit;
@@ -303,8 +341,13 @@ def primes(data: dict[str, Any]) -> tuple[str, dict[str, list[sympy.Expr]]]:
     with tempfile.TemporaryDirectory() as tmp:
         script = Path(tmp) / "primes.sing"
         script.write_text(text, encoding="utf-8")
-        done = subprocess.run(["Singular", "-q", "--no-warn", "--no-rc", str(script)], stdin=subprocess.DEVNULL,
-                              capture_output=True, text=True, check=False)
+        done = subprocess.run(
+            ["Singular", "-q", "--no-warn", "--no-rc", str(script)],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
     log = done.stdout
     require(log.rstrip().endswith("RESULT done 1"), "the primes run did not finish:\n" + log[-2000:])
     mults = {int(i): int(m) for i, m in re.findall(r"^RESULT prime (\d+) dim 4 mult (\d+)$", log, re.MULTILINE)}
@@ -364,7 +407,10 @@ def build() -> tuple[dict[str, Any], str, str]:
     base = rank(span_rows)
     summary = []
     for arc in arcs:
-        row = {k: arc[k] for k in ("kind", "family", "index", "slow", "k", "a", "closure_nonzero", "nu", "difference_order")}
+        row = {
+            k: arc[k]
+            for k in ("kind", "family", "index", "slow", "k", "a", "closure_nonzero", "nu", "difference_order")
+        }
         row.update(evaluate(arc, gens, data["selected"]))
         row["nonzero_entries"] = sum(1 for v in arc["limit"] if v != 0)
         row["rank_increase"] = rank(span_rows + [arc["limit"]]) - base
@@ -395,12 +441,14 @@ def controls(record: dict[str, Any]) -> dict[str, bool]:
         "non_boost_leaves": all(a["closure_nonzero"] > 0 for a in arcs if a["kind"] == "non_boost"),
         "scaling_at_threshold": all(
             a["closure_nonzero"] == 0 and a["difference_order"] == a["k"] + FIXED_NU[a["family"]] * a["slow"]
-            for a in arcs if a["kind"] == "scaling"
+            for a in arcs
+            if a["kind"] == "scaling"
         ),
         "g2_at_or_above_threshold": all(
             a["closure_nonzero"] == 0
             and (a["difference_order"] == -1 or a["difference_order"] >= a["k"] + FIXED_NU[a["family"]] * a["slow"])
-            for a in arcs if a["kind"] == "g2"
+            for a in arcs
+            if a["kind"] == "g2"
         ),
     }
 
