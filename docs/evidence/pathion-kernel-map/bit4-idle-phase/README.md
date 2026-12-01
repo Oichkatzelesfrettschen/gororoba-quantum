@@ -1,0 +1,294 @@
+# Bit-4 idle-phase producer: which coherent phase reproduces the G16 gap of e1 + e26
+
+[bit4_idle_phase.py](bit4_idle_phase.py) rebuilds the zero-QPU noise sweeps of the A5-242 bit-4 character gap from the retained
+PR 1088 run and adds a competitor to the idle-phase model. It supersedes the scratch scripts that
+[the noise-sweep record](../../../archive/reviews/a5-242-redesign/noise-sweep/README.md) lists by sha256. The records are
+float-free JSON (numbers as fixed-decimal strings), so their replay needs no runner-image binding.
+
+| File | Content |
+|---|---|
+| `wires.json` | per-wire quasi-static detuning and per-edge static ZZ on region 0, with and without XX; Walsh fingerprint against the baseline hardware arm |
+| `extend.json` | families D to G on region 0 (ZZ on every edge, readout asymmetry, T1, sx over-rotation, CZ conditional phase), scans and roots at G16 = -0.126 and -0.165 |
+| `oos.json` | held-out fits of M0, M1, M2 and M3 on all 8 regions |
+
+```sh
+GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 "$PYTHON" -B -W error docs/evidence/pathion-kernel-map/bit4-idle-phase/bit4_idle_phase.py --self-test
+GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 "$PYTHON" -B -W error docs/evidence/pathion-kernel-map/bit4-idle-phase/bit4_idle_phase.py --out DIR
+GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 "$PYTHON" -B -W error docs/evidence/pathion-kernel-map/bit4-idle-phase/bit4_idle_phase.py --check docs/evidence/pathion-kernel-map/bit4-idle-phase
+```
+
+`--out` and `--check` take about 4 minutes on ALIENWARE (32 threads, qiskit 2.6.2, qiskit-aer 0.18.2, scipy 1.17.1, numpy 2.2.6,
+Python 3.14.9). Every loop over independent items goes through `ordered_map` of `gororoba_quantum/parallel.py`. The records draw no
+random number: the quasi-static detuning averages over 121 Gauss-Hermite nodes, and every fit starts from a fixed list.
+
+## Method
+
+Inputs, each pinned by sha256 in the producer and recorded under `inputs_sha256`:
+
+- `results/live/2026-11-30T013833.990255Z/isa.qpy` (PR 1088 baseline, 11 PUBs, 8 replica regions of 6 qubits), its `collect.json`
+  (hardware laws per replica) and `record.json` (per-qubit T1 and readout flips of the run's calibration, never refetched);
+- `collect.json` of the two decoupled arms of the same case (`2026-11-30T014017.250890Z`, `2026-11-30T014308.566921Z`);
+- the ibm_kingston `cz`, `sx`, `x` and `measure` durations of `docs/evidence/heron_platform/targets.json` (digest of that sub-table);
+- the group ideals of `gororoba_quantum/pathion_complex_kernel_map.py`.
+
+Each region is cut out of the packed ISA, scheduled ALAP with the ibm_kingston durations and padded with delays. XX padding on every
+qubit uses `PadDynamicalDecoupling`, as the Sampler option `dynamical_decoupling.sequence_type=XX` does. The retained compile is
+used as is: no transpile call and no transpiler seed enter the producer.
+
+G16 = lambda_16 - lambda_0 by the Walsh estimator of
+[nhat_spectral.py](../nhat-bias/nhat_spectral.py): lambda_c is the Walsh coefficient c of the output contrast over that of the ideal
+sign vector. Noiseless G16 reads 0 on every region.
+
+Mechanisms, each applied over the idle windows of the undecoupled schedule and cut at the midpoints of the operations that touch the
+wire or edge (the XX pulses play inside the windows):
+
+- detuning: rz(2 pi delta tau) on a wire, delta quasi-static and normal with width sigma (121 Gauss-Hermite nodes);
+- static ZZ: rzz(2 pi xi tau) on a coupled edge, over the windows where both qubits idle ("both") or either idles ("union");
+- families D to G: ZZ on every edge, an exact readout confusion map, amplitude damping from the recorded T1, sx and x over-rotation,
+  and cp(delta) after each CZ.
+
+Held-out fits on each of the 8 regions, fitted on the 32-bin contrast of ckmap_e1pe26 by variable projection in the visibility V
+(scipy trf, fixed start lists, 200 evaluations at most) and scored on four units with the parameters frozen:
+
+| Model | Parameters |
+|---|---|
+| M0 | V only (ideal contrast times V) |
+| M1 | six wire detunings and one static ZZ per coupled edge (kHz, bound 100), V |
+| M2 | one CZ conditional phase per coupled edge (rad, cp applied after each CZ of that edge, bound pi, one full period), V |
+| M3 | M1 and M2 jointly |
+
+The held-out units are ckmap_e1pie26 and ckmap_e1mie26 (the complex twins), ckmap_e1pe3 and ckmap_e1pie3. The fused simulator
+(a product of 64 x 64 gate blocks and diagonal phases) is exact; Aer density matrices serve modes 1 and 2 and the cross-checks.
+
+## Prediction on M2, fixed before the first run of the competitor
+
+The parent's prediction: M2 fits e1pe26 as well as M1 but predicts the complex twins worse than M1 on at least 5 of 8 regions,
+because a CZ phase is not refocused by XX and the hardware XX arm reads +0.004. The producer's docstring fixes the reading before
+the run:
+
+- fit parity: R2 of M2 on e1pe26 is at least R2 of M1 minus 0.05 on at least 5 of 8 regions;
+- twin loss: the summed squared residual of the two twins is larger under M2 than under M1 on at least 5 of 8 regions.
+
+## Controls (`--self-test`, each raises on failure)
+
+Measured on ALIENWARE; the maxima run over 8 regions.
+
+| Control | Result | Threshold |
+|---|---|---|
+| zero-parameter fused law against the ideal law, all models and units | 4.4e-16 | 1e-12 |
+| noiseless G16, all models and units | 0 | 1e-12 |
+| XX padding leaves the noiseless law unchanged | 2.5e-16 | 1e-12 |
+| fused simulator against Aer, one gate or rotation per item (M1, M2, M3 at a fixed parameter vector) | 5.3e-16 | 1e-12 |
+| fused simulator against the independent mode 1 and mode 2 builders, with and without XX (detuning, ZZ, cp) | 1.7e-16 | 1e-12 |
+| cp(delta) as one gate against rz, rz, rzz | 2.1e-14 | 1e-9 |
+| readout confusion map against an explicit 64 x 64 Kronecker matrix, and its bit order | 6.9e-18 | 1e-14 |
+| known good: synthetic data generated by M1 (V = 0.65), fitted: fit rss and worst held-out rss | 8.7e-26, 1.3e-25 | 1e-8, 1e-6 |
+| known good: synthetic data generated by M2, fitted: fit rss and worst held-out rss | 7.2e-30, 1.2e-29 | 1e-8, 1e-6 |
+| mutant: the other model predicts the twins of synthetic M1 data (and of M2 data) with this much more residual than the generating model | M2 on M1 data at least 2.8e11 times, M1 on M2 data at least 1.2e11 times | 1e3 |
+| known bad: ideal contrast plus a perturbation that differs per unit, held-out wins over M0 (32 region-unit pairs) | M1 0, M2 1 | at most 4 |
+| wire-4 ZZ at 100 kHz against the first sweep (out_retained, replica 0) | +0.0873 to 3.7e-15, with and without XX | 1e-9 |
+| CZ conditional phase +-0.05 rad against out_extend | -0.8509 and -1.1014 to 0, with and without XX | 1e-9 |
+| detuning on q1, q3, q4 at 20 kHz against out_wires | -0.217, -0.191, -0.004 to 0, with and without XX | 1e-9 |
+
+The known-bad control passes 1 of 32 held-out pairs under M2 (region 0, ckmap_e1pe3), so a single M2 win over M0 on one region is
+inside the false-positive rate of this test.
+
+## Reproduction of the retained records
+
+A comparison of the new records against `out_wires`, `out_extend` and `out_oos` of the noise-sweep directory (the scratch
+values are floats, the new ones carry six decimals):
+
+- wires: all 150 table rows within 5.0e-7; the 35 best-per-family fits match by label and by rms to 2e-6; the top fit is
+  zze 0-3 union at xi = -25 kHz (rms after one global scale 0.0374);
+- extend: all 178 table rows within 5.0e-7, every scan point within 5.0e-7, and the 18 roots at G16 = -0.126 and -0.165 agree to
+  6 decimals;
+- oos: the M1 and M0 squared residuals of every unit and region within 5.0e-7; the fit residuals, the near-degenerate fit counts
+  and the win counts (twins 8 of 8, e1pe3 7 of 8, e1pie3 6 of 8) equal the retained values.
+
+Not reproduced: the first sweep's A, B and C grid on the bit-4 wire alone (out_retained; only its +0.0873 value serves as a control),
+its fresh-compile path (transpiler seed 64202, which no retained record pins), the Gauss-Hermite convergence table, the per-fit lambda
+vectors beyond the 40 ranked rows, the wall times and evaluation counts, the uncentered R2, and the per-region recovery and null records of out_oos (they run in `--self-test`
+instead of the records, because their 1e-30 residuals depend on the machine).
+
+## Mode 1: per-wire detuning and per-edge ZZ (region 0)
+
+Region 0 sits on physical qubits 107, 104, 125, 106, 117, 105 (local q0 to q5) with edges (0,3), (1,5), (2,4), (3,5), (4,5). Idle time
+of the undecoupled schedule: q0 13.27 us, q1 12.16 us, q2 10.90 us, q3 10.22 us, q4 6.13 us, q5 2.06 us; the run lasts 16.35 us.
+
+| Mechanism | G16, no DD | G16, XX on all qubits |
+|---|---|---|
+| detuning on q1, sigma 20 kHz | -0.2171 | -0.0000 |
+| detuning on q3, sigma 20 kHz | -0.1909 | -0.0001 |
+| detuning on q4, sigma 20 kHz | -0.0037 | 0.0000 |
+| detuning on all six wires, 20 kHz | -0.2302 | -0.0006 |
+| static ZZ on edge (0,3), 20 kHz, both idle | -0.1449 | -0.0000 |
+| static ZZ on edge (0,3), 50 kHz, either idle | -0.8384 | -0.0174 |
+
+Walsh fingerprint (8 supported characters 0, 4, 10, 14, 16, 20, 26, 30): the baseline hardware lambda are 0.385, 0.250, 0.327, 0.332,
+0.221, 0.356, 0.050, 0.286. After one global scale (v = 0.276), the ideal circuit sits at rms 0.099 and chi2 12.6 on 8 characters.
+The best single mechanisms reach rms 0.037 to 0.041 and chi2 2.6 to 2.9: ZZ on edge (0,3) at -25 kHz (union), detuning on q3 at 25
+kHz, detuning on q1 at 25 kHz. They do not separate. `wires.json` lists the best fit per family and the top 40.
+
+Hardware G16 of the three arms (mean of 8 replicas): baseline -0.1648, XX +0.0038, XX with twirling -0.0119.
+
+## Mode 2: families D to G (region 0)
+
+| Mechanism | G16, no DD | G16, XX on all qubits |
+|---|---|---|
+| D: static ZZ on every edge, +100 kHz | +0.3105 | -0.0959 |
+| E: readout from the run's calibration | +0.0114 | +0.0114 |
+| E: bit-4 asymmetry P(0|1) - P(1|0) = +0.03 | -0.1165 | -0.1165 |
+| F: T1 of the run's calibration | +0.0081 | -0.0033 |
+| F: T1 halved | +0.0084 | -0.0059 |
+| G: sx over-rotation +2 percent, all wires | +0.0560 | +0.0560 |
+| G: CZ conditional phase -0.05 rad, +0.05 rad | -0.8509, -1.1014 | unchanged |
+
+Roots of G16 = -0.165 (no DD value, then XX value): static ZZ on every edge at 47.8, 78.6 and 159.9 kHz (-0.021, -0.060, -0.122
+under XX); readout asymmetry 0.0430 (smaller error 0) or 0.0416 (smaller error at calibration), unchanged by XX; sx over-rotation
+-7.7 percent, unchanged by XX; sx and x over-rotation -7.4 percent (-0.113 under XX); CZ conditional phase -0.0176 and +0.0166 rad,
+unchanged by XX. Recorded calibration of the six qubits: readout flips 0 to 0.031 and T1 153 to 272 us. The recorded asymmetry |P(0|1) - P(1|0)|
+is at most 0.014, short of the 0.042 the readout root needs; the calibration holds no CZ conditional-phase value to set against the
+phase roots. `extend.json` holds the scans.
+
+## Mode 3 and 4: held-out fits
+
+### Fit unit ckmap_e1pe26
+
+| Region | R2 M0 | R2 M1 | R2 M2 | R2 M3 | M2 within 0.05 of M1 |
+|---|---|---|---|---|---|
+| 0 | 0.272 | 0.970 | 0.709 | 0.980 | no |
+| 1 | -0.033 | 0.703 | 0.424 | 0.879 | no |
+| 2 | 0.265 | 0.988 | 0.792 | 0.991 | no |
+| 3 | 0.992 | 0.997 | 0.994 | 0.998 | yes |
+| 4 | 0.917 | 0.989 | 0.965 | 0.990 | yes |
+| 5 | 0.315 | 0.826 | 0.529 | 0.917 | no |
+| 6 | 0.960 | 0.980 | 0.973 | 0.989 | yes |
+| 7 | 0.941 | 0.991 | 0.983 | 0.993 | yes |
+
+### Complex twins (summed squared residual of ckmap_e1pie26 and ckmap_e1mie26)
+
+| Region | M0 | M1 | M2 | M3 | M2 worse than M1 |
+|---|---|---|---|---|---|
+| 0 | 5.541 | 0.274 | 2.300 | 0.273 | yes |
+| 1 | 4.935 | 1.403 | 3.536 | 5.582 | yes |
+| 2 | 5.543 | 0.199 | 1.455 | 0.172 | yes |
+| 3 | 0.137 | 0.084 | 0.111 | 0.120 | yes |
+| 4 | 0.520 | 0.153 | 0.226 | 0.175 | yes |
+| 5 | 2.501 | 0.675 | 1.715 | 0.654 | yes |
+| 6 | 0.264 | 0.202 | 0.222 | 0.222 | yes |
+| 7 | 0.281 | 0.226 | 0.168 | 0.184 | no |
+
+### ckmap_e1pe3 (squared residual)
+
+| Region | M0 | M1 | M2 | M3 | best model |
+|---|---|---|---|---|---|
+| 0 | 4.126 | 0.767 | 1.029 | 1.371 | M1 |
+| 1 | 2.626 | 5.580 | 3.385 | 3.685 | M0 |
+| 2 | 2.823 | 1.167 | 0.706 | 0.467 | M3 |
+| 3 | 0.721 | 0.615 | 0.547 | 0.879 | M2 |
+| 4 | 1.027 | 0.910 | 0.436 | 1.852 | M2 |
+| 5 | 2.143 | 0.737 | 0.985 | 1.382 | M1 |
+| 6 | 1.498 | 1.040 | 1.138 | 2.422 | M1 |
+| 7 | 1.712 | 1.021 | 1.049 | 0.188 | M3 |
+
+### ckmap_e1pie3 (squared residual)
+
+| Region | M0 | M1 | M2 | M3 | best model |
+|---|---|---|---|---|---|
+| 0 | 3.833 | 0.436 | 1.142 | 1.616 | M1 |
+| 1 | 2.085 | 0.969 | 3.212 | 4.620 | M1 |
+| 2 | 5.850 | 0.997 | 1.639 | 1.049 | M1 |
+| 3 | 1.235 | 1.401 | 0.956 | 1.019 | M2 |
+| 4 | 2.019 | 1.057 | 1.027 | 0.726 | M3 |
+| 5 | 1.179 | 0.901 | 0.852 | 2.294 | M2 |
+| 6 | 2.286 | 2.539 | 2.009 | 3.286 | M2 |
+| 7 | 1.616 | 1.519 | 0.819 | 0.226 | M3 |
+
+### G16 of ckmap_e1pe26 against hardware, per region
+
+| Region | hardware | M1 | M2 | M3 |
+|---|---|---|---|---|
+| 0 | -0.309 | -0.343 | -0.390 | -0.333 |
+| 1 | -0.286 | -0.133 | -0.106 | -0.260 |
+| 2 | -0.369 | -0.367 | -0.468 | -0.366 |
+| 3 | 0.010 | 0.001 | -0.035 | 0.007 |
+| 4 | -0.146 | -0.164 | -0.104 | -0.151 |
+| 5 | -0.031 | 0.040 | -0.064 | -0.010 |
+| 6 | -0.028 | -0.049 | -0.019 | -0.015 |
+| 7 | -0.159 | -0.129 | -0.152 | -0.154 |
+
+### G16 under XX on every qubit (fit unit, fitted parameters frozen)
+
+| Region | M1 | M2 | M3 |
+|---|---|---|---|
+| 0 | 0.000 | -0.390 | -0.205 |
+| 1 | -0.003 | -0.106 | 0.087 |
+| 2 | -0.012 | -0.468 | 0.003 |
+| 3 | -0.002 | -0.035 | -0.414 |
+| 4 | -0.008 | -0.104 | -0.026 |
+| 5 | 0.003 | -0.064 | -0.023 |
+| 6 | -0.000 | -0.019 | -0.262 |
+| 7 | 0.001 | -0.152 | 0.013 |
+| mean | -0.0026 | -0.1674 | -0.1035 |
+| hardware, XX arm (8 replicas of its own compile) | 0.0038 | | |
+
+### Wins by held-out unit (regions, of 0 to 7)
+
+| Unit | M1 beats M0 | M2 beats M0 | M3 beats M0 | M1 beats M2 | M2 beats M1 |
+|---|---|---|---|---|---|
+| ckmap_e1pie26 | 8 of 8 (0,1,2,3,4,5,6,7) | 7 of 8 (0,1,2,3,4,5,7) | 7 of 8 (0,2,3,4,5,6,7) | 7 of 8 (0,1,2,3,4,5,6) | 1 of 8 (7) |
+| ckmap_e1mie26 | 8 of 8 (0,1,2,3,4,5,6,7) | 8 of 8 (0,1,2,3,4,5,6,7) | 7 of 8 (0,2,3,4,5,6,7) | 6 of 8 (0,1,2,3,4,5) | 2 of 8 (6,7) |
+| ckmap_e1pe3 | 7 of 8 (0,2,3,4,5,6,7) | 7 of 8 (0,2,3,4,5,6,7) | 4 of 8 (0,2,5,7) | 4 of 8 (0,5,6,7) | 4 of 8 (1,2,3,4) |
+| ckmap_e1pie3 | 6 of 8 (0,1,2,4,5,7) | 7 of 8 (0,2,3,4,5,6,7) | 5 of 8 (0,2,3,4,7) | 3 of 8 (0,1,2) | 5 of 8 (3,4,5,6,7) |
+
+### G16 against hardware, sign agreement and mean absolute error (8 regions)
+
+| Unit | M0 | M1 | M2 | M3 |
+|---|---|---|---|---|
+| ckmap_e1pe26 | 2 of 8, 0.167 | 7 of 8, 0.042 | 7 of 8, 0.062 | 8 of 8, 0.012 |
+| ckmap_e1pie26 | 3 of 8, 0.159 | 6 of 8, 0.057 | 8 of 8, 0.065 | 7 of 8, 0.048 |
+| ckmap_e1mie26 | 2 of 8, 0.146 | 7 of 8, 0.039 | 7 of 8, 0.060 | 7 of 8, 0.024 |
+
+Parameter bounds: M1 and M3 detunings and ZZ reach the 100 kHz bound in 7 of 8 regions; M2 and M3 phases stay inside +-pi in every
+region (0 of 8 at the bound). With M2 bounded at +-0.25 rad, the bound binds in 2 regions and the clauses read the same (twin loss on
+7 of 8 regions, fit parity on 4 of 8).
+
+## Verdict on the prediction
+
+- Fit parity does not hold: M2 reaches R2 within 0.05 of M1 on 4 of 8 regions (3, 4, 6, 7), fewer than the 5 required. These are the
+  regions where the ideal contrast already fits (M0 R2 of 0.92 to 0.99). On the four regions that carry the gap (0, 1, 2, 5; M0 R2 of
+  -0.03 to 0.31) M2 reaches R2 0.42 to 0.79 against 0.70 to 0.99 for M1.
+- Twin loss holds: M2 leaves a larger residual than M1 on the complex twins on 7 of 8 regions (all but region 7), at the pi bound and at
+  the 0.25 rad bound.
+- The prediction as stated therefore does not hold; its twin-loss half does. The refuted half is the premise that a CZ phase fits
+  the fitted unit as well as the idle-phase model.
+
+What else the competitor shows:
+
+- M2 is not a null model. It beats M0 on the twins on 7 and 8 of 8 regions, and its G16 agrees in sign with hardware on the twin
+  ckmap_e1pie26 on 8 of 8 regions (M1 6 of 8) with a larger mean absolute error (0.065 against 0.057).
+- On the e3 units M1 does not dominate: M2 has the smaller residual on ckmap_e1pe3 on 4 of 8 regions and on ckmap_e1pie3 on 5 of 8.
+- The XX arm separates them. With the parameters frozen and XX on every qubit, M1 predicts a mean G16 of -0.0026 (hardware XX arm
+  +0.0038, unit visibility -0.0050), M2 predicts -0.1674 (unit visibility -0.3445), M3 predicts -0.1035. A CZ phase survives
+  decoupling, so M2 contradicts the measured XX arm; the idle-phase model reproduces it. The XX arm compiled separately (seeds 266,
+  268, 270 give different regions), so this compares the 8-region mean of the model with the 8-replica mean of the arm.
+- M3 fits e1pe26 best (R2 0.88 to 0.998) and predicts worse than M1 on the twins on 4 of 8 regions, the signature of 16 free
+  parameters against 32 bins.
+
+## Limits
+
+- The 100 kHz bound binds in 7 of 8 regions for M1 and M3, so the fitted values are effective parameters, not physical rates. The
+  repository holds no Heron ZZ or detuning value to check them against.
+- The two twin columns are close to one prediction: M1's model contrasts for e1 + i e26 and e1 - i e26 are equal (its G16 is
+  identical on the two twins in every region), and only the hardware contrasts differ.
+- M1 keeps the retained 100 kHz bound, and M2 takes one full period; another M2 bound or a start list that finds a better
+  local minimum can raise M2's fit R2. M2 has 5 parameters and M1 11, so parity is a harder test for M2; the twin and XX results do
+  not depend on that count. Near-degenerate fits (within 5 percent of the best residual) exist in most regions and are listed as
+  `near_spread_rss`.
+- Region 1 fits poorly under every model, and region 5 gets the sign of the fitted unit wrong under M1.
+- Fits use 32 bins of one unit per region. Held-out wins of one region are single comparisons; the known-bad control shows one
+  chance M2 win in 32.
+- The XX-arm comparison crosses compiles. Its 8-region mean is a distributional statement.
+- The records fix the arithmetic of one machine class. The byte replay held on ALIENWARE at the default worker count (32 threads, 231 s) and at
+  GOROROBA_WORKERS=6 (361 s). Another CPU or library build can move the last printed digit of a fit.
+- Every number is simulation. The mechanisms are hypotheses that reproduce a measured gap; none identifies the cause.

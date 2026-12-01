@@ -134,6 +134,8 @@ the test, at no QPU cost:
 - predict the complex twins (which mirror the sign), e1 + e3 and the 155-CZ compiles;
 - then rerun it on the merged A5-242 ISA.
 
+[The bit-4 idle-phase producer](../../../../evidence/pathion-kernel-map/bit4-idle-phase/README.md) supersedes the scratch scripts below and adds the CZ conditional-phase competitor.
+
 The producer scripts stay on ALIENWARE in `~/scratch/qpu80-sweep/` by sha256 until they are rewritten to the producer rules:
 
 - `qpu80_retained.py` 878adad70731ba4c70f85da4e1a06c1d0d7754a5ce9ed41c53e66797ff50f496
