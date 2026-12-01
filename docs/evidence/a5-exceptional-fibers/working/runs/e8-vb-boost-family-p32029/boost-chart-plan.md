@@ -38,6 +38,16 @@ Falsifiers: P identically zero or constant; a sampled value among the roots; P(1
   A5-600 fails exactly at the four complex values w^4 = -1/9 (|w| = 3^(-1/2), arguments pi/4 + k pi/2) and at w = 0, so
   no real boost w > 0 leaves the chart; step B is needed only at those four complex values.
 
+## Exact check (predictions written before it runs)
+
+`boost_chart_probe.py` also builds the boosted basepoint exactly over Q(i)(w) from the same construction (the
+retained split point, the boost u -> c u + s v, v -> s u + c v with c = (w^2 + 1) / (2w), s = (w^2 - 1) / (2w), the C
+basis and phases of `weight_slice_fiber_relations`, the retained pivot) and computes the pivot Pfaffian at the slice
+origin with SymPy.
+
+- B4: over Q(i), P(w) = kappa (9 w^4 + 1) / w^2 for one nonzero constant kappa in Q(i), and its reduction with
+  i = 9115 modulo 32029 equals the modular P(w) above. Falsifier: another numerator factor, or a reduction that differs.
+
 ## Plan after the probe (not run here)
 
 | Step | Claim it decides | Cost from retained timings | Falsifier |
