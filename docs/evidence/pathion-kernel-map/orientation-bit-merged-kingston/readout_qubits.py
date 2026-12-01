@@ -93,7 +93,8 @@ def main() -> int:
         return 0
     require(OUT.read_text(encoding="utf-8") == text, "readout_errors.json differs from a fresh read")
     print(
-        "readout_qubits: readout_errors.json matches; swap members measure bit 4 on the control's readout qubit in 11 of 11 regions"
+        "readout_qubits: readout_errors.json matches; swap members measure bit 4 on the control's readout qubit"
+        " in 11 of 11 regions"
     )
     return 0
 
