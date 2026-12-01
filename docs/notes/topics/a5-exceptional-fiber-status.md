@@ -59,7 +59,7 @@ reading what its rows cover, so a proved row about a computed lift does not make
 | cone | the fiber cone over Q(i) on a retained slice at the retained basepoint | 33 | 0 | 0 | 0 |
 | identification | the computed presentation is the geometric fiber; where two slices were computed, the computed lift is the map the change of slice induces | 0 | 8 | 0 | 25 |
 | real_arcs | the two-sided real limit statement at the retained basepoint: every fiber plane is a limit of real kernels along a real arc, every other plane is excluded | 26 | 0 | 7 | 0 |
-| boundary | the fiber and the real limit set at every point of the boundary orbit | 0 | 32 | 1 | 0 |
+| boundary | the fiber and the real limit set at every point of the boundary orbit | 21 | 11 | 1 | 0 |
 | formal | a proof-assistant certificate of the fiber statement | 0 | 0 | 33 | 0 |
 
 Scope of the counts, after the reviews of 2026-11-30:
@@ -75,14 +75,17 @@ Scope of the counts, after the reviews of 2026-11-30:
   cells are E8-bar -> VB (A5-250) and Iso, W8 and E8-bar into N+ and N- (A5-418, survives). A complex fiber does not by
   itself say which real kernel planes are limits of real arcs: x^2 + y^2 = 0 and x^2 - y^2 = 0 have equal Hilbert
   functions over C, while their real points are the origin and two lines.
-- Boundary coverage is partial wherever A5-415 applies: it moves the complex fiber along the G_2(C) x C^* orbit, and
-  the real limit set at real points off the basepoint is not stated. The four VB incidences of W8, Iso, X+ and X- rest
-  on boost stability (A5-602, proved) and fiber-cone constancy (A5-603, survives); E8-bar -> VB on twelve sampled boost
-  values (A5-600); E8-bar -> V is open.
+- Boundary coverage is done at the 21 incidences where A5-415 applies and the real statement holds at the basepoint:
+  A5-415 carries the limits along every approach and the fiber to every point of the boundary orbit, which its G_2(C) x
+  C^* orbit fills, and the complex coordinates parametrize the real doubly pure space (A5-411). It is partial at Iso, W8
+  and E8-bar into N+ and N-, whose real statement is open; at the four VB incidences of W8, Iso, X+ and X-, which rest
+  on boost stability (A5-602, proved), fiber-cone constancy (A5-603, survives) and three sampled boost values (A5-419,
+  survives); and at E8-bar -> VB, which rests on twelve sampled boost values (A5-600). E8-bar -> V is open.
 - Compatibility of the choices along a chain 8 -> 12 -> 16 is a separate claim (A5-420, flat-family clause open), and
   pairwise real-limit results do not imply it.
 
-Reported on 2026-11-30 and not yet in the tree, so no cell rests on them: an argument that W8 -> N- and Iso -> N- hold
+Reported on 2026-11-30 and not located by a search of the ledger, the four slice-map run READMEs and `docs/`, so no
+cell rests on them: an argument that W8 -> N- and Iso -> N- hold
 as two-sided real limits at the retained basepoint (curve selection on the kernel graph, exclusion by the transverse
 chart, two W8 arc controls with first nonzero orders 2 and 4 over the 3,003 ten-Pfaffians) and transfer to N+ by a
 real sign automorphism; an ordinary geometric comparison for the W8 and Iso slice maps; and, for same-sign X, two
