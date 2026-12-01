@@ -1,15 +1,16 @@
 """Independence of the 17 selected Iso -> N- weight Pfaffian classes in I/mI (ledger row A5-733).
 
-In A_K = Q(i)[s1..s9] / (J0 + (s2^K)), J0 = (s4, s7, s8, s5^2 + 4 s3 s6 + 4 s1 s9) the retained germ, every raw
+In A_K = Q(i)[s1..s9] / (J0 + (s2^K)), with J0 = (s4, s7, s8, s5^2 + 4 s3 s6 + 4 s1 s9) the retained germ, every raw
 4-Pfaffian of the weight-slice Schur form W is homogeneous for the torus weights (1, 0, 3, 2, 2, 1, 4, 4, 3), so the
-image of J0 + m I is graded with finite-dimensional pieces (s2 has weight 0 and the truncation bounds its powers). In each
-weight d this program spans the image of J0 + m I by the products mu PF_q (mu a monomial in m) and mu Q (Q the quadric)
-of weight d, and counts the selected Pfaffians of weight d that stay independent modulo that span, by exact ranks over
-Q(i) (python-flint fmpq_mat on the real form [[Re, -Im], [Im, Re]], whose rank is twice the Q(i) rank).
+image of J0 + m I is graded with finite-dimensional pieces (s2 has weight 0 and the truncation bounds its powers).
+In each weight d this program spans the image of J0 + m I by the products mu PF_q (mu a monomial in m) and mu Q (Q
+the quadric) of weight d, and counts the selected Pfaffians of weight d that stay independent modulo that span, by
+exact ranks over Q(i) (python-flint fmpq_mat on the real form [[Re, -Im], [Im, Re]], whose rank is twice the Q(i)
+rank).
 
-A constant relation among the 17 classes in I/mI of the local ring at the origin is a relation in Q(i)[s1..s9] modulo
-J0 + m I (clear the unit U = u + U1 with U1 in m, since U1 f lies in m I), and its image in A_K still lies in the image
-of J0 + m I; so 17 independent images at one K prove the 17 classes independent (predictions I1 to I3).
+A constant relation among the 17 classes in I/mI of the local ring at the origin is a relation in Q(i)[s1..s9]
+modulo J0 + m I (clear the unit U = u + U1 with U1 in m, since U1 f lies in m I), and its image in A_K still lies in
+the image of J0 + m I; so 17 independent images at one K prove the 17 classes independent (predictions I1 to I3).
 
 --write writes independence.json; --check recomputes it and compares bytes; --self-test requires the control (one
 selected Pfaffian replaced by the sum of two others) to lose exactly one independent class at K = 3.
