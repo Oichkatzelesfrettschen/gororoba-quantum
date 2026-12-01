@@ -1,0 +1,727 @@
+{
+ "j1_alternativity": [
+  {
+   "failures": 0,
+   "level": 2,
+   "units": 3
+  },
+  {
+   "failures": 0,
+   "level": 3,
+   "units": 7
+  },
+  {
+   "failures": 0,
+   "level": 4,
+   "units": 15
+  },
+  {
+   "failures": 0,
+   "level": 5,
+   "units": 31
+  },
+  {
+   "failures": 0,
+   "level": 6,
+   "units": 63
+  }
+ ],
+ "j3_scalar": [
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 2,
+   "t": "-3"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 2,
+   "t": "-2"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 2,
+   "t": "-1"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 2,
+   "t": "-1/2"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 2,
+   "t": "0"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 2,
+   "t": "1/3"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 2,
+   "t": "1/2"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 2,
+   "t": "1"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 2,
+   "t": "2"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 2,
+   "t": "3"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 3,
+   "t": "-3"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 3,
+   "t": "-2"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 3,
+   "t": "-1"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 3,
+   "t": "-1/2"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 3,
+   "t": "0"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 3,
+   "t": "1/3"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 3,
+   "t": "1/2"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 3,
+   "t": "1"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 3,
+   "t": "2"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 3,
+   "t": "3"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 4,
+   "t": "-3"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 4,
+   "t": "-2"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 4,
+   "t": "-1"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 4,
+   "t": "-1/2"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 4,
+   "t": "0"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 4,
+   "t": "1/3"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 4,
+   "t": "1/2"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 4,
+   "t": "1"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 4,
+   "t": "2"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 4,
+   "t": "3"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 5,
+   "t": "-3"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 5,
+   "t": "-2"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 5,
+   "t": "-1"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 5,
+   "t": "-1/2"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 5,
+   "t": "0"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 5,
+   "t": "1/3"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 5,
+   "t": "1/2"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 5,
+   "t": "1"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 5,
+   "t": "2"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 5,
+   "t": "3"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 6,
+   "t": "-3"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 6,
+   "t": "-2"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 6,
+   "t": "-1"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 6,
+   "t": "-1/2"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 6,
+   "t": "0"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 6,
+   "t": "1/3"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 6,
+   "t": "1/2"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 6,
+   "t": "1"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 6,
+   "t": "2"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 6,
+   "t": "3"
+  }
+ ],
+ "j4_twists": [
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 2,
+   "twist": "scalar:2"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 2,
+   "twist": "scalar:1/2"
+  },
+  {
+   "J": "4",
+   "J_S": "4",
+   "S_is_half_commutator_norm": true,
+   "level": 2,
+   "twist": "indefinite_half"
+  },
+  {
+   "J": "97/16",
+   "J_S": "1",
+   "S_is_half_commutator_norm": true,
+   "level": 2,
+   "twist": "two_value_half"
+  },
+  {
+   "J": "22457/16",
+   "J_S": "7",
+   "S_is_half_commutator_norm": true,
+   "level": 2,
+   "twist": "tridiagonal"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 3,
+   "twist": "scalar:2"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 3,
+   "twist": "scalar:1/2"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 3,
+   "twist": "indefinite_half"
+  },
+  {
+   "J": "8",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 3,
+   "twist": "two_value_half"
+  },
+  {
+   "J": "8249297/1296",
+   "J_S": "23",
+   "S_is_half_commutator_norm": true,
+   "level": 3,
+   "twist": "tridiagonal"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 4,
+   "twist": "scalar:2"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 4,
+   "twist": "scalar:1/2"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 4,
+   "twist": "indefinite_half"
+  },
+  {
+   "J": "23328/2401",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 4,
+   "twist": "two_value_half"
+  },
+  {
+   "J": "340400385/38416",
+   "J_S": "55",
+   "S_is_half_commutator_norm": true,
+   "level": 4,
+   "twist": "tridiagonal"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 5,
+   "twist": "scalar:2"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 5,
+   "twist": "scalar:1/2"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 5,
+   "twist": "indefinite_half"
+  },
+  {
+   "J": "6272/625",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 5,
+   "twist": "two_value_half"
+  },
+  {
+   "J": "8130686177/810000",
+   "J_S": "119",
+   "S_is_half_commutator_norm": true,
+   "level": 5,
+   "twist": "tridiagonal"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 6,
+   "twist": "scalar:2"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 6,
+   "twist": "scalar:1/2"
+  },
+  {
+   "J": "0",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 6,
+   "twist": "indefinite_half"
+  },
+  {
+   "J": "9331200/923521",
+   "J_S": "0",
+   "S_is_half_commutator_norm": true,
+   "level": 6,
+   "twist": "two_value_half"
+  },
+  {
+   "J": "157991819937/14776336",
+   "J_S": "247",
+   "S_is_half_commutator_norm": true,
+   "level": 6,
+   "twist": "tridiagonal"
+  },
+  {
+   "J": "508949396/244140625",
+   "J_S": "52/25",
+   "S_is_half_commutator_norm": true,
+   "level": 5,
+   "twist": "q1"
+  },
+  {
+   "J": "21948728/9765625",
+   "J_S": "56/25",
+   "S_is_half_commutator_norm": true,
+   "level": 5,
+   "twist": "q2"
+  },
+  {
+   "J": "63320262977/316406250000",
+   "J_S": "1/5",
+   "S_is_half_commutator_norm": true,
+   "level": 5,
+   "twist": "q3"
+  },
+  {
+   "J": "10002019241/1000000000000",
+   "J_S": "1/100",
+   "S_is_half_commutator_norm": true,
+   "level": 5,
+   "twist": "q4"
+  }
+ ],
+ "j6_commuting_block": [
+  {
+   "e1": true,
+   "e2": false,
+   "level": 2
+  },
+  {
+   "e1": true,
+   "e2": true,
+   "level": 3
+  },
+  {
+   "e1": true,
+   "e2": true,
+   "level": 4
+  },
+  {
+   "e1": true,
+   "e2": true,
+   "level": 5
+  },
+  {
+   "e1": true,
+   "e2": true,
+   "level": 6
+  }
+ ],
+ "r_phi": [
+  {
+   "cross_entries": 0,
+   "det_j_minus_i": 0,
+   "diagonal_block_is_j_minus_i": true,
+   "level": 1,
+   "mutant": false,
+   "off_diagonal_block_identity_mod_2": true,
+   "rank": 0,
+   "symmetric_dimension": 1
+  },
+  {
+   "cross_entries": 0,
+   "det_j_minus_i": 2,
+   "diagonal_block_is_j_minus_i": true,
+   "level": 2,
+   "mutant": false,
+   "off_diagonal_block_identity_mod_2": true,
+   "rank": 6,
+   "symmetric_dimension": 6
+  },
+  {
+   "cross_entries": 0,
+   "det_j_minus_i": 6,
+   "diagonal_block_is_j_minus_i": true,
+   "level": 3,
+   "mutant": false,
+   "off_diagonal_block_identity_mod_2": true,
+   "rank": 28,
+   "symmetric_dimension": 28
+  },
+  {
+   "cross_entries": 0,
+   "det_j_minus_i": 14,
+   "diagonal_block_is_j_minus_i": true,
+   "level": 4,
+   "mutant": false,
+   "off_diagonal_block_identity_mod_2": true,
+   "rank": 120,
+   "symmetric_dimension": 120
+  },
+  {
+   "cross_entries": 0,
+   "det_j_minus_i": 30,
+   "diagonal_block_is_j_minus_i": true,
+   "level": 5,
+   "mutant": false,
+   "off_diagonal_block_identity_mod_2": true,
+   "rank": 496,
+   "symmetric_dimension": 496
+  },
+  {
+   "cross_entries": 0,
+   "det_j_minus_i": 62,
+   "diagonal_block_is_j_minus_i": true,
+   "level": 6,
+   "mutant": false,
+   "off_diagonal_block_identity_mod_2": true,
+   "rank": 2016,
+   "symmetric_dimension": 2016
+  }
+ ],
+ "r_phi_mutant": [
+  {
+   "cross_entries": 0,
+   "det_j_minus_i": 0,
+   "diagonal_block_is_j_minus_i": false,
+   "level": 2,
+   "mutant": true,
+   "off_diagonal_block_identity_mod_2": false,
+   "rank": 0,
+   "symmetric_dimension": 6
+  },
+  {
+   "cross_entries": 0,
+   "det_j_minus_i": 0,
+   "diagonal_block_is_j_minus_i": false,
+   "level": 3,
+   "mutant": true,
+   "off_diagonal_block_identity_mod_2": false,
+   "rank": 9,
+   "symmetric_dimension": 28
+  },
+  {
+   "cross_entries": 0,
+   "det_j_minus_i": 0,
+   "diagonal_block_is_j_minus_i": false,
+   "level": 4,
+   "mutant": true,
+   "off_diagonal_block_identity_mod_2": false,
+   "rank": 64,
+   "symmetric_dimension": 120
+  },
+  {
+   "cross_entries": 0,
+   "det_j_minus_i": 0,
+   "diagonal_block_is_j_minus_i": false,
+   "level": 5,
+   "mutant": true,
+   "off_diagonal_block_identity_mod_2": false,
+   "rank": 303,
+   "symmetric_dimension": 496
+  },
+  {
+   "cross_entries": 0,
+   "det_j_minus_i": 0,
+   "diagonal_block_is_j_minus_i": false,
+   "level": 6,
+   "mutant": true,
+   "off_diagonal_block_identity_mod_2": false,
+   "rank": 1294,
+   "symmetric_dimension": 2016
+  }
+ ]
+}

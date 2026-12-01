@@ -5154,6 +5154,24 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_twist_invariants.py --check docs/evidence/a5-twist-invariants/result.json",
+      "name": "core-a5-twist-invariants",
+      "seconds": 30.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-twist-invariants/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_twist_invariants.py --self-test && \"$PYTHON\" -B -W error -O scripts/a5_twist_invariants.py --self-test",
+      "name": "core-a5-twist-invariants-self-test",
+      "seconds": 60.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_select_sign_mutation.py --check docs/evidence/a5-select-sign-mutation/result.json",
       "name": "core-a5-select-sign-mutation",
       "seconds": 60.0,

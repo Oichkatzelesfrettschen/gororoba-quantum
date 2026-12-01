@@ -48,3 +48,14 @@ V(u) = (Tr((L_u^T L_u)^2) - 2)/(n - 2) - ((Tr(L_u^T L_u) - 2)/(n - 2))^2, and J 
   the variance of the n - 2 eigenvalues of Q^2 on u^perp, which vanishes only when Q = t_u I there for a definite Q; the
   units e_1 and e_2 share a nonzero orthogonal complement for n >= 4, so t_1 = t_2 and Q = t I. The record checks J1,
   J2 and the block form of L_u^T L_u at a commuting twist; the deduction is prose.
+
+## Outcome of the first run (2026-11-30, PST)
+
+R1, R2, R3, J1 to J4 and J6 held at every level; J5 held at levels 3 to 6 and failed at level 2.
+
+- The deviation: the two half twists split the units by the top index bit, and at level 2 (n = 4) that bit is the
+  bit e_2 flips, so neither half twist commutes with A_(e_2). There J is 4 on the indefinite half twist, the V-free
+  J_S is 1 on the two-value twist, and the block form of J6 holds at e_1 only. At level 2 no indefinite twist can zero
+  J: S(e_1) = S(e_2) = 0 makes Q commute with both rotations of the three pure units, which forces Q scalar without
+  definiteness. The record states the level-2 values as recorded outcomes.
+- The kernel mutant ranks are 0, 9, 64, 303 and 1294 at levels 2 to 6 (recorded, not predicted).
