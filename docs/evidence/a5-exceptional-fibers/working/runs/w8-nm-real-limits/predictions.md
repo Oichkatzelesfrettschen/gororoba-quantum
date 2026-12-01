@@ -14,3 +14,11 @@ below, so the recorded run is a replay of that exploration, with the rejecting c
 
 Falsifiers: any cell of rows a and b that differs; b-flip staying in V(J_W8) with rank 10; the Iso control leaving
 the Iso germ. `verdicts()` in the producer encodes exactly these checks.
+
+## Added after the first recorded run (2026-12-01)
+
+The Advisor review of the first run asked for a retained transversality check and for the tangent line of arc b as a
+recorded arc. Both values were first seen in scratch runs on the compute workstation before they entered the producer:
+
+- slice binding: all 105 C assignments equal the weight-slice frame matrix; orbit tangent rank 6, joint rank 15;
+- `b-tangent`: J_W8 = 0, rank 6 at r = 0 and 8 at r = 3/7 (nullity 12), no nonzero 12 x 12 minor.

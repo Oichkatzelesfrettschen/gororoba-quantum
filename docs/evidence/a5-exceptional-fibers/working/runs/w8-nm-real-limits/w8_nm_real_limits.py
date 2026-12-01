@@ -16,13 +16,18 @@ Arcs (coordinates s1..s9):
   span(s1, s2, s6), where the first-order kernel block of C has rank at most 2.
 - `b-flip`: arc b with s9 reversed, a rejecting control that leaves V(J_W8).
 - `iso`: the line r (1, 2, 3, 0, 5, 7, 0, 0, -109/4), inside the Iso germ, a rejecting control for the Iso residual.
+- `b-tangent`: the tangent line of arc b alone, r (1, 2, 0, 0, 0, 3, 0, 0, 0), which lies in V(J_W8) at nullity 12.
+
+The record also binds the C block to the weight-slice frame of weight_slice_fiber_relations.build_slice("N-") entry by
+entry, and checks that the orbit tangent space at z_0 and the nine normal vectors span C^15 (the slice is transverse).
 
 The coordinates s are complex coordinates of real A_5 elements (A5-411: the doubly pure real locus is all of C^15),
 so every arc here is a real arc in the physical coordinates (Re z, Im z); the factor i in C(s) is not an obstruction.
 
 Run from the repository root with Singular 4.4 on PATH:
     "$PYTHON" docs/evidence/a5-exceptional-fibers/working/runs/w8-nm-real-limits/w8_nm_real_limits.py [--check]
-Without --check it writes result.json; with --check it recomputes and exits 1 when the record differs.
+Without a flag it writes result.json after every prediction holds; --check recomputes and exits 1 when the record
+differs or a prediction fails; --self-test checks that each verdict rejects its mutant, without Singular.
 """
 
 from __future__ import annotations
@@ -43,6 +48,8 @@ sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 
 import parallel  # noqa: E402
 
+sys.path.insert(0, str(ROOT / "docs" / "evidence" / "a5-kernel-attachments"))
+
 RECORD = HERE / "result.json"
 SCHEMA = "gororoba.a5.w8-nm-real-limits/1"
 SOURCE = HERE.parent / "w8-induced-slice-map" / "map-wm-qi.sing"
@@ -53,7 +60,9 @@ ARCS: dict[str, tuple[str, ...]] = {
     "b": ("r", "2*r", "0", "0", "0", "3*r", "0", "5*r^3", "-10*r^3"),
     "b-flip": ("r", "2*r", "0", "0", "0", "3*r", "0", "5*r^3", "10*r^3"),
     "iso": ("r", "2*r", "3*r", "0", "5*r", "7*r", "0", "0", "(-109/4)*r"),
+    "b-tangent": ("r", "2*r", "0", "0", "0", "3*r", "0", "0", "0"),
 }
+C_ENTRY = re.compile(r"^C\[(\d+),(\d+)\]=(.*?); C\[")
 J_W8 = "s4,s7,s5^2+4*s1*s9+4*s2*s8+4*s3*s6"
 J_ISO = J_W8 + ",s8"
 HISTOGRAM = 40
@@ -118,6 +127,39 @@ def script(arc: tuple[str, ...]) -> str:
     )
 
 
+def slice_binding(c_text: str | None = None) -> dict[str, int]:
+    """The C block against the weight-slice frame, and the transversality of the slice.
+
+    Each assignment C[a,b] of the retained script must equal entry (a, b) of C(z_0 + sum_k s_k n_k) = sum_j z_j C_j,
+    with z_0, the normal vectors n_k and the basis C_j of weight_slice_fiber_relations.build_slice("N-"); and the
+    orbit tangent space at z_0 (g_2, the scaling and the boost) together with the nine normal vectors must span C^15.
+    """
+    import sympy as sp
+    import weight_slice_fiber_relations as weight
+
+    piece = weight.build_slice("N-")
+    s = sp.symbols("s1:10")
+    z = piece.z0 + sum((s[k] * piece.normal[k][1] for k in range(9)), sp.zeros(15, 1))
+    frame = sum((z[j] * piece.c_basis[j] for j in range(15)), sp.zeros(15))
+    names: dict[str, Any] = {f"s{k + 1}": s[k] for k in range(9)}
+    names["i"] = sp.I
+    entries = differ = 0
+    for line in (c_text if c_text is not None else c_block()).splitlines():
+        found = C_ENTRY.match(line)
+        _require(found is not None, f"unreadable C line {line[:60]}")
+        assert found is not None
+        a, b = int(found.group(1)) - 1, int(found.group(2)) - 1
+        entries += 1
+        if sp.expand(sp.sympify(found.group(3).replace("^", "**"), locals=names) - frame[a, b]) != 0:
+            differ += 1
+    phase = weight._phase_matrix()
+    generators = [phase * weight._derivation_matrix(k) * phase.inv() for k in range(len(weight.independent.DERS))]
+    generators += [sp.eye(15), phase * weight._boost_matrix() * phase.inv()]
+    tangent = sp.Matrix.hstack(*sp.Matrix.hstack(*[g * piece.z0 for g in generators]).columnspace())
+    joint = sp.Matrix.hstack(tangent, *[vector for _, vector in piece.normal]).rank()
+    return {"c_entries": entries, "c_entries_differ": differ, "tangent_rank": tangent.shape[1], "joint_rank": joint}
+
+
 def run_arc(name: str) -> dict[str, Any]:
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / f"{name}.sing"
@@ -168,6 +210,7 @@ def build() -> dict[str, Any]:
             "c_source_sha256": hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
         },
         "germs": {"J_W8": J_W8, "J_Iso": J_ISO},
+        "slice": slice_binding(),
         "arcs": dict(zip(names, rows, strict=True)),
     }
 
@@ -188,6 +231,12 @@ def verdicts(record: dict[str, Any]) -> list[str]:
             out.append(f"{name}: ten-Pfaffian order {row['pfaffian10_order']}, expected {order}")
         if row["minors12_nonzero"] != 0:
             out.append(f"{name}: {row['minors12_nonzero']} principal 12 x 12 minors are nonzero")
+    binding = record["slice"]
+    if binding != {"c_entries": 105, "c_entries_differ": 0, "tangent_rank": 6, "joint_rank": 15}:
+        out.append(f"slice: binding {binding}, expected 105 entries equal and tangent 6 + normal 9 of rank 15")
+    tangent = arcs["b-tangent"]
+    if any(x != "0" for x in tangent["jw_on_arc"]) or tangent["rank_at_3_7"] != 8 or tangent["minors12_nonzero"] != 0:
+        out.append("b-tangent: the tangent line of b should lie in V(J_W8) with rank 8 (nullity 12)")
     flip = arcs["b-flip"]
     if all(x == "0" for x in flip["jw_on_arc"]) or flip["minors12_nonzero"] == 0:
         out.append("b-flip: the mutated arc stays in V(J_W8) or keeps rank 10")
@@ -197,10 +246,43 @@ def verdicts(record: dict[str, Any]) -> list[str]:
     return out
 
 
+def self_test() -> list[str]:
+    """Each check rejects its mutant: the retained record passes, and four mutated records and one C line fail."""
+    problems: list[str] = []
+    record = json.loads(RECORD.read_text(encoding="utf-8"))
+    if verdicts(record):
+        problems.append(f"the retained record fails: {verdicts(record)}")
+    mutants = (
+        ("b", "pfaffian10_order", 2),
+        ("a", "minors12_nonzero", 1),
+        ("iso", "rank_at_3_7", 12),
+        ("b-tangent", "rank_at_3_7", 10),
+    )
+    for name, key, value in mutants:
+        mutant = json.loads(json.dumps(record))
+        mutant["arcs"][name][key] = value
+        if not verdicts(mutant):
+            problems.append(f"mutant {name}.{key} = {value} passes")
+    lines = c_block().splitlines()
+    first = C_ENTRY.match(lines[0])
+    _require(first is not None, "unreadable first C line")
+    assert first is not None
+    lines[0] = lines[0].replace(first.group(3), f"({first.group(3)})+s9", 1)
+    if slice_binding("\n".join(lines))["c_entries_differ"] != 1:
+        problems.append("a C line moved by + s9 still matches the frame")
+    return problems
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--check", action="store_true", help="recompute and compare with result.json")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="recompute and compare with result.json")
+    mode.add_argument("--self-test", action="store_true", help="each verdict rejects its mutant; no Singular")
     a = ap.parse_args()
+    if a.self_test:
+        problems = self_test()
+        print("w8_nm_real_limits self-test:", "PASS" if not problems else f"FAIL {problems}")
+        return 0 if not problems else 1
     record = build()
     failed = verdicts(record)
     record["predictions_held"] = not failed
@@ -214,9 +296,10 @@ def main() -> int:
             "; predictions held" if not failed else f"; failed {failed}",
         )
         return 0 if same and not failed else 1
+    _require(not failed, f"predictions failed, record not written: {failed}")
     RECORD.write_text(text, encoding="utf-8")
-    print("w8_nm_real_limits: wrote", RECORD.name, "; predictions held" if not failed else f"; failed {failed}")
-    return 0 if not failed else 1
+    print("w8_nm_real_limits: wrote", RECORD.name, "; predictions held")
+    return 0
 
 
 if __name__ == "__main__":
