@@ -20,5 +20,6 @@ the Iso germ. `verdicts()` in the producer encodes exactly these checks.
 The Advisor review of the first run asked for a retained transversality check and for the tangent line of arc b as a
 recorded arc. Both values were first seen in scratch runs on the compute workstation before they entered the producer:
 
-- slice binding: all 105 C assignments equal the weight-slice frame matrix; orbit tangent rank 6, joint rank 15;
+- slice binding: all 105 C assignments equal the weight-slice frame matrix; orbit tangent rank 6, joint rank 15, with
+  the boost in the generators and again without it (the producer keeps the G_2(C) x C^* tangent);
 - `b-tangent`: J_W8 = 0, rank 6 at r = 0 and 8 at r = 3/7 (nullity 12), no nonzero 12 x 12 minor.

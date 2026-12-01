@@ -132,7 +132,8 @@ def slice_binding(c_text: str | None = None) -> dict[str, int]:
 
     Each assignment C[a,b] of the retained script must equal entry (a, b) of C(z_0 + sum_k s_k n_k) = sum_j z_j C_j,
     with z_0, the normal vectors n_k and the basis C_j of weight_slice_fiber_relations.build_slice("N-"); and the
-    orbit tangent space at z_0 (g_2, the scaling and the boost) together with the nine normal vectors must span C^15.
+    orbit tangent space at z_0 under G_2(C) x C^* (g_2 and the scaling, the group of A5-415's local product) together with
+    the nine normal vectors must span C^15.
     """
     import sympy as sp
     import weight_slice_fiber_relations as weight
@@ -154,7 +155,7 @@ def slice_binding(c_text: str | None = None) -> dict[str, int]:
             differ += 1
     phase = weight._phase_matrix()
     generators = [phase * weight._derivation_matrix(k) * phase.inv() for k in range(len(weight.independent.DERS))]
-    generators += [sp.eye(15), phase * weight._boost_matrix() * phase.inv()]
+    generators += [sp.eye(15)]
     tangent = sp.Matrix.hstack(*sp.Matrix.hstack(*[g * piece.z0 for g in generators]).columnspace())
     joint = sp.Matrix.hstack(tangent, *[vector for _, vector in piece.normal]).rank()
     return {"c_entries": entries, "c_entries_differ": differ, "tangent_rank": tangent.shape[1], "joint_rank": joint}

@@ -20,8 +20,9 @@ checks two facts about it on the compute workstation:
 
 - **Binding.** Each of its 105 assignments equals the entry of C(z_0 + sum_k s_k n_k) = sum_j z_j C_j built from
   `weight_slice_fiber_relations.build_slice("N-")`.
-- **Transversality.** The orbit tangent space at z_0 (g_2, the scaling and the boost: rank 6), together with the nine
-  normal vectors, spans C^15. The slice is transverse to the N- orbit. Pool row MATH-56 recorded the same rank
+- **Transversality.** The tangent space at z_0 of the G_2(C) x C^* orbit (g_2 and the scaling, the group of A5-415:
+  rank 6), together with the nine normal vectors, spans C^15. The slice is transverse to the N- orbit, and the boost is
+  not needed. Pool row MATH-56 recorded the same rank
   outside this repository.
 
 On the slice:
@@ -31,8 +32,10 @@ On the slice:
 - the Iso closure germ is J_W8 + (s8) (A5-731, A5-733), so on the W8 germ s8 measures the distance from Iso;
 - nullity = 28 - 2 rank C (A5-356): rank C(z_0) = 6 is nullity 16, rank 10 is nullity 8 and rank 8 is nullity 12.
 
-The nullity-8 orbits in the W8 closure near z_0 are W8 and Iso alone. The W8 and E8-bar closures meet in the B9 closure
-(A5-366), which has nullity at least 12, and X+ and X- lie in the E8-bar closure (A5-002). A point of the W8 germ with
+The nullity-8 orbits in the W8 closure near z_0 are W8 and Iso alone. The closure-membership patterns of the twelve
+orbit representatives (A5-366, [a5-strata-regularity result.json](../../../../a5-strata-regularity/result.json),
+`representatives`) place the Iso representative in the W8 closure. They place the X+ and X- representatives in the
+E8-bar closure and their own, and in no other. A point of the W8 germ with
 rank 10 and s8 != 0 is therefore a W8 point.
 
 **Real and complex coordinates.** Write z = u + i v with u and v real. The doubly pure real locus is all of C^15
@@ -51,8 +54,8 @@ A5-417, is the candidate set of limiting kernel planes.
    acts on the kernel bundle, and the strata are invariant. At a transverse slice the inverse function theorem
    writes z = g(z) s(z) with g(z) -> 1, so ker C_z = g(z) ker C_(s(z)). The transversality check above supplies the
    premise for the weight slice. A plane outside Gamma_0 is never a limit.
-2. **Realization.** The graph is complex constructible. Near z_0, W is the W8 closure germ minus the Iso closure (the
-   paragraph above), and z -> ker C_z is algebraic on the rank-10 locus. Its Euclidean closure equals its Zariski
+2. **Realization.** The graph is complex constructible. Near z_0, W is the set of points of the W8 germ with rank 10 and
+   s8 != 0 (the paragraph above), and z -> ker C_z is algebraic on the rank-10 locus. Its Euclidean closure equals its Zariski
    closure (Mumford, Red Book, section I.10, Corollary 1 of Theorem 1, as cited in A5-411). Read through
    (Re z, Im z), the graph is real semialgebraic. For every point (z_0, P) of its closure, curve selection (Basu and
    Roy, Theorem 1, as cited in A5-411) gives a continuous semialgebraic path inside the graph that ends at (z_0, P).
