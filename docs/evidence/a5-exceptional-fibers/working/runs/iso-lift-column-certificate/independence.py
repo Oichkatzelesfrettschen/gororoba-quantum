@@ -12,8 +12,13 @@ A constant relation among the 17 classes in I/mI of the local ring at the origin
 modulo J0 + m I (clear the unit U = u + U1 with U1 in m, since U1 f lies in m I), and its image in A_K still lies in
 the image of J0 + m I; so 17 independent images at one K prove the 17 classes independent (predictions I1 to I3).
 
---write writes independence.json; --check recomputes it and compares bytes; --self-test requires the control (one
-selected Pfaffian replaced by the sum of two others) to lose exactly one independent class at K = 3.
+The germ is read from the certified J_g of unit.txt (A5-731) and must equal s4, s7, s8 and the quadric up to
+scalars.
+
+--write writes independence.json; --check recomputes it and compares bytes; --self-test requires three controls to
+fail: one selected Pfaffian replaced by the sum of two others, or by (1 + s2) times another (congruent to it modulo
+m I, so the J0 + m I rows decide), each losing exactly one class at K = 3; and a changed quadric coefficient refused
+by the germ check.
 """
 
 from __future__ import annotations
@@ -130,10 +135,47 @@ def piece(item: tuple[int, int, list[Poly], dict[int, tuple[Poly, int]]]) -> dic
     return {"weight": d, "selected": len(chosen), "independent": rank(rows + chosen, basis) - span, "basis": len(basis)}
 
 
-def level_record(level: int, replace: tuple[int, int, int] | None = None) -> dict[str, Any]:
-    """replace = (k, a, b): the k-th selected Pfaffian is replaced by the sum of the a-th and b-th (the control)."""
+def germ_problems(quadric: Poly) -> list[str]:
+    """The germ this program uses must be the certified J_g of unit.txt (A5-731 proves J_g = J0 both ways): three
+    generators that are s4, s7, s8 up to a scalar and one that is the quadric up to a scalar."""
+    unit = cc.read_records(cc.UNIT.read_text(encoding="utf-8"), "unit")
+    generators = list(unit["JG"].values())
+    linear, quadratic = [], []
+    for g in generators:
+        terms = {**{e: c for e, c in g.re.to_dict().items()}, **{}}
+        imag = g.im.to_dict()
+        monos = set(terms) | set(imag)
+        if len(monos) == 1:
+            (e,) = monos
+            names = [cc.NAMES[i] for i, x in enumerate(e) if int(x)]
+            if sum(int(x) for x in e) == 1:
+                linear.append(names[0])
+                continue
+        quadratic.append(g)
+    problems = []
+    if sorted(linear) != ["s4", "s7", "s8"] or len(quadratic) != 1:
+        return [f"the certified germ has linear generators {sorted(linear)} and {len(quadratic)} others"]
+    image = reduce(quadratic[0], 10**6)
+    ratios = {image[m][0] / quadric[m][0] if m in quadric and quadric[m][0] else None for m in image}
+    if set(image) != set(quadric) or len(ratios) != 1 or None in ratios or any(c[1] for c in image.values()):
+        problems.append("the certified quadric differs from the one this program uses")
+    return problems
+
+
+def level_record(level: int, replace: tuple[int, int, int] | None = None, lift: tuple[int, int] | None = None) -> dict[str, Any]:
+    """replace = (k, a, b): the k-th selected Pfaffian is replaced by the sum of the a-th and b-th; lift = (k, j): the
+    k-th is replaced by (1 + s2) times the j-th, congruent to the j-th modulo m I (the two controls)."""
     raw, selected = images(level)
     chosen = {a: raw[a] for a in selected if a in raw}
+    if lift is not None:
+        k, j = (selected[i] for i in lift)
+        pj = raw[j][0]
+        shifted = times(pj, (0, 1, 0, 0, 0, 0), level)
+        total = dict(pj)
+        for m, c in shifted.items():
+            re, im = total.get(m, (Fraction(0), Fraction(0)))
+            total[m] = (re + c[0], im + c[1])
+        chosen[k] = ({m: c for m, c in total.items() if c != (Fraction(0), Fraction(0))}, raw[j][1])
     if replace is not None:
         k, a, b = (selected[i] for i in replace)
         pa, pb = raw[a][0], raw[b][0]
@@ -176,8 +218,16 @@ def self_test() -> None:
     group = next(ids for ids in same.values() if len(ids) >= 3)
     tampered = level_record(3, replace=(group[0], group[1], group[2]))
     if tampered["independent"] != 16:
-        raise AssertionError(f"control: a dependent replacement left {tampered['independent']} independent")
-    print("self-test: the dependent replacement loses exactly one class")
+        raise AssertionError(f"control 1: a dependent replacement left {tampered['independent']} independent")
+    lifted = level_record(3, lift=(group[0], group[1]))
+    if lifted["independent"] != 16:
+        raise AssertionError(f"control 2: (1 + s2) PF_j in place of PF_k left {lifted['independent']} independent")
+    if germ_problems(QUADRIC):
+        raise AssertionError(f"the certified germ differs: {germ_problems(QUADRIC)}")
+    changed = {**QUADRIC, (1, 0, 0, 0, 0, 1): (Fraction(3), Fraction(0))}
+    if not germ_problems(changed):
+        raise AssertionError("control 3: a changed quadric coefficient passes the germ check")
+    print("self-test: 3 controls rejected (dependent sum, congruence modulo m I, changed quadric)")
 
 
 def render(record: dict[str, Any]) -> str:
@@ -194,6 +244,10 @@ def main() -> int:
     if args.self_test:
         self_test()
         return 0
+    germ = germ_problems(QUADRIC)
+    if germ:
+        print("PROBLEM", *germ, file=sys.stderr)
+        return 1
     record = build()
     if 3 not in record["proved_at"]:
         print("independence fails at K = 3", file=sys.stderr)
