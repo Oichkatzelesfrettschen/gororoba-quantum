@@ -67,11 +67,31 @@ A5-417, carried to W8 on a slice whose transversality is checked here.
 
 ## What identifies Gamma_0 with C_20 u C_30
 
-On the weight slice, the fiber cone of the kernel-coordinate ideal is Q(i)[y]/K (A5-475: L = K). V_+(K) is the union
-C_20 u C_30 of two fivefolds of degrees 20 and 30 (A5-447). One step is not a ledger row: the fiber of the closed graph
-over z_0 equals Proj of that fiber cone in characteristic 0. A5-416 records it at the two primes 32009 and 32029, and
-pool row MATH-56 names it as the remaining step. With that step, Gamma_0 = C_20 u C_30. Without it, A5-741 keeps
-status `survives`, and this step is its named condition.
+On the weight slice, the fiber cone of the kernel-coordinate ideal I is Q(i)[y]/K (A5-475: L = K). V_+(K) is the
+union C_20 u C_30 of two fivefolds of degrees 20 and 30 (A5-447). Pool row MATH-56 named one step that no ledger row
+proves: the fiber of the closed kernel graph over z_0 equals Proj F(I) in characteristic 0. A5-416 records that step
+at the primes 32009 and 32029 only. It follows from three standard facts, written out here for review.
+
+1. **Kernel and Schur form.** In the frame F of the slice script, T = F^T C F has a block B on the six complement
+   coordinates, invertible near z_0. The bordered kernel of C_z is the image of ker W(z) under the regular injective
+   map y -> (-B^-1 X y, y), where W = det(B) D + X^T adj(B) X is the 9 x 9 Schur form. At z_0, X = 0 and that map is
+   the inclusion of the kernel coordinates. Limits of ker C_z and of ker W therefore correspond.
+2. **Pluecker coordinates.** At a point of nullity 8, W has rank 4. For a skew form omega of rank 4,
+   omega ^ omega = 2 sum_{a<b<c<d} Pf(omega_abcd) e_a ^ e_b ^ e_c ^ e_d is a nonzero decomposable 4-vector that spans
+   the image of omega, whose annihilator is ker omega (characteristic other than 2). The 126 principal 4-Pfaffians of
+   W are therefore the Pluecker coordinates of ker W, up to the linear duality of Lambda^4 and Lambda^5 of C^9. The
+   closed kernel graph is the closure of the graph of z -> [PF_1(z) : ... : PF_126(z)] on the rank-10 locus.
+3. **Blowup.** The W8 germ is integral (J_W8 is prime), and the rank-10 locus is the complement of V(I) in it. The
+   closure of the graph of z -> [a_1(z) : ... : a_n(z)], for generators a_k of I, is the blowup of the germ along I
+   (Eisenbud and Harris 2000, Proposition IV-22, with Theorem IV-23 for the equality with Proj of the Rees algebra;
+   [a5-methods-and-sources](../../../../../notes/topics/a5-methods-and-sources.md)). Its fiber over z_0 is Proj of the
+   Rees algebra modulo the maximal ideal, which is Proj F(I). The fiber does not depend on the generating set. The 24
+   selected Pfaffians and the 126 give the same fiber, embedded by a linear map.
+
+So, as sets, Gamma_0 = Proj F(I) = V_+(K) = C_20 u C_30, in characteristic 0. The producer checks one consequence on
+each arc: the limit of the 24 selected Pfaffians lies on V(K), and two mutants do not (Controls below). A5-741 keeps
+status `survives` until the hosted review reads this deduction. The step has not been reviewed; the row moves to
+`proved` only after a reviewer accepts steps 1 to 3.
 
 ## Controls
 
@@ -94,6 +114,19 @@ reports:
 | b-flip | arc b with s9 reversed | 80 r^4 | (leaves the germ) | 6, 12 | (not a W8 arc) | 144 of 455 |
 | iso | r (1, 2, 3, 0, 5, 7, 0, 0, -109/4) | 0 | all four Iso generators 0 | 6, 10 | 2 | 0 of 455 |
 
+**Limit points.** The leading coefficients of the 24 selected Pfaffians of W along each arc give the limit point y in
+P^23, tested on the 144 relations of K:
+
+| Arc | order (selected, all 126) | nonzero coordinates of y | relations of K nonzero at y |
+|---|---|---|---|
+| a | 2, 2 | 19 | 0 |
+| b | 4, 4 | 7 | 0 |
+| b-flip | 4, 4 | 8 | 8 |
+| a, with y_1 + 1 | 2, 2 | 19 | 19 |
+
+The limits of both W8 arcs lie on V_+(K), and both mutants leave it. Which of C_20 and C_30 holds each limit is not
+computed.
+
 Arcs a and b lie in the W8 germ. No principal 12 x 12 minor is nonzero, so the rank is at most 10 for every r. A
 principal 10 x 10 minor of finite order is nonzero, so the rank is exactly 10 for all small r != 0. Since s8 is 11 r
 and 5 r^3, both arcs leave the Iso germ before the endpoint, and they are W8 arcs for all small r != 0.
@@ -114,7 +147,7 @@ The controls illustrate the two directions; they do not prove them. The proof is
 - One basepoint, the retained N- basepoint; A5-415 carries the statement along the N- orbit. The N+ cell waits on a
   check that the sign map chi_8 of A5-734 carries the W8 closure and its admissible arcs to themselves. A5-734 covers
   the basepoint only.
-- The limiting planes of arcs a and b are not computed. The stored header-slice arc families of
+- The component (C_20 or C_30) of each arc limit is not computed. The stored header-slice arc families of
   [kernel-limits](../../../kernel-limits/README.md) (A5-274) compute limiting planes on the other slice.
 - The exploratory runs that chose the arcs used scratch scripts on the compute workstation and are not retained.
   [predictions.md](predictions.md) records their values.

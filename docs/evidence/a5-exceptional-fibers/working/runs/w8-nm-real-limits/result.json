@@ -191,8 +191,48 @@
   "inputs": {
     "c_source": "docs/evidence/a5-exceptional-fibers/working/runs/w8-induced-slice-map/map-wm-qi.sing",
     "c_source_sha256": "412e8deeb4932a7244fa5873ac78d2a705241fdfc0b9cff48096a8ffbc7ab388",
-    "producer_sha256": "c25e3ec86b69439df2d96904258fdc50f753810233b769c54137f08b1ae46c38"
+    "producer_sha256": "ee47ceb4276deff2cbbb225feef3dd79b5a7ba2505e76253927feb9384a93cbd",
+    "relations_log_sha256": "fb8652b36db7bc6a15942bbbffa2faea12be7755db781339bbe76a826c6ff167",
+    "selection_log_sha256": "7933e5c54add0a65faa8e21a9cf3cd63911032ba6218389ca6854e0dd3d87263"
   },
+  "limits": [
+    {
+      "arc": "a",
+      "limit_nonzero": 19,
+      "order_all": 2,
+      "order_selected": 2,
+      "perturbed": false,
+      "relations": 144,
+      "relations_nonzero_at_limit": 0
+    },
+    {
+      "arc": "b",
+      "limit_nonzero": 7,
+      "order_all": 4,
+      "order_selected": 4,
+      "perturbed": false,
+      "relations": 144,
+      "relations_nonzero_at_limit": 0
+    },
+    {
+      "arc": "b-flip",
+      "limit_nonzero": 8,
+      "order_all": 4,
+      "order_selected": 4,
+      "perturbed": false,
+      "relations": 144,
+      "relations_nonzero_at_limit": 8
+    },
+    {
+      "arc": "a",
+      "limit_nonzero": 19,
+      "order_all": 2,
+      "order_selected": 2,
+      "perturbed": true,
+      "relations": 144,
+      "relations_nonzero_at_limit": 19
+    }
+  ],
   "predictions_held": true,
   "schema": "gororoba.a5.w8-nm-real-limits/1",
   "slice": {
