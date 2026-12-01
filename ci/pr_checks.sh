@@ -63,6 +63,7 @@ lint)
 	checked_files="$checked_files docs/evidence/a5-exceptional-fibers/monomial-ladder/e8_target_rank.py docs/evidence/a5-exceptional-fibers/monomial-ladder/e8_loader_check.py docs/evidence/a5-exceptional-fibers/monomial-ladder/fast_ladder_blocks_resumable.py docs/evidence/a5-exceptional-fibers/monomial-ladder/ladder_checkpoint.py docs/evidence/a5-char0-transfer/transfer_counterexample.py docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py"
 	checked_files="$checked_files docs/evidence/a5-gram-operator-witnesses/gram_witnesses.py"
 	checked_files="$checked_files docs/archive/reviews/a5-242-redesign/g16_dd_reading.py"
+	checked_files="$checked_files docs/archive/reviews/a5-successor-routing/rzz-witness/rzz_witness_compare.py"
 	checked_files="$checked_files docs/evidence/a5-kernel-bundles-residuals/centralizer_components.py"
 	checked_files="$checked_files docs/evidence/a5-kernel-bundles-residuals/nullity4_gauss_image.py"
 	checked_files="$checked_files docs/evidence/a5-kernel-bundles-residuals/kernel_three_plane_zero_divisors.py"
@@ -100,6 +101,7 @@ lint)
 	checked_files="$checked_files docs/evidence/qi-tuna17-interleaved-rounds/q12_batches.py"
 	checked_files="$checked_files docs/evidence/qi-tuna17-interleaved-rounds/hypothesis_tests.py"
 	checked_files="$checked_files docs/evidence/iqm-garnet-billing-v3/billing_v3.py docs/evidence/iqm-billing-v4/billing_v4.py"
+	checked_files="$checked_files docs/evidence/a5-exceptional-fibers/working/runs/iso-induced-slice-map/iso_induced_slice_map.py docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/check_column.py"
 	# shellcheck disable=SC2086
 	"$PYTHON" ci/pinned_tool.py ruff check $code_dirs $checked_files
 	# shellcheck disable=SC2086
@@ -113,6 +115,7 @@ types)
 	typed_files="$typed_files ../docs/evidence/a5-exceptional-fibers/monomial-ladder/e8_target_rank.py ../docs/evidence/a5-exceptional-fibers/monomial-ladder/e8_loader_check.py ../docs/evidence/a5-exceptional-fibers/monomial-ladder/fast_ladder_blocks_resumable.py ../docs/evidence/a5-exceptional-fibers/monomial-ladder/ladder_checkpoint.py ../docs/evidence/a5-char0-transfer/transfer_counterexample.py ../docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py"
 	typed_files="$typed_files ../docs/evidence/a5-gram-operator-witnesses/gram_witnesses.py"
 	typed_files="$typed_files ../docs/archive/reviews/a5-242-redesign/g16_dd_reading.py"
+	typed_files="$typed_files ../docs/archive/reviews/a5-successor-routing/rzz-witness/rzz_witness_compare.py"
 	typed_files="$typed_files ../docs/evidence/a5-kernel-bundles-residuals/centralizer_components.py"
 	typed_files="$typed_files ../docs/evidence/a5-kernel-bundles-residuals/nullity4_gauss_image.py"
 	typed_files="$typed_files ../docs/evidence/a5-kernel-bundles-residuals/kernel_three_plane_zero_divisors.py"
@@ -150,6 +153,7 @@ types)
 	typed_files="$typed_files ../docs/evidence/qi-tuna17-interleaved-rounds/q12_batches.py"
 	typed_files="$typed_files ../docs/evidence/qi-tuna17-interleaved-rounds/hypothesis_tests.py"
 	typed_files="$typed_files ../docs/evidence/iqm-garnet-billing-v3/billing_v3.py ../docs/evidence/iqm-billing-v4/billing_v4.py"
+	typed_files="$typed_files ../docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/check_column.py"
 	cd gororoba_quantum
 	# shellcheck disable=SC2086
 	"$PYTHON" ../ci/pinned_tool.py mypy . ../scripts ../ci ../tests ../kaggle_kernel $typed_files

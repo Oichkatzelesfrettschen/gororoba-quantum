@@ -4104,6 +4104,20 @@
       "question": "On Garnet, does the null-subtracted coset-block reading of the complex kernel map read the complex nullities 16, 12 and 4 within the preregistered tolerance?"
     },
     {
+      "id": "iqm-garnet-mock-a5-complex-kernel-replicate-3800",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-11-30T211951Z-garnet_mock-a5-complex-kernel-garnet-replicate-kernel",
+      "family": "A_5 complex kernel map, coset blocks on Garnet",
+      "question": "Does the garnet:mock station accept the 3,800-shot replication of the A_5 complex-kernel case and what runtime does it estimate?"
+    },
+    {
+      "id": "iqm-garnet-a5-complex-kernel-replicate",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-11-30T212019Z-garnet-a5-complex-kernel-garnet-replicate-kernel",
+      "family": "A_5 complex kernel map, coset blocks on Garnet",
+      "question": "On a later Garnet calibration set (3dc26f68) and the same star, does the null-subtracted coset-block reading still read the complex nullities 16, 12 and 4 within the preregistered tolerance, and does the s124 displacement above 4 recur?"
+    },
+    {
       "id": "qi-pathion-null-phase-scan-qx-2026-11-21t1650-batch-00",
       "provider": "quantum_inspire",
       "run": "results/quantum_inspire/runs/2026-11-21T1650Z-pathion_null_phase_scan_qx-batch-00",
@@ -17459,6 +17473,43 @@
       "acquisitions": [],
       "assumptions": [
         "The little-endian basis and signed XOR law of cd_core."
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "ibm-kingston-pathion-gram-moment",
+      "statement": "On ibm_kingston (14 replica layouts in one fused placement, one job), the second Gram moment p_2 of the 2 x 2 coset blocks of the two-term A_5 operands e1 + e10, e1 + e18, e1 + e26 and e1 + e17 puts every block on its ideal side of 3/8 on every replica (0 of 896 replica-blocks), so the aligned-block counts equal the ideal counts 8, 12, 4 and 0 pooled and on 14 of 14 replicas (rule 1). On the shot-pooled estimand, as the retention review of PR 1059 read rules 2 to 4: the 40 misaligned blocks read 0.2505 [0.2464, 0.2547] against the band [0.235, 0.265] (rule 2); the 24 aligned blocks read 0.4745 [0.4644, 0.4847] against the floor 0.45 (rule 3); the first-moment control reads 0.492 with every pooled block in [0.4844, 0.5024] against [0.47, 0.53] and [0.45, 0.55] (rule 4). No replica leaves the void band 0.5 +- 0.10 (rule 5), and the case ran as one job (rule 6).",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "boundary": "The device classifies blocks by side of 3/8; reading those counts as the nullities of L over A_5 rests on the exact block restriction of left_mult_matrix_exact, which tests/gororoba_quantum/test_pathion_gram_moment.py checks and this claim does not bind. Rules 2 to 4 are read on the shot-pooled figures; per replica, replica index 7 reads a null of 0.227, a signal of 0.431 and a first moment of 0.443, and replica index 13 a signal of 0.449, while every block of both stays on its side of 3/8; the void rule keeps replica index 7 (0.057 from 0.5, inside [0.40, 0.60]). N_hat reads 7.18, 10.78 and 3.77 for the three positive nullities (visibility 0.897, 0.898 and 0.943, overlapping intervals) and -0.09 for the zero-nullity control, where visibility is undefined. CASE-correction.md records that the null pools 40 blocks, not 36; that the null crosses 3/8 at a selector relaxation or readout error of sqrt(3/2) - 1 = 0.2247 and an aligned block reaches 3/8 at selector depolarization 1/2; that the code that ran is commit 882f78998 while the run record names fc1a3ff40 with modified sources; and that the summary that ran stores no per-block first moments, so the pooled first-moment range is a later reduction of the stored laws. One calibration; operator exclusions of qubits 0 to 4 and 16 beside the calibration exclusions of the run record, 8,192 shots, repetition delay 20 us. The retained collect.json carries bare NaN for the absent aligned mean of the zero-nullity operand, so it parses only in a non-strict JSON reader.",
+      "evidence": [
+        {
+          "path": "results/live/2026-11-28T231158.410069Z/collect.json",
+          "sha256": "2930233dfe2778b3e36c66cf1664adc7e1e1e5cf04c93dc3fbad6db994c10a46"
+        },
+        {
+          "path": "results/live/2026-11-28T230656.807321Z/CASE.md",
+          "sha256": "5f735bbddcd27bfbd49f56e2469e490d318221a7e7b03a6d92d99e9b73b3ba1f"
+        },
+        {
+          "path": "results/live/2026-11-28T230656.807321Z/CASE-correction.md",
+          "sha256": "d30ed0f2a27c4d2d017c78fb8d47179cf79053d09961a230cb0226308c02f43a"
+        }
+      ],
+      "documents": [
+        "results/live/2026-11-28T230656.807321Z/CASE.md",
+        "results/live/2026-11-28T230656.807321Z/CASE-correction.md"
+      ],
+      "gates": {},
+      "acquisitions": [
+        "ibm-kingston-pathion-gram-moment"
+      ],
+      "assumptions": [
+        "Each measured 2 x 2 block is the restriction of left multiplication that pathion_gram_moment.blocks builds from cd_core, as the unbound exact test checks.",
+        "The module bytes of commit 882f78998 built the circuits the job ran (CASE-correction.md)."
       ],
       "depends_on": [],
       "supersedes": [],
