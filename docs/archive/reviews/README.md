@@ -7,6 +7,14 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [seed-provenance-tuple-range/README.md](seed-provenance-tuple-range/README.md) | The Advisor on the seed scan for tuple(range()) and list(range()) seeds (PR 1124): the 56 reproduction rows, per-producer gate coverage and the forms still outside the scan |
+| [a5-iso-class-independence/README.md](a5-iso-class-independence/README.md) | The Advisor on the independence of the 17 Iso classes in I/mI (PR 1123, A5-733): the germ read from the certificate and a control on the J0 + m I rows |
+| [seed-provenance-range-expansion/README.md](seed-provenance-range-expansion/README.md) | The Advisor and hosted Codex on the seed scan for range() seeds (PR 1116): 64 reproduction rows and the sibling forms left to issue 1115 |
+| [iso-lift-column-certificate/README.md](iso-lift-column-certificate/README.md) | codex, grok, agy Neon and opencode on the exact Iso lift certificate (PR 1113, A5-731): the forged-certificate attack, strict readers, the reverse germ inclusion and the conditional slice-map reading |
+| [slice-map-sign-parity/README.md](slice-map-sign-parity/README.md) | codex, grok and agy Neon on the sign-parity law of the four induced slice maps (PR 1110, A5-732): vacuous controls, the five-dimensional family of set pairs and the frame-congruence mechanism |
+| [right-map-orientation-degree/README.md](right-map-orientation-degree/README.md) | codex and agy Neon on the orientation degree and the seed sweep of the right-multiplication map (PR 1111): QRNG seeds, the 2 x 2 ablation and the proof for n >= 3 |
+| [cd-sign-right-multiplication/README.md](cd-sign-right-multiplication/README.md) | codex and agy Neon on the right-multiplication columns and kernel map (PR 1103): the left-kernel naming, the real-operand kernel identity and the orientation check |
+| [iso-induced-slice-map/README.md](iso-induced-slice-map/README.md) | codex, grok and agy Neon on the Iso induced slice map (PR 1102, A5-727): the verify hardening and the header conventions |
 | [gram-moment-kingston-claim/README.md](gram-moment-kingston-claim/README.md) | codex and grok on the ibm_kingston Gram-moment claim (PR 1117): the preregistered aggregates, the shot-pooled estimand, the producer commit and the void-band wording |
 | [a5-669-garnet-replication/README.md](a5-669-garnet-replication/README.md) | codex and grok on the IQM Garnet replication of A5-669 (PR 1112): layouts re-chosen on the new set, the s124 threshold stated but not digest-bound, the star centre, and the host-dependent byte check |
 | [a5-successor-routing/README.md](a5-successor-routing/README.md) | agy Neon red team and the Advisor on routing the A_5 scalar-mutation successor case to Heron r2: routing refuted, tile ranking of the three backends, the case routed to IQM Garnet (owner, 2026-11-30) |
