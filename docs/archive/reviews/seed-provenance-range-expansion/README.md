@@ -14,3 +14,5 @@ and loops over `range(...)` in six; they stay outside this PR's approved scope, 
 1115 reopens for them after the merge); regression evidence of the new test against main's scanner; the scanned
 positions in `ci/AGENTS.md`; "integer literal arguments" in place of "constant arguments"; and the final-head checks
 on the compute workstation.
+
+Hosted Codex round on head a20288fcf: clean, no thread.
