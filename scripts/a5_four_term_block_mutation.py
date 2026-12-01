@@ -49,6 +49,8 @@ RECORD_TOLERANCE = 1e-12
 BASE_ARMS = {"T", "D", "F", "E0", "E1", "C", "N"}
 INPUT0_SPECTRUM = [0, 4, 4, 8]
 CENSUS_T = Fraction(-1)
+CENSUS_DEGENERATE = (0, 0)
+"""Recorded outcome: (operands with a degenerate top Gram eigenvalue, those on which the slot-0/1 probe moves)."""
 """The census of every pure two-flat operand runs at t = -1: the B_t table depends on t only through sign(t) (F5)."""
 
 
@@ -191,23 +193,33 @@ def census_item(terms: tuple[int, int, int, int]) -> dict[str, Any]:
     gram = matrix.T @ matrix
     flip = np.diag([-1, 1, 1, 1])
     a5_laws, laws = arm_laws(block, a5_table), arm_laws(block, table)
+    values = np.sort(np.linalg.eigvalsh(gram.astype(float)))
+    # Decisive check of a degenerate top: an input with weight on slot 0 and slot 1, which S does not fix.
+    probe = np.array([1.0, 1.0, 0.0, 0.0]) / np.sqrt(2.0)
     return {
         "column0_orthogonal": all(int(matrix[:, 0] @ matrix[:, n]) == 0 for n in range(1, 4)),
         "gram_commutes_with_s": bool(np.array_equal(flip @ gram @ flip, gram)),
         "same_arms": set(a5_laws) == set(laws),
+        "top_simple": bool(values[-1] - values[-2] > 1e-6),
         "moved": sorted(arm for arm in a5_laws if arm in laws and not equal(a5_laws[arm], laws[arm])),
+        "probe_moves": not equal(circuit_law(block, a5_table, probe), circuit_law(block, table, probe)),
     }
 
 
 def census() -> dict[str, Any]:
     operands = two_flats()
     rows = parallel.ordered_map(census_item, operands, min_items=8)
+    simple = [r for r in rows if r["top_simple"]]
+    degenerate = [r for r in rows if not r["top_simple"]]
     return {
         "operands": len(operands),
         "column0_orthogonal": sum(r["column0_orthogonal"] for r in rows),
         "gram_commutes_with_s": sum(r["gram_commutes_with_s"] for r in rows),
         "same_arms": sum(r["same_arms"] for r in rows),
-        "moved": sum(bool(r["moved"]) for r in rows),
+        "top_simple": len(simple),
+        "simple_moved": sum(bool(r["moved"]) for r in simple),
+        "degenerate_moved": sum(bool(r["moved"]) for r in degenerate),
+        "degenerate_probe_moves": sum(r["probe_moves"] for r in degenerate),
     }
 
 
@@ -310,7 +322,11 @@ def validate(result: dict[str, Any]) -> None:
     require(n == 1085, f"census: {n} pure two-flat operands, not 1085")
     for key in ("column0_orthogonal", "gram_commutes_with_s", "same_arms"):
         require(pop[key] == n, f"census: {key} holds on {pop[key]} of {n}")
-    require(pop["moved"] == 0, f"census: {pop['moved']} operands move an arm")
+    require(pop["simple_moved"] == 0, f"census: {pop['simple_moved']} simple-top operands move an arm")
+    degenerate = n - pop["top_simple"]
+    # Recorded outcome (Advisor check): on a degenerate top the eigensolver picks the arm inputs, and an input that
+    # S does not fix moves under the B_t table, so the degenerate operands carry no structural claim.
+    require((degenerate, pop["degenerate_probe_moves"]) == CENSUS_DEGENERATE, f"census: degenerate counts {pop}")
     for tag in RETAINED_BLOCKS:
         require(kinds.get(tag) == "generic", f"F4: {tag} is not generic")
     for key, row in result["retained"].items():
