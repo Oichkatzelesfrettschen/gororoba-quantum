@@ -279,14 +279,17 @@ def validate(result: dict[str, Any]) -> None:
     for row in result["j4_twists"]:
         where = f"{row['twist']} at level {row['level']}"
         require(row["S_is_half_commutator_norm"], f"J2: {where}")
-        positive = row["twist"] in NON_SCALAR_DEFINITE
+        # Recorded deviation from J5: at level 2 the top index bit is the bit e_2 flips, so the half twists do not
+        # commute with A_(e_2); there J = 0 forces Q scalar without definiteness, and the indefinite control is positive.
+        positive = row["twist"] in NON_SCALAR_DEFINITE or (row["twist"] == "indefinite_half" and row["level"] == 2)
         require((Fraction(row["J"]) > 0) == positive, f"J4/J5: J of {where}")
         require(Fraction(row["J"]) >= 0, f"J: negative at {where}")
         if row["twist"] == "two_value_half":
-            require(row["J_S"] == "0", f"J5: the V-free mutant does not vanish at {where}")
+            require((row["J_S"] == "0") == (row["level"] >= 3), f"J5: the V-free mutant at {where}")
     require(len(result["j4_twists"]) == len(TWIST_LEVELS) * len(GENERIC_TWISTS) + len(LEVEL5_TWISTS), "J4: count")
     for row in result["j6_commuting_block"]:
-        require(row["e1"] and row["e2"], f"J6: block form at level {row['level']}")
+        # At level 2 the two-value twist commutes with A_(e_1) only (the deviation above).
+        require(row["e1"] and row["e2"] == (row["level"] >= 3), f"J6: block form at level {row['level']}")
 
 
 def serialize(result: dict[str, Any]) -> str:
