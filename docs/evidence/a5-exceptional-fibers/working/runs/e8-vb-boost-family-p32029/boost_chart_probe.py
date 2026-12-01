@@ -5,7 +5,10 @@ and its Schur block, skipping the germ decomposition, and prints the pivot Pfaff
 factors its numerator and denominator over F_32029 with sympy. The same truncation at w = 1 gives the control P(1).
 Predictions B1 to B3 are in boost-chart-plan.md.
 
---write writes boost-chart-probe.json; --check recomputes it and compares bytes.
+--write writes boost-chart-probe.json; --check recomputes it and compares bytes; both refuse a record whose controls
+fail (B2: P(1) against the point script and no sampled value a root; B4: the exact P reduced with i = 9115 equals the
+modular P at five values of w, with no normalization). --self-test requires the reduction with the other root of -1
+and a changed numerator coefficient to fail B4.
 """
 
 from __future__ import annotations
@@ -121,24 +124,36 @@ def exact_pivot() -> sympy.Expr:
     return sympy.factor(sympy.together(pfaffian(block)), extension=sympy.I)
 
 
-def reduced(expression: sympy.Expr) -> str:
-    """The expression with i = 9115 modulo 32029, as numerator and denominator coefficient lists."""
+CHECK_POINTS = (2, 3, 5, 7, 11)
+OTHER_ROOT = bf.PRIME - bf.ROOT
+
+
+def value_mod(expression: sympy.Expr, point: int, root: int = bf.ROOT) -> int:
+    """The value at w = point of a rational function over Q(i), reduced modulo the prime with i = root."""
     w = sympy.Symbol("w")
     num, den = sympy.fraction(sympy.together(expression))
-    out = []
-    for part in (num, den):
-        poly = sympy.Poly(sympy.expand(part).subs(sympy.I, bf.ROOT), w)
-        out.append(
-            [
-                int(sympy.Rational(c).p) * pow(int(sympy.Rational(c).q), -1, bf.PRIME) % bf.PRIME
-                for c in poly.all_coeffs()
-            ]
-        )
-    return json.dumps(out)
+
+    def at(part: sympy.Expr) -> int:
+        total = 0
+        for (power,), coefficient in sympy.Poly(sympy.expand(part), w).terms():
+            re, im = sympy.Rational(sympy.re(coefficient)), sympy.Rational(sympy.im(coefficient))
+            scalar = (int(re.p) * pow(int(re.q), -1, bf.PRIME) + root * int(im.p) * pow(int(im.q), -1, bf.PRIME)) % bf.PRIME
+            total = (total + scalar * pow(point, int(power), bf.PRIME)) % bf.PRIME
+        return total
+
+    d = at(den)
+    return at(num) * pow(d, -1, bf.PRIME) % bf.PRIME if d else -1
+
+
+def b4_agrees(exact: sympy.Expr, modular: sympy.Expr, root: int = bf.ROOT) -> bool:
+    """The exact P reduced with i = root equals the modular P at every check point, with no normalization."""
+    return all(value_mod(exact, x, root) == value_mod(modular, x) for x in CHECK_POINTS)
 
 
 def build() -> dict[str, Any]:
-    generic = pivot("generic")
+    generic, at_one = cc_map(pivot, ["generic", "1"])
+    w = sympy.Symbol("w")
+    modular = sympy.sympify(generic.replace("^", "**"), locals={"w": w})
     analysis = factors(generic)
     roots = set(analysis["numerator"]["roots"])
     sampled = {}
@@ -146,35 +161,44 @@ def build() -> dict[str, Any]:
         v = sympy.Rational(value)
         vn = int(v.p) * pow(int(v.q), -1, bf.PRIME) % bf.PRIME
         sampled[value] = {"is_root": vn in roots, "P": at(generic, value)}
-    at_one = int(sympy.Integer(pivot("1")) % bf.PRIME) if pivot("1").lstrip("-").isdigit() else pivot("1")
-    w = sympy.Symbol("w")
-    value = sympy.sympify(generic.replace("^", "**"), locals={"w": w})
+    one = int(sympy.Integer(at_one)) % bf.PRIME
     exact = exact_pivot()
     num, den = sympy.fraction(sympy.together(exact))
-    exact_mod = json.loads(reduced(exact))
-    modular = json.loads(reduced(sympy.sympify(generic.replace("^", "**"), locals={"w": w})))
-
-    def monic(coeffs: list[int]) -> list[int]:
-        lead = next(c for c in coeffs if c)
-        inv = pow(lead, -1, bf.PRIME)
-        return [c * inv % bf.PRIME for c in coeffs]
-
-    ratio_num = [monic(exact_mod[0]), monic(modular[0])]
-    ratio_den = [monic(exact_mod[1]), monic(modular[1])]
     return {
-        "exact_P": str(exact),
-        "exact_numerator_factors": [str(f) for f, _e in sympy.factor_list(num, extension=sympy.I)[1]],
-        "exact_denominator": str(den),
-        "B4_reduction_matches": ratio_num[0] == ratio_num[1] and ratio_den[0] == ratio_den[1],
-        "schema": "a5-e8-vb-boost-chart-v2",
+        "schema": "a5-e8-vb-boost-chart-v3",
         "prime": bf.PRIME,
         "P_generic": generic,
         "analysis": analysis,
         "sampled": sampled,
-        "P_at_1_point_script": at_one,
-        "B2_control": sampled["1"]["P"] == at_one and not any(s["is_root"] for s in sampled.values()),
-        "even_in_w": bool(sympy.simplify(value - value.subs(w, -w)) == 0),
+        "P_at_1_point_script": one,
+        "B2_control": sampled["1"]["P"] == one and not any(s["is_root"] for s in sampled.values()),
+        "even_in_w": bool(sympy.simplify(modular - modular.subs(w, -w)) == 0),
+        "exact_P": str(exact),
+        "exact_numerator_factors": [str(f) for f, _e in sympy.factor_list(num, extension=sympy.I)[1]],
+        "exact_denominator": str(den),
+        "B4_reduction_matches": b4_agrees(exact, modular),
     }
+
+
+def self_test() -> None:
+    w = sympy.Symbol("w")
+    exact = exact_pivot()
+    modular = sympy.sympify(pivot("generic").replace("^", "**"), locals={"w": w})
+    if not b4_agrees(exact, modular):
+        raise AssertionError("the clean comparison fails")
+    if b4_agrees(exact, modular, OTHER_ROOT):
+        raise AssertionError("control 1: the reduction with the other root of -1 passes")
+    changed = sympy.Rational(-3, 2) * sympy.I * (8 * w**4 + 1) / w**2
+    if b4_agrees(changed, modular):
+        raise AssertionError("control 2: a changed numerator coefficient (9 -> 8) passes")
+    print("self-test: 2 controls rejected (other root of -1, changed coefficient)")
+
+
+def cc_map(function: Any, items: list[str]) -> list[Any]:
+    sys.path.insert(0, str(bf.EVIDENCE.parents[1] / "gororoba_quantum"))
+    from parallel import ordered_map
+
+    return ordered_map(function, items, min_items=2)
 
 
 def main() -> int:
@@ -182,8 +206,17 @@ def main() -> int:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--write", action="store_true")
     mode.add_argument("--check", action="store_true")
+    mode.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
-    text = json.dumps(build(), indent=1, sort_keys=True) + "\n"
+    if args.self_test:
+        self_test()
+        return 0
+    record = build()
+    failed = [name for name in ("B2_control", "B4_reduction_matches") if not record[name]]
+    if failed:
+        print("the recomputed record fails", failed, file=sys.stderr)
+        return 1
+    text = json.dumps(record, indent=1, sort_keys=True) + "\n"
     if args.write:
         RESULT.write_text(text, encoding="utf-8")
         print(text)

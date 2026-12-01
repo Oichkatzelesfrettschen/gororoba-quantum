@@ -54,4 +54,6 @@ Singular 4.4.1, Python 3.14.4, sympy 1.14.0 and python-flint 0.9.0 on an aarch64
 | `run_boost.sh` | the sample points, the comparison and the function-field run (argument `generic`) |
 | `bf-wTAG.sing`, `.log` | one value of w (`d` for `/`, `m` for `-`) |
 | `normal-forms.txt` | per point: sha256 of the normal form and of the basis before the frame |
+| `boost-chart-plan.md` | the plan for the boost questions and the chart probe's predictions and result (A5-738) |
+| `boost_chart_probe.py`, `boost-chart-probe.json` | the pivot Pfaffian of the retained chart as a function of w, exact over Q(i) and modulo 32029 |
 | `sha256.txt` | sha256 of every other file of this directory |

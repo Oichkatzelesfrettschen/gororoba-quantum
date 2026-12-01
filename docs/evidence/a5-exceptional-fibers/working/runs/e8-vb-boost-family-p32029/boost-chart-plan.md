@@ -45,13 +45,14 @@ retained split point, the boost u -> c u + s v, v -> s u + c v with c = (w^2 + 1
 basis and phases of `weight_slice_fiber_relations`, the retained pivot) and computes the pivot Pfaffian at the slice
 origin with SymPy.
 
-- B4: over Q(i), P(w) = kappa (9 w^4 + 1) / w^2 for one nonzero constant kappa in Q(i), and its reduction with
+- B4 (committed in 4ecc4e43a, before the exact run): over Q(i), P(w) = kappa (9 w^4 + 1) / w^2 for one nonzero constant kappa in Q(i), and its reduction with
   i = 9115 modulo 32029 equals the modular P(w) above. Falsifier: another numerator factor, or a reduction that differs.
 
 Result: B4 held. Over Q(i), P(w) = -27 i (w^2 - i/3)(w^2 + i/3) / (2 w^2) = -(3i/2)(9 w^4 + 1) / w^2, and its
-reduction with i = 9115 equals the modular P(w) up to the scalar (`B4_reduction_matches`). So the retained chart of
-A5-600 holds exactly for every w with w != 0 and 9 w^4 + 1 != 0, every real boost w > 0 included (4.4 s, 95 MB). The
-chart probe says the coordinates stay valid; it says nothing about whether the fiber cone stays the same, and the
+reduction with i = 9115 equals the modular P(w) up to the scalar (`B4_reduction_matches`). So the Schur coordinates of
+A5-600 on the retained pivot are defined exactly for every w with w != 0 and 9 w^4 + 1 != 0, every real boost w > 0
+included (4.4 s, 95 MB). Slice transversality at the boosted point and the 10-generator selection also vary with w and
+are not computed here. The probe says those coordinates stay defined; it says nothing about whether the fiber cone stays the same, and the
 factor 9 w^4 + 1 governs the chart, not necessarily the fiber (owner, 2026-12-01).
 
 ## Plan after the probe (not run here)
@@ -70,4 +71,4 @@ counterexample, not a full interpolation campaign.
 | D. Boost as a ninth slice coordinate | ambient exclusion with the boost live: the fiber cone of the pair on a slice that contains the boost direction, at w = 1 | like A5-597, about 6 to 10 min at 1.4 GB | a transversality determinant of zero, or a fiber cone that differs from K2 in a way the boost can explain |
 | E. Controls | W8, Iso, X+, X- through the same pipeline, which A5-603 shows constant along the boost | as each step | a control that varies |
 
-Step D needs the owner's confirmation that it is the question meant by "boost live".
+The owner chose the live-boost question for the next step (order above).
