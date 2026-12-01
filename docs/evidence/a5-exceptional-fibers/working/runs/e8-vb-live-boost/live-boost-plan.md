@@ -111,6 +111,18 @@ lie in K2.
 
 A pass is recorded as agreement at w = 1 in degree 2 only.
 
+Result of the global run (45 min limit each, 4.4 GB, [nine.json](nine.json)): N0 held for both cases; N1 held for
+both: the ten retained entries are selected again, so with the boost live the other eleven Schur entries stay
+dependent on them modulo J + m I. Both cases then reached the limit inside the standard basis of J + m I^2 (512
+generators in nine variables), the step that also stopped the function-field run of A5-600; N2 is undecided.
+
+Second method (predictions before it runs): the relation stage in the local ring (ordering ds) modulo
+J + m I^2 + m^N with N = 6, exact when m^N lies in J + m I^2 + m^(N+1), which by Nakayama puts m^N inside
+J + m I^2 in the local ring (`nakayama_mN_in_Q_plus_mN1`). Calibration: the eight-variable retained case ("fixed")
+must give the 21 relations with the retained basis; local membership is weaker than the global membership of the
+retained stage, so a calibration with more relations makes the comparison unreadable. Then N2 as above for the boost,
+and the G_2 control reproduces it. If the Nakayama check fails at N = 6, one rerun at N = 8, then a report.
+
 ## Reading
 
 Agreement of every coupled limit with V(K2) does not prove that the ambient fiber equals V(K2): the arcs are samples.

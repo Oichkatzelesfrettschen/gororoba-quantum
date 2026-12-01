@@ -39,6 +39,8 @@ import boost_family as bf  # noqa: E402
 import live_boost_arcs as lb  # noqa: E402
 
 CASES = ("boost", "g2")
+LOCAL_CASES = ("fixed", "boost", "g2")
+LOCAL_ORDER = 6
 TIMEOUT_SECONDS = 2700
 
 
@@ -111,6 +113,45 @@ def script(case: str) -> str:
     return text
 
 
+LOCAL_STAGE = """ring RL=32029,(@VARS@),ds; ideal QL=imap(R0,Q); ideal PL=imap(R0,P); int NN=@NN@;
+ideal sQ=std(QL+maxideal(NN)); ideal sQ1=std(QL+maxideal(NN+1));
+"RESULT nakayama_mN_in_Q_plus_mN1",size(reduce(maxideal(NN),sQ1))==0;
+"RESULT sq_size",size(sQ);"STAGE std_Q_done "+string(rtimer);ideal N=reduce(PL,sQ);"""
+
+
+def local_script(case: str, order: int) -> str:
+    """The global relation stage replaced by local normal forms modulo J + m I^2 + m^N, with the Nakayama check."""
+    text = bf.emit("1") if case == "fixed" else script(case)
+    variables = ",".join(f"t{i}" for i in range(1, 9 if case == "fixed" else 10))
+    old = 'ideal sQ=std(Q);"RESULT sq_size",size(sQ);"STAGE std_Q_done "+string(rtimer);ideal N=reduce(P,sQ);'
+    require(text.count(old) == 1, "the relation stage changed")
+    text = text.replace(old, LOCAL_STAGE.replace("@VARS@", variables).replace("@NN@", str(order)))
+    require(text.count("module SY=imap(R0,S);") == 1, "the relation transfer changed")
+    return text.replace("module SY=imap(R0,S);", "module SY=imap(RL,S);")
+
+
+def run_local(item: tuple[str, int]) -> str:
+    case, order = item
+    path = HERE / f"local-{case}.sing"
+    path.write_text(local_script(case, order), encoding="utf-8")
+    with path.with_suffix(".log").open("w", encoding="utf-8") as handle:
+        done = subprocess.run(
+            ["timeout", "-k", "10", str(TIMEOUT_SECONDS), "Singular", "-q", "--no-warn", "--no-rc", str(path)],
+            stdin=subprocess.DEVNULL, stdout=handle, stderr=subprocess.STDOUT, check=False,
+        )
+    return f"{case} {done.returncode}"
+
+
+def read_local(case: str) -> dict[str, Any]:
+    log = (HERE / f"local-{case}.log").read_text(encoding="utf-8")
+    keys = "beta0_matches_retained|schur_matches_retained|selected_count|relations|k_generators|nakayama_mN_in_Q_plus_mN1"
+    result = dict(re.findall(rf"^RESULT ({keys}) (.*)$", log, re.MULTILINE))
+    kbasis = re.findall(r"^KBASIS (.*)$", log, re.MULTILINE)
+    retained = re.findall(r"^KBASIS (.*)$", (BOOST / "bf-w1.log").read_text(encoding="utf-8"), re.MULTILINE)
+    return {**result, "done": "RESULT done 1" in log, "kbasis_equals_retained": bool(kbasis) and kbasis == retained,
+            "errors": len(re.findall(r"^\s*\? ", log, re.MULTILINE))}
+
+
 def run_case(case: str) -> str:
     path = HERE / f"nine-{case}.sing"
     path.write_text(script(case), encoding="utf-8")
@@ -143,12 +184,22 @@ def main() -> int:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--write", action="store_true")
     mode.add_argument("--emit", choices=CASES)
+    mode.add_argument("--local", action="store_true", help="the local-ring relation stage for fixed, boost and g2")
+    parser.add_argument("--order", type=int, default=LOCAL_ORDER)
     args = parser.parse_args()
     if args.emit:
         sys.stdout.write(script(args.emit))
         return 0
     import parallel
 
+    if args.local:
+        print(parallel.ordered_map(run_local, [(case, args.order) for case in LOCAL_CASES], min_items=2))
+        local = {"schema": "a5-e8-vb-nine-coordinate-local-v1", "order": args.order,
+                 **{case: read_local(case) for case in LOCAL_CASES}}
+        local_text = json.dumps(local, indent=1, sort_keys=True) + "\n"
+        (HERE / "nine-local.json").write_text(local_text, encoding="utf-8")
+        print(local_text)
+        return 0
     print(parallel.ordered_map(run_case, list(CASES), min_items=2))
     record = {"schema": "a5-e8-vb-nine-coordinate-v1", "prime": bf.PRIME, **{case: read(case) for case in CASES}}
     text = json.dumps(record, indent=1, sort_keys=True) + "\n"
