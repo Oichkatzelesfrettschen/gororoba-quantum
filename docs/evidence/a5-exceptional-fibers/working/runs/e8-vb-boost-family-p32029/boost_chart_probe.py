@@ -84,6 +84,24 @@ def at(expression: str, value: str) -> int:
     return n * pow(d, -1, bf.PRIME) % bf.PRIME if d else -1
 
 
+def pfaffian(a: sympy.Matrix) -> sympy.Expr:
+    n = a.shape[0]
+    if n == 0:
+        return sympy.Integer(1)
+    total = sympy.Integer(0)
+    for j in range(1, n):
+        keep = [k for k in range(1, n) if k != j]
+        total += (-1) ** (j - 1) * a[0, j] * pfaffian(a.extract(keep, keep))
+    return total
+
+
+def pfaffian_term(task: tuple[sympy.Matrix, int]) -> sympy.Expr:
+    """One term of the expansion of Pf(a) along its first row; the terms are independent."""
+    a, j = task
+    keep = [k for k in range(1, a.shape[0]) if k != j]
+    return (-1) ** (j - 1) * a[0, j] * pfaffian(a.extract(keep, keep))
+
+
 def exact_pivot() -> sympy.Expr:
     """The pivot Pfaffian at the slice origin over Q(i)(w), from boost_family's own point, pivot and C basis."""
     import boost_e8_vb_quadrics as bq
@@ -111,17 +129,8 @@ def exact_pivot() -> sympy.Expr:
         cz += basis[index] * phases[(index + 1).bit_count() % 4] * moved[index]
     block = cz.extract(list(pivot), list(pivot))
 
-    def pfaffian(a: sympy.Matrix) -> sympy.Expr:
-        n = a.shape[0]
-        if n == 0:
-            return sympy.Integer(1)
-        total = sympy.Integer(0)
-        for j in range(1, n):
-            keep = [k for k in range(1, n) if k != j]
-            total += (-1) ** (j - 1) * a[0, j] * pfaffian(a.extract(keep, keep))
-        return total
-
-    return sympy.factor(sympy.together(pfaffian(block)), extension=sympy.I)
+    terms = cc_map(pfaffian_term, [(block, j) for j in range(1, block.shape[0])])
+    return sympy.factor(sympy.together(sum(terms, sympy.Integer(0))), extension=sympy.I)
 
 
 CHECK_POINTS = (2, 3, 5, 7, 11)
@@ -196,7 +205,7 @@ def self_test() -> None:
     print("self-test: 2 controls rejected (other root of -1, changed coefficient)")
 
 
-def cc_map(function: Any, items: list[str]) -> list[Any]:
+def cc_map(function: Any, items: list[Any]) -> list[Any]:
     sys.path.insert(0, str(bf.EVIDENCE.parents[1] / "gororoba_quantum"))
     from parallel import ordered_map
 
