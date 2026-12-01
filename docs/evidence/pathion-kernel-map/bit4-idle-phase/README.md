@@ -325,6 +325,11 @@ What else the competitor shows:
 - M3 fits e1pe26 best (R2 0.81 to 0.998) and predicts worse than M1 on the twins on 4 of 8 regions, the signature of 17 fitted
   parameters (16 mechanism parameters and V) against 32 bins.
 
+## Briefs
+
+The five worker briefs, with the predictions each recorded before its run, are in [briefs/](briefs/): the first sweep, the
+extended sweep, the out-of-sample fit, this producer with the competitor, and the review fixes.
+
 ## Limits
 
 - The 100 kHz bound binds in 7 of 8 regions for M1 and M3, so the fitted values are effective parameters, not physical rates. The
@@ -341,7 +346,13 @@ What else the competitor shows:
 - Region 1 fits poorly under every model, and region 5 gets the sign of the fitted unit wrong under M1.
 - Fits use 32 bins of one unit per region. Held-out wins of one region are single comparisons; the known-bad control shows one
   chance M2 win in 32.
-- The XX-arm comparison crosses compiles. Its 8-region mean is a distributional statement.
+- The XX-arm comparison crosses compiles. Its 8-region mean is a distributional statement. The XX arm's own compile is in the
+  tree (`results/live/2026-11-30T014017.250890Z/isa.qpy`), so frozen M1 and M2 can be scored on the circuits that ran; that is the next
+  zero-QPU test (pool row QPU-138).
+- The verdicts rest on held-out prediction only. Fitted parameter values are not interpreted, since the bound-corner control shows the
+  fit surface is multimodal at the bound.
+- RSS and R2 are unweighted over the 32 bins, so the win counts are descriptive. A shot-noise-weighted score from the retained counts
+  is untested and could move a close region.
 - The records fix the arithmetic of one machine class. The byte replay held on ALIENWARE at the default worker count (32 threads, 467 s) and at
   GOROROBA_WORKERS=6 (745 s), and `--self-test` passed in 416 s. Another session's jobs held the host during these runs (load average 36 to
   57 on 32 threads), so each wall time exceeds an idle host's: the first `--out` of the restructured producer, started at load 4, took 337 s.

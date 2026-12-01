@@ -2,7 +2,7 @@
 
 The owner chose this sweep first on 2026-11-30. It asks which noise mechanism, if any, reproduces the bit-4 gap
 G16 = lambda_16 - lambda_0 of `ckmap_e1pe26`, and which one XX decoupling removes. One Sonnet worker ran it on
-ALIENWARE (qiskit 2.6.2, qiskit-aer 0.18.2) from the brief in `docs/local/briefs/qpu80-noise-sweep.md`. The parent sent
+ALIENWARE (qiskit 2.6.2, qiskit-aer 0.18.2) from the brief retained as [1-first-sweep.md](../../../../evidence/pathion-kernel-map/bit4-idle-phase/briefs/1-first-sweep.md). The parent sent
 it two corrections from the Advisor's review: use the retained ISA, and pad XX as `live_run.py --dd XX` does.
 
 Method:

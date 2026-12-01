@@ -7,6 +7,7 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [bit4-idle-phase-producer/README.md](bit4-idle-phase-producer/README.md) | codex and an opencode glm red team on the bit-4 idle-phase producer and its CZ-phase competitor fit (PR 1126) |
 | [a5-242-redesign/README.md](a5-242-redesign/README.md) | Five red-teamers (agy Neon high, grok 4.7 xhigh, codex daybreak-blue, opencode glm-5.3 and deepseek) on the A5-242 next step (pool row QPU-80): the rerun refuted for power; a post hoc bit-4 gap near -0.13 to -0.16 on two 149-CZ compiles that the matched decoupled-and-twirled kingston arm does not show (arms confounded by seed, schedule and twirl density); the candidate direct designs; and a consolidated antipattern table |
 | [gram-moment-kingston-claim/README.md](gram-moment-kingston-claim/README.md) | codex and grok on the ibm_kingston Gram-moment claim (PR 1117): the preregistered aggregates, the shot-pooled estimand, the producer commit and the void-band wording |
 | [a5-669-garnet-replication/README.md](a5-669-garnet-replication/README.md) | codex and grok on the IQM Garnet replication of A5-669 (PR 1112): layouts re-chosen on the new set, the s124 threshold stated but not digest-bound, the star centre, and the host-dependent byte check |
