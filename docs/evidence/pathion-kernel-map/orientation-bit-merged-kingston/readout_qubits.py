@@ -18,10 +18,13 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from qiskit import qpy
+from qiskit import QuantumCircuit, qpy
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
+sys.path.insert(0, str(ROOT / "gororoba_quantum"))
+from parallel import ordered_map  # noqa: E402
+
 RUN = ROOT / "results/live/2026-11-28T053047.595383Z"
 OUT = HERE / "readout_errors.json"
 OPERANDS = ("e1pe26", "e1pe18")
@@ -33,20 +36,26 @@ def require(condition: bool, message: str) -> None:
         raise SystemExit(f"readout_qubits: {message}")
 
 
+def pub_bit4(item: tuple[str, QuantumCircuit]) -> tuple[str, dict[str, int]]:
+    """The member name and, per classical register, the physical qubit measured into its bit 4."""
+    member, circuit = item
+    found: dict[str, int] = {}
+    for instruction in circuit.data:
+        if instruction.operation.name == "measure":
+            register, index = circuit.find_bit(instruction.clbits[0]).registers[0]
+            if index == 4:
+                found[register.name] = circuit.find_bit(instruction.qubits[0]).index
+    return member, found
+
+
 def bit4_sites() -> dict[str, list[int]]:
     """Per member, the physical qubit each region measures into data bit 4, in region order."""
     record = json.loads((RUN / "record.json").read_text(encoding="utf-8"))
     with (RUN / "isa.qpy").open("rb") as handle:
         circuits = qpy.load(handle)
+    items = [(pub["components"][0]["member"], c) for pub, c in zip(record["execution_pubs"], circuits, strict=True)]
     sites: dict[str, list[int]] = {}
-    for pub, circuit in zip(record["execution_pubs"], circuits, strict=True):
-        found: dict[str, int] = {}
-        for instruction in circuit.data:
-            if instruction.operation.name == "measure":
-                register, index = circuit.find_bit(instruction.clbits[0]).registers[0]
-                if index == 4:
-                    found[register.name] = circuit.find_bit(instruction.qubits[0]).index
-        member = pub["components"][0]["member"]
+    for member, found in ordered_map(pub_bit4, items, min_items=1):
         if member.endswith("_isolated"):
             continue  # the one-replica packing reference, outside the region comparison
         sites[member] = [found[f"g0_r{i}_c"] for i in range(REGIONS)]
@@ -84,7 +93,7 @@ def main() -> int:
         return 0
     require(OUT.read_text(encoding="utf-8") == text, "readout_errors.json differs from a fresh read")
     print(
-        "readout_qubits: readout_errors.json matches; swap members keep the control's bit-4 qubit in 11 of 11 regions"
+        "readout_qubits: readout_errors.json matches; swap members measure bit 4 on the control's readout qubit in 11 of 11 regions"
     )
     return 0
 

@@ -2,7 +2,7 @@
 
 Status: submitted and analyzed; the run reads unresolved (Findings below). The case was a written case with its binding dry
 run on the tile-template pin; the admission check admitted the plan (exit 0). The unpinned dry run of the first round failed the check on the swap members and is kept as the
-comparison. Parent case: [pathion-kernel-map-orientation-bit.md](pathion-kernel-map-orientation-bit.md)
+comparison. The pinned compile's swap members measure bit 4 on their control's qubit (Findings, "Exploratory"). Parent case: [pathion-kernel-map-orientation-bit.md](pathion-kernel-map-orientation-bit.md)
 (question, falsifiers, decision rule, analysis). Redesign: [pathion-kernel-map-orientation-architecture.md](pathion-kernel-map-orientation-architecture.md),
 section 3(b) b1. Owner decision of 2026-11-28: merged diagonal, e1 + e26 primary, MIN_REGIONS 11 at replica floor 0.5,
 ibm_kingston only.
@@ -116,7 +116,7 @@ and sends nothing. The case still waits for the owner's approval of this written
 ## Open decisions
 
 - Owner approval of the written case (backend, 16,384 shots, expected 11.2 to 12.7 s of quantum time) before the
-  command above runs. No other decision is open: the swap placement is resolved by the pin, and the source manifest now
+  command above runs. No other decision is open: the swap placement is resolved by the pin (the readout site it keeps is in Findings, "Exploratory"), and the source manifest now
   lists the merged module.
 - The `results/live/archives/*.qpy` files (the isa.qpy of this and the earlier dry runs) stay untracked as in the earlier
   dry-run commit; `isa.qpy.sha256` of each record names its file.
@@ -226,8 +226,10 @@ between the two analyses. The retained fez bands were [0, +0.054] and [-0.014, +
   `orientation-bit-merged-kingston/readout_qubits.py`.
 - Compile property, read from `isa.qpy` by `orientation-bit-merged-kingston/readout_qubits.py`, not a measurement: the swap
   control does not move the measurement. Each swap member measures data bit 4 on the same physical
-  qubit as its control in 11 of 11 regions for both operands, so G16 swap cannot separate the physical qubit from the logical
-  bit, and its agreement with G16 ctrl (diff_cs) is a statement about one qubit.
+  qubit as its control in 11 of 11 regions for both operands, so the swap does not change the readout qubit and diff_cs
+  carries no readout difference between two qubits. The check reads the final measure site only; the swap and control
+  members route differently (99 against 102 and 93 against 92 CZ), so the bit-4 carrier's path through the circuit may
+  still differ between them.
 - The scatter of G16 ctrl over regions is 0.147 (e1 + e26) and 0.125 (e1 + e18), and of C 0.123 and 0.129, against the
   retained 0.083 and 0.082 per replica that the power table uses. The nominal power of the table (0.926 and 0.644) is
   therefore an upper bound for this run (inference from one run; the scatter of 11 regions carries wide uncertainty).

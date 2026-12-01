@@ -77,7 +77,8 @@ qubit, and agy recommends closing at unresolved with this finding filed, or else
   remaining (refuted; the brief states 370).
 - agy calls the swap control "broken" (Sabre returned bit 4 to the ctrl's measured qubit on 11 of 11 regions). It also
   reports that the readout correlation of e1 + e18 used the selector qubit (r -0.157 becomes -0.016). Both were read from
-  `isa.qpy` by the reviewer and are not rechecked here. They stay open defects until a qpy read confirms them.
+  `isa.qpy` by the reviewer. Both are confirmed and corrected in PR 1131: e1 + e18's correlation with its own bit-4 qubit
+  is r -0.016, and the swap members measure bit 4 on the control's readout qubit in 11 of 11 regions.
 - grok reports that `orientation-merged.md` "Open" says the acquisition is unregistered, while
   `docs/state/research_state.json` lists `ibm-kingston-a5-242-orientation-merged`. Confirmed: the registry holds the entry and
   no claim cites it.
@@ -135,8 +136,8 @@ The Advisor reviewed the reconciliation last. Its points, each with the action t
 - PR 1105 (twirl targets, draft) and the PR 1100 session build the same DD and twirl arm machinery, so any `live_run.py`
   change waits on them.
 - The hypothesis is narrowed to an observation, above, after the codex and grok review of this PR.
-- The two `isa.qpy` defects of agy remain unchecked. So do the stale "Open" note of `orientation-merged.md` and
-  hardware-controls G5, which still says no retained run used twirling.
+- The two `isa.qpy` defects of agy, the stale "Open" note of `orientation-merged.md` and hardware-controls G5 are
+  corrected in PR 1131.
 
 The owner chose the zero-QPU noise sweep first (2026-11-30). Its result enters this record before any case is written. Two
 points follow from the Advisor's review of the sweep brief. XX decoupling padded on one wire does not reproduce
