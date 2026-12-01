@@ -96,7 +96,9 @@ def exact_pivot() -> sympy.Expr:
     moved = [c * a + s * b for a, b in zip(left, right, strict=True)] + [middle]
     moved += [s * a + c * b for a, b in zip(left, right, strict=True)]
     schur = bq.nakayama.resolved
-    boundary = schur.kernel_lemma._c_matrix(schur.kernel_lemma._original_z_from_split(tuple(bf.Fraction(str(x)) for x in point)))
+    boundary = schur.kernel_lemma._c_matrix(
+        schur.kernel_lemma._original_z_from_split(tuple(bf.Fraction(str(x)) for x in point))
+    )
     rank = schur.kernel_lemma._rank(boundary)
     pivot = tuple(schur._find_principal_pivot(boundary, rank))
     basis = ws._c_basis()
@@ -126,7 +128,12 @@ def reduced(expression: sympy.Expr) -> str:
     out = []
     for part in (num, den):
         poly = sympy.Poly(sympy.expand(part).subs(sympy.I, bf.ROOT), w)
-        out.append([int(sympy.Rational(c).p) * pow(int(sympy.Rational(c).q), -1, bf.PRIME) % bf.PRIME for c in poly.all_coeffs()])
+        out.append(
+            [
+                int(sympy.Rational(c).p) * pow(int(sympy.Rational(c).q), -1, bf.PRIME) % bf.PRIME
+                for c in poly.all_coeffs()
+            ]
+        )
     return json.dumps(out)
 
 
