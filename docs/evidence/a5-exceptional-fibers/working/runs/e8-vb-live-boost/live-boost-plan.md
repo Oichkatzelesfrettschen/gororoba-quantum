@@ -55,6 +55,24 @@ The smoke arcs reproduce nu = 2 and nu = 4 with the closure zero, and the non-bo
   held-out fixed arcs per family do not raise the rank, the closure vanishes on every boosted arc and not on either
   control.
 
+## Result (2026-12-01, compute workstation, 26 s, 106 MB; [live-boost-arcs.json](live-boost-arcs.json))
+
+180 arcs, each one Singular run over Q(i); every control passes (fixed arcs reproduce A5-597, the fixed span has rank
+10 and the held-out arcs stay in it, the closure vanishes on all 168 boosted arcs and on none of the 12 controls).
+
+- R1 held: 6, 7, 14, 15, 15.
+- L0 held: generic nu = 2, K2 and P2 zero, P1 not; special nu = 4, K2 and P1 zero, P2 not.
+- L1 held: the closure vanishes on every coupled arc; the coupled entries first differ at order >= k + 1, and the
+  limit is the fixed one whenever k >= m nu.
+- D1 held, on the special family only: its coupled entries first differ at order k + 3m, below the threshold k + 4m
+  that boost-stability of the pair at z0 would force; the generic family meets the threshold exactly (k + 2m). So the
+  pair is not locally boost-stable at z0, at any multiplier level (A5-607 showed level 1 in one chart).
+- L2 held (H_same): no coupled limit has a generator of K2 nonzero on it, and none raises the rank over the fixed
+  span. In the boost-dominant regime (special family, m = 2, 3 and k < m), the order drops (7 < 8, 10 and 11 < 12) and
+  the new limits lie on P1 n P2, inside V(K2).
+
+The arcs do not decide whether the ambient fiber at z0 equals V(K2); the ninth-coordinate run (step D) is next.
+
 ## Reading
 
 Agreement of every coupled limit with V(K2) does not prove that the ambient fiber equals V(K2): the arcs are samples.
