@@ -351,7 +351,8 @@ def verdicts(record: dict[str, Any]) -> list[str]:
         if degrees != [20, 30]:
             out.append(f"limit {limit['arc']}: minimal primes of degrees {degrees}, expected 20 and 30")
         holding = {p[0] for p in limit["primes"] if p[2] == 0}
-        if (limit["arc"], limit["perturbed"]) in components and holding != components[(limit["arc"], limit["perturbed"])]:
+        key = (limit["arc"], limit["perturbed"])
+        if key in components and holding != components[key]:
             out.append(f"limit {limit['arc']}: on the primes of degrees {sorted(holding)}")
         label = f"limit {limit['arc']}{' perturbed' if limit['perturbed'] else ''}"
         if limit["order_selected"] != order or limit["order_all"] != order or limit["relations"] != 144:
