@@ -117,15 +117,17 @@ reports:
 **Limit points.** The leading coefficients of the 24 selected Pfaffians of W along each arc give the limit point y in
 P^23, tested on the 144 relations of K:
 
-| Arc | order (selected, all 126) | nonzero coordinates of y | relations of K nonzero at y |
-|---|---|---|---|
-| a | 2, 2 | 19 | 0 |
-| b | 4, 4 | 7 | 0 |
-| b-flip | 4, 4 | 8 | 8 |
-| a, with y_1 + 1 | 2, 2 | 19 | 19 |
+| Arc | order (selected, all 126) | nonzero coordinates of y | relations of K nonzero at y | component |
+|---|---|---|---|---|
+| a | 2, 2 | 19 | 0 | C_20 only (27 generators of the degree-30 prime nonzero) |
+| b | 4, 4 | 7 | 0 | C_20 n C_30 |
+| b-flip | 4, 4 | 8 | 8 | (off V_+(K)) |
+| a, with y_1 + 1 | 2, 2 | 19 | 19 | (off V_+(K)) |
 
-The limits of both W8 arcs lie on V_+(K), and both mutants leave it. Which of C_20 and C_30 holds each limit is not
-computed.
+The component column evaluates the reduced bases of the two minimal primes of K, from minAssGTZ over Q(i) (degree 20
+with 9 linear forms, degree 30 with 4; about 32 s each), at the limit. The limits of both W8 arcs lie on V_+(K), and
+both mutants leave it. The line a reaches the degree-20 component. The order-4 arc b reaches the meeting locus of the
+two components. That is the case the realization step covers without a density argument.
 
 Arcs a and b lie in the W8 germ. No principal 12 x 12 minor is nonzero, so the rank is at most 10 for every r. A
 principal 10 x 10 minor of finite order is nonzero, so the rank is exactly 10 for all small r != 0. Since s8 is 11 r
@@ -147,8 +149,7 @@ The controls illustrate the two directions; they do not prove them. The proof is
 - One basepoint, the retained N- basepoint; A5-415 carries the statement along the N- orbit. The N+ cell waits on a
   check that the sign map chi_8 of A5-734 carries the W8 closure and its admissible arcs to themselves. A5-734 covers
   the basepoint only.
-- The component (C_20 or C_30) of each arc limit is not computed. The stored header-slice arc families of
-  [kernel-limits](../../../kernel-limits/README.md) (A5-274) compute limiting planes on the other slice.
+- Two arcs exhibit two points of Gamma_0. The deduction, not the arcs, covers the rest of the fiber.
 - The exploratory runs that chose the arcs used scratch scripts on the compute workstation and are not retained.
   [predictions.md](predictions.md) records their values.
 
@@ -159,6 +160,6 @@ From the repository root, with Singular 4.4 on PATH and python-flint, sympy and 
     "$PYTHON" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/w8-nm-real-limits/w8_nm_real_limits.py --check
     "$PYTHON" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/w8-nm-real-limits/w8_nm_real_limits.py --self-test
 
-The recorded run takes about 7 s wall on the compute workstation (32 threads). `--check` recomputes every arc and the
+The recorded run takes about 41 s wall on the compute workstation (32 threads). `--check` recomputes every arc and the
 slice binding, and exits 1 when the record differs or a prediction fails. `--self-test` runs without Singular. It
 checks that each verdict rejects its mutant and that a C line moved by + s9 no longer matches the frame.

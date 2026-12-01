@@ -383,6 +383,10 @@ def self_test() -> list[str]:
     limit_mutant["limits"][0]["relations_nonzero_at_limit"] = 3
     if not verdicts(limit_mutant):
         problems.append("a limit of arc a off V(K) passes")
+    component_mutant = json.loads(json.dumps(record))
+    component_mutant["limits"][1]["primes"][1][2] = 5
+    if not verdicts(component_mutant):
+        problems.append("a limit of arc b off the degree-30 prime passes")
     for name, key, value in mutants:
         mutant = json.loads(json.dumps(record))
         mutant["arcs"][name][key] = value
