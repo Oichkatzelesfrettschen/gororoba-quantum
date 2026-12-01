@@ -1,10 +1,12 @@
 """Grading characters of A_5 and the transport of the N- basepoint to the N+ basepoint.
 
-For m in F_2^5, chi_m(e_k) = (-1)^popcount(k & m) e_k. G1: each chi_m is an automorphism of A_5 (cd_core.cd_multiply_exact
-on all 1024 basis products). On the complex coordinates z_k = y_k + i y_(16+k), k = 1..15, of A_5 = A_4 + A_4, chi_m with bit 16
-clear acts linearly as z_k -> chi_m(k) z_k, and chi_16 (A5-013's phi(a, b) = (a, -b)) acts as complex conjugation, so
-chi_(m + 16) is z -> chi_m(z) conjugated. G3: for each of the 32 maps this program tests whether it sends the retained
-basepoint z0(N-) of weight_slice_fiber_relations.build_slice exactly to z0(N+), and whether up to a nonzero scalar.
+For m in F_2^5, chi_m(e_k) = (-1)^popcount(k & m) e_k. G1: each chi_m is an automorphism of A_5
+(cd_core.cd_multiply_exact on all 1024 basis products). On the complex coordinates z_k = y_k + i y_(16+k), k =
+1..15, of A_5 = A_4 + A_4, chi_m with bit 16 clear acts linearly as z_k -> chi_m(k) z_k, and chi_16 (A5-013's phi(a,
+b) = (a, -b)) acts as complex conjugation, so chi_(m + 16) is z -> chi_m(z) conjugated. G3: for each of the 32 maps
+this program tests whether it sends the retained basepoint z0(N-) of weight_slice_fiber_relations.build_slice
+exactly to z0(N+), and whether up to a nonzero scalar; for the linear ones that do, whether chi_m C(z0(N-)) chi_m =
+C(z0(N+)) on build_slice's C basis.
 
 --write writes grading-characters.json; --check recomputes it and compares bytes; --self-test requires a map that is
 not a character (one sign of chi_8 flipped) to fail G1.
