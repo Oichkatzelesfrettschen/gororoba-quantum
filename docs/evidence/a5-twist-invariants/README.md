@@ -100,4 +100,4 @@ GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 "$PYTHON" -B -W error scripts
 "$PYTHON" -B -W error -O scripts/a5_twist_invariants.py --self-test
 ```
 
-The first run took 18.7 s of wall time and 73 CPU seconds at 173 MB resident on the compute workstation.
+The run after review took 7.7 s of wall time and 50 CPU seconds at 173 MB resident on the compute workstation.

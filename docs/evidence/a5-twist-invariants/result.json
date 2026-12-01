@@ -587,27 +587,62 @@
   {
    "e1": true,
    "e2": false,
-   "level": 2
+   "level": 2,
+   "twist": "two_value_half"
   },
   {
    "e1": true,
    "e2": true,
-   "level": 3
+   "level": 2,
+   "twist": "scalar:2"
   },
   {
    "e1": true,
    "e2": true,
-   "level": 4
+   "level": 3,
+   "twist": "two_value_half"
   },
   {
    "e1": true,
    "e2": true,
-   "level": 5
+   "level": 3,
+   "twist": "scalar:2"
   },
   {
    "e1": true,
    "e2": true,
-   "level": 6
+   "level": 4,
+   "twist": "two_value_half"
+  },
+  {
+   "e1": true,
+   "e2": true,
+   "level": 4,
+   "twist": "scalar:2"
+  },
+  {
+   "e1": true,
+   "e2": true,
+   "level": 5,
+   "twist": "two_value_half"
+  },
+  {
+   "e1": true,
+   "e2": true,
+   "level": 5,
+   "twist": "scalar:2"
+  },
+  {
+   "e1": true,
+   "e2": true,
+   "level": 6,
+   "twist": "two_value_half"
+  },
+  {
+   "e1": true,
+   "e2": true,
+   "level": 6,
+   "twist": "scalar:2"
   }
  ],
  "r_phi": [
