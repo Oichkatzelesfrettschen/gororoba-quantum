@@ -43,6 +43,8 @@ def test_s_is_half_the_commutator_norm() -> None:
         ("r_phi", 4, "rank", 495),
         ("j4_twists", 3, "J", "0"),
         ("j3_scalar", 0, "J", "1"),
+        ("r_phi_mutant", 3, "rank", 302),
+        ("j6_commuting_block", 0, "e1", False),
     ],
 )
 def test_validate_rejects_a_tampered_record(section: str, index: int, key: str, value: object) -> None:

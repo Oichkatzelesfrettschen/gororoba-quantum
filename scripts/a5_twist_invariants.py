@@ -45,7 +45,14 @@ LEVEL5_TWISTS = ("q1", "q2", "q3", "q4")
 """The twists of A5-729 and A5-730 (a5_twist_moments.twist_matrix), defined at level 5 only."""
 GENERIC_TWISTS = ("scalar:2", "scalar:1/2", "indefinite_half", "two_value_half", "tridiagonal")
 """At every level: two scalars, diag(+1 below n/2, -1 above), diag(1 below n/2, 2 above), and 3 I + T with T the
-symmetric tridiagonal matrix of ones (eigenvalues in [1, 5], definite and non-diagonal)."""
+path adjacency matrix (ones on the two off-diagonals, zeros on the diagonal; eigenvalues in [1, 5], definite and
+non-diagonal)."""
+MUTANT_RANKS = (0, 9, 64, 303, 1294)
+"""Recorded outcome (not predicted): the kernel-mutant ranks of Phi at k = 2 to 6."""
+Q4_J = "10002019241/1000000000000"
+"""Recorded outcome: J of the small twist Q4 = diag(11/10) on e_2 at k = 5."""
+BLOCK_TWISTS = ("two_value_half", "scalar:2")
+"""Commuting twists of the J6 block check (two_value_half for k >= 3); scalar:2 puts 4, not 1, on the complement."""
 NON_SCALAR_DEFINITE = ("two_value_half", "tridiagonal", *LEVEL5_TWISTS)
 
 
@@ -221,11 +228,12 @@ def alternativity_item(k: int) -> dict[str, Any]:
     return {"level": k, "units": m, "failures": int(failures)}
 
 
-def commuting_block_item(k: int) -> dict[str, Any]:
-    """J6: at the two-value twist, which commutes with A_(e_1) and A_(e_2), L^T L = I on span(1, u), Q^2 elsewhere."""
+def commuting_block_item(job: tuple[int, str]) -> dict[str, Any]:
+    """J6: at a twist that commutes with A_(e_1) and A_(e_2), L^T L = I on span(1, u) and Q^2 on the complement."""
+    k, name = job
     n = 2**k
-    q = twist("two_value_half", n)
-    out = {}
+    q = twist(name, n)
+    out: dict[str, Any] = {"twist": name}
     for i in (1, 2):
         gram = left_operator(n, i, q).transpose() * left_operator(n, i, q)
         holds = True
@@ -241,8 +249,9 @@ def commuting_block_item(k: int) -> dict[str, Any]:
 
 
 def build_result() -> dict[str, Any]:
-    phi = [phi_structure((k, False)) for k in LEVELS]
-    mutants = [phi_structure((k, True)) for k in TWIST_LEVELS]
+    phi_jobs = [(k, False) for k in LEVELS] + [(k, True) for k in TWIST_LEVELS]
+    structures = parallel.ordered_map(phi_structure, phi_jobs, min_items=2)
+    phi, mutants = structures[: len(LEVELS)], structures[len(LEVELS) :]
     twist_jobs = [(k, name) for k in TWIST_LEVELS for name in GENERIC_TWISTS] + [(5, name) for name in LEVEL5_TWISTS]
     scalar_jobs = [(k, str(t)) for k in TWIST_LEVELS for t in T_POINTS]
     twists = parallel.ordered_map(twist_item, twist_jobs, min_items=2)
@@ -253,7 +262,9 @@ def build_result() -> dict[str, Any]:
         "j1_alternativity": parallel.ordered_map(alternativity_item, list(TWIST_LEVELS), min_items=2),
         "j3_scalar": scalars,
         "j4_twists": twists,
-        "j6_commuting_block": parallel.ordered_map(commuting_block_item, list(TWIST_LEVELS), min_items=2),
+        "j6_commuting_block": parallel.ordered_map(
+            commuting_block_item, [(k, name) for k in TWIST_LEVELS for name in BLOCK_TWISTS], min_items=2
+        ),
     }
 
 
@@ -268,15 +279,19 @@ def validate(result: dict[str, Any]) -> None:
         full = row["symmetric_dimension"] if k >= 2 else 0
         require(row["rank"] == full, f"R2: rank {row['rank']} at level {k}")
     require([r["level"] for r in result["r_phi"]] == list(LEVELS), "R: level set")
+    require([r["level"] for r in result["r_phi_mutant"]] == list(TWIST_LEVELS), "R3: level set")
+    require(tuple(r["rank"] for r in result["r_phi_mutant"]) == MUTANT_RANKS, "R3: recorded mutant ranks")
     for row in result["r_phi_mutant"]:
         k = row["level"]
         require(not row["off_diagonal_block_identity_mod_2"], f"R3: mutant parity holds at level {k}")
         require(row["rank"] < row["symmetric_dimension"], f"R3: mutant rank full at level {k}")
+    require([r["level"] for r in result["j1_alternativity"]] == list(TWIST_LEVELS), "J1: level set")
     for row in result["j1_alternativity"]:
         require(row["failures"] == 0 and row["units"] == 2 ** row["level"] - 1, f"J1 at level {row['level']}")
     for row in result["j3_scalar"]:
         require(row["J"] == "0" and row["S_is_half_commutator_norm"], f"J3: B_{row['t']} at level {row['level']}")
-    require(len(result["j3_scalar"]) == len(TWIST_LEVELS) * len(T_POINTS), "J3: point count")
+    expected_points = [(k, str(t)) for k in TWIST_LEVELS for t in T_POINTS]
+    require([(r["level"], r["t"]) for r in result["j3_scalar"]] == expected_points, "J3: point set")
     for row in result["j4_twists"]:
         where = f"{row['twist']} at level {row['level']}"
         require(row["S_is_half_commutator_norm"], f"J2: {where}")
@@ -288,10 +303,16 @@ def validate(result: dict[str, Any]) -> None:
         require(Fraction(row["J"]) >= 0, f"J: negative at {where}")
         if row["twist"] == "two_value_half":
             require((row["J_S"] == "0") == (row["level"] >= 3), f"J5: the V-free mutant at {where}")
-    require(len(result["j4_twists"]) == len(TWIST_LEVELS) * len(GENERIC_TWISTS) + len(LEVEL5_TWISTS), "J4: count")
+    expected_twists = [(k, name) for k in TWIST_LEVELS for name in GENERIC_TWISTS] + [(5, n) for n in LEVEL5_TWISTS]
+    require([(r["level"], r["twist"]) for r in result["j4_twists"]] == expected_twists, "J4: twist set")
+    q4 = [r["J"] for r in result["j4_twists"] if r["twist"] == "q4"]
+    require(q4 == [Q4_J], f"J4: recorded J of q4 {q4}")
+    expected_blocks = [(k, name) for k in TWIST_LEVELS for name in BLOCK_TWISTS]
+    require([(r["level"], r["twist"]) for r in result["j6_commuting_block"]] == expected_blocks, "J6: job set")
     for row in result["j6_commuting_block"]:
         # At level 2 the two-value twist commutes with A_(e_1) only (the deviation above).
-        require(row["e1"] and row["e2"] == (row["level"] >= 3), f"J6: block form at level {row['level']}")
+        both = row["twist"] == "scalar:2" or row["level"] >= 3
+        require(row["e1"] and row["e2"] == both, f"J6: block form of {row['twist']} at level {row['level']}")
 
 
 def serialize(result: dict[str, Any]) -> str:

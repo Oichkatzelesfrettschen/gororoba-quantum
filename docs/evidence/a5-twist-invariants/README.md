@@ -11,7 +11,7 @@ Q = t I is B_t, and A_u v is the pure part of uv.
 ## Findings-ledger rows
 
 - A5-735: Phi has full rank at every level k >= 2 (lead 1).
-- A5-736: J(e_1, e_2) vanishes exactly at B_t among the definite twists, at every level k >= 2 (lead 2).
+- A5-736: J(e_1, e_2) vanishes exactly at B_t (t != 0) among the definite twists, at every level k >= 2 (lead 2).
 
 ## Lead 1: Phi has full rank at every level
 
@@ -21,14 +21,16 @@ sum over w of s(c, w) s(d, w) H[d XOR w, c XOR w] (`a5_twist_moments.phi_row`).
 - **Block form.** A diagonal row (c = d) reaches only diagonal columns, and an off-diagonal row only off-diagonal
   columns. The diagonal block is J - I: as w runs over the pure units other than c, c XOR w runs over the pure units
   other than c, each with s(c, w)^2 = 1.
-- **Parity.** In an off-diagonal row (c, d), the indices w and w XOR c XOR d reach the same column, so each column
-  receives two terms +-1 and is even, except the column of w = c XOR d, whose partner w = 0 is excluded: that column
-  is (c, d) itself and its entry is odd. The off-diagonal block X is therefore the identity modulo 2, and det X is odd.
+- **Parity.** In an off-diagonal row (c, d), w reaches the column {d XOR w, c XOR w}, and the involution
+  w -> w XOR c XOR d fixes that column. So the pure indices w other than c and d pair up, and each column a row
+  reaches receives two terms +-1 and is even (a column with a XOR b != c XOR d receives none). The excluded c and d
+  pair with each other, and w = c XOR d is the one unpaired index, since its partner 0 is not pure; its column is
+  (c, d) itself, with an odd entry. The off-diagonal block X is therefore the identity modulo 2, and det X is odd.
 - **Rank.** det(J - I) = (-1)^(m-1) (m - 1), nonzero for m >= 2, so Phi is invertible at every level k >= 2. The argument
   uses only e_p e_q = +-e_(p XOR q). At k = 1, J - I = 0 and Phi has rank 0.
 - **Record.** At k = 1 to 6 the record checks the block form (zero cross entries), the diagonal block J - I, the parity of
   X, det(J - I) (0, 2, 6, 14, 30, 62) and the rank over Q (0, 6, 28, 120, 496, 2016, fmpz_mat). The kernel mutant of
-  A5-729 breaks the parity at k = 2 to 6, with ranks 0, 9, 64, 303 and 1294.
+  A5-729 breaks the parity at k = 2 to 6, with ranks 0, 9, 64, 303 and 1294 (a recorded outcome the record requires).
 
 ## Lead 2: the invariant J
 
@@ -42,27 +44,43 @@ What the record checks, exactly (fmpq_mat), at k = 2 to 6:
 
 - **J1.** A_(e_i)^2 = -P on the complement of e_i, for every pure basis unit e_i.
 - **J2.** S(u) = (1/2) ||[Q, A_u]||_F^2 for u = e_1, e_2 on every twist of the test set.
-- **J3.** J = 0 at B_t for ten values of t from -3 to 3. J at B_t is a polynomial of degree at most 8 in t, so it is
-  identically zero.
-- **J4.** J > 0 on the non-scalar definite twists of the test set: 3 I + T (T the tridiagonal matrix of ones) and
-  diag(1 below n/2, 2 above) at each level, and Q1, Q2, Q3 and Q4 of the twist-moment record at k = 5 (Q4 =
-  diag(11/10) on e_2 gives J = 10002019241/10^12).
+- **J3.** J = 0 at B_t for ten values of t from -3 to 3 (t = 0 included). Prose: L_u is affine in t, so S and the
+  traces are polynomials of degree at most 4 and V^2 of degree at most 8; ten zeros make J identically zero in t.
+- **J4.** J > 0 on the non-scalar definite twists of the test set: 3 I + T (T the path adjacency matrix, ones on the
+  two off-diagonals) and diag(1 below n/2, 2 above) at each level, and Q1, Q2, Q3 and Q4 of the twist-moment record at
+  k = 5 (Q4 = diag(11/10) on e_2 gives J = 10002019241/10^12, a recorded outcome the record requires).
 - **J5.** J = 0 on 2 I and (1/2) I. At k = 3 to 6, J = 0 on the indefinite diag(+1 below n/2, -1 above), so definiteness
   is needed there, and the V-free J_S = S(e_1) + S(e_2) vanishes on the definite two-value twist, so V is needed. At
   k = 2 both half twists fail to commute with A_(e_2) (the top bit is the bit e_2 flips), and J is positive on them
   (the deviation recorded in predictions.md).
-- **J6.** At the two-value twist, which commutes with A_(e_1) and A_(e_2) for k >= 3, L_u^T L_u is the identity on
-  span(1, u) and Q^2 on the complement of u.
+- **J6.** At the commuting twists 2 I (every k) and the two-value twist (k >= 3), L_u^T L_u is the identity on
+  span(1, u) and Q^2 on the complement of u; 2 I puts 4 there, so the check separates the two blocks.
 
-**Proof that J vanishes only at B_t among the definite twists (every k >= 2).** J >= 0, so J = 0 forces S(e_1) =
-S(e_2) = 0 and V(e_1) = V(e_2) = 0. By J2, S(u) = 0 gives [Q, A_u] = 0. Then A_u Q u = Q A_u u = 0, and by J1 the kernel
-of A_u on the pure space is R u, so Q u is a multiple of u and Q preserves the complement of u. On that complement
-L_u v = Q A_u v and L_u^T L_u = -A_u Q^2 A_u = Q^2 (J6 is this block form), so Tr(L_u^T L_u) = 2 + sum of the n - 2
-eigenvalues lambda of Q^2 there and Tr((L_u^T L_u)^2) = 2 + sum of lambda^2. V(u) is then the variance of those
-eigenvalues; it vanishes only when Q^2 = c_u I on the complement of u, and a definite Q then equals t_u I there. The
-complements of e_1 and e_2 meet in a space of dimension n - 3 >= 1, so t_1 = t_2 = t, and Q e_1 = t e_1 because e_1 lies
-in the complement of e_2. So Q = t I. Conversely every B_t gives J = 0 (J3). The deduction is prose; the record checks
-J1, J2 and J6, the identities it uses.
+**Proof that J vanishes exactly at B_t (t != 0) among the definite twists, at every k >= 2.** The record checks J1,
+J2 and J6 at k <= 6; the derivation below holds at every level and is prose.
+
+1. *Basis alternativity.* For a pure basis unit e and every y, e(ey) = -y and (ye)e = -y. By induction on the
+   doubling (a, b)(c, d) = (ac - d* b, da + b c*): for e = (0, 1), e(c, d) = (-d*, c*) and again (-c, -d); for
+   e = (a, 0) and e = (0, b) with a, b pure basis units of the lower level, each step uses the left and right
+   statements one level down (b* = -b). So A_u^2 = -P on the complement of u, and A_u is skew (A_u^T = -A_u) since
+   L_u is a signed permutation with L_u^2 = -I.
+2. *Block form.* For a pure unit u and pure v orthogonal to u, uv + vu = 0, so L_u 1 = u, L_u u = -1 and
+   L_u v = Q A_u v. Then Tr(L_u^T L_u) = 2 + ||Q A_u||^2 and Tr(L_u^2) = -2 + Tr((Q A_u)^2), so
+   S(u) = Tr(Q^2 P) + Tr(Q A_u Q A_u) = (1/2) ||[Q, A_u]||_F^2 >= 0 for every symmetric Q (J2).
+3. *S = 0.* Then [Q, A_u] = 0, so A_u Q u = Q A_u u = 0, and by step 1 the kernel of A_u on the pure space is R u:
+   Q u is a multiple of u and Q preserves the complement of u. The cross terms u^T Q A_u v vanish, and
+   L_u^T L_u = I on span(1, u) plus -A_u Q^2 A_u = Q^2 on the complement (J6).
+4. *V = 0.* Tr(L_u^T L_u) = 2 + sum of the n - 2 eigenvalues lambda of Q^2 on the complement and
+   Tr((L_u^T L_u)^2) = 2 + sum of lambda^2, so V(u) is the variance of those eigenvalues. It vanishes only when
+   Q^2 = c_u I there, and a definite Q then equals t_u I there.
+5. *Two units.* The complements of e_1 and e_2 meet in dimension n - 3 >= 1, so t_1 = t_2 = t, and Q e_1 = t e_1
+   because e_1 lies in the complement of e_2. So Q = t I with t != 0. Conversely Q = t I gives S = V = 0 at every
+   level; B_0 (Q = 0) also gives J = 0 but is not definite.
+
+**The controls at every level.** For k >= 3 the half twists depend on the top bit k - 1 >= 2, which neither e_1 nor
+e_2 changes, so both commute with A_(e_1) and A_(e_2); the indefinite one has Q^2 = I, so J = 0 there and definiteness
+is needed. At k = 2 a symmetric Q that commutes with both rotations of the three pure units is scalar (the symmetric
+commutant is R I_3), so J = 0 forces Q scalar without definiteness.
 
 ## Scope
 
