@@ -1,0 +1,46 @@
+# E8-bar -> VB with the boost live: transversality and coupled-arc pilots
+
+Written before `live_boost_arcs.py` runs. Owner order of 2026-12-01 (recorded in
+[boost-chart-plan.md](../e8-vb-boost-family-p32029/boost-chart-plan.md)): test whether the boost direction is redundant
+at w = 1 with a transversality check, then a few coupled arcs pairing w - 1 with the transverse approach at different
+orders, keeping the source-stratum conditions, before any ninth-coordinate run.
+
+## Setting
+
+- V(K2) is the fiber of E8-bar -> VB on the retained eight-column slice at z0 (A5-597, Q(i)). The pair is not
+  boost-stable (A5-602, A5-607), so the product argument of A5-603 does not identify that fiber with the ambient one.
+- The E8-bar closure Y is boost-invariant (A5-602: the boost derivation maps every generator of its ideal into it). So
+  for an arc p(x) of the retained germ and b(x) = 1 + a x^k, z(x) = g_b(x) p(x) is an arc of Y through z0, and the
+  limit of the 21 Schur entries of C(z(x)) on the retained pivot (pivot Pfaffian nonzero at z0, A5-738) is a point of
+  the ambient fiber at z0. The arcs p(x) are the generic and the special families of arcs_vb_qi.py at numeric
+  parameter points.
+- The boosted slices {g_b (z0 + slice)} form a nine-dimensional family that agrees to first order with the slice
+  spanned by the eight columns and D z0.
+
+## Predictions
+
+- R1 (transversality, exact over Q): at z0 the 14 G_2 derivations and the scaling span 6 dimensions; with the boost,
+  7 (A5-414); with the eight slice columns, 14; adding D z0 gives 15. So the boost direction is not redundant
+  modulo the slice and G_2 x C^*, and the nine-dimensional slice is complementary to the G_2 x C^* orbit. Falsifier:
+  any other rank.
+- L0 (fixed arcs, a = 0, control of the pipeline): the closure vanishes through the truncation order; the generic
+  family has nu = 2 with K2 and P2 vanishing and P1 not, the special family nu = 4 with P1 vanishing and P2 not
+  (as in arcs-vb-qi.log); the twelve fixed limits span 10 dimensions of the 21 Schur coordinates. Falsifier: another
+  order or membership (then the pipeline differs from A5-597 and nothing below is read).
+- L1 (coupled arcs, order count): the closure vanishes on every coupled arc; the coupled and fixed entries differ at
+  order at least k + 1 (the Schur entries vanish on the boost orbit of z0 and p(x) has order 1), so for k >= nu the
+  limit is the fixed one.
+- L2 (the question): for k < nu (generic k = 1; special k = 1, 2, 3) every coupled limit lies in V(K2) and in the span
+  of the fixed limits (hypothesis H_same, low confidence: z0 is not distinguished along the boost, P(w) has no real
+  root, and the fiber invariants of A5-600 are constant in w; against it, A5-607 shows the boost derivative of the
+  Schur entries leaves the ideal on the E8-bar closure). Falsifier, decisive: one coupled limit with a generator of
+  K2 nonzero on it, or a rank increase over the fixed span; then the ambient fiber at z0 is strictly larger than
+  V(K2).
+- Controls: the arc with T7 doubled (mutated) leaves Y (closure nonzero); the move with s doubled
+  (c^2 - s^2 != 1, not a boost) leaves Y.
+
+## Reading
+
+Agreement of every coupled limit with V(K2) does not prove that the ambient fiber equals V(K2): the arcs are samples.
+In that case the ninth-coordinate run (step D of the boost plan) runs once, and agreement there is recorded as
+agreement at w = 1 only.
