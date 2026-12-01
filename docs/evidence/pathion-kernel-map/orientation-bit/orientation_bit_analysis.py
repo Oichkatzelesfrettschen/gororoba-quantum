@@ -402,16 +402,21 @@ def _readings(units: dict[str, nb.Unit], floors: Floors) -> tuple[dict[str, dict
     return tests, [readings(tests, operand, n - 1) for operand in pko.OPERANDS], n
 
 
-def readout_correlation(units: dict[str, nb.Unit], readout_errors: list[float]) -> dict[str, Any]:
+def readout_correlation(
+    units: dict[str, nb.Unit], readout_errors: list[float] | dict[str, list[float]]
+) -> dict[str, Any]:
     """Exploratory: per operand, the Pearson and Spearman correlation over replicas of the control gap G16 with the
-    calibration readout error of the bit-4 physical qubit of each replica's region."""
+    calibration readout error of the bit-4 physical qubit of each replica's region. Routing places bit 4 of each operand
+    on its own qubit, so a mapping keyed by operand tag gives each operand its own list; a single list serves every
+    operand and is right only when the operands share that qubit."""
     out: dict[str, Any] = {"status": "exploratory, outside the family and the verdict", "operands": {}}
     for operand in pko.OPERANDS:
         gap = replica_statistics(units, operand)["ctrl_g16"]
-        if len(readout_errors) != len(gap):
-            raise ValueError(f"{len(readout_errors)} readout errors for {len(gap)} replicas")
-        pearson = stats.pearsonr(gap, readout_errors)
-        spearman = stats.spearmanr(gap, readout_errors)
+        errors = readout_errors[tag(operand)] if isinstance(readout_errors, dict) else readout_errors
+        if len(errors) != len(gap):
+            raise ValueError(f"{len(errors)} readout errors for {len(gap)} replicas")
+        pearson = stats.pearsonr(gap, errors)
+        spearman = stats.spearmanr(gap, errors)
         out["operands"][tag(operand)] = {
             "n": len(gap),
             "pearson_r": float(pearson.statistic),
@@ -475,14 +480,18 @@ def merge_jobs(
     return entry, merged_floors
 
 
-def analyze_flat(entry: dict[str, Any], readout_errors: list[float] | None = None) -> dict[str, Any]:
+def analyze_flat(
+    entry: dict[str, Any], readout_errors: list[float] | dict[str, list[float]] | None = None
+) -> dict[str, Any]:
     """analyze() against the band [0, 0] of every region (no model floor), for synthetic entries and the superseded
     rule."""
     n = len(next(iter(entry["measured"].values())))
     return analyze(entry, zero_floors(n), readout_errors)
 
 
-def analyze(entry: dict[str, Any], floors: Floors, readout_errors: list[float] | None = None) -> dict[str, Any]:
+def analyze(
+    entry: dict[str, Any], floors: Floors, readout_errors: list[float] | dict[str, list[float]] | None = None
+) -> dict[str, Any]:
     """Verdicts of one collected entry; floors holds, per operand tag, the lower and upper edge of the floor band of C
     for each region (block) of the entry."""
     units = units_from_entry(entry)
@@ -1021,7 +1030,11 @@ def main() -> int:
         "--floors", type=Path, nargs="+", help="per job, the floors.json of compile_case.py --floors-from (required)"
     )
     ap.add_argument("--retained-collect", type=Path, help=f"{RETAINED_COLLECT}, read by --power and --self-test")
-    ap.add_argument("--readout-errors", type=Path, help="JSON list: readout error of the bit-4 qubit per replica")
+    ap.add_argument(
+        "--readout-errors",
+        type=Path,
+        help="JSON: readout error of the bit-4 qubit per replica, a list or a mapping keyed by operand tag",
+    )
     args = ap.parse_args()
     retained = json.loads(args.retained_collect.read_text()) if args.retained_collect else None
     if args.self_test:
