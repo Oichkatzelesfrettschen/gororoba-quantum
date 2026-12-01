@@ -229,7 +229,7 @@ def block_item(job: tuple[str, int, str]) -> dict[str, Any]:
         "table_equals_prediction": bool(np.array_equal(table, predicted_table(block, t))),
         "a5_table_from_product": bool(np.array_equal(table_at(block, Fraction(1)), a5_table)),
         "top_degenerate": top_degenerate(a5_table, block) or top_degenerate(table, block),
-        "gram_spectrum": gram_integers(block, a5_table),
+        "gram_spectrum": gram_integers(block, a5_table) if kind(block) == "input0" else None,
     }
     # F6: the B_t table with the A_5 top vector as the T input.
     reused = circuit_law(block, table, pft.top_vector(pft.block_matrix(block, a5_table)))
