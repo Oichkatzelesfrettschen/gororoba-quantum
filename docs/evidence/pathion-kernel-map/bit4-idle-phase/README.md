@@ -279,9 +279,12 @@ phase roots. `extend.json` holds the scans.
 
 | Unit | M0 | M1 | M2 | M3 |
 |---|---|---|---|---|
-| ckmap_e1pe26 | 2 of 8, 0.167 | 7 of 8, 0.042 | 6 of 8, 0.075 | 8 of 8, 0.031 |
-| ckmap_e1pie26 | 3 of 8, 0.159 | 6 of 8, 0.057 | 8 of 8, 0.080 | 7 of 8, 0.050 |
-| ckmap_e1mie26 | 2 of 8, 0.146 | 7 of 8, 0.039 | 7 of 8, 0.064 | 7 of 8, 0.024 |
+| ckmap_e1pe26 | 0 of 8, 0.167 | 7 of 8, 0.042 | 6 of 8, 0.075 | 8 of 8, 0.031 |
+| ckmap_e1pie26 | 0 of 8, 0.159 | 6 of 8, 0.057 | 8 of 8, 0.080 | 7 of 8, 0.050 |
+| ckmap_e1mie26 | 0 of 8, 0.146 | 7 of 8, 0.039 | 7 of 8, 0.064 | 7 of 8, 0.024 |
+
+M0 predicts a G16 of exactly zero, so it agrees in sign nowhere. A G16 below 1e-9 counts as no predicted sign
+(`SIGN_ZERO`); before that rule, Walsh roundoff of about 1e-16 gave M0 two or three chance agreements per unit.
 
 Convergence of the selected fits (the best start of each region and model; `convergence` of each model in `oos.json`, counts in
 `summary.convergence`): all 32 ended on a tolerance (least_squares status 2, success) after at most 36 evaluations (M1), 47 (M2), 33 (M2 at

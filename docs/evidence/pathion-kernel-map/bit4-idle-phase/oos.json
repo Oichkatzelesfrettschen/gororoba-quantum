@@ -4338,7 +4338,7 @@
     "M0": {
      "mean_abs_error": "0.146063",
      "of": 8,
-     "sign_agree": 2
+     "sign_agree": 0
     },
     "M1": {
      "mean_abs_error": "0.039180",
@@ -4360,7 +4360,7 @@
     "M0": {
      "mean_abs_error": "0.167318",
      "of": 8,
-     "sign_agree": 2
+     "sign_agree": 0
     },
     "M1": {
      "mean_abs_error": "0.042051",
@@ -4404,7 +4404,7 @@
     "M0": {
      "mean_abs_error": "0.159387",
      "of": 8,
-     "sign_agree": 3
+     "sign_agree": 0
     },
     "M1": {
      "mean_abs_error": "0.056806",
