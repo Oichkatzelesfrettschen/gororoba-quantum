@@ -4104,6 +4104,20 @@
       "question": "On Garnet, does the null-subtracted coset-block reading of the complex kernel map read the complex nullities 16, 12 and 4 within the preregistered tolerance?"
     },
     {
+      "id": "iqm-garnet-mock-a5-complex-kernel-replicate-3800",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-11-30T211951Z-garnet_mock-a5-complex-kernel-garnet-replicate-kernel",
+      "family": "A_5 complex kernel map, coset blocks on Garnet",
+      "question": "Does the garnet:mock station accept the 3,800-shot replication of the A_5 complex-kernel case and what runtime does it estimate?"
+    },
+    {
+      "id": "iqm-garnet-a5-complex-kernel-replicate",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-11-30T212019Z-garnet-a5-complex-kernel-garnet-replicate-kernel",
+      "family": "A_5 complex kernel map, coset blocks on Garnet",
+      "question": "On a later Garnet calibration set (3dc26f68) and the same star, does the null-subtracted coset-block reading still read the complex nullities 16, 12 and 4 within the preregistered tolerance, and does the s124 displacement above 4 recur?"
+    },
+    {
       "id": "qi-pathion-null-phase-scan-qx-2026-11-21t1650-batch-00",
       "provider": "quantum_inspire",
       "run": "results/quantum_inspire/runs/2026-11-21T1650Z-pathion_null_phase_scan_qx-batch-00",
