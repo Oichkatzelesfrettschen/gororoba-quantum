@@ -234,7 +234,12 @@ a W8 point ([review](../../archive/reviews/a5-outside-transition-report/README.m
 | Result | Row | Evidence |
 |---|---|---|
 | The map that the change of slice induces on the 17 generators of Iso -> N- and Iso -> N+, over Q(i), by the construction of A5-598 (induced by its prose deduction, not machine-checked): the transported weight-slice ideal reduces to the header ideal at 32009, 32029 and 32057 on both cells, with the header files read in their own generator conventions (iso-np at 32009 and 32029, iso-nm at 32057, related by the sign vector c of the canonical headers, c_j = -1 for the one-based labels j = 6 to 15); the other root of -1 and the other convention fail on all six cells; G at N+ is a signed image of G at N-, so the N+ checks add no ideal-level test | A5-727, certified | [iso-induced-slice-map](../../evidence/a5-exceptional-fibers/working/runs/iso-induced-slice-map/README.md) |
-| The W8 -> N- cell of A5-713 with the `modulo` colon in place of `quotient`, alone on the compute workstation: the saturated basis recurs (1,524 generators, 5 led by u, 20,629 s), and the colon iteration does not finish in the remaining 6.3 h of the 12 h limit, as with `quotient`; a resume from the saved basis ends the first colon round in 7.6 h (1,522 generators, the colon strictly larger) and does not end the second inside its 12 h limit; the fiber of the round-1 basis is exactly K (144 quadrics, dim 6, mult 50), so the route shows K ⊆ L, while L ⊆ K rests on A5-475 and A5-066 | A5-728, stalled | [w8-modulo-colon](../../evidence/a5-weight-slice-unit-cells/w8-modulo-colon/README.md) |
+
+## Results of 2026-12-01
+
+| Result | Row | Evidence |
+|---|---|---|
+| The W8 -> N- cell of A5-713 with the `modulo` colon in place of `quotient`, alone on the compute workstation: the saturated basis recurs (1,524 generators, 5 led by u, 20,629 s), and the colon iteration does not finish in the remaining 6.3 h of the 12 h limit, as with `quotient`; a resume from the saved basis ends the first colon round in 7.6 h (1,522 generators, the colon strictly larger) and does not end the second inside its 12 h limit; the fiber image of the round-1 basis is exactly K (144 quadrics, dim 6, mult 50), that of the saturated basis 136 of K's 144 dimensions in degree 2 (post hoc), and equality with L rests on A5-475 and A5-066 | A5-728, stalled | [w8-modulo-colon](../../evidence/a5-weight-slice-unit-cells/w8-modulo-colon/README.md) |
 
 ## Next computations
 

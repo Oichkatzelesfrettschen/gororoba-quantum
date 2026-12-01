@@ -26,8 +26,8 @@ resident set of 1,129,248 KB.
 - U3 is not reached.
 
 The saturated basis `w8-nm-p32009-r10754.v4m.hs.ssi` (55,343,989 bytes, sha256
-`1148de98ba2ee68b65bad8be61fac76b201e1d1e0386bc8b1c9dc578ff58da8f`) stays on the compute workstation and is not
-retained here; it is attributable to this cell alone, unlike the shared file of A5-713.
+`1148de98ba2ee68b65bad8be61fac76b201e1d1e0386bc8b1c9dc578ff58da8f`) is kept on the compute workstation under
+`~/archive/gororoba-quantum/a5-w8-modulo-colon-bases/` and is not retained here; it is attributable to this cell alone, unlike the shared file of A5-713.
 
 ## Resume
 
@@ -55,17 +55,17 @@ likely cut off inside its first round; this is an inference across two processes
 per-round line. One round costs about 7.6 h on this host, and the record does not show how many rounds remain:
 a shrink of 2 generators per round bounds nothing, because the loop ends when a round adds no new element, not when the
 basis reaches a size. The round-1 basis `w8-nm-p32009-r10754.v4m-resume.colon-1.ssi` (55,334,061 bytes, sha256
-`0fa9cf26f4e4ed1efe9757a01cd1605ebf26d145268617c615337d96dbab538e`) stays on the compute workstation beside the
-saturated basis; a further resume would start from it.
+`0fa9cf26f4e4ed1efe9757a01cd1605ebf26d145268617c615337d96dbab538e`) is kept beside the saturated basis; a further resume would start from it.
 
 The direct Rees route with the modulo colon therefore does not finish the colon iteration in two 12 h runs of one
-process here (about 17.7 h of distinct work after the saturation, since the resume repeats the first run's colon time),
+process here (the resume restarts the colon from the saved basis, so the distinct colon work is the resume's 43,180 s, about
+12.0 h),
 and the fiber cone stays decided by A5-066, A5-475, A5-608 and A5-609.
 
 ## Fiber of the partial colons
 
-The red-team review evaluated the fiber stage on the two saved bases, and the session reproduced it on the compute
-workstation. Each script is the resume script with its colon loop removed and its read pointed at a link to one saved
+The red-team review evaluated the fiber stage on the two saved bases after both runs, and the computation was
+reproduced on the compute workstation; no prediction preceded it, so it is post hoc. Each script is the resume script with its colon loop removed and its read pointed at a link to one saved
 basis (`w8-nm-p32009-r10754.v4m-fiber-hs.sing` reads the saturated basis, `-fiber-colon-1.sing` the round-1 basis);
 each finishes in about 150 s.
 
@@ -74,17 +74,23 @@ each finishes in about 150 s.
 | saturated (1,524) | 136, 6, 50 | 0 | 28 |
 | round 1 (1,522) | 144, 6, 50 | 0 | 0 |
 
-Every generator has degree 2. The fiber map is a ring map, so it carries an ideal between H and its saturation
-H : u^infinity to an ideal inside the fiber ideal L of the saturation: fib(HS) ⊆ fib(C1) ⊆ L. The round-1 basis thus
-shows K ⊆ L on this route, where the saturated basis reaches only part of K. The reverse inclusion L ⊆ K needs the
-complete saturation, which neither run reaches; with L = K from A5-475 and A5-066, the round-1 fiber already equals L.
+Every generator has degree 2. `K_outside_fiber` counts elements of the reduced standard basis of K (193 elements, 49
+of them above degree 2), not quadrics: the fiber image of the saturated basis spans 136 of the 144 dimensions of K in
+degree 2, and 24 of K's 144 minimal quadrics lie outside it (a rerun of the fiber stage on the saturated basis with
+`size(reduce(minbase(KQ), sLD))` printed; post hoc). K is the quadric relation ideal the script computes before the
+saturation. The fiber map is a ring map, so it carries an ideal between H and its saturation H : u^infinity into the
+fiber ideal L of the saturation: fib(HS) ⊆ fib(C1) ⊆ L. One colon round therefore lifts the fiber image from a proper
+part of K to all of K and to nothing outside it. Equality with L needs the complete saturation, which neither run
+reaches; L = K rests on A5-475 and A5-066.
 
 Hypothesis, not tested: the round-1 basis is already saturated with respect to u, and round 2 was the closing check
 (falsifier: a nonzero `reduce(QU, C1)` for the colon of the round-1 basis; cheapest test: one resume from the round-1
 basis that prints the timer after `modulo`). The red-team review also names a single saturation of the homogenized
-ideal, with a new variable ordered before u, as the route that removes the colon loop; `customstd.lib` states that
-`satstd` saturates completely only a homogeneous ideal in `dp` with the variable last, and `H` is not homogeneous
-for the script's weights. That run is not made here.
+ideal, with a new variable ordered before u, as the route that removes the colon loop; The `satstd` help text in Singular 4.4.1's
+`customstd.lib` reads: "The result is a standard basis of a partially saturated ideal wrt. the the variables in J.
+If the I is homogeneous and the ordering dp, the result is completely saturated wrt. to the last variable". The cell's
+ring has a `wp` ordering, and 6 of the 280 generators of H are homogeneous for its weights (printed by a rerun of
+the script stage that builds H). That run is not made here.
 
 `SHA256SUMS` lists the files of this directory.
 
