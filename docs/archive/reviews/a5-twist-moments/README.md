@@ -33,6 +33,8 @@ The Advisor reviewed last.
 
 ## Leads (recorded, not checked here)
 
+Both leads are checked in [the twist-invariant record](../../../evidence/a5-twist-invariants/README.md): each holds.
+
 - A proof sketch that Phi has full rank at every level (agy): Phi splits into J - I and XOR blocks that are the identity
   modulo 2.
 - A single-pair invariant J(e_1, e_2) built from second and fourth moments, zero exactly at B_t among definite twists
