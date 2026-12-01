@@ -103,6 +103,9 @@ PUBS = [
 ]
 DT = 4e-9
 KHZ = 1e3
+# A G16 below this magnitude is numerical zero for sign agreement: M0 predicts exactly zero, and the Walsh
+# arithmetic leaves roundoff of about 1e-16.
+SIGN_ZERO = 1e-9
 NODES = 121
 BIT4 = 4
 DDS = ("none", "all")
@@ -411,22 +414,44 @@ def wires_law(plus: bool, dd: str, mech: tuple[Any, ...]) -> np.ndarray:
     return run_aer(build_wires(region(0), plus, dd, mech))
 
 
-def wires_task(spec: tuple[str, str, tuple[Any, ...]]) -> dict[str, Any]:
-    label, dd, cfg = spec
+def law_task(item: tuple[bool, str, tuple[Any, ...]]) -> np.ndarray:
+    plus, dd, mech = item
+    return wires_law(plus, dd, mech)
+
+
+def wires_rows(specs: list[tuple[str, str, tuple[Any, ...]]]) -> list[dict[str, Any]]:
+    """One pool item per simulated law: every Gauss-Hermite node and arm of a detuning spec is its own item, and the
+    weighted node sums are reduced here in node order, the order of the former in-item sum."""
+    jobs: list[tuple[bool, str, tuple[Any, ...]]] = []
+    plan: list[tuple[str, str, int, list[float] | None]] = []
+    for label, dd, cfg in specs:
+        start = len(jobs)
+        if cfg[0] == "detw":
+            _, sigma, ws = cfg
+            x, w = gauss_hermite(NODES)
+            d = [math.sqrt(2) * sigma * KHZ * xi for xi in x]
+            jobs += [(True, dd, ("detw", di, ws)) for di in d]
+            jobs += [(False, dd, ("detw", di, ws)) for di in d]
+            plan.append((label, dd, start, [float(wi) for wi in w]))
+        else:
+            jobs += [(True, dd, cfg), (False, dd, cfg)]
+            plan.append((label, dd, start, None))
+    laws = ordered_map(law_task, jobs, min_items=1)
     sign = ideal_sign()
     chars = supported(sign)
-    if cfg[0] == "detw":
-        _, sigma, ws = cfg
-        # the 121 nodes stay a reduction inside this pool item: its weighted sum is order-dependent, and the 1192
-        # items of the two tables already outnumber the workers
-        x, w = gauss_hermite(NODES)
-        d = [math.sqrt(2) * sigma * KHZ * xi for xi in x]
-        pl = sum(wi * wires_law(True, dd, ("detw", di, ws)) for di, wi in zip(d, w, strict=True))
-        mi = sum(wi * wires_law(False, dd, ("detw", di, ws)) for di, wi in zip(d, w, strict=True))
-    else:
-        pl, mi = wires_law(True, dd, cfg), wires_law(False, dd, cfg)
-    lv = lam_vec(pl, mi, sign, chars)
-    return {"label": label, "dd": dd, "lambda": lv, "lambda_0": lv[chars.index(0)], "lambda_16": lv[chars.index(16)]}
+    rows: list[dict[str, Any]] = []
+    for label, dd, s, wts in plan:
+        if wts is None:
+            pl, mi = laws[s], laws[s + 1]
+        else:
+            n = len(wts)
+            pl = sum(wi * laws[s + i] for i, wi in enumerate(wts))
+            mi = sum(wi * laws[s + n + i] for i, wi in enumerate(wts))
+        lv = lam_vec(pl, mi, sign, chars)
+        rows.append(
+            {"label": label, "dd": dd, "lambda": lv, "lambda_0": lv[chars.index(0)], "lambda_16": lv[chars.index(16)]}
+        )
+    return rows
 
 
 def wires_specs(reg: Region) -> list[tuple[str, str, tuple[Any, ...]]]:
@@ -509,8 +534,8 @@ def build_wires_record() -> dict[str, Any]:
             "end_us": dec(reg.end_us(plus), 4),
         }
     hw = hardware_fingerprint(chars)
-    table = ordered_map(wires_task, wires_specs(reg), min_items=1)
-    fits = ordered_map(wires_task, wires_fit_specs(reg), min_items=1)
+    table = wires_rows(wires_specs(reg))
+    fits = wires_rows(wires_fit_specs(reg))
     for row in table:
         if row["label"] == "zero":
             require(abs(row["lambda_16"] - row["lambda_0"]) < 1e-10, f"noiseless G16 reads {row}")
@@ -1535,7 +1560,7 @@ def oos_summary(
                 md = res["M0"][u]["g16"] if name == "M0" else res["models"][name]["units"][u]["g16"]
                 if hw is None or md is None:
                     continue
-                agree += int((hw > 0) == (md > 0) and (hw != 0 and md != 0))
+                agree += int((hw > 0) == (md > 0) and abs(hw) > SIGN_ZERO and abs(md) > SIGN_ZERO)
                 errs.append(abs(hw - md))
             row[name] = {
                 "sign_agree": agree,
@@ -1991,7 +2016,7 @@ def control_global() -> dict[str, Any]:
     old_wires = {(r["label"], r["dd"]): r["g16"] for r in reference_rows("out_wires")["table"]}
     for w in (1, 3, 4):
         for dd in DDS:
-            got = wires_task((f"detw/wire{w}/sigma20.0", dd, ("detw", 20.0, (w,))))
+            got = wires_rows([(f"detw/wire{w}/sigma20.0", dd, ("detw", 20.0, (w,)))])[0]
             ref[f"detw_wire{w}_{dd}"] = abs(
                 got["lambda_16"] - got["lambda_0"] - old_wires[(f"detw/wire{w}/sigma20.0", dd)]
             )
