@@ -180,6 +180,17 @@ def block_item(job: tuple[str, int, str]) -> dict[str, Any]:
     # F6: the B_t table with the A_5 top vector as the T input.
     reused = circuit_law(block, table, pft.top_vector(pft.block_matrix(block, a5_table)))
     out["reused_top_moves_t"] = not equal(reused, a5_laws["T"])
+    # Mechanism found after the first run: on the input-0 coset column 0 (the input e_0 = 1) is orthogonal to the
+    # other columns, so the top vector has component 0 equal to 0 and the column negation S fixes it.
+    matrix = pft.block_matrix(block, a5_table).astype(int)
+    out["column0_orthogonal"] = all(int(matrix[:, 0] @ matrix[:, n]) == 0 for n in range(1, 4))
+    top = pft.top_vector(pft.block_matrix(block, a5_table))
+    out["top_component0_zero"] = bool(abs(top[0]) < pft.ZERO)
+    flipped = top.copy()
+    flipped[0] = -flipped[0]
+    out["column_negation_moves_c"] = not equal(
+        circuit_law(block, np.ones((4, 4)), flipped), circuit_law(block, np.ones((4, 4)), top)
+    )
     return out
 
 
@@ -221,12 +232,13 @@ def validate(result: dict[str, Any]) -> None:
         require(row["a5_table_from_product"], f"F5: A_5 table of {where} differs from the product")
         require(row["table_equals_prediction"], f"F5: B_t table of {where}")
         require(not row["top_degenerate"], f"caveat: degenerate top eigenvalue at {where}")
-        negative = Fraction(row["t"]) < 0
-        if not negative or row["kind"] in ("generic", "term"):
-            require(row["moved_arms"] == [], f"F1/F2: {where} moves {row['moved_arms']}")
-        else:
-            require(row["moved_arms"] == ["C"], f"F3: {where} moves {row['moved_arms']}")
-            require(row["reused_top_moves_t"], f"F6: reused top does not move T at {where}")
+        # F1 and F2 held. F3 and F6 failed (predictions.md, "Outcome"): no arm moves on the input-0 coset either,
+        # because its top vector has component 0 equal to 0, which the column negation leaves.
+        require(row["moved_arms"] == [], f"F1 to F3: {where} moves {row['moved_arms']}")
+        require(not row["reused_top_moves_t"], f"F6 outcome: the reused top moves T at {where}")
+        require(row["column_negation_moves_c"] == (not row["top_component0_zero"]), f"C detector at {where}")
+        if row["kind"] == "input0":
+            require(row["column0_orthogonal"] and row["top_component0_zero"], f"mechanism at {where}")
     require(sorted(kinds.values()).count("input0") == 2 and sorted(kinds.values()).count("term") == 2, "coset kinds")
     for tag in RETAINED_BLOCKS:
         require(kinds.get(tag) == "generic", f"F4: {tag} is not generic")
@@ -256,12 +268,13 @@ def self_test() -> None:
         "input-0 table keeps column 0 against a global sign",
     )
     a5_laws, laws = arm_laws(zero, pft.sign_table(zero)), arm_laws(zero, table)
-    control(equal(a5_laws["T"], laws["T"]), equal(a5_laws["C"], laws["C"]), "T kept and C moved on the input-0 coset")
-    generic = pft.FourBlock("B12", pft.OPERANDS["B12"], 2)
+    top = pft.top_vector(pft.block_matrix(zero, pft.sign_table(zero)))
+    moved = top.copy()
+    moved[1] = -moved[1]
     control(
-        equal(arm_laws(generic, table_at(generic, t))["C"], arm_laws(generic, pft.sign_table(generic))["C"]),
-        equal(laws["C"], a5_laws["C"]),
-        "C kept on a generic coset against the input-0 coset",
+        equal(a5_laws["C"], laws["C"]),
+        equal(circuit_law(zero, np.ones((4, 4)), moved), a5_laws["C"]),
+        "C kept on the input-0 coset against a negated nonzero component of its input",
     )
     result = build_result()
     validate(result)

@@ -39,3 +39,20 @@ Three kinds of coset, since no term a_k is 0:
 
 Caveat written before the run: a block whose top Gram eigenvalue is degenerate has a basis-dependent top vector, so its
 T, F, C and N inputs come from the eigensolver's basis; such blocks, if any, are recorded as outcomes, not predictions.
+
+## Outcome of the first run (2026-11-30, PST)
+
+F1, F2, F4 and F5 held. F3 and F6 failed.
+
+- **No arm moves anywhere.** No arm of any of the 16 blocks moves at any t of the grid, the input-0 cosets B12 c0 and
+  C8 c0 included.
+- **The mechanism, found after the run.** On the input-0 coset, column 0 of B (the input e_0 = 1, whose products are
+  the four terms themselves) is orthogonal to the other three columns, and its squared norm is 4. The Gram spectrum is
+  (0, 4, 4, 8), so e_0 is an eigenvector of B^T B at 4, below the top eigenvalue 8. The top vector therefore has
+  component 0 equal to 0, and the column negation S fixes it. The cocycle-free arm C then keeps its input, and the A_5
+  top vector serves the B_t table as well (F6).
+- **What the record checks for this mechanism.** The column-0 orthogonality and the zero top component are checked on
+  both input-0 cosets. On every block, the C arm moves under a negated component 0 exactly when that component is
+  nonzero.
+- **Answer to red-team item 9.** Arm C would move only where the top vector has weight on e_0, and no block of these
+  two operands has that weight.
