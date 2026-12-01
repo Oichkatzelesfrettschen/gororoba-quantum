@@ -1,0 +1,16 @@
+# Predictions for w8_nm_real_limits.py (MATH-309)
+
+Written before the recorded run. The arcs are new controls built in this session from the W8 germ on the weight slice;
+they are not the two controls of the earlier outside replay, whose coordinates are not in the tree. An exploratory run
+on the compute workstation (2026-12-01, Singular 4.4.1, scratch scripts not retained) chose them and gave the values
+below, so the recorded run is a replay of that exploration, with the rejecting controls added.
+
+| Arc | J_W8 on the arc | Iso residual s8 | rank C at 0, at r = 3/7 | ten-Pfaffian order | nonzero 12 x 12 principal minors |
+|---|---|---|---|---|---|
+| a | 0, 0, 0 | 11 r | 6, 10 | 2 | 0 |
+| b | 0, 0, 0 | 5 r^3 | 6, 10 | 4 | 0 |
+| b-flip | the quadric nonzero | 5 r^3 | 6, 12 | (not predicted) | at least 1 |
+| iso | 0, 0, 0 | 0 (all four Iso generators) | 6, 10 | (not predicted) | 0 |
+
+Falsifiers: any cell of rows a and b that differs; b-flip staying in V(J_W8) with rank 10; the Iso control leaving
+the Iso germ. `verdicts()` in the producer encodes exactly these checks.
