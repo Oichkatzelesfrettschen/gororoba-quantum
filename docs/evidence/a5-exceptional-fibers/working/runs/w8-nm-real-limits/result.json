@@ -191,7 +191,7 @@
   "inputs": {
     "c_source": "docs/evidence/a5-exceptional-fibers/working/runs/w8-induced-slice-map/map-wm-qi.sing",
     "c_source_sha256": "412e8deeb4932a7244fa5873ac78d2a705241fdfc0b9cff48096a8ffbc7ab388",
-    "producer_sha256": "901f5bf12cf56e76fa18c6359a665d57fb273300302559e2917ffd2e111fc25e",
+    "producer_sha256": "ea816c2da3a1f8e282d321d0eda9a1d67131668fe8eb02c2093e69fa67c3a3fc",
     "relations_log_sha256": "fb8652b36db7bc6a15942bbbffa2faea12be7755db781339bbe76a826c6ff167",
     "selection_log_sha256": "7933e5c54add0a65faa8e21a9cf3cd63911032ba6218389ca6854e0dd3d87263"
   },
@@ -202,6 +202,18 @@
       "order_all": 2,
       "order_selected": 2,
       "perturbed": false,
+      "primes": [
+        [
+          20,
+          9,
+          0
+        ],
+        [
+          30,
+          4,
+          27
+        ]
+      ],
       "relations": 144,
       "relations_nonzero_at_limit": 0
     },
@@ -211,6 +223,18 @@
       "order_all": 4,
       "order_selected": 4,
       "perturbed": false,
+      "primes": [
+        [
+          20,
+          9,
+          0
+        ],
+        [
+          30,
+          4,
+          0
+        ]
+      ],
       "relations": 144,
       "relations_nonzero_at_limit": 0
     },
@@ -220,6 +244,18 @@
       "order_all": 4,
       "order_selected": 4,
       "perturbed": false,
+      "primes": [
+        [
+          20,
+          9,
+          5
+        ],
+        [
+          30,
+          4,
+          12
+        ]
+      ],
       "relations": 144,
       "relations_nonzero_at_limit": 8
     },
@@ -229,6 +265,18 @@
       "order_all": 2,
       "order_selected": 2,
       "perturbed": true,
+      "primes": [
+        [
+          20,
+          9,
+          1
+        ],
+        [
+          30,
+          4,
+          56
+        ]
+      ],
       "relations": 144,
       "relations_nonzero_at_limit": 19
     }
