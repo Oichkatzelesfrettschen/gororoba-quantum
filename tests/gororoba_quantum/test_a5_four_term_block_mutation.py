@@ -37,7 +37,10 @@ def test_block_item_of_a_retained_block() -> None:
     expect((row["kind"], row["moved_arms"], row["table_equals_prediction"]), ("generic", [], True))
 
 
-@pytest.mark.parametrize(("index", "key", "value"), [(0, "moved_arms", ["C"]), (0, "table_equals_prediction", False)])
+@pytest.mark.parametrize(
+    ("index", "key", "value"),
+    [(0, "moved_arms", ["C"]), (0, "table_equals_prediction", False), (0, "gram_spectrum", [0, 4, 4, 4])],
+)
 def test_validate_rejects_a_tampered_record(index: int, key: str, value: object) -> None:
     result = json.loads((ROOT / "docs" / "evidence" / "a5-four-term-block-mutation" / "result.json").read_text())
     record.validate(result)

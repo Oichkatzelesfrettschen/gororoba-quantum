@@ -13,7 +13,8 @@ parallel-coset records out, to the four-term blocks of
 ## Findings-ledger row
 
 - A5-737: under the B_t design every arm law of the 16 four-term blocks of B12 and C8 equals its A_5 law at every t of
-  the grid. The 15 retained members are included.
+  the grid, the 15 retained members included. On the input-0 coset of every pure two-flat operand of A_5, no arm moves at
+  t < 0.
 
 ## What the record establishes
 
@@ -28,29 +29,40 @@ probabilities of the block circuits, compared bin by bin at 1e-9.
     their sign at t < 0.
 - **F1 to F3, the arm laws.** No arm of any block moves at any t of the grid (t in {1/3, 1/2, 2, 3, -1/2, -1, -3}).
   - At t > 0 the tables equal A_5's. On generic cosets at t < 0 they differ by a global sign.
-  - On term cosets at t < 0, row 0 is negated, which keeps each bin's modulus and the Gram matrix.
-  - On input-0 cosets at t < 0, column 0 is negated (B' = B S). Each arm input transforms by S, so B' S psi = B psi.
+  - On term cosets at t < 0 the matrix is -S_r B, with row 0 restored, which keeps each bin's modulus and the Gram
+    matrix.
+  - On input-0 cosets at t < 0 the matrix is B' = -B S, with column 0 restored. Its Gram matrix is S G S with
+    G = B^T B.
   - The prediction that the cocycle-free arm C moves there failed.
-- **Why C does not move.** On an input-0 coset, column 0 of B is the image of e_0 = 1, the four terms themselves. It is
-  orthogonal to the other three columns, and the Gram spectrum is (0, 4, 4, 8). So e_0 is an eigenvector of B^T B at 4,
-  and the top vector, at 8, has component 0 equal to 0. The negation S fixes the top vector, so C keeps its input.
-  - The record checks this orthogonality and the zero component on both input-0 cosets. B12 c3 and C8 c3 share both
-    properties.
-  - On every block, C moves under a negated component 0 exactly when that component is nonzero; this holds on 12
-    blocks. Arm C detects a column-0 negation wherever the top vector has weight on e_0, and no input-0 block of these
-    two operands has such weight.
-- **F6 (failed, recorded).** Reusing the A_5 top vector as the T input of the B_t design moves nothing, for the same
-  reason.
+- **Why nothing moves on the input-0 coset, for every pure two-flat operand.** Column 0 of B is the image of e_0 = 1,
+  the four terms with sign +1. Column n carries the signs of e_(a_k) e_x for the input x = x_n of V0, and x pairs each
+  term a_k with the term a_k XOR x. Right multiplication by a pure unit is skew, so
+  sign(e_a e_x) = -sign(e_(a XOR x) e_x), and the four entries of column n that meet column 0 cancel in pairs. Column 0
+  is therefore orthogonal to the other columns, G = diag(4, G_3), and S G S = G. The design's arm inputs come from the
+  same Gram matrix, and B' S psi = -B psi in every selector block, so every arm keeps its law.
+  - This holds whether or not the top vector has weight on e_0.
+  - On B12 c0 and C8 c0 the integer spectrum is (0, 4, 4, 8), so the top vector at 8 has component 0 equal to 0.
+  - **Census.** The record checks the statement on every pure two-flat operand of A_5 (1085 operands), on its input-0
+    coset at t = -1. Column 0 is orthogonal on all 1085, S G S = G on all 1085, and no arm moves on any. The table
+    depends on t only through sign(t) (F5), so t = -1 stands for every t < 0.
+  - Red-team item 9 expected arm C to move on an input-0 coset. It does not, for any pure two-flat operand.
+- **Slot-0 detector.** On every block, C moves under a negated selector-slot-0 component of its input exactly when that
+  component is nonzero, which holds on 12 of the 16 blocks. So arm C detects a negation of slot 0 wherever the input has
+  weight there. Slot 0 is e_0 only on the input-0 coset. B12 c3 and C8 c3 also have a column 0 orthogonal to the others
+  and a zero slot-0 component; the record requires this.
+- **F6 (failed, recorded).** Reusing the A_5 top vector as the T input of the B_t design moves nothing, since that
+  vector is the B_t design's own top vector.
 - **F4.** The 15 `ftb_*` members of results/live/2026-11-07T042521.359670Z (ibm_fez) and 2026-11-07T042346.084449Z
-  (ibm_kingston) reproduce their recorded ideals at 1e-12. Their blocks B12 c2 and C8 c5 are generic, so the
-  hardware rows A5-192 read the same laws under every B_t of the grid.
+  (ibm_kingston) reproduce their recorded ideals at 1e-12, and their blocks B12 c2 and C8 c5 are generic. The ideal laws
+  behind hardware row A5-199 (the IBM four-term blocks) are therefore the laws of every B_t of the grid. A5-199 itself,
+  a comparison of counts, is unchanged.
 
 ## Scope
 
-- The statement covers the two operands of `pft.OPERANDS` and the seven grid values. The input-0 mechanism is a fact
-  about these blocks' Gram matrices; a two-flat operand whose input-0 top vector has weight on e_0 would move C at
-  t < 0.
-- The record compares ideal laws only, as the SELECT record does; hardware counts are not re-read.
+- The grid statement covers the two operands of `pft.OPERANDS` and seven values of t. The input-0 statement covers
+  every pure two-flat operand of A_5 at t < 0.
+- The record compares ideal laws. Neither the hardware counts nor the compiled `isa.qpy` regions of the 15 `ftb_*`
+  members are re-read; the SELECT record's compiled check (P10) left those members out.
 
 ## Reproduce
 
@@ -58,8 +70,9 @@ On a compute host (not the build host), from the repository root:
 
 ```sh
 GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 "$PYTHON" -B -W error scripts/a5_four_term_block_mutation.py --check docs/evidence/a5-four-term-block-mutation/result.json
-"$PYTHON" -B -W error scripts/a5_four_term_block_mutation.py --self-test
-"$PYTHON" -B -W error -O scripts/a5_four_term_block_mutation.py --self-test
+GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 "$PYTHON" -B -W error scripts/a5_four_term_block_mutation.py --self-test
+GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 "$PYTHON" -B -W error -O scripts/a5_four_term_block_mutation.py --self-test
 ```
 
-The run took 22 s of wall time (85 to 128 CPU s) at 190 MB resident on the compute workstation.
+The run after review took 26 s of wall time (262 CPU s, the census most of it) at 190 MB resident on the compute
+workstation.

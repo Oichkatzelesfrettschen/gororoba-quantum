@@ -56,3 +56,12 @@ F1, F2, F4 and F5 held. F3 and F6 failed.
   nonzero.
 - **Answer to red-team item 9.** Arm C would move only where the top vector has weight on e_0, and no block of these
   two operands has that weight.
+
+## After review (2026-11-30, PST)
+
+The agy red team found the general reason for the failure of F3, and the record now checks it.
+- **The general reason.** The column-0 orthogonality follows from the skew-symmetry of right multiplication for every
+  pure two-flat operand, so S G S = G and no arm moves on any input-0 coset.
+- **The census.** The record checks this on all 1085 pure two-flat operands of A_5 at t = -1.
+- **The caveat.** The caveat above promised recorded outcomes for degenerate tops. The grid blocks have none, and the
+  record requires that; the census compares laws without that requirement, since S G S = G holds exactly.
