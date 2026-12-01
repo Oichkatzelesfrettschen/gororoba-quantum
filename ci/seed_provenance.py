@@ -13,7 +13,7 @@ integer literal in a seed position:
   (``default_rng``, ``seed``, ``Random``, ``RandomState``, ``SeedSequence``,
   ``PCG64``, ``MT19937``, ``Philox``, ``SFC64``);
 - the ``default`` of an argparse option whose flag carries ``seed``;
-- each value of a seeds-named ``range(...)`` with constant arguments.
+- each value of a seeds-named ``range(...)`` with integer literal arguments.
 
 Each literal is keyed by (file, seed name, value). ci/reproduction_seeds.json
 lists the keys that reproduce retained records, approved plans and known
