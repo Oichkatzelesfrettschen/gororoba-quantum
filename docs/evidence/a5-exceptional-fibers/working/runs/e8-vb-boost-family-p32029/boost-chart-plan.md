@@ -1,0 +1,39 @@
+# E8-bar -> VB along the boost: plan and chart probe
+
+Written before `boost_chart_probe.py` exists or runs (owner, 2026-12-01: "Plan + one probe", report before any long
+job). Two questions stay open after A5-600 (twelve sampled w, one normal form modulo 32029; the function-field run
+stopped at 4 h) and A5-602/A5-607 (the E8-bar pair is not stable under the boost derivation):
+
+- **Constancy along the orbit:** is the slice fiber cone of E8-bar -> VB the same at every boosted basepoint g_w z0?
+- **Ambient exclusion with the boost live:** do extra limits appear when the boost varies with the approach (the
+  owner's framing: "boost variable kept live until after graph closure")?
+
+## Probe (this change)
+
+`boost_chart_probe.py` truncates the generic script of `boost_family.py` (the boosted point over F_32029(w), the
+retained pivot) after the pivot Pfaffian and prints its value at the slice origin, a rational function P(w); it then
+factors numerator and denominator over F_32029. A root of the numerator is a value of w where the retained chart of
+A5-600 fails; a fiber question at such a value needs another pivot.
+
+Predictions:
+
+- B1: P(w) is a nonzero, non-constant rational function; its denominator is a power of w (the boost has 1/(2w)).
+- B2: none of the twelve sampled values of A5-600 is a root of the numerator (each log reads
+  `pivot_pfaffian_at_origin_nonzero 1`), and P(1) equals the pivot value of the retained script at w = 1.
+- B3 (hypothesis from the retained logs): the frame scalars of A5-600 agree at w and -w (3 and -3) and at 1 and
+  9115 (a root of -1); if P carries the same symmetry, P(w) is a function of w^2, or of w^4.
+- The root set itself is unknown before the run.
+
+Falsifiers: P identically zero or constant; a sampled value among the roots; P(1) different from the retained value.
+
+## Plan after the probe (not run here)
+
+| Step | Claim it decides | Cost from retained timings | Falsifier |
+|---|---|---|---|
+| A. Exceptional values | the chart of A5-600 at the roots of P | the probe, seconds | none needed |
+| B. Second pivot at the roots | the fiber cone at an exceptional w, on a pivot nonzero there, calibrated at w = 1 against 21 quadrics, dimension 4, multiplicity 7, primes of degree 3 and 4 | 11 s a point (A5-600) | a calibration that misses the retained invariants |
+| C. Interpolation in w | constancy of the degree-2 relations for general w, from point runs at enough values to bound the degree in w of each normal-form coefficient (status note T2) | 11 s a point times the degree bound | a coefficient whose interpolant fails at a fresh point |
+| D. Boost as a ninth slice coordinate | ambient exclusion with the boost live: the fiber cone of the pair on a slice that contains the boost direction, at w = 1 | like A5-597, about 6 to 10 min at 1.4 GB | a transversality determinant of zero, or a fiber cone that differs from K2 in a way the boost can explain |
+| E. Controls | W8, Iso, X+, X- through the same pipeline, which A5-603 shows constant along the boost | as each step | a control that varies |
+
+Step D needs the owner's confirmation that it is the question meant by "boost live".
