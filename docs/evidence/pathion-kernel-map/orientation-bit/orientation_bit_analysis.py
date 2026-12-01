@@ -5,8 +5,10 @@ The case is written in docs/design/pathion-kernel-map-orientation-bit.md.
 The case asks whether the paired character gap lambda_16 - lambda_0 of the ibm_fez kernel map follows the orientation
 qubit. For one operand it reads four units of group pathion_kernel_map_orientation over replicas (chip
 regions): ctrl (orientation on bit 4), move (orientation on bit 1), xtwin (ctrl with one X on data qubit 4 before
-readout) and swap (ctrl with data wires 1 and 4 exchanged, so that bit 4 sits on the physical qubit that carries bit 1
-in the other units). Per replica, with lambda_a = c^_obs,a / c^_ideal,a on the Walsh support of the ideal contrast
+readout) and swap (ctrl with data wires 1 and 4 exchanged, intended to put bit 4 on the physical qubit that carries
+bit 1 in the other units; on the pinned merged ibm_kingston compile the router returned bit 4 to the control's measured
+qubit in 11 of 11 regions, readout_qubits.py of orientation-bit-merged-kingston). Per replica, with
+lambda_a = c^_obs,a / c^_ideal,a on the Walsh support of the ideal contrast
 (nhat_spectral.coefficients, nhat_spectral.unit_spectrum; this module reuses both):
 
     ctrl   G16  = lambda_16 - lambda_0
@@ -61,10 +63,11 @@ signed visibility V_hat (nhat_bias.estimate, the quantity behind the retained 0.
 DEAD_VISIBILITY. When more than one third of the regions are dead the analysis runs a second time over the live regions
 and a verdict counts only when both runs read it; fewer than MIN_LIVE live regions leave every verdict unresolved.
 
-Exploratory output (outside the family, the power calculation and the verdict). With --readout-errors, one calibration
-readout error of the bit-4 physical qubit per replica, the analysis reports the correlation of the replica's control
-gap G16 with it. A per-qubit readout flip predicts negative gaps at both nullities, so the nullity-12 positive sign is
-the sign that readout cannot produce.
+Exploratory output (outside the family, the power calculation and the verdict). With --readout-errors, the calibration
+readout error of the bit-4 physical qubit per replica (one list per operand tag, since routing can place each operand's
+bit 4 on its own qubit; a single list only when the operands share it), the analysis reports the correlation of the
+replica's control gap G16 with it. A per-qubit readout flip predicts negative gaps at both nullities, so the
+nullity-12 positive sign is the sign that readout cannot produce.
 
 Modes:
     "$PYTHON" orientation_bit_analysis.py --self-test        decision rule on injected effects, with controls
@@ -410,9 +413,18 @@ def readout_correlation(
     on its own qubit, so a mapping keyed by operand tag gives each operand its own list; a single list serves every
     operand and is right only when the operands share that qubit."""
     out: dict[str, Any] = {"status": "exploratory, outside the family and the verdict", "operands": {}}
+    if isinstance(readout_errors, dict):
+        unknown = sorted(set(readout_errors) - {tag(operand) for operand in pko.OPERANDS})
+        if unknown:
+            raise KeyError(f"readout errors name unknown operands {unknown}")
     for operand in pko.OPERANDS:
         gap = replica_statistics(units, operand)["ctrl_g16"]
-        errors = readout_errors[tag(operand)] if isinstance(readout_errors, dict) else readout_errors
+        if isinstance(readout_errors, dict):
+            if tag(operand) not in readout_errors:
+                raise KeyError(f"readout errors name no list for operand {tag(operand)}")
+            errors = readout_errors[tag(operand)]
+        else:
+            errors = readout_errors
         if len(errors) != len(gap):
             raise ValueError(f"{len(errors)} readout errors for {len(gap)} replicas")
         pearson = stats.pearsonr(gap, errors)

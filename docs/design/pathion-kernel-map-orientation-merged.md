@@ -222,8 +222,10 @@ between the two analyses. The retained fez bands were [0, +0.054] and [-0.014, +
   e1 + e26 and -0.016 (p 0.96) at e1 + e18, over 11 regions. Correction of 2026-12-01: the first analysis took one list of
   readout errors, read from the bit-4 qubit of the e1 + e26 control, for both operands, and routing puts bit 4 of e1 + e18
   on another qubit in 11 of 11 regions, so its earlier -0.16 correlated the wrong qubit (found by the agy red team of
-  docs/archive/reviews/a5-242-redesign/). `readout_errors.json` now holds one list per operand.
-- The swap control does not move the measurement: in `isa.qpy` each swap member measures data bit 4 on the same physical
+  docs/archive/reviews/a5-242-redesign/). `readout_errors.json` now holds one list per operand, written by
+  `orientation-bit-merged-kingston/readout_qubits.py`.
+- Compile property, read from `isa.qpy` by `orientation-bit-merged-kingston/readout_qubits.py`, not a measurement: the swap
+  control does not move the measurement. Each swap member measures data bit 4 on the same physical
   qubit as its control in 11 of 11 regions for both operands, so G16 swap cannot separate the physical qubit from the logical
   bit, and its agreement with G16 ctrl (diff_cs) is a statement about one qubit.
 - The scatter of G16 ctrl over regions is 0.147 (e1 + e26) and 0.125 (e1 + e18), and of C 0.123 and 0.129, against the
@@ -250,8 +252,8 @@ C=results/live/2026-11-28T053047.595383Z/collect.json
 ```
 
 `regions.json` lists the physical qubits of the 11 replicas (`groups[0].replicas` of the dry-run record) and
-`readout_errors.json` the calibration readout error of the qubit measured into data bit 4 of each region, one list per
-operand (`placed_qubit_calibration`, qubit read from each operand's control PUB of isa.qpy). The second floors command writes
+`readout_errors.json` (written by `readout_qubits.py --out`, checked by `--check`) the calibration readout error of the qubit
+measured into data bit 4 of each region, one list per operand (`placed_qubit_calibration`, qubit read from each operand's control PUB of isa.qpy). The second floors command writes
 `floors_parent_group.json`, whose analysis is `analysis_floors_parent_group.json`. The analyzer takes the collect entry of
 either group name (`entry_group`), so the merged entry needs no copy of the retained rule.
 

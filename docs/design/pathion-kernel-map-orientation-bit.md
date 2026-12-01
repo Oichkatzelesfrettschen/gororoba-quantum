@@ -169,8 +169,9 @@ Readings, per operand:
   visibility V_hat (the quantity behind the retained 0.004 and -0.033), is below 0.05. When more than one third of the
   regions are dead the analysis runs again over the live regions and a verdict counts only when both runs read it; fewer
   than three live regions leave every verdict unresolved. The retained run has two dead regions of five.
-- Exploratory output, outside the family of 14, the power calculation and the verdict: with `--readout-errors` (one
-  calibration readout error of the bit-4 physical qubit per replica, read at the dry run) the analysis reports the
+- Exploratory output, outside the family of 14, the power calculation and the verdict: with `--readout-errors` (the
+  calibration readout error of the bit-4 physical qubit per replica, read at the dry run, one list per operand when routing
+  places each operand's bit 4 on its own qubit) the analysis reports the
   Pearson and Spearman correlation of each replica's control gap G16 with it.
 - Floor argument: a per-qubit readout flip predicts negative gaps at both nullities (asymmetric-readout model below:
   -0.007 and -0.037), so the nullity-12 gap reading positive is the sign that readout cannot produce; the e1 + e18 G16
