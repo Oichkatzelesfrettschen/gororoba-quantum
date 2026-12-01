@@ -147,9 +147,10 @@ def call_name(node: ast.Call) -> str | None:
     return target_name(node.func)
 
 
-def range_bounds(node: ast.AST) -> tuple[int, ...] | None:
+def range_bounds(node: ast.AST | None) -> tuple[int, ...] | None:
     """The integer literal arguments of range(...), tuple(range(...)) or list(range(...)), or None."""
-    if isinstance(node, ast.Call) and call_name(node) in ("tuple", "list") and len(node.args) == 1 and not node.keywords:
+    wrapped = isinstance(node, ast.Call) and call_name(node) in ("tuple", "list") and len(node.args) == 1
+    if isinstance(node, ast.Call) and wrapped and not node.keywords:
         node = node.args[0]
     if not (isinstance(node, ast.Call) and call_name(node) == "range" and node.args and not node.keywords):
         return None
