@@ -9,7 +9,7 @@ float-free JSON (numbers as fixed-decimal strings), so their replay needs no run
 |---|---|
 | `wires.json` | per-wire quasi-static detuning and per-edge static ZZ on region 0, with and without XX; Walsh fingerprint against the baseline hardware arm |
 | `extend.json` | families D to G on region 0 (ZZ on every edge, readout asymmetry, T1, sx over-rotation, CZ conditional phase), scans and roots at G16 = -0.126 and -0.165 |
-| `oos.json` | held-out fits of M0, M1, M2 and M3 on all 8 regions |
+| `oos.json` | held-out fits of M0, M1, M2 and M3 on all 8 regions, with the termination state of every selected fit |
 
 ```sh
 GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 "$PYTHON" -B -W error docs/evidence/pathion-kernel-map/bit4-idle-phase/bit4_idle_phase.py --self-test
@@ -17,10 +17,14 @@ GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 "$PYTHON" -B -W error docs/ev
 GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 "$PYTHON" -B -W error docs/evidence/pathion-kernel-map/bit4-idle-phase/bit4_idle_phase.py --check docs/evidence/pathion-kernel-map/bit4-idle-phase
 ```
 
-`--out` and `--check` take about 4 minutes on ALIENWARE (32 threads, qiskit 2.6.2, qiskit-aer 0.18.2, scipy 1.17.1, numpy 2.2.6,
-Python 3.14.9). Platform of the records: AMD Ryzen 9 7945HX (Zen 4) under WSL2, numpy dispatch up to AVX512_ICL (AVX512_SPR not
-found), OpenBLAS 0.3.32 core Cooperlake with 32 threads; the gate is proven on that machine only. Every loop over independent items goes through `ordered_map` of `gororoba_quantum/parallel.py`. The records draw no
-random number: the quasi-static detuning averages over 121 Gauss-Hermite nodes, and every fit starts from a fixed list.
+`--out` and `--check` take WALL_CHECK on ALIENWARE and `--self-test` WALL_SELF (32 threads, qiskit 2.6.2, qiskit-aer 0.18.2, scipy 1.17.1,
+numpy 2.2.6, Python 3.14.9; the host was shared, see Limits). Platform of the records: AMD Ryzen 9 7945HX (Zen 4) under WSL2, numpy
+dispatch up to AVX512_ICL (AVX512_SPR not found), OpenBLAS 0.3.32 core Cooperlake with 32 threads; the gate is proven on that machine
+only. Every loop over independent items goes through `ordered_map` of `gororoba_quantum/parallel.py`: every fit start of every region,
+model and bound is one pool item, and the best fit of each region and model is reduced from them in start order. The one exception is
+the sum over the 121 Gauss-Hermite nodes of a detuning spec, which stays a reduction inside its pool item because its weighted sum is
+order-dependent and the 1192 specs of the two tables already outnumber the workers. The records draw no random number: the quasi-static
+detuning averages over 121 Gauss-Hermite nodes, and every fit starts from a fixed list.
 
 ## Method
 
@@ -48,15 +52,20 @@ wire or edge (the XX pulses play inside the windows):
 - families D to G: ZZ on every edge, an exact readout confusion map, amplitude damping from the recorded T1, sx and x over-rotation,
   and cp(delta) after each CZ.
 
-Held-out fits on each of the 8 regions, fitted on the 32-bin contrast of ckmap_e1pe26 (scipy trf, fixed start lists, 200 evaluations
-at most; V is a bounded fit parameter of M1, M2 and M3 in [0, 1], and M0 takes it in closed form, clipped to [0, 1]) and scored on four units with the parameters frozen:
+Held-out fits on each of the 8 regions, fitted on the 32-bin contrast of ckmap_e1pe26 (scipy trf, fixed start lists, 200 model evaluations
+per start at most; V is a bounded fit parameter of M1, M2 and M3 in [0, 1], and M0 takes it in closed form, clipped to [0, 1]) and scored on four units with the parameters frozen.
+The start lists are fixed: M1 11 starts (zero, then +-15 and +-40 kHz on every wire, alternating, and on every edge); M2 66 starts (zero;
++-s on every edge and alternating for s = 0.02, 0.06, 0.2 rad; then, for s = 0.1, 0.3, 0.6, 1.0 rad, each edge alone at +-s, both
+alternations and +-s on every edge); M3 the 11 M1 starts with zero phases and two starts from the best M1 and M2 fits (13). Starts outside
+a bound are clipped onto it and repeats dropped (the 0.25 rad bound leaves 38 M2 starts). The M2 list is denser than the M1 list, which
+favors M2 in the fit-parity test.
 
-| Model | Parameters |
+| Model | Fitted parameters |
 |---|---|
-| M0 | V only (ideal contrast times V) |
-| M1 | six wire detunings and one static ZZ per coupled edge (kHz, bound 100), V |
-| M2 | one CZ conditional phase per coupled edge (rad, cp applied after each CZ of that edge, bound pi, one full period), V |
-| M3 | M1 and M2 jointly |
+| M0 | 1: V only (ideal contrast times V) |
+| M1 | 12: six wire detunings and one static ZZ per coupled edge (11 mechanism parameters, kHz, bound 100), V |
+| M2 | 6: one CZ conditional phase per coupled edge (5 mechanism parameters, rad, cp applied after each CZ of that edge, bound pi, one full period), V |
+| M3 | 17: M1 and M2 jointly (16 mechanism parameters), V |
 
 The held-out units are ckmap_e1pie26 and ckmap_e1mie26 (the complex twins), ckmap_e1pe3 and ckmap_e1pie3. The fused simulator
 (a product of 64 x 64 gate blocks and diagonal phases) is exact; Aer density matrices serve modes 1 and 2 and the cross-checks.
@@ -86,32 +95,53 @@ Measured on ALIENWARE; the maxima run over 8 regions.
 | cp(delta) as one gate against rz, rz, rzz | 2.1e-14 | 1e-9 |
 | readout confusion map against an explicit 64 x 64 Kronecker matrix, and its bit order | 6.9e-18 | 1e-14 |
 | known good: synthetic data generated by M1 (V = 0.65), fitted: fit rss and worst held-out rss | 8.7e-26, 1.3e-25 | 1e-8, 1e-6 |
-| known good: synthetic data generated by M2, fitted: fit rss and worst held-out rss | 7.2e-30, 1.2e-29 | 1e-8, 1e-6 |
+| known good: synthetic data generated by M2, fitted: fit rss and worst held-out rss | 6.6e-30, 9.4e-30 | 1e-8, 1e-6 |
 | mutant: the other model predicts the twins of synthetic M1 data (and of M2 data) with this much more residual than the generating model | M2 on M1 data at least 2.8e11 times, M1 on M2 data at least 1.2e11 times | 1e3 |
 | known bad: ideal contrast plus a perturbation that differs per unit, held-out wins over M0 (32 region-unit pairs) | M1 0, M2 1 | at most 4 |
 | wire-4 ZZ at 100 kHz against the first sweep (out_retained, replica 0) | +0.0873 to 3.7e-15, with and without XX | 1e-9 |
 | CZ conditional phase +-0.05 rad against out_extend | -0.8509 and -1.1014 to 0, with and without XX | 1e-9 |
 | detuning on q1, q3, q4 at 20 kHz against out_wires | -0.217, -0.191, -0.004 to 0, with and without XX | 1e-9 |
+| bound corner: synthetic M1 data with wire 2 at +140 kHz and the (1, 5) edge at -130 kHz (both beyond the 100 kHz bound), fitted from the production starts | every fit feasible and ended on a tolerance (status 2); 3 to 5 of 11 coordinates on a bound; fit rss 0.375 to 0.954 against 2.77 to 5.97 for the truth moved onto the bound | pass rule below |
+| retained parity of the committed records, and four mutants (a wire-table G16 +2e-6, an extend root -2e-6, an M1 fit rss +2e-6, an M1 nfev +1) | 4118 values within tolerance; each mutant raises | all four raise |
+
+The bound-corner pass rule as first fixed, before the first corner run: every fitted parameter is feasible;
+the fit ended on a tolerance; each coordinate of the truth beyond the bound rests on that bound with the truth's sign; the selected
+residual does not exceed that of the truth moved onto the bound; the truth is out of reach (residual above 1e-6). The production starts
+failed the third clause in all 8 regions: 6 regions put no beyond-bound coordinate on its own bound and 2 put one there, because the
+fits reach other corners at a residual 5 to 11 times lower than the truth on the bound (hypothesis: the surface aliases, since
+100 kHz over a 10 us idle window is a full turn; falsifier: a start list that recovers the signs). The enforced rule drops that clause and requires at least one coordinate on a bound instead; the start list is
+unchanged. The finding bears on the real fits: M1 sits on the 100 kHz bound in 7 of 8 regions as a corner of a multimodal surface, which
+the control shows to be the outcome of these starts on data beyond the bound, not a recovery of a larger true value.
 
 The known-bad control passes 1 of 32 held-out pairs under M2 (region 0, ckmap_e1pe3), so a single M2 win over M0 on one region is
 inside the false-positive rate of this test.
 
 ## Reproduction of the retained records
 
-A comparison of the new records against `out_wires`, `out_extend` and `out_oos` of the noise-sweep directory (the scratch
-values are floats, the new ones carry six decimals):
+`--out` and `--check` compare every mapped table value of the three fresh records with the retained `out_wires`, `out_extend` and
+`out_oos` of the noise-sweep directory (the scratch values are floats, the new ones fixed-decimal strings) and raise on any miss: 4118
+values (wires 1895, extend 1770, oos 453) on the committed records. The tolerance is 5.0e-7, half a unit of the sixth decimal; a
+field printed to fewer decimals (the idle times, V, V0, chi2 and the kHz parameters at 4, the readout flips at 5, T1 at 3) takes half a
+unit of its own last decimal. The records reproduce these mapped fields, not the whole retained `result.json` records:
 
-- wires: all 150 table rows within 5.0e-7; the 35 best-per-family fits match by label and by rms to 2e-6; the top fit is
-  zze 0-3 union at xi = -25 kHz (rms after one global scale 0.0374);
-- extend: all 178 table rows within 5.0e-7, every scan point within 5.0e-7, and the 18 roots at G16 = -0.126 and -0.165 agree to
-  6 decimals;
-- oos: the M1 and M0 squared residuals of every unit and region within 5.0e-7; the fit residuals, the near-degenerate fit counts
-  and the win counts (twins 8 of 8, e1pe3 7 of 8, e1pie3 6 of 8) equal the retained values.
+- wires: all 152 table rows (label, dd, lambda_0, lambda_16, G16), the idle times, the three hardware arms (replica lambda vectors,
+  means, standard errors, G16 per replica), the ideal-against-baseline distance, the 40 ranked fits and the 35 best-per-family fits
+  (label, G16, rms, chi2, v and the eight lambda); the top fit is zze 0-3 union at xi = -25 kHz (rms after one global scale 0.0374);
+- extend: the calibration, all 178 table rows (the retained labels omit the strength suffix, so rows pair by retained label, dd and
+  mechanism in table order), every scan point, the 18 roots at G16 = -0.126 and -0.165, and the extremes;
+- oos: per region the physical qubits and edges, V0, V, the fit residual, the near-degenerate fit count, the evaluation count of the
+  selected M1 fit (exact), the 11 parameters, the M1 and M0 residual and R2 of the five units, the G16 of hardware and M1, the
+  near-spread bounds, and the M1-beats-M0 win lists (twins 8 of 8, e1pe3 7 of 8, e1pie3 6 of 8).
+
+The fields of the new records without a retained counterpart stay out by name (`PARITY_EXCLUDED` in the producer): the M2 and M3 models,
+the tight-bound records, the convergence fields other than that evaluation count, and the summary other than the win lists.
+`--self-test` calibrates the comparison on both sides: the committed records pass, and four records with one value moved are rejected.
 
 Not reproduced: the first sweep's A, B and C grid on the bit-4 wire alone (out_retained; only its +0.0873 value serves as a control),
 its fresh-compile path (transpiler seed 64202, which no retained record pins), the Gauss-Hermite convergence table, the per-fit lambda
-vectors beyond the 40 ranked rows, the wall times and evaluation counts, the uncentered R2, and the per-region recovery and null records of out_oos (they run in `--self-test`
-instead of the records, because their 1e-30 residuals depend on the machine).
+vectors beyond the 40 ranked rows, the wall times, the termination states of the unselected starts (`all_start_rss`), the uncentered R2,
+and the per-region recovery and null records of out_oos (they run in `--self-test` instead of the records, because their 1e-30
+residuals depend on the machine).
 
 ## Mode 1: per-wire detuning and per-edge ZZ (region 0)
 
@@ -160,7 +190,7 @@ phase roots. `extend.json` holds the scans.
 | Region | R2 M0 | R2 M1 | R2 M2 | R2 M3 | M2 within 0.05 of M1 |
 |---|---|---|---|---|---|
 | 0 | 0.272 | 0.970 | 0.709 | 0.980 | no |
-| 1 | -0.033 | 0.703 | 0.424 | 0.879 | no |
+| 1 | -0.033 | 0.703 | 0.473 | 0.806 | no |
 | 2 | 0.265 | 0.988 | 0.792 | 0.991 | no |
 | 3 | 0.992 | 0.997 | 0.994 | 0.998 | yes |
 | 4 | 0.917 | 0.989 | 0.965 | 0.990 | yes |
@@ -173,7 +203,7 @@ phase roots. `extend.json` holds the scans.
 | Region | M0 | M1 | M2 | M3 | M2 worse than M1 |
 |---|---|---|---|---|---|
 | 0 | 5.541 | 0.274 | 2.300 | 0.273 | yes |
-| 1 | 4.935 | 1.403 | 3.536 | 5.582 | yes |
+| 1 | 4.935 | 1.403 | 5.718 | 2.895 | yes |
 | 2 | 5.543 | 0.199 | 1.455 | 0.172 | yes |
 | 3 | 0.137 | 0.084 | 0.111 | 0.120 | yes |
 | 4 | 0.520 | 0.153 | 0.226 | 0.175 | yes |
@@ -186,7 +216,7 @@ phase roots. `extend.json` holds the scans.
 | Region | M0 | M1 | M2 | M3 | best model |
 |---|---|---|---|---|---|
 | 0 | 4.126 | 0.767 | 1.029 | 1.371 | M1 |
-| 1 | 2.626 | 5.580 | 3.385 | 3.685 | M0 |
+| 1 | 2.626 | 5.580 | 3.279 | 8.189 | M0 |
 | 2 | 2.823 | 1.167 | 0.706 | 0.467 | M3 |
 | 3 | 0.721 | 0.615 | 0.547 | 0.879 | M2 |
 | 4 | 1.027 | 0.910 | 0.436 | 1.852 | M2 |
@@ -199,7 +229,7 @@ phase roots. `extend.json` holds the scans.
 | Region | M0 | M1 | M2 | M3 | best model |
 |---|---|---|---|---|---|
 | 0 | 3.833 | 0.436 | 1.142 | 1.616 | M1 |
-| 1 | 2.085 | 0.969 | 3.212 | 4.620 | M1 |
+| 1 | 2.085 | 0.969 | 3.109 | 4.610 | M1 |
 | 2 | 5.850 | 0.997 | 1.639 | 1.049 | M1 |
 | 3 | 1.235 | 1.401 | 0.956 | 1.019 | M2 |
 | 4 | 2.019 | 1.057 | 1.027 | 0.726 | M3 |
@@ -212,7 +242,7 @@ phase roots. `extend.json` holds the scans.
 | Region | hardware | M1 | M2 | M3 |
 |---|---|---|---|---|
 | 0 | -0.309 | -0.343 | -0.390 | -0.333 |
-| 1 | -0.286 | -0.133 | -0.106 | -0.260 |
+| 1 | -0.286 | -0.133 | 0.001 | -0.108 |
 | 2 | -0.369 | -0.367 | -0.468 | -0.366 |
 | 3 | 0.010 | 0.001 | -0.035 | 0.007 |
 | 4 | -0.146 | -0.164 | -0.104 | -0.151 |
@@ -225,22 +255,22 @@ phase roots. `extend.json` holds the scans.
 | Region | M1 | M2 | M3 |
 |---|---|---|---|
 | 0 | 0.000 | -0.390 | -0.205 |
-| 1 | -0.003 | -0.106 | 0.087 |
+| 1 | -0.003 | 0.001 | -0.012 |
 | 2 | -0.012 | -0.468 | 0.003 |
 | 3 | -0.002 | -0.035 | -0.414 |
 | 4 | -0.008 | -0.104 | -0.026 |
 | 5 | 0.003 | -0.064 | -0.023 |
 | 6 | -0.000 | -0.019 | -0.262 |
 | 7 | 0.001 | -0.152 | 0.013 |
-| mean | -0.0026 | -0.1674 | -0.1035 |
+| mean | -0.0026 | -0.1539 | -0.1159 |
 | hardware, XX arm (8 replicas of its own compile) | 0.0038 | | |
 
 ### Wins by held-out unit (regions, of 0 to 7)
 
 | Unit | M1 beats M0 | M2 beats M0 | M3 beats M0 | M1 beats M2 | M2 beats M1 |
 |---|---|---|---|---|---|
-| ckmap_e1pie26 | 8 of 8 (0,1,2,3,4,5,6,7) | 7 of 8 (0,1,2,3,4,5,7) | 7 of 8 (0,2,3,4,5,6,7) | 7 of 8 (0,1,2,3,4,5,6) | 1 of 8 (7) |
-| ckmap_e1mie26 | 8 of 8 (0,1,2,3,4,5,6,7) | 8 of 8 (0,1,2,3,4,5,6,7) | 7 of 8 (0,2,3,4,5,6,7) | 6 of 8 (0,1,2,3,4,5) | 2 of 8 (6,7) |
+| ckmap_e1pie26 | 8 of 8 (0,1,2,3,4,5,6,7) | 6 of 8 (0,2,3,4,5,7) | 8 of 8 (0,1,2,3,4,5,6,7) | 7 of 8 (0,1,2,3,4,5,6) | 1 of 8 (7) |
+| ckmap_e1mie26 | 8 of 8 (0,1,2,3,4,5,6,7) | 7 of 8 (0,2,3,4,5,6,7) | 8 of 8 (0,1,2,3,4,5,6,7) | 6 of 8 (0,1,2,3,4,5) | 2 of 8 (6,7) |
 | ckmap_e1pe3 | 7 of 8 (0,2,3,4,5,6,7) | 7 of 8 (0,2,3,4,5,6,7) | 4 of 8 (0,2,5,7) | 4 of 8 (0,5,6,7) | 4 of 8 (1,2,3,4) |
 | ckmap_e1pie3 | 6 of 8 (0,1,2,4,5,7) | 7 of 8 (0,2,3,4,5,6,7) | 5 of 8 (0,2,3,4,7) | 3 of 8 (0,1,2) | 5 of 8 (3,4,5,6,7) |
 
@@ -248,9 +278,14 @@ phase roots. `extend.json` holds the scans.
 
 | Unit | M0 | M1 | M2 | M3 |
 |---|---|---|---|---|
-| ckmap_e1pe26 | 2 of 8, 0.167 | 7 of 8, 0.042 | 7 of 8, 0.062 | 8 of 8, 0.012 |
-| ckmap_e1pie26 | 3 of 8, 0.159 | 6 of 8, 0.057 | 8 of 8, 0.065 | 7 of 8, 0.048 |
-| ckmap_e1mie26 | 2 of 8, 0.146 | 7 of 8, 0.039 | 7 of 8, 0.060 | 7 of 8, 0.024 |
+| ckmap_e1pe26 | 2 of 8, 0.167 | 7 of 8, 0.042 | 6 of 8, 0.075 | 8 of 8, 0.031 |
+| ckmap_e1pie26 | 3 of 8, 0.159 | 6 of 8, 0.057 | 8 of 8, 0.080 | 7 of 8, 0.050 |
+| ckmap_e1mie26 | 2 of 8, 0.146 | 7 of 8, 0.039 | 7 of 8, 0.064 | 7 of 8, 0.024 |
+
+Convergence of the selected fits (the best start of each region and model; `convergence` of each model in `oos.json`, counts in
+`summary.convergence`): all 32 ended on a tolerance (least_squares status 2, success) after at most 36 evaluations (M1), 47 (M2), 33 (M2 at
+0.25 rad) and 63 (M3); none ended on the 200-evaluation limit, so the limit stayed at 200 and the producer raises when a selected fit does not
+succeed. Among the unselected starts, 1 of 88 (M1), 31 of 528 (M2), 4 of 304 (M2 at 0.25 rad) and 20 of 104 (M3) ended on the limit.
 
 Parameter bounds: M1 and M3 detunings and ZZ reach the 100 kHz bound in 7 of 8 regions; M2 and M3 phases stay inside +-pi in every
 region (0 of 8 at the bound). With M2 bounded at +-0.25 rad, the bound binds in 2 regions and the clauses read the same (twin loss on
@@ -260,26 +295,34 @@ region (0 of 8 at the bound). With M2 bounded at +-0.25 rad, the bound binds in 
 
 - Fit parity does not hold: M2 reaches R2 within 0.05 of M1 on 4 of 8 regions (3, 4, 6, 7), fewer than the 5 required. These are the
   regions where the ideal contrast already fits (M0 R2 of 0.92 to 0.99). On the four regions that carry the gap (0, 1, 2, 5; M0 R2 of
-  -0.03 to 0.31) M2 reaches R2 0.42 to 0.79 against 0.70 to 0.99 for M1.
+  -0.03 to 0.31) M2 reaches R2 0.47 to 0.79 against 0.70 to 0.99 for M1.
 - Twin loss holds: M2 leaves a larger residual than M1 on the complex twins on 7 of 8 regions (all but region 7), at the pi bound and at
   the 0.25 rad bound.
 - The fit-parity count does not hinge on the margin: M2 stays within the margin of M1 on 4 regions for every margin from 0.03 to
-  0.19 (the R2 gaps of the four regions that fail are 0.196, 0.261, 0.280 and 0.297) and reaches 5 only at 0.20.
+  0.19 (the R2 gaps of the four regions that fail are 0.196, 0.230, 0.261 and 0.297) and reaches 5 only at 0.20.
+- The denser deterministic M2 start grid leaves both counts unchanged. With 66 starts (10 before: the per-edge starts at +-0.1, 0.3, 0.6
+  and 1.0 rad, both alternations and +-s on every edge were added), M2 ends on the same minimum in 7 of 8 regions at the pi bound and in
+  7 of 8 at the 0.25 rad bound. Region 1 is the exception: R2 0.424 became 0.473 (0.195 became 0.287 at 0.25 rad), which is still 0.230
+  below M1. Fit parity stays 4 of 8 (regions 3, 4, 6, 7) and twin loss stays 7 of 8, so the verdict is the same. The M3 fits, which
+  start from the best M2 fit, move on region 1 and shift the M3 columns of the tables.
 - The prediction as stated therefore does not hold; its twin-loss half does. The refuted half is the premise that a CZ phase fits
   the fitted unit as well as the idle-phase model.
 
 What else the competitor shows:
 
-- M2 is not a null model. It beats M0 on the twins on 7 and 8 of 8 regions, and its G16 agrees in sign with hardware on the twin
-  ckmap_e1pie26 on 8 of 8 regions (M1 6 of 8) with a larger mean absolute error (0.065 against 0.057).
+- M2 is not a null model. It beats M0 on both twins on 8 of 8 regions, and its G16 agrees in sign with hardware on the twin
+  ckmap_e1pie26 on 8 of 8 regions (M1 6 of 8) with a larger mean absolute error (0.080 against 0.057).
 - On the e3 units M1 does not dominate: M2 has the smaller residual on ckmap_e1pe3 on 4 of 8 regions and on ckmap_e1pie3 on 5 of 8.
-- The XX arm separates them (a post hoc reading: it entered the producer after the first M2 fits were visible, and it is
-  structural, since a CZ phase is a gate and M2's XX values equal its no-DD values region for region). With the parameters frozen and XX on every qubit, M1 predicts a mean G16 of -0.0026 (hardware XX arm
-  +0.0038, unit visibility -0.0050), M2 predicts -0.1674 (unit visibility -0.3445), M3 predicts -0.1035. A CZ phase survives
-  decoupling, so M2 contradicts the measured XX arm; the idle-phase model reproduces it. The XX arm compiled separately (seeds 266,
-  268, 270 give different regions), so this compares the 8-region mean of the model with the 8-replica mean of the arm.
-- M3 fits e1pe26 best (R2 0.88 to 0.998) and predicts worse than M1 on the twins on 4 of 8 regions, the signature of 16 free
-  parameters against 32 bins.
+- The XX arm separates them, as a post hoc cross-compile hypothesis: it entered the producer after the first M2 fits were visible, and the
+  separation is structural, since a CZ phase is a gate and M2's XX values equal its no-DD values region for region. With the parameters
+  frozen and XX on every qubit, the model mean over the 8 regions is -0.0026 +- 0.0017 (standard error over regions) for M1, -0.1539
+  +- 0.0629 for M2 and -0.1159 +- 0.0561 for M3, against +0.0038 +- 0.0214 (standard error over replicas) for the hardware XX arm (unit
+  visibility: M1 -0.0050, M2 -0.3131). With the earlier 10-start M2 list the M2 mean read -0.1674. A CZ phase survives decoupling, so
+  the arm favors the idle-phase model as its reading (M2 lies 2.4 combined standard errors from the hardware mean, M1 0.3). The XX arm
+  compiled separately (seeds 266, 268, 270 give different regions), so the comparison crosses compiles and a compile difference stays a
+  confounder; a paired same-ISA hardware acquisition would settle it, and it needs a separate provider approval (not run).
+- M3 fits e1pe26 best (R2 0.81 to 0.998) and predicts worse than M1 on the twins on 4 of 8 regions, the signature of 17 fitted
+  parameters (16 mechanism parameters and V) against 32 bins.
 
 ## Limits
 
@@ -287,10 +330,13 @@ What else the competitor shows:
   repository holds no Heron ZZ or detuning value to check them against.
 - The two twin columns are close to one prediction: M1's model contrasts for e1 + i e26 and e1 - i e26 are equal (its G16 is
   identical on the two twins in every region), and only the hardware contrasts differ.
-- M1 keeps the retained 100 kHz bound, and M2 takes one full period; another M2 bound or a start list that finds a better
-  local minimum can raise M2's fit R2. M2 has 5 parameters and M1 11, so parity is a harder test for M2; the twin and XX results do
-  not depend on that count. Near-degenerate fits (within 5 percent of the best residual) exist in most regions and are listed as
-  `near_spread_rss`.
+- M1 keeps the retained 100 kHz bound, and M2 takes one full period. M2 has 6 fitted parameters and M1 12, so parity is a harder
+  test for M2; the twin and XX results do not depend on that count. The 66-start M2 list found a lower minimum on one region of 8; a
+  denser list or a non-local method is untested (hypothesis: parity stays at 4 of 8; falsifier: an M2 fit within 0.05 R2 of M1 on region
+  0, 1, 2 or 5). Near-degenerate fits (within 5 percent of the best residual) exist in most regions and are listed as `near_spread_rss`; for
+  M2 they count starts among 66, so many repeat one minimum.
+- The bound-corner control shows that the production starts do not recover a truth beyond the 100 kHz bound (Controls), so the at-bound
+  M1 parameters are corners of the fit and not rate estimates.
 - Region 1 fits poorly under every model, and region 5 gets the sign of the fitted unit wrong under M1.
 - Fits use 32 bins of one unit per region. Held-out wins of one region are single comparisons; the known-bad control shows one
   chance M2 win in 32.

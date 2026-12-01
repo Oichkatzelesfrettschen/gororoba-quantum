@@ -7657,6 +7657,14 @@
         "docs/evidence/pathion-kernel-map/bit4-idle-phase/oos.json",
         "docs/evidence/pathion-kernel-map/bit4-idle-phase/wires.json"
       ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/pathion-kernel-map/bit4-idle-phase/bit4_idle_phase.py --self-test",
+      "name": "core-bit4-idle-phase-self-test",
+      "seconds": 640,
+      "workers": "all"
     }
   ],
   "excluded": [

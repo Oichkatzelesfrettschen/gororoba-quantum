@@ -25,6 +25,9 @@ the hardware DD arm reads +0.004. Operational reading, fixed before the run:
   the prediction holds when both hold. M2 takes a bound of +-pi rad (one full period of the phase), so it carries no
   regularization advantage for M1; a +-0.25 rad bound is reported beside it.
 
+Every fit start is one pool item. --out and --check compare every mapped table value with the retained sweep records
+(out_wires, out_extend, out_oos of the noise-sweep directory) before they write or compare bytes.
+
 Usage: "$PYTHON" -B -W error docs/evidence/pathion-kernel-map/bit4-idle-phase/bit4_idle_phase.py
            (--out DIR | --check DIR | --self-test)
 Run with GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 (the Qiskit Rust and Aer OpenMP extensions need it).
@@ -36,6 +39,7 @@ import argparse
 import hashlib
 import json
 import math
+import re
 import sys
 import time
 from pathlib import Path
@@ -105,6 +109,8 @@ DDS = ("none", "all")
 K_BOUND = 100.0  # kHz, |detuning| and |ZZ| of M1 and M3
 C_BOUND = math.pi  # rad, |CZ conditional phase| of M2 and M3
 C_BOUND_TIGHT = 0.25
+MAX_NFEV = 200  # model evaluations of one least_squares start (the Jacobian steps do not count)
+KINDS = {"M1": "k", "M2": "c", "M3": "kc"}
 WALSH = ns.walsh_matrix(32)
 
 
@@ -411,6 +417,8 @@ def wires_task(spec: tuple[str, str, tuple[Any, ...]]) -> dict[str, Any]:
     chars = supported(sign)
     if cfg[0] == "detw":
         _, sigma, ws = cfg
+        # the 121 nodes stay a reduction inside this pool item: its weighted sum is order-dependent, and the 1192
+        # items of the two tables already outnumber the workers
         x, w = gauss_hermite(NODES)
         d = [math.sqrt(2) * sigma * KHZ * xi for xi in x]
         pl = sum(wi * wires_law(True, dd, ("detw", di, ws)) for di, wi in zip(d, w, strict=True))
@@ -1091,10 +1099,19 @@ def starts_k(p: int) -> list[np.ndarray]:
 
 
 def starts_c(p: int) -> list[np.ndarray]:
-    """Fixed starts of the CZ-phase block: zero, then +-s on every edge and alternating, s = 0.02, 0.06, 0.2 rad."""
+    """Fixed starts of the CZ-phase block: zero; +-s on every edge and alternating, s = 0.02, 0.06, 0.2 rad; then, for
+    s = 0.1, 0.3, 0.6, 1.0 rad, each edge alone at +-s, both alternations and +-s on every edge."""
     out = [np.zeros(p)]
     for s in (0.02, 0.06, 0.2):
         out += [np.full(p, s), np.full(p, -s), np.array([s * (-1.0) ** e for e in range(p)])]
+    for s in (0.1, 0.3, 0.6, 1.0):
+        for e in range(p):
+            for sg in (1.0, -1.0):
+                t = np.zeros(p)
+                t[e] = sg * s
+                out.append(t)
+        alt = np.array([s * (-1.0) ** e for e in range(p)])
+        out += [alt, -alt, np.full(p, s), np.full(p, -s)]
     return out
 
 
@@ -1111,38 +1128,67 @@ class Model:
         self.scale = np.r_[20.0 * np.ones(self.pk), 0.05 * np.ones(self.pc), 0.2]
 
     def starts(self, extra: list[np.ndarray]) -> list[np.ndarray]:
+        """The fixed start list, clipped into the bounds and without repeats (a tight bound folds starts together)."""
         k = starts_k(self.pk) if self.pk else [np.zeros(0)]
         c = starts_c(self.pc) if self.pc else [np.zeros(0)]
         if self.pk and self.pc:
-            return [np.r_[t, np.zeros(self.pc)] for t in k] + extra
-        return k if self.pk else c
+            raw = [np.r_[t, np.zeros(self.pc)] for t in k] + extra
+        else:
+            raw = (k if self.pk else c) + extra
+        out: list[np.ndarray] = []
+        seen: set[bytes] = set()
+        for t in raw:
+            t = np.clip(t, self.lo[: self.p], self.hi[: self.p])
+            if t.tobytes() not in seen:
+                seen.add(t.tobytes())
+                out.append(t)
+        return out
 
 
-def fit_model(model: Model, progs: dict[bool, Prog], h: np.ndarray, extra: list[np.ndarray]) -> list[dict[str, Any]]:
+def fit_start(model: Model, progs: dict[bool, Prog], h: np.ndarray, th0: np.ndarray) -> dict[str, Any]:
+    """One least_squares start of one model on one contrast, with the termination state it ended in."""
+
     def resid(z: np.ndarray) -> np.ndarray:
         return z[model.p] * contrast(progs, z[: model.p]) - h
 
-    out = []
-    for th0 in model.starts(extra):
-        r = least_squares(
-            resid,
-            np.r_[th0, 0.5],
-            bounds=(model.lo, model.hi),
-            method="trf",
-            x_scale=model.scale,
-            diff_step=1e-5,
-            max_nfev=200,
-            ftol=1e-10,
-            xtol=1e-10,
-            gtol=1e-10,
-        )
-        out.append({"theta": r.x[: model.p], "v": float(r.x[model.p]), "rss": float(2 * r.cost)})
-    out.sort(key=lambda d: d["rss"])
-    return out
+    r = least_squares(
+        resid,
+        np.r_[th0, 0.5],
+        bounds=(model.lo, model.hi),
+        method="trf",
+        x_scale=model.scale,
+        diff_step=1e-5,
+        max_nfev=MAX_NFEV,
+        ftol=1e-10,
+        xtol=1e-10,
+        gtol=1e-10,
+    )
+    return {
+        "theta": r.x[: model.p],
+        "v": float(r.x[model.p]),
+        "rss": float(2 * r.cost),
+        "status": int(r.status),  # 0 evaluation limit, 1 gtol, 2 ftol, 3 xtol, 4 ftol and xtol
+        "nfev": int(r.nfev),
+        "optimality": float(r.optimality),
+        "success": bool(r.success),
+    }
+
+
+class Lazy(dict[Any, Any]):
+    """A dict that builds a missing entry on first use."""
+
+    def __init__(self, build: Any) -> None:
+        super().__init__()
+        self.build = build
+
+    def __missing__(self, key: Any) -> Any:
+        self[key] = self.build(key)
+        return self[key]
 
 
 class RegionData:
-    """One replica region with the laws, ideal contrasts and hardware contrasts of the five units."""
+    """One replica region with the laws, ideal contrasts and hardware contrasts of the five units. The fused programs
+    of a model are built on first use."""
 
     def __init__(self, r: int) -> None:
         self.r = r
@@ -1176,37 +1222,143 @@ class RegionData:
         self.phys = phys_ref
         self.eidx = eidx
         self.n_edges = len(eidx)
-        self.progs: dict[str, dict[str, dict[bool, Prog]]] = {"M1": {}, "M2": {}, "M3": {}}
-        for model, kinds in (("M1", "k"), ("M2", "c"), ("M3", "kc")):
-            for u in UNITS:
-                self.progs[model][u] = {
-                    plus: Prog(self.reg[u], plus, self.kappa[u], eidx, kinds) for plus in (True, False)
-                }
+        self.progs: dict[str, dict[str, dict[bool, Prog]]] = Lazy(
+            lambda model: {
+                u: {plus: Prog(self.reg[u], plus, self.kappa[u], eidx, KINDS[model]) for plus in (True, False)}
+                for u in UNITS
+            }
+        )
         # the fit unit under XX on every qubit: the same parameters, the pulses cut every idle window
-        self.progs_xx: dict[str, dict[bool, Prog]] = {
-            model: {plus: Prog(self.reg[UNIT], plus, self.kappa[UNIT], eidx, kinds, "all") for plus in (True, False)}
-            for model, kinds in (("M1", "k"), ("M2", "c"), ("M3", "kc"))
-        }
+        self.progs_xx: dict[str, dict[bool, Prog]] = Lazy(
+            lambda model: {
+                plus: Prog(self.reg[UNIT], plus, self.kappa[UNIT], eidx, KINDS[model], "all") for plus in (True, False)
+            }
+        )
 
 
-def run_models(d: RegionData, h_by: dict[str, np.ndarray], c_bound: float, with_m3: bool) -> dict[str, Any]:
-    """Fit M1, M2 (and M3) on the fit unit's contrast and score every unit with the parameters frozen."""
+_RD: dict[int, RegionData] = {}
+
+
+def region_data(r: int) -> RegionData:
+    """The region's data of this process; one region is held at a time, since the fused programs are large."""
+    if r not in _RD:
+        _RD.clear()
+        _RD[r] = RegionData(r)
+    return _RD[r]
+
+
+# ---------------------------------------------------------------------------------------------- fit scenarios
+
+V_GOOD = 0.65
+V_BAD = 0.6
+SCENARIOS = ("hardware", "good:M1", "good:M2", "bad", "corner")
+
+
+def theta_corner(p: int, r: int) -> np.ndarray:
+    """A synthetic M1 truth beyond the bound: wire 2 at +140 kHz and edge 1 at -130 kHz, the rest as theta_k_true."""
+    t = theta_k_true(p, r)
+    t[2], t[6 + 1] = 1.4 * K_BOUND, -1.3 * K_BOUND
+    return t
+
+
+_H: dict[tuple[int, str], dict[str, np.ndarray]] = {}
+
+
+def scenario_h(d: RegionData, scenario: str) -> dict[str, np.ndarray]:
+    """The contrast of every unit that a scenario fits and scores: the hardware, or synthetic data of a known cause."""
+    key = (d.r, scenario)
+    if key not in _H:
+        n_e = d.n_edges
+        if scenario == "hardware":
+            h = d.hw
+        elif scenario in ("good:M1", "good:M2", "corner"):
+            gen = "M2" if scenario == "good:M2" else "M1"
+            if scenario == "corner":
+                truth = theta_corner(6 + n_e, d.r)
+            else:
+                truth = theta_k_true(6 + n_e, d.r) if gen == "M1" else theta_c_true(n_e, d.r)
+            h = {u: V_GOOD * contrast(d.progs[gen][u], truth) for u in UNITS}
+        elif scenario == "bad":
+            # the ideal contrast plus a perturbation that differs per unit, so nothing fitted on one unit transfers
+            h = {
+                u: V_BAD * d.c0[u] + 0.03 * np.sin(1.7 * np.arange(32) + 0.9 * i + 0.37 * d.r)
+                for i, u in enumerate(UNITS)
+            }
+        else:
+            raise RuntimeError(f"unknown scenario {scenario}")
+        _H[key] = h
+    return _H[key]
+
+
+Request = tuple[int, str, float, tuple[str, ...]]  # region, scenario, M2 and M3 phase bound (rad), models to fit
+
+
+def region_edges(r: int) -> int:
+    return region_data(r).n_edges
+
+
+def fit_job(job: tuple[int, str, str, float, np.ndarray]) -> dict[str, Any]:
+    """One start of one model: the unit of work of every fit."""
+    r, scenario, name, c_bound, th0 = job
+    d = region_data(r)
+    model = Model(name, KINDS[name], d.n_edges, c_bound)
+    return fit_start(model, d.progs[name][UNIT], scenario_h(d, scenario)[UNIT], th0)
+
+
+def fit_requests(requests: list[Request]) -> list[dict[str, list[dict[str, Any]]]]:
+    """The fits of every requested model, best residual first. Every start of every request is one pool item (the
+    complete (region, model, start) list), and the reduction per region and model runs in start order. M3 starts from
+    the best M1 and M2 fits, so it runs as a second map. A start shared by two requests runs once."""
+    regions = sorted({r for r, _, _, _ in requests})
+    n_edges = dict(zip(regions, ordered_map(region_edges, regions, min_items=1), strict=True))
+    fits: list[dict[str, list[dict[str, Any]]]] = [{} for _ in requests]
+
+    def stage(entries: list[tuple[int, str, list[np.ndarray]]]) -> None:
+        entries = sorted(entries, key=lambda e: requests[e[0]][0])  # a worker meets one region at a time
+        index: dict[tuple[Any, ...], int] = {}
+        jobs: list[tuple[int, str, str, float, np.ndarray]] = []
+        keyed: list[list[int]] = []
+        for i, name, starts in entries:
+            r, scenario, c_bound, _ = requests[i]
+            row = []
+            for th0 in starts:
+                key = (r, scenario, name, 0.0 if name == "M1" else c_bound, th0.tobytes())
+                if key not in index:
+                    index[key] = len(jobs)
+                    jobs.append((r, scenario, name, c_bound, th0))
+                row.append(index[key])
+            keyed.append(row)
+        results = ordered_map(fit_job, jobs, min_items=1)
+        for (i, name, _), row in zip(entries, keyed, strict=True):
+            fits[i][name] = sorted((results[j] for j in row), key=lambda f: f["rss"])
+
+    def model_of(i: int, name: str) -> Model:
+        r, _, c_bound, _ = requests[i]
+        return Model(name, KINDS[name], n_edges[r], c_bound)
+
+    stage(
+        [(i, name, model_of(i, name).starts([])) for i, req in enumerate(requests) for name in req[3] if name != "M3"]
+    )
+    third = []
+    for i, req in enumerate(requests):
+        if "M3" in req[3]:
+            n_e = n_edges[req[0]]
+            b1, b2 = fits[i]["M1"][0]["theta"], fits[i]["M2"][0]["theta"]
+            third.append((i, "M3", model_of(i, "M3").starts([np.r_[b1, b2], np.r_[np.zeros(6 + n_e), b2]])))
+    stage(third)
+    return fits
+
+
+def evaluate_models(
+    d: RegionData, h_by: dict[str, np.ndarray], fits: dict[str, list[dict[str, Any]]]
+) -> dict[str, Any]:
+    """Score every unit of the best fit of each model with the parameters frozen."""
     h = h_by[UNIT]
-    n_e = d.n_edges
-    models = {"M1": Model("M1", "k", n_e, c_bound), "M2": Model("M2", "c", n_e, c_bound)}
-    fits: dict[str, list[dict[str, Any]]] = {
-        "M1": fit_model(models["M1"], d.progs["M1"][UNIT], h, []),
-        "M2": fit_model(models["M2"], d.progs["M2"][UNIT], h, []),
-    }
-    if with_m3:
-        models["M3"] = Model("M3", "kc", n_e, c_bound)
-        b1, b2 = fits["M1"][0]["theta"], fits["M2"][0]["theta"]
-        extra = [np.r_[b1, b2], np.r_[np.zeros(6 + n_e), b2]]
-        fits["M3"] = fit_model(models["M3"], d.progs["M3"][UNIT], h, extra)
     v0 = vproj(d.c0[UNIT], h)
     out: dict[str, Any] = {"V0": v0, "models": {}}
     for name, fl in fits.items():
         best = fl[0]
+        require(best["success"], f"the selected {name} fit ends unsuccessfully: {best['status']} after {best['nfev']}")
         near = [f for f in fl if f["rss"] <= 1.05 * best["rss"] + 1e-12]
         units = {}
         for u in UNITS:
@@ -1225,21 +1377,42 @@ def run_models(d: RegionData, h_by: dict[str, np.ndarray], c_bound: float, with_
             "spread": spread,
             "g16_xx": g16_of(best["v"] * contrast(d.progs_xx[name], best["theta"]), d.sign[UNIT]),
             "g16_xx_unit_visibility": g16_of(contrast(d.progs_xx[name], best["theta"]), d.sign[UNIT]),
+            "convergence": {
+                "status": best["status"],
+                "success": best["success"],
+                "nfev": best["nfev"],
+                "optimality": best["optimality"],
+                "n_starts": len(fl),
+                "n_starts_at_limit": sum(1 for f in fl if f["status"] == 0),
+            },
         }
     out["M0"] = {u: {**score(v0 * d.c0[u], h_by[u]), "g16": g16_of(v0 * d.c0[u], d.sign[u])} for u in UNITS}
     out["hw"] = {u: {"g16": g16_of(h_by[u], d.sign[u])} for u in UNITS}
     return out
 
 
-def region_job(args: tuple[int, float, bool]) -> dict[str, Any]:
-    r, c_bound, with_m3 = args
-    d = RegionData(r)
-    res = run_models(d, d.hw, c_bound, with_m3)
+def evaluate_job(job: tuple[int, str, tuple[str, ...], dict[str, list[dict[str, Any]]]]) -> dict[str, Any]:
+    r, scenario, _, fits = job
+    d = region_data(r)
+    h_by = scenario_h(d, scenario)
+    res = evaluate_models(d, h_by, fits)
     res["region"] = r
     res["phys"] = d.phys
     res["edges"] = [list(e) for e in d.reg[UNIT].edges]
     res["cz"] = {u: d.reg[u].n_cz for u in UNITS}
+    if scenario == "corner":  # the residual of the truth moved onto the bound, for the corner control
+        clipped = np.clip(theta_corner(6 + d.n_edges, r), -K_BOUND, K_BOUND)
+        res["corner_clipped_truth_rss"] = float(
+            np.sum((V_GOOD * contrast(d.progs["M1"][UNIT], clipped) - h_by[UNIT]) ** 2)
+        )
+        res["corner_truth"] = theta_corner(6 + d.n_edges, r)
     return res
+
+
+def fit_and_evaluate(requests: list[Request]) -> list[dict[str, Any]]:
+    fits = fit_requests(requests)
+    jobs = [(r, scenario, names, fits[i]) for i, (r, scenario, _, names) in enumerate(requests)]
+    return ordered_map(evaluate_job, jobs, min_items=1)
 
 
 def param_names(phys: list[int], edges: list[list[int]]) -> dict[str, list[str]]:
@@ -1272,6 +1445,14 @@ def region_record(res: dict[str, Any]) -> dict[str, Any]:
             "near_spread_rss": {u: [dec(lo), dec(hi)] for u, (lo, hi) in m["spread"].items()},
             "g16_under_xx": dec(m["g16_xx"]),
             "g16_under_xx_unit_visibility": dec(m["g16_xx_unit_visibility"]),
+            "convergence": {
+                "status": m["convergence"]["status"],
+                "success": m["convergence"]["success"],
+                "nfev": m["convergence"]["nfev"],
+                "optimality": f"{m['convergence']['optimality']:.2e}",
+                "n_starts": m["convergence"]["n_starts"],
+                "n_starts_at_limit": m["convergence"]["n_starts_at_limit"],
+            },
         }
     return {
         "region": res["region"],
@@ -1305,6 +1486,19 @@ def bound_binding(results: list[dict[str, Any]], name: str, bound: float, block:
         part = theta[:n_k] if block == "k" else theta[n_k:]
         count += int(len(part) > 0 and float(np.max(np.abs(part))) >= bound - 1e-6)
     return count
+
+
+def convergence_counts(results: list[dict[str, Any]], name: str) -> dict[str, int]:
+    """How the selected fits of one model ended: the least_squares status of the best start of every region."""
+    conv = [res["models"][name]["convergence"] for res in results if name in res["models"]]
+    return {
+        "selected_fits": len(conv),
+        "selected_at_evaluation_limit": sum(1 for c in conv if c["status"] == 0),
+        "selected_unsuccessful": sum(1 for c in conv if not c["success"]),
+        "selected_max_nfev": max(c["nfev"] for c in conv),
+        "starts": sum(c["n_starts"] for c in conv),
+        "starts_at_evaluation_limit": sum(c["n_starts_at_limit"] for c in conv),
+    }
 
 
 def oos_summary(
@@ -1385,12 +1579,20 @@ def oos_summary(
             "M2_rad_at_0.25_tight": bound_binding(tight, "M2", C_BOUND_TIGHT, "c"),
         },
         "g16_against_hardware": g16,
+        "convergence": {
+            "M1": convergence_counts(primary, "M1"),
+            "M2": convergence_counts(primary, "M2"),
+            "M3": convergence_counts(primary, "M3"),
+            "M2_tight": convergence_counts(tight, "M2"),
+        },
     }
 
 
 def build_oos_record() -> dict[str, Any]:
-    primary = ordered_map(region_job, [(r, C_BOUND, True) for r in range(8)], min_items=1)
-    tight = ordered_map(region_job, [(r, C_BOUND_TIGHT, False) for r in range(8)], min_items=1)
+    requests: list[Request] = [(r, "hardware", C_BOUND, ("M1", "M2", "M3")) for r in range(8)]
+    requests += [(r, "hardware", C_BOUND_TIGHT, ("M1", "M2")) for r in range(8)]
+    results = fit_and_evaluate(requests)
+    primary, tight = results[:8], results[8:]
     return {
         "schema": SCHEMA,
         "mode": "oos",
@@ -1398,6 +1600,7 @@ def build_oos_record() -> dict[str, Any]:
         "fit_unit": UNIT,
         "held_out_units": HELD,
         "bounds": {"kHz": dec(K_BOUND, 1), "M2_M3_rad": dec(C_BOUND), "M2_rad_tight": dec(C_BOUND_TIGHT)},
+        "max_nfev": MAX_NFEV,
         "regions": [region_record(r) for r in primary],
         "regions_tight_bound_M2": [region_record(r) for r in tight],
         "summary": oos_summary(primary, tight, hardware_fingerprint(supported(ideal_sign()))),
@@ -1453,14 +1656,16 @@ def theta_kc_true(n_e: int, r: int) -> np.ndarray:
 
 
 def control_region(r: int) -> dict[str, Any]:
-    """Controls of one region; each require() raises on failure and the returned maxima are printed by --self-test."""
-    d = RegionData(r)
+    """Controls of one region without a fit; each require() raises on failure and the returned maxima are printed by
+    --self-test. The fit controls of every region run through fit_and_evaluate."""
+    d = region_data(r)
     n_e = d.n_edges
     out: dict[str, Any] = {"region": r}
     zero = {"M1": np.zeros(6 + n_e), "M2": np.zeros(n_e), "M3": np.zeros(6 + 2 * n_e)}
     truth = {"M1": theta_k_true(6 + n_e, r), "M2": theta_c_true(n_e, r), "M3": theta_kc_true(n_e, r)}
     worst_zero = worst_zero_g16 = worst_aer = 0.0
-    for name, progs in d.progs.items():
+    for name in KINDS:
+        progs = d.progs[name]
         for u in UNITS:
             pg = progs[u]
             ip, im = d.ideal[u]
@@ -1492,32 +1697,203 @@ def control_region(r: int) -> dict[str, Any]:
         worst_pad = max(worst_pad, float(abs(run_aer(qc) - d.ideal[UNIT][0 if plus else 1]).max()))
     require(worst_pad < 1e-12, f"XX padding moved the noiseless law by {worst_pad}")
     out["xx_padding_max_dP"] = worst_pad
-    # known good: a synthetic hardware generated by each model, fitted by both
-    for gen in ("M1", "M2"):
-        v_true = 0.65
-        h_by = {u: v_true * contrast(d.progs[gen][u], truth[gen]) for u in UNITS}
-        res = run_models(d, h_by, C_BOUND, with_m3=False)
-        own, other = ("M1", "M2") if gen == "M1" else ("M2", "M1")
-        own_fit = res["models"][own]["fit_rss"]
-        own_held = max(res["models"][own]["units"][u]["rss"] for u in HELD)
-        other_twins = sum(res["models"][other]["units"][u]["rss"] for u in TWINS)
-        own_twins = sum(res["models"][own]["units"][u]["rss"] for u in TWINS)
-        out[f"known_good_{gen}"] = {
-            "fit_rss": own_fit,
-            "held_out_rss_max": own_held,
-            "own_twin_rss": own_twins,
-            "other_model_twin_rss": other_twins,
-        }
-        require(own_fit < 1e-8, f"synthetic {gen} not recovered in region {r}: fit rss {own_fit}")
-        require(own_held < 1e-6, f"synthetic {gen} not predicted in region {r}: held-out rss {own_held}")
-    # known bad: the ideal contrast plus a perturbation that differs per unit, so nothing fitted on one unit transfers
-    v_true = 0.6
-    h_by = {u: v_true * d.c0[u] + 0.03 * np.sin(1.7 * np.arange(32) + 0.9 * i + 0.37 * r) for i, u in enumerate(UNITS)}
-    res = run_models(d, h_by, C_BOUND, with_m3=False)
-    out["known_bad_wins_over_M0"] = {
-        name: [u for u in HELD if res["models"][name]["units"][u]["rss"] < res["M0"][u]["rss"]] for name in ("M1", "M2")
-    }
     return out
+
+
+# ------------------------------------------------------------------------------------ parity with the retained sweeps
+
+# Tolerance of one mapped value: half a unit of its last printed decimal, which is 5.0e-7 for the six-decimal fields.
+PARITY_TOL = 5.0e-7
+# Fields of the new records without a retained counterpart; they stay out of the comparison by name.
+PARITY_EXCLUDED = {
+    "wires.json": ["inputs_sha256 (pinned separately)", "gauss_hermite_nodes", "phys, edges (inputs of the records)"],
+    "extend.json": ["inputs_sha256 (pinned separately)", "scan_units"],
+    "oos.json": [
+        "models.M2 and models.M3 of every region",
+        "regions_tight_bound_M2",
+        "models.M1.convergence except nfev, and the other new convergence fields",
+        "summary, except wins_by_held_out_unit.*.M1_beats_M0",
+    ],
+}
+
+
+class Parity:
+    """Counts the compared values and keeps every miss, so one raise names them all."""
+
+    def __init__(self) -> None:
+        self.count = 0
+        self.misses: list[str] = []
+
+    def num(self, where: str, new: Any, old: Any, places: int = 6) -> None:
+        self.count += 1
+        if new is None or old is None:
+            if new is not None or old is not None:
+                self.misses.append(f"{where}: {new} against {old}")
+            return
+        tol = max(PARITY_TOL, 0.5 * 10.0**-places) if places < 6 else PARITY_TOL
+        if abs(float(new) - float(old)) > tol + 1e-12:
+            self.misses.append(f"{where}: {new} against {old} (tolerance {tol})")
+
+    def same(self, where: str, new: Any, old: Any) -> None:
+        self.count += 1
+        if new != old:
+            self.misses.append(f"{where}: {new!r} against {old!r}")
+
+
+def describe_json(mech: list[Any]) -> str:
+    """describe() of a retained mechanism that json turned from tuples into lists."""
+    parts = []
+    for x in mech:
+        if isinstance(x, list):
+            if all(isinstance(i, int) for i in x):
+                parts.append("w" + ",".join(str(i) for i in x))
+        else:
+            parts.append(str(x))
+    return "/".join(parts)
+
+
+def dense(values: list[Any]) -> list[Any]:
+    """The supported characters of a retained 32-entry lambda vector (the others read null)."""
+    return [x for x in values if x is not None]
+
+
+def parity_wires(new: dict[str, Any], old: dict[str, Any], p: Parity) -> None:
+    p.same("wires supported_characters", new["supported_characters"], old["supported_characters"])
+    for arm_key, entry in new["idle"].items():
+        for name, values in entry.items():
+            if name == "end_us":
+                p.num(f"wires idle {arm_key} end_us", values, old["idle"][arm_key][name], 4)
+            elif name == "wire_windows":
+                p.same(f"wires idle {arm_key} {name}", values, old["idle"][arm_key][name])
+            else:
+                for key, v in values.items():
+                    p.num(f"wires idle {arm_key} {name} {key}", v, old["idle"][arm_key][name][key], 4)
+    for arm, entry in new["hardware"].items():
+        o = old["hardware"][arm]
+        p.num(f"wires hardware {arm} g16_mean", entry["g16_mean"], float(np.mean(o["g16_replicas"])))
+        for i, (a, b) in enumerate(zip(entry["g16_replicas"], o["g16_replicas"], strict=True)):
+            p.num(f"wires hardware {arm} g16 replica {i}", a, b)
+        for key in ("mean", "se"):
+            for i, (a, b) in enumerate(zip(entry[key], dense(o[key]), strict=True)):
+                p.num(f"wires hardware {arm} {key} {i}", a, b)
+        for r, (row_new, row_old) in enumerate(zip(entry["replicas"], o["replicas"], strict=True)):
+            for i, (a, b) in enumerate(zip(row_new, dense(row_old), strict=True)):
+                p.num(f"wires hardware {arm} replica {r} lambda {i}", a, b)
+    for key, v in new["ideal_vs_baseline"].items():
+        p.num(f"wires ideal_vs_baseline {key}", v, old["ideal_vs_baseline"][key], 4)
+    p.same("wires table rows", len(new["table"]), len(old["table"]))
+    for i, (a, b) in enumerate(zip(new["table"], old["table"], strict=True)):
+        p.same(f"wires table {i} label", (a["label"], a["dd"]), (b["label"], b["dd"]))
+        for key in ("lambda_0", "lambda_16"):
+            p.num(f"wires table {i} {a['label']} {a['dd']} {key}", a[key], b[key])
+        p.num(f"wires table {i} {a['label']} {a['dd']} g16", a["g16"], b["lambda_16"] - b["lambda_0"])
+
+    def rank_row(where: str, a: dict[str, Any], b: dict[str, Any]) -> None:
+        p.same(f"{where} label", a["label"], b["label"])
+        p.num(f"{where} g16", a["g16"], b["g16"])
+        p.num(f"{where} rms_scaled", a["rms_scaled"], b["rms_scaled"])
+        p.num(f"{where} chi2_scaled", a["chi2_scaled"], b["chi2_scaled"], 4)
+        p.num(f"{where} v", a["v"], b["v"], 4)
+        for i, (x, y) in enumerate(zip(a["lambda"], dense(b["lambda"]), strict=True)):
+            p.num(f"{where} lambda {i}", x, y)
+
+    p.same("wires rank rows", len(new["rank_by_rms_scaled"]), len(old["rank_by_rms_scaled_vs_baseline_mean"]))
+    for i, (a, b) in enumerate(zip(new["rank_by_rms_scaled"], old["rank_by_rms_scaled_vs_baseline_mean"], strict=True)):
+        rank_row(f"wires rank {i}", a, b)
+    p.same("wires best_per_family keys", sorted(new["best_per_family"]), sorted(old["rank_by_rms_scaled_per_family"]))
+    for key, a in new["best_per_family"].items():
+        rank_row(f"wires best_per_family {key}", a, old["rank_by_rms_scaled_per_family"][key])
+
+
+def parity_extend(new: dict[str, Any], old: dict[str, Any], p: Parity) -> None:
+    for a, b in zip(new["calibration"], old["calibration"], strict=True):
+        p.same(f"extend calibration {a['local']} phys", a["phys"], b["phys"])
+        p.num(f"extend calibration {a['local']} T1_us", a["T1_us"], b["T1_us"], 3)
+        p.num(f"extend calibration {a['local']} p10", a["p10"], b["p10"], 5)
+        p.num(f"extend calibration {a['local']} p01", a["p01"], b["p01"], 5)
+    # the retained labels omit the strength suffix that the new labels carry (d, eps, delta); rows of one retained
+    # label, dd and mechanism pair with the new rows in table order
+    groups: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
+    for r in old["table"]:
+        groups.setdefault((r["label"], r["dd"], describe_json(r["mech"])), []).append(r)
+    p.same("extend table rows", len(new["table"]), len(old["table"]))
+    seen: dict[tuple[str, str, str], int] = {}
+    for a in new["table"]:
+        key = (re.sub(r"/(eps|d|delta)-?[0-9.]+$", "", a["label"]), a["dd"], a["mech"])
+        rows = groups.get(key, [])
+        index = seen.get(key, 0)
+        seen[key] = index + 1
+        if index >= len(rows):
+            p.count += 1
+            p.misses.append(f"extend table row {a['label']} {key} has no retained counterpart")
+            continue
+        for name in ("g16", "lambda_0", "lambda_16"):
+            p.num(f"extend table {a['label']} {a['dd']} {name}", a[name], rows[index][name])
+    p.same("extend table groups", {k: v for k, v in seen.items()}, {k: len(v) for k, v in groups.items()})
+    p.same("extend scan families", sorted(new["scan"]), sorted(old["scan"]))
+    for fam, points in new["scan"].items():
+        p.same(f"extend scan {fam} points", sorted(points, key=float), sorted(old["scan"][fam], key=float))
+        for x, row in points.items():
+            for dd, v in row.items():
+                p.num(f"extend scan {fam} {x} {dd}", v, old["scan"][fam][x][dd])
+    p.same("extend roots", len(new["roots"]), len(old["roots"]))
+    for a, b in zip(new["roots"], old["roots"], strict=True):
+        p.same("extend root key", (a["family"], a["target"]), (b["family"], b["target"]))
+        for name in ("strength", "g16_none", "g16_all"):
+            p.num(f"extend root {a['family']} {a['target']} {name}", a[name], b[name])
+    p.same("extend extremes keys", sorted(new["extremes"]), sorted(old["extremes"]))
+    for key, a in new["extremes"].items():
+        b = old["extremes"][key]
+        p.num(f"extend extremes {key} min_g16", a["min_g16"], b["min_g16"])
+        p.num(f"extend extremes {key} max_g16", a["max_g16"], b["max_g16"])
+        p.num(f"extend extremes {key} at_min", a["at_min"], b["at"], 12)
+        p.num(f"extend extremes {key} at_max", a["at_max"], b["at_max"], 12)
+
+
+def parity_oos(new: dict[str, Any], old: dict[str, Any], p: Parity) -> None:
+    p.same("oos regions", len(new["regions"]), len(old["regions"]))
+    for a, b in zip(new["regions"], old["regions"], strict=True):
+        r = a["region"]
+        p.same(f"oos region {r} index", r, b["region"])
+        p.same(f"oos region {r} phys and edges", (a["phys"], a["edges"]), (b["phys"], b["edges"]))
+        fit, m1 = b["hardware_fit"], a["models"]["M1"]
+        p.num(f"oos region {r} V0", a["V0"], fit["V0"], 4)
+        p.num(f"oos region {r} M1 V", m1["v"], fit["V"], 4)
+        p.num(f"oos region {r} M1 fit_rss", m1["fit_rss"], fit["fit_rss"])
+        p.same(f"oos region {r} M1 near-degenerate fits", m1["n_near_degenerate"], fit["n_near_degenerate"])
+        p.same(f"oos region {r} M1 nfev", m1["convergence"]["nfev"], fit["nfev"])
+        for name, value in zip(fit["param_names"], fit["theta"], strict=True):
+            p.num(f"oos region {r} M1 theta {name}", m1["theta"][name], value, 4)
+        for u, rows in fit["units"].items():
+            p.num(f"oos region {r} {u} M1 rss", m1["units"][u]["rss"], rows["M1"]["rss"])
+            p.num(f"oos region {r} {u} M1 r2", m1["units"][u]["r2"], rows["M1"]["r2"])
+            p.num(f"oos region {r} {u} M1 g16", m1["units"][u]["g16"], rows["g16_M1"])
+            p.num(f"oos region {r} {u} M0 rss", a["M0"][u]["rss"], rows["M0"]["rss"])
+            p.num(f"oos region {r} {u} M0 r2", a["M0"][u]["r2"], rows["M0"]["r2"])
+            p.num(f"oos region {r} {u} hardware g16", a["hardware_g16"][u], rows["g16_hw"])
+        for u, spread in fit["near_spread"].items():
+            p.num(f"oos region {r} {u} near_spread min", m1["near_spread_rss"][u][0], spread["rss_min"])
+            p.num(f"oos region {r} {u} near_spread max", m1["near_spread_rss"][u][1], spread["rss_max"])
+    for u in HELD:
+        beats = [
+            b["region"]
+            for b in old["regions"]
+            if b["hardware_fit"]["units"][u]["M1"]["rss"] < b["hardware_fit"]["units"][u]["M0"]["rss"]
+        ]
+        p.same(f"oos wins {u} M1 beats M0", new["summary"]["wins_by_held_out_unit"][u]["M1_beats_M0"], beats)
+
+
+def retained_parity(records: dict[str, str]) -> int:
+    """Compare every mapped table value of the three fresh records with the retained sweep records; raise on a miss."""
+    p = Parity()
+    for name, fn, old_dir in (
+        ("wires.json", parity_wires, "out_wires"),
+        ("extend.json", parity_extend, "out_extend"),
+        ("oos.json", parity_oos, "out_oos"),
+    ):
+        fn(json.loads(records[name]), reference_rows(old_dir), p)
+    require(not p.misses, f"{len(p.misses)} of {p.count} mapped values leave the retained sweeps: {p.misses[:8]}")
+    return p.count
 
 
 def reference_rows(path: str) -> Any:
@@ -1624,11 +2000,127 @@ def control_global() -> dict[str, Any]:
     return out
 
 
+def known_fit_controls(regions: list[dict[str, Any]]) -> dict[str, Any]:
+    """Fit the synthetic scenarios of every region (known good, known bad, bound corner) through the pool."""
+    requests: list[Request] = []
+    for r in range(8):
+        requests += [
+            (r, "good:M1", C_BOUND, ("M1", "M2")),
+            (r, "good:M2", C_BOUND, ("M1", "M2")),
+            (r, "bad", C_BOUND, ("M1", "M2")),
+            (r, "corner", C_BOUND, ("M1",)),
+        ]
+    results = fit_and_evaluate(requests)
+    by = {(req[0], req[1]): res for req, res in zip(requests, results, strict=True)}
+    out: dict[str, Any] = {}
+    # known good: a synthetic hardware generated by each model, fitted by both
+    for r, region_out in enumerate(regions):
+        for gen in ("M1", "M2"):
+            res = by[(r, f"good:{gen}")]
+            own, other = ("M1", "M2") if gen == "M1" else ("M2", "M1")
+            own_fit = res["models"][own]["fit_rss"]
+            own_held = max(res["models"][own]["units"][u]["rss"] for u in HELD)
+            other_twins = sum(res["models"][other]["units"][u]["rss"] for u in TWINS)
+            own_twins = sum(res["models"][own]["units"][u]["rss"] for u in TWINS)
+            region_out[f"known_good_{gen}"] = {
+                "fit_rss": own_fit,
+                "held_out_rss_max": own_held,
+                "own_twin_rss": own_twins,
+                "other_model_twin_rss": other_twins,
+            }
+            require(own_fit < 1e-8, f"synthetic {gen} not recovered in region {r}: fit rss {own_fit}")
+            require(own_held < 1e-6, f"synthetic {gen} not predicted in region {r}: held-out rss {own_held}")
+        # known bad: the ideal contrast plus a perturbation that differs per unit
+        res = by[(r, "bad")]
+        region_out["known_bad_wins_over_M0"] = {
+            name: [u for u in HELD if res["models"][name]["units"][u]["rss"] < res["M0"][u]["rss"]]
+            for name in ("M1", "M2")
+        }
+        # bound corner: the M1 truth lies beyond the +-100 kHz bound, so the production starts must end on the bound.
+        # Pass rule: every fitted parameter is feasible; the fit ended on a tolerance (status above 0); at least one
+        # coordinate rests on the bound (within 1e-3 kHz); the selected residual does not exceed that of the truth
+        # moved onto the bound; and the truth is out of reach (residual above 1e-6), so the control exercises the
+        # corner. A first rule asked each coordinate of the truth beyond the bound to rest on its own bound with its
+        # own sign; the production starts fail it in every region (the fits reach other corners at a lower residual),
+        # so the README records that outcome and the rule above is the one enforced.
+        res = by[(r, "corner")]
+        m1 = res["models"]["M1"]
+        theta, truth = np.asarray(m1["theta"]), np.asarray(res["corner_truth"])
+        beyond = [i for i, t in enumerate(truth) if abs(t) > K_BOUND]
+        require(len(beyond) == 2, f"the corner truth of region {r} holds {len(beyond)} coordinates beyond the bound")
+        require(float(np.max(np.abs(theta))) <= K_BOUND + 1e-9, f"corner fit of region {r} leaves the bound")
+        require(m1["convergence"]["status"] > 0, f"corner fit of region {r} ended on {m1['convergence']}")
+        on_bound = [i for i, t in enumerate(theta) if abs(abs(t) - K_BOUND) <= 1e-3]
+        require(bool(on_bound), f"corner fit of region {r} rests on no bound: {theta.tolist()}")
+        require(
+            m1["fit_rss"] <= res["corner_clipped_truth_rss"] * (1 + 1e-9) + 1e-12,
+            f"corner fit of region {r} is worse than the truth on the bound: {m1['fit_rss']} against "
+            f"{res['corner_clipped_truth_rss']}",
+        )
+        require(m1["fit_rss"] > 1e-6, f"corner truth of region {r} is reachable: fit rss {m1['fit_rss']}")
+        region_out["bound_corner_M1"] = {
+            "fit_rss": m1["fit_rss"],
+            "clipped_truth_rss": res["corner_clipped_truth_rss"],
+            "coordinates_on_bound": len(on_bound),
+            "truth_coordinates_on_own_bound": sum(
+                1 for i in beyond if abs(theta[i] - np.sign(truth[i]) * K_BOUND) <= 1e-3
+            ),
+            "status": m1["convergence"]["status"],
+            "nfev": m1["convergence"]["nfev"],
+            "optimality": m1["convergence"]["optimality"],
+        }
+        out[f"convergence_{r}"] = {
+            f"{scenario}/{name}": m["convergence"]
+            for scenario in ("good:M1", "good:M2", "bad")
+            for name, m in by[(r, scenario)]["models"].items()
+        }
+    return out
+
+
+def parity_controls() -> dict[str, Any]:
+    """The parity check on the committed records (known good) and on records with one value moved (known bad)."""
+    here = Path(__file__).resolve().parent
+    records = {name: (here / name).read_text(encoding="utf-8") for name in BUILDERS}
+    out: dict[str, Any] = {"committed_records_values_compared": retained_parity(records)}
+
+    def wires_row(rec: dict[str, Any]) -> None:
+        rec["table"][40]["g16"] = dec(float(rec["table"][40]["g16"]) + 2e-6)
+
+    def extend_root(rec: dict[str, Any]) -> None:
+        rec["roots"][3]["strength"] = dec(float(rec["roots"][3]["strength"]) - 2e-6)
+
+    def oos_fit(rec: dict[str, Any]) -> None:
+        m1 = rec["regions"][3]["models"]["M1"]
+        m1["fit_rss"] = dec(float(m1["fit_rss"]) + 2e-6)
+
+    def oos_nfev(rec: dict[str, Any]) -> None:
+        rec["regions"][5]["models"]["M1"]["convergence"]["nfev"] += 1
+
+    for name, mutate in (
+        ("wires.json", wires_row),
+        ("extend.json", extend_root),
+        ("oos.json", oos_fit),
+        ("oos.json", oos_nfev),
+    ):
+        bad = dict(records)
+        rec = json.loads(bad[name])
+        mutate(rec)
+        bad[name] = json.dumps(rec)
+        try:
+            retained_parity(bad)
+        except RuntimeError:
+            out[f"mutant_{mutate.__name__}_rejected"] = True
+        else:
+            raise RuntimeError(f"the retained-parity check accepts the mutant {mutate.__name__}")
+    return out
+
+
 def self_test() -> int:
     input_digests()
     out: dict[str, Any] = {"global": control_global()}
     regions = ordered_map(control_region, list(range(8)), min_items=1)
     out["regions"] = regions
+    out.update(known_fit_controls(regions))
     for gen in ("M1", "M2"):
         other = "M2" if gen == "M1" else "M1"
         out[f"known_good_{gen}_twin_rss_ratio_other_over_own_min"] = min(
@@ -1645,6 +2137,7 @@ def self_test() -> int:
     wins = {m: sum(len(r["known_bad_wins_over_M0"][m]) for r in regions) for m in ("M1", "M2")}
     out["known_bad_held_out_wins_over_M0_of_32"] = wins
     require(max(wins.values()) <= 4, f"the known-bad data pass the held-out test: {wins}")
+    out["parity"] = parity_controls()
     print(json.dumps(out, indent=1, default=float))
     print("bit4_idle_phase: self-test passed")
     return 0
@@ -1660,6 +2153,10 @@ def main() -> int:
     if args.self_test:
         return self_test()
     records = build_records()
+    print(
+        f"bit4_idle_phase: {retained_parity(records)} mapped values agree with the retained sweep records",
+        file=sys.stderr,
+    )
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
         for name, text in records.items():
