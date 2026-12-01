@@ -35,3 +35,9 @@ first seen in scratch runs on the compute workstation:
 | b | 4, 4 | 7 | 0 |
 | b-flip | 4, 4 | 8 | 8 (off V(K)) |
 | a with y(1) + 1 | 2, 2 | 19 | 19 (off V(K)) |
+
+## Components (added 2026-12-01, after exploratory runs)
+
+minAssGTZ of K over Q(i) returns the primes of degrees 20 (9 linear forms) and 30 (4 linear forms), 32 s. In scratch
+runs on the compute workstation the limit of arc a satisfies every generator of the degree-20 prime and 27 of the
+degree-30 prime fail; the limit of arc b satisfies both, so it lies on C_20 n C_30.

@@ -20,7 +20,8 @@ Arcs (coordinates s1..s9):
 
 For arcs a, b and b-flip, and for arc a with its limit moved, the record also takes the leading coefficients of the 24
 selected Pfaffians of the Schur form W (the generators G of map-wm-qi.log) and evaluates the 144 relations of K
-(relations-wm-qi.log) there: the limit of an arc in W8 lies on V_+(K), and the two mutants do not.
+(relations-wm-qi.log) and the generators of the two minimal primes of K there: the limit of an arc in W8 lies on
+V_+(K), the limit of a on C_20 alone and that of b on C_20 n C_30, and the two mutants leave V_+(K).
 
 The record also binds the C block to the weight-slice frame of weight_slice_fiber_relations.build_slice("N-") entry by
 entry, and checks that the orbit tangent space at z_0 and the nine normal vectors span C^15 (the slice is transverse).
@@ -223,6 +224,10 @@ def limit_script(name: str, perturb: bool) -> str:
             "map at=Y,0,yl2[1..24]; ideal Kat=at(K);",
             'print("RESULT relations "+string(ncols(K)));',
             'print("RESULT relations_nonzero_at_limit "+string(size(simplify(Kat,2))));',
+            'LIB "primdec.lib"; list Lp=minAssGTZ(K); int q; print("RESULT primes "+string(size(Lp)));',
+            "for(q=1;q<=size(Lp);q++){ ideal Pq=std(Lp[q]); ideal Pat=at(Pq);",
+            ' print("RESULT prime_"+string(q)+" "+string(mult(Pq))+","+string(size(jet(Pq,1)))',
+            ' +","+string(size(simplify(Pat,2)))); }',
             "quit;",
         )
     )
@@ -260,6 +265,10 @@ def run_limit(item: tuple[str, bool]) -> dict[str, Any]:
         "limit_nonzero": int(results["limit_nonzero"]),
         "relations": int(results["relations"]),
         "relations_nonzero_at_limit": int(results["relations_nonzero_at_limit"]),
+        # (degree, linear forms in the reduced basis, generators nonzero at the limit) of each minimal prime of K
+        "primes": sorted(
+            [int(x) for x in results[f"prime_{q}"].split(",")] for q in range(1, int(results["primes"]) + 1)
+        ),
     }
 
 
@@ -334,8 +343,16 @@ def verdicts(record: dict[str, Any]) -> list[str]:
         ("b-flip", False): (4, None, False),
         ("a", True): (2, None, False),
     }
+    # the degree-20 and degree-30 primes of K that hold each W8 arc limit
+    components = {("a", False): {20}, ("b", False): {20, 30}}
     for limit in record["limits"]:
         order, _, on_k = expected[(limit["arc"], limit["perturbed"])]
+        degrees = [p[0] for p in limit["primes"]]
+        if degrees != [20, 30]:
+            out.append(f"limit {limit['arc']}: minimal primes of degrees {degrees}, expected 20 and 30")
+        holding = {p[0] for p in limit["primes"] if p[2] == 0}
+        if (limit["arc"], limit["perturbed"]) in components and holding != components[(limit["arc"], limit["perturbed"])]:
+            out.append(f"limit {limit['arc']}: on the primes of degrees {sorted(holding)}")
         label = f"limit {limit['arc']}{' perturbed' if limit['perturbed'] else ''}"
         if limit["order_selected"] != order or limit["order_all"] != order or limit["relations"] != 144:
             out.append(f"{label}: orders {limit['order_selected']}, {limit['order_all']}, expected {order}")
