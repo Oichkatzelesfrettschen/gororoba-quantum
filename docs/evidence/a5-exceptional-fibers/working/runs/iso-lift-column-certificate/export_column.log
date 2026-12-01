@@ -1,0 +1,169 @@
+// ** redefining sat1 (;return();) export_column.sing:1
+// ** redefining sat2 (;return();) export_column.sing:1
+// ** redefining minSat (;return();) export_column.sing:1
+// ** redefining quotMin (;return();) export_column.sing:1
+// ** redefining factor (;return();) export_column.sing:1
+// ** redefining idealsEqual (;return();) export_column.sing:1
+// ** redefining idealsEqual (;return();) export_column.sing:1
+// ** redefining specialIdealsEqual (;return();) export_column.sing:1
+// ** redefining stdIdealsEqual (;return();) export_column.sing:1
+// ** redefining primaryTest (;return();) export_column.sing:1
+// ** redefining primaryTest (;return();) export_column.sing:1
+// ** redefining gcdTest (;return();) export_column.sing:1
+// ** redefining gcdTest (;return();) export_column.sing:1
+// ** redefining splitPrimary (;return();) export_column.sing:1
+// ** redefining splitCharp (;return();) export_column.sing:1
+// ** redefining zero_decomp (;return();) export_column.sing:1
+// ** redefining zero_decomp (;return();) export_column.sing:1
+// ** redefining extF (;return();) export_column.sing:1
+// ** redefining zeroSp (;return();) export_column.sing:1
+// ** redefining zeroSepClos (;return();) export_column.sing:1
+// ** redefining insepDecomp_i (;return();) export_column.sing:1
+// ** redefining clearSB (;return();) export_column.sing:1
+// ** redefining clearSBNeu (;return();) export_column.sing:1
+// ** redefining teilt (;return();) export_column.sing:1
+// ** redefining independSet (;return();) export_column.sing:1
+// ** redefining maxIndependSet (;return();) export_column.sing:1
+// ** redefining prepareQuotientring (;return();) export_column.sing:1
+// ** redefining cleanPrimary (;return();) export_column.sing:1
+// ** redefining minAssPrimesoldE (;return();) export_column.sing:1
+// ** redefining minAssPrimesold (;return();) export_column.sing:1
+// ** redefining minAssPrimesold_i (;return();) export_column.sing:1
+// ** redefining primT (;return();) export_column.sing:1
+// ** redefining minAssPrimesE (;return();) export_column.sing:1
+// ** redefining minAssPrimes (;return();) export_column.sing:1
+// ** redefining minAssPrimes_i (;return();) export_column.sing:1
+// ** redefining union (;return();) export_column.sing:1
+// ** redefining equidim (;return();) export_column.sing:1
+// ** redefining equidim (;return();) export_column.sing:1
+// ** redefining equidimMax (;return();) export_column.sing:1
+// ** redefining equidimMax (;return();) export_column.sing:1
+// ** redefining islp (;return();) export_column.sing:1
+// ** redefining algeDecoE (;return();) export_column.sing:1
+// ** redefining algeDeco (;return();) export_column.sing:1
+// ** redefining algeDeco_i (;return();) export_column.sing:1
+// ** redefining prepare_absprimdec (;return();) export_column.sing:1
+// ** redefining decompE (;return();) export_column.sing:1
+// ** redefining decomp (;return();) export_column.sing:1
+// ** redefining decomp_i (;return();) export_column.sing:1
+// ** redefining powerCoeffs (;return();) export_column.sing:1
+// ** redefining sep (;return();) export_column.sing:1
+// ** redefining sep (;return();) export_column.sing:1
+// ** redefining zeroRad (;return();) export_column.sing:1
+// ** redefining zeroRad (;return();) export_column.sing:1
+// ** redefining algeRad (;return();) export_column.sing:1
+// ** redefining radicalEHV (;return();) export_column.sing:1
+// ** redefining radicalEHV (;return();) export_column.sing:1
+// ** redefining Ann (;return();) export_column.sing:1
+// ** redefining Ann (;return();) export_column.sing:1
+// ** redefining int_ass_primary_e (;return();) export_column.sing:1
+// ** redefining AnnExt_R (;return();) export_column.sing:1
+// ** redefining analyze (;return();) export_column.sing:1
+// ** redefining simplifyIdeal (;return();) export_column.sing:1
+// ** redefining ini_mod (;return();) export_column.sing:1
+// ** redefining min_ass_prim_charsets_i (;return();) export_column.sing:1
+// ** redefining min_ass_prim_charsets0_i (;return();) export_column.sing:1
+// ** redefining min_ass_prim_charsets1_i (;return();) export_column.sing:1
+// ** redefining prim_dec_i (;return();) export_column.sing:1
+// ** redefining pseudo_prim_dec_charsets_i (;return();) export_column.sing:1
+// ** redefining pseudo_prim_dec_special_charsets_i (;return();) export_column.sing:1
+// ** redefining pseudo_prim_dec_i_i (;return();) export_column.sing:1
+// ** redefining extraction (;return();) export_column.sing:1
+// ** redefining minsat (;return();) export_column.sing:1
+// ** redefining minsat_ppd (;return();) export_column.sing:1
+// ** redefining minquot (;return();) export_column.sing:1
+// ** redefining special_ideals_equal (;return();) export_column.sing:1
+// ** redefining convList (;return();) export_column.sing:1
+// ** redefining reconvList (;return();) export_column.sing:1
+// ** redefining primdecGTZE (;return();) export_column.sing:1
+// ** redefining primdecGTZE (;return();) export_column.sing:1
+// ** redefining primdecGTZ (;return();) export_column.sing:1
+// ** redefining primdecGTZ (;return();) export_column.sing:1
+// ** redefining primdecGTZ_i (;return();) export_column.sing:1
+// ** redefining absPrimdecGTZE (;return();) export_column.sing:1
+// ** redefining absPrimdecGTZE (;return();) export_column.sing:1
+// ** redefining absPrimdecGTZ (;return();) export_column.sing:1
+// ** redefining absPrimdecGTZ (;return();) export_column.sing:1
+// ** redefining absPrimdecGTZ_i (;return();) export_column.sing:1
+// ** redefining primdecSYE (;return();) export_column.sing:1
+// ** redefining primdecSYE (;return();) export_column.sing:1
+// ** redefining primdecSY (;return();) export_column.sing:1
+// ** redefining primdecSY (;return();) export_column.sing:1
+// ** redefining primdecSY_i (;return();) export_column.sing:1
+// ** redefining minAssGTZE (;return();) export_column.sing:1
+// ** redefining minAssGTZE (;return();) export_column.sing:1
+// ** redefining minAssGTZ (;return();) export_column.sing:1
+// ** redefining minAssGTZ (;return();) export_column.sing:1
+// ** redefining minAssGTZ_i (;return();) export_column.sing:1
+// ** redefining minAssCharE (;return();) export_column.sing:1
+// ** redefining minAssCharE (;return();) export_column.sing:1
+// ** redefining minAssChar (;return();) export_column.sing:1
+// ** redefining minAssChar (;return();) export_column.sing:1
+// ** redefining minAssChar_i (;return();) export_column.sing:1
+// ** redefining minAssChar_i (;return();) export_column.sing:1
+// ** redefining equiRadical (;return();) export_column.sing:1
+// ** redefining equiRadical (;return();) export_column.sing:1
+// ** redefining radical (;return();) export_column.sing:1
+// ** redefining radical (;return();) export_column.sing:1
+// ** redefining radicalKL (;return();) export_column.sing:1
+// ** redefining radicalSL (;return();) export_column.sing:1
+// ** redefining radicalReduction (;return();) export_column.sing:1
+// ** redefining radicalSLIteration (;return();) export_column.sing:1
+// ** redefining newMaxIndependSetDp (;return();) export_column.sing:1
+// ** redefining newMaxIndependSetDp (;return();) export_column.sing:1
+// ** redefining prepareAss (;return();) export_column.sing:1
+// ** redefining prepareAss (;return();) export_column.sing:1
+// ** redefining equidimMaxEHV (;return();) export_column.sing:1
+// ** redefining equidimMaxEHV (;return();) export_column.sing:1
+// ** redefining testPrimaryE (;return();) export_column.sing:1
+// ** redefining testPrimaryE (;return();) export_column.sing:1
+// ** redefining testPrimary (;return();) export_column.sing:1
+// ** redefining testPrimary (;return();) export_column.sing:1
+// ** redefining testPrimary_i (;return();) export_column.sing:1
+// ** redefining zerodec (;return();) export_column.sing:1
+// ** redefining zerodec (;return();) export_column.sing:1
+// ** redefining newDecompStepE (;return();) export_column.sing:1
+// ** redefining newDecompStep (;return();) export_column.sing:1
+// ** redefining newDecompStep_i (;return();) export_column.sing:1
+// ** redefining newReduction (;return();) export_column.sing:1
+// ** redefining minAssE (;return();) export_column.sing:1
+// ** redefining minAssSL (;return();) export_column.sing:1
+// ** redefining minAssSLIteration (;return();) export_column.sing:1
+// ** redefining newMaxIndependSetLp (;return();) export_column.sing:1
+// ** redefining newZero_decomp (;return();) export_column.sing:1
+// ** redefining check_variables (;return();) export_column.sing:1
+// ** redefining prep_decomp (;return();) export_column.sing:1
+// ** redefining minAss (;return();) export_column.sing:1
+// ** redefining minAss (;return();) export_column.sing:1
+// ** redefining primdec (;return();) export_column.sing:1
+// ** redefining primdec (;return();) export_column.sing:1
+RESULT header_adjugate_identity 1
+RESULT weight_pivot_square 1
+RESULT weight_pivot_on_axis 1
+RESULT pivot_units_at_origin 1 1
+RESULT axis_unit 64*s2^6+(-128*i)*s2^5-192*s2^4+(256*i)*s2^3+192*s2^2+(-128*i)*s2-64
+RESULT germ_before 6 2 4
+RESULT component 6 2 1
+RESULT germ_after 5 14 5
+RESULT germ_inhomogeneous 0
+RESULT pfaffian_nonzero 84
+RESULT pfaffian_max_weight 8
+RESULT pfaffian_inhomogeneous
+RESULT generators 17
+RESULT selected 12,15,18,27,30,33,49,51,52,54,55,84,109,123,124,125,126
+RESULT generator_weights 5,4,5,6,5,6,3,4,4,5,5,3,6,3,3,4,5
+RESULT header_max_weight 15 8
+RESULT header_normal_forms_nonzero 17
+RESULT coefficient_split 0
+RESULT header_outside_span 0
+RESULT lift_residual 0
+RESULT lift_shape 17 17 0
+RESULT lift_determinant_nonzero 1
+RESULT unit_witness_found 1
+RESULT unit_residual 0
+RESULT germ_reverse_residual 0
+// ** redefining bad (int jc; poly Dj; matrix Cf; int bad=0; link out; int t0=timer;) export_column.sing:360
+RESULT columns 17 residual_columns 0 seconds 5
+RESULT span_coefficient_split 0
+RESULT span_outside 0
+RESULT span_targets 126 residual 0 seconds 32

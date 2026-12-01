@@ -44,6 +44,24 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "QISKIT_NUM_PROCS=1 RAYON_NUM_THREADS=1 \"$PYTHON\" -B -W error scripts/right_map_orientation_degree.py --check",
+      "name": "core-right-map-orientation-degree",
+      "seconds": 20,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/annihilator-geometry/right-map-orientation.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/right_map_orientation_degree.py --self-test && \"$PYTHON\" -B -W error -O scripts/right_map_orientation_degree.py --self-test",
+      "name": "core-right-map-orientation-degree-self-test",
+      "seconds": 10
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error -m pytest -q tests/gororoba_quantum/test_coherent_algebra_probes.py",
       "name": "core-coherent-algebra-operators",
       "seconds": 5
@@ -5118,6 +5136,24 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_twist_moments.py --check docs/evidence/a5-twist-moments/result.json",
+      "name": "core-a5-twist-moments",
+      "seconds": 40.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-twist-moments/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_twist_moments.py --self-test && \"$PYTHON\" -B -W error -O scripts/a5_twist_moments.py --self-test",
+      "name": "core-a5-twist-moments-self-test",
+      "seconds": 60.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_select_sign_mutation.py --check docs/evidence/a5-select-sign-mutation/result.json",
       "name": "core-a5-select-sign-mutation",
       "seconds": 60.0,
@@ -6156,7 +6192,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -O -W error docs/evidence/a5-kernel-bundles-residuals/nullity4_kernel_gauss.py --self-test",
       "name": "core-nullity4-kernel-gauss-self-test",
-      "seconds": 20.40
+      "seconds": 20.4
     },
     {
       "suite": "core",
@@ -6677,6 +6713,76 @@
       "name": "core-a5-iso-induced-slice-map-self-test",
       "seconds": 60.0,
       "workers": 1
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/check_column.py --check",
+      "name": "core-a5-iso-lift-column-certificate",
+      "seconds": 6.0,
+      "workers": "all"
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/check_column.py --self-test && \"$PYTHON\" -B -W error -O docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/check_column.py --self-test",
+      "name": "core-a5-iso-lift-column-certificate-self-test",
+      "seconds": 5.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/independence.py --check",
+      "name": "core-a5-iso-class-independence",
+      "seconds": 2.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/independence.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/independence.py --self-test && \"$PYTHON\" -B -W error -O docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/independence.py --self-test",
+      "name": "core-a5-iso-class-independence-self-test",
+      "seconds": 3.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/slice-map-sign-parity/slice_map_sign_parity.py --check",
+      "name": "core-a5-slice-map-sign-parity",
+      "seconds": 5.0,
+      "workers": 4,
+      "replays": [
+        "docs/evidence/a5-exceptional-fibers/working/runs/slice-map-sign-parity/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/slice-map-sign-parity/slice_map_sign_parity.py --self-test && \"$PYTHON\" -B -W error -O docs/evidence/a5-exceptional-fibers/working/runs/slice-map-sign-parity/slice_map_sign_parity.py --self-test",
+      "name": "core-a5-slice-map-sign-parity-self-test",
+      "seconds": 15.0,
+      "workers": 4
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/structure/grading_characters.py --check",
+      "name": "core-a5-grading-characters",
+      "seconds": 3.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-exceptional-fibers/structure/grading-characters.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/structure/grading_characters.py --self-test && \"$PYTHON\" -B -W error -O docs/evidence/a5-exceptional-fibers/structure/grading_characters.py --self-test",
+      "name": "core-a5-grading-characters-self-test",
+      "seconds": 1.0
     },
     {
       "suite": "core",
@@ -7544,6 +7650,17 @@
       "seconds": 30,
       "replays": [
         "docs/evidence/quandela/belenos_offline_mitigation.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/archive/reviews/a5-242-redesign/g16_dd_reading.py --check docs/archive/reviews/a5-242-redesign/g16_dd_reading.json",
+      "name": "core-a5-242-g16-dd-reading",
+      "seconds": 0.9,
+      "workers": 1,
+      "replays": [
+        "docs/archive/reviews/a5-242-redesign/g16_dd_reading.json"
       ]
     }
   ],

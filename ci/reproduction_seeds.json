@@ -45,6 +45,54 @@
    "count": 2
   },
   {
+   "path": "gororoba_quantum/affine_residual_challenger.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 0,
+   "count": 1
+  },
+  {
+   "path": "gororoba_quantum/affine_residual_challenger.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 1,
+   "count": 1
+  },
+  {
+   "path": "gororoba_quantum/affine_residual_challenger.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 2,
+   "count": 1
+  },
+  {
+   "path": "gororoba_quantum/affine_residual_challenger.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 3,
+   "count": 1
+  },
+  {
+   "path": "gororoba_quantum/affine_residual_challenger.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 4,
+   "count": 1
+  },
+  {
+   "path": "gororoba_quantum/affine_residual_challenger.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 5,
+   "count": 1
+  },
+  {
+   "path": "gororoba_quantum/affine_residual_challenger.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 6,
+   "count": 1
+  },
+  {
+   "path": "gororoba_quantum/affine_residual_challenger.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 7,
+   "count": 1
+  },
+  {
    "path": "gororoba_quantum/calibration_snapshot.py",
    "name": "PROBE_SEED",
    "value": 20261015,
@@ -67,6 +115,54 @@
    "name": "seed",
    "value": 230,
    "count": 4
+  },
+  {
+   "path": "gororoba_quantum/compile_evidence.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 20261010,
+   "count": 1
+  },
+  {
+   "path": "gororoba_quantum/compile_evidence.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 20261011,
+   "count": 1
+  },
+  {
+   "path": "gororoba_quantum/compile_evidence.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 20261012,
+   "count": 1
+  },
+  {
+   "path": "gororoba_quantum/compile_evidence.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 20261013,
+   "count": 1
+  },
+  {
+   "path": "gororoba_quantum/compile_evidence.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 20261014,
+   "count": 1
+  },
+  {
+   "path": "gororoba_quantum/compile_evidence.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 20261015,
+   "count": 1
+  },
+  {
+   "path": "gororoba_quantum/compile_evidence.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 20261016,
+   "count": 1
+  },
+  {
+   "path": "gororoba_quantum/compile_evidence.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 20261017,
+   "count": 1
   },
   {
    "path": "gororoba_quantum/conditional_ramsey.py",
@@ -185,6 +281,54 @@
   {
    "path": "gororoba_quantum/hybrid_shor.py",
    "name": "--seed",
+   "value": 7,
+   "count": 1
+  },
+  {
+   "path": "gororoba_quantum/linear_conjugation_challenger.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 0,
+   "count": 1
+  },
+  {
+   "path": "gororoba_quantum/linear_conjugation_challenger.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 1,
+   "count": 1
+  },
+  {
+   "path": "gororoba_quantum/linear_conjugation_challenger.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 2,
+   "count": 1
+  },
+  {
+   "path": "gororoba_quantum/linear_conjugation_challenger.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 3,
+   "count": 1
+  },
+  {
+   "path": "gororoba_quantum/linear_conjugation_challenger.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 4,
+   "count": 1
+  },
+  {
+   "path": "gororoba_quantum/linear_conjugation_challenger.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 5,
+   "count": 1
+  },
+  {
+   "path": "gororoba_quantum/linear_conjugation_challenger.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 6,
+   "count": 1
+  },
+  {
+   "path": "gororoba_quantum/linear_conjugation_challenger.py",
+   "name": "DEFAULT_SEEDS",
    "value": 7,
    "count": 1
   },
@@ -616,8 +760,104 @@
   },
   {
    "path": "scripts/gl52_split_conjugators.py",
+   "name": "HOLDOUT_SEEDS",
+   "value": 8,
+   "count": 1
+  },
+  {
+   "path": "scripts/gl52_split_conjugators.py",
+   "name": "HOLDOUT_SEEDS",
+   "value": 9,
+   "count": 1
+  },
+  {
+   "path": "scripts/gl52_split_conjugators.py",
+   "name": "HOLDOUT_SEEDS",
+   "value": 10,
+   "count": 1
+  },
+  {
+   "path": "scripts/gl52_split_conjugators.py",
+   "name": "HOLDOUT_SEEDS",
+   "value": 11,
+   "count": 1
+  },
+  {
+   "path": "scripts/gl52_split_conjugators.py",
+   "name": "HOLDOUT_SEEDS",
+   "value": 12,
+   "count": 1
+  },
+  {
+   "path": "scripts/gl52_split_conjugators.py",
+   "name": "HOLDOUT_SEEDS",
+   "value": 13,
+   "count": 1
+  },
+  {
+   "path": "scripts/gl52_split_conjugators.py",
+   "name": "HOLDOUT_SEEDS",
+   "value": 14,
+   "count": 1
+  },
+  {
+   "path": "scripts/gl52_split_conjugators.py",
+   "name": "HOLDOUT_SEEDS",
+   "value": 15,
+   "count": 1
+  },
+  {
+   "path": "scripts/gl52_split_conjugators.py",
    "name": "SAMPLE_SEED",
    "value": 20261017,
+   "count": 1
+  },
+  {
+   "path": "scripts/gl52_split_conjugators.py",
+   "name": "SEEDS",
+   "value": 0,
+   "count": 1
+  },
+  {
+   "path": "scripts/gl52_split_conjugators.py",
+   "name": "SEEDS",
+   "value": 1,
+   "count": 1
+  },
+  {
+   "path": "scripts/gl52_split_conjugators.py",
+   "name": "SEEDS",
+   "value": 2,
+   "count": 1
+  },
+  {
+   "path": "scripts/gl52_split_conjugators.py",
+   "name": "SEEDS",
+   "value": 3,
+   "count": 1
+  },
+  {
+   "path": "scripts/gl52_split_conjugators.py",
+   "name": "SEEDS",
+   "value": 4,
+   "count": 1
+  },
+  {
+   "path": "scripts/gl52_split_conjugators.py",
+   "name": "SEEDS",
+   "value": 5,
+   "count": 1
+  },
+  {
+   "path": "scripts/gl52_split_conjugators.py",
+   "name": "SEEDS",
+   "value": 6,
+   "count": 1
+  },
+  {
+   "path": "scripts/gl52_split_conjugators.py",
+   "name": "SEEDS",
+   "value": 7,
    "count": 1
   },
   {
@@ -663,6 +903,150 @@
    "count": 1
   },
   {
+   "path": "scripts/iqm_cancellation_probe.py",
+   "name": "SEEDS",
+   "value": 0,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_cancellation_probe.py",
+   "name": "SEEDS",
+   "value": 1,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_cancellation_probe.py",
+   "name": "SEEDS",
+   "value": 2,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_cancellation_probe.py",
+   "name": "SEEDS",
+   "value": 3,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_cancellation_probe.py",
+   "name": "SEEDS",
+   "value": 4,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_cancellation_probe.py",
+   "name": "SEEDS",
+   "value": 5,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_cancellation_probe.py",
+   "name": "SEEDS",
+   "value": 6,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_cancellation_probe.py",
+   "name": "SEEDS",
+   "value": 7,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_cancellation_probe.py",
+   "name": "SEEDS",
+   "value": 8,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_cancellation_probe.py",
+   "name": "SEEDS",
+   "value": 9,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_cancellation_probe.py",
+   "name": "SEEDS",
+   "value": 10,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_cancellation_probe.py",
+   "name": "SEEDS",
+   "value": 11,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_cancellation_probe.py",
+   "name": "SEEDS",
+   "value": 12,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_cancellation_probe.py",
+   "name": "SEEDS",
+   "value": 13,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_cancellation_probe.py",
+   "name": "SEEDS",
+   "value": 14,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_cancellation_probe.py",
+   "name": "SEEDS",
+   "value": 15,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_cancellation_probe.py",
+   "name": "SEEDS",
+   "value": 16,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_cancellation_probe.py",
+   "name": "SEEDS",
+   "value": 17,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_cancellation_probe.py",
+   "name": "SEEDS",
+   "value": 18,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_cancellation_probe.py",
+   "name": "SEEDS",
+   "value": 19,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_cancellation_probe.py",
+   "name": "SEEDS",
+   "value": 20,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_cancellation_probe.py",
+   "name": "SEEDS",
+   "value": 21,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_cancellation_probe.py",
+   "name": "SEEDS",
+   "value": 22,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_cancellation_probe.py",
+   "name": "SEEDS",
+   "value": 23,
+   "count": 1
+  },
+  {
    "path": "scripts/iqm_probe_audit.py",
    "name": "default_rng",
    "value": 20261023,
@@ -672,6 +1056,54 @@
    "path": "scripts/iqm_signed_probe.py",
    "name": "PREDICTION_SEED",
    "value": 20261022,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_signed_probe.py",
+   "name": "SEEDS",
+   "value": 0,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_signed_probe.py",
+   "name": "SEEDS",
+   "value": 1,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_signed_probe.py",
+   "name": "SEEDS",
+   "value": 2,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_signed_probe.py",
+   "name": "SEEDS",
+   "value": 3,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_signed_probe.py",
+   "name": "SEEDS",
+   "value": 4,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_signed_probe.py",
+   "name": "SEEDS",
+   "value": 5,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_signed_probe.py",
+   "name": "SEEDS",
+   "value": 6,
+   "count": 1
+  },
+  {
+   "path": "scripts/iqm_signed_probe.py",
+   "name": "SEEDS",
+   "value": 7,
    "count": 1
   },
   {
@@ -735,6 +1167,54 @@
    "count": 1
   },
   {
+   "path": "scripts/mod15_signed_multiplier_census.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 0,
+   "count": 1
+  },
+  {
+   "path": "scripts/mod15_signed_multiplier_census.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 1,
+   "count": 1
+  },
+  {
+   "path": "scripts/mod15_signed_multiplier_census.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 2,
+   "count": 1
+  },
+  {
+   "path": "scripts/mod15_signed_multiplier_census.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 3,
+   "count": 1
+  },
+  {
+   "path": "scripts/mod15_signed_multiplier_census.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 4,
+   "count": 1
+  },
+  {
+   "path": "scripts/mod15_signed_multiplier_census.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 5,
+   "count": 1
+  },
+  {
+   "path": "scripts/mod15_signed_multiplier_census.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 6,
+   "count": 1
+  },
+  {
+   "path": "scripts/mod15_signed_multiplier_census.py",
+   "name": "DEFAULT_SEEDS",
+   "value": 7,
+   "count": 1
+  },
+  {
    "path": "scripts/moreno_stiefel_nullity.py",
    "name": "Random",
    "value": 0,
@@ -750,6 +1230,54 @@
    "path": "scripts/n21_conjugation_noise.py",
    "name": "SIMULATOR_SEED",
    "value": 20261016,
+   "count": 1
+  },
+  {
+   "path": "scripts/n21_conjugation_noise.py",
+   "name": "TRANSPILER_SEEDS",
+   "value": 0,
+   "count": 1
+  },
+  {
+   "path": "scripts/n21_conjugation_noise.py",
+   "name": "TRANSPILER_SEEDS",
+   "value": 1,
+   "count": 1
+  },
+  {
+   "path": "scripts/n21_conjugation_noise.py",
+   "name": "TRANSPILER_SEEDS",
+   "value": 2,
+   "count": 1
+  },
+  {
+   "path": "scripts/n21_conjugation_noise.py",
+   "name": "TRANSPILER_SEEDS",
+   "value": 3,
+   "count": 1
+  },
+  {
+   "path": "scripts/n21_conjugation_noise.py",
+   "name": "TRANSPILER_SEEDS",
+   "value": 4,
+   "count": 1
+  },
+  {
+   "path": "scripts/n21_conjugation_noise.py",
+   "name": "TRANSPILER_SEEDS",
+   "value": 5,
+   "count": 1
+  },
+  {
+   "path": "scripts/n21_conjugation_noise.py",
+   "name": "TRANSPILER_SEEDS",
+   "value": 6,
+   "count": 1
+  },
+  {
+   "path": "scripts/n21_conjugation_noise.py",
+   "name": "TRANSPILER_SEEDS",
+   "value": 7,
    "count": 1
   },
   {
@@ -964,6 +1492,102 @@
   },
   {
    "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 0,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 1,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 2,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 3,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 4,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 5,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 6,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 7,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 8,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 9,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 10,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 11,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 12,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 13,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 14,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
+   "name": "SEEDS",
+   "value": 15,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_cancellation_cases.py",
    "name": "default_rng",
    "value": 20261023,
    "count": 1
@@ -1044,6 +1668,102 @@
    "path": "scripts/qi_zero_divisor_cases.py",
    "name": "BOOTSTRAP_SEED",
    "value": 20261016,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 0,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 1,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 2,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 3,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 4,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 5,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 6,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 7,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 8,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 9,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 10,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 11,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 12,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 13,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 14,
+   "count": 1
+  },
+  {
+   "path": "scripts/qi_zero_divisor_cases.py",
+   "name": "SEEDS",
+   "value": 15,
    "count": 1
   },
   {
