@@ -162,7 +162,9 @@ def germ_problems(quadric: Poly) -> list[str]:
     return problems
 
 
-def level_record(level: int, replace: tuple[int, int, int] | None = None, lift: tuple[int, int] | None = None) -> dict[str, Any]:
+def level_record(
+    level: int, replace: tuple[int, int, int] | None = None, lift: tuple[int, int] | None = None
+) -> dict[str, Any]:
     """replace = (k, a, b): the k-th selected Pfaffian is replaced by the sum of the a-th and b-th; lift = (k, j): the
     k-th is replaced by (1 + s2) times the j-th, congruent to the j-th modulo m I (the two controls)."""
     raw, selected = images(level)
