@@ -1,0 +1,137 @@
+{
+ "levels": [
+  {
+   "K": 1,
+   "independent": 12,
+   "pieces": [
+    {
+     "basis": 2,
+     "independent": 2,
+     "selected": 4,
+     "weight": 3
+    },
+    {
+     "basis": 6,
+     "independent": 1,
+     "selected": 2,
+     "weight": 4
+    },
+    {
+     "basis": 14,
+     "independent": 6,
+     "selected": 6,
+     "weight": 5
+    },
+    {
+     "basis": 24,
+     "independent": 3,
+     "selected": 3,
+     "weight": 6
+    }
+   ],
+   "vanishing_selected": [
+    15,
+    125
+   ]
+  },
+  {
+   "K": 2,
+   "independent": 15,
+   "pieces": [
+    {
+     "basis": 6,
+     "independent": 2,
+     "selected": 4,
+     "weight": 3
+    },
+    {
+     "basis": 14,
+     "independent": 4,
+     "selected": 4,
+     "weight": 4
+    },
+    {
+     "basis": 28,
+     "independent": 6,
+     "selected": 6,
+     "weight": 5
+    },
+    {
+     "basis": 48,
+     "independent": 3,
+     "selected": 3,
+     "weight": 6
+    }
+   ],
+   "vanishing_selected": []
+  },
+  {
+   "K": 3,
+   "independent": 17,
+   "pieces": [
+    {
+     "basis": 10,
+     "independent": 4,
+     "selected": 4,
+     "weight": 3
+    },
+    {
+     "basis": 22,
+     "independent": 4,
+     "selected": 4,
+     "weight": 4
+    },
+    {
+     "basis": 42,
+     "independent": 6,
+     "selected": 6,
+     "weight": 5
+    },
+    {
+     "basis": 72,
+     "independent": 3,
+     "selected": 3,
+     "weight": 6
+    }
+   ],
+   "vanishing_selected": []
+  },
+  {
+   "K": 4,
+   "independent": 17,
+   "pieces": [
+    {
+     "basis": 14,
+     "independent": 4,
+     "selected": 4,
+     "weight": 3
+    },
+    {
+     "basis": 30,
+     "independent": 4,
+     "selected": 4,
+     "weight": 4
+    },
+    {
+     "basis": 56,
+     "independent": 6,
+     "selected": 6,
+     "weight": 5
+    },
+    {
+     "basis": 96,
+     "independent": 3,
+     "selected": 3,
+     "weight": 6
+    }
+   ],
+   "vanishing_selected": []
+  }
+ ],
+ "proved_at": [
+  3,
+  4
+ ],
+ "schema": "a5-iso-class-independence-v1",
+ "selected": 17
+}
