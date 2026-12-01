@@ -146,8 +146,8 @@ def slice_binding(c_text: str | None = None) -> dict[str, int]:
     entries = differ = 0
     for line in (c_text if c_text is not None else c_block()).splitlines():
         found = C_ENTRY.match(line)
-        _require(found is not None, f"unreadable C line {line[:60]}")
-        assert found is not None
+        if found is None:
+            raise SystemExit(f"unreadable C line {line[:60]}")
         a, b = int(found.group(1)) - 1, int(found.group(2)) - 1
         entries += 1
         if sp.expand(sp.sympify(found.group(3).replace("^", "**"), locals=names) - frame[a, b]) != 0:
@@ -265,8 +265,8 @@ def self_test() -> list[str]:
             problems.append(f"mutant {name}.{key} = {value} passes")
     lines = c_block().splitlines()
     first = C_ENTRY.match(lines[0])
-    _require(first is not None, "unreadable first C line")
-    assert first is not None
+    if first is None:
+        raise SystemExit("unreadable first C line")
     lines[0] = lines[0].replace(first.group(3), f"({first.group(3)})+s9", 1)
     if slice_binding("\n".join(lines))["c_entries_differ"] != 1:
         problems.append("a C line moved by + s9 still matches the frame")
