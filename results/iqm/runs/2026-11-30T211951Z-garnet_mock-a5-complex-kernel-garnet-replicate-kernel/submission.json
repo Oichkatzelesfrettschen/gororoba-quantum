@@ -1,0 +1,18 @@
+{
+ "approval": "Owner approved 2026-11-30 (question tool, 19:13 UTC): \"Approve mock + Garnet (Rec.)\" for cases.json ceb9d5ffc972462559dc59d04472e24cd131adebc7b4b954e6af1c3e35f693da",
+ "body_sha256": "52fc6934b4fbd496714612405a97654a25fe066e41634960f3142deaed5a3bb1",
+ "cases_sha256": "ceb9d5ffc972462559dc59d04472e24cd131adebc7b4b954e6af1c3e35f693da",
+ "credit_before": {
+  "currentBalance": "7.75",
+  "expiresAt": "2026-12-01T00:00:00+00:00"
+ },
+ "expected_seconds": 4.704,
+ "job": "kernel",
+ "job_id": "01a22e54-22ed-76f8-9cf6-f7c3fd1dda40",
+ "max_credits": 0.0,
+ "price_per_second": 0.0,
+ "qc": "garnet:mock",
+ "schema": "iqm-submission-v1",
+ "submitted_at": "2026-11-30T21:19:56Z",
+ "wire_sha256": "9456c1e63686d394182c24171c962920d23757ba5b5f7af7cace4efd728fb17c"
+}
