@@ -131,7 +131,11 @@ def run_arc(name: str) -> dict[str, Any]:
         )
     _require(done.returncode == 0, f"arc {name}: Singular exit {done.returncode}: {done.stderr[-400:]}")
     _require("error" not in done.stdout, f"arc {name}: Singular reported an error: {done.stdout[-400:]}")
-    results = dict(m.groups() for m in map(RESULT.match, done.stdout.splitlines()) if m)
+    results: dict[str, str] = {}
+    for line in done.stdout.splitlines():
+        found = RESULT.match(line)
+        if found:
+            results[found.group(1)] = found.group(2)
     orders = [int(x) for x in results["minor10_orders"].split(",")]
     histogram = {str(k): n for k, n in enumerate(orders[:HISTOGRAM]) if n}
     if orders[HISTOGRAM]:
