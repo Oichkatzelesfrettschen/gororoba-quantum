@@ -81,6 +81,55 @@ def at(expression: str, value: str) -> int:
     return n * pow(d, -1, bf.PRIME) % bf.PRIME if d else -1
 
 
+def exact_pivot() -> sympy.Expr:
+    """The pivot Pfaffian at the slice origin over Q(i)(w), from boost_family's own point, pivot and C basis."""
+    import boost_e8_vb_quadrics as bq
+    import weight_slice_fiber_relations as ws
+
+    w = sympy.Symbol("w")
+    identity = (sympy.Integer(1), sympy.Integer(0))
+    task, _data, _candidates, _geometry = bq.moved_inputs((bf.Fraction(1), bf.Fraction(0)))
+    del identity
+    point = [sympy.Rational(str(entry)) for entry in task.row["boundary_point"]]
+    c, s = (w**2 + 1) / (2 * w), (w**2 - 1) / (2 * w)
+    left, middle, right = point[0:7], point[7], point[8:15]
+    moved = [c * a + s * b for a, b in zip(left, right, strict=True)] + [middle]
+    moved += [s * a + c * b for a, b in zip(left, right, strict=True)]
+    schur = bq.nakayama.resolved
+    boundary = schur.kernel_lemma._c_matrix(schur.kernel_lemma._original_z_from_split(tuple(bf.Fraction(str(x)) for x in point)))
+    rank = schur.kernel_lemma._rank(boundary)
+    pivot = tuple(schur._find_principal_pivot(boundary, rank))
+    basis = ws._c_basis()
+    phases = (1, sympy.I, -1, -sympy.I)
+    cz = sympy.zeros(15, 15)
+    for index in range(15):
+        cz += basis[index] * phases[(index + 1).bit_count() % 4] * moved[index]
+    block = cz.extract(list(pivot), list(pivot))
+
+    def pfaffian(a: sympy.Matrix) -> sympy.Expr:
+        n = a.shape[0]
+        if n == 0:
+            return sympy.Integer(1)
+        total = sympy.Integer(0)
+        for j in range(1, n):
+            keep = [k for k in range(1, n) if k != j]
+            total += (-1) ** (j - 1) * a[0, j] * pfaffian(a.extract(keep, keep))
+        return total
+
+    return sympy.factor(sympy.together(pfaffian(block)), extension=sympy.I)
+
+
+def reduced(expression: sympy.Expr) -> str:
+    """The expression with i = 9115 modulo 32029, as numerator and denominator coefficient lists."""
+    w = sympy.Symbol("w")
+    num, den = sympy.fraction(sympy.together(expression))
+    out = []
+    for part in (num, den):
+        poly = sympy.Poly(sympy.expand(part).subs(sympy.I, bf.ROOT), w)
+        out.append([int(sympy.Rational(c).p) * pow(int(sympy.Rational(c).q), -1, bf.PRIME) % bf.PRIME for c in poly.all_coeffs()])
+    return json.dumps(out)
+
+
 def build() -> dict[str, Any]:
     generic = pivot("generic")
     analysis = factors(generic)
@@ -93,8 +142,24 @@ def build() -> dict[str, Any]:
     at_one = int(sympy.Integer(pivot("1")) % bf.PRIME) if pivot("1").lstrip("-").isdigit() else pivot("1")
     w = sympy.Symbol("w")
     value = sympy.sympify(generic.replace("^", "**"), locals={"w": w})
+    exact = exact_pivot()
+    num, den = sympy.fraction(sympy.together(exact))
+    exact_mod = json.loads(reduced(exact))
+    modular = json.loads(reduced(sympy.sympify(generic.replace("^", "**"), locals={"w": w})))
+
+    def monic(coeffs: list[int]) -> list[int]:
+        lead = next(c for c in coeffs if c)
+        inv = pow(lead, -1, bf.PRIME)
+        return [c * inv % bf.PRIME for c in coeffs]
+
+    ratio_num = [monic(exact_mod[0]), monic(modular[0])]
+    ratio_den = [monic(exact_mod[1]), monic(modular[1])]
     return {
-        "schema": "a5-e8-vb-boost-chart-v1",
+        "exact_P": str(exact),
+        "exact_numerator_factors": [str(f) for f, _e in sympy.factor_list(num, extension=sympy.I)[1]],
+        "exact_denominator": str(den),
+        "B4_reduction_matches": ratio_num[0] == ratio_num[1] and ratio_den[0] == ratio_den[1],
+        "schema": "a5-e8-vb-boost-chart-v2",
         "prime": bf.PRIME,
         "P_generic": generic,
         "analysis": analysis,
