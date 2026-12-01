@@ -31,3 +31,11 @@ k = 2, 3 and 4.
 7. The Phi jobs ran in a serial loop (agy, opencode). Upheld: they map through parallel.ordered_map.
 8. The parity wording overstated unreached columns and omitted the pairing of c and d (agy). Upheld: reworded.
 9. "Tridiagonal matrix of ones" misnamed T (agy, opencode). Upheld: the path adjacency matrix.
+
+## Advisor
+
+The Advisor reviewed last. It re-derived the parity argument and the five proof steps for J, and found that they hold.
+
+1. The MATH-308 section of the identifiability record said "exactly at B_t" without t != 0. Upheld.
+2. Its sentence on the pair moments cited unretained float probes as a finding. Upheld: it is marked `hypothesis:`.
+3. The paragraph on the controls at every level was unmarked prose. Upheld: marked.

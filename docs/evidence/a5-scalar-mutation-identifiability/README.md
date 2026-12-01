@@ -90,12 +90,12 @@ The definite twists form the alternative family that the Gram form separates (po
 - **Definiteness premise.** The readout rests on definiteness. The indefinite involution qind (-1 on e_10) has an
   isotropic form and passes every Gram-pair test.
 - **One fixed pair (A5-736).** For the fixed pair (e_1, e_2) the invariant J of the
-  [twist-invariant record](../a5-twist-invariants/README.md) vanishes exactly at B_t among the definite twists. J
+  [twist-invariant record](../a5-twist-invariants/README.md) vanishes exactly at B_t (t != 0) among the definite twists. J
   combines Tr(L_u^T L_u), Tr(L_u^2) and Tr((L_u^T L_u)^2) of each unit. It is an operator-trace invariant, and no
   circuit that reads it is designed.
 - **Secondary checks.** The pair fourth moments of A5-730 are secondary checks, not a uniform single-pair test or a
-  demonstrated hardware observable. Float probes found non-diagonal definite twists that match B_t on all seven pair
-  moments of (e_1, e_2) (twist-invariant predictions, "Scratch runs").
+  demonstrated hardware observable. hypothesis: non-diagonal definite twists match B_t on all seven pair moments of
+  (e_1, e_2); unretained float probes found such twists (twist-invariant predictions, "Scratch runs").
 - **Shots.** More shots of the Garnet nullity comparison answer a different question, since every nullity is the same
   in every B_t.
 

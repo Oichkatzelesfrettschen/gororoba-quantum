@@ -77,7 +77,7 @@ J2 and J6 at k <= 6; the derivation below holds at every level and is prose.
    because e_1 lies in the complement of e_2. So Q = t I with t != 0. Conversely Q = t I gives S = V = 0 at every
    level; B_0 (Q = 0) also gives J = 0 but is not definite.
 
-**The controls at every level.** For k >= 3 the half twists depend on the top bit k - 1 >= 2, which neither e_1 nor
+**The controls at every level (prose).** For k >= 3 the half twists depend on the top bit k - 1 >= 2, which neither e_1 nor
 e_2 changes, so both commute with A_(e_1) and A_(e_2); the indefinite one has Q^2 = I, so J = 0 there and definiteness
 is needed. At k = 2 a symmetric Q that commutes with both rotations of the three pure units is scalar (the symmetric
 commutant is R I_3), so J = 0 forces Q scalar without definiteness.
