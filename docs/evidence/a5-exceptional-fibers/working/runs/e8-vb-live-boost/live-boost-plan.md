@@ -91,6 +91,26 @@ Result: C1 and C2 held on all twelve arcs each: both first differ at exactly k +
 zero, where the boost differs at k + 3m (4, 5, 7, 8). So the threshold separates the pair-preserving moves from the
 boost, and D1 stands: the E8-bar pair is not boost-stable in the local ring at z0.
 
+## Ninth coordinate (step D), predictions before the run
+
+`nine_coordinate.py`: chart (beta, t) -> g_(1+beta)(z0 + t), the retained J with beta free (the closure is
+boost-invariant), generators (2b)^5 F_j, modulo 32029 with i = 9115, beta added to the maximal ideal of the selection
+and of {q : q(G) in J + m I^2}. Setting beta = 0 maps this fiber cone onto the retained one, so its degree-2 relations
+lie in K2.
+
+- N0: the generators at beta = 0 are 32 times the retained ones (`beta0_matches_retained 1`).
+- N1: the ten retained entries are selected again (the other eleven stay dependent modulo J + m I). Falsifier: an
+  eleventh selected entry.
+- N2 (H_same, from the arcs): 21 relations whose reduced standard basis equals the retained one at w = 1 (bf-w1.log),
+  so L = K2 in degree 2 with the boost live. Falsifier: fewer relations or another basis; that would be the decisive
+  difference, and the run records which of N1 and N2 fails.
+- Control: the same chart with a G_2 one-parameter subgroup exp(beta N) in place of the boost reproduces N0 (with
+  factor 1), N1 and N2; A5-414 makes it a pair automorphism.
+- Cost: unknown; each case runs under a 45 min limit and an 8 GB address-space limit on the compute workstation; a
+  case that reaches a limit is reported, not extended.
+
+A pass is recorded as agreement at w = 1 in degree 2 only.
+
 ## Reading
 
 Agreement of every coupled limit with V(K2) does not prove that the ambient fiber equals V(K2): the arcs are samples.
