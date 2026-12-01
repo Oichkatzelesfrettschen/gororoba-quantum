@@ -33,8 +33,9 @@ retained here; it is attributable to this cell alone, unlike the shared file of 
 
 `run-resume.sh` waited for the first run's exit file and started `w8-nm-p32009-r10754.v4m-resume.sing` on exit 124
 with the basis present. The resume script reads that basis in place of the saturation, prints `COLON round` with the
-size and time of each colon round and saves each round's basis to a numbered checkpoint. It started at
-2026-11-30T17:03Z under a second 12 h limit and exited 124 at 43,200 s, with a peak resident set of 1,127,368 KB.
+size and time of each colon round and saves each round's basis to a numbered checkpoint. It started within 60 s of
+the first run's exit (2026-11-30T17:02Z, the time of the first run's `.exit` file; the start itself is not
+recorded) under a second 12 h limit and exited 124 at 43,200 s, with a peak resident set of 1,127,368 KB.
 
 - R1 holds. The output before the saturation equals the first run's apart from the timer values, and the loaded basis
   prints `STAGE basis_loaded size 1524` at 20 s and `CERT satstd_isSB 1 leading_u_bad 5`.
@@ -45,19 +46,45 @@ size and time of each colon round and saves each round's basis to a numbered che
 
 | Round | Basis generators | Ends at (s from resume start) | Wall of the round |
 |---|---|---|---|
-| 0 (saturated basis, loaded) | 1,524 | 20 | 20,629 s in the first run |
+| 0 (saturated basis, loaded) | 1,524 | 20 | 20,609 s of satstd in the first run (timer 20,629 s at its end, 20 s of it before the saturation) |
 | 1 | 1,522 | 27,249 | 27,229 s |
-| 2 | not reached | cut off at 43,200 | more than 15,951 s |
+| 2 | not reached | cut off at 43,200 | more than 15,951 s, which includes writing the round-1 checkpoint |
 
-The first run's 22,570 s in the colon is shorter than the 27,229 s round 1 takes here, so the first run was cut off
-inside its first round. One round costs about 7.6 h on this host, and the record does not show how many rounds remain:
+The first run's 22,570 s in the colon is shorter than the 27,229 s round 1 takes here, so the first run was most
+likely cut off inside its first round; this is an inference across two processes, since the first run prints no
+per-round line. One round costs about 7.6 h on this host, and the record does not show how many rounds remain:
 a shrink of 2 generators per round bounds nothing, because the loop ends when a round adds no new element, not when the
 basis reaches a size. The round-1 basis `w8-nm-p32009-r10754.v4m-resume.colon-1.ssi` (55,334,061 bytes, sha256
 `0fa9cf26f4e4ed1efe9757a01cd1605ebf26d145268617c615337d96dbab538e`) stays on the compute workstation beside the
 saturated basis; a further resume would start from it.
 
-The direct Rees route with either colon therefore does not reach the W8 fiber inside 24 h of one process here, and the
-fiber cone stays decided by A5-066, A5-475, A5-608 and A5-609.
+The direct Rees route with the modulo colon therefore does not finish the colon iteration in two 12 h runs of one
+process here (about 17.7 h of distinct work after the saturation, since the resume repeats the first run's colon time),
+and the fiber cone stays decided by A5-066, A5-475, A5-608 and A5-609.
+
+## Fiber of the partial colons
+
+The red-team review evaluated the fiber stage on the two saved bases, and the session reproduced it on the compute
+workstation. Each script is the resume script with its colon loop removed and its read pointed at a link to one saved
+basis (`w8-nm-p32009-r10754.v4m-fiber-hs.sing` reads the saturated basis, `-fiber-colon-1.sing` the round-1 basis);
+each finishes in about 150 s.
+
+| Basis | FIBER minimal generators, dim, mult | outside_K | K_outside_fiber |
+|---|---|---|---|
+| saturated (1,524) | 136, 6, 50 | 0 | 28 |
+| round 1 (1,522) | 144, 6, 50 | 0 | 0 |
+
+Every generator has degree 2. The fiber map is a ring map, so it carries an ideal between H and its saturation
+H : u^infinity to an ideal inside the fiber ideal L of the saturation: fib(HS) ⊆ fib(C1) ⊆ L. The round-1 basis thus
+shows K ⊆ L on this route, where the saturated basis reaches only part of K. The reverse inclusion L ⊆ K needs the
+complete saturation, which neither run reaches; with L = K from A5-475 and A5-066, the round-1 fiber already equals L.
+
+Hypothesis, not tested: the round-1 basis is already saturated with respect to u, and round 2 was the closing check
+(falsifier: a nonzero `reduce(QU, C1)` for the colon of the round-1 basis; cheapest test: one resume from the round-1
+basis that prints the timer after `modulo`). The red-team review also names a single saturation of the homogenized
+ideal, with a new variable ordered before u, as the route that removes the colon loop; `customstd.lib` states that
+`satstd` saturates completely only a homogeneous ideal in `dp` with the variable last, and `H` is not homogeneous
+for the script's weights. That run is not made here.
 
 `SHA256SUMS` lists the files of this directory.
 
