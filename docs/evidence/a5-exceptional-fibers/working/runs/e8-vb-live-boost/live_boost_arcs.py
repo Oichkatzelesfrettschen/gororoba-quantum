@@ -61,6 +61,10 @@ EXPONENTS = (1, 2, 3, 5)
 COUPLINGS = ("1", "-2/5")
 FIXED_NU = {"generic": 2, "special": 4}
 FAMILY = {"generic": 1, "special": 2}
+# 1: the boost; 2: the scaling z -> b z (the Schur entries are homogeneous of degree 5, so the difference has order
+# exactly k + m nu); 3: a G_2 unipotent exp(beta N), which preserves the pair (A5-414), so its difference has order
+# at least k + m nu. 2 and 3 calibrate the threshold of the boost reading.
+MODE = {"fixed": 1, "coupled": 1, "mutated_arc": 1, "non_boost": 1, "scaling": 2, "g2": 3}
 
 
 def require(condition: bool, message: str) -> None:
@@ -169,10 +173,17 @@ proc tarc(int fam, number W0, number Rr, number Ss, number K0, number t7s, int s
   ideal TT=T1,T2,jet(-(mm*rho+sig)/2,dg),jet((mm*sig+rho)/2,dg),jet((mm*rho-sig)/2,dg),jet((rho-mm*sig)/2,dg),t7s*T7,T8;
   int jj; for (jj=1;jj<=8;jj++) { TT[jj]=jet(subst(TT[jj],x,x^slow),dg); }
   return(TT); }
-proc zarc(ideal T, int ke, number av, number sfac, int dg) {
-  ideal P=@PMAP@;
+proc zarc(ideal T, int ke, number av, number sfac, int dg, int mode) {
+  ideal P=@PMAP@; ideal Z; int jj;
+  if (mode==2) { for (jj=1;jj<=15;jj++) { Z[jj]=jet((1+av*x^ke)*P[jj],dg); } return(Z); }
+  if (mode==3) {
+    matrix NG[7][7]=@NILPOTENT@; poly be=av*x^ke; matrix EG=unitmat(7); matrix TG=unitmat(7);
+    for (jj=1;jj<=6;jj++) { TG=TG*NG*be/jj; EG=EG+TG; }
+    matrix PU[7][1]; matrix PV[7][1]; for (jj=1;jj<=7;jj++) { PU[jj,1]=P[jj]; PV[jj,1]=P[jj+8]; }
+    PU=EG*PU; PV=EG*PV; for (jj=1;jj<=7;jj++) { Z[jj]=jet(PU[jj,1],dg); Z[jj+8]=jet(PV[jj,1],dg); }
+    Z[8]=P[8]; return(Z); }
   poly bb=1+av*x^ke; poly bi=sinv(bb,dg); poly cb=jet((bb+bi)/2,dg); poly sb=jet(sfac*(bb-bi)/2,dg);
-  ideal Z; int jj; for (jj=1;jj<=7;jj++) { Z[jj]=jet(cb*P[jj]+sb*P[jj+8],dg); Z[jj+8]=jet(sb*P[jj]+cb*P[jj+8],dg); }
+  for (jj=1;jj<=7;jj++) { Z[jj]=jet(cb*P[jj]+sb*P[jj+8],dg); Z[jj+8]=jet(sb*P[jj]+cb*P[jj+8],dg); }
   Z[8]=P[8]; return(Z); }
 proc schur21(ideal Z, int dg) {
   matrix CZ[15][15];
@@ -200,6 +211,7 @@ def arc_script(data: dict[str, Any], lines: list[str], pivot: tuple[int, ...], f
         .replace("@CLINES@", "\n".join("  " + line for line in lines))
         .replace("@PIVOT@", ",".join(str(i + 1) for i in pivot))
         .replace("@FREE@", ",".join(str(i + 1) for i in free))
+        .replace("@NILPOTENT@", ",".join(str(v) for row in nilpotent() for v in row))
     )
     w0, rr, ss, k0 = item["point"]
     fam = FAMILY[item["family"]]
@@ -210,19 +222,24 @@ def arc_script(data: dict[str, Any], lines: list[str], pivot: tuple[int, ...], f
             data["closure"],
             procs,
             f"int dg={dg}; ideal Ta=tarc({fam},{w0},{rr},{ss},{k0},{item['t7']},{item['slow']},dg);",
-            f"ideal Za=zarc(Ta,{item['k']},number({item['a_num']})/{item['a_den']},{item['sfac']},dg);",
+            f"ideal Za=zarc(Ta,{item['k']},number({item['a_num']})/{item['a_den']},{item['sfac']},dg,{MODE[item['kind']]});",
             "matrix FA=matrix(schur21(Za,dg)); map zm=r,Za;",
             '"RESULT closure_nonzero", size(simplify(jet(zm(Closure),dg),2));',
             "int nu=lowest21(FA,dg); int jj;",
             '"RESULT nu", nu;',
             'for (jj=1;jj<=21;jj++) { "RESULT limit_"+string(jj)+" "+string(subst(jet(FA[1,jj],nu)-jet(FA[1,jj],nu-1),x,1)); }',
-            "matrix FX=matrix(schur21(zarc(Ta,1,0,1,dg),dg));",
+            "matrix FX=matrix(schur21(zarc(Ta,1,0,1,dg,1),dg));",
             '"RESULT difference_order", lowest21(FA-FX,dg);',
             '"RESULT done 1";',
             "quit;",
             "",
         ]
     )
+
+
+def nilpotent() -> list[list[Fraction]]:
+    """The first nilpotent G_2 derivation of verify_regularity_independent (N^7 = 0)."""
+    return independent.nilpotent_derivations()[0]
 
 
 def items() -> list[dict[str, Any]]:
@@ -247,6 +264,11 @@ def items() -> list[dict[str, Any]]:
                     for a in COUPLINGS:
                         add("coupled", family, index, point, slow, k, a)
             add("mutated_arc", family, index, point, 1, 1, "1", t7="2")
+            if family == "special":
+                for slow in (1, 2):
+                    for k in (1, 2):
+                        add("scaling", family, index, point, slow, k, "1")
+                        add("g2", family, index, point, slow, k, "1")
             add("non_boost", family, index, point, 1, 1, "1", sfac="2")
     return out
 
@@ -371,6 +393,15 @@ def controls(record: dict[str, Any]) -> dict[str, bool]:
         "closure_zero_on_boosted_arcs": all(a["closure_nonzero"] == 0 for a in real),
         "mutated_arc_leaves": all(a["closure_nonzero"] > 0 for a in arcs if a["kind"] == "mutated_arc"),
         "non_boost_leaves": all(a["closure_nonzero"] > 0 for a in arcs if a["kind"] == "non_boost"),
+        "scaling_at_threshold": all(
+            a["closure_nonzero"] == 0 and a["difference_order"] == a["k"] + FIXED_NU[a["family"]] * a["slow"]
+            for a in arcs if a["kind"] == "scaling"
+        ),
+        "g2_at_or_above_threshold": all(
+            a["closure_nonzero"] == 0
+            and (a["difference_order"] == -1 or a["difference_order"] >= a["k"] + FIXED_NU[a["family"]] * a["slow"])
+            for a in arcs if a["kind"] == "g2"
+        ),
     }
 
 

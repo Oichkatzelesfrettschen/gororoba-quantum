@@ -64,14 +64,28 @@ The smoke arcs reproduce nu = 2 and nu = 4 with the closure zero, and the non-bo
 - L0 held: generic nu = 2, K2 and P2 zero, P1 not; special nu = 4, K2 and P1 zero, P2 not.
 - L1 held: the closure vanishes on every coupled arc; the coupled entries first differ at order >= k + 1, and the
   limit is the fixed one whenever k >= m nu.
-- D1 held, on the special family only: its coupled entries first differ at order k + 3m, below the threshold k + 4m
+- D1 (hypothesis until the calibration below runs) held, on the special family only: its coupled entries first differ at order k + 3m, below the threshold k + 4m
   that boost-stability of the pair at z0 would force; the generic family meets the threshold exactly (k + 2m). So the
   pair is not locally boost-stable at z0, at any multiplier level (A5-607 showed level 1 in one chart).
 - L2 held (H_same): no coupled limit has a generator of K2 nonzero on it, and none raises the rank over the fixed
   span. In the boost-dominant regime (special family, m = 2, 3 and k < m), the order drops (7 < 8, 10 and 11 < 12) and
   the new limits lie on P1 n P2, inside V(K2).
 
+- The generic family met the threshold on every arc, so its coupled limits are the fixed ones; only the special
+  family with m >= 2 and k < m produced new limits.
+
 The arcs do not decide whether the ambient fiber at z0 equals V(K2); the ninth-coordinate run (step D) is next.
+
+## Calibration of the D1 threshold (predictions before the run)
+
+On the special family (points 0 to 2, m = 1, 2, k = 1, 2), two moves that preserve the pair replace the boost:
+
+- C1: the scaling z -> b z: the Schur entries are homogeneous of degree 5, so the difference has order exactly
+  k + 4m.
+- C2: a G_2 unipotent exp(beta N), beta = x^k (N the first nilpotent derivation of
+  verify_regularity_independent): it preserves the pair (A5-414), so the difference has order at least k + 4m.
+
+Falsifier of the D1 reading: C2 below the threshold (then the threshold does not detect stability), or C1 off it.
 
 ## Reading
 
