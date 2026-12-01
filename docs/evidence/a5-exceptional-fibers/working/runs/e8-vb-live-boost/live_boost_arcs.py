@@ -151,6 +151,7 @@ def c_lines() -> tuple[list[str], tuple[int, ...], tuple[int, ...]]:
 
 
 PROCS = r"""
+LIB "matrix.lib";
 ring C=(0,I),(x),dp; minpoly=I2+1;
 proc sinv(poly f, int dg) { poly cz=jet(f,0); poly gz=1/cz; poly qz=1-f*gz; poly acc=1; poly pw=1; int ii;
   for (ii=1;ii<=dg;ii++) { pw=jet(pw*qz,dg); acc=acc+pw; } return(jet(acc*gz,dg)); }
