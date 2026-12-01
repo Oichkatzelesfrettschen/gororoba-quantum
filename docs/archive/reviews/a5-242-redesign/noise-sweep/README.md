@@ -84,6 +84,43 @@ What the calibration recorded with the run allows (`record.json` `placed_qubit_c
 A fit of the eight hardware Walsh characters, after one global scale, cannot separate q1 detuning, q3 detuning and edge
 (0, 3) ZZ near 25 kHz (chi-square 2.6 to 2.8 on 8 characters, against 12.6 for the ideal).
 
+## Out-of-sample test (owner's choice, 2026-11-30)
+
+A third Sonnet worker ran on ALIENWARE (`qpu80_oos.py`, sha256 26a9b2668a676ffe...; result
+[out_oos/result.json](out_oos/result.json), 84f44845dba93e24...). The prediction was written in its brief before the run.
+
+Setup:
+
+- On each of the 8 regions of the PR 1088 baseline, two models were fitted to the 32-bin contrast of e1 + e26 alone. M1
+  has static detunings on the six wires plus static ZZ on the coupled edges, and a visibility. M0 is visibility only.
+- Both then predict four held-out units on the same region.
+- Controls: the zero-parameter simulation reproduces the ideal laws to 4e-16, a synthetic M1 is recovered to 6e-11, and a
+  known-bad perturbation of M0 gives 0 of 8 wins.
+
+Results:
+
+| Held-out unit | Regions where M1 beats M0 |
+|---|---|
+| e1 + i e26 | 8 of 8 |
+| e1 - i e26 | 8 of 8 |
+| e1 + e3 | 7 of 8 |
+| e1 + i e3 | 6 of 8 |
+
+- The model reproduces the hardware's sign flip on the complex twins from the circuit structure alone. G16 of e1 + e26 reads
+  -0.165 on hardware against -0.143 in the model (sign agreement 7 of 8). The twins read +0.159 and +0.145 against +0.142
+  (6 and 7 of 8).
+- The preregistered criterion (M1 beats M0 on both twins on at least 6 of 8 regions) is met.
+
+Limits:
+
+- The two twin columns are one prediction: M1's contrasts for e1 + i e26 and e1 - i e26 are equal bin for bin.
+- The +-100 kHz parameter bound binds in 7 of 8 regions, and 3 still bind at +-200 kHz, so the fitted values are
+  effective parameters, not physical rates. The repository holds no Heron ZZ or detuning value to check them against.
+- Region 1 fits poorly, and region 5 gets the sign wrong on the fitted unit.
+- No competing coherent-error model (CZ conditional phase, sx over-rotation) was fitted the same way.
+
+The test therefore supports the idle-phase model as predictive. It does not identify the mechanism.
+
 ## Status
 
 Hypothesis (agy's rank 1, unrefuted by both sweeps): the gap is coherent phase built up over several long idle windows on the
