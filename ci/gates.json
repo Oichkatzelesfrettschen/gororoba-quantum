@@ -5154,6 +5154,42 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_twist_invariants.py --check docs/evidence/a5-twist-invariants/result.json",
+      "name": "core-a5-twist-invariants",
+      "seconds": 30.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-twist-invariants/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_twist_invariants.py --self-test && \"$PYTHON\" -B -W error -O scripts/a5_twist_invariants.py --self-test",
+      "name": "core-a5-twist-invariants-self-test",
+      "seconds": 60.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_four_term_block_mutation.py --check docs/evidence/a5-four-term-block-mutation/result.json",
+      "name": "core-a5-four-term-block-mutation",
+      "seconds": 60.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-four-term-block-mutation/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_four_term_block_mutation.py --self-test && \"$PYTHON\" -B -W error -O scripts/a5_four_term_block_mutation.py --self-test",
+      "name": "core-a5-four-term-block-mutation-self-test",
+      "seconds": 120.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_select_sign_mutation.py --check docs/evidence/a5-select-sign-mutation/result.json",
       "name": "core-a5-select-sign-mutation",
       "seconds": 60.0,
@@ -6765,6 +6801,37 @@
       "name": "core-a5-slice-map-sign-parity-self-test",
       "seconds": 15.0,
       "workers": 4
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/structure/grading_characters.py --check",
+      "name": "core-a5-grading-characters",
+      "seconds": 3.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-exceptional-fibers/structure/grading-characters.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/structure/grading_characters.py --self-test && \"$PYTHON\" -B -W error -O docs/evidence/a5-exceptional-fibers/structure/grading_characters.py --self-test",
+      "name": "core-a5-grading-characters-self-test",
+      "seconds": 1.0
+    },
+    {
+      "suite": "core",
+      "cwd": "docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-boost-family-p32029",
+      "cmd": "if [ \"${GOROROBA_SINGULAR_REQUIRED:-0}\" = 1 ]; then \"$PYTHON\" -B -W error boost_chart_probe.py --check && \"$PYTHON\" -B -W error boost_chart_probe.py --self-test; else echo \"skipped: Singular 4.4 is absent here; rerun with GOROROBA_SINGULAR_REQUIRED=1 on a host with Singular 4.4 to replay this record\"; exit 77; fi",
+      "name": "core-a5-e8-vb-boost-chart",
+      "seconds": 12.0,
+      "requires": [
+        "singular"
+      ],
+      "replays": [
+        "docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-boost-family-p32029/boost-chart-probe.json"
+      ]
     },
     {
       "suite": "core",

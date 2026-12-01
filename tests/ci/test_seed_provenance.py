@@ -225,3 +225,10 @@ def test_a_range_of_seeds_is_accounted_value_by_value() -> None:
     keys, _flags = seed_provenance.text_literals("probe.py", "SWEEP_SEEDS = range(56793, 56796)\n")
     if keys != [("probe.py", "SWEEP_SEEDS", value) for value in (56793, 56794, 56795)]:
         raise AssertionError(keys)
+
+
+def test_a_tuple_or_list_of_a_range_of_seeds_is_accounted_value_by_value() -> None:
+    for wrapper in ("tuple", "list"):
+        keys, _flags = seed_provenance.text_literals("probe.py", f"DEFAULT_SEEDS = {wrapper}(range(3, 5))\n")
+        if keys != [("probe.py", "DEFAULT_SEEDS", value) for value in (3, 4)]:
+            raise AssertionError((wrapper, keys))

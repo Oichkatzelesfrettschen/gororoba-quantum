@@ -38,7 +38,8 @@ each run. agy reviewed head 1ebd2bd2d; grok reviewed head e2b083f8c, after the c
    alignment bits and fails as intended, and the new crossing and double-write checks cover the region cut.
 9. Leads, recorded and not checked here:
    - The cocycle-free ideal N_hat of the coset block holding {1, 18} may shift from -2 to -4 at t < 0.
-   - A four-term block whose input coset holds 0 may move its cocycle-free arm C at t < 0.
+   - A four-term block whose input coset holds 0 may move its cocycle-free arm C at t < 0. Checked in
+     [the four-term block record](../../../evidence/a5-four-term-block-mutation/README.md): no arm of B12 or C8 moves.
    - The Ascella slice of A5-372 is settled by the congruence A5-693, since its probed indices avoid e_0.
 
 ## Local review (grok)
