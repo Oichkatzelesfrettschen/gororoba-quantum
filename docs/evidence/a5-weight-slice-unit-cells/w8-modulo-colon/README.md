@@ -34,10 +34,31 @@ retained here; it is attributable to this cell alone, unlike the shared file of 
 `run-resume.sh` waited for the first run's exit file and started `w8-nm-p32009-r10754.v4m-resume.sing` on exit 124
 with the basis present. The resume script reads that basis in place of the saturation, prints `COLON round` with the
 size and time of each colon round and saves each round's basis to a numbered checkpoint. It started at
-2026-11-30T17:03Z under a second 12 h limit.
+2026-11-30T17:03Z under a second 12 h limit and exited 124 at 43,200 s, with a peak resident set of 1,127,368 KB.
 
 - R1 holds. The output before the saturation equals the first run's apart from the timer values, and the loaded basis
   prints `STAGE basis_loaded size 1524` at 20 s and `CERT satstd_isSB 1 leading_u_bad 5`.
-- R2 and R3: running.
+- R2 fails. The first colon round (one modulo colon and one standard basis of the quotient) ends at 27,249 s and prints
+  `COLON round 1 size 1522`: the colon HS : u is strictly larger than HS, since the loop did not stop, and its basis
+  has 2 generators fewer. The second round runs the remaining 15,951 s (4.4 h) without ending.
+- R3 is not reached.
+
+| Round | Basis generators | Ends at (s from resume start) | Wall of the round |
+|---|---|---|---|
+| 0 (saturated basis, loaded) | 1,524 | 20 | 20,629 s in the first run |
+| 1 | 1,522 | 27,249 | 27,229 s |
+| 2 | not reached | cut off at 43,200 | more than 15,951 s |
+
+The first run's 22,570 s in the colon is shorter than the 27,229 s round 1 takes here, so the first run was cut off
+inside its first round. One round costs about 7.6 h on this host, and the record does not show how many rounds remain:
+a shrink of 2 generators per round bounds nothing, because the loop ends when a round adds no new element, not when the
+basis reaches a size. The round-1 basis `w8-nm-p32009-r10754.v4m-resume.colon-1.ssi` (55,334,061 bytes, sha256
+`0fa9cf26f4e4ed1efe9757a01cd1605ebf26d145268617c615337d96dbab538e`) stays on the compute workstation beside the
+saturated basis; a further resume would start from it.
+
+The direct Rees route with either colon therefore does not reach the W8 fiber inside 24 h of one process here, and the
+fiber cone stays decided by A5-066, A5-475, A5-608 and A5-609.
+
+`SHA256SUMS` lists the files of this directory.
 
 Ledger row: A5-728.
