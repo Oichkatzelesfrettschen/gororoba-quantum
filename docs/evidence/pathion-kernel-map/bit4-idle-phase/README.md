@@ -18,7 +18,8 @@ GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 "$PYTHON" -B -W error docs/ev
 ```
 
 `--out` and `--check` take about 4 minutes on ALIENWARE (32 threads, qiskit 2.6.2, qiskit-aer 0.18.2, scipy 1.17.1, numpy 2.2.6,
-Python 3.14.9). Every loop over independent items goes through `ordered_map` of `gororoba_quantum/parallel.py`. The records draw no
+Python 3.14.9). Platform of the records: AMD Ryzen 9 7945HX (Zen 4) under WSL2, numpy dispatch up to AVX512_ICL (AVX512_SPR not
+found), OpenBLAS 0.3.32 core Cooperlake with 32 threads; the gate is proven on that machine only. Every loop over independent items goes through `ordered_map` of `gororoba_quantum/parallel.py`. The records draw no
 random number: the quasi-static detuning averages over 121 Gauss-Hermite nodes, and every fit starts from a fixed list.
 
 ## Method
@@ -47,8 +48,8 @@ wire or edge (the XX pulses play inside the windows):
 - families D to G: ZZ on every edge, an exact readout confusion map, amplitude damping from the recorded T1, sx and x over-rotation,
   and cp(delta) after each CZ.
 
-Held-out fits on each of the 8 regions, fitted on the 32-bin contrast of ckmap_e1pe26 by variable projection in the visibility V
-(scipy trf, fixed start lists, 200 evaluations at most) and scored on four units with the parameters frozen:
+Held-out fits on each of the 8 regions, fitted on the 32-bin contrast of ckmap_e1pe26 (scipy trf, fixed start lists, 200 evaluations
+at most; V is a bounded fit parameter of M1, M2 and M3 in [0, 1], and M0 takes it in closed form, clipped to [0, 1]) and scored on four units with the parameters frozen:
 
 | Model | Parameters |
 |---|---|
@@ -65,6 +66,8 @@ The held-out units are ckmap_e1pie26 and ckmap_e1mie26 (the complex twins), ckma
 The parent's prediction: M2 fits e1pe26 as well as M1 but predicts the complex twins worse than M1 on at least 5 of 8 regions,
 because a CZ phase is not refocused by XX and the hardware XX arm reads +0.004. The producer's docstring fixes the reading before
 the run:
+
+The margin of 0.05 and the pooled-twin rule are this record's reading of the parent's wording, fixed in code before the first run:
 
 - fit parity: R2 of M2 on e1pe26 is at least R2 of M1 minus 0.05 on at least 5 of 8 regions;
 - twin loss: the summed squared residual of the two twins is larger under M2 than under M1 on at least 5 of 8 regions.
@@ -260,6 +263,8 @@ region (0 of 8 at the bound). With M2 bounded at +-0.25 rad, the bound binds in 
   -0.03 to 0.31) M2 reaches R2 0.42 to 0.79 against 0.70 to 0.99 for M1.
 - Twin loss holds: M2 leaves a larger residual than M1 on the complex twins on 7 of 8 regions (all but region 7), at the pi bound and at
   the 0.25 rad bound.
+- The fit-parity count does not hinge on the margin: M2 stays within the margin of M1 on 4 regions for every margin from 0.03 to
+  0.19 (the R2 gaps of the four regions that fail are 0.196, 0.261, 0.280 and 0.297) and reaches 5 only at 0.20.
 - The prediction as stated therefore does not hold; its twin-loss half does. The refuted half is the premise that a CZ phase fits
   the fitted unit as well as the idle-phase model.
 
@@ -268,7 +273,8 @@ What else the competitor shows:
 - M2 is not a null model. It beats M0 on the twins on 7 and 8 of 8 regions, and its G16 agrees in sign with hardware on the twin
   ckmap_e1pie26 on 8 of 8 regions (M1 6 of 8) with a larger mean absolute error (0.065 against 0.057).
 - On the e3 units M1 does not dominate: M2 has the smaller residual on ckmap_e1pe3 on 4 of 8 regions and on ckmap_e1pie3 on 5 of 8.
-- The XX arm separates them. With the parameters frozen and XX on every qubit, M1 predicts a mean G16 of -0.0026 (hardware XX arm
+- The XX arm separates them (a post hoc reading: it entered the producer after the first M2 fits were visible, and it is
+  structural, since a CZ phase is a gate and M2's XX values equal its no-DD values region for region). With the parameters frozen and XX on every qubit, M1 predicts a mean G16 of -0.0026 (hardware XX arm
   +0.0038, unit visibility -0.0050), M2 predicts -0.1674 (unit visibility -0.3445), M3 predicts -0.1035. A CZ phase survives
   decoupling, so M2 contradicts the measured XX arm; the idle-phase model reproduces it. The XX arm compiled separately (seeds 266,
   268, 270 give different regions), so this compares the 8-region mean of the model with the 8-replica mean of the arm.
