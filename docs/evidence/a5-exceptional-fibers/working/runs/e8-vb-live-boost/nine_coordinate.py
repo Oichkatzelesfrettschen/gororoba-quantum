@@ -40,7 +40,7 @@ import live_boost_arcs as lb  # noqa: E402
 
 CASES = ("boost", "g2")
 LOCAL_CASES = ("fixed", "boost", "g2")
-LOCAL_ORDER = 6
+LOCAL_ORDER = 8
 TIMEOUT_SECONDS = 2700
 
 

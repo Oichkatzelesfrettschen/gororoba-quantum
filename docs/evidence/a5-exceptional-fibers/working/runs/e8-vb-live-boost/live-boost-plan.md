@@ -123,6 +123,21 @@ must give the 21 relations with the retained basis; local membership is weaker t
 retained stage, so a calibration with more relations makes the comparison unreadable. Then N2 as above for the boost,
 and the G_2 control reproduces it. If the Nakayama check fails at N = 6, one rerun at N = 8, then a report.
 
+Result ([nine-local.json](nine-local.json) at N = 8, [local-n6/](local-n6/) at N = 6; 1.6 and 2.8 min, 0.8 GB):
+
+- N = 6: the Nakayama check fails in all three cases and each gives 26 relations, the calibration included; the
+  truncation is too coarse and the count is no reading.
+- N = 8: the Nakayama check still fails, and all three cases (fixed, boost, G_2) give 21 relations whose reduced
+  standard basis equals the retained one at w = 1.
+- Reading: a relation modulo m^8 is necessary for a true one, so the truncated set contains the true one, and the
+  true one lies in K2 (beta = 0). The N = 8 run therefore shows that no quadric of K2 fails at m-adic order below 8
+  with the boost live; it does not show that every quadric survives. N2 stays undecided.
+- A direct check of whether J + I is m-primary at the origin (dim of J + I in the local ring, which decides whether
+  any N can satisfy the Nakayama check) ran 15 min per case without output.
+
+Stopped here for the owner (two methods, each with partial evidence). Open: N2, by the global stage beyond 45 min (it
+stalls where the function-field run did), by a larger N with the Nakayama check, or by the m-primary check first.
+
 ## Reading
 
 Agreement of every coupled limit with V(K2) does not prove that the ambient fiber equals V(K2): the arcs are samples.
