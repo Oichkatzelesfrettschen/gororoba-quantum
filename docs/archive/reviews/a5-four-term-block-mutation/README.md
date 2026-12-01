@@ -33,3 +33,16 @@ members) to hold. grok replayed the laws in numpy (maximum bin difference 0) and
    empty (opencode). Upheld.
 8. The README said the SELECT record compares ideal laws only; its P10 also read compiled regions, without the ftb_
    members (agy). Upheld: the scope says which reads this record leaves out.
+
+## Advisor
+
+The Advisor reviewed last.
+
+1. The census claim held for the wrong reason on part of its population. Both designs feed each arm the same input,
+   and the B_t circuit applies -B S. So an arm keeps its law only when S fixes its input up to sign, and on the 455
+   operands with G = 4 I the top-vector arms take the eigensolver's choice. Upheld, by the Advisor's decisive check: the
+   probe (1, 1, 0, 0)/sqrt(2) moves on all 455 degenerate operands. The README argument now separates the arms that
+   keep their laws on every operand (C, D, D2, E0, E1) from those that need a simple top (T, F, N). The census requires
+   no moved arm on the 630 simple-top operands and records the degenerate counts as an outcome.
+2. "t = -1 stands for every t < 0" cited F5, which covers the 16 grid blocks only. Upheld: it cites A5-726.
+3. The gates' seconds estimates predate the census. Upheld: re-measured.

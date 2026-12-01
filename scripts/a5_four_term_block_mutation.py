@@ -49,7 +49,7 @@ RECORD_TOLERANCE = 1e-12
 BASE_ARMS = {"T", "D", "F", "E0", "E1", "C", "N"}
 INPUT0_SPECTRUM = [0, 4, 4, 8]
 CENSUS_T = Fraction(-1)
-CENSUS_DEGENERATE = (0, 0)
+CENSUS_DEGENERATE = (455, 455)
 """Recorded outcome: (operands with a degenerate top Gram eigenvalue, those on which the slot-0/1 probe moves)."""
 """The census of every pure two-flat operand runs at t = -1: the B_t table depends on t only through sign(t) (F5)."""
 

@@ -13,8 +13,8 @@ parallel-coset records out, to the four-term blocks of
 ## Findings-ledger row
 
 - A5-737: under the B_t design every arm law of the 16 four-term blocks of B12 and C8 equals its A_5 law at every t of
-  the grid, the 15 retained members included. On the input-0 coset of every pure two-flat operand of A_5, no arm moves at
-  t < 0.
+  the grid, the 15 retained members included. On the input-0 coset of every pure two-flat operand of A_5 the cocycle-free
+  arm C keeps its law at t < 0, and so does every arm when the top Gram eigenvalue is simple (630 of 1085 operands).
 
 ## What the record establishes
 
@@ -34,18 +34,26 @@ probabilities of the block circuits, compared bin by bin at 1e-9.
   - On input-0 cosets at t < 0 the matrix is B' = -B S, with column 0 restored. Its Gram matrix is S G S with
     G = B^T B.
   - The prediction that the cocycle-free arm C moves there failed.
-- **Why nothing moves on the input-0 coset, for every pure two-flat operand.** Column 0 of B is the image of e_0 = 1,
-  the four terms with sign +1. Column n carries the signs of e_(a_k) e_x for the input x = x_n of V0, and x pairs each
-  term a_k with the term a_k XOR x. Right multiplication by a pure unit is skew, so
-  sign(e_a e_x) = -sign(e_(a XOR x) e_x), and the four entries of column n that meet column 0 cancel in pairs. Column 0
-  is therefore orthogonal to the other columns, G = diag(4, G_3), and S G S = G. The design's arm inputs come from the
-  same Gram matrix, and B' S psi = -B psi in every selector block, so every arm keeps its law.
-  - This holds whether or not the top vector has weight on e_0.
-  - On B12 c0 and C8 c0 the integer spectrum is (0, 4, 4, 8), so the top vector at 8 has component 0 equal to 0.
-  - **Census.** The record checks the statement on every pure two-flat operand of A_5 (1085 operands), on its input-0
-    coset at t = -1. Column 0 is orthogonal on all 1085, S G S = G on all 1085, and no arm moves on any. The table
-    depends on t only through sign(t) (F5), so t = -1 stands for every t < 0.
-  - Red-team item 9 expected arm C to move on an input-0 coset. It does not, for any pure two-flat operand.
+- **Why nothing moves on the input-0 coset.** Column 0 of B is the image of e_0 = 1, the four terms with sign +1. Column
+  n carries the signs of e_(a_k) e_x for the input x = x_n of V0, and x pairs each term a_k with the term a_k XOR x.
+  Right multiplication by a pure unit is skew, so sign(e_a e_x) = -sign(e_(a XOR x) e_x), and the entries of column n
+  that meet column 0 cancel in pairs. So column 0 is orthogonal to the other columns, G = B^T B = diag(4, G_3), and the
+  B_t design's Gram matrix S G S equals G. Both designs therefore feed each arm the same input psi, and the B_t circuit
+  applies B' = -B S to it, so an arm keeps its law exactly when S psi = +-psi.
+  - **For every operand.** E0, E1, C and the kernel arms D and D2 keep their laws. C's table and input are the same in
+    both designs, and the kernel of G lies in slots 1 to 3.
+  - **With a simple top eigenvalue.** The top vector is e_0 or lies in slots 1 to 3, so T, F and N keep their laws too.
+    On B12 c0 and C8 c0 the integer spectrum is (0, 4, 4, 8) and the top vector has component 0 equal to 0.
+  - **Census.** The record checks this on every pure two-flat operand of A_5 (1085 operands), on its input-0 coset at
+    t = -1. Column 0 is orthogonal and S G S = G on all 1085. On the 630 operands with a simple top, no arm moves.
+  - **Degenerate tops.** On the 455 operands with a degenerate top (G = 4 I), every unit vector is a top vector, and
+    `pft.top_vector` returns the eigensolver's choice. The record's probe input (1, 1, 0, 0)/sqrt(2), which S does not
+    fix, moves on all 455 (a recorded outcome). No arm moved there in the run, but that is a property of the basis the
+    eigensolver returns, not of the algebra.
+  - **Which t the census covers.** The table depends on t only through sign(t), by the signed-monomial form of A5-726,
+    so t = -1 stands for every t < 0.
+  - **Red-team item 9.** Item 9 expected arm C to move on an input-0 coset. C keeps its law on every pure two-flat
+    operand.
 - **Slot-0 detector.** On every block, C moves under a negated selector-slot-0 component of its input exactly when that
   component is nonzero, which holds on 12 of the 16 blocks. So arm C detects a negation of slot 0 wherever the input has
   weight there. Slot 0 is e_0 only on the input-0 coset. B12 c3 and C8 c3 also have a column 0 orthogonal to the others
@@ -60,7 +68,7 @@ probabilities of the block circuits, compared bin by bin at 1e-9.
 ## Scope
 
 - The grid statement covers the two operands of `pft.OPERANDS` and seven values of t. The input-0 statement covers
-  every pure two-flat operand of A_5 at t < 0.
+  every pure two-flat operand of A_5 at t < 0, for T, F and N only where the top eigenvalue is simple.
 - The record compares ideal laws. Neither the hardware counts nor the compiled `isa.qpy` regions of the 15 `ftb_*`
   members are re-read; the SELECT record's compiled check (P10) left those members out.
 

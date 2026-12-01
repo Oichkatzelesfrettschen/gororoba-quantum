@@ -61,7 +61,10 @@ F1, F2, F4 and F5 held. F3 and F6 failed.
 
 The agy red team found the general reason for the failure of F3, and the record now checks it.
 - **The general reason.** The column-0 orthogonality follows from the skew-symmetry of right multiplication for every
-  pure two-flat operand, so S G S = G and no arm moves on any input-0 coset.
-- **The census.** The record checks this on all 1085 pure two-flat operands of A_5 at t = -1.
+  pure two-flat operand, so S G S = G. Arm C keeps its law on every input-0 coset, and so does every arm where the top
+  eigenvalue is simple.
+- **The census.** The record checks this on all 1085 pure two-flat operands of A_5 at t = -1. The Advisor's check
+  shows that on the 455 operands with a degenerate top (G = 4 I) an input that S does not fix moves, so the arm inputs
+  there depend on the eigensolver's basis.
 - **The caveat.** The caveat above promised recorded outcomes for degenerate tops. The grid blocks have none, and the
   record requires that; the census compares laws without that requirement, since S G S = G holds exactly.
