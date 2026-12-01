@@ -46,7 +46,10 @@ RECORDS: dict[str, str] = {
 RETAINED_BLOCKS = ("B12_c2", "C8_c5")
 LAW_TOLERANCE = 1e-9
 RECORD_TOLERANCE = 1e-12
-KINDS = ("generic", "input0", "term")
+BASE_ARMS = {"T", "D", "F", "E0", "E1", "C", "N"}
+INPUT0_SPECTRUM = [0, 4, 4, 8]
+CENSUS_T = Fraction(-1)
+"""The census of every pure two-flat operand runs at t = -1: the B_t table depends on t only through sign(t) (F5)."""
 
 
 def require(condition: bool, message: str) -> None:
@@ -159,6 +162,55 @@ def top_degenerate(table: np.ndarray, block: pft.FourBlock) -> bool:
     return bool(abs(values[-1] - values[-2]) < 1e-6)
 
 
+def gram_integers(block: pft.FourBlock, table: np.ndarray) -> list[int]:
+    """Eigenvalues of the integer Gram matrix B^T B, rounded; required integral (each block's are)."""
+    values = np.sort(pft.gram_spectrum(pft.block_matrix(block, table)))
+    rounded = [round(float(v)) for v in values]
+    require(all(abs(v - r) < 1e-9 for v, r in zip(values, rounded, strict=True)), f"{block.tag}: non-integral Gram")
+    return rounded
+
+
+def two_flats() -> list[tuple[int, int, int, int]]:
+    """Every pure two-flat operand: four distinct nonzero indices with a_0 ^ a_1 ^ a_2 ^ a_3 = 0, a_0 least."""
+    out = []
+    for a0 in range(1, pft.DIM):
+        for a1 in range(a0 + 1, pft.DIM):
+            for a2 in range(a1 + 1, pft.DIM):
+                a3 = a0 ^ a1 ^ a2
+                if a3 > a2:
+                    out.append((a0, a1, a2, a3))
+    return out
+
+
+def census_item(terms: tuple[int, int, int, int]) -> dict[str, Any]:
+    """The input-0 coset of one pure two-flat operand at t = -1: column-0 orthogonality, S G S = G, and the arm laws."""
+    block = pft.FourBlock("census", terms, 0)
+    require(kind(block) == "input0", f"{terms}: the coset of 0 is not the input-0 coset")
+    a5_table, table = pft.sign_table(block), table_at(block, CENSUS_T)
+    matrix = pft.block_matrix(block, a5_table).astype(int)
+    gram = matrix.T @ matrix
+    flip = np.diag([-1, 1, 1, 1])
+    a5_laws, laws = arm_laws(block, a5_table), arm_laws(block, table)
+    return {
+        "column0_orthogonal": all(int(matrix[:, 0] @ matrix[:, n]) == 0 for n in range(1, 4)),
+        "gram_commutes_with_s": bool(np.array_equal(flip @ gram @ flip, gram)),
+        "same_arms": set(a5_laws) == set(laws),
+        "moved": sorted(arm for arm in a5_laws if arm in laws and not equal(a5_laws[arm], laws[arm])),
+    }
+
+
+def census() -> dict[str, Any]:
+    operands = two_flats()
+    rows = parallel.ordered_map(census_item, operands, min_items=8)
+    return {
+        "operands": len(operands),
+        "column0_orthogonal": sum(r["column0_orthogonal"] for r in rows),
+        "gram_commutes_with_s": sum(r["gram_commutes_with_s"] for r in rows),
+        "same_arms": sum(r["same_arms"] for r in rows),
+        "moved": sum(bool(r["moved"]) for r in rows),
+    }
+
+
 def block_item(job: tuple[str, int, str]) -> dict[str, Any]:
     name, coset, t_text = job
     block = pft.FourBlock(name, pft.OPERANDS[name], coset)
@@ -166,6 +218,7 @@ def block_item(job: tuple[str, int, str]) -> dict[str, Any]:
     a5_table = pft.sign_table(block)
     table = table_at(block, t)
     a5_laws, laws = arm_laws(block, a5_table), arm_laws(block, table)
+    require(set(a5_laws) == set(laws), f"{block.tag} at t = {t_text}: the two designs carry different arms")
     moved = sorted(arm for arm in a5_laws if not equal(a5_laws[arm], laws[arm]))
     out: dict[str, Any] = {
         "block": block.tag,
@@ -175,7 +228,8 @@ def block_item(job: tuple[str, int, str]) -> dict[str, Any]:
         "moved_arms": moved,
         "table_equals_prediction": bool(np.array_equal(table, predicted_table(block, t))),
         "a5_table_from_product": bool(np.array_equal(table_at(block, Fraction(1)), a5_table)),
-        "top_degenerate": top_degenerate(a5_table, block),
+        "top_degenerate": top_degenerate(a5_table, block) or top_degenerate(table, block),
+        "gram_spectrum": gram_integers(block, a5_table),
     }
     # F6: the B_t table with the A_5 top vector as the T input.
     reused = circuit_law(block, table, pft.top_vector(pft.block_matrix(block, a5_table)))
@@ -218,16 +272,21 @@ def build_result() -> dict[str, Any]:
         "grid": [ssm.label(t) for t in TS],
         "blocks": rows,
         "retained": dict(zip(RECORDS, retained, strict=True)),
+        "census_t_minus_1": census(),
     }
 
 
 def validate(result: dict[str, Any]) -> None:
     require(result["grid"] == [ssm.label(t) for t in TS], "grid differs")
     rows = result["blocks"]
-    require(len(rows) == 16 * len(TS), f"block count {len(rows)}")
+    expected_jobs = [(b.tag, ssm.label(t)) for b in all_blocks() for t in TS]
+    require([(r["block"], r["t"]) for r in rows] == expected_jobs, "block and t set differs")
     kinds: dict[str, str] = {}
+    arms: dict[str, list[str]] = {}
     for row in rows:
         kinds.setdefault(row["block"], row["kind"])
+        require(arms.setdefault(row["block"], row["arms"]) == row["arms"], f"arm set of {row['block']} varies")
+        require(BASE_ARMS <= set(row["arms"]), f"{row['block']} lacks a base arm")
         where = f"{row['block']} at t = {row['t']}"
         require(row["a5_table_from_product"], f"F5: A_5 table of {where} differs from the product")
         require(row["table_equals_prediction"], f"F5: B_t table of {where}")
@@ -237,9 +296,21 @@ def validate(result: dict[str, Any]) -> None:
         require(row["moved_arms"] == [], f"F1 to F3: {where} moves {row['moved_arms']}")
         require(not row["reused_top_moves_t"], f"F6 outcome: the reused top moves T at {where}")
         require(row["column_negation_moves_c"] == (not row["top_component0_zero"]), f"C detector at {where}")
-        if row["kind"] == "input0":
+        if row["kind"] == "input0" or row["block"] in ("B12_c3", "C8_c3"):
             require(row["column0_orthogonal"] and row["top_component0_zero"], f"mechanism at {where}")
-    require(sorted(kinds.values()).count("input0") == 2 and sorted(kinds.values()).count("term") == 2, "coset kinds")
+        if row["kind"] == "input0":
+            require(row["gram_spectrum"] == INPUT0_SPECTRUM, f"input-0 Gram spectrum at {where}")
+    require(sorted(k for k, v in kinds.items() if v == "input0") == ["B12_c0", "C8_c0"], "input-0 cosets")
+    require(sorted(k for k, v in kinds.items() if v == "term") == ["B12_c1", "C8_c1"], "term cosets")
+    detectors = {r["block"] for r in rows if r["column_negation_moves_c"]}
+    require(len(detectors) == 12, f"slot-0 detector fires on {len(detectors)} blocks, not 12")
+    require(set(result["retained"]) == set(RECORDS), "retained record set")
+    pop = result["census_t_minus_1"]
+    n = pop["operands"]
+    require(n == 1085, f"census: {n} pure two-flat operands, not 1085")
+    for key in ("column0_orthogonal", "gram_commutes_with_s", "same_arms"):
+        require(pop[key] == n, f"census: {key} holds on {pop[key]} of {n}")
+    require(pop["moved"] == 0, f"census: {pop['moved']} operands move an arm")
     for tag in RETAINED_BLOCKS:
         require(kinds.get(tag) == "generic", f"F4: {tag} is not generic")
     for key, row in result["retained"].items():
@@ -276,6 +347,13 @@ def self_test() -> None:
         equal(a5_laws["C"], laws["C"]),
         equal(circuit_law(zero, np.ones((4, 4)), moved), a5_laws["C"]),
         "C kept on the input-0 coset against a negated nonzero component of its input",
+    )
+    term_block = next(b for b in all_blocks() if kind(b) == "term")
+    term_table = table_at(term_block, t)
+    control(
+        np.array_equal(term_table, predicted_table(term_block, t)),
+        np.array_equal(term_table, -pft.sign_table(term_block)),
+        "term table keeps the entries k = n against a global sign",
     )
     result = build_result()
     validate(result)
