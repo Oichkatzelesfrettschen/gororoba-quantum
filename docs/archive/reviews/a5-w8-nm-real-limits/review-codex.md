@@ -2,7 +2,7 @@
 The mathematical core survives review, but PR 1133 is not merge-ready. Two repository defects block it, and the realization argument needs one explicit bordered-kernel transition before A5-741 should move from `survives` to `proved`.
 
 **Ranked Findings**
-1. **BLOCKER — unresolved conflict marker.** `docs/archive/reviews/README.md:15` contains `||||||| 00f72508f`.  
+1. **BLOCKER — unresolved conflict marker.** `docs/archive/reviews/README.md:15` contains `||||||| 00f72508f`.
    **Measured:** `git diff --check origin/main...HEAD` reports `docs/archive/reviews/README.md:15: leftover conflict marker`. Remove the marker before review or merge.
 
 2. **SERIOUS — the Singular replay gate cannot skip correctly.** `ci/gates.json:6737` prints `skipped:` and exits 77 but omits `"requires": ["singular"]`. `ci/run_gates.py:208` treats status 77 as `SKIP` only when `requires` exists; otherwise it is `FAIL`. The repository contract at `tests/ci/test_run_gates.py:211` also rejects this shape. Add the requirement field.
@@ -55,4 +55,3 @@ The mathematical core survives review, but PR 1133 is not merge-ready. Two repos
 - **Measured:** normal and optimized `--self-test` → `PASS`; targeted pytest → `2 passed in 0.22s`.
 - A later independent intersection query was not run because SSH began rejecting `/etc/ssh/ssh_config.d/20-systemd-ssh-proxy.conf` ownership. The dimension above comes from the retained certified A5-722 record.
 - The worktree remains clean at `66342a975`; the review changed no file.
-
