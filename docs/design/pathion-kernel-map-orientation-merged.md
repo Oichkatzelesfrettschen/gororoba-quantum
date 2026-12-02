@@ -83,13 +83,17 @@ to one sequence) holds on this compile.
 Added 2026-12-02 (pool row QPU-141). The swap member exists to read data bit 4 on a second physical qubit.
 `role_template` builds it as the control composed through the permutation of wires 1 and 4, with each wire measured
 into its own classical bit, so the member is the control with two qubits relabeled. Every member of a candidate compiles
-from the control's initial layout (`gororoba_quantum/live_run.py`, the per-member `_compile(..., layout)` of the joint
-candidates), and the compile still ends the swap's bit 4 on the control's measured qubit. Every retained orientation
-compile did so in every region: the parent group's dry runs on ibm_fez, ibm_kingston and ibm_marrakesh
+from one initial layout per region (`gororoba_quantum/live_run.py`, the per-member `_compile(..., layout)` of the joint
+candidates; the record's `tile_template.assignments[*].initial_layout`). Routing then permutes the final sites: on the
+binding dry run the control's measured sites already differ from that initial layout, and the swap's measured sites
+equal the control's on all six data bits in every region, for both operands (computed from the archived compile). Every
+retained orientation compile ends the swap's bit 4 on the control's measured qubit in every region, by an unfiltered
+census of results/live (seven compiles, 236 swap readouts of bit 4, none on the control's bit-1 qubit): the parent group's dry runs on ibm_fez, ibm_kingston and ibm_marrakesh
 (results/live/2026-11-27T225727.770557Z, T225850.191883Z, T230015.212103Z), the unpinned and pinned merged dry runs, and
 the binding dry run of the submitted run (isa.qpy digest 626e6b80999c), with bit 4 never on the control's bit-1 qubit.
-Which pass after layout selection moves the site is unidentified (hypothesis: a post-layout or routing stage that
-selects the isomorphic placement; falsifier: a compile of the swap with that stage disabled that keeps the site).
+Which routing step realigns the swap with the control is unidentified (hypothesis: the router's final permutation
+absorbs the relabeling, at the cost of the swap's extra CZ; falsifier: a compile of the swap with routing fixed to the
+control's final layout that keeps bit 4 on the control's bit-1 qubit).
 
 The merged admission check now reads, for every swap and control member, the physical qubit that measures data bit 4
 in each replica's own register (`registers_by_replica` of the member's component, so another component fused into the
