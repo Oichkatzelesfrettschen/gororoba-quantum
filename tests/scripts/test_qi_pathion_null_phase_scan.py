@@ -1,8 +1,9 @@
 """Contracts of the q12 phase and q4 angle scan of the null block: the arms against the predecessor's center, the
 forward model, the series shape, the decision on planted worlds and the analysis path on expected counts.
 
-Fixtures hold expected counts (largest remainder, no random draw). The tests marked `audit` compare the committed
-case with the build or run the whole analysis path; pull requests deselect them.
+Fixtures hold expected counts (largest remainder, no random draw). The tests marked `audit` run the whole analysis
+path; pull requests deselect them. The committed case is compared with the build by gate
+core-pathion-null-phase-scan-case-replay, which runs the rebuild on every worker.
 """
 
 from __future__ import annotations
