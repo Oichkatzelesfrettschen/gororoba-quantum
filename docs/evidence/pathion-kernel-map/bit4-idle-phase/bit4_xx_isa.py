@@ -229,9 +229,10 @@ def score_region(r: int) -> dict[str, Any]:
         },
         "timeline_matches_submitted": f"{matches} of {2 * len(bip.UNITS)}",
         "units": units,
+        "measured": {"zero_parameters_max_abs": zero},
         "controls": {
             "cross_g16_against_retained_max_abs": f"{parity:.2e}",
-            "zero_parameters_max_abs": f"{zero:.2e}",
+            "zero_parameters_within": f"{ZERO_TOL:.0e}",
             "wire_permuted_M1_rss_change": dec(mutant - base),
         },
     }
@@ -246,7 +247,8 @@ def score_region(r: int) -> dict[str, Any]:
         )
         out["controls"]["fused_against_aer_unit_with_permuted_wires"] = permuted
         require(aer <= AER_TOL, f"the fused simulator departs from the Aer builder by {aer}")
-        out["controls"]["fused_against_aer_max_abs"] = f"{aer:.2e}"
+        out["controls"]["fused_against_aer_within"] = f"{AER_TOL:.0e}"
+        out["measured"]["fused_against_aer_max_abs"] = aer
     return out
 
 
@@ -322,6 +324,8 @@ def summary(regions: list[dict[str, Any]]) -> dict[str, Any]:
 def build() -> dict[str, Any]:
     digests = input_digests()
     regions = ordered_map(score_region, list(range(REGIONS)), min_items=1)
+    for region in regions:
+        region.pop("measured")  # last-bit values: printed by --self-test, kept out of the replayed bytes
     return {
         "schema": SCHEMA,
         "inputs_sha256": digests,
@@ -336,7 +340,10 @@ def build() -> dict[str, Any]:
 def self_test() -> int:
     input_digests()
     out = score_region(0)
+    measured = out.pop("measured")
     print(bip.render(out), end="")
+    for name, value in measured.items():
+        print(f"bit4_xx_isa: {name} = {value:.3e}")
     print("bit4_xx_isa: self-test passed (region 0 controls)")
     return 0
 
