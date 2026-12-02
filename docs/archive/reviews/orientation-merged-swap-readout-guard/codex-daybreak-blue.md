@@ -1,0 +1,36 @@
+**Review Verdict**
+- **SERIOUS — [computed] The guard can reject a correctly separated swap when its PUB contains another component.** `member_circuits()` returns the entire fused PUB rather than the selected component at `scripts/pathion_kernel_map_orientation_merged_check.py:74`. `bit_sites()` then treats index 4 of every classical register as the member’s data bit 4 at `scripts/pathion_kernel_map_orientation_merged_check.py:98`.
+- The deterministic fused-PUB probe produced `direct_separated=True`, but `swap_site_failures()` returned `...in 1 of 2 regions` because an unrelated component used the same index-4 readout site. `live_run` explicitly supports component manifests and register namespaces at `gororoba_quantum/live_run.py:1108` and component extraction at `gororoba_quantum/packing.py:274`.
+- The guard should restrict measurements to `component["registers_by_replica"]`, require the orientation member’s single six-bit register per replica, and reject aliases or unexpected register shapes. This preserves fail-closed behavior without inventing regions from another component.
+
+- **SERIOUS — [proved] The design names the wrong missing mechanism.** `docs/design/pathion-kernel-map-orientation-merged.md:92` says a successful swap needs its layout tied to the control’s and that retained compilation does not do this. Compilation already passes every member the same initial layout at `gororoba_quantum/live_run.py:2433` and `gororoba_quantum/live_run.py:2477`. Independent routing changes the **final** measured sites. Tying only the initial layout is therefore already falsified by all six archives.
+- The document should require a terminal-layout or final-readout-site constraint, not another shared-initial-layout pin.
+
+- **SLOPPY — [proved] The document overstates the guard’s group coverage.** `docs/design/pathion-kernel-map-orientation-merged.md:91` says the check refuses all six named compiles on four swap lines. The parent-group checker has no QPY or readout-site rule at `scripts/pathion_kernel_map_orientation_check.py:57`. Only the three merged compiles receive the new four-line refusal. Narrow the sentence to the merged records unless the parent checker also gains the guard.
+
+- **SLOPPY — [computed] The design retains contradictory present-tense admission statements.** The new status says the record is now refused at `docs/design/pathion-kernel-map-orientation-merged.md:6`, while `docs/design/pathion-kernel-map-orientation-merged.md:55` says the check exits 0, `docs/design/pathion-kernel-map-orientation-merged.md:78` says it admits the pinned record, and `docs/design/pathion-kernel-map-orientation-merged.md:135` says the pin resolves swap placement. Mark those as historical verdicts under the former check.
+- The added dates at `docs/design/pathion-kernel-map-orientation-merged.md:5`, `docs/design/pathion-kernel-map-orientation-merged.md:83`, and `docs/design/pathion-kernel-map-orientation-merged.md:106` say December 2, 2026. The applicable local date is December 1, 2026.
+
+- **SLOPPY — [computed] The tests miss the component-isolation failure.** `tests/gororoba_quantum/test_pathion_kernel_map_orientation_merged_check.py:87` tests `swap_site_failures()` with already-decoded dictionaries. The retained-QPY test at `tests/gororoba_quantum/test_pathion_kernel_map_orientation_merged_check.py:106` uses one component per PUB. Add a fused-PUB test containing an unrelated five-bit register whose index 4 shares a site.
+- The test module docstring still describes only the xtwin guard at `tests/gororoba_quantum/test_pathion_kernel_map_orientation_merged_check.py:1`. The checker module docstring’s data-bit claim at `scripts/pathion_kernel_map_orientation_merged_check.py:9` becomes true only after component isolation.
+- The orientation module’s permutation description at `gororoba_quantum/pathion_kernel_map_orientation.py:27` is sound.
+
+**Claims**
+1. **[proved] Claim 1 holds.** `kernel_map_template()` composes every operation through permutation `(1 4)` at `gororoba_quantum/pathion_kernel_map_orientation.py:113` and measures `perm[q]` into classical bit `q` at `gororoba_quantum/pathion_kernel_map_orientation.py:120`. The exhaustive source check reported `exact_permutation=True` for both operands and both arms.
+2. **[computed] Claim 2 holds.** The archive audit reported `same_ctrl4=True` and `never_ctrl1=True` for all four swap members in every run. Region counts were 4 on fez, 8 on kingston, 3 on marrakesh, and 11 on each merged compile.
+3. **[computed] Claim 3 holds for the retained merged records, but its general falsifier fires.** Old/new verdict comparison added exactly four swap lines and removed zero earlier lines: `0 -> 4` on the pinned and binding runs, and `7 -> 11` on the unpinned run. The synthetic separated-swap PUB was nevertheless refused because another component contaminated `readout_sites()`.
+4. **[computed] Claim 4 holds.** `sha256(results/live/2026-11-28T053047.595383Z/isa.qpy)` and the binding dry run both equal `626e6b80999cef89b6b1ec2b40731d6595d05821883ec82f3ad3f53cc5185cf7`. Every retained PUB has one six-bit register per region and each clbit has one register membership. Data bit 4 is index 4; the ancilla is index 5.
+5. **[proved/computed] Claim 5 splits.** The isolated reference is excluded correctly at `scripts/pathion_kernel_map_orientation_merged_check.py:80`. Other groups’ member names are filtered, but their registers remain in the full PUB circuit and can be confused with data bit 4. The claim is false for fused PUBs.
+
+**Compatibility**
+- **[computed] No other test or `ci/gates.json` entry expects the merged plan to remain admitted.** Repository search found only the changed test file referencing this checker; `ci/gates.json` contains no reference.
+- The targeted command completed with `4 passed in 0.36s`.
+- The only conflicting expectations found are the present-tense statements in the changed design document.
+- `gh pr view 1134` was not available because `api.github.com` was unreachable.
+- The worktree remains clean at head `d7673c1c3208245241f4e9af5e32d06f652953f1`.
+
+**Surviving Construction**
+- **[hypothesis] Use paired routing with a terminal mapping constraint.** Compile the control first. Route each swap with the same initial layout but require final sites  
+  `site_swap(4) = site_ctrl(1)` and `site_swap(1) = site_ctrl(4)` before candidate ranking. Apply the requirement to both operand templates; plus and minus arms share their routed template.
+- **Falsifier:** exhaustive enumeration of the admitted tile embeddings and retained transpiler-seed interval yields zero candidates satisfying both terminal-site equalities, exact outcome-law equality, and the existing 20-percent CZ-ratio bound.
+- **Cheapest offline test:** rebuild the retained Kingston target with `calibration_snapshot.build_target()` at `gororoba_quantum/calibration_snapshot.py:172`, run the bounded paired candidate search on the two operand templates, and assert the two site equalities plus `outcome_law` equality. This requires no provider access or new random draw.
