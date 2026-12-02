@@ -1,6 +1,9 @@
 # Orientation-bit case for ledger row A5-242 (ibm_fez kernel map)
 
-Status: written and verified offline, awaiting one red-team pass and the owner's approval. Nothing has run on a provider.
+Status: withdrawn on 2026-12-02, never run on a provider. The merged ibm_kingston case
+([pathion-kernel-map-orientation-merged.md](pathion-kernel-map-orientation-merged.md)) succeeded it and read unresolved,
+and A5-242 closes at unresolved. Its swap member reads the control's qubit on every retained compile (Correction of
+2026-12-02, below). Earlier status: written and verified offline, awaiting one red-team pass and the owner's approval.
 The case is sized for 30 replicas (owner decision, 2026-11-24): 15 disjoint regions read in two jobs.
 Every cost and noise number below is labeled "retained snapshot": it comes from `docs/evidence/heron_platform/targets.json`
 (ibm_fez, calibration 2026-10-14), and the live Target, the calibration of the day and the quota read are owed to the
@@ -176,7 +179,7 @@ Readings, per operand:
   visibility V_hat (the quantity behind the retained 0.004 and -0.033), is below 0.05. When more than one third of the
   regions are dead the analysis runs again over the live regions and a verdict counts only when both runs read it; fewer
   than three live regions leave every verdict unresolved. The retained run has two dead regions of five.
-- Exploratory output, outside the family of 14, the power calculation and the verdict: with `--readout-errors` (the
+- Exploratory output, outside the family of 16, the power calculation and the verdict: with `--readout-errors` (the
   calibration readout error of the bit-4 physical qubit per replica, read at the dry run, one list per operand when routing
   places each operand's bit 4 on its own qubit) the analysis reports the
   Pearson and Spearman correlation of each replica's control gap G16 with it.
@@ -343,8 +346,10 @@ compares). Means over the five regions; the retained gaps are -0.155 and +0.103 
 | D | depolarizing, relaxation only, asymmetric readout only, all three | 0, -0.0004, -0.0124, -0.0040 | 0, -0.00004, -0.00507, -0.00177 |
 
 Relaxation alone reaches the retained sign at nullity 4 at 28 percent of the size (-0.044 against -0.155; all three
-together 21 percent) and does not reach the retained sign at nullity 12 (-0.0003 against +0.103); no model predicts a
-positive gap at either nullity. The models also predict a C of +0.004 to +0.047: a floor from the two circuits that stays
+together 21 percent) and does not reach the retained sign at nullity 12 (-0.0003 against +0.103); no model of this table (all incoherent)
+predicts a positive gap at either nullity. A coherent idle phase does: one static detuning or ZZ phase of 5 kHz on the retained ibm_fez compile gives
+G16 of -0.110 and -0.077 at nullity 4 and +0.088 and +0.039 at nullity 12 together, in every region
+(`bit4-idle-phase/fez_scan.json`, 2026-12-02). The models also predict a C of +0.004 to +0.047: a floor from the two circuits that stays
 below the minimum detectable effect (0.07 to 0.10) and equals 0.3 to 2.0 standard errors of C over 15 regions (0.0835
 and 0.0818 per replica), which is why C is tested against its floor band and why the swap unit, which reads the same
 floor (G16 ctrl - G16 swap within 0.01), does not remove it. Intervals of the snapshot table reflect tile scatter of the
@@ -398,7 +403,7 @@ twins could not isolate, and D = 0 leaves relaxation and readout asymmetry unsep
 - The live dry run through `scripts/approved_run.sh --check` (live Target, calibration, quota, placement), and a check
   script for the placement, as `scripts/pathion_kernel_map_check.py` is for the retained map.
 - One red-team pass, the Advisor review and the owner's approval of this case.
-- Ledger rows for the case in `docs/evidence/a5-exceptional-fibers/ledger.tsv` (rows A5-242 and A5-606 are not on main yet).
+- Ledger rows for the case in `docs/evidence/a5-exceptional-fibers/ledger.tsv` (rows A5-242 and A5-606).
 - Seeds for the live plan: the compile owns the draw named above, so the live seed_transpiler and seed_simulator take a fresh draw.
 - A Lean or Rocq statement of the algebra the case rests on (pair-split invariance of N and |c|, the exchange identity) is
   owed to gororoba-math; the case tests the device, not the algebra, and the statements above are Statevector checks.

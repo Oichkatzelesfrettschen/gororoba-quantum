@@ -52,7 +52,8 @@ the noise models omit, and only the device measures it.
 
 Layout [7, 6, 8, 17, 5, 9] on the primary compile, transpiler seed 64202 (the best of eight consecutive seeds from index
 33). The CZ counts equal the design table (model) exactly, the region count and scores match it within 0.03, and the
-admission check exits 0 on the record. At the retained case's measured-to-expected ratio of 1.14 the charge reads
+admission check exited 0 on the record on 2026-11-28 (since 2026-12-02 it refuses the swap members, "Readout site of
+the swap member"). At the retained case's measured-to-expected ratio of 1.14 the charge reads
 12.7 s, inside the 16.8 s ceiling.
 
 ### Pin of the layout
@@ -91,9 +92,12 @@ retained orientation compile ends the swap's bit 4 on the control's measured qub
 census of results/live (seven compiles, 236 swap readouts of bit 4, none on the control's bit-1 qubit): the parent group's dry runs on ibm_fez, ibm_kingston and ibm_marrakesh
 (results/live/2026-11-27T225727.770557Z, T225850.191883Z, T230015.212103Z), the unpinned and pinned merged dry runs, and
 the binding dry run of the submitted run (isa.qpy digest 626e6b80999c), with bit 4 never on the control's bit-1 qubit.
-Which routing step realigns the swap with the control is unidentified (hypothesis: the router's final permutation
-absorbs the relabeling, at the cost of the swap's extra CZ; falsifier: a compile of the swap with routing fixed to the
-control's final layout that keeps bit 4 on the control's bit-1 qubit).
+On the binding compile the e1 + e26 swap is the control's exact non-rz sequence behind one 3-CZ SWAP of the exchanged
+pair, and the e1 + e18 swap absorbs the exchange within its opening operations (computed from the archived compile).
+The agy Neon review of the QPU-80 options traced the realignment to SabreSwap on a retained ibm_kingston snapshot, and
+priced a post-routing permutation (Qiskit 2.6 `LayoutTransformation`) that separates the readout site at 3 to 9 extra
+CZ; Qiskit 2.6 offers no routing constraint on final sites (reviewer-computed). Such a permutation moves the readout
+only, not the circuit body, and the swap enters no verdict of A5-242.
 
 The merged admission check now reads, for every swap and control member, the physical qubit that measures data bit 4
 in each replica's own register (`registers_by_replica` of the member's component, so another component fused into the
@@ -139,9 +143,12 @@ GOROROBA_IBM_ACCOUNT= sh scripts/approved_run.sh --check '"$PYTHON" ../scripts/p
 ```
 
 The wrapper plans afresh and submits at once; a plan that differs from the approved record writes `approval_required`
-and sends nothing. The case still waits for the owner's approval of this written case.
+and sends nothing. The owner approved the case, and it ran on 2026-11-28 (Findings).
 
 ## Open decisions
+
+None since 2026-12-02: A5-242 closed at unresolved (findings ledger row A5-242, status boundary; owner close-out of
+QPU-80). Earlier text, kept for the record of 2026-11-28:
 
 - Owner approval of the written case (backend, 16,384 shots, expected 11.2 to 12.7 s of quantum time) before the
   command above runs. No other decision was open on 2026-11-28: the pin resolved the swap's routing ratio, though not its readout site (Findings, "Exploratory"; "Readout site of the swap member"), and the source manifest now
@@ -255,11 +262,13 @@ between the two analyses. The retained fez bands were [0, +0.054] and [-0.014, +
 - Compile property, read from `isa.qpy` by `orientation-bit-merged-kingston/readout_qubits.py`, not a measurement: the swap
   control does not move the measurement. Each swap member measures data bit 4 on the same physical
   qubit as its control in 11 of 11 regions for both operands, so the swap does not change the readout qubit and diff_cs
-  carries no readout difference between two qubits. The check reads the final measure site only; the swap and control
-  members route differently (99 against 102 and 93 against 92 CZ), so the bit-4 carrier's path through the circuit may
-  still differ between them.
+  carries no readout difference between two qubits. On e1 + e26 the compiled swap is the control's exact non-rz sequence
+  (301 shared trailing operations) behind one 3-CZ SWAP of the exchanged pair (99 against 102 CZ), so its carrier path
+  equals the control's; on e1 + e18 the router absorbs the exchange within the opening operations (256 shared trailing
+  operations, 93 against 92 CZ).
 - The scatter of G16 ctrl over regions is 0.147 (e1 + e26) and 0.125 (e1 + e18), and of C 0.123 and 0.129, against the
-  retained 0.083 and 0.082 per replica that the power table uses. The nominal power of the table (0.926 and 0.644) is
+  retained per-replica scatter 0.0906 and 0.0808 (`sd_per_replica` of the orientation-bit `power.json`) that the
+  power table uses. The nominal power of the table (0.926 and 0.644) is
   therefore an upper bound for this run (inference from one run; the scatter of 11 regions carries wide uncertainty).
   A true gap of 31 percent of the retained size at e1 + e26 lies below what the run resolves.
 
