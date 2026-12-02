@@ -1,3 +1,5 @@
+<!-- Retained verbatim except that local paths, local file links and the host alias are redacted to repository-relative links and neutral words. -->
+
 **Verdict**
 The mathematical core survives review, but PR 1133 is not merge-ready. Two repository defects block it, and the realization argument needs one explicit bordered-kernel transition before A5-741 should move from `survives` to `proved`.
 
@@ -53,5 +55,5 @@ The mathematical core survives review, but PR 1133 is not merge-ready. Two repos
 - **Measured:** remote head `66342a975`, clean; Python 3.14.9, SymPy 1.14.0, python-flint 0.9.0, Singular 4.4.1.
 - **Measured:** `w8_nm_real_limits.py --check` → `record reproduced ; predictions held`, `64.36 s`, 80,124 KiB.
 - **Measured:** normal and optimized `--self-test` → `PASS`; targeted pytest → `2 passed in 0.22s`.
-- A later independent intersection query was not run because SSH began rejecting `/etc/ssh/ssh_config.d/20-systemd-ssh-proxy.conf` ownership. The dimension above comes from the retained certified A5-722 record.
+- A later independent intersection query was not run because SSH began rejecting a system ssh configuration file ownership. The dimension above comes from the retained certified A5-722 record.
 - The worktree remains clean at `66342a975`; the review changed no file.
