@@ -1,0 +1,955 @@
+{
+ "schema": "record-chain-v1",
+ "previous_sha256": "1bb10f349d89554371c32c82333b2cdbc8b963a2faf6a3a1f013e511cee858ca",
+ "sha256": "3093e8c4d004a94ce7fe8c0efb6c224a1eeb0e85fc3ec59bda998f7a72546a96",
+ "keys": [
+  "decision",
+  "merged",
+  "platforms",
+  "runs",
+  "schema",
+  "versions"
+ ],
+ "header": {
+  "merged": [
+   {
+    "runs": [
+     "results/live/2026-11-06T200832.558771Z",
+     "results/live/2026-11-07T042346.084449Z",
+     "results/live/2026-11-07T153325.886771Z",
+     "results/live/2026-11-28T053047.595383Z",
+     "results/live/2026-11-28T231158.410069Z",
+     "results/live/2026-11-29T164815.625191Z",
+     "results/live/2026-11-29T164915.521637Z",
+     "results/live/2026-11-29T165013.404827Z",
+     "results/live/2026-11-29T184307.452373Z",
+     "results/live/2026-11-29T184443.771480Z",
+     "results/live/2026-11-29T184621.210235Z",
+     "results/live/2026-11-30T013833.990255Z",
+     "results/live/2026-11-30T014017.250890Z",
+     "results/live/2026-11-30T014308.566921Z"
+    ],
+    "versions": {
+     "numpy": "2.5.4",
+     "qiskit": "2.6.2",
+     "qiskit_aer": "0.18.2"
+    }
+   }
+  ],
+  "platforms": {
+   "results/live/2026-10-11T152922.787095Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL",
+     "AVX512_SPR"
+    ],
+    "openblas": [
+     "Prescott",
+     "SkylakeX"
+    ]
+   },
+   "results/live/2026-10-12T055624.091217Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL"
+    ],
+    "openblas": [
+     "Barcelona",
+     "SkylakeX"
+    ]
+   },
+   "results/live/2026-10-13T020454.599853Z": {
+    "avx512f": false,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "numpy_dispatch": [
+     "X86_V3"
+    ],
+    "openblas": [
+     "Haswell",
+     "Zen"
+    ]
+   },
+   "results/live/2026-10-13T022433.333775Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL"
+    ],
+    "openblas": [
+     "SkylakeX",
+     "Zen"
+    ]
+   },
+   "results/live/2026-10-13T025444.603480Z": {
+    "avx512f": false,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "numpy_dispatch": [
+     "X86_V3"
+    ],
+    "openblas": [
+     "Haswell",
+     "Zen"
+    ]
+   },
+   "results/live/2026-10-13T032011.664435Z": {
+    "avx512f": false,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "numpy_dispatch": [
+     "X86_V3"
+    ],
+    "openblas": [
+     "Haswell",
+     "Zen"
+    ]
+   },
+   "results/live/2026-10-13T080216.451663Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL"
+    ],
+    "openblas": [
+     "SkylakeX",
+     "Zen"
+    ]
+   },
+   "results/live/2026-10-13T083417.634585Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL"
+    ],
+    "openblas": [
+     "Barcelona",
+     "SkylakeX"
+    ]
+   },
+   "results/live/2026-10-13T201757.782152Z": {
+    "avx512f": false,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "numpy_dispatch": [
+     "X86_V3"
+    ],
+    "openblas": [
+     "Haswell",
+     "Zen"
+    ]
+   },
+   "results/live/2026-10-15T030748.903241Z": {
+    "avx512f": false,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "numpy_dispatch": [
+     "X86_V3"
+    ],
+    "openblas": [
+     "Haswell",
+     "Zen"
+    ]
+   },
+   "results/live/2026-10-15T030903.235380Z": {
+    "avx512f": false,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "numpy_dispatch": [
+     "X86_V3"
+    ],
+    "openblas": [
+     "Haswell",
+     "Zen"
+    ]
+   },
+   "results/live/2026-10-15T031229.371738Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL"
+    ],
+    "openblas": [
+     "SkylakeX",
+     "Zen"
+    ]
+   },
+   "results/live/2026-10-15T070847.644554Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL"
+    ],
+    "openblas": [
+     "Prescott",
+     "SkylakeX"
+    ]
+   },
+   "results/live/2026-10-15T070853.550532Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL"
+    ],
+    "openblas": [
+     "Barcelona",
+     "SkylakeX"
+    ]
+   },
+   "results/live/2026-10-18T083402.386701Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL",
+     "AVX512_SPR"
+    ],
+    "openblas": [
+     "Prescott",
+     "SkylakeX"
+    ]
+   },
+   "results/live/2026-10-18T083403.945334Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL",
+     "AVX512_SPR"
+    ],
+    "openblas": [
+     "Prescott",
+     "SkylakeX"
+    ]
+   },
+   "results/live/2026-10-18T083404.226285Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL"
+    ],
+    "openblas": [
+     "Barcelona",
+     "SkylakeX"
+    ]
+   },
+   "results/live/2026-10-18T083404.414317Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL"
+    ],
+    "openblas": [
+     "Barcelona",
+     "SkylakeX"
+    ]
+   },
+   "results/live/2026-10-18T090603.530638Z": {
+    "avx512f": false,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "numpy_dispatch": [
+     "X86_V3"
+    ],
+    "openblas": [
+     "Haswell",
+     "Zen"
+    ]
+   },
+   "results/live/2026-10-18T201601.788510Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL"
+    ],
+    "openblas": [
+     "Barcelona",
+     "SkylakeX"
+    ]
+   },
+   "results/live/2026-10-18T201618.987131Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL"
+    ],
+    "openblas": [
+     "Prescott",
+     "SkylakeX"
+    ]
+   },
+   "results/live/2026-10-18T213733.601097Z": {
+    "avx512f": false,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "numpy_dispatch": [
+     "X86_V3"
+    ],
+    "openblas": [
+     "Haswell",
+     "Zen"
+    ]
+   },
+   "results/live/2026-10-18T213828.038774Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL"
+    ],
+    "openblas": [
+     "Prescott",
+     "SkylakeX"
+    ]
+   },
+   "results/live/2026-10-18T214519.655411Z": {
+    "avx512f": false,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "numpy_dispatch": [
+     "X86_V3"
+    ],
+    "openblas": [
+     "Haswell",
+     "Zen"
+    ]
+   },
+   "results/live/2026-10-18T220218.089776Z": {
+    "avx512f": false,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "numpy_dispatch": [
+     "X86_V3"
+    ],
+    "openblas": [
+     "Haswell",
+     "Zen"
+    ]
+   },
+   "results/live/2026-10-19T151959.226467Z": {
+    "avx512f": false,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "numpy_dispatch": [
+     "X86_V3"
+    ],
+    "openblas": [
+     "Haswell",
+     "Zen"
+    ]
+   },
+   "results/live/2026-10-19T170620.832658Z": {
+    "avx512f": false,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "numpy_dispatch": [
+     "X86_V3"
+    ],
+    "openblas": [
+     "Haswell",
+     "Zen"
+    ]
+   },
+   "results/live/2026-10-19T231043.083602Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL"
+    ],
+    "openblas": [
+     "Prescott",
+     "SkylakeX"
+    ]
+   },
+   "results/live/2026-10-20T031212.175942Z": {
+    "avx512f": false,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "numpy_dispatch": [
+     "X86_V3"
+    ],
+    "openblas": [
+     "Haswell",
+     "Zen"
+    ]
+   },
+   "results/live/2026-10-21T043156.858484Z": {
+    "avx512f": false,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "numpy_dispatch": [
+     "X86_V3"
+    ],
+    "openblas": [
+     "Haswell",
+     "Haswell",
+     "Zen"
+    ]
+   },
+   "results/live/2026-10-21T064222.721454Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL"
+    ],
+    "openblas": [
+     "Barcelona",
+     "SkylakeX",
+     "SkylakeX"
+    ]
+   },
+   "results/live/2026-10-26T202817.431767Z": {
+    "avx512f": false,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "numpy_dispatch": [
+     "X86_V3"
+    ],
+    "openblas": [
+     "Haswell",
+     "Zen"
+    ]
+   },
+   "results/live/2026-10-27T160530.294787Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL"
+    ],
+    "openblas": [
+     "SkylakeX",
+     "Zen"
+    ]
+   },
+   "results/live/2026-10-27T173602.753176Z": {
+    "avx512f": false,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "numpy_dispatch": [
+     "X86_V3"
+    ],
+    "openblas": [
+     "Haswell",
+     "Zen"
+    ]
+   },
+   "results/live/2026-11-06T200832.558771Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD Ryzen 9 7945HX with Radeon Graphics",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL"
+    ],
+    "openblas": [
+     "SkylakeX",
+     "Zen"
+    ]
+   },
+   "results/live/2026-11-07T042346.084449Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD Ryzen 9 7945HX with Radeon Graphics",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL"
+    ],
+    "openblas": [
+     "SkylakeX",
+     "Zen"
+    ]
+   },
+   "results/live/2026-11-07T153325.886771Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD Ryzen 9 7945HX with Radeon Graphics",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL"
+    ],
+    "openblas": [
+     "SkylakeX",
+     "Zen"
+    ]
+   },
+   "results/live/2026-11-28T053047.595383Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD Ryzen 9 7945HX with Radeon Graphics",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL"
+    ],
+    "openblas": [
+     "SkylakeX",
+     "Zen"
+    ]
+   },
+   "results/live/2026-11-28T231158.410069Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD Ryzen 9 7945HX with Radeon Graphics",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL"
+    ],
+    "openblas": [
+     "SkylakeX",
+     "Zen"
+    ]
+   },
+   "results/live/2026-11-29T164815.625191Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD Ryzen 9 7945HX with Radeon Graphics",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL"
+    ],
+    "openblas": [
+     "SkylakeX",
+     "Zen"
+    ]
+   },
+   "results/live/2026-11-29T164915.521637Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD Ryzen 9 7945HX with Radeon Graphics",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL"
+    ],
+    "openblas": [
+     "SkylakeX",
+     "Zen"
+    ]
+   },
+   "results/live/2026-11-29T165013.404827Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD Ryzen 9 7945HX with Radeon Graphics",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL"
+    ],
+    "openblas": [
+     "SkylakeX",
+     "Zen"
+    ]
+   },
+   "results/live/2026-11-29T184307.452373Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD Ryzen 9 7945HX with Radeon Graphics",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL"
+    ],
+    "openblas": [
+     "SkylakeX",
+     "Zen"
+    ]
+   },
+   "results/live/2026-11-29T184443.771480Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD Ryzen 9 7945HX with Radeon Graphics",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL"
+    ],
+    "openblas": [
+     "SkylakeX",
+     "Zen"
+    ]
+   },
+   "results/live/2026-11-29T184621.210235Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD Ryzen 9 7945HX with Radeon Graphics",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL"
+    ],
+    "openblas": [
+     "SkylakeX",
+     "Zen"
+    ]
+   },
+   "results/live/2026-11-30T013833.990255Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD Ryzen 9 7945HX with Radeon Graphics",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL"
+    ],
+    "openblas": [
+     "SkylakeX",
+     "Zen"
+    ]
+   },
+   "results/live/2026-11-30T014017.250890Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD Ryzen 9 7945HX with Radeon Graphics",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL"
+    ],
+    "openblas": [
+     "SkylakeX",
+     "Zen"
+    ]
+   },
+   "results/live/2026-11-30T014308.566921Z": {
+    "avx512f": true,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD Ryzen 9 7945HX with Radeon Graphics",
+    "numpy_dispatch": [
+     "X86_V3",
+     "X86_V4",
+     "AVX512_ICL"
+    ],
+    "openblas": [
+     "SkylakeX",
+     "Zen"
+    ]
+   },
+   "results/live/kingston-wide-control-result": {
+    "avx512f": false,
+    "caps": {
+     "NPY_DISABLE_CPU_FEATURES": null,
+     "OPENBLAS_CORETYPE": null
+    },
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "numpy_dispatch": [
+     "X86_V3"
+    ],
+    "openblas": [
+     "Haswell",
+     "Zen"
+    ]
+   }
+  }
+ },
+ "order": [
+  "results/live/2026-10-11T152922.787095Z",
+  "results/live/2026-10-12T055624.091217Z",
+  "results/live/2026-10-13T020454.599853Z",
+  "results/live/2026-10-13T022433.333775Z",
+  "results/live/2026-10-13T025444.603480Z",
+  "results/live/2026-10-13T032011.664435Z",
+  "results/live/2026-10-13T080216.451663Z",
+  "results/live/2026-10-13T083417.634585Z",
+  "results/live/2026-10-13T201757.782152Z",
+  "results/live/2026-10-15T030748.903241Z",
+  "results/live/2026-10-15T030903.235380Z",
+  "results/live/2026-10-15T031229.371738Z",
+  "results/live/2026-10-15T070847.644554Z",
+  "results/live/2026-10-15T070853.550532Z",
+  "results/live/2026-10-18T083402.386701Z",
+  "results/live/2026-10-18T083403.945334Z",
+  "results/live/2026-10-18T083404.226285Z",
+  "results/live/2026-10-18T083404.414317Z",
+  "results/live/2026-10-18T090603.530638Z",
+  "results/live/2026-10-18T201601.788510Z",
+  "results/live/2026-10-18T201618.987131Z",
+  "results/live/2026-10-18T213733.601097Z",
+  "results/live/2026-10-18T213828.038774Z",
+  "results/live/2026-10-18T214519.655411Z",
+  "results/live/2026-10-18T220218.089776Z",
+  "results/live/2026-10-19T151959.226467Z",
+  "results/live/2026-10-19T170620.832658Z",
+  "results/live/2026-10-19T231043.083602Z",
+  "results/live/2026-10-20T031212.175942Z",
+  "results/live/2026-10-21T043156.858484Z",
+  "results/live/2026-10-21T064222.721454Z",
+  "results/live/2026-10-26T202817.431767Z",
+  "results/live/2026-10-27T160530.294787Z",
+  "results/live/2026-10-27T173602.753176Z",
+  "results/live/kingston-wide-control-result",
+  "results/live/2026-11-06T200832.558771Z",
+  "results/live/2026-11-07T042346.084449Z",
+  "results/live/2026-11-07T153325.886771Z",
+  "results/live/2026-11-28T053047.595383Z",
+  "results/live/2026-11-28T231158.410069Z",
+  "results/live/2026-11-29T164815.625191Z",
+  "results/live/2026-11-29T164915.521637Z",
+  "results/live/2026-11-29T165013.404827Z",
+  "results/live/2026-11-29T184307.452373Z",
+  "results/live/2026-11-29T184443.771480Z",
+  "results/live/2026-11-29T184621.210235Z",
+  "results/live/2026-11-30T013833.990255Z",
+  "results/live/2026-11-30T014017.250890Z",
+  "results/live/2026-11-30T014308.566921Z"
+ ],
+ "runs": {
+  "results/live/2026-11-06T200832.558771Z": {
+   "out": "no dynamic member",
+   "run": "results/live/2026-11-06T200832.558771Z"
+  },
+  "results/live/2026-11-07T042346.084449Z": {
+   "out": "no dynamic member",
+   "run": "results/live/2026-11-07T042346.084449Z"
+  },
+  "results/live/2026-11-07T153325.886771Z": {
+   "out": "no dynamic member",
+   "run": "results/live/2026-11-07T153325.886771Z"
+  },
+  "results/live/2026-11-28T053047.595383Z": {
+   "out": "no dynamic member",
+   "run": "results/live/2026-11-28T053047.595383Z"
+  },
+  "results/live/2026-11-28T231158.410069Z": {
+   "out": "no dynamic member",
+   "run": "results/live/2026-11-28T231158.410069Z"
+  },
+  "results/live/2026-11-29T164815.625191Z": {
+   "out": "no dynamic member",
+   "run": "results/live/2026-11-29T164815.625191Z"
+  },
+  "results/live/2026-11-29T164915.521637Z": {
+   "out": "no dynamic member",
+   "run": "results/live/2026-11-29T164915.521637Z"
+  },
+  "results/live/2026-11-29T165013.404827Z": {
+   "out": "no dynamic member",
+   "run": "results/live/2026-11-29T165013.404827Z"
+  },
+  "results/live/2026-11-29T184307.452373Z": {
+   "out": "no dynamic member",
+   "run": "results/live/2026-11-29T184307.452373Z"
+  },
+  "results/live/2026-11-29T184443.771480Z": {
+   "out": "no dynamic member",
+   "run": "results/live/2026-11-29T184443.771480Z"
+  },
+  "results/live/2026-11-29T184621.210235Z": {
+   "out": "no dynamic member",
+   "run": "results/live/2026-11-29T184621.210235Z"
+  },
+  "results/live/2026-11-30T013833.990255Z": {
+   "out": "no dynamic member",
+   "run": "results/live/2026-11-30T013833.990255Z"
+  },
+  "results/live/2026-11-30T014017.250890Z": {
+   "out": "no dynamic member",
+   "run": "results/live/2026-11-30T014017.250890Z"
+  },
+  "results/live/2026-11-30T014308.566921Z": {
+   "out": "no dynamic member",
+   "run": "results/live/2026-11-30T014308.566921Z"
+  }
+ }
+}
