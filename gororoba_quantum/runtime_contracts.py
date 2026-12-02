@@ -1350,7 +1350,7 @@ def _verify_fused_collection() -> None:
         def fake_configure_sampler(
             backend: Any,
             kind: str,
-            twirl: bool,
+            twirl: bool | str | None,
             dd: str | None,
             tags: list[str],
             shots: int = 4096,
@@ -2202,7 +2202,7 @@ def _verify_approved_record_gate() -> None:
     def counting_sampler(
         backend: Any,
         kind: str,
-        twirl: bool,
+        twirl: bool | str | None,
         dd: str | None,
         tags: list[str],
         shots: int = 4096,
@@ -2461,7 +2461,7 @@ def _verify_approval_calibration_values() -> None:
     def counting_sampler(
         backend_: Any,
         kind: str,
-        twirl: bool,
+        twirl: bool | str | None,
         dd: str | None,
         tags: list[str],
         shots: int = 4096,
@@ -2755,7 +2755,7 @@ def _verify_schema_lifecycle() -> None:
     def forbidden_configure_sampler(
         backend: Any,
         kind: str,
-        twirl: bool,
+        twirl: bool | str | None,
         dd: str | None,
         tags: list[str],
         shots: int = 4096,
@@ -2834,7 +2834,7 @@ def _verify_schema_lifecycle() -> None:
     def fake_configure_sampler(
         backend: Any,
         kind: str,
-        twirl: bool,
+        twirl: bool | str | None,
         dd: str | None,
         tags: list[str],
         shots: int = 4096,
@@ -3097,7 +3097,7 @@ def _verify_every_job_revalidates() -> None:
     def fake_configure_sampler(
         backend: Any,
         kind: str,
-        twirl: bool,
+        twirl: bool | str | None,
         dd: str | None,
         tags: list[str],
         shots: int = 4096,
@@ -3377,7 +3377,7 @@ def _verify_instance_and_ceiling() -> None:
     def ceiling_sampler(
         backend: Any,
         kind: str,
-        twirl: bool,
+        twirl: bool | str | None,
         dd: str | None,
         tags: list[str],
         shots: int = 4096,
@@ -3717,7 +3717,7 @@ def _submit_after_version_bump(remaining: float | None, rebuilt: bool) -> None:
     def probe_sampler(
         backend: Any,
         kind: str,
-        twirl: bool,
+        twirl: bool | str | None,
         dd: str | None,
         tags: list[str],
         shots: int = 4096,

@@ -207,7 +207,7 @@ def main() -> int:
         # A nonuniform pub_shots allocation submits each shot tier as its own job; the record's shots is their maximum.
         shots = live_run._recorded_job_shots(record, entry)
         sampler = live_run.configure_sampler(
-            backend, kinds.pop(), bool(policy.get("twirl")), policy.get("dd"), [], shots=shots
+            backend, kinds.pop(), policy.get("twirl"), policy.get("dd"), [], shots=shots
         )
         rebuilt, _ = prepare([isa[name] for name in names], sampler.options, None, add_tags=False, backend=backend)
         submitted = service.job(entry["job_id"]).inputs["quantum_program"]
@@ -238,7 +238,7 @@ def main() -> int:
     manifest = {
         "schema": SCHEMA,
         "method": METHOD,
-        "policy": {"dd": policy.get("dd"), "twirl": bool(policy.get("twirl"))},
+        "policy": {"dd": policy.get("dd"), "twirl": live_run.twirl_policy(policy.get("twirl"))},
         "runtime_versions": {
             name: importlib.metadata.version(name) for name in ("qiskit", "qiskit-ibm-runtime", "samplomatic")
         },
