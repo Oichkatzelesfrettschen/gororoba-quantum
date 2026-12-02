@@ -123,7 +123,7 @@ def frozen(r: int, d: Any) -> dict[str, tuple[np.ndarray, float]]:
     out = {}
     for model in MODELS:
         theta = region["models"][model]["theta"]
-        require(list(theta) == names[model], f"region {r} {model}: parameter names differ from the producer's")
+        require(sorted(theta) == sorted(names[model]), f"region {r} {model}: parameter names differ from the producer's")
         out[model] = (np.array([float(theta[n]) for n in names[model]]), float(region["models"][model]["v"]))
     out["M0"] = (np.zeros(0), float(region["V0"]))
     return out
