@@ -48,6 +48,13 @@ G16 ctrl within 0.005 at nullity 4 and within 0.016 at nullity 12 (`diff_cs` in 
 does not remove the difference between G16 ctrl and G2 move; that difference (C below) comes from the circuit and not from
 the qubit, and C is tested against its model floor instead (below).
 
+Correction of 2026-12-02: one initial layout does not keep the swap separated. Routing ends the compiled swap on the
+control's final measured sites, and the parent group's three dry runs (results/live/2026-11-27T225727.770557Z,
+T225850.191883Z, T230015.212103Z) measure the swap's bit 4 on the control's bit-4 qubit in every region. The swap of
+this case therefore reads the control's qubit, not the qubit of bit 1. The merged case's admission check refuses that
+state; this case's check (`scripts/pathion_kernel_map_orientation_check.py`) reads no compiled readout site
+([pathion-kernel-map-orientation-merged.md](pathion-kernel-map-orientation-merged.md), "Readout site of the swap member").
+
 Compiled form (snapshot target, optimization level 3). The xtwin routes to the control's schedule plus one virtual rz on
 the wire measured into data bit 4: the cz sequence (qubit pairs and order), the sx and x gates and the measure mapping are
 identical, and the two circuits differ only in rz angles of that wire, in the stretch before its last sx, which holds cz and

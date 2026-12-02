@@ -1,8 +1,9 @@
 # A5-242 orientation-bit case, merged diagonal on ibm_kingston
 
 Status: submitted and analyzed; the run reads unresolved (Findings below). The case was a written case with its binding dry
-run on the tile-template pin; the admission check admitted the plan (exit 0). The unpinned dry run of the first round failed the check on the swap members and is kept as the
-comparison. The pinned compile's swap members measure bit 4 on their control's qubit (Findings, "Exploratory"). Parent case: [pathion-kernel-map-orientation-bit.md](pathion-kernel-map-orientation-bit.md)
+run on the tile-template pin; the admission check of that date admitted the plan (exit 0). The unpinned dry run of the first round failed the check on the swap members and is kept as the
+comparison. The pinned compile's swap members measure bit 4 on their control's qubit (Findings, "Exploratory"); since 2026-12-02 the
+admission check refuses that state, so it now refuses this plan ("Readout site of the swap member" below). Parent case: [pathion-kernel-map-orientation-bit.md](pathion-kernel-map-orientation-bit.md)
 (question, falsifiers, decision rule, analysis). Redesign: [pathion-kernel-map-orientation-architecture.md](pathion-kernel-map-orientation-architecture.md),
 section 3(b) b1. Owner decision of 2026-11-28: merged diagonal, e1 + e26 primary, MIN_REGIONS 11 at replica floor 0.5,
 ibm_kingston only.
@@ -46,7 +47,7 @@ the noise models omit, and only the device measures it.
 | CZ per unit, e1 + e26: ctrl, move, xtwin, swap | 99, 95, 99, 102 | 100, 102, 100, 171 | 99, 95, 99, 102 |
 | CZ per unit, e1 + e18: ctrl, move, xtwin, swap | 93, 93, 93, 92 | 96, 98, 96, 119 | 93, 93, 93, 92 |
 | Swap ratio to control | 1.03, 0.99 | 1.71, 1.24 | 1.03, 0.99 |
-| xtwin non-rz sequence equals ctrl (both operands, both arms) | required | differs at e1 + e26 | equal (check exit 0) |
+| xtwin non-rz sequence equals ctrl (both operands, both arms) | required | differs at e1 + e26 | equal (check exit 0 on 2026-11-28) |
 | Charge | 11.2 s | 10.99 s | 11.17 s |
 
 Layout [7, 6, 8, 17, 5, 9] on the primary compile, transpiler seed 64202 (the best of eight consecutive seeds from index
@@ -74,8 +75,33 @@ record and the dry run above.
 On the unpinned compile the non-rz gate sequence of xtwin differed from the control's for e1 + e26 (PUBs 1 and 6, 3 and
 7) and matched for e1 + e18. The admission check now compares the non-rz sequence of the packed xtwin and control
 circuits, read from the archive that `isa.qpy.sha256` names, for both operands and both arms. It refuses the unpinned
-record on e1 + e26 and admits the pinned record: the falsifier of the first round (a pinned layout compiles both members
+record on e1 + e26 and admitted the pinned record (until the readout-site rule below): the falsifier of the first round (a pinned layout compiles both members
 to one sequence) holds on this compile.
+
+### Readout site of the swap member
+
+Added 2026-12-02 (pool row QPU-141). The swap member exists to read data bit 4 on a second physical qubit.
+`role_template` builds it as the control composed through the permutation of wires 1 and 4, with each wire measured
+into its own classical bit, so the member is the control with two qubits relabeled. Every member of a candidate compiles
+from one initial layout per region (`gororoba_quantum/live_run.py`, the per-member `_compile(..., layout)` of the joint
+candidates; the record's `tile_template.assignments[*].initial_layout`). Routing then permutes the final sites: on the
+binding dry run the control's measured sites already differ from that initial layout, and the swap's measured sites
+equal the control's on all six data bits in every region, for both operands (computed from the archived compile). Every
+retained orientation compile ends the swap's bit 4 on the control's measured qubit in every region, by an unfiltered
+census of results/live (seven compiles, 236 swap readouts of bit 4, none on the control's bit-1 qubit): the parent group's dry runs on ibm_fez, ibm_kingston and ibm_marrakesh
+(results/live/2026-11-27T225727.770557Z, T225850.191883Z, T230015.212103Z), the unpinned and pinned merged dry runs, and
+the binding dry run of the submitted run (isa.qpy digest 626e6b80999c), with bit 4 never on the control's bit-1 qubit.
+Which routing step realigns the swap with the control is unidentified (hypothesis: the router's final permutation
+absorbs the relabeling, at the cost of the swap's extra CZ; falsifier: a compile of the swap with routing fixed to the
+control's final layout that keeps bit 4 on the control's bit-1 qubit).
+
+The merged admission check now reads, for every swap and control member, the physical qubit that measures data bit 4
+in each replica's own register (`registers_by_replica` of the member's component, so another component fused into the
+PUB cannot supply a site), and refuses a plan whose swap shares that qubit with its control in any replica. It refuses
+the three merged dry runs on all four swap members and leaves every earlier verdict unchanged; the parent group's
+check (`scripts/pathion_kernel_map_orientation_check.py`) is unchanged and reads no compiled readout site. A swap that
+separates the qubit needs a constraint on its final measured sites (bit 4 on the control's bit-1 qubit), which no
+retained compile path applies; sharing the initial layout is not enough.
 
 ## Power
 
@@ -89,6 +115,8 @@ shrink the scatter; no measurement supports that, so the power rests on the reta
   the check refuses and nothing is sent.
 - Any swap or moved member routes more than 20 percent from its control, or an xtwin member compiles to another non-rz
   sequence than its control: the check refuses (the state of the unpinned record).
+- A swap member measures data bit 4 on its control's qubit in any region: the check refuses (since 2026-12-02 the state
+  of every retained compile).
 - The measured gap reading is decided by the parent case's rule; this case changes the circuit's cost, not the rule.
 
 ## Seeds
@@ -116,7 +144,7 @@ and sends nothing. The case still waits for the owner's approval of this written
 ## Open decisions
 
 - Owner approval of the written case (backend, 16,384 shots, expected 11.2 to 12.7 s of quantum time) before the
-  command above runs. No other decision is open: the swap placement is resolved by the pin (the readout site it keeps is in Findings, "Exploratory"), and the source manifest now
+  command above runs. No other decision was open on 2026-11-28: the pin resolved the swap's routing ratio, though not its readout site (Findings, "Exploratory"; "Readout site of the swap member"), and the source manifest now
   lists the merged module.
 - The `results/live/archives/*.qpy` files (the isa.qpy of this and the earlier dry runs) stay untracked as in the earlier
   dry-run commit; `isa.qpy.sha256` of each record names its file.
