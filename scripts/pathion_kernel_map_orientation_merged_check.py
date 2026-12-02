@@ -8,8 +8,9 @@ the excluded qubits, the estimated charge stays within CEILING_SECONDS, and the 
 operand and arm keeps the non-rz gate sequence of its control (the statistic D = control minus exchange cancels
 errors that act before the frame only on equal sequences), and the compiled swap member of each operand and arm
 measures data bit 4 on another physical qubit than its control in every region (the swap exists to read bit 4 on a
-second qubit; role_template builds it as the control with wires 1 and 4 relabeled, which a per-member layout can map
-back onto the control's qubits, and every retained orientation compile did so in every region).
+second qubit; role_template builds it as the control with wires 1 and 4 relabeled, and although every member compiles
+from the control's initial layout, every retained orientation compile ended the swap's bit 4 on the control's qubit in
+every region). The readout sites come from each member's own registers (registers_by_replica of its component).
 The arm, exclusion and charge rules are those of scripts/pathion_kernel_map_check.py; the ratio rule is that of the
 retained orientation check.
 
@@ -71,16 +72,21 @@ def compiled_circuits(run: Path) -> dict[str, QuantumCircuit]:
         return {circuit.name: circuit for circuit in qpy.load(handle)}
 
 
-def member_circuits(record: dict, circuits: dict[str, QuantumCircuit]) -> dict[str, QuantumCircuit]:
-    """The packed circuit of each member: a PUB holds one member, and the isolated reference of the control is no
-    member of the comparison."""
-    found: dict[str, QuantumCircuit] = {}
+def member_components(record: dict, circuits: dict[str, QuantumCircuit]) -> dict[str, tuple[QuantumCircuit, list]]:
+    """The packed circuit and the component record of each member: a PUB holds one member of the group, and the
+    isolated reference of the control is no member of the comparison."""
+    found: dict[str, tuple[QuantumCircuit, list]] = {}
     for pub in record["execution_pubs"]:
-        members = [c["member"] for c in pub["components"] if c["group"] == GROUP]
-        if len(members) != 1 or members[0].endswith("_isolated"):
+        components = [c for c in pub["components"] if c["group"] == GROUP]
+        if len(components) != 1 or components[0]["member"].endswith("_isolated"):
             continue
-        found[members[0]] = circuits[pub["name"]]
+        found[components[0]["member"]] = (circuits[pub["name"]], components[0]["registers_by_replica"])
     return found
+
+
+def member_circuits(record: dict, circuits: dict[str, QuantumCircuit]) -> dict[str, QuantumCircuit]:
+    """The packed circuit of each member (member_components without the registers)."""
+    return {member: circuit for member, (circuit, _) in member_components(record, circuits).items()}
 
 
 def non_rz_sequences(record: dict, run: Path, circuits: dict[str, QuantumCircuit] | None = None) -> dict[str, list]:
@@ -95,23 +101,33 @@ def non_rz_sequences(record: dict, run: Path, circuits: dict[str, QuantumCircuit
     return sequences
 
 
-def bit_sites(circuit: QuantumCircuit, bit: int) -> dict[str, int]:
-    """Per classical register of a packed circuit, the physical qubit measured into its data bit `bit`."""
-    sites: dict[str, int] = {}
+def bit_sites(circuit: QuantumCircuit, registers_by_replica: list, bit: int) -> dict[int, int]:
+    """Per replica of one member, the physical qubit measured into data bit `bit` of that replica's own register.
+
+    Only the member's registers count, so another component fused into the same PUB cannot supply a site; a replica
+    whose register holds no single measurement of the bit raises."""
+    owner = {name: replica for replica, names in enumerate(registers_by_replica) for name in names}
+    sites: dict[int, list[int]] = {}
     for instruction in circuit.data:
         if instruction.operation.name == "measure":
             register, index = circuit.find_bit(instruction.clbits[0]).registers[0]
-            if index == bit:
-                sites[register.name] = circuit.find_bit(instruction.qubits[0]).index
-    return sites
+            if index == bit and register.name in owner:
+                sites.setdefault(owner[register.name], []).append(circuit.find_bit(instruction.qubits[0]).index)
+    for replica in range(len(registers_by_replica)):
+        if len(sites.get(replica, [])) != 1:
+            raise ValueError(f"replica {replica} measures data bit {bit} {len(sites.get(replica, []))} times")
+    return {replica: qubits[0] for replica, qubits in sorted(sites.items())}
 
 
-def readout_sites(record: dict, circuits: dict[str, QuantumCircuit]) -> dict[str, dict[str, int]]:
-    """Per member, the physical qubit of each region that measures data bit 4."""
-    return {member: bit_sites(circuit, 4) for member, circuit in member_circuits(record, circuits).items()}
+def readout_sites(record: dict, circuits: dict[str, QuantumCircuit]) -> dict[str, dict[int, int]]:
+    """Per member, the physical qubit of each replica that measures data bit 4."""
+    return {
+        member: bit_sites(circuit, registers, 4)
+        for member, (circuit, registers) in member_components(record, circuits).items()
+    }
 
 
-def swap_site_failures(sites: dict[str, dict[str, int]]) -> list[str]:
+def swap_site_failures(sites: dict[str, dict[int, int]]) -> list[str]:
     """Swap members that measure data bit 4 on their control's qubit in some region, or that lack a control."""
     found: list[str] = []
     for name in sorted(sites):

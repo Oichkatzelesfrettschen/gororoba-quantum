@@ -1,4 +1,5 @@
-"""Contract of the xtwin gate-sequence guard of scripts/pathion_kernel_map_orientation_merged_check.py.
+"""Contract of the compiled-plan guards of scripts/pathion_kernel_map_orientation_merged_check.py: the xtwin
+gate-sequence guard and the swap readout-site guard.
 
 The statistic D (control minus exchange) cancels errors that act before the xtwin frame only when both members
 compile to one non-rz gate sequence, so the admission check refuses a plan whose xtwin member diverges
@@ -14,7 +15,7 @@ import json
 from pathlib import Path
 from types import ModuleType
 
-from qiskit import qpy
+from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister, qpy
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -86,11 +87,10 @@ def test_tile_guard_rejects_a_region_off_the_template() -> None:
 
 def test_swap_guard_admits_a_separated_swap_and_names_one_on_its_control_qubit() -> None:
     check = _check_module()
-    regions = ["g0_r0_c", "g0_r1_c"]
-    control = dict(zip(regions, [10, 20], strict=True))
-    separated = {"kmo_ctrl_e1pe26_plus": control, "kmo_swap_e1pe26_plus": dict(zip(regions, [11, 21], strict=True))}
+    control = {0: 10, 1: 20}
+    separated = {"kmo_ctrl_e1pe26_plus": control, "kmo_swap_e1pe26_plus": {0: 11, 1: 21}}
     _expect(check.swap_site_failures(separated) == [], "a swap on another qubit in every region was refused")
-    one_back = {**separated, "kmo_swap_e1pe26_plus": dict(zip(regions, [11, 20], strict=True))}
+    one_back = {**separated, "kmo_swap_e1pe26_plus": {0: 11, 1: 20}}
     _expect(
         check.swap_site_failures(one_back)
         == ["kmo_swap_e1pe26_plus: measures data bit 4 on the qubit of kmo_ctrl_e1pe26_plus in 1 of 2 regions"],
@@ -101,6 +101,41 @@ def test_swap_guard_admits_a_separated_swap_and_names_one_on_its_control_qubit()
         check.swap_site_failures(orphan) == ["kmo_swap_e1pe18_minus: no control member in the compiled plan"],
         "a swap without its control was not named",
     )
+
+
+def test_readout_sites_read_only_the_member_registers_of_a_fused_pub() -> None:
+    """Another component fused into the PUB measures its own bit 4 on the control's qubit; the swap member's own
+    register measures bit 4 elsewhere, so the guard admits the swap."""
+    check = _check_module()
+    qubits = QuantumRegister(8, "q")
+    own, other = ClassicalRegister(6, "g0_r0_c"), ClassicalRegister(5, "g1_r0_c")
+    circuit = QuantumCircuit(qubits, own, other)
+    for j in range(6):
+        circuit.measure(qubits[j], own[j])  # the member's bit 4 on qubit 4
+    circuit.measure(qubits[7], other[4])  # another component's bit 4 on qubit 7
+    control = QuantumCircuit(qubits, ClassicalRegister(6, "g0_r0_c"))
+    for j, q in enumerate([0, 1, 2, 3, 7, 5]):
+        control.measure(qubits[q], control.clbits[j])  # the control's bit 4 on qubit 7
+    record = {
+        "execution_pubs": [
+            {
+                "name": "c",
+                "components": [
+                    {"group": check.GROUP, "member": "kmo_ctrl_e1pe26_plus", "registers_by_replica": [["g0_r0_c"]]}
+                ],
+            },
+            {
+                "name": "s",
+                "components": [
+                    {"group": check.GROUP, "member": "kmo_swap_e1pe26_plus", "registers_by_replica": [["g0_r0_c"]]},
+                    {"group": "other", "member": "x", "registers_by_replica": [["g1_r0_c"]]},
+                ],
+            },
+        ]
+    }
+    sites = check.readout_sites(record, {"c": control, "s": circuit})
+    _expect(sites == {"kmo_ctrl_e1pe26_plus": {0: 7}, "kmo_swap_e1pe26_plus": {0: 4}}, f"wrong sites: {sites}")
+    _expect(check.swap_site_failures(sites) == [], "a swap separated in its own register was refused")
 
 
 def test_swap_guard_refuses_the_retained_merged_compile() -> None:
