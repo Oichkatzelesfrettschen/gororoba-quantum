@@ -123,7 +123,7 @@ def frozen(r: int, d: Any) -> dict[str, tuple[np.ndarray, float]]:
     out = {}
     for model in MODELS:
         theta = region["models"][model]["theta"]
-        require(sorted(theta) == sorted(names[model]), f"region {r} {model}: parameter names differ from the producer's")
+        require(sorted(theta) == sorted(names[model]), f"region {r} {model}: parameter names differ from the producer")
         out[model] = (np.array([float(theta[n]) for n in names[model]]), float(region["models"][model]["v"]))
     out["M0"] = (np.zeros(0), float(region["V0"]))
     return out
@@ -234,6 +234,7 @@ def summary(regions: list[dict[str, Any]]) -> dict[str, Any]:
         "fit_unit_g16_mean": {c: {m: g16_mean(m, c) for m in MODELS} for c in ("cross", "own")},
         "hardware_xx_g16_mean": dec(float(np.mean(hw)), 4),
         "hardware_xx_g16_sd": dec(float(np.std(hw, ddof=1)), 4),
+        "hardware_xx_g16_se": dec(float(np.std(hw, ddof=1) / np.sqrt(len(hw))), 4),
     }
     for c in ("cross", "own"):
         out[f"{c}_M1_rss_below_M2"] = count(regions, lambda row, c=c: rss(row, "M1", c) < rss(row, "M2", c))
@@ -265,7 +266,8 @@ def summary(regions: list[dict[str, Any]]) -> dict[str, Any]:
         "P4_M1_within_10pct_of_M0_in_at_least_5_of_8": p4 >= 5,
     }
     out["decision"] = {
-        "M1_advantage_survives_on_own_compile": p3 >= 5,
+        "M1_advantage_over_M2_survives_on_own_compile": p3 >= 5,
+        "M1_rss_below_M0_regions_of_8": {c: len(out[f"{c}_M1_rss_below_M0"]) for c in ("cross", "own")},
         "reading": "post hoc; favors a predictor only; isolates no idle phase and no causal effect of the decoupling",
     }
     return out
