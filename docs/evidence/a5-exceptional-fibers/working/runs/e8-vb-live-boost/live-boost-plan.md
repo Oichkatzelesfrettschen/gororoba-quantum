@@ -131,6 +131,8 @@ Result ([nine-local.json](nine-local.json) at N = 8, [local-n6/](local-n6/) at N
 
 - N = 6: the Nakayama check fails in all three cases and each gives 26 relations, the calibration included; the
   truncation is too coarse and the count is no reading.
+- The eight-variable calibration fails the Nakayama check at N = 6 and N = 8 too, and it has no beta, so the boost
+  axis does not explain it there; open, and the N = 10 run reads the fixed case first.
 - N = 8: the Nakayama check still fails, and all three cases (fixed, boost, G_2) give 21 relations whose reduced
   standard basis equals the retained one at w = 1.
 - Reading: a relation modulo m^8 is necessary for a true one, so the truncated set contains the true one, and the

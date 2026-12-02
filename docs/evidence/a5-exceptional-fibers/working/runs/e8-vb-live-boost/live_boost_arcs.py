@@ -394,6 +394,17 @@ def rank(rows: list[list[sympy.Expr]]) -> int:
     return sympy.Matrix(rows).rank(simplify=True) if rows else 0
 
 
+def summarize(task: tuple[dict[str, Any], dict[str, list[sympy.Expr]], list[int], list[list[sympy.Expr]], int]) -> dict[str, Any]:
+    """One arc's row: K2, P1, P2 on its selected limit coordinates and its rank over the fixed span."""
+    arc, gens, selected, span_rows, base = task
+    keys = ("kind", "family", "index", "slow", "k", "a", "closure_nonzero", "nu", "difference_order")
+    row = {k: arc[k] for k in keys}
+    row.update(evaluate(arc, gens, selected))
+    row["nonzero_entries"] = sum(1 for v in arc["limit"] if v != 0)
+    row["rank_increase"] = rank(span_rows + [arc["limit"]]) - base
+    return row
+
+
 def build() -> tuple[dict[str, Any], str, str]:
     import parallel
 
@@ -406,16 +417,9 @@ def build() -> tuple[dict[str, Any], str, str]:
     fixed = [a for a in arcs if a["kind"] == "fixed"]
     span_rows = [a["limit"] for a in fixed if a["index"] < len(FIXED_POINTS) - HELD_OUT]
     base = rank(span_rows)
-    summary = []
-    for arc in arcs:
-        row = {
-            k: arc[k]
-            for k in ("kind", "family", "index", "slow", "k", "a", "closure_nonzero", "nu", "difference_order")
-        }
-        row.update(evaluate(arc, gens, data["selected"]))
-        row["nonzero_entries"] = sum(1 for v in arc["limit"] if v != 0)
-        row["rank_increase"] = rank(span_rows + [arc["limit"]]) - base
-        summary.append(row)
+    summary = parallel.ordered_map(
+        summarize, [(arc, gens, data["selected"], span_rows, base) for arc in arcs], min_items=2
+    )
     record = {
         "schema": "a5-e8-vb-live-boost-arcs-v1",
         "transversality": transversality(),

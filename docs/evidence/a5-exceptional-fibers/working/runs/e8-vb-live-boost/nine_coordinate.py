@@ -45,6 +45,7 @@ import live_boost_arcs as lb  # noqa: E402
 CASES = ("boost", "g2")
 LOCAL_CASES = ("fixed", "boost", "g2")
 LOCAL_ORDER = 8
+RETAINED_SELECTION = ["7", "8", "10", "11", "12", "14", "15", "17", "18", "21"]
 TIMEOUT_SECONDS = 2700
 
 
@@ -172,6 +173,7 @@ def read_local(case: str, directory: Path = HERE) -> dict[str, Any]:
         **result,
         "done": "RESULT done 1" in log,
         "kbasis_equals_retained": bool(kbasis) and kbasis == retained,
+        "selected": re.findall(r"^RESULT selected_\d+ (\d+)$", log, re.MULTILINE),
         "errors": len(re.findall(r"^\s*\? ", log, re.MULTILINE)),
     }
 
@@ -212,6 +214,7 @@ def local_controls(record: dict[str, Any]) -> list[str]:
     failed += [case for case in LOCAL_CASES if record[case].get("relations") != "21"]
     failed += [case for case in LOCAL_CASES if not record[case]["kbasis_equals_retained"]]
     failed += [case for case in ("boost", "g2") if record[case].get("beta0_matches_retained") != "1"]
+    failed += [f"{case} selection" for case in LOCAL_CASES if record[case]["selected"] != RETAINED_SELECTION]
     if record["fixed"].get("schur_matches_retained") != "1":
         failed.append("fixed schur")
     return failed
