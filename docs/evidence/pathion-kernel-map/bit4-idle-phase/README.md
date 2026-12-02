@@ -7,6 +7,7 @@ float-free JSON (numbers as fixed-decimal strings), so their replay needs no run
 
 | File | Content |
 |---|---|
+| [xx_isa_prediction.md](xx_isa_prediction.md) | prediction and decision rule for scoring the frozen fits on the XX arm's own compile, written before that run |
 | `wires.json` | per-wire quasi-static detuning and per-edge static ZZ on region 0, with and without XX; Walsh fingerprint against the baseline hardware arm |
 | `extend.json` | families D to G on region 0 (ZZ on every edge, readout asymmetry, T1, sx over-rotation, CZ conditional phase), scans and roots at G16 = -0.126 and -0.165 |
 | `oos.json` | held-out fits of M0, M1, M2 and M3 on all 8 regions, with the termination state of every selected fit |
