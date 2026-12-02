@@ -62,6 +62,9 @@ require = bip.require
 
 
 def input_digests() -> dict[str, str]:
+    """sha256 of every input, the producer's own pinned inputs (baseline compile, its counts, the duration table)
+    included, since region_data reads them."""
+    base = bip.input_digests()
     found = {
         "isa.qpy": bip.sha256(XX / "isa.qpy"),
         "submitted-isa.qpy": bip.sha256(XX / "submitted-isa.qpy"),
@@ -71,7 +74,7 @@ def input_digests() -> dict[str, str]:
     }
     for name, digest in found.items():
         require(digest == PINS[name], f"{name} differs from the pinned bytes: {digest}")
-    return found
+    return {**{f"producer:{k}": v for k, v in base.items()}, **found}
 
 
 _XX: dict[str, dict[str, Any]] = {}
@@ -87,27 +90,31 @@ def xx_circuits(name: str) -> dict[str, Any]:
     return _XX[name]
 
 
-def end_aligned(events: list[tuple[int, int, str, tuple[int, ...]]]) -> list[tuple[int, str, tuple[int, ...]]]:
-    end = max(e for _, e, _, _ in events)
-    return sorted((e - end, n, qs) for _, e, n, qs in events if n != "delay")
+def end_aligned(events: list[tuple[int, int, str, tuple[int, ...], tuple[float, ...]]]) -> list[tuple[Any, ...]]:
+    """Start and end of every non-delay instruction relative to the circuit end, with its name, qubits and angles."""
+    end = max(e for _, e, _, _, _ in events)
+    return sorted((s - end, e - end, n, qs, p) for s, e, n, qs, p in events if n != "delay")
 
 
 def timeline_matches(reg: Any, sub: Any, plus: bool) -> bool:
     """The producer's XX padding of one region and arm against the submitted circuit, aligned at the circuit end."""
-    model = [(s, e, i.operation.name, tuple(qs)) for s, e, i, qs in reg.sched(plus, "all")]
+    require(reg.phys == sub.phys, "the submitted circuit measures the region on other qubits")
+    model = [
+        (s, e, i.operation.name, tuple(qs), tuple(float(p) for p in i.operation.params))
+        for s, e, i, qs in reg.sched(plus, "all")
+    ]
     circ = sub.subs[plus]
     clock = [0] * 6
     events = []
     for inst in circ.data:
         qs = [circ.find_bit(q).index for q in inst.qubits]
         op = inst.operation
-        if op.name == "barrier":
-            continue
+        require(op.name != "barrier", "the submitted circuit holds a barrier")
         length = int(op.duration) if op.name == "delay" else reg.dur.get(op.name, qs, "dt")
         start = max(clock[q] for q in qs)
         for q in qs:
             clock[q] = start + length
-        events.append((start, start + length, op.name, tuple(qs)))
+        events.append((start, start + length, op.name, tuple(qs), tuple(float(p) for p in op.params)))
     return bool(end_aligned(model) == end_aligned(events))
 
 
@@ -144,6 +151,7 @@ def score_region(r: int) -> dict[str, Any]:
             == sorted(tuple(sorted((d.phys[a], d.phys[b]))) for a, b in d.reg[bip.UNIT].edges),
             f"region {r} unit {u}: the XX compile couples other edges",
         )
+        require(reg.n_cz[True] == reg.n_cz[False], f"region {r} unit {u}: the two arms route to different CZ counts")
         sreg = bip.Region(r, sub[f"{u}_minus"], sub[f"{u}_plus"])
         matches += sum(timeline_matches(reg, sreg, plus) for plus in (True, False))
         own[u] = (reg, [d.phys.index(p) for p in reg.phys])
@@ -161,22 +169,40 @@ def score_region(r: int) -> dict[str, Any]:
             reg, kappa = own[u]
         return {plus: bip.Prog(reg, plus, kappa, d.eidx, bip.KINDS[model], "all") for plus in (True, False)}
 
+    def matched(shape: np.ndarray, h: np.ndarray) -> tuple[float, float]:
+        """The visibility that best scales a unit-visibility prediction onto the XX counts, and the RSS there."""
+        v = float(np.dot(shape, h) / np.dot(shape, shape))
+        return v, float(np.sum((v * shape - h) ** 2))
+
     units: dict[str, Any] = {}
     preds: dict[tuple[str, str, str], np.ndarray] = {}
     for u in bip.UNITS:
         row: dict[str, Any] = {"hardware_g16": None if (g := bip.g16_of(hw[u], d.sign[u])) is None else dec(g)}
         p0 = params["M0"][1] * d.c0[u]
         s0 = bip.score(p0, hw[u])
-        row["M0"] = {"rss": dec(s0["rss"]), "g16": None if (g := bip.g16_of(p0, d.sign[u])) is None else dec(g)}
+        v0m, r0m = matched(d.c0[u], hw[u])
+        row["M0"] = {
+            "rss": dec(s0["rss"]),
+            "g16": None if (g := bip.g16_of(p0, d.sign[u])) is None else dec(g),
+            "matched_v": dec(v0m, 4),
+            "matched_rss": dec(r0m),
+        }
         for model in MODELS:
             theta, v = params[model]
             entry = {}
             for compile_ in ("cross", "own"):
-                pred = v * bip.contrast(progs(u, model, compile_), theta)
+                shape = bip.contrast(progs(u, model, compile_), theta)
+                pred = v * shape
                 preds[(u, model, compile_)] = pred
                 sc = bip.score(pred, hw[u])
                 g = bip.g16_of(pred, d.sign[u])
-                entry[compile_] = {"rss": dec(sc["rss"]), "g16": None if g is None else dec(g)}
+                vm, rm = matched(shape, hw[u])
+                entry[compile_] = {
+                    "rss": dec(sc["rss"]),
+                    "g16": None if g is None else dec(g),
+                    "matched_v": dec(vm, 4),
+                    "matched_rss": dec(rm),
+                }
             row[model] = entry
         units[u] = row
     retained = bip.read_json(HERE / "oos.json")["regions"][r]["models"]
@@ -213,6 +239,12 @@ def score_region(r: int) -> dict[str, Any]:
         theta3 = params["M3"][0]
         pg = progs(bip.UNIT, "M3", "own")
         aer = max(float(np.max(np.abs(pg[plus].law(theta3) - pg[plus].aer_law(theta3)))) for plus in (True, False))
+        permuted = next(u for u in bip.UNITS if own[u][1] != list(range(6)))
+        pp = progs(permuted, "M3", "own")
+        aer = max(
+            aer, *(float(np.max(np.abs(pp[plus].law(theta3) - pp[plus].aer_law(theta3)))) for plus in (True, False))
+        )
+        out["controls"]["fused_against_aer_unit_with_permuted_wires"] = permuted
         require(aer <= AER_TOL, f"the fused simulator departs from the Aer builder by {aer}")
         out["controls"]["fused_against_aer_max_abs"] = f"{aer:.2e}"
     return out
@@ -242,6 +274,16 @@ def summary(regions: list[dict[str, Any]]) -> dict[str, Any]:
             regions, lambda row, c=c: abs(rss(row, "M1", c) - rss(row, "M0", c)) < 0.1 * rss(row, "M0", c)
         )
         out[f"{c}_M1_rss_below_M0"] = count(regions, lambda row, c=c: rss(row, "M1", c) < rss(row, "M0", c))
+
+    def mrss(row: dict[str, Any], model: str, compile_: str) -> float:
+        return float(row["M0"]["matched_rss"]) if model == "M0" else float(row[model][compile_]["matched_rss"])
+
+    for c in ("cross", "own"):
+        out[f"matched_v_{c}_M1_rss_below_M2"] = count(regions, lambda row, c=c: mrss(row, "M1", c) < mrss(row, "M2", c))
+        out[f"matched_v_{c}_M1_rss_below_M0"] = count(regions, lambda row, c=c: mrss(row, "M1", c) < mrss(row, "M0", c))
+        out[f"matched_v_{c}_M1_within_10pct_of_M0"] = count(
+            regions, lambda row, c=c: abs(mrss(row, "M1", c) - mrss(row, "M0", c)) < 0.1 * mrss(row, "M0", c)
+        )
     held = {}
     for u in bip.HELD:
         held[u] = {
@@ -269,6 +311,10 @@ def summary(regions: list[dict[str, Any]]) -> dict[str, Any]:
         "M1_advantage_over_M2_survives_on_own_compile": p3 >= 5,
         "M1_rss_below_M0_regions_of_8": {c: len(out[f"{c}_M1_rss_below_M0"]) for c in ("cross", "own")},
         "reading": "post hoc; favors a predictor only; isolates no idle phase and no causal effect of the decoupling",
+        "matched_visibility_reading": (
+            "post hoc, added after review: one visibility per model, region and unit refitted on the XX counts;"
+            " it separates the shape of each frozen prediction from its baseline visibility"
+        ),
     }
     return out
 

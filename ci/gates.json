@@ -7802,7 +7802,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/pathion-kernel-map/bit4-idle-phase/bit4_xx_isa.py --self-test",
       "name": "core-bit4-xx-isa-self-test",
-      "seconds": 10,
+      "seconds": 60,
       "workers": 1
     }
   ],
