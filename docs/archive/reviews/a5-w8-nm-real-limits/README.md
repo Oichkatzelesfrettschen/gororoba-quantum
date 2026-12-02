@@ -71,3 +71,12 @@ judged A5-741 ready for `proved` after these fixes.
 - **Housekeeping.** The gates rerun at the final head, the PR body is refreshed, A5-418 gains a pointer to A5-741,
   and the narrowing of A5-418, the W8 -> N- cells of `incidences.tsv` and the status note's "not located" paragraph
   move to one follow-up after the merge (pool row).
+
+## Republication (2026-12-02)
+
+The first branch, a5-w8-nm-real-limits (pull request 1133), carried the reviewer reports unredacted in one commit. The
+work was rebuilt on a5-w8-nm-real-limits-v2 from its last clean commit (15742f1e2), with origin/main merged and the
+redacted reports, the review fixes and the A5-741 status applied in the merge. Pull request 1133 was closed with a
+pointer, and the hosted Codex round runs on the new pull request. The same pull request carries the follow-up that the
+Advisor scheduled after the merge: the W8 -> N- cells of incidences.tsv (real_arcs and boundary done through A5-741),
+the A5-418 scope note and the status-note counts (real_arcs 27 of 33, boundary 22).
