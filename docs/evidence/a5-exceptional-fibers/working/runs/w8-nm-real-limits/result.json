@@ -146,6 +146,45 @@
       "rank_at_0": 6,
       "rank_at_3_7": 8
     },
+    "c": {
+      "coordinates": {
+        "s1": "r",
+        "s2": "(3/2)*r-11*r^2",
+        "s3": "r^2",
+        "s4": "0",
+        "s5": "3*r^2",
+        "s6": "-5*r-(51/4)*r^2+77*r^3",
+        "s7": "0",
+        "s8": "7*r^3",
+        "s9": "5*r^2"
+      },
+      "iso_on_arc": [
+        "0",
+        "0",
+        "0",
+        "7*r^3"
+      ],
+      "jw_on_arc": [
+        "0",
+        "0",
+        "0"
+      ],
+      "minor10_order_histogram": {
+        "10": 224,
+        "12": 512,
+        "14": 80,
+        "16": 8,
+        "8": 928
+      },
+      "minor10_order_min": 8,
+      "minors10": 3003,
+      "minors10_zero": 1251,
+      "minors12": 455,
+      "minors12_nonzero": 0,
+      "pfaffian10_order": 4,
+      "rank_at_0": 6,
+      "rank_at_3_7": 10
+    },
     "iso": {
       "coordinates": {
         "s1": "r",
@@ -191,7 +230,7 @@
   "inputs": {
     "c_source": "docs/evidence/a5-exceptional-fibers/working/runs/w8-induced-slice-map/map-wm-qi.sing",
     "c_source_sha256": "412e8deeb4932a7244fa5873ac78d2a705241fdfc0b9cff48096a8ffbc7ab388",
-    "producer_sha256": "d321764e7952b1ecfb077db96312266d97949ba92ac17d49854a37373a3e8902",
+    "producer_sha256": "1c2d6e3779fbddf36a16654d42df0fc62d62bd9f181337654792ca1f44fca3b8",
     "relations_log_sha256": "fb8652b36db7bc6a15942bbbffa2faea12be7755db781339bbe76a826c6ff167",
     "selection_log_sha256": "7933e5c54add0a65faa8e21a9cf3cd63911032ba6218389ca6854e0dd3d87263"
   },
@@ -228,6 +267,27 @@
           20,
           9,
           0
+        ],
+        [
+          30,
+          4,
+          0
+        ]
+      ],
+      "relations": 144,
+      "relations_nonzero_at_limit": 0
+    },
+    {
+      "arc": "c",
+      "limit_nonzero": 21,
+      "order_all": 4,
+      "order_selected": 4,
+      "perturbed": false,
+      "primes": [
+        [
+          20,
+          9,
+          26
         ],
         [
           30,

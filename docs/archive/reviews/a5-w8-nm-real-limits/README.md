@@ -4,6 +4,36 @@ Pull request 1133 (ledger row A5-741) writes out the two-sided real-limit argume
 basepoint and replays five exact arc controls on the weight slice. The Advisor reviewed it in two rounds before the
 reviewer selection; the local reviewers and the hosted round wait on the owner.
 
+## Local review, 2026-12-02 (codex gpt-daybreak-blue high, agy gemini-4-neon-medium)
+
+The owner chose codex and agy Neon (2026-12-02). Both read the brief at head 66342a975 and changed no file. The reports
+are [review-codex.md](review-codex.md) and [review-agy-neon.md](review-agy-neon.md). Each finding, checked against the
+source:
+
+| Finding | Reviewer | Verdict | Resolution |
+|---|---|---|---|
+| Leftover diff3 marker `||||||| 00f72508f` in the review index | codex | confirmed (`git diff --check`) | rebuilt from origin/main plus one row |
+| The Singular gate exits 77 without `requires`, which run_gates.py reads as FAIL | codex | confirmed (ci/run_gates.py, `classify`) | `"requires": ["singular"]` added |
+| Gate duration understated (45 s against 64 s measured) | codex | confirmed | 90 s, after the single limit run measured 83 s |
+| Realization passes from the 5-plane ker C_z to the bordered 4-plane without the A5-411 transport | codex, agy (low) | confirmed | new section "Kernels: the 5-plane and the bordered 4-plane" |
+| Step 1 called ker C_z the bordered kernel | agy | confirmed | Step 1 now carries ker W -> ker T -> ker C_z, the 5-plane |
+| No density bridge from W8 to the rank-10 locus of the germ | agy | confirmed | Step 3 (J_W8 prime, s8 not in J_W8) |
+| Volume form for Lambda^4 V* to Lambda^5 V not fixed | codex | confirmed | Step 2 fixes e_1 ^ ... ^ e_9 |
+| Fiber of the blowup as Proj F(I) needs the relative-Proj base change and a source | codex | confirmed | Step 4 cites Fulton B.6.3 with B.5.1, as A5-416 does |
+| The 24 generate I only locally (Nakayama) | agy, codex | confirmed | Step 4 cites the A5-474 membership paragraph |
+| An empty `limits` list passed `verdicts()`; a dead slot in the expectations | agy | confirmed | completeness check, one expectation table, self-test mutant |
+| `slice_binding()` did not check distinct pairs or skew mirrors | agy | confirmed | both checked, self-test mutant |
+| `b-tangent` missing from the unit test | agy | confirmed | added with arc c |
+| minAssGTZ(K) ran once per limit | agy | confirmed | one Singular run for all limits |
+| Dimension 6 cited from map-wm-qi.log, which reads 7 (unit variable v) | agy | confirmed | cites relations-wm-qi.log |
+| Docstring counts and the prediction-timing sentence | agy | confirmed | corrected |
+| No arc exhibits C_30 \ C_20 | agy | confirmed | arc c added (limit on C_30 alone) |
+| Tangent-span and order-stratification conjectures | agy, codex | refuted by both | recorded in the README with the normalized-order hypothesis |
+| W8 has no exported cofactor certificate, unlike Iso | agy | confirmed, out of scope | scope bullet; PROOF-169 |
+
+Both reviewers judged claims 1 to 5, 7 and 8 sound. They judged claim 6 sound once the sentences above were added, and
+judged A5-741 ready for `proved` after these fixes.
+
 ## Advisor, round 1
 
 - **Exclusion was conditional.** The first draft called both directions a complete deduction, while it named the
