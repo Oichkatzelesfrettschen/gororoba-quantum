@@ -56,7 +56,10 @@ PINS = {
     "targets.json": "998c56dd2574d1404e8574dd1cc435ea1349558817c3e26be48db5212e8e52c3",
     "bit4_idle_phase.py": "e35fa1e69c7ccb0d61e9e2489da099afb8c3f8d597600cb58308eebdb6d0f61b",
 }
-UNITS = {"kmap_e1pe17": 4, "kmap_e1pe26": 4, "kmap_e2pe27": 4, "kmap_e1pe10": 12, "kmap_e1pe18": 12, "kmap_e1pe24": 12}
+# The primaries whose ideal Walsh support holds both characters 0 and 16, so G16 is defined; e1 + e17 (support {16})
+# and e1 + e10 (support {0, 4, 8, 12}) are left out, found when the first run raised on them.
+UNITS = {"kmap_e1pe26": 4, "kmap_e2pe27": 4, "kmap_e1pe18": 12, "kmap_e1pe24": 12}
+UNDEFINED = ("kmap_e1pe17", "kmap_e1pe10")
 SINGLE = (-100.0, -60.0, -30.0, -10.0, 10.0, 30.0, 60.0, 100.0)  # kHz
 CORNER = 100.0
 THRESHOLD = 0.02
@@ -191,6 +194,7 @@ def build() -> dict[str, Any]:
         "grid_kHz": {"single": [dec(v, 1) for v in SINGLE], "pair_corner": dec(CORNER, 1), "uniform": "single values"},
         "threshold": dec(THRESHOLD, 2),
         "visibility": "unit",
+        "units_without_g16": list(UNDEFINED),
         "decoupling": "none",
         "rows": rows,
         "summary": summary(rows),
