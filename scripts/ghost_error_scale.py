@@ -29,7 +29,8 @@ clustered by executed PUB, and a bootstrap over PUBs of the minimizing
 factors. Two reference ends bound the reading: the resample floor, and the
 TV distance from each hardware distribution to the uniform one, which every
 model approaches as its errors grow without bound. ``--check FILE...`` requires the files (one per kernel) to hold
-every audited run exactly once, rebuilds
+every run of the pinned ghost base docs/evidence/ghost_runs/result.json exactly once (the population the
+kernels swept; a run retained later joins the ghost-run chain, not this sweep, until a new sweep covers it), rebuilds
 each run's members, shots, execution snapshots, grid, coverage, means and
 cap counts from the archived inputs and the retained distances, requires the
 (1, 1) means to agree with docs/evidence/ghost_runs/result.json, and reruns
@@ -798,9 +799,11 @@ def check(paths: list[Path], runs: str, index: dict[str, Any]) -> None:
     retained = load(paths)
     grid = full_grid()
     listed = [run["run"] for run in retained["runs"]]
+    population = sorted(run["run"] for run in ghost_run.read_base(GHOST_RESULT)["runs"])
+    require(set(population) <= set(ghost_run.audited_runs()), "the swept population names a run no audit lists")
     require(
-        sorted(listed) == ghost_run.audited_runs() and len(set(listed)) == len(listed),
-        "the files do not hold each audited run exactly once",
+        sorted(listed) == population and len(set(listed)) == len(listed),
+        "the files do not hold each run of the swept population exactly once",
     )
     # Results return in run order, so the first failing run raises as in a serial loop.
     parallel.ordered_map(RunValidator(index, grid), retained["runs"], min_items=2)

@@ -20,6 +20,7 @@ and the Target, which is what a planner holds before submission.
 | File | Producer | Content |
 | --- | --- | --- |
 | [result.json.gz](result.json.gz) | `scripts/local_idle_falsifier.py --runs all --parts PARTS --parts-only` | per run and replica: unpadded and ASAP-padded exact laws, TV distances to hardware, inserted idle; the numeric platform of each run; the decision |
+| [result.chain/](result.chain/) | `scripts/local_idle_falsifier.py --merge result.json.gz` | change files over the pinned result.json.gz (`gororoba_quantum/record_chain.py`): each holds the runs a retention added and the recomputed decision; every reader folds them; 0001.json adds the 14 runs retained since 2026-11-06 |
 | [inserted.json](inserted.json) | `scripts/local_idle_falsifier.py --inserted result.json.gz` | per run: mean d over only the replicas whose padded law differs from the unpadded one |
 | [controls.json](controls.json) | `scripts/local_idle_controls.py --runs ...` | mean TV distance per run under every control arm, per replica beneath |
 | [service_comparison.json](service_comparison.json) | `scripts/local_idle_controls.py --service-replay` | encoded N=21: unpadded, local ASAP, local ALAP and service-padded laws on matched baselines |

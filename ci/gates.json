@@ -1451,7 +1451,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/ghost_error_scale.py --check docs/evidence/ghost_error_scale/part_a.json docs/evidence/ghost_error_scale/part_b.json docs/evidence/ghost_error_scale/part_c.json docs/evidence/ghost_error_scale/part_d.json docs/evidence/ghost_error_scale/part_e.json docs/evidence/ghost_error_scale/part_f.json docs/evidence/ghost_error_scale/part_g.json --runs results/live/2026-10-19T151959.226467Z,results/live/2026-10-19T170620.832658Z,results/live/2026-10-21T064222.721454Z",
       "name": "core-614",
-      "seconds": 250.0
+      "seconds": 674.0
     },
     {
       "suite": "core",
@@ -2292,11 +2292,12 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" -B -W error scripts/ghost_run.py --check docs/evidence/ghost_runs/result.json --runs results/live/2026-10-13T080216.451663Z,merged,pairs && \"$PYTHON\" -B -W error scripts/ghost_run.py --report docs/evidence/ghost_runs/result.json | cmp - docs/evidence/ghost_runs/report.json",
+      "cmd": "\"$PYTHON\" -B -W error scripts/ghost_run.py --check docs/evidence/ghost_runs/result.json --runs results/live/2026-10-13T080216.451663Z,merged,pairs && \"$PYTHON\" -B -W error scripts/ghost_run.py --report docs/evidence/ghost_runs/result.json --base-only | cmp - docs/evidence/ghost_runs/report.json && \"$PYTHON\" -B -W error scripts/ghost_run.py --report docs/evidence/ghost_runs/result.json | cmp - docs/evidence/ghost_runs/result.chain/report.json",
       "name": "core-287",
-      "seconds": 112.6,
+      "seconds": 1374.0,
       "replays": [
-        "docs/evidence/ghost_runs/report.json"
+        "docs/evidence/ghost_runs/report.json",
+        "docs/evidence/ghost_runs/result.chain/report.json"
       ]
     },
     {
