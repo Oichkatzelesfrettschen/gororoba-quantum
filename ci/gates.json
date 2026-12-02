@@ -7752,6 +7752,38 @@
       "replays": [
         "docs/archive/reviews/a5-242-redesign/g16_dd_reading.json"
       ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/pathion-kernel-map/bit4-idle-phase/bit4_idle_phase.py --check docs/evidence/pathion-kernel-map/bit4-idle-phase",
+      "name": "core-bit4-idle-phase-replay",
+      "seconds": 467,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/pathion-kernel-map/bit4-idle-phase/extend.json",
+        "docs/evidence/pathion-kernel-map/bit4-idle-phase/oos.json",
+        "docs/evidence/pathion-kernel-map/bit4-idle-phase/wires.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/pathion-kernel-map/bit4-idle-phase/bit4_idle_phase.py --self-test",
+      "name": "core-bit4-idle-phase-self-test",
+      "seconds": 416,
+      "workers": "all"
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/pathion-kernel-map/orientation-bit-merged-kingston/readout_qubits.py --check",
+      "name": "core-a5-242-readout-qubits",
+      "seconds": 3.0,
+      "workers": 1,
+      "replays": [
+        "docs/evidence/pathion-kernel-map/orientation-bit-merged-kingston/readout_errors.json"
+      ]
     }
   ],
   "excluded": [

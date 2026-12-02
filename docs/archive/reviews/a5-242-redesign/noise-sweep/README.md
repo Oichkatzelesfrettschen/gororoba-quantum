@@ -2,7 +2,7 @@
 
 The owner chose this sweep first on 2026-11-30. It asks which noise mechanism, if any, reproduces the bit-4 gap
 G16 = lambda_16 - lambda_0 of `ckmap_e1pe26`, and which one XX decoupling removes. One Sonnet worker ran it on
-ALIENWARE (qiskit 2.6.2, qiskit-aer 0.18.2) from the brief in `docs/local/briefs/qpu80-noise-sweep.md`. The parent sent
+ALIENWARE (qiskit 2.6.2, qiskit-aer 0.18.2) from the brief retained as [1-first-sweep.md](../../../../evidence/pathion-kernel-map/bit4-idle-phase/briefs/1-first-sweep.md). The parent sent
 it two corrections from the Advisor's review: use the retained ISA, and pad XX as `live_run.py --dd XX` does.
 
 Method:
@@ -133,6 +133,8 @@ the test, at no QPU cost:
 - fit one per-region set of wire detunings and edge ZZ on e1 + e26;
 - predict the complex twins (which mirror the sign), e1 + e3 and the 155-CZ compiles;
 - then rerun it on the merged A5-242 ISA.
+
+[The bit-4 idle-phase producer](../../../../evidence/pathion-kernel-map/bit4-idle-phase/README.md) supersedes the scratch scripts below and adds the CZ conditional-phase competitor.
 
 The producer scripts stay on ALIENWARE in `~/scratch/qpu80-sweep/` by sha256 until they are rewritten to the producer rules:
 

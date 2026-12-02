@@ -29,7 +29,11 @@ wire and each wire still measures into its own classical bit, so the ideal outco
 a group run on one layout, so the swap member puts data bit 4 on the physical qubit that carries data bit 1 in the other
 members and data bit 1 on the one that carries bit 4. Its gap lambda_16 - lambda_0 and the moved member's gap
 lambda_2 - lambda_0 are then read on the same physical qubit, which removes the T1, T2 and readout difference between
-the two qubits from their difference (the statistic diff_sm of the analysis).
+the two qubits from their difference (the statistic diff_sm of the analysis). That holds only where the router keeps
+the exchange: on the pinned merged ibm_kingston compile it returned bit 4 to the control's measured qubit in 11 of 11
+regions, so diff_sm there carries no readout difference between two qubits
+(docs/evidence/pathion-kernel-map/orientation-bit-merged-kingston/readout_qubits.py, which reads the final
+measure site).
 
 Group pathion_kernel_map_orientation holds, for the nullity-4 operand e1 + e26 (m = 27) and the nullity-12 operand
 e1 + e18 (m = 19), four members each with plus and minus arms on one layout: the retained placement (orientation on
