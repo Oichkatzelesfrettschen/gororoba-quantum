@@ -1,0 +1,24 @@
+RESULT K2 dimension 4 multiplicity 7
+RESULT minimal primes 2
+RESULT prime 1 dim 4 mult 3
+RESULT gen 1 4*y(5)+(5*I)*y(9)
+RESULT gen 1 2*y(4)-2*y(6)+(-5*I)*y(10)
+RESULT gen 1 4*y(2)+(5*I)*y(8)
+RESULT gen 1 16*y(1)+25*y(10)
+RESULT gen 1 y(7)*y(8)-y(6)*y(9)+y(5)*y(10)
+RESULT gen 1 y(6)*y(8)-y(3)*y(9)-y(2)*y(10)
+RESULT gen 1 16*y(6)^2-16*y(3)*y(7)+(40*I)*y(6)*y(10)-25*y(10)^2
+RESULT prime 2 dim 4 mult 4
+RESULT gen 2 y(7)
+RESULT gen 2 y(4)+y(6)
+RESULT gen 2 y(3)
+RESULT gen 2 y(6)*y(9)-y(5)*y(10)
+RESULT gen 2 y(6)*y(8)-y(2)*y(10)
+RESULT gen 2 y(5)*y(8)-y(2)*y(9)
+RESULT gen 2 y(6)^2-y(1)*y(10)
+RESULT gen 2 y(5)*y(6)-y(1)*y(9)
+RESULT gen 2 y(2)*y(6)-y(1)*y(8)
+RESULT gen 2 y(1)*y(9)^2-y(5)^2*y(10)
+RESULT gen 2 y(1)*y(8)*y(9)-y(2)*y(5)*y(10)
+RESULT gen 2 y(1)*y(8)^2-y(2)^2*y(10)
+RESULT done 1

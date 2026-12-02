@@ -6835,6 +6835,47 @@
     },
     {
       "suite": "core",
+      "cwd": "docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost",
+      "cmd": "if [ \"${GOROROBA_SINGULAR_REQUIRED:-0}\" = 1 ]; then \"$PYTHON\" -B -W error live_boost_arcs.py --check; else echo \"skipped: Singular 4.4 is absent here; rerun with GOROROBA_SINGULAR_REQUIRED=1 on a host with Singular 4.4 to replay this record\"; exit 77; fi",
+      "name": "core-a5-e8-vb-live-boost-arcs",
+      "seconds": 120.0,
+      "requires": [
+        "singular"
+      ],
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/live-boost-arcs.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": "docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost",
+      "cmd": "if [ \"${GOROROBA_SINGULAR_REQUIRED:-0}\" = 1 ]; then \"$PYTHON\" -B -W error nine_coordinate.py --check-axis; else echo \"skipped: Singular 4.4 is absent here; rerun with GOROROBA_SINGULAR_REQUIRED=1 on a host with Singular 4.4 to replay this record\"; exit 77; fi",
+      "name": "core-a5-e8-vb-nine-coordinate-axis",
+      "seconds": 10.0,
+      "requires": [
+        "singular"
+      ],
+      "replays": [
+        "docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/axis-boost.log"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": "docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost",
+      "cmd": "if [ \"${GOROROBA_SINGULAR_REQUIRED:-0}\" = 1 ]; then \"$PYTHON\" -B -W error nine_coordinate.py --check-local; else echo \"skipped: Singular 4.4 is absent here; rerun with GOROROBA_SINGULAR_REQUIRED=1 on a host with Singular 4.4 to replay this record\"; exit 77; fi",
+      "name": "core-a5-e8-vb-nine-coordinate-local",
+      "seconds": 200.0,
+      "requires": [
+        "singular"
+      ],
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/nine-local.json"
+      ]
+    },
+    {
+      "suite": "core",
       "cwd": ".",
       "cmd": "if [ \"${GOROROBA_SINGULAR_REQUIRED:-0}\" = 1 ]; then \"$PYTHON\" -B -W error ci/replay_check.py docs/evidence/a5-kernel-attachments/e8-vb-quadric-ring-qi-result.json --skip .tools.singular -- \"$PYTHON\" -B -W error docs/evidence/a5-kernel-attachments/e8_vb_quadric_ring_qi.py --out {out}; else echo \"skipped: Singular 4.4 is absent here; rerun with GOROROBA_SINGULAR_REQUIRED=1 on a host with Singular 4.4 to replay this record\"; exit 77; fi",
       "name": "core-a5-e8-vb-quadric-ring-qi",
