@@ -152,6 +152,8 @@ def singular(script_text: str, log: Path, timeout: int = TIMEOUT_SECONDS) -> int
                 stderr=subprocess.STDOUT,
                 check=False,
             )
+        # Singular names the script path in its diagnostics; the retained log carries the bare file name.
+        log.write_text(log.read_text(encoding="utf-8").replace(str(path), path.name), encoding="utf-8")
     return done.returncode
 
 

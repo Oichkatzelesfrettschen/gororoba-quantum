@@ -197,31 +197,31 @@ RESULT prime 4 4 3
 RESULT prime_count 1
 RESULT radical 0
    ? div. by 0
-   ? error occurred in or before /home/eirikr/worktrees/gororoba-quantum/a5-e8-vb-live-boost/docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/local-boost.sing line 218: `number fa=-1/leadcoef(diff(n1,y(10))); number fb=-1/leadcoef(diff(n5,y(9)
+   ? error occurred in or before docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/local-boost.sing line 218: `number fa=-1/leadcoef(diff(n1,y(10))); number fb=-1/leadcoef(diff(n5,y(9)
    ? div. by 0
-   ? error occurred in or before /home/eirikr/worktrees/gororoba-quantum/a5-e8-vb-live-boost/docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/local-boost.sing line 218: `number fa=-1/leadcoef(diff(n1,y(10))); number fb=-1/leadcoef(diff(n5,y(9)
+   ? error occurred in or before docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/local-boost.sing line 218: `number fa=-1/leadcoef(diff(n1,y(10))); number fb=-1/leadcoef(diff(n5,y(9)
    ? `fa` is not defined
-   ? error occurred in or before /home/eirikr/worktrees/gororoba-quantum/a5-e8-vb-live-boost/docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/local-boost.sing line 219: `number fd=-fa*leadcoef(diff(n4,y(10)));`
+   ? error occurred in or before docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/local-boost.sing line 219: `number fd=-fa*leadcoef(diff(n4,y(10)));`
 RESULT frame_a `fa`
 RESULT frame_b `fb`
 RESULT frame_d `fd`
    ? `fb` is not defined
-   ? error occurred in or before /home/eirikr/worktrees/gororoba-quantum/a5-e8-vb-live-boost/docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/local-boost.sing line 221: `sistent",(n2+(1/fb)*y(8)==0) and (n1+(1/fa)*y(10)==0) and (n5+(1/fb)*y(9)
+   ? error occurred in or before docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/local-boost.sing line 221: `sistent",(n2+(1/fb)*y(8)==0) and (n1+(1/fa)*y(10)==0) and (n5+(1/fb)*y(9)
    ? `fd` is not defined
-   ? error occurred in or before /home/eirikr/worktrees/gororoba-quantum/a5-e8-vb-live-boost/docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/local-boost.sing line 223: `  y(4)-(fd/2)*y(7)-fa*y(8);`
+   ? error occurred in or before docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/local-boost.sing line 223: `  y(4)-(fd/2)*y(7)-fa*y(8);`
    ? expected map-expression. type 'help map;'
    ? `phi` is not defined
-   ? error occurred in or before /home/eirikr/worktrees/gororoba-quantum/a5-e8-vb-live-boost/docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/local-boost.sing line 224: `ideal mx=maxideal(1); ideal pim=phi(mx);`
+   ? error occurred in or before docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/local-boost.sing line 224: `ideal mx=maxideal(1); ideal pim=phi(mx);`
    ? expected ideal-expression. type 'help ideal;'
    ? `pim` is not defined
-   ? error occurred in or before /home/eirikr/worktrees/gororoba-quantum/a5-e8-vb-live-boost/docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/local-boost.sing line 225: `"RESULT frame_determinant_nonzero",det(jacob(pim))!=0;`
+   ? error occurred in or before docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/local-boost.sing line 225: `"RESULT frame_determinant_nonzero",det(jacob(pim))!=0;`
    ? `phi` is not defined
-   ? error occurred in or before /home/eirikr/worktrees/gororoba-quantum/a5-e8-vb-live-boost/docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/local-boost.sing line 226: `ideal NK=std(phi(K));`
+   ? error occurred in or before docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/local-boost.sing line 226: `ideal NK=std(phi(K));`
    ? expected ideal-expression. type 'help ideal;'
    ? `NK` is not defined
-   ? error occurred in or before /home/eirikr/worktrees/gororoba-quantum/a5-e8-vb-live-boost/docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/local-boost.sing line 227: `"RESULT normal_form_size",size(NK);`
+   ? error occurred in or before docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/local-boost.sing line 227: `"RESULT normal_form_size",size(NK);`
    ? `NK` is not defined
-   ? error occurred in or before /home/eirikr/worktrees/gororoba-quantum/a5-e8-vb-live-boost/docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/local-boost.sing line 227: `forif (!(i<=size(NK))) break;`
+   ? error occurred in or before docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/local-boost.sing line 227: `forif (!(i<=size(NK))) break;`
 KBASIS y(4)*y(9)-y(6)*y(9)+2*y(5)*y(10)
 KBASIS y(7)*y(8)-y(6)*y(9)+y(5)*y(10)
 KBASIS y(6)*y(8)-y(3)*y(9)-y(2)*y(10)
