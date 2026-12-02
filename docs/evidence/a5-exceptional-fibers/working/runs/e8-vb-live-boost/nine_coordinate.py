@@ -13,7 +13,10 @@ the ten selected generators still generate modulo m I and whether every quadric 
 replaces the boost by a G_2 one-parameter subgroup exp(beta N), which preserves the pair (A5-414) and must reproduce
 K2.
 
---write runs both scripts through parallel.py and writes nine.json with the logs beside it; --check reruns and compares.
+--write runs both global scripts through parallel.py (each capped at 45 min, so no replay gate) and writes nine.json
+with the logs beside it. --local writes the local-ring stage at N = 8 (nine-local.json) and --check-local reruns it,
+requires its controls and compares the record; --axis and --check-axis do the same for the boost-axis substitution.
+Scripts run from temporary files.
 """
 
 from __future__ import annotations
@@ -22,6 +25,7 @@ import argparse
 import json
 import re
 import subprocess
+import tempfile
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -134,23 +138,30 @@ def local_script(case: str, order: int) -> str:
     return text.replace("module SY=imap(R0,S);", "module SY=imap(RL,S);")
 
 
-def run_local(item: tuple[str, int]) -> str:
-    case, order = item
-    path = HERE / f"local-{case}.sing"
-    path.write_text(local_script(case, order), encoding="utf-8")
-    with path.with_suffix(".log").open("w", encoding="utf-8") as handle:
-        done = subprocess.run(
-            ["timeout", "-k", "10", str(TIMEOUT_SECONDS), "Singular", "-q", "--no-warn", "--no-rc", str(path)],
-            stdin=subprocess.DEVNULL,
-            stdout=handle,
-            stderr=subprocess.STDOUT,
-            check=False,
-        )
-    return f"{case} {done.returncode}"
+def singular(script_text: str, log: Path, timeout: int = TIMEOUT_SECONDS) -> int:
+    """Run one Singular script from a temporary file; the log goes to the named path."""
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "run.sing"
+        path.write_text(script_text, encoding="utf-8")
+        with log.open("w", encoding="utf-8") as handle:
+            done = subprocess.run(
+                ["timeout", "-k", "10", str(timeout), "Singular", "-q", "--no-warn", "--no-rc", str(path)],
+                stdin=subprocess.DEVNULL,
+                stdout=handle,
+                stderr=subprocess.STDOUT,
+                check=False,
+            )
+    return done.returncode
 
 
-def read_local(case: str) -> dict[str, Any]:
-    log = (HERE / f"local-{case}.log").read_text(encoding="utf-8")
+def run_local(item: tuple[str, int, str]) -> str:
+    case, order, directory = item
+    code = singular(local_script(case, order), Path(directory) / f"local-{case}.log")
+    return f"{case} {code}"
+
+
+def read_local(case: str, directory: Path = HERE) -> dict[str, Any]:
+    log = (directory / f"local-{case}.log").read_text(encoding="utf-8")
     keys = (
         "beta0_matches_retained|schur_matches_retained|selected_count|relations|k_generators|nakayama_mN_in_Q_plus_mN1"
     )
@@ -181,18 +192,46 @@ def axis_script() -> str:
 
 
 def run_case(case: str) -> str:
-    path = HERE / f"nine-{case}.sing"
-    path.write_text(script(case), encoding="utf-8")
-    log = path.with_suffix(".log")
-    with log.open("w", encoding="utf-8") as handle:
-        done = subprocess.run(
-            ["timeout", "-k", "10", str(TIMEOUT_SECONDS), "Singular", "-q", "--no-warn", "--no-rc", str(path)],
-            stdin=subprocess.DEVNULL,
-            stdout=handle,
-            stderr=subprocess.STDOUT,
-            check=False,
-        )
-    return f"{case} {done.returncode}"
+    return f"{case} {singular(script(case), HERE / f'nine-{case}.log')}"
+
+
+def local_record(order: int, directory: Path) -> dict[str, Any]:
+    import parallel
+
+    print(parallel.ordered_map(run_local, [(case, order, str(directory)) for case in LOCAL_CASES], min_items=2))
+    return {
+        "schema": "a5-e8-vb-nine-coordinate-local-v1",
+        "order": order,
+        **{case: read_local(case, directory) for case in LOCAL_CASES},
+    }
+
+
+def local_controls(record: dict[str, Any]) -> list[str]:
+    """At N = 8: every case finished with 21 relations and the retained basis; the generators match at beta = 0."""
+    failed = [case for case in LOCAL_CASES if not record[case]["done"]]
+    failed += [case for case in LOCAL_CASES if record[case].get("relations") != "21"]
+    failed += [case for case in LOCAL_CASES if not record[case]["kbasis_equals_retained"]]
+    failed += [case for case in ("boost", "g2") if record[case].get("beta0_matches_retained") != "1"]
+    if record["fixed"].get("schur_matches_retained") != "1":
+        failed.append("fixed schur")
+    return failed
+
+
+AXIS_EXPECTED = (
+    "RESULT axis_J_nonzero 0",
+    "RESULT axis_F_nonzero 0",
+    "RESULT axis_F_at_beta1_nonzero 0",
+    "RESULT germ_ideal_J_has_t9 0",
+    "RESULT done 1",
+)
+
+
+def axis(log: Path) -> list[str]:
+    """Run the axis check into the log and return the expected lines it lacks (empty on a pass)."""
+    code = singular(axis_script(), log, timeout=600)
+    lines = log.read_text(encoding="utf-8").splitlines()
+    missing = [line for line in AXIS_EXPECTED if line not in lines]
+    return missing + ([f"exit {code}"] if code != 0 else [])
 
 
 def read(case: str) -> dict[str, Any]:
@@ -215,41 +254,50 @@ def read(case: str) -> dict[str, Any]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--write", action="store_true")
+    mode.add_argument("--write", action="store_true", help="the capped global runs (no replay gate)")
     mode.add_argument("--emit", choices=CASES)
-    mode.add_argument("--axis", action="store_true", help="J and the Schur entries on the boost axis t1..t8 = 0")
-    mode.add_argument("--local", action="store_true", help="the local-ring relation stage for fixed, boost and g2")
+    mode.add_argument("--axis", action="store_true", help="write axis-boost.log")
+    mode.add_argument("--check-axis", action="store_true", help="rerun the axis check and require its results")
+    mode.add_argument("--local", action="store_true", help="write nine-local.json and the local logs")
+    mode.add_argument("--check-local", action="store_true", help="rerun the local stage and compare nine-local.json")
     parser.add_argument("--order", type=int, default=LOCAL_ORDER)
     args = parser.parse_args()
     if args.emit:
         sys.stdout.write(script(args.emit))
         return 0
-    if args.axis:
-        path = HERE / "axis-boost.sing"
-        path.write_text(axis_script(), encoding="utf-8")
-        done = subprocess.run(
-            ["Singular", "-q", "--no-warn", "--no-rc", str(path)],
-            stdin=subprocess.DEVNULL,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        path.with_suffix(".log").write_text(done.stdout, encoding="utf-8")
-        print("\n".join(line for line in done.stdout.splitlines() if line.startswith("RESULT") or "?" in line))
+    if args.axis or args.check_axis:
+        with tempfile.TemporaryDirectory() as tmp:
+            log = HERE / "axis-boost.log" if args.axis else Path(tmp) / "axis-boost.log"
+            missing = axis(log)
+            if args.check_axis and not missing:
+                missing = [] if log.read_text(encoding="utf-8") == (HERE / "axis-boost.log").read_text(
+                    encoding="utf-8"
+                ) else ["axis-boost.log differs"]
+        if missing:
+            print("the axis check fails:", missing, file=sys.stderr)
+            return 1
+        print("axis check: J and the 21 generators vanish on the boost axis")
+        return 0
+    if args.local or args.check_local:
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = HERE if args.local else Path(tmp)
+            record = local_record(args.order, directory)
+        failed = local_controls(record) if args.order == LOCAL_ORDER else []
+        text = json.dumps(record, indent=1, sort_keys=True) + "\n"
+        if failed:
+            print("the local record fails its controls:", failed, file=sys.stderr)
+            return 1
+        if args.local:
+            (HERE / "nine-local.json").write_text(text, encoding="utf-8")
+            print(text)
+            return 0
+        if (HERE / "nine-local.json").read_text(encoding="utf-8") != text:
+            print("nine-local.json differs from the recomputed record", file=sys.stderr)
+            return 1
+        print("nine-local.json reproduced")
         return 0
     import parallel
 
-    if args.local:
-        print(parallel.ordered_map(run_local, [(case, args.order) for case in LOCAL_CASES], min_items=2))
-        local = {
-            "schema": "a5-e8-vb-nine-coordinate-local-v1",
-            "order": args.order,
-            **{case: read_local(case) for case in LOCAL_CASES},
-        }
-        local_text = json.dumps(local, indent=1, sort_keys=True) + "\n"
-        (HERE / "nine-local.json").write_text(local_text, encoding="utf-8")
-        print(local_text)
-        return 0
     print(parallel.ordered_map(run_case, list(CASES), min_items=2))
     record = {"schema": "a5-e8-vb-nine-coordinate-v1", "prime": bf.PRIME, **{case: read(case) for case in CASES}}
     text = json.dumps(record, indent=1, sort_keys=True) + "\n"

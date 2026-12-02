@@ -29,6 +29,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from collections import Counter
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
@@ -431,7 +432,9 @@ def controls(record: dict[str, Any]) -> dict[str, bool]:
     generic = [a for a in fixed if a["family"] == "generic"]
     special = [a for a in fixed if a["family"] == "special"]
     real = [a for a in arcs if a["kind"] in ("fixed", "coupled")]
+    expected = Counter(item["kind"] for item in items())
     return {
+        "manifest_complete": Counter(a["kind"] for a in arcs) == expected and len(arcs) == sum(expected.values()),
         "L0_generic": all(a["nu"] == 2 and a["K2"] == 0 and a["P2"] == 0 and a["P1"] > 0 for a in generic),
         "L0_special": all(a["nu"] == 4 and a["K2"] == 0 and a["P1"] == 0 and a["P2"] > 0 for a in special),
         "fixed_span_rank_10": record["fixed_span_rank"] == 10,
@@ -446,7 +449,7 @@ def controls(record: dict[str, Any]) -> dict[str, bool]:
         ),
         "g2_at_or_above_threshold": all(
             a["closure_nonzero"] == 0
-            and (a["difference_order"] == -1 or a["difference_order"] >= a["k"] + FIXED_NU[a["family"]] * a["slow"])
+            and a["difference_order"] >= a["k"] + FIXED_NU[a["family"]] * a["slow"]
             for a in arcs
             if a["kind"] == "g2"
         ),

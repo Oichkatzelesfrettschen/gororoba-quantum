@@ -57,22 +57,26 @@ The smoke arcs reproduce nu = 2 and nu = 4 with the closure zero, and the non-bo
 
 ## Result (2026-12-01, compute workstation, 26 s, 106 MB; [live-boost-arcs.json](live-boost-arcs.json))
 
-180 arcs, each one Singular run over Q(i); every control passes (fixed arcs reproduce A5-597, the fixed span has rank
-10 and the held-out arcs stay in it, the closure vanishes on all 168 boosted arcs and on none of the 12 controls).
+180 arcs in this first run (204 with the calibration below), each one Singular run over Q(i); every control passes
+(fixed arcs reproduce A5-597, the fixed span has rank 10 and the held-out arcs stay in it, the closure vanishes on all
+24 fixed and 144 coupled arcs and on none of the 12 mutation controls).
 
 - R1 held: 6, 7, 14, 15, 15.
 - L0 held: generic nu = 2, K2 and P2 zero, P1 not; special nu = 4, K2 and P1 zero, P2 not.
 - L1 held: the closure vanishes on every coupled arc; the coupled entries first differ at order >= k + 1, and the
   limit is the fixed one whenever k >= m nu.
 - D1 held, on the special family only (calibrated below): its coupled entries first differ at order k + 3m, below the threshold k + 4m
-  that boost-stability of the pair at z0 would force; the generic family meets the threshold exactly (k + 2m). So the
+  that boost-stability of the pair at z0 would force; the generic family meets the threshold exactly for k = 1, 2, 3 (k + 2m) and shows no difference through the
+  truncation order for k = 5 (so at least k + 2m there). So the
   pair is not locally boost-stable at z0, at any multiplier level (A5-607 showed level 1 in one chart).
 - L2 held (H_same): no coupled limit has a generator of K2 nonzero on it, and none raises the rank over the fixed
   span. In the boost-dominant regime (special family, m = 2, 3 and k < m), the order drops (7 < 8, 10 and 11 < 12) and
   the new limits lie on P1 n P2, inside V(K2).
 
-- The generic family met the threshold on every arc, so its coupled limits are the fixed ones; only the special
-  family with m >= 2 and k < m produced new limits.
+- The generic family met or passed the threshold on every arc, so its coupled limits are the fixed ones; only the
+  special family produced new limits: with k < m the order drops and the limit is the boost term alone, and with
+  k = m (difference order 4m = nu) the leading vector shifts by a boost term on P1 n P2 (all 18 such arcs; Neon
+  review, computed from live-boost-arcs.log).
 
 The arcs do not decide whether the ambient fiber at z0 equals V(K2); the ninth-coordinate run (step D) is next.
 
@@ -156,3 +160,11 @@ formulation.
 Agreement of every coupled limit with V(K2) does not prove that the ambient fiber equals V(K2): the arcs are samples.
 In that case the ninth-coordinate run (step D of the boost plan) runs once, and agreement there is recorded as
 agreement at w = 1 only.
+
+## Review (PR 1132: codex, Neon, then the Advisor)
+
+Recorded in docs/archive/reviews/a5-e8-vb-live-boost/README.md. Two conjectures from the reviews stay open, each with
+its cheapest test (not run): the special family's drop by m comes from a weighted-degree-3 term of the boost derivative
+(weights v(w) = 2, v(rho) = v(sig) = v(kappa + 9) = 1) that the fixed Schur vector cancels on the special branch; and the
+boost-dominant vector lies in the linear space V(P1 + P2), supported on entries 8, 12, 17, 18 (y2, y5, y8, y9). Test:
+the symbolic initial form of d/dbeta of the 21 boosted Schur entries on the special family, reduced through both primes.
