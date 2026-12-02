@@ -75,8 +75,8 @@ The smoke arcs reproduce nu = 2 and nu = 4 with the closure zero, and the non-bo
 
 - The generic family met or passed the threshold on every arc, so its coupled limits are the fixed ones; only the
   special family produced new limits: with k < m the order drops and the limit is the boost term alone, and with
-  k = m (difference order 4m = nu) the leading vector shifts by a boost term on P1 n P2 (all 18 such arcs; Neon
-  review, computed from live-boost-arcs.log).
+  k = m (difference order 4m = nu) the leading vector shifts by a boost term on P1 n P2 (all 18 such arcs give a
+  limit projectively distinct from the fixed one; found by the Neon review and replayed from live-boost-arcs.log).
 
 The arcs do not decide whether the ambient fiber at z0 equals V(K2); the ninth-coordinate run (step D) is next.
 

@@ -24,3 +24,12 @@ Both reviewers supported claims 1 to 7 (Neon replayed the transversality, the ar
 compute workstation; codex read only). Claim 8 was refuted as submitted and is fixed above. Two conjectures from the
 reviews (the weighted-degree-3 boost term of the special family and the support of the boost-dominant vector in
 V(P1 + P2)) are recorded in the plan with their cheapest test, not run.
+
+## Advisor verdict (last)
+
+The Advisor accepted the fixes and asked, before the hosted round, for: the arc rows through `parallel.ordered_map`
+(the record reproduces byte for byte); N1 replayed in the gated local record (each case's selected indices recorded
+and required equal to the retained ten); the k = m finding replayed (18 of 18 arcs projectively distinct from the
+fixed limit); the eight-variable calibration's Nakayama failure recorded as open, since the boost axis cannot explain
+it there; a rerun of every check and both new gates at the final head; the ledger IDs re-read and main merged; and the
+PR body updated. The merge waits for the owner after the Codex round.
