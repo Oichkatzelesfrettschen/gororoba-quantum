@@ -23,7 +23,22 @@ Columns (tab-separated, first line is the header):
   the row it replaced.
 - updated: the date of the last status change (YYYY-MM-DD).
 
-    $PYTHON docs/evidence/a5-exceptional-fibers/ledger.py [--check] [--summary] [--open]
+The companion table `incidences.tsv` holds one row per tracked incidence Y -> Z (33 rows) and splits its completion
+into five claims, each with a state (done, partial, open, n/a) and the ledger rows that carry it:
+
+- cone: the fiber cone over Q(i) on a retained slice at the retained basepoint.
+- identification: the computed presentation is the geometric fiber; where two slices were computed, the map the change
+  of slice induces is identified with the computed lift (n/a where one slice decides the cone).
+- real_arcs: the two-sided real limit statement at the retained basepoint (every plane of the fiber is the limit of
+  kernels along a real arc, every other plane is excluded).
+- boundary: the fiber and the real limit set hold at every point of the boundary orbit.
+- formal: a proof-assistant certificate of the fiber statement in gororoba-math.
+
+A done cell cites at least one row and only proved or certified rows; a partial cell cites at least one row. A row's
+status never decides a cell: the cell's state is assigned by reading what the row covers, and the check enforces only
+these negatives.
+
+    $PYTHON docs/evidence/a5-exceptional-fibers/ledger.py [--check] [--summary] [--open] [--incidences]
 """
 
 import argparse
@@ -37,6 +52,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 LEDGER = HERE / "ledger.tsv"
+INCIDENCES = HERE / "incidences.tsv"
 COLUMNS = [
     "id",
     "kind",
@@ -68,6 +84,13 @@ OPEN_STATUSES = frozenset({"survives", "open", "stalled", "boundary"})
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 RELOCATED = re.compile(r"gororoba-math:rocq/quantum/[A-Za-z0-9_]+\.v")
 ID = re.compile(r"^A5-\d{3}$")
+CLAIMS = ("cone", "identification", "real_arcs", "boundary", "formal")
+INCIDENCE_COLUMNS = ["incidence", "class", *(c for claim in CLAIMS for c in (claim, f"{claim}_rows")), "scope"]
+INCIDENCE_CLASSES = frozenset({"8-12", "12-16", "8-16"})
+CELL_STATES = ("done", "partial", "open", "n/a")
+# A done cell rests only on rows whose deciding test has run.
+DONE_STATUSES = frozenset({"proved", "certified"})
+INCIDENCE_COUNT = 33
 
 
 def rows() -> list[dict[str, str]]:
@@ -121,6 +144,46 @@ def check(data: list[dict[str, str]]) -> list[str]:
     return problems
 
 
+def incidence_rows() -> list[dict[str, str]]:
+    with INCIDENCES.open(newline="") as fh:
+        reader = csv.DictReader(fh, delimiter="\t")
+        if reader.fieldnames != INCIDENCE_COLUMNS:
+            raise SystemExit(f"header {reader.fieldnames} differs from {INCIDENCE_COLUMNS}")
+        return list(reader)
+
+
+def check_incidences(table: list[dict[str, str]], data: list[dict[str, str]]) -> list[str]:
+    """Problems of the incidence table against the ledger: count, names, states and the rows each cell cites."""
+    problems: list[str] = []
+    status = {r["id"]: r["status"] for r in data}
+    names = [r["incidence"] for r in table]
+    if len(table) != INCIDENCE_COUNT:
+        problems.append(f"incidences: {len(table)} rows, expected {INCIDENCE_COUNT}")
+    for dup in sorted(k for k, v in Counter(names).items() if v > 1):
+        problems.append(f"{dup}: incidence listed more than once")
+    for r in table:
+        name = r["incidence"]
+        if r["class"] not in INCIDENCE_CLASSES:
+            problems.append(f"{name}: class {r['class']!r}")
+        for claim in CLAIMS:
+            state = r[claim]
+            cited = r[f"{claim}_rows"].split()
+            if state not in CELL_STATES:
+                problems.append(f"{name}: {claim} state {state!r}")
+            for rid in cited:
+                if rid not in status:
+                    problems.append(f"{name}: {claim} cites unknown row {rid}")
+                elif state == "done" and status[rid] not in DONE_STATUSES:
+                    problems.append(f"{name}: {claim} is done but cites {rid}, whose status is {status[rid]}")
+            if state in ("done", "partial") and not cited:
+                problems.append(f"{name}: {claim} is {state} and cites no row")
+    return problems
+
+
+def incidence_counts(table: list[dict[str, str]]) -> dict[str, Counter[str]]:
+    return {claim: Counter(r[claim] for r in table) for claim in CLAIMS}
+
+
 def uncited_directories(data: list[dict[str, str]], directories: list[str]) -> list[str]:
     """The directories, as repository-relative paths, under which no row cites an evidence path."""
     cited = [x.strip() for r in data for x in r["evidence"].split(";") if x.strip()]
@@ -152,6 +215,7 @@ def main() -> int:
         help="validate the ledger and require a citing row for every a5-* evidence directory; exit 1 on any problem",
     )
     ap.add_argument("--summary", action="store_true", help="counts by status and kind")
+    ap.add_argument("--incidences", action="store_true", help="counts of incidences.tsv by claim and state")
     ap.add_argument(
         "--open",
         action="store_true",
@@ -160,16 +224,23 @@ def main() -> int:
     a = ap.parse_args()
     data = rows()
     problems = check(data)
+    if a.check or a.incidences:
+        problems += check_incidences(incidence_rows(), data)
     if a.check:
         uncited = uncited_directories(data, a5_directories())
         problems += [f"{d}: no ledger row cites this evidence directory" for d in uncited]
     for line in problems:
         print(line)
-    if a.summary or not (a.check or a.open):
+    if a.summary or not (a.check or a.open or a.incidences):
         print("rows", len(data))
         for status, n in sorted(Counter(r["status"] for r in data).items()):
             print(f"  {status:<10} {n:>4}  {STATUSES[status] if status in STATUSES else ''}")
         print("by kind", dict(sorted(Counter(r["kind"] for r in data).items())))
+    if a.incidences:
+        counts = incidence_counts(incidence_rows())
+        print("incidences", INCIDENCE_COUNT, "| " + " | ".join(CELL_STATES))
+        for claim in CLAIMS:
+            print(f"  {claim:<15}" + "".join(f" {counts[claim][s]:>8}" for s in CELL_STATES))
     if a.open:
         for r in data:
             if r["status"] in OPEN_STATUSES:

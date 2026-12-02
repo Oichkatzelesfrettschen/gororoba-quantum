@@ -130,3 +130,27 @@ def test_open_lists_rows_with_an_outstanding_falsifier_and_no_decided_row(
         raise AssertionError(listed)
     if {"proved", "refuted", "certified", "rejected", "superseded"} & listed:
         raise AssertionError(listed)
+
+
+def test_the_incidence_table_passes_and_a_done_cell_on_an_open_row_is_reported() -> None:
+    mod = load()
+    data = mod.rows()
+    table = mod.incidence_rows()
+    problems = mod.check_incidences(table, data)
+    if problems:
+        raise AssertionError(problems)
+    survives = next(r["id"] for r in data if r["status"] == "survives")
+    bad = dict(table[0], real_arcs="done", real_arcs_rows=survives)
+    problems = mod.check_incidences([bad, *table[1:]], data)
+    if not any(f"cites {survives}, whose status is survives" in p for p in problems):
+        raise AssertionError(problems)
+    unknown = dict(table[0], cone_rows="A5-999")
+    problems = mod.check_incidences([unknown, *table[1:]], data)
+    if not any("unknown row A5-999" in p for p in problems):
+        raise AssertionError(problems)
+    empty = dict(table[0], boundary="partial", boundary_rows="")
+    problems = mod.check_incidences([empty, *table[1:]], data)
+    if not any("partial and cites no row" in p for p in problems):
+        raise AssertionError(problems)
+    if not any("32 rows" in p for p in mod.check_incidences(table[1:], data)):
+        raise AssertionError("a table missing an incidence passes")
