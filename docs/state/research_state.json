@@ -17800,15 +17800,9 @@
         {
           "path": "docs/evidence/pathion-kernel-map/orientation-bit-merged-kingston/analysis_floors_merged_compiled.json",
           "sha256": "22d6087b467ebed5a9c84da6b170c7444065978996cde3a7e463d467331625ba"
-        },
-        {
-          "path": "docs/evidence/pathion-kernel-map/orientation-bit-merged-kingston/readout_errors.json",
-          "sha256": "c652c5a2468328060c4b24d68dbc7deb9309913f011afe7411ad0c4a0c46d352"
         }
       ],
-      "gates": {
-        "core-a5-242-readout-qubits": "replay"
-      },
+      "gates": {},
       "acquisitions": [
         "ibm-kingston-a5-242-orientation-merged"
       ],
@@ -17822,7 +17816,7 @@
       "domain": "hardware",
       "evidence_class": "exploratory reanalysis",
       "status": "exploratory",
-      "statement": "Frozen idle-phase (M1) and CZ-phase (M2) fits scored on the XX-decoupled arm's own compile agree with visibility alone (M1) and contradict a static CZ phase (M2) on the e1 + e26 units once visibility is matched; and a static idle phase within 100 kHz reaches both signs of G16 on every unit of the 2026-11-06 ibm_fez compile, so the sign of G16 does not discriminate the algebra from a coherent idle error.",
+      "statement": "Frozen idle-phase (M1) and CZ-phase (M2) fits scored on the XX-decoupled arm's own compile agree with visibility alone (M1) and contradict a static CZ phase (M2) on the e1 + e26 units once visibility is matched; and on the 2026-11-06 ibm_fez compile one static idle phase of 5 kHz gives G16 of -0.110 and -0.077 at nullity 4 with +0.088 and +0.039 at nullity 12 in every region, so the nullity-dependent sign of G16 does not discriminate the algebra from a coherent idle error.",
       "boundary": "Post hoc: the models were built knowing the XX arm's reading, the matched visibility is a one-parameter refit, and the ibm_fez scan is a forward grid, not a fit. It favors a predictor only and isolates no idle phase and no causal effect of the decoupling.",
       "documents": [
         "docs/evidence/pathion-kernel-map/bit4-idle-phase/README.md",
@@ -17844,7 +17838,7 @@
         },
         {
           "path": "docs/evidence/pathion-kernel-map/bit4-idle-phase/fez_scan.json",
-          "sha256": "e4a843c519212b2953140b83c57a5526229922f3e014e984274d0b24da3ff577"
+          "sha256": "82b22517354ed48c3f761e9b360b5a1dc443cdcf2cdbca0eb3abd0666bdd719a"
         }
       ],
       "gates": {

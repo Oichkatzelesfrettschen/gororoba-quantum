@@ -460,11 +460,18 @@ extremes.
 | e1pe18 | 12 | 0.1035 | -1.340235 to 1.344977 | 45 of 156 |
 | e1pe24 | 12 | 0.0810 | -1.767334 to 1.906095 | 63 of 156 |
 
+Joint test (prediction P3, added before it ran): the four units share one set of six physical qubits per region, so one
+parameter point, set per physical wire and coupler and mapped into each unit's wire order, drives all four. On a joint
+grid of 372 points per region (each parameter alone at ±5 to ±100 kHz, wire pairs at ±20, ±50 and ±100 kHz corners,
+all wires together), 76 points give G16 below -0.02 on both nullity-4 units and above +0.02 on both nullity-12 units,
+in every region. The smallest needs one parameter at 5 kHz, where G16 reads -0.110 (e1 + e26), -0.077 (e2 + e27), +0.088
+(e1 + e18) and +0.039 (e1 + e24), against the hardware means -0.156, -0.118, +0.104 and +0.081.
+
 Reading:
-- **P1 and P2 hold.** Conjecture C1 survives: within ±100 kHz, a static idle phase reaches both signs of G16 on every scanned unit, at both nullities, in every region.
-- **The parent case's "no noise model predicts the positive nullity-12 gap" holds for incoherent models only.** A coherent idle phase reproduces either sign.
-- **The sign of G16 is therefore not diagnostic** of the algebra against a coherent idle error.
-- **The scan does not fit and identifies no mechanism.** A5-242 stays unresolved.
+- **P1, P2 and P3 hold.** Conjecture C1 survives jointly: one static idle phase of a few kHz reproduces the whole A5-242 sign pattern, negative at nullity 4 and positive at nullity 12, with magnitudes of the observed size.
+- **The parent case's "no noise model predicts the positive nullity-12 gap" holds for incoherent models only.**
+- **The nullity-dependent sign of G16 does not discriminate the algebra from a coherent idle error** on this compile: a single few-kHz detuning or ZZ phase produces it.
+- **The scan is a forward grid at unit visibility, not a fit.** It identifies no mechanism, and A5-242 stays unresolved.
 
 ## Briefs
 

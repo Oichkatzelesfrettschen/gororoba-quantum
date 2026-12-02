@@ -347,8 +347,9 @@ compares). Means over the five regions; the retained gaps are -0.155 and +0.103 
 
 Relaxation alone reaches the retained sign at nullity 4 at 28 percent of the size (-0.044 against -0.155; all three
 together 21 percent) and does not reach the retained sign at nullity 12 (-0.0003 against +0.103); no model of this table (all incoherent)
-predicts a positive gap at either nullity. A coherent idle phase does: a static detuning or ZZ within 100 kHz reaches
-both signs of G16 on every unit of the retained ibm_fez compile (`bit4-idle-phase/fez_scan.json`, 2026-12-02). The models also predict a C of +0.004 to +0.047: a floor from the two circuits that stays
+predicts a positive gap at either nullity. A coherent idle phase does: one static detuning or ZZ phase of 5 kHz on the retained ibm_fez compile gives
+G16 of -0.110 and -0.077 at nullity 4 and +0.088 and +0.039 at nullity 12 together, in every region
+(`bit4-idle-phase/fez_scan.json`, 2026-12-02). The models also predict a C of +0.004 to +0.047: a floor from the two circuits that stays
 below the minimum detectable effect (0.07 to 0.10) and equals 0.3 to 2.0 standard errors of C over 15 regions (0.0835
 and 0.0818 per replica), which is why C is tested against its floor band and why the swap unit, which reads the same
 floor (G16 ctrl - G16 swap within 0.01), does not remove it. Intervals of the snapshot table reflect tile scatter of the

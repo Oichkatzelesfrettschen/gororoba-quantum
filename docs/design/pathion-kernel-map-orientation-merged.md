@@ -147,6 +147,9 @@ and sends nothing. The owner approved the case, and it ran on 2026-11-28 (Findin
 
 ## Open decisions
 
+None since 2026-12-02: A5-242 closed at unresolved (findings ledger row A5-242, status boundary; owner close-out of
+QPU-80). Earlier text, kept for the record of 2026-11-28:
+
 - Owner approval of the written case (backend, 16,384 shots, expected 11.2 to 12.7 s of quantum time) before the
   command above runs. No other decision was open on 2026-11-28: the pin resolved the swap's routing ratio, though not its readout site (Findings, "Exploratory"; "Readout site of the swap member"), and the source manifest now
   lists the merged module.
