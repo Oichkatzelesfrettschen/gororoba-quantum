@@ -1,4 +1,4 @@
-"""Frozen M0 to M3 of bit4_idle_phase.py scored on the XX arm's own ibm_kingston compile, beside the cross-compile score.
+"""Frozen M0 to M3 of bit4_idle_phase.py on the XX arm's own ibm_kingston compile, beside the cross-compile score.
 
 bit4_idle_phase.py fitted the models on the baseline compile (results/live/2026-11-30T013833.990255Z) and scored the
 XX arm by padding XX onto that compile. The XX arm ran on its own compile (results/live/2026-11-30T014017.250890Z):
