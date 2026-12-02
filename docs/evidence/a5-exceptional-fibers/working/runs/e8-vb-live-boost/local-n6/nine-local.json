@@ -1,0 +1,34 @@
+{
+ "boost": {
+  "beta0_matches_retained": "1",
+  "done": true,
+  "errors": 23,
+  "k_generators": "26 dim 4 mult 4",
+  "kbasis_equals_retained": false,
+  "nakayama_mN_in_Q_plus_mN1": "0",
+  "relations": "26",
+  "selected_count": "10"
+ },
+ "fixed": {
+  "done": true,
+  "errors": 23,
+  "k_generators": "26 dim 4 mult 4",
+  "kbasis_equals_retained": false,
+  "nakayama_mN_in_Q_plus_mN1": "0",
+  "relations": "26",
+  "schur_matches_retained": "1",
+  "selected_count": "10"
+ },
+ "g2": {
+  "beta0_matches_retained": "1",
+  "done": true,
+  "errors": 23,
+  "k_generators": "26 dim 4 mult 4",
+  "kbasis_equals_retained": false,
+  "nakayama_mN_in_Q_plus_mN1": "0",
+  "relations": "26",
+  "selected_count": "10"
+ },
+ "order": 6,
+ "schema": "a5-e8-vb-nine-coordinate-local-v1"
+}

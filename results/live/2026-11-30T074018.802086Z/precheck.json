@@ -1,0 +1,252 @@
+{
+ "baseline": {
+  "dd_pulses": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "delay_total": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "isa_cz_partner_order_equals_baseline": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "item_kinds": {
+   "CircuitItem": 11
+  },
+  "policy": {
+   "dd": null,
+   "twirl": false
+  },
+  "run": "results/live/2026-11-30T074018.802086Z",
+  "template_parameters": 0
+ },
+ "dd": {
+  "dd_pulses": [
+   1401,
+   175,
+   1401,
+   1578,
+   1578,
+   1578,
+   1578,
+   1240,
+   1240,
+   1578,
+   1578
+  ],
+  "delay_total": [
+   109420.0,
+   11228.0,
+   109420.0,
+   117930.0,
+   117930.0,
+   117930.0,
+   117930.0,
+   103146.0,
+   103146.0,
+   117930.0,
+   117930.0
+  ],
+  "isa_cz_partner_order_equals_baseline": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "item_kinds": {
+   "CircuitItem": 11
+  },
+  "policy": {
+   "dd": "XX",
+   "twirl": false
+  },
+  "run": "results/live/2026-11-30T074110.044558Z",
+  "template_parameters": 0
+ },
+ "dd-twirl-all": {
+  "dd_pulses": [
+   5792,
+   724,
+   5792,
+   6208,
+   6208,
+   6208,
+   6208,
+   4672,
+   4672,
+   6208,
+   6208
+  ],
+  "delay_total": [
+   46444.0,
+   2804.0,
+   46444.0,
+   47434.0,
+   47434.0,
+   47434.0,
+   47434.0,
+   44090.0,
+   44090.0,
+   47434.0,
+   47434.0
+  ],
+  "isa_cz_partner_order_equals_baseline": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "item_kinds": {
+   "SamplexItem": 11
+  },
+  "policy": {
+   "dd": "XX",
+   "twirl": true
+  },
+  "run": "results/live/2026-11-30T074340.429803Z",
+  "template_parameters": 157248
+ },
+ "dd-twirl-gates": {
+  "dd_pulses": [
+   5792,
+   724,
+   5792,
+   6208,
+   6208,
+   6208,
+   6208,
+   4672,
+   4672,
+   6208,
+   6208
+  ],
+  "delay_total": [
+   46444.0,
+   2804.0,
+   46444.0,
+   47434.0,
+   47434.0,
+   47434.0,
+   47434.0,
+   44090.0,
+   44090.0,
+   47434.0,
+   47434.0
+  ],
+  "isa_cz_partner_order_equals_baseline": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "item_kinds": {
+   "SamplexItem": 11
+  },
+  "policy": {
+   "dd": "XX",
+   "twirl": "gates"
+  },
+  "run": "results/live/2026-11-30T074201.118187Z",
+  "template_parameters": 157248
+ },
+ "dd-twirl-measure": {
+  "dd_pulses": [
+   1401,
+   175,
+   1401,
+   1578,
+   1578,
+   1578,
+   1578,
+   1240,
+   1240,
+   1578,
+   1578
+  ],
+  "delay_total": [
+   109292.0,
+   11212.0,
+   109292.0,
+   117802.0,
+   117802.0,
+   117802.0,
+   117802.0,
+   103018.0,
+   103018.0,
+   117802.0,
+   117802.0
+  ],
+  "isa_cz_partner_order_equals_baseline": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "item_kinds": {
+   "SamplexItem": 11
+  },
+  "policy": {
+   "dd": "XX",
+   "twirl": "measure"
+  },
+  "run": "results/live/2026-11-30T074251.004108Z",
+  "template_parameters": 1458
+ }
+}

@@ -4704,6 +4704,48 @@
       "run": "results/live/2026-11-30T014308.566921Z",
       "family": "pathion complex kernel map, coherent-phase test (A_5, six qubits, ibm_kingston)",
       "question": "On the same placement with XX dynamical decoupling and Pauli twirling, does the shared bin-dependent visibility vanish and the twin estimator read 16 and 12?"
+    },
+    {
+      "id": "ibm-kingston-pathion-complex-kernel-map-twirl-targets-baseline",
+      "provider": "ibm",
+      "run": "results/live/2026-11-30T190654.033086Z",
+      "family": "pathion complex kernel map, twirl-target test (A_5, six qubits, ibm_kingston)",
+      "question": "On one placement under one seed, which twirl target removes the real-twin offset c(e_1 + e_3) of the decoupled complex map: the arm without suppression?"
+    },
+    {
+      "id": "ibm-kingston-pathion-complex-kernel-map-twirl-targets-dd",
+      "provider": "ibm",
+      "run": "results/live/2026-11-30T190902.960695Z",
+      "family": "pathion complex kernel map, twirl-target test (A_5, six qubits, ibm_kingston)",
+      "question": "On one placement under one seed, which twirl target removes the real-twin offset c(e_1 + e_3) of the decoupled complex map: the XX decoupling arm, the reference of rule 3?"
+    },
+    {
+      "id": "ibm-kingston-pathion-complex-kernel-map-twirl-targets-measure",
+      "provider": "ibm",
+      "run": "results/live/2026-11-30T191025.779596Z",
+      "family": "pathion complex kernel map, twirl-target test (A_5, six qubits, ibm_kingston)",
+      "question": "On one placement under one seed, which twirl target removes the real-twin offset c(e_1 + e_3) of the decoupled complex map: measurement-only twirling at the decoupling arm's schedule?"
+    },
+    {
+      "id": "ibm-kingston-pathion-complex-kernel-map-twirl-targets-gates",
+      "provider": "ibm",
+      "run": "results/live/2026-11-30T191214.401663Z",
+      "family": "pathion complex kernel map, twirl-target test (A_5, six qubits, ibm_kingston)",
+      "question": "On one placement under one seed, which twirl target removes the real-twin offset c(e_1 + e_3) of the decoupled complex map: gate-only twirling at the denser schedule?"
+    },
+    {
+      "id": "ibm-kingston-pathion-complex-kernel-map-twirl-targets-all",
+      "provider": "ibm",
+      "run": "results/live/2026-11-30T191420.408613Z",
+      "family": "pathion complex kernel map, twirl-target test (A_5, six qubits, ibm_kingston)",
+      "question": "On one placement under one seed, which twirl target removes the real-twin offset c(e_1 + e_3) of the decoupled complex map: gate and measurement twirling at the denser schedule?"
+    },
+    {
+      "id": "ibm-kingston-pathion-complex-kernel-map-twirl-targets-dd-repeat",
+      "provider": "ibm",
+      "run": "results/live/2026-11-30T191603.857846Z",
+      "family": "pathion complex kernel map, twirl-target test (A_5, six qubits, ibm_kingston)",
+      "question": "On one placement under one seed, which twirl target removes the real-twin offset c(e_1 + e_3) of the decoupled complex map: the repeat of the decoupling arm that bounds drift?"
     }
   ],
   "claims": [
@@ -17675,6 +17717,65 @@
       ],
       "related_claims": [
         "ibm-kingston-pathion-complex-kernel-map-coherent-phase-case"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "ibm-kingston-pathion-complex-kernel-map-twirl-target-case",
+      "statement": "On one ibm_kingston placement (8 replicas, one transpiler seed, one compiled archive for every job), the twirl-target case ran six jobs: no suppression, XX decoupling, decoupling with measurement-only, gate-only and full twirling, and a repeat of the decoupling arm. Every job compiled the same circuits (rule 0), and every job's pre-send plan matched the reference placement. The premise of rules 3 and 4 failed narrowly: in the decoupling arm the real twin reads c(e_1 + e_3) = 0.0182 against a bar of two replica standard errors, 0.0209 (rule 2). The drift between the decoupling arm and its repeat is 0.0017 [-0.0075, 0.0109], so the decoupling arm reproduced within its replica errors. Measurement-only twirling keeps the decoupling arm's pulse schedule exactly (15,101 pulses each), and gate-only and full twirling share a denser one (59,028).",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "boundary": "The case decides nothing about the offset's mechanism, since rule 2 failed. Reported, not decided: measurement-only twirling at the fixed schedule moves c(e_1 + e_3) by -0.0004 [-0.0111, 0.0103] against the decoupling arm; gate-only twirling reads 0.0035 [-0.0030, 0.0101], and its paired changes against the decoupling arm and its repeat, -0.0146 [-0.0420, 0.0127] and -0.0164 [-0.0361, 0.0033], are exploratory and contain 0; gate-only against full twirling differs by -0.0029 [-0.0139, 0.0080]. Rule 1 names a pooled standard error without a formula: by replica scatter the baseline is unresolved on pair B (3.0 standard errors against 4) and rule 5 is undecided; by pooled shots, the reading of the PR 1088 case, every job resolves and rule 5 holds (pair B 10.37 without suppression, 11.63 with decoupling). Gate twirling and the denser decoupling it brings stay confounded. One placement under one calibration window; 68 s billed.",
+      "evidence": [
+        {
+          "path": "results/live/2026-11-30T190654.033086Z/collect.json",
+          "sha256": "05abc12193433e86bb0437e3426c3963a0b51ba6382bc580a538ad80f6d0d3dc"
+        },
+        {
+          "path": "results/live/2026-11-30T190902.960695Z/collect.json",
+          "sha256": "0670ae0f0cadd507aebbb8a86e6aff43ca81a787ef9e2fe00a479ef0ecc84c97"
+        },
+        {
+          "path": "results/live/2026-11-30T191025.779596Z/collect.json",
+          "sha256": "d2c7763ac64b87d7ec5e8020069a9cb1e053eaf2f6c1279be38d4a8e5c96be0b"
+        },
+        {
+          "path": "results/live/2026-11-30T191214.401663Z/collect.json",
+          "sha256": "9d284d9cf113ad9df92612c8d5227c705ac01242f3d0c3ac1235d8fb07267e5a"
+        },
+        {
+          "path": "results/live/2026-11-30T191420.408613Z/collect.json",
+          "sha256": "5d7e74b505b9515d1c5279258ddc50be69101d8a3a2044e2086285ec1956efd4"
+        },
+        {
+          "path": "results/live/2026-11-30T191603.857846Z/collect.json",
+          "sha256": "e81de42b98f33441396792357ac7e86a66dc45665cc3035a6a0d2cc3ccfc3260"
+        },
+        {
+          "path": "results/live/2026-11-30T074018.802086Z/readout.json",
+          "sha256": "83ee7da5f3372f0a6c1f8e5e55c77ae87e825530e7033f1b5a5e0ac66b37ace6"
+        }
+      ],
+      "documents": [
+        "results/live/2026-11-30T074018.802086Z/CASE.md",
+        "docs/evidence/a5-complex-kernel-map/README.md"
+      ],
+      "gates": {},
+      "acquisitions": [
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-baseline",
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-dd",
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-measure",
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-gates",
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-all",
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-dd-repeat"
+      ],
+      "related_claims": [
+        "ibm-kingston-pathion-complex-kernel-map-coherent-phase-case",
+        "ibm-kingston-pathion-complex-kernel-map-arm-readings"
       ],
       "assumptions": [],
       "depends_on": [],

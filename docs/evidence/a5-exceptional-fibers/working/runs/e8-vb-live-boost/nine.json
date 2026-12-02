@@ -1,0 +1,46 @@
+{
+ "boost": {
+  "beta0_matches_retained": "1",
+  "done": false,
+  "kbasis_equals_retained": false,
+  "selected": [
+   "7",
+   "8",
+   "10",
+   "11",
+   "12",
+   "14",
+   "15",
+   "17",
+   "18",
+   "21"
+  ],
+  "selected_count": "10",
+  "stages": [
+   "std_Q_start generators 512 141"
+  ]
+ },
+ "g2": {
+  "beta0_matches_retained": "1",
+  "done": false,
+  "kbasis_equals_retained": false,
+  "selected": [
+   "7",
+   "8",
+   "10",
+   "11",
+   "12",
+   "14",
+   "15",
+   "17",
+   "18",
+   "21"
+  ],
+  "selected_count": "10",
+  "stages": [
+   "std_Q_start generators 512 266"
+  ]
+ },
+ "prime": 32029,
+ "schema": "a5-e8-vb-nine-coordinate-v1"
+}

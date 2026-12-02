@@ -1,0 +1,185 @@
+{
+  "files": {
+    "samplexes": {
+      "file": "submitted-samplex.json.gz",
+      "sha256": "72bf0b5628edf6aec13f250d2d78976e2ef20686e6ab737e57ea10015e0f9fa4"
+    },
+    "templates": {
+      "file": "submitted-isa.qpy",
+      "sha256": "f00e69e5b4f5dd48d269d5780d702223583e7b2295e5bf3a02e955c824952c92"
+    }
+  },
+  "jobs": [
+    {
+      "items": [
+        {
+          "kind": "SamplexItem",
+          "parameters": 15360,
+          "pub": "ibm_kingston_static_pub_01",
+          "rebuild_checks": {
+            "circuit": true,
+            "kind": true,
+            "samplex": true,
+            "samplex_arguments": true,
+            "shape": true
+          },
+          "template": "circuit-25181",
+          "template_qpy_sha256": "a25c6b4559d9f4523f9e4b2ac531a1d074fdec58105ed9b75df93ea0efd8d57c"
+        },
+        {
+          "kind": "SamplexItem",
+          "parameters": 1920,
+          "pub": "ibm_kingston_static_pub_02",
+          "rebuild_checks": {
+            "circuit": true,
+            "kind": true,
+            "samplex": true,
+            "samplex_arguments": true,
+            "shape": true
+          },
+          "template": "circuit-25903",
+          "template_qpy_sha256": "34f551e9a9a4fcd0feba278247bae8e16ceaa666415200e798e850e3c7dd9846"
+        },
+        {
+          "kind": "SamplexItem",
+          "parameters": 15360,
+          "pub": "ibm_kingston_static_pub_03",
+          "rebuild_checks": {
+            "circuit": true,
+            "kind": true,
+            "samplex": true,
+            "samplex_arguments": true,
+            "shape": true
+          },
+          "template": "circuit-26667",
+          "template_qpy_sha256": "74265f5a14a7ef596eaf021d382f3ae7d33c6cf7f4a8e18b5c3e8ad1b7ad03a7"
+        },
+        {
+          "kind": "SamplexItem",
+          "parameters": 16920,
+          "pub": "ibm_kingston_static_pub_04",
+          "rebuild_checks": {
+            "circuit": true,
+            "kind": true,
+            "samplex": true,
+            "samplex_arguments": true,
+            "shape": true
+          },
+          "template": "circuit-27491",
+          "template_qpy_sha256": "eb125ae8251528cd5ff32879f4e50ce880872b673ac5f4c68bdc176d1c99df49"
+        },
+        {
+          "kind": "SamplexItem",
+          "parameters": 16920,
+          "pub": "ibm_kingston_static_pub_05",
+          "rebuild_checks": {
+            "circuit": true,
+            "kind": true,
+            "samplex": true,
+            "samplex_arguments": true,
+            "shape": true
+          },
+          "template": "circuit-28315",
+          "template_qpy_sha256": "61cc31ae56b430566de9cf1b9e8e8a6a0849b8b73f7d9f5270b5286d04b705d8"
+        },
+        {
+          "kind": "SamplexItem",
+          "parameters": 16920,
+          "pub": "ibm_kingston_static_pub_06",
+          "rebuild_checks": {
+            "circuit": true,
+            "kind": true,
+            "samplex": true,
+            "samplex_arguments": true,
+            "shape": true
+          },
+          "template": "circuit-29139",
+          "template_qpy_sha256": "dcfbe482ae7a80a1b46b1e68ba4d4102f7cef8336aeb1ecdcacb89c3bfebcad4"
+        },
+        {
+          "kind": "SamplexItem",
+          "parameters": 16920,
+          "pub": "ibm_kingston_static_pub_07",
+          "rebuild_checks": {
+            "circuit": true,
+            "kind": true,
+            "samplex": true,
+            "samplex_arguments": true,
+            "shape": true
+          },
+          "template": "circuit-29963",
+          "template_qpy_sha256": "1996db8d895c2b63dfb5c2af16cb2a9f5914ae49e4877ae28b3d161c2aa24aba"
+        },
+        {
+          "kind": "SamplexItem",
+          "parameters": 13176,
+          "pub": "ibm_kingston_static_pub_08",
+          "rebuild_checks": {
+            "circuit": true,
+            "kind": true,
+            "samplex": true,
+            "samplex_arguments": true,
+            "shape": true
+          },
+          "template": "circuit-30631",
+          "template_qpy_sha256": "ede3b2076577df8683229bb8c3e6b271c72f0535d98e15bee7dcd7f671e699ed"
+        },
+        {
+          "kind": "SamplexItem",
+          "parameters": 13176,
+          "pub": "ibm_kingston_static_pub_09",
+          "rebuild_checks": {
+            "circuit": true,
+            "kind": true,
+            "samplex": true,
+            "samplex_arguments": true,
+            "shape": true
+          },
+          "template": "circuit-31299",
+          "template_qpy_sha256": "2d18f04827f1be75cd62a12b72d15187ff3ef6abde0f572a83c7dc03a3a0f0a2"
+        },
+        {
+          "kind": "SamplexItem",
+          "parameters": 16920,
+          "pub": "ibm_kingston_static_pub_10",
+          "rebuild_checks": {
+            "circuit": true,
+            "kind": true,
+            "samplex": true,
+            "samplex_arguments": true,
+            "shape": true
+          },
+          "template": "circuit-32123",
+          "template_qpy_sha256": "0dfbfb73b86cef430a73df19153f5c565ea8c3ea1d66d1b72a5488e6cb2ba53e"
+        },
+        {
+          "kind": "SamplexItem",
+          "parameters": 16920,
+          "pub": "ibm_kingston_static_pub_11",
+          "rebuild_checks": {
+            "circuit": true,
+            "kind": true,
+            "samplex": true,
+            "samplex_arguments": true,
+            "shape": true
+          },
+          "template": "circuit-32947",
+          "template_qpy_sha256": "a83d1640d6ba878a4c468cdd2236e343514f05f5d82f7ab85c18b364edfe788c"
+        }
+      ],
+      "job_id": "dc6slmanj2vs73dnb57g",
+      "shots": 512
+    }
+  ],
+  "method": "live_run.configure_sampler(backend, 'static', twirl, dd, [], shots) then qiskit_ibm_runtime.executor_sampler.prepare.prepare(isa circuits in PUB order, sampler.options, None, add_tags=False, backend=backend); each item compared with job.inputs['quantum_program'].items",
+  "policy": {
+    "dd": "XX",
+    "twirl": "gates"
+  },
+  "runtime_versions": {
+    "qiskit": "2.6.2",
+    "qiskit-ibm-runtime": "0.51.0",
+    "samplomatic": "0.21.0"
+  },
+  "schema": "submitted-program-v1"
+}

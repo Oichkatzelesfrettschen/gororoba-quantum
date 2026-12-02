@@ -65,6 +65,7 @@ lint)
 	checked_files="$checked_files docs/archive/reviews/a5-242-redesign/g16_dd_reading.py"
 	checked_files="$checked_files docs/evidence/pathion-kernel-map/orientation-bit-merged-kingston/readout_qubits.py"
 	checked_files="$checked_files docs/evidence/pathion-kernel-map/bit4-idle-phase/bit4_idle_phase.py"
+	checked_files="$checked_files docs/evidence/pathion-kernel-map/bit4-idle-phase/bit4_xx_isa.py"
 	checked_files="$checked_files docs/archive/reviews/a5-successor-routing/rzz-witness/rzz_witness_compare.py"
 	checked_files="$checked_files docs/evidence/a5-kernel-bundles-residuals/centralizer_components.py"
 	checked_files="$checked_files docs/evidence/a5-kernel-bundles-residuals/nullity4_gauss_image.py"
@@ -103,7 +104,7 @@ lint)
 	checked_files="$checked_files docs/evidence/qi-tuna17-interleaved-rounds/q12_batches.py"
 	checked_files="$checked_files docs/evidence/qi-tuna17-interleaved-rounds/hypothesis_tests.py"
 	checked_files="$checked_files docs/evidence/iqm-garnet-billing-v3/billing_v3.py docs/evidence/iqm-billing-v4/billing_v4.py"
-	checked_files="$checked_files docs/evidence/a5-exceptional-fibers/working/runs/iso-induced-slice-map/iso_induced_slice_map.py docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/check_column.py docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/independence.py docs/evidence/a5-exceptional-fibers/structure/grading_characters.py docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-boost-family-p32029/boost_chart_probe.py"
+	checked_files="$checked_files docs/evidence/a5-exceptional-fibers/working/runs/iso-induced-slice-map/iso_induced_slice_map.py docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/check_column.py docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/independence.py docs/evidence/a5-exceptional-fibers/structure/grading_characters.py docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-boost-family-p32029/boost_chart_probe.py docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/live_boost_arcs.py docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/nine_coordinate.py"
 	# shellcheck disable=SC2086
 	"$PYTHON" ci/pinned_tool.py ruff check $code_dirs $checked_files
 	# shellcheck disable=SC2086
@@ -119,6 +120,7 @@ types)
 	typed_files="$typed_files ../docs/archive/reviews/a5-242-redesign/g16_dd_reading.py"
 	typed_files="$typed_files ../docs/evidence/pathion-kernel-map/orientation-bit-merged-kingston/readout_qubits.py"
 	typed_files="$typed_files ../docs/evidence/pathion-kernel-map/bit4-idle-phase/bit4_idle_phase.py"
+	typed_files="$typed_files ../docs/evidence/pathion-kernel-map/bit4-idle-phase/bit4_xx_isa.py"
 	typed_files="$typed_files ../docs/archive/reviews/a5-successor-routing/rzz-witness/rzz_witness_compare.py"
 	typed_files="$typed_files ../docs/evidence/a5-kernel-bundles-residuals/centralizer_components.py"
 	typed_files="$typed_files ../docs/evidence/a5-kernel-bundles-residuals/nullity4_gauss_image.py"
@@ -157,7 +159,7 @@ types)
 	typed_files="$typed_files ../docs/evidence/qi-tuna17-interleaved-rounds/q12_batches.py"
 	typed_files="$typed_files ../docs/evidence/qi-tuna17-interleaved-rounds/hypothesis_tests.py"
 	typed_files="$typed_files ../docs/evidence/iqm-garnet-billing-v3/billing_v3.py ../docs/evidence/iqm-billing-v4/billing_v4.py"
-	typed_files="$typed_files ../docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/check_column.py ../docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/independence.py ../docs/evidence/a5-exceptional-fibers/structure/grading_characters.py ../docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-boost-family-p32029/boost_chart_probe.py"
+	typed_files="$typed_files ../docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/check_column.py ../docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/independence.py ../docs/evidence/a5-exceptional-fibers/structure/grading_characters.py ../docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-boost-family-p32029/boost_chart_probe.py ../docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/live_boost_arcs.py ../docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/nine_coordinate.py"
 	cd gororoba_quantum
 	# shellcheck disable=SC2086
 	"$PYTHON" ../ci/pinned_tool.py mypy . ../scripts ../ci ../tests ../kaggle_kernel $typed_files
