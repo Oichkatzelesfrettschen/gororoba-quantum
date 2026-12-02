@@ -1,7 +1,8 @@
 # A_5 exceptional fibers: goal, status by layer and open theorems
 
-This page states what the A_5 fiber program is for, where each layer stands on 2026-11-23 by the claim ledger
-([`ledger.tsv`](../../evidence/a5-exceptional-fibers/ledger.tsv), 585 rows), which theorems remain between the
+This page states what the A_5 fiber program is for, where each layer stood on 2026-11-23 by the claim ledger
+([`ledger.tsv`](../../evidence/a5-exceptional-fibers/ledger.tsv), then 585 rows; 710 on 2026-12-01), where each incidence stands
+claim by claim on 2026-11-30, which theorems remain between the
 record and the registry claim, and what the next computations and formal proofs are. The measurements and methods
 live in [a5-exceptional-fiber-findings.md](a5-exceptional-fiber-findings.md) and in the evidence directories; this
 page counts and orders them. It replaces the status of 2026-11-11 (313 rows), whose open items the rows named below
@@ -25,6 +26,12 @@ X+, X-, Iso, W8 and E8-bar into N+ and N-). The program answers in four layers:
 4. **The attaching datum.** The limiting kernel planes as a set of real points: every limit realized by a real arc
    and every other plane excluded, at every point of each boundary orbit, and compatibly along chains Y -> Z -> Z'.
 
+The atlas classifies annihilator geometry and does not identify the multiplication. For every real t != 0 the scalar
+mutation B_t has the real zero-product pairs and the left and right kernels of A_5 (A5-684), while B_s and B_t are
+isomorphic exactly when s^2 = t^2 (A5-687): B_1 and B_2 have equal real kernel graphs and are not isomorphic, and the
+trace 2 + 30 t^2 of a pure unit's Gram operator reads 32 and 122 (A5-688). Identifying the product needs data the
+kernel graph discards, such as the calibrated Gram form within a stated twist family (A5-729).
+
 ## Status by layer (2026-11-23)
 
 Ledger totals: 218 proved, 119 certified, 117 survives, 62 refuted, 37 superseded, 11 open, 10 stalled, 7 rejected, 4 boundary.
@@ -39,24 +46,50 @@ Reproduce with `"$PYTHON" docs/evidence/a5-exceptional-fibers/ledger.py --summar
 | Kernel bundles and gluing | nullity-8 ordinary classes computed (A5-396, survives); composed limits lie in linear sections (A5-420) | as listed | nullity-4 classification (A5-389, open); the flat-family clause of A5-420; the global attaching maps |
 | Machine-checked | the algebra (signs, nullity doubling, two-term nullity, the G_2 derivation span) and the eight W8 arc-matrix ranks (gororoba-math `rocq/quantum/A5W8ArcMatrixRanks.v`) | A5-453, A5-500, A5-448 | no fiber-cone, Rees or Hilbert-function statement is formalized |
 
-## Completion by incidence
+## Completion by claim (2026-11-30)
 
-D done, P partial, O open; the cell names the deciding row. Sign-conjugate incidences share a row.
+[`incidences.tsv`](../../evidence/a5-exceptional-fibers/incidences.tsv) is the one home of per-incidence completion:
+one row for each of the 33 incidences, five claims per row, each claim with its state and the ledger rows that carry
+it, and a scope note. `"$PYTHON" docs/evidence/a5-exceptional-fibers/ledger.py --incidences` prints the counts and
+`--check` rejects a done cell that cites a row whose status is not proved or certified. A cell's state is assigned by
+reading what its rows cover, so a proved row about a computed lift does not make the identification done.
 
-| Incidence | Layers 1 and 2 | Layer 3 | Layer 4 |
-|---|---|---|---|
-| E8-bar, Iso, W8, X+- -> B9; X+ -> V^a+, X- -> V^a- (7) | D A5-402 | D A5-402 | D A5-411, A5-415 |
-| E8-bar -> V (1) | D A5-402 | D A5-402 | P A5-411; boost open (A5-414) |
-| X+-, Iso, W8 -> VB (4) | D A5-405 | D A5-405 | P A5-411; boost sampled (A5-419) and argued for every value (A5-603) |
-| E8-bar -> V^a+- (2) | D A5-405 | D A5-405, A5-413 | D A5-411, A5-415 |
-| E8-bar -> VB (1) | D A5-005 | D A5-597 at the retained basepoint; boost sampled modulo 32029 (A5-428) | O A5-250 |
-| B9, V, VB -> N+-; V^a+ -> N+, V^a- -> N- (8) | D A5-408 | D A5-408 | D A5-412, A5-415 |
-| X opposite sign -> N+- (2) | D A5-001 | D A5-270 | D A5-417 |
-| X same sign -> N+- (2) | D A5-304 (X+ -> N+ at 32009 without a retained K2 file) | D A5-305 | D A5-417 |
-| Iso -> N+- (2) | D A5-067 at N-, N+ by the sign isomorphism A5-013 | D on the weight slice, A5-446, A5-475; induced slice map over Q(i), A5-727 | P A5-418 |
-| W8 -> N+- (2) | D A5-066 at N-, N+ by A5-013 | D on the weight slice, A5-448, A5-475; induced slice map over Q(i), A5-724 | P A5-418 |
-| E8-bar -> N+- (2) | D A5-559, A5-587 | D on the weight slice, A5-457; induced slice map over Q(i), A5-598 | P A5-418 |
-| Nullity-4 kernel bundles | not a fiber-cone question | | O A5-389 |
+| Claim | What it asserts | Done | Partial | Open | n/a |
+|---|---|---|---|---|---|
+| cone | the fiber cone over Q(i) on a retained slice at the retained basepoint | 33 | 0 | 0 | 0 |
+| identification | the computed presentation is the geometric fiber; where two slices were computed, the computed lift is the map the change of slice induces | 0 | 8 | 0 | 25 |
+| real_arcs | the two-sided real limit statement at the retained basepoint: every fiber plane is a limit of real kernels along a real arc, every other plane is excluded | 26 | 0 | 7 | 0 |
+| boundary | the fiber and the real limit set at every point of the boundary orbit | 21 | 11 | 1 | 0 |
+| formal | a proof-assistant certificate of the fiber statement | 0 | 0 | 33 | 0 |
+
+Scope of the counts, after the reviews of 2026-11-30:
+
+- "33 of 33" counts characteristic-0 fiber cones on retained slices among the incidences of nullity 8, 12 and 16. It
+  does not count the nullity-4 kernel bundles (A5-389), whole-boundary coverage, or attaching maps.
+- An equivalence of ideals does not identify the geometric map: two presentations can define isomorphic fibers while
+  the computed matrix is not the map the change of slice induces. The eight two-slice cells (same-sign X, Iso, W8 and
+  E8-bar into N+ and N-) are partial for that reason. Iso -> N- carries exact lift, spanning and independence identities
+  (A5-731, A5-733); the N+ cells reach N- through the inner grading character chi_8 (A5-732, A5-734), not the doubling
+  involution of A5-013.
+- "26 of 33" counts the two-sided real statement on the retained slice germ at the retained basepoint. The seven open
+  cells are E8-bar -> VB (A5-250) and Iso, W8 and E8-bar into N+ and N- (A5-418, survives). A complex fiber does not by
+  itself say which real kernel planes are limits of real arcs: x^2 + y^2 = 0 and x^2 - y^2 = 0 have equal Hilbert
+  functions over C, while their real points are the origin and two lines.
+- Boundary coverage is done at the 21 incidences where A5-415 applies and the real statement holds at the basepoint:
+  A5-415 carries the limits along every approach and the fiber to every point of the boundary orbit, which its G_2(C) x
+  C^* orbit fills, and the complex coordinates parametrize the real doubly pure space (A5-411). It is partial at Iso, W8
+  and E8-bar into N+ and N-, whose real statement is open; at the four VB incidences of W8, Iso, X+ and X-, which rest
+  on boost stability (A5-602, proved), fiber-cone constancy (A5-603, survives) and three sampled boost values (A5-419,
+  survives); and at E8-bar -> VB, which rests on twelve sampled boost values (A5-600). E8-bar -> V is open.
+- Compatibility of the choices along a chain 8 -> 12 -> 16 is a separate claim (A5-420, flat-family clause open), and
+  pairwise real-limit results do not imply it.
+
+Reported on 2026-11-30 and not located by a search of the ledger, the four slice-map run READMEs and `docs/`, so no
+cell rests on them: an argument that W8 -> N- and Iso -> N- hold
+as two-sided real limits at the retained basepoint (curve selection on the kernel graph, exclusion by the transverse
+chart, two W8 arc controls with first nonzero orders 2 and 4 over the 3,003 ten-Pfaffians) and transfer to N+ by a
+real sign automorphism; an ordinary geometric comparison for the W8 and Iso slice maps; and, for same-sign X, two
+minors absent from the raw weight-slice ideal that lie in its radical.
 
 ## What separates the record from the registry claim
 
