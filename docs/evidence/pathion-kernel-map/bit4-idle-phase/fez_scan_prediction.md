@@ -21,6 +21,17 @@ no random draw. Hardware G16 per replica comes from the run's `collect.json`.
   phase can produce the sign the incoherent models could not (conjecture C1 holds).
 - P2. On the nullity-4 units, the same grid reaches negative G16 below -0.02 in at least 3 of 5 regions.
 
+Addendum written 2026-12-02 after the per-unit scan and before the joint scan (Advisor review of PR 1139): the A5-242
+observation is joint, negative G16 at nullity 4 while positive at nullity 12 on the same qubits. The four scanned
+units share one set of six physical qubits per region, so one parameter point, set per physical qubit and coupler, drives
+all four.
+
+- P3. At least one point of a fixed joint grid gives G16 below -0.02 on e1 + e26 and e2 + e27 and above +0.02 on
+  e1 + e18 and e1 + e24 together, in at least 3 of 5 regions.
+
+Falsifier of P3: no joint grid point gives that pattern in any region; then the sign pattern is not reachable by one
+static idle phase on this grid, and the incoherent-only scope of the parent statement stays the whole correction.
+
 Falsifier of C1: the largest model G16 on e1 + e18 never exceeds +0.02 in any region. Either outcome leaves A5-242
 unresolved. A coherent idle phase that can produce the sign removes only the statement that no noise model does; it
 identifies no mechanism, since the scan is not a fit.
