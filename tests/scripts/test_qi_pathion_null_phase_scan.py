@@ -467,4 +467,3 @@ def test_the_recorded_operating_characteristics_read_no_wrong_deciding_label() -
     for name, (world, _, _, _, _) in ps.TRUTHS.items():
         wrong = set(ps.ERROR_WORLDS) - {world}
         _expect(not wrong & set(counts[name]), f"{name} reads {counts[name]}")
-
