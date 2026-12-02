@@ -25,8 +25,8 @@ import argparse
 import json
 import re
 import subprocess
-import tempfile
 import sys
+import tempfile
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
@@ -270,9 +270,11 @@ def main() -> int:
             log = HERE / "axis-boost.log" if args.axis else Path(tmp) / "axis-boost.log"
             missing = axis(log)
             if args.check_axis and not missing:
-                missing = [] if log.read_text(encoding="utf-8") == (HERE / "axis-boost.log").read_text(
-                    encoding="utf-8"
-                ) else ["axis-boost.log differs"]
+                missing = (
+                    []
+                    if log.read_text(encoding="utf-8") == (HERE / "axis-boost.log").read_text(encoding="utf-8")
+                    else ["axis-boost.log differs"]
+                )
         if missing:
             print("the axis check fails:", missing, file=sys.stderr)
             return 1

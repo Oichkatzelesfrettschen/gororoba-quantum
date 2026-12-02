@@ -3272,6 +3272,7 @@
   "fixed_span_rank_10": true,
   "g2_at_or_above_threshold": true,
   "held_out_inside": true,
+  "manifest_complete": true,
   "mutated_arc_leaves": true,
   "non_boost_leaves": true,
   "scaling_at_threshold": true

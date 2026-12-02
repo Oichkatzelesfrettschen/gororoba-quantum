@@ -448,8 +448,7 @@ def controls(record: dict[str, Any]) -> dict[str, bool]:
             if a["kind"] == "scaling"
         ),
         "g2_at_or_above_threshold": all(
-            a["closure_nonzero"] == 0
-            and a["difference_order"] >= a["k"] + FIXED_NU[a["family"]] * a["slow"]
+            a["closure_nonzero"] == 0 and a["difference_order"] >= a["k"] + FIXED_NU[a["family"]] * a["slow"]
             for a in arcs
             if a["kind"] == "g2"
         ),
