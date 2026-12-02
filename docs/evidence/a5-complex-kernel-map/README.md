@@ -93,6 +93,11 @@ Gates `core-a5-complex-kernel-map` and `core-a5-complex-kernel-map-self-test` in
     record `results/live/pathion_complex_map_coherent_phase.json` measures
     (claim `ibm-kingston-pathion-complex-kernel-map-arm-readings`). The decoupling arm compiled a different, deeper
     circuit for the members that moved. The twirled arm also carries denser decoupling.
-- The next discriminating run fixes one ISA circuit for every arm and separates gate twirling from measurement
-  twirling. Proposed beside them: an arm with the twirled program's layering and decoupling but no randomization,
-  if the runtime can build one.
+  - The twirl-target case (`results/live/2026-11-30T074018.802086Z/CASE.md`, claim
+    `ibm-kingston-pathion-complex-kernel-map-twirl-target-case`) ran six jobs on one ISA circuit and one placement.
+    Its premise failed narrowly: the decoupling arm's e_1 + e_3 offset read 0.0182 against a bar of 0.0209. As
+    reported readings, measurement-only twirling at a fixed decoupling schedule leaves the offset where it was (paired
+    -0.0004 [-0.011, 0.010]), while gate twirling lowers it by about 0.015 with paired intervals that contain 0.
+- The next discriminating run separates gate twirling from the denser decoupling it brings, with more replicas or
+  shots, so that the decoupling arm's offset clears rule 2. The runtime builds no layered program without
+  randomization, so that arm needs a hand-built schedule.

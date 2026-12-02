@@ -114,6 +114,8 @@ SHOTS = 4096
 # (literature/notes/2507.08088.md, action item 2).
 ODR_MIN_SHOTS = 16384
 TWIRLING_RANDOMIZATIONS = 32
+# --twirl targets: gate twirling, measurement twirling, or both (the bare flag).
+TWIRL_TARGETS = ("all", "gates", "measure")
 # Campaigns whose members carry the structure-preserving compilation contract and run on the paths
 # --pin-layout names: the coherence probes and the primorial gap-88 tomography of those paths.
 PINNED_CAMPAIGNS = frozenset({"coherence_probes", "primorial_gap88"})
@@ -3712,7 +3714,7 @@ def record_policy(args: argparse.Namespace) -> dict[str, Any]:
         "cross_group_buffer": getattr(args, "cross_group_buffer", True),
         # Twirling and DD change the submitted workload without changing
         # the archived circuits, so the approved-record gate compares them.
-        "twirl": bool(getattr(args, "twirl", False)),
+        "twirl": twirl_policy(getattr(args, "twirl", None)),
         "dd": getattr(args, "dd", None),
         "min_remaining_seconds": getattr(args, "min_remaining_seconds", None),
         "max_execution_seconds": getattr(args, "max_execution_seconds", None),
@@ -6265,10 +6267,30 @@ def submit(
     checkpoint()
 
 
+def twirl_policy(twirl: bool | str | None) -> bool | str:
+    """The record's policy twirl: False, True for gates and measurements, or "gates" or "measure" for one target.
+
+    A record retained before the targets split holds a bool, so both twirled targets keep the value True.
+    """
+    if twirl in (None, False):
+        return False
+    if twirl in (True, "all"):
+        return True
+    if twirl in ("gates", "measure"):
+        return str(twirl)
+    raise LiveRunError(f"unknown twirl target {twirl!r}")
+
+
+def twirl_targets(twirl: bool | str | None) -> tuple[bool, bool]:
+    """(enable_gates, enable_measure) of a twirl flag or policy value."""
+    policy = twirl_policy(twirl)
+    return policy in (True, "gates"), policy in (True, "measure")
+
+
 def configure_sampler(
     backend: Any,
     kind: str,
-    twirl: bool,
+    twirl: bool | str | None,
     dd: str | None,
     tags: list[str],
     shots: int = SHOTS,
@@ -6319,8 +6341,9 @@ def configure_sampler(
     sampler.options.execution.scheduler_timing = True
     sampler.options.environment.job_tags = tags
     if twirl and kind == "static":
-        sampler.options.twirling.enable_gates = True
-        sampler.options.twirling.enable_measure = True
+        gates, measure = twirl_targets(twirl)
+        sampler.options.twirling.enable_gates = gates
+        sampler.options.twirling.enable_measure = measure
         sampler.options.twirling.num_randomizations = TWIRLING_RANDOMIZATIONS
         sampler.options.twirling.shots_per_randomization = shots_per_randomization
     if dd and kind == "static":
@@ -7903,8 +7926,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--twirl",
-        action="store_true",
-        help="Pauli-twirl gates and measurements on static submission batches; dynamic batches remain disabled",
+        nargs="?",
+        const="all",
+        choices=TWIRL_TARGETS,
+        help=(
+            "Pauli-twirl static submission batches: gates and measurements (bare flag or all), gates only, or "
+            "measurements only; dynamic batches remain disabled"
+        ),
     )
     parser.add_argument(
         "--dd",

@@ -111,7 +111,9 @@ def submitted_program(run: Path, job_id: str) -> dict[str, Any] | None:
     require(manifest_path.is_file(), f"{run}: a run with dd or twirl retains no {PROGRAM_MANIFEST}")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     require(manifest.get("schema") == "submitted-program-v1", f"{manifest_path}: unknown schema")
-    expected_policy = {"dd": policy.get("dd"), "twirl": bool(policy.get("twirl"))}
+    # live_run.twirl_policy: a twirl target ("gates", "measure") stays a string, and both targets read True.
+    twirl = policy.get("twirl")
+    expected_policy = {"dd": policy.get("dd"), "twirl": twirl if twirl in ("gates", "measure") else bool(twirl)}
     require(manifest.get("policy") == expected_policy, f"{manifest_path}: policy differs from the record")
     files = manifest["files"]
     require(files["templates"]["file"] == PROGRAM_TEMPLATES, f"{manifest_path}: templates file differs")
