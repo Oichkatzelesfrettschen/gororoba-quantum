@@ -8,10 +8,13 @@ compile to one non-rz gate sequence, so the admission check refuses a plan whose
 from __future__ import annotations
 
 import copy
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
 from types import ModuleType
+
+from qiskit import qpy
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -79,3 +82,43 @@ def test_tile_guard_rejects_a_region_off_the_template() -> None:
         message in check.failures(broken, check.MIN_REGIONS, check.CEILING_SECONDS),
         "a region off the template passes the admission check",
     )
+
+
+def test_swap_guard_admits_a_separated_swap_and_names_one_on_its_control_qubit() -> None:
+    check = _check_module()
+    regions = ["g0_r0_c", "g0_r1_c"]
+    control = dict(zip(regions, [10, 20], strict=True))
+    separated = {"kmo_ctrl_e1pe26_plus": control, "kmo_swap_e1pe26_plus": dict(zip(regions, [11, 21], strict=True))}
+    _expect(check.swap_site_failures(separated) == [], "a swap on another qubit in every region was refused")
+    one_back = {**separated, "kmo_swap_e1pe26_plus": dict(zip(regions, [11, 20], strict=True))}
+    _expect(
+        check.swap_site_failures(one_back)
+        == ["kmo_swap_e1pe26_plus: measures data bit 4 on the qubit of kmo_ctrl_e1pe26_plus in 1 of 2 regions"],
+        f"a swap on its control's qubit was not named: {check.swap_site_failures(one_back)}",
+    )
+    orphan = {"kmo_swap_e1pe18_minus": control}
+    _expect(
+        check.swap_site_failures(orphan) == ["kmo_swap_e1pe18_minus: no control member in the compiled plan"],
+        "a swap without its control was not named",
+    )
+
+
+def test_swap_guard_refuses_the_retained_merged_compile() -> None:
+    """The submitted merged run holds the compile of its binding dry run (one isa.qpy digest); every swap member of
+    that compile measures bit 4 on its control's qubit in all 11 regions, which the readout-site guard refuses."""
+    check = _check_module()
+    run = ROOT / "results" / "live" / "2026-11-28T053047.595383Z"
+    isa = run / "isa.qpy"
+    digest = hashlib.sha256(isa.read_bytes()).hexdigest()
+    admitted = (ROOT / "results" / "live" / "2026-11-28T052940.223096Z" / "isa.qpy.sha256").read_text().strip()
+    _expect(digest == admitted, "the tracked compile is not the admitted dry run's compile")
+    with isa.open("rb") as handle:
+        circuits = {circuit.name: circuit for circuit in qpy.load(handle)}
+    record = json.loads((run / "record.json").read_text())
+    found = check.swap_site_failures(check.readout_sites(record, circuits))
+    expected = [
+        f"kmo_swap_{tag}_{arm}: measures data bit 4 on the qubit of kmo_ctrl_{tag}_{arm} in 11 of 11 regions"
+        for tag in ("e1pe18", "e1pe26")
+        for arm in ("minus", "plus")
+    ]
+    _expect(found == expected, f"the retained swap members were not all refused: {found}")

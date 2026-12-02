@@ -25,9 +25,11 @@ no exchange):
   of that qubit or a coherent angle error on its final single-qubit tail.
 
 The role "swap" is the retained circuit with data wires 1 and 4 exchanged (swap_wires): every gate acts on the other
-wire and each wire still measures into its own classical bit, so the ideal outcome law is the control's. All members of
-a group run on one layout, so the swap member puts data bit 4 on the physical qubit that carries data bit 1 in the other
-members and data bit 1 on the one that carries bit 4. Its gap lambda_16 - lambda_0 and the moved member's gap
+wire and each wire still measures into its own classical bit, so the ideal outcome law is the control's. On a layout
+shared with the other members the swap member puts data bit 4 on the physical qubit that carries data bit 1 there and
+data bit 1 on the one that carries bit 4. The member is the control with two qubits relabeled, though, and a layout
+chosen per member can undo the relabeling: every retained orientation compile did, and the merged admission check
+refuses such a plan (docs/design/pathion-kernel-map-orientation-merged.md, "Readout site of the swap member"). Its gap lambda_16 - lambda_0 and the moved member's gap
 lambda_2 - lambda_0 are then read on the same physical qubit, which removes the T1, T2 and readout difference between
 the two qubits from their difference (the statistic diff_sm of the analysis). That holds only where the router keeps
 the exchange: on the pinned merged ibm_kingston compile it returned bit 4 to the control's measured qubit in 11 of 11

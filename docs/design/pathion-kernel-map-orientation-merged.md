@@ -2,7 +2,8 @@
 
 Status: submitted and analyzed; the run reads unresolved (Findings below). The case was a written case with its binding dry
 run on the tile-template pin; the admission check admitted the plan (exit 0). The unpinned dry run of the first round failed the check on the swap members and is kept as the
-comparison. The pinned compile's swap members measure bit 4 on their control's qubit (Findings, "Exploratory"). Parent case: [pathion-kernel-map-orientation-bit.md](pathion-kernel-map-orientation-bit.md)
+comparison. The pinned compile's swap members measure bit 4 on their control's qubit (Findings, "Exploratory"); since 2026-12-02 the
+admission check refuses that state, so it now refuses this plan ("Readout site of the swap member" below). Parent case: [pathion-kernel-map-orientation-bit.md](pathion-kernel-map-orientation-bit.md)
 (question, falsifiers, decision rule, analysis). Redesign: [pathion-kernel-map-orientation-architecture.md](pathion-kernel-map-orientation-architecture.md),
 section 3(b) b1. Owner decision of 2026-11-28: merged diagonal, e1 + e26 primary, MIN_REGIONS 11 at replica floor 0.5,
 ibm_kingston only.
@@ -77,6 +78,19 @@ circuits, read from the archive that `isa.qpy.sha256` names, for both operands a
 record on e1 + e26 and admits the pinned record: the falsifier of the first round (a pinned layout compiles both members
 to one sequence) holds on this compile.
 
+### Readout site of the swap member
+
+Added 2026-12-02 (pool row QPU-141). The swap member exists to read data bit 4 on a second physical qubit.
+`role_template` builds it as the control composed through the permutation of wires 1 and 4, with each wire measured
+into its own classical bit, so the member is the control with two qubits relabeled. Each member compiles to its own
+layout, and the layout stage can place the relabeled circuit back onto the control's qubits. Every retained
+orientation compile did so in every region: the parent group's dry runs on ibm_fez, ibm_kingston and ibm_marrakesh
+(results/live/2026-11-27T225727.770557Z, T225850.191883Z, T230015.212103Z), the unpinned and pinned merged dry runs, and
+the binding dry run of the submitted run (isa.qpy digest 626e6b80999c), with bit 4 never on the control's bit-1 qubit.
+The admission check now reads the bit-4 measured qubit of every swap and control member per region and arm and
+refuses a plan whose swap shares it in any region; it refuses each of those compiles on all four swap members. A swap
+that separates the qubit needs its layout tied to the control's, which no retained compile path does.
+
 ## Power
 
 Noncentral-t power for G16 of the control (alpha 0.05 over 16 tests, retained scatter and effects, one job), recomputed at
@@ -89,6 +103,8 @@ shrink the scatter; no measurement supports that, so the power rests on the reta
   the check refuses and nothing is sent.
 - Any swap or moved member routes more than 20 percent from its control, or an xtwin member compiles to another non-rz
   sequence than its control: the check refuses (the state of the unpinned record).
+- A swap member measures data bit 4 on its control's qubit in any region: the check refuses (since 2026-12-02 the state
+  of every retained compile).
 - The measured gap reading is decided by the parent case's rule; this case changes the circuit's cost, not the rule.
 
 ## Seeds
