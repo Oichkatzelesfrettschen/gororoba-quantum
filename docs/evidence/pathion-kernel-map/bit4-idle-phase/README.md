@@ -7,6 +7,7 @@ float-free JSON (numbers as fixed-decimal strings), so their replay needs no run
 
 | File | Content |
 |---|---|
+| `bit4_xx_isa.py`, `xx_isa.json` | the frozen fits scored on the XX arm's own compile beside the cross-compile score (gates core-bit4-xx-isa-replay and -self-test) |
 | [xx_isa_prediction.md](xx_isa_prediction.md) | prediction and decision rule for scoring the frozen fits on the XX arm's own compile, written before that run |
 | `wires.json` | per-wire quasi-static detuning and per-edge static ZZ on region 0, with and without XX; Walsh fingerprint against the baseline hardware arm |
 | `extend.json` | families D to G on region 0 (ZZ on every edge, readout asymmetry, T1, sx over-rotation, CZ conditional phase), scans and roots at G16 = -0.126 and -0.165 |
@@ -329,6 +330,72 @@ What else the competitor shows:
 - M3 fits e1pe26 best (R2 0.81 to 0.998) and predicts worse than M1 on the twins on 4 of 8 regions, the signature of 17 fitted
   parameters (16 mechanism parameters and V) against 32 bins.
 
+## Frozen fits on the XX arm's own compile (`bit4_xx_isa.py`, `xx_isa.json`)
+
+The prediction and decision rule were committed before the run ([xx_isa_prediction.md](xx_isa_prediction.md)).
+`bit4_xx_isa.py` takes each region's retained parameters and visibility from `oos.json` without refitting, and scores
+every unit against the XX arm's counts on two compiles:
+- **cross:** the baseline compile, padded with XX (the comparison above);
+- **own:** the XX arm's compile (`results/live/2026-11-30T014017.250890Z/isa.qpy`), padded with XX.
+
+The own-compile padding equals the circuit the service received, `submitted-isa.qpy`. The pulse timelines, aligned at
+the circuit end, match in 10 of 10 unit and arm pairs of every region. Both compiles use the same six qubits and coupled
+edges per region, and the own compile routes 157 CZ per arm against 149.
+
+Controls, each raised on failure:
+- The cross-compile G16 reproduces the retained `g16_under_xx` within 4.3e-5 (tolerance 1e-3). This measures the rounding of the retained parameters.
+- Zero parameters on the own compile give the ideal contrast under both paddings (0 difference).
+- The fused simulator equals the Aer builder on region 0 (4.79e-16).
+- A wire-permuted M1 changes every region's own-compile RSS.
+
+The record was written on ALIENWARE (WSL, 32 threads) under the pinned host environment `ci-py3.14.7`: qiskit 2.6.2,
+qiskit-aer 0.18.2, numpy 2.5.4, scipy 1.18.1. The full record took 7 s and the region-0 self-test 4 to 62 s, depending
+on host load.
+
+### Fit unit ckmap_e1pe26 against the XX arm (RSS over 32 outputs)
+
+| Region | CZ per arm (cross, own) | hardware G16 | M0 RSS | M1 RSS cross | M1 RSS own | M2 RSS cross | M2 RSS own | M1 G16 own | M2 G16 own |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | 149, 157 | 0.038 | 1.941 | 0.621 | 0.621 | 3.592 | 6.645 | 0.001 | -0.486 |
+| 1 | 149, 157 | -0.141 | 3.077 | 1.798 | 1.771 | 5.022 | 5.134 | -0.003 | 0.257 |
+| 2 | 149, 157 | 0.010 | 1.275 | 0.802 | 0.800 | 3.034 | 5.202 | -0.010 | -0.562 |
+| 3 | 149, 157 | 0.019 | 1.353 | 2.020 | 2.010 | 1.363 | 1.245 | 0.001 | -0.051 |
+| 4 | 149, 157 | 0.055 | 0.294 | 0.608 | 0.599 | 0.510 | 0.609 | -0.007 | -0.126 |
+| 5 | 149, 157 | 0.011 | 1.030 | 0.510 | 0.507 | 1.510 | 1.957 | 0.002 | 0.006 |
+| 6 | 149, 157 | 0.031 | 0.349 | 0.513 | 0.508 | 0.410 | 0.722 | 0.001 | -0.085 |
+| 7 | 149, 157 | 0.007 | 0.277 | 0.604 | 0.594 | 0.319 | 0.658 | 0.001 | -0.233 |
+
+Hardware XX G16 over the 8 regions: mean 0.0038, SD 0.0606, SE 0.0214.
+
+Mean model G16:
+
+| Model | Cross | Own |
+|---|---|---|
+| M1 | -0.0026 | -0.0018 |
+| M2 | -0.1539 | -0.1600 |
+| M3 | -0.1159 | -0.1746 |
+
+Regions (of 8) where M1's RSS is below M2's and below M0's, by unit:
+
+| Unit | M1 < M2, cross | M1 < M2, own | M1 < M0, cross | M1 < M0, own |
+|---|---|---|---|---|
+| ckmap_e1pe26 | 4 | 7 | 4 | 4 |
+| ckmap_e1mie26 | 4 | 6 | 4 | 4 |
+| ckmap_e1pe3 | 7 | 7 | 7 | 7 |
+| ckmap_e1pie26 | 4 | 7 | 4 | 4 |
+| ckmap_e1pie3 | 8 | 8 | 8 | 8 |
+
+### Reading
+
+- **P1 holds.** M1's mean G16 moves from -0.0026 to -0.0018.
+- **P2 holds.** M2's mean G16 moves from -0.1539 to -0.1600.
+- **P3 holds.** M1's RSS is below M2's on the fit unit in 7 of 8 regions on the own compile, against 4 of 8 cross-compile.
+- **P4 fails, in the opposite direction from its prediction.** M1 is never within 10 percent of M0. It beats M0 in regions 0, 1, 2 and 5 and loses in 3, 4, 6 and 7, identically on both compiles.
+- **Decision rule.** M1's advantage over M2 survives on the circuit that ran, and it grows. The growth comes from M2 degrading on the own compile, which adds CZ and so adds unrefocused conditional phase in M2.
+- **Against visibility alone.** M1 shows no advantage on the XX arm: 4 of 8 regions on the fit unit, and the same split on the twins.
+- **G16 cannot decide between M1 and M0.** The ideal G16 is 0 and the hardware reads +0.004 (SE 0.021), so M0's 0 matches as well as M1's -0.002.
+- The reading is post hoc, since both models were built knowing the +0.004. A surviving advantage favors M1 as a predictor of this arm. It isolates no idle phase and establishes no causal effect of the decoupling (owner, 2026-12-01).
+
 ## Briefs
 
 The five worker briefs, with the predictions each recorded before its run, are in [briefs/](briefs/): the first sweep, the
@@ -350,9 +417,8 @@ extended sweep, the out-of-sample fit, this producer with the competitor, and th
 - Region 1 fits poorly under every model, and region 5 gets the sign of the fitted unit wrong under M1.
 - Fits use 32 bins of one unit per region. Held-out wins of one region are single comparisons; the known-bad control shows one
   chance M2 win in 32.
-- The XX-arm comparison crosses compiles. Its 8-region mean is a distributional statement. The XX arm's own compile is in the
-  tree (`results/live/2026-11-30T014017.250890Z/isa.qpy`), so frozen M1 and M2 can be scored on the circuits that ran; that is the next
-  zero-QPU test (pool row QPU-138).
+- The XX-arm comparison above crosses compiles. The frozen fits scored on the XX arm's own compile are in "Frozen fits on the XX
+  arm's own compile": the advantage over M2 survives and grows, and the advantage over M0 does not appear.
 - The verdicts rest on held-out prediction only. Fitted parameter values are not interpreted, since the bound-corner control shows the
   fit surface is multimodal at the bound.
 - RSS and R2 are unweighted over the 32 bins, so the win counts are descriptive. A shot-noise-weighted score from the retained counts
