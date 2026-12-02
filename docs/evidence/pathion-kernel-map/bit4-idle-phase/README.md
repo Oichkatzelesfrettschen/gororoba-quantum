@@ -8,6 +8,7 @@ float-free JSON (numbers as fixed-decimal strings), so their replay needs no run
 | File | Content |
 |---|---|
 | `bit4_xx_isa.py`, `xx_isa.json` | the frozen fits scored on the XX arm's own compile beside the cross-compile score (gates core-bit4-xx-isa-replay and -self-test) |
+| `fez_forward_scan.py`, `fez_scan.json` | forward scan of a coherent idle phase on the 2026-11-06 ibm_fez compile (gates core-bit4-fez-scan-replay and -self-test) |
 | [fez_scan_prediction.md](fez_scan_prediction.md) | prediction for the forward scan of a coherent idle phase on the 2026-11-06 ibm_fez compile, written before the scan |
 | [xx_isa_prediction.md](xx_isa_prediction.md) | prediction and decision rule for scoring the frozen fits on the XX arm's own compile, written before that run |
 | `wires.json` | per-wire quasi-static detuning and per-edge static ZZ on region 0, with and without XX; Walsh fingerprint against the baseline hardware arm |
@@ -435,6 +436,34 @@ On the fit unit, with visibility matched:
 - **G16 cannot decide between M1 and M0.** The ideal G16 is 0 and the hardware reads +0.004 (SE 0.021).
 - The reading is post hoc, since both models were built knowing the +0.004. It favors a predictor only, and it isolates no idle phase and no causal effect of the decoupling (owner, 2026-12-01).
 - The RSS is unweighted. The agy neon review reported that weighting each bin by its shot-noise variance changes no count on the fit unit (reviewer-computed, not retained).
+
+## Coherent idle phase on the ibm_fez compile (`fez_forward_scan.py`, `fez_scan.json`)
+
+The prediction was committed before the scan ([fez_scan_prediction.md](fez_scan_prediction.md)). The A5-242 parent case
+tested only incoherent models (depolarizing, T1 and T2, readout) against the positive nullity-12 gap on ibm_fez. `fez_forward_scan.py`:
+- builds each replica region of the retained 2026-11-06 compile (`results/live/2026-11-06T183538.809814Z/isa.qpy`) with the producer's `Region` and `Prog`, under the ibm_fez durations;
+- evaluates G16 at unit visibility, with no decoupling, on a fixed grid of 156 static M1 parameter points (each wire and edge alone at ±10 to ±100 kHz, wire pairs at the ±100 kHz corners, all wires together). It does not fit.
+
+Deviation from the prediction file: G16 is undefined on e1 + e17 (support {16}) and e1 + e10 (support {0, 4, 8, 12}), so
+the scan covers e1 + e26 and e2 + e27 (nullity 4) and e1 + e18 and e1 + e24 (nullity 12). This was found when the first
+run raised.
+
+Controls: zero parameters give the ideal contrast in every region. Every region of a unit has the identical local
+schedule (ibm_fez durations are uniform: sx 24 ns, cz 68 ns on 344 of 352 couplers), so each region gives the same model
+extremes.
+
+| Unit | Nullity | Hardware G16 (mean of 5) | Model G16 range over the grid | Grid points above +0.02 |
+|---|---|---|---|---|
+| e1pe26 | 4 | -0.1555 | -1.414642 to 1.266766 | 40 of 156 |
+| e2pe27 | 4 | -0.1179 | -1.585371 to 1.713428 | 21 of 156 |
+| e1pe18 | 12 | 0.1035 | -1.340235 to 1.344977 | 45 of 156 |
+| e1pe24 | 12 | 0.0810 | -1.767334 to 1.906095 | 63 of 156 |
+
+Reading:
+- **P1 and P2 hold.** Conjecture C1 survives: within ±100 kHz, a static idle phase reaches both signs of G16 on every scanned unit, at both nullities, in every region.
+- **The parent case's "no noise model predicts the positive nullity-12 gap" holds for incoherent models only.** A coherent idle phase reproduces either sign.
+- **The sign of G16 is therefore not diagnostic** of the algebra against a coherent idle error.
+- **The scan does not fit and identifies no mechanism.** A5-242 stays unresolved.
 
 ## Briefs
 
