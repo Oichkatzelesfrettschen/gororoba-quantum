@@ -81,8 +81,10 @@ union C_20 u C_30 of two fivefolds of degrees 20 and 30 (A5-447). Pool row MATH-
 proves: the fiber of the closed kernel graph over z_0 equals Proj F(I) in characteristic 0. A5-416 records that step
 at the primes 32009 and 32029 only. It follows from four standard facts.
 
-1. **Kernel and Schur form.** In the frame F of the slice script (det F = 64), T = F^T C F is skew with blocks B (six
-   complement coordinates), X and D, and B is invertible near z_0 (det B(z_0) = 1024, X(z_0) = 0, D(z_0) = 0). With
+1. **Kernel and Schur form.** The frame F of the slice script is a basis of C^15: six complement vectors followed by
+   a basis of ker C(z_0) (`build_slice` requires both). T = F^T C F is skew with blocks B (the six complement
+   coordinates), X and D. At z_0 the kernel columns give X(z_0) = 0 and D(z_0) = 0, and rank C(z_0) = 6 (recorded as
+   `rank_at_0`) makes B(z_0) invertible, so B is invertible near z_0. With
    W = det(B) D + X^T adj(B) X, the regular injective map y -> (-B^-1 X y, y) carries ker W(z) onto ker T_z, and F
    carries ker T_z onto ker C_z, the 5-plane. Limits of ker C_z and of ker W therefore correspond. At z_0, X = 0 and
    the map is the inclusion of the kernel coordinates.
@@ -102,14 +104,16 @@ at the primes 32009 and 32029 only. It follows from four standard facts.
    B.5.1, as A5-416 uses it, by base change of the relative Proj; both citations are in
    [a5-methods-and-sources](../../../../../notes/topics/a5-methods-and-sources.md). The 24 selected Pfaffians generate
    I in the local ring at z_0. Each of the 126 reduces to zero modulo J + T' + m (Pfaffians) + (G), then Nakayama
-   applies ([a5-kernel-attachments README](../../../../a5-kernel-attachments/README.md), the membership paragraph of
-   A5-474). The blowup commutes with localization at z_0, so the 126 and the 24 give the same fiber, related by the
-   linear map of A5-416.
+   applies (A5-474, [a5-kernel-attachments README](../../../../a5-kernel-attachments/README.md)). The blowup commutes with
+   localization at z_0, so the 126 and the 24 give the same fiber, related by the constant linear map that the
+   Nakayama reduction gives at z_0. A5-416 records that map at two primes.
 
 So, as sets, Gamma_0 = Proj F(I) = V_+(K) = C_20 u C_30, in characteristic 0. The two-direction argument, the four
 steps above and the controls below were reviewed by codex and agy Neon on 2026-12-02
 ([review record](../../../../../archive/reviews/a5-w8-nm-real-limits/README.md)). Both reviewers judged the mathematics
-sound once these sentences were added.
+sound once these sentences were added, and A5-741 reads `proved`. Every row it rests on is proved (A5-356, A5-366,
+A5-411, A5-415, A5-417, A5-447, A5-474, A5-475). A5-421 reads `survives`: it still owes a rerun comparison and a map
+to the modular header generators, and this identification uses neither, only K through A5-447 and A5-475.
 
 ## Controls
 

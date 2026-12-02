@@ -1,8 +1,8 @@
 # Review of the W8 -> N- real-limit record
 
 Pull request 1133 (ledger row A5-741) writes out the two-sided real-limit argument for W8 -> N- at the retained
-basepoint and replays five exact arc controls on the weight slice. The Advisor reviewed it in two rounds before the
-reviewer selection; the local reviewers and the hosted round wait on the owner.
+basepoint and replays five exact arc controls on the weight slice. The Advisor reviewed it twice before the reviewer
+selection, the owner then chose codex and agy Neon as local reviewers, and the Advisor reviewed last.
 
 ## Local review, 2026-12-02 (codex gpt-daybreak-blue high, agy gemini-4-neon-medium)
 
@@ -57,3 +57,17 @@ judged A5-741 ready for `proved` after these fixes.
   their own. The earlier reading of A5-002 named X+ only.
 - **Owner questions.** The two questions of this topic did not reach the owner, so the deviation (new arcs, not the
   earlier controls) leads the report, and the coordinates of the earlier controls are asked for again.
+
+## Advisor, round 3 (last, after codex and agy Neon)
+
+- **Leak (blocking).** The two retained reports carried local absolute paths, file links and the host alias. They are
+  redacted (ce4f8fa46). The owner decides whether the branch is republished so the text leaves the history.
+- **Status.** A5-741 moves to `proved` once four reads hold, and all four do:
+  - every row it rests on reads `proved` (A5-356, A5-366, A5-474 checked here with the others);
+  - A5-421, which reads `survives`, owes nothing the identification uses;
+  - Step 1 is derived from the frame construction, without the unretained determinants;
+  - the local-generation citation is A5-474 itself, and the characteristic-0 map is its Nakayama reduction, not the
+    modular map of A5-416.
+- **Housekeeping.** The gates rerun at the final head, the PR body is refreshed, A5-418 gains a pointer to A5-741,
+  and the narrowing of A5-418, the W8 -> N- cells of `incidences.tsv` and the status note's "not located" paragraph
+  move to one follow-up after the merge (pool row).
