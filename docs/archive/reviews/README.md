@@ -7,6 +7,7 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [orientation-merged-swap-readout-guard/README.md](orientation-merged-swap-readout-guard/README.md) | codex daybreak review of the swap readout-site admission guard (PR 1134) |
 | [a5-e8-vb-live-boost/README.md](a5-e8-vb-live-boost/README.md) | codex and Neon on the E8-bar -> VB live-boost pilots (PR 1132, A5-739, A5-740), then the Advisor |
 | [orientation-merged-readout-qubit/README.md](orientation-merged-readout-qubit/README.md) | opencode glm red team on the per-operand readout list of the A5-242 merged run (PR 1131) |
 | [bit4-idle-phase-producer/README.md](bit4-idle-phase-producer/README.md) | codex and an opencode glm red team on the bit-4 idle-phase producer and its CZ-phase competitor fit (PR 1126) |
