@@ -7,6 +7,18 @@
   "kbasis_equals_retained": true,
   "nakayama_mN_in_Q_plus_mN1": "0",
   "relations": "21",
+  "selected": [
+   "7",
+   "8",
+   "10",
+   "11",
+   "12",
+   "14",
+   "15",
+   "17",
+   "18",
+   "21"
+  ],
   "selected_count": "10"
  },
  "fixed": {
@@ -17,6 +29,18 @@
   "nakayama_mN_in_Q_plus_mN1": "0",
   "relations": "21",
   "schur_matches_retained": "1",
+  "selected": [
+   "7",
+   "8",
+   "10",
+   "11",
+   "12",
+   "14",
+   "15",
+   "17",
+   "18",
+   "21"
+  ],
   "selected_count": "10"
  },
  "g2": {
@@ -27,6 +51,18 @@
   "kbasis_equals_retained": true,
   "nakayama_mN_in_Q_plus_mN1": "0",
   "relations": "21",
+  "selected": [
+   "7",
+   "8",
+   "10",
+   "11",
+   "12",
+   "14",
+   "15",
+   "17",
+   "18",
+   "21"
+  ],
   "selected_count": "10"
  },
  "order": 8,

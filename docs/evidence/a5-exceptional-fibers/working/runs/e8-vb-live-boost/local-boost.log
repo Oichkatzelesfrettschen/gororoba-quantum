@@ -134,35 +134,35 @@ STAGE product 30 of 55 17
 STAGE product 31 of 55 17
 STAGE product 32 of 55 17
 STAGE product 33 of 55 17
-STAGE product 34 of 55 18
-STAGE product 35 of 55 18
-STAGE product 36 of 55 18
-STAGE product 37 of 55 18
-STAGE product 38 of 55 18
-STAGE product 39 of 55 18
-STAGE product 40 of 55 18
-STAGE product 41 of 55 18
-STAGE product 42 of 55 18
-STAGE product 43 of 55 18
-STAGE product 44 of 55 18
-STAGE product 45 of 55 18
-STAGE product 46 of 55 18
-STAGE product 47 of 55 18
-STAGE product 48 of 55 18
-STAGE product 49 of 55 18
-STAGE product 50 of 55 18
-STAGE product 51 of 55 18
-STAGE product 52 of 55 18
-STAGE product 53 of 55 18
-STAGE product 54 of 55 18
-STAGE product 55 of 55 18
+STAGE product 34 of 55 17
+STAGE product 35 of 55 17
+STAGE product 36 of 55 17
+STAGE product 37 of 55 17
+STAGE product 38 of 55 17
+STAGE product 39 of 55 17
+STAGE product 40 of 55 17
+STAGE product 41 of 55 17
+STAGE product 42 of 55 17
+STAGE product 43 of 55 17
+STAGE product 44 of 55 17
+STAGE product 45 of 55 17
+STAGE product 46 of 55 17
+STAGE product 47 of 55 17
+STAGE product 48 of 55 17
+STAGE product 49 of 55 17
+STAGE product 50 of 55 17
+STAGE product 51 of 55 17
+STAGE product 52 of 55 17
+STAGE product 53 of 55 17
+STAGE product 54 of 55 17
+STAGE product 55 of 55 17
 STAGE std_Q_start generators 512 26
 RESULT nakayama_mN_in_Q_plus_mN1 0
 RESULT sq_size 344
-STAGE std_Q_done 93
-STAGE normal_forms_done 94
+STAGE std_Q_done 91
+STAGE normal_forms_done 91
 RESULT monomials 86
-STAGE syzygies_done 94
+STAGE syzygies_done 91
 RESULT targets 55
 RESULT relations 21
 RESULT rel_1 0;0;0;0;0;0;0;6007;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;1;0;0;0

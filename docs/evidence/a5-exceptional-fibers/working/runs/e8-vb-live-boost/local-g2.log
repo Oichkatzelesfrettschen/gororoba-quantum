@@ -45,7 +45,7 @@ RESULT reduced_g_7 4*t5^2*t7*t8^2*t9^4-8*t5*t6*t7*t8^2*t9^4+4*t6^2*t7*t8^2*t9^4-
 RESULT reduced_g_8 -2*t2^2*t6*t7*t9^2-4*t3*t4*t6*t7*t9^2+4*t4^2*t6*t7*t9^2+2*t5^2*t6*t7*t9^2-2*t6^3*t7*t9^2+2*t1*t2*t6*t8*t9^2+2*t3*t5*t6*t8*t9^2-4*t3*t6^2*t8*t9^2+2*t4*t6^2*t8*t9^2-2*t6*t7*t8^2*t9^2-2*t4*t8^3*t9^2-4*t2*t4*t6*t7*t9-4*t2*t6^2*t8*t9-2*t2^2*t3*t9^2-2*t1*t2*t5*t9^2-6*t1*t2*t6*t9^2-6*t3*t5*t6*t9^2+2*t4*t5*t6*t9^2+6*t3*t6^2*t9^2-2*t4*t6^2*t9^2+16*t2*t6*t7*t9^2-4*t1*t6*t8*t9^2+8*t6*t7*t8*t9^2+2*t3*t8^2*t9^2+10*t4*t8^2*t9^2-2*t1*t2*t3*t7-2*t2^2*t5*t7-2*t3*t4*t6*t7-2*t5*t6^2*t7+2*t5*t7^3-4*t3*t6^2*t8-2*t5*t7*t8^2+4*t2*t6^2*t9+8*t3*t6*t7*t9+8*t4*t6*t7*t9+8*t6^2*t8*t9+16*t2*t3*t9^2+4*t2*t4*t9^2+12*t1*t5*t9^2+20*t1*t6*t9^2-40*t6*t7*t9^2-8*t3*t8*t9^2-8*t4*t8*t9^2-2*t1*t2*t6-2*t3*t5*t6+4*t3*t6^2+2*t4*t6^2+4*t1*t3*t7+4*t1*t4*t7+8*t2*t5*t7+4*t2*t6*t7+4*t5*t7*t8+2*t6*t7*t8+2*t4*t8^2-24*t3*t9^2-24*t4*t9^2+4*t2*t3+4*t1*t5+4*t1*t6-10*t6*t7-2*t3*t8-4*t4*t8-6*t3-6*t4
 RESULT reduced_g_9 -13799*t1*t2*t5*t7*t8*t9^4-13799*t3*t5^2*t7*t8*t9^4+13799*t1*t2*t6*t7*t8*t9^4+9368*t3*t5*t6*t7*t8*t9^4-9368*t3*t6^2*t7*t8*t9^4+13799*t4*t6^2*t7*t8*t9^4+13799*t2^2*t5*t8^2*t9^4-13799*t5^3*t8^2*t9^4-13799*t2^2*t6*t8^2*t9^4+9368*t5^2*t6*t8^2*t9^4-9368*t5*t6^2*t8^2*t9^4+13799*t6^3*t8^2*t9^4+13799*t3*t7*t8^3*t9^4-13799*t4*t7*t8^3*t9^4+13799*t5*t8^4*t9^4-13799*t6*t8^4*t9^4+13799*t2^3*t7*t8*t9^3-13799*t2*t5^2*t7*t8*t9^3-8862*t2*t5*t6*t7*t8*t9^3-9368*t2*t6^2*t7*t8*t9^3-13799*t1*t2^2*t8^2*t9^3+13799*t1*t5^2*t8^2*t9^3+8862*t1*t5*t6*t8^2*t9^3+9368*t1*t6^2*t8^2*t9^3+13799*t2*t7*t8^3*t9^3-13799*t1*t8^4*t9^3-13799*t2^2*t3*t7*t9^4+13799*t2^2*t4*t7*t9^4+14305*t3*t4^2*t7*t9^4-14305*t4^3*t7*t9^4-4431*t1*t2*t5*t7*t9^4+4937*t3*t5^2*t7*t9^4-506*t4*t5^2*t7*t9^4+4431*t1*t2*t6*t7*t9^4-506*t3*t5*t6*t7*t9^4+13799*t4*t5*t6*t7*t9^4-4431*t3*t6^2*t7*t9^4-13293*t4*t6^2*t7*t9^4+13293*t2^2*t5*t8*t9^4-13293*t5^3*t8*t9^4-13293*t2^2*t6*t8*t9^4+7850*t5^2*t6*t8*t9^4-7850*t5*t6^2*t8*t9^4+13293*t6^3*t8*t9^4-13293*t1*t5*t7*t8*t9^4+13293*t1*t6*t7*t8*t9^4+8862*t2*t5*t8^2*t9^4-8862*t2*t6*t8^2*t9^4+13293*t3*t7*t8^2*t9^4-13293*t4*t7*t8^2*t9^4-14305*t5*t8^3*t9^4+14305*t6*t8^3*t9^4+4431*t1*t2*t6*t7*t8*t9^2-4431*t3*t5*t6*t7*t8*t9^2+4431*t3*t6^2*t7*t8*t9^2-4431*t2^2*t6*t8^2*t9^2-4431*t5^2*t6*t8^2*t9^2+4431*t5*t6^2*t8^2*t9^2-13799*t2^3*t7*t9^3+13293*t1*t3*t5*t7*t9^3-13293*t1*t4*t5*t7*t9^3-13799*t2*t5^2*t7*t9^3-13293*t1*t3*t6*t7*t9^3+13293*t1*t4*t6*t7*t9^3+4431*t2*t5*t6*t7*t9^3+9368*t2*t6^2*t7*t9^3-8862*t1*t2^2*t8*t9^3+8862*t1*t5^2*t8*t9^3-3419*t1*t5*t6*t8*t9^3-5443*t1*t6^2*t8*t9^3-9874*t2^2*t7*t8*t9^3+4431*t5^2*t7*t8*t9^3+8862*t5*t6*t7*t8*t9^3-13293*t6^2*t7*t8*t9^3-8862*t1*t2*t8^2*t9^3-4937*t2*t7*t8^2*t9^3-13293*t1*t8^3*t9^3+4431*t7*t8^3*t9^3-14305*t1*t2*t3*t9^4+14305*t1*t2*t4*t9^4-8862*t2^2*t5*t9^4+14305*t3*t4*t5*t9^4-14305*t4^2*t5*t9^4-5443*t5^3*t9^4+8862*t2^2*t6*t9^4-14305*t3*t4*t6*t9^4+14305*t4^2*t6*t9^4+2024*t5^2*t6*t9^4+12281*t5*t6^2*t9^4-8862*t6^3*t9^4+9874*t2*t3*t7*t9^4-9874*t2*t4*t7*t9^4-5443*t1*t5*t7*t9^4+5443*t1*t6*t7*t9^4+10886*t2*t5*t8*t9^4-10886*t2*t6*t8*t9^4-3419*t3*t7*t8*t9^4+3419*t4*t7*t8*t9^4+10886*t5*t8^2*t9^4-10886*t6*t8^2*t9^4-4431*t2*t5*t6*t7*t8*t9+4431*t1*t5*t6*t8^2*t9+4431*t2^2*t3*t7*t9^2+9368*t2^2*t4*t7*t9^2-8862*t3*t4^2*t7*t9^2+8862*t4^3*t7*t9^2-9368*t1*t2*t5*t7*t9^2+13799*t3*t5^2*t7*t9^2-9368*t4*t5^2*t7*t9^2+9368*t1*t2*t6*t7*t9^2-4937*t3*t5*t6*t7*t9^2+13799*t4*t5*t6*t7*t9^2-4431*t3*t6^2*t7*t9^2-8862*t4*t6^2*t7*t9^2-4431*t3*t7^3*t9^2+4431*t4*t7^3*t9^2-13799*t2^2*t5*t8*t9^2+13799*t5^3*t8*t9^2+4431*t2^2*t6*t8*t9^2-9874*t5^2*t6*t8*t9^2-8356*t5*t6^2*t8*t9^2+4431*t6^3*t8*t9^2-8862*t1*t5*t7*t8*t9^2-8862*t1*t6*t7*t8*t9^2-14305*t2*t6*t8^2*t9^2-9368*t3*t7*t8^2*t9^2-8862*t4*t7*t8^2*t9^2-13799*t5*t8^3*t9^2-4431*t6*t8^3*t9^2+8862*t1*t2^2*t9^3-8862*t1*t5^2*t9^3+3419*t1*t5*t6*t9^3+5443*t1*t6^2*t9^3+14305*t2^2*t7*t9^3-3419*t5^2*t7*t9^3+3419*t5*t6*t7*t9^3+3419*t1*t2*t8*t9^3+7467*t2*t7*t8*t9^3-5443*t1*t8^2*t9^3+14305*t7*t8^2*t9^3-6838*t1*t3*t9^4+6838*t1*t4*t9^4-7467*t3*t7*t9^4+7467*t4*t7*t9^4+6838*t5*t8*t9^4-6838*t6*t8*t9^4-13799*t2^3*t7*t9-9368*t1*t3*t5*t7*t9+4431*t2*t5^2*t7*t9-9368*t1*t4*t6*t7*t9+4431*t2*t5*t6*t7*t9+13799*t2*t7^3*t9+13799*t1*t2^2*t8*t9-13799*t1*t5^2*t8*t9-8862*t1*t5*t6*t8*t9-9368*t1*t6^2*t8*t9+8862*t5*t6*t7*t8*t9+4431*t7^3*t8*t9+4431*t2*t7*t8^2*t9+13799*t1*t8^3*t9-4431*t7*t8^3*t9+8862*t1*t2*t3*t9^2-8862*t1*t2*t4*t9^2-8862*t3*t4*t5*t9^2+8862*t4^2*t5*t9^2+8862*t5^3*t9^2+8862*t3*t4*t6*t9^2-8862*t4^2*t6*t9^2+1012*t5^2*t6*t9^2-5443*t5*t6^2*t9^2-4431*t6^3*t9^2+9874*t2*t3*t7*t9^2+7850*t2*t4*t7*t9^2-8862*t1*t5*t7*t9^2+8862*t1*t6*t7*t9^2-8862*t2*t5*t8*t9^2+506*t3*t7*t8*t9^2+8356*t4*t7*t8*t9^2-13293*t5*t8^2*t9^2+4431*t6*t8^2*t9^2-3419*t1*t2*t9^3+12281*t2*t7*t9^3+14305*t1*t8*t9^3-7467*t7*t8*t9^3+10257*t5*t9^4-10257*t6*t9^4-13799*t2^2*t3*t7+13799*t3*t4^2*t7-13799*t1*t2*t5*t7+13799*t4*t5*t6*t7+13799*t3*t7^3-4431*t5*t6^2*t8-13799*t3*t7*t8^2-13799*t1*t2^2*t9+13799*t1*t5^2*t9+8862*t1*t5*t6*t9+9368*t1*t6^2*t9-13293*t2^2*t7*t9-8862*t5^2*t7*t9+8862*t5*t6*t7*t9+8862*t1*t2*t8*t9-8862*t2*t7*t8*t9-9368*t1*t8^2*t9+4431*t7*t8^2*t9-3419*t1*t3*t9^2+3419*t1*t4*t9^2+14305*t2*t5*t9^2-9874*t3*t7*t9^2-2407*t4*t7*t9^2-5443*t5*t8*t9^2-3419*t6*t8*t9^2+13799*t1*t2*t4+13799*t3*t4*t5+13799*t4^2*t6-4431*t5^2*t6+4431*t5*t6^2-8862*t2*t3*t7+4431*t2*t4*t7-4431*t1*t5*t7+4431*t1*t6*t7-4431*t3*t7*t8-13799*t4*t7*t8-13799*t6*t8^2-8862*t1*t2*t9-4937*t2*t7*t9-4431*t1*t8*t9-9874*t7*t8*t9-10886*t5*t9^2+10886*t6*t9^2-4431*t1*t3+4431*t1*t4-4431*t2*t5+4937*t4*t7-13799*t5*t8-4431*t6*t8-9368*t5+9368*t6
 RESULT reduced_g_10 -4*t1*t2*t3*t7*t9^3+4*t1*t2*t4*t7*t9^3-2*t2^2*t5*t7*t9^3+2*t2^2*t6*t7*t9^3-2*t1*t2*t5*t8*t9^3+2*t1*t2*t6*t8*t9^3-4*t2*t5*t7*t8*t9^3+4*t2*t6*t7*t8*t9^3+4*t1*t5*t8^2*t9^3-4*t1*t6*t8^2*t9^3-2*t2*t4*t5*t7*t9^2-2*t1*t5^2*t7*t9^2+2*t2*t4*t6*t7*t9^2+2*t1*t6^2*t7*t9^2+2*t2*t5^2*t8*t9^2-2*t2*t5*t6*t8*t9^2+4*t1*t2*t7*t8*t9^2-4*t3*t6*t7*t8*t9^2+4*t4*t6*t7*t8*t9^2-2*t2*t7^2*t8*t9^2-4*t2^2*t8^2*t9^2-4*t5*t6*t8^2*t9^2+4*t6^2*t8^2*t9^2+2*t1*t7*t8^2*t9^2-8*t2^2*t3*t9^3+8*t2^2*t4*t9^3+16*t1*t3*t7*t9^3-16*t1*t4*t7*t9^3+24*t2*t5*t7*t9^3-24*t2*t6*t7*t9^3+8*t3*t7^2*t9^3-8*t4*t7^2*t9^3-16*t1*t5*t8*t9^3+16*t1*t6*t8*t9^3+16*t5*t7*t8*t9^3-16*t6*t7*t8*t9^3-8*t3*t8^2*t9^3+8*t4*t8^2*t9^3-2*t1*t2*t3*t7*t9+2*t1*t2*t4*t7*t9-2*t2^2*t5*t7*t9+2*t1*t2*t6*t8*t9-4*t2*t6*t7*t8*t9+4*t1*t6*t8^2*t9-2*t2^3*t9^2+8*t1*t3*t5*t9^2-8*t1*t4*t5*t9^2-8*t1*t3*t6*t9^2+8*t1*t4*t6*t9^2-4*t2*t5*t6*t9^2+4*t2*t6^2*t9^2-8*t1*t2*t7*t9^2-4*t3*t5*t7*t9^2+12*t4*t5*t7*t9^2+4*t3*t6*t7*t9^2-12*t4*t6*t7*t9^2+4*t2*t7^2*t9^2+20*t2^2*t8*t9^2+8*t5*t6*t8*t9^2-8*t6^2*t8*t9^2-24*t1*t7*t8*t9^2+18*t2*t8^2*t9^2+4*t8^3*t9^2+32*t2*t3*t9^3-32*t2*t4*t9^3+32*t1*t5*t9^3-32*t1*t6*t9^3-64*t5*t7*t9^3+64*t6*t7*t9^3+16*t3*t8*t9^3-16*t4*t8*t9^3-2*t2*t4*t5*t7-2*t2*t3*t6*t7-4*t2*t5*t6*t8-6*t2^2*t3*t9+2*t2^2*t4*t9-2*t1*t2*t6*t9+4*t1*t3*t7*t9-4*t1*t4*t7*t9+12*t2*t5*t7*t9+2*t3*t7^2*t9-2*t4*t7^2*t9-12*t1*t5*t8*t9-8*t1*t6*t8*t9+8*t6*t7*t8*t9-2*t3*t8^2*t9+2*t4*t8^2*t9-4*t2^2*t9^2-16*t5^2*t9^2+32*t5*t6*t9^2-16*t6^2*t9^2+40*t1*t7*t9^2-88*t2*t8*t9^2-32*t8^2*t9^2+4*t1*t3*t5+2*t2*t5^2+4*t1*t4*t6+4*t2*t5*t6+2*t2*t6^2-4*t1*t2*t7+4*t4*t5*t7+4*t3*t6*t7+4*t2^2*t8+8*t5*t6*t8-2*t1*t7*t8+2*t2*t8^2+24*t2*t3*t9+16*t1*t5*t9-16*t1*t6*t9-16*t5*t7*t9+16*t6*t7*t9+4*t3*t8*t9-20*t4*t8*t9+40*t2*t9^2+80*t8*t9^2-4*t2^2-4*t5^2+8*t5*t6-4*t6^2+10*t1*t7-20*t2*t8-4*t8^2+10*t2+20*t8
-STAGE std_J_done 89
+STAGE std_J_done 88
 RESULT target_1 y(10)^2
 RESULT target_2 y(9)*y(10)
 RESULT target_3 y(8)*y(10)
@@ -101,34 +101,34 @@ RESULT target_52 y(1)*y(3)
 RESULT target_53 y(2)^2
 RESULT target_54 y(1)*y(2)
 RESULT target_55 y(1)^2
-STAGE product 1 of 55 89
-STAGE product 2 of 55 89
-STAGE product 3 of 55 89
-STAGE product 4 of 55 89
-STAGE product 5 of 55 89
-STAGE product 6 of 55 89
-STAGE product 7 of 55 89
-STAGE product 8 of 55 89
-STAGE product 9 of 55 89
-STAGE product 10 of 55 89
-STAGE product 11 of 55 89
-STAGE product 12 of 55 89
-STAGE product 13 of 55 89
-STAGE product 14 of 55 89
-STAGE product 15 of 55 89
-STAGE product 16 of 55 89
-STAGE product 17 of 55 89
-STAGE product 18 of 55 89
-STAGE product 19 of 55 89
-STAGE product 20 of 55 89
-STAGE product 21 of 55 89
-STAGE product 22 of 55 89
-STAGE product 23 of 55 89
-STAGE product 24 of 55 89
-STAGE product 25 of 55 89
-STAGE product 26 of 55 89
-STAGE product 27 of 55 89
-STAGE product 28 of 55 89
+STAGE product 1 of 55 88
+STAGE product 2 of 55 88
+STAGE product 3 of 55 88
+STAGE product 4 of 55 88
+STAGE product 5 of 55 88
+STAGE product 6 of 55 88
+STAGE product 7 of 55 88
+STAGE product 8 of 55 88
+STAGE product 9 of 55 88
+STAGE product 10 of 55 88
+STAGE product 11 of 55 88
+STAGE product 12 of 55 88
+STAGE product 13 of 55 88
+STAGE product 14 of 55 88
+STAGE product 15 of 55 88
+STAGE product 16 of 55 88
+STAGE product 17 of 55 88
+STAGE product 18 of 55 88
+STAGE product 19 of 55 88
+STAGE product 20 of 55 88
+STAGE product 21 of 55 88
+STAGE product 22 of 55 88
+STAGE product 23 of 55 88
+STAGE product 24 of 55 88
+STAGE product 25 of 55 88
+STAGE product 26 of 55 88
+STAGE product 27 of 55 88
+STAGE product 28 of 55 88
 STAGE product 29 of 55 89
 STAGE product 30 of 55 89
 STAGE product 31 of 55 89
@@ -136,33 +136,33 @@ STAGE product 32 of 55 89
 STAGE product 33 of 55 89
 STAGE product 34 of 55 89
 STAGE product 35 of 55 89
-STAGE product 36 of 55 90
-STAGE product 37 of 55 90
-STAGE product 38 of 55 90
-STAGE product 39 of 55 90
-STAGE product 40 of 55 90
-STAGE product 41 of 55 90
-STAGE product 42 of 55 90
-STAGE product 43 of 55 90
-STAGE product 44 of 55 90
-STAGE product 45 of 55 90
-STAGE product 46 of 55 90
-STAGE product 47 of 55 90
-STAGE product 48 of 55 90
-STAGE product 49 of 55 90
-STAGE product 50 of 55 90
-STAGE product 51 of 55 90
-STAGE product 52 of 55 90
-STAGE product 53 of 55 90
-STAGE product 54 of 55 90
-STAGE product 55 of 55 90
-STAGE std_Q_start generators 512 94
+STAGE product 36 of 55 89
+STAGE product 37 of 55 89
+STAGE product 38 of 55 89
+STAGE product 39 of 55 89
+STAGE product 40 of 55 89
+STAGE product 41 of 55 89
+STAGE product 42 of 55 89
+STAGE product 43 of 55 89
+STAGE product 44 of 55 89
+STAGE product 45 of 55 89
+STAGE product 46 of 55 89
+STAGE product 47 of 55 89
+STAGE product 48 of 55 89
+STAGE product 49 of 55 89
+STAGE product 50 of 55 89
+STAGE product 51 of 55 89
+STAGE product 52 of 55 89
+STAGE product 53 of 55 89
+STAGE product 54 of 55 89
+STAGE product 55 of 55 89
+STAGE std_Q_start generators 512 93
 RESULT nakayama_mN_in_Q_plus_mN1 0
 RESULT sq_size 344
-STAGE std_Q_done 165
-STAGE normal_forms_done 166
+STAGE std_Q_done 164
+STAGE normal_forms_done 164
 RESULT monomials 54
-STAGE syzygies_done 166
+STAGE syzygies_done 164
 RESULT targets 55
 RESULT relations 21
 RESULT rel_1 0;0;0;0;0;0;0;6007;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;1;0;0;0

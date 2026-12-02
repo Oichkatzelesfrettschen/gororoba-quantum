@@ -394,7 +394,9 @@ def rank(rows: list[list[sympy.Expr]]) -> int:
     return sympy.Matrix(rows).rank(simplify=True) if rows else 0
 
 
-def summarize(task: tuple[dict[str, Any], dict[str, list[sympy.Expr]], list[int], list[list[sympy.Expr]], int]) -> dict[str, Any]:
+def summarize(
+    task: tuple[dict[str, Any], dict[str, list[sympy.Expr]], list[int], list[list[sympy.Expr]], int],
+) -> dict[str, Any]:
     """One arc's row: K2, P1, P2 on its selected limit coordinates and its rank over the fixed span."""
     arc, gens, selected, span_rows, base = task
     keys = ("kind", "family", "index", "slow", "k", "a", "closure_nonzero", "nu", "difference_order")
