@@ -8,6 +8,7 @@ float-free JSON (numbers as fixed-decimal strings), so their replay needs no run
 | File | Content |
 |---|---|
 | `bit4_xx_isa.py`, `xx_isa.json` | the frozen fits scored on the XX arm's own compile beside the cross-compile score (gates core-bit4-xx-isa-replay and -self-test) |
+| [fez_scan_prediction.md](fez_scan_prediction.md) | prediction for the forward scan of a coherent idle phase on the 2026-11-06 ibm_fez compile, written before the scan |
 | [xx_isa_prediction.md](xx_isa_prediction.md) | prediction and decision rule for scoring the frozen fits on the XX arm's own compile, written before that run |
 | `wires.json` | per-wire quasi-static detuning and per-edge static ZZ on region 0, with and without XX; Walsh fingerprint against the baseline hardware arm |
 | `extend.json` | families D to G on region 0 (ZZ on every edge, readout asymmetry, T1, sx over-rotation, CZ conditional phase), scans and roots at G16 = -0.126 and -0.165 |
