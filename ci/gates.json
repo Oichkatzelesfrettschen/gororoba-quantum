@@ -6742,6 +6742,9 @@
       "name": "core-a5-w8-nm-real-limits",
       "seconds": 90.0,
       "workers": "all",
+      "replays": [
+        "docs/evidence/a5-exceptional-fibers/working/runs/w8-nm-real-limits/result.json"
+      ],
       "requires": [
         "singular"
       ]

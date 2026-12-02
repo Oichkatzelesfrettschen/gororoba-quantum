@@ -283,6 +283,7 @@ def _singular(text: str, label: str) -> dict[str, str]:
         path.write_text(text, encoding="utf-8")
         done = subprocess.run(
             ["Singular", "-q", "--no-rc", str(path)],
+            stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
             timeout=TIMEOUT_SECONDS,
