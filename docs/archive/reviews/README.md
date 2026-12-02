@@ -7,12 +7,12 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [a5-e8-vb-live-boost/README.md](a5-e8-vb-live-boost/README.md) | codex and Neon on the E8-bar -> VB live-boost pilots (PR 1132, A5-739, A5-740), then the Advisor |
 | [orientation-merged-readout-qubit/README.md](orientation-merged-readout-qubit/README.md) | opencode glm red team on the per-operand readout list of the A5-242 merged run (PR 1131) |
 | [bit4-idle-phase-producer/README.md](bit4-idle-phase-producer/README.md) | codex and an opencode glm red team on the bit-4 idle-phase producer and its CZ-phase competitor fit (PR 1126) |
 | [a5-e8-vb-boost-chart/README.md](a5-e8-vb-boost-chart/README.md) | The Advisor on the E8-bar -> VB boost plan and chart probe (PR 1129, A5-738): the retained chart holds except where 9 w^4 + 1 = 0 |
 | [a5-grading-characters/README.md](a5-grading-characters/README.md) | The Advisor and hosted Codex on the grading characters of A_5 (PR 1125, A5-734): the transport diagonal is chi_8, not the A5-013 action; products through cd_multiply_exact and the C conjugation checked |
 | [a5-w8-nm-real-limits/README.md](a5-w8-nm-real-limits/README.md) | The Advisor on the W8 -> N- real-limit record (PR 1133, A5-741): transversality retained, the G_2(C) x C^* tangent, X+ and X- excluded by the strata memberships |
-||||||| 00f72508f
 | [a5-incidence-claims/README.md](a5-incidence-claims/README.md) | The Advisor on the per-incidence claim table (PR 1130): the boundary cells under A5-415 are done where the real statement holds, the VB cells cite A5-419 |
 | [seed-provenance-tuple-range/README.md](seed-provenance-tuple-range/README.md) | The Advisor on the seed scan for tuple(range()) and list(range()) seeds (PR 1124): the 56 reproduction rows, per-producer gate coverage and the forms still outside the scan |
 | [a5-iso-class-independence/README.md](a5-iso-class-independence/README.md) | The Advisor on the independence of the 17 Iso classes in I/mI (PR 1123, A5-733): the germ read from the certificate and a control on the J0 + m I rows |
