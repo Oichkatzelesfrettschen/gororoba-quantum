@@ -15,6 +15,7 @@ import json
 from pathlib import Path
 from types import ModuleType
 
+import pytest
 from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister, qpy
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -138,6 +139,7 @@ def test_readout_sites_read_only_the_member_registers_of_a_fused_pub() -> None:
     _expect(check.swap_site_failures(sites) == [], "a swap separated in its own register was refused")
 
 
+@pytest.mark.audit
 def test_swap_guard_refuses_the_retained_merged_compile() -> None:
     """The submitted merged run holds the compile of its binding dry run (one isa.qpy digest); every swap member of
     that compile measures bit 4 on its control's qubit in all 11 regions, which the readout-site guard refuses."""
