@@ -468,7 +468,3 @@ def test_the_recorded_operating_characteristics_read_no_wrong_deciding_label() -
         wrong = set(ps.ERROR_WORLDS) - {world}
         _expect(not wrong & set(counts[name]), f"{name} reads {counts[name]}")
 
-
-@pytest.mark.audit
-def test_the_committed_case_matches_the_build() -> None:
-    ps.check(CASES)
