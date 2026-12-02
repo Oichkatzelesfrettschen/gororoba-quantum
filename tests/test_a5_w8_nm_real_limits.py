@@ -33,11 +33,12 @@ def _on_arc(mod: ModuleType, name: str, germ: str) -> list[sympy.Expr]:
 def test_the_arcs_lie_where_the_record_says() -> None:
     mod = load()
     r = sympy.Symbol("r")
-    for name in ("a", "b", "iso"):
+    for name in ("a", "b", "c", "iso", "b-tangent"):
         if any(_on_arc(mod, name, mod.J_W8)):
             raise AssertionError(f"{name}: J_W8 does not vanish")
-    if _on_arc(mod, "a", "s8") != [11 * r] or _on_arc(mod, "b", "s8") != [5 * r**3] or _on_arc(mod, "iso", "s8") != [0]:
-        raise AssertionError("Iso residuals differ from the README")
+    residuals = {name: _on_arc(mod, name, "s8") for name in ("a", "b", "c", "iso", "b-tangent")}
+    if residuals != {"a": [11 * r], "b": [5 * r**3], "c": [7 * r**3], "iso": [0], "b-tangent": [0]}:
+        raise AssertionError(f"Iso residuals differ from the README: {residuals}")
     if _on_arc(mod, "b-flip", mod.J_W8)[2] != 80 * r**4:
         raise AssertionError("the flipped arc should leave V(J_W8) at order 4")
 

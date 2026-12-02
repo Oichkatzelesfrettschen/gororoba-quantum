@@ -41,3 +41,10 @@ first seen in scratch runs on the compute workstation:
 minAssGTZ of K over Q(i) returns the primes of degrees 20 (9 linear forms) and 30 (4 linear forms), 32 s. In scratch
 runs on the compute workstation the limit of arc a satisfies every generator of the degree-20 prime and 27 of the
 degree-30 prime fail; the limit of arc b satisfies both, so it lies on C_20 n C_30.
+
+## Arc c (added 2026-12-02, from the agy Neon review of PR 1133)
+
+The agy Neon review computed this arc in its own scratch run on the compute workstation and reported: J_W8 = 0,
+s8 = 7 r^3, ten-Pfaffian order 4, limit on V(K) with the degree-30 prime holding it and 26 generators of the degree-20
+prime nonzero. Predicted here from that report, before this producer's run: ranks 6 and 10, no nonzero principal
+12 x 12 minor, ten-Pfaffian order 4, selected-generator order 4, 0 of 144 relations nonzero, limit on C_30 alone.

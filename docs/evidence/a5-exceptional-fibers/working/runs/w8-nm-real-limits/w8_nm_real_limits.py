@@ -1,4 +1,4 @@
-"""Real arcs of W8 into the N- basepoint on the weight slice: two controls and two rejecting arcs (MATH-309).
+"""Real arcs of W8 into the N- basepoint on the weight slice: three controls and three rejecting arcs (MATH-309).
 
 The weight slice of A5-421 at the N- basepoint is z_0 + sum_k s_k n_k, s in C^9, with the 15 x 15 skew matrix C(s)
 of the retained Iso and W8 slice-map scripts (the C block of map-wm-qi.sing in ../w8-induced-slice-map/, bound here
@@ -17,11 +17,15 @@ Arcs (coordinates s1..s9):
 - `b-flip`: arc b with s9 reversed, a rejecting control that leaves V(J_W8).
 - `iso`: the line r (1, 2, 3, 0, 5, 7, 0, 0, -109/4), inside the Iso germ, a rejecting control for the Iso residual.
 - `b-tangent`: the tangent line of arc b alone, r (1, 2, 0, 0, 0, 3, 0, 0, 0), which lies in V(J_W8) at nullity 12.
+- `c`: (r, 3/2 r - 11 r^2, r^2, 0, 3 r^2, -5 r - 51/4 r^2 + 77 r^3, 0, 7 r^3, 5 r^2), inside V(J_W8) with
+  s8 = 7 r^3; its tangent also lies in span(s1, s2, s6), and its limit lies on C_30 alone (the arc of the agy Neon
+  review of PR 1133).
 
-For arcs a, b and b-flip, and for arc a with its limit moved, the record also takes the leading coefficients of the 24
-selected Pfaffians of the Schur form W (the generators G of map-wm-qi.log) and evaluates the 144 relations of K
-(relations-wm-qi.log) and the generators of the two minimal primes of K there: the limit of an arc in W8 lies on
-V_+(K), the limit of a on C_20 alone and that of b on C_20 n C_30, and the two mutants leave V_+(K).
+For arcs a, b, c and b-flip, and for arc a with its limit moved, one Singular run takes the leading coefficients of the
+24 selected Pfaffians of the Schur form W (the generators G of map-wm-qi.log) and evaluates there the 144 relations of K
+(relations-wm-qi.log) and the generators of the two minimal primes of K, computed once: the limit of an arc in W8 lies
+on V_+(K), the limit of a on C_20 alone, that of b on C_20 n C_30 and that of c on C_30 alone, and the two mutants
+leave V_+(K).
 
 The record also binds the C block to the weight-slice frame of weight_slice_fiber_relations.build_slice("N-") entry by
 entry, and checks that the orbit tangent space at z_0 and the nine normal vectors span C^15 (the slice is transverse).
@@ -60,8 +64,15 @@ SCHEMA = "gororoba.a5.w8-nm-real-limits/1"
 SOURCE = HERE.parent / "w8-induced-slice-map" / "map-wm-qi.sing"
 SOURCE_LOG = HERE.parent / "w8-induced-slice-map" / "map-wm-qi.log"
 RELATIONS_LOG = HERE.parent / "w8-induced-slice-map" / "relations-wm-qi.log"
-# (arc, add 1 to the first limit coordinate): the limit-point test of the selected generators against K
-LIMITS: tuple[tuple[str, bool], ...] = (("a", False), ("b", False), ("b-flip", False), ("a", True))
+# (arc, add 1 to the first limit coordinate): the limit-point test of the selected generators against K, with the
+# expected (order of the selected generators, limit on V(K), degrees of the primes of K that hold the limit)
+LIMITS: dict[tuple[str, bool], tuple[int, bool, frozenset[int] | None]] = {
+    ("a", False): (2, True, frozenset({20})),
+    ("b", False): (4, True, frozenset({20, 30})),
+    ("c", False): (4, True, frozenset({30})),
+    ("b-flip", False): (4, False, None),
+    ("a", True): (2, False, None),
+}
 TIMEOUT_SECONDS = 1800
 SLICE = ("s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9")
 ARCS: dict[str, tuple[str, ...]] = {
@@ -70,7 +81,9 @@ ARCS: dict[str, tuple[str, ...]] = {
     "b-flip": ("r", "2*r", "0", "0", "0", "3*r", "0", "5*r^3", "10*r^3"),
     "iso": ("r", "2*r", "3*r", "0", "5*r", "7*r", "0", "0", "(-109/4)*r"),
     "b-tangent": ("r", "2*r", "0", "0", "0", "3*r", "0", "0", "0"),
+    "c": ("r", "(3/2)*r-11*r^2", "r^2", "0", "3*r^2", "-5*r-(51/4)*r^2+77*r^3", "0", "7*r^3", "5*r^2"),
 }
+C_MIRROR = re.compile(r"; C\[(\d+),(\d+)\]=-C\[(\d+),(\d+)\];$")
 C_ENTRY = re.compile(r"^C\[(\d+),(\d+)\]=(.*?); C\[")
 J_W8 = "s4,s7,s5^2+4*s1*s9+4*s2*s8+4*s3*s6"
 J_ISO = J_W8 + ",s8"
@@ -154,11 +167,19 @@ def slice_binding(c_text: str | None = None) -> dict[str, int]:
     names: dict[str, Any] = {f"s{k + 1}": s[k] for k in range(9)}
     names["i"] = sp.I
     entries = differ = 0
+    pairs: set[tuple[int, int]] = set()
     for line in (c_text if c_text is not None else c_block()).splitlines():
         found = C_ENTRY.match(line)
-        if found is None:
+        mirror = C_MIRROR.search(line)
+        if found is None or mirror is None:
             raise SystemExit(f"unreadable C line {line[:60]}")
         a, b = int(found.group(1)) - 1, int(found.group(2)) - 1
+        _require(a < b, f"C[{a + 1},{b + 1}] is not above the diagonal")
+        _require(
+            mirror.groups() == (found.group(2), found.group(1), found.group(1), found.group(2)),
+            f"C[{a + 1},{b + 1}] lacks its skew mirror",
+        )
+        pairs.add((a, b))
         entries += 1
         if sp.expand(sp.sympify(found.group(3).replace("^", "**"), locals=names) - frame[a, b]) != 0:
             differ += 1
@@ -168,14 +189,21 @@ def slice_binding(c_text: str | None = None) -> dict[str, int]:
     generators += [sp.eye(15)]
     tangent = sp.Matrix.hstack(*sp.Matrix.hstack(*[g * piece.z0 for g in generators]).columnspace())
     joint = sp.Matrix.hstack(tangent, *[vector for _, vector in piece.normal]).rank()
+    _require(len(pairs) == entries == 105, f"{len(pairs)} distinct pairs among {entries} C lines, expected 105")
     return {"c_entries": entries, "c_entries_differ": differ, "tangent_rank": tangent.shape[1], "joint_rank": joint}
 
 
-def limit_script(name: str, perturb: bool) -> str:
-    """Leading coefficients of the 24 selected Pfaffians of the Schur form W along an arc, tested on the 144 relations.
+def limit_label(item: tuple[str, bool]) -> str:
+    name, perturb = item
+    return name.replace("-", "") + ("p" if perturb else "")
+
+
+def limit_script(items: list[tuple[str, bool]]) -> str:
+    """Leading coefficients of the 24 selected Pfaffians of W along each arc, tested on K and on its minimal primes.
 
     W, the frame and the Pfaffian enumeration are the first 149 lines of map-wm-qi.sing; the selection is its log's
     `selected` line; the relations are the RELATION lines of relations-wm-qi.log, each term i,j:c meaning c y_i y_j.
+    The minimal primes of K are computed once and evaluated at every limit.
     """
     head = "\n".join(SOURCE.read_text(encoding="utf-8").splitlines()[:149])
     _require(
@@ -197,8 +225,36 @@ def limit_script(name: str, perturb: bool) -> str:
                 terms.append(f"({coefficient})*y({first})*y({second})")
             relations.append("+".join(terms))
     _require(len(relations) == 144, f"relations-wm-qi.log holds {len(relations)} relations, expected 144")
-    image = ",".join(x.replace("r", "t") for x in ARCS[name])
-    shift = "yl2[1]=yl2[1]+1;" if perturb else ""
+    per_arc = []
+    for item in items:
+        name, _ = item
+        tag = limit_label(item)
+        image = ",".join(x.replace("r", "t") for x in ARCS[name])
+        per_arc += [
+            f"map phi_{tag}=r,{image},0; ideal P_{tag}=phi_{tag}(PF);",
+            f"int nu_{tag}=-1; int nuall_{tag}=-1;",
+            f"for(j=1;j<=size(sel);j++){{ if(P_{tag}[sel[j]]!=0){{ if(nu_{tag}<0 or lowdeg(P_{tag}[sel[j]])<nu_{tag})"
+            f"{{nu_{tag}=lowdeg(P_{tag}[sel[j]]);}} }} }}",
+            f"for(j=1;j<=126;j++){{ if(P_{tag}[j]!=0){{ if(nuall_{tag}<0 or lowdeg(P_{tag}[j])<nuall_{tag})"
+            f"{{nuall_{tag}=lowdeg(P_{tag}[j]);}} }} }}",
+            f'print("RESULT {tag}_order_selected "+string(nu_{tag}));',
+            f'print("RESULT {tag}_order_all "+string(nuall_{tag}));',
+            f"ideal yl_{tag}; for(j=1;j<=size(sel);j++){{ yl_{tag}[j]=subst(jet(P_{tag}[sel[j]],nu_{tag})"
+            f"-jet(P_{tag}[sel[j]],nu_{tag}-1),t,1); }}",
+            f"int nz_{tag}=0; for(j=1;j<=size(sel);j++){{ if(yl_{tag}[j]!=0){{nz_{tag}++;}} }}",
+            f'print("RESULT {tag}_limit_nonzero "+string(nz_{tag}));',
+        ]
+    evaluations = []
+    for item in items:
+        tag = limit_label(item)
+        shift = f"y_{tag}[1]=y_{tag}[1]+1;" if item[1] else ""
+        evaluations += [
+            f"ideal y_{tag}=imap(A,yl_{tag}); {shift} map at_{tag}=Y,0,y_{tag}[1..24];",
+            f'print("RESULT {tag}_relations_nonzero_at_limit "+string(size(simplify(at_{tag}(K),2))));',
+            "for(q=1;q<=size(Lp);q++){ ideal Pq=std(Lp[q]);",
+            f' print("RESULT {tag}_prime_"+string(q)+" "+string(mult(Pq))+","+string(size(jet(Pq,1)))',
+            f' +","+string(size(simplify(at_{tag}(Pq),2)))); }}',
+        ]
     return "\n".join(
         (
             head,
@@ -208,26 +264,14 @@ def limit_script(name: str, perturb: bool) -> str:
             " n++; PF[n]=pf4(W,a,b,c,d); }}}}",
             f"intvec sel={selection};",
             "ring A=(0,i),(t),dp; minpoly=i^2+1;",
-            f"map phi=r,{image},0;",
-            "ideal P=phi(PF);",
             "proc lowdeg(poly f){ int k=0; while(jet(f,k)==0){k++;} return(k); }",
-            "int nu=-1; int nuall=-1; int j;",
-            "for(j=1;j<=size(sel);j++){ if(P[sel[j]]!=0){ if(nu<0 or lowdeg(P[sel[j]])<nu){nu=lowdeg(P[sel[j]]);} } }",
-            "for(j=1;j<=126;j++){ if(P[j]!=0){ if(nuall<0 or lowdeg(P[j])<nuall){nuall=lowdeg(P[j]);} } }",
-            'print("RESULT order_selected "+string(nu)); print("RESULT order_all "+string(nuall));',
-            "ideal yl; for(j=1;j<=size(sel);j++){ yl[j]=subst(jet(P[sel[j]],nu)-jet(P[sel[j]],nu-1),t,1); }",
-            "int nz=0; for(j=1;j<=size(sel);j++){ if(yl[j]!=0){nz++;} }",
-            'print("RESULT limit_nonzero "+string(nz));',
+            "int j;",
+            *per_arc,
             "ring Y=(0,i),(t,y(1..24)),dp; minpoly=i^2+1;",
             "ideal K=" + ",".join(relations) + ";",
-            f"ideal yl2=imap(A,yl); {shift}",
-            "map at=Y,0,yl2[1..24]; ideal Kat=at(K);",
             'print("RESULT relations "+string(ncols(K)));',
-            'print("RESULT relations_nonzero_at_limit "+string(size(simplify(Kat,2))));',
             'LIB "primdec.lib"; list Lp=minAssGTZ(K); int q; print("RESULT primes "+string(size(Lp)));',
-            "for(q=1;q<=size(Lp);q++){ ideal Pq=std(Lp[q]); ideal Pat=at(Pq);",
-            ' print("RESULT prime_"+string(q)+" "+string(mult(Pq))+","+string(size(jet(Pq,1)))',
-            ' +","+string(size(simplify(Pat,2)))); }',
+            *evaluations,
             "quit;",
         )
     )
@@ -254,22 +298,29 @@ def _singular(text: str, label: str) -> dict[str, str]:
     return results
 
 
-def run_limit(item: tuple[str, bool]) -> dict[str, Any]:
-    name, perturb = item
-    results = _singular(limit_script(name, perturb), f"limit-{name}{'-perturbed' if perturb else ''}")
-    return {
-        "arc": name,
-        "perturbed": perturb,
-        "order_selected": int(results["order_selected"]),
-        "order_all": int(results["order_all"]),
-        "limit_nonzero": int(results["limit_nonzero"]),
-        "relations": int(results["relations"]),
-        "relations_nonzero_at_limit": int(results["relations_nonzero_at_limit"]),
-        # (degree, linear forms in the reduced basis, generators nonzero at the limit) of each minimal prime of K
-        "primes": sorted(
-            [int(x) for x in results[f"prime_{q}"].split(",")] for q in range(1, int(results["primes"]) + 1)
-        ),
-    }
+def run_limits() -> list[dict[str, Any]]:
+    items = list(LIMITS)
+    results = _singular(limit_script(items), "limits")
+    out = []
+    for item in items:
+        tag = limit_label(item)
+        out.append(
+            {
+                "arc": item[0],
+                "perturbed": item[1],
+                "order_selected": int(results[f"{tag}_order_selected"]),
+                "order_all": int(results[f"{tag}_order_all"]),
+                "limit_nonzero": int(results[f"{tag}_limit_nonzero"]),
+                "relations": int(results["relations"]),
+                "relations_nonzero_at_limit": int(results[f"{tag}_relations_nonzero_at_limit"]),
+                # (degree, linear forms in the reduced basis, generators nonzero at the limit) of each prime of K
+                "primes": sorted(
+                    [int(x) for x in results[f"{tag}_prime_{q}"].split(",")]
+                    for q in range(1, int(results["primes"]) + 1)
+                ),
+            }
+        )
+    return out
 
 
 def run_arc(name: str) -> dict[str, Any]:
@@ -298,7 +349,7 @@ def run_arc(name: str) -> dict[str, Any]:
 def build() -> dict[str, Any]:
     names = list(ARCS)
     rows = parallel.ordered_map(run_arc, names, min_items=2)
-    limits = parallel.ordered_map(run_limit, list(LIMITS), min_items=2)
+    limits = run_limits()
     return {
         "limits": limits,
         "schema": SCHEMA,
@@ -319,7 +370,7 @@ def verdicts(record: dict[str, Any]) -> list[str]:
     """The predictions of predictions.md, checked against a record; an empty list means every one held."""
     out: list[str] = []
     arcs = record["arcs"]
-    for name, order in (("a", 2), ("b", 4)):
+    for name, order in (("a", 2), ("b", 4), ("c", 4)):
         row = arcs[name]
         if any(x != "0" for x in row["jw_on_arc"]):
             out.append(f"{name}: J_W8 does not vanish on the arc")
@@ -337,24 +388,21 @@ def verdicts(record: dict[str, Any]) -> list[str]:
     tangent = arcs["b-tangent"]
     if any(x != "0" for x in tangent["jw_on_arc"]) or tangent["rank_at_3_7"] != 8 or tangent["minors12_nonzero"] != 0:
         out.append("b-tangent: the tangent line of b should lie in V(J_W8) with rank 8 (nullity 12)")
-    expected = {
-        ("a", False): (2, 0, True),
-        ("b", False): (4, 0, True),
-        ("b-flip", False): (4, None, False),
-        ("a", True): (2, None, False),
-    }
-    # the degree-20 and degree-30 primes of K that hold each W8 arc limit
-    components = {("a", False): {20}, ("b", False): {20, 30}}
+    found = {(limit["arc"], limit["perturbed"]) for limit in record["limits"]}
+    if found != set(LIMITS) or len(record["limits"]) != len(LIMITS):
+        out.append(f"limits: entries {sorted(found)}, expected {sorted(LIMITS)}")
     for limit in record["limits"]:
-        order, _, on_k = expected[(limit["arc"], limit["perturbed"])]
+        key = (limit["arc"], limit["perturbed"])
+        if key not in LIMITS:
+            continue
+        order, on_k, holding_expected = LIMITS[key]
+        label = f"limit {limit['arc']}{' perturbed' if limit['perturbed'] else ''}"
         degrees = [p[0] for p in limit["primes"]]
         if degrees != [20, 30]:
-            out.append(f"limit {limit['arc']}: minimal primes of degrees {degrees}, expected 20 and 30")
+            out.append(f"{label}: minimal primes of degrees {degrees}, expected 20 and 30")
         holding = {p[0] for p in limit["primes"] if p[2] == 0}
-        key = (limit["arc"], limit["perturbed"])
-        if key in components and holding != components[key]:
-            out.append(f"limit {limit['arc']}: on the primes of degrees {sorted(holding)}")
-        label = f"limit {limit['arc']}{' perturbed' if limit['perturbed'] else ''}"
+        if holding_expected is not None and holding != holding_expected:
+            out.append(f"{label}: on the primes of degrees {sorted(holding)}")
         if limit["order_selected"] != order or limit["order_all"] != order or limit["relations"] != 144:
             out.append(f"{label}: orders {limit['order_selected']}, {limit['order_all']}, expected {order}")
         if (limit["relations_nonzero_at_limit"] == 0) != on_k:
@@ -369,7 +417,7 @@ def verdicts(record: dict[str, Any]) -> list[str]:
 
 
 def self_test() -> list[str]:
-    """Each check rejects its mutant: the retained record passes, and four mutated records and one C line fail."""
+    """Each check rejects its mutant: the retained record passes; seven mutated records and two C lines fail."""
     problems: list[str] = []
     record = json.loads(RECORD.read_text(encoding="utf-8"))
     if verdicts(record):
@@ -388,6 +436,10 @@ def self_test() -> list[str]:
     component_mutant["limits"][1]["primes"][1][2] = 5
     if not verdicts(component_mutant):
         problems.append("a limit of arc b off the degree-30 prime passes")
+    empty = json.loads(json.dumps(record))
+    empty["limits"] = []
+    if not verdicts(empty):
+        problems.append("a record without limits passes")
     for name, key, value in mutants:
         mutant = json.loads(json.dumps(record))
         mutant["arcs"][name][key] = value
@@ -400,6 +452,13 @@ def self_test() -> list[str]:
     lines[0] = lines[0].replace(first.group(3), f"({first.group(3)})+s9", 1)
     if slice_binding("\n".join(lines))["c_entries_differ"] != 1:
         problems.append("a C line moved by + s9 still matches the frame")
+    unmirrored = c_block().splitlines()
+    unmirrored[0] = unmirrored[0].replace("=-C[", "=C[", 1)
+    try:
+        slice_binding("\n".join(unmirrored))
+        problems.append("a C line without its skew mirror passes")
+    except SystemExit:
+        pass
     return problems
 
 
