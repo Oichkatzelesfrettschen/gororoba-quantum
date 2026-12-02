@@ -18,7 +18,7 @@
     "mean_delta": -0.001709,
     "standard_error": 0.001303
    },
-   "distinct_states": 17,
+   "distinct_states": 18,
    "state_mean_tvd_range": [
     0.087815,
     0.104963
@@ -55,7 +55,7 @@
     "mean_delta": -0.018082,
     "standard_error": 0.001519
    },
-   "distinct_states": 17,
+   "distinct_states": 18,
    "state_mean_tvd_range": [
     0.052734,
     0.141502
@@ -92,9 +92,9 @@
     "mean_delta": -0.031616,
     "standard_error": 0.001346
    },
-   "distinct_states": 17,
+   "distinct_states": 18,
    "state_mean_tvd_range": [
-    0.062805,
+    0.061096,
     0.185516
    ],
    "self_check": {
@@ -129,9 +129,9 @@
     "mean_delta": -0.031616,
     "standard_error": 0.001346
    },
-   "distinct_states": 17,
+   "distinct_states": 18,
    "state_mean_tvd_range": [
-    0.087189,
+    0.08548,
     0.2099
    ],
    "self_check": {
@@ -354,7 +354,7 @@
     "mean_delta": -0.009147,
     "standard_error": 0.002392
    },
-   "distinct_states": 17,
+   "distinct_states": 18,
    "state_mean_tvd_range": [
     0.194173,
     0.208268
@@ -392,7 +392,7 @@
     "mean_delta": -0.001483,
     "standard_error": 0.000346
    },
-   "distinct_states": 17,
+   "distinct_states": 18,
    "state_mean_tvd_range": [
     0.069436,
     0.084521
@@ -431,7 +431,7 @@
     "mean_delta": -0.001784,
     "standard_error": 0.000427
    },
-   "distinct_states": 17,
+   "distinct_states": 18,
    "state_mean_tvd_range": [
     0.0819,
     0.086299
@@ -468,7 +468,7 @@
     "mean_delta": -0.004185,
     "standard_error": 0.002446
    },
-   "distinct_states": 17,
+   "distinct_states": 18,
    "state_mean_tvd_range": [
     0.423829,
     0.456335
@@ -505,7 +505,7 @@
     "mean_delta": -0.002874,
     "standard_error": 0.001246
    },
-   "distinct_states": 17,
+   "distinct_states": 18,
    "state_mean_tvd_range": [
     0.084305,
     0.098038
@@ -542,7 +542,7 @@
     "mean_delta": 0.001819,
     "standard_error": null
    },
-   "distinct_states": 17,
+   "distinct_states": 18,
    "state_mean_tvd_range": [
     0.002955,
     0.009003
@@ -579,7 +579,7 @@
     "mean_delta": 0.002239,
     "standard_error": null
    },
-   "distinct_states": 17,
+   "distinct_states": 18,
    "state_mean_tvd_range": [
     0.002158,
     0.008282
@@ -616,7 +616,7 @@
     "mean_delta": 0.002757,
     "standard_error": null
    },
-   "distinct_states": 17,
+   "distinct_states": 18,
    "state_mean_tvd_range": [
     0.003018,
     0.009481
@@ -653,7 +653,7 @@
     "mean_delta": 0.002431,
     "standard_error": null
    },
-   "distinct_states": 17,
+   "distinct_states": 18,
    "state_mean_tvd_range": [
     0.00215,
     0.0084
@@ -690,7 +690,7 @@
     "mean_delta": -0.002475,
     "standard_error": 0.000835
    },
-   "distinct_states": 17,
+   "distinct_states": 18,
    "state_mean_tvd_range": [
     0.0074,
     0.029415
@@ -743,7 +743,7 @@
     "mean_delta": -0.000195,
     "standard_error": null
    },
-   "distinct_states": 17,
+   "distinct_states": 18,
    "state_mean_tvd_range": [
     0.005879,
     0.010444
@@ -780,7 +780,7 @@
     "mean_delta": -7.1e-05,
     "standard_error": null
    },
-   "distinct_states": 17,
+   "distinct_states": 18,
    "state_mean_tvd_range": [
     0.006358,
     0.009675
@@ -1039,7 +1039,7 @@
     "mean_delta": -0.001238,
     "standard_error": 0.000794
    },
-   "distinct_states": 17,
+   "distinct_states": 18,
    "state_mean_tvd_range": [
     0.165804,
     0.172096
@@ -1076,7 +1076,7 @@
     "mean_delta": -0.000464,
     "standard_error": 0.000985
    },
-   "distinct_states": 17,
+   "distinct_states": 18,
    "state_mean_tvd_range": [
     0.158361,
     0.161922
@@ -1113,7 +1113,7 @@
     "mean_delta": -0.000568,
     "standard_error": 0.000299
    },
-   "distinct_states": 17,
+   "distinct_states": 18,
    "state_mean_tvd_range": [
     0.171463,
     0.181927
@@ -1187,7 +1187,7 @@
     "mean_delta": -0.000128,
     "standard_error": 0.00017
    },
-   "distinct_states": 17,
+   "distinct_states": 18,
    "state_mean_tvd_range": [
     0.046187,
     0.058904
@@ -1224,7 +1224,7 @@
     "mean_delta": 0.000576,
     "standard_error": 0.000406
    },
-   "distinct_states": 17,
+   "distinct_states": 18,
    "state_mean_tvd_range": [
     0.031589,
     0.043023
@@ -1261,7 +1261,7 @@
     "mean_delta": 8e-05,
     "standard_error": 0.000667
    },
-   "distinct_states": 17,
+   "distinct_states": 18,
    "state_mean_tvd_range": [
     0.15781,
     0.177578
@@ -1298,7 +1298,7 @@
     "mean_delta": 0.003554,
     "standard_error": 0.000218
    },
-   "distinct_states": 17,
+   "distinct_states": 18,
    "state_mean_tvd_range": [
     0.036066,
     0.045064
@@ -1409,7 +1409,7 @@
     "mean_delta": -0.000395,
     "standard_error": 0.0002
    },
-   "distinct_states": 17,
+   "distinct_states": 18,
    "state_mean_tvd_range": [
     0.035582,
     0.042035
@@ -1483,7 +1483,7 @@
     "mean_delta": -0.010585,
     "standard_error": 0.001969
    },
-   "distinct_states": 17,
+   "distinct_states": 18,
    "state_mean_tvd_range": [
     0.186911,
     0.20905
@@ -1557,7 +1557,7 @@
     "mean_delta": -0.009861,
     "standard_error": 0.000727
    },
-   "distinct_states": 17,
+   "distinct_states": 18,
    "state_mean_tvd_range": [
     0.164431,
     0.186519
@@ -1594,7 +1594,7 @@
     "mean_delta": -0.008551,
     "standard_error": 0.000881
    },
-   "distinct_states": 17,
+   "distinct_states": 18,
    "state_mean_tvd_range": [
     0.126806,
     0.146907
@@ -1631,7 +1631,7 @@
     "mean_delta": -0.011874,
     "standard_error": 0.00067
    },
-   "distinct_states": 17,
+   "distinct_states": 18,
    "state_mean_tvd_range": [
     0.136923,
     0.166822
@@ -1653,13 +1653,235 @@
    "executed_after_current": true
   },
   {
+   "run": "results/live/2026-11-30T190654.033086Z",
+   "backend": "ibm_kingston",
+   "members": 11,
+   "shots": {
+    "16384": 11
+   },
+   "execution_mean_tvd": [
+    0.202084
+   ],
+   "current_minus_execution": {
+    "replicas": 81,
+    "pubs": 11,
+    "mean_delta": -0.011083,
+    "standard_error": 0.001213
+   },
+   "distinct_states": 18,
+   "state_mean_tvd_range": [
+    0.184273,
+    0.207008
+   ],
+   "self_check": {
+    "pairs": 81,
+    "mean_abs_ghost_minus_recorded_tvd": 0.003875,
+    "max_abs_ghost_minus_recorded_tvd": 0.010865,
+    "mean_abs_ghost_minus_resampled_tvd": 0.003663,
+    "mean_ghost_minus_recorded_tvd": 0.000342,
+    "sd": 0.004648
+   },
+   "calibration_change": {
+    "qubits": 48,
+    "execution_snapshot": "docs/evidence/calibration/history/ibm_kingston/20261130T1050350800.json",
+    "cz_error_change": 7.7098e-05,
+    "readout_error_change": 0.000236511
+   },
+   "executed_after_current": true
+  },
+  {
+   "run": "results/live/2026-11-30T190902.960695Z",
+   "backend": "ibm_kingston",
+   "members": 11,
+   "shots": {
+    "16384": 11
+   },
+   "execution_mean_tvd": [
+    0.149401
+   ],
+   "current_minus_execution": {
+    "replicas": 81,
+    "pubs": 11,
+    "mean_delta": -0.009475,
+    "standard_error": 0.000761
+   },
+   "distinct_states": 18,
+   "state_mean_tvd_range": [
+    0.131347,
+    0.154707
+   ],
+   "self_check": {
+    "pairs": 81,
+    "mean_abs_ghost_minus_recorded_tvd": 0.003416,
+    "max_abs_ghost_minus_recorded_tvd": 0.010865,
+    "mean_abs_ghost_minus_resampled_tvd": 0.004065,
+    "mean_ghost_minus_recorded_tvd": 0.000189,
+    "sd": 0.004295
+   },
+   "calibration_change": {
+    "qubits": 48,
+    "execution_snapshot": "docs/evidence/calibration/history/ibm_kingston/20261130T1050350800.json",
+    "cz_error_change": 7.7098e-05,
+    "readout_error_change": 0.000236511
+   },
+   "executed_after_current": true
+  },
+  {
+   "run": "results/live/2026-11-30T191025.779596Z",
+   "backend": "ibm_kingston",
+   "members": 11,
+   "shots": {
+    "16384": 11
+   },
+   "execution_mean_tvd": [
+    0.155306
+   ],
+   "current_minus_execution": {
+    "replicas": 81,
+    "pubs": 11,
+    "mean_delta": -0.008512,
+    "standard_error": 0.00096
+   },
+   "distinct_states": 18,
+   "state_mean_tvd_range": [
+    0.137101,
+    0.160139
+   ],
+   "self_check": {
+    "pairs": 81,
+    "mean_abs_ghost_minus_recorded_tvd": 0.003585,
+    "max_abs_ghost_minus_recorded_tvd": 0.01062,
+    "mean_abs_ghost_minus_resampled_tvd": 0.003992,
+    "mean_ghost_minus_recorded_tvd": 0.000332,
+    "sd": 0.004351
+   },
+   "calibration_change": {
+    "qubits": 48,
+    "execution_snapshot": "docs/evidence/calibration/history/ibm_kingston/20261130T1050350800.json",
+    "cz_error_change": 7.7098e-05,
+    "readout_error_change": 0.000236511
+   },
+   "executed_after_current": true
+  },
+  {
+   "run": "results/live/2026-11-30T191214.401663Z",
+   "backend": "ibm_kingston",
+   "members": 11,
+   "shots": {
+    "16384": 11
+   },
+   "execution_mean_tvd": [
+    0.183889
+   ],
+   "current_minus_execution": {
+    "replicas": 81,
+    "pubs": 11,
+    "mean_delta": -0.012178,
+    "standard_error": 0.001101
+   },
+   "distinct_states": 18,
+   "state_mean_tvd_range": [
+    0.159845,
+    0.190037
+   ],
+   "self_check": {
+    "pairs": 81,
+    "mean_abs_ghost_minus_recorded_tvd": 0.003353,
+    "max_abs_ghost_minus_recorded_tvd": 0.010864,
+    "mean_abs_ghost_minus_resampled_tvd": 0.003264,
+    "mean_ghost_minus_recorded_tvd": 0.000168,
+    "sd": 0.004139
+   },
+   "calibration_change": {
+    "qubits": 48,
+    "execution_snapshot": "docs/evidence/calibration/history/ibm_kingston/20261130T1050350800.json",
+    "cz_error_change": 7.7098e-05,
+    "readout_error_change": 0.000236511
+   },
+   "executed_after_current": true
+  },
+  {
+   "run": "results/live/2026-11-30T191420.408613Z",
+   "backend": "ibm_kingston",
+   "members": 11,
+   "shots": {
+    "16384": 11
+   },
+   "execution_mean_tvd": [
+    0.184174
+   ],
+   "current_minus_execution": {
+    "replicas": 81,
+    "pubs": 11,
+    "mean_delta": -0.01216,
+    "standard_error": 0.00107
+   },
+   "distinct_states": 18,
+   "state_mean_tvd_range": [
+    0.160071,
+    0.190141
+   ],
+   "self_check": {
+    "pairs": 81,
+    "mean_abs_ghost_minus_recorded_tvd": 0.003445,
+    "max_abs_ghost_minus_recorded_tvd": 0.010866,
+    "mean_abs_ghost_minus_resampled_tvd": 0.003462,
+    "mean_ghost_minus_recorded_tvd": 0.000265,
+    "sd": 0.004249
+   },
+   "calibration_change": {
+    "qubits": 48,
+    "execution_snapshot": "docs/evidence/calibration/history/ibm_kingston/20261130T1050350800.json",
+    "cz_error_change": 7.7098e-05,
+    "readout_error_change": 0.000236511
+   },
+   "executed_after_current": true
+  },
+  {
+   "run": "results/live/2026-11-30T191603.857846Z",
+   "backend": "ibm_kingston",
+   "members": 11,
+   "shots": {
+    "16384": 11
+   },
+   "execution_mean_tvd": [
+    0.178283
+   ],
+   "current_minus_execution": {
+    "replicas": 81,
+    "pubs": 11,
+    "mean_delta": -0.008793,
+    "standard_error": 0.001023
+   },
+   "distinct_states": 18,
+   "state_mean_tvd_range": [
+    0.160945,
+    0.183579
+   ],
+   "self_check": {
+    "pairs": 81,
+    "mean_abs_ghost_minus_recorded_tvd": 0.003651,
+    "max_abs_ghost_minus_recorded_tvd": 0.011108,
+    "mean_abs_ghost_minus_resampled_tvd": 0.003916,
+    "mean_ghost_minus_recorded_tvd": 0.000402,
+    "sd": 0.004506
+   },
+   "calibration_change": {
+    "qubits": 48,
+    "execution_snapshot": "docs/evidence/calibration/history/ibm_kingston/20261130T1050350800.json",
+    "cz_error_change": 7.7098e-05,
+    "readout_error_change": 0.000236511
+   },
+   "executed_after_current": true
+  },
+  {
    "run": "results/live/kingston-wide-control-result",
    "skipped": "the run keeps no record.json, isa.qpy, collect.json"
   }
  ],
  "correlations": {
   "runs": 14,
-  "executed_after_current": 30,
+  "executed_after_current": 36,
   "cz_runs": 13,
   "cz_error_higher_now": 9,
   "cz_error_change_vs_distance_change": -0.2976,
