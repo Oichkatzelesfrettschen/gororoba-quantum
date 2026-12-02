@@ -11,6 +11,12 @@
   "collect.json": "e0e8f2fdd06cc2520942c27ec8ddc2efc044eb4b7698454a8d6ee3df826a88b5",
   "isa.qpy": "de6d40cbd50b59b5be73ea4d67f12a5fd8ccf3a2e7be808a70fdea9159d36eef",
   "oos.json": "4ad6fc272a8546cbd69fb5644c4bf8197f5888d3be7c3c7f24724378c1b89f08",
+  "producer:collect.json": "ec8e1ffaa969c04df78d96c539d47425efc6d0ea59dff0e07beba1d793cc7a53",
+  "producer:collect_dd_xx.json": "e0e8f2fdd06cc2520942c27ec8ddc2efc044eb4b7698454a8d6ee3df826a88b5",
+  "producer:collect_dd_xx_twirl.json": "23d96cae1a5826f5068a54d5d544b978cb04dbdc9c0691176ddd493a23c60c44",
+  "producer:isa.qpy": "9b0b0e5c8f4ebf25cfd4f33f3e885ec6764a43b75511d9872709c15836e2a0b7",
+  "producer:kingston_durations": "465fa94c81cd4c916c466c0ff200239c62e547bfd3f9d8073b876f3f29324df3",
+  "producer:record.json": "3bbb223526a9cbe43bc8e1835f2027b24405016a4c99f25f7e28461d46c07b78",
   "submitted-isa.qpy": "6696d9b9e0e80ff36dd42551fd5d197a8a0d9526d7888c99f54b9abdc27a0dcd"
  },
  "parity_tolerance": "1e-03",
@@ -18,7 +24,8 @@
   {
    "controls": {
     "cross_g16_against_retained_max_abs": "1.10e-05",
-    "fused_against_aer_max_abs": "4.79e-16",
+    "fused_against_aer_max_abs": "5.69e-16",
+    "fused_against_aer_unit_with_permuted_wires": "ckmap_e1pe3",
     "wire_permuted_M1_rss_change": "0.001519",
     "zero_parameters_max_abs": "0.00e+00"
    },
@@ -52,35 +59,49 @@
     "ckmap_e1mie26": {
      "M0": {
       "g16": "0.000000",
+      "matched_rss": "0.284180",
+      "matched_v": "0.4402",
       "rss": "1.981515"
      },
      "M1": {
       "cross": {
        "g16": "0.000273",
+       "matched_rss": "0.284214",
+       "matched_v": "0.4417",
        "rss": "0.557132"
       },
       "own": {
        "g16": "-0.000178",
+       "matched_rss": "0.284574",
+       "matched_v": "0.4419",
        "rss": "0.556303"
       }
      },
      "M2": {
       "cross": {
        "g16": "0.444746",
+       "matched_rss": "3.714735",
+       "matched_v": "0.4795",
        "rss": "3.734842"
       },
       "own": {
        "g16": "0.503357",
+       "matched_rss": "6.032424",
+       "matched_v": "0.2035",
        "rss": "7.130108"
       }
      },
      "M3": {
       "cross": {
        "g16": "0.184611",
+       "matched_rss": "0.738337",
+       "matched_v": "0.5213",
        "rss": "0.745224"
       },
       "own": {
        "g16": "0.198361",
+       "matched_rss": "1.015002",
+       "matched_v": "0.5158",
        "rss": "1.026354"
       }
      },
@@ -89,35 +110,49 @@
     "ckmap_e1pe26": {
      "M0": {
       "g16": "0.000000",
+      "matched_rss": "0.317685",
+      "matched_v": "0.4352",
       "rss": "1.941383"
      },
      "M1": {
       "cross": {
        "g16": "0.000108",
+       "matched_rss": "0.317357",
+       "matched_v": "0.4366",
        "rss": "0.621476"
       },
       "own": {
        "g16": "0.000549",
+       "matched_rss": "0.318274",
+       "matched_v": "0.4367",
        "rss": "0.621266"
       }
      },
      "M2": {
       "cross": {
        "g16": "-0.390238",
+       "matched_rss": "3.585743",
+       "matched_v": "0.4970",
        "rss": "3.591948"
       },
       "own": {
        "g16": "-0.486184",
+       "matched_rss": "5.787999",
+       "matched_v": "0.2359",
        "rss": "6.645175"
       }
      },
      "M3": {
       "cross": {
        "g16": "-0.205358",
+       "matched_rss": "0.865372",
+       "matched_v": "0.5132",
        "rss": "0.879670"
       },
       "own": {
        "g16": "-0.209992",
+       "matched_rss": "1.166455",
+       "matched_v": "0.5070",
        "rss": "1.187618"
       }
      },
@@ -126,35 +161,49 @@
     "ckmap_e1pe3": {
      "M0": {
       "g16": null,
+      "matched_rss": "0.232568",
+      "matched_v": "0.6215",
       "rss": "5.653470"
      },
      "M1": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.229557",
+       "matched_v": "0.6231",
        "rss": "0.479869"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.231228",
+       "matched_v": "0.6235",
        "rss": "0.483605"
       }
      },
      "M2": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.579462",
+       "matched_v": "0.7249",
        "rss": "1.535200"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.812003",
+       "matched_v": "0.7520",
        "rss": "1.929652"
       }
      },
      "M3": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.237855",
+       "matched_v": "0.6399",
        "rss": "0.543277"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.194306",
+       "matched_v": "0.6561",
        "rss": "0.587087"
       }
      },
@@ -163,35 +212,49 @@
     "ckmap_e1pie26": {
      "M0": {
       "g16": "0.000000",
+      "matched_rss": "0.273780",
+      "matched_v": "0.4555",
       "rss": "2.203889"
      },
      "M1": {
       "cross": {
        "g16": "0.000273",
+       "matched_rss": "0.274654",
+       "matched_v": "0.4570",
        "rss": "0.464848"
       },
       "own": {
        "g16": "-0.000178",
+       "matched_rss": "0.273635",
+       "matched_v": "0.4573",
        "rss": "0.462603"
       }
      },
      "M2": {
       "cross": {
        "g16": "0.423399",
+       "matched_rss": "4.028863",
+       "matched_v": "0.4987",
        "rss": "4.034346"
       },
       "own": {
        "g16": "0.497329",
+       "matched_rss": "6.287698",
+       "matched_v": "0.2404",
        "rss": "7.135985"
       }
      },
      "M3": {
       "cross": {
        "g16": "0.184456",
+       "matched_rss": "0.792421",
+       "matched_v": "0.5387",
        "rss": "0.792429"
       },
       "own": {
        "g16": "0.194127",
+       "matched_rss": "1.127047",
+       "matched_v": "0.5326",
        "rss": "1.127960"
       }
      },
@@ -200,35 +263,49 @@
     "ckmap_e1pie3": {
      "M0": {
       "g16": null,
+      "matched_rss": "0.198961",
+      "matched_v": "0.5198",
       "rss": "3.272622"
      },
      "M1": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.197038",
+       "matched_v": "0.5218",
        "rss": "0.202074"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.197038",
+       "matched_v": "0.5218",
        "rss": "0.202074"
       }
      },
      "M2": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.644964",
+       "matched_v": "0.6594",
        "rss": "1.009334"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.644964",
+       "matched_v": "0.6594",
        "rss": "1.009334"
       }
      },
      "M3": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.183280",
+       "matched_v": "0.5404",
        "rss": "0.183317"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.183280",
+       "matched_v": "0.5404",
        "rss": "0.183317"
       }
      },
@@ -272,35 +349,49 @@
     "ckmap_e1mie26": {
      "M0": {
       "g16": "0.000000",
+      "matched_rss": "0.715934",
+      "matched_v": "0.2654",
       "rss": "2.970495"
      },
      "M1": {
       "cross": {
        "g16": "0.003936",
+       "matched_rss": "0.713457",
+       "matched_v": "0.2673",
        "rss": "1.857624"
       },
       "own": {
        "g16": "0.003624",
+       "matched_rss": "0.714550",
+       "matched_v": "0.2686",
        "rss": "1.831540"
       }
      },
      "M2": {
       "cross": {
        "g16": "0.181015",
+       "matched_rss": "2.927684",
+       "matched_v": "0.0795",
        "rss": "4.064773"
       },
       "own": {
        "g16": "-0.098093",
+       "matched_rss": "2.863917",
+       "matched_v": "-0.1419",
        "rss": "4.971648"
       }
      },
      "M3": {
       "cross": {
        "g16": "0.109102",
+       "matched_rss": "2.931814",
+       "matched_v": "-0.0692",
        "rss": "6.500376"
       },
       "own": {
        "g16": "-0.051069",
+       "matched_rss": "2.970247",
+       "matched_v": "-0.0054",
        "rss": "6.052537"
       }
      },
@@ -309,35 +400,49 @@
     "ckmap_e1pe26": {
      "M0": {
       "g16": "0.000000",
+      "matched_rss": "0.722018",
+      "matched_v": "0.2713",
       "rss": "3.076841"
      },
      "M1": {
       "cross": {
        "g16": "-0.003289",
+       "matched_rss": "0.720894",
+       "matched_v": "0.2730",
        "rss": "1.798354"
       },
       "own": {
        "g16": "-0.002980",
+       "matched_rss": "0.720866",
+       "matched_v": "0.2744",
        "rss": "1.771176"
       }
      },
      "M2": {
       "cross": {
        "g16": "0.001288",
+       "matched_rss": "2.955960",
+       "matched_v": "-0.1560",
        "rss": "5.022464"
       },
       "own": {
        "g16": "0.257071",
+       "matched_rss": "3.068680",
+       "matched_v": "-0.0328",
        "rss": "5.133973"
       }
      },
      "M3": {
       "cross": {
        "g16": "-0.011658",
+       "matched_rss": "3.009743",
+       "matched_v": "-0.0964",
        "rss": "6.469254"
       },
       "own": {
        "g16": "-0.026416",
+       "matched_rss": "3.038237",
+       "matched_v": "-0.0770",
        "rss": "5.987140"
       }
      },
@@ -346,35 +451,49 @@
     "ckmap_e1pe3": {
      "M0": {
       "g16": null,
+      "matched_rss": "0.610070",
+      "matched_v": "0.3691",
       "rss": "4.969946"
      },
      "M1": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.609451",
+       "matched_v": "0.3774",
        "rss": "0.806514"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.604456",
+       "matched_v": "0.3786",
        "rss": "0.794504"
       }
      },
      "M2": {
       "cross": {
        "g16": null,
+       "matched_rss": "4.942058",
+       "matched_v": "0.0686",
        "rss": "5.990186"
       },
       "own": {
        "g16": null,
+       "matched_rss": "4.953580",
+       "matched_v": "-0.0650",
        "rss": "6.141263"
       }
      },
      "M3": {
       "cross": {
        "g16": null,
+       "matched_rss": "2.415830",
+       "matched_v": "0.5123",
        "rss": "2.483667"
       },
       "own": {
        "g16": null,
+       "matched_rss": "4.781893",
+       "matched_v": "-0.1764",
        "rss": "8.384072"
       }
      },
@@ -383,35 +502,49 @@
     "ckmap_e1pie26": {
      "M0": {
       "g16": "0.000000",
+      "matched_rss": "0.714109",
+      "matched_v": "0.2750",
       "rss": "3.133498"
      },
      "M1": {
       "cross": {
        "g16": "0.003936",
+       "matched_rss": "0.712476",
+       "matched_v": "0.2768",
        "rss": "1.744810"
       },
       "own": {
        "g16": "0.003624",
+       "matched_rss": "0.714343",
+       "matched_v": "0.2781",
        "rss": "1.721343"
       }
      },
      "M2": {
       "cross": {
        "g16": "0.082650",
+       "matched_rss": "3.110620",
+       "matched_v": "-0.0569",
        "rss": "5.217041"
       },
       "own": {
        "g16": "-0.211661",
+       "matched_rss": "3.133497",
+       "matched_v": "-0.0004",
        "rss": "5.599252"
       }
      },
      "M3": {
       "cross": {
        "g16": "0.052807",
+       "matched_rss": "3.112356",
+       "matched_v": "-0.0514",
        "rss": "6.469863"
       },
       "own": {
        "g16": "-0.091496",
+       "matched_rss": "3.067596",
+       "matched_v": "0.0867",
        "rss": "5.340000"
       }
      },
@@ -420,35 +553,49 @@
     "ckmap_e1pie3": {
      "M0": {
       "g16": null,
+      "matched_rss": "0.214586",
+      "matched_v": "0.5722",
       "rss": "10.691244"
      },
      "M1": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.208680",
+       "matched_v": "0.5878",
        "rss": "0.723210"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.208680",
+       "matched_v": "0.5878",
        "rss": "0.723210"
       }
      },
      "M2": {
       "cross": {
        "g16": null,
+       "matched_rss": "10.691222",
+       "matched_v": "0.0018",
        "rss": "12.241495"
       },
       "own": {
        "g16": null,
+       "matched_rss": "10.691222",
+       "matched_v": "0.0018",
        "rss": "12.241495"
       }
      },
      "M3": {
       "cross": {
        "g16": null,
+       "matched_rss": "9.435681",
+       "matched_v": "0.4231",
        "rss": "9.644991"
       },
       "own": {
        "g16": null,
+       "matched_rss": "9.435681",
+       "matched_v": "0.4231",
        "rss": "9.644991"
       }
      },
@@ -492,35 +639,49 @@
     "ckmap_e1mie26": {
      "M0": {
       "g16": "0.000000",
+      "matched_rss": "0.170183",
+      "matched_v": "0.4176",
       "rss": "1.403499"
      },
      "M1": {
       "cross": {
        "g16": "0.011461",
+       "matched_rss": "0.168947",
+       "matched_v": "0.4210",
        "rss": "0.659040"
       },
       "own": {
        "g16": "0.010126",
+       "matched_rss": "0.168763",
+       "matched_v": "0.4214",
        "rss": "0.655742"
       }
      },
      "M2": {
       "cross": {
        "g16": "0.507703",
+       "matched_rss": "3.176555",
+       "matched_v": "0.4481",
        "rss": "3.288761"
       },
       "own": {
        "g16": "0.587715",
+       "matched_rss": "4.904062",
+       "matched_v": "0.2697",
        "rss": "5.765358"
       }
      },
      "M3": {
       "cross": {
        "g16": "0.000534",
+       "matched_rss": "0.172905",
+       "matched_v": "0.4286",
        "rss": "0.600183"
       },
       "own": {
        "g16": "0.040403",
+       "matched_rss": "0.168100",
+       "matched_v": "0.4388",
        "rss": "0.508877"
       }
      },
@@ -529,35 +690,49 @@
     "ckmap_e1pe26": {
      "M0": {
       "g16": "0.000000",
+      "matched_rss": "0.202290",
+      "matched_v": "0.4044",
       "rss": "1.274586"
      },
      "M1": {
       "cross": {
        "g16": "-0.011592",
+       "matched_rss": "0.201493",
+       "matched_v": "0.4077",
        "rss": "0.802061"
       },
       "own": {
        "g16": "-0.010257",
+       "matched_rss": "0.202335",
+       "matched_v": "0.4079",
        "rss": "0.799799"
       }
      },
      "M2": {
       "cross": {
        "g16": "-0.468384",
+       "matched_rss": "2.933533",
+       "matched_v": "0.4511",
        "rss": "3.034292"
       },
       "own": {
        "g16": "-0.562405",
+       "matched_rss": "4.495241",
+       "matched_v": "0.2901",
        "rss": "5.201511"
       }
      },
      "M3": {
       "cross": {
        "g16": "0.002618",
+       "matched_rss": "0.210078",
+       "matched_v": "0.4146",
        "rss": "0.744877"
       },
       "own": {
        "g16": "-0.038727",
+       "matched_rss": "0.197189",
+       "matched_v": "0.4253",
        "rss": "0.627857"
       }
      },
@@ -566,35 +741,49 @@
     "ckmap_e1pe3": {
      "M0": {
       "g16": null,
+      "matched_rss": "0.184722",
+      "matched_v": "0.5505",
       "rss": "3.652354"
      },
      "M1": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.185879",
+       "matched_v": "0.5539",
        "rss": "0.187939"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.186973",
+       "matched_v": "0.5546",
        "rss": "0.189415"
       }
      },
      "M2": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.405274",
+       "matched_v": "0.6359",
        "rss": "0.613115"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.570962",
+       "matched_v": "0.6548",
        "rss": "0.848648"
       }
      },
      "M3": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.187303",
+       "matched_v": "0.5581",
        "rss": "0.190991"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.201595",
+       "matched_v": "0.5654",
        "rss": "0.211585"
       }
      },
@@ -603,35 +792,49 @@
     "ckmap_e1pie26": {
      "M0": {
       "g16": "0.000000",
+      "matched_rss": "0.202512",
+      "matched_v": "0.4117",
       "rss": "1.362382"
      },
      "M1": {
       "cross": {
        "g16": "0.011461",
+       "matched_rss": "0.201953",
+       "matched_v": "0.4150",
        "rss": "0.740391"
       },
       "own": {
        "g16": "0.010126",
+       "matched_rss": "0.201364",
+       "matched_v": "0.4154",
        "rss": "0.736409"
       }
      },
      "M2": {
       "cross": {
        "g16": "0.478758",
+       "matched_rss": "3.081035",
+       "matched_v": "0.4535",
        "rss": "3.177200"
       },
       "own": {
        "g16": "0.558245",
+       "matched_rss": "4.699745",
+       "matched_v": "0.2866",
        "rss": "5.433454"
       }
      },
      "M3": {
       "cross": {
        "g16": "-0.001823",
+       "matched_rss": "0.204708",
+       "matched_v": "0.4221",
        "rss": "0.680710"
       },
       "own": {
        "g16": "0.041593",
+       "matched_rss": "0.197625",
+       "matched_v": "0.4325",
        "rss": "0.579197"
       }
      },
@@ -640,35 +843,49 @@
     "ckmap_e1pie3": {
      "M0": {
       "g16": null,
+      "matched_rss": "0.121109",
+      "matched_v": "0.6192",
       "rss": "5.188325"
      },
      "M1": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.121398",
+       "matched_v": "0.6245",
        "rss": "0.316064"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.121398",
+       "matched_v": "0.6245",
        "rss": "0.316064"
       }
      },
      "M2": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.548104",
+       "matched_v": "0.7388",
        "rss": "1.390917"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.548104",
+       "matched_v": "0.7388",
        "rss": "1.390917"
       }
      },
      "M3": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.129833",
+       "matched_v": "0.6278",
        "rss": "0.331987"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.129833",
+       "matched_v": "0.6278",
        "rss": "0.331987"
       }
      },
@@ -712,35 +929,49 @@
     "ckmap_e1mie26": {
      "M0": {
       "g16": "0.000000",
+      "matched_rss": "0.111644",
+      "matched_v": "0.2912",
       "rss": "1.080841"
      },
      "M1": {
       "cross": {
        "g16": "0.002128",
+       "matched_rss": "0.111070",
+       "matched_v": "0.2923",
        "rss": "1.683686"
       },
       "own": {
        "g16": "-0.000847",
+       "matched_rss": "0.111618",
+       "matched_v": "0.2927",
        "rss": "1.674584"
       }
      },
      "M2": {
       "cross": {
        "g16": "0.040951",
+       "matched_rss": "0.121833",
+       "matched_v": "0.3090",
        "rss": "1.104447"
       },
       "own": {
        "g16": "0.056613",
+       "matched_rss": "0.129873",
+       "matched_v": "0.3159",
        "rss": "0.998610"
       }
      },
      "M3": {
       "cross": {
        "g16": "0.380794",
+       "matched_rss": "0.950601",
+       "matched_v": "0.3286",
        "rss": "1.657728"
       },
       "own": {
        "g16": "0.400967",
+       "matched_rss": "1.045740",
+       "matched_v": "0.3249",
        "rss": "1.758570"
       }
      },
@@ -749,35 +980,49 @@
     "ckmap_e1pe26": {
      "M0": {
       "g16": "0.000000",
+      "matched_rss": "0.145624",
+      "matched_v": "0.2710",
       "rss": "1.352938"
      },
      "M1": {
       "cross": {
        "g16": "-0.001636",
+       "matched_rss": "0.145299",
+       "matched_v": "0.2719",
        "rss": "2.019625"
       },
       "own": {
        "g16": "0.001344",
+       "matched_rss": "0.146195",
+       "matched_v": "0.2723",
        "rss": "2.010328"
       }
      },
      "M2": {
       "cross": {
        "g16": "-0.034722",
+       "matched_rss": "0.148331",
+       "matched_v": "0.2880",
        "rss": "1.363241"
       },
       "own": {
        "g16": "-0.050696",
+       "matched_rss": "0.154642",
+       "matched_v": "0.2944",
        "rss": "1.245424"
       }
      },
      "M3": {
       "cross": {
        "g16": "-0.414257",
+       "matched_rss": "0.834944",
+       "matched_v": "0.3131",
        "rss": "1.635322"
       },
       "own": {
        "g16": "-0.432324",
+       "matched_rss": "0.903577",
+       "matched_v": "0.3102",
        "rss": "1.705863"
       }
      },
@@ -786,35 +1031,49 @@
     "ckmap_e1pe3": {
      "M0": {
       "g16": null,
+      "matched_rss": "0.111758",
+      "matched_v": "0.4083",
       "rss": "0.215473"
      },
      "M1": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.112439",
+       "matched_v": "0.4127",
        "rss": "0.439013"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.112948",
+       "matched_v": "0.4136",
        "rss": "0.431891"
       }
      },
      "M2": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.117998",
+       "matched_v": "0.4137",
        "rss": "0.325516"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.116323",
+       "matched_v": "0.4146",
        "rss": "0.318281"
       }
      },
      "M3": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.144709",
+       "matched_v": "0.4593",
        "rss": "0.272291"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.146326",
+       "matched_v": "0.4547",
        "rss": "0.293687"
       }
      },
@@ -823,35 +1082,49 @@
     "ckmap_e1pie26": {
      "M0": {
       "g16": "0.000000",
+      "matched_rss": "0.115284",
+      "matched_v": "0.2834",
       "rss": "1.173131"
      },
      "M1": {
       "cross": {
        "g16": "0.002128",
+       "matched_rss": "0.114531",
+       "matched_v": "0.2845",
        "rss": "1.799381"
       },
       "own": {
        "g16": "-0.000847",
+       "matched_rss": "0.115682",
+       "matched_v": "0.2848",
        "rss": "1.791043"
       }
      },
      "M2": {
       "cross": {
        "g16": "0.041604",
+       "matched_rss": "0.129875",
+       "matched_v": "0.3010",
        "rss": "1.194962"
       },
       "own": {
        "g16": "0.056737",
+       "matched_rss": "0.135081",
+       "matched_v": "0.3079",
        "rss": "1.080269"
       }
      },
      "M3": {
       "cross": {
        "g16": "0.356968",
+       "matched_rss": "0.874574",
+       "matched_v": "0.3241",
        "rss": "1.608822"
       },
       "own": {
        "g16": "0.369233",
+       "matched_rss": "0.949779",
+       "matched_v": "0.3209",
        "rss": "1.690182"
       }
      },
@@ -860,35 +1133,49 @@
     "ckmap_e1pie3": {
      "M0": {
       "g16": null,
+      "matched_rss": "0.282655",
+      "matched_v": "0.5697",
       "rss": "0.632387"
      },
      "M1": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.278619",
+       "matched_v": "0.5782",
        "rss": "0.403519"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.278619",
+       "matched_v": "0.5782",
        "rss": "0.403519"
       }
      },
      "M2": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.259995",
+       "matched_v": "0.5780",
        "rss": "0.473200"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.259995",
+       "matched_v": "0.5780",
        "rss": "0.473200"
       }
      },
      "M3": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.243197",
+       "matched_v": "0.6323",
        "rss": "0.513335"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.243197",
+       "matched_v": "0.6323",
        "rss": "0.513335"
       }
      },
@@ -932,35 +1219,49 @@
     "ckmap_e1mie26": {
      "M0": {
       "g16": "0.000000",
+      "matched_rss": "0.290668",
+      "matched_v": "0.3512",
       "rss": "0.291365"
      },
      "M1": {
       "cross": {
        "g16": "0.008498",
+       "matched_rss": "0.295087",
+       "matched_v": "0.3545",
        "rss": "0.584825"
       },
       "own": {
        "g16": "0.007594",
+       "matched_rss": "0.290639",
+       "matched_v": "0.3552",
        "rss": "0.575247"
       }
      },
      "M2": {
       "cross": {
        "g16": "0.115360",
+       "matched_rss": "0.485633",
+       "matched_v": "0.4252",
        "rss": "0.493823"
       },
       "own": {
        "g16": "0.133622",
+       "matched_rss": "0.563351",
+       "matched_v": "0.4375",
        "rss": "0.564448"
       }
      },
      "M3": {
       "cross": {
        "g16": "0.036677",
+       "matched_rss": "0.326906",
+       "matched_v": "0.3762",
        "rss": "0.639819"
       },
       "own": {
        "g16": "0.018385",
+       "matched_rss": "0.277747",
+       "matched_v": "0.3751",
        "rss": "0.602876"
       }
      },
@@ -969,35 +1270,49 @@
     "ckmap_e1pe26": {
      "M0": {
       "g16": "0.000000",
+      "matched_rss": "0.294078",
+      "matched_v": "0.3481",
       "rss": "0.294155"
      },
      "M1": {
       "cross": {
        "g16": "-0.007956",
+       "matched_rss": "0.298112",
+       "matched_v": "0.3513",
        "rss": "0.607864"
       },
       "own": {
        "g16": "-0.007050",
+       "matched_rss": "0.294551",
+       "matched_v": "0.3519",
        "rss": "0.599234"
       }
      },
      "M2": {
       "cross": {
        "g16": "-0.104254",
+       "matched_rss": "0.501895",
+       "matched_v": "0.4253",
        "rss": "0.509860"
       },
       "own": {
        "g16": "-0.125529",
+       "matched_rss": "0.606537",
+       "matched_v": "0.4340",
        "rss": "0.608865"
       }
      },
      "M3": {
       "cross": {
        "g16": "-0.026398",
+       "matched_rss": "0.335978",
+       "matched_v": "0.3722",
        "rss": "0.673114"
       },
       "own": {
        "g16": "-0.007989",
+       "matched_rss": "0.282012",
+       "matched_v": "0.3716",
        "rss": "0.628941"
       }
      },
@@ -1006,35 +1321,49 @@
     "ckmap_e1pe3": {
      "M0": {
       "g16": null,
+      "matched_rss": "0.137159",
+      "matched_v": "0.5314",
       "rss": "1.230639"
      },
      "M1": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.137603",
+       "matched_v": "0.5364",
        "rss": "0.368719"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.138490",
+       "matched_v": "0.5380",
        "rss": "0.376776"
       }
      },
      "M2": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.168246",
+       "matched_v": "0.5664",
        "rss": "0.581280"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.127250",
+       "matched_v": "0.5721",
        "rss": "0.573215"
       }
      },
      "M3": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.142178",
+       "matched_v": "0.5477",
        "rss": "0.269656"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.140990",
+       "matched_v": "0.5477",
        "rss": "0.268672"
       }
      },
@@ -1043,35 +1372,49 @@
     "ckmap_e1pie26": {
      "M0": {
       "g16": "0.000000",
+      "matched_rss": "0.253804",
+      "matched_v": "0.3454",
       "rss": "0.253843"
      },
      "M1": {
       "cross": {
        "g16": "0.008498",
+       "matched_rss": "0.260498",
+       "matched_v": "0.3486",
        "rss": "0.587123"
       },
       "own": {
        "g16": "0.007594",
+       "matched_rss": "0.254801",
+       "matched_v": "0.3493",
        "rss": "0.575596"
       }
      },
      "M2": {
       "cross": {
        "g16": "0.111899",
+       "matched_rss": "0.501129",
+       "matched_v": "0.4188",
        "rss": "0.515243"
       },
       "own": {
        "g16": "0.130843",
+       "matched_rss": "0.632302",
+       "matched_v": "0.4269",
        "rss": "0.638568"
       }
      },
      "M3": {
       "cross": {
        "g16": "0.033144",
+       "matched_rss": "0.294540",
+       "matched_v": "0.3695",
        "rss": "0.648299"
       },
       "own": {
        "g16": "0.018303",
+       "matched_rss": "0.238702",
+       "matched_v": "0.3696",
        "rss": "0.597233"
       }
      },
@@ -1080,35 +1423,49 @@
     "ckmap_e1pie3": {
      "M0": {
       "g16": null,
+      "matched_rss": "0.228810",
+      "matched_v": "0.5478",
       "rss": "1.525424"
      },
      "M1": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.227807",
+       "matched_v": "0.5545",
        "rss": "0.564976"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.227807",
+       "matched_v": "0.5545",
        "rss": "0.564976"
       }
      },
      "M2": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.188874",
+       "matched_v": "0.5821",
        "rss": "0.722778"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.188874",
+       "matched_v": "0.5821",
        "rss": "0.722778"
       }
      },
      "M3": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.230309",
+       "matched_v": "0.5615",
        "rss": "0.419716"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.230309",
+       "matched_v": "0.5615",
        "rss": "0.419716"
       }
      },
@@ -1152,35 +1509,49 @@
     "ckmap_e1mie26": {
      "M0": {
       "g16": "0.000000",
+      "matched_rss": "0.249517",
+      "matched_v": "0.2836",
       "rss": "0.832583"
      },
      "M1": {
       "cross": {
        "g16": "-0.002879",
+       "matched_rss": "0.247009",
+       "matched_v": "0.2866",
        "rss": "0.379557"
       },
       "own": {
        "g16": "-0.001498",
+       "matched_rss": "0.246536",
+       "matched_v": "0.2871",
        "rss": "0.376440"
       }
      },
      "M2": {
       "cross": {
        "g16": "0.014082",
+       "matched_rss": "1.031653",
+       "matched_v": "0.3832",
        "rss": "1.045246"
       },
       "own": {
        "g16": "-0.038129",
+       "matched_rss": "1.891646",
+       "matched_v": "0.2588",
        "rss": "2.006867"
       }
      },
      "M3": {
       "cross": {
        "g16": "0.066591",
+       "matched_rss": "1.121730",
+       "matched_v": "0.4089",
        "rss": "1.159270"
       },
       "own": {
        "g16": "0.376000",
+       "matched_rss": "2.809899",
+       "matched_v": "-0.0388",
        "rss": "5.057173"
       }
      },
@@ -1189,35 +1560,49 @@
     "ckmap_e1pe26": {
      "M0": {
       "g16": "0.000000",
+      "matched_rss": "0.402893",
+      "matched_v": "0.2885",
       "rss": "1.029534"
      },
      "M1": {
       "cross": {
        "g16": "0.002905",
+       "matched_rss": "0.397456",
+       "matched_v": "0.2918",
        "rss": "0.509776"
       },
       "own": {
        "g16": "0.001521",
+       "matched_rss": "0.397197",
+       "matched_v": "0.2923",
        "rss": "0.507142"
       }
      },
      "M2": {
       "cross": {
        "g16": "-0.064190",
+       "matched_rss": "1.475170",
+       "matched_v": "0.4104",
        "rss": "1.509900"
       },
       "own": {
        "g16": "0.006416",
+       "matched_rss": "1.953566",
+       "matched_v": "0.3326",
        "rss": "1.956529"
       }
      },
      "M3": {
       "cross": {
        "g16": "-0.022731",
+       "matched_rss": "1.247124",
+       "matched_v": "0.3956",
        "rss": "1.310793"
       },
       "own": {
        "g16": "-0.378054",
+       "matched_rss": "3.065321",
+       "matched_v": "-0.0137",
        "rss": "5.177938"
       }
      },
@@ -1226,35 +1611,49 @@
     "ckmap_e1pe3": {
      "M0": {
       "g16": null,
+      "matched_rss": "0.204660",
+      "matched_v": "0.4899",
       "rss": "3.931605"
      },
      "M1": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.203811",
+       "matched_v": "0.4937",
        "rss": "0.840208"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.203853",
+       "matched_v": "0.4927",
        "rss": "0.833710"
       }
      },
      "M2": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.421791",
+       "matched_v": "0.6075",
        "rss": "1.764602"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.872639",
+       "matched_v": "0.6277",
        "rss": "2.247104"
       }
      },
      "M3": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.350756",
+       "matched_v": "0.6039",
        "rss": "0.723435"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.794453",
+       "matched_v": "0.6215",
        "rss": "1.218005"
       }
      },
@@ -1263,35 +1662,49 @@
     "ckmap_e1pie26": {
      "M0": {
       "g16": "0.000000",
+      "matched_rss": "0.277955",
+      "matched_v": "0.2905",
       "rss": "0.922058"
      },
      "M1": {
       "cross": {
        "g16": "-0.002879",
+       "matched_rss": "0.273627",
+       "matched_v": "0.2936",
        "rss": "0.378970"
       },
       "own": {
        "g16": "-0.001498",
+       "matched_rss": "0.272494",
+       "matched_v": "0.2942",
        "rss": "0.375353"
       }
      },
      "M2": {
       "cross": {
        "g16": "0.034834",
+       "matched_rss": "1.319407",
+       "matched_v": "0.3611",
        "rss": "1.321026"
       },
       "own": {
        "g16": "0.042422",
+       "matched_rss": "2.026221",
+       "matched_v": "0.2937",
        "rss": "2.061009"
       }
      },
      "M3": {
       "cross": {
        "g16": "0.074655",
+       "matched_rss": "1.172758",
+       "matched_v": "0.4178",
        "rss": "1.200549"
       },
       "own": {
        "g16": "0.373134",
+       "matched_rss": "2.977892",
+       "matched_v": "-0.0028",
        "rss": "4.813191"
       }
      },
@@ -1300,35 +1713,49 @@
     "ckmap_e1pie3": {
      "M0": {
       "g16": null,
+      "matched_rss": "0.453605",
+      "matched_v": "0.3836",
       "rss": "2.220708"
      },
      "M1": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.452490",
+       "matched_v": "0.3866",
        "rss": "0.491113"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.452490",
+       "matched_v": "0.3866",
        "rss": "0.491113"
       }
      },
      "M2": {
       "cross": {
        "g16": null,
+       "matched_rss": "1.403366",
+       "matched_v": "0.4952",
        "rss": "1.727352"
       },
       "own": {
        "g16": null,
+       "matched_rss": "1.403366",
+       "matched_v": "0.4952",
        "rss": "1.727352"
       }
      },
      "M3": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.769894",
+       "matched_v": "0.5032",
        "rss": "0.789450"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.769894",
+       "matched_v": "0.5032",
        "rss": "0.789450"
       }
      },
@@ -1372,35 +1799,49 @@
     "ckmap_e1mie26": {
      "M0": {
       "g16": "0.000000",
+      "matched_rss": "0.230131",
+      "matched_v": "0.3082",
       "rss": "0.232742"
      },
      "M1": {
       "cross": {
        "g16": "0.000417",
+       "matched_rss": "0.230494",
+       "matched_v": "0.3094",
        "rss": "0.408347"
       },
       "own": {
        "g16": "-0.001117",
+       "matched_rss": "0.229734",
+       "matched_v": "0.3102",
        "rss": "0.402845"
       }
      },
      "M2": {
       "cross": {
        "g16": "0.029350",
+       "matched_rss": "0.304212",
+       "matched_v": "0.3459",
        "rss": "0.304501"
       },
       "own": {
        "g16": "0.091775",
+       "matched_rss": "0.520566",
+       "matched_v": "0.3618",
        "rss": "0.528394"
       }
      },
      "M3": {
       "cross": {
        "g16": "0.241594",
+       "matched_rss": "0.999307",
+       "matched_v": "0.3965",
        "rss": "1.002403"
       },
       "own": {
        "g16": "0.384914",
+       "matched_rss": "2.476234",
+       "matched_v": "0.2904",
        "rss": "2.554958"
       }
      },
@@ -1409,35 +1850,49 @@
     "ckmap_e1pe26": {
      "M0": {
       "g16": "0.000000",
+      "matched_rss": "0.344975",
+      "matched_v": "0.3106",
       "rss": "0.349114"
      },
      "M1": {
       "cross": {
        "g16": "-0.000313",
+       "matched_rss": "0.345488",
+       "matched_v": "0.3117",
        "rss": "0.512561"
       },
       "own": {
        "g16": "0.001227",
+       "matched_rss": "0.345215",
+       "matched_v": "0.3125",
        "rss": "0.507808"
       }
      },
      "M2": {
       "cross": {
        "g16": "-0.019278",
+       "matched_rss": "0.408263",
+       "matched_v": "0.3497",
        "rss": "0.409557"
       },
       "own": {
        "g16": "-0.085155",
+       "matched_rss": "0.718380",
+       "matched_v": "0.3548",
        "rss": "0.721626"
       }
      },
      "M3": {
       "cross": {
        "g16": "-0.261754",
+       "matched_rss": "1.150533",
+       "matched_v": "0.3944",
        "rss": "1.152810"
       },
       "own": {
        "g16": "-0.315103",
+       "matched_rss": "2.511691",
+       "matched_v": "0.3014",
        "rss": "2.577256"
       }
      },
@@ -1446,35 +1901,49 @@
     "ckmap_e1pe3": {
      "M0": {
       "g16": null,
+      "matched_rss": "0.142198",
+      "matched_v": "0.4983",
       "rss": "1.410231"
      },
      "M1": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.140453",
+       "matched_v": "0.5076",
        "rss": "0.609846"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.142926",
+       "matched_v": "0.5092",
        "rss": "0.621492"
       }
      },
      "M2": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.124356",
+       "matched_v": "0.5204",
        "rss": "1.054574"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.199740",
+       "matched_v": "0.5308",
        "rss": "1.192008"
       }
      },
      "M3": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.310895",
+       "matched_v": "0.5866",
        "rss": "1.257944"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.779941",
+       "matched_v": "0.6598",
        "rss": "2.076207"
       }
      },
@@ -1483,35 +1952,49 @@
     "ckmap_e1pie26": {
      "M0": {
       "g16": "0.000000",
+      "matched_rss": "0.295586",
+      "matched_v": "0.3076",
       "rss": "0.297847"
      },
      "M1": {
       "cross": {
        "g16": "0.000417",
+       "matched_rss": "0.296750",
+       "matched_v": "0.3087",
        "rss": "0.477799"
       },
       "own": {
        "g16": "-0.001117",
+       "matched_rss": "0.295924",
+       "matched_v": "0.3095",
        "rss": "0.472173"
       }
      },
      "M2": {
       "cross": {
        "g16": "0.027554",
+       "matched_rss": "0.372865",
+       "matched_v": "0.3478",
        "rss": "0.373543"
       },
       "own": {
        "g16": "0.093831",
+       "matched_rss": "0.530122",
+       "matched_v": "0.3724",
        "rss": "0.548150"
       }
      },
      "M3": {
       "cross": {
        "g16": "0.221932",
+       "matched_rss": "1.125728",
+       "matched_v": "0.3924",
        "rss": "1.127311"
       },
       "own": {
        "g16": "0.314753",
+       "matched_rss": "2.448882",
+       "matched_v": "0.2914",
        "rss": "2.533188"
       }
      },
@@ -1520,35 +2003,49 @@
     "ckmap_e1pie3": {
      "M0": {
       "g16": null,
+      "matched_rss": "0.132899",
+      "matched_v": "0.5781",
       "rss": "2.621599"
      },
      "M1": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.133765",
+       "matched_v": "0.5909",
        "rss": "1.442003"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.133765",
+       "matched_v": "0.5909",
        "rss": "1.442003"
       }
      },
      "M2": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.115192",
+       "matched_v": "0.6252",
        "rss": "2.305158"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.115192",
+       "matched_v": "0.6252",
        "rss": "2.305158"
       }
      },
      "M3": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.318980",
+       "matched_v": "0.6551",
        "rss": "2.146176"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.318980",
+       "matched_v": "0.6551",
        "rss": "2.146176"
       }
      },
@@ -1592,35 +2089,49 @@
     "ckmap_e1mie26": {
      "M0": {
       "g16": "0.000000",
+      "matched_rss": "0.242256",
+      "matched_v": "0.3576",
       "rss": "0.242272"
      },
      "M1": {
       "cross": {
        "g16": "-0.000266",
+       "matched_rss": "0.242168",
+       "matched_v": "0.3585",
        "rss": "0.523534"
       },
       "own": {
        "g16": "-0.000605",
+       "matched_rss": "0.241691",
+       "matched_v": "0.3598",
        "rss": "0.513316"
       }
      },
      "M2": {
       "cross": {
        "g16": "0.146176",
+       "matched_rss": "0.302079",
+       "matched_v": "0.4202",
        "rss": "0.307096"
       },
       "own": {
        "g16": "0.231296",
+       "matched_rss": "0.609723",
+       "matched_v": "0.4722",
        "rss": "0.632827"
       }
      },
      "M3": {
       "cross": {
        "g16": "-0.003414",
+       "matched_rss": "0.238897",
+       "matched_v": "0.3658",
        "rss": "2.502142"
       },
       "own": {
        "g16": "-0.001694",
+       "matched_rss": "0.234112",
+       "matched_v": "0.3659",
        "rss": "2.496887"
       }
      },
@@ -1629,35 +2140,49 @@
     "ckmap_e1pe26": {
      "M0": {
       "g16": "0.000000",
+      "matched_rss": "0.274315",
+      "matched_v": "0.3499",
       "rss": "0.276553"
      },
      "M1": {
       "cross": {
        "g16": "0.000823",
+       "matched_rss": "0.274034",
+       "matched_v": "0.3507",
        "rss": "0.604093"
       },
       "own": {
        "g16": "0.001161",
+       "matched_rss": "0.274538",
+       "matched_v": "0.3520",
        "rss": "0.594317"
       }
      },
      "M2": {
       "cross": {
        "g16": "-0.151594",
+       "matched_rss": "0.310267",
+       "matched_v": "0.4149",
        "rss": "0.319370"
       },
       "own": {
        "g16": "-0.233189",
+       "matched_rss": "0.647330",
+       "matched_v": "0.4606",
        "rss": "0.658246"
       }
      },
      "M3": {
       "cross": {
        "g16": "0.012628",
+       "matched_rss": "0.275998",
+       "matched_v": "0.3573",
        "rss": "2.687100"
       },
       "own": {
        "g16": "0.011798",
+       "matched_rss": "0.273045",
+       "matched_v": "0.3575",
        "rss": "2.681793"
       }
      },
@@ -1666,35 +2191,49 @@
     "ckmap_e1pe3": {
      "M0": {
       "g16": null,
+      "matched_rss": "0.268407",
+      "matched_v": "0.5152",
       "rss": "1.056463"
      },
      "M1": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.268366",
+       "matched_v": "0.5258",
        "rss": "0.433648"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.268114",
+       "matched_v": "0.5279",
        "rss": "0.441232"
       }
      },
      "M2": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.362469",
+       "matched_v": "0.5379",
        "rss": "0.669679"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.324037",
+       "matched_v": "0.5560",
        "rss": "0.723733"
       }
      },
      "M3": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.271871",
+       "matched_v": "0.5204",
        "rss": "0.703201"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.266948",
+       "matched_v": "0.5209",
        "rss": "0.693849"
       }
      },
@@ -1703,35 +2242,49 @@
     "ckmap_e1pie26": {
      "M0": {
       "g16": "0.000000",
+      "matched_rss": "0.268011",
+      "matched_v": "0.3554",
       "rss": "0.268281"
      },
      "M1": {
       "cross": {
        "g16": "-0.000266",
+       "matched_rss": "0.268215",
+       "matched_v": "0.3563",
        "rss": "0.563060"
       },
       "own": {
        "g16": "-0.000605",
+       "matched_rss": "0.268019",
+       "matched_v": "0.3576",
        "rss": "0.552966"
       }
      },
      "M2": {
       "cross": {
        "g16": "0.151950",
+       "matched_rss": "0.299709",
+       "matched_v": "0.4214",
        "rss": "0.303909"
       },
       "own": {
        "g16": "0.218553",
+       "matched_rss": "0.663764",
+       "matched_v": "0.4705",
        "rss": "0.684561"
       }
      },
      "M3": {
       "cross": {
        "g16": "-0.003765",
+       "matched_rss": "0.274353",
+       "matched_v": "0.3631",
        "rss": "2.581487"
       },
       "own": {
        "g16": "-0.003096",
+       "matched_rss": "0.269866",
+       "matched_v": "0.3635",
        "rss": "2.568357"
       }
      },
@@ -1740,35 +2293,49 @@
     "ckmap_e1pie3": {
      "M0": {
       "g16": null,
+      "matched_rss": "0.227721",
+      "matched_v": "0.5184",
       "rss": "1.047664"
      },
      "M1": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.223674",
+       "matched_v": "0.5317",
        "rss": "0.414547"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.223674",
+       "matched_v": "0.5317",
        "rss": "0.414547"
       }
      },
      "M2": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.219407",
+       "matched_v": "0.5274",
        "rss": "0.483787"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.219407",
+       "matched_v": "0.5274",
        "rss": "0.483787"
       }
      },
      "M3": {
       "cross": {
        "g16": null,
+       "matched_rss": "0.223469",
+       "matched_v": "0.5254",
        "rss": "0.616419"
       },
       "own": {
        "g16": null,
+       "matched_rss": "0.223469",
+       "matched_v": "0.5254",
        "rss": "0.616419"
       }
      },
@@ -1798,6 +2365,7 @@
     "cross": 4,
     "own": 4
    },
+   "matched_visibility_reading": "post hoc, added after review: one visibility per model, region and unit refitted on the XX counts; it separates the shape of each frozen prediction from its baseline visibility",
    "reading": "post hoc; favors a predictor only; isolates no idle phase and no causal effect of the decoupling"
   },
   "fit_unit_g16_mean": {
@@ -1970,6 +2538,58 @@
     }
    }
   },
+  "matched_v_cross_M1_rss_below_M0": [
+   0,
+   1,
+   2,
+   3,
+   5,
+   7
+  ],
+  "matched_v_cross_M1_rss_below_M2": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "matched_v_cross_M1_within_10pct_of_M0": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "matched_v_own_M1_rss_below_M0": [
+   1,
+   5
+  ],
+  "matched_v_own_M1_rss_below_M2": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "matched_v_own_M1_within_10pct_of_M0": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
   "own_M1_rss_below_M0": [
    0,
    1,

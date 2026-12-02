@@ -338,21 +338,25 @@ every unit against the XX arm's counts on two compiles:
 - **cross:** the baseline compile, padded with XX (the comparison above);
 - **own:** the XX arm's compile (`results/live/2026-11-30T014017.250890Z/isa.qpy`), padded with XX.
 
-The own-compile padding equals the circuit the service received, `submitted-isa.qpy`. The pulse timelines, aligned at
-the circuit end, match in 10 of 10 unit and arm pairs of every region. Both compiles use the same six qubits and coupled
-edges per region, and the own compile routes 157 CZ per arm against 149.
+The own-compile padding equals the circuit the service received, `submitted-isa.qpy`. In every region, the start,
+end, qubits and angles of every pulse match the submitted circuit in all 10 unit and arm pairs, aligned at the circuit
+end. `isa.qpy` holds the circuits' own gates and no decoupling pulse or delay.
+
+Both compiles use the same six qubits and coupled edges per region, and both arms of a unit route to one CZ count. Per
+arm, the own compile routes 157 CZ against 149 on the fit unit, 125 against 117 on ckmap_e1pe3, and 136 against 136 on ckmap_e1pie3.
 
 Controls, each raised on failure:
-- The cross-compile G16 reproduces the retained `g16_under_xx` within 4.3e-5 (tolerance 1e-3). This measures the rounding of the retained parameters.
-- Zero parameters on the own compile give the ideal contrast under both paddings (0 difference).
-- The fused simulator equals the Aer builder on region 0 (4.79e-16).
-- A wire-permuted M1 changes every region's own-compile RSS.
+- The cross-compile G16 reproduces the retained `g16_under_xx` within 4.3e-5 (tolerance 1e-3), which measures the rounding of the retained parameters.
+- Zero parameters on the own compile give the ideal contrast under both paddings, with 0 difference. The noiseless conditional contrasts are exact ±1 or 0, so this control reads 0 while the producer's law control reads 1e-16.
+- The fused simulator equals the Aer builder on region 0, on the fit unit and on ckmap_e1pe3 (a unit whose wire order differs from the fit unit's), within 5.69e-16.
+- A wire-permuted M1 changes every region's own-compile RSS. This is a sensitivity check: it binds neither the sign of the change nor the wire mapping, which rests on the qubit and edge requirements.
+- The producer's own inputs (baseline compile, its counts, the duration table) are pinned beside the XX inputs.
 
 The record was written on ALIENWARE (WSL, 32 threads) under the pinned host environment `ci-py3.14.7`: qiskit 2.6.2,
-qiskit-aer 0.18.2, numpy 2.5.4, scipy 1.18.1. The full record took 7 s and the region-0 self-test 4 to 62 s, depending
+qiskit-aer 0.18.2, numpy 2.5.4, scipy 1.18.1. The full record takes 6 s and the region-0 self-test 4 to 62 s, depending
 on host load.
 
-### Fit unit ckmap_e1pe26 against the XX arm (RSS over 32 outputs)
+### Fit unit ckmap_e1pe26 against the XX arm, frozen visibility (RSS over 32 outputs)
 
 | Region | CZ per arm (cross, own) | hardware G16 | M0 RSS | M1 RSS cross | M1 RSS own | M2 RSS cross | M2 RSS own | M1 G16 own | M2 G16 own |
 |---|---|---|---|---|---|---|---|---|---|
@@ -385,16 +389,45 @@ Regions (of 8) where M1's RSS is below M2's and below M0's, by unit:
 | ckmap_e1pie26 | 4 | 7 | 4 | 4 |
 | ckmap_e1pie3 | 8 | 8 | 8 | 8 |
 
+### Visibility matched on the XX counts (post hoc, added after review)
+
+The frozen visibilities come from the baseline arm. Here each model's frozen prediction (its shape at unit visibility)
+is rescaled by the one visibility that fits it best on the XX counts of its region and unit. This is a one-parameter
+refit per model, region and unit, so it is a secondary reading. It separates the shape of a prediction from the
+baseline visibility it carried.
+
+| Region | v M0 | v M1 own | v M2 own | M0 RSS | M1 RSS cross | M1 RSS own | M2 RSS cross | M2 RSS own |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 0.4352 | 0.4367 | 0.2359 | 0.318 | 0.317 | 0.318 | 3.586 | 5.788 |
+| 1 | 0.2713 | 0.2744 | -0.0328 | 0.722 | 0.721 | 0.721 | 2.956 | 3.069 |
+| 2 | 0.4044 | 0.4079 | 0.2901 | 0.202 | 0.201 | 0.202 | 2.934 | 4.495 |
+| 3 | 0.2710 | 0.2723 | 0.2944 | 0.146 | 0.145 | 0.146 | 0.148 | 0.155 |
+| 4 | 0.3481 | 0.3519 | 0.4340 | 0.294 | 0.298 | 0.295 | 0.502 | 0.607 |
+| 5 | 0.2885 | 0.2923 | 0.3326 | 0.403 | 0.397 | 0.397 | 1.475 | 1.954 |
+| 6 | 0.3106 | 0.3125 | 0.3548 | 0.345 | 0.345 | 0.345 | 0.408 | 0.718 |
+| 7 | 0.3499 | 0.3520 | 0.4606 | 0.274 | 0.274 | 0.275 | 0.310 | 0.647 |
+
+On the fit unit, with visibility matched:
+- M1's RSS is below M2's in 8 of 8 regions own and 8 of 8 cross.
+- M1 is within 10 percent of M0 in 8 of 8 own and 8 of 8 cross.
+- M1's RSS is below M0's in 2 of 8 own and 6 of 8 cross.
+
 ### Reading
 
 - **P1 holds.** M1's mean G16 moves from -0.0026 to -0.0018.
 - **P2 holds.** M2's mean G16 moves from -0.1539 to -0.1600.
-- **P3 holds.** M1's RSS is below M2's on the fit unit in 7 of 8 regions on the own compile, against 4 of 8 cross-compile.
-- **P4 fails, in the opposite direction from its prediction.** M1 is never within 10 percent of M0. It beats M0 in regions 0, 1, 2 and 5 and loses in 3, 4, 6 and 7, identically on both compiles.
-- **Decision rule.** M1's advantage over M2 survives on the circuit that ran, and it grows. The growth comes from M2 degrading on the own compile, which adds CZ and so adds unrefocused conditional phase in M2.
-- **Against visibility alone.** M1 shows no advantage on the XX arm: 4 of 8 regions on the fit unit, and the same split on the twins.
-- **G16 cannot decide between M1 and M0.** The ideal G16 is 0 and the hardware reads +0.004 (SE 0.021), so M0's 0 matches as well as M1's -0.002.
-- The reading is post hoc, since both models were built knowing the +0.004. A surviving advantage favors M1 as a predictor of this arm. It isolates no idle phase and establishes no causal effect of the decoupling (owner, 2026-12-01).
+- **P3 holds.** At frozen visibility, M1's RSS is below M2's on the fit unit in 7 of 8 regions own, against 4 of 8 cross.
+- **P4 fails.** At frozen visibility, M1 differs from M0 by more than 10 percent in every region: it is lower in 0, 1, 2 and 5 and higher in 3, 4, 6 and 7, identically on both compiles.
+- **Decision rule, as written.** M1's advantage over M2 survives on the circuit that ran.
+- **Visibility drives both frozen-visibility splits.** With visibility matched, M1 sits within 10 percent of M0 in every region on both compiles, and below M2 in every region on both compiles.
+  - So under XX, the frozen M1 predicts the ideal shape, as visibility alone does: its phases are refocused.
+  - The frozen M2 predicts a shape the counts contradict, in every region and on either compile.
+  - The 4-to-7 growth and the 4-against-4 split against M0 both follow the baseline-fitted visibilities, not the phases.
+  - M2's own-compile RSS exceeds its cross-compile RSS in 7 of 8 frozen-visibility regions and rises in region 3 only at matched visibility. The routing change (more CZ, redistributed over the edges) and the added CZ count are not separated.
+- **What the XX arm supports.** It contradicts a static CZ conditional phase of the size M2 fitted on the baseline arm, and it agrees with the ideal shape. That fits a refocusable error, an idle phase among them, but it does not single one out: M1 is no better than visibility alone.
+- **G16 cannot decide between M1 and M0.** The ideal G16 is 0 and the hardware reads +0.004 (SE 0.021).
+- The reading is post hoc, since both models were built knowing the +0.004. It favors a predictor only, and it isolates no idle phase and no causal effect of the decoupling (owner, 2026-12-01).
+- The RSS is unweighted. The agy neon review reported that weighting each bin by its shot-noise variance changes no count on the fit unit (reviewer-computed, not retained).
 
 ## Briefs
 
@@ -418,7 +451,7 @@ extended sweep, the out-of-sample fit, this producer with the competitor, and th
 - Fits use 32 bins of one unit per region. Held-out wins of one region are single comparisons; the known-bad control shows one
   chance M2 win in 32.
 - The XX-arm comparison above crosses compiles. The frozen fits scored on the XX arm's own compile are in "Frozen fits on the XX
-  arm's own compile": the advantage over M2 survives and grows, and the advantage over M0 does not appear.
+  arm's own compile": the frozen M2's shape fails on the XX arm in every region, and M1 matches visibility alone.
 - The verdicts rest on held-out prediction only. Fitted parameter values are not interpreted, since the bound-corner control shows the
   fit surface is multimodal at the bound.
 - RSS and R2 are unweighted over the 32 bins, so the win counts are descriptive. A shot-noise-weighted score from the retained counts
