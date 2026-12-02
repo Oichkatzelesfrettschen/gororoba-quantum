@@ -20,6 +20,7 @@ was to rely on whichever found more, and otherwise both; both ran. Both read hea
 | docs/README.md map row omitted the new files | agy | fixed in ec130decf |
 | Shot-noise weighting of the RSS | agy computed zero changed counts on the fit unit | recorded in the README as reviewer-computed, not retained |
 | Conjectures: drift across the three arms in region 3; baseline M1 visibility overfit in regions 4, 6, 7; a coherent non-Z error in region 1 that twirling removes | agy, glm | recorded, not run |
+| Advisor (last): last-bit control values in the replayed bytes; the growth sentence; a pointer from "Verdict on the prediction" | fixed in 5486b4095 and the commit after it: the record states tolerances and `--self-test` prints measured values; the README says the cross-to-own growth comes from M2's shape (one frozen visibility per model on both compiles) and the M0 split is a scale effect; the verdict section points at the successor |
 | QPU-80 next step: close at unresolved | agy, glm | goes to the owner |
 
 The prediction file `xx_isa_prediction.md` is unchanged since 78271874f. The visibility-matched reading was added

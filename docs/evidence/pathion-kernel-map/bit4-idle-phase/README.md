@@ -330,6 +330,11 @@ What else the competitor shows:
 - M3 fits e1pe26 best (R2 0.81 to 0.998) and predicts worse than M1 on the twins on 4 of 8 regions, the signature of 17 fitted
   parameters (16 mechanism parameters and V) against 32 bins.
 
+
+The XX arm's comparison in this section crosses compiles. Its successor, scored on the XX arm's own compile, is
+"Frozen fits on the XX arm's own compile" below: with visibility matched, M1 equals visibility alone and M2's shape
+fails in every region.
+
 ## Frozen fits on the XX arm's own compile (`bit4_xx_isa.py`, `xx_isa.json`)
 
 The prediction and decision rule were committed before the run ([xx_isa_prediction.md](xx_isa_prediction.md)).
@@ -348,7 +353,7 @@ arm, the own compile routes 157 CZ against 149 on the fit unit, 125 against 117 
 Controls, each raised on failure:
 - The cross-compile G16 reproduces the retained `g16_under_xx` within 4.3e-5 (tolerance 1e-3), which measures the rounding of the retained parameters.
 - Zero parameters on the own compile give the ideal contrast under both paddings, with 0 difference. The noiseless conditional contrasts are exact ±1 or 0, so this control reads 0 while the producer's law control reads 1e-16.
-- The fused simulator equals the Aer builder on region 0, on the fit unit and on ckmap_e1pe3 (a unit whose wire order differs from the fit unit's), within 5.69e-16.
+- The fused simulator equals the Aer builder on region 0, on the fit unit and on ckmap_e1pe3 (a unit whose wire order differs from the fit unit's), within 1e-10. The record states the tolerance, and `--self-test` prints the measured value (5.7e-16 on ALIENWARE), so last-bit values stay out of the replayed bytes.
 - A wire-permuted M1 changes every region's own-compile RSS. This is a sensitivity check: it binds neither the sign of the change nor the wire mapping, which rests on the qubit and edge requirements.
 - The producer's own inputs (baseline compile, its counts, the duration table) are pinned beside the XX inputs.
 
@@ -422,7 +427,8 @@ On the fit unit, with visibility matched:
 - **Visibility drives both frozen-visibility splits.** With visibility matched, M1 sits within 10 percent of M0 in every region on both compiles, and below M2 in every region on both compiles.
   - So under XX, the frozen M1 predicts the ideal shape, as visibility alone does: its phases are refocused.
   - The frozen M2 predicts a shape the counts contradict, in every region and on either compile.
-  - The 4-to-7 growth and the 4-against-4 split against M0 both follow the baseline-fitted visibilities, not the phases.
+  - Each model keeps one frozen visibility on both compiles, so the cross-to-own growth (4 to 7 against M2) comes from M2's shape changing with the compile. The 4-against-4 split against M0 is a scale effect: it disappears when visibility is matched.
+  - The comparison against M2 holds in 8 of 8 regions on both compiles at matched visibility.
   - M2's own-compile RSS exceeds its cross-compile RSS in 7 of 8 frozen-visibility regions and rises in region 3 only at matched visibility. The routing change (more CZ, redistributed over the edges) and the added CZ count are not separated.
 - **What the XX arm supports.** It contradicts a static CZ conditional phase of the size M2 fitted on the baseline arm, and it agrees with the ideal shape. That fits a refocusable error, an idle phase among them, but it does not single one out: M1 is no better than visibility alone.
 - **G16 cannot decide between M1 and M0.** The ideal G16 is 0 and the hardware reads +0.004 (SE 0.021).
