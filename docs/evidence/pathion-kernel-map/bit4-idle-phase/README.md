@@ -318,7 +318,7 @@ region (0 of 8 at the bound). With M2 bounded at +-0.25 rad, the bound binds in 
 
 What else the competitor shows:
 
-- M2 is not a null model. It beats M0 on both twins on 8 of 8 regions, and its G16 agrees in sign with hardware on the twin
+- M2 is not a null model. It beats M0 on ckmap_e1pie26 on 6 of 8 regions and on ckmap_e1mie26 on 7 of 8 (and on their sum on 7 of 8), and its G16 agrees in sign with hardware on the twin
   ckmap_e1pie26 on 8 of 8 regions (M1 6 of 8) with a larger mean absolute error (0.080 against 0.057).
 - On the e3 units M1 does not dominate: M2 has the smaller residual on ckmap_e1pe3 on 4 of 8 regions and on ckmap_e1pie3 on 5 of 8.
 - The XX arm separates them, as a post hoc cross-compile hypothesis: it entered the producer after the first M2 fits were visible, and the
@@ -401,7 +401,8 @@ Regions (of 8) where M1's RSS is below M2's and below M0's, by unit:
 The frozen visibilities come from the baseline arm. Here each model's frozen prediction (its shape at unit visibility)
 is rescaled by the one visibility that fits it best on the XX counts of its region and unit. This is a one-parameter
 refit per model, region and unit, so it is a secondary reading. It separates the shape of a prediction from the
-baseline visibility it carried.
+baseline visibility it carried. The scale is the unconstrained least-squares one: M2's reaches -0.03 in region 1 on the
+fit unit and its twins, where its shape anticorrelates with the counts.
 
 | Region | v M0 | v M1 own | v M2 own | M0 RSS | M1 RSS cross | M1 RSS own | M2 RSS cross | M2 RSS own |
 |---|---|---|---|---|---|---|---|---|
@@ -428,11 +429,11 @@ On the fit unit, with visibility matched:
 - **Decision rule, as written.** M1's advantage over M2 survives on the circuit that ran.
 - **Visibility drives both frozen-visibility splits.** With visibility matched, M1 sits within 10 percent of M0 in every region on both compiles, and below M2 in every region on both compiles.
   - So under XX, the frozen M1 predicts the ideal shape, as visibility alone does: its phases are refocused.
-  - The frozen M2 predicts a shape the counts contradict, in every region and on either compile.
+  - The frozen M2 predicts a shape the counts contradict on the fit unit and both twins in every region, on either compile. On the held-out e3 units it does so in 7 of 8 regions (ckmap_e1pe3) and 4 of 8 (ckmap_e1pie3).
   - Each model keeps one frozen visibility on both compiles, so the cross-to-own growth (4 to 7 against M2) comes from M2's shape changing with the compile. The 4-against-4 split against M0 is a scale effect: it disappears when visibility is matched.
   - The comparison against M2 holds in 8 of 8 regions on both compiles at matched visibility.
   - M2's own-compile RSS exceeds its cross-compile RSS in 7 of 8 frozen-visibility regions and rises in region 3 only at matched visibility. The routing change (more CZ, redistributed over the edges) and the added CZ count are not separated.
-- **What the XX arm supports.** It contradicts a static CZ conditional phase of the size M2 fitted on the baseline arm, and it agrees with the ideal shape. That fits a refocusable error, an idle phase among them, but it does not single one out: M1 is no better than visibility alone.
+- **What the XX arm supports.** On the e1 + e26 units it contradicts a static CZ conditional phase of the size M2 fitted on the baseline arm, and it agrees with the ideal shape. That fits a refocusable error, an idle phase among them, but it does not single one out: M1 is no better than visibility alone.
 - **G16 cannot decide between M1 and M0.** The ideal G16 is 0 and the hardware reads +0.004 (SE 0.021).
 - The reading is post hoc, since both models were built knowing the +0.004. It favors a predictor only, and it isolates no idle phase and no causal effect of the decoupling (owner, 2026-12-01).
 - The RSS is unweighted. The agy neon review reported that weighting each bin by its shot-noise variance changes no count on the fit unit (reviewer-computed, not retained).
