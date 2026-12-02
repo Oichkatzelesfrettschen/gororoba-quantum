@@ -1,0 +1,93 @@
+{
+ "B2_control": true,
+ "B4_reduction_matches": true,
+ "P_at_1_point_script": 23420,
+ "P_generic": "(-10951*w^4+2342)/(w^2)",
+ "analysis": {
+  "denominator": {
+   "degree": 2,
+   "factors": [
+    [
+     "w",
+     2
+    ]
+   ],
+   "roots": [
+    0
+   ]
+  },
+  "numerator": {
+   "degree": 4,
+   "factors": [
+    [
+     "w**2 + 7638",
+     1
+    ],
+    [
+     "w**2 - 7638",
+     1
+    ]
+   ],
+   "roots": []
+  }
+ },
+ "even_in_w": true,
+ "exact_P": "-27*I*(w**2 - I/3)*(w**2 + I/3)/(2*w**2)",
+ "exact_denominator": "2*w**2",
+ "exact_numerator_factors": [
+  "w**2 - I/3",
+  "w**2 + I/3"
+ ],
+ "prime": 32029,
+ "sampled": {
+  "-3": {
+   "P": 1347,
+   "is_root": false
+  },
+  "1": {
+   "P": 23420,
+   "is_root": false
+  },
+  "1/4": {
+   "P": 10764,
+   "is_root": false
+  },
+  "1000": {
+   "P": 16762,
+   "is_root": false
+  },
+  "11": {
+   "P": 24931,
+   "is_root": false
+  },
+  "12345": {
+   "P": 31322,
+   "is_root": false
+  },
+  "2": {
+   "P": 4825,
+   "is_root": false
+  },
+  "2/3": {
+   "P": 30652,
+   "is_root": false
+  },
+  "3": {
+   "P": 1347,
+   "is_root": false
+  },
+  "5": {
+   "P": 17142,
+   "is_root": false
+  },
+  "7": {
+   "P": 30166,
+   "is_root": false
+  },
+  "9115": {
+   "P": 8609,
+   "is_root": false
+  }
+ },
+ "schema": "a5-e8-vb-boost-chart-v3"
+}

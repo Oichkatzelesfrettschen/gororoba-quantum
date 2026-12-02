@@ -153,6 +153,25 @@ def test_readout_correlation_is_exploratory_and_checks_its_length() -> None:
         oba.analyze_flat(entry, errors[:-1])
 
 
+def test_readout_correlation_takes_one_list_per_operand() -> None:
+    # Routing puts data bit 4 of each operand on its own qubit, so each operand correlates with its own list: an
+    # operand-keyed mapping must give each operand the statistic of its own errors, not of a shared list.
+    n = 12
+    entry = oba.synthetic_entry(n, 0.08, {"16:e1pe26": -0.12, "16:e1pe18": 0.12}, {}, {})
+    rising = [0.01 + 0.002 * i for i in range(n)]
+    falling = list(reversed(rising))
+    shared = oba.analyze_flat(entry, rising)["exploratory_readout_correlation"]["operands"]
+    split = oba.analyze_flat(entry, {"e1pe26": rising, "e1pe18": falling})["exploratory_readout_correlation"][
+        "operands"
+    ]
+    _expect(split["e1pe26"] == shared["e1pe26"], "the e1pe26 list changed the e1pe26 statistic")
+    _expect(
+        abs(split["e1pe18"]["pearson_r"] + shared["e1pe18"]["pearson_r"]) < 1e-12, "e1pe18 did not use its own list"
+    )
+    with pytest.raises(KeyError):
+        oba.analyze_flat(entry, {"e1pe26": rising})
+
+
 def test_operating_characteristics_sum_to_one_and_keep_the_null_from_refuting() -> None:
     power = json.loads((DIRECTORY / "power.json").read_text())
     record = json.loads((DIRECTORY / "case_compile.json").read_text())

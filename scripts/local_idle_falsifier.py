@@ -19,6 +19,7 @@ Usage:
     "$PYTHON" scripts/local_idle_falsifier.py --runs all --out OUT --parts DIR
     "$PYTHON" scripts/local_idle_falsifier.py --plan
     "$PYTHON" scripts/local_idle_falsifier.py --check docs/evidence/local_idle_padding/result.json.gz --runs RUN[,RUN]
+    "$PYTHON" scripts/local_idle_falsifier.py --merge docs/evidence/local_idle_padding/result.json.gz [--out OUT]
 
 ``--check FILE`` requires FILE to list every audited run exactly once, recomputes its decision from its runs, and
 reruns each run named by ``--runs`` (``all`` reruns every one), requiring the fresh summary to equal the retained one
@@ -31,7 +32,10 @@ package versions and source digests (this script and the repository modules it e
 current ones, so a sweep that dies part way resumes at the first unfinished run. Each part and the result's
 ``platforms`` record the numeric path that computed the run (CPU model, numpy dispatch, OpenBLAS core, caps).
 ``--parts-only`` assembles the result from parts written elsewhere (the idle-falsifier workflow) and fails on a
-missing or mismatched part.
+missing or mismatched part. ``--merge RESULT`` evaluates only the audited runs RESULT (folded with its chain) lacks,
+appends them, recomputes the decision and lists the merge under ``merged``, so a retention adds its run without
+rerunning the rest. The merge becomes the next change file of RESULT's chain (gororoba_quantum/record_chain.py) and
+RESULT keeps the bytes its plan pins; ``--out OUT`` writes the whole merged result to OUT instead.
 """
 
 from __future__ import annotations
@@ -60,6 +64,7 @@ from scheduled_idle_replay import _without_delays, relaxed  # noqa: E402
 import calibration_snapshot  # noqa: E402
 import idle_padding  # noqa: E402
 import parallel  # noqa: E402
+import record_chain  # noqa: E402
 import snapshot_laws  # noqa: E402
 
 SCHEMA = "local-idle-padding-falsifier-v1"
@@ -324,9 +329,18 @@ def platform() -> dict[str, Any]:
     }
 
 
-def read_result(path: Path) -> dict[str, Any]:
+def read_base(path: Path) -> dict[str, Any]:
     raw = path.read_bytes()
     return json.loads(gzip.decompress(raw) if path.suffix == ".gz" else raw)
+
+
+def serialize(result: dict[str, Any]) -> str:
+    return json.dumps(result, indent=1, sort_keys=True) + "\n"
+
+
+def read_result(path: Path) -> dict[str, Any]:
+    """The retained result: path, whose bytes a plan pins, folded with the change files of its chain (record_chain)."""
+    return record_chain.fold(path, read_base, serialize)
 
 
 def write_result(path: Path, text: str) -> None:
@@ -363,6 +377,67 @@ def evaluate_with_parts(
     return summary, computed_on
 
 
+class Eligible:
+    """eligible_items() of one run under a fixed index, for the process pool."""
+
+    def __init__(self, index: dict[str, Any]) -> None:
+        self.index = index
+
+    def __call__(self, name: str) -> tuple[dict[str, Any], list[tuple[str, int]], list[Item]]:
+        return eligible_items(name, self.index)
+
+
+def follows(run: dict[str, Any], prepared: tuple[dict[str, Any], list[tuple[str, int]], list[Item]]) -> bool:
+    """Whether a retained summary still follows from the run's current inputs (its header and replica count).
+
+    A newly indexed job of a listed run changes its members, execution snapshots or replicas, and so its header.
+    """
+    header, _, items = prepared
+    if not items:
+        expected = {"out": "no member with an exact law", **header}
+        return all(run.get(key) == value for key, value in expected.items()) and "mean_difference" not in run
+    return all(run.get(key) == value for key, value in header.items()) and run.get("replicas") == len(items)
+
+
+def merge(retained: dict[str, Any], index: dict[str, Any]) -> dict[str, Any]:
+    """retained with each audited run it lacks, or whose inputs changed, evaluated; every other run keeps its summary.
+
+    Every audited run's inputs are prepared through the pool and compared with its retained summary; the replicas of
+    every run to evaluate then form one pooled map. The result's ``merged`` list records each merge's added and
+    replaced runs and package versions, and the decision is recomputed over every run.
+    """
+    names = ghost_run.audited_runs()
+    by_run = {run["run"]: run for run in retained["runs"]}
+    prepared = dict(zip(names, parallel.ordered_map(Eligible(index), names, min_items=2), strict=True))
+    todo = [name for name in names if name not in by_run or not follows(by_run[name], prepared[name])]
+    pairs = [item for name in todo for item in prepared[name][2]]
+    rows = parallel.ordered_map(replica_pair, pairs, min_items=2)
+    fresh: dict[str, dict[str, Any]] = {}
+    cursor = 0
+    for name in todo:
+        header, keys, items = prepared[name]
+        if not items:
+            fresh[name] = {"out": "no member with an exact law", **header}
+            continue
+        fresh[name] = run_summary(header, keys, rows[cursor : cursor + len(items)])
+        cursor += len(items)
+    added = [name for name in todo if name not in by_run]
+    replaced = [name for name in todo if name in by_run]
+    platforms = dict(retained.get("platforms", {}))
+    for name in todo:
+        platforms[name] = platform()
+        print(json.dumps({k: v for k, v in fresh[name].items() if k != "per_replica"}), flush=True)
+    runs = [fresh.get(run["run"], run) for run in retained["runs"]] + [fresh[name] for name in added]
+    entry: dict[str, Any] = {"runs": added, "versions": versions()}
+    if replaced:
+        entry["replaced"] = replaced
+    merged = [*retained.get("merged", []), entry] if todo else retained.get("merged")
+    result = dict(retained, platforms=platforms, runs=runs, decision=decision(runs))
+    if merged is not None:
+        result["merged"] = merged
+    return result
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--runs", default="all", help="all, or comma-separated run directories")
@@ -372,13 +447,23 @@ def main() -> int:
     parser.add_argument("--parts-only", action="store_true", help="assemble from --parts and refuse to evaluate")
     parser.add_argument("--inserted", type=Path, help="write the acting-replica estimate of a retained result to --out")
     parser.add_argument("--check", type=Path, help="rerun the --runs runs of a retained result and compare")
+    parser.add_argument("--merge", type=Path, help="evaluate only the audited runs a retained result lacks, into --out")
     args = parser.parse_args()
     index = json.loads(ghost_run.INDEX.read_text(encoding="utf-8"))
     if args.check:
         check(args.check, args.runs, index)
         return 0
+    if args.merge:
+        merged = merge(read_result(args.merge), index)
+        if args.out is None or args.out.resolve() == args.merge.resolve():
+            written = record_chain.append(args.merge, merged, read_base, serialize)
+            print(f"merge: {written or 'nothing to add; no change file'}")
+        else:
+            write_result(args.out, serialize(merged))
+        return 0
     if args.inserted:
-        estimate = inserted_estimate(read_result(args.inserted))
+        # inserted.json is pinned by docs/state/plans/heron-local-idle-padding.json, so it reads the pinned base.
+        estimate = inserted_estimate(read_base(args.inserted))
         text = json.dumps(estimate, indent=1, sort_keys=True) + "\n"
         if args.out:
             args.out.write_text(text, encoding="utf-8")

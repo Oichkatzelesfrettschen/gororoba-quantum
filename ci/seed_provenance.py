@@ -12,7 +12,9 @@ integer literal in a seed position:
 - the first argument of a generator constructor or seeding call
   (``default_rng``, ``seed``, ``Random``, ``RandomState``, ``SeedSequence``,
   ``PCG64``, ``MT19937``, ``Philox``, ``SFC64``);
-- the ``default`` of an argparse option whose flag carries ``seed``.
+- the ``default`` of an argparse option whose flag carries ``seed``;
+- each value of a seeds-named ``range(...)``, ``tuple(range(...))`` or ``list(range(...))`` with integer literal
+  arguments.
 
 Each literal is keyed by (file, seed name, value). ci/reproduction_seeds.json
 lists the keys that reproduce retained records, approved plans and known
@@ -145,6 +147,17 @@ def call_name(node: ast.Call) -> str | None:
     return target_name(node.func)
 
 
+def range_bounds(node: ast.AST | None) -> tuple[int, ...] | None:
+    """The integer literal arguments of range(...), tuple(range(...)) or list(range(...)), or None."""
+    wrapped = isinstance(node, ast.Call) and call_name(node) in ("tuple", "list") and len(node.args) == 1
+    if isinstance(node, ast.Call) and wrapped and not node.keywords:
+        node = node.args[0]
+    if not (isinstance(node, ast.Call) and call_name(node) == "range" and node.args and not node.keywords):
+        return None
+    bounds = [integer(argument) for argument in node.args]
+    return None if any(bound is None for bound in bounds) else tuple(b for b in bounds if b is not None)
+
+
 def literals(tree: ast.AST) -> Iterator[tuple[str, int]]:
     """(seed name, value) for every integer literal in a seed position."""
     for node in ast.walk(tree):
@@ -186,6 +199,10 @@ def literals(tree: ast.AST) -> Iterator[tuple[str, int]]:
                     for element in node.value.elts:
                         if (value := integer(element)) is not None:
                             yield name, value
+                elif seeds_name(name) and (bounds := range_bounds(node.value)) is not None:
+                    # A range of seeds, bare or wrapped in tuple() or list(), generates values that no draw index
+                    # names; each one is accounted as a literal.
+                    yield from ((name, value) for value in range(*bounds))
 
 
 def shard_of(relative: str) -> int:

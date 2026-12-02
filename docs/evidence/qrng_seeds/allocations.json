@@ -1653,6 +1653,146 @@
    "value": 56305,
    "record": "docs/evidence/anu_qrng/draw-2026-11-28T081947Z.json",
    "index": 4
+  },
+  {
+   "path": "scripts/right_map_orientation_degree.py",
+   "name": "SWEEP_SEEDS",
+   "value": 40682,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
+   "index": 0
+  },
+  {
+   "path": "scripts/right_map_orientation_degree.py",
+   "name": "SWEEP_SEEDS",
+   "value": 40656,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
+   "index": 1
+  },
+  {
+   "path": "scripts/right_map_orientation_degree.py",
+   "name": "SWEEP_SEEDS",
+   "value": 44817,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
+   "index": 2
+  },
+  {
+   "path": "scripts/right_map_orientation_degree.py",
+   "name": "SWEEP_SEEDS",
+   "value": 14180,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
+   "index": 3
+  },
+  {
+   "path": "scripts/right_map_orientation_degree.py",
+   "name": "SWEEP_SEEDS",
+   "value": 44661,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
+   "index": 4
+  },
+  {
+   "path": "scripts/right_map_orientation_degree.py",
+   "name": "SWEEP_SEEDS",
+   "value": 48026,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
+   "index": 5
+  },
+  {
+   "path": "scripts/right_map_orientation_degree.py",
+   "name": "SWEEP_SEEDS",
+   "value": 32040,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
+   "index": 6
+  },
+  {
+   "path": "scripts/right_map_orientation_degree.py",
+   "name": "SWEEP_SEEDS",
+   "value": 11159,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
+   "index": 7
+  },
+  {
+   "path": "scripts/right_map_orientation_degree.py",
+   "name": "SWEEP_SEEDS",
+   "value": 4702,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
+   "index": 8
+  },
+  {
+   "path": "scripts/right_map_orientation_degree.py",
+   "name": "SWEEP_SEEDS",
+   "value": 12265,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
+   "index": 9
+  },
+  {
+   "path": "scripts/right_map_orientation_degree.py",
+   "name": "SWEEP_SEEDS",
+   "value": 39691,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
+   "index": 10
+  },
+  {
+   "path": "scripts/right_map_orientation_degree.py",
+   "name": "SWEEP_SEEDS",
+   "value": 27535,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
+   "index": 11
+  },
+  {
+   "path": "scripts/right_map_orientation_degree.py",
+   "name": "SWEEP_SEEDS",
+   "value": 60467,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
+   "index": 12
+  },
+  {
+   "path": "scripts/right_map_orientation_degree.py",
+   "name": "SWEEP_SEEDS",
+   "value": 41509,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
+   "index": 13
+  },
+  {
+   "path": "scripts/right_map_orientation_degree.py",
+   "name": "SWEEP_SEEDS",
+   "value": 60608,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
+   "index": 14
+  },
+  {
+   "path": "scripts/right_map_orientation_degree.py",
+   "name": "SWEEP_SEEDS",
+   "value": 54324,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
+   "index": 15
+  },
+  {
+   "path": "scripts/right_map_orientation_degree.py",
+   "name": "SWEEP_SEEDS",
+   "value": 31783,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
+   "index": 16
+  },
+  {
+   "path": "scripts/right_map_orientation_degree.py",
+   "name": "SWEEP_SEEDS",
+   "value": 1013,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
+   "index": 17
+  },
+  {
+   "path": "scripts/right_map_orientation_degree.py",
+   "name": "SWEEP_SEEDS",
+   "value": 52600,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
+   "index": 18
+  },
+  {
+   "path": "scripts/right_map_orientation_degree.py",
+   "name": "SWEEP_SEEDS",
+   "value": 16239,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
+   "index": 19
   }
  ],
  "runtime": [

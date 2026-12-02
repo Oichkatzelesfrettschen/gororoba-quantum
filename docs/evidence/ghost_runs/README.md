@@ -17,7 +17,19 @@ runs' raw files reached the kernel as the private dataset
 ([kaggle_datasets.json](kaggle_datasets.json)). The stack proof
 ([kaggle_hypercomplex.json](kaggle_hypercomplex.json)) reads
 `identical: true`. [report.json](report.json) is
-`ghost_run.py --report result.json`.
+`ghost_run.py --report result.json --base-only`.
+
+Claims, the algebra-device conjecture bundles 14 to 16 and
+`ghost_error_scale/idle_budget.json` pin `result.json` and `report.json` by
+sha256, so both keep their bytes. Each later retention merges its run as the
+next change file of [result.chain/](result.chain/) (`gororoba_quantum/record_chain.py`):
+`NNNN.json` holds the runs and pairs the merge added or replaced, and the
+sha256 of the folded record before and after it, so a forked or edited chain
+fails. Every reader (`--check`, `--report`, `--provenance`, `--merge`) folds
+the chain, and [result.chain/report.json](result.chain/report.json) is `--report
+result.json` of the folded record, rewritten with each change. [result.chain/0001.json](result.chain/0001.json) ghosts the 14 runs
+retained since 2026-11-06 in full and adds 156 (run, snapshot) pairs over 12
+snapshots to 30 retained runs, merged on CPU in 4,641 s. The table below covers the pinned base.
 
 Every retained snapshot of a run's backend covers every member of the run.
 The report reads three of them:
@@ -187,5 +199,8 @@ under two calibrations, hence two execution means.
   run a merge added, bit for bit. Before that it rebuilds every run's skip reason, members, width
   exclusions, shots and execution snapshots from the archived inputs, and
   recomputes every summary and recorded-replay agreement from the retained
-  distances. `--report result.json` must reproduce
-  [report.json](report.json), correlations included, byte for byte.
+  distances, all on the record folded with its chain. `--report result.json
+  --base-only` must reproduce [report.json](report.json), and `--report
+  result.json` [result.chain/report.json](result.chain/report.json), correlations included, byte
+  for byte. `tests/scripts/test_run_audit_chains.py` (marker `audit`, run by core-615)
+  folds the chain alone and requires every audited run exactly once.

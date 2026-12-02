@@ -63,7 +63,7 @@ any precision separates A_5 from its mutations. The observables that separate th
 - the ordinary-pair amplitude of J_t (eigenvalue +-i t against the exceptional +-i). In the analysis's two-qubit
   selector circuit the selector Z expectation is (1 - r^2)/(1 + r^2) with r = t/q, which moves at first order in
   r - 1 (hypothesis until a circuit is compiled); the normalized contrast of the squared singular values (1 - r)^2
-  and (1 + r)^2 of one ordinary block, -2r/(1 + r^2), which is also the analysis's selector X law, is stationary at
+  and (1 + r)^2 of one ordinary block, -2r/(1 + r^2), which is the analysis's selector X law 2 eta r/(1 + r^2) at eta = -1, is stationary at
   r = 1, so the readout must weight the squared moduli 1 and r^2;
 - the non-pure witness x_q, whose nullity [q^2 = 1] + 15 [q^2 = t^2] is 16 at q^2 = t^2 = 1 and 1 at q^2 = 1 != t^2, so
   an encoding keeps the exceptional and ordinary blocks apart with their multiplicities 1 and 15;
@@ -71,7 +71,33 @@ any precision separates A_5 from its mutations. The observables that separate th
   from the operator, or it tests state preparation alone;
 - the basis associator (t^2 - 1) e_2, which compares two multiplication paths;
 - the Gram quadratic form u -> Tr((L_u)^T L_u) on the pure subspace, (2 + 30 t^2) I_31 for every B_t; anisotropy
-  excludes the scalar family (the twist Q gives 32, 31.04 and 32.96), and isotropy alone does not prove membership.
+  excludes the scalar family (the twist Q gives 32, 31.04 and 32.96). Among the definite twists isotropy forces
+  membership, and the Gram coefficients of one pair of units separate every non-scalar definite twist from every B_t
+  ([twist-moment record](../a5-twist-moments/README.md), A5-729 and A5-730).
+
+### Twist discrimination readout
+
+The definite twists form the alternative family that the Gram form separates (pool row MATH-308).
+
+- **Readout.** The readout is the Gram pair of two imaginary units e_i and e_j: the coefficients h(e_i) and h(e_j), and,
+  for an off-diagonal witness, h(e_i + e_j) as well.
+  - Every B_t makes h(e_i) = h(e_j) = 2 + 30 t^2 (normalization: h(u) = Tr((L_u)^T L_u) on the 32 coordinates, unit u),
+    and every B_t makes the cross coefficient h_ij = (h(e_i + e_j) - h(e_i) - h(e_j)) / 2 equal to 0.
+  - A diagonal witness is two unequal diagonal values (Q1: 776/25 and 824/25 at e_2 and e_3). An off-diagonal witness
+    is a nonzero h_ij, read from the three evaluations.
+  - By A5-729 every non-scalar definite twist has such a pair.
+- **What the form determines.** The Gram form determines Q^2, not the sign of Q.
+- **Definiteness premise.** The readout rests on definiteness. The indefinite involution qind (-1 on e_10) has an
+  isotropic form and passes every Gram-pair test.
+- **One fixed pair (A5-736).** For the fixed pair (e_1, e_2) the invariant J of the
+  [twist-invariant record](../a5-twist-invariants/README.md) vanishes exactly at B_t (t != 0) among the definite twists. J
+  combines Tr(L_u^T L_u), Tr(L_u^2) and Tr((L_u^T L_u)^2) of each unit. It is an operator-trace invariant, and no
+  circuit that reads it is designed.
+- **Secondary checks.** The pair fourth moments of A5-730 are secondary checks, not a uniform single-pair test or a
+  demonstrated hardware observable. hypothesis: non-diagonal definite twists match B_t on all seven pair moments of
+  (e_1, e_2); unretained float probes found such twists (twist-invariant predictions, "Scratch runs").
+- **Shots.** More shots of the Garnet nullity comparison answer a different question, since every nullity is the same
+  in every B_t.
 
 A first campaign, as the analysis proposes it, takes t in {1/2, 1, 2} as the comparison family, t = -1 and t = 0 as
 isomorphism and degeneration controls, and t in {0.95, 1.05} for resolution only. It interleaves orientations, block

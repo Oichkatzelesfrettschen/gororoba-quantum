@@ -2,7 +2,7 @@
 
 Status: submitted and analyzed; the run reads unresolved (Findings below). The case was a written case with its binding dry
 run on the tile-template pin; the admission check admitted the plan (exit 0). The unpinned dry run of the first round failed the check on the swap members and is kept as the
-comparison. Parent case: [pathion-kernel-map-orientation-bit.md](pathion-kernel-map-orientation-bit.md)
+comparison. The pinned compile's swap members measure bit 4 on their control's qubit (Findings, "Exploratory"). Parent case: [pathion-kernel-map-orientation-bit.md](pathion-kernel-map-orientation-bit.md)
 (question, falsifiers, decision rule, analysis). Redesign: [pathion-kernel-map-orientation-architecture.md](pathion-kernel-map-orientation-architecture.md),
 section 3(b) b1. Owner decision of 2026-11-28: merged diagonal, e1 + e26 primary, MIN_REGIONS 11 at replica floor 0.5,
 ibm_kingston only.
@@ -116,7 +116,7 @@ and sends nothing. The case still waits for the owner's approval of this written
 ## Open decisions
 
 - Owner approval of the written case (backend, 16,384 shots, expected 11.2 to 12.7 s of quantum time) before the
-  command above runs. No other decision is open: the swap placement is resolved by the pin, and the source manifest now
+  command above runs. No other decision is open: the swap placement is resolved by the pin (the readout site it keeps is in Findings, "Exploratory"), and the source manifest now
   lists the merged module.
 - The `results/live/archives/*.qpy` files (the isa.qpy of this and the earlier dry runs) stay untracked as in the earlier
   dry-run commit; `isa.qpy.sha256` of each record names its file.
@@ -219,7 +219,17 @@ between the two analyses. The retained fez bands were [0, +0.054] and [-0.014, +
   asymmetric-readout model of the parent case predicts -0.005 and -0.012; the signs and sizes agree, and the data do
   not separate it from zero.
 - The correlation of the control gap with the calibration readout error of the bit-4 qubit has Pearson r +0.37 (p 0.26) at
-  e1 + e26 and -0.16 (p 0.64) at e1 + e18, over 11 regions.
+  e1 + e26 and -0.016 (p 0.96) at e1 + e18, over 11 regions. Correction of 2026-12-01: the first analysis took one list of
+  readout errors, read from the bit-4 qubit of the e1 + e26 control, for both operands, and routing puts bit 4 of e1 + e18
+  on another qubit in 11 of 11 regions, so its earlier -0.16 correlated the wrong qubit (found by the agy red team of
+  docs/archive/reviews/a5-242-redesign/). `readout_errors.json` now holds one list per operand, written by
+  `orientation-bit-merged-kingston/readout_qubits.py`.
+- Compile property, read from `isa.qpy` by `orientation-bit-merged-kingston/readout_qubits.py`, not a measurement: the swap
+  control does not move the measurement. Each swap member measures data bit 4 on the same physical
+  qubit as its control in 11 of 11 regions for both operands, so the swap does not change the readout qubit and diff_cs
+  carries no readout difference between two qubits. The check reads the final measure site only; the swap and control
+  members route differently (99 against 102 and 93 against 92 CZ), so the bit-4 carrier's path through the circuit may
+  still differ between them.
 - The scatter of G16 ctrl over regions is 0.147 (e1 + e26) and 0.125 (e1 + e18), and of C 0.123 and 0.129, against the
   retained 0.083 and 0.082 per replica that the power table uses. The nominal power of the table (0.926 and 0.644) is
   therefore an upper bound for this run (inference from one run; the scatter of 11 regions carries wide uncertainty).
@@ -244,15 +254,14 @@ C=results/live/2026-11-28T053047.595383Z/collect.json
 ```
 
 `regions.json` lists the physical qubits of the 11 replicas (`groups[0].replicas` of the dry-run record) and
-`readout_errors.json` the calibration readout error of the qubit measured into data bit 4 of each region
-(`placed_qubit_calibration`, qubit read from the control PUB of isa.qpy). The second floors command writes
+`readout_errors.json` (written by `readout_qubits.py --out`, checked by `--check`) the calibration readout error of the qubit
+measured into data bit 4 of each region, one list per operand (`placed_qubit_calibration`, qubit read from each operand's control PUB of isa.qpy). The second floors command writes
 `floors_parent_group.json`, whose analysis is `analysis_floors_parent_group.json`. The analyzer takes the collect entry of
 either group name (`entry_group`), so the merged entry needs no copy of the retained rule.
 
 ### Open
 
-- The acquisition entry of the run is not registered: `scripts/retain_run.sh` observes the instance's job inventory
-  through the IBM API, a provider read outside this analysis's scope. A dry run carries no job, so only the submitted
-  run is an acquisition.
+- The acquisition entry of the run is registered in `docs/state/research_state.json` as
+  `ibm-kingston-a5-242-orientation-merged`; no claim cites it yet.
 - `compile_case.py --check` reports 77 float differences from case_compile.json at HEAD with and without this change
   (relaxation block, about 1e-5), a pre-existing environment drift.

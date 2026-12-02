@@ -1,7 +1,8 @@
 # A_5 exceptional fibers: goal, status by layer and open theorems
 
-This page states what the A_5 fiber program is for, where each layer stands on 2026-11-23 by the claim ledger
-([`ledger.tsv`](../../evidence/a5-exceptional-fibers/ledger.tsv), 585 rows), which theorems remain between the
+This page states what the A_5 fiber program is for, where each layer stood on 2026-11-23 by the claim ledger
+([`ledger.tsv`](../../evidence/a5-exceptional-fibers/ledger.tsv), then 585 rows; 710 on 2026-12-01), where each incidence stands
+claim by claim on 2026-11-30, which theorems remain between the
 record and the registry claim, and what the next computations and formal proofs are. The measurements and methods
 live in [a5-exceptional-fiber-findings.md](a5-exceptional-fiber-findings.md) and in the evidence directories; this
 page counts and orders them. It replaces the status of 2026-11-11 (313 rows), whose open items the rows named below
@@ -25,6 +26,12 @@ X+, X-, Iso, W8 and E8-bar into N+ and N-). The program answers in four layers:
 4. **The attaching datum.** The limiting kernel planes as a set of real points: every limit realized by a real arc
    and every other plane excluded, at every point of each boundary orbit, and compatibly along chains Y -> Z -> Z'.
 
+The atlas classifies annihilator geometry and does not identify the multiplication. For every real t != 0 the scalar
+mutation B_t has the real zero-product pairs and the left and right kernels of A_5 (A5-684), while B_s and B_t are
+isomorphic exactly when s^2 = t^2 (A5-687): B_1 and B_2 have equal real kernel graphs and are not isomorphic, and the
+trace 2 + 30 t^2 of a pure unit's Gram operator reads 32 and 122 (A5-688). Identifying the product needs data the
+kernel graph discards, such as the calibrated Gram form within a stated twist family (A5-729).
+
 ## Status by layer (2026-11-23)
 
 Ledger totals: 218 proved, 119 certified, 117 survives, 62 refuted, 37 superseded, 11 open, 10 stalled, 7 rejected, 4 boundary.
@@ -39,31 +46,57 @@ Reproduce with `"$PYTHON" docs/evidence/a5-exceptional-fibers/ledger.py --summar
 | Kernel bundles and gluing | nullity-8 ordinary classes computed (A5-396, survives); composed limits lie in linear sections (A5-420) | as listed | nullity-4 classification (A5-389, open); the flat-family clause of A5-420; the global attaching maps |
 | Machine-checked | the algebra (signs, nullity doubling, two-term nullity, the G_2 derivation span) and the eight W8 arc-matrix ranks (gororoba-math `rocq/quantum/A5W8ArcMatrixRanks.v`) | A5-453, A5-500, A5-448 | no fiber-cone, Rees or Hilbert-function statement is formalized |
 
-## Completion by incidence
+## Completion by claim (2026-11-30)
 
-D done, P partial, O open; the cell names the deciding row. Sign-conjugate incidences share a row.
+[`incidences.tsv`](../../evidence/a5-exceptional-fibers/incidences.tsv) is the one home of per-incidence completion:
+one row for each of the 33 incidences, five claims per row, each claim with its state and the ledger rows that carry
+it, and a scope note. `"$PYTHON" docs/evidence/a5-exceptional-fibers/ledger.py --incidences` prints the counts and
+`--check` rejects a done cell that cites a row whose status is not proved or certified. A cell's state is assigned by
+reading what its rows cover, so a proved row about a computed lift does not make the identification done.
 
-| Incidence | Layers 1 and 2 | Layer 3 | Layer 4 |
-|---|---|---|---|
-| E8-bar, Iso, W8, X+- -> B9; X+ -> V^a+, X- -> V^a- (7) | D A5-402 | D A5-402 | D A5-411, A5-415 |
-| E8-bar -> V (1) | D A5-402 | D A5-402 | P A5-411; boost open (A5-414) |
-| X+-, Iso, W8 -> VB (4) | D A5-405 | D A5-405 | P A5-411; boost sampled (A5-419) and argued for every value (A5-603) |
-| E8-bar -> V^a+- (2) | D A5-405 | D A5-405, A5-413 | D A5-411, A5-415 |
-| E8-bar -> VB (1) | D A5-005 | D A5-597 at the retained basepoint; boost sampled modulo 32029 (A5-428) | O A5-250 |
-| B9, V, VB -> N+-; V^a+ -> N+, V^a- -> N- (8) | D A5-408 | D A5-408 | D A5-412, A5-415 |
-| X opposite sign -> N+- (2) | D A5-001 | D A5-270 | D A5-417 |
-| X same sign -> N+- (2) | D A5-304 (X+ -> N+ at 32009 without a retained K2 file) | D A5-305 | D A5-417 |
-| Iso -> N+- (2) | D A5-067 at N-, N+ by the sign isomorphism A5-013 | D on the weight slice, A5-446, A5-475; induced slice map over Q(i), A5-727 | P A5-418 |
-| W8 -> N+- (2) | D A5-066 at N-, N+ by A5-013 | D on the weight slice, A5-448, A5-475; induced slice map over Q(i), A5-724 | P A5-418 |
-| E8-bar -> N+- (2) | D A5-559, A5-587 | D on the weight slice, A5-457; induced slice map over Q(i), A5-598 | P A5-418 |
-| Nullity-4 kernel bundles | not a fiber-cone question | | O A5-389 |
+| Claim | What it asserts | Done | Partial | Open | n/a |
+|---|---|---|---|---|---|
+| cone | the fiber cone over Q(i) on a retained slice at the retained basepoint | 33 | 0 | 0 | 0 |
+| identification | the computed presentation is the geometric fiber; where two slices were computed, the computed lift is the map the change of slice induces | 0 | 8 | 0 | 25 |
+| real_arcs | the two-sided real limit statement at the retained basepoint: every fiber plane is a limit of real kernels along a real arc, every other plane is excluded | 26 | 0 | 7 | 0 |
+| boundary | the fiber and the real limit set at every point of the boundary orbit | 21 | 11 | 1 | 0 |
+| formal | a proof-assistant certificate of the fiber statement | 0 | 0 | 33 | 0 |
+
+Scope of the counts, after the reviews of 2026-11-30:
+
+- "33 of 33" counts characteristic-0 fiber cones on retained slices among the incidences of nullity 8, 12 and 16. It
+  does not count the nullity-4 kernel bundles (A5-389), whole-boundary coverage, or attaching maps.
+- An equivalence of ideals does not identify the geometric map: two presentations can define isomorphic fibers while
+  the computed matrix is not the map the change of slice induces. The eight two-slice cells (same-sign X, Iso, W8 and
+  E8-bar into N+ and N-) are partial for that reason. Iso -> N- carries exact lift, spanning and independence identities
+  (A5-731, A5-733); the N+ cells reach N- through the inner grading character chi_8 (A5-732, A5-734), not the doubling
+  involution of A5-013.
+- "26 of 33" counts the two-sided real statement on the retained slice germ at the retained basepoint. The seven open
+  cells are E8-bar -> VB (A5-250) and Iso, W8 and E8-bar into N+ and N- (A5-418, survives). A complex fiber does not by
+  itself say which real kernel planes are limits of real arcs: x^2 + y^2 = 0 and x^2 - y^2 = 0 have equal Hilbert
+  functions over C, while their real points are the origin and two lines.
+- Boundary coverage is done at the 21 incidences where A5-415 applies and the real statement holds at the basepoint:
+  A5-415 carries the limits along every approach and the fiber to every point of the boundary orbit, which its G_2(C) x
+  C^* orbit fills, and the complex coordinates parametrize the real doubly pure space (A5-411). It is partial at Iso, W8
+  and E8-bar into N+ and N-, whose real statement is open; at the four VB incidences of W8, Iso, X+ and X-, which rest
+  on boost stability (A5-602, proved), fiber-cone constancy (A5-603, survives) and three sampled boost values (A5-419,
+  survives); and at E8-bar -> VB, which rests on twelve sampled boost values (A5-600). E8-bar -> V is open.
+- Compatibility of the choices along a chain 8 -> 12 -> 16 is a separate claim (A5-420, flat-family clause open), and
+  pairwise real-limit results do not imply it.
+
+Reported on 2026-11-30 and not located by a search of the ledger, the four slice-map run READMEs and `docs/`, so no
+cell rests on them: an argument that W8 -> N- and Iso -> N- hold
+as two-sided real limits at the retained basepoint (curve selection on the kernel graph, exclusion by the transverse
+chart, two W8 arc controls with first nonzero orders 2 and 4 over the 3,003 ten-Pfaffians) and transfer to N+ by a
+real sign automorphism; an ordinary geometric comparison for the W8 and Iso slice maps; and, for same-sign X, two
+minors absent from the raw weight-slice ideal that lie in its radical.
 
 ## What separates the record from the registry claim
 
 | Theorem | Content | Missing |
 |---|---|---|
-| T1 | characteristic-0 fiber cones for all 33 incidences, independent of the transverse slice | for E8-bar, A5-598 computes the induced slice map over Q(i) and checks it at three primes; for W8, A5-724 computes the same map over Q(i) and checks it at three primes (the N+ header by the sign transport of witnesses.jsonl); for Iso, A5-727 does the same for both cells against three header files in two generator conventions (X is decided on the header slice, A5-270 and A5-305); open: a machine-checked form of the Pfaffian-ideal step that makes it the induced map |
-| T2 | the fibers along each whole boundary orbit | for the four incidences of W8, Iso, X+ and X- into VB the ten-Pfaffian ideal is stable under the boost derivation modulo the closure ideal over Q(i) (A5-602), from which A5-603 argues that the fiber cone is constant along the boost in every degree (the argument is not machine-checked and rests on identifying each retained generating set with the ten-Pfaffian ideal); for E8-bar the ideal is not stable, so E8-bar -> VB rests on twelve sampled values (A5-600) and E8-bar -> V is undecided (A5-414, A5-605) |
+| T1 | characteristic-0 fiber cones for all 33 incidences, independent of the transverse slice | for E8-bar, A5-598 computes the induced slice map over Q(i) and checks it at three primes; for W8, A5-724 computes the same map over Q(i) and checks it at three primes (the N+ header by the sign transport of witnesses.jsonl); for Iso, A5-727 does the same for both cells against three header files in two generator conventions (X is decided on the header slice, A5-270 and A5-305); for Iso -> N-, A5-731 exports the lift and the spanning of the selected generator classes as exact identities with unit evidence and checks them independently over Q(i); A5-733 proves the 17 selected classes independent; open: the same certificate for the other maps, and a machine-checked local-product step |
+| T2 | the fibers along each whole boundary orbit | for the four incidences of W8, Iso, X+ and X- into VB the ten-Pfaffian ideal is stable under the boost derivation modulo the closure ideal over Q(i) (A5-602), from which A5-603 argues that the fiber cone is constant along the boost in every degree (the argument is not machine-checked and rests on identifying each retained generating set with the ten-Pfaffian ideal); for E8-bar the ideal is not stable, so E8-bar -> VB rests on twelve sampled values (A5-600) and E8-bar -> V is undecided (A5-414, A5-605); along the boost the Schur coordinates of A5-600 stay defined except where 9 w^4 + 1 = 0 (A5-738); with the boost live at z0 the pair is not boost-stable (A5-739), coupled arcs, the selection and the relations modulo m^8 agree with V(K2), and N2 is open (A5-740) |
 | T3 | the two-sided real limit theorem at all 33 incidences (A5-250) | E8-bar -> VB; A5-418 for Iso, W8 and E8-bar into N+-; the boost direction |
 | T4 | compatibility of composed limits 8 -> 12 -> 16 | the flat-family clause of A5-420 |
 | T5 | classification of the kernel bundles | nullity 4 (A5-389; the degree-2 part of the Gauss images is measured at two primes, A5-460 and A5-601); the ordinary class in nullity 8 (A5-396) |
@@ -234,12 +267,19 @@ a W8 point ([review](../../archive/reviews/a5-outside-transition-report/README.m
 | Result | Row | Evidence |
 |---|---|---|
 | The map that the change of slice induces on the 17 generators of Iso -> N- and Iso -> N+, over Q(i), by the construction of A5-598 (induced by its prose deduction, not machine-checked): the transported weight-slice ideal reduces to the header ideal at 32009, 32029 and 32057 on both cells, with the header files read in their own generator conventions (iso-np at 32009 and 32029, iso-nm at 32057, related by the sign vector c of the canonical headers, c_j = -1 for the one-based labels j = 6 to 15); the other root of -1 and the other convention fail on all six cells; G at N+ is a signed image of G at N-, so the N+ checks add no ideal-level test | A5-727, certified | [iso-induced-slice-map](../../evidence/a5-exceptional-fibers/working/runs/iso-induced-slice-map/README.md) |
+| One sign law of the transport N- -> N+ on the four retained lifts of the induced slice maps (E8-bar, X, W8, Iso): G+ / G- = p_{1,3,7}(weight) p_{1,2,3}(header) entrywise, with p_S(q) = (-1)^\|q cap S\|, and one conjugation law with {4, 5, 8, 9}; the Iso-only set {4, 8, 9} of the red team does not transfer | A5-732, proved | [slice-map-sign-parity](../../evidence/a5-exceptional-fibers/working/runs/slice-map-sign-parity/README.md) |
+
+## Results of 2026-12-01
+
+| Result | Row | Evidence |
+|---|---|---|
+| The W8 -> N- cell of A5-713 with the `modulo` colon in place of `quotient`, alone on the compute workstation: the saturated basis recurs (1,524 generators, 5 led by u, 20,629 s), and the colon iteration does not finish in the remaining 6.3 h of the 12 h limit, as with `quotient`; a resume from the saved basis ends the first colon round in 7.6 h (1,522 generators, the colon strictly larger) and does not end the second inside its 12 h limit; the fiber image of the round-1 basis is exactly K (144 quadrics, dim 6, mult 50), that of the saturated basis 136 of K's 144 dimensions in degree 2 (post hoc), and equality with L rests on A5-475 and A5-066 | A5-728, stalled | [w8-modulo-colon](../../evidence/a5-weight-slice-unit-cells/w8-modulo-colon/README.md) |
 
 ## Next computations
 
 | Layer | Computation | Decides | Estimate from retained timings |
 |---|---|---|---|
-| T1 | a machine-checked form of the Pfaffian-ideal step of A5-598 (the identity of formal target 2, a cofactor certificate for the lift modulo J + m I of the kind target 4 checks, and the G_2(C) x C^* local-product step, which no target lists), applied to the maps of A5-598, A5-644, A5-724 and A5-727 | that each computed map is the induced map, not only an equivalence of the two ideals | symbolic; unmeasured |
+| T1 | the certificate of A5-731 for E8-bar, W8 and X (for X the red team of pull request 1113 found every witness of the colon ideal vanishing at the origin, an embedded component, not reproduced here), then the G_2(C) x C^* local-product step, which no formal target lists | that each computed map is the induced map, not only an equivalence of the two ideals | Iso certificate 37.5 s export and 5.6 s check (A5-731), independence 0.7 s (A5-733); the local-product step symbolic and unmeasured |
 | T2 | the relations of E8-bar -> VB over F_p(w), by interpolation in w from point runs or a standard basis with a degree bound, then the arc certificate of A5-597 along the family; the same for the incidences into V | fibers along the whole orbit | 11 s a point (A5-600); the direct standard basis over F_32029(w) reached a 4 h limit at 1.5 GiB; the derivation test of A5-602 takes 9 min over Q(i) and leaves E8-bar alone |
 | T3 | the closure argument of A5-417 on the weight-slice fiber cones over Q(i) for Iso, W8 and E8-bar, which needs no header slice, then the product theorem for the boost direction | A5-418, A5-250 | symbolic; unmeasured |
 | T5 | the degree-3 part of the Gauss images in Gr(2, 15) and the image of z -> K(z), then charts and transition functions over the moduli | A5-389 | degree 2 takes 4 min at 2.9 GiB for 7,000 points (A5-601); the degree-3 monomials on 105 coordinates number 198,485 |

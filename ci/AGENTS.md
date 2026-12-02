@@ -543,8 +543,9 @@ literal in the code directories and in every git-tracked Python file under
 docs/ to be a row of ci/reproduction_seeds.json, which only shrinks against
 main, or an entry of docs/evidence/qrng_seeds/allocations.json naming a
 registered source's draw that no case manifest owns and the index holding that
-value. A tracked file that takes a draw value the literal scan cannot key (a
-helper alias, a mapping) gets a `reserved` row there instead. A seed a CLI takes
+value. A seeds-named `range(...)`, `tuple(range(...))` or `list(range(...))` with integer literal arguments counts
+each of its values; a loop over `range(...)` stays outside the scan (issue 1115). A tracked file
+that takes a draw value the literal scan cannot key (a helper alias, a mapping) gets a `reserved` row there instead. A seed a CLI takes
 at run time goes through `qrng_seeds.add_seed_argument`, which accepts
 `qrng:<draw>#<index>`, the flag's default or `repro:<integer>` and refuses any
 other integer; the run record's `seed_source` names the spelling, and the

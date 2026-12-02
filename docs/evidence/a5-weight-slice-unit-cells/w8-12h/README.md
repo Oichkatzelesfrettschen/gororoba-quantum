@@ -24,7 +24,8 @@ so each cell enters the colon iteration by u. None prints `CERT colon_equal_afte
 
 The cells write their basis to one shared file name, `iso-nm-p.c-u-full.hs.ssi`, so the single
 55,343,989-byte file left on the VM is the last writer's and cannot be attributed to one cell. It is not
-retained here; a rerun that resumes from a saved basis needs a per-cell file name first.
+retained here; a rerun that resumes from a saved basis needs a per-cell file name first. The
+[modulo-colon cell](../w8-modulo-colon/README.md) (A5-728) names its basis per cell and resumes from it.
 
 The four cells hold two distinct computations. The REL, GEN, UNIT, NAKAYAMA, selected, generator-weight and
 K-quadric lines of `w8-Nm-10754.out` equal those of `w8-Np-21255.out`, and those of `w8-Nm-21255.out` equal those
