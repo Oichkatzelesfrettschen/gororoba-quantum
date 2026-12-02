@@ -1,4 +1,4 @@
-# Swap readout-site admission guard (PR 1134): local review
+# Swap readout-site admission guard (PR 1136, opened as 1134): local review
 
 The owner chose a codex gpt-daybreak-blue review on 2026-12-01 (read-only, MCP servers off but arxiv and zbmath). It
 read head d7673c1c3 on one [brief](brief.md): [report](codex-daybreak-blue.md). Dispositions:
