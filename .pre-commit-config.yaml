@@ -1,0 +1,25 @@
+# Pre-commit hooks (`pre-commit install` once per clone; the hooks live in .git/hooks, shared by every worktree).
+# They mirror checks CI runs, so a failing commit stops locally instead of a follow-up commit.
+repos:
+  - repo: local
+    hooks:
+      - id: local-path-guard
+        name: personal and scratch paths (ci/local_path_guard.py)
+        entry: python3 ci/local_path_guard.py
+        language: system
+        types: [text]
+      - id: ruff-check
+        name: ruff check at the pinned version
+        entry: python3 ci/pinned_tool.py ruff check --force-exclude
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff format --check at the pinned version
+        entry: python3 ci/pinned_tool.py ruff format --check --force-exclude
+        language: system
+        types: [python]
+      - id: trufflehog
+        name: trufflehog over the staged files
+        entry: trufflehog filesystem --no-update --fail --results=verified,unverified
+        language: system
+        types: [text]

@@ -519,6 +519,19 @@ A producer records the platform it computed on (CPU model, numpy dispatch
 targets, OpenBLAS cores), and the routing keys on that record, not on the
 vendor alone.
 
+## Pre-commit hooks
+
+`.pre-commit-config.yaml` holds local hooks that stop a commit before CI would:
+- `ci/local_path_guard.py` flags a personal home-directory path or the Claude scratch root in the staged files, while placeholder names pass;
+- ruff check and ruff format --check run at the pinned version through `ci/pinned_tool.py`;
+- trufflehog scans the staged files for credentials.
+
+trufflehog finds credentials and never paths, which is why the path guard exists. Install the hooks once per clone with
+`pre-commit install`. The hook lives in `.git/hooks`, so every worktree of the clone shares it. In CI, the unmarked
+test `tests/ci/test_local_path_guard.py` runs the same guard over the tracked source text (`--tracked`, about 0.2 s),
+so a clone without the hooks still meets the check at the pull request. `--staged` scans only the lines a commit
+adds, for repositories whose older files keep such paths.
+
 ## Code style tools
 
 Every Python file a change touches passes, before each push, through
