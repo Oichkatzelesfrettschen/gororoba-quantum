@@ -114,3 +114,7 @@ five exact-rational benchmark families under one strict dual-axis grading rule:
 6. **Correctness separated from Originality**: `grade_submission` outputs `correctness_axis` (`score in {0, 1}`) and
    `originality_axis` (`affects_correctness: false`) independently; a high originality score never rescues a wrong
    identifiability classification or prediction.
+
+## Cross-references
+
+- Burgundy-team review record: [projection-identifiability-benchmark/README.md](../../archive/reviews/projection-identifiability-benchmark/README.md)

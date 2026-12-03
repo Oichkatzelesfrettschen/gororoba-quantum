@@ -698,6 +698,13 @@ def _unimodular_change_of_basis(k: int) -> MatrixQ:
     return m
 
 
+def _compress_perturbation_worker(args: tuple[MatrixQ, MatrixQ, MatrixQ]) -> list[Fraction]:
+    """Pure worker flattening the ker -> coker projection C^T L_v K for one perturbation matrix."""
+    c_t, lm, k_mat = args
+    proj = mat_mul(mat_mul(c_t, lm), k_mat)
+    return [val for row in proj for val in row]
+
+
 def _transverse_response_rank(
     k_mat: MatrixQ,
     c_mat: MatrixQ,
@@ -705,10 +712,7 @@ def _transverse_response_rank(
 ) -> int:
     """Exact Q-rank of the linear map span(perturb_mats) -> Hom(ker, coker), v |-> C^T L_v K."""
     c_t = mat_transpose(c_mat)
-    cols: list[list[Fraction]] = []
-    for lm in perturb_mats:
-        proj = mat_mul(mat_mul(c_t, lm), k_mat)
-        cols.append([val for row in proj for val in row])
+    cols = ordered_map(_compress_perturbation_worker, [(c_t, lm, k_mat) for lm in perturb_mats], min_items=16)
     return mat_rank(mat_transpose(cols))
 
 
@@ -764,7 +768,8 @@ def build_a5_transverse_perturbation_case() -> dict[str, Any]:
         ("t=1", Fraction(1), 12, 9, False),
         ("t=2", Fraction(2), 16, 19, False),
     ]
-    points_out = ordered_map(_transverse_point_worker, targets, min_items=8)
+    # Parallel dispatch runs inside _transverse_response_rank over the 30-32 independent perturbations per point.
+    points_out = [_transverse_point_worker(item) for item in targets]
 
     return {
         "id": "a5_transverse_kernel_to_cokernel_perturbation_map",
