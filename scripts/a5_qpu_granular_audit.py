@@ -44,6 +44,7 @@ REPO_ROOT_DEFAULT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT_DEFAULT / "gororoba_quantum") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT_DEFAULT / "gororoba_quantum"))
 
+import iqm_records  # noqa: E402
 from parallel import ordered_map  # noqa: E402
 
 EMPTY_SHA256 = hashlib.sha256(b"").hexdigest()
@@ -863,16 +864,17 @@ def collect_provider_jobs(root: Path) -> tuple[list[dict[str, Any]], dict[str, A
             iqm_seen[jid] = run_dir
             hashes = set()
             status = "submitted"
-            # Output artifact hashes only (exclude reusable input digests cases_sha256 / body_sha256 / wire_sha256).
+            # Validate collected IQM runs through gororoba_quantum/iqm_records.py::read_run before admitting
+            # output hashes (rejecting missing or byte-mismatched raw artifacts and excluding input digests).
             res_p = sub_p.parent / "results.json"
             if res_p.is_file():
-                rfile_sha = sha256_file(res_p)
-                if rfile_sha != EMPTY_SHA256:
-                    hashes.add(rfile_sha)
                 try:
-                    robj = json.loads(res_p.read_text(encoding="utf-8"))
-                    status = str(robj.get("status") or "collected") if isinstance(robj, dict) else "collected"
-                    raw_shas = robj.get("raw_sha256") or {} if isinstance(robj, dict) else {}
+                    iqm_run = iqm_records.read_run(sub_p.parent)
+                    rfile_sha = sha256_file(res_p)
+                    if rfile_sha != EMPTY_SHA256:
+                        hashes.add(rfile_sha)
+                    status = str(iqm_run.results.get("status") or "collected")
+                    raw_shas = iqm_run.results.get("raw_sha256") or {}
                     if isinstance(raw_shas, dict):
                         for hv in raw_shas.values():
                             vh = _valid_output_hash(hv)
@@ -958,6 +960,59 @@ def _ledger_row_matches_job_id(blob: str, jid: str) -> bool:
     if jid.isdigit():
         return bool(re.search(rf"(?i)(?:job|id|#)\s*[:=#-]?\s*{re.escape(jid)}(?![0-9])", blob))
     return bool(re.search(rf"(?<![A-Za-z0-9_-]){re.escape(jid)}(?![A-Za-z0-9_-])", blob))
+
+
+def _classify_provider_job_worker(
+    args: tuple[dict[str, Any], list[str], list[str], bool, bool, bool, list[str]],
+) -> dict[str, Any]:
+    """Pure worker classifying one provider job against pre-indexed evidence and scoped ledger rows."""
+    rec, matched_acqs, matched_claims, hash_matched, ev_id_matched, path_matched, ledger_blobs = args
+    prov = rec["provider"]
+    jid = rec["job_id"]
+    run_dir = rec["run_dir"].strip("/")
+    created = rec["created_at"]
+    month = created[:7] if len(created) >= 7 and created[:4].isdigit() else "unknown"
+    job_id_matched = ev_id_matched or any(_ledger_row_matches_job_id(blob, jid) for blob in ledger_blobs)
+
+    acq_only_item: dict[str, Any] | None = None
+    unlinked_item: dict[str, Any] | None = None
+    if matched_claims and (hash_matched or job_id_matched):
+        tier = "joined_claim_and_key"
+    elif matched_claims or hash_matched or job_id_matched or path_matched:
+        tier = "joined_evidence_or_claim"
+    elif matched_acqs:
+        tier = "acquisition_indexed_only"
+        acq_only_item = {
+            "provider": prov,
+            "job_id": jid,
+            "backend": rec["backend"],
+            "is_mock_or_simulator": is_mock_or_simulator_backend(prov, rec["backend"]),
+            "status": rec["status"],
+            "created_at": created,
+            "run_dir": run_dir,
+            "acquisitions": matched_acqs,
+        }
+    else:
+        tier = "unlinked_retained"
+        unlinked_item = {
+            "provider": prov,
+            "job_id": jid,
+            "backend": rec["backend"],
+            "status": rec["status"],
+            "created_at": created,
+            "run_dir": run_dir,
+            "hash_count": len(rec["artifact_hashes"]),
+        }
+
+    return {
+        "provider": prov,
+        "backend": rec["backend"],
+        "created_at": created,
+        "month": month,
+        "tier": tier,
+        "acq_only_item": acq_only_item,
+        "unlinked_item": unlinked_item,
+    }
 
 
 def join_provider_jobs_to_evidence(
@@ -1067,61 +1122,41 @@ def join_provider_jobs_to_evidence(
     acquisition_indexed_only_jobs: list[dict[str, Any]] = []
     unlinked_jobs: list[dict[str, Any]] = []
 
+    job_inputs: list[tuple[dict[str, Any], list[str], list[str], bool, bool, bool, list[str]]] = []
     for rec in provider_jobs:
         prov = rec["provider"]
         jid = rec["job_id"]
         run_dir = rec["run_dir"].strip("/")
-        hashes = set(rec["artifact_hashes"])
-        created = rec["created_at"]
-        month = created[:7] if len(created) >= 7 and created[:4].isdigit() else "unknown"
-        if created.startswith("2026"):
-            all_2026_by_provider[prov] += 1
-        by_provider_month.setdefault(prov, Counter())[month] += 1
-        by_provider_backend.setdefault(prov, Counter())[rec["backend"]] += 1
-
         matched_acqs = acq_by_provider_run.get((prov, run_dir), [])
         matched_claims = sorted({c for a in matched_acqs for c in claim_by_acq.get(a, [])})
-        hash_matched = bool(hashes & all_ev_hashes)
-        job_id_matched = (prov, jid) in ev_scoped_job_ids or any(
-            _ledger_row_matches_job_id(blob, jid) for blob in ledger_scoped_text.get(prov, [])
-        )
+        hash_matched = bool(set(rec["artifact_hashes"]) & all_ev_hashes)
+        ev_id_matched = (prov, jid) in ev_scoped_job_ids
         rd_parts = _normalized_posix_parts(run_dir) if run_dir else None
         path_matched = bool(rd_parts is not None and rd_parts in ev_path_prefixes_by_provider.get(prov, ()))
-
-        if matched_claims and (hash_matched or job_id_matched):
-            tier = "joined_claim_and_key"
-        elif matched_claims or hash_matched or job_id_matched or path_matched:
-            tier = "joined_evidence_or_claim"
-        elif matched_acqs:
-            tier = "acquisition_indexed_only"
-            is_mock_or_sim = is_mock_or_simulator_backend(prov, rec["backend"])
-            acquisition_indexed_only_jobs.append(
-                {
-                    "provider": prov,
-                    "job_id": jid,
-                    "backend": rec["backend"],
-                    "is_mock_or_simulator": is_mock_or_sim,
-                    "status": rec["status"],
-                    "created_at": created,
-                    "run_dir": run_dir,
-                    "acquisitions": matched_acqs,
-                }
+        job_inputs.append(
+            (
+                rec,
+                matched_acqs,
+                matched_claims,
+                hash_matched,
+                ev_id_matched,
+                path_matched,
+                ledger_scoped_text.get(prov, []),
             )
-        else:
-            tier = "unlinked_retained"
-            unlinked_jobs.append(
-                {
-                    "provider": prov,
-                    "job_id": jid,
-                    "backend": rec["backend"],
-                    "status": rec["status"],
-                    "created_at": created,
-                    "run_dir": run_dir,
-                    "hash_count": len(hashes),
-                }
-            )
+        )
 
-        by_provider.setdefault(prov, Counter())[tier] += 1
+    classified = ordered_map(_classify_provider_job_worker, job_inputs, min_items=64)
+    for row_out in classified:
+        prov = row_out["provider"]
+        if row_out["created_at"].startswith("2026"):
+            all_2026_by_provider[prov] += 1
+        by_provider_month.setdefault(prov, Counter())[row_out["month"]] += 1
+        by_provider_backend.setdefault(prov, Counter())[row_out["backend"]] += 1
+        by_provider.setdefault(prov, Counter())[row_out["tier"]] += 1
+        if row_out["acq_only_item"] is not None:
+            acquisition_indexed_only_jobs.append(row_out["acq_only_item"])
+        if row_out["unlinked_item"] is not None:
+            unlinked_jobs.append(row_out["unlinked_item"])
 
     unclaimed_acqs = sorted(aid for aid in acq_provider_by_id if aid not in claim_by_acq)
     unclaimed_by_provider = Counter(acq_provider_by_id[aid] for aid in unclaimed_acqs)
@@ -1164,11 +1199,36 @@ def join_provider_jobs_to_evidence(
 
 
 def audit_tuna17_timing_gate(root: Path) -> dict[str, Any]:
-    """Separate acquisition metadata from validated per-shot timing or independently established cadence."""
+    """Separate acquisition metadata from validated per-shot timing or cadence on Tuna-17 hardware runs only."""
     qi_runs = root / "results/quantum_inspire/runs"
-    raw_files = sorted(str(p) for p in qi_runs.rglob("raw/*.cq.json") if p.is_file()) if qi_runs.is_dir() else []
+    raw_files: list[str] = []
+    excluded_non_tuna17 = 0
+    submission_parse_errors: list[dict[str, str]] = []
+    if qi_runs.is_dir():
+        for sub_p in sorted(qi_runs.rglob("submission.json")):
+            if not sub_p.is_file():
+                continue
+            raw_dir = sub_p.parent / "raw"
+            if not raw_dir.is_dir():
+                continue
+            dir_raws = sorted(p for p in raw_dir.glob("*.cq.json") if p.is_file())
+            if not dir_raws:
+                continue
+            try:
+                sub = json.loads(sub_p.read_text(encoding="utf-8"))
+                backend = str(sub.get("backend") or "").strip().lower()
+            except Exception as exc:
+                submission_parse_errors.append({"path": _rel(sub_p, root), "error": f"{type(exc).__name__}: {exc}"})
+                continue
+            if backend in ("tuna_17", "tuna-17"):
+                raw_files.extend(str(p) for p in dir_raws)
+            else:
+                excluded_non_tuna17 += len(dir_raws)
     inspected = ordered_map(_inspect_tuna_raw_file, raw_files, min_items=64)
-    parse_errors = [{"path": r["path"], "error": r["error"]} for r in inspected if not r["ok"]]
+    parse_errors = [
+        *submission_parse_errors,
+        *[{"path": r["path"], "error": r["error"]} for r in inspected if not r["ok"]],
+    ]
     files_acq_meta = sum(1 for r in inspected if r["ok"] and r["has_acquisition_metadata"])
     files_validated_ts = sum(1 for r in inspected if r["ok"] and r["has_validated_per_shot_timing"])
     files_verified_cadence = sum(1 for r in inspected if r["ok"] and r["has_verified_cadence"])
@@ -1179,7 +1239,9 @@ def audit_tuna17_timing_gate(root: Path) -> dict[str, Any]:
         else "validated_per_shot_timing_or_cadence_present"
     )
     return {
+        "backend_filter": "tuna_17",
         "raw_shot_files_inspected": len(raw_files),
+        "excluded_non_tuna17_raw_files": excluded_non_tuna17,
         "raw_parse_error_count": len(parse_errors),
         "raw_parse_errors": parse_errors,
         "total_raw_shots_counted": total_shots,
@@ -1188,8 +1250,8 @@ def audit_tuna17_timing_gate(root: Path) -> dict[str, Any]:
         "files_with_verified_cadence": files_verified_cadence,
         "frequency_50hz_status": status,
         "boundary_note": (
-            "Without validated per-shot timestamps or independently established cadence, shot order alone cannot "
-            "verify a physical 50 Hz signal; 50 Hz remains strictly exploratory."
+            "Without validated per-shot timestamps or independently established cadence on Tuna-17 hardware files, "
+            "shot order alone cannot verify a physical 50 Hz signal; 50 Hz remains strictly exploratory."
         ),
     }
 

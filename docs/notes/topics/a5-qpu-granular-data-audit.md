@@ -166,8 +166,10 @@ with at least two valid non-null non-negative or timezone-qualified ISO timestam
 with strictly positive total span, aligned to a shot list of length `>= 2`) or **independently established cadence**
 (a finite positive cadence value on `>= 2` shots accompanied by non-placeholder clock/calibration provenance).
 
-Direct inspection of all **950** raw shot JSON files under `results/quantum_inspire/runs/` (counting **23,899,792**
-individual shots) finds:
+Direct inspection of all **557** Tuna-17 hardware raw shot JSON files under `results/quantum_inspire/runs/`
+(counting **23,224,976** individual hardware shots; **393** emulator raw files from `QXsinglenodesimulator` and
+`Rydberg` are explicitly excluded from the Tuna-17 hardware timing gate so simulator metadata cannot flip the
+hardware status) finds:
 
 - `files_with_acquisition_metadata: 0`
 - `files_with_validated_per_shot_timing: 0`
@@ -185,3 +187,4 @@ cannot verify a physical 50 Hz signal, and 50 Hz remains strictly exploratory.
 - Status and open theorems: [a5-exceptional-fiber-status.md](a5-exceptional-fiber-status.md)
 - Hardware-algebra synthesis: [a5-hardware-algebra-synthesis.md](a5-hardware-algebra-synthesis.md)
 - Offline audit producer: [scripts/a5_qpu_granular_audit.py](../../../scripts/a5_qpu_granular_audit.py)
+- Burgundy-team review record: [a5-qpu-provenance-audit/README.md](../../archive/reviews/a5-qpu-provenance-audit/README.md)

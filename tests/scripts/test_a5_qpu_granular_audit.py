@@ -287,5 +287,102 @@ def test_cli_out_and_check_roundtrip(tmp_path: Path) -> None:
     )
 
 
+def test_timing_gate_ignores_simulator_backend_timestamps(tmp_path: Path) -> None:
+    """Valid timestamps on QXsinglenodesimulator runs must not flip Tuna-17 hardware 50 Hz status."""
+    audit._build_synthetic_fixture(
+        tmp_path,
+        raw_payload=[
+            {"bits": "0101", "timestamp": "2026-11-10T00:00:01Z"},
+            {"bits": "1010", "timestamp": "2026-11-10T00:00:02Z"},
+        ],
+    )
+    sub_p = tmp_path / "results/quantum_inspire/runs/run-12/submission.json"
+    sub_obj = json.loads(sub_p.read_text(encoding="utf-8"))
+    sub_obj["backend"] = "QXsinglenodesimulator"
+    sub_p.write_text(json.dumps(sub_obj), encoding="utf-8")
+
+    res = audit.build_result(tmp_path)
+    audit.validate(res)
+    gate = res["tuna17_timing_gate"]
+    if gate["raw_shot_files_inspected"] != 0 or gate["excluded_non_tuna17_raw_files"] != 1:
+        raise AssertionError(f"simulator raw file was not excluded from Tuna-17 timing gate: {gate}")
+    if gate["frequency_50hz_status"] != "exploratory_no_validated_per_shot_timing_or_cadence":
+        raise AssertionError(f"simulator timestamps flipped Tuna-17 50 Hz status: {gate}")
+
+
+def test_iqm_corrupt_or_missing_raw_artifact_fails_validation(tmp_path: Path) -> None:
+    """IQM collected runs are verified via iqm_records.read_run; tampered/missing raw bytes fail closed."""
+    audit._build_synthetic_fixture(tmp_path)
+    iqm_dir = tmp_path / "results/iqm/runs/iqm-run-1"
+    raw_dir = iqm_dir / "raw"
+    raw_dir.mkdir(parents=True)
+
+    c0_bytes = b'{"name":"c0"}\n'
+    (iqm_dir / "c0.json").write_bytes(c0_bytes)
+    c0_sha = audit.sha256_file(iqm_dir / "c0.json")
+    cases_obj = {
+        "schema": "iqm-circuit-case-v1",
+        "jobs": [{"job": "j0", "shots": 2, "options": {}, "circuits": [{"file": "c0.json", "sha256": c0_sha}]}],
+    }
+    (iqm_dir / "cases.json").write_text(json.dumps(cases_obj), encoding="utf-8")
+    cases_sha = audit.sha256_file(iqm_dir / "cases.json")
+    (iqm_dir / "submission.json").write_text(
+        json.dumps(
+            {
+                "schema": "iqm-submission-v1",
+                "approval": "owner-fixture",
+                "job": "j0",
+                "qc": "garnet",
+                "job_id": "iqm_verified_01",
+                "submitted_at": "2026-11-30T01:00:00Z",
+                "cases_sha256": cases_sha,
+            }
+        ),
+        encoding="utf-8",
+    )
+    (raw_dir / "job.json").write_text(
+        json.dumps({"id": "iqm_verified_01", "status": "completed", "metrics": {"billed_seconds": 1}}),
+        encoding="utf-8",
+    )
+    (raw_dir / "measurements.json").write_text(json.dumps([{"m": [[0], [1]]}]), encoding="utf-8")
+    (raw_dir / "measurement_counts.json").write_text(json.dumps([{"0": 1, "1": 1}]), encoding="utf-8")
+    meas_sha = audit.sha256_file(raw_dir / "measurements.json")
+    raw_shas = {
+        "job.json": audit.sha256_file(raw_dir / "job.json"),
+        "measurements.json": meas_sha,
+        "measurement_counts.json": audit.sha256_file(raw_dir / "measurement_counts.json"),
+    }
+    (iqm_dir / "results.json").write_text(
+        json.dumps(
+            {
+                "schema": "iqm-results-v1",
+                "job_id": "iqm_verified_01",
+                "status": "completed",
+                "shots_per_circuit": [2],
+                "raw_sha256": raw_shas,
+            }
+        ),
+        encoding="utf-8",
+    )
+    # Reference meas_sha in evidence so a valid run links, whereas a tampered raw file must fail and NOT link.
+    ev_p = tmp_path / "docs/evidence/ev_scoped.json"
+    ev_obj = json.loads(ev_p.read_text(encoding="utf-8"))
+    ev_obj["iqm_meas_sha256"] = meas_sha
+    ev_p.write_text(json.dumps(ev_obj), encoding="utf-8")
+
+    ok_res = audit.build_result(tmp_path)
+    audit.validate(ok_res)
+    if ok_res["provenance_join"]["join_tiers_by_provider"]["iqm"].get("joined_evidence_or_claim") != 1:
+        raise AssertionError(f"valid iqm_records run failed to link: {ok_res['provenance_join']}")
+
+    # Tamper raw/measurements.json bytes without updating results.json raw_sha256: must fail validation and NOT link!
+    (raw_dir / "measurements.json").write_text(json.dumps([{"m": [[1], [1]]}]), encoding="utf-8")
+    bad_res = audit.build_result(tmp_path)
+    if bad_res["provenance_join"]["join_tiers_by_provider"]["iqm"].get("unlinked_retained") != 1:
+        raise AssertionError(f"tampered IQM run still admitted raw_sha256: {bad_res['provenance_join']}")
+    with pytest.raises(RuntimeError, match="provider JSON parse errors"):
+        audit.validate(bad_res)
+
+
 def test_self_test_entrypoint() -> None:
     audit.run_self_test()
