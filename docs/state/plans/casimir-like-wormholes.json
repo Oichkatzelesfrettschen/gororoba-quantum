@@ -112,6 +112,22 @@
             }
           ],
           "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
+        },
+        {
+          "result": "After the Advisor round: closure probes show radial stiffness 4/r^5 removes the omega = 3 mode and beta_t = 100 keeps it; the Bronnikov control counts overstable pairs; self-test, pull-request lane (21 passed) and audit lane pass.",
+          "observed_at": "2026-12-03T23:02:35+00:00",
+          "revision": "938c7adcaebeca41c8590c1768e096f741d055a6",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_stability.py",
+              "sha256": "af9d5433d4387f47338a0596b1fbdec0dbe35c7cb4cfb8703a999074d3fa8254"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_stability.py",
+              "sha256": "e8bb02bd372dad09ff5fa6664db8c12a46103c3d0828562f317fbc53ab122f17"
+            }
+          ],
+          "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
         }
       ]
     },
@@ -144,6 +160,18 @@
             {
               "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
               "sha256": "ce8cb93136d741f8fc77d1329003aa66bb066b78310daaf306c8604bf0ae04e4"
+            }
+          ],
+          "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
+        },
+        {
+          "result": "Revalidated after the Advisor-round note edits: the note still cites CataldoWormholeMass.lean and ConeDeficit.lean at gororoba-math 3a27951af by digest; gororoba-math PR 173 checks pass.",
+          "observed_at": "2026-12-03T23:02:35+00:00",
+          "revision": "938c7adcaebeca41c8590c1768e096f741d055a6",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "8aeb388cc9d901c6f1efaf7526e11495cbf2a2eefe132800f733170dce2e9765"
             }
           ],
           "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"

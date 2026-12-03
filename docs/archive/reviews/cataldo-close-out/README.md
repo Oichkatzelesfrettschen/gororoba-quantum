@@ -40,3 +40,24 @@ The reviewer proposed a structural reason why one metric shows three dynamics, t
 - **Criterion.** No tangential response beta_t removes the omega = 3 mode while p_x = 0.
 
 The note records the criterion as finding 5, with the status hypothesis and its falsifier. The model-independent step of the plan tests it.
+
+## Advisor round
+
+The Advisor read the dispositions above and raised seven items:
+
+1. The falsifier of finding 3 was already met: the reviewer's p_x = 4/r^5 run removed the omega = 3 mode. **Confirmed and fixed in 938c7adca.**
+   - Rerunning with alpha = beta = 3 on grid pairs (150, 300) and (300, 600) gives top s^2 = 0.8684, 0.3376, 0 and 0 for p_x = 0, 2, 4 and 6 over r^5. The p_x = 0 row reproduces the isotropic record, 1.0731 r0/c.
+   - The Bronnikov field supplies p_x = 4(1 + h)/r^5, which is 4/r^5 at its throat.
+   - The script now carries two closure probes, `stiff:4` and `beta:100`. `validate()` and a pull-request test require the first to find no growing mode and the second to keep s^2 above 9/16.
+   - Finding 3 now bounds the mode to barotropic responses. Finding 5 records the beta_t scan (-10, 0, 10 and 100, top s^2 falling toward 0.575).
+2. The pool rows were stale. **Fixed** in gororoba-infrastructure, which records the completed round, the current head and the conjecture.
+3. The close of gororoba-open issue 211 rested on the absence of helpers. **Answered** in a follow-up comment on the issue: under the T^-5/2 measure the density scales as s^-3, so the s^-4 assertion fails there. The issue stays closed on that derivation unless the owner asks for a ported fixture.
+4. The note called the mutant mode "one", but only even parity had been checked. **Fixed in 938c7adca.** Each parity has one mode, and the two are degenerate at s^2 = 0.685309 to six digits. That the throat decouples the sides is recorded as a hypothesis.
+5. The Bronnikov control dropped complex pairs without counting them. **Fixed in 938c7adca.** Each parity records `overstable_candidates`, and `validate()` requires none.
+6. The hosted checks had been read only on earlier heads. Each pull request has them read once on its final head before the hosted review is requested.
+7. The acceptance list of issue 213 is met:
+   - Item 1: the test asserts strict increase over a 65-point grid from 0 to 1 at N = 3, 8, 16 and 32.
+   - Item 2: no doc or test in `imbalance_energy.rs` calls 3/8 a minimum of the linear law. The attractor wording elsewhere in the crate describes other dynamics.
+   - Item 3: does not apply, since the change adds no new functional.
+
+The reviewer's own scripts (`check_part1.py` to `check_part4.py`) lived in a scratch directory on the compute workstation and are not retained. Their outputs are quoted in [review-agy.md](review-agy.md), and the probes this round relies on are in the script and its tests.
