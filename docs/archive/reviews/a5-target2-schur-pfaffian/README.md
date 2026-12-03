@@ -17,4 +17,15 @@ review of the theorem itself is `docs/archive/reviews/pfaffian-block-specializat
 | 5 | Other lines of the note might still call target 2 open | Checked: the "Machine-checked" row omitted it and now names it; rows T1 to T7 and the A5-593 evidence row state no target-2 status |
 | 6 | The PR body placed the comparator calibration at the merged head | Fixed in the PR body: the calibration ran at 328b5236d with the hole configuration of the merged head |
 
+## Pull request 1149: claims row A5-593
+
+The basis of row A5-593 of `docs/evidence/a5-exceptional-fibers/ledger.tsv` said the identity was "not proved for a
+general skew matrix"; it now cites the theorem by path, name, sha256 (checked with `git show 4d20c2bce:PATH | sha256sum`)
+and commit, and names the two items gororoba-math owes before the theorem applies to the E8-bar Rees matrices. The owner
+chose no local reviewer. The Advisor found that the draft body claimed a `ledger.py --check` lane without a caller
+(`tests/test_a5_findings_ledger.py` is the caller in the `tests` lane), that the cell named one owed item where the
+gororoba-math row names two, and that the gororoba-math pin needed a read: `gororoba_quantum/math_sources.py` checks
+only cited Rocq `.v` sources, so the Lean citation is a reference that no gate resolves and the pin stays at
+f69cf7506. A search for "general skew" and "not proved for a general" found no other stale claim.
+
 The cited commit is fully gated: the `lean` and `rocq` push runs on gororoba-math main for 4d20c2bce read success.
