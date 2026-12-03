@@ -69,7 +69,8 @@ Scope of the counts, after the reviews of 2026-11-30:
 - An equivalence of ideals does not identify the geometric map: two presentations can define isomorphic fibers while
   the computed matrix is not the map the change of slice induces. The eight two-slice cells (same-sign X, Iso, W8 and
   E8-bar into N+ and N-) are partial for that reason. Iso -> N- carries exact lift, spanning and independence identities
-  (A5-731, A5-733); the N+ cells reach N- through the inner grading character chi_8 (A5-732, A5-734), not the doubling
+  (A5-731, A5-733) and the induced-map theorem with its acceptance test on them (A5-743, conditional on the germ
+  hypothesis and on the local-product deduction); the N+ cells reach N- through the inner grading character chi_8 (A5-732, A5-734), not the doubling
   involution of A5-013.
 - "27 of 33" counts the two-sided real statement on the retained slice germ at the retained basepoint; W8 -> N-
   joined on 2026-12-02 (A5-741). The six open cells are E8-bar -> VB (A5-250), Iso and E8-bar into N+ and N-, and
