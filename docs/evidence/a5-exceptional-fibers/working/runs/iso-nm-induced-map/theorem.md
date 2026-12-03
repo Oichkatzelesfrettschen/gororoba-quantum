@@ -50,7 +50,7 @@ bases.
 
 ## Proof, in four parts
 
-### U, the universal lemma (algebra; status: proved below, target of the Lean module)
+### U, the universal lemma (algebra; status: a paper proof below, not machine-checked; target of the Lean module)
 
 Let R be a commutative local ring with maximal ideal m, and let T be a 15 x 15 skew matrix over R in 6 + 9 block form.
 Assume Pf(B) is a unit and S = D + X^T B^-1 X lies in m. Let E = [[I, B^-1 X], [0, I]], so T = E^T (B (+) S) E.
@@ -101,10 +101,10 @@ Assume Pf(B) is a unit and S = D + X^T B^-1 X lies in m. Let E = [[I, B^-1 X], [
 
 ## Acceptance
 
-The identification cell of Iso -> N- stays partial after a pass. A pass establishes U, I and B, and the exact inputs
-of L, all on retained data. The cell needs:
+The identification cell of Iso -> N- stays partial after a pass. A pass checks the instances of U on the two
+retained frames, establishes I and B, and checks the exact inputs of L, all on retained data. The cell needs:
 
-- L as a checked proof (the Lean module of the formal target);
+- U and L as checked proofs (the Lean module of the formal target);
 - (G0).
 
 The test runs on the compute workstation and needs no Singular run.

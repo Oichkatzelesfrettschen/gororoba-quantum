@@ -56,7 +56,8 @@ and `entries_on_zero_rows`. The prediction "K5 fails A3" is unchanged, and it no
 
 ## What a pass establishes
 
-- **U.** The lemma holds on this instance: A2 and A3 hold exactly, with the scalar c that the lemma predicts.
+- **Instances of U.** A2 and A3 hold exactly on the two retained frames, with the scalar c that the lemma
+  predicts. This checks consequences of U on this instance; it does not prove U.
 - **I.** The retained inverse transpose Lm is the frame-change map c SC^T M. A5-733 makes it unique, and A5-731
   certifies the classes [H_j] it carries.
 - **B.** The h_j of the theorem are the header computation's generators: the frame, the selection and all 126 Schur
@@ -65,13 +66,15 @@ and `entries_on_zero_rows`. The prediction "K5 fails A3" is unchanged, and it no
 
 ## What it does not establish
 
+- **U itself.** The universal lemma is a paper proof in theorem.md. Its step U2 uses the Cauchy-Binet formula
+  for Pfaffians, which no Lean lemma of gororoba-math states yet.
 - **L itself.** The inverse-function step, the chart comparison psi and the transport of the Rees algebra remain a
   deduction in theorem.md. They are not machine-checked.
 - **The germ hypothesis (G0).** That J0 is the germ of the Iso closure on the weight slice is the input of A5-727.
 
 The identification cell of Iso -> N- stays partial and now cites this row. It needs:
 
-- L as a checked proof. gororoba-math holds the Schur identities (`schur_pfaffian_six` and
+- U and L as checked proofs. gororoba-math holds the Schur identities (`schur_pfaffian_six` and
   `schur_cleared_of_mul`). A search of its LinearAlgebra directory found no Pfaffian Cauchy-Binet or congruence
   lemma, which U2 uses, so that lemma is a dependency of the formal module.
 - (G0).
