@@ -1,4 +1,4 @@
-# Predictions for the chi_8 transport of W8 -> N- to W8 -> N+ (MATH-327)
+# Predictions for the chi_8 transport of W8 -> N- to W8 -> N+
 
 Written before `w8_np_chi8_transport.py` exists or runs. No exploratory run precedes this file; every value below is
 read from the retained sources named in each item or derived by hand from them.

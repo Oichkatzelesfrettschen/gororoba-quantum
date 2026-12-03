@@ -1,4 +1,4 @@
-"""chi_8 transport of the W8 -> N- real-limit statement (A5-741) to the N+ basepoint (MATH-327).
+"""chi_8 transport of the W8 -> N- real-limit statement (A5-741) to the N+ basepoint (ledger A5-742).
 
 D = diag(chi_8(k)), k = 1..15, with chi_8(k) = (-1)^popcount(k & 8), is the grading character of A5-734 that sends the
 retained basepoint z_0(N-) to z_0(N+). A5-734 checks the basepoint alone. This producer checks D on everything the

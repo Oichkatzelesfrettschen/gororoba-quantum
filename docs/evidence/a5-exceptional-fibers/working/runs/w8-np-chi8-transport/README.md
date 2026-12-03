@@ -1,4 +1,4 @@
-# W8 -> N+: two-sided real limits by the chi_8 transport of W8 -> N- (MATH-327, ledger A5-742)
+# W8 -> N+: two-sided real limits by the chi_8 transport of W8 -> N- (ledger A5-742)
 
 This record carries the real-limit statement of [A5-741](../w8-nm-real-limits/README.md) (W8 -> N-) to the N+
 basepoint. The map is the grading character D = chi_8 of [A5-734](../../../structure/README.md). A5-734 checks D at
@@ -74,7 +74,7 @@ kernel, so chi_9 is a projective transport, not a failed control.
 - One basepoint, z_0(N+). A5-415 carries the statement along the N+ orbit.
 - The identification cell of W8 -> N+ stays partial. This record identifies the weight-slice presentation with the
   geometric fiber at N+. The header-slice lift of A5-724 still has no certificate package of the A5-731 kind.
-- Iso -> N+ waits on Iso -> N- (MATH-326). T1, T2, the Iso closure in T3 and the Iso germs in T7 are already
+- Iso -> N+ waits on the real-limit argument for Iso -> N-. T1, T2, the Iso closure in T3 and the Iso germs in T7 are already
   checked here, so the transfer then needs only its own arcs.
 - The producer reads the retained N- and N+ W8 and Iso map scripts, bound by sha256 in result.json. It does not
   regenerate them.
