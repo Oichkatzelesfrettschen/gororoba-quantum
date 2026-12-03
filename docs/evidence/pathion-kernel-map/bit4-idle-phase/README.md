@@ -442,7 +442,7 @@ On the fit unit, with visibility matched:
 
 The prediction was committed before the scan ([fez_scan_prediction.md](fez_scan_prediction.md)). The A5-242 parent case
 tested only incoherent models (depolarizing, T1 and T2, readout) against the positive nullity-12 gap on ibm_fez. `fez_forward_scan.py`:
-- builds each replica region of the retained 2026-11-06 compile (`results/live/2026-11-06T183538.809814Z/isa.qpy`) with the producer's `Region` and `Prog`, under the ibm_fez durations;
+- builds each replica region of the retained 2026-11-06 compile (`results/live/2026-11-06T183538.809814Z/isa.qpy`) with `Region` and `Prog` of `gororoba_quantum/idle_phase_schedule.py`, under the ibm_fez durations passed explicitly;
 - evaluates G16 at unit visibility, with no decoupling, on a fixed grid of 156 static M1 parameter points (each wire and edge alone at ±10 to ±100 kHz, wire pairs at the ±100 kHz corners, all wires together). It does not fit.
 
 Deviation from the prediction file: G16 is undefined on e1 + e17 (support {16}) and e1 + e10 (support {0, 4, 8, 12}), so
@@ -472,6 +472,18 @@ Reading:
 - **The parent case's "no noise model predicts the positive nullity-12 gap" holds for incoherent models only.**
 - **The nullity-dependent sign of G16 does not discriminate the algebra from a coherent idle error** on this compile: a single few-kHz detuning or ZZ phase produces it.
 - **The scan is a forward grid at unit visibility, not a fit.** It identifies no mechanism, and A5-242 stays unresolved.
+
+## Scheduling code (`gororoba_quantum/idle_phase_schedule.py`)
+
+The producer `bit4_idle_phase.py` keeps its pinned bytes. Its region scheduling and fused phase programs also live in
+`gororoba_quantum/idle_phase_schedule.py`, where `Region` takes the duration table of the backend that ran. An AST
+comparison finds every copied definition identical except that one parameter. `fez_forward_scan.py` builds every
+region there. `bit4_xx_isa.py` builds its own-compile regions and programs there and reads its baseline regions
+through the producer's `region_data`.
+
+The two copies are independent, and a change to one does not reach the other. Both scans pin the producer's sha256, so
+only the successor can drift. Their replay gates (`core-bit4-xx-isa-replay`, `core-bit4-fez-scan-replay`) byte-compare
+the records and cover it in place of a source pin.
 
 ## Briefs
 
