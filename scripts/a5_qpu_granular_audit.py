@@ -37,10 +37,10 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 REPO_ROOT_DEFAULT = Path(__file__).resolve().parent.parent
-if str(REPO_ROOT_DEFAULT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT_DEFAULT))
+if str(REPO_ROOT_DEFAULT / "gororoba_quantum") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT_DEFAULT / "gororoba_quantum"))
 
-from gororoba_quantum.parallel import ordered_map  # noqa: E402
+from parallel import ordered_map  # noqa: E402
 
 HEX64_RE = re.compile(r"\b[0-9a-f]{64}\b")
 PROVIDER_PATH_RE = re.compile(r"results/(?:live|quandela|quantum_inspire|iqm|kaggle)/[^\s;,'\"`)\]]+")
