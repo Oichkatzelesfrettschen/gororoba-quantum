@@ -335,28 +335,28 @@ def _bronnikov_eq9(a: float, n: int, mutant_well: float = 0.0) -> tuple[list[Any
     return [h, c1, c0], (lambda x: np.ones_like(x))
 
 
-def _bronnikov_item(item: tuple[str, int, float]) -> dict[str, Any]:
+def _bronnikov_item(item: tuple[str, int, float], grid: tuple[int, int] = GRID_N) -> dict[str, Any]:
     a_s, n, well = item
     fs, wt = _bronnikov_eq9(float(Fraction(a_s)), n, well)
     out: dict[str, Any] = {"a": a_s, "n": n, "mutant_well": well}
     for parity, name in ((1, "even"), (-1, "odd")):
-        lo = _spectrum(fs, wt, GRID_N[0], GRID_SCALES[0], parity)
-        hi = _spectrum(fs, wt, GRID_N[1], GRID_SCALES[0], parity)
+        lo = _spectrum(fs, wt, grid[0], GRID_SCALES[0], parity)
+        hi = _spectrum(fs, wt, grid[1], GRID_SCALES[0], parity)
         out[name] = [[g.real, g.imag] for g in _growing(_converged(hi, lo))[:3]]
         out[name + "_max_re_s2"] = float(np.max(hi.real))
     out["growing"] = bool(out["even"] or out["odd"])
     return out
 
 
-def _search_item(item: tuple[str, str]) -> dict[str, Any]:
+def _search_item(item: tuple[str, str], grid: tuple[int, int] = GRID_N) -> dict[str, Any]:
     omega_s, closure = item
     omega = Fraction(omega_s)
     fs, weight, speed = _background_lambdas(omega, closure)
     out: dict[str, Any] = {"omega": omega_s, "closure": closure}
     grids: dict[str, dict[str, Any]] = {}
     for scale in GRID_SCALES:
-        lo = _spectrum(fs, weight, GRID_N[0], scale)
-        hi = _spectrum(fs, weight, GRID_N[1], scale)
+        lo = _spectrum(fs, weight, grid[0], scale)
+        hi = _spectrum(fs, weight, grid[1], scale)
         conv = _converged(hi, lo)
         grids[str(scale)] = {
             "max_re_s2_n_lo": float(np.max(lo.real)),

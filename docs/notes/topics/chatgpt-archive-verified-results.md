@@ -150,7 +150,7 @@ Unsupported (no derivation, no held source, no checkable content):
 - Superforce and Pais claims: a factor 1e4 cut in exotic matter, a collapse threshold of 1e43 N and an EVPA gain of
   1e15 ([pais-claims-falsification.md](pais-claims-falsification.md) holds the refutation of the Superforce reading). [R]
 - Throat stabilization by scalar potentials, curvature couplings or reinforcement-learning controllers, which state
-  no field equation; [the stability record](casimir-wormhole-zpe-reconciliation.md#radial-stability-under-a-declared-fluid-response-ei)
+  no field equation; the stability record of [casimir-wormhole-zpe-reconciliation.md](casimir-wormhole-zpe-reconciliation.md)
   shows that a declared matter response decides the dynamics. [R]
 - Lensing angles, gradiometer sensitivities, gravitational-wave phase shifts and thrust or power figures; these remain
   open rows of the work ledger, each needing a stated model before a verdict.
