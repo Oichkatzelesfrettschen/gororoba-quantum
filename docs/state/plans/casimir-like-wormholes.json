@@ -40,6 +40,22 @@
             }
           ],
           "scope_sha256": "7193f2091d4467f1b90b53fffeff28d988f54562ccb2de67c286aa06f1777984"
+        },
+        {
+          "result": "Self-test and the pull-request lane (15 passed in 10.9 s) pass with ruff and mypy; the archive magnitude checks hold the fixed-length ratio (360/pi^4)^(1/4) and a 45 to 46 decade throat-to-cavity pressure gap.",
+          "observed_at": "2026-12-03T22:31:44+00:00",
+          "revision": "6b8f781b7c4bde99c581b75ed5410188993bd610",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_ledger.py",
+              "sha256": "1790abb74c5971b9889ea997dce936a6efdfa4057b27f1e3db14420ce582476e"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_ledger.py",
+              "sha256": "56846f4a6b8942b699e29fe78d29cc4aa973b32f112ffc7305bf588b75589d3f"
+            }
+          ],
+          "scope_sha256": "7193f2091d4467f1b90b53fffeff28d988f54562ccb2de67c286aa06f1777984"
         }
       ]
     },
@@ -64,6 +80,22 @@
             }
           ],
           "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
+        },
+        {
+          "result": "Full-grid controls pass in the audit lane (2 passed); small-grid counterparts keep the Bronnikov verdict, its mutant and the phantom ill-posedness in the pull-request lane.",
+          "observed_at": "2026-12-03T22:31:44+00:00",
+          "revision": "6b8f781b7c4bde99c581b75ed5410188993bd610",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_stability.py",
+              "sha256": "f5de182a2f47108b76d81bd4d726ed5a531246842b17dfd1863fd98a358cafe0"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_stability.py",
+              "sha256": "8409059e24b81715b30d82744fd3694e9670e1598b9b8180dcc0feb20fe2ac01"
+            }
+          ],
+          "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
         }
       ]
     },
@@ -71,18 +103,46 @@
       "id": "lean-successor",
       "action": "Formalize the signed identities, the omega = 1 case, regime III, the Garattini root, the tidal-bound equivalences and the cone deficit in a gororoba-math successor module.",
       "acceptance": "lake build with warnings as errors and sh ci/check.sh pass in gororoba-math; claims-ledger rows name each theorem.",
-      "state": "doing",
+      "state": "done",
       "depends_on": [
         "general-omega-ledger"
+      ],
+      "receipts": [
+        {
+          "result": "gororoba-math 7d3c7f8be: CataldoWormholeMass.lean (27 theorems) and ConeDeficit.lean build warning-free; sh ci/check.sh passes with kernel replay of 114 modules, a clean axiom audit and 17 claims-ledger rows against this note.",
+          "observed_at": "2026-12-03T22:31:44+00:00",
+          "revision": "6b8f781b7c4bde99c581b75ed5410188993bd610",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "94a192c9fefbf5138eb5c34aa9e6b279679f450e6417d33ea9cb929529c904a1"
+            }
+          ],
+          "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
+        }
       ]
     },
     {
       "id": "archive-adjudication",
       "action": "Adjudicate the extracted ChatGPT wormhole and Casimir claims against the ladder and the ledger; publish verdicts only.",
       "acceptance": "Every extracted claim class carries a verdict or an open pool row; the private claim file stays under docs/local.",
-      "state": "todo",
+      "state": "done",
       "depends_on": [
         "general-omega-ledger"
+      ],
+      "receipts": [
+        {
+          "result": "Survives, Fails and Unsupported verdicts published by claim class; the private claim map stays under docs/local; unextracted folders and unadjudicated classes go to gororoba-infrastructure pool rows.",
+          "observed_at": "2026-12-03T22:31:44+00:00",
+          "revision": "6b8f781b7c4bde99c581b75ed5410188993bd610",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/chatgpt-archive-verified-results.md",
+              "sha256": "b06de2d9e216ffc3f72b34a23331bf99cf40be2fe6a939cf8335e9023ba4f88b"
+            }
+          ],
+          "scope_sha256": "58d4f66cd20f4526200b73cc429d93e44bdbedfc75cadd8dcfc791a580b60098"
+        }
       ]
     },
     {
