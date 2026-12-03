@@ -15,7 +15,7 @@
   "next_action": "Record the scoped source-validation receipt, then bind the final Rust revision, native checks, generated artifacts and canonical export/admission outcomes using observed receipts.",
   "reconciliation": {
     "status": "verified",
-    "note": "Existing vacuum, QET and ideal-material work was audited at quantum d5ff68e283ca26b12dc07bf95a48cc515a3c6145 and Rust b73ca1050ace1c5c6f8a25564879f70bacdbf80b. Historical scalar-prefactor, two-body and error-sign defects are already corrected; the remaining bounded gap is source interpretation and a complete-tensor audit. This record asserts no completed numerical replay."
+    "note": "Existing vacuum, QET and ideal-material work was audited at quantum d5ff68e283ca26b12dc07bf95a48cc515a3c6145 and Rust b73ca1050ace1c5c6f8a25564879f70bacdbf80b. Historical scalar-prefactor, two-body and error-sign defects are already corrected; the remaining bounded gap is source interpretation and a complete-tensor audit. This record asserts no completed numerical replay. Reconciled again on 2026-12-03: every step keeps its state, because the native Rust revision and generated audit artifacts that bind-numerical-replay names carry no receipt in this repository yet; the evidence ladder for White 2021, Lamoreaux and the light-induced-gravity requirements now lives in casimir-wormhole-zpe-reconciliation.md, tracked by plan casimir-like-wormholes."
   },
   "steps": [
     {
