@@ -5,7 +5,9 @@ This note reconciles Mauricio Cataldo's classical Casimir-like wormhole family
 (`arXiv:1907.03623v1`), Ford and Roman's wormhole quantum-inequality analysis (`arXiv:gr-qc/9510071v1`), Visser,
 Kar, and Dadhich's Volume Integral Quantifier (`arXiv:gr-qc/0301003v2`), and the repository's existing Casimir-warp
 and Pais-Superforce audits. Every computed value comes from
-[scripts/cataldo_wormhole_bounds.py](../../../scripts/cataldo_wormhole_bounds.py).
+[scripts/cataldo_wormhole_bounds.py](../../../scripts/cataldo_wormhole_bounds.py) (omega = 3 reproduction),
+[scripts/cataldo_wormhole_ledger.py](../../../scripts/cataldo_wormhole_ledger.py) (general omega and the evidence
+ladder) and [scripts/cataldo_wormhole_stability.py](../../../scripts/cataldo_wormhole_stability.py) (radial stability).
 
 Tags: [P] primary-source statement; [E] computed by repository scripts; [I] repository deduction; [R] settled by an
 existing repository note.
@@ -130,10 +132,155 @@ explicitly separate mathematical existence from physical realizability:
   nonlocal measurement injection (Pusz-Woronowicz passivity and Hotta QET controls in
   [pais-claims-falsification.md](pais-claims-falsification.md)) [R].
 
+## Evidence ladder [P][E]
+
+Each rung names what its source establishes and its evidence class. A higher rung does not inherit the evidence of a
+lower one: a measured force is not a measured curvature, and an effective optical geometry is not spacetime.
+
+| Rung | Source, opened on the page | What it establishes | Magnitude | Class |
+|---|---|---|---|---|
+| Measured force | Lamoreaux, *Phys. Rev. Lett.* 78, 5 (1997), eqs. (1)-(2) and (9), pp. 5-8 | Sphere-plate Casimir force, 0.6-6 um, sphere radius 11.3(1) cm; fractional deviation delta = 0.01(5) over 216 sweeps | Proximity-force value at the 0.6 um closest approach: 1.42e-9 N (142 microdyn). The parallel-plate energy density at that gap, 3.3e-3 J/m^3, would source an Einstein curvature radius of 3.8e22 m (about 1.2 Mpc) if it gravitated | measured force between surfaces; no curvature measured |
+| Measured effective geometry | Schine, Ryou, Gromov, Sommer, Simon, *Nature* 534, 671 (2016), arXiv:1511.07381v1, p. 2 (Fig. 1d) and p. 5 | A four-mirror nonplanar resonator folds the transverse photon plane into a 120 degree wedge, wrapped into a cone; the local density of states shows an excess at the tip | Cone of total angle 2 pi/3 has deficit 4 pi/3, and deficit/(2 pi) = 2/3 is the coefficient of the Wen-Zee excess dN = (2/3) s - c/3. Measured dN = 0.31(2), -0.02(1), -0.35(2) for c = 0, 1, 2 against 1/3, 0, -1/3 at s = 1/2 (residuals 1.2, 2.0 and 0.9 sigma); with the measured s = 0.47(1) the same formula gives 0.313, -0.020, -0.353 | measured; curvature of the photons' transverse effective geometry, not of spacetime |
+| Computed, no data | White, Vera, Han, Bruccoleri, MacArthur, *Eur. Phys. J. C* 81, 677 (2021), read and receipted in [casimir-warp-primary-sources.md](../papers/casimir-warp-primary-sources.md) | Figs. 9-10 model Casimir vacuum energy around a pillar, then a sphere in a cylinder; Fig. 9 compares a two-dimensional slice with the Alcubierre energy-density pattern; Fig. 10 proposes a transit-time experiment | No measurement and no dataset are reported, so no DARPA bubble data exist to analyze | computed |
+| Computed backreaction | Mallett, *Phys. Lett. A* 269, 214 (2000), doi 10.1016/S0375-9601(00)00260-7 | The circulating light's own energy and momentum source frame dragging | Identity confirmed through Crossref; the full text did not open through any sanctioned route (Anna's Archive refused the DOI, Library Genesis holds no copy), so its coefficient is withdrawn from comparison. The ledger's own linearized estimate, from the magnetostatic analogy h_0i = -(4 G P/c^5) loop integral dl/abs(x - x'), gives Omega = 4 pi G P/(c^4 a) at the ring center: 1.04e-37 rad/s for 1 MW circulating in a 1 m ring | calculation; no detection |
+| Requirement study | arXiv:2506.05534v1 (2025), eqs. (40)-(41), (66)-(68) | What an interferometric measurement of light-induced gravity would need | U U_probe >= 1.9e18 J^2 and probe length >= 9.8e6 m; computed length changes 1.04e-40 m (ELI-NP), 4.69e-41 m (NIF), 6.15e-43 m (radar) against a LIGO-class 1e-19 m, a gap of 21 orders at ELI-NP | requirement analysis |
+| Exact solution on paper | Cataldo (2026); Garattini (2019) | Classical Einstein solutions with rho proportional to r^-4 | Sections below | theory; not observed, not an engineering plan |
+
+Every magnitude in the table comes from
+[scripts/cataldo_wormhole_ledger.py](../../../scripts/cataldo_wormhole_ledger.py).
+
+## Number ledger for general omega [E][I]
+
+Conventions: kappa = 8 pi G/c^4, traversability A = -r0^2/omega, coordinate volume 4 pi r^2 dr on one side of the
+throat unless a row says otherwise. Each row is checked in exact SymPy arithmetic or against the retained quadrature
+of [scripts/cataldo_wormhole_bounds.py](../../../scripts/cataldo_wormhole_bounds.py).
+
+- N2, ADM mass: M = c^2 r0 (omega - 1)/(2 G omega), positive for omega > 1 or omega < -1, negative for
+  0 < omega < 1, zero at omega = 1.
+- N3, null-energy integral, coordinate volume, one side: I_V = -(1 + omega) c^4 r0/(2 G omega). Two sides double
+  it; proper volume multiplies it by F(omega), with F(3) = pi/sqrt(3).
+- N3a, signed identity first: I_V = -((1 + omega)/(omega - 1)) M c^2 for omega != 1. The magnitude follows as
+  abs(I_V) = abs((1 + omega)/(omega - 1)) abs(M) c^2. In 0 < omega < 1 both M and the ratio are negative, so an
+  unsigned reading of the ratio flips the sign of I_V; the self-test carries that mutant.
+- N3b, omega = 1 (Ellis-Bronnikov): M = 0, so the quotient is undefined, while I_V = -c^4 r0/G stays finite.
+- N4, regime III: for 0 < omega < 1, b(r) vanishes at r_max = r0/(1 - omega) and is negative beyond it; this regime
+  is the negative-mass regime of N2.
+
+| omega | 2 G M/(c^2 r0) | G I_V/(c^4 r0) | I_V/(M c^2), signed |
+|---|---|---|---|
+| -3/2 | 5/3 | -1/6 | -1/5 |
+| 1/2 | -1 | -3/2 | 3 |
+| 1 | 0 | -1 | undefined (M = 0) |
+| 3 | 2/3 | -2/3 | -2 |
+
+- N5, Garattini amplitude: Lambda = A/A_C = 90 r0^2/(omega pi^3 l_P^2); Lambda = 1 at r0 = sqrt(omega pi^3/90) l_P,
+  that is 1.0166 l_P at omega = 3 and 0.5870 l_P at omega = 1; Lambda = 3.70e85 at r0 = 1e8 m, omega = 3.
+- N6, tidal bounds (body size 2 m, g = 9.8 m/s^2). Radial: r0_rad = c sqrt(xi abs(omega - 1)/(4 abs(omega) g)).
+  Lateral at the throat for release from rest at infinity: r0_lat^2 = (gamma^2 - 1) c^2 abs(1 + omega) xi/(2 abs(omega) g),
+  gamma^2 = ((omega + 1)/omega)^(omega - 1). For 0 < omega < 1, gamma^2 < 1: the throat is a potential hill that a
+  traveler released from rest at infinity never reaches.
+
+| omega | radial r0_min | gamma^2 at throat | lateral r0_min |
+|---|---|---|---|
+| -3/2 | 8.74e+7 m | 15.59 | 2.11e+8 m |
+| 1/2 | 6.77e+7 m | 0.5774 | unreachable from rest at infinity |
+| 1 | 0 (no constraint) | 1.000 | 0 (arrives at rest) |
+| 3 | 5.53e+7 m | 1.778 | 9.75e+7 m |
+| 10 | 6.42e+7 m | 2.358 | 1.17e+8 m |
+
+- N6a, lateral coefficient with the off-throat term. Cataldo eq. (78) (p. 27, checked on the page) keeps the speed
+  term alone. The full Morris-Thorne coefficient, up to the overall curvature sign, reads
+  gamma^2 (1 - b/r) Phi'/r + (gamma^2 - 1)(b' r - b)/(2 r^3). The Phi' term vanishes at the throat, where b = r, so a
+  throat-only test cannot see it. For omega = 3 the maximum stays at the throat for a station at the 1 g static radius
+  and for a station at 2 r0. The self-consistent finite-station bound is r0 = 97509.2 km, with the station at
+  r_s = 5.4594e+11 m; release from rest at infinity gives 97522.5 km. Both keep the paper's rounded
+  9.8e7 m. The off-throat regression at r = 2 r0 (r0 = 1e8 m) reads 0.0106 g with the full coefficient against
+  0.0414 g for the speed term alone; there the Phi' term has the opposite sign.
+- N6b, withdrawn finding: the earlier "Table 2-3 labeling inconsistency" (W7) is withdrawn. Cataldo sections 4.7-4.8
+  distinguish the 5.5e7 m radial bound from the 9.8e7 m lateral bound that governs the free-fall trajectory.
+- N7, transit law. Under the paper's assumptions (stations at the 1 g static radius, release from rest, Newtonian far
+  zone), T = pi (GM)^(1/4)/(sqrt(2) g^(3/4)), proportional to r0^(1/4). The law is an asymptotic estimate, valid for
+  r0 much smaller than r_s = sqrt(GM/g), which reaches r0 at r0 = c^2/(3 g) for omega = 3. Its relative deviation from
+  the retained quadrature is about -(1/4)(r0/r_s), linear in r0/r_s (log slope 1.007), so it grows as r0^(1/2). The station clock
+  weights traveler time by gamma^2, and the two clocks separate as the station moves closer in units of r0. An
+  independent quadrature (traveler / station: 6.10733/6.10806, 19.32109/19.34418, 61.35996/62.06515 days at 1e8,
+  1e10, 1e12 m) agrees with the retained values to every printed digit.
+
+| r0 (m) | r0/r_s | traveler (days) | station (days) | asymptotic (days) | asymptotic deviation |
+|---|---|---|---|---|---|
+| 9.752e+7 | 1.79e-4 | 6.06910 | 6.06982 | 6.06883 | -4.49e-5 |
+| 1.000e+8 | 1.81e-4 | 6.10733 | 6.10806 | 6.10705 | -4.55e-5 |
+| 1.000e+9 | 5.72e-4 | 10.86161 | 10.86574 | 10.86004 | -1.44e-4 |
+| 1.000e+10 | 1.81e-3 | 19.32109 | 19.34418 | 19.31219 | -4.60e-4 |
+| 1.000e+11 | 5.73e-3 | 34.39309 | 34.52165 | 34.34248 | -1.47e-3 |
+| 1.000e+12 | 1.82e-2 | 61.35996 | 62.06515 | 61.07052 | -4.72e-3 |
+
+## Radial stability under a declared fluid response [E][I]
+
+The static profile p_t(r) does not say how tangential stress responds to a perturbation, so
+[scripts/cataldo_wormhole_stability.py](../../../scripts/cataldo_wormhole_stability.py) declares the response and
+reports a bounded search.
+
+- Model: comoving gauge (fluid at rest in the coordinates, so every matter perturbation is Lagrangian), background
+  coordinate y with r = r0 (1 + y^2), smooth across the throat; Dp_r = omega Drho; Dp_t = beta_t Drho with two
+  closures, "slope" (beta_t = (dp_t/dr)/(drho/dr), p_t a function of rho alone) and "isotropic" (beta_t = omega).
+- Checks before any mode search: the linearized Einstein tensor obeys the contracted Bianchi identity identically;
+  the linearized conservation law, with rho, p_r and p_t taken from the linearized Einstein equations, reduces exactly
+  to the time derivative of the G^t_y = 0 equation; the reduced equation for X = dR is second order with time
+  coefficient -2 e^{-2 nu}/r; the background reproduces kappa rho = -1/(omega r^4) and p_r = omega rho.
+- Throat condition: G^t_y = 0 gives d mu = (X' - nu' X)/r', regular at the throat only for X'(0) = 0, so the search
+  covers modes even across the throat. Odd modes need another gauge and lie outside it.
+- Control 1, unstable: the ghost-scalar Ellis-Bronnikov wormhole. Gonzalez, Guzman and Sarbach, *Class. Quantum
+  Grav.* 26, 015010 (2009), arXiv:0806.0608, eqs. (24), (28), (30)-(32) and Table I: the exact chain from eq. (24)
+  gives W = -3/(1 + x^2)^2, and the solver returns tau/r_throat = 0.84605 on four grids against the published 0.846.
+- Control 2, stable: Bronnikov, Lipatova, Novikov and Shatskiy, *Grav. Cosmol.* 19, 269 (2013), arXiv:1312.6929v1,
+  eqs. (8)-(12), put phantom dust and a source-free radial field on the same Ellis metric and prove that no spherical
+  mode grows for h = a x^n/r^n, 0 < a < 1, n even from 2 to 14. The same solver returns no growing mode in either
+  parity for (a, n) = (1/2, 2), (9/10, 4), (1/4, 14), and finds the growing mode (s^2 = 5.0) that a lowered potential
+  opens. The comoving reduction, fed the same matter as a Lagrangian response, also finds no growing mode.
+- Shinkai and Hayward, *Phys. Rev. D* 66, 044005 (2002), arXiv:gr-qc/0205041, evolve the same ghost-scalar wormhole
+  nonlinearly: a positive-energy pulse collapses it to a black hole and a negative-energy pulse inflates it.
+
+| omega | closure | verdict | growth time |
+|---|---|---|---|
+| 3 | slope | growing mode found, converged in resolution and map scale | 0.6712 r0/c |
+| 3 | isotropic | growing mode found, converged in resolution and map scale | 1.0731 r0/c |
+| 1 | slope | growing mode found, converged in resolution and map scale | 0.8460 r0/c |
+| 1 | isotropic | growing mode found, converged in resolution and map scale | 0.9809 r0/c |
+| -3/2 | slope | ill-posed: growth rate unbounded with resolution (negative radial signal speed squared) | - |
+| -3/2 | isotropic | ill-posed: growth rate unbounded with resolution (negative radial signal speed squared) | - |
+| 1 | Bronnikov dust + field, 1/2, 2 | none found in this bounded search | - |
+| 1 | Bronnikov dust + field, 9/10, 4 | none found in this bounded search | - |
+| 1 | Bronnikov dust + field, 1/4, 14 | none found in this bounded search | - |
+
+Findings, each with its falsifier:
+
+1. A massless ghost scalar with a spacelike gradient is an anisotropic fluid with rho = p_r = -p_t at every order,
+   since T_ab = -phi_a phi_b + (1/2) g_ab (dphi)^2 has those eigenvalues. The omega = 1 slope run is that scalar, and
+   it returns the ghost-scalar growth time (0.8460 against 0.8460) through an independent gauge and variable.
+   Falsifier: a disagreement beyond the 1e-3 grid spread.
+2. One metric, three matter models, three dynamics: on the Ellis geometry the ghost scalar grows in 0.846 r0/c, the
+   isotropic closure in 0.981 r0/c, and the Bronnikov dust-plus-field model shows no growing mode. A matching static
+   geometry does not fix the dynamics.
+3. The Casimir-like branch, omega = 3, carries one growing even mode under both closures: 0.671 r0/c (slope) and
+   1.073 r0/c (isotropic). At r0 = 1e8 m that is 0.22 s and 0.36 s, against a 6.1-day transit: about 2e6 e-folds
+   under either declared response. Falsifier: a response closure that leaves the background unchanged and removes
+   the mode on both grids and both map scales.
+4. The radial signal speed squared equals omega exactly in proper units (3, 1 and -1.5 at every sample). A
+   barotropic reading of p_r = 3 rho therefore propagates radial signals at sqrt(3) c, and the phantom branch
+   omega = -3/2 is ill-posed: its largest growth rate scales as the square of the grid resolution (ratio 4.01 for a
+   doubled grid). The Casimir stress of parallel plates, p_z = 3 rho, describes a static vacuum stress, not a
+   dynamical equation of state.
+
+Bound: two declared closures, even modes, two grids and two map scales. A bounded search that finds no growing mode is
+not a stability proof; a model-independent statement remains open.
+
 ## Cross-references
 
 - Primary-source note: [2611.20168.md](../papers/2611.20168.md)
-- Exact Python verification: [scripts/cataldo_wormhole_bounds.py](../../../scripts/cataldo_wormhole_bounds.py)
+- Exact Python verification: [scripts/cataldo_wormhole_bounds.py](../../../scripts/cataldo_wormhole_bounds.py),
+  [scripts/cataldo_wormhole_ledger.py](../../../scripts/cataldo_wormhole_ledger.py),
+  [scripts/cataldo_wormhole_stability.py](../../../scripts/cataldo_wormhole_stability.py)
 - Casimir-warp tensor audit: [casimir-warp-evidence.md](casimir-warp-evidence.md)
 - Pais Superforce & QET falsification: [pais-claims-falsification.md](pais-claims-falsification.md)
 - ChatGPT archive verified results: [chatgpt-archive-verified-results.md](chatgpt-archive-verified-results.md)

@@ -1,0 +1,107 @@
+{
+  "schema": "work-plan-v1",
+  "id": "casimir-like-wormholes",
+  "kind": "investigation",
+  "summary": "Decompose Cataldo's Casimir-like wormholes for general omega, place each claim on an evidence ladder, and test radial stability under a declared matter response with an unstable and a stable control.",
+  "sources": [
+    "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+    "docs/notes/papers/2611.20168.md",
+    "scripts/cataldo_wormhole_bounds.py",
+    "scripts/cataldo_wormhole_ledger.py",
+    "scripts/cataldo_wormhole_stability.py"
+  ],
+  "state": "active",
+  "scope": "General-omega identities, tidal and transit bounds, the evidence ladder (Lamoreaux, Schine, White 2021, Mallett, arXiv:2506.05534), radial stability of even modes under declared closures, the Lean successor module in gororoba-math, and adjudication of the private ChatGPT wormhole and Casimir claims; no provider jobs.",
+  "owner": "casimir-like-wormholes research",
+  "next_action": "Land the gororoba-math successor module CataldoWormholeMass.lean with claims-ledger rows, then cite its digest from the reconciliation note.",
+  "reconciliation": {
+    "status": "verified",
+    "note": "Audited against main c6ad55197 and the merged PRs 1146 to 1148 and gororoba-math 172; the omega = 3 reproduction keeps its bytes and the extensions live in two new scripts."
+  },
+  "steps": [
+    {
+      "id": "general-omega-ledger",
+      "action": "Check the signed mass and null-energy identities, the tidal bounds with the full lateral coefficient, the transit law and the ladder magnitudes.",
+      "acceptance": "Self-test passes with its mutants; an independent quadrature at 1e8, 1e10 and 1e12 m matches; the off-throat lateral regression differs from the speed-only term.",
+      "state": "done",
+      "receipts": [
+        {
+          "result": "Self-test, touched tests (15 passed), ruff and mypy pass; transit regressions match every printed digit; finite-station lateral bound 97509 km.",
+          "observed_at": "2026-12-03T22:04:25+00:00",
+          "revision": "07f64b43b84260ec8f74c3279b8fd3531e5c4e2b",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_ledger.py",
+              "sha256": "7fe686507637bd714866a17efb61fbe43be333a0ff78f09d3a28295030830e0d"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_ledger.py",
+              "sha256": "56846f4a6b8942b699e29fe78d29cc4aa973b32f112ffc7305bf588b75589d3f"
+            }
+          ],
+          "scope_sha256": "7193f2091d4467f1b90b53fffeff28d988f54562ccb2de67c286aa06f1777984"
+        }
+      ]
+    },
+    {
+      "id": "radial-stability",
+      "action": "Declare the perturbation response, check Bianchi and conservation exactly, reproduce the ghost-scalar and Bronnikov controls, then search even modes at omega 3, 1 and -3/2.",
+      "acceptance": "Control growth time 0.846 r_throat within 1e-3; Bronnikov stable cases return no growing mode and a lowered potential opens one; each verdict converges across two grids and two map scales.",
+      "state": "done",
+      "receipts": [
+        {
+          "result": "Controls pass; omega = 3 has one growing even mode (0.671 and 1.073 r0/c); omega = -3/2 is ill-posed; the omega = 1 slope closure reproduces the ghost scalar.",
+          "observed_at": "2026-12-03T22:04:25+00:00",
+          "revision": "07f64b43b84260ec8f74c3279b8fd3531e5c4e2b",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_stability.py",
+              "sha256": "184296fcae42786545d6a10d3b4f904839549d69e68edf7b77d4b31d664eb900"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_stability.py",
+              "sha256": "043b7f458698fa0d888e4addfec2ef557a1caf8321f49d3ea8827bb23266d02b"
+            }
+          ],
+          "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
+        }
+      ]
+    },
+    {
+      "id": "lean-successor",
+      "action": "Formalize the signed identities, the omega = 1 case, regime III, the Garattini root, the tidal-bound equivalences and the cone deficit in a gororoba-math successor module.",
+      "acceptance": "lake build with warnings as errors and sh ci/check.sh pass in gororoba-math; claims-ledger rows name each theorem.",
+      "state": "doing",
+      "depends_on": [
+        "general-omega-ledger"
+      ]
+    },
+    {
+      "id": "archive-adjudication",
+      "action": "Adjudicate the extracted ChatGPT wormhole and Casimir claims against the ladder and the ledger; publish verdicts only.",
+      "acceptance": "Every extracted claim class carries a verdict or an open pool row; the private claim file stays under docs/local.",
+      "state": "todo",
+      "depends_on": [
+        "general-omega-ledger"
+      ]
+    },
+    {
+      "id": "model-independent-stability",
+      "action": "Bound radial stability without a declared closure, including odd modes in a gauge regular at the throat.",
+      "acceptance": "A statement over a stated class of responses, or a stop report naming the obstruction.",
+      "state": "todo",
+      "depends_on": [
+        "radial-stability"
+      ]
+    },
+    {
+      "id": "rust-from-lean",
+      "action": "Build the Rust gr_core module from the Lean statements (deferred by owner decision; gororoba-open stays pure Rust).",
+      "acceptance": "Each Rust function cites the Lean theorem it implements and passes the same numeric fixtures.",
+      "state": "todo",
+      "depends_on": [
+        "lean-successor"
+      ]
+    }
+  ]
+}
