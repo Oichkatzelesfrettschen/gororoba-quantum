@@ -135,6 +135,18 @@
             }
           ],
           "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
+        },
+        {
+          "result": "Revalidated after the red-team prose fixes: the note still cites CataldoWormholeMass.lean and ConeDeficit.lean at gororoba-math 3a27951af by digest; gororoba-math PR 173 quick CI and sh ci/check.sh pass at 7d3c7f8be.",
+          "observed_at": "2026-12-03T22:54:36+00:00",
+          "revision": "a52f315c9a47397b25d2d6b0222240df28b5aea1",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "ce8cb93136d741f8fc77d1329003aa66bb066b78310daaf306c8604bf0ae04e4"
+            }
+          ],
+          "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
         }
       ]
     },
