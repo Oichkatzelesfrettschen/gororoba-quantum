@@ -6759,6 +6759,24 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-induced-map/iso_nm_induced_map.py --check",
+      "name": "core-a5-iso-nm-induced-map",
+      "seconds": 20.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-induced-map/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-induced-map/iso_nm_induced_map.py --self-test && \"$PYTHON\" -B -W error -O docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-induced-map/iso_nm_induced_map.py --self-test",
+      "name": "core-a5-iso-nm-induced-map-self-test",
+      "seconds": 1.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/iso-induced-slice-map/iso_induced_slice_map.py --verify",
       "name": "core-a5-iso-induced-slice-map-records",
       "seconds": 6.0,
