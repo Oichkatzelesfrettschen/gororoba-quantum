@@ -168,7 +168,10 @@ and the Kaggle noise-snapshot rule.
   file to drive a submission.
 - Overflow account. The default saved account is primary. A second saved
   account named `backup-ibm-quantum-platform` holds a different IBM Cloud
-  instance with its own 600 s rolling quota, and quotas never pool.
+  instance with its own 600 s rolling quota, and quotas never pool. It is
+  parked since 2026-11-30 (its key lost access to its instance); before any
+  use, verify it and update its key, so that `usage()` under it answers with
+  its own `instance_sha256_12`.
   `GOROROBA_IBM_ACCOUNT` selects the account for every script through
   `gororoba_quantum/ibm_account.py` (`open_service`); unset or empty
   constructs `QiskitRuntimeService()` and selects the default. A case
