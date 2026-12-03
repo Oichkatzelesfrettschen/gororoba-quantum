@@ -207,7 +207,8 @@ def _background_lambdas(omega: Fraction, closure: str) -> tuple[list[Any], Any, 
     p_x: sp.Expr = sp.Integer(0)
     q_x: sp.Expr = sp.Integer(0)
     if closure == "slope":
-        b = sp.diff(kpt, Y_) / sp.diff(krho, Y_)
+        # The slope reduces to a rational function of y; simplifying it first cuts the lambdify cost threefold.
+        b = sp.simplify(sp.diff(kpt, Y_) / sp.diff(krho, Y_))
     elif closure == "isotropic":
         b = om
     elif closure.startswith("bronnikov"):
