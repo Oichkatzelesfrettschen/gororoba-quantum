@@ -32,14 +32,21 @@ def covered(path: str, entries: list[str]) -> bool:
 
 
 def main(argv: list[str]) -> int:
-    entries = lint_set((ROOT / "ci" / "pr_checks.sh").read_text(encoding="utf-8"))
+    text = (ROOT / "ci" / "pr_checks.sh").read_text(encoding="utf-8")
+    if not re.search(r'^\s*code_dirs="', text, re.MULTILINE):
+        print(
+            "precommit_ruff: ci/pr_checks.sh holds no code_dirs assignment; the lint set cannot be read",
+            file=sys.stderr,
+        )
+        return 2
+    entries = lint_set(text)
     selected = [path for path in argv if covered(path, entries)]
     if not selected:
         return 0
     tool = [sys.executable, str(ROOT / "ci" / "pinned_tool.py"), "ruff"]
-    status = subprocess.run([*tool, "check", *selected], check=False).returncode
+    status = subprocess.run([*tool, "check", "--force-exclude", *selected], check=False).returncode
     status |= subprocess.run(
-        [*tool, "format", "--check", "--target-version", "py313", *selected], check=False
+        [*tool, "format", "--check", "--force-exclude", "--target-version", "py313", *selected], check=False
     ).returncode
     return 1 if status else 0
 

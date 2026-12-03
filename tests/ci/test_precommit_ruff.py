@@ -31,3 +31,10 @@ def test_the_real_lint_set_holds_the_code_dirs_and_a_listed_docs_script() -> Non
         precommit_ruff.covered("docs/evidence/pathion-kernel-map/bit4-idle-phase/fez_forward_scan.py", entries),
         "a docs/ script the lint lane lists is outside the hook's set",
     )
+
+
+def test_a_lint_lane_without_code_dirs_fails_the_hook(monkeypatch, tmp_path) -> None:  # type: ignore[no-untyped-def]
+    (tmp_path / "ci").mkdir()
+    (tmp_path / "ci" / "pr_checks.sh").write_text('checked_files="docs/a.py"\n', encoding="utf-8")
+    monkeypatch.setattr(precommit_ruff, "ROOT", tmp_path)
+    _expect(precommit_ruff.main(["ci/x.py"]) == 2, "an unreadable lint set passed the hook")
