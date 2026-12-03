@@ -508,10 +508,7 @@ def build() -> dict[str, Any]:
         "schema": SCHEMA,
         "inputs": {
             "producer_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-            **{
-                f"{key}_sha256": hashlib.sha256(path.read_bytes()).hexdigest()
-                for key, path in sorted(SOURCES.items())
-            },
+            **{f"{key}_sha256": hashlib.sha256(path.read_bytes()).hexdigest() for key, path in sorted(SOURCES.items())},
         },
         "maps": maps,
         "slice_map": record_slice,
