@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from fractions import Fraction
+
 import cataldo_wormhole_stability as cws
 import numpy as np
 import pytest
@@ -26,7 +28,7 @@ def test_bronnikov_stable_and_mutant() -> None:
     stable = cws._bronnikov_item(("1/2", 2, 0.0))
     if stable["growing"]:
         raise AssertionError(f"Bronnikov stable case grew: {stable}")
-    mutant = cws._bronnikov_item(("1/2", 2, 6.0))
+    mutant = cws._bronnikov_item(("1/2", 2, cws.BRONNIKOV_MUTANT_WELL))
     if not mutant["growing"]:
         raise AssertionError(f"lowered potential found no mode: {mutant}")
 
@@ -45,12 +47,38 @@ def test_bronnikov_verdicts_small_grid() -> None:
     stable = cws._bronnikov_item(("1/2", 2, 0.0), SMALL_GRID)
     if stable["growing"]:
         raise AssertionError(f"Bronnikov stable case grew on the small grid: {stable}")
-    mutant = cws._bronnikov_item(("1/2", 2, 6.0), SMALL_GRID)
+    mutant = cws._bronnikov_item(("1/2", 2, cws.BRONNIKOV_MUTANT_WELL), SMALL_GRID)
     if not mutant["growing"]:
         raise AssertionError(f"lowered potential found no mode on the small grid: {mutant}")
 
 
 def test_phantom_ill_posed_small_grid() -> None:
     phantom = cws._search_item(("-3/2", "slope"), SMALL_GRID)
-    if not phantom["ill_posed"]:
+    if not phantom["ill_posed"] or abs(phantom["radial_signal_speed_sq_samples"][2] + 1.5) > 1e-9:
         raise AssertionError(f"phantom branch not ill-posed on the small grid: {phantom}")
+
+
+@pytest.mark.parametrize(
+    ("omega", "closure", "tau"),
+    [("1", "slope", cws.GGS_TABLE_I_TAU_OVER_R_GAMMA0), ("3", "slope", 0.6712), ("3", "isotropic", 1.0731)],
+)
+def test_search_growth_times_small_grid(omega: str, closure: str, tau: float) -> None:
+    row = cws._search_item((omega, closure), SMALL_GRID)
+    if abs(row.get("tau_over_r0", 0.0) - tau) > 1e-3:
+        raise AssertionError(f"growth time moved for omega = {omega}, {closure}: {row}")
+    speed = row["radial_signal_speed_sq_samples"]
+    if max(abs(v - float(Fraction(omega))) for v in speed) > 1e-9:
+        raise AssertionError(f"radial signal speed squared is not omega: {speed}")
+
+
+def test_background_matches_cataldo_density() -> None:
+    for omega in ("3", "1"):
+        if cws.background_check(Fraction(omega))["max_rel_residual"] >= 1e-30:
+            raise AssertionError(f"background mismatch at omega = {omega}")
+
+
+def test_weakened_ghost_potential_moves_growth_time() -> None:
+    fs = [lambda v: np.ones_like(v), lambda v: np.zeros_like(v), lambda v: 1.0 / (1.0 + v**2) ** 2]
+    top = float(np.max(cws._spectrum(fs, lambda v: np.ones_like(v), 300, 2.0).real))
+    if abs(1.0 / np.sqrt(top) - cws.GGS_TABLE_I_TAU_OVER_R_GAMMA0) <= 0.1:
+        raise AssertionError(f"weakened-W mutant passed: {top}")

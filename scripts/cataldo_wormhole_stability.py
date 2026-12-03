@@ -287,7 +287,12 @@ def _converged(a: np.ndarray, b: np.ndarray, tol: float = 2e-3) -> list[complex]
 
 
 def _growing(vals: list[complex]) -> list[complex]:
-    return sorted((v for v in vals if v.real > 1e-6 or abs(v.imag) > 1e-6), key=lambda v: -v.real)
+    return sorted((v for v in vals if v.real > 1e-6), key=lambda v: -v.real)
+
+
+def _overstable(vals: list[complex]) -> int:
+    """Converged pairs with Re(s^2) <= 0 and Im(s^2) != 0: oscillatory growth the real-mode verdict does not cover."""
+    return sum(1 for v in vals if v.real <= 1e-6 and abs(v.imag) > 1e-6)
 
 
 def ggs_control_exact() -> dict[str, Any]:
@@ -312,10 +317,15 @@ def _control_item(item: tuple[int, float]) -> float:
 
 
 BRONNIKOV_CASES: tuple[tuple[str, int], ...] = (("1/2", 2), ("9/10", 4), ("1/4", 14))
+BRONNIKOV_MUTANT_WELL = 16.0
 
 
 def _bronnikov_eq9(a: float, n: int, mutant_well: float = 0.0) -> tuple[list[Any], Any]:
-    """Bronnikov et al. (2013) eq. (9) as h eta'' + (h' - 2h/(r^2 x)) eta' - U eta = s^2 eta, s^2 = -omega^2."""
+    """Bronnikov et al. (2013) eq. (9) as h eta'' + (h' - 2h/(r^2 x)) eta' - U eta = s^2 eta, s^2 = -omega^2.
+
+    The mutant well mutant_well x^2/r^6 vanishes at the throat, where h(0) = 0 degenerates the operator; a well there
+    opens only an edge band that converges as 1/N, so the mutant tests a discrete interior mode instead.
+    """
 
     def h(x: np.ndarray) -> np.ndarray:
         return np.asarray(a * x**n / (1.0 + x**2) ** (n / 2))
@@ -330,7 +340,7 @@ def _bronnikov_eq9(a: float, n: int, mutant_well: float = 0.0) -> tuple[list[Any
     def c0(x: np.ndarray) -> np.ndarray:
         r2 = 1.0 + x**2
         u = (12.0 * h(x) * x**2 + 3.0 * h(x) - 3.0 * hp(x) * x * r2 + 1.0) / r2**2
-        return np.asarray(-(u - mutant_well / r2**2))
+        return np.asarray(-(u - mutant_well * x**2 / r2**3))
 
     return [h, c1, c0], (lambda x: np.ones_like(x))
 
@@ -362,6 +372,7 @@ def _search_item(item: tuple[str, str], grid: tuple[int, int] = GRID_N) -> dict[
             "max_re_s2_n_lo": float(np.max(lo.real)),
             "max_re_s2_n_hi": float(np.max(hi.real)),
             "converged_growing_s2": [[g.real, g.imag] for g in _growing(conv)[:4]],
+            "overstable_candidates": _overstable(conv),
         }
     lo_top = grids[str(GRID_SCALES[0])]["max_re_s2_n_lo"]
     top_ratio = grids[str(GRID_SCALES[0])]["max_re_s2_n_hi"] / lo_top if lo_top > 1e-6 else None
@@ -394,7 +405,9 @@ def build_result() -> dict[str, Any]:
         _search_item,
         [(o, c) for o in OMEGAS for c in CLOSURES] + [("1", f"bronnikov:{a}:{n}") for a, n in BRONNIKOV_CASES],
     )
-    bronnikov = ordered_map(_bronnikov_item, [(a, n, 0.0) for a, n in BRONNIKOV_CASES] + [("1/2", 2, 6.0)])
+    bronnikov = ordered_map(
+        _bronnikov_item, [(a, n, 0.0) for a, n in BRONNIKOV_CASES] + [("1/2", 2, BRONNIKOV_MUTANT_WELL)]
+    )
     tau_ctrl = 1.0 / float(np.sqrt(control[1]))
     return {
         "script": "scripts/cataldo_wormhole_stability.py",
@@ -422,7 +435,7 @@ def build_result() -> dict[str, Any]:
             "source": "Bronnikov, Lipatova, Novikov, Shatskiy, Grav. Cosmol. 19, 269 (2013), arXiv:1312.6929v1, "
             "eqs. (8)-(9), (12): no growing spherical mode for h = a x^n / r^n, 0 < a < 1, n even in 2..14",
             "cases": bronnikov,
-            "mutant": "U lowered by 6/(1 + x^2)^2 must open a growing mode",
+            "mutant": "U lowered by 16 x^2/(1 + x^2)^3, zero at the throat, must open a converged interior mode",
         },
         "search": search,
         "claim_bound": "a bounded search over even modes on two grids and two map scales; no growing mode is no proof",
@@ -446,6 +459,12 @@ def validate(result: dict[str, Any]) -> None:
     bron = result["control_bronnikov_2013"]["cases"]
     require(all(not c["growing"] for c in bron if c["mutant_well"] == 0.0), f"Bronnikov stable verdict lost: {bron}")
     require(any(c["growing"] for c in bron if c["mutant_well"] > 0.0), f"Bronnikov mutant found no mode: {bron}")
+    for key in (("3", "slope"), ("3", "isotropic")):
+        require("growing_s2" in rows[key], f"omega = 3 lost its growing mode: {rows[key]}")
+    for row in result["search"]:
+        if not row["ill_posed"]:
+            seen = [g["overstable_candidates"] for g in row["grids"].values()]
+            require(not any(seen), f"overstable pair outside the real-mode verdict: {row}")
     for key in (("-3/2", "slope"), ("-3/2", "isotropic")):
         require(rows[key]["ill_posed"], f"phantom branch expected ill-posed: {rows[key]}")
 

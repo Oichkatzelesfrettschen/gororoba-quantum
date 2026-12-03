@@ -160,8 +160,8 @@ of [scripts/cataldo_wormhole_bounds.py](../../../scripts/cataldo_wormhole_bounds
 - N3, null-energy integral, coordinate volume, one side: I_V = -(1 + omega) c^4 r0/(2 G omega). Two sides double
   it; proper volume multiplies it by F(omega), with F(3) = pi/sqrt(3).
 - N3a, signed identity first: I_V = -((1 + omega)/(omega - 1)) M c^2 for omega != 1. The magnitude follows as
-  abs(I_V) = abs((1 + omega)/(omega - 1)) abs(M) c^2. In 0 < omega < 1 both M and the ratio are negative, so an
-  unsigned reading of the ratio flips the sign of I_V; the self-test carries that mutant.
+  abs(I_V) = abs((1 + omega)/(omega - 1)) abs(M) c^2. In 0 < omega < 1, M < 0 and (1 + omega)/(omega - 1) < 0, so
+  I_V/(M c^2) > 0 and an unsigned reading of the fraction flips the sign of I_V; the self-test carries that mutant.
 - N3b, omega = 1 (Ellis-Bronnikov): M = 0, so the quotient is undefined, while I_V = -c^4 r0/G stays finite.
 - N4, regime III: for 0 < omega < 1, b(r) vanishes at r_max = r0/(1 - omega) and is negative beyond it; this regime
   is the negative-mass regime of N2.
@@ -236,8 +236,9 @@ reports a bounded search.
 - Control 2, stable: Bronnikov, Lipatova, Novikov and Shatskiy, *Grav. Cosmol.* 19, 269 (2013), arXiv:1312.6929v1,
   eqs. (8)-(12), put phantom dust and a source-free radial field on the same Ellis metric and prove that no spherical
   mode grows for h = a x^n/r^n, 0 < a < 1, n even from 2 to 14. The same solver returns no growing mode in either
-  parity for (a, n) = (1/2, 2), (9/10, 4), (1/4, 14), and finds the growing mode (s^2 = 5.0) that a lowered potential
-  opens. The comoving reduction, fed the same matter as a Lagrangian response, also finds no growing mode.
+  parity for (a, n) = (1/2, 2), (9/10, 4), (1/4, 14), and finds the one converged mode (s^2 = 0.685) that a well
+  16 x^2/r^6 opens; it vanishes at the throat, where h = 0 and a well there opens only an edge band (s^2 to 5 as
+  1/N). The comoving reduction, fed the same matter as a Lagrangian response, also finds no growing mode.
 - Shinkai and Hayward, *Phys. Rev. D* 66, 044005 (2002), arXiv:gr-qc/0205041, evolve the same ghost-scalar wormhole
   nonlinearly: a positive-energy pulse collapses it to a black hole and a negative-energy pulse inflates it.
 
@@ -271,6 +272,10 @@ Findings, each with its falsifier:
    omega = -3/2 is ill-posed: its largest growth rate scales as the square of the grid resolution (ratio 4.01 for a
    doubled grid). The Casimir stress of parallel plates, p_z = 3 rho, describes a static vacuum stress, not a
    dynamical equation of state.
+5. Conjecture, hypothesis (red-team round of 2026-12-03, computed by the reviewer and not yet rerun here): the radial
+   response alpha = dp_r/drho fixes the principal symbol, and alpha with the non-barotropic stiffness p_x fixes the
+   throat potential, so no tangential response beta_t removes the omega = 3 mode while p_x = 0. Falsifier: a beta_t(r)
+   with alpha = 3, p_x = 0 whose top growing s^2 falls below 9/16 on both grids. The model-independent step tests it.
 
 Bound: two declared closures, even modes, two grids and two map scales. A bounded search that finds no growing mode is
 not a stability proof; a model-independent statement remains open.
