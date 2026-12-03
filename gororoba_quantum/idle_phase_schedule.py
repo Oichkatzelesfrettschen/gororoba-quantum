@@ -2,11 +2,13 @@
 
 Versioned successor of the scheduling and phase-program code of the digest-pinned producer
 docs/evidence/pathion-kernel-map/bit4-idle-phase/bit4_idle_phase.py (Region, timed, the idle-window helpers, Prog
-and its gate helpers, contrast, score and g16_of). That producer keeps its bytes and reads the ibm_kingston duration
-table through its module-level kingston(); here Region takes the table of the backend that ran (`durations`, the
-`instructions` entry of docs/evidence/heron_platform/targets.json), so a scan of another backend needs no change to
-another module. The arithmetic is the producer's, line for line, so a record written through either reproduces byte
-for byte; the scans bit4_xx_isa.py and fez_forward_scan.py run on this module (issue 1141).
+and its gate helpers, contrast, score and g16_of), copied definition for definition: an AST comparison finds every
+copy identical except Region.__init__, which takes the duration table of the backend that ran (`durations`, the
+`instructions` entry of docs/evidence/heron_platform/targets.json) where the producer calls its module-level
+kingston(). The producer keeps its bytes, so the two copies are independent; both scans pin the producer's sha256,
+and their replay gates cover this module. fez_forward_scan.py builds every region here; bit4_xx_isa.py builds its
+own-compile regions and programs here and still reads its baseline regions through the producer's region_data (issue
+1141).
 """
 
 from __future__ import annotations
@@ -183,11 +185,6 @@ def run_aer(qc: Any) -> np.ndarray:
     return np.asarray(SIM.run(qc).result().data(0)["probabilities"])
 
 
-def supported(sign: np.ndarray) -> list[int]:
-    ci = WALSH @ sign / 32
-    return [c for c in range(32) if abs(ci[c]) > 1e-9]
-
-
 def g16_of(contrast: np.ndarray, sign: np.ndarray) -> float | None:
     """lambda_16 - lambda_0 of a 32-bin contrast, or None where the ideal sign has no weight on a character."""
     ci = WALSH @ sign / 32
@@ -358,8 +355,3 @@ def score(pred: np.ndarray, h: np.ndarray) -> dict[str, float]:
     rss = float(np.sum((pred - h) ** 2))
     tss = float(np.sum((h - h.mean()) ** 2))
     return {"rss": rss, "r2": 1 - rss / tss}
-
-
-def vproj(c: np.ndarray, h: np.ndarray) -> float:
-    d = float(c @ c)
-    return min(1.0, max(0.0, float(c @ h) / d)) if d > 0 else 0.0

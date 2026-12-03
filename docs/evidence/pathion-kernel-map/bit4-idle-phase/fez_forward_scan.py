@@ -1,11 +1,12 @@
 """Forward scan of a coherent idle phase (the M1 family of bit4_idle_phase.py) on the 2026-11-06 ibm_fez kernel map.
 
 The A5-242 parent case found that no tested noise model predicts the positive G16 of the nullity-12 units on
-ibm_fez; the tested models were incoherent. This script builds each replica region of the six primary units from the
-retained compile (results/live/2026-11-06T183538.809814Z/isa.qpy) with the producer's Region and Prog under the
-ibm_fez durations, and evaluates G16 at unit visibility on a fixed grid of static wire detunings and edge ZZ phases
-over the idle windows, with no decoupling. It does not fit, and the grid holds no random draw. The prediction was
-committed before the first run: fez_scan_prediction.md.
+ibm_fez; the tested models were incoherent. This script builds each replica region of the four primary units whose
+G16 is defined from the retained compile (results/live/2026-11-06T183538.809814Z/isa.qpy) with Region and Prog of
+gororoba_quantum/idle_phase_schedule.py under the ibm_fez durations, passed explicitly, and evaluates G16 at unit
+visibility on a fixed grid of static wire detunings and edge ZZ phases over the idle windows, with no decoupling. It
+does not fit, and the grid holds no random draw. The prediction was committed before the first run:
+fez_scan_prediction.md.
 
 Usage: "$PYTHON" -B -W error docs/evidence/pathion-kernel-map/bit4-idle-phase/fez_forward_scan.py
            (--out FILE | --check | --self-test)
