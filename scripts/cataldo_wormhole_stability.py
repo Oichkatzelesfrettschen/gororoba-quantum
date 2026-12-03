@@ -219,6 +219,13 @@ def _background_lambdas(omega: Fraction, closure: str) -> tuple[list[Any], Any, 
         h = sp.Rational(a_s) * x_proper ** int(n_s) / r ** int(n_s)
         a_r, b = h, h
         p_x, q_x = 4 * (1 + h) / r**5, -4 * (1 - h) / r**5
+    elif closure.startswith("stiff:"):
+        # Barotropic radial and tangential response plus a non-barotropic radial stiffness C/r^5 in the displacement.
+        a_r, b = om, om
+        p_x = sp.Rational(closure.split(":")[1]) / r**5
+    elif closure.startswith("beta:"):
+        # Barotropic radial response with a constant tangential response beta_t.
+        b = sp.Rational(closure.split(":")[1])
     else:
         raise RuntimeError(f"unknown closure {closure}")
 
@@ -318,6 +325,7 @@ def _control_item(item: tuple[int, float]) -> float:
 
 BRONNIKOV_CASES: tuple[tuple[str, int], ...] = (("1/2", 2), ("9/10", 4), ("1/4", 14))
 BRONNIKOV_MUTANT_WELL = 16.0
+CLOSURE_PROBES: tuple[tuple[str, str], ...] = (("3", "stiff:4"), ("3", "beta:100"))
 
 
 def _bronnikov_eq9(a: float, n: int, mutant_well: float = 0.0) -> tuple[list[Any], Any]:
@@ -354,6 +362,7 @@ def _bronnikov_item(item: tuple[str, int, float], grid: tuple[int, int] = GRID_N
         hi = _spectrum(fs, wt, grid[1], GRID_SCALES[0], parity)
         out[name] = [[g.real, g.imag] for g in _growing(_converged(hi, lo))[:3]]
         out[name + "_max_re_s2"] = float(np.max(hi.real))
+        out[name + "_overstable_candidates"] = _overstable(_converged(hi, lo))
     out["growing"] = bool(out["even"] or out["odd"])
     return out
 
@@ -408,6 +417,7 @@ def build_result() -> dict[str, Any]:
     bronnikov = ordered_map(
         _bronnikov_item, [(a, n, 0.0) for a, n in BRONNIKOV_CASES] + [("1/2", 2, BRONNIKOV_MUTANT_WELL)]
     )
+    probe = ordered_map(_search_item, list(CLOSURE_PROBES))
     tau_ctrl = 1.0 / float(np.sqrt(control[1]))
     return {
         "script": "scripts/cataldo_wormhole_stability.py",
@@ -438,6 +448,10 @@ def build_result() -> dict[str, Any]:
             "mutant": "U lowered by 16 x^2/(1 + x^2)^3, zero at the throat, must open a converged interior mode",
         },
         "search": search,
+        "closure_probe": {
+            "question": "does a response that keeps the background remove the omega = 3 mode",
+            "rows": probe,
+        },
         "claim_bound": "a bounded search over even modes on two grids and two map scales; no growing mode is no proof",
     }
 
@@ -459,6 +473,13 @@ def validate(result: dict[str, Any]) -> None:
     bron = result["control_bronnikov_2013"]["cases"]
     require(all(not c["growing"] for c in bron if c["mutant_well"] == 0.0), f"Bronnikov stable verdict lost: {bron}")
     require(any(c["growing"] for c in bron if c["mutant_well"] > 0.0), f"Bronnikov mutant found no mode: {bron}")
+    require(
+        not any(c["even_overstable_candidates"] or c["odd_overstable_candidates"] for c in bron),
+        f"overstable pair in the Bronnikov control: {bron}",
+    )
+    probe = {r["closure"]: r for r in result["closure_probe"]["rows"]}
+    require(probe["stiff:4"]["verdict"].startswith("none found"), f"radial stiffness kept the mode: {probe}")
+    require(probe["beta:100"].get("growing_s2", 0.0) > 9 / 16, f"tangential response removed the mode: {probe}")
     for key in (("3", "slope"), ("3", "isotropic")):
         require("growing_s2" in rows[key], f"omega = 3 lost its growing mode: {rows[key]}")
     for row in result["search"]:

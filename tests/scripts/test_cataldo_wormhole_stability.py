@@ -82,3 +82,12 @@ def test_weakened_ghost_potential_moves_growth_time() -> None:
     top = float(np.max(cws._spectrum(fs, lambda v: np.ones_like(v), 300, 2.0).real))
     if abs(1.0 / np.sqrt(top) - cws.GGS_TABLE_I_TAU_OVER_R_GAMMA0) <= 0.1:
         raise AssertionError(f"weakened-W mutant passed: {top}")
+
+
+def test_radial_stiffness_removes_and_tangential_response_keeps_omega_3_mode() -> None:
+    stiff = cws._search_item(("3", "stiff:4"), SMALL_GRID)
+    if not stiff["verdict"].startswith("none found"):
+        raise AssertionError(f"radial stiffness 4/r^5 kept the omega = 3 mode: {stiff}")
+    soft = cws._search_item(("3", "beta:100"), SMALL_GRID)
+    if soft.get("growing_s2", 0.0) <= 9 / 16:
+        raise AssertionError(f"tangential response beta_t = 100 removed the omega = 3 mode: {soft}")

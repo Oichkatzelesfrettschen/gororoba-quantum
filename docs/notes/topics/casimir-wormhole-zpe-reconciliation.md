@@ -236,9 +236,9 @@ reports a bounded search.
 - Control 2, stable: Bronnikov, Lipatova, Novikov and Shatskiy, *Grav. Cosmol.* 19, 269 (2013), arXiv:1312.6929v1,
   eqs. (8)-(12), put phantom dust and a source-free radial field on the same Ellis metric and prove that no spherical
   mode grows for h = a x^n/r^n, 0 < a < 1, n even from 2 to 14. The same solver returns no growing mode in either
-  parity for (a, n) = (1/2, 2), (9/10, 4), (1/4, 14), and finds the one converged mode (s^2 = 0.685) that a well
-  16 x^2/r^6 opens; it vanishes at the throat, where h = 0 and a well there opens only an edge band (s^2 to 5 as
-  1/N). The comoving reduction, fed the same matter as a Lagrangian response, also finds no growing mode.
+  parity for (a, n) = (1/2, 2), (9/10, 4), (1/4, 14). A well 16 x^2/r^6, zero at the throat, opens one converged
+  mode in each parity, degenerate at s^2 = 0.685309 to six digits; a well at the throat, where h = 0, opens only an
+  edge band (s^2 to 5 as 1/N). Hypothesis: h(0) = 0 makes the throat a barrier that decouples the two sides. The comoving reduction, fed the same matter as a Lagrangian response, also finds no growing mode.
 - Shinkai and Hayward, *Phys. Rev. D* 66, 044005 (2002), arXiv:gr-qc/0205041, evolve the same ghost-scalar wormhole
   nonlinearly: a positive-energy pulse collapses it to a black hole and a negative-energy pulse inflates it.
 
@@ -263,21 +263,24 @@ Findings, each with its falsifier:
 2. One metric, three matter models, three dynamics: on the Ellis geometry the ghost scalar grows in 0.846 r0/c, the
    isotropic closure in 0.981 r0/c, and the Bronnikov dust-plus-field model shows no growing mode. A matching static
    geometry does not fix the dynamics.
-3. The Casimir-like branch, omega = 3, carries one growing even mode under both closures: 0.671 r0/c (slope) and
-   1.073 r0/c (isotropic). At r0 = 1e8 m that is 0.22 s and 0.36 s, against a 6.1-day transit: about 2e6 e-folds
-   under either declared response. Falsifier: a response closure that leaves the background unchanged and removes
-   the mode on both grids and both map scales.
+3. The Casimir-like branch, omega = 3, carries one growing even mode under both barotropic closures: 0.671 r0/c
+   (slope) and 1.073 r0/c (isotropic). At r0 = 1e8 m that is 0.22 s and 0.36 s, against a 6.1-day transit: about
+   2e6 e-folds. The mode belongs to the barotropic response, not to the geometry: a radial stiffness Dp_r =
+   3 Drho + (4/r^5) X in the displacement X keeps the background and removes it on both grid pairs (closure
+   probe stiff:4 of the script), and the Bronnikov field supplies exactly that stiffness at its throat,
+   p_x = 4(1 + h)/r^5 with h(0) = 0. The verdict therefore needs a derived response, not a declared one.
 4. The radial signal speed squared equals omega exactly in proper units (3, 1 and -1.5 at every sample). A
    barotropic reading of p_r = 3 rho therefore propagates radial signals at sqrt(3) c, and the phantom branch
    omega = -3/2 is ill-posed: its largest growth rate scales as the square of the grid resolution (ratio 4.01 for a
    doubled grid). The Casimir stress of parallel plates, p_z = 3 rho, describes a static vacuum stress, not a
    dynamical equation of state.
-5. Conjecture, hypothesis (red-team round of 2026-12-03, computed by the reviewer and not yet rerun here): the radial
-   response alpha = dp_r/drho fixes the principal symbol, and alpha with the non-barotropic stiffness p_x fixes the
-   throat potential, so no tangential response beta_t removes the omega = 3 mode while p_x = 0. Falsifier: a beta_t(r)
-   with alpha = 3, p_x = 0 whose top growing s^2 falls below 9/16 on both grids. The model-independent step tests it.
+5. Conjecture, hypothesis (from the red-team round of 2026-12-03): the radial response alpha = dp_r/drho fixes the
+   principal symbol, and alpha with the stiffness p_x fixes the throat potential, so no tangential response beta_t
+   removes the omega = 3 mode while p_x = 0. Constant beta_t = -10, 0, 10 and 100 leave a growing mode whose s^2
+   falls toward 0.575, above 9/16 (closure probe beta:100). Falsifier: a beta_t(r) with alpha = 3, p_x = 0 whose
+   top growing s^2 falls below 9/16 on both grids. The model-independent step tests it.
 
-Bound: two declared closures, even modes, two grids and two map scales. A bounded search that finds no growing mode is
+Bound: two declared closures and two probes, even modes, two grids and two map scales. A bounded search that finds no growing mode is
 not a stability proof; a model-independent statement remains open.
 
 ## Cross-references
