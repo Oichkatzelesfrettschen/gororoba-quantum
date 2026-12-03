@@ -3,12 +3,12 @@
 This note records an offline, zero-QPU-spend recount of the A_5 exceptional-fiber ledger and a full-2026
 cross-provider provenance join across every retained hardware, simulator, and compute-kernel directory in
 `results/` regardless of run date. Every count below is recomputed programmatically by
-[scripts/a5_qpu_granular_audit.py](../../../scripts/a5_qpu_granular_audit.py) (`schema: a5-qpu-granular-audit-v3`)
+[scripts/a5_qpu_granular_audit.py](../../../scripts/a5_qpu_granular_audit.py) (`schema: a5-qpu-granular-audit-v4`)
 and guarded by [tests/scripts/test_a5_qpu_granular_audit.py](../../../tests/scripts/test_a5_qpu_granular_audit.py).
 
 Tags: [E] computed from pinned files; [P] recorded in an existing repository evidence file; [I] repository deduction.
 
-## Pinned inputs (`HEAD fd9ad9a3d3e90140f793a55c905fffcaf72b8f1d`)
+## Pinned inputs (`HEAD 502622cf4b6110dfe3d96d26be9e244377e63140` / `origin/main` `fd9ad9a3d3e90140f793a55c905fffcaf72b8f1d`)
 
 | Input artifact | SHA-256 | Role |
 |---|---|---|
@@ -31,28 +31,34 @@ Tags: [E] computed from pinned files; [P] recorded in an existing repository evi
 - **Incidence completion (33 incidences)**:
   - `cone`: 33 done.
   - `identification`: 8 partial, 25 n/a.
-  - `real_arcs`: 27 done, 6 open (`E8-bar -> VB`, `Iso -> N+-`, `E8-bar -> N+-`, `W8 -> N+`).
+  - `real_arcs`: 27 done, 6 open (`E8-bar -> VB`, `Iso -> N-`, `Iso -> N+`, `W8 -> N+`, `E8-bar -> N+`, `E8-bar -> N-`).
   - `boundary`: 22 done, 10 partial, 1 open (`E8-bar -> V`).
   - `formal`: 0 done, 33 open.
 
-## All-2026 five-provider provenance join (`v3`, output-hash-only) [E]
+## All-2026 five-provider provenance join (`v4`, non-empty output-hash-only) [E]
 
 `results/live/` holds IBM Heron r2 runs exclusively; Quandela (`results/quandela/`), Quantum Inspire
 (`results/quantum_inspire/`), IQM (`results/iqm/`), and Kaggle compute kernels (`results/kaggle/`) live in sibling
-trees (`results/open_quantum/` holds two unsubmitted proposals and `results/ripple/` holds preparation records).
+trees (`results/open_quantum/`, `results/ripple/`, `results/hw_estimate/`, `results/hypercomplex/`,
+`results/local_compute/`, and `results/local-simulation/` hold proposals, preparation records, or local non-provider
+outputs with zero provider `submission.json` files).
 
 **Join contract and scope boundary**: Scanning all five trees across all 2026 dates (`2026-10` and `2026-11`) joins
-every job against `docs/state/research_state.json`, `ledger.tsv`, and 3,682 scientific evidence JSON files under
-`docs/evidence/` (excluding the Quantum Inspire account usage dump `docs/evidence/quantum_inspire/usage.json`, which
-records account usage rather than claim evidence) using:
+every job against `docs/state/research_state.json`, `ledger.tsv`, and **3,668** non-empty scientific evidence JSON
+files under `docs/evidence/` (filtering `Path.is_file()` to skip 3 `.json` directories, tallying 10 empty 0-byte
+`.json` files separately, and excluding two non-scientific account/inventory dumps:
+`docs/evidence/quantum_inspire/usage.json` and `docs/evidence/provider-counter-audit/simulator_counter_census.json`)
+using:
 
-1. **Provider-scoped `(provider, job_id)` pairs** (rejecting cross-provider ID collisions),
-2. **Exact POSIX path-component containment** via `PurePosixPath.parts` (rejecting raw string prefix matches such as
-   `run-12` against `run-123/results.json`), and
-3. **Exact SHA-256 output artifact hashes** (`results.json`, `collect.json`, `result_sha256`, `raw_sha256`, and
-   `raw/<job_id>/index.json` output digests — explicitly excluding reusable input circuit/case digests such as
-   `cases_sha256`, `body_sha256`, `wire_sha256`, `run_py_sha256`, and input `.cq` hashes, which otherwise falsely link
-   unclaimed runs that reuse an earlier circuit).
+1. **Provider-scoped `(provider, job_id)` pairs** (rejecting cross-provider ID collisions, boolean IDs, and
+   coincidental bare integers in ledger prose),
+2. **Normalized exact POSIX path-component containment** via `PurePosixPath.parts` (rejecting `..` traversal and raw
+   string prefix matches such as `run-12` against `run-123/results.json`), and
+3. **Exact SHA-256 non-empty output artifact hashes** (`results.json`, `collect.json`, `preserved.json`,
+   `result_sha256`, `raw_sha256`, and `raw/<job_id>/{index,job_metrics,result_metadata,pub_*}.json` — explicitly
+   excluding `SHA256("")`, boilerplate Kaggle worker logs `stderr.txt`/`stdout.txt`/`pip.txt`/`exit.json`/
+   `environment.json`, IBM compiled input circuits `isa.qpy`/`submitted-isa.qpy`, and reusable input digests
+   `cases_sha256`, `body_sha256`, `wire_sha256`, `run_py_sha256`, and input `.cq` hashes).
 
 Provenance linkage is a **provenance result**, not proof that every linked run has completed scientific analysis or
 supports an established claim.
@@ -61,30 +67,38 @@ supports an established claim.
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `ibm` (`results/live/`) | 101 | 77 | 24 | 97 | 1 | 0 | 3 |
 | `iqm` (`results/iqm/`) | 71 | 49 | 22 | 48 | 17 | 6 | 0 |
-| `kaggle` (`results/kaggle/`) | 105 | 102 | 3 | 0 | 105 | 0 | 0 |
+| `kaggle` (`results/kaggle/`) | 105 | 102 | 3 | 0 | 15 | 0 | 90 |
 | `quandela` (`results/quandela/`) | 182 | 158 | 24 | 156 | 18 | 8 | 0 |
 | `quantum_inspire` (`results/quantum_inspire/`) | 962 | 450 | 512 | 432 | 431 | 99 | 0 |
-| **Total** | **1,421** | **836** | **585** | **733** | **572** | **113** | **3** |
+| **Total** | **1,421** | **836** | **585** | **733** | **482** | **113** | **93** |
 
-Key findings from the tightened `v3` join:
+Key findings from the tightened `v4` join:
 
-1. **Zero unlinked completed jobs within the audited five-provider join.** [E] All three `unlinked_retained` entries
-   are `CANCELLED` IBM `ibm_kingston` jobs from `2026-10-29` (`dbhagjht9uhs73c9rvp0`, `dbhagkpt9uhs73c9rvs0`,
-   `dbhaglote5oc738jqdj0`) with empty `run_dir` and zero retained raw files; the single IBM `joined_evidence_or_claim`
-   entry (`dbhkprlep8hs73amc680`) is also `CANCELLED`. Every completed IBM run (`97 / 97`) across both accounts
-   (18,101,900 submitted pub shots combined) sits in `joined_claim_and_key`.
-2. **Exact reconciliation with `scripts/research_state.py --check` (`60` unclaimed acquisitions = `49`
+1. **Zero unlinked completed QPU jobs across all four QPU providers (`1,316` IBM + IQM + Quandela + Quantum Inspire
+   jobs).** [E] All three non-Kaggle `unlinked_retained` entries are `CANCELLED` IBM `ibm_kingston` jobs from
+   `2026-10-29` (`dbhagjht9uhs73c9rvp0`, `dbhagkpt9uhs73c9rvs0`, `dbhaglote5oc738jqdj0`) with empty `run_dir` and zero
+   retained raw files; the single IBM `joined_evidence_or_claim` entry (`dbhkprlep8hs73amc680`) is also `CANCELLED`.
+   Every completed IBM run (`97 / 97`) across both accounts (18,101,900 submitted pub shots combined) sits in
+   `joined_claim_and_key`.
+2. **Kaggle compute/simulation kernels (`105` jobs): `15` linked to scientific evidence, `90` unlinked once empty-file
+   hashes and the simulator counter census are excluded.** [E] Removing `SHA256("")` on 0-byte `output/stderr.txt`/
+   `stdout.txt`/`pip.txt` logs and excluding the inventory dump
+   `docs/evidence/provider-counter-audit/simulator_counter_census.json` (which tracks simulator inventory rather than
+   claim-linked scientific evidence) surfaces **90** `unlinked_retained` Kaggle runs (`81` completed: `69 COMPLETE` +
+   `12 KernelWorkerStatus.COMPLETE`; `6` errored: `4 ERROR` + `2 KernelWorkerStatus.ERROR`; `3` `submitted`).
+3. **Exact reconciliation with `scripts/research_state.py --check` (`60` unclaimed acquisitions = `49`
    `acquisition_indexed_only` + `11` unclaimed Quandela acquisitions with output/path evidence).** [E]
    - `scripts/research_state.py --check` reports **60** unclaimed acquisitions (`ibm: 0`, `iqm: 6`, `quandela: 19`,
      `quantum_inspire: 35`).
-   - Under `v3` (after removing reused input circuit/case hashes and `usage.json`), **49** of those 60 acquisitions
-     (`113` jobs: `66` hardware, `47` mock/simulator/emulator) are `acquisition_indexed_only`, while the remaining
-     **11** unclaimed Quandela acquisitions (`3` `belenos_offcone_mechanisms`, `4` `ascella_associator`, `2`
-     `ascella_cz_tomography_reference`, `1` `ascella_two_photon_character_canceled`, `1`
-     `sim_ascella_signed_coherence`) carry output-hash or exact-path evidence in `docs/evidence/` without a claim yet.
-   - **Census closure status**: The earlier 14-row IQM+Quandela census and the newly unmasked Quantum Inspire
-     acquisitions remain **open** until `research_state.json` claim links or explicit retirements close them; no new
-     QPU shots are required.
+   - Under `v4` (after removing reused input circuit/case hashes, `usage.json`, and `simulator_counter_census.json`),
+     **49** of those 60 acquisitions (`113` jobs: `66` hardware, `47` mock/simulator/emulator) are
+     `acquisition_indexed_only`, while the remaining **11** unclaimed Quandela acquisitions (`3`
+     `belenos_offcone_mechanisms`, `4` `ascella_associator`, `2` `ascella_cz_tomography_reference`, `1`
+     `ascella_two_photon_character_canceled`, `1` `sim_ascella_signed_coherence`) carry output-hash or exact-path
+     evidence in `docs/evidence/` without a claim yet.
+   - **Census closure status**: The earlier 14-row IQM+Quandela census, the unmasked Quantum Inspire acquisitions, and
+     the 90 unlinked Kaggle compute/simulation kernels remain **open** until claim links or explicit retirements close
+     them; no new QPU shots are required.
 
 ### Row-by-row census reconciliation (`49` `acquisition_indexed_only` acquisitions, `113` jobs) [E]
 
@@ -148,8 +162,9 @@ separates the competing mechanisms:
 
 The timing gate in `scripts/a5_qpu_granular_audit.py` strictly separates **acquisition metadata** (such as
 `runtime_ms`, durations, or file-level timestamps) from **validated per-shot timing** (a per-shot timestamp series
-with at least two valid non-null timestamps spanning strictly positive time) or **independently established cadence**
-(a finite positive cadence value accompanied by explicit clock/calibration provenance).
+with at least two valid non-null non-negative or timezone-qualified ISO timestamps that are monotonic non-decreasing
+with strictly positive total span, aligned to a shot list of length `>= 2`) or **independently established cadence**
+(a finite positive cadence value on `>= 2` shots accompanied by non-placeholder clock/calibration provenance).
 
 Direct inspection of all **950** raw shot JSON files under `results/quantum_inspire/runs/` (counting **23,899,792**
 individual shots) finds:
