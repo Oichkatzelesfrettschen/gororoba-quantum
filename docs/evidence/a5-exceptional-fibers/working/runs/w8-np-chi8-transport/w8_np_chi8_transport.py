@@ -347,8 +347,10 @@ def transported(name: str, slice_record: dict[str, Any]) -> list[str]:
     arc = [sp.sympify(x.replace("^", "**"), locals={"r": r}) for x in ARCS[name]]
     out = []
     for row in slice_record["matrix"]:
-        total = sum((_gaussian_value(entry) * arc[c] for c, entry in enumerate(row)), sp.Integer(0))
-        out.append(str(sp.expand(total)).replace("**", "^").replace("I", "i").replace("r", "t"))
+        total = sp.expand(sum((_gaussian_value(entry) * arc[c] for c, entry in enumerate(row)), sp.Integer(0)))
+        # Each term as (coefficient)*t^k: Singular reads t^2/4 as t^(2/4).
+        terms = [f"({_gaussian_text(c)})*t^{k}" for (k,), c in sp.Poly(total, r).terms()] if total != 0 else []
+        out.append("+".join(terms) if terms else "0")
     return out
 
 
