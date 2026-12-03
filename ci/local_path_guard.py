@@ -25,9 +25,7 @@ PLACEHOLDERS = frozenset(
     {"user", "users", "username", "runner", "jovyan", "ubuntu", "you", "me", "name", "vscode", "codespace", "root"}
     | {"admin", "ec2-user", "opc", "example", "someone", "your-user", "YOUR_USER", "USER", "USERNAME", "<user>", "NAME"}
 )
-PATTERN = re.compile(
-    r"(?<![A-Za-z0-9_.-])(?:/home/([A-Za-z_<][A-Za-z0-9_>-]*)/|/Users/([A-Za-z0-9._<>-]+)/|/tmp/claude-[0-9]+)"
-)
+PATTERN = re.compile(r"/home/([A-Za-z_<][A-Za-z0-9_>-]*)/|/Users/([A-Za-z0-9._<>-]+)/|/tmp/claude-[0-9]+")
 GREP = r"/home/[A-Za-z_<][A-Za-z0-9_>-]*/|/Users/[A-Za-z0-9._<>-]+/|/tmp/claude-[0-9]+"  # coarse git grep pass
 SUFFIXES = ("*.md", "*.py", "*.sh", "*.yml", "*.yaml", "*.toml", "*.tsv")
 

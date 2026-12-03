@@ -521,16 +521,11 @@ vendor alone.
 
 ## Pre-commit hooks
 
-`.pre-commit-config.yaml` holds local hooks that stop a commit before CI would:
-- `ci/local_path_guard.py` flags a personal home-directory path or the Claude scratch root in the staged files, while placeholder names pass;
-- ruff check and ruff format --check run at the pinned version through `ci/pinned_tool.py`;
-- trufflehog scans the staged files for credentials.
-
-trufflehog finds credentials and never paths, which is why the path guard exists. Install the hooks once per clone with
-`pre-commit install`. The hook lives in `.git/hooks`, so every worktree of the clone shares it. In CI, the unmarked
-test `tests/ci/test_local_path_guard.py` runs the same guard over the tracked source text (`--tracked`, about 0.2 s),
-so a clone without the hooks still meets the check at the pull request. `--staged` scans only the lines a commit
-adds, for repositories whose older files keep such paths.
+`.pre-commit-config.yaml` lists the hooks. Install them once per clone with `pre-commit install --allow-missing-config`:
+the hook lives in `.git/hooks` and every worktree shares it, including a branch cut before the config existed.
+trufflehog finds credentials and never paths, so `ci/local_path_guard.py` carries the rule that personal home-directory
+paths and the Claude scratch root stay out of commits. The unmarked test `tests/ci/test_local_path_guard.py` runs the
+same guard over the tracked source text, so a clone without the hooks meets it at the pull request.
 
 ## Code style tools
 

@@ -1,5 +1,6 @@
 # Pre-commit hooks (`pre-commit install` once per clone; the hooks live in .git/hooks, shared by every worktree).
-# They mirror checks CI runs, so a failing commit stops locally instead of a follow-up commit.
+# They mirror checks CI runs, so a failing commit stops locally instead of a follow-up commit. The ruff hooks cover the
+# directories the lint lane covers whole; files elsewhere stay with the lint lane's own list (ci/pr_checks.sh).
 repos:
   - repo: local
     hooks:
@@ -13,11 +14,13 @@ repos:
         entry: python3 ci/pinned_tool.py ruff check --force-exclude
         language: system
         types: [python]
+        files: ^(ci|tests|gororoba_quantum|scripts|kaggle_kernel)/
       - id: ruff-format
         name: ruff format --check at the pinned version
         entry: python3 ci/pinned_tool.py ruff format --check --force-exclude
         language: system
         types: [python]
+        files: ^(ci|tests|gororoba_quantum|scripts|kaggle_kernel)/
       - id: trufflehog
         name: trufflehog over the staged files
         entry: trufflehog filesystem --no-update --fail --results=verified,unverified
