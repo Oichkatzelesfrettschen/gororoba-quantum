@@ -44,7 +44,7 @@ Reproduce with `"$PYTHON" docs/evidence/a5-exceptional-fibers/ledger.py --summar
 | 3, characteristic 0 | all 33 incidences have a fiber cone over Q(i) on a retained slice: the 22 incidences of nullity 8 to 12 and 12 to 16 (A5-402, A5-405, A5-408), opposite-sign X (A5-270), same-sign X (A5-305), Iso, W8 and E8-bar into N+- on the weight slice (A5-446, A5-448, A5-457 with A5-474 and A5-475), and E8-bar -> VB (A5-597) | as listed; the header and weight slices are joined over Q(i) by the induced map for E8-bar (A5-598), same-sign X (A5-644), W8 (A5-724) and Iso (A5-727) | the boost direction of the V and VB orbits |
 | 4, real limit sets | proved on the retained slice germ at 27 of 33 incidences: 14 of nullity 8 to 12 (A5-411), 8 of nullity 12 to 16 (A5-412), the four X incidences into N+- (A5-417), W8 -> N- (A5-741, 2026-12-02); G_2(C) x C^* equivariance moves the basepoint on B9, V^a+-, N+ and N- (A5-415) | as listed | E8-bar -> VB; Iso and E8-bar into N+- and W8 -> N+ (A5-418, survives); the boost direction on V and VB (A5-419, survives); A5-250 stays open for these |
 | Kernel bundles and gluing | nullity-8 ordinary classes computed (A5-396, survives); composed limits lie in linear sections (A5-420) | as listed | nullity-4 classification (A5-389, open); the flat-family clause of A5-420; the global attaching maps |
-| Machine-checked | the algebra (signs, nullity doubling, two-term nullity, the G_2 derivation span) and the eight W8 arc-matrix ranks (gororoba-math `rocq/quantum/A5W8ArcMatrixRanks.v`) | A5-453, A5-500, A5-448 | no fiber-cone, Rees or Hilbert-function statement is formalized |
+| Machine-checked | the algebra (signs, nullity doubling, two-term nullity, the G_2 derivation span), the eight W8 arc-matrix ranks (gororoba-math `rocq/quantum/A5W8ArcMatrixRanks.v`) and the six-block Schur-Pfaffian identity over every commutative ring (formal target 2) | A5-453, A5-500, A5-448, A5-593 in general | no fiber-cone, Rees or Hilbert-function statement is formalized |
 
 ## Completion by claim (2026-11-30)
 
@@ -298,13 +298,23 @@ certificates that the kernel checks.
 | Order | Target | System | Certifies |
 |---|---|---|---|
 | 1 | the conjugation map Phi as a ring automorphism of Z[i][s1..s9] with its three matrix identities, and det B in closed form | Rocq | A5-591, A5-592 |
-| 2 | the Pfaffian identity Pf_4(det(B) D + X^T adj(B) X) = Pf(B)^3 Pf_10(T) for a skew matrix with a 6 x 6 block B, over a commutative ring | Lean | A5-593 in general |
+| 2 | the Pfaffian identity Pf_4(det(B) D + X^T adj(B) X) = Pf(B)^3 Pf_10(T) for an alternating matrix (skew, with zero diagonal) with a 6 x 6 block B, over a commutative ring | Lean | A5-593 in general; proved, see below |
 | 3 | the left-inverse rank certificate extended from Z[i] to its fraction field (the W8 arc ranks); for E8-bar and Iso no arc matrices enter: A5-457 and A5-475 rest on the rank of the Jacobian matrix of an initial-form map V at a rational point (a nonzero maximal minor with its inverse), the vanishing of each prime's generators on V, and the order inequalities of the weight vector | Rocq | the prose step of `A5W8ArcMatrixRanks.v` (A5-448); A5-457, A5-475 |
 | 4 | a checker of sparse polynomial cofactor identities q(G) = sum a_k J_k + sum b_ij s_i P_j | Rocq | K inside L (A5-474) from exported cofactors |
 | 5 | a checker that a linear substitution carries one finite set of quadrics into the span of another, with the inverse | Rocq | A5-583 from `bridge-CELL.json` |
 | 6 | the splitting ker C_z = C z + ker A(z, conj z) | Lean | the mechanism of A5-411 and A5-412 |
 | 7 | the lemma that K inside L inside rad K, a rank-one torsion-free nilradical module and a separating order function give L = K | Lean | A5-457 without a primary decomposition by machine |
 | 8 | fiber cone, Rees special fiber, Hilbert series and multiplicity | Lean | the statement layer of every row above |
+
+Target 2 is proved in gororoba-math: `Matrix.schur_pfaffian_six_universal` in
+`lean/GororobaMath/LinearAlgebra/PfaffianBlockSpecialization.lean` (sha256
+f013a58bd3d5054cadaa9145ce505c14c3f9f1be84325351fa673a166fd3f469), merge commit 4d20c2bce of gororoba-math pull
+request 169, with the comparator configuration `lean/Challenge/SchurPfaffianSix.json`, whose three Pfaffian definitions
+are definition holes; `ci/compare_pfaffian.sh` compares that definition with Rocq `pf` on integer cases, on demand.
+The theorem holds over every commutative ring with no condition on 2 or on Pf(B). It does not certify the Iso -> N- induced map: the A5-593 instance (a Rocq certificate of the two
+E8-bar Rees matrices with its instance bridge), the cofactor-certificate replay with its Pfaffian-adjugate numerator
+Pf(B) D + X^T A X, and the G_2(C) x C^* local-product step stay separate checks. The iso-lift-column-certificate
+README keeps its citation of `PfaffianBlock.lean` at gororoba-math commit 4aad864be as provenance.
 
 ## Weakest links
 
