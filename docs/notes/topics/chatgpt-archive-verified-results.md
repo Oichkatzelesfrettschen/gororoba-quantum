@@ -127,3 +127,7 @@ element is (1 + phi) x = phi^2 x, a scalar rescaling. The de Marrais names agree
   the `cd_core` convention.
 
 Every paper cited above as read has a reading copy in the owner's documents repositories.
+
+For the public primary-source reconciliation of Casimir-like wormholes ([2611.20168.md](../papers/2611.20168.md)),
+physical Casimir stress, and vacuum-energy bounds, see
+[casimir-wormhole-zpe-reconciliation.md](casimir-wormhole-zpe-reconciliation.md).
