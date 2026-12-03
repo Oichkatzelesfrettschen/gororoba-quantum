@@ -181,3 +181,9 @@ and a calibrated experiment that distinguishes gravitational propagation
 from electrodynamics and instrument response. The counterexample settles
 the scalar-matching inference; it does not settle whether every conceivable
 warp geometry is physically realizable.
+
+For the separate spherically symmetric Casimir-like wormhole family (Cataldo,
+[arXiv:2611.20168v1](../papers/2611.20168.md)), its `3.70e85` amplitude gap
+above Garattini's physical Casimir throat, and conditional Ford-Roman
+quantum-inequality bounds, see
+[casimir-wormhole-zpe-reconciliation.md](casimir-wormhole-zpe-reconciliation.md).
