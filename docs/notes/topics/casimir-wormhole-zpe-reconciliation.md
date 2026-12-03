@@ -289,3 +289,13 @@ not a stability proof; a model-independent statement remains open.
   Morris-Thorne Einstein and Bianchi equations, strict exterior trace positivity for `omega = 3` and non-vanishing
   across all traversable `omega`, and both the coordinate-volume and `pi / sqrt(3)` proper-volume null-energy
   integrals without supplying a physical matter source)
+- Lean 4 successor for general omega: `gororoba-math:lean/GororobaMath/Relativity/CataldoWormholeMass.lean` (commit
+  `3a27951af`, SHA-256 `40bc3e480599270a2caf6f8afb55118c2f1f7bfbdfb702753e8fdf7dc7797d82`). N2:
+  `shapeOmega_tendsto`, `twoGM_div_c2_eq_limit` and the three sign theorems; N3: `coordNullEnergyIntegral_one_side_omega`;
+  N3a: `coordNullEnergy_eq_signed_mass`, `abs_coordNullEnergy_eq`, `coordNullEnergy_regimeIII_signs`; N3b:
+  `admMassOmega_one`, `coordNullEnergyOmega_one`; N4: `shapeOmega_eq_zero_iff`, `regimeIII_zero_beyond_throat`; N5:
+  `garattiniLambda_eq_one_iff`; N6: `radialTidal_throat`, `throatBound_iff`, `gammaSq_from_infinity`,
+  `gammaSq_lt_one_of_regimeIII`; N7: `transit_fourth_power`, `transit_fourth_power_omega`. The axioms are
+  `propext`, `Classical.choice` and `Quot.sound`; `leanchecker` replays the module.
+- Cone deficit (N10): `gororoba-math:lean/GororobaMath/Relativity/ConeDeficit.lean` (commit `3a27951af`, SHA-256
+  `de62c4d60ad883e6c52a5268c864e48cdb218169b7df92fd61e15f700d747a9a`): `wedge_deficit_fraction`, `wenZee_half_spin`.
