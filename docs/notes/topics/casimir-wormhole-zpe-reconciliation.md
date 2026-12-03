@@ -60,12 +60,12 @@ radial coordinate to `r >= r_0` and excludes `r = 0`:
 Integrating `rho + p_r` (Cataldo eqs. 42-43) with the **coordinate volume measure** `4 pi r^2 dr` yields:
 
 - **One exterior end** `[r_0, inf)` (Cataldo eqs. 65-70): `I_coord^(1-side) = -(2/3) (c^4 / G) r_0`, mass equivalent
-  `45,147 M_sun` at `r_0 = 10^8 m` (`24,831 M_sun` at `5.5e7 m`) [E].
+  `45,148 M_sun` at `r_0 = 10^8 m` (`24,831 M_sun` at `5.5e7 m`, using IAU 2015 `M_sun = (GM)_sun / G`) [E].
 - **Both exterior ends** `2 * [r_0, inf)`: `I_coord^(2-sides) = -(4/3) (c^4 / G) r_0`, mass equivalent
-  `90,293 M_sun` at `r_0 = 10^8 m` [E].
+  `90,296 M_sun` at `r_0 = 10^8 m` [E].
 - **Proper spatial volume measure** `4 pi r^2 / sqrt(1 - b(r)/r) dr`: strictly larger in magnitude by the exact
-  closed-form geometric factor `int_0^1 du / sqrt((1 - u)(1 + u/3)) = pi / sqrt(3) = 1.81380...`, giving
-  `163,774 M_sun` two-sided at `r_0 = 10^8 m` [E].
+  closed-form geometric factor `int_0^1 du / sqrt((1 - u)(1 + u/3)) = pi / sqrt(3) = 1.81380...` (machine-checked in
+  `gororoba-math` as `proper_to_coord_nullEnergy_ratio_w3`), giving `163,779 M_sun` two-sided at `r_0 = 10^8 m` [E].
 
 Both quantities are **null-energy integrals** (`int (rho + p_r) dV`), not proper-volume exotic mass `int rho dV_prop`.
 The shared `c^4 / G` factor is purely the inverse Einstein coupling `8 pi / kappa`; it establishes no connection to
@@ -84,9 +84,10 @@ Ford and Roman (`arXiv:gr-qc/9510071v1`, *Phys. Rev. D* 53, 5496, 1996 — disti
   `r_c = r_0` [E].
 - **Explicit conditions**: free massless minimally coupled real scalar field in 4D, arbitrary Hadamard state,
   Lorentzian sampling function of width `c tau_0 = f r_m` (`f = 0.01`, so `c tau_0 / r_c = 5.71e-3 << 1`, short-sampling
-  Minkowski approximation), evaluated for (a) an instantaneously unaccelerated static throat observer and (b) a
-  radially free-falling geodesic throat observer (`gamma = 4/3`, `v = (sqrt(7)/4) c`, boosted
-  `rho' / rho = 37/9`, `c tau_0` tightened by `1/gamma`).
+  Minkowski approximation, Ford-Roman eqs. 34-46, 53, 56-58, 93-95), evaluated for (a) a static throat geodesic
+  observer (`d phi / d ell = 0` at `r = r_0`) and (b) a radially free-falling geodesic throat observer (`gamma = 4/3`,
+  `v = (sqrt(7)/4) c`, boosted `rho' / rho = 37/9`, boosted curvature radius `r'_c = sqrt(27/32) r_0 = 0.919 r_0`,
+  `c tau_0` tightened conservatively by `1/gamma = 3/4`, giving exact boosted-to-static QI ratio `333/256`).
 - **Conditional outcome**: Under these exact assumptions, `|rho| / |QI_lower| = 5.70e76` (static) and `7.41e76`
   (free-fall), while the conditional static upper bound is `r_0 <= 2.59e4 l_P` [E]. For the Garattini Planck throat
   (`r_0 = 1.0166 l_P`), the same conditional static bound is satisfied (`f = 0.01`) [E].
@@ -101,21 +102,27 @@ explicitly separate mathematical existence from physical realizability:
 - **Status**: Valid exact static solution of classical Einstein equations on paper; neither an observed object nor
   an engineering blueprint.
 - **Visser plate-mass and bulk-tension obstructions**: Matching Cataldo's `r_0 = 10^8 m` throat density with real
-  parallel-plate Casimir vacuum energy requires separation `a_eq = (pi^3/30)^{1/4} sqrt(l_P r_0) = 4.05e-14 m`
-  (nuclear scale, violating Visser §12.3.2 Eq. 12.36 plate-mass bounds). The throat tension
-  `tau(r_0) = c^4 / (8 pi G r_0^2) = 4.82e26 J/m^3` exceeds bulk atomic matter limits (`~ 1.6e11 J/m^3`, Visser
-  §13.2 Eq. 13.62) by `3.0e15`, implicitly requiring non-interacting "shadow matter" (§13.2).
-- **Visser ANEC line integral**: Beside the coordinate-volume (`-(4/3)(c^4/G) r_0`) and proper-volume
-  (`-(4 pi / (3 sqrt(3))) (c^4/G) r_0`) two-sided null-energy integrals, Visser's 1D radial ANEC line integral
-  (§12.4.2 Eq. 12.66) evaluates for Cataldo `omega = 3` to `I_Gamma = -0.806133 / (2 pi G r_0)`.
+  parallel-plate Casimir vacuum energy requires separation `a_eq = (pi^3/30)^{1/4} sqrt(l_P r_0) = 4.054e-14 m`
+  (nuclear scale, violating Visser §12.3.2 Eq. 12.36 plate-mass bounds) [E]. The throat radial tension
+  `tau(r_0) = -p_r(r_0) = c^4 / (8 pi G r_0^2) = 4.815e26 J/m^3` exceeds bulk atomic matter limits (`~ 1.6e11 J/m^3`,
+  Visser §13.2 Eq. 13.62) by `3.01e15` [E], implicitly requiring non-interacting "shadow matter" (§13.2).
+- **Visser 1D radial null-geodesic ANEC integral**: Beside the coordinate-volume (`-(4/3)(c^4/G) r_0`) and
+  proper-volume (`-(4 pi / (3 sqrt(3))) (c^4/G) r_0`) two-sided null-energy integrals, Visser's 1D affine-parameterized
+  radial null-geodesic ANEC integral (§12.4.2 Eq. 12.66, `I_Gamma = int_{-inf}^{+inf} e^{-phi} (rho + p_r) d_ell`)
+  evaluates for Cataldo `omega = 3` in SI units to `I_Gamma = -2 c^4 / (9 sqrt(3) G r_0) = -1.553e35 J/m^2`
+  (exact dimensionless factor `4 pi / (9 sqrt(3)) = 0.806133...` in `-(4 pi / (9 sqrt(3))) * c^4 / (2 pi G r_0)`,
+  or `-0.806133 / (2 pi G r_0)` in `c = 1` units; verified against adaptive quadrature to float64 precision in
+  `visser_realizability_and_anec_w3`) [E].
 - **Stability (open and structurally ill-posed without an action)**: Visser (§15.1.2, §13.6) notes that specifying
   a static metric without a matter Lagrangian does not determine perturbation dynamics. As a comparison model,
-  Visser's Schwarzschild thin-shell proxy (§15.2.6) requires `beta_0^2 > 3/2 + sqrt(3) = 3.232 > 3` for linearized
-  stability `V''(a_0) > 0` on `2 M < a_0 < 3 M`, while Cataldo's throat sits at `r_0 = 3 G M_ADM` — the exact
-  degenerate radius `a_0 = 3 M` where the thin-shell `beta_0^2` coefficient vanishes and `V''(3 M) = -2 / (9 M^2) < 0`
-  unconditionally. That thin-shell instability at the same dimensionless radius does not establish instability of
-  Cataldo's smooth non-vacuum matter solution, which requires its own perturbation equations and a prescription for
-  how the source responds; full dynamical stability remains open.
+  Poisson and Visser (*Phys. Rev. D* 52, 7318, 1995, `arXiv:gr-qc/9506083`) show that a Schwarzschild thin-shell
+  wormhole with 2+1D shell equation-of-state slope `beta_0^2 = dp/dsigma` (distinct from Cataldo's bulk parameter
+  `omega = 3`) requires `beta_0^2 > 3/2 + sqrt(3) = 3.232 > 3` for linearized stability `V''(a_0) > 0` on
+  `2 M < a_0 < 3 M`, while Cataldo's throat sits at `r_0 = 3 G M_ADM / c^2` — the exact degenerate radius `a_0 = 3 M`
+  where the thin-shell `beta_0^2` coefficient vanishes and `V''(3 M) = -2 / (9 M^2) < 0` unconditionally [P][E]. That
+  thin-shell instability at the same dimensionless radius does not establish instability of Cataldo's smooth
+  non-vacuum matter solution, which requires its own perturbation equations and a prescription for how the source
+  responds; full dynamical stability remains open.
 - **Explicit non-parallel with `A_5` nullity strata**: Lorentzian light-cone nullity (`k^mu k_mu = 0` in signature
   `(-,+,+,+)`) is mathematically distinct from Euclidean operator kernel nullity (`dim ker L_x` on `R^32` in the
   `A_5` program); no functor or physical map connects wormhole throat topology to `D_{5,k}` strata.
@@ -130,6 +137,8 @@ explicitly separate mathematical existence from physical realizability:
 - Casimir-warp tensor audit: [casimir-warp-evidence.md](casimir-warp-evidence.md)
 - Pais Superforce & QET falsification: [pais-claims-falsification.md](pais-claims-falsification.md)
 - ChatGPT archive verified results: [chatgpt-archive-verified-results.md](chatgpt-archive-verified-results.md)
-- Lean 4 formalization: `gororoba-math:lean/GororobaMath/Relativity/CataldoWormhole.lean` (sibling branch
-  `cataldo-wormhole-lean`; certifies exact algebraic identities, strict exterior trace positivity, and the
-  coordinate-volume null-energy integral for Cataldo's specified metric without supplying a physical matter source)
+- Lean 4 formalization: `gororoba-math:lean/GororobaMath/Relativity/CataldoWormhole.lean` (commit `e364162ec`,
+  SHA-256 `18ae876806b6f25711c573a9aeccd937a894b020537d7e484d7dfb21dab6c4c9`; certifies `HasDerivAt` links,
+  Morris-Thorne Einstein and Bianchi equations, strict exterior trace positivity for `omega = 3` and non-vanishing
+  across all traversable `omega`, and both the coordinate-volume and `pi / sqrt(3)` proper-volume null-energy
+  integrals without supplying a physical matter source)
