@@ -236,8 +236,8 @@ def _gaussian_value(text: str) -> Any:
     import sympy as sp
 
     found = re.fullmatch(r"\((.*)\)\+\((.*)\)\*i", text)
-    _require(found is not None, f"unreadable Gaussian rational {text}")
-    assert found is not None
+    if found is None:
+        raise SystemExit(f"unreadable Gaussian rational {text}")
     return sp.Rational(found.group(1)) + sp.I * sp.Rational(found.group(2))
 
 
@@ -269,8 +269,8 @@ def c_entries(path: Path) -> dict[tuple[int, int], Any]:
     out: dict[tuple[int, int], Any] = {}
     for line in c_lines(path):
         found = C_ENTRY.match(line)
-        _require(found is not None, f"{path.name}: unreadable C line {line[:60]}")
-        assert found is not None
+        if found is None:
+            raise SystemExit(f"{path.name}: unreadable C line {line[:60]}")
         a, b = int(found.group(1)), int(found.group(2))
         _require(a < b and found.groups()[3:] == (str(b), str(a), str(a), str(b)), f"{path.name}: C[{a},{b}] mirror")
         out[(a - 1, b - 1)] = sp.sympify(found.group(3).replace("^", "**"), locals=names)
@@ -308,8 +308,8 @@ def chart_binding(signs: list[int], slice_record: dict[str, Any]) -> dict[str, i
 def germ_text(path: Path) -> str:
     line = path.read_text(encoding="utf-8").splitlines()[GERM_LINE - 1]
     found = re.fullmatch(r"ideal J=(.*); J=std\(J\);", line)
-    _require(found is not None, f"{path.name}: line {GERM_LINE} is not the germ ideal")
-    assert found is not None
+    if found is None:
+        raise SystemExit(f"{path.name}: line {GERM_LINE} is not the germ ideal")
     return found.group(1)
 
 
