@@ -365,6 +365,7 @@ differs from it only in the `cd_core.py` digest.
 | [jafferis-2022-traversable-wormhole.md](notes/papers/jafferis-2022-traversable-wormhole.md) | Jafferis et al. 2022 traversable wormhole dynamics on a quantum processor: abstract-level record of a closed article |
 | [2302.07897.md](notes/papers/2302.07897.md) | Kobrin, Schuster and Yao 2023 comment on the wormhole-dynamics experiment (hosted, CC BY 4.0) |
 | [2303.15423.md](notes/papers/2303.15423.md) | Jafferis et al. 2023 reply to the comment: counterfactual scenarios, size winding and random-Hamiltonian null (hosted, CC BY 4.0) |
+| [2611.20168.md](notes/papers/2611.20168.md) | Cataldo 2026 Casimir-like wormholes (`arXiv:2611.20168v1`): exact metric, exterior trace positivity, coordinate- vs proper-volume null-energy integrals, traversability and conditional Ford-Roman QI bounds |
 | [2507.17884.md](notes/papers/2507.17884.md) | CMS Collaboration 2025/2026 (`CMS-EXO-24-038`, `arXiv:2507.17884v2`, CC BY 4.0): broad-mediator four-jet reinterpretation of the Run 2 `138 fb^-1` sample |
 | [2610.31458.md](notes/papers/2610.31458.md) | Le Yaouanc and Richard 2026 (`arXiv:2610.31458v4`, CC BY 4.0): 5D Randall-Sundrum Kaluza-Klein interpretation of the Run 2 four-jet excesses |
 | [2310.16903.md](notes/papers/2310.16903.md) | Silvestri et al. 2024 -- fiber Sagnac interferometer with two-photon entanglement measures Earth's rotation (715 m^2; 2.8 and 5.5 mrad) |

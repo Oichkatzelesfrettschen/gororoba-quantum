@@ -334,3 +334,7 @@ README keeps its citation of `PfaffianBlock.lean` at gororoba-math commit 4aad86
   values of the boost for E8-bar -> VB and decides no general value.
 - **Ledger wording.** A5-005 to A5-009 read proved with primes `both`: they are modular statements, and the
   characteristic-0 forms are the rows of the table above.
+- **Offline QPU provenance audit.** [a5-qpu-granular-data-audit.md](a5-qpu-granular-data-audit.md) and
+  [scripts/a5_qpu_granular_audit.py](../../../scripts/a5_qpu_granular_audit.py) recount the pinned ledger and
+  incidences and join all five 2026 provider trees (`ibm`, `iqm`, `kaggle`, `quandela`, `quantum_inspire`) by
+  provider-scoped `(provider, job_id)`, exact POSIX path components, and SHA-256 artifact hashes.
