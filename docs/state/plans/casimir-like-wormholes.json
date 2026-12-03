@@ -128,6 +128,22 @@
             }
           ],
           "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
+        },
+        {
+          "result": "Slope closure simplified before substitution (identical coefficients, closure build 3.6 s to 1.1 s); self-test, pull-request lane (21 passed, slowest call 4.5 s) and audit lane pass.",
+          "observed_at": "2026-12-03T23:14:31+00:00",
+          "revision": "1a639cbe3d3b6890d2ee6dd36842806d108fb0a6",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_stability.py",
+              "sha256": "8e6ef9bac515c5a1e5173b7e58e984be5b5a6e95d48330da4c875e977a829ebd"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_stability.py",
+              "sha256": "e8bb02bd372dad09ff5fa6664db8c12a46103c3d0828562f317fbc53ab122f17"
+            }
+          ],
+          "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
         }
       ]
     },
