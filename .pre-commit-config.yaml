@@ -15,7 +15,7 @@ repos:
         language: system
         types: [python]
       - id: trufflehog
-        name: trufflehog over the staged files
-        entry: trufflehog filesystem --no-update --fail --results=verified,unverified
+        name: trufflehog over the staged files, less reviewed false positives
+        entry: python3 ci/precommit_trufflehog.py
         language: system
         types: [text]
