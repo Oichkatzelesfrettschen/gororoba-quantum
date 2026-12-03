@@ -28,6 +28,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
+import idle_phase_schedule as ips  # noqa: E402
 from parallel import ordered_map  # noqa: E402
 
 _SPEC = importlib.util.spec_from_file_location("bit4_idle_phase", HERE / "bit4_idle_phase.py")
@@ -42,11 +43,9 @@ def fez_durations() -> dict[str, Any]:
     return bip.read_json(bip.TARGETS)["backends"]["ibm_fez"]["instructions"]
 
 
-# Region reads the duration table through the module-level kingston(); this module's import (in the parent and in every
-# spawned pool worker) points it at the ibm_fez table, the backend of the scanned run.
-setattr(bip, "kingston", fez_durations)  # noqa: B010
-
 from qiskit import qpy  # noqa: E402
+
+DURATIONS = fez_durations()  # the backend of the scanned run, passed to every Region
 
 SCHEMA = "bit4-fez-forward-scan-v1"
 RUN = bip.LIVE / "2026-11-06T183538.809814Z"
@@ -138,25 +137,26 @@ def grid(n_wires: int, n_edges: int) -> list[np.ndarray]:
 def scan_item(item: tuple[str, int]) -> dict[str, Any]:
     unit, r = item
     circ = circuits()
-    reg = bip.Region(r, circ[f"{unit}_minus"], circ[f"{unit}_plus"])
+    reg = ips.Region(r, circ[f"{unit}_minus"], circ[f"{unit}_plus"], DURATIONS)
     eidx = {(min(e), max(e)): i for i, e in enumerate(reg.edges)}
-    progs = {plus: bip.Prog(reg, plus, list(range(6)), eidx, "k", "none") for plus in (True, False)}
+    progs = {plus: ips.Prog(reg, plus, list(range(6)), eidx, "k", "none") for plus in (True, False)}
     c0 = ideal_contrast(unit)
     sign = np.sign(c0)
-    zero = float(np.max(np.abs(bip.contrast(progs, np.zeros(progs[True].pk)) - c0)))
+    zero = float(np.max(np.abs(ips.contrast(progs, np.zeros(progs[True].pk)) - c0)))
     require(zero <= ZERO_TOL, f"{unit} region {r}: zero parameters leave the ideal contrast by {zero}")
     values = []
     for theta in grid(6, len(reg.edges)):
-        g = bip.g16_of(bip.contrast(progs, theta), sign)
-        require(g is not None, f"{unit} region {r}: G16 undefined on the ideal support")
-        values.append(float(g))
+        g = ips.g16_of(ips.contrast(progs, theta), sign)
+        if g is None:
+            raise RuntimeError(f"{unit} region {r}: G16 undefined on the ideal support")
+        values.append(g)
     measured = bip.read_json(RUN / "collect.json")[1]["measured"]
     hw = np.asarray(
         bip.pkm.output_contrast(
             np.asarray(measured[f"{unit}_plus"][r], dtype=float), np.asarray(measured[f"{unit}_minus"][r], dtype=float)
         )
     )
-    hg = bip.g16_of(hw, sign)
+    hg = ips.g16_of(hw, sign)
     return {
         "unit": unit,
         "region": r,
@@ -200,23 +200,24 @@ def joint_item(r: int) -> dict[str, Any]:
     wire order (kappa) and coupler labels (eidx) of the reference unit, as the producer's held-out path does."""
     circ = circuits()
     units = list(PATTERN)
-    ref = bip.Region(r, circ[f"{units[0]}_minus"], circ[f"{units[0]}_plus"])
+    ref = ips.Region(r, circ[f"{units[0]}_minus"], circ[f"{units[0]}_plus"], DURATIONS)
     eidx = {(min(e), max(e)): i for i, e in enumerate(ref.edges)}
     progs: dict[str, dict[bool, Any]] = {}
     signs: dict[str, np.ndarray] = {}
     for u in units:
-        reg = bip.Region(r, circ[f"{u}_minus"], circ[f"{u}_plus"])
+        reg = ips.Region(r, circ[f"{u}_minus"], circ[f"{u}_plus"], DURATIONS)
         require(sorted(reg.phys) == sorted(ref.phys), f"region {r}: {u} uses other qubits")
         kappa = [ref.phys.index(p) for p in reg.phys]
-        progs[u] = {plus: bip.Prog(reg, plus, kappa, eidx, "k", "none") for plus in (True, False)}
+        progs[u] = {plus: ips.Prog(reg, plus, kappa, eidx, "k", "none") for plus in (True, False)}
         signs[u] = np.sign(ideal_contrast(u))
     hits = []
     for theta in joint_grid(6, len(ref.edges)):
         g = {}
         for u in units:
-            value = bip.g16_of(bip.contrast(progs[u], theta), signs[u])
-            require(value is not None, f"region {r}: G16 undefined on {u}")
-            g[u] = float(value)
+            value = ips.g16_of(ips.contrast(progs[u], theta), signs[u])
+            if value is None:
+                raise RuntimeError(f"region {r}: G16 undefined on {u}")
+            g[u] = value
         if all(PATTERN[u] * g[u] > THRESHOLD for u in units):
             hits.append((float(np.max(np.abs(theta))), g))
     out: dict[str, Any] = {"region": r, "joint_points": len(joint_grid(6, len(ref.edges))), "pattern_points": len(hits)}

@@ -31,6 +31,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
+import idle_phase_schedule as ips  # noqa: E402
 from parallel import ordered_map  # noqa: E402
 
 _SPEC = importlib.util.spec_from_file_location("bit4_idle_phase", HERE / "bit4_idle_phase.py")
@@ -41,6 +42,8 @@ sys.modules["bit4_idle_phase"] = bip
 _SPEC.loader.exec_module(bip)
 
 from qiskit import qpy  # noqa: E402
+
+DURATIONS = bip.kingston()  # the ibm_kingston table the producer schedules with, passed explicitly
 
 SCHEMA = "bit4-xx-isa-v1"
 XX = bip.LIVE / bip.RUNS["dd_xx"]
@@ -144,7 +147,7 @@ def score_region(r: int) -> dict[str, Any]:
     own: dict[str, Any] = {}
     matches = 0
     for u in bip.UNITS:
-        reg = bip.Region(r, xx_isa[f"{u}_minus"], xx_isa[f"{u}_plus"])
+        reg = ips.Region(r, xx_isa[f"{u}_minus"], xx_isa[f"{u}_plus"], DURATIONS)
         require(sorted(reg.phys) == sorted(d.phys), f"region {r} unit {u}: the XX compile uses other qubits")
         require(
             sorted(tuple(sorted((reg.phys[a], reg.phys[b]))) for a, b in reg.edges)
@@ -152,7 +155,7 @@ def score_region(r: int) -> dict[str, Any]:
             f"region {r} unit {u}: the XX compile couples other edges",
         )
         require(reg.n_cz[True] == reg.n_cz[False], f"region {r} unit {u}: the two arms route to different CZ counts")
-        sreg = bip.Region(r, sub[f"{u}_minus"], sub[f"{u}_plus"])
+        sreg = ips.Region(r, sub[f"{u}_minus"], sub[f"{u}_plus"], DURATIONS)
         matches += sum(timeline_matches(reg, sreg, plus) for plus in (True, False))
         own[u] = (reg, [d.phys.index(p) for p in reg.phys])
     require(matches == 2 * len(bip.UNITS), f"region {r}: the XX padding differs from the submitted circuit")
@@ -167,7 +170,7 @@ def score_region(r: int) -> dict[str, Any]:
             reg, kappa = d.reg[u], d.kappa[u]
         else:
             reg, kappa = own[u]
-        return {plus: bip.Prog(reg, plus, kappa, d.eidx, bip.KINDS[model], "all") for plus in (True, False)}
+        return {plus: ips.Prog(reg, plus, kappa, d.eidx, bip.KINDS[model], "all") for plus in (True, False)}
 
     def matched(shape: np.ndarray, h: np.ndarray) -> tuple[float, float]:
         """The visibility that best scales a unit-visibility prediction onto the XX counts, and the RSS there."""
@@ -177,13 +180,13 @@ def score_region(r: int) -> dict[str, Any]:
     units: dict[str, Any] = {}
     preds: dict[tuple[str, str, str], np.ndarray] = {}
     for u in bip.UNITS:
-        row: dict[str, Any] = {"hardware_g16": None if (g := bip.g16_of(hw[u], d.sign[u])) is None else dec(g)}
+        row: dict[str, Any] = {"hardware_g16": None if (g := ips.g16_of(hw[u], d.sign[u])) is None else dec(g)}
         p0 = params["M0"][1] * d.c0[u]
-        s0 = bip.score(p0, hw[u])
+        s0 = ips.score(p0, hw[u])
         v0m, r0m = matched(d.c0[u], hw[u])
         row["M0"] = {
             "rss": dec(s0["rss"]),
-            "g16": None if (g := bip.g16_of(p0, d.sign[u])) is None else dec(g),
+            "g16": None if (g := ips.g16_of(p0, d.sign[u])) is None else dec(g),
             "matched_v": dec(v0m, 4),
             "matched_rss": dec(r0m),
         }
@@ -191,11 +194,11 @@ def score_region(r: int) -> dict[str, Any]:
             theta, v = params[model]
             entry = {}
             for compile_ in ("cross", "own"):
-                shape = bip.contrast(progs(u, model, compile_), theta)
+                shape = ips.contrast(progs(u, model, compile_), theta)
                 pred = v * shape
                 preds[(u, model, compile_)] = pred
-                sc = bip.score(pred, hw[u])
-                g = bip.g16_of(pred, d.sign[u])
+                sc = ips.score(pred, hw[u])
+                g = ips.g16_of(pred, d.sign[u])
                 vm, rm = matched(shape, hw[u])
                 entry[compile_] = {
                     "rss": dec(sc["rss"]),
@@ -212,12 +215,12 @@ def score_region(r: int) -> dict[str, Any]:
     for u in bip.UNITS:
         reg, kappa = own[u]
         for dd in ("none", "all"):
-            pg = {plus: bip.Prog(reg, plus, kappa, d.eidx, "kc", dd) for plus in (True, False)}
-            zero = max(zero, float(np.max(np.abs(bip.contrast(pg, np.zeros(pg[True].pk + pg[True].pc)) - d.c0[u]))))
+            pg = {plus: ips.Prog(reg, plus, kappa, d.eidx, "kc", dd) for plus in (True, False)}
+            zero = max(zero, float(np.max(np.abs(ips.contrast(pg, np.zeros(pg[True].pk + pg[True].pc)) - d.c0[u]))))
     require(zero <= ZERO_TOL, f"region {r}: zero parameters leave the ideal contrast by {zero}")
     theta1 = params["M1"][0].copy()
     theta1[:6] = np.roll(theta1[:6], 1)
-    mutant = float(np.sum((params["M1"][1] * bip.contrast(progs(bip.UNIT, "M1", "own"), theta1) - hw[bip.UNIT]) ** 2))
+    mutant = float(np.sum((params["M1"][1] * ips.contrast(progs(bip.UNIT, "M1", "own"), theta1) - hw[bip.UNIT]) ** 2))
     base = float(np.sum((preds[(bip.UNIT, "M1", "own")] - hw[bip.UNIT]) ** 2))
     require(abs(mutant - base) > 1e-6 * max(base, 1e-12), f"region {r}: a wire-permuted M1 leaves the score unchanged")
     out: dict[str, Any] = {
