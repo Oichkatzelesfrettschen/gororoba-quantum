@@ -409,16 +409,19 @@ def _search_item(item: tuple[str, str], grid: tuple[int, int] = GRID_N) -> dict[
 def build_result() -> dict[str, Any]:
     red = generic_reduction()
     exact = ggs_control_exact()
-    control = ordered_map(_control_item, [(n, s) for s in GRID_SCALES for n in GRID_N])
-    bgc = {o: background_check(Fraction(o)) for o in OMEGAS}
+    control = ordered_map(_control_item, [(n, s) for s in GRID_SCALES for n in GRID_N], min_items=1)
+    bgc = dict(zip(OMEGAS, ordered_map(background_check, [Fraction(o) for o in OMEGAS], min_items=1), strict=True))
     search = ordered_map(
         _search_item,
         [(o, c) for o in OMEGAS for c in CLOSURES] + [("1", f"bronnikov:{a}:{n}") for a, n in BRONNIKOV_CASES],
+        min_items=1,
     )
     bronnikov = ordered_map(
-        _bronnikov_item, [(a, n, 0.0) for a, n in BRONNIKOV_CASES] + [("1/2", 2, BRONNIKOV_MUTANT_WELL)]
+        _bronnikov_item,
+        [(a, n, 0.0) for a, n in BRONNIKOV_CASES] + [("1/2", 2, BRONNIKOV_MUTANT_WELL)],
+        min_items=1,
     )
-    probe = ordered_map(_search_item, list(CLOSURE_PROBES))
+    probe = ordered_map(_search_item, list(CLOSURE_PROBES), min_items=1)
     tau_ctrl = 1.0 / float(np.sqrt(control[1]))
     return {
         "script": "scripts/cataldo_wormhole_stability.py",
