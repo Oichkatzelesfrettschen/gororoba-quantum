@@ -410,6 +410,10 @@ def archive_magnitude_checks() -> dict[str, Any]:
         return 1.0 / math.sqrt(cwb.KAPPA * abs(omega) * rho_abs)
 
     planck_density = C**5 / (HBAR * G**2)
+    # Fixed-length formula (hbar c / (2 pi^2 |rho|))^(1/4) fed the ideal density of gap d returns
+    # (360 / pi^4)^(1/4) d: a restatement of the gap, carrying no G and so no throat scale.
+    fixed_length_10nm = (HBAR * C / (2.0 * math.pi**2 * e_cas(1e-8))) ** 0.25
+    rho_r0_1m = 1.0 / (cwb.KAPPA * 3.0)
     return {
         "ideal_casimir_pressure_Pa": {"100nm": p_cas(1e-7), "50nm": p_cas(5e-8), "10nm": p_cas(1e-8)},
         "ideal_casimir_abs_energy_density_J_m3": {"10nm": e_cas(1e-8), "1um": e_cas(1e-6)},
@@ -424,6 +428,14 @@ def archive_magnitude_checks() -> dict[str, Any]:
         "newtonian_field_mass_density_at_g_kg_m3": G_EARTH**2 / (8.0 * math.pi * G) / C**2,
         "planck_density_kg_m3": planck_density,
         "omega_gw_upper_bound": 1.0,
+        "ideal_casimir_pressure_1um_Pa": p_cas(1e-6),
+        "throat_radial_pressure_omega3_r0_1m_Pa": 3.0 * rho_r0_1m,
+        "log10_throat_pressure_over_1um_casimir": math.log10(3.0 * rho_r0_1m / p_cas(1e-6)),
+        "fixed_length_formula_10nm_m": fixed_length_10nm,
+        "fixed_length_over_gap": fixed_length_10nm / 1e-8,
+        "ideal_abs_energy_density_3nm_J_m3": e_cas(3e-9),
+        "multilayer_factor_n30_over_perfect_conductor": 1.0 + 0.078 * 30,
+        "planck_energy_density_J_cm3": C**7 / (HBAR * G**2) / 1e6,
     }
 
 
@@ -460,6 +472,8 @@ def validate(result: dict[str, Any]) -> None:
     require(math.isclose(am["ideal_casimir_pressure_Pa"]["100nm"], 13.0, rel_tol=1e-2), "Casimir 100 nm moved")
     require(am["throat_radius_balanced_by_10nm_casimir_density_m"] > 1e18, "throat balance moved")
     require(math.isclose(am["c4_over_G_N"], 1.2103e44, rel_tol=1e-3), "c^4/G moved")
+    require(math.isclose(am["fixed_length_over_gap"], (360.0 / math.pi**4) ** 0.25, rel_tol=1e-12), "fixed length")
+    require(45.0 < am["log10_throat_pressure_over_1um_casimir"] < 46.0, "throat-to-cavity pressure gap moved")
 
 
 def run_self_test() -> None:
