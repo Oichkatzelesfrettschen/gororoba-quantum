@@ -29,12 +29,19 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import sys
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
 from scipy import constants as sc
 from scipy import integrate, optimize
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "gororoba_quantum") not in sys.path:
+    sys.path.insert(0, str(ROOT / "gororoba_quantum"))
+
+from parallel import ordered_map  # noqa: E402
 
 C: float = float(sc.c)
 G: float = float(sc.G)
@@ -278,90 +285,89 @@ def stress_energy_si(r: float, r0: float, omega: float) -> dict[str, float]:
     }
 
 
+def _einstein_exact_point_worker(item: tuple[Fraction, Fraction]) -> bool:
+    """Pure worker checking exact Fraction Einstein (7)-(9) and Bianchi (10) at one (omega, x)."""
+    omega_f, x = item
+    b = Fraction(1, 1) - (x - 1) / (omega_f * x)
+    bp = Fraction(-1, 1) / (omega_f * x * x)
+    phip = (omega_f - 1) / (2 * x * (omega_f * x + 1))
+    phipp = -(omega_f - 1) * (2 * omega_f * x + 1) / (2 * (x * x) * ((omega_f * x + 1) ** 2))
+    g_tt = bp / (x * x)
+    g_rr = (2 * x * (x - b) * phip - b) / (x**3)
+    g_th = ((x * x * (x - b) * phipp) + (x * (x - b) * phip - Fraction(1, 2) * (bp * x - b)) * (phip * x + 1)) / (x**3)
+    k_rho, k_pr, k_pt = _kappa_stress_exact(omega_f, x)
+    pr_p = Fraction(4, 1) / (x**5)
+    bianchi_rhs = (Fraction(2, 1) / x) * (k_pt - k_pr) - (k_rho + k_pr) * phip
+    return bool(g_tt == k_rho and g_rr == k_pr and g_th == k_pt and pr_p == bianchi_rhs)
+
+
+def _einstein_fd_point_worker(item: tuple[float, float, float]) -> dict[str, float]:
+    """Pure worker checking 4th-order direct FD Einstein eqs. (7)-(10) at one (r0, omega, mult)."""
+    r0, omega, mult = item
+    r = mult * r0
+    h = 1e-3 * r
+    b_val = shape_b(r, r0, omega)
+    bp_num = (
+        -shape_b(r + 2.0 * h, r0, omega)
+        + 8.0 * shape_b(r + h, r0, omega)
+        - 8.0 * shape_b(r - h, r0, omega)
+        + shape_b(r - 2.0 * h, r0, omega)
+    ) / (12.0 * h)
+    bp_exact = -(r0**2) / (omega * r * r)
+    phi_p2 = 0.5 * math.log(exp_2phi(r + 2.0 * h, r0, omega))
+    phi_p1 = 0.5 * math.log(exp_2phi(r + h, r0, omega))
+    phi_0 = 0.5 * math.log(exp_2phi(r, r0, omega))
+    phi_m1 = 0.5 * math.log(exp_2phi(r - h, r0, omega))
+    phi_m2 = 0.5 * math.log(exp_2phi(r - 2.0 * h, r0, omega))
+    phip_num = (-phi_p2 + 8.0 * phi_p1 - 8.0 * phi_m1 + phi_m2) / (12.0 * h)
+    phipp_num = (-phi_p2 + 16.0 * phi_p1 - 30.0 * phi_0 + 16.0 * phi_m1 - phi_m2) / (12.0 * h * h)
+    phip_exact = (omega - 1.0) * r0 / (2.0 * r * (omega * r + r0))
+
+    se = stress_energy_si(r, r0, omega)
+    g_tt_num = bp_num / (r * r)
+    g_rr_num = (2.0 * r * (r - b_val) * phip_num - b_val) / (r**3)
+    g_th_num = (
+        (r * r * (r - b_val) * phipp_num)
+        + (r * (r - b_val) * phip_num - 0.5 * (bp_num * r - b_val)) * (phip_num * r + 1.0)
+    ) / (r**3)
+    pr_p_num = (
+        -stress_energy_si(r + 2.0 * h, r0, omega)["p_r_J_m3"]
+        + 8.0 * stress_energy_si(r + h, r0, omega)["p_r_J_m3"]
+        - 8.0 * stress_energy_si(r - h, r0, omega)["p_r_J_m3"]
+        + stress_energy_si(r - 2.0 * h, r0, omega)["p_r_J_m3"]
+    ) / (12.0 * h)
+    rhs_bianchi = (2.0 / r) * (se["p_t_J_m3"] - se["p_r_J_m3"]) - (se["rho_J_m3"] + se["p_r_J_m3"]) * phip_num
+    return {
+        "bp": abs(bp_num - bp_exact) / abs(bp_exact),
+        "phip": abs(phip_num - phip_exact) / abs(phip_exact) if phip_exact != 0.0 else 0.0,
+        "g_tt": abs(g_tt_num - KAPPA * se["rho_J_m3"]) / abs(KAPPA * se["rho_J_m3"]),
+        "g_rr": abs(g_rr_num - KAPPA * se["p_r_J_m3"]) / abs(KAPPA * se["p_r_J_m3"]),
+        "g_th": abs(g_th_num - KAPPA * se["p_t_J_m3"]) / abs(KAPPA * se["p_t_J_m3"]),
+        "bianchi": abs(pr_p_num - rhs_bianchi) / abs(rhs_bianchi),
+    }
+
+
 def check_einstein_residuals_w3(r0: float) -> dict[str, Any]:
     """Verify Cataldo eqs. (7)-(10) in exact Fraction arithmetic and directly via shape_b/exp_2phi/stress_energy_si."""
-    # 1. Exact rational verification of Morris-Thorne Einstein eqs. (7)-(10) across omega in {3, 1, -3/2}:
-    exact_zero_all = True
-    for omega_f in (Fraction(3, 1), Fraction(1, 1), Fraction(-3, 2)):
-        for x in (Fraction(1, 1), Fraction(3, 2), Fraction(3, 1), Fraction(10, 1), Fraction(100, 1)):
-            if omega_f * x + 1 == 0:
-                continue
-            b = Fraction(1, 1) - (x - 1) / (omega_f * x)
-            bp = Fraction(-1, 1) / (omega_f * x * x)
-            # phi(x) = ((omega - 1)/2) * ln(omega*x / (omega*x + 1))
-            phip = (omega_f - 1) / (2 * x * (omega_f * x + 1))
-            phipp = -(omega_f - 1) * (2 * omega_f * x + 1) / (2 * (x * x) * ((omega_f * x + 1) ** 2))
-            g_tt = bp / (x * x)
-            g_rr = (2 * x * (x - b) * phip - b) / (x**3)
-            g_th = (
-                (x * x * (x - b) * phipp) + (x * (x - b) * phip - Fraction(1, 2) * (bp * x - b)) * (phip * x + 1)
-            ) / (x**3)
-            k_rho, k_pr, k_pt = _kappa_stress_exact(omega_f, x)
-            pr_p = Fraction(4, 1) / (x**5)
-            bianchi_rhs = (Fraction(2, 1) / x) * (k_pt - k_pr) - (k_rho + k_pr) * phip
-            if not (g_tt == k_rho and g_rr == k_pr and g_th == k_pt and pr_p == bianchi_rhs):
-                exact_zero_all = False
+    exact_items = [
+        (omega_f, x)
+        for omega_f in (Fraction(3, 1), Fraction(1, 1), Fraction(-3, 2))
+        for x in (Fraction(1, 1), Fraction(3, 2), Fraction(3, 1), Fraction(10, 1), Fraction(100, 1))
+        if omega_f * x + 1 != 0
+    ]
+    exact_zero_all = all(ordered_map(_einstein_exact_point_worker, exact_items, min_items=64))
 
-    # 2. Direct numerical check evaluating Einstein eqs. (7)-(10) directly from shape_b, exp_2phi, stress_energy_si
-    #    using 4th-order central finite differences across omega in {3, 1, -3/2}:
-    max_rel_bp = 0.0
-    max_rel_phip = 0.0
-    max_rel_g_tt = 0.0
-    max_rel_g_rr = 0.0
-    max_rel_g_th = 0.0
-    max_rel_bianchi = 0.0
-    for omega in (3.0, 1.0, -1.5):
-        for mult in (1.05, 1.5, 3.0, 10.0, 100.0):
-            r = mult * r0
-            h = 1e-3 * r
-            b_val = shape_b(r, r0, omega)
-            bp_num = (
-                -shape_b(r + 2.0 * h, r0, omega)
-                + 8.0 * shape_b(r + h, r0, omega)
-                - 8.0 * shape_b(r - h, r0, omega)
-                + shape_b(r - 2.0 * h, r0, omega)
-            ) / (12.0 * h)
-            bp_exact = -(r0**2) / (omega * r * r)
-            phi_p2 = 0.5 * math.log(exp_2phi(r + 2.0 * h, r0, omega))
-            phi_p1 = 0.5 * math.log(exp_2phi(r + h, r0, omega))
-            phi_0 = 0.5 * math.log(exp_2phi(r, r0, omega))
-            phi_m1 = 0.5 * math.log(exp_2phi(r - h, r0, omega))
-            phi_m2 = 0.5 * math.log(exp_2phi(r - 2.0 * h, r0, omega))
-            phip_num = (-phi_p2 + 8.0 * phi_p1 - 8.0 * phi_m1 + phi_m2) / (12.0 * h)
-            phipp_num = (-phi_p2 + 16.0 * phi_p1 - 30.0 * phi_0 + 16.0 * phi_m1 - phi_m2) / (12.0 * h * h)
-            phip_exact = (omega - 1.0) * r0 / (2.0 * r * (omega * r + r0))
-
-            se = stress_energy_si(r, r0, omega)
-            g_tt_num = bp_num / (r * r)
-            g_rr_num = (2.0 * r * (r - b_val) * phip_num - b_val) / (r**3)
-            g_th_num = (
-                (r * r * (r - b_val) * phipp_num)
-                + (r * (r - b_val) * phip_num - 0.5 * (bp_num * r - b_val)) * (phip_num * r + 1.0)
-            ) / (r**3)
-            pr_p_num = (
-                -stress_energy_si(r + 2.0 * h, r0, omega)["p_r_J_m3"]
-                + 8.0 * stress_energy_si(r + h, r0, omega)["p_r_J_m3"]
-                - 8.0 * stress_energy_si(r - h, r0, omega)["p_r_J_m3"]
-                + stress_energy_si(r - 2.0 * h, r0, omega)["p_r_J_m3"]
-            ) / (12.0 * h)
-            rhs_bianchi = (2.0 / r) * (se["p_t_J_m3"] - se["p_r_J_m3"]) - (se["rho_J_m3"] + se["p_r_J_m3"]) * phip_num
-
-            max_rel_bp = max(max_rel_bp, abs(bp_num - bp_exact) / abs(bp_exact))
-            if phip_exact != 0.0:
-                max_rel_phip = max(max_rel_phip, abs(phip_num - phip_exact) / abs(phip_exact))
-            max_rel_g_tt = max(max_rel_g_tt, abs(g_tt_num - KAPPA * se["rho_J_m3"]) / abs(KAPPA * se["rho_J_m3"]))
-            max_rel_g_rr = max(max_rel_g_rr, abs(g_rr_num - KAPPA * se["p_r_J_m3"]) / abs(KAPPA * se["p_r_J_m3"]))
-            max_rel_g_th = max(max_rel_g_th, abs(g_th_num - KAPPA * se["p_t_J_m3"]) / abs(KAPPA * se["p_t_J_m3"]))
-            max_rel_bianchi = max(max_rel_bianchi, abs(pr_p_num - rhs_bianchi) / abs(rhs_bianchi))
+    fd_items = [(r0, omega, mult) for omega in (3.0, 1.0, -1.5) for mult in (1.05, 1.5, 3.0, 10.0, 100.0)]
+    fd_errs = ordered_map(_einstein_fd_point_worker, fd_items, min_items=64)
 
     return {
         "exact_rational_einstein_and_bianchi_zero_residual": exact_zero_all,
-        "max_rel_err_b_prime_fd": max_rel_bp,
-        "max_rel_err_phi_prime_fd": max_rel_phip,
-        "max_rel_err_g_tt_direct_fd": max_rel_g_tt,
-        "max_rel_err_g_rr_direct_fd": max_rel_g_rr,
-        "max_rel_err_g_th_direct_fd": max_rel_g_th,
-        "max_rel_err_bianchi_eq10": max_rel_bianchi,
+        "max_rel_err_b_prime_fd": max(e["bp"] for e in fd_errs),
+        "max_rel_err_phi_prime_fd": max(e["phip"] for e in fd_errs),
+        "max_rel_err_g_tt_direct_fd": max(e["g_tt"] for e in fd_errs),
+        "max_rel_err_g_rr_direct_fd": max(e["g_rr"] for e in fd_errs),
+        "max_rel_err_g_th_direct_fd": max(e["g_th"] for e in fd_errs),
+        "max_rel_err_bianchi_eq10": max(e["bianchi"] for e in fd_errs),
     }
 
 
@@ -381,6 +387,19 @@ def garattini_planck_limit() -> dict[str, float]:
         "r0_omega1_m": r0_w1,
         "r0_omega1_over_planck_length": r0_w1 / PLANCK_LENGTH_M,
     }
+
+
+def _proper_factor_omega_err_worker(om_check: float) -> float:
+    """Pure worker comparing adaptive quadrature against closed-form proper/coord factor at omega > 0."""
+    val_num, _ = integrate.quad(
+        lambda t: 2.0 * math.sqrt(om_check / (om_check + (1.0 - t * t))),
+        0.0,
+        1.0,
+        epsabs=0.0,
+        epsrel=1e-12,
+    )
+    val_closed = 2.0 * math.sqrt(om_check) * math.asin(1.0 / math.sqrt(om_check + 1.0))
+    return abs(val_num / val_closed - 1.0)
 
 
 def null_energy_integrals_w3(r0: float) -> dict[str, Any]:
@@ -414,17 +433,9 @@ def null_energy_integrals_w3(r0: float) -> dict[str, Any]:
 
     # Proper-volume geometric factor for general omega > 0:
     # 1 - b(r)/r = (1 - u)(1 + u/omega), u = 1 - t^2 -> du / sqrt(1 - u) = 2 dt.
-    general_proper_factor_max_rel_err = 0.0
-    for om_check in (1.0, 2.0, 3.0, 5.0):
-        val_num, _ = integrate.quad(
-            lambda t, om=om_check: 2.0 * math.sqrt(om / (om + (1.0 - t * t))),
-            0.0,
-            1.0,
-            epsabs=0.0,
-            epsrel=1e-12,
-        )
-        val_closed = 2.0 * math.sqrt(om_check) * math.asin(1.0 / math.sqrt(om_check + 1.0))
-        general_proper_factor_max_rel_err = max(general_proper_factor_max_rel_err, abs(val_num / val_closed - 1.0))
+    general_proper_factor_max_rel_err = max(
+        ordered_map(_proper_factor_omega_err_worker, [1.0, 2.0, 3.0, 5.0], min_items=64)
+    )
     require(
         general_proper_factor_max_rel_err < 1e-12,
         f"general proper factor error: {general_proper_factor_max_rel_err}",
