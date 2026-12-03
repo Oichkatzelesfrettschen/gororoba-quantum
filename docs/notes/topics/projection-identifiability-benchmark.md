@@ -24,9 +24,9 @@ must stay strictly separate:
 | Record | Dataset & energy | Role | Status |
 |---|---|---|---|
 | CMS-EXO-21-010 (`arXiv:2206.09997`, *JHEP* 07 (2023) 161) | Run 2 (2016-2018), `138 fb^-1`, `13 TeV` | Original narrow-mediator 4-jet search | Observed 2 events near `8 TeV` (`3.9` local / `1.6` global s.d.) and a `3.6 TeV` feature |
-| CMS-EXO-24-038 ([arXiv:2507.17884v2](../papers/2507.17884.md), merged with EXO-21-010) | **Same** Run 2 `138 fb^-1`, `13 TeV` | Broad-mediator reinterpretation (`1.5%-10%` width) | **Reuses Run 2 (not replication)**: `8.6 TeV` `3.9 (1.6)` to `3.6 (1.4)` s.d.; `3.6 TeV` up to `3.9 (2.2)` s.d. |
+| CMS-EXO-24-038 ([arXiv:2507.17884v2](../papers/2507.17884.md)) | **Same** Run 2 `138 fb^-1`, `13 TeV` | Broad-mediator reinterpretation (`1.5%-10%` width) of the Run 2 sample | **Reuses Run 2 (not replication)**: `8.6 TeV` `3.9 (1.6)` to `3.6 (1.4)` s.d.; `3.6 TeV` up to `3.9 (2.2)` s.d. |
 | Le Yaouanc & Richard ([arXiv:2610.31458v4](../papers/2610.31458.md)) | **Same** Run 2 excesses | Theoretical 5D RS multi-brane KK hypothesis | **Interpretation, not replication or observation** |
-| CMS-PAS-EXO-25-004 (CERN CDS [2947130](https://cds.cern.ch/record/2947130), 2025-10-27) | **Separate** 2024 Run 3 sample, `13.6 TeV` | Independent search for paired dijet resonances | Observed **zero events** near the original `8 TeV` feature |
+| CMS-PAS-EXO-25-004 (external ref via `2610.31458v4`; CERN CDS [2947130](https://cds.cern.ch/record/2947130)) | **Separate** partial Run 3 sample (`~90 fb^-1`, `13.6 TeV`) | Independent search for paired dijet resonances (not filed locally) | Reported no additional events near the original `8 TeV` feature |
 
 Even the fifth spacetime direction remains unestablished by current collider data; any argument for a sixth or seventh
 coordinate would require effects irreducible to a five-dimensional model's existing parameters and ordinary particle
@@ -54,16 +54,25 @@ explicit `GL_k(Z)` changes of basis on `ker` and `coker`):
 
 Key structural facts [E][I]:
 
-1. **What the counts measure**: The ranks `3`, `7`, `9`, and `19` count **distinguishable first-order algebraic
-   perturbations** in `Hom(ker L_x, coker L_x)` under pure coordinates `e_1..e_31`, not spatial axes and not the
-   dimensions of the rank strata. Including `e_0` (`L_{e_0} = I`, symmetric) adds `+1` at every point because every
-   pure `L_{e_i}` (`i >= 1`) acts skew-symmetrically on `K = C`; removing `e_16` drops each rank by `1`.
-2. **Basis independence**: Replacing `K -> K M_K` and `C -> C M_C` conjugates every projected matrix by invertible
-   factors (`M_C^T P_i M_K`), leaving the rank strictly invariant.
-3. **First-order blindness vs. higher-order fiber limits**: At `t = 5/2`, the path tangent `a'(5/2)` produces zero
-   first-order response in `Hom(ker, coker)`, yet finite motion along `a(t)` reaches nullity 12 (`t = 1`) and
-   nullity 16 (`t = 2`). A direction missed at first order can still matter at higher order, which is why the
-   exceptional-fiber atlas tracks which kernel limits real paths actually reach.
+1. **What the counts measure and why `e_0` and `e_16` each add `+1`**: The ranks `3`, `7`, `9`, and `19` count
+   **distinguishable first-order algebraic perturbations** in `Hom(ker L_x, coker L_x)` under pure coordinates
+   `e_1..e_31`, not spatial axes and not the dimensions of the rank strata. Because every zero divisor `x` is doubly
+   pure (`x_0 = x_16 = 0`), `L_x` is skew (`K = C`), so every pure compression `K^T L_{e_i} K` (`i >= 1`) is skew while
+   `K^T L_{e_0} K = K^T K` is symmetric positive-definite (invertible Gram matrix), adding `+1`. Moreover,
+   `J_K = (K^T K)^{-1} K^T L_{e_16} K` is a complex structure (`J_K^2 = -I_k`) splitting
+   `so(k) = u(k/2) (+) m` into commuting and anticommuting parts: all 30 doubly pure perturbations anticommute with
+   `L_{e_16}` and land in `m`, while `L_{e_16}` lies in the center `R J_K <= u(k/2)`, adding exact `+1` universally
+   (at `t = 5/2`, `k = 4`, `dim m = 2` saturates the ceiling `rk_dp <= 2`, `rk_pure <= 3 < 6 = dim so(4)`).
+2. **Basis independence**: Replacing `K -> K M_K` and `C -> C M_C` with unimodular `M_K, M_C in SL_k(Z) <= GL_k(Z)`
+   (`det = +1`) conjugates every projected matrix by invertible factors (`M_C^T P_i M_K`), leaving the rank strictly
+   invariant.
+3. **First-order blindness vs. range rank drop and second-order Schur splitting**: Along `a(t)`, the 4D kernel
+   `W = ker L_{a(5/2)}` is annihilated identically by `L_{a'(5/2)}` and `L_{a''(5/2)}` (zero Schur response on `W` to
+   all orders), while the jumps to nullity `8, 12, 16` at `t = 0, 1, 2` occur via rank drops on the complementary 28D
+   range `W^perp`. Genuine second-order Schur activation appears off `a(t)`: at `t = 5/2`, `v = e_3` has zero
+   first-order compression `S_1(e_3) = 0` yet collapses nullity `4 -> 0` at `s = 1/10`; at `t = 0` (`e_1 + e_10`,
+   nullity 8), `v in {e_3, e_3 + e_27, e_3 + e_12}` all satisfy `S_1(v) = 0` while splitting second-order perturbed
+   nullities cleanly into `0`, `4`, and `8` (`rank S_2 = 8, 4, 0`).
 
 ## 3. Benchmark specification and grading contract [E]
 
@@ -95,8 +104,13 @@ five exact-rational benchmark families under one strict dual-axis grading rule:
      identical for `t = +1` and `t = -1`; and (b) the signed product `e_1 *_t e_2 = t e_3` distinguishes `t` from `-t`.
    - **Retained 32D transverse perturbation ranks**: exact verification of ranks `3, 7, 9, 19`, basis independence,
      and tangent vanishing at `t = 5/2`.
-   - **64D chingon held-out product & rank**: exact held-out product `e_33 * e_19`, exact 64D nullity `16` for
-     `e_1 + e_10`, and `Z_2` upper-half grading non-identifiability from lower-32D subalgebra observations alone.
+   - **64D chingon held-out product & rank**: exact held-out product `e_33 * e_19 = -e_50` (cross-checked by an
+     independent recursive Cayley-Dickson doubling oracle), exact 64D nullity `16` for `e_1 + e_10`, and witnessed
+     external-frame `Z_2` upper-half sign non-identifiability (`w_+ = e_1 + e_33` vs `w_- = e_1 - e_33` sharing `P_lower`
+     while separated by `<e_33, x>`; `sigma` is verified as an exact algebra automorphism on all 4,096 basis pairs).
+   - **Scope-boundary and second-order controls (Family 6)**: exact positivity-constrained uniqueness where
+     unconstrained row-span fails (`P_obs = [[1,1,0],[0,1,1]]`, `X >= 0`), unlabeled-point correspondence ambiguity
+     where full-rank labeled row-span succeeds, and the second-order `A_5` Schur/Kuranishi trichotomy at `e_1 + e_10`.
 6. **Correctness separated from Originality**: `grade_submission` outputs `correctness_axis` (`score in {0, 1}`) and
    `originality_axis` (`affects_correctness: false`) independently; a high originality score never rescues a wrong
    identifiability classification or prediction.
