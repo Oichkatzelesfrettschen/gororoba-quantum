@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import precommit_ruff
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -33,7 +34,7 @@ def test_the_real_lint_set_holds_the_code_dirs_and_a_listed_docs_script() -> Non
     )
 
 
-def test_a_lint_lane_without_code_dirs_fails_the_hook(monkeypatch, tmp_path) -> None:  # type: ignore[no-untyped-def]
+def test_a_lint_lane_without_code_dirs_fails_the_hook(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     (tmp_path / "ci").mkdir()
     (tmp_path / "ci" / "pr_checks.sh").write_text('checked_files="docs/a.py"\n', encoding="utf-8")
     monkeypatch.setattr(precommit_ruff, "ROOT", tmp_path)
