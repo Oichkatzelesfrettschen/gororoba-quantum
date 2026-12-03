@@ -61,3 +61,9 @@ The Advisor read the dispositions above and raised seven items:
    - Item 3: does not apply, since the change adds no new functional.
 
 The reviewer's own scripts (`check_part1.py` to `check_part4.py`) lived in a scratch directory on the compute workstation and are not retained. Their outputs are quoted in [review-agy.md](review-agy.md), and the probes this round relies on are in the script and its tests.
+
+## Hosted Codex round
+
+Codex reviewed head c7143669d and raised one P1 finding: the stability batches stayed below the default threshold of 64 items in `parallel.ordered_map`, so they ran serially, against the parallel rule of the repository `AGENTS.md`. **Fixed in e45381544.** The control, background, search, Bronnikov and closure-probe maps now pass `min_items=1`, and the full self-test runs in 24.3 s wall at 574% CPU. The thread was answered and resolved.
+
+The same round found nothing on gororoba-math pull request 173 or gororoba-open pull request 327. The latter merged as 377223e85.
