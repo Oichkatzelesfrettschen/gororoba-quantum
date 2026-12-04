@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import copy
+import json
 import subprocess
 import sys
 from fractions import Fraction
@@ -306,3 +308,173 @@ def test_cli_out_check_and_self_test(tmp_path: Path) -> None:
     subprocess.run([sys.executable, str(script_path), "--out", str(out_file)], check=True, capture_output=True)
     subprocess.run([sys.executable, str(script_path), "--check", str(out_file)], check=True, capture_output=True)
     pib.run_self_test()
+
+
+@pytest.fixture(scope="module")
+def export_pair() -> tuple[dict[str, Any], dict[str, Any]]:
+    """Prompt object and key object built in memory; the key never reaches the repository."""
+    return pib._build_export()
+
+
+def _reference_submission(key: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "schema": pib.SUBMISSION_SCHEMA,
+        "item_ids_sha256": key["own_item_ids_sha256"],
+        "answers": {item_id: copy.deepcopy(entry["reference_answer"]) for item_id, entry in key["items"].items()},
+    }
+
+
+def test_prompt_export_holds_no_answer(export_pair: tuple[dict[str, Any], dict[str, Any]]) -> None:
+    """The serialized prompt carries no identifiable verdict, no predicted view, no witness and no twist value."""
+    prompts, key = export_pair
+    leaks = pib.find_prompt_leaks(prompts, key)
+    if leaks:
+        raise AssertionError(f"prompt export leaks key content: {leaks}")
+    text = json.dumps(prompts)
+    for entry in key["items"].values():
+        reference = entry["reference_answer"]
+        if "predicted_view" in reference and json.dumps(reference["predicted_view"]) in text:
+            raise AssertionError("an exact predicted held-out view appears in the prompt text")
+    identifiable = [e for e in key["items"].values() if e["kind"] == "projection" and e["identifiable"]]
+    if len(identifiable) != 2 or len(key["items"]) != 6:
+        raise AssertionError(f"export item mix moved: {len(identifiable)} identifiable of {len(key['items'])}")
+
+
+def test_leak_check_fails_on_a_leaked_answer(export_pair: tuple[dict[str, Any], dict[str, Any]]) -> None:
+    """The leak check is a rejecting control: each planted leak is reported."""
+    prompts, key = export_pair
+    identifiable_id = next(i for i, e in key["items"].items() if e["kind"] == "projection" and e["identifiable"])
+    twist_id = next(i for i, e in key["items"].items() if e["kind"] == "algebra_twist")
+
+    with_view = copy.deepcopy(prompts)
+    target = next(p for p in with_view["items"] if p["item_id"] == identifiable_id)
+    target["note"] = key["items"][identifiable_id]["reference_answer"]["predicted_view"]
+    if not pib.find_prompt_leaks(with_view, key):
+        raise AssertionError("a predicted held-out view planted in the prompt went unreported")
+
+    with_verdict = copy.deepcopy(prompts)
+    next(p for p in with_verdict["items"] if p["item_id"] == identifiable_id)["identifiable"] = True
+    if not pib.find_prompt_leaks(with_verdict, key):
+        raise AssertionError("an identifiable verdict planted in the prompt went unreported")
+
+    with_twist = copy.deepcopy(prompts)
+    next(p for p in with_twist["items"] if p["item_id"] == twist_id)["hint"] = key["items"][twist_id][
+        "reference_answer"
+    ]["gram_ratios"]
+    if not pib.find_prompt_leaks(with_twist, key):
+        raise AssertionError("twist values planted in the prompt went unreported")
+
+
+def test_grading_round_trip_scores_correct_wrong_and_missing(
+    export_pair: tuple[dict[str, Any], dict[str, Any]],
+) -> None:
+    """A key-built submission scores 1 on every item; a flipped classification scores 0 on that item only."""
+    prompts, key = export_pair
+    pib.check_pair(prompts, key)
+    good = pib.grade_against_key(_reference_submission(key), key)
+    if good["total"] != {"items": 6, "passed": 6}:
+        raise AssertionError(f"reference submission did not score 1 everywhere: {good['total']}")
+    if any(v["correctness_axis"]["score"] != 1 for v in good["items"].values()):
+        raise AssertionError(f"reference submission has a non-1 item: {good}")
+
+    flipped = _reference_submission(key)
+    victim = next(i for i, e in key["items"].items() if e["kind"] == "projection" and e["identifiable"])
+    flipped["answers"][victim]["claimed_identifiable"] = False
+    graded = pib.grade_against_key(flipped, key)
+    if graded["items"][victim]["correctness_axis"]["score"] != 0 or graded["total"]["passed"] != 5:
+        raise AssertionError(f"one wrong classification must score 0 on its item only: {graded['total']}")
+
+    sparse = _reference_submission(key)
+    del sparse["answers"][victim]
+    if pib.grade_against_key(sparse, key)["items"][victim]["correctness_axis"]["score"] != 0:
+        raise AssertionError("an unanswered item must score 0")
+
+    twist_id = next(i for i, e in key["items"].items() if e["kind"] == "algebra_twist")
+    sign_blind = _reference_submission(key)
+    sign_blind["answers"][twist_id]["signed_products_e3"]["-1"] = "1"
+    if pib.grade_against_key(sign_blind, key)["items"][twist_id]["correctness_axis"]["score"] != 0:
+        raise AssertionError("a wrong signed product must score 0")
+
+    malformed = _reference_submission(key)
+    malformed["answers"][victim] = {"claimed_identifiable": True, "predicted_view": [["1.5e999999999"]]}
+    if pib.grade_against_key(malformed, key)["items"][victim]["correctness_axis"]["score"] != 0:
+        raise AssertionError("a malformed matrix must score 0 without raising")
+
+
+def test_mismatched_pair_and_foreign_submission_are_refused(
+    export_pair: tuple[dict[str, Any], dict[str, Any]],
+) -> None:
+    """A prompt and key with different item ids, and a submission for another item list, raise."""
+    prompts, key = export_pair
+    other_prompts = copy.deepcopy(prompts)
+    other_prompts["items"][0]["item_id"] = "item-99"
+    with pytest.raises(RuntimeError, match="item ids differ"):
+        pib.check_pair(other_prompts, key)
+
+    other_key = copy.deepcopy(key)
+    other_key["items"]["item-99"] = other_key["items"].pop("item-01")
+    other_key["own_item_ids_sha256"] = pib._ids_digest(list(other_key["items"]))
+    with pytest.raises(RuntimeError, match="names another"):
+        pib.check_pair(prompts, other_key)
+
+    foreign = _reference_submission(key)
+    foreign["item_ids_sha256"] = "0" * 64
+    with pytest.raises(RuntimeError, match="another item list"):
+        pib.grade_against_key(foreign, key)
+
+    inconsistent = copy.deepcopy(key)
+    victim = next(i for i, e in inconsistent["items"].items() if e["kind"] == "projection" and e["identifiable"])
+    inconsistent["items"][victim]["identifiable"] = False
+    with pytest.raises(pib.KeyIntegrityError, match="row-span"):
+        pib.grade_against_key(_reference_submission(key), inconsistent)
+
+
+def test_cli_export_and_grade_round_trip(tmp_path: Path) -> None:
+    """The CLI writes both files, grades a key-built submission, and refuses a submission against a foreign key."""
+    script = Path(pib.__file__).resolve()
+    prompts_path = tmp_path / "prompts.json"
+    key_path = tmp_path / "key.json"
+    subprocess.run(
+        [sys.executable, str(script), "--export-prompts", str(prompts_path), "--export-key", str(key_path)],
+        check=True,
+        capture_output=True,
+    )
+    prompts = json.loads(prompts_path.read_text(encoding="utf-8"))
+    key = json.loads(key_path.read_text(encoding="utf-8"))
+    pib.check_pair(prompts, key)
+    if pib.find_prompt_leaks(prompts, key):
+        raise AssertionError("exported prompt file leaks key content")
+    if "reference_answer" in prompts_path.read_text(encoding="utf-8"):
+        raise AssertionError("prompt file names a reference answer")
+
+    submission_path = tmp_path / "submission.json"
+    submission_path.write_text(json.dumps(_reference_submission(key)), encoding="utf-8")
+    graded = subprocess.run(
+        [sys.executable, str(script), "--grade", str(submission_path), "--key", str(key_path)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    if json.loads(graded.stdout)["total"] != {"items": 6, "passed": 6}:
+        raise AssertionError(f"CLI grading of the reference submission failed: {graded.stdout}")
+
+    foreign_key = copy.deepcopy(key)
+    foreign_key["own_item_ids_sha256"] = "1" * 64
+    foreign_path = tmp_path / "foreign-key.json"
+    foreign_path.write_text(json.dumps(foreign_key), encoding="utf-8")
+    refused = subprocess.run(
+        [sys.executable, str(script), "--grade", str(submission_path), "--key", str(foreign_path)],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    if refused.returncode != 2:
+        raise AssertionError(f"foreign key must be refused with exit 2, got {refused.returncode}")
+    both = subprocess.run(
+        [sys.executable, str(script), "--export-key", str(key_path), "--export-prompts", str(key_path)],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    if both.returncode != 2:
+        raise AssertionError("equal prompt and key paths must be refused")
