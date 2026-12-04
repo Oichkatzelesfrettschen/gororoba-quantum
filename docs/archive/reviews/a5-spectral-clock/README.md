@@ -35,6 +35,7 @@ The Advisor reviewed last, on that head with both reports; its findings are in d
 | Advisor: the echo was offered as the successor readout without its scope; "whether a compiler reduces it to one Z gate" is an identity, and the echo may restate K12 | accepted in dd9e4e97d: C = (L_(e_1) L_(e_10))^2 (checked as `equals_square_of_product`) equals -Z on one register qubit, follows from (L_(e_1) + L_(e_10))^2 = -2 + {L_(e_1), L_(e_10)}, is computed at t = 1 alone and does not separate B_1 from B_2; the README states all four |
 | Advisor: `core-332` gained a pointer unread; `core-300` is a lint and type gate under a header that said "replay" | `core-332` runs the case check and the conformance mode of `qi_coupler_zz_map.py`, the conditional-Ramsey coupler map; the index header reads "the gates that run its programs" |
 | Advisor: stale text beyond the files searched | the map row of `docs/README.md`, the bullet of the identifiability README, row A5-746 and the pull-request body follow the corrected conclusion; no file of the workspace cites the superseded record digest |
+| Hosted Codex round on head aff982ca6, one thread: the single-flip, twist, conjugation, basis-weight and echo items ran in serial comprehensions | fixed in f809c83f5: each list maps through `parallel.ordered_map`; `--check` reproduces the record bytes |
 
 ## Open
 
