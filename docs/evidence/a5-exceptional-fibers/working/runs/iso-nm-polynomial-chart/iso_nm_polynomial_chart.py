@@ -35,9 +35,10 @@ RUNS = HERE.parent
 ROOT = HERE.parents[5]
 ATTACH = ROOT / "docs" / "evidence" / "a5-kernel-attachments"
 STRATA = ROOT / "docs" / "evidence" / "a5-strata-regularity"
-for _extra in (STRATA, ATTACH, ROOT / "gororoba_quantum"):
+for _extra in (STRATA, ATTACH, ROOT / "gororoba_quantum", RUNS / "iso-nm-induced-map"):
     sys.path.insert(0, str(_extra))
 
+import iso_nm_induced_map as im  # noqa: E402
 import nullity16_basepoints as nb  # noqa: E402
 import strata_regularity as strata  # noqa: E402
 import weight_slice_fiber_relations as ws  # noqa: E402
@@ -55,6 +56,7 @@ SOURCES = {
     "strata_equations": Path(strata.eq.__file__).resolve(),
     "derivations": STRATA / "verify_regularity_independent.py",
     "induced_map_record": RUNS / "iso-nm-induced-map" / "result.json",
+    "retained_script": im.cc.SCRIPT,
 }
 INCIDENCE = "Iso->N-"
 MOTIONS: tuple[tuple[tuple[int, int], ...], ...] = (
@@ -68,13 +70,44 @@ MOTIONS: tuple[tuple[tuple[int, int], ...], ...] = (
 ORDERS = (2, 2, 3, 3, 3, 3)
 TRUNCATION = 3
 U = sp.Symbol("u")
-S = sp.symbols("s1:10")
-J0_LINEAR = (S[3], S[6], S[7])
+K2_FAILURES = [8, 8, 12, 12, 12, 12]
 
 
-def _require(condition: bool, message: str) -> None:
-    if not condition:
-        raise SystemExit(message)
+def digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def loaded_modules() -> dict[str, Path]:
+    """Repository modules this process has loaded, by repository-relative path; the producer is hashed apart."""
+    found: dict[str, Path] = {}
+    producer = Path(__file__).resolve()
+    for module in list(sys.modules.values()):
+        origin = getattr(module, "__file__", None)
+        if origin is None:
+            continue
+        path = Path(origin).resolve()
+        if path.suffix != ".py" or path == producer or "site-packages" in path.parts:
+            continue
+        if path.is_relative_to(ROOT):
+            found[path.relative_to(ROOT).as_posix()] = path
+    return found
+
+
+def input_digests() -> dict[str, Any]:
+    return {
+        "producer_sha256": digest(Path(__file__)),
+        **{f"{key}_sha256": digest(path) for key, path in sorted(SOURCES.items())},
+        "modules": {name: digest(path) for name, path in sorted(loaded_modules().items())},
+    }
+
+
+def stale_inputs(recorded: dict[str, Any]) -> list[str]:
+    """Recorded digests that differ from the files on disk; the producer digest is left to --check."""
+    stale = [key for key, path in sorted(SOURCES.items()) if recorded.get(f"{key}_sha256") != digest(path)]
+    modules = recorded.get("modules", {})
+    stale.extend(name for name, value in sorted(modules.items()) if digest(ROOT / name) != value)
+    stale.extend(name for name in sorted(loaded_modules()) if name not in modules)
+    return stale
 
 
 def _zero(m: Any) -> bool:
@@ -387,7 +420,9 @@ def series_solve(shift: int = 0) -> dict[str, Any]:
     return {
         "constant_residual_nonzero": constant_residual,
         "residual_nonzero": sum(1 for e in final if e),
+        "constant_term_nonzero": sum(1 for a in (*u, *t) if s_part(a, 0)),
         "psi_linear_det_nonzero": sp.expand(linear.det()) != 0,
+        "psi_linear_det": text(linear.det()),
         "u_linear_nonzero": sum(1 for a in u if s_part(a, 1)),
         "u_terms": sum(len(a) for a in u),
         "psi_terms": sum(len(a) for a in t),
@@ -407,12 +442,15 @@ def gaussian(text_value: str) -> complex:
 def frame_binding() -> dict[str, Any]:
     """The hypotheses of the Lean theorem on the header frame: values re-read from the A5-743 record.
 
-    Only the alternating check and the group identity are computed here. The pivot, the Schur complement and
-    the frame are values of the A5-743 record, whose hash is an input of this one.
+    Only the alternating check is computed here. The pivot, the Schur complement and the frame are values of the
+    A5-743 record, whose hash is an input of this one; the block size is that of its producer and the 17 header
+    quadruples are those of the retained script. E_a(0) = I holds for every matrix X_a, so the identity entry
+    cannot fail: the content of hP is u(0) = 0, the constant terms of the series solve.
     """
     frames = json.loads(SOURCES["induced_map_record"].read_text(encoding="utf-8"))["frames"]
     basis = ws._c_basis()
     pivot = gaussian(frames["pf_BH_0"])
+    headers = im.cc.read_script()["headers"]
     return {
         "c_alternating_failures": sum(1 for b in basis if not _zero(b + b.T) or any(b[k, k] != 0 for k in range(15))),
         "pf_BH_0": frames["pf_BH_0"],
@@ -422,6 +460,9 @@ def frame_binding() -> dict[str, Any]:
         "group_identity_at_origin": all(
             _zero(exponential(original(split_matrix(terms)), sp.Integer(0)) - sp.eye(15)) for terms in MOTIONS
         ),
+        "block_size": len(im.PIVOT),
+        "header_quadruples": len(headers),
+        "list_length_failures": sum(1 for q in headers if len(im.PIVOT) + len(set(q)) != len(im.PIVOT) + 4),
     }
 
 
@@ -432,10 +473,7 @@ def build() -> dict[str, Any]:
     solves = parallel.ordered_map(series_solve, [0, 1], min_items=2)
     return {
         "schema": SCHEMA,
-        "inputs": {
-            "producer_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-            **{f"{key}_sha256": hashlib.sha256(path.read_bytes()).hexdigest() for key, path in sorted(SOURCES.items())},
-        },
+        "inputs": input_digests(),
         "motions": [[list(term) for term in terms] for terms in MOTIONS],
         "nilpotency": motions[:6],
         "k1_torus_generator": motions[6],
@@ -456,8 +494,14 @@ def build() -> dict[str, Any]:
 
 
 def verdicts(record: dict[str, Any]) -> list[str]:
-    """The predictions of predictions.md against a record; an empty list means every one held."""
+    """The predictions of predictions.md against a record; an empty list means every one held.
+
+    "inputs" and "values" are not predictions: the first compares the recorded digests with the files on disk,
+    the second pins each exact value that the ledger row or the README states beyond its prediction.
+    """
     failed = []
+    if stale_inputs(record["inputs"]):
+        failed.append("inputs")
     rows = record["nilpotency"]
     if [row["nilpotency_order"] for row in rows] != list(ORDERS):
         failed.append("Q1")
@@ -487,11 +531,15 @@ def verdicts(record: dict[str, Any]) -> list[str]:
         and binding["schur_in_maximal_ideal"] is True
         and binding["frame_constant_invertible"] is True
         and binding["group_identity_at_origin"] is True
+        and binding["block_size"] == 6
+        and binding["header_quadruples"] == 17
+        and binding["list_length_failures"] == 0
     ):
         failed.append("Q7")
     series = record["series"]
     if not (
         series["constant_residual_nonzero"] == 0
+        and series["constant_term_nonzero"] == 0
         and series["residual_nonzero"] == 0
         and series["psi_linear_det_nonzero"] is True
         and series["closure_pullback_nonzero"] == 0
@@ -508,6 +556,20 @@ def verdicts(record: dict[str, Any]) -> list[str]:
         ("K7", closure["k7_scaling_nonzero"] == 4 and closure["k7_boost_nonzero"] > 0),
     )
     failed.extend(name for name, held in controls if not held)
+    if not (
+        jac["det_header"] == "-2"
+        and jac["det_weight"] == "-4096"
+        and jac["minor_original"] == "-2*I"
+        and series["psi_linear_det"] == "2048"
+        and series["u_linear_nonzero"] == 6
+        and k1["skew"] is True
+        and [row.get("k2_inverse_congruence_failures") for row in rows] == K2_FAILURES
+        and k3["first_order_failures"] == 14
+        and closure["k5_w8_generators"] == 3
+        and closure["k5_w8_nonzero"] == [0] * 6
+        and closure["k7_boost_nonzero"] == 3
+    ):
+        failed.append("values")
     return failed
 
 
@@ -552,6 +614,23 @@ def self_test() -> list[str]:
         ("K6", ("k6_shifted_basepoint_series", "constant_residual_nonzero"), 0),
         ("K7", ("closure", "k7_scaling_nonzero"), 0),
         ("K7", ("closure", "k7_boost_nonzero"), 0),
+        ("Q7", ("frame_binding", "block_size"), 5),
+        ("Q7", ("frame_binding", "header_quadruples"), 16),
+        ("Q7", ("frame_binding", "list_length_failures"), 1),
+        ("series", ("series", "constant_term_nonzero"), 1),
+        ("inputs", ("inputs", "strata_sha256"), "0" * 64),
+        ("inputs", ("inputs", "modules", "gororoba_quantum/cd_core.py"), "0" * 64),
+        ("values", ("jacobians", "det_header"), "2"),
+        ("values", ("jacobians", "det_weight"), "4096"),
+        ("values", ("jacobians", "minor_original"), "-2"),
+        ("values", ("series", "psi_linear_det"), "1"),
+        ("values", ("series", "u_linear_nonzero"), 5),
+        ("values", ("k1_torus_generator", "skew"), False),
+        ("values", ("nilpotency", 0, "k2_inverse_congruence_failures"), 12),
+        ("values", ("k3_boost", "first_order_failures"), 13),
+        ("values", ("closure", "k5_w8_generators"), 4),
+        ("values", ("closure", "k5_w8_nonzero"), [0, 0, 0, 0, 0, 1]),
+        ("values", ("closure", "k7_boost_nonzero"), 4),
     ]
     for name, path, value in mutants:
         if name in expected:
