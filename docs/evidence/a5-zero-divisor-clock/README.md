@@ -2,9 +2,11 @@
 
 The [spectral-clock record](../a5-spectral-clock/README.md) rejects the clock of e_1 as a test of the
 multiplication, because both of its compiled forms program t, and names the operand e_1 + e_10 as the successor.
-[result.json](result.json) is the exact record of that successor, with the echo of four quarter turns as a control
-inside the same record. [predictions.md](predictions.md) states Z1 to Z15 with falsifiers and entered git in a commit
-of its own (fd3b5107f) before the producer; all fifteen held on the first complete run.
+[result.json](result.json) is the record of that successor, exact identities with simulated values at theta = 1/4,
+with the echo of four quarter turns as a control inside the same record. [predictions.md](predictions.md) states Z1
+to Z15 with falsifiers and entered git in a commit of its own (fd3b5107f) before the producer; its bytes are
+unchanged since. The record contradicts none of the fifteen. That they held on the first complete run is the
+author's statement: git retains the order of the commits and no transcript of the run.
 
 **Evidence class.** The algebra and the product-formula identities are exact (rational arithmetic). The values at
 theta = 1/4 are simulated: enclosures in ball arithmetic at 256 bits, with every inequality decided by enclosures.
@@ -45,10 +47,13 @@ and every t, so its survival cos^2(sqrt 2 theta) is a reference that carries no 
 
 S_n(theta) = (exp(theta A / 2n) exp(theta B / n) exp(theta A / 2n))^n uses A and B alone.
 
-- On a commuting block S_n is exact at every n (Z6, checked at a rational rotation for n = 1, 2, 3).
+- On a commuting block S_n is exact at every n (Z6): exponentials of commuting matrices multiply. The record
+  checks it at a rational rotation for n = 1, 2, 3 and at theta = 1/4 for n = 1 to 16.
 - On an anticommuting block without e_0, with alpha = t theta / n, one step is
   cos^2(alpha) + sin(alpha) cos(alpha) A/t + sin(alpha) B/t (Z7), a rotation by arccos(cos^2(alpha)), so the n-step
-  survival is cos^2(n arccos(cos^2(t theta / n))).
+  survival is cos^2(n arccos(cos^2(t theta / n))). The step is the identity
+  exp(a I/2) exp(a J) exp(a I/2) = cos^2(a) + sin(a) cos(a) I + sin(a) J of two anticommuting units I, J with
+  square -1, which holds at every angle; the record checks it at one rational rotation and at theta = 1/4.
 - **One step returns no contrast.** At n = 1 the e_1 + e_9 arm has survival cos^4(t theta), the law of the other
   arm (Z8). The whole contrast is an effect of the product-formula order, and its error is the error of the
   e_1 + e_9 arm alone.
@@ -63,10 +68,12 @@ At theta = 1/4 (`theta_quarter`):
 The budget 0.00030 on the absolute error of the contrast and the operating step count n = 8 were fixed in
 predictions.md before the run. The error is below the budget from n = 2 at t = 1, by 2.8e-7, and from n = 7 at
 t = 2, by 2.8e-6 (Z10); both margins are thin, so a case would run at n = 8 or above and not at the first admissible
-count.
+count. The record decides the budget on enclosures at every n from 1 to 16; no monotonicity beyond 16 is proved.
 
-The reference at e_0 is equal for the two operands at every n and t (Z11), since its block is the mutated
-quaternion algebra on 1, e_1, e_b, e_1 e_b for both. Its product-formula error at n = 8 is 0.000018694081 at t = 1
+The reference at e_0 is equal for the two operands at every n, theta and t (Z11): a diagonal sign matrix that fixes
+e_0 conjugates the block of e_0 of one operand to that of the other (`reference_blocks_conjugate_by_signs`, exact),
+so every word in A and B has the same e_0 to e_0 entry. The enclosures at theta = 1/4 agree to 1e-60, a numerical
+statement beside the exact one. Its product-formula error at n = 8 is 0.000018694081 at t = 1
 and 0.000060745025 at t = 2, within a factor of two of the first-order estimate 3.0e-4 (1 + 3 t^2) / n^2. At t = 1
 the block of e_0 is an ordinary anticommuting block, so the reference error equals the contrast error at every n.
 The budget binds the contrast and not the reference.
@@ -75,8 +82,8 @@ The budget binds the contrast and not the reference.
 
 At t = 1, A and B are skew with square -1, so the word A B A^T B^T is the echo of four quarter turns and equals
 (A B)^2: +1 where the two commute and -1 where they anticommute (`echo`). It reads the commutation pattern of the
-table above at unit contrast, and it cannot separate B_1 from B_2: at t = 2 the word is +-t^4 on every block without
-e_0 and is not orthogonal (Z15).
+table above at unit contrast. It is an evolution at t = +-1 alone: at t = 2 the word is +-t^4 on every block
+without e_0 and is not orthogonal (Z15), so B_1 and B_2 share no echo protocol and the echo measures no t.
 
 | Control | Change of the table | Probe e_4 | Reference e_0 | Echo at t = 1 |
 |---|---|---|---|---|
@@ -84,8 +91,10 @@ e_0 and is not orthogonal (Z15).
 | plane of e_2 (Z13) | e_1 e_2, e_2 e_1, e_1 e_3, e_3 e_1 reversed | unchanged | unchanged | sign reversed on the four inputs of the block of e_2, nowhere else |
 | far (Z14) | e_2 e_4, e_4 e_2 reversed | A and B unchanged | | |
 
-A mutant reverses one plane of L_(e_1) in both orders, which keeps the operator skew; a one-sided reversal gives a
-non-skew operator and no evolution. Reading "single-plane echo mutation" as this two-sided reversal is an
+A mutant reverses one plane of L_(e_1) in both orders, which keeps the operator skew (`skew`, every table); a
+one-sided reversal gives a non-skew operator and no evolution. `reversed_products` lists the entries each table
+reverses. The exact statements behind Z12 and Z13 are the relation and the squares on the probe block and the
+equality of the probe and reference blocks with those of `cd_core`; the values at theta = 1/4 sample them. Reading "single-plane echo mutation" as this two-sided reversal is an
 interpretation of this record. The probe at e_4 is blind to a mutation outside its block (Z13), which the echo over
 all inputs detects.
 
@@ -101,6 +110,7 @@ all inputs detects.
 
 ## Open
 
+- Z10 for n above 16: the closed forms decrease in n on the range checked, and no proof covers every later n.
 - No circuit: the block encoding or the rotations that realize exp(phi A) and exp(phi B), their gate counts and
   their noise are not derived.
 - The reference error has no closed form for t^2 != 1; the estimate is first order.
@@ -111,7 +121,7 @@ all inputs detects.
     "$PYTHON" -B -W error scripts/a5_zero_divisor_clock.py --check docs/evidence/a5-zero-divisor-clock/result.json
     "$PYTHON" -B -W error scripts/a5_zero_divisor_clock.py --self-test
 
-`--check` recomputes the record and compares bytes (1.1 s, 37 MB under ci-py3.14.7 with python-flint 0.9).
+`--check` recomputes the record and compares bytes (1.9 s, 38 MB under ci-py3.14.7 with python-flint 0.9).
 `--self-test` runs eleven controls in normal and `-O` modes: eight pair a property on the record's input with a
 mutant table, operand, parameter or step count on which it fails, and three feed `validate` a tampered record. Gates
 `core-a5-zero-divisor-clock` and `core-a5-zero-divisor-clock-self-test`.

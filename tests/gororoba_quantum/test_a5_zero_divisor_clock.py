@@ -77,10 +77,26 @@ def test_plane_mutant_exchanges_the_laws() -> None:
 
 def test_budget_is_met_from_seven_steps_at_t_two() -> None:
     steps = record.numeric_item(("a5", 2))["steps"]
-    expect([steps[str(n)]["below_budget"] for n in record.STEPS], [False, False, False, True, True, True])
+    expect([steps[str(n)]["below_budget"] for n in record.STEPS], [n >= 7 for n in range(1, 17)])
     expect(steps["1"]["contrast"], "0.000000000000")
 
 
 def test_echo_is_a_sign_at_t_one_only() -> None:
     expect(record.echo_item(("a5", "e1+e10", Fraction(1)))["plus_one"], [j for j in range(32) if j & 4])
     expect(record.echo_item(("a5", "e1+e10", Fraction(2)))["orthogonal"], False)
+
+
+def test_far_table_reverses_two_products_and_the_reference_blocks_are_sign_conjugate() -> None:
+    expect(record.reversed_products("far"), [[2, 4], [4, 2]])
+    expect(record.reversed_products("a5"), [])
+    expect(record.reference_blocks_conjugate(("a5", Fraction(2))), True)
+    one = [[Fraction(0), Fraction(1)], [Fraction(-1), Fraction(0)]]
+    other = [[Fraction(0), Fraction(2)], [Fraction(-2), Fraction(0)]]
+    expect(record.sign_conjugate((one, one), (one, other)), False)
+
+
+def test_decimal_rounds_the_midpoint_exactly() -> None:
+    record.ctx.prec = record.PRECISION
+    expect(record.decimal(record.ball(Fraction(-1, 8))), "-0.125000000000")
+    expect(record.decimal(record.ball(Fraction(1, 3))), "0.333333333333")
+    expect(record.decimal(record.ball(0)), "0.000000000000")

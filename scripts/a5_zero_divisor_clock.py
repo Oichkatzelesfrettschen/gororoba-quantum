@@ -61,7 +61,7 @@ REFERENCE = 0
 HALF_ANGLE: tuple[Fraction, Fraction] = (Fraction(4, 5), Fraction(3, 5))
 """Cosine and sine of half the step angle alpha of the rational product-formula checks."""
 THETA = Fraction(1, 4)
-STEPS: tuple[int, ...] = (1, 2, 6, 7, 8, 16)
+STEPS: tuple[int, ...] = tuple(range(1, 17))
 OPERATING_STEPS = 8
 BUDGET = Fraction(3, 10000)
 """Absolute error allowed on the contrast; predictions.md fixes it and the operating step count before the run."""
@@ -161,8 +161,48 @@ def operators(table: str, name: str, t: Fraction) -> tuple[Rows, Rows]:
     return left_unit(table, t, 1), left_unit(table, t, OPERANDS[name])
 
 
+def is_skew(a: Rows) -> bool:
+    return is_zero(plus(a, transpose(a)))
+
+
+def ordered_block(b: int, j: int) -> tuple[int, ...]:
+    return (j, j ^ 1, j ^ b, j ^ 1 ^ b)
+
+
+def sign_conjugate(first: tuple[Rows, Rows], second: tuple[Rows, Rows]) -> bool:
+    """Whether one diagonal sign matrix that fixes the first basis vector conjugates each first matrix to the second."""
+    size = len(first[0])
+    for mask in range(1 << (size - 1)):
+        signs = [1] + [-1 if mask >> k & 1 else 1 for k in range(size - 1)]
+        if all(
+            x[r][c] == signs[r] * signs[c] * y[r][c]
+            for x, y in zip(first, second, strict=True)
+            for r in range(size)
+            for c in range(size)
+        ):
+            return True
+    return False
+
+
+def reference_blocks_conjugate(job: tuple[str, Fraction]) -> bool:
+    """Z11 for every angle and step count: the blocks of e_0 of the two operands differ by signs of basis vectors.
+
+    The conjugating matrix fixes e_0, so every word in A and B has the same e_0 to e_0 entry for both operands.
+    """
+    table, t = job
+    pairs = []
+    for name, b in OPERANDS.items():
+        a_rows, b_rows = operators(table, name, t)
+        block = ordered_block(b, REFERENCE)
+        pairs.append((restrict(a_rows, block), restrict(b_rows, block)))
+    return sign_conjugate(pairs[0], pairs[1])
+
+
 def probe_law(g: Rows, t: Fraction) -> dict[str, str]:
-    """The identity that the probe input satisfies: its minimal polynomial in G^2 gives the survival law."""
+    """The identity that the probe input satisfies; for a skew G its minimal polynomial in G^2 gives the survival law.
+
+    Skewness removes the odd moments of G at the probe; algebra_item records it for A and B.
+    """
     e = [Fraction(int(k == PROBE)) for k in range(DIMENSION)]
     g2 = apply(g, apply(g, e))
     g4 = apply(g, apply(g, g2))
@@ -193,7 +233,16 @@ def algebra_item(job: tuple[str, str, Fraction]) -> dict[str, Any]:
     anticommutator = plus(times(a_rows, b_rows), times(b_rows, a_rows))
     e_0 = [Fraction(int(k == REFERENCE)) for k in range(DIMENSION)]
     g2_reference = apply(g, apply(g, e_0))
+    base_a, base_b = operators("a5", name, t)
+
+    def unchanged(j: int) -> bool:
+        block = block_of(b, j)
+        return restrict(a_rows, block) == restrict(base_a, block) and restrict(b_rows, block) == restrict(base_b, block)
+
     return {
+        "skew": is_skew(a_rows) and is_skew(b_rows),
+        "probe_block_equals_cd_core": unchanged(PROBE),
+        "reference_block_equals_cd_core": unchanged(REFERENCE),
         "blocks_invariant": not any(leaks(rows, block) for rows in (a_rows, b_rows) for block in blocks(b)),
         "pattern": pattern,
         "squares_are_minus_t2_off_the_reference_block": squares,
@@ -263,11 +312,18 @@ def ball_matrix(rows: Rows, factor: Fraction) -> arb_mat:
 
 
 def decimal(value: arb) -> str:
+    """The enclosure's midpoint rounded to PLACES decimals, refused within 1e-10 of a unit of a rounding boundary."""
     require(bool(value.rad() < ball(Fraction(1, 10**30))), "an enclosure is wider than 1e-30")
-    return f"{round(float(value.mid()), PLACES) + 0.0:.{PLACES}f}"
+    mantissa, exponent = value.mid().man_exp()
+    scaled = Fraction(int(mantissa)) * Fraction(2) ** int(exponent) * 10**PLACES
+    units = round(scaled)
+    require(abs(scaled - units) < Fraction(1, 2) - Fraction(1, 10**10), "a midpoint sits on a rounding boundary")
+    digits = f"{abs(units):0{PLACES + 1}d}"
+    return ("-" if units < 0 else "") + digits[:-PLACES] + "." + digits[-PLACES:]
 
 
 def within(value: arb, target: arb) -> bool:
+    """Agreement of two enclosures to 1e-60, a numerical statement; the exact ones are the Fraction identities."""
     return bool(abs(value - target) < ball(Fraction(1, 10**60)))
 
 
@@ -320,7 +376,7 @@ def numeric_item(job: tuple[str, int]) -> dict[str, Any]:
             "arms_follow_the_step_laws": all(
                 arm_law[name] in formula and within(probe[name][1][n], formula[arm_law[name]]) for name in OPERANDS
             ),
-            "reference_equal_for_both_operands": within(reference["e1+e10"][1][n], reference["e1+e9"][1][n]),
+            "reference_agrees_for_both_operands": within(reference["e1+e10"][1][n], reference["e1+e9"][1][n]),
             "reference_error": decimal(reference_error),
             "reference_error_within_factor_two_of_estimate": bool(
                 reference_error > estimate / 2 and reference_error < estimate * 2
@@ -358,6 +414,12 @@ def far_changes_nothing() -> bool:
     return all(operators("far", name, t) == operators("a5", name, t) for name in OPERANDS for t in MUTANT_TS)
 
 
+def reversed_products(table: str) -> list[list[int]]:
+    """The ordered products e_p e_q whose sign differs from cd_core on the table named."""
+    base, other = sign_table("a5"), sign_table(table)
+    return [[p, q] for p in range(DIMENSION) for q in range(DIMENSION) if base[p][q] != other[p][q]]
+
+
 def build_result() -> dict[str, Any]:
     require(
         all(
@@ -379,6 +441,8 @@ def build_result() -> dict[str, Any]:
     numeric = parallel.ordered_map(numeric_item, numeric_jobs, min_items=2)
     echo = parallel.ordered_map(echo_item, echo_jobs, min_items=2)
     blind = parallel.ordered_map(sign_blind, names, min_items=2)
+    reference_jobs = [("a5", t) for t in TS] + [(table, t) for table in ("plane4", "plane2") for t in MUTANT_TS]
+    conjugate = parallel.ordered_map(reference_blocks_conjugate, reference_jobs, min_items=2)
     return {
         "schema": "a5-zero-divisor-clock-v1",
         "parameters": {
@@ -394,6 +458,10 @@ def build_result() -> dict[str, Any]:
         "product_formula": {key(*job): row for job, row in zip(formula_jobs, formula, strict=True)},
         "theta_quarter": {key(*job): row for job, row in zip(numeric_jobs, numeric, strict=True)},
         "echo": {key(*job): row for job, row in zip(echo_jobs, echo, strict=True)},
+        "reference_blocks_conjugate_by_signs": {
+            key(*job): row for job, row in zip(reference_jobs, conjugate, strict=True)
+        },
+        "reversed_products": {table: reversed_products(table) for table in TABLES},
         "far_mutant_changes_no_operator": far_changes_nothing(),
     }
 
@@ -427,7 +495,12 @@ def negated(text: str) -> str:
 
 
 def validate(result: dict[str, Any]) -> None:
-    """Every prediction Z1 to Z15 against the record; a failed prediction ends the run."""
+    """The record's checks of Z1 to Z15; a failed check ends the run.
+
+    Z6 to Z8 are checked at one rational rotation and at theta = 1/4, Z10 on every step count of STEPS, Z11 to Z13
+    through exact block statements (sign conjugacy of the reference blocks, the relation and squares on the probe
+    block, equality of blocks with cd_core) and on the grid at theta = 1/4.
+    """
     algebra, formula = result["algebra"], result["product_formula"]
     numeric, echo = result["theta_quarter"], result["echo"]
     names = list(OPERANDS)
@@ -438,6 +511,21 @@ def validate(result: dict[str, Any]) -> None:
         "algebra keys",
     )
     require(all(row["blocks_invariant"] for row in algebra.values()), "Z1: every block is invariant")
+    require(all(row["skew"] for row in algebra.values()), "A and B are skew on every table")
+    require(
+        all(row["squares_are_minus_t2_off_the_reference_block"] for row in algebra.values()),
+        "A^2 = B^2 = -t^2 off the reference block on every table",
+    )
+    require(
+        result["reversed_products"] == {name: sorted([p, q] for p, q in flips) for name, flips in TABLES.items()},
+        "each mutant table reverses its listed products and no other",
+    )
+    require(all(result["reference_blocks_conjugate_by_signs"].values()), "Z11: the reference blocks are conjugate")
+    require(
+        set(result["reference_blocks_conjugate_by_signs"])
+        == {key("a5", t) for t in TS} | {key(m, t) for m in ("plane4", "plane2") for t in MUTANT_TS},
+        "reference keys",
+    )
     for name in names:
         require(len(result["blocks"][name]) == 8, "Z1: eight blocks")
         for t in TS:
@@ -498,7 +586,7 @@ def validate(result: dict[str, Any]) -> None:
             below = n >= BELOW_FROM[scale]
             require(step["below_budget"] is below and step["above_budget"] is not below, f"Z10: budget at n = {n}")
             require(step["arms_follow_the_step_laws"], f"Z6, Z7: step laws at n = {n}, t = {scale}")
-            require(step["reference_equal_for_both_operands"], f"Z11: equal references at n = {n}")
+            require(step["reference_agrees_for_both_operands"], f"Z11: equal references at n = {n}")
         require(
             row["steps"][str(BELOW_FROM[scale])]["error"].startswith(EXPECTED["first_below"][str(scale)]),
             f"Z10: error at the first step count below the budget, t = {scale}",
@@ -526,6 +614,20 @@ def validate(result: dict[str, Any]) -> None:
         for t in MUTANT_TS:
             base = algebra[key("a5", name, t)]
             other = "cos^2(sqrt 2 t theta)" if name == "e1+e10" else "cos^4(t theta)"
+            swapped_relation = "anticommute" if name == "e1+e10" else "commute"
+            require(
+                algebra[key("plane4", name, t)]["pattern"][str(PROBE)] == swapped_relation,
+                "Z12: the relation on the probe block is exchanged",
+            )
+            require(
+                algebra[key("plane4", name, t)]["reference_block_equals_cd_core"],
+                "Z12: the reference block is the block of cd_core",
+            )
+            require(
+                algebra[key("plane2", name, t)]["probe_block_equals_cd_core"]
+                and algebra[key("plane2", name, t)]["reference_block_equals_cd_core"],
+                "Z13: the probe and reference blocks are the blocks of cd_core",
+            )
             require(algebra[key("plane4", name, t)]["probe"]["law"] == other, "Z12: the probe law is exchanged")
             require(algebra[key("plane4", name, t)]["reference_satisfies_g2_plus_2"], "Z12: the reference law")
             require(algebra[key("plane2", name, t)]["probe"] == base["probe"], "Z13: the probe law is unchanged")
@@ -605,8 +707,8 @@ def self_test() -> None:
         "Z13, Z15 the echo against t = 2 and the plane of e_2",
     )
     control(
-        far_changes_nothing(),
-        operators("plane2", "e1+e10", one) != operators("a5", "e1+e10", one),
+        far_changes_nothing() and reversed_products("far") == [[2, 4], [4, 2]],
+        reversed_products("a5") == [] and operators("plane2", "e1+e10", one) != operators("a5", "e1+e10", one),
         "Z14 the far mutant against the plane of e_2",
     )
     result = build_result()
