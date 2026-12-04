@@ -5142,6 +5142,24 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_common_corpus.py --check docs/evidence/a5-common-corpus/corpus.json && sha256sum -c docs/evidence/a5-common-corpus/source_hashes.sha256",
+      "name": "core-a5-common-corpus",
+      "seconds": 5.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-common-corpus/corpus.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_common_corpus.py --self-test && \"$PYTHON\" -B -W error -O scripts/a5_common_corpus.py --self-test",
+      "name": "core-a5-common-corpus-self-test",
+      "seconds": 10.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_twist_moments.py --check docs/evidence/a5-twist-moments/result.json",
       "name": "core-a5-twist-moments",
       "seconds": 40.0,
