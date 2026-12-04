@@ -115,6 +115,26 @@ five exact-rational benchmark families under one strict dual-axis grading rule:
    `originality_axis` (`affects_correctness: false`) independently; a high originality score never rescues a wrong
    identifiability classification or prediction.
 
+### Solver-facing export and separately held key [E]
+
+`--export-prompts PATH` writes the benchmark items a solver may see, and `--export-key PATH` writes the grading key for
+the same items. `--grade SUBMISSION --key KEYPATH` grades a submission with `grade_submission` and
+`grade_bt_twist_submission`. The key is held outside this repository (owner decision of 2026-12-03); the code takes it as a path argument and
+no export enters the repository.
+
+- A prompt item holds a neutral item id, the family label, the observed projection and views, the held-out projection and
+  the question. The key holds the verdict, the reference prediction or witnesses and the matrices the graders read.
+- The two files carry a schema string and the sha256 of each other's sorted item-id list, and the key carries the sha256
+  of the canonical prompt items; `check_pair` refuses a pair whose ids or prompt content differ, and a submission carries
+  the digest of the item list it answers.
+- Exported: the 4D and 5D projection items, the 64D external-frame item and the 32D scalar-twist item (six items).
+  Left out: the transverse perturbation ranks (family 4), the 64D held-out product and nullity (family 5 apart from its
+  frame item) and the scope-boundary controls (family 6), because no existing grading rule scores them.
+- The prompt file hides the answers; the script source holds every fixture, so a solver that reads this repository
+  is not blinded.
+- `find_prompt_leaks` is the rejecting control: tests plant a predicted view, a verdict boolean and twist values in a prompt
+  and require a report for each.
+
 ## Cross-references
 
 - Burgundy-team review record: [projection-identifiability-benchmark/README.md](../../archive/reviews/projection-identifiability-benchmark/README.md)

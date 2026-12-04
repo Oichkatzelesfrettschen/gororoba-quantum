@@ -1,0 +1,437 @@
+{
+  "arcs": {
+    "a-np": {
+      "coordinates": {
+        "s1": "((-1)+(0)*i)*t^1",
+        "s2": "((-2)+(0)*i)*t^1",
+        "s3": "((-3)+(0)*i)*t^1",
+        "s4": "((-5)+(0)*i)*t^1",
+        "s5": "0",
+        "s6": "((-7)+(0)*i)*t^1",
+        "s7": "((-11)+(0)*i)*t^1",
+        "s8": "0",
+        "s9": "((197/4)+(0)*i)*t^1"
+      },
+      "iso_nonzero": 2,
+      "jw_nonzero": 0,
+      "rank_at_0": 6,
+      "rank_at_3_7": 10
+    },
+    "b-identity": {
+      "coordinates": {
+        "s1": "t",
+        "s2": "2*t",
+        "s3": "0",
+        "s4": "0",
+        "s5": "0",
+        "s6": "3*t",
+        "s7": "0",
+        "s8": "5*t^3",
+        "s9": "-10*t^3"
+      },
+      "iso_nonzero": 3,
+      "jw_nonzero": 2,
+      "rank_at_0": 6,
+      "rank_at_3_7": 14
+    },
+    "b-np": {
+      "coordinates": {
+        "s1": "((-1)+(0)*i)*t^1",
+        "s2": "((-2)+(0)*i)*t^1",
+        "s3": "0",
+        "s4": "0",
+        "s5": "0",
+        "s6": "((-3)+(0)*i)*t^1",
+        "s7": "((-5)+(0)*i)*t^3",
+        "s8": "0",
+        "s9": "((10)+(0)*i)*t^3"
+      },
+      "iso_nonzero": 2,
+      "jw_nonzero": 0,
+      "rank_at_0": 6,
+      "rank_at_3_7": 10
+    },
+    "c-np": {
+      "coordinates": {
+        "s1": "((-1)+(0)*i)*t^1",
+        "s2": "((11)+(0)*i)*t^2+((-3/2)+(0)*i)*t^1",
+        "s3": "((-1)+(0)*i)*t^2",
+        "s4": "((-3)+(0)*i)*t^2",
+        "s5": "0",
+        "s6": "((-77)+(0)*i)*t^3+((51/4)+(0)*i)*t^2+((5)+(0)*i)*t^1",
+        "s7": "((-7)+(0)*i)*t^3",
+        "s8": "0",
+        "s9": "((-5)+(0)*i)*t^2"
+      },
+      "iso_nonzero": 2,
+      "jw_nonzero": 0,
+      "rank_at_0": 6,
+      "rank_at_3_7": 10
+    }
+  },
+  "chart": {
+    "c_entries": 105,
+    "np_frame_differ": 0,
+    "transport_differ": 0
+  },
+  "failed_predictions": [],
+  "germs": {
+    "iso_minus_in_plus": 0,
+    "iso_plus_in_minus": 0,
+    "w8_minus_in_plus": 0,
+    "w8_plus_in_minus": 0,
+    "w8_plus_raw_in_minus": 3
+  },
+  "inputs": {
+    "c_minus_sha256": "412e8deeb4932a7244fa5873ac78d2a705241fdfc0b9cff48096a8ffbc7ab388",
+    "c_plus_sha256": "3e290ad632716fc8507b71e698901fa0760b4154b4a16fb17a7ecf7c21438b8e",
+    "iso_minus_sha256": "a6a586164e71e000fe8a3d17418b1f48960147c9e1c533550a7d59e0c4df395f",
+    "iso_plus_sha256": "580f4ff05291e8673dda7c4476d541864619bb5fdf8efda2c459471171f2e41e",
+    "producer_sha256": "a3f1ae05bbcb71d4f6d03b4c583a84fc5b5c671d5770ba98dceb32c69511684d",
+    "relations_plus_sha256": "fd3677a0aa9709c014ad8aa3a738e886a9b580dd3b8282066c21e61530776571",
+    "selection_plus_sha256": "2007b8d2c437196125386921fc2f27026280ac8dbd51c2189ac3244d903676ce"
+  },
+  "limits": [
+    {
+      "arc": "a",
+      "limit_nonzero": 19,
+      "order_all": 2,
+      "order_selected": 2,
+      "perturbed": false,
+      "primes": [
+        [
+          20,
+          9,
+          0
+        ],
+        [
+          30,
+          4,
+          27
+        ]
+      ],
+      "relations": 144,
+      "relations_nonzero_at_limit": 0,
+      "transported": true
+    },
+    {
+      "arc": "b",
+      "limit_nonzero": 7,
+      "order_all": 4,
+      "order_selected": 4,
+      "perturbed": false,
+      "primes": [
+        [
+          20,
+          9,
+          0
+        ],
+        [
+          30,
+          4,
+          0
+        ]
+      ],
+      "relations": 144,
+      "relations_nonzero_at_limit": 0,
+      "transported": true
+    },
+    {
+      "arc": "c",
+      "limit_nonzero": 21,
+      "order_all": 4,
+      "order_selected": 4,
+      "perturbed": false,
+      "primes": [
+        [
+          20,
+          9,
+          26
+        ],
+        [
+          30,
+          4,
+          0
+        ]
+      ],
+      "relations": 144,
+      "relations_nonzero_at_limit": 0,
+      "transported": true
+    },
+    {
+      "arc": "a",
+      "limit_nonzero": 19,
+      "order_all": 2,
+      "order_selected": 2,
+      "perturbed": true,
+      "primes": [
+        [
+          20,
+          9,
+          1
+        ],
+        [
+          30,
+          4,
+          56
+        ]
+      ],
+      "relations": 144,
+      "relations_nonzero_at_limit": 19,
+      "transported": true
+    }
+  ],
+  "maps": {
+    "broken": {
+      "basepoint": "other",
+      "closures": {
+        "Iso_to_Iso": 1,
+        "Nm_to_Np": 1,
+        "Np_to_Nm": 1,
+        "W8_to_W8": 1,
+        "Xm_to_Xp": 37,
+        "Xp_to_Xm": 37,
+        "point_Nm": 0,
+        "point_Np": 0
+      },
+      "equivariance_failures": 15,
+      "signs": [
+        1,
+        1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    "chi16": {
+      "anti_linear": true,
+      "basepoint": "other"
+    },
+    "chi4": {
+      "basepoint": "z0(N-)",
+      "closures": {
+        "Iso_to_Iso": 0,
+        "Nm_to_Np": 7,
+        "Np_to_Nm": 7,
+        "W8_to_W8": 0,
+        "Xm_to_Xp": 1,
+        "Xp_to_Xm": 1,
+        "point_Nm": 0,
+        "point_Np": 0
+      },
+      "equivariance_failures": 0,
+      "signs": [
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    "chi8": {
+      "basepoint": "z0(N+)",
+      "closures": {
+        "Iso_to_Iso": 0,
+        "Nm_to_Np": 0,
+        "Np_to_Nm": 0,
+        "W8_to_W8": 0,
+        "Xm_to_Xp": 0,
+        "Xp_to_Xm": 0,
+        "point_Nm": 0,
+        "point_Np": 0
+      },
+      "equivariance_failures": 0,
+      "signs": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    "chi9": {
+      "basepoint": "-z0(N+)",
+      "closures": {
+        "Iso_to_Iso": 0,
+        "Nm_to_Np": 0,
+        "Np_to_Nm": 0,
+        "W8_to_W8": 0,
+        "Xm_to_Xp": 0,
+        "Xp_to_Xm": 0,
+        "point_Nm": 0,
+        "point_Np": 0
+      },
+      "equivariance_failures": 0,
+      "signs": [
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        1
+      ]
+    }
+  },
+  "predictions_held": true,
+  "schema": "gororoba.a5.w8-np-chi8-transport/1",
+  "slice_map": {
+    "image_of": [
+      1,
+      2,
+      3,
+      5,
+      4,
+      6,
+      8,
+      7,
+      9
+    ],
+    "matrix": [
+      [
+        "(-1)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i"
+      ],
+      [
+        "(0)+(0)*i",
+        "(-1)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i"
+      ],
+      [
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(-1)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i"
+      ],
+      [
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(-1)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i"
+      ],
+      [
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(-1)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i"
+      ],
+      [
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(-1)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i"
+      ],
+      [
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(-1)+(0)*i",
+        "(0)+(0)*i"
+      ],
+      [
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(-1)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i"
+      ],
+      [
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(0)+(0)*i",
+        "(-1)+(0)*i"
+      ]
+    ],
+    "monomial": true,
+    "outside_span": 0
+  },
+  "transversality": {
+    "generators": 15,
+    "joint_rank": 15,
+    "tangent_rank": 6
+  }
+}

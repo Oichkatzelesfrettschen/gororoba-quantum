@@ -42,7 +42,7 @@ Reproduce with `"$PYTHON" docs/evidence/a5-exceptional-fibers/ledger.py --summar
 | 1, per-degree h_d | complete at both primes for the six fiber classes | A5-001, A5-005 to A5-009, A5-335 (E8-bar degree 6, the last cell of the earlier count) | none |
 | 2, F(I) = k[y] / K2 in every degree | complete at both primes: VB (A5-005, A5-015, A5-016), same-sign X (A5-304), Iso (A5-067), W8 (A5-066), E8-bar -> N+- on the header slices (A5-559) and by direct Rees saturation on the weight slice at all eight sign, prime and root cells (A5-572, A5-573, A5-587) | as listed | a receipt only: X+ -> N+ at 32009 has no retained K2 file (A5-304) |
 | 3, characteristic 0 | all 33 incidences have a fiber cone over Q(i) on a retained slice: the 22 incidences of nullity 8 to 12 and 12 to 16 (A5-402, A5-405, A5-408), opposite-sign X (A5-270), same-sign X (A5-305), Iso, W8 and E8-bar into N+- on the weight slice (A5-446, A5-448, A5-457 with A5-474 and A5-475), and E8-bar -> VB (A5-597) | as listed; the header and weight slices are joined over Q(i) by the induced map for E8-bar (A5-598), same-sign X (A5-644), W8 (A5-724) and Iso (A5-727) | the boost direction of the V and VB orbits |
-| 4, real limit sets | proved on the retained slice germ at 27 of 33 incidences: 14 of nullity 8 to 12 (A5-411), 8 of nullity 12 to 16 (A5-412), the four X incidences into N+- (A5-417), W8 -> N- (A5-741, 2026-12-02); G_2(C) x C^* equivariance moves the basepoint on B9, V^a+-, N+ and N- (A5-415) | as listed | E8-bar -> VB; Iso and E8-bar into N+- and W8 -> N+ (A5-418, survives); the boost direction on V and VB (A5-419, survives); A5-250 stays open for these |
+| 4, real limit sets | proved on the retained slice germ at 28 of 33 incidences: 14 of nullity 8 to 12 (A5-411), 8 of nullity 12 to 16 (A5-412), the four X incidences into N+- (A5-417), W8 -> N- (A5-741, 2026-12-02), W8 -> N+ (A5-742, 2026-12-03, the chi_8 transport of A5-741); G_2(C) x C^* equivariance moves the basepoint on B9, V^a+-, N+ and N- (A5-415) | as listed | E8-bar -> VB; Iso and E8-bar into N+- (A5-418, survives); the boost direction on V and VB (A5-419, survives); A5-250 stays open for these |
 | Kernel bundles and gluing | nullity-8 ordinary classes computed (A5-396, survives); composed limits lie in linear sections (A5-420) | as listed | nullity-4 classification (A5-389, open); the flat-family clause of A5-420; the global attaching maps |
 | Machine-checked | the algebra (signs, nullity doubling, two-term nullity, the G_2 derivation span), the eight W8 arc-matrix ranks (gororoba-math `rocq/quantum/A5W8ArcMatrixRanks.v`) and the six-block Schur-Pfaffian identity over every commutative ring (formal target 2) | A5-453, A5-500, A5-448, A5-593 in general | no fiber-cone, Rees or Hilbert-function statement is formalized |
 
@@ -58,8 +58,8 @@ reading what its rows cover, so a proved row about a computed lift does not make
 |---|---|---|---|---|---|
 | cone | the fiber cone over Q(i) on a retained slice at the retained basepoint | 33 | 0 | 0 | 0 |
 | identification | the computed presentation is the geometric fiber; where two slices were computed, the computed lift is the map the change of slice induces | 0 | 8 | 0 | 25 |
-| real_arcs | the two-sided real limit statement at the retained basepoint: every fiber plane is a limit of real kernels along a real arc, every other plane is excluded | 27 | 0 | 6 | 0 |
-| boundary | the fiber and the real limit set at every point of the boundary orbit | 22 | 10 | 1 | 0 |
+| real_arcs | the two-sided real limit statement at the retained basepoint: every fiber plane is a limit of real kernels along a real arc, every other plane is excluded | 28 | 0 | 5 | 0 |
+| boundary | the fiber and the real limit set at every point of the boundary orbit | 23 | 9 | 1 | 0 |
 | formal | a proof-assistant certificate of the fiber statement | 0 | 0 | 33 | 0 |
 
 Scope of the counts, after the reviews of 2026-11-30:
@@ -69,17 +69,18 @@ Scope of the counts, after the reviews of 2026-11-30:
 - An equivalence of ideals does not identify the geometric map: two presentations can define isomorphic fibers while
   the computed matrix is not the map the change of slice induces. The eight two-slice cells (same-sign X, Iso, W8 and
   E8-bar into N+ and N-) are partial for that reason. Iso -> N- carries exact lift, spanning and independence identities
-  (A5-731, A5-733); the N+ cells reach N- through the inner grading character chi_8 (A5-732, A5-734), not the doubling
+  (A5-731, A5-733) and the induced-map theorem with its acceptance test on them (A5-743, with its germ hypothesis proved as A5-744
+  and its universal Pfaffian lemma and local-product deduction owed as checked proofs); the N+ cells reach N- through the inner grading character chi_8 (A5-732, A5-734), not the doubling
   involution of A5-013.
-- "27 of 33" counts the two-sided real statement on the retained slice germ at the retained basepoint; W8 -> N-
-  joined on 2026-12-02 (A5-741). The six open cells are E8-bar -> VB (A5-250), Iso and E8-bar into N+ and N-, and
-  W8 -> N+ (A5-418, survives). A complex fiber does not by
+- "28 of 33" counts the two-sided real statement on the retained slice germ at the retained basepoint; W8 -> N-
+  joined on 2026-12-02 (A5-741) and W8 -> N+ on 2026-12-03 (A5-742, by the grading character chi_8). The five open
+  cells are E8-bar -> VB (A5-250) and Iso and E8-bar into N+ and N- (A5-418, survives). A complex fiber does not by
   itself say which real kernel planes are limits of real arcs: x^2 + y^2 = 0 and x^2 - y^2 = 0 have equal Hilbert
   functions over C, while their real points are the origin and two lines.
-- Boundary coverage is done at the 22 incidences where A5-415 applies and the real statement holds at the basepoint:
+- Boundary coverage is done at the 23 incidences where A5-415 applies and the real statement holds at the basepoint:
   A5-415 carries the limits along every approach and the fiber to every point of the boundary orbit, which its G_2(C) x
   C^* orbit fills, and the complex coordinates parametrize the real doubly pure space (A5-411). It is partial at Iso and
-  E8-bar into N+ and N- and at W8 -> N+, whose real statement is open; at the four VB incidences of W8, Iso, X+ and X-, which rest
+  E8-bar into N+ and N-, whose real statement is open; at the four VB incidences of W8, Iso, X+ and X-, which rest
   on boost stability (A5-602, proved), fiber-cone constancy (A5-603, survives) and three sampled boost values (A5-419,
   survives); and at E8-bar -> VB, which rests on twelve sampled boost values (A5-600). E8-bar -> V is open.
 - Compatibility of the choices along a chain 8 -> 12 -> 16 is a separate claim (A5-420, flat-family clause open), and
@@ -89,8 +90,11 @@ The argument reported on 2026-11-30 for W8 -> N- (curve selection on the kernel 
 chart) is now written out, reviewed and proved as A5-741
 ([w8-nm-real-limits](../../evidence/a5-exceptional-fibers/working/runs/w8-nm-real-limits/README.md)). It has three
 new W8 arcs reaching C_20, C_20 n C_30 and C_30; the two controls of the outside replay are not retained, at the
-owner's choice. Still not located by a search of the ledger, the slice-map run READMEs and `docs/`, so no cell rests on
-them: the same argument for Iso -> N- and the transfer to N+ by a real sign automorphism; an ordinary geometric
+owner's choice. The transfer to N+ by a real sign automorphism is retained for W8 as A5-742
+([w8-np-chi8-transport](../../evidence/a5-exceptional-fibers/working/runs/w8-np-chi8-transport/README.md)): the
+grading character chi_8, checked on every C(z), on the global W8 and Iso closure ideals and on the retained charts and
+germs. Still not located by a search of the ledger, the slice-map run READMEs and `docs/`, so no cell rests on them: the
+same argument for Iso -> N-; an ordinary geometric
 comparison for the W8 and Iso slice maps; and, for same-sign X, two minors absent from the raw weight-slice ideal that
 lie in its radical.
 
