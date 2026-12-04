@@ -190,9 +190,58 @@ def matched(left: list[Any], right: list[Any]) -> int:
     return count
 
 
-def germ(minus: dict[str, Any], plus: dict[str, Any], subst: list[Any]) -> dict[str, int]:
+def _at(value: Any, **fixed: int) -> Any:
+    """value with the named coordinates set to integer constants."""
+    zero = cc.ONE.re - cc.ONE.re
+    subst = [(cc.ONE.re if fixed[name] == 1 else zero) if name in fixed else cc.GENS[name] for name in cc.NAMES]
+    return compose(value, subst)
+
+
+def _det(m: list[list[Any]]) -> Any:
+    """Laplace expansion along the first row."""
+    if len(m) == 1:
+        return m[0][0]
+    total = cc.ZERO
+    for c, x in enumerate(m[0]):
+        if x.is_zero():
+            continue
+        minor = _det([row[:c] + row[c + 1 :] for row in m[1:]])
+        total = total + (x * minor if c % 2 == 0 else -(x * minor))
+    return total
+
+
+def cofactors(gens: list[Any], linear: tuple[str, str, str], quadric: str) -> dict[str, Any]:
+    """gens = M (l1, l2, l3, q)^T with polynomial M, and det M.
+
+    Each generator is tried as e l1 + a l2 + b l3 + c q with e, a, b free of the three linear coordinates and c
+    constant. When all reconstruct, the generators lie in (l1, l2, l3, q) with polynomial cofactors, and the converse
+    inclusion holds in the local ring at the origin exactly when det M is nonzero there.
+    """
+    q = cc.parse(quadric)
+    off = dict.fromkeys(linear, 0)
+    rows, rebuilt = [], 0
+    for g in gens:
+        rest = _at(g, **off)
+        cre, cim = _at(rest, s4=1, s5=1, s1=0, s2=0, s3=0, s6=0, s9=0).at_origin()
+        c = cc.constant(cre) + cc.IMAG * cc.constant(cim)
+        row = [_at(g, **{**off, name: 1}) - rest for name in linear] + [c]
+        total = c * q
+        for name, coefficient in zip(linear, row[:3], strict=True):
+            total = total + coefficient * cc.G(cc.GENS[name])
+        rebuilt += int((total - g).is_zero())
+        rows.append(row)
+    det = _det(rows)
+    return {
+        "reconstructed": rebuilt,
+        "det_nonzero_at_origin": det.at_origin() != base.ZQ,
+        "det_degree": int(max(det.re.total_degree(), det.im.total_degree())),
+    }
+
+
+def germ(minus: dict[str, Any], plus: dict[str, Any], subst: list[Any]) -> dict[str, Any]:
     j0m = [cc.parse(text) for text in J0_MINUS]
-    j0p = [compose(cc.parse(text), subst) for text in J0_PLUS]
+    plain_plus = [cc.parse(text) for text in J0_PLUS]
+    j0p = [compose(g, subst) for g in plain_plus]
     wrong = [compose(cc.parse(text), subst) for text in J0_MINUS]
     script_plus = [compose(g, subst) for g in plus["J0"]]
     return {
@@ -200,7 +249,54 @@ def germ(minus: dict[str, Any], plus: dict[str, Any], subst: list[Any]) -> dict[
         "j0_matched": matched(j0p, j0m),
         "script_generators": len(plus["J0"]),
         "script_matched": matched(script_plus, minus["J0"]),
+        "direct_unit_matched": matched(plain_plus, plus["J0"]),
+        "direct": cofactors(plus["J0"], ("s5", "s7", "s8"), J0_PLUS[3]),
         "k6_matched": matched(wrong, j0m),
+        "k6_direct": cofactors(plus["J0"], ("s4", "s7", "s8"), J0_MINUS[3]),
+    }
+
+
+def flipped_column(data: dict[str, Any], column: int) -> dict[str, Any]:
+    """The cell with one column of its weight frame F negated (control K4)."""
+    out = dict(data)
+    out["F"] = {key: (-value if key[1] == column else value) for key, value in data["F"].items()}
+    return out
+
+
+def header_slice(d: list[int]) -> dict[str, Any]:
+    """D carries the N- header slice onto the N+ header slice.
+
+    The header slice of a cell is z_k = phase_k (point_k + t_slot) on its nine slice columns and
+    z_k = phase_k point_k elsewhere, with C(z) = sum_k z_k B_k. When D B_k D = d_k B_k for the 15 independent
+    B_k, the D-image of the N- slice is the N+ slice exactly when the two cells move the same columns and
+    d_k point_k(N-) = point_k(N+) on the other six.
+    """
+    import nullity16_basepoints as nb
+    import sympy
+    import weight_slice_fiber_relations as ws
+
+    census = nb._load_json(nb.CENSUS_RESULT)
+    points = dict(filter(None, (nb._point_candidate(p) for p in census["points"])))
+    cells = []
+    for incidence in ("Iso->N-", "Iso->N+"):
+        row = next(r for r in census["incidences"] if r["incidence"] == incidence)
+        task = nb._row_task(row, points=points, closures={str(row["source_orbit"]): ()})
+        columns = sorted(int(c) for c in nb._schur_coordinates(task).slice_columns)
+        cells.append(([Fraction(v.numerator, v.denominator) for v in task.boundary_point], columns))
+    (point_minus, columns_minus), (point_plus, columns_plus) = cells
+    basis = ws._c_basis()
+    dm = sympy.diag(*d)
+    eigen = sum(1 for k in range(15) if dm * basis[k] * dm != d[k] * basis[k])
+    rank = sympy.Matrix([list(basis[k]) for k in range(15)]).rank()
+    fixed = [k for k in range(15) if k not in columns_minus]
+    return {
+        "columns_equal": columns_minus == columns_plus,
+        "columns": columns_minus,
+        "basis_eigen_differ": eigen,
+        "basis_rank": int(rank),
+        "fixed_coordinates": len(fixed),
+        "basepoint_differ": sum(1 for k in fixed if d[k] * point_minus[k] != point_plus[k]),
+        "identity_basepoint_differ": sum(1 for k in fixed if point_minus[k] != point_plus[k]),
     }
 
 
@@ -247,14 +343,25 @@ def build() -> dict[str, Any]:
     _require(None not in w and None not in u, "a Pfaffian identity holds with neither sign")
     w_int, u_int = [int(x) for x in w if x is not None], [int(x) for x in u if x is not None]
     from_q = products(weight["signs"], quads)
-    flipped = list(weight["signs"])
-    flipped[6] = -flipped[6]
-    from_flipped = products(flipped, quads)
+    plus_k4 = flipped_column(plus, 6)
+    weight_k4 = frame_signs(minus, plus_k4, "F", d)
+    w_k4 = pfaffian_signs(forms_minus["W"], cc.schur_forms(plus_k4)["W"], quads, subst)
+    _require(weight_k4["signs"] is not None and None not in w_k4, "the K4 frame change is not a sign matrix")
+    w_k4_int = [int(x) for x in w_k4 if x is not None]
     weight.update(
         identities=len(quads),
         identity_signs=w_int,
         differ_from_frame=sum(1 for a, b in zip(w_int, from_q, strict=True) if a != b),
-        k4_differ_from_frame=sum(1 for a, b in zip(w_int, from_flipped, strict=True) if a != b),
+        k4={
+            "off_diagonal_nonzero": weight_k4["off_diagonal_nonzero"],
+            "changed_frame_signs": [
+                k for k, (a, b) in enumerate(zip(weight["signs"], weight_k4["signs"], strict=True)) if a != b
+            ],
+            "identity_signs_changed": sum(1 for a, b in zip(w_int, w_k4_int, strict=True) if a != b),
+            "differ_from_frame": sum(
+                1 for a, b in zip(w_k4_int, products(weight_k4["signs"], quads), strict=True) if a != b
+            ),
+        },
     )
     header.update(
         identities=len(u_int),
@@ -266,7 +373,7 @@ def build() -> dict[str, Any]:
     lm_minus, selected_minus, header_minus = lift_of(SOURCES["induced_minus"])
     lm_plus, selected_plus, header_plus = lift_of(SOURCES["induced_plus"])
     w_selected = [w_int[k - 1] for k in selected_minus]
-    k4_selected = [from_flipped[k - 1] for k in selected_minus]
+    k4_selected = [w_k4_int[k - 1] for k in selected_minus]
     k5 = list(w_selected)
     k5[0] = -k5[0]
     retained = json.loads(SOURCES["retained_signs"].read_text(encoding="utf-8"))
@@ -280,6 +387,7 @@ def build() -> dict[str, Any]:
         "chart": chart,
         "weight_frame": weight,
         "header_frame": header,
+        "header_slice": header_slice(d),
         "selections": {
             "header_quadruples_equal": list(minus["headers"]) == list(plus["headers"]),
             "selected_weight_equal": selected_minus == selected_plus,
@@ -324,19 +432,42 @@ def verdicts(record: dict[str, Any]) -> list[str]:
     if not (
         germ_record["j0_matched"] == germ_record["generators"] == 4
         and germ_record["script_matched"] == germ_record["script_generators"] == 4
+        and germ_record["direct"]["reconstructed"] == 4
+        and germ_record["direct"]["det_nonzero_at_origin"] is True
     ):
         failed.append("N4")
     if not (lift_record["entries"] == 289 and lift_record["differ"] == 0 and lift_record["nonzero"] > 0):
         failed.append("N5")
     if lift_record["common_sign_with_retained"] not in (1, -1):
         failed.append("N5-signs")
+    slice_record = record["header_slice"]
+    if not (
+        slice_record["columns_equal"] is True
+        and slice_record["basis_eigen_differ"] == 0
+        and slice_record["basis_rank"] == 15
+        and slice_record["fixed_coordinates"] == 6
+        and slice_record["basepoint_differ"] == 0
+    ):
+        failed.append("H1")
+    k4 = weight["k4"]
     controls = (
         ("K1", chart["k1_identity_differ"] > 0),
         ("K2", chart["k2_chi4_differ"] > 0),
         ("K3", chart["k3_no_transposition_differ"] > 0),
-        ("K4", weight["k4_differ_from_frame"] > 0 and lift_record["k4_differ"] > 0),
+        (
+            "K4",
+            k4["off_diagonal_nonzero"] == 0
+            and k4["changed_frame_signs"] == [6]
+            and k4["identity_signs_changed"] > 0
+            and k4["differ_from_frame"] == 0
+            and lift_record["k4_differ"] > 0,
+        ),
         ("K5", lift_record["k5_differ"] == lift_record["first_row_nonzero"] > 0),
-        ("K6", germ_record["k6_matched"] < germ_record["generators"]),
+        (
+            "K6",
+            germ_record["k6_matched"] < germ_record["generators"]
+            and germ_record["k6_direct"]["reconstructed"] < germ_record["generators"],
+        ),
     )
     failed.extend(name for name, held in controls if not held)
     return failed
@@ -369,7 +500,16 @@ def self_test() -> list[str]:
         ("K1", ("chart", "k1_identity_differ"), 0),
         ("K2", ("chart", "k2_chi4_differ"), 0),
         ("K3", ("chart", "k3_no_transposition_differ"), 0),
-        ("K4", ("weight_frame", "k4_differ_from_frame"), 0),
+        ("K4", ("weight_frame", "k4", "identity_signs_changed"), 0),
+        ("K4", ("weight_frame", "k4", "changed_frame_signs"), []),
+        ("K4", ("weight_frame", "k4", "differ_from_frame"), 1),
+        ("N4", ("germ", "direct", "reconstructed"), 3),
+        ("N4", ("germ", "direct", "det_nonzero_at_origin"), False),
+        ("K6", ("germ", "k6_direct", "reconstructed"), 4),
+        ("H1", ("header_slice", "columns_equal"), False),
+        ("H1", ("header_slice", "basis_eigen_differ"), 1),
+        ("H1", ("header_slice", "basis_rank"), 14),
+        ("H1", ("header_slice", "basepoint_differ"), 1),
         ("K4", ("lift", "k4_differ"), 0),
         ("K5", ("lift", "k5_differ"), 0),
         ("K6", ("germ", "k6_matched"), 4),
