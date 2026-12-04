@@ -276,6 +276,26 @@
             }
           ],
           "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
+        },
+        {
+          "result": "Note section 4 sets up the quantum-inequality comparison per observer (Pfenning-Ford eq. 19 static, Fewster-Smith through Kontou-Olum for free fall); script, tests and finding 3 unchanged since 58a02f3a9.",
+          "observed_at": "2026-12-04T05:39:38+00:00",
+          "revision": "7c3a3f6abdb72510b947bfcdec6afad570972286",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_stability.py",
+              "sha256": "8343401886f4dbe296307d4a5dfac402bb4535a1f24a08142e21ffddeffa0ca3"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_stability.py",
+              "sha256": "7ff12989815693bb9bd320f69a49557963f8cbcc1e68e76594152d88af1724d5"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "efbf034416f705f5648c70e2c27cc78ec63122111d4a714edf3c3f00f19ca29a"
+            }
+          ],
+          "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
         }
       ]
     },
@@ -356,6 +376,18 @@
             {
               "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
               "sha256": "d87dd0951cfb646c57e1dc73a54fc8f15af0d86ff314564e9d536ae30b254e60"
+            }
+          ],
+          "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
+        },
+        {
+          "result": "Note edited in finding 3 of the stability section and in section 4; the Lean successor citations are unchanged.",
+          "observed_at": "2026-12-04T05:39:38+00:00",
+          "revision": "7c3a3f6abdb72510b947bfcdec6afad570972286",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "efbf034416f705f5648c70e2c27cc78ec63122111d4a714edf3c3f00f19ca29a"
             }
           ],
           "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
