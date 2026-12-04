@@ -14,15 +14,42 @@ not only against its self-test.
 source ([derivation index](../../notes/topics/flagship-derivations.md#cataldo-wormhole)).
 
 The records hold floating-point numbers. They were written through `ci/runner_image_records.py write` and are bound
-in `ci/runner_image_records.json`. Measured on one CPU, an AMD Ryzen 9 7945HX (Zen 4): both replay byte for byte
-natively, where OpenBLAS selects its SkylakeX core, and with the OpenBLAS core set to Haswell for the probe. That
-probe leaves numpy's own dispatch on the Zen 4 targets, so it does not reproduce a Zen 3 runner; no replay on a
-Zen 3 CPU is run. Neither script imports numpy; both compute through `math`, scipy `integrate` and `optimize`.
+in `ci/runner_image_records.json`. Neither script imports numpy; both compute through `math` and scipy `integrate`
+and `optimize`. Measured on one CPU, an AMD Ryzen 9 7945HX (Zen 4), both replay byte for byte on three numeric
+identities:
 
-**No retained stability record.** The record of `scripts/cataldo_wormhole_stability.py` (the radial stability
-search, 29 s, numpy and scipy `linalg`) differs in bytes between those two OpenBLAS cores on the same CPU, so a
-record written here would fail its replay on a CPU that selects the Haswell core. Its self-test gate runs; a
-retained record waits for a write on a CPU that selects the Haswell core natively.
+| Identity | OpenBLAS core | numpy dispatch | bounds | ledger |
+|---|---|---|---|---|
+| native | SkylakeX | X86_V4 groups of Zen 4 | match | match |
+| OpenBLAS core set to Haswell for the probe | Haswell | unchanged | match | match |
+| Intel SDE 10.13.1 `-hsw -follow_subprocess` | Haswell | X86_V3 | match, 16 s | match, 43 s |
+
+The emulated Haswell reports the OpenBLAS core and the numpy dispatch that the build host and the Zen 3 runners
+select ([emulating another CPU](../../PYTHON.md#emulating-another-cpu-with-intel-sde)). No replay on a real chip of
+that identity is run.
+
+## The stability search has no retained record
+
+`scripts/cataldo_wormhole_stability.py` (numpy and scipy `linalg`, 29 s native) writes a record of 435 scalar
+fields. Its `validate` passes on all three identities above, and no verdict string differs between them. The bytes
+do differ:
+
+| Against the native record | Fields that differ | Non-float fields that differ | Largest relative float difference |
+|---|---|---|---|
+| OpenBLAS core set to Haswell | 155 | 4 | 5.1e-5 |
+| Intel SDE `-hsw` (213 s, 1.2 GB) | 176 | 10 | 0.38 |
+
+The fields that move carry no claim of the record:
+
+- `max_re_s2` values of stable rows, which sit at rounding level (1.4e-15 against 1.9e-15 gives the 0.38);
+- `overstable_candidates`, the count of converged eigenvalues with an imaginary part above 1e-6, which changes with
+  the kernel (8 against 16, 14 against 12, 0 against 2) and with it the list `overstable_s2`;
+- converged eigenvalues in their last digits (at most 5.8e-11 relative among values above 1e-6).
+
+A byte record of this script is therefore bound to one numeric identity by fields that decide nothing, and a record
+written on one identity fails its replay on another. The self-test gate covers the script. A retained record waits
+for a producer whose record holds the verdicts and the converged values to a stated tolerance and leaves out the
+rounding-level maxima and the candidate counts.
 
     "$PYTHON" -B -W error scripts/cataldo_wormhole_bounds.py --check docs/evidence/cataldo-wormhole/bounds.json
     "$PYTHON" -B -W error scripts/cataldo_wormhole_ledger.py --check docs/evidence/cataldo-wormhole/ledger.json
