@@ -28,6 +28,12 @@ the W8 one (added); and a statement that `predictions.md` changed after the roun
 lines, A5-748 to A5-750, because `main` took A5-748 during the round), which `git diff e304c6cc2 HEAD` on that file
 shows.
 
+## Hosted review
+
+The hosted Codex review of commit `05f5389d3` raised one finding: the two X exclusion rows ran serially after the
+process pool. Each row is now a stage of the same `parallel.ordered_map` call; the regenerated record differs in
+`producer_sha256` alone.
+
 ## Status
 
 A5-750 stays `survives`. Both reviewers name the same weakest steps: curve selection for the realization of every
