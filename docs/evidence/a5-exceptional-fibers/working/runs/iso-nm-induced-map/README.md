@@ -69,8 +69,8 @@ and `entries_on_zero_rows`. The prediction "K5 fails A3" is unchanged, and it no
 
 - **U itself.** The universal lemma is a paper proof in theorem.md. Its step U2 uses the Cauchy-Binet formula
   for Pfaffians, which no Lean lemma of gororoba-math states yet.
-- **L itself.** The inverse-function step, the chart comparison psi and the transport of the Rees algebra remain a
-  deduction in theorem.md. They are not machine-checked.
+- **L itself.** The inverse-function step, the chart comparison psi, the transport of the analytic Rees algebra
+  and the descent of the fiber cone to the algebraic local ring remain a deduction in theorem.md. They are not machine-checked.
 - **An induced map computed independently of G.** A3 compares two retained presentations of one matrix. That the
   geometric map is this matrix rests on U and L.
 - **The origin dependence of U3.** E_0 = I on this instance (K6 is vacuous).

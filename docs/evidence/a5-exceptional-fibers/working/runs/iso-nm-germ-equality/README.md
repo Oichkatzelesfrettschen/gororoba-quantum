@@ -21,8 +21,9 @@ V(I) = Y.
   dimension 5. The
   part u' = 0 has dimension 6. So V(I) has dimension 11 = 15 - 4, and I is a complete intersection.
 - **Irreducible.** I is built from eta and mu', so SO(7, C), acting on u' and v' together, preserves it. SO(7, C)
-  is connected and, by Witt's theorem, transitive on the nonzero null vectors of eta. The fiber of V(I) over one
-  such vector is the quadric cone above, irreducible because its form has rank 5. The part u' != 0 of V(I) is the
+  is connected and transitive on the nonzero null vectors of eta: Witt's theorem gives an element of O(7, C), and
+  composing it with a reflection in a non-null vector orthogonal to the target gives one of determinant 1. The
+  fiber of V(I) over one such vector is the quadric cone above, irreducible because its form has rank 5. The part u' != 0 of V(I) is the
   image of SO(7, C) x fiber under the action map, so it is irreducible, of dimension 6 + 5 = 11. Irreducible fibers
   over an irreducible base would not give this without the group. Every component of V(I) has dimension at least
   15 - 4 = 11 (Krull's height theorem), so the part u' = 0, of dimension 6, holds no component.
