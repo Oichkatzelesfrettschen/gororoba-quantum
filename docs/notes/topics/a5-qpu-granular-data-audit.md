@@ -162,8 +162,9 @@ acquisitions; each cites its pinned analysis record and a replay gate.
 | `quandela` Belenos job-16 replay | 1 | 0 | none | 1: the preregistered reading is `neither`, and the findings table lives in the design note without a retained analysis record or replay gate; a claim needs both |
 | `quandela` other (simulators, Ascella, off-cone) | 18 | 0 | none | 18: outside this review; Part A rows 7 to 13 are simulator pre-flights |
 
-No existing record answers a question that new shots were being considered for: every unclaimed acquisition above
-lacks an analysis, or carries an inconclusive one, and no shot submission is needed to link the 29.
+Scope of this disposition: the 60 acquisitions listed above. Every acquisition left unclaimed lacks an analysis or
+carries an inconclusive one, and linking the 29 needed no shot submission. Cases that have not run (the Tuna-17
+bracketed series is one) were not examined here.
 
 ## Epistemic gates enforced on raw-shot and residual analysis
 

@@ -17980,7 +17980,7 @@
     },
     {
       "id": "qi-tuna17-null-rotation-scan-phase-refit",
-      "statement": "A post-hoc density-matrix refit of the 30 data circuits of the 21 retained Tuna-17 null rotation scan batches reads chi-square 51,766.79 on 925 degrees of freedom for five gate-noise terms, and 42,848.82 on 926 when a z rotation of q12 of -0.1507 rad replaces three of them; the best value is 46.3 per degree of freedom, so no fitted model is adequate.",
+      "statement": "A post-hoc density-matrix refit of the 30 data circuits of the 21 retained Tuna-17 null rotation scan batches reads chi-square 51,766.79 on 925 degrees of freedom for five gate-noise terms, and 42,848.82 on 926 when a z rotation of q12 of -0.1507 rad and a flip term replace three of them; the best value is 46.3 per degree of freedom, so no fitted model is adequate.",
       "domain": "hardware",
       "evidence_class": "exploratory reanalysis",
       "status": "exploratory",
