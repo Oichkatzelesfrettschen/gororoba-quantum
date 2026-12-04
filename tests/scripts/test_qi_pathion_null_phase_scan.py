@@ -3,7 +3,7 @@ forward model, the series shape, the decision on planted worlds and the analysis
 
 Fixtures hold expected counts (largest remainder, no random draw). The tests marked `audit` run the whole analysis
 path; pull requests deselect them. The committed case is compared with the build by gate
-core-pathion-null-phase-scan-case-replay, which runs the rebuild on every worker.
+core-pathion-null-phase-scan-case-replay, one process whose pooled maps use every allocated worker.
 """
 
 from __future__ import annotations
