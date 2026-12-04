@@ -5288,6 +5288,68 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/belenos_mode_swap_interleaved.py --check",
+      "name": "core-belenos-mode-swap-interleaved-check",
+      "derivation": "docs/notes/topics/flagship-derivations.md#belenos-mode-swap-repeat",
+      "seconds": 4.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/belenos_mode_swap_interleaved.py --analyze results/quandela/runs/*-qpu_belenos-belenos_mode_swap_interleaved-job-*",
+      "name": "core-belenos-mode-swap-interleaved-analysis",
+      "derivation": "docs/notes/topics/flagship-derivations.md#belenos-mode-swap-repeat",
+      "seconds": 4.5
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_wormhole_bounds.py --self-test",
+      "name": "core-cataldo-wormhole-bounds-self-test",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
+      "seconds": 1.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_wormhole_ledger.py --self-test",
+      "name": "core-cataldo-wormhole-ledger-self-test",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
+      "seconds": 3.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_wormhole_stability.py --self-test",
+      "name": "core-cataldo-wormhole-stability-self-test",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
+      "seconds": 35.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_wormhole_bounds.py --check docs/evidence/cataldo-wormhole/bounds.json",
+      "name": "core-cataldo-wormhole-bounds-replay",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
+      "seconds": 1.0,
+      "replays": [
+        "docs/evidence/cataldo-wormhole/bounds.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_wormhole_ledger.py --check docs/evidence/cataldo-wormhole/ledger.json",
+      "name": "core-cataldo-wormhole-ledger-replay",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
+      "seconds": 3.0,
+      "replays": [
+        "docs/evidence/cataldo-wormhole/ledger.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_zero_divisor_clock.py --check docs/evidence/a5-zero-divisor-clock/result.json",
       "name": "core-a5-zero-divisor-clock",
       "derivation": "docs/notes/topics/flagship-derivations.md#a5-zero-divisor-clock",

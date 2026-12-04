@@ -1,0 +1,443 @@
+{
+ "archive_magnitudes": {
+  "c4_over_G_N": 1.2102555643382063e+44,
+  "casimir_energy_1cm2_10nm_J": 4.333752577481217e-08,
+  "casimir_mass_equiv_1cm2_10nm_kg": 4.82195004825699e-25,
+  "coord_integral_one_side_omega3_J": {
+   "1m": 8.068370428921375e+43,
+   "1mm": 8.068370428921376e+40
+  },
+  "critical_impact_parameter_over_r0_omega3": 1.3333333333333333,
+  "fixed_length_formula_10nm_m": 1.3865187677070569e-08,
+  "fixed_length_over_gap": 1.386518767707057,
+  "fractional_offset_10rad_5000s_100Hz": 3.1830988618379067e-06,
+  "gap_for_10uN_per_cm2_m": 3.3767300439647926e-07,
+  "ideal_abs_energy_density_3nm_J_m3": 5350311.824050886,
+  "ideal_casimir_abs_energy_1um2_100nm_J": 4.333752577481218e-19,
+  "ideal_casimir_abs_energy_density_J_m3": {
+   "10nm": 43337.52577481217,
+   "1um": 0.0004333752577481219
+  },
+  "ideal_casimir_force_N": {
+   "1cm2_100nm": 0.0013001257732443657,
+   "1mm2_100nm": 1.3001257732443656e-05,
+   "1mm2_1um": 1.3001257732443656e-09,
+   "1um2_100nm": 1.3001257732443656e-11,
+   "1um2_10nm": 1.3001257732443653e-07
+  },
+  "ideal_casimir_pressure_1um_Pa": 0.0013001257732443657,
+  "ideal_casimir_pressure_Pa": {
+   "100nm": 13.001257732443657,
+   "10nm": 130012.57732443654,
+   "50nm": 208.0201237190985
+  },
+  "log10_throat_pressure_over_1um_casimir": 45.56865186068885,
+  "massless_exhaust_power_for_10uN_W": 2997.9245800000003,
+  "multilayer_factor_n30_over_perfect_conductor": 3.34,
+  "newtonian_field_energy_density_at_g_J_m3": 57254096813.69444,
+  "newtonian_field_mass_density_at_g_kg_m3": 6.370377402905642e-07,
+  "omega_gw_upper_bound": 1.0,
+  "planck_density_kg_m3": 5.154848503244934e+96,
+  "planck_energy_density_J_cm3": 4.632946787895118e+107,
+  "radial_tidal_1m_throat_omega3_xi2_m_s2": 2.995850595789392e+16,
+  "ring_impact_parameter_over_r0_claimed": 1.8e-05,
+  "throat_abs_rho_omega3_r0_1m_J_m3": 1.6051512955741412e+42,
+  "throat_radial_pressure_omega3_r0_1m_Pa": 4.8154538867224235e+42,
+  "throat_radius_balanced_by_10nm_casimir_density_m": 6.085915671659654e+18
+ },
+ "ladder_lamoreaux": {
+  "einstein_curvature_radius_if_sourced_m": 3.7948014554019076e+22,
+  "evidence_class": "measured force between surfaces; no curvature measured",
+  "fractional_deviation_delta": {
+   "sigma": 0.05,
+   "value": 0.01
+  },
+  "parallel_plate_abs_energy_density_at_0p6um_J_m3": 0.0033439448900318045,
+  "pft_force_at_0p6um_N": 1.424520402192281e-09,
+  "pft_force_at_0p6um_microdyn": 142.45204021922808
+ },
+ "n10_schine_cone": {
+  "deficit_angle_over_2pi": "2/3",
+  "evidence_class": "measured; curvature of the photons' transverse effective geometry, not of spacetime",
+  "integrated_tip_curvature": "4 pi / 3 (Gauss-Bonnet: deficit of a cone of total angle 2 pi / 3)",
+  "measured_dN": {
+   "0": {
+    "sigma": 0.02,
+    "value": 0.31
+   },
+   "1": {
+    "sigma": 0.01,
+    "value": -0.02
+   },
+   "2": {
+    "sigma": 0.02,
+    "value": -0.35
+   }
+  },
+  "measured_mean_orbital_spin": {
+   "sigma": 0.01,
+   "value": 0.47
+  },
+  "predicted_dN_lowest_landau_level": {
+   "0": "1/3",
+   "1": "0",
+   "2": "-1/3"
+  },
+  "z_scores": {
+   "0": -1.1666666666666659,
+   "1": -2.0,
+   "2": -0.8333333333333331
+  }
+ },
+ "n11_ring_light": {
+  "circulating_power_W": 1000000.0,
+  "eli_np_gap_orders": 20.98296666070122,
+  "evidence_class": "calculation; no detection; Mallett 2000 coefficient not compared (text not opened)",
+  "formula": "Omega = 4 pi G P / (c^4 a), linearized GR, magnetostatic analogy, own derivation",
+  "omega_rad_s": 1.038323721422486e-37,
+  "requirement_2506_05534": {
+   "U_U_probe_min_J2": 1.9e+18,
+   "dL_eli_np_m": 1.04e-40,
+   "dL_ligo_class_m": 1e-19,
+   "dL_nif_m": 4.69e-41,
+   "dL_radar_m": 6.15e-43,
+   "probe_length_min_m": 9800000.0
+  },
+  "ring_radius_m": 1.0
+ },
+ "n2_n4_signed_mass": {
+  "adm_mass": "M = c^2 r0 (omega - 1) / (2 G omega)",
+  "b_zero_regime_iii": "b(r_max) = 0 at r_max = r0 / (1 - omega) for 0 < omega < 1; b < 0 beyond it",
+  "coord_null_energy_integral_one_side": "I_V = -(1 + omega) c^4 r0 / (2 G omega)",
+  "omega_1": "M = 0 and I_V = -c^4 r0 / G (finite); the quotient by omega - 1 is undefined",
+  "regime_iii_is_negative_mass_regime": true,
+  "sign_table": [
+   {
+    "G_IV_over_c4_r0_coord_one_side": "-1/3",
+    "IV_over_Mc2_signed": "-1/2",
+    "omega": "-3",
+    "sign_IV": -1,
+    "sign_M": 1,
+    "two_G_M_over_c2_r0": "4/3"
+   },
+   {
+    "G_IV_over_c4_r0_coord_one_side": "-1/4",
+    "IV_over_Mc2_signed": "-1/3",
+    "omega": "-2",
+    "sign_IV": -1,
+    "sign_M": 1,
+    "two_G_M_over_c2_r0": "3/2"
+   },
+   {
+    "G_IV_over_c4_r0_coord_one_side": "-1/6",
+    "IV_over_Mc2_signed": "-1/5",
+    "omega": "-3/2",
+    "sign_IV": -1,
+    "sign_M": 1,
+    "two_G_M_over_c2_r0": "5/3"
+   },
+   {
+    "G_IV_over_c4_r0_coord_one_side": "-1/10",
+    "IV_over_Mc2_signed": "-1/9",
+    "omega": "-5/4",
+    "sign_IV": -1,
+    "sign_M": 1,
+    "two_G_M_over_c2_r0": "9/5"
+   },
+   {
+    "G_IV_over_c4_r0_coord_one_side": "-5/2",
+    "IV_over_Mc2_signed": "5/3",
+    "omega": "1/4",
+    "r_max_over_r0": "4/3",
+    "sign_IV": -1,
+    "sign_M": -1,
+    "two_G_M_over_c2_r0": "-3"
+   },
+   {
+    "G_IV_over_c4_r0_coord_one_side": "-3/2",
+    "IV_over_Mc2_signed": "3",
+    "omega": "1/2",
+    "r_max_over_r0": "2",
+    "sign_IV": -1,
+    "sign_M": -1,
+    "two_G_M_over_c2_r0": "-1"
+   },
+   {
+    "G_IV_over_c4_r0_coord_one_side": "-7/6",
+    "IV_over_Mc2_signed": "7",
+    "omega": "3/4",
+    "r_max_over_r0": "4",
+    "sign_IV": -1,
+    "sign_M": -1,
+    "two_G_M_over_c2_r0": "-1/3"
+   },
+   {
+    "G_IV_over_c4_r0_coord_one_side": "-1",
+    "IV_over_Mc2_signed": "undefined (M = 0)",
+    "omega": "1",
+    "sign_IV": -1,
+    "sign_M": 0,
+    "two_G_M_over_c2_r0": "0"
+   },
+   {
+    "G_IV_over_c4_r0_coord_one_side": "-5/6",
+    "IV_over_Mc2_signed": "-5",
+    "omega": "3/2",
+    "sign_IV": -1,
+    "sign_M": 1,
+    "two_G_M_over_c2_r0": "1/3"
+   },
+   {
+    "G_IV_over_c4_r0_coord_one_side": "-3/4",
+    "IV_over_Mc2_signed": "-3",
+    "omega": "2",
+    "sign_IV": -1,
+    "sign_M": 1,
+    "two_G_M_over_c2_r0": "1/2"
+   },
+   {
+    "G_IV_over_c4_r0_coord_one_side": "-2/3",
+    "IV_over_Mc2_signed": "-2",
+    "omega": "3",
+    "sign_IV": -1,
+    "sign_M": 1,
+    "two_G_M_over_c2_r0": "2/3"
+   },
+   {
+    "G_IV_over_c4_r0_coord_one_side": "-11/20",
+    "IV_over_Mc2_signed": "-11/9",
+    "omega": "10",
+    "sign_IV": -1,
+    "sign_M": 1,
+    "two_G_M_over_c2_r0": "9/10"
+   }
+  ],
+  "signed_identity_omega_ne_1": "I_V = -((1 + omega)/(omega - 1)) M c^2"
+ },
+ "n5_garattini": {
+  "lambda": "90 r0^2 / (omega pi^3 l_P^2)",
+  "lambda_at_r0_1e8_omega3": 3.7038369562552574e+85,
+  "r0_over_lP_at_lambda_1": "sqrt(omega pi^3 / 90)",
+  "values": {
+   "1": 0.5869533076290351,
+   "3": 1.0166329504840939
+  }
+ },
+ "n6_tidal_bounds": {
+  "body_size_m": 2.0,
+  "g_limit_m_s2": 9.8,
+  "governing_bound_omega3": "lateral (free fall from the station); radial is the static-observer bound",
+  "lateral": "r0_lat^2 = (gamma^2 - 1) c^2 |1 + omega| xi / (2 |omega| g), gamma^2 = ((omega+1)/omega)^(omega-1)",
+  "radial": "r0_rad = c sqrt(xi |omega - 1| / (4 |omega| g))",
+  "rows": [
+   {
+    "gamma_throat_sq_from_infinity": 5.062500000000001,
+    "omega": "-3",
+    "r0_min_lateral_m": 157600910.63003778,
+    "r0_min_radial_m": 78191948.48405719
+   },
+   {
+    "gamma_throat_sq_from_infinity": 8.0,
+    "omega": "-2",
+    "r0_min_lateral_m": 179160261.3321398,
+    "r0_min_radial_m": 82935085.51089902
+   },
+   {
+    "gamma_throat_sq_from_infinity": 15.588457268119898,
+    "omega": "-3/2",
+    "r0_min_lateral_m": 211179482.61102998,
+    "r0_min_radial_m": 87421256.05175674
+   },
+   {
+    "gamma_throat_sq_from_infinity": 37.383719530530506,
+    "omega": "-5/4",
+    "r0_min_lateral_m": 258330812.86808607,
+    "r0_min_radial_m": 90850834.28587854
+   },
+   {
+    "gamma_throat_sq_from_infinity": 0.2990697562442441,
+    "lateral": "unreachable from rest at infinity (gamma^2 < 1: the throat is a potential hill)",
+    "omega": "1/4",
+    "r0_min_radial_m": 117287922.72608578
+   },
+   {
+    "gamma_throat_sq_from_infinity": 0.5773502691896257,
+    "lateral": "unreachable from rest at infinity (gamma^2 < 1: the throat is a potential hill)",
+    "omega": "1/2",
+    "r0_min_radial_m": 67716213.75859764
+   },
+   {
+    "gamma_throat_sq_from_infinity": 0.8091067115702212,
+    "lateral": "unreachable from rest at infinity (gamma^2 < 1: the throat is a potential hill)",
+    "omega": "3/4",
+    "r0_min_radial_m": 39095974.242028594
+   },
+   {
+    "gamma_throat_sq_from_infinity": 1.0,
+    "omega": "1",
+    "r0_min_lateral_m": 0.0,
+    "r0_min_radial_m": 0.0
+   },
+   {
+    "gamma_throat_sq_from_infinity": 1.2909944487358056,
+    "omega": "3/2",
+    "r0_min_lateral_m": 66692099.88311381,
+    "r0_min_radial_m": 39095974.242028594
+   },
+   {
+    "gamma_throat_sq_from_infinity": 1.5,
+    "omega": "2",
+    "r0_min_lateral_m": 82935085.51089902,
+    "r0_min_radial_m": 47882593.944982186
+   },
+   {
+    "gamma_throat_sq_from_infinity": 1.7777777777777777,
+    "omega": "3",
+    "r0_min_lateral_m": 97522493.87720668,
+    "r0_min_radial_m": 55290057.007266015
+   },
+   {
+    "gamma_throat_sq_from_infinity": 2.357947691000002,
+    "omega": "10",
+    "r0_min_lateral_m": 117043022.4281736,
+    "r0_min_radial_m": 64241241.00000001
+   }
+  ]
+ },
+ "n6a_lateral_full": {
+  "argmax_r_over_r0_station": 1.0,
+  "argmax_r_over_r0_station_2r0": 1.0,
+  "coefficient": "gamma^2 (1 - b/r) Phi'/r + (gamma^2 - 1)(b' r - b)/(2 r^3); Cataldo eq. (78) keeps the second",
+  "off_throat_regression_r0_1e8_r_2r0": {
+   "full_lateral_g": 0.010627092287229184,
+   "relative_missing_term": -2.8936268287970113,
+   "speed_only_lateral_g": 0.041377931641657345
+  },
+  "r0_min_finite_station_m": 97509223.05221447,
+  "r0_min_release_from_infinity_m": 97522493.87720665,
+  "station_radius_at_bound_m": 545938884444.405
+ },
+ "n7_transit_law": {
+  "assumptions": "stations at the 1 g static radius, release from rest, Newtonian far zone, omega = 3",
+  "clock_divergence": "station time weights traveler time by gamma^2; r0/r_s grows as r0^(1/2)",
+  "independent_regression_days": {
+   "1e+08": [
+    6.10733,
+    6.10806
+   ],
+   "1e+10": [
+    19.32109,
+    19.34418
+   ],
+   "1e+12": [
+    61.35996,
+    62.06515
+   ]
+  },
+  "law": "T = pi (GM)^(1/4) / (sqrt(2) g^(3/4)) proportional to r0^(1/4); asymptotic estimate",
+  "log_slope_deviation_vs_r0_over_rs": 1.006553478761566,
+  "rows": [
+   {
+    "asymptotic_days": 6.068830899114481,
+    "proper_quadrature_days": 6.069103538565932,
+    "r0_m": 97520000.0,
+    "r0_over_station": 0.00017861818323738394,
+    "rel_dev_asym_vs_proper": -4.492252434307176e-05,
+    "station_quadrature_days": 6.069824586412436,
+    "station_radius_m": 545969051036.62213
+   },
+   {
+    "asymptotic_days": 6.1070519364238764,
+    "proper_quadrature_days": 6.107329769944634,
+    "r0_m": 100000000.0,
+    "r0_over_station": 0.00018087525159768165,
+    "rel_dev_asym_vs_proper": -4.5491815772735755e-05,
+    "station_quadrature_days": 6.108064515913827,
+    "station_radius_m": 552867233724.3164
+   },
+   {
+    "asymptotic_days": 10.860044714580912,
+    "proper_quadrature_days": 10.86161420428252,
+    "r0_m": 1000000000.0,
+    "r0_over_station": 0.0005720523725356309,
+    "rel_dev_asym_vs_proper": -0.00014449875240352128,
+    "station_quadrature_days": 10.865737601358786,
+    "station_radius_m": 1748091692317.4092
+   },
+   {
+    "asymptotic_days": 19.312193908041266,
+    "proper_quadrature_days": 19.32108720574979,
+    "r0_m": 10000000000.0,
+    "r0_over_station": 0.0018097355039135082,
+    "rel_dev_asym_vs_proper": -0.00046028971422884535,
+    "station_quadrature_days": 19.34417517814991,
+    "station_radius_m": 5525669346915.75
+   },
+   {
+    "asymptotic_days": 34.3424767893489,
+    "proper_quadrature_days": 34.39309378955471,
+    "r0_m": 100000000000.0,
+    "r0_over_station": 0.005730389108728351,
+    "rel_dev_asym_vs_proper": -0.001471719889915346,
+    "station_quadrature_days": 34.521650720706795,
+    "station_radius_m": 17450821942908.396
+   },
+   {
+    "asymptotic_days": 61.07051936423877,
+    "proper_quadrature_days": 61.35996490311847,
+    "r0_m": 1000000000000.0,
+    "r0_over_station": 0.01819715432761302,
+    "rel_dev_asym_vs_proper": -0.004717172497355593,
+    "station_quadrature_days": 62.06514528078219,
+    "station_radius_m": 54953647256954.01
+   }
+  ],
+  "validity": "r0 << r_s = sqrt(GM/g); r_s = r0 at r0 = c^2 / (3 g) for omega = 3"
+ },
+ "n8_qi_curved_background": {
+  "bounded_quantity": "sampled density minus the static-vacuum density; the vacuum term is not computed",
+  "ctau0_over_r0_free_fall": 0.004285714285714286,
+  "ctau0_over_r0_static": 0.005714285714285714,
+  "free_fall_ratio_sampled": 7.375670107409358e+76,
+  "free_fall_ratio_throat_point": 7.413096474323434e+76,
+  "free_fall_sampled_density_shift": -0.005048682024267431,
+  "free_fall_shift_over_ctau0": -1.1780258056624004,
+  "pfenning_ford_bracket_r0_units": "-1/3",
+  "static_bound_fractional_correction": -3.6281179138321994e-06,
+  "static_bound_fractional_correction_abs_max_either_R_sign": 3.6281179138321994e-06,
+  "static_ratio_corrected_interval": [
+   5.698936372916582e+76,
+   5.6989777258929054e+76
+  ],
+  "static_ratio_flat": 5.698957049329727e+76,
+  "throat_curvature_r0_units": {
+   "einstein_tt": "-1/3",
+   "gtt_term": "-1/6",
+   "ricci_rr": "-3/2",
+   "ricci_scalar": "-1",
+   "ricci_thth": "1/3",
+   "ricci_tt": "1/6"
+  }
+ },
+ "script": "scripts/cataldo_wormhole_ledger.py",
+ "sources": {
+  "lamoreaux_1997": {
+   "doi": "10.1103/PhysRevLett.78.5",
+   "pages": "p. 5 eqs. (1)-(2); p. 6 R = 11.3(1) cm; p. 8 delta = 0.01(5), closest approach 0.6 um"
+  },
+  "light_induced_gravity_2025": {
+   "arxiv": "2506.05534v1",
+   "pages": "eqs. (40)-(41): U U_probe >= 1.9e18 J^2, L >= 9.8e6 m; eqs. (66)-(68): dL 1.04e-40, 4.69e-41, 6.15e-43 m"
+  },
+  "mallett_2000": {
+   "doi": "10.1016/S0375-9601(00)00260-7",
+   "status": "identity from Crossref only; full text not opened, so its coefficient is not compared"
+  },
+  "schine_2016": {
+   "arxiv": "1511.07381v1",
+   "doi": "10.1038/nature17943",
+   "pages": "p. 2 (Fig. 1d, 120 degree wedge), p. 5 (dN = (2/3) s - c/3; 0.31(2), -0.02(1), -0.35(2); s = 0.47(1))",
+   "pdf_sha256": "4316e586212b786c4797ef609fc223104fda06384d78eacec51c2c5306070d2e"
+  }
+ }
+}
