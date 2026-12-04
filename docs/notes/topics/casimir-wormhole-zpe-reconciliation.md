@@ -303,7 +303,7 @@ Findings, each with its falsifier:
    top growing s^2 falls below 9/16 on both grids. The model-independent step tests it.
 6. A verdict needs convergence in both directions. At beta_t = -100 the largest Re(s^2) is 74.3 and 74.5 on the two
    grids, which misses the 2e-3 two-grid match, and the row reads "unresolved" (closure probe beta:-100); finer
-   grids (2400, 4800) were reported to converge it at 74.5, a run outside the script. "None found" now requires
+   grids (2400, 4800) converge it at s^2 = 74.55 on both map scales, a run outside the script. "None found" now requires
    every grid and map scale to show Re(s^2) at or below 1e-6, a condition the stable controls and the stiff:4 and
    stiff:3.3 probes meet with maxima below 1e-12.
 
