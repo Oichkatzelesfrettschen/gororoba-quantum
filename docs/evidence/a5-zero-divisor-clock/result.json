@@ -1,0 +1,1070 @@
+{
+ "algebra": {
+  "a5 e1+e10 -1": {
+   "anticommutator_at_e_b_along_e_1": "0",
+   "blocks_invariant": true,
+   "pattern": {
+    "0": "anticommute",
+    "16": "anticommute",
+    "18": "anticommute",
+    "2": "anticommute",
+    "20": "commute",
+    "22": "commute",
+    "4": "commute",
+    "6": "commute"
+   },
+   "probe": {
+    "fast_weight": "1/2",
+    "law": "cos^4(t theta)",
+    "quadratic": "2",
+    "quartic": "5/3"
+   },
+   "reference_satisfies_g2_plus_2": true,
+   "squares_are_minus_t2_off_the_reference_block": true
+  },
+  "a5 e1+e10 -2": {
+   "anticommutator_at_e_b_along_e_1": "3",
+   "blocks_invariant": true,
+   "pattern": {
+    "0": "neither",
+    "16": "anticommute",
+    "18": "anticommute",
+    "2": "anticommute",
+    "20": "commute",
+    "22": "commute",
+    "4": "commute",
+    "6": "commute"
+   },
+   "probe": {
+    "fast_weight": "1/2",
+    "law": "cos^4(t theta)",
+    "quadratic": "8",
+    "quartic": "80/3"
+   },
+   "reference_satisfies_g2_plus_2": true,
+   "squares_are_minus_t2_off_the_reference_block": true
+  },
+  "a5 e1+e10 1": {
+   "anticommutator_at_e_b_along_e_1": "0",
+   "blocks_invariant": true,
+   "pattern": {
+    "0": "anticommute",
+    "16": "anticommute",
+    "18": "anticommute",
+    "2": "anticommute",
+    "20": "commute",
+    "22": "commute",
+    "4": "commute",
+    "6": "commute"
+   },
+   "probe": {
+    "fast_weight": "1/2",
+    "law": "cos^4(t theta)",
+    "quadratic": "2",
+    "quartic": "5/3"
+   },
+   "reference_satisfies_g2_plus_2": true,
+   "squares_are_minus_t2_off_the_reference_block": true
+  },
+  "a5 e1+e10 1/2": {
+   "anticommutator_at_e_b_along_e_1": "-3/4",
+   "blocks_invariant": true,
+   "pattern": {
+    "0": "neither",
+    "16": "anticommute",
+    "18": "anticommute",
+    "2": "anticommute",
+    "20": "commute",
+    "22": "commute",
+    "4": "commute",
+    "6": "commute"
+   },
+   "probe": {
+    "fast_weight": "1/2",
+    "law": "cos^4(t theta)",
+    "quadratic": "1/2",
+    "quartic": "5/48"
+   },
+   "reference_satisfies_g2_plus_2": true,
+   "squares_are_minus_t2_off_the_reference_block": true
+  },
+  "a5 e1+e10 2": {
+   "anticommutator_at_e_b_along_e_1": "3",
+   "blocks_invariant": true,
+   "pattern": {
+    "0": "neither",
+    "16": "anticommute",
+    "18": "anticommute",
+    "2": "anticommute",
+    "20": "commute",
+    "22": "commute",
+    "4": "commute",
+    "6": "commute"
+   },
+   "probe": {
+    "fast_weight": "1/2",
+    "law": "cos^4(t theta)",
+    "quadratic": "8",
+    "quartic": "80/3"
+   },
+   "reference_satisfies_g2_plus_2": true,
+   "squares_are_minus_t2_off_the_reference_block": true
+  },
+  "a5 e1+e9 -1": {
+   "anticommutator_at_e_b_along_e_1": "0",
+   "blocks_invariant": true,
+   "pattern": {
+    "0": "anticommute",
+    "16": "anticommute",
+    "18": "anticommute",
+    "2": "anticommute",
+    "20": "anticommute",
+    "22": "anticommute",
+    "4": "anticommute",
+    "6": "anticommute"
+   },
+   "probe": {
+    "law": "cos^2(sqrt 2 t theta)",
+    "quadratic": "2",
+    "quartic": "4/3"
+   },
+   "reference_satisfies_g2_plus_2": true,
+   "squares_are_minus_t2_off_the_reference_block": true
+  },
+  "a5 e1+e9 -2": {
+   "anticommutator_at_e_b_along_e_1": "3",
+   "blocks_invariant": true,
+   "pattern": {
+    "0": "neither",
+    "16": "anticommute",
+    "18": "anticommute",
+    "2": "anticommute",
+    "20": "anticommute",
+    "22": "anticommute",
+    "4": "anticommute",
+    "6": "anticommute"
+   },
+   "probe": {
+    "law": "cos^2(sqrt 2 t theta)",
+    "quadratic": "8",
+    "quartic": "64/3"
+   },
+   "reference_satisfies_g2_plus_2": true,
+   "squares_are_minus_t2_off_the_reference_block": true
+  },
+  "a5 e1+e9 1": {
+   "anticommutator_at_e_b_along_e_1": "0",
+   "blocks_invariant": true,
+   "pattern": {
+    "0": "anticommute",
+    "16": "anticommute",
+    "18": "anticommute",
+    "2": "anticommute",
+    "20": "anticommute",
+    "22": "anticommute",
+    "4": "anticommute",
+    "6": "anticommute"
+   },
+   "probe": {
+    "law": "cos^2(sqrt 2 t theta)",
+    "quadratic": "2",
+    "quartic": "4/3"
+   },
+   "reference_satisfies_g2_plus_2": true,
+   "squares_are_minus_t2_off_the_reference_block": true
+  },
+  "a5 e1+e9 1/2": {
+   "anticommutator_at_e_b_along_e_1": "-3/4",
+   "blocks_invariant": true,
+   "pattern": {
+    "0": "neither",
+    "16": "anticommute",
+    "18": "anticommute",
+    "2": "anticommute",
+    "20": "anticommute",
+    "22": "anticommute",
+    "4": "anticommute",
+    "6": "anticommute"
+   },
+   "probe": {
+    "law": "cos^2(sqrt 2 t theta)",
+    "quadratic": "1/2",
+    "quartic": "1/12"
+   },
+   "reference_satisfies_g2_plus_2": true,
+   "squares_are_minus_t2_off_the_reference_block": true
+  },
+  "a5 e1+e9 2": {
+   "anticommutator_at_e_b_along_e_1": "3",
+   "blocks_invariant": true,
+   "pattern": {
+    "0": "neither",
+    "16": "anticommute",
+    "18": "anticommute",
+    "2": "anticommute",
+    "20": "anticommute",
+    "22": "anticommute",
+    "4": "anticommute",
+    "6": "anticommute"
+   },
+   "probe": {
+    "law": "cos^2(sqrt 2 t theta)",
+    "quadratic": "8",
+    "quartic": "64/3"
+   },
+   "reference_satisfies_g2_plus_2": true,
+   "squares_are_minus_t2_off_the_reference_block": true
+  },
+  "plane2 e1+e10 1": {
+   "anticommutator_at_e_b_along_e_1": "0",
+   "blocks_invariant": true,
+   "pattern": {
+    "0": "anticommute",
+    "16": "anticommute",
+    "18": "anticommute",
+    "2": "commute",
+    "20": "commute",
+    "22": "commute",
+    "4": "commute",
+    "6": "commute"
+   },
+   "probe": {
+    "fast_weight": "1/2",
+    "law": "cos^4(t theta)",
+    "quadratic": "2",
+    "quartic": "5/3"
+   },
+   "reference_satisfies_g2_plus_2": true,
+   "squares_are_minus_t2_off_the_reference_block": true
+  },
+  "plane2 e1+e10 2": {
+   "anticommutator_at_e_b_along_e_1": "3",
+   "blocks_invariant": true,
+   "pattern": {
+    "0": "neither",
+    "16": "anticommute",
+    "18": "anticommute",
+    "2": "commute",
+    "20": "commute",
+    "22": "commute",
+    "4": "commute",
+    "6": "commute"
+   },
+   "probe": {
+    "fast_weight": "1/2",
+    "law": "cos^4(t theta)",
+    "quadratic": "8",
+    "quartic": "80/3"
+   },
+   "reference_satisfies_g2_plus_2": true,
+   "squares_are_minus_t2_off_the_reference_block": true
+  },
+  "plane2 e1+e9 1": {
+   "anticommutator_at_e_b_along_e_1": "0",
+   "blocks_invariant": true,
+   "pattern": {
+    "0": "anticommute",
+    "16": "anticommute",
+    "18": "anticommute",
+    "2": "commute",
+    "20": "anticommute",
+    "22": "anticommute",
+    "4": "anticommute",
+    "6": "anticommute"
+   },
+   "probe": {
+    "law": "cos^2(sqrt 2 t theta)",
+    "quadratic": "2",
+    "quartic": "4/3"
+   },
+   "reference_satisfies_g2_plus_2": true,
+   "squares_are_minus_t2_off_the_reference_block": true
+  },
+  "plane2 e1+e9 2": {
+   "anticommutator_at_e_b_along_e_1": "3",
+   "blocks_invariant": true,
+   "pattern": {
+    "0": "neither",
+    "16": "anticommute",
+    "18": "anticommute",
+    "2": "commute",
+    "20": "anticommute",
+    "22": "anticommute",
+    "4": "anticommute",
+    "6": "anticommute"
+   },
+   "probe": {
+    "law": "cos^2(sqrt 2 t theta)",
+    "quadratic": "8",
+    "quartic": "64/3"
+   },
+   "reference_satisfies_g2_plus_2": true,
+   "squares_are_minus_t2_off_the_reference_block": true
+  },
+  "plane4 e1+e10 1": {
+   "anticommutator_at_e_b_along_e_1": "0",
+   "blocks_invariant": true,
+   "pattern": {
+    "0": "anticommute",
+    "16": "anticommute",
+    "18": "anticommute",
+    "2": "anticommute",
+    "20": "commute",
+    "22": "commute",
+    "4": "anticommute",
+    "6": "commute"
+   },
+   "probe": {
+    "law": "cos^2(sqrt 2 t theta)",
+    "quadratic": "2",
+    "quartic": "4/3"
+   },
+   "reference_satisfies_g2_plus_2": true,
+   "squares_are_minus_t2_off_the_reference_block": true
+  },
+  "plane4 e1+e10 2": {
+   "anticommutator_at_e_b_along_e_1": "3",
+   "blocks_invariant": true,
+   "pattern": {
+    "0": "neither",
+    "16": "anticommute",
+    "18": "anticommute",
+    "2": "anticommute",
+    "20": "commute",
+    "22": "commute",
+    "4": "anticommute",
+    "6": "commute"
+   },
+   "probe": {
+    "law": "cos^2(sqrt 2 t theta)",
+    "quadratic": "8",
+    "quartic": "64/3"
+   },
+   "reference_satisfies_g2_plus_2": true,
+   "squares_are_minus_t2_off_the_reference_block": true
+  },
+  "plane4 e1+e9 1": {
+   "anticommutator_at_e_b_along_e_1": "0",
+   "blocks_invariant": true,
+   "pattern": {
+    "0": "anticommute",
+    "16": "anticommute",
+    "18": "anticommute",
+    "2": "anticommute",
+    "20": "anticommute",
+    "22": "anticommute",
+    "4": "commute",
+    "6": "anticommute"
+   },
+   "probe": {
+    "fast_weight": "1/2",
+    "law": "cos^4(t theta)",
+    "quadratic": "2",
+    "quartic": "5/3"
+   },
+   "reference_satisfies_g2_plus_2": true,
+   "squares_are_minus_t2_off_the_reference_block": true
+  },
+  "plane4 e1+e9 2": {
+   "anticommutator_at_e_b_along_e_1": "3",
+   "blocks_invariant": true,
+   "pattern": {
+    "0": "neither",
+    "16": "anticommute",
+    "18": "anticommute",
+    "2": "anticommute",
+    "20": "anticommute",
+    "22": "anticommute",
+    "4": "commute",
+    "6": "anticommute"
+   },
+   "probe": {
+    "fast_weight": "1/2",
+    "law": "cos^4(t theta)",
+    "quadratic": "8",
+    "quartic": "80/3"
+   },
+   "reference_satisfies_g2_plus_2": true,
+   "squares_are_minus_t2_off_the_reference_block": true
+  }
+ },
+ "blocks": {
+  "e1+e10": [
+   [
+    0,
+    1,
+    10,
+    11
+   ],
+   [
+    2,
+    3,
+    8,
+    9
+   ],
+   [
+    4,
+    5,
+    14,
+    15
+   ],
+   [
+    6,
+    7,
+    12,
+    13
+   ],
+   [
+    16,
+    17,
+    26,
+    27
+   ],
+   [
+    18,
+    19,
+    24,
+    25
+   ],
+   [
+    20,
+    21,
+    30,
+    31
+   ],
+   [
+    22,
+    23,
+    28,
+    29
+   ]
+  ],
+  "e1+e9": [
+   [
+    0,
+    1,
+    8,
+    9
+   ],
+   [
+    2,
+    3,
+    10,
+    11
+   ],
+   [
+    4,
+    5,
+    12,
+    13
+   ],
+   [
+    6,
+    7,
+    14,
+    15
+   ],
+   [
+    16,
+    17,
+    24,
+    25
+   ],
+   [
+    18,
+    19,
+    26,
+    27
+   ],
+   [
+    20,
+    21,
+    28,
+    29
+   ],
+   [
+    22,
+    23,
+    30,
+    31
+   ]
+  ]
+ },
+ "echo": {
+  "a5 e1+e10 1": {
+   "blocks_off_the_reference_are_plus_or_minus_t4": true,
+   "diagonal": true,
+   "orthogonal": true,
+   "plus_one": [
+    4,
+    5,
+    6,
+    7,
+    12,
+    13,
+    14,
+    15,
+    20,
+    21,
+    22,
+    23,
+    28,
+    29,
+    30,
+    31
+   ]
+  },
+  "a5 e1+e10 2": {
+   "blocks_off_the_reference_are_plus_or_minus_t4": true,
+   "diagonal": true,
+   "orthogonal": false,
+   "plus_one": []
+  },
+  "a5 e1+e9 1": {
+   "blocks_off_the_reference_are_plus_or_minus_t4": true,
+   "diagonal": true,
+   "orthogonal": true,
+   "plus_one": []
+  },
+  "a5 e1+e9 2": {
+   "blocks_off_the_reference_are_plus_or_minus_t4": true,
+   "diagonal": true,
+   "orthogonal": false,
+   "plus_one": []
+  },
+  "plane2 e1+e10 1": {
+   "blocks_off_the_reference_are_plus_or_minus_t4": true,
+   "diagonal": true,
+   "orthogonal": true,
+   "plus_one": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    12,
+    13,
+    14,
+    15,
+    20,
+    21,
+    22,
+    23,
+    28,
+    29,
+    30,
+    31
+   ]
+  },
+  "plane2 e1+e9 1": {
+   "blocks_off_the_reference_are_plus_or_minus_t4": true,
+   "diagonal": true,
+   "orthogonal": true,
+   "plus_one": [
+    2,
+    3,
+    10,
+    11
+   ]
+  }
+ },
+ "far_mutant_changes_no_operator": true,
+ "parameters": {
+  "budget": "3/10000",
+  "half_angle": [
+   "4/5",
+   "3/5"
+  ],
+  "operating_steps": 8,
+  "precision_bits": 256,
+  "theta": "1/4"
+ },
+ "product_formula": {
+  "a5 e1+e10 1": {
+   "axis_part_squares_to_c4_minus_1": false,
+   "one_step_amplitude": "49/625",
+   "powers_are_products_of_two_rotations": true,
+   "step_is_the_product_of_two_rotations": true,
+   "step_is_the_quaternion_form": false
+  },
+  "a5 e1+e10 2": {
+   "axis_part_squares_to_c4_minus_1": false,
+   "one_step_amplitude": "49/625",
+   "powers_are_products_of_two_rotations": true,
+   "step_is_the_product_of_two_rotations": true,
+   "step_is_the_quaternion_form": false
+  },
+  "a5 e1+e9 1": {
+   "axis_part_squares_to_c4_minus_1": true,
+   "one_step_amplitude": "49/625",
+   "powers_are_products_of_two_rotations": false,
+   "step_is_the_product_of_two_rotations": false,
+   "step_is_the_quaternion_form": true
+  },
+  "a5 e1+e9 2": {
+   "axis_part_squares_to_c4_minus_1": true,
+   "one_step_amplitude": "49/625",
+   "powers_are_products_of_two_rotations": false,
+   "step_is_the_product_of_two_rotations": false,
+   "step_is_the_quaternion_form": true
+  },
+  "plane4 e1+e10 1": {
+   "axis_part_squares_to_c4_minus_1": true,
+   "one_step_amplitude": "49/625",
+   "powers_are_products_of_two_rotations": false,
+   "step_is_the_product_of_two_rotations": false,
+   "step_is_the_quaternion_form": true
+  },
+  "plane4 e1+e10 2": {
+   "axis_part_squares_to_c4_minus_1": true,
+   "one_step_amplitude": "49/625",
+   "powers_are_products_of_two_rotations": false,
+   "step_is_the_product_of_two_rotations": false,
+   "step_is_the_quaternion_form": true
+  },
+  "plane4 e1+e9 1": {
+   "axis_part_squares_to_c4_minus_1": false,
+   "one_step_amplitude": "49/625",
+   "powers_are_products_of_two_rotations": true,
+   "step_is_the_product_of_two_rotations": true,
+   "step_is_the_quaternion_form": false
+  },
+  "plane4 e1+e9 2": {
+   "axis_part_squares_to_c4_minus_1": false,
+   "one_step_amplitude": "49/625",
+   "powers_are_products_of_two_rotations": true,
+   "step_is_the_product_of_two_rotations": true,
+   "step_is_the_quaternion_form": false
+  }
+ },
+ "schema": "a5-zero-divisor-clock-v1",
+ "sign_blind": {
+  "e1+e10": true,
+  "e1+e9": true
+ },
+ "theta_quarter": {
+  "a5 1": {
+   "arm_law": {
+    "e1+e10": "cos^4(t theta)",
+    "e1+e9": "cos^2(sqrt 2 t theta)"
+   },
+   "ideal_contrast": "0.001206770641",
+   "reference_follows_cos2_sqrt2_theta": true,
+   "steps": {
+    "1": {
+     "above_budget": true,
+     "arms_follow_the_step_laws": true,
+     "below_budget": false,
+     "contrast": "0.000000000000",
+     "error": "0.001206770641",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.001206770641",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "16": {
+     "above_budget": false,
+     "arms_follow_the_step_laws": true,
+     "below_budget": true,
+     "contrast": "0.001202097602",
+     "error": "0.000004673039",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000004673039",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "2": {
+     "above_budget": false,
+     "arms_follow_the_step_laws": true,
+     "below_budget": true,
+     "contrast": "0.000907049621",
+     "error": "0.000299721020",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000299721020",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "6": {
+     "above_budget": false,
+     "arms_follow_the_step_laws": true,
+     "below_budget": true,
+     "contrast": "0.001173533173",
+     "error": "0.000033237468",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000033237468",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "7": {
+     "above_budget": false,
+     "arms_follow_the_step_laws": true,
+     "below_budget": true,
+     "contrast": "0.001182352857",
+     "error": "0.000024417784",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000024417784",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "8": {
+     "above_budget": false,
+     "arms_follow_the_step_laws": true,
+     "below_budget": true,
+     "contrast": "0.001188076560",
+     "error": "0.000018694081",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000018694081",
+     "reference_error_within_factor_two_of_estimate": true
+    }
+   }
+  },
+  "a5 2": {
+   "arm_law": {
+    "e1+e10": "cos^4(t theta)",
+    "e1+e9": "cos^2(sqrt 2 t theta)"
+   },
+   "ideal_contrast": "0.015160950983",
+   "reference_follows_cos2_sqrt2_theta": true,
+   "steps": {
+    "1": {
+     "above_budget": true,
+     "arms_follow_the_step_laws": true,
+     "below_budget": false,
+     "contrast": "0.000000000000",
+     "error": "0.015160950983",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.003874224832",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "16": {
+     "above_budget": false,
+     "arms_follow_the_step_laws": true,
+     "below_budget": true,
+     "contrast": "0.015104101290",
+     "error": "0.000056849693",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000015186707",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "2": {
+     "above_budget": true,
+     "arms_follow_the_step_laws": true,
+     "below_budget": false,
+     "contrast": "0.011485362363",
+     "error": "0.003675588620",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000971288702",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "6": {
+     "above_budget": true,
+     "arms_follow_the_step_laws": true,
+     "below_budget": false,
+     "contrast": "0.014756286633",
+     "error": "0.000404664350",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000107987800",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "7": {
+     "above_budget": false,
+     "arms_follow_the_step_laws": true,
+     "below_budget": true,
+     "contrast": "0.014863737279",
+     "error": "0.000297213704",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000079339473",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "8": {
+     "above_budget": false,
+     "arms_follow_the_step_laws": true,
+     "below_budget": true,
+     "contrast": "0.014933441812",
+     "error": "0.000227509171",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000060745025",
+     "reference_error_within_factor_two_of_estimate": true
+    }
+   }
+  },
+  "plane2 1": {
+   "arm_law": {
+    "e1+e10": "cos^4(t theta)",
+    "e1+e9": "cos^2(sqrt 2 t theta)"
+   },
+   "ideal_contrast": "0.001206770641",
+   "reference_follows_cos2_sqrt2_theta": true,
+   "steps": {
+    "1": {
+     "above_budget": true,
+     "arms_follow_the_step_laws": true,
+     "below_budget": false,
+     "contrast": "0.000000000000",
+     "error": "0.001206770641",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.001206770641",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "16": {
+     "above_budget": false,
+     "arms_follow_the_step_laws": true,
+     "below_budget": true,
+     "contrast": "0.001202097602",
+     "error": "0.000004673039",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000004673039",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "2": {
+     "above_budget": false,
+     "arms_follow_the_step_laws": true,
+     "below_budget": true,
+     "contrast": "0.000907049621",
+     "error": "0.000299721020",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000299721020",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "6": {
+     "above_budget": false,
+     "arms_follow_the_step_laws": true,
+     "below_budget": true,
+     "contrast": "0.001173533173",
+     "error": "0.000033237468",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000033237468",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "7": {
+     "above_budget": false,
+     "arms_follow_the_step_laws": true,
+     "below_budget": true,
+     "contrast": "0.001182352857",
+     "error": "0.000024417784",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000024417784",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "8": {
+     "above_budget": false,
+     "arms_follow_the_step_laws": true,
+     "below_budget": true,
+     "contrast": "0.001188076560",
+     "error": "0.000018694081",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000018694081",
+     "reference_error_within_factor_two_of_estimate": true
+    }
+   }
+  },
+  "plane2 2": {
+   "arm_law": {
+    "e1+e10": "cos^4(t theta)",
+    "e1+e9": "cos^2(sqrt 2 t theta)"
+   },
+   "ideal_contrast": "0.015160950983",
+   "reference_follows_cos2_sqrt2_theta": true,
+   "steps": {
+    "1": {
+     "above_budget": true,
+     "arms_follow_the_step_laws": true,
+     "below_budget": false,
+     "contrast": "0.000000000000",
+     "error": "0.015160950983",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.003874224832",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "16": {
+     "above_budget": false,
+     "arms_follow_the_step_laws": true,
+     "below_budget": true,
+     "contrast": "0.015104101290",
+     "error": "0.000056849693",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000015186707",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "2": {
+     "above_budget": true,
+     "arms_follow_the_step_laws": true,
+     "below_budget": false,
+     "contrast": "0.011485362363",
+     "error": "0.003675588620",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000971288702",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "6": {
+     "above_budget": true,
+     "arms_follow_the_step_laws": true,
+     "below_budget": false,
+     "contrast": "0.014756286633",
+     "error": "0.000404664350",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000107987800",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "7": {
+     "above_budget": false,
+     "arms_follow_the_step_laws": true,
+     "below_budget": true,
+     "contrast": "0.014863737279",
+     "error": "0.000297213704",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000079339473",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "8": {
+     "above_budget": false,
+     "arms_follow_the_step_laws": true,
+     "below_budget": true,
+     "contrast": "0.014933441812",
+     "error": "0.000227509171",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000060745025",
+     "reference_error_within_factor_two_of_estimate": true
+    }
+   }
+  },
+  "plane4 1": {
+   "arm_law": {
+    "e1+e10": "cos^2(sqrt 2 t theta)",
+    "e1+e9": "cos^4(t theta)"
+   },
+   "ideal_contrast": "-0.001206770641",
+   "reference_follows_cos2_sqrt2_theta": true,
+   "steps": {
+    "1": {
+     "above_budget": true,
+     "arms_follow_the_step_laws": true,
+     "below_budget": false,
+     "contrast": "0.000000000000",
+     "error": "0.001206770641",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.001206770641",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "16": {
+     "above_budget": false,
+     "arms_follow_the_step_laws": true,
+     "below_budget": true,
+     "contrast": "-0.001202097602",
+     "error": "0.000004673039",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000004673039",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "2": {
+     "above_budget": false,
+     "arms_follow_the_step_laws": true,
+     "below_budget": true,
+     "contrast": "-0.000907049621",
+     "error": "0.000299721020",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000299721020",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "6": {
+     "above_budget": false,
+     "arms_follow_the_step_laws": true,
+     "below_budget": true,
+     "contrast": "-0.001173533173",
+     "error": "0.000033237468",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000033237468",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "7": {
+     "above_budget": false,
+     "arms_follow_the_step_laws": true,
+     "below_budget": true,
+     "contrast": "-0.001182352857",
+     "error": "0.000024417784",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000024417784",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "8": {
+     "above_budget": false,
+     "arms_follow_the_step_laws": true,
+     "below_budget": true,
+     "contrast": "-0.001188076560",
+     "error": "0.000018694081",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000018694081",
+     "reference_error_within_factor_two_of_estimate": true
+    }
+   }
+  },
+  "plane4 2": {
+   "arm_law": {
+    "e1+e10": "cos^2(sqrt 2 t theta)",
+    "e1+e9": "cos^4(t theta)"
+   },
+   "ideal_contrast": "-0.015160950983",
+   "reference_follows_cos2_sqrt2_theta": true,
+   "steps": {
+    "1": {
+     "above_budget": true,
+     "arms_follow_the_step_laws": true,
+     "below_budget": false,
+     "contrast": "0.000000000000",
+     "error": "0.015160950983",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.003874224832",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "16": {
+     "above_budget": false,
+     "arms_follow_the_step_laws": true,
+     "below_budget": true,
+     "contrast": "-0.015104101290",
+     "error": "0.000056849693",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000015186707",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "2": {
+     "above_budget": true,
+     "arms_follow_the_step_laws": true,
+     "below_budget": false,
+     "contrast": "-0.011485362363",
+     "error": "0.003675588620",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000971288702",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "6": {
+     "above_budget": true,
+     "arms_follow_the_step_laws": true,
+     "below_budget": false,
+     "contrast": "-0.014756286633",
+     "error": "0.000404664350",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000107987800",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "7": {
+     "above_budget": false,
+     "arms_follow_the_step_laws": true,
+     "below_budget": true,
+     "contrast": "-0.014863737279",
+     "error": "0.000297213704",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000079339473",
+     "reference_error_within_factor_two_of_estimate": true
+    },
+    "8": {
+     "above_budget": false,
+     "arms_follow_the_step_laws": true,
+     "below_budget": true,
+     "contrast": "-0.014933441812",
+     "error": "0.000227509171",
+     "reference_equal_for_both_operands": true,
+     "reference_error": "0.000060745025",
+     "reference_error_within_factor_two_of_estimate": true
+    }
+   }
+  }
+ }
+}
