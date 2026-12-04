@@ -38,10 +38,10 @@ Each work was resolved by DOI or arXiv identifier and read in the copy named; pa
 | L17 | Terzani et al. 2023, Phys. Rev. Accel. Beams 26, 113401 (arXiv:2309.01895 v1) | computational scheme for positron capture in a plasma stage | holds | read, p. 1 |
 | L18 | Rusby et al. 2025, Phys. Plasmas, doi:10.1063/5.0268549 (read as the DOE accepted manuscript, OSTI record 2585289) | four micro-wire configurations, 10 ps pulses, electron temperature near 6 MeV in every shot | holds | read, p. 1 |
 | L19 | same | best shots about double the positron yield; publication date 2025-07-03 | partly: the text gives an enhancement of up to a factor of 2; OpenAlex records the date 2025-07-01, and the manuscript prints no day | read, p. 11; OpenAlex record |
-| L20 | F. Jiang et al. 2026, Phys. Plasmas, doi:10.1063/5.0314051 | simulation: 2.67 x 10^10 positrons, 114 MeV cutoff | cannot check: full text not held (publisher challenge page; the work waits on a browser fetch) | - |
+| L20 | F. Jiang et al. 2026, Phys. Plasmas, doi:10.1063/5.0314051 | simulation: 2.67 x 10^10 positrons, 114 MeV cutoff | holds: a three-dimensional particle-in-cell and Monte Carlo simulation at 5.5 x 10^20 W/cm^2 gives 2.67 x 10^10 positrons with a cutoff energy of 114 MeV | read, p. 1 (abstract) and the conclusion |
 | L21 | same | attributed in the survey to the group of L1 | wrong: the first author is Facan Jiang; L1 is by Sheng Jiang | OpenAlex records of both works |
-| L22 | Alexopoulou 2026, Opt. Laser Technol., doi:10.1016/j.optlastec.2026.116439 | fast end-to-end analytical model of laser-driven pair production | holds for existence; content cannot be checked: full text not held | OpenAlex record |
-| L23 | ELI-ALPS SYLOS2 specification page | upgrade from 35 mJ to 75 mJ | cannot check: the page renders only in a browser; L5 states 25 mJ for the system as used | - |
+| L22 | Alexopoulou 2026, Opt. Laser Technol., doi:10.1016/j.optlastec.2026.116439 | fast end-to-end analytical model of laser-driven pair production | holds for existence; content not checked: full text not held after the open-access, publisher, browser, Sci-Hub and Library Genesis routes (last tried 2026-12-04); the citation is kept for a future model | OpenAlex record |
+| L23 | ELI-ALPS SYLOS2 specification page | upgrade from 35 mJ to 75 mJ | not checked: the page renders only in a browser and was not opened; L5 states 25 mJ for the system as used | - |
 | L24 | Yu et al. 2024, Rev. Mod. Plasma Phys.; He et al. 2021, Commun. Phys.; Fedotov et al. 2023, Phys. Rep.; Depies, Smith and Ashburn 2024, J. Algebra | the works exist and treat the stated subjects | holds | read, p. 1 of each |
 
 ## 2. Statements about the repositories
