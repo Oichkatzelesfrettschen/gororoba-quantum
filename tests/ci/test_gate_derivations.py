@@ -22,6 +22,7 @@ COHORTS = {
     "kingston-xx-arm": ("bit4_idle_phase.py", "bit4_xx_isa.py"),
     "photonic-herald-probability": ("a5_photonic_replay.py", "a5-photonic-crosschecks/spectrum.py"),
     "a5-spectral-clock": ("a5_spectral_clock.py",),
+    "a5-zero-divisor-clock": ("a5_zero_divisor_clock.py",),
 }
 """Programs of each indexed result: a gate whose command runs one carries the derivation of that section."""
 

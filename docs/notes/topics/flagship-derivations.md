@@ -132,3 +132,18 @@ pathion kernel map, a different circuit family from conditional Ramsey.
   ([rejection](../../evidence/a5-spectral-clock/README.md#what-would-make-us-abandon-the-explanation)).
 - **Class.** Exact for the operator statements; the encoded evolution is proposed.
 - **Gates.** `core-a5-spectral-clock`, `core-a5-spectral-clock-self-test`.
+
+## A5 zero-divisor clock
+
+- **Why the signal exists.** A = L^(t)_(e_1) and B = L^(t)_(e_b) commute on the block of e_4 for b = 10 and
+  anticommute there for b = 9, so e_4 survives exp(theta (A + B)) with cos^4(t theta) against
+  cos^2(sqrt 2 t theta); the series differ first at theta^4
+  ([derivation](../../evidence/a5-zero-divisor-clock/README.md#why-the-signal-exists)).
+- **What could mimic it.** Any pair of commuting or anticommuting quaternion units gives either law, one symmetric
+  product-formula step gives both arms the law cos^4(t theta), and t is supplied to A and B
+  ([reduction](../../evidence/a5-zero-divisor-clock/README.md#what-the-readout-reduces-to)).
+- **What rejects it.** The falsifiers Z1 to Z15. As a check of a composed operator it is rejected by a contrast
+  error above 0.00030 at the chosen step count; as a test of an unknown multiplication it is rejected at design
+  level ([rejection](../../evidence/a5-zero-divisor-clock/README.md#what-would-make-us-abandon-the-explanation)).
+- **Class.** Exact for the identities, simulated for the values at theta = 1/4; the encoded evolution is proposed.
+- **Gates.** `core-a5-zero-divisor-clock`, `core-a5-zero-divisor-clock-self-test`.
