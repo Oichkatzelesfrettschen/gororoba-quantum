@@ -98,5 +98,6 @@ From the repository root, with python-flint and sympy:
 "$PYTHON" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/iso-np-chi8-transport/iso_np_chi8_transport.py --self-test
 ```
 
-The run takes 7.7 s and 106 MB on the compute workstation (measured, one run). `--self-test` requires each of the
+The run takes 3.8 to 7.7 s and 106 MB on the compute workstation (measured, three runs); the 269 Pfaffian
+identities run through `parallel.py`, and `GOROROBA_WORKERS=1` reproduces the record serially. `--self-test` requires each of the
 sixteen verdicts to reject its mutated record, 50 mutants in all.

@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import functools
 import hashlib
 import json
 import re
@@ -35,6 +36,8 @@ for _extra in (RUNS / "iso-nm-induced-map", RUNS / "iso-lift-column-certificate"
 
 import check_column as cc  # noqa: E402
 import iso_nm_induced_map as base  # noqa: E402
+
+import parallel  # noqa: E402
 
 RECORD = HERE / "result.json"
 SCHEMA = "a5-iso-np-chi8-transport-v1"
@@ -54,6 +57,8 @@ SLICE = cc.NAMES[:9]
 UNITS = ("1", "-1", "i", "-i")
 J0_MINUS = ("s4", "s7", "s8", "s5^2+4*s3*s6+4*s1*s9")
 J0_PLUS = ("s5", "s8", "s7", "s4^2+4*s3*s6+4*s1*s9")
+SIGN_CHUNKS = 8
+K4_COLUMN = 6
 ENTRY = re.compile(r"\((-?\d+(?:/\d+)?)\)\+\((-?\d+(?:/\d+)?)\)\*i")
 
 
@@ -299,6 +304,52 @@ def flipped_column(data: dict[str, Any], column: int) -> dict[str, Any]:
     return out
 
 
+@functools.lru_cache(maxsize=1)
+def _sign_context() -> dict[str, Any]:
+    """The two cells, their Schur forms and the substitution, built once in each process."""
+    minus, plus = read_cell(SOURCES["script_minus"]), read_cell(SOURCES["script_plus"])
+    forms_minus, forms_plus = cc.schur_forms(minus), cc.schur_forms(plus)
+    quads = [tuple(q) for q in cc.QUADRUPLES]
+    return {
+        "minus": minus,
+        "plus": plus,
+        "forms_minus": forms_minus,
+        "forms_plus": forms_plus,
+        "subst": images(slice_matrix()),
+        "quads": quads,
+        "weight": (forms_minus["W"], forms_plus["W"], quads),
+        "header": (forms_minus["NH"], forms_plus["NH"], list(plus["headers"])),
+    }
+
+
+@functools.lru_cache(maxsize=1)
+def _k4_form() -> list[list[Any]]:
+    """The weight Schur form of the N+ cell with column K4_COLUMN of F negated."""
+    result: list[list[Any]] = cc.schur_forms(flipped_column(_sign_context()["plus"], K4_COLUMN))["W"]
+    return result
+
+
+def sign_chunk(item: tuple[str, list[int]]) -> list[int | None]:
+    """The Pfaffian identity signs of one chunk of quadruples of one kind (weight, header or k4)."""
+    kind, indices = item
+    context = _sign_context()
+    if kind == "k4":
+        mm, mp, quads = context["forms_minus"]["W"], _k4_form(), context["quads"]
+    else:
+        mm, mp, quads = context[kind]
+    return pfaffian_signs(mm, mp, [quads[k] for k in indices], context["subst"])
+
+
+def mapped_signs(kind: str, count: int) -> list[int | None]:
+    """sign_chunk over all quadruples of one kind, through the process pool, in order."""
+    chunks = [(kind, list(range(k, count, SIGN_CHUNKS))) for k in range(min(SIGN_CHUNKS, count))]
+    out: list[int | None] = [None] * count
+    for (_kind, indices), signs in zip(chunks, parallel.ordered_map(sign_chunk, chunks, min_items=2), strict=True):
+        for index, sign in zip(indices, signs, strict=True):
+            out[index] = sign
+    return out
+
+
 def plus_binding() -> dict[str, Any]:
     """Part B at N+: the retained N+ script against the header producer, by the N- record's own check."""
     saved = (cc.SCRIPT, base.INCIDENCE)
@@ -379,9 +430,10 @@ def common_sign(w: list[int], u: list[int], rows: list[int], header: list[int]) 
 
 
 def build() -> dict[str, Any]:
-    minus, plus = read_cell(SOURCES["script_minus"]), read_cell(SOURCES["script_plus"])
+    context = _sign_context()
+    minus, plus = context["minus"], context["plus"]
     p = slice_matrix()
-    subst = images(p)
+    subst = context["subst"]
     identity = images([[Fraction(int(r == c)) for c in range(9)] for r in range(9)])
     untwisted = copy.deepcopy(p)
     untwisted[6], untwisted[7] = untwisted[7], untwisted[6]
@@ -393,19 +445,19 @@ def build() -> dict[str, Any]:
         "k2_chi4_differ": chart_differ(minus, plus, chi(4), subst),
         "k3_no_transposition_differ": chart_differ(minus, plus, d, images(untwisted)),
     }
-    forms_minus, forms_plus = cc.schur_forms(minus), cc.schur_forms(plus)
-    quads = [tuple(q) for q in cc.QUADRUPLES]
+    forms_minus, forms_plus = context["forms_minus"], context["forms_plus"]
+    quads = context["quads"]
     weight = frame_signs(minus, plus, "F", d)
     header = frame_signs(minus, plus, "FH", d)
-    w = pfaffian_signs(forms_minus["W"], forms_plus["W"], quads, subst)
-    u = pfaffian_signs(forms_minus["NH"], forms_plus["NH"], list(plus["headers"]), subst)
+    w = mapped_signs("weight", len(quads))
+    u = mapped_signs("header", len(plus["headers"]))
     _require(weight["signs"] is not None and header["signs"] is not None, "a frame change is not a sign matrix")
     _require(None not in w and None not in u, "a Pfaffian identity holds with neither sign")
     w_int, u_int = [int(x) for x in w if x is not None], [int(x) for x in u if x is not None]
     from_q = products(weight["signs"], quads)
-    plus_k4 = flipped_column(plus, 6)
+    plus_k4 = flipped_column(plus, K4_COLUMN)
     weight_k4 = frame_signs(minus, plus_k4, "F", d)
-    w_k4 = pfaffian_signs(forms_minus["W"], cc.schur_forms(plus_k4)["W"], quads, subst)
+    w_k4 = mapped_signs("k4", len(quads))
     _require(weight_k4["signs"] is not None and None not in w_k4, "the K4 frame change is not a sign matrix")
     w_k4_int = [int(x) for x in w_k4 if x is not None]
     through = [1 in q for q in quads]

@@ -50,6 +50,12 @@ No claim failed. Four text items, each fixed in the commit that adds this sectio
 | The ledger falsifier named a determinant vanishing at the origin, weaker than the verdict | Fixed: a nonconstant or zero determinant, and an N+ header-binding mismatch |
 | This record had no section for the pass after the round | Fixed: this section |
 
+## Hosted Codex round (head a8ff8e0f2)
+
+| Finding | Justification | Disposition |
+|---|---|---|
+| P1: the 126 weight, 17 header and 126 control Pfaffian identities ran in serial comprehensions, against the repository rule that CPU-bound loops over independent items run through parallel.py | Correct: the items are independent and the rule has no size threshold | Fixed: `mapped_signs` sends chunks of quadruples through `parallel.ordered_map`; the record values are unchanged and the serial path reproduces them |
+
 ## Conjectures recorded, not tested
 
 From codex, each a hypothesis with the reviewer's falsifier:
