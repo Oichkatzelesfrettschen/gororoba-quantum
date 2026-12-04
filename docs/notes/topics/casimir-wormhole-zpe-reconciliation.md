@@ -290,17 +290,30 @@ Findings, each with its falsifier:
    converged) and is absent at C = 3.3 (closure probes stiff:3.2 and stiff:3.3); the eigenvalue is 5.4e-4 at
    C = 3.275 and absent at 3.28, a line through the eigenvalues at 3.27 and 3.275 crosses zero at C = 3.277, and
    a shooting solution of the s^2 = 0 equation in the review round gives 3.27707.
-   Whether stiffness above the threshold stabilizes the throat is open. On the finite-difference grid a complex
-   pair s^2 = -1.6577 +- 0.1767 i at C = 10 matches across both grid pairs and both map scales (closure probe
-   stiff:10); as an eigenvalue of the reduced equation it would grow as Re(s) = 0.0685 c/r0. Its eigenvector sits
-   between y = 3.6 and 8.3, away from the throat, and a Chebyshev collocation of the same operator carries no
-   eigenvalue within 0.18 of it (`chebyshev_cross_check` of the script; the collocation returns the isotropic
-   real mode 0.868448 to six digits). The two discretizations disagree, so the row reads "unresolved" and the
-   mechanism of the pair is not identified; hypothesis: the pair belongs to the discretized continuum on the
-   negative real s^2 axis. At C = 6 a pair -0.727 +- 0.0166 i appears on both map scales at grids (1200, 2400)
-   with an eigenvector that moves outward with the grid, and at C = 4 a candidate near -0.192 has an imaginary
-   part below the match tolerance. Falsifier of the hypothesis: a shooting solution or a third discretization
-   that carries the C = 10 pair.
+   Stiffness above the threshold does not stabilize the throat. At C = 10 the even reduced equation carries an
+   oscillatory growing mode, s^2 = -1.657715 +- 0.176672 i, Re(s) = 0.06851 c/r0, an e-folding time of 14.6 r0/c
+   (`shooting` of the script). Two-sided shooting in proper radial distance decides it: the root holds to 3.5e-6
+   across the two outer conditions (decaying local root, X = 0), outer radii l = 200 and 800 r0, and two throat
+   starts. The y0 -> 0 limit lies 1.0e-5 from the finite-difference pair (closure probe stiff:10). A winding count
+   of the matching function finds one eigenvalue in the disk of radius 1.15 about -2 + 1.2 i and none in the disk
+   of radius 0.55 about 0.3 + 0.6 i. The same solver recovers the isotropic mode 0.8684484 (1.7e-7 from the
+   finite-difference value) and the stiff:3.2 mode 0.020371. The eigenvector peaks at y = 6.5 (l = 45 r0) and decays
+   as exp(-Re(s) l / sqrt(3)), slowly enough that a quarter of a grid's resolution sits in its tail. The
+   reconstructed mode satisfies the angular Einstein equation, which the reduction leaves unused, to 4e-11; a
+   mutant that takes X'' to X'''' at s^2 + 0.01 misses it by 3e-3. The Chebyshev collocation misses the pair
+   because it is unresolved there: at scale 16 its nearest eigenvalue lies 0.177, 0.131 and 0.060 away at orders
+   401, 801 and 1201, moving with the order. At n = 301 and scale 4 it lies 0.18 away (`chebyshev_cross_check`),
+   while the isotropic real mode converges to 1e-9. The throat start sets the accuracy. The reduced equation has a
+   regular singular point there, c1 ~ -4/y with exponents 0 and 3, so a truncated even series seeds the odd y^3
+   solution, and the root moves linearly in the start y0 (2e-4 at y0 = 1e-3). The pair is a mode of the declared
+   stiffness law alone. The law adds a pressure proportional to the displacement, which no energy functional
+   generates, and a non-real eigenvalue shows that the law is not self-adjoint in any inner product that
+   normalizes its modes. The result says nothing about Casimir-like matter at large. A variational bound over a
+   response class must also handle the throat: the weight of the Sturm-Liouville form of the reduced equation
+   grows as y^-2 there while the even branch keeps X(0) != 0, so the naive weighted norm of that branch diverges,
+   and a bound needs a variable regular at the throat. At C = 6 a finite-difference pair -0.727 +- 0.0166 i moves
+   outward with the grid, and at C = 4 a candidate near -0.192 has an imaginary part below the match tolerance.
+   Neither has been shot.
 4. The radial signal speed squared equals omega exactly in proper units (3, 1 and -1.5 at every sample). A
    barotropic reading of p_r = 3 rho therefore propagates radial signals at sqrt(3) c, and the phantom branch
    omega = -3/2 is ill-posed: its largest growth rate scales as the square of the grid resolution (ratio 4.01 for a
@@ -323,8 +336,9 @@ Findings, each with its falsifier:
    bars "none found" and reads "unresolved" until a second discretization decides it.
    `--row OMEGA:CLOSURE --grid N_LO,N_HI` of the script prints any single row quoted here.
 
-Bound: two declared closures and seven probes, even modes, two grids and two map scales. A bounded search that finds no growing mode is
-not a stability proof; a model-independent statement remains open. The review of the verdict logic is
+Bound: two declared closures and seven probes, even modes, two grids and two map scales, and a shooting replay
+of three targets. A bounded search that finds no growing mode is not a stability proof, and a growing mode belongs to
+its declared response law; a model-independent statement remains open. The review of the verdict logic is
 [recorded here](../../archive/reviews/cataldo-stability-verdict/README.md).
 
 ## Cross-references
