@@ -72,6 +72,22 @@
             }
           ],
           "scope_sha256": "7193f2091d4467f1b90b53fffeff28d988f54562ccb2de67c286aa06f1777984"
+        },
+        {
+          "result": "After the review round: the Pfenning-Ford factor is stated as a correction to the difference inequality with the measure sqrt(|g|) (throat value -1/6 unchanged); self-test and pull-request lane pass.",
+          "observed_at": "2026-12-04T02:38:56+00:00",
+          "revision": "0b16f61e44a6f433153f2b62db803c396435995a",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_ledger.py",
+              "sha256": "0caf69fd1c24ae543041a92ebcd5e7eebd979a8cc2838ff8dd97f4911f83467e"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_ledger.py",
+              "sha256": "51c2fac9a15d452a83369b1ec51b717389bf2bf7e65b1ff908dd0eb17fd709af"
+            }
+          ],
+          "scope_sha256": "7193f2091d4467f1b90b53fffeff28d988f54562ccb2de67c286aa06f1777984"
         }
       ]
     },
@@ -192,6 +208,22 @@
             }
           ],
           "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
+        },
+        {
+          "result": "After the review round: a complex s^2 converged across grids and map scales reads overstable (stiffness 10: Re(s) = 0.0685), an unmatched candidate reads unresolved (stiffness 4), and the Bronnikov maximum covers both map scales; self-test, pull-request lane (21 passed with the ledger tests) and audit lane (2 passed) pass.",
+          "observed_at": "2026-12-04T02:38:56+00:00",
+          "revision": "0b16f61e44a6f433153f2b62db803c396435995a",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_stability.py",
+              "sha256": "3d031d9d133f99bdacbd0278c6cbdf28bea3d1f1e4d39ea01a37acb7cfa42dff"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_stability.py",
+              "sha256": "1c40b5eb1b00c5f075cdcea61dee4341cd9e34438627cef3fd51db4cfe9fd2ed"
+            }
+          ],
+          "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
         }
       ]
     },
@@ -251,6 +283,18 @@
             }
           ],
           "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
+        },
+        {
+          "result": "Revalidated after the review round changed the note: the cited gororoba-math digest lines are unchanged and every relative link resolves.",
+          "observed_at": "2026-12-04T02:38:56+00:00",
+          "revision": "0b16f61e44a6f433153f2b62db803c396435995a",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "764f75df81e87ce9983caf11916789eeca8896f2a0470cfc71d207827d146a19"
+            }
+          ],
+          "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
         }
       ]
     },
@@ -283,6 +327,18 @@
             {
               "ref": "docs/notes/topics/chatgpt-archive-verified-results.md",
               "sha256": "c92ab77fb6c7b65dcdf1c1b768d457122a2c70db05fb365901a09bda3a452af6"
+            }
+          ],
+          "scope_sha256": "58d4f66cd20f4526200b73cc429d93e44bdbedfc75cadd8dcfc791a580b60098"
+        },
+        {
+          "result": "After the review round: the lensing verdict is narrowed to light bent on the observer side of the throat.",
+          "observed_at": "2026-12-04T02:38:56+00:00",
+          "revision": "0b16f61e44a6f433153f2b62db803c396435995a",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/chatgpt-archive-verified-results.md",
+              "sha256": "bc7736bd5ebe9cab9e760cb0a755ae44a45d7d1fa9d752ba0c6a046bf3526b3f"
             }
           ],
           "scope_sha256": "58d4f66cd20f4526200b73cc429d93e44bdbedfc75cadd8dcfc791a580b60098"
