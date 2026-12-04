@@ -109,7 +109,8 @@ element is (1 + phi) x = phi^2 x, a scalar rescaling. The de Marrais names agree
 ## Wormhole, Casimir and zero-point-energy claims (2024-11 to 2025-02)
 
 Five extraction passes read the export's wormhole, throat, Casimir and vacuum-energy excerpts (262 quantitative claim
-rows; one pass covered part of its shard, recorded in the work ledger). Each claim class below was checked against
+rows), and a second pass read the part of one shard the first left unread (about 120 merged rows) and reread each
+excerpt whose verdict rests on its stated geometry. Each claim class below was checked against
 the evidence ladder and number ledger of [casimir-wormhole-zpe-reconciliation.md](casimir-wormhole-zpe-reconciliation.md);
 every [E] value comes from [scripts/cataldo_wormhole_ledger.py](../../../scripts/cataldo_wormhole_ledger.py)
 (`archive_magnitudes`), and the per-excerpt verdicts stay in the owner's private copy.
@@ -117,6 +118,9 @@ every [E] value comes from [scripts/cataldo_wormhole_ledger.py](../../../scripts
 Survives:
 - Ideal parallel-plate Casimir values: pressure 13.0 Pa at 100 nm, 208 Pa at 50 nm, 1.30e5 Pa (about 1 atm) at
   10 nm; energy density 4.33e4 J/m^3 at 10 nm; 4.33e-8 J (mass equivalent 4.8e-25 kg) for 1 cm^2 at 10 nm. [E]
+- An ideal-plate force of 1e-9 N for 1 mm^2 at 1 um (1.30e-9 N). [E]
+- The scalar plate coefficient -pi^2/1440 against the electromagnetic -pi^2/720, and the statement that a cycle
+  returns no net energy from the vacuum.
 - c^4/G = 1.2103e44 N, and the Planck densities 5.15e96 kg/m^3 and 4.6e107 J/cm^3. [E]
 - Exotic-energy scales of order 1e40 J for a millimeter throat and 1e43 to 1e44 J for a meter throat agree with the
   one-sided coordinate-volume integral of the omega = 3 family, 8.07e40 J and 8.07e43 J. [E] They are not lower
@@ -143,7 +147,27 @@ Fails:
   bounded by the perfect-conductor value, since the square of each of their reflection coefficients at imaginary
   frequency lies in [0, 1) for both polarizations. [E][T]
 
+- Ideal-plate values at 100 nm stated as 0.013 and 0.13 N/m^2 with 1.3e-4 N on 1 mm^2: the pressure is 13.0 Pa and
+  the force 1.30e-5 N. An energy of 1e-27 J for 1 um^2 at 100 nm: the ideal value is 4.3e-19 J. [E]
+- A dynamic Casimir force written both as 3.30e21 nN and as 3.3 MN: the two values differ by a factor of 1e6. [E]
+- A thrust of 10 uN per cm^2 of cavity, read as a net force on an isolated device: 0.1 Pa is the ideal plate
+  pressure at a 338 nm gap, an internal stress, and a massless exhaust carrying that force needs F c = 3.0 kW. [E]
+- A power of 1.2e-3 W from a form hbar c A/d^4: the form has units of force (1.30e-3 N at 1 cm^2 and 100 nm), and
+  the work of a position-only force over a closed cycle is zero. [E]
+- An Einstein ring of 1.8e-7 rad from a 0.5 m throat at 50 m, read as light bent around the throat on the
+  observer's side: the ring's impact parameter, 9e-6 m, is 1.8e-5 r0, inside the value (4/3) r0 below which light
+  crosses the omega = 3 throat. A ring of rays transmitted from the other side would need a source position and a
+  lens equation, which the claim does not state. [E]
+
 Unsupported (no derivation, no held source, no checkable content):
+- A force of 1e-7 to 1e-6 N for micrometre plates at sub-100 nm gaps, with no area or gap stated (1 um^2 gives
+  1.3e-11 N at 100 nm and 1.3e-7 N at 10 nm [E]); a tabulated 258.6 nN with no geometry; metamaterial boosts of
+  2.5 times and 250 percent with no baseline.
+- A gravitational-wave phase of 10 rad over 5000 s with no frequency or dispersion law: as a constant fractional
+  offset it is 3.2e-6 at 100 Hz [E], against the bound of -3e-15 to +7e-16 on the speed difference from GW170817
+  (`arXiv:1710.05834`, abstract) [P].
+- Gradiometer sensitivities with no distance or baseline, and a coupling that runs over 133 decades with no
+  definition or beta function.
 - Dynamic Casimir photon fluxes (4.49e12 photons/s ideal, 1e8 to 1e9 realistic) from golden-ratio cavity stacks.
 - Metamaterial shifts of Newton's constant (delta G/G from 1e-3 down to 1e-5 across revisions), fractal force
   enhancements (18 to 25 percent, 1e-5), and a 52 percent modulation that the archive itself recomputed to zero.
@@ -152,8 +176,6 @@ Unsupported (no derivation, no held source, no checkable content):
 - Throat stabilization by scalar potentials, curvature couplings or reinforcement-learning controllers, which state
   no field equation; the stability record of [casimir-wormhole-zpe-reconciliation.md](casimir-wormhole-zpe-reconciliation.md)
   shows that a declared matter response decides the dynamics. [R]
-- Lensing angles, gradiometer sensitivities, gravitational-wave phase shifts and thrust or power figures; these remain
-  open rows of the work ledger, each needing a stated model before a verdict.
 
 ## Results that bear on the repository
 

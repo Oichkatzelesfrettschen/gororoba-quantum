@@ -13,6 +13,8 @@ Extends scripts/cataldo_wormhole_bounds.py, whose omega = 3 reproduction stays t
   into a cone has deficit 4 pi/3, whose ratio to 2 pi is the 2/3 coefficient of the Wen-Zee excess dN = (2/3) s - c/3;
 - N11: the linearized frame-dragging rate at the center of a ring of circulating light, Omega = 4 pi G P/(c^4 a),
   from the magnetostatic analogy, beside the requirement values of arXiv:2506.05534v1 eqs. (40)-(41) and (66)-(68);
+- N8 on a curved background: the Pfenning-Ford static-observer factor of arXiv:gr-qc/9710055 eq. (46) at the
+  omega = 3 throat, and the Lorentzian average of the boosted density along the radial free-fall geodesic;
 - ladder and archive checks: Lamoreaux, Phys. Rev. Lett. 78, 5 (1997) eqs. (1)-(2), the curvature radius its measured
   energy density would source, and recomputations of generic magnitudes (ideal Casimir pressure and energy, the
   Morris-Thorne throat balance, c^4/G, the Planck density) that the claim review cites by quantity.
@@ -436,6 +438,156 @@ def archive_magnitude_checks() -> dict[str, Any]:
         "ideal_abs_energy_density_3nm_J_m3": e_cas(3e-9),
         "multilayer_factor_n30_over_perfect_conductor": 1.0 + 0.078 * 30,
         "planck_energy_density_J_cm3": C**7 / (HBAR * G**2) / 1e6,
+        "ideal_casimir_force_N": {
+            "1mm2_100nm": p_cas(1e-7) * 1e-6,
+            "1mm2_1um": p_cas(1e-6) * 1e-6,
+            "1um2_100nm": p_cas(1e-7) * 1e-12,
+            "1um2_10nm": p_cas(1e-8) * 1e-12,
+            "1cm2_100nm": p_cas(1e-7) * 1e-4,
+        },
+        "ideal_casimir_abs_energy_1um2_100nm_J": e_cas(1e-7) * 1e-12 * 1e-7,
+        "gap_for_10uN_per_cm2_m": (CASIMIR_P_PREFACTOR_J_M / 0.1) ** 0.25,
+        "massless_exhaust_power_for_10uN_W": 1e-5 * C,
+        "fractional_offset_10rad_5000s_100Hz": 10.0 / (2.0 * math.pi * 100.0 * 5000.0),
+        "ring_impact_parameter_over_r0_claimed": 1.8e-7 * 50.0 / 0.5,
+        # Light with impact parameter below r0 e^(-phi(r0)) crosses the throat, and e^(phi(r0)) is
+        # (omega/(omega + 1))^((omega - 1)/2), which is 3/4 at omega = 3.
+        "critical_impact_parameter_over_r0_omega3": float(Fraction(4, 3)),
+    }
+
+
+def _throat_curvature_w3() -> dict[str, sp.Expr]:
+    """Orthonormal Ricci components, Ricci scalar and (1/2) g_tt Lap(1/g_tt) of the omega = 3 metric, in r0 = 1."""
+    r, th = sp.symbols("r theta", positive=True)
+    w = sp.Integer(3)
+    a = (w * r / (w * r + 1)) ** (w - 1)  # e^(2 phi)
+    grr = 1 / (1 - (1 - (r - 1) / (w * r)) / r)
+    xs = [sp.Symbol("t"), r, th, sp.Symbol("phi")]
+    g = sp.diag(-a, grr, r**2, r**2 * sp.sin(th) ** 2)
+    gi = g.inv()
+    gam = [
+        [
+            [
+                sum(
+                    gi[i, d] * (sp.diff(g[d, j], xs[k]) + sp.diff(g[d, k], xs[j]) - sp.diff(g[j, k], xs[d]))
+                    for d in range(4)
+                )
+                / 2
+                for k in range(4)
+            ]
+            for j in range(4)
+        ]
+        for i in range(4)
+    ]
+
+    def ricci(j: int, k: int) -> sp.Expr:
+        out = sp.Integer(0)
+        for i in range(4):
+            out += sp.diff(gam[i][j][k], xs[i]) - sp.diff(gam[i][j][i], xs[k])
+            for d in range(4):
+                out += gam[i][i][d] * gam[d][j][k] - gam[i][k][d] * gam[d][j][i]
+        return out
+
+    def throat(expr: sp.Expr) -> sp.Expr:
+        return sp.nsimplify(sp.limit(sp.simplify(expr), r, 1))
+
+    hat = {"tt": ricci(0, 0) / a, "rr": ricci(1, 1) / grr, "thth": ricci(2, 2) / r**2}
+    scalar = -hat["tt"] + hat["rr"] + 2 * hat["thth"]
+    # grad^j grad_j is the spatial part of the four-dimensional wave operator, so the measure is sqrt(|g|).
+    root = r**2 * sp.sqrt(a * grr)
+    lap = sp.diff(root / grr * sp.diff(1 / a, r), r) / root
+    return {
+        "ricci_tt": throat(hat["tt"]),
+        "ricci_rr": throat(hat["rr"]),
+        "ricci_thth": throat(hat["thth"]),
+        "ricci_scalar": throat(scalar),
+        "einstein_tt": throat(hat["tt"] + scalar / 2),
+        "gtt_term": throat(a * lap / 2),
+    }
+
+
+def _free_fall_density_w3(r: float) -> float:
+    """kappa r0^2 times the energy density seen by the radial geodesic released from rest at infinity, omega = 3."""
+    g2 = ((3.0 * r + 1.0) / (3.0 * r)) ** 2  # gamma^2 = e^(-2 phi)
+    b = 1.0 - (r - 1.0) / (3.0 * r)
+    phip = 1.0 / (r * (3.0 * r + 1.0))
+    krho = -1.0 / (3.0 * r**4)
+    kpr = -b / r**3 + 2.0 * (1.0 - b / r) * phip / r
+    return g2 * (krho + (1.0 - 1.0 / g2) * kpr)
+
+
+def _uniform_density(r: float) -> float:
+    """Control density for the window average: a constant profile averages to itself."""
+    return -1.0
+
+
+def _dtau_ds_w3(s: float) -> float:
+    # dr/dtau = sqrt((1 - b/r)(gamma^2 - 1)) with 1 - b/r = s^2 (3r + 1)/(3 r^2) and gamma^2 - 1 = (6r + 1)/(9 r^2)
+    r = 1.0 + s * s
+    return 6.0 * math.sqrt(3.0) * r * r / math.sqrt((3.0 * r + 1.0) * (6.0 * r + 1.0))
+
+
+def _window_interval(item: tuple[float, float, float, Any]) -> float:
+    """One interval of the Lorentzian window average; the intervals are independent."""
+    lo, hi, ctau0_over_r0, density = item
+
+    def integrand(s: float) -> float:
+        tau = integrate.quad(_dtau_ds_w3, 0.0, s, epsabs=0.0, epsrel=1e-11, limit=400)[0]
+        weight = (ctau0_over_r0 / math.pi) / (tau * tau + ctau0_over_r0**2)
+        return float(2.0 * weight * (density(1.0 + s * s) / density(1.0) - 1.0) * _dtau_ds_w3(s))
+
+    return float(integrate.quad(integrand, lo, hi, epsabs=0.0, epsrel=1e-9, limit=400)[0])
+
+
+def free_fall_window_average(ctau0_over_r0: float, density: Any = _free_fall_density_w3) -> float:
+    """Lorentzian-weighted mean of density along the free-fall geodesic, over its throat value, minus 1.
+
+    The path is parametrized by s with r = r0 (1 + s^2), which removes the turning-point singularity of dr/dtau at
+    the throat; the geometry is mirror-symmetric, so the two sides contribute equally. density is a module-level
+    function, since the intervals map over the process pool and the sum keeps their order.
+    """
+    edges = (0.0, 0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 100.0, 1e3, 1e4)
+    items = [(lo, hi, ctau0_over_r0, density) for lo, hi in zip(edges[:-1], edges[1:], strict=True)]
+    return float(sum(ordered_map(_window_interval, items, min_items=2)))
+
+
+def qi_curved_background(f: Fraction = Fraction(1, 100)) -> dict[str, Any]:
+    """Curved-background corrections to the conditional Ford-Roman comparison at the omega = 3 throat.
+
+    Static observer: Pfenning and Ford, arXiv:gr-qc/9710055, eq. (46), bound the sampled density measured against
+    the static vacuum (their eq. 19 adds that vacuum's density for the absolute bound) by the flat value times
+    1 + (1/3) ((1/2) g_tt grad^j grad_j g_tt^-1 + R/6) tau0^2 for a massless field, with corrections small against
+    one. The vacuum density of this wormhole is not computed here, so the factor corrects the difference inequality.
+    Free fall: the bound constrains the sampled density, so the throat value is replaced by its Lorentzian average
+    along the geodesic; no curved-space inequality for a geodesic observer with Lorentzian sampling is cited.
+    """
+    cur = _throat_curvature_w3()
+    require(cur["einstein_tt"] == sp.Rational(-1, 3), f"G_tt at the throat is not kappa rho = -1/3: {cur}")
+    ctau_static = f * Fraction(4, 7)
+    bracket = cur["gtt_term"] + cur["ricci_scalar"] / 6
+    # The sign convention of R enters the bracket: the other sign gives gtt_term - R/6, and the larger magnitude
+    # bounds both.
+    worst = max(abs(bracket), abs(cur["gtt_term"] - cur["ricci_scalar"] / 6))
+    ctau_ff = ctau_static * Fraction(3, 4)
+    shift = free_fall_window_average(float(ctau_ff))
+    retained = cwb.conditional_ford_roman_qi_w3(f_sampling=float(f))
+    static_ratio = retained["static_throat_observer"]["abs_rho_over_abs_qi_bound"]
+    ff_ratio = retained["radial_freefall_throat_observer"]["abs_rho_over_abs_qi_bound"]
+    bound = float(worst) * float(ctau_static) ** 2 / 3.0
+    return {
+        "throat_curvature_r0_units": {k: str(v) for k, v in cur.items()},
+        "pfenning_ford_bracket_r0_units": str(bracket),
+        "bounded_quantity": "sampled density minus the static-vacuum density; the vacuum term is not computed",
+        "ctau0_over_r0_static": float(ctau_static),
+        "static_bound_fractional_correction": float(bracket) * float(ctau_static) ** 2 / 3.0,
+        "static_bound_fractional_correction_abs_max_either_R_sign": bound,
+        "static_ratio_flat": static_ratio,
+        "static_ratio_corrected_interval": [static_ratio / (1.0 + bound), static_ratio / (1.0 - bound)],
+        "ctau0_over_r0_free_fall": float(ctau_ff),
+        "free_fall_sampled_density_shift": shift,
+        "free_fall_shift_over_ctau0": shift / float(ctau_ff),
+        "free_fall_ratio_throat_point": ff_ratio,
+        "free_fall_ratio_sampled": ff_ratio * (1.0 + shift),
     }
 
 
@@ -452,6 +604,7 @@ def build_result() -> dict[str, Any]:
         "n11_ring_light": ring_light_frame_dragging(),
         "ladder_lamoreaux": lamoreaux_rung(),
         "archive_magnitudes": archive_magnitude_checks(),
+        "n8_qi_curved_background": qi_curved_background(),
     }
 
 
@@ -474,6 +627,14 @@ def validate(result: dict[str, Any]) -> None:
     require(math.isclose(am["c4_over_G_N"], 1.2103e44, rel_tol=1e-3), "c^4/G moved")
     require(math.isclose(am["fixed_length_over_gap"], (360.0 / math.pi**4) ** 0.25, rel_tol=1e-12), "fixed length")
     require(45.0 < am["log10_throat_pressure_over_1um_casimir"] < 46.0, "throat-to-cavity pressure gap moved")
+    force = am["ideal_casimir_force_N"]
+    require(math.isclose(force["1mm2_100nm"], 1.30e-5, rel_tol=1e-2), f"1 mm^2 force moved: {force}")
+    require(math.isclose(force["1um2_10nm"], 1e4 * force["1um2_100nm"], rel_tol=1e-12), "d^-4 scaling")
+    require(math.isclose(am["gap_for_10uN_per_cm2_m"], 3.38e-7, rel_tol=1e-2), "thrust-equivalent gap moved")
+    require(am["ring_impact_parameter_over_r0_claimed"] < am["critical_impact_parameter_over_r0_omega3"], "ring")
+    qi = result["n8_qi_curved_background"]
+    require(abs(qi["static_bound_fractional_correction_abs_max_either_R_sign"]) < 1e-5, f"static correction: {qi}")
+    require(math.isclose(qi["free_fall_sampled_density_shift"], -5.05e-3, rel_tol=1e-2), f"free-fall average: {qi}")
 
 
 def run_self_test() -> None:
