@@ -8,7 +8,7 @@ results and the hosted check results; it did not read the producer or its tests 
 
 | Finding | Verdict against the source | Resolution |
 |---|---|---|
-| The corpus directory had no citing ledger row, and the first hosted run failed `test_a5_findings_ledger` | Confirmed by the hosted log | Row A5-745 cites the directory |
+| The corpus directory had no citing ledger row, and the first hosted run failed `test_a5_findings_ledger` | Confirmed by the hosted log | Row A5-747 cites the directory |
 | The manifest did not pin the five inputs that the gororoba-math generator of the Iso column proof requires by sha256 | Confirmed: the generator's pin list named files absent from `source_hashes.sha256` | The five files are pinned at the same digests |
 | The manifest pins `gororoba_quantum/cd_core.py` and the producers by full digest, and no gate runs `sha256sum -c` on the list | Confirmed: `ci/gates.json` holds no such gate | Stated as residual risk in the pull-request body; a drift is visible on replay only |
 | The Iso certificate row did not say how it relates to the germ hypothesis | Confirmed | After the merge of the germ-equality record the row names A5-744, and the manifest states why A5-743 keeps status `survives` |

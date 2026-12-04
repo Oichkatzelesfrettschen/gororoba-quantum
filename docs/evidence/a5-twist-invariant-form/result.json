@@ -1,0 +1,605 @@
+{
+ "f1_scalar": [
+  {
+   "dim_general": 1,
+   "dim_symmetric": 1,
+   "identity_is_invariant": true,
+   "level": 2,
+   "mutant": false,
+   "twist": "scalar:0"
+  },
+  {
+   "dim_general": 1,
+   "dim_symmetric": 1,
+   "identity_is_invariant": true,
+   "level": 2,
+   "mutant": false,
+   "twist": "scalar:1/2"
+  },
+  {
+   "dim_general": 4,
+   "dim_symmetric": 1,
+   "identity_is_invariant": true,
+   "level": 2,
+   "mutant": false,
+   "twist": "scalar:1"
+  },
+  {
+   "dim_general": 1,
+   "dim_symmetric": 1,
+   "identity_is_invariant": true,
+   "level": 2,
+   "mutant": false,
+   "twist": "scalar:2"
+  },
+  {
+   "dim_general": 1,
+   "dim_symmetric": 1,
+   "identity_is_invariant": true,
+   "level": 2,
+   "mutant": false,
+   "twist": "scalar:-3"
+  },
+  {
+   "dim_general": 1,
+   "dim_symmetric": 1,
+   "identity_is_invariant": true,
+   "level": 3,
+   "mutant": false,
+   "twist": "scalar:0"
+  },
+  {
+   "dim_general": 1,
+   "dim_symmetric": 1,
+   "identity_is_invariant": true,
+   "level": 3,
+   "mutant": false,
+   "twist": "scalar:1/2"
+  },
+  {
+   "dim_general": 1,
+   "dim_symmetric": 1,
+   "identity_is_invariant": true,
+   "level": 3,
+   "mutant": false,
+   "twist": "scalar:1"
+  },
+  {
+   "dim_general": 1,
+   "dim_symmetric": 1,
+   "identity_is_invariant": true,
+   "level": 3,
+   "mutant": false,
+   "twist": "scalar:2"
+  },
+  {
+   "dim_general": 1,
+   "dim_symmetric": 1,
+   "identity_is_invariant": true,
+   "level": 3,
+   "mutant": false,
+   "twist": "scalar:-3"
+  },
+  {
+   "dim_general": 1,
+   "dim_symmetric": 1,
+   "identity_is_invariant": true,
+   "level": 4,
+   "mutant": false,
+   "twist": "scalar:0"
+  },
+  {
+   "dim_general": 1,
+   "dim_symmetric": 1,
+   "identity_is_invariant": true,
+   "level": 4,
+   "mutant": false,
+   "twist": "scalar:1/2"
+  },
+  {
+   "dim_general": 1,
+   "dim_symmetric": 1,
+   "identity_is_invariant": true,
+   "level": 4,
+   "mutant": false,
+   "twist": "scalar:1"
+  },
+  {
+   "dim_general": 1,
+   "dim_symmetric": 1,
+   "identity_is_invariant": true,
+   "level": 4,
+   "mutant": false,
+   "twist": "scalar:2"
+  },
+  {
+   "dim_general": 1,
+   "dim_symmetric": 1,
+   "identity_is_invariant": true,
+   "level": 4,
+   "mutant": false,
+   "twist": "scalar:-3"
+  },
+  {
+   "dim_general": 1,
+   "dim_symmetric": 1,
+   "identity_is_invariant": true,
+   "level": 5,
+   "mutant": false,
+   "twist": "scalar:0"
+  },
+  {
+   "dim_general": 1,
+   "dim_symmetric": 1,
+   "identity_is_invariant": true,
+   "level": 5,
+   "mutant": false,
+   "twist": "scalar:1/2"
+  },
+  {
+   "dim_general": 1,
+   "dim_symmetric": 1,
+   "identity_is_invariant": true,
+   "level": 5,
+   "mutant": false,
+   "twist": "scalar:1"
+  },
+  {
+   "dim_general": 1,
+   "dim_symmetric": 1,
+   "identity_is_invariant": true,
+   "level": 5,
+   "mutant": false,
+   "twist": "scalar:2"
+  },
+  {
+   "dim_general": 1,
+   "dim_symmetric": 1,
+   "identity_is_invariant": true,
+   "level": 5,
+   "mutant": false,
+   "twist": "scalar:-3"
+  }
+ ],
+ "f2_twists": [
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 2,
+   "mutant": false,
+   "twist": "tridiagonal"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 2,
+   "mutant": false,
+   "twist": "two_value_half"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 2,
+   "mutant": false,
+   "twist": "indefinite_half"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 2,
+   "mutant": false,
+   "twist": "shear"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 2,
+   "mutant": false,
+   "twist": "rotation"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 3,
+   "mutant": false,
+   "twist": "tridiagonal"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 3,
+   "mutant": false,
+   "twist": "two_value_half"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 3,
+   "mutant": false,
+   "twist": "indefinite_half"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 3,
+   "mutant": false,
+   "twist": "shear"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 3,
+   "mutant": false,
+   "twist": "rotation"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 4,
+   "mutant": false,
+   "twist": "tridiagonal"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 4,
+   "mutant": false,
+   "twist": "two_value_half"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 4,
+   "mutant": false,
+   "twist": "indefinite_half"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 4,
+   "mutant": false,
+   "twist": "shear"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 4,
+   "mutant": false,
+   "twist": "rotation"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 5,
+   "mutant": false,
+   "twist": "tridiagonal"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 5,
+   "mutant": false,
+   "twist": "two_value_half"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 5,
+   "mutant": false,
+   "twist": "indefinite_half"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 5,
+   "mutant": false,
+   "twist": "shear"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 5,
+   "mutant": false,
+   "twist": "rotation"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 5,
+   "mutant": false,
+   "twist": "q1"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 5,
+   "mutant": false,
+   "twist": "q2"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 5,
+   "mutant": false,
+   "twist": "q3"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 5,
+   "mutant": false,
+   "twist": "q4"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 5,
+   "mutant": false,
+   "twist": "qind"
+  }
+ ],
+ "f3_ratio": {
+  "closed_form": [
+   {
+    "ratio": "15/289",
+    "s": "1/2"
+   },
+   {
+    "ratio": "15/289",
+    "s": "9"
+   },
+   {
+    "ratio": "49/1215",
+    "s": "8/15"
+   },
+   {
+    "ratio": "15/961",
+    "s": "2"
+   },
+   {
+    "ratio": "135/3721",
+    "s": "4"
+   },
+   {
+    "ratio": "0",
+    "s": "1"
+   }
+  ],
+  "operator_ratio_t3_level5": "15/289",
+  "partners": [
+   {
+    "partner": "9",
+    "ratio_of_partner": "15/289",
+    "s": "1/2"
+   },
+   {
+    "partner": "1/2",
+    "ratio_of_partner": "15/289",
+    "s": "9"
+   },
+   {
+    "partner": "71/15",
+    "ratio_of_partner": "49/1215",
+    "s": "8/15"
+   },
+   {
+    "partner": "15/23",
+    "ratio_of_partner": "15/961",
+    "s": "2"
+   },
+   {
+    "partner": "29/53",
+    "ratio_of_partner": "135/3721",
+    "s": "4"
+   },
+   {
+    "partner": "1",
+    "ratio_of_partner": "0",
+    "s": "1"
+   }
+  ]
+ },
+ "f4_mutant": [
+  {
+   "dim_general": 2,
+   "dim_symmetric": 2,
+   "identity_is_invariant": true,
+   "level": 2,
+   "mutant": true,
+   "twist": "scalar:1"
+  },
+  {
+   "dim_general": 2,
+   "dim_symmetric": 2,
+   "identity_is_invariant": true,
+   "level": 3,
+   "mutant": true,
+   "twist": "scalar:1"
+  },
+  {
+   "dim_general": 2,
+   "dim_symmetric": 2,
+   "identity_is_invariant": true,
+   "level": 4,
+   "mutant": true,
+   "twist": "scalar:1"
+  },
+  {
+   "dim_general": 2,
+   "dim_symmetric": 2,
+   "identity_is_invariant": true,
+   "level": 5,
+   "mutant": true,
+   "twist": "scalar:1"
+  }
+ ],
+ "f5_kernels": [
+  {
+   "left_nullity": 0,
+   "level": 2,
+   "pure_cross_nullity": 1,
+   "support": [
+    1
+   ]
+  },
+  {
+   "left_nullity": 0,
+   "level": 3,
+   "pure_cross_nullity": 1,
+   "support": [
+    1
+   ]
+  },
+  {
+   "left_nullity": 0,
+   "level": 4,
+   "pure_cross_nullity": 1,
+   "support": [
+    1
+   ]
+  },
+  {
+   "left_nullity": 0,
+   "level": 5,
+   "pure_cross_nullity": 1,
+   "support": [
+    1
+   ]
+  },
+  {
+   "left_nullity": 4,
+   "level": 4,
+   "pure_cross_nullity": 5,
+   "support": [
+    1,
+    10
+   ]
+  },
+  {
+   "left_nullity": 8,
+   "level": 5,
+   "pure_cross_nullity": 9,
+   "support": [
+    1,
+    10
+   ]
+  }
+ ],
+ "g_opposite": [
+  {
+   "dim_general": 4,
+   "dim_symmetric": 1,
+   "identity_is_invariant": true,
+   "level": 2,
+   "mutant": false,
+   "twist": "scalar:-1"
+  },
+  {
+   "dim_general": 1,
+   "dim_symmetric": 1,
+   "identity_is_invariant": true,
+   "level": 3,
+   "mutant": false,
+   "twist": "scalar:-1"
+  },
+  {
+   "dim_general": 1,
+   "dim_symmetric": 1,
+   "identity_is_invariant": true,
+   "level": 4,
+   "mutant": false,
+   "twist": "scalar:-1"
+  },
+  {
+   "dim_general": 1,
+   "dim_symmetric": 1,
+   "identity_is_invariant": true,
+   "level": 5,
+   "mutant": false,
+   "twist": "scalar:-1"
+  }
+ ],
+ "g_reciprocal": [
+  {
+   "dim_general": 1,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 2,
+   "mutant": false,
+   "twist": "reciprocal:2"
+  },
+  {
+   "dim_general": 1,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 2,
+   "mutant": false,
+   "twist": "reciprocal:-3"
+  },
+  {
+   "dim_general": 1,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 2,
+   "mutant": false,
+   "twist": "reciprocal_rotated"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 2,
+   "mutant": false,
+   "twist": "three_value"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 3,
+   "mutant": false,
+   "twist": "reciprocal:2"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 4,
+   "mutant": false,
+   "twist": "reciprocal:2"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 5,
+   "mutant": false,
+   "twist": "reciprocal:2"
+  }
+ ]
+}

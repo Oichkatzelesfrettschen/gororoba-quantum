@@ -67,6 +67,7 @@ OMEGAS: tuple[str, ...] = ("3", "1", "-3/2")
 CLOSURES: tuple[str, ...] = ("slope", "isotropic")
 GRID_N: tuple[int, int] = (600, 1200)
 GRID_SCALES: tuple[float, float] = (2.0, 4.0)
+GROWTH_FLOOR: float = 1e-6  # Re(s^2) above this counts as growth; stable spectra sit below it on every grid
 
 T_, Y_, TH_, PH_ = sp.symbols("t y theta phi", real=True)
 EPS, KAPPA = sp.symbols("epsilon kappa", positive=True)
@@ -290,17 +291,57 @@ def _spectrum(fs: list[Any], weight: Any, n: int, scale: float, parity: int = 1)
     return np.asarray(linalg.eigvals(_operator(fs, weight, n, scale, parity)))
 
 
+def _spectrum_chebyshev(fs: list[Any], weight: Any, n: int, scale: float) -> np.ndarray:
+    """The same operator by Chebyshev collocation on the whole line, y = scale x / sqrt(1 - x^2), X = 0 at both ends.
+
+    An independent discretization: odd n keeps the nodes off the throat, and both parities appear in the spectrum.
+    """
+    x = np.cos(np.pi * np.arange(n + 1) / n)
+    c = np.hstack([2.0, np.ones(n - 1), 2.0]) * (-1.0) ** np.arange(n + 1)
+    d = np.outer(c, 1.0 / c) / (x[:, None] - x[None, :] + np.eye(n + 1))
+    d -= np.diag(d.sum(axis=1))
+    xi = x[1:-1]
+    yv = scale * xi / np.sqrt(1.0 - xi**2)
+    g = (1.0 - xi**2) ** 1.5 / scale  # dx/dy
+    gp = -3.0 * xi * np.sqrt(1.0 - xi**2) / scale  # dg/dx
+    d1 = d[1:-1, 1:-1]
+    d2 = (d @ d)[1:-1, 1:-1]
+    c2, c1, c0, wt = (np.broadcast_to(np.asarray(f(yv), dtype=float), yv.shape) for f in (*fs, weight))
+    mat = c2[:, None] * ((g**2)[:, None] * d2 + (g * gp)[:, None] * d1) + c1[:, None] * (g[:, None] * d1) + np.diag(c0)
+    return np.asarray(linalg.eigvals(mat / wt[:, None]))
+
+
+def chebyshev_cross_check(item: tuple[str, str, int, float]) -> dict[str, Any]:
+    """Largest real part and the eigenvalue nearest a stated complex target, from the collocation spectrum."""
+    omega_s, closure, n, scale = item
+    fs, weight, _ = _background_lambdas(Fraction(omega_s), closure)
+    vals = _spectrum_chebyshev(fs, weight, n, scale)
+    return {"omega": omega_s, "closure": closure, "n": n, "scale": scale, "spectrum": vals}
+
+
 def _converged(a: np.ndarray, b: np.ndarray, tol: float = 2e-3) -> list[complex]:
     return [complex(e) for e in a if np.min(np.abs(b - e)) / max(1.0, abs(e)) < tol]
 
 
 def _growing(vals: list[complex]) -> list[complex]:
-    return sorted((v for v in vals if v.real > 1e-6), key=lambda v: -v.real)
+    return sorted((v for v in vals if v.real > GROWTH_FLOOR), key=lambda v: -v.real)
+
+
+def _complex_pairs(vals: list[complex], tol: float = 2e-3) -> list[complex]:
+    """Converged s^2 off the real axis by more than twice the match tolerance, upper half plane, fastest first.
+
+    A non-real s^2 has a square root with Re(s) > 0, so such an eigenvalue of the reduced equation would be an
+    oscillatory growing mode; an imaginary part inside the tolerance cannot be told from a real eigenvalue of the
+    coarser grid. A match on this finite-difference grid is a candidate: the collocation spectrum of
+    _spectrum_chebyshev decides whether a second discretization carries it.
+    """
+    keep = [v for v in vals if v.real <= GROWTH_FLOOR and v.imag > 2.0 * tol * max(1.0, abs(v))]
+    return sorted(keep, key=lambda v: -float(np.sqrt(v).real))
 
 
 def _overstable(vals: list[complex]) -> int:
     """Converged pairs with Re(s^2) <= 0 and Im(s^2) != 0: oscillatory growth the real-mode verdict does not cover."""
-    return sum(1 for v in vals if v.real <= 1e-6 and abs(v.imag) > 1e-6)
+    return sum(1 for v in vals if v.real <= GROWTH_FLOOR and abs(v.imag) > 1e-6)
 
 
 def ggs_control_exact() -> dict[str, Any]:
@@ -326,7 +367,15 @@ def _control_item(item: tuple[int, float]) -> float:
 
 BRONNIKOV_CASES: tuple[tuple[str, int], ...] = (("1/2", 2), ("9/10", 4), ("1/4", 14))
 BRONNIKOV_MUTANT_WELL = 16.0
-CLOSURE_PROBES: tuple[tuple[str, str], ...] = (("3", "stiff:4"), ("3", "beta:100"))
+CLOSURE_PROBES: tuple[tuple[str, str], ...] = (
+    ("3", "stiff:4"),
+    ("3", "beta:100"),
+    ("3", "stiff:3.2"),
+    ("3", "stiff:3.3"),
+    ("3", "beta:1000"),
+    ("3", "beta:-100"),
+    ("3", "stiff:10"),
+)
 
 
 def _bronnikov_eq9(a: float, n: int, mutant_well: float = 0.0) -> tuple[list[Any], Any]:
@@ -362,9 +411,12 @@ def _bronnikov_item(item: tuple[str, int, float], grid: tuple[int, int] = GRID_N
         lo = _spectrum(fs, wt, grid[0], GRID_SCALES[0], parity)
         hi = _spectrum(fs, wt, grid[1], GRID_SCALES[0], parity)
         out[name] = [[g.real, g.imag] for g in _growing(_converged(hi, lo))[:3]]
-        out[name + "_max_re_s2"] = float(np.max(hi.real))
+        wide = [_spectrum(fs, wt, n_grid, GRID_SCALES[1], parity) for n_grid in grid]
+        out[name + "_max_re_s2"] = float(max(np.max(v.real) for v in (lo, hi, *wide)))
         out[name + "_overstable_candidates"] = _overstable(_converged(hi, lo))
     out["growing"] = bool(out["even"] or out["odd"])
+    top = max(out["even_max_re_s2"], out["odd_max_re_s2"])
+    out["unresolved"] = bool(not out["growing"] and top > GROWTH_FLOOR)
     return out
 
 
@@ -383,27 +435,57 @@ def _search_item(item: tuple[str, str], grid: tuple[int, int] = GRID_N) -> dict[
             "max_re_s2_n_hi": float(np.max(hi.real)),
             "converged_growing_s2": [[g.real, g.imag] for g in _growing(conv)[:4]],
             "overstable_candidates": _overstable(conv),
+            "overstable_s2": [[v.real, v.imag] for v in _complex_pairs(conv)[:4]],
         }
     lo_top = grids[str(GRID_SCALES[0])]["max_re_s2_n_lo"]
-    top_ratio = grids[str(GRID_SCALES[0])]["max_re_s2_n_hi"] / lo_top if lo_top > 1e-6 else None
+    top_ratio = grids[str(GRID_SCALES[0])]["max_re_s2_n_hi"] / lo_top if lo_top > GROWTH_FLOOR else None
     ys = np.array([0.05, 0.5, 1.0, 3.0, 10.0])
     out["radial_signal_speed_sq_samples"] = [float(v) for v in np.broadcast_to(speed(ys), ys.shape)]
     out["grids"] = grids
     out["max_re_s2_resolution_ratio"] = top_ratio
     out["ill_posed"] = bool(top_ratio is not None and top_ratio > 2.5)
+    out["max_re_s2"] = max(max(g["max_re_s2_n_lo"], g["max_re_s2_n_hi"]) for g in grids.values())
     a = grids[str(GRID_SCALES[0])]["converged_growing_s2"]
     b = grids[str(GRID_SCALES[1])]["converged_growing_s2"]
     if out["ill_posed"]:
         out["verdict"] = "ill-posed: growth rate unbounded with resolution (negative radial signal speed squared)"
-    elif a and b and abs(a[0][0] - b[0][0]) / a[0][0] < 2e-3:
+    elif a and b and abs(a[0][0] - b[0][0]) / a[0][0] < 2e-3 and max(abs(a[0][1]), abs(b[0][1])) < 2e-3 * a[0][0]:
         out["growing_s2"] = a[0][0]
         out["tau_over_r0"] = 1.0 / float(np.sqrt(a[0][0]))
         out["verdict"] = "growing mode found, converged in resolution and map scale"
+    elif not a and not b and out["max_re_s2"] > GROWTH_FLOOR:
+        out["verdict"] = "unresolved: positive Re(s^2) with no eigenvalue converged across the two grids"
     elif not a and not b:
-        out["verdict"] = "none found in this bounded search"
+        pa = [complex(*v) for v in grids[str(GRID_SCALES[0])]["overstable_s2"]]
+        pb = [complex(*v) for v in grids[str(GRID_SCALES[1])]["overstable_s2"]]
+        match = next((p for p in pa for q in pb if abs(p - q) / max(1.0, abs(p)) < 2e-3), None)
+        if match is not None:
+            out["complex_candidate_s2"] = [match.real, match.imag]
+            out["complex_candidate_re_s"] = float(np.sqrt(match).real)
+            out["verdict"] = "unresolved: complex s^2 candidate matched across grids and map scales"
+        elif any(g["overstable_candidates"] for g in grids.values()):
+            out["verdict"] = "unresolved: complex candidate without a converged match across map scales"
+        else:
+            out["verdict"] = "none found in this bounded search"
     else:
         out["verdict"] = "unresolved: grids disagree"
     return out
+
+
+def _cross_check_summary(probe: list[dict[str, Any]]) -> dict[str, Any]:
+    """Collocation spectrum (n = 301, scale 4) against two finite-difference rows: a real mode, a complex candidate."""
+    iso, stiff = ordered_map(
+        chebyshev_cross_check, [("3", "isotropic", 301, 4.0), ("3", "stiff:10", 301, 4.0)], min_items=1
+    )
+    cand = complex(*next(r for r in probe if r["closure"] == "stiff:10")["complex_candidate_s2"])
+    near = stiff["spectrum"][int(np.argmin(np.abs(stiff["spectrum"] - cand)))]
+    return {
+        "grid": "Chebyshev collocation, n = 301, y = 4 x / sqrt(1 - x^2)",
+        "isotropic_top_s2": float(np.max(iso["spectrum"].real)),
+        "stiff10_candidate_s2": [cand.real, cand.imag],
+        "stiff10_nearest_s2": [float(near.real), float(near.imag)],
+        "stiff10_nearest_distance": float(abs(near - cand)),
+    }
 
 
 def build_result() -> dict[str, Any]:
@@ -456,6 +538,7 @@ def build_result() -> dict[str, Any]:
             "question": "does a response that keeps the background remove the omega = 3 mode",
             "rows": probe,
         },
+        "chebyshev_cross_check": _cross_check_summary(probe),
         "claim_bound": "a bounded search over even modes on two grids and two map scales; no growing mode is no proof",
     }
 
@@ -475,15 +558,31 @@ def validate(result: dict[str, Any]) -> None:
         row = rows[("1", f"bronnikov:{a_s}:{n_s}")]
         require(row["verdict"].startswith("none found"), f"comoving Bronnikov reading disagrees: {row}")
     bron = result["control_bronnikov_2013"]["cases"]
-    require(all(not c["growing"] for c in bron if c["mutant_well"] == 0.0), f"Bronnikov stable verdict lost: {bron}")
+    stable = [c for c in bron if c["mutant_well"] == 0.0]
+    require(all(not c["growing"] and not c["unresolved"] for c in stable), f"Bronnikov stable verdict lost: {bron}")
     require(any(c["growing"] for c in bron if c["mutant_well"] > 0.0), f"Bronnikov mutant found no mode: {bron}")
     require(
         not any(c["even_overstable_candidates"] or c["odd_overstable_candidates"] for c in bron),
         f"overstable pair in the Bronnikov control: {bron}",
     )
     probe = {r["closure"]: r for r in result["closure_probe"]["rows"]}
-    require(probe["stiff:4"]["verdict"].startswith("none found"), f"radial stiffness kept the mode: {probe}")
+    stiff4 = probe["stiff:4"]
+    require(
+        "growing_s2" not in stiff4 and stiff4["max_re_s2"] <= GROWTH_FLOOR, f"radial stiffness kept the mode: {probe}"
+    )
+    require(stiff4["verdict"].startswith("unresolved: complex candidate"), f"stiffness 4 candidate unreported: {probe}")
+    stiff10 = probe["stiff:10"]
+    require(stiff10["verdict"].startswith("unresolved: complex s^2 candidate"), f"stiffness 10 pair lost: {probe}")
+    require(abs(stiff10["complex_candidate_re_s"] - 0.0685) < 1e-3, f"stiffness 10 candidate moved: {probe}")
+    cross = result["chebyshev_cross_check"]
+    require(abs(cross["isotropic_top_s2"] - rows[("3", "isotropic")]["growing_s2"]) < 1e-4, f"collocation: {cross}")
+    require(cross["stiff10_nearest_distance"] > 0.1, f"collocation now carries the stiffness 10 candidate: {cross}")
     require(probe["beta:100"].get("growing_s2", 0.0) > 9 / 16, f"tangential response removed the mode: {probe}")
+    require(0.0 < probe["stiff:3.2"].get("growing_s2", 0.0) < 0.05, f"mode lost below the stiffness threshold: {probe}")
+    require(probe["stiff:3.3"]["verdict"].startswith("none found"), f"mode kept above the stiffness threshold: {probe}")
+    large = probe["beta:1000"].get("growing_s2", 0.0)
+    require(9 / 16 < large < probe["beta:100"]["growing_s2"], f"large tangential response left its bracket: {probe}")
+    require(probe["beta:-100"]["verdict"].startswith("unresolved"), f"unconverged growth read as a verdict: {probe}")
     for key in (("3", "slope"), ("3", "isotropic")):
         require("growing_s2" in rows[key], f"omega = 3 lost its growing mode: {rows[key]}")
     for row in result["search"]:
@@ -509,7 +608,14 @@ def main() -> int:
     group.add_argument("--out", type=Path, help="write validated JSON record to PATH")
     group.add_argument("--check", type=Path, help="recompute and verify byte-equality against PATH")
     group.add_argument("--self-test", action="store_true", help="run the control and the mutant")
+    group.add_argument("--row", metavar="OMEGA:CLOSURE", help="print one search row, for example 3:beta:-100")
+    parser.add_argument("--grid", default=None, metavar="N_LO,N_HI", help="grid pair of --row (default 600,1200)")
     args = parser.parse_args()
+    if args.row is not None:
+        omega_s, closure = args.row.split(":", 1)
+        n_lo, n_hi = (int(v) for v in (args.grid or f"{GRID_N[0]},{GRID_N[1]}").split(","))
+        print(json.dumps(_search_item((omega_s, closure), (n_lo, n_hi)), indent=1, sort_keys=True))
+        return 0
     if args.self_test:
         run_self_test()
         print("cataldo_wormhole_stability self-test: PASS")
