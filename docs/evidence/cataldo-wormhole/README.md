@@ -14,13 +14,15 @@ not only against its self-test.
 source ([derivation index](../../notes/topics/flagship-derivations.md#cataldo-wormhole)).
 
 The records hold floating-point numbers. They were written through `ci/runner_image_records.py write` and are bound
-in `ci/runner_image_records.json`. Measured on an AMD Ryzen 9 7945HX: both replay byte for byte on the OpenBLAS
-SkylakeX path, which that CPU selects, and on the Haswell path.
+in `ci/runner_image_records.json`. Measured on one CPU, an AMD Ryzen 9 7945HX (Zen 4): both replay byte for byte
+natively, where OpenBLAS selects its SkylakeX core, and with the OpenBLAS core set to Haswell for the probe. That
+probe leaves numpy's own dispatch on the Zen 4 targets, so it does not reproduce a Zen 3 runner; no replay on a
+Zen 3 CPU is run. Neither script imports numpy; both compute through `math`, scipy `integrate` and `optimize`.
 
 **No retained stability record.** The record of `scripts/cataldo_wormhole_stability.py` (the radial stability
-search, 29 s) differs in bytes between those two numeric paths on the same CPU, so a record written on the SkylakeX
-path would fail its replay on a runner that takes the Haswell path. Its self-test gate runs; a retained record
-waits for a write on a Haswell-path host.
+search, 29 s, numpy and scipy `linalg`) differs in bytes between those two OpenBLAS cores on the same CPU, so a
+record written here would fail its replay on a CPU that selects the Haswell core. Its self-test gate runs; a
+retained record waits for a write on a CPU that selects the Haswell core natively.
 
     "$PYTHON" -B -W error scripts/cataldo_wormhole_bounds.py --check docs/evidence/cataldo-wormhole/bounds.json
     "$PYTHON" -B -W error scripts/cataldo_wormhole_ledger.py --check docs/evidence/cataldo-wormhole/ledger.json
