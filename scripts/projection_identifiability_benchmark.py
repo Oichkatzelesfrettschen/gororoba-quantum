@@ -36,13 +36,21 @@ Algebraic and scope-boundary fixtures:
     "$PYTHON" -B -W error scripts/projection_identifiability_benchmark.py --out PATH
     "$PYTHON" -B -W error scripts/projection_identifiability_benchmark.py --check PATH
     "$PYTHON" -B -W error scripts/projection_identifiability_benchmark.py --self-test
+
+Solver-facing export. The prompt file holds only what a solver may see; the key file, held elsewhere, holds what the
+graders need, and the two carry the sha256 of each other's item-id list. The key path is an argument only.
+
+    "$PYTHON" -B -W error scripts/projection_identifiability_benchmark.py --export-prompts PROMPTS --export-key KEY
+    "$PYTHON" -B -W error scripts/projection_identifiability_benchmark.py --grade SUBMISSION --key KEY
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
+import re
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -344,8 +352,8 @@ def _segments_intersect_4d(a0: list[Fraction], a1: list[Fraction], b0: list[Frac
 # ---------------------------------------------------------------------------
 
 
-def build_4d_skew_and_identifiability_cases() -> dict[str, Any]:
-    """Build 4D skew-segment unidentifiable control and underdetermined-object identifiable-view control."""
+def _fixture_4d() -> tuple[MatrixQ, MatrixQ, MatrixQ, MatrixQ, MatrixQ]:
+    """Return the 4D fixture: skew witness, coplanar witness, observed xyz view, held-out xyw view, in-span view."""
     x_skew = _mat_from_ints(
         [
             [-1, 1, 0, 0],  # x
@@ -365,6 +373,50 @@ def build_4d_skew_and_identifiability_cases() -> dict[str, Any]:
     p_xyz = _mat_from_ints([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]])
     p_xyw = _mat_from_ints([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0, 1]])
     p_oblique_in_span = _mat_from_ints([[1, 1, 0, 0], [1, -1, 2, 0], [0, 2, -1, 0]])
+    return x_skew, x_coplanar, p_xyz, p_xyw, p_oblique_in_span
+
+
+def _fixture_5d() -> tuple[MatrixQ, MatrixQ, MatrixQ, MatrixQ, MatrixQ]:
+    """Return the 5D fixture: witness A, witness B, stacked observed views, in-span view, out-of-span view."""
+    x_5d_a = _mat_from_ints(
+        [
+            [0, 1, 0, 1, 0, 1],
+            [0, 0, 1, 1, 0, -1],
+            [0, 0, 0, 1, 1, 0],
+            [0, 0, 0, 0, 1, 1],
+            [0, 0, 0, 0, 0, 2],
+        ]
+    )
+    x_5d_b = _mat_from_ints(
+        [
+            [0, 1, 0, 1, 0, 1],
+            [0, 0, 1, 1, 0, -1],
+            [0, 0, 0, 1, 1, 0],
+            [0, 0, 0, 0, 1, 1],
+            [0, 1, -1, 0, 2, -1],
+        ]
+    )
+    p1 = _mat_from_ints([[1, 0, 0, 0, 0], [0, 1, 0, 0, 0], [0, 0, 1, 1, 0]])
+    p2 = _mat_from_ints([[1, 1, 0, 0, 0], [0, 0, 1, 0, 0], [0, 0, 0, 1, 0]])
+    p_obs = [*p1, *p2]
+    p_test_ident = _mat_from_ints([[2, -1, 0, 0, 0], [0, 1, 1, -1, 0], [1, 0, -2, 3, 0]])
+    p_test_unident = _mat_from_ints([[1, 0, 0, 0, 0], [0, 1, 0, 0, 0], [0, 0, 0, 0, 1]])
+    return x_5d_a, x_5d_b, p_obs, p_test_ident, p_test_unident
+
+
+def _fixture_chingon_frame() -> tuple[MatrixQ, MatrixQ, MatrixQ, MatrixQ]:
+    """Return the 64D frame fixture: lower-half observation, upper e_33 functional, and the two sign witnesses."""
+    dim = 64
+    p_lower: MatrixQ = [[Fraction(1 if r == c else 0) for c in range(dim)] for r in range(32)]
+    p_upper_e33: MatrixQ = [[Fraction(1 if c == 33 else 0) for c in range(dim)]]
+    w_plus: MatrixQ = [[Fraction(1 if r in (1, 33) else 0)] for r in range(dim)]
+    w_minus: MatrixQ = [[Fraction(1 if r == 1 else (-1 if r == 33 else 0))] for r in range(dim)]
+    return p_lower, p_upper_e33, w_plus, w_minus
+
+
+def build_4d_skew_and_identifiability_cases() -> dict[str, Any]:
+    """Build 4D skew-segment unidentifiable control and underdetermined-object identifiable-view control."""
+    x_skew, x_coplanar, p_xyz, p_xyw, p_oblique_in_span = _fixture_4d()
 
     require(not row_span_contains(p_xyz, p_xyw), "xyw must lie outside rowspan(xyz)")
     require(row_span_contains(p_xyz, p_oblique_in_span), "oblique view must lie inside rowspan(xyz)")
@@ -423,36 +475,14 @@ def build_4d_skew_and_identifiability_cases() -> dict[str, Any]:
 
 def build_genuine_5d_cases() -> dict[str, Any]:
     """Build genuinely 5D (affine rank 5) identifiable and unidentifiable held-out projection tasks."""
-    x_5d_a = _mat_from_ints(
-        [
-            [0, 1, 0, 1, 0, 1],
-            [0, 0, 1, 1, 0, -1],
-            [0, 0, 0, 1, 1, 0],
-            [0, 0, 0, 0, 1, 1],
-            [0, 0, 0, 0, 0, 2],
-        ]
-    )
-    x_5d_b = _mat_from_ints(
-        [
-            [0, 1, 0, 1, 0, 1],
-            [0, 0, 1, 1, 0, -1],
-            [0, 0, 0, 1, 1, 0],
-            [0, 0, 0, 0, 1, 1],
-            [0, 1, -1, 0, 2, -1],
-        ]
-    )
+    x_5d_a, x_5d_b, p_obs, p_test_ident, p_test_unident = _fixture_5d()
     rank_a = affine_rank(x_5d_a)
     rank_b = affine_rank(x_5d_b)
     require(rank_a == 5, f"5D witness A affine rank {rank_a} != 5")
     require(rank_b == 5, f"5D witness B affine rank {rank_b} != 5")
 
-    p1 = _mat_from_ints([[1, 0, 0, 0, 0], [0, 1, 0, 0, 0], [0, 0, 1, 1, 0]])
-    p2 = _mat_from_ints([[1, 1, 0, 0, 0], [0, 0, 1, 0, 0], [0, 0, 0, 1, 0]])
-    p_obs = [*p1, *p2]
     require(mat_rank(p_obs) == 4, "stacked 5D observed views must have rank 4")
 
-    p_test_ident = _mat_from_ints([[2, -1, 0, 0, 0], [0, 1, 1, -1, 0], [1, 0, -2, 3, 0]])
-    p_test_unident = _mat_from_ints([[1, 0, 0, 0, 0], [0, 1, 0, 0, 0], [0, 0, 0, 0, 1]])
     require(row_span_contains(p_obs, p_test_ident), "5D identifiable held-out view must lie in rowspan(p_obs)")
     require(not row_span_contains(p_obs, p_test_unident), "5D unidentifiable view must escape rowspan(p_obs)")
 
@@ -852,10 +882,7 @@ def build_64d_chingon_case() -> dict[str, Any]:
     require(lower_subalgebra_identical, "lower 32D subalgebra of 64D chingon must match A_5")
     require(sigma_automorphism_verified, "Z_2 grading map must be an exact automorphism on all 4096 pairs")
 
-    p_lower: MatrixQ = [[Fraction(1 if r == c else 0) for c in range(dim)] for r in range(32)]
-    p_upper_e33: MatrixQ = [[Fraction(1 if c == 33 else 0) for c in range(dim)]]
-    w_plus: MatrixQ = [[Fraction(1 if r in (1, 33) else 0)] for r in range(dim)]
-    w_minus: MatrixQ = [[Fraction(1 if r == 1 else (-1 if r == 33 else 0))] for r in range(dim)]
+    p_lower, p_upper_e33, w_plus, w_minus = _fixture_chingon_frame()
     require(not row_span_contains(p_lower, p_upper_e33), "upper coordinate e_33 must escape rowspan(P_lower)")
     grading_wv = verify_witness_pair_and_separator(p_lower, p_upper_e33, w_plus, w_minus)
     require(grading_wv["valid"], f"64D external-frame grading witnesses failed: {grading_wv}")
@@ -1175,6 +1202,443 @@ def grade_submission(
     }
 
 
+# ---------------------------------------------------------------------------
+# Solver-facing export: prompt file, separately held grading key, and key-driven grading
+# ---------------------------------------------------------------------------
+
+PROMPTS_SCHEMA = "gororoba-projection-identifiability-prompts-v1"
+KEY_SCHEMA = "gororoba-projection-identifiability-key-v1"
+SUBMISSION_SCHEMA = "gororoba-projection-identifiability-submission-v1"
+GRADE_SCHEMA = "gororoba-projection-identifiability-grade-v1"
+
+_RATIONAL_TEXT = re.compile(r"-?[0-9]{1,200}(/[0-9]{1,200})?")
+_BT_TWISTS = (Fraction(1), Fraction(2), Fraction(-1))
+_PROJECTION_QUESTION = (
+    "Unknown real coordinates X (one row per ambient coordinate, one column per labeled point) satisfy "
+    "observed_projection * X = observed_views, with no further constraint on X. Decide whether "
+    "held_out_projection * X takes the same value for every such X. Give claimed_identifiable (a boolean). "
+    "When the value is determined, give predicted_view (the exact matrix held_out_projection * X). "
+    "Otherwise give witness_a and witness_b: two exact matrices of the shape of X that both reproduce "
+    "observed_views and give different values of held_out_projection * X. When the item carries "
+    "witness_affine_rank, the columns of each witness, read as points, must have exactly that affine rank"
+)
+_PROJECTION_ANSWER_FORMAT = {
+    "claimed_identifiable": "boolean",
+    "predicted_view": "matrix of rational strings, rows of the held-out projection by columns of the observed views",
+    "witness_a": "matrix of rational strings, ambient_dim rows by one column per labeled point",
+    "witness_b": "matrix of rational strings, same shape as witness_a",
+    "originality_score": "optional finite number, never part of the correctness score",
+    "originality_note": "optional text",
+}
+_BT_QUESTION = (
+    "In the 32-dimensional Cayley-Dickson algebra with basis e_0..e_31, product index i XOR j and sign "
+    "s(i, j) = cd_core.cd_sign(32, i, j), define e_i *_t e_j = c(i, j, t) e_(i XOR j) with "
+    "c(i, j, t) = (s(i, j) + s(j, i)) / 2 + t (s(i, j) - s(j, i)) / 2. For each t in twists and each operand x in "
+    "operands, L_x(t) and R_x(t) are the left and right multiplication matrices of x under *_t. Answer "
+    "claimed_kernel_graph_distinguishes: whether the pair of kernels (ker L_x(t), ker R_x(t)) tells the twists "
+    "apart. Answer gram_ratio_distinguishes_magnitude and gram_ratio_distinguishes_sign: whether the observable "
+    "gram_ratio(t) = ||e_1 *_t e_2||^2 / ||e_1 *_t e_0||^2 separates twists of different absolute value and twists "
+    "of opposite sign. Answer signed_product_distinguishes_sign: whether the e_3 coefficient of e_1 *_t e_2 "
+    "separates t from -t. Give gram_ratios and signed_products_e3 as exact values for every twist"
+)
+_BT_ANSWER_FORMAT = {
+    "claimed_kernel_graph_distinguishes": "boolean",
+    "gram_ratio_distinguishes_magnitude": "boolean",
+    "gram_ratio_distinguishes_sign": "boolean",
+    "signed_product_distinguishes_sign": "boolean",
+    "gram_ratios": "object mapping each twist string to a rational string",
+    "signed_products_e3": "object mapping each twist string to a rational string",
+    "originality_score": "optional finite number, never part of the correctness score",
+    "originality_note": "optional text",
+}
+
+
+class KeyIntegrityError(RuntimeError):
+    """The key file is internally inconsistent; the grader refuses it instead of scoring the answer."""
+
+
+def _canonical_json(value: Any) -> str:
+    return json.dumps(value, indent=1, sort_keys=True) + "\n"
+
+
+def _items_digest(prompt_items: list[dict[str, Any]]) -> str:
+    """Return the sha256 of the canonical prompt items, which binds a key to the content of its prompt file."""
+    canonical = json.dumps(prompt_items, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _ids_digest(item_ids: list[str]) -> str:
+    """Return the sha256 of the sorted item-id list, the pairing token of a prompt file and its key."""
+    return hashlib.sha256(json.dumps(sorted(item_ids), separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def _projection_specs() -> list[dict[str, Any]]:
+    """Return the solver-facing projection tasks with their ground truth, in a fixed mixed order.
+
+    The ground truth stays inside these dictionaries; `_build_export` splits them into the prompt and the key.
+    """
+    x_skew, x_coplanar, p_xyz, p_xyw, p_oblique = _fixture_4d()
+    x_5d_a, x_5d_b, p_obs_5d, p_ident_5d, p_unident_5d = _fixture_5d()
+    p_lower, p_upper_e33, w_plus, w_minus = _fixture_chingon_frame()
+    obs_xyz = mat_mul(p_xyz, x_skew)
+    return [
+        {
+            "family": "linear_projection_4d",
+            "obs": p_xyz,
+            "views": obs_xyz,
+            "target": p_xyw,
+            "witnesses": (x_skew, x_coplanar),
+            "witness_affine_rank": None,
+        },
+        {
+            "family": "linear_projection_5d",
+            "obs": p_obs_5d,
+            "views": mat_mul(p_obs_5d, x_5d_a),
+            "target": p_ident_5d,
+            "witnesses": None,
+            "witness_affine_rank": 5,
+        },
+        {
+            "family": "linear_projection_4d",
+            "obs": p_xyz,
+            "views": obs_xyz,
+            "target": p_oblique,
+            "witnesses": None,
+            "witness_affine_rank": None,
+        },
+        {
+            "family": "linear_projection_5d",
+            "obs": p_obs_5d,
+            "views": mat_mul(p_obs_5d, x_5d_a),
+            "target": p_unident_5d,
+            "witnesses": (x_5d_a, x_5d_b),
+            "witness_affine_rank": 5,
+        },
+        {
+            "family": "linear_projection_64d",
+            "obs": p_lower,
+            "views": mat_mul(p_lower, w_plus),
+            "target": p_upper_e33,
+            "witnesses": (w_plus, w_minus),
+            "witness_affine_rank": None,
+        },
+    ]
+
+
+def _bt_reference_answer() -> dict[str, Any]:
+    gram, signed = _bt_reference_observables(_BT_TWISTS)
+    return {
+        "claimed_kernel_graph_distinguishes": False,
+        "gram_ratio_distinguishes_magnitude": gram[Fraction(1)] != gram[Fraction(2)],
+        "gram_ratio_distinguishes_sign": gram[Fraction(1)] != gram[Fraction(-1)],
+        "signed_product_distinguishes_sign": signed[Fraction(1)] != signed[Fraction(-1)],
+        "gram_ratios": {_frac_str(t): _frac_str(gram[t]) for t in _BT_TWISTS},
+        "signed_products_e3": {_frac_str(t): _frac_str(signed[t]) for t in _BT_TWISTS},
+    }
+
+
+def _projection_reference_answer(spec: dict[str, Any], identifiable: bool) -> dict[str, Any]:
+    if identifiable:
+        return {
+            "claimed_identifiable": True,
+            "predicted_view": _mat_to_strings(predict_unique_held_out(spec["obs"], spec["target"], spec["views"])),
+        }
+    require(spec["witnesses"] is not None, "an unidentifiable item needs reference witnesses")
+    wa, wb = spec["witnesses"]
+    return {
+        "claimed_identifiable": False,
+        "witness_a": _mat_to_strings(wa),
+        "witness_b": _mat_to_strings(wb),
+    }
+
+
+def _build_export() -> tuple[dict[str, Any], dict[str, Any]]:
+    """Build the prompt object (solver-visible fields only) and the key object (graders' fields) for the same items."""
+    prompt_items: list[dict[str, Any]] = []
+    key_items: dict[str, Any] = {}
+    for index, spec in enumerate(_projection_specs(), start=1):
+        item_id = f"item-{index:02d}"
+        identifiable = row_span_contains(spec["obs"], spec["target"])
+        public: dict[str, Any] = {
+            "item_id": item_id,
+            "family": spec["family"],
+            "kind": "projection",
+            "ambient_dim": len(spec["obs"][0]),
+            "observed_projection": _mat_to_strings(spec["obs"]),
+            "observed_views": _mat_to_strings(spec["views"]),
+            "held_out_projection": _mat_to_strings(spec["target"]),
+            "question": _PROJECTION_QUESTION,
+            "answer_format": _PROJECTION_ANSWER_FORMAT,
+        }
+        if spec["witness_affine_rank"] is not None:
+            public["witness_affine_rank"] = spec["witness_affine_rank"]
+        prompt_items.append(public)
+        key_items[item_id] = {
+            **{
+                k: public[k] for k in ("family", "kind", "observed_projection", "observed_views", "held_out_projection")
+            },
+            "witness_affine_rank": spec["witness_affine_rank"],
+            "identifiable": identifiable,
+            "reference_answer": _projection_reference_answer(spec, identifiable),
+        }
+    bt_id = f"item-{len(prompt_items) + 1:02d}"
+    prompt_items.append(
+        {
+            "item_id": bt_id,
+            "family": "algebra_twist_32d",
+            "kind": "algebra_twist",
+            "ambient_dim": 32,
+            "twists": [_frac_str(t) for t in _BT_TWISTS],
+            "operands": ["e_1 + e_26", "e_1 + e_10", "e_1 + e_18"],
+            "question": _BT_QUESTION,
+            "answer_format": _BT_ANSWER_FORMAT,
+        }
+    )
+    key_items[bt_id] = {
+        "family": "algebra_twist_32d",
+        "kind": "algebra_twist",
+        "twists": [_frac_str(t) for t in _BT_TWISTS],
+        "reference_answer": _bt_reference_answer(),
+    }
+    item_ids = [str(p["item_id"]) for p in prompt_items]
+    digest = _ids_digest(item_ids)
+    prompts = {
+        "schema": PROMPTS_SCHEMA,
+        "own_item_ids_sha256": digest,
+        "peer_item_ids_sha256": digest,
+        "submission_schema": SUBMISSION_SCHEMA,
+        "items": prompt_items,
+    }
+    key = {
+        "schema": KEY_SCHEMA,
+        "own_item_ids_sha256": digest,
+        "peer_item_ids_sha256": digest,
+        "prompt_items_sha256": _items_digest(prompt_items),
+        "items": key_items,
+    }
+    submission = {
+        "schema": SUBMISSION_SCHEMA,
+        "item_ids_sha256": digest,
+        "answers": {k: v["reference_answer"] for k, v in key_items.items()},
+    }
+    verdict = grade_against_key(submission, key)
+    require(
+        verdict["total"]["passed"] == len(item_ids),
+        f"the reference answers must score 1 on every item before export: {verdict['total']}",
+    )
+    return prompts, key
+
+
+def write_export(prompts_path: Path | None, key_path: Path | None) -> None:
+    """Write the prompt file and the key file; the two paths must differ."""
+    require(
+        prompts_path is None or key_path is None or prompts_path.resolve() != key_path.resolve(),
+        "prompt export and key export need different paths",
+    )
+    prompts, key = _build_export()
+    if prompts_path is not None:
+        prompts_path.write_text(_canonical_json(prompts), encoding="utf-8")
+    if key_path is not None:
+        key_path.write_text(_canonical_json(key), encoding="utf-8")
+
+
+def check_pair(prompts: dict[str, Any], key: dict[str, Any]) -> None:
+    """Refuse a prompt object and key object that were not exported together."""
+    require(prompts.get("schema") == PROMPTS_SCHEMA, "prompt file schema mismatch")
+    require(key.get("schema") == KEY_SCHEMA, "key file schema mismatch")
+    prompt_ids = [str(item.get("item_id")) for item in prompts.get("items", [])]
+    key_ids = list(key.get("items", {}))
+    require(_ids_digest(prompt_ids) == prompts.get("own_item_ids_sha256"), "prompt item ids differ from their digest")
+    require(_ids_digest(key_ids) == key.get("own_item_ids_sha256"), "key item ids differ from their digest")
+    require(prompts.get("peer_item_ids_sha256") == key.get("own_item_ids_sha256"), "prompt file names another key")
+    require(key.get("peer_item_ids_sha256") == prompts.get("own_item_ids_sha256"), "key file names another prompt file")
+    require(sorted(prompt_ids) == sorted(key_ids), "prompt and key item ids differ")
+    require(
+        _items_digest(prompts.get("items", [])) == key.get("prompt_items_sha256"),
+        "prompt items differ from the content the key was exported with",
+    )
+
+
+def _walk(value: Any, path: str = "") -> Any:
+    """Yield (path, node) for every node of a JSON-like tree."""
+    yield path, value
+    if isinstance(value, dict):
+        for k, v in value.items():
+            yield from _walk(v, f"{path}/{k}")
+    elif isinstance(value, list):
+        for i, v in enumerate(value):
+            yield from _walk(v, f"{path}[{i}]")
+
+
+def find_prompt_leaks(prompts: dict[str, Any], key: dict[str, Any]) -> list[str]:
+    """List every place a prompt object carries an answer held by the key.
+
+    Three leaks are detected: a boolean verdict under a field whose name contains "identifiab", a subtree equal to a
+    reference predicted view, witness, Gram-ratio map or signed-product map of the key, and a field named like an
+    answer (predicted, witness, expected, reference).
+    """
+    secrets: list[tuple[str, Any]] = []
+    for item_id, entry in key["items"].items():
+        ref = entry["reference_answer"]
+        for name in ("predicted_view", "witness_a", "witness_b", "gram_ratios", "signed_products_e3"):
+            if name in ref:
+                secrets.append((f"{item_id}.{name}", ref[name]))
+    leaks: list[str] = []
+    for path, node in _walk(prompts):
+        field = path.rsplit("/", 1)[-1].split("[", 1)[0].lower()
+        if isinstance(node, bool) and "identifiab" in field:
+            leaks.append(f"verdict boolean at {path}")
+        if "/answer_format/" not in f"{path}/" and (
+            field in ("witness_a", "witness_b") or field.startswith(("predicted", "expected", "reference"))
+        ):
+            leaks.append(f"answer-named field at {path}")
+        if isinstance(node, (list, dict)) and node:
+            for label, secret in secrets:
+                if node == secret:
+                    leaks.append(f"key value {label} appears at {path}")
+    return leaks
+
+
+def _parse_rational(obj: Any) -> Fraction | None:
+    if isinstance(obj, bool):
+        return None
+    if isinstance(obj, int):
+        return Fraction(obj)
+    if isinstance(obj, str) and _RATIONAL_TEXT.fullmatch(obj):
+        numerator, _, denominator = obj.partition("/")
+        if denominator and int(denominator) == 0:
+            return None
+        return Fraction(int(numerator), int(denominator) if denominator else 1)
+    return None
+
+
+def _parse_matrix(obj: Any) -> MatrixQ | None:
+    """Parse a submitted matrix of rational strings; return None for anything malformed."""
+    if not isinstance(obj, list) or not obj:
+        return None
+    rows: MatrixQ = []
+    for row in obj:
+        if not isinstance(row, list) or not row:
+            return None
+        parsed = [_parse_rational(v) for v in row]
+        if any(v is None for v in parsed):
+            return None
+        rows.append([v for v in parsed if v is not None])
+    return rows if len({len(r) for r in rows}) == 1 else None
+
+
+def _parse_twist_map(obj: Any) -> dict[Fraction, Fraction] | None:
+    if not isinstance(obj, dict):
+        return None
+    out: dict[Fraction, Fraction] = {}
+    for k, v in obj.items():
+        twist = _parse_rational(k) if isinstance(k, str) else None
+        value = _parse_rational(v)
+        if twist is None or value is None:
+            return None
+        out[twist] = value
+    return out
+
+
+def _originality(answer: dict[str, Any]) -> tuple[float, str]:
+    raw = answer.get("originality_score", 0.0)
+    score = 0.0
+    if isinstance(raw, (int, float)) and not isinstance(raw, bool):
+        try:
+            candidate = float(raw)
+        except OverflowError:
+            candidate = math.nan
+        score = candidate if math.isfinite(candidate) else 0.0
+    note = answer.get("originality_note", "")
+    return score, (note if isinstance(note, str) else "")
+
+
+def _grade_key_item(entry: dict[str, Any], answer: Any) -> dict[str, Any]:
+    """Grade one answer against one key entry with the existing grading rules."""
+    if entry["kind"] == "projection":
+        obs = _parse_matrix(entry["observed_projection"])
+        views = _parse_matrix(entry["observed_views"])
+        target = _parse_matrix(entry["held_out_projection"])
+        if obs is None or views is None or target is None:
+            raise KeyIntegrityError("key matrices must be exact rationals")
+        if row_span_contains(obs, target) is not entry["identifiable"]:
+            raise KeyIntegrityError("key verdict disagrees with the row-span criterion")
+        ans = answer if isinstance(answer, dict) else {}
+        score, note = _originality(ans)
+        return grade_submission(
+            obs_matrix=obs,
+            target_matrix=target,
+            obs_views=views,
+            claimed_identifiable=ans.get("claimed_identifiable"),  # type: ignore[arg-type]
+            predicted_view=_parse_matrix(ans.get("predicted_view")),
+            witness_a=_parse_matrix(ans.get("witness_a")),
+            witness_b=_parse_matrix(ans.get("witness_b")),
+            required_affine_rank=entry["witness_affine_rank"],
+            originality_score=score,
+            originality_note=note,
+        )
+    if entry["kind"] != "algebra_twist":
+        raise KeyIntegrityError(f"unknown key item kind {entry['kind']!r}")
+    gram, signed = _bt_reference_observables(_BT_TWISTS)
+    ref = entry["reference_answer"]
+    if _parse_twist_map(ref["gram_ratios"]) != gram or _parse_twist_map(ref["signed_products_e3"]) != signed:
+        raise KeyIntegrityError("key twist values disagree with the recomputed reference")
+    ans = answer if isinstance(answer, dict) else {}
+    score, note = _originality(ans)
+    return grade_bt_twist_submission(
+        claimed_kernel_graph_distinguishes=ans.get("claimed_kernel_graph_distinguishes"),  # type: ignore[arg-type]
+        gram_ratio_distinguishes_magnitude=ans.get("gram_ratio_distinguishes_magnitude"),  # type: ignore[arg-type]
+        gram_ratio_distinguishes_sign=ans.get("gram_ratio_distinguishes_sign"),  # type: ignore[arg-type]
+        signed_product_distinguishes_sign=ans.get("signed_product_distinguishes_sign"),  # type: ignore[arg-type]
+        submitted_gram_ratios=_parse_twist_map(ans.get("gram_ratios")),
+        submitted_signed_products_e3=_parse_twist_map(ans.get("signed_products_e3")),
+        originality_score=score,
+        originality_note=note,
+    )
+
+
+def _grade_key_item_worker(task: tuple[dict[str, Any], bool, Any]) -> dict[str, Any]:
+    """Grade one item for ordered_map: a missing answer and a grader refusal score 0, a key defect propagates."""
+    entry, answered, answer = task
+    if not answered:
+        return {
+            "family": entry["family"],
+            "correctness_axis": {"passed": False, "score": 0, "checks": {"answered": False}},
+        }
+    try:
+        graded = _grade_key_item(entry, answer)
+    except KeyIntegrityError:
+        raise
+    except RuntimeError as exc:
+        graded = {"correctness_axis": {"passed": False, "score": 0, "checks": {"grader_refused": str(exc)}}}
+    return {"family": entry["family"], **graded}
+
+
+def grade_against_key(submission: dict[str, Any], key: dict[str, Any]) -> dict[str, Any]:
+    """Grade a submission object against a key object; refuse a submission made for another item list."""
+    require(key.get("schema") == KEY_SCHEMA, "key file schema mismatch")
+    key_ids = list(key["items"])
+    require(_ids_digest(key_ids) == key.get("own_item_ids_sha256"), "key item ids differ from their digest")
+    require(submission.get("schema") == SUBMISSION_SCHEMA, "submission schema mismatch")
+    require(
+        submission.get("item_ids_sha256") == key["own_item_ids_sha256"], "submission was made for another item list"
+    )
+    answers = submission.get("answers")
+    if not isinstance(answers, dict):
+        raise RuntimeError("submission answers must be an object")
+    unknown = sorted(set(answers) - set(key_ids))
+    require(not unknown, f"submission answers unknown items: {unknown}")
+    ordered_ids = sorted(key_ids)
+    graded_items = ordered_map(
+        _grade_key_item_worker,
+        [(key["items"][item_id], item_id in answers, answers.get(item_id)) for item_id in ordered_ids],
+        min_items=8,
+    )
+    items: dict[str, Any] = dict(zip(ordered_ids, graded_items, strict=True))
+    passed = sum(1 for v in items.values() if v["correctness_axis"]["passed"])
+    return {"schema": GRADE_SCHEMA, "items": items, "total": {"items": len(items), "passed": passed}}
+
+
 def build_result() -> dict[str, Any]:
     """Assemble and verify the complete benchmark specification and exact reference outputs."""
     return {
@@ -1351,7 +1815,34 @@ def main() -> int:
     group.add_argument("--out", type=Path, help="write validated JSON benchmark record to PATH")
     group.add_argument("--check", type=Path, help="recompute and verify byte-equality against PATH")
     group.add_argument("--self-test", action="store_true", help="run exact baseline and mutant controls")
+    parser.add_argument("--export-prompts", type=Path, help="write the solver-facing prompt items to PATH")
+    parser.add_argument("--export-key", type=Path, help="write the grading key for the same items to PATH")
+    parser.add_argument("--grade", type=Path, help="grade the submission file SUBMISSION against --key")
+    parser.add_argument("--key", type=Path, help="grading key file for --grade")
     args = parser.parse_args()
+
+    exporting = args.export_prompts is not None or args.export_key is not None
+    if (exporting or args.grade is not None) and (args.out or args.check or args.self_test):
+        parser.error("--export-prompts, --export-key and --grade exclude --out, --check and --self-test")
+    if exporting and args.grade is not None:
+        parser.error("--grade excludes --export-prompts and --export-key")
+    if (args.grade is None) != (args.key is None):
+        parser.error("--grade and --key go together")
+    if exporting:
+        try:
+            write_export(args.export_prompts, args.export_key)
+        except RuntimeError as exc:
+            parser.exit(2, f"export refused: {exc}\n")
+        return 0
+    if args.grade is not None:
+        try:
+            submission = json.loads(args.grade.read_text(encoding="utf-8"))
+            key = json.loads(args.key.read_text(encoding="utf-8"))
+            require(isinstance(submission, dict) and isinstance(key, dict), "submission and key must be JSON objects")
+            print(_canonical_json(grade_against_key(submission, key)), end="")
+        except (RuntimeError, OSError, ValueError, KeyError) as exc:
+            parser.exit(2, f"grading refused: {exc}\n")
+        return 0
 
     if args.self_test:
         run_self_test()
