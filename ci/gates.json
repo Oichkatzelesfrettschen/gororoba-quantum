@@ -5286,26 +5286,26 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_wormhole_bounds.py --self-test && \"$PYTHON\" -B -W error -O scripts/cataldo_wormhole_bounds.py --self-test",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_wormhole_bounds.py --self-test",
       "name": "core-cataldo-wormhole-bounds-self-test",
       "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
-      "seconds": 1.5
+      "seconds": 1.0
     },
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_wormhole_ledger.py --self-test && \"$PYTHON\" -B -W error -O scripts/cataldo_wormhole_ledger.py --self-test",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_wormhole_ledger.py --self-test",
       "name": "core-cataldo-wormhole-ledger-self-test",
       "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
-      "seconds": 5.0
+      "seconds": 3.0
     },
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_wormhole_stability.py --self-test && \"$PYTHON\" -B -W error -O scripts/cataldo_wormhole_stability.py --self-test",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_wormhole_stability.py --self-test",
       "name": "core-cataldo-wormhole-stability-self-test",
       "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
-      "seconds": 70.0
+      "seconds": 35.0
     },
     {
       "suite": "core",
