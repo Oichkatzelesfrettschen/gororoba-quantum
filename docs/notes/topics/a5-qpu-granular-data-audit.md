@@ -144,6 +144,28 @@ Previously masked in `v1`/`v2` by reused `cases_sha256` / `.cq` input hashes; al
 | `qi-pathion-one-cz-null-bracketed-qx-2026-11-15t184810-batch-{00..03}` | `QXsinglenodesimulator` | 4 | 20 | **Analyzed** at `results/quantum_inspire/pathion_one_cz_null_bracketed_qx_local_counts.json` and `docs/design/bracketed-executed-order-analysis.md` |
 | `qi-replicated-q11-tuna-17-2026-11-24t{0630,0700,0850}-rep-00` | `tuna_17` | 3 | 9 | Documented in `docs/design/tuna17-matched-response-replicated.md` and `docs/archive/reviews/retain-qi-probes-2026-11-24/README.md` |
 
+### Claim-link disposition after the Part A and Part C review [E][I]
+
+`scripts/research_state.py --check` exits 0 and reports **31** unclaimed acquisitions (`iqm: 6`, `quandela: 19`,
+`quantum_inspire: 6`) against the 60 above. Three claims in `docs/state/research_state.json` take 29 Quantum Inspire
+acquisitions; each cites its pinned analysis record and a replay gate.
+
+| Provider | Acquisitions | Linked | Claim | Unclaimed (reason) |
+|---|---:|---:|---|---|
+| `quantum_inspire` null rotation scan, `tuna_17` | 21 | 21 | `qi-tuna17-null-rotation-scan-phase-refit` (exploratory reanalysis) | 0; the preregistered series label stays `unresolved_none`, so the claim is exploratory and leaves A5-186 unchanged |
+| `quantum_inspire` null rotation scan, QX | 4 | 4 | `qi-pathion-null-rotation-scan-qx-emulator-control` | 0 |
+| `quantum_inspire` bracketed 6-CZ null, QX | 4 | 4 | `qi-pathion-one-cz-null-bracketed-qx-emulator-control` | 0 |
+| `quantum_inspire` replicated q11, `tuna_17` | 3 | 0 | none | 3: each retains one replicate (`rep-00`) of a series whose verdict needs the stage-1 and stage-2 replicates; no analysis record exists, and the design note's findings come from the local emulator |
+| `quantum_inspire` 2026-11-24 probes (Part B) | 3 | 0 | none | 3: capability probes with a retention review and no analysis |
+| `iqm` Grover plane run, `garnet` | 1 | 0 | none | 1: the replayed analysis reads the registered departure as "not evaluated" because the reading depends on one mirror pair, so the primary decision is inconclusive; the fits (rotation `eps` -0.00305 +- 0.00256 per iteration, `rotation_adequate` false) stay in `results/iqm/grover_plane_mirrored_101_analysis.json` |
+| `iqm` mocks | 5 | 0 | none | 5: pre-flight mock jobs; `analyze` refuses a mock run by design, and the Grover mock twin follows its hardware run |
+| `quandela` Belenos job-16 replay | 1 | 0 | none | 1: the preregistered reading is `neither`, and the findings table lives in the design note without a retained analysis record or replay gate; a claim needs both |
+| `quandela` other (simulators, Ascella, off-cone) | 18 | 0 | none | 18: outside this review; Part A rows 7 to 13 are simulator pre-flights |
+
+Scope of this disposition: the 60 acquisitions listed above. Every acquisition left unclaimed lacks an analysis or
+carries an inconclusive one, and linking the 29 needed no shot submission. Cases that have not run (the Tuna-17
+bracketed series is one) were not examined here.
+
 ## Epistemic gates enforced on raw-shot and residual analysis
 
 ### Row `A5-242` remains closed as unresolved (`boundary`) [P][E]

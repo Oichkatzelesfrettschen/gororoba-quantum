@@ -339,3 +339,7 @@ The [tower and kernel-split review](a5-nullity-tower-split/README.md) (pull requ
 The [common corpus and bundle manifest review](a5-common-corpus/README.md) (pull request 1155) records the Advisor's five findings on the corpus row, the manifest pins and the germ-hypothesis wording, and their resolution.
 
 The [projection benchmark prompt export review](projection-benchmark-prompt-export/README.md) (pull request 1158) records the Advisor's four findings on the export, the pairing check and the grader, and their resolution.
+
+The [Iso -> N- real-limit review](iso-nm-real-limits/README.md) (pull request 1166) records the findings of two command-line reviewers on row A5-750 and their resolution; the row stays `survives`.
+
+The [claim-link review](research-state-claim-links/README.md) (pull request 1165) records the Advisor's five findings on the three new claims and the audit note, and their resolution.

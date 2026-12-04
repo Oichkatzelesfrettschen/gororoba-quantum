@@ -17903,6 +17903,138 @@
       "depends_on": [],
       "supersedes": [],
       "superseded_by": null
+    },
+    {
+      "id": "qi-pathion-null-rotation-scan-qx-emulator-control",
+      "statement": "On the hosted QX emulator, the 4 batches (10 circuits) of the null rotation scan twin pass the preregistered noiseless control: every arm's total-variation distance to the ideal law sits within the registered factor 2.0 of its shot-noise floor (largest ratio 1.38, smallest 0.69), and the analysis reads the series complete.",
+      "domain": "implementation",
+      "evidence_class": "preregistered emulator control",
+      "status": "established",
+      "boundary": "Finite-shot conformance of the ten noiseless QX circuits. The control decides no twin series and says nothing about Tuna-17 noise, the selector offset or the shot-order line; the Tuna-17 series of the same case reads unresolved_none.",
+      "evidence": [
+        {
+          "path": "results/quantum_inspire/pathion_null_rotation_scan_qx_analysis.json",
+          "sha256": "14f4293ff9a5831fa330c1cbd3ef5d7f046cb35ef1fd430150157108433ef61b"
+        }
+      ],
+      "documents": [
+        "results/quantum_inspire/cases/pathion_null_rotation_scan_tuna_17/CASE.md"
+      ],
+      "gates": {
+        "core-pathion-null-rotation-scan-qx-analysis-replay": "replay"
+      },
+      "acquisitions": [
+        "qi-pathion-null-rotation-scan-qx-2026-11-15t001929-batch-00",
+        "qi-pathion-null-rotation-scan-qx-2026-11-15t001929-batch-01",
+        "qi-pathion-null-rotation-scan-qx-2026-11-15t001929-batch-02",
+        "qi-pathion-null-rotation-scan-qx-2026-11-15t001929-batch-03"
+      ],
+      "assumptions": [
+        "The retained raw shot strings follow the observed QX qubit-zero-rightmost convention."
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": []
+    },
+    {
+      "id": "qi-pathion-one-cz-null-bracketed-qx-emulator-control",
+      "statement": "On the hosted QX emulator, the 4 batches (12 circuits) of the bracketed 6-CZ null series pass the preregistered noiseless control and bracket check: every arm sits within the registered factor 2.0 of its shot-noise floor (largest ratio 1.32, smallest 0.59), no readout circuit misassigns a selector shot, and the raw twin contrasts of b0, k4, k8 and k12 read -0.0200, -0.0210, -0.0308 and +0.0107; a local qxelarator 0.10.0 rerun at 2048 shots is retained beside them.",
+      "domain": "implementation",
+      "evidence_class": "preregistered emulator control",
+      "status": "established",
+      "boundary": "Finite-shot conformance of the noiseless QX circuits. The QX batches run one-directional offsets, so the series yields a control verdict and no twin decision; the Tuna-17 bracketed series has not run, and no statement about Tuna-17 follows.",
+      "evidence": [
+        {
+          "path": "results/quantum_inspire/pathion_one_cz_null_bracketed_qx_analysis.json",
+          "sha256": "9417eeb01e2cca31f4a53943641eafd3c9f2f68954fdafdcac401c771fa65997"
+        },
+        {
+          "path": "results/quantum_inspire/pathion_one_cz_null_bracketed_qx_local_counts.json",
+          "sha256": "4d07b0b191839fd5fdb57a62c5bb4331f43419c9abbc18af4b6d006002235f22"
+        }
+      ],
+      "documents": [
+        "docs/design/bracketed-executed-order-analysis.md",
+        "results/quantum_inspire/cases/pathion_one_cz_null_bracketed_tuna_17/CASE.md"
+      ],
+      "gates": {
+        "core-pathion-one-cz-null-bracketed-qx-analysis-replay": "replay",
+        "core-pathion-one-cz-null-bracketed-qx-local-control": "replay"
+      },
+      "acquisitions": [
+        "qi-pathion-one-cz-null-bracketed-qx-2026-11-15t184810-batch-00",
+        "qi-pathion-one-cz-null-bracketed-qx-2026-11-15t184810-batch-01",
+        "qi-pathion-one-cz-null-bracketed-qx-2026-11-15t184810-batch-02",
+        "qi-pathion-one-cz-null-bracketed-qx-2026-11-15t184810-batch-03"
+      ],
+      "assumptions": [
+        "The retained raw shot strings follow the observed QX qubit-zero-rightmost convention."
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "hw-tuna17-pathion-six-cz-null-blocks"
+      ]
+    },
+    {
+      "id": "qi-tuna17-null-rotation-scan-phase-refit",
+      "statement": "A post-hoc density-matrix refit of the 30 data circuits of the 21 retained Tuna-17 null rotation scan batches reads chi-square 51,766.79 on 925 degrees of freedom for five gate-noise terms, and 42,848.82 on 926 when a z rotation of q12 of -0.1507 rad and a flip term replace three of them; the best value is 46.3 per degree of freedom, so no fitted model is adequate.",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "boundary": "Descriptive fit of retained shots. The preregistered series label stays unresolved_none and ledger row A5-186 is unchanged; the excess chi-square mixes a missing term of the mean law with drift and shot-order overdispersion, the shot-order line is not tied to execution time, and the fitted q12 phase names no mechanism.",
+      "evidence": [
+        {
+          "path": "results/quantum_inspire/pathion_null_rotation_scan_tuna_17_phase_refit.json",
+          "sha256": "fe50f32c0a199840348ef4b0099b685be53c3d0fc048eb4cc3771a87f4c8da4d"
+        },
+        {
+          "path": "results/quantum_inspire/pathion_null_rotation_scan_tuna_17_analysis.json",
+          "sha256": "e12547ed29c124a7ebd4d70dfbef5be495edab6bd32f3b05a878dd366ddb85b3"
+        }
+      ],
+      "documents": [
+        "docs/notes/quantum_inspire/tuna17-null-rotation-scan-phase-refit.md",
+        "docs/notes/quantum_inspire/tuna17-null-rotation-scan-line-phase.md"
+      ],
+      "gates": {
+        "core-pathion-null-rotation-scan-phase-refit-replay": "replay",
+        "core-pathion-null-rotation-scan-tuna-analysis-replay": "replay"
+      },
+      "acquisitions": [
+        "qi-pathion-null-rotation-scan-tuna-17-2026-11-15t001929-batch-00",
+        "qi-pathion-null-rotation-scan-tuna-17-2026-11-15t001929-batch-01",
+        "qi-pathion-null-rotation-scan-tuna-17-2026-11-15t001929-batch-02",
+        "qi-pathion-null-rotation-scan-tuna-17-2026-11-15t001929-batch-03",
+        "qi-pathion-null-rotation-scan-tuna-17-2026-11-15t001929-batch-04",
+        "qi-pathion-null-rotation-scan-tuna-17-2026-11-15t001929-batch-05",
+        "qi-pathion-null-rotation-scan-tuna-17-2026-11-15t001929-batch-06",
+        "qi-pathion-null-rotation-scan-tuna-17-2026-11-15t001929-batch-07",
+        "qi-pathion-null-rotation-scan-tuna-17-2026-11-15t001929-batch-08",
+        "qi-pathion-null-rotation-scan-tuna-17-2026-11-15t001929-batch-09",
+        "qi-pathion-null-rotation-scan-tuna-17-2026-11-15t001929-batch-10",
+        "qi-pathion-null-rotation-scan-tuna-17-2026-11-15t001929-batch-11",
+        "qi-pathion-null-rotation-scan-tuna-17-2026-11-15t001929-batch-12",
+        "qi-pathion-null-rotation-scan-tuna-17-2026-11-15t001929-batch-13",
+        "qi-pathion-null-rotation-scan-tuna-17-2026-11-15t001929-batch-14",
+        "qi-pathion-null-rotation-scan-tuna-17-2026-11-15t001929-batch-15",
+        "qi-pathion-null-rotation-scan-tuna-17-2026-11-15t001929-batch-16",
+        "qi-pathion-null-rotation-scan-tuna-17-2026-11-15t001929-batch-17",
+        "qi-pathion-null-rotation-scan-tuna-17-2026-11-15t001929-batch-18",
+        "qi-pathion-null-rotation-scan-tuna-17-2026-11-15t001929-batch-19",
+        "qi-pathion-null-rotation-scan-tuna-17-2026-11-15t001929-batch-20"
+      ],
+      "assumptions": [
+        "The retained raw shot order is the order the shots were recorded in; its relation to execution time is not established."
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "qi-tuna17-null-phase-scan-none-adequate"
+      ]
     }
   ]
 }
