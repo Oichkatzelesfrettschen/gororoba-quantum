@@ -42,7 +42,8 @@ The header slice moves the first nine split coordinates (slice columns 0 to 8).
 | K5 | SC[47, 5] negated | 2 |
 | K6 | E_0 replaced by the identity | vacuous: X(0) = 0, so E_0 = I already (A1x) |
 
-`--self-test` rejects 22 mutated records, in normal and -O modes.
+`--self-test` rejects 22 mutated records, in normal and -O modes. Those mutants alter recorded fields and test the
+verdict function; the mathematical controls are K1 to K5 inside `--check`.
 
 ## Deviation
 
@@ -70,14 +71,19 @@ and `entries_on_zero_rows`. The prediction "K5 fails A3" is unchanged, and it no
   for Pfaffians, which no Lean lemma of gororoba-math states yet.
 - **L itself.** The inverse-function step, the chart comparison psi and the transport of the Rees algebra remain a
   deduction in theorem.md. They are not machine-checked.
-- **The germ hypothesis (G0).** That J0 is the germ of the Iso closure on the weight slice is the input of A5-727.
+- **An induced map computed independently of G.** A3 compares two retained presentations of one matrix. That the
+  geometric map is this matrix rests on U and L.
+- **The origin dependence of U3.** E_0 = I on this instance (K6 is vacuous).
+- **The scaling part of A8.** C is linear in z, so the 15 scaling checks hold for every basis; the 210 checks of the
+  G_2 derivations carry A8.
+
+The germ hypothesis (G0) is proved separately as A5-744 ([the germ record](../iso-nm-germ-equality/README.md)).
 
 The identification cell of Iso -> N- stays partial and now cites this row. It needs:
 
 - U and L as checked proofs. gororoba-math holds the Schur identities (`schur_pfaffian_six` and
   `schur_cleared_of_mul`). A search of its LinearAlgebra directory found no Pfaffian Cauchy-Binet or congruence
   lemma, which U2 uses, so that lemma is a dependency of the formal module.
-- (G0).
 
 ## Cost
 
