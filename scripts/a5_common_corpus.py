@@ -209,9 +209,18 @@ def gram_trace(rows: Rows) -> Fraction:
     return sum((value * value for row in rows for value in row), Fraction(0))
 
 
+def sign_row(job: tuple[int, int], sign: Sign = cd_core.cd_sign) -> str:
+    """One row of a sign table as a bit mask in hexadecimal: bit q is set where e_p e_q carries -1."""
+    dim, p = job
+    return f"{sum(1 << q for q in range(dim) if sign(dim, p, q) == -1):0{dim // 4}x}"
+
+
 def sign_rows(dim: int, sign: Sign = cd_core.cd_sign) -> list[str]:
-    width = dim // 4
-    return [f"{sum(1 << q for q in range(dim) if sign(dim, p, q) == -1):0{width}x}" for p in range(dim)]
+    """The sign table of dimension dim; the cd_core table maps its independent rows through parallel.ordered_map."""
+    jobs = [(dim, p) for p in range(dim)]
+    if sign is cd_core.cd_sign:
+        return parallel.ordered_map(sign_row, jobs)
+    return [sign_row(job, sign) for job in jobs]
 
 
 def operand_item(job: tuple[str, str]) -> dict[str, Any]:
