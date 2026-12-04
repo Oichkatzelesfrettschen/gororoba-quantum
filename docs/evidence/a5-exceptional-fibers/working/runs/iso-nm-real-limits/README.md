@@ -1,4 +1,4 @@
-# Iso -> N-: two-sided real limits at the retained basepoint, with arc controls (ledger A5-748)
+# Iso -> N-: two-sided real limits at the retained basepoint, with arc controls (ledger A5-750)
 
 This record writes out, for the Iso orbit, the argument that [A5-741](../w8-nm-real-limits/README.md) gives for W8: at
 the retained N- basepoint the real kernel limits of Iso form the whole closed kernel-graph fiber, in both directions,
@@ -176,7 +176,7 @@ generators remain) and s8 does not reduce to zero modulo it.
 - One basepoint, the retained N- basepoint; A5-415 carries the statement along the N- orbit. The Iso -> N+ cell waits on
   a transport of this record by the grading character chi_8, which A5-742 checks for the premises of Iso.
 - Two arcs exhibit two points of Gamma_0. The deduction, not the arcs, covers the rest of the fiber.
-- The deduction is that of A5-741 carried to Iso; this record has not yet had a review round, and A5-748 reads
+- The deduction is that of A5-741 carried to Iso; this record has not yet had a review round, and A5-750 reads
   `survives` for that reason.
 - No claim about N+, the global atlas or physics.
 

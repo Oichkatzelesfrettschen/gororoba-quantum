@@ -2,7 +2,7 @@
 
 Two command-line reviewers read the change at commit `738fe1af578422f350dc3d3950b1bcbee37f2c2a` on one brief, read-only
 and without rerunning any computation: `codex` (gpt-daybreak-blue, high effort) and `grok`. Neither found a
-counterexample to the statement of row A5-748, and both judged `survives` the right status. The findings below were
+counterexample to the statement of row A5-750, and both judged `survives` the right status. The findings below were
 checked against the source before any edit.
 
 ## Findings and resolution
@@ -21,7 +21,7 @@ checked against the source before any edit.
 
 ## Status
 
-A5-748 stays `survives`. Both reviewers name the same weakest steps: curve selection for the realization of every
+A5-750 stays `survives`. Both reviewers name the same weakest steps: curve selection for the realization of every
 point of Gamma_0, and the graph-to-fiber-cone bridge, which row A5-743 also carries as an argument. Promotion follows
 the pattern of A5-741 (a review accepting the argument) or a machine-checked universal Pfaffian lemma and local
 product.

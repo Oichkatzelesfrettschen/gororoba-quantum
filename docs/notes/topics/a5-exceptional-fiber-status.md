@@ -93,7 +93,7 @@ new W8 arcs reaching C_20, C_20 n C_30 and C_30; the two controls of the outside
 owner's choice. The transfer to N+ by a real sign automorphism is retained for W8 as A5-742
 ([w8-np-chi8-transport](../../evidence/a5-exceptional-fibers/working/runs/w8-np-chi8-transport/README.md)): the
 grading character chi_8, checked on every C(z), on the global W8 and Iso closure ideals and on the retained charts and
-germs. The same argument for Iso -> N- is retained as A5-748
+germs. The same argument for Iso -> N- is retained as A5-750
 ([iso-nm-real-limits](../../evidence/a5-exceptional-fibers/working/runs/iso-nm-real-limits/README.md), status
 `survives` until its review round): two Iso arcs, one on C_20 n C_30 and one on C_30 alone, with the rank-10 locus of the
 A5-744 germ identified with the Iso orbit. Still not located by a search of the ledger, the slice-map run READMEs and

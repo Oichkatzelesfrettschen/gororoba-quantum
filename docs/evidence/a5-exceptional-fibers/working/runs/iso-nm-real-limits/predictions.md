@@ -1,4 +1,4 @@
-# Predictions for iso_nm_real_limits.py (ledger row A5-748)
+# Predictions for iso_nm_real_limits.py (ledger row A5-750)
 
 Written and committed before the producer exists and before any computation of this record. Each prediction carries a
 label and a falsifier. Labels: **R** is a value retained in a landed record, **D** is derived by hand or by a cited
@@ -38,7 +38,7 @@ N- basepoint only; it concerns neither N+ nor the global atlas.
 Conflicts with the design file, found while reconciling:
 
 1. The design assigns A5-744 and later A5-746. Rows A5-744 (the germ equality), A5-745, A5-746 and A5-747 are on main;
-   the next free id is A5-748.
+   the next free id is A5-750.
 2. The design derives H3 and runs a germ_check as a new theorem. A5-744 proves it; this record replays only the ideal
    equality of line 226 (L1).
 3. The design reads the three quadrics as Q1 + Q2 - 2 Q3 = -16 i s7 and Q1 - Q3 = 4 i s8 mod s7. A5-744 records

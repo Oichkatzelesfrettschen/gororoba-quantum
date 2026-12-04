@@ -1,4 +1,4 @@
-"""Real arcs of Iso into the N- basepoint on the weight slice: the two-sided real-limit record (ledger row A5-748).
+"""Real arcs of Iso into the N- basepoint on the weight slice: the two-sided real-limit record (ledger row A5-750).
 
 The weight slice of A5-421 at the N- basepoint is z_0 + sum_k s_k n_k, s in C^9, with the 15 x 15 skew matrix C(s) of
 the retained slice-map scripts. The Iso closure germ on it is J0 = (s4, s7, s8, s5^2 + 4 s3 s6 + 4 s1 s9) (A5-744),

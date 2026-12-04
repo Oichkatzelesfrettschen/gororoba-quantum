@@ -340,4 +340,4 @@ The [common corpus and bundle manifest review](a5-common-corpus/README.md) (pull
 
 The [projection benchmark prompt export review](projection-benchmark-prompt-export/README.md) (pull request 1158) records the Advisor's four findings on the export, the pairing check and the grader, and their resolution.
 
-The [Iso -> N- real-limit review](iso-nm-real-limits/README.md) (pull request 1166) records the findings of two command-line reviewers on row A5-748 and their resolution; the row stays `survives`.
+The [Iso -> N- real-limit review](iso-nm-real-limits/README.md) (pull request 1166) records the findings of two command-line reviewers on row A5-750 and their resolution; the row stays `survives`.
