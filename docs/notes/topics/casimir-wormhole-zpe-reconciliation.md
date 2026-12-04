@@ -112,7 +112,7 @@ Ford and Roman (`arXiv:gr-qc/9510071v1`, *Phys. Rev. D* 53, 5496, 1996 — disti
   `-1.1834 c tau_0 / r_0`. The same average vanishes for the static observer, whose density is constant along the
   worldline. No curved-space inequality for a geodesic observer with Lorentzian sampling is cited here, so the
   free-fall bound keeps its flat form and the third digit is no sharper than that open step.
-- **Comparison set up before any curved-space computation** [P][E]: the two observers take two different
+- **Comparison set up before any curved-space computation** [P]: the two observers take two different
   inequalities. Each one states its field, its state class and renormalization, its observer and its sampling
   function, and neither inequality is fed the other's numbers.
   - *Static throat observer: Pfenning and Ford eq. (19).* Field: free massless minimally coupled real scalar.
@@ -147,7 +147,7 @@ Ford and Roman (`arXiv:gr-qc/9510071v1`, *Phys. Rev. D* 53, 5496, 1996 — disti
   - *Leading term, on paper.* Per unit sampling weight the Gaussian flat bound is 3/(16 pi^2 t_0^4), exactly
     twice the Lorentzian 3/(32 pi^2 tau_0^4), since the integral of g''^2 is 3 sqrt(pi/2)/t_0^3. At t_0 = tau_0, with the
     boosted density averaged over the same Gaussian weight (a shift of -5.8e-6 from the throat value, against
-    -5.05e-3 for the Lorentzian), the free-fall ratio reads 3.71e76 in place of 7.38e76. The curvature term changes it by 2.63 R_max t_0^2 /
+    -5.05e-3 for the Lorentzian), the free-fall ratio reads about 3.7e76 in place of 7.38e76 (paper-level arithmetic, outside the ledger script). The curvature term changes it by 2.63 R_max t_0^2 /
     3.76 = 3.3e-5 relative. The Gaussian is not compactly supported, so it lies outside the Fewster-Smith hypothesis,
     and the width of a Gaussian and the width of a Lorentzian are matched by convention, so the stable content is the order 1e76 and its scaling (r_m / t_0)^4. The admissible compactly supported g of the
     theorem changes the constant, and Kontou and Olum's integrals I_2 to I_7 evaluated on Cataldo's Ricci tensor
@@ -342,7 +342,9 @@ Findings, each with its falsifier:
    eigenvalue in the disk of radius 1.15 about -2 + 1.2 i and none in the disk of radius 0.55 about 0.3 + 0.6 i. The same solver recovers the isotropic mode 0.8684484 (1.7e-7 from the
    finite-difference value) and the stiff:3.2 mode 0.020371. The eigenvector peaks at y = 6.5 (l = 45 r0) and keeps 0.13 of
    its peak at l = 150; its decay rate approaches the far-field value Re(s)/sqrt(3) = 0.040 only slowly. The
-   assembled mode is continuous at the match (relative derivative jump 2e-9, against 0.10 at s^2 + 0.01). The
+   assembled mode is continuous at the match (relative derivative jump 2e-9, against 0.10 at s^2 + 0.01), and its
+   stored value and derivative arrays satisfy the reduced equation by second differences to 2e-5 from l = 1 to 150
+   (1.8 at s^2 + 0.01; 0.9 when the derivative array drops its metric factor). The
    angular Einstein equation, which the reduction leaves unused, holds to 4e-11; by the contracted Bianchi identity
    it holds for any local solution at any s^2, so it checks the symbolic reduction, not the eigenvalue. The
    Chebyshev collocation does not resolve the pair at the tested orders: at scale 16 its nearest eigenvalue lies
@@ -354,8 +356,11 @@ Findings, each with its falsifier:
    C = 10 pair at y0 = 1e-3, with the ratio of the shifts at y0 = 1e-3 and 1e-4 equal to 10.11 against 10.09 for
    an exactly linear bias. The pair is a mode of the declared stiffness law alone. A non-real eigenvalue shows that
    the operator with this law, its throat condition and its decaying outer condition is not self-adjoint in any
-   positive-definite inner product that normalizes its modes; whether the law itself, rather than the domain or
-   the boundary form, carries the asymmetry needs a formal-adjoint calculation, which is open. The result says nothing about Casimir-like matter at large. A variational bound over a
+   positive-definite inner product that normalizes its modes; c2, w and the Sturm-Liouville weight stay positive
+   on every sampled y in [1e-6, 200] for this law, so the operator is formally symmetric in a positive weight
+   away from the throat. The Lagrange identity then sets Im(s^2) times the weighted norm on [eps, inf) equal to
+   the boundary flux p (X' conj(X) - X conj(X')) at eps, and that weight diverges as y^-2 on the even branch: the
+   asymmetry sits in the throat boundary form of the even branch, not in the local form of the law. The result says nothing about Casimir-like matter at large. A variational bound over a
    response class must also handle the throat: the weight of the Sturm-Liouville form of the reduced equation
    grows as y^-2 there while the even branch keeps X(0) != 0, so the naive weighted norm of that branch diverges,
    and a bound needs a variable regular at the throat. At C = 6 a finite-difference pair -0.727 +- 0.0166 i moves
