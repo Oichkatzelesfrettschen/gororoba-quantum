@@ -577,9 +577,9 @@ def verdicts(record: dict[str, Any]) -> list[str]:
         out.append("control chi_16: the conjugation sends z0(N-) to +-z0(N+)")
     if maps["broken"]["equivariance_failures"] == 0:
         out.append("control broken: a non-character diagonal passes T1")
-    for key in ("Nm_to_Np", "Np_to_Nm"):
-        if maps["chi4"]["closures"].get(key, 0) == 0:
-            out.append(f"control chi_4: the image of {key[:2]} stays in the closure of {key[-2:]}")
+    for exchange in ("Nm_to_Np", "Np_to_Nm"):
+        if maps["chi4"]["closures"].get(exchange, 0) == 0:
+            out.append(f"control chi_4: the image of {exchange[:2]} stays in the closure of {exchange[-2:]}")
     stale = [f"{a}_to_{b}" for a, b in CLOSURE_PAIRS if maps["broken"]["closures"].get(f"{a}_to_{b}", 0) == 0]
     if stale:
         out.append(f"control broken: closure pairs {stale} pass with a non-character diagonal")
