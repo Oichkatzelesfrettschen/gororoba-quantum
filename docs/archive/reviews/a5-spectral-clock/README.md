@@ -10,7 +10,8 @@ compute host, so each of its computed claims is marked not rerun. `agy` on `gemi
 reran its checks on the compute host under the pinned interpreter ([review-agy-neon.md](review-agy-neon.md)). Both
 read head 44d002e7f on [one brief](brief.md); the worktree was clean after both runs. The brief and the reports are
 retained with the worktree and workspace paths written as WORKTREE and WORKSPACE, the compute host named by role and
-each Markdown link written as its target in code. The Advisor reviewed last.
+each Markdown link written as its target in code. The dispositions of the two reports are in 2d4350a32.
+The Advisor reviewed last, on that head with both reports; its findings are in dd9e4e97d.
 
 ## Findings and dispositions
 
@@ -30,6 +31,10 @@ each Markdown link written as its target in code. The Advisor reviewed last.
 | codex 5, voice: self-reference in the Markdown ("here", "this record") | partly applied in the rewritten paragraphs; the remaining instances stand |
 | agy conjecture: the echo L_(e_1) L_(e_10) L_(e_1)^T L_(e_10)^T of four quarter turns is diagonal, +1 on the inputs with bit of value 4 set and -1 elsewhere, against -1 throughout at (e_1, e_9) | checked exactly and added as `review_group_commutator` with a test; `validate` ties the +1 set to the kernel-weight class of K13. Stated as an addition after review, with its two open falsifiers (a sign-table mutant; a compile that reduces it to one Z gate) |
 | codex conjectures: an oracle-isolated spectral clock on L^(t)_(e_1 + e_10); a fixed-angle fourth-moment witness | recorded here; no computation run. Each needs a block encoding whose normalization is derived first |
+| Advisor: the fix named record keys, docstrings and check messages after the review, the defect class of codex 5; a number of the red team stood in the README without a rerun | fixed in dd9e4e97d: the keys are `two_evolution_gain_law` and `quarter_turn_echo`, the q1 traces at other units are removed, and the README section is reduced to the corrections with one pointer here |
+| Advisor: the echo was offered as the successor readout without its scope; "whether a compiler reduces it to one Z gate" is an identity, and the echo may restate K12 | accepted in dd9e4e97d: C = (L_(e_1) L_(e_10))^2 (checked as `equals_square_of_product`) equals -Z on one register qubit, follows from (L_(e_1) + L_(e_10))^2 = -2 + {L_(e_1), L_(e_10)}, is computed at t = 1 alone and does not separate B_1 from B_2; the README states all four |
+| Advisor: `core-332` gained a pointer unread; `core-300` is a lint and type gate under a header that said "replay" | `core-332` runs the case check and the conformance mode of `qi_coupler_zz_map.py`, the conditional-Ramsey coupler map; the index header reads "the gates that run its programs" |
+| Advisor: stale text beyond the files searched | the map row of `docs/README.md`, the bullet of the identifiability README, row A5-746 and the pull-request body follow the corrected conclusion; no file of the workspace cites the superseded record digest |
 
 ## Open
 
