@@ -594,6 +594,9 @@ def verdicts(record: dict[str, Any]) -> list[str]:
     entries = sorted({x for row in slice_record["matrix"] for x in row})
     if entries != ["(-1)+(0)*i", "(0)+(0)*i"]:
         out.append(f"T5: slice matrix entries {entries}, expected 0 and -1")
+    support = [[c for c, x in enumerate(row) if x != "(0)+(0)*i"] for row in slice_record["matrix"]]
+    if any(len(cols) != 1 for cols in support) or sorted(c for cols in support for c in cols) != list(range(9)):
+        out.append("T5: the slice matrix is not a signed permutation")
     if record["chart"] != {"c_entries": 105, "transport_differ": 0, "np_frame_differ": 0}:
         out.append(f"T6: chart {record['chart']}")
     germs = record["germs"]
@@ -622,6 +625,8 @@ def verdicts(record: dict[str, Any]) -> list[str]:
             continue
         order, on_k, holding_expected = LIMITS[limit_key]
         label = f"T9: limit of P {limit['arc']}{' moved' if limit['perturbed'] else ''}"
+        if limit["limit_nonzero"] <= 0:
+            out.append(f"{label}: the limit vector is zero")
         if [p[0] for p in limit["primes"]] != [20, 30]:
             out.append(f"{label}: primes of degrees {[p[0] for p in limit['primes']]}")
         holding = {p[0] for p in limit["primes"] if p[2] == 0}
@@ -635,7 +640,7 @@ def verdicts(record: dict[str, Any]) -> list[str]:
 
 
 def self_test() -> list[str]:
-    """The retained record passes, and each of the twenty-four mutated records is rejected.
+    """The retained record passes, and each of the twenty-six mutated records is rejected.
 
     A mutant alters one recorded field, so the test covers the verdict function; the mathematical controls run inside
     --check.
@@ -655,6 +660,8 @@ def self_test() -> list[str]:
         ("slice_map.outside_span", 1),
         ("slice_map.image_of", [1, 2, 3, 4, 5, 6, 7, 8, 9]),
         ("slice_map.matrix.0.0", "(1)+(0)*i"),
+        ("slice_map.matrix.0.1", "(-1)+(0)*i"),
+        ("limits.1.limit_nonzero", 0),
         ("chart.transport_differ", 1),
         ("germs.iso_minus_in_plus", 1),
         ("arcs.b-np.jw_nonzero", 1),

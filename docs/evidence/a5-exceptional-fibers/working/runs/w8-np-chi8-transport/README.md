@@ -84,7 +84,7 @@ T1 replaces the 3,003-minor sweep of A5-741 at N+. Every rank and kernel stateme
 
 chi_9 sends z_0(N-) to -z_0(N+) and passes every closure check. The scaling by -1 lies in C^* and fixes every
 kernel, so chi_9 is a projective transport, not a failed control.
-`--self-test` rejects twenty-four mutated records, in normal and -O modes. The mutants alter recorded fields and test the
+`--self-test` rejects twenty-six mutated records, in normal and -O modes. The mutants alter recorded fields and test the
 verdict function; the mathematical controls run inside `--check`.
 
 ## Added after review
