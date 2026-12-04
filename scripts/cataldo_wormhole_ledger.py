@@ -493,7 +493,9 @@ def _throat_curvature_w3() -> dict[str, sp.Expr]:
 
     hat = {"tt": ricci(0, 0) / a, "rr": ricci(1, 1) / grr, "thth": ricci(2, 2) / r**2}
     scalar = -hat["tt"] + hat["rr"] + 2 * hat["thth"]
-    lap = sp.diff(r**2 * sp.sqrt(grr) / grr * sp.diff(1 / a, r), r) / (r**2 * sp.sqrt(grr))
+    # grad^j grad_j is the spatial part of the four-dimensional wave operator, so the measure is sqrt(|g|).
+    root = r**2 * sp.sqrt(a * grr)
+    lap = sp.diff(root / grr * sp.diff(1 / a, r), r) / root
     return {
         "ricci_tt": throat(hat["tt"]),
         "ricci_rr": throat(hat["rr"]),
@@ -543,8 +545,10 @@ def free_fall_window_average(ctau0_over_r0: float, density: Any = _free_fall_den
 def qi_curved_background(f: Fraction = Fraction(1, 100)) -> dict[str, Any]:
     """Curved-background corrections to the conditional Ford-Roman comparison at the omega = 3 throat.
 
-    Static observer: Pfenning and Ford, arXiv:gr-qc/9710055, eq. (46), multiply the flat bound by
-    1 + (1/3) ((1/2) g_tt grad^j grad_j g_tt^-1 + R/6) tau0^2 for a massless field, valid under eq. (48).
+    Static observer: Pfenning and Ford, arXiv:gr-qc/9710055, eq. (46), bound the sampled density measured against
+    the static vacuum (their eq. 19 adds that vacuum's density for the absolute bound) by the flat value times
+    1 + (1/3) ((1/2) g_tt grad^j grad_j g_tt^-1 + R/6) tau0^2 for a massless field, with corrections small against
+    one. The vacuum density of this wormhole is not computed here, so the factor corrects the difference inequality.
     Free fall: the bound constrains the sampled density, so the throat value is replaced by its Lorentzian average
     along the geodesic; no curved-space inequality for a geodesic observer with Lorentzian sampling is cited.
     """
@@ -564,6 +568,7 @@ def qi_curved_background(f: Fraction = Fraction(1, 100)) -> dict[str, Any]:
     return {
         "throat_curvature_r0_units": {k: str(v) for k, v in cur.items()},
         "pfenning_ford_bracket_r0_units": str(bracket),
+        "bounded_quantity": "sampled density minus the static-vacuum density; the vacuum term is not computed",
         "ctau0_over_r0_static": float(ctau_static),
         "static_bound_fractional_correction": float(bracket) * float(ctau_static) ** 2 / 3.0,
         "static_bound_fractional_correction_abs_max_either_R_sign": bound,
