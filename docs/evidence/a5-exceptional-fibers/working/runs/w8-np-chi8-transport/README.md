@@ -30,7 +30,7 @@ measured on the compute workstation and are not fields of result.json.
 | T7 | P^*(J(N+)) = J(N-) for the W8 germs and the Iso germs (line 226 of the retained W8 and Iso map scripts), both inclusions | 0 nonzero normal forms in all four directions; the N+ W8 germ without P is not in the N- germ (3) |
 | T8 | arcs a, b, c of A5-741 mapped by P, in the N+ chart | J_W8(N+) = 0, Iso generators nonzero, rank 6 at r = 0 and 10 at r = 3/7 |
 | T9 | limits of the 24 selected Pfaffians of W(N+) on the 144 relations of K(N+) and on the minimal primes of K(N+) | P a: C_20 only; P b: C_20 n C_30; P c: C_30 only; orders 2, 4, 4 |
-| T10 | orbit tangent of G_2 and the scaling at z_0(N+) (14 derivations and the identity), and its joint rank with the nine normal vectors of build_slice("N+") | tangent rank 6, joint rank 15 (expected before the run) |
+| T10 | orbit tangent of G_2 and the scaling at z_0(N+) (14 derivations and the identity), and its joint rank with the nine normal vectors of build_slice("N+") | tangent rank 6, joint rank 15; control (a tangent vector for one normal vector): joint rank 14 |
 
 The basepoint-membership check of the producer (point_Nm, point_Np: the boundary points of N- and N+ against their closure
 ideals) does not pass through D and reads 0 for every map, the controls included. It binds the retained basepoints to
@@ -87,7 +87,8 @@ verdict function; the mathematical controls run inside `--check`.
 
 ## Added after review
 
-T10 and its expectation were written after the local review of this record and before its first run. The expectation is
+T10 and its expectation were written after the local review of this record and before its first run. The first run read
+tangent rank 6, joint rank 15 and control joint rank 14. The expectation was
 tangent rank 6 and joint rank 15, as at N- in A5-741, and the control (one normal vector replaced by a tangent vector)
 must give a joint rank below 15. [predictions.md](predictions.md) is frozen and does not list T10.
 
