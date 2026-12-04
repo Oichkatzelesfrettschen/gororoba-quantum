@@ -296,6 +296,30 @@
             }
           ],
           "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
+        },
+        {
+          "result": "Review round of PR 1167: shooting replay refined (step, match, throat mesh, three starts), windings repeated at doubled sampling, assembled-mode match jumps gated, record retained; validate() passes, 162 s.",
+          "observed_at": "2026-12-04T07:22:19+00:00",
+          "revision": "befd836c86d91fa228684914c227092a5c984228",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_stability.py",
+              "sha256": "28615842df0d3aeeca9774246f5e2cfdea989969933088fe523dc875cbe9802a"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_stability.py",
+              "sha256": "d995fc94cdcb77b8bdd4ad066344de7bde1fd103ef878f0da6ace15e212401fe"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "0fbfdbbafc50d9d18ae65c712f2cc25a73f3ad552f398f8037a51a3b88b0eb85"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-shooting/shooting.json",
+              "sha256": "2ef64e150f85a0d11a3dae9ba59573ecedd898fd7bdf6648e3c2646d68456de9"
+            }
+          ],
+          "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
         }
       ]
     },
@@ -388,6 +412,18 @@
             {
               "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
               "sha256": "efbf034416f705f5648c70e2c27cc78ec63122111d4a714edf3c3f00f19ca29a"
+            }
+          ],
+          "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
+        },
+        {
+          "result": "Note revised in the review round (finding 3 wording, section 4 margin and Gaussian ratio); Lean successor citations unchanged.",
+          "observed_at": "2026-12-04T07:22:19+00:00",
+          "revision": "befd836c86d91fa228684914c227092a5c984228",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "0fbfdbbafc50d9d18ae65c712f2cc25a73f3ad552f398f8037a51a3b88b0eb85"
             }
           ],
           "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
