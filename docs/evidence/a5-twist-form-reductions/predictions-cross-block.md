@@ -32,8 +32,10 @@ the slice, S_c = 0 and V_c = 0.
 - **X3.** On the contiguous halves, J_lo(Q_x) > 0 and J_hi(Q_x) = 0. Falsifier: J_lo = 0 or J_hi != 0.
 - **X4 (control that can fail).** Q_y = I + (E_(2,3) + E_(3,2))/5, both entries inside P0, gives J_c > 0 on P0 and
   J_c = 0 on P1. Falsifier: J_c = 0 on P0, which would mean the compression does not see a within-block entry.
-- **X5 (normalization control).** At Q = I the plain normalization on P0 gives V_c != 0 at u = e_1 while the anchored
-  one gives 0. Falsifier: both give 0, which would make the choice immaterial.
+- **X5 (normalization control).** At Q = 2 I the plain normalization on P0 gives V_c != 0 at u = e_1 while the
+  anchored one gives 0 (C_u^T C_u has eigenvalue 1 twice, on e_0 and e_1, and 4 fourteen times). Falsifier: both
+  give 0, which would make the choice immaterial. Amended before any computation: the first wording used Q = I, where
+  C_u^T C_u = I and both normalizations give 0.
 
 Scope: X2 shows that the compressed invariants of either partition can vanish at a non-scalar Q; it says nothing about
 whether non-scalar compressed blocks determine Q, which they do not in general, since diagonal compression discards the
