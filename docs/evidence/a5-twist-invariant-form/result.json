@@ -543,5 +543,63 @@
    "mutant": false,
    "twist": "scalar:-1"
   }
+ ],
+ "g_reciprocal": [
+  {
+   "dim_general": 1,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 2,
+   "mutant": false,
+   "twist": "reciprocal:2"
+  },
+  {
+   "dim_general": 1,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 2,
+   "mutant": false,
+   "twist": "reciprocal:-3"
+  },
+  {
+   "dim_general": 1,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 2,
+   "mutant": false,
+   "twist": "reciprocal_rotated"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 2,
+   "mutant": false,
+   "twist": "three_value"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 3,
+   "mutant": false,
+   "twist": "reciprocal:2"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 4,
+   "mutant": false,
+   "twist": "reciprocal:2"
+  },
+  {
+   "dim_general": 0,
+   "dim_symmetric": 0,
+   "identity_is_invariant": false,
+   "level": 5,
+   "mutant": false,
+   "twist": "reciprocal:2"
+  }
  ]
 }

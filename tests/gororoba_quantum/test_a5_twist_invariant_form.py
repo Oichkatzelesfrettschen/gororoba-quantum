@@ -36,6 +36,14 @@ def test_general_forms_see_the_associative_members() -> None:
     expect(record.form_item((2, "scalar:2", False))["dim_general"], 1)
 
 
+def test_reciprocal_twist_of_the_quaternions_carries_a_skew_form() -> None:
+    expect(record.form_item((2, "reciprocal:2", False))["dim_symmetric"], 0)
+    expect(record.form_item((2, "reciprocal:2", False))["dim_general"], 1)
+    expect(record.form_item((2, "reciprocal_rotated", False))["dim_general"], 1)
+    expect(record.form_item((2, "three_value", False))["dim_general"], 0)
+    expect(record.form_item((3, "reciprocal:2", False))["dim_general"], 0)
+
+
 def test_variance_ratio_collides_at_one_half_and_nine() -> None:
     expect(record.ratio(Fraction(1, 2)), Fraction(15, 289))
     expect(record.ratio(Fraction(9)), Fraction(15, 289))
@@ -56,6 +64,7 @@ def test_pure_cross_kernel_grows_at_a_zero_divisor() -> None:
         ("f4_mutant", 0, "dim_symmetric", 1),
         ("f5_kernels", 4, "pure_cross_nullity", 1),
         ("g_opposite", 0, "dim_general", 1),
+        ("g_reciprocal", 0, "dim_general", 0),
     ],
 )
 def test_validate_rejects_a_tampered_record(section: str, index: int, key: str, value: object) -> None:

@@ -8,7 +8,9 @@ F(Q) is R I at every scalar twist and 0 at every non-scalar twist of the test se
 The variance ratio R(s) = 60 (1 - s)^2 / (2 + 30 s)^2 of B_t, s = t^2, takes the value 15/289 at s = 1/2 and s = 9
 and satisfies R(s) = R((1 + 7 s) / (15 s - 7)) for s > 7/15 (F3). The kernel mutant of A5-729 gives dim F >= 2 at
 Q = I (F4). The kernel of A_u on the pure space has dimension 1 + nullity(L_u), which exceeds 1 at a zero divisor (F5).
-G(Q) equals F(Q) on the test set except at the associative members k = 2, t = 1 and t = -1, where it has dimension 4.
+G(Q) equals F(Q) on that test set except at the associative members k = 2, t = 1 and t = -1, where it has dimension 4.
+At k = 2 the reciprocal twists Q = mu b b^T + (1/mu) (I - b b^T), mu outside {0, 1, -1}, have dim F = 0 and
+dim G = 1; at k = 3 to 5 the twist diag(mu, 1/mu, ..., 1/mu) has dim G = 0 (section g_reciprocal).
 
 Arithmetic. Python int and Fraction; python-flint fmpz_mat ranks of integer linear systems (each operator is scaled
 by the common denominator of its entries, which leaves the homogeneous system's solution space unchanged). No random
@@ -56,6 +58,17 @@ OPPOSITE = "scalar:-1"
 # commutant of the left multiplications: the four right multiplications.
 ASSOCIATIVE_GENERAL = {(2, "scalar:1"): 4, (2, OPPOSITE): 4}
 RECORDED_MUTANT = (2, 2, 2, 2)
+# (level, twist) with the recorded (dim F, dim G). At k = 2 a reciprocal twist carries the skew form
+# [[0, b^T], [-b, mu A_b]]; three_value is the diagonal twist diag(2, 1/2, 1/3), outside that family.
+RECIPROCAL = (
+    ((2, "reciprocal:2"), (0, 1)),
+    ((2, "reciprocal:-3"), (0, 1)),
+    ((2, "reciprocal_rotated"), (0, 1)),
+    ((2, "three_value"), (0, 0)),
+    ((3, "reciprocal:2"), (0, 0)),
+    ((4, "reciprocal:2"), (0, 0)),
+    ((5, "reciprocal:2"), (0, 0)),
+)
 KERNELS = ((2, (1,), 1), (3, (1,), 1), (4, (1,), 1), (5, (1,), 1), (4, ZERO_DIVISOR, 5), (5, ZERO_DIVISOR, 9))
 
 
@@ -69,6 +82,23 @@ def twist(name: str, n: int) -> Matrix:
     if name in LEVEL5_TWISTS:
         require(n == 32, f"{name} is a level-5 twist")
         return tm.twist_matrix(name)
+    if name.startswith("reciprocal:"):
+        mu = Fraction(name.split(":", 1)[1])
+        q = ti.twist(f"scalar:{1 / mu}", n)
+        q[0][0] = mu
+        return q
+    if name in ("reciprocal_rotated", "three_value"):
+        require(n == 4, f"{name} is a level-2 twist")
+        if name == "three_value":
+            return [
+                [Fraction(2) if r == c == 0 else Fraction(1, r + 1) if r == c else Fraction(0) for c in range(3)]
+                for r in range(3)
+            ]
+        axis = (Fraction(1, 3), Fraction(2, 3), Fraction(2, 3))
+        return [
+            [2 * axis[r] * axis[c] + Fraction(1, 2) * ((r == c) - axis[r] * axis[c]) for c in range(3)]
+            for r in range(3)
+        ]
     if name in NON_SYMMETRIC:
         q = ti.twist("scalar:1", n)
         if name == "shear":
@@ -213,14 +243,17 @@ def build_result() -> dict[str, Any]:
     ]
     mutant_jobs = [(k, "scalar:1", True) for k in LEVELS]
     opposite_jobs = [(k, OPPOSITE, False) for k in LEVELS]
-    forms = parallel.ordered_map(form_item, scalar_jobs + twist_jobs + mutant_jobs + opposite_jobs, min_items=2)
+    reciprocal_jobs = [(k, name, False) for (k, name), _ in RECIPROCAL]
+    jobs = scalar_jobs + twist_jobs + mutant_jobs + opposite_jobs + reciprocal_jobs
+    forms = parallel.ordered_map(form_item, jobs, min_items=2)
     mutant_end = len(scalar_jobs) + len(twist_jobs) + len(mutant_jobs)
     return {
         "f1_scalar": forms[: len(scalar_jobs)],
         "f2_twists": forms[len(scalar_jobs) : len(scalar_jobs) + len(twist_jobs)],
         "f3_ratio": ratio_item(),
         "f4_mutant": forms[len(scalar_jobs) + len(twist_jobs) : mutant_end],
-        "g_opposite": forms[mutant_end:],
+        "g_opposite": forms[mutant_end : mutant_end + len(opposite_jobs)],
+        "g_reciprocal": forms[mutant_end + len(opposite_jobs) :],
         "f5_kernels": parallel.ordered_map(kernel_item, list(KERNELS), min_items=2),
     }
 
@@ -245,6 +278,11 @@ def validate(result: dict[str, Any]) -> None:
         require(row["dim_general"] == expected, f"G: dim G of {where}")
     for row in result["g_opposite"]:
         require(row["dim_symmetric"] == 1 and row["identity_is_invariant"], f"G: dim F at level {row['level']}")
+    require(len(result["g_reciprocal"]) == len(RECIPROCAL), "reciprocal: job set")
+    for row, ((k, name), (dim_f, dim_g)) in zip(result["g_reciprocal"], RECIPROCAL, strict=True):
+        require((row["level"], row["twist"]) == (k, name) and not row["mutant"], f"reciprocal: job {name} at level {k}")
+        require(row["dim_symmetric"] == dim_f, f"reciprocal: dim F of {name} at level {k}")
+        require(row["dim_general"] == dim_g, f"reciprocal: dim G of {name} at level {k}")
     ratios = result["f3_ratio"]
     require(Fraction(ratios["operator_ratio_t3_level5"]) == RATIO_COLLISION, "F3: operator ratio at t = 3")
     closed = {row["s"]: Fraction(row["ratio"]) for row in ratios["closed_form"]}
@@ -252,6 +290,7 @@ def validate(result: dict[str, Any]) -> None:
     require(closed["1/2"] == closed["9"] == RATIO_COLLISION, "F3: collision at s = 1/2 and s = 9")
     for row in ratios["partners"]:
         s, other = Fraction(row["s"]), Fraction(row["partner"])
+        require(s > Fraction(7, 15), f"F3: {s} lies outside the domain of the involution")
         require(other == partner(s) and partner(other) == s, f"F3: partner of {s}")
         require(Fraction(row["ratio_of_partner"]) == closed[row["s"]], f"F3: ratio of the partner of {s}")
         require((other == s) == (s == 1), f"F3: fixed point at {s}")
@@ -332,7 +371,13 @@ def self_test() -> None:
         form_item((2, "scalar:2", False))["dim_general"] == 4,
         "dim G = 4 at the quaternions against the non-associative 2 I",
     )
+    control(
+        form_item((2, "reciprocal:2", False))["dim_general"] == 1,
+        form_item((2, "three_value", False))["dim_general"] == 1,
+        "dim G = 1 at a reciprocal twist of the quaternions against diag(2, 1/2, 1/3)",
+    )
     tampers = (
+        ("g_reciprocal", 0, "dim_general", 0),
         ("f1_scalar", 0, "dim_symmetric", 0),
         ("f2_twists", 0, "dim_symmetric", 1),
         ("g_opposite", 0, "dim_general", 1),

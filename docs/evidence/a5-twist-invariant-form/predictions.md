@@ -74,3 +74,13 @@ t = 1 the algebra is the quaternions, associative, and its commutant is the four
 
 - **G1.** At t = -1 the product is the opposite algebra, associative at k = 2: dim G(-I) = 4 at k = 2 and 1 at
   k = 3, 4, 5, with dim F(-I) = 1 at every level. Falsifier: any other dimension.
+
+## Outcome of the review round (2026-12-03, PST)
+
+- The hypothesis recorded after the second run, G(Q) = 0 for every non-scalar Q, is false at k = 2: for a unit pure
+  b and mu outside {0, 1, -1}, Q = mu b b^T + (1/mu)(I - b b^T) has dim G = 1 with F(Q) = 0. Two reviewers found
+  the family independently; the record now checks it (section `g_reciprocal`), with dim G = 0 for the same twist
+  at k = 3, 4, 5.
+- F3 as written above holds at k = 5 only: at level k the ratio is
+  2 (2^k - 2)(1 - s)^2 / (2 + (2^k - 2) s)^2. The line "Levels k = 2, 3, 4, 5 throughout" does not apply to F3.
+- F5 as written above needs u nonzero.
