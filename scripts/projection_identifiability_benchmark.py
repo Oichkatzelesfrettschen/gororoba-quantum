@@ -1219,7 +1219,8 @@ _PROJECTION_QUESTION = (
     "held_out_projection * X takes the same value for every such X. Give claimed_identifiable (a boolean). "
     "When the value is determined, give predicted_view (the exact matrix held_out_projection * X). "
     "Otherwise give witness_a and witness_b: two exact matrices of the shape of X that both reproduce "
-    "observed_views and give different values of held_out_projection * X"
+    "observed_views and give different values of held_out_projection * X. When the item carries "
+    "witness_affine_rank, the columns of each witness, read as points, must have exactly that affine rank"
 )
 _PROJECTION_ANSWER_FORMAT = {
     "claimed_identifiable": "boolean",
@@ -1258,6 +1259,12 @@ class KeyIntegrityError(RuntimeError):
 
 def _canonical_json(value: Any) -> str:
     return json.dumps(value, indent=1, sort_keys=True) + "\n"
+
+
+def _items_digest(prompt_items: list[dict[str, Any]]) -> str:
+    """Return the sha256 of the canonical prompt items, which binds a key to the content of its prompt file."""
+    canonical = json.dumps(prompt_items, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
 def _ids_digest(item_ids: list[str]) -> str:
@@ -1406,6 +1413,7 @@ def _build_export() -> tuple[dict[str, Any], dict[str, Any]]:
         "schema": KEY_SCHEMA,
         "own_item_ids_sha256": digest,
         "peer_item_ids_sha256": digest,
+        "prompt_items_sha256": _items_digest(prompt_items),
         "items": key_items,
     }
     submission = {
@@ -1445,6 +1453,10 @@ def check_pair(prompts: dict[str, Any], key: dict[str, Any]) -> None:
     require(prompts.get("peer_item_ids_sha256") == key.get("own_item_ids_sha256"), "prompt file names another key")
     require(key.get("peer_item_ids_sha256") == prompts.get("own_item_ids_sha256"), "key file names another prompt file")
     require(sorted(prompt_ids) == sorted(key_ids), "prompt and key item ids differ")
+    require(
+        _items_digest(prompts.get("items", [])) == key.get("prompt_items_sha256"),
+        "prompt items differ from the content the key was exported with",
+    )
 
 
 def _walk(value: Any, path: str = "") -> Any:
@@ -1493,7 +1505,10 @@ def _parse_rational(obj: Any) -> Fraction | None:
     if isinstance(obj, int):
         return Fraction(obj)
     if isinstance(obj, str) and _RATIONAL_TEXT.fullmatch(obj):
-        return Fraction(obj)
+        numerator, _, denominator = obj.partition("/")
+        if denominator and int(denominator) == 0:
+            return None
+        return Fraction(int(numerator), int(denominator) if denominator else 1)
     return None
 
 

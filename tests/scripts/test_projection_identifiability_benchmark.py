@@ -478,3 +478,41 @@ def test_cli_export_and_grade_round_trip(tmp_path: Path) -> None:
     )
     if both.returncode != 2:
         raise AssertionError("equal prompt and key paths must be refused")
+
+
+def test_pair_binds_prompt_content_and_degenerate_answers_score_zero(
+    export_pair: tuple[dict[str, Any], dict[str, Any]],
+) -> None:
+    prompts, key = export_pair
+    edited = copy.deepcopy(prompts)
+    edited["items"][0]["observed_views"][0][0] = "7"
+    with pytest.raises(RuntimeError, match="prompt items differ"):
+        pib.check_pair(edited, key)
+
+    submission = _reference_submission(key)
+    unidentifiable = next(k for k, v in key["items"].items() if v.get("identifiable") is False)
+    zero_denominator = copy.deepcopy(submission)
+    zero_denominator["answers"][unidentifiable]["witness_a"][0][0] = "1/0"
+    graded = pib.grade_against_key(zero_denominator, key)
+    if graded["items"][unidentifiable]["correctness_axis"]["passed"]:
+        raise AssertionError("a zero denominator must not pass")
+    if graded["total"]["passed"] != len(key["items"]) - 1:
+        raise AssertionError(graded["total"])
+
+
+def test_a_valid_witness_pair_other_than_the_reference_scores_one(
+    export_pair: tuple[dict[str, Any], dict[str, Any]],
+) -> None:
+    _, key = export_pair
+    item = next(
+        k for k, v in key["items"].items() if v.get("identifiable") is False and v["witness_affine_rank"] is None
+    )
+    ref = key["items"][item]["reference_answer"]
+    wa = [[Fraction(v) for v in row] for row in ref["witness_a"]]
+    wb = [[Fraction(v) for v in row] for row in ref["witness_b"]]
+    other = [[str(3 * b - 2 * a) for a, b in zip(ra, rb, strict=True)] for ra, rb in zip(wa, wb, strict=True)]
+    submission = _reference_submission(key)
+    submission["answers"][item] = {"claimed_identifiable": False, "witness_a": ref["witness_b"], "witness_b": other}
+    graded = pib.grade_against_key(submission, key)
+    if not graded["items"][item]["correctness_axis"]["passed"]:
+        raise AssertionError(graded["items"][item])
