@@ -10,3 +10,8 @@ bd7eaa07e9415ff9a73c33d523e991de05af70f63663f8d04cb491b37696f383  scripts/a5_sca
 04d3f3601cc801093604a2be4e3d85034e54e6d7bf6d3aee96c9c240c6bcb473  docs/evidence/a5-twist-invariants/result.json
 1fe47e0444f3930becdd40fea626d4ac521561779cd59a33f7eb5e5d5aa94021  docs/evidence/a5-exceptional-fibers/working/runs/w8-nm-real-limits/result.json
 41d4fddb5c33c4157ec6aad39e6581fca25c880ae262608fb85e198340b3e9eb  docs/evidence/a5-exceptional-fibers/working/runs/w8-nm-real-limits/w8_nm_real_limits.py
+5b78ab597e09a082a26a6bd29c4f99eaaf9e1dd4c363514dfef71a3f89490e52  docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/column-1.txt
+01c6f726160defe6953e55402e344e3cf6bd3adc24bc221cb07a7d652db1ca2e  docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/unit.txt
+3d343b251cd0adb492093dd23d42ff484f4ea1389db7658eb9e96a3d632c7bb2  docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/check_column.py
+a6a586164e71e000fe8a3d17418b1f48960147c9e1c533550a7d59e0c4df395f  docs/evidence/a5-exceptional-fibers/working/runs/iso-induced-slice-map/map-im-qi.sing
+1d77a20dc51974670b7b7989344acc5cbfdee1f4d1c5b2177fc9996fa8a38218  docs/evidence/a5-exceptional-fibers/working/runs/iso-induced-slice-map/induced-im.json
