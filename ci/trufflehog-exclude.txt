@@ -1,0 +1,11 @@
+# Reviewed trufflehog false positives (unverified Box, Circle and Aiven matches on hash-like strings in receipts, logs
+# and witness records), swept over docs/ on 2026-12-03; one anchored path pattern per file. A new entry needs the same
+# review: a verified finding, or a real credential, never joins this list.
+^docs/evidence/a5-exceptional-fibers/scratch-runs/closure-windows/windows-full-e8-nm-check-receipt\.json$
+^docs/evidence/a5-exceptional-fibers/scratch-runs/closure-windows/windows-full-e8-np-write-receipt\.json$
+^docs/evidence/a5-exceptional-fibers/scratch-runs/closure-windows/windows-full-e8-np-check-receipt\.json$
+^docs/evidence/a5-exceptional-fibers/scratch-runs/closure-windows/windows-full-e8-nm-write-receipt\.json$
+^docs/evidence/a5-exceptional-fibers/working/consult-round3/codex-daybreak\.log$
+^docs/evidence/a5-exceptional-fibers/working/distribute/kernels/a5-p2-w8/a5-p2-w8\.py$
+^docs/evidence/lsq_conditioning/padic_witness\.json$
+^docs/evidence/real_frontier_graphs/SHA256SUMS\.resource-policy-replay$

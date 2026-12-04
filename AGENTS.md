@@ -143,6 +143,12 @@ registered repository artifact (`docs/notes/ibm_quantum/`,
   own 600 s rolling quota, and quotas never pool. `GOROROBA_IBM_ACCOUNT`
   selects the account for every script (unset or empty selects the default)
   and stays the same for a case's dry run, `--submit` and `--collect`.
+- The backup account is parked since 2026-11-30: its reads have failed since
+  2026-11-28 (the saved key reaches no instance), and its saved entry is set
+  aside. Before any use, verify it and update its saved entry, so that a
+  `usage()` read under `backup-ibm-quantum-platform` answers with its own
+  `instance_sha256_12`, not the primary's. Until then every case runs on the
+  primary account.
 - Routing. A simulation of 14 qubits or fewer runs on Kaggle kernels through
   `scripts/kaggle_run.py` ([docs/notes/kaggle/README.md](docs/notes/kaggle/README.md)),
   each notebook session with a written case (see Hardware services). A 15-qubit run waits for the user's approval of a written case

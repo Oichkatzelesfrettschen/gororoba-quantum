@@ -1,0 +1,21 @@
+# Pre-commit hooks (`pre-commit install` once per clone; the hooks live in .git/hooks, shared by every worktree).
+# They mirror checks CI runs, so a failing commit stops locally instead of a follow-up commit. The ruff hook covers
+# exactly the files the lint lane covers: it reads code_dirs and checked_files from ci/pr_checks.sh.
+repos:
+  - repo: local
+    hooks:
+      - id: local-path-guard
+        name: personal and scratch paths (ci/local_path_guard.py)
+        entry: python3 ci/local_path_guard.py
+        language: system
+        types: [text]
+      - id: ruff
+        name: ruff check and format --check, pinned, on the lint lane's files
+        entry: python3 ci/precommit_ruff.py
+        language: system
+        types: [python]
+      - id: trufflehog
+        name: trufflehog over the staged files, less reviewed false positives
+        entry: python3 ci/precommit_trufflehog.py
+        language: system
+        types: [text]

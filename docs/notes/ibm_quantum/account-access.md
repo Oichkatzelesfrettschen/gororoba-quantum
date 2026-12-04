@@ -6,7 +6,8 @@ repository's Python. The MCP servers that are registered are recorded in the pri
 
 ## Accounts
 
-`QiskitRuntimeService.saved_accounts()` lists two saved accounts, a primary and a backup.
+`QiskitRuntimeService.saved_accounts()` lists two saved accounts, a primary and a backup. The backup is parked since
+2026-11-30 (its reads have failed since 2026-11-28) and waits on verification and an update of its saved entry before any use.
 `gororoba_quantum/ibm_account.py`
 (`open_service`) selects one through `GOROROBA_IBM_ACCOUNT`; unset or empty
 opens the default. Each account is a separate IBM Cloud instance with its own

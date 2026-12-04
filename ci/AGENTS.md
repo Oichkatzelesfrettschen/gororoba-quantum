@@ -519,6 +519,14 @@ A producer records the platform it computed on (CPU model, numpy dispatch
 targets, OpenBLAS cores), and the routing keys on that record, not on the
 vendor alone.
 
+## Pre-commit hooks
+
+`.pre-commit-config.yaml` lists the hooks. Install them once per clone with `pre-commit install --allow-missing-config`:
+the hook lives in `.git/hooks` and every worktree shares it, including a branch cut before the config existed.
+trufflehog finds credentials and never paths, so `ci/local_path_guard.py` carries the rule that personal home-directory
+paths and the Claude scratch root stay out of commits. The unmarked test `tests/ci/test_local_path_guard.py` runs the
+same guard over the tracked source text, so a clone without the hooks meets it at the pull request.
+
 ## Code style tools
 
 Every Python file a change touches passes, before each push, through

@@ -6,8 +6,13 @@ replica floor 0.5, both arms of every unit route to one CZ count, the moved, exc
 route within 20 percent of that operand's control, at least MIN_REGIONS disjoint regions are placed, no region touches
 the excluded qubits, the estimated charge stays within CEILING_SECONDS, and the compiled xtwin member of each
 operand and arm keeps the non-rz gate sequence of its control (the statistic D = control minus exchange cancels
-errors that act before the frame only on equal sequences). The arm, exclusion and charge rules are those of
-scripts/pathion_kernel_map_check.py; the ratio rule is that of the retained orientation check.
+errors that act before the frame only on equal sequences), and the compiled swap member of each operand and arm
+measures data bit 4 on another physical qubit than its control in every region (the swap exists to read bit 4 on a
+second qubit; role_template builds it as the control with wires 1 and 4 relabeled, and although every member compiles
+from the control's initial layout, every retained orientation compile ended the swap's bit 4 on the control's qubit in
+every region). The readout sites come from each member's own registers (registers_by_replica of its component).
+The arm, exclusion and charge rules are those of scripts/pathion_kernel_map_check.py; the ratio rule is that of the
+retained orientation check.
 
 CEILING_SECONDS is 1.5 times the model charge of the design (11.2 s at 11 regions): the retained case set its 18 s
 ceiling at 1.5 times its 12.0 s expected charge.
@@ -24,7 +29,7 @@ import sys
 from pathlib import Path
 from types import ModuleType
 
-from qiskit import qpy
+from qiskit import QuantumCircuit, qpy
 
 GROUP = "pathion_kernel_map_orientation_merged"
 BACKEND = "ibm_kingston"
@@ -59,27 +64,89 @@ def gate_sequence_failures(sequences: dict[str, list]) -> list[str]:
     return found
 
 
-def non_rz_sequences(record: dict, run: Path) -> dict[str, list]:
-    """The non-rz gate sequence of each member's packed circuit, read from the archive that isa.qpy.sha256 names.
-
-    The archive lies in results/live/archives beside the run directory. A PUB holds one member; the isolated reference
-    of the control is no member of the comparison.
-    """
+def compiled_circuits(run: Path) -> dict[str, QuantumCircuit]:
+    """The packed circuits of a plan by PUB name, read from the archive that isa.qpy.sha256 names in
+    results/live/archives beside the run directory."""
     digest = (run / "isa.qpy.sha256").read_text().strip()
     with (run.parent / "archives" / f"{digest}.qpy").open("rb") as handle:
-        circuits = {circuit.name: circuit for circuit in qpy.load(handle)}
-    sequences: dict[str, list] = {}
+        return {circuit.name: circuit for circuit in qpy.load(handle)}
+
+
+def member_components(record: dict, circuits: dict[str, QuantumCircuit]) -> dict[str, tuple[QuantumCircuit, list]]:
+    """The packed circuit and the component record of each member: a PUB holds one member of the group, and the
+    isolated reference of the control is no member of the comparison."""
+    found: dict[str, tuple[QuantumCircuit, list]] = {}
     for pub in record["execution_pubs"]:
-        members = [c["member"] for c in pub["components"] if c["group"] == GROUP]
-        if len(members) != 1 or members[0].endswith("_isolated"):
+        components = [c for c in pub["components"] if c["group"] == GROUP]
+        if len(components) != 1 or components[0]["member"].endswith("_isolated"):
             continue
-        circuit = circuits[pub["name"]]
-        sequences[members[0]] = [
+        found[components[0]["member"]] = (circuits[pub["name"]], components[0]["registers_by_replica"])
+    return found
+
+
+def member_circuits(record: dict, circuits: dict[str, QuantumCircuit]) -> dict[str, QuantumCircuit]:
+    """The packed circuit of each member (member_components without the registers)."""
+    return {member: circuit for member, (circuit, _) in member_components(record, circuits).items()}
+
+
+def non_rz_sequences(record: dict, run: Path, circuits: dict[str, QuantumCircuit] | None = None) -> dict[str, list]:
+    """The non-rz gate sequence of each member's packed circuit (circuits, or the archive of run)."""
+    sequences: dict[str, list] = {}
+    for member, circuit in member_circuits(record, circuits or compiled_circuits(run)).items():
+        sequences[member] = [
             (op.operation.name, tuple(circuit.find_bit(q).index for q in op.qubits))
             for op in circuit.data
             if op.operation.name != "rz"
         ]
     return sequences
+
+
+def bit_sites(circuit: QuantumCircuit, registers_by_replica: list, bit: int) -> dict[int, int]:
+    """Per replica of one member, the physical qubit measured into data bit `bit` of that replica's own register.
+
+    Only the member's registers count, so another component fused into the same PUB cannot supply a site; a replica
+    whose register holds no single measurement of the bit raises."""
+    owner = {name: replica for replica, names in enumerate(registers_by_replica) for name in names}
+    sites: dict[int, list[int]] = {}
+    for instruction in circuit.data:
+        if instruction.operation.name == "measure":
+            register, index = circuit.find_bit(instruction.clbits[0]).registers[0]
+            if index == bit and register.name in owner:
+                sites.setdefault(owner[register.name], []).append(circuit.find_bit(instruction.qubits[0]).index)
+    for replica in range(len(registers_by_replica)):
+        if len(sites.get(replica, [])) != 1:
+            raise ValueError(f"replica {replica} measures data bit {bit} {len(sites.get(replica, []))} times")
+    return {replica: qubits[0] for replica, qubits in sorted(sites.items())}
+
+
+def readout_sites(record: dict, circuits: dict[str, QuantumCircuit]) -> dict[str, dict[int, int]]:
+    """Per member, the physical qubit of each replica that measures data bit 4."""
+    return {
+        member: bit_sites(circuit, registers, 4)
+        for member, (circuit, registers) in member_components(record, circuits).items()
+    }
+
+
+def swap_site_failures(sites: dict[str, dict[int, int]]) -> list[str]:
+    """Swap members that measure data bit 4 on their control's qubit in some region, or that lack a control."""
+    found: list[str] = []
+    for name in sorted(sites):
+        if not name.startswith("kmo_swap_"):
+            continue
+        control = "kmo_ctrl_" + name[len("kmo_swap_") :]
+        if control not in sites:
+            found.append(f"{name}: no control member in the compiled plan")
+            continue
+        regions = sorted(sites[name])
+        if not regions or sorted(sites[control]) != regions:
+            found.append(f"{name}: measures data bit 4 in other regions than {control}")
+            continue
+        same = [r for r in regions if sites[name][r] == sites[control][r]]
+        if same:
+            found.append(
+                f"{name}: measures data bit 4 on the qubit of {control} in {len(same)} of {len(regions)} regions"
+            )
+    return found
 
 
 def failures(record: dict, min_regions: int, ceiling: float, run: Path | None = None) -> list[str]:
@@ -101,7 +168,9 @@ def failures(record: dict, min_regions: int, ceiling: float, run: Path | None = 
             found.append("a placed region does not carry the tile template on device couplers")
         if run is not None:
             try:
-                found += gate_sequence_failures(non_rz_sequences(record, run))
+                circuits = compiled_circuits(run)
+                found += gate_sequence_failures(non_rz_sequences(record, run, circuits))
+                found += swap_site_failures(readout_sites(record, circuits))
             except (OSError, KeyError, ValueError) as error:
                 found.append(f"compiled plan unreadable: {type(error).__name__}: {error}")
     return found

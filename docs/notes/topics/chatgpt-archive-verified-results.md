@@ -106,6 +106,55 @@ y = e1 + e3 give N(xy) = 0 against 4), and N(xy) = N(x)N(y) across the hierarchy
 (e3 + e10)(e6 - e15) = 0 [E]; "fractal doping" adds to x the multiples phi^-k x, k >= 1, which sum to phi x, so the doped
 element is (1 + phi) x = phi^2 x, a scalar rescaling. The de Marrais names agree through dimension 256; "reston" and "dudon" appear in no held source.
 
+## Wormhole, Casimir and zero-point-energy claims (2024-11 to 2025-02)
+
+Five extraction passes read the export's wormhole, throat, Casimir and vacuum-energy excerpts (262 quantitative claim
+rows; one pass covered part of its shard, recorded in the work ledger). Each claim class below was checked against
+the evidence ladder and number ledger of [casimir-wormhole-zpe-reconciliation.md](casimir-wormhole-zpe-reconciliation.md);
+every [E] value comes from [scripts/cataldo_wormhole_ledger.py](../../../scripts/cataldo_wormhole_ledger.py)
+(`archive_magnitudes`), and the per-excerpt verdicts stay in the owner's private copy.
+
+Survives:
+- Ideal parallel-plate Casimir values: pressure 13.0 Pa at 100 nm, 208 Pa at 50 nm, 1.30e5 Pa (about 1 atm) at
+  10 nm; energy density 4.33e4 J/m^3 at 10 nm; 4.33e-8 J (mass equivalent 4.8e-25 kg) for 1 cm^2 at 10 nm. [E]
+- c^4/G = 1.2103e44 N, and the Planck densities 5.15e96 kg/m^3 and 4.6e107 J/cm^3. [E]
+- Exotic-energy scales of order 1e40 J for a millimeter throat and 1e43 to 1e44 J for a meter throat agree with the
+  one-sided coordinate-volume integral of the omega = 3 family, 8.07e40 J and 8.07e43 J. [E] They are not lower
+  bounds: Visser, Kar and Dadhich show the integral can be made arbitrarily small by the choice of shape function. [P]
+- A radial tidal acceleration of order c^2/r0 across a 1 m throat: the omega = 3 throat gives 3.0e16 m/s^2 for a 2 m
+  body, within a factor of 3 of the claimed 1e17 m/s^2. [E]
+
+Fails:
+- A "maximum stabilizable throat" of 3.7e-18 m from the 10 nm Casimir density. The formula used,
+  (hbar c/(2 pi^2 |rho|))^(1/4), contains no G; fed the ideal density of gap d it returns (360/pi^4)^(1/4) d, that is
+  1.39e-8 m for d = 10 nm, a restatement of the gap. The Einstein equations balance the 10 nm density at a throat of
+  6.1e18 m (kappa |rho| r0^2 = 1/omega). [E]
+- A required density of 1e44 to 1e45 J/m^3 for a meter throat: the omega = 3 throat at r0 = 1 m has |rho| = 1.6e42
+  J/m^3. [E]
+- A 56-order gap between a 1 um Casimir cavity (stated as 1e-8 Pa) and a 1 m throat (1e44 Pa): the ideal pressure at
+  1 um is 1.3e-3 Pa and the throat's radial pressure is 4.8e42 Pa, a gap of 45.6 orders. [E]
+- A Newtonian "negative energy density" rho = -g^2/(8 pi G) of 1e-26 kg/m^3 at g = 9.8 m/s^2: the formula gives
+  5.73e10 J/m^3 (6.4e-7 kg/m^3), and the Newtonian field energy is not a covariant stress tensor that could hold a
+  throat open. [E]
+- A gravitational-wave energy fraction Omega_GW of 1e44: Omega is a fraction of the critical density and stays at or
+  below 1; the archive's companion value 1e-44 carries no derivation. [E]
+- A multilayer enhancement (1 + 0.078 N) that reaches 1.79e7 J/m^3 at 3 nm with 30 bilayers: that is 3.34 times the
+  perfect-conductor value 5.35e6 J/m^3, while the Lifshitz energy of two identical nonmagnetic passive plates is
+  bounded by the perfect-conductor value, since the square of each of their reflection coefficients at imaginary
+  frequency lies in [0, 1) for both polarizations. [E][T]
+
+Unsupported (no derivation, no held source, no checkable content):
+- Dynamic Casimir photon fluxes (4.49e12 photons/s ideal, 1e8 to 1e9 realistic) from golden-ratio cavity stacks.
+- Metamaterial shifts of Newton's constant (delta G/G from 1e-3 down to 1e-5 across revisions), fractal force
+  enhancements (18 to 25 percent, 1e-5), and a 52 percent modulation that the archive itself recomputed to zero.
+- Superforce and Pais claims: a factor 1e4 cut in exotic matter, a collapse threshold of 1e43 N and an EVPA gain of
+  1e15 ([pais-claims-falsification.md](pais-claims-falsification.md) holds the refutation of the Superforce reading). [R]
+- Throat stabilization by scalar potentials, curvature couplings or reinforcement-learning controllers, which state
+  no field equation; the stability record of [casimir-wormhole-zpe-reconciliation.md](casimir-wormhole-zpe-reconciliation.md)
+  shows that a declared matter response decides the dynamics. [R]
+- Lensing angles, gradiometer sensitivities, gravitational-wave phase shifts and thrust or power figures; these remain
+  open rows of the work ledger, each needing a stated model before a verdict.
+
 ## Results that bear on the repository
 
 - The commutator of a Cayley-Dickson algebra of dimension at least 8 carries no L-infinity structure with l_1 = 0,
@@ -127,3 +176,7 @@ element is (1 + phi) x = phi^2 x, a scalar rescaling. The de Marrais names agree
   the `cd_core` convention.
 
 Every paper cited above as read has a reading copy in the owner's documents repositories.
+
+For the public primary-source reconciliation of Casimir-like wormholes ([2611.20168.md](../papers/2611.20168.md)),
+physical Casimir stress, and vacuum-energy bounds, see
+[casimir-wormhole-zpe-reconciliation.md](casimir-wormhole-zpe-reconciliation.md).

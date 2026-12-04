@@ -7,6 +7,10 @@ float-free JSON (numbers as fixed-decimal strings), so their replay needs no run
 
 | File | Content |
 |---|---|
+| `bit4_xx_isa.py`, `xx_isa.json` | the frozen fits scored on the XX arm's own compile beside the cross-compile score (gates core-bit4-xx-isa-replay and -self-test) |
+| `fez_forward_scan.py`, `fez_scan.json` | forward scan of a coherent idle phase on the 2026-11-06 ibm_fez compile (gates core-bit4-fez-scan-replay and -self-test) |
+| [fez_scan_prediction.md](fez_scan_prediction.md) | prediction for the forward scan of a coherent idle phase on the 2026-11-06 ibm_fez compile, written before the scan |
+| [xx_isa_prediction.md](xx_isa_prediction.md) | prediction and decision rule for scoring the frozen fits on the XX arm's own compile, written before that run |
 | `wires.json` | per-wire quasi-static detuning and per-edge static ZZ on region 0, with and without XX; Walsh fingerprint against the baseline hardware arm |
 | `extend.json` | families D to G on region 0 (ZZ on every edge, readout asymmetry, T1, sx over-rotation, CZ conditional phase), scans and roots at G16 = -0.126 and -0.165 |
 | `oos.json` | held-out fits of M0, M1, M2 and M3 on all 8 regions, with the termination state of every selected fit |
@@ -314,7 +318,7 @@ region (0 of 8 at the bound). With M2 bounded at +-0.25 rad, the bound binds in 
 
 What else the competitor shows:
 
-- M2 is not a null model. It beats M0 on both twins on 8 of 8 regions, and its G16 agrees in sign with hardware on the twin
+- M2 is not a null model. It beats M0 on ckmap_e1pie26 on 6 of 8 regions and on ckmap_e1mie26 on 7 of 8 (and on their sum on 7 of 8), and its G16 agrees in sign with hardware on the twin
   ckmap_e1pie26 on 8 of 8 regions (M1 6 of 8) with a larger mean absolute error (0.080 against 0.057).
 - On the e3 units M1 does not dominate: M2 has the smaller residual on ckmap_e1pe3 on 4 of 8 regions and on ckmap_e1pie3 on 5 of 8.
 - The XX arm separates them, as a post hoc cross-compile hypothesis: it entered the producer after the first M2 fits were visible, and the
@@ -327,6 +331,159 @@ What else the competitor shows:
   confounder; a paired same-ISA hardware acquisition would settle it, and it needs a separate provider approval (not run).
 - M3 fits e1pe26 best (R2 0.81 to 0.998) and predicts worse than M1 on the twins on 4 of 8 regions, the signature of 17 fitted
   parameters (16 mechanism parameters and V) against 32 bins.
+
+
+The XX arm's comparison in this section crosses compiles. Its successor, scored on the XX arm's own compile, is
+"Frozen fits on the XX arm's own compile" below: with visibility matched, M1 equals visibility alone and M2's shape
+fails in every region.
+
+## Frozen fits on the XX arm's own compile (`bit4_xx_isa.py`, `xx_isa.json`)
+
+The prediction and decision rule were committed before the run ([xx_isa_prediction.md](xx_isa_prediction.md)).
+`bit4_xx_isa.py` takes each region's retained parameters and visibility from `oos.json` without refitting, and scores
+every unit against the XX arm's counts on two compiles:
+- **cross:** the baseline compile, padded with XX (the comparison above);
+- **own:** the XX arm's compile (`results/live/2026-11-30T014017.250890Z/isa.qpy`), padded with XX.
+
+The own-compile padding equals the circuit the service received, `submitted-isa.qpy`. In every region, the start,
+end, qubits and angles of every pulse match the submitted circuit in all 10 unit and arm pairs, aligned at the circuit
+end. `isa.qpy` holds the circuits' own gates and no decoupling pulse or delay.
+
+Both compiles use the same six qubits and coupled edges per region, and both arms of a unit route to one CZ count. Per
+arm, the own compile routes 157 CZ against 149 on the fit unit, 125 against 117 on ckmap_e1pe3, and 136 against 136 on ckmap_e1pie3.
+
+Controls, each raised on failure:
+- The cross-compile G16 reproduces the retained `g16_under_xx` within 4.3e-5 (tolerance 1e-3), which measures the rounding of the retained parameters.
+- Zero parameters on the own compile give the ideal contrast under both paddings, with 0 difference. The noiseless conditional contrasts are exact ±1 or 0, so this control reads 0 while the producer's law control reads 1e-16.
+- The fused simulator equals the Aer builder on region 0, on the fit unit and on ckmap_e1pe3 (a unit whose wire order differs from the fit unit's), within 1e-10. The record states the tolerance, and `--self-test` prints the measured value (5.7e-16 on ALIENWARE), so last-bit values stay out of the replayed bytes.
+- A wire-permuted M1 changes every region's own-compile RSS. This is a sensitivity check: it binds neither the sign of the change nor the wire mapping, which rests on the qubit and edge requirements.
+- The producer's own inputs (baseline compile, its counts, the duration table) are pinned beside the XX inputs.
+
+The record was written on ALIENWARE (WSL, 32 threads) under the pinned host environment `ci-py3.14.7`: qiskit 2.6.2,
+qiskit-aer 0.18.2, numpy 2.5.4, scipy 1.18.1. The full record takes 6 s and the region-0 self-test 4 to 62 s, depending
+on host load.
+
+### Fit unit ckmap_e1pe26 against the XX arm, frozen visibility (RSS over 32 outputs)
+
+| Region | CZ per arm (cross, own) | hardware G16 | M0 RSS | M1 RSS cross | M1 RSS own | M2 RSS cross | M2 RSS own | M1 G16 own | M2 G16 own |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | 149, 157 | 0.038 | 1.941 | 0.621 | 0.621 | 3.592 | 6.645 | 0.001 | -0.486 |
+| 1 | 149, 157 | -0.141 | 3.077 | 1.798 | 1.771 | 5.022 | 5.134 | -0.003 | 0.257 |
+| 2 | 149, 157 | 0.010 | 1.275 | 0.802 | 0.800 | 3.034 | 5.202 | -0.010 | -0.562 |
+| 3 | 149, 157 | 0.019 | 1.353 | 2.020 | 2.010 | 1.363 | 1.245 | 0.001 | -0.051 |
+| 4 | 149, 157 | 0.055 | 0.294 | 0.608 | 0.599 | 0.510 | 0.609 | -0.007 | -0.126 |
+| 5 | 149, 157 | 0.011 | 1.030 | 0.510 | 0.507 | 1.510 | 1.957 | 0.002 | 0.006 |
+| 6 | 149, 157 | 0.031 | 0.349 | 0.513 | 0.508 | 0.410 | 0.722 | 0.001 | -0.085 |
+| 7 | 149, 157 | 0.007 | 0.277 | 0.604 | 0.594 | 0.319 | 0.658 | 0.001 | -0.233 |
+
+Hardware XX G16 over the 8 regions: mean 0.0038, SD 0.0606, SE 0.0214.
+
+Mean model G16:
+
+| Model | Cross | Own |
+|---|---|---|
+| M1 | -0.0026 | -0.0018 |
+| M2 | -0.1539 | -0.1600 |
+| M3 | -0.1159 | -0.1746 |
+
+Regions (of 8) where M1's RSS is below M2's and below M0's, by unit:
+
+| Unit | M1 < M2, cross | M1 < M2, own | M1 < M0, cross | M1 < M0, own |
+|---|---|---|---|---|
+| ckmap_e1pe26 | 4 | 7 | 4 | 4 |
+| ckmap_e1mie26 | 4 | 6 | 4 | 4 |
+| ckmap_e1pe3 | 7 | 7 | 7 | 7 |
+| ckmap_e1pie26 | 4 | 7 | 4 | 4 |
+| ckmap_e1pie3 | 8 | 8 | 8 | 8 |
+
+### Visibility matched on the XX counts (post hoc, added after review)
+
+The frozen visibilities come from the baseline arm. Here each model's frozen prediction (its shape at unit visibility)
+is rescaled by the one visibility that fits it best on the XX counts of its region and unit. This is a one-parameter
+refit per model, region and unit, so it is a secondary reading. It separates the shape of a prediction from the
+baseline visibility it carried. The scale is the unconstrained least-squares one: M2's reaches -0.03 in region 1 on the
+fit unit and its twins, where its shape anticorrelates with the counts.
+
+| Region | v M0 | v M1 own | v M2 own | M0 RSS | M1 RSS cross | M1 RSS own | M2 RSS cross | M2 RSS own |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 0.4352 | 0.4367 | 0.2359 | 0.318 | 0.317 | 0.318 | 3.586 | 5.788 |
+| 1 | 0.2713 | 0.2744 | -0.0328 | 0.722 | 0.721 | 0.721 | 2.956 | 3.069 |
+| 2 | 0.4044 | 0.4079 | 0.2901 | 0.202 | 0.201 | 0.202 | 2.934 | 4.495 |
+| 3 | 0.2710 | 0.2723 | 0.2944 | 0.146 | 0.145 | 0.146 | 0.148 | 0.155 |
+| 4 | 0.3481 | 0.3519 | 0.4340 | 0.294 | 0.298 | 0.295 | 0.502 | 0.607 |
+| 5 | 0.2885 | 0.2923 | 0.3326 | 0.403 | 0.397 | 0.397 | 1.475 | 1.954 |
+| 6 | 0.3106 | 0.3125 | 0.3548 | 0.345 | 0.345 | 0.345 | 0.408 | 0.718 |
+| 7 | 0.3499 | 0.3520 | 0.4606 | 0.274 | 0.274 | 0.275 | 0.310 | 0.647 |
+
+On the fit unit, with visibility matched:
+- M1's RSS is below M2's in 8 of 8 regions own and 8 of 8 cross.
+- M1 is within 10 percent of M0 in 8 of 8 own and 8 of 8 cross.
+- M1's RSS is below M0's in 2 of 8 own and 6 of 8 cross.
+
+### Reading
+
+- **P1 holds.** M1's mean G16 moves from -0.0026 to -0.0018.
+- **P2 holds.** M2's mean G16 moves from -0.1539 to -0.1600.
+- **P3 holds.** At frozen visibility, M1's RSS is below M2's on the fit unit in 7 of 8 regions own, against 4 of 8 cross.
+- **P4 fails.** At frozen visibility, M1 differs from M0 by more than 10 percent in every region: it is lower in 0, 1, 2 and 5 and higher in 3, 4, 6 and 7, identically on both compiles.
+- **Decision rule, as written.** M1's advantage over M2 survives on the circuit that ran.
+- **Visibility drives both frozen-visibility splits.** With visibility matched, M1 sits within 10 percent of M0 in every region on both compiles, and below M2 in every region on both compiles.
+  - So under XX, the frozen M1 predicts the ideal shape, as visibility alone does: its phases are refocused.
+  - The frozen M2 predicts a shape the counts contradict on the fit unit and both twins in every region, on either compile. On the held-out e3 units it does so in 7 of 8 regions (ckmap_e1pe3) and 4 of 8 (ckmap_e1pie3).
+  - Each model keeps one frozen visibility on both compiles, so the cross-to-own growth (4 to 7 against M2) comes from M2's shape changing with the compile. The 4-against-4 split against M0 is a scale effect: it disappears when visibility is matched.
+  - The comparison against M2 holds in 8 of 8 regions on both compiles at matched visibility.
+  - M2's own-compile RSS exceeds its cross-compile RSS in 7 of 8 frozen-visibility regions and rises in region 3 only at matched visibility. The routing change (more CZ, redistributed over the edges) and the added CZ count are not separated.
+- **What the XX arm supports.** On the e1 + e26 units it contradicts a static CZ conditional phase of the size M2 fitted on the baseline arm, and it agrees with the ideal shape. That fits a refocusable error, an idle phase among them, but it does not single one out: M1 is no better than visibility alone.
+- **G16 cannot decide between M1 and M0.** The ideal G16 is 0 and the hardware reads +0.004 (SE 0.021).
+- The reading is post hoc, since both models were built knowing the +0.004. It favors a predictor only, and it isolates no idle phase and no causal effect of the decoupling (owner, 2026-12-01).
+- The RSS is unweighted. The agy neon review reported that weighting each bin by its shot-noise variance changes no count on the fit unit (reviewer-computed, not retained).
+
+## Coherent idle phase on the ibm_fez compile (`fez_forward_scan.py`, `fez_scan.json`)
+
+The prediction was committed before the scan ([fez_scan_prediction.md](fez_scan_prediction.md)). The A5-242 parent case
+tested only incoherent models (depolarizing, T1 and T2, readout) against the positive nullity-12 gap on ibm_fez. `fez_forward_scan.py`:
+- builds each replica region of the retained 2026-11-06 compile (`results/live/2026-11-06T183538.809814Z/isa.qpy`) with `Region` and `Prog` of `gororoba_quantum/idle_phase_schedule.py`, under the ibm_fez durations passed explicitly;
+- evaluates G16 at unit visibility, with no decoupling, on a fixed grid of 156 static M1 parameter points (each wire and edge alone at ±10 to ±100 kHz, wire pairs at the ±100 kHz corners, all wires together). It does not fit.
+
+Deviation from the prediction file: G16 is undefined on e1 + e17 (support {16}) and e1 + e10 (support {0, 4, 8, 12}), so
+the scan covers e1 + e26 and e2 + e27 (nullity 4) and e1 + e18 and e1 + e24 (nullity 12). This was found when the first
+run raised.
+
+Controls: zero parameters give the ideal contrast in every region. Every region of a unit has the identical local
+schedule (ibm_fez durations are uniform: sx 24 ns, cz 68 ns on 344 of 352 couplers), so each region gives the same model
+extremes.
+
+| Unit | Nullity | Hardware G16 (mean of 5) | Model G16 range over the grid | Grid points above +0.02 |
+|---|---|---|---|---|
+| e1pe26 | 4 | -0.1555 | -1.414642 to 1.266766 | 40 of 156 |
+| e2pe27 | 4 | -0.1179 | -1.585371 to 1.713428 | 21 of 156 |
+| e1pe18 | 12 | 0.1035 | -1.340235 to 1.344977 | 45 of 156 |
+| e1pe24 | 12 | 0.0810 | -1.767334 to 1.906095 | 63 of 156 |
+
+Joint test (prediction P3, added before it ran): the four units share one set of six physical qubits per region, so one
+parameter point, set per physical wire and coupler and mapped into each unit's wire order, drives all four. On a joint
+grid of 372 points per region (each parameter alone at ±5 to ±100 kHz, wire pairs at ±20, ±50 and ±100 kHz corners,
+all wires together), 76 points give G16 below -0.02 on both nullity-4 units and above +0.02 on both nullity-12 units,
+in every region. The smallest needs one parameter at 5 kHz, where G16 reads -0.110 (e1 + e26), -0.077 (e2 + e27), +0.088
+(e1 + e18) and +0.039 (e1 + e24), against the hardware means -0.156, -0.118, +0.104 and +0.081.
+
+Reading:
+- **P1, P2 and P3 hold.** Conjecture C1 survives jointly: one static idle phase of a few kHz reproduces the whole A5-242 sign pattern, negative at nullity 4 and positive at nullity 12, with magnitudes of the observed size.
+- **The parent case's "no noise model predicts the positive nullity-12 gap" holds for incoherent models only.**
+- **The nullity-dependent sign of G16 does not discriminate the algebra from a coherent idle error** on this compile: a single few-kHz detuning or ZZ phase produces it.
+- **The scan is a forward grid at unit visibility, not a fit.** It identifies no mechanism, and A5-242 stays unresolved.
+
+## Scheduling code (`gororoba_quantum/idle_phase_schedule.py`)
+
+The producer `bit4_idle_phase.py` keeps its pinned bytes. Its region scheduling and fused phase programs also live in
+`gororoba_quantum/idle_phase_schedule.py`, where `Region` takes the duration table of the backend that ran. An AST
+comparison finds every copied definition identical except that one parameter. `fez_forward_scan.py` builds every
+region there. `bit4_xx_isa.py` builds its own-compile regions and programs there and reads its baseline regions
+through the producer's `region_data`.
+
+The two copies are independent, and a change to one does not reach the other. Both scans pin the producer's sha256, so
+only the successor can drift. Their replay gates (`core-bit4-xx-isa-replay`, `core-bit4-fez-scan-replay`) byte-compare
+the records and cover it in place of a source pin.
 
 ## Briefs
 
@@ -349,9 +506,8 @@ extended sweep, the out-of-sample fit, this producer with the competitor, and th
 - Region 1 fits poorly under every model, and region 5 gets the sign of the fitted unit wrong under M1.
 - Fits use 32 bins of one unit per region. Held-out wins of one region are single comparisons; the known-bad control shows one
   chance M2 win in 32.
-- The XX-arm comparison crosses compiles. Its 8-region mean is a distributional statement. The XX arm's own compile is in the
-  tree (`results/live/2026-11-30T014017.250890Z/isa.qpy`), so frozen M1 and M2 can be scored on the circuits that ran; that is the next
-  zero-QPU test (pool row QPU-138).
+- The XX-arm comparison above crosses compiles. The frozen fits scored on the XX arm's own compile are in "Frozen fits on the XX
+  arm's own compile": the frozen M2's shape fails on the XX arm in every region, and M1 matches visibility alone.
 - The verdicts rest on held-out prediction only. Fitted parameter values are not interpreted, since the bound-corner control shows the
   fit surface is multimodal at the bound.
 - RSS and R2 are unweighted over the 32 bins, so the win counts are descriptive. A shot-noise-weighted score from the retained counts

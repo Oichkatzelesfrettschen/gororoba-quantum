@@ -6738,6 +6738,27 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "if [ \"${GOROROBA_SINGULAR_REQUIRED:-0}\" = 1 ]; then \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/w8-nm-real-limits/w8_nm_real_limits.py --check; else echo \"skipped: Singular 4.4 is absent here; rerun with GOROROBA_SINGULAR_REQUIRED=1 on a host with Singular 4.4 to replay this record\"; exit 77; fi",
+      "name": "core-a5-w8-nm-real-limits",
+      "seconds": 90.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-exceptional-fibers/working/runs/w8-nm-real-limits/result.json"
+      ],
+      "requires": [
+        "singular"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/w8-nm-real-limits/w8_nm_real_limits.py --self-test && \"$PYTHON\" -B -W error -O docs/evidence/a5-exceptional-fibers/working/runs/w8-nm-real-limits/w8_nm_real_limits.py --self-test",
+      "name": "core-a5-w8-nm-real-limits-self-test",
+      "seconds": 3.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/iso-induced-slice-map/iso_induced_slice_map.py --verify",
       "name": "core-a5-iso-induced-slice-map-records",
       "seconds": 6.0,
@@ -7797,6 +7818,44 @@
       "replays": [
         "docs/evidence/pathion-kernel-map/orientation-bit-merged-kingston/readout_errors.json"
       ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/pathion-kernel-map/bit4-idle-phase/bit4_xx_isa.py --check",
+      "name": "core-bit4-xx-isa-replay",
+      "seconds": 15,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/pathion-kernel-map/bit4-idle-phase/xx_isa.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/pathion-kernel-map/bit4-idle-phase/bit4_xx_isa.py --self-test",
+      "name": "core-bit4-xx-isa-self-test",
+      "seconds": 60,
+      "workers": 1
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/pathion-kernel-map/bit4-idle-phase/fez_forward_scan.py --check",
+      "name": "core-bit4-fez-scan-replay",
+      "seconds": 15,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/pathion-kernel-map/bit4-idle-phase/fez_scan.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/pathion-kernel-map/bit4-idle-phase/fez_forward_scan.py --self-test",
+      "name": "core-bit4-fez-scan-self-test",
+      "seconds": 30,
+      "workers": 1
     }
   ],
   "excluded": [

@@ -42,9 +42,9 @@ Reproduce with `"$PYTHON" docs/evidence/a5-exceptional-fibers/ledger.py --summar
 | 1, per-degree h_d | complete at both primes for the six fiber classes | A5-001, A5-005 to A5-009, A5-335 (E8-bar degree 6, the last cell of the earlier count) | none |
 | 2, F(I) = k[y] / K2 in every degree | complete at both primes: VB (A5-005, A5-015, A5-016), same-sign X (A5-304), Iso (A5-067), W8 (A5-066), E8-bar -> N+- on the header slices (A5-559) and by direct Rees saturation on the weight slice at all eight sign, prime and root cells (A5-572, A5-573, A5-587) | as listed | a receipt only: X+ -> N+ at 32009 has no retained K2 file (A5-304) |
 | 3, characteristic 0 | all 33 incidences have a fiber cone over Q(i) on a retained slice: the 22 incidences of nullity 8 to 12 and 12 to 16 (A5-402, A5-405, A5-408), opposite-sign X (A5-270), same-sign X (A5-305), Iso, W8 and E8-bar into N+- on the weight slice (A5-446, A5-448, A5-457 with A5-474 and A5-475), and E8-bar -> VB (A5-597) | as listed; the header and weight slices are joined over Q(i) by the induced map for E8-bar (A5-598), same-sign X (A5-644), W8 (A5-724) and Iso (A5-727) | the boost direction of the V and VB orbits |
-| 4, real limit sets | proved on the retained slice germ at 26 of 33 incidences: 14 of nullity 8 to 12 (A5-411), 8 of nullity 12 to 16 (A5-412), the four X incidences into N+- (A5-417); G_2(C) x C^* equivariance moves the basepoint on B9, V^a+-, N+ and N- (A5-415) | as listed | E8-bar -> VB; Iso, W8 and E8-bar into N+- (A5-418, survives); the boost direction on V and VB (A5-419, survives); A5-250 stays open for these |
+| 4, real limit sets | proved on the retained slice germ at 27 of 33 incidences: 14 of nullity 8 to 12 (A5-411), 8 of nullity 12 to 16 (A5-412), the four X incidences into N+- (A5-417), W8 -> N- (A5-741, 2026-12-02); G_2(C) x C^* equivariance moves the basepoint on B9, V^a+-, N+ and N- (A5-415) | as listed | E8-bar -> VB; Iso and E8-bar into N+- and W8 -> N+ (A5-418, survives); the boost direction on V and VB (A5-419, survives); A5-250 stays open for these |
 | Kernel bundles and gluing | nullity-8 ordinary classes computed (A5-396, survives); composed limits lie in linear sections (A5-420) | as listed | nullity-4 classification (A5-389, open); the flat-family clause of A5-420; the global attaching maps |
-| Machine-checked | the algebra (signs, nullity doubling, two-term nullity, the G_2 derivation span) and the eight W8 arc-matrix ranks (gororoba-math `rocq/quantum/A5W8ArcMatrixRanks.v`) | A5-453, A5-500, A5-448 | no fiber-cone, Rees or Hilbert-function statement is formalized |
+| Machine-checked | the algebra (signs, nullity doubling, two-term nullity, the G_2 derivation span), the eight W8 arc-matrix ranks (gororoba-math `rocq/quantum/A5W8ArcMatrixRanks.v`) and the six-block Schur-Pfaffian identity over every commutative ring (formal target 2) | A5-453, A5-500, A5-448, A5-593 in general | no fiber-cone, Rees or Hilbert-function statement is formalized |
 
 ## Completion by claim (2026-11-30)
 
@@ -58,8 +58,8 @@ reading what its rows cover, so a proved row about a computed lift does not make
 |---|---|---|---|---|---|
 | cone | the fiber cone over Q(i) on a retained slice at the retained basepoint | 33 | 0 | 0 | 0 |
 | identification | the computed presentation is the geometric fiber; where two slices were computed, the computed lift is the map the change of slice induces | 0 | 8 | 0 | 25 |
-| real_arcs | the two-sided real limit statement at the retained basepoint: every fiber plane is a limit of real kernels along a real arc, every other plane is excluded | 26 | 0 | 7 | 0 |
-| boundary | the fiber and the real limit set at every point of the boundary orbit | 21 | 11 | 1 | 0 |
+| real_arcs | the two-sided real limit statement at the retained basepoint: every fiber plane is a limit of real kernels along a real arc, every other plane is excluded | 27 | 0 | 6 | 0 |
+| boundary | the fiber and the real limit set at every point of the boundary orbit | 22 | 10 | 1 | 0 |
 | formal | a proof-assistant certificate of the fiber statement | 0 | 0 | 33 | 0 |
 
 Scope of the counts, after the reviews of 2026-11-30:
@@ -71,25 +71,28 @@ Scope of the counts, after the reviews of 2026-11-30:
   E8-bar into N+ and N-) are partial for that reason. Iso -> N- carries exact lift, spanning and independence identities
   (A5-731, A5-733); the N+ cells reach N- through the inner grading character chi_8 (A5-732, A5-734), not the doubling
   involution of A5-013.
-- "26 of 33" counts the two-sided real statement on the retained slice germ at the retained basepoint. The seven open
-  cells are E8-bar -> VB (A5-250) and Iso, W8 and E8-bar into N+ and N- (A5-418, survives). A complex fiber does not by
+- "27 of 33" counts the two-sided real statement on the retained slice germ at the retained basepoint; W8 -> N-
+  joined on 2026-12-02 (A5-741). The six open cells are E8-bar -> VB (A5-250), Iso and E8-bar into N+ and N-, and
+  W8 -> N+ (A5-418, survives). A complex fiber does not by
   itself say which real kernel planes are limits of real arcs: x^2 + y^2 = 0 and x^2 - y^2 = 0 have equal Hilbert
   functions over C, while their real points are the origin and two lines.
-- Boundary coverage is done at the 21 incidences where A5-415 applies and the real statement holds at the basepoint:
+- Boundary coverage is done at the 22 incidences where A5-415 applies and the real statement holds at the basepoint:
   A5-415 carries the limits along every approach and the fiber to every point of the boundary orbit, which its G_2(C) x
-  C^* orbit fills, and the complex coordinates parametrize the real doubly pure space (A5-411). It is partial at Iso, W8
-  and E8-bar into N+ and N-, whose real statement is open; at the four VB incidences of W8, Iso, X+ and X-, which rest
+  C^* orbit fills, and the complex coordinates parametrize the real doubly pure space (A5-411). It is partial at Iso and
+  E8-bar into N+ and N- and at W8 -> N+, whose real statement is open; at the four VB incidences of W8, Iso, X+ and X-, which rest
   on boost stability (A5-602, proved), fiber-cone constancy (A5-603, survives) and three sampled boost values (A5-419,
   survives); and at E8-bar -> VB, which rests on twelve sampled boost values (A5-600). E8-bar -> V is open.
 - Compatibility of the choices along a chain 8 -> 12 -> 16 is a separate claim (A5-420, flat-family clause open), and
   pairwise real-limit results do not imply it.
 
-Reported on 2026-11-30 and not located by a search of the ledger, the four slice-map run READMEs and `docs/`, so no
-cell rests on them: an argument that W8 -> N- and Iso -> N- hold
-as two-sided real limits at the retained basepoint (curve selection on the kernel graph, exclusion by the transverse
-chart, two W8 arc controls with first nonzero orders 2 and 4 over the 3,003 ten-Pfaffians) and transfer to N+ by a
-real sign automorphism; an ordinary geometric comparison for the W8 and Iso slice maps; and, for same-sign X, two
-minors absent from the raw weight-slice ideal that lie in its radical.
+The argument reported on 2026-11-30 for W8 -> N- (curve selection on the kernel graph, exclusion by the transverse
+chart) is now written out, reviewed and proved as A5-741
+([w8-nm-real-limits](../../evidence/a5-exceptional-fibers/working/runs/w8-nm-real-limits/README.md)). It has three
+new W8 arcs reaching C_20, C_20 n C_30 and C_30; the two controls of the outside replay are not retained, at the
+owner's choice. Still not located by a search of the ledger, the slice-map run READMEs and `docs/`, so no cell rests on
+them: the same argument for Iso -> N- and the transfer to N+ by a real sign automorphism; an ordinary geometric
+comparison for the W8 and Iso slice maps; and, for same-sign X, two minors absent from the raw weight-slice ideal that
+lie in its radical.
 
 ## What separates the record from the registry claim
 
@@ -295,13 +298,23 @@ certificates that the kernel checks.
 | Order | Target | System | Certifies |
 |---|---|---|---|
 | 1 | the conjugation map Phi as a ring automorphism of Z[i][s1..s9] with its three matrix identities, and det B in closed form | Rocq | A5-591, A5-592 |
-| 2 | the Pfaffian identity Pf_4(det(B) D + X^T adj(B) X) = Pf(B)^3 Pf_10(T) for a skew matrix with a 6 x 6 block B, over a commutative ring | Lean | A5-593 in general |
+| 2 | the Pfaffian identity Pf_4(det(B) D + X^T adj(B) X) = Pf(B)^3 Pf_10(T) for an alternating matrix (skew, with zero diagonal) with a 6 x 6 block B, over a commutative ring | Lean | A5-593 in general; proved, see below |
 | 3 | the left-inverse rank certificate extended from Z[i] to its fraction field (the W8 arc ranks); for E8-bar and Iso no arc matrices enter: A5-457 and A5-475 rest on the rank of the Jacobian matrix of an initial-form map V at a rational point (a nonzero maximal minor with its inverse), the vanishing of each prime's generators on V, and the order inequalities of the weight vector | Rocq | the prose step of `A5W8ArcMatrixRanks.v` (A5-448); A5-457, A5-475 |
 | 4 | a checker of sparse polynomial cofactor identities q(G) = sum a_k J_k + sum b_ij s_i P_j | Rocq | K inside L (A5-474) from exported cofactors |
 | 5 | a checker that a linear substitution carries one finite set of quadrics into the span of another, with the inverse | Rocq | A5-583 from `bridge-CELL.json` |
 | 6 | the splitting ker C_z = C z + ker A(z, conj z) | Lean | the mechanism of A5-411 and A5-412 |
 | 7 | the lemma that K inside L inside rad K, a rank-one torsion-free nilradical module and a separating order function give L = K | Lean | A5-457 without a primary decomposition by machine |
 | 8 | fiber cone, Rees special fiber, Hilbert series and multiplicity | Lean | the statement layer of every row above |
+
+Target 2 is proved in gororoba-math: `Matrix.schur_pfaffian_six_universal` in
+`lean/GororobaMath/LinearAlgebra/PfaffianBlockSpecialization.lean` (sha256
+f013a58bd3d5054cadaa9145ce505c14c3f9f1be84325351fa673a166fd3f469), merge commit 4d20c2bce of gororoba-math pull
+request 169, with the comparator configuration `lean/Challenge/SchurPfaffianSix.json`, whose three Pfaffian definitions
+are definition holes; `ci/compare_pfaffian.sh` compares that definition with Rocq `pf` on integer cases, on demand.
+The theorem holds over every commutative ring with no condition on 2 or on Pf(B). It does not certify the Iso -> N- induced map: the A5-593 instance (a Rocq certificate of the two
+E8-bar Rees matrices with its instance bridge), the cofactor-certificate replay with its Pfaffian-adjugate numerator
+Pf(B) D + X^T A X, and the G_2(C) x C^* local-product step stay separate checks. The iso-lift-column-certificate
+README keeps its citation of `PfaffianBlock.lean` at gororoba-math commit 4aad864be as provenance.
 
 ## Weakest links
 
@@ -321,3 +334,7 @@ certificates that the kernel checks.
   values of the boost for E8-bar -> VB and decides no general value.
 - **Ledger wording.** A5-005 to A5-009 read proved with primes `both`: they are modular statements, and the
   characteristic-0 forms are the rows of the table above.
+- **Offline QPU provenance audit.** [a5-qpu-granular-data-audit.md](a5-qpu-granular-data-audit.md) and
+  [scripts/a5_qpu_granular_audit.py](../../../scripts/a5_qpu_granular_audit.py) recount the pinned ledger and
+  incidences and join all five 2026 provider trees (`ibm`, `iqm`, `kaggle`, `quandela`, `quantum_inspire`) by
+  provider-scoped `(provider, job_id)`, exact POSIX path components, and SHA-256 artifact hashes.

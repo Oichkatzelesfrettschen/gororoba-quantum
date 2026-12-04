@@ -7,6 +7,10 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [cataldo-wormhole-reproduction/README.md](cataldo-wormhole-reproduction/README.md) | codex, opencode glm and agy Neon burgundy-team audit of the Cataldo Casimir-like wormhole reproduction and Visser ANEC/realizability reconciliation (PR 1146) |
+| [qpu80-options/README.md](qpu80-options/README.md) | agy Neon red team of the QPU-80 next-step options and the A5-242 close-out reconciliation |
+| [bit4-idle-phase-xx-isa/README.md](bit4-idle-phase-xx-isa/README.md) | agy neon high and opencode glm red teams of the frozen fits scored on the XX arm's own compile (PR 1135) |
+| [orientation-merged-swap-readout-guard/README.md](orientation-merged-swap-readout-guard/README.md) | codex daybreak review of the swap readout-site admission guard (PR 1136, opened as 1134) |
 | [null-phase-scan-case-gate/advisor.md](null-phase-scan-case-gate/advisor.md) | The Advisor on the pooled null-phase-scan case gate and its runner-image exemptions (PR 1137, #1082): the test that kept core-615 from finishing |
 | [run-audits-chain/justifications.md](run-audits-chain/justifications.md) | agy Neon low red team of the run-audit change files (PR 1106, #1082), with the brief and the report |
 | [live-run-twirl-targets/justifications.md](live-run-twirl-targets/justifications.md) | agy Neon low red team and the Advisor on the twirl targets and the ibm_kingston twirl-target case (PR 1105) |
@@ -17,6 +21,7 @@ repository-relative; a branch name stands for its worktree.
 | [bit4-idle-phase-producer/README.md](bit4-idle-phase-producer/README.md) | codex and an opencode glm red team on the bit-4 idle-phase producer and its CZ-phase competitor fit (PR 1126) |
 | [a5-e8-vb-boost-chart/README.md](a5-e8-vb-boost-chart/README.md) | The Advisor on the E8-bar -> VB boost plan and chart probe (PR 1129, A5-738): the retained chart holds except where 9 w^4 + 1 = 0 |
 | [a5-grading-characters/README.md](a5-grading-characters/README.md) | The Advisor and hosted Codex on the grading characters of A_5 (PR 1125, A5-734): the transport diagonal is chi_8, not the A5-013 action; products through cd_multiply_exact and the C conjugation checked |
+| [a5-w8-nm-real-limits/README.md](a5-w8-nm-real-limits/README.md) | codex, agy Neon and the Advisor on the W8 -> N- real-limit record (PR 1133, A5-741): bordered-kernel transport, density and blowup-fiber steps added, arc c on C_30, the Singular gate given `requires` |
 | [a5-incidence-claims/README.md](a5-incidence-claims/README.md) | The Advisor on the per-incidence claim table (PR 1130): the boundary cells under A5-415 are done where the real statement holds, the VB cells cite A5-419 |
 | [seed-provenance-tuple-range/README.md](seed-provenance-tuple-range/README.md) | The Advisor on the seed scan for tuple(range()) and list(range()) seeds (PR 1124): the 56 reproduction rows, per-producer gate coverage and the forms still outside the scan |
 | [a5-iso-class-independence/README.md](a5-iso-class-independence/README.md) | The Advisor on the independence of the 17 Iso classes in I/mI (PR 1123, A5-733): the germ read from the certificate and a control on the J0 + m I rows |

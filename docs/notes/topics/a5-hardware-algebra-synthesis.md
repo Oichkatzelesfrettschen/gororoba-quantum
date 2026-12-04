@@ -387,3 +387,7 @@ labeled as one.
 
 No available host finishes the 23-variable Iso chart, the Rees route of E8-bar -> VB (209 GB without finishing) or a
 full W8 standard basis (out of memory at 77.8 GiB on an 84 GB VM); those routes stay closed.
+
+The pinned five-provider (`ibm`, `iqm`, `kaggle`, `quandela`, `quantum_inspire`) provenance join, `A5-242` boundary
+confirmation, and tightened Tuna-17 raw-shot timing gate live in
+[a5-qpu-granular-data-audit.md](a5-qpu-granular-data-audit.md).

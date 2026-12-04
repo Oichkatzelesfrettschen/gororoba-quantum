@@ -417,3 +417,8 @@ lower it. The information excess of +0.107 on Kingston is measured, not
 inferred; it would fall if a non-unitary record-independent channel on B
 (for example a reset timed by the record's schedule) beat the Kabsch floor,
 which the negative channel floor margin leaves open.
+
+For the classical `c^4 / G` dimensional factor in Cataldo's Casimir-like
+wormhole coordinate-volume null-energy integral — explicitly decoupled from
+Pais's Superforce and maximum-tension claims — see
+[casimir-wormhole-zpe-reconciliation.md](casimir-wormhole-zpe-reconciliation.md).
