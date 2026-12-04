@@ -1,0 +1,67 @@
+{
+ "bump_integrals_width_units": {
+  "I1": 10.834267811398865,
+  "J2": 0.8766201693076627,
+  "J3": 1.7107469298874325,
+  "J4": 0.13308612084499427,
+  "J5": 0.19713050879549432,
+  "J6": 0.20782214214837952,
+  "J7": 0.5294843195861523,
+  "int_g1_sq": 0.40958706075277024,
+  "mean_x2": 0.11492724584548192
+ },
+ "derivative_scale_estimate": {
+  "R2_envelope": 94.32089987098254,
+  "R2_static_max": 3.916666666599247,
+  "R3_envelope": 366.8038043677567,
+  "R3_static_max": 6.875743656945619
+ },
+ "eq128_terms_relative_to_flat": {
+  "r2_J3_J4": 2.3186348647257366e-07,
+  "r2_ab_per_unit_24a_11b": 3.349880103156574e-06,
+  "r3_J5_J6_J7": 3.308765067339858e-09,
+  "r_max_J2": 2.3146836994339087e-05
+ },
+ "free_fall": {
+  "I1_r0_units": 6883324.861649168,
+  "I2_exact_r0_units": 297.31952286376037,
+  "density_curvature_k_per_t2": -1.2612612612612613,
+  "half_width_T_r0_over_c": 0.011632340330486102,
+  "leading_order_prediction_k_mean_t2": -1.9613823193415957e-05,
+  "r_max_envelope_relative": 2.314683699433909e-05,
+  "r_max_t2": 0.00034328988507968016,
+  "r_max_throat": 2.5370370370370368,
+  "ricci_first_order_relative": 3.599514392144665e-06,
+  "ricci_ko_throat": {
+   "ii_minus_7tt": -4.222222222222221,
+   "rr": 2.5370370370370368,
+   "thth": -0.3333333333333333,
+   "tr": 1.5678526287790167,
+   "tt": 0.8703703703703702
+  },
+  "window_mean_density_over_throat_minus_1": -1.9613150399415636e-05
+ },
+ "gaussian_eq130_reproduced": [
+  3.7599424119465006,
+  2.6273815205896507,
+  3.422783469102326,
+  197.91543560954514,
+  6.990147980281563
+ ],
+ "label": "first-order estimate: Kontou and Olum leave terms second order in the curvature unbounded",
+ "normal_neighborhood": {
+  "conjugate_distance_r0": 1.4181659131279738,
+  "riemann_boost_envelope_r0_m2": 4.907334482366297,
+  "riemann_static_max_r0_m2": 0.9999999966666663,
+  "sampling_extent_2T": 0.023264680660972203
+ },
+ "script": "scripts/cataldo_qi_compact.py",
+ "static_zero_mode": {
+  "integral_closed_form": "1 + 2*sqrt(3)*pi/9",
+  "mutant_no_lapse_slope": -0.5513288959283876,
+  "numerical_slope_optical": -0.4526526307505559,
+  "slope_optical": -0.45265263075051415,
+  "slope_proper": -0.6035368410006855
+ },
+ "tau0_lorentzian_r0_over_c": 0.004285714285714286
+}
