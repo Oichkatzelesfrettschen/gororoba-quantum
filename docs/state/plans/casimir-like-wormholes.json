@@ -224,6 +224,22 @@
             }
           ],
           "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
+        },
+        {
+          "result": "After the Advisor round: a complex s^2 candidate reads unresolved (stiffness 4 and 10), since a Chebyshev collocation of the same operator carries no eigenvalue within 0.18 of the stiffness-10 pair while returning the isotropic real mode; self-test and pull-request lane pass.",
+          "observed_at": "2026-12-04T03:21:42+00:00",
+          "revision": "cd4d953b7989a82bce7a29edf26a28378475f6c4",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_stability.py",
+              "sha256": "e166c43bffe58d41a9a4ab700c2101a14f5896043e604e111abf98cf6df70bd5"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_stability.py",
+              "sha256": "183430c66c52c802aa4e121ccdf60f76e0b47539538074c746998cc60443b72d"
+            }
+          ],
+          "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
         }
       ]
     },
@@ -292,6 +308,18 @@
             {
               "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
               "sha256": "764f75df81e87ce9983caf11916789eeca8896f2a0470cfc71d207827d146a19"
+            }
+          ],
+          "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
+        },
+        {
+          "result": "Revalidated after finding 3 of the note changed: the cited gororoba-math digest lines are unchanged and every relative link resolves.",
+          "observed_at": "2026-12-04T03:21:42+00:00",
+          "revision": "cd4d953b7989a82bce7a29edf26a28378475f6c4",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "d87dd0951cfb646c57e1dc73a54fc8f15af0d86ff314564e9d536ae30b254e60"
             }
           ],
           "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
