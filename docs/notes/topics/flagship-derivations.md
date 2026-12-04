@@ -2,7 +2,7 @@
 
 Each section states, for one result, why the signal exists, what could mimic it and what result rejects the
 explanation, with the evidence class of the headline statement (**exact**, **simulated**, **measured** or
-**proposed**) and the gates of `ci/gates.json` that replay it. The derivation itself stays in the linked record; a
+**proposed**) and the gates of `ci/gates.json` that run its programs. The derivation itself stays in the linked record; a
 gate entry names its section here through its `derivation` field
 ([ci/AGENTS.md](../../../ci/AGENTS.md#on-demand-gates)). A successful replay checks the stated scope and does not
 extend it.

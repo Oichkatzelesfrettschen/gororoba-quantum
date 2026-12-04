@@ -67,7 +67,7 @@ any precision separates A_5 from its mutations. The observables that separate th
   r = 1, so the readout must weight the squared moduli 1 and r^2;
 - the two rotation rates of exp(theta J_t), 1 on <1, e_1> and |t| on the fifteen ordinary planes, read as transfer
   probabilities sin^2(theta) and sin^2(t theta) against a delay ladder; the [spectral-clock record](../a5-spectral-clock/README.md)
-  derives the laws, the aliases and the compiled form that only replays t;
+  derives the laws and the aliases and finds that both of its compiled forms program t;
 - the non-pure witness x_q, whose nullity [q^2 = 1] + 15 [q^2 = t^2] is 16 at q^2 = t^2 = 1 and 1 at q^2 = 1 != t^2, so
   an encoding keeps the exceptional and ordinary blocks apart with their multiplicities 1 and 15;
 - the kernel orientation t e_0 + i e_3 at e_1 + i e_2, a one-qubit witness of |t| whose preparation must stay separate

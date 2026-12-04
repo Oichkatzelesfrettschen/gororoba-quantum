@@ -65,9 +65,9 @@ def test_reference_phase_follows_the_generator() -> None:
     expect(record.reference_phase(2)["ordinary_transfer"], "1")
 
 
-def test_group_commutator_marks_the_inputs_with_kernel_weight() -> None:
-    expect(record.group_commutator("e1+e9"), {"diagonal": True, "plus_one": []})
-    expect(record.group_commutator("e1+e10")["plus_one"], [j for j in range(32) if j & 4])
+def test_quarter_turn_echo_marks_the_inputs_with_kernel_weight() -> None:
+    expect(record.quarter_turn_echo("e1+e9"), {"diagonal": True, "equals_square_of_product": True, "plus_one": []})
+    expect(record.quarter_turn_echo("e1+e10")["plus_one"], [j for j in range(32) if j & 4])
 
 
 def test_twists_have_no_skew_generator() -> None:

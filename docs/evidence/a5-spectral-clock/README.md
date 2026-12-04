@@ -6,7 +6,7 @@ pair a property on the record's input with a mutated product, parameter or delay
 feed `validate` a tampered record. [predictions.md](predictions.md) holds K1 to K13, which entered git in a commit of
 their own (d8aa14174) before the producer. On the first complete run twelve predictions held in full and K6 held
 except for one clause of its control, which fails at t = 1
-([corrections after review](#corrections-and-additions-after-review)).
+([corrections](#corrections)).
 
 The record answers one question. The [identifiability record](../a5-scalar-mutation-identifiability/README.md)
 shows that the scalar mutations B_t share every real kernel of A_5 and that J_t = L^(t)_(e_1) has the spectrum
@@ -90,14 +90,13 @@ precision; the ordinary transfer separates them by 1/2.
 
 The two twists fail in different ways. The
 [successor design](../a5-scalar-mutation-identifiability/README.md#twist-discrimination-readout) already records that
-qind has an isotropic Gram form (Q^2 = I gives trace 32 at every unit) and passes every Gram-pair test. The clock adds that its
-left multiplication by e_1 is symmetric on P_5 with eigenvalues +-1: exp(theta J) is hyperbolic there, and no change
-of basis makes it a rotation. Skewness of L_(e_1) is a precondition of the clock that the Gram form does not test. The
-definite twist q1 also has trace 32 at e_1 (the red team computed 776/25 and 824/25 at other units, outside the
-record); its block on P_1 has eigenvalues +-i sqrt 7 / 5, so it becomes a rotation at rate sqrt 7 / 5 after e_2 is
-rescaled by sqrt 7 (argued from the block; the record holds the square -7/25). In the Euclidean encoding of the record
-neither i J is Hermitian, and a clock for such a product needs a rescaled basis (q1) or a dilation of a non-unitary
-evolution (qind), which the record does not design.
+qind has an isotropic Gram form (Q^2 = I gives trace 32 at every unit) and passes every Gram-pair test. The clock adds
+that its left multiplication by e_1 is symmetric on P_5 with eigenvalues +-1: exp(theta J) is hyperbolic there, and no
+change of basis makes it a rotation. Skewness of L_(e_1) is a precondition of the clock that the Gram form does not
+test. The definite twist q1 also has trace 32 at e_1; its block on P_1 has eigenvalues +-i sqrt 7 / 5, so it becomes a
+rotation at rate sqrt 7 / 5 after e_2 is rescaled by sqrt 7 (argued from the block; the record holds the square
+-7/25). In the Euclidean encoding of the record neither i J is Hermitian, and a clock for such a product needs a
+rescaled basis (q1) or a dilation of a non-unitary evolution (qind), which the record does not design.
 
 ## The two compiled forms and the rejection criterion
 
@@ -138,7 +137,7 @@ Limits of the second form, stated before any case:
 
        t_eff = t + (1 - t^2)(eps_L - eps_R) / (2 + (1 + t) eps_L + (1 - t) eps_R),
 
-   exactly (`review_gain_law`, 54 rational cases), t - (1 - t^2)(eps_R - eps_L)/2 to first order. The shift
+   exactly (`two_evolution_gain_law`, 54 rational cases), t - (1 - t^2)(eps_R - eps_L)/2 to first order. The shift
    vanishes at t = +-1, where one factor is absent. At t = 0 the ordinary plane, static in the ideal, rotates at
    (eps_L - eps_R)/(2 + eps_L + eps_R) of the reference rate, so the t = 0 arm is a null arm for a constant
    differential gain ([Hardware probes](../../notes/algebra_circuit_rules.md#hardware-probes)). It is no null
@@ -185,7 +184,8 @@ error budget are open.
   the e_1 clock is abandoned already: both compiled forms program t. It stands as a calibration-grade readout of a
   programmed encoded spectrum, and a case that uses it as one is abandoned if the t = 0 null arm shows a differential
   gain whose effect on t_eff exceeds the separation the case wants to resolve. A readout that no programmed angle
-  supplies has to come from an operand whose spectrum the product creates, the zero divisor above or the echo below.
+  supplies has to come from an operand whose spectrum the product creates, the zero divisor above; the
+  [echo](#echo-of-four-quarter-turns) reads the same operand inside A_5 at t = 1.
 - **Interpretation.** A device run that matched every law above would show that the device executes the programmed
   encoded evolution within a margin. It would not show that a physical system multiplies in A_5 or B_t, and it
   would establish no law of nature: H_t is chosen, not found.
@@ -208,29 +208,41 @@ error budget are open.
 | K12 | spectra of L^(t)_u at e_1 + e_10 and e_1 + e_9 | held at t = 1/2, 1, 2, -3 | `k12_generators` |
 | K13 | basis weights 16 + 16 at e_1 + e_10, coefficients 4/3 and 5/3 | held | `k13_basis_inputs` |
 
-## Corrections and additions after review
+## Echo of four quarter turns
 
-The review of 2026-12-03 ([record](../../archive/reviews/a5-spectral-clock/README.md)) changed four things, and
-predictions.md keeps its bytes.
+L_(e_1) and L_(e_10) of A_5 are skew with square -1, so exp((pi/2) L) = L and
+C = L_(e_1) L_(e_10) L_(e_1)^T L_(e_10)^T is an echo of four quarter turns with no programmed parameter. Since
+L^T = -L, C = (L_(e_1) L_(e_10))^2: +1 on a vector where the two operators commute and -1 where they anticommute.
+`quarter_turn_echo` finds C diagonal, +1 on the sixteen basis inputs that carry kernel weight (K13) and -1 on the
+other sixteen, against -1 on all 32 for the pair (e_1, e_9). The superposition (e_0 + e_4)/sqrt 2 changes its
+relative sign under the first echo and keeps it under the second, at unit contrast and without the theta^4
+suppression of the survival readout.
+
+The echo restates K12 and adds no independent fact: (L_(e_1) + L_(e_10))^2 = -2 + {L_(e_1), L_(e_10)}, which is -2
+where the two anticommute (rate sqrt 2) and -2 + 2 L_(e_1) L_(e_10), with eigenvalues 0 and -4, where they commute
+(the kernel and the rate 2). Three limits follow.
+
+- C equals -Z on the register qubit of the bit of value 4, exactly. A compiler that knows the product replaces the
+  four signed permutations by that one gate, and a circuit that hard-codes -Z replays a programmed sign. A case has
+  to show that the four operators run unmerged, and no mutation test against a sign-table mutant exists yet.
+- The echo is computed at t = 1 alone. For t != +-1 the ordinary planes of L^(t)_(e_1) have square -t^2, a quarter
+  turn is no longer the operator, and the identity fails. The echo separates the operand e_1 + e_10 from e_1 + e_9
+  inside A_5; it does not separate B_1 from B_2.
+- The reading is the commutation eigenvalue of [Hardware probes](../../notes/algebra_circuit_rules.md#hardware-probes)
+  in echo form.
+
+## Corrections
+
+predictions.md keeps its bytes; the [review record](../../archive/reviews/a5-spectral-clock/README.md) holds the
+findings behind each correction.
 
 - **K6 at t = 1.** K6 lists t = 1 among its values and requires a reversed right rate to change the product. At
   t = 1 the right evolution has zero duration, so the mutant equals the baseline (`mutated_right_differs` is false
-  there). The producer already compared against t != 1 on the first run; the prediction as written did not hold at
-  that value.
-- **The second compiled form.** The first text said its rates are not programmed. They are, by a linear change of
-  variables; the section above now rejects both forms as tests of the multiplication.
-- **Gain law.** The hand-derived first-order law became the exact identity `review_gain_law`, and the null-arm
-  claim was narrowed to a constant differential gain.
-- **Echo of four quarter turns (red-team conjecture, checked).** L_(e_1) and L_(e_10) are skew with square -1, so
-  exp((pi/2) L) = L and C = L_(e_1) L_(e_10) L_(e_1)^T L_(e_10)^T is an echo with no programmed parameter.
-  `review_group_commutator` finds C diagonal, +1 on the sixteen basis inputs that carry kernel weight (K13) and -1
-  on the other sixteen, against -1 on all 32 for the pair (e_1, e_9). The superposition (e_0 + e_4)/sqrt 2
-  therefore changes its relative sign under the first echo and keeps it under the second, at unit contrast and
-  without the theta^4 suppression of the survival readout. The sign of C on e_j says whether L_(e_1) and L_(e_10)
-  commute or anticommute on it, the eigenvalue reading of
-  [Hardware probes](../../notes/algebra_circuit_rules.md#hardware-probes) in echo form. Open before any case: the
-  mutation test against a sign-table mutant, and whether a compiler reduces the four signed permutations to one
-  Z gate on register qubit 2, which would replay a programmed sign.
+  there). The producer compared against t != 1 on the first run; the prediction as written fails at that value.
+- **The second compiled form.** The first text of the record said its rates are not programmed. They are, by a
+  linear change of variables, and both forms are rejected as tests of the multiplication.
+- **Gain law.** The first-order law is replaced by the exact identity `two_evolution_gain_law`, and the null-arm
+  claim is narrowed to a constant differential gain.
 
 Two lines of evidence are shared with the earlier records: the convention of `cd_core`, and statement 1 of the
 scalar-mutation record for K9, which this producer recomputes on four operands with its own code.

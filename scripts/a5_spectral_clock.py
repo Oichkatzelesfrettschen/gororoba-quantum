@@ -82,7 +82,7 @@ GAIN_JOBS: tuple[tuple[Fraction, Fraction, Fraction], ...] = tuple(
     for eps_l in (Fraction(0), Fraction(1, 10), Fraction(-1, 7))
     for eps_r in (Fraction(0), Fraction(1, 20), Fraction(1, 3))
 )
-"""The grid of the gain-law identity added after review: every t of RATE_TS with nine gain pairs."""
+"""The grid of the gain-law identity: every t of RATE_TS with nine pairs of relative gains."""
 
 
 def require(condition: bool, message: str) -> None:
@@ -349,7 +349,7 @@ def left_right_item(job: tuple[str, Fraction]) -> dict[str, Any]:
 
 
 def gain_law_holds(job: tuple[Fraction, Fraction, Fraction]) -> bool:
-    """Review addition: the phase ratio of the two evolutions under relative gains 1 + eps_l and 1 + eps_r.
+    """The phase ratio of the left and right evolutions under relative gains 1 + eps_l and 1 + eps_r.
 
     The reference and ordinary rates are (1 + t)(1 + eps_l)/2 +- (1 - t)(1 + eps_r)/2, and their ratio differs from t
     by (1 - t^2)(eps_l - eps_r) / (2 + (1 + t) eps_l + (1 - t) eps_r).
@@ -367,16 +367,22 @@ def phase_ratio(job: tuple[Fraction, Fraction, Fraction]) -> Fraction:
     return ordinary / reference
 
 
-def group_commutator(name: str) -> dict[str, Any]:
-    """Review addition: C = L_a L_b L_a^T L_b^T for a = e_1 and the second unit b of the operand named.
+def quarter_turn_echo(name: str) -> dict[str, Any]:
+    """C = L_a L_b L_a^T L_b^T in A_5 (t = 1) for a = e_1 and the second unit b of the operand named.
 
-    L_a and L_b are skew with square -1, so exp((pi/2) L) = L and C is the echo of four quarter turns.
+    L_a and L_b are skew with square -1, so exp((pi/2) L) = L, C is the echo of four quarter turns and
+    C = (L_a L_b)^2: +1 on a vector where the two commute and -1 where they anticommute.
     """
     second = max(GENERATORS[name])
     l_a, l_b = left("a5", Fraction(1), unit(1)), left("a5", Fraction(1), unit(second))
-    echo = times(times(l_a, l_b), times(transpose(l_a), transpose(l_b)))
+    product = times(l_a, l_b)
+    echo = times(product, times(transpose(l_a), transpose(l_b)))
     diagonal = all(not echo[r][c] for r in range(DIMENSION) for c in range(DIMENSION) if r != c)
-    return {"diagonal": diagonal, "plus_one": [j for j in range(DIMENSION) if echo[j][j] == 1]}
+    return {
+        "diagonal": diagonal,
+        "equals_square_of_product": echo == times(product, product),
+        "plus_one": [j for j in range(DIMENSION) if echo[j][j] == 1],
+    }
 
 
 def left_right_structure() -> dict[str, Any]:
@@ -539,12 +545,12 @@ def build_result() -> dict[str, Any]:
             f"{name} {label(t)}": row for (name, t, _), row in zip(generator_jobs, generators, strict=True)
         },
         "k13_basis_inputs": {name: basis_weights(name) for name in GENERATORS},
-        "review_gain_law": {
+        "two_evolution_gain_law": {
             "cases": len(GAIN_JOBS),
             "holds": all(gain_law_holds(job) for job in GAIN_JOBS),
             "null_arm_ratio_at_t0": label(phase_ratio((Fraction(0), Fraction(1, 10), Fraction(1, 20)))),
         },
-        "review_group_commutator": {name: group_commutator(name) for name in GENERATORS},
+        "quarter_turn_echo": {name: quarter_turn_echo(name) for name in GENERATORS},
     }
 
 
@@ -645,15 +651,19 @@ def validate(result: dict[str, Any]) -> None:
     require(weights["e1+e10"]["theta4_coefficient"] == {"0,1,0": "4/3", "1/2,0,1/2": "5/3"}, "K13: 4/3 against 5/3")
     require(weights["e1+e9"]["weight_classes"] == {"0,1,0": list(range(DIMENSION))}, "K13: one class at e1+e9")
     require(weights["e1+e9"]["theta4_coefficient"] == {"0,1,0": "4/3"}, "K13: 4/3 at e1+e9")
-    gain = result["review_gain_law"]
-    require(gain["cases"] == len(GAIN_JOBS) and gain["holds"], "review: the exact gain law on the grid")
-    require(gain["null_arm_ratio_at_t0"] == "1/43", "review: (eps_l - eps_r)/(2 + eps_l + eps_r) at 1/10, 1/20")
-    echo = result["review_group_commutator"]
-    require(set(echo) == set(GENERATORS) and all(row["diagonal"] for row in echo.values()), "review: diagonal echo")
-    require(echo["e1+e9"]["plus_one"] == [], "review: the echo of e_1 and e_9 is -1")
+    gain = result["two_evolution_gain_law"]
+    require(gain["cases"] == len(GAIN_JOBS) and gain["holds"], "gain law: the exact identity on the grid")
+    require(gain["null_arm_ratio_at_t0"] == "1/43", "gain law: (eps_l - eps_r)/(2 + eps_l + eps_r) at 1/10, 1/20")
+    echo = result["quarter_turn_echo"]
+    require(
+        set(echo) == set(GENERATORS)
+        and all(row["diagonal"] and row["equals_square_of_product"] for row in echo.values()),
+        "echo: diagonal and equal to (L_a L_b)^2",
+    )
+    require(echo["e1+e9"]["plus_one"] == [], "echo: -1 throughout at e_1 and e_9")
     require(
         echo["e1+e10"]["plus_one"] == active["1/2,0,1/2"],
-        "review: the echo of e_1 and e_10 is +1 on the inputs with kernel weight and -1 on the others",
+        "echo: at e_1 and e_10, +1 on the inputs with kernel weight and -1 on the others",
     )
 
 
@@ -714,7 +724,7 @@ def self_test() -> None:
         gain_law_holds((two, Fraction(1, 10), Fraction(1, 20))),
         phase_ratio((two, Fraction(1, 10), Fraction(1, 20))) != two
         and phase_ratio((two, Fraction(1, 10), Fraction(1, 10))) == two,
-        "review gain law: a differential gain moves the ratio and a common gain does not",
+        "gain law: a differential gain moves the ratio and a common gain does not",
     )
     result = build_result()
     validate(result)

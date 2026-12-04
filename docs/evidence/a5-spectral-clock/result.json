@@ -1336,14 +1336,10 @@
   1,
   -1
  ],
- "review_gain_law": {
-  "cases": 54,
-  "holds": true,
-  "null_arm_ratio_at_t0": "1/43"
- },
- "review_group_commutator": {
+ "quarter_turn_echo": {
   "e1+e10": {
    "diagonal": true,
+   "equals_square_of_product": true,
    "plus_one": [
     4,
     5,
@@ -1365,8 +1361,14 @@
   },
   "e1+e9": {
    "diagonal": true,
+   "equals_square_of_product": true,
    "plus_one": []
   }
  },
- "schema": "a5-spectral-clock-v1"
+ "schema": "a5-spectral-clock-v1",
+ "two_evolution_gain_law": {
+  "cases": 54,
+  "holds": true,
+  "null_arm_ratio_at_t0": "1/43"
+ }
 }
