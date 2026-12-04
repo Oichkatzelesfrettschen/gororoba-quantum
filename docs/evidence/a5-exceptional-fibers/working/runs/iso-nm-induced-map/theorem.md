@@ -38,10 +38,12 @@ outcomes are in [predictions.md](predictions.md); both were written before the c
 
 Assume (G0): J0 is the ideal of Y meet S_W at z_0 (proved as A5-744). Then:
 
-1. There is an isomorphism of analytic germs psi: (S_W, 0) -> (S_H, 0) that carries the Iso germ of the header slice
-   onto V(J0) and I_H onto I_W.
-2. The isomorphisms of Rees algebras R(I_H) -> R(I_W) and of fiber cones F(I_H) -> F(I_W) that psi induces send the
-   degree-one class of h_j to sum_k Lm[k, j] [PF_(sel k)] for j = 1..17.
+1. There is an isomorphism of analytic germs psi: (S_W, 0) -> (S_H, 0) that carries V(J0), the Iso germ of the weight
+   slice, onto the Iso germ of the header slice, and whose pullback psi^* carries I_H onto I_W.
+2. psi^* induces an isomorphism of the Rees algebras of the analytic ideals I_H O_H^an and I_W O_W^an, and through
+   L6 an isomorphism of the algebraic fiber cones F(I_H) -> F(I_W). The fiber-cone isomorphism sends the degree-one
+   class of h_j to sum_k Lm[k, j] [PF_(sel k)] for j = 1..17. No map of the algebraic Rees algebras is claimed: psi
+   is analytic.
 3. Lm is invertible, and it is the only matrix with the property of item 2.
 4. Lm = c SC^T M, where:
    - c = Pf(B_H)(0) / Pf(B)(0)^3;
@@ -55,17 +57,26 @@ bases.
 
 ### U, the universal lemma (algebra; status: a paper proof below, not machine-checked; target of the Lean module)
 
-Let R be a commutative local ring with maximal ideal m, and let T be a 15 x 15 skew matrix over R in 6 + 9 block form.
-Assume Pf(B) is a unit and S = D + X^T B^-1 X lies in m. Let E = [[I, B^-1 X], [0, I]], so T = E^T (B (+) S) E.
+Let R be a commutative local ring with maximal ideal m and residue field kappa = R / m, and write a^- for the residue
+of a. Let T be a 15 x 15 skew matrix over R in 6 + 9 block form. Assume Pf(B) is a unit and every entry of
+S = D + X^T B^-1 X lies in m. Let E = [[I, B^-1 X], [0, I]], so T = E^T (B (+) S) E. I_S / m I_S is a vector space
+over kappa. On a slice, R contains its residue field and a^- = a(0), the notation of the theorem.
 
 - (U1) Pf(T[B u q]) = Pf(B) pf4(S, q) for every quadruple q, because the restriction of E to B u q is unipotent. Every
   10-Pfaffian of T lies in the ideal I_S = (pf4(S, q))_q.
 - (U2) For every 15 x 15 matrix P over R and every 10-subset K,
-  Pf((P^T T P)[K]) = Pf(B)(0) sum_q det((E(0) P(0))[B u q, K]) pf4(S, q) mod m I_S.
-  The proof applies the Cauchy-Binet formula for Pfaffians twice, to E and to P. A Pfaffian of (B (+) S) on a set
-  L other than some B u q contains a Pfaffian of S of order 6 or 8, and that Pfaffian lies in m I_S because the
-  entries of S lie in m.
-- (U3) The map that a congruence P induces on I_S / m I_S therefore depends only on P(0) and E(0).
+  Pf((P^T T P)[K]) - Pf(B) sum_q det((E P)[B u q, K]) pf4(S, q) lies in m I_S,
+  and so, in I_S / m I_S,
+  [Pf((P^T T P)[K])] = Pf(B)^- sum_q det((E^- P^-)[B u q, K]) [pf4(S, q)].
+  The proof applies the Cauchy-Binet formula for Pfaffians to the product E P:
+  Pf((P^T T P)[K]) = sum_L det((E P)[L, K]) Pf((B (+) S)[L]) over the 10-subsets L. The Pfaffian of (B (+) S) on L
+  is the product of a Pfaffian of B and a Pfaffian of S. For L = B u q it is Pf(B) pf4(S, q). For every other L it
+  is zero or contains a Pfaffian of S of order 6 or 8, which lies in m I_S: its expansion along a row is a sum of
+  entries of S times Pfaffians of order 4 or 6. The second form follows because a coefficient in R acts on
+  I_S / m I_S through its residue.
+- (U3) The coefficients of U2 depend on P and E through their residues only. U3 is a formula for classes. It claims
+  no well-defined map of I_S / m I_S attached to P: the classes [pf4(S, q)] can satisfy relations, and parts L and I
+  use U2 as an expansion.
 
 ### L, the local product (status: deduction, with exact inputs)
 
@@ -75,10 +86,17 @@ Assume Pf(B) is a unit and S = D + X^T B^-1 X lies in m. Let E = [[I, B^-1 X], [
   spans C^15. The same holds with the nine directions of S_H.
 - (L3) Chart comparison. By the inverse function theorem, (xi, t) -> exp(xi) z_H(t) is a local biholomorphism at
   (0, 0), where xi runs over a complement of the stabilizer algebra. Hence z(s) = g(s) z_H(psi(s)) with g(0) = 1
-  and psi(0) = 0. Both slices are complementary to the orbit, so psi is an isomorphism of germs. Y is G-invariant, so
-  psi carries the Iso germ of S_W onto that of S_H.
-- (L4) Generators. C(z(s)) = R(s)^-T C(z_H(psi(s))) R(s)^-1 with R(s) = rho(g(s)) and R(0) = I. By U, psi^* I_H =
-  I_W. Apply U2 in the frame FH with P(0) = I to get [h_j(psi(s))] = [H_j(s)] in I_W / m I_W.
+  and psi(0) = 0. Both slices are complementary to the orbit, so psi is an isomorphism of germs. Y is G-invariant as a
+  set and reduced (A5-744, part P), so its ideal is G-invariant, and psi carries the Iso germ of S_W onto that of
+  S_H as germs with their ideals.
+- (L4) Generators. C(z(s)) = R(s)^-T C(z_H(psi(s))) R(s)^-1 with R(s) = rho(g(s)) and R(0) = I. The ideal of
+  10-Pfaffians is invariant under congruence by an invertible matrix (the Cauchy-Binet formula for Pfaffians in
+  both directions), so psi^* I_H = I_W as ideals of O_W^an. Apply U2 in the frame FH over O_W^an, with P^- = I, to get
+  [h_j(psi(s))] = [H_j(s)] in
+  I_W O_W^an / m I_W O_W^an; L6 carries the class to the algebraic ring. The h_j generate I_H: by part I the classes
+  [H_j] are a basis of I_W / m I_W (the 17 selected classes span by SC, are independent by A5-733, and Lm is
+  invertible), so the psi^* h_j generate I_W O_W^an by Nakayama's lemma, and the h_j generate I_H O_H^an and, by
+  faithful flatness, I_H.
 - (L5) Rees algebras. An isomorphism of analytic germs with psi^* I_H = I_W induces graded isomorphisms of the Rees
   algebras and fiber cones of I_H O_H^an and I_W O_W^an. The degree-one map determines the fiber-cone map.
 - (L6) From the analytic chart to the algebraic fiber cone. psi is analytic, and the certificates of part I live in
@@ -86,8 +104,11 @@ Assume Pf(B) is a unit and S = D + X^T B^-1 X lies in m. Let E = [[I, B^-1 X], [
   and a flat local extension A -> A' with m A' the maximal ideal of A' and the same residue field,
   I^n A' / m I^n A' = (I^n / m I^n) (x)_A A' = (I^n / m I^n) (x)_k (A' / m A') = I^n / m I^n,
   where flatness gives I^n (x)_A A' = I^n A'. So F(I) -> F(I A') is an isomorphism of graded k-algebras that sends
-  the class of each element of I to the class of the same element. This applies to A' = O^an (flat over O with the
-  same completion) and to A' = O^, on both slices. The map of the theorem is the composite
+  the class of each element of I to the class of the same element. This applies to A' = O^ and to A' = O^an, on both
+  slices. The
+  completion of a Noetherian local ring is faithfully flat over it. O^an is Noetherian (Rueckert's basis theorem)
+  and has the same completion O^ as O; since O -> O^ is flat and O^an -> O^ is faithfully flat, O -> O^an is flat. The
+  map of the theorem is the composite
   F(I_H) = F(I_H O_H^an) -> F(I_W O_W^an) = F(I_W), with the middle arrow induced by psi^*. It sends [h_j] to
   [h_j o psi], which equals [H_j] in I_W O_W^an / m I_W O_W^an by L4 (U holds in every commutative local ring, the
   analytic one included). H_j is a polynomial, so [H_j] is a class of the algebraic I_W / m I_W, where part I

@@ -27,7 +27,7 @@ under Deviation. Every other prediction held as written.
 | A6b | the 17 header quadruples against `chosen_coordinate_indices_one_based` of Iso->N- | equal, in order |
 | A6c | the 126 4-Pfaffians of N_H on the header slice, from the retained FH, against the header producer's Schur coordinates | 0 of 126 differ; the producer's coordinates hash to the retained `schur_coordinate_sha256` |
 | A7 | weight slice: the C block against build_slice("N-"), tangent and joint rank; header slice: the A5-415 row | 105 entries, 0 differ, tangent 6, joint 15; header tangent 6, joint 15 |
-| A8 | C(xi e_k) + xi^T C_k + C_k xi = 0 for the 14 G_2 derivations and the scaling | 0 of 225 fail; the sign-flipped lifts fail 112 of 210 |
+| A8 | C(xi e_k) + R^T C_k + C_k R = 0, with R = xi for the 14 G_2 derivations and R = -1/2 for the scaling | 0 of 225 fail; the sign-flipped lifts fail 112 of 210 |
 
 The header slice moves the first nine split coordinates (slice columns 0 to 8).
 
@@ -42,7 +42,7 @@ The header slice moves the first nine split coordinates (slice columns 0 to 8).
 | K5 | SC[47, 5] negated | 2 |
 | K6 | E_0 replaced by the identity | vacuous: X(0) = 0, so E_0 = I already (A1x) |
 
-`--self-test` rejects 22 mutated records, in normal and -O modes. Those mutants alter recorded fields and test the
+`--self-test` rejects 24 mutated records, in normal and -O modes. Those mutants alter recorded fields and test the
 verdict function; the mathematical controls are K1 to K5 inside `--check`.
 
 ## Deviation

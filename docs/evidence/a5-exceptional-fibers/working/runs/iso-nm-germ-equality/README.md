@@ -16,20 +16,29 @@ In split coordinates z' = (u', mu', v') let I = (mu', eta(u', u'), eta(v', v'), 
 V(I) = Y.
 
 - **Dimension.** On mu' = 0, u' runs over the null cone of eta in C^7 (dimension 6). For u' != 0, v' runs over the
-  null vectors of the hyperplane u'^perp, where eta has rank 5 and radical C u': a quadric cone of dimension 5. The
+  null vectors of the hyperplane u'^perp, where eta has rank 5 and radical C u'
+  (eta is nondegenerate on C^7, so the radical of u'^perp is its perpendicular, C u'): a quadric cone of
+  dimension 5. The
   part u' = 0 has dimension 6. So V(I) has dimension 11 = 15 - 4, and I is a complete intersection.
-- **Irreducible.** The null cone minus 0 is irreducible, and each fiber over it is a quadric cone of rank 5, which is
-  irreducible. So the part u' != 0 is irreducible of dimension 11. A complete intersection is equidimensional, so
-  the part u' = 0, of dimension 6, holds no component.
+- **Irreducible.** I is built from eta and mu', so SO(7, C), acting on u' and v' together, preserves it. SO(7, C)
+  is connected and, by Witt's theorem, transitive on the nonzero null vectors of eta. The fiber of V(I) over one
+  such vector is the quadric cone above, irreducible because its form has rank 5. The part u' != 0 of V(I) is the
+  image of SO(7, C) x fiber under the action map, so it is irreducible, of dimension 6 + 5 = 11. Irreducible fibers
+  over an irreducible base would not give this without the group. Every component of V(I) has dimension at least
+  15 - 4 = 11 (Krull's height theorem), so the part u' = 0, of dimension 6, holds no component.
 - **Reduced.** The Jacobian of the four generators has rank 4 at the Iso representative of the strata record (P1
-  below), so C[z'] / I is reduced at a point of its only component. A complete intersection is Cohen-Macaulay and
-  has no embedded component, so it is reduced. Hence I is prime.
+  below), so C[z'] / I is regular at that point. The singular locus is closed and omits a point of the single
+  component, so it omits its generic point: the ring is regular in codimension 0 (R_0). A complete intersection
+  is Cohen-Macaulay, so it has no embedded component (S_1). R_0 and S_1 give a reduced ring, and a reduced ring
+  with one minimal prime is a domain. Hence I is prime.
 - **The orbit.** The Iso representative lies on V(I) (checked in P1), V(I) is invariant under the group of A5-366,
   and the Iso orbit has dimension 11 (A5-366, proved). An irreducible closed set of dimension 11 inside the
   irreducible V(I) of dimension 11 equals it, so Y = V(I) and I(Y) = I.
 
-A5-366 reaches the same ideal through normality (the Jacobian drops rank only on the closure of VB). The argument
-above needs the rank at one point only.
+A5-366 (proved) reaches the same conclusion independently, through normality: the Jacobian drops rank only on the
+closure of VB, of codimension 4 in V(I), so Serre's criterion makes the cone normal, hence a domain. Either route
+carries part P. The route above uses the rank at one point, the transitivity of SO(7, C) on nonzero null vectors
+and Krull's height theorem.
 
 ### R, the restriction (exact)
 
