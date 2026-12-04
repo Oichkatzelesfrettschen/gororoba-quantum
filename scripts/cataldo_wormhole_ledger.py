@@ -516,30 +516,39 @@ def _free_fall_density_w3(r: float) -> float:
     return g2 * (krho + (1.0 - 1.0 / g2) * kpr)
 
 
+def _uniform_density(r: float) -> float:
+    """Control density for the window average: a constant profile averages to itself."""
+    return -1.0
+
+
+def _dtau_ds_w3(s: float) -> float:
+    # dr/dtau = sqrt((1 - b/r)(gamma^2 - 1)) with 1 - b/r = s^2 (3r + 1)/(3 r^2) and gamma^2 - 1 = (6r + 1)/(9 r^2)
+    r = 1.0 + s * s
+    return 6.0 * math.sqrt(3.0) * r * r / math.sqrt((3.0 * r + 1.0) * (6.0 * r + 1.0))
+
+
+def _window_interval(item: tuple[float, float, float, Any]) -> float:
+    """One interval of the Lorentzian window average; the intervals are independent."""
+    lo, hi, ctau0_over_r0, density = item
+
+    def integrand(s: float) -> float:
+        tau = integrate.quad(_dtau_ds_w3, 0.0, s, epsabs=0.0, epsrel=1e-11, limit=400)[0]
+        weight = (ctau0_over_r0 / math.pi) / (tau * tau + ctau0_over_r0**2)
+        return float(2.0 * weight * (density(1.0 + s * s) / density(1.0) - 1.0) * _dtau_ds_w3(s))
+
+    return float(integrate.quad(integrand, lo, hi, epsabs=0.0, epsrel=1e-9, limit=400)[0])
+
+
 def free_fall_window_average(ctau0_over_r0: float, density: Any = _free_fall_density_w3) -> float:
     """Lorentzian-weighted mean of density along the free-fall geodesic, over its throat value, minus 1.
 
     The path is parametrized by s with r = r0 (1 + s^2), which removes the turning-point singularity of dr/dtau at
-    the throat; the geometry is mirror-symmetric, so the two sides contribute equally.
+    the throat; the geometry is mirror-symmetric, so the two sides contribute equally. density is a module-level
+    function, since the intervals map over the process pool and the sum keeps their order.
     """
-
-    def dtau_ds(s: float) -> float:
-        # dr/dtau = sqrt((1 - b/r)(gamma^2 - 1)) with 1 - b/r = s^2 (3r + 1)/(3 r^2) and gamma^2 - 1 = (6r + 1)/(9 r^2)
-        r = 1.0 + s * s
-        return 6.0 * math.sqrt(3.0) * r * r / math.sqrt((3.0 * r + 1.0) * (6.0 * r + 1.0))
-
-    def integrand(s: float) -> float:
-        tau = integrate.quad(dtau_ds, 0.0, s, epsabs=0.0, epsrel=1e-11, limit=400)[0]
-        weight = (ctau0_over_r0 / math.pi) / (tau * tau + ctau0_over_r0**2)
-        return 2.0 * weight * (density(1.0 + s * s) / density(1.0) - 1.0) * dtau_ds(s)
-
     edges = (0.0, 0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 100.0, 1e3, 1e4)
-    return float(
-        sum(
-            integrate.quad(integrand, lo, hi, epsabs=0.0, epsrel=1e-9, limit=400)[0]
-            for lo, hi in zip(edges[:-1], edges[1:], strict=True)
-        )
-    )
+    items = [(lo, hi, ctau0_over_r0, density) for lo, hi in zip(edges[:-1], edges[1:], strict=True)]
+    return float(sum(ordered_map(_window_interval, items, min_items=2)))
 
 
 def qi_curved_background(f: Fraction = Fraction(1, 100)) -> dict[str, Any]:
@@ -561,7 +570,7 @@ def qi_curved_background(f: Fraction = Fraction(1, 100)) -> dict[str, Any]:
     worst = max(abs(bracket), abs(cur["gtt_term"] - cur["ricci_scalar"] / 6))
     ctau_ff = ctau_static * Fraction(3, 4)
     shift = free_fall_window_average(float(ctau_ff))
-    retained = cwb.conditional_ford_roman_qi_w3()
+    retained = cwb.conditional_ford_roman_qi_w3(f_sampling=float(f))
     static_ratio = retained["static_throat_observer"]["abs_rho_over_abs_qi_bound"]
     ff_ratio = retained["radial_freefall_throat_observer"]["abs_rho_over_abs_qi_bound"]
     bound = float(worst) * float(ctau_static) ** 2 / 3.0

@@ -68,9 +68,18 @@ def test_qi_curved_background_corrections() -> None:
         raise AssertionError(f"sampled free-fall ratio moved: {qi}")
 
 
+def test_qi_curved_background_scales_baseline_with_sampling_fraction() -> None:
+    full = cwl.qi_curved_background()
+    half = cwl.qi_curved_background(Fraction(1, 200))
+    if not math.isclose(half["ctau0_over_r0_static"], full["ctau0_over_r0_static"] / 2.0, rel_tol=1e-12):
+        raise AssertionError(f"sampling time did not halve: {half}")
+    if not math.isclose(half["static_ratio_flat"], full["static_ratio_flat"] / 16.0, rel_tol=1e-9):
+        raise AssertionError(f"baseline ratio ignores the sampling fraction: {half['static_ratio_flat']}")
+
+
 def test_free_fall_window_average_mutants() -> None:
     t0 = 0.01 * (4.0 / 7.0) * 0.75
-    flat = cwl.free_fall_window_average(t0, density=lambda r: -1.0)
+    flat = cwl.free_fall_window_average(t0, density=cwl._uniform_density)
     if abs(flat) > 1e-12:
         raise AssertionError(f"a constant density must average to itself: {flat}")
     ratio = cwl.free_fall_window_average(2.0 * t0) / cwl.free_fall_window_average(t0)
