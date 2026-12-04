@@ -161,7 +161,8 @@ def ginvm(m: list[list[Gq]]) -> list[list[Gq]]:
     a = [list(row) + [OQ if c == r else ZQ for c in range(n)] for r, row in enumerate(m)]
     for col in range(n):
         pivot = next((r for r in range(col, n) if a[r][col] != ZQ), None)
-        _require(pivot is not None, "a singular matrix has no inverse")
+        if pivot is None:
+            raise SystemExit("a singular matrix has no inverse")
         a[col], a[pivot] = a[pivot], a[col]
         inverse = ginv(a[col][col])
         a[col] = [gmul(inverse, x) for x in a[col]]
@@ -340,8 +341,8 @@ def closed_form(fr: dict[str, Any]) -> dict[str, Any]:
     shift = gmm(ginvm(b0), x0)
     e0 = [[OQ if r == c else ZQ for c in range(15)] for r in range(15)]
     for r in range(6):
-        for c in range(9):
-            e0[r][6 + c] = shift[r][c]
+        for k in range(9):
+            e0[r][6 + k] = shift[r][k]
     q_matrix = gmm(f_inv, fr["FH"])
     m = minors(gmm(e0, q_matrix), headers)
     pf_b, pf_bh = fr["parts"]["F"]["pf0"], fr["parts"]["FH"]["pf0"]
