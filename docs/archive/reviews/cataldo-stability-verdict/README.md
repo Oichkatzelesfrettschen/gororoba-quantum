@@ -62,6 +62,13 @@ pair rested on one discretization (finding 1, second step); no check pinned the 
 stiffness 4 (`validate()` now requires it, a59da8186); and this section was missing. It also corrected a rate
 comparison in the note, which the rewrite of finding 3 removed.
 
+## Hosted review
+
+Codex reviewed head e92c238c6 and raised two findings on `scripts/cataldo_wormhole_ledger.py`, both **fixed in
+df8c18c06**: the ten independent quadrature intervals of the window average ran serially (they now map through
+`parallel.py` with the ordered sum kept), and `qi_curved_background` computed its baseline ratios at the
+default sampling fraction whatever fraction the call named.
+
 ## Claims the reviewers confirmed
 
 These results are the reviewers' own computations, recorded here as their evidence:
