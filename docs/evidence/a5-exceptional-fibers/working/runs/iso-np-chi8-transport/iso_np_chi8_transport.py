@@ -45,6 +45,10 @@ SOURCES = {
     "induced_plus": ISO_MAP / "induced-ip.json",
     "retained_signs": ISO_MAP / "transport.json",
     "slice_map": RUNS / "w8-np-chi8-transport" / "result.json",
+    "census": base.ATTACH / "incidence-census-result.json",
+    "rees_record": base.SOURCES["rees_record"],
+    "header_producer": base.SOURCES["header_producer"],
+    "weight_slice_producer": base.SOURCES["weight_slice_producer"],
 }
 SLICE = cc.NAMES[:9]
 UNITS = ("1", "-1", "i", "-i")
@@ -136,7 +140,9 @@ def chart_differ(minus: dict[str, Any], plus: dict[str, Any], signs: list[int], 
 
 def frame_signs(minus: dict[str, Any], plus: dict[str, Any], name: str, signs: list[int]) -> dict[str, Any]:
     """Q = F_im^-1 D F_ip: its off-diagonal support and, when diagonal with entries +-1, its signs."""
-    fm, fp = base.at0(cc.matrix(minus[name], 15)), base.at0(cc.matrix(plus[name], 15))
+    fm_poly, fp_poly = cc.matrix(minus[name], 15), cc.matrix(plus[name], 15)
+    _require(base.constant(fm_poly) and base.constant(fp_poly), f"the frame {name} is not constant")
+    fm, fp = base.at0(fm_poly), base.at0(fp_poly)
     dfp = [[base.gmul((Fraction(signs[r]), Fraction(0)), x) for x in row] for r, row in enumerate(fp)]
     q = base.gmm(base.ginvm(fm), dfp)
     off = sum(1 for r in range(15) for c in range(15) if r != c and q[r][c] != base.ZQ)
@@ -148,6 +154,36 @@ def frame_signs(minus: dict[str, Any], plus: dict[str, Any], name: str, signs: l
         "diagonal_units": unit,
         "signs": [1 if x == plus_one else -1 for x in diagonal] if unit else None,
     }
+
+
+def congruence(
+    minus: dict[str, Any],
+    plus: dict[str, Any],
+    forms_minus: dict[str, Any],
+    forms_plus: dict[str, Any],
+    signs: list[int],
+    subst: list[Any],
+) -> dict[str, int]:
+    """Entries with T_ip(P s) != Q T_im(s) Q (T = F^T C F) and with W_ip(P s) != Q_K W_im(s) Q_K."""
+    t = []
+    for data in (minus, plus):
+        f = cc.matrix(data["F"], 15)
+        t.append(cc.matmul(cc.matmul(cc.transpose(f), cc.matrix(data["C"], 15)), f))
+    t_differ = sum(
+        1
+        for a in range(15)
+        for b in range(15)
+        if not (compose(t[1][a][b], subst) - signed(t[0][a][b], signs[a] * signs[b])).is_zero()
+    )
+    w_differ = sum(
+        1
+        for a in range(9)
+        for b in range(9)
+        if not (
+            compose(forms_plus["W"][a][b], subst) - signed(forms_minus["W"][a][b], signs[6 + a] * signs[6 + b])
+        ).is_zero()
+    )
+    return {"t_entries": 225, "t_differ": t_differ, "w_entries": 81, "w_differ": w_differ}
 
 
 def identity_sign(left: Any, right: Any) -> int | None:
@@ -263,6 +299,29 @@ def flipped_column(data: dict[str, Any], column: int) -> dict[str, Any]:
     return out
 
 
+def plus_binding() -> dict[str, Any]:
+    """Part B at N+: the retained N+ script against the header producer, by the N- record's own check."""
+    saved = (cc.SCRIPT, base.INCIDENCE)
+    cc.SCRIPT, base.INCIDENCE = SOURCES["script_plus"], "Iso->N+"
+    try:
+        out: dict[str, Any] = base.header_binding(base.frames())
+    finally:
+        cc.SCRIPT, base.INCIDENCE = saved
+    return out
+
+
+def g2_commutation(d: list[int]) -> dict[str, int]:
+    """D against the G_2 derivations in the coordinates of C(z)."""
+    import sympy
+    import weight_slice_fiber_relations as ws
+
+    phase = ws._phase_matrix()
+    dm = sympy.diag(*d)
+    generators = [phase * ws._derivation_matrix(k) * phase.inv() for k in range(len(ws.independent.DERS))]
+    failures = sum(1 for xi in generators if not (dm * xi - xi * dm).applyfunc(sympy.expand).is_zero_matrix)
+    return {"derivations": len(generators), "commutator_failures": failures}
+
+
 def header_slice(d: list[int]) -> dict[str, Any]:
     """D carries the N- header slice onto the N+ header slice.
 
@@ -296,6 +355,7 @@ def header_slice(d: list[int]) -> dict[str, Any]:
         "basis_rank": int(rank),
         "fixed_coordinates": len(fixed),
         "basepoint_differ": sum(1 for k in fixed if d[k] * point_minus[k] != point_plus[k]),
+        "origin_differ": sum(1 for k in range(15) if d[k] * point_minus[k] != point_plus[k]),
         "identity_basepoint_differ": sum(1 for k in fixed if point_minus[k] != point_plus[k]),
     }
 
@@ -348,16 +408,19 @@ def build() -> dict[str, Any]:
     w_k4 = pfaffian_signs(forms_minus["W"], cc.schur_forms(plus_k4)["W"], quads, subst)
     _require(weight_k4["signs"] is not None and None not in w_k4, "the K4 frame change is not a sign matrix")
     w_k4_int = [int(x) for x in w_k4 if x is not None]
+    through = [1 in q for q in quads]
     weight.update(
         identities=len(quads),
         identity_signs=w_int,
         differ_from_frame=sum(1 for a, b in zip(w_int, from_q, strict=True) if a != b),
+        **congruence(minus, plus, forms_minus, forms_plus, weight["signs"], subst),
         k4={
             "off_diagonal_nonzero": weight_k4["off_diagonal_nonzero"],
             "changed_frame_signs": [
                 k for k, (a, b) in enumerate(zip(weight["signs"], weight_k4["signs"], strict=True)) if a != b
             ],
             "identity_signs_changed": sum(1 for a, b in zip(w_int, w_k4_int, strict=True) if a != b),
+            "changed_off_column": sum(1 for a, b, hit in zip(w_int, w_k4_int, through, strict=True) if (a != b) != hit),
             "differ_from_frame": sum(
                 1 for a, b in zip(w_k4_int, products(weight_k4["signs"], quads), strict=True) if a != b
             ),
@@ -388,6 +451,8 @@ def build() -> dict[str, Any]:
         "weight_frame": weight,
         "header_frame": header,
         "header_slice": header_slice(d),
+        "header_binding_plus": plus_binding(),
+        "g2": g2_commutation(d),
         "selections": {
             "header_quadruples_equal": list(minus["headers"]) == list(plus["headers"]),
             "selected_weight_equal": selected_minus == selected_plus,
@@ -403,6 +468,9 @@ def build() -> dict[str, Any]:
             "header_signs": u_int,
             "common_sign_with_retained": common_sign(w_selected, u_int, retained["rows"], retained["header_signs"]),
             "k4_differ": lift(k4_selected, u_int, lm_minus, lm_plus),
+            "k4_expected": sum(
+                1 for k, row in zip(selected_minus, lm_plus, strict=True) if through[k - 1] for x in row if x != base.ZQ
+            ),
             "k5_differ": lift(k5, u_int, lm_minus, lm_plus),
             "first_row_nonzero": sum(1 for x in lm_plus[0] if x != base.ZQ),
         },
@@ -426,6 +494,10 @@ def verdicts(record: dict[str, Any]) -> list[str]:
             and frame["differ_from_frame"] == 0
         ):
             failed.append(name)
+    if not (weight["t_entries"] == 225 and weight["t_differ"] == 0 and weight["w_entries"] == 81):
+        failed.append("N2")
+    elif weight["w_differ"] != 0:
+        failed.append("N2")
     equal = ("header_quadruples_equal", "selected_weight_equal", "selected_header_equal")
     if not all(selections[key] is True for key in equal):
         failed.append("N3-selections")
@@ -434,6 +506,7 @@ def verdicts(record: dict[str, Any]) -> list[str]:
         and germ_record["script_matched"] == germ_record["script_generators"] == 4
         and germ_record["direct"]["reconstructed"] == 4
         and germ_record["direct"]["det_nonzero_at_origin"] is True
+        and germ_record["direct"]["det_degree"] == 0
     ):
         failed.append("N4")
     if not (lift_record["entries"] == 289 and lift_record["differ"] == 0 and lift_record["nonzero"] > 0):
@@ -447,8 +520,20 @@ def verdicts(record: dict[str, Any]) -> list[str]:
         and slice_record["basis_rank"] == 15
         and slice_record["fixed_coordinates"] == 6
         and slice_record["basepoint_differ"] == 0
+        and slice_record["origin_differ"] == 0
     ):
         failed.append("H1")
+    binding = record["header_binding_plus"]
+    if not (
+        binding["frame_differ"] == 0
+        and binding["quadruples_equal"] is True
+        and binding["coordinates_count"] == 126
+        and binding["coordinates_differ"] == 0
+        and binding["producer_hash_matches"] is True
+    ):
+        failed.append("B")
+    if not (record["g2"]["derivations"] == 14 and record["g2"]["commutator_failures"] == 0):
+        failed.append("G2")
     k4 = weight["k4"]
     controls = (
         ("K1", chart["k1_identity_differ"] > 0),
@@ -458,9 +543,10 @@ def verdicts(record: dict[str, Any]) -> list[str]:
             "K4",
             k4["off_diagonal_nonzero"] == 0
             and k4["changed_frame_signs"] == [6]
-            and k4["identity_signs_changed"] > 0
+            and k4["identity_signs_changed"] == 56
+            and k4["changed_off_column"] == 0
             and k4["differ_from_frame"] == 0
-            and lift_record["k4_differ"] > 0,
+            and lift_record["k4_differ"] == lift_record["k4_expected"] > 0,
         ),
         ("K5", lift_record["k5_differ"] == lift_record["first_row_nonzero"] > 0),
         (
@@ -506,6 +592,21 @@ def self_test() -> list[str]:
         ("N4", ("germ", "direct", "reconstructed"), 3),
         ("N4", ("germ", "direct", "det_nonzero_at_origin"), False),
         ("K6", ("germ", "k6_direct", "reconstructed"), 4),
+        ("N2", ("weight_frame", "t_differ"), 1),
+        ("N2", ("weight_frame", "w_differ"), 1),
+        ("N3", ("header_frame", "diagonal_units"), False),
+        ("N3-selections", ("selections", "selected_header_equal"), False),
+        ("N4", ("germ", "direct", "det_degree"), 1),
+        ("H1", ("header_slice", "fixed_coordinates"), 5),
+        ("H1", ("header_slice", "origin_differ"), 1),
+        ("B", ("header_binding_plus", "frame_differ"), 1),
+        ("B", ("header_binding_plus", "quadruples_equal"), False),
+        ("B", ("header_binding_plus", "coordinates_differ"), 1),
+        ("B", ("header_binding_plus", "producer_hash_matches"), False),
+        ("G2", ("g2", "commutator_failures"), 1),
+        ("K4", ("weight_frame", "k4", "off_diagonal_nonzero"), 1),
+        ("K4", ("weight_frame", "k4", "changed_off_column"), 1),
+        ("K4", ("lift", "k4_expected"), 31),
         ("H1", ("header_slice", "columns_equal"), False),
         ("H1", ("header_slice", "basis_eigen_differ"), 1),
         ("H1", ("header_slice", "basis_rank"), 14),
@@ -522,10 +623,11 @@ def self_test() -> list[str]:
         node[path[-1]] = value
         if name not in verdicts(mutant):
             problems.append(f"{name} accepts {'.'.join(path)} = {value!r}")
-    signs = copy.deepcopy(record)
-    signs["weight_frame"]["identity_signs"][0] = 0
-    if "N2" not in verdicts(signs):
-        problems.append("N2 accepts a zero sign")
+    for name, key in (("N2", "weight_frame"), ("N3", "header_frame")):
+        signs = copy.deepcopy(record)
+        signs[key]["identity_signs"][0] = 0
+        if name not in verdicts(signs):
+            problems.append(f"{name} accepts a zero sign")
     return problems
 
 
