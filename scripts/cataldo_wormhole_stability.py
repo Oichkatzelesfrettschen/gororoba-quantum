@@ -39,6 +39,20 @@ spherical mode grows for h(x) = a x^n / r^n with 0 < a < 1 and n even from 2 to 
 separates the matter model from the metric. The same model enters the comoving reduction as a declared Lagrangian
 reading of their response, reported beside the control.
 
+Shooting replay (shooting_replay): the even reduced equation integrated in proper radial distance from the throat
+series outward and from a decaying (robin) or vanishing (dirichlet) outer condition inward, matched by a Wronskian;
+the y0 -> 0 limit of two throat starts removes the start bias. It recovers the isotropic omega = 3 mode of the
+finite-difference and collocation spectra and the stiffness 3.2 mode, and decides the stiffness 10 pair that the
+finite-difference grid finds and the collocation misses: s^2 = -1.657715 +- 0.176672 i, Re(s) = 0.06851 c/r0, an
+oscillatory growing mode of that declared response law. A winding count of the matching function finds one eigenvalue
+in the disk around it, the reconstructed mode satisfies the angular Einstein equation, and near the pair the
+collocation spectrum moves with its order (no converged eigenvalue there), so the miss is unresolved collocation.
+
+The weight of the self-adjoint (Sturm-Liouville) form of the reduced equation grows as y^-2 at the throat, where the
+even branch has X(0) != 0, so the naive weighted norm of that branch diverges; a variational bound over a response
+class needs a variable regular at the throat. A non-real eigenvalue also shows that the stiffness law is not
+self-adjoint in any inner product that normalizes its modes.
+
 Deterministic: zero random draws, zero network calls.
 """
 
@@ -54,7 +68,7 @@ from typing import Any
 
 import numpy as np
 import sympy as sp
-from scipy import linalg
+from scipy import integrate, linalg
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "gororoba_quantum") not in sys.path:
@@ -182,7 +196,12 @@ def generic_reduction() -> dict[str, Any]:
     require(_zero(rest - c0s * xx), "reduction left terms outside X, X', X''")
     d = c0s.coeff(S2)
     require(_zero(d + 2 * sp.exp(-2 * n0) / rr), f"time coefficient moved: {d}")
+    # The angular equation G^theta_theta = kappa Dp_t, unused by the reduction, checks a reconstructed mode.
+    theta = lin_mode(gmode[2, 2]).subs(sp.Derivative(nn, (Y_, 2)), sp.diff(n_prime, Y_))
+    theta = theta.subs(sp.Derivative(nn, Y_), n_prime).subs(mm, msol).doit() - kpt1
     return {
+        "theta_residual": theta,
+        "x_function": xx,
         "c2": c2,
         "c1": c1,
         "c0": sp.expand(c0s - d * S2),
@@ -192,7 +211,8 @@ def generic_reduction() -> dict[str, Any]:
     }
 
 
-def _background_lambdas(omega: Fraction, closure: str) -> tuple[list[Any], Any, Any]:
+def _background_substitution(omega: Fraction, closure: str) -> Any:
+    """The map from a generic reduced expression to a function of y for one omega and one closure."""
     red = generic_reduction()
     n0, m0, rr, kr0, kpr0, kpt0, alpha, beta, px, qx = red["symbols"]
     om = sp.Rational(omega.numerator, omega.denominator)
@@ -231,10 +251,20 @@ def _background_lambdas(omega: Fraction, closure: str) -> tuple[list[Any], Any, 
     else:
         raise RuntimeError(f"unknown closure {closure}")
 
-    def lam(e: sp.Expr) -> Any:
+    def sub(e: sp.Expr) -> sp.Expr:
         e = e.subs({kr0: krho, kpr0: om * krho, kpt0: kpt, alpha: a_r, beta: b, px: p_x, qx: q_x})
-        e = e.subs(rep).doit().subs(TH_, sp.pi / 3)
-        return sp.lambdify(Y_, e, "numpy")
+        return e.subs(rep).doit().subs(TH_, sp.pi / 3)
+
+    return sub
+
+
+def _background_lambdas(omega: Fraction, closure: str) -> tuple[list[Any], Any, Any]:
+    red = generic_reduction()
+    n0, m0 = red["symbols"][:2]
+    sub = _background_substitution(omega, closure)
+
+    def lam(e: sp.Expr) -> Any:
+        return sp.lambdify(Y_, sub(e), "numpy")
 
     speed = (red["c2"] / (-red["d"])) * sp.exp(2 * m0 - 2 * n0)
     return [lam(red[k]) for k in ("c2", "c1", "c0")], lam(-red["d"]), lam(speed)
@@ -317,6 +347,288 @@ def chebyshev_cross_check(item: tuple[str, str, int, float]) -> dict[str, Any]:
     fs, weight, _ = _background_lambdas(Fraction(omega_s), closure)
     vals = _spectrum_chebyshev(fs, weight, n, scale)
     return {"omega": omega_s, "closure": closure, "n": n, "scale": scale, "spectrum": vals}
+
+
+SHOOT_Y0: tuple[float, float] = (1e-5, 1e-6)
+SHOOT_L_OUT: tuple[float, float] = (200.0, 800.0)
+# A fast-decaying real mode loses digits to the inward growth past a few hundred decay lengths, so it shoots shorter.
+SHOOT_L_OUT_FAST: tuple[float, float] = (30.0, 60.0)
+SHOOT_STEP = 0.02
+SHOOT_MATCH = 10.0
+SHOOT_BCS: tuple[str, str] = ("robin", "dirichlet")
+SHOOT_TARGETS: tuple[tuple[str, complex], ...] = (
+    ("isotropic", complex(0.8684, 0.0)),
+    ("stiff:3.2", complex(0.0204, 0.0)),
+    ("stiff:10", complex(-1.6577, 0.1767)),
+)
+CONSTRAINT_Y: tuple[float, ...] = (0.1, 0.5, 1.0, 2.0, 4.0, 8.0)
+
+
+def _m0(y: Any) -> Any:
+    r = 1 + y * y
+    return np.log(2 * r / np.sqrt(r + 1 / 3))
+
+
+def _m0_y(y: Any) -> Any:
+    r = 1 + y * y
+    return 2 * y / r - y / (r + 1 / 3)
+
+
+class _Shooting:
+    """Even radial modes at omega = 3 by two-sided shooting in proper radial distance l, dl = e^{mu} dy.
+
+    The reduced equation c2 X'' + c1 X' + c0 X = s^2 w X has a regular singular point at the throat: c1 ~ -4/y, with
+    indicial exponents 0 and 3. The even solution starts from its series X = 1 + a2 y^2, a2 = (c0(0) - s^2 w(0))/4, at
+    y0; the truncated y^4 term seeds the odd y^3 solution with amplitude of order y0, so the root moves linearly in
+    y0, and two values of y0 bound that error. The inward solution starts at l_out from the decaying root of the
+    local characteristic equation (robin) or from X = 0 (dirichlet); the two meet at l = SHOOT_MATCH, and
+    W(s^2) = X_o X_i' - X_o' X_i vanishes at an eigenvalue. Fixed-step fourth-order Runge-Kutta, vectorized over s^2.
+    """
+
+    def __init__(self, closure: str, l_out: float, y0: float) -> None:
+        (f2, f1, f0), w, _ = _background_lambdas(Fraction(3), closure)
+        self.coeffs = (f2, f1, f0, w)
+        self.c0z, self.wz, self.y0 = float(f0(1e-7)), float(w(1e-7)), y0
+        l0 = float(integrate.solve_ivp(lambda t, u: [np.exp(_m0(t))], (0, y0), [0.0], rtol=1e-13, atol=1e-16).y[0, -1])
+        nodes = np.concatenate([np.geomspace(l0, 1.0, 800), np.arange(1.0, l_out + 0.5 * SHOOT_STEP, SHOOT_STEP)[1:]])
+        nodes[-1] = l_out
+        self.yl = integrate.solve_ivp(
+            lambda t, u: [np.exp(-_m0(u[0]))], (l0, l_out), [y0], rtol=1e-13, atol=1e-15, dense_output=True
+        )
+        self.nodes = nodes
+        self.at_nodes = self._table(nodes)
+        self.at_mids = self._table(0.5 * (nodes[1:] + nodes[:-1]))
+        self.i_match = int(np.argmin(np.abs(nodes - SHOOT_MATCH)))
+
+    def _table(self, ls: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        f2, f1, f0, w = self.coeffs
+        y = self.yl.sol(ls)[0]
+        c2, c1, c0, wt = (np.broadcast_to(np.asarray(f(y), dtype=float), y.shape) for f in (f2, f1, f0, w))
+        e = np.exp(_m0(y))
+        return wt / (c2 * e * e), c0 / (c2 * e * e), (c1 / c2 + _m0_y(y)) / e
+
+    def _run(self, s2: np.ndarray, i_from: int, i_to: int, x: Any, v: Any, keep: bool = False) -> Any:
+        (al, be, ga), (am, bm, gm) = self.at_nodes, self.at_mids
+        path = [(i_from, x, v)] if keep else []
+        step = 1 if i_to > i_from else -1
+        for i in range(i_from, i_to, step):
+            j, k = i + step, min(i, i + step)
+            h = self.nodes[j] - self.nodes[i]
+            a1, a2, a3 = s2 * al[i] - be[i], s2 * am[k] - bm[k], s2 * al[j] - be[j]
+            k1x, k1v = v, a1 * x - ga[i] * v
+            k2x = v + 0.5 * h * k1v
+            k2v = a2 * (x + 0.5 * h * k1x) - gm[k] * k2x
+            k3x = v + 0.5 * h * k2v
+            k3v = a2 * (x + 0.5 * h * k2x) - gm[k] * k3x
+            k4x = v + h * k3v
+            k4v = a3 * (x + h * k3x) - ga[j] * k4x
+            x = x + h / 6 * (k1x + 2 * k2x + 2 * k3x + k4x)
+            v = v + h / 6 * (k1v + 2 * k2v + 2 * k3v + k4v)
+            if keep:
+                path.append((j, x, v))
+        return path if keep else (x, v)
+
+    def _starts(self, s2: np.ndarray, bc: str) -> tuple[Any, Any, Any, Any]:
+        a2 = (self.c0z - s2 * self.wz) / 4.0
+        x0, v0 = 1 + a2 * self.y0**2, 2 * a2 * self.y0 * np.exp(-_m0(self.y0))
+        last = len(self.nodes) - 1
+        if bc == "dirichlet":
+            return x0, v0, np.zeros_like(s2), np.ones_like(s2)
+        al, be, ga = (t[last] for t in self.at_nodes)
+        disc = np.sqrt(ga * ga + 4 * (s2 * al - be) + 0j)
+        r1, r2 = (-ga - disc) / 2, (-ga + disc) / 2
+        return x0, v0, np.ones_like(s2), np.where(r1.real < r2.real, r1, r2)
+
+    def matching(self, s2: Any, bc: str) -> tuple[np.ndarray, np.ndarray]:
+        s2 = np.atleast_1d(np.asarray(s2, dtype=complex))
+        x0, v0, xe, ve = self._starts(s2, bc)
+        xo, vo = self._run(s2, 0, self.i_match, x0, v0)
+        xi, vi = self._run(s2, len(self.nodes) - 1, self.i_match, xe, ve)
+        w = xo * vi - vo * xi
+        return w, w / (np.abs(xo) * np.abs(vi) + np.abs(vo) * np.abs(xi))
+
+    def root(self, guess: complex, bc: str) -> tuple[complex, float]:
+        s, d = complex(guess), 1e-7
+        for _ in range(50):
+            w, _ = self.matching([s, s + d], bc)
+            step = w[0] * d / (w[1] - w[0])
+            s -= step
+            if abs(step) < 1e-13 * max(1.0, abs(s)):
+                break
+        return s, float(np.abs(self.matching(s, bc)[1][0]))
+
+    def mode(self, s2: complex, bc: str) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """The eigenfunction X(y) and dX/dy on the nodes, outward branch to the match, scaled inward branch beyond."""
+        s = np.array([s2])
+        x0, v0, xe, ve = self._starts(s, bc)
+        out = self._run(s, 0, self.i_match, x0, v0, keep=True)
+        inn = self._run(s, len(self.nodes) - 1, self.i_match, xe, ve, keep=True)
+        scale = out[-1][1][0] / inn[-1][1][0]
+        pts = {i: (x[0], v[0]) for i, x, v in out}
+        pts.update({i: (x[0] * scale, v[0] * scale) for i, x, v in inn if i > self.i_match})
+        idx = np.array(sorted(pts))
+        y = self.yl.sol(self.nodes[idx])[0]
+        x = np.array([pts[i][0] for i in idx])
+        xl = np.array([pts[i][1] for i in idx])
+        return y, x, xl * np.exp(_m0(y))
+
+
+def shooting_root(item: tuple[str, complex, str, float, float]) -> dict[str, Any]:
+    """One eigenvalue by Newton iteration on W(s^2) from a guess, for one outer condition, l_out and y0."""
+    closure, guess, bc, l_out, y0 = item
+    prob = _Shooting(closure, l_out, y0)
+    s2, res = prob.root(guess, bc)
+    return {
+        "closure": closure,
+        "bc": bc,
+        "l_out": l_out,
+        "y0": y0,
+        "s2": [s2.real, s2.imag],
+        "re_s": float(np.sqrt(s2).real),
+        "normalized_residual": res,
+    }
+
+
+def shooting_winding(item: tuple[str, complex, float, int, float]) -> dict[str, Any]:
+    """Winding number of W(s^2) around a circle in the upper half plane: the count of eigenvalues inside it."""
+    closure, center, radius, points, l_out = item
+    prob = _Shooting(closure, l_out, SHOOT_Y0[1])
+    w, wn = prob.matching(center + radius * np.exp(1j * np.linspace(0, 2 * np.pi, points + 1)), "robin")
+    phase = np.unwrap(np.angle(w))
+    return {
+        "closure": closure,
+        "center": [center.real, center.imag],
+        "radius": radius,
+        "points": points,
+        "winding": int(round(float((phase[-1] - phase[0]) / (2 * np.pi)))),
+        "max_phase_step": float(np.max(np.abs(np.diff(phase)))),
+        "min_normalized_w": float(np.min(np.abs(wn))),
+    }
+
+
+@functools.lru_cache(maxsize=4)
+def _theta_residual_lambda(closure: str) -> Any:
+    """G^theta_theta - kappa Dp_t of a mode, linear in X..X'''' with coefficients in y and s^2."""
+    red = generic_reduction()
+    expr = _background_substitution(Fraction(3), closure)(red["theta_residual"])
+    xs = sp.symbols("x0:5")
+    for k in range(4, 0, -1):
+        expr = expr.subs(sp.Derivative(red["x_function"], (Y_, k)), xs[k])
+    expr = expr.subs(red["x_function"], xs[0])
+    require(expr.free_symbols <= {Y_, S2, *xs}, f"unreduced terms in the angular equation: {expr.free_symbols}")
+    terms = sp.lambdify((Y_, S2, *xs), [sp.diff(expr, v) for v in xs], "numpy")
+    return terms
+
+
+def _derivatives(f: Any, y: float, h: float = 1e-3) -> tuple[float, float, float]:
+    """f, f' and f'' by eighth-order central differences of a smooth coefficient function."""
+    c1 = np.array([1 / 280, -4 / 105, 1 / 5, -4 / 5, 0, 4 / 5, -1 / 5, 4 / 105, -1 / 280])
+    c2 = np.array([-1 / 560, 8 / 315, -1 / 5, 8 / 5, -205 / 72, 8 / 5, -1 / 5, 8 / 315, -1 / 560])
+    v = np.array([float(f(y + k * h)) for k in range(-4, 5)])
+    return float(v[4]), float(c1 @ v / h), float(c2 @ v / h**2)
+
+
+def mode_constraints(closure: str, s2: complex, s2_eval: complex | None = None) -> dict[str, Any]:
+    """Reconstruct the mode and evaluate the angular Einstein equation, which the reduction leaves unused.
+
+    The residual of the angular equation vanishes for any local solution of the reduced equation (the contracted
+    Bianchi identity), so it checks the reduction and the reconstruction at the mode, not the eigenvalue. X'' to
+    X'''' follow from the reduced equation at s2_eval (default s2) while the angular equation keeps s2, so a wrong
+    s2_eval is the mutant. The metric perturbation d mu = (X' - nu' X)/r' and kappa D rho stay finite at the throat
+    because the even branch has X'(0) = 0.
+    """
+    s_eval = s2 if s2_eval is None else s2_eval
+    prob = _Shooting(closure, SHOOT_L_OUT[0], SHOOT_Y0[1])
+    y, x, xy = prob.mode(s2, "robin")
+    f2, f1, f0, w = prob.coeffs
+    terms = _theta_residual_lambda(closure)
+    worst = 0.0
+    for yv in CONSTRAINT_Y:
+        i = int(np.argmin(np.abs(y - yv)))
+        yi, x0, x1 = float(y[i]), x[i], xy[i]
+        (c2, c2p, c2pp), (c1, c1p, c1pp), (c0, c0p, c0pp), (wt, wp, wpp) = (
+            _derivatives(f, yi) for f in (f2, f1, f0, w)
+        )
+        g, gp, gpp = s_eval * wt - c0, s_eval * wp - c0p, s_eval * wpp - c0pp
+        x2 = (g * x0 - c1 * x1) / c2
+        x3 = (gp * x0 + g * x1 - c1p * x1 - c1 * x2 - c2p * x2) / c2
+        x4 = (gpp * x0 + 2 * gp * x1 + g * x2 - c1pp * x1 - 2 * c1p * x2 - c1 * x3 - c2pp * x2 - 2 * c2p * x3) / c2
+        parts = [complex(a) * b for a, b in zip(terms(yi, s2, 0, 0, 0, 0, 0), (x0, x1, x2, x3, x4), strict=True)]
+        worst = max(worst, abs(sum(parts)) / sum(abs(p) for p in parts))
+    peak = int(np.argmax(np.abs(x)))
+    far = int(np.argmin(np.abs(prob.nodes - 150.0)))
+    return {
+        "closure": closure,
+        "s2": [s2.real, s2.imag],
+        "angular_equation_max_relative_residual": worst,
+        "peak_y": float(y[peak]),
+        "peak_l": float(prob.nodes[min(peak, len(prob.nodes) - 1)]),
+        "abs_x_at_l150_over_peak": float(np.abs(x[min(far, len(x) - 1)]) / np.abs(x[peak])),
+    }
+
+
+SHOOT_WINDINGS: tuple[tuple[str, complex, float, int, float], ...] = (
+    ("stiff:10", complex(-2.0, 1.2), 1.15, 3000, 300.0),
+    ("stiff:10", complex(0.3, 0.6), 0.55, 2000, 300.0),
+    ("isotropic", complex(-2.0, 1.2), 1.15, 3000, 30.0),
+)
+
+
+def shooting_replay(fd_probe: list[dict[str, Any]], search: list[dict[str, Any]]) -> dict[str, Any]:
+    """Two-sided shooting of three targets over both outer conditions, two outer radii and two throat starts."""
+    items = [
+        (closure, guess, bc, l_out, y0)
+        for closure, guess in SHOOT_TARGETS
+        for bc in SHOOT_BCS
+        for l_out in (SHOOT_L_OUT_FAST if closure == "isotropic" else SHOOT_L_OUT)
+        for y0 in SHOOT_Y0
+    ]
+    roots = ordered_map(shooting_root, items, min_items=1)
+    windings = ordered_map(shooting_winding, list(SHOOT_WINDINGS), min_items=1)
+
+    def extrapolated(closure: str) -> complex:
+        # The root moves linearly in y0 (see _Shooting), so two starts give the y0 -> 0 value.
+        last = [complex(*r["s2"]) for r in roots if r["closure"] == closure and r["bc"] == "robin"][-2:]
+        ratio = SHOOT_Y0[0] / SHOOT_Y0[1]
+        return last[1] + (last[1] - last[0]) / (ratio - 1)
+
+    pair = [complex(*r["s2"]) for r in roots if r["closure"] == "stiff:10"]
+    limits = {c: extrapolated(c) for c, _ in SHOOT_TARGETS}
+    s10, s_iso = limits["stiff:10"], limits["isotropic"]
+    checks = ordered_map(
+        _constraint_item,
+        [("stiff:10", s10, s10), ("stiff:10", s10, s10 + 0.01), ("isotropic", s_iso, s_iso)],
+        min_items=1,
+    )
+    fd = next(r for r in fd_probe if r["closure"] == "stiff:10")
+    iso = next(r for r in search if (r["omega"], r["closure"]) == ("3", "isotropic"))
+    near = ordered_map(chebyshev_cross_check, [("3", "stiff:10", n, 16.0) for n in (401, 801, 1201)], min_items=1)
+    return {
+        "method": "two-sided shooting in proper radial distance l (RK4, step 0.02), matched at l = 10; Newton on "
+        "W(s^2); even series start at y0; outer robin (decaying local root) or dirichlet at l_out",
+        "roots": roots,
+        "windings": windings,
+        "constraints": {"mode": checks[0], "mutant_s2_plus_0.01": checks[1], "isotropic": checks[2]},
+        "stiff10_spread": float(max(abs(p - pair[0]) for p in pair)),
+        "stiff10_fd_candidate_distance": float(abs(s10 - complex(*fd["complex_candidate_s2"]))),
+        "stiff10_growth_time_over_r0": float(1.0 / np.sqrt(s10).real),
+        "y0_limit_s2": {c: [v.real, v.imag] for c, v in limits.items()},
+        "stiff10_re_s": float(np.sqrt(s10).real),
+        "isotropic_minus_fd": float(s_iso.real - iso["growing_s2"]),
+        "stiff32_minus_fd": float(
+            limits["stiff:3.2"].real - next(r for r in fd_probe if r["closure"] == "stiff:3.2")["growing_s2"]
+        ),
+        "chebyshev_near_pair_scale16": [
+            {"n": r["n"], "nearest_distance": float(np.min(np.abs(r["spectrum"] - s10)))} for r in near
+        ],
+        "reading": "the stiffness 10 pair is an eigenvalue of the reduced even-mode equation: an oscillatory growing "
+        "mode of the declared response law, not a statement about Casimir-like matter at large",
+    }
+
+
+def _constraint_item(item: tuple[str, complex, complex]) -> dict[str, Any]:
+    closure, s2, s_eval = item
+    return mode_constraints(closure, s2, s_eval)
 
 
 def _converged(a: np.ndarray, b: np.ndarray, tol: float = 2e-3) -> list[complex]:
@@ -539,7 +851,9 @@ def build_result() -> dict[str, Any]:
             "rows": probe,
         },
         "chebyshev_cross_check": _cross_check_summary(probe),
-        "claim_bound": "a bounded search over even modes on two grids and two map scales; no growing mode is no proof",
+        "shooting": shooting_replay(probe, search),
+        "claim_bound": "a bounded search over even modes on two grids and two map scales, plus a shooting replay of "
+        "three targets; no growing mode is no proof, and a growing mode belongs to its declared response law alone",
     }
 
 
@@ -576,6 +890,22 @@ def validate(result: dict[str, Any]) -> None:
     require(abs(stiff10["complex_candidate_re_s"] - 0.0685) < 1e-3, f"stiffness 10 candidate moved: {probe}")
     cross = result["chebyshev_cross_check"]
     require(abs(cross["isotropic_top_s2"] - rows[("3", "isotropic")]["growing_s2"]) < 1e-4, f"collocation: {cross}")
+    shoot = result["shooting"]
+    require(shoot["stiff10_spread"] < 1e-5, f"stiffness 10 root moved with l_out, outer condition or y0: {shoot}")
+    require(shoot["stiff10_fd_candidate_distance"] < 1e-4, f"shooting and finite differences disagree: {shoot}")
+    require(abs(shoot["stiff10_re_s"] - 0.068512) < 1e-5, f"stiffness 10 growth rate moved: {shoot}")
+    require(abs(shoot["isotropic_minus_fd"]) < 1e-5, f"shooting lost the isotropic control: {shoot}")
+    require(abs(shoot["stiff32_minus_fd"]) < 1e-3, f"shooting lost the near-threshold control: {shoot}")
+    require(all(r["normalized_residual"] < 1e-3 for r in shoot["roots"]), f"unconverged shooting root: {shoot}")
+    wind = [w["winding"] for w in shoot["windings"]]
+    require(wind == [1, 0, 0], f"eigenvalue count in the upper half plane moved: {shoot['windings']}")
+    cons = shoot["constraints"]
+    require(cons["mode"]["angular_equation_max_relative_residual"] < 1e-8, f"angular equation fails: {cons}")
+    require(cons["isotropic"]["angular_equation_max_relative_residual"] < 1e-8, f"angular equation fails: {cons}")
+    require(
+        cons["mutant_s2_plus_0.01"]["angular_equation_max_relative_residual"] > 1e-4,
+        f"constraint mutant passed: {cons}",
+    )
     require(cross["stiff10_nearest_distance"] > 0.1, f"collocation now carries the stiffness 10 candidate: {cross}")
     require(probe["beta:100"].get("growing_s2", 0.0) > 9 / 16, f"tangential response removed the mode: {probe}")
     require(0.0 < probe["stiff:3.2"].get("growing_s2", 0.0) < 0.05, f"mode lost below the stiffness threshold: {probe}")
