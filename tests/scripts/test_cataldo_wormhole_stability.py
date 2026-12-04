@@ -109,10 +109,22 @@ def test_bronnikov_unconverged_growth_reads_unresolved(monkeypatch: pytest.Monke
         raise AssertionError(f"unconverged Bronnikov growth read as stable: {row}")
 
 
-def test_converged_complex_pair_reads_overstable_small_grid() -> None:
+def test_matched_complex_candidate_reads_unresolved_small_grid() -> None:
     row = cws._search_item(("3", "stiff:10"), SMALL_GRID)
-    if not row["verdict"].startswith("overstable mode found") or abs(row["overstable_re_s"] - 0.0685) > 2e-3:
-        raise AssertionError(f"stiffness 10/r^5 complex pair not reported as oscillatory growth: {row}")
+    if not row["verdict"].startswith("unresolved: complex s^2 candidate"):
+        raise AssertionError(f"stiffness 10/r^5 complex pair read as a clean verdict: {row}")
+    if abs(row["complex_candidate_re_s"] - 0.0685) > 2e-3:
+        raise AssertionError(f"stiffness 10/r^5 candidate moved: {row}")
+
+
+def test_chebyshev_collocation_keeps_real_mode_and_lacks_complex_candidate() -> None:
+    iso = cws.chebyshev_cross_check(("3", "isotropic", 201, 2.0))["spectrum"]
+    if abs(float(np.max(iso.real)) - 0.868448) > 1e-5:
+        raise AssertionError(f"collocation lost the isotropic real mode: {np.max(iso.real)}")
+    stiff = cws.chebyshev_cross_check(("3", "stiff:10", 301, 4.0))["spectrum"]
+    near = stiff[int(np.argmin(np.abs(stiff - (-1.657724 + 0.176668j))))]
+    if abs(near - (-1.657724 + 0.176668j)) < 0.1 or abs(near.imag) > 1e-6:
+        raise AssertionError(f"collocation carries the finite-difference complex candidate: {near}")
 
 
 def test_stiffness_threshold_bracket_small_grid() -> None:
