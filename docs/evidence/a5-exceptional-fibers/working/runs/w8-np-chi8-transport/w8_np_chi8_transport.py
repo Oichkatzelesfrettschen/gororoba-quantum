@@ -12,8 +12,8 @@ A5-741 argument uses, so that the argument transfers to N+, and states each item
   in Singular over Q, with the boundary points checked against V(N-) and V(N+) without D (a membership check
   of the retained basepoints, identical for every map);
 - T10: transversality of the N+ weight slice at z_0(N+): the orbit tangent rank of G_2 and the scaling, and its joint
-  rank with the nine normal vectors of build_slice("N+"), with a control that replaces one normal vector by a tangent
-  vector (written after the local review, so predictions.md does not list it);
+  rank with the nine normal vectors of build_slice("N+") (written after the local review, so predictions.md does not
+  list it);
 - T5: whether D carries the N- weight slice onto the N+ weight slice, with the coordinate map s -> P s;
 - T6: the retained charts: C_wp(P s) = D C_wm(s) D on the 105 assignments of map-wm-qi.sing and map-wp-qi.sing, and
   map-wp-qi.sing bound to build_slice("N+");
@@ -207,8 +207,8 @@ def transversality() -> dict[str, int]:
     """Orbit tangent rank and joint ranks at z_0(N+) under G_2(C) x C^* (g_2 derivations and the scaling).
 
     The tangent space is the column space of the generators applied to z_0(N+); the joint rank adjoins the nine normal
-    vectors of build_slice("N+"). The control replaces the first normal vector by a tangent vector, so the joint rank
-    must drop below 15.
+    vectors of build_slice("N+"). A joint rank below 15 is the failure. No control is paired with it: fifteen columns
+    with one of them repeated have rank at most 14 by counting, so that replacement tests nothing.
     """
     import sympy as sp
     import weight_slice_fiber_relations as weight
@@ -223,7 +223,6 @@ def transversality() -> dict[str, int]:
         "generators": len(generators),
         "tangent_rank": tangent.shape[1],
         "joint_rank": sp.Matrix.hstack(tangent, *normals).rank(),
-        "control_joint_rank": sp.Matrix.hstack(tangent, tangent[:, 0], *normals[1:]).rank(),
     }
 
 
@@ -586,8 +585,6 @@ def verdicts(record: dict[str, Any]) -> list[str]:
     t10 = record["transversality"]
     if t10["tangent_rank"] != 6 or t10["joint_rank"] != 15:
         out.append(f"T10: tangent rank {t10['tangent_rank']}, joint rank {t10['joint_rank']}, expected 6 and 15")
-    if t10["control_joint_rank"] >= 15:
-        out.append(f"control T10: a tangent vector for a normal vector keeps joint rank {t10['control_joint_rank']}")
     slice_record = record["slice_map"]
     if slice_record["outside_span"] != 0 or not slice_record["monomial"]:
         out.append(f"T5: slice map outside {slice_record['outside_span']}, monomial {slice_record['monomial']}")
@@ -667,7 +664,7 @@ def self_test() -> list[str]:
         ("limits.1.primes.1.2", 5),
         ("limits.3.relations_nonzero_at_limit", 0),
         ("transversality.joint_rank", 14),
-        ("transversality.control_joint_rank", 15),
+        ("transversality.tangent_rank", 5),
         ("maps.broken.closures.W8_to_W8", 0),
         ("arcs.b-identity.rank_at_3_7", 10),
         ("maps.chi4.closures.Nm_to_Np", 0),
