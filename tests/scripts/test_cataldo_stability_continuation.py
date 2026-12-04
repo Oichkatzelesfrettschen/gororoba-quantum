@@ -36,3 +36,12 @@ def test_odd_solver_is_not_the_even_solver() -> None:
     x0, _, _, _ = prob._starts(np.array([0.5 + 0j]), "robin")
     if abs(x0[0] - 1e-9) > 1e-21:
         raise AssertionError(f"odd start is not y0^3: {x0}")
+
+
+def test_bracket_counts_the_pair_and_rejects_an_empty_rectangle() -> None:
+    hit = csc.bracket_count(("10", csc.S2_START, 0.05, 200.0, 150, 0.0))
+    if hit["count"] != 1:
+        raise AssertionError(f"rectangle about the C = 10 pair misses it: {hit}")
+    empty = csc.bracket_count(("10", csc.S2_START + 0.3, 0.05, 200.0, 150, 0.0))
+    if empty["count"] != 0:
+        raise AssertionError(f"rectangle away from the pair counts a root: {empty}")

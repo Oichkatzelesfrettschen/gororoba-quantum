@@ -149,9 +149,39 @@ Ford and Roman (`arXiv:gr-qc/9510071v1`, *Phys. Rev. D* 53, 5496, 1996 — disti
     boosted density averaged over the same Gaussian weight (a shift of -5.8e-6 from the throat value, against
     -5.05e-3 for the Lorentzian), the free-fall ratio reads about 3.7e76 in place of 7.38e76 (paper-level arithmetic, outside the ledger script). The curvature term changes it by 2.63 R_max t_0^2 /
     3.76 = 3.3e-5 relative. The Gaussian is not compactly supported, so it lies outside the Fewster-Smith hypothesis,
-    and the width of a Gaussian and the width of a Lorentzian are matched by convention, so the stable content is the order 1e76 and its scaling (r_m / t_0)^4. The admissible compactly supported g of the
-    theorem changes the constant, and Kontou and Olum's integrals I_2 to I_7 evaluated on Cataldo's Ricci tensor
-    along the geodesic give the computed value. Both are open steps.
+    and the width of a Gaussian and the width of a Lorentzian are matched by convention, so the stable content is the order 1e76 and its scaling (r_m / t_0)^4. The compact window below replaces it.
+  - *Compact window, computed* [E] ([scripts/cataldo_qi_compact.py](../../../scripts/cataldo_qi_compact.py), record
+    `docs/evidence/cataldo-stability-continuation/qi_compact.json`). The window is g(t) = exp(-1/(1 - (t/T)^2)) on
+    |t| < T, smooth, real and compactly supported. T = 0.01163234 r_0/c sets its flat bound per unit weight,
+    (1/16 pi^2) int g''^2 / int g^2, equal to the Lorentzian 3/(32 pi^2 tau_0^4) at c tau_0 = 3/700 r_0: the match is
+    in the bound, not in the sampling profile. The same code reproduces eq. (130) for the Gaussian (3.760, 2.627,
+    3.423, 197.9, 6.990 against 3.76, 2.63, 3.42, 197.9, 6.99). Along the radial geodesic the g^2-weighted mean of
+    the boosted density lies 19.61 ppm below its throat value, which its t^2 term predicts to 3e-5; the Lorentzian's
+    -5.05e-3 above is that window's infinite tail and stays a separate diagnostic. The first-order Ricci term of eq.
+    (121), (1/12) I_2 / I_1 with I_2 of eq. (122b) integrated on the Fermi-frame Ricci tensor along the geodesic,
+    makes the bound magnitude 3.60 ppm larger than its flat value. Kontou and Olum use the (-,-,-) convention of
+    Misner, Thorne and Wheeler, so their R_ab is minus the (-,+,+,+) tensor, and R_ii - 7 R_tt = -38/9 r_0^-2 at the
+    throat. The R_max route of eq. (128) gives 23.1 ppm. With the compact window the free-fall ratio reads 7.41e76.
+  - *Applicability and remainder* [E][I]. Field and renormalization: massless minimally coupled scalar, Hadamard
+    states, Wald point-splitting with a = b = 0. The derivative terms of eq. (128), under a scale estimate of R''_max
+    and R'''_max (the boost envelope of the static derivatives near the throat, with the angular derivatives of the
+    Fermi components left out), are 2.3e-7 relative for the R'' terms in J_3 and J_4 and 3.3e-9 for the R''' terms.
+    The ambiguity term of I_7 is 3.35e-6 per unit of 24|a| + 11|b|, so at a and b of order one, about 1e-4 at
+    24|a| + 11|b| = 35, it exceeds the Ricci term; the 3.60 ppm holds at a = b = 0. Normal neighborhood: the
+    conjugate-point scale pi / sqrt(K), with K = 4.91 r_0^-2 the boost envelope of the largest static Riemann
+    component (1.00 r_0^-2), is 1.42 r_0, against the sampling extent 2T = 0.023 r_0 (an estimate, not a
+    comparison-theorem bound over the causal diamond). Global hyperbolicity [I]: the metric is static with lapse
+    between 3/4 and 1 and a complete spatial metric, so an inextendible causal curve reaches every value of t and each
+    constant-t slice is a Cauchy surface. Kontou and Olum neglect terms second order in the curvature and its
+    derivatives without a bound (their Sec. IV: "the overall inaccuracy will always be second order in the curvature
+    and its derivatives"), so the budget does not close: 3.60 ppm is a first-order estimate at a = b = 0, not a bound.
+  - *Static solver gate* [E]. Pfenning and Ford's eq. (19) needs the renormalized static-vacuum density. Before any
+    frequency and multipole sum, the static radial solver of the same script reproduces the exact zero-frequency,
+    l = 0 throat logarithmic slope of the solution that vanishes at one end: d/dl (N r^2 d psi/dl) = 0 with lapse
+    N = 3r/(3r + 1) gives -1/(1 + 2 pi/(3 sqrt 3)) = -0.45265263075 r_0^-1 in the optical coordinate dx = dl/N
+    (-0.60354 in proper distance). The numerical solution agrees to 5e-14, and dropping the lapse moves it to -0.551.
+    The two-end Green function, its Hadamard subtraction and the frequency and multipole sum that supply the vacuum
+    density remain open; the zero mode alone does not supply it.
   - Neither inequality establishes an available Casimir source. Each bounds a free quantum field's sampled energy
     density, and the Cataldo density is a classical stress tensor assumed on paper.
 
@@ -287,8 +317,10 @@ reports a bounded search.
   the linearized conservation law, with rho, p_r and p_t taken from the linearized Einstein equations, reduces exactly
   to the time derivative of the G^t_y = 0 equation; the reduced equation for X = dR is second order with time
   coefficient -2 e^{-2 nu}/r; the background reproduces kappa rho = -1/(omega r^4) and p_r = omega rho.
-- Throat condition: G^t_y = 0 gives d mu = (X' - nu' X)/r', regular at the throat only for X'(0) = 0, so the search
-  covers modes even across the throat. Odd modes need another gauge and lie outside it.
+- Throat condition: G^t_y = 0 gives d mu = (X' - nu' X)/r', regular at the throat only for X'(0) = 0. The reduced
+  equation has throat exponents 0 and 3, so both of its solutions meet that condition: the even branch X = 1 + O(y^2)
+  and the odd branch X = y^3 (1 + O(y^2)). The search covers the even branch; the odd branch is checked at C = 10 in
+  finding 7. Odd perturbations with X'(0) != 0 need another gauge and lie outside both.
 - Control 1, unstable: the ghost-scalar Ellis-Bronnikov wormhole. Gonzalez, Guzman and Sarbach, *Class. Quantum
   Grav.* 26, 015010 (2009), arXiv:0806.0608, eqs. (24), (28), (30)-(32) and Table I: the exact chain from eq. (24)
   gives W = -3/(1 + x^2)^2, and the solver returns tau/r_throat = 0.84605 on four grids against the published 0.846.
@@ -363,9 +395,44 @@ Findings, each with its falsifier:
    asymmetry sits in the throat boundary form of the even branch, not in the local form of the law. The result says nothing about Casimir-like matter at large. A variational bound over a
    response class must also handle the throat: the weight of the Sturm-Liouville form of the reduced equation
    grows as y^-2 there while the even branch keeps X(0) != 0, so the naive weighted norm of that branch diverges,
-   and a bound needs a variable regular at the throat. At C = 6 a finite-difference pair -0.727 +- 0.0166 i moves
-   outward with the grid, and at C = 4 a candidate near -0.192 has an imaginary part below the match tolerance.
-   Neither has been shot.
+   and a bound needs a variable regular at the throat. The continuation below follows this pair in C.
+   - *One even branch from C = 10 to the real-mode threshold* [E]
+     ([scripts/cataldo_stability_continuation.py](../../../scripts/cataldo_stability_continuation.py), record
+     `docs/evidence/cataldo-stability-continuation/continuation.json`). The C = 10 root seeds a secant continuation in
+     C. A step is accepted only when Newton converges (Newton distance |W / W'| below 1e-9), the root lies near the
+     predictor, the eigenfunction on l <= 150 overlaps the previous one by at least 0.95, and a winding count of one
+     holds on a disk about the root; a rejected step halves the step in C.
+
+     | C | s^2 | Re(s) | checks |
+     |---|---|---|---|
+     | 10 | -1.657715 + 0.176672 i | 0.0685 | retained root; variants agree to 4e-9, the throat start y0 moves it 3.5e-6 |
+     | 6 | -0.7271084 + 0.0166462 i | 0.00976 | finite-difference pair -0.727 + 0.0166 i within 1e-3; variants to 3e-9 |
+     | 4 | -0.1917888 + 0.0003387 i | 0.00039 | variants, with 2 and 4 times l_out, to 2e-9; finite-difference candidate -0.192 |
+     | 3.3 | -0.0060785 + 4.2167e-8 i | 2.7e-7 | Im(s^2) holds to 0.05 percent across y0, l_out and step |
+     | 3.28125 | -0.0011182 + 6.27e-10 i | 9.4e-9 | last step, Im(s^2) at its floor; variants to 2e-9 |
+
+     The track takes 73 accepted steps (35 rejected), every one with Newton distance below 4.1e-10. The assembled
+     mode satisfies the reduced equation by second differences to 3.5e-5 at every anchor.
+
+     The pair does not leave toward the continuum on its own. Past C = 4 Re(s^2) rises linearly as C falls, at 0.26454 per
+     unit C, and its line crosses zero at C = 3.27702, the threshold reported for the real growing mode; carried to
+     C = 3.2 it gives s^2 = +0.020376 against the real root +0.020371 solved there. The finite-part norm of the box
+     mode is -4.057 at C = 3.325 and -4.0815 at C = 3.28125, beside -4.1064 for that real root, and Im(s^2) equals the outer flux over that norm, so the
+     small imaginary part comes from the slowly decaying tail, not from a change of mode. Im(s^2) falls as a power of
+     |Re(s^2)|: the pairwise log-log slopes fall from 2.62 at C = 3.5 to 2.48 at C = 3.28 and extrapolate to 2.445
+     (linear in k) and 2.464 (linear in k^2), with k^2 = -Re(s^2). Hypothesis: the threshold law Im(s^2) ~ k^(2 nu + 1)
+     for an outer tail nu (nu + 1) / l^2, whose value 5.758 at C = 3.28 (the isotropic law, exact value 6, gives
+     5.9994 by the same extrapolation) predicts 2.451; the law is cited, not derived here. The declared stiffness law
+     therefore carries one unstable even mode across C in [3.2, 10]: real below 3.277 and a complex pair above it,
+     with growth rate Re(s) falling to zero at the threshold. Root counts on rectangles scaled to Im(s^2) find one
+     root about each of the last accepted pairs and none on displaced control rectangles.
+   - Gates and their limits. The overlap gate was lowered from 0.99 to 0.95 and the residual gate replaced by the
+     Newton distance after rejections: near the cut the normalized residual of a converged root wanders between 3e-8
+     and 3e-6 with the guess and the step while the root holds to 3e-11. In an earlier run under the 0.99 gate (log not
+     retained) every accepted overlap on the 10 -> 6 leg exceeded 0.99; the record's smallest is 0.952. Near the threshold the overlap deficit per squared step is about a hundred
+     times larger than at C = 7, so branch identity there rests on the predictor, the winding count and the
+     linearity of Re(s^2). The Dirichlet outer condition stops standing in for decay once l_out Re(s) < 14 and pins a
+     real box root near the cut (-0.045790 at C = 3.45); its anchors are recorded and left out of the gate.
 4. The radial signal speed squared equals omega exactly in proper units (3, 1 and -1.5 at every sample). A
    barotropic reading of p_r = 3 rho therefore propagates radial signals at sqrt(3) c, and the phantom branch
    omega = -3/2 is ill-posed: its largest growth rate scales as the square of the grid resolution (ratio 4.01 for a
@@ -387,6 +454,37 @@ Findings, each with its falsifier:
    stiff:3.3 probe meet it with maxima below 1e-12. A non-real s^2 has a root with Re(s) > 0, so a complex candidate
    bars "none found" and reads "unresolved" until a second discretization decides it.
    `--row OMEGA:CLOSURE --grid N_LO,N_HI` of the script prints any single row quoted here.
+7. Throat-regular estimate, with its numerical check [I][E]
+   ([scripts/cataldo_stability_continuation.py](../../../scripts/cataldo_stability_continuation.py), record
+   `docs/evidence/cataldo-stability-continuation/continuation.json`). In Sturm-Liouville form,
+   (P X')' + q X = s^2 rho X with P = exp(int c1/c2 dy) and rho = P w / c2, the throat exponents give
+   c1/c2 = -2/y + O(y), so P and rho grow as y^-2, and the coefficients have definite parity in y. On the even branch
+   X(0) != 0, so rho |X|^2 = A y^-2 + O(1), with A = 16/9 for every even mode normalized to X(0) = 1, and the flux
+   P Im(X' conj X) = beta / y + O(y) has no constant term. The Lagrange identity
+   Im(s^2) int_{y0} rho |X|^2 dy = [P Im(X' conj X)] then has a 1/y0 part, which fixes beta = -A Im(s^2), and a
+   finite part: Im(s^2) N_fin equals the outer flux, which vanishes for a decaying mode. Every non-real even eigenvalue
+   is therefore a neutral vector, N_fin = 0, of the finite-part form N_fin. Measured: the identity holds to 1e-4 at
+   y0 = 1e-4, 1e-5 and 1e-6 while both sides grow as 1/y0; N_fin is 2e-5 and 4e-5 of its scale for the C = 10 pair,
+   against -4.106 and -4.918 (-1.0 of scale) for the real growing modes of the C = 3.2 and isotropic laws.
+   - What the estimate excludes, and what it does not. A real rescaling X = h Z multiplies the flux by h^2, so a
+     variable regular at the throat inherits the same finite-part form. That form is indefinite (the real growing
+     modes are negative vectors), and the complex pair lies on its null cone, so no positive-definite variational
+     bound, in any variable, can exclude complex pairs on the even branch of this law. A bound on the real branch
+     alone does not settle the oscillatory one. For an operator self-adjoint in a Pontryagin space with kappa negative
+     squares, the eigenvalues in the open upper half plane plus the real eigenvalues with non-positive eigenvectors
+     number at most kappa (Pontryagin's theorem, cited from the literature and not opened here, so [I]). Hypothesis:
+     kappa = 1 for every C, which allows at most one unstable even mode: one real growing mode below C = 3.277 and one
+     complex pair above it. The continuation of finding 3 shows these are one eigenvalue: the pair approaches s^2 = 0 as C
+     falls toward 3.2770, with a negative finite-part norm continuous with the real root's (a numerical link, not
+     a proof of kappa = 1). Falsifier: two unstable even modes at one C, or a computed
+     kappa above 1. Self-adjointness in the finite-part form, including the throat boundary term, is not proved here.
+   - Odd branch at C = 10. On X = y^3 (1 + O(y^2)), rho |X|^2 grows as y^4 and the flux vanishes as y^3, so the form
+     is positive definite there and odd eigenvalues are real. Shooting with the odd throat start and the even
+     solver's outer condition finds no sign change of W for real s^2 from 1e-4 to 4 (W keeps one sign: both branches
+     stay monotone for s^2 > 0), winding count 0 on both circles of the even replay at two samplings, and the
+     finite-difference odd spectrum tops out at -7e-14, the continuum edge. Controls: the odd W at the even roots of
+     the isotropic and C = 10 laws stays at 0.95 and 1.00 of its normalization, so the odd solver does not return the
+     even branch. The odd branch carries no growing mode at C = 10 within these checks.
 
 Bound: two declared closures and seven probes, even modes, two grids and two map scales, and a shooting replay
 of three targets. A bounded search that finds no growing mode is not a stability proof, and a growing mode belongs to
