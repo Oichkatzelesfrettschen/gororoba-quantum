@@ -11,6 +11,7 @@ repository-relative; a branch name stands for its worktree.
 | [qpu80-options/README.md](qpu80-options/README.md) | agy Neon red team of the QPU-80 next-step options and the A5-242 close-out reconciliation |
 | [bit4-idle-phase-xx-isa/README.md](bit4-idle-phase-xx-isa/README.md) | agy neon high and opencode glm red teams of the frozen fits scored on the XX arm's own compile (PR 1135) |
 | [orientation-merged-swap-readout-guard/README.md](orientation-merged-swap-readout-guard/README.md) | codex daybreak review of the swap readout-site admission guard (PR 1136, opened as 1134) |
+| [null-phase-scan-case-gate/local-round.md](null-phase-scan-case-gate/local-round.md) | codex, grok, agy Hydrogen, opencode glm and agy Neon medium on the pooled null-phase-scan case gate (PR 1137): the prediction.json exemption stated as a choice, with its follow-up issue |
 | [null-phase-scan-case-gate/advisor.md](null-phase-scan-case-gate/advisor.md) | The Advisor on the pooled null-phase-scan case gate and its runner-image exemptions (PR 1137, #1082): the test that kept core-615 from finishing |
 | [run-audits-chain/justifications.md](run-audits-chain/justifications.md) | agy Neon low red team of the run-audit change files (PR 1106, #1082), with the brief and the report |
 | [live-run-twirl-targets/justifications.md](live-run-twirl-targets/justifications.md) | agy Neon low red team and the Advisor on the twirl targets and the ibm_kingston twirl-target case (PR 1105) |
