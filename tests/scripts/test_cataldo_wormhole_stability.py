@@ -91,3 +91,29 @@ def test_radial_stiffness_removes_and_tangential_response_keeps_omega_3_mode() -
     soft = cws._search_item(("3", "beta:100"), SMALL_GRID)
     if soft.get("growing_s2", 0.0) <= 9 / 16:
         raise AssertionError(f"tangential response beta_t = 100 removed the omega = 3 mode: {soft}")
+
+
+def test_unconverged_positive_growth_reads_unresolved_small_grid() -> None:
+    row = cws._search_item(("3", "beta:-100"), SMALL_GRID)
+    if row["max_re_s2"] <= 1.0 or row["verdict"].startswith("none found"):
+        raise AssertionError(f"positive Re(s^2) read as no growing mode: {row}")
+
+
+def test_bronnikov_unconverged_growth_reads_unresolved(monkeypatch: pytest.MonkeyPatch) -> None:
+    stable = cws._bronnikov_item(("1/2", 2, 0.0), SMALL_GRID)
+    if stable["unresolved"]:
+        raise AssertionError(f"Bronnikov stable case read unresolved: {stable}")
+    monkeypatch.setattr(cws, "_converged", lambda a, b, tol=2e-3: [])
+    row = cws._bronnikov_item(("1/2", 2, cws.BRONNIKOV_MUTANT_WELL), SMALL_GRID)
+    if row["growing"] or not row["unresolved"]:
+        raise AssertionError(f"unconverged Bronnikov growth read as stable: {row}")
+
+
+def test_stiffness_threshold_bracket_small_grid() -> None:
+    below = cws._search_item(("3", "stiff:3.2"), SMALL_GRID)
+    tops = [g["converged_growing_s2"][0][0] for g in below["grids"].values() if g["converged_growing_s2"]]
+    if len(tops) != 2 or not all(0.0 < t < 0.05 for t in tops) or below["verdict"].startswith("none found"):
+        raise AssertionError(f"stiffness 3.2/r^5 lost the omega = 3 mode: {below}")
+    above = cws._search_item(("3", "stiff:3.3"), SMALL_GRID)
+    if not above["verdict"].startswith("none found"):
+        raise AssertionError(f"stiffness 3.3/r^5 kept the omega = 3 mode: {above}")

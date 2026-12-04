@@ -67,6 +67,7 @@ OMEGAS: tuple[str, ...] = ("3", "1", "-3/2")
 CLOSURES: tuple[str, ...] = ("slope", "isotropic")
 GRID_N: tuple[int, int] = (600, 1200)
 GRID_SCALES: tuple[float, float] = (2.0, 4.0)
+GROWTH_FLOOR: float = 1e-6  # Re(s^2) above this counts as growth; stable spectra sit below it on every grid
 
 T_, Y_, TH_, PH_ = sp.symbols("t y theta phi", real=True)
 EPS, KAPPA = sp.symbols("epsilon kappa", positive=True)
@@ -295,12 +296,12 @@ def _converged(a: np.ndarray, b: np.ndarray, tol: float = 2e-3) -> list[complex]
 
 
 def _growing(vals: list[complex]) -> list[complex]:
-    return sorted((v for v in vals if v.real > 1e-6), key=lambda v: -v.real)
+    return sorted((v for v in vals if v.real > GROWTH_FLOOR), key=lambda v: -v.real)
 
 
 def _overstable(vals: list[complex]) -> int:
     """Converged pairs with Re(s^2) <= 0 and Im(s^2) != 0: oscillatory growth the real-mode verdict does not cover."""
-    return sum(1 for v in vals if v.real <= 1e-6 and abs(v.imag) > 1e-6)
+    return sum(1 for v in vals if v.real <= GROWTH_FLOOR and abs(v.imag) > 1e-6)
 
 
 def ggs_control_exact() -> dict[str, Any]:
@@ -326,7 +327,14 @@ def _control_item(item: tuple[int, float]) -> float:
 
 BRONNIKOV_CASES: tuple[tuple[str, int], ...] = (("1/2", 2), ("9/10", 4), ("1/4", 14))
 BRONNIKOV_MUTANT_WELL = 16.0
-CLOSURE_PROBES: tuple[tuple[str, str], ...] = (("3", "stiff:4"), ("3", "beta:100"))
+CLOSURE_PROBES: tuple[tuple[str, str], ...] = (
+    ("3", "stiff:4"),
+    ("3", "beta:100"),
+    ("3", "stiff:3.2"),
+    ("3", "stiff:3.3"),
+    ("3", "beta:1000"),
+    ("3", "beta:-100"),
+)
 
 
 def _bronnikov_eq9(a: float, n: int, mutant_well: float = 0.0) -> tuple[list[Any], Any]:
@@ -362,9 +370,11 @@ def _bronnikov_item(item: tuple[str, int, float], grid: tuple[int, int] = GRID_N
         lo = _spectrum(fs, wt, grid[0], GRID_SCALES[0], parity)
         hi = _spectrum(fs, wt, grid[1], GRID_SCALES[0], parity)
         out[name] = [[g.real, g.imag] for g in _growing(_converged(hi, lo))[:3]]
-        out[name + "_max_re_s2"] = float(np.max(hi.real))
+        out[name + "_max_re_s2"] = float(max(np.max(lo.real), np.max(hi.real)))
         out[name + "_overstable_candidates"] = _overstable(_converged(hi, lo))
     out["growing"] = bool(out["even"] or out["odd"])
+    top = max(out["even_max_re_s2"], out["odd_max_re_s2"])
+    out["unresolved"] = bool(not out["growing"] and top > GROWTH_FLOOR)
     return out
 
 
@@ -391,6 +401,7 @@ def _search_item(item: tuple[str, str], grid: tuple[int, int] = GRID_N) -> dict[
     out["grids"] = grids
     out["max_re_s2_resolution_ratio"] = top_ratio
     out["ill_posed"] = bool(top_ratio is not None and top_ratio > 2.5)
+    out["max_re_s2"] = max(max(g["max_re_s2_n_lo"], g["max_re_s2_n_hi"]) for g in grids.values())
     a = grids[str(GRID_SCALES[0])]["converged_growing_s2"]
     b = grids[str(GRID_SCALES[1])]["converged_growing_s2"]
     if out["ill_posed"]:
@@ -399,8 +410,10 @@ def _search_item(item: tuple[str, str], grid: tuple[int, int] = GRID_N) -> dict[
         out["growing_s2"] = a[0][0]
         out["tau_over_r0"] = 1.0 / float(np.sqrt(a[0][0]))
         out["verdict"] = "growing mode found, converged in resolution and map scale"
-    elif not a and not b:
+    elif not a and not b and out["max_re_s2"] <= GROWTH_FLOOR:
         out["verdict"] = "none found in this bounded search"
+    elif not a and not b:
+        out["verdict"] = "unresolved: positive Re(s^2) with no eigenvalue converged across the two grids"
     else:
         out["verdict"] = "unresolved: grids disagree"
     return out
@@ -475,7 +488,8 @@ def validate(result: dict[str, Any]) -> None:
         row = rows[("1", f"bronnikov:{a_s}:{n_s}")]
         require(row["verdict"].startswith("none found"), f"comoving Bronnikov reading disagrees: {row}")
     bron = result["control_bronnikov_2013"]["cases"]
-    require(all(not c["growing"] for c in bron if c["mutant_well"] == 0.0), f"Bronnikov stable verdict lost: {bron}")
+    stable = [c for c in bron if c["mutant_well"] == 0.0]
+    require(all(not c["growing"] and not c["unresolved"] for c in stable), f"Bronnikov stable verdict lost: {bron}")
     require(any(c["growing"] for c in bron if c["mutant_well"] > 0.0), f"Bronnikov mutant found no mode: {bron}")
     require(
         not any(c["even_overstable_candidates"] or c["odd_overstable_candidates"] for c in bron),
@@ -484,6 +498,11 @@ def validate(result: dict[str, Any]) -> None:
     probe = {r["closure"]: r for r in result["closure_probe"]["rows"]}
     require(probe["stiff:4"]["verdict"].startswith("none found"), f"radial stiffness kept the mode: {probe}")
     require(probe["beta:100"].get("growing_s2", 0.0) > 9 / 16, f"tangential response removed the mode: {probe}")
+    require(0.0 < probe["stiff:3.2"].get("growing_s2", 0.0) < 0.05, f"mode lost below the stiffness threshold: {probe}")
+    require(probe["stiff:3.3"]["verdict"].startswith("none found"), f"mode kept above the stiffness threshold: {probe}")
+    large = probe["beta:1000"].get("growing_s2", 0.0)
+    require(9 / 16 < large < probe["beta:100"]["growing_s2"], f"large tangential response left its bracket: {probe}")
+    require(probe["beta:-100"]["verdict"].startswith("unresolved"), f"unconverged growth read as a verdict: {probe}")
     for key in (("3", "slope"), ("3", "isotropic")):
         require("growing_s2" in rows[key], f"omega = 3 lost its growing mode: {rows[key]}")
     for row in result["search"]:
