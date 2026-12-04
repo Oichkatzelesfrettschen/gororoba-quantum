@@ -44,7 +44,8 @@ Assume (G0): J0 is the ideal of Y meet S_W at z_0 (proved as A5-744). Then:
 2. psi^* induces an isomorphism of the Rees algebras of the analytic ideals I_H O_H^an and I_W O_W^an, and through
    L6 an isomorphism of the algebraic fiber cones F(I_H) -> F(I_W). The fiber-cone isomorphism sends the degree-one
    class of h_j to sum_k Lm[k, j] [PF_(sel k)] for j = 1..17. No map of the algebraic Rees algebras is claimed: psi
-   is analytic.
+   is analytic. Part L' reaches the same fiber-cone isomorphism by a second route, through a polynomial chart and
+   completed local rings.
 3. Lm is invertible, and it is the only matrix with the property of item 2.
 4. Lm = c SC^T M, where:
    - c = Pf(B_H)(0) / Pf(B)(0)^3;
@@ -115,6 +116,50 @@ over kappa. On a slice, R contains its residue field and a^- = a(0), the notatio
   analytic one included). H_j is a polynomial, so [H_j] is a class of the algebraic I_W / m I_W, where part I
   expands it. The coefficient field is Q(i) in the certificates and C in the geometry; the fiber cone over C is the
   base change of the one over Q(i), so a matrix of the map over Q(i) is its matrix over C.
+
+### L', the polynomial chart (status: deduction from exact inputs; no analytic step)
+
+[The polynomial-chart record](../iso-nm-polynomial-chart/README.md) (A5-751) replaces L3 and L6 for the fiber-cone
+clause of item 2. Items 1 and the Rees clause of item 2, which speak of analytic germs, keep L3 to L5.
+
+- (L'1) Six derivations X_1, ..., X_6 of the retained basis are nilpotent in original coordinates (orders 2, 2, 3,
+  3, 3, 3), skew, and satisfy C(E_a(u) z) = E_a(u) C(z) E_a(u)^T for E_a(u) = exp(u X_a), a polynomial in u with
+  polynomial inverse E_a(-u). Each X_a annihilates the four generators of the ideal of Y, so each E_a(u) carries
+  that ideal to itself; this step does not use that Y is reduced.
+- (L'2) Phi(u, t) = E_1(u_1) ... E_6(u_6) z_H(t) is a polynomial map C^6 x C^9 -> C^15 with Phi(0, 0) = z_0 and
+  Jacobian determinant -2 at the origin; the six tangent vectors with the nine weight normals have determinant
+  -4096.
+- (L'3) Write A_H = Q(i)[[t]] and A_W = Q(i)[[s]] for the completed local rings of the two slices before
+  dividing by Y, and J_H, J_W for the ideals that the four generators f_r of the ideal of Y generate there,
+  J_H = (f_r(z_H(t))) and J_W = (f_r(z_W(s))). By the formal inverse function theorem, Phi induces an
+  isomorphism of the completed local rings at z_0, and the equations Phi(u, t) = z_W(s) have a unique formal
+  solution u = u(s), t = psi(s) with u(0) = 0 and psi(0) = 0, because the inverse is centered at Phi(0, 0) = z_0 =
+  z_W(0). The linear part of psi has determinant (-4096) / (-2) = 2048, so psi^*: A_H -> A_W is an isomorphism.
+  By L'1, f_r(E_a(u) z) = f_r(z) as polynomials, so f_r(z_W(s)) = f_r(g(s) z_H(psi(s))) = f_r(z_H(psi(s))) with
+  g(s) = E_1(u_1(s)) ... E_6(u_6(s)), g(0) = I: psi^* carries the generators of J_H to those of J_W. It
+  therefore descends to an isomorphism psi^: O_H^ = A_H / J_H -> O_W^ = A_W / J_W, and
+  C(z_W(s)) = g(s) C(z_H(psi(s))) g(s)^T. J_H and J_W are the ideals of Y on the two slices because the f_r
+  generate the ideal of Y (the strata record); A5-744 identifies J_W with J0 A_W.
+- (L'4) L4 holds over O_W^ in place of O_W^an: congruence by the invertible g preserves the 10-Pfaffian ideal, and
+  U applies in the frame FH with P' = FH^-1 g^T FH, which is the identity modulo the maximal ideal. The
+  hypotheses of the machine-checked form of U3 (`pfaffianFourClass_mul_fromBlocks_mul_congr`, gororoba-math,
+  `lean/GororobaMath/LinearAlgebra/PfaffianSchurClasses.lean`, sha256 4396a2c808dc64c3594290d9000625574f3c3a981a3f4824c0c01d381cc54481, commit fe7603326) are B and D
+  alternating, det B a unit, the Schur complement in the maximal ideal, the two congruence matrices equal
+  modulo the maximal ideal, and a list of length n + 4. The record computes the alternating check, re-reads the
+  pivot, the Schur value and the frame from the A5-743 record, reads the block size 6 from its producer and the 17 header
+  quadruples from the retained script, and does not form P'. The theorem equates the classes of the 10-Pfaffians Pf(T[B u q_j]) of the two
+  congruent matrices. The passage to the retained generators is the paper argument of L4 and U1:
+  the retained form is N_H = Pf(B) S, so by U1 h_j = pf4(N_H, q_j) = Pf(B) Pf(T[B u q_j]) for
+  T = FH^T C(z_H(t)) FH with pivot block B, and H_j is the same expression for T' = FH^T C(z_W(s)) FH =
+  P'^T T P' with pivot block B'; Pf(B) and Pf(B') have the same unit residue -2 because P' = I modulo the maximal
+  ideal, and U1 identifies the ideal of 10-Pfaffians with the Schur ideal. No check of [h_j o psi] against [H_j] on the truncated series is retained.
+- (L'5) A ring isomorphism that carries one ideal onto another induces an isomorphism of their fiber cones, so it
+  carries the relations among the degree-one classes to relations in every degree. With the first paragraph of L6
+  for A' = O^ alone (the completion of a Noetherian local ring is flat over it), F(I_H) = F(I_H O_H^) ->
+  F(I_W O_W^) = F(I_W) sends [h_j] to [H_j]. Part I then gives the matrix Lm.
+
+L'3, L'4 and L'5 are deductions and are not machine-checked; of L'4, only the abstract congruence theorem is.
+The record lists what a search of Mathlib found for each.
 
 ### I, the instance (status: exact certificates)
 
