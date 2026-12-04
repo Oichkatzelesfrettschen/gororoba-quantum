@@ -112,6 +112,46 @@ Ford and Roman (`arXiv:gr-qc/9510071v1`, *Phys. Rev. D* 53, 5496, 1996 — disti
   `-1.1834 c tau_0 / r_0`. The same average vanishes for the static observer, whose density is constant along the
   worldline. No curved-space inequality for a geodesic observer with Lorentzian sampling is cited here, so the
   free-fall bound keeps its flat form and the third digit is no sharper than that open step.
+- **Comparison set up before any curved-space computation** [P][E]: the two observers take two different
+  inequalities. Each one states its field, its state class and renormalization, its observer and its sampling
+  function, and neither inequality is fed the other's numbers.
+  - *Static throat observer: Pfenning and Ford eq. (19).* Field: free massless minimally coupled real scalar.
+    State: any quantum state. Observer: the static Killing observer; at the throat it is also geodesic. Sampling:
+    Lorentzian, t_0/(pi(t^2 + t_0^2)), in Killing time, applied to T_00/|g_tt| (their eqs. 19-20). The bound reads
+    sampled rho_Ren >= -(mode sum) + rho_vacuum(x). Here rho_vacuum is the renormalized energy density of the static
+    vacuum of this geometry, which eq. (19) contains but does not supply. Until it is computed, eq. (46) bounds the
+    difference rho - rho_vacuum, and the static ratio 5.70e76 compares the required density with that difference
+    bound alone. The vacuum term would move the bound by k (32 pi^2/3) (c tau_0/r_0)^4 = 1.1e-7 k relative, for
+    rho_vacuum = k hbar c/r_0^4 at c tau_0 = 5.71e-3 r_0. The third digit of the static ratio therefore stands unless
+    |k| exceeds about 1e4. Falsifier: a computed static-vacuum density at the throat above 1e4 hbar c/r_0^4.
+  - *Radial free-fall observer: Fewster and Smith, then Kontou and Olum.* Fewster and Smith (`arXiv:gr-qc/0702056`,
+    *Ann. Henri Poincare* 9, 425, 2008) prove an absolute inequality, one that needs no reference state. It holds
+    for the minimally coupled Klein-Gordon field on a four-dimensional globally hyperbolic spacetime, in any Hadamard
+    state, along a timelike curve, for a sampling g^2 with g smooth, real and compactly supported. The Lorentzian is
+    not admissible there. The bound is the Fourier transform of a point-split energy operator applied to the
+    Hadamard series (Kontou and Olum's eq. 19). Renormalization is Wald's Hadamard point-splitting, and its local
+    ambiguity enters as Q, C_tt and the curvature coefficients a and b (Kontou and Olum, eqs. 4, 22 and 130).
+    Kontou and Olum (`arXiv:1410.0665`, *Phys. Rev. D* 91, 104005, 2015) evaluate it for a massless minimally
+    coupled scalar on a geodesic, to first order in the Ricci tensor, in Fermi normal coordinates (eqs. 3, 21-22,
+    121-122 and 128). For the Gaussian g = exp(-t^2/t_0^2) (their eq. 130) the bound reads (1/(16 pi^2 t_0^3))
+    [3.76 + 2.63 R_max t_0^2 + (3.42 + 197.9 (24|a| + 11|b|)) R''_max t_0^4 + 6.99 R'''_max t_0^5].
+  - *Small-curvature check before use.* Kontou and Olum's first-order result needs R_max t_0^2, R''_max t_0^4 and
+    R'''_max t_0^5 all much less than 1. It needs them along the path and at every point of the path's causal
+    diamond (their Sec. VIII). R_max bounds every Ricci component in the observer's Fermi frame. The static
+    throat components are 1/6, -3/2 and 1/3 in units of r_0^-2. Boosted to the free-fall frame (gamma = 4/3,
+    v = sqrt(7)/4), R_t't' = -0.870, R_r'r' = -2.537 and R_t'r' = -1.568, so R_max = 2.54 r_0^-2 at the throat;
+    the Ricci tensor falls as r^-4 away from it. At the free-fall sampling time c tau_0 = 4.29e-3 r_0, R_max t_0^2 =
+    4.7e-5, and the curvature derivatives vary on the scale r_0, so the higher terms are of order (t_0/r_0)^4 = 3e-10.
+    The assumptions hold with a margin of about 1e4.
+  - *Leading term, on paper.* Per unit sampling weight the Gaussian flat bound is 3/(16 pi^2 t_0^4), exactly
+    twice the Lorentzian 3/(32 pi^2 tau_0^4), since the integral of g''^2 is 3 sqrt(pi/2)/t_0^3. At t_0 = tau_0 the
+    free-fall ratio therefore reads 3.69e76 in place of 7.38e76. The curvature term changes it by 2.63 R_max t_0^2 /
+    3.76 = 3.3e-5 relative. The width of a Gaussian and the width of a Lorentzian are matched by convention, so the
+    stable content is the order 1e76 and its scaling (r_m / t_0)^4. The admissible compactly supported g of the
+    theorem changes the constant, and Kontou and Olum's integrals I_2 to I_7 evaluated on Cataldo's Ricci tensor
+    along the geodesic give the computed value. Both are open steps.
+  - Neither inequality establishes an available Casimir source. Each bounds a free quantum field's sampled energy
+    density, and the Cataldo density is a classical stress tensor assumed on paper.
 
 ### 5. Exact GR solution vs. Visser (1995) stability, bulk-tension, and realizability boundaries [P][E][R]
 
