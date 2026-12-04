@@ -57,5 +57,43 @@ def test_schine_and_ring_light() -> None:
         raise AssertionError(f"ring frame dragging moved: {ring}")
 
 
+def test_qi_curved_background_corrections() -> None:
+    qi = cwl.qi_curved_background()
+    cur = qi["throat_curvature_r0_units"]
+    if (cur["ricci_scalar"], cur["gtt_term"], cur["einstein_tt"]) != ("-1", "-1/6", "-1/3"):
+        raise AssertionError(f"throat curvature moved: {cur}")
+    if not 3.0e-6 < qi["static_bound_fractional_correction_abs_max_either_R_sign"] < 4.0e-6:
+        raise AssertionError(f"static correction moved: {qi}")
+    if not math.isclose(qi["free_fall_ratio_sampled"], 7.376e76, rel_tol=1e-3):
+        raise AssertionError(f"sampled free-fall ratio moved: {qi}")
+
+
+def test_free_fall_window_average_mutants() -> None:
+    t0 = 0.01 * (4.0 / 7.0) * 0.75
+    flat = cwl.free_fall_window_average(t0, density=lambda r: -1.0)
+    if abs(flat) > 1e-12:
+        raise AssertionError(f"a constant density must average to itself: {flat}")
+    ratio = cwl.free_fall_window_average(2.0 * t0) / cwl.free_fall_window_average(t0)
+    if not 1.95 < ratio < 2.02:
+        raise AssertionError(f"window average is not linear in the sampling time: {ratio}")
+
+
+def test_second_pass_archive_magnitudes() -> None:
+    am = cwl.archive_magnitude_checks()
+    force = am["ideal_casimir_force_N"]
+    want = {"1mm2_100nm": 1.30e-5, "1mm2_1um": 1.30e-9, "1um2_100nm": 1.30e-11, "1cm2_100nm": 1.30e-3}
+    for key, value in want.items():
+        if not math.isclose(force[key], value, rel_tol=1e-2):
+            raise AssertionError(f"ideal plate force {key} moved: {force}")
+    if not math.isclose(am["ideal_casimir_abs_energy_1um2_100nm_J"], 4.33e-19, rel_tol=1e-2):
+        raise AssertionError(f"plate energy moved: {am}")
+    if not math.isclose(am["massless_exhaust_power_for_10uN_W"], 2998.0, rel_tol=1e-3):
+        raise AssertionError(f"exhaust power moved: {am}")
+    if not math.isclose(am["fractional_offset_10rad_5000s_100Hz"], 3.18e-6, rel_tol=1e-2):
+        raise AssertionError(f"fractional offset moved: {am}")
+    if not math.isclose(am["ring_impact_parameter_over_r0_claimed"], 1.8e-5, rel_tol=1e-12):
+        raise AssertionError(f"ring impact parameter moved: {am}")
+
+
 def test_self_test_passes() -> None:
     cwl.run_self_test()
