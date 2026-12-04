@@ -290,12 +290,17 @@ Findings, each with its falsifier:
    converged) and is absent at C = 3.3 (closure probes stiff:3.2 and stiff:3.3); the eigenvalue is 5.4e-4 at
    C = 3.275 and absent at 3.28, a line through the eigenvalues at 3.27 and 3.275 crosses zero at C = 3.277, and
    a shooting solution of the s^2 = 0 equation in the review round gives 3.27707.
-   Stiffness does not stabilize the throat: it trades the real mode for oscillatory growth. At C = 10 a complex
-   pair s^2 = -1.6577 +- 0.1767 i converges on both grid pairs and both map scales (closure probe stiff:10), a
-   mode growing as Re(s) = 0.0685 c/r0, ten times slower than the real mode it replaces. At C = 6 a pair
-   -0.727 +- 0.0166 i (Re(s) = 0.0098) appears on both map scales at grids (1200, 2400) and on one at the default
-   grids. At C = 4 a candidate near -0.192 has an imaginary part below the convergence tolerance that changes with
-   the grid, so the row reads "unresolved". Whether any C above 3.277 is free of both kinds of growth is open.
+   Whether stiffness above the threshold stabilizes the throat is open. On the finite-difference grid a complex
+   pair s^2 = -1.6577 +- 0.1767 i at C = 10 matches across both grid pairs and both map scales (closure probe
+   stiff:10); as an eigenvalue of the reduced equation it would grow as Re(s) = 0.0685 c/r0. Its eigenvector sits
+   between y = 3.6 and 8.3, away from the throat, and a Chebyshev collocation of the same operator carries no
+   eigenvalue within 0.18 of it (`chebyshev_cross_check` of the script; the collocation returns the isotropic
+   real mode 0.868448 to six digits). The two discretizations disagree, so the row reads "unresolved" and the
+   mechanism of the pair is not identified; hypothesis: the pair belongs to the discretized continuum on the
+   negative real s^2 axis. At C = 6 a pair -0.727 +- 0.0166 i appears on both map scales at grids (1200, 2400)
+   with an eigenvector that moves outward with the grid, and at C = 4 a candidate near -0.192 has an imaginary
+   part below the match tolerance. Falsifier of the hypothesis: a shooting solution or a third discretization
+   that carries the C = 10 pair.
 4. The radial signal speed squared equals omega exactly in proper units (3, 1 and -1.5 at every sample). A
    barotropic reading of p_r = 3 rho therefore propagates radial signals at sqrt(3) c, and the phantom branch
    omega = -3/2 is ill-posed: its largest growth rate scales as the square of the grid resolution (ratio 4.01 for a
@@ -314,8 +319,8 @@ Findings, each with its falsifier:
    grids, which misses the 2e-3 two-grid match, and the row reads "unresolved" (closure probe beta:-100); finer
    grids (2400, 4800) converge it at s^2 = 74.55 on both map scales, a run outside the script. "None found" now requires
    every grid and map scale to show Re(s^2) at or below 1e-6 and no complex candidate; the stable controls and the
-   stiff:3.3 probe meet it with maxima below 1e-12. A converged complex s^2 always has a root with Re(s) > 0 and
-   reads "overstable mode found".
+   stiff:3.3 probe meet it with maxima below 1e-12. A non-real s^2 has a root with Re(s) > 0, so a complex candidate
+   bars "none found" and reads "unresolved" until a second discretization decides it.
    `--row OMEGA:CLOSURE --grid N_LO,N_HI` of the script prints any single row quoted here.
 
 Bound: two declared closures and seven probes, even modes, two grids and two map scales. A bounded search that finds no growing mode is

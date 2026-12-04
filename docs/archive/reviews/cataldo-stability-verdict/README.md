@@ -12,14 +12,16 @@ paths and stay outside the repository; this record lists each finding they raise
 
 ## Findings and dispositions
 
-1. A converged complex s^2 read "none found" (codex, grok, agy). A non-real s^2 has a root with Re(s) > 0, and at
-   radial stiffness 10 the pair s^2 = -1.6577 +- 0.1767 i converges on both grids and both map scales (agy and the
-   session on the default grids, grok on the small grid). **Fixed in 92f6684ff.** A pair matched across map scales
-   reads "overstable mode found" with its Re(s); an unmatched candidate reads "unresolved"; a candidate whose
-   imaginary part lies inside twice the match tolerance does not count as a pair. Session runs on grids
-   (1200, 2400): stiffness 10 gives Re(s) = 0.0685 on both scales, stiffness 6 gives 0.0097 on both, and the
-   stiffness 4 candidate has Im(s^2) between 2e-4 and 8e-4 depending on the grid. The note's finding 3 now states
-   that stiffness trades the real mode for oscillatory growth (ba586577b).
+1. A complex s^2 candidate read "none found" (codex, grok, agy). A non-real s^2 has a root with Re(s) > 0, and at
+   radial stiffness 10 the pair s^2 = -1.6577 +- 0.1767 i matches on both grids and both map scales of the
+   finite-difference operator (agy and the session on the default grids, grok on the small grid).
+   **Fixed in 92f6684ff and a59da8186**, in two steps. The first read a matched pair as "overstable mode found".
+   The Advisor then noted that every run shared one discretization, and the session's Chebyshev collocation of
+   the same operator carries no eigenvalue within 0.18 of the pair while it returns the isotropic real mode to
+   six digits; the pair's eigenvector sits between y = 3.6 and 8.3. A complex candidate, matched or not, now
+   bars "none found" and reads "unresolved", the collocation check is part of the record and of `validate()`,
+   and the note's finding 3 states that stabilization by stiffness is open. A shooting solution was attempted
+   and did not converge within its time limit.
 2. Pfenning and Ford's eq. (46) bounds the sampled density measured against the static vacuum; their eq. (19) adds
    that vacuum's density for the absolute bound (codex, high; agy). **Fixed in 3529ed091 and ba586577b**: the ledger
    and the note state the difference inequality, and the static ratio rests on the hypothesis that the vacuum term
@@ -40,13 +42,25 @@ paths and stay outside the repository; this record lists each finding they raise
 8. The free-fall ratio 7.38e76 is no sharper than the open step that keeps the flat bound for a geodesic observer
    (grok, codex). **Fixed in ba586577b**: the note says so.
 9. `_search_item` compared a spectral maximum with a literal 1e-6, and two Bronnikov tests did not assert the
-   `unresolved` flag (agy). **Fixed in 92f6684ff.**
+   `unresolved` flag (agy). **Fixed in 92f6684ff.** The growing branch compared only real parts of the two map
+   scales (agy); **fixed in a59da8186**, which also bounds the imaginary parts.
 10. The `Closes:` line of ff9666266 is 78 columns (codex, grok, agy). **Boundary:** the line holds the full issue
     URL, which the commit rule requires and which cannot wrap.
 11. Printed eq. (48) has no real solution when the curvature bracket is negative (grok). **Boundary:** the note
     states the condition as the correction staying small against one, which the sentence before eq. (48) gives.
 12. The overstable counter on the tangential probes counts a cloud of matches beside the real mode (grok).
     **Boundary:** the verdict of those rows is the converged real mode; the counter is recorded, not classified.
+
+13. The archive note sets a 3.2e-6 fractional offset beside the GW170817 speed bound, and the two are different
+    quantities (grok). **Boundary:** the archive note gives the offset as a magnitude of the claim and the bound as
+    the measured constraint on gravitational-wave speed; it draws no ratio between them.
+
+## Advisor
+
+The Advisor reviewed the reconciled head f32547cac and held the hosted request for three items: the stiffness-10
+pair rested on one discretization (finding 1, second step); no check pinned the "unresolved" reading at
+stiffness 4 (`validate()` now requires it, a59da8186); and this section was missing. It also corrected a rate
+comparison in the note, which the rewrite of finding 3 removed.
 
 ## Claims the reviewers confirmed
 
@@ -79,6 +93,6 @@ These results are the reviewers' own computations, recorded here as their eviden
 
 ## Gate
 
-Compute workstation, head ba586577b: pinned ruff format, ruff check and mypy on the four touched Python files; both
-self-tests; `sh ci/pr_checks.sh tests` on the two test files (21 passed); the audit lane of the stability tests
-(2 passed); `scripts/check_markdown_links.py` (1757 files).
+Compute workstation, final head of the pull request: pinned ruff format, ruff check and mypy on the four touched
+Python files; both self-tests; `sh ci/pr_checks.sh tests` on the two test files; the audit lane of the stability
+tests; `scripts/check_markdown_links.py`. The pull-request body carries the counts.
