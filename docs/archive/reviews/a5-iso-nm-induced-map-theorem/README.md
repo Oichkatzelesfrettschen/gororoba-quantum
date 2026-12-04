@@ -31,6 +31,7 @@ on parts U and L address a text between f41ff51d2 and 43e07df1d. Each finding be
 | The two producers read the basepoint from two retained files without asserting that they agree; two JSON inputs are outside `SOURCES` | Neon 2 | boundary: A6a (the header frame) and A1 (invertible pivot blocks, X(0) = D(0) = 0) fail for another basepoint |
 | `unit.txt` cofactors are not checked free of v; a dummy argument of `closures` | Hydrogen, Neon 4 | boundary: the file is pinned by sha256 and holds no v; the identities are compared as polynomials |
 | `equivariance.flipped_failures` has no verdict; two checked fields have no mutant | Neon 4 | boundary: recomputed and byte-compared by `--check` |
+| Hosted Codex (21e12b794), P1: the 210 equivariance checks run in a serial loop | hosted Codex | boundary: `equivariance()` takes 0.33 s on a first call and 0.14 s on a second (measured); a pool costs more than the loop, and the Schur identities and minors already run through `parallel.ordered_map` |
 | Conjectures: the same germ equality at N+ from `map-ip-qi.sing`; c SC^T M as a closed formula on W8 -> N- | grok, Hydrogen | recorded, not run |
 
 The Advisor's last pass accepted the table and asked for the ledger row to follow the restated theorem, this
