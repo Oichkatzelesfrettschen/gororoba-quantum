@@ -95,6 +95,20 @@ Ford and Roman (`arXiv:gr-qc/9510071v1`, *Phys. Rev. D* 53, 5496, 1996 — disti
   (`r_0 = 1.0166 l_P`), the same conditional static bound is satisfied (`f = 0.01`) [E].
 - **Scope boundary**: Interacting, non-minimally coupled, or non-QFT classical matter sources lie outside the proof
   domain of Ford and Roman's free-field bound.
+- **Curved background, static observer** [P][E]: Pfenning and Ford (`arXiv:gr-qc/9710055`, eq. 46) multiply the flat
+  bound, for a static observer in a static spacetime with Lorentzian sampling, by
+  `1 + (1/3)((1/2) g_tt grad^j grad_j g_tt^-1 + R/6) tau_0^2` for a massless field, valid while `tau_0` stays below the
+  curvature scale of their eq. (48). At the `omega = 3` throat the orthonormal Ricci components are `1/6`, `-3/2` and
+  `1/3` in units of `r_0^-2`, the Ricci scalar is `-1` and the `g_tt` term is `-1/6`, so the bracket is `-1/3` and the
+  bound moves by `-3.6e-6`; under the opposite sign convention for `R` the bracket vanishes, so `3.6e-6` bounds the
+  magnitude either way. The static ratio stays `5.70e76`
+  ([scripts/cataldo_wormhole_ledger.py](../../../scripts/cataldo_wormhole_ledger.py), `n8_qi_curved_background`).
+- **Curved background, free fall** [E]: the bound constrains the sampled density, not its throat value. The
+  Lorentzian average of the boosted density along the radial geodesic lies `5.05e-3` below the throat value, which is
+  `-1.178 c tau_0 / r_0` and linear in the sampling time (doubling it gives 1.991 times the shift), so the free-fall
+  ratio reads `7.38e76` against `7.41e76` at the throat point. The same average vanishes for the static observer,
+  whose density is constant along the worldline. No curved-space inequality for a geodesic observer with Lorentzian
+  sampling is cited here, so the free-fall bound itself keeps its flat form; that step stays open.
 
 ### 5. Exact GR solution vs. Visser (1995) stability, bulk-tension, and realizability boundaries [P][E][R]
 
@@ -266,9 +280,15 @@ Findings, each with its falsifier:
 3. The Casimir-like branch, omega = 3, carries one growing even mode under both barotropic closures: 0.671 r0/c
    (slope) and 1.073 r0/c (isotropic). At r0 = 1e8 m that is 0.22 s and 0.36 s, against a 6.1-day transit: about
    2e6 e-folds. The mode belongs to the barotropic response, not to the geometry: a radial stiffness Dp_r =
-   3 Drho + (4/r^5) X in the displacement X keeps the background and removes it on both grid pairs (closure
-   probe stiff:4 of the script), and the Bronnikov field supplies exactly that stiffness at its throat,
-   p_x = 4(1 + h)/r^5 with h(0) = 0. The verdict therefore needs a derived response, not a declared one.
+   3 Drho + (4/r^5) X in the displacement X keeps the background and removes the real growing mode on both grid
+   pairs (closure probe stiff:4 of the script), and the Bronnikov field supplies exactly that stiffness at its throat,
+   p_x = 4(1 + h)/r^5 with h(0) = 0. The verdict therefore needs a derived response, not a declared one. The
+   stiffness has a threshold: with coefficient C in place of 4, the mode survives at C = 3.2 (s^2 = 0.0204,
+   converged) and is absent at C = 3.3 (closure probes stiff:3.2 and stiff:3.3); further runs show a positive
+   maximum down to C = 3.275 (5.4e-4) and none at 3.28, and a line through the values at 3.27 and 3.275
+   crosses zero at C = 3.277 (interpolated). "Removes" covers real modes only: stiff:4 shows two complex
+   candidates with Re(s^2) <= 0 on one of the two map scales, and C = 10 shows two on both, which the real-mode
+   verdict does not classify.
 4. The radial signal speed squared equals omega exactly in proper units (3, 1 and -1.5 at every sample). A
    barotropic reading of p_r = 3 rho therefore propagates radial signals at sqrt(3) c, and the phantom branch
    omega = -3/2 is ill-posed: its largest growth rate scales as the square of the grid resolution (ratio 4.01 for a
@@ -277,10 +297,17 @@ Findings, each with its falsifier:
 5. Conjecture, hypothesis (from the red-team round of 2026-12-03): the radial response alpha = dp_r/drho fixes the
    principal symbol, and alpha with the stiffness p_x fixes the throat potential, so no tangential response beta_t
    removes the omega = 3 mode while p_x = 0. Constant beta_t = -10, 0, 10 and 100 leave a growing mode whose s^2
-   falls toward 0.575, above 9/16 (closure probe beta:100). Falsifier: a beta_t(r) with alpha = 3, p_x = 0 whose
+   falls toward 0.575, above 9/16 (closure probe beta:100), and beta_t = 1000 gives 0.56376 (closure probe
+   beta:1000); 10000 gives 0.56263 on the default grids, where the coarser pair (300, 600) no longer resolves it.
+   Hypothesis: s^2 tends to 9/16 from above as beta_t grows. Falsifier: a beta_t(r) with alpha = 3, p_x = 0 whose
    top growing s^2 falls below 9/16 on both grids. The model-independent step tests it.
+6. A verdict needs convergence in both directions. At beta_t = -100 the largest Re(s^2) is 74.3 and 74.5 on the two
+   grids, which misses the 2e-3 two-grid match, and the row reads "unresolved" (closure probe beta:-100); finer
+   grids (2400, 4800) were reported to converge it at 74.5, a run outside the script. "None found" now requires
+   every grid and map scale to show Re(s^2) at or below 1e-6, a condition the stable controls and the stiff:4 and
+   stiff:3.3 probes meet with maxima below 1e-12.
 
-Bound: two declared closures and two probes, even modes, two grids and two map scales. A bounded search that finds no growing mode is
+Bound: two declared closures and six probes, even modes, two grids and two map scales. A bounded search that finds no growing mode is
 not a stability proof; a model-independent statement remains open.
 
 ## Cross-references
