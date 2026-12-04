@@ -5273,7 +5273,7 @@
       "cmd": "\"$PYTHON\" -B -W error scripts/belenos_mode_swap_interleaved.py --check",
       "name": "core-belenos-mode-swap-interleaved-check",
       "derivation": "docs/notes/topics/flagship-derivations.md#belenos-mode-swap-repeat",
-      "seconds": 10
+      "seconds": 4.0
     },
     {
       "suite": "core",
@@ -5281,7 +5281,7 @@
       "cmd": "\"$PYTHON\" -B -W error scripts/belenos_mode_swap_interleaved.py --analyze results/quandela/runs/*-qpu_belenos-belenos_mode_swap_interleaved-job-*",
       "name": "core-belenos-mode-swap-interleaved-analysis",
       "derivation": "docs/notes/topics/flagship-derivations.md#belenos-mode-swap-repeat",
-      "seconds": 10
+      "seconds": 4.5
     },
     {
       "suite": "core",
@@ -5289,7 +5289,7 @@
       "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_wormhole_bounds.py --self-test && \"$PYTHON\" -B -W error -O scripts/cataldo_wormhole_bounds.py --self-test",
       "name": "core-cataldo-wormhole-bounds-self-test",
       "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
-      "seconds": 10
+      "seconds": 1.5
     },
     {
       "suite": "core",
@@ -5297,7 +5297,7 @@
       "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_wormhole_ledger.py --self-test && \"$PYTHON\" -B -W error -O scripts/cataldo_wormhole_ledger.py --self-test",
       "name": "core-cataldo-wormhole-ledger-self-test",
       "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
-      "seconds": 10
+      "seconds": 5.0
     },
     {
       "suite": "core",
@@ -5305,7 +5305,7 @@
       "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_wormhole_stability.py --self-test && \"$PYTHON\" -B -W error -O scripts/cataldo_wormhole_stability.py --self-test",
       "name": "core-cataldo-wormhole-stability-self-test",
       "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
-      "seconds": 10
+      "seconds": 70.0
     },
     {
       "suite": "core",
