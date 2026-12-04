@@ -116,6 +116,35 @@ over kappa. On a slice, R contains its residue field and a^- = a(0), the notatio
   expands it. The coefficient field is Q(i) in the certificates and C in the geometry; the fiber cone over C is the
   base change of the one over Q(i), so a matrix of the map over Q(i) is its matrix over C.
 
+### L', the polynomial chart (status: deduction from exact inputs; no analytic step)
+
+[The polynomial-chart record](../iso-nm-polynomial-chart/README.md) (A5-751) replaces L3 and L6 for the fiber-cone
+clause of item 2. Items 1 and the Rees clause of item 2, which speak of analytic germs, keep L3 to L5.
+
+- (L'1) Six derivations X_1, ..., X_6 of the retained basis are nilpotent in original coordinates (orders 2, 2, 3,
+  3, 3, 3), skew, and satisfy C(E_a(u) z) = E_a(u) C(z) E_a(u)^T for E_a(u) = exp(u X_a), a polynomial in u with
+  polynomial inverse E_a(-u). Each X_a annihilates the four generators of the ideal of Y, so each E_a(u) carries
+  that ideal to itself; this step does not use that Y is reduced.
+- (L'2) Phi(u, t) = E_1(u_1) ... E_6(u_6) z_H(t) is a polynomial map C^6 x C^9 -> C^15 with Phi(0, 0) = z_0 and
+  Jacobian determinant -2 at the origin; the six tangent vectors with the nine weight normals have determinant
+  -4096.
+- (L'3) By the formal inverse function theorem, Phi induces an isomorphism of the completed local rings, and the
+  equations Phi(u, t) in S_W have a unique formal solution u = u(s), t = psi(s) with psi^: O_H^ -> O_W^ an
+  isomorphism of complete local rings. By L'1, psi^ carries the completed ideal of Y on S_H onto that on S_W and
+  C(z(s)) = g(s) C(z_H(psi(s))) g(s)^T with g(s) = E_1(u_1(s)) ... E_6(u_6(s)), g(0) = I.
+- (L'4) L4 holds over O_W^ in place of O_W^an: congruence by the invertible g preserves the 10-Pfaffian ideal, and
+  U applies in the frame FH with P' = FH^-1 g^T FH, which is the identity modulo the maximal ideal. The
+  hypotheses of the machine-checked form of U3 (`pfaffianFourClass_mul_fromBlocks_mul_congr`, gororoba-math,
+  `lean/GororobaMath/LinearAlgebra/PfaffianSchurClasses.lean`, sha256 4396a2c808dc64c3594290d9000625574f3c3a981a3f4824c0c01d381cc54481, commit fe7603326) are B and D
+  alternating, det B a unit, the Schur complement in the maximal ideal, and the two congruence matrices equal
+  modulo the maximal ideal; the record checks each on the retained frame.
+- (L'5) A ring isomorphism that carries one ideal onto another induces an isomorphism of their fiber cones, so it
+  carries the relations among the degree-one classes to relations in every degree. With the first paragraph of L6
+  for A' = O^ alone (the completion of a Noetherian local ring is flat over it), F(I_H) = F(I_H O_H^) ->
+  F(I_W O_W^) = F(I_W) sends [h_j] to [H_j]. Part I then gives the matrix Lm.
+
+L'3 and L'5 are deductions and are not machine-checked. The record lists what a search of Mathlib found for each.
+
 ### I, the instance (status: exact certificates)
 
 - A5-731 gives [H_j] = sum_k Lm[k, j] [PF_(sel k)] as exact identities with cofactors.
