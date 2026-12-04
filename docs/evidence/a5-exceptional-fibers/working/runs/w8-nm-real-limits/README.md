@@ -176,7 +176,7 @@ they do not prove them.
 ## Scope
 
 - One basepoint, the retained N- basepoint; A5-415 carries the statement along the N- orbit. The N+ cell waits on a
-  check that the sign map chi_8 of A5-734 carries the W8 closure and its admissible arcs to themselves. A5-734 covers
+  check that the sign map chi_8 of A5-734 carries the W8 closure and its admissible arcs to themselves (done in A5-742). A5-734 covers
   the basepoint only.
 - Three arcs exhibit three points of Gamma_0. The deduction, not the arcs, covers the rest of the fiber.
 - The W8 Schur-form reductions rest on Singular's normal forms in map-wm-qi.sing. Unlike Iso -> N- (A5-731, A5-733),

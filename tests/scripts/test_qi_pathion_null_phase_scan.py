@@ -1,8 +1,9 @@
 """Contracts of the q12 phase and q4 angle scan of the null block: the arms against the predecessor's center, the
 forward model, the series shape, the decision on planted worlds and the analysis path on expected counts.
 
-Fixtures hold expected counts (largest remainder, no random draw). The tests marked `audit` compare the committed
-case with the build or run the whole analysis path; pull requests deselect them.
+Fixtures hold expected counts (largest remainder, no random draw). The tests marked `audit` run the whole analysis
+path; pull requests deselect them. The committed case is compared with the build by gate
+core-pathion-null-phase-scan-case-replay, one process whose pooled maps use every allocated worker.
 """
 
 from __future__ import annotations
@@ -467,8 +468,3 @@ def test_the_recorded_operating_characteristics_read_no_wrong_deciding_label() -
     for name, (world, _, _, _, _) in ps.TRUTHS.items():
         wrong = set(ps.ERROR_WORLDS) - {world}
         _expect(not wrong & set(counts[name]), f"{name} reads {counts[name]}")
-
-
-@pytest.mark.audit
-def test_the_committed_case_matches_the_build() -> None:
-    ps.check(CASES)
