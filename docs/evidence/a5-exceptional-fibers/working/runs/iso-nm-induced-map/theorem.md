@@ -149,9 +149,10 @@ clause of item 2. Items 1 and the Rees clause of item 2, which speak of analytic
   pivot, the Schur value and the frame from the A5-743 record, reads the block size 6 from its producer and the 17 header
   quadruples from the retained script, and does not form P'. The theorem equates the classes of the 10-Pfaffians Pf(T[B u q_j]) of the two
   congruent matrices. The passage to the retained generators is the paper argument of L4 and U1:
-  h_j = Pf(B_H) Pf(T_H[B u q_j]) and H_j = Pf(B_W) Pf(T_W[B u q_j]) with T_W = P'^T T_H P', the two pivot
-  Pfaffians have the same unit residue -2 because P' = I modulo the maximal ideal, and U1 identifies the ideal of
-  10-Pfaffians with the Schur ideal. No check of [h_j o psi] against [H_j] on the truncated series is retained.
+  the retained form is N_H = Pf(B) S, so by U1 h_j = pf4(N_H, q_j) = Pf(B) Pf(T[B u q_j]) for
+  T = FH^T C(z_H(t)) FH with pivot block B, and H_j is the same expression for T' = FH^T C(z_W(s)) FH =
+  P'^T T P' with pivot block B'; Pf(B) and Pf(B') have the same unit residue -2 because P' = I modulo the maximal
+  ideal, and U1 identifies the ideal of 10-Pfaffians with the Schur ideal. No check of [h_j o psi] against [H_j] on the truncated series is retained.
 - (L'5) A ring isomorphism that carries one ideal onto another induces an isomorphism of their fiber cones, so it
   carries the relations among the degree-one classes to relations in every degree. With the first paragraph of L6
   for A' = O^ alone (the completion of a Noetherian local ring is flat over it), F(I_H) = F(I_H O_H^) ->

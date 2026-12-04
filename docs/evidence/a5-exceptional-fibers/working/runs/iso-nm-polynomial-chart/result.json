@@ -51,10 +51,9 @@
       "docs/evidence/a5-rank-strata-equations/rederive_strata_equations.py": "17994a1fa3c76fe8a1922d47963a5df7fbee6f2866fd53eff42df4b54c0cb57b",
       "docs/evidence/a5-strata-regularity/strata_regularity.py": "fc765d6579744cc3c3297e40d7425b356e9b2ccec57459c7478388cc9687d651",
       "docs/evidence/a5-strata-regularity/verify_regularity_independent.py": "154a686ccf2f55f101f83cb98d3e5ee2a751c4ecb3c352eeeaac119099925280",
-      "gororoba_quantum/cd_core.py": "3ca79d18217bf5803725a9726787cf73e170fdd0727f10156d82018cd605e4f0",
-      "gororoba_quantum/parallel.py": "90a8ad476841cbc985e911f5f4eba3494e8594e205cbd1710d0d273c530bab48"
+      "gororoba_quantum/cd_core.py": "3ca79d18217bf5803725a9726787cf73e170fdd0727f10156d82018cd605e4f0"
     },
-    "producer_sha256": "561223d9183044cf37f1b230e549230e80ac7caac15a055eb08c9928cf3e880f",
+    "producer_sha256": "0e5f50c334a0ea631bb672b68c987616cd8d3b0328820693c2db75a99b90625c",
     "retained_script_sha256": "a6a586164e71e000fe8a3d17418b1f48960147c9e1c533550a7d59e0c4df395f",
     "strata_equations_sha256": "17994a1fa3c76fe8a1922d47963a5df7fbee6f2866fd53eff42df4b54c0cb57b",
     "strata_sha256": "fc765d6579744cc3c3297e40d7425b356e9b2ccec57459c7478388cc9687d651",
@@ -91,7 +90,6 @@
   "k6_shifted_basepoint_series": {
     "closure_pullback_nonzero": 2,
     "constant_residual_nonzero": 1,
-    "constant_term_nonzero": 0,
     "psi_linear_det": "2048",
     "psi_linear_det_nonzero": true,
     "psi_terms": 903,
@@ -223,7 +221,6 @@
   "series": {
     "closure_pullback_nonzero": 0,
     "constant_residual_nonzero": 0,
-    "constant_term_nonzero": 0,
     "psi_linear_det": "2048",
     "psi_linear_det_nonzero": true,
     "psi_terms": 716,

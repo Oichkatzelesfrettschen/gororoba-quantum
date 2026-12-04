@@ -77,8 +77,15 @@ def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+# The process-pool scheduler: ordered_map returns the item results in item order and computes no value of the record.
+SCHEDULER = "gororoba_quantum/parallel.py"
+
+
 def loaded_modules() -> dict[str, Path]:
-    """Repository modules this process has loaded, by repository-relative path; the producer is hashed apart."""
+    """Repository modules this process has loaded, by repository-relative path, the scheduler excepted.
+
+    The producer is hashed apart.
+    """
     found: dict[str, Path] = {}
     producer = Path(__file__).resolve()
     for module in list(sys.modules.values()):
@@ -88,7 +95,7 @@ def loaded_modules() -> dict[str, Path]:
         path = Path(origin).resolve()
         if path.suffix != ".py" or path == producer or "site-packages" in path.parts:
             continue
-        if path.is_relative_to(ROOT):
+        if path.is_relative_to(ROOT) and path.relative_to(ROOT).as_posix() != SCHEDULER:
             found[path.relative_to(ROOT).as_posix()] = path
     return found
 
@@ -420,7 +427,6 @@ def series_solve(shift: int = 0) -> dict[str, Any]:
     return {
         "constant_residual_nonzero": constant_residual,
         "residual_nonzero": sum(1 for e in final if e),
-        "constant_term_nonzero": sum(1 for a in (*u, *t) if s_part(a, 0)),
         "psi_linear_det_nonzero": sp.expand(linear.det()) != 0,
         "psi_linear_det": text(linear.det()),
         "u_linear_nonzero": sum(1 for a in u if s_part(a, 1)),
@@ -445,7 +451,7 @@ def frame_binding() -> dict[str, Any]:
     Only the alternating check is computed here. The pivot, the Schur complement and the frame are values of the
     A5-743 record, whose hash is an input of this one; the block size is that of its producer and the 17 header
     quadruples are those of the retained script. E_a(0) = I holds for every matrix X_a, so the identity entry
-    cannot fail: the content of hP is u(0) = 0, the constant terms of the series solve.
+    cannot fail: the content of hP is u(0) = 0, which the zero constant residual of the series solve carries.
     """
     frames = json.loads(SOURCES["induced_map_record"].read_text(encoding="utf-8"))["frames"]
     basis = ws._c_basis()
@@ -471,9 +477,8 @@ def build() -> dict[str, Any]:
     lie_items = [(orbit, index) for orbit in ("Iso", "W8") for index in range(6)] + [("Iso", 6), ("Iso", 7)]
     lie = parallel.ordered_map(lie_item, lie_items, min_items=2)
     solves = parallel.ordered_map(series_solve, [0, 1], min_items=2)
-    return {
+    record: dict[str, Any] = {
         "schema": SCHEMA,
-        "inputs": input_digests(),
         "motions": [[list(term) for term in terms] for terms in MOTIONS],
         "nilpotency": motions[:6],
         "k1_torus_generator": motions[6],
@@ -491,6 +496,9 @@ def build() -> dict[str, Any]:
         "series": solves[0],
         "k6_shifted_basepoint_series": solves[1],
     }
+    # Hashed last, so that a module a stage imports lazily is in the recorded set.
+    record["inputs"] = input_digests()
+    return record
 
 
 def verdicts(record: dict[str, Any]) -> list[str]:
@@ -539,7 +547,6 @@ def verdicts(record: dict[str, Any]) -> list[str]:
     series = record["series"]
     if not (
         series["constant_residual_nonzero"] == 0
-        and series["constant_term_nonzero"] == 0
         and series["residual_nonzero"] == 0
         and series["psi_linear_det_nonzero"] is True
         and series["closure_pullback_nonzero"] == 0
@@ -617,7 +624,6 @@ def self_test() -> list[str]:
         ("Q7", ("frame_binding", "block_size"), 5),
         ("Q7", ("frame_binding", "header_quadruples"), 16),
         ("Q7", ("frame_binding", "list_length_failures"), 1),
-        ("series", ("series", "constant_term_nonzero"), 1),
         ("inputs", ("inputs", "strata_sha256"), "0" * 64),
         ("inputs", ("inputs", "modules", "gororoba_quantum/cd_core.py"), "0" * 64),
         ("values", ("jacobians", "det_header"), "2"),

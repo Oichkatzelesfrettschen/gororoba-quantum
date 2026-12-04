@@ -40,7 +40,7 @@ identifies the basis and the count; it held on the first reading of the conventi
 | Q5 | det [X_a z_0, nine header directions] | -2 |
 | Q5 | det [X_a z_0, nine weight normals] | -4096 |
 | Q6 | the 6 x 6 minor of [X_a z_0] on the coordinates the header slice fixes (10 to 15) | -2 in split coordinates (candidate b, as predicted), -2i in original coordinates (a); candidate (c) is the first determinant of Q5 and (d) the second |
-| Q7 | hypotheses of the Lean theorem on the frame FH (see the map below) | C_k alternating (15 of 15, computed); Pf(B_H)(0) = -2, S_FH(0) = 0, FH constant and invertible (values re-read from the A5-743 record); block size 6 (the A5-743 producer) and the 17 header quadruples of four distinct indices (the retained script); u(0) = 0 in the series solve |
+| Q7 | hypotheses of the Lean theorem on the frame FH (see the map below) | C_k alternating (15 of 15, computed); Pf(B_H)(0) = -2, S_FH(0) = 0, FH constant and invertible (values re-read from the A5-743 record); block size 6 (the A5-743 producer) and the 17 header quadruples of four distinct indices (the retained script) |
 
 ## The hypotheses of the Lean theorem, one by one
 
@@ -55,14 +55,16 @@ to the weight slice, so the weight frame F does not enter here. F enters in part
 | hBs, hBd, hDs, hDd | B and D alternating | computed: each C_k is alternating, and congruence by FH keeps that |
 | hB | det B = Pf(B_H)^2 a unit | re-read: Pf(B_H)(0) = -2 in the A5-743 record |
 | hSm | the Schur complement has entries in m | re-read: S_FH(0) = 0 in the A5-743 record |
-| hP | P' - P'' has entries in m | g(0) = I, since u(0) = 0: the formal inverse is centered at the common basepoint (Q4), and the series solve has no constant term. E_a(0) = I holds for every matrix, so that entry of the record cannot fail |
+| hP | P' - P'' has entries in m | g(0) = I, since u(0) = 0: the formal inverse is centered at the common basepoint (Q4). The check that can fail is the zero constant residual of the series solve, with K6 as its failing control; E_a(0) = I holds for every matrix, so that entry of the record cannot fail |
 | hl | the list has length n + 4 | l is the six pivot indices and a quadruple q_j, length 10; the block size is read from the A5-743 producer and the 17 quadruples q_j from the retained script |
 
 This record computes nothing new about the frame FH or the Pfaffian ideals, and it does not form P'. It lists the
 hypotheses and where each value comes from; a check of [h_j o psi] against [H_j] on the truncated series is not
 part of it. The Lean theorem equates classes of 10-Pfaffians of congruent matrices; the retained generators are
-h_j = Pf(B_H) Pf(T_H[B u q_j]) and H_j = Pf(B_W) Pf(T_W[B u q_j]), and the step from one to the other (equal unit
-residues of the two pivot Pfaffians, and U1 for the two ideals) is the paper argument of part L'4.
+h_j = pf4(N_H, q_j) = Pf(B) Pf(T[B u q_j]) for T = FH^T C(z_H(t)) FH with pivot block B, since the retained form
+is N_H = Pf(B) S and U1 gives Pf(T[B u q]) = Pf(B) pf4(S, q); H_j is the same expression for
+T = FH^T C(z_W(s)) FH. The step from one to the other (equal unit residues of the two pivot Pfaffians, and U1 for
+the two ideals) is the paper argument of part L'4.
 
 ## What follows (deductions, not machine-checked)
 
@@ -99,12 +101,12 @@ A5-743 stays `survives`: parts U2 and the deductions above are not machine-check
 | K4, X_6 replaced by X_1 + X_2 | both determinants of Q5 are 0 |
 | K5, the W8 closure ideal (informative; the prediction text said four generators) | its 3 generators are annihilated by all six motions too |
 | K6, the header basepoint shifted by one slice direction (added with the series solve, not predicted) | the constant residual is nonzero and the solve fails |
-| K7, the scaling and the boost in Q3 (added after the predictions, at review) | the scaling moves 4 of 4 generators and the boost 3 of 4, so Q3 can fail. Both preserve the ideal: Q3 tests invariance of each generator, which is stronger |
+| K7, the scaling and the boost in Q3 (added after the predictions, at review) | the scaling moves 4 of 4 generators and the boost 3 of 4, so Q3 can fail. Q3 tests invariance of each generator, which is stronger than invariance of the ideal: the scaling preserves the ideal by homogeneity, and the strata record states the same for the boost (not rechecked here) |
 
 ## Series solve (a control, not a proof input)
 
 Order by order through degree 3, u(s) and psi(s) with Phi(u(s), psi(s)) = z_W(s): the residual vanishes on all 15
-coordinates, u and psi have no constant term, the linear part of psi has determinant 2048, all six u_a have a
+coordinates, the constant residual is zero, the linear part of psi has determinant 2048, all six u_a have a
 linear term, and the four closure generators
 at phase^-1 z_H(psi(s)) reduce to zero modulo J0 and degree 4. The series have 802 and 716 terms. A truncated solve
 cannot prove the chart; it would refute a wrong one, as K6 shows.
@@ -145,7 +147,7 @@ A negative here covers the patterns searched, not Mathlib. A Lean target for par
 "$PYTHON" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-polynomial-chart/iso_nm_polynomial_chart.py --self-test
 ```
 
-4.7 s and 96 MB on the compute workstation (measured, one run); `--self-test` requires 50 mutated records to fail
+4.7 s and 96 MB on the compute workstation (measured, one run); `--self-test` requires 49 mutated records to fail
 their verdicts. The verdicts "inputs" and "values" are not predictions: the first compares each recorded digest,
-the 13 repository modules the program loads included, with the file on disk, and the second pins each exact
+the 12 repository modules the program loads included (the process-pool scheduler excepted, which computes no value), with the file on disk, and the second pins each exact
 value that this file or the ledger row states beyond its prediction.
