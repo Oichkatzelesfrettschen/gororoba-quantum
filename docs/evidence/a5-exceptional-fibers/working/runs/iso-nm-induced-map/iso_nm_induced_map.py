@@ -605,6 +605,8 @@ def self_test() -> list[str]:
         ("closed_form.entries", 288),
         ("closed_form.controls.K1", 0),
         ("closed_form.controls.K2", 0),
+        ("closed_form.controls.K3", 0),
+        ("closed_form.controls.K3", "vacuous"),
         ("closed_form.controls.K4", 0),
         ("closed_form.controls.K5", 0),
         ("closed_form.controls.K6", 0),
