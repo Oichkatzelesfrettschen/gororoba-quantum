@@ -617,10 +617,10 @@ def verdicts(record: dict[str, Any]) -> list[str]:
     if found != set(LIMITS) or len(record["limits"]) != len(LIMITS):
         out.append(f"T9: limit entries {sorted(found)}")
     for limit in record["limits"]:
-        key = (limit["arc"], limit["transported"], limit["perturbed"])
-        if key not in LIMITS:
+        limit_key = (limit["arc"], limit["transported"], limit["perturbed"])
+        if limit_key not in LIMITS:
             continue
-        order, on_k, holding_expected = LIMITS[key]
+        order, on_k, holding_expected = LIMITS[limit_key]
         label = f"T9: limit of P {limit['arc']}{' moved' if limit['perturbed'] else ''}"
         if [p[0] for p in limit["primes"]] != [20, 30]:
             out.append(f"{label}: primes of degrees {[p[0] for p in limit['primes']]}")
