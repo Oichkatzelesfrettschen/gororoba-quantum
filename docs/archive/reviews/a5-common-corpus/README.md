@@ -14,6 +14,14 @@ results and the hosted check results; it did not read the producer or its tests 
 | The Iso certificate row did not say how it relates to the germ hypothesis | Confirmed | After the merge of the germ-equality record the row names A5-744, and the manifest states why A5-743 keeps status `survives` |
 | The Python and python-flint versions in the README were not read from the interpreter | Confirmed | Read on the compute host: Python 3.14.9, python-flint 0.9.0 |
 
+## Hosted Codex round
+
+Codex reviewed commit `546d506373` and posted one finding, fixed in `77f3c2413`.
+
+| Finding | Verdict against the source | Resolution |
+|---|---|---|
+| P1: `sign_rows` computes the independent rows of both sign tables in a serial comprehension outside `parallel.py` | Confirmed | `sign_row` is a module-level worker and the `cd_core` table maps through `parallel.ordered_map`; `corpus.json` keeps its bytes and the manifest pins the new producer digest |
+
 ## Limits
 
 The corpus is a finite set of exact cases; it states no theorem beyond them. The Rust reproduction lives in another
