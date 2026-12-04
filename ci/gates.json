@@ -5227,6 +5227,24 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_spectral_clock.py --check docs/evidence/a5-spectral-clock/result.json",
+      "name": "core-a5-spectral-clock",
+      "seconds": 5.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-spectral-clock/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_spectral_clock.py --self-test && \"$PYTHON\" -B -W error -O scripts/a5_spectral_clock.py --self-test",
+      "name": "core-a5-spectral-clock-self-test",
+      "seconds": 10.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "if [ \"${GOROROBA_SINGULAR_REQUIRED:-0}\" = 1 ]; then \"$PYTHON\" -B -W error scripts/a5_w8_special_fiber_subloci.py --check docs/evidence/a5-w8-special-fiber-subloci/result.json; else echo \"skipped: Singular 4.4 is absent here; rerun with GOROROBA_SINGULAR_REQUIRED=1 on a host with Singular 4.4 to replay this record\"; exit 77; fi",
       "name": "core-a5-w8-special-fiber-subloci",
       "requires": [

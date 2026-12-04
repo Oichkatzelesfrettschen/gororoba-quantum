@@ -1,0 +1,192 @@
+# Clock readout of the spectrum of J_t: derivation, mimics and the result that rejects it
+
+`result.json` is the output of [`scripts/a5_spectral_clock.py`](../../../scripts/a5_spectral_clock.py) `--out`;
+`--check` recomputes it and compares bytes, and `--self-test` runs twelve controls in normal and `-O` modes: nine
+pair a property on the record's input with a mutated product, parameter or delay ladder on which it fails, and three
+feed `validate` a tampered record. [predictions.md](predictions.md) holds K1 to K13, which entered git in a commit of
+their own (d8aa14174) before the producer. Every prediction held on the first complete run.
+
+The record answers one question. The [identifiability record](../a5-scalar-mutation-identifiability/README.md)
+shows that the scalar mutations B_t share every real kernel of A_5 and that J_t = L^(t)_(e_1) has the spectrum
+{+-i} once and {+-i t} fifteen times. An outside note of 2026-12-03 proposes to read that spectrum as two rotation
+rates of an encoded evolution. The record states which parts of that proposal hold exactly, what the readout cannot
+see, and which compiled form would only return a programmed number.
+
+Evidence classes: K1 to K13 are **exact** statements about 32 x 32 rational matrices built from
+`gororoba_quantum/cd_core.py`. The encoded Hamiltonian, the two compiled forms and the device nuisance law below are
+**proposed**; no circuit is compiled, simulated or run, and no hardware job follows from this record without a written
+case and the owner's approval ([AGENTS.md](../../../AGENTS.md#hardware-services)).
+
+## Why the signal exists
+
+Notation follows the [scalar-mutation record](../a5-scalar-mutation/README.md). For the imaginary unit e_1 and
+y = a + v with v pure,
+
+    e_1 *_t y = a e_1 - B(e_1, v) + t (e_1 v + B(e_1, v)).
+
+The product e_1 e_k is a signed e_(1 xor k), so J_t preserves each plane P_m = <e_(2m), e_(2m+1)>, m = 0 to 15:
+
+- on P_0 = <1, e_1> the parameter t drops out: e_0 -> e_1 and e_1 -> -e_0, since e_1 * 1 = e_1 and
+  e_1 * e_1 = -1 in every B_t;
+- on P_m, m >= 1, only the antisymmetric part acts: e_(2m) -> t s_m e_(2m+1) and e_(2m+1) -> -t s_m e_(2m), with
+  s_m = cd_sign(1, 2m) (`plane_signs`: + + + - + - - + + - - + - + + -).
+
+J_t is therefore skew with J_t^2 = -1 on P_0 and -t^2 on the other fifteen planes (K1, K2), so
+H_t = i hbar Omega J_t is Hermitian and U_t(theta) = exp(theta J_t), theta = Omega tau, rotates P_0 by theta and
+P_m by t s_m theta. Starting from e_(2m):
+
+| Quantity | Definition | Reference plane P_0 | Ordinary plane P_m |
+|---|---|---|---|
+| transfer probability | \|<e_(2m+1)\|U e_(2m)>\|^2 | sin^2(theta) | sin^2(t theta) |
+| population contrast C_m | P(e_(2m)) - P(e_(2m+1)) | cos(2 theta) | cos(2 t theta) |
+| signed quadrature Q_m | P_+ - P_-, on (e_(2m) +- e_(2m+1))/sqrt 2 | sin(2 theta) | s_m sin(2 t theta) |
+
+The reference plane measures theta itself, and an ordinary plane measures t theta: the ratio of the two phases
+atan2(Q, C) is t s_m. `k2_evolution` checks the law exactly at the rational rotation exp(i theta) = ((3 + 4i)/5)^4
+for t in {1/2, 1, 2, -3, -1, 0}: the plane-rotation matrix is orthogonal, commutes with J_t, satisfies the group law,
+and the fifteen ordinary planes agree. A float test compares it with the matrix exponential
+([test](../../../tests/gororoba_quantum/test_a5_spectral_clock.py)).
+
+At the reference phase theta = pi/4 the pair (reference transfer, ordinary transfer) is (1/2, 1/2) in B_1 = A_5 and
+(1/2, 1) in B_2 (K3), while the left and right kernels of the zero divisors of nullity 4, 8, 12 and 16 are the same
+subspaces in both algebras (K9, `k9_kernels_b2_against_a5`). The kernels cannot separate B_1 from B_2 at any
+precision; the ordinary transfer separates them by 1/2.
+
+## What the readout cannot decide
+
+- **Aliases (K4).** One delay reads the phase 2 t theta modulo 2 pi. At theta = pi/4 the pair (C, s_m Q) depends on t
+  modulo 4: t = -3 and t = 5 read exactly as t = 1, and t = 3 as t = -1. On the half-integer grid -8 <= t < 8 the
+  parameters indistinguishable from t = 1 are {-7, -3, 1, 5} with the delay pi/4, {-7, 1} with pi/8 and pi/4, and
+  {1} with pi/16, pi/8 and pi/4: a shortest delay theta_1 fixes t modulo pi/theta_1, which is the geometric ladder
+  of the [conditional Ramsey note](../../notes/conditional_ramsey_hamiltonian.md). The transfer probability alone
+  is even in t and also confuses t with 4 - t at pi/4.
+- **The sign of t (K11).** J_(-t) = -C J_t C with C the conjugation, the isomorphism B_t -> B_(-t). In a fixed basis
+  the orientation of P_0 is unchanged and that of every ordinary plane is reversed, so the sign of the phase ratio
+  is t s_m under the declared sign table. Relabeling e_(2m+1) as -e_(2m+1) reverses it; the clock reads |t|, the
+  isomorphism class, and reads the sign only as a statement about the labeling.
+- **The rest of the sign table (K7).** A product that differs from A_5 at e_2 e_4 and e_4 e_2 has the same J_t for
+  every t. The clock of e_1 reads the row and the column of e_1, 63 of the 1,024 signs, and no other entry.
+
+## What could mimic it, per arm
+
+| Change to the product | Transfer probability | Signed quadrature | Record |
+|---|---|---|---|
+| t -> t + 4k at pi/4 alone (k integer) | blind | blind | K4 |
+| t -> -t | blind | sign of every ordinary plane | K11 |
+| e_2 e_4, e_4 e_2 reversed | blind | blind | K7 |
+| e_1 e_2, e_2 e_1, e_1 e_3, e_3 e_1 reversed | blind | sign of P_1 alone | K8 (a) |
+| e_1 e_2 alone reversed | no unitary clock: J not skew, x^2 - t on P_1 | same | K8 (b) |
+| definite twist q1 (7/5, 1/5 on e_2, e_3) | no unitary clock: J not skew, square -7/25 on P_1 | same | K10 |
+| indefinite twist qind (-1 on e_10) | no unitary clock: J symmetric on P_5, square +1 | same | K10 |
+| t = 0 (commutative product) | ordinary transfer 0 | 0 | K1, K3 |
+
+Two rows change what the earlier records concluded. The indefinite twist qind passes every Gram-pair test of the
+[successor design](../a5-scalar-mutation-identifiability/README.md#twist-discrimination-readout), because its Gram
+trace stays 32; here its left multiplication by e_1 is not skew, exp(theta J) is hyperbolic on one plane, and
+i J is not Hermitian. Skewness of L_(e_1) is thus a precondition that the Gram form does not test. For such a
+product a clock needs a dilation of a non-unitary evolution, which this record does not design.
+
+## The two compiled forms and the rejection criterion
+
+In the plane basis register qubit 0 carries the plane coordinate and qubits 1 to 4 the plane index m, and
+J_t = -i D (x) Y with D = diag(r_m), r_0 = 1, r_m = t s_m (K5). The evolution is one multiplexed rotation of qubit 0
+by the angles 2 theta r_m (`k5_angle_tables`, `direct`): 2 theta at m = 0 and +-2 t theta at the other fifteen
+values. A compile of that table takes t as an explicit angle. It returns the programmed number and tests the
+rotation calibration of the device. **The design is rejected in this form.**
+
+The second form uses the definition of the mutation (K6). With the operators of A_5,
+
+    J_t = ((1 + t)/2) L_(e_1) + ((1 - t)/2) R_(e_1),
+
+L_(e_1) and R_(e_1) commute, R_(e_1) = L_(e_1) on P_0 and R_(e_1) = -L_(e_1) on the other planes, and both have
+the spectrum {+-i} with multiplicity 16. Hence
+
+    U_t(theta) = exp(theta (1 + t)/2 L_(e_1)) exp(theta (1 - t)/2 R_(e_1)),
+
+checked exactly for the six t of K2 (`k6_left_right`). Each factor is the evolution of a t-free multiplication
+operator with one angle magnitude on all sixteen planes (`left`, `right`). The rates 1 and t are then not
+programmed: the two angles add on the plane where e_1 commutes with the basis and subtract on the fifteen where it
+anticommutes. A reversed right rate on one plane changes the product (control, t != 1).
+
+Limits of the second form, stated before any case:
+
+1. t still enters as two durations, (1 + t)/2 and (1 - t)/2 of theta. Withholding t from the analysis guards
+   against analyst bias only (item 4 of the successor design). The form tests that left and right multiplication by
+   e_1 agree on one plane and are opposite on fifteen: which basis units commute with e_1.
+2. A gain error common to both factors cancels in the phase ratio. A differential gain does not. With relative
+   gains 1 + eps_L and 1 + eps_R of the two evolutions the ratio reads, to first order,
+   t_eff = t - (1 - t^2)(eps_R - eps_L)/2 (derived by hand from the two rates
+   (1 + t)(1 + eps_L)/2 +- (1 - t)(1 + eps_R)/2; no record checks it). It vanishes at t = +-1, where one factor is
+   absent, and at t = 0 the ordinary plane, static in the ideal, rotates at (eps_L - eps_R)/2 of the reference
+   rate. The t = 0 arm is therefore the null arm of the design
+   ([Hardware probes](../../notes/algebra_circuit_rules.md#hardware-probes)): it measures the one nuisance that
+   passes for a shift of t.
+3. The mutation test of the same rules holds for the quadrature arm and fails for the transfer arm on the
+   orientation mutant (K8 (a)), so a case reads both.
+
+## A zero divisor as the generator
+
+With u = e_1 + e_10 in place of e_1 the rates stop being a programmed table and become a spectrum (K12).
+L^(t)_u is skew with characteristic polynomial x^8 (x^2 + 2)(x^2 + 2 t^2)^7 (x^2 + 4 t^2)^4: the reference plane
+<1, u> at rate sqrt 2, the eight kernel directions static (the same subspace for every t != 0), seven planes at
+sqrt 2 |t| and four at 2 |t|. For u = e_1 + e_9, of nullity 0, it is (x^2 + 2)(x^2 + 2 t^2)^15. The ratio sqrt 2 of
+the two ordinary rates is a property of the sum L_(e_1) + L_(e_10) that neither summand carries.
+
+This is the time-domain form of a failure the [photonic record](../a5-photonic-crosschecks/README.md) derived: both
+operands herald with probability 1/2 on every basis input, because ||L_u e_j||^2 = 2 for both. K13 locates the
+difference. With w_g the weight of a basis input on the eigenvalue g of G = L_u^T L_u (at t = 1):
+
+| Operand | Basis inputs | Weights at g = 0, 2, 4 | Survival probability under exp(theta L_u) | theta^4 coefficient |
+|---|---|---|---|---|
+| e_1 + e_9 | all 32 | 0, 1, 0 | cos^2(sqrt 2 theta) | 4/3 |
+| e_1 + e_10 | the 16 with index bit 2 clear | 0, 1, 0 | cos^2(sqrt 2 theta) | 4/3 |
+| e_1 + e_10 | the 16 with index bit 2 set | 1/2, 0, 1/2 | cos^4(theta) | 5/3 |
+
+Every input has sum_g g w_g = 2, the herald identity, so the two operands agree through order theta^2 on every
+basis input. They differ at order theta^4 on sixteen inputs and at no order on the other sixteen. A basis survey at
+one short time, or a herald rate at any shot count, measures the second moment alone; the kernel shows as the static
+half of the weight on the sixteen inputs e_j with j xor 11 in the same class, where
+(e_j -+ e_(j xor 11))/sqrt 2 are the kernel and the rate-2 vectors. L_(e_1) and L_(e_10) do not commute, so this
+evolution is no product of two unit-rate evolutions; its compile (a product formula or a block encoding) and its
+error budget are open.
+
+## What would make us abandon the explanation
+
+- **Exact level.** Any falsifier of K1 to K13 in [predictions.md](predictions.md); none occurred. The record would
+  also be withdrawn if `cd_core` changed its sign convention, since s_m and the plane pairing follow it.
+- **Design level.** The proposal is abandoned for a device if the only compile that fits the device is the direct
+  table, since it replays t. It is also abandoned if the t = 0 null arm shows a differential gain whose first-order
+  effect on t_eff exceeds the separation the case wants to resolve.
+- **Interpretation.** A device run that matched every law above would show that the device executes the programmed
+  encoded evolution within a margin. It would not show that a physical system multiplies in A_5 or B_t, and it
+  would establish no law of nature: H_t is chosen, not found.
+
+## Verdicts
+
+| # | Statement | Verdict | Evidence in `result.json` |
+|---|---|---|---|
+| K1 | J_t skew on the planes, rates 1 and t s_m | held at t = 1/2, 1, 2, -3, -1, 0 | `k1_rates`, `plane_signs` |
+| K2 | squares -1 and -t^2; transfer, contrast and quadrature laws | held, exact rational rotation | `k2_evolution` |
+| K3 | pairs (1/2, 1/2), (1/2, 1), (1/2, 0) at pi/4 for t = 1, 2, 0 | held | `k3_reference_phase` |
+| K4 | alias sets {-7, -3, 1, 5}, {-7, 1}, {1} | held | `k4_alias_sets` |
+| K5 | direct form: one multiplexed rotation with t as an angle | held | `k5_angle_tables` |
+| K6 | left and right evolutions compose to U_t | held; reversed right rate differs for t != 1 | `k6_left_right_structure`, `k6_left_right` |
+| K7 | a mutant away from e_1 leaves J_t unchanged | held | `k7_far_mutant` |
+| K8 | orientation mutant flips the rate of P_1 alone; single flip gives (x^2 + 1)(x^2 + t^2)^14 (x^2 - t) | held | `k8_orientation_mutant`, `k8_single_flip` |
+| K9 | kernels of four zero divisors equal in B_2 and A_5 | held | `k9_kernels_b2_against_a5` |
+| K10 | q1 and qind give no skew J; squares -7/25 and +1 | held | `k10_twists` |
+| K11 | J_(-t) = -C J_t C | held at t = 1/2, 2, -3 | `k11_conjugation` |
+| K12 | spectra of L^(t)_u at e_1 + e_10 and e_1 + e_9 | held at t = 1/2, 1, 2, -3 | `k12_generators` |
+| K13 | basis weights 16 + 16 at e_1 + e_10, coefficients 4/3 and 5/3 | held | `k13_basis_inputs` |
+
+Two lines of evidence are shared with the earlier records: the convention of `cd_core`, and statement 1 of the
+scalar-mutation record for K9, which this producer recomputes on four operands with its own code.
+
+## Replay
+
+    "$PYTHON" -B -W error scripts/a5_spectral_clock.py --check docs/evidence/a5-spectral-clock/result.json
+    "$PYTHON" -B -W error scripts/a5_spectral_clock.py --self-test
+    "$PYTHON" -B -W error -O scripts/a5_spectral_clock.py --self-test
+
+The record takes 1.9 seconds of wall time and 39 MB on the compute workstation under the pinned interpreter
+`ci-py3.14.7` with python-flint 0.9.
