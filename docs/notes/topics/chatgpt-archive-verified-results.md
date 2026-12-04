@@ -154,8 +154,10 @@ Fails:
   pressure at a 338 nm gap, an internal stress, and a massless exhaust carrying that force needs F c = 3.0 kW. [E]
 - A power of 1.2e-3 W from a form hbar c A/d^4: the form has units of force (1.30e-3 N at 1 cm^2 and 100 nm), and
   the work of a position-only force over a closed cycle is zero. [E]
-- An Einstein ring of 1.8e-7 rad from a 0.5 m throat at 50 m: the ring's impact parameter, 9e-6 m, is 1.8e-5 r0,
-  inside the value (4/3) r0 below which light crosses the omega = 3 throat instead of bending around it. [E]
+- An Einstein ring of 1.8e-7 rad from a 0.5 m throat at 50 m, read as light bent around the throat on the
+  observer's side: the ring's impact parameter, 9e-6 m, is 1.8e-5 r0, inside the value (4/3) r0 below which light
+  crosses the omega = 3 throat. A ring of rays transmitted from the other side would need a source position and a
+  lens equation, which the claim does not state. [E]
 
 Unsupported (no derivation, no held source, no checkable content):
 - A force of 1e-7 to 1e-6 N for micrometre plates at sub-100 nm gaps, with no area or gap stated (1 um^2 gives
