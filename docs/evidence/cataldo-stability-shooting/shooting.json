@@ -15,7 +15,7 @@
  ],
  "constraints": {
   "isotropic": {
-   "abs_x_at_l150_over_peak": 0.00011492487012439125,
+   "abs_x_at_l150_over_peak": null,
    "abs_x_at_l_out_over_peak": 0.00011492487012439125,
    "angular_equation_max_relative_residual": 2.5680207203444767e-12,
    "array_derivative_consistency": 1.850338418207136e-05,

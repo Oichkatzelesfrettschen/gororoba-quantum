@@ -513,30 +513,40 @@ def shooting_root(item: tuple[str, complex, str, float, float]) -> dict[str, Any
 
 
 def shooting_winding(item: tuple[str, complex, float, int, float]) -> dict[str, Any]:
-    """Winding number of W(s^2) around a circle in the upper half plane: the count of eigenvalues inside it.
+    """Winding number of W(s^2) around a circle in the upper half plane at one sampling: the eigenvalue count inside.
 
-    The circle stays off the negative real axis, the branch cut of the outer root, so W is analytic inside. The count
-    is taken at the stated sampling and at twice it; agreement, a largest phase step well below pi and a normalized
-    W bounded away from zero on the circle make the count independent of the sampling.
+    The circle stays off the negative real axis, the branch cut of the outer root, so W is analytic inside.
+    shooting_replay runs each circle at the stated sampling and at twice it, as separate pool items; agreement, a
+    largest phase step well below pi and a normalized W bounded away from zero make the count independent of the
+    sampling.
     """
     closure, center, radius, points, l_out = item
     prob = _Shooting(closure, l_out, SHOOT_Y0[1])
-    counts, steps, floor = [], [], np.inf
-    for n in (points, 2 * points):
-        w, wn = prob.matching(center + radius * np.exp(1j * np.linspace(0, 2 * np.pi, n + 1)), "robin")
-        phase = np.unwrap(np.angle(w))
-        counts.append(int(round(float((phase[-1] - phase[0]) / (2 * np.pi)))))
-        steps.append(float(np.max(np.abs(np.diff(phase)))))
-        floor = min(floor, float(np.min(np.abs(wn))))
+    w, wn = prob.matching(center + radius * np.exp(1j * np.linspace(0, 2 * np.pi, points + 1)), "robin")
+    phase = np.unwrap(np.angle(w))
     return {
         "closure": closure,
         "center": [center.real, center.imag],
         "radius": radius,
-        "points": [points, 2 * points],
+        "points": points,
+        "winding": int(round(float((phase[-1] - phase[0]) / (2 * np.pi)))),
+        "max_phase_step": float(np.max(np.abs(np.diff(phase)))),
+        "min_normalized_w": float(np.min(np.abs(wn))),
+    }
+
+
+def _winding_pair(single: dict[str, Any], double: dict[str, Any]) -> dict[str, Any]:
+    """One circle's count at two samplings; the count stands only when both agree."""
+    counts = [single["winding"], double["winding"]]
+    return {
+        "closure": single["closure"],
+        "center": single["center"],
+        "radius": single["radius"],
+        "points": [single["points"], double["points"]],
         "winding": counts[0] if counts[0] == counts[1] else None,
         "winding_by_sampling": counts,
-        "max_phase_step": steps,
-        "min_normalized_w": floor,
+        "max_phase_step": [single["max_phase_step"], double["max_phase_step"]],
+        "min_normalized_w": min(single["min_normalized_w"], double["min_normalized_w"]),
     }
 
 
@@ -626,7 +636,8 @@ def mode_constraints(closure: str, s2: complex, eval_offset: complex = 0j, at_ro
         "abs_x_at_l_out_over_peak": float(np.abs(x[-1]) / np.abs(x[peak])),
         "peak_y": float(y[peak]),
         "peak_l": float(prob.nodes[min(peak, len(prob.nodes) - 1)]),
-        "abs_x_at_l150_over_peak": float(np.abs(x[min(far, len(x) - 1)]) / np.abs(x[peak])),
+        # Only inside the integration domain; the isotropic control ends at l = 30.
+        "abs_x_at_l150_over_peak": (float(np.abs(x[far]) / np.abs(x[peak])) if prob.nodes[-1] >= 150.0 else None),
     }
 
 
@@ -674,7 +685,12 @@ def shooting_replay(fd_probe: list[dict[str, Any]], search: list[dict[str, Any]]
         for y0 in SHOOT_Y0
     ]
     roots = ordered_map(shooting_root, items, min_items=1)
-    windings = ordered_map(shooting_winding, list(SHOOT_WINDINGS), min_items=1)
+    sampled = ordered_map(
+        shooting_winding,
+        [(c, z, r, n * k, lo) for c, z, r, n, lo in SHOOT_WINDINGS for k in (1, 2)],
+        min_items=1,
+    )
+    windings = [_winding_pair(sampled[2 * i], sampled[2 * i + 1]) for i in range(len(SHOOT_WINDINGS))]
     refine_rows = ordered_map(shooting_refinement, [*SHOOT_REFINE, SHOOT_REFINE_ISO], min_items=1)
     refine = {r["label"]: complex(*r["s2"]) for r in refine_rows}
     iso_base = next(
