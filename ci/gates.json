@@ -5173,6 +5173,24 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_twist_invariant_form.py --check docs/evidence/a5-twist-invariant-form/result.json",
+      "name": "core-a5-twist-invariant-form",
+      "seconds": 180.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-twist-invariant-form/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_twist_invariant_form.py --self-test && \"$PYTHON\" -B -W error -O scripts/a5_twist_invariant_form.py --self-test",
+      "name": "core-a5-twist-invariant-form-self-test",
+      "seconds": 420.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_four_term_block_mutation.py --check docs/evidence/a5-four-term-block-mutation/result.json",
       "name": "core-a5-four-term-block-mutation",
       "seconds": 60.0,
