@@ -7,6 +7,7 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [a5-w8-np-chi8-transport/README.md](a5-w8-np-chi8-transport/README.md) | Session review, codex, grok, agy Hydrogen, opencode glm, agy Neon medium and the Advisor on the chi_8 transport of the W8 real limits to N+ (PR 1153, A5-742): transversality at N+ computed, a control that could not fail removed, verdict coverage |
 | [cataldo-wormhole-reproduction/README.md](cataldo-wormhole-reproduction/README.md) | codex, opencode glm and agy Neon burgundy-team audit of the Cataldo Casimir-like wormhole reproduction and Visser ANEC/realizability reconciliation (PR 1146) |
 | [qpu80-options/README.md](qpu80-options/README.md) | agy Neon red team of the QPU-80 next-step options and the A5-242 close-out reconciliation |
 | [bit4-idle-phase-xx-isa/README.md](bit4-idle-phase-xx-isa/README.md) | agy neon high and opencode glm red teams of the frozen fits scored on the XX arm's own compile (PR 1135) |
