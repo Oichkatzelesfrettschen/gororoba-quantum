@@ -9,7 +9,11 @@ A5-741 argument uses, so that the argument transfers to N+, and states each item
 - T2: the image of z_0(N-) under each tested map;
 - T3: the global closure ideals of the strata record (split coordinates z'_1..z'_15) under the same signs: W8 and
   Iso onto themselves, N- and N+ exchanged, X+ and X- exchanged, each inclusion by reduction modulo a standard basis
-  in Singular over Q, with the boundary points bound to V(N-) and V(N+);
+  in Singular over Q, with the boundary points checked against V(N-) and V(N+) without D (a membership check
+  of the retained basepoints, identical for every map);
+- T10: transversality of the N+ weight slice at z_0(N+): the orbit tangent rank of G_2 and the scaling, and its joint
+  rank with the nine normal vectors of build_slice("N+"), with a control that replaces one normal vector by a tangent
+  vector (written after the local review, so predictions.md does not list it);
 - T5: whether D carries the N- weight slice onto the N+ weight slice, with the coordinate map s -> P s;
 - T6: the retained charts: C_wp(P s) = D C_wm(s) D on the 105 assignments of map-wm-qi.sing and map-wp-qi.sing, and
   map-wp-qi.sing bound to build_slice("N+");
@@ -27,7 +31,8 @@ The minor sweep of w8_nm_real_limits.py is not repeated: T1 carries every rank a
 Run from the repository root with Singular 4.4 on PATH:
     "$PYTHON" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/w8-np-chi8-transport/w8_np_chi8_transport.py
 Without a flag it writes result.json after every prediction holds; --check recomputes and exits 1 when the record
-differs or a prediction fails; --self-test checks that each verdict rejects its mutant, without Singular.
+differs or a prediction fails; --self-test checks that each mutated record is rejected, without Singular; the mutants
+alter recorded fields and test the verdict function, and the mathematical controls run inside --check.
 """
 
 from __future__ import annotations
@@ -192,6 +197,34 @@ def closure_script(signs: list[int]) -> str:
 
 def run_closures(signs: list[int]) -> dict[str, int]:
     return {key: int(value) for key, value in _singular(closure_script(signs), "closures").items()}
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# T10: transversality of the N+ slice
+
+
+def transversality() -> dict[str, int]:
+    """Orbit tangent rank and joint ranks at z_0(N+) under G_2(C) x C^* (g_2 derivations and the scaling).
+
+    The tangent space is the column space of the generators applied to z_0(N+); the joint rank adjoins the nine normal
+    vectors of build_slice("N+"). The control replaces the first normal vector by a tangent vector, so the joint rank
+    must drop below 15.
+    """
+    import sympy as sp
+    import weight_slice_fiber_relations as weight
+
+    piece = slices()["N+"]
+    phase = weight._phase_matrix()
+    generators = [phase * weight._derivation_matrix(k) * phase.inv() for k in range(len(weight.independent.DERS))]
+    generators.append(sp.eye(15))
+    tangent = sp.Matrix.hstack(*sp.Matrix.hstack(*[g * piece.z0 for g in generators]).columnspace())
+    normals = [vector for _, vector in piece.normal]
+    return {
+        "generators": len(generators),
+        "tangent_rank": tangent.shape[1],
+        "joint_rank": sp.Matrix.hstack(tangent, *normals).rank(),
+        "control_joint_rank": sp.Matrix.hstack(tangent, tangent[:, 0], *normals[1:]).rank(),
+    }
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -511,6 +544,7 @@ def build() -> dict[str, Any]:
             **{f"{key}_sha256": hashlib.sha256(path.read_bytes()).hexdigest() for key, path in sorted(SOURCES.items())},
         },
         "maps": maps,
+        "transversality": transversality(),
         "slice_map": record_slice,
     }
     if record_slice["outside_span"] == 0:
@@ -543,6 +577,17 @@ def verdicts(record: dict[str, Any]) -> list[str]:
         out.append("control chi_16: the conjugation sends z0(N-) to +-z0(N+)")
     if maps["broken"]["equivariance_failures"] == 0:
         out.append("control broken: a non-character diagonal passes T1")
+    for key in ("Nm_to_Np", "Np_to_Nm"):
+        if maps["chi4"]["closures"].get(key, 0) == 0:
+            out.append(f"control chi_4: the image of {key[:2]} stays in the closure of {key[-2:]}")
+    stale = [f"{a}_to_{b}" for a, b in CLOSURE_PAIRS if maps["broken"]["closures"].get(f"{a}_to_{b}", 0) == 0]
+    if stale:
+        out.append(f"control broken: closure pairs {stale} pass with a non-character diagonal")
+    t10 = record["transversality"]
+    if t10["tangent_rank"] != 6 or t10["joint_rank"] != 15:
+        out.append(f"T10: tangent rank {t10['tangent_rank']}, joint rank {t10['joint_rank']}, expected 6 and 15")
+    if t10["control_joint_rank"] >= 15:
+        out.append(f"control T10: a tangent vector for a normal vector keeps joint rank {t10['control_joint_rank']}")
     slice_record = record["slice_map"]
     if slice_record["outside_span"] != 0 or not slice_record["monomial"]:
         out.append(f"T5: slice map outside {slice_record['outside_span']}, monomial {slice_record['monomial']}")
@@ -555,6 +600,8 @@ def verdicts(record: dict[str, Any]) -> list[str]:
     for key in ("w8_plus_in_minus", "w8_minus_in_plus", "iso_plus_in_minus", "iso_minus_in_plus"):
         if germs.get(key) != 0:
             out.append(f"T7: {key} = {germs.get(key)}")
+    if germs.get("w8_plus_raw_in_minus", 0) == 0:
+        out.append("control germs: the N+ W8 germ without P lies in the N- germ")
     arcs = record["arcs"]
     for name in ARCS:
         row = arcs[f"{name}-np"]
@@ -564,6 +611,8 @@ def verdicts(record: dict[str, Any]) -> list[str]:
             out.append(f"T8: arc {name} at N+: ranks {row['rank_at_0']}, {row['rank_at_3_7']}")
     if arcs["b-identity"]["jw_nonzero"] == 0:
         out.append("control identity chart: arc b without P stays in V(J_W8(N+))")
+    if arcs["b-identity"]["rank_at_3_7"] == 10:
+        out.append("control identity chart: arc b without P keeps rank 10 at r = 3/7")
     found = {(x["arc"], x["transported"], x["perturbed"]) for x in record["limits"]}
     if found != set(LIMITS) or len(record["limits"]) != len(LIMITS):
         out.append(f"T9: limit entries {sorted(found)}")
@@ -586,7 +635,11 @@ def verdicts(record: dict[str, Any]) -> list[str]:
 
 
 def self_test() -> list[str]:
-    """Each verdict rejects its mutant: the retained record passes, and each mutated record fails."""
+    """The retained record passes, and each of the twenty-three mutated records is rejected.
+
+    A mutant alters one recorded field, so the test covers the verdict function; the mathematical controls run inside
+    --check.
+    """
     problems: list[str] = []
     record = json.loads(RECORD.read_text(encoding="utf-8"))
     if verdicts(record):
@@ -609,6 +662,12 @@ def self_test() -> list[str]:
         ("limits.0.relations_nonzero_at_limit", 3),
         ("limits.1.primes.1.2", 5),
         ("limits.3.relations_nonzero_at_limit", 0),
+        ("transversality.joint_rank", 14),
+        ("transversality.control_joint_rank", 15),
+        ("maps.broken.closures.W8_to_W8", 0),
+        ("arcs.b-identity.rank_at_3_7", 10),
+        ("maps.chi4.closures.Nm_to_Np", 0),
+        ("germs.w8_plus_raw_in_minus", 0),
     ]
     for path, value in mutants:
         mutant = json.loads(json.dumps(record))
@@ -632,7 +691,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="recompute and compare with result.json")
-    mode.add_argument("--self-test", action="store_true", help="each verdict rejects its mutant; no Singular")
+    mode.add_argument("--self-test", action="store_true", help="each mutated record is rejected; no Singular")
     a = ap.parse_args()
     if a.self_test:
         problems = self_test()

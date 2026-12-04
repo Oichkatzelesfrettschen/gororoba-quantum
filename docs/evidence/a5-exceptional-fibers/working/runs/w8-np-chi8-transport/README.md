@@ -5,7 +5,7 @@ basepoint. The map is the grading character D = chi_8 of [A5-734](../../../struc
 the basepoint alone. Here D is checked on every object the A5-741 argument uses: the kernel map C(z) at every z, the
 global closure ideals, the retained weight-slice charts and their germs, and the arcs.
 [predictions.md](predictions.md) states each item before the producer existed. No exploratory run preceded it, and
-every prediction held.
+every prediction T1 to T9 held. T10 was added after review (see "Added after review").
 
 ## Setting
 
@@ -16,19 +16,28 @@ popcount((16 + k) & 8) = popcount(k & 8). So D is a real orthogonal involution o
 
 ## What the producer checks
 
-[w8_np_chi8_transport.py](w8_np_chi8_transport.py) runs in SymPy and Singular 4.4.1 over Q and Q(i), in 34 s and
-87 MB on the compute workstation. [result.json](result.json) holds every value.
+[w8_np_chi8_transport.py](w8_np_chi8_transport.py) runs in SymPy and Singular 4.4.1 over Q and Q(i).
+[result.json](result.json) holds every computed value. The tool version, the time (34 s) and the memory (87 MB) were
+measured on the compute workstation and are not fields of result.json.
 
 | Item | Check | Result |
 |---|---|---|
 | T1 | D C_k D = chi_8(k) C_k for the 15 basis matrices of `_c_basis()`, so C(D z) = D C(z) D for every z | 0 of 15 fail |
 | T2 | D z_0(N-) = z_0(N+) | exact |
-| T3 | D on the closure ideals of the [strata record](../../../../a5-strata-regularity/README.md) (split coordinates), by reduction modulo a standard basis over Q | W8 -> W8, Iso -> Iso, N- <-> N+, X+ <-> X-: 0 nonzero normal forms; both boundary points on their closures |
+| T3 | D on the closure ideals of the [strata record](../../../../a5-strata-regularity/README.md) (split coordinates), by reduction modulo a standard basis over Q | W8 -> W8, Iso -> Iso, N- <-> N+, X+ <-> X-: 0 nonzero normal forms |
 | T5 | D n_k(N-) in the span of the N+ normal vectors | all nine; s -> P s with P = -sigma, sigma = (4 5)(7 8) |
 | T6 | C_wp(P s) = D C_wm(s) D on the 105 assignments of the retained W8 scripts; map-wp-qi.sing against build_slice("N+") | 0 differ; 0 differ |
 | T7 | P^*(J(N+)) = J(N-) for the W8 germs and the Iso germs (line 226 of the retained W8 and Iso map scripts), both inclusions | 0 nonzero normal forms in all four directions; the N+ W8 germ without P is not in the N- germ (3) |
 | T8 | arcs a, b, c of A5-741 mapped by P, in the N+ chart | J_W8(N+) = 0, Iso generators nonzero, rank 6 at r = 0 and 10 at r = 3/7 |
 | T9 | limits of the 24 selected Pfaffians of W(N+) on the 144 relations of K(N+) and on the minimal primes of K(N+) | P a: C_20 only; P b: C_20 n C_30; P c: C_30 only; orders 2, 4, 4 |
+| T10 | orbit tangent of G_2 and the scaling at z_0(N+) (14 derivations and the identity), and its joint rank with the nine normal vectors of build_slice("N+") | tangent rank 6, joint rank 15 (expected before the run) |
+
+The basepoint-membership check of the producer (point_Nm, point_Np: the boundary points of N- and N+ against their closure
+ideals) does not pass through D and reads 0 for every map, the controls included. It binds the retained basepoints to
+their closures and is not a check of D.
+
+The statement that the arcs stay in the W8 germ with rank 10 for small r != 0 is a deduction from T1, T6 and the
+all-parameter minor argument of A5-741. The producer computes the rank at r = 0 and r = 3/7 only.
 
 T1 replaces the 3,003-minor sweep of A5-741 at N+. Every rank and kernel statement at N+ is the image of one at N-.
 
@@ -54,6 +63,11 @@ T1 replaces the 3,003-minor sweep of A5-741 at N+. Every rank and kernel stateme
    every subvariety. It carries C_20, C_30 and C_20 n C_30 of N- onto the components of the same degrees at N+.
    Arcs a, b and c illustrate this: their images reach C_20 only, C_20 n C_30 and C_30 only at N+, as their
    originals did at N-.
+6. **The statement at N+ is intrinsic.** A5-741 quantifies over every real arc in the W8 orbit at z_0(N-), on or off the
+   slice. D is a real linear bijection of C^15 with C(Dz) = D C(z) D (T1), so ker C(Dz) = D ker C(z). D maps the W8
+   orbit onto itself (T4), real points to real points and z_0(N-) to z_0(N+) (T2), and is orthogonal, so it maps
+   z_0(N-)^perp to z_0(N+)^perp. Hence the limit set at N+ is the D-image of the limit set at N-. The transversality of
+   the N+ slice (T10) is used only to express Gamma_0(N+) on the N+ weight slice.
 
 ## Controls
 
@@ -64,10 +78,18 @@ T1 replaces the 3,003-minor sweep of A5-741 at N+. Every rank and kernel stateme
 | chi_8 with the sign of z_3 flipped (not a character) | T1, T3 | 15 of 15 basis matrices fail; every closure pair fails (1 nonzero normal form for W8, Iso and N+-, 37 for X+-) |
 | arc b read in N+ coordinates without P | T8 | two W8 generators nonzero; rank 14 at r = 3/7 |
 | limit of P a with its first coordinate plus 1 | T9 | 19 relations of K(N+) nonzero |
+| one normal vector of build_slice("N+") replaced by a tangent vector | T10 | joint rank below 15 |
 
 chi_9 sends z_0(N-) to -z_0(N+) and passes every closure check. The scaling by -1 lies in C^* and fixes every
 kernel, so chi_9 is a projective transport, not a failed control.
-`--self-test` rejects seventeen mutated records, in normal and -O modes.
+`--self-test` rejects twenty-three mutated records, in normal and -O modes. The mutants alter recorded fields and test the
+verdict function; the mathematical controls run inside `--check`.
+
+## Added after review
+
+T10 and its expectation were written after the local review of this record and before its first run. The expectation is
+tangent rank 6 and joint rank 15, as at N- in A5-741, and the control (one normal vector replaced by a tangent vector)
+must give a joint rank below 15. [predictions.md](predictions.md) is frozen and does not list T10.
 
 ## Scope
 
