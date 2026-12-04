@@ -103,9 +103,10 @@ pathion kernel map, a different circuit family from conditional Ramsey.
   observation that would reject the metric as a description of a physical object, since none is claimed.
 - **Class.** Exact (Lean and exact scripts) for the consequences; no source is proposed.
 - **Gates.** `core-cataldo-wormhole-bounds-replay`, `core-cataldo-wormhole-ledger-replay`,
-  `core-cataldo-wormhole-stability-replay`, `core-cataldo-wormhole-bounds-self-test`,
-  `core-cataldo-wormhole-ledger-self-test`, `core-cataldo-wormhole-stability-self-test`; the replays compare the
-  [retained records](../../evidence/cataldo-wormhole/README.md) byte for byte.
+  `core-cataldo-wormhole-bounds-self-test`, `core-cataldo-wormhole-ledger-self-test`,
+  `core-cataldo-wormhole-stability-self-test`; the replays compare the
+  [retained records](../../evidence/cataldo-wormhole/README.md) byte for byte, and the stability search has a
+  self-test gate alone.
 
 ## Rust identifiability
 
