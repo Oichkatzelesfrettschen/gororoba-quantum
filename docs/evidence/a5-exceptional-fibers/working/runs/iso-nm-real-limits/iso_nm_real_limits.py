@@ -73,10 +73,11 @@ ARCS: dict[str, tuple[str, ...]] = {
 IN_ISO = ("iso-line", "iso-c", "b-tangent")
 OFF_ISO = ("iso-flip", "w8-a")
 # (arc, add 1 to the first limit coordinate): expected order of the 17 selected Pfaffians, and whether the limit lies on
-# V(K_Iso), on the degree-30 prime of K_W8 and on its degree-20 prime (None: not predicted)
+# V(K_Iso), on the degree-30 prime of K_W8 and on its degree-20 prime (None: not gated; the False of iso-c is the
+# retained observation of the first run, which predictions.md left open)
 LIMITS: dict[tuple[str, bool], tuple[int | None, bool, bool | None, bool | None]] = {
     ("iso-line", False): (2, True, True, True),
-    ("iso-c", False): (4, True, True, None),
+    ("iso-c", False): (4, True, True, False),
     ("iso-flip", False): (None, False, None, None),
     ("w8-a", False): (None, False, False, None),
     ("iso-line", True): (None, False, False, None),
@@ -309,7 +310,7 @@ def run_arc(name: str) -> dict[str, Any]:
     return {
         "coordinates": dict(zip(SLICE, ARCS[name], strict=True)),
         "jw_on_arc": [results[f"jw_{q}"] for q in range(1, 4)],
-        "iso_on_arc": [results[f"iso_{q}"] for q in range(1, 5)],
+        "iso_on_arc": {g: results[f"iso_{q}"] for q, g in enumerate(w8.J_ISO.split(","), 1)},
         "rank_at_0": int(results["rank_at_0"]),
         "rank_at_3_7": int(results["rank_at_3_7"]),
         "minors10": int(results["minors10"]),
@@ -437,7 +438,7 @@ def verdicts(record: dict[str, Any]) -> list[str]:
         out.append(f"L3: selections {sel}")
     for name in ("iso-line", "iso-c"):
         row = arcs[name]
-        if any(x != "0" for x in row["iso_on_arc"]):
+        if any(x != "0" for x in row["iso_on_arc"].values()):
             out.append(f"{name}: J0 does not vanish on the arc")
         if row["rank_at_0"] != 6 or row["rank_at_3_7"] != 10:
             out.append(f"{name}: ranks {row['rank_at_0']}, {row['rank_at_3_7']}, expected 6 and 10")
@@ -447,18 +448,19 @@ def verdicts(record: dict[str, Any]) -> list[str]:
         if arcs[name]["pfaffian10_order"] != pfaffian_order:
             out.append(f"{name}: ten-Pfaffian order {arcs[name]['pfaffian10_order']}, expected {pfaffian_order}")
     flip = arcs["iso-flip"]
-    if flip["jw_on_arc"][2] == "0" or all(x == "0" for x in flip["iso_on_arc"]):
+    if flip["jw_on_arc"][2] == "0" or all(x == "0" for x in flip["iso_on_arc"].values()):
         out.append("iso-flip: the mutated arc stays in V(J0): the quadric should be nonzero")
     tangent = arcs["b-tangent"]
     if (
-        any(x != "0" for x in tangent["iso_on_arc"])
+        any(x != "0" for x in tangent["iso_on_arc"].values())
         or tangent["rank_at_0"] != 6
         or tangent["rank_at_3_7"] != 8
+        or tangent["minors10_zero"] != tangent["minors10"]
         or tangent["minors12_nonzero"] != 0
     ):
-        out.append("b-tangent: the tangent line of b should lie in V(J0) at rank 8 (nullity 12)")
+        out.append("b-tangent: the tangent line of b should lie in V(J0) at rank 8, every 10 x 10 minor zero")
     wa = arcs["w8-a"]
-    if wa["iso_on_arc"][3] == "0" or any(x != "0" for x in wa["jw_on_arc"]) or wa["rank_at_3_7"] != 10:
+    if wa["iso_on_arc"]["s8"] == "0" or any(x != "0" for x in wa["jw_on_arc"]) or wa["rank_at_3_7"] != 10:
         out.append("w8-a: a W8 arc should satisfy J_W8 with s8 != 0 at rank 10")
     found = {(limit["arc"], limit["perturbed"]) for limit in record["limits"]}
     if found != set(LIMITS) or len(record["limits"]) != len(LIMITS):
@@ -519,6 +521,8 @@ def self_test() -> list[str]:
     record = json.loads(RECORD.read_text(encoding="utf-8"))
     if verdicts(record):
         problems.append(f"the retained record fails: {verdicts(record)}")
+    if not record.get("predictions_held"):
+        problems.append("the retained record does not carry predictions_held")
     if check_arcs():
         problems.append(f"the arcs fail their own membership check: {check_arcs()}")
     # mutants of the computation: an arc, a germ, a script identity and a selection
@@ -561,7 +565,9 @@ def self_test() -> list[str]:
         lambda r: r["arcs"]["iso-line"].update(pfaffian10_order=4),
         lambda r: r["arcs"]["iso-c"].update(minors12_nonzero=1),
         lambda r: r["arcs"]["b-tangent"].update(rank_at_3_7=10),
-        lambda r: r["arcs"]["w8-a"].update(iso_on_arc=["0", "0", "0", "0"]),
+        lambda r: r["arcs"]["w8-a"].update(iso_on_arc=dict.fromkeys(w8.J_ISO.split(","), "0")),
+        lambda r: r["arcs"]["b-tangent"].update(minors10_zero=r["arcs"]["b-tangent"]["minors10"] - 1),
+        lambda r: r["limits"][1]["primes24"][0].__setitem__(2, 0),
         lambda r: r["limits"][0].update(relations17_nonzero=3),
         lambda r: r["limits"][1]["primes24"][1].__setitem__(2, 5),
         lambda r: r["limits"][0]["primes17"].append([20, 0, 0]),

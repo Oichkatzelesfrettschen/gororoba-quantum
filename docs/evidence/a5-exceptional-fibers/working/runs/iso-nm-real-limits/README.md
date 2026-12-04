@@ -28,13 +28,16 @@ The claims are made at one basepoint. Nothing here concerns N+, the other incide
 | bordered kernel, real reading of the complex chart | cited theorem | A5-411, A5-417 |
 | local product at the transverse slice | cited theorem | A5-415 |
 | J0 is the prime ideal of the Iso closure on the slice | cited theorem | A5-744 |
-| Gamma_0 = Proj F(I) = V_+(K_Iso), K_Iso prime of degree 23 | cited theorem | A5-446, A5-474, A5-475, A5-731, A5-733 |
+| K_Iso prime of degree 23, equal to the fiber cone F(I), on 17 generators that span the 126 | cited theorem | A5-446, A5-474, A5-475, A5-731, A5-733 |
+| Gamma_0 = Proj F(I): Schur kernel, Pfaffians as Pluecker coordinates, graph closure as blowup | argument from the external theorems below on the cited inputs, no machine check | steps 1 to 4 of the identification |
 | closure equals Euclidean closure; curve selection; blowup and its fiber | cited external theorem | Mumford I.10; Basu and Roy; Eisenbud and Harris IV-22, IV-23; Fulton B.6.3, B.5.1 |
 | Gamma_0 lies in C_30 and not in C_20 | hypothesis, tested at two arcs | L8 and L9 of [predictions.md](predictions.md) |
 
 ## Setting
 
-The weight slice of A5-421 at the N- basepoint z_0 is z_0 + sum_k s_k n_k, s in C^9. The 15 x 15 skew matrix C(s) is
+The weight slice of A5-421 at the N- basepoint z_0 is z_0 + sum_k s_k n_k, s in C^9. A5-421 is cited as the home
+of the slice alone: its status is survives for a rerun comparison that this deduction does not use, since K_Iso
+enters through A5-446 and A5-475. The 15 x 15 skew matrix C(s) is
 the C block of [map-im-qi.sing](../iso-induced-slice-map/map-im-qi.sing), and it equals that of
 [map-wm-qi.sing](../w8-induced-slice-map/map-wm-qi.sing) on every one of its 105 lines, as do lines 1 to 149, which
 build the frame, the Schur form W and the enumeration of the 126 principal 4-Pfaffians. The producer checks:
@@ -111,7 +114,9 @@ So Gamma_0 = Proj F(I) = V_+(K_Iso) as sets, in characteristic 0.
 ## Controls
 
 [iso_nm_real_limits.py](iso_nm_real_limits.py) evaluates each arc exactly over Q(i)[r] in Singular 4.4.1.
-[predictions.md](predictions.md), committed before the producer existed, states each value. Every prediction held.
+[predictions.md](predictions.md), committed before the producer existed, states each value. Every evaluated prediction held. The second clause of L7 (the seven W8-only coordinates as fixed
+combinations of the 17) was not evaluated, and L8 and L9 are hypotheses held at the computed points. The iso-c limit
+lying off the degree-20 prime was left open by the predictions; it is a retained observation that the verdict now gates.
 
 | Arc | Coordinates s(r) | J0 on arc | rank at 0, at 3/7 | ten-Pfaffian order | nonzero 12 x 12 minors |
 |---|---|---|---|---|---|
@@ -121,7 +126,9 @@ So Gamma_0 = Proj F(I) = V_+(K_Iso) as sets, in characteristic 0.
 | b-tangent | r (1, 2, 0, 0, 0, 3, 0, 0, 0) | 0 (all four) | 6, 8 | (nullity 12, not an Iso arc) | 0 of 455 |
 | w8-a | r (1, 2, 3, 0, 5, 7, 0, 11, -197/4) | s8 = 11 r | 6, 10 | 2 | 0 of 455 |
 
-Arcs iso-line and iso-c satisfy J0 and have rank exactly 10 for small r != 0, so they are Iso arcs off the endpoint.
+Arcs iso-line and iso-c satisfy J0. Every principal 12 x 12 minor vanishes identically in r, so the rank is at most 10
+on the arc (C is skew), and a principal 10 x 10 minor is a nonzero polynomial in r of finite order at 0, so the rank
+is exactly 10 for all small r != 0; the arcs are Iso arcs off the endpoint. The rank of iso-flip is read at r = 3/7 only.
 Arc b-tangent lies in V(J0) at rank 8, a point of the closure outside the Iso orbit. Arc w8-a is a W8 arc with s8 != 0.
 
 **Limit points.** One Singular run takes, for each arc, the leading coefficients of the 17 selected Pfaffians of W (the
@@ -183,4 +190,5 @@ From the repository root, with Singular 4.4 on PATH and python-flint, sympy and 
 The recorded run takes about 88 s wall and 87 MB on the compute workstation. `--check` recomputes everything and exits
 1 when the record differs or a prediction fails. `--self-test` runs without Singular. It checks that mutated arcs, a
 mutated germ, a changed byte of the Iso script, a foreign Pfaffian in the selection, a moved or unmirrored C line and
-nineteen mutated records each fail.
+twenty-one mutated records each fail. The record mutants exercise the verdict function alone; the arc, germ,
+script, selection and C-line mutants recompute, and a defect of the Singular computation is caught by `--check`.

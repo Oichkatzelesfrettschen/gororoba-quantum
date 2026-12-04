@@ -12,12 +12,12 @@
         "s8": "0",
         "s9": "0"
       },
-      "iso_on_arc": [
-        "0",
-        "0",
-        "0",
-        "0"
-      ],
+      "iso_on_arc": {
+        "s4": "0",
+        "s5^2+4*s1*s9+4*s2*s8+4*s3*s6": "0",
+        "s7": "0",
+        "s8": "0"
+      },
       "jw_on_arc": [
         "0",
         "0",
@@ -45,12 +45,12 @@
         "s8": "0",
         "s9": "5*r^2"
       },
-      "iso_on_arc": [
-        "0",
-        "0",
-        "0",
-        "0"
-      ],
+      "iso_on_arc": {
+        "s4": "0",
+        "s5^2+4*s1*s9+4*s2*s8+4*s3*s6": "0",
+        "s7": "0",
+        "s8": "0"
+      },
       "jw_on_arc": [
         "0",
         "0",
@@ -82,12 +82,12 @@
         "s8": "0",
         "s9": "(109/4)*r"
       },
-      "iso_on_arc": [
-        "0",
-        "0",
-        "218*r^2",
-        "0"
-      ],
+      "iso_on_arc": {
+        "s4": "0",
+        "s5^2+4*s1*s9+4*s2*s8+4*s3*s6": "218*r^2",
+        "s7": "0",
+        "s8": "0"
+      },
       "jw_on_arc": [
         "0",
         "0",
@@ -119,12 +119,12 @@
         "s8": "0",
         "s9": "(-109/4)*r"
       },
-      "iso_on_arc": [
-        "0",
-        "0",
-        "0",
-        "0"
-      ],
+      "iso_on_arc": {
+        "s4": "0",
+        "s5^2+4*s1*s9+4*s2*s8+4*s3*s6": "0",
+        "s7": "0",
+        "s8": "0"
+      },
       "jw_on_arc": [
         "0",
         "0",
@@ -155,12 +155,12 @@
         "s8": "11*r",
         "s9": "(-197/4)*r"
       },
-      "iso_on_arc": [
-        "0",
-        "0",
-        "0",
-        "11*r"
-      ],
+      "iso_on_arc": {
+        "s4": "0",
+        "s5^2+4*s1*s9+4*s2*s8+4*s3*s6": "0",
+        "s7": "0",
+        "s8": "11*r"
+      },
       "jw_on_arc": [
         "0",
         "0",
@@ -217,7 +217,7 @@
     "iso_selection_log_sha256": "38aa1d3f3619b380d6c95e3e46c5975837ce8dcb1b74b91002b37c5f4b5e3dd4",
     "iso_source": "docs/evidence/a5-exceptional-fibers/working/runs/iso-induced-slice-map/map-im-qi.sing",
     "iso_source_sha256": "a6a586164e71e000fe8a3d17418b1f48960147c9e1c533550a7d59e0c4df395f",
-    "producer_sha256": "32f81026f63246b8f3779ef6fece6851335bad0506bd97542defb22168a354f4",
+    "producer_sha256": "f9a5e03ee6c9cb79824660348bcff27cba1fb4edb69895b8a81fb104e35a7ce5",
     "w8_producer_sha256": "41d4fddb5c33c4157ec6aad39e6581fca25c880ae262608fb85e198340b3e9eb",
     "w8_relations_log_sha256": "fb8652b36db7bc6a15942bbbffa2faea12be7755db781339bbe76a826c6ff167",
     "w8_selection_log_sha256": "7933e5c54add0a65faa8e21a9cf3cd63911032ba6218389ca6854e0dd3d87263",
