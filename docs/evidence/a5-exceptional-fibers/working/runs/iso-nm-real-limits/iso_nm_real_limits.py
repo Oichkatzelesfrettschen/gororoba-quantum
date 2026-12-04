@@ -324,11 +324,13 @@ def run_arc(name: str) -> dict[str, Any]:
 
 
 def run_stage(stage: str) -> Any:
-    """One independent unit of the run: an arc sweep, the limit stage or the germ replay."""
+    """One independent unit of the run: an arc sweep, the limit stage, the germ replay or an X exclusion row."""
     if stage == "limits":
         return run_limits()
     if stage == "germ":
         return run_germ()
+    if stage.startswith("x:"):
+        return x_exclusion_row(stage[2:])
     return run_arc(stage)
 
 
@@ -355,8 +357,8 @@ def check_arcs(arcs: dict[str, tuple[str, ...]] | None = None, germ: str = J_ISO
     return out
 
 
-def x_exclusion() -> dict[str, Any]:
-    """Generators of the X+ and X- closure ideals nonzero on each Iso arc, and generator 4 of map-xm-qi.sing."""
+def x_exclusion_row(name: str) -> dict[str, Any]:
+    """Generators of the X+ and X- closure ideals nonzero on one Iso arc, and generator 4 of map-xm-qi.sing."""
     import sympy as sp
     import weight_slice_fiber_relations as weight
 
@@ -367,26 +369,23 @@ def x_exclusion() -> dict[str, Any]:
     xm_line = ideal_line(_lines(XM_SOURCE))
     groups = re.split(r"\),\(", xm_line.strip()[1:-1])
     _require(len(groups) >= 4, "map-xm-qi.sing has fewer than four germ generators")
-    out: dict[str, Any] = {}
-    for name in ("iso-line", "iso-c"):
-        values = {
-            names[s]: sp.sympify(x.replace("^", "**"), locals={"r": r}) for s, x in zip(SLICE, ARCS[name], strict=True)
-        }
-        row: dict[str, Any] = {}
-        for source in ("xp", "xm"):
-            generators = weight.source_equations(piece, source)
-            vals = [sp.expand(sp.sympify(g.replace("^", "**"), locals=names).subs(values)) for g in generators]
-            row[f"{source}_generators"] = len(generators)
-            row[f"{source}_nonzero_on_arc"] = sum(1 for v in vals if v != 0)
-        gen4 = sp.sympify(groups[3].replace("^", "**"), locals=names)
-        row["xm_line_generator4"] = str(sp.expand(gen4.subs(values)))
-        out[name] = row
-    return out
+    values = {
+        names[s]: sp.sympify(x.replace("^", "**"), locals={"r": r}) for s, x in zip(SLICE, ARCS[name], strict=True)
+    }
+    row: dict[str, Any] = {}
+    for source in ("xp", "xm"):
+        generators = weight.source_equations(piece, source)
+        vals = [sp.expand(sp.sympify(g.replace("^", "**"), locals=names).subs(values)) for g in generators]
+        row[f"{source}_generators"] = len(generators)
+        row[f"{source}_nonzero_on_arc"] = sum(1 for v in vals if v != 0)
+    gen4 = sp.sympify(groups[3].replace("^", "**"), locals=names)
+    row["xm_line_generator4"] = str(sp.expand(gen4.subs(values)))
+    return row
 
 
 def build() -> dict[str, Any]:
     iso_lines, w8_lines = _lines(SOURCE), _lines(w8.SOURCE)
-    stages = [*ARCS, "limits", "germ"]
+    stages = [*ARCS, "limits", "germ", *(f"x:{name}" for name in X_EXPECTED)]
     rows = parallel.ordered_map(run_stage, stages, min_items=2)
     by_stage = dict(zip(stages, rows, strict=True))
     return {
@@ -407,7 +406,7 @@ def build() -> dict[str, Any]:
         "selection": selection_check(selection_of(SOURCE_LOG), selection_of(w8.SOURCE_LOG)),
         "germ_replay": by_stage["germ"],
         "slice": w8.slice_binding("\n".join(c_block_of(iso_lines))),
-        "x_exclusion": x_exclusion(),
+        "x_exclusion": {name: by_stage[f"x:{name}"] for name in X_EXPECTED},
         "arcs": {name: by_stage[name] for name in ARCS},
         "limits": by_stage["limits"],
     }
