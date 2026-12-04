@@ -319,7 +319,8 @@ Findings, each with its falsifier:
    `--row OMEGA:CLOSURE --grid N_LO,N_HI` of the script prints any single row quoted here.
 
 Bound: two declared closures and seven probes, even modes, two grids and two map scales. A bounded search that finds no growing mode is
-not a stability proof; a model-independent statement remains open.
+not a stability proof; a model-independent statement remains open. The review of the verdict logic is
+[recorded here](../../archive/reviews/cataldo-stability-verdict/README.md).
 
 ## Cross-references
 
