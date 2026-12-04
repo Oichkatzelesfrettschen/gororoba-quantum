@@ -136,18 +136,20 @@ Ford and Roman (`arXiv:gr-qc/9510071v1`, *Phys. Rev. D* 53, 5496, 1996 — disti
     121-122 and 128). For the Gaussian g = exp(-t^2/t_0^2) (their eq. 130) the bound reads (1/(16 pi^2 t_0^3))
     [3.76 + 2.63 R_max t_0^2 + (3.42 + 197.9 (24|a| + 11|b|)) R''_max t_0^4 + 6.99 R'''_max t_0^5].
   - *Small-curvature check before use.* Kontou and Olum's first-order result needs R_max t_0^2, R''_max t_0^4 and
-    R'''_max t_0^5 all much less than 1. It needs them along the path and at every point of the path's causal
+    R'''_max t_0^5 all much less than 1, with the renormalization constants a and b of order one. It needs them along the path and at every point of the path's causal
     diamond (their Sec. VIII). R_max bounds every Ricci component in the observer's Fermi frame. The static
     throat components are 1/6, -3/2 and 1/3 in units of r_0^-2. Boosted to the free-fall frame (gamma = 4/3,
     v = sqrt(7)/4), R_t't' = -0.870, R_r'r' = -2.537 and R_t'r' = -1.568, so R_max = 2.54 r_0^-2 at the throat;
     the Ricci tensor falls as r^-4 away from it. At the free-fall sampling time c tau_0 = 4.29e-3 r_0, R_max t_0^2 =
-    4.7e-5, and the curvature derivatives vary on the scale r_0, so the higher terms are of order (t_0/r_0)^4 = 3e-10.
-    The assumptions hold with a margin of about 1e4.
+    4.7e-5, a margin of about 1e4 on the first condition. The curvature derivatives vary on the scale r_0, so the
+    higher terms are estimated at (t_0/r_0)^4 = 3e-10; that is a scale estimate, and the supremum over the causal
+    diamond, global hyperbolicity of the geometry and the derivative bounds themselves are not computed.
   - *Leading term, on paper.* Per unit sampling weight the Gaussian flat bound is 3/(16 pi^2 t_0^4), exactly
-    twice the Lorentzian 3/(32 pi^2 tau_0^4), since the integral of g''^2 is 3 sqrt(pi/2)/t_0^3. At t_0 = tau_0 the
-    free-fall ratio therefore reads 3.69e76 in place of 7.38e76. The curvature term changes it by 2.63 R_max t_0^2 /
-    3.76 = 3.3e-5 relative. The width of a Gaussian and the width of a Lorentzian are matched by convention, so the
-    stable content is the order 1e76 and its scaling (r_m / t_0)^4. The admissible compactly supported g of the
+    twice the Lorentzian 3/(32 pi^2 tau_0^4), since the integral of g''^2 is 3 sqrt(pi/2)/t_0^3. At t_0 = tau_0, with the
+    boosted density averaged over the same Gaussian weight (a shift of -5.8e-6 from the throat value, against
+    -5.05e-3 for the Lorentzian), the free-fall ratio reads 3.71e76 in place of 7.38e76. The curvature term changes it by 2.63 R_max t_0^2 /
+    3.76 = 3.3e-5 relative. The Gaussian is not compactly supported, so it lies outside the Fewster-Smith hypothesis,
+    and the width of a Gaussian and the width of a Lorentzian are matched by convention, so the stable content is the order 1e76 and its scaling (r_m / t_0)^4. The admissible compactly supported g of the
     theorem changes the constant, and Kontou and Olum's integrals I_2 to I_7 evaluated on Cataldo's Ricci tensor
     along the geodesic give the computed value. Both are open steps.
   - Neither inequality establishes an available Casimir source. Each bounds a free quantum field's sampled energy
@@ -332,23 +334,28 @@ Findings, each with its falsifier:
    a shooting solution of the s^2 = 0 equation in the review round gives 3.27707.
    Stiffness above the threshold does not stabilize the throat. At C = 10 the even reduced equation carries an
    oscillatory growing mode, s^2 = -1.657715 +- 0.176672 i, Re(s) = 0.06851 c/r0, an e-folding time of 14.6 r0/c
-   (`shooting` of the script). Two-sided shooting in proper radial distance decides it: the root holds to 3.5e-6
-   across the two outer conditions (decaying local root, X = 0), outer radii l = 200 and 800 r0, and two throat
-   starts. The y0 -> 0 limit lies 1.0e-5 from the finite-difference pair (closure probe stiff:10). A winding count
-   of the matching function finds one eigenvalue in the disk of radius 1.15 about -2 + 1.2 i and none in the disk
-   of radius 0.55 about 0.3 + 0.6 i. The same solver recovers the isotropic mode 0.8684484 (1.7e-7 from the
-   finite-difference value) and the stiff:3.2 mode 0.020371. The eigenvector peaks at y = 6.5 (l = 45 r0) and decays
-   as exp(-Re(s) l / sqrt(3)), slowly enough that a quarter of a grid's resolution sits in its tail. The
-   reconstructed mode satisfies the angular Einstein equation, which the reduction leaves unused, to 4e-11; a
-   mutant that takes X'' to X'''' at s^2 + 0.01 misses it by 3e-3. The Chebyshev collocation misses the pair
-   because it is unresolved there: at scale 16 its nearest eigenvalue lies 0.177, 0.131 and 0.060 away at orders
-   401, 801 and 1201, moving with the order. At n = 301 and scale 4 it lies 0.18 away (`chebyshev_cross_check`),
+   (`shooting` of the script; record `docs/evidence/cataldo-stability-shooting/shooting.json`). Two-sided shooting
+   in proper radial distance finds it consistently: the root holds to 3.5e-6 across the two outer conditions
+   (decaying local root, X = 0), outer radii l = 200 and 800 r0, and two throat starts, and to 6e-9 under a halved
+   step, a match point moved to l = 8 and 12, and a doubled throat mesh. The y0 -> 0 limit lies 1.0e-5 from the finite-difference pair (closure probe stiff:10). A winding count
+   of the matching function, unchanged under doubled sampling with its largest phase step below 0.4 rad, finds one
+   eigenvalue in the disk of radius 1.15 about -2 + 1.2 i and none in the disk of radius 0.55 about 0.3 + 0.6 i. The same solver recovers the isotropic mode 0.8684484 (1.7e-7 from the
+   finite-difference value) and the stiff:3.2 mode 0.020371. The eigenvector peaks at y = 6.5 (l = 45 r0) and keeps 0.13 of
+   its peak at l = 150; its decay rate approaches the far-field value Re(s)/sqrt(3) = 0.040 only slowly. The
+   assembled mode is continuous at the match (relative derivative jump 2e-9, against 0.10 at s^2 + 0.01). The
+   angular Einstein equation, which the reduction leaves unused, holds to 4e-11; by the contracted Bianchi identity
+   it holds for any local solution at any s^2, so it checks the symbolic reduction, not the eigenvalue. The
+   Chebyshev collocation does not resolve the pair at the tested orders: at scale 16 its nearest eigenvalue lies
+   0.177, 0.131 and 0.060 away at orders 401, 801 and 1201, still moving with the order; the cause of the slow
+   convergence (hypothesis: a non-normal operator and the slow tail) is not isolated. At n = 301 and scale 4 it lies 0.18 away (`chebyshev_cross_check`),
    while the isotropic real mode converges to 1e-9. The throat start sets the accuracy. The reduced equation has a
    regular singular point there, c1 ~ -4/y with exponents 0 and 3, so a truncated even series seeds the odd y^3
-   solution, and the root moves linearly in the start y0 (2e-4 at y0 = 1e-3). The pair is a mode of the declared
-   stiffness law alone. The law adds a pressure proportional to the displacement, which no energy functional
-   generates, and a non-real eigenvalue shows that the law is not self-adjoint in any inner product that
-   normalizes its modes. The result says nothing about Casimir-like matter at large. A variational bound over a
+   solution, and the root moves linearly in the start y0: by 1.8e-4 for the isotropic mode and 3.9e-4 for the
+   C = 10 pair at y0 = 1e-3, with the ratio of the shifts at y0 = 1e-3 and 1e-4 equal to 10.11 against 10.09 for
+   an exactly linear bias. The pair is a mode of the declared stiffness law alone. A non-real eigenvalue shows that
+   the operator with this law, its throat condition and its decaying outer condition is not self-adjoint in any
+   positive-definite inner product that normalizes its modes; whether the law itself, rather than the domain or
+   the boundary form, carries the asymmetry needs a formal-adjoint calculation, which is open. The result says nothing about Casimir-like matter at large. A variational bound over a
    response class must also handle the throat: the weight of the Sturm-Liouville form of the reduced equation
    grows as y^-2 there while the even branch keeps X(0) != 0, so the naive weighted norm of that branch diverges,
    and a bound needs a variable regular at the throat. At C = 6 a finite-difference pair -0.727 +- 0.0166 i moves
