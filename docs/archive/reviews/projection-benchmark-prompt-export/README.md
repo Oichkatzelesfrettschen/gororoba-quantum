@@ -13,6 +13,15 @@ leak check, parsing, grading and the command line). It did not read the test fil
 | The 5D prompt items carry `witness_affine_rank`, the grader enforces it, and the question text said "no further constraint on X" without defining it | Confirmed: `grade_submission` checks `affine_rank(witness) == required_affine_rank` | The question states the requirement on the witnesses |
 | Whether a valid witness pair other than the reference pair scores 1 | Not covered by a test | A test submits the reference witness b with 3b - 2a and requires a pass |
 
+## Hosted Codex round
+
+Codex reviewed commit `9ef0930b4e` and posted two findings; both are fixed in `ef970f22f`.
+
+| Finding | Verdict against the source | Resolution |
+|---|---|---|
+| P1: the per-item grading loop is a serial loop over independent CPU-bound items, which the repository guide routes through `parallel.py` | Confirmed: the loop of `grade_against_key` called `_grade_key_item` directly | `_grade_key_item_worker` runs through `ordered_map` with `min_items=8`, in sorted item order; a key defect still propagates |
+| P2: a twist-map key `1/0` passes the pattern and `Fraction(k)` raises `ZeroDivisionError` past both handlers | Confirmed: `_parse_twist_map` built the key with `Fraction` directly | keys parse through `_parse_rational`; a test requires score 0 on that item and a pass on the other five |
+
 ## Limits
 
 The public script holds every fixture, so the export blinds only a solver that sees the prompt file alone. The digests
