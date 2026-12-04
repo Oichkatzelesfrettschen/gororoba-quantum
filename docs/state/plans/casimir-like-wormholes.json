@@ -320,6 +320,30 @@
             }
           ],
           "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
+        },
+        {
+          "result": "Advisor follow-up of PR 1167: assembled-mode arrays checked against the reduced equation (2e-5; mutants 0.9 to 14), isotropic control matched at l = 3; validate() passes in 156 s and the test file passes 21 of 21.",
+          "observed_at": "2026-12-04T07:42:32+00:00",
+          "revision": "1f520ef730a0bd61602576b104d36c09545d0d97",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_stability.py",
+              "sha256": "2aeec6ce89b5c476ac03428f675dd4020d9aac6785e586db44416ddc979a354f"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_stability.py",
+              "sha256": "77345a65972a4a860af72df690e3d64cc99532292eae88019ba0d91de562890a"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "75c4a5efc5057e8ba5a6ddc2dfbe2241f3844454d77a33e303cbd382bd845327"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-shooting/shooting.json",
+              "sha256": "7bfb04f0560d4b4940154efd16539a85fb3b08c130bb5659977bca80adbd3999"
+            }
+          ],
+          "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
         }
       ]
     },
@@ -424,6 +448,18 @@
             {
               "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
               "sha256": "0fbfdbbafc50d9d18ae65c712f2cc25a73f3ad552f398f8037a51a3b88b0eb85"
+            }
+          ],
+          "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
+        },
+        {
+          "result": "Note revised after the Advisor review (array check, formal symmetry, paper-level QI figure); Lean successor citations unchanged.",
+          "observed_at": "2026-12-04T07:42:32+00:00",
+          "revision": "1f520ef730a0bd61602576b104d36c09545d0d97",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "75c4a5efc5057e8ba5a6ddc2dfbe2241f3844454d77a33e303cbd382bd845327"
             }
           ],
           "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
