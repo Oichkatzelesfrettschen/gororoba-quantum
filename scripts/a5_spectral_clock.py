@@ -522,6 +522,12 @@ def build_result() -> dict[str, Any]:
     generator_jobs = [(name, t, name) for name in GENERATORS for t in NONZERO_TS]
     generators = parallel.ordered_map(generator_item, generator_jobs, min_items=2)
     far_differs = product("far", Fraction(1), unit(2), unit(4)) != product("a5", Fraction(1), unit(2), unit(4))
+    names = list(GENERATORS)
+    single_flips = parallel.ordered_map(single_flip_item, list(NONZERO_TS), min_items=2)
+    twists = parallel.ordered_map(twist_item, list(TWISTS), min_items=2)
+    conjugations = parallel.ordered_map(conjugation_holds, [(t, -1) for t in SIGNED_TS], min_items=2)
+    weights = parallel.ordered_map(basis_weights, names, min_items=2)
+    echoes = parallel.ordered_map(quarter_turn_echo, names, min_items=2)
     return {
         "schema": "a5-spectral-clock-v1",
         "plane_signs": plane_signs(),
@@ -537,20 +543,20 @@ def build_result() -> dict[str, Any]:
             "same_generator": {label(t): by_rate[f"far {label(t)}"] == by_rate[f"a5 {label(t)}"] for t in RATE_TS},
         },
         "k8_orientation_mutant": {label(t): by_rate[f"orient {label(t)}"] for t in RATE_TS},
-        "k8_single_flip": {label(t): single_flip_item(t) for t in NONZERO_TS},
+        "k8_single_flip": {label(t): row for t, row in zip(NONZERO_TS, single_flips, strict=True)},
         "k9_kernels_b2_against_a5": {name: row for (name, _), row in zip(kernel_jobs, kernels, strict=True)},
-        "k10_twists": {name: twist_item(name) for name in TWISTS},
-        "k11_conjugation": {label(t): conjugation_holds((t, -1)) for t in SIGNED_TS},
+        "k10_twists": dict(zip(TWISTS, twists, strict=True)),
+        "k11_conjugation": {label(t): holds for t, holds in zip(SIGNED_TS, conjugations, strict=True)},
         "k12_generators": {
             f"{name} {label(t)}": row for (name, t, _), row in zip(generator_jobs, generators, strict=True)
         },
-        "k13_basis_inputs": {name: basis_weights(name) for name in GENERATORS},
+        "k13_basis_inputs": dict(zip(names, weights, strict=True)),
         "two_evolution_gain_law": {
             "cases": len(GAIN_JOBS),
             "holds": all(gain_law_holds(job) for job in GAIN_JOBS),
             "null_arm_ratio_at_t0": label(phase_ratio((Fraction(0), Fraction(1, 10), Fraction(1, 20)))),
         },
-        "quarter_turn_echo": {name: quarter_turn_echo(name) for name in GENERATORS},
+        "quarter_turn_echo": dict(zip(names, echoes, strict=True)),
     }
 
 
