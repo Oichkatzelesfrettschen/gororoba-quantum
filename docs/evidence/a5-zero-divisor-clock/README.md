@@ -140,7 +140,7 @@ all inputs detects.
     "$PYTHON" -B -W error scripts/a5_zero_divisor_clock.py --self-test
 
 `--check` recomputes the record and compares bytes (1.6 s, 38 MB under ci-py3.14.7 with python-flint 0.9).
-`--self-test` runs twelve controls in normal and `-O` modes (4.2 s for the pair): eight pair a property on the
+`--self-test` runs twelve controls (2.1 s): eight pair a property on the
 record's input with a mutant table, operand, parameter or step count on which it fails, and four feed `validate` a
 tampered record. Gates
 `core-a5-zero-divisor-clock` and `core-a5-zero-divisor-clock-self-test`.
