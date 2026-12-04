@@ -1682,7 +1682,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error -m pytest -n auto --dist loadgroup --durations=15 --ignore=tests/test_cli_self_tests.py --ignore=tests/test_cli_record_checks.py --ignore=tests/ci --ignore=tests/test_unittest_suites.py --ignore=tests/test_run_ledgers.py --ignore=tests/gororoba_quantum/test_live_run_wide_records.py --ignore=tests/gororoba_quantum/test_qpu_planning_segmented_sweep.py --ignore=tests/gororoba_quantum/test_law_encoding.py --ignore=tests/scripts/test_quandela_mcp_contract.py --ignore=tests/scripts/test_quandela_mcp_transport.py --ignore=tests/scripts/test_quandela_acquisition_contracts.py --ignore=tests/scripts/test_compare_submitted_circuits.py --ignore=tests/scripts/test_photonic_compilation_audit.py --ignore=tests/scripts/test_qi_matched_zero_divisor.py --ignore=tests/scripts/test_cd_star_lattice.py --ignore=tests/scripts/test_n21_q143_segmented_sweep.py tests",
       "name": "core-615",
-      "seconds": 15.1,
+      "seconds": 1212.0,
       "workers": "all"
     },
     {
@@ -6777,6 +6777,62 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "if [ \"${GOROROBA_SINGULAR_REQUIRED:-0}\" = 1 ]; then \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/w8-np-chi8-transport/w8_np_chi8_transport.py --check; else echo \"skipped: Singular 4.4 is absent here; rerun with GOROROBA_SINGULAR_REQUIRED=1 on a host with Singular 4.4 to replay this record\"; exit 77; fi",
+      "name": "core-a5-w8-np-chi8-transport",
+      "seconds": 90.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-exceptional-fibers/working/runs/w8-np-chi8-transport/result.json"
+      ],
+      "requires": [
+        "singular"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/w8-np-chi8-transport/w8_np_chi8_transport.py --self-test && \"$PYTHON\" -B -W error -O docs/evidence/a5-exceptional-fibers/working/runs/w8-np-chi8-transport/w8_np_chi8_transport.py --self-test",
+      "name": "core-a5-w8-np-chi8-transport-self-test",
+      "seconds": 1.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-induced-map/iso_nm_induced_map.py --check",
+      "name": "core-a5-iso-nm-induced-map",
+      "seconds": 20.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-induced-map/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-induced-map/iso_nm_induced_map.py --self-test && \"$PYTHON\" -B -W error -O docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-induced-map/iso_nm_induced_map.py --self-test",
+      "name": "core-a5-iso-nm-induced-map-self-test",
+      "seconds": 1.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-germ-equality/iso_nm_germ_equality.py --check",
+      "name": "core-a5-iso-nm-germ-equality",
+      "seconds": 15.0,
+      "replays": [
+        "docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-germ-equality/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-germ-equality/iso_nm_germ_equality.py --self-test && \"$PYTHON\" -B -W error -O docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-germ-equality/iso_nm_germ_equality.py --self-test",
+      "name": "core-a5-iso-nm-germ-equality-self-test",
+      "seconds": 1.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/iso-induced-slice-map/iso_induced_slice_map.py --verify",
       "name": "core-a5-iso-induced-slice-map-records",
       "seconds": 6.0,
@@ -7708,6 +7764,18 @@
       "replays": [
         "results/quantum_inspire/cases/pathion_null_rotation_scan_qx",
         "results/quantum_inspire/cases/pathion_null_rotation_scan_tuna_17"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/qi_pathion_null_phase_scan_cases.py --check results/quantum_inspire/cases",
+      "name": "core-pathion-null-phase-scan-case-replay",
+      "seconds": 3864.0,
+      "workers": "all",
+      "replays": [
+        "results/quantum_inspire/cases/pathion_null_phase_scan_qx",
+        "results/quantum_inspire/cases/pathion_null_phase_scan_tuna_17"
       ]
     },
     {

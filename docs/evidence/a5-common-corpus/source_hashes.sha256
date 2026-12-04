@@ -15,3 +15,9 @@ bd7eaa07e9415ff9a73c33d523e991de05af70f63663f8d04cb491b37696f383  scripts/a5_sca
 3d343b251cd0adb492093dd23d42ff484f4ea1389db7658eb9e96a3d632c7bb2  docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/check_column.py
 a6a586164e71e000fe8a3d17418b1f48960147c9e1c533550a7d59e0c4df395f  docs/evidence/a5-exceptional-fibers/working/runs/iso-induced-slice-map/map-im-qi.sing
 1d77a20dc51974670b7b7989344acc5cbfdee1f4d1c5b2177fc9996fa8a38218  docs/evidence/a5-exceptional-fibers/working/runs/iso-induced-slice-map/induced-im.json
+be10a654b4ef03b155b8e677feb6a7330727a46a16b54ffcbe2aec9e29a61b86  docs/evidence/a5-exceptional-fibers/working/runs/w8-np-chi8-transport/result.json
+a3f1ae05bbcb71d4f6d03b4c583a84fc5b5c671d5770ba98dceb32c69511684d  docs/evidence/a5-exceptional-fibers/working/runs/w8-np-chi8-transport/w8_np_chi8_transport.py
+03635c4f42851385e6412c26b1ff66a012f8514062c1623d3b9a492809266c96  docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-induced-map/result.json
+de331260575d5d9a68185f6a3a19e830e51be8dc0a19c7043a08583c08fcfb34  docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-induced-map/iso_nm_induced_map.py
+8db2f614845dcda87a8166983388c72bf2f1a449cd4aac7c3749768b02adbac5  docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-germ-equality/result.json
+088c2795ca21b2beba23c0107e030ae495594addde472b1c6bd484dbbcf9eaac  docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-germ-equality/iso_nm_germ_equality.py
