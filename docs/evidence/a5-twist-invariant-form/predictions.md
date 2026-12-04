@@ -59,3 +59,18 @@ Levels k = 2, 3, 4, 5 throughout.
 - F3: an operator value other than 15/289 at t = 3, or a pair (s, s') of the stated family with different R.
 - F4: dim F = 1 on the mutant.
 - F5: any other kernel dimension.
+
+## Outcome of the first run (2026-12-03, PST)
+
+F1 to F5 held at every level; the run took 117.5 s on the compute workstation.
+
+- dim G(Q) (no prediction) equals dim F(Q) on every twist of the test set except one: G(I) has dimension 4 at k = 2.
+- Mutant dimensions (recorded): dim F = dim G = 2 at k = 2 to 5.
+
+## Follow-up prediction, written after the first run and before the second
+
+At a scalar twist every L^Q_(e_i) is skew, so G(t I) is the commutant of the left multiplications. At k = 2 and
+t = 1 the algebra is the quaternions, associative, and its commutant is the four right multiplications.
+
+- **G1.** At t = -1 the product is the opposite algebra, associative at k = 2: dim G(-I) = 4 at k = 2 and 1 at
+  k = 3, 4, 5, with dim F(-I) = 1 at every level. Falsifier: any other dimension.

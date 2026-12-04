@@ -1,0 +1,91 @@
+# Common invariant forms of the twisted left multiplications
+
+`result.json` is the output of [`scripts/a5_twist_invariant_form.py`](../../../scripts/a5_twist_invariant_form.py)
+`--out`; [predictions.md](predictions.md) holds F1 to F5, committed before the producer existed, the outcome of the
+first run and the follow-up prediction G1. Notation follows [the twist-invariant record](../a5-twist-invariants/README.md):
+n = 2^k, a twist is a linear map Q of the pure subspace, x <>_Q y = (xy + yx)/2 + Q((xy - yx)/2), Q = t I is B_t,
+L^Q_u is left multiplication by u in that product and A_u v is the pure part of uv. Symmetry of Q is not assumed here.
+
+For a twist Q, F(Q) is the space of symmetric n x n matrices M with (L^Q_(e_i))^T M + M L^Q_(e_i) = 0 for every pure
+basis unit e_i: the symmetric bilinear forms under which every such left multiplication is skew. G(Q) is the same
+space without the symmetry of M.
+
+## Findings-ledger row
+
+- A5-745: F(Q) is R I when Q is scalar and 0 otherwise, at every level k >= 2.
+
+## Statement and proof (prose, every level k >= 2)
+
+**F(Q) is nonzero exactly when Q = t I, and then F(Q) = R I.** Write M = [[a, b^T], [b, D]] on R 1 + the pure space.
+For a pure basis unit u, L^Q_u = [[0, -u^T], [u, Q A_u]] (step 2 of the proof of A5-736, which does not use the
+symmetry of Q).
+
+1. The scalar block of the equation is 2 b^T u = 0 for every basis unit, so b = 0.
+2. The mixed block is then D u = a u for every basis unit, so D = a I.
+3. The pure block is then a (Q A_u - A_u Q^T) = 0. A nonzero M has a != 0, so Q A_u = A_u Q^T.
+4. The kernel of A_(e_i) on the pure space is R e_i (basis alternativity, step 1 of A5-736). So
+   A_(e_i) Q^T e_i = Q A_(e_i) e_i = 0 puts Q^T e_i on the line of e_i, and Q is diagonal.
+5. For diagonal Q = diag(q), step 3 at e_i applied to e_j (j != i) reads q_(i XOR j) = q_j, since
+   A_(e_i) e_j = +-e_(i XOR j). Two distinct pure indices j, l are joined by i = j XOR l, so Q = t I.
+6. Conversely, at Q = t I (t = 0 included) every L^Q_(e_i) is skew, so I lies in F(Q), and steps 1 and 2 give
+   F(Q) = R I.
+
+The proof uses neither positivity of M, nor definiteness of Q, nor symmetry of Q. It is the commutation step of
+A5-736 applied at every basis unit, in place of two units and a variance: with all units, definiteness is no longer
+needed, and the indefinite half twist on which J(e_1, e_2) vanishes has F = 0.
+
+**Step 4 is a statement about basis units.** For a pure u the kernel of A_u on the pure space is R u + ker L_u (a
+pure v orthogonal to u with A_u v = 0 has uv = 0, and a kernel vector of L_u is pure and orthogonal to u). At a
+zero divisor it is larger than a line, so "Q^T fixes the line of every pure u" does not follow from step 3.
+
+## What the record checks, exactly
+
+Python int and Fraction, python-flint `fmpz_mat` ranks of the integer linear systems, levels k = 2 to 5.
+
+- **F1.** dim F(t I) = 1 and I in F(t I) for t = 0, 1/2, 1, 2, -3.
+- **F2.** dim F(Q) = 0 at every level for 3 I + T, diag(1 below n/2, 2 above), the indefinite diag(+1, -1) halves,
+  and two non-symmetric twists (the shear I + E on (e_2, e_3) and a rotation block on (e_2, e_3)); and at k = 5 for
+  Q1 to Q4 and qind of [the twist-moment record](../a5-twist-moments/README.md).
+- **F3.** For B_t with s = t^2, the squared coefficient of variation of the eigenvalues of L_(e_1)^T L_(e_1) is
+  R(s) = 60 (1 - s)^2 / (2 + 30 s)^2 (the variance of claim 4 of
+  [the identifiability record](../a5-scalar-mutation-identifiability/README.md) over the squared mean). The operator
+  at t = 3, k = 5 gives 15/289, and R(1/2) = R(9) = 15/289. On six points the record checks
+  R(s) = R((1 + 7 s)/(15 s - 7)), an involution of s > 7/15 with the single fixed point s = 1. So R separates B_t
+  from B_1 whenever t^2 != 1, is free of the operator's overall scale, and does not identify |t|.
+- **F4.** With the kernel mutant of A5-729 and Q = I, dim F = 2 at every level: the check "dim F = 1 at a scalar
+  twist" fails when the sign table loses the top unit.
+- **F5.** The kernel of A_u on the pure space has dimension 1 at e_1 (every level), 5 at e_1 + e_10 for k = 4 and 9
+  for k = 5, each equal to 1 + nullity(L_u).
+- **G (recorded; G1 predicted after the first run).** dim G(Q) = dim F(Q) on every twist of the test set except the
+  associative members of the scalar family: dim G = 4 at k = 2 for t = 1 (the quaternions) and t = -1 (their
+  opposite algebra). At a scalar twist the operators are skew, so G is their commutant, which for the quaternions is
+  the four right multiplications.
+
+## Open
+
+- **Hypothesis: G(Q) = 0 for every non-scalar Q at every level.** The record supports it on 25 twists. Without the
+  symmetry of M = [[a, b^T], [c, D]] the scalar and mixed blocks give c = -b and D = a I + A_w with w = Q^T b, and
+  the pure block becomes a (Q A_u - A_u Q^T) + A_w Q A_u - A_u Q^T A_w + b u^T - u b^T = 0 for every basis unit u.
+  The b = 0 branch is the proof above; the b != 0 branch is open. Falsifier: a non-scalar Q with a nonzero solution.
+- **Hypothesis: G(t I) is larger than R I only at k = 2, t = +-1.** Checked for six values of t (0, 1/2, 1, 2, -3, -1) at k = 2 to 5.
+
+## Scope
+
+- F(Q) concerns one bilinear form shared by all 2^k - 1 basis-unit operators. A single operator L^Q_u of a
+  non-scalar twist can still be skew for a form of its own; the statement says nothing about one operator.
+- The operators are exact matrices of the twisted product. No circuit, device reading or physical model enters.
+- The adjoint identity L_x^T = L_conj(x) and the associator identities that this record relies on are proved in
+  gororoba-math (`dot_mul_adjoint`, `toMatrix_mulLeft_neg`, the `Associator` modules) and are not regenerated here.
+- The pair moments of A5-730 and their open witness question are a separate matter.
+
+## Reproduce
+
+On a compute host (not the build host), from the repository root:
+
+```sh
+GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 "$PYTHON" -B -W error scripts/a5_twist_invariant_form.py --check docs/evidence/a5-twist-invariant-form/result.json
+"$PYTHON" -B -W error scripts/a5_twist_invariant_form.py --self-test
+"$PYTHON" -B -W error -O scripts/a5_twist_invariant_form.py --self-test
+```
+
+The first run took 117.5 s of wall time on the compute workstation (32 threads); the self-test runs ten controls.
