@@ -44,7 +44,10 @@ T1 replaces the 3,003-minor sweep of A5-741 at N+. Every rank and kernel stateme
 ## The transport
 
 1. **The W8 orbit is D-invariant.** By A5-366, the nullity-8 orbits inside the W8 closure are W8 and Iso. D preserves
-   the W8 closure ideal and the Iso closure ideal (T3) and the rank of C (T1). So D maps the W8 orbit onto itself.
+   the W8 closure ideal and the Iso closure ideal (T3) and the rank of C (T1). The orbits of the Iso closure are Iso,
+   B9, VB, N+ and N- (the closure order of the strata record), and Iso alone has rank 10 among them, so D maps Iso
+   onto itself. A point p of W8 with D p in Iso would give p = D (D p) in Iso, and the orbits are disjoint. So D maps
+   the W8 orbit onto itself.
 2. **Kernels and bordered kernels.** For an automorphism chi, L_(chi a) = chi L_a chi^-1, and T1 gives
    ker C_(D z) = D ker C_z. D is orthogonal, so D (P meet z^perp) = D P meet (D z)^perp.
 3. **Both directions.** The map (z, P) -> (D z, D P) is a homeomorphism of C^15 x Gr(5, C^15). It carries the kernel
@@ -82,7 +85,7 @@ T1 replaces the 3,003-minor sweep of A5-741 at N+. Every rank and kernel stateme
 
 chi_9 sends z_0(N-) to -z_0(N+) and passes every closure check. The scaling by -1 lies in C^* and fixes every
 kernel, so chi_9 is a projective transport, not a failed control.
-`--self-test` rejects twenty-three mutated records, in normal and -O modes. The mutants alter recorded fields and test the
+`--self-test` rejects twenty-four mutated records, in normal and -O modes. The mutants alter recorded fields and test the
 verdict function; the mathematical controls run inside `--check`.
 
 ## Added after review

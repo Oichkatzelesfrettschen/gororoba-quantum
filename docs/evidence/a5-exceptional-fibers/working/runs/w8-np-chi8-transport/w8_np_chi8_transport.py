@@ -594,6 +594,9 @@ def verdicts(record: dict[str, Any]) -> list[str]:
         return out
     if slice_record["image_of"] != [1, 2, 3, 5, 4, 6, 8, 7, 9]:
         out.append(f"T5: slice permutation {slice_record['image_of']}, expected (4 5)(7 8)")
+    entries = sorted({x for row in slice_record["matrix"] for x in row})
+    if entries != ["(-1)+(0)*i", "(0)+(0)*i"]:
+        out.append(f"T5: slice matrix entries {entries}, expected 0 and -1")
     if record["chart"] != {"c_entries": 105, "transport_differ": 0, "np_frame_differ": 0}:
         out.append(f"T6: chart {record['chart']}")
     germs = record["germs"]
@@ -635,7 +638,7 @@ def verdicts(record: dict[str, Any]) -> list[str]:
 
 
 def self_test() -> list[str]:
-    """The retained record passes, and each of the twenty-three mutated records is rejected.
+    """The retained record passes, and each of the twenty-four mutated records is rejected.
 
     A mutant alters one recorded field, so the test covers the verdict function; the mathematical controls run inside
     --check.
@@ -654,6 +657,7 @@ def self_test() -> list[str]:
         ("maps.broken.equivariance_failures", 0),
         ("slice_map.outside_span", 1),
         ("slice_map.image_of", [1, 2, 3, 4, 5, 6, 7, 8, 9]),
+        ("slice_map.matrix.0.0", "(1)+(0)*i"),
         ("chart.transport_differ", 1),
         ("germs.iso_minus_in_plus", 1),
         ("arcs.b-np.jw_nonzero", 1),
