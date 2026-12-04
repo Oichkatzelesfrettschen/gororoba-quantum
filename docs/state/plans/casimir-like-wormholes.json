@@ -1,0 +1,255 @@
+{
+  "schema": "work-plan-v1",
+  "id": "casimir-like-wormholes",
+  "kind": "investigation",
+  "summary": "Decompose Cataldo's Casimir-like wormholes for general omega, place each claim on an evidence ladder, and test radial stability under a declared matter response with an unstable and a stable control.",
+  "sources": [
+    "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+    "docs/notes/papers/2611.20168.md",
+    "scripts/cataldo_wormhole_bounds.py",
+    "scripts/cataldo_wormhole_ledger.py",
+    "scripts/cataldo_wormhole_stability.py"
+  ],
+  "state": "active",
+  "scope": "General-omega identities, tidal and transit bounds, the evidence ladder (Lamoreaux, Schine, White 2021, Mallett, arXiv:2506.05534), radial stability of even modes under declared closures, the Lean successor module in gororoba-math, and adjudication of the private ChatGPT wormhole and Casimir claims; no provider jobs.",
+  "owner": "casimir-like-wormholes research",
+  "next_action": "Land the gororoba-math successor module CataldoWormholeMass.lean with claims-ledger rows, then cite its digest from the reconciliation note.",
+  "reconciliation": {
+    "status": "verified",
+    "note": "Audited against main c6ad55197 and the merged PRs 1146 to 1148 and gororoba-math 172; the omega = 3 reproduction keeps its bytes and the extensions live in two new scripts."
+  },
+  "steps": [
+    {
+      "id": "general-omega-ledger",
+      "action": "Check the signed mass and null-energy identities, the tidal bounds with the full lateral coefficient, the transit law and the ladder magnitudes.",
+      "acceptance": "Self-test passes with its mutants; an independent quadrature at 1e8, 1e10 and 1e12 m matches; the off-throat lateral regression differs from the speed-only term.",
+      "state": "done",
+      "receipts": [
+        {
+          "result": "Self-test, touched tests (15 passed), ruff and mypy pass; transit regressions match every printed digit; finite-station lateral bound 97509 km.",
+          "observed_at": "2026-12-03T22:04:25+00:00",
+          "revision": "07f64b43b84260ec8f74c3279b8fd3531e5c4e2b",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_ledger.py",
+              "sha256": "7fe686507637bd714866a17efb61fbe43be333a0ff78f09d3a28295030830e0d"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_ledger.py",
+              "sha256": "56846f4a6b8942b699e29fe78d29cc4aa973b32f112ffc7305bf588b75589d3f"
+            }
+          ],
+          "scope_sha256": "7193f2091d4467f1b90b53fffeff28d988f54562ccb2de67c286aa06f1777984"
+        },
+        {
+          "result": "Self-test and the pull-request lane (15 passed in 10.9 s) pass with ruff and mypy; the archive magnitude checks hold the fixed-length ratio (360/pi^4)^(1/4) and a 45 to 46 decade throat-to-cavity pressure gap.",
+          "observed_at": "2026-12-03T22:31:44+00:00",
+          "revision": "6b8f781b7c4bde99c581b75ed5410188993bd610",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_ledger.py",
+              "sha256": "1790abb74c5971b9889ea997dce936a6efdfa4057b27f1e3db14420ce582476e"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_ledger.py",
+              "sha256": "56846f4a6b8942b699e29fe78d29cc4aa973b32f112ffc7305bf588b75589d3f"
+            }
+          ],
+          "scope_sha256": "7193f2091d4467f1b90b53fffeff28d988f54562ccb2de67c286aa06f1777984"
+        }
+      ]
+    },
+    {
+      "id": "radial-stability",
+      "action": "Declare the perturbation response, check Bianchi and conservation exactly, reproduce the ghost-scalar and Bronnikov controls, then search even modes at omega 3, 1 and -3/2.",
+      "acceptance": "Control growth time 0.846 r_throat within 1e-3; Bronnikov stable cases return no growing mode and a lowered potential opens one; each verdict converges across two grids and two map scales.",
+      "state": "done",
+      "receipts": [
+        {
+          "result": "Controls pass; omega = 3 has one growing even mode (0.671 and 1.073 r0/c); omega = -3/2 is ill-posed; the omega = 1 slope closure reproduces the ghost scalar.",
+          "observed_at": "2026-12-03T22:04:25+00:00",
+          "revision": "07f64b43b84260ec8f74c3279b8fd3531e5c4e2b",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_stability.py",
+              "sha256": "184296fcae42786545d6a10d3b4f904839549d69e68edf7b77d4b31d664eb900"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_stability.py",
+              "sha256": "043b7f458698fa0d888e4addfec2ef557a1caf8321f49d3ea8827bb23266d02b"
+            }
+          ],
+          "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
+        },
+        {
+          "result": "Full-grid controls pass in the audit lane (2 passed); small-grid counterparts keep the Bronnikov verdict, its mutant and the phantom ill-posedness in the pull-request lane.",
+          "observed_at": "2026-12-03T22:31:44+00:00",
+          "revision": "6b8f781b7c4bde99c581b75ed5410188993bd610",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_stability.py",
+              "sha256": "f5de182a2f47108b76d81bd4d726ed5a531246842b17dfd1863fd98a358cafe0"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_stability.py",
+              "sha256": "8409059e24b81715b30d82744fd3694e9670e1598b9b8180dcc0feb20fe2ac01"
+            }
+          ],
+          "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
+        },
+        {
+          "result": "After the red-team round: interior Bronnikov mutant (s^2 = 0.685, converged), real-mode growth filter with no overstable pair in any run, and small-grid tests of every search verdict; self-test, pull-request lane (20 passed) and audit lane pass.",
+          "observed_at": "2026-12-03T22:54:15+00:00",
+          "revision": "5247e57a384eedce16a68659f12b1c906711e785",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_stability.py",
+              "sha256": "a9e887ed36fd676f4509be6e29964499c79699a320f4c3ff7066f1074b518881"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_stability.py",
+              "sha256": "64756d33eb1f77b215419c918236780269d42b348f702e2244b4e112f154e558"
+            }
+          ],
+          "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
+        },
+        {
+          "result": "After the Advisor round: closure probes show radial stiffness 4/r^5 removes the omega = 3 mode and beta_t = 100 keeps it; the Bronnikov control counts overstable pairs; self-test, pull-request lane (21 passed) and audit lane pass.",
+          "observed_at": "2026-12-03T23:02:35+00:00",
+          "revision": "938c7adcaebeca41c8590c1768e096f741d055a6",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_stability.py",
+              "sha256": "af9d5433d4387f47338a0596b1fbdec0dbe35c7cb4cfb8703a999074d3fa8254"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_stability.py",
+              "sha256": "e8bb02bd372dad09ff5fa6664db8c12a46103c3d0828562f317fbc53ab122f17"
+            }
+          ],
+          "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
+        },
+        {
+          "result": "Slope closure simplified before substitution (identical coefficients, closure build 3.6 s to 1.1 s); self-test, pull-request lane (21 passed, slowest call 4.5 s) and audit lane pass.",
+          "observed_at": "2026-12-03T23:14:31+00:00",
+          "revision": "1a639cbe3d3b6890d2ee6dd36842806d108fb0a6",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_stability.py",
+              "sha256": "8e6ef9bac515c5a1e5173b7e58e984be5b5a6e95d48330da4c875e977a829ebd"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_stability.py",
+              "sha256": "e8bb02bd372dad09ff5fa6664db8c12a46103c3d0828562f317fbc53ab122f17"
+            }
+          ],
+          "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
+        },
+        {
+          "result": "Stability batches run through the process pool (min_items=1): full self-test 24.3 s wall at 574% CPU on the compute workstation; pull-request lane (21 passed) and audit lane pass.",
+          "observed_at": "2026-12-03T23:33:36+00:00",
+          "revision": "e45381544d2976b6dcc95b3a94de897d0bdcea95",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_stability.py",
+              "sha256": "761540c8ff6bc5301257ec8f029af97f7c80e4df932cf81ce52c95b607547cb4"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_stability.py",
+              "sha256": "e8bb02bd372dad09ff5fa6664db8c12a46103c3d0828562f317fbc53ab122f17"
+            }
+          ],
+          "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
+        }
+      ]
+    },
+    {
+      "id": "lean-successor",
+      "action": "Formalize the signed identities, the omega = 1 case, regime III, the Garattini root, the tidal-bound equivalences and the cone deficit in a gororoba-math successor module.",
+      "acceptance": "lake build with warnings as errors and sh ci/check.sh pass in gororoba-math; claims-ledger rows name each theorem.",
+      "state": "done",
+      "depends_on": [
+        "general-omega-ledger"
+      ],
+      "receipts": [
+        {
+          "result": "gororoba-math 7d3c7f8be: CataldoWormholeMass.lean (27 theorems) and ConeDeficit.lean build warning-free; sh ci/check.sh passes with kernel replay of 114 modules, a clean axiom audit and 17 claims-ledger rows against this note.",
+          "observed_at": "2026-12-03T22:31:44+00:00",
+          "revision": "6b8f781b7c4bde99c581b75ed5410188993bd610",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "94a192c9fefbf5138eb5c34aa9e6b279679f450e6417d33ea9cb929529c904a1"
+            }
+          ],
+          "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
+        },
+        {
+          "result": "Revalidated after the red-team prose fixes: the note still cites CataldoWormholeMass.lean and ConeDeficit.lean at gororoba-math 3a27951af by digest; gororoba-math PR 173 quick CI and sh ci/check.sh pass at 7d3c7f8be.",
+          "observed_at": "2026-12-03T22:54:36+00:00",
+          "revision": "a52f315c9a47397b25d2d6b0222240df28b5aea1",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "ce8cb93136d741f8fc77d1329003aa66bb066b78310daaf306c8604bf0ae04e4"
+            }
+          ],
+          "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
+        },
+        {
+          "result": "Revalidated after the Advisor-round note edits: the note still cites CataldoWormholeMass.lean and ConeDeficit.lean at gororoba-math 3a27951af by digest; gororoba-math PR 173 checks pass.",
+          "observed_at": "2026-12-03T23:02:35+00:00",
+          "revision": "938c7adcaebeca41c8590c1768e096f741d055a6",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "8aeb388cc9d901c6f1efaf7526e11495cbf2a2eefe132800f733170dce2e9765"
+            }
+          ],
+          "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
+        }
+      ]
+    },
+    {
+      "id": "archive-adjudication",
+      "action": "Adjudicate the extracted ChatGPT wormhole and Casimir claims against the ladder and the ledger; publish verdicts only.",
+      "acceptance": "Every extracted claim class carries a verdict or an open pool row; the private claim file stays under docs/local.",
+      "state": "done",
+      "depends_on": [
+        "general-omega-ledger"
+      ],
+      "receipts": [
+        {
+          "result": "Survives, Fails and Unsupported verdicts published by claim class; the private claim map stays under docs/local; unextracted folders and unadjudicated classes go to gororoba-infrastructure pool rows.",
+          "observed_at": "2026-12-03T22:31:44+00:00",
+          "revision": "6b8f781b7c4bde99c581b75ed5410188993bd610",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/chatgpt-archive-verified-results.md",
+              "sha256": "b06de2d9e216ffc3f72b34a23331bf99cf40be2fe6a939cf8335e9023ba4f88b"
+            }
+          ],
+          "scope_sha256": "58d4f66cd20f4526200b73cc429d93e44bdbedfc75cadd8dcfc791a580b60098"
+        }
+      ]
+    },
+    {
+      "id": "model-independent-stability",
+      "action": "Bound radial stability without a declared closure, including odd modes in a gauge regular at the throat.",
+      "acceptance": "A statement over a stated class of responses, or a stop report naming the obstruction.",
+      "state": "todo",
+      "depends_on": [
+        "radial-stability"
+      ]
+    },
+    {
+      "id": "rust-from-lean",
+      "action": "Build the Rust gr_core module from the Lean statements (deferred by owner decision; gororoba-open stays pure Rust).",
+      "acceptance": "Each Rust function cites the Lean theorem it implements and passes the same numeric fixtures.",
+      "state": "todo",
+      "depends_on": [
+        "lean-successor"
+      ]
+    }
+  ]
+}

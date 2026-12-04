@@ -1,0 +1,93 @@
+"""Contracts for scripts/cataldo_wormhole_stability.py: reduction checks, both controls, and a mutant."""
+
+from __future__ import annotations
+
+from fractions import Fraction
+
+import cataldo_wormhole_stability as cws
+import numpy as np
+import pytest
+
+SMALL_GRID = (150, 300)
+
+
+def test_reduction_checks_and_ghost_scalar_control() -> None:
+    red = cws.generic_reduction()
+    if red["d"] is None:
+        raise AssertionError("reduction returned no time coefficient")
+    exact = cws.ggs_control_exact()
+    if "3" not in exact["W"]:
+        raise AssertionError(f"W moved: {exact}")
+    s2 = cws._control_item((600, 2.0))
+    if abs(1.0 / np.sqrt(s2) - cws.GGS_TABLE_I_TAU_OVER_R_GAMMA0) > 1e-3:
+        raise AssertionError(f"control growth time moved: {s2}")
+
+
+@pytest.mark.audit
+def test_bronnikov_stable_and_mutant() -> None:
+    stable = cws._bronnikov_item(("1/2", 2, 0.0))
+    if stable["growing"]:
+        raise AssertionError(f"Bronnikov stable case grew: {stable}")
+    mutant = cws._bronnikov_item(("1/2", 2, cws.BRONNIKOV_MUTANT_WELL))
+    if not mutant["growing"]:
+        raise AssertionError(f"lowered potential found no mode: {mutant}")
+
+
+@pytest.mark.audit
+def test_ghost_scalar_equivalence_and_phantom_ill_posedness() -> None:
+    scalar = cws._search_item(("1", "slope"))
+    if abs(scalar["tau_over_r0"] - cws.GGS_TABLE_I_TAU_OVER_R_GAMMA0) > 1e-3:
+        raise AssertionError(f"omega = 1 slope run is not the ghost scalar: {scalar}")
+    phantom = cws._search_item(("-3/2", "slope"))
+    if not phantom["ill_posed"] or abs(phantom["radial_signal_speed_sq_samples"][2] + 1.5) > 1e-9:
+        raise AssertionError(f"phantom branch verdict moved: {phantom}")
+
+
+def test_bronnikov_verdicts_small_grid() -> None:
+    stable = cws._bronnikov_item(("1/2", 2, 0.0), SMALL_GRID)
+    if stable["growing"]:
+        raise AssertionError(f"Bronnikov stable case grew on the small grid: {stable}")
+    mutant = cws._bronnikov_item(("1/2", 2, cws.BRONNIKOV_MUTANT_WELL), SMALL_GRID)
+    if not mutant["growing"]:
+        raise AssertionError(f"lowered potential found no mode on the small grid: {mutant}")
+
+
+def test_phantom_ill_posed_small_grid() -> None:
+    phantom = cws._search_item(("-3/2", "slope"), SMALL_GRID)
+    if not phantom["ill_posed"] or abs(phantom["radial_signal_speed_sq_samples"][2] + 1.5) > 1e-9:
+        raise AssertionError(f"phantom branch not ill-posed on the small grid: {phantom}")
+
+
+@pytest.mark.parametrize(
+    ("omega", "closure", "tau"),
+    [("1", "slope", cws.GGS_TABLE_I_TAU_OVER_R_GAMMA0), ("3", "slope", 0.6712), ("3", "isotropic", 1.0731)],
+)
+def test_search_growth_times_small_grid(omega: str, closure: str, tau: float) -> None:
+    row = cws._search_item((omega, closure), SMALL_GRID)
+    if abs(row.get("tau_over_r0", 0.0) - tau) > 1e-3:
+        raise AssertionError(f"growth time moved for omega = {omega}, {closure}: {row}")
+    speed = row["radial_signal_speed_sq_samples"]
+    if max(abs(v - float(Fraction(omega))) for v in speed) > 1e-9:
+        raise AssertionError(f"radial signal speed squared is not omega: {speed}")
+
+
+def test_background_matches_cataldo_density() -> None:
+    for omega in ("3", "1"):
+        if cws.background_check(Fraction(omega))["max_rel_residual"] >= 1e-30:
+            raise AssertionError(f"background mismatch at omega = {omega}")
+
+
+def test_weakened_ghost_potential_moves_growth_time() -> None:
+    fs = [lambda v: np.ones_like(v), lambda v: np.zeros_like(v), lambda v: 1.0 / (1.0 + v**2) ** 2]
+    top = float(np.max(cws._spectrum(fs, lambda v: np.ones_like(v), 300, 2.0).real))
+    if abs(1.0 / np.sqrt(top) - cws.GGS_TABLE_I_TAU_OVER_R_GAMMA0) <= 0.1:
+        raise AssertionError(f"weakened-W mutant passed: {top}")
+
+
+def test_radial_stiffness_removes_and_tangential_response_keeps_omega_3_mode() -> None:
+    stiff = cws._search_item(("3", "stiff:4"), SMALL_GRID)
+    if not stiff["verdict"].startswith("none found"):
+        raise AssertionError(f"radial stiffness 4/r^5 kept the omega = 3 mode: {stiff}")
+    soft = cws._search_item(("3", "beta:100"), SMALL_GRID)
+    if soft.get("growing_s2", 0.0) <= 9 / 16:
+        raise AssertionError(f"tangential response beta_t = 100 removed the omega = 3 mode: {soft}")
