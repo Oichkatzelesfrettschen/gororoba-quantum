@@ -1528,14 +1528,15 @@ def _parse_matrix(obj: Any) -> MatrixQ | None:
 
 
 def _parse_twist_map(obj: Any) -> dict[Fraction, Fraction] | None:
-    if not isinstance(obj, dict) or not all(isinstance(k, str) and _RATIONAL_TEXT.fullmatch(k) for k in obj):
+    if not isinstance(obj, dict):
         return None
     out: dict[Fraction, Fraction] = {}
     for k, v in obj.items():
+        twist = _parse_rational(k) if isinstance(k, str) else None
         value = _parse_rational(v)
-        if value is None:
+        if twist is None or value is None:
             return None
-        out[Fraction(k)] = value
+        out[twist] = value
     return out
 
 
@@ -1596,6 +1597,23 @@ def _grade_key_item(entry: dict[str, Any], answer: Any) -> dict[str, Any]:
     )
 
 
+def _grade_key_item_worker(task: tuple[dict[str, Any], bool, Any]) -> dict[str, Any]:
+    """Grade one item for ordered_map: a missing answer and a grader refusal score 0, a key defect propagates."""
+    entry, answered, answer = task
+    if not answered:
+        return {
+            "family": entry["family"],
+            "correctness_axis": {"passed": False, "score": 0, "checks": {"answered": False}},
+        }
+    try:
+        graded = _grade_key_item(entry, answer)
+    except KeyIntegrityError:
+        raise
+    except RuntimeError as exc:
+        graded = {"correctness_axis": {"passed": False, "score": 0, "checks": {"grader_refused": str(exc)}}}
+    return {"family": entry["family"], **graded}
+
+
 def grade_against_key(submission: dict[str, Any], key: dict[str, Any]) -> dict[str, Any]:
     """Grade a submission object against a key object; refuse a submission made for another item list."""
     require(key.get("schema") == KEY_SCHEMA, "key file schema mismatch")
@@ -1610,22 +1628,13 @@ def grade_against_key(submission: dict[str, Any], key: dict[str, Any]) -> dict[s
         raise RuntimeError("submission answers must be an object")
     unknown = sorted(set(answers) - set(key_ids))
     require(not unknown, f"submission answers unknown items: {unknown}")
-    items: dict[str, Any] = {}
-    for item_id in sorted(key_ids):
-        entry = key["items"][item_id]
-        if item_id not in answers:
-            items[item_id] = {
-                "family": entry["family"],
-                "correctness_axis": {"passed": False, "score": 0, "checks": {"answered": False}},
-            }
-            continue
-        try:
-            graded = _grade_key_item(entry, answers[item_id])
-        except KeyIntegrityError:
-            raise
-        except RuntimeError as exc:
-            graded = {"correctness_axis": {"passed": False, "score": 0, "checks": {"grader_refused": str(exc)}}}
-        items[item_id] = {"family": entry["family"], **graded}
+    ordered_ids = sorted(key_ids)
+    graded_items = ordered_map(
+        _grade_key_item_worker,
+        [(key["items"][item_id], item_id in answers, answers.get(item_id)) for item_id in ordered_ids],
+        min_items=8,
+    )
+    items: dict[str, Any] = dict(zip(ordered_ids, graded_items, strict=True))
     passed = sum(1 for v in items.values() if v["correctness_axis"]["passed"])
     return {"schema": GRADE_SCHEMA, "items": items, "total": {"items": len(items), "passed": passed}}
 

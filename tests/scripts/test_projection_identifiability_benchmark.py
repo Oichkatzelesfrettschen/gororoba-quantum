@@ -516,3 +516,19 @@ def test_a_valid_witness_pair_other_than_the_reference_scores_one(
     graded = pib.grade_against_key(submission, key)
     if not graded["items"][item]["correctness_axis"]["passed"]:
         raise AssertionError(graded["items"][item])
+
+
+def test_a_zero_denominator_twist_key_scores_zero_without_stopping_the_run(
+    export_pair: tuple[dict[str, Any], dict[str, Any]],
+) -> None:
+    _, key = export_pair
+    twist_item = next(k for k, v in key["items"].items() if v["kind"] == "algebra_twist")
+    submission = _reference_submission(key)
+    ratios = dict(submission["answers"][twist_item]["gram_ratios"])
+    ratios["1/0"] = "1"
+    submission["answers"][twist_item]["gram_ratios"] = ratios
+    graded = pib.grade_against_key(submission, key)
+    if graded["items"][twist_item]["correctness_axis"]["passed"]:
+        raise AssertionError("a zero-denominator twist key must not pass")
+    if graded["total"]["passed"] != len(key["items"]) - 1:
+        raise AssertionError(graded["total"])
