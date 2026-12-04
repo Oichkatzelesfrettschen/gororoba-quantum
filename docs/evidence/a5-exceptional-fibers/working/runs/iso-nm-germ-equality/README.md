@@ -23,9 +23,9 @@ V(I) = Y.
 - **Irreducible.** I is built from eta and mu', so SO(7, C), acting on u' and v' together, preserves it. SO(7, C)
   is connected and transitive on the nonzero null vectors of eta: Witt's theorem gives an element of O(7, C), and
   composing it with a reflection in a non-null vector orthogonal to the target gives one of determinant 1. The
-  fiber of V(I) over one such vector is the quadric cone above, irreducible because its form has rank 5. The part u' != 0 of V(I) is the
-  image of SO(7, C) x fiber under the action map, so it is irreducible, of dimension 6 + 5 = 11. Irreducible fibers
-  over an irreducible base would not give this without the group. Every component of V(I) has dimension at least
+  fiber of V(I) over one such vector is the quadric cone above, irreducible because its form has rank 5. The part
+  u' != 0 of V(I) is the image of SO(7, C) x fiber under the action map, so it is irreducible, of dimension
+  6 + 5 = 11. Irreducible fibers over an irreducible base would not give this without the group. Every component of V(I) has dimension at least
   15 - 4 = 11 (Krull's height theorem), so the part u' = 0, of dimension 6, holds no component.
 - **Reduced.** The Jacobian of the four generators has rank 4 at the Iso representative of the strata record (P1
   below), so C[z'] / I is regular at that point. The singular locus is closed and omits a point of the single
