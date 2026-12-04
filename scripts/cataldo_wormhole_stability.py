@@ -357,6 +357,9 @@ SHOOT_L_OUT: tuple[float, float] = (200.0, 800.0)
 SHOOT_L_OUT_FAST: tuple[float, float] = (30.0, 60.0)
 SHOOT_STEP = 0.02
 SHOOT_MATCH = 10.0
+# The fast-decaying isotropic mode peaks at l = 3.5; a match past its peak lets the growing inward solution swamp the
+# outward one (normalized W residual 1.6e-4 at l = 10 against 4.5e-7 at l = 3, the root unchanged to 1e-9).
+SHOOT_MATCH_FAST = 3.0
 SHOOT_BCS: tuple[str, str] = ("robin", "dirichlet")
 SHOOT_TARGETS: tuple[tuple[str, complex], ...] = (
     ("isotropic", complex(0.8684, 0.0)),
@@ -496,7 +499,7 @@ class _Shooting:
 def shooting_root(item: tuple[str, complex, str, float, float]) -> dict[str, Any]:
     """One eigenvalue by Newton iteration on W(s^2) from a guess, for one outer condition, l_out and y0."""
     closure, guess, bc, l_out, y0 = item
-    prob = _Shooting(closure, l_out, y0)
+    prob = _Shooting(closure, l_out, y0, match=SHOOT_MATCH_FAST if closure == "isotropic" else SHOOT_MATCH)
     s2, res = prob.root(guess, bc)
     return {
         "closure": closure,
@@ -570,7 +573,13 @@ def mode_constraints(closure: str, s2: complex, eval_offset: complex = 0j, at_ro
     eval_offset while the angular equation keeps s2, so a nonzero offset is the mutant. The metric perturbation
     d mu = (X' - nu' X)/r' and kappa D rho stay finite at the throat because the even branch has X'(0) = 0.
     """
-    prob = _Shooting(closure, (SHOOT_L_OUT_FAST if closure == "isotropic" else SHOOT_L_OUT)[0], SHOOT_Y0[1])
+    fast = closure == "isotropic"
+    prob = _Shooting(
+        closure,
+        (SHOOT_L_OUT_FAST if fast else SHOOT_L_OUT)[0],
+        SHOOT_Y0[1],
+        match=SHOOT_MATCH_FAST if fast else SHOOT_MATCH,
+    )
     if at_root:
         s2 = prob.root(s2, "robin")[0]
     s_eval = s2 + eval_offset
@@ -590,6 +599,20 @@ def mode_constraints(closure: str, s2: complex, eval_offset: complex = 0j, at_ro
         x4 = (gpp * x0 + 2 * gp * x1 + g * x2 - c1pp * x1 - 2 * c1p * x2 - c1 * x3 - c2pp * x2 - 2 * c2p * x3) / c2
         parts = [complex(a) * b for a, b in zip(terms(yi, s2, 0, 0, 0, 0, 0), (x0, x1, x2, x3, x4), strict=True)]
         worst = max(worst, abs(sum(parts)) / sum(abs(p) for p in parts))
+    # The assembled arrays themselves against the reduced equation in l, X_ll + gamma X_l = (s^2 alpha - beta) X, by
+    # second-order differences on the uniform l grid from l = 1 to 150 (both branches and the match): the derivative
+    # array must be the difference quotient of the value array, and the second difference must close the equation.
+    al, be, ga = prob.at_nodes
+    xl_arr = xy * np.exp(-_m0(y))
+    band = np.flatnonzero((prob.nodes >= 1.0) & (prob.nodes <= 150.0))
+    ls = prob.nodes[band]
+    xb, vb = x[band], xl_arr[band]
+    d1 = np.gradient(xb, ls)[1:-1]
+    d2 = np.gradient(vb, ls)[1:-1]
+    rhs = ((s2 * al[band] - be[band]) * xb - ga[band] * vb)[1:-1]
+    scale_v = np.abs(vb[1:-1]) + np.abs(xb[1:-1]) * np.abs(s2 * al[band] - be[band])[1:-1]
+    consistency = float(np.max(np.abs(d1 - vb[1:-1]) / (np.abs(vb[1:-1]) + np.abs(xb[1:-1]))))
+    ode_residual = float(np.max(np.abs(d2 - rhs) / (scale_v + np.abs(ga[band][1:-1] * vb[1:-1]))))
     peak = int(np.argmax(np.abs(x)))
     far = int(np.argmin(np.abs(prob.nodes - 150.0)))
     return {
@@ -598,6 +621,9 @@ def mode_constraints(closure: str, s2: complex, eval_offset: complex = 0j, at_ro
         "angular_equation_max_relative_residual": worst,
         "match_value_jump": jumps["value"],
         "match_derivative_jump": jumps["derivative"],
+        "array_derivative_consistency": consistency,
+        "array_ode_residual": ode_residual,
+        "abs_x_at_l_out_over_peak": float(np.abs(x[-1]) / np.abs(x[peak])),
         "peak_y": float(y[peak]),
         "peak_l": float(prob.nodes[min(peak, len(prob.nodes) - 1)]),
         "abs_x_at_l150_over_peak": float(np.abs(x[min(far, len(x) - 1)]) / np.abs(x[peak])),
@@ -611,6 +637,7 @@ SHOOT_WINDINGS: tuple[tuple[str, complex, float, int, float], ...] = (
 )
 
 
+SHOOT_REFINE_ISO = ("isotropic half step", SHOOT_STEP / 2, SHOOT_MATCH_FAST, 800, 1e-6)
 SHOOT_REFINE: tuple[tuple[str, float, float, int, float], ...] = (
     ("base", SHOOT_STEP, SHOOT_MATCH, 800, 1e-6),
     ("half step", SHOOT_STEP / 2, SHOOT_MATCH, 800, 1e-6),
@@ -623,10 +650,17 @@ SHOOT_REFINE: tuple[tuple[str, float, float, int, float], ...] = (
 
 
 def shooting_refinement(item: tuple[str, float, float, int, float]) -> dict[str, Any]:
-    """The stiffness 10 root (robin, l_out = 200) under one change of step, match point, throat mesh or start."""
+    """The stiffness 10 root (robin, l_out = 200) under one change of step, match point, throat mesh or start.
+
+    A label starting with "isotropic" refines the isotropic control instead, at its own outer radius.
+    """
     label, step, match, throat_nodes, y0 = item
-    prob = _Shooting("stiff:10", SHOOT_L_OUT[0], y0, step=step, match=match, throat_nodes=throat_nodes)
-    s2, res = prob.root(complex(-1.6577, 0.1767), "robin")
+    iso = label.startswith("isotropic")
+    closure, l_out, guess = (
+        ("isotropic", SHOOT_L_OUT_FAST[0], 0.8684 + 0j) if iso else ("stiff:10", SHOOT_L_OUT[0], -1.6577 + 0.1767j)
+    )
+    prob = _Shooting(closure, l_out, y0, step=step, match=match, throat_nodes=throat_nodes)
+    s2, res = prob.root(guess, "robin")
     return {"label": label, "s2": [s2.real, s2.imag], "normalized_residual": res}
 
 
@@ -641,7 +675,13 @@ def shooting_replay(fd_probe: list[dict[str, Any]], search: list[dict[str, Any]]
     ]
     roots = ordered_map(shooting_root, items, min_items=1)
     windings = ordered_map(shooting_winding, list(SHOOT_WINDINGS), min_items=1)
-    refine = {r["label"]: complex(*r["s2"]) for r in ordered_map(shooting_refinement, list(SHOOT_REFINE), min_items=1)}
+    refine_rows = ordered_map(shooting_refinement, [*SHOOT_REFINE, SHOOT_REFINE_ISO], min_items=1)
+    refine = {r["label"]: complex(*r["s2"]) for r in refine_rows}
+    iso_base = next(
+        complex(*r["s2"])
+        for r in roots
+        if (r["closure"], r["bc"], r["l_out"], r["y0"]) == ("isotropic", "robin", SHOOT_L_OUT_FAST[0], 1e-6)
+    )
     base = refine["base"]
     numerics = ("half step", "match 8", "match 12", "throat nodes 1600")
     # Linear start bias: (s(1e-3) - s(1e-6)) / (s(1e-4) - s(1e-6)) = 999/99 when the shift is a y0 + O(y0^2).
@@ -682,6 +722,8 @@ def shooting_replay(fd_probe: list[dict[str, Any]], search: list[dict[str, Any]]
             "off_eigenvalue_s2_plus_0.01": checks[3],
         },
         "refinement": {k: [v.real, v.imag] for k, v in refine.items()},
+        "refinement_residuals": {r["label"]: r["normalized_residual"] for r in refine_rows},
+        "isotropic_half_step_shift": float(abs(refine["isotropic half step"] - iso_base)),
         "refinement_max_shift": float(max(abs(refine[k] - base) for k in numerics)),
         "y0_bias_ratio": [y0_ratio.real, y0_ratio.imag],
         "y0_bias_coefficient": [
@@ -984,16 +1026,26 @@ def validate(result: dict[str, Any]) -> None:
         f"winding count not resolved by its sampling: {shoot['windings']}",
     )
     require(shoot["refinement_max_shift"] < 1e-6, f"stiffness 10 root moved under refinement: {shoot['refinement']}")
+    require(shoot["isotropic_half_step_shift"] < 1e-6, f"isotropic control moved under step halving: {shoot}")
     ratio = complex(*shoot["y0_bias_ratio"])
     require(abs(ratio - 999 / 99) < 0.2, f"throat start bias is not linear in y0: {ratio}")
     cons = shoot["constraints"]
     require(cons["mode"]["angular_equation_max_relative_residual"] < 1e-8, f"angular equation fails: {cons}")
     require(cons["isotropic"]["angular_equation_max_relative_residual"] < 1e-8, f"angular equation fails: {cons}")
-    for name in ("mode", "isotropic"):
+    for name, jump in (("mode", 1e-6), ("isotropic", 1e-6)):
         require(
-            cons[name]["match_value_jump"] < 1e-9 and cons[name]["match_derivative_jump"] < 1e-3,
+            cons[name]["match_value_jump"] < 1e-9 and cons[name]["match_derivative_jump"] < jump,
             f"assembled mode jumps at the match: {cons[name]}",
         )
+        require(
+            cons[name]["array_derivative_consistency"] < 1e-3 and cons[name]["array_ode_residual"] < 1e-3,
+            f"assembled mode arrays violate the reduced equation: {cons[name]}",
+        )
+    require(cons["mode"]["abs_x_at_l_out_over_peak"] < 0.1, f"stiffness 10 mode not decayed at l_out: {cons}")
+    require(
+        cons["off_eigenvalue_s2_plus_0.01"]["array_ode_residual"] > 1e-2,
+        f"array residual does not separate an eigenvalue from a nearby s^2: {cons}",
+    )
     require(
         cons["off_eigenvalue_s2_plus_0.01"]["match_derivative_jump"] > 1e-2,
         f"match jump does not separate an eigenvalue from a nearby s^2: {cons}",

@@ -166,14 +166,16 @@ def test_shooting_mode_is_continuous_and_angular_reduction_holds() -> None:
     good = cws.mode_constraints("stiff:10", s2)
     if good["angular_equation_max_relative_residual"] > 1e-8:
         raise AssertionError(f"reduction violates G^theta_theta: {good}")
-    if good["match_value_jump"] > 1e-9 or good["match_derivative_jump"] > 1e-3:
+    if good["match_value_jump"] > 1e-9 or good["match_derivative_jump"] > 1e-6:
         raise AssertionError(f"assembled mode jumps at the match: {good}")
+    if good["array_derivative_consistency"] > 1e-3 or good["array_ode_residual"] > 1e-3:
+        raise AssertionError(f"assembled mode arrays violate the reduced equation: {good}")
     bad = cws.mode_constraints("stiff:10", s2, 0.01 + 0j)
     if bad["angular_equation_max_relative_residual"] < 1e-4:
         raise AssertionError(f"constraint mutant passed: {bad}")
     # Off the eigenvalue the angular reduction still holds, and only the match jump separates the cases.
     off = cws.mode_constraints("stiff:10", s2 + 0.01, at_root=False)
-    if off["angular_equation_max_relative_residual"] > 1e-8 or off["match_derivative_jump"] < 1e-2:
+    if off["angular_equation_max_relative_residual"] > 1e-8 or off["array_ode_residual"] < 1e-2:
         raise AssertionError(f"match jump does not separate an eigenvalue from a nearby s^2: {off}")
 
 
