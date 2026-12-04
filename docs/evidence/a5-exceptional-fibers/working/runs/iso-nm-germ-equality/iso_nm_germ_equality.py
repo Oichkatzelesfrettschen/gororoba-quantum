@@ -361,6 +361,11 @@ def build() -> dict[str, Any]:
     return record
 
 
+def _count(value: object, least: int) -> bool:
+    """A recorded count: an int, not a bool, at least the stated minimum."""
+    return isinstance(value, int) and not isinstance(value, bool) and value >= least
+
+
 def verdicts(record: dict[str, Any]) -> list[str]:
     """The predictions of predictions.md, checked against a record; an empty list means every one held."""
     out: list[str] = []
@@ -382,15 +387,17 @@ def verdicts(record: dict[str, Any]) -> list[str]:
     if record["gram_rank"] != 5:
         out.append(f"E4: Gram rank {record['gram_rank']}")
     jr = record["jacobian_rank"]
-    if jr["iso_representative"] != 4 or not 0 <= jr["z0_minus"] < 4:
+    if jr["iso_representative"] != 4 or not _count(jr["z0_minus"], 0) or jr["z0_minus"] >= 4:
         out.append(f"P1: {jr}")
     controls = record["controls"]
     for name in CONTROLS:
         value = controls.get(name)
         if name == "M6":
-            if not isinstance(value, dict) or value.get("differ", 0) == 0 or value.get("nonzero_normal_forms", 0) == 0:
+            if not isinstance(value, dict) or not all(
+                _count(value.get(k), 1) for k in ("differ", "nonzero_normal_forms")
+            ):
                 out.append(f"M6: the control passes ({value})")
-        elif not isinstance(value, int) or value == 0:
+        elif not _count(value, 1):
             out.append(f"{name}: the control passes ({value})")
     return out
 
@@ -420,6 +427,7 @@ def self_test() -> list[str]:
         ("controls.M3", 0),
         ("controls.M4", 0),
         ("controls.M5", 0),
+        ("controls.M1", True),
         ("controls.M6.differ", 0),
         ("controls.M6.nonzero_normal_forms", 0),
     ]

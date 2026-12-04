@@ -8,7 +8,8 @@ outcomes are in [predictions.md](predictions.md); both were written before the c
 
 - z in C^15 in original coordinates, and C(z) = sum_k z_k C_k, the 15 x 15 skew kernel matrix, linear in z.
 - z_0 = z_0(N-), the retained N- basepoint; rank C(z_0) = 6.
-- The group G = G_2(C) x C^*, with C(g z) = rho(g)^-T C(z) rho(g)^-1 (A5-415).
+- The group G = G_2(C) x C^*, with C(g z) = rho(g)^-T C(z) rho(g)^-1 (A5-415). The scaling acts through
+  rho(lambda) = lambda^(-1/2), single-valued near lambda = 1; parts L3 and L4 use g near the identity only.
 - Two nine-dimensional affine slices through z_0:
   - the weight slice S_W: z(s) = z_0 + sum_k s_k n_k, with the torus normal vectors n_k of `build_slice("N-")`;
   - the header slice S_H: z_H(t) = phase(z'_0 + sum_i t_i e_(c_i)), moving the nine split coordinates c_i that the

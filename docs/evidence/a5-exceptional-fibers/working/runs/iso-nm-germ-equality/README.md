@@ -91,7 +91,7 @@ in z' are equal after any substitution, so the item is the stronger one.
 | M5 | unit.txt with its first CW cofactor negated | 1 residual in E2 |
 | M6 | the basepoint moved by n_8 | 3 of 4 differ; 3 of 4 nonzero normal forms |
 
-`--self-test` rejects 20 mutated records, in normal and -O modes. Those mutants alter recorded fields and test the
+`--self-test` rejects 21 mutated records, in normal and -O modes. Those mutants alter recorded fields and test the
 verdict function; the mathematical controls are M1 to M6 inside `--check`.
 
 ## What this establishes and what it does not

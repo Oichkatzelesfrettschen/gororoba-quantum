@@ -42,7 +42,7 @@ The header slice moves the first nine split coordinates (slice columns 0 to 8).
 | K5 | SC[47, 5] negated | 2 |
 | K6 | E_0 replaced by the identity | vacuous: X(0) = 0, so E_0 = I already (A1x) |
 
-`--self-test` rejects 24 mutated records, in normal and -O modes. Those mutants alter recorded fields and test the
+`--self-test` rejects 25 mutated records, in normal and -O modes. Those mutants alter recorded fields and test the
 verdict function; the mathematical controls are K1 to K5 inside `--check`.
 
 ## Deviation

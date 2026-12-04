@@ -563,7 +563,7 @@ def verdicts(record: dict[str, Any]) -> list[str]:
                 out.append("K6: vacuous although X(0) != 0")
             if name not in ("K3", "K6"):
                 out.append(f"{name}: vacuous")
-        elif not isinstance(value, int) or value == 0:
+        elif not isinstance(value, int) or isinstance(value, bool) or value <= 0:
             out.append(f"{name}: the control passes A3 ({value})")
     span = record["span"]
     if span["nonconstant"] != 0 or span["selected_rows_identity"] is not True:
@@ -604,6 +604,7 @@ def self_test() -> list[str]:
         ("closed_form.differ", 1),
         ("closed_form.entries", 288),
         ("closed_form.controls.K1", 0),
+        ("closed_form.controls.K1", True),
         ("closed_form.controls.K2", 0),
         ("closed_form.controls.K3", 0),
         ("closed_form.controls.K3", "vacuous"),
