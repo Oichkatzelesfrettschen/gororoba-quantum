@@ -336,4 +336,6 @@ The [outside transition report review](a5-outside-transition-report/README.md) (
 
 The [tower and kernel-split review](a5-nullity-tower-split/README.md) (pull request 1037) records the codex and Nemotron reviews and the agy Neon red team of the tower, the three pencil types on W8 and the VB Pfaffian, the reversal of one ledger verdict, the Advisor's findings and the hosted Codex round.
 
+The [common corpus and bundle manifest review](a5-common-corpus/README.md) (pull request 1155) records the Advisor's five findings on the corpus row, the manifest pins and the germ-hypothesis wording, and their resolution.
+
 The [projection benchmark prompt export review](projection-benchmark-prompt-export/README.md) (pull request 1158) records the Advisor's four findings on the export, the pairing check and the grader, and their resolution.

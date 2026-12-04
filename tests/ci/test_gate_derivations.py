@@ -24,6 +24,7 @@ COHORTS = {
     "a5-spectral-clock": ("a5_spectral_clock.py",),
     "belenos-mode-swap-repeat": ("belenos_mode_swap_interleaved.py",),
     "cataldo-wormhole": ("cataldo_wormhole_",),
+    "a5-zero-divisor-clock": ("a5_zero_divisor_clock.py",),
 }
 """Programs of each indexed result: a gate whose command runs one carries the derivation of that section."""
 
