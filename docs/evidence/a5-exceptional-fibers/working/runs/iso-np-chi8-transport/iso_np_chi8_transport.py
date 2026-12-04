@@ -161,34 +161,80 @@ def frame_signs(minus: dict[str, Any], plus: dict[str, Any], name: str, signs: l
     }
 
 
-def congruence(
-    minus: dict[str, Any],
-    plus: dict[str, Any],
-    forms_minus: dict[str, Any],
-    forms_plus: dict[str, Any],
-    signs: list[int],
-    subst: list[Any],
-) -> dict[str, int]:
-    """Entries with T_ip(P s) != Q T_im(s) Q (T = F^T C F) and with W_ip(P s) != Q_K W_im(s) Q_K."""
+def chart_item(variant: str) -> int:
+    """chart_differ for the transport or for one of the controls K1 (identity), K2 (chi4), K3 (no_transposition)."""
+    context = _sign_context()
+    subst = context["subst"]
+    if variant == "identity":
+        subst = images([[Fraction(int(r == c)) for c in range(9)] for r in range(9)])
+    elif variant == "no_transposition":
+        untwisted = slice_matrix()
+        untwisted[6], untwisted[7] = untwisted[7], untwisted[6]
+        subst = images(untwisted)
+    return chart_differ(context["minus"], context["plus"], chi(4) if variant == "chi4" else chi(8), subst)
+
+
+@functools.lru_cache(maxsize=1)
+def _frame_forms() -> tuple[list[list[Any]], list[list[Any]], list[int]]:
+    """T = F^T C F for the two cells and the signs of Q, built once in each process."""
+    context = _sign_context()
     t = []
-    for data in (minus, plus):
+    for data in (context["minus"], context["plus"]):
         f = cc.matrix(data["F"], 15)
         t.append(cc.matmul(cc.matmul(cc.transpose(f), cc.matrix(data["C"], 15)), f))
-    t_differ = sum(
+    signs = frame_signs(context["minus"], context["plus"], "F", chi(8))["signs"]
+    if signs is None:
+        raise SystemExit("the weight frame change is not a sign matrix")
+    return t[0], t[1], [int(x) for x in signs]
+
+
+def congruence_item(item: tuple[str, int]) -> int:
+    """Entries of row a with T_ip(P s) != Q T_im(s) Q (kind t) or W_ip(P s) != Q_K W_im(s) Q_K (kind w)."""
+    kind, a = item
+    context = _sign_context()
+    t_minus, t_plus, signs = _frame_forms()
+    subst = context["subst"]
+    if kind == "t":
+        return sum(
+            1
+            for b in range(15)
+            if not (compose(t_plus[a][b], subst) - signed(t_minus[a][b], signs[a] * signs[b])).is_zero()
+        )
+    w_minus, w_plus = context["forms_minus"]["W"], context["forms_plus"]["W"]
+    return sum(
         1
-        for a in range(15)
-        for b in range(15)
-        if not (compose(t[1][a][b], subst) - signed(t[0][a][b], signs[a] * signs[b])).is_zero()
-    )
-    w_differ = sum(
-        1
-        for a in range(9)
         for b in range(9)
-        if not (
-            compose(forms_plus["W"][a][b], subst) - signed(forms_minus["W"][a][b], signs[6 + a] * signs[6 + b])
-        ).is_zero()
+        if not (compose(w_plus[a][b], subst) - signed(w_minus[a][b], signs[6 + a] * signs[6 + b])).is_zero()
     )
-    return {"t_entries": 225, "t_differ": t_differ, "w_entries": 81, "w_differ": w_differ}
+
+
+def congruence() -> dict[str, int]:
+    """Entries with T_ip(P s) != Q T_im(s) Q (T = F^T C F) and with W_ip(P s) != Q_K W_im(s) Q_K."""
+    items = [("t", a) for a in range(15)] + [("w", a) for a in range(9)]
+    counts = parallel.ordered_map(congruence_item, items, min_items=2)
+    return {"t_entries": 225, "t_differ": sum(counts[:15]), "w_entries": 81, "w_differ": sum(counts[15:])}
+
+
+def g2_item(k: int) -> int:
+    """1 when D = diag(chi_8) fails to commute with the k-th G_2 derivation in the coordinates of C(z)."""
+    import sympy
+    import weight_slice_fiber_relations as ws
+
+    phase = ws._phase_matrix()
+    xi = phase * ws._derivation_matrix(k) * phase.inv()
+    dm = sympy.diag(*chi(8))
+    return int(not (dm * xi - xi * dm).applyfunc(sympy.expand).is_zero_matrix)
+
+
+def eigen_item(k: int) -> int:
+    """1 when D B_k D differs from chi_8(k) B_k."""
+    import sympy
+    import weight_slice_fiber_relations as ws
+
+    d = chi(8)
+    dm = sympy.diag(*d)
+    basis = ws._c_basis()
+    return int(dm * basis[k] * dm != d[k] * basis[k])
 
 
 def identity_sign(left: Any, right: Any) -> int | None:
@@ -361,16 +407,13 @@ def plus_binding() -> dict[str, Any]:
     return out
 
 
-def g2_commutation(d: list[int]) -> dict[str, int]:
+def g2_commutation() -> dict[str, int]:
     """D against the G_2 derivations in the coordinates of C(z)."""
-    import sympy
     import weight_slice_fiber_relations as ws
 
-    phase = ws._phase_matrix()
-    dm = sympy.diag(*d)
-    generators = [phase * ws._derivation_matrix(k) * phase.inv() for k in range(len(ws.independent.DERS))]
-    failures = sum(1 for xi in generators if not (dm * xi - xi * dm).applyfunc(sympy.expand).is_zero_matrix)
-    return {"derivations": len(generators), "commutator_failures": failures}
+    count = len(ws.independent.DERS)
+    failures = sum(parallel.ordered_map(g2_item, list(range(count)), min_items=2))
+    return {"derivations": count, "commutator_failures": failures}
 
 
 def header_slice(d: list[int]) -> dict[str, Any]:
@@ -395,8 +438,7 @@ def header_slice(d: list[int]) -> dict[str, Any]:
         cells.append(([Fraction(v.numerator, v.denominator) for v in task.boundary_point], columns))
     (point_minus, columns_minus), (point_plus, columns_plus) = cells
     basis = ws._c_basis()
-    dm = sympy.diag(*d)
-    eigen = sum(1 for k in range(15) if dm * basis[k] * dm != d[k] * basis[k])
+    eigen = sum(parallel.ordered_map(eigen_item, list(range(15)), min_items=2))
     rank = sympy.Matrix([list(basis[k]) for k in range(15)]).rank()
     fixed = [k for k in range(15) if k not in columns_minus]
     return {
@@ -434,18 +476,15 @@ def build() -> dict[str, Any]:
     minus, plus = context["minus"], context["plus"]
     p = slice_matrix()
     subst = context["subst"]
-    identity = images([[Fraction(int(r == c)) for c in range(9)] for r in range(9)])
-    untwisted = copy.deepcopy(p)
-    untwisted[6], untwisted[7] = untwisted[7], untwisted[6]
     d = chi(8)
+    charts = parallel.ordered_map(chart_item, ["transport", "identity", "chi4", "no_transposition"], min_items=2)
     chart = {
         "entries": 105,
-        "differ": chart_differ(minus, plus, d, subst),
-        "k1_identity_differ": chart_differ(minus, plus, d, identity),
-        "k2_chi4_differ": chart_differ(minus, plus, chi(4), subst),
-        "k3_no_transposition_differ": chart_differ(minus, plus, d, images(untwisted)),
+        "differ": charts[0],
+        "k1_identity_differ": charts[1],
+        "k2_chi4_differ": charts[2],
+        "k3_no_transposition_differ": charts[3],
     }
-    forms_minus, forms_plus = context["forms_minus"], context["forms_plus"]
     quads = context["quads"]
     weight = frame_signs(minus, plus, "F", d)
     header = frame_signs(minus, plus, "FH", d)
@@ -465,7 +504,7 @@ def build() -> dict[str, Any]:
         identities=len(quads),
         identity_signs=w_int,
         differ_from_frame=sum(1 for a, b in zip(w_int, from_q, strict=True) if a != b),
-        **congruence(minus, plus, forms_minus, forms_plus, weight["signs"], subst),
+        **congruence(),
         k4={
             "off_diagonal_nonzero": weight_k4["off_diagonal_nonzero"],
             "changed_frame_signs": [
@@ -504,7 +543,7 @@ def build() -> dict[str, Any]:
         "header_frame": header,
         "header_slice": header_slice(d),
         "header_binding_plus": plus_binding(),
-        "g2": g2_commutation(d),
+        "g2": g2_commutation(),
         "selections": {
             "header_quadruples_equal": list(minus["headers"]) == list(plus["headers"]),
             "selected_weight_equal": selected_minus == selected_plus,

@@ -55,6 +55,7 @@ No claim failed. Four text items, each fixed in the commit that adds this sectio
 | Finding | Justification | Disposition |
 |---|---|---|
 | P1: the 126 weight, 17 header and 126 control Pfaffian identities ran in serial comprehensions, against the repository rule that CPU-bound loops over independent items run through parallel.py | Correct: the items are independent and the rule has no size threshold | Fixed: `mapped_signs` sends chunks of quadruples through `parallel.ordered_map`; the record values are unchanged and the serial path reproduces them |
+| P1, second round (head 48d0be193): the 14 G_2 commutator checks ran serially | Correct, by the same rule | Fixed for every remaining loop over independent items, not this one alone: the G_2 checks, the four chart comparisons, the 24 rows of the T and W congruences and the 15 basis eigen-relations each map through `parallel.ordered_map`; values unchanged |
 
 ## Conjectures recorded, not tested
 
