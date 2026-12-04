@@ -25,6 +25,7 @@ named agy Neon medium in its place. A session-side read-only review ran first. T
 | The N+ frame F and det B(0) are read from retained records, not rebuilt | Neon 3, Hydrogen | boundary: A5-474 and A5-475 are proved rows; stated as residual risk in the pull request |
 | chi_4 on the X pairs and chi_9 are recorded without a verdict; three checked fields have no mutant | Neon 4 | boundary: `--check` recomputes them and compares bytes; the self-test covers the verdict function only, as the README states |
 | The self-test mutates recorded fields, not the computation | session review | boundary: stated in the README; the mathematical controls run inside `--check` |
+| Hosted Codex (9499a34f6), P1: the 105 chart entries of `chart_binding()` are compared in a serial loop | hosted Codex | boundary: the two loops take 0.14 s together (measured, three calls); a pool costs more than the loop, and the closure reductions already run through `parallel.ordered_map` |
 | Conjectures: the N+ Iso germ pullback by the same route; a closed formula for the induced map on W8 -> N- | grok, Hydrogen | recorded, not run |
 
 The Advisor's second pass accepted the table and asked for this record, the pull-request text at the final head
