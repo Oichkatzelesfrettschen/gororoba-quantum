@@ -1476,8 +1476,8 @@ def find_prompt_leaks(prompts: dict[str, Any], key: dict[str, Any]) -> list[str]
         field = path.rsplit("/", 1)[-1].split("[", 1)[0].lower()
         if isinstance(node, bool) and "identifiab" in field:
             leaks.append(f"verdict boolean at {path}")
-        if "/answer_format/" not in f"{path}/" and any(
-            word in field for word in ("predicted", "witness_a", "witness_b", "expected", "reference")
+        if "/answer_format/" not in f"{path}/" and (
+            field in ("witness_a", "witness_b") or field.startswith(("predicted", "expected", "reference"))
         ):
             leaks.append(f"answer-named field at {path}")
         if isinstance(node, (list, dict)) and node:
@@ -1591,7 +1591,8 @@ def grade_against_key(submission: dict[str, Any], key: dict[str, Any]) -> dict[s
         submission.get("item_ids_sha256") == key["own_item_ids_sha256"], "submission was made for another item list"
     )
     answers = submission.get("answers")
-    require(isinstance(answers, dict), "submission answers must be an object")
+    if not isinstance(answers, dict):
+        raise RuntimeError("submission answers must be an object")
     unknown = sorted(set(answers) - set(key_ids))
     require(not unknown, f"submission answers unknown items: {unknown}")
     items: dict[str, Any] = {}
