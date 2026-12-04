@@ -3,7 +3,8 @@
 Part L of [the induced-map theorem](../iso-nm-induced-map/theorem.md) compares the weight slice and the header slice
 through z(s) = g(s) z_H(psi(s)). The theorem took g and psi from the inverse function theorem, which makes psi
 analytic. This record checks that six nilpotent G_2 derivations give a chart map that is a polynomial with unit
-Jacobian, so the comparison holds in completed local rings by algebra alone (part L' of the theorem).
+Jacobian. Part L' of the theorem deduces the comparison in completed local rings from these exact inputs, with
+no analytic step; that deduction is a paper argument and is not machine-checked.
 [predictions.md](predictions.md) was committed (6c52c440b) before [iso_nm_polynomial_chart.py](iso_nm_polynomial_chart.py)
 existed; it lists what was read first. Every check is exact over Q(i), and [result.json](result.json) holds every
 value. Every prediction held as written.
@@ -37,7 +38,26 @@ identifies the basis and the count; it held on the first reading of the conventi
 | Q5 | det [X_a z_0, nine header directions] | -2 |
 | Q5 | det [X_a z_0, nine weight normals] | -4096 |
 | Q6 | the 6 x 6 minor of [X_a z_0] on the coordinates the header slice fixes (10 to 15) | -2 in split coordinates (candidate b, as predicted), -2i in original coordinates (a); candidate (c) is the first determinant of Q5 and (d) the second |
-| Q7 | hypotheses of the Lean theorem on the frame FH | C_k alternating (15 of 15); Pf(B_H)(0) != 0; S_FH(0) = 0; FH constant and invertible; E_a(0) = I |
+| Q7 | hypotheses of the Lean theorem on the frame FH (see the map below) | C_k alternating (15 of 15, computed); Pf(B_H)(0) = -2, S_FH(0) = 0, FH constant and invertible (values re-read from the A5-743 record); E_a(0) = I |
+
+## The hypotheses of the Lean theorem, one by one
+
+`pfaffianFourClass_mul_fromBlocks_mul_congr` is applied over R = O_W^ with n = 6, kappa the nine Schur indices,
+iota the 15 columns, T = FH^T C(z_H(psi(s))) FH = [[B, X], [-X^T, D]], P' = FH^-1 g(s)^T FH and P'' = I, so that
+P'^T T P' = FH^T C(z_W(s)) FH. Both sides are read in the header frame FH: H_j is g_j = pf4(N_H, q_j) restricted
+to the weight slice, so the weight frame F does not enter here. F enters in part I of the theorem, which expands
+[H_j] in the weight generators by exact certificates.
+
+| Hypothesis | Meaning here | Source |
+|---|---|---|
+| hBs, hBd, hDs, hDd | B and D alternating | computed: each C_k is alternating, and congruence by FH keeps that |
+| hB | det B = Pf(B_H)^2 a unit | re-read: Pf(B_H)(0) = -2 in the A5-743 record |
+| hSm | the Schur complement has entries in m | re-read: S_FH(0) = 0 in the A5-743 record |
+| hP | P' - P'' has entries in m | g(0) = I, since each E_a(0) = I and u(0) = 0 (Q4) |
+| hl | the list has length n + 4 | l is the six pivot indices and a quadruple q_j, length 10 |
+
+This record computes nothing new about the frame FH or the Pfaffian ideals. It lists the hypotheses and where each
+value comes from; a check of [h_j o psi] against [H_j] on the truncated series is not part of it.
 
 ## What follows (deductions, not machine-checked)
 
@@ -59,7 +79,7 @@ identifies the basis and the count; it held on the first reading of the conventi
    other; no relation needs a separate check. The fiber cone of an ideal of a Noetherian local ring equals that
    of its completion, by flatness (the first paragraph of L6 with A' = O^).
 
-So the fiber-cone clause of the theorem follows without an analytic germ. The analytic clauses keep L3 to L5.
+So the fiber-cone clause of the theorem follows without an analytic germ, given the three deductions named below. The analytic clauses keep L3 to L5.
 A5-743 stays `survives`: parts U2 and the deductions above are not machine-checked.
 
 ## Controls
@@ -72,6 +92,7 @@ A5-743 stays `survives`: parts U2 and the deductions above are not machine-check
 | K4, X_6 replaced by X_1 + X_2 | both determinants of Q5 are 0 |
 | K5, the W8 closure ideal (informative, not predicted) | its 3 generators are annihilated by all six motions too |
 | K6, the header basepoint shifted by one slice direction (added with the series solve, not predicted) | the constant residual is nonzero and the solve fails |
+| K7, the scaling and the boost in Q3 (added after the predictions, at review) | the scaling moves 4 of 4 generators and the boost 3 of 4, so Q3 can fail |
 
 ## Series solve (a control, not a proof input)
 
@@ -105,5 +126,5 @@ A negative here covers the patterns searched, not Mathlib. A Lean target for par
 "$PYTHON" -B -W error docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-polynomial-chart/iso_nm_polynomial_chart.py --self-test
 ```
 
-6.0 s and 96 MB on the compute workstation (measured, one run); `--self-test` requires 31 mutated records to fail
+6.0 s and 96 MB on the compute workstation (measured, one run); `--self-test` requires 33 mutated records to fail
 their verdicts.

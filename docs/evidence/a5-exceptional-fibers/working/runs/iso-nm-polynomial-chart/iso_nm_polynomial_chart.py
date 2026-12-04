@@ -22,6 +22,7 @@ import copy
 import functools
 import hashlib
 import json
+import re
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -48,9 +49,10 @@ SCHEMA = "a5-iso-nm-polynomial-chart-v1"
 SOURCES = {
     "weight_slice_producer": ATTACH / "weight_slice_fiber_relations.py",
     "header_producer": ATTACH / "nullity16_basepoints.py",
-    "census": ATTACH / "incidence-census-result.json",
-    "basepoints": ATTACH / "nullity16-basepoints-result.json",
+    "census": nb.CENSUS_RESULT,
+    "basepoints": ws.BASEPOINTS_RESULT,
     "strata": STRATA / "strata_regularity.py",
+    "strata_equations": Path(strata.eq.__file__).resolve(),
     "derivations": STRATA / "verify_regularity_independent.py",
     "induced_map_record": RUNS / "iso-nm-induced-map" / "result.json",
 }
@@ -167,10 +169,19 @@ def closure_generators(orbit: str) -> list[Any]:
 
 
 def lie_item(item: tuple[str, int]) -> int:
-    """Generators f of the closure ideal of one orbit with (M z') . grad f != 0, for one motion."""
+    """Generators f of the closure ideal of one orbit with (M z') . grad f != 0, for one motion.
+
+    Index 6 is the scaling and index 7 the boost (control K7). The loop over the generators of one ideal stays
+    inside the item: the items already fill the pool, and a nested pool would oversubscribe it.
+    """
     orbit, index = item
     zp = sp.symbols("zp1:16")
-    m = split_matrix(MOTIONS[index])
+    if index < 6:
+        m = split_matrix(MOTIONS[index])
+    elif index == 6:
+        m = sp.eye(15)
+    else:
+        m = ws._boost_matrix()
     moved = m * sp.Matrix(zp)
     count = 0
     for f in closure_generators(orbit):
@@ -225,9 +236,9 @@ def gq(value: Any) -> Gq:
 def s_add(a: Series, b: Series, scale: Gq = (Fraction(1), Fraction(0))) -> Series:
     """a + scale b."""
     out = dict(a)
-    for mono, (re, im) in b.items():
+    for mono, (br, bi) in b.items():
         x, y = out.get(mono, (Fraction(0), Fraction(0)))
-        value = (x + scale[0] * re - scale[1] * im, y + scale[0] * im + scale[1] * re)
+        value = (x + scale[0] * br - scale[1] * bi, y + scale[0] * bi + scale[1] * br)
         if value == (0, 0):
             out.pop(mono, None)
         else:
@@ -385,13 +396,27 @@ def series_solve(shift: int = 0) -> dict[str, Any]:
     }
 
 
+def gaussian(text_value: str) -> complex:
+    """A retained value written a+(b)*i, as a complex number with integer parts."""
+    found = re.fullmatch(r"(-?\d+)\+\((-?\d+)\)\*i", text_value)
+    if found is None:
+        raise SystemExit(f"unreadable Gaussian value {text_value!r}")
+    return complex(int(found.group(1)), int(found.group(2)))
+
+
 def frame_binding() -> dict[str, Any]:
-    """The hypotheses of the Lean theorem on the header frame, from the A5-743 record and the group elements."""
+    """The hypotheses of the Lean theorem on the header frame: values re-read from the A5-743 record.
+
+    Only the alternating check and the group identity are computed here. The pivot, the Schur complement and
+    the frame are values of the A5-743 record, whose hash is an input of this one.
+    """
     frames = json.loads(SOURCES["induced_map_record"].read_text(encoding="utf-8"))["frames"]
     basis = ws._c_basis()
+    pivot = gaussian(frames["pf_BH_0"])
     return {
         "c_alternating_failures": sum(1 for b in basis if not _zero(b + b.T) or any(b[k, k] != 0 for k in range(15))),
-        "pivot_unit": frames["FH_pivot_invertible"] is True and frames["pf_BH_0"] not in ("0", "(0)+(0)*i"),
+        "pf_BH_0": frames["pf_BH_0"],
+        "pivot_unit": frames["FH_pivot_invertible"] is True and pivot != 0,
         "schur_in_maximal_ideal": frames["S_FH_0_zero"] is True,
         "frame_constant_invertible": frames["FH_constant"] is True and frames["det_FH_nonzero"] is True,
         "group_identity_at_origin": all(
@@ -402,7 +427,7 @@ def frame_binding() -> dict[str, Any]:
 
 def build() -> dict[str, Any]:
     motions = parallel.ordered_map(motion_item, list(range(8)), min_items=2)
-    lie_items = [(orbit, index) for orbit in ("Iso", "W8") for index in range(6)]
+    lie_items = [(orbit, index) for orbit in ("Iso", "W8") for index in range(6)] + [("Iso", 6), ("Iso", 7)]
     lie = parallel.ordered_map(lie_item, lie_items, min_items=2)
     solves = parallel.ordered_map(series_solve, [0, 1], min_items=2)
     return {
@@ -419,7 +444,9 @@ def build() -> dict[str, Any]:
             "generators": len(closure_generators("Iso")),
             "iso_nonzero": lie[:6],
             "k5_w8_generators": len(closure_generators("W8")),
-            "k5_w8_nonzero": lie[6:],
+            "k5_w8_nonzero": lie[6:12],
+            "k7_scaling_nonzero": lie[12],
+            "k7_boost_nonzero": lie[13],
         },
         "jacobians": jacobians(),
         "frame_binding": frame_binding(),
@@ -478,6 +505,7 @@ def verdicts(record: dict[str, Any]) -> list[str]:
         ("K3", k3["first_order_failures"] > 0),
         ("K4", jac["k4_det_header"] == "0" and jac["k4_det_weight"] == "0"),
         ("K6", record["k6_shifted_basepoint_series"]["constant_residual_nonzero"] > 0),
+        ("K7", closure["k7_scaling_nonzero"] == 4 and closure["k7_boost_nonzero"] > 0),
     )
     failed.extend(name for name, held in controls if not held)
     return failed
@@ -522,6 +550,8 @@ def self_test() -> list[str]:
         ("K4", ("jacobians", "k4_det_header"), "1"),
         ("K4", ("jacobians", "k4_det_weight"), "1"),
         ("K6", ("k6_shifted_basepoint_series", "constant_residual_nonzero"), 0),
+        ("K7", ("closure", "k7_scaling_nonzero"), 0),
+        ("K7", ("closure", "k7_boost_nonzero"), 0),
     ]
     for name, path, value in mutants:
         if name in expected:

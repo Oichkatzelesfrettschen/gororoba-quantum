@@ -44,7 +44,8 @@ Assume (G0): J0 is the ideal of Y meet S_W at z_0 (proved as A5-744). Then:
 2. psi^* induces an isomorphism of the Rees algebras of the analytic ideals I_H O_H^an and I_W O_W^an, and through
    L6 an isomorphism of the algebraic fiber cones F(I_H) -> F(I_W). The fiber-cone isomorphism sends the degree-one
    class of h_j to sum_k Lm[k, j] [PF_(sel k)] for j = 1..17. No map of the algebraic Rees algebras is claimed: psi
-   is analytic.
+   is analytic. Part L' reaches the same fiber-cone isomorphism by a second route, through a polynomial chart and
+   completed local rings.
 3. Lm is invertible, and it is the only matrix with the property of item 2.
 4. Lm = c SC^T M, where:
    - c = Pf(B_H)(0) / Pf(B)(0)^3;
