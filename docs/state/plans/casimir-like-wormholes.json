@@ -256,6 +256,26 @@
             }
           ],
           "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
+        },
+        {
+          "result": "Shooting replay: the stiffness 10/r^5 pair is an eigenvalue of the even reduced equation, s^2 = -1.657715 +- 0.176672 i (Re s = 0.06851), stable to 3.5e-6 across outer conditions, outer radii and throat starts and 1.0e-5 from the finite-difference pair; winding count 1; angular Einstein equation 4e-11 with its mutant at 3e-3; isotropic and stiffness 3.2 controls recovered; --out validation and the audit lane (6 passed) pass.",
+          "observed_at": "2026-12-04T05:35:10+00:00",
+          "revision": "58a02f3a9c16a20ff8c8dd1079e2b358cfa0983e",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_stability.py",
+              "sha256": "8343401886f4dbe296307d4a5dfac402bb4535a1f24a08142e21ffddeffa0ca3"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_stability.py",
+              "sha256": "7ff12989815693bb9bd320f69a49557963f8cbcc1e68e76594152d88af1724d5"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "ca03149e6a30d13b1f5662dc90f9746611e71e6c82dba507de6052b117080c14"
+            }
+          ],
+          "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
         }
       ]
     },
