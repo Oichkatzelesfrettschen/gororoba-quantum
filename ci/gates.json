@@ -2104,6 +2104,7 @@
       "cwd": "gororoba_quantum",
       "cmd": "\"$PYTHON\" -B -W error conditional_ramsey.py",
       "name": "core-272",
+      "derivation": "docs/notes/topics/flagship-derivations.md#conditional-ramsey",
       "seconds": 5.4
     },
     {
@@ -2326,6 +2327,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/conditional_ramsey_power.py --check docs/evidence/conditional_ramsey_power/result.json --run results/kaggle/2026-10-16T055350Z-gororoba-conditional-ramsey-power --scenarios split,stark_600 --trials 400 --plugin-trials 32",
       "name": "core-301",
+      "derivation": "docs/notes/topics/flagship-derivations.md#conditional-ramsey",
       "seconds": 99.6,
       "runtime": "qiskit-2.5"
     },
@@ -5229,6 +5231,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_spectral_clock.py --check docs/evidence/a5-spectral-clock/result.json",
       "name": "core-a5-spectral-clock",
+      "derivation": "docs/notes/topics/flagship-derivations.md#a5-spectral-clock",
       "seconds": 5.0,
       "workers": "all",
       "replays": [
@@ -5240,6 +5243,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_spectral_clock.py --self-test && \"$PYTHON\" -B -W error -O scripts/a5_spectral_clock.py --self-test",
       "name": "core-a5-spectral-clock-self-test",
+      "derivation": "docs/notes/topics/flagship-derivations.md#a5-spectral-clock",
       "seconds": 10.0
     },
     {
@@ -7250,6 +7254,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-photonic-crosschecks/a5_photonic_replay.py --check",
       "name": "sources-a5-photonic-basis-replay",
+      "derivation": "docs/notes/topics/flagship-derivations.md#photonic-herald-probability",
       "seconds": 3.0,
       "workers": 2,
       "replays": [
@@ -7261,6 +7266,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-photonic-crosschecks/spectrum.py --check",
       "name": "sources-a5-photonic-spectrum-replay",
+      "derivation": "docs/notes/topics/flagship-derivations.md#photonic-herald-probability",
       "seconds": 3.0,
       "workers": 2,
       "replays": [
@@ -7798,6 +7804,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/pathion-kernel-map/bit4-idle-phase/bit4_idle_phase.py --check docs/evidence/pathion-kernel-map/bit4-idle-phase",
       "name": "core-bit4-idle-phase-replay",
+      "derivation": "docs/notes/topics/flagship-derivations.md#kingston-xx-arm",
       "seconds": 467,
       "workers": "all",
       "replays": [
@@ -7830,6 +7837,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/pathion-kernel-map/bit4-idle-phase/bit4_xx_isa.py --check",
       "name": "core-bit4-xx-isa-replay",
+      "derivation": "docs/notes/topics/flagship-derivations.md#kingston-xx-arm",
       "seconds": 15,
       "workers": "all",
       "replays": [

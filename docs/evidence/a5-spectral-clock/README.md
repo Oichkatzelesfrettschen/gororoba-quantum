@@ -114,9 +114,10 @@ Limits of the second form, stated before any case:
    against analyst bias only (item 4 of the successor design). The form tests that left and right multiplication by
    e_1 agree on one plane and are opposite on fifteen: which basis units commute with e_1.
 2. A gain error common to both factors cancels in the phase ratio. A differential gain does not. With relative
-   gains 1 + eps_L and 1 + eps_R of the two evolutions the ratio reads, to first order,
-   t_eff = t - (1 - t^2)(eps_R - eps_L)/2 (derived by hand from the two rates
-   (1 + t)(1 + eps_L)/2 +- (1 - t)(1 + eps_R)/2; no record checks it). It vanishes at t = +-1, where one factor is
+   gains 1 + eps_L and 1 + eps_R of the two evolutions the ratio reads, to first order in both gains,
+   t_eff = t - (1 - t^2)(eps_R - eps_L)/2, from the two rates (1 + t)(1 + eps_L)/2 +- (1 - t)(1 + eps_R)/2; at a
+   finite eps_L the coefficient carries a factor 1/(1 + eps_L). The record does not hold this law; a symbolic
+   series in review confirmed it. It vanishes at t = +-1, where one factor is
    absent, and at t = 0 the ordinary plane, static in the ideal, rotates at (eps_L - eps_R)/2 of the reference
    rate. The t = 0 arm is therefore the null arm of the design
    ([Hardware probes](../../notes/algebra_circuit_rules.md#hardware-probes)): it measures the one nuisance that
@@ -139,8 +140,8 @@ difference. With w_g the weight of a basis input on the eigenvalue g of G = L_u^
 | Operand | Basis inputs | Weights at g = 0, 2, 4 | Survival probability under exp(theta L_u) | theta^4 coefficient |
 |---|---|---|---|---|
 | e_1 + e_9 | all 32 | 0, 1, 0 | cos^2(sqrt 2 theta) | 4/3 |
-| e_1 + e_10 | the 16 with index bit 2 clear | 0, 1, 0 | cos^2(sqrt 2 theta) | 4/3 |
-| e_1 + e_10 | the 16 with index bit 2 set | 1/2, 0, 1/2 | cos^4(theta) | 5/3 |
+| e_1 + e_10 | the 16 whose index has the bit of value 4 clear | 0, 1, 0 | cos^2(sqrt 2 theta) | 4/3 |
+| e_1 + e_10 | the 16 whose index has the bit of value 4 set | 1/2, 0, 1/2 | cos^4(theta) | 5/3 |
 
 Every input has sum_g g w_g = 2, the herald identity, so the two operands agree through order theta^2 on every
 basis input. They differ at order theta^4 on sixteen inputs and at no order on the other sixteen. A basis survey at
