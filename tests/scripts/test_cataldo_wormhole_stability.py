@@ -26,7 +26,7 @@ def test_reduction_checks_and_ghost_scalar_control() -> None:
 @pytest.mark.audit
 def test_bronnikov_stable_and_mutant() -> None:
     stable = cws._bronnikov_item(("1/2", 2, 0.0))
-    if stable["growing"]:
+    if stable["growing"] or stable["unresolved"]:
         raise AssertionError(f"Bronnikov stable case grew: {stable}")
     mutant = cws._bronnikov_item(("1/2", 2, cws.BRONNIKOV_MUTANT_WELL))
     if not mutant["growing"]:
@@ -45,7 +45,7 @@ def test_ghost_scalar_equivalence_and_phantom_ill_posedness() -> None:
 
 def test_bronnikov_verdicts_small_grid() -> None:
     stable = cws._bronnikov_item(("1/2", 2, 0.0), SMALL_GRID)
-    if stable["growing"]:
+    if stable["growing"] or stable["unresolved"]:
         raise AssertionError(f"Bronnikov stable case grew on the small grid: {stable}")
     mutant = cws._bronnikov_item(("1/2", 2, cws.BRONNIKOV_MUTANT_WELL), SMALL_GRID)
     if not mutant["growing"]:
@@ -86,8 +86,8 @@ def test_weakened_ghost_potential_moves_growth_time() -> None:
 
 def test_radial_stiffness_removes_and_tangential_response_keeps_omega_3_mode() -> None:
     stiff = cws._search_item(("3", "stiff:4"), SMALL_GRID)
-    if not stiff["verdict"].startswith("none found"):
-        raise AssertionError(f"radial stiffness 4/r^5 kept the omega = 3 mode: {stiff}")
+    if "growing_s2" in stiff or stiff["max_re_s2"] > cws.GROWTH_FLOOR or stiff["verdict"].startswith("growing"):
+        raise AssertionError(f"radial stiffness 4/r^5 kept the real omega = 3 mode: {stiff}")
     soft = cws._search_item(("3", "beta:100"), SMALL_GRID)
     if soft.get("growing_s2", 0.0) <= 9 / 16:
         raise AssertionError(f"tangential response beta_t = 100 removed the omega = 3 mode: {soft}")
@@ -107,6 +107,12 @@ def test_bronnikov_unconverged_growth_reads_unresolved(monkeypatch: pytest.Monke
     row = cws._bronnikov_item(("1/2", 2, cws.BRONNIKOV_MUTANT_WELL), SMALL_GRID)
     if row["growing"] or not row["unresolved"]:
         raise AssertionError(f"unconverged Bronnikov growth read as stable: {row}")
+
+
+def test_converged_complex_pair_reads_overstable_small_grid() -> None:
+    row = cws._search_item(("3", "stiff:10"), SMALL_GRID)
+    if not row["verdict"].startswith("overstable mode found") or abs(row["overstable_re_s"] - 0.0685) > 2e-3:
+        raise AssertionError(f"stiffness 10/r^5 complex pair not reported as oscillatory growth: {row}")
 
 
 def test_stiffness_threshold_bracket_small_grid() -> None:
