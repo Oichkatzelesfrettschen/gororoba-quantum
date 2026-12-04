@@ -112,6 +112,48 @@ Ford and Roman (`arXiv:gr-qc/9510071v1`, *Phys. Rev. D* 53, 5496, 1996 — disti
   `-1.1834 c tau_0 / r_0`. The same average vanishes for the static observer, whose density is constant along the
   worldline. No curved-space inequality for a geodesic observer with Lorentzian sampling is cited here, so the
   free-fall bound keeps its flat form and the third digit is no sharper than that open step.
+- **Comparison set up before any curved-space computation** [P]: the two observers take two different
+  inequalities. Each one states its field, its state class and renormalization, its observer and its sampling
+  function, and neither inequality is fed the other's numbers.
+  - *Static throat observer: Pfenning and Ford eq. (19).* Field: free massless minimally coupled real scalar.
+    State: any quantum state. Observer: the static Killing observer; at the throat it is also geodesic. Sampling:
+    Lorentzian, t_0/(pi(t^2 + t_0^2)), in Killing time, applied to T_00/|g_tt| (their eqs. 19-20). The bound reads
+    sampled rho_Ren >= -(mode sum) + rho_vacuum(x). Here rho_vacuum is the renormalized energy density of the static
+    vacuum of this geometry, which eq. (19) contains but does not supply. Until it is computed, eq. (46) bounds the
+    difference rho - rho_vacuum, and the static ratio 5.70e76 compares the required density with that difference
+    bound alone. The vacuum term would move the bound by k (32 pi^2/3) (c tau_0/r_0)^4 = 1.1e-7 k relative, for
+    rho_vacuum = k hbar c/r_0^4 at c tau_0 = 5.71e-3 r_0. The third digit of the static ratio therefore stands unless
+    |k| exceeds about 1e4. Falsifier: a computed static-vacuum density at the throat above 1e4 hbar c/r_0^4.
+  - *Radial free-fall observer: Fewster and Smith, then Kontou and Olum.* Fewster and Smith (`arXiv:gr-qc/0702056`,
+    *Ann. Henri Poincare* 9, 425, 2008) prove an absolute inequality, one that needs no reference state. It holds
+    for the minimally coupled Klein-Gordon field on a four-dimensional globally hyperbolic spacetime, in any Hadamard
+    state, along a timelike curve, for a sampling g^2 with g smooth, real and compactly supported. The Lorentzian is
+    not admissible there. The bound is the Fourier transform of a point-split energy operator applied to the
+    Hadamard series (Kontou and Olum's eq. 19). Renormalization is Wald's Hadamard point-splitting, and its local
+    ambiguity enters as Q, C_tt and the curvature coefficients a and b (Kontou and Olum, eqs. 4, 22 and 130).
+    Kontou and Olum (`arXiv:1410.0665`, *Phys. Rev. D* 91, 104005, 2015) evaluate it for a massless minimally
+    coupled scalar on a geodesic, to first order in the Ricci tensor, in Fermi normal coordinates (eqs. 3, 21-22,
+    121-122 and 128). For the Gaussian g = exp(-t^2/t_0^2) (their eq. 130) the bound reads (1/(16 pi^2 t_0^3))
+    [3.76 + 2.63 R_max t_0^2 + (3.42 + 197.9 (24|a| + 11|b|)) R''_max t_0^4 + 6.99 R'''_max t_0^5].
+  - *Small-curvature check before use.* Kontou and Olum's first-order result needs R_max t_0^2, R''_max t_0^4 and
+    R'''_max t_0^5 all much less than 1, with the renormalization constants a and b of order one. It needs them along the path and at every point of the path's causal
+    diamond (their Sec. VIII). R_max bounds every Ricci component in the observer's Fermi frame. The static
+    throat components are 1/6, -3/2 and 1/3 in units of r_0^-2. Boosted to the free-fall frame (gamma = 4/3,
+    v = sqrt(7)/4), R_t't' = -0.870, R_r'r' = -2.537 and R_t'r' = -1.568, so R_max = 2.54 r_0^-2 at the throat;
+    the Ricci tensor falls as r^-4 away from it. At the free-fall sampling time c tau_0 = 4.29e-3 r_0, R_max t_0^2 =
+    4.7e-5, a margin of about 1e4 on the first condition. The curvature derivatives vary on the scale r_0, so the
+    higher terms are estimated at (t_0/r_0)^4 = 3e-10; that is a scale estimate, and the supremum over the causal
+    diamond, global hyperbolicity of the geometry and the derivative bounds themselves are not computed.
+  - *Leading term, on paper.* Per unit sampling weight the Gaussian flat bound is 3/(16 pi^2 t_0^4), exactly
+    twice the Lorentzian 3/(32 pi^2 tau_0^4), since the integral of g''^2 is 3 sqrt(pi/2)/t_0^3. At t_0 = tau_0, with the
+    boosted density averaged over the same Gaussian weight (a shift of -5.8e-6 from the throat value, against
+    -5.05e-3 for the Lorentzian), the free-fall ratio reads about 3.7e76 in place of 7.38e76 (paper-level arithmetic, outside the ledger script). The curvature term changes it by 2.63 R_max t_0^2 /
+    3.76 = 3.3e-5 relative. The Gaussian is not compactly supported, so it lies outside the Fewster-Smith hypothesis,
+    and the width of a Gaussian and the width of a Lorentzian are matched by convention, so the stable content is the order 1e76 and its scaling (r_m / t_0)^4. The admissible compactly supported g of the
+    theorem changes the constant, and Kontou and Olum's integrals I_2 to I_7 evaluated on Cataldo's Ricci tensor
+    along the geodesic give the computed value. Both are open steps.
+  - Neither inequality establishes an available Casimir source. Each bounds a free quantum field's sampled energy
+    density, and the Cataldo density is a classical stress tensor assumed on paper.
 
 ### 5. Exact GR solution vs. Visser (1995) stability, bulk-tension, and realizability boundaries [P][E][R]
 
@@ -290,17 +332,40 @@ Findings, each with its falsifier:
    converged) and is absent at C = 3.3 (closure probes stiff:3.2 and stiff:3.3); the eigenvalue is 5.4e-4 at
    C = 3.275 and absent at 3.28, a line through the eigenvalues at 3.27 and 3.275 crosses zero at C = 3.277, and
    a shooting solution of the s^2 = 0 equation in the review round gives 3.27707.
-   Whether stiffness above the threshold stabilizes the throat is open. On the finite-difference grid a complex
-   pair s^2 = -1.6577 +- 0.1767 i at C = 10 matches across both grid pairs and both map scales (closure probe
-   stiff:10); as an eigenvalue of the reduced equation it would grow as Re(s) = 0.0685 c/r0. Its eigenvector sits
-   between y = 3.6 and 8.3, away from the throat, and a Chebyshev collocation of the same operator carries no
-   eigenvalue within 0.18 of it (`chebyshev_cross_check` of the script; the collocation returns the isotropic
-   real mode 0.868448 to six digits). The two discretizations disagree, so the row reads "unresolved" and the
-   mechanism of the pair is not identified; hypothesis: the pair belongs to the discretized continuum on the
-   negative real s^2 axis. At C = 6 a pair -0.727 +- 0.0166 i appears on both map scales at grids (1200, 2400)
-   with an eigenvector that moves outward with the grid, and at C = 4 a candidate near -0.192 has an imaginary
-   part below the match tolerance. Falsifier of the hypothesis: a shooting solution or a third discretization
-   that carries the C = 10 pair.
+   Stiffness above the threshold does not stabilize the throat. At C = 10 the even reduced equation carries an
+   oscillatory growing mode, s^2 = -1.657715 +- 0.176672 i, Re(s) = 0.06851 c/r0, an e-folding time of 14.6 r0/c
+   (`shooting` of the script; record `docs/evidence/cataldo-stability-shooting/shooting.json`). Two-sided shooting
+   in proper radial distance finds it consistently: the root holds to 3.5e-6 across the two outer conditions
+   (decaying local root, X = 0), outer radii l = 200 and 800 r0, and two throat starts, and to 6e-9 under a halved
+   step, a match point moved to l = 8 and 12, and a doubled throat mesh. The y0 -> 0 limit lies 1.0e-5 from the finite-difference pair (closure probe stiff:10). A winding count
+   of the matching function, unchanged under doubled sampling with its largest phase step below 0.4 rad, finds one
+   eigenvalue in the disk of radius 1.15 about -2 + 1.2 i and none in the disk of radius 0.55 about 0.3 + 0.6 i. The same solver recovers the isotropic mode 0.8684484 (1.7e-7 from the
+   finite-difference value) and the stiff:3.2 mode 0.020371. The eigenvector peaks at y = 6.5 (l = 45 r0) and keeps 0.13 of
+   its peak at l = 150; its decay rate approaches the far-field value Re(s)/sqrt(3) = 0.040 only slowly. The
+   assembled mode is continuous at the match (relative derivative jump 2e-9, against 0.10 at s^2 + 0.01), and its
+   stored value and derivative arrays satisfy the reduced equation by second differences to 2e-5 from l = 1 to 150
+   (1.8 at s^2 + 0.01; 0.9 when the derivative array drops its metric factor). The
+   angular Einstein equation, which the reduction leaves unused, holds to 4e-11; by the contracted Bianchi identity
+   it holds for any local solution at any s^2, so it checks the symbolic reduction, not the eigenvalue. The
+   Chebyshev collocation does not resolve the pair at the tested orders: at scale 16 its nearest eigenvalue lies
+   0.177, 0.131 and 0.060 away at orders 401, 801 and 1201, still moving with the order; the cause of the slow
+   convergence (hypothesis: a non-normal operator and the slow tail) is not isolated. At n = 301 and scale 4 it lies 0.18 away (`chebyshev_cross_check`),
+   while the isotropic real mode converges to 1e-9. The throat start sets the accuracy. The reduced equation has a
+   regular singular point there, c1 ~ -4/y with exponents 0 and 3, so a truncated even series seeds the odd y^3
+   solution, and the root moves linearly in the start y0: by 1.8e-4 for the isotropic mode and 3.9e-4 for the
+   C = 10 pair at y0 = 1e-3, with the ratio of the shifts at y0 = 1e-3 and 1e-4 equal to 10.11 against 10.09 for
+   an exactly linear bias. The pair is a mode of the declared stiffness law alone. A non-real eigenvalue shows that
+   the operator with this law, its throat condition and its decaying outer condition is not self-adjoint in any
+   positive-definite inner product that normalizes its modes; c2, w and the Sturm-Liouville weight stay positive
+   on every sampled y in [1e-6, 200] for this law, so the operator is formally symmetric in a positive weight
+   away from the throat. The Lagrange identity then sets Im(s^2) times the weighted norm on [eps, inf) equal to
+   the boundary flux p (X' conj(X) - X conj(X')) at eps, and that weight diverges as y^-2 on the even branch: the
+   asymmetry sits in the throat boundary form of the even branch, not in the local form of the law. The result says nothing about Casimir-like matter at large. A variational bound over a
+   response class must also handle the throat: the weight of the Sturm-Liouville form of the reduced equation
+   grows as y^-2 there while the even branch keeps X(0) != 0, so the naive weighted norm of that branch diverges,
+   and a bound needs a variable regular at the throat. At C = 6 a finite-difference pair -0.727 +- 0.0166 i moves
+   outward with the grid, and at C = 4 a candidate near -0.192 has an imaginary part below the match tolerance.
+   Neither has been shot.
 4. The radial signal speed squared equals omega exactly in proper units (3, 1 and -1.5 at every sample). A
    barotropic reading of p_r = 3 rho therefore propagates radial signals at sqrt(3) c, and the phantom branch
    omega = -3/2 is ill-posed: its largest growth rate scales as the square of the grid resolution (ratio 4.01 for a
@@ -323,8 +388,9 @@ Findings, each with its falsifier:
    bars "none found" and reads "unresolved" until a second discretization decides it.
    `--row OMEGA:CLOSURE --grid N_LO,N_HI` of the script prints any single row quoted here.
 
-Bound: two declared closures and seven probes, even modes, two grids and two map scales. A bounded search that finds no growing mode is
-not a stability proof; a model-independent statement remains open. The review of the verdict logic is
+Bound: two declared closures and seven probes, even modes, two grids and two map scales, and a shooting replay
+of three targets. A bounded search that finds no growing mode is not a stability proof, and a growing mode belongs to
+its declared response law; a model-independent statement remains open. The review of the verdict logic is
 [recorded here](../../archive/reviews/cataldo-stability-verdict/README.md).
 
 ## Cross-references

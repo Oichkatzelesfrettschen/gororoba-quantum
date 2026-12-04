@@ -135,3 +135,53 @@ def test_stiffness_threshold_bracket_small_grid() -> None:
     above = cws._search_item(("3", "stiff:3.3"), SMALL_GRID)
     if not above["verdict"].startswith("none found"):
         raise AssertionError(f"stiffness 3.3/r^5 kept the omega = 3 mode: {above}")
+
+
+def test_shooting_recovers_isotropic_control() -> None:
+    near = cws.shooting_root(("isotropic", complex(0.8684, 0.0), "robin", 30.0, 1e-6))
+    if abs(near["s2"][0] - 0.868448) > 1e-5 or near["s2"][1] != 0.0:
+        raise AssertionError(f"shooting lost the isotropic real mode: {near}")
+
+
+@pytest.mark.audit
+def test_shooting_throat_start_bias() -> None:
+    near = cws.shooting_root(("isotropic", complex(0.8684, 0.0), "robin", 30.0, 1e-6))
+    # The truncated even series seeds the odd y^3 solution with amplitude of order y0.
+    coarse = cws.shooting_root(("isotropic", complex(0.8684, 0.0), "robin", 30.0, 1e-3))
+    if abs(coarse["s2"][0] - near["s2"][0]) < 1e-4:
+        raise AssertionError(f"throat start bias vanished at y0 = 1e-3: {coarse}")
+
+
+@pytest.mark.audit
+def test_shooting_decides_stiffness_10_pair() -> None:
+    root = cws.shooting_root(("stiff:10", complex(-1.6577, 0.1767), "robin", 100.0, 1e-6))
+    s2 = complex(*root["s2"])
+    if abs(s2 - (-1.657715 + 0.176672j)) > 2e-5 or abs(root["re_s"] - 0.068512) > 2e-5:
+        raise AssertionError(f"stiffness 10/r^5 shooting root moved: {root}")
+
+
+@pytest.mark.audit
+def test_shooting_mode_is_continuous_and_angular_reduction_holds() -> None:
+    s2 = complex(-1.6577150, 0.1766724)
+    good = cws.mode_constraints("stiff:10", s2)
+    if good["angular_equation_max_relative_residual"] > 1e-8:
+        raise AssertionError(f"reduction violates G^theta_theta: {good}")
+    if good["match_value_jump"] > 1e-9 or good["match_derivative_jump"] > 1e-6:
+        raise AssertionError(f"assembled mode jumps at the match: {good}")
+    if good["array_derivative_consistency"] > 1e-3 or good["array_ode_residual"] > 1e-3:
+        raise AssertionError(f"assembled mode arrays violate the reduced equation: {good}")
+    bad = cws.mode_constraints("stiff:10", s2, 0.01 + 0j)
+    if bad["angular_equation_max_relative_residual"] < 1e-4:
+        raise AssertionError(f"constraint mutant passed: {bad}")
+    # Off the eigenvalue the angular reduction still holds, and only the match jump separates the cases.
+    off = cws.mode_constraints("stiff:10", s2 + 0.01, at_root=False)
+    if off["angular_equation_max_relative_residual"] > 1e-8 or off["array_ode_residual"] < 1e-2:
+        raise AssertionError(f"match jump does not separate an eigenvalue from a nearby s^2: {off}")
+
+
+@pytest.mark.audit
+def test_shooting_counts_one_eigenvalue_in_upper_disk() -> None:
+    one = cws.shooting_winding(("stiff:10", complex(-2.0, 1.2), 1.15, 3000, 300.0))
+    none = cws.shooting_winding(("isotropic", complex(-2.0, 1.2), 1.15, 3000, 30.0))
+    if one["winding"] != 1 or none["winding"] != 0:
+        raise AssertionError(f"winding count moved: {one} {none}")
