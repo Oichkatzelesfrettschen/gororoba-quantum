@@ -1,10 +1,12 @@
 # Clock readout of the spectrum of J_t: derivation, mimics and the result that rejects it
 
 `result.json` is the output of [`scripts/a5_spectral_clock.py`](../../../scripts/a5_spectral_clock.py) `--out`;
-`--check` recomputes it and compares bytes, and `--self-test` runs twelve controls in normal and `-O` modes: nine
+`--check` recomputes it and compares bytes, and `--self-test` runs thirteen controls in normal and `-O` modes: ten
 pair a property on the record's input with a mutated product, parameter or delay ladder on which it fails, and three
 feed `validate` a tampered record. [predictions.md](predictions.md) holds K1 to K13, which entered git in a commit of
-their own (d8aa14174) before the producer. Every prediction held on the first complete run.
+their own (d8aa14174) before the producer. On the first complete run twelve predictions held in full and K6 held
+except for one clause of its control, which fails at t = 1
+([corrections after review](#corrections-and-additions-after-review)).
 
 The record answers one question. The [identifiability record](../a5-scalar-mutation-identifiability/README.md)
 shows that the scalar mutations B_t share every real kernel of A_5 and that J_t = L^(t)_(e_1) has the spectrum
@@ -43,9 +45,13 @@ P_m by t s_m theta. Starting from e_(2m):
 
 The reference plane measures theta itself, and an ordinary plane measures t theta: the ratio of the two phases
 atan2(Q, C) is t s_m. `k2_evolution` checks the law exactly at the rational rotation exp(i theta) = ((3 + 4i)/5)^4
-for t in {1/2, 1, 2, -3, -1, 0}: the plane-rotation matrix is orthogonal, commutes with J_t, satisfies the group law,
-and the fifteen ordinary planes agree. A float test compares it with the matrix exponential
-([test](../../../tests/gororoba_quantum/test_a5_spectral_clock.py)).
+for t in {1/2, 1, 2, -3, -1, 0}. The exact step is the Euler form: on a plane where J_t = r K with K^2 = -1 the
+exponential is cos(r theta) + sin(r theta) K, and the record checks the hypothesis (J_t^2 = -r^2 per plane) and builds
+the rotation by r theta as the power w^(4r). Orthogonality, commutation with J_t and the group law hold for that
+matrix but would also hold for a wrong sign or scale; the sign and the scale are fixed by the transfer and quadrature
+values `validate` compares, and a float test compares the matrix with `scipy.linalg.expm` at all six t
+([test](../../../tests/gororoba_quantum/test_a5_spectral_clock.py)). `k3_reference_phase` reads the plane rates
+from J_t, so a changed generator changes it.
 
 At the reference phase theta = pi/4 the pair (reference transfer, ordinary transfer) is (1/2, 1/2) in B_1 = A_5 and
 (1/2, 1) in B_2 (K3), while the left and right kernels of the zero divisors of nullity 4, 8, 12 and 16 are the same
@@ -57,9 +63,11 @@ precision; the ordinary transfer separates them by 1/2.
 - **Aliases (K4).** One delay reads the phase 2 t theta modulo 2 pi. At theta = pi/4 the pair (C, s_m Q) depends on t
   modulo 4: t = -3 and t = 5 read exactly as t = 1, and t = 3 as t = -1. On the half-integer grid -8 <= t < 8 the
   parameters indistinguishable from t = 1 are {-7, -3, 1, 5} with the delay pi/4, {-7, 1} with pi/8 and pi/4, and
-  {1} with pi/16, pi/8 and pi/4: a shortest delay theta_1 fixes t modulo pi/theta_1, which is the geometric ladder
-  of the [conditional Ramsey note](../../notes/conditional_ramsey_hamiltonian.md). The transfer probability alone
-  is even in t and also confuses t with 4 - t at pi/4.
+  {1} with pi/16, pi/8 and pi/4: when every delay is an integer multiple of the shortest delay theta_1, that delay
+  fixes t modulo pi/theta_1, which is the geometric ladder of the
+  [conditional Ramsey note](../../notes/conditional_ramsey_hamiltonian.md). The transfer probability alone
+  is even in t and also confuses t with 4 - t at pi/4. Without the declared sign table the pair at pi/4 does not
+  separate B_3 from B_1 either, since t = 3 reads as t = -1.
 - **The sign of t (K11).** J_(-t) = -C J_t C with C the conjugation, the isomorphism B_t -> B_(-t). In a fixed basis
   the orientation of P_0 is unchanged and that of every ordinary plane is reversed, so the sign of the phase ratio
   is t s_m under the declared sign table. Relabeling e_(2m+1) as -e_(2m+1) reverses it; the clock reads |t|, the
@@ -80,11 +88,16 @@ precision; the ordinary transfer separates them by 1/2.
 | indefinite twist qind (-1 on e_10) | no unitary clock: J symmetric on P_5, square +1 | same | K10 |
 | t = 0 (commutative product) | ordinary transfer 0 | 0 | K1, K3 |
 
-Two rows change what the earlier records concluded. The indefinite twist qind passes every Gram-pair test of the
-[successor design](../a5-scalar-mutation-identifiability/README.md#twist-discrimination-readout), because its Gram
-trace stays 32; here its left multiplication by e_1 is not skew, exp(theta J) is hyperbolic on one plane, and
-i J is not Hermitian. Skewness of L_(e_1) is thus a precondition that the Gram form does not test. For such a
-product a clock needs a dilation of a non-unitary evolution, which this record does not design.
+The two twists fail in different ways. The
+[successor design](../a5-scalar-mutation-identifiability/README.md#twist-discrimination-readout) already records that
+qind has an isotropic Gram form (Q^2 = I gives trace 32 at every unit) and passes every Gram-pair test. The clock adds that its
+left multiplication by e_1 is symmetric on P_5 with eigenvalues +-1: exp(theta J) is hyperbolic there, and no change
+of basis makes it a rotation. Skewness of L_(e_1) is a precondition of the clock that the Gram form does not test. The
+definite twist q1 also has trace 32 at e_1 (the red team computed 776/25 and 824/25 at other units, outside the
+record); its block on P_1 has eigenvalues +-i sqrt 7 / 5, so it becomes a rotation at rate sqrt 7 / 5 after e_2 is
+rescaled by sqrt 7 (argued from the block; the record holds the square -7/25). In the Euclidean encoding of the record
+neither i J is Hermitian, and a clock for such a product needs a rescaled basis (q1) or a dilation of a non-unitary
+evolution (qind), which the record does not design.
 
 ## The two compiled forms and the rejection criterion
 
@@ -104,26 +117,38 @@ the spectrum {+-i} with multiplicity 16. Hence
     U_t(theta) = exp(theta (1 + t)/2 L_(e_1)) exp(theta (1 - t)/2 R_(e_1)),
 
 checked exactly for the six t of K2 (`k6_left_right`). Each factor is the evolution of a t-free multiplication
-operator with one angle magnitude on all sixteen planes (`left`, `right`). The rates 1 and t are then not
-programmed: the two angles add on the plane where e_1 commutes with the basis and subtract on the fifteen where it
-anticommutes. A reversed right rate on one plane changes the product (control, t != 1).
+operator with one angle magnitude on all sixteen planes (`left`, `right`). The two angles add on the plane where
+e_1 commutes with the basis and subtract on the fifteen where it anticommutes. A reversed right rate on one plane
+changes the product for t != 1; at t = 1 the right duration is zero and the control is empty.
+
+**This form still programs t.** The durations (1 + t) theta / 2 and (1 - t) theta / 2 are a linear change of
+variables of the pair (theta, t theta), and the phase ratio returns ((1 + t) - (1 - t))/((1 + t) + (1 - t)) = t.
+Under the criterion that t enters no programmed control, the second form is rejected with the first. What it keeps
+is narrower: the sixteen-entry angle table is replaced by two uniform evolutions, and the readout then tests the
+sign pattern of R_(e_1) against L_(e_1).
 
 Limits of the second form, stated before any case:
 
-1. t still enters as two durations, (1 + t)/2 and (1 - t)/2 of theta. Withholding t from the analysis guards
-   against analyst bias only (item 4 of the successor design). The form tests that left and right multiplication by
-   e_1 agree on one plane and are opposite on fifteen: which basis units commute with e_1.
+1. Withholding t from the analysis guards against analyst bias only (item 4 of the successor design). The form
+   tests that left and right multiplication by e_1 agree on one plane and are opposite on fifteen: which basis
+   units commute with e_1. A unit of the quaternions, or of any Cayley-Dickson algebra, has the same pattern on its
+   own basis, so the test separates nothing about A_5 from them.
 2. A gain error common to both factors cancels in the phase ratio. A differential gain does not. With relative
-   gains 1 + eps_L and 1 + eps_R of the two evolutions the ratio reads, to first order in both gains,
-   t_eff = t - (1 - t^2)(eps_R - eps_L)/2, from the two rates (1 + t)(1 + eps_L)/2 +- (1 - t)(1 + eps_R)/2; at a
-   finite eps_L the coefficient carries a factor 1/(1 + eps_L). The record does not hold this law; a symbolic
-   series in review confirmed it. It vanishes at t = +-1, where one factor is
-   absent, and at t = 0 the ordinary plane, static in the ideal, rotates at (eps_L - eps_R)/2 of the reference
-   rate. The t = 0 arm is therefore the null arm of the design
-   ([Hardware probes](../../notes/algebra_circuit_rules.md#hardware-probes)): it measures the one nuisance that
-   passes for a shift of t.
+   gains 1 + eps_L and 1 + eps_R the two rates are (1 + t)(1 + eps_L)/2 +- (1 - t)(1 + eps_R)/2 and their ratio is
+
+       t_eff = t + (1 - t^2)(eps_L - eps_R) / (2 + (1 + t) eps_L + (1 - t) eps_R),
+
+   exactly (`review_gain_law`, 54 rational cases), t - (1 - t^2)(eps_R - eps_L)/2 to first order. The shift
+   vanishes at t = +-1, where one factor is absent. At t = 0 the ordinary plane, static in the ideal, rotates at
+   (eps_L - eps_R)/(2 + eps_L + eps_R) of the reference rate, so the t = 0 arm is a null arm for a constant
+   differential gain ([Hardware probes](../../notes/algebra_circuit_rules.md#hardware-probes)). It is no null
+   arm for a gain that depends on the sign or the size of the angle: at t = 0 both factors run the same angle
+   theta/2, while at t = 2 they run 3 theta/2 and -theta/2, so a direction asymmetry, a nonlinear angle response
+   or an additive pulse-edge offset cancels at t = 0 and biases t = 2 (hypothesis; no noise model is evaluated).
 3. The mutation test of the same rules holds for the quadrature arm and fails for the transfer arm on the
-   orientation mutant (K8 (a)), so a case reads both.
+   orientation mutant (K8 (a)), so a case reads both. Both arms are blind to a mutant away from e_1 (K7).
+4. L_(e_1) and R_(e_1) commute and act on the same register qubit, so a transpiler that merges adjacent rotations
+   returns the direct table unless a barrier separates the two evolutions (hypothesis until a circuit is compiled).
 
 ## A zero divisor as the generator
 
@@ -153,11 +178,14 @@ error budget are open.
 
 ## What would make us abandon the explanation
 
-- **Exact level.** Any falsifier of K1 to K13 in [predictions.md](predictions.md); none occurred. The record would
-  also be withdrawn if `cd_core` changed its sign convention, since s_m and the plane pairing follow it.
-- **Design level.** The proposal is abandoned for a device if the only compile that fits the device is the direct
-  table, since it replays t. It is also abandoned if the t = 0 null arm shows a differential gain whose first-order
-  effect on t_eff exceeds the separation the case wants to resolve.
+- **Exact level.** Any falsifier of K1 to K13 in [predictions.md](predictions.md). One occurred, in the control
+  clause of K6 at t = 1; the identities of K6 hold at every t. The record would also be withdrawn if `cd_core` changed
+  its sign convention, since s_m and the plane pairing follow it.
+- **Design level.** As a test of the multiplication
+  the e_1 clock is abandoned already: both compiled forms program t. It stands as a calibration-grade readout of a
+  programmed encoded spectrum, and a case that uses it as one is abandoned if the t = 0 null arm shows a differential
+  gain whose effect on t_eff exceeds the separation the case wants to resolve. A readout that no programmed angle
+  supplies has to come from an operand whose spectrum the product creates, the zero divisor above or the echo below.
 - **Interpretation.** A device run that matched every law above would show that the device executes the programmed
   encoded evolution within a margin. It would not show that a physical system multiplies in A_5 or B_t, and it
   would establish no law of nature: H_t is chosen, not found.
@@ -171,7 +199,7 @@ error budget are open.
 | K3 | pairs (1/2, 1/2), (1/2, 1), (1/2, 0) at pi/4 for t = 1, 2, 0 | held | `k3_reference_phase` |
 | K4 | alias sets {-7, -3, 1, 5}, {-7, 1}, {1} | held | `k4_alias_sets` |
 | K5 | direct form: one multiplexed rotation with t as an angle | held | `k5_angle_tables` |
-| K6 | left and right evolutions compose to U_t | held; reversed right rate differs for t != 1 | `k6_left_right_structure`, `k6_left_right` |
+| K6 | left and right evolutions compose to U_t | identities held at all six t; the control clause (a reversed right rate changes the product) failed at t = 1, where the right duration is zero, and held at the other five | `k6_left_right_structure`, `k6_left_right` |
 | K7 | a mutant away from e_1 leaves J_t unchanged | held | `k7_far_mutant` |
 | K8 | orientation mutant flips the rate of P_1 alone; single flip gives (x^2 + 1)(x^2 + t^2)^14 (x^2 - t) | held | `k8_orientation_mutant`, `k8_single_flip` |
 | K9 | kernels of four zero divisors equal in B_2 and A_5 | held | `k9_kernels_b2_against_a5` |
@@ -179,6 +207,30 @@ error budget are open.
 | K11 | J_(-t) = -C J_t C | held at t = 1/2, 2, -3 | `k11_conjugation` |
 | K12 | spectra of L^(t)_u at e_1 + e_10 and e_1 + e_9 | held at t = 1/2, 1, 2, -3 | `k12_generators` |
 | K13 | basis weights 16 + 16 at e_1 + e_10, coefficients 4/3 and 5/3 | held | `k13_basis_inputs` |
+
+## Corrections and additions after review
+
+The review of 2026-12-03 ([record](../../archive/reviews/a5-spectral-clock/README.md)) changed four things, and
+predictions.md keeps its bytes.
+
+- **K6 at t = 1.** K6 lists t = 1 among its values and requires a reversed right rate to change the product. At
+  t = 1 the right evolution has zero duration, so the mutant equals the baseline (`mutated_right_differs` is false
+  there). The producer already compared against t != 1 on the first run; the prediction as written did not hold at
+  that value.
+- **The second compiled form.** The first text said its rates are not programmed. They are, by a linear change of
+  variables; the section above now rejects both forms as tests of the multiplication.
+- **Gain law.** The hand-derived first-order law became the exact identity `review_gain_law`, and the null-arm
+  claim was narrowed to a constant differential gain.
+- **Echo of four quarter turns (red-team conjecture, checked).** L_(e_1) and L_(e_10) are skew with square -1, so
+  exp((pi/2) L) = L and C = L_(e_1) L_(e_10) L_(e_1)^T L_(e_10)^T is an echo with no programmed parameter.
+  `review_group_commutator` finds C diagonal, +1 on the sixteen basis inputs that carry kernel weight (K13) and -1
+  on the other sixteen, against -1 on all 32 for the pair (e_1, e_9). The superposition (e_0 + e_4)/sqrt 2
+  therefore changes its relative sign under the first echo and keeps it under the second, at unit contrast and
+  without the theta^4 suppression of the survival readout. The sign of C on e_j says whether L_(e_1) and L_(e_10)
+  commute or anticommute on it, the eigenvalue reading of
+  [Hardware probes](../../notes/algebra_circuit_rules.md#hardware-probes) in echo form. Open before any case: the
+  mutation test against a sign-table mutant, and whether a compiler reduces the four signed permutations to one
+  Z gate on register qubit 2, which would replay a programmed sign.
 
 Two lines of evidence are shared with the earlier records: the convention of `cd_core`, and statement 1 of the
 scalar-mutation record for K9, which this producer recomputes on four operands with its own code.

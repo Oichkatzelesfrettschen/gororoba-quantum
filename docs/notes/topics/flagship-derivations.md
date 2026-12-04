@@ -22,8 +22,12 @@ extend it.
   nu_odd + nu_even = nu_(A|0) + nu_(A|1) rejects a static diagonal pair Hamiltonian. It does not name the
   responsible term ([limits](../conditional_ramsey_hamiltonian.md#what-it-does-not-establish)).
 - **Class.** The identity and the ranks are exact. The standard errors and the power of the residual are simulated
-  ([power record](../../evidence/conditional_ramsey_power/README.md)). No hardware rate is retained.
-- **Gates.** `core-272`, `core-301`.
+  ([power record](../../evidence/conditional_ramsey_power/README.md)). Measured: the Tuna-17 coupler map retains
+  conditional-arm fits of J and omega (claim `qi-tuna17-coupler-zz-map` of
+  [research_state.json](../../state/research_state.json), an exploratory reanalysis). No run collects the Bell
+  odd and even rates, so the four-rate falsifier is unmeasured, and the ibm_kingston pair cases were retired
+  without a run.
+- **Gates.** `core-272`, `core-300`, `core-301`, `core-332`, `core-333`.
 
 ## Kingston XX arm
 
@@ -41,7 +45,8 @@ pathion kernel map, a different circuit family from conditional Ramsey.
   contradict the static CZ phase of the size fitted on the baseline arm on the e_1 + e_26 units. They do not separate
   the idle-phase model from visibility alone, and the reading is post hoc.
 - **Class.** Measured counts scored against frozen fits.
-- **Gates.** `core-bit4-idle-phase-replay`, `core-bit4-xx-isa-replay`.
+- **Gates.** `core-bit4-idle-phase-replay`, `core-bit4-idle-phase-self-test`, `core-bit4-xx-isa-replay`,
+  `core-bit4-xx-isa-self-test`.
 
 ## Photonic herald probability
 
@@ -103,14 +108,15 @@ pathion kernel map, a different circuit family from conditional Ramsey.
 
 - **Why the statistic exists.** For a target derivative t and a nuisance Jacobian N the promotion statistic is the
   whitened residual r = (I - P_N) t: a large raw response carries no information when t lies in the nuisance span
-  (`gororoba-open`, `experiments/identifiability/RESULTS_2026-09-09.md`, "Interpretation").
+  (`gororoba-open`, `experiments/identifiability/RESULTS_2026-09-09.md`, "Interpretation" and "Derived
+  repository-level insight").
 - **What could mimic it.** Conventional nuisance modes: the boundary-differential design is detectable under a
   narrow model and nearly degenerate once plausible modes are admitted.
 - **What rejects it.** An exact target-shaped nuisance collapses identifiability to numerical zero, and a claim
   whose r collapses under a justified nuisance expansion stays model-degenerate.
-- **Class.** Simulated on synthetic targets. Positron transport is named there as a candidate target of the
-  inference layer, with laser, target-thickness and detector-acceptance nuisances; the entry is proposed, and it
-  derives no positron source and measures no gain.
+- **Class.** Simulated on synthetic targets. Positron transport is named there ("Candidate domain integrations")
+  as a candidate target of the inference layer, with laser, target-thickness and detector-acceptance nuisances;
+  the entry is proposed, and it derives no positron source and measures no gain.
 - **Gates.** None in this repository.
 
 ## A5 spectral clock
@@ -121,7 +127,8 @@ pathion kernel map, a different circuit family from conditional Ramsey.
 - **What could mimic it.** Aliases of t modulo pi/theta_1, the relabeling that reverses the sign, a differential
   gain between the left and right evolutions, and a compile that takes t as an angle
   ([mimics](../../evidence/a5-spectral-clock/README.md#what-could-mimic-it-per-arm)).
-- **What rejects it.** The falsifiers K1 to K13, and at design level a compile that only replays t
+- **What rejects it.** The falsifiers K1 to K13. At design level both compiled forms program t, so the e_1 clock
+  is rejected as a test of the multiplication and stands as a readout of a programmed encoded spectrum
   ([rejection](../../evidence/a5-spectral-clock/README.md#what-would-make-us-abandon-the-explanation)).
 - **Class.** Exact for the operator statements; the encoded evolution is proposed.
 - **Gates.** `core-a5-spectral-clock`, `core-a5-spectral-clock-self-test`.

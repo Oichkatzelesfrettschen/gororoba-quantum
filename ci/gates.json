@@ -2320,6 +2320,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" ci/pinned_tool.py ruff check scripts/conditional_ramsey_power.py && \"$PYTHON\" ci/pinned_tool.py ruff format --target-version py313 --check scripts/conditional_ramsey_power.py && MYPYPATH=gororoba_quantum \"$PYTHON\" ci/pinned_tool.py mypy scripts/conditional_ramsey_power.py",
       "name": "core-300",
+      "derivation": "docs/notes/topics/flagship-derivations.md#conditional-ramsey",
       "seconds": 13.5
     },
     {
@@ -2709,6 +2710,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/qi_coupler_zz_map.py --check results/quantum_inspire/cases && \"$PYTHON\" -B -W error scripts/qi_coupler_zz_map.py --conformance",
       "name": "core-332",
+      "derivation": "docs/notes/topics/flagship-derivations.md#conditional-ramsey",
       "seconds": 2.5,
       "replays": [
         "results/quantum_inspire/cases/coupler_zz_qx/batch-00/cases.json",
@@ -2879,6 +2881,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/qi_coupler_zz_map.py --analyze results/quantum_inspire/coupler_zz_tuna_17_analysis.json results/quantum_inspire/runs/2026-10-16T224924Z-coupler_zz_tuna_17-batch-00 results/quantum_inspire/runs/2026-10-16T224924Z-coupler_zz_tuna_17-batch-01 results/quantum_inspire/runs/2026-10-16T224924Z-coupler_zz_tuna_17-batch-02 results/quantum_inspire/runs/2026-10-16T224924Z-coupler_zz_tuna_17-batch-03 --replay && \"$PYTHON\" -B -W error scripts/qi_coupler_zz_map.py --analyze results/quantum_inspire/coupler_zz_qx_analysis.json results/quantum_inspire/runs/2026-10-16T224534Z-coupler_zz_qx-batch-00 results/quantum_inspire/runs/2026-10-16T224534Z-coupler_zz_qx-batch-01 results/quantum_inspire/runs/2026-10-16T224534Z-coupler_zz_qx-batch-02 results/quantum_inspire/runs/2026-10-16T224534Z-coupler_zz_qx-batch-03 --replay && \"$PYTHON\" -B -W error scripts/qi_coupler_zz_map.py --explain-spectators results/quantum_inspire/spectator_zz_split.json results/quantum_inspire/runs/2026-10-16T211635Z-tuna_17/analysis.json results/quantum_inspire/coupler_zz_tuna_17_analysis.json --replay",
       "name": "core-333",
+      "derivation": "docs/notes/topics/flagship-derivations.md#conditional-ramsey",
       "seconds": 2.9,
       "replays": [
         "results/quantum_inspire/coupler_zz_tuna_17_analysis.json"
@@ -7818,6 +7821,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/pathion-kernel-map/bit4-idle-phase/bit4_idle_phase.py --self-test",
       "name": "core-bit4-idle-phase-self-test",
+      "derivation": "docs/notes/topics/flagship-derivations.md#kingston-xx-arm",
       "seconds": 416,
       "workers": "all"
     },
@@ -7849,6 +7853,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/pathion-kernel-map/bit4-idle-phase/bit4_xx_isa.py --self-test",
       "name": "core-bit4-xx-isa-self-test",
+      "derivation": "docs/notes/topics/flagship-derivations.md#kingston-xx-arm",
       "seconds": 60,
       "workers": 1
     },

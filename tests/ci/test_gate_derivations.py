@@ -17,6 +17,13 @@ import check_markdown_links as links  # noqa: E402
 
 INDEX = "docs/notes/topics/flagship-derivations.md"
 GATE_NAME = re.compile(r"`((?:core|sources)-[a-z0-9-]+)`")
+COHORTS = {
+    "conditional-ramsey": ("conditional_ramsey", "qi_coupler_zz_map.py"),
+    "kingston-xx-arm": ("bit4_idle_phase.py", "bit4_xx_isa.py"),
+    "photonic-herald-probability": ("a5_photonic_replay.py", "a5-photonic-crosschecks/spectrum.py"),
+    "a5-spectral-clock": ("a5_spectral_clock.py",),
+}
+"""Programs of each indexed result: a gate whose command runs one carries the derivation of that section."""
 
 
 def pointers() -> dict[str, str]:
@@ -27,11 +34,17 @@ def listed_gates(text: str) -> dict[str, set[str]]:
     """Gate ids on the Gates line of each second-level section, keyed by the section's anchor."""
     listed: dict[str, set[str]] = {}
     anchor = ""
+    in_gates = False
     for line in text.splitlines():
         if line.startswith("## "):
             anchor = links.slugify(links.heading_text(line[3:]))
             listed[anchor] = set()
-        elif anchor and line.startswith("- **Gates.**"):
+            in_gates = False
+        elif anchor and line.startswith("- "):
+            in_gates = line.startswith("- **Gates.**")
+        elif not line.startswith("  "):
+            in_gates = False
+        if anchor and in_gates:
             listed[anchor] |= set(GATE_NAME.findall(line))
     return listed
 
@@ -60,7 +73,29 @@ def test_index_sections_and_gate_pointers_agree() -> None:
         raise AssertionError(f"index lists {listed}, gates point at {pointing}")
 
 
-def test_listing_reads_one_gates_line_per_section() -> None:
-    text = "## First part\n- **Gates.** `core-1`, `sources-a-b`.\n## Second\n- **Gates.** None.\n"
+def test_listing_reads_the_gates_item_of_each_section() -> None:
+    text = (
+        "## First part\n- **Gates.** `core-1`,\n  `sources-a-b`.\n- **Class.** `core-9`\n"
+        "## Second\n- **Gates.** None.\n\n`core-8`\n"
+    )
     if listed_gates(text) != {"first-part": {"core-1", "sources-a-b"}, "second": set()}:
         raise AssertionError(listed_gates(text))
+
+
+def uncovered(gates: list[dict[str, str]]) -> list[str]:
+    """Gates whose command runs a program of a cohort and whose derivation is not that cohort's section."""
+    return [
+        gate["name"]
+        for gate in gates
+        for anchor, programs in COHORTS.items()
+        if any(program in gate["cmd"] for program in programs) and gate.get("derivation") != f"{INDEX}#{anchor}"
+    ]
+
+
+def test_every_gate_of_a_cohort_carries_its_derivation() -> None:
+    missing = uncovered(manifest.gates(ROOT))
+    if missing:
+        raise AssertionError(f"gates of an indexed program without its derivation: {missing}")
+    stripped = [{"name": "x", "cmd": '"$PYTHON" scripts/a5_spectral_clock.py --self-test'}]
+    if uncovered(stripped) != ["x"]:
+        raise AssertionError("a cohort gate without a derivation passes")

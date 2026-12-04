@@ -76,6 +76,13 @@ ALIAS_GRID: tuple[Fraction, ...] = tuple(Fraction(n, 2) for n in range(-16, 16))
 LADDERS: dict[str, tuple[int, ...]] = {"pi/4": (4,), "pi/8,pi/4": (2, 4), "pi/16,pi/8,pi/4": (1, 2, 4)}
 """Delay ladders of K4; a delay theta = k pi/16 gives the phase 2 t theta = (2t) k pi/16, read modulo 32 units."""
 PHASE_PERIOD = 32
+GAIN_JOBS: tuple[tuple[Fraction, Fraction, Fraction], ...] = tuple(
+    (t, eps_l, eps_r)
+    for t in RATE_TS
+    for eps_l in (Fraction(0), Fraction(1, 10), Fraction(-1, 7))
+    for eps_r in (Fraction(0), Fraction(1, 20), Fraction(1, 3))
+)
+"""The grid of the gain-law identity added after review: every t of RATE_TS with nine gain pairs."""
 
 
 def require(condition: bool, message: str) -> None:
@@ -280,10 +287,16 @@ def evolution_item(t: Fraction) -> dict[str, Any]:
 
 
 def reference_phase(t: int) -> dict[str, str]:
-    """K3 and K4 at theta = pi/4 and an integer t: exp(2 i t theta) = i^t gives the contrast and the quadrature."""
-    contrast, quadrature = ((1, 0), (0, 1), (-1, 0), (0, -1))[t % 4]
+    """K3 and K4 at theta = pi/4 and an integer t, from the plane rates of J_t.
+
+    A plane of rate r turns by r pi/4, so exp(2 i r theta) = i^r gives its contrast and quadrature.
+    """
+    quarter_turns = ((1, 0), (0, 1), (-1, 0), (0, -1))
+    rates = forward(left("a5", Fraction(t), unit(1)))
+    reference, _ = quarter_turns[exponent(rates[0]) % 4]
+    contrast, quadrature = quarter_turns[exponent(plane_signs()[1] * rates[1]) % 4]
     return {
-        "reference_transfer": label(Fraction(1, 2)),
+        "reference_transfer": label(Fraction(1 - reference, 2)),
         "ordinary_transfer": label(Fraction(1 - contrast, 2)),
         "ordinary_contrast": label(contrast),
         "ordinary_quadrature_times_sign": label(quadrature),
@@ -333,6 +346,37 @@ def left_right_item(job: tuple[str, Fraction]) -> dict[str, Any]:
         "product_equals_evolution": times(u_left, u_right) == target,
         "mutated_right_differs": times(u_left, u_mutated) != target,
     }
+
+
+def gain_law_holds(job: tuple[Fraction, Fraction, Fraction]) -> bool:
+    """Review addition: the phase ratio of the two evolutions under relative gains 1 + eps_l and 1 + eps_r.
+
+    The reference and ordinary rates are (1 + t)(1 + eps_l)/2 +- (1 - t)(1 + eps_r)/2, and their ratio differs from t
+    by (1 - t^2)(eps_l - eps_r) / (2 + (1 + t) eps_l + (1 - t) eps_r).
+    """
+    t, eps_l, eps_r = job
+    shift = (1 - t * t) * (eps_l - eps_r) / (2 + (1 + t) * eps_l + (1 - t) * eps_r)
+    return phase_ratio(job) - t == shift
+
+
+def phase_ratio(job: tuple[Fraction, Fraction, Fraction]) -> Fraction:
+    """The ordinary rate over the reference rate of the two evolutions at one t and one pair of relative gains."""
+    t, eps_l, eps_r = job
+    reference = ((1 + t) * (1 + eps_l) + (1 - t) * (1 + eps_r)) / 2
+    ordinary = ((1 + t) * (1 + eps_l) - (1 - t) * (1 + eps_r)) / 2
+    return ordinary / reference
+
+
+def group_commutator(name: str) -> dict[str, Any]:
+    """Review addition: C = L_a L_b L_a^T L_b^T for a = e_1 and the second unit b of the operand named.
+
+    L_a and L_b are skew with square -1, so exp((pi/2) L) = L and C is the echo of four quarter turns.
+    """
+    second = max(GENERATORS[name])
+    l_a, l_b = left("a5", Fraction(1), unit(1)), left("a5", Fraction(1), unit(second))
+    echo = times(times(l_a, l_b), times(transpose(l_a), transpose(l_b)))
+    diagonal = all(not echo[r][c] for r in range(DIMENSION) for c in range(DIMENSION) if r != c)
+    return {"diagonal": diagonal, "plus_one": [j for j in range(DIMENSION) if echo[j][j] == 1]}
 
 
 def left_right_structure() -> dict[str, Any]:
@@ -495,6 +539,12 @@ def build_result() -> dict[str, Any]:
             f"{name} {label(t)}": row for (name, t, _), row in zip(generator_jobs, generators, strict=True)
         },
         "k13_basis_inputs": {name: basis_weights(name) for name in GENERATORS},
+        "review_gain_law": {
+            "cases": len(GAIN_JOBS),
+            "holds": all(gain_law_holds(job) for job in GAIN_JOBS),
+            "null_arm_ratio_at_t0": label(phase_ratio((Fraction(0), Fraction(1, 10), Fraction(1, 20)))),
+        },
+        "review_group_commutator": {name: group_commutator(name) for name in GENERATORS},
     }
 
 
@@ -595,6 +645,16 @@ def validate(result: dict[str, Any]) -> None:
     require(weights["e1+e10"]["theta4_coefficient"] == {"0,1,0": "4/3", "1/2,0,1/2": "5/3"}, "K13: 4/3 against 5/3")
     require(weights["e1+e9"]["weight_classes"] == {"0,1,0": list(range(DIMENSION))}, "K13: one class at e1+e9")
     require(weights["e1+e9"]["theta4_coefficient"] == {"0,1,0": "4/3"}, "K13: 4/3 at e1+e9")
+    gain = result["review_gain_law"]
+    require(gain["cases"] == len(GAIN_JOBS) and gain["holds"], "review: the exact gain law on the grid")
+    require(gain["null_arm_ratio_at_t0"] == "1/43", "review: (eps_l - eps_r)/(2 + eps_l + eps_r) at 1/10, 1/20")
+    echo = result["review_group_commutator"]
+    require(set(echo) == set(GENERATORS) and all(row["diagonal"] for row in echo.values()), "review: diagonal echo")
+    require(echo["e1+e9"]["plus_one"] == [], "review: the echo of e_1 and e_9 is -1")
+    require(
+        echo["e1+e10"]["plus_one"] == active["1/2,0,1/2"],
+        "review: the echo of e_1 and e_10 is +1 on the inputs with kernel weight and -1 on the others",
+    )
 
 
 def self_test() -> None:
@@ -649,6 +709,12 @@ def self_test() -> None:
         alias_set(LADDERS["pi/16,pi/8,pi/4"]) == ["1"],
         len(alias_set(LADDERS["pi/4"])) > 1,
         "K4 the ladder against the reference phase alone",
+    )
+    control(
+        gain_law_holds((two, Fraction(1, 10), Fraction(1, 20))),
+        phase_ratio((two, Fraction(1, 10), Fraction(1, 20))) != two
+        and phase_ratio((two, Fraction(1, 10), Fraction(1, 10))) == two,
+        "review gain law: a differential gain moves the ratio and a common gain does not",
     )
     result = build_result()
     validate(result)

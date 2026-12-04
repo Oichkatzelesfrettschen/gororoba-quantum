@@ -31,7 +31,7 @@ def test_rates_are_one_on_the_reference_plane_and_t_elsewhere() -> None:
 
 def test_exact_evolution_equals_the_matrix_exponential() -> None:
     theta = 4 * math.atan2(4, 3)
-    for t in (Fraction(1, 2), Fraction(2), Fraction(-3)):
+    for t in record.RATE_TS:
         generator = np.array([[float(v) for v in row] for row in record.left("a5", t, record.unit(1))])
         exact = np.array([[float(v) for v in row] for row in record.evolution(t)])
         if not np.allclose(expm(theta * generator), exact, atol=1e-12):
@@ -50,6 +50,24 @@ def test_left_and_right_evolutions_compose_to_the_clock() -> None:
     row = record.left_right_item(("a5", Fraction(1, 2)))
     expect(row, {"generator_is_combination": True, "product_equals_evolution": True, "mutated_right_differs": True})
     expect(record.left_right_item(("orient", Fraction(1, 2)))["generator_is_combination"], False)
+
+
+def test_reference_phase_follows_the_generator() -> None:
+    def no_antisymmetric_part(kind: str, t: Fraction, x: list[Fraction]) -> list[list[Fraction]]:
+        return original(kind, Fraction(0), x)
+
+    original = record.left
+    record.left = no_antisymmetric_part
+    try:
+        expect(record.reference_phase(2)["ordinary_transfer"], "0")
+    finally:
+        record.left = original
+    expect(record.reference_phase(2)["ordinary_transfer"], "1")
+
+
+def test_group_commutator_marks_the_inputs_with_kernel_weight() -> None:
+    expect(record.group_commutator("e1+e9"), {"diagonal": True, "plus_one": []})
+    expect(record.group_commutator("e1+e10")["plus_one"], [j for j in range(32) if j & 4])
 
 
 def test_twists_have_no_skew_generator() -> None:
