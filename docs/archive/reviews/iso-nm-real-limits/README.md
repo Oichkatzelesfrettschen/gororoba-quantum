@@ -19,6 +19,15 @@ checked against the source before any edit.
 | A5-421, cited for the weight slice, has status `survives` (both) | Confirmed, and its open obligation is unused here | The README says so |
 | The Singular replay gate is on demand, so ordinary checks run the self-test alone (codex) | Confirmed; this follows the repository rule for Singular replays | No change |
 
+## Advisor pass
+
+The Advisor read both reports and the resolutions last. It found nothing that changes the result and asked for: the
+ledger basis to carry the narrowed prediction sentence and the mutant count of 21; a regression test of the named
+residuals and of the degree-20 gate (added); a sentence naming the generating set the residuals use, whose quadric is
+the W8 one (added); and a statement that `predictions.md` changed after the round in its ledger id alone (two
+lines, A5-748 to A5-750, because `main` took A5-748 during the round), which `git diff e304c6cc2 HEAD` on that file
+shows.
+
 ## Status
 
 A5-750 stays `survives`. Both reviewers name the same weakest steps: curve selection for the realization of every

@@ -64,6 +64,19 @@ def test_the_retained_record_passes_and_a_mutant_fails() -> None:
         raise AssertionError(failed)
 
 
+def test_residuals_are_named_and_the_degree_20_exclusion_is_gated() -> None:
+    mod = load()
+    record = json.loads((RUN / "result.json").read_text(encoding="utf-8"))
+    names = mod.w8.J_ISO.split(",")
+    if any(list(row["iso_on_arc"]) != sorted(names) for row in record["arcs"].values()):
+        raise AssertionError("iso_on_arc is not keyed by the generators of the residual set")
+    if record["arcs"]["w8-a"]["iso_on_arc"]["s8"] != "11*r" or record["arcs"]["iso-flip"]["iso_on_arc"]["s8"] != "0":
+        raise AssertionError("the s8 residual is not under its own name")
+    record["limits"][1]["primes24"][0][2] = 0
+    if not any("degree 20 expected False" in f for f in mod.verdicts(record)):
+        raise AssertionError("an iso-c limit on the degree-20 prime passes")
+
+
 def test_the_selection_and_script_identities_reject_a_mutant() -> None:
     mod = load()
     sel = mod.selection_check(mod.selection_of(mod.SOURCE_LOG), mod.selection_of(mod.w8.SOURCE_LOG))

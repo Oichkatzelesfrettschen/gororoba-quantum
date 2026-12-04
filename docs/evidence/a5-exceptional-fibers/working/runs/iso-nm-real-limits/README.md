@@ -129,7 +129,9 @@ lying off the degree-20 prime was left open by the predictions; it is a retained
 Arcs iso-line and iso-c satisfy J0. Every principal 12 x 12 minor vanishes identically in r, so the rank is at most 10
 on the arc (C is skew), and a principal 10 x 10 minor is a nonzero polynomial in r of finite order at 0, so the rank
 is exactly 10 for all small r != 0; the arcs are Iso arcs off the endpoint. The rank of iso-flip is read at r = 3/7 only.
-Arc b-tangent lies in V(J0) at rank 8, a point of the closure outside the Iso orbit. Arc w8-a is a W8 arc with s8 != 0.
+The four residuals of `iso_on_arc` are keyed by the generating set (s4, s7, s8, s5^2 + 4 s1 s9 + 4 s2 s8 + 4 s3 s6),
+which generates J0 and whose quadric is the W8 one: on w8-a it vanishes while s8 = 11 r, and the quadric of J0 as
+declared above is then -88 r^2. Arc b-tangent lies in V(J0) at rank 8, a point of the closure outside the Iso orbit. Arc w8-a is a W8 arc with s8 != 0.
 
 **Limit points.** One Singular run takes, for each arc, the leading coefficients of the 17 selected Pfaffians of W (the
 limit in P^16) and of the 24 selected ones (the limit in P^23), and evaluates the 68 relations of K_Iso, the 144
