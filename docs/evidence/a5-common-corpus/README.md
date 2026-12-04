@@ -34,7 +34,7 @@ One row per pinned input. In-repository files are pinned by [source_hashes.sha25
 
 | Entry | Files (sha256 prefix) | Ledger rows | Field | Expected result | Rejecting control |
 |---|---|---|---|---|---|
-| Common corpus | `corpus.json` (818120f5ea6e), producer (e414e5bdc302) | A5-684, A5-688, A5-690 | Q | C1 to C6 above | sign mutant; indefinite twist; five tampered records |
+| Common corpus | `corpus.json` (818120f5ea6e), producer (e414e5bdc302) | A5-744 (instances of A5-684, A5-688, A5-690) | Q | C1 to C6 above | sign mutant; indefinite twist; five tampered records |
 | Product specification | `gororoba_quantum/cd_core.py` (3ca79d18217b) | every row | Q | e_p e_q = cd_sign e_(p XOR q) | C1 counts; reversed product in the self-test |
 | Scalar mutations | `a5-scalar-mutation/result.json` (5ecc6a427a34), producer (a0c019ce7239) | A5-684 to A5-695 | Q, Q(i), F_32009, F_32029 | same real kernels; isomorphic exactly when s^2 = t^2 | conjugation with the parameter kept fails on 930 pairs |
 | Identifiability check | `a5-scalar-mutation-identifiability/result.json` (64fa72c602cd), producer (bd7eaa07e941) | A5-720 | Q, Q(i) | eleven claims confirmed by a second implementation | fourteen self-test controls |
