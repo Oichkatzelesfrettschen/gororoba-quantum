@@ -209,7 +209,10 @@ image and its arithmetic pins (`ARITHMETIC_PINS`: numpy, scipy, sympy,
 python-flint, the Qiskit and Perceval stacks and the other packages a replayed
 producer imports; a lint, type or test tool pin leaves the digest in place)
 through `ci/runner_image_records.py add`, which refuses bytes without a
-receipt, and gate core-635 checks the ledger. A gate that
+receipt, and gate core-635 checks the ledger. A gate whose record has a written derivation
+names it in an optional `"derivation"` field, `PATH.md#anchor`; the pr test `tests/ci/test_gate_derivations.py`
+requires the section to exist and the index `docs/notes/topics/flagship-derivations.md` to list the gates that point
+at it. A gate that
 byte-compares a retained record lists it under `"replays"` in its entry of ci/gates.json,
 and the unmarked pr test `test_every_replayed_record_is_declared_bound_float_free_or_exempt`
 requires each listed record (each file of a listed directory) to be bound in
