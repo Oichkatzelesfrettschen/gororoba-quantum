@@ -61,9 +61,9 @@ Python int and Fraction, python-flint `fmpz_mat` ranks of the integer linear sys
   opposite algebra). At a scalar twist the operators are skew, so G is their commutant, which for the quaternions is
   the four right multiplications.
 - **Reciprocal twists (found in review, after the first two runs).** At k = 2, for a unit pure b and mu outside
-  {0, 1, -1}, the twist Q = mu b b^T + (1/mu)(I - b b^T) is not scalar, has F(Q) = 0, and has dim G(Q) = 1: the skew
+  {0, 1, -1}, the twist Q = mu b b^T + (1/mu)(I - b b^T) is not scalar, has F(Q) = 0 (proved above), and has G(Q) nonzero: the skew
   matrix [[0, b^T], [-b, mu A_b]] solves the equation, since Q(u x mu b) = u x b when Q is 1/mu on the plane
-  orthogonal to b. The record checks mu = 2 and mu = -3 at b = e_1, mu = 2 at b = (e_1 + 2 e_2 + 2 e_3)/3, and
+  orthogonal to b. The record computes dim G = 1 at mu = 2 and mu = -3 at b = e_1, mu = 2 at b = (e_1 + 2 e_2 + 2 e_3)/3, and
   the control diag(2, 1/2, 1/3) outside the family (dim G = 0). At k = 3, 4, 5 the twist
   diag(mu, 1/mu, ..., 1/mu) at mu = 2 has dim G = 0.
 
@@ -89,7 +89,9 @@ Python int and Fraction, python-flint `fmpz_mat` ranks of the integer linear sys
   gororoba-math (`dot_mul_adjoint`, `toMatrix_mulLeft_neg`, the `Associator` modules) and are not regenerated here.
 - The pair moments of A5-730 and their open witness question are a separate matter.
 - The outside analyses that prompted the record are checked claim by claim in the
-  [verification table](../../archive/reviews/a5-twist-invariant-form/pasted-claims-verification.md).
+  [verification table](../../archive/reviews/a5-twist-invariant-form/pasted-claims-verification.md); the local
+  review round is reconciled in
+  [its record](../../archive/reviews/a5-twist-invariant-form/local-review-reconciliation.md).
 
 ## Reproduce
 

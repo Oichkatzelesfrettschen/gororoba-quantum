@@ -9,8 +9,9 @@ The variance ratio R(s) = 60 (1 - s)^2 / (2 + 30 s)^2 of B_t, s = t^2, takes the
 and satisfies R(s) = R((1 + 7 s) / (15 s - 7)) for s > 7/15 (F3). The kernel mutant of A5-729 gives dim F >= 2 at
 Q = I (F4). The kernel of A_u on the pure space has dimension 1 + nullity(L_u), which exceeds 1 at a zero divisor (F5).
 G(Q) equals F(Q) on that test set except at the associative members k = 2, t = 1 and t = -1, where it has dimension 4.
-At k = 2 the reciprocal twists Q = mu b b^T + (1/mu) (I - b b^T), mu outside {0, 1, -1}, have dim F = 0 and
-dim G = 1; at k = 3 to 5 the twist diag(mu, 1/mu, ..., 1/mu) has dim G = 0 (section g_reciprocal).
+At k = 2 the reciprocal twists Q = mu b b^T + (1/mu) (I - b b^T), mu outside {0, 1, -1}, have dim F = 0 and a
+nonzero G (dim G = 1 on the three members computed); at k = 3 to 5 the twist diag(mu, 1/mu, ..., 1/mu) has
+dim G = 0 (section g_reciprocal).
 
 Arithmetic. Python int and Fraction; python-flint fmpz_mat ranks of integer linear systems (each operator is scaled
 by the common denominator of its entries, which leaves the homogeneous system's solution space unchanged). No random
