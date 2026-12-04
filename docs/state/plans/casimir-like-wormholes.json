@@ -88,6 +88,22 @@
             }
           ],
           "scope_sha256": "7193f2091d4467f1b90b53fffeff28d988f54562ccb2de67c286aa06f1777984"
+        },
+        {
+          "result": "After the hosted review: the window-average intervals map through parallel.py with the ordered sum kept, and the baseline ratios take the sampling fraction of the call; self-test and pull-request lane pass.",
+          "observed_at": "2026-12-04T03:37:47+00:00",
+          "revision": "df8c18c0659928a3f6564285fdb5287c89416847",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_ledger.py",
+              "sha256": "34e82a356b8532068cd885e72495b7fb09d441d2c168fdad4c68932712ee9e65"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_ledger.py",
+              "sha256": "ba0997eab6a64ada8bca7abe47d3f66c71fc241c6e5b24189977c3e2aea22685"
+            }
+          ],
+          "scope_sha256": "7193f2091d4467f1b90b53fffeff28d988f54562ccb2de67c286aa06f1777984"
         }
       ]
     },
