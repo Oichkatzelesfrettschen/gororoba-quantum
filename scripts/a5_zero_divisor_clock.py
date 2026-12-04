@@ -390,6 +390,71 @@ def numeric_item(job: tuple[str, int]) -> dict[str, Any]:
     }
 
 
+def block_item(job: tuple[str, int]) -> dict[str, Any]:
+    """Z16 to Z19: the product formula against exp(theta G) on each of the eight blocks of one operand."""
+    name, t_int = job
+    ctx.prec = PRECISION
+    t, b = Fraction(t_int), OPERANDS[name]
+    a_rows, b_rows = operators("a5", name, t)
+    x = ball(t) * ball(THETA)
+    exact_law = (arb(2).sqrt() * x).cos() ** 2
+    tiny = ball(Fraction(1, 10**60))
+    kinds: dict[str, list[tuple[arb_mat, dict[int, arb_mat]]]] = {"commute": [], "anticommute": [], "reference": []}
+    for block in blocks(b):
+        ordered = ordered_block(b, block[0])
+        a_block, b_block = restrict(a_rows, ordered), restrict(b_rows, ordered)
+        exact = ball_matrix(plus(a_block, b_block), THETA).exp()
+        stepped: dict[int, arb_mat] = {}
+        for n in STEPS:
+            half = ball_matrix(a_block, THETA / (2 * n)).exp()
+            step = half * ball_matrix(b_block, THETA / n).exp() * half
+            power = step
+            for _ in range(n - 1):
+                power = power * step
+            stepped[n] = power
+        kind = "reference" if REFERENCE in block else relation(a_block, b_block)
+        kinds[kind].append((exact, stepped))
+
+    def largest(difference: arb_mat) -> arb:
+        entries = [abs(difference[r, c]) for r in range(4) for c in range(4)]
+        top = entries[0]
+        for entry in entries[1:]:
+            top = top.max(entry)
+        return top
+
+    steps: dict[str, Any] = {}
+    for n in STEPS:
+        step_law = (((x / n).cos() ** 2).acos() * n).cos() ** 2
+        anticommuting = kinds["anticommute"]
+        entry_error = largest(anticommuting[0][1][n] - anticommuting[0][0])
+        for exact, stepped in anticommuting[1:]:
+            entry_error = entry_error.max(largest(stepped[n] - exact))
+        ((reference_exact, reference_stepped),) = kinds["reference"]
+        bound = x**3 / (2 * n * n)
+        steps[str(n)] = {
+            "commuting_entries_agree": all(
+                bool(largest(stepped[n] - exact) < tiny) for exact, stepped in kinds["commute"]
+            ),
+            "anticommuting_inputs_follow_the_laws": all(
+                within(stepped[n][k, k] ** 2, step_law) and within(exact[k, k] ** 2, exact_law)
+                for exact, stepped in anticommuting
+                for k in range(4)
+            ),
+            "anticommuting_survival_error": decimal(abs(step_law - exact_law)),
+            "anticommuting_entry_error": decimal(entry_error),
+            "anticommuting_entry_error_below_bound": bool(entry_error < abs(bound)),
+            "anticommuting_entry_error_over_bound": decimal(entry_error / abs(bound)),
+            "reference_survival_errors": [
+                decimal(abs(reference_stepped[n][k, k] ** 2 - reference_exact[k, k] ** 2)) for k in range(4)
+            ],
+        }
+    return {
+        "commuting_blocks": len(kinds["commute"]),
+        "anticommuting_blocks": len(kinds["anticommute"]),
+        "steps": steps,
+    }
+
+
 def echo_item(job: tuple[str, str, Fraction]) -> dict[str, Any]:
     """Z13 and Z15: the word A B A^T B^T, an echo of four quarter turns at t = 1."""
     table, name, t = job
@@ -443,6 +508,8 @@ def build_result() -> dict[str, Any]:
     blind = parallel.ordered_map(sign_blind, names, min_items=2)
     reference_jobs = [("a5", t) for t in TS] + [(table, t) for table in ("plane4", "plane2") for t in MUTANT_TS]
     conjugate = parallel.ordered_map(reference_blocks_conjugate, reference_jobs, min_items=2)
+    block_jobs = [(name, t) for name in names for t in NUMERIC_TS]
+    eight = parallel.ordered_map(block_item, block_jobs, min_items=2)
     return {
         "schema": "a5-zero-divisor-clock-v1",
         "parameters": {
@@ -457,6 +524,7 @@ def build_result() -> dict[str, Any]:
         "sign_blind": dict(zip(names, blind, strict=True)),
         "product_formula": {key(*job): row for job, row in zip(formula_jobs, formula, strict=True)},
         "theta_quarter": {key(*job): row for job, row in zip(numeric_jobs, numeric, strict=True)},
+        "eight_blocks": {key(*job): row for job, row in zip(block_jobs, eight, strict=True)},
         "echo": {key(*job): row for job, row in zip(echo_jobs, echo, strict=True)},
         "reference_blocks_conjugate_by_signs": {
             key(*job): row for job, row in zip(reference_jobs, conjugate, strict=True)
@@ -599,6 +667,42 @@ def validate(result: dict[str, Any]) -> None:
             row["steps"][str(OPERATING_STEPS)]["reference_error_within_factor_two_of_estimate"],
             f"Z11: reference error estimate at t = {scale}",
         )
+        errors = [Fraction(row["steps"][str(n)]["error"]) for n in STEPS]
+        require(all(x > y for x, y in zip(errors, errors[1:], strict=False)), "the contrast error decreases in n")
+        if scale == 1:
+            require(
+                all(row["steps"][str(n)]["reference_error"] == row["steps"][str(n)]["error"] for n in STEPS),
+                "at t = 1 the reference error equals the contrast error",
+            )
+        zero_divisor, control = (result["eight_blocks"][key(name, scale)] for name in ("e1+e10", "e1+e9"))
+        require(
+            (zero_divisor["commuting_blocks"], zero_divisor["anticommuting_blocks"]) == (4, 3)
+            and (control["commuting_blocks"], control["anticommuting_blocks"]) == (0, 7),
+            "the eight blocks split into commuting, anticommuting and the block of e_0",
+        )
+        for n in STEPS:
+            ours, theirs = zero_divisor["steps"][str(n)], control["steps"][str(n)]
+            for arm in (ours, theirs):
+                require(arm["commuting_entries_agree"], f"Z16: commuting blocks at n = {n}")
+                require(arm["anticommuting_inputs_follow_the_laws"], f"Z17: anticommuting inputs at n = {n}")
+                require(
+                    arm["anticommuting_survival_error"] == row["steps"][str(n)]["error"],
+                    f"Z17: the survival error is the contrast error at n = {n}",
+                )
+            require(
+                ours["reference_survival_errors"] == theirs["reference_survival_errors"],
+                f"Z19: the blocks of e_0 agree position by position at n = {n}",
+            )
+            if scale == 1:
+                require(
+                    ours["reference_survival_errors"] == [row["steps"][str(n)]["error"]] * 4,
+                    f"Z19: at t = 1 the block of e_0 follows Z17 at n = {n}",
+                )
+        for arm in (zero_divisor, control):
+            require(
+                arm["steps"][str(OPERATING_STEPS)]["anticommuting_entry_error_below_bound"],
+                f"Z18: the entry error is below the bound at t = {scale}",
+            )
         swapped = numeric[key("plane4", scale)]
         require(
             swapped["arm_law"] == {"e1+e10": "cos^2(sqrt 2 t theta)", "e1+e9": "cos^4(t theta)"},
@@ -717,6 +821,7 @@ def self_test() -> None:
         ("a tampered quartic coefficient", ("algebra", "a5 e1+e10 1", "probe", "quartic"), "4/3"),
         ("a tampered budget flag", ("theta_quarter", "a5 2", "steps", "6", "below_budget"), True),
         ("a tampered echo", ("echo", "a5 e1+e9 1", "plus_one"), [4]),
+        ("a tampered block comparison", ("eight_blocks", "e1+e10 2", "steps", "8", "commuting_entries_agree"), False),
     ):
         tampered = copy.deepcopy(result)
         target = tampered

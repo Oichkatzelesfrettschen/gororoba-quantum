@@ -100,3 +100,13 @@ def test_decimal_rounds_the_midpoint_exactly() -> None:
     expect(record.decimal(record.ball(Fraction(-1, 8))), "-0.125000000000")
     expect(record.decimal(record.ball(Fraction(1, 3))), "0.333333333333")
     expect(record.decimal(record.ball(0)), "0.000000000000")
+
+
+def test_product_formula_on_the_eight_blocks() -> None:
+    zero_divisor = record.block_item(("e1+e10", 2))
+    control = record.block_item(("e1+e9", 2))
+    expect((zero_divisor["commuting_blocks"], zero_divisor["anticommuting_blocks"]), (4, 3))
+    expect((control["commuting_blocks"], control["anticommuting_blocks"]), (0, 7))
+    expect(zero_divisor["steps"]["8"]["commuting_entries_agree"], True)
+    expect(zero_divisor["steps"]["8"]["anticommuting_survival_error"], "0.000227509171")
+    expect(zero_divisor["steps"]["8"]["reference_survival_errors"], control["steps"]["8"]["reference_survival_errors"])

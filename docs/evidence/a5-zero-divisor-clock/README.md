@@ -75,8 +75,25 @@ e_0 conjugates the block of e_0 of one operand to that of the other (`reference_
 so every word in A and B has the same e_0 to e_0 entry. The enclosures at theta = 1/4 agree to 1e-60, a numerical
 statement beside the exact one. Its product-formula error at n = 8 is 0.000018694081 at t = 1
 and 0.000060745025 at t = 2, within a factor of two of the first-order estimate 3.0e-4 (1 + 3 t^2) / n^2. At t = 1
-the block of e_0 is an ordinary anticommuting block, so the reference error equals the contrast error at every n.
+the block of e_0 is an ordinary anticommuting block, so the reference error equals the contrast error at every n
+(checked at each n from 1 to 16).
 The budget binds the contrast and not the reference.
+
+### All eight blocks
+
+[predictions-blocks.md](predictions-blocks.md) (Z16 to Z19, commit c0747c6f5, written after the first record and
+before the code that builds the other six blocks) extends the comparison of S_n with exp(theta G) to every block of
+both operands at theta = 1/4 (`eight_blocks`). All four held.
+
+- On the four commuting blocks of e_1 + e_10 every entry of S_n - exp(theta G) is below 1e-60 at every n from 1 to
+  16 (Z16).
+- On the three anticommuting blocks of e_1 + e_10 and the seven of e_1 + e_9 every basis input has the survival
+  error of the contrast at that n (Z17), so the table above holds for 12 and 28 inputs and not for e_4 alone.
+- The largest entry of |S_n - exp(theta G)| on those blocks at n = 8 is 0.000078873919 at t = 1 and 0.000572821157
+  at t = 2, a fraction 0.646 and 0.587 of the bound theta^3 |t|^3 / (2 n^2) (Z18).
+- On the block of e_0 the two operands agree position by position (Z19). At t = 2 and n = 8 the survival errors of
+  e_0, e_1, e_b, e_(1 xor b) are 0.000060745025, 0.000009149256, 0.000175306614 and 0.000099522458, recorded without
+  a prediction for the last three.
 
 ## The echo as a control
 
@@ -94,13 +111,14 @@ without e_0 and is not orthogonal (Z15), so B_1 and B_2 share no echo protocol a
 A mutant reverses one plane of L_(e_1) in both orders, which keeps the operator skew (`skew`, every table); a
 one-sided reversal gives a non-skew operator and no evolution. `reversed_products` lists the entries each table
 reverses. The exact statements behind Z12 and Z13 are the relation and the squares on the probe block and the
-equality of the probe and reference blocks with those of `cd_core`; the values at theta = 1/4 sample them. Reading "single-plane echo mutation" as this two-sided reversal is an
+equality of the probe and reference blocks with those of `cd_core`; the values at theta = 1/4 sample them.
+Reading "single-plane echo mutation" as this two-sided reversal is an
 interpretation of this record. The probe at e_4 is blind to a mutation outside its block (Z13), which the echo over
 all inputs detects.
 
 ## What would make us abandon the explanation
 
-- **Exact level.** Any falsifier of Z1 to Z15; none occurred. The record would be withdrawn if `cd_core` changed
+- **Exact level.** Any falsifier of Z1 to Z19; none occurred. The record would be withdrawn if `cd_core` changed
   its sign convention.
 - **Design level.** The readout is abandoned as a test of an unknown multiplication for the reason stated above: t
   is supplied. As a check that a composed operator has the spectrum of a supplied B_t it is abandoned for a device
@@ -121,7 +139,8 @@ all inputs detects.
     "$PYTHON" -B -W error scripts/a5_zero_divisor_clock.py --check docs/evidence/a5-zero-divisor-clock/result.json
     "$PYTHON" -B -W error scripts/a5_zero_divisor_clock.py --self-test
 
-`--check` recomputes the record and compares bytes (1.9 s, 38 MB under ci-py3.14.7 with python-flint 0.9).
-`--self-test` runs eleven controls in normal and `-O` modes: eight pair a property on the record's input with a
-mutant table, operand, parameter or step count on which it fails, and three feed `validate` a tampered record. Gates
+`--check` recomputes the record and compares bytes (1.6 s, 38 MB under ci-py3.14.7 with python-flint 0.9).
+`--self-test` runs twelve controls in normal and `-O` modes (4.2 s for the pair): eight pair a property on the
+record's input with a mutant table, operand, parameter or step count on which it fails, and four feed `validate` a
+tampered record. Gates
 `core-a5-zero-divisor-clock` and `core-a5-zero-divisor-clock-self-test`.

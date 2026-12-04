@@ -625,6 +625,928 @@
    ]
   }
  },
+ "eight_blocks": {
+  "e1+e10 1": {
+   "anticommuting_blocks": 3,
+   "commuting_blocks": 4,
+   "steps": {
+    "1": {
+     "anticommuting_entry_error": "0.005111352735",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.654253150042",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.001206770641",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.001206770641",
+      "0.001206770641",
+      "0.001206770641",
+      "0.001206770641"
+     ]
+    },
+    "10": {
+     "anticommuting_entry_error": "0.000050475684",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.646088761022",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000011963621",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000011963621",
+      "0.000011963621",
+      "0.000011963621",
+      "0.000011963621"
+     ]
+    },
+    "11": {
+     "anticommuting_entry_error": "0.000041714518",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.646074449548",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000009887139",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000009887139",
+      "0.000009887139",
+      "0.000009887139",
+      "0.000009887139"
+     ]
+    },
+    "12": {
+     "anticommuting_entry_error": "0.000035051192",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.646063564510",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000008307847",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000008307847",
+      "0.000008307847",
+      "0.000008307847",
+      "0.000008307847"
+     ]
+    },
+    "13": {
+     "anticommuting_entry_error": "0.000029865713",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.646055093398",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000007078812",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000007078812",
+      "0.000007078812",
+      "0.000007078812",
+      "0.000007078812"
+     ]
+    },
+    "14": {
+     "anticommuting_entry_error": "0.000025751290",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.646048371834",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000006103625",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000006103625",
+      "0.000006103625",
+      "0.000006103625",
+      "0.000006103625"
+     ]
+    },
+    "15": {
+     "anticommuting_entry_error": "0.000022432047",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.646042949222",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000005316905",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000005316905",
+      "0.000005316905",
+      "0.000005316905",
+      "0.000005316905"
+     ]
+    },
+    "16": {
+     "anticommuting_entry_error": "0.000019715531",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.646038511214",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000004673039",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000004673039",
+      "0.000004673039",
+      "0.000004673039",
+      "0.000004673039"
+     ]
+    },
+    "2": {
+     "anticommuting_entry_error": "0.001265757758",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.648067972348",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000299721020",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000299721020",
+      "0.000299721020",
+      "0.000299721020",
+      "0.000299721020"
+     ]
+    },
+    "3": {
+     "anticommuting_entry_error": "0.000561564727",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.646922564959",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000133047162",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000133047162",
+      "0.000133047162",
+      "0.000133047162",
+      "0.000133047162"
+     ]
+    },
+    "4": {
+     "anticommuting_entry_error": "0.000315684419",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.646521691099",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000074807104",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000074807104",
+      "0.000074807104",
+      "0.000074807104",
+      "0.000074807104"
+     ]
+    },
+    "5": {
+     "anticommuting_entry_error": "0.000201980046",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.646336147792",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000047867090",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000047867090",
+      "0.000047867090",
+      "0.000047867090",
+      "0.000047867090"
+     ]
+    },
+    "6": {
+     "anticommuting_entry_error": "0.000140242049",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.646235359979",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000033237468",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000033237468",
+      "0.000033237468",
+      "0.000033237468",
+      "0.000033237468"
+     ]
+    },
+    "7": {
+     "anticommuting_entry_error": "0.000103025285",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.646174588509",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000024417784",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000024417784",
+      "0.000024417784",
+      "0.000024417784",
+      "0.000024417784"
+     ]
+    },
+    "8": {
+     "anticommuting_entry_error": "0.000078873919",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.646135145653",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000018694081",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000018694081",
+      "0.000018694081",
+      "0.000018694081",
+      "0.000018694081"
+     ]
+    },
+    "9": {
+     "anticommuting_entry_error": "0.000062317525",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.646108103836",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000014770206",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000014770206",
+      "0.000014770206",
+      "0.000014770206",
+      "0.000014770206"
+     ]
+    }
+   }
+  },
+  "e1+e10 2": {
+   "anticommuting_blocks": 3,
+   "commuting_blocks": 4,
+   "steps": {
+    "1": {
+     "anticommuting_entry_error": "0.038627192529",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.618035080461",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.015160950983",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.003874224832",
+      "0.000535629424",
+      "0.011414473241",
+      "0.006581628246"
+     ]
+    },
+    "10": {
+     "anticommuting_entry_error": "0.000366493316",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.586389305402",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000145571952",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000038877371",
+      "0.000005858122",
+      "0.000112184913",
+      "0.000063682484"
+     ]
+    },
+    "11": {
+     "anticommuting_entry_error": "0.000302858423",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.586333906598",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000120298750",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000032130200",
+      "0.000004842085",
+      "0.000092711918",
+      "0.000052627121"
+     ]
+    },
+    "12": {
+     "anticommuting_entry_error": "0.000254466915",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.586291771994",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000101078840",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000026998383",
+      "0.000004069120",
+      "0.000077901919",
+      "0.000044219463"
+     ]
+    },
+    "13": {
+     "anticommuting_entry_error": "0.000216811754",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.586258981801",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000086122684",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000023004599",
+      "0.000003467459",
+      "0.000066376743",
+      "0.000037676838"
+     ]
+    },
+    "14": {
+     "anticommuting_entry_error": "0.000186936532",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.586232964059",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000074256338",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000019835639",
+      "0.000002989991",
+      "0.000057232171",
+      "0.000032485782"
+     ]
+    },
+    "15": {
+     "anticommuting_entry_error": "0.000162836660",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.586211974449",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000064683759",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000017279074",
+      "0.000002604749",
+      "0.000049854992",
+      "0.000028298108"
+     ]
+    },
+    "16": {
+     "anticommuting_entry_error": "0.000143113964",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.586194796109",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000056849693",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000015186707",
+      "0.000002289427",
+      "0.000043817441",
+      "0.000024870940"
+     ]
+    },
+    "2": {
+     "anticommuting_entry_error": "0.009282169429",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.594058843437",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.003675588620",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000971288702",
+      "0.000143618925",
+      "0.002816653964",
+      "0.001604804353"
+     ]
+    },
+    "3": {
+     "anticommuting_entry_error": "0.004094573197",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.589618540427",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.001624248994",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000431855833",
+      "0.000064566532",
+      "0.001248756600",
+      "0.000709962369"
+     ]
+    },
+    "4": {
+     "anticommuting_entry_error": "0.002297131304",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.588065613768",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000911804476",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000242950597",
+      "0.000036461010",
+      "0.000701815551",
+      "0.000398709730"
+     ]
+    },
+    "5": {
+     "anticommuting_entry_error": "0.001468367703",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.587347081370",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000583011622",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000155497528",
+      "0.000023376926",
+      "0.000448981048",
+      "0.000254983701"
+     ]
+    },
+    "6": {
+     "anticommuting_entry_error": "0.001019022289",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.586956838522",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000404664350",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000107987800",
+      "0.000016249723",
+      "0.000311724117",
+      "0.000177000193"
+     ]
+    },
+    "7": {
+     "anticommuting_entry_error": "0.000748369336",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.586721559337",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000297213704",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000079339473",
+      "0.000011945535",
+      "0.000228991545",
+      "0.000130009154"
+     ]
+    },
+    "8": {
+     "anticommuting_entry_error": "0.000572821157",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.586568864318",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000227509171",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000060745025",
+      "0.000009149256",
+      "0.000175306614",
+      "0.000099522458"
+     ]
+    },
+    "9": {
+     "anticommuting_entry_error": "0.000452518659",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.586464181816",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000179735920",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000047996469",
+      "0.000007230912",
+      "0.000138505721",
+      "0.000078626471"
+     ]
+    }
+   }
+  },
+  "e1+e9 1": {
+   "anticommuting_blocks": 7,
+   "commuting_blocks": 0,
+   "steps": {
+    "1": {
+     "anticommuting_entry_error": "0.005111352735",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.654253150042",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.001206770641",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.001206770641",
+      "0.001206770641",
+      "0.001206770641",
+      "0.001206770641"
+     ]
+    },
+    "10": {
+     "anticommuting_entry_error": "0.000050475684",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.646088761022",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000011963621",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000011963621",
+      "0.000011963621",
+      "0.000011963621",
+      "0.000011963621"
+     ]
+    },
+    "11": {
+     "anticommuting_entry_error": "0.000041714518",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.646074449548",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000009887139",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000009887139",
+      "0.000009887139",
+      "0.000009887139",
+      "0.000009887139"
+     ]
+    },
+    "12": {
+     "anticommuting_entry_error": "0.000035051192",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.646063564510",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000008307847",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000008307847",
+      "0.000008307847",
+      "0.000008307847",
+      "0.000008307847"
+     ]
+    },
+    "13": {
+     "anticommuting_entry_error": "0.000029865713",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.646055093398",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000007078812",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000007078812",
+      "0.000007078812",
+      "0.000007078812",
+      "0.000007078812"
+     ]
+    },
+    "14": {
+     "anticommuting_entry_error": "0.000025751290",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.646048371834",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000006103625",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000006103625",
+      "0.000006103625",
+      "0.000006103625",
+      "0.000006103625"
+     ]
+    },
+    "15": {
+     "anticommuting_entry_error": "0.000022432047",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.646042949222",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000005316905",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000005316905",
+      "0.000005316905",
+      "0.000005316905",
+      "0.000005316905"
+     ]
+    },
+    "16": {
+     "anticommuting_entry_error": "0.000019715531",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.646038511214",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000004673039",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000004673039",
+      "0.000004673039",
+      "0.000004673039",
+      "0.000004673039"
+     ]
+    },
+    "2": {
+     "anticommuting_entry_error": "0.001265757758",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.648067972348",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000299721020",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000299721020",
+      "0.000299721020",
+      "0.000299721020",
+      "0.000299721020"
+     ]
+    },
+    "3": {
+     "anticommuting_entry_error": "0.000561564727",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.646922564959",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000133047162",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000133047162",
+      "0.000133047162",
+      "0.000133047162",
+      "0.000133047162"
+     ]
+    },
+    "4": {
+     "anticommuting_entry_error": "0.000315684419",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.646521691099",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000074807104",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000074807104",
+      "0.000074807104",
+      "0.000074807104",
+      "0.000074807104"
+     ]
+    },
+    "5": {
+     "anticommuting_entry_error": "0.000201980046",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.646336147792",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000047867090",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000047867090",
+      "0.000047867090",
+      "0.000047867090",
+      "0.000047867090"
+     ]
+    },
+    "6": {
+     "anticommuting_entry_error": "0.000140242049",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.646235359979",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000033237468",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000033237468",
+      "0.000033237468",
+      "0.000033237468",
+      "0.000033237468"
+     ]
+    },
+    "7": {
+     "anticommuting_entry_error": "0.000103025285",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.646174588509",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000024417784",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000024417784",
+      "0.000024417784",
+      "0.000024417784",
+      "0.000024417784"
+     ]
+    },
+    "8": {
+     "anticommuting_entry_error": "0.000078873919",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.646135145653",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000018694081",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000018694081",
+      "0.000018694081",
+      "0.000018694081",
+      "0.000018694081"
+     ]
+    },
+    "9": {
+     "anticommuting_entry_error": "0.000062317525",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.646108103836",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000014770206",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000014770206",
+      "0.000014770206",
+      "0.000014770206",
+      "0.000014770206"
+     ]
+    }
+   }
+  },
+  "e1+e9 2": {
+   "anticommuting_blocks": 7,
+   "commuting_blocks": 0,
+   "steps": {
+    "1": {
+     "anticommuting_entry_error": "0.038627192529",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.618035080461",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.015160950983",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.003874224832",
+      "0.000535629424",
+      "0.011414473241",
+      "0.006581628246"
+     ]
+    },
+    "10": {
+     "anticommuting_entry_error": "0.000366493316",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.586389305402",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000145571952",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000038877371",
+      "0.000005858122",
+      "0.000112184913",
+      "0.000063682484"
+     ]
+    },
+    "11": {
+     "anticommuting_entry_error": "0.000302858423",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.586333906598",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000120298750",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000032130200",
+      "0.000004842085",
+      "0.000092711918",
+      "0.000052627121"
+     ]
+    },
+    "12": {
+     "anticommuting_entry_error": "0.000254466915",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.586291771994",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000101078840",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000026998383",
+      "0.000004069120",
+      "0.000077901919",
+      "0.000044219463"
+     ]
+    },
+    "13": {
+     "anticommuting_entry_error": "0.000216811754",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.586258981801",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000086122684",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000023004599",
+      "0.000003467459",
+      "0.000066376743",
+      "0.000037676838"
+     ]
+    },
+    "14": {
+     "anticommuting_entry_error": "0.000186936532",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.586232964059",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000074256338",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000019835639",
+      "0.000002989991",
+      "0.000057232171",
+      "0.000032485782"
+     ]
+    },
+    "15": {
+     "anticommuting_entry_error": "0.000162836660",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.586211974449",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000064683759",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000017279074",
+      "0.000002604749",
+      "0.000049854992",
+      "0.000028298108"
+     ]
+    },
+    "16": {
+     "anticommuting_entry_error": "0.000143113964",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.586194796109",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000056849693",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000015186707",
+      "0.000002289427",
+      "0.000043817441",
+      "0.000024870940"
+     ]
+    },
+    "2": {
+     "anticommuting_entry_error": "0.009282169429",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.594058843437",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.003675588620",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000971288702",
+      "0.000143618925",
+      "0.002816653964",
+      "0.001604804353"
+     ]
+    },
+    "3": {
+     "anticommuting_entry_error": "0.004094573197",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.589618540427",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.001624248994",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000431855833",
+      "0.000064566532",
+      "0.001248756600",
+      "0.000709962369"
+     ]
+    },
+    "4": {
+     "anticommuting_entry_error": "0.002297131304",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.588065613768",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000911804476",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000242950597",
+      "0.000036461010",
+      "0.000701815551",
+      "0.000398709730"
+     ]
+    },
+    "5": {
+     "anticommuting_entry_error": "0.001468367703",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.587347081370",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000583011622",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000155497528",
+      "0.000023376926",
+      "0.000448981048",
+      "0.000254983701"
+     ]
+    },
+    "6": {
+     "anticommuting_entry_error": "0.001019022289",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.586956838522",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000404664350",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000107987800",
+      "0.000016249723",
+      "0.000311724117",
+      "0.000177000193"
+     ]
+    },
+    "7": {
+     "anticommuting_entry_error": "0.000748369336",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.586721559337",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000297213704",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000079339473",
+      "0.000011945535",
+      "0.000228991545",
+      "0.000130009154"
+     ]
+    },
+    "8": {
+     "anticommuting_entry_error": "0.000572821157",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.586568864318",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000227509171",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000060745025",
+      "0.000009149256",
+      "0.000175306614",
+      "0.000099522458"
+     ]
+    },
+    "9": {
+     "anticommuting_entry_error": "0.000452518659",
+     "anticommuting_entry_error_below_bound": true,
+     "anticommuting_entry_error_over_bound": "0.586464181816",
+     "anticommuting_inputs_follow_the_laws": true,
+     "anticommuting_survival_error": "0.000179735920",
+     "commuting_entries_agree": true,
+     "reference_survival_errors": [
+      "0.000047996469",
+      "0.000007230912",
+      "0.000138505721",
+      "0.000078626471"
+     ]
+    }
+   }
+  }
+ },
  "far_mutant_changes_no_operator": true,
  "parameters": {
   "budget": "3/10000",

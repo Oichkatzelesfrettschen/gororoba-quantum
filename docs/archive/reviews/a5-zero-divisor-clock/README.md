@@ -5,7 +5,8 @@ The change adds [the zero-divisor clock record](../../../evidence/a5-zero-diviso
 
 The owner chose one local reviewer. `codex` on `gpt-daybreak-blue-latest` at high effort ran read-only on head
 3102ed2ef with [one brief](brief.md) ([review-codex.md](review-codex.md)); its sandbox refused the connection to the
-compute host, so each of its computed claims is marked not rerun. The brief and the report are retained with the
+compute host, so each of its computed claims is marked not rerun. The dispositions are in 8b666cc5b. The Advisor
+reviewed last, on that head with the report; its findings are in the commit that adds this sentence. The brief and the report are retained with the
 worktree and workspace paths written as WORKTREE and WORKSPACE and the compute host named by role.
 
 ## Findings and dispositions
@@ -20,6 +21,9 @@ worktree and workspace paths written as WORKTREE and WORKSPACE and the compute h
 | 6: "exact record" covers simulated values | fixed in the README opening and the docs/README row |
 | 7: `probe_law` relies on skewness without naming it | fixed. The docstring names it and the record carries `skew` for every table |
 | claim audit 4: `decimal` rounds through binary64 | fixed. The midpoint is rounded in rational arithmetic and refused near a rounding boundary; no recorded digit changed |
+
+| Advisor: the product formula was compared with the exact evolution on two of the eight blocks | fixed. `predictions-blocks.md` (Z16 to Z19) entered git before `block_item`, which compares every block of both operands; all four held |
+| Advisor: two README sentences (the reference error at t = 1, the decrease in n) had no check | fixed: `validate` requires both at every n from 1 to 16 |
 
 No recorded value of the first record changed; the record gained the step counts 3, 4, 5 and 9 to 15 and the exact
 block statements.
