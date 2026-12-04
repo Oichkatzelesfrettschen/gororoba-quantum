@@ -77,6 +77,8 @@ Python int and Fraction, python-flint `fmpz_mat` ranks of the integer linear sys
 - The adjoint identity L_x^T = L_conj(x) and the associator identities that this record relies on are proved in
   gororoba-math (`dot_mul_adjoint`, `toMatrix_mulLeft_neg`, the `Associator` modules) and are not regenerated here.
 - The pair moments of A5-730 and their open witness question are a separate matter.
+- The outside analyses that prompted the record are checked claim by claim in the
+  [verification table](../../archive/reviews/a5-twist-invariant-form/pasted-claims-verification.md).
 
 ## Reproduce
 
