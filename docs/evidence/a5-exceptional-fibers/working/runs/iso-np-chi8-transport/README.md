@@ -4,9 +4,8 @@ D = diag(chi_8) and the slice map P of [A5-742](../w8-np-chi8-transport/README.m
 N+ weight slice. This record shows that they also carry the retained Iso chart, both frames, every Pfaffian generator
 and the germ of [map-im-qi.sing](../iso-induced-slice-map/map-im-qi.sing) onto those of
 [map-ip-qi.sing](../iso-induced-slice-map/map-ip-qi.sing), each up to an explicit sign. The germ equality
-([A5-744](../iso-nm-germ-equality/README.md)) and the induced-map statement
-([A5-743](../iso-nm-induced-map/theorem.md)) of Iso -> N- therefore hold at N+ in the retained N+ data, with no new
-certificate. [predictions.md](predictions.md) was committed (b2886d31c) before
+([A5-744](../iso-nm-germ-equality/README.md)) of Iso -> N- therefore holds at N+ with no new certificate, and the
+induced-map statement ([A5-743](../iso-nm-induced-map/theorem.md)) holds at N+ exactly when it holds at N-. [predictions.md](predictions.md) was committed (b2886d31c) before
 [iso_np_chi8_transport.py](iso_np_chi8_transport.py) existed; it lists what was read first. The program checks N1 to
 N5 and the controls exactly over Q(i) from retained files, with no Singular run, and [result.json](result.json) holds
 every value. N6 is a deduction and has no verdict; the section "What follows" states it with its premises.

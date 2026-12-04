@@ -39,6 +39,17 @@ found a claim that fails on the retained data. Each finding below was justified 
 | 10 | neon 6 | K5 is arithmetic given N5 | Correct | Recorded in the README controls table: K5 shows coverage of the row only |
 | 11 | neon 7 | Five verdict clauses had no mutant | Correct | Fixed: 50 mutants; each of the five is among them |
 
+## Advisor after the round (head b18eb6a51)
+
+No claim failed. Four text items, each fixed in the commit that adds this section:
+
+| Finding | Disposition |
+|---|---|
+| The README opening said the induced-map statement holds at N+; item 3, the ledger and the cell say it holds at N+ exactly when it holds at N- | Fixed: the opening states the conditional |
+| The pull-request body named an earlier head, 34 mutants and H1 only | Fixed: the body names the final head, 50 mutants and the checks B and G2 |
+| The ledger falsifier named a determinant vanishing at the origin, weaker than the verdict | Fixed: a nonconstant or zero determinant, and an N+ header-binding mismatch |
+| This record had no section for the pass after the round | Fixed: this section |
+
 ## Conjectures recorded, not tested
 
 From codex, each a hypothesis with the reviewer's falsifier:
