@@ -368,6 +368,30 @@
             }
           ],
           "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
+        },
+        {
+          "observed_at": "2026-12-05T22:29:53+00:00",
+          "revision": "7dcc38429dbfe41d5a6b7159d90a1973d5a6cb67",
+          "result": "Note diff 1f520ef73 to 7dcc38429 read: the throat-condition paragraph now names both throat branches (even searched, odd checked at C = 10 in finding 7) and the tail of finding 3 is replaced by the continuation record, while the control and shooting-replay statements outside those passages keep their text; cataldo_wormhole_stability.py --self-test passes at 7dcc38429, and the script, test file and shooting.json are unchanged since c67b0761c.",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_stability.py",
+              "sha256": "60722349f94198a25146eb4d3216ec7480649d4d11f323bfb1498f58135d037b"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_stability.py",
+              "sha256": "77345a65972a4a860af72df690e3d64cc99532292eae88019ba0d91de562890a"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "602f7c134ef0d02df63bf201f300aa56dcb3d8d4aed62b3b11e52b5c5d7a072a"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-shooting/shooting.json",
+              "sha256": "afbb0fc901bb7fd85d017e7558ac9602ac921d28176e4be2e77b2eede00b92da"
+            }
+          ],
+          "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
         }
       ]
     },
@@ -484,6 +508,18 @@
             {
               "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
               "sha256": "75c4a5efc5057e8ba5a6ddc2dfbe2241f3844454d77a33e303cbd382bd845327"
+            }
+          ],
+          "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
+        },
+        {
+          "observed_at": "2026-12-05T22:30:08+00:00",
+          "revision": "7dcc38429dbfe41d5a6b7159d90a1973d5a6cb67",
+          "result": "Note diff 1f520ef73 to 7dcc38429 read: it adds the quantum-inequality window, the continuation findings and the odd-branch finding and leaves the three Lean citation bullets byte-identical, their cited gororoba-math digests recompute from commits e364162ec and 3a27951af, and every relative link resolves (1827 Markdown files checked).",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "602f7c134ef0d02df63bf201f300aa56dcb3d8d4aed62b3b11e52b5c5d7a072a"
             }
           ],
           "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
@@ -620,6 +656,26 @@
             }
           ],
           "scope_sha256": "03e1a9674d428e3e94d529662322d38f95e231dbda3bdeffae7b6f771af2ae25"
+        },
+        {
+          "observed_at": "2026-12-05T22:26:51+00:00",
+          "revision": "7dcc38429dbfe41d5a6b7159d90a1973d5a6cb67",
+          "result": "test_cataldo_stability_continuation.py passes 7 of 7 in 140.9 s at 7dcc38429 with the C = 10 bracket sampled at 60 points per side and gated on its phase step; the tests read continuation.json, whose bytes are unchanged, and the record was neither regenerated nor recomputed with --check.",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_stability_continuation.py",
+              "sha256": "4e585f1f7967f1db275e6c65570f44231a6d82d9ce62e5ca4e1b4dadcf075fce"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_stability_continuation.py",
+              "sha256": "8d9a1895860a5a82f4346c1ac1f4622054c355199da5f8cec1a6fa2ac307e5bb"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/continuation.json",
+              "sha256": "6ec9c55dcc642ec6303cae81c17719ea1b298acf3f3e40eb7c2785e998e6cfb6"
+            }
+          ],
+          "scope_sha256": "03e1a9674d428e3e94d529662322d38f95e231dbda3bdeffae7b6f771af2ae25"
         }
       ]
     },
@@ -637,6 +693,26 @@
             {
               "ref": "scripts/cataldo_qi_compact.py",
               "sha256": "6e0834a9bb6b17632530df963f24d6fe125d2549a10e34c73730e05c2cd1c471"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_qi_compact.py",
+              "sha256": "e3ce9eb4ebc1293fcfbd2b378a7a439d134588acbbc13eee4b6ed6026ed5dfda"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/qi_compact.json",
+              "sha256": "005b98090ac9e4c9e6bebdee6544d8596be77281b06de238725a1046d34e6758"
+            }
+          ],
+          "scope_sha256": "12658e2f5c6ad85fe8bc5d8edb773a5b662655859e5100955b17a09295eb75f5"
+        },
+        {
+          "observed_at": "2026-12-05T22:24:30+00:00",
+          "revision": "7dcc38429dbfe41d5a6b7159d90a1973d5a6cb67",
+          "result": "Replay at 7dcc38429 on the CPython 3.14.7 CI interpreter: cataldo_qi_compact.py --check passes against qi_compact.json (4.8 s) and test_cataldo_qi_compact.py passes 3 of 3 after the script moved its curvature scans onto parallel.py, with the record and test bytes unchanged.",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_qi_compact.py",
+              "sha256": "3bc010b550f6c7e409855dd699569ca061ff9a01692cfac0e879f0a2a8aec77a"
             },
             {
               "ref": "tests/scripts/test_cataldo_qi_compact.py",
