@@ -87,7 +87,8 @@ for each mu, so it is the classification up to a quaternion automorphism.
 ## Part 2: Hermitian forms, characteristic zero
 
 Space C^n, real basis units, Q complex, H(Q) the real space of Hermitian M with L_u^* M + M L_u = 0 for every pure
-basis unit. Write M = [[m, p^*], [p, N]], m real, N Hermitian, Q = Q_1 + i Q_2 with Q_1, Q_2 real.
+basis unit. Write M = [[m, p^*], [p, N]], m real, N Hermitian, Q = Q_1 + i Q_2 with Q_1, Q_2 real. For complex s,
+A_s denotes the complex-linear extension A_s = A_Re(s) + i A_Im(s).
 
 - Scalar block: 2 Re(u.p) = 0 for real u, so p = i r with r real.
 - Mixed block: N = m I - i A_s with s = Q^* r. Hermitian N forces A_s = A_conj(s), so s is real: Q_2^T r = 0 and
@@ -108,6 +109,9 @@ basis unit. Write M = [[m, p^*], [p, N]], m real, N Hermitian, Q = Q_1 + i Q_2 w
 - **k = 2:** the right side vanishes identically, and Q^* = (t I - i A_r)(I - i t A_r)^(-1), t and r real with the
   inverse defined, are non-scalar twists with a form; witnesses only. **No classification at k = 2 is claimed;
   it stays open.**
+- **Real twists, every k.** For real Q every L_u is real, so M = S + i K (S real symmetric, K real skew) is
+  invariant exactly when S and K are: H(Q) = F(Q) + i S(Q) and dim H = dim F + dim S. At k = 2 this gives 4 at
+  Q = I (F = R I, S three-dimensional), 1 at Q = 2 I, 1 on the reciprocal family and 0 at diag(2, 1/2, 1/3).
 
 ## Part 3: the slices and what compression can see
 
@@ -130,9 +134,12 @@ basis unit. Write M = [[m, p^*], [p, N]], m real, N Hermitian, Q = Q_1 + i Q_2 w
 
 ## Checks
 
-Run 2026-12-05 (UTC) on the compute workstation, python-flint 0.9.0 and SymPy 1.14.0, 1212 s;
+The local review of these proofs and its resolutions are recorded in
+[the reconciliation](../../archive/reviews/a5-twist-form-reductions/reconciliation.md).
+
+Run 2026-12-05 (UTC) on the compute workstation, python-flint 0.9.0 and SymPy 1.14.0, 1205 s;
 [review_checks.py](review-checks/review_checks.py) against the scripts of this branch at 3fb646637, output
-[result.json](review-checks/result.json) (sha256: review_checks.py `36e84ce7c1e32c70c4f472f549ed4eda803071f5e8986ae96bafcf536bdf4c0e`, result.json `80bdeae37bc2be059ee8e1df99fc5d6b36c75d4c63e5da1e8f8183c90e425f72`), with zero failures. The checker seeds its two random draws by name; a first run with integer seeds reached the same verdicts, and only the sample values of the random off-block twist differ (J > 0 at every slice in both). Signs come from an
+[result.json](review-checks/result.json) (sha256: review_checks.py `c7d7465951c1b54409631035303446dd693e51bcdbb380087e4bae4d903d0011`, result.json `a68d3da47d0a39552b1a83008126540ff90dfb7c0172100981300ed48f170960`), with zero failures. The two random draws take their seeds from docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json, indices 20 and 21; earlier runs with other seeds reached the same verdicts, and only the sample values of the random off-block twist differ (J > 0 at every slice in each). Signs come from an
 independent doubling recursion that agrees with `cd_core.cd_sign` entry by entry at k = 1 to 5. Ranks are exact
 over Q at k <= 4; at k = 5 the form spaces are nullities modulo 2^61 - 1, upper bounds that prove the zeros and,
 with the exhibited form I, the ones.
@@ -147,7 +154,7 @@ with the exhibited form I, the ones.
 | witness e_m (e_i e_j) = -e_i (e_m e_j) with the index conditions, every m, the case m = n/2 included | k = 3 to 9 (independent table), k = 3 to 5 (cd_core) | holds |
 | N2, N3: dim F, dim S (reduced equation), dim G (full system), G = F + S | k = 2, 3, 4 exact (15, 14, 14 twists), k = 5 mod p (19 twists) | holds; added singular and nonsymmetric twists (zero, rank one, a singular random, shear, rotation) behave as proved |
 | k = 2 family on three rational unit axes; the same twists plus E_(1,2)/11 | k = 2 | dim S = 1; 0 |
-| H1, H2, H3, H5 control (transpose at i I gives 1) | k = 2, 3, 4 exact, k = 5 mod p | holds; the first runs fed diag(2, 1/2, 1/3) for the H3 twist diag(2, 1/2, 1/2) and failed that entry; the checker now feeds the named twist (expected 1) and keeps diag(2, 1/2, 1/3) with the value 0 those runs returned, an observation recorded after the run |
+| H1, H2, H3, H5 control (transpose at i I gives 1) | k = 2, 3, 4 exact, k = 5 mod p | holds; the first runs fed diag(2, 1/2, 1/3) for the H3 twist diag(2, 1/2, 1/2) and failed that entry; the checker now feeds the named twist (expected 1) and keeps diag(2, 1/2, 1/3), whose 0 the real splitting of Part 2 derives |
 | H4 support, H6 witness residual | k = 3 to 5; k = 2 | holds |
 | T2 (sufficiency, symbolic), T3a (cross identity), T3b (Groebner basis equals the eight generators) | k = 2 | holds |
 | N5 control: the kernel mutant of A5-729 breaks B1 | k = 3 | broken, as required |
