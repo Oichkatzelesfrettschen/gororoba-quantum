@@ -1,8 +1,8 @@
 # Reading of the two works named in the review of pull request 1156 against A5-745
 
 Read 2026-12-04 in copies of the two works: Comm. Algebra 24(3) (1996) 1091-1116, and Mutations of Alternative
-Algebras, Mathematics and Its Applications 278, Kluwer 1994. Evidence class: documented (the cited pages), with the absence statements resting on a text search of the two copies. The
-copy of the 1996 article carries a poor text layer; its introduction and theorem statements were read on the page.
+Algebras, Mathematics and Its Applications 278, Kluwer 1994. Evidence class: documented (the cited pages). The copy of the 1996
+article carries a poor text layer; its introduction and theorem statements were read on the page.
 
 A5-745 states: for a linear map Q of the pure subspace of a Cayley-Dickson algebra of level k >= 2 over R, a nonzero
 symmetric bilinear form M with M(u <>_Q x, y) + M(x, u <>_Q y) = 0 for every pure basis unit u exists exactly when
