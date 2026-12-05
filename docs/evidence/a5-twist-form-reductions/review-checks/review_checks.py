@@ -664,15 +664,15 @@ def ctwist(name, n):
 
 
 HSETS = {
-    2: ["real:scalar:2", "real:scalar:1", "iI", "(1+i)I", "-iA:e1", "-iA:122", "real:three_value",
-        "fam:a", "fam:b", "fam:c", "rand_c", "rand_r"],
+    2: ["real:scalar:2", "real:scalar:1", "iI", "(1+i)I", "-iA:e1", "-iA:122", "real:recip:2",
+        "real:three_value", "fam:a", "fam:b", "fam:c", "rand_c", "rand_r"],
     3: ["real:scalar:2", "real:scalar:1", "iI", "(1+i)I", "-iA:e1", "-iA:122", "rand_c", "real:random_a",
         "rand_herm", "real:recip:2"],
 }
 HSETS[4] = HSETS[3]
 HSETS[5] = HSETS[3]
 HEXP2 = {"real:scalar:2": 1, "real:scalar:1": 4, "iI": 0, "(1+i)I": 0, "-iA:e1": 1, "-iA:122": 1,
-         "real:three_value": 1, "fam:a": 1, "fam:b": 1, "fam:c": 1, "rand_c": 0, "rand_r": 0}
+         "real:recip:2": 1, "real:three_value": 0, "fam:a": 1, "fam:b": 1, "fam:c": 1, "rand_c": 0, "rand_r": 0}
 for k in (2, 3, 4, 5):
     n = 1 << k
     res = {}

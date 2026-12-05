@@ -474,6 +474,7 @@
    "iI": 0,
    "rand_c": 0,
    "rand_r": 0,
+   "real:recip:2": 1,
    "real:scalar:1": 4,
    "real:scalar:2": 1,
    "real:three_value": 0
@@ -1103,8 +1104,6 @@
  "N5_mutant": {
   "mutant_Ai_squared_holds": false
  },
- "failures": [
-  "K5 k=2 real:three_value: H=0 expected 1"
- ],
- "seconds": 1244.9
+ "failures": [],
+ "seconds": 1211.8
 }

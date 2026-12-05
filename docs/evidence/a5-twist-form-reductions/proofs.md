@@ -1,7 +1,7 @@
 # Proofs: invariant forms without symmetry, Hermitian forms, and the slice compression
 
 Paper proofs for the hypotheses of [the predictions](predictions.md) (22dc8756c) and the cross-block control of
-[the second predictions file](predictions-cross-block.md). No formal proof and no ledger row cover them. The exact checks that guard each step are listed in "Checks" and were run in scratch on the compute
+[the second predictions file](predictions-cross-block.md). No formal proof covers them; ledger rows A5-752 and A5-753 record them as open. The exact checks that guard each step are listed in "Checks" and were run in scratch on the compute
 workstation; they support the identities at the levels named and certify no level beyond them.
 
 Notation as in the predictions: n = 2^k, V = span(e_1, ..., e_(n-1)) the pure space, A_u v = (uv - vu)/2,
@@ -130,9 +130,9 @@ basis unit. Write M = [[m, p^*], [p, N]], m real, N Hermitian, Q = Q_1 + i Q_2 w
 
 ## Checks
 
-Run 2026-12-05 (UTC) on the compute workstation, python-flint 0.9.0 and SymPy 1.14.0, 1236 s;
+Run 2026-12-05 (UTC) on the compute workstation, python-flint 0.9.0 and SymPy 1.14.0, 1212 s;
 [review_checks.py](review-checks/review_checks.py) against the scripts of this branch at 3fb646637, output
-[result.json](review-checks/result.json) (sha256: review_checks.py `1b13dcf582497007afa9aeb09970dfacb2e95911ee50fa53e13be113710fbb5d`, result.json `3e77e516e9a3d8d4b28a0192f7cd4542c16ff6f12ac3d6cd3e523f894d03cd8c`). The run that produced this result seeds its two random draws by name; a first run with integer seeds reached the same verdicts, and only the sample values of the random off-block twist differ (J > 0 at every slice in both). Signs come from an
+[result.json](review-checks/result.json) (sha256: review_checks.py `36e84ce7c1e32c70c4f472f549ed4eda803071f5e8986ae96bafcf536bdf4c0e`, result.json `80bdeae37bc2be059ee8e1df99fc5d6b36c75d4c63e5da1e8f8183c90e425f72`), with zero failures. The checker seeds its two random draws by name; a first run with integer seeds reached the same verdicts, and only the sample values of the random off-block twist differ (J > 0 at every slice in both). Signs come from an
 independent doubling recursion that agrees with `cd_core.cd_sign` entry by entry at k = 1 to 5. Ranks are exact
 over Q at k <= 4; at k = 5 the form spaces are nullities modulo 2^61 - 1, upper bounds that prove the zeros and,
 with the exhibited form I, the ones.
@@ -147,7 +147,7 @@ with the exhibited form I, the ones.
 | witness e_m (e_i e_j) = -e_i (e_m e_j) with the index conditions, every m, the case m = n/2 included | k = 3 to 9 (independent table), k = 3 to 5 (cd_core) | holds |
 | N2, N3: dim F, dim S (reduced equation), dim G (full system), G = F + S | k = 2, 3, 4 exact (15, 14, 14 twists), k = 5 mod p (19 twists) | holds; added singular and nonsymmetric twists (zero, rank one, a singular random, shear, rotation) behave as proved |
 | k = 2 family on three rational unit axes; the same twists plus E_(1,2)/11 | k = 2 | dim S = 1; 0 |
-| H1, H2, H3, H5 control (transpose at i I gives 1) | k = 2, 3, 4 exact, k = 5 mod p | holds; one checker error found and corrected: the first run fed diag(2, 1/2, 1/3) for the H3 twist diag(2, 1/2, 1/2); the named twist gives 1, the other gives 0 (outside the family, as Part 1 predicts) |
+| H1, H2, H3, H5 control (transpose at i I gives 1) | k = 2, 3, 4 exact, k = 5 mod p | holds; the first runs fed diag(2, 1/2, 1/3) for the H3 twist diag(2, 1/2, 1/2) and failed that entry; the checker now feeds the named twist (expected 1) and keeps diag(2, 1/2, 1/3) with the value 0 those runs returned, an observation recorded after the run |
 | H4 support, H6 witness residual | k = 3 to 5; k = 2 | holds |
 | T2 (sufficiency, symbolic), T3a (cross identity), T3b (Groebner basis equals the eight generators) | k = 2 | holds |
 | N5 control: the kernel mutant of A5-729 breaks B1 | k = 3 | broken, as required |
