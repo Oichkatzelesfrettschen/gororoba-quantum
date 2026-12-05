@@ -580,6 +580,26 @@
             }
           ],
           "scope_sha256": "03e1a9674d428e3e94d529662322d38f95e231dbda3bdeffae7b6f771af2ae25"
+        },
+        {
+          "result": "Record revalidated after the review round: the start row and 72 accepted steps from C = 10 to 3.28125; direct threshold root C = 3.2770230 at l_out 2000 and 4000 against 3.27702 from the Re(s^2) line; exact tail C^2/64 - C/8 + 6 against the numeric 5.75788; 10 tests pass, validate() rejects six record mutants.",
+          "observed_at": "2026-12-05T03:29:22+00:00",
+          "revision": "85147515209be034c2290d5becb8c996845f42b0",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_stability_continuation.py",
+              "sha256": "f5acacb9305872f0d1d8dfc84f64cc2c6c5416526a579538f455ba9b7a6a7e7a"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_stability_continuation.py",
+              "sha256": "c7930c6ca2bb5eee97550a6fea94538f931c92b84d26983c6eb410e3816ac8ba"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/continuation.json",
+              "sha256": "6ec9c55dcc642ec6303cae81c17719ea1b298acf3f3e40eb7c2785e998e6cfb6"
+            }
+          ],
+          "scope_sha256": "03e1a9674d428e3e94d529662322d38f95e231dbda3bdeffae7b6f771af2ae25"
         }
       ]
     },
