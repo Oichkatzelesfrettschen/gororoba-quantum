@@ -430,7 +430,8 @@ Findings, each with its falsifier:
      numeric extrapolation gives 5.75788, and the isotropic law 5.9994 against 6). Hypothesis: the
      threshold law Im(s^2) ~ k^(2 nu + 1) for a tail nu (nu + 1) / l^2, which predicts 2.451 here; the law is cited,
      not derived here.
-   - What the samples resolve near the endpoint. Every tracked row has Im(s^2) > 0, and a non-real s^2 has a square
+   - What the samples resolve near the endpoint. All 73 tracked rows have Im(s^2) > 0 (the smallest, 6.3e-10, at the
+     last step), and a non-real s^2 has a square
      root with Re(s) > 0, so the pair grows, oscillating, at every tracked C; Re(s^2) crossing zero is not an
      instability threshold for it. At the last step, C = 105/32, Im(s^2) = 6.272e-10 (6.254e-10 to 6.274e-10 over the
      gated anchor variants, the lowest under the throat start y0 = 1e-5) and Re(s) = 9.4e-9. The end-count rectangle
@@ -445,8 +446,8 @@ Findings, each with its falsifier:
    - Branch connection and uniqueness, open. No sample lies between the neutral root, C = 3.277023, and
      C = 3.28125, where Re(s^2) is still -1.1e-3. The Re(s^2) line meeting the neutral root (1.4e-7 apart), and its
      extrapolation meeting the real root at C = 3.2 (5e-6 apart), corroborate a connection between the tracked pair
-     and the real growing mode; they do not establish that the pair becomes that mode, since a pair that leaves the
-     tracked sheet beside a real eigenvalue emerging from s^2 = 0 would give the same values. Whether the pair is
+     and the real growing mode; they do not establish that the pair becomes that mode, and the samples do not exclude a
+     pair that turns away from s^2 = 0 while a separate real eigenvalue emerges there. Whether the pair is
      the only unstable even mode on [3.2, 10] is not established either: the root counts are local (rectangles
      scaled to Im(s^2) about the last four steps, each with a displaced control that counts none, and one rectangle
      at C = 4).
