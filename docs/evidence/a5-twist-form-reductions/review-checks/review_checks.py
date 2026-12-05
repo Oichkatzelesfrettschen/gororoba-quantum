@@ -546,7 +546,7 @@ for (mu, sv, tv) in ((Fr(3), Fr(1, 2), Fr(2)), (Fr(-2, 5), Fr(3), Fr(-1, 3)), (F
     need(fam[str((mu, sv, tv)) + "+E12/11"] == 0, "K4 family control")
 sec["k2_family_rational_axes"] = fam
 
-# ---------- K5: Hermitian forms (MATH-336 a) ----------
+# ---------- K5: Hermitian forms (Part 2) ----------
 sec = section("K5_hermitian")
 
 
@@ -722,7 +722,7 @@ for k in (3, 4, 5):
     OUT["K5_hermitian"][f"H4_support_k{k}"] = ok
     need(ok, f"H4 k={k}")
 
-# ---------- K6: slices (MATH-336 b) ----------
+# ---------- K6: slices (Part 3) ----------
 sec = section("K6_slices")
 n = 32
 

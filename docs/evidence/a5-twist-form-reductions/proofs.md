@@ -131,7 +131,7 @@ basis unit. Write M = [[m, p^*], [p, N]], m real, N Hermitian, Q = Q_1 + i Q_2 w
 
 Run 2026-12-05 (UTC) on the compute workstation, python-flint 0.9.0 and SymPy 1.14.0, 1236 s;
 [review_checks.py](review-checks/review_checks.py) against the scripts of this branch at 3fb646637, output
-[result.json](review-checks/result.json) (sha256: review_checks.py `8454f7462b670bf7f28b902918ffe99711cce1a4bba544563ee6e384c5816f36` (the run used the same code with a two-line docstring difference), result.json `0251dfba945f3e297c4463ce653d29dfd7b2a7e997dd9e2a2ddab5fd9e96b67b`). Signs come from an
+[result.json](review-checks/result.json) (sha256: review_checks.py `75a47a82ced999c039005c20107f1fd1fb809fc4ecc0fa19c2785573e56ed7cc` (the run used the same code; only the docstring and two section comments differ), result.json `0251dfba945f3e297c4463ce653d29dfd7b2a7e997dd9e2a2ddab5fd9e96b67b`). Signs come from an
 independent doubling recursion that agrees with `cd_core.cd_sign` entry by entry at k = 1 to 5. Ranks are exact
 over Q at k <= 4; at k = 5 the form spaces are nullities modulo 2^61 - 1, upper bounds that prove the zeros and,
 with the exhibited form I, the ones.
