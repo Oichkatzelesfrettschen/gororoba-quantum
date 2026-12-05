@@ -600,6 +600,26 @@
             }
           ],
           "scope_sha256": "03e1a9674d428e3e94d529662322d38f95e231dbda3bdeffae7b6f771af2ae25"
+        },
+        {
+          "result": "validate() with the Im(s^2) resolution and end-count sampling gates passes on the record; fast tier 3 passed in 7 s; the --check recompute follows.",
+          "observed_at": "2026-12-05T03:33:53+00:00",
+          "revision": "e0e36db544ff6d4162cf0a8c82931554f819a9fb",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_stability_continuation.py",
+              "sha256": "4e585f1f7967f1db275e6c65570f44231a6d82d9ce62e5ca4e1b4dadcf075fce"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_stability_continuation.py",
+              "sha256": "c7930c6ca2bb5eee97550a6fea94538f931c92b84d26983c6eb410e3816ac8ba"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/continuation.json",
+              "sha256": "6ec9c55dcc642ec6303cae81c17719ea1b298acf3f3e40eb7c2785e998e6cfb6"
+            }
+          ],
+          "scope_sha256": "03e1a9674d428e3e94d529662322d38f95e231dbda3bdeffae7b6f771af2ae25"
         }
       ]
     },
