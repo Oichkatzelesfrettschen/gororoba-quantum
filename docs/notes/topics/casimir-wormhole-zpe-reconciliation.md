@@ -415,7 +415,7 @@ Findings, each with its falsifier:
      The track holds the start row and 72 accepted steps (35 rejected), every one with Newton distance below 4.1e-10. The assembled
      mode satisfies the reduced equation by second differences to 1.8e-4 at every anchor.
 
-     The pair does not leave toward the continuum on its own. Past C = 4 Re(s^2) rises linearly as C falls, at
+     Past C = 4 Re(s^2) rises linearly as C falls, at
      0.26454 per unit C, and its line crosses zero at C = 3.27702; a direct solve of W(s^2 = 0; C) = 0 with the
      decaying outer root gives a neutral root at C = 3.2770230 at l_out = 2000 and 4000, where the real growing mode of the
      closure probes disappears (3.277). Carried to C = 3.2 the line gives s^2 = +0.020376 against the real root +0.020371
