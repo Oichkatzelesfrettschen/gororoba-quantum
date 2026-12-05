@@ -132,7 +132,7 @@ basis unit. Write M = [[m, p^*], [p, N]], m real, N Hermitian, Q = Q_1 + i Q_2 w
 
 Run 2026-12-05 (UTC) on the compute workstation, python-flint 0.9.0 and SymPy 1.14.0, 1236 s;
 [review_checks.py](review-checks/review_checks.py) against the scripts of this branch at 3fb646637, output
-[result.json](review-checks/result.json) (sha256: review_checks.py `75a47a82ced999c039005c20107f1fd1fb809fc4ecc0fa19c2785573e56ed7cc` (the run used the same code; only the docstring and two section comments differ), result.json `0251dfba945f3e297c4463ce653d29dfd7b2a7e997dd9e2a2ddab5fd9e96b67b`). Signs come from an
+[result.json](review-checks/result.json) (sha256: review_checks.py `1b13dcf582497007afa9aeb09970dfacb2e95911ee50fa53e13be113710fbb5d`, result.json `3e77e516e9a3d8d4b28a0192f7cd4542c16ff6f12ac3d6cd3e523f894d03cd8c`). The run that produced this result seeds its two random draws by name; a first run with integer seeds reached the same verdicts, and only the sample values of the random off-block twist differ (J > 0 at every slice in both). Signs come from an
 independent doubling recursion that agrees with `cd_core.cd_sign` entry by entry at k = 1 to 5. Ranks are exact
 over Q at k <= 4; at k = 5 the form spaces are nullities modulo 2^61 - 1, upper bounds that prove the zeros and,
 with the exhibited form I, the ones.

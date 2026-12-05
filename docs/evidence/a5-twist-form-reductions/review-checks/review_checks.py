@@ -268,7 +268,7 @@ need(ok, "K1 k2 identity")
 
 # ---------- K2: block identities of the general equation (N1) ----------
 sec = section("K2_block_identities")
-rng = random.Random(335)
+rng = random.Random("K2_block_identities")
 for k in (3, 4, 5):
     n = 1 << k
     m = n - 1
@@ -794,7 +794,7 @@ def id_lo_tri_hi():
 
 def c5_random():
     q = ti.twist("tridiagonal", 32)
-    rngc = random.Random(5)
+    rngc = random.Random("c5_random")
     for r in range(31):
         for c in range(31):
             if not (r < 15 and c < 15):
