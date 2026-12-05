@@ -82,3 +82,15 @@ serially over independent components, against the rule of `AGENTS.md` that such 
 **Fixed in 9db0bb3a0**: module-level workers `_derivative_component_max` and `_riemann_pair_max` run through
 `ordered_map`, the Christoffel symbols are built once per worker process, and the maxima are reduced after collection;
 `cataldo_qi_compact.py --check` of `qi_compact.json` passes on the unchanged record bytes.
+
+## Owner wording round (2026-12-05)
+
+The owner held the pull request for one wording fix. A non-real s^2 has a square root with Re(s) > 0, so the tracked
+pair grows at every tracked C and Re(s^2) crossing zero is not an instability threshold. The continuation ends at
+C = 3.28125 with Im(s^2) = 6.3e-10 still resolved, and no sample lies between that step and the neutral root at
+C = 3.277023, so the agreements of the Re(s^2) line with the neutral root and with the real root at C = 3.2 corroborate
+the link to the real growing mode without identifying the branch. This supersedes the Advisor's judgment above that the
+link is well supported, and the reading of disposition 3 that the branch is one eigenvalue real below the threshold.
+The note (findings 3 and 7), the evidence README and the pull-request body now state the endpoint resolution of
+Im(s^2), the branch connection and uniqueness as open, and the relaxed match tolerance; the record and the scripts keep
+their bytes.

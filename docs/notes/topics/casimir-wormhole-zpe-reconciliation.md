@@ -396,7 +396,7 @@ Findings, each with its falsifier:
    response class must also handle the throat: the weight of the Sturm-Liouville form of the reduced equation
    grows as y^-2 there while the even branch keeps X(0) != 0, so the naive weighted norm of that branch diverges,
    and a bound needs a variable regular at the throat. The continuation below follows this pair in C.
-   - *One even branch from C = 10 to the real-mode threshold* [E]
+   - *The even C = 10 pair continued to C = 3.28125* [E]
      ([scripts/cataldo_stability_continuation.py](../../../scripts/cataldo_stability_continuation.py), record
      `docs/evidence/cataldo-stability-continuation/continuation.json`). The C = 10 root seeds a secant continuation in
      C. A step is accepted only when Newton converges (Newton distance |W / W'| below 1e-9), the root lies near the
@@ -417,28 +417,46 @@ Findings, each with its falsifier:
 
      The pair does not leave toward the continuum on its own. Past C = 4 Re(s^2) rises linearly as C falls, at
      0.26454 per unit C, and its line crosses zero at C = 3.27702; a direct solve of W(s^2 = 0; C) = 0 with the
-     decaying outer root gives C = 3.2770230 at l_out = 2000 and 4000, in agreement with the threshold 3.277 reported for the
-     real growing mode. Carried to C = 3.2 the line gives s^2 = +0.020376 against the real root +0.020371 solved there. The
+     decaying outer root gives a neutral root at C = 3.2770230 at l_out = 2000 and 4000, where the real growing mode of the
+     closure probes disappears (3.277). Carried to C = 3.2 the line gives s^2 = +0.020376 against the real root +0.020371
+     solved there. The
      finite-part norm of the box mode is -4.0732 at C = 3.3 and -4.0815 at C = 3.28125, beside -4.1064 for that real
-     root, and Im(s^2) times that norm equals the outer flux, so the small imaginary part comes from the slowly
-     decaying tail, not from a change of mode. Im(s^2) falls as a power of |Re(s^2)|: the pairwise log-log slopes
+     root, and Im(s^2) times that norm equals the outer flux, which is consistent with a small imaginary part set by the
+     slowly decaying tail; the norms alone do not identify the mode. Im(s^2) falls as a power of |Re(s^2)|: the pairwise log-log slopes
      fall from 2.62 at C = 3.5 to 2.48 at C = 3.28 and extrapolate to 2.445 (linear in k) and 2.464 (linear in k^2),
      with k^2 = -Re(s^2). The outer tail has a closed form, derived in review by a series expansion and checked
      numerically here: l^2 times the potential tends to C^2/64 - C/8 + 6, since the stiffness enters the
      first-derivative coefficient at order C / l and the Liouville term squares it (5.75807 at C = 3.28125; the
      numeric extrapolation gives 5.75788, and the isotropic law 5.9994 against 6). Hypothesis: the
      threshold law Im(s^2) ~ k^(2 nu + 1) for a tail nu (nu + 1) / l^2, which predicts 2.451 here; the law is cited,
-     not derived here. The tracked branch is therefore one eigenvalue, real below the threshold and a complex pair
-     above it, with growth rate Re(s) falling to zero at the threshold. Whether it is the only unstable even mode on
-     [3.2, 10] is not established: the root counts are local (rectangles scaled to Im(s^2) about the last four
-     steps, each with a displaced control that counts none, and one rectangle at C = 4).
+     not derived here.
+   - What the samples resolve near the endpoint. Every tracked row has Im(s^2) > 0, and a non-real s^2 has a square
+     root with Re(s) > 0, so the pair grows, oscillating, at every tracked C; Re(s^2) crossing zero is not an
+     instability threshold for it. At the last step, C = 105/32, Im(s^2) = 6.272e-10 (6.254e-10 to 6.274e-10 over the
+     gated anchor variants, the lowest under the throat start y0 = 1e-5) and Re(s) = 9.4e-9. The end-count rectangle
+     there spans Im(s^2) from 6.3e-11 to 1.3e-8 and counts one root under both samplings, and its displaced control
+     counts none, so the record places the root off the real axis. That resolution is thin: the Newton distance is
+     0.031 of Im(s^2) on the track row and 0.06 to 0.15 of it on the base, match and half-step anchor variants; the
+     winding circle of the last step reads a largest phase step of 0.92 rad and a smallest normalized |W| of 5.7e-6;
+     the overlap, 0.955, sits just above the relaxed 0.95 gate; and the ungated Dirichlet variant holds a real root
+     4.6e-10 away in Re(s^2). The relaxed match tolerance (relative derivative jump 1e-5, raised from 1e-6 for the
+     C = 3.3 anchor at 1.08e-6) is not needed at the last step, which reads 9.5e-8 on the track row and 2.0e-7 on
+     its anchor.
+   - Branch connection and uniqueness, open. No sample lies between the neutral root, C = 3.277023, and
+     C = 3.28125, where Re(s^2) is still -1.1e-3. The Re(s^2) line meeting the neutral root (1.4e-7 apart), and its
+     extrapolation meeting the real root at C = 3.2 (5e-6 apart), corroborate a connection between the tracked pair
+     and the real growing mode; they do not establish that the pair becomes that mode, since a pair that leaves the
+     tracked sheet beside a real eigenvalue emerging from s^2 = 0 would give the same values. Whether the pair is
+     the only unstable even mode on [3.2, 10] is not established either: the root counts are local (rectangles
+     scaled to Im(s^2) about the last four steps, each with a displaced control that counts none, and one rectangle
+     at C = 4).
    - Gates and their limits. The overlap gate was lowered from 0.99 to 0.95 and the residual gate replaced by the
      Newton distance after rejections: near the cut the normalized residual of accepted rows reaches 4.4e-6 (C = 3.375)
      while at C = 3.3 Im(s^2) agrees to 0.006 percent across the anchor variants, and to 0.11 percent at the last
      step. The assembly gate on the relative derivative jump at the match went from 1e-6 to 1e-5 when the C = 3.3
      anchor read 1.1e-6 (2e-10 at C = 10; 0.10 one hundredth off the root). The record's overlaps on the
      10 -> 6 leg run from 0.955 to 0.994, 29 of 31 below 0.99, because its steps in C grow to 1/4.
-     Near the threshold the overlap deficit per squared step, (1 - overlap) / dC^2, rises from 2 near C = 7 to 66
+     Toward the last step the overlap deficit per squared step, (1 - overlap) / dC^2, rises from 2 near C = 7 to 66
      at C = 3.325 and 1.2e3 at the last step, and from
      C = 4 down the mode peaks at l_out, which the overlap on l <= 150 does not see, so branch identity there rests on
      the predictor, the winding count and the linearity of Re(s^2). The Dirichlet outer condition stops standing in
@@ -486,9 +504,10 @@ Findings, each with its falsifier:
      squares, the eigenvalues in the open upper half plane plus the real eigenvalues with non-positive eigenvectors
      number at most kappa (Pontryagin's theorem, cited from the literature and not opened here, so [I]). Hypothesis:
      kappa = 1 for every C, which allows at most one unstable even mode: one real growing mode below C = 3.277 and one
-     complex pair above it. The continuation of finding 3 shows these are one eigenvalue: the pair approaches s^2 = 0 as C
-     falls toward 3.2770, with a negative finite-part norm continuous with the real root's (a numerical link, not
-     a proof of kappa = 1). Falsifier: two unstable even modes at one C, or a computed
+     complex pair above it. The continuation of finding 3 is consistent with these being one eigenvalue: the Re(s^2) line
+     of the pair meets the neutral root at C = 3.2770, and its negative finite-part norm lies near the real root's.
+     The samples end at C = 3.28125 with Im(s^2) = 6.3e-10 still resolved, so the link is corroboration, not an
+     identification of the branch, and not a proof of kappa = 1. Falsifier: two unstable even modes at one C, or a computed
      kappa above 1. Self-adjointness in the finite-part form, including the throat boundary term, is not proved here.
    - Odd branch at C = 10. On X = y^3 (1 + O(y^2)), rho |X|^2 grows as y^4 and the flux vanishes as y^3, so the form
      is positive definite there and odd eigenvalues are real. Shooting with the odd throat start and the even
