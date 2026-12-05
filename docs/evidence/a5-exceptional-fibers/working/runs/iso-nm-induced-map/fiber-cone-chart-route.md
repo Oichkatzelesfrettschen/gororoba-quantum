@@ -59,11 +59,15 @@ are Q(i) throughout: z_0 and the chart origins are Q(i)-points.
    N_H = Pf(B_H) D_H + X_H^T pfAdj(B_H) X_H in the header pivot frame FH, satisfy
    g_j = Pf(B_H) Pf_10((FH^T C(z) FH)[B u q_j]) by `schur_pfaffian_six_pfAdj`, so g_j lies in I_10(C) by minor
    summation and no division by Pf(B_H) occurs. Its restrictions are h_j on the header slice and H_j on the weight
-   slice (theorem, Objects). The composite F(I_H) <- F(I) -> F(I_W) of step 3 therefore sends [h_j] to [g_j] to [H_j].
+   slice (theorem, Objects and part B). The retained checks bind these definitions to the producers: in
+   `result.json` of the induced-map record (A5-743), `header_binding` finds 0 of 126 header coordinates and 0 frame
+   entries differing from the header producer, and `schur` finds 0 of 17 header and 0 of 126 weight Schur identities
+   failing. The composite F(I_H) <- F(I) -> F(I_W) of step 3 therefore sends [h_j] to [g_j] to [H_j].
 5. **The matrix.** A5-731 expands [H_j] = sum_k Lm[k, j] [PF_(sel k)]; A5-733 makes the selected classes
    independent, so Lm is the matrix of the map and is unique. No Gröbner basis is recomputed and the map is not
    inferred from equal Hilbert functions.
-6. **The sign.** Step 4 fixes the sign: the composite sends [h_j] to +[H_j]. The degree-sign automorphism of F(I_W)
+6. **The sign.** Conditional on the restriction identity g_j(z_W(s)) = H_j(s) for the certificate's H_j (listed
+   below as not run), step 4 fixes the sign: the composite sends [h_j] to +[H_j]. The degree-sign automorphism of F(I_W)
    (the identity on the graded relations and on Proj, -1 in degree one) sends it to -[H_j], and the two differ by
    2 [H_j], which is nonzero because [H_j] is a nonzero combination of the independent selected classes. Column 1 is
    a witness: its only nonzero coefficient is i/524288 (`../iso-lift-column-certificate/column-1.txt`), so the two
