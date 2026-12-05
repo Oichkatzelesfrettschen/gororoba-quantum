@@ -1793,6 +1793,34 @@
    "value": 16239,
    "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
    "index": 19
+  },
+  {
+   "path": "docs/evidence/a5-twist-form-reductions/review-checks/review_checks.py",
+   "name": "Random",
+   "value": 30465,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
+   "index": 20
+  },
+  {
+   "path": "docs/evidence/a5-twist-form-reductions/review-checks/review_checks.py",
+   "name": "Random",
+   "value": 26549,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
+   "index": 21
+  },
+  {
+   "path": "docs/evidence/a5-twist-form-reductions/review-checks/review_checks.py",
+   "name": "Random",
+   "value": 56175,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
+   "index": 22
+  },
+  {
+   "path": "docs/evidence/a5-twist-form-reductions/review-checks/review_checks.py",
+   "name": "Random",
+   "value": 20016,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
+   "index": 23
   }
  ],
  "runtime": [

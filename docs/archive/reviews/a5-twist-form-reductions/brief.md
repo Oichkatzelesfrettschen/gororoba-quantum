@@ -1,0 +1,22 @@
+# Brief: paper proofs for twisted invariant forms (gororoba-quantum draft PR 1171, head 8f58be31e)
+
+Read first: the workspace AGENTS.md, then the sections "Reviews and merges detail" and "Comments, commits and pull-request detail" of the workspace reference, then AGENTS.md of this repository. Work read-only: change no file except your report; never commit, push, stash, submit to a provider or start a cloud resource; spawn no subagents. You may run git and read files. Run no computation on the review host: check arithmetic by hand, and propose any computation as a finding with its command instead of running it.
+
+Material: this worktree, branch a5-twist-form-reductions; read the change through `git diff origin/main...HEAD`. Files: docs/evidence/a5-twist-form-reductions/{proofs.md, predictions.md, predictions-cross-block.md, review-checks/review_checks.py, review-checks/result.json} and ledger rows A5-752 and A5-753 of docs/evidence/a5-exceptional-fibers/ledger.tsv. Background claims: A5-735, A5-736, A5-745 in the same ledger.
+
+## Claims under review (each is a claim, not a fact; justify or falsify it)
+
+1. For every real linear map Q of the pure units of A_k at k >= 3, singular and nonsymmetric Q included, every invariant bilinear form of the twisted left multiplications L_u = [[0, -u^T],[u, Q A_u]] is symmetric (G(Q) = F(Q)). Status: proved on paper. Support: proofs.md part 1 (block equations, reduced equation P A_x = x p^T - (p.x) I with P = A_(Q^T p) Q, column formula (*), P = A_p, p = 0 at k >= 3; second route through E_u and the doubling witness with cases m < h, m > h, m = h). Falsifier: a real Q at some k >= 3 with a nonzero skew invariant form; or a step of the column formula, the witness cases or the second route that fails for a singular or nonsymmetric Q, or that silently uses symmetry, definiteness or real arithmetic beyond where proofs.md says it does.
+2. At k = 2 the twists with a skew invariant form are exactly the quaternion reciprocal family mu b b^T + (1/mu)(I - b b^T). Status: proved on paper. Support: proofs.md part 1, k = 2. Falsifier: a k = 2 twist with a skew form outside the family, or a family member without one.
+3. Over C, characteristic zero, at k >= 3 an invariant Hermitian form exists exactly at real scalar Q; the k = 2 complex case is unclassified. Status: proved on paper (k >= 3), open (k = 2). Support: proofs.md part 2. Falsifier: a non-scalar Q at k >= 3 with an invariant Hermitian form, or a step that needs an unstated hypothesis.
+4. On the coordinate slices lo = span(e_0..e_15), hi = span(e_16..e_31) and the coset partition by the bit of value 8, a scalar compressed block masks a twist: the definite half twist has J = 6272/625 at level 5 and J = 0 on both halves; Q = I + (E_(2,10) + E_(10,2))/5 has J > 0 and J = 0 on both cosets. These results cover the named slices, not the atlas frames, and non-scalar compressed blocks do not identify Q. Status: proved on paper with exact computed values. Support: proofs.md part 3, result.json (keys K6_slices), invariants as defined in A5-736 with the anchored /14 normalization on slices holding e_0 and /16 otherwise. Falsifier: a recorded value that disagrees with the paper derivation, a wrong normalization, or a scope statement that claims more than the named slices.
+5. The predictions were recorded before the runs, and the checks support the paper proofs at k = 2 to 5 only (exact ranks over Q at k <= 4, ranks modulo 2^61 - 1 at k = 5 as upper bounds on nullity). Status: process claim. Support: git log of the branch (predictions-cross-block.md committed before the checker), proofs.md checks table. Falsifier: a commit order or a table entry that contradicts it, or a check whose verdict the code does not actually test.
+
+## Questions to answer
+
+- Is each proof step complete, and where does it rely on characteristic not 2, on real arithmetic, or on A5-745?
+- Does the ledger wording of A5-752 and A5-753 claim more than proofs.md proves?
+- Conjecture where nothing is posited: the k = 2 complex classification; whether the slice-masking mechanism extends to other partitions; each with its falsifier and cheapest test.
+- Defects in code, claims and records, with file:line.
+
+Report ranked by consequence, every claim tied to a file:line, a command with its output, or a theorem name, each marked proved, computed, measured or hypothesis. Print it as your answer, under 150 lines.
