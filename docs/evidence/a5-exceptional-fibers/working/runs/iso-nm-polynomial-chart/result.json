@@ -1,0 +1,232 @@
+{
+  "closure": {
+    "generators": 4,
+    "iso_nonzero": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "k5_w8_generators": 3,
+    "k5_w8_nonzero": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "k7_boost_nonzero": 3,
+    "k7_scaling_nonzero": 4
+  },
+  "failed_predictions": [],
+  "frame_binding": {
+    "block_size": 6,
+    "c_alternating_failures": 0,
+    "frame_constant_invertible": true,
+    "group_identity_at_origin": true,
+    "header_quadruples": 17,
+    "list_length_failures": 0,
+    "pf_BH_0": "-2+(0)*i",
+    "pivot_unit": true,
+    "schur_in_maximal_ideal": true
+  },
+  "inputs": {
+    "basepoints_sha256": "e1dbb86e3fc914facd09d9324778413859d7e7874cda5cca540e6a8258baca3d",
+    "census_sha256": "de8de7adb1de971c5b3abb4bad5edb94093bac4e28691e7e6f67cf63ade8ee3b",
+    "derivations_sha256": "154a686ccf2f55f101f83cb98d3e5ee2a751c4ecb3c352eeeaac119099925280",
+    "header_producer_sha256": "7d02631cb5ac5538a6841b6097184983bc6a04ad742d61032e157b65ac67eb07",
+    "induced_map_record_sha256": "03635c4f42851385e6412c26b1ff66a012f8514062c1623d3b9a492809266c96",
+    "modules": {
+      "docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/check_column.py": "3d343b251cd0adb492093dd23d42ff484f4ea1389db7658eb9e96a3d632c7bb2",
+      "docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-induced-map/iso_nm_induced_map.py": "de331260575d5d9a68185f6a3a19e830e51be8dc0a19c7043a08583c08fcfb34",
+      "docs/evidence/a5-kernel-attachments/composed_limit_sections.py": "c12c919f4576b5c39dc88b318fca2d33153d429bc85ac1b0f815b2311a32716d",
+      "docs/evidence/a5-kernel-attachments/holomorphic_gauss_fibers.py": "ade16627774974b2f3b3ea7565af4e18249bbbd9f95481ac91e735498e061044",
+      "docs/evidence/a5-kernel-attachments/holomorphic_kernel_lemma.py": "158288ec239ecbe4e63ad6eaf4bef472894ac539ee0fe15dc56d29d467c8e7dd",
+      "docs/evidence/a5-kernel-attachments/nakayama_rees_fibers.py": "4cb005dc80b6b3f819d6e1a8d8c5fddafa1da27bfef5cada67b11edc3da01f1a",
+      "docs/evidence/a5-kernel-attachments/nullity16_basepoints.py": "7d02631cb5ac5538a6841b6097184983bc6a04ad742d61032e157b65ac67eb07",
+      "docs/evidence/a5-kernel-attachments/weight_slice_fiber_relations.py": "7806c8bcd0a04590f55ef5ca185c9c6a0f1637e279e813ba418666265dfd892e",
+      "docs/evidence/a5-rank-strata-equations/rederive_strata_equations.py": "17994a1fa3c76fe8a1922d47963a5df7fbee6f2866fd53eff42df4b54c0cb57b",
+      "docs/evidence/a5-strata-regularity/strata_regularity.py": "fc765d6579744cc3c3297e40d7425b356e9b2ccec57459c7478388cc9687d651",
+      "docs/evidence/a5-strata-regularity/verify_regularity_independent.py": "154a686ccf2f55f101f83cb98d3e5ee2a751c4ecb3c352eeeaac119099925280",
+      "gororoba_quantum/cd_core.py": "3ca79d18217bf5803725a9726787cf73e170fdd0727f10156d82018cd605e4f0"
+    },
+    "producer_sha256": "0e5f50c334a0ea631bb672b68c987616cd8d3b0328820693c2db75a99b90625c",
+    "retained_script_sha256": "a6a586164e71e000fe8a3d17418b1f48960147c9e1c533550a7d59e0c4df395f",
+    "strata_equations_sha256": "17994a1fa3c76fe8a1922d47963a5df7fbee6f2866fd53eff42df4b54c0cb57b",
+    "strata_sha256": "fc765d6579744cc3c3297e40d7425b356e9b2ccec57459c7478388cc9687d651",
+    "weight_slice_producer_sha256": "7806c8bcd0a04590f55ef5ca185c9c6a0f1637e279e813ba418666265dfd892e"
+  },
+  "jacobians": {
+    "basepoint_differ": 0,
+    "det_header": "-2",
+    "det_weight": "-4096",
+    "fixed_coordinates": [
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "k4_det_header": "0",
+    "k4_det_weight": "0",
+    "minor_original": "-2*I",
+    "minor_split": "-2",
+    "tangent_rank": 6
+  },
+  "k1_torus_generator": {
+    "first_order_failures": 0,
+    "nilpotency_order": 0,
+    "skew": true
+  },
+  "k3_boost": {
+    "first_order_failures": 14,
+    "nilpotency_order": 0,
+    "skew": true
+  },
+  "k6_shifted_basepoint_series": {
+    "closure_pullback_nonzero": 2,
+    "constant_residual_nonzero": 1,
+    "psi_linear_det": "2048",
+    "psi_linear_det_nonzero": true,
+    "psi_terms": 903,
+    "residual_nonzero": 6,
+    "truncation": 3,
+    "u_linear_nonzero": 6,
+    "u_terms": 802
+  },
+  "motions": [
+    [
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    [
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        -1
+      ]
+    ],
+    [
+      [
+        1,
+        1
+      ],
+      [
+        12,
+        1
+      ]
+    ],
+    [
+      [
+        2,
+        1
+      ],
+      [
+        7,
+        1
+      ]
+    ],
+    [
+      [
+        3,
+        1
+      ],
+      [
+        6,
+        1
+      ]
+    ],
+    [
+      [
+        4,
+        1
+      ],
+      [
+        9,
+        1
+      ]
+    ]
+  ],
+  "nilpotency": [
+    {
+      "first_order_failures": 0,
+      "group_failures": 0,
+      "inverse_holds": true,
+      "k2_inverse_congruence_failures": 8,
+      "nilpotency_order": 2,
+      "orthogonal": true,
+      "skew": true
+    },
+    {
+      "first_order_failures": 0,
+      "group_failures": 0,
+      "inverse_holds": true,
+      "k2_inverse_congruence_failures": 8,
+      "nilpotency_order": 2,
+      "orthogonal": true,
+      "skew": true
+    },
+    {
+      "first_order_failures": 0,
+      "group_failures": 0,
+      "inverse_holds": true,
+      "k2_inverse_congruence_failures": 12,
+      "nilpotency_order": 3,
+      "orthogonal": true,
+      "skew": true
+    },
+    {
+      "first_order_failures": 0,
+      "group_failures": 0,
+      "inverse_holds": true,
+      "k2_inverse_congruence_failures": 12,
+      "nilpotency_order": 3,
+      "orthogonal": true,
+      "skew": true
+    },
+    {
+      "first_order_failures": 0,
+      "group_failures": 0,
+      "inverse_holds": true,
+      "k2_inverse_congruence_failures": 12,
+      "nilpotency_order": 3,
+      "orthogonal": true,
+      "skew": true
+    },
+    {
+      "first_order_failures": 0,
+      "group_failures": 0,
+      "inverse_holds": true,
+      "k2_inverse_congruence_failures": 12,
+      "nilpotency_order": 3,
+      "orthogonal": true,
+      "skew": true
+    }
+  ],
+  "predictions_held": true,
+  "schema": "a5-iso-nm-polynomial-chart-v1",
+  "series": {
+    "closure_pullback_nonzero": 0,
+    "constant_residual_nonzero": 0,
+    "psi_linear_det": "2048",
+    "psi_linear_det_nonzero": true,
+    "psi_terms": 716,
+    "residual_nonzero": 0,
+    "truncation": 3,
+    "u_linear_nonzero": 6,
+    "u_terms": 802
+  }
+}

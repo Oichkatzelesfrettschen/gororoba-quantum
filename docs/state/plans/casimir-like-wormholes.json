@@ -13,7 +13,7 @@
   "state": "active",
   "scope": "General-omega identities, tidal and transit bounds, the evidence ladder (Lamoreaux, Schine, White 2021, Mallett, arXiv:2506.05534), radial stability of even modes under declared closures, the Lean successor module in gororoba-math, and adjudication of the private ChatGPT wormhole and Casimir claims; no provider jobs.",
   "owner": "casimir-like-wormholes research",
-  "next_action": "Land the gororoba-math successor module CataldoWormholeMass.lean with claims-ledger rows, then cite its digest from the reconciliation note.",
+  "next_action": "Open: a model-independent stability statement (Pontryagin kappa = 1 is a hypothesis) and the Rust module from the Lean statements; the stiffness pair and the compact QI window are recorded.",
   "reconciliation": {
     "status": "verified",
     "note": "Audited against main c6ad55197 and the merged PRs 1146 to 1148 and gororoba-math 172; the omega = 3 reproduction keeps its bytes and the extensions live in two new scripts."
@@ -553,6 +553,102 @@
       "state": "todo",
       "depends_on": [
         "lean-successor"
+      ]
+    },
+    {
+      "id": "stiffness-continuation",
+      "state": "done",
+      "action": "Track the even C = 10 pair of the stiffness law to C = 6 and 4 as one branch, follow it toward the real-mode threshold, check the odd branch at C = 10, and state what the throat-regular estimate excludes.",
+      "acceptance": "--out writes after validate() passes: every accepted step converged and isolated, anchor variants agree, root counts and displaced controls hold, the isotropic tail calibrates to 6, the Re(s^2) line meets the real root at C = 3.2 to 1e-3, the odd branch shows no root.",
+      "receipts": [
+        {
+          "result": "Record validated (9948 s): one branch 10 -> 6 -> 4 -> 3.28125, 73 accepted steps; Re(s^2) crosses zero at C = 3.27702 and predicts +0.020376 at C = 3.2 against the real root +0.020371; odd C = 10 search finds no root; 8 tests pass.",
+          "observed_at": "2026-12-04T23:43:05+00:00",
+          "revision": "d727826f9853d32be266c9162e05ffc3bd4b98f3",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_stability_continuation.py",
+              "sha256": "3e66e443c7843efb972b08c346c0c0777856c6fb756fd5c36e1e6b546a499fc1"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_stability_continuation.py",
+              "sha256": "3e028e049d9a0607a150629e8a6b1929d3b919c67b533faf7e3930ace01a3b56"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/continuation.json",
+              "sha256": "477348d5c27e70d3597c5445e90ad168ad6d6891578f47d02b22cac4dac21ccf"
+            }
+          ],
+          "scope_sha256": "03e1a9674d428e3e94d529662322d38f95e231dbda3bdeffae7b6f771af2ae25"
+        },
+        {
+          "result": "Record revalidated after the review round: the start row and 72 accepted steps from C = 10 to 3.28125; direct threshold root C = 3.2770230 at l_out 2000 and 4000 against 3.27702 from the Re(s^2) line; exact tail C^2/64 - C/8 + 6 against the numeric 5.75788; 10 tests pass, validate() rejects six record mutants.",
+          "observed_at": "2026-12-05T03:29:22+00:00",
+          "revision": "85147515209be034c2290d5becb8c996845f42b0",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_stability_continuation.py",
+              "sha256": "f5acacb9305872f0d1d8dfc84f64cc2c6c5416526a579538f455ba9b7a6a7e7a"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_stability_continuation.py",
+              "sha256": "c7930c6ca2bb5eee97550a6fea94538f931c92b84d26983c6eb410e3816ac8ba"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/continuation.json",
+              "sha256": "6ec9c55dcc642ec6303cae81c17719ea1b298acf3f3e40eb7c2785e998e6cfb6"
+            }
+          ],
+          "scope_sha256": "03e1a9674d428e3e94d529662322d38f95e231dbda3bdeffae7b6f771af2ae25"
+        },
+        {
+          "result": "validate() with the Im(s^2) resolution and end-count sampling gates passes on the record; fast tier 3 passed in 7 s; the --check recompute follows.",
+          "observed_at": "2026-12-05T03:33:53+00:00",
+          "revision": "e0e36db544ff6d4162cf0a8c82931554f819a9fb",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_stability_continuation.py",
+              "sha256": "4e585f1f7967f1db275e6c65570f44231a6d82d9ce62e5ca4e1b4dadcf075fce"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_stability_continuation.py",
+              "sha256": "c7930c6ca2bb5eee97550a6fea94538f931c92b84d26983c6eb410e3816ac8ba"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/continuation.json",
+              "sha256": "6ec9c55dcc642ec6303cae81c17719ea1b298acf3f3e40eb7c2785e998e6cfb6"
+            }
+          ],
+          "scope_sha256": "03e1a9674d428e3e94d529662322d38f95e231dbda3bdeffae7b6f771af2ae25"
+        }
+      ]
+    },
+    {
+      "id": "qi-compact-window",
+      "state": "done",
+      "action": "Replace the Lorentzian average with a compactly supported window matched in flat bound, add the first-order curvature term with its applicability and remainder audit, and gate the static solver on the exact zero mode.",
+      "acceptance": "--check passes; the Gaussian coefficients of Kontou and Olum eq. (130) reproduce; the zero-mode slope matches -0.45265263075 to 1e-10 and the no-lapse mutant fails.",
+      "receipts": [
+        {
+          "result": "Bump mean 19.61 ppm below the throat density, Ricci term +3.60 ppm (first-order estimate, remainder budget not closed), zero-mode slope to 5e-14.",
+          "observed_at": "2026-12-04T23:43:05+00:00",
+          "revision": "d727826f9853d32be266c9162e05ffc3bd4b98f3",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_qi_compact.py",
+              "sha256": "6e0834a9bb6b17632530df963f24d6fe125d2549a10e34c73730e05c2cd1c471"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_qi_compact.py",
+              "sha256": "e3ce9eb4ebc1293fcfbd2b378a7a439d134588acbbc13eee4b6ed6026ed5dfda"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/qi_compact.json",
+              "sha256": "005b98090ac9e4c9e6bebdee6544d8596be77281b06de238725a1046d34e6758"
+            }
+          ],
+          "scope_sha256": "12658e2f5c6ad85fe8bc5d8edb773a5b662655859e5100955b17a09295eb75f5"
+        }
       ]
     }
   ]
