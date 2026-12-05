@@ -74,3 +74,11 @@ provenance of the closed-form tail, a corrected pull-request body, and hosted ch
 Each is done in e0e36db54 and the body of the pull request. It judged the link of the pair to the real growing mode
 well supported (the direct root and the line crossing agree to 1.4e-7), with the threshold law and kappa = 1 left
 as hypotheses. The byte-equality `--check` of the record at 9a770b27b: PASS on the workstation (scripts and record bytes equal to that head).
+
+## Hosted review
+
+`@Codex review` on e755dc0a9 raised one finding: `derivative_scale_estimate()` and `riemann_scale()` looped
+serially over independent components, against the rule of `AGENTS.md` that such loops run through `parallel.py`.
+**Fixed in 9db0bb3a0**: module-level workers `_derivative_component_max` and `_riemann_pair_max` run through
+`ordered_map`, the Christoffel symbols are built once per worker process, and the maxima are reduced after collection;
+`cataldo_qi_compact.py --check` of `qi_compact.json` passes on the unchanged record bytes.
