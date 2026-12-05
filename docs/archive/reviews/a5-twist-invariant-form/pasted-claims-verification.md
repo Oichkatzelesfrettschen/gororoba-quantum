@@ -6,7 +6,8 @@ derivations that link the A_5 left multiplications to operator models of physics
 claim appears here once, paraphrased, with its verdict.
 
 Verdicts: **holds** (checked against the cited source or by proof), **partly** (the stated part holds, the rest is
-corrected), **wrong**, **hypothesis** (no check decides it yet), **cannot check** (the source is not held).
+corrected), **wrong**, **hypothesis** (no check decides it yet), **cannot check** (the source is not held), **not checked**
+(the source exists but was not read; the row names what was tried).
 Evidence classes: *read* (a page of the cited work), *file* (a line of a repository file), *proof* (a derivation
 written here or cited), *exact* (a retained exact computation).
 
