@@ -13,9 +13,9 @@ Reviewers chosen by the owner: the `codex` command-line agent alone (model: gpt-
 | 6 | the falsifiers of A5-752 and A5-753 cover one direction of an "exactly" claim | proved | confirmed | both rows name the converse falsifier |
 
 Advisor, at e4190b844: confirmed findings 1, 2, 4, 5 and 6 and the refutation of 3, re-deriving both mixed blocks.
-It added three items, each resolved: the checker's two random draws take seeds from a retained QRNG draw
+It added three items, each resolved: the checker's integer-seeded draws take seeds from a retained QRNG draw
 (docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json, indices 20 and 21, registered in
-docs/evidence/qrng_seeds/allocations.json) in place of string seeds that the seed scan cannot key; the real-twist
+docs/evidence/qrng_seeds/allocations.json); the real-twist
 splitting H(Q) = F(Q) + i S(Q) is stated in Part 2, so the level-2 zero is derived rather than observed; and this
 record is linked from proofs.md.
 
@@ -27,3 +27,8 @@ Open, not run (Codex hypotheses):
 - the slice masking extends exactly to coordinate blocks that are unions of cosets of <1, 2> under XOR; falsifier, a
   preserved block outside them or a coset-union block with scalar compressed Q and nonzero J; cheapest test, the 127
   anchored bipartitions of the eight cosets at level 5.
+
+Hosted Codex round, at 978992f26: two threads, both fixed. The random twists of K4 and K5 still used name-keyed
+string seeds; every random input is now drawn first from QRNG indices 22 and 23 of the same draw. The independent
+rank cases of K4 and K5 now map through `parallel.py`; the rerun reproduces the previous result.json in every field
+but the run time.

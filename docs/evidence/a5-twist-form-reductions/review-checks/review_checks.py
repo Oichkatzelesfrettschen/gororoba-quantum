@@ -25,10 +25,39 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import cd_core  # noqa: E402
 import a5_twist_invariants as ti  # noqa: E402
 import a5_twist_moments as tm  # noqa: E402
+from parallel import ordered_map  # noqa: E402
 
 PRIME = (1 << 61) - 1
 OUT: dict = {}
 FAIL: list = []
+
+
+# Every random twist is drawn before any rank case maps, from QRNG seeds:
+# docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json, indices 22 (real) and 23 (complex).
+def _draw_real_twists():
+    rng = random.Random(56175)
+    out = {}
+    for n in (4, 8, 16, 32):
+        m = n - 1
+        for name in ("random_a", "random_b", "random_singular"):
+            out[(name, n)] = [[Fr(rng.randint(-9, 9), rng.randint(1, 7)) for _ in range(m)] for _ in range(m)]
+    return out
+
+
+def _draw_complex_twists():
+    rng = random.Random(20016)
+    out = {}
+    for n in (4, 8, 16, 32):
+        m = n - 1
+        for name in ("rand_c", "rand_r", "rand_herm"):
+            re = [[Fr(rng.randint(-6, 6), rng.randint(1, 5)) for _ in range(m)] for _ in range(m)]
+            im = [[Fr(rng.randint(-6, 6), rng.randint(1, 5)) for _ in range(m)] for _ in range(m)]
+            out[(name, n)] = (re, im)
+    return out
+
+
+RANDOM_REAL = _draw_real_twists()
+RANDOM_COMPLEX = _draw_complex_twists()
 
 
 def need(cond: bool, msg: str) -> None:
@@ -191,8 +220,7 @@ def twist(name, n):
         q[1][2], q[2][1] = Fr(-1), Fr(1)
         return q
     if name.startswith("random"):
-        rng = random.Random(f"{name}:{n}")
-        q = [[Fr(rng.randint(-9, 9), rng.randint(1, 7)) for _ in range(m)] for _ in range(m)]
+        q = [row[:] for row in RANDOM_REAL[(name, n)]]
         if name == "random_singular":
             for r in range(m):
                 q[r][m - 1] = Fr(0)
@@ -510,6 +538,15 @@ def dims_FG(n, q, mode):
     return nullity(ops, sym_param(n), n2, mode), nullity(ops, full, n2, mode)
 
 
+def k4_case(item):
+    k, name = item
+    n = 1 << k
+    q = twist(name, n)
+    dF, dG = dims_FG(n, q, "q" if k <= 4 else "p")
+    scalar = all(q[r][c] == (q[0][0] if r == c else 0) for r in range(n - 1) for c in range(n - 1))
+    return dim_S(n, q), dF, dG, scalar
+
+
 if __name__ == "__main__":
     SETS = {
         2: ["scalar:1", "scalar:-1", "scalar:0", "scalar:1/2", "scalar:2", "recip:2", "recip:-3", "recip_axis:5/7",
@@ -519,17 +556,14 @@ if __name__ == "__main__":
     }
     SETS[4] = SETS[3]
     SETS[5] = SETS[3] + ["q1", "q2", "q3", "q4", "qind"]
+    cases4 = [(k, name) for k in (2, 3, 4, 5) for name in SETS[k]]
+    found4 = dict(zip(cases4, ordered_map(k4_case, cases4, min_items=1)))
     for k in (2, 3, 4, 5):
         n = 1 << k
         res = {}
         for name in SETS[k]:
-            q = twist(name, n)
-            dS = dim_S(n, q)
-            if k <= 4:
-                (dF, dG), how = dims_FG(n, q, "q"), "exact"
-            else:
-                (dF, dG), how = dims_FG(n, q, "p"), "mod p upper bound"
-            scalar = all(q[r][c] == (q[0][0] if r == c else 0) for r in range(n - 1) for c in range(n - 1))
+            dS, dF, dG, scalar = found4[(k, name)]
+            how = "exact" if k <= 4 else "mod p upper bound"
             if k == 2:
                 expS = 3 if name in ("scalar:1", "scalar:-1") else 1 if name.startswith("recip") else 0
             else:
@@ -643,9 +677,7 @@ def ctwist(name, n):
         r = {"e1": [Fr(1)] + [Fr(0)] * (m - 1), "122": [Fr(1), Fr(2), Fr(2)] + [Fr(0)] * (m - 3)}[name[4:]]
         return (Z, scal(Avec(n, r), -1))
     if name.startswith("rand"):
-        rng_ = random.Random(f"{name}:{n}")
-        re = [[Fr(rng_.randint(-6, 6), rng_.randint(1, 5)) for _ in range(m)] for _ in range(m)]
-        im = [[Fr(rng_.randint(-6, 6), rng_.randint(1, 5)) for _ in range(m)] for _ in range(m)]
+        re, im = ([row[:] for row in part] for part in RANDOM_COMPLEX[(name, n)])
         if name == "rand_herm":
             re = [[(re[r][c] + re[c][r]) / 2 for c in range(m)] for r in range(m)]
             im = [[(im[r][c] - im[c][r]) / 2 for c in range(m)] for r in range(m)]
@@ -667,6 +699,12 @@ def ctwist(name, n):
     raise SystemExit(name)
 
 
+def k5_case(item):
+    k, name, transpose = item
+    n = 1 << k
+    return dim_H(n, ctwist(name, n), "q" if k <= 4 else "p", transpose=transpose)
+
+
 if __name__ == "__main__":
     HSETS = {
         2: ["real:scalar:2", "real:scalar:1", "iI", "(1+i)I", "-iA:e1", "-iA:122", "real:recip:2",
@@ -678,17 +716,18 @@ if __name__ == "__main__":
     HSETS[5] = HSETS[3]
     HEXP2 = {"real:scalar:2": 1, "real:scalar:1": 4, "iI": 0, "(1+i)I": 0, "-iA:e1": 1, "-iA:122": 1,
              "real:recip:2": 1, "real:three_value": 0, "fam:a": 1, "fam:b": 1, "fam:c": 1, "rand_c": 0, "rand_r": 0}
+    cases5 = [(k, name, False) for k in (2, 3, 4, 5) for name in HSETS[k]] + [(k, "iI", True) for k in (2, 3, 4, 5)]
+    found5 = dict(zip(cases5, ordered_map(k5_case, cases5, min_items=1)))
     for k in (2, 3, 4, 5):
         n = 1 << k
         res = {}
         for name in HSETS[k]:
-            Qc = ctwist(name, n)
-            dH = dim_H(n, Qc, "q" if k <= 4 else "p")
+            dH = found5[(k, name, False)]
             exp = HEXP2[name] if k == 2 else (1 if name in ("real:scalar:2", "real:scalar:1") else 0)
             res[name] = dH
             need(dH == exp, f"K5 k={k} {name}: H={dH} expected {exp}")
         # H5 control: transpose in place of the adjoint at i I
-        ctl = dim_H(n, ctwist("iI", n), "q" if k <= 4 else "p", transpose=True)
+        ctl = found5[(k, "iI", True)]
         res["control_transpose_at_iI"] = ctl
         need(ctl == 1, f"K5 control k={k}: {ctl}")
         sec[f"k{k}"] = res

@@ -137,9 +137,9 @@ A_s denotes the complex-linear extension A_s = A_Re(s) + i A_Im(s).
 The local review of these proofs and its resolutions are recorded in
 [the reconciliation](../../archive/reviews/a5-twist-form-reductions/reconciliation.md).
 
-Run 2026-12-05 (UTC) on the compute workstation, python-flint 0.9.0 and SymPy 1.14.0, 1205 s;
+Run 2026-12-05 (UTC) on the compute workstation, python-flint 0.9.0 and SymPy 1.14.0, eight pool workers, 306 s;
 [review_checks.py](review-checks/review_checks.py) against the scripts of this branch at 3fb646637, output
-[result.json](review-checks/result.json) (sha256: review_checks.py `c7d7465951c1b54409631035303446dd693e51bcdbb380087e4bae4d903d0011`, result.json `a68d3da47d0a39552b1a83008126540ff90dfb7c0172100981300ed48f170960`), with zero failures. The two random draws take their seeds from docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json, indices 20 and 21; earlier runs with other seeds reached the same verdicts, and only the sample values of the random off-block twist differ (J > 0 at every slice in each). Signs come from an
+[result.json](review-checks/result.json) (sha256: review_checks.py `31ca222772f339b5533ea6e1b98adb241ccf233f964bf90ed0ca6929055c64b8`, result.json `0ad0fcf88853f20eb37b6693e85b5c2283b20a0f9beb240635ef7e21605da05c`), with zero failures. Every random input is drawn before the rank cases map through `parallel.py`, from seeds docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json indices 20 to 23; earlier runs with other seeds reached the same verdicts, and only the sample values of the random off-block twist differ (J > 0 at every slice in each). Signs come from an
 independent doubling recursion that agrees with `cd_core.cd_sign` entry by entry at k = 1 to 5. Ranks are exact
 over Q at k <= 4; at k = 5 the form spaces are nullities modulo 2^61 - 1, upper bounds that prove the zeros and,
 with the exhibited form I, the ones.
