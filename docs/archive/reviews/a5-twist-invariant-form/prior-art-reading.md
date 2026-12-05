@@ -1,6 +1,6 @@
 # Reading of the two works named in the review of pull request 1156 against A5-745
 
-Read 2026-12-04 from the filed copies (gororoba-documents-private, `mathematics/nonassociative-algebra/`). Evidence
+Read 2026-12-04 in copies of the two works: Comm. Algebra 24(3) (1996) 1091-1116, and Mutations of Alternative Algebras, Mathematics and Its Applications 278, Kluwer 1994. Evidence
 class: documented (the cited pages), with the absence statements resting on a text search of the two copies. The
 copy of the 1996 article carries a poor text layer; its introduction and theorem statements were read on the page.
 
