@@ -417,25 +417,29 @@ Findings, each with its falsifier:
 
      The pair does not leave toward the continuum on its own. Past C = 4 Re(s^2) rises linearly as C falls, at
      0.26454 per unit C, and its line crosses zero at C = 3.27702; a direct solve of W(s^2 = 0; C) = 0 with the
-     decaying outer root gives C = 3.2770230 at l_out = 2000 and 4000, the threshold reported for the real growing
-     mode. Carried to C = 3.2 the line gives s^2 = +0.020376 against the real root +0.020371 solved there. The
+     decaying outer root gives C = 3.2770230 at l_out = 2000 and 4000, in agreement with the threshold 3.277 reported for the
+     real growing mode. Carried to C = 3.2 the line gives s^2 = +0.020376 against the real root +0.020371 solved there. The
      finite-part norm of the box mode is -4.0732 at C = 3.3 and -4.0815 at C = 3.28125, beside -4.1064 for that real
      root, and Im(s^2) times that norm equals the outer flux, so the small imaginary part comes from the slowly
      decaying tail, not from a change of mode. Im(s^2) falls as a power of |Re(s^2)|: the pairwise log-log slopes
      fall from 2.62 at C = 3.5 to 2.48 at C = 3.28 and extrapolate to 2.445 (linear in k) and 2.464 (linear in k^2),
-     with k^2 = -Re(s^2). The outer tail is exact: l^2 times the potential tends to C^2/64 - C/8 + 6, since the
-     stiffness enters the first-derivative coefficient at order C / l and the Liouville term squares it (5.75807 at
-     C = 3.28125; the numeric extrapolation gives 5.75788, and the isotropic law 5.9994 against 6). Hypothesis: the
+     with k^2 = -Re(s^2). The outer tail has a closed form, derived in review by a series expansion and checked
+     numerically here: l^2 times the potential tends to C^2/64 - C/8 + 6, since the stiffness enters the
+     first-derivative coefficient at order C / l and the Liouville term squares it (5.75807 at C = 3.28125; the
+     numeric extrapolation gives 5.75788, and the isotropic law 5.9994 against 6). Hypothesis: the
      threshold law Im(s^2) ~ k^(2 nu + 1) for a tail nu (nu + 1) / l^2, which predicts 2.451 here; the law is cited,
      not derived here. The tracked branch is therefore one eigenvalue, real below the threshold and a complex pair
      above it, with growth rate Re(s) falling to zero at the threshold. Whether it is the only unstable even mode on
      [3.2, 10] is not established: the root counts are local (rectangles scaled to Im(s^2) about the last four
      steps, each with a displaced control that counts none, and one rectangle at C = 4).
    - Gates and their limits. The overlap gate was lowered from 0.99 to 0.95 and the residual gate replaced by the
-     Newton distance after rejections: near the cut the normalized residual of a converged root wanders between 1e-8
-     and 4e-6 with the guess and the step while the root holds to 3e-11 in Im(s^2). The record's overlaps on the
+     Newton distance after rejections: near the cut the normalized residual of accepted rows reaches 4.4e-6 (C = 3.375)
+     while at C = 3.3 Im(s^2) agrees to 0.006 percent across the anchor variants, and to 0.11 percent at the last
+     step. The assembly gate on the relative derivative jump at the match went from 1e-6 to 1e-5 when the C = 3.3
+     anchor read 1.1e-6 (2e-10 at C = 10; 0.10 one hundredth off the root). The record's overlaps on the
      10 -> 6 leg run from 0.955 to 0.994, 29 of 31 below 0.99, because its steps in C grow to 1/4.
-     Near the threshold the overlap deficit per squared step is about a hundred times larger than at C = 7, and from
+     Near the threshold the overlap deficit per squared step, (1 - overlap) / dC^2, rises from 2 near C = 7 to 66
+     at C = 3.325 and 1.2e3 at the last step, and from
      C = 4 down the mode peaks at l_out, which the overlap on l <= 150 does not see, so branch identity there rests on
      the predictor, the winding count and the linearity of Re(s^2). The Dirichlet outer condition stops standing in
      for decay once l_out Re(s) < 14 and pins another root (-0.19166 + 0.00052 i at C = 4, a real one at C = 3.28);

@@ -4,16 +4,22 @@ The shooting solver of scripts/cataldo_wormhole_stability.py is a digest-pinned 
 script imports it and adds four computations for the declared stiffness response Dp_r = omega Drho + C/r^5 in the
 displacement (closure "stiff:C"):
 
-- track: the retained C = 10 root continued to C = 6, then C = 4, as one branch. Each step seeds Newton with a secant
-  predictor in C and is accepted only when the root lands near the predictor, the eigenfunction on l <= 150 overlaps
-  the previous one, and a winding count of one holds on a disk about the root inside the upper half plane. A rejected
-  step halves the step in C. The outer radius scales as 14 / Re(s), the C = 10 product at l_out = 200, up to
-  2000; with the decaying local root as the outer condition the root does not move with l_out even where the mode
-  has not decayed by then, and the anchors double the radius to show it. The negative real s^2 axis is the branch
-  cut of the outer root, and a finite box with a vanishing outer condition seeds spurious roots along it.
-- beyond: when the pair survives at C = 4, the same tracker follows it toward C = 3.3, next to the threshold 3.277
-  where the real growing mode crosses s^2 = 0.
-- anchors: at each anchor C the root under the Dirichlet outer condition, a doubled outer radius, a halved step, moved
+- track: the retained C = 10 root continued to C = 6, then C = 4, as one branch. Newton starts at a predictor in C,
+  secant in Re(s^2) and in log Im(s^2) (the first step from C = 10, with no earlier root, starts at the C = 10 root),
+  and a step is accepted only when the Newton distance |W / W'| is below 1e-9 and below a twentieth of Im(s^2), the
+  root lands near the predictor, the eigenfunction on l <= 150 overlaps the previous one, and a winding count of one
+  holds on a disk about the root inside the upper half plane. A rejected step halves the step in C. The outer radius
+  scales as 14 / Re(s), the C = 10 product at l_out = 200, up to 2000; with the decaying local root as the outer
+  condition the root does not move with l_out even where the mode has not decayed by then, and the anchors double
+  and quadruple the radius to show it. The negative real s^2 axis is the branch cut of the outer root, and a finite
+  box with a vanishing outer condition seeds spurious roots along it.
+- beyond: when the pair survives at C = 4, the same tracker follows it toward C = 3.28, next to the threshold where
+  the real growing mode crosses s^2 = 0, until Im(s^2) reaches its floor.
+- threshold: the root of W(s^2 = 0; C) = 0 solved directly, the line of Re(s^2) in C carried to the real growing root
+  at C = 3.2, the pairwise log slopes of Im(s^2) on |Re(s^2)|, and the outer tail, numeric against the closed form
+  C^2/64 - C/8 + 6 (derived in review and checked numerically here).
+- anchors: at C = 10, 6, 4, 3.3 and the last step, the root under the Dirichlet outer condition, a doubled and a
+  quadrupled outer radius, a halved step, moved
   match points and a larger throat start, with the match jumps and the array residual of the assembled mode.
 - lagrange: the Lagrange identity of the Sturm-Liouville form (P X')' + q X = s^2 rho X on [y0, y_end],
   Im(s^2) int rho |X|^2 dy = [P Im(X' conj X)], evaluated from the assembled arrays at two throat starts. For the even
@@ -775,6 +781,7 @@ def validate(res: dict[str, Any]) -> None:
     for i, e in enumerate(res["end_counts"]):
         want = [1, 1] if i % 2 == 0 else [0, 0]
         require(e["count_by_sampling"] == want, f"end-of-track root count {e} differs from {want}")
+        require(max(e["max_phase_step"]) < 1.0, f"end-of-track count undersampled: {e}")
     validate_anchors(res)
 
 
@@ -789,6 +796,11 @@ def validate_anchors(res: dict[str, Any]) -> None:
     for c, roots in by_c.items():
         spread = max(abs(a - b) for a in roots for b in roots)
         require(spread < ANCHOR_SPREAD_MAX, f"anchor C = {c} moves with the discretization: {spread}")
+    # Im(s^2) falls to 6e-10 at the last step, below the total spread, so it is gated on its own over the variants
+    # that leave the throat start alone (the start biases Re(s^2) linearly in y0).
+    for c in by_c:
+        ims = [v["s2"][1] for v in res["anchor_variants"] if v["c"] == c and v["gated"] and v["variant"] != "y0 1e-5"]
+        require(max(ims) - min(ims) < IM_SPREAD_REL * min(ims), f"anchor C = {c} does not resolve Im(s^2): {ims}")
     for cn in res["anchor_constraints"]:
         # Measured (float64, workstation): the relative derivative jump at the match is 2e-10 at C = 10 and grows to
         # 1.1e-6 at C = 3.3 as the root nears the cut; one hundredth off the root at C = 10 it is 0.10.
@@ -800,6 +812,7 @@ def validate_anchors(res: dict[str, Any]) -> None:
 # 1e-6); every other variant moves
 # it by under 1e-8.
 ANCHOR_SPREAD_MAX = 1e-5
+IM_SPREAD_REL = 0.01
 
 
 def main() -> int:
