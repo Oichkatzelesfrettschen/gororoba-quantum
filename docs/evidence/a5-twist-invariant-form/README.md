@@ -91,7 +91,10 @@ Python int and Fraction, python-flint `fmpz_mat` ranks of the integer linear sys
 - The outside analyses that prompted the record are checked claim by claim in the
   [verification table](../../archive/reviews/a5-twist-invariant-form/pasted-claims-verification.md); the local
   review round is reconciled in
-  [its record](../../archive/reviews/a5-twist-invariant-form/local-review-reconciliation.md).
+  [its record](../../archive/reviews/a5-twist-invariant-form/local-review-reconciliation.md). The two prior works
+  named in that review are read in the
+  [prior-art reading](../../archive/reviews/a5-twist-invariant-form/prior-art-reading.md), and the Advisor round on
+  that reading is settled in [its record](../../archive/reviews/a5-twist-invariant-form/advisor-review-1169.md).
 
 ## Reproduce
 
