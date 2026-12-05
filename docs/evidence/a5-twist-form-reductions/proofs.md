@@ -121,7 +121,8 @@ basis unit. Write M = [[m, p^*], [p, N]], m real, N Hermitian, Q = Q_1 + i Q_2 w
   a scalar block masks a non-scalar twist.
 - Cross-block control Q_x = I + (E_(2,10) + E_(10,2))/5: on the cosets both diagonal blocks are I, so J_c = 0 on P0
   and P1 while J(Q_x) > 0 (A5-736, definite non-scalar). On the contiguous halves both entries lie in lo, so the
-  control does not apply there (J_lo > 0, J_hi = 0).
+  control does not apply there (J_lo > 0, J_hi = 0). The bit of value 8 is one choice: the argument holds for any
+  partition into slices that A_(e_1) and A_(e_2) keep and that puts indices 2 and 10 in different slices.
 - **Scope.** The two witnesses show that a scalar retained block can mask a twist. They do not show the converse, and
   it is false in general: diagonal compression discards the cross-block entries, so non-scalar compressed blocks do
   not determine Q. Any broader statement must be bound to the actual atlas frames, which these coordinate slices are
