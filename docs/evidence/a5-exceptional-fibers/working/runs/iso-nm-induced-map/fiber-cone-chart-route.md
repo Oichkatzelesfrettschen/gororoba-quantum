@@ -1,7 +1,7 @@
 # The fiber-cone clause by two étale charts
 
 Status: paper route for the algebraic fiber-cone clause of item 2 of [the theorem](theorem.md); not a compiled Lean
-proof; draft held on a local branch for the owner's decision. It replaces the formal inverse of L'3 (the series solve
+proof. It replaces the formal inverse of L'3 (the series solve
 for u(s), psi(s)) with two charts that are each étale at the common point. Items 1 and the Rees clause of item 2,
 which speak of analytic germs, keep L3 to L5 and are not closed here.
 
