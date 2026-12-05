@@ -30,6 +30,7 @@ Deterministic: zero random draws, zero network calls.
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import math
 import sys
@@ -48,6 +49,8 @@ for _p in (ROOT / "gororoba_quantum", ROOT / "scripts"):
         sys.path.insert(0, str(_p))
 
 import cataldo_wormhole_ledger as cwl  # noqa: E402
+
+from parallel import ordered_map  # noqa: E402
 
 
 def require(condition: bool, message: str) -> None:
@@ -246,6 +249,19 @@ def _dtau_ds0_sq() -> sp.Expr:
     return sp.Rational(108, 28)
 
 
+def _derivative_component_max(item: tuple[int, str]) -> float:
+    """max over y in [1e-6, 0.1] (r in [1, 1.01]) of |d^k R / dl^k| for one static Ricci component."""
+    k, key = item
+    y = sp.Symbol("y", positive=True)
+    r = 1 + y**2
+    dl_dy = 2 * r / sp.sqrt(r + sp.Rational(1, 3))
+    e = RICCI_STATIC[key].subs(_R, r)
+    for _ in range(k):
+        e = sp.diff(e, y) / dl_dy
+    f = sp.lambdify(y, e, "math")
+    return max(abs(f(yv)) for yv in np.linspace(1e-6, 0.1, 201))
+
+
 def derivative_scale_estimate() -> dict[str, float]:
     """max over the static components and r in [1, 1.01] of |d^k R / dl^k|, k = 2, 3, times the boost envelope.
 
@@ -253,32 +269,25 @@ def derivative_scale_estimate() -> dict[str, float]:
     times the static values, and the angular derivatives of the Fermi components are left out. It is not a supremum
     over the causal diamond.
     """
-    y = sp.Symbol("y", positive=True)
-    r = 1 + y**2
-    dl_dy = 2 * r / sp.sqrt(r + sp.Rational(1, 3))
+    orders = (2, 3)
+    items = [(k, key) for k in orders for key in RICCI_STATIC]
+    maxima = dict(zip(items, ordered_map(_derivative_component_max, items, min_items=1), strict=True))
     out: dict[str, float] = {}
     gam = 4.0 / 3.0
     v = math.sqrt(7.0) / 4.0
-    for k in (2, 3):
-        worst = 0.0
-        for comp in RICCI_STATIC.values():
-            e = comp.subs(_R, r)
-            for _ in range(k):
-                e = sp.diff(e, y) / dl_dy
-            f = sp.lambdify(y, e, "math")
-            worst = max(worst, max(abs(f(yv)) for yv in np.linspace(1e-6, 0.1, 201)))
+    for k in orders:
+        worst = max(maxima[(k, key)] for key in RICCI_STATIC)
         out[f"R{k}_static_max"] = worst
         out[f"R{k}_envelope"] = worst * (gam * (1 + v)) ** (2 + k)
     return out
 
 
-def riemann_scale() -> dict[str, float]:
-    """The largest static orthonormal Riemann component near the throat, its boost envelope, and pi / sqrt(K).
+_RIEMANN_PAIRS = ((0, 1), (0, 2), (1, 2), (2, 3))
 
-    The radial boost mixes t and r with weights up to gamma^2 (1 + v)^2, which bounds every boosted component by
-    that factor times the static maximum; pi / sqrt(K) with K that envelope is a conjugate-point scale estimate (Rauch
-    comparison needs the sectional curvature along the whole segment, which the near-throat sample stands in for).
-    """
+
+@functools.cache
+def _static_geometry() -> tuple[list[sp.Symbol], sp.Matrix, list[list[list[sp.Expr]]]]:
+    """Coordinates, metric and Christoffel symbols of the static omega = 3 metric, built once per process."""
     t, r, th, ph = sp.symbols("t r theta phi", positive=True)
     xs = [t, r, th, ph]
     a = (3 * r / (3 * r + 1)) ** 2
@@ -299,19 +308,28 @@ def riemann_scale() -> dict[str, float]:
         ]
         for i in range(4)
     ]
+    return xs, g, gam
 
-    def riem(i: int, j: int, k: int, m: int) -> sp.Expr:
-        up = sp.diff(gam[i][j][m], xs[k]) - sp.diff(gam[i][j][k], xs[m])
-        up += sum(gam[i][k][e] * gam[e][j][m] - gam[i][m][e] * gam[e][j][k] for e in range(4))
-        return sum(g[i, e] * up if e == i else 0 for e in range(4))
 
-    pairs = [(0, 1), (0, 2), (1, 2), (2, 3)]
-    vals = []
-    for i, j in pairs:
-        e = riem(i, j, i, j) / sp.sqrt(sp.Abs(g[i, i] * g[j, j] * g[i, i] * g[j, j]))
-        f = sp.lambdify((r, th), e, "math")
-        vals.append(max(abs(f(rv, 1.0)) for rv in (1.0 + 1e-9, 1.001, 1.01)))
-    static = max(vals)
+def _riemann_pair_max(pair: tuple[int, int]) -> float:
+    """max over r in {1 + 1e-9, 1.001, 1.01} of the orthonormal component R_ijij at theta = 1."""
+    xs, g, gam = _static_geometry()
+    i, j = pair
+    up = sp.diff(gam[i][j][j], xs[i]) - sp.diff(gam[i][j][i], xs[j])
+    up += sum(gam[i][i][e] * gam[e][j][j] - gam[i][j][e] * gam[e][j][i] for e in range(4))
+    e = g[i, i] * up / sp.sqrt(sp.Abs(g[i, i] * g[j, j] * g[i, i] * g[j, j]))
+    f = sp.lambdify((xs[1], xs[2]), e, "math")
+    return max(abs(f(rv, 1.0)) for rv in (1.0 + 1e-9, 1.001, 1.01))
+
+
+def riemann_scale() -> dict[str, float]:
+    """The largest static orthonormal Riemann component near the throat, its boost envelope, and pi / sqrt(K).
+
+    The radial boost mixes t and r with weights up to gamma^2 (1 + v)^2, which bounds every boosted component by
+    that factor times the static maximum; pi / sqrt(K) with K that envelope is a conjugate-point scale estimate (Rauch
+    comparison needs the sectional curvature along the whole segment, which the near-throat sample stands in for).
+    """
+    static = max(ordered_map(_riemann_pair_max, list(_RIEMANN_PAIRS), min_items=1))
     env = static * (4.0 / 3.0) ** 2 * (1.0 + math.sqrt(7.0) / 4.0) ** 2
     return {
         "riemann_static_max_r0_m2": static,
