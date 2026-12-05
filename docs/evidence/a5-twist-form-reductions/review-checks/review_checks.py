@@ -33,7 +33,8 @@ FAIL: list = []
 
 
 # Every random twist is drawn before any rank case maps, from QRNG seeds:
-# docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json, indices 22 (real) and 23 (complex).
+# docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json, indices 22 (real) and 23 (complex); indices 20
+# (K2 block identities) and 21 (C5 random off-blocks) of the same draw seed the two section draws.
 def _draw_real_twists():
     rng = random.Random(56175)
     out = {}
@@ -298,7 +299,7 @@ if __name__ == "__main__":
 
     # ---------- K2: block identities of the general equation (N1) ----------
     sec = section("K2_block_identities")
-    rng = random.Random(30465)
+    rng = random.Random(30465)  # draw-2026-11-30T214535Z.json index 20
     for k in (3, 4, 5):
         n = 1 << k
         m = n - 1
@@ -839,7 +840,7 @@ def id_lo_tri_hi():
 
 def c5_random():
     q = ti.twist("tridiagonal", 32)
-    rngc = random.Random(26549)
+    rngc = random.Random(26549)  # draw-2026-11-30T214535Z.json index 21
     for r in range(31):
         for c in range(31):
             if not (r < 15 and c < 15):

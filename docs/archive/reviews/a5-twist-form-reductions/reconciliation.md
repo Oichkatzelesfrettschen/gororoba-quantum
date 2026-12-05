@@ -32,3 +32,10 @@ Hosted Codex round, at 978992f26: two threads, both fixed. The random twists of 
 string seeds; every random input is now drawn first from QRNG indices 22 and 23 of the same draw. The independent
 rank cases of K4 and K5 now map through `parallel.py`; the rerun reproduces the previous result.json in every field
 but the run time.
+
+Advisor, at b682d3c62: the guard, the up-front draws and the ordered_map mapping hold, the parallel rerun matches the
+serial result in every field but the run time, and the real splitting of Part 2 agrees with Part 1. Resolved: the
+pull-request body states the final run, hash and seed indices; Part 2 says "non-scalar members" of the reciprocal
+family, since its members at mu = +-1 are +-I with H of dimension 4; A5-752 marks the k = 2 to 4 dimensions as
+retrospective; the checker cites index 20 and 21 beside the two section draws, and a rerun after that comment
+change reproduces the result in every field but the run time.
