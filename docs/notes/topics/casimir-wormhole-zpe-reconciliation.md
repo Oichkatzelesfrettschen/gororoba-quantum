@@ -400,7 +400,8 @@ Findings, each with its falsifier:
      ([scripts/cataldo_stability_continuation.py](../../../scripts/cataldo_stability_continuation.py), record
      `docs/evidence/cataldo-stability-continuation/continuation.json`). The C = 10 root seeds a secant continuation in
      C. A step is accepted only when Newton converges (Newton distance |W / W'| below 1e-9), the root lies near the
-     predictor, the eigenfunction on l <= 150 overlaps the previous one by at least 0.95, and a winding count of one
+     predictor (the first step from C = 10, with no earlier root, starts Newton at the C = 10 root and has no
+     predictor test), the eigenfunction on l <= 150 overlaps the previous one by at least 0.95, and a winding count of one
      holds on a disk about the root; a rejected step halves the step in C.
 
      | C | s^2 | Re(s) | checks |
@@ -408,31 +409,37 @@ Findings, each with its falsifier:
      | 10 | -1.657715 + 0.176672 i | 0.0685 | retained root; variants agree to 4e-9, the throat start y0 moves it 3.5e-6 |
      | 6 | -0.7271084 + 0.0166462 i | 0.00976 | finite-difference pair -0.727 + 0.0166 i within 1e-3; variants to 3e-9 |
      | 4 | -0.1917888 + 0.0003387 i | 0.00039 | variants, with 2 and 4 times l_out, to 2e-9; finite-difference candidate -0.192 |
-     | 3.3 | -0.0060785 + 4.2167e-8 i | 2.7e-7 | Im(s^2) holds to 0.05 percent across y0, l_out and step |
+     | 3.3 | -0.0060785 + 4.2167e-8 i | 2.7e-7 | Im(s^2) holds to 0.006 percent across l_out, step and match; 0.05 percent with y0 |
      | 3.28125 | -0.0011182 + 6.27e-10 i | 9.4e-9 | last step, Im(s^2) at its floor; variants to 2e-9 |
 
-     The track takes 73 accepted steps (35 rejected), every one with Newton distance below 4.1e-10. The assembled
-     mode satisfies the reduced equation by second differences to 3.5e-5 at every anchor.
+     The track holds the start row and 72 accepted steps (35 rejected), every one with Newton distance below 4.1e-10. The assembled
+     mode satisfies the reduced equation by second differences to 1.8e-4 at every anchor.
 
-     The pair does not leave toward the continuum on its own. Past C = 4 Re(s^2) rises linearly as C falls, at 0.26454 per
-     unit C, and its line crosses zero at C = 3.27702, the threshold reported for the real growing mode; carried to
-     C = 3.2 it gives s^2 = +0.020376 against the real root +0.020371 solved there. The finite-part norm of the box
-     mode is -4.057 at C = 3.325 and -4.0815 at C = 3.28125, beside -4.1064 for that real root, and Im(s^2) equals the outer flux over that norm, so the
-     small imaginary part comes from the slowly decaying tail, not from a change of mode. Im(s^2) falls as a power of
-     |Re(s^2)|: the pairwise log-log slopes fall from 2.62 at C = 3.5 to 2.48 at C = 3.28 and extrapolate to 2.445
-     (linear in k) and 2.464 (linear in k^2), with k^2 = -Re(s^2). Hypothesis: the threshold law Im(s^2) ~ k^(2 nu + 1)
-     for an outer tail nu (nu + 1) / l^2, whose value 5.758 at C = 3.28 (the isotropic law, exact value 6, gives
-     5.9994 by the same extrapolation) predicts 2.451; the law is cited, not derived here. The declared stiffness law
-     therefore carries one unstable even mode across C in [3.2, 10]: real below 3.277 and a complex pair above it,
-     with growth rate Re(s) falling to zero at the threshold. Root counts on rectangles scaled to Im(s^2) find one
-     root about each of the last accepted pairs and none on displaced control rectangles.
+     The pair does not leave toward the continuum on its own. Past C = 4 Re(s^2) rises linearly as C falls, at
+     0.26454 per unit C, and its line crosses zero at C = 3.27702; a direct solve of W(s^2 = 0; C) = 0 with the
+     decaying outer root gives C = 3.2770230 at l_out = 2000 and 4000, the threshold reported for the real growing
+     mode. Carried to C = 3.2 the line gives s^2 = +0.020376 against the real root +0.020371 solved there. The
+     finite-part norm of the box mode is -4.0732 at C = 3.3 and -4.0815 at C = 3.28125, beside -4.1064 for that real
+     root, and Im(s^2) times that norm equals the outer flux, so the small imaginary part comes from the slowly
+     decaying tail, not from a change of mode. Im(s^2) falls as a power of |Re(s^2)|: the pairwise log-log slopes
+     fall from 2.62 at C = 3.5 to 2.48 at C = 3.28 and extrapolate to 2.445 (linear in k) and 2.464 (linear in k^2),
+     with k^2 = -Re(s^2). The outer tail is exact: l^2 times the potential tends to C^2/64 - C/8 + 6, since the
+     stiffness enters the first-derivative coefficient at order C / l and the Liouville term squares it (5.75807 at
+     C = 3.28125; the numeric extrapolation gives 5.75788, and the isotropic law 5.9994 against 6). Hypothesis: the
+     threshold law Im(s^2) ~ k^(2 nu + 1) for a tail nu (nu + 1) / l^2, which predicts 2.451 here; the law is cited,
+     not derived here. The tracked branch is therefore one eigenvalue, real below the threshold and a complex pair
+     above it, with growth rate Re(s) falling to zero at the threshold. Whether it is the only unstable even mode on
+     [3.2, 10] is not established: the root counts are local (rectangles scaled to Im(s^2) about the last four
+     steps, each with a displaced control that counts none, and one rectangle at C = 4).
    - Gates and their limits. The overlap gate was lowered from 0.99 to 0.95 and the residual gate replaced by the
-     Newton distance after rejections: near the cut the normalized residual of a converged root wanders between 3e-8
-     and 3e-6 with the guess and the step while the root holds to 3e-11. In an earlier run under the 0.99 gate (log not
-     retained) every accepted overlap on the 10 -> 6 leg exceeded 0.99; the record's smallest is 0.952. Near the threshold the overlap deficit per squared step is about a hundred
-     times larger than at C = 7, so branch identity there rests on the predictor, the winding count and the
-     linearity of Re(s^2). The Dirichlet outer condition stops standing in for decay once l_out Re(s) < 14 and pins a
-     real box root near the cut (-0.045790 at C = 3.45); its anchors are recorded and left out of the gate.
+     Newton distance after rejections: near the cut the normalized residual of a converged root wanders between 1e-8
+     and 4e-6 with the guess and the step while the root holds to 3e-11 in Im(s^2). The record's overlaps on the
+     10 -> 6 leg run from 0.955 to 0.994, 29 of 31 below 0.99, because its steps in C grow to 1/4.
+     Near the threshold the overlap deficit per squared step is about a hundred times larger than at C = 7, and from
+     C = 4 down the mode peaks at l_out, which the overlap on l <= 150 does not see, so branch identity there rests on
+     the predictor, the winding count and the linearity of Re(s^2). The Dirichlet outer condition stops standing in
+     for decay once l_out Re(s) < 14 and pins another root (-0.19166 + 0.00052 i at C = 4, a real one at C = 3.28);
+     its anchors are recorded and left out of the gate.
 4. The radial signal speed squared equals omega exactly in proper units (3, 1 and -1.5 at every sample). A
    barotropic reading of p_r = 3 rho therefore propagates radial signals at sqrt(3) c, and the phantom branch
    omega = -3/2 is ill-posed: its largest growth rate scales as the square of the grid resolution (ratio 4.01 for a
@@ -463,13 +470,14 @@ Findings, each with its falsifier:
    P Im(X' conj X) = beta / y + O(y) has no constant term. The Lagrange identity
    Im(s^2) int_{y0} rho |X|^2 dy = [P Im(X' conj X)] then has a 1/y0 part, which fixes beta = -A Im(s^2), and a
    finite part: Im(s^2) N_fin equals the outer flux, which vanishes for a decaying mode. Every non-real even eigenvalue
-   is therefore a neutral vector, N_fin = 0, of the finite-part form N_fin. Measured: the identity holds to 1e-4 at
-   y0 = 1e-4, 1e-5 and 1e-6 while both sides grow as 1/y0; N_fin is 2e-5 and 4e-5 of its scale for the C = 10 pair,
+   of a mode that has decayed by l_out is therefore a neutral vector, N_fin = 0, of the finite-part form N_fin;
+   otherwise N_fin minus the outer flux over Im(s^2) vanishes. Measured: the identity holds to 1.4e-4 at
+   y0 = 1e-5 and 1e-6 while both sides grow as 1/y0; N_fin is 2e-5 and 4e-5 of its scale for the C = 10 pair,
    against -4.106 and -4.918 (-1.0 of scale) for the real growing modes of the C = 3.2 and isotropic laws.
    - What the estimate excludes, and what it does not. A real rescaling X = h Z multiplies the flux by h^2, so a
      variable regular at the throat inherits the same finite-part form. That form is indefinite (the real growing
      modes are negative vectors), and the complex pair lies on its null cone, so no positive-definite variational
-     bound, in any variable, can exclude complex pairs on the even branch of this law. A bound on the real branch
+     bound in a variable related by a regular real rescaling X = h Z can exclude complex pairs on the even branch of this law. A bound on the real branch
      alone does not settle the oscillatory one. For an operator self-adjoint in a Pontryagin space with kappa negative
      squares, the eigenvalues in the open upper half plane plus the real eigenvalues with non-positive eigenvectors
      number at most kappa (Pontryagin's theorem, cited from the literature and not opened here, so [I]). Hypothesis:

@@ -62,15 +62,16 @@ ANCHORS: tuple[Fraction, ...] = (Fraction(6), Fraction(4))
 # Finite-difference values of the reconciliation note (stability finding 3): predictions, never seeds.
 FD_PREDICTION: dict[str, complex] = {"6": complex(-0.727, 0.0166), "4": complex(-0.192, 0.0)}
 LRE_TARGET = 14.0
-# With the decaying-root (robin) outer condition the root holds to 1e-9 across l_out = 2000, 4000 and 8000 even at
-# l_out Re(s) below 1 (C = 4, 4.5, 5), so the radius stops growing at 2000; the anchors double it.
+# Measured (float64, workstation): with the decaying-root (robin) outer condition the root holds to 1e-9 across
+# l_out = 2000, 4000 and 8000 even at l_out Re(s) below 1 (C = 4, 4.5, 5), so the radius stops growing at 2000; the
+# anchors double and quadruple it.
 L_OUT_MIN, L_OUT_MAX = 200.0, 2000.0
 Y0 = cws.SHOOT_Y0[1]
 DC_START, DC_MIN, DC_MAX = Fraction(1, 10), Fraction(1, 320), Fraction(1, 4)
-# The normalized matching residual at a converged root rises from 1e-10 at C = 10 to 1e-7 at C = 4 and to between
-# 3e-8 and 3e-6 at C = 3.45, varying with the Newton guess and the RK4 step while the root holds to 3e-11 in Im(s^2);
-# it is a roundoff floor of W near the cut. The gate is the Newton distance |W / W'|, the root's error in s^2, with
-# the residual kept as a loose sanity bound.
+# Measured (float64, workstation): the normalized matching residual at a converged root rises from 1e-10 at C = 10
+# to 1e-7 at C = 4 and to between 1e-8 and 4e-6 near C = 3.4, varying with the Newton guess and the RK4 step while the
+# root holds to 3e-11 in Im(s^2). Hypothesis: it is a roundoff floor of W near the cut. The gate is the Newton
+# distance |W / W'|, the root's error in s^2, with the residual kept as a loose sanity bound.
 RESIDUAL_MAX = 1e-4
 NEWTON_DISTANCE_MAX = 1e-9
 OVERLAP_MIN = 0.95
@@ -230,8 +231,8 @@ def track(
 def _predict(prev: tuple[Fraction, complex], cur: tuple[Fraction, complex], c_new: Fraction) -> complex:
     """Secant in Re(s^2), and in log Im(s^2) while both are positive.
 
-    Near C = 3.3 Im(s^2) halves every 0.05 in C while Re(s^2) moves linearly, so a linear secant in Im(s^2) crosses the
-    real axis one step ahead of the root.
+    Measured (float64, workstation): near C = 3.3 Im(s^2) halves every 0.05 in C while Re(s^2) moves linearly, so a
+    linear secant in Im(s^2) crosses the real axis one step ahead of the root.
     """
     (c0, s0), (c1, s1) = prev, cur
     t = float((c_new - c1) / (c1 - c0))
@@ -381,6 +382,8 @@ def regularized_norm(item: tuple[str, str, complex, float, float, float]) -> dic
     name, c_s, s2, l_out, y0, match = item
     prob = cws._Shooting(name if c_s == "-" else closure(Fraction(c_s)), l_out, y0, match=match)
     s2 = prob.root(s2, "robin")[0]
+    if s2.imag < 0:
+        s2 = s2.conjugate()
     y, x, xy, _ = prob.mode(s2, "robin")
     f2, f1, _, w = prob.coeffs
     c2, c1, wt = (np.broadcast_to(np.asarray(f(y), dtype=float), y.shape) for f in (f2, f1, w))
@@ -393,7 +396,7 @@ def regularized_norm(item: tuple[str, str, complex, float, float, float]) -> dic
     # The outer flux at y_end: Im(s^2) N_fin(y_end) equals it, so a mode that has not decayed by l_out keeps a
     # finite part equal to flux / Im(s^2); the neutral-vector statement is N_fin - flux / Im(s^2) = 0.
     outer = float(np.exp(lnp[-1]) * np.imag(xy[-1] * np.conj(x[-1])))
-    corrected = fin - outer / s2.imag if s2.imag > 0 else fin
+    corrected = fin - outer / s2.imag if s2.imag != 0 else fin
     return {
         "closure": prob_name(name, c_s),
         "s2": [s2.real, s2.imag],
@@ -426,6 +429,7 @@ def odd_scan(item: tuple[str, float, float, int, float]) -> dict[str, Any]:
     prob = _Odd(closure(Fraction(c_s)), l_out, 1e-3)
     grid = np.linspace(lo, hi, points)
     w, wn = prob.matching(grid.astype(complex), "robin")
+    require(bool(np.all(np.isfinite(w))), f"odd W overflows on [{lo}, {hi}] at l_out = {l_out}")
     wr = w.real
     roots = []
     for i in np.flatnonzero(np.sign(wr[1:]) != np.sign(wr[:-1])):
@@ -475,6 +479,9 @@ END_BRACKETS = 4
 THRESHOLD_FIT_C = Fraction(7, 2)
 TAIL_L = (400.0, 800.0, 1600.0, 3600.0)
 REAL_LINK_C, REAL_LINK_SEED = Fraction(16, 5), complex(0.0204, 0.0)
+THRESHOLD_BRACKET = (Fraction(327, 100), Fraction(3285, 1000))
+THRESHOLD_L_OUT = (2000.0, 4000.0)
+EXTRA_ANCHOR = Fraction(33, 10)
 
 
 def bracket_count(item: tuple[str, complex, float, float, int, float]) -> dict[str, Any]:
@@ -550,6 +557,42 @@ def _tail(closure_name: str) -> dict[str, Any]:
     }
 
 
+def tail_exact(c: Fraction) -> float:
+    """l^2 times the outer potential as l -> oo: C^2/64 - C/8 + 6 = 23/4 + (C - 4)^2 / 64.
+
+    The stiffness p_x = C / r^5 enters the first-derivative coefficient gamma at order C / l, and the Liouville term
+    gamma^2 / 4 turns it into the quadratic; C = 0 gives the isotropic value 6. The numeric _tail checks it.
+    """
+    return float(c * c / 64 - c / 8 + 6)
+
+
+def threshold_root(l_out: float) -> dict[str, Any]:
+    """The C at which W(s^2 = 0; C) = 0 for the decaying outer root, by Illinois regula falsi on THRESHOLD_BRACKET."""
+
+    def w0(c: Fraction) -> float:
+        prob = cws._Shooting(closure(c), l_out, Y0)
+        _, wn = prob.matching([0j], "robin")
+        return float(wn[0].real)
+
+    a, b = THRESHOLD_BRACKET
+    fa, fb = w0(a), w0(b)
+    require(fa * fb < 0, f"W(0) keeps one sign on {THRESHOLD_BRACKET} at l_out = {l_out}: {fa}, {fb}")
+    steps = 0
+    while abs(b - a) > Fraction(1, 10**9) and steps < 60:
+        c = (b - Fraction(fb) * (b - a) / (Fraction(fb) - Fraction(fa))).limit_denominator(10**12)
+        fc = w0(c)
+        steps += 1
+        if fc == 0:
+            a, b = c, c
+            break
+        if fc * fb < 0:
+            a, fa = b, fb
+        else:
+            fa /= 2
+        b, fb = c, fc
+    return {"l_out": l_out, "c": float(b), "bracket_width": float(abs(b - a)), "steps": steps}
+
+
 def threshold_fit(rows: list[dict[str, Any]]) -> dict[str, Any]:
     """Im(s^2) against |Re(s^2)| near the real-mode threshold, the outer tail, and the link to the real growing mode.
 
@@ -577,10 +620,16 @@ def threshold_fit(rows: list[dict[str, Any]]) -> dict[str, Any]:
     re_slope = (z_b.real - z_a.real) / float(c_b - c_a)
     prob = cws._Shooting(closure(REAL_LINK_C), 200.0, Y0)
     real_root, _ = prob.root(REAL_LINK_SEED, "robin")
+    c_end = Fraction(rows[-1]["c"])
+    exact = tail_exact(c_end)
+    nu = (-1.0 + math.sqrt(1.0 + 4.0 * exact)) / 2.0
+    direct = ordered_map(threshold_root, list(THRESHOLD_L_OUT), min_items=1)
     return {
         "pairwise_log_slopes": slopes,
         "slope_extrapolated_to_k0": extrap,
-        "tail": _tail(closure(Fraction(rows[-1]["c"]))),
+        "tail": _tail(closure(c_end)),
+        "tail_exact": {"c": str(c_end), "value": exact, "nu": nu, "slope": (2.0 * nu + 1.0) / 2.0},
+        "threshold_direct": direct,
         "tail_control_isotropic": _tail("isotropic"),
         "real_mode_link": {
             "re_s2_per_unit_c": re_slope,
@@ -639,7 +688,7 @@ def build_result(log: Any = None) -> dict[str, Any]:
     end_counts = ordered_map(bracket_count, end_items, min_items=1)
     threshold = threshold_fit(rows)
     by_c = {r["c"]: r for r in rows}
-    anchor_cs = [k for k in ("10", *(str(a) for a in ANCHORS)) if k in by_c]
+    anchor_cs = [k for k in ("10", *(str(a) for a in ANCHORS), str(EXTRA_ANCHOR)) if k in by_c]
     if rows[-1]["c"] not in anchor_cs:
         anchor_cs.append(rows[-1]["c"])
     pts = [(k, complex(*by_c[k]["s2"]), by_c[k]["l_out"]) for k in anchor_cs]
@@ -692,7 +741,7 @@ def validate(res: dict[str, Any]) -> None:
     for lg in res["lagrange_identity"]:
         require(lg["relative_mismatch"] < 1e-3, f"Lagrange identity fails: {lg}")
     for rn in res["regularized_norm"]:
-        if rn["s2"][1] > 1e-8:
+        if rn["s2"][1] != 0:
             require(abs(rn["corrected_over_scale"]) < 1e-3, f"complex mode with a nonzero finite-part norm: {rn}")
         else:
             require(rn["finite_part_over_scale"] < -0.5, f"real control lost its negative norm: {rn}")
@@ -702,7 +751,24 @@ def validate(res: dict[str, Any]) -> None:
     require(all(w["count"] == 0 and w["max_phase_step"] < 1.0 for w in odd["windings"]), f"odd winding: {odd}")
     require(all(c["odd_normalized_w_at_even_root"] > 0.5 for c in odd["controls"]), "odd solver hit an even root")
     require(all(f["top_s2"][0][0] < 1e-6 for f in odd["fd_prediction"]), f"odd FD growth: {odd['fd_prediction']}")
+    for i, r in enumerate(rows):
+        require((r["overlap_with_previous"] is None) == (i == 0), f"overlap missing off the start row: {r}")
+        require(r["newton_distance"] < IM_RESOLUTION * r["s2"][1], f"row does not resolve Im(s^2): {r}")
+        if r["predictor_error"] is not None:
+            step = abs(complex(*r["s2"]) - complex(*rows[i - 1]["s2"]))
+            require(r["predictor_error"] <= PREDICTOR_SLACK * step + 1e-7, f"predictor gate: {r}")
+    legs = res["track"]
+    require([lg["stop"] for lg in legs[: len(ANCHORS)]] == ["reached"] * len(ANCHORS), "an anchor leg stopped early")
+    require(all(lg["rows"] for lg in legs), "an empty leg")
+    require(Fraction(rows[-1]["c"]) < THRESHOLD_FIT_C, f"the track ends at {rows[-1]['c']}, above the fit range")
+    for b in res["brackets"] + res["wide_count_at_last_anchor"]:
+        require(b["count_by_sampling"][0] == b["count_by_sampling"][1] == 1, f"root count: {b}")
     thr = res["threshold"]
+    te = thr["tail_exact"]
+    require(abs(thr["tail"]["extrapolated"] - te["value"]) < 2e-3, f"numeric tail against the exact one: {thr}")
+    for d in thr["threshold_direct"]:
+        require(d["bracket_width"] < 1e-8, f"threshold root unconverged: {d}")
+        require(abs(d["c"] - thr["real_mode_link"]["zero_crossing_c"]) < 1e-4, f"threshold against the line: {d}")
     require(abs(thr["tail_control_isotropic"]["extrapolated"] - 6.0) < 1e-2, f"tail calibration: {thr}")
     link = thr["real_mode_link"]
     require(abs(link["extrapolated_s2"] - link["real_root"][0]) < 1e-3, f"real-mode link: {link}")
@@ -724,11 +790,14 @@ def validate_anchors(res: dict[str, Any]) -> None:
         spread = max(abs(a - b) for a in roots for b in roots)
         require(spread < ANCHOR_SPREAD_MAX, f"anchor C = {c} moves with the discretization: {spread}")
     for cn in res["anchor_constraints"]:
-        require(cn["match_value_jump"] < 1e-9 and cn["match_derivative_jump"] < 1e-6, f"assembly jump: {cn}")
+        # Measured (float64, workstation): the relative derivative jump at the match is 2e-10 at C = 10 and grows to
+        # 1.1e-6 at C = 3.3 as the root nears the cut; one hundredth off the root at C = 10 it is 0.10.
+        require(cn["match_value_jump"] < 1e-9 and cn["match_derivative_jump"] < 1e-5, f"assembly jump: {cn}")
         require(cn["array_ode_residual"] < 1e-3, f"array residual: {cn}")
 
 
-# The throat start moves the root linearly in y0 (3.5e-6 at C = 10 between 1e-5 and 1e-6); every other variant moves
+# Measured (float64, workstation): the throat start moves the root linearly in y0 (3.5e-6 at C = 10 between 1e-5 and
+# 1e-6); every other variant moves
 # it by under 1e-8.
 ANCHOR_SPREAD_MAX = 1e-5
 

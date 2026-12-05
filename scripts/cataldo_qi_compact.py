@@ -303,7 +303,7 @@ def riemann_scale() -> dict[str, float]:
     def riem(i: int, j: int, k: int, m: int) -> sp.Expr:
         up = sp.diff(gam[i][j][m], xs[k]) - sp.diff(gam[i][j][k], xs[m])
         up += sum(gam[i][k][e] * gam[e][j][m] - gam[i][m][e] * gam[e][j][k] for e in range(4))
-        return sum(g[i, e] * up.subs({}) if e == i else 0 for e in range(4))
+        return sum(g[i, e] * up if e == i else 0 for e in range(4))
 
     pairs = [(0, 1), (0, 2), (1, 2), (2, 3)]
     vals = []
