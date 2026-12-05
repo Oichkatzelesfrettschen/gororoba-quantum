@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact review checks for MATH-335 and MATH-336 (scratch; not a repository record).
+"""Exact checks of the proofs in ../proofs.md: forms without symmetry, Hermitian forms, slice compression.
 
 Usage: python review_checks.py SRC_ROOT OUT_JSON
 SRC_ROOT holds scripts/ and gororoba_quantum/ of the a5-twist-form-reductions branch; only the twist

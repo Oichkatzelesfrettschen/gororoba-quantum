@@ -1,8 +1,7 @@
 # Proofs: invariant forms without symmetry, Hermitian forms, and the slice compression
 
 Paper proofs for the hypotheses of [the predictions](predictions.md) (22dc8756c) and the cross-block control of
-[the second predictions file](predictions-cross-block.md). Status: paper derivation pending review; no formal proof,
-no ledger row. The exact checks that guard each step are listed in "Checks" and were run in scratch on the compute
+[the second predictions file](predictions-cross-block.md). No formal proof and no ledger row cover them. The exact checks that guard each step are listed in "Checks" and were run in scratch on the compute
 workstation; they support the identities at the levels named and certify no level beyond them.
 
 Notation as in the predictions: n = 2^k, V = span(e_1, ..., e_(n-1)) the pure space, A_u v = (uv - vu)/2,
@@ -18,7 +17,7 @@ e_i e_j = s(i, j) e_(i XOR j) with s = +-1.
   `dot_mul_adjoint`) and A_b c = -A_c b.
 - (B3) At k = 2, A_x is the cross product and A_x A_p = p x^T - (p.x) I for all x, p in V.
 
-## Part 1 (MATH-335): G(Q) at every level
+## Part 1: G(Q) at every level
 
 **Block equations.** For M = [[m, p^T], [q, N]], the four blocks of L_u^T M + M L_u are u.(q + p);
 u^T N - m u^T + p^T Q A_u; N u - m u - A_u Q^T q; and N Q A_u - A_u Q^T N - u p^T - q u^T. Vanishing for every
@@ -38,7 +37,7 @@ t(x, v) + t(v, x) = g(x + v) - g(x) - g(v) = 0, and with t(x, v) - t(v, x) = 0 t
 
   S(Q) = { p in V : A_x R = p x^T - (p.x) I for every x in V },  R = Q^T A_(Q^T p).
 
-Transposing, with P = A_(Q^T p) Q (the owner's P): **P A_x = x p^T - (p.x) I** for every x.
+Transposing, with P = A_(Q^T p) Q: **P A_x = x p^T - (p.x) I** for every x.
 
 **Diagonal remainder and column supports.** At x = e_i multiply on the right by A_(e_i) and use B1:
 P = P e_i e_i^T + e_i (A_(e_i) p)^T + p_i A_(e_i). Applied to e_j, j != i:
@@ -55,7 +54,14 @@ every i. **S(Q) = 0 and G(Q) = F(Q) for every real Q at every k >= 3**, singular
 inverts Q or uses its symmetry. Real arithmetic enters only through F(Q) (A5-745); the argument for S uses
 characteristic != 2 alone.
 
-An alternative witness, the one the review checked by cases: for k >= 3 and every m there are i, j with
+**A second route, through E_u directly.** Since Q^T A_w = -P^T, E_u = P A_u + A_u P^T + p u^T - u p^T. Writing
+P = A_p + D with D diagonal (the form the column formula (*) gives before its diagonal entries are read off),
+E_u = [A_p, A_u] + {D, A_u} + p u^T - u p^T. At u = e_i the term {D, A_u} has entries (d_(i XOR j) + d_j) s(i, j)
+at (i XOR j, j), and the term of p_m (m != i) in [A_p, A_u] + p u^T - u p^T lies on (m XOR i XOR j, j), disjoint
+from it; so d_a + d_b = 0 for all a != b, hence D = 0 with three or more pure indices, and each p_m-term vanishes.
+That is the equation of Part 2 at m = 1 with D in place of C, and the following witness kills every p_m.
+
+The witness, checked by cases: for k >= 3 and every m there are i, j with
 j outside {i, m, m XOR i} and e_m (e_i e_j) = -e_i (e_m e_j), so ([A_m, A_i] + e_m e_i^T - e_i e_m^T) e_j =
 2 e_m (e_i e_j) != 0. With h = n/2, from (a, b)(c, d) = (ac - d^* b, da + b c^*) and B1:
 - m < h: i = m + h, j in 1..h-1, j != m; then e_i e_j = (0, -e_m e_j), e_m (e_i e_j) = (0, -(e_m e_j) e_m) =
@@ -78,7 +84,7 @@ Q = 0 gives R = 0 and A_p = 0, so p = 0; any singular Q is outside the family (m
 dim G = 4 at +-I, 1 at other scalars and on the family with mu^2 != 1, 0 elsewhere. The family is one orbit of SO(3)
 for each mu, so it is the classification up to a quaternion automorphism.
 
-## Part 2 (MATH-336 a): Hermitian forms, characteristic zero
+## Part 2: Hermitian forms, characteristic zero
 
 Space C^n, real basis units, Q complex, H(Q) the real space of Hermitian M with L_u^* M + M L_u = 0 for every pure
 basis unit. Write M = [[m, p^*], [p, N]], m real, N Hermitian, Q = Q_1 + i Q_2 with Q_1, Q_2 real.
@@ -103,7 +109,7 @@ basis unit. Write M = [[m, p^*], [p, N]], m real, N Hermitian, Q = Q_1 + i Q_2 w
   inverse defined, are non-scalar twists with a form; witnesses only. **No classification at k = 2 is claimed;
   it stays open.**
 
-## Part 3 (MATH-336 b): the slices and what compression can see
+## Part 3: the slices and what compression can see
 
 - The slices, fixed in the predictions before any value: **lo** = span(e_0, ..., e_15) (the anchor e_0 included)
   and **hi** = span(e_16, ..., e_31). The cross-block control adds the coset partition by the bit of value 8,
@@ -125,7 +131,7 @@ basis unit. Write M = [[m, p^*], [p, N]], m real, N Hermitian, Q = Q_1 + i Q_2 w
 
 Run 2026-12-05 (UTC) on the compute workstation, python-flint 0.9.0 and SymPy 1.14.0, 1236 s;
 [review_checks.py](review-checks/review_checks.py) against the scripts of this branch at 3fb646637, output
-[result.json](review-checks/result.json) (sha256: review_checks.py `6c8497f1ba6b266dbac351e4f4b5548e11ac1c81ee580f09cce25d6145f45d25`, result.json `0251dfba945f3e297c4463ce653d29dfd7b2a7e997dd9e2a2ddab5fd9e96b67b`). Signs come from an
+[result.json](review-checks/result.json) (sha256: review_checks.py `8454f7462b670bf7f28b902918ffe99711cce1a4bba544563ee6e384c5816f36` (the run used the same code with a two-line docstring difference), result.json `0251dfba945f3e297c4463ce653d29dfd7b2a7e997dd9e2a2ddab5fd9e96b67b`). Signs come from an
 independent doubling recursion that agrees with `cd_core.cd_sign` entry by entry at k = 1 to 5. Ranks are exact
 over Q at k <= 4; at k = 5 the form spaces are nullities modulo 2^61 - 1, upper bounds that prove the zeros and,
 with the exhibited form I, the ones.
