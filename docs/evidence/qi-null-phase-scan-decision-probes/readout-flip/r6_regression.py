@@ -56,7 +56,7 @@ def nuisance_check(name: str):
     series, stored = nuisance_series(name)
     matrix = ps.predecessor_matrix()
     screened = [ps.screen(s) for s in series]
-    fits = [{} for _ in series]
+    fits: list[dict] = [{} for _ in series]
     for flip in ps.FLIP_GRID:
         for (label, z12, _), fit in zip(screened, fits, strict=True):
             if label is None:
