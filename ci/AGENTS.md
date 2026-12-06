@@ -554,8 +554,15 @@ literal in the code directories and in every git-tracked Python file under
 docs/ to be a row of ci/reproduction_seeds.json, which only shrinks against
 main, or an entry of docs/evidence/qrng_seeds/allocations.json naming a
 registered source's draw that no case manifest owns and the index holding that
-value. A seeds-named `range(...)`, `tuple(range(...))` or `list(range(...))` with integer literal arguments counts
-each of its values; a loop over `range(...)` stays outside the scan (issue 1115). A tracked file
+value. A seeds-named `range(...)`, `tuple(range(...))` or `list(range(...))` counts
+each of its values, and so does a `for` loop or comprehension whose seed-named
+target (bare, the second target of `enumerate`, or a `zip` target, which stops at
+the shortest range) takes a range, or a `map`/`ordered_map` of a range into a
+top-level function bound once whose first parameter has a seed name. A bound is an
+integer literal or a module integer constant bound once; a range bounded by a
+rebound name fails the scan, and a bound computed at run time stays outside it. A
+constant-bounded range is keyed by one constant row (`path`, `name`, `constant`,
+`start`, `stop`, `count`) in place of one row per value. A tracked file
 that takes a draw value the literal scan cannot key (a helper alias, a mapping) gets a `reserved` row there instead. A seed a CLI takes
 at run time goes through `qrng_seeds.add_seed_argument`, which accepts
 `qrng:<draw>#<index>`, the flag's default or `repro:<integer>` and refuses any
