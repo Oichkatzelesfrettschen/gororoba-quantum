@@ -325,6 +325,45 @@ def test_a_constant_rebound_in_any_scope_has_no_single_value(rebind: str, loop: 
 
 
 @pytest.mark.parametrize(
+    "source",
+    [
+        "import random\nif CONDITION:\n    N = 2\nelse:\n    N = 3\nfor seed in range(N):\n    random.Random(seed)\n",
+        "import random\ndef g():\n    n = 2\n    n = 3\n    for seed in range(n):\n        random.Random(seed)\n",
+        "import random\nN = 3\nmatch VALUE:\n    case N:\n        pass\n"
+        "for seed in range(N):\n    random.Random(seed)\n",
+        "import random\nN = 3\nN = 4\nfor state.seed in range(N):\n    random.Random(state.seed)\n",
+        "import random\ndef g():\n    n = 3\n    for seed in range(n):\n        random.Random(seed)\n",
+        "import random\nN, M = 3, 4\nfor seed in range(N):\n    random.Random(seed)\n",
+        "import random\n(N := 3)\nfor seed in range(N):\n    random.Random(seed)\n",
+        "N = 2\nN = 3\nSEEDS = sorted(range(N), reverse=True)\n",
+        "import random\nN = 2\nN = 3\ndef run(seed):\n    random.Random(seed)\n"
+        "list(map(run, sorted(range(N), reverse=True)))\n",
+    ],
+    ids=[
+        "branches",
+        "function-local",
+        "match-capture",
+        "attribute-target",
+        "function-local-once",
+        "unpacked",
+        "walrus",
+        "seeds-keyword-wrapper",
+        "map-keyword-wrapper",
+    ],
+)
+def test_a_bound_rebound_in_a_branch_a_function_or_a_pattern_fails_closed(source: str) -> None:
+    with pytest.raises(seed_provenance.SeedError, match="rebinds"):
+        keys_of(source)
+
+
+def test_a_bound_only_a_parameter_names_is_read_at_run_time() -> None:
+    source = "import random\ndef g(n):\n    for seed in range(n):\n        random.Random(seed)\n"
+    assert_keys = keys_of(source)
+    if assert_keys:
+        pytest.fail(f"a parameter bound counted seeds {assert_keys}")
+
+
+@pytest.mark.parametrize(
     "loop",
     [
         "for seed in range(+5):",
