@@ -121,6 +121,8 @@ over kappa. On a slice, R contains its residue field and a^- = a(0), the notatio
 
 [The polynomial-chart record](../iso-nm-polynomial-chart/README.md) (A5-751) replaces L3 and L6 for the fiber-cone
 clause of item 2. Items 1 and the Rees clause of item 2, which speak of analytic germs, keep L3 to L5.
+[The étale chart route](fiber-cone-chart-route.md) reaches the same fiber-cone clause without the formal inverse of
+L'3, through restriction from the ambient fiber cone and flat base change.
 
 - (L'1) Six derivations X_1, ..., X_6 of the retained basis are nilpotent in original coordinates (orders 2, 2, 3,
   3, 3, 3), skew, and satisfy C(E_a(u) z) = E_a(u) C(z) E_a(u)^T for E_a(u) = exp(u X_a), a polynomial in u with

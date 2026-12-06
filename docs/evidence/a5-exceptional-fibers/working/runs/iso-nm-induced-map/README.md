@@ -68,7 +68,11 @@ and `entries_on_zero_rows`. The prediction "K5 fails A3" is unchanged, and it no
 ## What it does not establish
 
 - **U itself.** The universal lemma is a paper proof in theorem.md. Its step U2 uses the Cauchy-Binet formula
-  for Pfaffians, which no Lean lemma of gororoba-math states yet.
+  for Pfaffians, which gororoba-math states as `Matrix.pfaffianAux_mul_mul_eq_sum`
+  (`lean/GororobaMath/LinearAlgebra/PfaffianMinorSum.lean`, commit c490cb756); the class forms of U2 and U3,
+  `pfaffianFourClass_mul_fromBlocks_mul` and `pfaffianFourClass_mul_fromBlocks_mul_congr`
+  (`lean/GororobaMath/LinearAlgebra/PfaffianSchurClasses.lean`, sha256 4396a2c808dc64c3594290d9000625574f3c3a981a3f4824c0c01d381cc54481 at gororoba-math 56fdbf22d), are
+  machine-checked there; their instantiation on the two retained frames is the paper step.
 - **L itself.** The inverse-function step, the chart comparison psi, the transport of the analytic Rees algebra
   and the descent of the fiber cone to the algebraic local ring remain a deduction in theorem.md. They are not machine-checked.
 - **An induced map computed independently of G.** A3 compares two retained presentations of one matrix. That the
