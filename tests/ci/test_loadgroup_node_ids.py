@@ -1,0 +1,30 @@
+"""--dist loadgroup keeps an xdist_group on one worker (issue 1011).
+
+Under pytest 9.2.0 with pytest-xdist 3.8.0 the group suffix never reached the node ID, so a grouped module spread
+over every worker; tests/conftest.py's LoadGroupNodeIds restores it. The check runs the four-test probe module on
+two workers and reads which worker ran each test.
+"""
+
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+PROBE = "tests/ci/loadgroup/test_grouped_probe.py"
+
+
+def test_a_group_runs_on_one_worker_with_the_suffixed_node_id() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "pytest", "-n", "2", "--dist", "loadgroup", "-v", "-p", "no:cacheprovider", PROBE],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    ran = re.findall(r"\[(gw\d+)\][^\n]*PASSED[^\n]*?(test_member\[\d\]@loadgroup_probe)", result.stdout)
+    ran += re.findall(r"(test_member\[\d\]@loadgroup_probe)[^\n]*PASSED[^\n]*?\[(gw\d+)\]", result.stdout)
+    assert len(ran) == 4, result.stdout
+    workers = {pair[0] if pair[0].startswith("gw") else pair[1] for pair in ran}
+    assert len(workers) == 1, result.stdout
