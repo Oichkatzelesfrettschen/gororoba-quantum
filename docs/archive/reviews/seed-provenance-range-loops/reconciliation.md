@@ -1,6 +1,6 @@
 # Review reconciliation: seed_provenance range loops (pull request 1176)
 
-Both reviewers read head 5468f7cb17875f02cefc8a212ef56fd2facbe7f2. The fixes are in 63417a89f, eb9e78ab1, the fail-closed commits after the Advisor's round, and a merge of origin/main.
+The brief is [brief.md](brief.md). Both reviewers read head 5468f7cb17875f02cefc8a212ef56fd2facbe7f2. The fixes are in 63417a89f, eb9e78ab1, the fail-closed commits after the Advisor's round, and a merge of origin/main.
 
 On the compute workstation:
 - `sh ci/pr_checks.sh lint` and `types`: exit 0.
