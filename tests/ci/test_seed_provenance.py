@@ -375,3 +375,23 @@ def test_a_constant_row_value_moved_to_a_value_row_is_refused() -> None:
     problems = seed_provenance.shrink_problems(base, head, {})
     if len(problems) != 3 or not all("re-lists" in problem for problem in problems):
         raise AssertionError(problems)
+
+
+def test_zip_counts_only_the_values_the_shortest_range_yields() -> None:
+    if keys_of("import random\nfor seed, _ in zip(range(5), range(2)):\n    random.Random(seed)\n") != [
+        ("probe.py", "seed", 0),
+        ("probe.py", "seed", 1),
+    ]:
+        raise AssertionError("a zip over unequal ranges counted unused seeds")
+    if keys_of("import random\nfor seed, row in zip(range(5), rows):\n    random.Random(seed)\n"):
+        raise AssertionError("a zip with an unresolved length counted seeds")
+
+
+@pytest.mark.parametrize(
+    "shadow",
+    ["def run(item):\n    return list(map(item, range(3)))\n", "item = abs\nrows = list(map(item, range(3)))\n"],
+)
+def test_a_shadowed_seed_function_name_maps_no_seed(shadow: str) -> None:
+    source = f"import numpy as np\ndef item(seed):\n    return np.random.default_rng(seed)\n{shadow}"
+    if keys_of(source):
+        raise AssertionError(keys_of(source))

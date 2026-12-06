@@ -263,30 +263,38 @@ def range_bounds(node: ast.AST | None, constants: dict[str, int] | None = None) 
     return None if len(resolved) == 3 and resolved[2] == 0 else resolved
 
 
-def target_ranges(
-    target: ast.AST, iterable: ast.AST, constants: dict[str, int]
-) -> Iterator[tuple[str, tuple[int, ...]]]:
-    """(seed name, range bounds) for each seed-named loop target that takes the values of a range: a bare target
-    over a range, the second target of enumerate(range(...)), or each target of zip over ranges."""
+def target_ranges(target: ast.AST, iterable: ast.AST, constants: dict[str, int]) -> Iterator[tuple[str, range]]:
+    """(seed name, values) for each seed-named loop target that takes the values of a range: a bare target over a
+    range, the second target of enumerate(range(...)), or each target of zip over ranges, which stops at the
+    shortest; a zip with an argument of unresolved length adds no seed."""
     if isinstance(target, ast.Name | ast.Attribute):
         name = target_name(target)
         if name and seed_name(name) and (bounds := range_bounds(iterable, constants)) is not None:
-            yield name, bounds
+            yield name, range(*bounds)
         return
     if not (isinstance(target, ast.Tuple) and isinstance(iterable, ast.Call) and isinstance(iterable.func, ast.Name)):
         return
-    if iterable.func.id == "enumerate" and len(target.elts) == 2 and iterable.args:
+    if iterable.func.id == "enumerate" and len(target.elts) == 2 and len(iterable.args) >= 1:
         yield from target_ranges(target.elts[1], iterable.args[0], constants)
-    elif iterable.func.id == "zip" and len(target.elts) == len(iterable.args):
-        for element, argument in zip(target.elts, iterable.args, strict=True):
-            yield from target_ranges(element, argument, constants)
+    elif iterable.func.id == "zip" and len(target.elts) == len(iterable.args) and not iterable.keywords:
+        spans = [range_bounds(argument, constants) for argument in iterable.args]
+        if any(bounds is None for bounds in spans):
+            return
+        values = [range(*bounds) for bounds in spans if bounds is not None]
+        shortest = min(len(v) for v in values)
+        for element, taken in zip(target.elts, values, strict=True):
+            name = target_name(element) if isinstance(element, ast.Name | ast.Attribute) else None
+            if name and seed_name(name):
+                yield name, taken[:shortest]
 
 
 def literals(tree: ast.AST) -> Iterator[tuple[str, int]]:
     """(seed name, value) for every integer literal in a seed position."""
     constants = module_integers(tree)
     rebound = rebound_integers(tree)
-    seeded = seed_functions(tree)
+    counts = binding_counts(tree)
+    # A function name that a parameter, assignment or import also binds may name another callable at a map site.
+    seeded = {name: parameter for name, parameter in seed_functions(tree).items() if counts[name] == 1}
     for node in ast.walk(tree):
         if isinstance(node, ast.Call) and call_name(node) in MAP_CALLS and len(node.args) >= 2:
             # map(f, range(...)) hands each value to the seed-named first parameter of f, a bare name of a
@@ -301,8 +309,8 @@ def literals(tree: ast.AST) -> Iterator[tuple[str, int]]:
             # is a literal or a module-level integer constant; a bound read at run time stays outside the scan.
             if any(isinstance(n, ast.Name) and seed_name(n.id) for n in ast.walk(node.target)):
                 refuse_rebound_bound(node.iter, rebound)
-            for loop_name, bounds in target_ranges(node.target, node.iter, constants):
-                yield from ((loop_name, value) for value in range(*bounds))
+            for loop_name, taken in target_ranges(node.target, node.iter, constants):
+                yield from ((loop_name, value) for value in taken)
         if isinstance(node, ast.Call):
             name = call_name(node)
             if name in SEEDING_CALLS and node.args and (value := integer(node.args[0])) is not None:
