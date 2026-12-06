@@ -14,7 +14,9 @@ integer literal in a seed position:
   ``PCG64``, ``MT19937``, ``Philox``, ``SFC64``);
 - the ``default`` of an argparse option whose flag carries ``seed``;
 - each value of a seeds-named ``range(...)``, ``tuple(range(...))`` or ``list(range(...))`` with integer literal
-  arguments.
+  arguments;
+- each value of a ``range(...)`` that a seed-named ``for`` or comprehension target iterates, when every argument is
+  an integer literal or a module-level name bound once to one; a bound read at run time stays outside the scan.
 
 Each literal is keyed by (file, seed name, value). ci/reproduction_seeds.json
 lists the keys that reproduce retained records, approved plans and known
@@ -147,20 +149,41 @@ def call_name(node: ast.Call) -> str | None:
     return target_name(node.func)
 
 
-def range_bounds(node: ast.AST | None) -> tuple[int, ...] | None:
-    """The integer literal arguments of range(...), tuple(range(...)) or list(range(...)), or None."""
+def module_integers(tree: ast.AST) -> dict[str, int]:
+    """Module-level names bound once, to an integer literal."""
+    bound: dict[str, list[int | None]] = {}
+    for node in getattr(tree, "body", []):
+        if isinstance(node, ast.Assign | ast.AnnAssign) and node.value is not None:
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            for target in targets:
+                if isinstance(target, ast.Name):
+                    bound.setdefault(target.id, []).append(integer(node.value))
+    return {name: values[0] for name, values in bound.items() if len(values) == 1 and values[0] is not None}
+
+
+def range_bounds(node: ast.AST | None, constants: dict[str, int] | None = None) -> tuple[int, ...] | None:
+    """The integer arguments of range(...), tuple(range(...)) or list(range(...)), each a literal or a name of
+    constants, or None."""
     wrapped = isinstance(node, ast.Call) and call_name(node) in ("tuple", "list") and len(node.args) == 1
     if isinstance(node, ast.Call) and wrapped and not node.keywords:
         node = node.args[0]
     if not (isinstance(node, ast.Call) and call_name(node) == "range" and node.args and not node.keywords):
         return None
-    bounds = [integer(argument) for argument in node.args]
+    known = constants or {}
+    bounds = [known.get(argument.id) if isinstance(argument, ast.Name) else integer(argument) for argument in node.args]
     return None if any(bound is None for bound in bounds) else tuple(b for b in bounds if b is not None)
 
 
 def literals(tree: ast.AST) -> Iterator[tuple[str, int]]:
     """(seed name, value) for every integer literal in a seed position."""
+    constants = module_integers(tree)
     for node in ast.walk(tree):
+        if isinstance(node, ast.For | ast.AsyncFor | ast.comprehension):
+            # A seed-named loop target over a range takes each value of the range as a seed, whether the bound
+            # is a literal or a module-level integer constant; a bound read at run time stays outside the scan.
+            name = target_name(node.target)
+            if name and seed_name(name) and (bounds := range_bounds(node.iter, constants)) is not None:
+                yield from ((name, value) for value in range(*bounds))
         if isinstance(node, ast.Call):
             name = call_name(node)
             if name in SEEDING_CALLS and node.args and (value := integer(node.args[0])) is not None:
