@@ -82,7 +82,7 @@ def column_reading(job: tuple[Matrix, int]) -> list[Fraction]:
 
 def read_matrix(q: Matrix) -> Matrix:
     """The readout of every column: entry [l - 1][k - 1] is the reading of Q[l, k]."""
-    columns = parallel.ordered_map(column_reading, [(q, k) for k in range(1, DIMENSION)])
+    columns = parallel.ordered_map(column_reading, [(q, k) for k in range(1, DIMENSION)], min_items=2)
     return [[columns[c][r] for c in range(PURE)] for r in range(PURE)]
 
 
@@ -100,7 +100,7 @@ def gram_value(job: tuple[Matrix, int]) -> Fraction:
 
 
 def gram_values(q: Matrix) -> list[Fraction]:
-    return parallel.ordered_map(gram_value, [(q, u) for u in range(1, DIMENSION)])
+    return parallel.ordered_map(gram_value, [(q, u) for u in range(1, DIMENSION)], min_items=2)
 
 
 def intensities(w: list[Fraction]) -> list[Fraction]:
