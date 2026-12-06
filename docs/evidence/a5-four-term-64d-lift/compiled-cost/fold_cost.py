@@ -94,7 +94,7 @@ def block_row(name: str, terms: tuple[int, ...], lift: str, c: int) -> dict[str,
 
 def main() -> None:
     start = time.time()
-    rows = []
+    rows: list[dict[str, Any]] = []
     for name, terms in pft.OPERANDS.items():
         w = rec.span((terms[0] ^ terms[1], terms[0] ^ terms[2], rec.HALF))
         for lift in ("OpO", "OmO"):
