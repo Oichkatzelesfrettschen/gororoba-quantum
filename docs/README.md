@@ -1,3 +1,4 @@
+| A5 four-term blocks at A_6 | the four-term blocks of every pure two-flat operand lifted to 64D as (O, 0), (0, O), (O, O) and (O, -O): signed copies of the 32D blocks (8 x 8 blocks for (O, +-O)), nullity twice the 32D nullity, and the fold F(u, v) = (u + v, u - v) of index 2^32 | [A5 64D lift](evidence/a5-four-term-64d-lift/README.md), [predictions](evidence/a5-four-term-64d-lift/predictions.md) |
 # Documentation map
 
 This page is the single entry to the repository's documents. Rules live in the agent guides, measured facts in the

@@ -270,11 +270,12 @@ def census_item(terms: tuple[int, int, int, int]) -> dict[str, Any]:
     }
 
 
+def build_fold_dets() -> dict[str, int]:
+    return {"Z32": int(flint.fmpz_mat(fold_matrix(16)).det()), "Z64": int(flint.fmpz_mat(fold_matrix(HALF)).det())}
+
+
 def build() -> dict[str, Any]:
-    record: dict[str, Any] = {
-        "fold_det": {"Z32": int(flint.fmpz_mat(fold_matrix(16)).det()), "Z64": int(flint.fmpz_mat(fold_matrix(HALF)).det())},
-        "operands": {},
-    }
+    record: dict[str, Any] = {"fold_det": build_fold_dets(), "operands": {}}
     for name, terms in pft.OPERANDS.items():
         record["operands"][name] = {
             "terms": list(terms),
