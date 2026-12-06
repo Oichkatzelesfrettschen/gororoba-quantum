@@ -1,0 +1,9 @@
+Read the workspace guide the workspace AGENTS.md first, then AGENTS.md and ci/AGENTS.md in this repository.
+
+Role: code reviewer (codex, gpt-daybreak-blue-latest, medium effort). Find correctness defects. The red-teamer (agy, gemini-4-neon-medium) received the same brief with the role: find a way this change hides a real lint or type defect, weakens a contract, or alters a probe result.
+
+Subject: gororoba-quantum pull request https://github.com/Oichkatzelesfrettschen/gororoba-quantum/pull/1182, branch evidence-lint-contracts, head 7b7fdccadc3d199702f3f83d146c2bb1ea70a6d2, against origin/main. Read `git diff origin/main...HEAD` and `gh pr view`.
+
+Claims: (1) the thirteen pathion names belong in the standalone list because experiments.standalone_campaign_groups() returns them and experiment_groups() does not, so the contract's invariant holds rather than being weakened; (2) narrowing the ruff gates to exclude scratch-runs (except analysis, named explicitly) matches sources-122's mypy exclusion and drops no file the repository meant to lint; check whether ruff lints an explicitly named path under an extend-exclude directory (force-exclude behavior); (3) the typing edits in nuisance.py, r6_regression.py and scratch_ranks.py change no numeric behavior (base_batches raising on a None spec after the MIXED branch, int(str(x)) on record fields); (4) none of the edited files is digest-pinned anywhere in the workspace repositories.
+
+Rules: change no file, create no commit, run only read-only commands. For each finding give file:line, concrete failing input, expected and observed behavior, and severity (blocker, important, nit). State "no findings" per claim checked.
