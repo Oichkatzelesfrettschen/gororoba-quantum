@@ -12,6 +12,8 @@ import cataldo_wormhole_stability as cws
 import numpy as np
 import pytest
 
+POINTS_COARSE = 20
+
 
 @pytest.mark.audit
 def test_real_growing_mode_has_negative_finite_part_norm() -> None:
@@ -48,6 +50,7 @@ def test_odd_solver_is_not_the_even_solver() -> None:
         raise AssertionError(f"odd start is not y0^3: {x0}")
 
 
+@pytest.mark.audit
 def test_bracket_counts_the_pair_and_rejects_an_empty_rectangle() -> None:
     hit = csc.bracket_count(("10", csc.S2_START, 0.05, 200.0, 60, 0.0))
     if hit["count"] != 1 or max(hit["max_phase_step"]) >= 1.0:
@@ -55,6 +58,16 @@ def test_bracket_counts_the_pair_and_rejects_an_empty_rectangle() -> None:
     empty = csc.bracket_count(("10", csc.S2_START + 0.3, 0.05, 200.0, 60, 0.0))
     if empty["count"] != 0 or max(empty["max_phase_step"]) >= 1.0:
         raise AssertionError(f"rectangle away from the pair counts a root: {empty}")
+
+
+@pytest.mark.parametrize(("shift", "expected"), [(0.0, 1), (0.3, 0)])
+def test_coarse_bracket_counts_the_pair_and_rejects_an_empty_rectangle(shift: float, expected: int) -> None:
+    # The pull-request counterpart of the audit test above: the same two rectangles at a coarser perimeter sampling.
+    found = csc.bracket_count(("10", csc.S2_START + shift, 0.05, 200.0, POINTS_COARSE, 0.0))
+    if found["count"] != expected or max(found["max_phase_step"]) >= 1.0:
+        raise AssertionError(
+            f"coarse rectangle shifted by {shift}: expected count {expected}, phase steps below 1: {found}"
+        )
 
 
 RECORD = Path(__file__).resolve().parents[2] / "docs/evidence/cataldo-stability-continuation/continuation.json"
