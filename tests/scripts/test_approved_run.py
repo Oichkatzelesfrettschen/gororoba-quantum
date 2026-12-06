@@ -20,6 +20,7 @@ FAKE = """#!/bin/sh
 if [ "$1" = -c ]; then grep -q '"complete": true' "$3"; exit $?; fi
 shift
 echo "$*" >> "$CALLS"
+echo "$#" >> "$CALLS.argc"
 n=$(wc -l < "$CALLS")
 run="run$n"
 mkdir -p "$run"
@@ -89,6 +90,20 @@ def test_plans_checks_and_submits_with_identical_flags(tmp_path: Path) -> None:
     _expect("submitted dry_run=run1" in done.stdout, done.stdout)
 
 
+def test_the_submit_carries_the_check_as_one_pre_send_argument(tmp_path: Path) -> None:
+    check = 'test -f "$RUN/record.json"'
+    done, calls = _run(tmp_path, "--check", check, "--", "--groups", "g")
+    _expect(done.returncode == 0, done.stdout + done.stderr)
+    _expect(calls[1].endswith(f"--pre-send-check {check}"), calls[1])
+    counts = (tmp_path / "calls.argc").read_text().split()
+    _expect(counts[1] == str(len(calls[1].split()) - len(check.split()) + 1), f"argument counts {counts}")
+
+
+def test_without_a_check_the_submit_takes_no_pre_send_argument(tmp_path: Path) -> None:
+    done, calls = _run(tmp_path, "--", "--groups", "g")
+    _expect(done.returncode == 0 and "--pre-send-check" not in calls[1], calls[1])
+
+
 def test_a_failed_check_sends_nothing(tmp_path: Path) -> None:
     done, calls = _run(tmp_path, "--check", "false", "--", "--groups", "g")
     _expect(done.returncode == 1 and len(calls) == 1, f"{done.returncode} {calls}")
@@ -105,7 +120,7 @@ def test_refusals_past_the_attempts_exit_3(tmp_path: Path) -> None:
     _expect(done.returncode == 3 and len(calls) == 4, f"{done.returncode} {calls}")
 
 
-@pytest.mark.parametrize("flag", ["--submit", "--approved-record", "--approved-record-sha256"])
+@pytest.mark.parametrize("flag", ["--submit", "--approved-record", "--approved-record-sha256", "--pre-send-check"])
 def test_submit_flags_belong_to_the_runner(tmp_path: Path, flag: str) -> None:
     done, calls = _run(tmp_path, "--", "--groups", "g", flag)
     _expect(done.returncode == 2 and not calls, f"{done.returncode} {calls}")
