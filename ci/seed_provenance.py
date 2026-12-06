@@ -193,17 +193,32 @@ def binding_counts(tree: ast.AST) -> Counter[str]:
     return counts
 
 
+def literal_bindings(tree: ast.AST) -> Iterator[str]:
+    """Each name an integer literal binds: an assignment target, an unpacked element of a literal tuple or list,
+    or a walrus target."""
+    for node in ast.walk(tree):
+        if isinstance(node, ast.NamedExpr) and integer(node.value) is not None:
+            yield node.target.id
+        if not isinstance(node, ast.Assign | ast.AnnAssign) or node.value is None:
+            continue
+        for target in node.targets if isinstance(node, ast.Assign) else [node.target]:
+            if isinstance(target, ast.Name) and integer(node.value) is not None:
+                yield target.id
+            elif (
+                isinstance(target, ast.Tuple | ast.List)
+                and isinstance(node.value, ast.Tuple | ast.List)
+                and len(target.elts) == len(node.value.elts)
+            ):
+                for element, value in zip(target.elts, node.value.elts, strict=True):
+                    if isinstance(element, ast.Name) and integer(value) is not None:
+                        yield element.id
+
+
 def rebound_integers(tree: ast.AST) -> frozenset[str]:
     """Names an integer literal binds somewhere in the module that are not module constants bound once: a name
-    rebound in any scope or branch, or a local bound once inside a function, has no value the literal scan reads."""
-    literal_bound = frozenset(
-        target.id
-        for node in ast.walk(tree)
-        if isinstance(node, ast.Assign | ast.AnnAssign) and node.value is not None and integer(node.value) is not None
-        for target in (node.targets if isinstance(node, ast.Assign) else [node.target])
-        if isinstance(target, ast.Name)
-    )
-    return literal_bound - module_integers(tree).keys()
+    rebound in any scope or branch, unpacked from a literal tuple or bound by a walrus, or a local bound once
+    inside a function, has no value the literal scan reads."""
+    return frozenset(literal_bindings(tree)) - module_integers(tree).keys()
 
 
 def range_call(node: ast.AST | None) -> ast.Call | None:
@@ -309,7 +324,8 @@ def literals(tree: ast.AST) -> Iterator[tuple[str, int]]:
             # top-level function of this module; an attribute such as other.f names another callable.
             mapped = node.args[0].id if isinstance(node.args[0], ast.Name) else None
             if mapped in seeded:
-                refuse_rebound_bound(node.args[1], rebound)
+                for inner in ast.walk(node.args[1]):
+                    refuse_rebound_bound(inner, rebound)
             if mapped in seeded and (bounds := range_bounds(node.args[1], constants)) is not None:
                 yield from ((seeded[mapped], value) for value in range(*bounds))
         if isinstance(node, ast.For | ast.AsyncFor | ast.comprehension):
@@ -354,6 +370,9 @@ def literals(tree: ast.AST) -> Iterator[tuple[str, int]]:
                 name = target_name(target)
                 if name is None:
                     continue
+                if seeds_name(name) and node.value is not None:
+                    for inner in ast.walk(node.value):
+                        refuse_rebound_bound(inner, rebound)
                 if seed_name(name) and (value := integer(node.value)) is not None:
                     yield name, value
                 elif seeds_name(name) and isinstance(node.value, ast.Tuple | ast.List):
@@ -363,7 +382,6 @@ def literals(tree: ast.AST) -> Iterator[tuple[str, int]]:
                 elif seeds_name(name) and range_call(node.value) is not None:
                     # A range of seeds, bare or wrapped in tuple() or list(), generates values that no draw index
                     # names; each one is accounted as a literal.
-                    refuse_rebound_bound(node.value, rebound)
                     if (bounds := range_bounds(node.value, constants)) is not None:
                         yield from ((name, value) for value in range(*bounds))
 

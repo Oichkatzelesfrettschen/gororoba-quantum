@@ -33,3 +33,27 @@ The Advisor ran three fixtures against the second head, which showed two defects
 The third fixture behaves as intended: a rebound bound passed through `map` raises.
 
 `ci/seed_provenance.py --check` on the result: 1,302 seed literals accounted.
+
+## Second red-team round, final head
+
+agy (gemini-4-neon-medium) was asked for seed ranges, bounded by literals or names an integer literal binds, that the scan neither counts nor refuses.
+
+**Fixed in code; each shape has a fail-closed test:**
+- a bound unpacked from a literal tuple (`N, M = 3, 4`);
+- a bound bound by a walrus;
+- a rebound bound under a keyword wrapper (`sorted(range(N), reverse=True)`) in a `SEEDS` assignment or a `map` argument. The `SEEDS` and `map` branches now walk their value for the refusal, as the loop branch does.
+
+**Fixed in text:** the paragraph states that:
+- only an assignment to a seeds-named name counts a range;
+- `enumerate` and `zip` targets are tuple targets over a positional `enumerate` or a keyword-free `zip`;
+- a literal-bound name is bound by assignment, literal unpacking or walrus.
+
+**Open on issue 1115** (forms the scan neither counts nor refuses):
+- `match` captures of a literal subject;
+- unary operators over names;
+- list or starred targets;
+- `enumerate(iterable=...)`, `zip(..., strict=True)` and keyword wrappers around literal ranges;
+- `[*range(3)]`, `iter`, `set`, slicing and `builtins.range`;
+- `SEEDS` bound by unpacking, walrus, a default, a keyword or a dict entry;
+- lambda, nested, keyword and second-parameter map callables;
+- an NFKC-normalized identifier that the raw-text prefilter misses.
