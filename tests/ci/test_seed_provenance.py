@@ -336,7 +336,8 @@ def test_a_constant_rebound_in_any_scope_has_no_single_value(rebind: str, loop: 
         "import random\nN, M = 3, 4\nfor seed in range(N):\n    random.Random(seed)\n",
         "import random\n(N := 3)\nfor seed in range(N):\n    random.Random(seed)\n",
         "N = 2\nN = 3\nSEEDS = sorted(range(N), reverse=True)\n",
-        "import random\nN = 2\nN = 3\ndef run(seed):\n    random.Random(seed)\nlist(map(run, sorted(range(N), reverse=True)))\n",
+        "import random\nN = 2\nN = 3\ndef run(seed):\n    random.Random(seed)\n"
+        "list(map(run, sorted(range(N), reverse=True)))\n",
     ],
     ids=[
         "branches",
