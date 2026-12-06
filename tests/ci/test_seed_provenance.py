@@ -325,6 +325,21 @@ def test_a_constant_rebound_in_any_scope_has_no_single_value(rebind: str, loop: 
 
 
 @pytest.mark.parametrize(
+    "source",
+    [
+        "import random\nif CONDITION:\n    N = 2\nelse:\n    N = 3\nfor seed in range(N):\n    random.Random(seed)\n",
+        "import random\ndef g():\n    n = 2\n    n = 3\n    for seed in range(n):\n        random.Random(seed)\n",
+        "import random\nN = 3\nmatch VALUE:\n    case N:\n        pass\nfor seed in range(N):\n    random.Random(seed)\n",
+        "import random\nN = 3\nN = 4\nfor state.seed in range(N):\n    random.Random(state.seed)\n",
+    ],
+    ids=["branches", "function-local", "match-capture", "attribute-target"],
+)
+def test_a_bound_rebound_in_a_branch_a_function_or_a_pattern_fails_closed(source: str) -> None:
+    with pytest.raises(seed_provenance.SeedError, match="rebinds"):
+        keys_of(source)
+
+
+@pytest.mark.parametrize(
     "loop",
     [
         "for seed in range(+5):",
