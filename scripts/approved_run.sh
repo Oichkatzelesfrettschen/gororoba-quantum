@@ -12,9 +12,11 @@
 # approval is spent.
 #
 # CHECK runs from gororoba_quantum/ with RUN set to the dry run's directory; a nonzero exit stops the run before
-# the submit. The submit plans afresh and an envelope family admits calibration changes, so after a send CHECK runs
-# again on the submitted record, and a failure there (the calibration moved between the plan and the send) exits 5:
-# the job ran, and its record lies outside what CHECK admits. LIVE_RUN_ARGS are the case's live_run.py flags without --submit; GOROROBA_IBM_ACCOUNT selects the
+# the submit. The submit plans afresh and an envelope family admits calibration changes, so the submit also runs
+# CHECK (live_run.py --pre-send-check) before each batch's send, on a view of the record at that batch's own
+# snapshot; a failure there sends nothing and leaves the approval unspent when it is the first batch. After a send
+# CHECK runs again on the submitted record, and a failure there exits 5: the job ran, and its record lies outside
+# what CHECK admits. LIVE_RUN_ARGS are the case's live_run.py flags without --submit; GOROROBA_IBM_ACCOUNT selects the
 # account as for live_run.py.
 #
 # Usage: sh scripts/approved_run.sh [--attempts N] [--check CMD] [--log DIR] -- LIVE_RUN_ARGS...
@@ -46,7 +48,7 @@ while [ $# -gt 0 ]; do
 done
 [ $# -gt 0 ] || usage
 for arg in "$@"; do
-	case $arg in --submit | --approved-record | --approved-record-sha256) usage ;; esac
+	case $arg in --submit | --approved-record | --approved-record-sha256 | --pre-send-check) usage ;; esac
 done
 root=$(pwd)
 [ -n "$log" ] || log=$(mktemp -d)
@@ -73,6 +75,7 @@ while [ "$attempt" -le "$attempts" ]; do
 	sha=$(sha256sum "$run/record.json" | cut -c1-64)
 	status=0
 	"$PYTHON" live_run.py "$@" --submit --approved-record "$run" --approved-record-sha256 "$sha" \
+		${check:+--pre-send-check "$check"} \
 		> "$log/submit-$attempt.log" 2>&1 || status=$?
 	consumed=
 	for marker in "$run"/approval-consumed.json "$run"/approval-consumed-attempt-*.json; do

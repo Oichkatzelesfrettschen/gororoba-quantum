@@ -116,7 +116,11 @@ and the Kaggle noise-snapshot rule.
   from the repository root, with FLAGS the case's live_run.py flags. It plans,
   runs CMD from gororoba_quantum/ with RUN set to the dry run's directory (a
   self-check, a placement check, a digest or budget comparison), and on success
-  submits with the identical flags, the record and its digest. A backend
+  submits with the identical flags, the record and its digest. The submit
+  runs CMD again before each batch's send (`live_run.py --pre-send-check`),
+  with RUN set to the run directory, or for an envelope batch to a view of it
+  whose planning snapshot is the batch's own; a failure there sends nothing
+  and spends no approval. A backend
   republishes its calibration many times a day, and any changed value
   touching the packed circuits refuses the submit, so the plan and the submit
   run with no operator review between them: the review belongs to the case
@@ -159,7 +163,8 @@ and the Kaggle noise-snapshot rule.
   the compiled bytes re-plans, at most `msq_envelope.MAX_REPLANS` times. Each
   attempt writes `approval-consumed-attempt-N.json`, and attempt 2
   (`--envelope-fallback RUN_DIR`) runs only on the fallback signature of
-  `msq_envelope.fallback_permitted`, within the cap C
+  `msq_envelope.fallback_permitted`, within the cap C, and repeats attempt
+  1's `--pre-send-check CMD` when attempt 1 ran one
   ([design](../../design/measurement-sequence-adaptive-envelope.md)). Every
   other family keeps value binding.
 - Calibration is a property of the run. live_run.py fetches each backend's
