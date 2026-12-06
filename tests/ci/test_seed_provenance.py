@@ -232,3 +232,23 @@ def test_a_tuple_or_list_of_a_range_of_seeds_is_accounted_value_by_value() -> No
         keys, _flags = seed_provenance.text_literals("probe.py", f"DEFAULT_SEEDS = {wrapper}(range(3, 5))\n")
         if keys != [("probe.py", "DEFAULT_SEEDS", value) for value in (3, 4)]:
             raise AssertionError((wrapper, keys))
+
+
+def test_a_loop_over_a_range_of_seeds_is_accounted_value_by_value() -> None:
+    keys, _flags = seed_provenance.text_literals("probe.py", "import random\nfor seed in range(3):\n    random.Random(seed)\n")
+    if sorted(keys) != [("probe.py", "seed", value) for value in range(3)]:
+        raise AssertionError(keys)
+
+
+def test_a_comprehension_over_a_constant_range_of_seeds_is_accounted() -> None:
+    source = "import random\nPOINTS = 4\nrows = [random.Random(seed) for seed in range(POINTS)]\n"
+    keys, _flags = seed_provenance.text_literals("probe.py", source)
+    if sorted(keys) != [("probe.py", "seed", value) for value in range(4)]:
+        raise AssertionError(keys)
+
+
+def test_a_loop_with_an_unresolved_bound_or_a_counter_name_adds_no_seed() -> None:
+    source = "import random\nfor seed in range(n):\n    random.Random(seed)\nfor index in range(3):\n    random.Random(index)\n"
+    keys, _flags = seed_provenance.text_literals("probe.py", source)
+    if keys:
+        raise AssertionError(keys)
