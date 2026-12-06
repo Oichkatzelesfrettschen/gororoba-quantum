@@ -17,3 +17,34 @@
 
 The reconciliation note (`docs/notes/topics/casimir-wormhole-zpe-reconciliation.md`, section 4 and findings 3 and 7
 of the radial-stability section) reads both.
+
+## Counting roots past the last accepted step
+
+The last accepted step (C = 105/32) has s^2 = -1.1181733e-3 + 6.27e-10 i, so the principal s = 9.38e-9 + 0.03344 i;
+the two rejected steps at C = 82/25 (overlap, and once winding) have s^2 = -7.875e-4 + 2.6e-10 i and s = 4.7e-9 +
+0.02806 i. Every point sits within 1e-8 of Re(s) = 0, the boundary where the decaying outer condition stops decaying.
+The tracked quantity near the threshold is therefore the distance to that boundary, not the small Im(s^2).
+
+- The outer root takes the principal square root of gamma^2 + 4 (alpha s^2 - beta) at the last node
+  (`scripts/cataldo_wormhole_stability.py`, `_starts`), so its cut in s^2 is the ray s^2 < (beta - gamma^2 / 4) / alpha,
+  which the continuation script treats as the negative real axis. A convex contour, such as the rectangles the script
+  uses, that encloses the root and its conjugate contains the segment between them, and that segment meets the ray
+  exactly when the endpoint lies to the right of Re(s^2) of the root. Computed from `_Shooting.at_nodes` at the last
+  node (alpha = 0.3334 > 0): the endpoint is -2.38e-6 at l_out = 2000 and -2.40e-4 at l_out = 200 for both C = 105/32
+  and C = 82/25, right of Re(s^2) = -1.118e-3 and -7.875e-4, so the segment meets the cut at both steps and both
+  radii. A contour enclosing the pair therefore counts nothing until one analytic sheet is chosen and validated on
+  its interior. The endpoint values are a session computation on the compute workstation at gororoba-quantum
+  origin/main, not a retained record.
+- A count that survives works in s on a compact region of Re(s) > 0, starting from the accepted seed and the two rejected
+  points. It integrates the unnormalized matching determinant, or one divided by a proven nonvanishing analytic factor
+  (the log derivative of an absolute-value normalization is not holomorphic). The integration error and the outer-tail
+  truncation are bounded uniformly on the contour, below the minimum modulus there.
+- If the region must touch Re(s) = 0, the count stops and a threshold or asymptotic analysis takes over. A finite-box
+  Dirichlet count is a separate control, not a validation of the outgoing condition.
+- On one analytic, conjugation-symmetric domain that contains both roots, the centered contour moments m_1, m_2 give the
+  pair discriminant 2 m_2 - m_1^2, which separates a conjugate pair, a repeated root and two real roots without
+  eigenfunction overlap. Neither premise holds automatically at the continuum edge.
+
+The values above are read from `continuation.json`; no new integration ran. The Rouché disk statement of the DeepMind
+Formal Papers library (`PaperLib/Analysis/Complex/RoucheDisk.lean`, formal-papers commit 91adefe) and the
+error-controlled contour of Barker et al. (PMC5869606, sections f and g) are cited methods: the Lean file was located, not read or built, and the contour method was not run.
