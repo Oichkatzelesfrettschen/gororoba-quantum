@@ -4,7 +4,9 @@ The block construction is that of gororoba_quantum/pathion_four_term_block.py, e
 qubits for the 8 x 8 blocks of the 64D lifts (O, O) and (O, -O) in scripts/a5_four_term_64d_lift.py. The folded circuit
 puts H on the bit-5 data qubit before and after. No coupling map, so the transpiler runs no layout or routing pass.
 
-    GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 "$PYTHON" -B docs/evidence/a5-four-term-64d-lift/compiled-cost/fold_cost.py
+    "$PYTHON" -B docs/evidence/a5-four-term-64d-lift/compiled-cost/fold_cost.py
+
+with GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 set, as for every Qiskit run here.
 """
 
 from __future__ import annotations
