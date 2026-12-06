@@ -22,7 +22,8 @@ runs no layout or routing pass and so needs no seed.
   equal cz counts hold by construction; the record does not synthesize H M H on its own.
 - **C2 held.** H M H is not block diagonal on bit 5 for any block, so no selector qubit can be dropped. C2 restates L5
   of the [64D record](../README.md) block by block, so the two count as one line of evidence.
-  32D partners cost 16 to 32 together. That the two partner circuits reproduce
+- **C3 held.** One 8 x 8 circuit costs 33 to 59 cz, and the two 4 x 4 circuits of its 32D partners cost 16 to 32
+  together. That the two partner circuits reproduce
   the block's levels is a hypothesis suggested by L8 and L9, not checked here.
 - **C4 held.** Two transpiles of the same circuit give identical counts.
 

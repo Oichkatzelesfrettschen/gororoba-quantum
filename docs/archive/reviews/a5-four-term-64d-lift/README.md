@@ -12,8 +12,8 @@ read the pull-request body. Both called the finite computation sound. The Adviso
 | `kernel_reconstructed` stayed true when no signed equivalence was found, and L3 omitted the signed-equivalence flag; the census lacked an (O, 0) signed-equivalence count | agy | fixed: a block without a signed copy fails the kernel check, L3 requires the flag, and the census counts L1 signed equivalence (1085) |
 | The L6 control exercised only the (O, 0) half of the coefficient-2 mutant | codex | fixed: the self-test scales (O, 0), (O, O) and (O, -O), and requires that a block with one doubled entry is not read as a signed copy |
 | The module docstring named only L1 to L6 | agy | fixed |
-| The four lifts may share one kernel, which would place the 2^(r/2) index on one lattice | agy | tested as L9, written before its run (95dfe7971): held on all 1085 operands; the index derivation from it stays open |
-| The 2^(r/2) index may come from a decomposition K_1 (+) K_1 | codex | open: recorded as a hypothesis in the record's README; not tested |
+| The four lifts may share one kernel, which would place the 2^(r/2) index on one lattice | agy | tested as L9, written before its run (95dfe7971): held on all 1085 operands; with L3 it gives the 2^(r/2) index (Advisor row below) |
+| The 2^(r/2) index may come from a decomposition K_1 (+) K_1 | codex | superseded: the kernel is K_1 (+) D K_1 with D = I modulo 2 (L3 and L9), which gives the index; see the Advisor row below |
 | The pull request carries link repairs of the merged chart-route review | codex | boundary: the repairs make `scripts/check_markdown_links.py` pass on main, and a separate pull request would cost its own hosted round |
 | The Evidence section of the body omits `docs/README.md` | agy | fixed in the body |
 | The prediction table and the 64D operator share the `cd_sign` recursion | codex | boundary: the four doubling cases were derived by hand from `cd_core.py` by both reviewers, which narrows a shared defect to the product convention itself |
