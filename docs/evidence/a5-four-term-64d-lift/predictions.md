@@ -90,3 +90,7 @@ before their run.
   vector of L_(O, 0).
 
 Outcome: L9 held on all 1085 operands, B12 and C8 included.
+
+After the L9 outcome, review (the Advisor) derived the L7 index from L3 and L9: the kernel is K_1 (+) D K_1 on
+matched coordinates with D = I modulo 2, so the folded index is |K_1 / 2 K_1| = 2^(r/2). The record's README holds the
+derivation; L7's prediction stays as written and failed.

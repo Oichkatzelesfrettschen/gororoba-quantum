@@ -410,6 +410,20 @@ def self_test() -> None:
     bad = [[2 * v if (i, j) == (0, 0) else v for j, v in enumerate(row)] for i, row in enumerate(partner)]
     require(signed_equivalence(bad, partner) is None, "L6: an entry 2 still reads as a signed copy")
     require(shared_kernel(terms), "L9 control: B12 fails")
+    other = kernel(operator(pft.OPERANDS["C8"], "O0"))
+    m_b12 = operator(terms, "O0")
+    require(
+        any(any(sum(m_b12[i][j] * vec[j] for j in range(DIM)) for i in range(DIM)) for vec in other),
+        "L9: the containment test accepts another operand's kernel",
+    )
+    require(lattice_index([[2, 0], [0, 1]]) == 2, "L7: the Smith index misses a factor 2")
+    blocks = [block(operator32(terms), [c ^ a0 ^ v for v in v0], [c ^ v for v in v0]) for c in cosets(v0, HALF)]
+    spectra = {tuple(charpoly(b)) for b in blocks}
+    require(len(spectra) > 1, "L8 control: every partner block has one spectrum")
+    require(
+        any(doubled_charpoly(b) != doubled_charpoly(blocks[0]) for b in blocks),
+        "L8: a wrong partner coset passes",
+    )
     require(int(flint.fmpz_mat(fold_matrix(1)).det()) == -2, "the fold on Z^2 has det -2")
     print("self-test passed")
 

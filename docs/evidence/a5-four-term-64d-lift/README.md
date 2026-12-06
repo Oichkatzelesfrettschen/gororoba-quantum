@@ -45,11 +45,17 @@ integer computations (python-flint). The predicted tables come from cd_core.cd_s
   operators on u + v and u - v, since the high half carries right-multiplication signs.
 - **L7, added before its run, failed.** The prediction was that the folded integer kernel F K has index 2^r in its
   saturation for (O, +-O), where r is the kernel rank. The observed index is 2^(r/2) on all four lifts and all 1085
-  operands: 2^12 for B12 and 2^8 for C8. This matches the fold's index 2^(n/2) on Z^n, applied to the kernel. The
-  mechanism is open; a kernel of the form K_1 (+) K_1 would give it, and the record does not check that form.
+  operands: 2^12 for B12 and 2^8 for C8. This matches the fold's index 2^(n/2) on Z^n, applied to the kernel.
 - **L9, added after review, before its run, held.** The four lifts share one kernel: every kernel vector of L_(O, 0)
   lies in the kernels of L_(0, O), L_(O, O) and L_(O, -O), and the nullities are equal. The agy red team proposed it.
-  It locates the 2^(r/2) fold index on one lattice; a derivation of the index from it is not written here.
+  Since L_(O, +-O) = L_(O, 0) +- L_(0, O), its independent content is ker L_(O, 0) in ker L_(0, O); the other two
+  containments follow.
+- **Why the fold index is 2^(r/2) (inferred from L3 and L9, not a separate computation).** By L3 the kernel of
+  L_(O, 0) is K_1 (+) D K_1, where K_1 is the saturated integer kernel of the 32D blocks on the low half and D is the
+  diagonal sign matrix of the high blocks, read on the matched coordinates x and 32 + x. By L9 the other lifts share
+  it. Under (s, t) = (a + b, a - b), the saturation of F K is the set of (s, t) in K_1 x D K_1 with s = t modulo 2, and
+  F K is 2 K_1 x 2 D K_1. Since D = I modulo 2, the congruence cuts K_1 x D K_1 by |K_1 / 2 K_1| = 2^(r/2), and the
+  index is 2^r / 2^(r/2) = 2^(r/2).
 - **Census (1085 pure two-flat operands of A_5).** L1 to L6, L8 and L9 hold on all 1085, and L7 fails on every
   operand of nonzero nullity. Their 32D nullities are 0, 4, 8 and 12
   on 329, 168, 294 and 294 operands, and every lift doubles them.
@@ -64,7 +70,8 @@ integer computations (python-flint). The predicted tables come from cd_core.cd_s
 - The star-lattice boundary symmetry of order 672 at 32D and 64D is already retained in
   [cd-star-lattice-tower](../../notes/topics/cd-star-lattice-tower.md) and is not recomputed here.
 - The compiled-cost comparison, the second half of MATH-332, is the exploratory record
-  [compiled-cost/](compiled-cost/README.md): on B12 and C8, folding moves the cost and saves no entangling gate. No QPU
+  [compiled-cost/](compiled-cost/README.md), narrowed to the 8 x 8 blocks of (O, +-O) of B12 and C8; the bit-5-controlled
+  pair of 4 x 4 blocks, the lift (O, 0), is not compiled there, so that half of MATH-332 stays open. No QPU
   run was made, and the record makes no claim about post-quantum cryptography.
 
 ## Reproduce
