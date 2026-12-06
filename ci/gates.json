@@ -5250,6 +5250,24 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_twist_phase_reference.py --check docs/evidence/a5-twist-phase-reference/result.json",
+      "name": "core-a5-twist-phase-reference",
+      "seconds": 60.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-twist-phase-reference/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_twist_phase_reference.py --self-test && \"$PYTHON\" -B -W error -O scripts/a5_twist_phase_reference.py --self-test",
+      "name": "core-a5-twist-phase-reference-self-test",
+      "seconds": 60.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_select_sign_mutation.py --check docs/evidence/a5-select-sign-mutation/result.json",
       "name": "core-a5-select-sign-mutation",
       "seconds": 60.0,
