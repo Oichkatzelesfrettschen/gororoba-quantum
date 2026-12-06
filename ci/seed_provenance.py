@@ -201,11 +201,38 @@ def rebound_integers(tree: ast.AST) -> frozenset[str]:
     )
 
 
+def range_call(node: ast.AST | None) -> ast.Call | None:
+    """The range(...) call of range(...), or of tuple(), list(), reversed() or sorted() of one, which take the same
+    values in another order; None for anything else."""
+    while (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id in ("tuple", "list", "reversed", "sorted")
+        and len(node.args) == 1
+        and not node.keywords
+    ):
+        node = node.args[0]
+    if (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "range"
+        and 1 <= len(node.args) <= 3
+        and not node.keywords
+    ):
+        return node
+    return None
+
+
 def refuse_rebound_bound(node: ast.AST | None, rebound: frozenset[str]) -> None:
-    """A seed range bounded by a rebound integer name takes seeds no literal scan can count, so it fails closed."""
-    names = {n.id for n in ast.walk(node) if isinstance(n, ast.Name) and n.id in rebound} if node is not None else set()
+    """A seed range whose bounds are literals and module integer names, one of them rebound somewhere in the
+    module, takes seeds no literal scan can count, so it fails closed. A bound computed at run time, such as a CLI
+    seed plus a count, stays outside the scan."""
+    call = range_call(node)
+    if call is None or not all(isinstance(a, ast.Name) or integer(a) is not None for a in call.args):
+        return
+    names = sorted({a.id for a in call.args if isinstance(a, ast.Name) and a.id in rebound})
     if names:
-        raise SeedError(f"a seed range is bounded by {sorted(names)}, which the module rebinds; bind it once")
+        raise SeedError(f"a seed range is bounded by {names}, which the module rebinds; bind it once")
 
 
 def module_integers(tree: ast.AST) -> dict[str, int]:
@@ -225,25 +252,11 @@ def module_integers(tree: ast.AST) -> dict[str, int]:
 def range_bounds(node: ast.AST | None, constants: dict[str, int] | None = None) -> tuple[int, ...] | None:
     """The integer arguments of range(...), tuple(range(...)) or list(range(...)), each a literal or a name of
     constants, or None."""
-    # tuple(), list(), reversed() and sorted() of a range take the same values in another order.
-    while (
-        isinstance(node, ast.Call)
-        and isinstance(node.func, ast.Name)
-        and node.func.id in ("tuple", "list", "reversed", "sorted")
-        and len(node.args) == 1
-        and not node.keywords
-    ):
-        node = node.args[0]
-    if not (
-        isinstance(node, ast.Call)
-        and isinstance(node.func, ast.Name)
-        and node.func.id == "range"
-        and 1 <= len(node.args) <= 3
-        and not node.keywords
-    ):
+    call = range_call(node)
+    if call is None:
         return None
     known = constants or {}
-    bounds = [known.get(argument.id) if isinstance(argument, ast.Name) else integer(argument) for argument in node.args]
+    bounds = [known.get(argument.id) if isinstance(argument, ast.Name) else integer(argument) for argument in call.args]
     if any(bound is None for bound in bounds):
         return None
     resolved = tuple(b for b in bounds if b is not None)
@@ -328,12 +341,12 @@ def literals(tree: ast.AST) -> Iterator[tuple[str, int]]:
                     for element in node.value.elts:
                         if (value := integer(element)) is not None:
                             yield name, value
-                elif seeds_name(name) and refuse_rebound_bound(node.value, rebound) is None and (
-                    bounds := range_bounds(node.value, constants)
-                ) is not None:
+                elif seeds_name(name) and range_call(node.value) is not None:
                     # A range of seeds, bare or wrapped in tuple() or list(), generates values that no draw index
                     # names; each one is accounted as a literal.
-                    yield from ((name, value) for value in range(*bounds))
+                    refuse_rebound_bound(node.value, rebound)
+                    if (bounds := range_bounds(node.value, constants)) is not None:
+                        yield from ((name, value) for value in range(*bounds))
 
 
 def shard_of(relative: str) -> int:
