@@ -3,7 +3,7 @@
 Exploratory. [predictions.md](predictions.md) was written before any transpile (sha256
 f120460f14ba25506c5259a125e17a1d6d380ad661892b32e3507c4e8d6e86c4, 2026-12-06T04:52Z). [fold_cost.py](fold_cost.py) wrote
 [result.json](result.json). It imports the 64D record's block construction, uses no random draw and runs no provider
-job. The run took 8 s on the compute workstation (Qiskit 2.6.2).
+job. The committed run took 8 s on the compute workstation (Qiskit 2.6.2).
 
 ## Setting
 
@@ -36,5 +36,5 @@ blocks folding only moves the cost.
 - The likelier reading of "the same controlled operator" in MATH-332, the bit-5-controlled pair of 4 x 4 blocks of the
   lift (O, 0) on the existing four-qubit circuits, is not compiled here; that case stays open.
 - `result.json` comes from the committed `fold_cost.py`, a restructuring of the script that ran first against the
-  predictions; the two runs differ only in the `seconds` field.
+  predictions; the two outputs differ only in the `seconds` field.
 - Counts depend on the Qiskit version, so no gate replays this record.
