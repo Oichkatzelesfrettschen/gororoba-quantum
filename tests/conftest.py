@@ -81,6 +81,42 @@ def pytest_configure(config: pytest.Config) -> None:
     # caller's cap and the workers it spawns inherit the one-slot setting.
     os.environ["GOROROBA_WORKERS"] = "1"
     create_perceval_data_directory()
+    if hasattr(config, "workerinput") and config.getvalue("loadgroup"):
+        config.pluginmanager.register(LoadGroupNodeIds(), "gororoba-loadgroup-node-ids")
+
+
+class LoadGroupNodeIds:
+    """Carry each xdist_group name into the node ID that --dist loadgroup schedules by (issue 1011).
+
+    pytest-xdist 3.8.0 appends "@<group>" by assigning Item._nodeid on each worker, and LoadGroupScheduling keeps
+    the IDs sharing a suffix on one worker. From pytest 9.2.0 Node.nodeid returns str(Node._id), so that assignment
+    leaves the ID unchanged. This hook runs after xdist's and rebuilds the ID the same way when the suffix is
+    missing; under a pytest whose nodeid honors the assignment it finds the suffix present and changes nothing.
+    """
+
+    @pytest.hookimpl(trylast=True)
+    def pytest_collection_modifyitems(self, items: list[pytest.Item]) -> None:
+        for item in items:
+            names = loadgroup_names(item)
+            if names is None or item.nodeid.endswith(f"@{names}"):
+                continue
+            # A pytest whose nodeid honors xdist's assignment never reaches this import of a 9.2 module.
+            from _pytest.nodeid import NodeId
+
+            # The suffix joins the last name, params included, so NodeId.rest on the worker rebuilds the same
+            # string. The controller re-parses the reported string, so its -r summary of a parametrized grouped test
+            # shows a trailing "]" after the suffix, as any "@group" suffix does under pytest 9.2.
+            node_id: NodeId = item._id
+            last = node_id.names[-1] + ("" if node_id.params is None else f"[{node_id.params}]")
+            item._id = NodeId(path=node_id.path, names=(*node_id.names[:-1], f"{last}@{names}"))
+
+
+def loadgroup_names(item: pytest.Item) -> str | None:
+    """The suffix pytest-xdist 3.8.0 builds from an item's xdist_group marks (sorted names joined by "_"), or
+    None for an item with no mark; an empty group name still yields the bare "@" suffix xdist appends."""
+    marks = item.iter_markers("xdist_group")
+    names = {str(mark.args[0] if mark.args else mark.kwargs.get("name", "default")) for mark in marks}
+    return "_".join(sorted(names)) if names else None
 
 
 def create_perceval_data_directory() -> None:
