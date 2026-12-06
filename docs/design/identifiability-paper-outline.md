@@ -68,6 +68,7 @@ is characterized up to a stated equivalence.
 |---|---|---|---|
 | Unit Gram trace 2 + 30 t^2 | B_t by abs(t) | A5-688; `sum_dot_mutMul_e_self` | needs one calibrated scale |
 | Gram form h_Q | definite twists by Q^2; isotropy exactly at B_t | A5-729, A5-735 | sign of Q lost; an indefinite involution is isotropic |
+| Scalar-referenced contrast of one product | the signed column of Q in the labelled basis, including the Gram-blind involution at e_10 | A5-755 | sign holds in the labelled basis, not up to isomorphism; no circuit designed |
 | J on the fixed pair (e_1, e_2) | B_t from every non-scalar definite twist | A5-736 | operator-trace invariant, no circuit designed |
 | Pair moments of two units | some twists on single pairs, others only across pairs | A5-730 | property of the twist, not of the family |
 | Nullity of the non-pure 1 + (i/q) e_1 | B_t by t^2 | A5-685, A5-720 | complex scalars |

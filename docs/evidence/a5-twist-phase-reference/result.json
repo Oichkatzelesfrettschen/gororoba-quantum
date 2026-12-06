@@ -1,0 +1,44 @@
+{
+ "R1_recovery": {
+  "q1": {
+   "entries": 961,
+   "mismatches": 0
+  },
+  "q3": {
+   "entries": 961,
+   "mismatches": 0
+  },
+  "qind": {
+   "entries": 961,
+   "mismatches": 0
+  },
+  "scalar:-1": {
+   "entries": 961,
+   "mismatches": 0
+  },
+  "scalar:1": {
+   "entries": 961,
+   "mismatches": 0
+  }
+ },
+ "R2_gram_blind_pair": {
+  "contrast_identity": "-1",
+  "contrast_qind": "1",
+  "coordinate_intensities_equal": true,
+  "gram_form_equal_on_31_units": true,
+  "probe": {
+   "a": 1,
+   "b": 11,
+   "k": 10,
+   "sigma": 1
+  }
+ },
+ "R3_intensity_only_readout_separates": false,
+ "R4_untwisted_product_against_qind": [
+  [
+   10,
+   10
+  ]
+ ],
+ "R5_minus_identity_read_as": "-I in the cd_core basis"
+}
