@@ -45,6 +45,14 @@ def controlled(low: list[list[int]], high: list[list[int]], fold: bool = False) 
     return qc
 
 
+def factored(low: list[list[int]]) -> QuantumCircuit:
+    """Post hoc: when R_c = -B_c the diagonal is Z on b times the four-qubit diagonal of B_c."""
+    qc = QuantumCircuit(5)
+    qc.z(2)
+    qc.compose(fold_cost.circuit(low), qubits=[0, 1, 3, 4], inplace=True)
+    return qc
+
+
 def row(name: str, terms: tuple[int, ...], c: int) -> dict[str, Any]:
     a0 = terms[0]
     v0 = rec.span((a0 ^ terms[1], a0 ^ terms[2]))
@@ -59,12 +67,21 @@ def row(name: str, terms: tuple[int, ...], c: int) -> dict[str, Any]:
     branch_err = max(np.abs(ou[:8, :8] - m / 4).max(), np.abs(ov[:8, :8] - h @ m @ h / 4).max())
     (tu, cu), (tv, cv), (_, cp) = fold_cost.cost(u), fold_cost.cost(v), fold_cost.cost(fold_cost.circuit(low))
     terr = max(np.abs(Operator(tu).data - ou).max(), np.abs(Operator(tv).data - ov).max())
+    minus = bool(np.array_equal(np.array(high), -np.array(low)))
+    fac = None
+    if minus:
+        fq = factored(low)
+        require_close = np.abs(Operator(fq).data - ou).max()
+        if require_close > 1e-9:
+            raise SystemExit("controlled_cost: the factored circuit differs from the controlled one")
+        fac = fold_cost.cost(fq)[1]
     kind = "input0" if c == 0 else "term" if c == a0 else "generic"
     return {
         "operand": name,
         "coset": c,
         "kind": kind,
-        "high_is_minus_low": bool(np.array_equal(np.array(high), -np.array(low))),
+        "high_is_minus_low": minus,
+        "factored": fac,
         "c0_branch_err": float(branch_err),
         "transpile_err": float(terr),
         "U": cu,
@@ -89,6 +106,7 @@ def main() -> None:
         "K1_premise_high_is_minus_low_on_generic": all(r["high_is_minus_low"] for r in gen),
         "K2": all(r["U"]["cz"] > r["pft_low"]["cz"] for r in spec),
         "K3": all(r["U"]["cz"] == r["V"]["cz"] for r in rows),
+        "post_hoc_factored_equals_pft": all(r["factored"]["cz"] == r["pft_low"]["cz"] for r in gen),
         "seconds": round(time.time() - start, 1),
     }
     Path(__file__).with_name("result-controlled.json").write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
