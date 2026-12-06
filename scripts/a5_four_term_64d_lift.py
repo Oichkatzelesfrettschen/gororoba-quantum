@@ -217,7 +217,12 @@ def eight_term_blocks(terms: tuple[int, ...], lift: str) -> dict[str, Any]:
         g = gram(m)
         gram_even &= all(g[i][j] % 2 == 0 for i in range(8) for j in range(8))
         nullities.append(nullity(m))
-    return {"entries_pm1": entries_ok, "gram_even": gram_even, "block_nullities": nullities, "nullity_64": sum(nullities)}
+    return {
+        "entries_pm1": entries_ok,
+        "gram_even": gram_even,
+        "block_nullities": nullities,
+        "nullity_64": sum(nullities),
+    }
 
 
 def fold_matrix(n: int) -> Matrix:
