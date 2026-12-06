@@ -200,7 +200,8 @@ def ledger_values() -> set[int]:
     rows = seed_provenance.load(seed_provenance.BASELINE, "seeds")
     for field in ("allocations", "runtime", "reserved"):
         rows += seed_provenance.load(seed_provenance.ALLOCATIONS, field)
-    return {row["value"] for row in rows if isinstance(row.get("value"), int)}
+    values = {row["value"] for row in rows if isinstance(row.get("value"), int)}
+    return values | {value for row in rows if "constant" in row for value in seed_provenance.row_values(row)}
 
 
 def seed_values(documents: list[Any]) -> list[tuple[str, int]]:

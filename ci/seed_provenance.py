@@ -15,12 +15,15 @@ integer literal in a seed position:
 - the ``default`` of an argparse option whose flag carries ``seed``;
 - each value of a seeds-named ``range(...)``, ``tuple(range(...))`` or ``list(range(...))`` with integer literal
   arguments;
-- each value of a ``range(...)`` that a seed-named ``for`` or comprehension target iterates, when every argument is
-  an integer literal or a module-level name bound once to one; a bound read at run time stays outside the scan.
+- each value of a ``range(...)`` that a seed-named ``for`` or comprehension target iterates, or that ``map`` or
+  ``ordered_map`` hands to a module function whose first parameter is a seed name, when every argument is an
+  integer literal or a module-level name bound once to one; a bound read at run time stays outside the scan.
 
 Each literal is keyed by (file, seed name, value). ci/reproduction_seeds.json
 lists the keys that reproduce retained records, approved plans and known
-meshes, with their counts; --shrink refuses a row it adds or raises over the
+meshes, with their counts; a row naming a module constant (``constant``,
+``start``, ``stop``) lists each value of the range that constant bounds, and
+holds only while the file binds the constant to ``stop``; --shrink refuses a row it adds or raises over the
 baseline origin/main holds. docs/evidence/qrng_seeds/allocations.json
 lists each key a new seed took from a retained QRNG draw, with the draw record
 and the value's index. The check requires, per key, the tree's count to equal
@@ -104,6 +107,7 @@ SEEDING_CALLS = frozenset(
     {"default_rng", "seed", "Random", "RandomState", "SeedSequence", "PCG64", "MT19937", "Philox", "SFC64"}
 )
 # Every seed position names one of these, so a file without any holds no seed literal and skips the parse.
+MAP_CALLS = frozenset({"map", "ordered_map"})
 SEED_TOKEN = re.compile("seed|random|default_rng|PCG64|MT19937|Philox|SFC64", re.IGNORECASE)
 # The pull-request tests split the tree into this many shards by crc32 of each path, so a shard keeps
 # its files across additions and deletions and each test stays inside the per-test budget.
@@ -149,6 +153,14 @@ def call_name(node: ast.Call) -> str | None:
     return target_name(node.func)
 
 
+def first_parameter(tree: ast.AST, function: str) -> str:
+    """The first positional parameter of the module function of that name."""
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) and node.name == function:
+            return (node.args.posonlyargs + node.args.args)[0].arg
+    raise SeedError(f"{function} is not a function of the module")
+
+
 def module_integers(tree: ast.AST) -> dict[str, int]:
     """Module-level names bound once, to an integer literal."""
     bound: dict[str, list[int | None]] = {}
@@ -177,7 +189,20 @@ def range_bounds(node: ast.AST | None, constants: dict[str, int] | None = None) 
 def literals(tree: ast.AST) -> Iterator[tuple[str, int]]:
     """(seed name, value) for every integer literal in a seed position."""
     constants = module_integers(tree)
+    seeded = {
+        node.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
+        and (positional := node.args.posonlyargs + node.args.args)
+        and seed_name(positional[0].arg)
+    }
     for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and call_name(node) in MAP_CALLS and len(node.args) >= 2:
+            # map(f, range(...)) hands each value to the seed-named first parameter of a function of this module.
+            mapped = target_name(node.args[0])
+            if mapped in seeded and (bounds := range_bounds(node.args[1], constants)) is not None:
+                parameter = first_parameter(tree, mapped)
+                yield from ((parameter, value) for value in range(*bounds))
         if isinstance(node, ast.For | ast.AsyncFor | ast.comprehension):
             # A seed-named loop target over a range takes each value of the range as a seed, whether the bound
             # is a literal or a module-level integer constant; a bound read at run time stays outside the scan.
@@ -276,14 +301,42 @@ def scan(shard: int | None = None) -> tuple[Counter[Key], list[tuple[str, str]]]
     return Counter(key for keys, _ in results for key in keys), [flag for _, flags in results for flag in flags]
 
 
+def row_values(row: dict[str, Any]) -> range:
+    """The values a row lists: its value, or range(start, stop) of a row named by the module constant that bounds
+    a loop over seeds."""
+    if "constant" in row:
+        return range(row["start"], row["stop"])
+    return range(row["value"], row["value"] + 1)
+
+
 def baseline_counts(rows: list[dict[str, Any]]) -> Counter[Key]:
     counts: Counter[Key] = Counter()
+    single: set[Key] = set()
     for row in rows:
-        key = (row["path"], row["name"], row["value"])
-        if key in counts:
-            raise SeedError(f"reproduction seed {key} is listed twice")
-        counts[key] = row["count"]
+        for value in row_values(row):
+            key = (row["path"], row["name"], value)
+            if "constant" not in row:
+                if key in single:
+                    raise SeedError(f"reproduction seed {key} is listed twice")
+                single.add(key)
+            counts[key] += row["count"]
     return counts
+
+
+def constant_row_problems(rows: list[dict[str, Any]], read: Callable[[str], str]) -> list[str]:
+    """A constant row holds only while its file still binds the constant to the row's stop, so a changed bound
+    fails here rather than widening or narrowing the row."""
+    problems = []
+    for row in rows:
+        if "constant" not in row:
+            continue
+        bound = module_integers(ast.parse(read(row["path"]))).get(row["constant"])
+        if bound != row["stop"]:
+            problems.append(
+                f"ci/reproduction_seeds.json: {row['path']} binds {row['constant']} to {bound}, "
+                f"and its row lists range({row['start']}, {row['stop']})"
+            )
+    return problems
 
 
 def draw_text(path: str) -> str | None:
@@ -743,7 +796,11 @@ def check_tree(shard: int | None = None, retained: bool = True) -> int:
     audit tests of gate core-behavior-01 and through --check."""
     found, flags = scan(shard)
     claimed = (tree_claims() if retained else set()) | owned_records(validate=False)
-    check(found, load(BASELINE, "seeds"), load(ALLOCATIONS, "allocations"), claimed, read_tree_record, shard, flags)
+    baseline = load(BASELINE, "seeds")
+    in_shard = [row for row in baseline if shard is None or shard_of(row["path"]) == shard]
+    if problems := constant_row_problems(in_shard, lambda path: (ROOT / path).read_text(encoding="utf-8")):
+        raise SeedError("\n".join(problems))
+    check(found, baseline, load(ALLOCATIONS, "allocations"), claimed, read_tree_record, shard, flags)
     if shard is None:
         check_tree_once(retained)
     print(f"seed provenance: {sum(found.values())} seed literals accounted")

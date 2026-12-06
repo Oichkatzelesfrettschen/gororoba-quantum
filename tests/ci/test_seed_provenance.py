@@ -257,3 +257,36 @@ def test_a_loop_with_an_unresolved_bound_or_a_counter_name_adds_no_seed() -> Non
     keys, _flags = seed_provenance.text_literals("probe.py", source)
     if keys:
         raise AssertionError(keys)
+
+
+def test_a_map_over_a_range_into_a_seed_parameter_is_accounted() -> None:
+    source = (
+        "import numpy as np\nN = 3\ndef item(seed: int) -> float:\n    return np.random.default_rng(seed).random()\n"
+        "def child(index: int) -> int:\n    return index\n"
+        "rows = ordered_map(item, list(range(N)))\nkids = ordered_map(child, list(range(N)))\n"
+    )
+    keys, _flags = seed_provenance.text_literals("probe.py", source)
+    if sorted(keys) != [("probe.py", "seed", value) for value in range(3)]:
+        raise AssertionError(keys)
+
+
+def test_a_constant_row_lists_its_range_and_sums_with_others() -> None:
+    rows = [
+        {"path": "a.py", "name": "seed", "constant": "N", "start": 0, "stop": 3, "count": 1},
+        {"path": "a.py", "name": "seed", "constant": "M", "start": 0, "stop": 2, "count": 1},
+        {"path": "a.py", "name": "seed", "value": 7, "count": 1},
+    ]
+    counts = seed_provenance.baseline_counts(rows)
+    if counts != {("a.py", "seed", 0): 2, ("a.py", "seed", 1): 2, ("a.py", "seed", 2): 1, ("a.py", "seed", 7): 1}:
+        raise AssertionError(counts)
+    with pytest.raises(seed_provenance.SeedError, match="listed twice"):
+        seed_provenance.baseline_counts([rows[2], rows[2]])
+
+
+def test_a_constant_row_holds_only_while_the_file_binds_its_stop() -> None:
+    row = {"path": "a.py", "name": "seed", "constant": "N", "start": 0, "stop": 3, "count": 1}
+    if seed_provenance.constant_row_problems([row], lambda _path: "N = 3\n"):
+        raise AssertionError("a matching bound was refused")
+    for text in ("N = 4\n", "M = 3\n", "N = 3\nN = 3\n"):
+        if not seed_provenance.constant_row_problems([row], lambda _path, text=text: text):
+            raise AssertionError(f"{text!r} was admitted")
