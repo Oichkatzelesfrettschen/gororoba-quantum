@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 import seed_provenance
@@ -294,3 +295,82 @@ def test_a_constant_row_holds_only_while_the_file_binds_its_stop() -> None:
 
         if not seed_provenance.constant_row_problems([row], read):
             raise AssertionError(f"{text!r} was admitted")
+
+
+def keys_of(source: str) -> list[tuple[str, str, int]]:
+    return sorted(seed_provenance.text_literals("probe.py", source)[0])
+
+
+SEED_RANGE = [("probe.py", "seed", value) for value in range(5)]
+
+
+@pytest.mark.parametrize(
+    "rebind",
+    ["N += 5\n", "N, _ = 5, 0\n", "(N := 5)\n", "def f():\n    N = 5\n", "def f(N):\n    return N\n"],
+)
+def test_a_constant_rebound_in_any_scope_has_no_single_value(rebind: str) -> None:
+    source = f"import random\nN = 0\n{rebind}for seed in range(N):\n    random.Random(seed)\n"
+    if keys_of(source):
+        raise AssertionError(keys_of(source))
+    row = {"path": "a.py", "name": "seed", "constant": "N", "start": 0, "stop": 3, "count": 1}
+
+    def read(_path: str) -> str:
+        return f"N = 3\n{rebind}"
+
+    if not seed_provenance.constant_row_problems([row], read):
+        raise AssertionError(f"{rebind!r} kept the constant row")
+
+
+@pytest.mark.parametrize(
+    "loop",
+    [
+        "for seed in range(+5):",
+        "for seed in reversed(range(5)):",
+        "for seed in list(tuple(range(5))):",
+        "for _, seed in enumerate(range(5)):",
+        "for seed, _ in zip(range(5), range(5)):",
+    ],
+)
+def test_wrapped_ranges_and_tuple_targets_are_accounted(loop: str) -> None:
+    if keys_of(f"import random\n{loop}\n    random.Random(seed)\n") != SEED_RANGE:
+        raise AssertionError(loop)
+
+
+def test_a_constant_bounds_a_range_of_seeds() -> None:
+    if keys_of("N = 3\nSEEDS = range(N)\n") != [("probe.py", "SEEDS", value) for value in range(3)]:
+        raise AssertionError("a constant-bounded range of seeds was missed")
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "def f():\n    pass\nclass C:\n    def f(seed):\n        return seed\nlist(map(f, range(3)))\n",
+        "def f(index):\n    return index\nclass C:\n    def f(seed):\n        return seed\nlist(map(f, range(3)))\n",
+        "import other\ndef item(seed):\n    return seed\nrows = list(map(other.item, range(3)))\n",
+        "if False:\n    for seed in range(0, 3, 0):\n        pass\n",
+    ],
+)
+def test_map_resolves_only_top_level_functions_and_a_bad_range_adds_no_seed(source: str) -> None:
+    if keys_of(source):
+        raise AssertionError(keys_of(source))
+
+
+@pytest.mark.parametrize(
+    "rows",
+    [
+        [{"path": "a.py", "name": "seed", "constant": "N", "start": 0, "stop": 3, "count": 1, "value": 999}],
+        [{"path": "a.py", "name": "seed", "constant": "N", "start": 3, "stop": 3, "count": 1}],
+        [{"path": "a.py", "name": "seed", "constant": "N", "start": 0, "stop": 3, "count": 1}] * 2,
+    ],
+)
+def test_a_malformed_empty_or_repeated_constant_row_is_refused(rows: list[dict[str, Any]]) -> None:
+    if not seed_provenance.constant_row_problems(rows, lambda _path: "N = 3\n"):
+        raise AssertionError(rows)
+
+
+def test_a_constant_row_value_moved_to_a_value_row_is_refused() -> None:
+    base = [{"path": "a.py", "name": "seed", "constant": "N", "start": 0, "stop": 3, "count": 1}]
+    head = [{"path": "a.py", "name": "seed", "value": value, "count": 1} for value in range(3)]
+    problems = seed_provenance.shrink_problems(base, head, {})
+    if len(problems) != 3 or not all("re-lists" in problem for problem in problems):
+        raise AssertionError(problems)
