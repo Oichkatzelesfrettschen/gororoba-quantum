@@ -28,6 +28,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 
 import a5_four_term_64d_lift as rec  # noqa: E402
+import parallel  # noqa: E402
 
 import pathion_four_term_block as pft  # noqa: E402
 
@@ -94,13 +95,19 @@ def block_row(name: str, terms: tuple[int, ...], lift: str, c: int) -> dict[str,
     }
 
 
+def block_item(item: tuple[str, tuple[int, ...], str, int]) -> dict[str, Any]:
+    return block_row(*item)
+
+
 def main() -> None:
     start = time.time()
-    rows: list[dict[str, Any]] = []
-    for name, terms in pft.OPERANDS.items():
-        w = rec.span((terms[0] ^ terms[1], terms[0] ^ terms[2], rec.HALF))
-        for lift in ("OpO", "OmO"):
-            rows.extend(block_row(name, terms, lift, c) for c in rec.cosets(w, rec.DIM))
+    items = [
+        (name, terms, lift, c)
+        for name, terms in pft.OPERANDS.items()
+        for lift in ("OpO", "OmO")
+        for c in rec.cosets(rec.span((terms[0] ^ terms[1], terms[0] ^ terms[2], rec.HALF)), rec.DIM)
+    ]
+    rows: list[dict[str, Any]] = parallel.ordered_map(block_item, items)
     out = {
         "rows": rows,
         "C0": all(r["c0_branch_err"] < 1e-9 and r["transpile_err"] < 1e-9 for r in rows),

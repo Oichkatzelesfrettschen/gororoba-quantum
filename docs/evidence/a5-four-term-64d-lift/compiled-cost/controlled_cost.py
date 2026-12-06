@@ -24,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import a5_four_term_64d_lift as rec  # noqa: E402
 import fold_cost  # noqa: E402
+import parallel  # noqa: E402
 
 import pathion_four_term_block as pft  # noqa: E402
 
@@ -90,13 +91,18 @@ def row(name: str, terms: tuple[int, ...], c: int) -> dict[str, Any]:
     }
 
 
+def row_item(item: tuple[str, tuple[int, ...], int]) -> dict[str, Any]:
+    return row(*item)
+
+
 def main() -> None:
     start = time.time()
-    rows = [
-        row(name, terms, c)
+    items = [
+        (name, terms, c)
         for name, terms in pft.OPERANDS.items()
         for c in rec.cosets(rec.span((terms[0] ^ terms[1], terms[0] ^ terms[2])), rec.HALF)
     ]
+    rows = parallel.ordered_map(row_item, items)
     gen = [r for r in rows if r["kind"] == "generic"]
     spec = [r for r in rows if r["kind"] != "generic"]
     out = {

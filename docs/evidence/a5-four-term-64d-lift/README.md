@@ -51,11 +51,15 @@ integer computations (python-flint). The predicted tables come from cd_core.cd_s
   Since L_(O, +-O) = L_(O, 0) +- L_(0, O), its independent content is ker L_(O, 0) in ker L_(0, O); the other two
   containments follow.
 - **Why the fold index is 2^(r/2) (inferred from L3 and L9, not a separate computation).** By L3 the kernel of
-  L_(O, 0) is K_1 (+) D K_1, where K_1 is the saturated integer kernel of the 32D blocks on the low half and D is the
-  diagonal sign matrix of the high blocks, read on the matched coordinates x and 32 + x. By L9 the other lifts share
-  it. Under (s, t) = (a + b, a - b), the saturation of F K is the set of (s, t) in K_1 x D K_1 with s = t modulo 2, and
-  F K is 2 K_1 x 2 D K_1. Since D = I modulo 2, the congruence cuts K_1 x D K_1 by |K_1 / 2 K_1| = 2^(r/2), and the
-  index is 2^r / 2^(r/2) = 2^(r/2).
+  L_(O, 0) is the direct product K = K_1 x D K_1, where K_1 is the saturated integer kernel of the 32D blocks on the
+  low half and D is the diagonal sign matrix of the high blocks, read on the matched coordinates x and 32 + x; K is
+  saturated, since D is unimodular. By L9 the other lifts share it. The saturation S of F K is Z^64 meets F(Q K), so
+  F^(-1) S is the set of (a, b) in Q K with a + b and a - b integral. Write a = x / 2 and b = D y / 2 with x, y in
+  K_1, which holds because 2a and 2b are integral and K_1 and D K_1 are saturated. Integrality of a - b is then
+  x = D y = y modulo 2 Z^32, using D = I modulo 2, and x - y lies in K_1 meet 2 Z^32 = 2 K_1. So F^(-1) S / K is
+  {(x, y) in K_1 x K_1 : x = y modulo 2 K_1} / (2 K_1 x 2 K_1), which is isomorphic to K_1 / 2 K_1 of order
+  2^(r/2). F is injective, so [S : F K] = [F^(-1) S : K] = 2^(r/2). F K itself is not 2 S: F(v, 0) = (v, v) for v
+  in K_1.
 - **Census (1085 pure two-flat operands of A_5).** L1 to L6, L8 and L9 hold on all 1085, and L7 fails on every
   operand of nonzero nullity. Their 32D nullities are 0, 4, 8 and 12
   on 329, 168, 294 and 294 operands, and every lift doubles them.
