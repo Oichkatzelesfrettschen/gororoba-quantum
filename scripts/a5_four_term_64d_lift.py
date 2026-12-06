@@ -256,7 +256,9 @@ def fold_parity(terms: tuple[int, ...], lift: str) -> dict[str, int]:
     f = fold_matrix(HALF)
     folded = [[sum(f[i][j] * vec[j] for j in range(DIM)) for i in range(DIM)] for vec in basis]
     ratio = Fraction(lattice_index(folded), lattice_index(basis))
-    require(ratio.denominator == 1 and ratio.numerator & (ratio.numerator - 1) == 0, "a fold index that is no power of 2")
+    require(
+        ratio.denominator == 1 and ratio.numerator & (ratio.numerator - 1) == 0, "a fold index that is no power of 2"
+    )
     return {"rank": len(basis), "log2_index": ratio.numerator.bit_length() - 1}
 
 
@@ -301,7 +303,10 @@ def census_item(terms: tuple[int, int, int, int]) -> dict[str, Any]:
         "L2": hi["entries_pm1"] and hi["table_matches_prediction"],
         "L2_signed": hi["signed_equivalent_to_32d"],
         "L3": l3,
-        "L4": plus["entries_pm1"] and plus["gram_even_identity"] and minus["entries_pm1"] and minus["gram_even_identity"],
+        "L4": plus["entries_pm1"]
+        and plus["gram_even_identity"]
+        and minus["entries_pm1"]
+        and minus["gram_even_identity"],
         "L8": plus["gram_doubled_32d"] and minus["gram_doubled_32d"],
         "L7": {lift: fold_parity(terms, lift) for lift in ("O0", "0O", "OpO", "OmO")},
         "fold_OpO": fold_report(terms, "OpO"),
@@ -323,14 +328,21 @@ def build() -> dict[str, Any]:
             "terms": list(terms),
             "O0": four_term_blocks(terms, "O0") | {"fold_parity": fold_parity(terms, "O0")},
             "0O": four_term_blocks(terms, "0O") | {"fold_parity": fold_parity(terms, "0O")},
-            "OpO": eight_term_blocks(terms, "OpO") | {"fold": fold_report(terms, "OpO"), "fold_parity": fold_parity(terms, "OpO")},
-            "OmO": eight_term_blocks(terms, "OmO") | {"fold": fold_report(terms, "OmO"), "fold_parity": fold_parity(terms, "OmO")},
+            "OpO": eight_term_blocks(terms, "OpO")
+            | {"fold": fold_report(terms, "OpO"), "fold_parity": fold_parity(terms, "OpO")},
+            "OmO": eight_term_blocks(terms, "OmO")
+            | {"fold": fold_report(terms, "OmO"), "fold_parity": fold_parity(terms, "OmO")},
         }
     operands = two_flat_operands()
     require(len(operands) == 1085, f"{len(operands)} pure two-flat operands, expected 1085")
     rows = parallel.ordered_map(census_item, operands)
     folds = Counter(
-        (r["fold_OpO"]["integral_identity"], r["fold_OpO"]["splits"], r["fold_OmO"]["integral_identity"], r["fold_OmO"]["splits"])
+        (
+            r["fold_OpO"]["integral_identity"],
+            r["fold_OpO"]["splits"],
+            r["fold_OmO"]["integral_identity"],
+            r["fold_OmO"]["splits"],
+        )
         for r in rows
     )
     nullities = Counter((r["nullity_32"], r["nullity_OpO"], r["nullity_OmO"]) for r in rows)
@@ -346,7 +358,10 @@ def build() -> dict[str, Any]:
             all(r["L7"][lift]["log2_index"] == r["L7"][lift]["rank"] for lift in ("OpO", "OmO")) for r in rows
         ),
         "L7_rank_log2_index": {
-            lift: [[list(k), v] for k, v in sorted(Counter((r["L7"][lift]["rank"], r["L7"][lift]["log2_index"]) for r in rows).items())]
+            lift: [
+                [list(k), v]
+                for k, v in sorted(Counter((r["L7"][lift]["rank"], r["L7"][lift]["log2_index"]) for r in rows).items())
+            ]
             for lift in ("O0", "0O", "OpO", "OmO")
         },
         "fold_integral_splits_OpO_OmO": [[list(k), v] for k, v in sorted(folds.items())],
