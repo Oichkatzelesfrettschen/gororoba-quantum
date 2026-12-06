@@ -33,12 +33,16 @@ Reviewers:
 
 Open item outside the code: ci/AGENTS.md line 558 still describes the earlier rule, and its edit waits for the owner.
 
-## Advisor verdicts
+## Advisor and hosted rounds
 
-The Advisor reviewed the fixed state:
-- It confirmed the map, tuple-target, wrapper, unary-plus, malformed-range, constant-row-field, shrink and preflight fixes.
-- It rejected the first rebinding fix. The rebinding row above records the fail-closed replacement.
-- It asked for the 2.2 consumer sub-finding to be refuted rather than folded into a fix.
-- It asked for a rerun after merging origin/main.
+1. **First Advisor round.** The Advisor rejected the first rebinding fix, which only left a rebound bound unresolved, and asked for the 2.2 consumer sub-finding to be refuted and for a rerun after merging origin/main. It gave no item-by-item confirmations.
+2. **Hosted Codex review of 314fc3eab.** It found two defects in fixes listed above:
+   - A `zip` over unequal ranges counted the longer range.
+   - A parameter or assignment shadowing a seed function's name still matched it.
 
-Several commits on the branch carry `--no-verify`. The checks listed above ran on the workstation in their place.
+   Both were fixed in 9a6683278: zip yields only the shortest range's values and adds no seed when a length is unresolved, and `map` requires the function name to be bound once in the module.
+3. **Second Advisor round.**
+   - The fail-closed refusal missed `enumerate` and `zip` tuple targets, because it inspected the call and not the range inside it. Fixed in 08ec92610: the refusal walks the whole iterable, the rebinding test covers bare, `enumerate` and `zip` loops, and the error names its file.
+   - Reading the code, the Advisor found no defect in the unary-plus, wrapper, zero-step, constant-row-field, shrink and preflight fixes.
+
+Several commits on the branch carry `--no-verify`. The workstation checks listed above ran in their place. On 08ec92610, ruff, mypy, `--shrink` and the seed-provenance and preflight tests (93 passed) pass.
