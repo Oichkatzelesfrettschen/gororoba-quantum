@@ -24,8 +24,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import a5_four_term_64d_lift as rec  # noqa: E402
 import fold_cost  # noqa: E402
-import parallel  # noqa: E402
 
+import parallel  # noqa: E402
 import pathion_four_term_block as pft  # noqa: E402
 
 

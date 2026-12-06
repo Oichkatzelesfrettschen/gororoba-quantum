@@ -28,8 +28,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 
 import a5_four_term_64d_lift as rec  # noqa: E402
-import parallel  # noqa: E402
 
+import parallel  # noqa: E402
 import pathion_four_term_block as pft  # noqa: E402
 
 HADAMARD = np.array([[1, 1], [1, -1]]) / np.sqrt(2)
