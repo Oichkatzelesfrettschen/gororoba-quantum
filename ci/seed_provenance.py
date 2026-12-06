@@ -194,16 +194,16 @@ def binding_counts(tree: ast.AST) -> Counter[str]:
 
 
 def rebound_integers(tree: ast.AST) -> frozenset[str]:
-    """Names an integer literal binds, in any scope or branch, that another binding rebinds somewhere in the
-    module."""
-    counts = binding_counts(tree)
-    return frozenset(
+    """Names an integer literal binds somewhere in the module that are not module constants bound once: a name
+    rebound in any scope or branch, or a local bound once inside a function, has no value the literal scan reads."""
+    literal_bound = frozenset(
         target.id
         for node in ast.walk(tree)
         if isinstance(node, ast.Assign | ast.AnnAssign) and node.value is not None and integer(node.value) is not None
         for target in (node.targets if isinstance(node, ast.Assign) else [node.target])
-        if isinstance(target, ast.Name) and counts[target.id] > 1
+        if isinstance(target, ast.Name)
     )
+    return literal_bound - module_integers(tree).keys()
 
 
 def range_call(node: ast.AST | None) -> ast.Call | None:
@@ -237,7 +237,10 @@ def refuse_rebound_bound(node: ast.AST | None, rebound: frozenset[str]) -> None:
         return
     names = sorted({a.id for a in call.args if isinstance(a, ast.Name) and a.id in rebound})
     if names:
-        raise SeedError(f"a seed range is bounded by {names}, which the module rebinds; bind it once")
+        raise SeedError(
+            f"a seed range is bounded by {names}, which the module rebinds or binds inside a function;"
+            " bind it once at module level"
+        )
 
 
 def module_integers(tree: ast.AST) -> dict[str, int]:

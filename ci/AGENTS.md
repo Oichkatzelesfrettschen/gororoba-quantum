@@ -563,9 +563,10 @@ shortest), takes one, and a `map`/`ordered_map` of one, as the second
 positional argument, into a top-level function bound once whose first
 parameter has a seed name. A bound resolves from an integer literal or a module
 integer constant with one binding in the whole module. A range whose arguments
-are literals and names, one of them bound more than once anywhere in the
-module (a parameter, a local, a branch or a `match` capture included), fails
-the scan; a bound computed at run time stays outside it. A unit-step
+are literals and names, one of them a name an integer literal binds that is
+not such a constant (bound again anywhere, by a parameter, a branch or a
+`match` capture included, or bound inside a function), fails the scan; a bound
+computed at run time, a bare parameter's included, stays outside it. A unit-step
 `range(start, NAME)` whose `NAME` is such a constant is keyed in
 ci/reproduction_seeds.json by one constant row with exactly the fields
 `path`, `name`, `constant` (`NAME`, equal to `stop`), `start`, `stop` and
