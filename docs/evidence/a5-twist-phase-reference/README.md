@@ -1,8 +1,9 @@
 # Phase-referenced readout of the A_5 twist
 
 `result.json` is the output of [`scripts/a5_twist_phase_reference.py`](../../../scripts/a5_twist_phase_reference.py)
-`--out`. [predictions.md](predictions.md) holds R1 to R5, committed before the first run (28d3e31df); all five held on
-the first run.
+`--out`. [predictions.md](predictions.md) holds R1 to R5, committed before the first run of this script (28d3e31df); all five held
+on that run. An exploratory replay of the same identity on I, -I, qind and one off-diagonal twist preceded the
+predictions, so R1 and R2 confirm an observed outcome on a cd_core-derived product rather than predict an unseen one.
 
 The record extends [the identifiability record](../a5-scalar-mutation-identifiability/README.md), whose Gram-pair
 readout determines Q^2 and passes the indefinite involution qind (-1 on e_10), and
@@ -25,9 +26,10 @@ Products are exact Fractions from cd_core through `twisted_product`; the readout
 - **R2, held.** The Gram-blind pair (I, qind): equal h_Q at every pure unit (inputs on P, outputs on all 32
   coordinates), equal intensities in the probe product (a, b) = (1, 11), contrasts -1 and +1.
 - **R3, held.** A readout that uses only the coordinate intensities of the product assigns I and qind the same column,
-  so the sign comes from the e_0 reference.
+  so the sign comes from the e_0 reference. The check is the intensity equality of R2 restated as a readout, not an
+  independent estimator.
 - **R4, held.** The readout of the untwisted product, compared with qind, differs at exactly Q[10, 10]: the reading
-  follows the product, not the expected matrix.
+  follows the product, not the expected matrix. Given R1 for I, the outcome follows; it guards the comparison code.
 - **R5, held.** -I is read as -I in the cd_core basis. Conjugation maps B_t onto B_(-t), so the recovered sign is a
   statement about the labelled basis and not an isomorphism invariant.
 
@@ -42,12 +44,12 @@ off-diagonal entry of q3, and that the identity read against q1 fails at its two
   and must keep the e_0 and e_l amplitudes coherent: an interferometric readout of two amplitudes, not a count of
   computational-basis outcomes.
 - The phase-retrieval map of the DeepMind Formal Papers library (`PaperLib/Analysis/InnerProductSpace/PhaseRetrieval`,
-  formal-papers commit 91adefe) states which information squared overlaps discard; it is cited as background and was
-  not built.
+  formal-papers commit 91adefe) is cited as background: the file was located, not read or built.
 
 ## Replay
 
     "$PYTHON" -B -W error scripts/a5_twist_phase_reference.py --check docs/evidence/a5-twist-phase-reference/result.json
     "$PYTHON" -B -W error scripts/a5_twist_phase_reference.py --self-test
 
-Measured on `ci-py3.14.7`: 2.8 s for the record, under 1 s for the self-test.
+Measured with the system CPython on the build host: 2.8 s for the record, under 1 s for the self-test; `--check` and
+`--self-test` also pass on `ci-py3.14.7`.
