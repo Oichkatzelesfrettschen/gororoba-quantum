@@ -80,3 +80,11 @@ before their run.
   does not describe the integer kernel. The observed index matches the fold's own index 2^(n/2) on Z^n, applied to a
   kernel of rank r. That reading is a hypothesis: a kernel of the form K_1 (+) K_1, folded, keeps the pairs (a, b) with
   a = b modulo 2 K_1. The record does not check that form.
+
+## L9, added after review, before its run (2026-12-06T04:54Z)
+
+- **L9 (one kernel for the four lifts).** The agy red team conjectured that the four lifts share one kernel:
+  ker L_(O, 0) = ker L_(0, O) = ker L_(O, O) = ker L_(O, -O) as rational subspaces of Q^64, on every pure two-flat
+  operand. Prediction: holds on all 1085. With equal nullities (L3, L4), the check is containment of the (O, 0) kernel
+  basis in the other three kernels. Counts against: one operand where L_(0, O), L_(O, O) or L_(O, -O) moves a kernel
+  vector of L_(O, 0).
