@@ -7,6 +7,7 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [plan-cataldo-receipts-refresh/README.md](plan-cataldo-receipts-refresh/README.md) | codex daybreak-blue low and agy Neon low red team, then the Advisor, on the refresh of four stale Cataldo plan receipts (PR 1173): the owed `--check` recompute moved into residual risk |
 | [a5-w8-np-chi8-transport/README.md](a5-w8-np-chi8-transport/README.md) | Session review, codex, grok, agy Hydrogen, opencode glm, agy Neon medium and the Advisor on the chi_8 transport of the W8 real limits to N+ (PR 1153, A5-742): transversality at N+ computed, a control that could not fail removed, verdict coverage |
 | [a5-iso-nm-induced-map-theorem/README.md](a5-iso-nm-induced-map-theorem/README.md) | codex, grok, agy Hydrogen, opencode glm, agy Neon medium and the Advisor on the Iso -> N- induced-map theorem and germ equality (PR 1154, A5-743, A5-744): analytic Rees algebras only, U2 as a congruence, primality of the closure ideal, flat descent of the fiber cone |
 | [a5-four-term-64d-lift/README.md](a5-four-term-64d-lift/README.md) | codex daybreak-blue low and agy Neon low red team, then the Advisor, on the four-term A_5 blocks lifted to A_6 (PR 1174, A5-754): strict kernel check, full mutant control, the shared kernel L9 |
