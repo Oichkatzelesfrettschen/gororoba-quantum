@@ -65,7 +65,9 @@ def test_coarse_bracket_counts_the_pair_and_rejects_an_empty_rectangle(shift: fl
     # The pull-request counterpart of the audit test above: the same two rectangles at a coarser perimeter sampling.
     found = csc.bracket_count(("10", csc.S2_START + shift, 0.05, 200.0, POINTS_COARSE, 0.0))
     if found["count"] != expected or max(found["max_phase_step"]) >= 1.0:
-        raise AssertionError(f"coarse rectangle shifted by {shift}: expected count {expected}, phase steps below 1: {found}")
+        raise AssertionError(
+            f"coarse rectangle shifted by {shift}: expected count {expected}, phase steps below 1: {found}"
+        )
 
 
 RECORD = Path(__file__).resolve().parents[2] / "docs/evidence/cataldo-stability-continuation/continuation.json"
