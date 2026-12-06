@@ -244,6 +244,7 @@ differs from it only in the `cd_core.py` digest.
 |---|---|
 | [notes/papers/](notes/papers/) | one note per registered source, named by arXiv-style id or author-year |
 | [casimir-warp-primary-sources.md](notes/papers/casimir-warp-primary-sources.md) | Five primary-source identities, actual response receipts and reading scopes for the Casimir/warp claim and local stress distinction |
+| [formal-papers-matches.md](notes/papers/formal-papers-matches.md) | arXiv-id matches between the DeepMind Formal Papers snapshot and the registered sources, with the scope of each use |
 | [quaternionic-foundational-source-review.md](notes/papers/quaternionic-foundational-source-review.md) | historical QQM citation identities and remaining reading obligations |
 | [quaternionic-optical-bound-reading.md](notes/papers/quaternionic-optical-bound-reading.md) | model-specific optical bound and Procopio/Adler exchange body-reading addendum |
 | [aflow-a_cf4-225-a.md](notes/papers/aflow-a_cf4-225-a.md) | AFLOW crystallographic prototype A_cF4_225_a |
