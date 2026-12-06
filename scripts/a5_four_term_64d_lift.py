@@ -207,12 +207,16 @@ def four_term_blocks(terms: tuple[int, ...], lift: str, sign: Sign = sign32) -> 
 def eight_term_blocks(terms: tuple[int, ...], lift: str) -> dict[str, Any]:
     """L4 for (O, O) or (O, -O): eight 8 x 8 blocks on c + V0 + <32>."""
     full = operator(terms, lift)
+    full32 = operator32(terms)
     a0 = terms[0]
+    v0 = span((a0 ^ terms[1], a0 ^ terms[2]))
     w = span((a0 ^ terms[1], a0 ^ terms[2], HALF))
-    entries_ok = gram_even = True
+    entries_ok = gram_even = doubled = True
     nullities = []
     for c in cosets(w, DIM):
         m = block(full, [c ^ a0 ^ v for v in w], [c ^ v for v in w])
+        partner = block(full32, [c ^ a0 ^ v for v in v0], [c ^ v for v in v0])
+        doubled &= charpoly(m) == doubled_charpoly(partner)
         entries_ok &= all(abs(v) == 1 for row in m for v in row)
         g = gram(m)
         gram_even &= all(g[i][j] % 2 == 0 for i in range(8) for j in range(8))
@@ -223,6 +227,36 @@ def eight_term_blocks(terms: tuple[int, ...], lift: str) -> dict[str, Any]:
         "block_nullities": nullities,
         "nullity_64": sum(nullities),
     }
+
+
+def doubled_charpoly(partner: Matrix) -> list[int]:
+    """L8: the coefficients of (16 char(B^T B)(lambda / 2))^2, lowest degree first."""
+    coeffs = charpoly(partner)
+    scaled = flint.fmpz_poly([c * 2 ** (4 - i) for i, c in enumerate(coeffs)])
+    return [int(c) for c in (scaled * scaled).coeffs()]
+
+
+def lattice_index(columns: list[list[int]]) -> int:
+    """The index of the lattice spanned by the columns in its saturation: the product of the Smith invariants."""
+    if not columns:
+        return 1
+    rows = len(columns[0])
+    snf = flint.fmpz_mat([[col[i] for col in columns] for i in range(rows)]).snf()
+    index = 1
+    for k in range(len(columns)):
+        index *= int(snf[k, k])
+    require(index > 0, "a kernel basis that is not independent")
+    return index
+
+
+def fold_parity(terms: tuple[int, ...], lift: str) -> dict[str, int]:
+    """L7: rank r of the integer kernel K and log2 [sat(F K) : F K] = log2 index(F K) - log2 index(K)."""
+    basis = kernel(operator(terms, lift))
+    f = fold_matrix(HALF)
+    folded = [[sum(f[i][j] * vec[j] for j in range(DIM)) for i in range(DIM)] for vec in basis]
+    ratio = Fraction(lattice_index(folded), lattice_index(basis))
+    require(ratio.denominator == 1 and ratio.numerator & (ratio.numerator - 1) == 0, "a fold index that is no power of 2")
+    return {"rank": len(basis), "log2_index": ratio.numerator.bit_length() - 1}
 
 
 def fold_matrix(n: int) -> Matrix:
@@ -240,7 +274,7 @@ def fold_report(terms: tuple[int, ...], lift: str) -> dict[str, Any]:
     entries = [[int(product[i, j]) for j in range(DIM)] for i in range(DIM)]
     off = [entries[i][j] for i in range(HALF) for j in range(HALF, DIM)]
     off += [entries[i][j] for i in range(HALF, DIM) for j in range(HALF)]
-    return {"integral": all(v % 2 == 0 for row in entries for v in row), "splits": all(v == 0 for v in off)}
+    return {"integral_identity": all(v % 2 == 0 for row in entries for v in row), "splits": all(v == 0 for v in off)}
 
 
 def two_flat_operands() -> list[tuple[int, int, int, int]]:
@@ -266,7 +300,9 @@ def census_item(terms: tuple[int, int, int, int]) -> dict[str, Any]:
         "L2": hi["entries_pm1"] and hi["table_matches_prediction"],
         "L2_signed": hi["signed_equivalent_to_32d"],
         "L3": l3,
-        "L4": plus["entries_pm1"] and plus["gram_even"] and minus["entries_pm1"] and minus["gram_even"],
+        "L4": plus["entries_pm1"] and plus["gram_even_identity"] and minus["entries_pm1"] and minus["gram_even_identity"],
+        "L8": plus["gram_doubled_32d"] and minus["gram_doubled_32d"],
+        "L7": {lift: fold_parity(terms, lift) for lift in ("O0", "0O", "OpO", "OmO")},
         "fold_OpO": fold_report(terms, "OpO"),
         "fold_OmO": fold_report(terms, "OmO"),
         "nullity_32": lo["nullity_32"],
@@ -284,16 +320,16 @@ def build() -> dict[str, Any]:
     for name, terms in pft.OPERANDS.items():
         record["operands"][name] = {
             "terms": list(terms),
-            "O0": four_term_blocks(terms, "O0"),
-            "0O": four_term_blocks(terms, "0O"),
-            "OpO": eight_term_blocks(terms, "OpO") | {"fold": fold_report(terms, "OpO")},
-            "OmO": eight_term_blocks(terms, "OmO") | {"fold": fold_report(terms, "OmO")},
+            "O0": four_term_blocks(terms, "O0") | {"fold_parity": fold_parity(terms, "O0")},
+            "0O": four_term_blocks(terms, "0O") | {"fold_parity": fold_parity(terms, "0O")},
+            "OpO": eight_term_blocks(terms, "OpO") | {"fold": fold_report(terms, "OpO"), "fold_parity": fold_parity(terms, "OpO")},
+            "OmO": eight_term_blocks(terms, "OmO") | {"fold": fold_report(terms, "OmO"), "fold_parity": fold_parity(terms, "OmO")},
         }
     operands = two_flat_operands()
     require(len(operands) == 1085, f"{len(operands)} pure two-flat operands, expected 1085")
     rows = parallel.ordered_map(census_item, operands)
     folds = Counter(
-        (r["fold_OpO"]["integral"], r["fold_OpO"]["splits"], r["fold_OmO"]["integral"], r["fold_OmO"]["splits"])
+        (r["fold_OpO"]["integral_identity"], r["fold_OpO"]["splits"], r["fold_OmO"]["integral_identity"], r["fold_OmO"]["splits"])
         for r in rows
     )
     nullities = Counter((r["nullity_32"], r["nullity_OpO"], r["nullity_OmO"]) for r in rows)
@@ -304,6 +340,14 @@ def build() -> dict[str, Any]:
         "L2_signed_equivalent": sum(r["L2_signed"] for r in rows),
         "L3_holds": sum(r["L3"] for r in rows),
         "L4_holds": sum(r["L4"] for r in rows),
+        "L8_holds": sum(r["L8"] for r in rows),
+        "L7_OpO_OmO_index_2_to_rank": sum(
+            all(r["L7"][lift]["log2_index"] == r["L7"][lift]["rank"] for lift in ("OpO", "OmO")) for r in rows
+        ),
+        "L7_rank_log2_index": {
+            lift: [[list(k), v] for k, v in sorted(Counter((r["L7"][lift]["rank"], r["L7"][lift]["log2_index"]) for r in rows).items())]
+            for lift in ("O0", "0O", "OpO", "OmO")
+        },
         "fold_integral_splits_OpO_OmO": [[list(k), v] for k, v in sorted(folds.items())],
         "nullity_32_OpO_OmO": [[list(k), v] for k, v in sorted(nullities.items())],
         "plus_minus_differ": sum(r["nullity_OpO"] != r["nullity_OmO"] for r in rows),
