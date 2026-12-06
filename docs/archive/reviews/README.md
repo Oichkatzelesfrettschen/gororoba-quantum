@@ -7,6 +7,7 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [evidence-lint-contracts/reconciliation.md](evidence-lint-contracts/reconciliation.md) | codex daybreak-blue-latest medium and agy Neon medium red team, then the Advisor, on the standalone campaign contract and the evidence lint scope (PR 1182, #1122): the historical closure-window snapshot digest, review_checks.py left open |
 | [cataldo-bracket-test-budget/README.md](cataldo-bracket-test-budget/README.md) | codex daybreak-blue medium and agy Neon medium red team, then the Advisor, on the coarse pull-request counterpart of the Cataldo bracket count (PR 1181) |
 | [plan-cataldo-receipts-refresh/README.md](plan-cataldo-receipts-refresh/README.md) | codex daybreak-blue low and agy Neon low red team, then the Advisor, on the refresh of four stale Cataldo plan receipts (PR 1173): the owed `--check` recompute moved into residual risk |
 | [a5-w8-np-chi8-transport/README.md](a5-w8-np-chi8-transport/README.md) | Session review, codex, grok, agy Hydrogen, opencode glm, agy Neon medium and the Advisor on the chi_8 transport of the W8 real limits to N+ (PR 1153, A5-742): transversality at N+ computed, a control that could not fail removed, verdict coverage |

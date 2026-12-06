@@ -1,6 +1,6 @@
 # Review reconciliation: evidence lint scope and the standalone campaign contract (pull request 1182)
 
-Both reviewers read head 7b7fdccadc3d199702f3f83d146c2bb1ea70a6d2:
+The brief is [brief.md](brief.md). Both reviewers read head 7b7fdccadc3d199702f3f83d146c2bb1ea70a6d2:
 - codex on gpt-daybreak-blue-latest at medium effort (code review).
 - agy on gemini-4-neon-medium (red team).
 - The Advisor last.
