@@ -1,0 +1,11 @@
+# Branch sheet of the Cataldo root count (PR 1180): local review
+
+The standing reviewer pair (codex `gpt-daybreak-blue-latest` at medium, agy `gemini-4-neon-medium` as red team) read one
+brief that covered PRs 1179 and 1180, at head 14b63cc93, read-only. Both confirmed the values from
+`continuation.json`: the last accepted step and both rejected C = 82/25 steps have principal roots within 1e-8 of
+Re(s) = 0 (codex proved it from (Re sqrt(-a + ib))^2 < b^2 / (4a)). The Advisor read last.
+
+| Finding | Reviewer | Disposition |
+|---|---|---|
+| "Every contour enclosing the root and its conjugate crosses the cut" is false for a non-convex contour that winds around the branch point | codex, agy | fixed: the claim names convex contours, as the rectangles of the continuation script are |
+| The cut of the outer root is the ray s^2 < (beta - gamma^2 / 4) / alpha from the principal square root in `_starts`, not the negative real axis by construction | codex | fixed: the section states the ray and its source |
