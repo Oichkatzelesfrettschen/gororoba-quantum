@@ -264,8 +264,8 @@ def literals(tree: ast.AST) -> Iterator[tuple[str, int]]:
         if isinstance(node, ast.For | ast.AsyncFor | ast.comprehension):
             # A seed-named loop target over a range takes each value of the range as a seed, whether the bound
             # is a literal or a module-level integer constant; a bound read at run time stays outside the scan.
-            for name, bounds in target_ranges(node.target, node.iter, constants):
-                yield from ((name, value) for value in range(*bounds))
+            for loop_name, bounds in target_ranges(node.target, node.iter, constants):
+                yield from ((loop_name, value) for value in range(*bounds))
         if isinstance(node, ast.Call):
             name = call_name(node)
             if name in SEEDING_CALLS and node.args and (value := integer(node.args[0])) is not None:
