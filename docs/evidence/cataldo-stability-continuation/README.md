@@ -28,10 +28,11 @@ The tracked quantity near the threshold is therefore the distance to that bounda
 - The outer root takes the principal square root of gamma^2 + 4 (alpha s^2 - beta) at the last node
   (`scripts/cataldo_wormhole_stability.py`, `_starts`), so its cut in s^2 is the ray s^2 < (beta - gamma^2 / 4) / alpha,
   which the continuation script treats as the negative real axis. A convex contour, such as the rectangles the script
-  uses, that encloses the root and its conjugate contains the segment between them, which meets that ray when the
-  endpoint lies to its right. The argument principle counts zeros of an analytic function, so such a contour counts
-  nothing until one analytic sheet is chosen and validated on its interior; a non-convex contour that winds around the
-  endpoint avoids the cut only by leaving the region the continuation tracked.
+  uses, that encloses the root and its conjugate contains the segment between them, and that segment meets the ray
+  exactly when the endpoint lies to the right of Re(s^2) of the root. hypothesis: it does at C = 105/32 and C = 82/25;
+  the deciding number is (beta - gamma^2 / 4) / alpha at the last node and outer radius of those steps, which no record
+  holds. Where the segment meets the ray, the argument principle counts nothing until one analytic sheet is chosen and
+  validated on the contour's interior.
 - A count that survives works in s on a compact region of Re(s) > 0, starting from the accepted seed and the two rejected
   points. It integrates the unnormalized matching determinant, or one divided by a proven nonvanishing analytic factor
   (the log derivative of an absolute-value normalization is not holomorphic). The integration error and the outer-tail
