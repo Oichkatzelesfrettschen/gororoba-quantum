@@ -168,7 +168,7 @@ def main() -> int:
                 relation = "no ledger value"
             elif rec["r"] == ref[0]:
                 relation = "equal"
-            elif int(rec["r"]) < ref[0]:
+            elif int(str(rec["r"])) < ref[0]:
                 relation = "below"
             else:
                 relation = "ABOVE"
