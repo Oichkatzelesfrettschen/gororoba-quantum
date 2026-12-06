@@ -96,12 +96,13 @@ class LoadGroupNodeIds:
 
     @pytest.hookimpl(trylast=True)
     def pytest_collection_modifyitems(self, items: list[pytest.Item]) -> None:
-        from _pytest.nodeid import NodeId
-
         for item in items:
             names = loadgroup_names(item)
             if names is None or item.nodeid.endswith(f"@{names}"):
                 continue
+            # A pytest whose nodeid honors xdist's assignment never reaches this import of a 9.2 module.
+            from _pytest.nodeid import NodeId
+
             # The suffix joins the last name, params included, so NodeId.rest on the worker rebuilds the same
             # string. The controller re-parses the reported string, so its -r summary of a parametrized grouped test
             # shows a trailing "]" after the suffix, as any "@group" suffix does under pytest 9.2.

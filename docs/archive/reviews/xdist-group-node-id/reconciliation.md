@@ -7,7 +7,7 @@ The brief is [brief.md](brief.md). Both reviewers read the first head:
 
 | Finding | Source | Disposition |
 |---|---|---|
-| `coerce_node_id` of the suffixed string leaves `0]@group` in `NodeId.params`. The `-ra` summary, cwd-relative IDs and JUnit names of a parametrized grouped test then show a stray `]` | agy 1, 3 | Fixed in part. The worker now builds the suffix into the last name of a structured `NodeId`, so `rest` and cwd-relative IDs on the worker rebuild the same string. The stray `]` remains where the controller or JUnit re-parses the reported string. That is a boundary: any `@group` suffix after a `]` parses that way in pytest 9.2's `NodeId.parse`. Nothing in ci/ joins JUnit names with test IDs; the JUnit file feeds the duration artifact only. |
+| `coerce_node_id` of the suffixed string leaves `0]@group` in `NodeId.params`. The `-ra` summary, cwd-relative IDs and JUnit names of a parametrized grouped test then show a stray `]` | agy 1, 3 | Fixed in part. The worker now builds the suffix into the last name of a structured `NodeId`, so `rest` and cwd-relative IDs on the worker rebuild the same string, by construction; no executed check compares the two forms. The stray `]` remains where the controller or JUnit re-parses the reported string. That is a boundary: any `@group` suffix after a `]` parses that way in pytest 9.2's `NodeId.parse`. Nothing in ci/ joins JUnit names with test IDs; the JUnit file feeds the duration artifact only. |
 | An empty group name schedules as ungrouped, while xdist appends a bare `@` | agy 1 (nit) | Fixed: `loadgroup_names` returns None only for an item with no mark. |
 | `--lf` fails to match between loadgroup and non-loadgroup runs | codex, agy 3 | Boundary: the IDs are those pytest-xdist produced under pytest 9.1.1, so the cross-mode mismatch is xdist's own behavior. `pyproject.toml` disables the cache provider for the suite. |
 | The probe's child pytest omits `-B` and writes `__pycache__` into the checkout | agy 4 | Fixed: the child runs with `-B` and `PYTHONDONTWRITEBYTECODE=1`. |
@@ -20,3 +20,8 @@ On the compute workstation with the pinned `ci-py3.14.7` (pytest 9.2.0, pytest-x
 - The probe test passed three runs on dc726030e. It fails against main's `tests/conftest.py`.
 - With `-n 4 --dist loadgroup`, the 69 `@msq` tests ran on one worker and the 5 `@sedenion` tests on another.
 - Lint and types: exit 0.
+
+## Advisor round
+
+- The `_pytest.nodeid` import now runs only once a grouped item lacks its suffix, so a pytest without that module never imports it.
+- The shard-time prediction was recorded on issue 1011 before the hosted artifacts were read.
