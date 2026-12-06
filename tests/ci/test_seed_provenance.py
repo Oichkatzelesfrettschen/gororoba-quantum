@@ -310,8 +310,8 @@ SEED_RANGE = [("probe.py", "seed", value) for value in range(5)]
 )
 def test_a_constant_rebound_in_any_scope_has_no_single_value(rebind: str) -> None:
     source = f"import random\nN = 0\n{rebind}for seed in range(N):\n    random.Random(seed)\n"
-    if keys_of(source):
-        raise AssertionError(keys_of(source))
+    with pytest.raises(seed_provenance.SeedError, match="rebinds"):
+        keys_of(source)
     row = {"path": "a.py", "name": "seed", "constant": "N", "start": 0, "stop": 3, "count": 1}
 
     def read(_path: str) -> str:

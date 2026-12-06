@@ -189,6 +189,25 @@ def binding_counts(tree: ast.AST) -> Counter[str]:
     return counts
 
 
+def rebound_integers(tree: ast.AST) -> frozenset[str]:
+    """Module-level names an integer literal binds that another binding rebinds somewhere in the module."""
+    counts = binding_counts(tree)
+    return frozenset(
+        target.id
+        for node in getattr(tree, "body", [])
+        if isinstance(node, ast.Assign | ast.AnnAssign) and node.value is not None and integer(node.value) is not None
+        for target in (node.targets if isinstance(node, ast.Assign) else [node.target])
+        if isinstance(target, ast.Name) and counts[target.id] > 1
+    )
+
+
+def refuse_rebound_bound(node: ast.AST | None, rebound: frozenset[str]) -> None:
+    """A seed range bounded by a rebound integer name takes seeds no literal scan can count, so it fails closed."""
+    names = {n.id for n in ast.walk(node) if isinstance(n, ast.Name) and n.id in rebound} if node is not None else set()
+    if names:
+        raise SeedError(f"a seed range is bounded by {sorted(names)}, which the module rebinds; bind it once")
+
+
 def module_integers(tree: ast.AST) -> dict[str, int]:
     """Module-level names bound to an integer literal by their only binding in the whole module."""
     counts = binding_counts(tree)
@@ -253,17 +272,22 @@ def target_ranges(
 def literals(tree: ast.AST) -> Iterator[tuple[str, int]]:
     """(seed name, value) for every integer literal in a seed position."""
     constants = module_integers(tree)
+    rebound = rebound_integers(tree)
     seeded = seed_functions(tree)
     for node in ast.walk(tree):
         if isinstance(node, ast.Call) and call_name(node) in MAP_CALLS and len(node.args) >= 2:
             # map(f, range(...)) hands each value to the seed-named first parameter of f, a bare name of a
             # top-level function of this module; an attribute such as other.f names another callable.
             mapped = node.args[0].id if isinstance(node.args[0], ast.Name) else None
+            if mapped in seeded:
+                refuse_rebound_bound(node.args[1], rebound)
             if mapped in seeded and (bounds := range_bounds(node.args[1], constants)) is not None:
                 yield from ((seeded[mapped], value) for value in range(*bounds))
         if isinstance(node, ast.For | ast.AsyncFor | ast.comprehension):
             # A seed-named loop target over a range takes each value of the range as a seed, whether the bound
             # is a literal or a module-level integer constant; a bound read at run time stays outside the scan.
+            if any(isinstance(n, ast.Name) and seed_name(n.id) for n in ast.walk(node.target)):
+                refuse_rebound_bound(node.iter, rebound)
             for loop_name, bounds in target_ranges(node.target, node.iter, constants):
                 yield from ((loop_name, value) for value in range(*bounds))
         if isinstance(node, ast.Call):
@@ -304,7 +328,9 @@ def literals(tree: ast.AST) -> Iterator[tuple[str, int]]:
                     for element in node.value.elts:
                         if (value := integer(element)) is not None:
                             yield name, value
-                elif seeds_name(name) and (bounds := range_bounds(node.value, constants)) is not None:
+                elif seeds_name(name) and refuse_rebound_bound(node.value, rebound) is None and (
+                    bounds := range_bounds(node.value, constants)
+                ) is not None:
                     # A range of seeds, bare or wrapped in tuple() or list(), generates values that no draw index
                     # names; each one is accounted as a literal.
                     yield from ((name, value) for value in range(*bounds))
