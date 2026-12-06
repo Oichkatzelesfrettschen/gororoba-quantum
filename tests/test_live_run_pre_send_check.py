@@ -91,6 +91,7 @@ class Harness:
             envelope_snapshot_dir=self.run_dir,
             rep_delay=None,
             max_execution_seconds=None,
+            min_remaining_seconds=0.0,
             twirl=False,
             dd=False,
             seeds=1,
