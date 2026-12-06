@@ -348,7 +348,7 @@ def test_a_constant_bounds_a_range_of_seeds() -> None:
         "def f(index):\n    return index\nclass C:\n    def f(seed):\n        return seed\nlist(map(f, range(3)))\n",
         "import other\ndef item(seed):\n    return seed\nrows = list(map(other.item, range(3)))\n",
         "if False:\n    for seed in range(0, 3, 0):\n        pass\n",
-        "SEED = 5\ndef main(a):\n    global SEED\n    SEED = a\nfor seed in range(SEED, SEED + n):\n    pass\n",
+        "START = 5\ndef main(a):\n    global START\n    START = a\nfor seed in range(START, START + n):\n    pass\n",
     ],
 )
 def test_map_resolves_only_top_level_functions_and_a_bad_range_adds_no_seed(source: str) -> None:
