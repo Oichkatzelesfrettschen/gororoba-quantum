@@ -96,20 +96,24 @@ class LoadGroupNodeIds:
 
     @pytest.hookimpl(trylast=True)
     def pytest_collection_modifyitems(self, items: list[pytest.Item]) -> None:
-        from _pytest.nodeid import coerce_node_id
+        from _pytest.nodeid import NodeId
 
         for item in items:
             names = loadgroup_names(item)
-            if names and not item.nodeid.endswith(f"@{names}"):
-                item._id = coerce_node_id(f"{item.nodeid}@{names}")
+            if names is None or item.nodeid.endswith(f"@{names}"):
+                continue
+            # The suffix joins the last name, params included, so NodeId.rest and a cwd-relative path rebuild the
+            # same string; parsing the suffixed string instead leaves "0]@group" in params and a stray "]".
+            node_id: NodeId = item._id
+            last = node_id.names[-1] + ("" if node_id.params is None else f"[{node_id.params}]")
+            item._id = NodeId(path=node_id.path, names=(*node_id.names[:-1], f"{last}@{names}"))
 
 
-def loadgroup_names(item: pytest.Item) -> str:
-    """The suffix pytest-xdist 3.8.0 builds from an item's xdist_group marks: sorted names joined by "_"."""
-    names: set[str] = set()
-    for mark in item.iter_markers("xdist_group"):
-        names.add(str(mark.args[0] if mark.args else mark.kwargs.get("name", "default")))
-    return "_".join(sorted(names))
+def loadgroup_names(item: pytest.Item) -> str | None:
+    """The suffix pytest-xdist 3.8.0 builds from an item's xdist_group marks (sorted names joined by "_"), or
+    None for an item with no mark; an empty group name still yields the bare "@" suffix xdist appends."""
+    names = {str(mark.args[0] if mark.args else mark.kwargs.get("name", "default")) for mark in item.iter_markers("xdist_group")}
+    return "_".join(sorted(names)) if names else None
 
 
 def create_perceval_data_directory() -> None:
