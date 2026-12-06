@@ -53,3 +53,20 @@ fold is F(u, v) = (u + v, u - v) on Z^n x Z^n.
 - The compiled-cost comparison of folded and unfolded controlled operators (the second half of MATH-332) is not
   started here: its toy cases are not defined in any retained record.
 - No QPU run, and no claim about post-quantum cryptography.
+
+## Outcome of the first run, and two checks added before their own run
+
+The first run (7.5 s) held L1 to L6 on B12, C8 and all 1085 operands. The nullity of (O, +-O), left open under L4,
+was twice the 32D nullity on every operand, and (O, O) and (O, -O) agreed. Review then found that three of the checks
+cannot fail: the even Gram entries (a sum of eight +-1 products), the fold determinant, and the integrality of
+F L F^(-1). The record now labels them identities. The two checks below are written 2026-12-06T04:32Z,
+before their run.
+
+- **L7 (parity of the folded kernel).** Let K be the integer kernel lattice of a lift, of rank r. F K has index
+  [sat(F K) : F K] in its saturation, a power of 2 at most 2^r. Prediction for (O, O) and (O, -O): the index is 2^r,
+  because every kernel vector has the form (u, D u) with D a diagonal sign matrix, so F maps it to twice a primitive
+  vector. For (O, 0) and (0, O), no prediction is made; the index is an outcome. Counts against: an index below 2^r
+  for (O, +-O) on any operand.
+- **L8 (the 8 x 8 blocks as doubled 32D blocks).** Each 8 x 8 block of (O, +-O) on c + V0 + <32> has Gram eigenvalues
+  2 mu, each with twice the multiplicity of the eigenvalue mu of its 32D partner B_c, so that char(M^T M)(lambda) =
+  (16 char(B_c^T B_c)(lambda / 2))^2. Counts against: any block whose characteristic polynomial differs.
