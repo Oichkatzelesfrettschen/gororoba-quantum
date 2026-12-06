@@ -223,7 +223,8 @@ def eight_term_blocks(terms: tuple[int, ...], lift: str) -> dict[str, Any]:
         nullities.append(nullity(m))
     return {
         "entries_pm1": entries_ok,
-        "gram_even": gram_even,
+        "gram_even_identity": gram_even,
+        "gram_doubled_32d": doubled,
         "block_nullities": nullities,
         "nullity_64": sum(nullities),
     }
