@@ -70,3 +70,13 @@ before their run.
 - **L8 (the 8 x 8 blocks as doubled 32D blocks).** Each 8 x 8 block of (O, +-O) on c + V0 + <32> has Gram eigenvalues
   2 mu, each with twice the multiplicity of the eigenvalue mu of its 32D partner B_c, so that char(M^T M)(lambda) =
   (16 char(B_c^T B_c)(lambda / 2))^2. Counts against: any block whose characteristic polynomial differs.
+
+## Outcome of L7 and L8 (run after the record above)
+
+- **L8 held** on all 1085 operands: every 8 x 8 block of (O, O) and (O, -O) has Gram characteristic polynomial
+  (16 char(B_c^T B_c)(lambda / 2))^2.
+- **L7 failed.** On every lift and every operand, [sat(F K) : F K] = 2^(r/2), not 2^r: 2^12 for B12 (r = 24), 2^8 for
+  C8 (r = 16), and 2^4, 2^8 and 2^12 at r = 8, 16 and 24 in the census. The (u, D u) form that the prediction assumed
+  does not describe the integer kernel. The observed index matches the fold's own index 2^(n/2) on Z^n, applied to a
+  kernel of rank r. That reading is a hypothesis: a kernel of the form K_1 (+) K_1, folded, keeps the pairs (a, b) with
+  a = b modulo 2 K_1. The record does not check that form.

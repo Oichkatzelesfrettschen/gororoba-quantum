@@ -5,6 +5,130 @@
   "L2_signed_equivalent": 1085,
   "L3_holds": 1085,
   "L4_holds": 1085,
+  "L7_OpO_OmO_index_2_to_rank": 329,
+  "L7_rank_log2_index": {
+   "0O": [
+    [
+     [
+      0,
+      0
+     ],
+     329
+    ],
+    [
+     [
+      8,
+      4
+     ],
+     168
+    ],
+    [
+     [
+      16,
+      8
+     ],
+     294
+    ],
+    [
+     [
+      24,
+      12
+     ],
+     294
+    ]
+   ],
+   "O0": [
+    [
+     [
+      0,
+      0
+     ],
+     329
+    ],
+    [
+     [
+      8,
+      4
+     ],
+     168
+    ],
+    [
+     [
+      16,
+      8
+     ],
+     294
+    ],
+    [
+     [
+      24,
+      12
+     ],
+     294
+    ]
+   ],
+   "OmO": [
+    [
+     [
+      0,
+      0
+     ],
+     329
+    ],
+    [
+     [
+      8,
+      4
+     ],
+     168
+    ],
+    [
+     [
+      16,
+      8
+     ],
+     294
+    ],
+    [
+     [
+      24,
+      12
+     ],
+     294
+    ]
+   ],
+   "OpO": [
+    [
+     [
+      0,
+      0
+     ],
+     329
+    ],
+    [
+     [
+      8,
+      4
+     ],
+     168
+    ],
+    [
+     [
+      16,
+      8
+     ],
+     294
+    ],
+    [
+     [
+      24,
+      12
+     ],
+     294
+    ]
+   ]
+  },
+  "L8_holds": 1085,
   "fold_integral_splits_OpO_OmO": [
    [
     [
@@ -79,6 +203,10 @@
      2
     ],
     "entries_pm1": true,
+    "fold_parity": {
+     "log2_index": 12,
+     "rank": 24
+    },
     "gram_charpoly_matches_32d": true,
     "kernel_reconstructed": true,
     "nullity_32": 12,
@@ -106,6 +234,10 @@
      2
     ],
     "entries_pm1": true,
+    "fold_parity": {
+     "log2_index": 12,
+     "rank": 24
+    },
     "gram_charpoly_matches_32d": true,
     "kernel_reconstructed": true,
     "nullity_32": 12,
@@ -126,10 +258,15 @@
     ],
     "entries_pm1": true,
     "fold": {
-     "integral": true,
+     "integral_identity": true,
      "splits": false
     },
-    "gram_even": true,
+    "fold_parity": {
+     "log2_index": 12,
+     "rank": 24
+    },
+    "gram_doubled_32d": true,
+    "gram_even_identity": true,
     "nullity_64": 24
    },
    "OpO": {
@@ -145,10 +282,15 @@
     ],
     "entries_pm1": true,
     "fold": {
-     "integral": true,
+     "integral_identity": true,
      "splits": false
     },
-    "gram_even": true,
+    "fold_parity": {
+     "log2_index": 12,
+     "rank": 24
+    },
+    "gram_doubled_32d": true,
+    "gram_even_identity": true,
     "nullity_64": 24
    },
    "terms": [
@@ -179,6 +321,10 @@
      1
     ],
     "entries_pm1": true,
+    "fold_parity": {
+     "log2_index": 8,
+     "rank": 16
+    },
     "gram_charpoly_matches_32d": true,
     "kernel_reconstructed": true,
     "nullity_32": 8,
@@ -206,6 +352,10 @@
      1
     ],
     "entries_pm1": true,
+    "fold_parity": {
+     "log2_index": 8,
+     "rank": 16
+    },
     "gram_charpoly_matches_32d": true,
     "kernel_reconstructed": true,
     "nullity_32": 8,
@@ -226,10 +376,15 @@
     ],
     "entries_pm1": true,
     "fold": {
-     "integral": true,
+     "integral_identity": true,
      "splits": false
     },
-    "gram_even": true,
+    "fold_parity": {
+     "log2_index": 8,
+     "rank": 16
+    },
+    "gram_doubled_32d": true,
+    "gram_even_identity": true,
     "nullity_64": 16
    },
    "OpO": {
@@ -245,10 +400,15 @@
     ],
     "entries_pm1": true,
     "fold": {
-     "integral": true,
+     "integral_identity": true,
      "splits": false
     },
-    "gram_even": true,
+    "fold_parity": {
+     "log2_index": 8,
+     "rank": 16
+    },
+    "gram_doubled_32d": true,
+    "gram_even_identity": true,
     "nullity_64": 16
    },
    "terms": [

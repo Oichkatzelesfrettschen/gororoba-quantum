@@ -26,6 +26,8 @@ def test_c8_lifts_keep_tables_and_double_the_nullity() -> None:
         expect((row["table_matches_prediction"], row["kernel_reconstructed"]), (True, True))
         expect((row["nullity_32"], row["nullity_64"]), (8, 16))
     expect(record.eight_term_blocks(terms, "OmO")["nullity_64"], 16)
+    expect(record.eight_term_blocks(terms, "OpO")["gram_doubled_32d"], True)
+    expect(record.fold_parity(terms, "OpO"), {"rank": 16, "log2_index": 8})
 
 
 def test_a_negated_sign_fails_the_prediction() -> None:
