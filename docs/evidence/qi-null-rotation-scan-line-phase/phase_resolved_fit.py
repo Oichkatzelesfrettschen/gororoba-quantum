@@ -4,7 +4,8 @@ Written before fitting: a single error parameter u oscillates with the line, u =
 the maximum of q4's P(1), s the sign of dP(q4 = 1)/du of the model at u0 for that arm; where the model's q4 bit
 has no response to u the alignment is unidentified and each such arm takes the s that scores lower (recorded as
 `free_alignment_arms`). Data: the selector contrast of each `Rx` arm type in 8 phase bins pooled over its jobs (9
-arm types, 72 points; the `X90` arm `b0` has no model row here) plus the 9 mean q4-bit line amplitudes. Parameters shared by all arms: u0, A. Noise: contraction share 0 at the retention where the exact
+arm types, 72 points; the `X90` arm `b0` has no model row here) plus the 9 mean q4-bit line amplitudes. Parameters
+shared by all arms: u0, A. Noise: contraction share 0 at the retention where the exact
 center reads visibility 0.42 through the mean bracket matrix. Candidates: z, x or y before each qubit's pulses or
 all; conditional phase on each coupler or all; a z phase on one qubit after each of its CZs on one coupler.
 Falsifier of a candidate: chi-square of the 72 contrast points above 112.3 (upper tail 0.001, 70 degrees of

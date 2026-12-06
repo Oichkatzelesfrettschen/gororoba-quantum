@@ -161,14 +161,14 @@ def main() -> int:
     with open(os.path.join(out_dir, "scratch-ranks.tsv"), "w", encoding="ascii") as handle:
         handle.write("\t".join(columns) + "\n")
         for rec in sorted(
-            records, key=lambda r: (str(r["family"]), int(r["prime"]), int(r["degree"]), int(r["order"]))
+            records, key=lambda r: (str(r["family"]), int(str(r["prime"])), int(str(r["degree"])), int(str(r["order"])))
         ):
-            ref = reference.get((str(rec["family"]), str(rec["prime"]), int(rec["degree"])))
+            ref = reference.get((str(rec["family"]), str(rec["prime"]), int(str(rec["degree"]))))
             if ref is None:
                 relation = "no ledger value"
             elif rec["r"] == ref[0]:
                 relation = "equal"
-            elif int(rec["r"]) < ref[0]:
+            elif int(str(rec["r"])) < ref[0]:
                 relation = "below"
             else:
                 relation = "ABOVE"

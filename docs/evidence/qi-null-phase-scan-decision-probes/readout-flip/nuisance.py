@@ -16,6 +16,7 @@ import json
 import math
 import sys
 import time
+from typing import Any
 
 import numpy as np
 from scipy.stats import chi2 as chi2_law
@@ -88,9 +89,11 @@ def scenarios() -> dict[str, tuple[str, float, float, tuple]]:
     return out
 
 
-def base_batches(name: str, spec: tuple[str, float, float, tuple], matrix: np.ndarray) -> list[dict]:
+def base_batches(name: str, spec: tuple[str, float, float, tuple] | None, matrix: np.ndarray) -> list[dict]:
     if name.startswith("MIXED: "):
         return ps.scenario_batches(name[len("MIXED: ") :])
+    if spec is None:
+        raise ValueError(f"{name} names no scenario")
     if len(spec) == 6:
         return drift_batches(spec, matrix)
     world, theta, flip, noise = spec
@@ -192,10 +195,17 @@ class Best:
 
     def __init__(self) -> None:
         self.total = {w: math.inf for w in WORLDS}
-        self.flip = {w: None for w in WORLDS}
-        self.model = {w: None for w in WORLDS}
-        self.per_batch = {w: None for w in WORLDS}
-        self.param = {w: None for w in WORLDS}
+        self.flip: dict[str, float | None] = {w: None for w in WORLDS}
+        self.model: dict[str, int | None] = {w: None for w in WORLDS}
+        self.per_batch: dict[str, np.ndarray | None] = {w: None for w in WORLDS}
+        self.param: dict[str, np.ndarray | None] = {w: None for w in WORLDS}
+
+    def batches(self, w: str) -> np.ndarray:
+        """The per-batch chi-squares of world w, which every fit sets before the label logic reads them."""
+        value = self.per_batch[w]
+        if value is None:
+            raise ValueError(f"world {w} holds no fit")
+        return value
 
     def update(self, f: float, w: str, chi: np.ndarray, par: np.ndarray) -> None:
         total = chi.sum(0)
@@ -231,7 +241,7 @@ def finish(z12: list[dict], best: Best, extra: int, margin: float = ps.KIND_MARG
     free = {w: ps.freedom(w, values, flip_fitted=False) - extra for w in WORLDS}
     limit = {w: float(chi2_law.ppf(1 - ps.ADEQUACY_ALPHA, free[w])) for w in WORLDS}
     adequate = {w: bests[w] <= limit[w] for w in WORLDS}
-    per_batch = {w: dict(zip(names, best.per_batch[w], strict=True)) for w in ps.ERROR_WORLDS}
+    per_batch = {w: dict(zip(names, best.batches(w), strict=True)) for w in ps.ERROR_WORLDS}
     kind_chi2 = {
         w: {k: sum(per_batch[w][n] for n, kk in zip(names, kinds, strict=True) if kk == k) for k in ps.DECIDING_KINDS}
         for w in per_batch
@@ -280,7 +290,7 @@ def series_labels(series: list[list[dict]], matrix: np.ndarray, flips: list[floa
                     best0[i].update(f, w, *fit[w])
         if not keep_cache:
             ps.SEEN_CACHE.clear()
-    out = []
+    out: list[tuple[Any, Any, dict[str, Any], Best | None, Best | None]] = []
     for i, (lab, z12, _) in enumerate(pre):
         if lab is not None:
             out.append((lab, lab, {}, None, None))
@@ -298,7 +308,7 @@ def pack(best: Best | None):
     if best is None:
         return None
     return {
-        w: [round(best.total[w], 4), best.flip[w], best.model[w], [round(float(x), 4) for x in best.per_batch[w]]]
+        w: [round(best.total[w], 4), best.flip[w], best.model[w], [round(float(x), 4) for x in best.batches(w)]]
         for w in WORLDS
     }
 
