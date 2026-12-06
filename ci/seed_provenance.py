@@ -308,7 +308,9 @@ def literals(tree: ast.AST) -> Iterator[tuple[str, int]]:
             # A seed-named loop target over a range takes each value of the range as a seed, whether the bound
             # is a literal or a module-level integer constant; a bound read at run time stays outside the scan.
             if any(isinstance(n, ast.Name) and seed_name(n.id) for n in ast.walk(node.target)):
-                refuse_rebound_bound(node.iter, rebound)
+                # Every range inside the iterable, bare or under enumerate, zip or a wrapper, fails closed alike.
+                for inner in ast.walk(node.iter):
+                    refuse_rebound_bound(inner, rebound)
             for loop_name, taken in target_ranges(node.target, node.iter, constants):
                 yield from ((loop_name, value) for value in taken)
         if isinstance(node, ast.Call):
@@ -379,7 +381,10 @@ def text_literals(relative: str, text: str) -> tuple[list[Key], list[tuple[str, 
     if not SEED_TOKEN.search(text):
         return [], []
     tree = ast.parse(text, filename=relative)
-    keys = [(relative, name, value) for name, value in literals(tree)]
+    try:
+        keys = [(relative, name, value) for name, value in literals(tree)]
+    except SeedError as error:
+        raise SeedError(f"{relative}: {error}") from error
     return keys, [(relative, flag) for flag in plain_seed_flags(tree)]
 
 

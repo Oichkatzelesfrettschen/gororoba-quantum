@@ -308,9 +308,12 @@ SEED_RANGE = [("probe.py", "seed", value) for value in range(5)]
     "rebind",
     ["N += 5\n", "N, _ = 5, 0\n", "(N := 5)\n", "def f():\n    N = 5\n", "def f(N):\n    return N\n"],
 )
-def test_a_constant_rebound_in_any_scope_has_no_single_value(rebind: str) -> None:
-    source = f"import random\nN = 0\n{rebind}for seed in range(N):\n    random.Random(seed)\n"
-    with pytest.raises(seed_provenance.SeedError, match="rebinds"):
+@pytest.mark.parametrize(
+    "loop", ["for seed in range(N):", "for _, seed in enumerate(range(N)):", "for seed, _ in zip(range(N), range(9)):"]
+)
+def test_a_constant_rebound_in_any_scope_has_no_single_value(rebind: str, loop: str) -> None:
+    source = f"import random\nN = 0\n{rebind}{loop}\n    random.Random(seed)\n"
+    with pytest.raises(seed_provenance.SeedError, match="probe.py: .*rebinds"):
         keys_of(source)
     row = {"path": "a.py", "name": "seed", "constant": "N", "start": 0, "stop": 3, "count": 1}
 
