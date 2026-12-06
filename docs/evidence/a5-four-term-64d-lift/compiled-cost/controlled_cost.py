@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from qiskit import QuantumCircuit, transpile
+from qiskit import QuantumCircuit
 from qiskit.circuit.library import DiagonalGate
 from qiskit.quantum_info import Operator
 
@@ -112,7 +112,9 @@ def main() -> None:
     Path(__file__).with_name("result-controlled.json").write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
     print(json.dumps({k: v for k, v in out.items() if k != "rows"}))
     for r in rows:
-        print(r["operand"], r["coset"], r["kind"], r["high_is_minus_low"], r["U"]["cz"], r["V"]["cz"], r["pft_low"]["cz"])
+        print(
+            r["operand"], r["coset"], r["kind"], r["high_is_minus_low"], r["U"]["cz"], r["V"]["cz"], r["pft_low"]["cz"]
+        )
 
 
 if __name__ == "__main__":

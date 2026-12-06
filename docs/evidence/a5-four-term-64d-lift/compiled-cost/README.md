@@ -30,12 +30,33 @@ runs no layout or routing pass and so needs no seed.
 Folding saves work only when the folded operator splits on the folded bit, and no block of these lifts splits. On these
 blocks folding only moves the cost.
 
+## The bit-5-controlled pair of (O, 0)
+
+[predictions-controlled.md](predictions-controlled.md) (sha256
+72b71a0df6b767c2d01af5c759750d57c60ee0766caa9554e0f646565255e404, 2026-12-06T05:07Z) was written before any transpile,
+and [controlled_cost.py](controlled_cost.py) wrote [result-controlled.json](result-controlled.json). On c + V0 + <32>,
+L_(O, 0) is diag(B_c, R_c). The five-qubit circuit is the pft block circuit with index bit 5 as an unshifted data
+qubit; its selector-00 branch is diag(B_c, R_c) / 4. Sixteen cosets: B12 and C8, eight each.
+
+- **K0 held.** Each branch and each transpiled circuit equals its source operator to 1e-9, phases included.
+- **K1 failed.** Its premise held: on all twelve generic cosets R_c = -B_c, so the diagonal is Z on bit 5 times the
+  four-qubit diagonal of B_c. Qiskit did not find that factorization. The controlled circuit took 14 to 24 cz against
+  8 to 14 for the pft circuit of B_c.
+- **Post hoc (not predicted).** The factored circuit, Z on bit 5 followed by the pft circuit of B_c, equals the
+  controlled circuit as an operator on every generic coset and costs exactly the pft circuit's cz. On generic cosets
+  the control is free, and the extra cz of K1 comes from the transpiler's diagonal synthesis.
+- **K2 held.** On the input-0 and term cosets, where R_c differs from -B_c, the controlled circuit took 20 to 24 cz
+  against 10 to 16 for B_c alone.
+- **K3 held,** as an identity of the realization: the folded variant has the unfolded cz count.
+
+On (O, 0), a hand-factored circuit makes the control cost one single-qubit Z on the twelve generic cosets; only the
+input-0 and term cosets need a genuinely controlled diagonal. Folding saves no entangling gate in either case.
+
 ## Scope
 
 - The comparison covers B12 and C8 and the lifts (O, +-O), with all-to-all connectivity and one transpiler version. It
   measures no device and makes no claim about post-quantum cryptography.
-- The likelier reading of "the same controlled operator" in MATH-332, the bit-5-controlled pair of 4 x 4 blocks of the
-  lift (O, 0) on the existing four-qubit circuits, is not compiled here; that case stays open.
+- The bit-5-controlled case of (O, 0) has its own section below.
 - `result.json` comes from the committed `fold_cost.py`, a restructuring of the script that ran first against the
   predictions; the two outputs differ only in the `seconds` field.
 - Counts depend on the Qiskit version, so no gate replays this record.
