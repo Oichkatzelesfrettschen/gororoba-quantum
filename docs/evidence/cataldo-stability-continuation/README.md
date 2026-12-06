@@ -40,4 +40,4 @@ The tracked quantity near the threshold is therefore the distance to that bounda
 
 The values above are read from `continuation.json`; no new integration ran. The Rouché disk statement of the DeepMind
 Formal Papers library (`PaperLib/Analysis/Complex/RoucheDisk.lean`, formal-papers commit 91adefe) and the
-error-controlled contour of Barker et al. (PMC5869606, sections f and g) are the cited methods; neither was built.
+error-controlled contour of Barker et al. (PMC5869606, sections f and g) are cited methods: the Lean file was located, not read or built, and the contour method was not run.
