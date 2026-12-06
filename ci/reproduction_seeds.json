@@ -473,7 +473,25 @@
   {
    "path": "gororoba_quantum/runtime_contracts.py",
    "name": "seed",
+   "value": 0,
+   "count": 1
+  },
+  {
+   "path": "gororoba_quantum/runtime_contracts.py",
+   "name": "seed",
    "value": 1,
+   "count": 2
+  },
+  {
+   "path": "gororoba_quantum/runtime_contracts.py",
+   "name": "seed",
+   "value": 2,
+   "count": 1
+  },
+  {
+   "path": "gororoba_quantum/runtime_contracts.py",
+   "name": "seed",
+   "value": 3,
    "count": 1
   },
   {
@@ -645,6 +663,22 @@
    "count": 1
   },
   {
+   "path": "scripts/bdsc_certificate.py",
+   "name": "seed",
+   "constant": "CENSUS_EFFECTS",
+   "start": 0,
+   "stop": 128,
+   "count": 1
+  },
+  {
+   "path": "scripts/bdsc_certificate.py",
+   "name": "seed",
+   "constant": "THEOREM_EFFECTS",
+   "start": 0,
+   "stop": 512,
+   "count": 1
+  },
+  {
    "path": "scripts/bdsc_drift_series.py",
    "name": "SENSITIVITY_SEED",
    "value": 20261024,
@@ -750,6 +784,24 @@
    "path": "scripts/exact_rank.py",
    "name": "SELF_TEST_SEED",
    "value": 20261017,
+   "count": 1
+  },
+  {
+   "path": "scripts/exact_rank.py",
+   "name": "seed",
+   "value": 0,
+   "count": 1
+  },
+  {
+   "path": "scripts/exact_rank.py",
+   "name": "seed",
+   "value": 1,
+   "count": 1
+  },
+  {
+   "path": "scripts/exact_rank.py",
+   "name": "seed",
+   "value": 2,
    "count": 1
   },
   {
@@ -1224,6 +1276,144 @@
    "path": "scripts/moreno_stiefel_nullity.py",
    "name": "seed",
    "value": 0,
+   "count": 3
+  },
+  {
+   "path": "scripts/moreno_stiefel_nullity.py",
+   "name": "seed",
+   "value": 1,
+   "count": 2
+  },
+  {
+   "path": "scripts/moreno_stiefel_nullity.py",
+   "name": "seed",
+   "value": 2,
+   "count": 2
+  },
+  {
+   "path": "scripts/moreno_stiefel_nullity.py",
+   "name": "seed",
+   "value": 3,
+   "count": 2
+  },
+  {
+   "path": "scripts/moreno_stiefel_nullity.py",
+   "name": "seed",
+   "value": 4,
+   "count": 2
+  },
+  {
+   "path": "scripts/moreno_stiefel_nullity.py",
+   "name": "seed",
+   "value": 5,
+   "count": 2
+  },
+  {
+   "path": "scripts/moreno_stiefel_nullity.py",
+   "name": "seed",
+   "value": 6,
+   "count": 2
+  },
+  {
+   "path": "scripts/moreno_stiefel_nullity.py",
+   "name": "seed",
+   "value": 7,
+   "count": 2
+  },
+  {
+   "path": "scripts/moreno_stiefel_nullity.py",
+   "name": "seed",
+   "value": 8,
+   "count": 1
+  },
+  {
+   "path": "scripts/moreno_stiefel_nullity.py",
+   "name": "seed",
+   "value": 9,
+   "count": 1
+  },
+  {
+   "path": "scripts/moreno_stiefel_nullity.py",
+   "name": "seed",
+   "value": 10,
+   "count": 1
+  },
+  {
+   "path": "scripts/moreno_stiefel_nullity.py",
+   "name": "seed",
+   "value": 11,
+   "count": 1
+  },
+  {
+   "path": "scripts/moreno_stiefel_nullity.py",
+   "name": "seed",
+   "value": 12,
+   "count": 1
+  },
+  {
+   "path": "scripts/moreno_stiefel_nullity.py",
+   "name": "seed",
+   "value": 13,
+   "count": 1
+  },
+  {
+   "path": "scripts/moreno_stiefel_nullity.py",
+   "name": "seed",
+   "value": 14,
+   "count": 1
+  },
+  {
+   "path": "scripts/moreno_stiefel_nullity.py",
+   "name": "seed",
+   "value": 15,
+   "count": 1
+  },
+  {
+   "path": "scripts/moreno_stiefel_nullity.py",
+   "name": "seed",
+   "value": 16,
+   "count": 1
+  },
+  {
+   "path": "scripts/moreno_stiefel_nullity.py",
+   "name": "seed",
+   "value": 17,
+   "count": 1
+  },
+  {
+   "path": "scripts/moreno_stiefel_nullity.py",
+   "name": "seed",
+   "value": 18,
+   "count": 1
+  },
+  {
+   "path": "scripts/moreno_stiefel_nullity.py",
+   "name": "seed",
+   "value": 19,
+   "count": 1
+  },
+  {
+   "path": "scripts/moreno_stiefel_nullity.py",
+   "name": "seed",
+   "value": 20,
+   "count": 1
+  },
+  {
+   "path": "scripts/moreno_stiefel_nullity.py",
+   "name": "seed",
+   "value": 21,
+   "count": 1
+  },
+  {
+   "path": "scripts/moreno_stiefel_nullity.py",
+   "name": "seed",
+   "value": 22,
+   "count": 1
+  },
+  {
+   "path": "scripts/moreno_stiefel_nullity.py",
+   "name": "seed",
+   "value": 23,
    "count": 1
   },
   {

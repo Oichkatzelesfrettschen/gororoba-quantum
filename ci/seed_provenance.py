@@ -14,11 +14,16 @@ integer literal in a seed position:
   ``PCG64``, ``MT19937``, ``Philox``, ``SFC64``);
 - the ``default`` of an argparse option whose flag carries ``seed``;
 - each value of a seeds-named ``range(...)``, ``tuple(range(...))`` or ``list(range(...))`` with integer literal
-  arguments.
+  arguments;
+- each value of a ``range(...)`` that a seed-named ``for`` or comprehension target iterates, or that ``map`` or
+  ``ordered_map`` hands to a module function whose first parameter is a seed name, when every argument is an
+  integer literal or a module-level name bound once to one; a bound read at run time stays outside the scan.
 
 Each literal is keyed by (file, seed name, value). ci/reproduction_seeds.json
 lists the keys that reproduce retained records, approved plans and known
-meshes, with their counts; --shrink refuses a row it adds or raises over the
+meshes, with their counts; a row naming a module constant (``constant``,
+``start``, ``stop``) lists each value of the range that constant bounds, and
+holds only while the file binds the constant to ``stop``; --shrink refuses a row it adds or raises over the
 baseline origin/main holds. docs/evidence/qrng_seeds/allocations.json
 lists each key a new seed took from a retained QRNG draw, with the draw record
 and the value's index. The check requires, per key, the tree's count to equal
@@ -102,12 +107,14 @@ SEEDING_CALLS = frozenset(
     {"default_rng", "seed", "Random", "RandomState", "SeedSequence", "PCG64", "MT19937", "Philox", "SFC64"}
 )
 # Every seed position names one of these, so a file without any holds no seed literal and skips the parse.
+MAP_CALLS = frozenset({"map", "ordered_map"})
 SEED_TOKEN = re.compile("seed|random|default_rng|PCG64|MT19937|Philox|SFC64", re.IGNORECASE)
 # The pull-request tests split the tree into this many shards by crc32 of each path, so a shard keeps
 # its files across additions and deletions and each test stays inside the per-test budget.
 SHARDS = 8
 
 Key = tuple[str, str, int]
+CONSTANT_ROW_FIELDS = frozenset({"path", "name", "constant", "start", "stop", "count"})
 
 
 class SeedError(ValueError):
@@ -129,9 +136,9 @@ def seeds_name(name: str) -> bool:
 def integer(node: ast.AST | None) -> int | None:
     if isinstance(node, ast.Constant) and type(node.value) is int:
         return node.value
-    if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub | ast.UAdd):
         inner = integer(node.operand)
-        return None if inner is None else -inner
+        return None if inner is None else -inner if isinstance(node.op, ast.USub) else inner
     return None
 
 
@@ -147,20 +154,165 @@ def call_name(node: ast.Call) -> str | None:
     return target_name(node.func)
 
 
-def range_bounds(node: ast.AST | None) -> tuple[int, ...] | None:
-    """The integer literal arguments of range(...), tuple(range(...)) or list(range(...)), or None."""
-    wrapped = isinstance(node, ast.Call) and call_name(node) in ("tuple", "list") and len(node.args) == 1
-    if isinstance(node, ast.Call) and wrapped and not node.keywords:
+def seed_functions(tree: ast.AST) -> dict[str, str]:
+    """Top-level functions of the module whose first positional parameter has a seed name, mapped to that
+    parameter. A method or nested function of the same name is a different callable and stays out."""
+    functions: dict[str, list[str | None]] = {}
+    for node in getattr(tree, "body", []):
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
+            positional = node.args.posonlyargs + node.args.args
+            functions.setdefault(node.name, []).append(positional[0].arg if positional else None)
+    return {
+        name: params[0]
+        for name, params in functions.items()
+        if len(params) == 1 and params[0] is not None and seed_name(params[0])
+    }
+
+
+def binding_counts(tree: ast.AST) -> Counter[str]:
+    """How often each name is bound anywhere in the module: assignment and augmented-assignment targets, walrus
+    and loop targets, parameters, imports and definitions. A constant rebound in any scope has no single value."""
+    counts: Counter[str] = Counter()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store | ast.Del):
+            counts[node.id] += 1
+        elif isinstance(node, ast.arg):
+            counts[node.arg] += 1
+        elif isinstance(node, ast.alias):
+            counts[(node.asname or node.name).split(".")[0]] += 1
+        elif isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+            counts[node.name] += 1
+        elif isinstance(node, ast.ExceptHandler) and node.name:
+            counts[node.name] += 1
+        elif isinstance(node, ast.Global | ast.Nonlocal):
+            counts.update({name: 2 for name in node.names})
+    return counts
+
+
+def rebound_integers(tree: ast.AST) -> frozenset[str]:
+    """Module-level names an integer literal binds that another binding rebinds somewhere in the module."""
+    counts = binding_counts(tree)
+    return frozenset(
+        target.id
+        for node in getattr(tree, "body", [])
+        if isinstance(node, ast.Assign | ast.AnnAssign) and node.value is not None and integer(node.value) is not None
+        for target in (node.targets if isinstance(node, ast.Assign) else [node.target])
+        if isinstance(target, ast.Name) and counts[target.id] > 1
+    )
+
+
+def range_call(node: ast.AST | None) -> ast.Call | None:
+    """The range(...) call of range(...), or of tuple(), list(), reversed() or sorted() of one, which take the same
+    values in another order; None for anything else."""
+    while (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id in ("tuple", "list", "reversed", "sorted")
+        and len(node.args) == 1
+        and not node.keywords
+    ):
         node = node.args[0]
-    if not (isinstance(node, ast.Call) and call_name(node) == "range" and node.args and not node.keywords):
+    if (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "range"
+        and 1 <= len(node.args) <= 3
+        and not node.keywords
+    ):
+        return node
+    return None
+
+
+def refuse_rebound_bound(node: ast.AST | None, rebound: frozenset[str]) -> None:
+    """A seed range whose bounds are literals and module integer names, one of them rebound somewhere in the
+    module, takes seeds no literal scan can count, so it fails closed. A bound computed at run time, such as a CLI
+    seed plus a count, stays outside the scan."""
+    call = range_call(node)
+    if call is None or not all(isinstance(a, ast.Name) or integer(a) is not None for a in call.args):
+        return
+    names = sorted({a.id for a in call.args if isinstance(a, ast.Name) and a.id in rebound})
+    if names:
+        raise SeedError(f"a seed range is bounded by {names}, which the module rebinds; bind it once")
+
+
+def module_integers(tree: ast.AST) -> dict[str, int]:
+    """Module-level names bound to an integer literal by their only binding in the whole module."""
+    counts = binding_counts(tree)
+    constants: dict[str, int] = {}
+    for node in getattr(tree, "body", []):
+        if isinstance(node, ast.Assign | ast.AnnAssign) and node.value is not None:
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            value = integer(node.value)
+            for target in targets:
+                if isinstance(target, ast.Name) and counts[target.id] == 1 and value is not None:
+                    constants[target.id] = value
+    return constants
+
+
+def range_bounds(node: ast.AST | None, constants: dict[str, int] | None = None) -> tuple[int, ...] | None:
+    """The integer arguments of range(...), tuple(range(...)) or list(range(...)), each a literal or a name of
+    constants, or None."""
+    call = range_call(node)
+    if call is None:
         return None
-    bounds = [integer(argument) for argument in node.args]
-    return None if any(bound is None for bound in bounds) else tuple(b for b in bounds if b is not None)
+    known = constants or {}
+    bounds = [known.get(argument.id) if isinstance(argument, ast.Name) else integer(argument) for argument in call.args]
+    if any(bound is None for bound in bounds):
+        return None
+    resolved = tuple(b for b in bounds if b is not None)
+    return None if len(resolved) == 3 and resolved[2] == 0 else resolved
+
+
+def target_ranges(target: ast.AST, iterable: ast.AST, constants: dict[str, int]) -> Iterator[tuple[str, range]]:
+    """(seed name, values) for each seed-named loop target that takes the values of a range: a bare target over a
+    range, the second target of enumerate(range(...)), or each target of zip over ranges, which stops at the
+    shortest; a zip with an argument of unresolved length adds no seed."""
+    if isinstance(target, ast.Name | ast.Attribute):
+        name = target_name(target)
+        if name and seed_name(name) and (bounds := range_bounds(iterable, constants)) is not None:
+            yield name, range(*bounds)
+        return
+    if not (isinstance(target, ast.Tuple) and isinstance(iterable, ast.Call) and isinstance(iterable.func, ast.Name)):
+        return
+    if iterable.func.id == "enumerate" and len(target.elts) == 2 and len(iterable.args) >= 1:
+        yield from target_ranges(target.elts[1], iterable.args[0], constants)
+    elif iterable.func.id == "zip" and len(target.elts) == len(iterable.args) and not iterable.keywords:
+        spans = [range_bounds(argument, constants) for argument in iterable.args]
+        if any(bounds is None for bounds in spans):
+            return
+        values = [range(*bounds) for bounds in spans if bounds is not None]
+        shortest = min(len(v) for v in values)
+        for element, taken in zip(target.elts, values, strict=True):
+            name = target_name(element) if isinstance(element, ast.Name | ast.Attribute) else None
+            if name and seed_name(name):
+                yield name, taken[:shortest]
 
 
 def literals(tree: ast.AST) -> Iterator[tuple[str, int]]:
     """(seed name, value) for every integer literal in a seed position."""
+    constants = module_integers(tree)
+    rebound = rebound_integers(tree)
+    counts = binding_counts(tree)
+    # A function name that a parameter, assignment or import also binds may name another callable at a map site.
+    seeded = {name: parameter for name, parameter in seed_functions(tree).items() if counts[name] == 1}
     for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and call_name(node) in MAP_CALLS and len(node.args) >= 2:
+            # map(f, range(...)) hands each value to the seed-named first parameter of f, a bare name of a
+            # top-level function of this module; an attribute such as other.f names another callable.
+            mapped = node.args[0].id if isinstance(node.args[0], ast.Name) else None
+            if mapped in seeded:
+                refuse_rebound_bound(node.args[1], rebound)
+            if mapped in seeded and (bounds := range_bounds(node.args[1], constants)) is not None:
+                yield from ((seeded[mapped], value) for value in range(*bounds))
+        if isinstance(node, ast.For | ast.AsyncFor | ast.comprehension):
+            # A seed-named loop target over a range takes each value of the range as a seed, whether the bound
+            # is a literal or a module-level integer constant; a bound read at run time stays outside the scan.
+            if any(isinstance(n, ast.Name) and seed_name(n.id) for n in ast.walk(node.target)):
+                # Every range inside the iterable, bare or under enumerate, zip or a wrapper, fails closed alike.
+                for inner in ast.walk(node.iter):
+                    refuse_rebound_bound(inner, rebound)
+            for loop_name, taken in target_ranges(node.target, node.iter, constants):
+                yield from ((loop_name, value) for value in taken)
         if isinstance(node, ast.Call):
             name = call_name(node)
             if name in SEEDING_CALLS and node.args and (value := integer(node.args[0])) is not None:
@@ -199,10 +351,12 @@ def literals(tree: ast.AST) -> Iterator[tuple[str, int]]:
                     for element in node.value.elts:
                         if (value := integer(element)) is not None:
                             yield name, value
-                elif seeds_name(name) and (bounds := range_bounds(node.value)) is not None:
+                elif seeds_name(name) and range_call(node.value) is not None:
                     # A range of seeds, bare or wrapped in tuple() or list(), generates values that no draw index
                     # names; each one is accounted as a literal.
-                    yield from ((name, value) for value in range(*bounds))
+                    refuse_rebound_bound(node.value, rebound)
+                    if (bounds := range_bounds(node.value, constants)) is not None:
+                        yield from ((name, value) for value in range(*bounds))
 
 
 def shard_of(relative: str) -> int:
@@ -227,7 +381,10 @@ def text_literals(relative: str, text: str) -> tuple[list[Key], list[tuple[str, 
     if not SEED_TOKEN.search(text):
         return [], []
     tree = ast.parse(text, filename=relative)
-    keys = [(relative, name, value) for name, value in literals(tree)]
+    try:
+        keys = [(relative, name, value) for name, value in literals(tree)]
+    except SeedError as error:
+        raise SeedError(f"{relative}: {error}") from error
     return keys, [(relative, flag) for flag in plain_seed_flags(tree)]
 
 
@@ -253,14 +410,52 @@ def scan(shard: int | None = None) -> tuple[Counter[Key], list[tuple[str, str]]]
     return Counter(key for keys, _ in results for key in keys), [flag for _, flags in results for flag in flags]
 
 
+def row_values(row: dict[str, Any]) -> range:
+    """The values a row lists: its value, or range(start, stop) of a row named by the module constant that bounds
+    a loop over seeds."""
+    if "constant" in row:
+        return range(row["start"], row["stop"])
+    return range(row["value"], row["value"] + 1)
+
+
 def baseline_counts(rows: list[dict[str, Any]]) -> Counter[Key]:
     counts: Counter[Key] = Counter()
+    single: set[Key] = set()
     for row in rows:
-        key = (row["path"], row["name"], row["value"])
-        if key in counts:
-            raise SeedError(f"reproduction seed {key} is listed twice")
-        counts[key] = row["count"]
+        for value in row_values(row):
+            key = (row["path"], row["name"], value)
+            if "constant" not in row:
+                if key in single:
+                    raise SeedError(f"reproduction seed {key} is listed twice")
+                single.add(key)
+            counts[key] += row["count"]
     return counts
+
+
+def constant_row_problems(rows: list[dict[str, Any]], read: Callable[[str], str]) -> list[str]:
+    """A constant row holds only while its file still binds the constant to the row's stop, so a changed bound
+    fails here rather than widening or narrowing the row."""
+    problems = []
+    seen: set[tuple[str, str, str]] = set()
+    for row in rows:
+        if "constant" not in row:
+            continue
+        identity = (row["path"], row["name"], row["constant"])
+        if set(row) != CONSTANT_ROW_FIELDS:
+            problems.append(f"ci/reproduction_seeds.json: constant row {identity} holds fields {sorted(row)}")
+            continue
+        if not (row["start"] < row["stop"] and row["count"] > 0):
+            problems.append(f"ci/reproduction_seeds.json: constant row {identity} lists no seed")
+        if identity in seen:
+            problems.append(f"ci/reproduction_seeds.json: constant row {identity} is listed twice")
+        seen.add(identity)
+        bound = module_integers(ast.parse(read(row["path"]))).get(row["constant"])
+        if bound != row["stop"]:
+            problems.append(
+                f"ci/reproduction_seeds.json: {row['path']} binds {row['constant']} to {bound}, "
+                f"and its row lists range({row['start']}, {row['stop']})"
+            )
+    return problems
 
 
 def draw_text(path: str) -> str | None:
@@ -636,12 +831,24 @@ def shrink_problems(
     """Rows the head baseline adds or raises over the base baseline; an exemption only ever goes away. A row
     whose literal base_literals (the base tree's literals of that file) already holds at the row's count
     predates the change and is no new seed."""
-    return [
+    raised = [
         f"ci/reproduction_seeds.json: {key} count {count} exceeds {before} on {BASE_REF}; "
         "a new seed takes a QRNG value through docs/evidence/qrng_seeds/allocations.json"
         for key, count, before in raised_rows(base, head)
         if base_literals.get(key[0], Counter())[key] < count
     ]
+    # A value row enters the preflight admission and a constant row does not, so a value that only a constant
+    # row of the base lists stays on a constant row.
+    base_values = {(r["path"], r["name"], r["value"]) for r in base if "constant" not in r}
+    constant_keys = {(r["path"], r["name"], v) for r in base if "constant" in r for v in row_values(r)}
+    moved = [
+        f"ci/reproduction_seeds.json: value row {key} re-lists a value of a constant row on {BASE_REF}"
+        for r in head
+        if "constant" not in r
+        and (key := (r["path"], r["name"], r["value"])) in constant_keys
+        and key not in base_values
+    ]
+    return raised + moved
 
 
 def base_file_literals(path: str) -> Counter[Key]:
@@ -720,7 +927,11 @@ def check_tree(shard: int | None = None, retained: bool = True) -> int:
     audit tests of gate core-behavior-01 and through --check."""
     found, flags = scan(shard)
     claimed = (tree_claims() if retained else set()) | owned_records(validate=False)
-    check(found, load(BASELINE, "seeds"), load(ALLOCATIONS, "allocations"), claimed, read_tree_record, shard, flags)
+    baseline = load(BASELINE, "seeds")
+    in_shard = [row for row in baseline if shard is None or shard_of(row["path"]) == shard]
+    if problems := constant_row_problems(in_shard, lambda path: (ROOT / path).read_text(encoding="utf-8")):
+        raise SeedError("\n".join(problems))
+    check(found, baseline, load(ALLOCATIONS, "allocations"), claimed, read_tree_record, shard, flags)
     if shard is None:
         check_tree_once(retained)
     print(f"seed provenance: {sum(found.values())} seed literals accounted")

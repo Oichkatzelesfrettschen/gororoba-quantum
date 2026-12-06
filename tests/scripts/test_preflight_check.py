@@ -201,3 +201,10 @@ def test_command_line_exit_codes(tmp_path: Path) -> None:
     check(refused.returncode == 1 and "FAIL gate 6 approval and recovery" in refused.stdout, refused.stdout)
     check(run_cli("qi", tmp_path / "absent").returncode == 2)
     check(run_cli("ibm", ROOT / RUNS["qi"]).returncode == 2)
+
+
+def test_a_constant_row_admits_no_value(monkeypatch: pytest.MonkeyPatch) -> None:
+    row = {"path": "a.py", "name": "seed", "constant": "N", "start": 0, "stop": 3, "count": 1, "value": 999}
+    monkeypatch.setattr(preflight_check.seed_provenance, "load", lambda _path, field: [row] if field == "seeds" else [])
+    if preflight_check.ledger_values():
+        raise AssertionError("a constant row entered the preflight admission")
