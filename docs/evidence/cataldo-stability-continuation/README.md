@@ -29,10 +29,12 @@ The tracked quantity near the threshold is therefore the distance to that bounda
   (`scripts/cataldo_wormhole_stability.py`, `_starts`), so its cut in s^2 is the ray s^2 < (beta - gamma^2 / 4) / alpha,
   which the continuation script treats as the negative real axis. A convex contour, such as the rectangles the script
   uses, that encloses the root and its conjugate contains the segment between them, and that segment meets the ray
-  exactly when the endpoint lies to the right of Re(s^2) of the root. hypothesis: it does at C = 105/32 and C = 82/25;
-  the deciding number is (beta - gamma^2 / 4) / alpha at the last node and outer radius of those steps, which no record
-  holds. Where the segment meets the ray, the argument principle counts nothing until one analytic sheet is chosen and
-  validated on the contour's interior.
+  exactly when the endpoint lies to the right of Re(s^2) of the root. Computed from `_Shooting.at_nodes` at the last
+  node (alpha = 0.3334 > 0): the endpoint is -2.38e-6 at l_out = 2000 and -2.40e-4 at l_out = 200 for both C = 105/32
+  and C = 82/25, right of Re(s^2) = -1.118e-3 and -7.875e-4, so the segment meets the cut at both steps and both
+  radii. A contour enclosing the pair therefore counts nothing until one analytic sheet is chosen and validated on
+  its interior. The endpoint values are a session computation on the compute workstation at gororoba-quantum
+  origin/main, not a retained record.
 - A count that survives works in s on a compact region of Re(s) > 0, starting from the accepted seed and the two rejected
   points. It integrates the unnormalized matching determinant, or one divided by a proven nonvanishing analytic factor
   (the log derivative of an absolute-value normalization is not holomorphic). The integration error and the outer-tail
