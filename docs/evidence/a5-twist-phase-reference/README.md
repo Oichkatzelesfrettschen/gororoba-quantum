@@ -51,5 +51,5 @@ off-diagonal entry of q3, and that the identity read against q1 fails at its two
     "$PYTHON" -B -W error scripts/a5_twist_phase_reference.py --check docs/evidence/a5-twist-phase-reference/result.json
     "$PYTHON" -B -W error scripts/a5_twist_phase_reference.py --self-test
 
-Measured with the system CPython on the build host: 2.8 s for the record, under 1 s for the self-test; `--check` and
-`--self-test` also pass on `ci-py3.14.7`.
+The first producer took 2.8 s for the record under the system CPython. The final producer passes `--check` and
+`--self-test` (also under `-O`) on CPython 3.14.9 with sympy and python-flint on the compute workstation.
