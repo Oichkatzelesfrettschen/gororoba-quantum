@@ -25,3 +25,10 @@ On the compute workstation with the pinned `ci-py3.14.7` (pytest 9.2.0, pytest-x
 
 - The `_pytest.nodeid` import now runs only once a grouped item lacks its suffix, so a pytest without that module never imports it.
 - The shard-time prediction was recorded on issue 1011 before the hosted artifacts were read.
+
+## Hosted shard times
+
+The comparison against main run 47664773413 at the merge base is on issue 1011:
+- Grouped tests carry their suffix (98 per job).
+- Grouped-module time fell 28 to 54 percent, and the jobs holding them got faster.
+- The contracts job slowed 1.8× on a different runner pool (`runnervm` against `ip-10-0` hosts, reproduced by a rerun). It holds no grouped test.
