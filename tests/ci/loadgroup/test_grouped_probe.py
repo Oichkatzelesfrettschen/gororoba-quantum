@@ -7,4 +7,5 @@ pytestmark = pytest.mark.xdist_group("loadgroup_probe")
 
 @pytest.mark.parametrize("case", range(4))
 def test_member(case: int) -> None:
-    assert 0 <= case < 4
+    if case not in range(4):
+        pytest.fail(f"unexpected case {case}")
