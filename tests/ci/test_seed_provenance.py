@@ -329,7 +329,8 @@ def test_a_constant_rebound_in_any_scope_has_no_single_value(rebind: str, loop: 
     [
         "import random\nif CONDITION:\n    N = 2\nelse:\n    N = 3\nfor seed in range(N):\n    random.Random(seed)\n",
         "import random\ndef g():\n    n = 2\n    n = 3\n    for seed in range(n):\n        random.Random(seed)\n",
-        "import random\nN = 3\nmatch VALUE:\n    case N:\n        pass\nfor seed in range(N):\n    random.Random(seed)\n",
+        "import random\nN = 3\nmatch VALUE:\n    case N:\n        pass\n"
+        "for seed in range(N):\n    random.Random(seed)\n",
         "import random\nN = 3\nN = 4\nfor state.seed in range(N):\n    random.Random(state.seed)\n",
     ],
     ids=["branches", "function-local", "match-capture", "attribute-target"],

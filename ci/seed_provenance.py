@@ -312,7 +312,8 @@ def literals(tree: ast.AST) -> Iterator[tuple[str, int]]:
         if isinstance(node, ast.For | ast.AsyncFor | ast.comprehension):
             # A seed-named loop target over a range takes each value of the range as a seed, whether the bound
             # is a literal or a module-level integer constant; a bound read at run time stays outside the scan.
-            if any(seed_name(target_name(n) or "") for n in ast.walk(node.target) if isinstance(n, ast.Name | ast.Attribute)):
+            targets = (n for n in ast.walk(node.target) if isinstance(n, ast.Name | ast.Attribute))
+            if any(seed_name(target_name(n) or "") for n in targets):
                 # Every range inside the iterable, bare or under enumerate, zip or a wrapper, fails closed alike.
                 for inner in ast.walk(node.iter):
                     refuse_rebound_bound(inner, rebound)
