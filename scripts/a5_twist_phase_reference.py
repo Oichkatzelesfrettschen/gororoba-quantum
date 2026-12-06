@@ -7,7 +7,7 @@ normalized product give Q[l, k] = -(p_+ - p_-) / (2 sigma p_0), so one product r
 that the Gram form h_Q, which depends on Q^2 alone, loses at the indefinite involution qind.
 
 Arithmetic. Python Fraction throughout; products come from a5_twist_moments.twisted_product over cd_core. No random draw
-enters.
+enters. Columns and unit Gram values map through parallel.ordered_map in input order.
 
     "$PYTHON" -B -W error scripts/a5_twist_phase_reference.py --out PATH
     "$PYTHON" -B -W error scripts/a5_twist_phase_reference.py --check PATH
@@ -30,6 +30,7 @@ sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 import a5_twist_moments as tm  # noqa: E402
 
 import cd_core  # noqa: E402
+import parallel  # noqa: E402
 
 DIMENSION = tm.DIMENSION
 PURE = tm.PURE
@@ -72,13 +73,16 @@ def read_column(w: list[Fraction], sigma: int) -> list[Fraction]:
     return column
 
 
+def column_reading(job: tuple[Matrix, int]) -> list[Fraction]:
+    q, k = job
+    w, sigma = column_product(q, k)
+    require(w[0] == -1, f"scalar reference of column {k} is {w[0]}, not -1")
+    return read_column(w, sigma)
+
+
 def read_matrix(q: Matrix) -> Matrix:
     """The readout of every column: entry [l - 1][k - 1] is the reading of Q[l, k]."""
-    columns = []
-    for k in range(1, DIMENSION):
-        w, sigma = column_product(q, k)
-        require(w[0] == -1, f"scalar reference of column {k} is {w[0]}, not -1")
-        columns.append(read_column(w, sigma))
+    columns = parallel.ordered_map(column_reading, [(q, k) for k in range(1, DIMENSION)])
     return [[columns[c][r] for c in range(PURE)] for r in range(PURE)]
 
 
@@ -86,15 +90,17 @@ def mismatches(read: Matrix, expected: Matrix) -> list[tuple[int, int]]:
     return [(r + 1, c + 1) for r in range(PURE) for c in range(PURE) if read[r][c] != expected[r][c]]
 
 
+def gram_value(job: tuple[Matrix, int]) -> Fraction:
+    """h_Q(e_u) = Tr((L^Q_(e_u))^T L^Q_(e_u)) on all 32 coordinates, the form of the twist-moment record."""
+    q, u = job
+    total = Fraction(0)
+    for m in range(DIMENSION):
+        total += sum((c * c for c in tm.twisted_product(q, tm.unit(u), tm.unit(m))), Fraction(0))
+    return total
+
+
 def gram_values(q: Matrix) -> list[Fraction]:
-    """h_Q(e_u) for u = 1..31: squared Frobenius norm of L^Q_(e_u), inputs on P, outputs on all 32 coordinates."""
-    values = []
-    for u in range(1, DIMENSION):
-        total = Fraction(0)
-        for m in range(1, DIMENSION):
-            total += sum((c * c for c in tm.twisted_product(q, tm.unit(u), tm.unit(m))), Fraction(0))
-        values.append(total)
-    return values
+    return parallel.ordered_map(gram_value, [(q, u) for u in range(1, DIMENSION)])
 
 
 def intensities(w: list[Fraction]) -> list[Fraction]:

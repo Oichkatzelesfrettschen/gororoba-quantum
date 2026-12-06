@@ -23,8 +23,8 @@ readout determines Q^2 and passes the indefinite involution qind (-1 on e_10), a
 Products are exact Fractions from cd_core through `twisted_product`; the readout never sees Q.
 
 - **R1, held.** Every entry of I, -I, q1, q3 and qind is recovered: 4,805 of 4,805.
-- **R2, held.** The Gram-blind pair (I, qind): equal h_Q at every pure unit (inputs on P, outputs on all 32
-  coordinates), equal intensities in the probe product (a, b) = (1, 11), contrasts -1 and +1.
+- **R2, held.** The Gram-blind pair (I, qind): equal h_Q at every pure unit (the trace on all 32 coordinates, as in
+  the twist-moment record), equal intensities in the probe product (a, b) = (1, 11), contrasts -1 and +1.
 - **R3, held.** A readout that uses only the coordinate intensities of the product assigns I and qind the same column,
   so the sign comes from the e_0 reference. The check is the intensity equality of R2 restated as a readout, not an
   independent estimator.
