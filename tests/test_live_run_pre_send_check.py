@@ -24,6 +24,8 @@ CHECK_CODE = (
     "sys.exit(0 if snapshot['properties']['T1'] >= 50 else 1)"
 )
 CHECK = f"{shlex.quote(sys.executable)} -c {shlex.quote(CHECK_CODE)}"
+# The same check that also needs the run's archive beside the record, as qpu_cases.py --validate-actor reads it.
+ARCHIVE_CHECK = f'test -f "$RUN/isa.qpy" && {CHECK}'
 
 
 def _expect(condition: bool, message: str) -> None:
@@ -67,6 +69,7 @@ class Harness:
     ) -> None:
         self.run_dir = tmp_path / "run"
         self.run_dir.mkdir()
+        (self.run_dir / "isa.qpy").write_bytes(b"qpy")
         self.approved = tmp_path / "approved"
         self.approved.mkdir()
         (self.approved / "record.json").write_text("{}\n")
@@ -239,14 +242,16 @@ def test_a_passing_check_sends_once_and_spends_the_approval(tmp_path: Path, monk
         refresh=snapshot(80.0),
         batches=[snapshot(80.0)],
         drift=[[]],
-        check=CHECK,
+        check=ARCHIVE_CHECK,
         refresh_unchanged=False,
     )
     harness.submit()
     _expect(harness.sends == 1, f"{harness.sends} sends")
     _expect(harness.consumed == ["approval-consumed-attempt-1.json"], f"{harness.consumed}")
     check = harness.record["pre_send_checks"][0]
-    view = harness.run_dir / "pre-send-checks" / check["view"]
+    _expect(check["view"] is True, f"{check}")
+    _expect(harness.record["pre_send_check_command"] == ARCHIVE_CHECK, "the record names the command it ran")
+    view = harness.run_dir / "pre-send-checks" / check["entry"]
     viewed = json.loads((view / "record.json").read_text())
     _expect(
         check["exit"] == 0 and viewed["envelope"]["planning_snapshot_sha256"] == check["snapshot_sha256"], f"{check}"
@@ -289,4 +294,39 @@ def test_a_check_that_cannot_start_refuses(tmp_path: Path, monkeypatch: pytest.M
 def test_the_flag_needs_submit(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit):
         live_run.main(["--pre-send-check", "true"])
-    _expect("--pre-send-check applies only with --submit" in capsys.readouterr().err, "parser rule")
+    _expect("--pre-send-check applies only with --submit or --envelope-fallback" in capsys.readouterr().err, "rule")
+
+
+@pytest.mark.parametrize("status", [0, 1])
+def test_a_batch_without_a_snapshot_checks_the_run_directory_itself(tmp_path: Path, status: int) -> None:
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    (run_dir / "isa.qpy").write_bytes(b"qpy")
+    record: dict[str, Any] = {"state": "submission_started", "submission": {"jobs": []}}
+    expected = shlex.quote(str(run_dir.resolve()))
+    args = argparse.Namespace(pre_send_check=f'test "$RUN" = {expected} && test -f "$RUN/isa.qpy" && exit {status}')
+    writes: list[str] = []
+
+    def checkpoint() -> None:
+        live_run.write_json(run_dir, record)
+        writes.append(record.get("state", ""))
+
+    if status == 0:
+        live_run.pre_send_check(args, record, run_dir, "static-1-of-1", None, checkpoint)
+    else:
+        with pytest.raises(live_run.LiveRunError, match="no circuit in this batch was submitted"):
+            live_run.pre_send_check(args, record, run_dir, "static-1-of-1", None, checkpoint)
+    check = record["pre_send_checks"][0]
+    _expect(check["exit"] == status and check["view"] is False, f"{check}")
+    _expect(writes[0] == "submission_started", "the record reaches disk before the check reads it")
+
+
+def test_attempt_two_repeats_attempt_one_check(tmp_path: Path) -> None:
+    first = tmp_path / "first"
+    first.mkdir()
+    (first / "record.json").write_text(json.dumps({"pre_send_check_command": "check A"}))
+    _expect(live_run.fallback_check_refusal(first, "check A") is None, "the same command passes")
+    _expect(live_run.fallback_check_refusal(first, None) is not None, "a dropped check refuses")
+    _expect(live_run.fallback_check_refusal(first, "check B") is not None, "another command refuses")
+    (first / "record.json").write_text("{}")
+    _expect(live_run.fallback_check_refusal(first, None) is None, "attempt 1 without a check binds nothing")
