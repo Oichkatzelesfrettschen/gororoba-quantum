@@ -1,6 +1,6 @@
 """Four-term A_5 blocks lifted to A_6: signs, kernels and the fold at 64D (MATH-332).
 
-Claim. docs/evidence/a5-four-term-64d-lift/predictions.md states L1 to L6, written before the first run. For the two
+Claim. docs/evidence/a5-four-term-64d-lift/predictions.md states L1 to L9, each written before its run. For the two
 two-flat operands of gororoba_quantum/pathion_four_term_block.py (B12, C8) and for every pure two-flat operand of A_5
 (1085), the record builds L_(p, q) at 64D for the lifts (O, 0), (0, O), (O, O) and (O, -O) from cd_core's exact
 product, cuts it into coset blocks, compares each 4 x 4 block with the table predicted from the 32D signs, and reports
@@ -187,7 +187,9 @@ def four_term_blocks(terms: tuple[int, ...], lift: str, sign: Sign = sign32) -> 
             nullities.append(n64)
             d = signed_equivalence(m, partner)
             signed_ok &= d is not None
-            if d is not None:
+            if d is None:
+                kernel_ok = False
+            else:
                 for vec in kernel(partner):
                     image = [d[j] * vec[j] for j in range(4)]
                     kernel_ok &= all(sum(m[i][j] * image[j] for j in range(4)) == 0 for i in range(4))
@@ -289,19 +291,34 @@ def two_flat_operands() -> list[tuple[int, int, int, int]]:
     return out
 
 
+def shared_kernel(terms: tuple[int, ...]) -> bool:
+    """L9: every kernel vector of L_(O, 0) lies in the kernels of L_(0, O), L_(O, O) and L_(O, -O)."""
+    basis = kernel(operator(terms, "O0"))
+    for lift in ("0O", "OpO", "OmO"):
+        m = operator(terms, lift)
+        if any(any(sum(m[i][j] * vec[j] for j in range(DIM)) for i in range(DIM)) for vec in basis):
+            return False
+    return True
+
+
 def census_item(terms: tuple[int, int, int, int]) -> dict[str, Any]:
     lo = four_term_blocks(terms, "O0")
     hi = four_term_blocks(terms, "0O")
     plus = eight_term_blocks(terms, "OpO")
     minus = eight_term_blocks(terms, "OmO")
     l3 = all(
-        r["gram_charpoly_matches_32d"] and r["kernel_reconstructed"] and r["nullity_64"] == 2 * r["nullity_32"]
+        r["gram_charpoly_matches_32d"]
+        and r["signed_equivalent_to_32d"]
+        and r["kernel_reconstructed"]
+        and r["nullity_64"] == 2 * r["nullity_32"]
         for r in (lo, hi)
     )
     return {
         "L1": lo["entries_pm1"] and lo["table_matches_prediction"],
         "L2": hi["entries_pm1"] and hi["table_matches_prediction"],
+        "L1_signed": lo["signed_equivalent_to_32d"],
         "L2_signed": hi["signed_equivalent_to_32d"],
+        "L9": shared_kernel(terms),
         "L3": l3,
         "L4": plus["entries_pm1"]
         and plus["gram_even_identity"]
@@ -322,7 +339,7 @@ def build_fold_dets() -> dict[str, int]:
 
 
 def build() -> dict[str, Any]:
-    record: dict[str, Any] = {"fold_det": build_fold_dets(), "operands": {}}
+    record: dict[str, Any] = {"fold_det": build_fold_dets(), "operands": {}, "shared_kernel": {}}
     for name, terms in pft.OPERANDS.items():
         record["operands"][name] = {
             "terms": list(terms),
@@ -333,6 +350,8 @@ def build() -> dict[str, Any]:
             "OmO": eight_term_blocks(terms, "OmO")
             | {"fold": fold_report(terms, "OmO"), "fold_parity": fold_parity(terms, "OmO")},
         }
+    for name, terms in pft.OPERANDS.items():
+        record["shared_kernel"][name] = shared_kernel(terms)
     operands = two_flat_operands()
     require(len(operands) == 1085, f"{len(operands)} pure two-flat operands, expected 1085")
     rows = parallel.ordered_map(census_item, operands)
@@ -350,7 +369,9 @@ def build() -> dict[str, Any]:
         "operands": len(rows),
         "L1_holds": sum(r["L1"] for r in rows),
         "L2_holds": sum(r["L2"] for r in rows),
+        "L1_signed_equivalent": sum(r["L1_signed"] for r in rows),
         "L2_signed_equivalent": sum(r["L2_signed"] for r in rows),
+        "L9_holds": sum(r["L9"] for r in rows),
         "L3_holds": sum(r["L3"] for r in rows),
         "L4_holds": sum(r["L4"] for r in rows),
         "L8_holds": sum(r["L8"] for r in rows),
@@ -379,7 +400,16 @@ def self_test() -> None:
 
     require(four_term_blocks(terms, "O0")["table_matches_prediction"], "L1 control: the true signs fail")
     require(not four_term_blocks(terms, "O0", mutated)["table_matches_prediction"], "L6: a negated s(1, 2) passes L1")
-    require(any(abs(v) == 2 for row in operator(terms, "O0", scale=2) for v in row), "L6: coefficient 2 keeps +-1")
+    for lift in ("O0", "OpO", "OmO"):
+        scaled = operator(terms, lift, scale=2)
+        require(any(abs(v) == 2 for row in scaled for v in row), f"L6: coefficient 2 keeps every entry of {lift} +-1")
+    a0 = terms[0]
+    v0 = span((a0 ^ terms[1], a0 ^ terms[2]))
+    partner = block(operator32(terms), [a0 ^ v for v in v0], v0)
+    require(signed_equivalence(partner, partner) == [1, 1, 1, 1], "L6 control: a block is not its own signed copy")
+    bad = [[2 * v if (i, j) == (0, 0) else v for j, v in enumerate(row)] for i, row in enumerate(partner)]
+    require(signed_equivalence(bad, partner) is None, "L6: an entry 2 still reads as a signed copy")
+    require(shared_kernel(terms), "L9 control: B12 fails")
     require(int(flint.fmpz_mat(fold_matrix(1)).det()) == -2, "the fold on Z^2 has det -2")
     print("self-test passed")
 
