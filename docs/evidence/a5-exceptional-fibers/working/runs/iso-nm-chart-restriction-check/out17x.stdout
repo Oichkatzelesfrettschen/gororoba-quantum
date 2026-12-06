@@ -1,0 +1,97 @@
+[time] build ambient C(z_W(s)) and C(z_H(t)): 0.54 s
+C0: ambient C(z_W(s)) vs script C block, entries differing of 225: 0
+[time] C0: 0.0 s
+[time] Schur forms (ambient W, ambient H, script): 0.03 s
+[time] Singular run: 0.14 s
+RESULT header_adjugate_identity 1
+RESULT weight_pivot_square 1
+RESULT weight_pivot_on_axis 1
+RESULT pivot_units_at_origin 1 1
+RESULT axis_unit 64*s2^6+(-128*i)*s2^5-192*s2^4+(256*i)*s2^3+192*s2^2+(-128*i)*s2-64
+RESULT germ_before 6 2 4
+RESULT component 6 2 1
+RESULT prefix_done
+RESULT col 1 sizes HR 2752 HP 45 gW 2752 C1_residual 0
+RESULT col 1 C2a_nf_J0 0 C2b_raw_residual 2719 C2b_nf_J 0 C2b_nf_J0 0
+RESULT col 1 sign_control_size(gW+HR) 2752 nf_J0 45
+RESULT col 2 sizes HR 2420 HP 45 gW 2420 C1_residual 0
+RESULT col 2 C2a_nf_J0 0 C2b_raw_residual 2375 C2b_nf_J 0 C2b_nf_J0 0
+RESULT col 2 sign_control_size(gW+HR) 2420 nf_J0 45
+RESULT col 3 sizes HR 2720 HP 47 gW 2720 C1_residual 0
+RESULT col 3 C2a_nf_J0 0 C2b_raw_residual 2687 C2b_nf_J 0 C2b_nf_J0 0
+RESULT col 3 sign_control_size(gW+HR) 2720 nf_J0 47
+RESULT col 4 sizes HR 2420 HP 45 gW 2420 C1_residual 0
+RESULT col 4 C2a_nf_J0 0 C2b_raw_residual 2375 C2b_nf_J 0 C2b_nf_J0 0
+RESULT col 4 sign_control_size(gW+HR) 2420 nf_J0 45
+RESULT col 5 sizes HR 2720 HP 47 gW 2720 C1_residual 0
+RESULT col 5 C2a_nf_J0 0 C2b_raw_residual 2687 C2b_nf_J 0 C2b_nf_J0 0
+RESULT col 5 sign_control_size(gW+HR) 2720 nf_J0 47
+RESULT col 6 sizes HR 1552 HP 47 gW 1552 C1_residual 0
+RESULT col 6 C2a_nf_J0 0 C2b_raw_residual 1505 C2b_nf_J 0 C2b_nf_J0 0
+RESULT col 6 sign_control_size(gW+HR) 1552 nf_J0 47
+RESULT col 7 sizes HR 2006 HP 73 gW 2006 C1_residual 0
+RESULT col 7 C2a_nf_J0 0 C2b_raw_residual 1933 C2b_nf_J 0 C2b_nf_J0 0
+RESULT col 7 sign_control_size(gW+HR) 2006 nf_J0 73
+RESULT col 8 sizes HR 1424 HP 42 gW 1424 C1_residual 0
+RESULT col 8 C2a_nf_J0 0 C2b_raw_residual 1382 C2b_nf_J 0 C2b_nf_J0 0
+RESULT col 8 sign_control_size(gW+HR) 1424 nf_J0 42
+RESULT col 9 sizes HR 2578 HP 96 gW 2578 C1_residual 0
+RESULT col 9 C2a_nf_J0 0 C2b_raw_residual 2514 C2b_nf_J 0 C2b_nf_J0 0
+RESULT col 9 sign_control_size(gW+HR) 2578 nf_J0 96
+RESULT col 10 sizes HR 1992 HP 76 gW 1992 C1_residual 0
+RESULT col 10 C2a_nf_J0 0 C2b_raw_residual 1916 C2b_nf_J 0 C2b_nf_J0 0
+RESULT col 10 sign_control_size(gW+HR) 1992 nf_J0 76
+RESULT col 11 sizes HR 1552 HP 40 gW 1552 C1_residual 0
+RESULT col 11 C2a_nf_J0 0 C2b_raw_residual 1512 C2b_nf_J 0 C2b_nf_J0 0
+RESULT col 11 sign_control_size(gW+HR) 1552 nf_J0 40
+RESULT col 12 sizes HR 2493 HP 70 gW 2493 C1_residual 0
+RESULT col 12 C2a_nf_J0 0 C2b_raw_residual 2473 C2b_nf_J 0 C2b_nf_J0 0
+RESULT col 12 sign_control_size(gW+HR) 2493 nf_J0 70
+RESULT col 13 sizes HR 2006 HP 73 gW 2006 C1_residual 0
+RESULT col 13 C2a_nf_J0 0 C2b_raw_residual 1933 C2b_nf_J 0 C2b_nf_J0 0
+RESULT col 13 sign_control_size(gW+HR) 2006 nf_J0 73
+RESULT col 14 sizes HR 1992 HP 76 gW 1992 C1_residual 0
+RESULT col 14 C2a_nf_J0 0 C2b_raw_residual 1916 C2b_nf_J 0 C2b_nf_J0 0
+RESULT col 14 sign_control_size(gW+HR) 1992 nf_J0 76
+RESULT col 15 sizes HR 1552 HP 40 gW 1552 C1_residual 0
+RESULT col 15 C2a_nf_J0 0 C2b_raw_residual 1512 C2b_nf_J 0 C2b_nf_J0 0
+RESULT col 15 sign_control_size(gW+HR) 1552 nf_J0 40
+RESULT col 16 sizes HR 2116 HP 70 gW 2116 C1_residual 0
+RESULT col 16 C2a_nf_J0 0 C2b_raw_residual 2046 C2b_nf_J 0 C2b_nf_J0 0
+RESULT col 16 sign_control_size(gW+HR) 2116 nf_J0 70
+RESULT col 17 sizes HR 2116 HP 70 gW 2116 C1_residual 0
+RESULT col 17 C2a_nf_J0 0 C2b_raw_residual 2046 C2b_nf_J 0 C2b_nf_J0 0
+RESULT col 17 sign_control_size(gW+HR) 2116 nf_J0 70
+RESULT arc HR1 v^0 0
+RESULT arc HR1 v^1 0
+RESULT arc HR1 v^2 (-5232*i)
+RESULT arc HR1 v^3 -93522
+RESULT arc HR1 v^4 (-4446219*i)
+RESULT arc HR1 v^5 -732945321/8
+RESULT arc gW1 v^0 0
+RESULT arc gW1 v^1 0
+RESULT arc gW1 v^2 (-5232*i)
+RESULT arc gW1 v^3 -93522
+RESULT arc gW1 v^4 (-4446219*i)
+RESULT arc gW1 v^5 -732945321/8
+RESULT arc PF33 v^0 0
+RESULT arc PF33 v^1 0
+RESULT arc PF33 v^2 -2743074816
+RESULT arc PF33 v^3 (-24230494208*i)
+RESULT arc PF33 v^4 112466067456
+RESULT arc PF33 v^5 (405975072768*i)
+C1: {"py_residual_terms": 0, "terms_g": 2752, "terms_H_raw": 2752, "sign_control_2H_nonzero": true, "py_ambient_minus_singular_HR1_terms": 0, "py_ambient_minus_singular_gW1_terms": 0, "py_scriptC_minus_singular_HR1_terms": 0}
+[time] C1: 0.23 s
+C2: {"a_C1_residual_terms": 0, "b_raw_residual_g_minus_HP1_terms_py": 2719, "HR1_terms": 2752, "HP1_terms": 45, "HR1_equals_HP1": false}
+[time] C2: 0.01 s
+C3 col1: {"PF33_quad": [1, 3, 6, 9], "selected_weight_index_6": 33, "Lm_6_1": "0+(1/524288)*i", "column1_txt_LM6": ["LM 6 (1/524288*i)"], "lam0_PF33": "0+(0)*i", "lam1_PF33": "0+(0)*i", "lam2_PF33": "-2743074816+(0)*i", "lam2_g1": "0+(-5232)*i", "ratio_g1_over_PF33": "0+(1/524288)*i", "lam2_2H1_sign_control": "0+(-10464)*i", "singular_parsed_lam2_HR1": "0+(-5232)*i", "singular_parsed_lam2_PF33": "-2743074816+(0)*i"}
+C3 J0 on arc: [0, 0, 0, 0]
+C3 all columns plus_matches: 17 minus_matches: 0 lam2 nonzero: 14
+[time] C3: 1.03 s
+C4 col1: {"residual_terms_vs_producer": 0, "terms_g": 943, "singular_gH1_minus_python_terms": 0}
+C4 all columns nonzero residuals: []
+[time] C4: 0.04 s
+C3x iso-line {"J0_generator_lowest_orders_on_arc(None=zero)": [null, null, null, null], "leading_order_of_17_PF": 2, "plus_match": 17, "minus_match": 0, "nonzero_columns": 14, "of": 17, "mismatching_columns": []}
+C3x iso-c {"J0_generator_lowest_orders_on_arc(None=zero)": [null, null, null, null], "leading_order_of_17_PF": 4, "plus_match": 17, "minus_match": 0, "nonzero_columns": 17, "of": 17, "mismatching_columns": []}
+C3x iso-flip {"J0_generator_lowest_orders_on_arc(None=zero)": [null, 2, 2, 2], "leading_order_of_17_PF": 2, "plus_match": 16, "minus_match": 0, "nonzero_columns": 14, "of": 17, "mismatching_columns": [6]}
+done {'build ambient C(z_W(s)) and C(z_H(t))': 0.54, 'C0': 0.0, 'Schur forms (ambient W, ambient H, script)': 0.03, 'Singular run': 0.14, 'C1': 0.23, 'C2': 0.01, 'C3': 1.03, 'C4': 0.04} python maxrss MB 98

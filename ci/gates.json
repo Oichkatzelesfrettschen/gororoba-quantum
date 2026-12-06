@@ -5232,6 +5232,24 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_four_term_64d_lift.py --check docs/evidence/a5-four-term-64d-lift/result.json",
+      "name": "core-a5-four-term-64d-lift",
+      "seconds": 60.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-four-term-64d-lift/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_four_term_64d_lift.py --self-test && \"$PYTHON\" -B -W error -O scripts/a5_four_term_64d_lift.py --self-test",
+      "name": "core-a5-four-term-64d-lift-self-test",
+      "seconds": 60.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_select_sign_mutation.py --check docs/evidence/a5-select-sign-mutation/result.json",
       "name": "core-a5-select-sign-mutation",
       "seconds": 60.0,

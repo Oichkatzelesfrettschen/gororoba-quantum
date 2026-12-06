@@ -5074,6 +5074,93 @@ def envelope_send_refusals(record: Mapping[str, Any], remaining: Any) -> list[st
     )
 
 
+def pre_send_check(
+    args: argparse.Namespace,
+    record: dict[str, Any],
+    run_dir: Path | None,
+    batch_tag: str,
+    snapshot_sha256: str | None,
+    checkpoint: Callable[[], None],
+) -> None:
+    """Run --pre-send-check on the plan as this batch sends it, or refuse the batch before the approval is spent.
+
+    The command runs through sh with RUN set to the run directory, written first. For an envelope batch RUN is a view
+    under run_dir/pre-send-checks: the record with its envelope planning snapshot set to snapshot_sha256, the batch's
+    own snapshot, and a link to every other entry of the run directory. An envelope plan that keeps its layout across
+    a republish still names the snapshot it was planned on, and a case check reads that snapshot
+    (msq_successor_null_batch.load_snapshot), so the view carries the values this batch is sent under. A nonzero exit
+    or a command that cannot start refuses: the record returns to approval_required, or marks its unsent batches for
+    renewed approval once an earlier batch was accepted, and nothing of this batch is sent.
+    """
+    command = getattr(args, "pre_send_check", None)
+    if command is None:
+        return
+    if run_dir is None:
+        raise LiveRunError(
+            f"{batch_tag}: --pre-send-check needs the run directory; no circuit in this batch was submitted"
+        )
+    run_dir = Path(run_dir)
+    record["pre_send_check_command"] = command
+    checks = record.setdefault("pre_send_checks", [])
+    entry_dir = run_dir / PRE_SEND_CHECK_DIRECTORY / f"{len(checks) + 1}-{batch_tag}"
+    entry_dir.mkdir(parents=True, exist_ok=False)
+    checkpoint()
+    target = run_dir
+    if snapshot_sha256 is not None:
+        if not (run_dir / ENVELOPE_SNAPSHOT_DIRECTORY / f"{snapshot_sha256}.json").is_file():
+            raise LiveRunError(f"{batch_tag}: the send snapshot {snapshot_sha256[:12]} is not retained in the run")
+        view_record = copy.deepcopy(record)
+        view_record.setdefault("envelope", {})["planning_snapshot_sha256"] = snapshot_sha256
+        (entry_dir / "record.json").write_text(json.dumps(shared_law_record(view_record), indent=2, default=str) + "\n")
+        for item in sorted(run_dir.iterdir()):
+            if item.name not in ("record.json", PRE_SEND_CHECK_DIRECTORY):
+                (entry_dir / item.name).symlink_to(item.resolve())
+        target = entry_dir
+    status: int | None
+    try:
+        done = subprocess.run(
+            ["sh", "-c", command],
+            env=os.environ | {"RUN": str(target.resolve())},
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        status, output = done.returncode, done.stdout + done.stderr
+    except OSError as error:
+        status, output = None, f"{type(error).__name__}: {error}\n"
+    (entry_dir / "check.log").write_text(output)
+    checks.append(
+        {
+            "at": _now(),
+            "batch": batch_tag,
+            "snapshot_sha256": snapshot_sha256,
+            "entry": entry_dir.name,
+            "view": target == entry_dir,
+            "exit": status,
+        }
+    )
+    if status == 0:
+        checkpoint()
+        return
+    log = f"{PRE_SEND_CHECK_DIRECTORY}/{entry_dir.name}/check.log"
+    reason = f"the case check exits {status} on the send snapshot ({log})"
+    if record.get("submission", {}).get("jobs"):
+        record["renewed_approval_for_unsent_batches"] = {"required_at": _now(), "reason": reason}
+    else:
+        record["state"] = "approval_required"
+    checkpoint()
+    raise LiveRunError(f"{batch_tag}: {reason}; no circuit in this batch was submitted")
+
+
+def fallback_check_refusal(first_dir: Path, command: str | None) -> str | None:
+    """Why attempt 2 may not run with this --pre-send-check, or None: it repeats the command attempt 1 ran."""
+    first = json.loads((first_dir / "record.json").read_text())
+    ran = first.get("pre_send_check_command")
+    if ran is not None and command != ran:
+        return f"attempt 1 ran under --pre-send-check {ran!r}; attempt 2 must pass the same command"
+    return None
+
+
 def job_error_code(message: Any) -> int | None:
     """The service's numeric error code in a job's error text ("Error code 1305; ..."), or None."""
     match = re.search(r"[Ee]rror code (\d+)", str(message or ""))
@@ -6124,6 +6211,7 @@ def submit(
             }
         except Exception:
             batch_values = None
+        send_snapshot: str | None = None
         if envelope:
             # The batch sends the constructor's output on this snapshot: the rule must keep the planned layout and the
             # circuits' durations and exclusions must hold, or the invocation re-plans on it.
@@ -6137,6 +6225,7 @@ def submit(
             )
             if moved:
                 envelope_batch_replan(record, f"{name}: {batch_tag}", digest, moved, checkpoint)
+            send_snapshot = digest
             record.setdefault("envelope", {}).setdefault("batch_snapshots", []).append(
                 {
                     "batch": batch_tag,
@@ -6215,6 +6304,20 @@ def submit(
             refused = envelope_send_refusals(record, remaining)
             if refused:
                 raise LiveRunError(f"{name}: {batch_tag} {'; '.join(refused)}; no circuit in this batch was submitted")
+        plan_entry["pre_submit_revalidation"] = {
+            "fetched_at": fresh.fetched_at,
+            "calibration": fresh.calibration,
+            "calibration_fingerprint_sha256": (
+                {group: calibration_values_sha256(values) for group, values in batch_values.items()}
+                if batch_values is not None
+                else None
+            ),
+            "capabilities": fresh.capabilities.summary(),
+            "excluded_qubits": len(fresh.excluded_qubits),
+            "excluded_edges": len(fresh.excluded_edges),
+        }
+        # Every refusal above has passed and the approval is not yet spent: the case check reads this batch's snapshot.
+        pre_send_check(args, record, getattr(args, "envelope_snapshot_dir", None), batch_tag, send_snapshot, checkpoint)
         if approved_dir is not None and plan_index == runtime_batches[0][0]:
             # The authorization is spent at the first batch of the invocation;
             # a later batch of the same plan belongs to the same attempt.
@@ -6233,18 +6336,6 @@ def submit(
                 record["state"] = "approval_required"
                 checkpoint()
                 raise
-        plan_entry["pre_submit_revalidation"] = {
-            "fetched_at": fresh.fetched_at,
-            "calibration": fresh.calibration,
-            "calibration_fingerprint_sha256": (
-                {group: calibration_values_sha256(values) for group, values in batch_values.items()}
-                if batch_values is not None
-                else None
-            ),
-            "capabilities": fresh.capabilities.summary(),
-            "excluded_qubits": len(fresh.excluded_qubits),
-            "excluded_edges": len(fresh.excluded_edges),
-        }
         plan_entry["budget_before"] = _budget(service, usage)
         plan_entry["state"] = "attempted"
         # The recovery identity and attempt marker reach disk before the remote
@@ -7955,6 +8046,15 @@ def main(argv: list[str] | None = None) -> int:
         help="sha256 of the approved record's record.json, as the written case names it",
     )
     parser.add_argument(
+        "--pre-send-check",
+        metavar="CMD",
+        help=(
+            "with --submit or --envelope-fallback: run CMD through sh before each batch's send, with RUN set to the "
+            "run directory, or for an envelope batch to a view of it on that batch's own snapshot; a nonzero exit "
+            "refuses the batch before the approval is spent, and attempt 2 must repeat attempt 1's CMD"
+        ),
+    )
+    parser.add_argument(
         "--rep-delay",
         type=float,
         metavar="SECONDS",
@@ -8007,6 +8107,7 @@ def main(argv: list[str] | None = None) -> int:
             "--submit",
             "--approved-record",
             "--approved-record-sha256",
+            "--pre-send-check",
         }
         unexpected = [
             argument.split("=", 1)[0]
@@ -8041,6 +8142,8 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--submit needs --max-execution-seconds, the execution ceiling the written case names")
     if args.approved_record_sha256 and not args.submit:
         parser.error("--approved-record-sha256 applies only with --submit")
+    if args.pre_send_check is not None and not (args.submit or args.envelope_fallback):
+        parser.error("--pre-send-check applies only with --submit or --envelope-fallback")
     if args.max_execution_seconds is not None and args.max_execution_seconds <= 0:
         parser.error("--max-execution-seconds must be positive")
     if args.rep_delay is not None and (not math.isfinite(args.rep_delay) or args.rep_delay < 0):
@@ -8306,6 +8409,9 @@ def main(argv: list[str] | None = None) -> int:
             except ValueError as error:
                 raise LiveRunError(str(error)) from error
         if args.envelope_fallback:
+            refusal = fallback_check_refusal(Path(args.envelope_fallback), args.pre_send_check)
+            if refusal is not None:
+                raise LiveRunError(refusal)
             evidence = envelope_fallback_setup(service, args)
             print(f"envelope fallback admitted: {evidence}")
         now = datetime.now(UTC)
@@ -8673,6 +8779,8 @@ def archive_bytes(choices: list[Choice]) -> bytes:
 
 
 ENVELOPE_SNAPSHOT_DIRECTORY = "envelope-snapshots"
+# Each --pre-send-check run keeps its log, and an envelope batch its record view, under this run subdirectory.
+PRE_SEND_CHECK_DIRECTORY = "pre-send-checks"
 
 
 def write_envelope_snapshot(run_dir: Path, data: bytes) -> str:

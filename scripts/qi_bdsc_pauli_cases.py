@@ -1263,7 +1263,10 @@ def z_of(residual: float, variance: float) -> float | None:
 
 def statistic(residual: float, variance: float) -> dict[str, Any]:
     z = z_of(residual, variance)
-    return {"residual": residual, "se": math.sqrt(variance), "z": z, "flag": z is None or abs(z) >= Z_FLAG}
+    # A pooled variance is a quadratic form of a covariance matrix and cannot be negative; cancellation rounds an
+    # exact zero to about -1e-40, which reads as zero.
+    se = math.sqrt(max(variance, 0.0))
+    return {"residual": residual, "se": se, "z": z, "flag": z is None or abs(z) >= Z_FLAG}
 
 
 def reference_counts(bits0: np.ndarray, bits1: np.ndarray, qubit: int, width: int) -> tuple[int, int, int, int]:

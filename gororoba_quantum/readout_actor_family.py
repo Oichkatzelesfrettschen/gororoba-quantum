@@ -16,6 +16,7 @@ import math
 import os
 import subprocess
 import sys
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -572,8 +573,13 @@ def submit(
     *,
     reviewed_dir: Path | None = None,
     reviewed_sha256: str | None = None,
+    pre_send: Callable[[str], None] | None = None,
 ) -> None:
-    """Submit the exact approved descriptive case using the shared Runtime guards."""
+    """Submit the exact approved descriptive case using the shared Runtime guards.
+
+    pre_send, when given, receives each batch's tag after the batch's refresh and budget checks and before the
+    approval is spent; it raises to refuse the batch.
+    """
     if (
         reviewed_dir is None
         or type(reviewed_sha256) is not str
@@ -662,6 +668,8 @@ def submit(
         if entry["options"] != expected_options:
             raise runtime.LiveRunError("effective actor Sampler options differ from the approved plan")
         entry["budget_before"] = runtime._budget(service, usage)
+        if pre_send is not None:
+            pre_send(f"static-{index + 1}-of-{len(batches)}")
         if index == 0:
             registry = _approval_registry()
             registry.mkdir(parents=True, exist_ok=True)
@@ -998,5 +1006,8 @@ def run_cli(runtime: Any, service: Any, args: Any) -> int:
             args.approved_record_sha256,
             reviewed_dir=args.actor_reviewed_record,
             reviewed_sha256=args.actor_reviewed_sha256,
+            pre_send=lambda tag: runtime.pre_send_check(
+                args, record, run_dir, tag, None, lambda: runtime.write_json(run_dir, record)
+            ),
         )
     return 0

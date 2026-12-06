@@ -1,0 +1,428 @@
+{
+ "census": {
+  "L1_holds": 1085,
+  "L1_signed_equivalent": 1085,
+  "L2_holds": 1085,
+  "L2_signed_equivalent": 1085,
+  "L3_holds": 1085,
+  "L4_holds": 1085,
+  "L7_OpO_OmO_index_2_to_rank": 329,
+  "L7_rank_log2_index": {
+   "0O": [
+    [
+     [
+      0,
+      0
+     ],
+     329
+    ],
+    [
+     [
+      8,
+      4
+     ],
+     168
+    ],
+    [
+     [
+      16,
+      8
+     ],
+     294
+    ],
+    [
+     [
+      24,
+      12
+     ],
+     294
+    ]
+   ],
+   "O0": [
+    [
+     [
+      0,
+      0
+     ],
+     329
+    ],
+    [
+     [
+      8,
+      4
+     ],
+     168
+    ],
+    [
+     [
+      16,
+      8
+     ],
+     294
+    ],
+    [
+     [
+      24,
+      12
+     ],
+     294
+    ]
+   ],
+   "OmO": [
+    [
+     [
+      0,
+      0
+     ],
+     329
+    ],
+    [
+     [
+      8,
+      4
+     ],
+     168
+    ],
+    [
+     [
+      16,
+      8
+     ],
+     294
+    ],
+    [
+     [
+      24,
+      12
+     ],
+     294
+    ]
+   ],
+   "OpO": [
+    [
+     [
+      0,
+      0
+     ],
+     329
+    ],
+    [
+     [
+      8,
+      4
+     ],
+     168
+    ],
+    [
+     [
+      16,
+      8
+     ],
+     294
+    ],
+    [
+     [
+      24,
+      12
+     ],
+     294
+    ]
+   ]
+  },
+  "L8_holds": 1085,
+  "L9_holds": 1085,
+  "fold_integral_splits_OpO_OmO": [
+   [
+    [
+     true,
+     false,
+     true,
+     false
+    ],
+    1085
+   ]
+  ],
+  "nullity_32_OpO_OmO": [
+   [
+    [
+     0,
+     0,
+     0
+    ],
+    329
+   ],
+   [
+    [
+     4,
+     8,
+     8
+    ],
+    168
+   ],
+   [
+    [
+     8,
+     16,
+     16
+    ],
+    294
+   ],
+   [
+    [
+     12,
+     24,
+     24
+    ],
+    294
+   ]
+  ],
+  "operands": 1085,
+  "plus_minus_differ": 0
+ },
+ "fold_det": {
+  "Z32": 65536,
+  "Z64": 4294967296
+ },
+ "operands": {
+  "B12": {
+   "0O": {
+    "block_nullities": [
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2
+    ],
+    "entries_pm1": true,
+    "fold_parity": {
+     "log2_index": 12,
+     "rank": 24
+    },
+    "gram_charpoly_matches_32d": true,
+    "kernel_reconstructed": true,
+    "nullity_32": 12,
+    "nullity_64": 24,
+    "signed_equivalent_to_32d": true,
+    "table_matches_prediction": true
+   },
+   "O0": {
+    "block_nullities": [
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2
+    ],
+    "entries_pm1": true,
+    "fold_parity": {
+     "log2_index": 12,
+     "rank": 24
+    },
+    "gram_charpoly_matches_32d": true,
+    "kernel_reconstructed": true,
+    "nullity_32": 12,
+    "nullity_64": 24,
+    "signed_equivalent_to_32d": true,
+    "table_matches_prediction": true
+   },
+   "OmO": {
+    "block_nullities": [
+     2,
+     2,
+     4,
+     4,
+     2,
+     2,
+     4,
+     4
+    ],
+    "entries_pm1": true,
+    "fold": {
+     "integral_identity": true,
+     "splits": false
+    },
+    "fold_parity": {
+     "log2_index": 12,
+     "rank": 24
+    },
+    "gram_doubled_32d": true,
+    "gram_even_identity": true,
+    "nullity_64": 24
+   },
+   "OpO": {
+    "block_nullities": [
+     2,
+     2,
+     4,
+     4,
+     2,
+     2,
+     4,
+     4
+    ],
+    "entries_pm1": true,
+    "fold": {
+     "integral_identity": true,
+     "splits": false
+    },
+    "fold_parity": {
+     "log2_index": 12,
+     "rank": 24
+    },
+    "gram_doubled_32d": true,
+    "gram_even_identity": true,
+    "nullity_64": 24
+   },
+   "terms": [
+    1,
+    10,
+    20,
+    31
+   ]
+  },
+  "C8": {
+   "0O": {
+    "block_nullities": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "entries_pm1": true,
+    "fold_parity": {
+     "log2_index": 8,
+     "rank": 16
+    },
+    "gram_charpoly_matches_32d": true,
+    "kernel_reconstructed": true,
+    "nullity_32": 8,
+    "nullity_64": 16,
+    "signed_equivalent_to_32d": true,
+    "table_matches_prediction": true
+   },
+   "O0": {
+    "block_nullities": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "entries_pm1": true,
+    "fold_parity": {
+     "log2_index": 8,
+     "rank": 16
+    },
+    "gram_charpoly_matches_32d": true,
+    "kernel_reconstructed": true,
+    "nullity_32": 8,
+    "nullity_64": 16,
+    "signed_equivalent_to_32d": true,
+    "table_matches_prediction": true
+   },
+   "OmO": {
+    "block_nullities": [
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
+    "entries_pm1": true,
+    "fold": {
+     "integral_identity": true,
+     "splits": false
+    },
+    "fold_parity": {
+     "log2_index": 8,
+     "rank": 16
+    },
+    "gram_doubled_32d": true,
+    "gram_even_identity": true,
+    "nullity_64": 16
+   },
+   "OpO": {
+    "block_nullities": [
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
+    "entries_pm1": true,
+    "fold": {
+     "integral_identity": true,
+     "splits": false
+    },
+    "fold_parity": {
+     "log2_index": 8,
+     "rank": 16
+    },
+    "gram_doubled_32d": true,
+    "gram_even_identity": true,
+    "nullity_64": 16
+   },
+   "terms": [
+    1,
+    8,
+    18,
+    27
+   ]
+  }
+ },
+ "shared_kernel": {
+  "B12": true,
+  "C8": true
+ }
+}
