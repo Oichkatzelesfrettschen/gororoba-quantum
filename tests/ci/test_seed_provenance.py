@@ -288,5 +288,9 @@ def test_a_constant_row_holds_only_while_the_file_binds_its_stop() -> None:
     if seed_provenance.constant_row_problems([row], lambda _path: "N = 3\n"):
         raise AssertionError("a matching bound was refused")
     for text in ("N = 4\n", "M = 3\n", "N = 3\nN = 3\n"):
-        if not seed_provenance.constant_row_problems([row], lambda _path, text=text: text):
+
+        def read(_path: str, text: str = text) -> str:
+            return text
+
+        if not seed_provenance.constant_row_problems([row], read):
             raise AssertionError(f"{text!r} was admitted")
