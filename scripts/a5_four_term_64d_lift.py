@@ -115,9 +115,10 @@ def nullity(m: Matrix) -> int:
     return len(m[0]) - int(flint.fmpz_mat(m).rank())
 
 
-def kernel(m: Matrix) -> list[list[Fraction]]:
-    basis, dim = flint.fmpq_mat(m).nullspace()
-    return [[Fraction(int(basis[i, j].p), int(basis[i, j].q)) for i in range(basis.nrows())] for j in range(int(dim))]
+def kernel(m: Matrix) -> list[list[int]]:
+    """An integer basis of the rational kernel (the first nullity columns of fmpz_mat.nullspace)."""
+    basis, dim = flint.fmpz_mat(m).nullspace()
+    return [[int(basis[i, j]) for i in range(basis.nrows())] for j in range(int(dim))]
 
 
 def gram(m: Matrix) -> Matrix:
