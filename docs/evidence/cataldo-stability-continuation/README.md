@@ -25,9 +25,13 @@ the two rejected steps at C = 82/25 (overlap, and once winding) have s^2 = -7.87
 0.02806 i. Every point sits within 1e-8 of Re(s) = 0, the boundary where the decaying outer condition stops decaying.
 The tracked quantity near the threshold is therefore the distance to that boundary, not the small Im(s^2).
 
-- A contour in s^2 that encloses the root and its conjugate crosses the negative real axis, the branch cut of the outer
-  root that the script places there. The argument principle counts zeros of an analytic function, so such a contour
-  counts nothing until one analytic sheet is chosen and validated on its interior.
+- The outer root takes the principal square root of gamma^2 + 4 (alpha s^2 - beta) at the last node
+  (`scripts/cataldo_wormhole_stability.py`, `_starts`), so its cut in s^2 is the ray s^2 < (beta - gamma^2 / 4) / alpha,
+  which the continuation script treats as the negative real axis. A convex contour, such as the rectangles the script
+  uses, that encloses the root and its conjugate contains the segment between them, which meets that ray when the
+  endpoint lies to its right. The argument principle counts zeros of an analytic function, so such a contour counts
+  nothing until one analytic sheet is chosen and validated on its interior; a non-convex contour that winds around the
+  endpoint avoids the cut only by leaving the region the continuation tracked.
 - A count that survives works in s on a compact region of Re(s) > 0, starting from the accepted seed and the two rejected
   points. It integrates the unnormalized matching determinant, or one divided by a proven nonvanishing analytic factor
   (the log derivative of an absolute-value normalization is not holomorphic). The integration error and the outer-tail
