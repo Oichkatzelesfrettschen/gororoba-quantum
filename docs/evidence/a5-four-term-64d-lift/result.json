@@ -1,6 +1,7 @@
 {
  "census": {
   "L1_holds": 1085,
+  "L1_signed_equivalent": 1085,
   "L2_holds": 1085,
   "L2_signed_equivalent": 1085,
   "L3_holds": 1085,
@@ -129,6 +130,7 @@
    ]
   },
   "L8_holds": 1085,
+  "L9_holds": 1085,
   "fold_integral_splits_OpO_OmO": [
    [
     [
@@ -418,5 +420,9 @@
     27
    ]
   }
+ },
+ "shared_kernel": {
+  "B12": true,
+  "C8": true
  }
 }

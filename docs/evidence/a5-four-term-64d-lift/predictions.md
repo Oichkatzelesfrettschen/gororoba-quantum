@@ -88,3 +88,5 @@ before their run.
   operand. Prediction: holds on all 1085. With equal nullities (L3, L4), the check is containment of the (O, 0) kernel
   basis in the other three kernels. Counts against: one operand where L_(0, O), L_(O, O) or L_(O, -O) moves a kernel
   vector of L_(O, 0).
+
+Outcome: L9 held on all 1085 operands, B12 and C8 included.

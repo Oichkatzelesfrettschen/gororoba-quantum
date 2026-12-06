@@ -2,7 +2,7 @@
 
 `result.json` is the output of [`scripts/a5_four_term_64d_lift.py`](../../../scripts/a5_four_term_64d_lift.py) `--out`.
 [predictions.md](predictions.md) holds L1 to L6, committed before the first run (58f3f900b), and L7 and L8, committed
-before their run (3c021bc78), with the outcomes. The record answers the
+before their run (3c021bc78), and L9 after review, before its run (95dfe7971), with the outcomes. The record answers the
 exact half of pool row MATH-332. The fixtures that row first named (a retained 64D lift, a B12/C8 nullity record and a
 fold-index record) were not found, so this record rebuilds the 64D side from `gororoba_quantum/cd_core.py`.
 
@@ -17,8 +17,8 @@ e20 + e31 and C8 = e1 + e8 + e18 + e27 split L_O at 32D into eight signed 4 x 4 
     with the partner's kernel under the column signs.
   - On (O, O) and (O, -O), each 8 x 8 block has the 32D partner's Gram spectrum doubled in value and multiplicity.
   - All four lifts have nullity twice that of L_O: 24 for B12 and 16 for C8.
-  - The fold F(u, v) = (u + v, u - v) maps the integer kernel of rank r onto a sublattice of index 2^(r/2) in its
-    saturation.
+  - The four lifts share one kernel, and the fold F(u, v) = (u + v, u - v) maps that integer kernel of rank r onto a
+    sublattice of index 2^(r/2) in its saturation.
 
 ## What the record establishes
 
@@ -47,11 +47,15 @@ integer computations (python-flint). The predicted tables come from cd_core.cd_s
   saturation for (O, +-O), where r is the kernel rank. The observed index is 2^(r/2) on all four lifts and all 1085
   operands: 2^12 for B12 and 2^8 for C8. This matches the fold's index 2^(n/2) on Z^n, applied to the kernel. The
   mechanism is open; a kernel of the form K_1 (+) K_1 would give it, and the record does not check that form.
-- **Census (1085 pure two-flat operands of A_5).** L1 to L6 and L8 hold on all 1085, and L7 fails on every operand
-  of nonzero nullity. Their 32D nullities are 0, 4, 8 and 12
+- **L9, added after review, before its run, held.** The four lifts share one kernel: every kernel vector of L_(O, 0)
+  lies in the kernels of L_(0, O), L_(O, O) and L_(O, -O), and the nullities are equal. The agy red team proposed it.
+  It locates the 2^(r/2) fold index on one lattice; a derivation of the index from it is not written here.
+- **Census (1085 pure two-flat operands of A_5).** L1 to L6, L8 and L9 hold on all 1085, and L7 fails on every
+  operand of nonzero nullity. Their 32D nullities are 0, 4, 8 and 12
   on 329, 168, 294 and 294 operands, and every lift doubles them.
-- **L6, controls.** A prediction built from a copy of cd_sign with s(1, 2) negated fails L1 on B12. A lift with one
-  coefficient 2 leaves the +-1 entries.
+- **L6, controls.** A prediction built from a copy of cd_sign with s(1, 2) negated fails L1 on B12. Lifts (O, 0),
+  (O, O) and (O, -O) with one coefficient 2 carry an entry of modulus 2, and a block with one entry doubled is not read
+  as a signed copy of its partner.
 
 ## Scope
 
@@ -59,8 +63,9 @@ integer computations (python-flint). The predicted tables come from cd_core.cd_s
   coefficients +1. It tests no other lift or coefficient pattern, and no level above 64D.
 - The star-lattice boundary symmetry of order 672 at 32D and 64D is already retained in
   [cd-star-lattice-tower](../../notes/topics/cd-star-lattice-tower.md) and is not recomputed here.
-- The compiled-cost comparison of folded and unfolded controlled operators, the second half of MATH-332, is not part of
-  this record. No QPU run was made, and the record makes no claim about post-quantum cryptography.
+- The compiled-cost comparison, the second half of MATH-332, is the exploratory record
+  [compiled-cost/](compiled-cost/README.md): on B12 and C8, folding moves the cost and saves no entangling gate. No QPU
+  run was made, and the record makes no claim about post-quantum cryptography.
 
 ## Reproduce
 
@@ -71,4 +76,4 @@ GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 "$PYTHON" -B -W error scripts
 GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 "$PYTHON" -B -W error scripts/a5_four_term_64d_lift.py --self-test
 ```
 
-The run with L7 and L8 took 9.5 s of wall time at 172 MB resident on the compute workstation.
+The run with L7 to L9 took 22.6 s of wall time at 172 MB resident on the compute workstation.
