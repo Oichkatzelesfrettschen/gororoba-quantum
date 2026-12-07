@@ -50,8 +50,14 @@ pairwise log slopes against mu(C*); the ratio of Re(s) at 105/32 and 82/25 again
 | 2, falsifier (last two rows) | drift below 10% | 2.4% | not triggered |
 | 3, quadratic plus real-side term at 16/5 | within 1e-6 of 0.02037067, miss cut threefold | miss -5.7e-7 (linear line: +5.0e-6), cut 8.7-fold | pass |
 
-Erratum to the prediction text: dmu/dC = (C - 4) / (64 mu) = -0.0046 at C*. The value -0.0023 there is off by a
-factor of two. The tests do not use it.
+Erratum to the prediction text, whose committed bytes stay as written:
+- dmu/dC = (C - 4) / (64 mu) = -0.0046 at C*. The value -0.0023 there is off by a factor of two, and no test uses
+  it.
+- Its sentences calling dQ/ds^2 "measured" and running one implicit-function step through s^2 = 0 are superseded by
+  step 4 (the half-sheet continuation) and hypothesis H1 below.
+
+Evidence class: the test arithmetic and the outer-tail fit are session computations on values read from the
+record. They are not retained records.
 
 Test 1 shows that the real growing mode at 16/5 has a negative finite-part norm. The two complex-side values quoted
 in the prediction (-4.0732, -4.0815) are box norms. They equal outer flux / Im(s^2) on [0, l_out], and with the
@@ -60,7 +66,7 @@ complex mode vanishes. Continuity of the norm through C* therefore holds only fo
 (step 5 below). It is supported by values on both sides; nothing computed it at C*.
 
 On test 2, the threshold of the missed criterion was set without estimating the order-k correction. The relative
-change of k over the last three rows is 0.0331, so R1 / R0 = 1.19 accounts for 3.9 percent and the k^2 term for most
+change of k over the last three rows is Delta k = 0.0331 (absolute), so R1 / R0 = 1.19 accounts for 3.9 percent and the k^2 term for most
 of the rest. The coefficient was fitted after the miss, so this is a consistency fit, not a prediction.
 
 Test 3 in detail:
@@ -74,11 +80,12 @@ Test 3 in detail:
   | quadratic | -1.3e-6 | -5.7e-7 |
   | cubic | -8.2e-7 | -6.9e-8 |
 
-- Two post-hoc variants, not tests:
+- Post-hoc variants, not tests, each applied to the fits above:
   - Removing the leading shift K cos(pi mu) |sigma|^mu from Re(s^2) before fitting changes these misses by at most
     2e-7.
   - The order-kappa factor that R1 / R0 implies, if it comes from g(kappa) alone, is 1 + 7.7 sqrt(sigma) = 2.10 on
-    the real side. With it, the misses become +6.6e-8 (quadratic) and +7.3e-7 (cubic).
+    the real side. With it alone, the misses become +2.5e-7 (quadratic) and +7.6e-7 (cubic).
+  - With both variants combined, the misses become +6.6e-8 (quadratic) and +7.3e-7 (cubic).
 - So test 3 establishes that the Re(s^2) curve of the tracked pair, carried across C*, reaches the real growing
   root at 16/5 to within 1e-6, or 5e-5 relative. It does not resolve the size of the nonanalytic term, because the
   term (0.75e-6 to 1.6e-6) is as large as the spread between the fits.
@@ -110,6 +117,7 @@ of 1/l.
 
 - alpha_inf = 1/3 on every closure.
 - alpha carries a 1/l term (relative 0.667 / l), and the potential carries a 1/l^3 term.
+- Each fit has three terms (1, 1/l, 1/l^2).
 - The fitted V_inf sits 1.8e-3 above `tail_exact` on both laws, because the fit window is finite. The difference
   between the stiff law at C* and the isotropic law is -0.24190, against the closed form (C* - 4)^2 / 64 - 1/4 =
   -0.24183.
@@ -164,8 +172,9 @@ of 1/l.
 
 - **Conditional asymptotic argument.** Steps 1 to 5 show that one root branch passes through s^2 = 0 at C*, turning
   from the real growing mode into a growing conjugate pair, under these hypotheses:
-  - H1, dQ/ds^2 (0, C*) != 0. It is not measured independently: the finite slope -0.2645 belongs to the tracked
-    branch, whose identity is the question.
+  - H1, dQ/ds^2 (0, C*) != 0. It is not measured directly. The slope -0.26453 belongs to the tracked branch,
+    whose identity is the question. The secant from the bisected neutral root to the real root at 16/5, -0.26448,
+    supports a finite slope without using the tracked pair, but it is not a derivative.
   - H2, dQ/dC (0, C*) != 0. The sign change of W(0; C) in the direct bisection supports an odd-order zero, not a
     simple one.
   - H3, the outer tail form, measured above, with the order-kappa factor g(kappa) as a scaling assumption.
@@ -179,10 +188,13 @@ of 1/l.
 
   These checks share one decisive source, `continuation.json`. Nothing bounds the size of the uniqueness
   neighborhood.
-- **Next discriminating checks.** Each needs evaluations of W or of the threshold mode (route b), not new tracking:
-  - dW/ds^2 and dW/dC at (0, C*), for H1 and H2;
-  - the box finite-part norm of the zero-energy mode at C* over two outer radii, for H4;
-  - alpha_1 from the Whittaker connection coefficient of the a1 term and a Volterra bound on the b3 term, for H3
-    and the size of the term in test 3.
+- **Next discriminating checks.**
+  - These need evaluations of W or of the threshold mode (route b), not new tracking:
+    - dW/ds^2 and dW/dC at (0, C*), for H1 and H2;
+    - the box finite-part norm of the zero-energy mode at C* over two outer radii, for H4.
+  - These need no evaluation of W:
+    - alpha_1 from the closed-form Whittaker connection coefficient of the a1-only problem, against the 7.7 the fit
+      needs, read as a consistency check (2 mu near 5 also brings a large analytic kappa^6 term);
+    - a Volterra bound on the b3 term, for H3.
 - **Open.** Uniqueness of the unstable even mode on [3.2, 10], odd modes in a gauge regular at the throat, and a
   variational bound.
