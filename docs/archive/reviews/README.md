@@ -7,6 +7,7 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [seed-scan-agents-rule/reconciliation.md](seed-scan-agents-rule/reconciliation.md) | codex daybreak-blue-latest medium and agy Neon medium red team, then the Advisor, on the ci/AGENTS.md seed-scan rule and fail-closed rebinding in every scope (PR 1183, #1115) |
 | [xdist-group-node-id/reconciliation.md](xdist-group-node-id/reconciliation.md) | codex daybreak-blue-latest medium and agy Neon medium red team, then the Advisor, on carrying xdist_group names into pytest 9.2 node IDs (PR 1184, #1011): the re-parse bracket boundary |
 | [seed-provenance-range-loops/reconciliation.md](seed-provenance-range-loops/reconciliation.md) | codex daybreak-blue-latest medium and agy Neon medium red team, the Advisor twice and hosted Codex on the seed scan for range loops, comprehensions and maps (PR 1176, #1115): single-binding constants, fail-closed rebound bounds, zip truncation, constant-row checks |
 | [evidence-lint-contracts/reconciliation.md](evidence-lint-contracts/reconciliation.md) | codex daybreak-blue-latest medium and agy Neon medium red team, then the Advisor, on the standalone campaign contract and the evidence lint scope (PR 1182, #1122): the historical closure-window snapshot digest, review_checks.py left open |

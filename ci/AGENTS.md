@@ -554,8 +554,27 @@ literal in the code directories and in every git-tracked Python file under
 docs/ to be a row of ci/reproduction_seeds.json, which only shrinks against
 main, or an entry of docs/evidence/qrng_seeds/allocations.json naming a
 registered source's draw that no case manifest owns and the index holding that
-value. A seeds-named `range(...)`, `tuple(range(...))` or `list(range(...))` with integer literal arguments counts
-each of its values; a loop over `range(...)` stays outside the scan (issue 1115). A tracked file
+value. A `range(...)` assigned to a seeds-named name, bare or wrapped in `tuple`,
+`list`, `reversed` or `sorted` without keywords, counts each of its values when its arguments are
+integers the scan resolves. So does a `for` loop or comprehension whose
+seed-named target, bare, the second element of a tuple target over a
+positional `enumerate`, or an element of a tuple target over a keyword-free
+`zip` whose every argument is such a range (counted to the
+shortest), takes one, and a `map`/`ordered_map` of one, as the second
+positional argument, into a top-level function bound once whose first
+parameter has a seed name. A bound resolves from an integer literal or a module
+integer constant with one binding in the whole module. A range whose arguments
+are literals and names, one of them a name an integer literal binds (by
+assignment, by unpacking a literal tuple or by a walrus) that is not such a
+constant (bound again anywhere, by a parameter, a branch or a
+`match` capture included, or bound inside a function), fails the scan; a bound
+computed at run time, a bare parameter's included, stays outside it. A unit-step
+`range(start, NAME)` whose `NAME` is such a constant is keyed in
+ci/reproduction_seeds.json by one constant row with exactly the fields
+`path`, `name`, `constant` (`NAME`, equal to `stop`), `start`, `stop` and
+`count` (its occurrences), one row per (`path`, `name`, `constant`); a stepped
+range keeps one row per value, and a constant row's values never move to value
+rows. A tracked file
 that takes a draw value the literal scan cannot key (a helper alias, a mapping) gets a `reserved` row there instead. A seed a CLI takes
 at run time goes through `qrng_seeds.add_seed_argument`, which accepts
 `qrng:<draw>#<index>`, the flag's default or `repro:<integer>` and refuses any
