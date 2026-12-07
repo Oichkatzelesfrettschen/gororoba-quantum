@@ -10,3 +10,4 @@ outline's sha256 is pinned nowhere. The Advisor read last.
 |---|---|---|
 | The limit cell spells "labelled", against the American English rule | agy (low) | fixed: "labeled" in the outline; the ledger row and evidence README keep their bytes |
 | The limit omits "no circuit designed", which the evidence README states and the neighboring J row carries; qind appears undefined in the outline | agy (nit) | fixed: both added |
+| The branch predated the merge of PR 1185, whose index line sits at the same spot in `docs/archive/reviews/README.md` | Advisor | fixed: origin/main merged in, both index lines kept, PR 1185's first |

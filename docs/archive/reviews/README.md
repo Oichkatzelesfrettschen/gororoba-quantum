@@ -354,4 +354,6 @@ The [Iso -> N- real-limit review](iso-nm-real-limits/README.md) (pull request 11
 
 The [claim-link review](research-state-claim-links/README.md) (pull request 1165) records the Advisor's five findings on the three new claims and the audit note, and their resolution.
 
+The [Chapman-Levin formal-match link review](chapman-levin-formal-match/README.md) (pull request 1185) records one reviewer nit on the new pointer paragraph and its fix.
+
 The [identifiability outline phase-reference review](identifiability-outline-phase-reference/README.md) (pull request 1186) records two reviewer findings on the new section 4 row and their fixes.
