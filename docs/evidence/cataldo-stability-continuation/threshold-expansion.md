@@ -44,30 +44,57 @@ pairwise log slopes against mu(C*); the ratio of Re(s) at 105/32 and 82/25 again
 | Test | Prediction | Measured | Verdict |
 |---|---|---|---|
 | 1, N_fin of the real root at 16/5 | negative, in [-4.25, -3.95] | -4.10636 (y0 = 1e-5), -4.10641 (y0 = 1e-6) | pass |
-| 2, R positive | every row | every row, 0.01436 at C = 7/2 down to 0.01076 at 105/32 | pass |
+| 2, R positive | every row | every row, 0.01438 at C = 7/2 down to 0.01076 at 105/32 | pass |
 | 2, fit R0 + R1 k + R2 k^2 | R0 > 0, residual < 0.5% of R0 | R0 = 0.010331, R1 = 0.01234, R2 = 0.01768; residual 0.025% | pass |
 | 2, change over the last three rows | below 3% | 4.3% | miss |
 | 2, falsifier (last two rows) | drift below 10% | 2.4% | not triggered |
 | 3, quadratic plus real-side term at 16/5 | within 1e-6 of 0.02037067, miss cut threefold | miss -5.7e-7 (linear line: +5.0e-6), cut 8.7-fold | pass |
 
-The missed criterion of test 2 sets a threshold without estimating the size of the order-k correction. The fit gives
-R1 / R0 = 1.19, so R changes by about 1.19 times the change in k, which is 0.045 over the last three rows, or 5
-percent. That is the relative order-k correction the model predicts when the outer tail carries 1/l terms; a pure
-order-k^2 correction would have stayed near 1 percent there. The tail measurement below confirms both 1/l terms.
+Erratum to the prediction text: dmu/dC = (C - 4) / (64 mu) = -0.0046 at C*. The value -0.0023 there is off by a
+factor of two. The tests do not use it.
 
-Test 3 in detail: over the seven rows with C <= 3.35 a quadratic in C - C* gives Re(s^2) = -7.96e-9 - 0.264526 (C - C*)
-- 0.000882 (C - C*)^2, and a cubic changes the value at 16/5 by 5.1e-7. With K = R0 / sin(pi mu) = 0.010454, the
-real-side term K sigma^mu adds 7.49e-7 at sigma = 0.02037. Quadratic plus term: miss -5.7e-7; cubic plus term: miss
--6.9e-8; the cubic without the term misses by -8.2e-7. The amplitude fixed by Im(s^2) on the complex side, carried
-through the branch point with the phase e^(i pi mu) set by the outgoing condition, closes the gap on the real side.
+Test 1 shows that the real growing mode at 16/5 has a negative finite-part norm. The two complex-side values quoted
+in the prediction (-4.0732, -4.0815) are box norms. They equal outer flux / Im(s^2) on [0, l_out], and with the
+outer-flux term removed they are near zero (1.2e-4, 1.6e-4), because the whole-line regularized norm of a decaying
+complex mode vanishes. Continuity of the norm through C* therefore holds only for the box norm in the wave zone
+(step 5 below). It is supported by values on both sides; nothing computed it at C*.
+
+On test 2, the threshold of the missed criterion was set without estimating the order-k correction. The relative
+change of k over the last three rows is 0.0331, so R1 / R0 = 1.19 accounts for 3.9 percent and the k^2 term for most
+of the rest. The coefficient was fitted after the miss, so this is a consistency fit, not a prediction.
+
+Test 3 in detail:
+- Over the seven rows with C <= 3.35, a quadratic in C - C* gives Re(s^2) = -7.96e-9 - 0.264526 (C - C*)
+  - 0.000882 (C - C*)^2. A cubic changes the value at 16/5 by 5.1e-7.
+- With K = R0 / sin(pi mu) = 0.010454, the leading real-side term K sigma^mu is 7.49e-7 at sigma = 0.02037.
+- Misses at 16/5:
+
+  | Fit | Analytic part only | Plus the leading term |
+  |---|---|---|
+  | quadratic | -1.3e-6 | -5.7e-7 |
+  | cubic | -8.2e-7 | -6.9e-8 |
+
+- Two post-hoc variants, not tests:
+  - Removing the leading shift K cos(pi mu) |sigma|^mu from Re(s^2) before fitting changes these misses by at most
+    2e-7.
+  - The order-kappa factor that R1 / R0 implies, if it comes from g(kappa) alone, is 1 + 7.7 sqrt(sigma) = 2.10 on
+    the real side. With it, the misses become +6.6e-8 (quadratic) and +7.3e-7 (cubic).
+- So test 3 establishes that the Re(s^2) curve of the tracked pair, carried across C*, reaches the real growing
+  root at 16/5 to within 1e-6, or 5e-5 relative. It does not resolve the size of the nonanalytic term, because the
+  term (0.75e-6 to 1.6e-6) is as large as the spread between the fits.
+
+Size of the leading Re(s^2) shift K cos(pi mu) |sigma|^mu along track 3:
+
+| C | 105/32 | 263/80 | 527/160 | 33/10 | 3.35 | 7/2 |
+|---|---|---|---|---|---|---|
+| shift | 9.3e-11 | 8.6e-10 | 2.7e-9 | 5.9e-9 | 1.0e-7 | 1.6e-6 |
 
 Consistency on values seen before this file (not tests):
-- The Re(s^2) line crosses zero 1.0e-7 above C* (3.2770231 against 3.2770230).
+- The Re(s^2) line crosses zero 1.4e-7 above C* (3.27702314 against 3.27702299).
 - Pairwise log slopes approach mu(C*) = 2.4512 from above, extrapolating to 2.4449 (linear in k) and 2.4641
-  (linear in k^2). An order-k correction makes the linear-in-k value the leading estimate.
-- Re(s) at 105/32 over Re(s) at the rejected 82/25 point: 1.995 measured. The prediction is
-  (k1 / k2)^(2 mu - 1) = 1.983, or 1.995 with the fitted order-k factor R(k1) / R(k2). The 82/25 value carries
-  two digits (4.7e-9).
+  (linear in k^2).
+- Re(s) at 105/32 over Re(s) at each rejected 82/25 point: 1.994 and 1.999. The predicted ratio is
+  (k1 / k2)^(2 mu - 1) = 1.983, or 1.995 with the fitted factor R(k1) / R(k2).
 
 ## Outer tail measured
 
@@ -89,48 +116,73 @@ of 1/l.
 - k sqrt(alpha_inf) l_out runs from 281 at C = 7/2 to 38.6 at 105/32. Every compared row therefore sits far from
   the local branch point of the finite-l_out outer condition at s^2 = -2.38e-6.
 
-## Derivation
+## Conditional asymptotic argument
 
-1. Outer zero-energy solutions. With u'' = (kappa^2 (1 + a1 / l) + V_inf / l^2 + b3 / l^3 + ...) u,
-   kappa^2 = alpha_inf s^2 and a1 = 0.667, the region l << 1/|kappa| has the zero-energy solutions
-   phi_- ~ l^(-nu) and phi_+ ~ l^(nu + 1), each corrected by powers of 1/l. Logarithms enter only where two
-   exponents differ by an integer, that is where 2 mu is an integer; 2 mu = 4.902.
-2. Decaying solution. For the pure tail it is sqrt(l) K_mu(kappa l). At kappa l << 1 that equals
-   A phi_- + B phi_+ with B / A = c_mu kappa^(2 mu) and c_mu = Gamma(-mu) / (Gamma(mu) 2^(2 mu)) (real, nonzero).
-   First-order perturbation by kappa^2 a1 / l + b3 / l^3 gets its new contributions from l ~ 1/|kappa| and
-   multiplies B / A by 1 + O(kappa). The near-field parts are kappa-independent corrections of phi_- and phi_+.
-3. Matching. The inner even solution continues to Q(s^2, C) phi_+ + P(s^2, C) phi_- in the same region. Q and P
-   are analytic, because the inner problem on a compact interval depends analytically on s^2 and C. The Wronskian
-   gives W proportional to A [Q - P c_mu kappa^(2 mu) (1 + O(kappa))]. Its zeros are the zeros of the bracket, and
-   W(s^2 = 0; C) = 0 is Q(0, C) = 0.
-4. Continuation. The bracket is C^1 in (s^2, C) on the closed sheet Re(kappa) >= 0, because 2 mu > 2. Its
-   s^2-derivative at (0, C*) equals dQ/ds^2, which is nonzero exactly when Re(s^2) has a finite slope in C there
-   (measured -0.2645; this is a hypothesis of the theorem, not a derived fact). The implicit function theorem then
-   gives one root curve s^2(C) near (0, C*), with s^2 = sigma(C) + K sigma^mu (1 + O(sigma^(1/2))) and
-   sigma(C) = -0.2645 (C - C*) + O((C - C*)^2). For C < C*, sigma > 0, kappa is real and the root is the real
-   growing mode. For C > C*, sigma < 0 and the root sits at kappa approaching i k sqrt(alpha_inf) from
-   Re(kappa) > 0, where kappa^(2 mu) takes the phase e^(i pi mu). So Im(s^2) = K sin(pi mu) |sigma|^mu with
-   sin(pi mu) = 0.988, and Re(s^2) moves by K cos(pi mu) |sigma|^mu, at most 1e-9 on the tracked rows.
-5. Sign. K > 0 places the pair on the decaying sheet with Re(s) = Im(s^2) / (2 Im s) > 0, so the pair grows.
-   K < 0 would leave no root there. The Lagrange identity Im(s^2) N_fin = outer flux fixes the sign. For the root
-   with Im(s) > 0 the outgoing flux P Im(X' conj X) is negative. Hence Im(s^2) > 0 exactly when N_fin < 0, and
-   N_fin is continuous through C*: -4.0732 at 33/10, -4.0815 at 105/32, -4.1064 on the real side at 16/5 (test 1).
-   The threshold mode has a negative finite-part norm in the indefinite regularized form, so the branch is a
-   growing mode on both sides of C* rather than a decaying resonance, which is what a positive norm would give.
+1. **Outer zero-energy solutions.** Write u'' = (kappa^2 (1 + a1 / l) + V_inf / l^2 + b3 / l^3 + ...) u, with
+   kappa^2 = alpha_inf s^2 and a1 = 0.667. In the region l << 1/|kappa| the zero-energy solutions are
+   phi_- ~ l^(-nu) and phi_+ ~ l^(nu + 1), each corrected by powers of 1/l. Logarithms enter only where 2 mu is an
+   integer; here 2 mu = 4.902.
+2. **Decaying solution.** For the pure tail it is sqrt(l) K_mu(kappa l), which equals A phi_- + B phi_+ with
+   B / A = c_mu kappa^(2 mu) and c_mu = Gamma(-mu) / (Gamma(mu) 2^(2 mu)). The a1 and b3 terms enter at
+   l ~ 1/|kappa|. A scaling estimate makes them a factor g(kappa) = 1 + alpha_1 kappa + ..., with alpha_1 real.
+   This is an assumption, not a bounded remainder.
+   - The a1 term is Coulomb-like, and its Whittaker connection coefficient carries 1/Gamma(1/2 - mu - lambda) with
+     lambda proportional to kappa.
+   - That Gamma function has a pole 0.049 from 1/2 - mu(C*). A large alpha_1 and a small radius for the expansion
+     in kappa are therefore plausible.
+   - Projected on the complex side, alpha_1 gives R1 / R0 = alpha_1 sqrt(alpha_inf) cot(pi mu).
+   - The fitted 1.19 would need alpha_1 sqrt(alpha_inf) = 7.7, which has not been derived.
+3. **Matching.** The inner even solution continues to Q(s^2, C) phi_+ + P(s^2, C) phi_- in the same region. Q and P
+   are analytic in (s^2, C), since the inner problem on a compact interval depends analytically on both. The
+   Wronskian gives W proportional to A [Q - P c_mu kappa^(2 mu) g(kappa)], and W(s^2 = 0; C) = Q(0, C).
+4. **Continuation, on each half-sheet.** On the decaying sheet Re(kappa) >= 0, the function kappa^(2 mu) takes the
+   phase e^(+i pi mu) on the upper lip of s^2 < 0 and e^(-i pi mu) on the lower lip, so one implicit-function
+   argument cannot cover the point (0, C*).
+   - Let F+ be the bracket with (s^2)^mu continued from Im(s^2) > 0 across the negative axis. F+ is C^1 on an open
+     neighborhood of (0, C*), because mu > 1.
+   - Under H1 (dQ/ds^2 (0, C*) != 0), the implicit function theorem for F+ gives one root curve
+     s^2 = sigma(C) + K e^(i pi mu) |sigma|^mu (1 + O(|sigma|^(1/2))) for C > C*, with
+     sigma(C) = -(dQ/dC / dQ/ds^2)(C - C*) + O((C - C*)^2).
+   - That root is a root of W exactly when it lies in Im(s^2) >= 0. The mirror function F- gives the conjugate.
+   - For C < C* both reduce to one real root s^2 = sigma + K sigma^mu > 0, the real growing mode.
+   - Under H2 (dQ/dC (0, C*) != 0), sigma changes sign at C*.
+   - If K sin(pi mu) > 0, the branch is the real growing mode below C* and a conjugate pair on the decaying sheet
+     above it. If K sin(pi mu) < 0, the roots of F+ and F- fall on the wrong lips and the decaying sheet near
+     (0, C*) holds no root for C > C*.
+5. **Sign.** On the box [0, L], the Lagrange identity reads Im(s^2) N_fin(L) = flux(L).
+   - For the root with Im(s) > 0, the outgoing flux P Im(X' conj X) is negative. Every outer_flux in the record is
+     negative.
+   - In the wave zone 1/k << L << 1/Re(kappa), the flux is nearly independent of L. N_fin(L) tends to the
+     finite-part norm of the threshold mode as C -> C*+, because the tail beyond 1/k adds a fraction of order
+     k^(2 nu) L.
+   - Hence Im(s^2) > 0, K sin(pi mu) > 0 and growth hold exactly when that threshold norm is negative (H4). The
+     records sit in this regime: Re(kappa) l_out is about 1e-5 at 105/32.
+   - With a positive threshold norm, the root would leave the decaying sheet, which is the behavior of an ordinary
+     decaying resonance.
 
 ## Status
 
-- **Derived, conditionally.** Steps 1 to 5 prove that one root branch passes through s^2 = 0 at C* and turns from
-  the real growing mode into a growing conjugate pair. The proof assumes three things:
-  - the outer tail form, measured above;
-  - a nonzero dQ/ds^2, measured through the finite slope of Re(s^2);
-  - the order-kappa remainder of step 2, a first-order perturbation estimate that is not a bound.
-- **Supported, not proved.** That the pair tracked from C = 10 is this branch inside the uniqueness neighborhood.
-  Nothing in the record bounds the size of that neighborhood. The evidence is the three tests together with the
-  phase-matched closure of test 3, and these share one decisive source, `continuation.json`.
-- **Open.**
-  - The coefficient R1 / R0 = 1.19 is not derived from a1 and b3.
-  - The amplitude R0 has not been predicted from the threshold mode's tail amplitude and norm; that needs a
-    zero-energy integration.
-  - Uniqueness of the unstable even mode on [3.2, 10], odd modes in a gauge regular at the throat, and a
-    variational bound all stay open.
+- **Conditional asymptotic argument.** Steps 1 to 5 show that one root branch passes through s^2 = 0 at C*, turning
+  from the real growing mode into a growing conjugate pair, under these hypotheses:
+  - H1, dQ/ds^2 (0, C*) != 0. It is not measured independently: the finite slope -0.2645 belongs to the tracked
+    branch, whose identity is the question.
+  - H2, dQ/dC (0, C*) != 0. The sign change of W(0; C) in the direct bisection supports an odd-order zero, not a
+    simple one.
+  - H3, the outer tail form, measured above, with the order-kappa factor g(kappa) as a scaling assumption.
+  - H4, a negative finite-part norm of the threshold mode. It is inferred from the box norms at 105/32 and 33/10
+    and the real-root norm at 16/5; it is not computed at C*.
+- **Supported, not proved.** That the pair tracked from C = 10 is this branch. The support:
+  - the threshold exponent mu;
+  - the positive and smoothly converging Wigner ratio;
+  - the Re(s) ratio;
+  - the Re(s^2) curve, which reaches the real root at 16/5 within 1e-6.
+
+  These checks share one decisive source, `continuation.json`. Nothing bounds the size of the uniqueness
+  neighborhood.
+- **Next discriminating checks.** Each needs evaluations of W or of the threshold mode (route b), not new tracking:
+  - dW/ds^2 and dW/dC at (0, C*), for H1 and H2;
+  - the box finite-part norm of the zero-energy mode at C* over two outer radii, for H4;
+  - alpha_1 from the Whittaker connection coefficient of the a1 term and a Volterra bound on the b3 term, for H3
+    and the size of the term in test 3.
+- **Open.** Uniqueness of the unstable even mode on [3.2, 10], odd modes in a gauge regular at the throat, and a
+  variational bound.
