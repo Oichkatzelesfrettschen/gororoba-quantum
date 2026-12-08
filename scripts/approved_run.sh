@@ -23,8 +23,8 @@
 # exits 6 before its first plan, and a runner with another value proceeds. Two values that name one IBM instance,
 # and runners on two hosts, share no lock. The runner and each live_run.py it starts hold descriptor 9, so the lock
 # outlives a killed runner for as long as its live_run.py runs; CHECK and the completion read start with the
-# descriptor closed and can neither keep nor release the lock. LIVE_RUN_ARGS are the case's live_run.py flags without --submit; GOROROBA_IBM_ACCOUNT selects the
-# account as for live_run.py.
+# descriptor closed and can neither keep nor release the lock. LIVE_RUN_ARGS are the case's live_run.py flags
+# without --submit; GOROROBA_IBM_ACCOUNT selects the account as for live_run.py.
 #
 # Usage: sh scripts/approved_run.sh [--attempts N] [--check CMD] [--log DIR] -- LIVE_RUN_ARGS...
 #        (from the repository root). Exit 0 submitted, 1 dry run or check failed, 2 usage, 3 every attempt
