@@ -67,7 +67,9 @@ def mismatch(item: tuple[str, float, float, tuple[float, ...], complex | None]) 
     root = None
     if seed is not None:
         r, res = prob.root(seed, "robin")
-        require(abs(r.imag) < 1e-12 and res < 1e-6, f"control root at C = {c_s} is not a real root: {r}, {res}")
+        require(
+            abs(r.imag) < 1e-12 and res < csc.RESIDUAL_MAX, f"control root at C = {c_s} is not a real root: {r}, {res}"
+        )
         root = r.real
     pts = [*points, root] if root is not None else list(points)
     s2 = np.asarray(pts, dtype=complex)
