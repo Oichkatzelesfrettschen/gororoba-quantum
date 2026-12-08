@@ -66,7 +66,10 @@ snapshots rather than completed qualification receipts.
 
 Byte-identical tracked artifacts link to their repository path and original Git
 identity. The verifier checks the checkout bytes, so a shallow offline checkout
-needs no historical Git object. A future source change must retain the prior
+needs no historical Git object, except for a third-party reading copy that left
+the tree for the documents repositories (`docs/pdf/`, retired in 2fa4bdc70):
+its row's `repository_commit:repository_path` must resolve to the recorded blob,
+which needs that commit in the clone's history. A future source change must retain the prior
 bytes or deliberately replace the reference with a retained capture.
 
 Build environments and caches retain relative-path/size inventory digests,
