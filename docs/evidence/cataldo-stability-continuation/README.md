@@ -10,6 +10,9 @@
   isotropic calibration and in closed form), whose key names (`threshold`, `real_mode_link`) come from the script
   and do not establish that the tracked pair becomes the real growing mode; the Lagrange identity and the finite-part norms with
   their real-mode controls; and the odd-branch search at C = 10 with its controls.
+- `threshold-expansion.md` holds the threshold expansion of the matching function near the neutral root: its
+  predictions, committed first, three checks on values read from `continuation.json`, the measured outer tail and
+  a conditional asymptotic argument that one root branch passes through s^2 = 0, with its four hypotheses.
 - `qi_compact.json` is the record that `scripts/cataldo_qi_compact.py --out FILE` writes after `validate()`
   passes: the bump window matched to the Lorentzian flat bound, its window average of the free-fall density, the
   first-order Ricci term of Kontou and Olum along the geodesic, the derivative-term and ambiguity estimates, the
