@@ -362,3 +362,7 @@ The [Chapman-Levin formal-match link review](chapman-levin-formal-match/README.m
 The [identifiability outline phase-reference review](identifiability-outline-phase-reference/README.md) (pull request 1186) records two reviewer findings on the new section 4 row and their fixes.
 
 The [threshold hypotheses review](cataldo-threshold-hypotheses/README.md) (pull request 1190) records the findings of two command-line reviewers on the H1, H2 and H4 checks and their resolution.
+
+The [IBM machine skill name review](readme-ibm-skill-name/reconciliation.md) (pull request 1191) records the reviewers' reading of the README line and one stale clause of the machine-capabilities note.
+
+The [account lock review](approved-run-account-lock/reconciliation.md) (pull request 1192) records the findings of two command-line reviewers and the Advisor on the submit lock of `scripts/approved_run.sh`, their fixes, the lock's boundaries and the live dry run.
