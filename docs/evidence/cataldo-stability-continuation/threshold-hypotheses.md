@@ -58,3 +58,47 @@ size of the neighborhood in which the implicit-function argument holds, or uniqu
 Host: the compute workstation (32 threads, 54 GiB). Timed unit (exploratory, l_out = 4000): one solver build 9.8 s,
 one six-point matching call 4.9 s, 171 MB resident. About 30 builds, mapped through `parallel.ordered_map` with BLAS
 threads capped at one: under ten minutes, below 3 GB. Deterministic: zero random draws, zero network calls.
+
+## Results (computed after commit 2c10236fe, at the producer's committed head)
+
+Producer run on the compute workstation: 437.7 s wall, 289 MB peak resident. The record is
+[threshold-hypotheses.json](threshold-hypotheses.json).
+
+| Check | Prediction | Measured | Verdict |
+|---|---|---|---|
+| 1, H1: dD/ds^2 at (0, C*) | nonzero, spread below 1e-3 relative | 21495.81 (l_out 2000), 21495.70 (4000); spread over h 5.8e-6 and 4.9e-7, across l_out 4.9e-6 | pass |
+| 2, H2: dD/dC at (0, C*) | nonzero, spread below 1e-3 relative | 5686.228 (2000), 5686.212 (4000); spread over delta 1.1e-6 and 2.6e-6, across l_out 2.9e-6 | pass |
+| 3, sigma'(C*) = -(dD/dC) / (dD/ds^2) | within 0.003 of -0.2645 | -0.264527 at both l_out (error from the spreads 1.8e-6 and 8.0e-7); minus the retained -0.264540: +1.2e-5 | pass |
+| 4, control at the real root of C = 16/5 | implicit equals direct slope within 1e-3 | -0.2644309 against -0.2644302, relative 2.8e-6 | pass |
+| 5, H4: N_fin of the threshold mode | in [-4.090, -4.076], variation below 1e-3 | -4.082931 (y0 1e-6, both l_out), -4.082880 (y0 1e-5, both l_out); variation 5.0e-5 | pass |
+
+Further measured values:
+- D(0, C*) is -1.9e-6 (l_out 2000) and -8.7e-7 (4000), below 1e-6 of the stencil step's change in D, so the
+  record's C* is a zero of D on this discretization; the imaginary part of D is zero on every stencil point.
+- The threshold-mode norm lands at s^2 = -9.9e-11 (l_out 2000) and -4.4e-11 (4000) for y0 = 1e-6, and at
+  +1.13e-6 for y0 = 1e-5, the start bias that moves the root linearly in y0. Its outer flux is zero (a real
+  root), and its throat coefficient A is 16/9 to 4e-10.
+- The implicit-function slope lies between the two retained estimates, -0.26454 (Re(s^2) over the last two
+  tracked rows) and -0.26448 (the secant to the real root at 16/5), and differs from the first by 4.5e-5 to 4.7e-5 relative.
+
+## Reading
+
+- H1 and H2 hold on this discretization with margins of five to six orders over the numerical spread, so the
+  implicit-function step of the threshold expansion applies at (0, C*), and sigma changes sign there.
+- The slope sigma'(C*) from the two partials at the neutral root is the slope of Re(s^2) measured on the pair
+  tracked from C = 10, to 4.7e-5 relative or better. The tracked pair's real part therefore continues the analytic part of
+  the root branch through the real growing mode at C*. This is a new line of evidence for branch identity: the
+  partials are evaluated at (0, C*) and use none of the tracked complex rows.
+- H4 holds: the finite-part norm of the threshold mode is negative and continuous with its neighbors on both sides
+  (-4.0815 at 105/32 and -4.1064 at 16/5). By step 5 of the expansion, K sin(pi mu) > 0, so the branch is the real
+  growing mode below C* and a growing conjugate pair on the decaying sheet above it.
+- Status of the four hypotheses: H1, H2 and H4 are checked numerically at (0, C*). H3 holds at first order in kappa
+  (closed form against the record); its uniform remainder bound stays open. Branch identity is supported by two
+  independent lines of evidence, the tracked rows and the partials at (0, C*), and stays unproved, because the size
+  of the neighborhood in which the implicit-function argument holds is not bounded.
+- Open: the H3 remainder, uniqueness of the unstable even mode on [3.2, 10], odd perturbations with X'(0) != 0
+  (they need another gauge), and a variational bound.
+
+Evidence class: double-precision finite checks of one discretization (fourth-order Runge-Kutta at step 0.02,
+match at l = 10), measured on the compute workstation. They are not proofs and do not bound discretization error
+beyond the variation over outer radius and throat start reported above.

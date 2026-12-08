@@ -190,7 +190,8 @@ of 1/l.
   These checks share one decisive source, `continuation.json`. Nothing bounds the size of the uniqueness
   neighborhood.
 - **Next discriminating checks.**
-  - These need evaluations of W or of the threshold mode (route b), not new tracking:
+  - These need evaluations of W or of the threshold mode (route b), not new tracking. The first two items are
+    evaluated in [threshold-hypotheses.md](threshold-hypotheses.md): H1, H2 and H4 hold there.
     - dW/ds^2 and dW/dC at (0, C*), for H1 and H2;
     - the box finite-part norm of the zero-energy mode at C* over two outer radii, for H4.
   - The closed-form order-kappa coefficient is now computed, in the section on it below. It matches the measured
