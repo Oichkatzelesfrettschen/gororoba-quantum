@@ -362,3 +362,5 @@ The [Chapman-Levin formal-match link review](chapman-levin-formal-match/README.m
 The [identifiability outline phase-reference review](identifiability-outline-phase-reference/README.md) (pull request 1186) records two reviewer findings on the new section 4 row and their fixes.
 
 The [threshold hypotheses review](cataldo-threshold-hypotheses/README.md) (pull request 1190) records the findings of two command-line reviewers on the H1, H2 and H4 checks and their resolution.
+
+The [continuation recompute receipt review](cataldo-continuation-recompute/README.md) (pull request 1193) records two reviewer findings on the plan receipt and their fixes.

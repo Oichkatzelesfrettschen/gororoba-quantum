@@ -678,7 +678,7 @@
           "scope_sha256": "03e1a9674d428e3e94d529662322d38f95e231dbda3bdeffae7b6f771af2ae25"
         },
         {
-          "result": "--check recompute done as a fresh --out on the CPython 3.14.7 CI interpreter on the compute workstation (AMD Ryzen 9 7945HX) at 5634212b0: 9474 s wall, 234 MB peak; the written record equals the retained continuation.json byte for byte (cmp exit 0, sha256 6ec9c55d both), 72 accepted steps from C = 10 to 105/32 as recorded.",
+          "result": "The --check recompute ran as a fresh --out followed by cmp, which compares the same bytes as --check, on the CPython 3.14.7 CI interpreter on the compute workstation (AMD Ryzen 9 7945HX) at 5634212b0: 9474 s wall, 234 MB peak. The written record equals the retained continuation.json byte for byte (cmp exit 0, sha256 6ec9c55d on both), with 72 accepted steps from C = 10 to 105/32 as recorded. test_cataldo_stability_continuation.py, audit tests included, passes 9 of 9 in 130 s at the same revision.",
           "observed_at": "2026-12-08T23:53:06+00:00",
           "revision": "5634212b07f727a74bf2568f6b01326c946068a0",
           "evidence": [
