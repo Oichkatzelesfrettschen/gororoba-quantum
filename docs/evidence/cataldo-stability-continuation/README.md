@@ -13,6 +13,9 @@
 - `threshold-expansion.md` holds the threshold expansion of the matching function near the neutral root: its
   predictions, committed first, three checks on values read from `continuation.json`, the measured outer tail and
   a conditional asymptotic argument that one root branch passes through s^2 = 0, with its four hypotheses.
+- `threshold-hypotheses.md` holds the predictions, committed first, and the results of the checks of hypotheses H1, H2
+  and H4 at the neutral root, which `scripts/cataldo_threshold_hypotheses.py` evaluates into
+  `threshold-hypotheses.json`.
 - `qi_compact.json` is the record that `scripts/cataldo_qi_compact.py --out FILE` writes after `validate()`
   passes: the bump window matched to the Lorentzian flat bound, its window average of the free-fall density, the
   first-order Ricci term of Kontou and Olum along the geodesic, the derivative-term and ambiguity estimates, the

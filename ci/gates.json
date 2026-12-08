@@ -5386,6 +5386,18 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_threshold_hypotheses.py --check docs/evidence/cataldo-stability-continuation/threshold-hypotheses.json",
+      "name": "core-cataldo-threshold-hypotheses-replay",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
+      "seconds": 440.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cataldo-stability-continuation/threshold-hypotheses.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_zero_divisor_clock.py --check docs/evidence/a5-zero-divisor-clock/result.json",
       "name": "core-a5-zero-divisor-clock",
       "derivation": "docs/notes/topics/flagship-derivations.md#a5-zero-divisor-clock",

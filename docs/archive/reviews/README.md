@@ -358,3 +358,5 @@ The [claim-link review](research-state-claim-links/README.md) (pull request 1165
 The [Chapman-Levin formal-match link review](chapman-levin-formal-match/README.md) (pull request 1185) records one reviewer nit on the new pointer paragraph and its fix.
 
 The [identifiability outline phase-reference review](identifiability-outline-phase-reference/README.md) (pull request 1186) records two reviewer findings on the new section 4 row and their fixes.
+
+The [threshold hypotheses review](cataldo-threshold-hypotheses/README.md) (pull request 1190) records the findings of two command-line reviewers on the H1, H2 and H4 checks and their resolution.
