@@ -16,3 +16,4 @@ The Advisor read last.
 |---|---|---|
 | The receipt lists the test file's digest without a run of that test | agy | fixed: test_cataldo_stability_continuation.py, audit tests included, passes 9 of 9 at 5634212b0 on the same host, and the result says so |
 | "--check recompute done as a fresh --out" is unclear about the mode | agy (low) | fixed: the result names --out followed by cmp, which compares the same bytes as --check |
+| observed_at named the end of the recompute, before the test run it cites | Advisor | fixed: observed_at is the end of the test run, 2026-12-08T23:58:14Z |
