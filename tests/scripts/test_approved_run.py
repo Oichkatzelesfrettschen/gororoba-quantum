@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import fcntl
+import hashlib
 import os
 import stat
 import subprocess
@@ -161,9 +162,22 @@ def test_a_submitted_record_that_fails_the_check_exits_5(tmp_path: Path) -> None
     _expect(passing.returncode == 0, passing.stdout + passing.stderr)
 
 
+def _lock(tmp_path: Path, account: str = "") -> Path:
+    (tmp_path / "locks").mkdir(exist_ok=True)
+    return tmp_path / "locks" / f"ibm-submit-{hashlib.sha256(account.encode()).hexdigest()[:16]}.lock"
+
+
+def _free(lock: Path) -> bool:
+    with lock.open("a") as probe:
+        try:
+            fcntl.flock(probe, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return False
+    return True
+
+
 def test_a_held_account_lock_sends_nothing_and_exits_6(tmp_path: Path) -> None:
-    (tmp_path / "locks").mkdir()
-    with (tmp_path / "locks" / "ibm-submit-default.lock").open("w") as held:
+    with _lock(tmp_path).open("w") as held:
         fcntl.flock(held, fcntl.LOCK_EX)
         done, calls = _run(tmp_path, "--", "--groups", "g")
         _expect(done.returncode == 6 and not calls, f"{done.returncode} {calls} {done.stdout}")
@@ -173,6 +187,39 @@ def test_a_held_account_lock_sends_nothing_and_exits_6(tmp_path: Path) -> None:
     _expect(released.returncode == 0, released.stdout + released.stderr)
 
 
-def test_an_account_name_outside_the_allow_list_exits_2(tmp_path: Path) -> None:
-    done, calls = _run(tmp_path, "--", "--groups", "g", account="../x")
-    _expect(done.returncode == 2 and not calls, f"{done.returncode} {calls}")
+def test_an_account_value_with_path_characters_locks_inside_the_lock_directory(tmp_path: Path) -> None:
+    account = "../team primary"
+    with _lock(tmp_path, account).open("w") as held:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        done, calls = _run(tmp_path, "--", "--groups", "g", account=account)
+        _expect(done.returncode == 6 and not calls, f"{done.returncode} {calls} {done.stdout}")
+    free, free_calls = _run(tmp_path, "--", "--groups", "g", account=account)
+    _expect(free.returncode == 0 and len(free_calls) == 2, f"{free.returncode} {free_calls} {free.stderr}")
+    _expect([path.name for path in (tmp_path / "locks").iterdir()] == [_lock(tmp_path, account).name], "lock files")
+
+
+def test_the_check_starts_without_the_lock_descriptor(tmp_path: Path) -> None:
+    done, calls = _run(tmp_path, "--check", "! (: >&9) 2>/dev/null", "--", "--groups", "g")
+    _expect(done.returncode == 0 and len(calls) == 2, f"{done.returncode} {calls} {done.stdout}")
+
+
+def test_a_background_child_of_the_check_leaves_the_lock_free(tmp_path: Path) -> None:
+    done, _ = _run(tmp_path, "--check", "sleep 20 >/dev/null 2>&1 &", "--", "--groups", "g")
+    _expect(done.returncode == 0, done.stdout + done.stderr)
+    _expect(_free(_lock(tmp_path)), "the lock is still held after the runner exited")
+
+
+def test_a_failing_flock_sends_nothing_and_exits_1(tmp_path: Path) -> None:
+    broken = tmp_path / "bin"
+    broken.mkdir()
+    (broken / "flock").write_text("#!/bin/sh\nexit 66\n")
+    (broken / "flock").chmod(0o755)
+    (tmp_path / "gororoba_quantum").mkdir(exist_ok=True)
+    env = os.environ | {
+        "PATH": f"{broken}{os.pathsep}{os.environ['PATH']}",
+        "GOROROBA_IBM_LOCK_DIR": str(tmp_path / "locks"),
+    }
+    done = subprocess.run(
+        ["sh", str(SCRIPT), "--", "--groups", "g"], cwd=tmp_path, env=env, capture_output=True, text=True, check=False
+    )
+    _expect(done.returncode == 1 and "flock failed (exit 66)" in done.stdout, f"{done.returncode} {done.stdout}")
