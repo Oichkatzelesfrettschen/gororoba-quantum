@@ -67,8 +67,16 @@ Producer run on the compute workstation: 437.7 s wall, 289 MB peak resident on t
 `ci/runner_image_records.json`; every value equals the host run. `--check` reproduces it byte for byte on the
 CPython 3.14.7 CI interpreter (gate `core-cataldo-threshold-hypotheses-replay`).
 
-Deviation from the prediction text: it names delta = 1e-4 and 2e-4 for check 2, and the producer also evaluates
-delta = 4e-4, so that two Richardson values exist and their difference gives a spread.
+Run provenance: the first run used the producer at 6e22adb24 on the host interpreter; the retained record was
+written at eb388c2ac, which adds the X_i guard and changes no computed value. `git diff 2c10236fe` leaves the
+prediction text above unchanged.
+
+Deviations from the prediction text:
+- Check 2 names delta = 1e-4 and 2e-4. The producer also evaluates delta = 4e-4, so that two Richardson values exist
+  and their difference gives a spread.
+- Check 4 says "the same stencil". The control differentiates in s^2 by central differences about the real root,
+  since the root sits away from the cut, while the threshold partials use forward differences from s^2 = 0. A unit
+  test checks both stencils on a quadratic.
 
 | Check | Prediction | Measured | Verdict |
 |---|---|---|---|
@@ -110,6 +118,24 @@ Further measured values:
   neighborhood in which the implicit-function argument holds is not bounded.
 - Open: the H3 remainder, uniqueness of the unstable even mode on [3.2, 10], odd perturbations with X'(0) != 0
   (they need another gauge), and a variational bound.
+
+## Numeric identity
+
+The record was written in the runner image on the compute workstation, an AMD Ryzen 9 7945HX (Zen 4, AVX-512),
+whose OpenBLAS selects the SkylakeX core and whose numpy dispatches X86_V4. The byte replay holds on that identity.
+On the Haswell path of the build host and the Zen 3 runners, the bytes differ. A run on the workstation with
+`OPENBLAS_CORETYPE=Haswell` and numpy capped below X86_V4, a diagnostic and not a gate environment, moved 140 fields:
+- dD/ds^2, dD/dC and the slopes moved by at most 2e-6 relative;
+- the finite-part norms moved by at most 1e-8;
+- the control mismatch moved from 2.8e-6 to 4.8e-7;
+- every verdict held.
+
+The refinement spreads move by up to a factor of 24 between the two paths, so they measure roundoff in D amplified by
+the 1/h of the stencil, not truncation.
+
+Post hoc consistency: the secant from C* to the real root at 16/5, -0.264475, equals within 4e-6 the mean of the two
+endpoint slopes, -0.264479 (-0.264527 at C* and -0.264431 at 16/5). The trapezoid rule gives that agreement for a
+slope that varies smoothly between the endpoints.
 
 Evidence class: double-precision finite checks of one discretization (fourth-order Runge-Kutta at step 0.02,
 match at l = 10), measured on the compute workstation. They are not proofs and do not bound discretization error

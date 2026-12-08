@@ -172,15 +172,16 @@ of 1/l.
 
 - **Conditional asymptotic argument.** Steps 1 to 5 show that one root branch passes through s^2 = 0 at C*, turning
   from the real growing mode into a growing conjugate pair, under these hypotheses:
-  - H1, dQ/ds^2 (0, C*) != 0. It is not measured directly. The slope -0.26453 belongs to the tracked branch,
-    whose identity is the question. The secant from the bisected neutral root to the real root at 16/5, -0.26448,
-    supports a finite slope without using the tracked pair, but it is not a derivative.
-  - H2, dQ/dC (0, C*) != 0. The sign change of W(0; C) in the direct bisection supports an odd-order zero, not a
-    simple one.
+  - H1, dQ/ds^2 (0, C*) != 0. Measured at (0, C*) in [threshold-hypotheses.md](threshold-hypotheses.md):
+    21495.8 in the normalization of the log-derivative mismatch D. Before that check, the slope -0.26453 belonged
+    to the tracked branch, whose identity is the question, and the secant from the bisected neutral root to the
+    real root at 16/5, -0.26448, supported a finite slope without being a derivative.
+  - H2, dQ/dC (0, C*) != 0. Measured there: 5686.2, a simple zero in C; the sign change of W(0; C) in the direct
+    bisection showed only an odd-order zero.
   - H3, the outer tail form, measured above. Its order-kappa coefficient is derived in closed form below and
     matches the record; the remainder beyond first order is unbounded.
-  - H4, a negative finite-part norm of the threshold mode. It is inferred from the box norms at 105/32 and 33/10
-    and the real-root norm at 16/5; it is not computed at C*.
+  - H4, a negative finite-part norm of the threshold mode. Computed at C* in threshold-hypotheses.md: -4.0829,
+    continuous with the box norms at 105/32 and 33/10 and the real-root norm at 16/5.
 - **Supported, not proved.** That the pair tracked from C = 10 is this branch. The support:
   - the threshold exponent mu;
   - the positive and smoothly converging Wigner ratio;

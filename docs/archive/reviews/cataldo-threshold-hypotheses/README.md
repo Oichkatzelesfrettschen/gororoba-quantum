@@ -27,3 +27,6 @@ The Advisor read last.
 | The y0 = 1e-5 norm rows sit at a nearby real mode (s^2 = +1.13e-6), not the threshold mode | codex (nit) | fixed: they are named throat-start controls, and H4 rests on the y0 = 1e-6 rows |
 | The table rounds the l_out = 4000 slope to -0.264527; the record gives -0.264528. The prediction text names two delta steps, and the producer uses three | agy (nit) | fixed: both slopes are printed, and the deviation is stated under the results |
 | validate() does not check that the threshold mode stays at s^2 = 0; max_abs_imag_d sweeps in control evaluations; the gate omits "workers": "all" | agy (nit) | fixed: all three |
+| threshold-expansion.md still said H1 "is not measured directly" and H4 "is not computed at C*" | Advisor | fixed: the H1, H2 and H4 bullets cite the measured values |
+| The control's central stencil in s^2 is a second deviation from the prediction text; the run commits were unnamed | Advisor | fixed: both deviations and the run provenance are stated, and the prediction text is unchanged since 2c10236fe |
+| Byte replay holds only on the writing CPU's numeric path, and three interpreters on one CPU do not test that | Advisor | measured: on the capped Haswell path 140 fields move, partials by at most 2e-6 relative and norms by 1e-8, with every verdict unchanged; the record states its numeric identity |
