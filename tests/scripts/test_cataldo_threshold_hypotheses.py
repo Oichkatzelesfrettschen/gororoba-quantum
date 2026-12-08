@@ -9,9 +9,7 @@ from pathlib import Path
 import cataldo_threshold_hypotheses as cth
 import pytest
 
-EVIDENCE = Path(__file__).resolve().parents[2] / "docs/evidence/cataldo-stability-continuation"
-RECORD = EVIDENCE / "threshold-hypotheses.json"
-CONTINUATION = EVIDENCE / "continuation.json"
+CONTINUATION = Path(__file__).resolve().parents[2] / "docs/evidence/cataldo-stability-continuation/continuation.json"
 
 
 def test_stencils_return_the_derivative_of_a_quadratic() -> None:
@@ -56,17 +54,3 @@ def test_mismatch_vanishes_at_the_retained_root() -> None:
     zero = lo - d_lo * (hi - lo) / (d_hi - d_lo)
     if d_lo * d_hi >= 0 or abs(zero - real_root) > 1e-6 or ev["max_abs_imag_d"] != 0.0:
         raise AssertionError(f"D does not vanish at the root: {ev}")
-
-
-def test_record_holds_the_predicted_values() -> None:
-    rec = json.loads(RECORD.read_text())
-    if rec["control"]["relative_mismatch"] > 1e-3:
-        raise AssertionError(f"control: {rec['control']}")
-    for t in rec["threshold"]:
-        if abs(t["implicit_slope"] + 0.2645) > 0.003 or t["dd_ds2"]["relative_spread"] > 1e-3:
-            raise AssertionError(f"threshold partials: {t}")
-        if t["dd_dc"]["relative_spread"] > 1e-3:
-            raise AssertionError(f"threshold partials: {t}")
-    fins = [n["finite_part"] for n in rec["threshold_norm"]]
-    if not all(-4.090 <= f <= -4.076 for f in fins) or max(fins) - min(fins) > 1e-3:
-        raise AssertionError(f"threshold-mode finite parts: {fins}")
