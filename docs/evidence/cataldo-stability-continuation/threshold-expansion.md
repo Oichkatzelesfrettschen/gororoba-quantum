@@ -177,7 +177,8 @@ of 1/l.
     supports a finite slope without using the tracked pair, but it is not a derivative.
   - H2, dQ/dC (0, C*) != 0. The sign change of W(0; C) in the direct bisection supports an odd-order zero, not a
     simple one.
-  - H3, the outer tail form, measured above, with the order-kappa factor g(kappa) as a scaling assumption.
+  - H3, the outer tail form, measured above. Its order-kappa coefficient is derived in closed form below and
+    matches the record; the remainder beyond first order is unbounded.
   - H4, a negative finite-part norm of the threshold mode. It is inferred from the box norms at 105/32 and 33/10
     and the real-root norm at 16/5; it is not computed at C*.
 - **Supported, not proved.** That the pair tracked from C = 10 is this branch. The support:
@@ -192,8 +193,8 @@ of 1/l.
   - These need evaluations of W or of the threshold mode (route b), not new tracking:
     - dW/ds^2 and dW/dC at (0, C*), for H1 and H2;
     - the box finite-part norm of the zero-energy mode at C* over two outer radii, for H4.
-  - The closed-form order-kappa coefficient is now computed, in the section on it below. It explains about two
-    thirds of the measured drift.
+  - The closed-form order-kappa coefficient is now computed, in the section on it below. It matches the measured
+    drift (1.210 against 1.19) with no free parameter.
   - A uniform remainder bound for H3 over the tracked rows needs the outer potential at 5 < l < 100, beyond the
     three-term tail fit. That is an outer integration, so it belongs with route b.
 - **Open.** Uniqueness of the unstable even mode on [3.2, 10], odd modes in a gauge regular at the throat, and a
@@ -201,42 +202,48 @@ of 1/l.
 
 ## Order-kappa coefficient in closed form (added after the review round)
 
-The two pieces of g(kappa) were derived and checked numerically with mpmath at 30 digits on the compute workstation.
+Each piece was derived on paper and then checked numerically with mpmath at 30 digits on the compute workstation.
 That was session arithmetic; neither W nor a mode was evaluated.
 
-- **Whittaker part, the 1/l term of alpha.** The equation u'' = (kappa^2 (1 + a1 / l) + nu (nu + 1) / l^2) u, with
-  z = 2 kappa l, is Whittaker's equation with lambda = -a1 kappa / 2 and index mu.
-  - The decaying solution W(lambda, mu, z) splits as Gamma(-2 mu) / Gamma(1/2 - mu - lambda) M(lambda, mu, z) plus
-    Gamma(2 mu) / Gamma(1/2 + mu - lambda) M(lambda, -mu, z). The identity was checked at one point to a relative
-    error of 3e-31.
-  - So g_C(kappa) = Gamma(1/2 + mu - lambda) Gamma(1/2 - mu) / (Gamma(1/2 - mu - lambda) Gamma(1/2 + mu)).
-  - With the reflection formula for the digamma function, its first-order coefficient is exactly
-    alpha_1C = (a1 / 2) pi tan(pi mu). With a1 = 0.6672 (from the tail fit), alpha_1C = 6.776.
-- **The 1/l^3 term of V.** First-order variation of parameters about f0 = sqrt(l) K_mu(kappa l) and
-  r0 = sqrt(l) I_mu(kappa l) gives d ln(B/A) = b3 kappa [(2 sin(pi mu) / pi) F_KK - F_IK].
-  - F_KK and F_IK are the finite parts of the integrals of x^-2 K_mu^2 and x^-2 I_mu K_mu over (0, infinity).
-  - The Mellin formulas behind them were checked by quadrature at convergent exponents, to relative errors of
-    2e-31 and 8e-18. Continued to s = -1 they give F_KK = 0 and F_IK = -1 / (2 nu (nu + 1)).
-  - So alpha_1b = b3 / (2 V_inf). With b3 = 21.63 (from the tail fit), alpha_1b = 1.878.
-- **Projection on the complex side.** R1 / R0 = sqrt(alpha_inf) cot(pi mu) (alpha_1C + alpha_1b)
-  = 0.605 (Whittaker part, equal to (a1 / 2) pi sqrt(alpha_inf), independent of mu) + 0.168 = 0.773.
+**First-order formula.** Vary the parameters about f0 = sqrt(l) K_mu(kappa l) and r0 = sqrt(l) I_mu(kappa l),
+whose Wronskian is -1.
+- The perturbed decaying solution is f0 + f0 int_l r0 dV f0 - r0 int_l f0 dV f0.
+- The first correction rescales f0 as a whole, so it changes A and B in the same proportion and cancels from B / A.
+- Only the second correction survives: d ln(B/A) = (2 sin(pi mu) / pi) J, where J is the finite part of the
+  integral of f0^2 dV.
 
-**Against the record.** The fitted value is 1.19. The local slopes of R between neighboring rows, extrapolated to
-k = 0, give about 1.2. The closed form therefore accounts for about two thirds of the measured order-k drift.
+**The three tail terms.**
+- **1/l term of alpha** (dV = kappa^2 a1 / l): J = a1 kappa F(1), where F(s) is the Mellin transform of K_mu^2.
+  - This gives alpha_1C = (a1 / 2) pi tan(pi mu) = 6.776 at a1 = 0.6672.
+  - Whittaker's connection formula, with lambda = -a1 kappa / 2, gives the same value exactly through the
+    reflection formula of the digamma function. The connection identity itself checks at one point to 3e-31.
+  - This agreement also confirms the sign of the first-order formula.
+- **Constant 1/l^3 term of V.** J is proportional to F(-1) = 0, because 1/Gamma((s + 1)/2) vanishes there.
+  - So this term contributes nothing at order kappa.
+  - A translated tail V_inf / (l - d)^2 confirms it: its decaying solution is the pure tail's, shifted.
+- **Logarithmic term from proper distance.** The background has dl/dr = r / sqrt((r + 1/3)(r - 1))
+  = 1 + 1/(3 r) + ..., so l = r + (1/3) ln r + const. (Checked: r (dl/dr - 1) = 0.333334 at r = 1e6.)
+  - The leading V_inf / r^2 therefore carries (2 V_inf / 3) ln(l) / l^3 in proper distance.
+  - Its J is (2 V_inf / 3) kappa F'(-1), with F'(-1) = pi^2 / (4 V_inf cos(pi mu)) = 2.8035 (checked by
+    numerical differentiation).
+  - This gives alpha_1L = (pi / 3) tan(pi mu) = 6.771.
+  - The F(-1) = 0 above removes the ln(kappa) part, so no kappa ln(kappa) term appears.
 
-**Why it does not settle the drift.** The tail fit has l^2 V = 5.760 + 21.63 / l - 1532 / l^2. The 1/l^2 term of
-that fit (a 1/l^4 term in V) exceeds the 1/l term below l = 71. The expansion in 1/l therefore governs the
-kappa-dependence only for 1/kappa well beyond 71, that is k well below 0.024. Every tracked row has k >= 0.033,
-where 1/kappa runs from 7 to 52.
+**Prediction for the record.** alpha_1 sqrt(alpha_inf) = (pi / 2) sqrt(alpha_inf) (a1 + 2/3) tan(pi mu) = 7.82.
+Projected on the complex side, R1 / R0 = (pi / 2) sqrt(alpha_inf) (a1 + 2/3) = 1.210, with no free parameter.
 
-Two consequences follow:
-- The tracked rows lie outside the regime where the first-order coefficient applies.
-- A Volterra bound built from this tail fit cannot be made uniform over them.
+**Against the record.** Fitted R1 / R0 = 1.19; local slopes of R extrapolated to k = 0 give about 1.2. The closed
+form was derived after 1.19 was known, so it is a zero-parameter consistency check, not a prediction. It removes the
+missed drift criterion of test 2 as a loose end: the drift is the order-k term of the 1/l term of alpha together with
+the log of proper distance.
 
-**Effect on test 3.** The asymptotic coefficient makes the real-side factor at 16/5 equal to
-1 + sqrt(alpha_inf) (alpha_1C + alpha_1b) sqrt(sigma) = 1.71, against the post-hoc 2.10. That point
-(kappa = 0.082) lies outside the regime too. The size of the nonanalytic term there therefore stays unresolved, as
-stated above.
+**The fitted tail.** The l^2 V fit (5.760 + 21.63 / l - 1532 / l^2) absorbs that log into powers of 1/l. Its 21.63
+is therefore not an asymptotic constant, and the large 1/l^2 coefficient is how the fit shows it.
 
-What would close it: the actual outer potential on 5 < l < 100 (read from `at_nodes` without evaluating W), fed
-into an outer-only connection computation. That is an integration of the outer equation, so it belongs with route b.
+**Effect on test 3.** The real-side factor at 16/5 is 1 + 7.82 sqrt(sigma) = 2.12, close to the post-hoc 2.10.
+That point (kappa = 0.082, alpha_1 kappa = 1.1) lies where the expansion in kappa does not converge quickly. The
+size of the nonanalytic term there therefore stays unresolved, as stated above.
+
+**H3 now.** The order-kappa coefficient is derived and matches the record. A uniform remainder bound beyond first
+order is still missing; it needs the outer potential at 5 < l < 100 in an outer-only connection computation, which is
+an integration and so belongs with route b.

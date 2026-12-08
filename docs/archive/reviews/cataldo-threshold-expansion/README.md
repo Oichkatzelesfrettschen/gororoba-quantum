@@ -24,5 +24,10 @@ The Advisor read last.
 | The explanation of the missed criterion fits its coefficient after the miss | codex | fixed: called a consistency fit, not a prediction |
 | At fb3ab8669: the test 3 post-hoc misses combined two variants under one label; Delta k was called relative; the prediction text still called dQ/ds^2 measured; the Whittaker coefficient needs no evaluation of W; H1 has support from the secant to the real root (-0.26448) that does not use the tracked pair; the tail fit and test arithmetic are session computations | Advisor | fixed: each variant is reported alone and combined; the erratum supersedes the two prediction sentences, keeping their bytes; the Whittaker item moved out of route (b); the secant is added to H1; the evidence class and the three-term fit are stated |
 
-After the Codex round on faec7db98, the closed-form order-kappa coefficient was added; its own hosted round reads the
-new head.
+After the Codex round on faec7db98, the closed-form order-kappa coefficient was added, and its hosted round read
+0710e7a2f.
+
+| Finding | Reviewer | Disposition |
+|---|---|---|
+| In the first-order variation, the F_IK term rescales the whole decaying solution and cancels from B / A; only F_KK = 0 survives, so the constant 1/l^3 term contributes nothing at order kappa (a translated tail confirms it) | Codex (hosted) | fixed: alpha_1b removed |
+| Proper distance l = r + (1/3) ln r + const puts (2 V_inf / 3) ln(l) / l^3 in the tail, so a power-only expansion misses a term at the order computed | Codex (hosted) | fixed: the log term gives alpha_1L = (pi / 3) tan(pi mu) through F'(-1); with the Whittaker part, R1 / R0 = 1.210 against the fitted 1.19, with no free parameter |
