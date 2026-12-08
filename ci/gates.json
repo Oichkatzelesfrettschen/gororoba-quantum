@@ -5390,6 +5390,7 @@
       "name": "core-cataldo-threshold-hypotheses-replay",
       "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
       "seconds": 440.0,
+      "workers": "all",
       "replays": [
         "docs/evidence/cataldo-stability-continuation/threshold-hypotheses.json"
       ]

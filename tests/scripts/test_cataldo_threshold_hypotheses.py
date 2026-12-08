@@ -14,6 +14,20 @@ RECORD = EVIDENCE / "threshold-hypotheses.json"
 CONTINUATION = EVIDENCE / "continuation.json"
 
 
+def test_stencils_return_the_derivative_of_a_quadratic() -> None:
+    # Forward Richardson on 0, h, 2h cancels the O(h) term and central Richardson the O(delta^2) term, so both are
+    # exact on a quadratic; a pairing or coefficient error in either changes the value.
+    def d(s: float) -> float:
+        return 0.3 - 2.0 * s + 5.0 * s * s
+
+    h = 1e-2
+    fwd = cth._forward_richardson({0.0: d(0.0), h: d(h), 2 * h: d(2 * h)}, h)
+    cent = [cth._central(d(k * h), d(-k * h), k * h) for k in (1, 2, 4)]
+    rich = cth._richardson_pairs(cent)
+    if abs(fwd + 2.0) > 1e-12 or any(abs(r + 2.0) > 1e-12 for r in rich):
+        raise AssertionError(f"stencils miss the derivative -2: forward {fwd}, central {rich}")
+
+
 @pytest.mark.audit
 def test_implicit_slope_matches_solved_roots_at_a_regular_point() -> None:
     # At the real growing root of C = 16/5 on a short outer radius, -(dD/dC) / (dD/ds^2) must equal the slope of the

@@ -50,6 +50,8 @@ CONTROL_C, CONTROL_SEED, CONTROL_L_OUT = csc.REAL_LINK_C, csc.REAL_LINK_SEED, 20
 RETAINED_SLOPE = -0.264539701132168
 # The control voids the threshold checks when the two slopes at the regular point disagree by more than this.
 CONTROL_VOID = 1e-2
+# Smallest admitted |X_i| / (|X_i| + |X_i'|) at the match, below which the division in D is ill-conditioned.
+XI_MIN = 1e-3
 
 
 def neutral_roots() -> list[tuple[float, Fraction]]:
@@ -77,6 +79,9 @@ def mismatch(item: tuple[str, float, float, tuple[float, ...], complex | None]) 
     xo, vo = prob._run(s2, 0, prob.i_match, x0, v0)
     xi, vi = prob._run(s2, len(prob.nodes) - 1, prob.i_match, xe, ve)
     d = xo * vi / xi - vo
+    # D = W / X_i shares the zeros of W only where X_i != 0 at the match; the record keeps the smallest |X_i| relative
+    # to |X_i| + |X_i'| over the points, and validate() bounds it away from zero.
+    xi_rel = np.abs(xi) / (np.abs(xi) + np.abs(vi))
     return {
         "c": c_s,
         "l_out": l_out,
@@ -84,6 +89,7 @@ def mismatch(item: tuple[str, float, float, tuple[float, ...], complex | None]) 
         "s2": [float(p) for p in pts],
         "d": [float(v.real) for v in d],
         "max_abs_imag_d": float(np.max(np.abs(d.imag))),
+        "min_xi_relative": float(np.min(xi_rel)),
         "root": root,
     }
 
@@ -109,6 +115,10 @@ def _estimate(values: list[float]) -> dict[str, Any]:
     return {"values": values, "value": best, "spread": spread, "relative_spread": abs(spread / best)}
 
 
+def _threshold_keys(l_out: float, c_star: Fraction) -> list[tuple[str, float]]:
+    return [(str(c_star), l_out)] + [(str(c_star + s * d), l_out) for d in DELTA_C for s in (1, -1)]
+
+
 def threshold_partials(l_out: float, c_star: Fraction, ev: dict[tuple[str, float], dict[str, Any]]) -> dict[str, Any]:
     at = ev[(str(c_star), l_out)]
     d_s = dict(zip(at["s2"], at["d"], strict=True))
@@ -132,7 +142,8 @@ def threshold_partials(l_out: float, c_star: Fraction, ev: dict[tuple[str, float
         "implicit_slope": slope,
         "implicit_slope_error": slope_err,
         "minus_retained_slope": slope - RETAINED_SLOPE,
-        "max_abs_imag_d": max(ev[k]["max_abs_imag_d"] for k in ev if k[1] == l_out),
+        "max_abs_imag_d": max(ev[k]["max_abs_imag_d"] for k in _threshold_keys(l_out, c_star)),
+        "min_xi_relative": min(ev[k]["min_xi_relative"] for k in _threshold_keys(l_out, c_star)),
     }
 
 
@@ -218,8 +229,12 @@ def validate(res: dict[str, Any]) -> None:
     for t in res["threshold"]:
         require(t["max_abs_imag_d"] < 1e-9 * abs(t["dd_ds2"]["value"]), f"D is not real on the real stencil: {t}")
         require(t["d_at_root_over_d_s2_times_h"] < 1e-2, f"D(0, C*) is not small against the stencil: {t}")
+        require(t["min_xi_relative"] > XI_MIN, f"X_i nearly vanishes at the match: {t}")
+    for e in res["evaluations"]:
+        require(e["min_xi_relative"] > XI_MIN, f"X_i nearly vanishes at the match: {e['c']}, {e['l_out']}")
     for n in res["threshold_norm"]:
         require(abs(n["A"] - 16.0 / 9.0) < 1e-6, f"throat coefficient moved: {n}")
+        require(n["s2_landed"][1] == 0.0 and abs(n["s2_landed"][0]) < 1e-5, f"threshold mode left s^2 = 0: {n}")
 
 
 def main() -> int:
