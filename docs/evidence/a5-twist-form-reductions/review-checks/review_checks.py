@@ -94,16 +94,16 @@ def eye(m, t=1):
 
 
 def mm(a, b):
-    bt = list(zip(*b))
-    return [[sum((x * y for x, y in zip(row, col)), Fr(0)) for col in bt] for row in a]
+    bt = list(zip(*b, strict=True))
+    return [[sum((x * y for x, y in zip(row, col, strict=True)), Fr(0)) for col in bt] for row in a]
 
 
 def tr(a):
-    return [list(r) for r in zip(*a)]
+    return [list(r) for r in zip(*a, strict=True)]
 
 
 def add(a, b, c=1):
-    return [[x + c * y for x, y in zip(ra, rb)] for ra, rb in zip(a, b)]
+    return [[x + c * y for x, y in zip(ra, rb, strict=True)] for ra, rb in zip(a, b, strict=True)]
 
 
 def scal(a, c):
@@ -175,7 +175,7 @@ def nullity_iter_modp(basis_vecs, maps):
 
 def nullity_exact(basis_vecs, maps):
     cols = [[x for f in maps for x in f(b)] for b in basis_vecs]
-    rows = [list(r) for r in zip(*cols)]
+    rows = [list(r) for r in zip(*cols, strict=True)]
     return len(basis_vecs) - rank_q(rows)
 
 
@@ -243,6 +243,18 @@ def recip_b(n, mu, sv, tv):
     return [[mu * b[r] * b[c] + (1 / mu) * ((r == c) - b[r] * b[c]) for c in range(m)] for r in range(m)], b
 
 
+def phi(n, a, b, c):  # <e_a, A_b e_c>
+    return s(n, b, c) if (b != c and (b ^ c) == a) else 0
+
+
+def dot(a, b):
+    return sum((s_ * t_ for s_, t_ in zip(a, b, strict=True)), Fr(0))
+
+
+def mv(M_, a):
+    return [dot(r, a) for r in M_]
+
+
 if __name__ == "__main__":
     t0 = time.time()
 
@@ -278,11 +290,7 @@ if __name__ == "__main__":
         need(ok, f"K1 Ai^2 k={k}")
     for k in range(2, 7):
         n = 1 << k
-
-        def phi(a, b, c):  # <e_a, A_b e_c>
-            return s(n, b, c) if (b != c and (b ^ c) == a) else 0
-
-        ok = all(phi(a, b, c) == -phi(b, a, c) == -phi(a, c, b)
+        ok = all(phi(n, a, b, c) == -phi(n, b, a, c) == -phi(n, a, c, b)
                  for a in range(1, n) for b in range(1, n) for c in range(1, n))
         sec[f"k{k}_phi_antisymmetric"] = ok
         need(ok, f"K1 phi k={k}")
@@ -324,7 +332,7 @@ if __name__ == "__main__":
         qt = tr(q)
         col = lambda v: [[x] for x in v]  # noqa: E731
         row = lambda v: [list(v)]  # noqa: E731
-        b00 = sum((uu * (a + b) for uu, a, b in zip(u, qv, p)), Fr(0))
+        b00 = sum((uu * (a + b) for uu, a, b in zip(u, qv, p, strict=True)), Fr(0))
         b01 = add(add(mm(row(u), N), row(u), -mval), mm(mm(row(p), q), Au))
         b10 = add(add(scal(col(u), -mval), mm(mm(Au, qt), col(qv)), -1), mm(N, col(u)))
         b11 = add(add(add(scal(mm(col(u), row(p)), -1), mm(mm(Au, qt), N), -1), mm(col(qv), row(u)), -1), mm(mm(N, q), Au))
@@ -349,24 +357,22 @@ if __name__ == "__main__":
         R = mm(qt, Aw)
         x = [rf() for _ in range(m)]
         v = [rf() for _ in range(m)]
-        dot = lambda a, b: sum((s_ * t_ for s_, t_ in zip(a, b)), Fr(0))  # noqa: E731
-        mv = lambda M_, a: [dot(r, a) for r in M_]  # noqa: E731
 
-        def tf_(x_, v_):
+        def tf_(x_, v_, n=n, R=R, p=p, m=m):
             a1 = mv(Avec(n, x_), mv(R, v_))
             return [a1[i] - dot(x_, v_) * p[i] + dot(p, x_) * v_[i] for i in range(m)]
 
-        def e(x_, v_):
+        def e(x_, v_, n=n, R=R, p=p, m=m):
             a1 = mv(Avec(n, x_), mv(R, v_))
             a2 = mv(Avec(n, v_), mv(R, x_))
             return [a1[i] - a2[i] - dot(p, v_) * x_[i] + dot(p, x_) * v_[i] for i in range(m)]
 
         g = lambda x_: tf_(x_, x_)  # noqa: E731
         Eu_xv = dot(x, mv(E, v))
-        xv = [a + b for a, b in zip(x, v)]
+        xv = [a + b for a, b in zip(x, v, strict=True)]
         ok3 = (Eu_xv == dot(u, e(x, v)) and dot(g(x), v) == dot(e(x, v), x)
-               and e(x, v) == [a - b for a, b in zip(tf_(x, v), tf_(v, x))]
-               and [2 * a for a in tf_(x, v)] == [a + b - c - d for a, b, c, d in zip(e(x, v), g(xv), g(x), g(v))]
+               and e(x, v) == [a - b for a, b in zip(tf_(x, v), tf_(v, x), strict=True)]
+               and [2 * a for a in tf_(x, v)] == [a + b - c - d for a, b, c, d in zip(e(x, v), g(xv), g(x), g(v), strict=True)]
                )
         nonzero = any(any(r) for r in E) and any(e(x, v)) and any(g(x)) and any(tf_(x, v))
         sec[f"k{k}"] = {"general_blocks": ok, "derived_split": ok2, "e_g_t": ok3, "terms_nonzero": nonzero}
@@ -402,9 +408,9 @@ if __name__ == "__main__":
         for m_ in range(1, n):
             i, j = witness(n, m_)
             conds = (j not in (i, m_, m_ ^ i) and (i ^ j) != m_ and (m_ ^ j) != i and i != m_ and i != 0)
-            lhs = s(n, i, j) * s(n, m_, i ^ j)          # e_m (e_i e_j)
-            rhs = s(n, m_, j) * s(n, i, m_ ^ j)        # e_i (e_m e_j)
-            ok &= conds and lhs == -rhs and (m_ ^ i ^ j) != 0
+            left = s(n, i, j) * s(n, m_, i ^ j)  # e_m (e_i e_j)
+            right = s(n, m_, j) * s(n, i, m_ ^ j)  # e_i (e_m e_j)
+            ok &= conds and left == -right and (m_ ^ i ^ j) != 0
         sec[f"k{k}_doubling_witness_every_m"] = ok
         need(ok, f"K3 witness k={k}")
     for k in range(3, 6):
@@ -438,7 +444,7 @@ def dim_S(n, q):
                         Z[r][c] += 1
             colv.extend(flat(Z))
         cols.append(colv)
-    return m - rank_q([list(r) for r in zip(*cols)])
+    return m - rank_q([list(r) for r in zip(*cols, strict=True)])
 
 
 
@@ -491,12 +497,12 @@ def nullity(blocks_list, param_cols, n2, mode):
     if mode == "q":
         rows = []
         for ops in blocks_list:
-            for off_rows, ent in ops:
+            for _off_rows, ent in ops:
                 # ent maps (row, col over plen) -> value; apply to every parameter column
                 byrow = {}
                 for (r, c), v in ent.items():
                     byrow.setdefault(r, []).append((c, v))
-                for r, items in byrow.items():
+                for items in byrow.values():
                     rowv = [sum((v * pc.get(c, 0) for c, v in items), Fr(0)) for pc in param_cols]
                     if any(rowv):
                         rows.append(rowv)
@@ -508,7 +514,7 @@ def nullity(blocks_list, param_cols, n2, mode):
     K = nmod_mat(plen, d, flatp, PRIME)
     for ops in blocks_list:
         mats = []
-        for off_rows, ent in ops:
+        for _off_rows, ent in ops:
             flatv = [0] * (n2 * plen)
             for (r, c), v in ent.items():
                 flatv[r * plen + c] = (flatv[r * plen + c] + modp(v)) % PRIME
@@ -558,7 +564,7 @@ if __name__ == "__main__":
     SETS[4] = SETS[3]
     SETS[5] = SETS[3] + ["q1", "q2", "q3", "q4", "qind"]
     cases4 = [(k, name) for k in (2, 3, 4, 5) for name in SETS[k]]
-    found4 = dict(zip(cases4, ordered_map(k4_case, cases4, min_items=1)))
+    found4 = dict(zip(cases4, ordered_map(k4_case, cases4, min_items=1), strict=True))
     for k in (2, 3, 4, 5):
         n = 1 << k
         res = {}
@@ -619,7 +625,7 @@ def h_ops(n, Qc, transpose=False):
         # Re = ar Mr - ai Mi + Mr Lr - Mi Li ; Im = ar Mi + ai Mr + Mr Li + Mi Lr
         ent = {}
 
-        def put(rowoff, coloff, terms):
+        def put(rowoff, coloff, terms, ent=ent):
             for (r, c), v in op_entries(n, terms).items():
                 key = (r + rowoff, c + coloff)
                 ent[key] = ent.get(key, Fr(0)) + v
@@ -642,7 +648,7 @@ def dim_H(n, Qc, mode, transpose=False):
             byrow = {}
             for (r, c), v in ent.items():
                 byrow.setdefault(r, []).append((c, v))
-            for r, items in byrow.items():
+            for items in byrow.values():
                 rowv = [sum((v * pc.get(c, 0) for c, v in items), Fr(0)) for pc in params]
                 if any(rowv):
                     rows.append(rowv)
@@ -718,7 +724,7 @@ if __name__ == "__main__":
     HEXP2 = {"real:scalar:2": 1, "real:scalar:1": 4, "iI": 0, "(1+i)I": 0, "-iA:e1": 1, "-iA:122": 1,
              "real:recip:2": 1, "real:three_value": 0, "fam:a": 1, "fam:b": 1, "fam:c": 1, "rand_c": 0, "rand_r": 0}
     cases5 = [(k, name, False) for k in (2, 3, 4, 5) for name in HSETS[k]] + [(k, "iI", True) for k in (2, 3, 4, 5)]
-    found5 = dict(zip(cases5, ordered_map(k5_case, cases5, min_items=1)))
+    found5 = dict(zip(cases5, ordered_map(k5_case, cases5, min_items=1), strict=True))
     for k in (2, 3, 4, 5):
         n = 1 << k
         res = {}
@@ -737,10 +743,10 @@ if __name__ == "__main__":
     Qc = ctwist("fam:a", n)
     r = [Fr(1), Fr(0), Fr(0)]
     qs = cadj(Qc)
-    sv = ([sum((qs[0][a][c] * r[c] for c in range(3)), Fr(0)) for a in range(3)],
+    sreal = ([sum((qs[0][a][c] * r[c] for c in range(3)), Fr(0)) for a in range(3)],
           [sum((qs[1][a][c] * r[c] for c in range(3)), Fr(0)) for a in range(3)])
-    need(not any(sv[1]), "H6 s real")
-    As_ = Avec(n, sv[0])
+    need(not any(sreal[1]), "H6 s real")
+    As_ = Avec(n, sreal[0])
     Mre, Mim = eye(4), zeros(4, 4)
     for a in range(3):
         Mim[0][a + 1] = -r[a]
@@ -878,18 +884,18 @@ if __name__ == "__main__":
         need(jlo == j4, f"C1 {name}")
         if name.startswith("scalar"):
             need(jlo == 0 and jhi == 0 and jp0 == 0 and jp1 == 0, f"C2 {name}")
-    g = lambda nm, key: Fr(sec[nm][key]["J"]) if key != "J_level5" else Fr(sec[nm]["J_level5"])  # noqa: E731
-    need(g("two_value_half", "J_level5") == Fr(6272, 625), "definite half J")
-    need(g("two_value_half", "lo") == 0 and g("two_value_half", "hi") == 0, "C3 definite half")
-    need(g("indefinite_half", "J_level5") == 0 and g("indefinite_half", "lo") == 0 and g("indefinite_half", "hi") == 0, "C3 indef")
-    need(g("tri_lo_id_hi", "hi") == 0 and g("id_lo_tri_hi", "lo") == 0, "C3 blocks")
-    need(g("tridiagonal", "lo") > 0 and g("tridiagonal", "hi") > 0, "C4")
+    jv = lambda nm, key: Fr(sec[nm][key]["J"]) if key != "J_level5" else Fr(sec[nm]["J_level5"])  # noqa: E731
+    need(jv("two_value_half", "J_level5") == Fr(6272, 625), "definite half J")
+    need(jv("two_value_half", "lo") == 0 and jv("two_value_half", "hi") == 0, "C3 definite half")
+    need(jv("indefinite_half", "J_level5") == 0 and jv("indefinite_half", "lo") == 0 and jv("indefinite_half", "hi") == 0, "C3 indef")
+    need(jv("tri_lo_id_hi", "hi") == 0 and jv("id_lo_tri_hi", "lo") == 0, "C3 blocks")
+    need(jv("tridiagonal", "lo") > 0 and jv("tridiagonal", "hi") > 0, "C4")
     need(sec["C5_random_offblocks"]["lo"] == sec["tridiagonal"]["lo"], "C5")
-    need(g("C6_hi_indefinite", "hi") == 0, "C6")
-    need(g("Qx_cross_2_10", "J_level5") > 0, "X1")
-    need(g("Qx_cross_2_10", "P0") == 0 and g("Qx_cross_2_10", "P1") == 0, "X2")
-    need(g("Qx_cross_2_10", "lo") > 0 and g("Qx_cross_2_10", "hi") == 0, "X3")
-    need(g("Qy_within_2_3", "P0") > 0 and g("Qy_within_2_3", "P1") == 0, "X4")
+    need(jv("C6_hi_indefinite", "hi") == 0, "C6")
+    need(jv("Qx_cross_2_10", "J_level5") > 0, "X1")
+    need(jv("Qx_cross_2_10", "P0") == 0 and jv("Qx_cross_2_10", "P1") == 0, "X2")
+    need(jv("Qx_cross_2_10", "lo") > 0 and jv("Qx_cross_2_10", "hi") == 0, "X3")
+    need(jv("Qy_within_2_3", "P0") > 0 and jv("Qy_within_2_3", "P1") == 0, "X4")
     # X5: Q = 2 I on P0, both normalizations at e_1
     Lu = L(32, 1, twist("scalar:2", 32))
     C = [[Lu[r][c] for c in P0] for r in P0]
@@ -909,8 +915,8 @@ if __name__ == "__main__":
     sec = section("K7_symbolic")
     mu, sv_, tv_ = sp.symbols("mu s t")
     den = sv_**2 + tv_**2 + 1
-    b = sp.Matrix([2 * sv_, 2 * tv_, sv_**2 + tv_**2 - 1]) / den
-    Qs = mu * b * b.T + (1 / mu) * (sp.eye(3) - b * b.T)
+    bsym = sp.Matrix([2 * sv_, 2 * tv_, sv_**2 + tv_**2 - 1]) / den
+    Qs = mu * bsym * bsym.T + (1 / mu) * (sp.eye(3) - bsym * bsym.T)
 
 
 def symA(i):
@@ -922,18 +928,18 @@ def symA(i):
 
 
 if __name__ == "__main__":
-    Ab = sum((b[i] * symA(i + 1) for i in range(3)), sp.zeros(3, 3))
+    Ab = sum((bsym[i] * symA(i + 1) for i in range(3)), sp.zeros(3, 3))
     Ms = sp.zeros(4, 4)
     for a in range(3):
-        Ms[0, a + 1] = b[a]
-        Ms[a + 1, 0] = -b[a]
+        Ms[0, a + 1] = bsym[a]
+        Ms[a + 1, 0] = -bsym[a]
         for c in range(3):
             Ms[a + 1, c + 1] = mu * Ab[a, c]
     ok = True
-    for u in (1, 2, 3):
+    for us in (1, 2, 3):
         Lu = sp.zeros(4, 4)
-        Lu[0, u], Lu[u, 0] = -1, 1
-        Lu[1:, 1:] = Qs * symA(u)
+        Lu[0, us], Lu[us, 0] = -1, 1
+        Lu[1:, 1:] = Qs * symA(us)
         ok &= all(sp.simplify(x) == 0 for x in (Lu.T * Ms + Ms * Lu))
     sec["T2_sufficiency"] = ok
     need(ok, "T2")
