@@ -23,3 +23,6 @@ The Advisor read last.
 | dmu/dC is -0.0046, not -0.0023; Delta k over the last three rows is 0.0331, not 0.045; R at 7/2 rounds to 0.01438; the crossing difference is 1.4e-7 unrounded; the Re(s) ratio is 1.994 and 1.999 for the two rejected 82/25 points | codex, agy | fixed: an erratum follows the results table and the prediction text keeps its committed bytes; the other values are corrected |
 | The explanation of the missed criterion fits its coefficient after the miss | codex | fixed: called a consistency fit, not a prediction |
 | At fb3ab8669: the test 3 post-hoc misses combined two variants under one label; Delta k was called relative; the prediction text still called dQ/ds^2 measured; the Whittaker coefficient needs no evaluation of W; H1 has support from the secant to the real root (-0.26448) that does not use the tracked pair; the tail fit and test arithmetic are session computations | Advisor | fixed: each variant is reported alone and combined; the erratum supersedes the two prediction sentences, keeping their bytes; the Whittaker item moved out of route (b); the secant is added to H1; the evidence class and the three-term fit are stated |
+
+After the Codex round on faec7db98, the closed-form order-kappa coefficient was added; its own hosted round reads the
+new head.

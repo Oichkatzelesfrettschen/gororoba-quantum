@@ -192,9 +192,51 @@ of 1/l.
   - These need evaluations of W or of the threshold mode (route b), not new tracking:
     - dW/ds^2 and dW/dC at (0, C*), for H1 and H2;
     - the box finite-part norm of the zero-energy mode at C* over two outer radii, for H4.
-  - These need no evaluation of W:
-    - alpha_1 from the closed-form Whittaker connection coefficient of the a1-only problem, against the 7.7 the fit
-      needs, read as a consistency check (2 mu near 5 also brings a large analytic kappa^6 term);
-    - a Volterra bound on the b3 term, for H3.
+  - The closed-form order-kappa coefficient is now computed, in the section on it below. It explains about two
+    thirds of the measured drift.
+  - A uniform remainder bound for H3 over the tracked rows needs the outer potential at 5 < l < 100, beyond the
+    three-term tail fit. That is an outer integration, so it belongs with route b.
 - **Open.** Uniqueness of the unstable even mode on [3.2, 10], odd modes in a gauge regular at the throat, and a
   variational bound.
+
+## Order-kappa coefficient in closed form (added after the review round)
+
+The two pieces of g(kappa) were derived and checked numerically with mpmath at 30 digits on the compute workstation.
+That was session arithmetic; neither W nor a mode was evaluated.
+
+- **Whittaker part, the 1/l term of alpha.** The equation u'' = (kappa^2 (1 + a1 / l) + nu (nu + 1) / l^2) u, with
+  z = 2 kappa l, is Whittaker's equation with lambda = -a1 kappa / 2 and index mu.
+  - The decaying solution W(lambda, mu, z) splits as Gamma(-2 mu) / Gamma(1/2 - mu - lambda) M(lambda, mu, z) plus
+    Gamma(2 mu) / Gamma(1/2 + mu - lambda) M(lambda, -mu, z). The identity was checked at one point to a relative
+    error of 3e-31.
+  - So g_C(kappa) = Gamma(1/2 + mu - lambda) Gamma(1/2 - mu) / (Gamma(1/2 - mu - lambda) Gamma(1/2 + mu)).
+  - With the reflection formula for the digamma function, its first-order coefficient is exactly
+    alpha_1C = (a1 / 2) pi tan(pi mu). With a1 = 0.6672 (from the tail fit), alpha_1C = 6.776.
+- **The 1/l^3 term of V.** First-order variation of parameters about f0 = sqrt(l) K_mu(kappa l) and
+  r0 = sqrt(l) I_mu(kappa l) gives d ln(B/A) = b3 kappa [(2 sin(pi mu) / pi) F_KK - F_IK].
+  - F_KK and F_IK are the finite parts of the integrals of x^-2 K_mu^2 and x^-2 I_mu K_mu over (0, infinity).
+  - The Mellin formulas behind them were checked by quadrature at convergent exponents, to relative errors of
+    2e-31 and 8e-18. Continued to s = -1 they give F_KK = 0 and F_IK = -1 / (2 nu (nu + 1)).
+  - So alpha_1b = b3 / (2 V_inf). With b3 = 21.63 (from the tail fit), alpha_1b = 1.878.
+- **Projection on the complex side.** R1 / R0 = sqrt(alpha_inf) cot(pi mu) (alpha_1C + alpha_1b)
+  = 0.605 (Whittaker part, equal to (a1 / 2) pi sqrt(alpha_inf), independent of mu) + 0.168 = 0.773.
+
+**Against the record.** The fitted value is 1.19. The local slopes of R between neighboring rows, extrapolated to
+k = 0, give about 1.2. The closed form therefore accounts for about two thirds of the measured order-k drift.
+
+**Why it does not settle the drift.** The tail fit has l^2 V = 5.760 + 21.63 / l - 1532 / l^2. The 1/l^2 term of
+that fit (a 1/l^4 term in V) exceeds the 1/l term below l = 71. The expansion in 1/l therefore governs the
+kappa-dependence only for 1/kappa well beyond 71, that is k well below 0.024. Every tracked row has k >= 0.033,
+where 1/kappa runs from 7 to 52.
+
+Two consequences follow:
+- The tracked rows lie outside the regime where the first-order coefficient applies.
+- A Volterra bound built from this tail fit cannot be made uniform over them.
+
+**Effect on test 3.** The asymptotic coefficient makes the real-side factor at 16/5 equal to
+1 + sqrt(alpha_inf) (alpha_1C + alpha_1b) sqrt(sigma) = 1.71, against the post-hoc 2.10. That point
+(kappa = 0.082) lies outside the regime too. The size of the nonanalytic term there therefore stays unresolved, as
+stated above.
+
+What would close it: the actual outer potential on 5 < l < 100 (read from `at_nodes` without evaluating W), fed
+into an outer-only connection computation. That is an integration of the outer equation, so it belongs with route b.
