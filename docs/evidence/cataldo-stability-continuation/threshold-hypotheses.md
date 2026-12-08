@@ -62,7 +62,8 @@ threads capped at one: under ten minutes, below 3 GB. Deterministic: zero random
 ## Results (computed after commit 2c10236fe, at the producer's committed head)
 
 Producer run on the compute workstation: 437.7 s wall, 289 MB peak resident. The record is
-[threshold-hypotheses.json](threshold-hypotheses.json).
+[threshold-hypotheses.json](threshold-hypotheses.json); `--check` reproduces it byte for byte on the CPython 3.14.7 CI
+interpreter (gate `core-cataldo-threshold-hypotheses-replay`).
 
 | Check | Prediction | Measured | Verdict |
 |---|---|---|---|
