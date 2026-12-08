@@ -20,5 +20,8 @@ Checks on the fixed script, Linux, `pytest --noconftest tests/scripts/test_appro
 origin/main the same file fails three tests (held lock, digest name, failing flock), on a508e74d2 four (those three and
 the closed descriptor), and on the fixed script with each `9>&-` removed two (closed descriptor, background child).
 
-Not requested: the hosted Codex review, which follows the owner's decision on this draft. Not run: a live dry run;
-`--check false` gives a real plan under the lock that sends nothing, and it runs on the owner's word.
+Live dry run, 2026-12-08T23:43Z, head 6590f0080, on the owner's word, with the flags of the retained
+pathion_kernel_map_orientation_merged case and `--check false` (prediction written first): runner A planned against
+ibm_kingston (calibration of that day, 11 replicas), wrote its audit record and exited 1 at the check with no submit
+call; runner B, started 20 s later with the same account value, exited 6 with an empty log directory; a `flock -n`
+probe took the lock after A ended. Evidence class: measured, one host, one run. No job was sent and no quota spent.
