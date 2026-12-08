@@ -338,14 +338,39 @@ def capture(sources: dict[str, Path], output: Path, tracked_root: Path | None = 
     check(output)
 
 
-def _verify_row(arguments: tuple[Path, dict[str, Any]]) -> str | None:
-    output, row = arguments
+def _retired_reading_copy(row: dict[str, Any]) -> bytes:
+    """Bytes of a reading copy that left the checkout for the documents repositories.
+
+    The row's repository_commit:repository_path must name its recorded git_blob_oid, so the bytes stay bound to the
+    path the inventory cites; a clone without that history (a shallow one) fails here.
+    """
+    oid, commit, path = row["git_blob_oid"], row["repository_commit"], row["repository_path"]
+    if not all(isinstance(value, str) and re.fullmatch(r"[0-9a-f]{40}", value) for value in (oid, commit)):
+        raise ValueError("git blob or commit identity is malformed")
+    git = ["git", "-C", str(ROOT)]
+    recorded = subprocess.run(
+        [*git, "rev-parse", "--verify", "--quiet", f"{commit}:{path}"], capture_output=True, text=True, check=False
+    )
+    if recorded.returncode != 0:
+        raise ValueError(f"retired reading copy {path} at {commit[:12]} is absent from the git object store")
+    if recorded.stdout.strip() != oid:
+        raise ValueError(f"retired reading copy {path} at {commit[:12]} is not the recorded blob")
+    return subprocess.run([*git, "cat-file", "blob", oid], capture_output=True, check=True).stdout
+
+
+def _verify_row(arguments: tuple[Path, dict[str, Any], str | None]) -> str | None:
+    output, row, disposition = arguments
     _validate_source_identity(row["source"])
     if row["classification"] == "already-retained":
         repository_path = PurePosixPath(row["repository_path"])
         if repository_path.is_absolute() or ".." in repository_path.parts:
             raise ValueError("repository evidence path escapes checkout")
-        blob = (ROOT / repository_path).read_bytes()
+        checkout_path = ROOT / repository_path
+        if checkout_path.exists() or disposition != "external-reading-copy":
+            blob = checkout_path.read_bytes()
+        else:
+            # A reading copy leaves the tree for the documents repositories; its recorded blob still binds the bytes.
+            blob = _retired_reading_copy(row)
         if digest(blob) != row["source_sha256"] or len(blob) != row["source_bytes"]:
             raise ValueError("repository evidence digest differs")
     if row["classification"] == "gate-ledger-summary":
@@ -400,7 +425,9 @@ def check(output: Path) -> None:
         if row["source"] in names:
             raise ValueError("duplicate source identity")
         names.add(row["source"])
-    verified = ordered_map(_verify_row, [(output, row) for row in record["artifacts"]], min_items=1)
+    verified = ordered_map(
+        _verify_row, [(output, row, corrections.get(row["source"])) for row in record["artifacts"]], min_items=1
+    )
     expected = {path for path in verified if path is not None}
     actual = {path.relative_to(output).as_posix() for path in (output / "captures").rglob("*") if path.is_file()}
     if actual != expected:

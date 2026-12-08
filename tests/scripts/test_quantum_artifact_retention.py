@@ -7,8 +7,10 @@ import subprocess
 import sys
 import tarfile
 from pathlib import Path
+from typing import Any
 
 import pytest
+import quantum_artifact_retention
 from quantum_artifact_retention import PRIVATE_KEYS, ROOT, capture, check, check_tree, digest, sanitize
 
 # Built from its segments so that no tracked file spells a home path.
@@ -194,6 +196,80 @@ def test_historical_disposition_correction_is_exact_and_keeps_bound_inventory(tm
         raise AssertionError("correction rewrote a checksum-bound inventory")
     correction.write_text(json.dumps({"submit.lock": "external-reading-copy"}))
     with pytest.raises(ValueError, match="corrections"):
+        check(output)
+
+
+def _rewrite_inventory(output: Path, record: dict) -> None:
+    data = json.dumps(record).encode()
+    (output / "inventory.json").write_bytes(data)
+    (output / "inventory.sha256").write_text(digest(data))
+
+
+def _git(repo: Path, *arguments: str) -> str:
+    command = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+    command += ["-c", "commit.gpgsign=false", *arguments]
+    return subprocess.run(command, check=True, capture_output=True, text=True).stdout.strip()
+
+
+def test_a_retired_reading_copy_verifies_against_its_recorded_git_blob(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = tmp_path / "repo"
+    (repo / "docs" / "pdf").mkdir(parents=True)
+    _git(repo, "init", "-q")
+    blob = b"reading copy bytes"
+    (repo / "docs" / "pdf" / "paper.pdf").write_bytes(blob)
+    (repo / "other.txt").write_bytes(b"other bytes")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-q", "-m", "retain")
+    commit = _git(repo, "rev-parse", "HEAD")
+    oid = _git(repo, "rev-parse", "HEAD:docs/pdf/paper.pdf")
+    other = _git(repo, "rev-parse", "HEAD:other.txt")
+    _git(repo, "rm", "-q", "docs/pdf/paper.pdf")
+    _git(repo, "commit", "-q", "-m", "retire")
+    monkeypatch.setattr(quantum_artifact_retention, "ROOT", repo)
+    source = tmp_path / "submit.lock"
+    source.touch()
+    output = tmp_path / "retained"
+    capture({"submit.lock": source}, output)
+    record = json.loads((output / "inventory.json").read_text())
+    row = record["artifacts"][0]
+    row.update(
+        source="retired/paper.pdf",
+        classification="already-retained",
+        repository_path="docs/pdf/paper.pdf",
+        repository_commit=commit,
+        git_blob_oid=oid,
+        source_sha256=digest(blob),
+        source_bytes=len(blob),
+    )
+    _rewrite_inventory(output, record)
+    (output / "disposition-corrections.json").write_text(json.dumps({"retired/paper.pdf": "external-reading-copy"}))
+    check(output)
+    failures: list[tuple[dict[str, Any], str]] = [
+        ({"git_blob_oid": other}, "not the recorded blob"),
+        ({"repository_commit": "0" * 40}, "absent from the git object store"),
+        ({"git_blob_oid": "-p"}, "malformed"),
+        ({"git_blob_oid": oid.upper()}, "malformed"),
+        ({"repository_commit": None}, "malformed"),
+        ({"source_sha256": digest(blob + b"x")}, "digest differs"),
+    ]
+    for change, message in failures:
+        _rewrite_inventory(output, {**record, "artifacts": [{**row, **change}]})
+        with pytest.raises(ValueError, match=message):
+            check(output)
+
+
+def test_a_missing_retained_path_without_a_reading_copy_disposition_fails(tmp_path: Path) -> None:
+    source = tmp_path / "submit.lock"
+    source.touch()
+    output = tmp_path / "retained"
+    capture({"submit.lock": source}, output, ROOT)
+    record = json.loads((output / "inventory.json").read_text())
+    record["artifacts"][0].update(classification="already-retained", repository_path="docs/evidence/absent.txt")
+    _rewrite_inventory(output, record)
+    (output / "disposition-corrections.json").write_text(json.dumps({"submit.lock": "transient-noise"}))
+    with pytest.raises(FileNotFoundError):
         check(output)
 
 
