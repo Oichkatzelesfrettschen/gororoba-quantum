@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import fcntl
 import os
 import stat
 import subprocess
@@ -55,6 +56,7 @@ def _run(
     submit_exit: int = 0,
     log: str | None = None,
     marker: str = "approval-consumed.json",
+    account: str = "",
 ) -> tuple[subprocess.CompletedProcess[str], list[str]]:
     (tmp_path / "gororoba_quantum").mkdir(exist_ok=True)
     fake = tmp_path / "fake_python"
@@ -68,6 +70,8 @@ def _run(
         "COMPLETE": complete,
         "SUBMIT_EXIT": str(submit_exit),
         "MARKER": marker,
+        "GOROROBA_IBM_ACCOUNT": account,
+        "GOROROBA_IBM_LOCK_DIR": str(tmp_path / "locks"),
     }
     done = subprocess.run(
         ["sh", str(SCRIPT), "--log", log or str(tmp_path / "log"), *args],
@@ -155,3 +159,20 @@ def test_a_submitted_record_that_fails_the_check_exits_5(tmp_path: Path) -> None
     (tmp_path / "pass").mkdir()
     passing, _ = _run(tmp_path / "pass", "--check", 'test -f "$RUN/record.json"', "--", "--groups", "g")
     _expect(passing.returncode == 0, passing.stdout + passing.stderr)
+
+
+def test_a_held_account_lock_sends_nothing_and_exits_6(tmp_path: Path) -> None:
+    (tmp_path / "locks").mkdir()
+    with (tmp_path / "locks" / "ibm-submit-default.lock").open("w") as held:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        done, calls = _run(tmp_path, "--", "--groups", "g")
+        _expect(done.returncode == 6 and not calls, f"{done.returncode} {calls} {done.stdout}")
+        other, other_calls = _run(tmp_path, "--", "--groups", "g", account="second")
+        _expect(other.returncode == 0 and len(other_calls) == 2, f"{other.returncode} {other_calls} {other.stderr}")
+    released, _ = _run(tmp_path, "--", "--groups", "g")
+    _expect(released.returncode == 0, released.stdout + released.stderr)
+
+
+def test_an_account_name_outside_the_allow_list_exits_2(tmp_path: Path) -> None:
+    done, calls = _run(tmp_path, "--", "--groups", "g", account="../x")
+    _expect(done.returncode == 2 and not calls, f"{done.returncode} {calls}")
