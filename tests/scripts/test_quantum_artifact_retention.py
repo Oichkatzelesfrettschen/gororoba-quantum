@@ -197,6 +197,59 @@ def test_historical_disposition_correction_is_exact_and_keeps_bound_inventory(tm
         check(output)
 
 
+def _rewrite_inventory(output: Path, record: dict) -> None:
+    data = json.dumps(record).encode()
+    (output / "inventory.json").write_bytes(data)
+    (output / "inventory.sha256").write_text(digest(data))
+
+
+def test_a_retired_reading_copy_verifies_against_its_recorded_git_blob(tmp_path: Path) -> None:
+    source = tmp_path / "submit.lock"
+    source.touch()
+    output = tmp_path / "retained"
+    capture({"submit.lock": source}, output, ROOT)
+    record = json.loads((output / "inventory.json").read_text())
+    oid = subprocess.run(
+        ["git", "-C", str(ROOT), "rev-parse", "HEAD:README.md"], check=True, capture_output=True, text=True
+    ).stdout.strip()
+    blob = subprocess.run(["git", "-C", str(ROOT), "cat-file", "blob", oid], check=True, capture_output=True).stdout
+    row = record["artifacts"][0]
+    row.update(
+        source="retired/2409.17948v2.pdf",
+        classification="already-retained",
+        repository_path="docs/pdf/retired-reading-copy.pdf",
+        git_blob_oid=oid,
+        source_sha256=digest(blob),
+        source_bytes=len(blob),
+    )
+    _rewrite_inventory(output, record)
+    (output / "disposition-corrections.json").write_text(
+        json.dumps({"retired/2409.17948v2.pdf": "external-reading-copy"})
+    )
+    check(output)
+    row.update(git_blob_oid="0" * 40)
+    _rewrite_inventory(output, record)
+    with pytest.raises(ValueError, match="absent from the git object store"):
+        check(output)
+    row.update(git_blob_oid=oid, source_sha256=digest(blob + b"x"))
+    _rewrite_inventory(output, record)
+    with pytest.raises(ValueError, match="digest differs"):
+        check(output)
+
+
+def test_a_missing_retained_path_without_a_reading_copy_disposition_fails(tmp_path: Path) -> None:
+    source = tmp_path / "submit.lock"
+    source.touch()
+    output = tmp_path / "retained"
+    capture({"submit.lock": source}, output, ROOT)
+    record = json.loads((output / "inventory.json").read_text())
+    record["artifacts"][0].update(classification="already-retained", repository_path="docs/evidence/absent.txt")
+    _rewrite_inventory(output, record)
+    (output / "disposition-corrections.json").write_text(json.dumps({"submit.lock": "transient-noise"}))
+    with pytest.raises(FileNotFoundError):
+        check(output)
+
+
 @pytest.mark.parametrize("field", sorted(PRIVATE_KEYS))
 def test_provider_private_field_variants_are_redacted(field: str) -> None:
     parts = field.replace("-", "_").split("_")
