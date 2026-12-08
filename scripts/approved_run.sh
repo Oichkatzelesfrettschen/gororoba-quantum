@@ -27,7 +27,7 @@
 # without --submit; GOROROBA_IBM_ACCOUNT selects the account as for live_run.py.
 #
 # Usage: sh scripts/approved_run.sh [--attempts N] [--check CMD] [--log DIR] -- LIVE_RUN_ARGS...
-#        (from the repository root). Exit 0 submitted, 1 dry run or check failed, 2 usage, 3 every attempt
+#        (from the repository root). Exit 0 submitted, 1 dry run, check or lock setup failed, 2 usage, 3 every attempt
 #        refused, 4 approval consumed with a failed or incomplete submission, 5 submitted while the submitted
 #        record fails CHECK, 6 another runner holds the account's submit lock and nothing was sent.
 set -eu

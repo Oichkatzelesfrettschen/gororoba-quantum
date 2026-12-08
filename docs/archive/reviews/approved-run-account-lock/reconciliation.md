@@ -11,9 +11,14 @@ gemini-4-neon-medium (sandboxed), on one brief of seven claims; the Advisor last
 | The allow-list rejects a saved account name that Qiskit accepts, such as one with a space | codex | survives | the file name is a digest of the value, and no value is rejected |
 | A missing or failing flock reads as contention (exit 6) | agy | survives | exit status 1 of flock alone maps to 6; any other failure exits 1 with its status; one test covers it |
 | The tests cover no descriptor lifetime | codex | survives | three tests added |
+| The lock is per spelling of the account value: unset and the saved name of the default account take two locks, which a one-value-per-case rule does not close for two sessions | Advisor | boundary | the default name is read from the qiskit account store alone, so the script keeps the selector value; the header, the note and the pull request state it |
+| The exit table gave 1 as "dry run or check failed" while a flock failure also exits 1 | Advisor | survives | the table reads "dry run, check or lock setup failed" |
+| The pre-send check that live_run.py starts inherits no descriptor 9 | Advisor | sound | documented Python behavior: `subprocess.run` leaves `close_fds` true and that call passes no `pass_fds` (`pre_send_check` in live_run.py); the fake interpreter of the tests never runs that path |
 | With HOME, XDG_STATE_HOME and GOROROBA_IBM_LOCK_DIR all unset the script stops under set -u | agy | boundary | the script stops before any plan, which is the safe side |
 
 Checks on the fixed script, Linux, `pytest --noconftest tests/scripts/test_approved_run.py`: 21 passed. On the script of
-origin/main the same file fails three tests; on a508e74d2 it fails the tests named in the pull request.
+origin/main the same file fails three tests (held lock, digest name, failing flock), on a508e74d2 four (those three and
+the closed descriptor), and on the fixed script with each `9>&-` removed two (closed descriptor, background child).
 
-Not run: the hosted Codex review; a live dry run.
+Not requested: the hosted Codex review, which follows the owner's decision on this draft. Not run: a live dry run;
+`--check false` gives a real plan under the lock that sends nothing, and it runs on the owner's word.
