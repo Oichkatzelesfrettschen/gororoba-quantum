@@ -31,6 +31,11 @@ S_RE = 2.0
 S_IM = 3.0
 MAX_PHASE_STEP = 0.3
 MAX_POINTS = 400000
+MAX_ROUNDS = 40
+# Quadrant split lines, away from every predicted zero: the real growing roots sit on Im(s) = 0 and every tracked root
+# has Re(s) < 0.15.
+SPLIT_RE = 0.5
+SPLIT_IM = 0.3
 DISCRETIZATIONS: dict[str, tuple[float, float]] = {"A": (400.0, 1e-5), "B": (2000.0, 1e-6)}
 C_SAMPLE: tuple[str, ...] = (
     "10", "361/40", "321/40", "281/40", "6", "5", "9/2", "4", "15/4", "7/2", "17/5", "33/10", "13/4", "16/5",
@@ -73,8 +78,8 @@ def inward_phase(prob: Any, s2: np.ndarray) -> np.ndarray:
     i0, i1 = prob.i_match, len(prob.nodes) - 1
     total = np.zeros_like(s2)
     prev = None
-    for lo in range(i0, i1 + 1, 2048):
-        hi = min(lo + 2048, i1 + 1)
+    for lo in range(i0, i1 + 1, 256):
+        hi = min(lo + 256, i1 + 1)
         a, b, g = al[lo:hi, None], be[lo:hi, None], ga[lo:hi, None]
         r = (-g - np.sqrt(g * g + 4 * (s2[None, :] * a - b) + 0j)) / 2
         h = np.diff(prob.nodes[lo:hi])[:, None]
@@ -117,12 +122,14 @@ def winding(
     """Winding number of f on the rectangle boundary, bisecting every segment whose phase step exceeds the limit."""
     s = _boundary(n_edge, rect)
     vals = f(s)
+    rounds = 0
     while True:
         nxt = np.roll(vals, -1)
         steps = np.angle(nxt / vals)
         bad = np.nonzero(np.abs(steps) > MAX_PHASE_STEP)[0]
-        if bad.size == 0 or s.size >= MAX_POINTS:
+        if bad.size == 0 or s.size >= MAX_POINTS or rounds >= MAX_ROUNDS:
             break
+        rounds += 1
         s_next = np.roll(s, -1)
         mids = 0.5 * (s[bad] + s_next[bad])
         mvals = f(mids)
@@ -137,7 +144,7 @@ def winding(
         "points": int(s.size),
         "max_phase_step": float(np.max(np.abs(steps))),
         "min_unit_modulus": float(np.min(np.abs(vals))),
-        "refinement_capped": bool(s.size >= MAX_POINTS),
+        "refinement_capped": bool(s.size >= MAX_POINTS or rounds >= MAX_ROUNDS),
     }
 
 
@@ -153,12 +160,22 @@ def count_item(item: tuple[str, str]) -> dict[str, Any]:
     res["cut_endpoint_max"] = endpoint
     res["phase_factor_analytic"] = bool(endpoint < DELTA**2)
     # Aliasing controls: a fourfold initial sampling, and the four quadrants, must give the same count.
-    res["winding_n4"] = winding(f, n_edge=1600)["winding"]
-    xm, quads = (DELTA * S_RE) ** 0.5, []
-    for rect in ((DELTA, xm, -S_IM, 0.0), (xm, S_RE, -S_IM, 0.0), (xm, S_RE, 0.0, S_IM), (DELTA, xm, 0.0, S_IM)):
-        quads.append(winding(f, rect=rect)["winding"])
+    n4 = winding(f, n_edge=1600)
+    res["winding_n4"] = n4["winding"]
+    res["refinement_capped"] = bool(res["refinement_capped"] or n4["refinement_capped"])
+    quads, capped = [], [res["refinement_capped"]]
+    for rect in (
+        (DELTA, SPLIT_RE, -S_IM, SPLIT_IM),
+        (SPLIT_RE, S_RE, -S_IM, SPLIT_IM),
+        (SPLIT_RE, S_RE, SPLIT_IM, S_IM),
+        (DELTA, SPLIT_RE, SPLIT_IM, S_IM),
+    ):
+        q = winding(f, rect=rect)
+        quads.append(q["winding"])
+        capped.append(q["refinement_capped"])
     res["quadrant_windings"] = quads
-    res["alias_consistent"] = bool(res["winding_n4"] == res["winding"] == sum(quads))
+    res["any_capped"] = bool(any(capped))
+    res["alias_consistent"] = bool(res["winding_n4"] == res["winding"] == sum(quads) and not any(capped))
     res.update({"c": c, "discretization": disc, "l_out": l_out, "y0": y0, "build_s": t1 - t0})
     res["count_s"] = time.perf_counter() - t1
     return res

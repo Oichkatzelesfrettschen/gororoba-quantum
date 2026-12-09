@@ -71,3 +71,12 @@ match to l_out. E is analytic and nonzero on the rectangle when the cut endpoint
 delta^2 at every node there; the script records that endpoint and the row is void otherwise. Two aliasing controls join
 each row: the count must not change with a fourfold initial sampling, and the four quadrants (split at Re(s) =
 sqrt(delta S_re) and Im(s) = 0) must sum to it. The predictions E1 to E5 above stand unchanged for the rerun.
+
+## Second run (from `115dfa8b8`): stopped
+
+The first quadrant control split the rectangle along Im(s) = 0, where the real growing roots of C = 13/4 and 16/5 sit.
+W is real on that line and changes sign at the root, so the phase step there is pi at every spacing, and the bisection
+had no round cap. The run was stopped before any record was written. The fix (commit below) puts the split lines at
+Re(s) = 0.5 and Im(s) = 0.3, at least 0.3 from every predicted zero, caps the bisection at 40 rounds, and voids a row
+in which any of its six windings reaches a cap. A timing run of the fixed script at C = 16/5 on A (42 s, 244 MB)
+counted 1, with every control consistent, before the third run.
