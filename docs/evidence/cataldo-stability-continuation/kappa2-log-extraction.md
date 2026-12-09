@@ -1,6 +1,6 @@
 # Numerical extraction of the kappa^2 ln kappa coefficient of ln(B/A)
 
-Status: predictions, committed before the run that tests them. The method control (control 0 below) ran first; it
+Status: predictions committed in `fe6d41a4a` before the run; results below. Every prediction passes on the second run. The method control (control 0 below) ran first; it
 tests the solver against the exact Whittaker ratio and carries no information about the coefficients under test.
 
 ## Question
@@ -71,3 +71,104 @@ Verdict rules:
   within 5 percent at both mu, both are refuted, and the run reports K_eff = gamma 2 mu (mu^2 - 1)(4 mu^2 - 1).
 - A verdict needs a fit spread under 1 percent of the measured gamma. A larger spread reports the case as unresolved.
 - P5 tests the absence of an a^2 ln term and of an a b3^2 cross term, both excluded by dimension at this order.
+
+## Results (run after commit fe6d41a4a)
+
+### First run: calibration failed, cause found
+
+The first run, from `fe6d41a4a`, returned gamma = 20.4 at C* and -105 at mu = 1.7 for the b4 calibration (P1). The
+fit residual was 5e-8 against 2e-17 for the b3 cases, and the six fit variants spread from 1.2 to 20. By the verdict
+rule above, that run gives no verdict. An exploratory scan of R - 1 against q showed a constant offset as q -> 0
+(-2.1e-7 at C*, +9.2e-7 at mu = 1.7). The cause is in the script: with b3 = 0 every odd coefficient of the zero-energy
+series is zero, and its loop stopped at the first zero term, truncating phi_+ at c_4. Commit `2d974d16a` ends the series
+on four consecutive small terms. The b3 series has no zero coefficient, so the b3 cases of the first run match the
+second to every printed digit.
+
+### Second run, from `b0ee37437`
+
+Record [kappa2-log-extraction.json](kappa2-log-extraction.json) (sha256 `c4162c1339a8e38ffd4b69fcf739455ecc69fd61fc23f8db0ea493668d957afb`); script sha256
+`3ab40483134e8d0dd589ab6adb266dabb91363792ca9736d860fff8c5dea7b2e`; 137 s, 22 MB. Control 0 passed again. The primary
+fit is `full9_from_1e-4`; "spread" is the largest difference over the six fit variants, relative to gamma.
+
+| Case | mu | gamma measured | spread | c_q | residual |
+|---|---|---|---|---|---|
+| b4 = 1 | C* | -0.04073054 | 5.7e-6 | -1.1e-13 | 4.4e-18 |
+| b3 = +1 | C* | 0.005305151 | 2.2e-5 | -5.5e-13 | 2.2e-17 |
+| b3 = -1 | C* | 0.005305136 | 2.9e-5 | 6.2e-13 | 2.5e-17 |
+| a = 4/3, b3 = +1 | C* | -0.04192871 | 9.9e-6 | -9.3e-13 | 3.7e-17 |
+| a = 4/3, b3 = -1 | C* | 0.05253899 | 4.7e-6 | 1.1e-12 | 4.2e-17 |
+| b4 = 1 | 1.7 | -0.1556178 | 4.3e-6 | -1.8e-12 | 6.4e-17 |
+| b3 = +1 | 1.7 | 0.04420973 | 7.8e-5 | -9.1e-12 | 3.2e-16 |
+| b3 = -1 | 1.7 | 0.04420943 | 9.7e-5 | 1.3e-11 | 4.4e-16 |
+| a = 4/3, b3 = +1 | 1.7 | -0.1043345 | 1.1e-4 | -1.1e-11 | 3.8e-16 |
+| a = 4/3, b3 = -1 | 1.7 | 0.1927537 | 6.2e-5 | 1.5e-11 | 5.4e-16 |
+
+| # | Prediction (C*, mu = 1.7) | Measured (C*, mu = 1.7) | Verdict |
+|---|---|---|---|
+| P1 | -0.0407305, -0.155618 | -0.0407305, -0.155618 (relative miss 4e-8, 2e-7) | pass |
+| P2 | c_q = 0 | at most 1.3e-11 | pass |
+| P3 | red team 0.00530514, 0.0442096; near zone 0.0230178, 0.0999137 | 0.00530514, 0.0442096 (mean of b3 = +-1) | red team survives, near zone refuted |
+| P4 | -0.0472339, -0.148544 | -0.04723385, -0.1485441 | pass |
+| P5 | 0 | -4.7e-10, -4.9e-9 | pass |
+
+Reading:
+
+- **The red-team coefficient holds in all three terms**, at two values of mu, to six or more digits:
+  gamma = -b4 / (2 mu (mu^2 - 1)) - 2 a b3 / (mu (4 mu^2 - 1)) + 3 b3^2 / (2 mu (mu^2 - 1)(4 mu^2 - 1)). At C*, with
+  a = 4/3, b3 = -13.0518 and b4 = 24.715, gamma = -1.007 + 0.616 + 0.904 = +0.514.
+- **The near-zone resonance count is refuted** in its b3^2 term, and its overall factor of -2, set by hand in
+  outer-tail-coulomb.md, marks the same gap: the count leaves out the far-zone side of the matching, and the second-order
+  b3 piece lives there.
+- **No order-kappa term from b3** (P2), as the first-order formula's F(-1) = 0 predicts.
+- **Evidence class:** finite numerical evaluation at 40 digits, fitted; the agreement with a closed form at two mu and
+  in five cases each is the line of evidence. A proof of the coefficient remains a paper derivation (the red-team
+  review's), now checked numerically.
+
+## Post-hoc consistency with the Wigner rows: expectation
+
+Written before the computation, from a hand estimate on rows already seen in
+[outer-tail-coulomb.md](outer-tail-coulomb.md), so this is a consistency check and not a test.
+
+The shape check there leaves a miss of the exact Whittaker ratio that grows as about -0.7 k^2. Multiplying G(i q) by
+(1 + gamma (i q)^2 ln(i q)) with gamma = +0.514 (C*, used at every row; b3 and b4 are fitted only at C*) should close 40
+to 60 percent of the shape miss at each row with k >= 0.078. Against: under 25 percent or over 100 percent at any such
+row. The rest of the miss is then the even analytic k^2 part, which belongs to the joint root condition (next section).
+
+## Post-hoc consistency: result
+
+Session computation (mpmath, 40 digits) on the compute workstation from continuation.json at main, by the script of
+the earlier shape check with G(i q) multiplied by (1 + gamma (i q)^2 ln(i q)), gamma = 0.514; base row 105/32.
+
+| C | k | shape miss, exact Whittaker | shape miss, with gamma | fraction closed |
+|---|---|---|---|---|
+| 263/80 | 0.0527 | -0.126 % | -0.021 % | 0.83 |
+| 33/10 | 0.0780 | -0.420 % | -0.110 % | 0.74 |
+| 133/40 | 0.1127 | -0.923 % | -0.199 % | 0.78 |
+| 67/20 | 0.1390 | -1.404 % | -0.258 % | 0.82 |
+| 27/8 | 0.1610 | -1.848 % | -0.273 % | 0.85 |
+| 17/5 | 0.1804 | -2.276 % | -0.264 % | 0.88 |
+| 69/20 | 0.2140 | -3.098 % | -0.200 % | 0.94 |
+| 7/2 | 0.2430 | -3.875 % | -0.077 % | 0.98 |
+
+- The expectation of 40 to 60 percent is missed on the high side: the term closes 74 to 98 percent at every row with
+  k >= 0.078. The stated counter-criterion (under 25 or over 100 percent) is not met.
+- Every row of the shape check now lies within 0.28 percent, against the 3 percent criterion that the exact Whittaker
+  ratio alone missed above C = 137/40.
+- The leftover is not a constant multiple of k^2 (its coefficient runs from -0.22 to -0.01), so it is not the even
+  analytic term alone; gamma at C* used for every row and the O(k^3 ln k) terms are both in it.
+- Evidence class: post-hoc, on rows already seen, with no fitted parameter; gamma comes from the extraction above.
+
+## What H3 can close as an outer-only statement
+
+- **The even analytic part of the outer factor is not an outer quantity.** Control 0 measured it: the Wronskian
+  amplitude read at rho0 multiplies Im(B/A) by 1 + c2 q^2 + ..., with c2 = -5.0996 at rho0 = 5 (C*, a = 0). The first
+  version of the control, at rho0 = 20, failed at 8.159e-7 for q = 1e-4, so c2 = -81.59 there. The ratio is 16.00 =
+  (20/5)^2. The even terms move with the arbitrary matching radius and merge with the analytic parts of the inner
+  solution, so only the joint root condition fixes them.
+- **The outer-only content is the non-analytic structure**, odd powers of k and logarithms. Its first two terms are now
+  measured: the order-k correction from delta V is zero (P2), and the k^2 ln k coefficient is gamma, confirmed in all
+  three terms (P1, P3, P4).
+- **Consequence for the plan step:** H3 closes as far as an outer-only computation reaches: the exact Whittaker ratio,
+  the vanishing order-k term and gamma. A uniform bound on the full remainder over the tracked rows is a bound on the
+  joint matching function, the same object as the error-bounded root count and the implicit-function neighborhood, and
+  moves there.
