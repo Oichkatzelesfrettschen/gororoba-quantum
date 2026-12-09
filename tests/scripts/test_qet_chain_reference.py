@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -170,9 +171,17 @@ def test_an_empty_blas_list_passes_the_bound_on_darwin_alone() -> None:
         raise AssertionError(f"bound verdicts {verdicts}")
 
 
-def test_blas_bound_holds_whatever_thread_count_the_caller_set() -> None:
-    if not chain_reference.blas_pools():
+def visible_blas_or_skip() -> None:
+    """Skip on darwin when threadpoolctl lists no BLAS library (Apple Accelerate); fail on any other platform."""
+    if chain_reference.blas_pools():
+        return
+    if sys.platform == "darwin":
         pytest.skip("threadpoolctl sees no BLAS library on this platform (Apple Accelerate)")
+    raise AssertionError(f"threadpoolctl lists no BLAS library on {sys.platform}, where the bound requires one")
+
+
+def test_blas_bound_holds_whatever_thread_count_the_caller_set() -> None:
+    visible_blas_or_skip()
     with threadpool_limits(limits=3, user_api="blas"):
         wide = {pool["threads"] for pool in chain_reference.blas_pools()}
         with chain_reference.single_blas_thread():
@@ -186,20 +195,28 @@ def test_blas_bound_holds_whatever_thread_count_the_caller_set() -> None:
 
 def test_pool_items_run_on_one_blas_thread(monkeypatch: pytest.MonkeyPatch) -> None:
     seen: list[set[int]] = []
+    solves: list[set[int]] = []
     row = chain_reference.pair_row
+    solve = chain_reference.dense_ground
 
     def spy(chain: chain_reference.Chain, a: int, b: int) -> dict[str, float]:
         seen.append({pool["threads"] for pool in chain_reference.blas_pools()})
         return row(chain, a, b)
 
+    def solve_spy(n: int, h: float, k: float, full: bool) -> tuple[float, np.ndarray, dict[str, float]]:
+        solves.append({pool["threads"] for pool in chain_reference.blas_pools()})
+        return solve(n, h, k, full)
+
     monkeypatch.setattr(chain_reference, "pair_row", spy)
-    if not chain_reference.blas_pools():
-        pytest.skip("threadpoolctl sees no BLAS library on this platform (Apple Accelerate)")
+    monkeypatch.setattr(chain_reference, "dense_ground", solve_spy)
+    visible_blas_or_skip()
     with threadpool_limits(limits=3, user_api="blas"):
         chain_reference.pairs_item((6, 1.0, chain_reference.coupling(1.0), 0, (1, 2)))
         chain_reference.dense_item((4, 1.0, chain_reference.coupling(1.0), True))
     if len(seen) != 2 + 12 or any(threads != {1} for threads in seen):
         raise AssertionError(f"pair rows ran on BLAS threads {seen}")
+    if solves != [{1}]:
+        raise AssertionError(f"the dense eigensolve ran on BLAS threads {solves}")
 
 
 def test_reversed_orientation_control_holds_on_a_library_that_returns_the_opposite_orientation(
