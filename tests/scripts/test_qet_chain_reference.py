@@ -253,6 +253,7 @@ def test_source_edit_makes_the_self_test_fail(name: str, old: str, new: str) -> 
         namespace["self_test"]()
 
 
+@pytest.mark.audit
 def test_retained_record_validates_and_names_the_current_script() -> None:
     record = json.loads(RECORD.read_text(encoding="utf-8"))
     chain_reference.validate(record)
