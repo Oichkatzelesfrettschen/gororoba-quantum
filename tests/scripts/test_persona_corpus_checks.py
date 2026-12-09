@@ -124,6 +124,6 @@ def test_scalar_zpe_audit_numbers() -> None:
     result = claims.scalar_zpe_audit()
     if result["zero_product_control_norm_sq"] == 0:
         raise AssertionError("the sign-flipped zero-product control vanished")
-    low, high = result["pyroelectric_volts"]
-    if not (28 < low < 29 and 150 < high < 152):
+    volts = result["pyroelectric_volts"]
+    if not (isinstance(volts, list) and 28 < volts[0] < 29 and 150 < volts[1] < 152):
         raise AssertionError(f"pyroelectric scale {result['pyroelectric_volts']}")

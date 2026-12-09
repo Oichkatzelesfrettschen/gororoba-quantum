@@ -1419,6 +1419,8 @@ def scalar_zpe_audit() -> dict[str, object]:
     require(max(f_values) == 1.0 and abs(min(f_values) - 0.108) < 0.002, "binomial cascade f(alpha) range")
     admissible = all(alpha > 0 and 0 <= f <= 1 for _, alpha, f in spectrum)
     require(admissible, "cascade spectrum outside alpha >= 0, 0 <= f <= 1")
+    alphas = [alpha for _, alpha, _ in spectrum]
+    require(abs(min(alphas) - 0.532) < 0.002 and abs(max(alphas) - 1.720) < 0.002, "binomial cascade alpha range")
     # Var(mean of N iid components) = sigma^2 / N: a 32-component series sits 8 times below a 4-component one.
     require(Fraction(1, 32) / Fraction(1, 4) == Fraction(1, 8), "averaging law")
     t = cd_table(16)
