@@ -48,7 +48,7 @@ should leave only an even analytic factor. Measured q and q^2 ln q coefficients:
 The first version of the control demanded exact equality and failed at 8e-7: the finite-radius factor was missing from
 it, not from the solver. A second version left c_(q^2 ln q) at 2e-11 until the basis took q^(2 mu + 2), the
 order of that factor's mixing with the non-analytic part; the coefficient then fell to 5e-15. The residuals at
-mu = 1.7 come from the next mixing order, q^(4 mu). They sit eight orders below the smallest predicted gamma.
+mu = 1.7 come from the next mixing order, q^(4 mu). The largest, 6.8e-10 at mu = 1.7 and a = 4/3, sits seven orders below the smallest predicted gamma.
 
 ## Predictions
 
@@ -116,9 +116,9 @@ Reading:
 - **The red-team coefficient holds in all three terms**, at two values of mu, to six or more digits:
   gamma = -b4 / (2 mu (mu^2 - 1)) - 2 a b3 / (mu (4 mu^2 - 1)) + 3 b3^2 / (2 mu (mu^2 - 1)(4 mu^2 - 1)). At C*, with
   a = 4/3, b3 = -13.0518 and b4 = 24.715, gamma = -1.007 + 0.616 + 0.904 = +0.514.
-- **The near-zone resonance count is refuted** in its b3^2 term, and its overall factor of -2, set by hand in
-  outer-tail-coulomb.md, marks the same gap: the count leaves out the far-zone side of the matching, and the second-order
-  b3 piece lives there.
+- **The near-zone resonance count is refuted** in its b3^2 term. Its overall factor of -2 was set by hand in
+  outer-tail-coulomb.md. hypothesis: both defects come from the far-zone side of the matching, which the count leaves
+  out, and the second-order b3 piece lives there.
 - **No order-kappa term from b3** (P2), as the first-order formula's F(-1) = 0 predicts.
 - **Evidence class:** finite numerical evaluation at 40 digits, fitted; the agreement with a closed form at two mu and
   in five cases each is the line of evidence. A proof of the coefficient remains a paper derivation (the red-team
@@ -160,17 +160,16 @@ the earlier shape check with G(i q) multiplied by (1 + gamma (i q)^2 ln(i q)), g
   analytic term alone; gamma at C* used for every row and the O(k^3 ln k) terms are both in it.
 - Evidence class: post-hoc, on rows already seen, with no fitted parameter; gamma comes from the extraction above.
 
-## What H3 can close as an outer-only statement
+## Reach of this record for H3
 
-- **The even analytic part of the outer factor is not an outer quantity.** Control 0 measured it: the Wronskian
-  amplitude read at rho0 multiplies Im(B/A) by 1 + c2 q^2 + ..., with c2 = -5.0996 at rho0 = 5 (C*, a = 0). The first
-  version of the control, at rho0 = 20, failed at 8.159e-7 for q = 1e-4, so c2 = -81.59 there. The ratio is 16.00 =
-  (20/5)^2. The even terms move with the arbitrary matching radius and merge with the analytic parts of the inner
-  solution, so only the joint root condition fixes them.
-- **The outer-only content is the non-analytic structure**, odd powers of k and logarithms. Its first two terms are now
-  measured: the order-k correction from delta V is zero (P2), and the k^2 ln k coefficient is gamma, confirmed in all
-  three terms (P1, P3, P4).
-- **Consequence for the plan step:** H3 closes as far as an outer-only computation reaches: the exact Whittaker ratio,
-  the vanishing order-k term and gamma. A uniform bound on the full remainder over the tracked rows is a bound on the
-  joint matching function, the same object as the error-bounded root count and the implicit-function neighborhood, and
-  moves there.
+- **The even analytic factor is a reading convention.** Reading A with the zero-energy phi_+ at rho0 multiplies
+  Im(B/A) by 1 + c2 q^2 + ..., and c2 = -rho0 (rho0 + 2 a) / (2 mu) reproduces all four control rows (-5.09963,
+  -7.81944, -7.35294, -11.2745) and the failed first control at rho0 = 20 (8.159e-7 at q = 1e-4, so c2 = -81.59 =
+  -400 / (2 mu)). The even terms of ln(B/A) are therefore fixed only once a convention for the zero-energy basis is
+  fixed, and a bound on epsilon(kappa) in one convention does not by itself bound the Wigner residual, which also carries
+  the even analytic parts of the inner solution.
+- **Convention-free content measured here:** the order-k correction from delta V is zero (P2), and the k^2 ln k
+  coefficient is gamma, confirmed in all three terms (P1, P3, P4) for the three-term model tail at q <= 1e-2.
+- **Not done here, and still open:** the check named in outer-tail-coulomb.md, epsilon(kappa) at the tracked rows up to
+  |kappa| = 0.745 with the full delta V on 5 < rho < 100, in a fixed convention. H3 beyond first order in kappa stays
+  open in the plan step.
