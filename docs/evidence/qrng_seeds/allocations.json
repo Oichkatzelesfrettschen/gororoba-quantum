@@ -1821,6 +1821,13 @@
    "value": 20016,
    "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
    "index": 23
+  },
+  {
+   "path": "scripts/cd_random_defect_spectral.py",
+   "name": "SEED",
+   "value": 43800,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
+   "index": 24
   }
  ],
  "runtime": [

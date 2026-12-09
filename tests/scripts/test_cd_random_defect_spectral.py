@@ -39,8 +39,10 @@ def test_retained_record_carries_every_dimension() -> None:
         raise AssertionError("record dimensions changed")
     for row in record["samples"]:
         for verdict in row["verdict"].values():
-            if abs(verdict["z"]) > defect.Z_LIMIT:
+            if "z" in verdict and abs(verdict["z"]) > defect.Z_LIMIT:
                 raise AssertionError(f"retained z outside the limit at {row['dim']}")
+            if "z" not in verdict and not (verdict["exact"] == "0" and verdict["control_below_tol"]):
+                raise AssertionError(f"a zero control without its tolerance verdict at {row['dim']}")
 
 
 # An element of A_6 reached by the largest-product probe whose L_a has its top singular value 2 sqrt(2) with high
@@ -122,4 +124,15 @@ def test_top_singular_on_a_degenerate_left_matrix() -> None:
     if abs(value - 2 * np.sqrt(2)) > 1e-12:
         raise AssertionError(f"top singular value {value}")
     if abs(float(np.linalg.norm(matrix @ vector)) - value) > 1e-12 or abs(float(np.linalg.norm(vector)) - 1.0) > 1e-12:
+        raise AssertionError("top right singular vector")
+
+
+def test_top_singular_matches_svd_on_a_generic_matrix() -> None:
+    matrix = defect.left_matrix(
+        defect.sign_table(32), np.linspace(-1.0, 1.0, 32) / np.linalg.norm(np.linspace(-1.0, 1.0, 32))
+    )
+    value, vector = defect.top_singular(matrix)
+    if abs(value - float(np.linalg.svd(matrix, compute_uv=False)[0])) > 1e-12:
+        raise AssertionError("top singular value differs from np.linalg.svd")
+    if abs(float(np.linalg.norm(matrix @ vector)) - value) > 1e-12:
         raise AssertionError("top right singular vector")

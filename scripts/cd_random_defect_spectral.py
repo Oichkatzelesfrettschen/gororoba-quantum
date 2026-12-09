@@ -18,8 +18,9 @@ algebra (cd_core.cd_sign), with L_a left multiplication and M_a = L_a^T L_a:
    uniform unit b, E (|ab|^2 - 1)^2 = 2 E |alt|^2 / (D + 2).
 
 The script enumerates S(D) and N(D) from the sign table, compares them with
-the closed forms, samples the three defects at D = 2 to 256 and compares the
-sample mean squares with the exact values at four standard errors. It also
+the closed forms, samples the three defects at D = 1 to 256 and compares each
+positive exact mean square with the sample at four standard errors; an exact
+zero (D < 8, and the associator at D < 8) is a control held below TOL. It also
 probes the largest |ab| over unit pairs by alternating singular vectors
 (exploratory). Predictions were recorded first in
 docs/evidence/cd-random-defect-spectral/PREDICTIONS.md.
@@ -32,6 +33,7 @@ import json
 import os
 import sys
 from fractions import Fraction
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -45,9 +47,12 @@ sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 sys.path.insert(0, str(ROOT / "scripts"))
 from cd_associator_defect_census import sign_array  # noqa: E402
 
+import parallel  # noqa: E402
 from cd_core import cd_multiply, cd_sign  # noqa: E402
 
-SEED = 20261209
+# ANU QRNG value at index 24 of docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json, allocated in
+# docs/evidence/qrng_seeds/allocations.json.
+SEED = 43800
 DIMS = (1, 2, 4, 8, 16, 32, 64, 128, 256)
 ENUM_MAX_DIM = 256
 SAMPLES = {1: 20000, 2: 20000, 4: 20000, 8: 20000, 16: 20000, 32: 20000, 64: 8000, 128: 4000, 256: 2000}
@@ -57,7 +62,8 @@ TOL = 1e-11
 PROBE_STARTS = {16: 64, 32: 64, 64: 256}
 PROBE_STEPS = 200
 RECORD = ROOT / "docs" / "evidence" / "cd-random-defect-spectral" / "record.json"
-# Means the external audit reports as its Run C (filed audit, 2026-12-08); unasserted inputs to the comparison.
+# Values the external audit reports as its Run C (filed audit, 2026-12-08): sample means of |assoc| and |alt| and
+# sample maxima of | |ab| - 1 |; unasserted inputs to the comparison.
 AUDIT = {
     "norm_max": {16: 0.44, 32: 0.29, 64: 0.26, 128: 0.13, 256: 0.10},
     "assoc_mean": {8: 1.06, 16: 1.31, 32: 1.37, 64: 1.37, 128: 1.45, 256: 1.42},
@@ -152,9 +158,46 @@ def moments(values: np.ndarray) -> dict[str, float]:
     return {"mean": float(values.mean()), "se": float(values.std(ddof=1) / np.sqrt(values.size))}
 
 
-def sample_dimension(dim: int, rng: np.random.Generator) -> dict[str, Any]:
-    table = sign_table(dim)
-    mul = Product(table)
+@cache
+def table_for(dim: int) -> np.ndarray:
+    return sign_table(dim)
+
+
+@cache
+def product_for(dim: int) -> Product:
+    return Product(table_for(dim))
+
+
+def chunk_item(item: tuple[int, int, np.random.SeedSequence]) -> dict[str, Any]:
+    """Defects of one chunk of independent uniform unit triples (a, b, c) at one dimension."""
+    dim, count, seq = item
+    mul = product_for(dim)
+    rng = np.random.default_rng(seq)
+    a, b, c = unit_rows(rng, count, dim), unit_rows(rng, count, dim), unit_rows(rng, count, dim)
+    ab = mul(a, b)
+    assoc = mul(ab, c) - mul(a, mul(b, c))
+    alt = mul(a, ab) - mul(mul(a, a), b)
+    reduced = b - mul(conj(a), ab)
+    sq_ab = np.einsum("nm,nm->n", ab, ab)
+    assoc_sq = np.einsum("nm,nm->n", assoc, assoc)
+    alt_sq = np.einsum("nm,nm->n", alt, alt)
+    return {
+        "dim": dim,
+        "identity_gap": float(np.max(np.abs(alt - reduced))),
+        "assoc_sq": assoc_sq,
+        "alt_sq": alt_sq,
+        "norm_sq": (sq_ab - 1.0) ** 2,
+        "assoc_mean": np.sqrt(assoc_sq),
+        "alt_mean": np.sqrt(alt_sq),
+        "norm_dev": np.abs(np.sqrt(sq_ab) - 1.0),
+    }
+
+
+def check_item(item: tuple[int, np.random.SeedSequence]) -> int:
+    """The batched product against cd_multiply (dim <= 64) and tr M_a = dim on four unit elements."""
+    dim, seq = item
+    mul = product_for(dim)
+    rng = np.random.default_rng(seq)
     if dim <= 64:
         probe = unit_rows(rng, 3, dim)
         for row_a in probe:
@@ -162,54 +205,47 @@ def sample_dimension(dim: int, rng: np.random.Generator) -> dict[str, Any]:
                 ref = np.array(cd_multiply(dim, row_a.tolist(), row_b.tolist()))
                 got = mul(row_a[None, :], row_b[None, :])[0]
                 require(float(np.max(np.abs(ref - got))) < TOL, f"batched product differs from cd_multiply at {dim}")
-    assoc2, alt2, norm2, assoc1, alt1, normdev = [], [], [], [], [], []
-    identity_gap = 0.0
-    remaining = SAMPLES[dim]
-    while remaining:
-        n = min(CHUNK, remaining)
-        remaining -= n
-        a, b, c = unit_rows(rng, n, dim), unit_rows(rng, n, dim), unit_rows(rng, n, dim)
-        ab = mul(a, b)
-        assoc = mul(ab, c) - mul(a, mul(b, c))
-        alt = mul(a, ab) - mul(mul(a, a), b)
-        reduced = b - mul(conj(a), ab)
-        identity_gap = max(identity_gap, float(np.max(np.abs(alt - reduced))))
-        sq_ab = np.einsum("nm,nm->n", ab, ab)
-        assoc_sq = np.einsum("nm,nm->n", assoc, assoc)
-        alt_sq = np.einsum("nm,nm->n", alt, alt)
-        assoc2.append(assoc_sq)
-        alt2.append(alt_sq)
-        norm2.append((sq_ab - 1.0) ** 2)
-        assoc1.append(np.sqrt(assoc_sq))
-        alt1.append(np.sqrt(alt_sq))
-        normdev.append(np.abs(np.sqrt(sq_ab) - 1.0))
-    require(identity_gap < TOL * dim, f"a(ab) - (aa)b != b - conj(a)(ab) at {dim}: gap {identity_gap}")
     basis = np.eye(dim)
     for a in unit_rows(rng, 4, dim):
         cols = mul(np.repeat(a[None, :], dim, axis=0), basis)
         trace = float(np.einsum("nm,nm->", cols, cols))
         require(abs(trace - dim) < TOL * dim, f"tr M_a = {trace} != {dim}")
-    stats: dict[str, Any] = {
-        "assoc_sq": moments(np.concatenate(assoc2)),
-        "alt_sq": moments(np.concatenate(alt2)),
-        "norm_sq": moments(np.concatenate(norm2)),
-        "assoc_mean": moments(np.concatenate(assoc1)),
-        "alt_mean": moments(np.concatenate(alt1)),
-        "norm_dev_max": float(np.concatenate(normdev).max()),
-        "identity_gap": identity_gap,
+    return dim
+
+
+def summarize(dim: int, chunks: list[dict[str, Any]]) -> dict[str, Any]:
+    """Moments of the pooled chunks at one dimension; positive exact values at Z_LIMIT, zero ones below TOL."""
+    identity_gap = max(chunk["identity_gap"] for chunk in chunks)
+    require(identity_gap < TOL * dim, f"a(ab) - (aa)b != b - conj(a)(ab) at {dim}: gap {identity_gap}")
+    pooled = {
+        key: np.concatenate([chunk[key] for chunk in chunks]) for key in chunks[0] if key not in ("dim", "identity_gap")
     }
+    stats: dict[str, Any] = {
+        key: moments(pooled[key]) for key in ("assoc_sq", "alt_sq", "norm_sq", "assoc_mean", "alt_mean")
+    }
+    stats["norm_dev_max"] = float(pooled["norm_dev"].max())
+    stats["identity_gap"] = identity_gap
     exact = {"assoc_sq": closed_assoc(dim), "alt_sq": closed_alt(dim), "norm_sq": closed_norm(dim)}
     verdict = {}
     for key, value in exact.items():
         mean, se = stats[key]["mean"], stats[key]["se"]
         if value == 0:
             require(mean < TOL, f"{key} control at {dim}: mean {mean}")
-            verdict[key] = {"exact": "0", "z": 0.0}
+            verdict[key] = {"exact": "0", "control_below_tol": True}
             continue
         z = (mean - float(value)) / se
         require(abs(z) <= Z_LIMIT, f"{key} at {dim}: mean {mean} exact {float(value)} z {z}")
         verdict[key] = {"exact": str(value), "z": z}
     return {"dim": dim, "samples": SAMPLES[dim], "stats": stats, "verdict": verdict}
+
+
+def sample_dimensions(root: np.random.SeedSequence) -> list[dict[str, Any]]:
+    """Every chunk and check of every dimension, each with its own spawned seed, through one ordered map."""
+    chunks = [(dim, min(CHUNK, SAMPLES[dim] - start)) for dim in DIMS for start in range(0, SAMPLES[dim], CHUNK)]
+    seeds = root.spawn(len(chunks) + len(DIMS))
+    results = parallel.ordered_map(chunk_item, [(dim, n, seq) for (dim, n), seq in zip(chunks, seeds, strict=False)])
+    parallel.ordered_map(check_item, list(zip(DIMS, seeds[len(chunks) :], strict=True)))
+    return [summarize(dim, [r for r in results if r["dim"] == dim]) for dim in DIMS]
 
 
 def left_matrix(table: np.ndarray, a: np.ndarray) -> np.ndarray:
@@ -229,7 +265,7 @@ def right_matrix(table: np.ndarray, b: np.ndarray) -> np.ndarray:
 
 
 def top_singular(matrix: np.ndarray) -> tuple[float, np.ndarray]:
-    """Largest singular value and its right singular vector, from the eigendecomposition of the Gram matrix.
+    """Largest singular value and a right singular vector for it, from the eigendecomposition of the Gram matrix.
 
     Near a maximizer of abs(ab) the top singular value of L_a is highly degenerate, and LAPACK gesdd (the driver of
     np.linalg.svd) stops with "SVD did not converge" on such a 64 x 64 L_a under scipy-openblas 0.3.34 on x86-64
@@ -239,18 +275,35 @@ def top_singular(matrix: np.ndarray) -> tuple[float, np.ndarray]:
     return float(np.sqrt(max(float(values[-1]), 0.0))), vectors[:, -1]
 
 
-def largest_product(dim: int, rng: np.random.Generator) -> dict[str, Any]:
-    """Exploratory: alternate top singular vectors of L_a and R_b to climb |ab| over unit pairs."""
-    table = sign_table(dim)
-    best = 0.0
-    for _ in range(PROBE_STARTS[dim]):
-        a = unit_rows(rng, 1, dim)[0]
-        value = 0.0
-        for _ in range(PROBE_STEPS):
-            _, b = top_singular(left_matrix(table, a))
-            value, a = top_singular(right_matrix(table, b))
-        best = max(best, value)
-    return {"dim": dim, "starts": PROBE_STARTS[dim], "steps": PROBE_STEPS, "largest_abs_ab": best}
+def probe_item(item: tuple[int, np.random.SeedSequence]) -> float:
+    """Alternate top singular vectors of L_a and R_b from one random start; the final |ab| over a unit pair."""
+    dim, seq = item
+    table = table_for(dim)
+    a = unit_rows(np.random.default_rng(seq), 1, dim)[0]
+    b = a
+    value = 0.0
+    for _ in range(PROBE_STEPS):
+        _, b = top_singular(left_matrix(table, a))
+        value, a = top_singular(right_matrix(table, b))
+    product = float(np.linalg.norm(product_for(dim)(a[None, :], b[None, :])[0]))
+    require(abs(product - value) < 1e-9, f"probe at {dim}: |ab| = {product} but the singular value is {value}")
+    require(value <= np.sqrt(dim / 8) + 1e-9, f"probe at {dim}: |ab| = {value} exceeds sqrt(d/8)")
+    return value
+
+
+def largest_product(root: np.random.SeedSequence) -> list[dict[str, Any]]:
+    """Exploratory: the largest |ab| the probe reaches over PROBE_STARTS[dim] independent starts."""
+    starts = [dim for dim in PROBE_STARTS for _ in range(PROBE_STARTS[dim])]
+    values = parallel.ordered_map(probe_item, list(zip(starts, root.spawn(len(starts)), strict=True)))
+    return [
+        {
+            "dim": dim,
+            "starts": PROBE_STARTS[dim],
+            "steps": PROBE_STEPS,
+            "largest_abs_ab": max(v for d, v in zip(starts, values, strict=True) if d == dim),
+        }
+        for dim in PROBE_STARTS
+    ]
 
 
 def audit_comparison(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -279,29 +332,26 @@ def audit_comparison(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
+def count_item(dim: int) -> dict[str, Any]:
+    table = table_for(dim)
+    s_sum = sector_sum(table) if dim >= 2 else 0
+    n_count = nonassociating_count(table)
+    s_closed = (dim - 2) * (dim - 4) * (dim - 8) // 4 if dim >= 8 else 0
+    n_closed = (dim - 2) * (dim - 4) * (dim + 6) // 2 if dim >= 8 else 0
+    require(s_sum == s_closed, f"S({dim}) = {s_sum} != {s_closed}")
+    require(n_count == n_closed, f"N({dim}) = {n_count} != {n_closed}")
+    return {
+        "dim": dim,
+        "sector_sum": s_sum,
+        "nonassociating_triples": n_count,
+        "alt_sq": str(closed_alt(dim)),
+        "assoc_sq": str(closed_assoc(dim)),
+        "norm_sq": str(closed_norm(dim)),
+    }
+
+
 def exact_counts() -> list[dict[str, Any]]:
-    rows = []
-    for dim in DIMS:
-        if dim > ENUM_MAX_DIM:
-            continue
-        table = sign_table(dim)
-        s_sum = sector_sum(table) if dim >= 2 else 0
-        n_count = nonassociating_count(table)
-        s_closed = (dim - 2) * (dim - 4) * (dim - 8) // 4 if dim >= 8 else 0
-        n_closed = (dim - 2) * (dim - 4) * (dim + 6) // 2 if dim >= 8 else 0
-        require(s_sum == s_closed, f"S({dim}) = {s_sum} != {s_closed}")
-        require(n_count == n_closed, f"N({dim}) = {n_count} != {n_closed}")
-        rows.append(
-            {
-                "dim": dim,
-                "sector_sum": s_sum,
-                "nonassociating_triples": n_count,
-                "alt_sq": str(closed_alt(dim)),
-                "assoc_sq": str(closed_assoc(dim)),
-                "norm_sq": str(closed_norm(dim)),
-            }
-        )
-    return rows
+    return parallel.ordered_map(count_item, [dim for dim in DIMS if dim <= ENUM_MAX_DIM], min_items=1)
 
 
 def self_test() -> None:
@@ -320,8 +370,8 @@ def self_test() -> None:
 
 
 def build() -> dict[str, Any]:
-    rng = np.random.default_rng(SEED)
-    rows = [sample_dimension(dim, rng) for dim in DIMS]
+    sample_root, probe_root = np.random.SeedSequence(SEED).spawn(2)
+    rows = sample_dimensions(sample_root)
     return {
         "schema": "cd-random-defect-spectral/1",
         "seed": SEED,
@@ -329,7 +379,7 @@ def build() -> dict[str, Any]:
         "exact": exact_counts(),
         "samples": rows,
         "audit_comparison": audit_comparison(rows),
-        "exploratory_largest_product": [largest_product(dim, rng) for dim in PROBE_STARTS],
+        "exploratory_largest_product": largest_product(probe_root),
     }
 
 

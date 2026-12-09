@@ -1653,7 +1653,11 @@
       "cwd": "gororoba_quantum",
       "cmd": "\"$PYTHON\" -W error ../scripts/cd_random_defect_spectral.py --check ../docs/evidence/cd-random-defect-spectral/record.json",
       "name": "core-241",
-      "seconds": 17.5
+      "seconds": 17.5,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-random-defect-spectral/record.json"
+      ]
     },
     {
       "suite": "core",

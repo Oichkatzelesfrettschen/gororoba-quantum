@@ -5774,15 +5774,15 @@
     },
     {
       "id": "cd-random-defect-moments",
-      "statement": "For a, b, c independent and uniform on the unit sphere of the Cayley-Dickson algebra of dimension d = 2^n under cd_core.cd_sign: E|(ab)c - a(bc)|^2 = 2(d-2)(d-4)(d+6)/d^3, E|a(ab) - (aa)b|^2 = (d-2)(d-4)(d-8)/(d^2(d+2)) and E(|ab|^2 - 1)^2 = 2 E|a(ab) - (aa)b|^2/(d+2) (0 below the stated thresholds); a(ab) - (aa)b = (|a|^2 I - L_a^T L_a) b for every a and b.",
+      "statement": "For a, b, c independent and uniform on the unit sphere of the Cayley-Dickson algebra of dimension d = 2^n >= 8 under cd_core.cd_sign: E|(ab)c - a(bc)|^2 = 2(d-2)(d-4)(d+6)/d^3, E|a(ab) - (aa)b|^2 = (d-2)(d-4)(d-8)/(d^2(d+2)) and E(|ab|^2 - 1)^2 = 2 E|a(ab) - (aa)b|^2/(d+2); all three are 0 for d < 8; a(ab) - (aa)b = (|a|^2 I - L_a^T L_a) b for every a and b.",
       "domain": "algebra",
       "evidence_class": "mathematical claim",
       "status": "established",
-      "boundary": "The moments are derived from quadraticity, the adjoint identity, independence and the fourth moment of the sphere, with the census and singular-sector sums as inputs; the script enumerates both sums through d = 256 and checks every moment against Monte Carlo at four standard errors. No proof assistant has checked the moment formulas; the pointwise identity is Tower.star_mul_mul_sub_eq of gororoba-math.",
+      "boundary": "The moments are derived from quadraticity, the adjoint identity, independence and the fourth moment of the sphere, with the census and singular-sector sums as inputs; the script enumerates both sums through d = 256, checks every positive moment against Monte Carlo at four standard errors and holds every zero moment below 1e-11. No proof assistant has checked the moment formulas; the pointwise identity is Tower.star_mul_mul_sub_eq of gororoba-math.",
       "evidence": [
         {
           "path": "docs/evidence/cd-random-defect-spectral/record.json",
-          "sha256": "d347ccff4c1cecb9d05d1682ac9763aba0e4d5b93ff82203a272838417f8d47a"
+          "sha256": "13ce766f83e0a6462d59660a917da79d22e9d76ba5a182ef006f97c6b7936fe1"
         }
       ],
       "documents": [
