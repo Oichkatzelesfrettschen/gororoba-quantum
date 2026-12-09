@@ -866,6 +866,34 @@
             }
           ],
           "scope_sha256": "6a2eb0bc7411b9af2379de1637607341b83fceb5da9fc8d9be4fa400af0bc04f"
+        },
+        {
+          "result": "Item 2 narrowed, not closed, by the predictions-first record outer-potential-exact.md (predictions in b0e1b619e). The exact rational outer potential gives a ball-arithmetic majorant abs(delta V) <= 14.3585 / rho^3 on rho >= 5 for C in [16/5, 10] (P1 pass), which removes the fitted-majorant obstruction of outer-tail-remainder-bound.md. An Olver-Langer enclosure bounds the error of the Liouville-Green decaying data on the boundary of the count rectangle by V <= 0.0496 at l_out = 10000 and V <= 0.6136 at l_out = 2000 (P2, P4, P5 pass); at l_out = 400 the bound is 10.46 (P3 fails), approximant error near the turning point. Open: epsilon(kappa) at the near-threshold rows, the solver's Robin start against the approximant, and a Whittaker comparison for a small left-edge bound at l_out = 2000; items 1 and 5 wait on them. The step stays todo.",
+          "observed_at": "2026-12-09T21:06:11+00:00",
+          "revision": "2a5fdbb8960c2a7e22912d3e3e8fef9381839d43",
+          "evidence": [
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer-potential-exact.md",
+              "sha256": "aede79932eb8c351d0c268bfc96552b7c3b38137b0ab26788be193e4aa4ab61d"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer-potential-exact.json",
+              "sha256": "e0fe9386a7358f9453c0a29363bde3aeaed70f9a815c931fab428614a422c260"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer-tail-olver.json",
+              "sha256": "3d8fe1540aebf0a3fd4d7d4df2e8d5a2012caf271d209a444cb00a5d5703ca6c"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer_potential_exact.py",
+              "sha256": "017d9feb37af374e01990a25ef20b19bb36b673ff465df001805f7cd10e78978"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer_tail_olver.py",
+              "sha256": "c35a37bf3db84aaadfab53b5a3ddce3372bda013e81a5f45fbe2e6325569322d"
+            }
+          ],
+          "scope_sha256": "6a2eb0bc7411b9af2379de1637607341b83fceb5da9fc8d9be4fa400af0bc04f"
         }
       ]
     },
