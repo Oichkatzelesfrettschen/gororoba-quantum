@@ -125,7 +125,7 @@ written as the string "inf".
 - The left-edge maximum of T / f^(1/2) lies at C near the box edge nearest the sample (C in [9.97, 10] at 2000, C in
   [3.2, 3.25] at 10000, C in [9.79, 9.89] at 400) and at Im s = 2.34e-3 (2000), 1.07e-4 to 1.16e-4 (10000), 1.12e-2
   (400), the turning region where |kappa| rho_l is of order one.
-- The largest absolute value of T / q is 2.6e-4 (2000, left), 1.9e-5 (10000, left) and 9.5e-3 (400, left).
+- The largest absolute value of T (already divided by q) is 2.6e-4 (2000, left), 1.9e-5 (10000, left) and 9.5e-3 (400, left).
   The mismatch in l is therefore at most q (|T| + |f^(1/2)| eps / (1 - eps)) with those |T|.
 
 ### Predictions against results
