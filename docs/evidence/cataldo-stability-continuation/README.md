@@ -20,6 +20,10 @@
   exactly Coulomb, kappa^2 (1 + (4/3) / rho), so the order-kappa factor of the threshold expansion is the first term of
   a closed-form Whittaker ratio, and the H3 remainder reduces to a potential independent of kappa and of order rho^-3
   (the energy term symbolic, the potential coefficients from 90-digit fits; exploratory).
+- `kappa2-log-extraction.md` decides the kappa^2 ln kappa coefficient of ln(B/A) numerically, with predictions
+  committed first: the red-team formula holds in all three terms at two values of mu, and the near-zone count is
+  refuted in its b3^2 term. With gamma = +0.514 the Wigner shape check closes to 0.3 percent (post-hoc). The
+  script `kappa2_log_extraction.py` writes `kappa2-log-extraction.json`; `--self-test` runs the Whittaker control.
 - `qi_compact.json` is the record that `scripts/cataldo_qi_compact.py --out FILE` writes after `validate()`
   passes: the bump window matched to the Lorentzian flat bound, its window average of the free-fall density, the
   first-order Ricci term of Kontou and Olum along the geodesic, the derivative-term and ambiguity estimates, the
