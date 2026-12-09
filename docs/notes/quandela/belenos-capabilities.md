@@ -4,8 +4,8 @@ This note collects what a `qpu:belenos` job can be programmed to do, each capabi
 retained run that exercised it. It extends [strategy.md](strategy.md) (design guide), the
 [credit runbook](../../runbooks/quandela-credit-optimization.md) (billing and job shape),
 [platform-specifications.md](platform-specifications.md) (chip figures) and [calibration.md](calibration.md); it repeats a fact
-only where the fact has no other home, and links the rest. The procedure that uses it is the `program-quandela-belenos`
-skill of gororoba-infrastructure (`agent-config/skills/program-quandela-belenos/`).
+only where the fact has no other home, and links the rest. The procedure that uses it is `quandela-belenos` of the
+`program-quantum-hardware` skill of gororoba-infrastructure (`agent-config/skills/program-quantum-hardware/quandela-belenos/`).
 
 Evidence classes. **doc** is a statement of Quandela's captured documentation or platform record. **run** is a value
 measured on a retained run, named by its directory under `results/quandela/runs/`. **src** is a line of the Perceval 1.3.1

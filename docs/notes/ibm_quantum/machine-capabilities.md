@@ -5,8 +5,8 @@ what each retained run measured on it, and what no record states. It extends [ib
 (documentation pages and the 2026-10-14 Target snapshot), [hardware-controls.md](hardware-controls.md) (every control the
 repository reaches), [qpu-submission.md](qpu-submission.md) (quota, approval and calibration binding) and
 [heron-r2-readout-resonator.md](heron-r2-readout-resonator.md) (public readout evidence); it repeats a fact only where the
-fact has no other home. The procedure that uses it is the `program-ibm-heron` skill of gororoba-infrastructure
-(`agent-config/skills/program-ibm-heron/`), whose device reference holds one section per machine.
+fact has no other home. The procedure that uses it is `ibm-heron` of the `program-quantum-hardware` skill of
+gororoba-infrastructure (`agent-config/skills/program-quantum-hardware/ibm-heron/`), whose device reference holds one section per machine.
 
 Evidence classes. **read** is a value of the read of 2026-11-28T05:50Z, retained in
 [targets-v2.json](../../evidence/heron_platform/targets-v2.json) by `scripts/heron_target_snapshot.py`
