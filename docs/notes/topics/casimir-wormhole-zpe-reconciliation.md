@@ -311,9 +311,9 @@ r0 = 1e8 m and omega = 3. It admits two exact rewritings, and the second reading
 rewritings do not supply.
 
 - **Exact, proved in the source at the cited commit.** `gororoba-math:lean/GororobaMath/Relativity/CasimirPlate.lean`
-  (commit `0c809bdc69c1a80dc2b18c604376c656a4c58f5c`, SHA-256
-  `778ec0e01019dd9c619ee626494de3f61f9b187493f94e2fbfad04c4181f07f7`; the commit sits on a gororoba-math branch under
-  review and is not on its main branch). For omega and l_P nonzero, which both theorems take as hypotheses,
+  (commit `40f94e60b8c552cb910d44019ca19659ccf2fe9e`, SHA-256
+  `778ec0e01019dd9c619ee626494de3f61f9b187493f94e2fbfad04c4181f07f7`). For omega and l_P nonzero, which both theorems
+  take as hypotheses,
   `garattiniLambda_eq_areaCount` writes
   Lambda = (90/(omega pi^4)) (4 pi r0^2/(4 l_P^2)), the throat area in units of 4 l_P^2 times a coefficient, and
   `garattiniLambda_mul_lPsq` writes Lambda l_P^2 = (90/(omega pi^3)) r0^2. Both follow from the definition of Lambda.
@@ -346,7 +346,7 @@ rewritings do not supply.
   q^2) carries no evidence of a common mechanism. Whether these modes renormalize G and count as species decides the
   Lambda reading and is listed in [the open-work list](../vacuum_field_run_opportunities.md#open-work) as item (d).
 - **Exact, from the two-qubit model.** `gororoba-math:lean/GororobaMath/QuantumEnergy/TwoQubitTeleportation.lean`
-  (commit `0c809bdc69c1a80dc2b18c604376c656a4c58f5c`, SHA-256 `1ba9b71800e618902de29fffe2d97e7656f9faddec5b59e31fe980b5f1c2248f`, on the same branch)
+  (commit `40f94e60b8c552cb910d44019ca19659ccf2fe9e`, SHA-256 `1ba9b71800e618902de29fffe2d97e7656f9faddec5b59e31fe980b5f1c2248f`)
   proves `four_mul_bobDrop_lt_injected` for h nonzero and every k: 4 E_B < E_A for the closed forms of
   [scripts/qet_two_qubit_reference.py](../../../scripts/qet_two_qubit_reference.py), at h = k = 1 E_A = 0.707 and
   E_B = 0.115. The sharper `bobDrop_mul_lt_injected`, for h and k both nonzero, states (4 k^2 + 2 h^2) E_B < k^2 E_A;
@@ -601,9 +601,9 @@ its declared response law; a model-independent statement remains open. The revie
   `778ec0e01019dd9c619ee626494de3f61f9b187493f94e2fbfad04c4181f07f7`) and
   `gororoba-math:lean/GororobaMath/QuantumEnergy/TwoQubitTeleportation.lean` (SHA-256
   `1ba9b71800e618902de29fffe2d97e7656f9faddec5b59e31fe980b5f1c2248f`), both at commit
-  `0c809bdc69c1a80dc2b18c604376c656a4c58f5c` on a branch under review; the section [The amplitude ratio as a count](#the-amplitude-ratio-as-a-count-ei)
+  `40f94e60b8c552cb910d44019ca19659ccf2fe9e`; the section [The amplitude ratio as a count](#the-amplitude-ratio-as-a-count-ei)
   uses `garattiniLambda_eq_areaCount`, `garattiniLambda_mul_lPsq`, `four_mul_bobDrop_lt_injected` and
-  `bobDrop_mul_lt_injected`. The script `ci/compare_qet_closed_forms.sh` on that branch states
+  `bobDrop_mul_lt_injected`. The script `ci/compare_qet_closed_forms.sh` of gororoba-math states
   `|lean - reference| < 1e-9` for `injected`, `bobDrop`, `noisyDrop` and both Hamiltonian matrices against the
   checked-in reference, at thirteen rational couplings and five flip probabilities.
 - QET chain reference and open work: [qet-chain-reference](../../evidence/qet-chain-reference/README.md) and
