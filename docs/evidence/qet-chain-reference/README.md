@@ -33,8 +33,17 @@ g = 2 (paramagnet, k = 0.25), g = 1 (critical, k = 0.5) and g = 1/2 (ordered, k 
   precision at small A_ab, where the difference E_A - (energy after) falls into rounding noise near 1e-14. The
   fits use that form.
 - Dense exact diagonalization acts on state vectors: project with (1 + mu X_a)/2, rotate site b, apply H, and
-  minimize over the angle numerically. It shares no formula with the free-fermion side. Full-space `eigh` serves
-  N = 12 and one `eigh` per parity sector serves N = 14.
+  minimize over the angle numerically. Full-space `eigh` serves N = 12 and one `eigh` per parity sector serves
+  N = 14. The two paths share the model parameters (`H_FIELD` and `coupling(g)`), the Pauli letters, the rotation
+  exp(-i phi Y_b / 2), the three-point sampling of a branch energy at phi = 0, pi/2 and pi that yields C_b and A_ab, and
+  the free-fermion angles, which the dense side takes for its total-energy comparison alone. The dense side computes
+  independently the ground state (`eigh` against the Gaussian covariance), the projector and the rotation as
+  operations on amplitudes (against products of Pauli sums), the energy as a sum over amplitude bit flips, Bob's
+  optimal angle and E_B by numerical minimization, the wrong-sign rise at the negated angles of its own optimum, and
+  the no-communication extraction. A fault in a shared piece passes both paths. The N = 2 comparison with
+  `qet_two_qubit_reference.py`, which builds its own matrices and applies the protocol to density matrices, checks the
+  Hamiltonian terms, the rotation and the sampling at two sites against code outside both paths; `coupling(g)`, the
+  definition g = h / (2k), has no such check.
 
 ## Verification
 

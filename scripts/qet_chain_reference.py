@@ -34,8 +34,9 @@ fixes it.
 Every protocol energy is evaluated generically from Pauli sums; the closed forms above serve as cross-checks.
 
 Arithmetic. float64 throughout; no random draw enters. Record values keep 10 significant digits. The dense side
-applies the projector, the rotation and H to state vectors, minimizes Bob's angle numerically, and shares no
-formula with the free-fermion side.
+applies the projector, the rotation and H to state vectors and minimizes Bob's angle numerically. It shares H_FIELD,
+coupling(g), the Pauli letters, the rotation convention and the three-point sampling of a branch energy in the angle
+with the free-fermion side, and takes the free-fermion angles only for its total-energy comparison.
 
     "$PYTHON" -B -W error scripts/qet_chain_reference.py --out docs/evidence/qet-chain-reference/record.json
     "$PYTHON" -B -W error scripts/qet_chain_reference.py --check docs/evidence/qet-chain-reference/record.json
@@ -556,7 +557,11 @@ def minimize_angle(function: Callable[[float], float]) -> tuple[float, float]:
 
 
 def dense_pair(dense: Dense, psi: np.ndarray, a: int, b: int, angles: tuple[float, float]) -> dict[str, float]:
-    """The protocol on state vectors: project, rotate, apply H; Bob's angle is also optimized numerically."""
+    """The protocol on state vectors: project, rotate, apply H; Bob's angle is also optimized numerically.
+
+    The free-fermion angles enter the total-energy comparison alone; the wrong-sign rise is read at the negated
+    angles of the dense optimum.
+    """
     n = dense.n
     x_psi = apply_site(psi.astype(complex), PAULI_MATRICES[X_LETTER], a, n)
     branches = {mu: 0.5 * (psi + mu * x_psi) for mu in (1, -1)}
@@ -577,7 +582,7 @@ def dense_pair(dense: Dense, psi: np.ndarray, a: int, b: int, angles: tuple[floa
         f0, f_half, f_pi = after(mu, 0.0), after(mu, math.pi / 2), after(mu, math.pi)
         c = (f0 + f_pi) / 2
         sin[mu] = (f0 - f_pi) / 2, f_half - c
-    wrong = after(1, -angles[0]) + after(-1, -angles[1]) - injected
+    wrong = after(1, -optimum[1][0]) + after(-1, -optimum[-1][0]) - injected
     common = [injected - (after(1, phi) + after(-1, phi)) for phi in NO_COMMUNICATION_ANGLES]
     return {
         "E_A": injected,

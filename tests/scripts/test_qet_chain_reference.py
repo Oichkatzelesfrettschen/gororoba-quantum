@@ -199,6 +199,18 @@ def test_reversed_orientation_control_holds_on_a_library_that_returns_the_opposi
         raise AssertionError("the planted orientation fault follows the orientation the SVD returns")
 
 
+def test_dense_wrong_sign_rise_follows_the_dense_optimum_and_not_the_free_fermion_angles() -> None:
+    n, k = 6, chain_reference.coupling(1.0)
+    ground, psi, _ = chain_reference.dense_ground(n, 1.0, k, True)
+    dense = chain_reference.Dense(n, 1.0, k, -ground)
+    own = chain_reference.dense_pair(dense, psi, 1, 3, (0.4, -0.4))
+    other = chain_reference.dense_pair(dense, psi, 1, 3, (-1.1, 0.9))
+    if own["wrong_sign_rise"] != other["wrong_sign_rise"]:
+        raise AssertionError("the dense wrong-sign rise depends on the free-fermion angles")
+    if own["total_at_ff_angles"] == other["total_at_ff_angles"]:
+        raise AssertionError("the free-fermion angles no longer enter the total-energy comparison")
+
+
 def test_exponential_and_power_fits_recover_planted_laws() -> None:
     kappa, power = 1.3, 2.5
     rows = [

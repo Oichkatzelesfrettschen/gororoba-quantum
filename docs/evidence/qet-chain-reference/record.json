@@ -2096,7 +2096,7 @@
    "dense_info": {},
    "dense_no_communication_max": -0.320061234,
    "dense_passivity_margin_min": 0.912195231,
-   "dense_wrong_sign_rise_minus_E_B_min": 5.657569979e-08,
+   "dense_wrong_sign_rise_minus_E_B_min": 5.657097868e-08,
    "ground_state_flipped_orientation": false,
    "k": 0.25,
    "max_abs_difference": {
@@ -2119,7 +2119,7 @@
    "dense_info": {},
    "dense_no_communication_max": -0.397779284,
    "dense_passivity_margin_min": 0.6600563773,
-   "dense_wrong_sign_rise_minus_E_B_min": 1.239475574e-06,
+   "dense_wrong_sign_rise_minus_E_B_min": 1.239426352e-06,
    "ground_state_flipped_orientation": false,
    "k": 0.5,
    "max_abs_difference": {
@@ -2142,7 +2142,7 @@
    "dense_info": {},
    "dense_no_communication_max": -0.6401224616,
    "dense_passivity_margin_min": 0.2589638557,
-   "dense_wrong_sign_rise_minus_E_B_min": 2.450955816e-08,
+   "dense_wrong_sign_rise_minus_E_B_min": 2.44888495e-08,
    "ground_state_flipped_orientation": false,
    "k": 1.0,
    "max_abs_difference": {
@@ -2168,7 +2168,7 @@
    },
    "dense_no_communication_max": -0.320061234,
    "dense_passivity_margin_min": 0.9121952304,
-   "dense_wrong_sign_rise_minus_E_B_min": 5.657491919e-08,
+   "dense_wrong_sign_rise_minus_E_B_min": 5.65661471e-08,
    "ground_state_flipped_orientation": false,
    "k": 0.25,
    "max_abs_difference": {
@@ -2194,7 +2194,7 @@
    },
    "dense_no_communication_max": -0.3977817531,
    "dense_passivity_margin_min": 0.6552183147,
-   "dense_wrong_sign_rise_minus_E_B_min": 5.017472134e-07,
+   "dense_wrong_sign_rise_minus_E_B_min": 5.017118743e-07,
    "ground_state_flipped_orientation": false,
    "k": 0.5,
    "max_abs_difference": {
@@ -2220,7 +2220,7 @@
    },
    "dense_no_communication_max": -0.6401224676,
    "dense_passivity_margin_min": 0.2586276822,
-   "dense_wrong_sign_rise_minus_E_B_min": 2.415158418e-08,
+   "dense_wrong_sign_rise_minus_E_B_min": 2.413673894e-08,
    "ground_state_flipped_orientation": false,
    "k": 1.0,
    "max_abs_difference": {
@@ -3616,7 +3616,7 @@
  },
  "schema": "qet-chain-reference/2",
  "sources": {
-  "qet_chain_reference.py": "5ee98dabf0a9ac7082fb78029a2de8dc41a374e49454edc6391d28857eb5ecbf"
+  "qet_chain_reference.py": "1ad1e9973b945f078782dd8896d90f4a4e7171601847cf0c2adf945f93529eef"
  },
  "two_qubit": [
   {
