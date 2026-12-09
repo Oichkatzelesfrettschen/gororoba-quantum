@@ -598,7 +598,7 @@ its declared response law; a model-independent statement remains open. The revie
   `709a02ae913e86ff0c30de7790b618e885007af36b1bc1b4cbfbceebed776079`) and
   `gororoba-math:lean/GororobaMath/QuantumEnergy/TwoQubitTeleportation.lean` (SHA-256
   `1b3538cfbc2c95c9d62274a37a94892ecf2f29729ab2443fe14d203419635bb9`), both at commit
-  `25de4d576fe9165f11ab7e41e7bcb6e382d5fa80` on a branch under review; the section [The amplitude ratio as a count](#the-amplitude-ratio-as-a-count)
+  `25de4d576fe9165f11ab7e41e7bcb6e382d5fa80` on a branch under review; the section [The amplitude ratio as a count](#the-amplitude-ratio-as-a-count-ei)
   uses `garattiniLambda_eq_areaCount`, `garattiniLambda_mul_lPsq` and `four_mul_bobDrop_lt_injected`. The script
   `ci/compare_qet_closed_forms.sh` on that branch compares the teleportation forms with the checked-in reference.
 - QET chain reference and open work: [qet-chain-reference](../../evidence/qet-chain-reference/README.md) and
