@@ -44,7 +44,8 @@ one.
 ## Consequence for the even modes
 
 Let S(C) collect the eigenvalues of decaying even modes regular at the throat that are non-real with Im(lambda) > 0, or
-real with N_fin <= 0. Each eigenspace is one-dimensional, since the throat admits one regular solution. For two distinct
+real with N_fin <= 0. Each eigenspace is one-dimensional, since the throat admits one regular even solution (indices 0 and 3; the index-3
+solution is odd). For two distinct
 elements lambda and mu of S(C), lambda - conj(mu) != 0, so Lemma 1 makes N_fin[X, Z] = 0; each diagonal entry is 0
 (non-real, Lemma 1) or <= 0 (real, by membership). N_fin is then <= 0 on a two-dimensional span, against Lemma 2.
 Therefore S(C) has at most one element:
@@ -72,11 +73,16 @@ Obstruction:
   kappa it is C^1 with a second derivative that diverges like ln kappa. A Newton-Kantorovich radius needs a Lipschitz
   bound on the kappa derivative, which does not exist; a modulus-of-continuity radius needs a uniform outer-tail
   remainder bound on the disc that reaches 105/32, which is the open part of item 2.
-- Reduction by the consequence above: at each C in (C*, 105/32] the non-real pair is unique if it exists. W(s, C) is
-  analytic in s and continuous in C, so by Hurwitz's theorem the tracked pair at 105/32 continues toward C* unless it
-  reaches the real s^2 axis (a double real root) or leaves Re(s) > 0. Branch identity reduces to an enclosed
-  Im(s^2) != 0 on (C*, 105/32). The double-precision tracker resolves Im(s^2) only above about 1e-10 (the C = 82/25
-  endpoint check), so the reduction stays open.
+- Reduction by the consequence above, where facts 1 to 3 hold at each C used: the non-real pair is then unique if it
+  exists. W(s, C) is analytic in s and continuous in C, so by Hurwitz's theorem on a compact region the tracked pair at
+  105/32 continues toward C* unless it (a) reaches the real s^2 axis as a double real root, (b) leaves Re(s) > 0
+  through the continuum edge Re(s) = 0 at a nonzero point, (c) escapes to infinity, or (d) converges as C -> C*+ to a
+  point other than s = 0, such as a real growing mode of positive finite-part norm, which lies outside S(C*). A family
+  with one pair at every parameter can lose it through infinity (t^2 s^4 + 1 = 0 at t -> 0, review example), so (c)
+  needs a uniform bound on |s|. Branch identity therefore needs an enclosed Im(s^2) != 0 on (C*, 105/32), a uniform
+  root bound, and the limit s -> 0 at C*; the facts 1 to 3 at every C of the interval (three sampled rationals here)
+  join those needs. The double-precision tracker resolves Im(s^2) only above about 1e-10 (the C = 82/25 endpoint
+  check), so the reduction stays open.
 
 Next discriminating step: an interval-arithmetic or extended-precision evaluation of Im(s^2) on a cover of
 (C*, 105/32), or item 2's remainder bound with the kappa ln kappa modulus.

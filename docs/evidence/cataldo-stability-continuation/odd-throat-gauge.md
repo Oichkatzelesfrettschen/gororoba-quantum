@@ -18,11 +18,12 @@ A comoving perturbation with a regular metric therefore has X'(0) = 0.
 
 ## The gauge freedom at the throat
 
-A radial displacement xi(y) exp(s t) shifts X by r0' xi = 2 y xi, so X'(0) shifts by 2 xi(0): the value of X'(0) is
-the coordinate displacement of the throat, which the gauge fixes. The radial velocity shifts as
-delta u^y -> delta u^y + s u^t xi, so xi = -delta u^y / (s u^t) reaches the comoving gauge, and the time
-displacement that restores the diagonal metric is an integral of xi. Both are regular when the metric and velocity
-perturbations are regular and s != 0. A regular odd perturbation with X'(0) != 0 in another gauge is therefore the
+A coordinate change y -> y + xi(y) exp(s t) shifts the radial velocity as delta u^y -> delta u^y + s u^t xi and the
+areal radius as X -> X - r0' xi = X - 2 y xi, so X'(0) shifts by -2 xi(0): the value of X'(0) is the coordinate
+displacement of the throat, which the gauge fixes. xi = -delta u^y / (s u^t) reaches the comoving gauge. The time
+displacement T(y) exp(s t) that then restores g_ty = 0 solves T' = exp(2 (m0 - n0)) s xi plus a regular multiple of the
+off-diagonal perturbation, a first-order equation with coefficients smooth at the throat (u^t = exp(-n0) > 0). Both
+displacements are regular when the metric and velocity perturbations are regular and s != 0. A regular odd perturbation with X'(0) != 0 in another gauge is therefore the
 image of a regular comoving one, where X'(0) = 0 holds by the constraint.
 
 Physical reading: to linear order in a growing mode, the throat stays on the fluid element at y = 0.

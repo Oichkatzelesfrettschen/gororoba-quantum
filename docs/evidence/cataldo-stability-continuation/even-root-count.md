@@ -87,9 +87,10 @@ Run on the compute workstation from the committed script (sha256
 `3ae06192de10b3c992975d506d1f0891b5311da191e8df384905280701c8f55e`), 291 s wall, 252 MB peak; record
 [even-root-count.json](even-root-count.json) (sha256 `069177886e45b3a5feeef59d3c8abbeae969a2e24ba3fc409b75d4e023884070`). Every row passes both aliasing controls (fourfold
 sampling and quadrant sum), no winding reaches a cap, and the cut endpoint stays at or below -2.37e-6 on every row, so
-the phase factor is analytic on the rectangle.
+E is analytic and nonzero on the rectangle. E/|E| is not holomorphic, but it carries the boundary argument of E, whose
+winding is zero, and the positive divisor |E| leaves the argument unchanged, so W E/|E| winds as W does.
 
-| C | count A | count B | quadrants (A) | smallest normalized modulus | points |
+| C | count A | count B | quadrants (A) | smallest normalized modulus | points (larger of A and B) |
 |---|---|---|---|---|---|
 | 10 | 2 | 2 | [1,0,0,1] | 0.484 | 1606 |
 | 361/40 | 2 | 2 | [1,0,0,1] | 0.466 | 1606 |
@@ -123,3 +124,12 @@ Reading:
   above; the phase sampling is a numerical check, not an enclosure. Growth rates below 7e-4 (the pair for C <= 4) are
   outside the count. The finite-part form argument in [finite-part-form-index.md](finite-part-form-index.md) bounds the
   non-real pairs at every C independently of this count.
+
+## Fourth run (review round): byte-stable record
+
+The local review found wall-clock times (`build_s`, `count_s`) in every row of the third run's record, so a rerun could
+not reproduce its bytes, and a key named `phase_factor_analytic` for a property of E, not of E/|E|. The script at
+`2eb0b5db2` (sha256 `9e70db1bf9b9d1bf65c46c001af9454f1d04fe9b2e8a3b7c9c4dbad7e416084c`) prints the times to
+stderr and records the key as `outer_factor_analytic`. Two runs of it write identical bytes (sha256
+`9d93431c8690b3004fbff59691755808eb529c90febd55678942814b091bc956`), and every other field of every row equals the third
+run's. The record above is this run's.
