@@ -131,20 +131,30 @@ def blas_pools() -> list[dict[str, Any]]:
     return sorted(pools, key=lambda pool: (pool["library"], pool["core"], pool["threads"]))
 
 
+def blas_bound_holds(pools: Sequence[dict[str, Any]], system: str) -> bool:
+    """Whether the listed BLAS libraries satisfy the one-thread bound on the platform named by sys.platform.
+
+    An empty list is accepted on darwin alone, where the numpy wheels link Apple Accelerate and threadpoolctl lists
+    no library; on every other platform an empty list means the bound reached nothing and the run stops.
+    """
+    if not pools:
+        return system == "darwin"
+    return all(pool["threads"] == 1 for pool in pools)
+
+
 @contextmanager
 def single_blas_thread() -> Iterator[None]:
     """Hold every loaded BLAS library at one thread, whatever OPENBLAS_NUM_THREADS the caller exported.
 
     The last bits of an SVD or an eigensolve follow the BLAS thread count (docs/runbooks/library-flags.md), and the
     record's bytes are those of the single-thread reduction order. A spawned pool worker keeps a caller's variable
-    (parallel.py) and reads it when it imports numpy, so each pool item applies this bound itself. A BLAS that
-    threadpoolctl cannot see (Apple Accelerate behind the macOS numpy wheels) leaves the list of pools empty: the
-    bound then covers nothing, the record's environment block shows the empty list, and the byte comparison of
-    --check decides on that platform.
+    (parallel.py) and reads it when it imports numpy, so each pool item applies this bound itself. On darwin the
+    bound covers nothing (blas_bound_holds), and the byte comparison of --check, which leaves the environment block
+    out, is the only check of the reduction order there.
     """
     with threadpool_limits(limits=1, user_api="blas"):
         pools = blas_pools()
-        require(all(pool["threads"] == 1 for pool in pools), "every visible BLAS library runs on one thread")
+        require(blas_bound_holds(pools, sys.platform), "every BLAS library runs on one thread")
         yield
 
 

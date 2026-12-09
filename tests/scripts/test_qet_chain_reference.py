@@ -156,6 +156,20 @@ def test_wrong_orientation_of_the_lowest_mode_is_corrected_and_its_absence_is_ca
         raise AssertionError("a reversed lowest mode passed without the correction")
 
 
+def test_an_empty_blas_list_passes_the_bound_on_darwin_alone() -> None:
+    one = [{"library": "openblas", "core": "Zen", "threads": 1}]
+    wide = [{"library": "openblas", "core": "Zen", "threads": 3}]
+    verdicts = [
+        chain_reference.blas_bound_holds([], "darwin"),
+        chain_reference.blas_bound_holds([], "linux"),
+        chain_reference.blas_bound_holds(one, "linux"),
+        chain_reference.blas_bound_holds(wide, "linux"),
+        chain_reference.blas_bound_holds(wide, "darwin"),
+    ]
+    if verdicts != [True, False, True, False, False]:
+        raise AssertionError(f"bound verdicts {verdicts}")
+
+
 def test_blas_bound_holds_whatever_thread_count_the_caller_set() -> None:
     if not chain_reference.blas_pools():
         pytest.skip("threadpoolctl sees no BLAS library on this platform (Apple Accelerate)")
