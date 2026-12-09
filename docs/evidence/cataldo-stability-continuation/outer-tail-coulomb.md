@@ -52,6 +52,7 @@ agree.
   (2 kappa)^(2 mu) (DLMF 13.14.33).
   - The Gamma function 0.049 from a pole, Gamma(1/2 - mu - lambda) at 1/2 - mu = -1.9512, sits in the denominator.
     It gives B / A a simple zero at lambda = 0.048844, kappa = -0.073266, and makes alpha_1 large through tan(pi mu).
+    Step 2 of threshold-expansion.md read it as a pole that makes the radius small. The radius is small only for ln g.
   - The series of g(kappa) itself converges out to the numerator pole at lambda = 1/2 + mu, |kappa| = 4.4267.
   - The series of ln g, which the first-order formula expands, converges only for |kappa| < 0.07327.
   - The tracked rows reach |kappa| = sqrt(|s^2| / 3) = 0.140 at C = 7/2 (Re(s^2) = -0.0590 in continuation.json), beyond
