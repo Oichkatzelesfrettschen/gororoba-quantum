@@ -331,15 +331,15 @@ the multifractal spectrum has alpha >= 0 and 0 <= f <= D; the binomial cascade a
   1 um. The framework's term -d/dd(pi^2 hbar c / (240 d^4)) differentiates a pressure: 5.2e8 N/m^3 at 100 nm, positive
   where P is negative [E].
 - Higgs portal V = (lambda/2) phi^2 abs(H)^2: with an assumed Standard Model width of 4.07 MeV and BR(h -> invisible)
-  < 0.107 (ATLAS 2023 [U]), Gamma_inv < 0.488 MeV and abs(lambda) < 1.0e-2 for a light scalar, 1.9e-2 at 60 GeV [E].
+  < 0.107 (ATLAS, Phys. Lett. B 842 137963, arXiv 2301.10731 p. 1 [P]), Gamma_inv < 0.488 MeV and abs(lambda) < 1.0e-2 for a light scalar, 1.9e-2 at 60 GeV [E].
   A term linear in the doublet H breaks SU(2) invariance [T].
-- GW170817 with GRB 170817A bounds the speed of gravity to -3e-15 to +7e-16 of c (Abbott et al., ApJL 848 L13 [U]); a
+- GW170817 with GRB 170817A bounds the speed of gravity to -3e-15 to +7e-16 of c (Abbott et al., ApJL 848 L13, arXiv 1710.05834 p. 6 [P]); a
   conformal addition kappa phi^2 g leaves the null cones unchanged and shows up only as a scalar polarization [T].
-- The inverse-square law holds down to 52 um (Lee et al., PRL 124 101101 [U]).
+- The inverse-square law holds down to 52 um (Lee et al., PRL 124 101101, p. 1 [P]).
 - At 300 K, kT = 25.85 meV and kT/h = 6.25 THz [E]; schorl is Fe(2+)-rich and every formula unit carries boron, both of
   whose isotopes have nuclear spin, so a coherence claim needs measured T_1 and T_2 [T].
 - A 1 cm^2 x 2 mm slab warmed by 1 K gives 28 to 151 V open-circuit for an assumed pyroelectric coefficient of 1 to 4
-  uC m^-2 K^-1 and eps_r 6 to 8 [E]; iron lowers the coefficient (Hawkins, McKinnon and Schneeberger 1995 [P]).
+  uC m^-2 K^-1 and eps_r 6 to 8 [E]; FeO content lowers the coefficient linearly from 0.01 to 14.6 wt% (Hawkins, McKinnon and Schneeberger 1995, p. 1 [P]).
 
 **What a test of the framework needs.** A well-typed model: the action of a real scalar with mass, quartic
 self-coupling, xi R phi^2 and the Higgs portal, coupled to a bath through damping gamma and noise with
@@ -347,7 +347,7 @@ self-coupling, xi R phi^2 and the Higgs portal, coupled to a bath through dampin
 any integrator of it must keep (proposal, not run). Four tourmaline measurements, each blocked on a sample and an
 instrument: the pyroelectric and piezoelectric control at fixed temperature and stress (first, since every other
 reading depends on it); the Casimir torque of a birefringent slab against a liquid crystal (Somers et al., Nature 564
-386 [U]); pulsed EPR of the Fe and Mn centres for T_1 and T_2; Kelvin-probe maps of the surface potential.
+386, p. 1 [P]); pulsed EPR of the Fe and Mn centres for T_1 and T_2; Kelvin-probe maps of the surface potential.
 
 ## Appendix: claims removed
 
