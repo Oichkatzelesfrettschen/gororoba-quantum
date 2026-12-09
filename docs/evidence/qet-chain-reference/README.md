@@ -189,11 +189,14 @@ N = 512 and 1024 as items (a) and (c).
   every curve pair at the critical lengths, and on the N = 2 and k = 0 controls.
 - The protocol paper (Hotta, arXiv:0803.0348) was not available in the local cache. Every equation here is derived in
   the module docstring and checked by dense ED; none is quoted from the paper.
-- The bytes follow the CPU's numeric path. The record was written on the OpenBLAS SkylakeX core with numpy's X86_V4 and
-  AVX512_ICL targets (its `environment` block names them) and is byte-identical when written in the runner image on
-  that CPU. One run forced by hand to the Haswell core and numpy's X86_V3 target (exploratory: the repository's
-  native-path rule keeps both caps out of every record writer) changed 447 fields outside `environment` and `sources`:
-  the fields at the 1e-14 floor, the pair that attains the ordered-phase passivity minimum, and the fitted parameters by
-  at most 1.5e-7. The byte replay of `core-record-check-09` therefore holds on a CPU of the recorded path, and a replay
-  on a Haswell-core CPU needs the record rewritten there.
+- The bytes follow the CPU's numeric path. The record was written on a Zen 4 CPU with the OpenBLAS SkylakeX core and
+  numpy's X86_V3, X86_V4 and AVX512_ICL targets (its `environment` block names them), and a write in the runner image
+  on that CPU reproduces it byte for byte. Its byte replay holds on a CPU that takes the same path, as `ci/AGENTS.md`
+  states for a record from a Zen 4 runner with AVX-512 dispatch. One run forced by hand to the Haswell core and
+  numpy's X86_V3 target (exploratory: the repository's native-path rule keeps both caps out of every record writer)
+  changed 447 fields outside `environment` and `sources`, in the critical-length curves, the dense agreement table, the
+  three phases, the two-qubit controls and the prediction checks. The changes are the values at the 1e-14 floor, the
+  dense angle differences (at most 7e-8), the dense wrong-sign rise (at most 5.4e-11), the fitted parameters (at most
+  1.5e-7) and the pair that attains the ordered-phase passivity minimum. `core-record-check-09` on a Haswell-core CPU,
+  the AVX2 build host included, therefore needs the record rewritten there through `ci/runner_image_rebind.sh`.
 - Fits at N = 512 and 1024 are exploratory.
