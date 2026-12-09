@@ -49,8 +49,9 @@ met the same predictions (largest abs(z) 2.11); the QRNG seed replaced it before
 ## Comparison with the audit's table
 
 - Alternativity: the audit's means 0.52, 0.74, 0.87, 0.94, 0.97 (d = 16 to 256) lie within 0.01 of the replay's
-  0.523, 0.750, 0.870, 0.932, 0.968, and below the exact RMS values 0.540, 0.761, 0.878, 0.938, 0.969, as Jensen
-  requires of a population mean.
+  0.523, 0.750, 0.870, 0.932, 0.968. Against the exact RMS values 0.540, 0.761, 0.878, 0.938, 0.969, the first three
+  sit below and the last two sit 0.002 and 0.001 above; Jensen bounds the population mean by the RMS, and a sample
+  mean that close to its bound can pass it.
 - Associator: the means 1.06 to 1.37 (d = 8 to 64) lie within 0.04 of the replay's 1.096, 1.317, 1.376, 1.397. At
   d = 128 the quoted 1.45 lies 0.043 above the replay's 1.407 and 0.037 above the population RMS 1.4130, which bounds
   the population mean (Jensen) but not a sample mean; with the per-sample spread of 0.123, a sample mean that high is

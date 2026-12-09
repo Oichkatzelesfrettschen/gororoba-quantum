@@ -90,3 +90,17 @@ the conjecture says such a set of size d / 8 exists and no element exceeds it.
 Prediction at d = 64: the same probe, with 256 starts, reaches 2 sqrt 2 = 2.82842712 to 1e-8 and never exceeds it.
 Falsifiers: any start that ends above 2.82842713 refutes the upper half; a best value below 2.8284 after 256 starts
 counts against the lower half (weakly, since the probe is a local ascent).
+
+## Amendment after review (2026-12-09)
+
+The predictions above stand as committed. Review changed how the run tests them, after the first record
+(d48a5ab3e) had met every prediction with largest abs(z) 2.11:
+
+- The falsifier "more than 4 standard errors from the exact value" applies to the positive exact values. An exact
+  zero (the associator below d = 8, the alternativity and norm defects through d = 8) has a zero standard error, so it
+  is tested as a control: a sample mean square of 1e-11 or more refutes it.
+- The calendar-date seed 20261209 is replaced by the QRNG value 43800 (index 24 of
+  docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json), and every sample chunk, check and probe start draws from its own
+  SeedSequence child, so the record does not depend on the worker count. The regenerated record met the same
+  predictions (largest abs(z) 1.87; probe values 1.41421356, 2, 2.82842712).
+- Each probe start also checks abs(ab) <= sqrt(d/8) + 1e-9, the upper falsifier of the d = 64 prediction.

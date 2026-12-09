@@ -19,10 +19,11 @@ algebra (cd_core.cd_sign), with L_a left multiplication and M_a = L_a^T L_a:
 
 The script enumerates S(D) and N(D) from the sign table, compares them with
 the closed forms, samples the three defects at D = 1 to 256 and compares each
-positive exact mean square with the sample at four standard errors; an exact
-zero (D < 8, and the associator at D < 8) is a control held below TOL. It also
-probes the largest |ab| over unit pairs by alternating singular vectors
-(exploratory). Predictions were recorded first in
+positive exact mean square with the sample at four standard errors. The closed
+forms hold for D >= 8, and each moment is 0 below; an exact zero (the associator
+below D = 8, the alternativity and norm defects through D = 8) is a control held
+below TOL. It also probes the largest |ab| over unit pairs by alternating
+singular vectors (exploratory). Predictions were recorded first in
 docs/evidence/cd-random-defect-spectral/PREDICTIONS.md.
 """
 

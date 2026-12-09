@@ -5778,7 +5778,7 @@
       "domain": "algebra",
       "evidence_class": "mathematical claim",
       "status": "established",
-      "boundary": "The moments are derived from quadraticity, the adjoint identity, independence and the fourth moment of the sphere, with the census and singular-sector sums as inputs; the script enumerates both sums through d = 256, checks every positive moment against Monte Carlo at four standard errors and holds every zero moment below 1e-11. No proof assistant has checked the moment formulas; the pointwise identity is Tower.star_mul_mul_sub_eq of gororoba-math.",
+      "boundary": "The moments are derived from quadraticity, the adjoint identity, independence and the fourth moment of the sphere, with the census and singular-sector sums as inputs; the script enumerates both sums through d = 256, checks every positive moment against Monte Carlo at four standard errors and holds every zero moment below 1e-11. No proof assistant has checked the moment formulas; the pointwise identity is Tower.star_mul_mul_sub_eq of gororoba-math (lean/GororobaMath/CayleyDickson/AlternativeIdentities.lean, sha256 5f5d928d10765e3e23d7dbd0a8a4429878b4a06ee4301a4dd4bf0ca88af8be25, gororoba-math commit e3002da86b6014152a31e41e4c344c54266ab381).",
       "evidence": [
         {
           "path": "docs/evidence/cd-random-defect-spectral/record.json",
