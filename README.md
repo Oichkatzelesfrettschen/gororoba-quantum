@@ -10,8 +10,8 @@ observables. [docs/README.md](docs/README.md) maps every document by area and ta
 
 - Pick the interpreter for the task from [docs/PYTHON.md](docs/PYTHON.md#defaults); exploratory hypercomplex and quantum work starts on `gq-max`, and retained records stay on the pinned interpreters.
 - Pick the algebra library for the dimension from [docs/notes/hypercomplex-libraries.md](docs/notes/hypercomplex-libraries.md); `cd_core` stays the specification.
-- Machine skills, by name: `program-ibm-heron` (its device reference covers ibm_fez, ibm_kingston and ibm_marrakesh), `program-quandela-belenos` and `program-quantum-inspire-tuna17`.
-- Capability notes: `docs/notes/ibm_quantum/machine-capabilities.md` and `docs/notes/quandela/belenos-capabilities.md`; the routing table `docs/notes/machine-routing.md`. These three land through their own pull requests and carry no link until then.
+- Machine skills, by name: `program-ibm-heron` (its device reference covers ibm_fez, ibm_kingston and ibm_marrakesh), `program-iqm-garnet`, `program-quandela-belenos` and `program-quantum-inspire-tuna17`.
+- Capability notes: [docs/notes/ibm_quantum/machine-capabilities.md](docs/notes/ibm_quantum/machine-capabilities.md) and [docs/notes/quandela/belenos-capabilities.md](docs/notes/quandela/belenos-capabilities.md); the routing table [docs/notes/machine-routing.md](docs/notes/machine-routing.md).
 
 The [source index](docs/INDEX.md) separates hosted papers from ignored local copies.
 The [source library](docs/sources/README.md) retains licensed primary PDFs, per-paper notes,
