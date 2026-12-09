@@ -62,25 +62,60 @@ def _run_scaled(prob: Any, s2: np.ndarray, i_from: int, i_to: int, x: Any, v: An
     return x, v
 
 
+def inward_phase(prob: Any, s2: np.ndarray) -> np.ndarray:
+    """Im of the integral of the decaying local root r(s, l) from the match to l_out (trapezoid rule on the nodes).
+
+    E(s) = exp(int r dl) is analytic and nonzero on Re(s) > 0, because gamma^2 + 4 (alpha s^2 - beta) avoids the
+    negative real axis there for every l >= SHOOT_MATCH (the outer potential is positive). W E has the zeros of W and
+    winds as W does, while E removes the phase l_out Im(kappa) that the inward solution gathers.
+    """
+    (al, be, ga) = prob.at_nodes
+    i0, i1 = prob.i_match, len(prob.nodes) - 1
+    total = np.zeros_like(s2)
+    prev = None
+    for lo in range(i0, i1 + 1, 2048):
+        hi = min(lo + 2048, i1 + 1)
+        a, b, g = al[lo:hi, None], be[lo:hi, None], ga[lo:hi, None]
+        r = (-g - np.sqrt(g * g + 4 * (s2[None, :] * a - b) + 0j)) / 2
+        h = np.diff(prob.nodes[lo:hi])[:, None]
+        total = total + np.sum(0.5 * h * (r[1:] + r[:-1]), axis=0)
+        if prev is not None:
+            total = total + 0.5 * (prob.nodes[lo] - prob.nodes[lo - 1]) * (prev + r[0])
+        prev = r[-1]
+    return np.asarray(total.imag)
+
+
+def cut_endpoint_max(prob: Any) -> float:
+    """The largest (beta - gamma^2 / 4) / alpha from the match to l_out; E(s) is analytic on Re(s) >= DELTA when it is
+    below DELTA^2."""
+    (al, be, ga) = prob.at_nodes
+    sl = slice(prob.i_match, len(prob.nodes))
+    return float(np.max((be[sl] - ga[sl] ** 2 / 4) / al[sl]))
+
+
 def matching_unit(prob: Any, s: np.ndarray) -> np.ndarray:
-    """W(s^2) divided by the positive scale |x_o||v_i| + |v_o||x_i|: the phase of W, modulus in [0, 1]."""
+    """W(s^2) E(s) / |W(s^2) E(s)|-scaled: W over the positive scale |x_o||v_i| + |v_o||x_i|, times the phase of E."""
     s2 = s * s
     x0, v0, xe, ve = prob._starts(s2, "robin")
     xo, vo = _run_scaled(prob, s2, 0, prob.i_match, x0 * np.ones_like(s2), v0 * np.ones_like(s2))
     xi, vi = _run_scaled(prob, s2, len(prob.nodes) - 1, prob.i_match, xe, ve)
     w = xo * vi - vo * xi
-    return np.asarray(w / (np.abs(xo) * np.abs(vi) + np.abs(vo) * np.abs(xi)))
+    unit = w / (np.abs(xo) * np.abs(vi) + np.abs(vo) * np.abs(xi))
+    return np.asarray(unit * np.exp(1j * inward_phase(prob, s2)))
 
 
-def _boundary(n_edge: int) -> np.ndarray:
-    a, b, c, d = complex(DELTA, -S_IM), complex(S_RE, -S_IM), complex(S_RE, S_IM), complex(DELTA, S_IM)
+def _boundary(n_edge: int, rect: tuple[float, float, float, float] = (DELTA, S_RE, -S_IM, S_IM)) -> np.ndarray:
+    x0, x1, y0, y1 = rect
+    a, b, c, d = complex(x0, y0), complex(x1, y0), complex(x1, y1), complex(x0, y1)
     t = np.linspace(0.0, 1.0, n_edge, endpoint=False)
     return np.concatenate([a + (b - a) * t, b + (c - b) * t, c + (d - c) * t, d + (a - d) * t])
 
 
-def winding(f: Any, n_edge: int = 400) -> dict[str, Any]:
+def winding(
+    f: Any, n_edge: int = 400, rect: tuple[float, float, float, float] = (DELTA, S_RE, -S_IM, S_IM)
+) -> dict[str, Any]:
     """Winding number of f on the rectangle boundary, bisecting every segment whose phase step exceeds the limit."""
-    s = _boundary(n_edge)
+    s = _boundary(n_edge, rect)
     vals = f(s)
     while True:
         nxt = np.roll(vals, -1)
@@ -112,14 +147,25 @@ def count_item(item: tuple[str, str]) -> dict[str, Any]:
     t0 = time.perf_counter()
     prob = cws._Shooting(f"stiff:{c}", l_out, y0)
     t1 = time.perf_counter()
-    res = winding(lambda s: matching_unit(prob, s))
+    endpoint = cut_endpoint_max(prob)
+    f = lambda s: matching_unit(prob, s)  # noqa: E731
+    res = winding(f)
+    res["cut_endpoint_max"] = endpoint
+    res["phase_factor_analytic"] = bool(endpoint < DELTA**2)
+    # Aliasing controls: a fourfold initial sampling, and the four quadrants, must give the same count.
+    res["winding_n4"] = winding(f, n_edge=1600)["winding"]
+    xm, quads = (DELTA * S_RE) ** 0.5, []
+    for rect in ((DELTA, xm, -S_IM, 0.0), (xm, S_RE, -S_IM, 0.0), (xm, S_RE, 0.0, S_IM), (DELTA, xm, 0.0, S_IM)):
+        quads.append(winding(f, rect=rect)["winding"])
+    res["quadrant_windings"] = quads
+    res["alias_consistent"] = bool(res["winding_n4"] == res["winding"] == sum(quads))
     res.update({"c": c, "discretization": disc, "l_out": l_out, "y0": y0, "build_s": t1 - t0})
     res["count_s"] = time.perf_counter() - t1
     return res
 
 
 def self_test() -> None:
-    """Counter control on the solver at C = 10 (discretization A): an injected zero inside adds one, outside adds none."""
+    """Counter control at C = 10 (discretization A): an injected zero inside adds one, outside adds none."""
     prob = cws._Shooting("stiff:10", 400.0, 1e-5)
     base = winding(lambda s: matching_unit(prob, s))["winding"]
     inside = winding(lambda s: matching_unit(prob, s) * (s - complex(1.0, 0.5)))["winding"]
@@ -155,7 +201,10 @@ def main(argv: list[str]) -> int:
         json.dump(record, fh, indent=2, sort_keys=True)
         fh.write("\n")
     for r in rows:
-        print(r["c"], r["discretization"], r["winding"], round(r["winding_raw"], 6), r["points"], f"{r['min_unit_modulus']:.2e}")
+        print(
+            r["c"], r["discretization"], r["winding"], r["winding_n4"], r["quadrant_windings"], r["alias_consistent"],
+            r["points"], f"{r['min_unit_modulus']:.2e}",
+        )  # fmt: skip
     return 0
 
 

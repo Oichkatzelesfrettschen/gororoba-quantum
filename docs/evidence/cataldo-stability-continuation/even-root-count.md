@@ -48,3 +48,26 @@ the pair inside for C >= 9/2 and outside for C <= 4. Below C*, the real growing 
 Claim ceiling: one discretization family, double precision, sampled C, the rectangle above. Growth rates below 7e-4,
 modes with abs(Im s) > 3 or Re(s) > 2, and C between the samples stay outside the count; the phase sampling is a
 numerical check, not an enclosure.
+
+## First run (from `83cd86143`): void, phase aliasing in the counter
+
+| C | 10 | 361/40 | 321/40 | 281/40 | 6 | 5 | 9/2 | 4 | 15/4 | 7/2 | 17/5 | 33/10 | 13/4 | 16/5 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A (l_out 400) | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 0 | 2 | 1 | 1 |
+| B (l_out 2000) | 2 | 4 | 4 | 4 | 4 | 4 | 4 | 2 | 2 | 4 | 4 | 4 | 3 | 3 |
+
+E1 failed at 11 of 14 C, and both discretizations exceeded the tracked count at C = 4 and 15/4. An exploratory
+localization, which bisects the rectangle and counts each part, found exactly the tracked roots at C = 361/40 (a pair
+at s = 0.0548 +- 1.2125 i in both A and B) and 16/5 (one zero at s = 0.142 on B), and nothing at C = 4 or 17/5.
+
+Mechanism: along the contour, arg W turns at about sqrt(1/3) l_out radians per unit of s (6900 rad up the right edge at
+l_out = 2000). The first 400 points per edge stepped about 17 rad, `angle()` wraps each step into (-pi, pi], and a
+segment whose true step wraps to under 0.3 rad was never bisected, so whole turns appeared and vanished. The
+injected-zero control could not see it, since the factor (s - z0) turns slowly. The localization's own top-level
+rectangle has the same defect, so its empty results at C = 4 and 17/5 are leads, not counts.
+
+Fix (commit below): W is multiplied by the phase of E(s) = exp(int r(s, l) dl), with r the decaying local root from the
+match to l_out. E is analytic and nonzero on the rectangle when the cut endpoint (beta - gamma^2/4)/alpha stays below
+delta^2 at every node there; the script records that endpoint and the row is void otherwise. Two aliasing controls join
+each row: the count must not change with a fourfold initial sampling, and the four quadrants (split at Re(s) =
+sqrt(delta S_re) and Im(s) = 0) must sum to it. The predictions E1 to E5 above stand unchanged for the rerun.
