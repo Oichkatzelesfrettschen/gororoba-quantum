@@ -641,6 +641,30 @@
             }
           ],
           "scope_sha256": "f13541825c76b41583c8f5b7d78115b6c6b6801f5048cc2f92dfb5d39cfdbe87"
+        },
+        {
+          "observed_at": "2026-12-09T07:02:48+00:00",
+          "revision": "0a89b73688c42b2b0de1db3bb8fcd6f83c2b2761",
+          "result": "Revalidated after the note gained the section \"The amplitude ratio as a count\" and two reference bullets: the diff of the note from origin/main (08f6347de) to 0a89b7368 adds 63 lines and removes none, so radial-stability finding 7 and every passage the stop report cites keep their text; threshold-expansion.md, threshold-hypotheses.md and threshold-hypotheses.json carry the digests of the stop-report receipt. The stop report and its open successor steps stand as recorded.",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "271f43fe5535ea045f0c9b16566558dda5d67e1c70b1b9dbdc392269b74a38c8"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-expansion.md",
+              "sha256": "bd4809856b8f7da086432013b85efc64eb445b6004572c0adac8bbcc3bec8faa"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-hypotheses.md",
+              "sha256": "1fcf3fd0b054890931c4b804ef3adf63a839fd1affb3794b11b11c08376c0c32"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-hypotheses.json",
+              "sha256": "a8bb896b22213e4dabb0b845915197f36b44accc785dabe32267aab4936a2720"
+            }
+          ],
+          "scope_sha256": "f13541825c76b41583c8f5b7d78115b6c6b6801f5048cc2f92dfb5d39cfdbe87"
         }
       ]
     },
