@@ -127,7 +127,9 @@ Reading:
 ## Post-hoc consistency with the Wigner rows: expectation
 
 Written before the computation, from a hand estimate on rows already seen in
-[outer-tail-coulomb.md](outer-tail-coulomb.md), so this is a consistency check and not a test.
+[outer-tail-coulomb.md](outer-tail-coulomb.md), so this is a consistency check and not a test. The commit meant to
+record it first failed (an untracked file in a path-limited commit), and the expectation landed with its result in
+`e91f7e2b6`; only the session record dates it before the computation.
 
 The shape check there leaves a miss of the exact Whittaker ratio that grows as about -0.7 k^2. Multiplying G(i q) by
 (1 + gamma (i q)^2 ln(i q)) with gamma = +0.514 (C*, used at every row; b3 and b4 are fitted only at C*) should close 40
