@@ -166,7 +166,8 @@ The last bits of an SVD or an eigensolve follow the BLAS thread count: between o
 N = 192 ordered-phase covariance and of the N = 12 dense ground vector differ (measured on the workstation). The script
 holds every loaded BLAS library at one thread through threadpoolctl, in the parent and inside each pool item, so
 `--out` and `--check` give the same bytes whatever `OPENBLAS_NUM_THREADS` the caller exports, and the `environment`
-block of the record lists the libraries with their thread counts. A `--check` takes about 240 s on one worker and 133 s at 32 workers
+block of the record names the numeric path it was written on: the numpy dispatch targets, each BLAS library with its
+kernel core and thread count, and the kernel caps. A `--check` takes about 240 s on one worker and 133 s at 32 workers
 (measured on the workstation). Two gates run the script: `core-self-test-09` runs `--self-test` with the other
 self-tests of its group, and `core-record-check-09` runs `--check` alone, because its cost exceeds the 27 s bound
 of the other record-check groups.

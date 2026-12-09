@@ -49,6 +49,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import platform
 import sys
 from bisect import bisect_right
@@ -60,6 +61,7 @@ from typing import Any
 
 import numpy as np
 import scipy
+from numpy._core._multiarray_umath import __cpu_dispatch__, __cpu_features__
 from scipy.linalg import eigh
 from scipy.optimize import minimize_scalar
 from threadpoolctl import threadpool_info, threadpool_limits
@@ -116,13 +118,17 @@ def require(condition: bool, message: str) -> None:
 
 
 def blas_pools() -> list[dict[str, Any]]:
-    """Library name and thread count of each BLAS library loaded into this process."""
+    """Library name, selected kernel core and thread count of each BLAS library loaded into this process."""
     pools = [
-        {"library": str(pool["internal_api"]), "threads": int(pool["num_threads"])}
+        {
+            "library": str(pool["internal_api"]),
+            "core": str(pool.get("architecture")),
+            "threads": int(pool["num_threads"]),
+        }
         for pool in threadpool_info()
         if pool["user_api"] == "blas"
     ]
-    return sorted(pools, key=lambda pool: (pool["library"], pool["threads"]))
+    return sorted(pools, key=lambda pool: (pool["library"], pool["core"], pool["threads"]))
 
 
 @contextmanager
@@ -1018,14 +1024,16 @@ def clean(value: Any) -> Any:
 
 
 def environment() -> dict[str, Any]:
-    """Versions, the BLAS libraries with their thread counts and the platform-dependent orientation flag; --check
-    drops this block before it compares bytes."""
+    """Versions, the numeric path (numpy dispatch targets, each BLAS library with its core and thread count, the
+    kernel caps) and the platform-dependent orientation flag; --check drops this block before it compares bytes."""
     return {
         "python": platform.python_version(),
         "numpy": np.__version__,
         "scipy": scipy.__version__,
         "machine": platform.machine(),
+        "numpy_dispatch": [name for name in __cpu_dispatch__ if __cpu_features__.get(name)],
         "blas": blas_pools(),
+        "caps": {name: os.environ.get(name) for name in ("OPENBLAS_CORETYPE", "NPY_DISABLE_CPU_FEATURES")},
         "orientation_corrected_at_n64": {
             name: ground_chain(CHAIN_LENGTH, H_FIELD, coupling(g)).flipped for name, g in PHASES
         },

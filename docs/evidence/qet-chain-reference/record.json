@@ -2243,16 +2243,27 @@
  "environment": {
   "blas": [
    {
+    "core": "SkylakeX",
     "library": "openblas",
     "threads": 1
    },
    {
+    "core": "SkylakeX",
     "library": "openblas",
     "threads": 1
    }
   ],
+  "caps": {
+   "NPY_DISABLE_CPU_FEATURES": null,
+   "OPENBLAS_CORETYPE": null
+  },
   "machine": "x86_64",
   "numpy": "2.5.4",
+  "numpy_dispatch": [
+   "X86_V3",
+   "X86_V4",
+   "AVX512_ICL"
+  ],
   "orientation_corrected_at_n64": {
    "critical": false,
    "ordered": false,
@@ -3616,7 +3627,7 @@
  },
  "schema": "qet-chain-reference/2",
  "sources": {
-  "qet_chain_reference.py": "8669fa8229421811cdf9cf4d3722b4fa4be9455fb7c15b098bb97924fbccc0fe"
+  "qet_chain_reference.py": "e6adebb5a08327e298e744106d18710e6bbe2df3907dfa780538948c7fa95b8d"
  },
  "two_qubit": [
   {
