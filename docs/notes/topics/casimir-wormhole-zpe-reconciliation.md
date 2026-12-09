@@ -359,57 +359,78 @@ rewritings do not supply.
 ## Exotic sources, species caps and small throats [E][I]
 
 [scripts/cataldo_exotic_source_bounds.py](../../../scripts/cataldo_exotic_source_bounds.py) computes every number in
-this section; its [record and prediction](../../evidence/cataldo-exotic-sources/README.md) show each outcome against
-the prediction written before the run.
+this section that the literature does not supply; its [record and prediction](../../evidence/cataldo-exotic-sources/README.md)
+show each outcome against the prediction written before the run. The transmission rows are numerical (an ODE
+integration with an analytic leading-order check); the rest is arithmetic on constants and quoted values.
 
 - **Helium-3 and helium-4 cannot be the exotic source** [E]. The null energy condition reads rho c^2 + p >= 0, and
-  rest mass enters rho. The most negative pressure liquid helium sustains is its cavitation pressure: -10.4 to
-  -8.0 bar in 4He and -3.0 to -2.4 bar in 3He at low temperature, against calculated spinodal limits of -9.5 and
-  -3.1 bar (Caupin and Balibar, arXiv:cond-mat/0109349, abstract). The condition therefore holds for any density
-  above 1.2e-11 kg/m^3 (4He) and 3.4e-12 kg/m^3 (3He); at liquid density p/(rho c^2) is -8.0e-14 and -4.3e-14. The
-  thermodynamic Casimir pressure of a 4He film near the lambda point, k_B T |theta_min|/L^3 with theta_min = -1.31
-  (Hasenbusch, arXiv:0905.2096, Eq. 19), is 39 J/m^3 at 10 nm. That is 3.0e-18 of the film's own rest energy and
-  2.5e-25 of the 1.61e26 J/m^3 the 1e8 m throat needs. A phonon Casimir energy scales with the sound speed, 7.9e-7 of
-  the photon value. Even helium's whole rest energy, with its sign reversed, gives 8.1e-8 of the need, and would
-  match it only at r0 = 3.5e11 m. Helium serves the cryogenics of a Casimir measurement. An analog metric in a
-  superfluid describes how quasiparticles propagate, the class of the Schine cone in the evidence ladder [I].
-- **The species reading is self-limiting and excluded by collider data** [E][I]. The count Lambda(r0) puts the
-  species cutoff length sqrt(Lambda) l_P at 0.98364 r0 for every r0 (1.7037 r0 at omega = 1). A throat sustained by
-  N Casimir species therefore sits at the scale where the gravitational effective theory stops. CMS excludes
-  semiclassical black holes with minimum masses up to 10.1 TeV (arXiv:1805.06013, abstract). Read as a species
-  cutoff, which Dvali and Redi tie to black-hole production at colliders (arXiv:0710.4344, abstract), that limit caps
-  N at 1.46e30, the cutoff length at 1.95e-20 m, and a species-sustained throat at 1.99e-20 m. The 1e8 m throat needs
-  3.70e85 species (2.5e55 times the cap) and a 1e-15 m throat needs 3.70e39 (2.5e9 times). The reading of the
-  collider limit as a species cutoff is the inference; a species scenario whose cutoff produces no black holes
-  escapes it.
-- **A Planck-sized throat admits no experiment** [E]. At r0 = 1.0166 l_P the density is 1.3 percent of the Planck
-  density, and the conditional Ford-Roman ratio 1.5e-9 is satisfied (section 4). A quantum that resolves the throat
-  carries hbar c/r0 = 1.2e19 GeV, 8.8e14 times the LHC collision energy. Its ratio to c^4 r0/G is exactly
-  (l_P/r0)^2 = 0.968, and it carries 2.9 times the throat's ADM energy, so the probe outweighs the object it probes.
-  The throat area holds 4.7 bits. Self-consistent semiclassical solutions reach throats of 67 to 300 l_P with
-  Planck-scale ripples (Hochberg, Popov and Sushkov, arXiv:gr-qc/9701064, preprint pp. 7-8), still 1e-33 m class.
+  rest mass enters rho. The most negative pressures bulk liquid helium sustains are its cavitation pressures, -10.4 to
+  -8.0 bar in 4He and -3.0 to -2.4 bar in 3He at low temperature, against calculated spinodal limits of -9.6435 and
+  -3.1534 bar (Caupin and Balibar, arXiv:cond-mat/0109349, abstract and appendix p. 10). The condition therefore holds
+  for any density of at least 1.16e-11 kg/m^3 (4He) or 3.51e-12 kg/m^3 (3He) over those pressure ranges; at liquid
+  density p/(rho c^2) is -8.0e-14 and -4.3e-14. The thermodynamic Casimir force per area of a 4He film near the
+  lambda point, k_B T |theta_min|/L^3 (Hasenbusch, arXiv:0905.2096, Eqs. 3 and 13, with theta_min = -1.31 of Eq. 19),
+  is about 39 Pa at 10 nm: a derivative of the fluid's excess free energy, not a negative T_00, and 2.5e-25 of the
+  1.61e26 J/m^3 the 1e8 m throat needs. A phonon Casimir energy scales with the sound speed, 7.9e-7 of the photon
+  value for the same mode spectrum. Even helium's whole rest energy with its sign reversed gives 8.1e-8 of the need.
+  Helium serves the cryogenics of a Casimir measurement; an analog metric in a superfluid describes how
+  quasiparticles propagate, the class of the Schine cone in the evidence ladder [I].
+- **Other domains** [E][I]. A Lorentz-invariant vacuum energy has T_mn = -rho g_mn, so rho + p = 0: the QCD vacuum
+  (bag constants (145 to 200 MeV)^4, 9.2e33 to 3.3e34 J/m^3) saturates the null energy condition and violates none.
+  A squeezed single mode of wavelength 1 fm in a cube of that side reaches a transient negative density near
+  pi hbar c/lambda^4 = 9.9e34 J/m^3, a model scale whose period average is positive and which is 6.2e-38 of the
+  femtometer throat's need. A non-minimally coupled scalar lies outside the Ford-Roman proof domain (section 4).
+- **The species reading is self-limiting; a collider cap stays conditional** [E][I]. The count Lambda(r0) puts the
+  species cutoff length sqrt(Lambda) l_P at 0.98364 r0 for every r0 (1.7037 r0 at omega = 1): with N = Lambda species
+  of unit weight, the throat's curvature radius and the scale where the gravitational effective theory stops have
+  the same order, with no parametric separation. CMS excludes semiclassical black holes with minimum masses up to
+  10.1 TeV in large-extra-dimension benchmarks (arXiv:1805.06013, abstract, Secs. 1.1 and 5). That limit bounds a
+  production threshold of visibly decaying black holes. It does not bound the species count, since a black hole in a
+  hidden-species theory decays mostly into hidden species. Only for a species cutoff at or above 10.1 TeV does N fall
+  below 1.46e30 (5.81e28 with the reduced Planck mass), with a species-sustained throat at most 1.99e-20 m; the
+  1e8 m throat needs 3.70e85 species and a 1e-15 m throat 3.70e39. A bound independent of visible decays (stellar
+  cooling into light species, for one) is open as a hypothesis below.
+- **The Planck-sized throat** [E]. At r0 = 1.0166 l_P the density is 1.3 percent of the Planck density, and the
+  conditional Ford-Roman ratio 1.5e-9 is satisfied (section 4). A quantum that resolves the throat carries
+  hbar c/r0 = 1.2e19 GeV, 8.8e14 times the LHC collision energy; its ratio to c^4 r0/G is exactly (l_P/r0)^2 = 0.968,
+  and it carries 2.9 times the throat's ADM energy r0 c^4/(3G), so in this omega = 3 example the probe outweighs the
+  object it probes. The throat area is 4.7 bits in Bekenstein-Hawking units, an area count; a horizonless throat's
+  information capacity does not follow from it. Hochberg, Popov and Sushkov find a 67 l_P throat radius as a root of
+  their throat condition (arXiv:gr-qc/9701064, preprint p. 7), a plotted global solution with Planck-scale ripples at
+  r0 near 0.02 l_P and a non-constant asymptotic redshift (pp. 7-8), and 200 to 300 l_P local solutions with distant
+  horizons or bounded spatial regions (p. 8).
 - **A femtometer throat** [E]. At r0 = 1e-15 m, Lambda = 3.70e39, |rho| = 1.6e72 J/m^3 (6.7e37 times nuclear
   saturation density), and the conditional Ford-Roman ratios are 5.70e30 (static) and 7.41e30 (free fall). The
-  helium shortfall is unchanged, and the species count exceeds the collider cap by 2.5e9.
-- **The one construction without exotic matter caps the size below the femtometer** [P][E]. Maldacena, Milekhin
-  and Popov build a traversable wormhole from Standard-Model fermions in a magnetic flux, "the ordinary matter of
-  the Standard Model is enough" (arXiv:1807.04726, p. 27). Their embedding needs the throat radius and the mouth
-  separation well below the electroweak length, about 2e-19 m (Sec. 8, pp. 25-26). A 1e-15 m throat is 5,068 times
-  that length, so it lies outside the window and needs new physics such as the light dark photons the authors name (p. 27).
-  At the electroweak length itself the flux is q = 2.1e15 and the throat is 0.23 m long. The wormhole is metastable
-  and long: the trip through takes longer than the trip outside, which keeps causality (abstract and p. 3; time of
-  order q^2, p. 28).
-- **Information through a throat** [E][P]. The massless scalar s-wave through the omega = 1 throat transmits
-  T = 4 (k r0)^2/(4 (k r0)^2 + pi^2) at low frequency, from matching the zero-energy solutions r and
-  r arctan(l/r0); the numerical ratio is 1.000019 at k r0 = 0.001. The electromagnetic l = 1 wave falls as
-  0.0200 (k r0)^6, and the two checked partial waves follow (k r0)^(4l+2), one factor of (k r0)^(2l+1) per
-  centrifugal barrier [I]. A 1 GeV quantum crosses a Planck throat with probability 2.8e-39 (scalar) or 6.7e-117
-  (photon). A quantum short enough to pass outweighs the throat. A femtometer throat passes photons above about
-  0.4 GeV (T = 0.988 at k r0 = 2) and 3.4e-16 of them at 1 MeV. In the boundary-coupled wormholes of Gao, Jafferis
-  and Wall the number of bits that cross is at most the number exchanged to open the wormhole (Maldacena, Stanford
-  and Yang, arXiv:1704.05333, Sec. 2.5, Eqs. 2.21 and 2.25), and the construction cannot violate causality
-  (arXiv:1608.05687, abstract). No retained construction sends information faster than, or beyond, the classical
-  channel that accompanies it.
+  helium tension falls to 6.5e-67 of the need, since the need grows as r0^-2.
+- **The Maldacena-Milekhin-Popov construction stays below the femtometer in the Standard Model** [P][E]. They build a
+  traversable wormhole from Standard-Model fermions in a magnetic flux, "the ordinary matter of the Standard Model is
+  enough" (arXiv:1807.04726, p. 27). Their embedding needs the throat radius and the mouth separation well below the
+  electroweak length, about 2e-19 m (Sec. 8, pp. 25-26). A 1e-15 m throat is 5,068 times that length, so it lies
+  outside that embedding; the authors name light dark photons as a possible new-physics route (p. 27), and
+  Fu, Grado-White and Marolf describe a wider class of self-supporting wormholes from linear quantum fields
+  (arXiv:1807.07917, abstract). The MMP wormhole is metastable (p. 27) and long: crossing it takes longer than going
+  around, which keeps causality (abstract and p. 3; time of order q^2, p. 28). The record's one-flavor lengths at
+  alpha_EM are scale markers: Sec. 8 takes the running hypercharge coupling and N_f = 54, which divides ell by 54.
+- **Information through a throat** [E][P]. For the omega = 1 (Ellis) throat, a minimally coupled massless scalar
+  s-wave transmits T = 4 (k r0)^2/(4 (k r0)^2 + pi^2) and an electromagnetic l = 1 wave
+  T = 16 (k r0)^6/(16 (k r0)^6 + 81 pi^2), both at leading order in k r0, from matching the zero-energy solutions to
+  the outgoing and incoming waves (both forms were derived independently by the two reviewers of this record). The
+  numerical ratios to these laws are 1.000019 and 1.000009 at k r0 = 0.001. The exponents 4l + 2 for l = 0 and 1 are
+  measured; a general-l law is a hypothesis below. These are test-field estimates for the Ellis geometry: at the
+  omega = 1 Garattini radius 0.587 l_P a 1 GeV quantum crosses with probability 9.4e-40 (scalar) or 2.5e-118
+  (photon). At 1e-15 m the photon value is 3.4e-16 at 1 MeV, and T = 0.988 at 0.395 GeV (k r0 = 2). In the
+  boundary-coupled protocol of Gao, Jafferis and Wall, the bits that cross are at most of order the bits exchanged
+  to open the wormhole, a parametric bound without constant factors (Maldacena, Stanford and Yang,
+  arXiv:1704.05333, Sec. 2.5, Eqs. 2.21 and 2.25), and the construction cannot violate causality
+  (arXiv:1608.05687, abstract). Neither result gives a channel that outruns the route outside.
+- **Open hypotheses** [I]. (a) The scalar s-wave coefficient of the omega = 3 throat is 4/J^2 with
+  J = 2 + 4 pi/(3 sqrt 3) = 4.4184, so T/(k r0)^2 -> 0.205; both reviewers derived it independently. Falsifier: a
+  converged two-ended computation in the optical coordinate at k r0 = 1e-3 outside 0.205 +- 1e-3. (b) For
+  V = l(l+1)/(1 + x^2), T_l = [1 + (C_l/(k r0)^(2l+1))^2]^-1 with C_1 = 9 pi/4. Falsifier: T_2/(k r0)^10 different from
+  C_2^-2 beyond O(k^2). (c) The relative correction to the scalar law is logarithmic, of order (k r0)^2 log(1/(k r0)).
+  Falsifier: a vanishing log coefficient in the low-k expansion. (d) Supernova cooling bounds light Casimir species
+  without the visible-decay assumption of the collider search. Falsifier: an emissivity into 3.70e39 massless species
+  at 30 MeV below the cooling bound.
 
 ## Radial stability under a declared fluid response [E][I]
 

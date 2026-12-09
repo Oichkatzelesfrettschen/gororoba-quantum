@@ -107,7 +107,8 @@ pathion kernel map, a different circuit family from conditional Ramsey.
   `core-cataldo-wormhole-stability-self-test`, `core-cataldo-threshold-hypotheses-replay`,
   `core-cataldo-exotic-source-bounds-self-test`, `core-cataldo-exotic-source-bounds-replay`; the replays compare the
   [retained records](../../evidence/cataldo-wormhole/README.md) and the
-  [exotic-source record](../../evidence/cataldo-exotic-sources/README.md) byte for byte, and the stability search has a
+  [exotic-source record](../../evidence/cataldo-exotic-sources/README.md) byte for byte (that record adds numerical
+  transmission rows and literature-quoted magnitudes beside its exact arithmetic), and the stability search has a
   self-test gate alone.
 
 ## Rust identifiability

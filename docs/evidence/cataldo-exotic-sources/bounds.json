@@ -6,12 +6,12 @@
  "helium": {
   "critical_casimir_4he_film": {
    "1.000e-08": {
-    "casimir_pressure_magnitude_J_m3": 39.3707,
+    "casimir_force_per_area_magnitude_Pa": 39.3707,
     "over_he4_rest_energy": 3.02109e-18,
     "over_required_rho_at_1e8m": 2.45277e-25
    },
    "5.750e-08": {
-    "casimir_pressure_magnitude_J_m3": 0.207095,
+    "casimir_force_per_area_magnitude_Pa": 0.207095,
     "over_he4_rest_energy": 1.58913e-20,
     "over_required_rho_at_1e8m": 1.29019e-27
    }
@@ -23,13 +23,13 @@
      -300000.0,
      -240000.0
     ],
-    "most_negative_pressure_Pa": -310000.0,
-    "nec_density_threshold_kg_m3": 3.44922e-12,
-    "pressure_over_rest_energy": -4.25829e-14,
+    "most_negative_pressure_Pa": -315340.0,
+    "nec_density_threshold_kg_m3": 3.50863e-12,
+    "pressure_over_rest_energy": -4.33164e-14,
     "reference_density_kg_m3": 81.0,
     "reference_rest_energy_density_J_m3": 7.27992e+18,
-    "spinodal_Pa": -310000.0,
-    "tension_over_required_rho_at_1e8m": 1.93128e-21
+    "spinodal_Pa": -315340.0,
+    "tension_over_required_rho_at_1e8m": 1.96455e-21
    },
    "helium_4": {
     "cavitation_interval_Pa": [
@@ -41,7 +41,7 @@
     "pressure_over_rest_energy": -7.98039e-14,
     "reference_density_kg_m3": 145.0,
     "reference_rest_energy_density_J_m3": 1.3032e+19,
-    "spinodal_Pa": -950000.0,
+    "spinodal_Pa": -964350.0,
     "tension_over_required_rho_at_1e8m": 6.47914e-21
    }
   },
@@ -50,54 +50,66 @@
   "required_abs_rho_at_1e8m_J_m3": 1.60515e+26
  },
  "mmp": {
-  "coupling_g": 0.302822,
+  "coupling_g_alpha_em": 0.302822,
   "electroweak_length_m": 1.97327e-19,
   "radii": {
    "electroweak_length": {
-    "length_over_r_e": 1.14336e+18,
-    "q": 2085880000000000.0,
+    "ell_one_flavor_alpha_em_m": 0.225616,
+    "pi_ell_one_flavor_alpha_em_m": 0.708794,
+    "pi_ell_over_54_flavors_m": 0.0131258,
+    "q_one_flavor_alpha_em": 2085880000000000.0,
     "r_e_m": 1.97327e-19,
-    "r_e_over_electroweak_length": 1.0,
-    "throat_length_m": 0.225616
+    "r_e_over_electroweak_length": 1.0
    },
    "femto": {
-    "length_over_r_e": 5.79425e+21,
-    "q": 1.05707e+19,
+    "ell_one_flavor_alpha_em_m": 5794250.0,
+    "pi_ell_one_flavor_alpha_em_m": 18203200.0,
+    "pi_ell_over_54_flavors_m": 337096.0,
+    "q_one_flavor_alpha_em": 1.05707e+19,
     "r_e_m": 1e-15,
-    "r_e_over_electroweak_length": 5067.73,
-    "throat_length_m": 5794250.0
+    "r_e_over_electroweak_length": 5067.73
    }
   }
  },
+ "other_mechanisms": {
+  "qcd_bag_energy_density_J_m3": {
+   "145_MeV": 9.21771e+33,
+   "200_MeV": 3.33635e+34
+  },
+  "qcd_vacuum_rho_plus_p": 0.0,
+  "squeezed_mode_scale_at_1fm_J_m3": 9.93223e+34,
+  "squeezed_mode_scale_over_femto_need": 6.18772e-38
+ },
  "sources": {
-  "caupin_balibar_2001": "arXiv:cond-mat/0109349v1, Phys. Rev. B 64, 064507, abstract",
-  "cms_2018": "arXiv:1805.06013v2, JHEP 11 (2018) 042, abstract",
+  "caupin_balibar_2001": "arXiv:cond-mat/0109349v1, Phys. Rev. B 64, 064507, abstract and appendix p. 10",
+  "cms_2018": "arXiv:1805.06013v2, JHEP 11 (2018) 042, abstract, Secs. 1.1 and 5",
   "dvali_2007": "arXiv:0706.2050v1, Eq. 1.1",
   "dvali_redi_2008": "arXiv:0710.4344v1, Eq. 1.2",
   "ford_roman_1996": "arXiv:gr-qc/9510071v1, via cataldo_wormhole_bounds.conditional_ford_roman_qi_w3",
-  "hasenbusch_2009": "arXiv:0905.2096v1, Eq. 19",
-  "mmp_2018": "arXiv:1807.04726v3, Eqs. 2.3 and 5.31; Sec. 8, pp. 25-26"
+  "hasenbusch_2009": "arXiv:0905.2096v1, Eqs. 3, 13 and 19",
+  "mmp_2018": "arXiv:1807.04726v3, Eqs. 2.3, 5.20, 5.31 and 7.58; Sec. 8, pp. 25-27"
  },
  "species": {
-  "collider_cutoff_GeV": 10100.0,
-  "collider_cutoff_length_m": 1.95373e-20,
-  "collider_species_cap": 1.4612e+30,
   "cutoff_length_over_r0": 0.983639178,
   "cutoff_length_over_r0_omega1": 1.70371303,
-  "largest_species_supported_r0_m": 1.98623e-20,
+  "illustrative_cutoff_GeV": 10100.0,
+  "illustrative_cutoff_length_m": 1.95373e-20,
+  "illustrative_largest_species_supported_r0_m": 1.98623e-20,
+  "illustrative_species_cap": 1.4612e+30,
+  "illustrative_species_cap_reduced_planck_mass": 5.81394e+28,
   "radii": {
    "cataldo": {
-    "count_over_collider_cap": 2.53479e+55,
+    "count_over_illustrative_cap": 2.53479e+55,
     "r0_m": 100000000.0,
     "species_count": 3.70384e+85
    },
    "femto": {
-    "count_over_collider_cap": 2534790000.0,
+    "count_over_illustrative_cap": 2534790000.0,
     "r0_m": 1e-15,
     "species_count": 3.70384e+39
    },
    "garattini": {
-    "count_over_collider_cap": 6.84368e-31,
+    "count_over_illustrative_cap": 6.84368e-31,
     "r0_m": 1.64314e-35,
     "species_count": 1.0
    }
@@ -110,6 +122,7 @@
    "abs_rho_over_planck_density": 3.46464e-88,
    "ford_roman_freefall_ratio": 7.4131e+76,
    "ford_roman_static_ratio": 5.69896e+76,
+   "helium_4_tension_over_abs_rho": 6.47914e-21,
    "lambda": 3.70384e+85,
    "r0_m": 100000000.0,
    "r0_over_planck_length": 6.18714e+42,
@@ -117,7 +130,7 @@
    "resolving_quantum_over_adm_energy": 7.83684e-86,
    "resolving_quantum_over_c4r0_over_G": 2.61228e-86,
    "resolving_quantum_over_lhc": 1.45093e-28,
-   "throat_area_bits": 1.73502e+86
+   "throat_area_in_entropy_units_bits": 1.73502e+86
   },
   "femto": {
    "abs_rho_J_m3": 1.60515e+72,
@@ -125,6 +138,7 @@
    "abs_rho_over_planck_density": 3.46464e-42,
    "ford_roman_freefall_ratio": 7.4131e+30,
    "ford_roman_static_ratio": 5.69896e+30,
+   "helium_4_tension_over_abs_rho": 6.47914e-67,
    "lambda": 3.70384e+39,
    "r0_m": 1e-15,
    "r0_over_planck_length": 6.18714e+19,
@@ -132,7 +146,7 @@
    "resolving_quantum_over_adm_energy": 7.83684e-40,
    "resolving_quantum_over_c4r0_over_G": 2.61228e-40,
    "resolving_quantum_over_lhc": 1.45093e-05,
-   "throat_area_bits": 1.73502e+40
+   "throat_area_in_entropy_units_bits": 1.73502e+40
   },
   "garattini": {
    "abs_rho_J_m3": 5.94522e+111,
@@ -140,6 +154,7 @@
    "abs_rho_over_planck_density": 0.0128325,
    "ford_roman_freefall_ratio": 2.00146e-09,
    "ford_roman_static_ratio": 1.53866e-09,
+   "helium_4_tension_over_abs_rho": 1.7493e-106,
    "lambda": 1.0,
    "r0_m": 1.64314e-35,
    "r0_over_planck_length": 1.01663,
@@ -147,7 +162,7 @@
    "resolving_quantum_over_adm_energy": 2.90264,
    "resolving_quantum_over_c4r0_over_G": 0.967546,
    "resolving_quantum_over_lhc": 883026000000000.0,
-   "throat_area_bits": 4.68439
+   "throat_area_in_entropy_units_bits": 4.68439
   }
  },
  "transmission": {
@@ -155,6 +170,7 @@
    "low_frequency_loglog_slope": 6.0,
    "low_frequency_power": 6,
    "t_over_k_power_at_lowest_k": 0.0200142,
+   "t_over_matched_law_at_lowest_k": 1.000009,
    "transmission_by_k_r0": {
     "0.001": 2.00142e-20,
     "0.002": 1.28094e-18,
@@ -170,8 +186,10 @@
     "5": 1.0
    }
   },
+  "flux_residual_checked_from_k_r0": 0.1,
+  "free_control_transmission_minus_1_below": 1e-09,
+  "match_radius_halved_max_relative_change_below": 1e-06,
   "match_radius_r0": 2000.0,
-  "max_flux_residual_below": 1e-07,
   "scalar_l0": {
    "low_frequency_loglog_slope": 2.0,
    "low_frequency_power": 2,
@@ -192,16 +210,18 @@
     "5": 1.0
    }
   },
-  "signals": {
-   "femto_throat_1_MeV": {
-    "em_l1_low_frequency_law": 3.39016e-16,
+  "signals_leading_order": {
+   "ellis_femto_throat_1_MeV": {
+    "em_l1": 3.39013e-16,
     "k_r0": 0.00506773,
-    "scalar_l0_matched_law": 1.04084e-05
+    "r0_m": 1e-15,
+    "scalar_l0": 1.04084e-05
    },
-   "planck_throat_1_GeV": {
-    "em_l1_low_frequency_law": 6.67213e-117,
-    "k_r0": 8.32698e-20,
-    "scalar_l0_matched_law": 2.81019e-39
+   "ellis_planck_throat_1_GeV": {
+    "em_l1": 2.47114e-118,
+    "k_r0": 4.80759e-20,
+    "r0_m": 9.48666e-36,
+    "scalar_l0": 9.36729e-40
    }
   }
  }
