@@ -167,7 +167,7 @@ remain mandatory baselines; non-Clifford gates alone establish no advantage.
 ### Open work
 
 Each item names its work, its dependency and the check that accepts it. The Casimir throat items (d) and (e) join
-the [wormhole reconciliation](topics/casimir-wormhole-zpe-reconciliation.md#the-amplitude-ratio-as-a-count-e).
+the [wormhole reconciliation](topics/casimir-wormhole-zpe-reconciliation.md#the-amplitude-ratio-as-a-count-ei).
 
 - **(a) Distance decay on IBM hardware.** [I] Work: prepare the open transverse-field Ising ground state on a path of
   16 or more qubits and measure the arms of

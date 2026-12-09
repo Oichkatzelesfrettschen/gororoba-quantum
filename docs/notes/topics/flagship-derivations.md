@@ -85,7 +85,7 @@ pathion kernel map, a different circuit family from conditional Ramsey.
 
 - **What is derived.** Consequences of an assumed static metric: the stress components from the Einstein
   equations, the tidal bound at the throat and the transit law T proportional to r_0^(1/4)
-  ([reconciliation note](casimir-wormhole-zpe-reconciliation.md#number-ledger-for-general-omega-e)).
+  ([reconciliation note](casimir-wormhole-zpe-reconciliation.md#number-ledger-for-general-omega-ei)).
   `gororoba-math` proves them in Lean: `einstein_tt_w3`, `einstein_rr_w3`, `einstein_thth_w3` and `bianchi_w3`
   in `lean/GororobaMath/Relativity/CataldoWormhole.lean` (sha256
   `18ae876806b6f25711c573a9aeccd937a894b020537d7e484d7dfb21dab6c4c9`, commit `e364162ec`), and
@@ -95,10 +95,10 @@ pathion kernel map, a different circuit family from conditional Ramsey.
 - **What is not derived.** A physical source. Both Lean modules state that a matter source, a microscopic field
   model and a dynamical stability statement lie outside them, and the required amplitude exceeds the quantum
   Casimir amplitude by 3.70e85
-  ([discrepancy 1](casimir-wormhole-zpe-reconciliation.md#1-physical-casimir-energy-vs-casimir-like-classical-ansatz-p)).
+  ([discrepancy 1](casimir-wormhole-zpe-reconciliation.md#1-physical-casimir-energy-vs-casimir-like-classical-ansatz-pe)).
 - **What could mimic a source.** A traceless stress such as the Brown-Maclay tensor shares the scaling of the
   ansatz and cannot be the sole source of the regular omega = 3 wormhole, whose exterior trace is positive
-  ([discrepancy 2](casimir-wormhole-zpe-reconciliation.md#2-emergent-traceless-casimir-tensor-vs-traversable-wormhole-stress-tensor-pi)).
+  ([discrepancy 2](casimir-wormhole-zpe-reconciliation.md#2-emergent-traceless-casimir-tensor-vs-traversable-wormhole-stress-tensor-pei)).
 - **What rejects it.** The mathematics is rejected by a failed identity. No retained statement names an
   observation that would reject the metric as a description of a physical object, since none is claimed.
 - **Class.** Exact (Lean and exact scripts) for the consequences; no source is proposed.
