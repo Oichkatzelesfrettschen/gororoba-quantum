@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import heapq
 import json
+import math
 import sys
 from pathlib import Path
 from typing import Any
@@ -102,7 +103,17 @@ def poly_ball(terms: list[tuple[int, int, int, int]], t: Any, c: Any) -> Any:
 
 
 def ball(lo: float, hi: float) -> Any:
-    return flint.arb((lo + hi) / 2, (hi - lo) / 2)
+    """The interval [lo, hi] as a ball: the union of the two exact float endpoints, so no rounding narrows it."""
+    return flint.arb(lo).union(flint.arb(hi))
+
+
+def up(x: Any) -> float:
+    """A float at or above every point of the ball x: its upper endpoint, raised by a relative 1e-12 against the rounding
+    of the conversion to float."""
+    if not x.is_finite():
+        return math.inf
+    v = float(x.upper())
+    return v + abs(v) * 1e-12 + 1e-300 if math.isfinite(v) else math.inf
 
 
 def sup_abs_remainder(item: tuple[Any, ...]) -> dict[str, Any]:
@@ -115,8 +126,8 @@ def sup_abs_remainder(item: tuple[Any, ...]) -> dict[str, Any]:
         t, c = ball(box[0], box[1]), ball(box[2], box[3])
         dv = poly_ball(den, t, c)
         if dv.contains(0):
-            return float("inf")
-        return float(abs(poly_ball(num, t, c) / dv).upper())
+            return math.inf
+        return up(abs(poly_ball(num, t, c) / dv))
 
     def point(tv: float, cv: float) -> float:
         return float(abs(poly_ball(num, flint.arb(tv), flint.arb(cv)) / poly_ball(den, flint.arb(tv), flint.arb(cv))))
