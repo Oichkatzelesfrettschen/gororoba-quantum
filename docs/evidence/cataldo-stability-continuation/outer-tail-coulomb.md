@@ -112,3 +112,34 @@ Each quantity, its prediction and what counts against it:
    "reduces to" above would narrow to first order.
 3. **Shape over the rows.** The predicted R(C) / R(105/32) follows the measured ratio at every row within 3 percent.
    Against: a miss above 6 percent at any row.
+
+## Post-hoc check: results (computed after commit 5a0f2d417)
+
+Session computation with mpmath at 40 digits on the compute workstation, reading continuation.json at main. The
+script was not retained.
+
+| Check | Prediction | Measured | Verdict |
+|---|---|---|---|
+| 1, connection formula | whitw equals the combination to 1e-25; c_mu kappa^(2 mu) at lambda = 0 | 1.5e-41 relative; ratio 1.0 to 20 digits | pass |
+| 2, R / R0 at C = 7/2 | 1.39 within 5 percent | 1.3368 predicted against 1.3915 measured, -3.9 percent (first order alone: 1.2938, -7.0 percent) | pass |
+| 3, R(C) / R(105/32) at every row | within 3 percent | within 3 percent through C = 137/40; -3.1 percent at 69/20 and -3.9 percent at 7/2 | miss (below the 6 percent falsifier) |
+
+Selected rows of R / R0 (k^2 = -Re(s^2)):
+
+| C | k | measured | exact Whittaker ratio | first order |
+|---|---|---|---|---|
+| 105/32 | 0.0334 | 1.0418 | 1.0412 | 1.0404 |
+| 33/10 | 0.0780 | 1.1037 | 1.0985 | 1.0943 |
+| 67/20 | 0.1390 | 1.1991 | 1.1816 | 1.1680 |
+| 17/5 | 0.1804 | 1.2710 | 1.2414 | 1.2181 |
+| 7/2 | 0.2430 | 1.3915 | 1.3368 | 1.2938 |
+
+Reading:
+- The exact ratio moves the prediction toward the record at every row. At 7/2 it closes 44 percent of the gap that
+  the first-order factor leaves (1.2938 to 1.3368 against 1.3915).
+- The remaining shape miss grows as k^2: -0.73 k^2 at 67/20 and -0.66 k^2 at 7/2. That is the order of the terms the
+  check leaves out: the analytic O(k^2) parts of Q and P, and the kappa^2 ln kappa effect of delta V. The check does
+  not separate the two.
+- The statement above that the H3 remainder "reduces to" delta V therefore holds for the outer factor alone. In the
+  Wigner ratio the residual is about -0.7 k^2 and its source is not resolved; the bound on epsilon(kappa) and an
+  evaluation of the analytic O(k^2) terms are the next checks.
