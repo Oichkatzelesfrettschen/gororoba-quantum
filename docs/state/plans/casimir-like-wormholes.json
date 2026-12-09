@@ -13,7 +13,7 @@
   "state": "active",
   "scope": "General-omega identities, tidal and transit bounds, the evidence ladder (Lamoreaux, Schine, White 2021, Mallett, arXiv:2506.05534), radial stability of even modes under declared closures, the Lean successor module in gororoba-math, and adjudication of the private ChatGPT wormhole and Casimir claims; no provider jobs.",
   "owner": "casimir-like-wormholes research",
-  "next_action": "Open: a model-independent stability statement (Pontryagin kappa = 1 is a hypothesis) and the Rust module from the Lean statements; the stiffness pair and the compact QI window are recorded.",
+  "next_action": "Open: the even-branch count, identity, outer-tail remainder and indefinite-form bound of the stiffness law; odd perturbations in a gauge other than the comoving one and the tangential-response conjecture; the Rust module from the Lean statements. The model-independent step closed on its stop report.",
   "reconciliation": {
     "status": "verified",
     "note": "Audited against main c6ad55197 and the merged PRs 1146 to 1148 and gororoba-math 172; the omega = 3 reproduction keeps its bytes and the extensions live in two new scripts."
@@ -613,9 +613,35 @@
       "id": "model-independent-stability",
       "action": "Bound radial stability without a declared closure, including odd modes in a gauge regular at the throat.",
       "acceptance": "A statement over a stated class of responses, or a stop report naming the obstruction.",
-      "state": "todo",
+      "state": "done",
       "depends_on": [
         "radial-stability"
+      ],
+      "receipts": [
+        {
+          "result": "Stop report: the finite-part form N_fin is indefinite (the real growing modes are negative vectors), every variable related by a regular real rescaling X = h Z inherits it, and the complex even pairs of the stiffness law lie on its null cone. A positive-definite variational bound in such a variable therefore cannot exclude complex pairs on the even branch of this law (reconciliation note, radial-stability finding 7); inference: a closure-independent bound of that kind would have to cover this law, so none exists in that form. What holds for the stated class (omega = 3, kappa Dp_r = omega kappa Drho + (C/r^5) X, Dp_t = omega Drho, even branch): a growing even mode at every tracked C, a conjugate pair at the start row and 72 accepted steps from C = 10 to 105/32 and a real mode below C* = 3.2770230 (C = 16/5), with one root passing through s^2 = 0 at C* under H1 to H4 with H3 at first order in kappa. These are double-precision finite checks, not a proof: the implicit-function neighborhood is unbounded, branch identity across (C*, 105/32) and uniqueness on [3.2, 10] are unproved (threshold-expansion.md, threshold-hypotheses.md and .json). Moved to successor steps: uniqueness, branch identity, the H3 remainder and an indefinite-form (Pontryagin, kappa = 1) bound to even-branch-count-and-identity; odd perturbations with X'(0) != 0 and the finding-5 conjecture s^2 >= 9/16 for arbitrary tangential response at alpha = 3, p_x = 0 to odd-gauge-and-tangential-response.",
+          "observed_at": "2026-12-09T00:42:06+00:00",
+          "revision": "856366202849f2e598ada7d712a54335a92e066d",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "602f7c134ef0d02df63bf201f300aa56dcb3d8d4aed62b3b11e52b5c5d7a072a"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-expansion.md",
+              "sha256": "bd4809856b8f7da086432013b85efc64eb445b6004572c0adac8bbcc3bec8faa"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-hypotheses.md",
+              "sha256": "1fcf3fd0b054890931c4b804ef3adf63a839fd1affb3794b11b11c08376c0c32"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-hypotheses.json",
+              "sha256": "a8bb896b22213e4dabb0b845915197f36b44accc785dabe32267aab4936a2720"
+            }
+          ],
+          "scope_sha256": "f13541825c76b41583c8f5b7d78115b6c6b6801f5048cc2f92dfb5d39cfdbe87"
+        }
       ]
     },
     {
@@ -782,6 +808,25 @@
           "scope_sha256": "12658e2f5c6ad85fe8bc5d8edb773a5b662655859e5100955b17a09295eb75f5"
         }
       ]
+    },
+    {
+      "id": "even-branch-count-and-identity",
+      "state": "todo",
+      "depends_on": [
+        "model-independent-stability",
+        "stiffness-continuation"
+      ],
+      "action": "For the stiffness law on C in [3.2, 10]: count the unstable even modes with an error-bounded argument principle in Re(s) > 0, bound the implicit-function neighborhood at C* so that branch identity across (C*, 105/32) follows, bound the outer-tail remainder beyond first order in kappa by an outer-only connection computation on 5 < l < 100, and test kappa = 1 with self-adjointness of the finite-part form, throat boundary term included.",
+      "acceptance": "Each of the four closes by a retained record whose predictions were committed first, or by a stop report naming its obstruction."
+    },
+    {
+      "id": "odd-gauge-and-tangential-response",
+      "state": "todo",
+      "depends_on": [
+        "model-independent-stability"
+      ],
+      "action": "Search odd perturbations with X'(0) != 0 in a gauge other than the comoving one, and test the finding-5 conjecture that every tangential response beta_t(r) at alpha = 3, p_x = 0 keeps the top growing s^2 at or above 9/16.",
+      "acceptance": "Each of the two closes by a retained record whose predictions were committed first, or by a stop report naming its obstruction."
     }
   ]
 }
