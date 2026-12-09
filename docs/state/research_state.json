@@ -5806,6 +5806,101 @@
       "proof_origin": "repository-written"
     },
     {
+      "id": "cd-two-blade-nullity-sector",
+      "statement": "For 0 < i < j < d in the Cayley-Dickson algebra of dimension d = 2^n under cd_core.cd_sign and a = (e_i + s e_j)/sqrt 2 with s = +1 or -1, M_a = L_a^T L_a has spectrum {0^r, 1^(d-2r), 2^r} with r = |S+(i,j)|/2, so the two-blade nullities sum to S(d)/2 = (d-2)(d-4)(d-8)/8 and E|a(ab) - (aa)b|^2 = 8 sum_{i<j} null(e_i + e_j)/(d^2(d+2)) over uniform unit a, b.",
+      "domain": "algebra",
+      "evidence_class": "mathematical claim",
+      "status": "established",
+      "boundary": "The spectrum follows from L_i^T L_j being a signed permutation that pairs k with k ^ i ^ j and from tr (L_i^T L_j)^2 = 2|S+(i,j)| - d; the script checks the eigenvalues of every pair and sign through d = 32 and r = |S+|/2 for every pair through d = 256. No proof assistant has checked it.",
+      "evidence": [
+        {
+          "path": "docs/evidence/cd-left-gram-spectrum/record.json",
+          "sha256": "f6a687d41bb804397a77b91d091c56abf293e912c277554be35d7d2d27d0cbd3"
+        }
+      ],
+      "documents": [
+        "docs/evidence/cd-left-gram-spectrum/README.md",
+        "docs/evidence/cd-left-gram-spectrum/PREDICTIONS.md"
+      ],
+      "gates": {
+        "core-780": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "cd_core.cd_sign doubling convention (a, b)(c, d) = (ac - conj(d) b, da + b conj(c))"
+      ],
+      "depends_on": [
+        "singular-sector-split",
+        "cd-random-defect-moments"
+      ],
+      "supersedes": [],
+      "superseded_by": null,
+      "proof_origin": "repository-written"
+    },
+    {
+      "id": "cd-left-gram-exact-moments",
+      "statement": "For a uniform on the unit sphere of the Cayley-Dickson algebra of dimension d = 2^n <= 256 under cd_core.cd_sign, (1/d) E tr (L_a^T L_a)^3 = (5d^4 - 54d^3 + 288d^2 - 480d + 256)/(d^2(d+2)(d+4)), and (1/d) E tr (L_a^T L_a)^4 is 1 for d <= 8, 647/220 at d = 16, 32727/5168 at d = 32 and 567107/59840 at d = 64.",
+      "domain": "algebra",
+      "evidence_class": "exact finite certificate",
+      "status": "established",
+      "boundary": "Exact sums over the 15 pairings of six positions (d <= 256) and the 105 pairings of eight (d <= 64), with the untwisted group algebra as the control the same code must match; the polynomial is fitted on d = 2 to 64 and certified only at the enumerated d. No statement about other d.",
+      "evidence": [
+        {
+          "path": "docs/evidence/cd-left-gram-spectrum/record.json",
+          "sha256": "f6a687d41bb804397a77b91d091c56abf293e912c277554be35d7d2d27d0cbd3"
+        }
+      ],
+      "documents": [
+        "docs/evidence/cd-left-gram-spectrum/README.md",
+        "docs/evidence/cd-left-gram-spectrum/PREDICTIONS.md"
+      ],
+      "gates": {
+        "core-780": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "cd_core.cd_sign doubling convention (a, b)(c, d) = (ac - conj(d) b, da + b conj(c))",
+        "uniform measure on the unit sphere of R^d"
+      ],
+      "depends_on": [
+        "cd-random-defect-moments"
+      ],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "cd-left-gram-free-limit",
+      "statement": "With seed 34530, sampled spectra of L_a^T L_a for a uniform on the unit sphere of the Cayley-Dickson algebra of dimension d under cd_core.cd_sign give m_3 = 4.889 and m_4 = 13.80 +- 0.22 at d = 1024 (Marchenko-Pastur: 5 and 14), a mean largest eigenvalue of 4.36, 4.46 and 4.85 at d = 1024, 2048 and 4096 (Marchenko-Pastur edge: 4), and about 0.6% of the eigenvalues above 4 at d = 2048 and 4096; the untwisted group-algebra control matches its exact chi-square moments at four standard errors and its law at Kolmogorov distance 0.002 at d = 1024.",
+      "domain": "algebra",
+      "evidence_class": "numerical or stochastic simulation",
+      "status": "established",
+      "boundary": "Monte Carlo at the stated seed and sample counts (256 samples through d = 256, 128 at 512, 64 at 1024, 16 at 2048, 8 at 4096), one producer; predictions were committed before each stage, and the record keeps the failed ones. The limit law is a conjecture: the claim states sampled values only, and whether the fraction above 4 vanishes as d grows is open.",
+      "evidence": [
+        {
+          "path": "docs/evidence/cd-left-gram-spectrum/record.json",
+          "sha256": "f6a687d41bb804397a77b91d091c56abf293e912c277554be35d7d2d27d0cbd3"
+        }
+      ],
+      "documents": [
+        "docs/evidence/cd-left-gram-spectrum/README.md",
+        "docs/evidence/cd-left-gram-spectrum/PREDICTIONS.md"
+      ],
+      "gates": {
+        "core-780": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "cd_core.cd_sign doubling convention (a, b)(c, d) = (ac - conj(d) b, da + b conj(c))",
+        "uniform measure on the unit sphere of R^d"
+      ],
+      "depends_on": [
+        "cd-left-gram-exact-moments",
+        "cd-two-blade-nullity-sector"
+      ],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
       "id": "singular-sector-split",
       "statement": "(L_i L_j)^2 splits every two-term element into dark, bright and anticommuting sectors with L_a^T L_a eigenvalues in {0, 2, 4} in every dimension; a doubling recursion proves the anticommuting-pair count and the largest two-term nullity D/2 - 4.",
       "domain": "algebra",
