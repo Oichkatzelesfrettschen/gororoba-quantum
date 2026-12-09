@@ -16,6 +16,10 @@
 - `threshold-hypotheses.md` holds the predictions, committed first, and the results of the checks of hypotheses H1, H2
   and H4 at the neutral root, which `scripts/cataldo_threshold_hypotheses.py` evaluates into
   `threshold-hypotheses.json`.
+- `outer-tail-coulomb.md` writes the outer equation in the areal variable rho = r - 1. There the energy term is
+  exactly Coulomb, kappa^2 (1 + (4/3) / rho), so the order-kappa factor of the threshold expansion is the first term of
+  a closed-form Whittaker ratio, and the H3 remainder reduces to a potential independent of kappa and of order rho^-3
+  (the energy term symbolic, the potential coefficients from 90-digit fits; exploratory).
 - `qi_compact.json` is the record that `scripts/cataldo_qi_compact.py --out FILE` writes after `validate()`
   passes: the bump window matched to the Lorentzian flat bound, its window average of the free-fall density, the
   first-order Ricci term of Kontou and Olum along the geodesic, the derivative-term and ambiguity estimates, the
