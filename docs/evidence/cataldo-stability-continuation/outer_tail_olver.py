@@ -38,7 +38,7 @@ flint.ctx.prec = 128
 A_COULOMB = flint.arb(4) / 3
 DELTA = 7e-4  # even_root_count.DELTA
 S_RE, S_IM = 2.0, 3.0  # even_root_count.S_RE, S_IM
-L_OUTS: tuple[int, ...] = (400, 2000, 10000)
+L_OUTS: tuple[int, ...] = (2000, 10000, 400)  # the two useful bounds first; 400 is the costliest
 C_BOXES = 8
 TOL_T = 0.02
 TOL_S = 0.05
@@ -249,19 +249,25 @@ def self_test() -> None:
     print("self-test ok")
 
 
-def build() -> dict[str, Any]:
-    rec = json.loads((HERE / "outer-potential-exact.json").read_text())
-    num, den = rec["remainder_t"]["num"], rec["remainder_t"]["den"]
+def build(out: Path | None = None) -> dict[str, Any]:
+    """Every bound in L_OUTS order; with out, the record is rewritten after each bound so a finished bound survives."""
+    rec_in = json.loads((HERE / "outer-potential-exact.json").read_text())
+    num, den = rec_in["remainder_t"]["num"], rec_in["remainder_t"]["den"]
     c_lo, c_hi = (float(ope.sp.Rational(x)) for x in ope.C_RANGE)
-    return {
+    rec: dict[str, Any] = {
         "delta": DELTA,
         "rectangle": [DELTA, S_RE, -S_IM, S_IM],
         "C_range": list(ope.C_RANGE),
-        "bounds": [enclose(l_out, num, den, c_lo, c_hi) for l_out in L_OUTS],
+        "bounds": [],
         "statement": (
             "|h|, |f^(-1/2) h'| <= exp(V_upper) - 1 for rho >= rho_out, every s on the boundary, every C in range"
         ),
     }
+    for l_out in L_OUTS:
+        rec["bounds"].append(enclose(l_out, num, den, c_lo, c_hi))
+        if out is not None:
+            out.write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n")
+    return rec
 
 
 def main() -> None:
@@ -273,8 +279,7 @@ def main() -> None:
         self_test()
         return
     ope.require(args.out is not None, "--out FILE or --self-test")
-    rec = build()
-    args.out.write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n")
+    rec = build(args.out)
     print(
         json.dumps(
             [{k: b[k] for k in ("l_out", "rho_out", "V_upper", "epsilon_bound")} for b in rec["bounds"]], indent=2
