@@ -36,7 +36,8 @@ of the radial-stability section) reads both.
   modes in Re(s) >= 7e-4 at 14 sampled C ([even_root_count.py](even_root_count.py), record `even-root-count.json`).
 - `finite-part-form-index.md` proves that the finite-part form has at most one negative square on regular even modes, so
   each C carries at most one non-real even pair, and records the stop report for the implicit-function neighborhood at
-  C*. `odd-throat-gauge.md` shows that X'(0) of an odd mode is gauge at the throat. Both rest on the exact record
+  C*. `outer-tail-remainder-bound.md` is the stop report for the outer-tail remainder beyond the kappa^2 ln kappa
+  term. `odd-throat-gauge.md` shows that X'(0) of an odd mode is gauge at the throat. Both rest on the exact record
   `throat-structure.json` ([throat_structure.py](throat_structure.py)).
 
 ## Counting roots past the last accepted step

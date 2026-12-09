@@ -1,4 +1,14 @@
 {
+  "closure_dependence": {
+    "c0_affine_in_C": true,
+    "c0_free_of_C": false,
+    "c1_affine_in_C": true,
+    "c1_free_of_C": false,
+    "c2_affine_in_C": true,
+    "c2_free_of_C": true,
+    "d_affine_in_C": true,
+    "d_free_of_C": true
+  },
   "comoving_constraint": {
     "G_ty_linear": "2*sqrt(s2)*(-X(y)*Derivative(n0(y), y) - mm(y)*Derivative(r(y), y) + Derivative(X(y), y))*exp(-2*n0(y))/r(y)",
     "mm": "(-X(y)*Derivative(n0(y), y) + Derivative(X(y), y))/Derivative(r(y), y)",
@@ -7,6 +17,123 @@
     "pole_coefficient": "b/2"
   },
   "even_operator": [
+    {
+      "c0_over_c2_at_throat": "-2",
+      "c1_over_c2": "-(72*y**4 + 97*y**2 + 24)/(3*y*(y**2 + 1)*(3*y**2 + 4))",
+      "closure": "stiff:10",
+      "remainder_even_part": "0",
+      "remainder_over_y_at_throat": "-55/12",
+      "weight_ratio": "4*y**2/3 + 16/9",
+      "weight_ratio_minus_closed_form": "0"
+    },
+    {
+      "c0_over_c2_at_throat": "-121/80",
+      "c1_over_c2": "-(6111*y**4 + 8228*y**2 + 1920)/(240*y*(y**2 + 1)*(3*y**2 + 4))",
+      "closure": "stiff:361/40",
+      "remainder_even_part": "0",
+      "remainder_over_y_at_throat": "-1217/240",
+      "weight_ratio": "4*y**2/3 + 16/9",
+      "weight_ratio_minus_closed_form": "0"
+    },
+    {
+      "c0_over_c2_at_throat": "-81/80",
+      "c1_over_c2": "-(6471*y**4 + 8708*y**2 + 1920)/(240*y*(y**2 + 1)*(3*y**2 + 4))",
+      "closure": "stiff:321/40",
+      "remainder_even_part": "0",
+      "remainder_over_y_at_throat": "-1337/240",
+      "weight_ratio": "4*y**2/3 + 16/9",
+      "weight_ratio_minus_closed_form": "0"
+    },
+    {
+      "c0_over_c2_at_throat": "-41/80",
+      "c1_over_c2": "-(6831*y**4 + 9188*y**2 + 1920)/(240*y*(y**2 + 1)*(3*y**2 + 4))",
+      "closure": "stiff:281/40",
+      "remainder_even_part": "0",
+      "remainder_over_y_at_throat": "-1457/240",
+      "weight_ratio": "4*y**2/3 + 16/9",
+      "weight_ratio_minus_closed_form": "0"
+    },
+    {
+      "c0_over_c2_at_throat": "0",
+      "c1_over_c2": "-(90*y**4 + 121*y**2 + 24)/(3*y*(y**2 + 1)*(3*y**2 + 4))",
+      "closure": "stiff:6",
+      "remainder_even_part": "0",
+      "remainder_over_y_at_throat": "-79/12",
+      "weight_ratio": "4*y**2/3 + 16/9",
+      "weight_ratio_minus_closed_form": "0"
+    },
+    {
+      "c0_over_c2_at_throat": "1/2",
+      "c1_over_c2": "-(189*y**4 + 254*y**2 + 48)/(6*y*(y**2 + 1)*(3*y**2 + 4))",
+      "closure": "stiff:5",
+      "remainder_even_part": "0",
+      "remainder_over_y_at_throat": "-85/12",
+      "weight_ratio": "4*y**2/3 + 16/9",
+      "weight_ratio_minus_closed_form": "0"
+    },
+    {
+      "c0_over_c2_at_throat": "3/4",
+      "c1_over_c2": "-(387*y**4 + 520*y**2 + 96)/(12*y*(y**2 + 1)*(3*y**2 + 4))",
+      "closure": "stiff:9/2",
+      "remainder_even_part": "0",
+      "remainder_over_y_at_throat": "-22/3",
+      "weight_ratio": "4*y**2/3 + 16/9",
+      "weight_ratio_minus_closed_form": "0"
+    },
+    {
+      "c0_over_c2_at_throat": "1",
+      "c1_over_c2": "-(99*y**4 + 133*y**2 + 24)/(3*y*(y**2 + 1)*(3*y**2 + 4))",
+      "closure": "stiff:4",
+      "remainder_even_part": "0",
+      "remainder_over_y_at_throat": "-91/12",
+      "weight_ratio": "4*y**2/3 + 16/9",
+      "weight_ratio_minus_closed_form": "0"
+    },
+    {
+      "c0_over_c2_at_throat": "9/8",
+      "c1_over_c2": "-(801*y**4 + 1076*y**2 + 192)/(24*y*(y**2 + 1)*(3*y**2 + 4))",
+      "closure": "stiff:15/4",
+      "remainder_even_part": "0",
+      "remainder_over_y_at_throat": "-185/24",
+      "weight_ratio": "4*y**2/3 + 16/9",
+      "weight_ratio_minus_closed_form": "0"
+    },
+    {
+      "c0_over_c2_at_throat": "5/4",
+      "c1_over_c2": "-(405*y**4 + 544*y**2 + 96)/(12*y*(y**2 + 1)*(3*y**2 + 4))",
+      "closure": "stiff:7/2",
+      "remainder_even_part": "0",
+      "remainder_over_y_at_throat": "-47/6",
+      "weight_ratio": "4*y**2/3 + 16/9",
+      "weight_ratio_minus_closed_form": "0"
+    },
+    {
+      "c0_over_c2_at_throat": "13/10",
+      "c1_over_c2": "-(1017*y**4 + 1366*y**2 + 240)/(30*y*(y**2 + 1)*(3*y**2 + 4))",
+      "closure": "stiff:17/5",
+      "remainder_even_part": "0",
+      "remainder_over_y_at_throat": "-473/60",
+      "weight_ratio": "4*y**2/3 + 16/9",
+      "weight_ratio_minus_closed_form": "0"
+    },
+    {
+      "c0_over_c2_at_throat": "27/20",
+      "c1_over_c2": "-(2043*y**4 + 2744*y**2 + 480)/(60*y*(y**2 + 1)*(3*y**2 + 4))",
+      "closure": "stiff:33/10",
+      "remainder_even_part": "0",
+      "remainder_over_y_at_throat": "-119/15",
+      "weight_ratio": "4*y**2/3 + 16/9",
+      "weight_ratio_minus_closed_form": "0"
+    },
+    {
+      "c0_over_c2_at_throat": "11/8",
+      "c1_over_c2": "-(819*y**4 + 1100*y**2 + 192)/(24*y*(y**2 + 1)*(3*y**2 + 4))",
+      "closure": "stiff:13/4",
+      "remainder_even_part": "0",
+      "remainder_over_y_at_throat": "-191/24",
+      "weight_ratio": "4*y**2/3 + 16/9",
+      "weight_ratio_minus_closed_form": "0"
+    },
     {
       "c0_over_c2_at_throat": "7/5",
       "c1_over_c2": "-(513*y**4 + 689*y**2 + 120)/(15*y*(y**2 + 1)*(3*y**2 + 4))",
@@ -22,15 +149,6 @@
       "closure": "stiff:3277023/1000000",
       "remainder_even_part": "0",
       "remainder_over_y_at_throat": "-47668931/6000000",
-      "weight_ratio": "4*y**2/3 + 16/9",
-      "weight_ratio_minus_closed_form": "0"
-    },
-    {
-      "c0_over_c2_at_throat": "-2",
-      "c1_over_c2": "-(72*y**4 + 97*y**2 + 24)/(3*y*(y**2 + 1)*(3*y**2 + 4))",
-      "closure": "stiff:10",
-      "remainder_even_part": "0",
-      "remainder_over_y_at_throat": "-55/12",
       "weight_ratio": "4*y**2/3 + 16/9",
       "weight_ratio_minus_closed_form": "0"
     }

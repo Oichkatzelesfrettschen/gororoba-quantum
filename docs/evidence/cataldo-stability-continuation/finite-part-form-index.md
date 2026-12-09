@@ -14,15 +14,16 @@ N_fin[X] = lim_{y0 -> 0} [ int_{y0}^inf p rho |X|^2 dy - A / y0 ],  A = lim y^2 
 
 with p normalized as y^-2 exp(int_0^y (c1/c2 + 2/t) dt). N_fin[X, Z] is its polarization.
 
-## Exact facts (the record, at C = 16/5, 3277023/1000000 and 10)
+## Exact facts (the record, at the 14 counted C and C*)
 
-1. rho = 4 y^2/3 + 16/9 at all three closures, so rho >= 16/9 > 0.
+1. rho = 4 y^2/3 + 16/9 at every closure, so rho >= 16/9 > 0.
 2. c1/c2 = -2/y + R(y) with R odd and regular (R/y -> -479/60 at C = 16/5), and c2 has no zero for y > 0, so
    p = y^-2 (1 + O(y^2)) > 0.
 3. c0/c2 is finite at the throat (7/5 at C = 16/5).
 
-The three closures are sampled; the expressions are rational in C, and a symbolic-C evaluation would make the facts
-uniform on [3.2, 10].
+The record also finds c2 and d free of C, and c1 and c0 affine in C through all 15 closures. An affine expression that
+has a property linear in it (a zero even part, a fixed 1/y coefficient, a finite throat value) at two values of C has it
+at every C, so facts 1 to 3 hold for every real stiffness C.
 
 ## Lemma 1: the two-mode Lagrange identity
 
@@ -51,9 +52,10 @@ elements lambda and mu of S(C), lambda - conj(mu) != 0, so Lemma 1 makes N_fin[X
 Therefore S(C) has at most one element:
 
 - at most one non-real pair of even s^2 exists at each such C;
-- a non-real pair and a real growing mode with N_fin <= 0 never coexist; H4 measures N_fin = -4.1 for the real
-  growing mode below C* ([threshold-hypotheses.md](threshold-hypotheses.md)), so the pair above C* and the real mode
-  below it are mutually exclusive at each C;
+- a non-real pair and a real growing mode with N_fin <= 0 never coexist at one C. H4 measures N_fin = -4.083 for the
+  threshold mode at C* ([threshold-hypotheses.md](threshold-hypotheses.md)); the norm of the real growing mode at
+  C = 13/4 and 16/5 is not retained, so the exclusion of a pair there rests on its sign, which continuity from C*
+  suggests and no record checks;
 - real growing modes with N_fin > 0 are outside the bound; [even-root-count.md](even-root-count.md) counts none in its
   rectangle at its 14 sampled C.
 
@@ -79,8 +81,7 @@ Obstruction:
   point other than s = 0, such as a real growing mode of positive finite-part norm, which lies outside S(C*). A family
   with one pair at every parameter can lose it through infinity (t^2 s^4 + 1 = 0 at t -> 0, review example), so (c)
   needs a uniform bound on |s|. Branch identity therefore needs an enclosed Im(s^2) != 0 on (C*, 105/32), a uniform
-  root bound, and the limit s -> 0 at C*; the facts 1 to 3 at every C of the interval (three sampled rationals here)
-  join those needs. The double-precision tracker resolves Im(s^2) only above about 1e-10 (the C = 82/25 endpoint
+  root bound, and the limit s -> 0 at C*; facts 1 to 3 hold at every C. The double-precision tracker resolves Im(s^2) only above about 1e-10 (the C = 82/25 endpoint
   check), so the reduction stays open.
 
 Next discriminating step: an interval-arithmetic or extended-precision evaluation of Im(s^2) on a cover of
