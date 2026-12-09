@@ -17,3 +17,4 @@ The standing reviewer pair read one brief at head b8396bf7f: codex `gpt-daybreak
 | "The throat admits one regular solution"; indices 0 and 3 give two, one of them even | agy | fixed: one regular even solution |
 | gamma = +0.514 cites a record absent from the branch | agy | fixed: main, with the record, is merged in and the note links it |
 | The points column does not name its discretization | agy | fixed: the larger of A and B |
+| The throat facts were retained at three C while the notes applied them at every C; the H4 norm was cited for C where no record carries it; `throat_structure.py` looped serially over independent closures; item 2 had no closing artifact | Advisor | fixed: the producer runs the 14 counted C and C* through `ordered_map` and records c2 and d free of C and c1, c0 affine in C, so the facts hold for every real C; the H4 sentence names C* and leaves 13/4 and 16/5 conditional; `outer-tail-remainder-bound.md` is the item-2 stop report |
