@@ -214,6 +214,7 @@ repository-relative; a branch name stands for its worktree.
 | [cd-derivations-jordan/](cd-derivations-jordan/justifications.md) | Review of the exact derivation and H3 Jordan record (PR 1083): codex reviewer, agy Neon low red team, justifications |
 | [pathion-gram-moment/](pathion-gram-moment/advisor-agent.md) | Review of the Gram-moment coset-block campaign (PR 1059): codex reviewer, agy Flash red team, justifications, and the Opus agent that called its own Advisor last; round 2 on the pattern basis: codex, agy Neon low, justifications and the Advisor pass |
 | [a5-arc-scripts/](a5-arc-scripts/advisor-agent.md) | Review of the arc-script input paths (PR 1064): justifications and the Opus agent that called its own Advisor last |
+| [cataldo-tangential-response-sweep/README.md](cataldo-tangential-response-sweep/README.md) | codex daybreak-blue medium and agy Neon medium red team, then the Advisor, on the tangential-response profile sweep (PR 1199): the T4 selection corrected, two reported numbers fixed |
 
 The [Tuna projector campaign review](tuna-projector-campaign-review.md) and its
 [model provenance](tuna-projector-campaign-review.json) separate QX conformance, bounded hardware qualification and causal successors.
@@ -370,4 +371,3 @@ The [IBM machine skill name review](readme-ibm-skill-name/reconciliation.md) (pu
 The [account lock review](approved-run-account-lock/reconciliation.md) (pull request 1192) records the findings of two command-line reviewers and the Advisor on the submit lock of `scripts/approved_run.sh`, their fixes, the lock's boundaries and the live dry run.
 
 The [continuation recompute receipt review](cataldo-continuation-recompute/README.md) (pull request 1193) records two reviewer findings on the plan receipt and their fixes.
-| [cataldo-tangential-response-sweep/README.md](cataldo-tangential-response-sweep/README.md) | codex daybreak-blue medium and agy Neon medium red team, then the Advisor, on the tangential-response profile sweep (PR 1199): the T4 selection corrected, two reported numbers fixed |
