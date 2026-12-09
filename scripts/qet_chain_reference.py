@@ -453,7 +453,11 @@ def pair_row(chain: Chain, a: int, b: int) -> dict[str, float]:
 
 
 def pairs_item(task: tuple[int, float, float, int, tuple[int, ...]]) -> list[dict[str, float]]:
-    """One pool item: the rows of Alice at site a against each listed Bob site."""
+    """One pool item: the rows of Alice at site a against each listed Bob site.
+
+    The Bob sites of one Alice share a ground state and its memoized Pfaffians. The outer ordered_map spreads the jobs;
+    a map nested in a pool worker runs on the worker's single slot (parallel.py), so this loop stays inside the job.
+    """
     n, h, k, a, bobs = task
     with single_blas_thread():
         chain = ground_chain(n, h, k)
@@ -600,7 +604,12 @@ def dense_pair(dense: Dense, psi: np.ndarray, a: int, b: int, angles: tuple[floa
 
 
 def dense_item(task: tuple[int, float, float, bool]) -> dict[str, Any]:
-    """One pool item: free-fermion against dense diagonalization for every ordered pair of one (n, k)."""
+    """One pool item: free-fermion against dense diagonalization for every ordered pair of one (n, k).
+
+    Every pair reads the one eigensolve and ground state of its job, which a per-pair item would repeat. The outer
+    ordered_map spreads the six (n, k) jobs, which bound the dense stage at six workers; a map nested in a pool worker
+    runs on the worker's single slot (parallel.py), so the loop over pairs stays inside the job.
+    """
     with single_blas_thread():
         return dense_summary(task)
 
