@@ -264,9 +264,9 @@ lives; read it before writing one.
 
 ## Reviews and merges
 
-- Before the hosted review the standing local pair runs without a question,
-  further readers are offered through the question tool when a change needs
-  a deeper reading, and the Advisor closes, as the workspace guide states
+- Before the hosted review, run the standing local pair without a question,
+  offer further readers through the question tool when a change needs a
+  deeper reading, and close with the Advisor, as the workspace guide states
   (`workspace/AGENTS.md` in gororoba-infrastructure, "Reviews and merges").
 - Hosted review runs in a fixed order, each stage at most once per PR: Codex,
   then the owner. No Copilot review is requested, assigned or watched on any
