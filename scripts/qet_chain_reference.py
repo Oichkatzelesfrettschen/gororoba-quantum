@@ -1155,8 +1155,12 @@ def check_orientation(orient: bool = True) -> bool:
     """A lowest mode below float resolution may come back with the wrong orientation; parity restores it."""
 
     def reversed_orientation(matrix: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """The SVD with the lowest mode forced to parity -1, from either orientation the library returns."""
         u, singular, vt = np.linalg.svd(matrix)
-        u[:, -1] = -u[:, -1]
+        n = matrix.shape[0]
+        returned = Chain(n, H_FIELD, 0.0, gamma_from_polar(u @ vt), 0.0, False)
+        if returned.expect(parity_string(n)) > 0:
+            u[:, -1] = -u[:, -1]
         return u, singular, vt
 
     with patched("svd_factors", reversed_orientation):

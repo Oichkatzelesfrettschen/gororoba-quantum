@@ -23,8 +23,9 @@ g = 2 (paramagnet, k = 0.25), g = 1 (critical, k = 0.5) and g = 1/2 (ordered, k 
   orientation fixes the parity prod_n Z_n of the state, so a parity check flips the pair when the SVD returns the
   reversed orientation. The SVD returned the correct orientation for all three phases at N = 64 (the
   `orientation_corrected_at_n64` entry of the record's `environment` block is false for each; the block depends on
-  the LAPACK build and `--check` drops it). A probe over N = 16 to 96, not retained, found the same. A control injects
-  the reversed orientation to exercise the branch.
+  the LAPACK build and `--check` drops it). A probe over N = 16 to 96, not retained, found the same. A control forces
+  the reversed orientation, read from the parity of the returned factors, whichever orientation the library returned,
+  to exercise the branch.
 - E_A, the branch energies and the total energy after the protocol come from Pauli sums evaluated through the
   Pfaffian, with no use of the closed forms below.
 - Closed forms (hand derivation, listed in the module docstring): E_A = h <Z_a>; C_b = -<K_b>; A_ab = h <Y_a Y_b>;

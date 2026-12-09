@@ -184,6 +184,21 @@ def test_pool_items_run_on_one_blas_thread(monkeypatch: pytest.MonkeyPatch) -> N
         raise AssertionError(f"pair rows ran on BLAS threads {seen}")
 
 
+def test_reversed_orientation_control_holds_on_a_library_that_returns_the_opposite_orientation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    real = np.linalg.svd
+
+    def opposite(matrix: np.ndarray, *args: Any, **kwargs: Any) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        u, singular, vt = real(matrix, *args, **kwargs)
+        u[:, -1] = -u[:, -1]
+        return u, singular, vt
+
+    monkeypatch.setattr(np.linalg, "svd", opposite)
+    if not chain_reference.check_orientation():
+        raise AssertionError("the planted orientation fault follows the orientation the SVD returns")
+
+
 def test_exponential_and_power_fits_recover_planted_laws() -> None:
     kappa, power = 1.3, 2.5
     rows = [
