@@ -152,7 +152,9 @@ def eps_of(v_upper: float) -> tuple[float, float]:
     return eps, ope.up(flint.arb(eps) / (1 - flint.arb(eps)))
 
 
-def enclose(l_out: int, eq: dict[str, Any], olver: dict[str, Any], c_lo: float, c_hi: float) -> dict[str, Any]:
+def enclose(
+    l_out: int, eq: dict[str, Any], olver: dict[str, Any], c_lo: float, c_hi: float, tol: float = TOL_BOX
+) -> dict[str, Any]:
     rho_lo, rho_hi = rho_of_l(l_out)
     cb = [(c_lo + (c_hi - c_lo) * k / C_BOXES, c_lo + (c_hi - c_lo) * (k + 1) / C_BOXES) for k in range(C_BOXES)]
     out: dict[str, Any] = {"l_out": l_out, "rho_l": [rho_lo, rho_hi], "edges": {}}
@@ -166,17 +168,17 @@ def enclose(l_out: int, eq: dict[str, Any], olver: dict[str, Any], c_lo: float, 
             nxt = []
             for key, r in zip(work, res, strict=True):
                 a, b, c0, c1 = key
-                if r["rel_box"] <= (1 + TOL_BOX) * r["rel_point"] or abs(b - a) <= MIN_SEG:
+                if r["rel_box"] <= (1 + tol) * r["rel_point"] or abs(b - a) <= MIN_SEG:
                     done.append((key, r))
                     continue
                 s_parts = (
                     [(a, (a + b) / 2), ((a + b) / 2, b)]
-                    if r["rel_s_box"] > (1 + TOL_BOX / 2) * r["rel_point"]
+                    if r["rel_s_box"] > (1 + tol / 2) * r["rel_point"]
                     else [(a, b)]
                 )
                 c_parts = (
                     [(c0, (c0 + c1) / 2), ((c0 + c1) / 2, c1)]
-                    if r["rel_c_box"] > (1 + TOL_BOX / 2) * r["rel_point"]
+                    if r["rel_c_box"] > (1 + tol / 2) * r["rel_point"]
                     else [(c0, c1)]
                 )
                 if len(s_parts) == len(c_parts) == 1:
@@ -325,7 +327,7 @@ def self_test() -> None:
     print("self-test ok")
 
 
-def build(out: Path | None = None) -> dict[str, Any]:
+def build(out: Path | None = None, l_outs: tuple[int, ...] = L_OUTS, tol: float = TOL_BOX) -> dict[str, Any]:
     eq = load_equation()
     olver = json.loads((HERE / "outer-tail-olver.json").read_text())
     by_l = {b["l_out"]: b for b in olver["bounds"]}
@@ -339,8 +341,9 @@ def build(out: Path | None = None) -> dict[str, Any]:
             "R_upper = T_rel_upper + eta_upper"
         ),
     }
-    for l_out in L_OUTS:
-        rec["bounds"].append(enclose(l_out, eq, by_l[l_out], c_lo, c_hi))
+    rec["tol_box"] = tol
+    for l_out in l_outs:
+        rec["bounds"].append(enclose(l_out, eq, by_l[l_out], c_lo, c_hi, tol))
         if out is not None:
             out.write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n")
     return rec
@@ -350,12 +353,14 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", type=Path)
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--l-outs", type=int, nargs="+", default=list(L_OUTS))
+    ap.add_argument("--tol-box", type=float, default=TOL_BOX)
     args = ap.parse_args()
     if args.self_test:
         self_test()
         return
     ope.require(args.out is not None, "--out FILE or --self-test")
-    rec = build(args.out)
+    rec = build(args.out, tuple(args.l_outs), args.tol_box)
     print(json.dumps([{k: b[k] for k in ("l_out", "T_rel_upper", "R_upper")} for b in rec["bounds"]], indent=2))
 
 
