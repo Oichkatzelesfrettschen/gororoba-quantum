@@ -16,8 +16,8 @@ int |delta V| |W Y| / |Wr| for Y = W_{-k,m}(-z) and Y = M_{k,m}(z); the sup-kern
 V_K = int |delta V| sup_{rho_out <= rho <= tau} |K(rho, tau)| d tau; the trivial-kernel value
 int |delta V| (tau - rho_out) d tau, which is the bound that |W| nonincreasing gives; the signed first-order
 h(rho_out); and the true h(rho_out) from inward integration of the full equation. Integrals use Gauss-Legendre
-nodes in ln(tau) on [rho_out, 2e5], so each is a lower estimate of its integral (the tail beyond 2e5 and the sup over
-a node grid are not enclosed). Exploratory: no enclosure.
+nodes in ln(tau) on [rho_out, 2e5]. Each value is a node-quadrature estimate: the tail beyond 2e5 is cut, the sup over a
+node grid undershoots the sup, and the quadrature error has either sign. Exploratory: no enclosure.
 
 Usage: $PYTHON whittaker_tail_explore.py --self-test | --out FILE
 """
@@ -48,7 +48,7 @@ DPS = 30
 A_COULOMB = mp.mpf(4) / 3
 RHO_OUT: tuple[int, ...] = (396, 1996)  # outer_tail_olver.rho_out_floor of l_out = 400 and 2000
 RHO_TAIL = 2.0e5  # the quadrature stops here
-C_VALUES: tuple[str, ...] = ("16/5", "3277023/1000000", "10")
+C_VALUES: tuple[str, ...] = ("16/5", "3277023/1000000", "8", "10")  # C = 8 gives m = 5/2, so 2 m = 5 is an integer
 IM_S: tuple[float, ...] = (1e-4, 1.85e-3, 5e-3, 1.004e-2, 3e-2)
 RE_S = 7e-4
 NODES_PER_PANEL = 6
