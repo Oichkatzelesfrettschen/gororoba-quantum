@@ -80,3 +80,46 @@ had no round cap. The run was stopped before any record was written. The fix (co
 Re(s) = 0.5 and Im(s) = 0.3, at least 0.3 from every predicted zero, caps the bisection at 40 rounds, and voids a row
 in which any of its six windings reaches a cap. A timing run of the fixed script at C = 16/5 on A (42 s, 244 MB)
 counted 1, with every control consistent, before the third run.
+
+## Third run (from `f720175a1`): results
+
+Run on the compute workstation from the committed script (sha256
+`3ae06192de10b3c992975d506d1f0891b5311da191e8df384905280701c8f55e`), 291 s wall, 252 MB peak; record
+[even-root-count.json](even-root-count.json) (sha256 `069177886e45b3a5feeef59d3c8abbeae969a2e24ba3fc409b75d4e023884070`). Every row passes both aliasing controls (fourfold
+sampling and quadrant sum), no winding reaches a cap, and the cut endpoint stays at or below -2.37e-6 on every row, so
+the phase factor is analytic on the rectangle.
+
+| C | count A | count B | quadrants (A) | smallest normalized modulus | points |
+|---|---|---|---|---|---|
+| 10 | 2 | 2 | [1,0,0,1] | 0.484 | 1606 |
+| 361/40 | 2 | 2 | [1,0,0,1] | 0.466 | 1606 |
+| 321/40 | 2 | 2 | [1,0,0,1] | 0.448 | 1606 |
+| 281/40 | 2 | 2 | [1,0,0,1] | 0.432 | 1608 |
+| 6 | 2 | 2 | [1,0,0,1] | 0.416 | 1616 |
+| 5 | 2 | 2 | [1,0,0,1] | 0.402 | 1626 |
+| 9/2 | 2 | 2 | [1,0,0,1] | 0.284 | 1632 |
+| 4 | 0 | 0 | [0,0,0,0] | 0.159 | 1630 |
+| 15/4 | 0 | 0 | [0,0,0,0] | 0.318 | 1630 |
+| 7/2 | 0 | 0 | [0,0,0,0] | 0.383 | 1632 |
+| 17/5 | 0 | 0 | [0,0,0,0] | 0.381 | 1634 |
+| 33/10 | 0 | 0 | [0,0,0,0] | 0.380 | 1630 |
+| 13/4 | 1 | 1 | [1,0,0,0] | 0.380 | 1600 |
+| 16/5 | 1 | 1 | [1,0,0,0] | 0.379 | 1600 |
+
+| # | Prediction | Measured | Verdict |
+|---|---|---|---|
+| E1 | A equals B at each C | 14 of 14 | pass |
+| E2 | 2 for C >= 9/2 | 2 at all seven | pass |
+| E3 | 0 for C = 4 to 33/10 | 0 at all five | pass |
+| E4 | 1 for C = 13/4, 16/5 | 1 at both | pass |
+| E5 | no capped row; normalized modulus above 1e-6 | no cap; smallest 0.159 (C = 4) | pass |
+
+Reading:
+- At every sampled C, the even modes with Re(s) >= 7e-4 and abs(Im s) <= 3, Re(s) <= 2 are exactly the tracked ones:
+  the pair for C >= 9/2, the real growing mode for C = 13/4 and 16/5, and none for C = 4 down to 33/10, where the
+  tracked pair has Re(s) below the left edge.
+- The quadrant split places one zero of each pair below Im(s) = 0.3 and one above, as a conjugate pair in s^2 requires.
+- Claim ceiling, as predicted: one discretization family at two outer radii, double precision, sampled C, the rectangle
+  above; the phase sampling is a numerical check, not an enclosure. Growth rates below 7e-4 (the pair for C <= 4) are
+  outside the count. The finite-part form argument in [finite-part-form-index.md](finite-part-form-index.md) bounds the
+  non-real pairs at every C independently of this count.
