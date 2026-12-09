@@ -25,7 +25,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import cataldo_wormhole_stability as cws  # noqa: E402
 
 OMEGA = Fraction(3)
-CLOSURES: tuple[str, ...] = ("16/5", "3277023/1000000", "10")
+CLOSURES: tuple[str, ...] = (
+    "10", "361/40", "321/40", "281/40", "6", "5", "9/2", "4", "15/4", "7/2", "17/5", "33/10", "13/4", "16/5", "3277023/1000000",
+)  # fmt: skip
 Y = cws.Y_
 
 
@@ -34,11 +36,15 @@ def require(ok: bool, msg: str) -> None:
         raise SystemExit(f"throat_structure: {msg}")
 
 
-def even_operator(c_s: str) -> dict[str, Any]:
-    """c1/c2, its remainder after -2/y with the remainder's even part, -d/c2, and c0/c2 at y = 0."""
+def raw_coefficients(c_s: str) -> tuple[sp.Expr, ...]:
     red = cws.generic_reduction()
     sub = cws._background_substitution(OMEGA, "stiff:" + c_s)
-    c2, c1, c0, d = (sp.simplify(sub(red[k])) for k in ("c2", "c1", "c0", "d"))
+    return tuple(sp.simplify(sub(red[k])) for k in ("c2", "c1", "c0", "d"))
+
+
+def even_operator(item: tuple[str, tuple[sp.Expr, ...]]) -> dict[str, Any]:
+    """c1/c2, its remainder after -2/y with the remainder's even part, -d/c2, and c0/c2 at y = 0."""
+    c_s, (c2, c1, c0, d) = item
     p = sp.simplify(c1 / c2)
     rem = sp.simplify(p + 2 / Y)
     weight = sp.simplify(-d / c2)
@@ -76,14 +82,30 @@ def comoving_constraint() -> dict[str, Any]:
     }
 
 
+def closure_dependence(raw: list[tuple[sp.Expr, ...]]) -> dict[str, bool]:
+    """Whether c2 and d are the same at every closure, and c1 and c0 affine in C through all of them."""
+    cs = [sp.Rational(c_s) for c_s in CLOSURES]
+    out = {}
+    for j, name in enumerate(("c2", "c1", "c0", "d")):
+        e0, e1 = raw[0][j], raw[1][j]
+        slope = (e1 - e0) / (cs[1] - cs[0])
+        out[f"{name}_affine_in_C"] = all(sp.simplify(r[j] - e0 - slope * (c - cs[0])) == 0 for r, c in zip(raw, cs, strict=True))
+        out[f"{name}_free_of_C"] = all(sp.simplify(r[j] - e0) == 0 for r in raw)
+    return out
+
+
 def build() -> dict[str, Any]:
-    rows = [even_operator(c_s) for c_s in CLOSURES]
+    raw = cws.ordered_map(raw_coefficients, list(CLOSURES), min_items=1)
+    rows = cws.ordered_map(even_operator, list(zip(CLOSURES, raw, strict=True)), min_items=1)
+    dep = closure_dependence(raw)
+    require(dep["c2_free_of_C"] and dep["d_free_of_C"], f"c2 or d depends on the closure: {dep}")
+    require(dep["c1_affine_in_C"] and dep["c0_affine_in_C"], f"c1 or c0 is not affine in C: {dep}")
     for row in rows:
         require(row["remainder_even_part"] == "0", f"c1/c2 + 2/y has an even part at {row['closure']}")
         require(row["weight_ratio_minus_closed_form"] == "0", f"-d/c2 differs from 4y^2/3 + 16/9 at {row['closure']}")
     gauge = comoving_constraint()
     require(gauge["pole_coefficient"] == "b/2", f"pole of the g_yy perturbation: {gauge['pole_coefficient']}")
-    return {"omega": str(OMEGA), "even_operator": rows, "comoving_constraint": gauge}
+    return {"omega": str(OMEGA), "closure_dependence": dep, "even_operator": rows, "comoving_constraint": gauge}
 
 
 def main() -> None:
