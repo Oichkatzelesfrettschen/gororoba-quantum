@@ -68,7 +68,10 @@ def einstein_general(g: sp.Matrix) -> tuple[sp.Matrix, Any]:
         ]
         for a in range(4)
     ]
-    gam = [[[sp.series(sp.expand(gam[a][b][c]), EPS, 0, 2).removeO() for c in range(4)] for b in range(4)] for a in range(4)]
+    gam = [
+        [[sp.series(sp.expand(gam[a][b][c]), EPS, 0, 2).removeO() for c in range(4)] for b in range(4)]
+        for a in range(4)
+    ]
 
     def ricci(b: int, c: int) -> sp.Expr:
         total = sp.Integer(0)
@@ -84,8 +87,12 @@ def einstein_general(g: sp.Matrix) -> tuple[sp.Matrix, Any]:
     return ric - sp.eye(4) * scalar / 2, gi
 
 
-def fluid_mixed(g: sp.Matrix, big_n: sp.Expr, big_m: sp.Expr, h: sp.Expr, uy: sp.Expr, rho: sp.Expr, pr: sp.Expr, pt: sp.Expr) -> sp.Matrix:
-    """T^a_b = (rho + pt) u^a u_b + pt delta^a_b + (pr - pt) chi^a chi_b to first order in EPS (h and u^y are first order):
+def fluid_mixed(
+    g: sp.Matrix, big_n: sp.Expr, big_m: sp.Expr, h: sp.Expr, uy: sp.Expr, rho: sp.Expr, pr: sp.Expr, pt: sp.Expr
+) -> sp.Matrix:
+    """T^a_b = (rho + pt) u^a u_b + pt delta^a_b + (pr - pt) chi^a chi_b to first order in EPS.
+
+    h and u^y are first order:
     u = (e^-N, u^y), and chi = (e^(-N-M) (h e^-N + e^(2M) u^y), e^-M), the unit radial vector orthogonal to u."""
     u = sp.Matrix([sp.exp(-big_n), uy, 0, 0])
     chi = sp.Matrix([sp.exp(-big_n - big_m) * (h * sp.exp(-big_n) + sp.exp(2 * big_m) * uy), sp.exp(-big_m), 0, 0])
@@ -100,13 +107,19 @@ FIELDS = ("n", "mm", "X", "h", "v", "drho", "dpr", "dpt")
 
 
 def linear_system() -> dict[str, Any]:
-    """The linearized residual E^a_b = (G^a_b - kappa T^a_b) / mode on a generic static background with its own fluid."""
+    """The linearized residual E^a_b = (G^a_b - kappa T^a_b) / mode on a generic static background and its fluid."""
     n0, m0, r0 = (sp.Function(k)(Y) for k in ("n0", "m0", "r"))
     f = {k: sp.Function(k)(Y) for k in FIELDS}
     big_n, big_m = n0 + EPS * f["n"] * MODE, m0 + EPS * f["mm"] * MODE
     rad, hh = r0 + EPS * f["X"] * MODE, EPS * f["h"] * MODE
-    g = sp.Matrix([[-sp.exp(2 * big_n), hh, 0, 0], [hh, sp.exp(2 * big_m), 0, 0], [0, 0, rad**2, 0],
-                   [0, 0, 0, rad**2 * sp.sin(TH) ** 2]])
+    g = sp.Matrix(
+        [
+            [-sp.exp(2 * big_n), hh, 0, 0],
+            [hh, sp.exp(2 * big_m), 0, 0],
+            [0, 0, rad**2, 0],
+            [0, 0, 0, rad**2 * sp.sin(TH) ** 2],
+        ]
+    )
     gmix, _ = einstein_general(g)
     g0, _ = cws.einstein_mixed(n0, m0, r0)
     krho0, kpr0, kpt0 = -g0[0, 0], g0[1, 1], g0[2, 2]
@@ -114,7 +127,10 @@ def linear_system() -> dict[str, Any]:
     pr = (kpr0 + EPS * f["dpr"] * MODE) / KAP
     pt = (kpt0 + EPS * f["dpt"] * MODE) / KAP
     tmix = fluid_mixed(g, big_n, big_m, hh, EPS * f["v"] * MODE, rho, pr, pt)
-    resid = {(a, b): sp.expand(lin(gmix[a, b] - KAP * tmix[a, b]) / MODE) for a, b in ((0, 0), (0, 1), (1, 0), (1, 1), (2, 2))}
+    resid = {
+        (a, b): sp.expand(lin(gmix[a, b] - KAP * tmix[a, b]) / MODE)
+        for a, b in ((0, 0), (0, 1), (1, 0), (1, 1), (2, 2))
+    }
     return {"fields": f, "background": (n0, m0, r0), "bg_matter": (krho0, kpr0, kpt0), "resid": resid, "gmix": gmix}
 
 
@@ -143,17 +159,30 @@ def radial_gauge(sysd: dict[str, Any], xi: sp.Expr) -> dict[str, sp.Expr]:
     krho0, kpr0, kpt0 = sysd["bg_matter"]
     d = sp.Derivative
     return {
-        "n": d(n0, Y).doit() * xi, "mm": d(m0, Y).doit() * xi + sp.diff(xi, Y), "X": sp.diff(r0, Y) * xi,
-        "h": S * sp.exp(2 * m0) * xi, "v": -S * sp.exp(-n0) * xi,
-        "drho": sp.diff(krho0, Y) * xi, "dpr": sp.diff(kpr0, Y) * xi, "dpt": sp.diff(kpt0, Y) * xi,
+        "n": d(n0, Y).doit() * xi,
+        "mm": d(m0, Y).doit() * xi + sp.diff(xi, Y),
+        "X": sp.diff(r0, Y) * xi,
+        "h": S * sp.exp(2 * m0) * xi,
+        "v": -S * sp.exp(-n0) * xi,
+        "drho": sp.diff(krho0, Y) * xi,
+        "dpr": sp.diff(kpr0, Y) * xi,
+        "dpt": sp.diff(kpt0, Y) * xi,
     }
 
 
 def time_gauge(sysd: dict[str, Any], tt: sp.Expr) -> dict[str, sp.Expr]:
     n0 = sysd["background"][0]
     zero = sp.Integer(0)
-    return {"n": S * tt, "mm": zero, "X": zero, "h": -sp.exp(2 * n0) * sp.diff(tt, Y), "v": zero,
-            "drho": zero, "dpr": zero, "dpt": zero}
+    return {
+        "n": S * tt,
+        "mm": zero,
+        "X": zero,
+        "h": -sp.exp(2 * n0) * sp.diff(tt, Y),
+        "v": zero,
+        "drho": zero,
+        "dpr": zero,
+        "dpt": zero,
+    }
 
 
 def check_g2(sysd: dict[str, Any]) -> dict[str, bool]:
@@ -241,14 +270,23 @@ def check_g6() -> dict[str, str]:
     mm = (sp.diff(xx, Y) - sp.diff(n0, Y) * xx) / sp.diff(r0, Y)
     ser = sp.series(sp.simplify(mm.subs(rep).doit().subs(xx, a + b * Y + c * Y**2).doit()), Y, 0, 3).removeO()
     agy = b / (2 * Y) - a / 4 + c - b * Y / 4 + (sp.Rational(7, 16) * a - c / 4) * Y**2
-    return {"series": str(sp.expand(ser)), "minus_red_team_form": str(sp.simplify(ser - agy)),
-            "n0_prime_series": str(sp.series(sp.diff(rep[n0], Y), Y, 0, 4))}
+    return {
+        "series": str(sp.expand(ser)),
+        "minus_red_team_form": str(sp.simplify(ser - agy)),
+        "n0_prime_series": str(sp.series(sp.diff(rep[n0], Y), Y, 0, 4)),
+    }
 
 
 def build() -> dict[str, Any]:
     sysd = linear_system()
-    rec = {"G1": check_g1(sysd), "G2": check_g2(sysd), "G3": check_g3(sysd), "G4": check_g4(sysd),
-           "G5": check_g5(), "G6": check_g6()}
+    rec = {
+        "G1": check_g1(sysd),
+        "G2": check_g2(sysd),
+        "G3": check_g3(sysd),
+        "G4": check_g4(sysd),
+        "G5": check_g5(),
+        "G6": check_g6(),
+    }
     return rec
 
 
