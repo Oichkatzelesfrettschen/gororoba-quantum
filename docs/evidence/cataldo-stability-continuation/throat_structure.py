@@ -26,7 +26,8 @@ import cataldo_wormhole_stability as cws  # noqa: E402
 
 OMEGA = Fraction(3)
 CLOSURES: tuple[str, ...] = (
-    "10", "361/40", "321/40", "281/40", "6", "5", "9/2", "4", "15/4", "7/2", "17/5", "33/10", "13/4", "16/5", "3277023/1000000",
+    "10", "361/40", "321/40", "281/40", "6", "5", "9/2", "4", "15/4", "7/2", "17/5", "33/10", "13/4", "16/5",
+    "3277023/1000000",
 )  # fmt: skip
 Y = cws.Y_
 
@@ -89,7 +90,9 @@ def closure_dependence(raw: list[tuple[sp.Expr, ...]]) -> dict[str, bool]:
     for j, name in enumerate(("c2", "c1", "c0", "d")):
         e0, e1 = raw[0][j], raw[1][j]
         slope = (e1 - e0) / (cs[1] - cs[0])
-        out[f"{name}_affine_in_C"] = all(sp.simplify(r[j] - e0 - slope * (c - cs[0])) == 0 for r, c in zip(raw, cs, strict=True))
+        out[f"{name}_affine_in_C"] = all(
+            sp.simplify(r[j] - e0 - slope * (c - cs[0])) == 0 for r, c in zip(raw, cs, strict=True)
+        )
         out[f"{name}_free_of_C"] = all(sp.simplify(r[j] - e0) == 0 for r in raw)
     return out
 
