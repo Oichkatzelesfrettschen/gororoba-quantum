@@ -108,8 +108,8 @@ def ball(lo: float, hi: float) -> Any:
 
 
 def up(x: Any) -> float:
-    """A float at or above every point of the ball x: its upper endpoint, raised by a relative 1e-12 against the rounding
-    of the conversion to float."""
+    """A float at or above every point of the ball x: its upper endpoint, raised by a relative 1e-12 against the
+    rounding of the conversion to float."""
     if not x.is_finite():
         return math.inf
     v = float(x.upper())

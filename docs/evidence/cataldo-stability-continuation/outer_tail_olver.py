@@ -48,7 +48,9 @@ MIN_SEG = 1e-12
 
 
 def rho_out_floor(l_out: int) -> int:
-    """The largest integer rho with l(1 + rho) <= l_out; l(r) = sqrt((r - 1)(r + 1/3)) + (1/3) arccosh((3 r - 1) / 2)."""
+    """The largest integer rho with l(1 + rho) <= l_out.
+
+    l(r) = sqrt((r - 1)(r + 1/3)) + (1/3) arccosh((3 r - 1) / 2) is the proper distance from the throat."""
     mp.mp.dps = 40
 
     def ell(r: Any) -> Any:
@@ -63,7 +65,9 @@ def _terms(num: list[Any], den: list[Any], t: Any, c: Any) -> Any:
 
 
 def integrand(t: Any, k2: Any, c: Any, num: list[Any], den: list[Any], a: Any = A_COULOMB) -> Any:
-    """|F'(1/t)| / t^2 as a ball: |f|^(-5/2) |(5/16) t^2 (k2 a + 2 mu^2 t)^2 - (1/4) t (2 k2 a + 6 mu^2 t) f - (t D - 1/4) f^2|.
+    """|F'(1/t)| / t^2 as a ball.
+
+    It equals |f|^(-5/2) |(5/16) t^2 (k2 a + 2 mu^2 t)^2 - (1/4) t (2 k2 a + 6 mu^2 t) f - (t D - 1/4) f^2|.
 
     D = rho^3 delta V as a rational function of t; the modulus needs no branch of f^(1/2)."""
     mu2 = (c * c - 8 * c + 384) / 64 + flint.arb(1) / 4
@@ -86,7 +90,8 @@ def _sbox(lo: complex, hi: complex) -> Any:
 
 
 def variation(item: tuple[Any, ...]) -> dict[str, Any]:
-    """Upper bound of V = int_0^t_out |F'(1/t)| / t^2 dt over an s segment and a C box (rigorous), the same with s and C at
+    """Upper bound of V = int_0^t_out |F'(1/t)| / t^2 dt over an s segment and a C box (rigorous), the same with s and
+    C at
     the box centers (rigorous for that point), and a midpoint estimate."""
     s_lo, s_hi, c_lo, c_hi, t_out, num, den, a_num = item
     a = flint.arb(a_num[0]) / a_num[1]
@@ -252,8 +257,10 @@ def build() -> dict[str, Any]:
         "delta": DELTA,
         "rectangle": [DELTA, S_RE, -S_IM, S_IM],
         "C_range": list(ope.C_RANGE),
-        "bounds": [enclose(l, num, den, c_lo, c_hi) for l in L_OUTS],
-        "statement": "|h|, |f^(-1/2) h'| <= exp(V_upper) - 1 for rho >= rho_out, every s on the boundary, every C in range",
+        "bounds": [enclose(l_out, num, den, c_lo, c_hi) for l_out in L_OUTS],
+        "statement": (
+            "|h|, |f^(-1/2) h'| <= exp(V_upper) - 1 for rho >= rho_out, every s on the boundary, every C in range"
+        ),
     }
 
 
