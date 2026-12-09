@@ -12,5 +12,6 @@ Readers, on one brief over a copy that held the diff and the router's tree:
 | Finding | Source | Resolution |
 |---|---|---|
 | README said "one procedure per machine", but `ibm-heron` covers three machines and `quandela-belenos` covers two | codex | Fixed: "four procedures, one per provider" |
-| The device-reference and tool-coverage claims around two edited lines lay outside the copy | codex | Boundary, checked: `ibm-heron/references/devices.md` holds one section per machine (ibm_fez, ibm_kingston, ibm_marrakesh). The "does not yet name these tools" sentence predates this change and keeps its meaning |
+| The device-reference and tool-coverage claims around two edited lines lay outside the copy | codex | `ibm-heron/references/devices.md` holds one section per machine (ibm_fez, ibm_kingston, ibm_marrakesh), so that claim holds. The "does not yet name these tools" sentence was stale: `quandela-belenos/PROCEDURE.md` and its `references/perceval-native-tools.md` name `qd_perceval_crosscheck.py`, `BlockFit`, `CircuitOptimizer` and `first_guess`. Fixed: the sentence now says the Perceval reference names them |
+| `docs/evidence/algebra-device-conjectures-10/census.json` names `tuna-17.md` with a sha256 | tier tool | Boundary, checked: the census pins `3312dd89...` at its own base commit c48649c6, while main's bytes were already `38ab62a0...`, so the binding is historical and this edit leaves it unchanged |
 | Every name and path matches the router tree, and the text is public-safe | codex, agy | Survives |
