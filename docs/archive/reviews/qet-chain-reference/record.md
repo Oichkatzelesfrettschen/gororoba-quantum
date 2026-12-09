@@ -45,6 +45,18 @@ forced Haswell-core run moved 447 fields.
 - 75aa56ffd appends two plan-tracker receipts that bind the Casimir note's digest after its new section.
 - These commits follow the head the two reviewers read.
 
+## Hosted round
+
+Codex reviewed 2bf9d2cd0 (round 1 of 1) and raised two findings; both threads carry a reply and are resolved.
+
+| # | Finding | Verdict | Fix |
+|---|---|---|---|
+| H1 | `test_retained_record_validates_and_names_the_current_script` runs in the hosted lane and compares the record's script digest, which the root guide assigns to on-demand gates | survives | 59f99635b: the test carries `audit`; gate `core-record-check-09` compares the same digest through `--check` |
+| H2 | `dense_summary` loops serially over the independent ordered pairs of each dense ground state (finding 6 of the local round, recorded there as a boundary) | survives | 2ddbef794: the eigensolves map first, the ordered pairs of all six (n, k) then map as one list with each item carrying its ground state, and `dense_reduce` takes the maxima and minima; the record rewritten in the runner image differs from its predecessor in the script digest alone |
+
+The loop of `pairs_item` over the Bob sites of one Alice stays inside its pool item; the hosted round raised no
+finding on it.
+
 ## Brief
 
 # Brief: gororoba-quantum pull request 1196, the free-fermion energy-teleportation chain reference, its gate registration, and the updated Casimir and zero-point topic notes
