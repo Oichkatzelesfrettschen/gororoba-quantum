@@ -2,6 +2,7 @@
  "schema": "runner-image-records-v1",
  "image": "9aa3928fcaa2041c740fb11d083cf3a98bab3dcc4aa0af978edc1ddd44f7491a",
  "records": {
+  "docs/evidence/cataldo-exotic-sources/bounds.json": "a92b3f05a56c3599cad8c389ed098b209fd9be351f71f2d729b0e3c48daf7707",
   "docs/evidence/cataldo-stability-continuation/threshold-hypotheses.json": "a8bb896b22213e4dabb0b845915197f36b44accc785dabe32267aab4936a2720",
   "docs/evidence/cataldo-wormhole/bounds.json": "f4a09e2eff02b814c5e00ceb803e1d14b3c92fab741bc3c88b32407132dccb32",
   "docs/evidence/cataldo-wormhole/ledger.json": "e5fe0794773cb46449624c4b3a9446d0bbebf730f6ea5aa7ce5f7402244a6333",
