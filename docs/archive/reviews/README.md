@@ -366,3 +366,5 @@ The [threshold hypotheses review](cataldo-threshold-hypotheses/README.md) (pull 
 The [IBM machine skill name review](readme-ibm-skill-name/reconciliation.md) (pull request 1191) records the reviewers' reading of the README line and one stale clause of the machine-capabilities note.
 
 The [account lock review](approved-run-account-lock/reconciliation.md) (pull request 1192) records the findings of two command-line reviewers and the Advisor on the submit lock of `scripts/approved_run.sh`, their fixes, the lock's boundaries and the live dry run.
+
+The [continuation recompute receipt review](cataldo-continuation-recompute/README.md) (pull request 1193) records two reviewer findings on the plan receipt and their fixes.
