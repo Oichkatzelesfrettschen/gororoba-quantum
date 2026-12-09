@@ -152,8 +152,11 @@ Each row is a count against the text of the prediction files; "observed" values 
 retained record was built at the default worker count and reproduced byte for byte by `--check` at `GOROROBA_WORKERS=3`, with one BLAS thread. Values keep 10 significant
 digits. The module uses no random draw. The record stores the sha256 of the script that wrote it.
 
-The comparison matches only with the BLAS thread count at one: a `--check` with 32 BLAS threads reported a
-difference, and the gate runner sets the cap. A `--check` takes about 240 s on one worker and 133 s at 32 workers
+The last bits of an SVD or an eigensolve follow the BLAS thread count: between one and 32 BLAS threads the bytes of the
+N = 192 ordered-phase covariance and of the N = 12 dense ground vector differ (measured on the workstation). The script
+holds every loaded BLAS library at one thread through threadpoolctl, in the parent and inside each pool item, so
+`--out` and `--check` give the same bytes whatever `OPENBLAS_NUM_THREADS` the caller exports, and the `environment`
+block of the record lists the libraries with their thread counts. A `--check` takes about 240 s on one worker and 133 s at 32 workers
 (measured on the workstation). Two gates run the script: `core-self-test-09` runs `--self-test` with the other
 self-tests of its group, and `core-record-check-09` runs `--check` alone, because its cost exceeds the 27 s bound
 of the other record-check groups.

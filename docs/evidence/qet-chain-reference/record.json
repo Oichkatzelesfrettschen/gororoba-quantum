@@ -2241,6 +2241,16 @@
   }
  ],
  "environment": {
+  "blas": [
+   {
+    "library": "openblas",
+    "threads": 1
+   },
+   {
+    "library": "openblas",
+    "threads": 1
+   }
+  ],
   "machine": "x86_64",
   "numpy": "2.5.4",
   "orientation_corrected_at_n64": {
@@ -2248,7 +2258,7 @@
    "ordered": false,
    "paramagnet": false
   },
-  "python": "3.14.9",
+  "python": "3.14.7",
   "scipy": "1.18.1"
  },
  "model": {
@@ -3606,7 +3616,7 @@
  },
  "schema": "qet-chain-reference/2",
  "sources": {
-  "qet_chain_reference.py": "98d5ce4b2bca1ec5d0ac1b7d45819a0c435be0ed553016f7f4fdf5cad0f6fca0"
+  "qet_chain_reference.py": "6b69327d787adc23c7e2ec8e0874d007241031f5575bd8b38ba8558b872e740d"
  },
  "two_qubit": [
   {

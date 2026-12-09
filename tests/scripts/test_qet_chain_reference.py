@@ -12,6 +12,7 @@ import numpy as np
 import pytest
 import qet_chain_reference as chain_reference
 import qet_two_qubit_reference as two_qubit
+from threadpoolctl import threadpool_limits
 
 ROOT = Path(__file__).resolve().parents[2]
 RECORD = ROOT / "docs/evidence/qet-chain-reference/record.json"
@@ -153,6 +154,34 @@ def test_wrong_orientation_of_the_lowest_mode_is_corrected_and_its_absence_is_ca
         raise AssertionError("the parity correction left the lowest mode reversed")
     if not chain_reference.mutant_caught(lambda: chain_reference.check_orientation(False)):
         raise AssertionError("a reversed lowest mode passed without the correction")
+
+
+def test_blas_bound_holds_whatever_thread_count_the_caller_set() -> None:
+    with threadpool_limits(limits=3, user_api="blas"):
+        wide = {pool["threads"] for pool in chain_reference.blas_pools()}
+        with chain_reference.single_blas_thread():
+            bound = {pool["threads"] for pool in chain_reference.blas_pools()}
+        restored = {pool["threads"] for pool in chain_reference.blas_pools()}
+    if wide == {1}:
+        raise AssertionError("the control could not raise the BLAS thread count")
+    if bound != {1} or restored != wide:
+        raise AssertionError(f"BLAS threads {sorted(wide)}, bound {sorted(bound)}, restored {sorted(restored)}")
+
+
+def test_pool_items_run_on_one_blas_thread(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: list[set[int]] = []
+    row = chain_reference.pair_row
+
+    def spy(chain: chain_reference.Chain, a: int, b: int) -> dict[str, float]:
+        seen.append({pool["threads"] for pool in chain_reference.blas_pools()})
+        return row(chain, a, b)
+
+    monkeypatch.setattr(chain_reference, "pair_row", spy)
+    with threadpool_limits(limits=3, user_api="blas"):
+        chain_reference.pairs_item((6, 1.0, chain_reference.coupling(1.0), 0, (1, 2)))
+        chain_reference.dense_item((4, 1.0, chain_reference.coupling(1.0), True))
+    if len(seen) != 2 + 12 or any(threads != {1} for threads in seen):
+        raise AssertionError(f"pair rows ran on BLAS threads {seen}")
 
 
 def test_exponential_and_power_fits_recover_planted_laws() -> None:

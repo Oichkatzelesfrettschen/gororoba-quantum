@@ -61,6 +61,7 @@ import numpy as np
 import scipy
 from scipy.linalg import eigh
 from scipy.optimize import minimize_scalar
+from threadpoolctl import threadpool_info, threadpool_limits
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
 
@@ -111,6 +112,30 @@ def require(condition: bool, message: str) -> None:
     """Raise on a failed check; an assert statement disappears under python -O."""
     if not condition:
         raise ValueError(message)
+
+
+def blas_pools() -> list[dict[str, Any]]:
+    """Library name and thread count of each BLAS library loaded into this process."""
+    pools = [
+        {"library": str(pool["internal_api"]), "threads": int(pool["num_threads"])}
+        for pool in threadpool_info()
+        if pool["user_api"] == "blas"
+    ]
+    return sorted(pools, key=lambda pool: (pool["library"], pool["threads"]))
+
+
+@contextmanager
+def single_blas_thread() -> Iterator[None]:
+    """Hold every loaded BLAS library at one thread, whatever OPENBLAS_NUM_THREADS the caller exported.
+
+    The last bits of an SVD or an eigensolve follow the BLAS thread count (docs/runbooks/library-flags.md), and the
+    record's bytes are those of the single-thread reduction order. A spawned pool worker keeps a caller's variable
+    (parallel.py) and reads it when it imports numpy, so each pool item applies this bound itself.
+    """
+    with threadpool_limits(limits=1, user_api="blas"):
+        pools = blas_pools()
+        require(bool(pools) and all(pool["threads"] == 1 for pool in pools), "every BLAS library runs on one thread")
+        yield
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -429,8 +454,9 @@ def pair_row(chain: Chain, a: int, b: int) -> dict[str, float]:
 def pairs_item(task: tuple[int, float, float, int, tuple[int, ...]]) -> list[dict[str, float]]:
     """One pool item: the rows of Alice at site a against each listed Bob site."""
     n, h, k, a, bobs = task
-    chain = ground_chain(n, h, k)
-    return [pair_row(chain, a, b) for b in bobs]
+    with single_blas_thread():
+        chain = ground_chain(n, h, k)
+        return [pair_row(chain, a, b) for b in bobs]
 
 
 def curve_pairs(n: int, maximum: int) -> list[tuple[int, int, int]]:
@@ -570,6 +596,11 @@ def dense_pair(dense: Dense, psi: np.ndarray, a: int, b: int, angles: tuple[floa
 
 def dense_item(task: tuple[int, float, float, bool]) -> dict[str, Any]:
     """One pool item: free-fermion against dense diagonalization for every ordered pair of one (n, k)."""
+    with single_blas_thread():
+        return dense_summary(task)
+
+
+def dense_summary(task: tuple[int, float, float, bool]) -> dict[str, Any]:
     n, h, k, full = task
     ground, psi, info = dense_ground(n, h, k, full)
     dense = Dense(n, h, k, -ground)
@@ -973,12 +1004,14 @@ def clean(value: Any) -> Any:
 
 
 def environment() -> dict[str, Any]:
-    """Versions and the platform-dependent orientation flag; --check drops this block before it compares bytes."""
+    """Versions, the BLAS libraries with their thread counts and the platform-dependent orientation flag; --check
+    drops this block before it compares bytes."""
     return {
         "python": platform.python_version(),
         "numpy": np.__version__,
         "scipy": scipy.__version__,
         "machine": platform.machine(),
+        "blas": blas_pools(),
         "orientation_corrected_at_n64": {
             name: ground_chain(CHAIN_LENGTH, H_FIELD, coupling(g)).flipped for name, g in PHASES
         },
@@ -1233,10 +1266,12 @@ def main() -> int:
     arguments = parser.parse_args()
     if arguments.self_test:
         return self_test()
-    result = build_result()
+    with single_blas_thread():
+        result = build_result()
+        if arguments.out:
+            result["environment"] = environment()
     result["sources"] = {Path(__file__).name: hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
     if arguments.out:
-        result["environment"] = environment()
         arguments.out.write_text(serialize(result), encoding="utf-8")
         print(f"wrote {arguments.out}")
         return 0
