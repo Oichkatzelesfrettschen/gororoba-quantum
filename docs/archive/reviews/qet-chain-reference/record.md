@@ -37,6 +37,11 @@ forced Haswell-core run moved 447 fields.
   finding 2 rejected every pool item there. d3f8a39a9 bounds the libraries threadpoolctl lists, skips the two thread
   tests on an empty list, and rewrites the record in the runner image under the new script digest; the ledger is
   rebound. On macOS the bound therefore covers nothing and the byte comparison of `--check` alone decides.
+- Advisor, on d3f8a39a9: the record check leaves the environment block out of its comparison, so an empty library
+  list on another platform would pass unbounded. The script now accepts an empty list on darwin alone
+  (`blas_bound_holds`, with a planted-value test), and the record is rewritten and rebound again.
+- The branch merges main at 0a89b7368; a third receipt revalidates the stop-report step that main closed against the
+  same note.
 - 75aa56ffd appends two plan-tracker receipts that bind the Casimir note's digest after its new section.
 - These commits follow the head the two reviewers read.
 
