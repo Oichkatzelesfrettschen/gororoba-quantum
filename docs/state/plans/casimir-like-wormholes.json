@@ -1011,6 +1011,12 @@
           "scope_sha256": "55fc6d1e2133081f50b8140d8cff5398a8db6051a65dd7e9cb1faa94db8981a6"
         }
       ]
+    },
+    {
+      "id": "exotic-source-bounds",
+      "state": "doing",
+      "action": "Test helium-3 and helium-4 as the exotic source, the species reading of Lambda against a collider cap, Planck and femtometer throats, and wave transmission through the omega = 1 throat, from a prediction record committed before the script.",
+      "acceptance": "Self-test passes with its mutants; the record replays byte for byte in the runner image; each prediction of docs/evidence/cataldo-exotic-sources/prediction.md reads held or carries its deviation in the README."
     }
   ]
 }
