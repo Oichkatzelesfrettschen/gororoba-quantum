@@ -104,7 +104,7 @@ def rho_of_l(l_out: int) -> tuple[float, float]:
 def mismatch(s: Any, c: Any, rho: Any, eq: dict[str, Any], weak: bool = False) -> tuple[Any, Any, Any, Any]:
     """T and f^(1/2) as balls for s, C and rho balls, with the proof Re(D + f^(1/2)) > 0 required (else inf).
 
-    Returns (T, sqrt f, E, D). weak drops the Q / 2 term, a deliberately wrong control."""
+    Returns (T, sqrt f, E, D). weak drops the Q / 2 term, the wrong-formula control."""
     a = flint.arb(A_NUM) / A_DEN
     k2 = s * s / 3
     mu2 = (c * c - 8 * c + 384) / 64 + flint.arb(1) / 4
@@ -283,6 +283,8 @@ def olver_control(item: tuple[complex, float, int, Any]) -> dict[str, Any]:
     qq = (1 / rho_f + 1 / (rho_f + 4 / 3)) / 2 - 1 / (rho_f + 1)
     direct = qq / 2 - complex(d) - y_true  # (Lambda_s - Lambda_true) / q with P cancelled
     formula = complex(t) - sfc * eta
+    t_weak = mismatch(flint.acb(s), flint.arb(c_val), flint.arb(rho_f), eq, weak=True)[0]
+    gap_weak = abs(direct - (complex(t_weak) - sfc * eta)) / abs(sfc)
     return {
         "s": s,
         "C": c_val,
@@ -291,6 +293,7 @@ def olver_control(item: tuple[complex, float, int, Any]) -> dict[str, Any]:
         "eta": abs(eta),
         "eta_bound": math.expm1(v) / (1 - math.expm1(v)) if math.expm1(v) < 1 else math.inf,
         "identity_gap": abs(direct - formula) / abs(sfc),
+        "identity_gap_without_Q": gap_weak,
     }
 
 
@@ -318,12 +321,7 @@ def self_test() -> None:
         weak_fail = weak_fail or row["eta"] > math.expm1(row["V"] / 20)
         print(f"l_out {row['l_out']} s {row['s']} C {row['C']}: |eta| {row['eta']:.3e} <= {row['eta_bound']:.3e}")
     ope.require(weak_fail, "the V/20 bound never fails: the control does not discriminate")
-    lo, hi = rho_of_l(2000)
-    rho = ope.ball(lo, hi)
-    s, c = flint.acb(7e-4, 1.85e-3), flint.arb(10)
-    good = abs(mismatch(s, c, rho, eq)[0])
-    bad = abs(mismatch(s, c, rho, eq, weak=True)[0])
-    ope.require(float(bad.mid()) > 1.1 * float(good.mid()), "the wrong-formula control does not differ")
+    ope.require(ctl[0]["identity_gap_without_Q"] > 1e-5, f"dropping the Q / 2 term leaves the identity gap at {ctl[0]}")
     print("self-test ok")
 
 
