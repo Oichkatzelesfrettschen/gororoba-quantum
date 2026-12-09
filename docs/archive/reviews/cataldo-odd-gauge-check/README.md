@@ -33,3 +33,25 @@ nonzero Eulerian residual.
 
 [odd-gauge-check.md](../../../evidence/cataldo-stability-continuation/odd-gauge-check.md): predictions G1 to G6
 committed in f3dcfb5ca; every prediction passes on the first run.
+
+## Local review of PR 1200 (codex daybreak-blue medium, agy Neon medium, one brief, head d189352ad)
+
+Both confirmed:
+- the predictions in f3dcfb5ca are unchanged since;
+- the JSON replays byte for byte;
+- the receipt digests match;
+- the plan tracker, ruff and mypy pass;
+- the diff carries no private paths.
+
+agy also checked the tensors symbolically. u.u = -1, chi.chi = 1 and u.chi = 0 hold to first order. G2 exercises h, and it fails when the sign of h in the time gauge is flipped.
+
+| Finding | Reviewer | Disposition |
+|---|---|---|
+| G4 proves a throat invariant for s != 0, not global equivalence: the decay of xi, the two-ended lapse constant of the time map and s = 0 are not handled | codex (blocking) | fixed by narrowing. The solver's X is the gauge-invariant Lagrangian radius perturbation, and both of its boundary conditions sit on it. The lapse enters only through n'. s = 0 is outside item 3. See odd-gauge-check.md, "Review corrections" |
+| Time-map sign: removing h_c needs T' = -h_c e^(-2 n0), and n shifts by -s T | agy | fixed in "Review corrections"; the pre-run text keeps its bytes |
+| G5 passes by construction | agy | accepted: the statement rests on the reduction's own check and on G2 at constant T |
+| s != 0 missing where the conclusion is stated; the decay conditions of X_c and n_c differ | agy | fixed by the same narrowing |
+| G1 omits G^1_0 and G^3_3 | codex | fixed: G1 checks six components, all true on the rerun |
+| Independent symbolic loops run serially | codex, agy | fixed: the Ricci components and the G1 and G2 zero tests run through ordered_map |
+| The plan's next_action still lists the closed items | agy | fixed |
+| n0' series printed with O(y^5) against O(y^4) in the JSON | agy | noted in "Review corrections" |
