@@ -166,3 +166,5 @@ ln(B/A).
   coefficient is right.
 - **Decisive check:** a numerical extraction of ln(B/A) for the potential with b4 = 0 at several small kappa, with its
   predictions committed first.
+- **Decided** in [kappa2-log-extraction.md](kappa2-log-extraction.md): the red-team coefficient holds in all three terms,
+  to six digits at mu(C*) and mu = 1.7, and the near-zone b3^2 term is refuted.
