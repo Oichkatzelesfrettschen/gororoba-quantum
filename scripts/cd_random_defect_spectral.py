@@ -228,6 +228,17 @@ def right_matrix(table: np.ndarray, b: np.ndarray) -> np.ndarray:
     return b[p ^ m] * table[p, p ^ m]
 
 
+def top_singular(matrix: np.ndarray) -> tuple[float, np.ndarray]:
+    """Largest singular value and its right singular vector, from the eigendecomposition of the Gram matrix.
+
+    Near a maximizer of abs(ab) the top singular value of L_a is highly degenerate, and LAPACK gesdd (the driver of
+    np.linalg.svd) stops with "SVD did not converge" on such a 64 x 64 L_a under scipy-openblas 0.3.34 on x86-64
+    (measured); the symmetric eigensolver of matrix^T matrix converges on the same input.
+    """
+    values, vectors = np.linalg.eigh(matrix.T @ matrix)
+    return float(np.sqrt(max(float(values[-1]), 0.0))), vectors[:, -1]
+
+
 def largest_product(dim: int, rng: np.random.Generator) -> dict[str, Any]:
     """Exploratory: alternate top singular vectors of L_a and R_b to climb |ab| over unit pairs."""
     table = sign_table(dim)
@@ -236,11 +247,8 @@ def largest_product(dim: int, rng: np.random.Generator) -> dict[str, Any]:
         a = unit_rows(rng, 1, dim)[0]
         value = 0.0
         for _ in range(PROBE_STEPS):
-            _, _, vt = np.linalg.svd(left_matrix(table, a))
-            b = vt[0]
-            _, s2, vt2 = np.linalg.svd(right_matrix(table, b))
-            a = vt2[0]
-            value = float(s2[0])
+            _, b = top_singular(left_matrix(table, a))
+            value, a = top_singular(right_matrix(table, b))
         best = max(best, value)
     return {"dim": dim, "starts": PROBE_STARTS[dim], "steps": PROBE_STEPS, "largest_abs_ab": best}
 
