@@ -19,8 +19,11 @@ g = 2 (paramagnet, k = 0.25), g = 1 (critical, k = 0.5) and g = 1/2 (ordered, k 
 
 - The ground state of the chain is Gaussian in the Jordan-Wigner Majorana operators. A Pauli string maps to a signed
   Majorana monomial whose expectation is a Pfaffian of the matching block of the covariance (Wick's theorem). The
-  lowest mode of the ordered phase lies below float resolution at N = 64, so the parity prod_n Z_n = +1 of the
-  ground state fixes the orientation of that mode.
+  lowest mode of the ordered phase is numerically zero from N = 56 on (singular value 0.0 in float64). Its
+  orientation fixes the parity prod_n Z_n of the state, so a parity check flips the pair when the SVD returns the
+  reversed orientation. The SVD of this bidiagonal matrix returned the correct orientation at every size run
+  (N = 16 to 96, all three phases), so the flip never fired in a recorded value; a control injects the reversed
+  orientation to exercise the branch.
 - E_A, the branch energies and the total energy after the protocol come from Pauli sums evaluated through the
   Pfaffian, with no use of the closed forms below.
 - Closed forms (hand derivation, listed in the module docstring): E_A = h <Z_a>; C_b = -<K_b>; A_ab = h <Y_a Y_b>;
@@ -45,10 +48,13 @@ The runs below executed on the workstation through the repository's pinned inter
 | No-communication extraction (one angle for both outcomes) | maximum -0.3201, never above zero |
 | Identities at N = 64, every pair | A_ab = h <Y_a Y_b> to 2.24e-15; E_B closed form to 2.66e-14; branch energies are sinusoids in the angle to 1.78e-15 |
 
-`--self-test` runs ten paired controls, each with a property that holds on the record's input and a planted fault on
+`--self-test` runs thirteen paired controls, each with a property that holds on the record's input and a planted fault on
 which it fails: Pfaffian pivot sign, Majorana anticommutation signs, dense operator coupling, covariance of the
-ground state against the highest state, free fermions against dense ED at N = 6, the N = 2 constant, passivity,
-feedback sign, no-communication extraction and the product state.
+ground state against the highest state, free fermions against dense ED at N = 6, A_ab and E_A against correlators,
+C_b against the terms at the site, orientation of an unresolved lowest mode, the N = 2 constant, passivity, feedback
+sign, no-communication extraction and the product state. Eleven edits to the script source (Pfaffian pivot sign,
+feedback angle sign, ground-energy offset, A_ab sign, C_b sign, hopping and field coefficients of M, disabled
+orientation correction, Majorana inversion count, a Majorana i-power) each make `--self-test` exit 1. Two further edits (removing a guard that never fires, and dropping the largest right index of an inversion count) change no behavior and are not counted.
 
 ## Result: E_B against distance at N = 64 (bulk sites)
 
