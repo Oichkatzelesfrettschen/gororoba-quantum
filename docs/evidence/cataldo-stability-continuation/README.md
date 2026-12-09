@@ -40,6 +40,10 @@ of the radial-stability section) reads both.
   term. `odd-throat-gauge.md` shows that X'(0) of an odd mode is gauge at the throat. Both rest on the exact record
   `throat-structure.json` ([throat_structure.py](throat_structure.py)). [odd-gauge-check.md](odd-gauge-check.md) checks
   that gauge map in a general gauge, predictions first, and states its Lagrangian scope.
+  [outer-potential-exact.md](outer-potential-exact.md) replaces the fitted outer potential with its exact rational form,
+  proves the majorant abs(delta V) <= 14.3585 / rho^3 on rho >= 5 in ball arithmetic, and bounds the error of the
+  Liouville-Green decaying data on the boundary of the count rectangle (predictions first;
+  [outer_potential_exact.py](outer_potential_exact.py), [outer_tail_olver.py](outer_tail_olver.py)).
 
 ## Counting roots past the last accepted step
 
