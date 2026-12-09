@@ -104,3 +104,21 @@ Test: m_4 enumerated exactly over the 105 pairings of eight positions at d <= 64
 105 d^3/((d+2)(d+4)(d+6))), and sampled at d >= 128 at four standard errors. Falsifier: any enumerated value that
 differs, or a sampled mean more than four standard errors off. A failure refutes H4 alone; m_3 and the free limit stand
 on their own tests.
+
+## Stage four: the top of the spectrum (2026-12-09, after the stage-three record, before any run above d = 1024)
+
+The stage-three record refutes H4: the exact m_4 is 647/220 at d = 16 (H4: 841/288), 32727/5168 at d = 32 and
+567107/59840 at d = 64. The degree-5 polynomial through d = 2 to 64 misses d = 1 (-840 against 105) and leads with
+2216/155, so the Gaussian eighth moment has no polynomial form on d >= 2 of that degree; its closed form is open.
+
+F2 met its moment intervals at d = 1024 (m_3 4.889, m_4 13.80) and missed its edge: the mean largest eigenvalue reads
+3.46, 3.79, 4.13, 4.36 at d = 128, 256, 512, 1024, above the Marchenko-Pastur edge 4 and rising. Two thresholds were
+set without computing them: the Kolmogorov distance between the chi-square law and Marchenko-Pastur is 0.082 (the
+control measures it at every d), below F3's 0.1; and the smallest eigenvalue near 2/d puts a hard-edge gap of about
+(2/pi) sqrt(lambda_min) = 0.03 under F2's 0.02 at d = 1024.
+
+Hypothesis E1 (exploratory): the norm of a random left multiplication escapes the free value, so the mean of
+lambda_max exceeds 4.36 at d = 2048 (16 samples) and exceeds its d = 2048 value at d = 4096 (8 samples). Alternative E0:
+lambda_max turns back toward 4. Recorded with it: the count of eigenvalues above 4 per sample and the gap between the
+top eigenvalue pair and the next. Falsifier of E1: a mean at d = 4096 at or below the d = 2048 mean, or a d = 2048
+mean at or below 4.36.
