@@ -3,8 +3,8 @@
 `scripts/qet_chain_reference.py` computes the energy that Alice's measurement injects (E_A) and the energy that
 Bob's rotation removes (E_B) on an open transverse-field Ising chain, exactly in the free-fermion picture, and checks
 the result against dense exact diagonalization. [`prediction.md`](prediction.md) and
-[`prediction-addendum.md`](prediction-addendum.md) record the predicted decay laws before the runs they test;
-[`record.json`](record.json) holds the retained numbers. This page reports each observed value beside its
+[`prediction-addendum.md`](prediction-addendum.md) record the predicted decay laws and were committed before the commits
+that retain the results (git orders commits, not executions); [`record.json`](record.json) holds the retained numbers. This page reports each observed value beside its
 prediction and states every deviation as a finding. The deviations are in "Findings against the predictions".
 
 ## Model and protocol
@@ -90,7 +90,7 @@ Pairs sit at a = N/2 - 1 - (d - 1)//2, b = a + d. E_B in units of h, from the cl
 | Phase | Fit window | Model | Observed | Predicted |
 |---|---|---|---|---|
 | paramagnet | d = 6 to 20 (15 points) | ln E_B = c - kappa d - p ln d | kappa = 1.377, p = 3.22, rms 1.4e-3 | kappa = 2 ln 2 = 1.386, band [1.18, 1.59] |
-| ordered | d = 4 to 12 (7 points) | same | kappa = 2.797, p = 5.58, rms 5.6e-4 | kappa = 4 ln 2 = 2.773, band [2.36, 3.19] |
+| ordered | d = 4 to 12; the noise cut keeps the 7 points d = 4 to 10 | same | kappa = 2.797, p = 5.58, rms 5.6e-4 | kappa = 4 ln 2 = 2.773, band [2.36, 3.19] |
 | critical | d = 4 to 14 (11 points) | ln E_B = c - beta ln d | beta = 4.046, rms 2.8e-2 | beta = 9/2, band [4.0, 5.0] |
 | critical | d = 4 to 14 | ln \|<Y_a Y_b>\| = c - beta_Y ln d | beta_Y = 2.023 | 9/4, band [2.0, 2.5] |
 
@@ -104,14 +104,14 @@ Pair family a = N/2 - 1 - (d - 1)//2, b = a + d for d = 1 to 28, centered on the
 
 | N | E_B exponent, d = 4 to 14 | E_B exponent, d = 10 to 28 | \|YY\| exponent, d = 4 to 14 | E_B over YY exponent | evidence |
 |---|---|---|---|---|---|
-| 64 | 4.046 | 3.716 | 2.023 | 1.9999 | seen in the exploratory run before the addendum |
-| 96 | 4.179 | 3.873 | 2.090 | 2.0000 | seen in the exploratory run before the addendum |
-| 128 | 4.255 | 3.990 | 2.127 | 2.0000 | fresh: predicted in the addendum before the run |
-| 192 | 4.336 | 4.133 | 2.168 | 2.0000 | fresh: predicted in the addendum before the run |
-| 256 | 4.380 | 4.214 | 2.190 | 2.0000 | fresh: predicted in the addendum before the run |
+| 64 | 4.046 | 3.716 | 2.023 | 1.9999 | seen in the exploratory run that the addendum reports |
+| 96 | 4.179 | 3.873 | 2.090 | 2.0000 | seen in the exploratory run that the addendum reports |
+| 128 | 4.255 | 3.990 | 2.127 | 2.0000 | fresh: predicted in the addendum, committed before the commits that retain the results |
+| 192 | 4.336 | 4.133 | 2.168 | 2.0000 | fresh: predicted in the addendum, committed before the commits that retain the results |
+| 256 | 4.380 | 4.214 | 2.190 | 2.0000 | fresh: predicted in the addendum, committed before the commits that retain the results |
 
 E_B and the correlator carry the same decay law: the ratio of their fitted exponents is 2 to within 1e-4 at every
-length, as E_B = A_ab^2 / (2 C_b) predicts for a nearly constant C_b (C_b changes by under 0.2 percent across d = 1 to 28). A = h <Y_a Y_b> holds to 1e-15 at every critical length, so the connected <Z Z> alternative named in `prediction.md` is excluded
+length, as E_B = A_ab^2 / (2 C_b) predicts for a nearly constant C_b (C_b changes by under 0.2 percent across d = 1 to 28). A = h <Y_a Y_b> holds to 1e-15 on the curve pairs of every critical length (largest 9.99e-16), so the connected <Z Z> alternative named in `prediction.md` is excluded
 structurally, not by the exponent alone. Both exponents rise with N toward 9/2 and 9/4.
 
 Exploratory, not retained in `record.json` (one run, same script): N = 512 gives 4.448 (d = 4 to 14), 4.350 (d = 10 to 28)
@@ -148,8 +148,8 @@ Each row is a count against the text of the prediction files; "observed" values 
    addendum's reasoning is refuted; its first and third predictions, which do not depend on it, hold.
 3. Method change before the final record. The exploratory run computed E_B as E_A minus the energy after the
    protocol, a difference with a floor near 1e-14, and its gapped-phase fits at that floor returned negative kappa.
-   The addendum records the switch to the algebraically identical closed form before the final run. Windows, noise
-   cut and bands stayed as committed.
+   The addendum records the switch to the algebraically identical closed form and was committed before the commits that
+   retain the final record. Windows, noise cut and bands stayed as committed.
 
 ## Reproduce
 
@@ -170,7 +170,9 @@ block of the record names the numeric path it was written on: the numpy dispatch
 kernel core and thread count, and the kernel caps. A `--check` takes about 240 s on one worker and 133 s at 32 workers
 (measured on the workstation). Two gates run the script: `core-self-test-09` runs `--self-test` with the other
 self-tests of its group, and `core-record-check-09` runs `--check` alone, because its cost exceeds the 27 s bound
-of the other record-check groups.
+of the other record-check groups. `core-record-check-09` lists the record under `replays`, and
+`ci/runner_image_records.json` binds it to the runner image, so a pin or image change rewrites it through
+`ci/runner_image_rebind.sh`.
 
 ## Consumers
 
@@ -183,8 +185,15 @@ N = 512 and 1024 as items (a) and (c).
 
 - The records are float64. Free-fermion values at |A_ab| below 1e-10 sit near the Pfaffian cancellation floor and are
   excluded from fits.
-- Dense agreement reaches N = 14. Larger sizes rest on the identities above, which hold to 1e-15 (A against <Y Y>) and 5e-14 (E_B against its closed form) at N = 64 and the
-  critical lengths, and on the N = 2 and k = 0 controls.
+- Dense agreement reaches N = 14. Larger sizes rest on the identities above, which hold to 2.24e-15 (A against <Y Y>) and 5.06e-14 (E_B against its closed form) over every pair at N = 64 and
+  every curve pair at the critical lengths, and on the N = 2 and k = 0 controls.
 - The protocol paper (Hotta, arXiv:0803.0348) was not available in the local cache. Every equation here is derived in
   the module docstring and checked by dense ED; none is quoted from the paper.
+- The bytes follow the CPU's numeric path. The record was written on the OpenBLAS SkylakeX core with numpy's X86_V4 and
+  AVX512_ICL targets (its `environment` block names them) and is byte-identical when written in the runner image on
+  that CPU. One run forced by hand to the Haswell core and numpy's X86_V3 target (exploratory: the repository's
+  native-path rule keeps both caps out of every record writer) changed 447 fields outside `environment` and `sources`:
+  the fields at the 1e-14 floor, the pair that attains the ordered-phase passivity minimum, and the fitted parameters by
+  at most 1.5e-7. The byte replay of `core-record-check-09` therefore holds on a CPU of the recorded path, and a replay
+  on a Haswell-core CPU needs the record rewritten there.
 - Fits at N = 512 and 1024 are exploratory.
