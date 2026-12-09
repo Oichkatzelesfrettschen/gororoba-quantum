@@ -98,7 +98,7 @@ supply zero additional submission authority.
 | Excitation/relaxation rates and effective residual populations | Schoelkopf/Clerk spectral equations; Jin calibration constraints; finite SPAM counterexample | Independent preparation/readout constraints, declared delays, stationarity/drift checks, leakage model; thermodynamic temperature needs equilibrium assumptions | Long delays, calibration shots and context controls count; reject vacuum isolation or absolute rates when nuisance parameters remain unidentifiable | Source and counterexample retained; establish calibration identifiability before Fisher/shot allocation |
 | Fresh versus reused bath collision channel | Collision review Eq. 4.7; finite exchange-channel reference | Correct diagonal mixed preparation, fresh independent bath per collision, matched reset schedules; retain joint-record scope | Price randomization/purification, reset and width separately; coherent RY preparation or shared hidden bath correlations falsify the intended mixture model | Small CPU law retained; certify the complete channel and implementation controls |
 | Encoded force derivative or constructed rank-spectrum susceptibility | Real-material review; free-lattice Casimir source; sister-project model contracts | Specify self-adjoint Hamiltonian, Hilbert space, Gram convention, multiplicities, units, regulator, reference energy, length map and parameter-dependent encoding | Price preparation/synthesis/observable estimation and classical baseline; omitted identity/reference/basis derivatives or uncalibrated physical map reject the interpretation | Model-only opportunity; no physical force/radiation calibration established |
-| Two-qubit quantum energy teleportation: Bob's local energy drop after Alice's X measurement | [Hotta](papers/1002.0200.md) minimal model; [Ikeda](papers/2301.02666.md) IBM hardware precedent; exact reference [scripts/qet_two_qubit_reference.py](../../scripts/qet_two_qubit_reference.py) (E_A = h^2/r, E_B = sqrt(h^2+4k^2) - (h^2+2k^2)/r) | Ground-state reference, measurement only, correct feedback, randomized feedback, fixed rotation, sign-reversed feedback, product-state reference; Z_A, Z_B and X_A X_B from calibrated settings | Price every arm and setting; reject when the information excess (feedback L against the Kabsch minimum over record-independent unitaries, [qet_passivity_controls.py](../../scripts/qet_passivity_controls.py)) is at most zero; a drop from the run's own reference is confounded by phase error; a failure characterizes the device, not field theory | Exact reference and passivity controls tested; arms and shot count in [pais-claims-falsification.md](topics/pais-claims-falsification.md#falsification-experiments); no case written and no QPU time assigned |
+| Two-qubit quantum energy teleportation: Bob's local energy drop after Alice's X measurement | [Hotta](papers/1002.0200.md) minimal model; [Ikeda](papers/2301.02666.md) IBM hardware precedent; exact reference [scripts/qet_two_qubit_reference.py](../../scripts/qet_two_qubit_reference.py) (E_A = h^2/r, E_B = sqrt(h^2+4k^2) - (h^2+2k^2)/r) | Ground-state reference, measurement only, correct feedback, randomized feedback, fixed rotation, sign-reversed feedback, product-state reference; Z_A, Z_B and X_A X_B from calibrated settings | Price every arm and setting; reject when the information excess (feedback L against the Kabsch minimum over record-independent unitaries, [qet_passivity_controls.py](../../scripts/qet_passivity_controls.py)) is at most zero; a drop from the run's own reference is confounded by phase error; a failure characterizes the device, not field theory | Exact reference and passivity controls tested; the two-qubit arms ran on ibm_kingston and on IQM Garnet ([hardware results](topics/pais-claims-falsification.md#hardware-results-on-ibm_kingston), [Garnet result](topics/pais-claims-falsification.md#hardware-result-on-iqm-garnet)); the distance decay of the chain is fixed for the exact state by [the chain reference](../evidence/qet-chain-reference/README.md), and a chain run has no written case and no QPU time assigned |
 
 [I] For paired rate curves the observable model is
 `p_obs(t)=r0+(1-r0-r1)[p_eq+(p_init-p_eq)exp(-Gamma*t)]`.
@@ -163,6 +163,49 @@ needed if the project adopts non-Gaussian/interacting targets, claims optical
 nonclassicality beyond a declared mixture alternative, or builds a physical
 force/radiation apparatus. Cheap finite, covariance and mode-sum references
 remain mandatory baselines; non-Clifford gates alone establish no advantage.
+
+### Open work
+
+Each item names its work, its dependency and the check that accepts it. The Casimir throat items (d) and (e) join
+the [wormhole reconciliation](topics/casimir-wormhole-zpe-reconciliation.md#the-amplitude-ratio-as-a-count).
+
+- **(a) Distance decay on IBM hardware.** [I] Work: prepare the open transverse-field Ising ground state on a path of
+  16 or more qubits and measure the arms of
+  [experiment 4](topics/pais-claims-falsification.md#falsification-experiments) at each Alice-Bob distance against the
+  exact curves of [the chain reference](../evidence/qet-chain-reference/README.md). Dependency: a written case that the
+  owner approves, the dry run and analysis of [qpu-submission.md](ibm_quantum/qpu-submission.md), and a
+  preparation circuit with a fidelity model, which does not exist yet. Acceptance: the case states before the run
+  that the information excess and the device's own correlator carry exponents in the ratio 2 and states the
+  falsifier; the collected record reproduces its analysis, with the chain reference supplying every ideal value.
+- **(b) Lean closed forms against the script.** [E] Work: bind the closed forms of `TwoQubitTeleportation.lean` to
+  [qet_two_qubit_reference.py](../../scripts/qet_two_qubit_reference.py). The comparison script
+  `ci/compare_qet_closed_forms.sh` exists on the gororoba-math branch under review: it states
+  `|lean - reference| < 1e-9` at nine rational couplings and five flip probabilities, proves each by `norm_num` with
+  warnings as errors, and rejects the same file with one reference value shifted by 1e-6. Dependency: the merge of
+  that branch, then a rerun of the script whenever `qet_two_qubit_reference.py` changes, since the script prints the
+  reference digest it compared. Acceptance: exit 0 on the merged `main` with the printed digest equal to the digest of
+  the checked-in reference, and exit 1 on the mutant.
+- **(c) Retained records at N = 512 and 1024.** [E] Work: add both lengths to the critical set of
+  [qet_chain_reference.py](../../scripts/qet_chain_reference.py) and regenerate `record.json` with `--out`, so the
+  exploratory exponents of the README (4.448 and 4.483 in the window d = 4 to 14) become retained. Dependency: one
+  timed run of the largest length for the cost ceiling, a prediction of the retained exponents written before the
+  run, and a reading that the exploratory values have been seen, so the retained run replays them and does not test
+  the 9/2 limit afresh. Acceptance: `--check` passes with one BLAS thread, the gate seconds of
+  `core-record-check-09` in `ci/gates.json` carry the new cost, and the README labels the lengths as retained.
+- **(d) Throat renormalization of G.** [I] Work: decide whether the Landau-level degeneracy q of the
+  [Maldacena, Milekhin and Popov](https://arxiv.org/abs/1807.04726) throat, which supplies q two-dimensional chiral
+  fermions, renormalizes Newton's constant as a species count under the bound of
+  [Dvali](https://arxiv.org/abs/0706.2050), and what cutoff length follows at the throat scale. Dependency: the
+  species-bound reading in the Casimir note and a field-content statement of the throat modes. Acceptance: a
+  derivation that gives the renormalized G and cutoff, compared with the throat radius, with the case in which the
+  bound does not apply to these modes written as its falsifier.
+- **(e) Cole and Puthoff 1993.** [P] Work: read Cole and Puthoff, Phys. Rev. E 48, 1562 (1993),
+  [DOI 10.1103/PhysRevE.48.1562](https://doi.org/10.1103/PhysRevE.48.1562), from page images and record the
+  thermodynamic cycle it analyzes for extracting energy and heat from zero-point radiation through the Casimir force.
+  Dependency: a reading copy of the page images in the owner's documents repositories. Acceptance: a source note whose
+  every equation reference was checked against its page image, stating the assumption about restoring the plates
+  on which the paper's conclusion rests (its abstract concludes that such proposals are correct in principle, with
+  technology left unexamined).
 
 ## Dark-sector and negative-energy claims
 

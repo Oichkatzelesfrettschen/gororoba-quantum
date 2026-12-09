@@ -107,7 +107,8 @@ structurally, not by the exponent alone. Both exponents rise with N toward 9/2 a
 Exploratory, not retained in `record.json` (one run, same script): N = 512 gives 4.448 (d = 4 to 14), 4.350 (d = 10 to 28)
 and 2.224 for the correlator; N = 1024 gives 4.483, 4.425 and 2.242. The window gap closes with N. This is the
 evidence that the infinite-chain exponent is 9/2 and that the shortfall at N <= 256 is finite size, with
-uncertainty set by one run per length. A retained run at N = 512 and 1024 would carry that claim into the record.
+uncertainty set by one run per length. A retained run at N = 512 and 1024 would carry that claim into the record (open-work item (c) of
+[vacuum_field_run_opportunities.md](../../notes/vacuum_field_run_opportunities.md#open-work)).
 
 ## Findings against the predictions
 
@@ -150,6 +151,19 @@ Each row is a count against the text of the prediction files; "observed" values 
 `--out` writes the record; `--check` recomputes it and compares bytes after dropping the `environment` key. The
 retained record was built at the default worker count and reproduced byte for byte by `--check` at `GOROROBA_WORKERS=3`, with one BLAS thread. Values keep 10 significant
 digits. The module uses no random draw. The record stores the sha256 of the script that wrote it.
+
+The comparison matches only with the BLAS thread count at one: a `--check` with 32 BLAS threads reported a
+difference, and the gate runner sets the cap. A `--check` takes about 240 s on one worker and 133 s at 32 workers
+(measured on the workstation). Two gates run the script: `core-self-test-09` runs `--self-test` with the other
+self-tests of its group, and `core-record-check-09` runs `--check` alone, because its cost exceeds the 27 s bound
+of the other record-check groups.
+
+## Consumers
+
+[Experiment 4 of the falsification note](../../notes/topics/pais-claims-falsification.md#falsification-experiments)
+reads the decay laws above as the exact reference for a hardware distance scan, and the
+[open-work list](../../notes/vacuum_field_run_opportunities.md#open-work) holds the scan and the retained records at
+N = 512 and 1024 as items (a) and (c).
 
 ## Limits
 
