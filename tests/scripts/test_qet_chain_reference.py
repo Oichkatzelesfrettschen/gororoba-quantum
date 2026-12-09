@@ -6,6 +6,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pytest
@@ -14,6 +15,46 @@ import qet_two_qubit_reference as two_qubit
 
 ROOT = Path(__file__).resolve().parents[2]
 RECORD = ROOT / "docs/evidence/qet-chain-reference/record.json"
+SCRIPT = ROOT / "scripts/qet_chain_reference.py"
+
+# Each row edits one expression of the script source; the self-test must then raise ValueError (the command exits 1).
+SOURCE_EDITS = (
+    ("Pfaffian pivot sign dropped", "                value = -value\n", "                value = +value\n"),
+    (
+        "feedback angle sign flipped",
+        "phi_plus, phi_minus = math.atan2(-plus[2], -plus[1]), math.atan2(-minus[2], -minus[1])",
+        "phi_plus, phi_minus = math.atan2(plus[2], -plus[1]), math.atan2(minus[2], -minus[1])",
+    ),
+    (
+        "ground energy offset",
+        "constant = 0.5 * float(singular.sum())\n",
+        "constant = 0.5 * float(singular.sum()) + 1e-6\n",
+    ),
+    ("A_ab sign", "a_ab = plus[2] - minus[2]", "a_ab = plus[2] + minus[2]"),
+    ("C_b sign", "c_b = -(plus[1] + minus[1])", "c_b = plus[1] + minus[1]"),
+    (
+        "hopping coefficient of M",
+        "m[np.arange(1, n), np.arange(n - 1)] = 4 * k",
+        "m[np.arange(1, n), np.arange(n - 1)] = 2 * k",
+    ),
+    ("field coefficient of M", "m[np.arange(n), np.arange(n)] = 2 * h", "m[np.arange(n), np.arange(n)] = 3 * h"),
+    (
+        "orientation correction disabled",
+        "if orient and chain.expect(parity_string(n)) < 0:",
+        "if False and chain.expect(parity_string(n)) < 0:",
+    ),
+    ("Z string i-power", "return 3, (2 * site, 2 * site + 1)", "return 1, (2 * site, 2 * site + 1)"),
+    (
+        "inversion count drops the smallest right index",
+        "inversions = sum(len(a) - bisect_right(a, y) for y in b) if signed else 0",
+        "inversions = sum(len(a) - bisect_right(a, y) for y in b[1:]) if signed else 0",
+    ),
+    (
+        "inversion count counts ties",
+        "len(a) - bisect_right(a, y)",
+        'len(a) - __import__("bisect").bisect_left(a, y)',
+    ),
+)
 
 
 def phase_chain(n: int, g: float) -> chain_reference.Chain:
@@ -125,6 +166,17 @@ def test_exponential_and_power_fits_recover_planted_laws() -> None:
         raise AssertionError(f"exponential fit {fit}")
     if abs(chain_reference.fit_rows(rows, (4, 14), "power", "YY")["exponent"] - 2.25) > 1e-9:
         raise AssertionError("power fit")
+
+
+@pytest.mark.parametrize(("name", "old", "new"), SOURCE_EDITS, ids=[row[0] for row in SOURCE_EDITS])
+def test_source_edit_makes_the_self_test_fail(name: str, old: str, new: str) -> None:
+    source = SCRIPT.read_text(encoding="utf-8")
+    if source.count(old) != 1:
+        raise AssertionError(f"{name}: the edit anchor occurs {source.count(old)} times in the script")
+    namespace: dict[str, Any] = {"__name__": "qet_chain_reference_edited", "__file__": str(SCRIPT)}
+    exec(compile(source.replace(old, new), str(SCRIPT), "exec"), namespace)  # noqa: S102
+    with pytest.raises(ValueError):
+        namespace["self_test"]()
 
 
 def test_retained_record_validates_and_names_the_current_script() -> None:

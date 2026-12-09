@@ -434,7 +434,7 @@ def pairs_item(task: tuple[int, float, float, int, tuple[int, ...]]) -> list[dic
 
 
 def curve_pairs(n: int, maximum: int) -> list[tuple[int, int, int]]:
-    """(a, b, d) with a = n/2 - 1 - (d - 1)//2 and b = a + d, a window around the chain centre."""
+    """(a, b, d) with a = n/2 - 1 - (d - 1)//2 and b = a + d, a window around the chain center."""
     return [(n // 2 - 1 - (d - 1) // 2, n // 2 - 1 - (d - 1) // 2 + d, d) for d in range(1, maximum + 1)]
 
 
@@ -972,12 +972,16 @@ def clean(value: Any) -> Any:
     return value
 
 
-def environment() -> dict[str, str]:
+def environment() -> dict[str, Any]:
+    """Versions and the platform-dependent orientation flag; --check drops this block before it compares bytes."""
     return {
         "python": platform.python_version(),
         "numpy": np.__version__,
         "scipy": scipy.__version__,
         "machine": platform.machine(),
+        "orientation_corrected_at_n64": {
+            name: ground_chain(CHAIN_LENGTH, H_FIELD, coupling(g)).flipped for name, g in PHASES
+        },
     }
 
 
