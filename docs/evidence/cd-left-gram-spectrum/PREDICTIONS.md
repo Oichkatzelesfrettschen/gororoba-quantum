@@ -64,3 +64,43 @@ Predictions:
 
 Stage 1 enumerates m_3 exactly at d = 2 to 128. A closed form fitted to those values will predict m_3(256), and that
 prediction is committed here before stage 2 computes it.
+
+## Stage two: m_3 at d = 256 (2026-12-09, after stage one, before stage two)
+
+Stage one enumerated the Gaussian sixth moment G(d) = d (d + 2)(d + 4) E tr M_a^3 exactly: 15, 96, 768, 7680, 172800,
+3753216, 70879488, 1233588480 at d = 1 to 128 (m_3 = 1 through d = 8, 15/8 at d = 16, as T3 and T4 predicted). The
+polynomial through d = 2 to 64 has degree 4, not 5:
+
+G(d) = 5 d^4 - 54 d^3 + 288 d^2 - 480 d + 256,
+
+and it reproduces d = 128 and d = 1, neither in the fit. So m_3 = G(d)/(d^2 (d + 2)(d + 4)), with
+5 - m_3 = 4 (21 d^3 - 62 d^2 + 120 d - 64)/(d^2 (d + 2)(d + 4)) > 0, and the free cumulants factor:
+
+- r_2 = m_2 - 1 = (d-2)(d-4)(d-8)/(d^2 (d+2)),
+- r_3 = m_3 - 3 m_2 + 2 = (d-2)(d-4)(d-8)(d-16)/(d^2 (d+2)(d+4)).
+
+Both tend to 1, the free cumulants of Marchenko-Pastur of ratio 1, and r_3 vanishes at d = 16 (T4).
+
+Prediction: G(256) = 20587618560, m_3(256) = 5361359/1144832 = 4.68309673. Falsifier: any other value.
+
+## Stage three: the fourth moment (2026-12-09, before any fourth-moment computation)
+
+Hypothesis H4, read off the pattern of r_2 and r_3 with no fitted parameter: for k >= 2 the k-th free cumulant is
+r_k(d) = prod_(j=1..k+1) (d - 2^j) / (d^2 prod_(m=1..k-1) (d + 2m)), so
+r_4 = (d-2)(d-4)(d-8)(d-16)(d-32)/(d^2 (d+2)(d+4)(d+6)). With r_1 = 1 the moment-cumulant relation over non-crossing
+partitions, m_4 = r_4 + 4 r_3 + 2 r_2^2 + 6 r_2 + 1, gives:
+
+| d | predicted m_4 |
+|---|---|
+| <= 8 | 1 |
+| 16 | 841/288 = 2.92013889 |
+| 32 | 913593/147968 = 6.17426065 |
+| 64 | 155629977/16850944 = 9.23568300 |
+| 128 | 185356859689/16325410816 = 11.3538864 |
+| 256 | 12.6031330 |
+| 1024 | 13.6359859 |
+
+Test: m_4 enumerated exactly over the 105 pairings of eight positions at d <= 64 (the untwisted control must return
+105 d^3/((d+2)(d+4)(d+6))), and sampled at d >= 128 at four standard errors. Falsifier: any enumerated value that
+differs, or a sampled mean more than four standard errors off. A failure refutes H4 alone; m_3 and the free limit stand
+on their own tests.
