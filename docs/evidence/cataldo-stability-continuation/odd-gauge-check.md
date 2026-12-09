@@ -116,6 +116,7 @@ above is unchanged since f3dcfb5ca. These corrections narrow or fix statements o
   - G2 at constant T, where the pure gauge n = s T, h = 0 solves the linearized equations.
 - **G1 component set (codex).** G1 now also compares G^1_0 and G^3_3, and both pass on the rerun below.
 - **Loops (codex).** Every loop over independent symbolic items now runs through parallel.ordered_map:
+  - the first-order truncations of the inverse metric and of the mixed Ricci tensor (after the hosted review);
   - the 64 Christoffel symbols and the 16 Ricci components;
   - the five residual components;
   - the G1 and G2 zero tests;
@@ -124,7 +125,8 @@ above is unchanged since f3dcfb5ca. These corrections narrow or fix statements o
   G4 to G6 each reduce one expression in sequence, so they stay serial.
 - **G6 order.** The series of n0' is odd, so its remainder is O(y^5). The record prints O(y^4).
 
-Rerun after these changes: every key of the first record keeps its value. G1 gains G10 = true and G33 = true, and G3
+Rerun after these changes: every key of the first record keeps its value, and the rerun after the hosted review writes
+identical bytes. G1 gains G10 = true and G33 = true, and G3
 gains lagrangian_radius_perturbation = 0.
 
 ## Corrections to odd-throat-gauge.md

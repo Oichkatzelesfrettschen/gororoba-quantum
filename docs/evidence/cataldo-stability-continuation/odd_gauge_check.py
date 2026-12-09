@@ -49,6 +49,11 @@ def lin(e: sp.Expr) -> sp.Expr:
     return sp.expand(sp.diff(e, EPS).subs(EPS, 0).doit())
 
 
+def first_order_item(e: sp.Expr) -> sp.Expr:
+    """One expression expanded and truncated after first order in EPS (an item of ordered_map)."""
+    return sp.series(sp.expand(e), EPS, 0, 2).removeO()
+
+
 def christoffel_item(item: tuple[int, int, int, sp.Matrix, sp.Matrix]) -> sp.Expr:
     """Gamma^a_bc of the metric g with inverse gi, to first order in EPS."""
     a, b, c, g, gi = item
@@ -80,8 +85,8 @@ def ricci_component(item: tuple[int, int, Any]) -> sp.Expr:
 
 def einstein_general(g: sp.Matrix) -> tuple[sp.Matrix, Any]:
     """Mixed Einstein tensor G^a_b of a metric whose t-y block may be off-diagonal, to first order in EPS."""
-    gi = g.inv()
-    gi = gi.applyfunc(lambda e: sp.series(e, EPS, 0, 2).removeO())
+    gi_raw = g.inv()
+    gi = sp.Matrix(4, 4, cws.ordered_map(first_order_item, list(gi_raw), min_items=1))
     idx = [(a, b, c) for a in range(4) for b in range(4) for c in range(4)]
     flat = cws.ordered_map(christoffel_item, [(a, b, c, g, gi) for a, b, c in idx], min_items=1)
     gam = [[[flat[16 * a + 4 * b + c] for c in range(4)] for b in range(4)] for a in range(4)]
@@ -89,7 +94,7 @@ def einstein_general(g: sp.Matrix) -> tuple[sp.Matrix, Any]:
     pairs = [(b, c) for b in range(4) for c in range(4)]
     comps = cws.ordered_map(ricci_component, [(b, c, gam) for b, c in pairs], min_items=1)
     ric_low = sp.Matrix(4, 4, lambda b, c: comps[4 * b + c])
-    ric = (gi * ric_low).applyfunc(lambda e: sp.series(sp.expand(e), EPS, 0, 2).removeO())
+    ric = sp.Matrix(4, 4, cws.ordered_map(first_order_item, list(gi * ric_low), min_items=1))
     scalar = sum(ric[i, i] for i in range(4))
     return ric - sp.eye(4) * scalar / 2, gi
 
