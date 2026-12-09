@@ -68,8 +68,7 @@ Attempt: an implicit-function radius for the matching function F(kappa, C) at (0
 proportional to s, large enough to reach C = 105/32 (105/32 - C* = 0.0042).
 
 Obstruction:
-- F carries a term linear in kappa and the kappa^2 ln kappa term with gamma = +0.514 at C* (the kappa^2-log extraction
-  record, `kappa2-log-extraction.md`, on its own pull request). F is therefore not C^1 in s^2 at s^2 = 0, and in
+- F carries a term linear in kappa and the kappa^2 ln kappa term with gamma = +0.514 at C* ([kappa2-log-extraction.md](kappa2-log-extraction.md)). F is therefore not C^1 in s^2 at s^2 = 0, and in
   kappa it is C^1 with a second derivative that diverges like ln kappa. A Newton-Kantorovich radius needs a Lipschitz
   bound on the kappa derivative, which does not exist; a modulus-of-continuity radius needs a uniform outer-tail
   remainder bound on the disc that reaches 105/32, which is the open part of item 2.
