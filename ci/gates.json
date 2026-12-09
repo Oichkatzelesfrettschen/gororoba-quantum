@@ -1906,7 +1906,10 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error -m pytest -q tests/test_cli_record_checks.py -k group09",
       "name": "core-record-check-09",
-      "seconds": 240.0
+      "seconds": 240.0,
+      "replays": [
+        "docs/evidence/qet-chain-reference/record.json"
+      ]
     },
     {
       "suite": "core",
