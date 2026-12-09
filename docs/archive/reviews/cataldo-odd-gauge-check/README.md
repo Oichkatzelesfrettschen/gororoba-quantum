@@ -63,3 +63,9 @@ agy also checked the tensors symbolically. u.u = -1, chi.chi = 1 and u.chi = 0 h
 - Asked for a reading of the solver's odd-sector boundary conditions; the parity ghost point and the compactified grid
   are cited in "Review corrections".
 - The remaining dispositions check out against the JSON and `time_gauge`.
+
+## Hosted Codex round (one round, head b9e454688)
+
+| Finding | Disposition |
+|---|---|
+| The inverse-metric and mixed-Ricci first-order truncations still run serially through applyfunc (P1) | fixed in 3f9e5dff7: both run through ordered_map, and the rerun writes identical bytes |
