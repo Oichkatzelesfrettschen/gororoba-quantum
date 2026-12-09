@@ -116,6 +116,8 @@ bind core-710 '"$PYTHON" -B -W error scripts/iqm_measurement_sequence.py analyze
 
 bind core-712 '"$PYTHON" -B -W error scripts/iqm_measurement_sequence_aer_check.py run results/iqm/cases/measurement-sequence-pinching --calibration-dir results/iqm/calibration-sets/garnet/be070414-7624-4943-ac7e-1e2678f05684 > results/iqm/measurement_sequence_pinching_aer_check.json'
 
+bind core-record-check-09 '"$PYTHON" -B -W error scripts/qet_chain_reference.py --out docs/evidence/qet-chain-reference/record.json'
+
 # The campaign `--out` writes a fresh directory and refuses different bytes under an existing one.
 bind core-quantum-experiment-cases "PYTHONHASHSEED=0 \"\$PYTHON\" -B -W error scripts/experiment_cases.py --out $successor --tuna-shots 1575 --qx-shots 1575 --photonic-samples 1575 --photonic-shots 3150 --execution-seconds 300 --photonic-credits 1.00315"
 

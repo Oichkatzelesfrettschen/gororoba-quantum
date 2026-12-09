@@ -30,6 +30,24 @@ def test_repeated_headings_take_github_anchors(headings: list[str], anchors: lis
         raise AssertionError(f"{headings} -> {sorted(found)}, expected {anchors}")
 
 
+@pytest.mark.parametrize(
+    ("text", "anchors"),
+    [
+        ("## Tagged [E][I]\n", {"tagged-ei"}),
+        ("## Tagged [P][E][I]\n", {"tagged-pei"}),
+        ("## Linked [word][def]\n\n[def]: other.md\n", {"linked-word"}),
+        ("## Linked [Word][]\n\n[word]: other.md\n", {"linked-word"}),
+        ("## Linked [word][ DEF ]\n\n[def]: other.md\n", {"linked-word"}),
+        ("## Quoted [word]\n", {"quoted-word"}),
+    ],
+)
+def test_reference_tag_in_heading_slugs_as_github_renders_it(text: str, anchors: set[str]) -> None:
+    # A reference link collapses to its text only where a definition names its label; GitHub keeps other brackets.
+    found = cml.anchors_of(text)
+    if found != anchors:
+        raise AssertionError(f"{text!r} -> {sorted(found)}, expected {sorted(anchors)}")
+
+
 def test_code_span_attribute_is_no_anchor() -> None:
     found = cml.anchors_of('Write `<a id="ghost"></a>` for an anchor.\n\n<a id="real"></a>\n\n# `Code` heading\n')
     if "ghost" in found or not {"real", "code-heading"} <= found:

@@ -392,6 +392,30 @@
             }
           ],
           "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
+        },
+        {
+          "observed_at": "2026-12-09T06:52:35+00:00",
+          "revision": "f6b518b0ce989d377d0f76f3715fb0a7d0a8dedc",
+          "result": "Note diff origin/main to f6b518b0c read: it adds the section \"The amplitude ratio as a count\" and two reference bullets (63 added lines, none removed), so the throat-condition, control and shooting-replay statements keep their text; cataldo_wormhole_stability.py --self-test passes at f6b518b0c, and the script, test file and shooting.json carry the digests of the previous receipt.",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_stability.py",
+              "sha256": "60722349f94198a25146eb4d3216ec7480649d4d11f323bfb1498f58135d037b"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_stability.py",
+              "sha256": "77345a65972a4a860af72df690e3d64cc99532292eae88019ba0d91de562890a"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "271f43fe5535ea045f0c9b16566558dda5d67e1c70b1b9dbdc392269b74a38c8"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-shooting/shooting.json",
+              "sha256": "afbb0fc901bb7fd85d017e7558ac9602ac921d28176e4be2e77b2eede00b92da"
+            }
+          ],
+          "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
         }
       ]
     },
@@ -523,6 +547,18 @@
             }
           ],
           "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
+        },
+        {
+          "observed_at": "2026-12-09T06:52:35+00:00",
+          "revision": "f6b518b0ce989d377d0f76f3715fb0a7d0a8dedc",
+          "result": "Note diff origin/main to f6b518b0c read: it removes no line, so the three earlier Lean citation bullets are byte-identical; the added section and reference bullet cite CasimirPlate.lean and TwoQubitTeleportation.lean of gororoba-math at merge commit 40f94e60b, whose digests 778ec0e0 and 1ba9b718 recompute from that commit; sh ci/check.sh passed at its ancestor 0c809bdc6 with the same module bytes, and ci/compare_qet_closed_forms.sh exits 0 at 40f94e60b with 859 statements; every relative link resolves (1869 Markdown files checked).",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "271f43fe5535ea045f0c9b16566558dda5d67e1c70b1b9dbdc392269b74a38c8"
+            }
+          ],
+          "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
         }
       ]
     },
@@ -590,6 +626,30 @@
             {
               "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
               "sha256": "602f7c134ef0d02df63bf201f300aa56dcb3d8d4aed62b3b11e52b5c5d7a072a"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-expansion.md",
+              "sha256": "bd4809856b8f7da086432013b85efc64eb445b6004572c0adac8bbcc3bec8faa"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-hypotheses.md",
+              "sha256": "1fcf3fd0b054890931c4b804ef3adf63a839fd1affb3794b11b11c08376c0c32"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-hypotheses.json",
+              "sha256": "a8bb896b22213e4dabb0b845915197f36b44accc785dabe32267aab4936a2720"
+            }
+          ],
+          "scope_sha256": "f13541825c76b41583c8f5b7d78115b6c6b6801f5048cc2f92dfb5d39cfdbe87"
+        },
+        {
+          "observed_at": "2026-12-09T07:02:48+00:00",
+          "revision": "0a89b73688c42b2b0de1db3bb8fcd6f83c2b2761",
+          "result": "Revalidated after the note gained the section \"The amplitude ratio as a count\" and two reference bullets: the diff of the note from origin/main (08f6347de) to 0a89b7368 adds 63 lines and removes none, so radial-stability finding 7 and every passage the stop report cites keep their text; threshold-expansion.md, threshold-hypotheses.md and threshold-hypotheses.json carry the digests of the stop-report receipt. The stop report and its open successor steps stand as recorded.",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "271f43fe5535ea045f0c9b16566558dda5d67e1c70b1b9dbdc392269b74a38c8"
             },
             {
               "ref": "docs/evidence/cataldo-stability-continuation/threshold-expansion.md",
