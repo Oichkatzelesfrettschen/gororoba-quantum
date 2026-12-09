@@ -1,6 +1,6 @@
 # Tangential-response sweep at omega = 3, p_x = 0
 
-Status: predictions committed in `83ca111eb` before the run; results below. T1 to T3 pass and T4 is refuted.
+Status: predictions, committed before the run that tests them.
 
 ## Claim under test
 
@@ -76,7 +76,12 @@ holds 20 distinct profiles.
 | T1 | every converged s^2 at or above 0.5605 | minimum 0.5637634 (`wave:500(1+cos(r-1))`, 0.56376339, against `const:1000` at 0.56376339 + 1.4e-9); 9/16 + 81/(64 * 1000) = 0.5637656 | pass |
 | T2 | a converged growing mode in every row | 21 of 21 | pass |
 | T3 | beta_t(1) = 1000 decay profiles within 0.01 of the constant 1000 | 0.5637644, 0.5637672, 0.5637711 against 0.5637634: within 8e-6 | pass |
-| T4 | beta_t(1) = 0 profiles within 0.05 of the constant 0 (1.274346) | rise 0.768, 0.630, 1.049; bump at r = 2, 0.616; bump at r = 5, 1.260 | refuted (4 of 5 rows differ by 0.2 to 0.64) |
+| T4 | beta_t(1) = 0 profiles within 0.05 of the constant 0 (1.274346) | rise 0.768, 0.630, 1.049; bump at r = 2, 0.616; bump at r = 5, 1.260 | refuted (4 of 5 rows differ by 0.22 to 0.66; see the correction below) |
+
+Correction to the T4 selection (review round): the pre-run T4 row lists the bumps at r = 2 and 5 among the
+beta_t(1) = 0 profiles, but the record gives them throat values 18.3156 and 1.1e-4. On the three rising profiles, whose
+throat value is exactly 0, the differences from the constant-0 row are 0.506, 0.644 and 0.225, all above 0.1, so T4
+stays refuted on the rule's own selection.
 
 Reading:
 
@@ -88,7 +93,7 @@ Reading:
   81/64 (1/990 - 1/1000) = 1.3e-5 from the throat formula. The bump at r = 1.25 has beta_t(1) = 1000 e^-1 = 367.9 and gives 0.565879,
   against 9/16 + 81/(64 * 367.9) = 0.565940.
 - **It fails for a small throat value.** With beta_t(1) = 0, a response of 100 to 1000 beyond the throat lowers s^2 from
-  1.274 to as little as 0.616, still above 9/16. The bump at r = 5 changes little, so the region within a few throat
+  1.274 to as little as 0.630, still above 9/16; the bump at r = 2 (beta_t(1) = 18.3) gives 0.616. The bump at r = 5 changes little, so the region within a few throat
   radii carries the effect.
 - **Mechanism, hypothesis:** a large beta_t(1) builds a throat layer whose width shrinks as beta_t(1) grows, and inside it
   the mode sees e^(2 phi) at the throat, 9/16, plus a positive 81/(64 beta_t(1)). A proof of the bound needs that layer
