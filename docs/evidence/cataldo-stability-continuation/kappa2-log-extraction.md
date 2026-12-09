@@ -48,7 +48,8 @@ should leave only an even analytic factor. Measured q and q^2 ln q coefficients:
 The first version of the control demanded exact equality and failed at 8e-7: the finite-radius factor was missing from
 it, not from the solver. A second version left c_(q^2 ln q) at 2e-11 until the basis took q^(2 mu + 2), the
 order of that factor's mixing with the non-analytic part; the coefficient then fell to 5e-15. The residuals at
-mu = 1.7 come from the next mixing order, q^(4 mu). The largest, 6.8e-10 at mu = 1.7 and a = 4/3, sits seven orders below the smallest predicted gamma.
+mu = 1.7 come from the next mixing orders, q^(2 mu + 3) for a != 0 and q^(2 mu + 4) (the red-team review measured
+both). The largest, 6.8e-10 at mu = 1.7 and a = 4/3, sits seven orders below the smallest predicted gamma.
 
 ## Predictions
 
@@ -70,7 +71,9 @@ Verdict rules:
 - P3: the formula within 2 percent of the measured gamma at both mu survives, and the other is refuted. If neither is
   within 5 percent at both mu, both are refuted, and the run reports K_eff = gamma 2 mu (mu^2 - 1)(4 mu^2 - 1).
 - A verdict needs a fit spread under 1 percent of the measured gamma. A larger spread reports the case as unresolved.
-- P5 tests the absence of an a^2 ln term and of an a b3^2 cross term, both excluded by dimension at this order.
+- P5 tests that the a = 4/3 runs carry the same b3^2 term as the a = 0 runs, with no a b3^2 cross term at this order.
+  Every pure-a term cancels in R by construction, so P5 says nothing about an a^2 ln k term; the exact Whittaker
+  ratio, analytic in k, excludes that one.
 
 ## Results (run after commit fe6d41a4a)
 
@@ -87,7 +90,9 @@ second to every printed digit.
 ### Second run, from `b0ee37437`
 
 Record [kappa2-log-extraction.json](kappa2-log-extraction.json) (sha256 `c4162c1339a8e38ffd4b69fcf739455ecc69fd61fc23f8db0ea493668d957afb`); script sha256
-`3ab40483134e8d0dd589ab6adb266dabb91363792ca9736d860fff8c5dea7b2e`; 137 s, 22 MB. Control 0 passed again. The primary
+`3ab40483134e8d0dd589ab6adb266dabb91363792ca9736d860fff8c5dea7b2e`; 137 s, 22 MB. Control 0 passed again. The review
+round found two termination gates shorter than their recurrences (the asymptotic series and the Taylor step); the
+fixed script of `36b555ae2` (sha256 `339fbe717b73c86155917f40c28d9c8558fabc56a68c397d5d2c88a8fb1b942f`) reproduces the record byte for byte. The primary
 fit is `full9_from_1e-4`; "spread" is the largest difference over the six fit variants, relative to gamma.
 
 | Case | mu | gamma measured | spread | c_q | residual |
@@ -113,7 +118,8 @@ fit is `full9_from_1e-4`; "spread" is the largest difference over the six fit va
 
 Reading:
 
-- **The red-team coefficient holds in all three terms**, at two values of mu, to six or more digits:
+- **The red-team coefficient holds in all three terms**, at two values of mu; the primary fit agrees to 1e-6
+  relative, and the largest spread over the six fit variants is 1.1e-4 relative:
   gamma = -b4 / (2 mu (mu^2 - 1)) - 2 a b3 / (mu (4 mu^2 - 1)) + 3 b3^2 / (2 mu (mu^2 - 1)(4 mu^2 - 1)). At C*, with
   a = 4/3, b3 = -13.0518 and b4 = 24.715, gamma = -1.007 + 0.616 + 0.904 = +0.514.
 - **The near-zone resonance count is refuted** in its b3^2 term. Its overall factor of -2 was set by hand in
