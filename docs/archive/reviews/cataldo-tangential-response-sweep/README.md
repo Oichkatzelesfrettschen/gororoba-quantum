@@ -14,3 +14,4 @@ The standing reviewer pair read one brief at head 00129daae: codex `gpt-daybreak
 | The reading attributes the lowest s^2 0.616 to beta_t(1) = 0; it belongs to the r = 2 bump | codex, agy | fixed: 0.630 for the zero-throat rows, 0.616 for the bump with its throat value |
 | The status line written before the run was replaced after it | codex | fixed: the pre-run status line is restored verbatim |
 | The new document has no inbound link | agy | fixed: the cataldo-stability-continuation README links it |
+| The pull-request body named no review record | Advisor | fixed: the body names this record |
