@@ -108,4 +108,120 @@ enclosure whatever the predictions; a missed prediction means the samples misjud
 
 ## Results
 
-(after the runs)
+Runs on the compute workstation (python-flint 0.9.0, 128-bit balls), records
+[outer-potential-exact.json](outer-potential-exact.json) and [outer-tail-olver.json](outer-tail-olver.json).
+
+### Majorant (P1: pass)
+
+| rho0 | upper bound of sup abs(D) | largest midpoint value | maximum at |
+|---|---|---|---|
+| 5 | 14.35850 | 14.34722 | rho = infinity, C = 10 |
+| 50 | 14.36022 | 14.34722 | rho = infinity, C = 10 |
+| 390 | 14.36075 | 14.34722 | rho = infinity, C = 10 |
+| 1990 | 14.36147 | 14.34722 | rho = infinity, C = 10 |
+
+- The midpoint maximum equals abs(b3(10)) = 101/9 + 25/8 = 14.347222.
+- Every upper bound lies within 0.1 percent of it, so abs(delta V) <= 14.3585 / rho^3 on rho >= 5 for every C in [16/5, 10].
+- The upper bound rises slightly with rho0 although the domain shrinks. The branch and bound stops at a relative width,
+  and the bound at rho0 = 5 covers every larger rho0, so the tightest valid constant is 14.3585.
+- An earlier run gave the same values to about 1e-12.
+
+### Tail bound (P2, P4, P5: pass; P3: fail)
+
+V upper bounds by edge of the count rectangle, over every C in [16/5, 10]:
+
+| l_out | rho_out | left edge | top edge | right edge | exp(V) - 1 |
+|---|---|---|---|---|---|
+| 400 | 396 | 10.46 | 4.052e-4 | 6.086e-4 | 3.495e+4 |
+| 2000 | 1996 | 0.6136 | 7.615e-05 | 1.144e-04 | 0.8470 |
+| 10000 | 9995 | 0.04961 | 1.504e-05 | 2.259e-05 | 0.05086 |
+
+- At every l_out and edge, the s and C refinement finished inside the round limit (`refinement_complete`).
+- At l_out = 2000 and 10000 no box reached the t-quadrature piece limit.
+- At l_out = 400, 10791 left-edge boxes did reach it (`capped_boxes`). A capped box keeps the sum of rigorous piece
+  bounds over all of t in [0, t_out], so its bound is valid but looser. The left-edge bound there, 10.46, is 6 percent
+  above the largest midpoint estimate, 9.83.
+- Run 3 took 196 minutes of wall time and 4856 CPU-minutes on the compute workstation; the l_out = 400 left edge took
+  most of it.
+- At l_out = 2000 the left-edge maximum lies at s = 7e-4 + 0.00185 i and C in [9.79, 10], inside P2's window. The
+  midpoint estimate there is 0.5777, so the enclosure is 6 percent above it.
+- At l_out = 400 the left-edge maximum lies at s = 7e-4 + 0.01004 i, C in [9.947, 10], inside P3's window of Im s. The value misses P3's
+  interval [7.0, 8.5], so P3 fails. The smoke run had already shown about 10 (see the disclosures).
+- P5 holds at every l_out: the top and right edges stay below 1e-3 at l_out = 400 and below 2e-4 at 2000 and 10000.
+- The left edge dominates at every l_out. There kappa^2 lies near the negative real axis, and the turning point of f,
+  rho_t ~ mu / abs(kappa), lies at or beyond rho_out.
+- The top and right edges sit far past their turning points, at abs(kappa) of order 1, and their bounds are 6.1e-4 or less.
+
+### What the bound states and what it does not
+
+- The bound compares the true decaying solution with its Langer-Liouville-Green approximant f^(-1/4) exp(-xi).
+  - The solver starts the outer side from the decaying root of a Robin condition at l_out, not from that approximant.
+  - The difference between the solver's start and the approximant is a separate, explicitly computable term. It is not
+    enclosed here.
+- The bound is small only where rho_out lies beyond the turning point.
+  - The Bessel control shows this is approximant error, not looseness of the enclosure.
+  - With a = 0 and delta V = 0 the exact error at kappa = 4e-4 + 3e-3 i, rho = 390 is 0.086, while V there is 4.45.
+- For the Rouche comparison that the item-1 stop report names:
+  - The margin exp(V) - 1 = 0.051 at l_out = 10000 is usable.
+  - The 0.85 at l_out = 2000 is not.
+  - Near the left edge the route therefore needs either l_out = 10000 or a comparison function that carries the Coulomb
+    turning point: the Whittaker function W_{-a kappa/2, mu}(2 kappa rho), with the majorant M = 14.3585 bounding the
+    rest.
+
+### Corrections to the pre-run text
+
+- **Calibration sentence.** "It grows to 8 and 990 at the two near-turning points" misstates the self-test.
+  - The rerun gives bound-to-exact ratios of 2.0 to 2.25 at the five points beyond the turning point rho_t ~ mu / abs(kappa)
+    (kappa = 0.01 + 0.1 i and 1 + 2 i at both radii; 4e-4 + 3e-3 i at rho = 1990).
+  - At the five points at or inside the turning region it gives 4.44, 15.8, 54.6, 7.99 and 990 (kappa = 1e-3 at rho = 390
+    and 1990; 4e-4 + 1.2e-3 i at both; 4e-4 + 3e-3 i at 390).
+- **Removed tightness check.** The script commit c2898510c also required the ratio to stay at or below 50. That check
+  failed at the turning-region points, and the predictions commit b0e1b619e removed it, so the predictions were written
+  against the looser control. Only the bound itself and the V / 20 discrimination are checks.
+
+### Disclosures
+
+- **Smoke runs before the full enclosure, after the predictions commit.**
+  - At l_out = 2000 with 15 left-edge segments: V <= 0.6136, maximum near s = 7e-4 + 0.00185 i, C in [9.79, 10].
+  - At l_out = 400 with 5 left-edge segments: V <= 10.03, estimate 9.39. That already showed P3 would likely miss.
+  - The predictions were not changed.
+- **Runs.**
+  - Run 1 made no progress for over 10 minutes and was stopped: C-box inflation was never resolved, so s kept splitting.
+    The fix records the inflation from s and from C separately and splits the variable responsible.
+  - Run 2 ran in the order 400, 2000, 10000 and wrote one record at the end. After the Advisor's review it was stopped
+    without output.
+  - Run 3 runs in the order 2000, 10000, 400 and rewrites the record after each bound, so a finished bound survives a
+    timeout (commit c91506234).
+  - The rigor changes of c301b1571 landed after the predictions commit and before run 2, and the arithmetic of the bound
+    is unchanged between runs 2 and 3. They comprise outward-rounded unions of the boxes, sums kept in balls, a
+    relative margin on each upper endpoint, t_out rounded up, and box splitting by inflation source.
+
+## Supersession of earlier statements
+
+Plan receipts pin the two earlier records by digest, so their bytes stay; the statements below supersede the parts named.
+
+- [outer-tail-coulomb.md](outer-tail-coulomb.md), evidence class: "the full symbolic series did not finish in 15
+  minutes" is superseded by the rational form of V_r. Its series takes under a second, and its b3 to b6 are exact
+  quadratics in C.
+- [outer-tail-remainder-bound.md](outer-tail-remainder-bound.md), obstruction 1 (the majorant is a fitted number) is
+  superseded by the ball-arithmetic majorant above.
+- Obstruction 2 of the same record (the real-q Wronskian identity fails at complex kappa) is bypassed for the outer data
+  by the complex-ray Olver bound, which needs no Wronskian identity. The amplitude ratio B/A at the tracked rows,
+  epsilon(kappa) itself, is still not delivered.
+
+## Item 2 after this record (narrowed stop report)
+
+- **Delivered.**
+  - The exact outer potential with a proven majorant: abs(delta V) <= 14.3585 / rho^3 on rho >= 5, for C in [16/5, 10].
+  - A rigorous bound on the error of the Liouville-Green decaying data on the boundary of the count rectangle, for
+    rho >= rho_out: V <= 0.0496 at l_out = 10000, V <= 0.6136 at l_out = 2000, and V <= 10.46 at l_out = 400, where the
+    bound is valid but useless as an error estimate.
+- **Open.**
+  - epsilon(kappa) at the tracked rows, as a uniform enclosure. The C = 10 root (Re(s) = 0.0685) lies inside the
+    rectangle. The near-threshold rows (Re(s) = 9.4e-9 at C = 105/32, 4.7e-9 at C = 82/25) lie left of it, where kappa^2
+    is nearly negative real and the turning point recedes to infinity.
+  - The enclosure of the solver's Robin start against the approximant.
+- **Next discriminating step.**
+  - Replace the Liouville-Green comparison with the Whittaker function, which carries the Coulomb turning point exactly.
+  - Bound the rest by the Volterra integral of M / rho^3 against the Whittaker Green function, in Arb.
+  - Prediction to fix before that run: a left-edge bound below 0.1 at l_out = 2000.

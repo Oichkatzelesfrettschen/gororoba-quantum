@@ -1,0 +1,184 @@
+{
+  "C_range": [
+    "16/5",
+    "10"
+  ],
+  "bounds": [
+    {
+      "V_upper": 0.6135791362550881,
+      "edges": {
+        "left": {
+          "V_estimate_max": 0.5776992588907531,
+          "V_upper": 0.6135791362550881,
+          "V_upper_at_C": [
+            9.7875,
+            10.0
+          ],
+          "V_upper_at_s": [
+            "(0.0007+0.0018475426265796018j)",
+            "(0.0007+0.001857157396869128j)"
+          ],
+          "boxes": 33059,
+          "capped_boxes": 0,
+          "refinement_complete": true,
+          "rounds": 7
+        },
+        "right": {
+          "V_estimate_max": 0.00010988919334653711,
+          "V_upper": 0.000114376330058387,
+          "V_upper_at_C": [
+            9.15,
+            10.0
+          ],
+          "V_upper_at_s": [
+            "(2+0.140625j)",
+            "(2+0.1875j)"
+          ],
+          "boxes": 1191,
+          "capped_boxes": 0,
+          "refinement_complete": true,
+          "rounds": 6
+        },
+        "top": {
+          "V_estimate_max": 7.326361241994242e-05,
+          "V_upper": 7.614648555981908e-05,
+          "V_upper_at_C": [
+            9.15,
+            10.0
+          ],
+          "V_upper_at_s": [
+            "(0.2506125+3j)",
+            "(0.313090625+3j)"
+          ],
+          "boxes": 464,
+          "capped_boxes": 0,
+          "refinement_complete": true,
+          "rounds": 4
+        }
+      },
+      "epsilon_bound": 0.8470303557646071,
+      "l_out": 2000,
+      "rho_out": 1996
+    },
+    {
+      "V_upper": 0.049605294615241234,
+      "edges": {
+        "left": {
+          "V_estimate_max": 0.046689846655196425,
+          "V_upper": 0.049605294615241234,
+          "V_upper_at_C": [
+            9.15,
+            10.0
+          ],
+          "V_upper_at_s": [
+            "(0.0007+0.0005505851594250655j)",
+            "(0.0007+0.0005562276521615514j)"
+          ],
+          "boxes": 12523,
+          "capped_boxes": 0,
+          "refinement_complete": true,
+          "rounds": 6
+        },
+        "right": {
+          "V_estimate_max": 2.1713348505660176e-05,
+          "V_upper": 2.2587811095224946e-05,
+          "V_upper_at_C": [
+            9.15,
+            10.0
+          ],
+          "V_upper_at_s": [
+            "(2+0.140625j)",
+            "(2+0.1875j)"
+          ],
+          "boxes": 1176,
+          "capped_boxes": 0,
+          "refinement_complete": true,
+          "rounds": 6
+        },
+        "top": {
+          "V_estimate_max": 1.4476333403236229e-05,
+          "V_upper": 1.503778309023729e-05,
+          "V_upper_at_C": [
+            9.15,
+            10.0
+          ],
+          "V_upper_at_s": [
+            "(0.2506125+3j)",
+            "(0.313090625+3j)"
+          ],
+          "boxes": 464,
+          "capped_boxes": 0,
+          "refinement_complete": true,
+          "rounds": 4
+        }
+      },
+      "epsilon_bound": 0.050856235892662534,
+      "l_out": 10000,
+      "rho_out": 9995
+    },
+    {
+      "V_upper": 10.461824858265198,
+      "edges": {
+        "left": {
+          "V_estimate_max": 9.827400500158081,
+          "V_upper": 10.461824858265198,
+          "V_upper_at_C": [
+            9.946875,
+            10.0
+          ],
+          "V_upper_at_s": [
+            "(0.0007+0.010039327527492673j)",
+            "(0.0007+0.010067036486011354j)"
+          ],
+          "boxes": 103694,
+          "capped_boxes": 10791,
+          "refinement_complete": true,
+          "rounds": 8
+        },
+        "right": {
+          "V_estimate_max": 0.0005832343691910088,
+          "V_upper": 0.0006086086314370226,
+          "V_upper_at_C": [
+            9.15,
+            10.0
+          ],
+          "V_upper_at_s": [
+            "(2+0.140625j)",
+            "(2+0.1875j)"
+          ],
+          "boxes": 1270,
+          "capped_boxes": 0,
+          "refinement_complete": true,
+          "rounds": 6
+        },
+        "top": {
+          "V_estimate_max": 0.00038887884079562133,
+          "V_upper": 0.0004052272465205641,
+          "V_upper_at_C": [
+            9.15,
+            10.0
+          ],
+          "V_upper_at_s": [
+            "(0.2506125+3j)",
+            "(0.313090625+3j)"
+          ],
+          "boxes": 464,
+          "capped_boxes": 0,
+          "refinement_complete": true,
+          "rounds": 4
+        }
+      },
+      "epsilon_bound": 34954.28171463477,
+      "l_out": 400,
+      "rho_out": 396
+    }
+  ],
+  "delta": 0.0007,
+  "rectangle": [
+    0.0007,
+    2.0,
+    -3.0,
+    3.0
+  ],
+  "statement": "|h|, |f^(-1/2) h'| <= exp(V_upper) - 1 for rho >= rho_out, every s on the boundary, every C in range"
+}
