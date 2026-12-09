@@ -95,6 +95,8 @@ THEMATIC = re.compile(r"^([-*_])(?:[ \t]*\1){2,}[ \t]*$")
 INLINE_CODE = re.compile(r"(`+)(?:(?!\1).)+?\1")
 INLINE_LINK = re.compile(r"!?\[(?:[^\[\]]|\[[^\]]*\])*\]\(\s*(<[^>]*>|[^\s()]*(?:\([^\s()]*\)[^\s()]*)*)")
 REF_DEF = re.compile(r"^ {0,3}\[(?!\^)[^\]]+\]:\s*(<[^>]*>|\S+)")
+REF_LABEL = re.compile(r"^ {0,3}\[(?!\^)([^\]]+)\]:")
+REF_USE = re.compile(r"\[([^\]]*)\]\[([^\]]*)\]")
 HTML_ATTR = re.compile(r"""\b(?:href|src)\s*=\s*["']([^"']+)["']""")
 ID_ATTR = re.compile(r"""\b(?:id|name)\s*=\s*["']([^"']+)["']""")
 ATX = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$")
@@ -180,10 +182,16 @@ def strip_code(lines: list[str], inline: bool = True) -> list[str]:
     return out
 
 
-def heading_text(raw: str) -> str:
+def label_key(label: str) -> str:
+    return " ".join(label.lower().split())
+
+
+def heading_text(raw: str, labels: frozenset[str] = frozenset()) -> str:
+    """The text GitHub slugs for a heading; labels holds the reference labels the document defines."""
     text = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", raw)
     text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
-    text = re.sub(r"\[([^\]]*)\]\[[^\]]*\]", r"\1", text)
+    # A reference link renders as its text only where a definition names its label; a tag such as [E][I] stays literal.
+    text = REF_USE.sub(lambda m: m.group(1) if label_key(m.group(2) or m.group(1)) in labels else m.group(0), text)
     text = re.sub(r"<[^>]+>", "", text)
     text = text.replace("`", "").replace("*", "")
     return re.sub(r"(?<!\w)_|_(?!\w)", "", text).strip()
@@ -203,9 +211,10 @@ def anchors_of(text: str) -> set[str]:
     lines = strip_comments("\n".join(lines)).split("\n")
     counters: Counter[str] = Counter()
     found: set[str] = set()
+    labels = frozenset(label_key(ref.group(1)) for ref in map(REF_LABEL.match, lines) if ref)
 
     def add(heading: str) -> None:
-        base = slug = slugify(heading_text(heading))
+        base = slug = slugify(heading_text(heading, labels))
         while slug in found:
             counters[base] += 1
             slug = f"{base}-{counters[base]}"
@@ -334,7 +343,8 @@ def self_test() -> int:
         root = Path(name)
         (root / "docs/notes").mkdir(parents=True)
         (root / "docs/notes/target.md").write_text(
-            "# Title\n\n## Repeated\n\n## Repeated\n\n## A `code` Heading: 1.5 (x_y)\n\nSetext\n------\n"
+            "# Title\n\n## Repeated\n\n## Repeated\n\n## A `code` Heading: 1.5 (x_y)\n\n"
+            "## Tagged [E][I]\n\n## Linked [word][def]\n\n[def]: target.md\n\nSetext\n------\n"
             '<a id="named"></a>\n\n```\n# not a heading\n```\n<!--\n# Ghost\n-->\n',
             encoding="utf-8",
         )
@@ -343,6 +353,7 @@ def self_test() -> int:
             "[d](notes/target.md#a-code-heading-15-x_y) [e](notes/target.md#setext) [f](notes/target.md#named)\n"
             "[g](https://example.invalid/x#y) [h](#local) [i](../literature/notes/target.md)\n"
             "[j](notes/) `[inline](missing.md)`\n\n```\n[fenced](missing.md)\n```\n\n## Local\n"
+            "[k](notes/target.md#tagged-ei) [l](notes/target.md#linked-word)\n"
             "[ref]: notes/target.md#title\n"
             "Text.[^1]\n\n[^1]: Supporting details\n<!-- [old](missing.md) -->\n"
         )
@@ -351,7 +362,7 @@ def self_test() -> int:
         bad = (
             "[x](notes/missing.md)\n[y](notes/target.md#no-such-heading)\n[z](#nothing-here)\n[w](../../outside.md)\n"
             "A [label that\nwraps](notes/wrapped-missing.md) across lines.\n"
-            "[case](notes/target.md#Title) [ghost](notes/target.md#ghost)\n"
+            "[case](notes/target.md#Title) [ghost](notes/target.md#ghost) [tag](notes/target.md#tagged-e)\n"
         )
         (root / "docs/bad.md").write_text(bad, encoding="utf-8")
         tracked = {"docs/notes/target.md", "docs/good.md", "docs/bad.md"}
@@ -379,11 +390,12 @@ def self_test() -> int:
             "wrapped-missing.md",
             "#Title",
             "#ghost",
+            "#tagged-e",
         )
         if len(found) != len(wanted) or any(not any(w in line for line in found) for w in wanted):
             print("self-test: planted defects not all reported:\n" + "\n".join(found))
             return 1
-    print("self-test passed: 7 planted defects reported, 0 false positives, relocated links bound to bundle READMEs")
+    print("self-test passed: 8 planted defects reported, 0 false positives, relocated links bound to bundle READMEs")
     return 0
 
 

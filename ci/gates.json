@@ -1773,7 +1773,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error -m pytest -q tests/test_cli_self_tests.py -k group09",
       "name": "core-self-test-09",
-      "seconds": 10.8
+      "seconds": 11.5
     },
     {
       "suite": "core",
@@ -1899,6 +1899,16 @@
       "seconds": 10.0,
       "replays": [
         "docs/evidence/cd-one-sided-inverses/record.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error -m pytest -q tests/test_cli_record_checks.py -k group09",
+      "name": "core-record-check-09",
+      "seconds": 240.0,
+      "replays": [
+        "docs/evidence/qet-chain-reference/record.json"
       ]
     },
     {

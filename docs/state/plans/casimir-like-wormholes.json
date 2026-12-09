@@ -13,7 +13,7 @@
   "state": "active",
   "scope": "General-omega identities, tidal and transit bounds, the evidence ladder (Lamoreaux, Schine, White 2021, Mallett, arXiv:2506.05534), radial stability of even modes under declared closures, the Lean successor module in gororoba-math, and adjudication of the private ChatGPT wormhole and Casimir claims; no provider jobs.",
   "owner": "casimir-like-wormholes research",
-  "next_action": "Open: the even-branch count, identity, outer-tail remainder and indefinite-form bound of the stiffness law; odd perturbations in a gauge other than the comoving one and the tangential-response conjecture; the Rust module from the Lean statements. The model-independent step closed on its stop report.",
+  "next_action": "Open: the even-branch count, identity, outer-tail remainder and indefinite-form bound of the stiffness law; the Rust module from the Lean statements. The odd-gauge and tangential-response step closed on predictions-first records. The model-independent step closed on its stop report.",
   "reconciliation": {
     "status": "verified",
     "note": "Audited against main c6ad55197 and the merged PRs 1146 to 1148 and gororoba-math 172; the omega = 3 reproduction keeps its bytes and the extensions live in two new scripts."
@@ -392,6 +392,30 @@
             }
           ],
           "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
+        },
+        {
+          "observed_at": "2026-12-09T06:52:35+00:00",
+          "revision": "f6b518b0ce989d377d0f76f3715fb0a7d0a8dedc",
+          "result": "Note diff origin/main to f6b518b0c read: it adds the section \"The amplitude ratio as a count\" and two reference bullets (63 added lines, none removed), so the throat-condition, control and shooting-replay statements keep their text; cataldo_wormhole_stability.py --self-test passes at f6b518b0c, and the script, test file and shooting.json carry the digests of the previous receipt.",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_stability.py",
+              "sha256": "60722349f94198a25146eb4d3216ec7480649d4d11f323bfb1498f58135d037b"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_stability.py",
+              "sha256": "77345a65972a4a860af72df690e3d64cc99532292eae88019ba0d91de562890a"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "271f43fe5535ea045f0c9b16566558dda5d67e1c70b1b9dbdc392269b74a38c8"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-shooting/shooting.json",
+              "sha256": "afbb0fc901bb7fd85d017e7558ac9602ac921d28176e4be2e77b2eede00b92da"
+            }
+          ],
+          "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
         }
       ]
     },
@@ -523,6 +547,18 @@
             }
           ],
           "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
+        },
+        {
+          "observed_at": "2026-12-09T06:52:35+00:00",
+          "revision": "f6b518b0ce989d377d0f76f3715fb0a7d0a8dedc",
+          "result": "Note diff origin/main to f6b518b0c read: it removes no line, so the three earlier Lean citation bullets are byte-identical; the added section and reference bullet cite CasimirPlate.lean and TwoQubitTeleportation.lean of gororoba-math at merge commit 40f94e60b, whose digests 778ec0e0 and 1ba9b718 recompute from that commit; sh ci/check.sh passed at its ancestor 0c809bdc6 with the same module bytes, and ci/compare_qet_closed_forms.sh exits 0 at 40f94e60b with 859 statements; every relative link resolves (1869 Markdown files checked).",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "271f43fe5535ea045f0c9b16566558dda5d67e1c70b1b9dbdc392269b74a38c8"
+            }
+          ],
+          "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
         }
       ]
     },
@@ -590,6 +626,30 @@
             {
               "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
               "sha256": "602f7c134ef0d02df63bf201f300aa56dcb3d8d4aed62b3b11e52b5c5d7a072a"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-expansion.md",
+              "sha256": "bd4809856b8f7da086432013b85efc64eb445b6004572c0adac8bbcc3bec8faa"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-hypotheses.md",
+              "sha256": "1fcf3fd0b054890931c4b804ef3adf63a839fd1affb3794b11b11c08376c0c32"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-hypotheses.json",
+              "sha256": "a8bb896b22213e4dabb0b845915197f36b44accc785dabe32267aab4936a2720"
+            }
+          ],
+          "scope_sha256": "f13541825c76b41583c8f5b7d78115b6c6b6801f5048cc2f92dfb5d39cfdbe87"
+        },
+        {
+          "observed_at": "2026-12-09T07:02:48+00:00",
+          "revision": "0a89b73688c42b2b0de1db3bb8fcd6f83c2b2761",
+          "result": "Revalidated after the note gained the section \"The amplitude ratio as a count\" and two reference bullets: the diff of the note from origin/main (08f6347de) to 0a89b7368 adds 63 lines and removes none, so radial-stability finding 7 and every passage the stop report cites keep their text; threshold-expansion.md, threshold-hypotheses.md and threshold-hypotheses.json carry the digests of the stop-report receipt. The stop report and its open successor steps stand as recorded.",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "271f43fe5535ea045f0c9b16566558dda5d67e1c70b1b9dbdc392269b74a38c8"
             },
             {
               "ref": "docs/evidence/cataldo-stability-continuation/threshold-expansion.md",
@@ -811,7 +871,7 @@
     },
     {
       "id": "odd-gauge-and-tangential-response",
-      "state": "todo",
+      "state": "done",
       "depends_on": [
         "model-independent-stability"
       ],
@@ -834,6 +894,118 @@
             {
               "ref": "docs/evidence/cataldo-stability-continuation/throat-structure.json",
               "sha256": "ad20dd99cf422bf3ce2f16e56dd0d3ef6512b05e217de86ced3d9a8a275761f9"
+            }
+          ],
+          "scope_sha256": "55fc6d1e2133081f50b8140d8cff5398a8db6051a65dd7e9cb1faa94db8981a6"
+        },
+        {
+          "result": "Item 3 closed by the predictions-first record odd-gauge-check.md (predictions in f3dcfb5ca; G1 to G6 pass, replay byte-identical): in a general gauge the off-diagonal metric perturbation drops out of E^t_y and the throat pole of mm is I0/2 with I0 = X'(0) + 2 delta u^y(0)/(s u^t(0)), so every regular mode has I0 = 0 and the comoving odd sector misses no regular mode of the Lagrangian stiffness law; an Eulerian law is the known-bad control. Item 7 closed earlier by the predictions-first tangential sweep (T1 to T3 pass, T4 refuted, finding 5 survives on 21 profiles). Both items of the step meet its acceptance.",
+          "observed_at": "2026-12-09T17:24:42+00:00",
+          "revision": "c83dc7ec7d50ba447e461b79978861b19a8686d4",
+          "evidence": [
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/odd-gauge-check.json",
+              "sha256": "17c0d8d559753309ed29b33569f85853ce3bc83c3ea10b394692c6147edf966e"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/odd-gauge-check.md",
+              "sha256": "9334a136b1fd7f74aa3e13ddc8127a06599ae6ba34a5c5ba935e688da38bf9d9"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/odd_gauge_check.py",
+              "sha256": "8cd7ffb1d70bf217e9025d0a55c85280bc3206d7ddbcc16eb1ad822c8369b445"
+            },
+            {
+              "ref": "docs/evidence/cataldo-tangential-response/README.md",
+              "sha256": "f6d5c27dbe91eb6badf6fbaae0639180213219c57531a4681af635eae4d74769"
+            },
+            {
+              "ref": "docs/evidence/cataldo-tangential-response/tangential-sweep.json",
+              "sha256": "96b1fa9a110b456f86a2ae55c39b2a0345bf2955a9ad54eb5e6802eae61c204c"
+            }
+          ],
+          "scope_sha256": "55fc6d1e2133081f50b8140d8cff5398a8db6051a65dd7e9cb1faa94db8981a6"
+        },
+        {
+          "result": "Item 3 closed by the predictions-first record odd-gauge-check.md (predictions in f3dcfb5ca; G1 to G6 pass, replay byte-identical): in a general gauge the off-diagonal metric perturbation drops out of E^t_y and the throat pole of mm is I0/2 with I0 = X'(0) + 2 delta u^y(0)/(s u^t(0)), so every mode with s != 0 regular at the throat has I0 = 0; since the solver's X is the gauge-invariant Lagrangian radius perturbation, on which it poses both boundary conditions, the comoving throat condition excludes no such mode of the Lagrangian stiffness law (local review corrections applied, G1 extended to six components); an Eulerian law is the known-bad control. Item 7 closed earlier by the predictions-first tangential sweep (T1 to T3 pass, T4 refuted, finding 5 survives on 21 profiles). Both items of the step meet its acceptance.",
+          "observed_at": "2026-12-09T17:43:31+00:00",
+          "revision": "1d20c5bb520ecccb3afe6c81142342becb3c953f",
+          "evidence": [
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/odd-gauge-check.json",
+              "sha256": "b29bbb338a8c3cbe65dd0e418e0c6a4ed67153d8f664510bccbc2d0ce0e04163"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/odd-gauge-check.md",
+              "sha256": "019beede0b8ab2130545186bc1a4a35af4a46016bfa3b77489a957195e082f53"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/odd_gauge_check.py",
+              "sha256": "918765cf730de1eab1557d5840bdbeebbca8cc7190b49a8eeddcaa0e62beaa7a"
+            },
+            {
+              "ref": "docs/evidence/cataldo-tangential-response/README.md",
+              "sha256": "f6d5c27dbe91eb6badf6fbaae0639180213219c57531a4681af635eae4d74769"
+            },
+            {
+              "ref": "docs/evidence/cataldo-tangential-response/tangential-sweep.json",
+              "sha256": "96b1fa9a110b456f86a2ae55c39b2a0345bf2955a9ad54eb5e6802eae61c204c"
+            }
+          ],
+          "scope_sha256": "55fc6d1e2133081f50b8140d8cff5398a8db6051a65dd7e9cb1faa94db8981a6"
+        },
+        {
+          "result": "Item 3 closed by the predictions-first record odd-gauge-check.md (predictions in f3dcfb5ca; G1 to G6 pass, replay byte-identical): in a general gauge the off-diagonal metric perturbation drops out of E^t_y and the throat pole of mm is I0/2 with I0 = X'(0) + 2 delta u^y(0)/(s u^t(0)), so every mode with s != 0 regular at the throat has I0 = 0; since the solver's X is the gauge-invariant Lagrangian radius perturbation, on which it poses both boundary conditions, the comoving throat condition excludes no such mode of the Lagrangian stiffness law (local review corrections applied, G1 extended to six components); an Eulerian law is the known-bad control. Item 7 closed earlier by the predictions-first tangential sweep (T1 to T3 pass, T4 refuted, finding 5 survives on 21 profiles). Both items of the step meet its acceptance.",
+          "observed_at": "2026-12-09T17:48:28+00:00",
+          "revision": "28ff1f8b7bb677fcf290936010bd05340c231ada",
+          "evidence": [
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/odd-gauge-check.json",
+              "sha256": "c995f7bd45c041ddecef585dad1a90d2b8de93aeeea96ba3c0bb1040c7b937de"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/odd-gauge-check.md",
+              "sha256": "e58cf6d2672c1a70dc540b4e5e2177d54b58c438f8aeb1981046c3ea191452e8"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/odd_gauge_check.py",
+              "sha256": "2cd173e6c45c7a87033dc5217c56fda122b72781f9028d9517c7bd66caef0800"
+            },
+            {
+              "ref": "docs/evidence/cataldo-tangential-response/README.md",
+              "sha256": "f6d5c27dbe91eb6badf6fbaae0639180213219c57531a4681af635eae4d74769"
+            },
+            {
+              "ref": "docs/evidence/cataldo-tangential-response/tangential-sweep.json",
+              "sha256": "96b1fa9a110b456f86a2ae55c39b2a0345bf2955a9ad54eb5e6802eae61c204c"
+            }
+          ],
+          "scope_sha256": "55fc6d1e2133081f50b8140d8cff5398a8db6051a65dd7e9cb1faa94db8981a6"
+        },
+        {
+          "result": "Item 3 closed by the predictions-first record odd-gauge-check.md (predictions in f3dcfb5ca; G1 to G6 pass, replay byte-identical): in a general gauge the off-diagonal metric perturbation drops out of E^t_y and the throat pole of mm is I0/2 with I0 = X'(0) + 2 delta u^y(0)/(s u^t(0)), so every mode with s != 0 regular at the throat has I0 = 0; since the solver's X is the gauge-invariant Lagrangian radius perturbation, on which it poses both boundary conditions, the comoving throat condition excludes no such mode of the Lagrangian stiffness law (local review corrections applied, G1 extended to six components); an Eulerian law is the known-bad control. Item 7 closed earlier by the predictions-first tangential sweep (T1 to T3 pass, T4 refuted, finding 5 survives on 21 profiles). Both items of the step meet its acceptance.",
+          "observed_at": "2026-12-09T17:56:58+00:00",
+          "revision": "3f9e5dff756825885e716ea93e76ef84d5f3b943",
+          "evidence": [
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/odd-gauge-check.json",
+              "sha256": "c995f7bd45c041ddecef585dad1a90d2b8de93aeeea96ba3c0bb1040c7b937de"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/odd-gauge-check.md",
+              "sha256": "c0976daa95d8cd6923b5f2eb5f6f68606c29e8d1536654f498ca6a2c413a48b8"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/odd_gauge_check.py",
+              "sha256": "58c29b99c5fe590dcf60b14e880f1ae18ceed622b754362ca0a53a35cd8a90f1"
+            },
+            {
+              "ref": "docs/evidence/cataldo-tangential-response/README.md",
+              "sha256": "f6d5c27dbe91eb6badf6fbaae0639180213219c57531a4681af635eae4d74769"
+            },
+            {
+              "ref": "docs/evidence/cataldo-tangential-response/tangential-sweep.json",
+              "sha256": "96b1fa9a110b456f86a2ae55c39b2a0345bf2955a9ad54eb5e6802eae61c204c"
             }
           ],
           "scope_sha256": "55fc6d1e2133081f50b8140d8cff5398a8db6051a65dd7e9cb1faa94db8981a6"

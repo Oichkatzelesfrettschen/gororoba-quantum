@@ -304,6 +304,58 @@ of [scripts/cataldo_wormhole_bounds.py](../../../scripts/cataldo_wormhole_bounds
 | 1.000e+11 | 5.73e-3 | 34.39309 | 34.52165 | 34.34248 | -1.47e-3 |
 | 1.000e+12 | 1.82e-2 | 61.35996 | 62.06515 | 61.07052 | -4.72e-3 |
 
+## The amplitude ratio as a count [E][I]
+
+The Garattini ratio of N5, Lambda = A/A_C = 90 r0^2/(omega pi^3 l_P^2), is a pure number once r0 is fixed: 3.70e85 at
+r0 = 1e8 m and omega = 3. It admits two exact rewritings, and the second reading reaches a literature bound that the
+rewritings do not supply.
+
+- **Exact, proved in the source at the cited commit.** `gororoba-math:lean/GororobaMath/Relativity/CasimirPlate.lean`
+  (commit `40f94e60b8c552cb910d44019ca19659ccf2fe9e`, SHA-256
+  `778ec0e01019dd9c619ee626494de3f61f9b187493f94e2fbfad04c4181f07f7`). For omega and l_P nonzero, which both theorems
+  take as hypotheses,
+  `garattiniLambda_eq_areaCount` writes
+  Lambda = (90/(omega pi^4)) (4 pi r0^2/(4 l_P^2)), the throat area in units of 4 l_P^2 times a coefficient, and
+  `garattiniLambda_mul_lPsq` writes Lambda l_P^2 = (90/(omega pi^3)) r0^2. Both follow from the definition of Lambda.
+  They restate the gap as a count of Planck-sized cells and leave it open: no mechanism supplies the area term or the
+  coefficient. At r0 = 1e8 m and omega = 3 the area term is 1.20e86, the coefficient is 0.308 and their product is
+  Lambda = 3.70e85, the value of N5.
+- **Inference, order of magnitude.** Dvali (arXiv:0706.2050, Eq. 1.1) and Dvali and Redi (arXiv:0710.4344, Eq. 1.2)
+  bound the number N of light species by the squared ratio of the Planck mass to the cutoff of the gravitational
+  effective theory, so the cutoff falls to the Planck mass over sqrt(N) and its length rises to sqrt(N) l_P. Reading
+  N = Lambda, the length is sqrt(Lambda) l_P = sqrt(90/(omega pi^3)) r0 = 0.984 r0 at omega = 3, for every r0, because
+  Lambda grows as r0^2. A species count equal to the amplitude ratio therefore moves the cutoff of the effective theory
+  to the throat scale. The reading is conditional on three inputs that the record does not establish: the Casimir
+  fields count as light species in the bound, each carries unit weight, and the bound's convention for the Planck mass
+  holds (the reduced Planck mass, with a factor sqrt(8 pi) = 5.01, would read 4.93 r0). Falsifier: a derivation in
+  which the species bound does not apply to the fields that supply the Casimir energy.
+- **Literature, quoted as arithmetic.** Ford and Roman (arXiv:gr-qc/9510071, Eq. 51) bound a throat with
+  Phi = 0 and constant b by r0 of at most l_P/(2 f^2) from one field, 5000 l_P = 8.08e-32 m at f = 0.01, and by
+  sqrt(N) times that from N fields of equal weight, so r0 = 1 m asks for N = 1.53e62 (their own figure is 1e62).
+  They also remark that quadratic-curvature coefficients near 1e70 would be needed at 1 m, and (1 m/l_P)^2 = 3.83e69.
+  Against section 4 of this note, where the static ratio is 5.70e76, N fields of equal weight need N of at least
+  5.70e76, which puts the species-bound length at sqrt(5.70e76) l_P = 3.86e3 m, 3.9e-5 of r0; Lambda exceeds that
+  field count by 6.5e8. The two counts come from different geometries and observers, so the comparison orders two
+  numbers and joins no mechanism.
+  Maldacena, Milekhin and Popov (arXiv:1807.04726, Eqs. 2.3 and 5.31) give the throat radius r_e = sqrt(pi) q l_p/g and
+  the length 16 pi^(3/2) q^2 l_p/g^3, where the Landau-level degeneracy q counts two-dimensional chiral fermions. At
+  r_e = 1e8 m and g^2/(4 pi) = 1/137.036 these give g = 0.303, q = 1.06e42 and a length of 5.8e52 m, taking l_p as the
+  Planck length of N5 (q scales as 1/l_p, so a different normalization of their l_p moves both). Read as species,
+  q gives the length sqrt(q) l_P = 1.7e-14 m, 1.7e-22 of r_e, far below the throat. The ratio Lambda/q^2 = 90/(omega pi^2 g^2) = 33 at
+  these values: both counts are (r/l_P)^2 times a factor of order one or smaller, so their nearness (a factor of 33 in
+  q^2) carries no evidence of a common mechanism. Whether these modes renormalize G and count as species decides the
+  Lambda reading and is listed in [the open-work list](../vacuum_field_run_opportunities.md#open-work) as item (d).
+- **Exact, from the two-qubit model.** `gororoba-math:lean/GororobaMath/QuantumEnergy/TwoQubitTeleportation.lean`
+  (commit `40f94e60b8c552cb910d44019ca19659ccf2fe9e`, SHA-256 `1ba9b71800e618902de29fffe2d97e7656f9faddec5b59e31fe980b5f1c2248f`)
+  proves `four_mul_bobDrop_lt_injected` for h nonzero and every k: 4 E_B < E_A for the closed forms of
+  [scripts/qet_two_qubit_reference.py](../../../scripts/qet_two_qubit_reference.py), at h = k = 1 E_A = 0.707 and
+  E_B = 0.115. The sharper `bobDrop_mul_lt_injected`, for h and k both nonzero, states (4 k^2 + 2 h^2) E_B < k^2 E_A;
+  the factor k^2/(4 k^2 + 2 h^2) stays under 1/4 and rises toward it as k/h grows, and at h = k = 1 it reads
+  E_B < E_A/6 = 0.118. The bounds are model identities in dimensionless spin energies, with no field stress-energy.
+  Bob's local energy drop stays under a quarter of the energy Alice's measurement injects, and the chain reference
+  ([README](../../evidence/qet-chain-reference/README.md)) carries the same protocol to distance, where E_B falls as a
+  power or exponential of the separation.
+
 ## Radial stability under a declared fluid response [E][I]
 
 The static profile p_t(r) does not say how tangential stress responds to a perturbation, so
@@ -545,5 +597,16 @@ its declared response law; a model-independent statement remains open. The revie
   `garattiniLambda_eq_one_iff`; N6: `radialTidal_throat`, `throatBound_iff`, `gammaSq_from_infinity`,
   `gammaSq_lt_one_of_regimeIII`; N7: `transit_fourth_power`, `transit_fourth_power_omega`. The axioms are
   `propext`, `Classical.choice` and `Quot.sound`; `leanchecker` replays the module.
+- Plate and teleportation closed forms: `gororoba-math:lean/GororobaMath/Relativity/CasimirPlate.lean` (SHA-256
+  `778ec0e01019dd9c619ee626494de3f61f9b187493f94e2fbfad04c4181f07f7`) and
+  `gororoba-math:lean/GororobaMath/QuantumEnergy/TwoQubitTeleportation.lean` (SHA-256
+  `1ba9b71800e618902de29fffe2d97e7656f9faddec5b59e31fe980b5f1c2248f`), both at commit
+  `40f94e60b8c552cb910d44019ca19659ccf2fe9e`; the section [The amplitude ratio as a count](#the-amplitude-ratio-as-a-count-ei)
+  uses `garattiniLambda_eq_areaCount`, `garattiniLambda_mul_lPsq`, `four_mul_bobDrop_lt_injected` and
+  `bobDrop_mul_lt_injected`. The script `ci/compare_qet_closed_forms.sh` of gororoba-math states
+  `|lean - reference| < 1e-9` for `injected`, `bobDrop`, `noisyDrop` and both Hamiltonian matrices against the
+  checked-in reference, at thirteen rational couplings and five flip probabilities.
+- QET chain reference and open work: [qet-chain-reference](../../evidence/qet-chain-reference/README.md) and
+  [vacuum_field_run_opportunities.md](../vacuum_field_run_opportunities.md#open-work)
 - Cone deficit (N10): `gororoba-math:lean/GororobaMath/Relativity/ConeDeficit.lean` (commit `3a27951af`, SHA-256
   `de62c4d60ad883e6c52a5268c864e48cdb218169b7df92fd61e15f700d747a9a`): `wedge_deficit_fraction`, `wenZee_half_spin`.

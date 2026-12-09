@@ -218,6 +218,7 @@ repository-relative; a branch name stands for its worktree.
 | [cataldo-even-root-count/README.md](cataldo-even-root-count/README.md) | codex daybreak-blue medium and agy Neon medium red team, then the Advisor, on the even root count, the finite-part negative index and the odd throat gauge (PR 1198): a byte-stable record, the winding argument and a fuller threshold reduction |
 ||||||| da535fc47
 | [cataldo-tangential-response-sweep/README.md](cataldo-tangential-response-sweep/README.md) | codex daybreak-blue medium and agy Neon medium red team, then the Advisor, on the tangential-response profile sweep (PR 1199): the T4 selection corrected, two reported numbers fixed |
+| [cataldo-odd-gauge-check/README.md](cataldo-odd-gauge-check/README.md) | agy Neon medium red team of the odd throat gauge note, reconciled by the Advisor, then the predictions-first gauge-map check: Lagrangian scope stated, I0 = 0 checked in a general gauge |
 
 The [Tuna projector campaign review](tuna-projector-campaign-review.md) and its
 [model provenance](tuna-projector-campaign-review.json) separate QX conformance, bounded hardware qualification and causal successors.
@@ -374,3 +375,5 @@ The [IBM machine skill name review](readme-ibm-skill-name/reconciliation.md) (pu
 The [account lock review](approved-run-account-lock/reconciliation.md) (pull request 1192) records the findings of two command-line reviewers and the Advisor on the submit lock of `scripts/approved_run.sh`, their fixes, the lock's boundaries and the live dry run.
 
 The [continuation recompute receipt review](cataldo-continuation-recompute/README.md) (pull request 1193) records two reviewer findings on the plan receipt and their fixes.
+
+The [chain reference review](qet-chain-reference/record.md) (pull request 1196) records the findings of two command-line reviewers and the Advisor on the free-fermion energy-teleportation reference, its gate registration and the updated topic notes, and their fixes.

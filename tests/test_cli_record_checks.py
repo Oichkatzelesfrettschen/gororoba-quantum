@@ -15,7 +15,9 @@ scripts/aer_blocking_probe.py keeps its gates for the reason tests/test_cli_self
 
 Each row names a group, and gate ``core-record-check-NN`` of ci/gates.json (run on demand with
 ``ci/run_gates.py``) runs group NN alone with ``-k groupNN`` in one process. Gate
-core-615 skips this module; the groups pack each check's measured gate time to at most 27 s.
+core-615 skips this module; the groups pack each check's measured gate time to at most 27 s, and a check that
+alone exceeds that bound takes a group of its own (group 09, scripts/qet_chain_reference.py, about 240 s on one
+worker).
 tests/ci/test_self_test_gates.py requires one gate per group and one group per gate.
 """
 
@@ -95,6 +97,7 @@ RECORD_CHECKS = (
     ("scripts/capture_kaggle_docs.py", ".", "--check", 5),
     ("scripts/zbmath.py", ".", "check docs/evidence/zbmath-api-audit", 6),
     ("scripts/zbmath.py", ".", "check-fields docs/evidence/zbmath-search-fields/fields.json", 6),
+    ("scripts/qet_chain_reference.py", ".", "--check docs/evidence/qet-chain-reference/record.json", 9),
 )
 
 

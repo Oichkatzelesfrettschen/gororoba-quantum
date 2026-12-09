@@ -291,8 +291,10 @@ remeasured estimator shows no excess with a q = 1/2 record.
 
 ## Falsification experiments
 
-Ranked by decisiveness per second of quota. None has a written case or
-approval; each needs the dry run, analysis and case of
+Ranked by decisiveness per second of quota. Experiments 2 and 3 have run
+([Hardware results on ibm_kingston](#hardware-results-on-ibm_kingston),
+[Hardware result on IQM Garnet](#hardware-result-on-iqm-garnet)); experiment 4 has no written case or
+approval. Each run still to come needs the dry run, analysis and case of
 [qpu-submission.md](../ibm_quantum/qpu-submission.md) first.
 
 1. **Analytic falsifiers (zero quota).** [E] The decomposition above. A
@@ -339,22 +341,48 @@ approval; each needs the dry run, analysis and case of
    predicted values falsifies the feed-forward channel; a record-independent
    arm whose L falls below the measured `-<H_A>` beyond its interval falsifies
    the state description of the readout. Twirling and dynamical decoupling
-   stay off, as every circuit carries feed-forward. Before a case: the dry run
-   confirms that an `if_else` with identical branches keeps its broadcast
-   (else the fixed arms lose the latency match), and the estimator model
-   takes the live assignment errors of both qubits.
+   stay off, as every circuit carries feed-forward. [E] This design ran on
+   ibm_kingston in three jobs; the margin job's operating point was 14 simultaneous captures with a 2.83 us
+   measure-to-branch wait (claim `kingston-qet-ladder-margin-and-feedforward`). The module fixes the
+   branch idle at 16 dt, two `sx` on ibm_kingston, and its `routed_violations` refuses ibm_fez (12 dt) and
+   ibm_marrakesh (18 dt) for that constant ([qet_ladder.py](../../../gororoba_quantum/qet_ladder.py)). Before a
+   case on another backend: the dry run confirms that an `if_else` with identical branches keeps its broadcast
+   (else the fixed arms lose the latency match), and the estimator model takes the live assignment errors of
+   both qubits.
 3. **Replication on IQM Garnet with `cc_prx`.** [I] `cc_prx` rotates only when
    the stored bit is 1, so Bob's `-r phi*` becomes an unconditional `+phi*`
    followed by a conditional `-2 phi*`; published examples use angle pi only,
-   so a garnet:mock compile and one priced shot batch qualify the angle first
+   so a garnet:mock compile and one priced shot batch qualified the angle first
    ([n21_feedforward_backends.md](n21_feedforward_backends.md#what-iqm-cc_prx-and-measure_ff-express)).
    A second stack separates a Heron-specific feed-forward loss from a
-   protocol error.
+   protocol error. [E] It ran as one job. The conditional rotation is present, the channel floor margin fails as on
+   Kingston and a coherent window phase of Kingston's order appears, while the information excess is unresolved
+   ([Hardware result on IQM Garnet](#hardware-result-on-iqm-garnet)).
 4. **Distance decay on a 16-plus-qubit chain.** [I] Extraction against
    Alice-Bob distance on a heavy-hex path tests whether the information
    excess tracks the ground-state correlation; ground-state preparation
-   fidelity dominates it, so it waits on an exact free-fermion reference
-   checked against exact diagonalization at 12 to 14 qubits.
+   fidelity dominates it. The exact free-fermion reference exists:
+   [the chain reference](../../evidence/qet-chain-reference/README.md) checks it against exact diagonalization at
+   12 and 14 sites (largest difference 7.7e-14) and fits the decay of E_B with distance on the open
+   transverse-field Ising chain, h = 1, in three phases.
+   - [E] What the reference fixes. E_B follows the connected correlator, E_B = A^2 / (sqrt(C^2 + A^2) + C) with
+     A = h <Y_a Y_b> and C constant to 0.2 percent in distance at the critical point, so the E_B exponent is
+     twice the <Y Y> exponent (ratio 1.9999 to 2.0000 at N = 64 to 256). The gapped phases decay as
+     exp(-kappa d) times a power of d, with kappa = 1.377 at g = 2 and kappa = 2.797 at g = 1/2, the second
+     twice the first at equal |ln g| (predicted 1.386 and 2.773). At the critical point E_B ~ d^(-beta) with beta = 4.046 at N = 64 rising to 4.380 at N = 256 in the window
+     d = 4 to 14, toward the 9/2 of the field-theory argument; the retained values at N = 128 to 256 were
+     predicted before the run, and the long-window exponent at N = 256 (4.214) fell outside its predicted band.
+   - [I] What a hardware run still has to measure. The reference is the noiseless ground state, so it fixes the
+     law the information excess would follow if preparation were exact; it supplies no preparation circuit for
+     N of 16 or more and no model of its fidelity. A run therefore measures, per distance, the device's own
+     reference-arm correlators <Y_a Y_b> and C_b (the prepared state, not the ideal one), the information excess
+     and channel floor margin against them, and q_eff. At fixed per-shot variance the shots for a 5-sigma
+     detection scale as 1/E_B^2, so the ideal critical E_B of 1.27e-2 at d = 1 needs about 80 times the shots of
+     the two-qubit ladder (E_B = 0.115) and the 3.9e-4 at d = 2 about 8.5e4 times; the variance of the chain
+     circuits is not modeled here and moves these factors. Falsifier: an information excess whose distance
+     exponent differs from twice that of the device's own <Y Y> beyond the fit uncertainty, since the ratio is
+     2 for the exact state.
+   - The open work that precedes a case is in [the work list](../vacuum_field_run_opportunities.md#open-work).
 
 ## Hardware results on ibm_kingston
 
@@ -407,6 +435,30 @@ inside the measured [-0.0129, +0.0184]. The two cases split the idle error clean
 the incoherent part alone removes the contrast. On QET, a shallow two-qubit circuit with a 2.8 us window, the
 coherent phase dominates, and N = 21's residual law distance of 0.013 TV is the candidate for it.
 
+## Hardware result on IQM Garnet
+
+One job on IQM Garnet (calibration set 7b30f37a, 24 circuits at 1600 shots, passive reset, five packed
+probe-line-compatible pairs with `cc_prx` feedback, 6.5 credits; claims
+`iqm-garnet-qet-compensated-ladder-verdicts`, `iqm-garnet-cc-prx-feedback-label-limit` and
+`iqm-garnet-cc-prx-probe-line-limit` in [the registry](../../state/research_state.json); design in
+[iqm-garnet-qet-compensated-ladder.md](../../design/iqm-garnet-qet-compensated-ladder.md)):
+
+- [E] The conditional rotation is present: the pooled probability of reading 1 is 0.0968 after a |1> source
+  against sin^2 phi* = 0.100, and 0.0089 after |0>. The readout-corrected angle band of H3 admits 2 of the 5 pairs.
+- [E] The preregistered all-pairs tests read: H1 information excess +0.073 with one-sided 95 percent bounds
+  [-0.070, +0.216], unresolved, with per-pair values +0.005, +0.005, +0.186, -0.100 and +0.268; H2 channel floor
+  margin -0.423 (upper bound -0.266), fails, because the reference unitary floors of 0.25 to 0.73 lie above the
+  vacuum value and above the predicted 0.21 to 0.38; H4 mean window-phase magnitude 0.549 rad (lower bound
+  0.272), a coherent phase of Kingston's order over Garnet's 1.1 us readout-plus-feedback window.
+- [E] Two garnet:mock refusals, charging no credits, fix the wiring. A qubit whose drive takes another qubit's
+  feedback bit cannot also take active reset, so a `cc_prx` case runs under passive reset; and a `cc_prx` needs
+  its feedback qubit's readout probe line among the fast-feedback sources of the target drive.
+
+[I] The second stack agrees with the first on the floor and the window phase: no arm lowered Bob's energy below
+the floor that binds record-independent channels, and a coherent window phase appears on both. The Garnet
+information excess is unresolved, so the Kingston value of +0.107 has no replication on a second stack. The
+boundary of the claim is one calibration, one job and five pairs.
+
 ## Uncertainty
 
 [I] That the field-generator, inertial-mass and gravitational-wave devices
@@ -416,7 +468,8 @@ reproducible measurement of radiation from a steady axisymmetric charge would
 lower it. The information excess of +0.107 on Kingston is measured, not
 inferred; it would fall if a non-unitary record-independent channel on B
 (for example a reset timed by the record's schedule) beat the Kabsch floor,
-which the negative channel floor margin leaves open.
+which the negative channel floor margin leaves open. The Garnet information excess (+0.073, bounds
+[-0.070, +0.216]) is unresolved, so the Kingston value rests on one stack.
 
 For the classical `c^4 / G` dimensional factor in Cataldo's Casimir-like
 wormhole coordinate-volume null-energy integral — explicitly decoupled from
