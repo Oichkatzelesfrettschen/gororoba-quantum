@@ -78,3 +78,15 @@ against the closed form at every d the run enumerates. The audit's alternativity
 sector (M_a = 2 on a subspace, docs/notes/singular_sector_dynamics.md) gives |ab| = sqrt 2 for unit a and b, and the
 dark sector gives |ab| = 0, so the supremum of | |ab| - 1 | over unit pairs is at least 1 and the supremum of |ab| is
 at least sqrt 2. Whether sqrt 2 is the supremum is open and is probed as an exploratory measurement.
+
+## Prediction for the largest product at d = 64 (2026-12-09, after the first run, before any probe at d = 64)
+
+The first run's exploratory probe (alternating top singular vectors of L_a and R_b, 64 starts of 200 steps) reached
+sup |ab| over unit pairs of 1.41421356 at d = 16 and 2.0 at d = 32. Conjecture: sup over unit a, b of |ab| equals
+sqrt(d / 8) for every d >= 8 (1 at d = 8 by Hurwitz). Mechanism under test: for unit a with m nonzero coordinates,
+|ab| <= sum |a_i| <= sqrt m, and an element whose basis units pairwise commute on a common vector meets the bound;
+the conjecture says such a set of size d / 8 exists and no element exceeds it.
+
+Prediction at d = 64: the same probe, with 256 starts, reaches 2 sqrt 2 = 2.82842712 to 1e-8 and never exceeds it.
+Falsifiers: any start that ends above 2.82842713 refutes the upper half; a best value below 2.8284 after 256 starts
+counts against the lower half (weakly, since the probe is a local ascent).
