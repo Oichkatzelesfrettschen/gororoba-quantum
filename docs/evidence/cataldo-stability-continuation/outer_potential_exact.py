@@ -175,12 +175,16 @@ def build() -> dict[str, Any]:
     sym = equation_in_r(symbolic_in_c(ts.raw_coefficients("0"), ts.raw_coefficients("1")))
     for c_s, rec in per.items():
         for k in ("P", "A", "B", "V_rho"):
-            require(sp.cancel(sym[k].subs(CS, sp.Rational(c_s)) - sp.sympify(rec[k], locals={"C": CS})) == 0,
-                    f"symbolic {k} differs from the solver substitution at C = {c_s}")
-    iso = equation_in_r(tuple(
-        sp.simplify(cws._background_substitution(ts.OMEGA, "isotropic")(cws.generic_reduction()[k]))
-        for k in ("c2", "c1", "c0", "d")
-    ))
+            require(
+                sp.cancel(sym[k].subs(CS, sp.Rational(c_s)) - sp.sympify(rec[k], locals={"C": CS})) == 0,
+                f"symbolic {k} differs from the solver substitution at C = {c_s}",
+            )
+    iso = equation_in_r(
+        tuple(
+            sp.simplify(cws._background_substitution(ts.OMEGA, "isotropic")(cws.generic_reduction()[k]))
+            for k in ("c2", "c1", "c0", "d")
+        )
+    )
     require(sp.cancel(iso["V_rho"] - sym["V_rho"].subs(CS, 0)) == 0, "isotropic closure differs from C = 0")
     coeffs = series_coefficients(sym["V_rho"])
     v_inf = coeffs[0]
@@ -196,7 +200,9 @@ def build() -> dict[str, Any]:
         fitted_check[c_s] = row
     cstar = sp.Rational(C_STAR)
     mu_star = float(sp.sqrt(v_inf.subs(CS, cstar) + sp.Rational(1, 4)))
-    gamma = gamma_red_team(sp.Rational(4, 3), float(coeffs[1].subs(CS, cstar)), float(coeffs[2].subs(CS, cstar)), mu_star)
+    gamma = gamma_red_team(
+        sp.Rational(4, 3), float(coeffs[1].subs(CS, cstar)), float(coeffs[2].subs(CS, cstar)), mu_star
+    )
     require(abs(gamma - GAMMA_RED_TEAM_C_STAR) < 5e-3, f"gamma at C* from exact coefficients {gamma}")
     num, den = remainder_polys(sym["V_rho"], v_inf)
     c_lo, c_hi = (float(sp.Rational(c)) for c in C_RANGE)
@@ -227,7 +233,9 @@ def self_test() -> None:
     num = [(0, 0, 1, 1), (1, 0, -3, 1)]  # 1 - 3 t
     den = [(0, 0, 1, 1)]
     res = sup_abs_remainder((1.0, num, den, 0.0, 1.0))  # sup |1 - 3 t| on [0, 1] is 2 at t = 1
-    require(res["converged"] and abs(res["upper_bound"] - 2.0) < 3e-3 and res["upper_bound"] >= 2.0, f"calibration {res}")
+    require(
+        res["converged"] and abs(res["upper_bound"] - 2.0) < 3e-3 and res["upper_bound"] >= 2.0, f"calibration {res}"
+    )
     bad = sup_abs_remainder((1.0, [(0, 0, 1, 1)], [(1, 0, 1, 1), (0, 0, -1, 2)], 0.0, 1.0))  # 1 / (t - 1/2): unbounded
     require(bad["upper_bound"] == float("inf") or not bad["converged"], f"unbounded control passed {bad}")
     print("self-test ok")

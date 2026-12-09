@@ -165,8 +165,16 @@ def enclose(l_out: int, num: list[Any], den: list[Any], c_lo: float, c_hi: float
                     done.append((key, r))
                     continue
                 # Split the dimension whose box inflates the bound: s alone, C alone, or both.
-                s_parts = [(a, (a + b) / 2), ((a + b) / 2, b)] if r["upper_s_box"] > (1 + TOL_S / 2) * r["upper_point"] else [(a, b)]
-                c_parts = [(c0, (c0 + c1) / 2), ((c0 + c1) / 2, c1)] if r["upper_c_box"] > (1 + TOL_S / 2) * r["upper_point"] else [(c0, c1)]
+                s_parts = (
+                    [(a, (a + b) / 2), ((a + b) / 2, b)]
+                    if r["upper_s_box"] > (1 + TOL_S / 2) * r["upper_point"]
+                    else [(a, b)]
+                )
+                c_parts = (
+                    [(c0, (c0 + c1) / 2), ((c0 + c1) / 2, c1)]
+                    if r["upper_c_box"] > (1 + TOL_S / 2) * r["upper_point"]
+                    else [(c0, c1)]
+                )
                 if len(s_parts) == len(c_parts) == 1:
                     s_parts = [(a, (a + b) / 2), ((a + b) / 2, b)]
                     c_parts = [(c0, (c0 + c1) / 2), ((c0 + c1) / 2, c1)]
@@ -260,7 +268,11 @@ def main() -> None:
     ope.require(args.out is not None, "--out FILE or --self-test")
     rec = build()
     args.out.write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n")
-    print(json.dumps([{k: b[k] for k in ("l_out", "rho_out", "V_upper", "epsilon_bound")} for b in rec["bounds"]], indent=2))
+    print(
+        json.dumps(
+            [{k: b[k] for k in ("l_out", "rho_out", "V_upper", "epsilon_bound")} for b in rec["bounds"]], indent=2
+        )
+    )
 
 
 if __name__ == "__main__":
