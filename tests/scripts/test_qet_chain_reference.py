@@ -157,6 +157,8 @@ def test_wrong_orientation_of_the_lowest_mode_is_corrected_and_its_absence_is_ca
 
 
 def test_blas_bound_holds_whatever_thread_count_the_caller_set() -> None:
+    if not chain_reference.blas_pools():
+        pytest.skip("threadpoolctl sees no BLAS library on this platform (Apple Accelerate)")
     with threadpool_limits(limits=3, user_api="blas"):
         wide = {pool["threads"] for pool in chain_reference.blas_pools()}
         with chain_reference.single_blas_thread():
@@ -177,6 +179,8 @@ def test_pool_items_run_on_one_blas_thread(monkeypatch: pytest.MonkeyPatch) -> N
         return row(chain, a, b)
 
     monkeypatch.setattr(chain_reference, "pair_row", spy)
+    if not chain_reference.blas_pools():
+        pytest.skip("threadpoolctl sees no BLAS library on this platform (Apple Accelerate)")
     with threadpool_limits(limits=3, user_api="blas"):
         chain_reference.pairs_item((6, 1.0, chain_reference.coupling(1.0), 0, (1, 2)))
         chain_reference.dense_item((4, 1.0, chain_reference.coupling(1.0), True))

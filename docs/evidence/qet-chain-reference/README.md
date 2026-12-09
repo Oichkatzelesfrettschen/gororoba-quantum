@@ -164,7 +164,7 @@ digits. The module uses no random draw. The record stores the sha256 of the scri
 
 The last bits of an SVD or an eigensolve follow the BLAS thread count: between one and 32 BLAS threads the bytes of the
 N = 192 ordered-phase covariance and of the N = 12 dense ground vector differ (measured on the workstation). The script
-holds every loaded BLAS library at one thread through threadpoolctl, in the parent and inside each pool item, so
+holds every BLAS library threadpoolctl can see at one thread (Apple Accelerate, behind the macOS numpy wheels, is outside its reach, and the environment block then lists no library), in the parent and inside each pool item, so
 `--out` and `--check` give the same bytes whatever `OPENBLAS_NUM_THREADS` the caller exports, and the `environment`
 block of the record names the numeric path it was written on: the numpy dispatch targets, each BLAS library with its
 kernel core and thread count, and the kernel caps. A `--check` takes about 240 s on one worker and 133 s at 32 workers

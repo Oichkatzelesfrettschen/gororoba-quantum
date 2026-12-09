@@ -137,11 +137,14 @@ def single_blas_thread() -> Iterator[None]:
 
     The last bits of an SVD or an eigensolve follow the BLAS thread count (docs/runbooks/library-flags.md), and the
     record's bytes are those of the single-thread reduction order. A spawned pool worker keeps a caller's variable
-    (parallel.py) and reads it when it imports numpy, so each pool item applies this bound itself.
+    (parallel.py) and reads it when it imports numpy, so each pool item applies this bound itself. A BLAS that
+    threadpoolctl cannot see (Apple Accelerate behind the macOS numpy wheels) leaves the list of pools empty: the
+    bound then covers nothing, the record's environment block shows the empty list, and the byte comparison of
+    --check decides on that platform.
     """
     with threadpool_limits(limits=1, user_api="blas"):
         pools = blas_pools()
-        require(bool(pools) and all(pool["threads"] == 1 for pool in pools), "every BLAS library runs on one thread")
+        require(all(pool["threads"] == 1 for pool in pools), "every visible BLAS library runs on one thread")
         yield
 
 
