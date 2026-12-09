@@ -28,8 +28,9 @@ give Z_j = -i c_{2j} c_{2j+1} and X_j X_{j+1} = -i c_{2j+1} c_{2j+2}, so H = (i/
 antisymmetric. A couples even to odd indices through the lower bidiagonal matrix M (diagonal 2h, subdiagonal 4k).
 The ground state is Gaussian with <c_j c_l> = delta_jl + i Gamma_jl, Gamma_(even,odd) = polar factor of M, and
 c_N = (1/2) sum of the singular values of M. A Pauli string maps to a signed Majorana monomial, whose expectation
-is a Pfaffian of the matching Gamma block (Wick). The lowest mode of the ordered phase lies below float
-resolution, so the orientation of its singular pair is fixed by the parity prod_n Z_n = +1 of the ground state.
+is a Pfaffian of the matching Gamma block (Wick). A lowest mode of the ordered phase below float
+resolution can come back from the SVD with either orientation; the parity prod_n Z_n = +1 of the ground state
+fixes it.
 Every protocol energy is evaluated generically from Pauli sums; the closed forms above serve as cross-checks.
 
 Arithmetic. float64 throughout; no random draw enters. Record values keep 10 significant digits. The dense side
@@ -300,18 +301,26 @@ def gamma_from_polar(polar: np.ndarray) -> np.ndarray:
     return gamma
 
 
-def ground_chain(n: int, h: float, k: float) -> Chain:
-    """Gaussian ground state of the open chain, with the orientation of an unresolved lowest mode fixed by parity."""
+def svd_factors(matrix: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    u, singular, vt = np.linalg.svd(matrix)
+    return u, singular, vt
+
+
+def ground_chain(n: int, h: float, k: float, orient: bool = True) -> Chain:
+    """Gaussian ground state of the open chain; a parity check corrects the orientation of an unresolved lowest mode.
+
+    The orient flag exists for the planted fault of the orientation control; the records use the default.
+    """
     require(n >= 2 and h > 0 and k >= 0, "the chain needs n >= 2, h > 0 and k >= 0")
     m = np.zeros((n, n))
     m[np.arange(n), np.arange(n)] = 2 * h
     m[np.arange(1, n), np.arange(n - 1)] = 4 * k
-    u, singular, vt = np.linalg.svd(m)
+    u, singular, vt = svd_factors(m)
     polar = u @ vt
     constant = 0.5 * float(singular.sum())
     chain = Chain(n, h, k, gamma_from_polar(polar), constant, False)
     flipped = False
-    if chain.expect(parity_string(n)) < 0:
+    if orient and chain.expect(parity_string(n)) < 0:
         flipped = True
         polar = polar - 2 * np.outer(u[:, -1], vt[-1, :])
         chain = Chain(n, h, k, gamma_from_polar(polar), constant, True)
@@ -1082,6 +1091,42 @@ def small_chain_agreement(coupling_scale: float = 1.0) -> bool:
     return True
 
 
+def check_coefficient_a(letter: int = Y_LETTER) -> bool:
+    """The sine coefficient of the branch energies, A_ab, equals h <Y_a Y_b> and E_A equals h <Z_a>."""
+    chain = ground_chain(8, H_FIELD, coupling(1.0))
+    for a, b in ((2, 3), (2, 5), (6, 0)):
+        row = pair_row(chain, a, b)
+        string = tuple(sorted(((a, letter), (b, letter))))
+        if abs(row["A_ab"] - H_FIELD * chain.expect(string)) > IDENTITY_AT_LENGTH:
+            return False
+        if abs(row["E_A"] - H_FIELD * chain.expect(((a, Z_LETTER),))) > IDENTITY_AT_LENGTH:
+            return False
+    return True
+
+
+def check_coefficient_c(other_site: bool = False) -> bool:
+    """The cosine coefficient of the branch energies, C_b, equals minus the mean of the terms that touch site b."""
+    chain = ground_chain(8, H_FIELD, coupling(1.0))
+    for a, b, elsewhere in ((3, 0, 5), (3, 7, 4), (4, 2, 6)):
+        reference = pair_row(chain, a, elsewhere if other_site else b)["C_b_closed"]
+        if abs(pair_row(chain, a, b)["C_b"] - reference) > IDENTITY_AT_LENGTH:
+            return False
+    return True
+
+
+def check_orientation(orient: bool = True) -> bool:
+    """A lowest mode below float resolution may come back with the wrong orientation; parity restores it."""
+
+    def reversed_orientation(matrix: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        u, singular, vt = np.linalg.svd(matrix)
+        u[:, -1] = -u[:, -1]
+        return u, singular, vt
+
+    with patched("svd_factors", reversed_orientation):
+        chain = ground_chain(CHAIN_LENGTH, H_FIELD, coupling(0.5), orient=orient)
+    return chain.flipped and abs(chain.expect(parity_string(CHAIN_LENGTH)) - 1) < 1e-8 and abs(chain.energy()) < 1e-9
+
+
 def check_closed_forms(shift: float = 0.0) -> bool:
     for k in TWO_QUBIT_COUPLINGS:
         e_a, e_b = two_qubit_closed(H_FIELD, k)
@@ -1163,6 +1208,9 @@ def self_test() -> int:
     control(
         "free fermions against dense diagonalization, n = 6", small_chain_agreement, lambda: small_chain_agreement(0.5)
     )
+    control("A_ab and E_A against correlators", check_coefficient_a, lambda: check_coefficient_a(X_LETTER))
+    control("C_b against the terms at site b", check_coefficient_c, lambda: check_coefficient_c(True))
+    control("orientation of an unresolved lowest mode", check_orientation, lambda: check_orientation(False))
     control("N = 2 closed forms and the constant", check_closed_forms, lambda: check_closed_forms(shift=0.01))
     control("passivity of every pair", check_passivity, lambda: check_passivity(shift=-2.0))
     control("feedback sign lowers the energy", lambda: check_feedback_sign(1.0), lambda: check_feedback_sign(-1.0))

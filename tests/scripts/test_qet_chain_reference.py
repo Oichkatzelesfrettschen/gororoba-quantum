@@ -96,15 +96,22 @@ def test_planted_faults_are_caught() -> None:
         raise AssertionError("the self-test failed")
 
 
-def test_unresolved_lowest_mode_keeps_even_parity_and_zero_energy() -> None:
-    chain = phase_chain(24, 0.5)
-    if abs(chain.energy()) > 1e-9 or abs(chain.expect(chain_reference.parity_string(24)) - 1) > 1e-9:
+def test_ordered_chain_is_an_even_parity_cat_state_with_zero_energy() -> None:
+    chain = phase_chain(64, 0.5)
+    if abs(chain.energy()) > 1e-9 or abs(chain.expect(chain_reference.parity_string(64)) - 1) > 1e-9:
         raise AssertionError("the ordered chain left its even-parity ground state")
-    if abs(chain.expect(((12, chain_reference.X_LETTER),))) > 1e-12 or chain.expect(((8, 1), (16, 1))) < 0.9:
+    if abs(chain.expect(((32, chain_reference.X_LETTER),))) > 1e-12 or chain.expect(((24, 1), (40, 1))) < 0.9:
         raise AssertionError("the cat state loses <X> = 0 or its long-range order")
     gamma = chain.gamma
-    if np.abs(gamma @ gamma + np.eye(2 * 24)).max() > 1e-10:
+    if np.abs(gamma @ gamma + np.eye(2 * 64)).max() > 1e-10:
         raise AssertionError("the covariance is not that of a pure Gaussian state")
+
+
+def test_wrong_orientation_of_the_lowest_mode_is_corrected_and_its_absence_is_caught() -> None:
+    if not chain_reference.check_orientation():
+        raise AssertionError("the parity correction left the lowest mode reversed")
+    if not chain_reference.mutant_caught(lambda: chain_reference.check_orientation(False)):
+        raise AssertionError("a reversed lowest mode passed without the correction")
 
 
 def test_exponential_and_power_fits_recover_planted_laws() -> None:
