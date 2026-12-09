@@ -73,7 +73,7 @@ holds 20 distinct profiles.
 
 | # | Prediction | Measured | Verdict |
 |---|---|---|---|
-| T1 | every converged s^2 at or above 0.5605 | minimum 0.5637634 (`const:1000`); 9/16 + 81/(64 * 1000) = 0.5637656 | pass |
+| T1 | every converged s^2 at or above 0.5605 | minimum 0.5637634 (`wave:500(1+cos(r-1))`, 0.56376339, against `const:1000` at 0.56376339 + 1.4e-9); 9/16 + 81/(64 * 1000) = 0.5637656 | pass |
 | T2 | a converged growing mode in every row | 21 of 21 | pass |
 | T3 | beta_t(1) = 1000 decay profiles within 0.01 of the constant 1000 | 0.5637644, 0.5637672, 0.5637711 against 0.5637634: within 8e-6 | pass |
 | T4 | beta_t(1) = 0 profiles within 0.05 of the constant 0 (1.274346) | rise 0.768, 0.630, 1.049; bump at r = 2, 0.616; bump at r = 5, 1.260 | refuted (4 of 5 rows differ by 0.2 to 0.64) |
@@ -83,8 +83,9 @@ Reading:
 - **The conjecture survives this sample.** No profile goes below 9/16; the lowest rows are those with a large beta_t at
   the throat, and they sit on the constant-beta_t curve 9/16 + 81/(64 beta_t(1)).
 - **Throat dominance holds for a large throat value.** With beta_t(1) = 1000, the profile beyond the throat moves s^2 by
-  at most 8e-6, across decay as 1/r, 1/r^4 and 1/r^8, a negative far field (`mixed:1000/r^4-10`), oscillating
-  profiles and a step down at r = 2. The bump at r = 1.25 has beta_t(1) = 1000 e^-1 = 367.9 and gives 0.565879,
+  at most 8e-6, across decay as 1/r, 1/r^4 and 1/r^8, oscillating profiles and a step down at r = 2. The negative far
+  field `mixed:1000/r^4-10` has beta_t(1) = 990 and lies 1.7e-5 above the constant-1000 row, against
+  81/64 (1/990 - 1/1000) = 1.3e-5 from the throat formula. The bump at r = 1.25 has beta_t(1) = 1000 e^-1 = 367.9 and gives 0.565879,
   against 9/16 + 81/(64 * 367.9) = 0.565940.
 - **It fails for a small throat value.** With beta_t(1) = 0, a response of 100 to 1000 beyond the throat lowers s^2 from
   1.274 to as little as 0.616, still above 9/16. The bump at r = 5 changes little, so the region within a few throat
