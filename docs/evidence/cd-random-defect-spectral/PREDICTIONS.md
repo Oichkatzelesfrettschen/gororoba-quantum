@@ -55,3 +55,26 @@ second moment falls like 2/d.
   error. The audit's associator means 1.45 at d = 128 and 1.42 at d = 256 exceed the predicted RMS 1.4130 and 1.4139;
   the record states whether the replay's sampling error covers the excess or a different normalization is needed.
   The audit's alternativity means (0.52 at d = 16) sit below the predicted RMS (0.540 at d = 16).
+
+## Revision before the run (2026-12-09, after the record above and before any execution)
+
+docs/notes/singular_sector_dynamics.md (item 2 of scripts/singular_sector_dynamics.py, checked through D = 32 there)
+already gives S_d = (d - 2)(d - 4)(d - 8) / 4 (336 at d = 16), so items 1 and 3 take closed forms:
+
+E |alt|^2 = (d - 2)(d - 4)(d - 8) / (d^2 (d + 2)),   E (|ab|^2 - 1)^2 = 2 (d - 2)(d - 4)(d - 8) / (d^2 (d + 2)^2).
+
+| d | E alt^2 | RMS alt | E (abs(ab)^2 - 1)^2 |
+|---|---|---|---|
+| 8 | 0.000000 | 0.0000 | 0.000000 |
+| 16 | 0.291667 | 0.5401 | 0.032407 |
+| 32 | 0.579044 | 0.7609 | 0.034061 |
+| 64 | 0.770597 | 0.8778 | 0.023351 |
+| 128 | 0.880258 | 0.9382 | 0.013542 |
+| 256 | 0.938829 | 0.9689 | 0.007278 |
+
+The interval predictions of the table above are replaced by these values; the falsifiers stand, with S_d checked
+against the closed form at every d the run enumerates. The audit's alternativity means 0.52, 0.74, 0.87, 0.94, 0.97
+(d = 16 to 256) sit at or just below these RMS values. A further consequence to test: for d >= 16 the two-term bright
+sector (M_a = 2 on a subspace, docs/notes/singular_sector_dynamics.md) gives |ab| = sqrt 2 for unit a and b, and the
+dark sector gives |ab| = 0, so the supremum of | |ab| - 1 | over unit pairs is at least 1 and the supremum of |ab| is
+at least sqrt 2. Whether sqrt 2 is the supremum is open and is probed as an exploratory measurement.
