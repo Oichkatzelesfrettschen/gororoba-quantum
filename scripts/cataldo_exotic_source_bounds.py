@@ -29,7 +29,7 @@ Measured and documented inputs:
   universality class);
 - CMS excludes semiclassical black holes with minimum masses up to 10.1 TeV in large-extra-dimension benchmarks
   (JHEP 11 (2018) 042, arXiv:1805.06013v2, abstract); the species cap below is illustrative, conditional on a species
-  cutoff at or above that energy, since the limit bounds a production threshold of visible decays;
+  cutoff at or above that energy, since the limit bounds a minimum black-hole mass in those benchmarks, not a cutoff;
 - reference values used for scale only, not page-checked here: liquid densities 145 kg/m^3 (4He) and 81 kg/m^3 (3He),
   the lambda temperature 2.1768 K, the 4He first-sound speed 238 m/s, nuclear saturation density 0.16 fm^-3 and the
   13.6 TeV LHC collision energy, and the bag constants (145 MeV)^4 and (200 MeV)^4 of the QCD vacuum. Every helium
@@ -180,8 +180,8 @@ def species() -> dict[str, Any]:
     """The count Lambda read as N light species, and an illustrative cap at a 10.1 TeV species cutoff.
 
     The cap holds only for a species cutoff at or above 10.1 TeV. CMS bounds the minimum mass of semiclassical black
-    holes decaying visibly in large-extra-dimension benchmarks, and a hidden-species black hole decays mostly into the
-    hidden species, so the search does not by itself bound N.
+    holes in large-extra-dimension benchmarks, scanned apart from the fundamental scale, so reading it as a species
+    cutoff is an assumption of this record.
     """
     ratio = math.sqrt(90.0 / (OMEGA * math.pi**3))
     cutoff_gev = CMS_BH_TEV * 1e3
@@ -247,7 +247,8 @@ def mmp() -> dict[str, Any]:
 
     These are one-flavor Einstein-Maxwell inputs. The Standard-Model embedding of Sec. 8 takes the running
     hypercharge coupling and N_f = 54 (Eq. 7.58 divides ell by N_f), so the lengths here are scale markers, not the
-    Standard-Model throat. Eq. 5.20 gives the throat length as pi ell.
+    Standard-Model throat. By Eq. 5.20, pi ell is the effective length a two-dimensional massless field sees and the
+    crossing time in the asymptotic time coordinate (times c here), not the proper length.
     """
     g = math.sqrt(4.0 * math.pi * FINE_STRUCTURE)
     ew_length = HBAR * C / (1.0e3 * GEV_J)
@@ -260,8 +261,8 @@ def mmp() -> dict[str, Any]:
             "r_e_over_electroweak_length": sig(r_e / ew_length),
             "q_one_flavor_alpha_em": sig(q),
             "ell_one_flavor_alpha_em_m": sig(ell),
-            "pi_ell_one_flavor_alpha_em_m": sig(math.pi * ell),
-            "pi_ell_over_54_flavors_m": sig(math.pi * ell / 54.0),
+            "pi_ell_crossing_c_t_one_flavor_alpha_em_m": sig(math.pi * ell),
+            "pi_ell_crossing_c_t_over_54_flavors_m": sig(math.pi * ell / 54.0),
         }
     return {"coupling_g_alpha_em": sig(g), "electroweak_length_m": sig(ew_length), "radii": rows}
 

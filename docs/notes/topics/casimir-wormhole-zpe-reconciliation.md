@@ -376,7 +376,7 @@ integration with an analytic leading-order check); the rest is arithmetic on con
   Helium serves the cryogenics of a Casimir measurement; an analog metric in a superfluid describes how
   quasiparticles propagate, the class of the Schine cone in the evidence ladder [I].
 - **Other domains** [E][I]. A Lorentz-invariant vacuum energy has T_mn = -rho g_mn, so rho + p = 0: the QCD vacuum
-  (bag constants (145 to 200 MeV)^4, 9.2e33 to 3.3e34 J/m^3) saturates the null energy condition and violates none.
+  (bag constants (145 to 200 MeV)^4, 9.2e33 to 3.3e34 J/m^3, reference values not opened here) saturates the null energy condition and violates none.
   A squeezed single mode of wavelength 1 fm in a cube of that side reaches a transient negative density near
   pi hbar c/lambda^4 = 9.9e34 J/m^3, a model scale whose period average is positive and which is 6.2e-38 of the
   femtometer throat's need. A non-minimally coupled scalar lies outside the Ford-Roman proof domain (section 4).
@@ -384,12 +384,13 @@ integration with an analytic leading-order check); the rest is arithmetic on con
   species cutoff length sqrt(Lambda) l_P at 0.98364 r0 for every r0 (1.7037 r0 at omega = 1): with N = Lambda species
   of unit weight, the throat's curvature radius and the scale where the gravitational effective theory stops have
   the same order, with no parametric separation. CMS excludes semiclassical black holes with minimum masses up to
-  10.1 TeV in large-extra-dimension benchmarks (arXiv:1805.06013, abstract, Secs. 1.1 and 5). That limit bounds a
-  production threshold of visibly decaying black holes. It does not bound the species count, since a black hole in a
-  hidden-species theory decays mostly into hidden species. Only for a species cutoff at or above 10.1 TeV does N fall
+  10.1 TeV in large-extra-dimension benchmarks (arXiv:1805.06013, abstract, Secs. 1.1 and 5), which scan that minimum
+  mass apart from the fundamental scale; reading it as a species cutoff is an assumption. Dvali and Redi expect
+  collider black holes of a many-species theory to decay mostly into the Standard-Model copy that made them
+  (arXiv:0710.4344, abstract and preprint p. 3), so a visible search applies to their scenario. Only for a species cutoff at or above 10.1 TeV does N fall
   below 1.46e30 (5.81e28 with the reduced Planck mass), with a species-sustained throat at most 1.99e-20 m; the
-  1e8 m throat needs 3.70e85 species and a 1e-15 m throat 3.70e39. A bound independent of visible decays (stellar
-  cooling into light species, for one) is open as a hypothesis below.
+  1e8 m throat needs 3.70e85 species and a 1e-15 m throat 3.70e39. A bound that rests on no collider benchmark
+  mapping (stellar cooling into light species, for one) is open as a hypothesis below.
 - **The Planck-sized throat** [E]. At r0 = 1.0166 l_P the density is 1.3 percent of the Planck density, and the
   conditional Ford-Roman ratio 1.5e-9 is satisfied (section 4). A quantum that resolves the throat carries
   hbar c/r0 = 1.2e19 GeV, 8.8e14 times the LHC collision energy; its ratio to c^4 r0/G is exactly (l_P/r0)^2 = 0.968,
@@ -409,12 +410,13 @@ integration with an analytic leading-order check); the rest is arithmetic on con
   outside that embedding; the authors name light dark photons as a possible new-physics route (p. 27), and
   Fu, Grado-White and Marolf describe a wider class of self-supporting wormholes from linear quantum fields
   (arXiv:1807.07917, abstract). The MMP wormhole is metastable (p. 27) and long: crossing it takes longer than going
-  around, which keeps causality (abstract and p. 3; time of order q^2, p. 28). The record's one-flavor lengths at
+  around, which keeps causality (abstract and p. 3; Eq. 5.20 gives the crossing time pi ell in the asymptotic time,
+  of order q^2, p. 28). The record's one-flavor lengths at
   alpha_EM are scale markers: Sec. 8 takes the running hypercharge coupling and N_f = 54, which divides ell by 54.
 - **Information through a throat** [E][P]. For the omega = 1 (Ellis) throat, a minimally coupled massless scalar
   s-wave transmits T = 4 (k r0)^2/(4 (k r0)^2 + pi^2) and an electromagnetic l = 1 wave
   T = 16 (k r0)^6/(16 (k r0)^6 + 81 pi^2), both at leading order in k r0, from matching the zero-energy solutions to
-  the outgoing and incoming waves (both forms were derived independently by the two reviewers of this record). The
+  the outgoing and incoming waves. The
   numerical ratios to these laws are 1.000019 and 1.000009 at k r0 = 0.001. The exponents 4l + 2 for l = 0 and 1 are
   measured; a general-l law is a hypothesis below. These are test-field estimates for the Ellis geometry: at the
   omega = 1 Garattini radius 0.587 l_P a 1 GeV quantum crosses with probability 9.4e-40 (scalar) or 2.5e-118
@@ -424,12 +426,12 @@ integration with an analytic leading-order check); the rest is arithmetic on con
   arXiv:1704.05333, Sec. 2.5, Eqs. 2.21 and 2.25), and the construction cannot violate causality
   (arXiv:1608.05687, abstract). Neither result gives a channel that outruns the route outside.
 - **Open hypotheses** [I]. (a) The scalar s-wave coefficient of the omega = 3 throat is 4/J^2 with
-  J = 2 + 4 pi/(3 sqrt 3) = 4.4184, so T/(k r0)^2 -> 0.205; both reviewers derived it independently. Falsifier: a
+  J = 2 + 4 pi/(3 sqrt 3) = 4.4184, so T/(k r0)^2 -> 0.205. Falsifier: a
   converged two-ended computation in the optical coordinate at k r0 = 1e-3 outside 0.205 +- 1e-3. (b) For
   V = l(l+1)/(1 + x^2), T_l = [1 + (C_l/(k r0)^(2l+1))^2]^-1 with C_1 = 9 pi/4. Falsifier: T_2/(k r0)^10 different from
   C_2^-2 beyond O(k^2). (c) The relative correction to the scalar law is logarithmic, of order (k r0)^2 log(1/(k r0)).
   Falsifier: a vanishing log coefficient in the low-k expansion. (d) Supernova cooling bounds light Casimir species
-  without the visible-decay assumption of the collider search. Falsifier: an emissivity into 3.70e39 massless species
+  without the benchmark mapping of the collider search. Falsifier: an emissivity into 3.70e39 massless species
   at 30 MeV below the cooling bound.
 
 ## Radial stability under a declared fluid response [E][I]

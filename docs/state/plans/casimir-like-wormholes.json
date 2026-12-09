@@ -1017,6 +1017,12 @@
       "state": "doing",
       "action": "Test helium-3 and helium-4 as the exotic source, the species reading of Lambda against a collider cap, Planck and femtometer throats, and wave transmission through the omega = 1 throat, from a prediction record committed before the script.",
       "acceptance": "Self-test passes with its mutants; the record replays byte for byte in the runner image; each prediction of docs/evidence/cataldo-exotic-sources/prediction.md reads held or carries its deviation in the README."
+    },
+    {
+      "id": "exotic-source-hypotheses",
+      "state": "todo",
+      "action": "Test the four open hypotheses of the note section on exotic sources: (a) omega = 3 scalar coefficient 0.205; (b) the general-l transmission law with C_1 = 9 pi/4; (c) a logarithmic correction to the scalar law; (d) a supernova-cooling bound on light Casimir species.",
+      "acceptance": "Each hypothesis carries a prediction record before its computation, and its outcome (held, refuted or deviation) enters the note and the record."
     }
   ]
 }

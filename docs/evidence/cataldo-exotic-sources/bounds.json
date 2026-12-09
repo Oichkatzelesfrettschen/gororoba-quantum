@@ -55,16 +55,16 @@
   "radii": {
    "electroweak_length": {
     "ell_one_flavor_alpha_em_m": 0.225616,
-    "pi_ell_one_flavor_alpha_em_m": 0.708794,
-    "pi_ell_over_54_flavors_m": 0.0131258,
+    "pi_ell_crossing_c_t_one_flavor_alpha_em_m": 0.708794,
+    "pi_ell_crossing_c_t_over_54_flavors_m": 0.0131258,
     "q_one_flavor_alpha_em": 2085880000000000.0,
     "r_e_m": 1.97327e-19,
     "r_e_over_electroweak_length": 1.0
    },
    "femto": {
     "ell_one_flavor_alpha_em_m": 5794250.0,
-    "pi_ell_one_flavor_alpha_em_m": 18203200.0,
-    "pi_ell_over_54_flavors_m": 337096.0,
+    "pi_ell_crossing_c_t_one_flavor_alpha_em_m": 18203200.0,
+    "pi_ell_crossing_c_t_over_54_flavors_m": 337096.0,
     "q_one_flavor_alpha_em": 1.05707e+19,
     "r_e_m": 1e-15,
     "r_e_over_electroweak_length": 5067.73
