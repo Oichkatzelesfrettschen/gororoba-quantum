@@ -264,10 +264,10 @@ lives; read it before writing one.
 
 ## Reviews and merges
 
-- Before the hosted review, run the standing local pair without a question,
-  offer further readers through the question tool when a change needs a
-  deeper reading, and close with the Advisor, as the workspace guide states
-  (`workspace/AGENTS.md` in gororoba-infrastructure, "Reviews and merges").
+- Before the hosted review, run the local review the change's tier takes
+  (T0 to T3, read by `workspace/review_tier.py`), as the workspace guide
+  states (`workspace/AGENTS.md` in gororoba-infrastructure, "Reviews and
+  merges").
 - Hosted review runs in a fixed order, each stage at most once per PR: Codex,
   then the owner. No Copilot review is requested, assigned or watched on any
   PR (owner, 2026-11-17). When
