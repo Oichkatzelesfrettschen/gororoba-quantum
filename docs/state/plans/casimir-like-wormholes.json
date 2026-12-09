@@ -811,7 +811,7 @@
     },
     {
       "id": "odd-gauge-and-tangential-response",
-      "state": "todo",
+      "state": "done",
       "depends_on": [
         "model-independent-stability"
       ],
@@ -834,6 +834,34 @@
             {
               "ref": "docs/evidence/cataldo-stability-continuation/throat-structure.json",
               "sha256": "ad20dd99cf422bf3ce2f16e56dd0d3ef6512b05e217de86ced3d9a8a275761f9"
+            }
+          ],
+          "scope_sha256": "55fc6d1e2133081f50b8140d8cff5398a8db6051a65dd7e9cb1faa94db8981a6"
+        },
+        {
+          "result": "Item 3 closed by the predictions-first record odd-gauge-check.md (predictions in f3dcfb5ca; G1 to G6 pass, replay byte-identical): in a general gauge the off-diagonal metric perturbation drops out of E^t_y and the throat pole of mm is I0/2 with I0 = X'(0) + 2 delta u^y(0)/(s u^t(0)), so every regular mode has I0 = 0 and the comoving odd sector misses no regular mode of the Lagrangian stiffness law; an Eulerian law is the known-bad control. Item 7 closed earlier by the predictions-first tangential sweep (T1 to T3 pass, T4 refuted, finding 5 survives on 21 profiles). Both items of the step meet its acceptance.",
+          "observed_at": "2026-12-09T17:24:42+00:00",
+          "revision": "c83dc7ec7d50ba447e461b79978861b19a8686d4",
+          "evidence": [
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/odd-gauge-check.json",
+              "sha256": "17c0d8d559753309ed29b33569f85853ce3bc83c3ea10b394692c6147edf966e"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/odd-gauge-check.md",
+              "sha256": "9334a136b1fd7f74aa3e13ddc8127a06599ae6ba34a5c5ba935e688da38bf9d9"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/odd_gauge_check.py",
+              "sha256": "8cd7ffb1d70bf217e9025d0a55c85280bc3206d7ddbcc16eb1ad822c8369b445"
+            },
+            {
+              "ref": "docs/evidence/cataldo-tangential-response/README.md",
+              "sha256": "f6d5c27dbe91eb6badf6fbaae0639180213219c57531a4681af635eae4d74769"
+            },
+            {
+              "ref": "docs/evidence/cataldo-tangential-response/tangential-sweep.json",
+              "sha256": "96b1fa9a110b456f86a2ae55c39b2a0345bf2955a9ad54eb5e6802eae61c204c"
             }
           ],
           "scope_sha256": "55fc6d1e2133081f50b8140d8cff5398a8db6051a65dd7e9cb1faa94db8981a6"
