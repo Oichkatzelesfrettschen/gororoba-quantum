@@ -327,6 +327,17 @@ def self_test() -> None:
     print("self-test ok")
 
 
+def jsonable(x: Any) -> Any:
+    """x with each infinite float replaced by the string "inf", so the record is strict JSON."""
+    if isinstance(x, float) and math.isinf(x):
+        return "inf"
+    if isinstance(x, dict):
+        return {k: jsonable(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [jsonable(v) for v in x]
+    return x
+
+
 def build(out: Path | None = None, l_outs: tuple[int, ...] = L_OUTS, tol: float = TOL_BOX) -> dict[str, Any]:
     eq = load_equation()
     olver = json.loads((HERE / "outer-tail-olver.json").read_text())
@@ -345,7 +356,7 @@ def build(out: Path | None = None, l_outs: tuple[int, ...] = L_OUTS, tol: float 
     for l_out in l_outs:
         rec["bounds"].append(enclose(l_out, eq, by_l[l_out], c_lo, c_hi, tol))
         if out is not None:
-            out.write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n")
+            out.write_text(json.dumps(jsonable(rec), indent=2, sort_keys=True, allow_nan=False) + "\n")
     return rec
 
 

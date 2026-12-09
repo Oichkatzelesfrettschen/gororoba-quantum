@@ -99,3 +99,79 @@ Reading rule: R1 and R2 decide how large the frozen-coefficient term is as a sha
 decide the enclosure of the full mismatch. The enclosure stands whatever the predictions; a missed prediction means the
 sample misjudged where a bound is largest. A margin statement for the Rouche comparison follows only where R_upper is
 well below 2, the local root separation in units of q f^(1/2).
+
+## Results
+
+Runs on the compute workstation (python-flint, 128-bit balls, two worker processes), records
+[robin-start-term.json](robin-start-term.json) (l_out 2000 and 10000, box tolerance 0.05) and
+[robin-start-term-400.json](robin-start-term-400.json) (l_out 400, box tolerance 0.3). Every bound is uniform over the
+boundary of the count rectangle (upper half; the lower half is the conjugate) and over C in [16/5, 10]. Each value is
+a rigorous upper bound, with the Olver V of [outer-tail-olver.json](outer-tail-olver.json) as input. An infinite value is
+written as the string "inf".
+
+| l_out | rho_l | edge | T / f^(1/2) upper | eps | eps / (1 - eps) | R upper |
+|---|---|---|---|---|---|---|
+| 10000 | 9995.897 | left | 0.03931 | 0.05086 | 0.05358 | 0.09289 |
+| 10000 | 9995.897 | top | 5.07e-9 | 1.504e-5 | 1.504e-5 | 1.504e-5 |
+| 10000 | 9995.897 | right | 9.59e-9 | 2.259e-5 | 2.259e-5 | 2.260e-5 |
+| 2000 | 1996.434 | left | 0.2457 | 0.8470 | 5.537 | 5.783 |
+| 2000 | 1996.434 | top | 1.27e-7 | 7.615e-5 | 7.616e-5 | 7.628e-5 |
+| 2000 | 1996.434 | right | 2.40e-7 | 1.144e-4 | 1.144e-4 | 1.146e-4 |
+| 400 | 396.973 | left | 4.489 | 3.495e+4 | inf | inf |
+| 400 | 396.973 | top | 3.57e-6 | 4.053e-4 | 4.055e-4 | 4.090e-4 |
+| 400 | 396.973 | right | 7.13e-6 | 6.088e-4 | 6.092e-4 | 6.163e-4 |
+
+- Every refinement finished inside the round limit (R6 holds).
+- The left-edge maximum of T / f^(1/2) lies at C near the box edge nearest the sample (C in [9.97, 10] at 2000, C in
+  [3.2, 3.25] at 10000, C in [9.79, 9.89] at 400) and at Im s = 2.34e-3 (2000), 1.07e-4 to 1.16e-4 (10000), 1.12e-2
+  (400), the turning region where |kappa| rho_l is of order one.
+- The largest absolute value of T / q is 2.6e-4 (2000, left), 1.9e-5 (10000, left) and 9.5e-3 (400, left).
+  The mismatch in l is therefore at most q (|T| + |f^(1/2)| eps / (1 - eps)) with those |T|.
+
+### Predictions against results
+
+| # | Result |
+|---|---|
+| R1 | Pass at 10000 (0.0393 in [0.0375, 0.046]) and 2000 (0.2457 in [0.234, 0.27]). Fail at 400: 4.489 lies above 4.2. The point maximum 3.490 matches the sample 3.494, so the excess is the 0.3 box tolerance of that run (a loosened enclosure), set after a run at tolerance 0.05 exceeded its time limit. The Im s of the maxima lie within a factor 3 of the sample. |
+| R2 | Pass: 5.1e-9 and 9.6e-9 (10000), 1.3e-7 and 2.4e-7 (2000), 3.6e-6 and 7.1e-6 (400). |
+| R3 | Pass: 0.05358 (10000), 5.537 (2000), infinite at 400. |
+| R4 | Pass: 0.0929 (10000), 5.783 (2000), infinite (400). |
+| R5 | Pass: 2.26e-5, 1.15e-4 and 6.16e-4 at most on the top and right edges. |
+| R6 | Pass. |
+
+### What the result means for the item-1 Rouche margin
+
+- **The Robin start is not the limiting term where the Olver bound is small.** At l_out = 10000 the mismatch is at most
+  9.3 percent of the local decay rate q |f^(1/2)| on every edge, 4.6 percent of the local root separation. The
+  frozen-coefficient part T contributes 0.039 of that and the Olver remainder 0.054.
+- **At l_out = 2000 the left edge has no margin from this enclosure.** R is at most 5.78, of which the Olver
+  remainder is 5.54. The frozen-coefficient part alone (0.246) would stay under the separation 2. In the double-precision
+  control of the exploratory sample the true |eta| was at most 0.13 at the sampled points of 2000, so the enclosure
+  overstates the mismatch there by the looseness of eps / (1 - eps).
+- **At l_out = 400 the left edge has no enclosure** (eps > 1). The top and right edges have R at most 6.2e-4 at every
+  l_out.
+- **Interpretation (hypothesis, not tested here).** R / 2 is the share of the growing-outward solution that the start
+  admixes at l_out, to leading order in the local root separation. The Rouche comparison needs the further factor by which
+  inward propagation from l_out to the match point damps that component. The factor is not enclosed here. On the left edge
+  it is of order exp(-2 |kappa| (l_out - l_match)), which is of order one at kappa near 4e-4 and l_out = 2000, so the
+  enclosure of the start alone does not settle item 1 on the left edge at that l_out.
+- **Cheapest next checks.** (1) Replace the Olver factor eps / (1 - eps) by a bound on h' / (1 + h) from the Volterra
+  equation itself, which the sample suggests is about 40 times smaller at l_out = 2000. (2) Start the solver from
+  Lambda = q (-P/2 - f^(1/2) - f_rho / (4 f)), which removes T at the cost of one line in _starts; the remaining
+  mismatch is the Olver term. (3) Carry the inward damping factor in the same ball arithmetic.
+
+### Disclosures
+
+- **Order of work.** Derivation, script and controls came first, then the predictions commit, then the runs. The
+  double-precision sample behind the predictions is exploratory (400, 200 and 100 points per edge at three values of C, 24 Riccati points).
+- **Run 1** (l_out 2000, 10000, 400 at tolerance 0.05) finished the first two bounds in about 9 minutes and wrote their
+  record; the 400 bound exceeded the time limit of 560 s on the saturated host and was stopped without output.
+  - The record of run 1 carries no tol_box field; its tolerance is the default 0.05.
+- **Run 2** (l_out 400, tolerance 0.3) took 2 minutes 22 seconds. The command-line options --l-outs and --tol-box were
+  added after the predictions commit and change no arithmetic.
+- **Serialization.** The two JSON files came from a script version that wrote an infinite value as the token Infinity.
+  The retained script now writes the string "inf", and the two files carry that string in place of the token, with no
+  other change.
+- **Item-2 inputs.** The two input records are those of the branch base (outer-potential-exact.json and
+  outer-tail-olver.json at 95d893644); a longer run of the parent was writing a newer copy elsewhere, which this record
+  does not use.
