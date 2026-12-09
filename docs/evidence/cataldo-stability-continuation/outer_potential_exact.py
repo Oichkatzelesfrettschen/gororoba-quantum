@@ -107,6 +107,20 @@ def ball(lo: float, hi: float) -> Any:
     return flint.arb(lo).union(flint.arb(hi))
 
 
+def outward(q: str) -> tuple[float, float]:
+    """The nearest floats at or below and at or above the exact rational q, so a float box built on them contains q."""
+    exact = sp.Rational(q)
+    v = float(exact)
+    lo = v if sp.Rational(v) <= exact else math.nextafter(v, -math.inf)
+    hi = v if sp.Rational(v) >= exact else math.nextafter(v, math.inf)
+    return lo, hi
+
+
+def c_bounds() -> tuple[float, float]:
+    """Float endpoints of a box that contains C_RANGE."""
+    return outward(C_RANGE[0])[0], outward(C_RANGE[1])[1]
+
+
 def up(x: Any) -> float:
     """A float at or above every point of the ball x: its upper endpoint, raised by a relative 1e-12 against the
     rounding of the conversion to float."""
@@ -120,7 +134,7 @@ def sup_abs_remainder(item: tuple[Any, ...]) -> dict[str, Any]:
     """Branch and bound for sup |num / den| over t in [0, 1 / rho0], C in C_RANGE: a rigorous upper bound and the
     largest midpoint value as its lower estimate."""
     rho0, num, den, c_lo, c_hi = item
-    t_hi = 1.0 / rho0
+    t_hi = up(flint.arb(1) / rho0)  # at or above 1 / rho0, so [0, t_hi] covers rho >= rho0
 
     def upper(box: tuple[float, float, float, float]) -> float:
         t, c = ball(box[0], box[1]), ball(box[2], box[3])
@@ -205,7 +219,7 @@ def build() -> dict[str, Any]:
     )
     require(abs(gamma - GAMMA_RED_TEAM_C_STAR) < 5e-3, f"gamma at C* from exact coefficients {gamma}")
     num, den = remainder_polys(sym["V_rho"], v_inf)
-    c_lo, c_hi = (float(sp.Rational(c)) for c in C_RANGE)
+    c_lo, c_hi = c_bounds()
     majorant = cws.ordered_map(sup_abs_remainder, [(r0, num, den, c_lo, c_hi) for r0 in MAJORANT_RHO0], min_items=1)
     den_rho = sp.factor(sp.fraction(sym["V_rho"])[1])
     return {

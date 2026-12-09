@@ -37,6 +37,7 @@ cws = ope.cws
 flint.ctx.prec = 128
 A_COULOMB = flint.arb(4) / 3
 DELTA = 7e-4  # even_root_count.DELTA
+DELTA_LO, DELTA_HI = ope.outward("7/10000")  # the left edge Re s = 7/10000 lies inside [DELTA_LO, DELTA_HI]
 S_RE, S_IM = 2.0, 3.0  # even_root_count.S_RE, S_IM
 L_OUTS: tuple[int, ...] = (2000, 10000, 400)  # the two useful bounds first; 400 is the costliest
 C_BOXES = 8
@@ -143,8 +144,8 @@ def edges() -> dict[str, list[tuple[complex, complex]]]:
     """Initial segments of the upper half of the count rectangle boundary; the lower half is its conjugate, where |F'|
     takes the same values."""
     ims = [0.0] + [1e-5 * (S_IM / 1e-5) ** (k / 72) for k in range(73)]
-    left = [(complex(DELTA, a), complex(DELTA, b)) for a, b in zip(ims[:-1], ims[1:], strict=True)]
-    res = [DELTA + (S_RE - DELTA) * k / 8 for k in range(9)]
+    left = [(complex(DELTA_LO, a), complex(DELTA_HI, b)) for a, b in zip(ims[:-1], ims[1:], strict=True)]
+    res = [DELTA_LO + (S_RE - DELTA_LO) * k / 8 for k in range(9)]
     top = [(complex(a, S_IM), complex(b, S_IM)) for a, b in zip(res[:-1], res[1:], strict=True)]
     imr = [S_IM * k / 8 for k in range(9)]
     right = [(complex(S_RE, a), complex(S_RE, b)) for a, b in zip(imr[:-1], imr[1:], strict=True)]
@@ -205,7 +206,7 @@ def enclose(l_out: int, num: list[Any], den: list[Any], c_lo: float, c_hi: float
         print(f"l_out {l_out} {name}: V <= {worst['upper_box']:.6g} ({len(done)} boxes)", file=sys.stderr, flush=True)
     v = max(e["V_upper"] for e in out["edges"].values())
     out["V_upper"] = v
-    out["epsilon_bound"] = math.expm1(v)
+    out["epsilon_bound"] = ope.up(flint.arb(v).exp() - 1)
     return out
 
 
@@ -253,7 +254,7 @@ def build(out: Path | None = None) -> dict[str, Any]:
     """Every bound in L_OUTS order; with out, the record is rewritten after each bound so a finished bound survives."""
     rec_in = json.loads((HERE / "outer-potential-exact.json").read_text())
     num, den = rec_in["remainder_t"]["num"], rec_in["remainder_t"]["den"]
-    c_lo, c_hi = (float(ope.sp.Rational(x)) for x in ope.C_RANGE)
+    c_lo, c_hi = ope.c_bounds()
     rec: dict[str, Any] = {
         "delta": DELTA,
         "rectangle": [DELTA, S_RE, -S_IM, S_IM],
