@@ -53,9 +53,9 @@ Therefore S(C) has at most one element:
 
 - at most one non-real pair of even s^2 exists at each such C;
 - a non-real pair and a real growing mode with N_fin <= 0 never coexist at one C. H4 measures N_fin = -4.083 for the
-  threshold mode at C* ([threshold-hypotheses.md](threshold-hypotheses.md)); the norm of the real growing mode at
-  C = 13/4 and 16/5 is not retained, so the exclusion of a pair there rests on its sign, which continuity from C*
-  suggests and no record checks;
+  threshold mode at C*, and `continuation.json` retains -4.1064 for the real growing mode at C = 16/5 (both double
+  precision; [threshold-hypotheses.md](threshold-hypotheses.md)), so no non-real even pair exists at those C. The norm
+  at C = 13/4 is not retained, and the exclusion there rests on its sign;
 - real growing modes with N_fin > 0 are outside the bound; [even-root-count.md](even-root-count.md) counts none in its
   rectangle at its 14 sampled C.
 
@@ -70,10 +70,16 @@ Attempt: an implicit-function radius for the matching function F(kappa, C) at (0
 proportional to s, large enough to reach C = 105/32 (105/32 - C* = 0.0042).
 
 Obstruction:
-- F carries a term linear in kappa and the kappa^2 ln kappa term with gamma = +0.514 at C* ([kappa2-log-extraction.md](kappa2-log-extraction.md)). F is therefore not C^1 in s^2 at s^2 = 0, and in
-  kappa it is C^1 with a second derivative that diverges like ln kappa. A Newton-Kantorovich radius needs a Lipschitz
-  bound on the kappa derivative, which does not exist; a modulus-of-continuity radius needs a uniform outer-tail
-  remainder bound on the disc that reaches 105/32, which is the open part of item 2.
+- The matching bracket is Q - P c_mu kappa^(2 mu) g(kappa) with Q and P analytic in (s^2, C)
+  ([threshold-expansion.md](threshold-expansion.md), "Matching"). The kappa^2 ln kappa term of ln(B/A), gamma = +0.514
+  at C* ([kappa2-log-extraction.md](kappa2-log-extraction.md)), enters it only at order kappa^(2 mu + 2) ln kappa. The
+  half-sheet continuation F+ is C^2 on a neighborhood of (0, C*), since mu = 2.451 > 2, and under H1 and H2 the
+  implicit function theorem gives one local root curve (threshold-expansion.md, "Continuation"). A Newton-Kantorovich
+  radius is therefore available in principle.
+- Its size needs enclosed values of Q, P and their first and second derivatives on a neighborhood that reaches
+  C - C* = 0.0042 and abs(s^2) = 1.1e-3, and a bound on the remainder of g beyond first order. The inner problem runs in
+  double precision only, and the outer remainder is the open part of item 2
+  ([outer-tail-remainder-bound.md](outer-tail-remainder-bound.md)), so the radius cannot be bounded yet.
 - Reduction by the consequence above, where facts 1 to 3 hold at each C used: the non-real pair is then unique if it
   exists. W(s, C) is analytic in s and continuous in C, so by Hurwitz's theorem on a compact region the tracked pair at
   105/32 continues toward C* unless it (a) reaches the real s^2 axis as a double real root, (b) leaves Re(s) > 0
@@ -84,5 +90,6 @@ Obstruction:
   root bound, and the limit s -> 0 at C*; facts 1 to 3 hold at every C. The double-precision tracker resolves Im(s^2) only above about 1e-10 (the C = 82/25 endpoint
   check), so the reduction stays open.
 
-Next discriminating step: an interval-arithmetic or extended-precision evaluation of Im(s^2) on a cover of
-(C*, 105/32), or item 2's remainder bound with the kappa ln kappa modulus.
+Next discriminating step: a validated (interval or Arb) inner integration for Q, P and their derivatives at C*, with
+item 2's remainder bound, for a Newton-Kantorovich radius; or an enclosed Im(s^2) on a cover of (C*, 105/32) with a
+uniform root bound.

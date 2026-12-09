@@ -16,9 +16,9 @@ Obstructions:
 - The tracked rows carry complex s^2, so kappa is complex. The extraction method of the kappa^2-log record rests on
   k = i q with q real, where the outgoing solution and its conjugate solve one equation and Im(B/A) = -q / (2 mu |A|^2);
   at complex kappa that identity fails, and epsilon at the tracked rows needs the two-point amplitude itself.
-- gamma != 0 makes epsilon non-analytic at kappa = 0, so the threshold neighborhood
-  ([finite-part-form-index.md](finite-part-form-index.md), item 5) needs a modulus kappa |ln kappa|, not a Lipschitz
-  constant, from this bound.
+- The threshold neighborhood ([finite-part-form-index.md](finite-part-form-index.md), item 5) needs this bound for its
+  size; the kappa^2 ln kappa term enters the matching bracket at order kappa^(2 mu + 2) ln kappa and leaves the bracket
+  C^2 there.
 
 Next discriminating step: derive V_r symbolically in the areal variable with a truncated series and an explicit
 remainder (or evaluate it in Arb on a cover of rho >= rho0), then run the first-order quadrature at complex kappa on

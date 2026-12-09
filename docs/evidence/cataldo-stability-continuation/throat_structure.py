@@ -83,17 +83,27 @@ def comoving_constraint() -> dict[str, Any]:
     }
 
 
+def dependence_item(item: tuple[str, list[sp.Expr]]) -> dict[str, bool]:
+    """Whether one coefficient is the same at every closure, and whether it is affine in C through all of them."""
+    name, values = item
+    cs = [sp.Rational(c_s) for c_s in CLOSURES]
+    e0, e1 = values[0], values[1]
+    slope = (e1 - e0) / (cs[1] - cs[0])
+    return {
+        f"{name}_affine_in_C": all(
+            sp.simplify(v - e0 - slope * (c - cs[0])) == 0 for v, c in zip(values, cs, strict=True)
+        ),
+        f"{name}_free_of_C": all(sp.simplify(v - e0) == 0 for v in values),
+    }
+
+
 def closure_dependence(raw: list[tuple[sp.Expr, ...]]) -> dict[str, bool]:
     """Whether c2 and d are the same at every closure, and c1 and c0 affine in C through all of them."""
-    cs = [sp.Rational(c_s) for c_s in CLOSURES]
-    out = {}
-    for j, name in enumerate(("c2", "c1", "c0", "d")):
-        e0, e1 = raw[0][j], raw[1][j]
-        slope = (e1 - e0) / (cs[1] - cs[0])
-        out[f"{name}_affine_in_C"] = all(
-            sp.simplify(r[j] - e0 - slope * (c - cs[0])) == 0 for r, c in zip(raw, cs, strict=True)
-        )
-        out[f"{name}_free_of_C"] = all(sp.simplify(r[j] - e0) == 0 for r in raw)
+    names = ("c2", "c1", "c0", "d")
+    items = [(name, [r[j] for r in raw]) for j, name in enumerate(names)]
+    out: dict[str, bool] = {}
+    for part in cws.ordered_map(dependence_item, items, min_items=1):
+        out.update(part)
     return out
 
 
