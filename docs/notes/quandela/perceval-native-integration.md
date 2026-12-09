@@ -129,7 +129,7 @@ and `read_run` draw nothing (measured: Python and numpy generator states unchang
   that branch lands.
 - A seeded Perceval `CircuitOptimizer` fit of the 4-mode block against `BlockFit` needs a QRNG draw
   and a ledger row; the tools here run only the first-guess form.
-- The `program-quandela-belenos` skill does not yet name these tools; it lives outside this repository, and
+- The `quandela-belenos` procedure of the `program-quantum-hardware` skill does not yet name these tools; it lives outside this repository, and
   its rule against `perceval.serialization.deserialize` on service data now holds in these tools too.
 - Perceval `NoiseModel(phase_error=...)` needs an arm of `qd_live_noise_sim.py`; its exqalibur generator
   takes a value of a retained QRNG draw through `perceval.random_seed`.

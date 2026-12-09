@@ -9,8 +9,8 @@ the run, record or gate that carries its evidence; a statement marked
 "inferred" has no retained probe behind it. The note extends [platform-facts.md](platform-facts.md)
 (per-backend constraints by source), [tuna-17-run-design.md](tuna-17-run-design.md) (batch cost and packing) and
 [usage.md](usage.md) (queue and pause rules), and repeats a fact only where it has no other home. The procedure that
-uses it is the `program-quantum-inspire-tuna17` skill of gororoba-infrastructure
-(`agent-config/skills/program-quantum-inspire-tuna17/`).
+uses it is `quantum-inspire-tuna17` of the `program-quantum-hardware` skill of gororoba-infrastructure
+(`agent-config/skills/program-quantum-hardware/quantum-inspire-tuna17/`).
 
 Evidence classes. **read** is a value of the free reads of 2026-11-28T05:24Z through the `quantum-inspire` MCP tools
 (`qi_hardware_status`, `qi_backend`, `qi_backends`, `qi_jobs`, `qi_performance_dashboard`, `qi_performance_query`);
