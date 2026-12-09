@@ -622,65 +622,96 @@ def dense_pair(dense: Dense, psi: np.ndarray, a: int, b: int, angles: tuple[floa
     }
 
 
-def dense_item(task: tuple[int, float, float, bool]) -> dict[str, Any]:
-    """One pool item: free-fermion against dense diagonalization for every ordered pair of one (n, k).
-
-    Every pair reads the one eigensolve and ground state of its job, which a per-pair item would repeat. The outer
-    ordered_map spreads the six (n, k) jobs, which bound the dense stage at six workers; a map nested in a pool worker
-    runs on the worker's single slot (parallel.py), so the loop over pairs stays inside the job.
-    """
-    with single_blas_thread():
-        return dense_summary(task)
+DenseTask = tuple[int, float, float, bool]
+DenseJob = tuple[DenseTask, float, np.ndarray, int, int]
+DENSE_DIFFERENCES = ("E_A", "total", "E_B", "C_b", "A_ab", "angle", "probability", "ff_closed_E_B", "ff_identity_A")
 
 
-def dense_summary(task: tuple[int, float, float, bool]) -> dict[str, Any]:
+def dense_ground_item(task: DenseTask) -> tuple[float, np.ndarray, dict[str, float]]:
+    """One pool item: the lowest eigenpair of one (n, k)."""
     n, h, k, full = task
-    ground, psi, info = dense_ground(n, h, k, full)
-    dense = Dense(n, h, k, -ground)
-    chain = ground_chain(n, h, k)
-    worst: dict[str, float] = {
-        key: 0.0
-        for key in ("E_A", "total", "E_B", "C_b", "A_ab", "angle", "probability", "ff_closed_E_B", "ff_identity_A")
+    with single_blas_thread():
+        return dense_ground(n, h, k, full)
+
+
+def dense_pair_jobs(task: DenseTask, ground: float, psi: np.ndarray) -> list[DenseJob]:
+    return [(task, ground, psi, a, b) for a in range(task[0]) for b in range(task[0]) if a != b]
+
+
+def dense_pair_item(job: DenseJob) -> dict[str, float]:
+    """One pool item: one ordered pair, its free-fermion row against the dense protocol on the solved ground state.
+
+    The entries are the pair's terms of the maxima and minima that dense_reduce takes, so a term that does not apply
+    is the neutral element of its reduction: 0 for the angle difference of a pair whose coefficient A vanishes, and
+    infinity for the wrong-sign rise of a pair that extracts nothing.
+    """
+    (n, h, k, _), ground, psi, a, b = job
+    with single_blas_thread():
+        row = pair_row(ground_chain(n, h, k), a, b)
+        ed = dense_pair(Dense(n, h, k, -ground), psi, a, b, (row["phi_plus"], row["phi_minus"]))
+    angle = max(abs(row["phi_plus"] - ed["phi_plus"]), abs(row["phi_minus"] - ed["phi_minus"]))
+    return {
+        "E_A": abs(row["E_A"] - ed["E_A"]),
+        "total": abs(row["total_after"] - ed["total_at_ff_angles"]),
+        "E_B": abs(row["E_B"] - ed["E_B_optimized"]),
+        "C_b": abs(row["C_b"] - ed["C_b"]),
+        "A_ab": abs(row["A_ab"] - ed["A_ab"]),
+        "angle": angle if abs(row["A_ab"]) > 1e-6 else 0.0,
+        "probability": abs(ed["probability_plus"] - 0.5),
+        "ff_closed_E_B": abs(row["E_B"] - row["E_B_closed"]),
+        "ff_identity_A": abs(row["A_ab"] - row["A_ab_closed"]),
+        "margin": ed["E_A"] - ed["E_B_optimized"],
+        "rise": ed["wrong_sign_rise"] - ed["E_B_optimized"] if ed["E_B_optimized"] > 1e-8 else math.inf,
+        "common": ed["no_communication_max"],
     }
+
+
+def dense_reduce(
+    task: DenseTask, ground: float, info: dict[str, float], parts: Sequence[dict[str, float]]
+) -> dict[str, Any]:
+    """The summary of one (n, k) from the terms of its ordered pairs."""
+    n, h, k, full = task
+    chain = ground_chain(n, h, k)
+    worst = {key: max((part[key] for part in parts), default=0.0) for key in DENSE_DIFFERENCES}
     worst["constant"] = abs(chain.constant + ground)
-    margin = math.inf
-    rise = math.inf
-    common = -math.inf
-    pairs = 0
-    for a in range(n):
-        for b in range(n):
-            if a == b:
-                continue
-            row = pair_row(chain, a, b)
-            ed = dense_pair(dense, psi, a, b, (row["phi_plus"], row["phi_minus"]))
-            worst["E_A"] = max(worst["E_A"], abs(row["E_A"] - ed["E_A"]))
-            worst["total"] = max(worst["total"], abs(row["total_after"] - ed["total_at_ff_angles"]))
-            worst["E_B"] = max(worst["E_B"], abs(row["E_B"] - ed["E_B_optimized"]))
-            worst["C_b"] = max(worst["C_b"], abs(row["C_b"] - ed["C_b"]))
-            worst["A_ab"] = max(worst["A_ab"], abs(row["A_ab"] - ed["A_ab"]))
-            worst["probability"] = max(worst["probability"], abs(ed["probability_plus"] - 0.5))
-            worst["ff_closed_E_B"] = max(worst["ff_closed_E_B"], abs(row["E_B"] - row["E_B_closed"]))
-            worst["ff_identity_A"] = max(worst["ff_identity_A"], abs(row["A_ab"] - row["A_ab_closed"]))
-            if abs(row["A_ab"]) > 1e-6:
-                worst["angle"] = max(
-                    worst["angle"], abs(row["phi_plus"] - ed["phi_plus"]), abs(row["phi_minus"] - ed["phi_minus"])
-                )
-            margin = min(margin, ed["E_A"] - ed["E_B_optimized"])
-            rise = min(rise, ed["wrong_sign_rise"] - ed["E_B_optimized"]) if ed["E_B_optimized"] > 1e-8 else rise
-            common = max(common, ed["no_communication_max"])
-            pairs += 1
     return {
         "n": n,
         "k": k,
         "method": "full space" if full else "parity sectors",
-        "pairs": pairs,
+        "pairs": len(parts),
         "max_abs_difference": worst,
         "ground_state_flipped_orientation": chain.flipped,
         "dense_info": info,
-        "dense_passivity_margin_min": margin,
-        "dense_wrong_sign_rise_minus_E_B_min": rise,
-        "dense_no_communication_max": common,
+        "dense_passivity_margin_min": min((part["margin"] for part in parts), default=math.inf),
+        "dense_wrong_sign_rise_minus_E_B_min": min((part["rise"] for part in parts), default=math.inf),
+        "dense_no_communication_max": max((part["common"] for part in parts), default=-math.inf),
     }
+
+
+def dense_rows(tasks: Sequence[DenseTask]) -> list[dict[str, Any]]:
+    """Free-fermion against dense diagonalization for every ordered pair of each (n, k), in two pooled stages.
+
+    The eigensolves map first, one item per (n, k); the ordered pairs of all of them then map as one list, each item
+    carrying the ground state its pair reads, and the summaries reduce the returned terms.
+    """
+    grounds = ordered_map(dense_ground_item, tasks, min_items=1)
+    jobs = [
+        job for task, (ground, psi, _) in zip(tasks, grounds, strict=True) for job in dense_pair_jobs(task, ground, psi)
+    ]
+    parts = ordered_map(dense_pair_item, jobs, min_items=1)
+    rows = []
+    cursor = 0
+    for task, (ground, _, info) in zip(tasks, grounds, strict=True):
+        count = task[0] * (task[0] - 1)
+        rows.append(dense_reduce(task, ground, info, parts[cursor : cursor + count]))
+        cursor += count
+    return rows
+
+
+def dense_item(task: DenseTask) -> dict[str, Any]:
+    """One (n, k) through the same item functions in the calling process, for a bounded test."""
+    ground, psi, info = dense_ground_item(task)
+    return dense_reduce(task, ground, info, list(map(dense_pair_item, dense_pair_jobs(task, ground, psi))))
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -973,7 +1004,7 @@ def build_result() -> dict[str, Any]:
         tasks += jobs
     for _, jobs in critical_jobs:
         tasks += jobs
-    dense_rows = ordered_map(dense_item, dense_tasks, min_items=1)
+    dense_summaries = dense_rows(dense_tasks)
     pair_rows = ordered_map(pairs_item, tasks, min_items=1)
     phases: dict[str, Any] = {}
     cursor = 0
@@ -1009,7 +1040,7 @@ def build_result() -> dict[str, Any]:
         },
         "two_qubit": two_qubit_rows(),
         "product_state": product_state_row(),
-        "dense_agreement": dense_rows,
+        "dense_agreement": dense_summaries,
         "phases": phases,
         "critical_scaling": scaling,
     }

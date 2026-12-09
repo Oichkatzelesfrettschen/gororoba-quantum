@@ -3627,7 +3627,7 @@
  },
  "schema": "qet-chain-reference/2",
  "sources": {
-  "qet_chain_reference.py": "f85de02f3694c5571714e4d709b1c72d001b38783ef4d7d740760a5988a5d7af"
+  "qet_chain_reference.py": "2df87d9e52bd6eb4b18b4e348d6fdf8971e9ffcd0e19be66b611ebb4627e0160"
  },
  "two_qubit": [
   {
