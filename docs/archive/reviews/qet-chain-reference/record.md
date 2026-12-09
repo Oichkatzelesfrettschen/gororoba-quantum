@@ -16,7 +16,7 @@ session's ignored files.
 | 5 | README: two bounds rounded down, a window's point count, "before the runs" | codex, agy | survives | 2e73c6dfd, 232efc854 | confirmed |
 | 6 | `pairs_item` and `dense_item` loop serially over sites | codex | boundary | f3165838e: the pool item is the job; the Bob sites of one Alice share a ground state and its memoized Pfaffians, and a map nested in a pool worker runs on one slot (`gororoba_quantum/parallel.py`); `ci/AGENTS.md` ("parallel.py") applies to independent items | not settled by a comment alone; the rule text is cited here for the hosted round |
 | 7 | The heading "[E][I]" slug differs between the link checker and GitHub | agy | survives | 3ff40170d: the checker keeps an undefined reference tag literal, with a planted-defect test; five links repointed | confirmed; the change is repository-wide |
-| 8 | The cited gororoba-math commit moved | agy | survives | 40328ec68: commit 0c809bdc6 and its two digests; repin after that branch merges | confirmed |
+| 8 | The cited gororoba-math commit moved | agy | survives | 40328ec68, f6b518b0c: the merge commit 40f94e60b of gororoba-math and the two unchanged digests | confirmed |
 
 Both reviewers: the critical exponent 9/2 of E_B follows from E_B = A²/(2C) at small A and the 9/4 exponent of the
 YY correlator; the reference adds amplitudes, boundary dependence of C_b, protocol angles and controls, and no
@@ -30,6 +30,15 @@ the open-chain chord distance.
 
 Limits: the record is byte-stable on the CPU dispatch path that wrote it (`ci/AGENTS.md`, runner-image records); a
 forced Haswell-core run moved 447 fields.
+
+## After the round
+
+- The macOS runners link numpy to Apple Accelerate, which threadpoolctl cannot see, so the one-thread requirement of
+  finding 2 rejected every pool item there. d3f8a39a9 bounds the libraries threadpoolctl lists, skips the two thread
+  tests on an empty list, and rewrites the record in the runner image under the new script digest; the ledger is
+  rebound. On macOS the bound therefore covers nothing and the byte comparison of `--check` alone decides.
+- 75aa56ffd appends two plan-tracker receipts that bind the Casimir note's digest after its new section.
+- These commits follow the head the two reviewers read.
 
 ## Brief
 
