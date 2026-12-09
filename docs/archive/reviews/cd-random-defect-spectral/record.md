@@ -40,6 +40,7 @@ ran Python or Lean; each checked arithmetic by hand and named commands for the r
 | The proof citation lacks sha256 and commit, in the README and the research-state claim | agy | confirmed against the workspace rule on proof citations | README fixed in 0af91637e; the claim's boundary text cites both in the follow-up commit |
 | Commit 1acf4bd9f has an unwrapped body line; gororoba-math 7f952568a omits a proof-evidence sentence | both | confirmed | boundary: history stays as pushed (force-push is prohibited); the pull-request bodies carry the evidence |
 | Mypy error in the new persona test | hosted `types` lane | confirmed | fixed in 0af91637e |
+| Gate core-241 declared its record in `replays` with neither a runner-image binding nor an exemption | hosted arm lane on 50c60f89e | confirmed: the record's floats are compared at a tolerance, not byte for byte | fixed by an exempt entry that states the tolerance comparison |
 
 ## Conjecture carried forward
 
