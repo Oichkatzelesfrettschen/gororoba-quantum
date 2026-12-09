@@ -50,8 +50,8 @@ only through a majorant of |K|, not through K. The script checks the identity to
 
    from int_{rho_out}^inf M tau^-3 (tau - rho_out) d tau = M / (2 rho_out). The bound names no s and no C: the left
    edge enters through the certificate that |W| does not increase. The numbers are 0.0183 at rho_out = 396, 0.0036 at
-   1996 and 7.2e-4 at 9995. The bound loses the factor 2 m ~ 5 against the true kernel near the turning point, and
-   a factor of order |kappa| rho beyond it.
+   1996 and 7.2e-4 at 9995. The bound loses a factor of 3 to 4 against V_K near the turning point (exploratory ratio 3.0 to
+   4.3 at Im s <= 5e-3) and a factor of order |kappa| rho beyond it.
 3. **Why the Bessel control differs.** The LG control had delta V = -1 / (4 rho^2) and an exact error of 0.086 at
    kappa = 4e-4 + 3e-3 i, rho = 390. The Whittaker comparison absorbs that term into m, so the remainder decays as
    rho^-3 and int delta V tau d tau converges.
@@ -61,7 +61,7 @@ only through a majorant of |K|, not through K. The script checks the identity to
 
 ## Predictions for the exploratory run
 
-Inputs: C in {16/5, 3277023/1000000, 10}; s = 7e-4 + i y with y in {1e-4, 1.85e-3, 5e-3, 1.004e-2, 3e-2} (1.85e-3 and
+Inputs: C in {16/5, 3277023/1000000, 10} (C = 8 was added after this commit, see the disclosures); s = 7e-4 + i y with y in {1e-4, 1.85e-3, 5e-3, 1.004e-2, 3e-2} (1.85e-3 and
 1.004e-2 are the LG argmax of outer-potential-exact.md at l_out = 2000 and 400); rho_out = 396 and 1996; 6
 Gauss-Legendre nodes per panel in ln(tau) on [rho_out, 2e5] (panels split at 1996); 30-digit mpmath. The LG value is
 outer_tail_olver.variation at the same point (a point box, rigorous for that point). The control is the self-test
@@ -93,12 +93,15 @@ error. A node-doubling check (12 nodes per panel) at one case bounds the quadrat
 ## Results of the exploratory run
 
 Runs on the compute workstation (mpmath 1.3.0, python-flint 0.9.0 for the LG value), records
-[whittaker-tail-explore.json](whittaker-tail-explore.json) (6 nodes per panel, the predicted configuration; 1045
-evaluations of W, Y, M or U) and [whittaker-tail-explore-nodes12.json](whittaker-tail-explore-nodes12.json) (12 nodes
-per panel; 1825 evaluations). Both are exploratory: every integral is a lower estimate (node quadrature, supremum
-over a node grid, tail beyond rho = 2e5 cut).
+[whittaker-tail-explore.json](whittaker-tail-explore.json) (6 nodes per panel, the predicted configuration; 20 cases of
+four C values and five Im s; 1370 evaluations of W, Y, M or U) and
+[whittaker-tail-explore-nodes12.json](whittaker-tail-explore-nodes12.json) (12 nodes per panel; 2390 evaluations).
+Both are exploratory: every integral is a node-quadrature estimate with the tail beyond rho = 2e5 cut and the supremum
+over a node grid, so its error has no fixed sign (V_K moved down by 9 to 17 percent and up by 54 percent between 6 and
+12 nodes in different cases). The brief's budget was a few hundred evaluations; the runs, the controls and the probes
+below used about 4000, at 5 ms each.
 
-### Whittaker against LG (C = 10; the other two C values differ by at most 9.5 percent in V_K)
+### Whittaker against LG (C = 10; the other three C values differ by at most 9.5 percent in V_K)
 
 | Im s | rho_t = m / abs(kappa) | rho_out | LG V | LG exp(V) - 1 | V_K (12 nodes) | true abs(h) | LG V / V_K |
 |---|---|---|---|---|---|---|---|
@@ -114,8 +117,16 @@ over a node grid, tail beyond rho = 2e5 cut).
 | 3e-2 | 148 | 1996 | 7.42e-3 | 7.45e-3 | 6.97e-5 | 5.19e-5 | 106 |
 
 - **Worst case over the grid.** LG V is 10.0 at rho_out = 396 and 0.590 at 1996 (the enclosure maxima of
-  outer-potential-exact.md, 10.46 and 0.614, sit at the same Im s). V_K is 5.9e-3 and 8.3e-4 (maximum over the 15
-  cases and both node counts). The ratios are 1700 and 710.
+  outer-potential-exact.md, 10.46 and 0.614, sit at the same Im s). V_K is 5.9e-3 and 8.3e-4 (maximum over the 20
+  rows and both node counts), and the largest true abs(h) is 5.45e-3 and 8.19e-4. The ratios of LG V to V_K are 1700
+  and 710.
+- **The brief's product majorant (C = 10, 12 nodes).** int abs(delta V) abs(W M) / abs(Wr) is 6.6e-3, 6.9e-3, 7.2e-3,
+  6.2e-3 and 1.7e-3 at rho_out = 396 for Im s = 1e-4, 1.85e-3, 5e-3, 1.004e-2 and 3e-2, and 1.0e-3, 9.0e-4, 3.2e-4,
+  1.6e-4 and 5.5e-5 at 1996. With Y = W_{-k,m}(-z) it is 3.5e+2, 2.0, 3.2e-2, 5.6e-3 and 1.4e-3 at 396 and 1.5e-2,
+  1.0e-3, 3.2e-4, 1.6e-4 and 5.2e-5 at 1996. The M majorant lies 20 to 28 percent above V_K where the turning point
+  sits at or beyond rho_out and 16 percent below it at Im s = 3e-2 (it omits the second kernel term). The Y majorant
+  is 5.4e+4 and 290 times the M majorant at 396 for Im s = 1e-4 and 1.85e-3, and agrees with it within 5 percent from
+  Im s = 5e-3 at 1996.
 - **The first-order integral is the error.** The inward integration of the full equation (DOP853, rtol 1e-12, start at
   rho_s = 8.9e4 where abs(h) <= M / (2 rho_s) = 8e-5 by the monotone-modulus bound) gives the true abs(h(rho_out)).
   The first-order sum matches it to 0.3 percent at every rho_out = 396 case with Im s <= 1e-2 (12 nodes), and
@@ -124,8 +135,8 @@ over a node grid, tail beyond rho = 2e5 cut).
   delta V keeps one sign.
 - **Log derivative.** The true relative deviation of u' / u from W' / W is 3.7e-4 to 4.4e-3 at rho_out = 396 and
   2.7e-6 to 5.2e-4 at 1996. The first-order integral int abs(delta V) abs(W(tau) / W(rho_out))^2 d tau, the
-  quadrature of the bound on abs(h'), is at least 0.97 of the true abs(h') in all 30 cases (the 6-node value falls 3
-  percent short at Im s = 1e-4, rho_out = 1996) and stays below M / (2 rho_out^2).
+  quadrature of the bound on abs(h'), is at least 0.97 of the true abs(h') in all 40 case points (the 6-node value falls 3
+  percent short at Im s = 1e-4, rho_out = 1996, C = 10) and stays below M / (2 rho_out^2).
 - **Quadrature.** V_K at 6 against 12 nodes differs by 0 to 1.5 percent at rho_out = 396 (5 percent at Im s = 3e-2) and
   by 1 to 17 percent at 1996 (54 percent at Im s = 3e-2, where the value is 4.5e-5 to 7.0e-5). The signed first-order h
   oscillates with period pi / Im kappa and is unresolved at 12 nodes for Im s >= 1e-2 at rho_out = 1996 (ratio to the
@@ -146,7 +157,7 @@ over a node grid, tail beyond rho = 2e5 cut).
 | E4 | 3.90e-4, 2.21e-4, 4.52e-5 | pass 3 of 3 |
 | E5 | LG V / V_K = 839 to 871 and 2059 to 2088 at the two LG argmax points (12 and 6 nodes) | pass |
 | E6 | Y = W_{-k,m}(-z) majorant over the M majorant at Im s = 1e-4, rho_out = 396: 5.4e+4 (the Y majorant is 354 at C = 10, above the LG value 0.13) | pass |
-| E7 | max |W(later)| / |W(earlier)| over node pairs 0.987 (6 nodes) and 0.9965 (12); max Re(W' / W) = -4.04e-4 | pass in all 15 cases |
+| E7 | max |W(later)| / |W(earlier)| over node pairs 0.987 (6 nodes) and 0.9965 (12); max Re(W' / W) = -4.04e-4 | pass in all 20 rows (the 15 predicted and the C = 8 rows) |
 | E8 | trivial-kernel quadrature over M / (2 rho_out) in [0.891, 0.994] | pass |
 | E9 | true abs(h) below V_K: yes except Im s = 3e-2 at 1996 with 6 nodes (quadrature; passes at 12); within 25 percent of the first-order sum: yes at 396 (5 percent at most) and at 1996 for Im s <= 5e-3 (9 percent); no at 1996 for Im s >= 1e-2 | mixed |
 | E10 | true abs(h') below the first-order integral | pass within 3 percent of quadrature error (ratio at most 1.03) |
@@ -172,18 +183,47 @@ certificate of R1 or R2 allows.
 | # | Quantity | Prediction | Counts against |
 |---|---|---|---|
 | R1 | Monotone-modulus bound exp(M / (2 rho_out)) - 1, M = 14.3586, on a certificate of non-increasing abs(W) | 0.01829 at l_out = 400 (interval [0.0180, 0.0185]); 0.003603 at 2000 ([0.00355, 0.00365]); 7.19e-4 at 10000 | any value outside the intervals when the certificate passes; a certificate that fails on a box (then the bound grows by (1 + delta)^2 with delta the measured rise of abs(W), and R1 is not stated for that box) |
-| R2 | Enclosed sup-kernel bound exp(Omega) - 1, Omega = int abs(delta V) sup_rho abs(K) | [5.9e-3, 1.0e-2] at 400, maximum at Im s in [2e-3, 8e-3] and C in [9.9, 10]; [8.2e-4, 1.6e-3] at 2000, maximum at Im s <= 2e-3 and C near 10 | below 0.99 of the exploratory 12-node V_K (5.89e-3 and 8.2e-4), since V_K is a lower estimate; above R1; a maximum at Im s >= 2e-2 |
-| R3 | relative deviation of u' / u from W' / W, bounded by abs(h') / (abs(W' / W) (1 - abs(h))), at the maximizing s | at most 6e-3 at 400 and 1e-3 at 2000 (exploratory true values 4.4e-3 and 5.2e-4) | larger values |
+| R2 | Enclosed sup-kernel bound exp(Omega) - 1, Omega = int abs(delta V) sup_rho abs(K) | [5.9e-3, 1.0e-2] at 400, maximum at Im s in [2e-3, 8e-3] and C in [9.9, 10]; [8.2e-4, 1.6e-3] at 2000, maximum at Im s <= 2e-3 and C near 10 | below 0.99 of the largest exploratory true abs(h) (5.45e-3 and 8.19e-4), which any valid enclosure exceeds; above R1; a maximum at Im s >= 2e-2 |
+| R3 | enclosed bound on the relative deviation of u' / u from W' / W, abs(h') / (abs(W' / W) (1 - abs(h))), at the maximizing s, with abs(h') from the first-order integral (R2 type) or from M / (2 rho^2) (R1 type) | R2 type [6e-3, 1.0e-2] at 400 and [5.5e-4, 1.0e-3] at 2000; R1 type [1.1e-2, 1.4e-2] at 400 and [1.5e-3, 1.9e-3] at 2000 | values outside the intervals |
+
+R3 was revised before any rigorous run. Its first form ("at most 6e-3 at 400 and 1e-3 at 2000") was set from the true
+deviations (4.4e-3 and 5.2e-4), which a bound cannot undercut: at Im s = 1.004e-2, C = 10, rho_out = 396 the first-order
+integral gives 7.0e-3 and the M / (2 rho^2) majorant 1.24e-2 (with abs(W' / W) = 3.8e-3 from the exploration), and at 1996
+the two give 6.3e-4 and 1.7e-3.
 
 Against the item-2 stop report, the left-edge margin falls from 0.85 (l_out = 2000) to 3.6e-3 under R1 and about 1e-3
 under R2, below the 0.1 that the prediction of outer-potential-exact.md fixed, and the l_out = 400 bound falls from 10.46
 to 0.018 under R1. The rectangle bound is then the left-edge Whittaker value under R1, and under R2 the larger of that value and the
 LG value at the split (1.2e-2 at 396 for Im s = 0.1).
 
-Cheapest decisive test: a rigorous evaluation of Re(W' / W) over rho in [rho_out, 2e5] at the worst box. The exploratory
-margin is smallest at large rho, where Re L approaches -Re kappa = -4.0e-4 against abs(L) of up to 1.7e-2 at Im s = 3e-2
-(Re L / abs(L) = -0.023 there). A test that returns an enclosure of Re L below 0 at 1e3 rho values at s = 7e-4 + 0.03 i,
-C = 10 settles whether R1 is available; it costs seconds.
+Cheapest decisive test: point evaluations of Re(W' / W) in Arb over rho in [rho_out, 2e5] at the worst boxes. They can
+refute R1 (any value at or above 0 ends it) and, passing, support it without proving it; the proof is the interval
+Riccati enclosure of obstruction 5 below. The exploratory margin is smallest at large rho, where Re L approaches
+-Re kappa = -4.0e-4 against abs(L) up to 5.8e-2 at the split Im s = 0.1 (Re L / abs(L) = -7e-3 there, -0.023 at
+Im s = 0.03, session samples unretained). Evaluating at 1e3 rho values for s = 7e-4 + 0.1 i, 7e-4 + 0.03 i and
+7e-4 + 1e-4 i at C = 3.2, 8 and 10 costs seconds.
+
+The error of each comparison is relative to a different approximant (W on the Whittaker part of the edge, f^(-1/4) exp(-xi) on
+the others). What carries across segments is the enclosure of u' / u at rho_out, which the Rouche comparison consumes;
+each segment's bound converts to it through its own approximant.
+
+## Disclosures
+
+- **Evaluation count.** The brief allowed a few hundred evaluations. The two records took 1370 and 2390, the controls
+  and probes about 300 more, each 1 to 10 ms.
+- **C = 8 added after the predictions commit.** It probes the degenerate order m = 5/2 (2m integer). The rows at the
+  other three C are unchanged to every printed digit by the rerun from the committed head, and the first-order sum agrees
+  with the true error at C = 8 as elsewhere.
+- **Unretained session probes.** (a) A python-flint probe of acb.hypgeom_u with ball inputs at s = 7e-4 + 1.85e-3 i
+  (C = 10, 128 bits; widths 1e-6 to 4 in rho; z, a and b in turn; C-boxes of width 1e-4 to 1e-2; C = 8, 7.9, 7.999 and
+  8.001 points), whose numbers stand in the obstruction list. (b) Point values of the LG bound and of Re L / abs(L) at
+  Im s = 0.03, 0.1, 0.3, 1 and 3, C = 10, 20 log-spaced rho in [396, 2e5]: LG V at 396 is 5.3e-2, 1.2e-2, 3.9e-3,
+  1.2e-3 and 3.9e-4, at 1996 7.4e-3, 2.2e-3, 7.3e-4, 2.2e-4 and 7.3e-5; Re L / abs(L) lies in [-3.8e-2, -2.3e-2],
+  [-7.3e-3, -7.0e-3], -2.3e-3, -7.0e-4 and -2.3e-4. They set the split at Im s = 0.1 and motivate the Riccati route.
+- **Equations quoted from memory.** DLMF 13.14.1 and 13.3.22 were not opened; the script verifies them numerically (the
+  Whittaker equation to 1e-31 and the log-derivative formula to 1e-30). DLMF 13.14.20, 13.14.21, 13.14.26 to 13.14.30,
+  13.7, 13.20 and 13.21 were read from the DLMF pages through a summarizer, which transcribed the garbled rendering;
+  13.14.26 and 13.14.30 were confirmed numerically.
 
 ## What the rigorous version needs
 
@@ -202,7 +242,7 @@ Analytic inputs, each with its source and its scope:
    abs(f^(-1/2) h_W').
 4. **Uniform expansions in DLMF 13.20 and 13.21 do not apply.** 13.20 covers large m (m ~ 2.5 here, k small, z complex),
    with O(.) remainders and real kappa, mu in the cited proofs (Olver 1980b treats i x, i kappa, i mu); 13.21 covers
-   large positive real k (here abs(k) <= 0.01). DLMF attributes the error bounds to Olver 1980b, Dunster 1989 and
+   large positive real k (here abs(k) = (2/3) abs(kappa) <= 0.04 for Im s <= 0.1). DLMF attributes the error bounds to Olver 1980b, Dunster 1989 and
    Dunster 2003a, and to Olver 1997b (Ch. 7 s. 11.2, Ch. 10 Ex. 3.4, Ch. 11 Ex. 7.3, Ch. 12 Ex. 12.4.5 to 12.4.6); none
    of these was opened. Real-variable only: 13.20(i) to (iv) and 13.21(i) to (iii) as stated.
 5. **Olver's error-control function.** The Volterra bound above uses successive approximation with a kernel majorant
@@ -219,10 +259,15 @@ Computational obstructions (python-flint 0.9.0, exploratory probes at s = 7e-4 +
 2. **Ball inputs lose the result at small abs(z).** A point evaluation has relative radius 4e-29 at rho = 396
    (abs(z) = 0.90). A ball of width 1e-6 in z, in a or in b gives relative radius 1.0 (no information) at 396, 1.3e-2 (z),
    2.7e-3 (a) and 2.6e-3 (b) at rho = 1996 (abs(z) = 4.6), and 1.8e-5, 3.5e-6 and 4.8e-6 at rho = 5000 (abs(z) = 11.4).
-   128 and 256 bits give the same radii. A ball over a rho-piece, an s-box or a C-box therefore cannot go through U in the
-   region that matters.
-3. **Sensitivity to C.** At rho = 5000 a C-width of 0.01 gives a relative radius of 1.15e-2 (about 1.1 per unit C), so
-   the eight C boxes of outer_tail_olver.py would be too wide for ball-U.
+   These radii are algorithmic inflation, since the true variation of U over such a ball is of the order of the width
+   times abs(U' / U). A ball over a rho-piece, an s-box or a C-box therefore cannot go through U in the region that
+   matters.
+3. **Boxes in C.** At rho = 1996 (s = 7e-4 + 1.85e-3 i) a C-box of width 1e-4 returns relative radius 6.6e-2 at
+   C in [9.9999, 10] and 9.0e-2 at [7.9999, 8.0001]; width 1e-2 returns 1.0 at [9.99, 10], [7.99, 8.01] and [7.0, 7.01].
+   The degenerate value C = 8 (m = 5/2 exactly, 2m = 5 an integer, a - b + 1 = -2 - k next to a Gamma pole) is not worse:
+   the point evaluation at C = 8, 7.999 and 8.001 has relative radius 6.5e-33 to 7.3e-33, and the exploration at C = 8
+   gives first-order and true errors that agree like those at the other C (1.002 at rho_out = 396). The eight C boxes of
+   outer_tail_olver.py (width 0.85) are far too wide for ball-U, and 1e-4 widths need 7e+4 boxes over [16/5, 10].
 4. **No sup, no modulus enclosure.** acb.integral needs a holomorphic integrand; nothing encloses sup abs(M / W) or
    sup-kernel integrals over an interval.
 5. **Route that avoids obstructions 2 to 4 (hypothesis).** Enclose L = W' / W by the Riccati equation L' = q0 - L^2
@@ -244,8 +289,8 @@ rho_out (W and W' by point evaluation, error by R3), and it is the next item.
 
 - **Delivered.** The Volterra statement for W (1 + h) with a Y-free kernel; a monotone-modulus bound that names no s and no C
   (0.0183 at l_out = 400, 0.0036 at 2000, 7.2e-4 at 10000, conditional on the certificate); exploratory first-order
-  numbers, 700 to 2000 times below the LG enclosure at the left-edge maxima, within 0.2 percent of the true error where the
-  turning point sits at or beyond rho_out; the prediction for the rigorous run; the obstruction list.
+  numbers, 700 to 2000 times below the LG enclosure at the left-edge maxima, within 0.3 percent of the true error where the
+  turning point sits at or beyond rho_out (12 nodes); the prediction for the rigorous run; the obstruction list.
 - **Open.** The certificate of non-increasing abs(W) (Re L < 0) as an enclosure over s in the left edge up to Im s = 0.1 and
   C in [16/5, 10]; the tail anchor; the enclosure of the Robin start; epsilon(kappa) at the tracked rows.
 - **Next discriminating step.** Interval Riccati enclosure of L at the worst box (obstruction 5), against the exploratory
