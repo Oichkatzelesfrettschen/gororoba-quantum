@@ -115,11 +115,14 @@ def _phi_plus(mu: Any, b3: Any, b4: Any, rho: Any) -> tuple[Any, Any]:
     val = mp.mpf(0)
     dval = mp.mpf(0)
     n = 0
+    quiet = 0
     while True:
         t = c[n] * rho ** (p - n)
         val += t
         dval += c[n] * (p - n) * rho ** (p - n - 1)
-        if n > 3 and abs(t) < tol * abs(val):
+        # With b3 = 0 every odd coefficient is zero, so one small term does not end the series.
+        quiet = quiet + 1 if abs(t) < tol * abs(val) else 0
+        if quiet >= 4:
             return val, dval
         n += 1
         cn = b3 * c[n - 1] + (b4 * c[n - 2] if n >= 2 else 0)
