@@ -48,8 +48,7 @@ should leave only an even analytic factor. Measured q and q^2 ln q coefficients:
 The first version of the control demanded exact equality and failed at 8e-7: the finite-radius factor was missing from
 it, not from the solver. A second version left c_(q^2 ln q) at 2e-11 until the basis took q^(2 mu + 2), the
 order of that factor's mixing with the non-analytic part; the coefficient then fell to 5e-15. The residuals at
-mu = 1.7 come from the next mixing orders, q^(2 mu + 3) for a != 0 and q^(2 mu + 4) (the red-team review measured
-both). The largest, 6.8e-10 at mu = 1.7 and a = 4/3, sits seven orders below the smallest predicted gamma.
+mu = 1.7 come from the next mixing order, q^(4 mu). They sit eight orders below the smallest predicted gamma.
 
 ## Predictions
 
@@ -71,11 +70,7 @@ Verdict rules:
 - P3: the formula within 2 percent of the measured gamma at both mu survives, and the other is refuted. If neither is
   within 5 percent at both mu, both are refuted, and the run reports K_eff = gamma 2 mu (mu^2 - 1)(4 mu^2 - 1).
 - A verdict needs a fit spread under 1 percent of the measured gamma. A larger spread reports the case as unresolved.
-- P5 tests that the a = 4/3 runs carry the same b3^2 term as the a = 0 runs, with no a b3^2 cross term at this order.
-  Every pure-a term cancels in R by construction, so P5 says nothing about an a^2 ln k term; the exact Whittaker
-  ratio, analytic in k, excludes that one.
-
-## Results (run after commit fe6d41a4a)
+- P5 tests the absence of an a^2 ln term and of an a b3^2 cross term, both excluded by dimension at this order.## Results (run after commit fe6d41a4a)
 
 ### First run: calibration failed, cause found
 
@@ -129,6 +124,17 @@ Reading:
 - **Evidence class:** finite numerical evaluation at 40 digits, fitted; the agreement with a closed form at two mu and
   in five cases each is the line of evidence. A proof of the coefficient remains a paper derivation (the red-team
   review's), now checked numerically.
+
+### Corrections to the pre-run text (after the review round)
+
+The Control 0, Predictions and verdict-rule sections above stand as committed in `fe6d41a4a`. Three statements in them are
+corrected here:
+- "The residuals at mu = 1.7 come from the next mixing order, q^(4 mu)": the next mixing orders are q^(2 mu + 3) for
+  a != 0 and q^(2 mu + 4); adding them drops the control residuals to 1e-19 and 1e-22 (red-team review).
+- "They sit eight orders below the smallest predicted gamma": the largest control coefficient, 6.8e-10 at mu = 1.7 and
+  a = 4/3, sits seven orders below.
+- "P5 tests the absence of an a^2 ln term": every pure-a term cancels in R by construction, so P5 tests only the
+  absence of an a b3^2 cross term; the exact Whittaker ratio, analytic in k, excludes the a^2 ln k term.
 
 ## Post-hoc consistency with the Wigner rows: expectation
 
