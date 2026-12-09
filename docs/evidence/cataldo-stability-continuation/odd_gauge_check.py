@@ -153,7 +153,7 @@ def zero_item(e: sp.Expr) -> bool:
 
 
 def check_g1(sysd: dict[str, Any]) -> dict[str, bool]:
-    """At h = 0 the general tensor equals the solver's diagonal einstein_mixed, linearized, in every distinct component."""
+    """At h = 0 the general tensor equals the solver's diagonal einstein_mixed, linearized, in each distinct component."""
     f = sysd["fields"]
     n0, m0, r0 = sysd["background"]
     diag, _ = cws.einstein_mixed(n0 + EPS * f["n"] * MODE, m0 + EPS * f["mm"] * MODE, r0 + EPS * f["X"] * MODE)

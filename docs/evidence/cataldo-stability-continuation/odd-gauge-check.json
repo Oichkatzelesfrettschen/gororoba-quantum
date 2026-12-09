@@ -2,8 +2,10 @@
   "G1": {
     "G00": true,
     "G01": true,
+    "G10": true,
     "G11": true,
-    "G22": true
+    "G22": true,
+    "G33": true
   },
   "G2": {
     "radial_E00": true,
