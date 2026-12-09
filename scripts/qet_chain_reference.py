@@ -150,7 +150,8 @@ def single_blas_thread() -> Iterator[None]:
     record's bytes are those of the single-thread reduction order. A spawned pool worker keeps a caller's variable
     (parallel.py) and reads it when it imports numpy, so each pool item applies this bound itself. On darwin the
     bound covers nothing (blas_bound_holds), and the byte comparison of --check, which leaves the environment block
-    out, is the only check of the reduction order there.
+    out, compares the record's values at ten significant digits there and leaves the thread count and the last bits
+    unchecked.
     """
     with threadpool_limits(limits=1, user_api="blas"):
         pools = blas_pools()
