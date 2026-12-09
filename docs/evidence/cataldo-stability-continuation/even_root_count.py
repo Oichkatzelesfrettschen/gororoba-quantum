@@ -158,7 +158,9 @@ def count_item(item: tuple[str, str]) -> dict[str, Any]:
     f = lambda s: matching_unit(prob, s)  # noqa: E731
     res = winding(f)
     res["cut_endpoint_max"] = endpoint
-    res["phase_factor_analytic"] = bool(endpoint < DELTA**2)
+    # E = exp(int r dl) is analytic and nonzero on the rectangle below this endpoint, so E/|E| has the boundary argument
+    # of E, whose winding is zero, and W E/|E| winds as W does.
+    res["outer_factor_analytic"] = bool(endpoint < DELTA**2)
     # Aliasing controls: a fourfold initial sampling, and the four quadrants, must give the same count.
     n4 = winding(f, n_edge=1600)
     res["winding_n4"] = n4["winding"]
@@ -176,8 +178,8 @@ def count_item(item: tuple[str, str]) -> dict[str, Any]:
     res["quadrant_windings"] = quads
     res["any_capped"] = bool(any(capped))
     res["alias_consistent"] = bool(res["winding_n4"] == res["winding"] == sum(quads) and not any(capped))
-    res.update({"c": c, "discretization": disc, "l_out": l_out, "y0": y0, "build_s": t1 - t0})
-    res["count_s"] = time.perf_counter() - t1
+    res.update({"c": c, "discretization": disc, "l_out": l_out, "y0": y0})
+    print(f"{c} {disc}: build {t1 - t0:.1f} s, count {time.perf_counter() - t1:.1f} s", file=sys.stderr, flush=True)
     return res
 
 
