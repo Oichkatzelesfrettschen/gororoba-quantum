@@ -16,13 +16,20 @@
 # CHECK (live_run.py --pre-send-check) before each batch's send, on a view of the record at that batch's own
 # snapshot; a failure there sends nothing and leaves the approval unspent when it is the first batch. After a send
 # CHECK runs again on the submitted record, and a failure there exits 5: the job ran, and its record lies outside
-# what CHECK admits. LIVE_RUN_ARGS are the case's live_run.py flags without --submit; GOROROBA_IBM_ACCOUNT selects the
-# account as for live_run.py.
+# what CHECK admits. One exclusive flock spans the plan, the check and the submit, because live_run.py reads the
+# rolling quota before the send under no lock of its own. The lock file is named by a digest of the
+# GOROROBA_IBM_ACCOUNT value (unset and empty are one value) under GOROROBA_IBM_LOCK_DIR (default
+# ${XDG_STATE_HOME:-$HOME/.local/state}/gororoba-quantum): a second runner with the same value on the same host
+# exits 6 before its first plan, and a runner with another value proceeds. Two values that name one IBM instance,
+# and runners on two hosts, share no lock. The runner and each live_run.py it starts hold descriptor 9, so the lock
+# outlives a killed runner for as long as its live_run.py runs; CHECK and the completion read start with the
+# descriptor closed and can neither keep nor release the lock. LIVE_RUN_ARGS are the case's live_run.py flags
+# without --submit; GOROROBA_IBM_ACCOUNT selects the account as for live_run.py.
 #
 # Usage: sh scripts/approved_run.sh [--attempts N] [--check CMD] [--log DIR] -- LIVE_RUN_ARGS...
-#        (from the repository root). Exit 0 submitted, 1 dry run or check failed, 2 usage, 3 every attempt
+#        (from the repository root). Exit 0 submitted, 1 dry run, check or lock setup failed, 2 usage, 3 every attempt
 #        refused, 4 approval consumed with a failed or incomplete submission, 5 submitted while the submitted
-#        record fails CHECK.
+#        record fails CHECK, 6 another runner holds the account's submit lock and nothing was sent.
 set -eu
 
 PYTHON=${PYTHON:-python3}
@@ -50,6 +57,17 @@ done
 for arg in "$@"; do
 	case $arg in --submit | --approved-record | --approved-record-sha256 | --pre-send-check) usage ;; esac
 done
+key=$(printf '%s' "${GOROROBA_IBM_ACCOUNT:-}" | sha256sum | cut -c1-16)
+lock_dir=${GOROROBA_IBM_LOCK_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/gororoba-quantum}
+mkdir -p "$lock_dir"
+exec 9> "$lock_dir/ibm-submit-$key.lock"
+locked=0
+flock -n 9 || locked=$?
+case $locked in
+0) ;;
+1) echo "approved_run: another runner holds this account's submit lock; nothing sent"; exit 6 ;;
+*) echo "approved_run: flock failed (exit $locked); nothing sent"; exit 1 ;;
+esac
 root=$(pwd)
 [ -n "$log" ] || log=$(mktemp -d)
 mkdir -p "$log"
@@ -66,7 +84,7 @@ while [ "$attempt" -le "$attempts" ]; do
 	run=$(sed -n 's/^audit record: //p' "$log/dry-$attempt.log" | tail -n 1)
 	[ -n "$run" ] && [ -f "$run/record.json" ] || { echo "approved_run: no audit record"; exit 1; }
 	if [ -n "$check" ]; then
-		RUN=$run sh -c "$check" > "$log/check-$attempt.log" 2>&1 || {
+		RUN=$run sh -c "$check" > "$log/check-$attempt.log" 2>&1 9>&- || {
 			tail -n 3 "$log/check-$attempt.log"
 			echo "approved_run: check failed on $run"
 			exit 1
@@ -85,9 +103,9 @@ while [ "$attempt" -le "$attempts" ]; do
 		submitted=$(sed -n 's/^audit record: //p' "$log/submit-$attempt.log" | tail -n 1)
 		if [ "$status" -eq 0 ] && [ -n "$submitted" ] && "$PYTHON" -c \
 			'import json, sys; sys.exit(json.load(open(sys.argv[1])).get("submission", {}).get("complete") is not True)' \
-			"$submitted/record.json" 2>/dev/null; then
+			"$submitted/record.json" 2>/dev/null 9>&-; then
 			echo "approved_run: submitted dry_run=$run sha256=$sha run=$submitted"
-			if [ -n "$check" ] && ! RUN=$submitted sh -c "$check" > "$log/check-submitted.log" 2>&1; then
+			if [ -n "$check" ] && ! RUN=$submitted sh -c "$check" > "$log/check-submitted.log" 2>&1 9>&-; then
 				tail -n 3 "$log/check-submitted.log"
 				echo "approved_run: the submitted record $submitted fails the check after the send"
 				exit 5
