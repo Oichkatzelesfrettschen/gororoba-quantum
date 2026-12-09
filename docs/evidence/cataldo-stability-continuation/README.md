@@ -38,7 +38,8 @@ of the radial-stability section) reads both.
   each C carries at most one non-real even pair, and records the stop report for the implicit-function neighborhood at
   C*. `outer-tail-remainder-bound.md` is the stop report for the outer-tail remainder beyond the kappa^2 ln kappa
   term. `odd-throat-gauge.md` shows that X'(0) of an odd mode is gauge at the throat. Both rest on the exact record
-  `throat-structure.json` ([throat_structure.py](throat_structure.py)).
+  `throat-structure.json` ([throat_structure.py](throat_structure.py)). [odd-gauge-check.md](odd-gauge-check.md) checks
+  that gauge map in a general gauge, predictions first, and states its Lagrangian scope.
 
 ## Counting roots past the last accepted step
 

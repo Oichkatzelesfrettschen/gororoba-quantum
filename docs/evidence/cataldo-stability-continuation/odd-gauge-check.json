@@ -1,0 +1,45 @@
+{
+  "G1": {
+    "G00": true,
+    "G01": true,
+    "G11": true,
+    "G22": true
+  },
+  "G2": {
+    "radial_E00": true,
+    "radial_E01": true,
+    "radial_E10": true,
+    "radial_E11": true,
+    "radial_E22": true,
+    "time_E00": true,
+    "time_E01": true,
+    "time_E10": true,
+    "time_E11": true,
+    "time_E22": true
+  },
+  "G3": {
+    "background_kpr0_minus_3_krho0": "0",
+    "eulerian_radial": "-2*C*y*xi(y)/(y**2 + 1)**5",
+    "eulerian_radial_plus_2Cy_xi_over_r5": "0",
+    "eulerian_tangential": "-4*y*(108*y**4 + 273*y**2 + 173)*xi(y)/(3*(y**2 + 1)**5*(3*y**2 + 4)**2)",
+    "lagrangian_radial": "0",
+    "lagrangian_tangential": "0"
+  },
+  "G4": {
+    "h_part_of_E_ty": "0",
+    "mm_solution": "(24*sqrt(s2)*y**2*v(y) + 24*sqrt(s2)*v(y) + 9*s2*y**6*Derivative(X(y), y) + 33*s2*y**4*Derivative(X(y), y) - 6*s2*y**3*X(y) + 40*s2*y**2*Derivative(X(y), y) - 8*s2*y*X(y) + 16*s2*Derivative(X(y), y))/(2*s2*y*(9*y**6 + 33*y**4 + 40*y**2 + 16))",
+    "pole_coefficient": "b/2 + 3*v0/(4*sqrt(s2))",
+    "pole_minus_I0_over_2": "0"
+  },
+  "G5": {
+    "c0": true,
+    "c1": true,
+    "c2": true,
+    "d": true
+  },
+  "G6": {
+    "minus_red_team_form": "0",
+    "n0_prime_series": "y/2 - 7*y**3/8 + O(y**4)",
+    "series": "7*a*y**2/16 - a/4 - b*y/4 + b/(2*y) - c*y**2/4 + c"
+  }
+}
