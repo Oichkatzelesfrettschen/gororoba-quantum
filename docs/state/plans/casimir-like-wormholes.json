@@ -781,7 +781,33 @@
         "stiffness-continuation"
       ],
       "action": "For the stiffness law on C in [3.2, 10]: count the unstable even modes with an error-bounded argument principle in Re(s) > 0, bound the implicit-function neighborhood at C* so that branch identity across (C*, 105/32) follows, bound the outer-tail remainder beyond first order in kappa by an outer-only connection computation on 5 < l < 100, and test kappa = 1 with self-adjointness of the finite-part form, throat boundary term included.",
-      "acceptance": "Each of the four closes by a retained record whose predictions were committed first, or by a stop report naming its obstruction."
+      "acceptance": "Each of the four closes by a retained record whose predictions were committed first, or by a stop report naming its obstruction.",
+      "receipts": [
+        {
+          "result": "Items 1 and 6 recorded and items 2 and 5 stop-reported in PR 1198: the argument-principle count passes E1 to E5 at 14 sampled C (double precision, two discretizations); the finite-part form has at most one negative square for every real C, so each C carries at most one non-real even pair; the threshold radius and the outer remainder stop at missing enclosures, and the error-bounded count stays open. The step stays open for those enclosures.",
+          "observed_at": "2026-12-09T09:29:09+00:00",
+          "revision": "73c4fb9aa4f84b4f96c76fb2a191944018b46535",
+          "evidence": [
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/even-root-count.json",
+              "sha256": "9d93431c8690b3004fbff59691755808eb529c90febd55678942814b091bc956"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/throat-structure.json",
+              "sha256": "ad20dd99cf422bf3ce2f16e56dd0d3ef6512b05e217de86ced3d9a8a275761f9"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/finite-part-form-index.md",
+              "sha256": "ad2bde690eb64a59bb09fb5253e0bc48ce3a8566164b4b3f27916edd2cc080cf"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer-tail-remainder-bound.md",
+              "sha256": "87e39a951762b0427f89acc33d68e4707025fac04a16a3d99d83af63ebb9ced8"
+            }
+          ],
+          "scope_sha256": "6a2eb0bc7411b9af2379de1637607341b83fceb5da9fc8d9be4fa400af0bc04f"
+        }
+      ]
     },
     {
       "id": "odd-gauge-and-tangential-response",
@@ -790,7 +816,29 @@
         "model-independent-stability"
       ],
       "action": "Search odd perturbations with X'(0) != 0 in a gauge other than the comoving one, and test the finding-5 conjecture that every tangential response beta_t(r) at alpha = 3, p_x = 0 keeps the top growing s^2 at or above 9/16.",
-      "acceptance": "Each of the two closes by a retained record whose predictions were committed first, or by a stop report naming its obstruction."
+      "acceptance": "Each of the two closes by a retained record whose predictions were committed first, or by a stop report naming its obstruction.",
+      "receipts": [
+        {
+          "result": "Item 7: the tangential sweep (PR 1199, merged 64c41d3d9), predictions first, passes T1 to T3 and refutes T4 on 21 profiles; finding 5 survives the sample. Item 3: odd-throat-gauge.md (PR 1198) shows X'(0) to be gauge at the throat from the exact comoving constraint and a hand derivation, a closing form the acceptance does not name, so the step stays open for that decision.",
+          "observed_at": "2026-12-09T09:29:09+00:00",
+          "revision": "73c4fb9aa4f84b4f96c76fb2a191944018b46535",
+          "evidence": [
+            {
+              "ref": "docs/evidence/cataldo-tangential-response/tangential-sweep.json",
+              "sha256": "96b1fa9a110b456f86a2ae55c39b2a0345bf2955a9ad54eb5e6802eae61c204c"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/odd-throat-gauge.md",
+              "sha256": "94e19c7fc43cb921b382680ffeece97de3aa95cf7eb53c97fafd21438213fdb8"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/throat-structure.json",
+              "sha256": "ad20dd99cf422bf3ce2f16e56dd0d3ef6512b05e217de86ced3d9a8a275761f9"
+            }
+          ],
+          "scope_sha256": "55fc6d1e2133081f50b8140d8cff5398a8db6051a65dd7e9cb1faa94db8981a6"
+        }
+      ]
     }
   ]
 }
