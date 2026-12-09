@@ -143,3 +143,26 @@ Reading:
 - The statement above that the H3 remainder "reduces to" delta V therefore holds for the outer factor alone. In the
   Wigner ratio the residual is about -0.7 k^2 and its source is not resolved; the bound on epsilon(kappa) and an
   evaluation of the analytic O(k^2) terms are the next checks.
+
+## Cross-check of the kappa^2 ln kappa coefficient (paper, after the review)
+
+This is an independent derivation from the near-zone side. The zero-energy solutions of rho^-2 V_inf + b3 / rho^3 + b4 / rho^4
+are the series rho^p (1 + c1 / rho + c2 / rho^2 + ...), with n (n - (2p - 1)) c_n = b3 c_(n-1) + b4 c_(n-2) for each
+exponent p in {-nu, nu + 1}. Applying kappa^2 (1 + a / rho) to them is resonant at n = 2, which gives rho^p ln rho terms
+with amplitude kappa^2 (c2 + a c1) / (2p - 1). Matching ln rho = ln(kappa rho) - ln kappa then gives a kappa^2 ln kappa term in
+ln(B/A).
+
+| Term | Red-team coefficient | Near-zone resonance | At C* |
+|---|---|---|---|
+| b4 | -b4 / (2 mu (mu^2 - 1)) | the same, after one overall factor of -2 | -1.007 |
+| a b3 | -2 a b3 / (mu (4 mu^2 - 1)) | the same, with that factor | +0.616 |
+| b3^2 | 3 b3^2 / (2 mu (mu^2 - 1)(4 mu^2 - 1)) | (1 + 2 mu^2) b3^2 / (2 mu (mu^2 - 1)(4 mu^2 - 1)) | +0.904 against +3.921 |
+
+- **Normalization:** the near-zone count leaves out the far-zone side of the matching. Its overall factor of -2 is set
+  by the b4 term, which the Mellin residue checks independently. So the agreement on the a b3 term holds only up to that
+  normalization.
+- **Disagreement:** the b3^2 terms differ, 3 against 1 + 2 mu^2. That moves the total coefficient from +0.514 to +3.531.
+  The far zone may carry a second-order b3 piece that the near-zone count misses, and nothing here decides which
+  coefficient is right.
+- **Decisive check:** a numerical extraction of ln(B/A) for the potential with b4 = 0 at several small kappa, with its
+  predictions committed first.
