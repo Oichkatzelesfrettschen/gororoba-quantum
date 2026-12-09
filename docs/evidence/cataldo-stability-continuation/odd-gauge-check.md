@@ -83,6 +83,36 @@ Second derivation: the adversarial review of odd-throat-gauge.md derived the h i
 (with the opposite sign convention for xi) and the G6 series independently. Its report is in the review record
 [docs/archive/reviews/cataldo-odd-gauge-check/README.md](../../archive/reviews/cataldo-odd-gauge-check/README.md).
 
+## Review corrections (after the local review of the pull request)
+
+The standing pair (codex daybreak-blue medium, agy Neon medium) read the record at d189352ad. The predictions table
+above is unchanged since f3dcfb5ca. These corrections narrow or fix statements of the pre-run text and of the Results.
+
+- **Reach of the conclusion (codex, blocking).** G4 is a throat statement for s != 0. It shows that a mode regular at
+  the throat in any gauge has I0 = 0. The no-missed-mode conclusion needs one more fact.
+  - The solver's X in the comoving gauge equals the Lagrangian radius perturbation dR = X + r0' delta u^y / (s u^t).
+    That quantity is gauge-invariant: the radial pure gauge changes X by r0' xi and delta u^y by -s u^t xi, and G3
+    shows that its Lagrangian residuals, dR among them, vanish.
+  - The solver poses both of its boundary conditions on dR: regularity at the throat, and decay at both ends.
+  - Its reduction contains the lapse perturbation n only through n', which it eliminates by the conservation law.
+  - So a mode regular at the throat and decaying in its dR is in the solver's sector, whatever the asymptotics of the
+    gauge displacements xi and T, including a lapse constant that differs between the two ends.
+  - Within that reach, the conclusion stands: the comoving throat condition X'(0) = 0 excludes no such mode with
+    s != 0. The case s = 0 (static perturbations) is outside the construction and outside item 3, which concerns
+    growing modes.
+- **Time-map sign (agy).** Under the passive shift t -> t + T(y) e^(s t), the off-diagonal perturbation changes by
+  +e^(2 n0) T', so removing h_c needs T' = -h_c e^(-2 n0), and n shifts by -s T. The pre-run text reads
+  T' = h_c e^(-2 n0) and s T(0).
+- **G5 is vacuous as coded (agy).** A linear equation in X cannot carry n inside the coefficients c2, c1, c0 and d, so
+  that check passes by construction. What it was meant to carry holds for two other reasons:
+  - the solver's own check that the reduction leaves no term outside X, X' and X'';
+  - G2 at constant T, where the pure gauge n = s T, h = 0 solves the linearized equations.
+- **G1 component set (codex).** G1 now also compares G^1_0 and G^3_3, and both pass on the rerun below.
+- **Loops (codex).** The Ricci components and the G1 and G2 zero tests run through parallel.ordered_map.
+- **G6 order.** The series of n0' is odd, so its remainder is O(y^5). The record prints O(y^4).
+
+Rerun after these changes: every key of the first record keeps its value, and G1 gains G10 = true and G33 = true.
+
 ## Corrections to odd-throat-gauge.md
 
 odd-throat-gauge.md keeps its bytes, because a plan receipt pins its digest. The adversarial review of it (agy Neon,

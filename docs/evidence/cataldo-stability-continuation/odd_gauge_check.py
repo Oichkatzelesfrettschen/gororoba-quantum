@@ -49,6 +49,17 @@ def lin(e: sp.Expr) -> sp.Expr:
     return sp.expand(sp.diff(e, EPS).subs(EPS, 0).doit())
 
 
+def ricci_component(item: tuple[int, int, Any]) -> sp.Expr:
+    """R_bc from the Christoffel symbols gam[a][b][c] = Gamma^a_bc."""
+    b, c, gam = item
+    total = sp.Integer(0)
+    for a in range(4):
+        total += sp.diff(gam[a][b][c], COORDS[a]) - sp.diff(gam[a][b][a], COORDS[c])
+        for d in range(4):
+            total += gam[a][a][d] * gam[d][b][c] - gam[a][c][d] * gam[d][b][a]
+    return total
+
+
 def einstein_general(g: sp.Matrix) -> tuple[sp.Matrix, Any]:
     """Mixed Einstein tensor G^a_b of a metric whose t-y block may be off-diagonal, to first order in EPS."""
     gi = g.inv()
@@ -73,15 +84,9 @@ def einstein_general(g: sp.Matrix) -> tuple[sp.Matrix, Any]:
         for a in range(4)
     ]
 
-    def ricci(b: int, c: int) -> sp.Expr:
-        total = sp.Integer(0)
-        for a in range(4):
-            total += sp.diff(gam[a][b][c], COORDS[a]) - sp.diff(gam[a][b][a], COORDS[c])
-            for d in range(4):
-                total += gam[a][a][d] * gam[d][b][c] - gam[a][c][d] * gam[d][b][a]
-        return total
-
-    ric_low = sp.Matrix(4, 4, lambda b, c: ricci(b, c))
+    pairs = [(b, c) for b in range(4) for c in range(4)]
+    comps = cws.ordered_map(ricci_component, [(b, c, gam) for b, c in pairs], min_items=1)
+    ric_low = sp.Matrix(4, 4, lambda b, c: comps[4 * b + c])
     ric = (gi * ric_low).applyfunc(lambda e: sp.series(sp.expand(e), EPS, 0, 2).removeO())
     scalar = sum(ric[i, i] for i in range(4))
     return ric - sp.eye(4) * scalar / 2, gi
@@ -142,16 +147,19 @@ def _subs_fields(e: sp.Expr, f: dict[str, Any], vals: dict[str, sp.Expr]) -> sp.
     return sp.expand(e.subs({f[k]: v for k, v in vals.items()}).doit())
 
 
+def zero_item(e: sp.Expr) -> bool:
+    """Whether one residual expression simplifies to zero (an item of ordered_map)."""
+    return _is_zero(e)
+
+
 def check_g1(sysd: dict[str, Any]) -> dict[str, bool]:
-    """At h = 0 the general tensor equals the solver's diagonal einstein_mixed, linearized."""
+    """At h = 0 the general tensor equals the solver's diagonal einstein_mixed, linearized, in every distinct component."""
     f = sysd["fields"]
     n0, m0, r0 = sysd["background"]
     diag, _ = cws.einstein_mixed(n0 + EPS * f["n"] * MODE, m0 + EPS * f["mm"] * MODE, r0 + EPS * f["X"] * MODE)
-    out = {}
-    for a, b in ((0, 0), (0, 1), (1, 1), (2, 2)):
-        gen = lin(sysd["gmix"][a, b]).subs(f["h"], 0).doit()
-        out[f"G{a}{b}"] = _is_zero(gen - lin(diag[a, b]))
-    return out
+    comps = ((0, 0), (0, 1), (1, 0), (1, 1), (2, 2), (3, 3))
+    exprs = [lin(sysd["gmix"][a, b]).subs(f["h"], 0).doit() - lin(diag[a, b]) for a, b in comps]
+    return {f"G{a}{b}": ok for (a, b), ok in zip(comps, cws.ordered_map(zero_item, exprs, min_items=1), strict=True)}
 
 
 def radial_gauge(sysd: dict[str, Any], xi: sp.Expr) -> dict[str, sp.Expr]:
@@ -187,11 +195,13 @@ def time_gauge(sysd: dict[str, Any], tt: sp.Expr) -> dict[str, sp.Expr]:
 
 def check_g2(sysd: dict[str, Any]) -> dict[str, bool]:
     xi, tt = sp.Function("xi")(Y), sp.Function("T")(Y)
-    f, out = sysd["fields"], {}
+    f = sysd["fields"]
+    keys, exprs = [], []
     for name, vals in (("radial", radial_gauge(sysd, xi)), ("time", time_gauge(sysd, tt))):
         for key, e in sysd["resid"].items():
-            out[f"{name}_E{key[0]}{key[1]}"] = _is_zero(_subs_fields(e, f, vals))
-    return out
+            keys.append(f"{name}_E{key[0]}{key[1]}")
+            exprs.append(_subs_fields(e, f, vals))
+    return dict(zip(keys, cws.ordered_map(zero_item, exprs, min_items=1), strict=True))
 
 
 def omega3_rep() -> dict[Any, sp.Expr]:

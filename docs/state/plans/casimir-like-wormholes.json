@@ -13,7 +13,7 @@
   "state": "active",
   "scope": "General-omega identities, tidal and transit bounds, the evidence ladder (Lamoreaux, Schine, White 2021, Mallett, arXiv:2506.05534), radial stability of even modes under declared closures, the Lean successor module in gororoba-math, and adjudication of the private ChatGPT wormhole and Casimir claims; no provider jobs.",
   "owner": "casimir-like-wormholes research",
-  "next_action": "Open: the even-branch count, identity, outer-tail remainder and indefinite-form bound of the stiffness law; odd perturbations in a gauge other than the comoving one and the tangential-response conjecture; the Rust module from the Lean statements. The model-independent step closed on its stop report.",
+  "next_action": "Open: the even-branch count, identity, outer-tail remainder and indefinite-form bound of the stiffness law; the Rust module from the Lean statements. The odd-gauge and tangential-response step closed on predictions-first records. The model-independent step closed on its stop report.",
   "reconciliation": {
     "status": "verified",
     "note": "Audited against main c6ad55197 and the merged PRs 1146 to 1148 and gororoba-math 172; the omega = 3 reproduction keeps its bytes and the extensions live in two new scripts."
