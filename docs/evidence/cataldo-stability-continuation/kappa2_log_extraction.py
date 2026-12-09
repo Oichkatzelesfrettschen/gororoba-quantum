@@ -22,9 +22,16 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 from typing import Any
 
 import mpmath as mp
+
+ROOT = Path(__file__).resolve().parents[3]
+if str(ROOT / "gororoba_quantum") not in sys.path:
+    sys.path.insert(0, str(ROOT / "gororoba_quantum"))
+
+from parallel import ordered_map  # noqa: E402
 
 DPS = 40
 TOL_EXP = -45
@@ -217,8 +224,14 @@ CASES = [
 ]
 
 
-def run_case(mu: Any, a: Any, b3: Any, b4: Any, qs: list[Any]) -> dict[str, Any]:
-    rs = [amplitude_sq(q, mu, a, 0, 0) / amplitude_sq(q, mu, a, b3, b4) for q in qs]
+def ratio_item(item: tuple[Any, Any, Any, Any, Any]) -> Any:
+    """R(q) = |A_0|^2 / |A|^2 for one (mu, a, b3, b4, q); a spawned worker sets its own working precision."""
+    mu, a, b3, b4, q = item
+    mp.mp.dps = DPS
+    return amplitude_sq(q, mu, a, 0, 0) / amplitude_sq(q, mu, a, b3, b4)
+
+
+def run_case(mu: Any, rs: list[Any], qs: list[Any]) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for bname, basis in BASES.items():
         for lo in (-4.0, -3.5):
@@ -301,10 +314,14 @@ def main(argv: list[str]) -> int:
         ap.error("--out FILE, --predict or --self-test")
     qs = q_grid(*Q_GRID_LOG10, Q_POINTS)
     record: dict[str, Any] = {"dps": DPS, "q_grid_log10": list(Q_GRID_LOG10), "q_points": Q_POINTS, "results": {}}
+    keys = [(key, name) for key in mus for name, *_ in CASES]
+    items = [(mus[key], mp.mpf(a), mp.mpf(b3), mp.mpf(b4), q) for key in mus for _, a, b3, b4 in CASES for q in qs]
+    flat = ordered_map(ratio_item, items, min_items=1)
+    ratios = {kn: flat[i * len(qs) : (i + 1) * len(qs)] for i, kn in enumerate(keys)}
     for key, mu in mus.items():
         record["results"][key] = {"mu": _s(mu), "predictions": {n: _s(v) for n, v in predictions(mu).items()}}
-        for name, a, b3, b4 in CASES:
-            res = run_case(mu, mp.mpf(a), mp.mpf(b3), mp.mpf(b4), qs)
+        for name, *_ in CASES:
+            res = run_case(mu, ratios[(key, name)], qs)
             record["results"][key][name] = {f: {k: _s(v) for k, v in d.items()} for f, d in res.items()}
             print(key, name, _s(res["full9_from_1e-4"]["gamma"]), flush=True)
     with open(args.out, "w", encoding="utf-8") as fh:
