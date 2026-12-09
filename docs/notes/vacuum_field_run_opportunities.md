@@ -180,11 +180,14 @@ the [wormhole reconciliation](topics/casimir-wormhole-zpe-reconciliation.md#the-
 - **(b) Lean closed forms against the script.** [E] Work: bind the closed forms of `TwoQubitTeleportation.lean` to
   [qet_two_qubit_reference.py](../../scripts/qet_two_qubit_reference.py). The comparison script
   `ci/compare_qet_closed_forms.sh` exists on the gororoba-math branch under review: it states
-  `|lean - reference| < 1e-9` at nine rational couplings and five flip probabilities, proves each by `norm_num` with
-  warnings as errors, and rejects the same file with one reference value shifted by 1e-6. Dependency: the merge of
-  that branch, then a rerun of the script whenever `qet_two_qubit_reference.py` changes, since the script prints the
-  reference digest it compared. Acceptance: exit 0 on the merged `main` with the printed digest equal to the digest of
-  the checked-in reference, and exit 1 on the mutant.
+  `|lean - reference| < 1e-9` for `injected`, `bobDrop`, `noisyDrop` and both Hamiltonian matrices at thirteen
+  rational couplings, four with a negative h or k, and five flip probabilities. It decides each statement in exact
+  rationals before Lean checks it, proves each by `norm_num` with warnings as errors, and compiles a second file that
+  states the rejection of one reference value shifted by 1e-6. Dependency: the merge of that branch, then a rerun of
+  the script whenever `qet_two_qubit_reference.py` changes, since the script prints the reference digest it
+  compared. Acceptance: exit 0 on the merged `main` with the printed digest equal to the digest of the checked-in
+  reference, which includes the compiled rejection of the shifted value; exit 1 on a reference value outside the
+  tolerance or a shifted value the comparison accepts.
 - **(c) Retained records at N = 512 and 1024.** [E] Work: add both lengths to the critical set of
   [qet_chain_reference.py](../../scripts/qet_chain_reference.py) and regenerate `record.json` with `--out`, so the
   exploratory exponents of the README (4.448 and 4.483 in the window d = 4 to 14) become retained. Dependency: one

@@ -311,9 +311,10 @@ r0 = 1e8 m and omega = 3. It admits two exact rewritings, and the second reading
 rewritings do not supply.
 
 - **Exact, proved in the source at the cited commit.** `gororoba-math:lean/GororobaMath/Relativity/CasimirPlate.lean`
-  (commit `25de4d576fe9165f11ab7e41e7bcb6e382d5fa80`, SHA-256
-  `709a02ae913e86ff0c30de7790b618e885007af36b1bc1b4cbfbceebed776079`; the commit sits on a gororoba-math branch under
-  review and is not on its main branch). `garattiniLambda_eq_areaCount` writes
+  (commit `0c809bdc69c1a80dc2b18c604376c656a4c58f5c`, SHA-256
+  `778ec0e01019dd9c619ee626494de3f61f9b187493f94e2fbfad04c4181f07f7`; the commit sits on a gororoba-math branch under
+  review and is not on its main branch). For omega and l_P nonzero, which both theorems take as hypotheses,
+  `garattiniLambda_eq_areaCount` writes
   Lambda = (90/(omega pi^4)) (4 pi r0^2/(4 l_P^2)), the throat area in units of 4 l_P^2 times a coefficient, and
   `garattiniLambda_mul_lPsq` writes Lambda l_P^2 = (90/(omega pi^3)) r0^2. Both follow from the definition of Lambda.
   They restate the gap as a count of Planck-sized cells and leave it open: no mechanism supplies the area term or the
@@ -345,11 +346,13 @@ rewritings do not supply.
   q^2) carries no evidence of a common mechanism. Whether these modes renormalize G and count as species decides the
   Lambda reading and is listed in [the open-work list](../vacuum_field_run_opportunities.md#open-work) as item (d).
 - **Exact, from the two-qubit model.** `gororoba-math:lean/GororobaMath/QuantumEnergy/TwoQubitTeleportation.lean`
-  (commit `25de4d576fe9165f11ab7e41e7bcb6e382d5fa80`, SHA-256 `1b3538cfbc2c95c9d62274a37a94892ecf2f29729ab2443fe14d203419635bb9`) proves
-  `four_mul_bobDrop_lt_injected`: 4 E_B < E_A for the closed forms of
+  (commit `0c809bdc69c1a80dc2b18c604376c656a4c58f5c`, SHA-256 `1ba9b71800e618902de29fffe2d97e7656f9faddec5b59e31fe980b5f1c2248f`, on the same branch)
+  proves `four_mul_bobDrop_lt_injected` for h nonzero and every k: 4 E_B < E_A for the closed forms of
   [scripts/qet_two_qubit_reference.py](../../../scripts/qet_two_qubit_reference.py), at h = k = 1 E_A = 0.707 and
-  E_B = 0.115. The bound is a model identity in dimensionless spin energies, with no field stress-energy. Bob's local
-  energy drop stays under a quarter of the energy Alice's measurement injects, and the chain reference
+  E_B = 0.115. The sharper `bobDrop_mul_lt_injected`, for h and k both nonzero, states (4 k^2 + 2 h^2) E_B < k^2 E_A;
+  the factor k^2/(4 k^2 + 2 h^2) stays under 1/4 and rises toward it as k/h grows, and at h = k = 1 it reads
+  E_B < E_A/6 = 0.118. The bounds are model identities in dimensionless spin energies, with no field stress-energy.
+  Bob's local energy drop stays under a quarter of the energy Alice's measurement injects, and the chain reference
   ([README](../../evidence/qet-chain-reference/README.md)) carries the same protocol to distance, where E_B falls as a
   power or exponential of the separation.
 
@@ -595,12 +598,14 @@ its declared response law; a model-independent statement remains open. The revie
   `gammaSq_lt_one_of_regimeIII`; N7: `transit_fourth_power`, `transit_fourth_power_omega`. The axioms are
   `propext`, `Classical.choice` and `Quot.sound`; `leanchecker` replays the module.
 - Plate and teleportation closed forms: `gororoba-math:lean/GororobaMath/Relativity/CasimirPlate.lean` (SHA-256
-  `709a02ae913e86ff0c30de7790b618e885007af36b1bc1b4cbfbceebed776079`) and
+  `778ec0e01019dd9c619ee626494de3f61f9b187493f94e2fbfad04c4181f07f7`) and
   `gororoba-math:lean/GororobaMath/QuantumEnergy/TwoQubitTeleportation.lean` (SHA-256
-  `1b3538cfbc2c95c9d62274a37a94892ecf2f29729ab2443fe14d203419635bb9`), both at commit
-  `25de4d576fe9165f11ab7e41e7bcb6e382d5fa80` on a branch under review; the section [The amplitude ratio as a count](#the-amplitude-ratio-as-a-count-ei)
-  uses `garattiniLambda_eq_areaCount`, `garattiniLambda_mul_lPsq` and `four_mul_bobDrop_lt_injected`. The script
-  `ci/compare_qet_closed_forms.sh` on that branch compares the teleportation forms with the checked-in reference.
+  `1ba9b71800e618902de29fffe2d97e7656f9faddec5b59e31fe980b5f1c2248f`), both at commit
+  `0c809bdc69c1a80dc2b18c604376c656a4c58f5c` on a branch under review; the section [The amplitude ratio as a count](#the-amplitude-ratio-as-a-count-ei)
+  uses `garattiniLambda_eq_areaCount`, `garattiniLambda_mul_lPsq`, `four_mul_bobDrop_lt_injected` and
+  `bobDrop_mul_lt_injected`. The script `ci/compare_qet_closed_forms.sh` on that branch states
+  `|lean - reference| < 1e-9` for `injected`, `bobDrop`, `noisyDrop` and both Hamiltonian matrices against the
+  checked-in reference, at thirteen rational couplings and five flip probabilities.
 - QET chain reference and open work: [qet-chain-reference](../../evidence/qet-chain-reference/README.md) and
   [vacuum_field_run_opportunities.md](../vacuum_field_run_opportunities.md#open-work)
 - Cone deficit (N10): `gororoba-math:lean/GororobaMath/Relativity/ConeDeficit.lean` (commit `3a27951af`, SHA-256
