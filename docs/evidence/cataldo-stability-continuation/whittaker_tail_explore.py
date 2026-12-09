@@ -1,11 +1,13 @@
 """Exploratory first-order (Born) error of a Whittaker comparison for the outer tail of the even radial equation.
 
-In the areal variable rho = r - 1 the outer equation is u'' = (kappa^2 (1 + a / rho) + V_r) u, kappa = s / sqrt(3), a = 4/3
+In the areal variable rho = r - 1 the outer equation is u'' = (kappa^2 (1 + a / rho) + V_r) u, kappa = s / sqrt(3),
+a = 4/3
 (outer_potential_exact.py). With V_r = V_inf / rho^2 + delta V, the delta V = 0 part is Whittaker's equation in
 z = 2 kappa rho with k = -a kappa / 2 and m^2 = V_inf + 1/4. The decaying solution is u = W (1 + h), W = W_{k,m}(z),
 and h solves h(rho) = int_rho^inf K(rho, tau) delta V(tau) (1 + h(tau)) d tau, with
 K(rho, tau) = G(rho, tau) W(tau) / W(rho), G = [W(rho) Y(tau) - Y(rho) W(tau)] / Wr the Cauchy function of any second
-solution Y (Wr = W Y' - W' Y, derivative in rho). Since (Y / W)' = Wr / W^2, K(rho, tau) = W(tau)^2 int_rho^tau W^-2 d sigma,
+solution Y (Wr = W Y' - W' Y, derivative in rho). Since (Y / W)' = Wr / W^2,
+K(rho, tau) = W(tau)^2 int_rho^tau W^-2 d sigma,
 which names neither Y nor Wr.
 
 For each case the script prints, at rho_out = 396 and 1996 (outer_tail_olver.rho_out_floor of l_out = 400, 2000):
@@ -144,12 +146,12 @@ def true_h(c: float, s: complex, wh: Whittaker, vr: Any) -> dict[str, Any]:
         method="DOP853",
         rtol=1e-12,
         atol=1e-30,
-        t_eval=[float(RHO_OUT[1]), float(RHO_OUT[0])],
+        t_eval=[float(ro) for ro in reversed(RHO_OUT)],
     )
     require(sol.success and sol.y.shape[1] == 2, f"inward integration failed: {sol.message}")
     ws = wh.w(rho_s)
     out: dict[str, Any] = {"rho_start": rho_s, "start_h_bound": M_MAJORANT / (2 * rho_s)}
-    for idx, ro in enumerate(RHO_OUT):
+    for idx, ro in enumerate(reversed(RHO_OUT)):  # t_eval runs from the larger rho_out to the smaller
         u, v = complex(sol.y[0][idx]), complex(sol.y[1][idx])
         ratio = u * complex(ws / wh.w(ro))
         lw = complex(wh.log_derivative(ro))
@@ -243,7 +245,7 @@ def born_case(item: tuple[str, float, int]) -> dict[str, Any]:
 
 
 def control_row(item: tuple[str, float, float]) -> dict[str, Any]:
-    """delta V = c / rho^2 shifts m to m' = sqrt(m^2 + c): exact h = W_{k,m'} / W_{k,m} - 1 against the first-order sum."""
+    """delta V = c / rho^2 shifts m to sqrt(m^2 + c): exact h = W_{k,m'} / W_{k,m} - 1 against the first-order sum."""
     c_text, im_s, pert = item
     mp.mp.dps = DPS
     wh = Whittaker(rational(c_text), complex(RE_S, im_s))
@@ -286,7 +288,10 @@ def numeric_checks() -> dict[str, Any]:
     # the reduction identity K = W(tau)^2 int_rho^tau W^-2, by Gauss-Legendre in sigma
     xs, wts = np.polynomial.legendre.leggauss(40)
     span = rho2 - rho
-    integral = sum(span / 2 * mp.mpf(float(wt)) / wh.w(rho + span / 2 * (1 + mp.mpf(float(x)))) ** 2 for x, wt in zip(xs, wts, strict=True))
+    integral = sum(
+        span / 2 * mp.mpf(float(wt)) / wh.w(rho + span / 2 * (1 + mp.mpf(float(x)))) ** 2
+        for x, wt in zip(xs, wts, strict=True)
+    )
     k_red = wh.w(rho2) ** 2 * integral
     k_full = k_y * wh.w(rho2) / wh.w(rho)
     return {
@@ -320,9 +325,7 @@ def self_test() -> None:
     rho, cs = sp.Symbol("rho"), sp.Symbol("C")
     expr = sp.sympify(rec["V_rho"], locals={"C": cs, "rho": rho})
     for c_text, r in (("10", 400), ("16/5", 1000)):
-        exact = sp.N(
-            (expr - ((cs * cs - 8 * cs + 384) / 64) / rho**2).subs({cs: sp.Rational(c_text), rho: r}), 30
-        )
+        exact = sp.N((expr - ((cs * cs - 8 * cs + 384) / 64) / rho**2).subs({cs: sp.Rational(c_text), rho: r}), 30)
         got = delta_v(mp.mpf(r), rational(c_text), num, den)
         require(abs(got - mp.mpf(str(exact))) < mp.mpf(10) ** -25 * abs(got), f"delta V at C = {c_text}, rho = {r}")
     row = control_row(("10", 1.85e-3, CONTROL_C))
