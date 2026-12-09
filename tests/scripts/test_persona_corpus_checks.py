@@ -118,3 +118,12 @@ def test_two_decompositions_reconcile_to_derived_values() -> None:
     peak, average = result["peak_power_instantaneous_W"], result["peak_power_cycle_average_W"]
     if not (isinstance(peak, float) and isinstance(average, float)) or abs(peak / (2 * average) - 1) > 1e-12:
         raise AssertionError("instantaneous and averaged power")
+
+
+def test_scalar_zpe_audit_numbers() -> None:
+    result = claims.scalar_zpe_audit()
+    if result["zero_product_control_norm_sq"] == 0:
+        raise AssertionError("the sign-flipped zero-product control vanished")
+    volts = result["pyroelectric_volts"]
+    if not (isinstance(volts, list) and 28 < volts[0] < 29 and 150 < volts[1] < 152):
+        raise AssertionError(f"pyroelectric scale {result['pyroelectric_volts']}")

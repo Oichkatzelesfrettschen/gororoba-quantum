@@ -1365,6 +1365,90 @@ def decomposition_reconciliation() -> dict[str, object]:
     }
 
 
+# Inputs of the scalar-ZPE audit of 2026-12-08 (filed in gororoba-documents-private, cited by sha256 in the note).
+AUDIT_GAMMA_SM_MEV = 4.07  # assumed Standard Model Higgs width
+AUDIT_BR_INVISIBLE = 0.107  # ATLAS 2023 combination, observed 95% CL
+AUDIT_PYRO_C_M2_K = (1e-6, 4e-6)  # assumed pyroelectric coefficient range
+AUDIT_EPS_R = (6.0, 8.0)
+AUDIT_SLAB_M = 2e-3
+AUDIT_CASCADE_P = 0.3
+AUDIT_ENTROPY_BANDS = {50: (3.61, 3.73), 100: (4.32, 4.42), 200: (5.00, 5.12)}
+
+
+def scalar_zpe_audit() -> dict[str, object]:
+    """The deterministic numbers of the scalar-ZPE audit: Casimir pressure and the unit error of the proposed term,
+    the Higgs-portal bound, the pyroelectric voltage scale, kT, histogram-entropy ceilings, the binomial-cascade
+    f(alpha) range, the averaging law and the sedenion zero product.
+
+    The audit's seeded sample statistics (Runs A, B, D and the sampled Run C columns) are not recomputed here;
+    scripts/cd_random_defect_spectral.py replaces Run C by exact moments.
+    """
+    pressure = {f"{d:g}": -(math.pi**2) * HBAR * C / (240 * d**4) for d in (100e-9, 300e-9, 1e-6)}
+    require(close(pressure["1e-07"], -13.0, 0.01), "ideal Casimir pressure at 100 nm")
+    require(close(pressure["3e-07"], -0.161, 0.01), "ideal Casimir pressure at 300 nm")
+    require(close(pressure["1e-06"], -1.30e-3, 0.01), "ideal Casimir pressure at 1 um")
+    # -d/dd of the energy-like quantity pi^2 hbar c / (240 d^4) is a pressure gradient: Pa per m, i.e. N/m^3,
+    # positive (repulsive sign) where the Casimir pressure is negative.
+    d = 100e-9
+    proposed = 4 * math.pi**2 * HBAR * C / (240 * d**5)
+    require(proposed > 0 > pressure["1e-07"] and close(proposed, 4 * abs(pressure["1e-07"]) / d, 1e-12), "sign")
+    gamma_inv = AUDIT_BR_INVISIBLE / (1 - AUDIT_BR_INVISIBLE) * AUDIT_GAMMA_SM_MEV * 1e-3
+    vev = 1 / math.sqrt(math.sqrt(2) * sc.physical_constants["Fermi coupling constant"][0])
+
+    def portal_bound(mass: float) -> float:
+        return math.sqrt(32 * math.pi * HIGGS_GEV * gamma_inv / (vev**2 * math.sqrt(1 - 4 * mass**2 / HIGGS_GEV**2)))
+
+    require(close(gamma_inv * 1e3, 0.488, 0.01), "invisible-width bound")
+    require(close(portal_bound(0.0), 1.0e-2, 0.02), "light-scalar portal bound")
+    require(close(portal_bound(60.0), 1.9e-2, 0.03), "portal bound at 60 GeV")
+    volts = [p * AUDIT_SLAB_M / (EPS0 * eps) for p in AUDIT_PYRO_C_M2_K for eps in AUDIT_EPS_R]
+    require(close(min(volts), 28.2, 0.01) and close(max(volts), 150.6, 0.01), "pyroelectric voltage scale")
+    kt = sc.k * 300 / sc.e
+    require(close(kt, 0.02585, 0.001) and close(sc.k * 300 / sc.h, 6.25e12, 0.001), "kT and kT/h at 300 K")
+    ceilings = {b: math.log(b) for b in AUDIT_ENTROPY_BANDS}
+    require(all(high < ceilings[b] for b, (_, high) in AUDIT_ENTROPY_BANDS.items()), "a band above ln B")
+    require(close(ceilings[200] - ceilings[100], math.log(2), 1e-12), "doubling B moves the ceiling by ln 2")
+    p = AUDIT_CASCADE_P
+    spectrum = []
+    for q in range(-5, 6):
+        weights = (p**q, (1 - p) ** q)
+        total = sum(weights)
+        alpha = -(weights[0] * math.log2(p) + weights[1] * math.log2(1 - p)) / total
+        spectrum.append((q, alpha, q * alpha + math.log2(total)))
+    f_values = [f for _, _, f in spectrum]
+    require(max(f_values) == 1.0 and abs(min(f_values) - 0.108) < 0.002, "binomial cascade f(alpha) range")
+    admissible = all(alpha > 0 and 0 <= f <= 1 for _, alpha, f in spectrum)
+    require(admissible, "cascade spectrum outside alpha >= 0, 0 <= f <= 1")
+    alphas = [alpha for _, alpha, _ in spectrum]
+    require(abs(min(alphas) - 0.532) < 0.002 and abs(max(alphas) - 1.720) < 0.002, "binomial cascade alpha range")
+    # Var(mean of N iid components) = sigma^2 / N: a 32-component series sits 8 times below a 4-component one.
+    require(Fraction(1, 32) / Fraction(1, 4) == Fraction(1, 8), "averaging law")
+    t = cd_table(16)
+    left = np.zeros(16, dtype=np.int64)
+    left[[1, 10]] = 1
+    right = np.zeros(16, dtype=np.int64)
+    right[4], right[15] = 1, -1
+    flipped = right.copy()
+    flipped[15] = 1
+    zero = np.einsum("pqr,p,q->r", t, left, right)
+    control = np.einsum("pqr,p,q->r", t, left, flipped)
+    require(not zero.any() and control.any(), "(e1 + e10)(e4 - e15) = 0 with a nonzero sign-flipped control")
+    return {
+        "casimir_pressure_Pa": pressure,
+        "proposed_term_N_m3_at_100nm": proposed,
+        "higgs_invisible_width_bound_MeV": gamma_inv * 1e3,
+        "higgs_vev_GeV": vev,
+        "portal_bound_light": portal_bound(0.0),
+        "portal_bound_60GeV": portal_bound(60.0),
+        "pyroelectric_volts": [min(volts), max(volts)],
+        "kT_eV": kt,
+        "entropy_ceilings": {str(b): v for b, v in ceilings.items()},
+        "cascade_f_range": [min(f_values), max(f_values)],
+        "cascade_alpha_range": [min(a for _, a, _ in spectrum), max(a for _, a, _ in spectrum)],
+        "zero_product_control_norm_sq": int(control @ control),
+    }
+
+
 SECTIONS: dict[str, Callable[..., object]] = {
     "sl2": sl2_brackets,
     "e8": e8_structure,
@@ -1395,6 +1479,7 @@ SECTIONS: dict[str, Callable[..., object]] = {
     "associator_characters": associator_characters,
     "albert_table_cross_check": albert_table_cross_check,
     "decomposition_reconciliation": decomposition_reconciliation,
+    "scalar_zpe_audit": scalar_zpe_audit,
 }
 
 
