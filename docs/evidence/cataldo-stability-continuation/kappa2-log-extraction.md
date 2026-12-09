@@ -136,6 +136,12 @@ corrected here:
 - "P5 tests the absence of an a^2 ln term": every pure-a term cancels in R by construction, so P5 tests only the
   absence of an a b3^2 cross term; the exact Whittaker ratio, analytic in k, excludes the a^2 ln k term.
 
+### Parallel dispatch (hosted review)
+
+The hosted review asked for the 400 independent amplitude integrations to run through `parallel.ordered_map`, as the
+repository requires. The script at `1bf23b121` (sha256 `9c66fe914b727e4e09d71fc49a56212dc693dfaa4ade24376684015e55f4d64a`)
+does so and reproduces the retained JSON byte for byte, in 11.6 s against 137 s serially.
+
 ## Post-hoc consistency with the Wigner rows: expectation
 
 Written before the computation, from a hand estimate on rows already seen in
