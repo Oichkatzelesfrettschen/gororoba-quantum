@@ -1651,6 +1651,13 @@
     {
       "suite": "core",
       "cwd": "gororoba_quantum",
+      "cmd": "\"$PYTHON\" -W error ../scripts/cd_random_defect_spectral.py --check ../docs/evidence/cd-random-defect-spectral/record.json",
+      "name": "core-241",
+      "seconds": 17.5
+    },
+    {
+      "suite": "core",
+      "cwd": "gororoba_quantum",
       "cmd": "\"$PYTHON\" -W error ../scripts/singular_sector_dynamics.py --check-fake-backend ../docs/evidence/singular_sector_dynamics/fakefez_amplification.json",
       "name": "core-242",
       "seconds": 107.3,
