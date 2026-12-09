@@ -1,0 +1,139 @@
+"""Contracts of the free-fermion chain reference: exact structure, dense agreement, controls and the retained record."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+import pytest
+import qet_chain_reference as chain_reference
+import qet_two_qubit_reference as two_qubit
+
+ROOT = Path(__file__).resolve().parents[2]
+RECORD = ROOT / "docs/evidence/qet-chain-reference/record.json"
+
+
+def phase_chain(n: int, g: float) -> chain_reference.Chain:
+    return chain_reference.ground_chain(n, 1.0, chain_reference.coupling(g))
+
+
+def test_pfaffian_elimination_matches_the_definition_and_a_dropped_pivot_sign_fails() -> None:
+    if not chain_reference.check_pfaffian():
+        raise AssertionError("the Pfaffian departs from its first-row expansion")
+    with chain_reference.patched("pfaffian", lambda m: chain_reference._pfaffian(m, False)):
+        if chain_reference.check_pfaffian():
+            raise AssertionError("a Pfaffian without its pivot sign passed the fixtures")
+
+
+def test_majorana_map_reproduces_every_pauli_string_on_three_qubits() -> None:
+    if not chain_reference.check_majorana_map():
+        raise AssertionError("a Pauli string differs from its Majorana monomial")
+    with chain_reference.patched("majorana_multiply", lambda x, y: chain_reference._majorana_multiply(x, y, False)):
+        if chain_reference.check_majorana_map():
+            raise AssertionError("Majorana products without anticommutation signs passed")
+
+
+@pytest.mark.parametrize("coupling", chain_reference.TWO_QUBIT_COUPLINGS)
+def test_two_sites_reproduce_the_two_qubit_script(coupling: float) -> None:
+    reference = two_qubit.protocol(1.0, coupling)
+    chain = chain_reference.ground_chain(2, 1.0, coupling)
+    for a, b in ((0, 1), (1, 0)):
+        row = chain_reference.pair_row(chain, a, b)
+        for key, expected in (
+            ("E_A", reference["injected"]),
+            ("E_B", reference["extracted"]),
+            ("total_after", reference["total_after"]),
+        ):
+            if abs(row[key] - expected) > 1e-12:
+                raise AssertionError(f"k = {coupling}, pair {(a, b)}: {key} {row[key]} against {expected}")
+
+
+@pytest.mark.parametrize("g", [g for _, g in chain_reference.PHASES])
+def test_free_fermions_match_dense_diagonalization_at_eight_sites(g: float) -> None:
+    summary = chain_reference.dense_item((8, 1.0, chain_reference.coupling(g), True))
+    worst = summary["max_abs_difference"]
+    for key in ("E_A", "total", "E_B", "C_b", "A_ab", "constant"):
+        if worst[key] > 1e-10:
+            raise AssertionError(f"g = {g}: {key} differs by {worst[key]}")
+    if summary["pairs"] != 56:
+        raise AssertionError("every ordered pair of eight sites is compared")
+
+
+@pytest.mark.parametrize("g", [g for _, g in chain_reference.PHASES])
+def test_closed_forms_and_controls_hold_for_every_pair(g: float) -> None:
+    chain = phase_chain(12, g)
+    rows = [chain_reference.pair_row(chain, a, b) for a in range(12) for b in range(12) if a != b]
+    summary = chain_reference.all_pairs_summary(rows)
+    for key in (
+        "max_abs_E_B_minus_closed",
+        "max_abs_A_minus_h_YY",
+        "max_abs_C_minus_closed",
+        "max_abs_E_A_minus_h_Z",
+        "max_abs_wrong_sign_rise_minus_closed",
+        "max_abs_no_communication_minus_closed",
+        "max_sinusoid_residual",
+    ):
+        if summary[key] > 1e-11:
+            raise AssertionError(f"g = {g}: {key} = {summary[key]}")
+    if (
+        summary["passivity_margin_min"] < 0
+        or summary["wrong_sign_rise_minus_E_B_min"] <= 0
+        or summary["no_communication_max"] > 1e-12
+    ):
+        raise AssertionError(f"g = {g}: a control failed: {summary}")
+
+
+def test_product_state_extracts_nothing_and_the_coupled_chain_does() -> None:
+    if not chain_reference.check_product_state(0.0) or chain_reference.check_product_state(0.5):
+        raise AssertionError("the k = 0 control and its coupled mutant no longer separate")
+
+
+def test_planted_faults_are_caught() -> None:
+    if chain_reference.self_test() != 0:
+        raise AssertionError("the self-test failed")
+
+
+def test_unresolved_lowest_mode_keeps_even_parity_and_zero_energy() -> None:
+    chain = phase_chain(24, 0.5)
+    if abs(chain.energy()) > 1e-9 or abs(chain.expect(chain_reference.parity_string(24)) - 1) > 1e-9:
+        raise AssertionError("the ordered chain left its even-parity ground state")
+    if abs(chain.expect(((12, chain_reference.X_LETTER),))) > 1e-12 or chain.expect(((8, 1), (16, 1))) < 0.9:
+        raise AssertionError("the cat state loses <X> = 0 or its long-range order")
+    gamma = chain.gamma
+    if np.abs(gamma @ gamma + np.eye(2 * 24)).max() > 1e-10:
+        raise AssertionError("the covariance is not that of a pure Gaussian state")
+
+
+def test_exponential_and_power_fits_recover_planted_laws() -> None:
+    kappa, power = 1.3, 2.5
+    rows = [
+        {"d": d, "A_ab": 1.0, "E_B_closed": math.exp(0.4 - kappa * d) * d ** (-power), "YY": d ** (-2.25)}
+        for d in range(1, 25)
+    ]
+    fit = chain_reference.fit_rows(rows, (6, 20), "exponential")
+    if abs(fit["kappa"] - kappa) > 1e-9 or abs(fit["power"] - power) > 1e-9:
+        raise AssertionError(f"exponential fit {fit}")
+    if abs(chain_reference.fit_rows(rows, (4, 14), "power", "YY")["exponent"] - 2.25) > 1e-9:
+        raise AssertionError("power fit")
+
+
+def test_retained_record_validates_and_names_the_current_script() -> None:
+    record = json.loads(RECORD.read_text(encoding="utf-8"))
+    chain_reference.validate(record)
+    digest = hashlib.sha256((ROOT / "scripts/qet_chain_reference.py").read_bytes()).hexdigest()
+    if record["sources"]["qet_chain_reference.py"] != digest:
+        raise AssertionError("the retained record was written by another version of the script")
+
+
+@pytest.mark.audit
+@pytest.mark.parametrize("g", [g for _, g in chain_reference.PHASES])
+def test_free_fermions_match_dense_diagonalization_at_twelve_sites(g: float) -> None:
+    summary = chain_reference.dense_item((12, 1.0, chain_reference.coupling(g), True))
+    for key, value in summary["max_abs_difference"].items():
+        if key == "angle":
+            continue
+        if value > 1e-10:
+            raise AssertionError(f"g = {g}: {key} differs by {value}")
