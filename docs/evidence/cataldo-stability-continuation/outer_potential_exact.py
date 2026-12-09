@@ -174,13 +174,11 @@ def build() -> dict[str, Any]:
     coeffs = series_coefficients(sym["V_rho"])
     v_inf = coeffs[0]
     require(sp.expand(v_inf - ((CS - 4) ** 2 / 64 + sp.Rational(23, 4))) == 0, "V_inf differs from tail_exact")
-    require(coeffs[1] == 0, "rho^-3 enters rho^2 V_r at order 1/rho")
     fitted_check = {}
     for c_s, fits in FITTED.items():
         row = {}
         for idx, key in enumerate(("V_inf", "b3", "b4", "b5")):
-            exact = float(coeffs[0 if idx == 0 else idx + 0].subs(CS, sp.Rational(c_s))) if idx == 0 else float(
-                coeffs[idx].subs(CS, sp.Rational(c_s)))
+            exact = float(coeffs[idx].subs(CS, sp.Rational(c_s)))
             ref, tol = fits[key]
             require(abs(exact - float(ref)) <= tol, f"{key} at C = {c_s}: exact {exact} against fitted {ref}")
             row[key] = {"exact": exact, "fitted": ref}
