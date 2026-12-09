@@ -41,3 +41,16 @@ against it. Throat radii: r0 = 1e8 m (Cataldo), 1e-15 m (femto), 1.0166 l_P (Gar
   2 +- 0.1) and T -> 1 for omega r0 >> 1; an electromagnetic l = 1 wave falls faster (slope near 4). A useful channel
   through a femto throat therefore needs wavelengths near 1e-15 m, quanta near 1 GeV.
 - Against: a low-frequency slope outside 2 +- 0.1 for the scalar s-wave.
+
+## Addendum, 2026-12-09T23:09:32Z: after the first run, before the second
+
+The first run (grid from k r0 = 0.01) matched P1 to P4 and the scalar slope of P5 (2.004). The electromagnetic l = 1
+slope read 6.002, not the "near 4" of P5; that deviation is kept as a finding: each of the two centrifugal barriers
+contributes (k r0)^(2l+1), so T scales as (k r0)^(4l+2). Revised claim, tested on a fresh grid that adds
+k r0 = 0.001 and 0.002:
+
+- P5a. Matching the zero-energy solutions r and r arctan(l/r0) to e^(ikl) gives, for the massless scalar s-wave,
+  T = 4 (k r0)^2/(4 (k r0)^2 + pi^2), so T/(4 (k r0)^2/pi^2) -> 1. Prediction: at k r0 = 0.001 the ratio lies within
+  2e-4 of 1 (the first run read 1.0013 at k r0 = 0.01, an error that shrinks in proportion to k r0). Against: a ratio
+  outside 1 +- 2e-4 at k r0 = 0.001.
+- P5b. Electromagnetic l = 1 slope between k r0 = 0.001 and 0.002 equals 6 within 0.01. Against: a slope outside.
