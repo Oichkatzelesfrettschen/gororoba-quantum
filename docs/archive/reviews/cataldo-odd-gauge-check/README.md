@@ -52,6 +52,14 @@ agy also checked the tensors symbolically. u.u = -1, chi.chi = 1 and u.chi = 0 h
 | G5 passes by construction | agy | accepted: the statement rests on the reduction's own check and on G2 at constant T |
 | s != 0 missing where the conclusion is stated; the decay conditions of X_c and n_c differ | agy | fixed by the same narrowing |
 | G1 omits G^1_0 and G^3_3 | codex | fixed: G1 checks six components, all true on the rerun |
-| Independent symbolic loops run serially | codex, agy | fixed: the Ricci components and the G1 and G2 zero tests run through ordered_map |
+| Independent symbolic loops run serially | codex, agy | fixed after the Advisor's check that the first fix left the Christoffel symbols, residual components and G3 reductions serial: all of them run through ordered_map, and the rerun keeps every value |
 | The plan's next_action still lists the closed items | agy | fixed |
 | n0' series printed with O(y^5) against O(y^4) in the JSON | agy | noted in "Review corrections" |
+
+## Advisor (last)
+
+- Found the first loop fix partial and the PR body stale; both are fixed.
+- Asked for a recorded key behind the gauge invariance of dR (`lagrangian_radius_perturbation` = 0 in G3).
+- Asked for a reading of the solver's odd-sector boundary conditions; the parity ghost point and the compactified grid
+  are cited in "Review corrections".
+- The remaining dispositions check out against the JSON and `time_gauge`.

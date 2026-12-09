@@ -49,6 +49,24 @@ def lin(e: sp.Expr) -> sp.Expr:
     return sp.expand(sp.diff(e, EPS).subs(EPS, 0).doit())
 
 
+def christoffel_item(item: tuple[int, int, int, sp.Matrix, sp.Matrix]) -> sp.Expr:
+    """Gamma^a_bc of the metric g with inverse gi, to first order in EPS."""
+    a, b, c, g, gi = item
+    e = sum(
+        sp.Rational(1, 2)
+        * gi[a, d]
+        * (sp.diff(g[d, b], COORDS[c]) + sp.diff(g[d, c], COORDS[b]) - sp.diff(g[b, c], COORDS[d]))
+        for d in range(4)
+    )
+    return sp.series(sp.expand(e), EPS, 0, 2).removeO()
+
+
+def residual_item(item: tuple[sp.Expr, sp.Expr]) -> sp.Expr:
+    """One component of (G^a_b - kappa T^a_b) at first order in EPS, divided by the mode factor."""
+    g_ab, t_ab = item
+    return sp.expand(lin(g_ab - KAP * t_ab) / MODE)
+
+
 def ricci_component(item: tuple[int, int, Any]) -> sp.Expr:
     """R_bc from the Christoffel symbols gam[a][b][c] = Gamma^a_bc."""
     b, c, gam = item
@@ -64,25 +82,9 @@ def einstein_general(g: sp.Matrix) -> tuple[sp.Matrix, Any]:
     """Mixed Einstein tensor G^a_b of a metric whose t-y block may be off-diagonal, to first order in EPS."""
     gi = g.inv()
     gi = gi.applyfunc(lambda e: sp.series(e, EPS, 0, 2).removeO())
-    gam = [
-        [
-            [
-                sum(
-                    sp.Rational(1, 2)
-                    * gi[a, d]
-                    * (sp.diff(g[d, b], COORDS[c]) + sp.diff(g[d, c], COORDS[b]) - sp.diff(g[b, c], COORDS[d]))
-                    for d in range(4)
-                )
-                for c in range(4)
-            ]
-            for b in range(4)
-        ]
-        for a in range(4)
-    ]
-    gam = [
-        [[sp.series(sp.expand(gam[a][b][c]), EPS, 0, 2).removeO() for c in range(4)] for b in range(4)]
-        for a in range(4)
-    ]
+    idx = [(a, b, c) for a in range(4) for b in range(4) for c in range(4)]
+    flat = cws.ordered_map(christoffel_item, [(a, b, c, g, gi) for a, b, c in idx], min_items=1)
+    gam = [[[flat[16 * a + 4 * b + c] for c in range(4)] for b in range(4)] for a in range(4)]
 
     pairs = [(b, c) for b in range(4) for c in range(4)]
     comps = cws.ordered_map(ricci_component, [(b, c, gam) for b, c in pairs], min_items=1)
@@ -132,10 +134,9 @@ def linear_system() -> dict[str, Any]:
     pr = (kpr0 + EPS * f["dpr"] * MODE) / KAP
     pt = (kpt0 + EPS * f["dpt"] * MODE) / KAP
     tmix = fluid_mixed(g, big_n, big_m, hh, EPS * f["v"] * MODE, rho, pr, pt)
-    resid = {
-        (a, b): sp.expand(lin(gmix[a, b] - KAP * tmix[a, b]) / MODE)
-        for a, b in ((0, 0), (0, 1), (1, 0), (1, 1), (2, 2))
-    }
+    comps = ((0, 0), (0, 1), (1, 0), (1, 1), (2, 2))
+    values = cws.ordered_map(residual_item, [(gmix[a, b], tmix[a, b]) for a, b in comps], min_items=1)
+    resid = dict(zip(comps, values, strict=True))
     return {"fields": f, "background": (n0, m0, r0), "bg_matter": (krho0, kpr0, kpt0), "resid": resid, "gmix": gmix}
 
 
@@ -210,15 +211,16 @@ def omega3_rep() -> dict[Any, sp.Expr]:
     return {n0: sp.log(3 * r / (3 * r + 1)), m0: sp.log(2 * r / sp.sqrt(r + sp.Rational(1, 3))), r0: r}
 
 
+def bg_item(e: sp.Expr) -> sp.Expr:
+    """One expression on the omega = 3 background, simplified (an item of ordered_map)."""
+    return sp.simplify(e.subs(omega3_rep()).doit())
+
+
 def check_g3(sysd: dict[str, Any]) -> dict[str, str]:
     """Closure residuals on the radial pure-gauge perturbation, on the omega = 3 background."""
     xi, c = sp.Function("xi")(Y), sp.Symbol("C")
     vals = radial_gauge(sysd, xi)
-    rep = omega3_rep()
-    n0, m0, r0 = sysd["background"]
-
-    def on_bg(e: sp.Expr) -> sp.Expr:
-        return sp.simplify(e.subs(rep).doit())
+    n0, _, r0 = sysd["background"]
 
     ut = sp.exp(-n0)
     zeta = vals["v"] / (S * ut)  # Lagrangian displacement: delta u^y = s u^t zeta
@@ -229,13 +231,18 @@ def check_g3(sysd: dict[str, Any]) -> dict[str, str]:
     d_r = vals["X"] + zeta * sp.diff(r0, Y)
     r = 1 + Y**2
     # The omega = 3 background has kappa p_r0 = 3 kappa rho0; the law's C/r^5 multiplies the areal displacement.
-    lag_r = on_bg(d_pr - 3 * d_rho - c / r0**5 * d_r)
-    lag_t = on_bg(d_pt - 3 * d_rho)
-    eul_r = on_bg(vals["dpr"] - 3 * vals["drho"] - c / r0**5 * vals["X"])
-    eul_t = on_bg(vals["dpt"] - 3 * vals["drho"])
-    bg_ratio = on_bg(kpr0 - 3 * krho0)
+    exprs = [
+        d_pr - 3 * d_rho - c / r0**5 * d_r,
+        d_pt - 3 * d_rho,
+        vals["dpr"] - 3 * vals["drho"] - c / r0**5 * vals["X"],
+        vals["dpt"] - 3 * vals["drho"],
+        kpr0 - 3 * krho0,
+        d_r,
+    ]
+    lag_r, lag_t, eul_r, eul_t, bg_ratio, lag_radius = cws.ordered_map(bg_item, exprs, min_items=1)
     return {
         "background_kpr0_minus_3_krho0": str(bg_ratio),
+        "lagrangian_radius_perturbation": str(lag_radius),
         "lagrangian_radial": str(lag_r),
         "lagrangian_tangential": str(lag_t),
         "eulerian_radial": str(sp.factor(eul_r)),

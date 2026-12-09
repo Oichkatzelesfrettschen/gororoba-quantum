@@ -25,6 +25,7 @@
     "eulerian_radial_plus_2Cy_xi_over_r5": "0",
     "eulerian_tangential": "-4*y*(108*y**4 + 273*y**2 + 173)*xi(y)/(3*(y**2 + 1)**5*(3*y**2 + 4)**2)",
     "lagrangian_radial": "0",
+    "lagrangian_radius_perturbation": "0",
     "lagrangian_tangential": "0"
   },
   "G4": {

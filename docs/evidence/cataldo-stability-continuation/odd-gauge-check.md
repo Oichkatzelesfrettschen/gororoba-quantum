@@ -91,9 +91,16 @@ above is unchanged since f3dcfb5ca. These corrections narrow or fix statements o
 - **Reach of the conclusion (codex, blocking).** G4 is a throat statement for s != 0. It shows that a mode regular at
   the throat in any gauge has I0 = 0. The no-missed-mode conclusion needs one more fact.
   - The solver's X in the comoving gauge equals the Lagrangian radius perturbation dR = X + r0' delta u^y / (s u^t).
-    That quantity is gauge-invariant: the radial pure gauge changes X by r0' xi and delta u^y by -s u^t xi, and G3
-    shows that its Lagrangian residuals, dR among them, vanish.
-  - The solver poses both of its boundary conditions on dR: regularity at the throat, and decay at both ends.
+    That quantity is gauge-invariant: the radial pure gauge changes X by r0' xi and delta u^y by -s u^t xi, and the
+    rerun records dR = 0 on the pure gauge (key `lagrangian_radius_perturbation` of G3). The time map changes
+    neither X nor delta u^y.
+  - The solver's conditions sit on X, which is dR in its gauge.
+    - Parity: the finite-difference operator (`_operator` in scripts/cataldo_wormhole_stability.py) imposes it
+      through the ghost point X_0 = parity X_1.
+    - Decay: the compactified grid y = scale tan(pi z / 2) imposes it at both ends.
+    - The shooting solver starts the even sector from the throat series and the outer side from the decaying root.
+    - The throat indices 0 and 3 make every regular odd solution O(y^3), so X'(0) = 0 there without a separate
+      condition.
   - Its reduction contains the lapse perturbation n only through n', which it eliminates by the conservation law.
   - So a mode regular at the throat and decaying in its dR is in the solver's sector, whatever the asymptotics of the
     gauge displacements xi and T, including a lapse constant that differs between the two ends.
@@ -108,10 +115,17 @@ above is unchanged since f3dcfb5ca. These corrections narrow or fix statements o
   - the solver's own check that the reduction leaves no term outside X, X' and X'';
   - G2 at constant T, where the pure gauge n = s T, h = 0 solves the linearized equations.
 - **G1 component set (codex).** G1 now also compares G^1_0 and G^3_3, and both pass on the rerun below.
-- **Loops (codex).** The Ricci components and the G1 and G2 zero tests run through parallel.ordered_map.
+- **Loops (codex).** Every loop over independent symbolic items now runs through parallel.ordered_map:
+  - the 64 Christoffel symbols and the 16 Ricci components;
+  - the five residual components;
+  - the G1 and G2 zero tests;
+  - the six background reductions of G3.
+
+  G4 to G6 each reduce one expression in sequence, so they stay serial.
 - **G6 order.** The series of n0' is odd, so its remainder is O(y^5). The record prints O(y^4).
 
-Rerun after these changes: every key of the first record keeps its value, and G1 gains G10 = true and G33 = true.
+Rerun after these changes: every key of the first record keeps its value. G1 gains G10 = true and G33 = true, and G3
+gains lagrangian_radius_perturbation = 0.
 
 ## Corrections to odd-throat-gauge.md
 
