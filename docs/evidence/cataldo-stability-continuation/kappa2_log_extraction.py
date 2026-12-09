@@ -70,7 +70,8 @@ def _taylor_step(c: Any, u0: Any, du0: Any, h: Any, pc: list[Any], qc: list[Any]
         dval += dterm
         scale = max(abs(val), abs(h * dval))
         quiet = quiet + 1 if abs(term) < tol * scale and abs(h * dterm) < tol * scale else 0
-        if quiet >= 4:
+        # u_(n+2) depends on u_(n-2) .. u_(n+1), so a run of quiet terms must exceed that width.
+        if quiet >= 8:
             return val, dval
         n += 1
         if n > 4000:
@@ -85,15 +86,18 @@ def _outer_start(kappa: Any, a: Any, v2: Any, b3: Any, b4: Any, rho: Any) -> tup
     val = mp.mpc(0)
     dval = mp.mpc(0)
     n = 0
+    quiet = 0
     last = mp.inf
     while True:
         t = d[n] * rho ** (sigma - n)
         dt = d[n] * ((sigma - n) * rho ** (sigma - n - 1) - kappa * rho ** (sigma - n))
         val += t
         dval += dt
-        if n > 0 and abs(t) < tol * abs(val):
+        # A zero coefficient (d_1 = 0 at mu = 1/2, for example) must not end the three-term recurrence early.
+        quiet = quiet + 1 if n > 0 and abs(t) < tol * abs(val) else 0
+        if quiet >= 4:
             break
-        if n > 2 and abs(t) > last:
+        if n > 2 and quiet == 0 and abs(t) > last:
             raise RuntimeError("asymptotic series diverged before reaching tolerance; raise rho_far")
         last = abs(t)
         n += 1
@@ -232,9 +236,10 @@ def self_test() -> None:
     """Control 0: with b3 = b4 = 0, Im(B/A) from the Wronskian amplitude equals the exact Whittaker Im(B/A) times a
     real factor analytic in k^2 (from reading A at rho0), so the fit of got/want - 1 has zero q and q^2 ln q terms.
 
-    The mixing of that factor with the non-analytic part leaves terms of relative order q^(2 mu + 2) and q^(4 mu); the
-    basis carries the first, and the thresholds sit above the rest (3e-11 on c_q2L at mu = 1.7), eight orders below
-    the smallest predicted gamma. A solver error moves these coefficients at order one."""
+    The mixing of that factor with the non-analytic part leaves terms of relative order q^(2 mu + 2), q^(2 mu + 3)
+    (a != 0) and q^(2 mu + 4); the basis carries the first, and the thresholds sit above the rest (6.8e-10 on c_q2L at
+    mu = 1.7, a = 4/3), seven orders below the smallest predicted gamma. A solver error moves these coefficients at
+    order one."""
     mp.mp.dps = DPS
     qs = q_grid(-4.0, -2.0, 14)
     basis = ["q", "q2L", "q2", "q4", "q6", "q8", "qmix"]
