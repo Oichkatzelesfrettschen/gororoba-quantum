@@ -113,7 +113,13 @@ and the Kaggle noise-snapshot rule.
   need no approval.
 - The binding dry run and its submit run as one command,
   `sh scripts/approved_run.sh [--attempts N] [--check CMD] [--log DIR] -- FLAGS`
-  from the repository root, with FLAGS the case's live_run.py flags. It plans,
+  from the repository root, with FLAGS the case's live_run.py flags. It holds
+  one exclusive lock per `GOROROBA_IBM_ACCOUNT` value from its first plan
+  until it and each live_run.py it started have exited, so a second runner
+  with that value on the same host exits 6 and sends nothing while a runner
+  with another value proceeds. The lock joins neither two values that name
+  one instance nor runners on two hosts, and a direct `live_run.py --submit`
+  takes none. It plans,
   runs CMD from gororoba_quantum/ with RUN set to the dry run's directory (a
   self-check, a placement check, a digest or budget comparison), and on success
   submits with the identical flags, the record and its digest. The submit
