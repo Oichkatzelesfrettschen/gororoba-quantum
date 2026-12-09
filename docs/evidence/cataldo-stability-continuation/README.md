@@ -28,6 +28,13 @@
 The reconciliation note (`docs/notes/topics/casimir-wormhole-zpe-reconciliation.md`, section 4 and findings 3 and 7
 of the radial-stability section) reads both.
 
+- `even-root-count.md` holds the predictions, committed first, and the results of an argument-principle count of even
+  modes in Re(s) >= 7e-4 at 14 sampled C ([even_root_count.py](even_root_count.py), record `even-root-count.json`).
+- `finite-part-form-index.md` proves that the finite-part form has at most one negative square on regular even modes, so
+  each C carries at most one non-real even pair, and records the stop report for the implicit-function neighborhood at
+  C*. `odd-throat-gauge.md` shows that X'(0) of an odd mode is gauge at the throat. Both rest on the exact record
+  `throat-structure.json` ([throat_structure.py](throat_structure.py)).
+
 ## Counting roots past the last accepted step
 
 The last accepted step (C = 105/32) has s^2 = -1.1181733e-3 + 6.27e-10 i, so the principal s = 9.38e-9 + 0.03344 i;

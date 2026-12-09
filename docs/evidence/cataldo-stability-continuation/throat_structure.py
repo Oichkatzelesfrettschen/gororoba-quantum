@@ -1,9 +1,9 @@
 """Exact throat structure of the radial modes at omega = 3 under the stiffness law C/r^5 (symbolic, SymPy).
 
-The even-mode operator of scripts/cataldo_wormhole_stability.py (generic_reduction: c2 X'' + c1 X' + c0 X = s^2 (-d) X)
-has the Sturm-Liouville weight p (-d)/c2 with p = exp(int c1/c2). The record states, as exact expressions on the omega = 3
-background: c1/c2 = -2/y plus an odd remainder, so p = y^-2 (1 + O(y^2)); the weight ratio -d/c2; c0/c2 at the throat;
-and the linearized G^t_y of a mode in the diagonal metric, solved for the metric perturbation of g_yy.
+The even-mode operator of scripts/cataldo_wormhole_stability.py (generic_reduction: c2 X'' + c1 X' + c0 X = s^2 (-d)
+X) has the Sturm-Liouville weight p (-d)/c2 with p = exp(int c1/c2). The record states, as exact expressions on the
+omega = 3 background: c1/c2 = -2/y plus an odd remainder, so p = y^-2 (1 + O(y^2)); the weight ratio -d/c2; c0/c2 at
+the throat; and the linearized G^t_y of a mode in the diagonal metric, solved for the perturbation of g_yy.
 
 Usage: $PYTHON throat_structure.py --self-test | --out FILE
 """

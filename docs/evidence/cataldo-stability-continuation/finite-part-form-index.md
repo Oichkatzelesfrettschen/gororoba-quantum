@@ -1,0 +1,82 @@
+# Negative index of the finite-part form, and the threshold neighborhood
+
+Status: exact derivation over the symbolic record [throat-structure.json](throat-structure.json) (producer
+[throat_structure.py](throat_structure.py), SymPy). No numerical run tests a prediction here. Item 6 of the successor
+row closes with a lemma that bounds the count of non-real even pairs; item 5 closes with a stop report.
+
+## The form
+
+An even mode X(y) of c2 X'' + c1 X' + c0 X = lambda (-d) X, lambda = s^2, satisfies the Sturm-Liouville equation
+(p X')' + p (c0/c2) X = lambda p rho X with p = exp(int c1/c2) and rho = -d/c2. `regularized_norm` in
+`scripts/cataldo_stability_continuation.py` evaluates the finite part
+
+N_fin[X] = lim_{y0 -> 0} [ int_{y0}^inf p rho |X|^2 dy - A / y0 ],  A = lim y^2 p rho |X|^2,
+
+with p normalized as y^-2 exp(int_0^y (c1/c2 + 2/t) dt). N_fin[X, Z] is its polarization.
+
+## Exact facts (the record, at C = 16/5, 3277023/1000000 and 10)
+
+1. rho = 4 y^2/3 + 16/9 at all three closures, so rho >= 16/9 > 0.
+2. c1/c2 = -2/y + R(y) with R odd and regular (R/y -> -479/60 at C = 16/5), and c2 has no zero for y > 0, so
+   p = y^-2 (1 + O(y^2)) > 0.
+3. c0/c2 is finite at the throat (7/5 at C = 16/5).
+
+The three closures are sampled; the expressions are rational in C, and a symbolic-C evaluation would make the facts
+uniform on [3.2, 10].
+
+## Lemma 1: the two-mode Lagrange identity
+
+For decaying even modes X and Z, regular at the throat, with eigenvalues lambda and mu: (lambda - conj(mu)) N_fin[X, Z]
+= 0.
+
+The throat is a regular singular point with indices 0 and 3. A regular even mode is X = X0 (1 + x2 y^2 + O(y^4)), and
+the y^2 order of the equation gives x2 = (q0 - lambda rho0)/2 with q0 = c0/c2 (0) and rho0 = 16/9. Then
+p (X' conj(Z) - X conj(Z')) = -(lambda - conj(mu)) rho0 X0 conj(Z0) / y + O(y), and its 1/y part cancels the A/y0
+subtraction of the polarized finite part exactly. The outer boundary term vanishes for decaying modes. With Z = X the
+identity is the one `regularized_norm` states: a non-real eigenvalue has N_fin = 0.
+
+## Lemma 2: at most one negative square
+
+On the hyperplane X(0) = 0, a regular even X is O(y^2) at the throat, so A = 0 and N_fin[X] = int p rho |X|^2 dy > 0
+for X != 0 by facts 1 and 2. A subspace on which N_fin <= 0 meets that hyperplane only in 0, so its dimension is at most
+one.
+
+## Consequence for the even modes
+
+Let S(C) collect the eigenvalues of decaying even modes regular at the throat that are non-real with Im(lambda) > 0, or
+real with N_fin <= 0. Each eigenspace is one-dimensional, since the throat admits one regular solution. For two distinct
+elements lambda and mu of S(C), lambda - conj(mu) != 0, so Lemma 1 makes N_fin[X, Z] = 0; each diagonal entry is 0
+(non-real, Lemma 1) or <= 0 (real, by membership). N_fin is then <= 0 on a two-dimensional span, against Lemma 2.
+Therefore S(C) has at most one element:
+
+- at most one non-real pair of even s^2 exists at each such C;
+- a non-real pair and a real growing mode with N_fin <= 0 never coexist; H4 measures N_fin = -4.1 for the real
+  growing mode below C* ([threshold-hypotheses.md](threshold-hypotheses.md)), so the pair above C* and the real mode
+  below it are mutually exclusive at each C;
+- real growing modes with N_fin > 0 are outside the bound; [even-root-count.md](even-root-count.md) counts none in its
+  rectangle at its 14 sampled C.
+
+Reach: the lemma uses only eigenvectors, so the Pontryagin-space completion and the self-adjointness of a closed operator
+in the original item-6 wording are not needed for the count, and both stay unproved. The argument is the standard
+indefinite-inner-product lemma (a nonpositive subspace has dimension at most the negative index), made concrete by the
+exact positivity of rho and p; its novelty is the throat bookkeeping, not the lemma.
+
+## Item 5, the implicit-function neighborhood at C*: stop report
+
+Attempt: an implicit-function radius for the matching function F(kappa, C) at (0, C*), kappa the outer momentum
+proportional to s, large enough to reach C = 105/32 (105/32 - C* = 0.0042).
+
+Obstruction:
+- F carries a term linear in kappa and the kappa^2 ln kappa term with gamma = +0.514 at C* (the kappa^2-log extraction
+  record, `kappa2-log-extraction.md`, on its own pull request). F is therefore not C^1 in s^2 at s^2 = 0, and in
+  kappa it is C^1 with a second derivative that diverges like ln kappa. A Newton-Kantorovich radius needs a Lipschitz
+  bound on the kappa derivative, which does not exist; a modulus-of-continuity radius needs a uniform outer-tail
+  remainder bound on the disc that reaches 105/32, which is the open part of item 2.
+- Reduction by the consequence above: at each C in (C*, 105/32] the non-real pair is unique if it exists. W(s, C) is
+  analytic in s and continuous in C, so by Hurwitz's theorem the tracked pair at 105/32 continues toward C* unless it
+  reaches the real s^2 axis (a double real root) or leaves Re(s) > 0. Branch identity reduces to an enclosed
+  Im(s^2) != 0 on (C*, 105/32). The double-precision tracker resolves Im(s^2) only above about 1e-10 (the C = 82/25
+  endpoint check), so the reduction stays open.
+
+Next discriminating step: an interval-arithmetic or extended-precision evaluation of Im(s^2) on a cover of
+(C*, 105/32), or item 2's remainder bound with the kappa ln kappa modulus.
