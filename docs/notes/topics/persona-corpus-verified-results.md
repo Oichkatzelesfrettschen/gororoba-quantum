@@ -303,6 +303,52 @@ nothing.
 Not re-derived: the Kingston measurements, the product-state values 0.581 and -0.247, and the vacuum-model cutoff
 errors that the [vacuum_models](../../evidence/vacuum_models/README.md) replay defines.
 
+## 5. Scalar-ZPE audit of 2026-12-08
+
+An external audit of the scalar-ZPE manuscripts (filed in gororoba-documents-private, sha256
+`d91186e42d924721a02fa3e7d5e3141976e65cbb581c8d7fb1ebc9d7639df6ff`) reproduced each figure of the framework from a
+data-processing effect and found its unified field equation ill-typed. The audit's script is not available: [E] below
+marks the numbers `scalar_zpe_audit` recomputes, and the audit's seeded sample statistics stay quoted, unasserted.
+
+**Cayley-Dickson cascade, exact.** The audit's Run C sampled three defects on random unit elements.
+[cd-random-defect-spectral](../../evidence/cd-random-defect-spectral/README.md) replaces the samples by exact moments
+tied to the A_5 objects: E abs(assoc)^2 = 2(d-2)(d-4)(d+6)/d^3 from the basis-associator census,
+E abs(a(ab) - (aa)b)^2 = (d-2)(d-4)(d-8)/(d^2(d+2)) from a(ab) - (aa)b = (abs(a)^2 I - L_a^T L_a) b and the
+singular-sector sum, and E (abs(ab)^2 - 1)^2 = 2 E abs(alt)^2/(d+2) [E]. The norm column's supremum is
+max(1, sqrt(d/8) - 1), which grows with d (BCDI Corollary 4.8 and Theorem 8.3 [P]); the audit's shrinking maxima are
+sample maxima. The zero product (e1 + e10)(e4 - e15) = 0 holds under `cd_core`, and the sign-flipped partner is
+nonzero [E].
+
+**Statistics.** The variance of a mean of N independent components is sigma^2/N, the null model any claim of
+dimensional stability has to beat; the figure's 32-component series sits four times above its 4-component series where
+the law puts it eight times below [E]. A B-bin histogram entropy is at most ln B (3.91, 4.61, 5.30 at B = 50, 100,
+200), the audit's bands sit below each ceiling, and doubling B moves the ceiling by ln 2 [E]. For a positive measure
+the multifractal spectrum has alpha >= 0 and 0 <= f <= D; the binomial cascade at p = 0.3 and q = -5 to 5 gives f in
+[0.108, 1] and alpha in [0.53, 1.72] [E].
+
+**Physics bounds.**
+- Ideal-plate Casimir pressure P = -pi^2 hbar c / (240 d^4): -13.0 Pa at 100 nm, -0.161 Pa at 300 nm, -1.30e-3 Pa at
+  1 um. The framework's term -d/dd(pi^2 hbar c / (240 d^4)) differentiates a pressure: 5.2e8 N/m^3 at 100 nm, positive
+  where P is negative [E].
+- Higgs portal V = (lambda/2) phi^2 abs(H)^2: with an assumed Standard Model width of 4.07 MeV and BR(h -> invisible)
+  < 0.107 (ATLAS 2023 [U]), Gamma_inv < 0.488 MeV and abs(lambda) < 1.0e-2 for a light scalar, 1.9e-2 at 60 GeV [E].
+  A term linear in the doublet H breaks SU(2) invariance [T].
+- GW170817 with GRB 170817A bounds the speed of gravity to -3e-15 to +7e-16 of c (Abbott et al., ApJL 848 L13 [U]); a
+  conformal addition kappa phi^2 g leaves the null cones unchanged and shows up only as a scalar polarization [T].
+- The inverse-square law holds down to 52 um (Lee et al., PRL 124 101101 [U]).
+- At 300 K, kT = 25.85 meV and kT/h = 6.25 THz [E]; schorl is Fe(2+)-rich and every formula unit carries boron, both of
+  whose isotopes have nuclear spin, so a coherence claim needs measured T_1 and T_2 [T].
+- A 1 cm^2 x 2 mm slab warmed by 1 K gives 28 to 151 V open-circuit for an assumed pyroelectric coefficient of 1 to 4
+  uC m^-2 K^-1 and eps_r 6 to 8 [E]; iron lowers the coefficient (Hawkins, McKinnon and Schneeberger 1995 [P]).
+
+**What a test of the framework needs.** A well-typed model: the action of a real scalar with mass, quartic
+self-coupling, xi R phi^2 and the Higgs portal, coupled to a bath through damping gamma and noise with
+<eta(x) eta(x')> = 2 gamma k_B T delta^4(x - x'); at gamma = 0 in flat space its energy is conserved, the invariant
+any integrator of it must keep (proposal, not run). Four tourmaline measurements, each blocked on a sample and an
+instrument: the pyroelectric and piezoelectric control at fixed temperature and stress (first, since every other
+reading depends on it); the Casimir torque of a birefringent slab against a liquid crystal (Somers et al., Nature 564
+386 [U]); pulsed EPR of the Fe and Mn centres for T_1 and T_2; Kelvin-probe maps of the surface potential.
+
 ## Appendix: claims removed
 
 | Claim | Why it was removed |
@@ -328,3 +374,10 @@ errors that the [vacuum_models](../../evidence/vacuum_models/README.md) replay d
 | ZPE extraction limited by Carnot | ground states are passive [T]; Kingston [R] |
 | Master action and its equations of motion | delta-function metric; index mismatch [T]; scalar EOM follows in neither convention [E] |
 | ZPE integrals, dodecaplex arrays, aether boundary, (infinity, n) spectral triples, "fractal" Postnikov towers, E8 selection rules, Yukawas from E8 coefficients | no definitions or observables |
+| Stability grows with algebra dimension | the 1/N law of averaging, which needs no algebra; the figure's own 32-D to 4-D ratio contradicts it [E] |
+| Entropy self-organizes within 4.25 to 4.50 | the ceiling ln 100 = 4.605 of a 100-bin histogram [E] |
+| A critical point at alpha = 0 of the multifractal spectrum | negative alpha and f lie outside the admissible region of a measure [E] |
+| Error correction grows through the 2^n algebras | zero divisors from dimension 16 on; the defects rise toward their limits 2 and 1 [E] |
+| A modified Casimir force | the term is a pressure gradient in N/m^3 with the repulsive sign [E] |
+| A room-temperature quantum computer in tourmaline | no measured coherence, gate or readout; a thermal and paramagnetic spin bath [T] |
+| The unified field equation | sums objects of different types (free indices, algebra-valued fields, homology groups, an amplitude) and has no action [T] |
