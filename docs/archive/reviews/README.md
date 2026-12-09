@@ -216,6 +216,8 @@ repository-relative; a branch name stands for its worktree.
 | [pathion-gram-moment/](pathion-gram-moment/advisor-agent.md) | Review of the Gram-moment coset-block campaign (PR 1059): codex reviewer, agy Flash red team, justifications, and the Opus agent that called its own Advisor last; round 2 on the pattern basis: codex, agy Neon low, justifications and the Advisor pass |
 | [a5-arc-scripts/](a5-arc-scripts/advisor-agent.md) | Review of the arc-script input paths (PR 1064): justifications and the Opus agent that called its own Advisor last |
 | [cataldo-even-root-count/README.md](cataldo-even-root-count/README.md) | codex daybreak-blue medium and agy Neon medium red team, then the Advisor, on the even root count, the finite-part negative index and the odd throat gauge (PR 1198): a byte-stable record, the winding argument and a fuller threshold reduction |
+||||||| da535fc47
+| [cataldo-tangential-response-sweep/README.md](cataldo-tangential-response-sweep/README.md) | codex daybreak-blue medium and agy Neon medium red team, then the Advisor, on the tangential-response profile sweep (PR 1199): the T4 selection corrected, two reported numbers fixed |
 
 The [Tuna projector campaign review](tuna-projector-campaign-review.md) and its
 [model provenance](tuna-projector-campaign-review.json) separate QX conformance, bounded hardware qualification and causal successors.
