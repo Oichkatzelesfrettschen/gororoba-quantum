@@ -2,7 +2,7 @@
 
 Pull request 1196. Local round: `codex` on gpt-daybreak-blue-latest at medium effort (reviewer) and `agy` on
 gemini-4-neon-medium (red team), both reading commit d95a40492919207799906cacf2466c1d8a6b6673 on one brief; the
-Advisor last. Fixes land in the nine commits d448c049b through 232efc854. Raw reviewer output stays in the
+Advisor last. Fixes land in the ten commits a442e0b89 through 232efc854, and in f6b518b0c, which follows them. Raw reviewer output stays in the
 session's ignored files.
 
 ## Reconciliation
@@ -36,7 +36,8 @@ forced Haswell-core run moved 447 fields.
 - The macOS runners link numpy to Apple Accelerate, which threadpoolctl cannot see, so the one-thread requirement of
   finding 2 rejected every pool item there. d3f8a39a9 bounds the libraries threadpoolctl lists, skips the two thread
   tests on an empty list, and rewrites the record in the runner image under the new script digest; the ledger is
-  rebound. On macOS the bound therefore covers nothing and the byte comparison of `--check` alone decides.
+  rebound. On macOS the bound therefore covers nothing, and `--check` compares the record's values at ten significant digits
+  there, leaving the thread count and the last bits unchecked.
 - Advisor, on d3f8a39a9: the record check leaves the environment block out of its comparison, so an empty library
   list on another platform would pass unbounded. The script now accepts an empty list on darwin alone
   (`blas_bound_holds`, with a planted-value test), and the record is rewritten and rebound again.
@@ -56,6 +57,31 @@ Codex reviewed 2bf9d2cd0 (round 1 of 1) and raised two findings; both threads ca
 
 The loop of `pairs_item` over the Bob sites of one Alice stays inside its pool item; the hosted round raised no
 finding on it.
+
+## Second local round
+
+The standing pair (`codex` on gpt-daybreak-blue-latest at medium effort, `agy` on gemini-4-neon-medium) read
+b70c7d3c6 on one brief covering the commits after d95a40492; the Advisor last. The agy run script reported a change
+of the shared repository configuration during the run: another session's first push of an unrelated branch wrote its
+upstream, and the tree under review stayed unchanged.
+
+| # | Finding | Raised by | Verdict | Evidence or fix | Advisor |
+|---|---|---|---|---|---|
+| R1 | Both thread tests skip on an empty BLAS list on every platform, so an empty list on Linux skips where the bound fails | codex, agy | survives | 7bdb7aaa9: `visible_blas_or_skip` skips on darwin alone and fails elsewhere | confirmed |
+| R2 | `test_pool_items_run_on_one_blas_thread` spies on `pair_row` alone; removing the bound from `dense_ground_item` leaves it green | agy, codex | survives | 7bdb7aaa9: a second spy reads the thread count inside `dense_ground` | confirmed; after its pass, the test run with the bound removed from `dense_ground_item` fails with "the dense eigensolve ran on BLAS threads [{3}]", and passes restored |
+| R3 | The test calls the item functions in the calling process and exercises no spawned worker | codex | boundary | a spawned worker imports the module afresh, so a spy cannot follow it; `ordered_map` calls the same module-level functions, and gate `core-record-check-09` runs the pooled path end to end | confirmed as boundary |
+| R4 | `dense_reduce` calls `ground_chain` outside `single_blas_thread` | agy | boundary | true as written; `dense_reduce` runs in the parent, which `main` holds inside `single_blas_thread` for `--out` and `--check`, so the record is bounded and only a direct call from a test runs it unbounded | confirmed as boundary |
+| R5 | Line 5 named nine commits from d448c049b; `git rev-list --count d95a40492..232efc854` gives ten, from a442e0b89 | agy | survives | corrected above; f6b518b0c, cited by finding 8, follows the range (`git merge-base --is-ancestor f6b518b0c 232efc854` exits 1) and is named beside it | confirmed |
+| R6 | "The byte comparison of `--check` alone decides" on macOS overstates it: `clean()` rounds every float to ten significant digits | codex | survives | 32ced7f10 restates the docstring of `single_blas_thread`; the sentence above is restated; the rewritten record differs in the script digest alone | confirmed |
+| R7 | `dense_pair_item` rebuilds `ground_chain` and `Dense` for each of the 942 ordered pairs | agy, codex | boundary | cost only; on the workstation `dense_rows` and `dense_item` return equal values to the last bit on six N = 8 tasks (three couplings, full space and parity sectors), which shows the pool transport and ordering bit-neutral; both paths rebuild per pair, so the rebuild against a shared instance rests on single-thread determinism and on the rewrite at 2ddbef794 that changed the script digest alone, at ten significant digits | confirmed as boundary; evidence narrowed |
+| R8 | A BLAS library loaded after the bound is entered would escape threadpoolctl (hypothesis) | agy | refuted | the script imports numpy and scipy (`scipy.linalg`, `scipy.optimize`) at module scope, lines 62 to 66, before any entry of `single_blas_thread`; the record's environment block lists both OpenBLAS instances | row requested by the Advisor; settled from the source after its pass |
+
+Both reviewers confirmed the rest: the nine keys of `DENSE_DIFFERENCES` match `dense_pair_item`, every reduced
+difference is an absolute value so 0.0 is its exact neutral element, `ordered_map` returns in submission order, the
+script and record digests and the three plan receipts match the files at the head, and the audit mark keeps the
+digest test out of the hosted lanes. The workstation run after the fixes: ruff format, ruff check and mypy exit 0;
+the record rewritten in the runner image and its ledger check exit 0; `--check` and `--self-test` exit 0; 189
+hosted-lane tests and 4 audit tests pass.
 
 ## Brief
 
