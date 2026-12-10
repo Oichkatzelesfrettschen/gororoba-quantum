@@ -1,0 +1,14 @@
+{
+ "schema": "anu-qrng-draw-v1",
+ "source": "https://api.quantumnumbers.anu.edu.au?length=4&type=uint16",
+ "retrieved_utc": "2026-12-10T023335Z",
+ "raw": "{\"success\": true, \"type\": \"uint16\", \"length\": \"4\", \"data\": [55329, 6764, 4151, 15759]}",
+ "raw_sha256": "269d65bc1e627c5269179cf9cfeb11d49144ccf564711a354cbff8193ff14c09",
+ "type": "uint16",
+ "values": [
+  55329,
+  6764,
+  4151,
+  15759
+ ]
+}
