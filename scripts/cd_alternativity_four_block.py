@@ -1,0 +1,372 @@
+"""Exact block form of tr M_a^2 on A_5 and the bounds of the four-block proof sketch that R <= 88.
+
+For a in A_5 (d = 32, cd_core.cd_sign) with left multiplication L_a and M_a = L_a^T L_a, tr M_a^2 is an integer quartic
+form. PREDICTIONS.md beside the record states the sketch's steps, the predictions Q1 to Q4 and their falsifiers; this
+script decides them.
+
+1. Expand tr M_a^2 into monomials from tr(L_m^T L_n L_p^T L_r) and subtract 32 |a|^4, giving F.
+2. Q1: F has no monomial with a_0 or a_16 (BCDI Lemma 3.5 with Proposition 3.10).
+3. Q2: on the blocks x = a[0:8], Y = a[8:16], z = a[16:24], W = a[24:32], every monomial of F touches at most two blocks
+   or all four once each.
+4. Q3: the four-block part against the octonion associator form <(e_i e_j) e_k - e_i (e_j e_k), e_l>.
+5. Q4: L-BFGS maxima of F, of the pair part P and of the four-block part G on the unit sphere of the complement of
+   C_5 = span(e_0, e_16), from deterministic starts, with the best points rounded and evaluated in exact rationals.
+"""
+
+from __future__ import annotations
+
+import argparse
+import itertools
+import json
+import math
+import os
+import sys
+from fractions import Fraction
+from functools import cache
+from pathlib import Path
+from typing import Any
+
+for _name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_name, "1")
+
+import numpy as np  # noqa: E402
+from scipy.optimize import minimize  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "gororoba_quantum"))
+sys.path.insert(0, str(ROOT / "scripts"))
+from cd_left_gram_spectrum import left_matrix, table_for  # noqa: E402
+
+import parallel  # noqa: E402
+
+DIM = 32
+BLOCK = 8
+COMPLEMENT = tuple(i for i in range(DIM) if i not in (0, 16))
+BOUNDS = {"F": 56, "P": 32, "G": 24}
+PERTURB = 1e-3
+REACH_TOL = 1e-6
+EXCESS_TOL = 1e-9
+RATIONAL_DENOMINATOR = 10**9
+RECORD = ROOT / "docs/evidence/cd-alternativity-four-block/record.json"
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise RuntimeError(message)
+
+
+@cache
+def basis_left(dim: int) -> np.ndarray:
+    """L_m for every basis unit e_m, stacked: shape (dim, dim, dim), integer entries."""
+    table = table_for(dim).astype(np.int64)
+    eye = np.eye(dim, dtype=np.int64)
+    out: np.ndarray = np.stack([left_matrix(table, eye[m]) for m in range(dim)])
+    return out
+
+
+@cache
+def trace_tensor(dim: int) -> np.ndarray:
+    """T[m, n, p, r] = tr(L_m^T L_n L_p^T L_r), so tr M_a^2 = sum T a_m a_n a_p a_r; exact in float64 since every
+    entry is an integer of size at most dim."""
+    left = basis_left(dim).astype(np.float64)
+    gram = np.einsum("mki,nkj->mnij", left, left).reshape(dim * dim, dim * dim)
+    flipped = np.einsum("mki,nkj->mnji", left, left).reshape(dim * dim, dim * dim)
+    tensor = gram @ flipped.T
+    rounded = np.rint(tensor)
+    require(bool(np.all(rounded == tensor)) and float(np.max(np.abs(rounded))) <= dim, "non-integer trace tensor")
+    out: np.ndarray = rounded.astype(np.int64).reshape(dim, dim, dim, dim)
+    return out
+
+
+def monomials(dim: int) -> dict[tuple[int, ...], int]:
+    """The coefficient of each monomial a_i a_j a_k a_l (i <= j <= k <= l) of F = tr M_a^2 - dim |a|^4."""
+    tensor = trace_tensor(dim)
+    idx = np.indices((dim,) * 4).reshape(4, -1).T
+    keys = np.sort(idx, axis=1)
+    code = ((keys[:, 0] * dim + keys[:, 1]) * dim + keys[:, 2]) * dim + keys[:, 3]
+    sums = np.bincount(code, weights=tensor.reshape(-1).astype(np.float64), minlength=dim**4)
+    coeff = np.rint(sums).astype(np.int64)
+    for i in range(dim):
+        coeff[((i * dim + i) * dim + i) * dim + i] -= dim
+        for j in range(i + 1, dim):
+            coeff[((i * dim + i) * dim + j) * dim + j] -= 2 * dim
+    out: dict[tuple[int, ...], int] = {}
+    for c in np.flatnonzero(coeff):
+        key = (int(c) // dim**3, int(c) // dim**2 % dim, int(c) // dim % dim, int(c) % dim)
+        out[key] = int(coeff[c])
+    return out
+
+
+def blocks_of(key: tuple[int, ...]) -> tuple[int, ...]:
+    return tuple(sorted(i // BLOCK for i in key))
+
+
+def associator_tensor() -> np.ndarray:
+    """A[i, j, k, l] = <(e_i e_j) e_k - e_i (e_j e_k), e_l> on the octonions (cd_core.cd_sign at d = 8)."""
+    left = basis_left(BLOCK)
+    eye = np.eye(BLOCK, dtype=np.int64)
+    out = np.zeros((BLOCK,) * 4, dtype=np.int64)
+    for i, j, k in itertools.product(range(BLOCK), repeat=3):
+        ij = left[i] @ eye[j]
+        jk = left[j] @ eye[k]
+        out[i, j, k] = np.tensordot(ij, left, axes=(0, 0)) @ eye[k] - left[i] @ jk
+    return out
+
+
+def four_block_tensor(terms: dict[tuple[int, ...], int]) -> np.ndarray:
+    out = np.zeros((BLOCK,) * 4, dtype=np.int64)
+    for key, c in terms.items():
+        if blocks_of(key) == (0, 1, 2, 3):
+            out[tuple(i % BLOCK for i in key)] = c
+    return out
+
+
+def match_associator(four: np.ndarray) -> dict[str, Any]:
+    """The orders of the arguments under which four = c A, with c and the residual of the best order."""
+    assoc = associator_tensor()
+    best: dict[str, Any] = {}
+    for order in itertools.permutations(range(4)):
+        moved = np.transpose(assoc, order)
+        norm = int(np.sum(moved * moved))
+        scale = Fraction(int(np.sum(four * moved)), norm)
+        residual = sum(
+            (Fraction(int(f)) - scale * int(m)) ** 2 for f, m in zip(four.reshape(-1), moved.reshape(-1), strict=True)
+        )
+        if not best or residual < best["residual"]:
+            best = {"order": list(order), "scale": scale, "residual": residual}
+    return {
+        "order": best["order"],
+        "scale": str(best["scale"]),
+        "residual": str(best["residual"]),
+        "u_or_v_terms": int(np.count_nonzero(four[:, 0, :, :]) + np.count_nonzero(four[:, :, :, 0])),
+        "x_or_z_real_terms": int(np.count_nonzero(four[0]) + np.count_nonzero(four[:, :, 0, :])),
+    }
+
+
+def symmetric(terms: dict[tuple[int, ...], int], keep: Any) -> np.ndarray:
+    """The symmetric tensor on the complement coordinates of the kept monomials, as a (30^2, 30^2) matrix."""
+    n = len(COMPLEMENT)
+    where = {c: i for i, c in enumerate(COMPLEMENT)}
+    out = np.zeros((n,) * 4)
+    for key, c in terms.items():
+        if not keep(key):
+            continue
+        local = tuple(where[i] for i in key)
+        perms = set(itertools.permutations(local))
+        for perm in perms:
+            out[perm] = c / len(perms)
+    return out.reshape(n * n, n * n)
+
+
+def value_and_gradient(x: np.ndarray, sym: np.ndarray) -> tuple[float, np.ndarray]:
+    n = x.shape[0]
+    norm2 = float(x @ x)
+    outer = np.outer(x, x).reshape(-1)
+    inner = (sym @ outer).reshape(n, n)
+    value = float(outer @ sym @ outer)
+    grad = 4 * inner @ x
+    return value / norm2**2, grad / norm2**2 - 4 * value * x / norm2**3
+
+
+def search_item(item: tuple[str, np.ndarray]) -> tuple[float, list[float]]:
+    name, start = item
+    sym = forms()[name]
+
+    def objective(x: np.ndarray) -> tuple[float, np.ndarray]:
+        value, grad = value_and_gradient(x, sym)
+        return -value, -grad
+
+    result = minimize(
+        objective, start, jac=True, method="L-BFGS-B", options={"maxiter": 5000, "gtol": 1e-13, "ftol": 1e-16}
+    )
+    point = result.x / np.linalg.norm(result.x)
+    value = -float(result.fun)
+    require(math.isfinite(value), "a nonfinite end value")
+    return value, point.tolist()
+
+
+@cache
+def forms() -> dict[str, np.ndarray]:
+    terms = monomials(DIM)
+    return {
+        "F": symmetric(terms, lambda key: True),
+        "P": symmetric(terms, lambda key: blocks_of(key) != (0, 1, 2, 3)),
+        "G": symmetric(terms, lambda key: blocks_of(key) == (0, 1, 2, 3)),
+    }
+
+
+def starts() -> list[np.ndarray]:
+    """Every two-blade (e_i +- e_j)/sqrt 2 and every equal-weight four-blade with one unit in each block, first sign +1,
+    on the complement, each perturbed by 1e-3 cos(s (k + 1)) for start s and coordinate k."""
+    n = len(COMPLEMENT)
+    where = {c: i for i, c in enumerate(COMPLEMENT)}
+    vectors: list[np.ndarray] = []
+    for i, j in itertools.combinations(range(n), 2):
+        for sign in (1.0, -1.0):
+            v = np.zeros(n)
+            v[i], v[j] = 1.0, sign
+            vectors.append(v)
+    per_block = [[c for c in COMPLEMENT if c // BLOCK == b] for b in range(4)]
+    for support in itertools.product(*per_block):
+        for signs in itertools.product((1.0, -1.0), repeat=3):
+            v = np.zeros(n)
+            for c, s in zip(support, (1.0, *signs), strict=True):
+                v[where[c]] = s
+            vectors.append(v)
+    k = np.arange(n) + 1.0
+    return [v / np.linalg.norm(v) + PERTURB * np.cos(s * k) for s, v in enumerate(vectors)]
+
+
+def exact_form(terms: dict[tuple[int, ...], int], keep: Any, point: list[float]) -> dict[str, Any]:
+    """The kept part at the point rounded to rationals, divided by |a|^4, in exact arithmetic."""
+    full = [Fraction(0)] * DIM
+    for c, x in zip(COMPLEMENT, point, strict=True):
+        full[c] = Fraction(x).limit_denominator(RATIONAL_DENOMINATOR)
+    total = sum((c * math.prod(full[i] for i in key) for key, c in terms.items() if keep(key)), Fraction(0))
+    norm2 = sum((x * x for x in full), Fraction(0))
+    value = Fraction(total) / norm2**2
+    return {"value": f"{value.numerator}/{value.denominator}", "value_float": float(value)}
+
+
+def search() -> dict[str, Any]:
+    terms = monomials(DIM)
+    keeps = {
+        "F": lambda key: True,
+        "P": lambda key: blocks_of(key) != (0, 1, 2, 3),
+        "G": lambda key: blocks_of(key) == (0, 1, 2, 3),
+    }
+    vectors = starts()
+    out: dict[str, Any] = {"starts": len(vectors)}
+    for name, keep in keeps.items():
+        results = parallel.ordered_map(search_item, [(name, v) for v in vectors])
+        values = [r[0] for r in results]
+        best = int(np.argmax(values))
+        bound = BOUNDS[name]
+        cert = exact_form(terms, keep, results[best][1])
+        out[name] = {
+            "bound": bound,
+            "max": float(values[best]),
+            "max_excess": float(max(values) - bound),
+            "above_bound": sum(1 for v in values if v > bound + EXCESS_TOL),
+            "reach_bound": sum(1 for v in values if abs(v - bound) <= REACH_TOL),
+            "certificate": cert,
+            "certificate_above_bound": Fraction(cert["value"]) > bound,
+        }
+    return out
+
+
+def exact_part() -> dict[str, Any]:
+    terms = monomials(DIM)
+    pattern: dict[str, int] = {}
+    for key in terms:
+        touched = blocks_of(key)
+        label = "".join("xYzW"[b] for b in touched)
+        pattern[label] = pattern.get(label, 0) + 1
+    with_c = sum(1 for key in terms if 0 in key or 16 in key)
+    three = sum(1 for key in terms if len(set(blocks_of(key))) == 3)
+    repeated_four = sum(1 for key in terms if len(set(blocks_of(key))) == 4 and len(key) != 4)
+    match = match_associator(four_block_tensor(terms))
+    return {
+        "monomials": len(terms),
+        "monomials_with_c5": with_c,
+        "monomials_on_three_blocks": three,
+        "four_block_monomials": sum(1 for key in terms if blocks_of(key) == (0, 1, 2, 3)),
+        "repeated_four_block": repeated_four,
+        "block_patterns": dict(sorted(pattern.items())),
+        "associator": match,
+    }
+
+
+def verdicts(record: dict[str, Any]) -> dict[str, bool]:
+    exact, found = record["exact"], record["search"]
+    assoc = exact["associator"]
+    bounded = {
+        name: found[name]["above_bound"] == 0
+        and found[name]["max_excess"] <= EXCESS_TOL
+        and not found[name]["certificate_above_bound"]
+        and found[name]["reach_bound"] >= 1
+        for name in BOUNDS
+    }
+    return {
+        "Q1": exact["monomials_with_c5"] == 0,
+        "Q2": exact["monomials_on_three_blocks"] == 0,
+        "Q3": assoc["residual"] == "0" and abs(Fraction(assoc["scale"])) == 192 and assoc["u_or_v_terms"] == 0,
+        "Q4_G": bounded["G"],
+        "Q4_P": bounded["P"],
+        "Q4_F": bounded["F"],
+    }
+
+
+def build() -> dict[str, Any]:
+    record: dict[str, Any] = {"dim": DIM, "exact": exact_part(), "search": search()}
+    record["verdicts"] = verdicts(record)
+    return record
+
+
+def self_test() -> None:
+    eight = monomials(8)
+    require(not eight, "tr M_a^2 = 8 |a|^4 fails on the octonions")
+    sixteen = monomials(16)
+    require(all(0 not in key and 8 not in key for key in sixteen), "F at d = 16 depends on C_4")
+    witness = np.zeros(DIM, dtype=np.int64)
+    for i, s in ((1, 1), (10, 1), (18, 1), (25, -1)):
+        witness[i] = s
+    gram = sum(witness[m] * basis_left(DIM)[m] for m in range(DIM))
+    m_a = gram.T @ gram
+    direct = int(np.trace(m_a @ m_a))
+    terms = monomials(DIM)
+    poly = sum(c * math.prod(int(witness[i]) for i in key) for key, c in terms.items()) + DIM * 16
+    require(direct == 88 * 16 == poly, f"witness: direct {direct}, polynomial {poly}")
+    assoc = associator_tensor()
+    require(int(np.count_nonzero(assoc[0])) == 0 and int(np.count_nonzero(assoc[1, 2, 4])) == 1, "associator table")
+
+
+def write(record: dict[str, Any], path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n")
+
+
+def compare(new: Any, old: Any, where: str = "") -> None:
+    if isinstance(old, dict):
+        require(isinstance(new, dict) and set(new) == set(old), f"keys differ at {where}")
+        for key in old:
+            if key == "certificate" and where.startswith(".search"):
+                continue
+            compare(new[key], old[key], f"{where}.{key}")
+    elif isinstance(old, float) and not isinstance(old, bool):
+        require(isinstance(new, float) and abs(new - old) <= 1e-6 * max(1.0, abs(old)), f"value differs at {where}")
+    else:
+        require(new == old, f"value differs at {where}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--out", type=Path)
+    mode.add_argument("--check", type=Path, nargs="?", const=RECORD)
+    mode.add_argument("--replay-full", type=Path, nargs="?", const=RECORD)
+    mode.add_argument("--self-test", action="store_true")
+    args = parser.parse_args(argv)
+    if args.self_test:
+        self_test()
+        print("self-test passed")
+        return 0
+    if args.out:
+        self_test()
+        write(build(), args.out)
+        print(f"wrote {args.out}")
+        return 0
+    path = args.check or args.replay_full
+    stored = json.loads(path.read_text())
+    require(verdicts(stored) == stored["verdicts"], "the stored verdicts differ from the stored values")
+    compare(exact_part(), stored["exact"], ".exact")
+    if args.replay_full:
+        compare(search(), stored["search"], ".search")
+        print(f"{path} replays in full")
+    else:
+        print(f"{path} replays its exact part")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
