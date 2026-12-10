@@ -152,8 +152,8 @@ except the sites below. The prediction for the repairs is addendum 7 (committed 
 
 `@Codex review` at da878e2dc (one round, requested through `scripts/codex_review_request.sh`) raised one finding: the
 four massless-limit sums of eq. 52 and their zeta mutants ran in a serial loop, against the repository rule that
-independent CPU-bound items run through `parallel.py`. **Fixed**: `_limit_gaps` maps the six or four sums through
-`ordered_map` in the build and the self-test; the record bytes are unchanged and the replay passes.
+independent CPU-bound items run through `parallel.py`. **Fixed**: `_limit_gaps` maps the four sums of the build and the four
+zeta mutants of the self-test through `ordered_map`; the record bytes are unchanged and the replay passes.
 
 ## Validation at the repaired head
 
