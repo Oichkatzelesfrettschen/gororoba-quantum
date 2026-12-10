@@ -130,6 +130,22 @@
     "8e-06": 81
    }
   },
+  "omega1_intercept_review_reanalysis": {
+   "d_minus_d_closed": 9.65e-13,
+   "e": 2.666665,
+   "e_minus_8_3": -1.49e-06,
+   "fit_model": "R - d_closed = (d - d_closed) + e s + g s^2 ln^2(1/s) + h s^2 ln(1/s)",
+   "g": 3.5997,
+   "h": 0.012679,
+   "max_fit_residual": 2e-13,
+   "refinement_at_s_1e-6": {
+    "digits_50_match_100_osc_8": 0.0,
+    "digits_60_match_100_osc_4": 0.0,
+    "digits_60_match_150_osc_8": 0.0,
+    "digits_60_match_200_osc_8": 0.0,
+    "digits_75_match_100_osc_8": 0.0
+   }
+  },
   "omega1_log_fit": {
    "c": 2.666971,
    "c_closed_8_over_3": 2.666667,
@@ -236,23 +252,25 @@
  },
  "mmp_dark": {
   "cosmology": {
-   "cmb_temperature_today_eV": 0.0002349,
+   "dark_temperature_at_recombination_eV": 0.0851,
    "delta_neff_decoupled_above_top_by_N_D": {
     "1": 0.1472,
     "2": 0.2409,
     "3": 0.3347,
     "4": 0.4284
    },
-   "delta_neff_max_95": 0.284,
-   "femto_mass_ceiling_over_cmb_temperature_at_gD_ND_1": 0.00364,
+   "delta_neff_max_95_one_tailed": 0.3,
+   "eq_67b_edge_minus_3.046": 0.284,
+   "femto_mass_ceiling_over_dark_temperature_at_recombination_gD_ND_1": 1e-05,
    "max_N_D_decoupled_above_top": 2,
+   "max_N_D_decoupled_above_top_under_eq_67b_edge": 2,
    "one_boson_check_against_0.027": 0.02677,
    "x_decoupled_above_top": 0.46524,
    "x_max_by_N_D": {
-    "1": 0.5483,
-    "10": 0.3404,
-    "2": 0.4848,
-    "3": 0.4465
+    "1": 0.5558,
+    "10": 0.3451,
+    "2": 0.4914,
+    "3": 0.4527
    }
   },
   "d_min_definition": "(4 r_e l^2)^(1/3), where Omega l = 1; MMP require Omega l << 1, so d >> d_min",
@@ -270,7 +288,7 @@
    "q": 3.49072e+19
   },
   "femto_binding_over_mouth_rest_energy": 1.62405e-43,
-  "ordinary_charges_at_femtometer": {
+  "hypercharge_envelope_at_femtometer": {
    "g_prime_0.36": {
     "electron_over_ceiling": 273000000000.0,
     "fermion_mass_ceiling_eV": 1.871e-06
@@ -344,12 +362,12 @@
   "graham_olum_2007": "Phys. Rev. D 76, 064001, arXiv:0705.3193v2, Condition 1, preprint p. 2",
   "khamehchi_2017": "Phys. Rev. Lett. 118, 155301, arXiv:1612.04055, abstract and introduction",
   "mmp_2018": "arXiv:1807.04726v3, Eqs. 2.3, 5.20, 5.31, 5.49, 6.50-6.54, 7.58; Secs. 6.1, 8 and 9.1, pp. 21-28",
-  "planck_2018_vi": "arXiv:1807.06209v4, A&A 641, A6, abstract, Eqs. 65 and 67b, Sec. 7.5.2, T0 = 2.7255 K",
+  "planck_2018_vi": "arXiv:1807.06209v4, A&A 641, A6, Eqs. 65 and 67b, Sec. 7.5.2 (one-tailed 0.30), Table 2 (z*)",
   "popov_sushkov_2001": "Phys. Rev. D 63, 044017 (2001), arXiv:gr-qc/0009028v1, abstract",
   "raffelt_2006": "arXiv:hep-ph/0611350v1, eq. 21, preprint p. 11",
   "riek_2017": "Nature 541, 376 (2017), arXiv:1611.06773v1, abstract",
   "star_2011": "Nature 473, 353 (2011), arXiv:1103.3312v2, abstract",
-  "vahlbruch_2016": "Phys. Rev. Lett. 117, 110801 (2016), arXiv:2411.07379v2, abstract",
+  "vahlbruch_2016": "Phys. Rev. Lett. 117, 110801 (2016), doi:10.1103/PhysRevLett.117.110801, deposited as arXiv:2411.07379v2 (2024), abstract",
   "wilson_2011": "Nature 479, 376 (2011), arXiv:1105.4714v1, abstract"
  },
  "supernova": {

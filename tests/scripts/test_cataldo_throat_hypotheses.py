@@ -7,6 +7,7 @@ import math
 from fractions import Fraction
 
 import cataldo_throat_hypotheses as cth
+import mpmath
 
 
 def test_maxwell_coefficients_are_the_closed_fractions() -> None:
@@ -63,10 +64,10 @@ def test_supernova_emission_stays_below_the_bound() -> None:
 def test_arbitrary_precision_solver_passes_a_free_wave_and_matches_the_integrator() -> None:
     # With no potential the 60-digit Taylor and Jost route transmits everything; at s = 0.1 it agrees with the
     # double-precision two-sided integration, so a wrong recurrence, step or Wronskian split shows here.
-    free = cth.arb_transmission(("0.3", "free"))
+    free = cth.arb_transmission(("0.3", "free", cth.ARB_DIGITS, cth.ARB_MATCH, cth.ARB_OSC))
     if abs(free["transmission_minus_1"]) > 1e-40:
         raise AssertionError(f"free wave {free}")
-    arb = cth.arb_transmission(("0.1", "ellis"))["transmission"]
+    arb = cth.arb_transmission(("0.1", "ellis", cth.ARB_DIGITS, cth.ARB_MATCH, cth.ARB_OSC))["transmission"]
     dop = cth.two_sided_item(("ellis", 0.1, 1.0e3, 1.0))["transmission"]
     if abs(arb / dop - 1.0) > 1e-8:
         raise AssertionError(f"60-digit {arb} against DOP853 {dop}")
@@ -97,6 +98,25 @@ def test_catalog_scales() -> None:
 
 
 def test_electron_is_far_above_the_femtometer_mass_ceiling() -> None:
-    ordinary = cth.mmp_dark()["ordinary_charges_at_femtometer"]
-    if min(row["electron_over_ceiling"] for row in ordinary.values()) < 1e11:
-        raise AssertionError(f"ordinary charges {ordinary}")
+    envelope = cth.mmp_dark()["hypercharge_envelope_at_femtometer"]
+    if min(row["electron_over_ceiling"] for row in envelope.values()) < 1e11:
+        raise AssertionError(f"hypercharge envelope {envelope}")
+
+
+def test_jost_tail_matches_taylor_steps_where_the_correction_is_large() -> None:
+    # At s = 1 the asymptotic Jost series reaches 60 digits only for s x near 100 (at s x = 20 it diverges first, and
+    # the solver's guard raises); at x = 100 its correction c_3 x^-3 is still 1.7e-7. Taylor steps from the Jost
+    # solution at x = 120 must land on the Jost solution at x = 100, and the bare plane wave must miss it.
+    with mpmath.workdps(cth.ARB_DIGITS):
+        s_ = mpmath.mpf(1)
+        u, du = cth._jost_right(s_, mpmath.mpf(120), "ellis")
+        x = mpmath.mpf(120)
+        while x > 100:
+            h = -min(mpmath.sqrt(1 + x * x) / 2, mpmath.mpf(cth.ARB_OSC), x - 100)
+            u, du = cth._taylor_step(x, h, u, du, s_ * s_, "ellis")
+            x += h
+        f, df = cth._jost_right(s_, mpmath.mpf(100), "ellis")
+        if abs(u - f) + abs(du - df) > mpmath.mpf(10) ** -40:
+            raise AssertionError(f"Taylor against Jost: {abs(u - f)}")
+        if abs(mpmath.exp(100j) - f) < 1e-8:
+            raise AssertionError("the plane wave already matches the Jost solution at x = 100")
