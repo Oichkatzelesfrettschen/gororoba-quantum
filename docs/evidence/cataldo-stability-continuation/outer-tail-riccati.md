@@ -92,16 +92,17 @@ tracked row C = 105/32 (relative bound 2.8e-9, 116 s, 736 steps).
 
 | # | Prediction | Measured | Verdict |
 |---|---|---|---|
-| Q1 | every box completes within two halvings; maximum relative bound at most 1e-4 at both radii | 138 of 138 boxes complete, none fails; 8 were halved once and none twice (146 final boxes); maximum 8.79e-5 at rho_l(2000) and 9.43e-6 at rho_l(400), both at Im s in [5.5e-3, 6.5e-3] | pass |
-| Q2 | LG maximum at most 2e-2 at rho_l(400) and at most 4e-3 at rho_l(2000) | V at most 1.14e-2 (eps 1.14e-2) at 400 and 2.10e-3 (eps 2.10e-3) at 2000, over 304 items (19 segments, 8 C boxes, 2 radii) | pass |
-| Q3 | all 14 tracked runs at most 1e-6 | largest 4.81e-7 (4.8008771e-7, C = 67/20, exact equation); C = 10 reaches 2.1e-11 and C = 105/32 2.8e-9 | pass |
+| Q1 | every box completes within two halvings; maximum relative bound at most 1e-4 at both radii | 138 of 138 boxes complete, none fails; 8 were halved once and none twice (146 final boxes); maximum 8.79e-5 at rho_l(2000) and 9.44e-6 at rho_l(400), both at Im s in [5.47e-3, 6.53e-3] | pass |
+| Q2 | LG maximum at most 2e-2 at rho_l(400) and at most 4e-3 at rho_l(2000) | V at most 1.14e-2 (eps 1.15e-2) at 400 and 2.10e-3 (eps 2.10e-3) at 2000, over 304 items (19 segments, 8 C boxes, 2 radii) | pass |
+| Q3 | all 14 tracked runs at most 1e-6 | largest 4.81e-7 (4.8008771e-7, C = 67/20, exact equation); C = 10 reaches 2.06e-11 and C = 105/32 2.81e-9 | pass |
 
 What Q1 tests. The halving target REL_TARGET equals Q1's threshold of 1e-4. The script of this run accepted a box at
 its second halving whatever its bound and wrote a record with failed boxes under exit 0, so Q1's threshold is read from
 the record, not guaranteed by the code. The script now lists such boxes under `over_target` and exits nonzero when
 either list is nonempty. The content that could fail is that every box completes, that none needs a second halving,
 and that no bound exceeds the 1e-3 falsifier of obstruction 5. Before halving, 8 of the 138 boxes
-exceeded 1e-4, the largest at 1.73e-4 (Im s near 2e-3). The smallest was 1.25e-6.
+exceeded 1e-4, the largest at 1.73e-4 (Im s near 2e-3), a value from the run log that the record of this run does
+not hold; the script now records each halved parent with its bound. The smallest was 1.25e-6.
 
 Exploratory (no prediction): the tracked-row comparison at rho = 5 gives |Lambda - Lambda_W| / |Lambda_W| between 0.072
 (C = 10) and 0.375 (C = 4), each enclosed to within 1e-6 of its center. The Whittaker comparison equation keeps only
@@ -161,7 +162,7 @@ below; `git show` of that commit recovers its bytes.
 
 | # | Measured | Verdict |
 |---|---|---|
-| Q1' | 138 of 138 boxes complete, none fails, none over target; 6 halved once (144 final boxes), against 8 in the first run; maximum 9.92e-5 at rho_l(2000) (+12.9 percent) and 8.83e-6 at rho_l(400) (-6.4 percent) | fail: the halving set and both maxima moved |
+| Q1' | 138 of 138 boxes complete, none fails, none over target; 6 halved once (144 final boxes), against 8 in the first run; maximum 9.9202e-5 at rho_l(2000) (+12.9 percent) and 8.8324e-6 at rho_l(400) (-6.4 percent); the halved parents reach at most 1.62e-4 | fail: the halving set and both maxima moved |
 | Q2' | LG maxima 1.14e-2 at 400 and 2.10e-3 at 2000, bit-identical to the first run | pass |
 | Q3' | largest tracked bound 4.81e-7 (C = 67/20); every tracked bound within 2e-5 relative of its first-run value | pass |
 
@@ -170,7 +171,7 @@ The deviation. Over the 142 boxes the two runs share, the corrected bound is 0.8
 per end interval): the snap now precedes the bound computation, so the step into each end interval ends at its
 upper edge and a second step covers the interval. The corrected bounds are lower, so none of the first run's
 accepted boxes rests on a bound the corrections raise. The two parents the first run halved at Im s in
-[1.35e-3, 1.61e-3] and [4.60e-3, 5.48e-3] now sit at 9.92e-5 and 9.91e-5, below REL_TARGET by 0.8 percent, and stay
+[1.34e-3, 1.61e-3] and [4.59e-3, 5.48e-3] now sit at 9.9202e-5 and 9.9060e-5, below REL_TARGET by 0.8 percent, and stay
 whole; their unhalved bounds set the new maximum at rho_l(2000). The 1 percent tolerance of Q1' was set for rounding
 corrections and missed the change of step sequence that the snap makes. The reading rule applies as written: the first
 run's numbers do not stand, and this run's do, subject to the second review below.
