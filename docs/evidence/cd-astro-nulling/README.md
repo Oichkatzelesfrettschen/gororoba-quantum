@@ -44,6 +44,16 @@ Four invariants carry the conclusions.
 4. Four-term operands. For operands e_p + t1 e_q + t2 e_r + t3 e_s of A_5, t in {1, -1, i, -i}, the live count never
    exceeds 6 and throughput never exceeds 1/4 on the searched sets.
 
+### Computation
+
+The search runs on sparse rows (each row of M has one entry per operand term). With A the even and B the odd response
+coefficients of the dark rows, the kernels are the left nullspace of A and the live count is rank [A | B] - rank A,
+because the odd part of a row combination w^T B ranges over that many dimensions once w^T A = 0. M^H M splits over the
+column classes that the rows join, and its largest eigenvalue is the largest over the classes. Complex conjugation of the
+operand negates B and conjugates M^H M, so conjugate phase patterns share one evaluation. The dense nullspace route of the
+first version, kept in the producer as `analyze` and checked against the sparse route in the tests and the self-test,
+gave the same histograms bin for bin (the sections of the earlier record differ only in the added QRNG fields).
+
 ### Results
 
 | Quantity | Value |
@@ -63,11 +73,14 @@ Four invariants carry the conclusions.
 | Complex L((e1 + i e10 + e18 + i e25)/2), A_5 | 14 / 7 / 4, throughput 7/48 |
 | Fixed generic combiner, live count at N = 4, 5, 6, 8, 12, 32 | 3, 6, 10, 21, 55, 465 (each equals (N - 1)(N - 2)/2) |
 | XOR-closed search: 1,240 index sets, 79,360 operands | live 0: 70120, 1: 2184, 2: 3780, 3: 672, 4: 1512, 5: 336, 6: 756; maximum 6 |
-| General sample: 770 retained index sets, 49,280 operands | live 0: 49072, 1: 188, 2: 20; maximum 2 |
+| General sample, Mersenne Twister seed 20261209: 770 retained index sets, 49,280 operands | live 0: 49072, 1: 188, 2: 20; maximum 2 |
+| General sample, QRNG seed: 768 retained index sets, 49,152 operands | live 0: 48936, 1: 196, 2: 20; maximum 2; 216 operands (0.44 percent) with a live kernel |
 | Operands with a live kernel (XOR-closed) | 9,240: 8,904 with rational throughput, 336 with irrational throughput |
 | Maximum throughput among them | 1/4, attained by 588 operands, 6 live kernels at best (for example [1,2,17,18] with phases i, i, 1, or [2,10,18,26] with i, i, 1) |
 | Largest irrational throughput | below 0.119364379 |
 | Throughput range at 6 live kernels | 7/32 to 1/4 |
+
+**QRNG sample against its prediction.** The prediction recorded and committed before the run ([predictions.md](predictions.md), last section) is: maximum live count at most 2 and under 1 percent of operands with a live kernel; falsified by any operand with 3 or more live kernels or a live fraction of 1 percent or more. The exact run gives maximum 2 and 216 of 49152 operands (0.44 percent) with a live kernel, so the prediction holds and its falsifier does not fire. The Mersenne Twister sample gives 208 of 49280 (0.42 percent) and the same maximum.
 
 The live kernels per input are 6/32 = 3/16 = 0.1875 for the best four-term operand, against 3/4 for the textbook
 four-input design (0.75 per input) and the closure-phase ceiling of 465 at N = 32 (14.5 per input at the combiner
@@ -90,10 +103,10 @@ and one BLAS thread each measured these times.
 
 | Command | Result |
 |---|---|
-| `"$PYTHON" -B -W error scripts/cd_astro_nulling.py --check docs/evidence/cd-astro-nulling/result.json` | exit 0, 53 s |
+| `"$PYTHON" -B -W error scripts/cd_astro_nulling.py --check docs/evidence/cd-astro-nulling/result.json` | exit 0, 9 s with four workers |
 | `"$PYTHON" -B -W error scripts/cd_astro_nulling.py --self-test` | exit 0, 1.4 s; calibration on the textbook and Bracewell combiners, six mutation controls |
-| `"$PYTHON" -B -W error -m pytest -q tests/test_cd_astro_nulling.py` | 32 passed |
-| `"$PYTHON" -B -W error -m pytest -q tests/test_cli_record_checks.py -k group10` (gate `core-record-check-10`, one worker) | exit 0, 185 s |
+| `"$PYTHON" -B -W error -m pytest -q tests/test_cd_astro_nulling.py` | 35 passed |
+| `"$PYTHON" -B -W error -m pytest -q tests/test_cli_record_checks.py -k cd_astro` (a row of gate `core-record-check-09`, one worker) | exit 0, 21 s |
 | `"$PYTHON" -B -W error -m pytest -q tests/test_cli_self_tests.py -k cd_astro` (a row of gate `core-self-test-09`) | exit 0, 1 s |
 | `"$PYTHON" ci/pinned_tool.py ruff format --target-version py313 --check`, `ruff check` and `mypy` on the producer and the test | pass |
 | `"$PYTHON" scripts/check_markdown_links.py` | pass |
@@ -112,12 +125,14 @@ of the prediction add to 210.
 
 | File | sha256 |
 |---|---|
-| `result.json` | 81f82dd35b8cd92b8e6d6fcc942a094d99dadd73c157eab94db617d2b9399575 |
+| `result.json` | bc766da2af6713cd902c6963cf3b232c50a2963ded91a5b96c91821ac9816967 |
 | `general_sample.json` | 5e4fe4fdb652faff576fc4884926b6c1b91b543acc400be7d8a07510d31e6d01 |
-| `scripts/cd_astro_nulling.py` | 66a019e5ec8151fc7529aefe4755de98922979dbffeac3f3ab07c5adfc3562b3 |
-| `tests/test_cd_astro_nulling.py` | 9156ef0368dd1260b668a4ad6715bfb67e255ce7520cb15d2910b3ff8c1e7074 |
+| `general_sample_qrng.json` | a5187fcbd6250a406ea55ba90ae3307d7a009882cc0c67f3fb51ee7a7bf6f5e9 |
+| `docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json` (seed of the QRNG sample) | ffd901aba8f3fa2d132762a2a219b1c22b66cd7286f494580b7d448f656cc2dd |
+| `scripts/cd_astro_nulling.py` | 7c66d633120902729e28de2e1d2787ae9c7a23c77a530e10dd1806eed2dfb883 |
+| `tests/test_cd_astro_nulling.py` | f554ec4da518c7e733225bb8ee644ddbef96c6df5a6ceaa4bed572fc68b38e58 |
 
-[predictions.md](predictions.md) carries the five prediction files and the deviation with their recorded times:
+[predictions.md](predictions.md) carries the five prediction files, the deviation and the QRNG-sample prediction with their recorded times:
 
 | Original file | sha256 |
 |---|---|
@@ -145,12 +160,19 @@ first histogram is withdrawn ([predictions.md](predictions.md), last section).
 
 - The 200 integer points and 300 positive vectors of the exploratory run came from a seeded generator. This record
   enumerates them deterministically (entries -2..2 in lexicographic order, evenly spaced; a fixed integer formula for the
-  positive vectors), so no seed enters the producer.
+  positive vectors), so the only seed in the producer is the QRNG-allocated one below.
 - The exploratory single-condition violation "q plus p" also changes the norm; this record adds the cleaner "q = p",
   which breaks orthogonality alone. Both give nullity 0.
 - The general sample of 770 index sets is retained as data in `general_sample.json`. The exploratory run drew 800
   four-subsets of {0..31} with Python's Mersenne Twister, seed 20261209, and kept the 770 with a nonzero XOR; the file holds
-  those 770 sets in draw order. The seed is an identifier of that retained draw and is not a QRNG value.
+  those 770 sets in draw order. The seed is an identifier of that retained draw and is not a QRNG value; the record
+  keeps the file unchanged.
+- A second general sample, `general_sample_qrng.json`, follows the repository's seed route: one Mersenne Twister
+  generator seeded with value 55329, index 0 of the retained ANU draw docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json
+  (allocation row of docs/evidence/qrng_seeds/allocations.json for `scripts/cd_astro_nulling.py`), draws 800 four-subsets,
+  keeps the 768 with a nonzero XOR and runs all 64 phase patterns each (49152 operands, below the 50,000 cap).
+  `"$PYTHON" scripts/cd_astro_nulling.py --draw-sample PATH` regenerates the file, and `--check` requires the retained file to equal
+  that draw.
 - The fixed generic combiner replaces the exploratory random complex rows. Its live count equals the closure-phase count
   at every tested N, so the construction attains the dimension bound.
 - The throughput of 336 operands is irrational (for example [1,2,24,27] with phases i, 1, i has sigma_max^2 = 6 + 2 sqrt 5);
@@ -169,9 +191,9 @@ kernel-nuller construction named in that review; this record derives the bound f
 - The search covers four-term operands with leading coefficient 1 and phases in {1, -1, i, -i}: the exhaustive
   XOR-closed family and one retained general sample. A live count above 6 or a throughput above 1/4 outside these
   families stays open; the claim "no operand beats the textbook design" holds on the searched sets.
-- The sample is a retained draw from a seeded Mersenne Twister, not a quantum-random draw, which the repository's seed
-  rule asks of a new random seed. The sample is data, and a re-draw from the repository's QRNG would give another sample
-  with a possibly different histogram.
+- The first general sample (seed 20261209) is a retained draw from a Mersenne Twister seed that is not a quantum-random
+  value; the QRNG sample answers that by drawing again through the seed route. Both samples cover about 770 of the 35,960
+  four-subsets.
 - Throughput assumes phase-incoherent planet light and the passive scaling 1 / sigma_max(M); another definition of
   throughput changes the values by a common factor on the compared designs (as the review's percentages show), and
   could change the ordering only if it weights outputs unequally.

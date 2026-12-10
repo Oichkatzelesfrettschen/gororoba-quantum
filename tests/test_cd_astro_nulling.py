@@ -154,3 +154,31 @@ def test_the_retained_record_carries_the_exact_histograms() -> None:
     require(shares["max_rational_throughput"] == "1/4" and shares["maximum_is_rational"] is True)
     ceilings = record["generic_combiner"]["by_inputs"]
     require(all(row["live"] == row["ceiling"] for row in ceilings.values()) and ceilings["32"]["ceiling"] == 465)
+
+
+def test_the_sparse_path_equals_the_dense_path_and_conjugation_keeps_the_counts() -> None:
+    items = nulling.items_of([(1, 10, 18, 25), (2, 10, 18, 26), (1, 2, 24, 27), (3, 5, 9, 14)])[::5]
+    for item in items:
+        require(nulling.xor_item(item) == nulling.dense_xor_item(item))
+        require(nulling.xor_item(nulling.canonical_item(item)) == nulling.xor_item(item))
+        conjugate = (item[0], tuple(nulling.CONJUGATE[t] for t in item[1]))
+        require(nulling.xor_item(conjugate) == nulling.xor_item(item))
+
+
+def test_the_qrng_sample_is_the_draw_of_its_retained_seed() -> None:
+    draw = json.loads((ROOT / nulling.QRNG_DRAW).read_text(encoding="utf-8"))
+    require(draw["values"][0] == 55329)
+    require(nulling.general_sets(nulling.QRNG_SAMPLE) == nulling.draw_qrng_sample())
+    require(
+        nulling.sample_text(nulling.draw_qrng_sample(), f"{nulling.QRNG_DRAW}#0") == nulling.QRNG_SAMPLE.read_text()
+    )
+    require(nulling.qrng_seed_source() == f"{nulling.QRNG_DRAW}#0")
+
+
+def test_the_retained_record_carries_both_general_samples() -> None:
+    record = json.loads(RECORD.read_text(encoding="utf-8"))
+    for key in ("search_general_sample", "search_general_sample_qrng"):
+        sample = record[key]
+        require(sample["operands"] == sum(sample["live_histogram"].values()))
+        require(sample["live_operands"] == sample["operands"] - sample["live_histogram"]["0"])
+    require(record["search_general_sample_qrng"]["seed_source"] == f"{nulling.QRNG_DRAW}#0")

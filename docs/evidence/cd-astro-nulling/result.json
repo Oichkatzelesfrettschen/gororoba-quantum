@@ -4,7 +4,6 @@
       "12": {
         "ceiling": 55,
         "dark": 110,
-        "even_part_zero": true,
         "kernels": 99,
         "live": 55,
         "rows": 110
@@ -12,7 +11,6 @@
       "32": {
         "ceiling": 465,
         "dark": 930,
-        "even_part_zero": true,
         "kernels": 899,
         "live": 465,
         "rows": 930
@@ -20,7 +18,6 @@
       "4": {
         "ceiling": 3,
         "dark": 6,
-        "even_part_zero": true,
         "kernels": 3,
         "live": 3,
         "rows": 6
@@ -28,7 +25,6 @@
       "5": {
         "ceiling": 6,
         "dark": 12,
-        "even_part_zero": true,
         "kernels": 8,
         "live": 6,
         "rows": 12
@@ -36,7 +32,6 @@
       "6": {
         "ceiling": 10,
         "dark": 20,
-        "even_part_zero": true,
         "kernels": 15,
         "live": 10,
         "rows": 20
@@ -44,7 +39,6 @@
       "8": {
         "ceiling": 21,
         "dark": 42,
-        "even_part_zero": true,
         "kernels": 35,
         "live": 21,
         "rows": 42
@@ -153,6 +147,7 @@
     "points": 12,
     "symbolic_matrix_equals_cd_core_at_points": true
   },
+  "qrng_sample_sha256": "a5187fcbd6250a406ea55ba90ae3307d7a009882cc0c67f3fb51ee7a7bf6f5e9",
   "sample_sha256": "5e4fe4fdb652faff576fc4884926b6c1b91b543acc400be7d8a07510d31e6d01",
   "schema": "cd-astro-nulling-v1",
   "search_general_sample": {
@@ -161,6 +156,7 @@
       "1": 188,
       "2": 20
     },
+    "live_operands": 208,
     "max_live": 2,
     "max_live_examples": [
       {
@@ -208,6 +204,62 @@
     ],
     "operands": 49280,
     "sample_sets": 770
+  },
+  "search_general_sample_qrng": {
+    "live_histogram": {
+      "0": 48936,
+      "1": 196,
+      "2": 20
+    },
+    "live_operands": 216,
+    "max_live": 2,
+    "max_live_examples": [
+      {
+        "indices": [
+          8,
+          14,
+          19,
+          29
+        ],
+        "live": 2,
+        "phases": [
+          "i",
+          "1",
+          "-i"
+        ]
+      },
+      {
+        "indices": [
+          8,
+          14,
+          19,
+          29
+        ],
+        "live": 2,
+        "phases": [
+          "i",
+          "-1",
+          "i"
+        ]
+      },
+      {
+        "indices": [
+          8,
+          14,
+          19,
+          29
+        ],
+        "live": 2,
+        "phases": [
+          "-i",
+          "1",
+          "i"
+        ]
+      }
+    ],
+    "operands": 49152,
+    "sample_sets": 768,
+    "seed_source": "docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json#0"
   },
   "search_xor_closed": {
     "dark_histogram": {
@@ -363,7 +415,7 @@
   "sources_sha256": {
     "gororoba_quantum/cd_core.py": "3ca79d18217bf5803725a9726787cf73e170fdd0727f10156d82018cd605e4f0",
     "gororoba_quantum/parallel.py": "90a8ad476841cbc985e911f5f4eba3494e8594e205cbd1710d0d273c530bab48",
-    "scripts/cd_astro_nulling.py": "66a019e5ec8151fc7529aefe4755de98922979dbffeac3f3ab07c5adfc3562b3"
+    "scripts/cd_astro_nulling.py": "7c66d633120902729e28de2e1d2787ae9c7a23c77a530e10dd1806eed2dfb883"
   },
   "throughput_among_live_operands": {
     "by_live_count": {

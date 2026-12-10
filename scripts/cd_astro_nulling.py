@@ -15,7 +15,7 @@ a retained general sample; the live-kernel count of a fixed integer generic comb
 throughput. Arithmetic is Python int, Fraction and python-flint integer matrices; products come from
 cd_core.left_mult_matrix_exact. Independent operands map through parallel.ordered_map.
 
-Usage: "$PYTHON" scripts/cd_astro_nulling.py (--out PATH | --check PATH | --self-test)
+Usage: "$PYTHON" scripts/cd_astro_nulling.py (--out PATH | --check PATH | --self-test | --draw-sample PATH)
 """
 
 from __future__ import annotations
@@ -25,6 +25,7 @@ import functools
 import hashlib
 import itertools
 import json
+import random
 import sys
 import tempfile
 from collections import Counter
@@ -45,6 +46,8 @@ import parallel  # noqa: E402
 SCHEMA = "cd-astro-nulling-v1"
 HERE = ROOT / "docs/evidence/cd-astro-nulling"
 SAMPLE = HERE / "general_sample.json"
+QRNG_SAMPLE = HERE / "general_sample_qrng.json"
+QRNG_DRAW = "docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json"
 SOURCES = ("gororoba_quantum/cd_core.py", "gororoba_quantum/parallel.py", "scripts/cd_astro_nulling.py")
 PHASE_NAMES = ("1", "-1", "i", "-i")
 PHASE = {"1": (1, 0), "-1": (-1, 0), "i": (0, 1), "-i": (0, -1)}
@@ -367,20 +370,22 @@ def bounds_text(lower: Fraction, upper: Fraction) -> str:
     return f"[{decimal_bound(lower, False)}, {decimal_bound(upper, True)}]"
 
 
-def largest_eigenvalue(real: Rows, imag: Rows) -> tuple[Fraction, Fraction]:
-    """Certified enclosure of the largest eigenvalue of M^H M, a point when it is rational.
+Bounds = tuple[Fraction, Fraction]
 
-    The eigenvalues are the roots of the characteristic polynomial of the real symmetric embedding of M^H M. A linear
-    factor gives a rational root; an irreducible factor of higher degree has its largest root isolated by sympy's
-    real-root intervals refined to EIGENVALUE_RESOLUTION.
+
+def embedded_bounds(gram_re: list[list[int]], gram_im: list[list[int]]) -> Bounds:
+    """Certified enclosure of the largest eigenvalue of the Hermitian matrix gram_re + i gram_im, a point when rational.
+
+    The eigenvalues are the roots of the characteristic polynomial of the real symmetric embedding. A linear factor
+    gives a rational root; an irreducible factor of higher degree has its largest root isolated by sympy's real-root
+    intervals refined to EIGENVALUE_RESOLUTION.
     """
-    a = np.array(real, dtype=np.int64)
-    b = np.array(imag, dtype=np.int64)
-    gram_re = a.T @ a + b.T @ b
-    gram_im = a.T @ b - b.T @ a
-    embedded = np.block([[gram_re, -gram_im], [gram_im, gram_re]])
-    _, factors = fmpz_mat(embedded.tolist()).charpoly().factor()
-    best: tuple[Fraction, Fraction] | None = None
+    size = len(gram_re)
+    embedded = [[*gram_re[r], *(-v for v in gram_im[r])] for r in range(size)] + [
+        [*gram_im[r], *gram_re[r]] for r in range(size)
+    ]
+    _, factors = fmpz_mat(embedded).charpoly().factor()
+    best: Bounds | None = None
     x = sp.Symbol("x")
     for factor, _ in factors:
         coefficients = [int(c) for c in factor.coeffs()]
@@ -394,12 +399,26 @@ def largest_eigenvalue(real: Rows, imag: Rows) -> tuple[Fraction, Fraction]:
             )
             (lower, upper), _multiplicity = max(intervals, key=lambda entry: entry[0][0])
             candidate = (Fraction(int(lower.p), int(lower.q)), Fraction(int(upper.p), int(upper.q)))
-        if best is None or candidate[0] > best[0]:
-            require(best is None or candidate[0] > best[1] or best[0] > candidate[1], "eigenvalue enclosures overlap")
-            best = candidate
+        best = larger_bounds(best, candidate)
     if best is None or best[0] <= 0:
         raise ValueError("M^H M has no positive eigenvalue")
     return best
+
+
+def larger_bounds(best: Bounds | None, candidate: Bounds) -> Bounds:
+    if best is None:
+        return candidate
+    if candidate[0] > best[0] or candidate[0] == best[0] and candidate[1] > best[1]:
+        require(candidate == best or candidate[0] > best[1] or best[0] > candidate[1], "eigenvalue enclosures overlap")
+        return candidate
+    return best
+
+
+def largest_eigenvalue(real: Rows, imag: Rows) -> Bounds:
+    """Certified enclosure of the largest eigenvalue of M^H M for dense Re and Im."""
+    a = np.array(real, dtype=np.int64)
+    b = np.array(imag, dtype=np.int64)
+    return embedded_bounds((a.T @ a + b.T @ b).tolist(), (a.T @ b - b.T @ a).tolist())
 
 
 def throughput(real: Rows, imag: Rows) -> tuple[Fraction, Fraction]:
@@ -409,6 +428,97 @@ def throughput(real: Rows, imag: Rows) -> tuple[Fraction, Fraction]:
     lower, upper = largest_eigenvalue(real, imag)
     inputs = len(real[0])
     return Fraction(power) / (inputs * upper), Fraction(power) / (inputs * lower)
+
+
+SparseRows = list[list[tuple[int, int, int]]]
+
+
+def operand_rows(dim: int, terms: Terms) -> SparseRows:
+    """Rows of M = L_a as sorted (column, re, im) triples; each term adds one entry to every row."""
+    action = basis_action(dim)
+    rows: SparseRows = [[] for _ in range(dim)]
+    for index, c_re, c_im in terms:
+        for column, (target, sign) in enumerate(action[index]):
+            rows[target].append((column, c_re * sign, c_im * sign))
+    for row in rows:
+        row.sort()
+    return rows
+
+
+def dark_sparse_rows(rows: SparseRows) -> SparseRows:
+    return [row for row in rows if row and sum(a for _, a, _ in row) == 0 and sum(b for _, _, b in row) == 0]
+
+
+def sparse_counts(rows: SparseRows) -> tuple[int, int, int]:
+    """Dark, kernel and live counts from the sparse rows.
+
+    With A the even and B the odd response coefficients of the dark rows (one row each), the kernels are the left
+    nullspace of A and their live count is rank [A | B] - rank A, because the odd part of a row combination w^T B
+    ranges over rank [A | B] - rank A dimensions once w^T A = 0.
+    """
+    dark = dark_sparse_rows(rows)
+    if len(dark) < 2:
+        return len(dark), 0, 0
+    even_columns: dict[tuple[int, int], int] = {}
+    odd_columns: dict[tuple[int, int], int] = {}
+    even_entries: list[dict[int, int]] = []
+    odd_entries: list[dict[int, int]] = []
+    for row in dark:
+        even: dict[int, int] = {}
+        odd: dict[int, int] = {}
+        for first, (k, a, b) in enumerate(row):
+            for m, c, d in row[first:]:
+                even[even_columns.setdefault((k, m), len(even_columns))] = a * c + b * d
+                if k != m:
+                    odd[odd_columns.setdefault((k, m), len(odd_columns))] = a * d - b * c
+        even_entries.append(even)
+        odd_entries.append(odd)
+    even_matrix = [[entry.get(c, 0) for c in range(len(even_columns))] for entry in even_entries]
+    rank_even = int(fmpz_mat(even_matrix).rank())
+    kernels = len(dark) - rank_even
+    if kernels == 0:
+        return len(dark), 0, 0
+    joint = [
+        [*even_row, *(entry.get(c, 0) for c in range(len(odd_columns)))]
+        for even_row, entry in zip(even_matrix, odd_entries, strict=True)
+    ]
+    return len(dark), kernels, int(fmpz_mat(joint).rank()) - rank_even
+
+
+def sparse_throughput(rows: SparseRows, inputs: int) -> Bounds:
+    """Enclosure of the throughput from the sparse rows, with M^H M split over the column classes the rows join."""
+    power = sum(a * a + b * b for row in dark_sparse_rows(rows) for _, a, b in row)
+    parent = list(range(inputs))
+
+    def find(node: int) -> int:
+        while parent[node] != node:
+            parent[node] = parent[parent[node]]
+            node = parent[node]
+        return node
+
+    for row in rows:
+        for column, _, _ in row[1:]:
+            parent[find(column)] = find(row[0][0])
+    classes: dict[int, list[int]] = {}
+    for column in range(inputs):
+        classes.setdefault(find(column), []).append(column)
+    best: Bounds | None = None
+    for columns in classes.values():
+        position = {column: k for k, column in enumerate(columns)}
+        size = len(columns)
+        gram_re = [[0] * size for _ in range(size)]
+        gram_im = [[0] * size for _ in range(size)]
+        for row in rows:
+            if row and row[0][0] in position:
+                for k, a, b in row:
+                    for m, c, d in row:
+                        gram_re[position[k]][position[m]] += a * c + b * d
+                        gram_im[position[k]][position[m]] += a * d - b * c
+        if any(any(r) for r in gram_re):
+            best = larger_bounds(best, embedded_bounds(gram_re, gram_im))
+    if best is None:
+        raise ValueError("M^H M is zero")
+    return Fraction(power) / (inputs * best[1]), Fraction(power) / (inputs * best[0])
 
 
 def textbook_rows() -> tuple[Rows, Rows]:
@@ -480,10 +590,18 @@ def generic_combiner(inputs: int) -> tuple[Rows, Rows]:
 
 def generic_row(inputs: int) -> dict[str, Any]:
     real, imag = generic_combiner(inputs)
-    result = analyze(real, imag)
-    result["ceiling"] = (inputs - 1) * (inputs - 2) // 2
-    result["rows"] = len(real)
-    return result
+    rows: SparseRows = [
+        [(column, a, b) for column, (a, b) in enumerate(zip(r, i, strict=True)) if a or b]
+        for r, i in zip(real, imag, strict=True)
+    ]
+    dark, kernels, live = sparse_counts(rows)
+    return {
+        "dark": dark,
+        "kernels": kernels,
+        "live": live,
+        "ceiling": (inputs - 1) * (inputs - 2) // 2,
+        "rows": len(real),
+    }
 
 
 def generic_section() -> dict[str, Any]:
@@ -501,31 +619,74 @@ def operand_terms(indices: tuple[int, ...], phases: tuple[str, ...]) -> Terms:
     return ((indices[0], 1, 0), *((i, *PHASE[t]) for i, t in zip(indices[1:], phases, strict=True)))
 
 
-def live_item(item: tuple[tuple[int, ...], tuple[str, ...]]) -> tuple[int, int, int]:
+Item = tuple[tuple[int, ...], tuple[str, ...]]
+CONJUGATE = {"1": "1", "-1": "-1", "i": "-i", "-i": "i"}
+
+
+def live_item(item: Item) -> tuple[int, int, int]:
+    return sparse_counts(operand_rows(32, operand_terms(*item)))
+
+
+def xor_item(item: Item) -> tuple[int, int, int, Bounds | None]:
+    rows = operand_rows(32, operand_terms(*item))
+    dark, kernels, live = sparse_counts(rows)
+    return dark, kernels, live, sparse_throughput(rows, 32) if live >= 1 else None
+
+
+def dense_live_item(item: Item) -> tuple[int, int, int]:
     real, imag = left_parts(32, operand_terms(*item))
     result = analyze(real, imag)
     return result["dark"], result["kernels"], result["live"]
 
 
-def xor_item(item: tuple[tuple[int, ...], tuple[str, ...]]) -> tuple[int, int, int, tuple[Fraction, Fraction] | None]:
+def dense_xor_item(item: Item) -> tuple[int, int, int, Bounds | None]:
     real, imag = left_parts(32, operand_terms(*item))
     result = analyze(real, imag)
-    thr = throughput(real, imag) if result["live"] >= 1 else None
-    return result["dark"], result["kernels"], result["live"], thr
+    return result["dark"], result["kernels"], result["live"], throughput(real, imag) if result["live"] >= 1 else None
+
+
+def canonical_item(item: Item) -> Item:
+    """The operand or its complex conjugate, whichever sorts first: conjugation leaves every count and eigenvalue."""
+    conjugate = tuple(CONJUGATE[t] for t in item[1])
+    return item[0], min(item[1], conjugate)
+
+
+def evaluate_items(function: Callable[[Item], Any], items: list[Item]) -> list[Any]:
+    """function over items, computed once per conjugation class through the process pool."""
+    classes = [canonical_item(item) for item in items]
+    unique = list(dict.fromkeys(classes))
+    rows = dict(zip(unique, parallel.ordered_map(function, unique, min_items=1), strict=True))
+    return [rows[c] for c in classes]
 
 
 def xor_closed_sets() -> list[tuple[int, ...]]:
     return [c for c in itertools.combinations(range(32), 4) if c[0] ^ c[1] ^ c[2] ^ c[3] == 0]
 
 
-def general_sets() -> list[tuple[int, ...]]:
-    document = json.loads(SAMPLE.read_text(encoding="utf-8"))
+def general_sets(path: Path = SAMPLE) -> list[tuple[int, ...]]:
+    document = json.loads(path.read_text(encoding="utf-8"))
     sets = [tuple(row) for row in document["sets"]]
     require(len(sets) == document["kept"] and document["schema"] == "cd-astro-nulling-sample-v1", "sample header")
     for c in sets:
         require(len(c) == 4 and list(c) == sorted(set(c)) and 0 <= c[0] and c[3] < 32, f"sample set {c}")
         require(c[0] ^ c[1] ^ c[2] ^ c[3] != 0, f"sample set {c} is XOR-closed")
     return sets
+
+
+def draw_qrng_sample() -> list[tuple[int, ...]]:
+    """800 four-subsets of 0..31 drawn with the generator the retained ANU draw seeds, the nonzero-XOR ones kept."""
+    rng = random.Random(55329)
+    drawn = rng.sample(list(itertools.combinations(range(32), 4)), 800)
+    return [c for c in drawn if c[0] ^ c[1] ^ c[2] ^ c[3] != 0]
+
+
+def sample_text(sets: list[tuple[int, ...]], seed_source: str | None) -> str:
+    lines = ",\n".join("  [" + ", ".join(str(v) for v in c) + "]" for c in sets)
+    source = f' "seed_source": "{seed_source}",\n' if seed_source else ""
+    return (
+        f'{{\n "drawn": 800,\n "kept": {len(sets)},\n "schema": "cd-astro-nulling-sample-v1",\n'
+        f'{source} "sets": [\n{lines}\n ]\n}}\n'
+    )
 
 
 def items_of(sets: list[tuple[int, ...]]) -> list[tuple[tuple[int, ...], tuple[str, ...]]]:
@@ -545,10 +706,10 @@ def example(
     return row
 
 
-def search_sections() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+def search_sections() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
     sets = xor_closed_sets()
     items = items_of(sets)
-    rows = parallel.ordered_map(xor_item, items, min_items=1)
+    rows = evaluate_items(xor_item, items)
     lives = [row[2] for row in rows]
     top = max(lives)
     xor_record = {
@@ -590,21 +751,24 @@ def search_sections() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
         "by_live_count": by_live,
         "max_live_per_input": str(Fraction(top, 32)),
     }
-    general = general_sets()
-    general_items = items_of(general)[:50000]
-    general_rows = parallel.ordered_map(live_item, general_items, min_items=1)
-    glive = [row[2] for row in general_rows]
-    gtop = max(glive)
-    general_record = {
-        "sample_sets": len(general),
-        "operands": len(general_items),
-        "live_histogram": histogram(glive),
-        "max_live": gtop,
-        "max_live_examples": [
-            example(item, row[2]) for item, row in zip(general_items, general_rows, strict=True) if row[2] == gtop
-        ][:3],
+    return xor_record, sample_record(general_sets()), throughput_record, sample_record(general_sets(QRNG_SAMPLE))
+
+
+def sample_record(sets: list[tuple[int, ...]]) -> dict[str, Any]:
+    items = items_of(sets)[:50000]
+    rows = evaluate_items(live_item, items)
+    lives = [row[2] for row in rows]
+    top = max(lives)
+    return {
+        "sample_sets": len(sets),
+        "operands": len(items),
+        "live_histogram": histogram(lives),
+        "live_operands": sum(1 for v in lives if v > 0),
+        "max_live": top,
+        "max_live_examples": [example(item, row[2]) for item, row in zip(items, rows, strict=True) if row[2] == top][
+            :3
+        ],
     }
-    return xor_record, general_record, throughput_record
 
 
 def throughput_row(name: str) -> dict[str, Any]:
@@ -635,8 +799,19 @@ def named_throughput_section() -> dict[str, Any]:
 # ---- record ----------------------------------------------------------------------------------------------------
 
 
+def qrng_seed_source() -> str:
+    """The draw record and index of the sample's seed; the retained sample must be the draw of that value."""
+    draw = json.loads((ROOT / QRNG_DRAW).read_text(encoding="utf-8"))
+    require(draw["values"][0] == 55329, "the retained ANU draw holds another value at index 0")
+    require(general_sets(QRNG_SAMPLE) == draw_qrng_sample(), "the retained QRNG sample differs from its draw")
+    require(
+        json.loads(QRNG_SAMPLE.read_text(encoding="utf-8"))["seed_source"] == f"{QRNG_DRAW}#0", "sample seed source"
+    )
+    return f"{QRNG_DRAW}#0"
+
+
 def build_result() -> dict[str, Any]:
-    xor_record, general_record, throughput_record = search_sections()
+    xor_record, general_record, throughput_record, qrng_record = search_sections()
     return {
         "schema": SCHEMA,
         "sedenion": sedenion_section(),
@@ -646,8 +821,10 @@ def build_result() -> dict[str, Any]:
         "generic_combiner": generic_section(),
         "search_xor_closed": xor_record,
         "search_general_sample": general_record,
+        "search_general_sample_qrng": {**qrng_record, "seed_source": qrng_seed_source()},
         "throughput_among_live_operands": throughput_record,
         "sample_sha256": sha256_file(SAMPLE),
+        "qrng_sample_sha256": sha256_file(QRNG_SAMPLE),
         "sources_sha256": {path: sha256_file(ROOT / path) for path in SOURCES},
     }
 
@@ -701,6 +878,8 @@ def self_test() -> int:
     expect(any((n == 4) != c for n, c in loose), "mutation: the criterion without orthogonality keeps agreeing")
     sample = items_of([(1, 10, 18, 25), (2, 10, 18, 26)])[:8]
     expect(parallel.ordered_map(live_item, sample, min_items=1) == [live_item(x) for x in sample], "parallel order")
+    expect(all(xor_item(x) == dense_xor_item(x) for x in sample), "sparse counts differ from the dense counts")
+    expect(canonical_item(sample[1])[1] <= sample[1][1], "conjugation class representative")
     with tempfile.TemporaryDirectory() as directory:
         retained = Path(directory) / "record.json"
         retained.write_text(canonical(octonion_section()), encoding="utf-8")
@@ -722,9 +901,13 @@ def main() -> int:
     group.add_argument("--out", type=Path)
     group.add_argument("--check", type=Path)
     group.add_argument("--self-test", action="store_true")
+    group.add_argument("--draw-sample", type=Path)
     args = parser.parse_args()
     if args.self_test:
         return self_test()
+    if args.draw_sample:
+        args.draw_sample.write_text(sample_text(draw_qrng_sample(), f"{QRNG_DRAW}#0"), encoding="utf-8")
+        return 0
     if args.out:
         args.out.write_text(canonical(build_result()), encoding="utf-8")
         return 0
