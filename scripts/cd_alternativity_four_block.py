@@ -430,6 +430,7 @@ def recheck_certificates(record: dict[str, Any]) -> None:
         value = Fraction(sum(c * math.prod(full[i] for i in key) for key, c in terms.items() if keep(key)), norm2**2)
         require(f"{value.numerator}/{value.denominator}" == cert["value"], f"certificate value of {name}")
         require(part["certificate_above_bound"] == (value > part["bound"]), f"certificate flag of {name}")
+        require(cert["value_float"] == float(value), f"certificate float of {name}")
         require(
             abs(float(value) - part["max"]) <= 1e-6 * part["bound"], f"certificate of {name} is not the search's best"
         )

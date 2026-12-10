@@ -46,3 +46,14 @@ factorization, and the pair-bound chain from the printed form. It asked for six 
 - validation at the final head.
 
 Each is done.
+
+## Confirmation
+
+One `agy` pass (gemini-4-neon-medium) at 2355dc309 ran on the build host, a second platform with numpy 2.5.5 and
+OpenBLAS 0.3.34:
+- `--self-test`, `--check` and `--replay-full` passed;
+- two mutated certificates failed `--check`;
+- five outcome cells matched the code;
+- the reduction through Q1 is valid.
+
+Its one finding, that the recheck left the certificate's float unread, is fixed with a test that no longer masks it.

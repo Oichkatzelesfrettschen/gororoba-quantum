@@ -113,8 +113,6 @@ def test_witness_reaches_every_bound_exactly() -> None:
 def test_certificate_recheck_rejects_a_changed_certificate(field: str, value: Any) -> None:
     record = fixture()
     record["search"]["F"]["certificate"][field] = value
-    if field == "value_float":
-        record["search"]["F"]["max"] = 57.0
     with pytest.raises(RuntimeError):
         fb.recheck_certificates(record)
 
@@ -126,7 +124,7 @@ def test_verdicts_read_the_certificate_value() -> None:
         raise AssertionError("a certificate above the bound passed Q4_F")
 
 
-def test_compare_skips_only_search_certificates() -> None:
+def test_compare_skips_only_certificates_and_reach_counts() -> None:
     record = fixture()
     other = copy.deepcopy(record)
     other["search"]["F"]["certificate"]["value"] = "1/1"
