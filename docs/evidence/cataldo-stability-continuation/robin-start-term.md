@@ -119,7 +119,9 @@ Run 5 records (python-flint, 128-bit balls; the commit chain is under Disclosure
 boundary of the count rectangle (upper half; the lower half is the conjugate) and over C in [16/5, 10]. Each value is
 a rigorous upper bound for the exact equation ([Scope](#scope-of-the-enclosure)), with the Olver V of the run 5
 [outer-tail-olver.json](outer-tail-olver.json) as input. Each printed bound is rounded up at its printed precision, and
-rho_l is printed to three decimals. An infinite value is written as the string "inf".
+rho_l is printed to three decimals. An infinite value is written as the string "inf". The columns T / f^(1/2) and R
+are in units of the local decay rate q |f^(1/2)| (Derivation), and the Liouville-Green separation 2 q |f^(1/2)| is 2 in
+those units, so R <= 0.09289 at l_out 10000 is 4.7 percent of that separation.
 
 | l_out | rho_l | edge | T / f^(1/2) upper | eps | eps / (1 - eps) | R upper |
 |---|---|---|---|---|---|---|
@@ -160,7 +162,7 @@ Scored on the run 5 records. One verdict differs from the earlier scoring: R1 at
 
 | # | Result |
 |---|---|
-| R1 | Pass at all three l_out: 0.03931 at 10000 (in [0.0375, 0.046]), 0.2457 at 2000 (in [0.234, 0.27]) and 3.780 at 400 (in [3.49, 4.2]). The left-edge point maxima 0.03749, 0.2342 and 3.504 agree with the samples 0.0375, 0.2342 and 3.494 to 0.3 percent. The Im s of the maxima (windows above) lie within a factor 3 of the sample values 6.7e-5, 2.37e-3 and 1.115e-2, and every maximum lies on the left edge. At 400 the earlier run gave 4.489 (a fail above 4.2); the run 5 enclosure is 1.079 times its point maximum, against 1.287 before, both under the factor 1.3 of tolerance 0.3, and the cause of the tighter finished boxes is not isolated. |
+| R1 | Pass at all three l_out: 0.03931 at 10000 (in [0.0375, 0.046]), 0.2457 at 2000 (in [0.234, 0.27]) and 3.780 at 400 (in [3.49, 4.2]). The left-edge point maxima 0.03749, 0.2342 and 3.504 agree with the samples 0.0375, 0.2342 and 3.494 to 0.3 percent. The Im s of the maxima (windows above) lie within a factor 3 of the sample values 6.7e-5, 2.37e-3 and 1.115e-2, and every maximum lies on the left edge. At 400 the earlier run gave 4.489 (a fail above 4.2). The Re D > 0 guard of 85d211517 causes the change to 3.780, and the split fix of 94dd36d01 does not: on the maximizer box of run 2 (C in [9.7875, 9.89375], Im s in [0.0111689, 0.0113010]) the real part of D straddles 0, so the guard returns an infinite T and forces subdivision (988004 finished boxes in the run 2 record, 1912671 in the run 5 record), and the run 5 code with the guard removed and the split fix kept reproduces 4.4889467 (the straddle and the reproduction are session probes, unretained). The earlier 4.489 therefore came from a box where Re D > 0 was not certified. The run 5 enclosure is 1.079 times its point maximum, against 1.287 before, both under the factor 1.3 of tolerance 0.3. |
 | R2 | Pass: top and right at most 5.067e-9 and 9.590e-9 (10000), 1.271e-7 and 2.404e-7 (2000), 3.570e-6 and 7.132e-6 (400). |
 | R3 | Pass: 0.05359 (10000), 5.538 (2000), infinite at 400 (eps 3.496e+4). |
 | R4 | Pass: 0.09289 (10000), 5.783 (2000), infinite (400). |
@@ -172,13 +174,13 @@ Scored on the run 5 records. One verdict differs from the earlier scoring: R1 at
 Every statement below holds for the Robin start of the exact equation ([Scope](#scope-of-the-enclosure)).
 
 - **The Robin start is not the limiting term where the Olver bound is small.** At l_out = 10000 the mismatch is at most
-  9.3 percent of the local decay rate q |f^(1/2)| on every edge, 4.7 percent of the Liouville-Green separation
-  2 q |f^(1/2)|. The frozen-coefficient part T contributes at most 0.0394 of that and the Olver remainder at most
-  0.0536.
-- **At l_out = 2000 the left edge has no margin from this enclosure.** R is at most 5.783, of which the Olver
-  remainder is at most 5.538. The frozen-coefficient part alone (0.2457) would stay under the Liouville-Green
-  separation 2. In the double-precision control of the exploratory sample the true |eta| was at most 0.13 at the sampled
-  points of 2000, so the enclosure overstates the mismatch there by the looseness of eps / (1 - eps).
+  9.3 percent of the local decay rate q |f^(1/2)| on every edge, 4.7 percent of the Liouville-Green separation 2 q
+  |f^(1/2)|. The frozen-coefficient part T / f^(1/2) contributes at most 0.0394 to R and the Olver remainder at most
+  0.0536, both in the units of the decay rate.
+- **At l_out = 2000 the left edge has no margin from this enclosure.** R is at most 5.783, of which the Olver remainder
+  is at most 5.538. The frozen-coefficient part alone (0.2457) would stay under the Liouville-Green separation, which is 2
+  in the units of R. In the double-precision control of the exploratory sample the true |eta| was at most 0.13 at the
+  sampled points of 2000, so the enclosure overstates the mismatch there by the looseness of eps / (1 - eps).
 - **At l_out = 400 the left edge has no enclosure** (eps > 1). The top and right edges have R at most 6.2e-4 at every
   l_out.
 - **Interpretation (hypothesis, not tested here).** R / 2 is the share of the growing-outward solution that the start
@@ -216,12 +218,14 @@ Every statement below holds for the Robin start of the exact equation ([Scope](#
     full real bracket [DELTA_LO, DELTA_HI] around Re s = 7/10000 in both halves; the complex-midpoint split it replaced
     halved the bracket together with Im s and dropped points of the exact left edge. The same commit computes R_upper
     as ope.up(arb(T_rel_upper) + arb(eta_upper)) in place of a float sum.
-  - 85d211517: mismatch() requires Re D > 0 in ball arithmetic besides Re(f^(1/2)) > 0 and Re(D + f^(1/2)) > 0.
+  - 85d211517: mismatch() requires Re D > 0 in ball arithmetic besides Re(f^(1/2)) > 0 and Re(D + f^(1/2)) > 0. On the
+    run 2 maximizer box at l_out 400 the test fails and forces subdivision (Results, R1).
   - 25cc759ba: the records. robin-start-term.json (l_out 2000 and 10000, tol_box 0.05) and robin-start-term-400.json
     (l_out 400, tol_box 0.3, as in run 2) are regenerated, with the outer-tail-olver.json of the same commit, itself
     regenerated with the same split, as the Olver input.
   - Effect: every bound at l_out 2000 and 10000 moves by at most 4e-9 relative. At 400 the left-edge T_rel_upper falls
-    from 4.489 to 3.780, and its maximizer window moves from C in [9.78, 9.90] and Im s in [1.116e-2, 1.131e-2] to
+    from 4.489 to 3.780 through the guard of 85d211517, not through the split fix (Results, R1), and its maximizer window
+    moves from C in [9.78, 9.90] and Im s in [1.116e-2, 1.131e-2] to
     the windows of Results; the top and right bounds at 400 keep their values, apart from the upward-rounded R sums
     (1e-12 relative). The JSON files record neither host nor process count of run 5.
 - **Corrections that concern the Predictions section** (left as committed).

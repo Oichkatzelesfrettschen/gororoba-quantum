@@ -96,31 +96,32 @@ Runs on the compute workstation (mpmath 1.3.0, python-flint 0.9.0 for the LG val
 [whittaker-tail-explore.json](whittaker-tail-explore.json) (6 nodes per panel, the predicted configuration; 20 cases of
 four C values and five Im s; 1370 evaluations of W, Y, M or U) and
 [whittaker-tail-explore-nodes12.json](whittaker-tail-explore-nodes12.json) (12 nodes per panel; 2390 evaluations).
-Both are exploratory. The Whittaker-side numbers below (V_K, the first-order sums, the reference values and every
-ratio of them) are estimates, and none is an enclosure; the LG values are point-box bounds. Every integral is a
-node-quadrature estimate with the tail beyond rho = 2e5 cut and the supremum over a node grid, so its error has no
-fixed sign (V_K moved down by 9 to 17 percent and up by 54 percent between 6 and 12 nodes in different cases). The
-reference value of abs(h), which the pre-run rows and the JSON keys h_true, h_prime_true and
-log_derivative_relative_error_true call "true", is a second estimate: a finite-start inward integration of the full
-equation, with no enclosure of its start, step or tail error. The brief's budget was a few hundred evaluations; the
-runs, the controls and the probes below used about 4000, at 5 ms each.
+Both are exploratory. The Whittaker-side numbers below (V_K, the first-order sums, the reference values and every ratio
+of them) are estimates, and none is an enclosure; the LG values are point-box bounds (the lg_V key of the first record),
+printed rounded up at their precision, with the epsilon column exp(lg_V) - 1 of that key rounded up; the last column
+divides the record values. Every integral is a node-quadrature estimate with the tail beyond rho = 2e5 cut and the
+supremum over a node grid, so its error has no fixed sign (V_K moved down by 9 to 17 percent and up by 54 percent
+between 6 and 12 nodes in different cases). The reference value of abs(h), which the pre-run rows and the JSON keys
+h_true, h_prime_true and log_derivative_relative_error_true call "true", is a second estimate: a finite-start inward
+integration of the full equation, with no enclosure of its start, step or tail error. The brief's budget was a few
+hundred evaluations; the runs, the controls and the probes below used about 4000, at 5 ms each.
 
 ### Whittaker against LG (C = 10; the other three C values differ by at most 9.5 percent in V_K)
 
 | Im s | rho_t = m / abs(kappa) | rho_out | LG V | LG exp(V) - 1 | V_K (12 nodes) | reference abs(h) | LG V / V_K |
 |---|---|---|---|---|---|---|---|
-| 1e-4 | 6275 | 396 | 0.128 | 0.136 | 5.47e-3 | 5.45e-3 | 23 |
-| 1e-4 | 6275 | 1996 | 0.111 | 0.118 | 8.21e-4 | 8.19e-4 | 136 |
-| 1.85e-3 | 2243 | 396 | 0.936 | 1.55 | 5.69e-3 | 5.40e-3 | 165 |
-| 1.85e-3 | 2243 | 1996 | 0.590 | 0.803 | 7.03e-4 | 6.34e-4 | 839 |
+| 1e-4 | 6275 | 396 | 0.128 | 0.137 | 5.47e-3 | 5.45e-3 | 23 |
+| 1e-4 | 6275 | 1996 | 0.112 | 0.118 | 8.21e-4 | 8.19e-4 | 136 |
+| 1.85e-3 | 2243 | 396 | 0.937 | 1.56 | 5.69e-3 | 5.40e-3 | 165 |
+| 1.85e-3 | 2243 | 1996 | 0.590 | 0.804 | 7.03e-4 | 6.34e-4 | 839 |
 | 5e-3 | 879 | 396 | 3.97 | 51.9 | 5.89e-3 | 4.98e-3 | 674 |
 | 5e-3 | 879 | 1996 | 0.0676 | 0.0699 | 3.56e-4 | 3.03e-4 | 190 |
-| 1.004e-2 | 441 | 396 | 10.0 | 2.26e+4 | 4.87e-3 | 3.64e-3 | 2059 |
+| 1.004e-2 | 441 | 396 | 10.1 | 2.26e+4 | 4.87e-3 | 3.64e-3 | 2059 |
 | 1.004e-2 | 441 | 1996 | 0.0244 | 0.0247 | 1.83e-4 | 1.54e-4 | 133 |
-| 3e-2 | 148 | 396 | 0.0530 | 0.0544 | 2.06e-3 | 1.32e-3 | 26 |
+| 3e-2 | 148 | 396 | 0.0530 | 0.0545 | 2.06e-3 | 1.32e-3 | 26 |
 | 3e-2 | 148 | 1996 | 7.42e-3 | 7.45e-3 | 6.97e-5 | 5.19e-5 | 106 |
 
-- **Worst case over the grid.** LG V is 10.0 at rho_out = 396 and 0.590 at 1996 (the enclosure maxima of
+- **Worst case over the grid.** LG V is 10.1 at rho_out = 396 and 0.590 at 1996 (the enclosure maxima of
   outer-potential-exact.md, 10.462 and 0.614, sit at the same Im s). V_K is 5.9e-3 and 8.3e-4 (maximum over the 20
   rows and both node counts), and the largest reference abs(h) is 5.45e-3 and 8.19e-4. The ratios of LG V to V_K are 1700
   and 710.
@@ -148,8 +149,9 @@ runs, the controls and the probes below used about 4000, at 5 ms each.
   inf). That monotone-modulus condition is the open certificate of this record: E7 samples Re(W' / W) at the
   quadrature nodes up to 2e5 and nowhere beyond, so the figure is conditional and exploratory. The step and tail
   errors are unenclosed, and 8.11e-5 is 1.5 to 6.1 percent of the reference at 396 and 9.9 to 156 percent at 1996 (Im
-  s = 1e-4 to 3e-2, C = 10), so at Im s >= 1e-2 and rho_out = 1996 it is 53 percent or more of the reference. The
-  first-order sum matches the reference to 0.34 percent at every rho_out = 396 case with Im s <= 1e-2 (12 nodes). V_K
+  s = 1e-4 to 3e-2, C = 10), so at Im s >= 1e-2 and rho_out = 1996 it is 52 percent or more of the reference. The
+  first-order sum matches the reference to 0.34 percent at every rho_out = 396 case with Im s <= 1.004e-2 (12 nodes;
+  0.241 percent at Im s = 1.004e-2, C = 10). V_K
   exceeds the reference by 0.3, 5, 18, 34 and 56 percent at 396 and by 0.2, 11, 17, 18 and 34 percent at 1996 for Im s
   = 1e-4, 1.85e-3, 5e-3, 1.004e-2 and 3e-2 (C = 10, 12 nodes); abs(z) = 2 abs(kappa) rho_out is 0.32, 0.90, 2.3, 4.6
   and 13.7 at 396.
@@ -166,14 +168,20 @@ runs, the controls and the probes below used about 4000, at 5 ms each.
   so abs(K) then exceeds the signed integrand. Near abs(z) = 2 m ~ 5 the kernel passes between the two forms;
   where arg kappa is large the real-positive argument fails in that region.
 - **Log derivative.** The reference relative deviation of u' / u from W' / W is 3.7e-4 to 4.4e-3 at rho_out = 396 and
-  2.7e-6 to 5.2e-4 at 1996. Differentiating the Volterra equation gives, under the monotone-modulus condition,
-  abs(h'(rho)) <= I1(rho) (1 + sup abs(h)) <= (M / (2 rho^2)) exp(M / (2 rho_out)), where I1 = int abs(delta V)
-  abs(W(tau) / W(rho))^2 d tau is the first-order integral and 1 + sup abs(h) is the factor it omits; exp(M / (2
-  rho_out)) is 1.0182949 at 396 and 1.0036034 at 1996. At 12 nodes the reference abs(h') over I1 is at most 0.9991 at
-  all 40 case points. At 6 nodes it exceeds 1 at four case points, all at Im s = 1e-4 and rho_out = 1996 (1.0268 for C
-  = 16/5 and 3277023/1000000, 1.0288 for C = 8, 1.0316 for C = 10). At the worst case abs(h) = 8.2e-4, so the factor 1
-  + abs(h) covers 0.082 percent of the 3.16 percent, and the 6-node quadrature of I1 the rest (I1 rises 3.3 percent
-  from 6 to 12 nodes). I1 stays below M / (2 rho_out^2) (at most 0.77 of it).
+  2.7e-6 to 5.2e-4 at 1996. Differentiating the Volterra equation with d_rho K = -(W(tau) / W(rho))^2 gives
+  abs(h'(rho)) <= I1(rho) (1 + sup abs(h)), where I1 = int abs(delta V) abs(W(tau) / W(rho))^2 d tau is the first-order
+  integral and the supremum runs over [rho, inf); the step uses no monotonicity (derivation). The monotone-modulus
+  condition enters the analytic bound alone: under it I1 <= M / (2 rho^2) and sup abs(h) <= exp(M / (2 rho_out)) - 1, so
+  abs(h') <= (M / (2 rho^2)) exp(M / (2 rho_out)), with exp(M / (2 rho_out)) = 1.0182949 at 396 and 1.0036034 at 1996.
+  I1, V_K (a quadrature estimate of the sup-kernel integral, which stands in for sup abs(h)) and the reference abs(h')
+  are estimates that use no such condition. At 12 nodes the reference abs(h') over I1 is at most 0.9991 at all 40 case
+  points. At 6 nodes it exceeds 1 at four case points, all at Im s = 1e-4 and rho_out = 1996 (1.0268 for C = 16/5 and
+  3277023/1000000, 1.0288 for C = 8, 1.0316 for C = 10). The reference abs(h') is the same number in the two records, so
+  the whole move of the ratio at C = 10 from 1.0316 to 0.9991 or below is the 3.3 percent rise of I1 between 6 and 12
+  nodes. The factor 1 + sup abs(h) is at most 1.00083, taking the point estimate abs(h(rho_out)) = 8.2e-4 or V_K
+  (8.27e-4 at 6 nodes); the derivative bound carries the supremum over the tail, which a point estimate does not
+  bound, so the 3.16 percent stays unapportioned between the quadrature of I1 and the error of the reference. I1
+  stays below M / (2 rho_out^2) (at most 0.77 of it).
 - **Quadrature.** V_K at 6 against 12 nodes differs by 0 to 1.5 percent at rho_out = 396 (5 percent at Im s = 3e-2) and
   by 1 to 17 percent at 1996 (54 percent at Im s = 3e-2, where the value is 4.5e-5 to 7.0e-5). The signed first-order h
   oscillates with period pi / Im kappa and is unresolved at 12 nodes for Im s >= 1e-2 at rho_out = 1996 (ratio to the
@@ -198,7 +206,7 @@ runs, the controls and the probes below used about 4000, at 5 ms each.
 | E7 | max |W(later)| / |W(earlier)| over node pairs 0.987 (6 nodes) and 0.9965 (12); max Re(W' / W) = -4.04e-4 | pass in all 20 rows (the 15 predicted and the C = 8 rows) |
 | E8 | trivial-kernel quadrature over M / (2 rho_out) in [0.891, 0.994] | pass |
 | E9 | reference abs(h) below V_K: yes except Im s = 3e-2 at 1996 with 6 nodes (quadrature; passes at 12); within 25 percent of the first-order sum: yes at 396 (5 percent at most) and at 1996 for Im s <= 5e-3 (9 percent); no at 1996 for Im s >= 1e-2 | mixed |
-| E10 | reference abs(h') below the first-order integral I1 | miss at 6 nodes, the predicted configuration: the ratio exceeds 1 at 3 of the 30 predicted case points (1.0268, 1.0268 and 1.0316 at Im s = 1e-4, rho_out = 1996, C = 16/5, 3277023/1000000 and 10) and at 1 of the 10 C = 8 points (1.0288); pass at 12 nodes (ratio at most 0.9991 at all 40 case points); the 1.0316 is mostly the 6-node quadrature of I1, since the factor 1 + abs(h) that I1 omits is 1.00082 there |
+| E10 | reference abs(h') below the first-order integral I1 | miss at 6 nodes, the predicted configuration: the ratio exceeds 1 at 3 of the 30 predicted case points (1.0268, 1.0268 and 1.0316 at Im s = 1e-4, rho_out = 1996, C = 16/5, 3277023/1000000 and 10) and at 1 of the 10 C = 8 points (1.0288); pass at 12 nodes (ratio at most 0.9991 at all 40 case points); the reference abs(h') is the same in both records, so the move from 1.0316 to below 1 is the 3.3 percent rise of I1 between node counts, and the factor 1 + sup abs(h) that I1 omits is at most 1.00083 there (Results, "Log derivative") |
 
 - **E3 and E1 misses.** They overestimate V_K by 20 to 40 percent. The estimate D / (2 m rho_out) assumes K = tau / (2 m);
   the sup-kernel is abs(K(rho_out, tau)) = (tau / (2 m)) (1 - (rho_out / tau)^(2 m)) in the power-law range, where K is
@@ -257,7 +265,7 @@ each segment's bound converts to it through its own approximant.
   (C = 10, 128 bits; widths 1e-6 to 4 in rho; z, a and b in turn; C-boxes of width 1e-4 to 1e-2; C = 8, 7.9, 7.999 and
   8.001 points), whose numbers stand in the obstruction list. (b) Point values of the LG bound and of Re L / abs(L) at
   Im s = 0.03, 0.1, 0.3, 1 and 3, C = 10, 20 log-spaced rho in [396, 2e5]: LG V at 396 is 5.3e-2, 1.2e-2, 3.9e-3,
-  1.2e-3 and 3.9e-4, at 1996 7.4e-3, 2.2e-3, 7.3e-4, 2.2e-4 and 7.3e-5; Re L / abs(L) lies in [-3.8e-2, -2.3e-2],
+  1.2e-3 and 3.9e-4, at 1996 7.5e-3, 2.2e-3, 7.3e-4, 2.2e-4 and 7.3e-5; Re L / abs(L) lies in [-3.8e-2, -2.3e-2],
   [-7.3e-3, -7.0e-3], -2.3e-3, -7.0e-4 and -2.3e-4. They set the split at Im s = 0.1 and motivate the Riccati route.
 - **Equations quoted from memory.** DLMF 13.14.1 and 13.3.22 were not opened; the script verifies them numerically (the
   Whittaker equation to 1e-31 and the log-derivative formula to 1e-30). DLMF 13.14.20, 13.14.21, 13.14.26 to 13.14.30,
@@ -289,15 +297,22 @@ each segment's bound converts to it through its own approximant.
     reference integration "true". It is an estimate with no enclosure of its start, step or tail error, and node
     doubling measures the sensitivity to the node count, not an error. The R2 falsifier "below 0.99 of the largest
     exploratory true abs(h), which any valid enclosure exceeds" holds to the accuracy of that estimate.
+- **LG cells of the comparison table.** The key lg_eps of the record is math.expm1(lg_V) in double precision, rounded to
+  nearest, and an earlier printing of the table gave the LG cells to nearest. Seven cells lay below the record values: LG
+  V 0.111, 0.936 and 10.0, and exp(V) - 1 0.136, 1.55, 0.803 and 0.0544. The table now prints each LG V from lg_V and
+  each exp(V) - 1 from the same record value (60-digit Decimal arithmetic agrees with lg_eps to 10 digits), both rounded
+  up at the printed precision: 0.112, 0.937, 10.1, 0.137, 1.56, 0.804 and 0.0545 replace the seven. The ratio column
+  divides the record values.
 - **Cited bounds printed rounded up.** outer-potential-exact.md prints the left-edge bounds 10.462 at l_out = 400 and
-  0.6136 at 2000 (run 4: 10.4618248582 and 0.61357913627), and states abs(delta V) <= M / rho^3 with M = 14.3585005
-  rounded up to 14.3586. The Status paragraph and the Results print 10.462 and 0.614; the prediction for the rigorous
-  version prints 10.46 and stays as committed. Its R1 values are exp(M / (2 rho_out)) - 1 = 0.0182949, 0.00360332 and
-  7.18547e-4 at rho_out = 396, 1996 and 9995, which are 0.018295, 0.0036034 and 7.1855e-4 rounded up. That section
-  prints 0.01829 and 0.018 at l_out = 400, 0.003603 at 2000, 7.19e-4 at 10000 and the margin 3.6e-3 under R1
-  (3.6033e-3), and Consequences 2 prints 0.0036 and 7.2e-4; the last section of this record prints 0.0183, 0.00361 and
-  7.19e-4. Every use of M in this record, in the script (M_MAJORANT) and in the JSON values takes 14.3586; the
-  derivation of the intervals before the predictions table writes D ~ 14.35 as an approximation.
+  0.6136 at 2000 (V_upper of the run 5 record, rounded up: 10.46182485853 and 0.613579136285), and states abs(delta V) <=
+  M / rho^3 with M = 14.3585005 rounded up to 14.3586. The Status paragraph and the Results print 10.462 and 0.614; the
+  prediction for the rigorous version prints 10.46 and stays as committed. Its R1 values are exp(M / (2 rho_out)) - 1 =
+  0.0182949, 0.00360332 and 7.18547e-4 at rho_out = 396, 1996 and 9995, which are 0.018295, 0.0036034 and 7.1855e-4
+  rounded up. That section prints 0.01829 and 0.018 at l_out = 400, 0.003603 at 2000, 7.19e-4 at 10000 and the margin
+  3.6e-3 under R1 (3.6033e-3), and Consequences 2 prints 0.0183, 0.0036 and 7.2e-4, of which 0.0036 lies below 0.00360332
+  and reads 0.0036034 rounded up (the section is restored pre-run text and keeps its print); the last section of this
+  record prints 0.0183, 0.00361 and 7.19e-4. Every use of M in this record, in the script (M_MAJORANT) and in the JSON
+  values takes 14.3586; the derivation of the intervals before the predictions table writes D ~ 14.35 as an approximation.
 
 ## What the rigorous version needs
 
@@ -364,7 +379,7 @@ rho_out (W and W' by point evaluation, error by R3), and it is the next item.
 - **Delivered.** The Volterra statement for W (1 + h) with a Y-free kernel; a monotone-modulus bound that names no s and no C
   (0.0183 at l_out = 400, 0.00361 at 2000, 7.19e-4 at 10000, conditional on the certificate); exploratory first-order
   numbers (estimates, no enclosure), 700 to 2000 times below the LG enclosure at the left-edge maxima, within 0.34 percent of
-  the reference estimate at rho_out = 396 for Im s <= 1e-2 (12 nodes); the prediction for the rigorous run; the obstruction
+  the reference estimate at rho_out = 396 for Im s <= 1.004e-2 (12 nodes); the prediction for the rigorous run; the obstruction
   list.
 - **Open.** The certificate of non-increasing abs(W) (Re L < 0) as an enclosure over s in the left edge up to Im s = 0.1 and
   C in [16/5, 10]; the tail anchor; the enclosure of the Robin start; epsilon(kappa) at the tracked rows.
