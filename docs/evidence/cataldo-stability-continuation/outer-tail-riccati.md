@@ -64,8 +64,9 @@ Inputs: the script at the commit that adds this file; the solver's radii rho_l(2
 | Q3 | Point enclosures at rho = 5 for the tracked rows C = 10, 6, 4, 7/2, 67/20, 33/10, 105/32 (s from continuation.json, anchor rho_1 = 1e5), for the exact and the comparison equation | relative error bound at most 1e-6 in all 14 runs | a run above 1e-4, or one that fails |
 
 The bounds for the top and right edges come from the run 5 record of
-[outer-tail-olver.json](outer-tail-olver.json): V <= 3.9e-4 and 6.1e-4 at rho_out = 396, and 7.7e-5 and 1.2e-4 at
-1996. Its left-edge maximum sits at Im s near 0.01, which Q1 covers.
+[outer-tail-olver.json](outer-tail-olver.json): V <= 4.06e-4 and 6.1e-4 at rho_out = 396, and 7.7e-5 and 1.2e-4 at
+1996. Its left-edge maximum sits at Im s near 0.01, which Q1 covers. (Erratum: the predictions commit gave the first value
+as 3.9e-4; the record holds 4.05227e-4. The eps bound below 7e-4 on the top and right edges stands.)
 
 Reading rule: if Q1 to Q3 hold, the decaying data at the two outer radii are enclosed on the whole count-rectangle
 boundary for C in [16/5, 10]. The Riccati part has relative error at most 1e-4, the LG part has eps at most 2e-2, and
@@ -78,8 +79,8 @@ data at rho = 5 (delta in the record) is exploratory, and no prediction is attac
 
 Run on the compute workstation with four workers: 4647 s wall, 132 MB peak per process, exit 0. The script at
 `40cb9fe14` (sha256 `1010a5cb442c74b876c359b48319cd994d24ba999b99edeba6631e4372e6e6b8`) differs from the predictions
-commit `b33ffc8d3` only by two stderr lines per item (`git diff b33ffc8d3 40cb9fe14`, eight added lines), which leave
-the JSON record unchanged. Record: [outer-tail-riccati.json](outer-tail-riccati.json) (sha256
+commit `b33ffc8d3` only by one stderr line per left-edge or tracked item (`git diff b33ffc8d3 40cb9fe14`: eight added
+lines, two timer assignments and two print sites), which leave the returned values and the JSON record unchanged. Record: [outer-tail-riccati.json](outer-tail-riccati.json) (sha256
 `c9488a0abe1910e857ab89d0b029aef263e32aea3268c0b02208e221b80d5e8b`).
 
 A first launch from `b33ffc8d3` ran 86 minutes without writing output and was stopped. The per-item log of the second
@@ -93,11 +94,13 @@ tracked row C = 105/32 (relative bound 2.8e-9, 116 s, 736 steps).
 |---|---|---|---|
 | Q1 | every box completes within two halvings; maximum relative bound at most 1e-4 at both radii | 138 of 138 boxes complete, none fails; 8 were halved once and none twice (146 final boxes); maximum 8.79e-5 at rho_l(2000) and 9.43e-6 at rho_l(400), both at Im s in [5.5e-3, 6.5e-3] | pass |
 | Q2 | LG maximum at most 2e-2 at rho_l(400) and at most 4e-3 at rho_l(2000) | V at most 1.14e-2 (eps 1.14e-2) at 400 and 2.10e-3 (eps 2.10e-3) at 2000, over 304 items (19 segments, 8 C boxes, 2 radii) | pass |
-| Q3 | all 14 tracked runs at most 1e-6 | largest 4.8e-7 (C = 67/20, exact equation); C = 10 reaches 2.1e-11 and C = 105/32 2.8e-9 | pass |
+| Q3 | all 14 tracked runs at most 1e-6 | largest 4.81e-7 (4.8008771e-7, C = 67/20, exact equation); C = 10 reaches 2.1e-11 and C = 105/32 2.8e-9 | pass |
 
-What Q1 tests. The halving target REL_TARGET equals Q1's threshold of 1e-4, so a box that completes within two halvings
-meets the threshold by construction. The content that could fail is that every box completes, that none needs a
-second halving, and that no bound exceeds the 1e-3 falsifier of obstruction 5. Before halving, 8 of the 138 boxes
+What Q1 tests. The halving target REL_TARGET equals Q1's threshold of 1e-4. The script of this run accepted a box at
+its second halving whatever its bound and wrote a record with failed boxes under exit 0, so Q1's threshold is read from
+the record, not guaranteed by the code. The script now lists such boxes under `over_target` and exits nonzero when
+either list is nonempty. The content that could fail is that every box completes, that none needs a second halving,
+and that no bound exceeds the 1e-3 falsifier of obstruction 5. Before halving, 8 of the 138 boxes
 exceeded 1e-4, the largest at 1.73e-4 (Im s near 2e-3). The smallest was 1.25e-6.
 
 Exploratory (no prediction): the tracked-row comparison at rho = 5 gives |Lambda - Lambda_W| / |Lambda_W| between 0.072
@@ -107,9 +110,12 @@ difference at the tracked roots. They play no part in the enclosure, which uses 
 
 ### Reading
 
-- Item 2 of the successor row: on the whole boundary of the count rectangle and for C in [16/5, 10], the decaying data
-  u' / u at rho_l(2000) and rho_l(400) are enclosed. The left edge below Im s = 0.1076 has relative error at most
-  8.8e-5 by the Riccati integration. The left edge above it has LG eps at most 1.2e-2. The top and right edges keep the
+- The numbers of this run are historical: the corrected reruns below supersede them. Item 2 of the successor row: on
+  the whole boundary of the count rectangle and for C in [16/5, 10], the decaying data u' / u at rho_l(2000) and
+  rho_l(400) are enclosed. The left edge below Im s = 0.1076 has relative error at most 8.8e-5 by the Riccati
+  integration. That bound covers the distance from L to its Taylor polynomial in (s, C) at each parameter point,
+  relative to the polynomial's modulus. The spread of the polynomial over a whole box is larger (`L_box_rad` is
+  2.32e-4 in the first box at rho_l(400)), so the determinant of the count evaluates the polynomial or a smaller box. The left edge above it has LG eps at most 1.2e-2. The top and right edges keep the
   run 5 bounds of outer-tail-olver.json (eps below 7e-4). The left-edge obstruction is removed. A uniform remainder
   bound at the near-threshold rows (eps(kappa) as kappa -> 0) is a different statement: the tracked rows are point
   enclosures, and item 5 carries that question.
@@ -120,13 +126,14 @@ difference at the tracked roots. They play no part in the enclosure, which uses 
 - Method change against the plan of obstruction 5: the s-box widths on the left edge are capped at
   min(1.1e-3, 0.2 |s|) by the transient factor exp(2 kappa (rho - rho_1)), and each box spans the whole C range with a
   degree-8 model in C.
-- Claim ceiling: a computer-assisted enclosure in double-precision Taylor models with a stated rounding bound (Higham
-  gamma_m, not opened on the page for this record), ball arithmetic for the coefficients of Q, and the LG anchor bound
+- Claim ceiling: a computer-assisted enclosure in double-precision Taylor models with the rounding bound derived in
+  the docstring of `defect_coefficients` (normal-range factors gamma_k plus an absolute underflow allowance), ball arithmetic for the coefficients of Q, and the LG anchor bound
   of outer_tail_olver.py. Its evidence class is a finite check over the listed boxes, not a proof checked in a kernel.
 
 ## Predictions for the corrected rerun (committed while it runs, before its record is read)
 
-The review of this record (codex and agy, round recorded with the pull request) found rounding gaps in the
+The first review of this record (codex and agy at high effort; findings and dispositions in
+[record.md](../../archive/reviews/cataldo-outer-tail-riccati/record.md)) found rounding gaps in the
 enclosure: a step whose bounds were computed at a trial length shorter than the step taken, an end interval that a
 step could start inside, g and the Cauchy radius rounded to nearest, and the Q-coefficient midpoints converted without
 their conversion error. The corrected script (`e43281d52`) snaps every step before its bounds, recomputes them at the
@@ -144,6 +151,56 @@ Reading rule: the corrections act at the level of double rounding, so a movement
 first run had a step start inside an end interval or a bound computed at the wrong step length, and its numbers would
 not stand.
 
+## Results of the corrected rerun (run from `e43281d52`)
+
+Run on the compute workstation with four workers: 2431 s wall, 132 MB peak per process, exit 0, 9416 s summed over the
+164 item lines of the log. Record: sha256
+`d2d39001e5996a08a7e6aa18c0b6497a5de24f03e78d7f22c77c9dd0499d9fb8`, committed as
+[outer-tail-riccati.json](outer-tail-riccati.json) at the commit that adds this section and replaced by the final rerun
+below; `git show` of that commit recovers its bytes.
+
+| # | Measured | Verdict |
+|---|---|---|
+| Q1' | 138 of 138 boxes complete, none fails, none over target; 6 halved once (144 final boxes), against 8 in the first run; maximum 9.92e-5 at rho_l(2000) (+12.9 percent) and 8.83e-6 at rho_l(400) (-6.4 percent) | fail: the halving set and both maxima moved |
+| Q2' | LG maxima 1.14e-2 at 400 and 2.10e-3 at 2000, bit-identical to the first run | pass |
+| Q3' | largest tracked bound 4.81e-7 (C = 67/20); every tracked bound within 2e-5 relative of its first-run value | pass |
+
+The deviation. Over the 142 boxes the two runs share, the corrected bound is 0.887 to 0.981 times the first-run bound
+(median 0.952), at both radii. Every box takes exactly two more steps (108 against 106 for the first box, one more
+per end interval): the snap now precedes the bound computation, so the step into each end interval ends at its
+upper edge and a second step covers the interval. The corrected bounds are lower, so none of the first run's
+accepted boxes rests on a bound the corrections raise. The two parents the first run halved at Im s in
+[1.35e-3, 1.61e-3] and [4.60e-3, 5.48e-3] now sit at 9.92e-5 and 9.91e-5, below REL_TARGET by 0.8 percent, and stay
+whole; their unhalved bounds set the new maximum at rho_l(2000). The 1 percent tolerance of Q1' was set for rounding
+corrections and missed the change of step sequence that the snap makes. The reading rule applies as written: the first
+run's numbers do not stand, and this run's do, subject to the second review below.
+
+The second review (codex at high, same record) found two further gaps, both closed in the final script:
+
+- Underflow. The defect bound summed products of powers of h and coefficient bounds in double precision, and a
+  coefficient or weight below the normal range rounds to zero, which the relative factors gamma_k do not cover. The
+  final script evaluates the bound by nested Horner (no power of h formed alone) and adds an absolute allowance of a
+  subnormal unit per operation, scaled by the largest growth of the later multiplications.
+- The tracked comparison used the error bound at the serialized center without the spread of the polynomial over the
+  C interval of the box, or the distance from the arb center to its serialized doubles. The final script measures
+  `L_box_rad` from the serialized center and adds it on both sides of the comparison. The tracked s is the principal
+  square root, in doubles, of the recorded root s^2, so each tracked bound encloses L at that binary64 s.
+
+## Predictions for the final rerun (committed before it starts)
+
+Script at the commit that adds this section. Inputs, box lists, tolerances and workers as in the rerun above.
+
+| # | Prediction | Counts against |
+|---|---|---|
+| Q1'' | 138 boxes complete, none fails, none over target; the same 6 parents halved once; maxima within 1e-6 relative of 9.920e-5 at rho_l(2000) and 8.832e-6 at rho_l(400) | a failure, an over-target box, a changed halving set, or a maximum moved by more than 1e-6 relative |
+| Q2'' | LG values bit-identical to the rerun above | any change |
+| Q3'' | each tracked bound within 1e-6 relative of the rerun above; each delta_upper within 1e-9 of its rerun value | a larger movement |
+| Q4'' | exit 0 | a nonzero exit |
+
+Reading rule: the Horner evaluation and the underflow allowance change the defect bound by a relative 1e-11 or less in
+the normal range, and `L_box_rad` of a tracked point box is near 1e-15, so a movement beyond these thresholds means a
+step decision flipped at a tolerance edge or the underflow allowance is active, and the step logs locate it.
+
 ## Exploratory lead: a bound on the outer data uniform in kappa
 
 Item 2's near-threshold part, and the far side of item 5, need outer data bounded uniformly as kappa -> 0 on the
@@ -155,14 +212,20 @@ t >= rho on the sector, then the exact majorant abs(delta V) <= 14.3586 / rho^3 
 ([outer-potential-exact.md](outer-potential-exact.md)) makes the Neumann series contract by c 14.3586 / rho_b,
 uniformly down to kappa = 0, and the zero-energy limit becomes a theorem at that rho_b.
 
-Sample (exploratory, mpmath at 40 digits, lab-a1, 9.4 s on four workers;
+Sample (exploratory, mpmath at 40 digits, an aarch64 cloud host, 26 s on four workers;
 [whittaker-kernel-explore.json](whittaker-kernel-explore.json), sha256
-`ed8187cfdf4adfd6a4d16c8a5ff53d824ee4175010227afc57c727d6f309e53f`): over abs(kappa) from 1e-4 to 0.75, arg kappa in
-{0, pi/8, pi/4, 3 pi/8, pi/2}, C in {16/5, 3.2770224, 10}, rho in {5, 20} and 48 points of t per row, the largest
-ratio is 1.244, at arg kappa = pi/2. It is 0.50 on the real axis, independent of abs(kappa) and C to three digits, and
-rises toward the imaginary axis (0.52, 0.63, 1.24). A contraction of one half then holds from rho_b = 36.
+`ea2c1814fb0a5c8f62876765b5e6c07146790578e04e259ae3016619e307bcc2`, script sha256
+`d00886db2bc17d222eb197c2680bd9c5d18728ea2512a945bc3d55e50f7d88da`): over abs(kappa) from 1e-4 to 0.75, arg kappa in
+{0, pi/8, pi/4, 3 pi/8, pi/2}, C in {16/5, 3.2770224, 4, 10}, rho in {5, 20, 36} and 48 points of t per row, the
+largest ratio is 1.2467, at C = 10, abs(kappa) = 1e-3 and arg kappa = pi/2. It is 0.50 on the real axis, independent
+of abs(kappa) and C to three digits, and rises toward the imaginary axis. At C = 4, where mu reaches its least value
+sqrt(6), the imaginary-axis rows give 1.234 to 1.236 for abs(kappa) up to 1e-2. A probe at C = 10 on the imaginary
+axis with rho in {5, 36, 100, 400, 2000} gives values between 1.00 and 1.2467 with no trend in rho, so the maximum
+moves with the t grid. A contraction of one half then holds from rho_b = 35.8 if the sampled maximum is the true one.
 
-Conjecture: c <= 5/4 on the closed sector for every abs(kappa) and every mu in [2.45, 2.57]. Falsifier: a sampled
-ratio above 5/4, most likely on the imaginary axis between grid points or at larger t abs(kappa). The cheapest test is a
-finer t grid on the imaginary axis; a proof would come from the uniform asymptotics of W_(k,mu) and M_(k,mu) in
-small k, or from a ball-arithmetic enclosure of the kernel over the sector.
+Conjecture: c <= 4/3 on the closed sector for every abs(kappa) and every mu in [sqrt(6), 2.562] (mu^2 = 6 + (C - 4)^2
+/ 64), which gives a contraction of one half from rho_b = 38.3. The sample clears 4/3 by 7 percent and 5/4 by only 0.3
+percent, so 5/4 is not proposed. Falsifier: a sampled ratio above 4/3, most likely on the imaginary axis between grid
+points. The cheapest test is a finer t grid on the imaginary axis. A proof would come from the uniform asymptotics of
+W_(k,mu) and M_(k,mu) in small k, or from a ball-arithmetic enclosure of the kernel over the sector. The log-derivative
+u' / u needs the same bound for the rho-derivative of K, which the sample leaves out.

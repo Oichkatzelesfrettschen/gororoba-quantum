@@ -7,10 +7,13 @@ the decaying solution is W_(k,mu)(2 kappa rho), and the decaying solution of the
 equation h(rho) = 1 + int_rho^inf K(rho, t) delta V(t) h(t) dt for h = u / W, with
 K(rho, t) = G(rho, t) W(t) / W(rho) and G the Green kernel built from W and M_(k,mu). If
 abs(K(rho, t)) <= c min(t, 1 / abs(kappa)) for t >= rho >= rho_b, uniformly on the closed sector 0 <= arg kappa <= pi/2,
-then the Neumann series converges once c * 14.3586 / rho_b < 1, uniformly down to kappa = 0.
+then the Neumann series converges once c * 14.3586 / rho_b < 1, uniformly down to kappa = 0. Here
+mu^2 = 6 + (C - 4)^2 / 64, so mu runs over [sqrt(6), 2.562] and reaches sqrt(6) at C = 4. A bound on the logarithmic
+derivative u' / u needs the same control of the rho-derivative of K, which the sample leaves out.
 
 The script samples c on a grid of abs(kappa), arg kappa, C, rho and t, in mpmath at 40 digits. It is a sample, not an
-enclosure: a value between grid points or outside the sampled ranges can exceed the reported maximum.
+enclosure: a value between grid points or outside the sampled ranges can exceed the reported maximum. It takes the
+modulus of K, so the sign convention of the Wronskian does not enter.
 
 Usage: $PYTHON whittaker_kernel_explore.py [--out FILE]
 """
@@ -33,8 +36,8 @@ from parallel import ordered_map  # noqa: E402
 DPS = 40
 MODULI = ("1e-4", "1e-3", "1e-2", "0.1", "0.75")
 ANGLES = ("0", "0.25", "0.5", "0.75", "1")  # arg kappa in units of pi/2
-STIFFNESS = ("16/5", "3.2770224", "10")
-RHOS = (5, 20)
+STIFFNESS = ("16/5", "3.2770224", "4", "10")
+RHOS = (5, 20, 36)
 T_POINTS = 48
 MAJORANT = mp.mpf("14.3586")
 

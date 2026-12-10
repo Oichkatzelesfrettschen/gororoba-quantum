@@ -53,7 +53,9 @@ of the radial-stability section) reads both.
   [outer-tail-riccati.md](outer-tail-riccati.md) encloses u' / u of the exact decaying solution by a Taylor-model Riccati
   integration inward from the Liouville-Green anchor at rho = 9995, on the left edge of the count rectangle and at the
   tracked rows, predictions first ([outer_tail_riccati.py](outer_tail_riccati.py)). Every left-edge box completes,
-  with relative error at most 8.8e-5 at l_out = 2000; it supersedes the Whittaker certificate route.
+  with relative error below 1e-4 at both outer radii; it supersedes the Whittaker certificate route. An exploratory
+  sample of the Whittaker Volterra kernel ([whittaker_kernel_explore.py](whittaker_kernel_explore.py), record
+  `whittaker-kernel-explore.json`) supports a bound on the outer data uniform in kappa, stated there as a conjecture.
 
 ## Counting roots past the last accepted step
 
