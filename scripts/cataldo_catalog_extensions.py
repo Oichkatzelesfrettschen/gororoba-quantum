@@ -38,6 +38,8 @@ for _p in (ROOT / "gororoba_quantum", ROOT / "scripts"):
 import cataldo_exotic_source_bounds as ceb  # noqa: E402
 import cataldo_throat_hypotheses as cth  # noqa: E402
 
+from parallel import ordered_map  # noqa: E402
+
 C: float = ceb.C
 G: float = ceb.G
 HBAR: float = ceb.HBAR
@@ -189,6 +191,20 @@ def _massless_limit_gap(d_space: int, ml: float, zeta_arg: int | None = None) ->
     return abs(massive / massless - 1.0)
 
 
+def _gap_item(item: tuple[int, float, int | None]) -> float:
+    return _massless_limit_gap(*item)
+
+
+LIMIT_MASSES: tuple[float, ...] = (5e-2, 5e-3)
+
+
+def _limit_gaps(zeta_mutant: bool = False) -> dict[int, list[float]]:
+    """The gaps at D = 3 and 4 and both masses, each sum an independent item of the process pool."""
+    items = [(d, ml, d if zeta_mutant else None) for d in (3, 4) for ml in LIMIT_MASSES]
+    flat = ordered_map(_gap_item, items, min_items=2)
+    return {d: flat[i * len(LIMIT_MASSES) : (i + 1) * len(LIMIT_MASSES)] for i, d in enumerate((3, 4))}
+
+
 def _limit_holds(g1: float, g2: float) -> bool:
     return g2 < 2e-5 and g1 / g2 > 30.0
 
@@ -212,7 +228,7 @@ def scale_rows() -> dict[str, Any]:
             require(abs(length / (factor * math.sqrt(L_P * r0)) - 1.0) < 1e-9, f"{name} at r0 = {r0}")
             lengths[f"{r0:.4e}"] = sig(length, 4)
         out[name] = {"K": sig(k, 9), "factor_over_sqrt_lP_r0": sig(factor, 6), "L_m": lengths}
-    gaps = {d: [_massless_limit_gap(d, ml) for ml in (5e-2, 5e-3)] for d in (3, 4)}
+    gaps = _limit_gaps()
     for d, (g1, g2) in gaps.items():
         require(_limit_holds(g1, g2), f"massless limit of eq. 52 at D = {d}: {g1}, {g2}")
     r_h = out["unruh_horizon_flux_s_wave"]["L_m"][f"{ceb.R0_FEMTO:.4e}"]
@@ -325,8 +341,7 @@ def run_self_test() -> None:
     phi0 = polyakov(sp.Integer(1), sp.sqrt(3 * (r - 1) / (3 * r + 1)), r)
     require(phi0["density"] == 0, "Phi = 0 density")
     # Mutant: a wrong massless limit (zeta(D) in place of zeta(D + 1)) fails the gap check.
-    for d in (3, 4):
-        bad = [_massless_limit_gap(d, ml, zeta_arg=d) for ml in (5e-2, 5e-3)]
+    for d, bad in _limit_gaps(zeta_mutant=True).items():
         require(not _limit_holds(*bad), f"zeta mutant at D = {d}: {bad}")
     # Mutants on the throat: a flipped T_uv fails every check; a T_uu shifted by phi' phi''/(48 pi), which vanishes at
     # the throat, with the density rebuilt to match passes density and trace and fails conservation.

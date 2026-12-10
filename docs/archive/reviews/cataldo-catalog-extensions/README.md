@@ -148,6 +148,13 @@ except the sites below. The prediction for the repairs is addendum 7 (committed 
   (8/3)^n/n! (agy; next test [x^0 ln^3 x] v_3 = 4/81 in the inner recurrence); the gamma and pi^-2 part of k and a
   five-atom basis for the rest (agy; test: k to 35 digits and PSLQ). They are carried as a work row.
 
+## Hosted round
+
+`@Codex review` at da878e2dc (one round, requested through `scripts/codex_review_request.sh`) raised one finding: the
+four massless-limit sums of eq. 52 and their zeta mutants ran in a serial loop, against the repository rule that
+independent CPU-bound items run through `parallel.py`. **Fixed**: `_limit_gaps` maps the six or four sums through
+`ordered_map` in the build and the self-test; the record bytes are unchanged and the replay passes.
+
 ## Validation at the repaired head
 
 On the laptop workstation with the pinned CI interpreter, after the second-round repairs: `sh ci/pr_checks.sh lint` and
