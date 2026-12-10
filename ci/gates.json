@@ -1669,6 +1669,16 @@
     },
     {
       "suite": "core",
+      "cwd": "gororoba_quantum",
+      "cmd": "\"$PYTHON\" -W error ../scripts/spinor_moment_inequality.py --check ../docs/evidence/spinor-moment-inequality/record.json",
+      "name": "core-spinor-moment",
+      "seconds": 20.0,
+      "replays": [
+        "docs/evidence/spinor-moment-inequality/record.json"
+      ]
+    },
+    {
+      "suite": "core",
       "cwd": ".",
       "cmd": "\"$PYTHON\" -W error scripts/qpu_runtime_levers.py --check results/live/kingston-algebra-runtime-levers.json >/dev/null",
       "name": "core-260",
