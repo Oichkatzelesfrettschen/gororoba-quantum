@@ -57,3 +57,9 @@ OpenBLAS 0.3.34:
 - the reduction through Q1 is valid.
 
 Its one finding, that the recheck left the certificate's float unread, is fixed with a test that no longer masks it.
+
+## Hosted round
+
+The one hosted Codex round read feef71f76 and left one thread. It found that the octonion associator tensor came from a
+serial loop over 512 index triples. The fix builds the tensor by two contractions of the basis left matrices, and the
+contracted tensor equals the looped one at every entry.

@@ -105,14 +105,11 @@ def blocks_of(key: tuple[int, ...]) -> tuple[int, ...]:
 
 
 def associator_tensor() -> np.ndarray:
-    """A[i, j, k, l] = <(e_i e_j) e_k - e_i (e_j e_k), e_l> on the octonions (cd_core.cd_sign at d = 8)."""
+    """A[i, j, k, l] = <(e_i e_j) e_k - e_i (e_j e_k), e_l> on the octonions (cd_core.cd_sign at d = 8), by tensor
+    contraction of the basis left matrices: e_i e_j is column j of L_i."""
     left = basis_left(BLOCK)
-    eye = np.eye(BLOCK, dtype=np.int64)
-    out = np.zeros((BLOCK,) * 4, dtype=np.int64)
-    for i, j, k in itertools.product(range(BLOCK), repeat=3):
-        ij = left[i] @ eye[j]
-        jk = left[j] @ eye[k]
-        out[i, j, k] = np.tensordot(ij, left, axes=(0, 0)) @ eye[k] - left[i] @ jk
+    prod = np.transpose(left, (0, 2, 1))
+    out: np.ndarray = np.einsum("ijm,mlk->ijkl", prod, left) - np.einsum("ilm,jkm->ijkl", left, prod)
     return out
 
 
