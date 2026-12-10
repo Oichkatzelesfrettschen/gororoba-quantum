@@ -265,8 +265,11 @@ def self_test() -> None:
         p = flint.acb(edge, flint.arb(im))
         ope.require(any(_sbox(a, b).contains(p) for a, b in boxes), f"split drops 7/10000 + {im} i")
     # The halves tile the parent rectangle on every edge shape: their corner intervals meet and span the parent's.
-    for a, b in ((complex(DELTA_LO, 0.0), complex(DELTA_HI, 1e-5)), (complex(0.25, S_IM), complex(0.5, S_IM)),
-                 (complex(S_RE, 0.0), complex(S_RE, 0.375))):
+    for a, b in (
+        (complex(DELTA_LO, 0.0), complex(DELTA_HI, 1e-5)),
+        (complex(0.25, S_IM), complex(0.5, S_IM)),
+        (complex(S_RE, 0.0), complex(S_RE, 0.375)),
+    ):
         (a1, b1), (a2, b2) = split_s(a, b)
         cut_im = b1.real == b.real and a2.real == a.real and b1.imag == a2.imag
         cut_re = b1.imag == b.imag and a2.imag == a.imag and b1.real == a2.real
