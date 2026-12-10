@@ -89,3 +89,15 @@ below. The review supplied the candidate closed forms tested here.
 - **(f) omega = 1 logarithmic correction.** A least-squares fit of D = c ln(1/s) + d + e s on s = 1e-4 * 2^k, k = 0..6,
   with matching radius 1e6 r0. Predictions: c within 2e-3 of 8/3 and d within 2e-3 of
   50/9 - (8/3) gamma - (16/3) ln 2 = 0.319529. Counts against: either value outside its window.
+
+## Addendum 2: revised test of the intercept d, written before its run
+
+Written at 2026-12-10T02:16:36Z, after the addendum run. Outcome of that run: the slope rules of (e) held at omega = 2
+and 5, J(omega) held at omega = 1 to 5, c held (2.666971), and the free three-parameter fit gave d = 0.3167856,
+2.7e-3 from 0.319529 and outside the recorded 2e-3 window. The fitted c sits 3.0e-4 above 8/3, and with ln(1/s) near 9
+that offset moves d by about -2.7e-3, so the free fit trades c against d. The original window stays as recorded.
+
+- **Revised test (fresh points).** Fix c = 8/3 and fit R(s) = D - (8/3) ln(1/s) = d + e s + f s ln(1/s) on
+  s = 1.5e-4 * 2^k, k = 0..5, a grid disjoint from both earlier grids, with matching radius 1e6 r0.
+- Prediction: |d - 0.319529| < 5e-4.
+- Counts against: d outside that window.
