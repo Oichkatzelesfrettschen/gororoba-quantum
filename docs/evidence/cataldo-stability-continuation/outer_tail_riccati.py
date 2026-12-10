@@ -14,8 +14,8 @@ The script encloses L at a radius rho_end below an anchor radius rho_1 by four s
 3. Defect. D = dL~/dx + L~^2 - Q is a polynomial whose coefficient moduli are bounded with a stated floating-point
    rounding bound (defect_coefficients); the x-Taylor tail of Q beyond order N is bounded by a Cauchy estimate on a disk
    of radius R.
-4. Error. For each fixed (s, C) the error e = L - L~ satisfies de/dt = (2 L~ + e) e + D' with t = rho_j - rho, so
-   d|e|/dt <= (2 Re L~ + |e|) |e| + |D'|. A scalar comparison bound per step carries |e| inward, with sup Re L~ over the
+4. Error. For each fixed (s, C) the error e = L - L~ satisfies de/dt = (2 L~ + e) e + D with t = rho_j - rho, so
+   d|e|/dt <= (2 Re L~ + |e|) |e| + |D|. A scalar comparison bound per step carries |e| inward, with sup Re L~ over the
    step box. No complex rectangle is propagated, so the rotation of L~ costs no wrapping. The jump between the end
    polynomial of a step and the start polynomial of the next is bounded in balls and added.
 
@@ -88,9 +88,7 @@ def _q(c: Any) -> Any:
     return flint.arb(int(c.p)) / int(c.q)
 
 
-def shifted(
-    terms_num: list[Any], terms_den: list[Any], rho_j: Any, c_c: Any, n_max: int
-) -> tuple[list[Any], list[Any]]:
+def shifted(terms_num: list[Any], terms_den: list[Any], rho_j: Any, c_c: Any) -> tuple[list[Any], list[Any]]:
     """Exact Taylor data at rho_j: num(rho_j + x, C_c + dC) as a list over x-degree of lists over dC-degree (balls),
     and den(rho_j + x) as a list over x-degree."""
     deg_rho = max(i for i, _, _ in terms_num)
@@ -113,7 +111,7 @@ def shifted(
 
 def v_series(terms: dict[str, Any], rho_j: Any, c_c: Any, n_max: int) -> list[list[Any]]:
     """Taylor coefficients V_n(dC), n = 0 .. n_max, of V_r(rho_j + x; C_c + dC) in x, each a list over dC-degree."""
-    num, den = shifted(terms["num"], terms["den"], rho_j, c_c, n_max)
+    num, den = shifted(terms["num"], terms["den"], rho_j, c_c)
     dc = len(num[0])
     out: list[list[Any]] = []
     for n in range(n_max + 1):
@@ -304,9 +302,11 @@ def anchor(box: Box, rho_1: float, eps: float) -> tuple[np.ndarray, float]:
         _, _, _, sf_sub = lam(sub.s_ball, box.c_ball)
         sf_b = sf_b.union(sf_sub) if sf_b != 0 else sf_sub
     # Re s > 0 on the box puts f in the open cone of kappa^2 and the positive reals (outer_tail_olver.py), off the cut
-    # of the principal root; the ball sqrt then contains f^(1/2) at every point of the box, however wide.
+    # of the principal root; the union of the sub-box roots then contains f^(1/2) at every point of the box. A ball of
+    # f that reaches 0 gives a non-finite derivative bound, which the sub-box loop below rejects.
     ope.require(box.s_lo.real > 0 and box.s_hi.real > 0, "anchor box leaves Re(s) > 0")
     ope.require(sf_b.is_finite(), "f^(1/2) not finite on the anchor box")
+    ope.require(0 <= eps < 1, f"anchor eps {eps} outside [0, 1)")
     pc = [[flint.acb(complex(p[k, j]).real, complex(p[k, j]).imag) for j in range(K_C + 1)] for k in range(K_S + 1)]
     p_s = [[pc[k][j] * k for j in range(K_C + 1)] for k in range(1, K_S + 1)]
     p_c = [[pc[k][j] * j for j in range(1, K_C + 1)] for k in range(K_S + 1)]
@@ -318,8 +318,12 @@ def anchor(box: Box, rho_1: float, eps: float) -> tuple[np.ndarray, float]:
         _, ds_b, dc_b, _ = lam(sub.s_ball, box.c_ball)
         rel = Box(box.s_lo, box.s_hi, box.c_lo, box.c_hi)
         rel.ds = sub.s_ball - sc
-        gs = max(gs, abs(ds_b - poly_over_box(p_s, rel)).upper())
-        gc = max(gc, abs(dc_b - poly_over_box(p_c, rel)).upper())
+        vs = abs(ds_b - poly_over_box(p_s, rel)).upper()
+        vc = abs(dc_b - poly_over_box(p_c, rel)).upper()
+        # A non-finite ball compares false against gs and would drop out of max() unseen.
+        ope.require(vs.is_finite() and vc.is_finite(), "anchor derivative bound not finite on a sub-box")
+        gs = max(gs, vs)
+        gc = max(gc, vc)
     eta = flint.arb(eps) / (1 - flint.arb(eps))
     err = g0 + gs * box.rs + gc * box.rc + abs(sf_b) * eta
     if VERBOSE:
@@ -358,7 +362,9 @@ def taylor_q(box: Box, rho_j: float, terms: dict[str, Any]) -> list[list[list[An
 def q_tail_bound(box: Box, rho_j: float, h: float, terms: dict[str, Any]) -> float:
     """Cauchy bound of the x-Taylor tail of Q beyond order N_X on |x| <= h, from |Q| on the disk of radius
     R_FACTOR h."""
-    r = R_FACTOR * h
+    # The disk radius is rounded up, so the disk holds the circle of radius R_FACTOR h on which the Cauchy estimate
+    # is stated.
+    r = ope.up(flint.arb(R_FACTOR) * flint.arb(h))
     rb = flint.acb(flint.arb(rho_j, r), flint.arb(0, r))
     m = abs(q_ball(box.s_ball, box.c_ball, rb, terms))
     if not m.is_finite():
@@ -387,17 +393,6 @@ def approx_taylor(start: np.ndarray, qn: list[list[list[Any]]]) -> np.ndarray:
     return t
 
 
-def _kron(t: Any, sk: int, sc: int) -> Any:
-    """acb_poly of a (n, k, j) coefficient array by the Kronecker map (n, k, j) -> n * sk * sc + k * sc + j."""
-    n0, k0, j0 = len(t), len(t[0]), len(t[0][0])
-    coeffs = [flint.acb(0)] * (n0 * sk * sc)
-    for n in range(n0):
-        for k in range(k0):
-            for j in range(j0):
-                coeffs[n * sk * sc + k * sc + j] = t[n][k][j]
-    return flint.acb_poly(coeffs)
-
-
 U_ROUND = 2.0**-53
 
 
@@ -406,11 +401,14 @@ def defect_coefficients(t: np.ndarray, qn: list[list[list[Any]]]) -> np.ndarray:
 
     The product L~^2 is formed by direct convolution in double precision (numpy.convolve on the Kronecker-flattened
     arrays: sums of complex products, no transform; the padding adds exact zeros). Each output coefficient is a sum
-    of at most m = (N_X + 1)(K_S + 1)(K_C + 1) complex products. Its rounding error is at most gamma (|L~| * |L~|), with
-    gamma = 4 (m + 4) u / (1 - 4 (m + 4) u) and u = 2^-53. That combines the standard inner-product bound
-    gamma_m = m u / (1 - m u), whatever the summation order, with a factor 4 that covers the complex multiplication
-    error (at most sqrt(5) u) and the three additions of the defect. The bound is standard; no reference text was
-    opened for this record. The Q coefficients enter as ball midpoints with their radii.
+    of at most m = (N_X + 1)(K_S + 1)(K_C + 1) complex products. Rounding bound, derived here: with u = 2^-53 and
+    k u < 1, a chain of k roundings multiplies a value by a factor within (1 + u)^k - 1 <= k u / (1 - k u) = gamma_k of
+    1. A complex product rounds its real and imaginary parts after one multiplication and one addition each, and a sum
+    of m terms adds at most m - 1 further roundings to each term, so every term carries a relative perturbation of
+    at most gamma_(m + 2) on each part. Since |Re(xy)| and |Im(xy)| are each at most |x| |y|, the error of the
+    coefficient is at most 2 gamma_(m + 2) sum |x_i| |y_i| <= gamma (|L~| * |L~|) with
+    gamma = 4 (m + 4) u / (1 - 4 (m + 4) u), which also covers the three additions of the defect. The Q coefficients
+    enter as doubles; the distance from each double to its ball covers both the ball radius and the conversion.
     """
     qa = np.zeros((2 * N_X + 1, 2 * K_S + 1, 2 * K_C + 1), dtype=complex)
     qr = np.zeros(qa.shape)
@@ -418,7 +416,7 @@ def defect_coefficients(t: np.ndarray, qn: list[list[list[Any]]]) -> np.ndarray:
         for k, r2 in enumerate(row):
             for j, c in enumerate(r2):
                 qa[n, k, j] = complex(c.mid())
-                qr[n, k, j] = ope.up(c.rad())
+                qr[n, k, j] = ope.up(abs(c - flint.acb(qa[n, k, j].real, qa[n, k, j].imag)))
     sq = _kron_square(t)
     asq = _kron_square(np.abs(t).astype(complex)).real
     d = sq.copy()
@@ -493,7 +491,8 @@ def end_poly(t: np.ndarray, x: float, box: Box) -> tuple[np.ndarray, float]:
 
 
 def propagate(e0: float, g: float, d: float, h: float) -> float:
-    """Upper bound at t = h of the solution of E' = g E + d, E(0) = e0 (comparison ODE), in balls."""
+    """Upper bound at t = h of the solution of E' = g E + d, E(0) = e0 (comparison ODE), in balls. The solution grows
+    with g, so the caller passes an upper float of g."""
     gb, hb = flint.arb(g), flint.arb(h)
     if g == 0:
         return ope.up(flint.arb(e0) + flint.arb(d) * hb)
@@ -521,7 +520,7 @@ def integrate(box: Box, rho_1: float, eps: float, rho_end: Any, terms: dict[str,
     (a single interval returns its enclosure, a list returns {"ends": [...]})."""
     single = isinstance(rho_end, tuple)
     ends = [rho_end] if single else sorted(rho_end, reverse=True)
-    ope.require(all(e[0] <= e[1] < rho_1 for e in ends), "end interval above the anchor")
+    ope.require(all(0 < e[0] <= e[1] < rho_1 for e in ends), "end interval outside (0, rho_1)")
     out_ends: list[dict[str, Any]] = []
     start, err = anchor(box, rho_1, eps)
     e_anchor = err
@@ -538,7 +537,7 @@ def integrate(box: Box, rho_1: float, eps: float, rho_end: Any, terms: dict[str,
         coef = defect_coefficients(t, qn)
         prev = None
         while True:
-            d = defect_bound(coef, box, h) + q_tail_bound(box, rho_j, h, terms)
+            d = ope.up(flint.arb(defect_bound(coef, box, h)) + flint.arb(q_tail_bound(box, rho_j, h, terms)))
             if d <= DEF_TOL * scale or h <= MIN_STEP:
                 break
             if prev is not None and d > FLOOR_RATIO * prev[1]:
@@ -548,6 +547,17 @@ def integrate(box: Box, rho_1: float, eps: float, rho_end: Any, terms: dict[str,
                 break
             prev = (h, d)
             h = max(h / 2, MIN_STEP)
+        # Snap the step so that it ends at hi or at lo and never inside (lo, hi): the enclosure over [lo, hi] below
+        # then evaluates the step polynomial only on [-h, 0]. The bounds are recomputed at the step actually taken,
+        # since rho_j - h rounds and the snap changes h.
+        rho_new = rho_j - h
+        if rho_new < hi:
+            rho_new = lo if rho_j <= hi else hi
+        h_taken = rho_j - rho_new
+        ope.require(rho_new + h_taken == rho_j, "inexact step")
+        if h_taken != h:
+            h = h_taken
+            d = ope.up(flint.arb(defect_bound(coef, box, h)) + flint.arb(q_tail_bound(box, rho_j, h, terms)))
         ope.require(math.isfinite(d), f"defect not finite at rho {rho_j}")
         if VERBOSE:
             print(
@@ -555,14 +565,9 @@ def integrate(box: Box, rho_1: float, eps: float, rho_end: Any, terms: dict[str,
                 file=sys.stderr,
                 flush=True,
             )
-        rho_new = rho_j - h
-        if rho_new < lo:
-            rho_new = lo
-        h = rho_j - rho_new
-        ope.require(rho_new + h == rho_j, "inexact step")
         sre = sup_re(t, box, h)
         cap = 2 * max(err, 1e-300) + 2 * d * h + 1e-300
-        g = 2 * sre + cap
+        g = ope.up(2 * flint.arb(sre) + flint.arb(cap))
         e_new = propagate(err, g, d, h)
         ope.require(e_new <= cap, f"comparison cap exceeded at rho {rho_j}: err {err}, sup Re {sre}, defect {d}, h {h}")
         max_rel_defect = max(max_rel_defect, d * h / scale)
@@ -570,8 +575,9 @@ def integrate(box: Box, rho_1: float, eps: float, rho_end: Any, terms: dict[str,
         if rho_new == lo:
             # Enclosure over [lo, hi]: L~ over x in [lo - rho_j, hi - rho_j], error at most the larger of the two
             # endpoint bounds plus d h (the comparison bound is monotone between them up to that term).
+            ope.require(hi <= rho_j, "the last step starts inside the end interval")
             e_cover = ope.up(flint.arb(max(err, e_new)) + flint.arb(d) * h)
-            xb = ope.ball(lo - rho_j, hi - rho_j)
+            xb = ope.ball(lo, hi) - flint.arb(rho_j)
             val = flint.acb(0)
             for n in range(N_X, -1, -1):
                 val = val * xb + poly_over_box(coef_balls(t, n), box)
@@ -586,7 +592,7 @@ def integrate(box: Box, rho_1: float, eps: float, rho_end: Any, terms: dict[str,
                     "L_center": [float(center.real.mid()), float(center.imag.mid())],
                     "L_box_mid": [float(val.real.mid()), float(val.imag.mid())],
                     "L_box_rad": ope.up(abs(val - center)),
-                    "L_abs_lower": float(low),
+                    "L_abs_lower": math.nextafter(float(low), 0.0),
                     "error_bound": e_cover,
                     "relative_error_bound": rel,
                     "steps": steps,
@@ -636,7 +642,7 @@ def self_test() -> None:
     print(json.dumps({"reference": [float(ref.real), float(ref.imag)], "enclosure": res}, indent=1))
     ope.require(dist <= res["error_bound"], f"known-good control: |ref - L~| = {dist} above {res['error_bound']}")
     ope.require(res["relative_error_bound"] < 1e-5, "known-good control: enclosure too wide")
-    # Known-bad: shift the anchor by 1e-3 relative with eps = 0; the reference must fall outside the claimed radius.
+    # Known-bad: shift the anchor by 1 percent with eps = 0; the reference must fall outside the claimed radius.
     orig = anchor
 
     def bad_anchor(bx: Box, r1: float, e: float) -> tuple[np.ndarray, float]:
@@ -678,7 +684,7 @@ def worst_box_probe(n_sub: int = 1, c_parts: int = oto.C_BOXES) -> dict[str, Any
 
 L_OUTS: tuple[int, ...] = (2000, 400)
 IM_SPLIT = 0.1  # the Riccati covers the left edge up to the LG segment containing this Im s; LG covers the rest
-WIDTH_MAX = 1.1e-3  # largest Im width of a left-edge Riccati box (probe: 1/16 of the segment at Im s = 0.1)
+WIDTH_MAX = 1.1e-3  # largest Im width of a left-edge Riccati box; the transient exp(2 kappa (rho - rho_1)) sets it
 WIDTH_REL = 0.2  # largest Im width over |s_lo|
 REL_TARGET = 1e-4  # a box whose bound exceeds it is halved, at most MAX_HALVINGS times
 MAX_HALVINGS = 2
@@ -740,13 +746,16 @@ def left_box_item(item: tuple[Any, ...]) -> dict[str, Any]:
             "boxes": [res] if res else [],
             "failed": [] if res else [{"s_lo": repr(s_lo), "s_hi": repr(s_hi), "reason": failure}],
             "halvings": depth,
+            "halved": [],
         }
     parts = oto.split_s(s_lo, s_hi)
     subs = [left_box_item((a, b, ends, depth + 1)) for a, b in parts]
+    parent = {"s_lo": repr(s_lo), "s_hi": repr(s_hi), "depth": depth, "worst": worst}
     return {
         "boxes": [bx for s in subs for bx in s["boxes"]],
         "failed": [f for s in subs for f in s["failed"]],
         "halvings": max(s["halvings"] for s in subs),
+        "halved": [parent] + [p for s in subs for p in s["halved"]],
     }
 
 
@@ -774,12 +783,13 @@ def lg_item(item: tuple[Any, ...]) -> dict[str, Any]:
 
 
 def tracked_item(item: tuple[str, list[float], bool]) -> dict[str, Any]:
-    """Point enclosure at a tracked root: s = principal sqrt(s^2), C exact; the comparison flag takes V_inf / rho^2."""
+    """Enclosure at a tracked root: s = principal sqrt(s^2) as a double, and a C box of the two doubles around the exact
+    rational C; the comparison flag takes V_inf / rho^2."""
     c_s, s2, comparison = item
     s = complex(s2[0], s2[1]) ** 0.5
-    c = float(sp.Rational(c_s))
+    c_lo, c_hi = ope.outward(c_s)
     terms = potential_terms(comparison)
-    box = Box(s, s, c, c)
+    box = Box(s, s, c_lo, c_hi)
     t_item = time.time()
     eps = olver_eps(box, RHO_1_TRACKED, comparison)
     res = integrate(box, RHO_1_TRACKED, eps, (RHO_TRACKED_END, RHO_TRACKED_END), terms)
@@ -798,6 +808,7 @@ def build() -> dict[str, Any]:
     left = cws.ordered_map(left_box_item, [(a, b, ends, 0) for a, b in left_edge_boxes()], min_items=1)
     boxes = [bx for r in left for bx in r["boxes"]]
     failed = [f for r in left for f in r["failed"]]
+    halved = [p for r in left for p in r["halved"]]
     per_end = []
     for i, (lo, hi) in enumerate(ends):
         worst = max(boxes, key=lambda bx: bx["ends"][i]["relative_error_bound"])
@@ -835,14 +846,15 @@ def build() -> dict[str, Any]:
     for c_s, _ in tracked_rows():
         ex = next(r for r in tracked if r["C"] == c_s and not r["comparison"])
         co = next(r for r in tracked if r["C"] == c_s and r["comparison"])
-        le, lc = complex(*ex["L_center"]), complex(*co["L_center"])
-        num = flint.arb(abs(le - lc)) + flint.arb(ex["error_bound"]) + flint.arb(co["error_bound"])
-        den = flint.arb(abs(lc)) - flint.arb(co["error_bound"])
+        le, lc = flint.acb(*ex["L_center"]), flint.acb(*co["L_center"])
+        num = abs(le - lc) + flint.arb(ex["error_bound"]) + flint.arb(co["error_bound"])
+        den = abs(lc) - flint.arb(co["error_bound"])
+        ope.require(den > 0, f"comparison enclosure reaches zero at C = {c_s}")
         deltas.append(
             {
                 "C": c_s,
                 "delta_upper": ope.up(num / den),
-                "delta_center": abs(le - lc) / abs(lc),
+                "delta_center": float((abs(le - lc) / abs(lc)).mid()),
                 "relative_error_bound_exact": ex["relative_error_bound"],
                 "relative_error_bound_comparison": co["relative_error_bound"],
             }
@@ -869,6 +881,8 @@ def build() -> dict[str, Any]:
         "left_edge": {
             "boxes": boxes,
             "failed": failed,
+            "halved": halved,
+            "max_halvings": max(r["halvings"] for r in left),
             "per_end": per_end,
             "initial_boxes": len(left),
             "final_boxes": len(boxes),
