@@ -5807,7 +5807,7 @@
     },
     {
       "id": "a5-sharp-quartic-gram-bound",
-      "statement": "Every real pathion x satisfies tr((L_x^T L_x)^2) <= 88 |x|^4. The maximum of tr((L_x^T L_x)^2)/32 - 1 on the unit sphere is 7/4. In successive octonion blocks equality holds exactly at (u,v,-v,u) and (u,v,v,-u), where (2u,2v) is an orthonormal pair of imaginary octonions.",
+      "statement": "Every real pathion x satisfies tr((L_x^T L_x)^2) <= 88 |x|^4. The maximum of tr((L_x^T L_x)^2)/32 - 1 on the unit sphere is 7/4. The unit maximizers in successive octonion blocks are exactly (u,v,-v,u) and (u,v,v,-u), where (2u,2v) is an orthonormal pair of imaginary octonions.",
       "domain": "algebra",
       "evidence_class": "exact finite certificate",
       "status": "established",
