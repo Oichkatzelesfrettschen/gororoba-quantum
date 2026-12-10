@@ -63,3 +63,11 @@ Its one finding, that the recheck left the certificate's float unread, is fixed 
 The one hosted Codex round read feef71f76 and left one thread. It found that the octonion associator tensor came from a
 serial loop over 512 index triples. The fix builds the tensor by two contractions of the basis left matrices, and the
 contracted tensor equals the looped one at every entry.
+
+## Advisor, second round
+
+The Advisor read the head after the hosted round and the ledger pair. It withdrew two of its own asks: the results row
+for the spectral bound stays current, and the pinned alternativity README keeps its bytes. It asked for a source for
+G2 transitivity, the proof's one cited assumption. The README now cites the Moreno result through the note on arXiv
+2411.18881 and Fulton and Harris, Exercise 22.27* (b), and the claim lists both notes. The largest search excess in
+the record is 8.5e-14, which the README rounds to 9e-14.

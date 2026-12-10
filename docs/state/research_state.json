@@ -6006,7 +6006,9 @@
       "evidence": [],
       "documents": [
         "docs/evidence/cd-alternativity-four-block/README.md",
-        "docs/notes/0905.2987.md"
+        "docs/notes/0905.2987.md",
+        "docs/notes/papers/2411.18881.md",
+        "docs/notes/papers/fulton-harris-2004-representation-theory.md"
       ],
       "gates": {},
       "acquisitions": [],

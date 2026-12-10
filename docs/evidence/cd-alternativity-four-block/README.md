@@ -60,8 +60,11 @@ Four steps, each labeled with how it is established.
    - **Symmetry.** An automorphism g of the octonions is orthogonal and fixes the real axis. G is built from the
      associator and inner products, with u and v fixed, so B(gx, gz) = (1 + g) B(x, z) (1 + g)^T, which has the same
      singular values.
-   - **Reduction.** Aut(O) = G2 acts transitively on ordered orthonormal pairs of imaginary octonions. By scaling it
-     suffices to take x = e_1 and z = cos theta e_1 + sin theta e_2, and z parallel to x is the case sin theta = 0.
+   - **Reduction.** Aut(O) = G2 acts transitively on ordered orthonormal pairs of imaginary octonions: the
+     [Moreno result](../../notes/papers/2411.18881.md) identifies the unit sedenion zero divisors, the pairs (x_1, x_2)
+     of orthogonal imaginary octonions of equal norm, with one G2 orbit G2/SU(2) = V_2(R^7), and
+     [Fulton and Harris](../../notes/papers/fulton-harris-2004-representation-theory.md) Exercise 22.27* (b) gives
+     the same through the stabilizer of e_1. By scaling it suffices to take x = e_1 and z = cos theta e_1 + sin theta e_2, and z parallel to x is the case sin theta = 0.
    - **Exact check (E2).** B / 64 = cos theta D + sin theta N, with integer D and N that split into blocks on the
      indices {0}, {3}, {1, 2}, {4, 7} and {5, 6} of Y and W. Write c = cos theta and s = sin theta.
    - **The small blocks.** {0} and {3} give at most 3 and 1. {4, 7} and {5, 6} are c I + 2 s J, with J a quarter
