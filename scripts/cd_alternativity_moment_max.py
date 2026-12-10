@@ -111,7 +111,9 @@ def gradient_f(a: np.ndarray, table: np.ndarray) -> np.ndarray:
     return out
 
 
-def search_item(item: tuple[int, np.ndarray]) -> tuple[float, list[float]]:
+def search_item(item: tuple[int, np.ndarray]) -> tuple[float, list[float], float]:
+    """One L-BFGS run: the end value, the unit end point and, from d = 16, its spectrum distance to the zero-divisor
+    spectrum (nan below 16)."""
     dim, start = item
     table = table_for(dim).astype(np.float64)
 
@@ -125,7 +127,8 @@ def search_item(item: tuple[int, np.ndarray]) -> tuple[float, list[float]]:
     point = result.x / np.linalg.norm(result.x)
     value = -float(result.fun)
     require(math.isfinite(value) and bool(np.all(np.isfinite(point))), f"a nonfinite end point at {dim}")
-    return value, point.tolist()
+    distance = spectrum_distance(point.tolist(), table, dim) if dim >= 16 else math.nan
+    return value, point.tolist(), distance
 
 
 def perturbed(rng: np.random.Generator, centre: np.ndarray) -> np.ndarray:
@@ -296,12 +299,11 @@ def search(dim: int) -> dict[str, Any]:
             "above_bound": sum(v > target + CONTROL_TOL for v in values),
         }
         if dim >= 16:
-            at_bound = [p for v, p in part if abs(v - target) <= REACH_TOL]
             summary["max_spectrum_distance_at_bound"] = max(
-                (spectrum_distance(p, table, dim) for p in at_bound), default=0.0
+                (dist for v, _, dist in part if abs(v - target) <= REACH_TOL), default=0.0
             )
         by_kind[kind] = summary
-        for value, point in part:
+        for value, point, _ in part:
             if value > best_value:
                 best_value, best = value, point
     require(bool(best), f"no start at {dim}")
