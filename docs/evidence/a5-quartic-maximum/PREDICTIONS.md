@@ -32,3 +32,31 @@ One exact normalized value above 88 refutes global maximality.
 A finite search can refute the bound. Passing endpoints alone cannot prove
 it. The retained sphere input identifies the prior random draws and requires
 no new randomness.
+
+## Exact deficit after the numerical search
+
+The grouped coefficients of the sign-table quartic suggest an identity.
+For octonion blocks with imaginary parts u,v,w,y define A=u+y,
+B=v-w, C=u-y and D=v+w. Let P=|A|²+|B|² and Q=|C|²+|D|².
+On imaginary blocks, predict the unnormalized deficit
+(88|x|⁴ - tr((LᵀL)²))/8 equals
+
+    (|A|²-|B|²)² + 4(A·B)² + (|C|²-|D|²)² + 4(C·D)²
+    + (A·C+B·D)² + (A·D-B·C)² + 4PQ - 4ψ(A,B,C,D).
+
+The alternating four-form ψ has seven independent coefficients on the
+increasing index sets 1247, 1256, 1346, 1357, 2345, 2367 and 4567.
+Their respective signs are +, -, -, -, +, -, -. The Cauchy–Binet identity
+and Hadamard's determinant inequality imply |ψ| ≤ √7 PQ/4.
+
+Write X for the sum of the four imaginary squared lengths, S=β²+δ² for
+the second and fourth block scalars, and R=α²+γ² for the other two.
+Predict that the full deficit divided by eight adds
+7[(X+S+R)²-X²] - 12[|δu-βw|² + |βy-δv|²].
+
+Compare all degree-four coefficients over the integers with an independent
+construction of L from scalar cd_core.cd_sign. A mismatching monomial
+refutes the identity. Reversing one coefficient of ψ must be detected.
+If the identity holds, the unit equality set consists of the two copies
+of the orthonormal two-frame space with y=±u, w=∓v, u perpendicular
+to v and |u|=|v|=1/2. Each has eleven tangent directions at every point.
