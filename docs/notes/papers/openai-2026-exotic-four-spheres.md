@@ -118,12 +118,12 @@ computation of the companion paper and the Khovanov skein-lasagna arguments.
   - At d = 16 the identity exists, by hand. For a = (a_0 + u, b_0 + v) on the unit sphere of A_4, with u and v
     imaginary octonions, BCDI Corollary 7.3 with Proposition 3.10 gives the spectrum
     {1^8, (1 + 2|u x v|)^4, (1 - 2|u x v|)^4}. So (1/16) tr M_a^2 - 1 = 2|u x v|^2 = tr(G)^2 - tr(G^2), where G is
-    the 2 x 2 Gram matrix of u and v: one minus a purity, times tr(G)^2. The value is at most 1/2, reached where a_0 = b_0
-    = 0 and G = I/4, the sedenion zero divisors.
-  - At d = 32 the d = 16 form fails as a bound: a top-dimensional zero divisor has spectrum {0^16, 1^8, 2^4, 4^4}
-    (BCDI Theorem 8.2), so (1/32) tr M_a^2 - 1 = 7/4.
-  - Hypothesis: the maximum of (1/d) tr M_a^2 - 1 on the unit sphere of A_n is d/12 + 8/(3d) - 1, reached on the
-    top-dimensional zero divisors (1/2 at d = 16, 7/4 at 32, 13/3 at 64). This form was fitted to those two points.
+    the 2 x 2 Gram matrix of u and v: one minus a purity, times tr(G)^2. Since tr G <= 1, the value is at most 1/2,
+    reached where a_0 = b_0 = 0 and G = I/2, the sedenion zero divisors.
+  - A top-dimensional zero divisor of A_n has eigenvalues 0, 1 (eight times) and 2^k (four times each, 1 <= k <= n - 3)
+    (BCDI Theorem 8.2). So tr M_a^2 = 8 + (4^(n-1) - 16)/3, and (1/d) tr M_a^2 - 1 = d/12 + 8/(3d) - 1: 0 at d = 8,
+    1/2 at 16, 7/4 at 32 and 35/8 at 64. Beyond d = 16 no bound by one minus a purity reaches these values.
+  - Hypothesis: d/12 + 8/(3d) - 1 is the maximum of (1/d) tr M_a^2 - 1 on the unit sphere of A_n.
   - Cheapest test: maximize tr M_a^2 on the unit sphere of A_5 from random starts and from starts of maximal mixing.
     One value above 88 refutes the hypothesis.
 - [I] Hardware lead: the r = 4 equality case is a pure four-qubit code detecting single-qubit errors, preparable on
