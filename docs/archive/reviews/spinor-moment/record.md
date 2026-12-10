@@ -42,3 +42,10 @@ that adds this section:
 - The rights finding is a boundary for the owner, not a refutation.
 
 It also required a fresh-worktree run of every check on the pushed head.
+
+## Hosted Codex rounds
+
+| Head | Finding | Verdict | Fix |
+|---|---|---|---|
+| a1ecbff5d | none ("Didn't find any major issues") | - | - |
+| a1ecbff5d | carried from the pull request 1208 round: the test pinned the retained record's verdicts in the pull-request suite | survives | the test builds a constructed record and checks that each perturbation fails its own verdict; `--check` keeps the retained-record check |

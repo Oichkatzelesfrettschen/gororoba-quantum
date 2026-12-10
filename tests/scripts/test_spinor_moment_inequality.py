@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import importlib.util
-import json
 import sys
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -65,7 +65,40 @@ def test_normalization_of_the_moment() -> None:
         raise AssertionError("moment normalization")
 
 
-def test_retained_record_verdicts() -> None:
-    record = json.loads(moment.RECORD.read_text(encoding="utf-8"))
-    if moment.verdicts(record) != record["verdicts"] or not all(record["verdicts"].values()):
-        raise AssertionError(record["verdicts"])
+def constructed_record() -> dict[str, Any]:
+    """A record on which every prediction and control holds."""
+    identity = [
+        {"rank": r, "real_dimension": 16 * r, "points": 32, "identity_holds": 32, "control_failures": 32}
+        for r in moment.RANKS
+    ]
+    minima = [
+        {
+            "rank": r,
+            "starts_at_predicted": 64,
+            "starts_below_predicted": 0,
+            "largest_density_deviation": 1e-8 if r == 3 else None,
+            "sharp_example_error": 0.0,
+            "normalization_error": 0.0,
+        }
+        for r in moment.RANKS
+    ]
+    return {"identity": identity, "minima": minima}
+
+
+def test_verdicts_on_a_constructed_record() -> None:
+    """Every verdict holds on the fixture, and each perturbation fails exactly its own verdict; the retained record is
+    checked by the --check gate."""
+    if not all(moment.verdicts(constructed_record()).values()):
+        raise AssertionError(moment.verdicts(constructed_record()))
+    perturbations = {
+        "P2_identity_at_every_point": lambda r: r["identity"][1].update(identity_holds=31),
+        "P3_nothing_below": lambda r: r["minima"][0].update(starts_below_predicted=1),
+        "P4_density_at_rank_3": lambda r: r["minima"][2].update(largest_density_deviation=1e-3),
+        "C2_sharp_example": lambda r: r["minima"][4].update(sharp_example_error=1e-9),
+    }
+    for key, change in perturbations.items():
+        record = constructed_record()
+        change(record)
+        failed = [name for name, held in moment.verdicts(record).items() if not held]
+        if failed != [key]:
+            raise AssertionError((key, failed))
