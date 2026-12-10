@@ -8,6 +8,7 @@ repository-relative; a branch name stands for its worktree.
 | Report | Subject |
 |---|---|
 | [spinor-gram-public-bounds/record.md](spinor-gram-public-bounds/record.md) | codex gpt-6.2-sol medium and agy Neon medium, an agy Neon low confirmation, then the Advisor, on the public bounds of the spinor-moment and Gram-spectrum records (PR 1214) |
+| [cd-alternativity-four-block/record.md](cd-alternativity-four-block/record.md) | codex gpt-6.2-sol high and agy Neon high, then the Advisor, on the proof that the maximum of tr M_a^2 on A_5 is 88 (PR 1221) |
 | [cd-alternativity-moment-max/record.md](cd-alternativity-moment-max/record.md) | codex gpt-6.2-sol high and agy Neon high, then the Advisor, on the local-search test of the zero-divisor maximum of tr M_a^2 on A_5 (PR 1218) |
 | [spinor-moment/record.md](spinor-moment/record.md) | the standing pair, the Advisor and four hosted Codex rounds on the sharp spinor-moment inequality check of openai/math family 381 (PR 1209) |
 | [cd-left-gram/record.md](cd-left-gram/record.md) | the standing pair, the Advisor and three hosted Codex rounds on the Gram spectrum of Cayley-Dickson left multiplication (PR 1208) |

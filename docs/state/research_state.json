@@ -5903,11 +5903,11 @@
     },
     {
       "id": "cd-alternativity-moment-max",
-      "statement": "For R(a) = tr M_a^2 / |a|^4 with M_a = L_a^T L_a and L_a left multiplication in the Cayley-Dickson algebra of dimension d under cd_core.cd_sign: L-BFGS from seed 5887 ends every one of 594, 2114 and 704 starts (Gaussian, perturbed equal-weight sign vectors, perturbed two-blades, all 930 two-blades at d = 32) at d = 16, 32 and 64 at 24, 88 and 344, the value of a top-dimensional zero divisor (BCDI Theorem 8.2), within 3e-13 and with the zero-divisor spectrum within 2e-14; at each best point the analytic tangent Hessian has 11 zero eigenvalues and the others in [-64, -32], [-320, -128] and [-1344, -512]. Integer evaluation gives R = 88 exactly at 168 sign vectors on four basis units at d = 32, whose 42 supports are the Theorem 8.2 lifts of the 42 sedenion assessor pairs, and gives each rounded best point R at most the bound. At d = 4 and 8, R = d at every start.",
+      "statement": "For R(a) = tr M_a^2 / |a|^4 with M_a = L_a^T L_a and L_a left multiplication in the Cayley-Dickson algebra of dimension d under cd_core.cd_sign: L-BFGS from seed 5887 ends every one of 594, 2114 and 704 starts (Gaussian, perturbed equal-weight sign vectors, perturbed two-blades, all 930 two-blades at d = 32) at d = 16, 32 and 64 at 24, 88 and 344, the value of a top-dimensional zero divisor (BCDI Theorem 8.2), within 3e-13 and with the zero-divisor spectrum within 2e-14; at each best point the analytic tangent Hessian has 11 eigenvalues within 1e-6 times the bound of zero and the others in [-64, -32], [-320, -128] and [-1344, -512]. Integer evaluation gives R = 88 exactly at 168 sign vectors on four basis units at d = 32, whose 42 supports are the Theorem 8.2 lifts of the 42 sedenion assessor pairs, and gives each rounded best point R at most the bound. At d = 4 and 8, R = d at every start.",
       "domain": "algebra",
       "evidence_class": "numerical or stochastic simulation",
       "status": "established",
-      "boundary": "The search values, spectra and Hessian eigenvalues are floats from a local search at the stated starts, one producer; they support, and cannot prove, the hypothesis that top-dimensional zero divisors maximize R above d = 16; the proved upper bound is the separate claim cd-alternativity-spectral-bound. The integer witnesses and certificates are exact. The predictions were committed before the first run, with an erratum to one zero multiplicity before any result was read; the first record (commit 5de090424) under-ran the predicted two-blade starts and failed replay on a second platform, and the present record follows the predictions, with perturbed sign-vector starts noted in PREDICTIONS.md. Gate core-cd-alternativity-max recomputes the whole record from the seed.",
+      "boundary": "The search values, spectra and Hessian eigenvalues are floats from a local search at the stated starts, one producer; they support, and cannot prove, the hypothesis that top-dimensional zero divisors maximize R above d = 16; the proved upper bound is the separate claim cd-alternativity-spectral-bound, and at d = 32 the claim cd-alternativity-a5-maximum proves the maximum 88. The integer witnesses and certificates are exact. The predictions were committed before the first run, with an erratum to one zero multiplicity before any result was read; the first record (commit 5de090424) under-ran the predicted two-blade starts and failed replay on a second platform, and the present record follows the predictions, with perturbed sign-vector starts noted in PREDICTIONS.md. Gate core-cd-alternativity-max recomputes the whole record from the seed.",
       "evidence": [
         {
           "path": "docs/evidence/cd-alternativity-moment-max/record.json",
@@ -5933,6 +5933,7 @@
       "supersedes": [],
       "superseded_by": null,
       "related_claims": [
+        "cd-alternativity-a5-maximum",
         "cd-alternativity-spectral-bound"
       ]
     },
@@ -5959,6 +5960,70 @@
         "n >= 3"
       ],
       "related_claims": [
+        "cd-alternativity-moment-max"
+      ]
+    },
+    {
+      "id": "cd-alternativity-four-block-form",
+      "statement": "On the complement of C_5 = span(e_0, e_16) in A_5 (d = 32, cd_core.cd_sign), F = tr M_a^2 - 32|a|^4 is the integer quartic of 735 monomials that equals six pair terms plus G = 64<[x,y,z],w> + 64<x,z><y,w> - 384<x,w><y,z> + 128<x,y><z,w> - 192uv<x,z> in the octonion blocks a = (x, u + y, z, v + w); F has no monomial in a_0 or a_16 and none on three blocks; and at x = e_1, z = cos t e_1 + sin t e_2 the matrix of G in (Y, W) is 64(cos t D + sin t N) with D and N block diagonal on {0}, {3}, {1,2}, {4,7}, {5,6}. Local search from 25958 deterministic starts (870 two-blades and the 25088 equal-weight four-blades with one unit in each block) ends at most 9e-14 above 56, 32 and 24 for F, the pair part and G.",
+      "domain": "algebra",
+      "evidence_class": "exact finite certificate",
+      "status": "established",
+      "evidence": [
+        {
+          "path": "docs/evidence/cd-alternativity-four-block/record.json",
+          "sha256": "72896850f1db88836549615ada298d249a10c1f6d8f16878ea8d1991e907046e"
+        }
+      ],
+      "documents": [
+        "docs/evidence/cd-alternativity-four-block/README.md",
+        "docs/evidence/cd-alternativity-four-block/PREDICTIONS.md"
+      ],
+      "gates": {
+        "core-cd-alternativity-four-block": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "cd_core.cd_sign doubling convention",
+        "block coordinates x = a[0:8], Y = a[8:16], z = a[16:24], W = a[24:32]"
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "boundary": "The identities are exact integer facts about this one algebra; the maxima of the searches are floats from local search. Prediction Q3, that the four-block term is 192 times the associator form, failed; the five-part form replaced it as an exploratory exact check. The start set narrows the predicted one (every equal-weight four-blade), and the number of starts that reach a bound depends on the platform.",
+      "related_claims": [
+        "cd-alternativity-a5-maximum",
+        "cd-alternativity-moment-max"
+      ]
+    },
+    {
+      "id": "cd-alternativity-a5-maximum",
+      "statement": "For every nonzero a in the 32-dimensional Cayley-Dickson algebra A_5 under cd_core.cd_sign, tr (L_a^T L_a)^2 <= 88 |a|^4, with equality at e_1 + e_10 + e_18 - e_25; so the maximum of R on the unit sphere of A_5 is 88, the value of a top-dimensional zero divisor.",
+      "domain": "algebra",
+      "evidence_class": "mathematical claim",
+      "status": "established",
+      "proof_origin": "repository-written",
+      "evidence": [],
+      "documents": [
+        "docs/evidence/cd-alternativity-four-block/README.md",
+        "docs/notes/0905.2987.md",
+        "docs/notes/papers/2411.18881.md",
+        "docs/notes/papers/fulton-harris-2004-representation-theory.md"
+      ],
+      "gates": {},
+      "acquisitions": [],
+      "assumptions": [
+        "G2 = Aut(O) acts transitively on ordered orthonormal pairs of imaginary octonions"
+      ],
+      "depends_on": [
+        "cd-alternativity-four-block-form"
+      ],
+      "supersedes": [],
+      "superseded_by": null,
+      "boundary": "A written proof whose three exact facts (F free of a_0 and a_16, the block form, the reduced block matrices) the certificate cd-alternativity-four-block-form checks; the pair and block bounds are elementary and in the README. BCDI Theorem 8.2 identifies 88 as the zero-divisor value, and BCDI Lemma 3.5 with Propositions 3.10 and 3.17 gives the reduction a second way. No machine-checked proof yet. It says nothing about d = 64 and above, where the zero-divisor value 344 stays a numerical hypothesis (cd-alternativity-moment-max).",
+      "related_claims": [
+        "cd-alternativity-four-block-form",
+        "cd-alternativity-spectral-bound",
         "cd-alternativity-moment-max"
       ]
     },
@@ -18224,6 +18289,298 @@
       "superseded_by": null,
       "related_claims": [
         "qi-tuna17-null-phase-scan-none-adequate"
+      ]
+    },
+    {
+      "id": "cataldo-metric-consequences-replay",
+      "statement": "For the assumed static Cataldo wormhole metric, scripts/cataldo_wormhole_bounds.py reproduces at omega = 3 the Einstein-equation residuals, the tidal and traversability figures and the null-energy integrals, and scripts/cataldo_wormhole_ledger.py the general-omega number ledger and evidence ladder; both records replay byte for byte on the CI interpreter and on three numeric identities of one Zen 4 CPU (native, OpenBLAS Haswell core, Intel SDE -hsw).",
+      "domain": "geometry",
+      "evidence_class": "numerical or stochastic simulation",
+      "status": "established",
+      "boundary": "Consequences of an assumed metric, computed through math and scipy integrate and optimize; no physical source is derived, and at r0 = 1e8 m and omega = 3 the required amplitude exceeds the quantum Casimir amplitude by 3.70e85, a ratio that scales as the square of the throat radius (reconciliation note, discrepancy 1). No replay on a real Haswell-class chip has run, and the stability search has a self-test gate and no retained record.",
+      "evidence": [
+        {
+          "path": "docs/evidence/cataldo-wormhole/bounds.json",
+          "sha256": "f4a09e2eff02b814c5e00ceb803e1d14b3c92fab741bc3c88b32407132dccb32"
+        },
+        {
+          "path": "docs/evidence/cataldo-wormhole/ledger.json",
+          "sha256": "e5fe0794773cb46449624c4b3a9446d0bbebf730f6ea5aa7ce5f7402244a6333"
+        }
+      ],
+      "documents": [
+        "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+        "docs/evidence/cataldo-wormhole/README.md",
+        "docs/notes/topics/flagship-derivations.md"
+      ],
+      "gates": {
+        "core-cataldo-wormhole-bounds-replay": "replay",
+        "core-cataldo-wormhole-ledger-replay": "replay",
+        "core-cataldo-wormhole-bounds-self-test": "admission",
+        "core-cataldo-wormhole-ledger-self-test": "admission"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "The static Cataldo wormhole metric with exponent omega as stated in the reconciliation note",
+        "Classical general relativity with no specified matter source"
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "cataldo-metric-identities-lean"
+      ]
+    },
+    {
+      "id": "cataldo-metric-identities-lean",
+      "statement": "For the omega = 3 Cataldo metric, shapeW3 and phiW3 satisfy the orthonormal Morris-Thorne Einstein equations and the Bianchi radial conservation equation (einstein_tt_w3, einstein_rr_w3, einstein_thth_w3, bianchi_w3, each on the domain r != 0 or r > 0 its theorem states, which contains the exterior r >= r0 > 0); for omega > 0 the radial tidal coefficient at the throat is -(omega - 1)/(4 omega r0^2) (radialTidal_throat), and a throat tidal bound c^2 K/r0^2 <= g is equivalent to c sqrt(K/g) <= r0 (throatBound_iff); with the station at rs^2 = G M/g and the Newtonian fall time T = pi sqrt(rs^3/(2 G M)), T^4 = pi^4 G M/(4 g^3) (transit_fourth_power), and with the ADM mass of the regular branch at omega > 1, T^4 = pi^4 c^2 (omega - 1)/(8 omega g^3) r0 (transit_fourth_power_omega).",
+      "domain": "geometry",
+      "evidence_class": "mathematical claim",
+      "status": "established",
+      "proof_origin": "repository-written",
+      "boundary": "Proved in Lean in gororoba-math: lean/GororobaMath/Relativity/CataldoWormhole.lean (sha256 18ae876806b6f25711c573a9aeccd937a894b020537d7e484d7dfb21dab6c4c9, commit e364162ec) and lean/GororobaMath/Relativity/CataldoWormholeMass.lean (sha256 40bc3e480599270a2caf6f8afb55118c2f1f7bfbdfb702753e8fdf7dc7797d82, commit 3a27951af). The transit theorems concern the Newtonian fall-time expression, an asymptotic estimate valid for r0 much smaller than r_s = sqrt(GM/g) (reconciliation note, N7), not the exact transit time of the metric. This entry records the statements; the kernel check runs in gororoba-math. Both modules state that a matter source, a microscopic field model and dynamical stability lie outside them.",
+      "evidence": [],
+      "documents": [
+        "docs/notes/topics/flagship-derivations.md",
+        "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md"
+      ],
+      "gates": {},
+      "acquisitions": [],
+      "assumptions": [
+        "The static Cataldo wormhole metric with exponent omega as stated in the reconciliation note",
+        "Classical general relativity with no specified matter source"
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "cataldo-metric-consequences-replay"
+      ]
+    },
+    {
+      "id": "cataldo-exotic-source-bounds-replay",
+      "statement": "Arithmetic on CODATA constants and page-checked literature values, with an ODE scattering computation, gives: bulk superfluid helium keeps p/(rho c^2) at -8.0e-14 (4He at -10.4 bar) and -4.3e-14 (3He at -3.1534 bar), far from the null-energy boundary -1; a 10 nm critical Casimir film exerts 39.4 Pa; against the omega = 3 throat's need at r0 = 1e8 m the 4He tension supplies 6.5e-21 and the film 2.5e-25; and through the omega = 1 (Ellis) throat the massless scalar s-wave transmission has log-log slope 2.004 over k r0 = 0.01 to 0.02 and 2.000 over 0.001 to 0.002, matches 4 (k r0)^2/(4 (k r0)^2 + pi^2) to 1.9e-5 at k r0 = 0.001, and the electromagnetic l = 1 slope is 6.000.",
+      "domain": "geometry",
+      "evidence_class": "numerical or stochastic simulation",
+      "status": "established",
+      "boundary": "Densities, the lambda temperature, sound speed, nuclear density and LHC energy are reference values for scale; the collider species cap (N = 1.46e30, r0 = 1.99e-20 m) is arithmetic conditional on a species cutoff at or above 10.1 TeV and is not established. The electromagnetic slope deviated from the predicted 4 and was re-predicted as 6 before its confirming run.",
+      "evidence": [
+        {
+          "path": "docs/evidence/cataldo-exotic-sources/bounds.json",
+          "sha256": "7ef3341783f60696fb35e676f216ce57fcc7c3dc9c9e09daf9d73f12def6a31b"
+        }
+      ],
+      "documents": [
+        "docs/evidence/cataldo-exotic-sources/README.md",
+        "docs/evidence/cataldo-exotic-sources/prediction.md",
+        "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md"
+      ],
+      "gates": {
+        "core-cataldo-exotic-source-bounds-replay": "replay",
+        "core-cataldo-exotic-source-bounds-self-test": "admission"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "The static Cataldo wormhole metric with exponent omega as stated in the reconciliation note",
+        "Classical general relativity with no specified matter source",
+        "Leading-order s-wave and electromagnetic l = 1 scattering on the omega = 1 (Ellis) throat"
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "cataldo-throat-hypotheses-replay"
+      ]
+    },
+    {
+      "id": "cataldo-throat-hypotheses-replay",
+      "statement": "At omega = 3 the quadrature of J = integral of r0 dr*/r^2 matches 2 + 4 pi/(3 sqrt 3) to 1e-9 and the low-energy s-wave transmission obeys T/s^2 -> 4/J^2 = 0.2048944; for the Maxwell potential V = l(l+1)/(1 + x^2) of the omega = 1 throat, higher partial waves obey T_l (1 + C_l^2 s^-(4l+2)) within 1e-5 of 1 at s = 1e-3 for l = 1, 2, 3; at omega = 1 the scalar s-wave obeys T = law (1 + s^2 D) with D(s) - (8/3) ln(1/s) fitted (addendum 4) to an intercept within 9.7e-13 of 50/9 - (8/3) gamma - (16/3) ln 2; the supernova emissivity of 3.70e39 graviton-coupled species, 2.9e4 erg/g/s, is 2.9e-15 of the bound, which refutes the note's hypothesis (d) for graviton-mediated pair emission; and the Maldacena-Milekhin-Popov dark sector at a femtometer throat with g_D = N_D = 1 needs q = 3.49e19 g_D flux quanta and 1.35e12 kg per mouth, with at most two dark Dirac flavors fitting under Delta N_eff < 0.30 for a sector decoupled above top freeze-out.",
+      "domain": "geometry",
+      "evidence_class": "numerical or stochastic simulation",
+      "status": "established",
+      "boundary": "Numerical transmission rows checked against leading-order laws, an order-of-magnitude supernova estimate and model-level arithmetic on the MMP construction. The free fit of the first addendum missed its intercept prediction (the fit trades slope against intercept); the fixed-slope re-analysis of addendum 2 is not an independent pre-registered test. The pre-registered addendum-3 fit left 2.2e-8; the 9.7e-13 comes from the post-review re-analysis of addendum 4, whose fit model adds the s ln(1/s) term. The flavor count assumes the stated thermal history (free-streaming radiation at recombination, decoupling above top freeze-out). The Standard-Model window was corrected by a factor 2.0 after review.",
+      "evidence": [
+        {
+          "path": "docs/evidence/cataldo-throat-hypotheses/results.json",
+          "sha256": "338d19c59be95d4077721a8c8ac1d975f191198f12fba23ec6e6c04c95ad6069"
+        }
+      ],
+      "documents": [
+        "docs/evidence/cataldo-throat-hypotheses/README.md",
+        "docs/evidence/cataldo-throat-hypotheses/prediction.md",
+        "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md"
+      ],
+      "gates": {
+        "core-cataldo-throat-hypotheses-replay": "replay",
+        "core-cataldo-throat-hypotheses-self-test": "admission"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "The static Cataldo wormhole metric with exponent omega as stated in the reconciliation note",
+        "Classical general relativity with no specified matter source",
+        "s = k r0 and law = 4 s^2/(4 s^2 + pi^2)"
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "cataldo-intercept-assembly-replay"
+      ]
+    },
+    {
+      "id": "cataldo-threshold-hypotheses-replay",
+      "statement": "For the radial stiffness law kappa Dp_r = omega kappa Drho + (C/r^5) X with Dp_t = omega Drho at omega = 3 on the even branch, the normalized matching mismatch D = W/X_i of the shooting solver at the neutral root (s^2 = 0, C* = 3.2770230, l_out = 2000) has partials dD/ds^2 = 21495.8 and dD/dC = 5686.2 with refinement spreads below 6e-6 relative; the implicit-function slope -0.26453 matches the tracked pair's Re(s^2) slope to 4.7e-5 relative, and the finite-part norm of the threshold mode is -4.0829. These finite checks support hypotheses H1, H2 and H4 of the conditional argument that one root branch passes through s^2 = 0 at C*.",
+      "domain": "geometry",
+      "evidence_class": "numerical or stochastic simulation",
+      "status": "established",
+      "boundary": "Double-precision finite checks on one discretization; the spreads are refinement sensitivities, not error bounds. The crossing is conditional on H3, whose uniform remainder bound is open, and no bound on the size of the implicit-function neighborhood is established, so branch identity and uniqueness of the unstable even mode on [3.2, 10] are unproved. Byte replay holds on the Zen 4 identity that wrote the record (OpenBLAS SkylakeX, numpy X86_V4); on the Haswell path 140 fields move (partials and slopes by at most 2e-6 relative, refinement spreads by up to a factor of 24) and every verdict holds. The finite-part form is indefinite, so no positive-definite variational bound in a variable related by a regular real rescaling can exclude complex pairs on the even branch of this law.",
+      "evidence": [
+        {
+          "path": "docs/evidence/cataldo-stability-continuation/threshold-hypotheses.json",
+          "sha256": "a8bb896b22213e4dabb0b845915197f36b44accc785dabe32267aab4936a2720"
+        }
+      ],
+      "documents": [
+        "docs/evidence/cataldo-stability-continuation/threshold-hypotheses.md",
+        "docs/evidence/cataldo-stability-continuation/threshold-expansion.md",
+        "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md"
+      ],
+      "gates": {
+        "core-cataldo-threshold-hypotheses-replay": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "The static Cataldo wormhole metric with exponent omega as stated in the reconciliation note",
+        "Classical general relativity with no specified matter source",
+        "Radial perturbations with the stated stiffness closure, hypotheses H1 to H4 of threshold-expansion.md"
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": []
+    },
+    {
+      "id": "cataldo-intercept-assembly-replay",
+      "statement": "For the omega = 1 Cataldo throat, a SymPy formal matched expansion (zero-energy inner solutions and their s^2 corrections matched to the closed-form first Born term of the x^-4 tail) returns d = 50/9 - (8/3) gamma - (16/3) ln 2 and e = 8/3 in D(s) = (T/law - 1)/s^2 = (8/3) ln(1/s) + d + e s + ...; a 120-digit Taylor-Jost solver gives R - d = 2.67e-35 at s = 1e-35 (the e s term); PSLQ returns the integer vector (9, -50, 24, 48, 0, ...), that is 9 R = 50 - 24 gamma - 48 ln 2 at 30 digits over {1, gamma, ln 2, pi, ln 3, zeta(3)} and 9 (R - (8/3) s) = 50 - 24 gamma - 48 ln 2 at 45 digits over that basis with pi^2; fits at s = 1e-14, 1e-18, 1e-22 give the s^2 ln^2(1/s) coefficient 32/9 + 2.0e-14 and the s^2 ln(1/s) coefficient within 1.9e-12 of (8/3) d + 152/135 - 32/(3 pi^2); and the remainder at s = 1e-10 against the quadratic through those three points gives an s^3 ln(1/s) coefficient near 10.72.",
+      "domain": "geometry",
+      "evidence_class": "numerical or stochastic simulation",
+      "status": "established",
+      "boundary": "The matching is formal; a bound on its remainder is open (claim cataldo-intercept-asymptotic-theorem). The 10.72 estimate keeps the uncounted s^3 term. The relation searches are bounded numerical searches (spurious-relation chance near 2e-3 at 30 digits with coefficients up to 1e4, about 4e-14 at 45 digits) on a route that shares the potential, the normalization of T, the baseline law and the logarithmic subtraction with the assembly; Euler's integral of ln sin over [0, pi/2] enters by name with a 45-digit check.",
+      "evidence": [
+        {
+          "path": "docs/evidence/cataldo-throat-hypotheses/intercept-derivation.json",
+          "sha256": "1b65a51cf08f39d74756f192e05ac906ddc43043e4b3571b784d6a56a9f8ae90"
+        }
+      ],
+      "documents": [
+        "docs/evidence/cataldo-throat-hypotheses/README.md",
+        "docs/evidence/cataldo-throat-hypotheses/prediction.md",
+        "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md"
+      ],
+      "gates": {
+        "core-cataldo-intercept-derivation-replay": "replay",
+        "core-cataldo-intercept-derivation-self-test": "admission"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "The omega = 1 Cataldo metric with s-wave scalar scattering",
+        "s = k r0 and law = 4 s^2/(4 s^2 + pi^2)"
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "cataldo-intercept-asymptotic-theorem",
+        "cataldo-intercept-higher-orders",
+        "cataldo-throat-hypotheses-replay"
+      ]
+    },
+    {
+      "id": "cataldo-intercept-asymptotic-theorem",
+      "statement": "Open: for the omega = 1 Cataldo throat the s-wave transmission obeys T = law (1 + s^2 D(s)) with |D(s) - (8/3) ln(1/s) - d - (8/3) s| <= K s^2 ln^2(1/s) as s -> 0, where d = 50/9 - (8/3) gamma - (16/3) ln 2 and law = 4 s^2/(4 s^2 + pi^2).",
+      "domain": "geometry",
+      "evidence_class": "mathematical claim",
+      "status": "open",
+      "proof_origin": "unproved-open",
+      "boundary": "Supported by the formal matched expansion and two numerical routes (claim cataldo-intercept-assembly-replay). The open step is a rigorous remainder bound, a Volterra bound on the outer region and a Gronwall bound on the inner region, scoped as tier 3 of the formal-proof plan in the record README.",
+      "evidence": [],
+      "documents": [
+        "docs/evidence/cataldo-throat-hypotheses/README.md",
+        "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md"
+      ],
+      "gates": {},
+      "acquisitions": [],
+      "assumptions": [
+        "The omega = 1 Cataldo metric with s-wave scalar scattering",
+        "s = k r0 > 0 small"
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "cataldo-intercept-assembly-replay"
+      ]
+    },
+    {
+      "id": "cataldo-intercept-higher-orders",
+      "statement": "Open: the s^2 ln(1/s) coefficient of D is h = (8/3) d + 152/135 - 32/(3 pi^2), and the leading logarithms of T/law are those of exp((8/3) s^2 ln(1/s)) at every order, so the s^(2n-2) ln^n(1/s) coefficient of D is (8/3)^n/n! (32/9 at n = 2, 256/81 at n = 3).",
+      "domain": "geometry",
+      "evidence_class": "mathematical claim",
+      "status": "open",
+      "proof_origin": "unproved-open",
+      "boundary": "Numerically h agrees to 1.9e-12 and the n = 2 coefficient to 2.0e-14 (claim cataldo-intercept-assembly-replay); both forms come from hand matching by review readers and are not yet assembled symbolically, and the n = 3 coefficient lies below the resolution of the record's grid.",
+      "evidence": [],
+      "documents": [
+        "docs/archive/reviews/cataldo-catalog-extensions/README.md",
+        "docs/evidence/cataldo-throat-hypotheses/README.md"
+      ],
+      "gates": {},
+      "acquisitions": [],
+      "assumptions": [
+        "The omega = 1 Cataldo metric with s-wave scalar scattering",
+        "The formal matched expansion of the record README"
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "cataldo-intercept-assembly-replay"
+      ]
+    },
+    {
+      "id": "cataldo-catalog-extensions-replay",
+      "statement": "The static conformal vacuum of a two-dimensional field on the (t, r*) part of the omega = 3 metric has energy density +1/(72 pi) hbar c/r0^2 at the throat, -(1/(18 pi)) hbar c r0/r^3 at large r and one sign change at r = 1.279 r0, with the density, trace-anomaly and static-conservation checks holding; the Schwarzschild control gives the Boulware T_uu = -1/(192 pi) at the horizon and an Unruh flux 1/(192 pi) at infinity; the s-wave reading of the throat vacuum has K = 1/(288 pi^2). The scale factor (24 pi K)^(1/4) is 1.16 for a Dirac bag slab, 1.70 for a periodic direction (p_perp = -rho, p_z = 3 rho) and 1.56 for a compact extra dimension (rho_4 + p_4 = 0); a dark photon with N_D Dirac fermions decoupled above the top quark and read as interacting radiation fits three flavors under the fixed-N_eff ceiling N_fld <= 0.383 and five clear of rounding under the free ceiling 0.616, with six inside its rounding band.",
+      "domain": "geometry",
+      "evidence_class": "numerical or stochastic simulation",
+      "status": "established",
+      "boundary": "A two-dimensional conformal s-wave estimate that omits the angular modes and the four-dimensional anomaly; the positive throat density has the wrong sign for the throat and neither fires nor clears the four-dimensional falsifier of the note's section 4. The Unruh horizon scale row reads the future-horizon Killing-energy flux magnitude in density units, a flux and not the density a static observer measures. The fluid counts rest on the printed limits 0.087 and 0.14 of arXiv:2003.08387 and on alpha_D above about 1e-12, a threshold that source states for non-Abelian dark radiation.",
+      "evidence": [
+        {
+          "path": "docs/evidence/cataldo-throat-hypotheses/catalog-extensions.json",
+          "sha256": "380af473c8b152ace8da1794a3677960a6b855427f7d83eea3f9ab9600fc3df2"
+        }
+      ],
+      "documents": [
+        "docs/evidence/cataldo-throat-hypotheses/README.md",
+        "docs/evidence/cataldo-throat-hypotheses/prediction.md",
+        "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+        "docs/archive/reviews/cataldo-catalog-extensions/README.md"
+      ],
+      "gates": {
+        "core-cataldo-catalog-extensions-replay": "replay",
+        "core-cataldo-catalog-extensions-self-test": "admission"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "The static Cataldo wormhole metric with exponent omega as stated in the reconciliation note",
+        "Classical general relativity with no specified matter source",
+        "Static conformal vacuum of the (t, r*) modes"
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "cataldo-throat-hypotheses-replay"
       ]
     }
   ]

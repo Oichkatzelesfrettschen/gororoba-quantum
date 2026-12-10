@@ -1713,6 +1713,17 @@
     },
     {
       "suite": "core",
+      "cwd": "gororoba_quantum",
+      "cmd": "\"$PYTHON\" -W error ../scripts/cd_alternativity_four_block.py --replay-full ../docs/evidence/cd-alternativity-four-block/record.json",
+      "name": "core-cd-alternativity-four-block",
+      "seconds": 300.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-alternativity-four-block/record.json"
+      ]
+    },
+    {
+      "suite": "core",
       "cwd": ".",
       "cmd": "\"$PYTHON\" -W error scripts/qpu_runtime_levers.py --check results/live/kingston-algebra-runtime-levers.json >/dev/null",
       "name": "core-260",
