@@ -3375,6 +3375,42 @@
       "retention": "external_reference; sha256 identifies the release artifact"
     },
     {
+      "url": "https://raw.githubusercontent.com/openai/math/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/ComparatorChallenges/SmoothPoincare.json",
+      "note": "docs/notes/papers/openai-2026-exotic-four-spheres.md",
+      "sha256": "bf2f83528425d6c2919d3ac4679e009a8bea0f13a29d701456c86acda8fee922",
+      "bytes": 341,
+      "retrieved_at_utc": "2026-12-10T00:56:44+00:00",
+      "reading_scope": "Comparator configuration in full: modules, theorem name, permitted axioms",
+      "retention": "external_reference; sha256 identifies the release artifact"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/openai/math/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/paper.pdf",
+      "note": "docs/notes/papers/openai-2026-exotic-four-spheres.md",
+      "sha256": "fc2b9ce0c5a479ce7c5f6106cace0d3c5aa79b10eb64e9ee08b169982358961a",
+      "bytes": 1365676,
+      "retrieved_at_utc": "2026-12-10T00:56:44+00:00",
+      "reading_scope": "Text-layer search only (177 pages) for quaternion, octonion, Cayley, Clifford, Sp(1), Spin(4), SU(2) and SO(3); no page read",
+      "retention": "external_reference; sha256 identifies the release artifact"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/openai/math/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/Gluing-sweep-operators-and-skein-width-in-dimension-four-December-4-2026/paper.pdf",
+      "note": "docs/notes/papers/openai-2026-exotic-four-spheres.md",
+      "sha256": "8a0118b503dfd1490c1103d7bca1566686357d0958749cd2297e4d5024e5bcd7",
+      "bytes": 871950,
+      "retrieved_at_utc": "2026-12-10T00:56:44+00:00",
+      "reading_scope": "Text-layer search only (90 pages) for quaternion, octonion, Cayley, Clifford, Sp(1), Spin(4), SU(2) and SO(3); no page read",
+      "retention": "external_reference; sha256 identifies the release artifact"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/openai/math/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/A-smoothly-knotted-two-sphere-with-infinite-cyclic-knot-group-December-4-2026/paper.pdf",
+      "note": "docs/notes/papers/openai-2026-exotic-four-spheres.md",
+      "sha256": "1e5cf1290c73babb77b5d00e92198ead15c60aae8443f20260fffe1059da57f9",
+      "bytes": 673739,
+      "retrieved_at_utc": "2026-12-10T00:56:44+00:00",
+      "reading_scope": "Text-layer search only (43 pages) for quaternion, octonion, Cayley, Clifford, Sp(1), Spin(4), SU(2) and SO(3); no page read",
+      "retention": "external_reference; sha256 identifies the release artifact"
+    },
+    {
       "url": "https://raw.githubusercontent.com/openai/math/7ef5c0cc5ca4b0e072b7a050fca09ab24bc6fa3a/preprints/A-Torsion-Free-Group-Algebra-with-Zero-Divisors-September-23-2026/paper.pdf",
       "note": "docs/notes/papers/openai-2026-torsion-free-zero-divisors.md",
       "sha256": "b9788d4579b317fa2487796338fe3413322e105950880ec5a42bc85188a36bc6",
@@ -11362,7 +11398,7 @@
       "local_cache_path": "docs/local_source_cache/openai-math-021-jacobsthal-quadratic-bound.pdf",
       "redistribution": "excluded_without_permission",
       "rights_locator": "Repository root LICENSE and the manuscript directory README at the pinned commit",
-      "rights_reason": "The openai/math repository root LICENSE is the Apache License 2.0, a repository-wide software license. The manuscript directory holds its README, BibTeX file and LaTeX build sources and no license file, and none of its text files or the PDF text carries a license, copyright or Creative Commons notice; no source-specific CC BY 4.0 or CC0 grant names the manuscript, so the source_rights_policy keeps the PDF external.",
+      "rights_reason": "The openai/math repository root LICENSE is the Apache License 2.0, a repository-wide software license. The manuscript directory holds its README, BibTeX file and LaTeX build sources and no license file, and none of its text files or the PDF text carries a license, copyright or Creative Commons notice; no source-specific CC BY 4.0 or CC0 grant names the manuscript, so the source_rights_policy keeps the PDF external. The workspace reading copy is filed in gororoba-documents-public, whose admission rule accepts the Apache License 2.0 covering the repository's files.",
       "rights": {
         "verified": true,
         "pdf_sha256": "f80267eebc82a9b8905057b45b35ef8734485b2b0b7b809a3051c06240cf0b1e",
@@ -11494,7 +11530,7 @@
       "local_cache_path": "docs/local_source_cache/openai-math-381-polynomial-monopole-degrees.pdf",
       "redistribution": "excluded_without_permission",
       "rights_locator": "Repository root LICENSE and the manuscript directory README at the pinned commit",
-      "rights_reason": "The openai/math repository root LICENSE is the Apache License 2.0, a repository-wide software license. The manuscript directory holds its README, LaTeX build sources and the PDF and no license file, and none of its 18 text files or the PDF text carries a license, copyright or Creative Commons notice; no source-specific CC BY 4.0 or CC0 grant names the manuscript, so the source_rights_policy keeps the PDF external.",
+      "rights_reason": "The openai/math repository root LICENSE is the Apache License 2.0, a repository-wide software license. The manuscript directory holds its README, LaTeX build sources and the PDF and no license file, and none of its 17 text files or the PDF text carries a license, copyright or Creative Commons notice; no source-specific CC BY 4.0 or CC0 grant names the manuscript, so the source_rights_policy keeps the PDF external.",
       "rights": {
         "verified": true,
         "pdf_sha256": "849f57b6c0224f7ef8532260edb41f5473f7e36f34e6e74edcfe1d9b01cadebc",
@@ -11505,7 +11541,7 @@
         "evidence_url": "https://raw.githubusercontent.com/openai/math/231fff3d84657fd4e36282e32c099d048bbe6b68/LICENSE",
         "evidence_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
         "evidence_locator": "Root LICENSE file of openai/math at the pinned commit",
-        "reading_scope": "LICENSE title and section 4 redistribution terms; the full file list of the manuscript directory at the pinned commit and a search of its 18 text files and the PDF text layer for license, copyright and Creative Commons notices, which found none.",
+        "reading_scope": "LICENSE title and section 4 redistribution terms; the full file list of the manuscript directory at the pinned commit and a search of its 17 text files and the PDF text layer for license, copyright and Creative Commons notices, which found none.",
         "evidence_summary": "Apache-2.0 covers the repository as a software license; no CC BY 4.0 or CC0 grant names the manuscript."
       }
     },

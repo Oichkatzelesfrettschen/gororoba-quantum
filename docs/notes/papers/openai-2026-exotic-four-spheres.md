@@ -6,8 +6,9 @@ The six manuscripts of family 381 sit in the openai/math repository at commit `2
 under its root Apache License 2.0 (sha256 `c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4`). That
 license covers the repository as software; no CC BY 4.0 or CC0 grant names a manuscript. Under the
 `source_rights_policy` of [SOURCES.json](../../SOURCES.json), the PDFs therefore stay external. The commit-pinned PDF
-read in full is the [polynomial monopole degree paper](https://raw.githubusercontent.com/openai/math/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/Polynomial-monopole-degrees-and-infinitely-many-exotic-four-spheres-December-4-2026/paper.pdf). Its optional personal
-reading copy is `docs/local_source_cache/openai-math-381-polynomial-monopole-degrees.pdf`.
+read through page 9 (Sections 1 to 3) is the [polynomial monopole degree paper](https://raw.githubusercontent.com/openai/math/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/Polynomial-monopole-degrees-and-infinitely-many-exotic-four-spheres-December-4-2026/paper.pdf). Its optional personal
+reading copy is `docs/local_source_cache/openai-math-381-polynomial-monopole-degrees.pdf`; the workspace copy is filed in
+gororoba-documents-public, whose admission rule accepts the Apache License 2.0 that covers the repository's files.
 
 Tag convention: [P] marks paper statements; [I] marks repository interpretation; [E] marks an exact or numerical check
 retained in this repository. Page numbers are PDF page indices.
@@ -52,7 +53,8 @@ computation of the companion paper and the Khovanov skein-lasagna arguments.
     (equation 3.4).
 - [P] Sharpness (p. 8): the real form of each doublet pair is Euclidean four-space, on which the two SU(2) factors act
   through Spin(4) -> SO(4) as left and right rotations, so the real four-doublet space is M_4(R).
-  - The minimizers are orthonormal matrices diagonal in common left and right frames (Proposition 3.2).
+  - For 1 <= r <= 4, a unit spinor sum_a X_a (x) e_a minimizes |mu_r| exactly when sqrt r X_1, ..., sqrt r X_r are
+    orthonormal matrices diagonal in common oriented left and right frames (Proposition 3.2).
   - At r = 4 they span the four-qubit code fixed by sigma_1^(x4) and sigma_3^(x4), unique by Rains's theorem (p. 9).
 - [P] The exact Yamabe invariant, Theorem 1.1 (p. 1): a smooth homotopy four-sphere X has Y(X) = -8 sqrt 2 pi, and
   every conformal class has Yamabe constant strictly below it. The lower bound uses metrics that approach a complete
@@ -71,6 +73,11 @@ computation of the companion paper and the Khovanov skein-lasagna arguments.
   `smooth_dimension_four_false : ¬ SmoothConjectureFor 4`. Its definition is adapted from Mathlib's
   `Geometry.Manifold.PoincareConjecture`: every Hausdorff smooth manifold of dimension 4 homotopy equivalent to S^4 is
   diffeomorphic to it.
+- [P] Its configuration
+  [`ComparatorChallenges/SmoothPoincare.json`](https://raw.githubusercontent.com/openai/math/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/ComparatorChallenges/SmoothPoincare.json)
+  names the solution module `OAI.Geometry.SmoothPoincare`, the theorem
+  `OAI.Geometry.SmoothPoincare.smooth_dimension_four_false` and the permitted axioms `propext`, `Quot.sound` and
+  `Classical.choice`.
 - [I] The proof module `OAI/Geometry/SmoothPoincare.lean` was neither read nor built here. The library pins
   Lean v4.34.1 and its own Mathlib revision, while gororoba-math pins Lean v4.35.0, so a port would be a migration,
   not an import.
@@ -108,13 +115,20 @@ computation of the companion paper and the Khovanov skein-lasagna arguments.
   of squares. The alternativity moment of
   [cd-random-defect-spectral](../../evidence/cd-random-defect-spectral/README.md) is the same kind of object:
   (1/d) tr M_a^2 - 1, a quartic form in a.
-  - Hypothesis: an identity of the form (3.4), with a in place of psi, bounds the extremes of tr M_a^2 on the unit
-    sphere of A_4. The extremes are known: BCDI Corollary 7.3 gives the d = 16 spectrum
-    {1^8, (1 + 2|u x v|)^4, (1 - 2|u x v|)^4}.
-  - Cheapest test: write tr M_a^2 at d = 16 as a sum of squared expectations of the operators L_i^T L_j and compare it
-    with a purity on a two-factor split of R^16.
+  - At d = 16 the identity exists, by hand. For a = (a_0 + u, b_0 + v) on the unit sphere of A_4, with u and v
+    imaginary octonions, BCDI Corollary 7.3 with Proposition 3.10 gives the spectrum
+    {1^8, (1 + 2|u x v|)^4, (1 - 2|u x v|)^4}. So (1/16) tr M_a^2 - 1 = 2|u x v|^2 = tr(G)^2 - tr(G^2), where G is
+    the 2 x 2 Gram matrix of u and v: one minus a purity, times tr(G)^2. The value is at most 1/2, reached where a_0 = b_0
+    = 0 and G = I/4, the sedenion zero divisors.
+  - At d = 32 the d = 16 form fails as a bound: a top-dimensional zero divisor has spectrum {0^16, 1^8, 2^4, 4^4}
+    (BCDI Theorem 8.2), so (1/32) tr M_a^2 - 1 = 7/4.
+  - Hypothesis: the maximum of (1/d) tr M_a^2 - 1 on the unit sphere of A_n is d/12 + 8/(3d) - 1, reached on the
+    top-dimensional zero divisors (1/2 at d = 16, 7/4 at 32, 13/3 at 64). This form was fitted to those two points.
+  - Cheapest test: maximize tr M_a^2 on the unit sphere of A_5 from random starts and from starts of maximal mixing.
+    One value above 88 refutes the hypothesis.
 - [I] Hardware lead: the r = 4 equality case is a pure four-qubit code detecting single-qubit errors, preparable on
-  the gate-model devices the repository already uses. Its r = 3 analog needs a qutrit factor that those devices lack.
+  the gate-model devices the repository already uses. Its r = 3 analog has a three-dimensional real factor D, which
+  qubit hardware holds as a three-dimensional subspace of two qubits.
   No run is proposed.
 - [I] The `OAI/AlgebraicTopology` library (augmented singular homology, Euler characteristics of open covers, homotopy
   spheres) is a lead for a homology diagnostic of zero-divisor loci, subject to the toolchain port above.
@@ -125,5 +139,6 @@ A catalogue search of the six PDFs for "quaternion", "octonion", "Cayley", "Clif
 "SO(3)" on 9 December 2026 found three things:
 
 - quaternionic structures and Clifford multiplication in the two monopole papers;
-- "Cayley" only in "Cayley-Hamilton" in the three Khovanov-route papers;
+- "Cayley" only in "Cayley-Hamilton", in three of the four papers that use Khovanov homology (the detection, knotted
+  two-sphere and connected-sum papers), and none in the gluing paper;
 - no octonion or Cayley-Dickson algebra.
