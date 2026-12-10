@@ -52,7 +52,8 @@ of the radial-stability section) reads both.
   ([robin_start_term.py](robin_start_term.py), records `robin-start-term.json` and `robin-start-term-400.json`).
   [outer-tail-riccati.md](outer-tail-riccati.md) encloses u' / u of the exact decaying solution by a Taylor-model Riccati
   integration inward from the Liouville-Green anchor at rho = 9995, on the left edge of the count rectangle and at the
-  tracked rows, predictions first ([outer_tail_riccati.py](outer_tail_riccati.py)).
+  tracked rows, predictions first ([outer_tail_riccati.py](outer_tail_riccati.py)). Every left-edge box completes,
+  with relative error at most 8.8e-5 at l_out = 2000; it supersedes the Whittaker certificate route.
 
 ## Counting roots past the last accepted step
 

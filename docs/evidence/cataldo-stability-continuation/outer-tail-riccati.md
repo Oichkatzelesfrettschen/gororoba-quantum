@@ -1,7 +1,7 @@
 # Riccati enclosure of the decaying outer data
 
-Status: predictions, committed before the full run of [outer_tail_riccati.py](outer_tail_riccati.py). The
-exploratory probes taken before them are listed. This record continues item 2 after
+Status: predictions, committed before the full run of [outer_tail_riccati.py](outer_tail_riccati.py), with the
+exploratory probes taken before them listed; results below them. This record continues item 2 after
 [whittaker-tail-comparison.md](whittaker-tail-comparison.md) and executes its obstruction 5 ("interval Riccati
 enclosure of L"), on the exact equation in place of the Whittaker comparison equation.
 
@@ -73,3 +73,53 @@ the top and right edges have eps at most 7e-4. That removes the left-edge obstru
 supplies the start data of a direct enclosure of the matching determinant (item 1), which then needs no Robin start.
 Q3 tests the method where Re s is near 1e-8 and no damping acts. The tracked-row comparison of the exact and Whittaker
 data at rho = 5 (delta in the record) is exploratory, and no prediction is attached to it.
+
+## Results (run from `40cb9fe14`)
+
+Run on the compute workstation with four workers: 4647 s wall, 132 MB peak per process, exit 0. The script at
+`40cb9fe14` (sha256 `1010a5cb442c74b876c359b48319cd994d24ba999b99edeba6631e4372e6e6b8`) differs from the predictions
+commit `b33ffc8d3` only by two stderr lines per item (`git diff b33ffc8d3 40cb9fe14`, eight added lines), which leave
+the JSON record unchanged. Record: [outer-tail-riccati.json](outer-tail-riccati.json) (sha256
+`c9488a0abe1910e857ab89d0b029aef263e32aea3268c0b02208e221b80d5e8b`).
+
+A first launch from `b33ffc8d3` ran 86 minutes without writing output and was stopped. The per-item log of the second
+launch traced that time to the tracked rows. At C = 10 (s = 0.0685 + 1.289 i) the step is held near 6 by the
+oscillation of L, so the integration from the anchor at 1e5 took 16,321 steps and 2860 s, against a step cap of 20,000.
+Probes run beside the first launch, after the predictions commit and outside the record: one left-edge box at Im s near
+0 (relative bound 4.5e-6, 17 s), one near Im s = 0.088 (1.4e-6, 36 s), one LG segment (V = 3.9e-3, 0.4 s), and the
+tracked row C = 105/32 (relative bound 2.8e-9, 116 s, 736 steps).
+
+| # | Prediction | Measured | Verdict |
+|---|---|---|---|
+| Q1 | every box completes within two halvings; maximum relative bound at most 1e-4 at both radii | 138 of 138 boxes complete, none fails; 8 were halved once and none twice (146 final boxes); maximum 8.79e-5 at rho_l(2000) and 9.43e-6 at rho_l(400), both at Im s in [5.5e-3, 6.5e-3] | pass |
+| Q2 | LG maximum at most 2e-2 at rho_l(400) and at most 4e-3 at rho_l(2000) | V at most 1.14e-2 (eps 1.14e-2) at 400 and 2.10e-3 (eps 2.10e-3) at 2000, over 304 items (19 segments, 8 C boxes, 2 radii) | pass |
+| Q3 | all 14 tracked runs at most 1e-6 | largest 4.8e-7 (C = 67/20, exact equation); C = 10 reaches 2.1e-11 and C = 105/32 2.8e-9 | pass |
+
+What Q1 tests. The halving target REL_TARGET equals Q1's threshold of 1e-4, so a box that completes within two halvings
+meets the threshold by construction. The content that could fail is that every box completes, that none needs a
+second halving, and that no bound exceeds the 1e-3 falsifier of obstruction 5. Before halving, 8 of the 138 boxes
+exceeded 1e-4, the largest at 1.73e-4 (Im s near 2e-3). The smallest was 1.25e-6.
+
+Exploratory (no prediction): the tracked-row comparison at rho = 5 gives |Lambda - Lambda_W| / |Lambda_W| between 0.072
+(C = 10) and 0.375 (C = 4), each enclosed to within 1e-6 of its center. The Whittaker comparison equation keeps only
+the V_inf / rho^2 part of V_r, so at rho = 5 it misses the b3 / rho^3 term and its successors. These data quantify that
+difference at the tracked roots. They play no part in the enclosure, which uses the exact V_r throughout.
+
+### Reading
+
+- Item 2 of the successor row: on the whole boundary of the count rectangle and for C in [16/5, 10], the decaying data
+  u' / u at rho_l(2000) and rho_l(400) are enclosed. The left edge below Im s = 0.1076 has relative error at most
+  8.8e-5 by the Riccati integration. The left edge above it has LG eps at most 1.2e-2. The top and right edges keep the
+  run 5 bounds of outer-tail-olver.json (eps below 7e-4). The left-edge obstruction is removed. A uniform remainder
+  bound at the near-threshold rows (eps(kappa) as kappa -> 0) is a different statement: the tracked rows are point
+  enclosures, and item 5 carries that question.
+- Obstruction 5 of [whittaker-tail-comparison.md](whittaker-tail-comparison.md) named the 1e-3 falsifier, and the
+  enclosure stays below it by a factor of 11. Its route, a monotone-modulus certificate on the Whittaker function, is
+  superseded by the direct enclosure, so its predictions R1 to R3 are not run. That record is pinned by digest and
+  keeps its bytes; this record carries the supersession.
+- Method change against the plan of obstruction 5: the s-box widths on the left edge are capped at
+  min(1.1e-3, 0.2 |s|) by the transient factor exp(2 kappa (rho - rho_1)), and each box spans the whole C range with a
+  degree-8 model in C.
+- Claim ceiling: a computer-assisted enclosure in double-precision Taylor models with a stated rounding bound (Higham
+  gamma_m, not opened on the page for this record), ball arithmetic for the coefficients of Q, and the LG anchor bound
+  of outer_tail_olver.py. Its evidence class is a finite check over the listed boxes, not a proof checked in a kernel.
