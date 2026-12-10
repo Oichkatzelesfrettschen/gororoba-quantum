@@ -2709,6 +2709,54 @@
             }
           ],
           "scope_sha256": "a35ad9a2779dc77f944ddbfd5f49cb1c8af2e73a4b729832f7e41fc15cb7b94c"
+        },
+        {
+          "observed_at": "2026-12-10T19:06:30+00:00",
+          "revision": "f54ba0e53e1007f6a3ad0750af4cf3b564802a43",
+          "result": "Completion after two review rounds (codex and agy at high; then agy Carbon, grok, opencode on GLM-5.4 and Muse, and vibe on the owner's choice), and the hosted Codex round, superseding the receipts at 5fa1be6d6 and 9ea6d5aac: fourteen first-round findings, twelve fixed, one boundary that the second round closed and one conjecture (g = 32/9) tested; twenty second-round findings, thirteen fixed, one fixed in part, five boundaries and one not added, one hosted finding fixed (the massless-limit sums now map through the process pool, record bytes unchanged), with the ungated records and the higher-order conjectures carried as work rows. The acceptance names addendum 5; addenda 6 and 7 extend it with review re-analysis rows predicted before their runs. Every computed row reads held or carries its deviation in the README: d by SymPy assembly and 30- and 45-digit relation searches, g = 32/9 to 2.0e-14, h within 1.9e-12 of its closed form, the s^3 ln(1/s) coefficient 10.72 against 32/3, the throat vacuum positive (wrong sign), the scale rows and the dark sector as interacting radiation conditioned on alpha_D above about 1e-12. Thirteen pytest contracts pass with the pinned CI interpreter; the records were written in the runner image, and the self-tests and byte replays pass.",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_intercept_derivation.py",
+              "sha256": "f651a7730b94095cc1667a6ff0b581c8ef28c5c521f06989989a686a12b19ae0"
+            },
+            {
+              "ref": "scripts/cataldo_catalog_extensions.py",
+              "sha256": "8c04ce4540def65c6b627d050d4256dd9294dccf8225caf317b822da9d4e04f8"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_intercept_derivation.py",
+              "sha256": "1f12e2f8aba044679f861676da39afd3d90e7483d50c2ea1ed9583af0d62c3e1"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_catalog_extensions.py",
+              "sha256": "027f58bb58146bb4290ee67739e0c5548abe12596652f987e47b942bae291893"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/intercept-derivation.json",
+              "sha256": "1b65a51cf08f39d74756f192e05ac906ddc43043e4b3571b784d6a56a9f8ae90"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/catalog-extensions.json",
+              "sha256": "380af473c8b152ace8da1794a3677960a6b855427f7d83eea3f9ab9600fc3df2"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/prediction.md",
+              "sha256": "bb4cc90f5e9ce2c622e65e3d5ee88b41e8655301438bcd7629f287d8e1939a93"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/README.md",
+              "sha256": "dde6b99712e03d3121daafc206fc486060f314fadde96c74faed201eef5f52b7"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "2e280f8883812f3898de9631db072af0a0e8840603c08560a61addcd48a7b808"
+            },
+            {
+              "ref": "docs/archive/reviews/cataldo-catalog-extensions/README.md",
+              "sha256": "453847d185b5db8a83451d41fe036016e3aa62aff40d967be12749252c5e0bbe"
+            }
+          ],
+          "scope_sha256": "a35ad9a2779dc77f944ddbfd5f49cb1c8af2e73a4b729832f7e41fc15cb7b94c"
         }
       ]
     }
