@@ -44,3 +44,29 @@ with [B] = <psi, B psi> and Z_ab = 2i(E_ab - E_ba).
 A failure of P2 at any point inside V_r refutes equation (3.4) as stated. A minimum below the predicted value at r = 3
 by more than 1e-9 refutes |mu|^2 >= |psi|^4/24. A failure of P1 or of C1 points at the construction here, not at the
 paper.
+
+## Corrections and added controls, 2026-12-10, committed before the second run
+
+The text above is the record of 2026-12-09 and stays as written. Review found two places where it differs from what
+the first run checked, and one control that run left out.
+
+- **P2.** The sentence multiplies tr(rho_D^2) by |psi|^4, which makes that term degree eight. With rho_D unnormalized,
+  the identity the script has checked since the first run is
+  4(t_01 + t_02 + t_03 + d_0) = 16 tr(rho_D^2) - 4|psi|^4 + 3 d_0 + d_1 + d_2 + d_3, the homogeneous form of equation
+  (3.4). The first run tested that form.
+- **C2.** The first run did not build the sharpness example. In its place it checked that 8|mu_r|^2 from the pairing
+  equals t_01 + t_02 + t_03 + d_0. That check is now C3, and it shares the D generators with the quadratic forms, so
+  it cannot catch a wrong scale there. The second run builds C2 as written above.
+  - The source pairs (U_0, U_1) and (U_2, U_3), each with real form R^4 under J (x) J. It writes the spinor as
+    Psi = sum_a X_a (x) e_a with X_a in M_4(R), and takes X_a = E_aa / sqrt(min(r, 4)) for a <= min(r, 4) and X_a = 0
+    above.
+  - The script maps M_4(R) into the doublets through the real basis {Phi+, i Phi-, i Psi+, Psi-} of each pair, the
+    joint eigenvectors of sigma_1 (x) sigma_1 and sigma_3 (x) sigma_3 with phases fixed by J (x) J. The two bases are
+    matched by their sign pairs, so X_a = E_aa maps to f_a (x) f_a.
+  - Prediction: the spinor lies in V_r and has |mu_r|^2 = (1/8) max(4/r - 1, 0) within 1e-12 for r = 1 to 6.
+  - Falsifier: any rank off by more than 1e-12. A miss points at this matching or at the source's construction.
+- **C4 (new).** Two hand-computed fixtures that bypass the code's own conventions:
+  - Theta maps e_0000 (x) e_a to e_1111 (x) e_a, and i e_0000 (x) e_a to -i e_1111 (x) e_a. This separates Theta from
+    -Theta, which passes every other check, since the identity is invariant under a global phase.
+  - At psi = (|0000> + |1111>) (x) e_1 + i(|0000> - |1111>) (x) e_2 in V_2, a hand computation gives t_0j = 16 for each
+    j and d_0 = 64, so 8|mu_2|^2 = 112. This fixes the scale of the D generators independently of the code.
