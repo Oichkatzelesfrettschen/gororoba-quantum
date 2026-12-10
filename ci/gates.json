@@ -5407,6 +5407,25 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_exotic_source_bounds.py --self-test",
+      "name": "core-cataldo-exotic-source-bounds-self-test",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
+      "seconds": 25.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_exotic_source_bounds.py --check docs/evidence/cataldo-exotic-sources/bounds.json",
+      "name": "core-cataldo-exotic-source-bounds-replay",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
+      "seconds": 25.0,
+      "replays": [
+        "docs/evidence/cataldo-exotic-sources/bounds.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_threshold_hypotheses.py --check docs/evidence/cataldo-stability-continuation/threshold-hypotheses.json",
       "name": "core-cataldo-threshold-hypotheses-replay",
       "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
