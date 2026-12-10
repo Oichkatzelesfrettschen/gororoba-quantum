@@ -5903,15 +5903,15 @@
     },
     {
       "id": "cd-alternativity-moment-max",
-      "statement": "At d = 16, 32 and 64, L-BFGS on R(a) = tr M_a^2 / |a|^4 for left multiplication L_a in the Cayley-Dickson algebra under cd_core.cd_sign (M_a = L_a^T L_a), from seed 5887 with Gaussian, equal-weight sign and perturbed two-blade starts, finds no value above 8 + (4^(n-1) - 16)/3, the value of a top-dimensional zero divisor (BCDI Theorem 8.2): 24, 88 and 344. Every Gaussian start (256, 1024 and 256) ends at that value with the zero-divisor spectrum within 1e-14. The tangent Hessian at the best point has largest eigenvalue at most 3.3e-8 times R. The rounded best points evaluate in integers to at most the bound. 168 integer sign vectors on four basis units reach R = 88 exactly at d = 32, so the maximum of R on the unit sphere of A_5 is at least 88. At d = 4 and 8, R = d at every start.",
+      "statement": "For R(a) = tr M_a^2 / |a|^4 with M_a = L_a^T L_a and L_a left multiplication in the Cayley-Dickson algebra of dimension d under cd_core.cd_sign: L-BFGS from seed 5887 ends every one of 594, 2114 and 704 starts (Gaussian, perturbed equal-weight sign vectors, perturbed two-blades, all 930 two-blades at d = 32) at d = 16, 32 and 64 at 24, 88 and 344, the value of a top-dimensional zero divisor (BCDI Theorem 8.2), within 3e-13 and with the zero-divisor spectrum within 2e-14; at each best point the analytic tangent Hessian has 11 zero eigenvalues and the rest at most -64, -320 and -1344. Integer evaluation gives R = 88 exactly at 168 sign vectors on four basis units at d = 32, whose 42 supports are the Theorem 8.2 lifts of the 42 sedenion assessor pairs, and gives each rounded best point R at most the bound. BCDI Propositions 3.13, 3.17, 3.20 and Corollary 4.8 give R <= d^2/8 - d + 8 (24, 104, 456), so the maximum of R on the unit sphere of A_5 lies in [88, 104]. At d = 4 and 8, R = d at every start.",
       "domain": "algebra",
       "evidence_class": "numerical or stochastic simulation",
-      "status": "exploratory",
-      "boundary": "A local search from 1440 starts at d = 32 (Gaussian, mixed and two-blade) and fewer at 16 and 64, one producer. It refutes nothing and proves no upper bound: the hypothesis that top-dimensional zero divisors maximize R stays a conjecture above d = 16, where BCDI Corollary 7.3 proves it by hand. The integer witnesses and certificates are exact; the search values, spectra and Hessians are floats. The predictions were committed before the first run, with an erratum to one zero multiplicity before any result was read. Gate core-cd-alternativity-max recomputes the whole record from the seed.",
+      "status": "established",
+      "boundary": "The search values, spectra and Hessian eigenvalues are floats from a local search at the stated starts, one producer; they support, and cannot prove, the hypothesis that top-dimensional zero divisors maximize R above d = 16. The integer witnesses, certificates and the bound d^2/8 - d + 8 are exact; the bound rests on BCDI propositions as read in docs/notes/0905.2987.md. The predictions were committed before the first run, with an erratum to one zero multiplicity before any result was read; the first record (commit 5de090424) under-ran the predicted two-blade starts and failed replay on a second platform, and the present record follows the predictions. Gate core-cd-alternativity-max recomputes the whole record from the seed.",
       "evidence": [
         {
           "path": "docs/evidence/cd-alternativity-moment-max/record.json",
-          "sha256": "01e7e1954c1317f564f165754e4240fee0f28b19199d24c304ab6e17e0a4f2fa"
+          "sha256": "a5ecf6aeb407c09e14e36a468331ab4b8abc42770377c0418445ddfd95c50069"
         }
       ],
       "documents": [
@@ -5924,7 +5924,7 @@
       "acquisitions": [],
       "assumptions": [
         "cd_core.cd_sign doubling convention (a, b)(c, d) = (ac - conj(d) b, da + b conj(c))",
-        "BCDI Theorem 8.2 for the zero-divisor spectrum"
+        "BCDI Propositions 3.13, 3.17, 3.20, Corollary 4.8 and Theorem 8.2 as stated in docs/notes/0905.2987.md"
       ],
       "depends_on": [
         "cd-left-gram-free-limit",
