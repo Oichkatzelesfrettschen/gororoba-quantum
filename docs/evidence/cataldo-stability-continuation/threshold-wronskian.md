@@ -99,3 +99,19 @@ Run on the compute workstation, single process: 55 s wall, 73 MB peak, exit 0. S
   enclosure supplies u_d' / u_d. The matching function u_e L_d - u_e' then has a pole only where u_d vanishes at the
   match radius. An energy identity on [rho_m, infinity) excludes such a zero for Re s > 0 wherever V_r >= 0 there. With
   that, a certified winding on the contour, built the way Z2 is built here, counts the even modes.
+
+## Predictions for the corrected replay (committed before it)
+
+Two review readers (codex gpt-6.2-sol high and agy Neon high) found that the tails were formed in binary64, where
+q^(N+1) underflows to zero at the admitted N_MAX, that the centered-form radius summed in round-to-nearest, and that
+the record serialized double midpoints beside ball radii. The corrected script forms every tail, radius and scaled
+maximum in ball arithmetic from exact q, r and R; records outward endpoints; runs the arcs and endpoints through
+parallel.py; and adds a real exclusion around the disk.
+
+| # | Quantity | Prediction | Counts against |
+|---|---|---|---|
+| Z1' to Z3' | the replay of Z1 to Z3 under the corrected script | the same bracket endpoints, 5629881613719/1717986918400 and 11259763227441/3435973836800, winding 1, every junction passing | any change of the bracket, the count, or a junction |
+| Z4 | real C balls on [16/5, 13/4], where W must be negative, and on [33/10, 10], where W must be positive, bisected to depth at most 16 | every ball decides with the stated sign, with fewer than 2000 balls in all | a ball with the opposite sign, or a ball undecided at depth 16 |
+
+Reading rule: Z2' and Z4 together leave exactly one real zero of W(0; C) on [16/5, 10], since the disk of Z2 covers
+[13/4, 33/10].
