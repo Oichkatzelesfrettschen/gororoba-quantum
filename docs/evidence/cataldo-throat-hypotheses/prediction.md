@@ -1,0 +1,73 @@
+# Prediction: throat hypotheses (a) to (d) and the MMP dark sector
+
+Written at 2026-12-10T01:50:36Z, before `scripts/cataldo_throat_hypotheses.py` exists or runs. The four hypotheses are the open items
+(a) to (d) of the section "Exotic sources, species caps and small throats" of
+[the reconciliation note](../../notes/topics/casimir-wormhole-zpe-reconciliation.md); each gets its inputs, its predicted
+outcome and what counts against it. Units: r0 = 1, s = k r0.
+
+## (a) Scalar s-wave through the omega = 3 throat
+
+Metric (Cataldo eqs. 40 and 41, as in `scripts/cataldo_wormhole_bounds.py`): b(r) = r0 - r0 (r - r0)/(3 r),
+e^{2 phi} = (3 r/(3 r + r0))^2. Then dr*/dr = sqrt((3 r + r0)/(3 (r - r0))), and the coordinate y with
+r = 1 + y^2 is regular across the throat: dr*/dy = 2 sqrt((4 + 3 y^2)/3). The minimally coupled s-wave potential is
+V = (1/r) d^2 r/dr*^2 = 6/(r (3 r + 1)^2), with a tail 2/(3 r*^3).
+
+- Method: integrate u'' = (V - s^2) u in y with r* as a state, from an outgoing wave at r* = +L to r* = -L, and
+  decompose into plane waves; L = 1e3/s.
+- Inputs: s in {1e-3, 1e-4, 1e-5, 1e-6}; J = integral of dr*/r^2 by quadrature.
+- Prediction: J = 2 + 4 pi/(3 sqrt 3) = 4.418399 to 1e-9, and T/s^2 tends to 4/J^2 = 0.204895 (limit within 1e-4,
+  read from the s sequence).
+- The recorded falsifier reads T/s^2 at s = 1e-3 against 0.205 +- 1e-3. The r*^-3 tail gives zero-energy solutions
+  with a logarithm, so a relative correction of order s ln(1/s), about 7e-3 at s = 1e-3, is expected: the value at
+  s = 1e-3 is predicted inside [0.200, 0.210] and may leave the +-1e-3 window for that reason alone.
+- Counts against: a limit outside 0.204895 +- 1e-4, or a sequence that does not converge.
+
+## (b) General-l law for V = l(l+1)/(1 + x^2)
+
+Zero-energy matching gives T_l = [1 + (C_l/s^(2l+1))^2]^-1 with
+C_l = A_l (2l-1)!! (2l+1)!!/2, where A_l is the growth coefficient on the right of the zero-energy solution that
+decays as |x|^-l on the left. With u = (1 + x^2) F'(i x) for a Legendre function F, the decaying solution comes from
+Q_l continued along the imaginary axis, whose logarithm gains 2 pi i: A_l = pi l (2l-1)!! (2l+1)!!/((l+1) (l!)^2). So
+C_l = pi l [(2l-1)!! (2l+1)!!]^2/(2 (l+1) (l!)^2): C_1 = 9 pi/4 (the recorded value), C_2 = 675 pi/4,
+C_3 = 826875 pi/32.
+
+- Prediction: T_l (1 + C_l^2 s^-(4l+2)) within 1e-3 of 1 at s = 1e-3 and within 1e-2 at s = 1e-2, for l = 1, 2, 3.
+- Counts against: any of the six values outside its window.
+
+## (c) Correction to the omega = 1 scalar law
+
+delta(s) = T(s)/(4 s^2/(4 s^2 + pi^2)) - 1, on s = 1e-4 * 2^k, k = 0..6, with D(s) = delta/s^2.
+
+- Hypothesis (c) predicts D(s) = c ln(1/s) + d with c nonzero: the differences D(s/2) - D(s) are equal (to 5
+  percent) and nonzero. The session's own expectation agrees with the hypothesis.
+- Counts against: differences consistent with zero (D constant: a pure s^2 correction), or differences that double
+  with each halving (a correction linear in s).
+
+## (d) Supernova cooling and light species
+
+Species that couple only through gravity are made in pairs through a virtual graviton. In the core of SN 1987A
+(T = 30 MeV, rho = 3e14 g/cm^3, and the bound eps < 1e19 erg/g/s; Raffelt, arXiv:hep-ph/0611350, eq. 21) the emission
+per species is bounded by n_N^2 sigma v E/rho with sigma = K G^2 m_N^2 (the graviton couples to nucleon rest energy),
+n_N = rho/m_N, v = c/3, E = T and a generous K = 10; a thermal estimate N T^9/(M_P^4 rho) gives a lower value.
+
+- Prediction: the emissivity of 3.70e39 species is at most about 1e5 erg/g/s, at least 13 orders below the bound,
+  so the falsifier recorded for (d) fires and the hypothesis is refuted for gravitationally coupled species.
+- Structural prediction: the species cutoff M_P/sqrt(N) reaches T = 30 MeV at N = (M_P/T)^2 = 1.65e41; below that
+  count the emissivity stays under the bound, so the supernova bounds no gravitationally coupled species count
+  that the effective theory can still describe at 30 MeV.
+- Counts against: an emissivity within 1e6 of the bound for N = 3.70e39.
+
+## MMP with a dark U(1)
+
+Inputs: MMP eqs. 2.3, 5.31, 6.50, 6.51, 7.58 and Sec. 8 (arXiv:1807.04726); g_D the dark coupling, N_D charged dark
+flavors; rotation as the stabilizer (Sec. 6.1). The mouth separation d must exceed d_min = (4 r_e l^2)^(1/3)
+(Omega l = 1 with Omega = 2 sqrt(r_e/d^3)); charged fermions must be light on the outside part of each field-line
+circle, m c^2 below hbar c/d, as Sec. 8 requires of the Standard Model with d below the electroweak length.
+
+- Femtometer throat, r_e = 1e-15 m: q = 3.49e19 g_D; each mouth is an extremal black hole of r_e c^2/G = 1.35e12 kg;
+  d_min = 0.23 m (g_D N_D)^(-2/3); dark fermions below 8.5e-7 eV (g_D N_D)^(2/3); binding energy
+  -2.45e-4 GeV (g_D N_D)^2, a fraction 1.6e-43 (g_D N_D)^2 of the mouths' rest energy; crossing time
+  pi l/c = 0.018 s/(g_D N_D) against 7.7e-10 s outside at d_min.
+- Standard Model (g' = 0.36, N_f = 54): d_min below 2e-19 m requires q below about 6e8 and r_e below about 5e-26 m,
+  mouths below about 60 kg.
+- Counts against: any value off by more than 5 percent when computed from the cited equations.
