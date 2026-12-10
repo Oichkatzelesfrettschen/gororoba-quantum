@@ -39,8 +39,6 @@ core-630 (`scripts/hypercomplex_libraries.py --out docs/state/hypercomplex-libra
 computes the files that import each distribution from an AST scan of `gororoba_quantum/`,
 `scripts/`, `ci/` and `kaggle_kernel/` at check time and fails an import root that the
 mapping does not cover, so a new distribution enters the register in the same change.
-gororoba-infrastructure keeps the workspace ledger of the Python distributions the gororoba
-repositories import and pin, with a usage page per imported distribution.
 
 
 ## Multi-environment architecture
