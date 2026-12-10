@@ -320,6 +320,7 @@ def search(dim: int) -> dict[str, Any]:
         row["hessian_top"] = float(eigen[-1])
         row["hessian_null"] = int(np.sum(np.abs(eigen) <= 1e-6 * target))
         row["hessian_bottom"] = float(eigen[0])
+        row["hessian_top_nonnull"] = float(np.max(eigen[eigen < -1e-6 * target]))
     return row
 
 

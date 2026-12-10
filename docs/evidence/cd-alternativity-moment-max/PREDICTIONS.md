@@ -50,3 +50,10 @@ The zero multiplicity reads d/2 in the hypothesis and 32 in P3. BCDI Theorem 8.2
 times) and 2^k (four times each, 1 <= k <= n - 3), so the zero multiplicity is d - 8 - 4(n - 3): 4 at d = 16, 16 at
 d = 32 and 44 at d = 64. P2 is unchanged; P3's spectrum reads {0^44, 1^8, 2^4, 4^4, 8^4}. The first run stopped at the
 script's own consistency check on this count, before it wrote a record.
+
+## Method note (2026-12-10, after the first record)
+
+The first record (commit 5de090424) started the equal-weight sign vectors unperturbed and ran a seeded 256 of the 930
+two-blades at d = 32. Review found that its replay failed on a second platform, and that 256 fell short of "all of
+them through d = 32" above. The present record perturbs the sign vectors by the same seeded 1e-3 as the two-blades and
+runs all 930. No prediction, threshold or falsifier changed.
