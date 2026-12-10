@@ -1,0 +1,138 @@
+{
+ "identity": [
+  {
+   "control_failures": 32,
+   "control_points": 32,
+   "identity_holds": 32,
+   "points": 32,
+   "rank": 1,
+   "real_dimension": 16
+  },
+  {
+   "control_failures": 32,
+   "control_points": 32,
+   "identity_holds": 32,
+   "points": 32,
+   "rank": 2,
+   "real_dimension": 32
+  },
+  {
+   "control_failures": 32,
+   "control_points": 32,
+   "identity_holds": 32,
+   "points": 32,
+   "rank": 3,
+   "real_dimension": 48
+  },
+  {
+   "control_failures": 32,
+   "control_points": 32,
+   "identity_holds": 32,
+   "points": 32,
+   "rank": 4,
+   "real_dimension": 64
+  },
+  {
+   "control_failures": 32,
+   "control_points": 32,
+   "identity_holds": 32,
+   "points": 32,
+   "rank": 5,
+   "real_dimension": 80
+  },
+  {
+   "control_failures": 32,
+   "control_points": 32,
+   "identity_holds": 32,
+   "points": 32,
+   "rank": 6,
+   "real_dimension": 96
+  }
+ ],
+ "minima": [
+  {
+   "minimum": 0.375,
+   "normalization_error": 4.4408921e-16,
+   "predicted_minimum": "3/8",
+   "rank": 1,
+   "sharp_example": 0.375,
+   "sharp_example_error": 1.66533454e-16,
+   "starts": 64,
+   "starts_at_predicted": 64,
+   "starts_below_predicted": 0
+  },
+  {
+   "minimum": 0.125,
+   "normalization_error": 0.0,
+   "predicted_minimum": "1/8",
+   "rank": 2,
+   "sharp_example": 0.125,
+   "sharp_example_error": 9.71445147e-17,
+   "starts": 64,
+   "starts_at_predicted": 64,
+   "starts_below_predicted": 0
+  },
+  {
+   "largest_density_deviation": 1.62063815e-08,
+   "minimum": 0.0416666667,
+   "normalization_error": 4.4408921e-16,
+   "predicted_minimum": "1/24",
+   "rank": 3,
+   "sharp_example": 0.0416666667,
+   "sharp_example_error": 0.0,
+   "starts": 64,
+   "starts_at_predicted": 64,
+   "starts_below_predicted": 0
+  },
+  {
+   "minimum": 7.86233287e-31,
+   "normalization_error": 0.0,
+   "predicted_minimum": "0",
+   "rank": 4,
+   "sharp_example": 0.0,
+   "sharp_example_error": 0.0,
+   "starts": 64,
+   "starts_at_predicted": 64,
+   "starts_below_predicted": 0
+  },
+  {
+   "minimum": 5.82934201e-32,
+   "normalization_error": 0.0,
+   "predicted_minimum": "0",
+   "rank": 5,
+   "sharp_example": 6.05396488e-35,
+   "sharp_example_error": 6.05396488e-35,
+   "starts": 64,
+   "starts_at_predicted": 64,
+   "starts_below_predicted": 0
+  },
+  {
+   "minimum": 5.11314182e-33,
+   "normalization_error": 0.0,
+   "predicted_minimum": "0",
+   "rank": 6,
+   "sharp_example": 1.65218669e-35,
+   "sharp_example_error": 1.65218669e-35,
+   "starts": 64,
+   "starts_at_predicted": 64,
+   "starts_below_predicted": 0
+  }
+ ],
+ "seed": 43240,
+ "source": {
+  "commit": "231fff3d84657fd4e36282e32c099d048bbe6b68",
+  "paper": "Polynomial monopole degrees and infinitely many exotic four-spheres, Theorem 3.1",
+  "repository": "openai/math",
+  "sha256": "849f57b6c0224f7ef8532260edb41f5473f7e36f34e6e74edcfe1d9b01cadebc"
+ },
+ "verdicts": {
+  "C1_control_fails_off_V": true,
+  "C2_sharp_example": true,
+  "C3_normalization": true,
+  "P1_dimension_16r": true,
+  "P2_identity_at_every_point": true,
+  "P3_minimum_reached": true,
+  "P3_nothing_below": true,
+  "P4_density_at_rank_3": true
+ }
+}

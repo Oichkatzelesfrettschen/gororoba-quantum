@@ -433,6 +433,104 @@ integration with an analytic leading-order check); the rest is arithmetic on con
   Falsifier: a vanishing log coefficient in the low-k expansion. (d) Supernova cooling bounds light Casimir species
   without the benchmark mapping of the collider search. Falsifier: an emissivity into 3.70e39 massless species
   at 30 MeV below the cooling bound.
+- **Outcomes** [E][I]. Hypotheses (a), (b) and (c) held at leading order on the tested grids, and (d) is refuted
+  for graviton-mediated pair emission; the section "Throat hypotheses, a dark-sector MMP wormhole and antimatter"
+  below gives the tests and two further results, (e) and (f), that held.
+
+## Throat hypotheses, a dark-sector MMP wormhole and antimatter [E][I]
+
+[scripts/cataldo_throat_hypotheses.py](../../../scripts/cataldo_throat_hypotheses.py) computes the numbers of this
+section other than quoted measurements; its [record and prediction](../../evidence/cataldo-throat-hypotheses/README.md)
+show each outcome against predictions committed before each run. The transmission rows are numerical integrations,
+checked against analytic leading-order laws.
+
+- **(a) held: the omega = 3 scalar coefficient is 4/J^2** [E, numerical]. In the regular coordinate y with
+  r = r0 (1 + y^2), Cataldo's family gives F^2 = e^{2 phi} (1 - b/r) = (1 - 1/r) (omega r/(omega r + 1))^(omega - 2)
+  and dr*/dy = 2 y/F; at omega = 3, dr*/dy = 2 sqrt((4 + 3 y^2)/3) and the s-wave potential is
+  V = 6/(r (3 r + 1)^2) (r0 = 1), which the script checks against the metric functions. Then
+  J = integral of r0 dr*/r^2 = 2 + 4 pi/(3 sqrt 3) = 4.418399, and T/(k r0)^2 is 0.2057576, 0.2049803, 0.2049030
+  and 0.2048953 at k r0 = 1e-3 to 1e-6, converging to 4/J^2 = 0.2048944.
+- **(e) held: the correction is linear in k r0 with slope 2 pi (omega - 1)/omega** [E, numerical]. The relative
+  correction T/(4 (k r0)^2/J^2) - 1 divided by k r0 is 4.2128, 4.1917, 4.1891 and 4.1889 at omega = 3 and
+  k r0 = 1e-3 to 1e-6, approaching 4 pi/3; halving the matching radius moves T by at most 9.1e-12. Each end of V has a tail
+  ((omega - 1)/omega)/|r*|^3 (twice the ADM mass in r0 units), and a first-order treatment of the tails gives a slope
+  pi (a_+ + a_-). Tested on fresh geometries, the slope at k r0 = 1e-6 is 3.14164 at omega = 2 (rule: pi) and
+  5.02662 at omega = 5 (rule: 8 pi/5 = 5.02655). The general throat integral is
+  J(omega) = 4 2F1(1, 1 - omega/2; 3/2; -1/omega), equal to the quadrature within 2e-16 at omega = 1 to 5
+  (J(1) = pi, J(2) = 4, J(4) = 14/3).
+- **(b) held: T_l = [1 + (C_l/(k r0)^(2l+1))^2]^-1 at leading order for the Maxwell potential l(l+1)/(1 + x^2)**
+  [E, numerical check]. With t = i x the zero-energy equation becomes (1 - t^2) y'' + l(l+1) y = 0, solved by
+  (1 - t^2) F'(t) for any Legendre function F. The solution that decays as |x|^-l on the left continues Q_l along the
+  imaginary axis, where its logarithm gains 2 pi i, so it grows on the right as A_l x^(l+1) with
+  A_l = pi l (2l-1)!! (2l+1)!!/((l+1) (l!)^2). Matching to Riccati-Bessel waves gives
+  C_l = A_l (2l-1)!! (2l+1)!!/2: C_1 = 9 pi/4, C_2 = 675 pi/4 = 530.14, C_3 = 826875 pi/32 = 81178. The
+  integrations agree with the law to 1.000009, 1.000004 and 1.000002 at k r0 = 1e-3 (l = 1, 2, 3) and within 6.3e-4
+  at 1e-2. At a femtometer throat and 1 MeV (k r0 = 5.07e-3) the l = 2 photon crosses with probability 4.0e-29
+  against 3.4e-16 for l = 1, so for comparable incident multipole weights the dipole carries a low-frequency signal.
+- **(c) held, and (f) held for the slope: the omega = 1 scalar law carries (8/3) s^2 ln(1/s)** [E, numerical]. With
+  D = (T/(4 s^2/(4 s^2 + pi^2)) - 1)/s^2 and s = k r0, each halving of s from 6.4e-3 to 1e-4 raises D by 1.8373 to
+  1.8481, and a fit of c ln(1/s) + d + e s on the same s values at a matching radius of 1e6 r0 gives c = 2.666971
+  against 8/3. A matching of the zero-energy solutions to second order gives D = (8/3) ln(1/s) + d + O(s) with
+  d = 50/9 - (8/3) gamma - (16/3) ln 2 = 0.319529. The free fit's d (0.316786) trades against its c and missed the
+  pre-registered window; with c fixed at 8/3, a fit on interleaved values of s gives d = 0.319679, within 1.5e-4
+  (a re-analysis, recorded in the evidence README).
+- **(d) refuted for the modeled channel: SN 1987A bounds no count of minimally coupled, gravitationally coupled
+  species that the effective theory describes at 30 MeV** [I, order of magnitude]. Such species have no single
+  emission at order G and are made in pairs through a virtual graviton. In a core at 30 MeV and 3e14 g/cm^3, with a
+  cross section 10 G^2 m_N^2 (the graviton couples to nucleon rest energy), the emission is 7.9e-36 erg/g/s per
+  species; a thermal estimate T^9/M_P^4 gives 9.4e-43. The 3.70e39 species of a femtometer throat emit
+  2.9e4 erg/g/s, 2.9e-15 of the bound of 1e19 erg/g/s (Raffelt, arXiv:hep-ph/0611350, eq. 21, preprint p. 11). The
+  cutoff M_P/sqrt(N) reaches 30 MeV at N = 1.66e41, where the emission is 1.3e6 erg/g/s; the bound would bind only
+  at N = 1.3e54, beyond the count at which the effective theory stops at supernova temperatures. An order-G channel
+  into further spin-2 states (Kaluza-Klein gravitons, which Raffelt treats separately) or an enhancement near 3e14
+  would reopen the question.
+- **The Maldacena-Milekhin-Popov wormhole with a dark U(1)** [E][P]. The negative energy is the Casimir energy of
+  q N_f two-dimensional fermion modes that run along closed magnetic field lines, out of one mouth, through the
+  ambient space and back through the throat (arXiv:1807.04726, Sec. 5.2). The null lines through the throat are not
+  achronal, since crossing takes longer than the route outside (p. 3), so the construction is consistent with the
+  self-consistent achronal averaged null energy condition (Graham and Olum, arXiv:0705.3193, Condition 1, preprint
+  p. 2). With a dark coupling g_D in MMP's normalization (lowest charge one), N_D charged dark flavors, and rotation
+  as the stabilizer (Sec. 6.1), a femtometer throat has:
+  - q = 3.49e19 g_D flux quanta, and each mouth is an extremal black hole of r_e c^2/G = 1.35e12 kg, independent
+    of g_D;
+  - a mouth separation well above d_min = (4 r_e l^2)^(1/3) = 0.23 m (g_D N_D)^(-2/3), the separation where the
+    Kepler frequency Omega = 2 sqrt(r_e/d^3) reaches Omega l = 1 (Eqs. 6.50 and 6.51, p. 21); MMP's upper limit
+    d << q^(5/2) l_P (Eq. 5.49, p. 20) is parametric and drops the couplings;
+  - charged dark fermions lighter than hbar c/d_min = 8.5e-7 eV (g_D N_D)^(2/3), the analog of the Standard-Model
+    condition that d lie below the electroweak length (Sec. 8, p. 26) [I: a bare mass enters the transfer phase
+    around the circle through the proper path length, whose throat part is of order r_e, so the exterior length d
+    sets the condition]; and a dark photon light on the scale d [I: a dark-photon mass would confine the magnetic
+    flux into tubes];
+  - in the short-separation regime d << pi l, which holds from d_min (d_min/(pi l) = 4.2e-8 at g_D N_D = 1) up to
+    pi l: a binding energy of -2.45e-4 GeV (g_D N_D)^2 (Eqs. 5.31 and 7.58), 1.6e-43 (g_D N_D)^2 of the mouths' rest
+    energy, so the exotic energy the throat needs is small because the throat is long; and a crossing time
+    pi l/c = 0.018 s/(g_D N_D), against d/c outside (7.7e-10 s at d_min). For larger d the crossing length grows
+    with d (Sec. 5.5), and electromagnetic radiation sets a finite lifetime (Eq. 6.54, p. 23).
+  The authors name light dark photons as an opening (p. 27); no measurement establishes such a sector.
+- **The Standard-Model window is far below a femtometer** [E][P]. MMP normalize hypercharge so the lowest charge is
+  one, which gives N_f = 54 and g = g'/6 for the conventional coupling g' (footnote 12: g' with N_f = 9 is
+  equivalent). With g' = 0.36 to 0.5, rotation as the stabilizer, and d_min equal to the electroweak length
+  1.97e-19 m (an envelope at Omega l = 1), the flux is at most 4.8e7 to 7.7e7 unit charges (2.9e8 to 4.6e8 in
+  conventional flux), the throat radius at most 2.3e-26 to 2.6e-26 m, and each mouth at most 31 to 35 kg. A
+  femtometer throat is 3.8e10 to 4.3e10 times the largest such throat; this sharpens the comparison with the
+  electroweak length in the section above. MMP's ordinary-magnetic-field variant with d below the electron Compton
+  length (Sec. 8) and the AdS4 stabilizers (Sec. 6.2) lie outside this window.
+- **Antiparticles and antimatter carry positive energy** [E][P]. The photon is its own antiparticle. For any null k,
+  Maxwell's T_mn k^m k^n = v_a v^a with v_a = F_ma k^m, and v is orthogonal to k, so spacelike or null, giving at
+  least zero; a massive (Proca) dark photon adds m^2 (A.k)^2, also at least zero. The classical null energy condition
+  therefore holds for photons and dark photons. Positive-energy quantum field theory and CPT give antimatter the
+  energy and mass of matter, which measurements support: the antiproton and proton charge-to-mass ratios agree within
+  16 parts per trillion (BASE, arXiv:2311.16006, abstract), and antihydrogen falls with
+  a_g = (0.75 +- 0.13 +- 0.16) g; the probability that the data are consistent with the simulated -1 g case is below
+  1e-15 (ALPHA-g, Nature 621, 716, abstract and PDF p. 6). STAR counted 18 antihelium-4 nuclei in about 1e9
+  gold-gold collisions (arXiv:1103.3312, abstract), a production count, not a stress measurement; by CPT antihelium
+  meets the null energy condition as helium does, and its annihilation releases positive energy. A negative
+  effective mass in a spin-orbit-coupled condensate is a negative curvature of the dispersion (arXiv:1612.04055,
+  abstract and introduction), a dynamical property that leaves the energy density positive [I]. A ghost (phantom)
+  field violates the null energy condition classically; in a gravitationally coupled ghost effective theory a
+  Lorentz-invariant cutoff is excluded and a Lorentz-violating one must lie below about 3 MeV (Cline, Jeon and
+  Moore, arXiv:hep-ph/0311312, abstract). The null-energy violations known in standard quantum field theory are
+  quantum effects: Casimir and squeezed states, and the fermion modes of the theoretical MMP construction.
 
 ## Radial stability under a declared fluid response [E][I]
 

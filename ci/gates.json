@@ -1662,10 +1662,43 @@
     {
       "suite": "core",
       "cwd": "gororoba_quantum",
+      "cmd": "\"$PYTHON\" -W error ../scripts/cd_left_gram_spectrum.py --check ../docs/evidence/cd-left-gram-spectrum/record.json",
+      "name": "core-780",
+      "seconds": 30.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-left-gram-spectrum/record.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": "gororoba_quantum",
+      "cmd": "\"$PYTHON\" -W error ../scripts/cd_left_gram_spectrum.py --replay-full ../docs/evidence/cd-left-gram-spectrum/record.json",
+      "name": "core-cd-left-gram-full",
+      "seconds": 1145.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-left-gram-spectrum/record.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": "gororoba_quantum",
       "cmd": "\"$PYTHON\" -W error ../scripts/singular_sector_dynamics.py --check-fake-backend ../docs/evidence/singular_sector_dynamics/fakefez_amplification.json",
       "name": "core-242",
       "seconds": 107.3,
       "runtime": "qiskit-2.5"
+    },
+    {
+      "suite": "core",
+      "cwd": "gororoba_quantum",
+      "cmd": "\"$PYTHON\" -W error ../scripts/spinor_moment_inequality.py --check ../docs/evidence/spinor-moment-inequality/record.json",
+      "name": "core-spinor-moment",
+      "seconds": 10.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/spinor-moment-inequality/record.json"
+      ]
     },
     {
       "suite": "core",
@@ -5431,6 +5464,25 @@
       "seconds": 25.0,
       "replays": [
         "docs/evidence/cataldo-exotic-sources/bounds.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_throat_hypotheses.py --self-test",
+      "name": "core-cataldo-throat-hypotheses-self-test",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
+      "seconds": 12.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_throat_hypotheses.py --check docs/evidence/cataldo-throat-hypotheses/results.json",
+      "name": "core-cataldo-throat-hypotheses-replay",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
+      "seconds": 12.0,
+      "replays": [
+        "docs/evidence/cataldo-throat-hypotheses/results.json"
       ]
     },
     {
