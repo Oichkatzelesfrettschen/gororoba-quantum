@@ -115,15 +115,15 @@ Runs on the compute workstation (python-flint 0.9.0, 128-bit balls), records
 
 | rho0 | upper bound of sup abs(D) | largest midpoint value | maximum at |
 |---|---|---|---|
-| 5 | 14.35850 | 14.34722 | rho = infinity, C = 10 |
-| 50 | 14.36022 | 14.34722 | rho = infinity, C = 10 |
-| 390 | 14.36075 | 14.34722 | rho = infinity, C = 10 |
-| 1990 | 14.36147 | 14.34722 | rho = infinity, C = 10 |
+| 5 | 14.35851 | 14.34722 | rho = infinity, C = 10 |
+| 50 | 14.36023 | 14.34722 | rho = infinity, C = 10 |
+| 390 | 14.36076 | 14.34722 | rho = infinity, C = 10 |
+| 1990 | 14.36148 | 14.34722 | rho = infinity, C = 10 |
 
 - The midpoint maximum equals abs(b3(10)) = 101/9 + 25/8 = 14.347222.
-- Every upper bound lies within 0.1 percent of it, so abs(delta V) <= 14.3585 / rho^3 on rho >= 5 for every C in [16/5, 10].
+- Every upper bound lies within 0.1 percent of it, so abs(delta V) <= 14.3586 / rho^3 on rho >= 5 for every C in [16/5, 10] (14.3585005 rounded up).
 - The upper bound rises slightly with rho0 although the domain shrinks. The branch and bound stops at a relative width,
-  and the bound at rho0 = 5 covers every larger rho0, so the tightest valid constant is 14.3585.
+  and the bound at rho0 = 5 covers every larger rho0, so the tightest published constant is 14.3586.
 - An earlier run gave the same values to about 1e-12.
 
 ### Tail bound (P2, P4, P5: pass; P3: fail)
@@ -132,14 +132,14 @@ V upper bounds by edge of the count rectangle, over every C in [16/5, 10]:
 
 | l_out | rho_out | left edge | top edge | right edge | exp(V) - 1 |
 |---|---|---|---|---|---|
-| 400 | 396 | 10.46 | 4.052e-4 | 6.086e-4 | 3.495e+4 |
-| 2000 | 1996 | 0.6136 | 7.615e-05 | 1.144e-04 | 0.8470 |
+| 400 | 396 | 10.462 | 4.053e-4 | 6.087e-4 | 3.4955e+4 |
+| 2000 | 1996 | 0.6136 | 7.615e-05 | 1.144e-04 | 0.8471 |
 | 10000 | 9995 | 0.04961 | 1.504e-05 | 2.259e-05 | 0.05086 |
 
 - At every l_out and edge, the s and C refinement finished inside the round limit (`refinement_complete`).
 - At l_out = 2000 and 10000 no box reached the t-quadrature piece limit.
 - At l_out = 400, 10791 left-edge boxes did reach it (`capped_boxes`). A capped box keeps the sum of rigorous piece
-  bounds over all of t in [0, t_out], so its bound is valid but looser. The left-edge bound there, 10.46, is 6 percent
+  bounds over all of t in [0, t_out], so its bound is valid but looser. The left-edge bound there, 10.462, is 6 percent
   above the largest midpoint estimate, 9.83.
 - Run 3 took 196 minutes of wall time and 4856 CPU-minutes on the compute workstation; the l_out = 400 left edge took
   most of it.
@@ -165,7 +165,7 @@ V upper bounds by edge of the count rectangle, over every C in [16/5, 10]:
   - The margin exp(V) - 1 = 0.051 at l_out = 10000 is usable.
   - The 0.85 at l_out = 2000 is not.
   - Near the left edge the route therefore needs either l_out = 10000 or a comparison function that carries the Coulomb
-    turning point: the Whittaker function W_{-a kappa/2, mu}(2 kappa rho), with the majorant M = 14.3585 bounding the
+    turning point: the Whittaker function W_{-a kappa/2, mu}(2 kappa rho), with the majorant M = 14.3586 bounding the
     rest.
 
 ### Corrections to the pre-run text
@@ -196,6 +196,26 @@ V upper bounds by edge of the count rectangle, over every C in [16/5, 10]:
     is unchanged between runs 2 and 3. They comprise outward-rounded unions of the boxes, sums kept in balls, a
     relative margin on each upper endpoint, t_out rounded up, and box splitting by inflation source.
 
+### Corrections after review (run 4)
+
+The local review of head fd370abea (record:
+[docs/archive/reviews/cataldo-outer-potential-exact/README.md](../../archive/reviews/cataldo-outer-potential-exact/README.md))
+found that the enclosed domain missed its exact endpoints by one rounding and that published upper bounds rounded down.
+
+- **Domain endpoints (95d893644).** float(16/5) lies above 16/5 and 7e-4 below 7/10000, so the C boxes and the
+  left-edge s boxes omitted slivers of width about 1e-16 at C = 16/5 and Re s = 7/10000, and t = 1.0 / rho0 rounded
+  down at rho0 = 390. Every endpoint now comes from the nearest floats outward of the exact rational (`outward`,
+  `c_bounds`, `DELTA_LO` and `DELTA_HI`), t_hi is rounded up in ball arithmetic, and exp(V) - 1 is an Arb
+  exponential rounded up.
+- **Run 4.** Both scripts reran on the fixed domain in the order 2000, 10000, 400 (314 minutes of wall time). The
+  majorant record is byte-identical to run 3. The tail bounds move in the eleventh significant digit at most (left
+  edge: 0.61357913627 against 0.61357913626 at l_out = 2000; 10.4618248582 against 10.4618248583 at 400), and the
+  box counts, capped boxes and argmax windows are unchanged. The `timeout` wrapper of run 4 was paused with SIGSTOP
+  at 15599 s of its 16000 s limit and resumed after the Python process had written all three bounds, so its log
+  reads exit 124 from the pending alarm; the record holds every bound with `refinement_complete` true.
+- **Rounding of published numbers.** Every upper bound in the tables and text above is the record's value rounded up
+  at the printed precision.
+
 ## Supersession of earlier statements
 
 Plan receipts pin the two earlier records by digest, so their bytes stay; the statements below supersede the parts named.
@@ -212,16 +232,20 @@ Plan receipts pin the two earlier records by digest, so their bytes stay; the st
 ## Item 2 after this record (narrowed stop report)
 
 - **Delivered.**
-  - The exact outer potential with a proven majorant: abs(delta V) <= 14.3585 / rho^3 on rho >= 5, for C in [16/5, 10].
+  - The exact outer potential with a proven majorant: abs(delta V) <= 14.3586 / rho^3 on rho >= 5, for C in [16/5, 10].
   - A rigorous bound on the error of the Liouville-Green decaying data on the boundary of the count rectangle, for
-    rho >= rho_out: V <= 0.0496 at l_out = 10000, V <= 0.6136 at l_out = 2000, and V <= 10.46 at l_out = 400, where the
+    rho >= rho_out: V <= 0.04961 at l_out = 10000, V <= 0.6136 at l_out = 2000, and V <= 10.462 at l_out = 400, where the
     bound is valid but useless as an error estimate.
 - **Open.**
   - epsilon(kappa) at the tracked rows, as a uniform enclosure. The C = 10 root (Re(s) = 0.0685) lies inside the
     rectangle. The near-threshold rows (Re(s) = 9.4e-9 at C = 105/32, 4.7e-9 at C = 82/25) lie left of it, where kappa^2
     is nearly negative real and the turning point recedes to infinity.
-  - The enclosure of the solver's Robin start against the approximant.
+  - The enclosure of the solver's Robin start against the approximant. Delivered for the Liouville-Green route in
+    [robin-start-term.md](robin-start-term.md): relative mismatch R <= 0.0929 at l_out = 10000 on every edge; at 2000 the
+    left edge has R <= 5.783, dominated by the Olver factor.
 - **Next discriminating step.**
   - Replace the Liouville-Green comparison with the Whittaker function, which carries the Coulomb turning point exactly.
   - Bound the rest by the Volterra integral of M / rho^3 against the Whittaker Green function, in Arb.
   - Prediction to fix before that run: a left-edge bound below 0.1 at l_out = 2000.
+  - Design and exploratory first-order numbers: [whittaker-tail-comparison.md](whittaker-tail-comparison.md), with its
+    own predictions R1 and R2 for the rigorous run and its obstruction list.

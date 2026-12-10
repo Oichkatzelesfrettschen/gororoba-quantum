@@ -4,7 +4,7 @@ Status: design record with an exploratory run. The predictions below were commit
 exploratory run of [whittaker_tail_explore.py](whittaker_tail_explore.py); results and the prediction for the rigorous
 version follow them in the same record. No enclosure (ball-arithmetic) computation has run. This record continues item 2 after
 [outer-potential-exact.md](outer-potential-exact.md), whose Liouville-Green (LG) bound on the left edge of the count
-rectangle is 0.614 at l_out = 2000 and 10.46 at l_out = 400, and whose "Next discriminating step" it executes.
+rectangle is 0.614 at l_out = 2000 and 10.462 at l_out = 400, and whose "Next discriminating step" it executes.
 
 ## Setting
 
@@ -117,7 +117,7 @@ below used about 4000, at 5 ms each.
 | 3e-2 | 148 | 1996 | 7.42e-3 | 7.45e-3 | 6.97e-5 | 5.19e-5 | 106 |
 
 - **Worst case over the grid.** LG V is 10.0 at rho_out = 396 and 0.590 at 1996 (the enclosure maxima of
-  outer-potential-exact.md, 10.46 and 0.614, sit at the same Im s). V_K is 5.9e-3 and 8.3e-4 (maximum over the 20
+  outer-potential-exact.md, 10.462 and 0.614, sit at the same Im s). V_K is 5.9e-3 and 8.3e-4 (maximum over the 20
   rows and both node counts), and the largest true abs(h) is 5.45e-3 and 8.19e-4. The ratios of LG V to V_K are 1700
   and 710.
 - **The brief's product majorant (C = 10, 12 nodes).** int abs(delta V) abs(W M) / abs(Wr) is 6.6e-3, 6.9e-3, 7.2e-3,
