@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 import json
 import sys
 from fractions import Fraction
@@ -72,5 +73,51 @@ def test_retained_record_verdicts() -> None:
         "F3_control_far_from_mp",
         "stage3_h4_every_enumerated_d",
     }
-    if failed != expected_failed or "stage2_m3_256" not in held:
+    if failed != expected_failed or "stage2_m3_256" not in held or gram.verdicts(record) != record["verdicts"]:
         raise AssertionError(failed)
+
+
+def test_dense_oracle_matches_the_pairing_sum_at_sixteen() -> None:
+    """E tr M^3 by dense matrix words over the 15 pairings. Moving the transposes to the odd positions leaves the trace
+    unchanged by cyclicity, so the control drops them: E tr L_a^6 differs."""
+    dim = 16
+    table = gram.table_for(dim)
+    eye = np.eye(dim)
+    left = [gram.left_matrix(table, eye[i]) for i in range(dim)]
+
+    def total(transposed: bool) -> int:
+        out = 0.0
+        for pairing in gram.PAIRINGS[3]:
+            for labels in itertools.product(range(dim), repeat=3):
+                word = eye
+                for pos, label in enumerate(pairing):
+                    mat = left[labels[label]]
+                    word = word @ (mat.T if transposed and pos % 2 == 0 else mat)
+                out += float(np.trace(word))
+        return round(out)
+
+    expected = gram.exact_moments((dim,), twisted=True, order=3)[0]["gaussian_moment"]
+    if expected != 172800 or total(True) != expected:
+        raise AssertionError(expected)
+    if total(False) == expected:
+        raise AssertionError("the oracle misses the transposes")
+
+
+def test_kolmogorov_location_and_crossing_count() -> None:
+    values = np.array([0.1, 0.2, 0.9])
+    distance, at = gram.kolmogorov_at(values, values)
+    if abs(distance - 7 / 15) > 1e-12 or at != 0.2:
+        raise AssertionError((distance, at))
+    if (
+        sum(not gram.crossing(p) for p in gram.PAIRINGS[4]) != 14
+        or sum(not gram.crossing(p) for p in gram.PAIRINGS[3]) != 5
+    ):
+        raise AssertionError("noncrossing pairing counts are Catalan numbers")
+
+
+def test_compare_rejects_a_bool_for_a_number() -> None:
+    try:
+        gram.compare(1.0, True)
+    except RuntimeError:
+        return
+    raise AssertionError("compare accepted a bool for a float")

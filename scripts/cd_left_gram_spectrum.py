@@ -52,9 +52,20 @@ FOURTH_DIMS = (1, 2, 4, 8, 16, 32, 64)
 SAMPLE_DIMS = (16, 32, 64, 128, 256, 512, 1024)
 SAMPLES = {16: 256, 32: 256, 64: 256, 128: 256, 256: 256, 512: 128, 1024: 64}
 EDGE_SAMPLES = {2048: 16, 4096: 8}
-# The core gate recomputes every part at or below these dimensions and compares it with the record; --replay-full
-# recomputes everything (about 16 minutes on a 32-thread host).
-GATE = {"two_blade": 64, "third": 128, "third_control": 32, "fourth": 16, "fourth_control": 16, "sampled": 128}
+# The core gate recomputes the parts at or below these dimensions, each part with its own limit, and compares them with
+# the record; --replay-full recomputes everything (about 19 minutes on a loaded 32-thread host).
+GATE = {
+    "two_blade": 64,
+    "third": 128,
+    "third_control": 32,
+    "fourth": 16,
+    "fourth_control": 16,
+    "sampled": 128,
+    "sign_map": 128,
+}
+SIGN_DIMS = (2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096)
+FULL_SIGN_MAX = 256
+SIGN_SAMPLES = 65536
 Z_LIMIT = 4.0
 TOL = 1e-9
 
@@ -79,16 +90,24 @@ def require(condition: bool, message: str) -> None:
 
 @cache
 def table_for(dim: int, twisted: bool = True) -> np.ndarray:
-    """table[p, q] = cd_sign(dim, p, q), checked against cd_core at dim <= 64; the untwisted table is all +1."""
+    """table[p, q] = cd_sign(dim, p, q); sign_map() checks the map against cd_core. The untwisted table is all +1."""
     if not twisted:
         return np.ones((dim, dim), dtype=np.int8)
     idx = np.arange(dim)
-    table = sign_array(dim, idx[:, None], idx[None, :]).astype(np.int8)
-    if dim <= 64:
-        for p in range(dim):
-            for q in range(dim):
-                require(int(table[p, q]) == cd_sign(dim, p, q), f"sign_array differs from cd_sign at {dim}, {p}, {q}")
-    return table
+    return sign_array(dim, idx[:, None], idx[None, :]).astype(np.int8)
+
+
+def sign_map_item(dim: int) -> dict[str, Any]:
+    """Compare sign_array with cd_core.cd_sign: every entry through FULL_SIGN_MAX, SIGN_SAMPLES seeded entries above."""
+    table = table_for(dim)
+    if dim <= FULL_SIGN_MAX:
+        entries = [(p, q) for p in range(dim) for q in range(dim)]
+    else:
+        rng = np.random.default_rng(np.random.SeedSequence(SEED, spawn_key=(1000 + dim,)))
+        entries = [(int(p), int(q)) for p, q in rng.integers(0, dim, size=(SIGN_SAMPLES, 2))]
+    for p, q in entries:
+        require(int(table[p, q]) == cd_sign(dim, p, q), f"sign_array differs from cd_sign at {dim}, {p}, {q}")
+    return {"dim": dim, "entries_checked": len(entries), "exhaustive": dim <= FULL_SIGN_MAX}
 
 
 def left_matrix(table: np.ndarray, a: np.ndarray) -> np.ndarray:
@@ -192,7 +211,21 @@ def exact_moments(dims: tuple[int, ...], twisted: bool, order: int) -> list[dict
             require(moment == control_moment(dim, order), f"control m_{order} at {dim}: {moment}")
         elif dim <= 8:
             require(moment == 1, f"Clifford regime m_{order} at {dim}: {moment}")
-        rows.append({"dim": dim, "gaussian_moment": gaussian, "moment": str(moment), "moment_float": float(moment)})
+        row: dict[str, Any] = {
+            "dim": dim,
+            "gaussian_moment": gaussian,
+            "moment": str(moment),
+            "moment_float": float(moment),
+        }
+        if twisted and order == 4:
+            part = sum(
+                t
+                for item, t in zip(items, traces, strict=True)
+                if item[0] == dim and crossing(PAIRINGS[order][item[3]])
+            )
+            row["crossing_part"] = str(Fraction(part, dim * rising(dim, order)))
+            row["noncrossing_part"] = str(moment - Fraction(part, dim * rising(dim, order)))
+        rows.append(row)
     return rows
 
 
@@ -227,10 +260,16 @@ def control_cdf(x: np.ndarray, dim: int) -> np.ndarray:
 
 
 def kolmogorov(values: np.ndarray, cdf: np.ndarray) -> float:
+    return kolmogorov_at(values, cdf)[0]
+
+
+def kolmogorov_at(values: np.ndarray, cdf: np.ndarray) -> tuple[float, float]:
+    """The Kolmogorov distance of sorted values from a cdf evaluated at them, and the value where it occurs."""
     n = values.size
     upper = np.arange(1, n + 1) / n - cdf
     lower = cdf - np.arange(n) / n
-    return float(max(upper.max(), lower.max()))
+    i, j = int(upper.argmax()), int(lower.argmax())
+    return (float(upper[i]), float(values[i])) if upper[i] >= lower[j] else (float(lower[j]), float(values[j]))
 
 
 def spectrum_item(item: tuple[int, bool, np.random.SeedSequence]) -> np.ndarray:
@@ -243,7 +282,15 @@ def moment_stats(values: np.ndarray) -> dict[str, float]:
     return {"mean": float(values.mean()), "se": float(values.std(ddof=1) / math.sqrt(values.size))}
 
 
-def sampled(root: np.random.SeedSequence, exact_cd: dict[int, Fraction], limit: int | None) -> list[dict[str, Any]]:
+def crossing(pairing: tuple[int, ...]) -> bool:
+    """True when two pairs interleave: positions a < c < b < d with (a, b) and (c, d) paired."""
+    spans = [tuple(i for i, v in enumerate(pairing) if v == label) for label in range(max(pairing) + 1)]
+    return any(a < c < b < d for a, b in spans for c, d in spans)
+
+
+def sampled(
+    root: np.random.SeedSequence, exact_cd: dict[int, Fraction], exact4: dict[int, Fraction], limit: int | None
+) -> list[dict[str, Any]]:
     """Spectra of M_a and of the control at each dimension, every sample on its own seed; the seeds are spawned for
     every dimension, so a gate run below limit draws the same samples as the full run."""
     every = [(dim, twisted) for dim in SAMPLE_DIMS for twisted in (True, False)]
@@ -256,6 +303,7 @@ def sampled(root: np.random.SeedSequence, exact_cd: dict[int, Fraction], limit: 
         lam = np.array([s for (d, t, _), s in zip(items, spectra, strict=True) if d == dim and t == twisted])
         per = {k: (lam**k).mean(axis=1) for k in (2, 3, 4)}
         gaps = np.abs(lam[:, 0::2] - lam[:, 1::2]).max()
+        quads = np.abs(lam[:, 0::4] - lam[:, 3::4]).max()
         row: dict[str, Any] = {
             "dim": dim,
             "algebra": "cayley-dickson" if twisted else "untwisted group algebra",
@@ -268,10 +316,11 @@ def sampled(root: np.random.SeedSequence, exact_cd: dict[int, Fraction], limit: 
             "max_pair_gap": float(gaps),
         }
         pooled = np.sort(lam.ravel())
-        row["ks_marchenko_pastur"] = kolmogorov(pooled, mp_cdf(pooled))
+        row["ks_marchenko_pastur"], row["ks_marchenko_pastur_at"] = kolmogorov_at(pooled, mp_cdf(pooled))
         row["ks_control_law"] = kolmogorov(pooled, control_cdf(pooled, dim))
         if twisted:
             require(float(gaps) < TOL, f"an eigenvalue of odd multiplicity at {dim}: gap {gaps}")
+            row["max_quad_gap"] = float(quads)
             exact2 = 1 + Fraction((dim - 2) * (dim - 4) * (dim - 8), dim * dim * (dim + 2))
             z2 = (per[2].mean() - float(exact2)) / row["m2"]["se"]
             require(abs(z2) <= Z_LIMIT, f"m_2 at {dim}: z {z2}")
@@ -280,8 +329,13 @@ def sampled(root: np.random.SeedSequence, exact_cd: dict[int, Fraction], limit: 
                 row["z_m3_exact"] = (per[3].mean() - float(exact_cd[dim])) / row["m3"]["se"]
             row["z_m3_closed_form"] = (per[3].mean() - float(closed_m3(dim))) / row["m3"]["se"]
             row["z_m4_h4"] = (per[4].mean() - float(h4_m4(dim))) / row["m4"]["se"]
+            if dim in exact4:
+                row["z_m4_exact"] = (per[4].mean() - float(exact4[dim])) / row["m4"]["se"]
             if dim == 16:
-                row["max_abs_odd_central_moment"] = float(np.abs(((lam - 1.0) ** 3).sum(axis=1)).max())
+                # BCDI Corollary 7.3: at d = 16 the spectrum is symmetric about 1, so every odd central moment is 0.
+                odd = float(np.abs(((lam - 1.0) ** 3).sum(axis=1)).max())
+                require(odd < TOL, f"odd central moment {odd} at d = 16")
+                row["max_abs_odd_central_moment"] = odd
         else:
             exact = {
                 2: Fraction(3 * dim, dim + 2),
@@ -296,15 +350,21 @@ def sampled(root: np.random.SeedSequence, exact_cd: dict[int, Fraction], limit: 
     return rows
 
 
+EDGE_KEYS = ("lambda_max", "above_4", "top_block_spread", "gap_below_top_block", "m4")
+
+
 def edge_item(item: tuple[int, np.random.SeedSequence]) -> dict[str, float]:
-    """The top of one spectrum: lambda_max, the eigenvalues above the Marchenko-Pastur edge 4, and the gap from the
-    top eigenvalue pair to the next."""
+    """The top of one spectrum: lambda_max, the eigenvalues above the Marchenko-Pastur edge 4, the spread of the top
+    block of four (BCDI Proposition 3.20: every eigenspace has dimension a multiple of 4), the gap from that block to
+    the next eigenvalue, and the fourth moment."""
     dim, seq = item
     lam = spectrum_item((dim, True, seq))[::-1]
     return {
         "lambda_max": float(lam[0]),
         "above_4": float(np.count_nonzero(lam > 4.0)),
-        "top_gap": float(lam[0] - lam[2]),
+        "top_block_spread": float(lam[0] - lam[3]),
+        "gap_below_top_block": float(lam[0] - lam[4]),
+        "m4": float((lam**4).mean()),
     }
 
 
@@ -320,7 +380,7 @@ def edge(root: np.random.SeedSequence) -> list[dict[str, Any]]:
     for dim in EDGE_SAMPLES:
         mine = [top for (d, _), top in zip(items, tops, strict=True) if d == dim]
         row: dict[str, Any] = {"dim": dim, "samples": EDGE_SAMPLES[dim]}
-        for key in ("lambda_max", "above_4", "top_gap"):
+        for key in EDGE_KEYS:
             row[key] = moment_stats(np.array([top[key] for top in mine]))
         rows.append(row)
     return rows
@@ -352,6 +412,17 @@ def verdicts(record: dict[str, Any]) -> dict[str, Any]:
         "stage3_h4_sampled": all(abs(cd[d]["z_m4_h4"]) <= Z_LIMIT for d in cd),
         "stage4_e1_rises_past_1024": record["edge"][0]["lambda_max"]["mean"] > cd[1024]["lambda_max"]["mean"],
         "stage4_e1_rises_to_4096": record["edge"][1]["lambda_max"]["mean"] > record["edge"][0]["lambda_max"]["mean"],
+        "stage5_r2_sign_map": [row["dim"] for row in record["sign_map"]] == list(SIGN_DIMS),
+        "stage5_r3_fourfold": all(cd[d]["max_quad_gap"] < TOL for d in cd),
+        "stage5_e2_m4_edge": all(13.3 < row["m4"]["mean"] < 14.5 for row in record["edge"]),
+        "stage5_e3_crossing_falls": all(
+            abs(Fraction(x["crossing_part"])) > abs(Fraction(y["crossing_part"]))
+            for x, y in itertools.pairwise([row for row in record["fourth_moment_exact"] if row["dim"] >= 16])
+        ),
+        "stage5_e4_isolated_top_block": all(
+            row["gap_below_top_block"]["mean"] > 0.05 and row["top_block_spread"]["mean"] < TOL
+            for row in record["edge"]
+        ),
     }
 
 
@@ -379,7 +450,9 @@ def build(full: bool = True) -> dict[str, Any]:
         ),
     }
     exact_cd = {row["dim"]: Fraction(row["moment"]) for row in exact}
-    record["sampled"] = sampled(np.random.SeedSequence(SEED), exact_cd, None if full else GATE["sampled"])
+    exact4 = {row["dim"]: Fraction(row["moment"]) for row in record["fourth_moment_exact"]}
+    record["sampled"] = sampled(np.random.SeedSequence(SEED), exact_cd, exact4, None if full else GATE["sampled"])
+    record["sign_map"] = parallel.ordered_map(sign_map_item, list(upto(SIGN_DIMS, "sign_map")), min_items=1)
     if full:
         # The child after the 2 * len(SAMPLE_DIMS) branches that sampled() spawns from the same seed.
         record["edge"] = edge(np.random.SeedSequence(SEED, spawn_key=(2 * len(SAMPLE_DIMS),)))
@@ -396,15 +469,24 @@ def gate_view(record: dict[str, Any]) -> dict[str, Any]:
         "fourth_moment_exact": GATE["fourth"],
         "fourth_moment_control": GATE["fourth_control"],
         "sampled": GATE["sampled"],
+        "sign_map": GATE["sign_map"],
     }
     view: dict[str, Any] = {"seed": record["seed"]}
     for key, limit in limits.items():
         view[key] = [row for row in record[key] if row["dim"] <= limit]
+    # A sampled row carries its z against an exact moment only where that moment is enumerated, and the gate
+    # enumerates fewer dimensions than the full run.
+    for z_key, limit in (("z_m3_exact", GATE["third"]), ("z_m4_exact", GATE["fourth"])):
+        view["sampled"] = [
+            {k: v for k, v in row.items() if k != z_key or row["dim"] <= limit} for row in view["sampled"]
+        ]
     return view
 
 
 def self_test() -> None:
     require(len(PAIRINGS[3]) == 15 and len(PAIRINGS[4]) == 105, "pairings of six and eight positions")
+    require(sum(not crossing(p) for p in PAIRINGS[4]) == 14, "noncrossing pairings of eight positions")
+    require(sign_map_item(32)["entries_checked"] == 1024, "sign map at 32")
     table = table_for(16)
     require(reflection_pairs(table, 1, 10) == 4 and sector_size(table, 1, 10) == 8, "assessor (1, 10) at 16")
     bad = table.copy()
@@ -441,6 +523,8 @@ def compare(new: Any, old: Any, path: str = "") -> None:
         require(isinstance(old, list) and len(new) == len(old), f"length differs at {path}")
         for i, (x, y) in enumerate(zip(new, old, strict=True)):
             compare(x, y, f"{path}[{i}]")
+    elif isinstance(new, bool) or isinstance(old, bool):
+        require(type(new) is type(old) and new == old, f"value differs at {path}: {new!r} vs {old!r}")
     elif isinstance(new, float) and isinstance(old, (int, float)):
         require(abs(new - old) <= 1e-6 * max(1.0, abs(old)), f"value differs at {path}: {new} vs {old}")
     else:
@@ -465,7 +549,9 @@ def main(argv: list[str] | None = None) -> int:
             print(row["dim"], row["gaussian_moment"], row["moment"], row["moment_float"])
         return 0
     if args.check:
-        compare(json.loads(dump(build(full=False))), gate_view(json.loads(args.check.read_text(encoding="utf-8"))))
+        stored = json.loads(args.check.read_text(encoding="utf-8"))
+        require(verdicts(stored) == stored["verdicts"], "the stored verdicts differ from the stored values")
+        compare(json.loads(dump(build(full=False))), gate_view(stored))
         print(f"{args.check} replays at or below the gate dimensions")
         return 0
     record = json.loads(dump(build()))
