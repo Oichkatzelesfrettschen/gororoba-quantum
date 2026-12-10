@@ -10,7 +10,7 @@ Codex joins the AGENTS.md files from a repository root down to its working direc
 | gororoba-math | #200 | `ci/` | `ci/check.sh` before the quick exit | root 28,143 |
 | gororoba-quantum | #1215 | `ci/` | `lint` case of `ci/pr_checks.sh` | `kaggle_kernel/` 30,218 |
 
-Tier: T3. `workspace/review_tier.py` reads T3 for the two gororoba pull requests (`ci/*` is a T3 path); the steinmarder three carry the same script and took the same chain. The first local read ran agy on Neon low as a T1 read, before the tier was measured, and the hosted round came before the T3 pair; both are out of the workspace order, and the pair at high then ran on the final heads.
+Tier: T3. `workspace/review_tier.py` reads T3 for the two gororoba pull requests (`ci/*` is a T3 path); the steinmarder three carry the same script and took the same chain. The first local read ran agy on Neon low as a T1 read, before the tier was measured, and the hosted Codex round read the first heads (stein `5efde1620`, r300 `a2bf9aaea`, terakan `93e5f1b98`, math `75998119c`, quantum `5519b65ed`) before the T3 pair; both are out of the workspace order. The pair at high read the branch diffs at stein `3522005af`, r300 `c21b2cea9`, terakan `96c262eb`, math `6abbbaafa` and quantum `a4927f6e9`, then the repair diff that became stein `54e0424a6`, r300 `2ce39a9bf`, terakan `c8c45e1d`, math `7600e591f` and quantum `444a0beb8`.
 
 ## Findings
 
@@ -32,7 +32,7 @@ Tier: T3. `workspace/review_tier.py` reads T3 for the two gororoba pull requests
 | both (repair read) | quoted git paths, newline-split find records, an unreadable `.git`, ROOT `-` and empty, a limit past the shell integer range, a global ignore hiding the fixture | survives | fixed in the last commit of each branch; each case tested directly |
 | codex high | a symbolic link to a file outside ROOT adds the target's bytes | boundary | Codex reads the target too, so the bytes count |
 | agy Neon high (repair read) | find mode now lists a dangling link and fails it | boundary | intended: a guide that Codex cannot read is a defect |
-| Advisor (second call) | the T3 pair is owed by tier; full `make check` and final-head CI unread; the absent-guide failure meets the sparse checkout of the gororoba-quantum lint lane | survives | pair ran at high; `make check` rerun on the final heads; the quantum `lint` check passed on the final head |
+| Advisor (second call) | the T3 pair is owed by tier; full `make check` and final-head CI unread; the absent-guide failure meets the sparse checkout of the gororoba-quantum lint lane | survives | pair ran at high on the branch and the repair; `make check` rerun on the final script heads; the quantum `lint` check passed on `2cb126478` |
 | Advisor (third call) | no further defect in the final script text; the records PR scrub broke hunk 6 | survives | redacted copy labeled, original cited by sha256 |
 
 The last script commit of each branch (quoted paths, newline records, unreadable `.git`, ROOT `-` and empty, limit range, `add -f`) had direct tests of each case and the mutants, and no pair read; the Advisor read it last.
@@ -41,4 +41,4 @@ Briefs: `brief-t1.md` (agy Neon low), `brief-t3.md` (the pair at high on the fiv
 
 Calibration of the final script: the self-test passes under sh and dash, with `GIT_DIR` exported and with `TMPDIR` inside a checkout; three mutants (`dirname` restored, basename filter removed, absent-file check removed) each fail it; `AGENTS_CHAIN_LIMIT=30000` fails the gororoba-quantum tree; `shellcheck -S style` clean.
 
-Gates: full `make check` passed in the steinmarder three on the heads before the last two script-only commits (r300 after regenerating three corpus digests); on the final heads `make agents-chain-size-check` passes in the three, `sh ci/check.sh --quick` in gororoba-math, and the self-test and check in gororoba-quantum.
+Gates on the final script heads (stein `713aa4ad2`, r300 `806d04f62`, terakan `dac2796e`, math `f8b4d06b2`, quantum `2cb126478`): full `make check` exit 0 and the comment-hygiene lint clean in the steinmarder three (r300 after regenerating three corpus digests, whose commit follows the GNUmakefile commit, so that one commit alone fails `make check`); `sh ci/check.sh --quick` and the hosted `quick`, `build`, `rocq-changed` and `main-gate` checks green in gororoba-math; the self-test, the check and the hosted `lint` check green in gororoba-quantum. The steinmarder repositories run no hosted CI. The review-record commits that follow add documents only.
