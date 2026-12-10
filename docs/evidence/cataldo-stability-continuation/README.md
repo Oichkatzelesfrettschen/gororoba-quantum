@@ -50,6 +50,9 @@ of the radial-stability section) reads both.
   and the list of obstructions. [robin-start-term.md](robin-start-term.md) encloses, for the exact equation, the mismatch between
   the Robin start and the decaying Liouville-Green data on the count-rectangle boundary, predictions first
   ([robin_start_term.py](robin_start_term.py), records `robin-start-term.json` and `robin-start-term-400.json`).
+  [outer-tail-riccati.md](outer-tail-riccati.md) encloses u' / u of the exact decaying solution by a Taylor-model Riccati
+  integration inward from the Liouville-Green anchor at rho = 9995, on the left edge of the count rectangle and at the
+  tracked rows, predictions first ([outer_tail_riccati.py](outer_tail_riccati.py)).
 
 ## Counting roots past the last accepted step
 
