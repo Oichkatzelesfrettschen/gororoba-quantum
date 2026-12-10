@@ -1,6 +1,7 @@
 # Zero-energy Wronskian and an enclosure of the neutral stiffness C*
 
-Status: predictions, committed before the run of [threshold_wronskian.py](threshold_wronskian.py) that tests them. This
+Status: predictions, committed before the run of [threshold_wronskian.py](threshold_wronskian.py) that tests them;
+results below them. This
 record serves item 5 of the successor row (the implicit-function neighborhood at C*) and item 1 (an error-bounded
 count) as their first validated piece: an enclosure of the even problem from the throat to infinity, at s = 0.
 
@@ -63,3 +64,35 @@ enters through the Coulomb term s^2 (4/3) / (9 rho) and the irregular point at i
 (threshold-expansion.md) predicts a term kappa^(2 mu) that is not analytic. A bound uniform in kappa stays open. The
 same throat series and bridge serve item 1 at complex s, where the Riccati enclosure of
 [outer-tail-riccati.md](outer-tail-riccati.md) supplies the outer data.
+
+## Results (run from `c1d22aff2`)
+
+Run on the compute workstation, single process: 55 s wall, 73 MB peak, exit 0. Script sha256
+`ced0078a9a576106fbf79f3a0a6f31589d2f90a9f1347b9b382aa41f7c421249`. Record
+[threshold-wronskian.json](threshold-wronskian.json), sha256
+`6d0cc6d4abdfa0a5cff744445490902248befba5703a71ffc9dba445a955e42a`; a second run wrote identical bytes.
+
+| # | Prediction | Measured | Verdict |
+|---|---|---|---|
+| Z1 | signs differ at 327/100 and 657/200; bracket within 1e-5 of 3.2770230 | W < 0 below and W > 0 above; after 34 bisections C* in [3.2770223995432, 3.2770223995441] (width 8.7e-13), which is 6.0e-7 below the solver's value | pass |
+| Z2 | exactly one zero in abs(C - C_b) < 1/20 | winding 1 (turns 1 +- 1.7e-28) over 116 certified arcs | pass |
+| Z3 | junction controls pass at 16/5, 3.2770230 and 10, radius below 1e-25 | W = -0.0265982 (radius 1.2e-31), +2.0724e-7 (7.0e-32), +2.19230 (5.0e-30); every junction overlaps | pass |
+
+### Reading
+
+- C* = 3.27702239954 (to within 1e-12) is the unique zero of the zero-energy Wronskian within 1/20, and it is simple, so
+  dW/dC != 0 there. This is a computer-assisted enclosure: ball arithmetic with Cauchy-majorant tails, finite in its
+  operations and replayable. It is not a proof checked in a kernel.
+- The shooting solver's C* = 3.2770230 sits 6.0e-7 above the exact value. That is the size of the solver's
+  discretization error at the threshold (fourth-order Runge-Kutta, step 0.02, throat start y0 = 1e-5 or 1e-6). The
+  W at the solver's value is +2.07e-7, on the stable side.
+- Item 5: the base point and the transversality in C at s = 0 are enclosed. The neighborhood in s stays open. Near
+  s = 0 the outer solution depends on kappa through an irregular singular point, and the threshold expansion carries a
+  kappa^(2 mu) term with 2 mu = 4.90, so an implicit-function statement needs a bound uniform in kappa on the outer
+  data. Neither this record nor the Riccati enclosure, whose anchor at fixed rho_1 loses its damping as Re kappa -> 0,
+  supplies that bound.
+- Item 1: the throat series and the bridge carry over to complex s unchanged. At rho = 0 the s^2 term enters rho^2 Q
+  only at order rho, and the exponents stay -1/4 and 5/4. They supply u_e with rigorous bounds, and the Riccati
+  enclosure supplies u_d' / u_d. The matching function u_e L_d - u_e' then has a pole only where u_d vanishes at the
+  match radius. An energy identity on [rho_m, infinity) excludes such a zero for Re s > 0 wherever V_r >= 0 there. With
+  that, a certified winding on the contour, built the way Z2 is built here, counts the even modes.

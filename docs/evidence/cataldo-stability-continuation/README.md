@@ -50,6 +50,9 @@ of the radial-stability section) reads both.
   and the list of obstructions. [robin-start-term.md](robin-start-term.md) encloses, for the exact equation, the mismatch between
   the Robin start and the decaying Liouville-Green data on the count-rectangle boundary, predictions first
   ([robin_start_term.py](robin_start_term.py), records `robin-start-term.json` and `robin-start-term-400.json`).
+  [threshold-wronskian.md](threshold-wronskian.md) encloses the zero-energy Wronskian of the even problem from the
+  throat to infinity in ball arithmetic and brackets C* = 3.27702239954 to 1e-12, a simple zero in C, predictions
+  first ([threshold_wronskian.py](threshold_wronskian.py)).
 
 ## Counting roots past the last accepted step
 
