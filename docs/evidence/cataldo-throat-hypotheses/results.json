@@ -1,0 +1,160 @@
+{
+ "antimatter": {
+  "alpha_g_a_over_g": 0.75,
+  "alpha_g_quadrature_sigmas_from_minus_1g": 8.49,
+  "alpha_g_repulsive_probability_below": 1e-15,
+  "alpha_g_uncertainties": [
+   0.13,
+   0.16
+  ],
+  "base_q_over_m_fractional_uncertainty": 1.6e-11,
+  "star_antihelium4_counts": 18,
+  "star_recorded_collisions": 1000000000.0
+ },
+ "general_l": {
+  "femto_throat_1_MeV_leading_order": {
+   "T_l1": 3.39013e-16,
+   "T_l2": 3.9751e-29,
+   "T_l3": 1.11818e-42,
+   "k_r0": 0.00506773
+  },
+  "l1": {
+   "C_l": 7.068583,
+   "C_l_over_pi": "9/4",
+   "T_at_0.001": 2.00142e-20,
+   "T_at_0.01": 2.00266e-14,
+   "T_times_law_inverse_at_0.001": 1.000009,
+   "T_times_law_inverse_at_0.01": 1.000628
+  },
+  "l2": {
+   "C_l": 530.1438,
+   "C_l_over_pi": "675/4",
+   "T_at_0.001": 3.55807e-36,
+   "T_at_0.01": 3.55916e-26,
+   "T_times_law_inverse_at_0.001": 1.000004,
+   "T_times_law_inverse_at_0.01": 1.000311
+  },
+  "l3": {
+   "C_l": 81178.26,
+   "C_l_over_pi": "826875/32",
+   "T_at_0.001": 1.51747e-52,
+   "T_at_0.01": 1.5178e-38,
+   "T_times_law_inverse_at_0.001": 1.000002,
+   "T_times_law_inverse_at_0.01": 1.000219
+  }
+ },
+ "log_correction": {
+  "D_by_s": {
+   "0.0001": 24.88064,
+   "0.0002": 23.03257,
+   "0.0004": 21.18475,
+   "0.0008": 19.33751,
+   "0.0016": 17.49151,
+   "0.0032": 15.64822,
+   "0.0064": 13.81088
+  },
+  "D_differences_per_halving_of_s": [
+   1.8481,
+   1.8478,
+   1.8472,
+   1.846,
+   1.8433,
+   1.8373
+  ],
+  "match_radius_r0": 100000.0,
+  "slope_c_from_differences_over_ln2": [
+   2.6662,
+   2.6658,
+   2.665,
+   2.6632,
+   2.6593,
+   2.6507
+  ]
+ },
+ "mmp_dark": {
+  "electroweak_length_m": 1.97327e-19,
+  "femto_at_gD_ND_1": {
+   "binding_energy_GeV": -0.000245356,
+   "crossing_time_s": 0.0183871,
+   "d_min_m": 0.230928,
+   "d_upper_parametric_m": 116358000000000.0,
+   "ell_m": 1754630.0,
+   "fermion_mass_ceiling_eV": 8.54496e-07,
+   "mouth_mass_kg": 1346590000000.0,
+   "outside_time_at_d_min_s": 7.70293e-10,
+   "pi_ell_m": 5512330.0,
+   "q": 3.49072e+19
+  },
+  "femto_binding_over_mouth_rest_energy": 1.62405e-43,
+  "scaling_in_gD_ND": {
+   "binding_energy_GeV": "(g_D N_D)^2",
+   "d_min_m": "(g_D N_D)^(-2/3)",
+   "fermion_mass_ceiling_eV": "(g_D N_D)^(2/3)",
+   "pi_ell_m": "(g_D N_D)^-1",
+   "q": "g_D"
+  },
+  "standard_model_window": {
+   "g_0.36": {
+    "mouth_mass_max_kg": 63.6414,
+    "pi_ell_at_q_max_m": 6.33355e-16,
+    "q_max": 593912000.0,
+    "r_e_max_m": 4.72612e-26,
+    "r_e_over_femtometer": 4.72612e-11
+   },
+   "g_0.5": {
+    "mouth_mass_max_kg": 72.5783,
+    "pi_ell_at_q_max_m": 5.93081e-16,
+    "q_max": 940712000.0,
+    "r_e_max_m": 5.38978e-26,
+    "r_e_over_femtometer": 5.38978e-11
+   }
+  }
+ },
+ "omega3_scalar": {
+  "J_closed_form": 4.41839915,
+  "J_quadrature": 4.41839915,
+  "ellis_control_ratio_to_law_at_1e-3": 1.000019,
+  "match_radius_rstar": "1e3/s",
+  "matched_coefficient_4_over_J2": 0.2048944,
+  "potential_metric_max_relative_gap": 4.44e-16,
+  "t_over_s2": {
+   "0.0001": 0.2049803,
+   "0.001": 0.2057576,
+   "1e-05": 0.204903,
+   "1e-06": 0.2048953
+  },
+  "t_over_s2_minus_limit_over_s_ln_inv_s": {
+   "0.0001": 0.4551,
+   "0.001": 0.6099,
+   "1e-05": 0.3639,
+   "1e-06": 0.3032
+  }
+ },
+ "sources": {
+  "alpha_g_2023": "Nature 621, 716 (2023), doi:10.1038/s41586-023-06527-1, abstract and PDF p. 6",
+  "base_2022": "Nature 601, 53 (2022), arXiv:2311.16006v1, abstract",
+  "cataldo_2026": "arXiv:2611.20168v1, eqs. 40 and 41, via cataldo_wormhole_bounds.shape_b and exp_2phi",
+  "cline_jeon_moore_2004": "Phys. Rev. D 70, 043543, arXiv:hep-ph/0311312v3, abstract",
+  "graham_olum_2007": "Phys. Rev. D 76, 064001, arXiv:0705.3193v3, Condition 1, preprint p. 2",
+  "khamehchi_2017": "Phys. Rev. Lett. 118, 155301, arXiv:1612.04055v2, abstract",
+  "mmp_2018": "arXiv:1807.04726v3, Eqs. 2.3, 5.20, 5.31, 5.49, 6.50-6.54, 7.58; Secs. 6.1, 8 and 9.1, pp. 21-28",
+  "raffelt_2006": "arXiv:hep-ph/0611350v1, eq. 21, preprint p. 11",
+  "star_2011": "Nature 473, 353 (2011), arXiv:1103.3312v2, abstract"
+ },
+ "supernova": {
+  "count_that_saturates_bound_generous": 1.2584e+54,
+  "count_where_cutoff_equals_T": 1.65619e+41,
+  "emissivity_at_that_count_generous_erg_g_s": 1316110.0,
+  "femto_emissivity_generous_erg_g_s": 29432.9,
+  "femto_emissivity_over_bound": 2.94329e-15,
+  "femto_species_count": 3.70384e+39,
+  "inputs": {
+   "K": 10.0,
+   "T_GeV": 0.03,
+   "bound_erg_g_s": 1e+19,
+   "rho_g_cm3": 300000000000000.0
+  },
+  "per_species_generous_erg_g_s": 7.94659e-36,
+  "per_species_thermal_erg_g_s": 9.35511e-43
+ }
+}
