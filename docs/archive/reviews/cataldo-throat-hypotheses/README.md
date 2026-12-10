@@ -71,3 +71,12 @@ The Advisor read the reconciliation last and found four blocking items, each res
 It also asked that the intercept agreement of finding 12 be labeled a re-analysis, that the gate timings come from a
 measurement (6 s of wall time and 42 s of CPU time on a laptop-class workstation; the gates carry 12 s for a
 four-core runner), and that run chronology move from the note to the evidence README. Each is applied.
+
+## Hosted round
+
+Codex reviewed head 867a60231 and raised two findings, both fixed:
+
+1. The J(omega) quadratures ran in a serial loop over independent items, where the repository guide requires
+   `parallel.py`. **Fixed**: `j_item` maps through `ordered_map`; the record replays byte for byte.
+2. The new contracts ran only in the on-demand self-test. **Fixed**: `tests/scripts/test_cataldo_throat_hypotheses.py`
+   holds six fast tests; the Standard-Model test fails with the conventional coupling restored (measured).

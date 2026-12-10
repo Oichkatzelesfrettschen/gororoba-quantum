@@ -200,6 +200,10 @@ def j_closed(omega: float) -> float:
     return 4.0 * float(special.hyp2f1(1.0, 1.0 - omega / 2.0, 1.5, -1.0 / omega))
 
 
+def j_item(omega: float) -> tuple[float, float]:
+    return j_quadrature(omega), j_closed(omega)
+
+
 def transmissions() -> dict[str, Any]:
     items: list[tuple[Any, ...]] = [("omega3", s_, 1.0e3 / s_, 1.0) for s_ in S_OMEGA3]
     items += [("ellis", 1.0e-3, 1.0e3 / 1.0e-3, 1.0), ("free", 0.3, 1.0e3, 1.0)]
@@ -251,8 +255,7 @@ def transmissions() -> dict[str, Any]:
     }
 
     corrections: dict[str, Any] = {"J_by_omega": {}, "slopes": {}}
-    for w in OMEGAS_J:
-        jq, jc = j_quadrature(w), j_closed(w)
+    for w, (jq, jc) in zip(OMEGAS_J, ordered_map(j_item, list(OMEGAS_J), min_items=2), strict=True):
         corrections["J_by_omega"][f"{w:g}"] = {
             "quadrature": sig(jq, 10),
             "closed_form": sig(jc, 10),

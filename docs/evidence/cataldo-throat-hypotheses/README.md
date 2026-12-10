@@ -42,7 +42,9 @@ C_2 and C_3 in exact fractions, J(1) and J(2), the potential against the metric 
 incident wave from a free wave, a redshift-free omega = 3 metric whose J must differ, the outcome windows of the
 general-l law, the logarithmic increments and the supernova margin, and a regression check on the Standard-Model
 window of the production record, which fails with the conventional coupling in place of g'/6 (measured) and passes
-with it.
+with it. `tests/scripts/test_cataldo_throat_hypotheses.py` runs the fast contracts (closed forms, potential, J(omega),
+the flipped decomposition, the Standard-Model window and the supernova margin) in the pull-request suite in under a
+second.
 
 ## Evidence class
 
