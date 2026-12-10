@@ -58,3 +58,45 @@ def test_supernova_emission_stays_below_the_bound() -> None:
     margin = cth.supernova()["femto_emissivity_over_bound"]
     if not 0.0 < margin < 1e-10:
         raise AssertionError(f"femtometer emissivity over the SN 1987A bound: {margin}")
+
+
+def test_arbitrary_precision_solver_passes_a_free_wave_and_matches_the_integrator() -> None:
+    # With no potential the 60-digit Taylor and Jost route transmits everything; at s = 0.1 it agrees with the
+    # double-precision two-sided integration, so a wrong recurrence, step or Wronskian split shows here.
+    free = cth.arb_transmission(("0.3", "free"))
+    if abs(free["transmission_minus_1"]) > 1e-40:
+        raise AssertionError(f"free wave {free}")
+    arb = cth.arb_transmission(("0.1", "ellis"))["transmission"]
+    dop = cth.two_sided_item(("ellis", 0.1, 1.0e3, 1.0))["transmission"]
+    if abs(arb / dop - 1.0) > 1e-8:
+        raise AssertionError(f"60-digit {arb} against DOP853 {dop}")
+
+
+def test_neff_weights_reproduce_planck_eq_65() -> None:
+    # 4/7 per bosonic and 1/2 per fermionic degree of freedom: a dark photon alone gives 8/7 x^4, one boson decoupled
+    # above top freeze-out gives the paper's 0.027, and two thermal dark Dirac flavors fit under 0.284, three do not.
+    if abs(cth.delta_neff(0.0, 1.0) - 8.0 / 7.0) > 1e-15 or abs(cth.delta_neff(1.0, 1.0) - 22.0 / 7.0) > 1e-15:
+        raise AssertionError("Delta N_eff weights")
+    cosmo = cth.cosmology()
+    if abs(cosmo["one_boson_check_against_0.027"] - 0.027) > 5e-4 or cosmo["max_N_D_decoupled_above_top"] != 2:
+        raise AssertionError(f"cosmology {cosmo}")
+
+
+def test_catalog_scales() -> None:
+    # Plates matching the need sit at the geometric mean of the Garattini radius and r0, so at r0 = r_G they coincide;
+    # the Landau velocity lies below Delta/(hbar k_R); a squeezed mode stays above -1/2 quantum.
+    cat = cth.catalog()
+    r_g = cat["garattini_radius_m"]
+    at_rg = cat["casimir_plate_spacing_matching_need"][f"{r_g:.4e}"]["spacing_m"]
+    if abs(at_rg / r_g - 1.0) > 1e-5:
+        raise AssertionError(f"spacing at the Garattini radius {at_rg}")
+    if not cat["he4_roton_landau_velocity_m_s"] < cat["he4_roton_gap_over_hbar_kR_m_s"]:
+        raise AssertionError("Landau velocity")
+    if not -0.5 < cat["squeezed_15dB"]["min_normal_ordered_energy_quanta_per_mode"] < -0.48:
+        raise AssertionError("squeezed minimum")
+
+
+def test_electron_is_far_above_the_femtometer_mass_ceiling() -> None:
+    ordinary = cth.mmp_dark()["ordinary_charges_at_femtometer"]
+    if min(row["electron_over_ceiling"] for row in ordinary.values()) < 1e11:
+        raise AssertionError(f"ordinary charges {ordinary}")

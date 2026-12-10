@@ -11,6 +11,49 @@
   "star_antihelium4_counts": 18,
   "star_recorded_collisions": 1000000000.0
  },
+ "catalog": {
+  "casimir_plate_spacing_matching_need": {
+   "1.0000e+00": {
+    "spacing_m": 4.05356e-18,
+    "spacing_over_bohr_radius": 7.66e-08
+   },
+   "1.0000e+08": {
+    "spacing_m": 4.05356e-14,
+    "spacing_over_bohr_radius": 0.000766
+   },
+   "1.0000e-15": {
+    "spacing_m": 1.28185e-25,
+    "spacing_over_bohr_radius": 2.422e-15
+   },
+   "1.6431e-35": {
+    "spacing_m": 1.64314e-35,
+    "spacing_over_bohr_radius": 3.105e-25
+   }
+  },
+  "flat_ford_roman_length": {
+   "1.0000e+00": {
+    "c_tau_max_m": 3.69839e-18,
+    "over_sqrt_lp_r0": 0.919937
+   },
+   "1.0000e+08": {
+    "c_tau_max_m": 3.69839e-14,
+    "over_sqrt_lp_r0": 0.919937
+   },
+   "1.0000e-15": {
+    "c_tau_max_m": 1.16953e-25,
+    "over_sqrt_lp_r0": 0.919937
+   }
+  },
+  "garattini_radius_m": 1.64314e-35,
+  "he4_roton_gap_over_hbar_kR_m_s": 58.759,
+  "he4_roton_landau_velocity_m_s": 57.98,
+  "squeezed_15dB": {
+   "limit_as_r_grows": -0.5,
+   "mean_quanta_per_mode": 7.4136,
+   "min_normal_ordered_energy_quanta_per_mode": -0.484189,
+   "squeeze_parameter_r": 1.72694
+  }
+ },
  "corrections": {
   "J_by_omega": {
    "1": {
@@ -54,6 +97,38 @@
     0.0024,
     0.0048
    ]
+  },
+  "omega1_intercept_independent": {
+   "R_by_s": {
+    "1.6e-05": 0.319571599,
+    "1e-06": 0.319531487,
+    "2e-06": 0.319534155,
+    "3.2e-05": 0.319614548,
+    "4e-06": 0.319539495,
+    "8e-06": 0.319550185
+   },
+   "R_definition": "D - (8/3) ln(1/s)",
+   "cross_check_relative_gap_to_dop853": {
+    "0.0001": 6.5e-13,
+    "0.001": 4.9e-13
+   },
+   "d": 0.319528842,
+   "d_closed": 0.319528819,
+   "d_minus_d_closed": 2.23e-08,
+   "e": 2.76,
+   "f": -0.0079016,
+   "fit_model": "R = d + e s + f s ln(1/s)",
+   "free_wave_transmission_minus_1": 1.5e-58,
+   "max_fit_residual": 7.6e-09,
+   "method": "60-digit Taylor series with steps inside half the distance to x = +-i, Jost series at |x| = 100/s",
+   "taylor_steps_by_s": {
+    "1.6e-05": 78,
+    "1e-06": 89,
+    "2e-06": 86,
+    "3.2e-05": 76,
+    "4e-06": 84,
+    "8e-06": 81
+   }
   },
   "omega1_log_fit": {
    "c": 2.666971,
@@ -160,6 +235,26 @@
   ]
  },
  "mmp_dark": {
+  "cosmology": {
+   "cmb_temperature_today_eV": 0.0002349,
+   "delta_neff_decoupled_above_top_by_N_D": {
+    "1": 0.1472,
+    "2": 0.2409,
+    "3": 0.3347,
+    "4": 0.4284
+   },
+   "delta_neff_max_95": 0.284,
+   "femto_mass_ceiling_over_cmb_temperature_at_gD_ND_1": 0.00364,
+   "max_N_D_decoupled_above_top": 2,
+   "one_boson_check_against_0.027": 0.02677,
+   "x_decoupled_above_top": 0.46524,
+   "x_max_by_N_D": {
+    "1": 0.5483,
+    "10": 0.3404,
+    "2": 0.4848,
+    "3": 0.4465
+   }
+  },
   "d_min_definition": "(4 r_e l^2)^(1/3), where Omega l = 1; MMP require Omega l << 1, so d >> d_min",
   "electroweak_length_m": 1.97327e-19,
   "femto_at_gD_ND_1": {
@@ -175,6 +270,16 @@
    "q": 3.49072e+19
   },
   "femto_binding_over_mouth_rest_energy": 1.62405e-43,
+  "ordinary_charges_at_femtometer": {
+   "g_prime_0.36": {
+    "electron_over_ceiling": 273000000000.0,
+    "fermion_mass_ceiling_eV": 1.871e-06
+   },
+   "g_prime_0.5": {
+    "electron_over_ceiling": 219000000000.0,
+    "fermion_mass_ceiling_eV": 2.32908e-06
+   }
+  },
   "scaling_in_gD_ND": {
    "binding_energy_GeV": "(g_D N_D)^2",
    "d_min_m": "(g_D N_D)^(-2/3)",
@@ -231,14 +336,21 @@
  },
  "sources": {
   "alpha_g_2023": "Nature 621, 716 (2023), doi:10.1038/s41586-023-06527-1, abstract and PDF p. 6",
+  "barcelo_visser_1999": "Phys. Lett. B 466, 127 (1999), arXiv:gr-qc/9908029v1, abstract",
   "base_2022": "Nature 601, 53 (2022), arXiv:2311.16006, abstract",
   "cataldo_2026": "arXiv:2611.20168v1, eqs. 40 and 41, checked through cataldo_wormhole_bounds.shape_b and exp_2phi",
   "cline_jeon_moore_2004": "Phys. Rev. D 70, 043543, arXiv:hep-ph/0311312v4, abstract",
+  "godfrin_2021": "Phys. Rev. B 103, 104516 (2021), arXiv:2012.09067v1, Table IV and the roton fit around Eq. 18",
   "graham_olum_2007": "Phys. Rev. D 76, 064001, arXiv:0705.3193v2, Condition 1, preprint p. 2",
   "khamehchi_2017": "Phys. Rev. Lett. 118, 155301, arXiv:1612.04055, abstract and introduction",
   "mmp_2018": "arXiv:1807.04726v3, Eqs. 2.3, 5.20, 5.31, 5.49, 6.50-6.54, 7.58; Secs. 6.1, 8 and 9.1, pp. 21-28",
+  "planck_2018_vi": "arXiv:1807.06209v4, A&A 641, A6, abstract, Eqs. 65 and 67b, Sec. 7.5.2, T0 = 2.7255 K",
+  "popov_sushkov_2001": "Phys. Rev. D 63, 044017 (2001), arXiv:gr-qc/0009028v1, abstract",
   "raffelt_2006": "arXiv:hep-ph/0611350v1, eq. 21, preprint p. 11",
-  "star_2011": "Nature 473, 353 (2011), arXiv:1103.3312v2, abstract"
+  "riek_2017": "Nature 541, 376 (2017), arXiv:1611.06773v1, abstract",
+  "star_2011": "Nature 473, 353 (2011), arXiv:1103.3312v2, abstract",
+  "vahlbruch_2016": "Phys. Rev. Lett. 117, 110801 (2016), arXiv:2411.07379v2, abstract",
+  "wilson_2011": "Nature 479, 376 (2011), arXiv:1105.4714v1, abstract"
  },
  "supernova": {
   "count_that_saturates_bound_generous": 1.2584e+54,

@@ -18,7 +18,13 @@ docs/evidence/cataldo-throat-hypotheses/prediction.md, committed before this scr
   coupling g_D and N_D charged flavors at a femtometer throat, and the Standard-Model window. MMP normalize the
   hypercharge so the lowest charge is one, which gives N_f = 54 and a coupling g = g'/6 for the conventional g'
   (footnote 12: g' with N_f = 9 and q a multiple of six is equivalent);
-- antimatter: the measured inputs that fix the sign of antimatter's energy and weight.
+- antimatter: the measured inputs that fix the sign of antimatter's energy and weight;
+- intercept_independent (in corrections): the omega = 1 scalar transmission in 60-digit arithmetic, by Taylor series
+  of (1 + x^2)^2 u'' = (1 - s^2 (1 + x^2)^2) u matched to the asymptotic Jost series of the exact tail;
+- cosmology (in mmp_dark): a massless dark photon and N_D light Dirac fermions against N_eff (Planck 2018 VI,
+  arXiv:1807.06209v4, Eqs. 65 and 67b), and the ordinary charged fermions against the femtometer mass ceiling;
+- catalog: scales of the quantum negative-energy effects against the throat's need (Casimir plates, the flat
+  Ford-Roman inequality, measured squeezing, the superfluid 4He Landau velocity).
 
 s = k r0 throughout. Deterministic: zero random draws, zero network calls.
 """
@@ -33,6 +39,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
+import mpmath
 import numpy as np
 from scipy import constants as sc
 from scipy import integrate, optimize, special
@@ -66,6 +73,22 @@ D_CLOSED: float = 50.0 / 9.0 - (8.0 / 3.0) * float(np.euler_gamma) - (16.0 / 3.0
 RTOL: float = 1.0e-12
 J_CLOSED: float = 2.0 + 4.0 * math.pi / (3.0 * math.sqrt(3.0))
 
+S_ARB_SMALL: tuple[str, ...] = tuple(f"{2**k}e-6" for k in range(6))
+S_ARB_CROSS: tuple[float, ...] = (1.0e-3, 1.0e-4)
+ARB_DIGITS: int = 60
+ARB_MATCH: float = 100.0  # matching at |x| = ARB_MATCH/s, where the Jost series terms fall below 1e-70
+ARB_OSC: float = 8.0  # step cap s |h|, so the Taylor terms grow by at most e^8 before they converge
+
+PLANCK_NEFF_95_UPPER: float = 2.99 + 0.34
+NEFF_SM: float = 3.046
+G_S_ABOVE_TOP: float = 106.75
+REF_RECOMB_T0_K: float = 2.7255
+SQUEEZE_DB: float = 15.0
+ROTON_GAP_MEV: float = 0.7418
+ROTON_K_PER_A: float = 1.918
+ROTON_MU_OVER_M4: float = 0.141
+M_HE4_U: float = 4.002602
+
 SN_T_GEV: float = 0.030
 SN_RHO_G_CM3: float = 3.0e14
 SN_BOUND_ERG_G_S: float = 1.0e19
@@ -80,6 +103,13 @@ SOURCES: dict[str, str] = {
     "cataldo_2026": "arXiv:2611.20168v1, eqs. 40 and 41, checked through cataldo_wormhole_bounds.shape_b and exp_2phi",
     "mmp_2018": "arXiv:1807.04726v3, Eqs. 2.3, 5.20, 5.31, 5.49, 6.50-6.54, 7.58; Secs. 6.1, 8 and 9.1, pp. 21-28",
     "raffelt_2006": "arXiv:hep-ph/0611350v1, eq. 21, preprint p. 11",
+    "planck_2018_vi": "arXiv:1807.06209v4, A&A 641, A6, abstract, Eqs. 65 and 67b, Sec. 7.5.2, T0 = 2.7255 K",
+    "vahlbruch_2016": "Phys. Rev. Lett. 117, 110801 (2016), arXiv:2411.07379v2, abstract",
+    "riek_2017": "Nature 541, 376 (2017), arXiv:1611.06773v1, abstract",
+    "wilson_2011": "Nature 479, 376 (2011), arXiv:1105.4714v1, abstract",
+    "godfrin_2021": "Phys. Rev. B 103, 104516 (2021), arXiv:2012.09067v1, Table IV and the roton fit around Eq. 18",
+    "barcelo_visser_1999": "Phys. Lett. B 466, 127 (1999), arXiv:gr-qc/9908029v1, abstract",
+    "popov_sushkov_2001": "Phys. Rev. D 63, 044017 (2001), arXiv:gr-qc/0009028v1, abstract",
     "alpha_g_2023": "Nature 621, 716 (2023), doi:10.1038/s41586-023-06527-1, abstract and PDF p. 6",
     "base_2022": "Nature 601, 53 (2022), arXiv:2311.16006, abstract",
     "star_2011": "Nature 473, 353 (2011), arXiv:1103.3312v2, abstract",
@@ -204,6 +234,113 @@ def j_item(omega: float) -> tuple[float, float]:
     return j_quadrature(omega), j_closed(omega)
 
 
+def _jost_right(s_: Any, x: Any, kind: str) -> tuple[Any, Any]:
+    """e^(isx) w(x) and its derivative, w = sum c_n x^-n, for V = (1 + x^2)^-2 = sum_j (-1)^j (j + 1) x^(-4-2j).
+
+    Substituting f = e^(isx) w into f'' + (s^2 - V) f = 0 gives w'' + 2is w' - V w = 0, so
+    c_m = [m (m - 1) c_(m-1) - sum_p v_p c_(m+1-p)] / (2is m) with c_0 = 1. The series is asymptotic; at
+    |x| s = ARB_MATCH its terms fall below the working precision long before they turn upward.
+    """
+    eps = mpmath.mpf(10) ** (-(mpmath.mp.dps + 5))
+    coef = [mpmath.mpc(1)]
+    w, dw = mpmath.mpc(1), mpmath.mpc(0)
+    xinv = 1 / x
+    small, m, last = 0, 0, mpmath.inf
+    while small < 4:
+        m += 1
+        acc = m * (m - 1) * coef[m - 1]
+        if kind == "ellis":
+            for p in range(4, m + 2, 2):
+                j = (p - 4) // 2
+                acc -= (-1) ** j * (j + 1) * coef[m + 1 - p]
+        cm = acc / (2j * s_ * m)
+        coef.append(cm)
+        term = cm * xinv**m
+        w += term
+        dw -= m * cm * xinv ** (m + 1)
+        size = abs(term)
+        require(m < 4 * ARB_MATCH and not (m > 10 and size > last and size > eps), f"Jost series diverges at m = {m}")
+        last = size if size > 0 else last
+        small = small + 1 if size < eps and m > 4 else 0
+    phase = mpmath.exp(1j * s_ * x)
+    return phase * w, phase * (1j * s_ * w + dw)
+
+
+def _taylor_step(x0: Any, h: Any, u: Any, du: Any, s2: Any, kind: str) -> tuple[Any, Any]:
+    """Advance P u'' = Q u by h from x0 with the Taylor series of u, P = (1 + x^2)^2 and Q = 1 - s^2 P (ellis) or
+    P = 1 and Q = -s^2 (free). With t = x - x0 the coefficients obey
+    sum_k P_k (N - k + 2)(N - k + 1) a_(N-k+2) = sum_k Q_k a_(N-k)."""
+    if kind == "ellis":
+        a, b = 1 + x0 * x0, 2 * x0
+        p = [a * a, 2 * a * b, b * b + 2 * a, 2 * b, mpmath.mpf(1)]
+        q = [-s2 * pk for pk in p]
+        q[0] += 1
+    else:
+        p = [mpmath.mpf(1), 0, 0, 0, 0]
+        q = [-s2, 0, 0, 0, 0]
+    eps = mpmath.mpf(10) ** (-(mpmath.mp.dps + 3))
+    scale = abs(u) + abs(du) + 1
+    coef = [u, du]
+    val, der = u + du * h, du
+    hpow = h  # h^(n-1) for the term a_n
+    small, n = 0, 1
+    while small < 4:
+        big_n = n - 1
+        acc = sum(q[k] * coef[big_n - k] for k in range(5) if big_n - k >= 0)
+        acc -= sum(
+            p[k] * (big_n - k + 2) * (big_n - k + 1) * coef[big_n - k + 2] for k in range(1, 5) if big_n - k + 2 >= 0
+        )
+        n += 1
+        a_n = acc / (p[0] * n * (n - 1))
+        coef.append(a_n)
+        der += n * a_n * hpow
+        hpow *= h
+        term = a_n * hpow
+        val += term
+        small = small + 1 if abs(term) < eps * scale and abs(n * a_n * hpow / h) < eps * scale else 0
+        require(n < 4000, f"Taylor series does not converge at x0 = {x0}")
+    return val, der
+
+
+def arb_transmission(item: tuple[str, str]) -> dict[str, Any]:
+    """T at s for kind ellis (V = (1 + x^2)^-2) or free, integrated from x = +X to -X with X = ARB_MATCH/s.
+
+    The right boundary is the outgoing Jost solution; on the left the solution is split into
+    inc(x) = conj(f(-x)) ~ e^(isx) and ref(x) = f(-x) ~ e^(-isx) by Wronskians, and T = 1/|A_inc|^2.
+    Each step stays within half the distance to the singular points x = +-i and within s |h| <= ARB_OSC.
+    """
+    s_text, kind = item
+    with mpmath.workdps(ARB_DIGITS):
+        s_ = mpmath.mpf(s_text)
+        s2 = s_ * s_
+        big = ARB_MATCH / s_
+        u, du = _jost_right(s_, big, kind)
+        x, steps = big, 0
+        while x > -big:
+            radius = mpmath.sqrt(1 + x * x) / 2 if kind == "ellis" else mpmath.inf
+            h = -min(radius, ARB_OSC / s_, x + big)
+            u, du = _taylor_step(x, h, u, du, s2, kind)
+            x += h
+            steps += 1
+        f, df = _jost_right(s_, -x, kind)
+        inc, dinc = mpmath.conj(f), -mpmath.conj(df)
+        ref, dref = f, -df
+        amp = (u * dref - du * ref) / (inc * dref - dinc * ref)
+        trans = 1 / abs(amp) ** 2
+        law = 4 * s2 / (4 * s2 + mpmath.pi**2)
+        d_val = (trans / law - 1) / s2
+        r_val = d_val - mpmath.mpf(8) / 3 * mpmath.log(1 / s_)
+        return {
+            "s": float(s_),
+            "kind": kind,
+            "transmission": float(trans),
+            "transmission_minus_1": float(trans - 1),
+            "D": float(d_val),
+            "R": float(r_val),
+            "steps": steps,
+        }
+
+
 def transmissions() -> dict[str, Any]:
     items: list[tuple[Any, ...]] = [("omega3", s_, 1.0e3 / s_, 1.0) for s_ in S_OMEGA3]
     items += [("ellis", 1.0e-3, 1.0e3 / 1.0e-3, 1.0), ("free", 0.3, 1.0e3, 1.0)]
@@ -212,6 +349,7 @@ def transmissions() -> dict[str, Any]:
     items += [("ellis", s_, FIT_MATCH_RADIUS, 1.0) for s_ in S_LOG]
     items += [("ellis", s_, FIT_MATCH_RADIUS, 1.0) for s_ in S_FIT_FRESH]
     items += [("omega3", s_, 0.5e3 / s_, 1.0) for s_ in (1.0e-3, 1.0e-6)]
+    items += [("ellis", 1.0e-3, LOG_MATCH_RADIUS, 1.0)]
     two = ordered_map(two_sided_item, items, min_items=4)
     general = ordered_map(
         ceb.transmission_item,
@@ -224,8 +362,9 @@ def transmissions() -> dict[str, Any]:
     log_rows = two[n3 + 2 : n3 + 2 + nl]
     slope_rows = two[n3 + 2 + nl : n3 + 2 + nl + len(OMEGAS_SLOPE) * n3]
     fit_rows = two[n3 + 2 + nl + len(OMEGAS_SLOPE) * n3 : n3 + 2 + 2 * nl + len(OMEGAS_SLOPE) * n3]
-    fresh_rows = two[n3 + 2 + 2 * nl + len(OMEGAS_SLOPE) * n3 : -2]
-    half_rows = two[-2:]
+    fresh_rows = two[n3 + 2 + 2 * nl + len(OMEGAS_SLOPE) * n3 : -3]
+    half_rows = two[-3:-1]
+    cross_dop_1e3 = two[-1]
     require(len(fresh_rows) == len(S_FIT_FRESH), "fresh-grid bookkeeping")
     half_change = max(
         abs(half_rows[0]["transmission"] / omega3_rows[0]["transmission"] - 1.0),
@@ -301,6 +440,35 @@ def transmissions() -> dict[str, Any]:
         "f": sig(float(coef2[2]), 5),
         "d_closed": sig(D_CLOSED, 7),
         "max_fit_residual": sig(float(np.max(np.abs(design2 @ coef2 - fresh_r))), 2),
+    }
+    arb_items = [(t, "ellis") for t in S_ARB_SMALL] + [(f"{v:g}", "ellis") for v in S_ARB_CROSS] + [("0.3", "free")]
+    arb = ordered_map(arb_transmission, arb_items, min_items=2)
+    small_rows = arb[: len(S_ARB_SMALL)]
+    cross_rows = {f"{row['s']:g}": row for row in arb[len(S_ARB_SMALL) : -1]}
+    free_row = arb[-1]
+    require(abs(free_row["transmission_minus_1"]) < 1e-40, f"free wave in 60 digits: {free_row}")
+    dop = {"0.001": cross_dop_1e3["transmission"], "0.0001": log_rows[0]["transmission"]}
+    require(abs(log_rows[0]["s"] - 1.0e-4) < 1e-18, "log grid starts at 1e-4")
+    arb_s = np.array([row["s"] for row in small_rows])
+    arb_r = np.array([row["R"] for row in small_rows])
+    design3 = np.column_stack([np.ones_like(arb_s), arb_s, arb_s * np.log(1.0 / arb_s)])
+    coef3, *_ = np.linalg.lstsq(design3, arb_r, rcond=None)
+    corrections["omega1_intercept_independent"] = {
+        "method": "60-digit Taylor series with steps inside half the distance to x = +-i, Jost series at |x| = 100/s",
+        "R_definition": "D - (8/3) ln(1/s)",
+        "R_by_s": {f"{row['s']:g}": sig(row["R"], 9) for row in small_rows},
+        "taylor_steps_by_s": {f"{row['s']:g}": row["steps"] for row in small_rows},
+        "fit_model": "R = d + e s + f s ln(1/s)",
+        "d": sig(float(coef3[0]), 9),
+        "e": sig(float(coef3[1]), 5),
+        "f": sig(float(coef3[2]), 5),
+        "d_closed": sig(D_CLOSED, 9),
+        "d_minus_d_closed": sig(float(coef3[0]) - D_CLOSED, 3),
+        "max_fit_residual": sig(float(np.max(np.abs(design3 @ coef3 - arb_r))), 2),
+        "cross_check_relative_gap_to_dop853": {
+            k: sig(abs(cross_rows[k]["transmission"] / dop[k] - 1.0), 2) for k in ("0.001", "0.0001")
+        },
+        "free_wave_transmission_minus_1": sig(free_row["transmission_minus_1"], 2),
     }
 
     general_rows: dict[str, Any] = {}
@@ -404,8 +572,18 @@ def mmp_dark() -> dict[str, Any]:
             "femtometer_over_r_e": sig(ceb.R0_FEMTO / r_e, 3),
             "d_min_over_pi_ell": sig(row["d_min_over_pi_ell"]),
         }
+    ordinary = {}
+    m_e_ev = float(sc.physical_constants["electron mass energy equivalent in MeV"][0]) * 1.0e6
+    for g_conventional in HYPERCHARGE_G_CONVENTIONAL:
+        row = _mmp(ceb.R0_FEMTO, g_conventional / MMP_CHARGE_UNIT, SM_FLAVORS)
+        ordinary[f"g_prime_{g_conventional:g}"] = {
+            "fermion_mass_ceiling_eV": sig(row["fermion_mass_ceiling_eV"]),
+            "electron_over_ceiling": sig(m_e_ev / row["fermion_mass_ceiling_eV"], 3),
+        }
     return {
         "electroweak_length_m": sig(EW_LENGTH_M),
+        "ordinary_charges_at_femtometer": ordinary,
+        "cosmology": cosmology(),
         "d_min_definition": "(4 r_e l^2)^(1/3), where Omega l = 1; MMP require Omega l << 1, so d >> d_min",
         "femto_at_gD_ND_1": {k: sig(v) for k, v in base.items()},
         "femto_binding_over_mouth_rest_energy": sig(-base["binding_energy_GeV"] / rest_gev),
@@ -417,6 +595,72 @@ def mmp_dark() -> dict[str, Any]:
             "binding_energy_GeV": "(g_D N_D)^2",
         },
         "standard_model_window": sm,
+    }
+
+
+def delta_neff(n_dirac: float, ratio: float) -> float:
+    """Planck Eq. 65 weights, 4/7 per bosonic and 1/2 per fermionic degree of freedom, at T_D/T_nu = ratio:
+    a massless dark photon (2) and n_dirac Dirac fermions (4 each)."""
+    return (4.0 / 7.0 * 2.0 + 0.5 * 4.0 * n_dirac) * ratio**4
+
+
+def cosmology() -> dict[str, Any]:
+    dn_max = PLANCK_NEFF_95_UPPER - NEFF_SM
+    x_dec = (43.0 / (4.0 * G_S_ABOVE_TOP)) ** (1.0 / 3.0)
+    one_boson = 4.0 / 7.0 * x_dec**4
+    require(abs(one_boson - 0.027) < 5e-4, f"Eq. 65 example: one boson gives {one_boson}, the paper 0.027")
+    at_dec = {n: delta_neff(n, x_dec) for n in (1, 2, 3, 4)}
+    t0_ev = float(sc.k) * REF_RECOMB_T0_K / EV_J
+    return {
+        "delta_neff_max_95": sig(dn_max, 4),
+        "x_max_by_N_D": {str(n): sig((dn_max / delta_neff(n, 1.0)) ** 0.25, 4) for n in (1, 2, 3, 10)},
+        "x_decoupled_above_top": sig(x_dec, 5),
+        "one_boson_check_against_0.027": sig(one_boson, 4),
+        "delta_neff_decoupled_above_top_by_N_D": {str(n): sig(v, 4) for n, v in at_dec.items()},
+        "max_N_D_decoupled_above_top": max(n for n, v in at_dec.items() if v < dn_max),
+        "cmb_temperature_today_eV": sig(t0_ev, 4),
+        "femto_mass_ceiling_over_cmb_temperature_at_gD_ND_1": sig(
+            _mmp(ceb.R0_FEMTO, 1.0, 1.0)["fermion_mass_ceiling_eV"] / t0_ev, 3
+        ),
+    }
+
+
+def catalog() -> dict[str, Any]:
+    """Scales of the quantum negative-energy effects against the omega = 3 throat need c^4/(24 pi G r0^2)."""
+    r_g = math.sqrt(math.pi**3 / 30.0) * L_P
+    bohr = float(sc.physical_constants["Bohr radius"][0])
+    plates = {}
+    for r0 in (r_g, ceb.R0_FEMTO, 1.0, 1.0e8):
+        spacing = math.sqrt(r_g * r0)
+        casimir = math.pi**2 * HBAR * C / (720.0 * spacing**4)
+        require(abs(casimir / ceb.required_abs_rho(r0) - 1.0) < 1e-9, f"plate density at r0 = {r0}")
+        plates[f"{r0:.4e}"] = {"spacing_m": sig(spacing), "spacing_over_bohr_radius": sig(spacing / bohr, 4)}
+    qi = {}
+    for r0 in (ceb.R0_FEMTO, 1.0, 1.0e8):
+        tau = (3.0 * HBAR / (32.0 * math.pi**2 * C**3 * ceb.required_abs_rho(r0))) ** 0.25
+        qi[f"{r0:.4e}"] = {"c_tau_max_m": sig(C * tau), "over_sqrt_lp_r0": sig(C * tau / math.sqrt(L_P * r0), 6)}
+    var = 10.0 ** (-SQUEEZE_DB / 10.0)
+    r_sq = -0.5 * math.log(var)
+    minimum = math.sinh(r_sq) ** 2 - math.sinh(r_sq) * math.cosh(r_sq)
+    require(abs(minimum + (1.0 - var) / 2.0) < 1e-12, "squeezed minimum")
+    m4 = M_HE4_U * float(sc.atomic_mass)
+    gap = ROTON_GAP_MEV * 1.0e-3 * EV_J
+    k_r = ROTON_K_PER_A * 1.0e10
+    a_coef = HBAR**2 / (2.0 * ROTON_MU_OVER_M4 * m4)
+    k_star = math.sqrt(k_r**2 + gap / a_coef)
+    v_landau = (gap + a_coef * (k_star - k_r) ** 2) / (HBAR * k_star)
+    return {
+        "garattini_radius_m": sig(r_g),
+        "casimir_plate_spacing_matching_need": plates,
+        "flat_ford_roman_length": qi,
+        "squeezed_15dB": {
+            "squeeze_parameter_r": sig(r_sq, 6),
+            "min_normal_ordered_energy_quanta_per_mode": sig(minimum, 6),
+            "mean_quanta_per_mode": sig(math.sinh(r_sq) ** 2, 6),
+            "limit_as_r_grows": -0.5,
+        },
+        "he4_roton_landau_velocity_m_s": sig(v_landau, 5),
+        "he4_roton_gap_over_hbar_kR_m_s": sig(gap / (HBAR * k_r), 5),
     }
 
 
@@ -440,6 +684,7 @@ def build_result() -> dict[str, Any]:
     result["supernova"] = supernova()
     result["mmp_dark"] = mmp_dark()
     result["antimatter"] = antimatter()
+    result["catalog"] = catalog()
     return result
 
 
@@ -471,6 +716,11 @@ def run_self_test() -> None:
     sm = result["mmp_dark"]["standard_model_window"]["g_prime_0.36"]
     require(sm["g_mmp"] == 0.06 and abs(sm["r_e_max_m"] / 2.30804e-26 - 1.0) < 1e-5, f"Standard-Model window {sm}")
     require("femto_throat_1_MeV_leading_order" in result["general_l"], "femtometer multipole rows")
+    # Regression: the independent 60-digit intercept and its free-wave control.
+    ind = result["corrections"]["omega1_intercept_independent"]
+    require(abs(ind["d_minus_d_closed"]) < 1e-5, f"independent intercept {ind['d']}")
+    require(abs(ind["free_wave_transmission_minus_1"]) < 1e-40, "60-digit free wave")
+    require(result["mmp_dark"]["cosmology"]["max_N_D_decoupled_above_top"] == 2, "N_eff flavor count")
 
 
 def main() -> int:
