@@ -425,7 +425,8 @@ def recheck_certificates(record: dict[str, Any]) -> None:
         require((value > bound(dim)) == cert["above_bound"], f"certificate verdict at {dim}")
         best = float(bound(dim)) - row["best_gap"]
         require(abs(float(value) - best) <= 1e-6 * max(1.0, best), f"certificate far from the best end at {dim}")
-        point = np.array([float(Fraction(x, 1)) for x in numerators])
+        largest = max(abs(x) for x in numerators)
+        point = np.array([float(Fraction(x, largest)) for x in numerators])
         point /= np.linalg.norm(point)
         lm = left_matrix(table_for(dim).astype(np.float64), point)
         spectrum = np.linalg.eigvalsh(lm.T @ lm)
