@@ -196,25 +196,32 @@ V upper bounds by edge of the count rectangle, over every C in [16/5, 10]:
     is unchanged between runs 2 and 3. They comprise outward-rounded unions of the boxes, sums kept in balls, a
     relative margin on each upper endpoint, t_out rounded up, and box splitting by inflation source.
 
-### Corrections after review (run 4)
+### Corrections after review (runs 4 and 5)
 
-The local review of head fd370abea (record:
+Two local review rounds (record:
 [docs/archive/reviews/cataldo-outer-potential-exact/README.md](../../archive/reviews/cataldo-outer-potential-exact/README.md))
-found that the enclosed domain missed its exact endpoints by one rounding and that published upper bounds rounded down.
+found that the enclosed domain missed parts of its exact boundary and that published upper bounds rounded down.
 
-- **Domain endpoints (95d893644).** float(16/5) lies above 16/5 and 7e-4 below 7/10000, so the C boxes and the
-  left-edge s boxes omitted slivers of width about 1e-16 at C = 16/5 and Re s = 7/10000, and t = 1.0 / rho0 rounded
-  down at rho0 = 390. Every endpoint now comes from the nearest floats outward of the exact rational (`outward`,
-  `c_bounds`, `DELTA_LO` and `DELTA_HI`), t_hi is rounded up in ball arithmetic, and exp(V) - 1 is an Arb
-  exponential rounded up.
-- **Run 4.** Both scripts reran on the fixed domain in the order 2000, 10000, 400 (314 minutes of wall time). The
-  majorant record is byte-identical to run 3. The tail bounds move in the eleventh significant digit at most (left
-  edge: 0.61357913627 against 0.61357913626 at l_out = 2000; 10.4618248582 against 10.4618248583 at 400), and the
-  box counts, capped boxes and argmax windows are unchanged. The `timeout` wrapper of run 4 was paused with SIGSTOP
-  at 15599 s of its 16000 s limit and resumed after the Python process had written all three bounds, so its log
-  reads exit 124 from the pending alarm; the record holds every bound with `refinement_complete` true.
+- **Domain endpoints (95d893644, first round).** float(16/5) lies 1.8e-16 above 16/5 and float(7e-4) about 7e-21 below
+  7/10000, so the C boxes and the left-edge s boxes omitted slivers at C = 16/5 and Re s = 7/10000, and t = 1.0 / rho0
+  rounded down at rho0 = 390. Every endpoint now comes from the nearest floats outward of the exact rational
+  (`outward`, `c_bounds`, `DELTA_LO` and `DELTA_HI`), t_hi is rounded up in ball arithmetic, and exp(V) - 1 is an
+  Arb exponential rounded up. Run 4 used this domain.
+- **Split of the left-edge boxes (94dd36d01, second round).** The refinement split each s box at its complex midpoint,
+  which also halved the real bracket [DELTA_LO, DELTA_HI]; points of the exact edge, such as 7/10000 + 7.5e-6 i, fell
+  outside both halves, and every left-edge maximizer of run 4 had both real endpoints at DELTA_HI. `split_s` cuts the
+  longer side of a box and keeps the full interval of the other, and the self-test checks that points of the exact
+  edge stay inside a split box through three generations (the old split drops all four test points). Run 5 used it.
+- **Run 5** (2000, 10000, 400; 204 minutes of wall time, exit 0). The majorant record is byte-identical to runs 3 and 4.
+  The left-edge bounds rise by about 3e-11 relative to run 3 (0.6135791362551 to 0.6135791362849 at l_out = 2000,
+  0.0496052946152 to 0.0496052946279 at 10000, 10.4618248582652 to 10.4618248585296 at 400); the top and right edges,
+  the box counts, the capped boxes and the Im s and C windows of every maximizer are unchanged, and the left-edge
+  maximizer boxes now span [DELTA_LO, DELTA_HI]. Every bound has `refinement_complete` true.
+- **Run 4 disclosure.** Run 4's `timeout` wrapper was paused with SIGSTOP at 15599 s of its 16000 s limit and resumed
+  after the Python process had written all three bounds, so its log read exit 124 from the pending alarm. Run 5
+  superseded run 4's record.
 - **Rounding of published numbers.** Every upper bound in the tables and text above is the record's value rounded up
-  at the printed precision.
+  at the printed precision; the run 5 values leave every printed figure unchanged.
 
 ## Supersession of earlier statements
 
