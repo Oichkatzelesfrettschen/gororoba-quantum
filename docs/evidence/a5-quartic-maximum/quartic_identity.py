@@ -19,7 +19,7 @@ DIM = 32
 RING = flint.fmpz_mpoly_ctx.get(tuple(f"x{i}" for i in range(DIM)), "degrevlex")
 Poly = Any
 Vector = list[Poly]
-FORM = {
+FORM: dict[tuple[int, ...], int] = {
     (1, 2, 4, 7): 1,
     (1, 2, 5, 6): -1,
     (1, 3, 4, 6): -1,
