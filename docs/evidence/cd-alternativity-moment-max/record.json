@@ -150,6 +150,7 @@
    "hessian_bottom": -64.0,
    "hessian_null": 11,
    "hessian_top": 1.32242071e-07,
+   "hessian_top_nonnull": -32.0,
    "spectrum_distance": 1.77635684e-15,
    "starts": {
     "gaussian": {
@@ -259,6 +260,7 @@
    "hessian_bottom": -320.0,
    "hessian_null": 11,
    "hessian_top": 8.72867192e-08,
+   "hessian_top_nonnull": -128.0,
    "spectrum_distance": 2.66453526e-15,
    "starts": {
     "gaussian": {
@@ -432,6 +434,7 @@
    "hessian_bottom": -1344.0,
    "hessian_null": 11,
    "hessian_top": 1.90463608e-07,
+   "hessian_top_nonnull": -512.0,
    "spectrum_distance": 5.32907052e-15,
    "starts": {
     "gaussian": {

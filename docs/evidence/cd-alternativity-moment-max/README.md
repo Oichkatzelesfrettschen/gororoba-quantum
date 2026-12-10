@@ -79,7 +79,7 @@ tangent eigenvalues within 1e-6 times the bound. The certificate deficit is the 
 best point.
 
 **Second order.** The best point is a numerical local maximum at every d. Its tangent Hessian has 11 eigenvalues at
-zero, and all the others are at most -64 at d = 16, -320 at 32 and -1344 at 64.
+zero, and all the others are negative: they lie in [-64, -32] at d = 16, [-320, -128] at 32 and [-1344, -512] at 64.
 - Inference: the maximizers through the best point form an 11-dimensional family. The unit sedenion zero divisors
   (u, v), with u and v orthogonal imaginary octonions of equal norm, form a Stiefel manifold V_2(R^7) of dimension 11,
   and Theorem 8.2 lifts each of them upward.
@@ -99,8 +99,8 @@ the bound, so 88 is attained exactly.
 
 - **Survives.** The hypothesis survives a search in which every start, of every kind, ends at the bound at d = 16,
   32 and 64.
-- **Proved.** R <= d^2/8 - d + 8 (104 at d = 32), from the cited propositions. The maximum on A_5 lies in [88, 104].
-  The witnesses settle the lower end.
+- **Proved.** R <= d^2/8 - d + 8 (104 at d = 32), from the cited propositions (claim
+  `cd-alternativity-spectral-bound`). The maximum on A_5 lies in [88, 104]. The witnesses settle the lower end.
 - **Open.** The upper bound 88 at d = 32 and 344 at d = 64.
 
 ## Record history
