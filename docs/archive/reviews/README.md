@@ -7,6 +7,9 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [spinor-gram-public-bounds/record.md](spinor-gram-public-bounds/record.md) | codex gpt-6.2-sol medium and agy Neon medium, an agy Neon low confirmation, then the Advisor, on the public bounds of the spinor-moment and Gram-spectrum records (PR 1214) |
+| [spinor-moment/record.md](spinor-moment/record.md) | the standing pair, the Advisor and four hosted Codex rounds on the sharp spinor-moment inequality check of openai/math family 381 (PR 1209) |
+| [cd-left-gram/record.md](cd-left-gram/record.md) | the standing pair, the Advisor and three hosted Codex rounds on the Gram spectrum of Cayley-Dickson left multiplication (PR 1208) |
 | [review-checks-closure-bindings/reconciliation.md](review-checks-closure-bindings/reconciliation.md) | codex daybreak-blue-latest medium and agy Neon medium red team, then the Advisor, on the review_checks.py lint repair of the twist-form record (PR 1188, #1122): closure bindings, strict zips, rerun equal but for seconds |
 | [seed-scan-agents-rule/reconciliation.md](seed-scan-agents-rule/reconciliation.md) | codex daybreak-blue-latest medium and agy Neon medium red team, then the Advisor, on the ci/AGENTS.md seed-scan rule and fail-closed rebinding in every scope (PR 1183, #1115) |
 | [xdist-group-node-id/reconciliation.md](xdist-group-node-id/reconciliation.md) | codex daybreak-blue-latest medium and agy Neon medium red team, then the Advisor, on carrying xdist_group names into pytest 9.2 node IDs (PR 1184, #1011): the re-parse bracket boundary |

@@ -5807,7 +5807,7 @@
     },
     {
       "id": "spinor-moment-inequality-check",
-      "statement": "For r = 1 to 6, the homogeneous purity identity 4(t_01 + t_02 + t_03 + d_0) = 16 tr(rho_D^2) - 4|psi|^4 + 3 d_0 + d_1 + d_2 + d_3 (rho_D unnormalized), the step behind Theorem 3.1 of the openai/math family-381 manuscript on polynomial monopole degrees, holds at 32 seeded Gaussian-integer points of the real spinor space V_r in exact integer arithmetic and fails at 32 control points of the ambient complex space; least squares from 64 random starts reaches min |mu_r|^2 = (1/8) max(4/r - 1, 0) on the unit sphere of V_r and never goes below it; the manuscript's sharpness spinor attains that value at every rank; at r = 3 all 64 returned minimizers have reduced density I_6/6 on each doublet-times-D factor.",
+      "statement": "For r = 1 to 6, the homogeneous purity identity 4(t_01 + t_02 + t_03 + d_0) = 16 tr(rho_D^2) - 4|psi|^4 + 3 d_0 + d_1 + d_2 + d_3 (rho_D unnormalized), the step behind Theorem 3.1 of the openai/math family-381 manuscript on polynomial monopole degrees, holds at 32 seeded Gaussian-integer points of the real spinor space V_r in exact integer arithmetic and fails at 32 control points of the ambient complex space; least squares from 64 random starts ends within 1e-9 of min |mu_r|^2 = (1/8) max(4/r - 1, 0) on the unit sphere of V_r at every start, none more than 1e-9 below it; the manuscript's sharpness spinor attains that value at every rank; at r = 3 all 64 returned minimizers have reduced density within 1.7e-8 of I_6/6 in maximum absolute entry on each doublet-times-D factor.",
       "domain": "algebra",
       "evidence_class": "numerical or stochastic simulation",
       "status": "established",
@@ -5870,7 +5870,7 @@
     },
     {
       "id": "cd-left-gram-free-limit",
-      "statement": "With seed 34530, sampled spectra of L_a^T L_a for a uniform on the unit sphere of the Cayley-Dickson algebra of dimension d under cd_core.cd_sign give m_3 = 4.889 and m_4 = 13.80 +- 0.22 at d = 1024 and m_4 = 14.01 +- 0.29 and 14.28 +- 0.23 at d = 2048 and 4096 (Marchenko-Pastur: 5 and 14); the mean largest eigenvalue is 4.36, 4.46 and 4.85 at d = 1024, 2048 and 4096 (Marchenko-Pastur edge: 4), about 0.6% of the eigenvalues lie above 4, and the top eigenspace is exactly four-dimensional with a gap of 0.26 to 0.29 below it; the untwisted group-algebra control matches its exact chi-square moments at four standard errors and its law at Kolmogorov distance 0.002 at d = 1024.",
+      "statement": "With seed 34530, sampled spectra of L_a^T L_a for a uniform on the unit sphere of the Cayley-Dickson algebra of dimension d under cd_core.cd_sign give m_3 = 4.889 and m_4 = 13.80 +- 0.22 at d = 1024 and m_4 = 14.01 +- 0.29 and 14.28 +- 0.23 at d = 2048 and 4096 (Marchenko-Pastur: 5 and 14); the mean largest eigenvalue is 4.36, 4.46 and 4.85 at d = 1024, 2048 and 4096 (Marchenko-Pastur edge: 4), about 0.6% of the eigenvalues lie above 4, and at d = 2048 and 4096 the four largest eigenvalues have mean spread 3.0e-14 and 3.2e-14 over 16 and 8 draws (so at most 5e-13 in every draw, since the spread is nonnegative), with mean gaps of 0.26 and 0.29 below them; the untwisted group-algebra control matches its exact chi-square moments at four standard errors and its law at Kolmogorov distance 0.002 at d = 1024.",
       "domain": "algebra",
       "evidence_class": "numerical or stochastic simulation",
       "status": "established",

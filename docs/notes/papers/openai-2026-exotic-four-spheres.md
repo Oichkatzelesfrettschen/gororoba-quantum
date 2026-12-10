@@ -127,9 +127,12 @@ computation of the companion paper and the Khovanov skein-lasagna arguments.
   - Hypothesis: d/12 + 8/(3d) - 1 is the maximum of (1/d) tr M_a^2 - 1 on the unit sphere of A_n.
   - Cheapest test: maximize tr M_a^2 on the unit sphere of A_5 from random starts and from starts of maximal mixing.
     One value above 88 refutes the hypothesis.
-- [I] Hardware lead: the r = 4 equality case is a pure four-qubit code detecting single-qubit errors, preparable on
-  the gate-model devices the repository already uses. Its r = 3 analog has a three-dimensional real factor D, which
-  qubit hardware holds as a three-dimensional subspace of two qubits.
+- [I] Hardware lead: the r = 4 equality spinor (1/2) sum_a f_a (x) f_a (x) e_a pairs four orthonormal states of the
+  four-qubit code space (the common +1 eigenspace of sigma_1^(x4) and sigma_3^(x4), a code detecting single-qubit
+  errors) with four orthonormal vectors of the real factor D. It has Schmidt rank four across that split, so the
+  four-qubit register alone is maximally mixed on the code space, and a gate-model preparation holds D in two further
+  qubits. Its r = 3 analog has a three-dimensional real factor D, which qubit hardware holds as a three-dimensional
+  subspace of two qubits.
   No run is proposed.
 - [I] The `OAI/AlgebraicTopology` library (augmented singular homology, Euler characteristics of open covers, homotopy
   spheres) is a lead for a homology diagnostic of zero-divisor loci, subject to the toolchain port above.
