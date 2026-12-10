@@ -61,11 +61,12 @@ BMT_ALPHA_FLUID: float = 1.0e-12
 SOURCES: dict[str, str] = {
     "johnson_slab_via_elizalde": "arXiv:hep-th/0206114, eq. 38 (massless Dirac field in a slab bag, energy per area)",
     "saharian_compact": "arXiv:1107.2557, eq. 15 (f_nu = K_nu/x^nu) and eq. 52 (Minkowski VEV with a compact length L)",
-    "brito_cardoso_pani": "arXiv:1501.06570, eqs. 1.1 and 3.47 to 3.49 (superradiant condition, co-rotating energy, "
-    "second law)",
+    "brito_cardoso_pani": "arXiv:1501.06570, eqs. 1.1, 3.47 to 3.49 and 3.50 (superradiant condition, co-rotating "
+    "energy, second law, rest-frame damping)",
     "hochberg_popov_sushkov": "arXiv:gr-qc/9701064, eq. 8 (local throat quartic: 67 l_P at f(0) = f''(0) = 1, "
     "r''(0) = 0, xi = 1/6) and the integrated solution near 0.02 l_P (p. 7)",
-    "blinov_marques_tavares": "arXiv:2003.08387v2, eqs. 2.4, 2.5, 2.7 and 4.1, abstract",
+    "blinov_marques_tavares": "arXiv:2003.08387v2, eqs. 2.4 and 2.5 (stated for non-Abelian dark radiation), 2.7 and "
+    "4.1, abstract",
     "planck_2018_vi": "arXiv:1807.06209v4, Table 2 (H0, Omega_m) and z* of cataldo_throat_hypotheses",
 }
 
@@ -118,18 +119,22 @@ def _fd_density(r_point: float) -> Any:
         return mpmath.exp(-2 * p0) * (2 * d2 - d1**2) / (24 * mpmath.pi)
 
 
-def _tensor_checks(p: dict[str, Any], e2phi: Any) -> tuple[bool, bool]:
-    """The static density from the tensor, e^(-2 phi)(T_uu + 2 T_uv + T_vv) with T_vv = T_uu, and the trace
-    -4 e^(-2 phi) T_uv against the anomaly R/(24 pi), R = -2 e^(-2 phi) phi''. A flipped T_uv fails the trace."""
+def _tensor_checks(p: dict[str, Any], e2phi: Any, speed: Any, r: Any) -> tuple[bool, bool, bool]:
+    """The static density from the tensor, e^(-2 phi)(T_uu + 2 T_uv + T_vv) with T_vv = T_uu; the trace
+    -4 e^(-2 phi) T_uv against the anomaly R/(24 pi), R = -2 e^(-2 phi) phi''; and static conservation in conformal
+    gauge, (T_uu - T_uv)' + 2 phi' T_uv = 0 with ' = d/dr* = speed d/dr. A flipped T_uv fails the trace, and a T_uu
+    off by a term that vanishes at the throat fails conservation."""
     density = sp.simplify((2 * p["T_uu"] + 2 * p["T_uv"]) / e2phi - p["density"]) == 0
     trace = sp.simplify(-4 * p["T_uv"] / e2phi - (-2 * p["d2"] / e2phi) / (24 * sp.pi)) == 0
-    return density, trace
+    conserved = sp.simplify(speed * sp.diff(p["T_uu"] - p["T_uv"], r) + 2 * p["d1"] * p["T_uv"]) == 0
+    return density, trace, conserved
 
 
 def vacuum_2d() -> dict[str, Any]:
     r = sp.symbols("r", positive=True)
     throat = polyakov((3 * r / (3 * r + 1)) ** 2, sp.sqrt(3 * (r - 1) / (3 * r + 1)), r)
-    require(all(_tensor_checks(throat, (3 * r / (3 * r + 1)) ** 2)), "throat density or trace from the tensor")
+    throat_speed = sp.sqrt(3 * (r - 1) / (3 * r + 1))
+    require(all(_tensor_checks(throat, (3 * r / (3 * r + 1)) ** 2, throat_speed, r)), "throat tensor checks")
     e_throat = sp.simplify(sp.limit(throat["density"], r, 1, "+"))
     require(sp.simplify(e_throat - 1 / (72 * sp.pi)) == 0, f"throat density {e_throat}")
     k_val = sp.simplify(e_throat / (4 * sp.pi))
@@ -146,7 +151,7 @@ def vacuum_2d() -> dict[str, Any]:
         fd[f"{point:g}"] = {"density_exact": sig(float(exact), 9), "relative_gap": sig(float(rel), 2)}
     # Control: Schwarzschild, r_h = 1, kappa = 1/2.
     schw = polyakov(1 - 1 / r, 1 - 1 / r, r)
-    require(all(_tensor_checks(schw, 1 - 1 / r)), "Schwarzschild density or trace from the tensor")
+    require(all(_tensor_checks(schw, 1 - 1 / r, 1 - 1 / r, r)), "Schwarzschild tensor checks")
     kappa = sp.Rational(1, 2)
     t_uu_h = sp.limit(schw["T_uu"], r, 1, "+")
     require(sp.simplify(t_uu_h + kappa**2 / (48 * sp.pi)) == 0, f"Boulware T_uu(r_h) = {t_uu_h}")
@@ -212,6 +217,9 @@ def scale_rows() -> dict[str, Any]:
         require(_limit_holds(g1, g2), f"massless limit of eq. 52 at D = {d}: {g1}, {g2}")
     r_h = out["unruh_horizon_flux_s_wave"]["L_m"][f"{ceb.R0_FEMTO:.4e}"]
     out["periodic_ordinary_direction_scalar"]["stress_mixed_over_rho"] = [1, 1, 1, -3]
+    out["periodic_ordinary_direction_scalar"]["stress_convention"] = (
+        "mixed T^mu_nu/rho in signature (+,-,-,-), periodic direction last; p_i = -T^i_i, so p_perp = -rho, p_z = 3 rho"
+    )
     out["periodic_ordinary_direction_scalar"]["null_violation"] = (
         "along every null direction with a periodic component n_z: rho + sum p_i n_i^2 = 4 rho n_z^2"
     )
@@ -226,8 +234,9 @@ def scale_rows() -> dict[str, Any]:
         "a flux, not the density a static observer measures"
     )
     out["throat_own_vacuum_s_wave"]["density_over_need_times_r0_sq_over_lP_sq"] = sig(1.0 / (12.0 * math.pi), 6)
-    # Eq. 8 at f(0) = 1, r''(0) = 0 keeps -4 (f''/f)^2 r^4 + K^-2 r^2 = 0, so r0 = sqrt(1440 pi) l_P/f''(0) and the
-    # redshift curvature length sqrt(f/f'') equals (1440 pi)^(-1/4) sqrt(l_P r0) on that slice.
+    # In Planck units (l_P = 1, K^-2 = 5760 pi at xi = 1/6), eq. 8 at f(0) = 1, r''(0) = 0 keeps
+    # -4 (f''/f)^2 r^4 + K^-2 r^2 = 0, so r0 = sqrt(1440 pi)/f''(0), and the redshift curvature length sqrt(f/f'')
+    # equals (1440 pi)^(-1/4) sqrt(r0) on that slice.
     hps_root = math.sqrt(1440.0 * math.pi)
     require(abs(hps_root - HPS_THROAT_PLANCK) < 0.5, f"HPS root {hps_root}")
     out["hochberg_popov_sushkov"] = {
@@ -238,7 +247,9 @@ def scale_rows() -> dict[str, Any]:
     }
     out["superradiant_band"] = (
         "0 < omega < m Omega; the dissipative body's co-rotating energy change dE' = dE (1 - m Omega/omega) is "
-        "positive by the second law, so its inertial energy change dE is negative; no length scale"
+        "positive by the second law, so its inertial energy change dE is negative; in the body's rest frame the "
+        "wave's frequency omega - m Omega is negative and absorption turns into amplification (eq. 3.50); no length "
+        "scale"
     )
     return out
 
@@ -317,12 +328,17 @@ def run_self_test() -> None:
     for d in (3, 4):
         bad = [_massless_limit_gap(d, ml, zeta_arg=d) for ml in (5e-2, 5e-3)]
         require(not _limit_holds(*bad), f"zeta mutant at D = {d}: {bad}")
-    # Mutant: a flipped T_uv keeps the density formula but fails the trace anomaly on the throat.
+    # Mutants on the throat: a flipped T_uv fails every check; a T_uu shifted by phi' phi''/(48 pi), which vanishes at
+    # the throat, with the density rebuilt to match passes density and trace and fails conservation.
     e2 = (3 * r / (3 * r + 1)) ** 2
-    good = polyakov(e2, sp.sqrt(3 * (r - 1) / (3 * r + 1)), r)
+    speed = sp.sqrt(3 * (r - 1) / (3 * r + 1))
+    good = polyakov(e2, speed, r)
     flipped = dict(good, T_uv=-good["T_uv"])
-    require(_tensor_checks(good, e2) == (True, True), "throat tensor checks")
-    require(not all(_tensor_checks(flipped, e2)), "flipped T_uv passes")
+    shifted_uu = good["T_uu"] + good["d1"] * good["d2"] / (48 * sp.pi)
+    shifted = dict(good, T_uu=shifted_uu, density=(2 * shifted_uu + 2 * good["T_uv"]) / e2)
+    require(_tensor_checks(good, e2, speed, r) == (True, True, True), "throat tensor checks")
+    require(not any(_tensor_checks(flipped, e2, speed, r)), "a flipped T_uv passes a check")
+    require(_tensor_checks(shifted, e2, speed, r) == (True, True, False), "shifted T_uu mutant")
     result = build_result()
     validate(result)
 

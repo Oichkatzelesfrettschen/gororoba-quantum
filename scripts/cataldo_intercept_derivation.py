@@ -47,13 +47,17 @@ RELATION_RUNS: tuple[tuple[str, int, float], ...] = (
     (S_RELATION, 120, 300.0),
 )
 LINEAR_RUN: tuple[str, int, float] = (S_LINEAR, 80, 200.0)
-# Q = g L^2 + h L + k + O(s L^3) with L = ln(1/s); equal steps of 4 ln 10 make the second difference 2 g (4 ln 10)^2.
+# Q = g L^2 + h L + k + O(s L) with L = ln(1/s); equal steps of 4 ln 10 make the second difference 2 g (4 ln 10)^2.
+# g, h and k come from the three smallest s; the remainder of Q at s = 1e-10 measures the s^3 ln(1/s) term of D.
 LOG_SQUARED_S: tuple[str, ...] = ("1e-10", "1e-14", "1e-18", "1e-22")
 LOG_SQUARED_DIGITS: tuple[int, ...] = (120, 140)
 G_EXPECTED = sp.Rational(32, 9)
 PSLQ_DIGITS: int = 30
 PSLQ_MAXCOEFF: int = 10**4
 EXPECTED_RELATION: tuple[int, ...] = (9, -50, 24, 48, 0, 0, 0)
+# R - (8/3) s drops the e s term, so the search runs past the 30 digits R itself allows.
+LONG_PSLQ_DIGITS: int = 45
+EXPECTED_LONG_RELATION: tuple[int, ...] = (9, -50, 24, 48, 0, 0, 0, 0)
 EXPECTED_LINEAR: tuple[int, ...] = (3, -8, 0, 0, 0)
 
 
@@ -193,7 +197,8 @@ def symbolic_assembly(c8_override: Any = None) -> dict[str, Any]:
 
 
 def high_precision_r(item: tuple[str, int, float]) -> str:
-    """R = D - (8/3) ln(1/s) as a 50-digit string, from the Taylor-Jost solver at the given digits and radius."""
+    """R = D - (8/3) ln(1/s) as a string of up to 85 digits, from the Taylor-Jost solver at the given digits and
+    matching radius."""
     s_text, digits, match = item
     with mpmath.workdps(digits):
         s_ = mpmath.mpf(s_text)
@@ -213,7 +218,7 @@ def high_precision_r(item: tuple[str, int, float]) -> str:
         trans = 1 / abs(amp) ** 2
         law = 4 * s2 / (4 * s2 + mpmath.pi**2)
         r_val = (trans / law - 1) / s2 - mpmath.mpf(8) / 3 * mpmath.log(1 / s_)
-        return mpmath.nstr(r_val, 60)
+        return mpmath.nstr(r_val, min(85, digits - 5))
 
 
 def d_closed_mp() -> Any:
@@ -243,18 +248,42 @@ def linear_relation(value: Any) -> list[int] | None:
 
 
 def log_squared(r_texts: list[str]) -> dict[str, Any]:
-    """g, h and k of Q = g L^2 + h L + k from Q at four values of L = ln(1/s) in equal steps, and the third
-    difference, which a missing term would leave nonzero. Call at 60 digits or more."""
+    """g, h and k of Q = g L^2 + h L + k through the three smallest s (equal steps in L = ln(1/s)), the remainder of
+    Q at the largest s divided by s L (the s^3 ln(1/s) coefficient of D), and the third difference of all four.
+    Call at 60 digits or more."""
     s_vals = [mpmath.mpf(t) for t in LOG_SQUARED_S]
     pairs = zip(r_texts, s_vals, strict=True)
     q = [(mpmath.mpf(r) - d_closed_mp() - mpmath.mpf(8) / 3 * s) / (s * s) for r, s in pairs]
     big_l = [mpmath.log(1 / s) for s in s_vals]
-    step = big_l[1] - big_l[0]
-    second = q[2] - 2 * q[1] + q[0]
-    g = second / (2 * step * step)
-    h = (q[1] - q[0]) / step - g * (big_l[1] + big_l[0])
-    k = q[0] - g * big_l[0] ** 2 - h * big_l[0]
-    return {"g": g, "h": h, "k": k, "third": q[3] - 3 * q[2] + 3 * q[1] - q[0]}
+    step = big_l[2] - big_l[1]
+    g = (q[3] - 2 * q[2] + q[1]) / (2 * step * step)
+    h = (q[2] - q[1]) / step - g * (big_l[2] + big_l[1])
+    k = q[1] - g * big_l[1] ** 2 - h * big_l[1]
+    remainder = q[0] - (g * big_l[0] ** 2 + h * big_l[0] + k)
+    return {
+        "g": g,
+        "h": h,
+        "k": k,
+        "s_log_coefficient": remainder / (s_vals[0] * big_l[0]),
+        "third": q[3] - 3 * q[2] + 3 * q[1] - q[0],
+    }
+
+
+def h_closed_mp() -> Any:
+    """h = (8/3) d + 152/135 - 32/(3 pi^2), the closed form a reviewer derived from the second inner correction."""
+    return mpmath.mpf(8) / 3 * d_closed_mp() + mpmath.mpf(152) / 135 - mpmath.mpf(32) / (3 * mpmath.pi**2)
+
+
+def long_relation(value: Any) -> list[int] | None:
+    with mpmath.workdps(LONG_PSLQ_DIGITS):
+        with mpmath.workdps(LONG_PSLQ_DIGITS + 10):
+            basis = [mpmath.mpf(1), mpmath.euler, mpmath.log(2), mpmath.pi, mpmath.log(3), mpmath.zeta(3), mpmath.pi**2]
+        vec = [mpmath.mpf(value)] + [mpmath.mpf(b) for b in basis]
+        found = mpmath.pslq(vec, tol=mpmath.mpf(10) ** (2 - LONG_PSLQ_DIGITS), maxcoeff=PSLQ_MAXCOEFF, maxsteps=10**6)
+    if found is None:
+        return None
+    sign = 1 if found[0] > 0 else -1
+    return [sign * c for c in found]
 
 
 def relation_basis() -> list[Any]:
@@ -268,8 +297,9 @@ def build_result() -> dict[str, Any]:
     require(sym["log_coefficient"] == sp.Rational(-8, 3), "log coefficient")
     log_items = [(s_text, digits, 200.0) for digits in LOG_SQUARED_DIGITS for s_text in LOG_SQUARED_S]
     runs = ordered_map(high_precision_r, list(RELATION_RUNS) + [LINEAR_RUN] + log_items, min_items=2)
-    # Every perturbation and residual is formed at 60 digits: at the ambient 15 digits a shift of 1e-20 rounds away.
-    with mpmath.workdps(60):
+    # Every perturbation and residual is formed at 90 digits: at the ambient 15 digits a shift of 1e-20 rounds away,
+    # and below 85 digits the two solver precisions of the log-squared runs would parse to the same value.
+    with mpmath.workdps(90):
         r_main = mpmath.mpf(runs[0])
         refine = [abs(mpmath.mpf(r) - r_main) for r in runs[1:3]]
         gap = r_main - d_closed_mp()
@@ -279,11 +309,18 @@ def build_result() -> dict[str, Any]:
         e_gap = e_num - mpmath.mpf(8) / 3
         e_shifted = e_num + mpmath.mpf("1e-9")
         g_by_digits = [log_squared(runs[4 + 4 * i : 8 + 4 * i]) for i in range(len(LOG_SQUARED_DIGITS))]
+        g_main = g_by_digits[0]
+        g_gap = g_main["g"] - mpmath.mpf(32) / 9
+        g_change = abs(g_by_digits[1]["g"] - g_main["g"])
+        h_gap = g_main["h"] - h_closed_mp()
+        r_long = r_main - mpmath.mpf(8) / 3 * mpmath.mpf(S_RELATION)
+        r_long_shifted = r_long + mpmath.mpf("1e-35")
+    long_found = long_relation(r_long)
+    long_perturbed = long_relation(r_long_shifted)
     found = relation(r_main, relation_basis())
     perturbed = relation(r_shifted, relation_basis())
     lin = linear_relation(e_num)
     lin_perturbed = linear_relation(e_shifted)
-    g_main = g_by_digits[0]
     return {
         "symbolic": {
             "I": str(sym["I"]),
@@ -309,6 +346,13 @@ def build_result() -> dict[str, Any]:
             "relation": found,
             "applied_shift": mpmath.nstr(shift, 3),
             "relation_on_R_plus_1e-20": perturbed,
+            "long_search": {
+                "value": "R - (8/3) s",
+                "basis": ["R - (8/3) s", "1", "gamma", "ln 2", "pi", "ln 3", "zeta(3)", "pi^2"],
+                "pslq_digits": LONG_PSLQ_DIGITS,
+                "relation": long_found,
+                "relation_on_value_plus_1e-35": long_perturbed,
+            },
         },
         "linear": {
             "s": S_LINEAR,
@@ -323,12 +367,16 @@ def build_result() -> dict[str, Any]:
             "s": list(LOG_SQUARED_S),
             "digits": list(LOG_SQUARED_DIGITS),
             "match": 200.0,
+            "fit_points": list(LOG_SQUARED_S[1:]),
             "g": mpmath.nstr(g_main["g"], 15),
-            "g_minus_32_9": mpmath.nstr(g_main["g"] - mpmath.mpf(32) / 9, 3),
-            "h": mpmath.nstr(g_main["h"], 12),
-            "k": mpmath.nstr(g_main["k"], 12),
-            "third_difference": mpmath.nstr(g_main["third"], 3),
-            "g_change_at_higher_digits": mpmath.nstr(abs(g_by_digits[1]["g"] - g_main["g"]), 3),
+            "g_minus_32_9": mpmath.nstr(g_gap, 3),
+            "h": mpmath.nstr(g_main["h"], 11),
+            "h_closed": "(8/3) d + 152/135 - 32/(3 pi^2)",
+            "h_minus_closed": mpmath.nstr(h_gap, 3),
+            "k": mpmath.nstr(g_main["k"], 10),
+            "s_log_coefficient_of_D": mpmath.nstr(g_main["s_log_coefficient"], 5),
+            "third_difference_all_four": mpmath.nstr(g_main["third"], 3),
+            "g_change_at_higher_digits": mpmath.nstr(g_change, 3),
         },
     }
 
@@ -344,10 +392,16 @@ def validate(result: dict[str, Any]) -> None:
     require(abs(float(lin["e_minus_8_3"])) < 1e-12, f"e - 8/3 {lin['e_minus_8_3']}")
     require(lin["relation"] == list(EXPECTED_LINEAR), f"linear relation {lin['relation']}")
     require(lin["relation_on_e_plus_1e-9"] is None, "a linear relation on the perturbed e")
+    long = rel["long_search"]
+    require(long["relation"] == list(EXPECTED_LONG_RELATION), f"long relation {long['relation']}")
+    require(long["relation_on_value_plus_1e-35"] is None, "a long relation on the perturbed value")
     sq = result["log_squared"]
-    require(abs(float(sq["g_minus_32_9"])) < 1e-6, f"g - 32/9 {sq['g_minus_32_9']}")
-    require(abs(float(sq["third_difference"])) < 1e-6, f"third difference {sq['third_difference']}")
-    require(float(sq["g_change_at_higher_digits"]) < 1e-9, f"g change {sq['g_change_at_higher_digits']}")
+    require(abs(float(sq["g_minus_32_9"])) < 1e-12, f"g - 32/9 {sq['g_minus_32_9']}")
+    require(abs(float(sq["h_minus_closed"])) < 1e-10, f"h - closed {sq['h_minus_closed']}")
+    require(
+        10.35 < float(sq["s_log_coefficient_of_D"]) < 10.99, f"s ln(1/s) coefficient {sq['s_log_coefficient_of_D']}"
+    )
+    require(float(sq["g_change_at_higher_digits"]) < 1e-12, f"g change {sq['g_change_at_higher_digits']}")
 
 
 def run_self_test() -> None:
@@ -369,13 +423,14 @@ def run_self_test() -> None:
     # Mutant: a shift of 1e-20 formed at the ambient 15 digits rounds away, so the control must be formed at 60.
     with mpmath.workdps(60):
         anchor = d_closed_mp()
-    low = anchor + mpmath.mpf("1e-20")
+    with mpmath.workdps(15):
+        coarse = +anchor
+        require(coarse + mpmath.mpf("1e-20") == coarse, "a 1e-20 shift survived at 15 digits")
     with mpmath.workdps(60):
-        require(abs((low - anchor) / mpmath.mpf("1e-20") - 1) > 1, "a 15-digit shift kept its size")
         high = anchor + mpmath.mpf("1e-20")
         require(abs((high - anchor) / mpmath.mpf("1e-20") - 1) < mpmath.mpf(10) ** -3, "a 60-digit shift moved")
-    # Known-good and mutant for the log-squared extraction: Q = (32/9) L^2 + 2 L + 1 exactly returns g = 32/9 and a
-    # zero third difference; an added L^3 term leaves the third difference nonzero.
+    # Known-good and mutant for the log-squared extraction: Q = (32/9) L^2 + 2 L + 1 + (32/3) s L returns g = 32/9 and
+    # the s L coefficient 32/3; an added L^3 term moves g.
     with mpmath.workdps(60):
         fake = []
         cubic = []
@@ -383,13 +438,13 @@ def run_self_test() -> None:
             s_ = mpmath.mpf(t)
             big = mpmath.log(1 / s_)
             base = d_closed_mp() + mpmath.mpf(8) / 3 * s_
-            fake.append(base + s_ * s_ * (mpmath.mpf(32) / 9 * big**2 + 2 * big + 1))
+            fake.append(base + s_ * s_ * (mpmath.mpf(32) / 9 * big**2 + 2 * big + 1 + mpmath.mpf(32) / 3 * s_ * big))
             cubic.append(fake[-1] + s_ * s_ * big**3 / 1000)
         good = log_squared([mpmath.nstr(f, 58) for f in fake])
         bad = log_squared([mpmath.nstr(f, 58) for f in cubic])
         require(abs(good["g"] - mpmath.mpf(32) / 9) < mpmath.mpf(10) ** -12, f"log-squared known-good {good['g']}")
-        require(abs(good["third"]) < mpmath.mpf(10) ** -12, "log-squared known-good third difference")
-        require(abs(bad["third"]) > mpmath.mpf(10) ** -2, "log-squared cubic mutant")
+        require(abs(good["s_log_coefficient"] / (mpmath.mpf(32) / 3) - 1) < 1e-2, "known-good s L coefficient")
+        require(abs(bad["g"] - mpmath.mpf(32) / 9) > mpmath.mpf(10) ** -3, "log-squared cubic mutant")
 
 
 def main() -> int:

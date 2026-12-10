@@ -37,14 +37,20 @@ def test_zeta_mutant_fails_the_massless_limit() -> None:
             raise AssertionError(f"zeta mutant at D = {d}: {bad}")
 
 
-def test_trace_anomaly_guards_the_sign_of_t_uv() -> None:
+def test_tensor_checks_guard_t_uv_and_conservation() -> None:
     r = sp.symbols("r", positive=True)
     e2 = (3 * r / (3 * r + 1)) ** 2
-    good = cce.polyakov(e2, sp.sqrt(3 * (r - 1) / (3 * r + 1)), r)
-    if cce._tensor_checks(good, e2) != (True, True):
-        raise AssertionError("throat density or trace")
-    if any(cce._tensor_checks(dict(good, T_uv=-good["T_uv"]), e2)):
+    speed = sp.sqrt(3 * (r - 1) / (3 * r + 1))
+    good = cce.polyakov(e2, speed, r)
+    if cce._tensor_checks(good, e2, speed, r) != (True, True, True):
+        raise AssertionError("throat density, trace or conservation")
+    if any(cce._tensor_checks(dict(good, T_uv=-good["T_uv"]), e2, speed, r)):
         raise AssertionError("a flipped T_uv passes a tensor check")
+    # A T_uu error that vanishes at the throat passes density and trace; conservation catches it.
+    uu = good["T_uu"] + good["d1"] * good["d2"] / (48 * sp.pi)
+    shifted = dict(good, T_uu=uu, density=(2 * uu + 2 * good["T_uv"]) / e2)
+    if cce._tensor_checks(shifted, e2, speed, r) != (True, True, False):
+        raise AssertionError("a non-conserved T_uu passes conservation")
 
 
 def test_fluid_counts_and_edge() -> None:

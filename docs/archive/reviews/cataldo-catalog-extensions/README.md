@@ -17,7 +17,7 @@ ran.
 1. The 1e-20 control of the integer-relation search was formed at mpmath's ambient 15 digits, where the shift rounds
    away, so it tested a 15-digit rounding of R; e - 8/3 was also formed at 15 digits (codex, agy). **Fixed**: both are
    formed at 60 digits, the record carries the applied shift (1.0e-20), the linear search gains a perturbed control
-   (e + 1e-9, no relation), and a self-test mutant shows the 15-digit shift losing its size. Two record values moved in
+   (e + 1e-9, no relation), and a self-test mutant shows the shift vanishing on a 15-digit rounding of R (swamped by the rounding). Two record values moved in
    their last digits from this repair alone: e - 8/3 reads 6.14e-15 (was 6.29e-15) and one refinement change 2.05e-48
    (was 2.04e-48 from 50-digit strings); the README records the deviation from addendum 6's "no value moves".
 2. The throat's-own-vacuum row overreached: the two-dimensional estimate is positive at the throat, and Hochberg, Popov
@@ -28,7 +28,7 @@ ran.
    record replaces the geometric mean by the root 67.26, the curvature length and the integrated throat.
 3. The horizon row compared a Killing-energy flux with a static density and sat among the "static rows" (codex, agy).
    **Fixed**: the note states an equality of magnitudes in the specified model, names what the comparison does not
-   give, and quotes the static factor range as 1.16 to 1.70 with the horizon row apart at 0.32; the record carries an
+   give, and quotes the factor of each density row of `scale_rows` (second round: the first wording omitted 1.01 and 0.40); the record carries an
    `observable` field, and a comment states why the Unruh T_vv keeps its static value. agy's infalling-observer density
    (+63/(768 pi r_h^2)) was not checked and is not adopted.
 4. The fluid reading of the dark sector used the rate crossing at recombination (2e-14), while Blinov and
@@ -40,7 +40,7 @@ ran.
    3.49, checked). **Fixed** in the note and the record.
 6. The periodic direction violates the null condition along every null direction with a periodic component
    (rho + sum p_i n_i^2 = 4 rho n_z^2), not only along the periodic direction (codex). **Fixed** in the note and the
-   record. The Saharian et al. reading, the reduced extra-dimension stress and the Johnson slab coefficient were
+   record, which now states the convention: mixed stress over rho in signature (+,-,-,-), p_perp = -rho, p_z = 3 rho. The Saharian et al. reading, the reduced extra-dimension stress and the Johnson slab coefficient were
    confirmed by both.
 7. Tier 3 of the formal-proof scope bounded the remainder by K s ln^2(1/s), which certifies d and leaves e free
    (codex). **Fixed**: the README states the bound on D - (8/3) ln(1/s) - d - (8/3) s by K s^2 ln^2(1/s). Both Mathlib
@@ -64,15 +64,73 @@ ran.
     perturbed control bounds it without exhausting it (codex, agy). **Boundary**: the README calls the check a bounded
     numerical search and states what the controls show.
 13. Conjecture: the s^2 ln^2(1/s) coefficient is g = 32/9, derived by codex from the second outer Born equation and by
-    agy from the second inner correction. **Tested** (addendum 6): second differences of R at s = 1e-10 to 1e-22 give
-    g = 3.55555555570, 1.5e-10 from 32/9, third difference -2.5e-8, R identical to 60 digits at 120 and 140 digits.
+    agy from the second inner correction. **Tested** (addendum 6): second differences of Q = (R - d - (8/3) s)/s^2 at s = 1e-10
+    to 1e-22 gave g = 3.55555555570, 1.5e-10 from 32/9, third difference -2.5e-8; addendum 7 removes the bias (second
+    round, finding R2-3) and gives g - 32/9 = 2.0e-14.
     agy's further conjecture, leading-log exponentiation (s^4 ln^3(1/s) coefficient 256/81), stays a hypothesis in the
     note.
 14. The plan item read `todo` (agy). **Fixed** at landing with a receipt.
 
+## Second round
+
+The owner asked for every remaining item and named the readers: `agy` on `gemini-4-carbon-medium`, `grok`,
+`opencode` on `opencode-go/glm-5.4` and on the free Muse model (`opencode/muse-ember-1.1-free`), and `vibe` (the
+Mistral CLI, local), all on one brief of seven claims with falsifiers at head 43fa0ca31, limited to reading and hand
+arithmetic. The first `vibe` run stopped at its $2 price limit with no report; a narrower brief completed. `agy` exited
+5 (tree changed): another session added a worktree, which rewrote the shared `.git/config`; the work tree itself was
+unchanged. `opencode` on GLM had no shell and read the work tree only. Every first-round finding was confirmed fixed
+except the sites below. The prediction for the repairs is addendum 7 (committed before any of them ran).
+
+- R2-1. `g - 32/9` and the g change were formed at ambient precision, and the 15-digit shift mutant passed only because
+  rounding R enlarged the gap (agy, grok, Muse). **Fixed**: both form inside the high-precision block; the mutant asserts that
+  the shift vanishes on the 15-digit value.
+- R2-2. The 60-digit strings of R made the 120- and 140-digit runs parse identically, so the higher-digit control was
+  blind (agy). **Fixed**: the solver returns 85 digits and the block runs at 90; the control now reads 9.8e-32.
+- R2-3. The third difference (-2.47e-8) and g - 32/9 (1.46e-10) are the s^3 ln(1/s) term of D at s = 1e-10, not
+  numerical error (agy, grok, GLM, Muse). **Fixed**: g, h and k come from the three smallest s; the remainder at 1e-10
+  gives the s^3 ln(1/s) coefficient 10.72 against agy's derived 32/3. h and k print only the digits the fit carries.
+- R2-4. `_tensor_checks` omitted conservation, so a T_uu error vanishing at the throat passed (agy). **Fixed**: the
+  static conservation law (T_uu - T_uv)' + 2 phi' T_uv = 0 joins the checks, with a mutant that fails it alone; the
+  flipped-T_uv mutant now asserts that every check fails.
+- R2-5. The 256/81 test named in the note cannot be read from the record's grid: the term contributes 4e-16 against a
+  2.5e-8 remainder (GLM). **Fixed**: the note names the test as one order further in the matching.
+- R2-6. The perturbed control does not bound the spurious-relation chance (GLM, agy, grok). **Fixed**: the README
+  gives the union-bound estimates, and a 45-digit search on R - (8/3) s with pi^2 added returns the same vector (agy's
+  and GLM's proposal).
+- R2-7. Superradiance: the note put the negative energy on the wave in the inertial frame; Brito, Cardoso and Pani put
+  the sign change in the body's rest frame (eq. 3.50; GLM). **Fixed** in the note and the record source list.
+- R2-8. Stale or overstated text: README 6.3e-15, the factor range, the addendum-3-to-5 attributions, "one integration
+  by parts" (two), "120-digit integer-relation check" in the flagship note, "50-digit string", "O(s L^3)", the
+  dimensionally mixed HPS comment, "five gates" (agy, GLM, Muse, grok). **Fixed** at each site; the HPS comment is in
+  Planck units with K^-2 = 5760 pi.
+- R2-9. Eq. 2.5 is stated for non-Abelian dark radiation (grok, agy). **Fixed**: the note carries the threshold to a dark
+  photon as an estimate [I] and conditions both fluid counts on it.
+- R2-10. Addendum 6's deviations were under-reported: the third difference exceeded its "O(1e-9)" by 25 times, and the
+  HPS entry changed by design (agy, GLM). **Fixed** in the README row.
+- R2-11. The intercept replay budget left 1.2 s of margin (GLM, grok, Muse). **Fixed**: the budget follows the new
+  measurement below.
+- R2-12. Attaching the plan receipt checks the freshness of every step's newest receipt, and earlier steps pin older
+  bytes of the note, prediction and README (agy). **Fixed** at landing: each stale step gets a revalidation receipt.
+- R2-13. The integrated throat 0.02 l_P is a figure reading; eq. 8 with eq. 9's boundary data gives about 0.036 l_P
+  (GLM). **Boundary**: the record quotes the source's printed value; the reading differs at the factor-of-two level
+  that a figure allows.
+- R2-14. Sixteen other cataldo records (stability continuation, shooting, tangential response) have no gate and no
+  ledger row (GLM). **Boundary**: outside this change; carried as a work row.
+- `vibe` confirmed the five items it checked and raised no new finding; its reading that every residual formed at
+  60 digits missed R2-1.
+- Conjectures carried open, each with its falsifier: h = (8/3) d + 152/135 - 32/(3 pi^2) (agy; confirmed numerically to
+  1.9e-12, SymPy assembly not yet extended); leading-log exponentiation to all orders, [s^(2n-2) ln^n(1/s)] D =
+  (8/3)^n/n! (agy; next test [x^0 ln^3 x] v_3 = 4/81 in the inner recurrence); the gamma and pi^-2 part of k and a
+  five-atom basis for the rest (agy; test: k to 35 digits and PSLQ). They are carried as a work row.
+
 ## Validation at the repaired head
 
-On the laptop workstation with the pinned CI interpreter: `sh ci/pr_checks.sh lint`, `types` and `contracts` (83)
-pass; the two test files pass (12); the five cataldo gates of the change pass; `ci/runner_image_records.py check`,
-`scripts/plan_tracker.py check` and `scripts/check_markdown_links.py` pass; `shellcheck -S error` passes on the rebind
-script. The intercept replay took 68.8 s inside the parallel gate lane and 16 s alone; its gate budget is 70 s.
+On the laptop workstation with the pinned CI interpreter, after the second-round repairs: `sh ci/pr_checks.sh lint` and
+`types` pass; the contract tests pass (402, one skipped for a missing optional torch); the two test files pass (13);
+the four gates of the change pass (`core-cataldo-intercept-derivation-self-test` 5.9 s,
+`core-cataldo-intercept-derivation-replay` 26.9 s, `core-cataldo-catalog-extensions-self-test` 3.1 s,
+`core-cataldo-catalog-extensions-replay` 1.8 s); the existing `core-cataldo-threshold-hypotheses-replay` also passes;
+`ci/runner_image_records.py check` and `scripts/check_markdown_links.py` pass; `shellcheck -S error` passes on the
+rebind script. The intercept replay reserved one worker in the first round (68.8 s, then 127.1 s with the
+second-round control) and now reserves every worker (`workers: all`, 25 to 27 s on 32 cores, budget 40 s).
+`scripts/plan_tracker.py check` runs after the plan receipt.

@@ -33,6 +33,14 @@ def test_born_term_real_linear_coefficient_is_minus_pi_over_three() -> None:
         raise AssertionError(f"rho coefficient {linear}")
 
 
+def test_h_closed_form_value() -> None:
+    # h = (8/3) d + 152/135 - 32/(3 pi^2) = 0.897243485737...; a sign slip in any term moves it by more than 1e-3.
+    with mpmath.workdps(30):
+        value = cid.h_closed_mp()
+    if abs(value - mpmath.mpf("0.897243485737")) > mpmath.mpf("1e-11"):
+        raise AssertionError(f"h closed form {value}")
+
+
 def test_assembly_returns_the_closed_forms() -> None:
     sym = cid.symbolic_assembly()
     if sym["d_minus_closed"] != 0 or sym["e_minus_8_3"] != 0:

@@ -104,7 +104,7 @@ pathion kernel map, a different circuit family from conditional Ramsey.
 - **Class.** Exact (Lean and exact scripts) for the consequences; no source is proposed. The throat-hypotheses and
   exotic-source records add numerical transmission rows checked against leading-order laws, an order-of-magnitude
   supernova estimate, and model-level arithmetic on the Maldacena-Milekhin-Popov construction; the intercept record
-  adds a computer-checked symbolic assembly beside a 120-digit integer-relation check, and the catalog-extensions
+  adds a computer-checked symbolic assembly beside 30- and 45-digit integer-relation searches on 120-digit solves, and the catalog-extensions
   record a two-dimensional vacuum estimate and converted published limits.
 - **Gates.** `core-cataldo-wormhole-bounds-replay`, `core-cataldo-wormhole-ledger-replay`,
   `core-cataldo-wormhole-bounds-self-test`, `core-cataldo-wormhole-ledger-self-test`,

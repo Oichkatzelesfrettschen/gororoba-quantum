@@ -45,14 +45,18 @@ The note's section "Throat hypotheses, a dark-sector MMP wormhole and antimatter
 | symbolic assembly: I, C, Born-term expansion, d and e (addendum 5) | I = (pi/6)(4 ln 2 - 1), C = 8/9, rho ln rho coefficient -2i/3, d = d_closed, e = 8/3 | as predicted; every symbolic difference simplifies to 0 | held |
 | R at s = 1e-35, 120 digits, and its refinements (addendum 5) | abs(R - d_closed) < 1e-33; refinements below 1e-40 | 2.67e-35 (the e s term); 2.0e-48 and 3.4e-47 | held |
 | integer relation on (R, 1, gamma, ln 2, pi, ln 3, zeta(3)) at 30 digits (addendum 5) | (9, -50, 24, 48, 0, 0, 0); none on R + 1e-20 | (9, -50, 24, 48, 0, 0, 0); none | held |
-| linear coefficient e at s = 1e-18 (addendum 5) | within 1e-12 of 8/3; relation (3, -8, 0, 0, 0) | 8/3 + 6.3e-15; (3, -8, 0, 0, 0) | held |
+| linear coefficient e at s = 1e-18 (addendum 5) | within 1e-12 of 8/3; relation (3, -8, 0, 0, 0) | 8/3 + 6.1e-15; (3, -8, 0, 0, 0) | held; the gap is the predicted s^2 terms, 1e-18 (g L^2 + h L + k) = 6.1e-15 at L = 41.4 |
 | two-dimensional static vacuum at the omega = 3 throat (addendum 5) | +1/(72 pi r0^2); k = 1/(288 pi^2) = 3.52e-4 below 1e-2; large r -1/(18 pi r^3); one sign change; finite differences within 1e-6 | as predicted; sign change at r = 1.27883 r0; finite-difference gaps 2.1e-13 and 3.7e-14 | held; four-dimensional mode sum not scoped (rule: abs(k) >= 1e3) |
 | Schwarzschild control on the same code (addendum 5) | Boulware T_uu(r_h) = -kappa^2/(48 pi); Unruh flux kappa^2/(48 pi) | -1/(192 pi) and 1/(192 pi) at kappa = 1/2 | held |
 | scale rows (addendum 5) | factors 1.15969 (Dirac slab), 1.69572 (periodic direction), 0.315809 (horizon flux); L = 1.474e-25, 2.156e-25, 4.01e-26 m at a femtometer; 27 kg hole | 1.15969, 1.69572, 0.315809; 1.474e-25, 2.156e-25, 4.015e-26 m; 27.0 kg | held |
 | compact extra dimension (addendum 5) | rho_4 = -3 zeta(5)/(4 pi^2 L^4) per scalar; rho_4 + p_4 = 0 | factor 1.56123; null entries read from eq. 52; massless-limit gaps 9.5e-6 (D = 3) and 4.8e-6 (D = 4) at m L = 5e-3 | held |
 | interacting dark radiation (addendum 5) | ceilings 0.3831 and 0.6164; three flavors (fixed N_eff), five (free) with six undecided; x < 0.5909 and 0.6655; alpha_D threshold between 1e-15 and 1e-13 | 0.3831, 0.6164; three; five, six within the rounding band 0.022 (margin -6.9e-4); 0.5909, 0.6655; 2e-14 | held; the first run counted six under the bare ceiling, and the record now reports six as inside the rounding of the printed 0.14, as the prediction stated; the review showed 2e-14 is the rate crossing at recombination, and addendum 6 takes the source's fluid threshold 1e-12 (eq. 2.5) |
 | perturbed relation control formed at 60 digits (addendum 6) | applied shift 1.00e-20; no relation on R + 1e-20 or on e + 1e-9; the unperturbed vectors unchanged | 1.0e-20; none on either; (9, -50, 24, 48, 0, 0, 0) and (3, -8, 0, 0, 0) | held; the addendum-5 control had formed the shift at 15 digits, where it rounds away; against the prediction that no existing value moves, two moved in their last digits from the precision repair alone: e - 8/3 reads 6.14e-15 (6.29e-15 formed at 15 digits) and the first refinement change 2.05e-48 (2.04e-48 from 50-digit strings) |
-| s^2 ln^2(1/s) coefficient g from second differences at s = 1e-10 to 1e-22 (addendum 6) | 32/9 within 1e-6; third difference below 1e-6; 140 digits move g by less than 1e-9 | g = 3.55555555570 (g - 32/9 = 1.5e-10); third difference -2.5e-8; R identical to 60 digits at 120 and 140, so g unchanged | held; h = 0.897243475 and k = -4.473615791 are measured, with no closed form proposed |
+| s^2 ln^2(1/s) coefficient g from second differences at s = 1e-10 to 1e-22 (addendum 6) | 32/9 within 1e-6; third difference below 1e-6; 140 digits move g by less than 1e-9 | g = 3.55555555570 (g - 32/9 = 1.5e-10); third difference -2.5e-8; R identical to 60 digits at 120 and 140, so g unchanged | held; the third difference exceeds the addendum's "O(1e-9)" wording by 25 times, and the second review traced it and g - 32/9 to the s^3 ln(1/s) term of D at s = 1e-10, which addendum 7 removes; the 60-digit strings made the higher-digit control blind (R parsed identically), and addendum 7 repairs it. Against "no existing record value moving", the Hochberg-Popov-Sushkov entry changed by design: 67.0 and 8.185 became the root 67.26, the curvature lengths 1.0 and 0.1219 and the integrated throat 0.02 |
+| g, h and k through s = 1e-14, 1e-18 and 1e-22 at 90 working digits (addendum 7) | g within 1e-12 of 32/9; h within 1e-10 of (8/3) d + 152/135 - 32/(3 pi^2); 140 digits move g by less than 1e-12 | g - 32/9 = 2.0e-14; h = 0.89724348573, 1.9e-12 from the closed form; k = -4.473615985; g moves 9.8e-32 | held; h's closed form is the second reviewer's matched-asymptotics derivation, confirmed numerically here and not yet assembled in SymPy; k carries no closed form |
+| s^3 ln(1/s) coefficient of D from the remainder at s = 1e-10 (addendum 7) | 32/3 = 10.67, inside [10.35, 10.99] | 10.72 | held; the 0.5 percent excess is the uncounted O(s^3) term |
+| 45-digit relation search on R - (8/3) s with pi^2 added (addendum 7) | (9, -50, 24, 48, 0, 0, 0, 0); no relation on the value plus 1e-35 | both as predicted | held |
+| static conservation in the tensor checks (addendum 7) | holds on the throat and Schwarzschild; a T_uu shifted by phi' phi''/(48 pi) fails it alone | as predicted | held |
 
 ## Replay
 
@@ -80,14 +84,16 @@ ceiling) in the pull-request suite in
 about 1.5 s. The self-test also requires the independent intercept within 1e-5 of the closed form, the 60-digit free
 wave, the agreement with DOP853 within 1e-9, the solver refinements within 1e-8 and the N_eff flavor count.
 
-The addendum-5 and addendum-6 records take about 16 s (`intercept-derivation.json`: the SymPy assembly, three 120- to
+The addendum-5 to addendum-7 records take about 25 s (`intercept-derivation.json`: the SymPy assembly, three 120- to
 140-digit solves at s = 1e-35, one 80-digit solve at s = 1e-18 and eight 120- and 140-digit solves for g) and 1 s
 (`catalog-extensions.json`); their self-tests run a C = 1 mutant of the assembly (it moves d by 4/9), a Born term
 without its E1 part (it fails its equation), PSLQ on sqrt(2) + e (no relation) and on the closed form (the expected
-relation), a shift of 1e-20 formed at 15 digits (it rounds away) and at 60 (it survives), the log-squared extraction
-on an exact quadratic (it returns 32/9) and with an added L^3 term (a nonzero third difference), flat space and a
+relation), a shift of 1e-20 on a value rounded to 15 digits (it rounds away, swamped by the rounding) and at 60 (it survives),
+the log-squared extraction on a quadratic plus (32/3) s L (it returns 32/9 and 32/3) and with an added L^3 term (it
+moves g), flat space and a
 redshift-free throat (zero Polyakov density), the zeta(D) mutant of the massless limit (it fails the gap check), a
-flipped T_uv (it fails the trace anomaly R/(24 pi)), and the record validation.
+flipped T_uv (it fails every tensor check), a T_uu shifted by phi' phi''/(48 pi) (it passes density and trace and
+fails conservation), and the record validation.
 `tests/scripts/test_cataldo_intercept_derivation.py` and `tests/scripts/test_cataldo_catalog_extensions.py` hold
 twelve contracts.
 
@@ -104,13 +110,15 @@ measurements; the cosmology rows read Planck's one-tailed 95 percent limit as a 
 of D sit at the level of the integration noise (fit residuals 2.1e-4 and 3.1e-5), and halving the omega = 3 matching
 radius moves T by at most 9.1e-12.
 
-The addendum-5 rows are of two kinds. The symbolic assembly is a computer-checked formal matched expansion: SymPy
+The addendum-5 to addendum-7 rows are of two kinds. The symbolic assembly is a computer-checked formal matched expansion: SymPy
 verifies each antiderivative by differentiation, each equation by substitution and each limit, and one classical input,
 Euler's integral of ln sin over [0, pi/2], enters by name with a 45-digit check. The integer relation is a bounded numerical
 search (PSLQ at 30 digits, coefficients up to 1e4) on the same constant from an independent route (the Taylor-Jost
 solver), which shares the potential, the normalization of T, the baseline law and the (8/3) ln(1/s) subtraction with
-the assembly; one perturbed control per search bounds, and does not exhaust, the chance of a spurious relation. The
-coefficient g is a numerical second difference whose value both reviewers derived by hand. The vacuum and horizon rows evaluate the two-dimensional conformal (Polyakov)
+the assembly. A union bound puts the chance of a spurious relation with coefficients up to 50 near 1e-22 and up to
+1e4 near 1e-3 at 30 digits; the 45-digit search on R - (8/3) s lowers the second below 1e-17 [I]. A perturbed control
+shows the search can return no relation; it does not measure the spurious chance. The coefficient g is a numerical
+second difference whose value the reviewers derived by hand. The vacuum and horizon rows evaluate the two-dimensional conformal (Polyakov)
 stress tensor, an s-wave estimate that omits the angular modes and the four-dimensional anomaly; the compact-dimension
 rows take a massless limit of a published formula; the dark-fluid rows convert published limits.
 
@@ -123,7 +131,7 @@ derivation names:
 1. **Assembly (hours).** From the stated expansions of A and B, the identity for T/law through order s^3 is ring
    arithmetic over the reals with ln s, gamma and ln 2 as atoms; it certifies the combination of constants.
 2. **Constants (days).** C = 8/9 from the elementary antiderivative of v w and its limit at infinity; I = (pi/6)(4 ln 2 - 1)
-   by the substitution x = cot(phi), one integration by parts and `integral_log_sin_zero_pi_div_two`; the Born-term
+   by the substitution x = cot(phi), two integrations by parts (csc^4 to cot + cot^3/3, then phi cot phi to -ln sin phi) and `integral_log_sin_zero_pi_div_two`; the Born-term
    equation from the integral definition of E1, which Mathlib lacks for complex arguments.
 3. **Remainder (weeks).** A Volterra bound for the Jost solution on the outer region and a Gronwall bound on the inner
    region, giving abs(D - (8/3) ln(1/s) - d - (8/3) s) <= K s^2 ln^2(1/s) for s below an explicit s0; a bound of
@@ -137,5 +145,6 @@ only if another result cites d.
 The pair at high (codex on gpt-6.2-sol, agy on Gemini 4 Neon high) read the first version; the reconciliation is in
 [the review record](../../archive/reviews/cataldo-throat-hypotheses/README.md). The addendum-3 and addendum-4 rows
 come from a second change, whose review (the pair at high, then grok and opencode) is in
-[its own record](../../archive/reviews/cataldo-negative-energy-catalog/README.md). The addendum-5 and addendum-6 rows
-come from a third change, reviewed by the pair at high ([record](../../archive/reviews/cataldo-catalog-extensions/README.md)).
+[its own record](../../archive/reviews/cataldo-negative-energy-catalog/README.md). The addendum-5 to addendum-7 rows
+come from a third change, reviewed by the pair at high and then by five further readers
+([record](../../archive/reviews/cataldo-catalog-extensions/README.md)).

@@ -28,11 +28,18 @@
    120,
    140
   ],
-  "g": "3.55555555570106",
-  "g_change_at_higher_digits": "0.0",
-  "g_minus_32_9": "1.46e-10",
-  "h": "0.897243475015",
-  "k": "-4.47361579104",
+  "fit_points": [
+   "1e-14",
+   "1e-18",
+   "1e-22"
+  ],
+  "g": "3.55555555555558",
+  "g_change_at_higher_digits": "9.75e-32",
+  "g_minus_32_9": "2.03e-14",
+  "h": "0.89724348573",
+  "h_closed": "(8/3) d + 152/135 - 32/(3 pi^2)",
+  "h_minus_closed": "-1.87e-12",
+  "k": "-4.473615985",
   "match": 200.0,
   "s": [
    "1e-10",
@@ -40,7 +47,8 @@
    "1e-18",
    "1e-22"
   ],
-  "third_difference": "-2.47e-8"
+  "s_log_coefficient_of_D": "10.72",
+  "third_difference_all_four": "-2.47e-8"
  },
  "relation": {
   "R_45_digits": "0.31952881949842627704628533422554073637379661",
@@ -55,6 +63,31 @@
    "ln 3",
    "zeta(3)"
   ],
+  "long_search": {
+   "basis": [
+    "R - (8/3) s",
+    "1",
+    "gamma",
+    "ln 2",
+    "pi",
+    "ln 3",
+    "zeta(3)",
+    "pi^2"
+   ],
+   "pslq_digits": 45,
+   "relation": [
+    9,
+    -50,
+    24,
+    48,
+    0,
+    0,
+    0,
+    0
+   ],
+   "relation_on_value_plus_1e-35": null,
+   "value": "R - (8/3) s"
+  },
   "pslq_digits": 30,
   "pslq_maxcoeff": 10000,
   "refinement_changes": [

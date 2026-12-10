@@ -87,6 +87,7 @@
    },
    "factor_over_sqrt_lP_r0": 1.69572,
    "null_violation": "along every null direction with a periodic component n_z: rho + sum p_i n_i^2 = 4 rho n_z^2",
+   "stress_convention": "mixed T^mu_nu/rho in signature (+,-,-,-), periodic direction last; p_i = -T^i_i, so p_perp = -rho, p_z = 3 rho",
    "stress_mixed_over_rho": [
     1,
     1,
@@ -94,7 +95,7 @@
     -3
    ]
   },
-  "superradiant_band": "0 < omega < m Omega; the dissipative body's co-rotating energy change dE' = dE (1 - m Omega/omega) is positive by the second law, so its inertial energy change dE is negative; no length scale",
+  "superradiant_band": "0 < omega < m Omega; the dissipative body's co-rotating energy change dE' = dE (1 - m Omega/omega) is positive by the second law, so its inertial energy change dE is negative; in the body's rest frame the wave's frequency omega - m Omega is negative and absorption turns into amplification (eq. 3.50); no length scale",
   "throat_own_vacuum_s_wave": {
    "K": 0.000351809665,
    "L_m": {
@@ -116,8 +117,8 @@
   }
  },
  "sources": {
-  "blinov_marques_tavares": "arXiv:2003.08387v2, eqs. 2.4, 2.5, 2.7 and 4.1, abstract",
-  "brito_cardoso_pani": "arXiv:1501.06570, eqs. 1.1 and 3.47 to 3.49 (superradiant condition, co-rotating energy, second law)",
+  "blinov_marques_tavares": "arXiv:2003.08387v2, eqs. 2.4 and 2.5 (stated for non-Abelian dark radiation), 2.7 and 4.1, abstract",
+  "brito_cardoso_pani": "arXiv:1501.06570, eqs. 1.1, 3.47 to 3.49 and 3.50 (superradiant condition, co-rotating energy, second law, rest-frame damping)",
   "hochberg_popov_sushkov": "arXiv:gr-qc/9701064, eq. 8 (local throat quartic: 67 l_P at f(0) = f''(0) = 1, r''(0) = 0, xi = 1/6) and the integrated solution near 0.02 l_P (p. 7)",
   "johnson_slab_via_elizalde": "arXiv:hep-th/0206114, eq. 38 (massless Dirac field in a slab bag, energy per area)",
   "planck_2018_vi": "arXiv:1807.06209v4, Table 2 (H0, Omega_m) and z* of cataldo_throat_hypotheses",

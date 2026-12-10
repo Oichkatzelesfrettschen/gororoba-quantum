@@ -543,8 +543,8 @@ quantity that goes negative, the bound that limits it and its size against the t
 [scripts/cataldo_throat_hypotheses.py](../../../scripts/cataldo_throat_hypotheses.py) computes the numbers (record
 sections `catalog`, `mmp_dark` and `corrections`), and
 [scripts/cataldo_catalog_extensions.py](../../../scripts/cataldo_catalog_extensions.py) and
-[scripts/cataldo_intercept_derivation.py](../../../scripts/cataldo_intercept_derivation.py) add the rows of addendum 5;
-each number is predicted in addendum 3, 4 or 5 of the
+[scripts/cataldo_intercept_derivation.py](../../../scripts/cataldo_intercept_derivation.py) add the rows of addenda 5 to 7;
+each number is predicted in addendum 3, 4, 5, 6 or 7 of the
 [record's prediction](../../evidence/cataldo-throat-hypotheses/prediction.md) before its run.
 
 - **Classical exceptions** [P]. The rule that only quantum effects violate the null energy condition holds for
@@ -577,9 +577,11 @@ each number is predicted in addendum 3, 4 or 5 of the
 - **One identity behind both scales** [I]. A quantum negative density has the form -K hbar c/L^4 for some length L of
   the state, and equating it with c^4/(24 pi G r0^2) gives L = (24 pi K)^(1/4) sqrt(l_P r0). A femtometer throat asks
   for structure at about 1e-25 m, ten orders of magnitude below the throat itself; the thin negative-energy band of
-  Ford and Roman (section "The amplitude ratio as a count") is the same identity. Every row below obeys it, so a row
-  can differ only in K and in the meaning of L; the factor (24 pi K)^(1/4) runs from 1.16 to 1.70 across the static
-  rows (record section `scale_rows`) [E], and the horizon row, a flux read in density units, sits at 0.32.
+  Ford and Roman (section "The amplitude ratio as a count") is the same identity. Every density row of the record
+  section `scale_rows` obeys it, so such a row can differ only in K and in the meaning of L; the factor
+  (24 pi K)^(1/4) reads 1.16 for the Dirac slab, 1.70 for a periodic direction, 1.56 for a compact extra dimension
+  (which opens no throat) and 1.01 for the electromagnetic plates, 0.40 for the throat's own vacuum (positive, the
+  wrong sign) and 0.32 for the horizon row, a flux read in density units [E].
 - **Fermion boundary states** [P][E]. A massless Dirac field between bag plates has energy per area
   -7 pi^2 hbar c/(2880 a^3) (Johnson's result, quoted as eq. 38 of arXiv:hep-th/0206114), a mean density 7/4 of the
   electromagnetic plates'; the matching spacing is 1.1597 sqrt(l_P r0), 1.47e-25 m at a femtometer. The negative energy
@@ -602,8 +604,8 @@ each number is predicted in addendum 3, 4 or 5 of the
 - **Rotating bodies** [P]. A body rotating at Omega amplifies waves with 0 < omega < m Omega (Zel'dovich's condition as
   given by Brito, Cardoso and Pani, arXiv:1501.06570, eq. 1.1); for a body with internal dissipation the second
   law makes its co-rotating energy change dE' = dE (1 - m Omega/omega) positive (their eqs. 3.47 to 3.49), so in the
-  band its inertial energy falls: the absorbed wave carries negative energy in the inertial frame, and the rotation
-  pays. The entry has no length scale; it is the rotating analog of the helium entry.
+  band its inertial energy falls; in the body's rest frame the wave's frequency omega - m Omega is negative and
+  absorption turns into amplification (their eq. 3.50 and the text after it), and the rotation pays. The entry has no length scale; it is the rotating analog of the helium entry.
 - **The throat's own vacuum** [E][I]. The static vacuum of a two-dimensional conformal field on the (t, r) part of the
   omega = 3 metric has density +hbar c/(72 pi r0^2) at the throat, turns negative beyond r = 1.279 r0 and falls as
   -hbar c r0/(18 pi r^3); its s-wave reading is +hbar c/(288 pi^2 r0^4) at the throat, the case L = r0 of the identity,
@@ -666,10 +668,15 @@ Gap ledger, one disposition per item:
   d = 50/9 - (8/3) gamma - (16/3) ln 2 and the linear coefficient e = 8/3 exactly. Independently, R at s = 1e-35 in
   120-digit arithmetic lies 2.67e-35 above the closed form, the size of e s, and an integer-relation search (PSLQ, 30
   digits, coefficients up to 1e4) on (R, 1, gamma, ln 2, pi, ln 3, zeta(3)) returns 9 R = 50 - 24 gamma - 48 ln 2,
-  while R + 1e-20, formed at 60 digits, returns no relation. One order further, second differences of R at s = 1e-10
-  to 1e-22 give the s^2 ln^2(1/s) coefficient 3.5555555557, 1.5e-10 from 32/9, the value both reviewers derive by
-  hand; 32/9 = (8/3)^2/2, as the exponentiated leading logarithm exp((8/3) s^2 ln(1/s)) would give [I], a
-  hypothesis whose next test is the s^4 ln^3(1/s) coefficient 256/81. The matching is formal: a bound on its remainder is the open step, and the
+  while R + 1e-20, formed at 60 digits, returns no relation. One order further, second differences of
+  Q = (R - d - (8/3) s)/s^2 at s = 1e-14, 1e-18 and 1e-22 give the s^2 ln^2(1/s) coefficient of D as 32/9 + 2.0e-14,
+  the value the reviewers derive by hand, and its s^2 ln(1/s) coefficient h within 1.9e-12 of the closed form
+  (8/3) d + 152/135 - 32/(3 pi^2) = 0.8972434857 that a reviewer derived from the second inner correction; the
+  remainder of Q at s = 1e-10 gives an s^3 ln(1/s) coefficient of 10.72, against the derived 32/3 [E]. 32/9 = (8/3)^2/2,
+  as the exponentiated leading logarithm T/law ~ exp((8/3) s^2 ln(1/s)) would give [I], a hypothesis that predicts the
+  coefficient 256/81 of s^4 ln^3(1/s) in D; testing it takes the matching one order further, since the record's grid
+  cannot resolve that term. A 45-digit search on R - (8/3) s, coefficients up to 1e4, with pi^2 added to the basis,
+  returns the same relation. The matching is formal: a bound on its remainder is the open step, and the
   [record README](../../evidence/cataldo-throat-hypotheses/README.md) scopes it for a proof in gororoba-math.
 - **A cosmological bound on the dark sector: resolved as a temperature bound** [P][E]. For Delta N_eff > 0 Planck
   gives the one-tailed 95 percent limit Delta N_eff < 0.30 (arXiv:1807.06209, Sec. 7.5.2); the two-sided interval
@@ -685,10 +692,12 @@ Gap ledger, one disposition per item:
   arXiv:2003.08387, eqs. 2.7 and 4.1, Planck TT,TE,EE + BAO), the same sector counts N_fld = (8/7 + 2 N_D) x^4, and the
   fixed-N_eff limit N_d (T_d/T_gamma)^4 <= 0.087 gives N_fld <= 0.383: three flavors fit (0.335; four give 0.428). With
   N_eff free as well (0.14, N_fld <= 0.616) five fit and six sit inside the rounding of the printed limit. The count
-  therefore lies between two (free streaming) and three (a fluid beside standard neutrinos); Blinov and Marques-Tavares read
-  the sector as a fluid once alpha_d >~ 1e-12 (eq. 2.5, equilibrium before the photon temperature reaches a keV); the
-  rate crossing at recombination, near 2e-14 [E], is a weaker necessary condition, so the count of three holds for a
-  coupling above 1e-12, and MMP fix no thermal history.
+  therefore lies between two (free streaming) and three (a fluid beside standard neutrinos). Blinov and Marques-Tavares
+  state the fluid condition alpha_d >~ 1e-12 (eq. 2.5, equilibrium before the photon temperature reaches a keV) for
+  non-Abelian dark radiation; a dark photon with charged fermions scatters at a rate of the same order, alpha_D^2 T_D,
+  so the threshold carries over as an estimate [I]. The rate crossing at recombination, near 2e-14 [E], is a weaker
+  necessary condition, so both fluid counts (three, and five with N_eff free) need a coupling above about 1e-12, and MMP
+  fix no thermal history.
 - **The ordinary-magnetic-field variant: boundary**. MMP leave the configuration with d below the electron Compton
   length uncomputed ("It would be interesting to find this configuration in detail", p. 26), and it requires r_e well
   below the electroweak length (p. 26), so a femtometer throat lies outside it by construction. In the rotating
