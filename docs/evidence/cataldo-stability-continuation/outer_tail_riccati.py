@@ -833,7 +833,7 @@ def build() -> dict[str, Any]:
     halved = [p for r in left for p in r["halved"]]
     over_target = [o for r in left for o in r["over_target"]]
     per_end = []
-    for i, (lo, hi) in enumerate(ends):
+    for i, (lo, hi) in enumerate(ends if boxes else ()):
         worst = max(boxes, key=lambda bx: bx["ends"][i]["relative_error_bound"])
         per_end.append(
             {
@@ -918,6 +918,17 @@ def build() -> dict[str, Any]:
     }
 
 
+def finite_or_none(value: Any) -> Any:
+    """The record with every nonfinite float (a failed box's bound) written as null, so the record is written."""
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    if isinstance(value, dict):
+        return {k: finite_or_none(v) for k, v in value.items()}
+    if isinstance(value, list | tuple):
+        return [finite_or_none(v) for v in value]
+    return value
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--self-test", action="store_true")
@@ -934,7 +945,7 @@ def main() -> None:
         return
     ope.require(args.out is not None, "--out FILE, --self-test or --probe")
     rec = build()
-    args.out.write_text(json.dumps(rec, indent=1, sort_keys=True, allow_nan=False) + "\n")
+    args.out.write_text(json.dumps(finite_or_none(rec), indent=1, sort_keys=True, allow_nan=False) + "\n")
     print(
         json.dumps(
             {
