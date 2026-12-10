@@ -381,3 +381,5 @@ The [chain reference review](qet-chain-reference/record.md) (pull request 1196) 
 The [standing reviewer pair review](standing-reviewer-pair/record.md) (pull request 1201) records the two command-line reviewers and the Advisor on the guide bullet that runs the standing pair without a question.
 
 The [quantum skill router pointer review](quantum-skill-router-pointers/reconciliation.md) records the two command-line reviewers and the Advisor on the six lines that now name the `program-quantum-hardware` skill and its procedures.
+
+The [AGENTS.md chain size gate review](agents-chain-size-gate/record.md) (pull request 1215) records agy Neon low, hosted Codex, the standing pair at high on the branch and on its repair, and the Advisor on the gate that fails an AGENTS.md chain over the 32,768 bytes Codex reads, with the same script in four sibling repositories.
