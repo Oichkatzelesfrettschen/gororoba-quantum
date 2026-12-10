@@ -49,3 +49,9 @@ because the branch conflicted with main (merge 0b5010b9d); the theorem read in t
 repository note (done, row 21); the arbitrary-aperture source found and opened (row 22); a disposition for every
 finding outside the fix list (rows 6, 7, 23 to 25); and the reviewer reports kept out of the record, since they
 carry local paths.
+
+## Hosted Codex rounds
+
+| Head | Finding | Verdict | Fix |
+|---|---|---|---|
+| f032aa850 | The octonion section ran its 12 symbolic substitutions and 48 norm checks serially, against the repository rule that independent CPU-bound items run through `parallel.py` | survives | 0aafaccb7: `octonion_point` maps each point through `parallel.ordered_map`; the record changes only in the producer digest |
