@@ -1672,7 +1672,8 @@
       "cwd": "gororoba_quantum",
       "cmd": "\"$PYTHON\" -W error ../scripts/spinor_moment_inequality.py --check ../docs/evidence/spinor-moment-inequality/record.json",
       "name": "core-spinor-moment",
-      "seconds": 20.0,
+      "seconds": 10.0,
+      "workers": "all",
       "replays": [
         "docs/evidence/spinor-moment-inequality/record.json"
       ]
