@@ -289,6 +289,11 @@ def basis_dimension(rank: int) -> int:
     return int(basis.shape[1])
 
 
+def rank_item(item: tuple[int, list[tuple[float, float | None]], np.ndarray]) -> tuple[int, dict[str, Any]]:
+    rank, fits, probe = item
+    return basis_dimension(rank), minimum_row(rank, fits, probe)
+
+
 def build() -> dict[str, Any]:
     # Every seeded input is drawn first, per rank in the order of the first run, then mapped.
     draws: dict[int, tuple[list[np.ndarray], list[np.ndarray], list[np.ndarray], np.ndarray]] = {}
@@ -301,21 +306,25 @@ def build() -> dict[str, Any]:
     point_items = [(rank, v, flag) for rank in RANKS for flag in (True, False) for v in draws[rank][int(not flag)]]
     held = parallel.ordered_map(point_item, point_items)
     fits = parallel.ordered_map(fit_item, [(rank, start) for rank in RANKS for start in draws[rank][2]])
+    per_rank = parallel.ordered_map(
+        rank_item, [(rank, fits[STARTS * i : STARTS * (i + 1)], draws[rank][3]) for i, rank in enumerate(RANKS)]
+    )
     identity, minima = [], []
     for index, rank in enumerate(RANKS):
+        dimension, minimum = per_rank[index]
         inside = held[2 * POINTS * index : 2 * POINTS * index + POINTS]
         outside = held[2 * POINTS * index + POINTS : 2 * POINTS * (index + 1)]
         identity.append(
             {
                 "rank": rank,
-                "real_dimension": basis_dimension(rank),
+                "real_dimension": dimension,
                 "points": POINTS,
                 "identity_holds": sum(inside),
                 "control_points": POINTS,
                 "control_failures": sum(not ok for ok in outside),
             }
         )
-        minima.append(minimum_row(rank, fits[STARTS * index : STARTS * (index + 1)], draws[rank][3]))
+        minima.append(minimum)
     record: dict[str, Any] = {
         "source": {
             "repository": "openai/math",

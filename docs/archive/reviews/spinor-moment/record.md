@@ -49,3 +49,4 @@ It also required a fresh-worktree run of every check on the pushed head.
 |---|---|---|---|
 | a1ecbff5d | none ("Didn't find any major issues") | - | - |
 | a1ecbff5d | carried from the pull request 1208 round: the test pinned the retained record's verdicts in the pull-request suite | survives | the test builds a constructed record and checks that each perturbation fails its own verdict; `--check` keeps the retained-record check |
+| 125409d21 | The per-rank basis check and minimum rows run serially in the parent after the parallel stages | survives | `rank_item` maps them through `parallel.ordered_map`; the rebuilt record keeps its sha256 aa65e151 |
