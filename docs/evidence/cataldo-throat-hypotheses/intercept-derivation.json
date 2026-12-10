@@ -1,0 +1,81 @@
+{
+ "linear": {
+  "basis": [
+   "e",
+   "1",
+   "pi",
+   "gamma",
+   "ln 2"
+  ],
+  "digits_match": [
+   80,
+   200.0
+  ],
+  "e_minus_8_3": "6.29e-15",
+  "e_numeric": "2.66666666666667",
+  "relation": [
+   3,
+   -8,
+   0,
+   0,
+   0
+  ],
+  "s": "1e-18"
+ },
+ "relation": {
+  "R_50_digits": "0.31952881949842627704628533422554073637379660979644",
+  "R_minus_d_closed": "2.67e-35",
+  "basis": [
+   "R",
+   "1",
+   "gamma",
+   "ln 2",
+   "pi",
+   "ln 3",
+   "zeta(3)"
+  ],
+  "pslq_digits": 30,
+  "pslq_maxcoeff": 10000,
+  "refinement_changes": [
+   "2.04e-48",
+   "3.35e-47"
+  ],
+  "relation": [
+   9,
+   -50,
+   24,
+   48,
+   0,
+   0,
+   0
+  ],
+  "relation_on_R_plus_1e-20": null,
+  "runs_digits_match": [
+   [
+    120,
+    200.0
+   ],
+   [
+    140,
+    200.0
+   ],
+   [
+    120,
+    300.0
+   ]
+  ],
+  "s": "1e-35"
+ },
+ "symbolic": {
+  "A": "s**2*(2*log_s/3 - 11/9 + 2*EulerGamma/3 + 2*log(2)/3 - I*pi/3) + 1",
+  "B": "s**3*(-2*I*log_s/3 - pi/3 - 2*I*log(2)/3 - 2*EulerGamma*I/3 + 11*I/9) + s**2*(-pi/6 + 2*pi*log(2)/3) + I*s",
+  "C": "8/9",
+  "I": "pi*(-1 + log(16))/6",
+  "d": "-16*log(2)/3 - 8*EulerGamma/3 + 50/9",
+  "d_minus_closed": "0",
+  "e": "8/3",
+  "e_minus_8_3": "0",
+  "f1_small_rho": "-2*I*rho*log(rho)/3 - pi*rho/3 - 2*I*rho*log(2)/3 - 2*EulerGamma*I*rho/3 + 41*I*rho/36 + 2*log(rho)/3 - 5/12 + 2*EulerGamma/3 + 2*log(2)/3 - I*pi/3 + I/(2*rho) + 1/(6*rho**2)",
+  "log_coefficient": "-8/3"
+ }
+}
