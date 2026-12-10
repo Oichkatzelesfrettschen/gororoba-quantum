@@ -224,3 +224,31 @@ addendum.
   to three, so the record states a bracket, not a resolution. The sector is a fluid at recombination when its
   scattering rate, of order alpha_D^2 T_D, exceeds the Hubble rate, which takes alpha_D above a value between 1e-15
   and 1e-13 [I]. Counts against: a different flavor count, or a ceiling outside 1e-3 relative.
+
+## Addendum 6: review repairs and the s^2 ln^2(1/s) coefficient
+
+Written 2026-12-10 after the local review of the addendum-5 records and before any code change or run below.
+
+- **Perturbed relation control.** The control R + 1e-20 was formed at mpmath's ambient 15 digits, where the shift
+  rounds away (both reviewers), so it tested a 15-digit rounding of R. Repair: form R + 1e-20 inside the 60-digit
+  context and record the applied shift. Predictions: applied shift 1.00e-20 to three digits; no relation of norm at
+  most 1e4 at 30 digits on the perturbed value; the unperturbed vector unchanged at (9, -50, 24, 48, 0, 0, 0). The
+  linear search gets a perturbed control e + 1e-9, predicted to return no relation; e - 8/3 is formed at 60 digits.
+  Counts against: an applied shift off 1e-20, or a relation on either perturbed value.
+- **The s^2 ln^2(1/s) coefficient g.** Both reviewers derive g = 32/9 by hand, one from the second outer Born
+  equation (coefficients 1/9 and 2/9 on rho^-2 ln rho and ln^2 rho) and one from the second inner correction (2/9 on
+  ln^2 x at x^0); the exploratory fit of the earlier record gave 3.5997 with no constant s^2 term in its model.
+  Test: Q(s) = (R - d_closed - (8/3) s)/s^2 at s = 1e-10, 1e-14, 1e-18 and 1e-22 (L = ln(1/s) equally spaced by
+  4 ln 10), each at 120 digits with matching radius 200; Q = g L^2 + h L + k + O(s L^3), so the second difference of
+  Q in L divided by 2 (4 ln 10)^2 is g, and the third difference vanishes up to O(1e-9). Predictions: g = 32/9 within
+  1e-6; the third difference below 1e-6 in absolute value; a second run at 140 digits moves g by less than 1e-9.
+  Counts against: |g - 32/9| above 1e-6, or a third difference above 1e-6 (a missing term).
+- **Wording and controls, no new numbers.** The horizon row compares the magnitude of a flux with a density and
+  leaves the static rows; the factor range of the static rows becomes 1.16 to 1.70. The periodic direction violates
+  the null condition along every null direction with a periodic component (rho + sum p_i n_i^2 = 4 rho n_z^2). In the
+  superradiant band the body's co-rotating energy rises (second law) and its inertial energy falls. The
+  Hochberg-Popov-Sushkov 67 l_P is a root of their local throat condition, where the redshift curvature length is
+  l_P itself; their integrated solution has r0 near 0.02 l_P. The fluid reading of the dark sector takes Blinov and
+  Marques-Tavares' threshold alpha_d >~ 1e-12 (eq. 2.5, equilibrium before T_gamma ~ keV); the rate crossing at
+  recombination (2e-14) is a weaker necessary condition. The zeta mutant runs through the gap function, and a
+  trace-anomaly check (trace = R/(24 pi)) guards the sign of T_uv. Counts against: any existing record value moving.
