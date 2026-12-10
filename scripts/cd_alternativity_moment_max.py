@@ -183,29 +183,39 @@ def certificate(point: list[float], dim: int) -> dict[str, Any]:
         "value": f"{value.numerator}/{value.denominator}",
         "value_float": float(value),
         "above_bound": value > bound(dim),
+        "deficit_float": float(bound(dim) - value),
     }
 
 
-def witness_item(item: tuple[int, tuple[int, ...]]) -> dict[str, int]:
-    """Counts of R over the eight sign patterns (first sign +1) on one support of four basis units, in integers."""
+def witness_item(item: tuple[int, tuple[int, ...]]) -> dict[str, Any]:
+    """Counts of R over the eight sign patterns (first sign +1) on one support of four basis units, in integers, and
+    the first pattern that reaches the largest value on the support."""
     dim, support = item
     basis = np.stack([left_matrix(table_for(dim).astype(np.int64), np.eye(dim, dtype=np.int64)[i]) for i in support])
     signs = np.array([(1, *rest) for rest in itertools.product((1, -1), repeat=3)], dtype=np.int64)
     lms = np.einsum("st,tmq->smq", signs, basis)
     grams = np.einsum("smp,smq->spq", lms, lms)
     counts: dict[str, int] = {}
-    for f in np.sum(grams * grams, axis=(1, 2)).tolist():
-        key = str(Fraction(int(f), 16))
-        counts[key] = counts.get(key, 0) + 1
-    return counts
+    values = [Fraction(int(f), 16) for f in np.sum(grams * grams, axis=(1, 2)).tolist()]
+    for value in values:
+        counts[str(value)] = counts.get(str(value), 0) + 1
+    top = max(range(len(values)), key=lambda i: values[i])
+    return {"counts": counts, "top": str(values[top]), "example": [list(support), signs[top].tolist()]}
 
 
 def witnesses(dim: int) -> dict[str, Any]:
     items = [(dim, support) for support in itertools.combinations(range(dim), 4)]
     histogram: dict[str, int] = {}
-    for counts in parallel.ordered_map(witness_item, items):
-        for key, count in counts.items():
+    example: list[Any] = []
+    best = Fraction(-1)
+    supports = 0
+    for result in parallel.ordered_map(witness_item, items):
+        for key, count in result["counts"].items():
             histogram[key] = histogram.get(key, 0) + count
+        if Fraction(result["top"]) > best:
+            best, example = Fraction(result["top"]), result["example"]
+        if Fraction(result["top"]) == bound(dim):
+            supports += 1
     top = max(histogram, key=Fraction)
     return {
         "dim": dim,
@@ -214,6 +224,8 @@ def witnesses(dim: int) -> dict[str, Any]:
         "max": top,
         "max_count": histogram[top],
         "reaches_bound": Fraction(top) == bound(dim),
+        "supports_reaching_bound": supports,
+        "example": example,
     }
 
 
@@ -246,7 +258,7 @@ def search(dim: int) -> dict[str, Any]:
     require(bool(best), f"no start at {dim}")
     histogram: dict[str, int] = {}
     for v in values_all:
-        key = f"{v:.6f}"
+        key = f"{v:.4f}"
         histogram[key] = histogram.get(key, 0) + 1
     point = np.array(best)
     table = table_for(dim).astype(np.float64)
