@@ -1784,7 +1784,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error -m pytest -q tests/test_cli_self_tests.py -k group09",
       "name": "core-self-test-09",
-      "seconds": 11.5
+      "seconds": 12.5
     },
     {
       "suite": "core",
@@ -1917,9 +1917,18 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error -m pytest -q tests/test_cli_record_checks.py -k group09",
       "name": "core-record-check-09",
-      "seconds": 265.0,
+      "seconds": 240.0,
       "replays": [
-        "docs/evidence/qet-chain-reference/record.json",
+        "docs/evidence/qet-chain-reference/record.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error -m pytest -q tests/test_cli_record_checks.py -k group10",
+      "name": "core-record-check-10",
+      "seconds": 22.0,
+      "replays": [
         "docs/evidence/cd-astro-nulling/result.json"
       ]
     },

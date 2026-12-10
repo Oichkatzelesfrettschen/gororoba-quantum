@@ -122,7 +122,8 @@ def test_a_perturbed_dark_row_changes_the_textbook_counts() -> None:
 
 
 def test_four_term_operand_keeps_its_counts_through_the_pool() -> None:
-    items = nulling.items_of([(1, 10, 18, 25), (2, 10, 18, 26)])[:12]
+    items = [(c, ts) for c in ((1, 10, 18, 25), (2, 10, 18, 26)) for ts in nulling.LIVE_PATTERNS]
+    require(max(nulling.live_item(x)[2] for x in items) > 0)
     require(
         nulling.parallel.ordered_map(nulling.live_item, items, min_items=1) == [nulling.live_item(x) for x in items]
     )
@@ -157,7 +158,9 @@ def test_the_retained_record_carries_the_exact_histograms() -> None:
 
 
 def test_the_sparse_path_equals_the_dense_path_and_conjugation_keeps_the_counts() -> None:
-    items = nulling.items_of([(1, 10, 18, 25), (2, 10, 18, 26), (1, 2, 24, 27), (3, 5, 9, 14)])[::5]
+    items = [(c, ts) for c in ((1, 10, 18, 25), (2, 10, 18, 26), (1, 2, 24, 27)) for ts in nulling.LIVE_PATTERNS]
+    require(max(nulling.xor_item(x)[2] for x in items) > 0)
+    require(nulling.xor_item(items[0])[3] is not None)
     for item in items:
         require(nulling.xor_item(item) == nulling.dense_xor_item(item))
         require(nulling.xor_item(nulling.canonical_item(item)) == nulling.xor_item(item))
@@ -165,6 +168,7 @@ def test_the_sparse_path_equals_the_dense_path_and_conjugation_keeps_the_counts(
         require(nulling.xor_item(conjugate) == nulling.xor_item(item))
 
 
+@pytest.mark.audit
 def test_the_qrng_sample_is_the_draw_of_its_retained_seed() -> None:
     draw = json.loads((ROOT / nulling.QRNG_DRAW).read_text(encoding="utf-8"))
     require(draw["values"][0] == 55329)
@@ -182,3 +186,58 @@ def test_the_retained_record_carries_both_general_samples() -> None:
         require(sample["operands"] == sum(sample["live_histogram"].values()))
         require(sample["live_operands"] == sample["operands"] - sample["live_histogram"]["0"])
     require(record["search_general_sample_qrng"]["seed_source"] == f"{nulling.QRNG_DRAW}#0")
+
+
+def test_the_qrng_generator_fixture() -> None:
+    draw = json.loads((ROOT / nulling.QRNG_DRAW).read_text(encoding="utf-8"))
+    require(draw["values"][0] == 55329)
+    sets = nulling.draw_qrng_sample()
+    require(len(sets) == 768 and sets[:2] == [(5, 10, 11, 23), (1, 6, 11, 28)])
+
+
+def test_overlapping_unequal_eigenvalue_enclosures_are_rejected() -> None:
+    two, three, one, four = Fraction(2), Fraction(3), Fraction(1), Fraction(4)
+    for best, candidate in (((two, three), (one, four)), ((one, four), (two, three)), ((one, three), (two, four))):
+        with pytest.raises(ValueError, match="overlap"):
+            nulling.larger_bounds(best, candidate)
+    require(nulling.larger_bounds((one, one), (two, two)) == (two, two))
+    require(nulling.larger_bounds((two, three), (two, three)) == (two, three))
+
+
+def test_the_record_comparison_is_a_byte_comparison(tmp_path: Path) -> None:
+    def build() -> dict[str, object]:
+        return {"a": 1}
+
+    path = tmp_path / "record.json"
+    path.write_bytes(nulling.canonical(build()).encode())
+    nulling.check(path, build)
+    path.write_bytes(nulling.canonical(build()).encode().replace(b"\n", b"\r\n"))
+    with pytest.raises(SystemExit):
+        nulling.check(path, build)
+
+
+def test_the_zero_vector_is_outside_the_criterion() -> None:
+    require(nulling.nullity([0] * 16) == 16)
+    require(nulling.zero_divisor_criterion([0] * 16) is False)
+
+
+def test_the_positive_vectors_are_distinct_and_positive() -> None:
+    vectors = {tuple(nulling.positive_vector(k)) for k in range(300)}
+    require(len(vectors) == 300 and all(len(v) == 16 and min(v) >= 1 and max(v) <= 9 for v in vectors))
+
+
+def test_the_integer_points_spread_over_the_cube() -> None:
+    points = nulling.integer_points()
+    require(len(points) == 200 and len(set(points)) == 200)
+    require({p[0][0] for p in points} == {-2, -1, 0, 1, 2})
+    for first, second in points:
+        require(
+            sum(t * t for t in first) == sum(t * t for t in second)
+            and sum(x * y for x, y in zip(first, second, strict=True)) == 0
+        )
+
+
+@pytest.mark.parametrize("inputs", [4, 5, 6, 8])
+def test_the_generic_combiner_throughput_is_two_over_n_minus_one_over_n_squared(inputs: int) -> None:
+    row = nulling.generic_row(inputs)
+    require(row["throughput"] == row["throughput_formula"] == str(Fraction(2 * (inputs - 1), inputs * inputs)))

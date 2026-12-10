@@ -11,7 +11,8 @@ eigenvalue of M^H M, read exactly from the characteristic polynomial.
 
 The record holds: the sedenion zero-divisor criterion against exact nullities; the octonion identity L^T L = |a|^2 I;
 the dark, kernel and live counts of named combiners; the exhaustive four-term A_5 search over XOR-closed index sets and
-a retained general sample; the live-kernel count of a fixed integer generic combiner against (N-1)(N-2)/2; and exact
+two retained general samples (a fixed Mersenne Twister seed and a retained ANU QRNG draw); the
+live-kernel count of a fixed integer generic combiner against (N-1)(N-2)/2; and exact
 throughput. Arithmetic is Python int, Fraction and python-flint integer matrices; products come from
 cd_core.left_mult_matrix_exact. Independent operands map through parallel.ordered_map.
 
@@ -52,6 +53,14 @@ SOURCES = ("gororoba_quantum/cd_core.py", "gororoba_quantum/parallel.py", "scrip
 PHASE_NAMES = ("1", "-1", "i", "-i")
 PHASE = {"1": (1, 0), "-1": (-1, 0), "i": (0, 1), "-i": (0, -1)}
 PHASE_PATTERNS = tuple(itertools.product(PHASE_NAMES, repeat=3))
+LIVE_PATTERNS = (
+    ("i", "i", "1"),
+    ("-i", "-i", "1"),
+    ("i", "1", "i"),
+    ("-i", "1", "-i"),
+    ("1", "-1", "i"),
+    ("1", "1", "1"),
+)
 # Gaussian-integer unit phases of the response samples that test the odd symmetry of a kernel exactly.
 SAMPLE_PHASES = ((1, 0), (0, 1), (-1, 0), (0, -1))
 SAMPLE_COUNT = 40
@@ -156,28 +165,28 @@ def a5_pair_nullity(item: tuple[int, int]) -> int:
     return nullity(vector)
 
 
-def orthogonal_pairs(pool: int = 2000) -> list[tuple[tuple[int, ...], tuple[int, ...]]]:
-    """Pure integer 7-vectors in -2..2 with an earlier equal-norm orthogonal partner, in lexicographic order."""
-    by_norm: dict[int, list[tuple[int, ...]]] = {}
-    pairs: list[tuple[tuple[int, ...], tuple[int, ...]]] = []
-    for vector in itertools.product(range(-2, 3), repeat=7):
-        norm = sum(t * t for t in vector)
-        if norm == 0:
-            continue
-        for partner in by_norm.get(norm, ()):
-            if sum(x * y for x, y in zip(vector, partner, strict=True)) == 0:
-                pairs.append((partner, vector))
-                break
-        by_norm.setdefault(norm, []).append(vector)
-        if len(pairs) >= pool:
-            break
-    return pairs
-
-
 def integer_points(count: int = 200) -> list[tuple[tuple[int, ...], tuple[int, ...]]]:
-    pairs = orthogonal_pairs()
-    require(len(pairs) >= count, "too few orthogonal equal-norm pairs")
-    return [pairs[(k * len(pairs)) // count] for k in range(count)]
+    """Pairs of pure integer 7-vectors in -2..2 with equal norm and zero inner product, spread over the whole cube.
+
+    Candidates sit at evenly spaced positions of the lexicographic list of nonzero vectors; each takes the first
+    orthogonal equal-norm partner of its norm class in a cyclic scan from a position the candidate fixes.
+    """
+    vectors = [v for v in itertools.product(range(-2, 3), repeat=7) if any(v)]
+    by_norm: dict[int, list[tuple[int, ...]]] = {}
+    for vector in vectors:
+        by_norm.setdefault(sum(t * t for t in vector), []).append(vector)
+    points: list[tuple[tuple[int, ...], tuple[int, ...]]] = []
+    for position in range(0, len(vectors), len(vectors) // (4 * count)):
+        vector = vectors[position]
+        group = by_norm[sum(t * t for t in vector)]
+        start = position * 7919 % len(group)
+        for offset in range(len(group)):
+            partner = group[(start + offset) % len(group)]
+            if partner != vector and sum(x * y for x, y in zip(vector, partner, strict=True)) == 0:
+                points.append((vector, partner))
+                break
+    require(len(points) >= count, "too few orthogonal equal-norm pairs")
+    return [points[(k * len(points)) // count] for k in range(count)]
 
 
 POINT_VARIANTS = ("all_four", "re_p_shifted", "re_q_shifted", "q_scaled", "q_equal_p", "q_plus_p")
@@ -198,7 +207,9 @@ def point_row(item: tuple[tuple[int, ...], tuple[int, ...]]) -> dict[str, tuple[
 
 
 def positive_vector(index: int) -> list[int]:
-    return [1 + (31 * index + 17 * column + 5 * index * column + column * column) % 9 for column in range(16)]
+    """A strictly positive 16-vector whose first three entries are the base-9 digits of index plus one."""
+    head = [index % 9 + 1, index // 9 % 9 + 1, index // 81 + 1]
+    return head + [1 + (17 * column + 5 * column * column + index) % 9 for column in range(3, 16)]
 
 
 def positive_row(index: int) -> int:
@@ -243,6 +254,7 @@ def sedenion_section() -> dict[str, Any]:
         }
         for name in POINT_VARIANTS
     }
+    require(len({tuple(positive_vector(k)) for k in range(300)}) == 300, "positive vectors repeat")
     positive = parallel.ordered_map(positive_row, list(range(300)), min_items=1)
     unit_pair = [0] * 16
     unit_pair[1] = unit_pair[10] = 1
@@ -252,7 +264,11 @@ def sedenion_section() -> dict[str, Any]:
     a5 = parallel.ordered_map(a5_pair_nullity, [(i, j) for i in range(1, 32) for j in range(i + 1, 32)])
     return {
         "two_term": two_term,
-        "integer_points": {"count": len(points), "variants": variants},
+        "integer_points": {
+            "count": len(points),
+            "first_coordinate_histogram": histogram([p[0][0] for p in points]),
+            "variants": variants,
+        },
         "positive_vectors": {
             "count": 300,
             "nullity_histogram": dict(sorted(Counter(str(n) for n in positive).items())),
@@ -408,10 +424,8 @@ def embedded_bounds(gram_re: list[list[int]], gram_im: list[list[int]]) -> Bound
 def larger_bounds(best: Bounds | None, candidate: Bounds) -> Bounds:
     if best is None:
         return candidate
-    if candidate[0] > best[0] or candidate[0] == best[0] and candidate[1] > best[1]:
-        require(candidate == best or candidate[0] > best[1] or best[0] > candidate[1], "eigenvalue enclosures overlap")
-        return candidate
-    return best
+    require(candidate == best or candidate[0] > best[1] or best[0] > candidate[1], "eigenvalue enclosures overlap")
+    return candidate if candidate[0] > best[0] else best
 
 
 def largest_eigenvalue(real: Rows, imag: Rows) -> Bounds:
@@ -601,6 +615,8 @@ def generic_row(inputs: int) -> dict[str, Any]:
         "live": live,
         "ceiling": (inputs - 1) * (inputs - 2) // 2,
         "rows": len(real),
+        "throughput": bounds_text(*sparse_throughput(rows, inputs)),
+        "throughput_formula": str(Fraction(2 * (inputs - 1), inputs * inputs)),
     }
 
 
@@ -830,8 +846,8 @@ def build_result() -> dict[str, Any]:
 
 
 def check(path: Path, build: Callable[[], dict[str, Any]] = build_result) -> None:
-    expected = canonical(build())
-    actual = path.read_text(encoding="utf-8")
+    expected = canonical(build()).encode("utf-8")
+    actual = path.read_bytes()
     if actual != expected:
         raise SystemExit(f"cd_astro_nulling: {path} differs from the recomputed record")
     print(f"cd_astro_nulling: {path} matches the recomputed record")
@@ -876,22 +892,29 @@ def self_test() -> int:
     expect(all((n == 4) == c for n, c in plain), "criterion against nullity")
     loose = [two_term_row_no_orthogonality(x) for x in items]
     expect(any((n == 4) != c for n, c in loose), "mutation: the criterion without orthogonality keeps agreeing")
-    sample = items_of([(1, 10, 18, 25), (2, 10, 18, 26)])[:8]
+    sample = [(c, ts) for c in ((2, 10, 18, 26), (1, 10, 18, 25), (1, 2, 24, 27)) for ts in LIVE_PATTERNS]
     expect(parallel.ordered_map(live_item, sample, min_items=1) == [live_item(x) for x in sample], "parallel order")
+    expect(max(live_item(x)[2] for x in sample) > 0, "the sample holds no live operand")
     expect(all(xor_item(x) == dense_xor_item(x) for x in sample), "sparse counts differ from the dense counts")
-    expect(canonical_item(sample[1])[1] <= sample[1][1], "conjugation class representative")
+    for item in sample:
+        conjugate = (item[0], tuple(CONJUGATE[t] for t in item[1]))
+        expect(canonical_item(conjugate) == canonical_item(item), "conjugation class representative")
+        expect(xor_item(conjugate) == xor_item(item), "conjugate operands differ")
     with tempfile.TemporaryDirectory() as directory:
         retained = Path(directory) / "record.json"
         retained.write_text(canonical(octonion_section()), encoding="utf-8")
         check(retained, octonion_section)
-        retained.write_text(retained.read_text(encoding="utf-8").replace("true", "false", 1), encoding="utf-8")
-        try:
-            check(retained, octonion_section)
-        except SystemExit:
-            pass
-        else:
-            expect(False, "mutation: a changed record passes the byte comparison")
-    print("cd_astro_nulling: self-test passed: calibration, six mutation controls, parallel order")
+        good = retained.read_bytes()
+        mutants = {"value": good.replace(b"true", b"false", 1), "line ending": good.replace(b"\n", b"\r\n")}
+        for name, mutant in mutants.items():
+            retained.write_bytes(mutant)
+            try:
+                check(retained, octonion_section)
+            except SystemExit:
+                pass
+            else:
+                expect(False, f"mutation: a {name} change passes the byte comparison")
+    print("cd_astro_nulling: self-test passed: calibration, seven mutation controls, parallel order")
     return 0
 
 

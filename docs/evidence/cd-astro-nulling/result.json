@@ -6,42 +6,54 @@
         "dark": 110,
         "kernels": 99,
         "live": 55,
-        "rows": 110
+        "rows": 110,
+        "throughput": "11/72",
+        "throughput_formula": "11/72"
       },
       "32": {
         "ceiling": 465,
         "dark": 930,
         "kernels": 899,
         "live": 465,
-        "rows": 930
+        "rows": 930,
+        "throughput": "31/512",
+        "throughput_formula": "31/512"
       },
       "4": {
         "ceiling": 3,
         "dark": 6,
         "kernels": 3,
         "live": 3,
-        "rows": 6
+        "rows": 6,
+        "throughput": "3/8",
+        "throughput_formula": "3/8"
       },
       "5": {
         "ceiling": 6,
         "dark": 12,
         "kernels": 8,
         "live": 6,
-        "rows": 12
+        "rows": 12,
+        "throughput": "8/25",
+        "throughput_formula": "8/25"
       },
       "6": {
         "ceiling": 10,
         "dark": 20,
         "kernels": 15,
         "live": 10,
-        "rows": 20
+        "rows": 20,
+        "throughput": "5/18",
+        "throughput_formula": "5/18"
       },
       "8": {
         "ceiling": 21,
         "dark": 42,
         "kernels": 35,
         "live": 21,
-        "rows": 42
+        "rows": 42,
+        "throughput": "7/32",
+        "throughput_formula": "7/32"
       }
     },
     "construction": "rows b_a + i b_b and b_a - i b_b for a < b, b_a = e_a - e_(N-1)"
@@ -357,6 +369,13 @@
     },
     "integer_points": {
       "count": 200,
+      "first_coordinate_histogram": {
+        "-1": 40,
+        "-2": 40,
+        "0": 40,
+        "1": 41,
+        "2": 39
+      },
       "variants": {
         "all_four": {
           "criterion_true": 200,
@@ -415,7 +434,7 @@
   "sources_sha256": {
     "gororoba_quantum/cd_core.py": "3ca79d18217bf5803725a9726787cf73e170fdd0727f10156d82018cd605e4f0",
     "gororoba_quantum/parallel.py": "90a8ad476841cbc985e911f5f4eba3494e8594e205cbd1710d0d273c530bab48",
-    "scripts/cd_astro_nulling.py": "7c66d633120902729e28de2e1d2787ae9c7a23c77a530e10dd1806eed2dfb883"
+    "scripts/cd_astro_nulling.py": "911ae88a6d780da38fecc7c4ae0f3f9163c76941b914923e6c7e5b4e86bf4e89"
   },
   "throughput_among_live_operands": {
     "by_live_count": {
