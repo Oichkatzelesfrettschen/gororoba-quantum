@@ -207,8 +207,11 @@ doi 10.1051/0004-6361/201832847. Two corrections from the cross-session review o
 from the review, not re-opened in this record): doi 10.1051/0004-6361/202346118, "High-contrast detection of
 exoplanets with a kernel-nuller at the VLTI", is a study of the astrophysical potential of a VLTI kernel nuller
 (38 targets), not an on-sky detection; and arXiv 2602.23946 (Hypercomplex Phase Retrieval) overlaps arXiv 2310.17660,
-so the earlier paper is the one to cite. The closure-phase count (N - 1)(N - 2)/2 comes from the arbitrary-aperture
-kernel-nuller construction named in that review; this record derives the bound from the dimension count above.
+so the earlier paper is the one to cite. The arbitrary-aperture construction is Laugier, Cvetojevic and Martinache 2020,
+"Kernel nullers for an arbitrary number of apertures", A&A 642, A202, doi 10.1051/0004-6361/202038866 (arXiv 2008.07920).
+Its Sect. 4.2 reports that the largest number of independent kernel nulls it obtained for a non-redundant array always
+equaled the number of independent closure phases, (N - 1)(N - 2)/2, an observation from its designs (10 kernel nulls
+for its six-input combiner) and not a proof; this record derives the bound from the dimension count above.
 
 ## Residual risk
 
