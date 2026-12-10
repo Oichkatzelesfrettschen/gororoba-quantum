@@ -722,6 +722,7 @@ def left_box_item(item: tuple[Any, ...]) -> dict[str, Any]:
     terms = potential_terms()
     c_lo, c_hi = ope.c_bounds()
     box = Box(s_lo, s_hi, c_lo, c_hi)
+    t_item = time.time()
     try:
         eps = olver_eps(box, RHO_1)
         res = integrate(box, RHO_1, eps, ends, terms)
@@ -729,6 +730,11 @@ def left_box_item(item: tuple[Any, ...]) -> dict[str, Any]:
         failure = None
     except SystemExit as exc:
         res, worst, failure = None, math.inf, str(exc)
+    print(
+        f"left Im [{s_lo.imag:.6g}, {s_hi.imag:.6g}] depth {depth} worst {worst:.3g} {time.time() - t_item:.1f} s",
+        file=sys.stderr,
+        flush=True,
+    )
     if worst <= REL_TARGET or depth >= MAX_HALVINGS:
         return {
             "boxes": [res] if res else [],
@@ -774,8 +780,10 @@ def tracked_item(item: tuple[str, list[float], bool]) -> dict[str, Any]:
     c = float(sp.Rational(c_s))
     terms = potential_terms(comparison)
     box = Box(s, s, c, c)
+    t_item = time.time()
     eps = olver_eps(box, RHO_1_TRACKED, comparison)
     res = integrate(box, RHO_1_TRACKED, eps, (RHO_TRACKED_END, RHO_TRACKED_END), terms)
+    print(f"tracked C {c_s} comparison {comparison} {time.time() - t_item:.1f} s", file=sys.stderr, flush=True)
     return {"C": c_s, "s": [s.real, s.imag], "comparison": comparison, **res}
 
 
