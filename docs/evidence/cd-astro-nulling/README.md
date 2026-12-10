@@ -116,25 +116,47 @@ textbook design on live kernels per input, and none of the XOR-closed family bea
 
 [predictions-extension.md](predictions-extension.md) fixed four predictions before the exhaustive runs of
 `scripts/cd_astro_nulling_extension.py`, which reuses this record's exact counts and throughput enclosure unchanged
-and writes [extension_result.json](extension_result.json). Each family is exhaustive; conjugate operands are
-evaluated once and counted twice.
+and writes [extension_result.json](extension_result.json). Each family is exhaustive. Each conjugation class is
+evaluated once and weighted by its size: 1 for a real phase pattern, 2 for a complex one.
 
 | Family | Index sets | Operands | Operands with a live kernel | Maximum live | Best throughput among live operands |
 |---|---|---|---|---|---|
 | Six terms, index XOR 0 | 27,776 | 28,442,624 | 0 | 0 | none |
 | Eight terms, cosets of a 3-dimensional subspace of F_2^5 | 620 | 10,158,080 | 148,890 | 8 (252 operands) | 3/8 (exact; live count 6) |
-| Eight textbook four-input nullers | - | - | - | 24 | 3/4 |
+| Eight textbook four-input nullers, 56 outputs | - | - | - | 24 | 3/4 |
+| 32-output Hadamard unitary (module docstring) | - | - | - | 15 | 31/32 |
 
 - E1 holds: no six-term operand has a live kernel, so its share is 0, under the 1% bound.
 - E2 holds: the eight-term maximum is 8, at most 12.
 - E3 holds: no operand reaches 24 live kernels or exceeds throughput 3/4. Per input the best family gives 8/32 = 1/4
   live kernels, a third of the textbook 3/4.
-- E4 misses: the best eight-term throughput is 3/8, at index set {1, 2, 9, 10, 17, 18, 25, 26}, above the four-term
-  maximum 1/4 that E4 named. The miss refutes E4 alone; the operand still has half the textbook throughput and a
-  quarter of its live kernels.
+- E4 misses: the best eight-term throughput is 3/8, at index set {1, 2, 9, 10, 17, 18, 25, 26} with phases
+  (1, -i, i, -1, -1, i, -i, 1), above the four-term maximum 1/4 that E4 named. That operand has 24 dark rows, 12
+  kernels and 6 live kernels, the same counts on the sparse and the dense path. The miss refutes E4 alone; the operand
+  still has half the textbook throughput and a quarter of its live kernels.
 
-Scope: four, six and eight terms with coefficients in {1, -1, i, -i} and these index-set families. Other term counts,
-other coefficient sets and non-coset eight-term sets are untested.
+The record keeps the largest lower and the largest upper throughput endpoint apart, since enclosures of different
+operands can overlap, and reads a threshold prediction as `inconclusive` when the two straddle it. Here both
+endpoints equal 3/8. All 84 operands at 3/8 have live count 6, so no operand reaches the throughput maximum and the
+live maximum at once.
+
+**Why six terms carry no kernel.** The diagonal of the even response is the F_2^5 convolution of the dark-row
+weights with the support indicator, since every occupied entry has modulus 1. Each Walsh eigenvalue of that
+convolution is 6 - 2m, with m the count of support points on which the character is -1. Index XOR 0 makes m even, so
+each eigenvalue is one of 6, 2, -2, -6, the convolution is invertible and only zero weights solve the kernel
+equation. The proof covers every equal-modulus support of size 2 mod 4 with XOR 0; the exhaustive run is its check.
+A six-term set with nonzero XOR, or unequal moduli, escapes the argument and is outside this search.
+
+**Block structure of the eight-term optimum.** XOR with 1 maps {1, 2, 9, 10, 17, 18, 25, 26} onto the subspace
+spanned by 3, 8 and 16. A support s + H sends each input coset q + H to the output coset q + s + H, so a row
+permutation splits the 32 x 32 matrix into four 8 x 8 blocks: live counts add across blocks, and the largest Gram
+eigenvalue is the largest block's. The four octonion-copy cosets {0..7}, {8..15}, {16..23} and {24..31} carry no live
+operand (measured, all 65,536 operands).
+
+Scope: four, six and eight terms with coefficients in {1, -1, i, -i}, the four-term families above, six-term sets
+with index XOR 0 and eight-term cosets. Six-term sets with nonzero XOR, non-coset eight-term sets, other term counts
+and other coefficient sets are untested. The textbook bank is the per-unit benchmark; the Hadamard unitary shows
+that a lossless 32-output combiner exceeds every searched Cayley-Dickson operand on both measures.
 
 ## Validation
 
@@ -147,8 +169,11 @@ and one BLAS thread each measured these times.
 | `"$PYTHON" -B -W error scripts/cd_astro_nulling.py --check docs/evidence/cd-astro-nulling/result.json` | exit 0, 9 s with four workers |
 | `"$PYTHON" -B -W error scripts/cd_astro_nulling.py --self-test` | exit 0, 1.4 s; calibration on the textbook and Bracewell combiners, six mutation controls |
 | `"$PYTHON" -B -W error -m pytest -q tests/test_cd_astro_nulling.py` | 35 passed |
-| `"$PYTHON" -B -W error -m pytest -q tests/test_cli_record_checks.py -k cd_astro` (a row of gate `core-record-check-09`, one worker) | exit 0, 21 s |
-| `"$PYTHON" -B -W error -m pytest -q tests/test_cli_self_tests.py -k cd_astro` (a row of gate `core-self-test-09`) | exit 0, 1 s |
+| `"$PYTHON" -B -W error -m pytest -q tests/test_cli_record_checks.py -k group10` (gate `core-record-check-10`, one worker) | exit 0, 21 s |
+| `"$PYTHON" -B -W error scripts/cd_astro_nulling_extension.py --check docs/evidence/cd-astro-nulling/extension_result.json` (gate `core-cd-astro-nulling-extension-check`, all workers) | exit 0, 251 s with 32 workers at load average 64 |
+| `"$PYTHON" -B -W error scripts/cd_astro_nulling_extension.py --self-test` | exit 0, 0.8 s; family sizes, orbit coverage, a non-affine mutant, the four-term maximum, the 3/8 witness sparse against dense, a straddling verdict, both baselines |
+| `"$PYTHON" -B -W error -m pytest -q tests/test_cd_astro_nulling_extension.py` | 11 passed |
+| `"$PYTHON" -B -W error -m pytest -q tests/test_cli_self_tests.py -k cd_astro` (rows of gate `core-self-test-09`) | exit 0, 1.7 s for both rows |
 | `"$PYTHON" ci/pinned_tool.py ruff format --target-version py313 --check`, `ruff check` and `mypy` on the producer and the test | pass |
 | `"$PYTHON" scripts/check_markdown_links.py` | pass |
 
@@ -172,9 +197,9 @@ of the prediction add to 210.
 | `docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json` (seed of the QRNG sample) | ffd901aba8f3fa2d132762a2a219b1c22b66cd7286f494580b7d448f656cc2dd |
 | `scripts/cd_astro_nulling.py` | e082dfcc7334493d6ddc76f2497b38e2912d956a6d603978094bb1d4501d6809 |
 | `tests/test_cd_astro_nulling.py` | 238476c185f513b5992d39d3a1cfe257b3b5b68447095d284b45df844d9dc8ac |
-| `extension_result.json` | f9ea77be1a3a071590dc4b94f15d7e27a76a0fbc4639fadbacb0d8cbd62db95f |
-| `scripts/cd_astro_nulling_extension.py` | b6c563d93e05e129c48d6860a9e9d1bfe2300aa3fd0334f432f110638e734f99 |
-| `tests/test_cd_astro_nulling_extension.py` | 156ff29720b99c11e2ac39de1b2ff2791dc7f95d68d3a61e58b34629235a15d4 |
+| `extension_result.json` | 446ab0a7d772cd4c9d49c5abc2b1d4225d03a5728b31ecce5783fc0b7467e0aa |
+| `scripts/cd_astro_nulling_extension.py` | 28ce8566884762fe52d1337250744459aa55270620ed95ea292c8427d48f03bd |
+| `tests/test_cd_astro_nulling_extension.py` | 2a4de9dbd0678c4ae7c519ef219462821ffb098eaf78383f1becf34580e17212 |
 | `predictions-extension.md` | 64dcebeceb7f39ee8c4fd783b6a20fc5d26d2c4f5195770d9b37464257fa765b |
 
 [predictions.md](predictions.md) carries the five prediction files, the deviation and the QRNG-sample prediction with their recorded times:
@@ -243,10 +268,11 @@ for its six-input combiner) and not a proof; this record derives the bound from 
 
 ## Residual risk
 
-- The search covers four-term operands with leading coefficient 1 and phases in {1, -1, i, -i}: the exhaustive
-  XOR-closed family and two retained general samples. A live count above 6 stays open outside these families, and a
-  throughput above 1/4 stays open outside the XOR-closed family, which alone computes throughput; the claim "no
-  operand beats the textbook design" holds on the searched sets and the measure each computes.
+- The search covers operands with leading coefficient 1 and phases in {1, -1, i, -i}: four terms (the exhaustive
+  XOR-closed family and two retained general samples), six terms with index XOR 0 and eight-term cosets. The best
+  searched values are 8 live kernels and throughput 3/8, both from eight-term cosets. Six-term sets with nonzero XOR,
+  non-coset eight-term sets and four-term sets outside the XOR-closed family (whose throughput is uncomputed) stay
+  open; the claim "no operand beats the textbook design" holds on the searched sets and the measure each computes.
 - The first general sample (seed 20261209) is a retained draw from a Mersenne Twister seed that is not a quantum-random
   value; the QRNG sample answers that by drawing again through the seed route. Both samples cover about 770 of the 35,960
   four-subsets.
