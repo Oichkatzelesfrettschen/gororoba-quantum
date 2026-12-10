@@ -252,3 +252,32 @@ Written 2026-12-10 after the local review of the addendum-5 records and before a
   Marques-Tavares' threshold alpha_d >~ 1e-12 (eq. 2.5, equilibrium before T_gamma ~ keV); the rate crossing at
   recombination (2e-14) is a weaker necessary condition. The zeta mutant runs through the gap function, and a
   trace-anomaly check (trace = R/(24 pi)) guards the sign of T_uv. Counts against: any existing record value moving.
+
+## Addendum 7: second-round repairs, the s^3 ln(1/s) term and a closed form for h
+
+Written 2026-12-10 after the second review round (agy Carbon, grok, opencode on GLM-5.4 and Muse, vibe) and before
+any code change or run below. Addendum 6 and its outcome row stay as recorded.
+
+- **Debiased coefficients.** The third difference of addendum 6 (-2.47e-8) is the remainder of Q at s = 1e-10, not a
+  vanishing O(1e-9) term, and it biases g by -third/(2 (4 ln 10)^2) = 1.46e-10, all of g - 32/9 (three reviewers). The
+  record takes g, h and k from the three points s = 1e-14, 1e-18 and 1e-22, whose own remainder is about 1e-4 of that.
+  Predictions: |g - 32/9| < 1e-12; the 85-digit R strings of the 140-digit runs move g by less than 1e-12.
+- **The s^3 ln(1/s) term of D.** agy derives [s^3 ln(1/s)] D = 32/3 from the outer real part (2 pi/9) rho ln rho of
+  the second Born term. Test: the remainder of Q at s = 1e-10 against the quadratic through the other three points,
+  divided by s ln(1/s), predicted 32/3 within 3 percent (the O(s) term is the uncounted part). Counts against: a value
+  outside [10.35, 10.99].
+- **A closed form for h.** agy derives h = (8/3) d + 152/135 - 32/(3 pi^2) = 2128/135 - (64/9) gamma - (128/9) ln 2
+  - 32/(3 pi^2) = 0.897243485737 from the second inner correction, without the second Born term. Prediction: the
+  debiased h lies within 1e-10 of it. Counts against: a gap above 1e-10.
+- **A longer relation search.** R - (8/3) s at s = 1e-35 removes the e s term, leaving O(s^2 ln^2 s), about 1e-66, below
+  the solver's refinement floor (3.4e-47). PSLQ at 45 digits (tolerance 1e-43, coefficients up to 1e4) on
+  (R - (8/3) s, 1, gamma, ln 2, pi, ln 3, zeta(3), pi^2): predicted (9, -50, 24, 48, 0, 0, 0, 0), and no relation on
+  the value plus 1e-35 formed at 60 digits. Counts against: another vector, or a relation on the perturbed value.
+- **Conservation in the tensor checks.** Static conservation in conformal gauge reads (T_uu - T_uv)' + 2 phi' T_uv = 0
+  (derivatives in r*). Prediction: it holds on the throat and on Schwarzschild, and a mutant with T_uu + phi' phi''/(48 pi)
+  and the matching density, which passes the density and trace checks, fails it.
+- **Wording.** In the superradiant band the body's co-rotating energy rises and its inertial energy falls; in the
+  body's rest frame the wave's frequency omega - m Omega is negative and absorption turns into amplification (Brito,
+  Cardoso and Pani, eq. 3.50 and the text after it); the note drops the energy-of-the-wave phrasing. Blinov and
+  Marques-Tavares state eq. 2.5 for non-Abelian dark radiation; for a dark photon with charged fermions the rate of the
+  same order makes it an estimate [I], and it conditions both fluid counts. No other existing value moves.
