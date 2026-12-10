@@ -116,7 +116,7 @@ def mismatch(s: Any, c: Any, rho: Any, eq: dict[str, Any], weak: bool = False) -
     sf = f.sqrt()
     d = (f + e).sqrt()
     s_sum = d + sf
-    if not (bool(sf.real > 0) and bool(s_sum.real > 0)):
+    if not (bool(sf.real > 0) and bool(d.real > 0) and bool(s_sum.real > 0)):
         return flint.acb("inf"), sf, e, d
     t = (0 if weak else qq / 2) + fr / (4 * f) - e / s_sum
     return t, sf, e, d
