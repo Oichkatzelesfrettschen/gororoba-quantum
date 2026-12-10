@@ -327,12 +327,22 @@ def finite(*values: Any) -> bool:
     return all(isinstance(v, (int, float)) and math.isfinite(v) for v in values)
 
 
+def stored_distance(row: dict[str, Any]) -> float:
+    """The spectrum distance recomputed from the stored best spectrum."""
+    spectrum = sorted(row["best_spectrum"])
+    target = zero_divisor_spectrum(row["dim"])
+    if len(spectrum) != len(target) or not finite(*spectrum):
+        return math.inf
+    return float(max(abs(x - y) for x, y in zip(spectrum, target, strict=True)))
+
+
 def bounded(row: dict[str, Any]) -> bool:
     """No start above the bound: every kind has starts, a finite excess at most CONTROL_TOL and no count above, and
     the integer certificate is not above."""
     kinds = row["starts"].values()
     return (
-        bool(kinds)
+        row["bound"] == str(bound(row["dim"]))
+        and bool(kinds)
         and all(part["starts"] > 0 and finite(part["max_excess"]) for part in kinds)
         and all(part["max_excess"] <= CONTROL_TOL and part["above_bound"] == 0 for part in kinds)
         and row["certificate"]["above_bound"] is False
@@ -340,10 +350,14 @@ def bounded(row: dict[str, Any]) -> bool:
 
 
 def reached(row: dict[str, Any]) -> bool:
+    """A start ends at the bound with the zero-divisor spectrum; the stored distance must agree with the stored
+    spectrum, and some kind must count a start at the bound."""
     return (
         finite(row["best_gap"], row["spectrum_distance"])
         and -CONTROL_TOL <= row["best_gap"] <= REACH_TOL
         and row["spectrum_distance"] <= REACH_TOL
+        and stored_distance(row) <= REACH_TOL
+        and sum(part["reach_bound"] for part in row["starts"].values()) >= 1
     )
 
 
@@ -361,7 +375,9 @@ def verdicts(record: dict[str, Any]) -> dict[str, Any]:
     out["P3_bound"] = bounded(rows[64])
     out["P3_reach"] = reached(rows[64])
     out["P4"] = all(
-        finite(rows[d]["hessian_top"]) and rows[d]["hessian_top"] <= 1e-6 * float(bound(d)) for d in (16, 32, 64)
+        finite(rows[d]["hessian_top"], rows[d]["hessian_bottom"])
+        and rows[d]["hessian_bottom"] <= rows[d]["hessian_top"] <= 1e-6 * float(bound(d))
+        for d in (16, 32, 64)
     )
     out["witness_reaches_bound"] = {str(w["dim"]): w["reaches_bound"] for w in record["witnesses"]}
     out["witness_supports_are_lifts"] = {
@@ -398,11 +414,25 @@ def gate_view(record: dict[str, Any]) -> dict[str, Any]:
 
 
 def recheck_certificates(record: dict[str, Any]) -> None:
+    """Each stored certificate: its value from its numerators in integers, its verdict, and its tie to the search,
+    through R at the rounded point against the best end value and its spectrum against the stored best spectrum."""
     for row in record["search"]:
+        dim = row["dim"]
         cert = row["certificate"]
-        value = exact_value([int(x) for x in cert["numerators"]], row["dim"])
-        require(f"{value.numerator}/{value.denominator}" == cert["value"], f"certificate value at {row['dim']}")
-        require((value > bound(row["dim"])) == cert["above_bound"], f"certificate verdict at {row['dim']}")
+        numerators = [int(x) for x in cert["numerators"]]
+        value = exact_value(numerators, dim)
+        require(f"{value.numerator}/{value.denominator}" == cert["value"], f"certificate value at {dim}")
+        require((value > bound(dim)) == cert["above_bound"], f"certificate verdict at {dim}")
+        best = float(bound(dim)) - row["best_gap"]
+        require(abs(float(value) - best) <= 1e-6 * max(1.0, best), f"certificate far from the best end at {dim}")
+        point = np.array([float(Fraction(x, 1)) for x in numerators])
+        point /= np.linalg.norm(point)
+        lm = left_matrix(table_for(dim).astype(np.float64), point)
+        spectrum = np.linalg.eigvalsh(lm.T @ lm)
+        require(
+            float(np.max(np.abs(spectrum - np.array(row["best_spectrum"])))) <= 1e-6,
+            f"certificate spectrum differs from the best spectrum at {dim}",
+        )
 
 
 def self_test() -> None:
@@ -415,6 +445,19 @@ def self_test() -> None:
         step[j] = 1e-6
         numeric = (value_and_gradient(a + step, table)[0] - value_and_gradient(a - step, table)[0]) / 2e-6
         require(abs(numeric - grad[j]) <= 1e-5 * max(1.0, abs(grad[j])), f"gradient component {j}")
+    unit = a / np.linalg.norm(a)
+    analytic = tangent_hessian(unit, table)
+    basis = np.linalg.svd(unit[None, :])[2][1:].T
+    columns = []
+    for j in range(16):
+        step = np.zeros(16)
+        step[j] = 1e-4
+        columns.append((gradient_f(unit + step, table) - gradient_f(unit - step, table)) / 2e-4)
+    numeric_h = np.array(columns)
+    f_unit = float(value_and_gradient(unit, table)[0])
+    numeric_eigen = np.linalg.eigvalsh(basis.T @ ((numeric_h + numeric_h.T) / 2 - 4 * f_unit * np.eye(16)) @ basis)
+    scale = max(1.0, float(np.max(np.abs(analytic))))
+    require(float(np.max(np.abs(numeric_eigen - analytic))) <= 1e-4 * scale, "tangent Hessian against differences")
     require(
         abs(value_and_gradient(rng.standard_normal(8), table_for(8).astype(np.float64))[0] - 8) < 1e-12,
         "Hurwitz value at 8",
@@ -488,7 +531,10 @@ def main(argv: list[str] | None = None) -> int:
         args.out.write_text(dump(record), encoding="utf-8")
         print(f"wrote {args.out}")
         return 0
-    compare(record, json.loads(args.replay_full.read_text(encoding="utf-8")))
+    stored = json.loads(args.replay_full.read_text(encoding="utf-8"))
+    require(verdicts(stored) == stored["verdicts"], "the stored verdicts differ from the stored values")
+    recheck_certificates(stored)
+    compare(record, stored)
     print(f"{args.replay_full} replays in full")
     return 0
 

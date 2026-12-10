@@ -58,7 +58,7 @@ holds it, and nothing here relies on it.
 
 ## Results
 
-Every prediction holds (`verdicts` in the record): C1, C2, P1, P2, P3 and P4.
+Every prediction holds (`verdicts` in the record): C1, C2, P1, P2, P3 (`P3_bound` and `P3_reach`) and P4.
 
 - **Controls.** At d = 4 and 8 every start returns R = d to within 6e-15, the Hurwitz value. At d = 16 every start
   ends at 24, the proved maximum.
@@ -84,6 +84,8 @@ zero, and all the others are at most -64 at d = 16, -320 at 32 and -1344 at 64.
   (u, v), with u and v orthogonal imaginary octonions of equal norm, form a Stiefel manifold V_2(R^7) of dimension 11,
   and Theorem 8.2 lifts each of them upward.
 - Falsifier: a maximizer whose zero set has another dimension.
+- Observation (three points, no prediction): the lowest tangent eigenvalue equals -4(R - 8) at d = 16, 32 and 64. It
+  predicts -5440 at d = 128, an untested value.
 
 **Exact attainment.** At d = 32, 168 sign vectors on 42 four-element
 supports reach R = 88 exactly in integers, for example a = e_1 + e_10 + e_18 - e_25. No four-blade sign vector exceeds
@@ -118,7 +120,8 @@ exactly in integers. Its replay compares the rest. No prediction changed.
 - **Full.** `"$PYTHON" -W error ../scripts/cd_alternativity_moment_max.py --replay-full`, from `gororoba_quantum/`
   (gate `core-cd-alternativity-max`), recomputes the record from the seed. It compares every float within 1e-6 of
   max(1, abs(value)) and every integer, flag and exact fraction exactly. The exceptions are the certificate numerators
-  and values, which `recheck_certificates` verifies exactly in integers. It takes about 9 seconds on two workers.
+  and values. `recheck_certificates` verifies those exactly in integers, and ties each certificate to the search
+  through its R and its spectrum. Both `--check` and `--replay-full` run it. It takes about 9 seconds on two workers.
 - **Partial.** `--check` recomputes the parts at or below d = 16.
 - **Self-test.** `--self-test` checks:
   - the gradient and the tangent Hessian against central differences;

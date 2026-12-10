@@ -24,6 +24,9 @@ def stored() -> dict[str, Any]:
     return record
 
 
+STORED_STARTS_64: dict[str, Any] = stored()["search"][4]["starts"]
+
+
 def test_self_test() -> None:
     amax.self_test()
 
@@ -62,6 +65,16 @@ def test_stored_certificates_are_exact() -> None:
     amax.recheck_certificates(stored())
 
 
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [("value", "89/1"), ("above_bound", True), ("numerators", ["1", "1"] + ["0"] * 30)],
+)
+def test_certificate_recheck_rejects_a_changed_certificate(field: str, value: Any) -> None:
+    record = mutated(("search", 3, "certificate", field), value)
+    with pytest.raises((RuntimeError, ValueError)):
+        amax.recheck_certificates(record)
+
+
 def mutated(path: tuple[Any, ...], value: Any) -> dict[str, Any]:
     record = copy.deepcopy(stored())
     node: Any = record
@@ -88,6 +101,10 @@ def mutated(path: tuple[Any, ...], value: Any) -> dict[str, Any]:
         ("P3_bound", ("search", 4, "starts", "gaussian", "max_excess"), 1.0),
         ("P3_reach", ("search", 4, "best_gap"), math.nan),
         ("P4", ("search", 4, "hessian_top"), 1.0),
+        ("P4", ("search", 3, "hessian_bottom"), 1.0),
+        ("P1", ("search", 3, "bound"), "89"),
+        ("P2", ("search", 3, "best_spectrum"), [88.0] + [0.0] * 31),
+        ("P3_reach", ("search", 4, "starts"), {k: {**v, "reach_bound": 0} for k, v in STORED_STARTS_64.items()}),
     ],
 )
 def test_verdicts_reject_a_failing_record(verdict: str, path: tuple[Any, ...], value: Any) -> None:
