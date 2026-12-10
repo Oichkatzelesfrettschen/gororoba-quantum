@@ -403,11 +403,14 @@ def defect_coefficients(t: np.ndarray, qn: list[list[list[Any]]]) -> np.ndarray:
     arrays: sums of complex products, no transform; the padding adds exact zeros). Each output coefficient is a sum
     of at most m = (N_X + 1)(K_S + 1)(K_C + 1) complex products. Rounding bound, derived here: with u = 2^-53 and
     k u < 1, a chain of k roundings multiplies a value by a factor within (1 + u)^k - 1 <= k u / (1 - k u) = gamma_k of
-    1. A complex product rounds its real and imaginary parts after one multiplication and one addition each, and a sum
-    of m terms adds at most m - 1 further roundings to each term, so every term carries a relative perturbation of
-    at most gamma_(m + 2) on each part. Since |Re(xy)| and |Im(xy)| are each at most |x| |y|, the error of the
-    coefficient is at most 2 gamma_(m + 2) sum |x_i| |y_i| <= gamma (|L~| * |L~|) with
-    gamma = 4 (m + 4) u / (1 - 4 (m + 4) u), which also covers the three additions of the defect. The Q coefficients
+    1. With x = a + ib and y = c + id,
+    the real part of a product is fl(fl(ac) - fl(bd)): each of ac and bd carries its own factor within gamma_2 of 1
+    after the subtraction, so its error is at most gamma_2 (|ac| + |bd|) <= gamma_2 |x| |y|, and likewise for the
+    imaginary part with ad and bc. A sum of m terms adds at most m - 1 further roundings to each product, so the
+    error of each part of the coefficient is at most gamma_(m + 1) sum |x_i| |y_i|, and of its modulus at most
+    2 gamma_(m + 1) sum |x_i| |y_i| <= gamma (|L~| * |L~|) with gamma = 4 (m + 4) u / (1 - 4 (m + 4) u), which also
+    covers the three additions of the defect. These factors hold in the normal range; the underflow allowance below
+    covers the rest. The Q coefficients
     enter as doubles; the distance from each double to its ball covers both the ball radius and the conversion.
     """
     qa = np.zeros((2 * N_X + 1, 2 * K_S + 1, 2 * K_C + 1), dtype=complex)
@@ -426,7 +429,11 @@ def defect_coefficients(t: np.ndarray, qn: list[list[list[Any]]]) -> np.ndarray:
     gam = 4 * m * U_ROUND / (1 - 4 * m * U_ROUND)
     dpart = np.zeros_like(asq)
     dpart[:N_X, : K_S + 1, : K_C + 1] += np.abs(t[1:]) * np.arange(1, N_X + 1)[:, None, None]
-    return np.abs(d) * (1 + gam) + gam * (asq + dpart + np.abs(qa)) * (1 + gam) + qr
+    # Underflow: each product or sum that lands below the normal range adds an absolute error of at most one
+    # subnormal ulp (2^-1074) per real part, which relative factors do not cover; m operations per coefficient,
+    # for the real and imaginary parts and the final evaluation, give at most 16 m ulps.
+    eta = 16 * m * 2.0**-1074
+    return np.abs(d) * (1 + gam) + gam * (asq + dpart + np.abs(qa)) * (1 + gam) + qr + eta
 
 
 def _kron_square(t: np.ndarray) -> np.ndarray:
@@ -444,16 +451,24 @@ def _kron_square(t: np.ndarray) -> np.ndarray:
 
 def defect_bound(coef: np.ndarray, box: Box, h: float) -> float:
     """Upper bound of |dL~/dx + L~^2 - Q_N| over |x| <= h and the box, from defect_coefficients (the Q tail is added
-    separately). The weighted sum of nonnegative terms adds a relative error of at most gamma of its length, absorbed
-    in the factor (1 + 4 gamma_total)."""
-    w = (
-        (h ** np.arange(2 * N_X + 1))[:, None, None]
-        * (box.rs ** np.arange(2 * K_S + 1))[None, :, None]
-        * (box.rc ** np.arange(2 * K_C + 1))[None, None, :]
-    )
-    tot = float(np.sum(coef * w))
-    gtot = 8 * coef.size * U_ROUND
-    return tot * (1 + 4 * gtot) + 1e-300
+    separately). The polynomial with nonnegative coefficients is evaluated by nested Horner in rc, rs and h, so no
+    power of h is formed alone. Each multiply-add of nonnegative values rounds twice, and the nesting depth is below
+    the operation count ops, so the computed value is within gamma_ops of the exact sum, covered by
+    (1 + 4 ops u)(1 + 4 u). A multiplication that underflows adds at most 2^-1075 in absolute value, and the later
+    multiplications scale it by at most A = max(1, h)^(2 N_X) max(1, rs)^(2 K_S) max(1, rc)^(2 K_C); the allowance
+    2 ops 2^-1074 A covers every such term."""
+    acc = coef[:, :, -1].copy()
+    for j in range(coef.shape[2] - 2, -1, -1):
+        acc = acc * box.rc + coef[:, :, j]
+    acc2 = acc[:, -1].copy()
+    for k in range(acc.shape[1] - 2, -1, -1):
+        acc2 = acc2 * box.rs + acc[:, k]
+    tot = float(acc2[-1])
+    for n in range(acc2.shape[0] - 2, -1, -1):
+        tot = tot * h + float(acc2[n])
+    ops = 2 * coef.size
+    amp = max(1.0, h) ** (2 * N_X) * max(1.0, box.rs) ** (2 * K_S) * max(1.0, box.rc) ** (2 * K_C)
+    return tot * (1 + 4 * ops * U_ROUND) * (1 + 4 * U_ROUND) + 2 * ops * 2.0**-1074 * amp + 1e-300
 
 
 def coef_balls(t: np.ndarray, n: int) -> list[list[Any]]:
@@ -548,13 +563,14 @@ def integrate(box: Box, rho_1: float, eps: float, rho_end: Any, terms: dict[str,
             prev = (h, d)
             h = max(h / 2, MIN_STEP)
         # Snap the step so that it ends at hi or at lo and never inside (lo, hi): the enclosure over [lo, hi] below
-        # then evaluates the step polynomial only on [-h, 0]. The bounds are recomputed at the step actually taken,
-        # since rho_j - h rounds and the snap changes h.
+        # then evaluates the step polynomial only on [-h, 0]. The trial bounds above are recomputed whenever the
+        # step length changes, since rho_j - h rounds and the snap changes h. With 2 rho_new >= rho_j the difference
+        # rho_j - rho_new is exact (Sterbenz), so h_taken is the step the polynomial covers.
         rho_new = rho_j - h
         if rho_new < hi:
             rho_new = lo if rho_j <= hi else hi
         h_taken = rho_j - rho_new
-        ope.require(rho_new + h_taken == rho_j, "inexact step")
+        ope.require(2 * rho_new >= rho_j and rho_new + h_taken == rho_j, "inexact step")
         if h_taken != h:
             h = h_taken
             d = ope.up(flint.arb(defect_bound(coef, box, h)) + flint.arb(q_tail_bound(box, rho_j, h, terms)))
@@ -585,13 +601,16 @@ def integrate(box: Box, rho_1: float, eps: float, rho_end: Any, terms: dict[str,
             for n in range(N_X, -1, -1):
                 center = center * flint.arb(lo - rho_j) + flint.acb(complex(t[n, 0, 0]).real, complex(t[n, 0, 0]).imag)
             low = abs(val).lower()
+            # Relative to abs(L~); relative to abs(L) the bound is e / (low - e) when low > e.
             rel = ope.up(flint.arb(e_cover) / low) if low > 0 else math.inf
+            cser = (float(center.real.mid()), float(center.imag.mid()))
             out_ends.append(
                 {
                     "rho_end": [lo, hi],
-                    "L_center": [float(center.real.mid()), float(center.imag.mid())],
+                    "L_center": list(cser),
                     "L_box_mid": [float(val.real.mid()), float(val.imag.mid())],
-                    "L_box_rad": ope.up(abs(val - center)),
+                    # Measured from the serialized center: L~ over the box and [lo, hi] lies within it of L_center.
+                    "L_box_rad": ope.up(abs(val - flint.acb(*cser))),
                     "L_abs_lower": math.nextafter(float(low), 0.0),
                     "error_bound": e_cover,
                     "relative_error_bound": rel,
@@ -742,9 +761,11 @@ def left_box_item(item: tuple[Any, ...]) -> dict[str, Any]:
         flush=True,
     )
     if worst <= REL_TARGET or depth >= MAX_HALVINGS:
+        over = [] if worst <= REL_TARGET or not res else [{"s_lo": repr(s_lo), "s_hi": repr(s_hi), "worst": worst}]
         return {
             "boxes": [res] if res else [],
             "failed": [] if res else [{"s_lo": repr(s_lo), "s_hi": repr(s_hi), "reason": failure}],
+            "over_target": over,
             "halvings": depth,
             "halved": [],
         }
@@ -754,6 +775,7 @@ def left_box_item(item: tuple[Any, ...]) -> dict[str, Any]:
     return {
         "boxes": [bx for s in subs for bx in s["boxes"]],
         "failed": [f for s in subs for f in s["failed"]],
+        "over_target": [o for s in subs for o in s["over_target"]],
         "halvings": max(s["halvings"] for s in subs),
         "halved": [parent] + [p for s in subs for p in s["halved"]],
     }
@@ -809,6 +831,7 @@ def build() -> dict[str, Any]:
     boxes = [bx for r in left for bx in r["boxes"]]
     failed = [f for r in left for f in r["failed"]]
     halved = [p for r in left for p in r["halved"]]
+    over_target = [o for r in left for o in r["over_target"]]
     per_end = []
     for i, (lo, hi) in enumerate(ends):
         worst = max(boxes, key=lambda bx: bx["ends"][i]["relative_error_bound"])
@@ -847,8 +870,10 @@ def build() -> dict[str, Any]:
         ex = next(r for r in tracked if r["C"] == c_s and not r["comparison"])
         co = next(r for r in tracked if r["C"] == c_s and r["comparison"])
         le, lc = flint.acb(*ex["L_center"]), flint.acb(*co["L_center"])
-        num = abs(le - lc) + flint.arb(ex["error_bound"]) + flint.arb(co["error_bound"])
-        den = abs(lc) - flint.arb(co["error_bound"])
+        r_ex = flint.arb(ex["error_bound"]) + flint.arb(ex["L_box_rad"])
+        r_co = flint.arb(co["error_bound"]) + flint.arb(co["L_box_rad"])
+        num = abs(le - lc) + r_ex + r_co
+        den = abs(lc) - r_co
         ope.require(den > 0, f"comparison enclosure reaches zero at C = {c_s}")
         deltas.append(
             {
@@ -882,6 +907,7 @@ def build() -> dict[str, Any]:
             "boxes": boxes,
             "failed": failed,
             "halved": halved,
+            "over_target": over_target,
             "max_halvings": max(r["halvings"] for r in left),
             "per_end": per_end,
             "initial_boxes": len(left),
@@ -908,7 +934,7 @@ def main() -> None:
         return
     ope.require(args.out is not None, "--out FILE, --self-test or --probe")
     rec = build()
-    args.out.write_text(json.dumps(rec, indent=1, sort_keys=True) + "\n")
+    args.out.write_text(json.dumps(rec, indent=1, sort_keys=True, allow_nan=False) + "\n")
     print(
         json.dumps(
             {
@@ -920,6 +946,9 @@ def main() -> None:
             indent=1,
         )
     )
+    # The record is written first, so a failed or over-target box stays visible in it; the exit status reports it.
+    ope.require(not rec["left_edge"]["failed"], "a left-edge box failed")
+    ope.require(not rec["left_edge"]["over_target"], "a left-edge box ended above REL_TARGET")
 
 
 if __name__ == "__main__":
