@@ -1,0 +1,412 @@
+"""Maximum of tr M_a^2 on the unit sphere of the Cayley-Dickson algebras: a local-search test of the zero-divisor bound.
+
+For the 2^n-dimensional algebra A_n (cd_core.cd_sign), L_a is left multiplication by a and M_a = L_a^T L_a. The form
+R(a) = tr M_a^2 / |a|^4 is homogeneous of degree zero. A top-dimensional zero divisor gives R = 8 + (4^(n-1) - 16)/3
+(BCDI Theorem 8.2): 24 at d = 16, 88 at d = 32 and 344 at d = 64. PREDICTIONS.md beside the record states the
+hypothesis that this value is the maximum, the controls and the falsifiers; this script tests them.
+
+1. Local search. L-BFGS on -R with the analytic gradient grad tr M_a^2 = 4 <L_a M_a, L_k>_F from Gaussian starts,
+   equal-weight sign vectors on random supports and perturbed two-blades.
+2. Second order. A central-difference Hessian of the analytic gradient at the best point, projected on the tangent
+   space of the sphere.
+3. Exact certificate. The best point, rounded to a rational vector, evaluated in integers: a value above the
+   hypothesis bound refutes it, a value at or below it is consistent with it.
+4. Exact witnesses (exploratory). R over every vector with entries +-1 on four basis units, in integers.
+"""
+
+from __future__ import annotations
+
+import argparse
+import itertools
+import json
+import math
+import os
+import sys
+from fractions import Fraction
+from functools import cache
+from pathlib import Path
+from typing import Any
+
+for _name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_name, "1")
+
+import numpy as np  # noqa: E402
+from scipy.optimize import minimize  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "gororoba_quantum"))
+sys.path.insert(0, str(ROOT / "scripts"))
+from cd_left_gram_spectrum import left_matrix, sign_map_item, table_for  # noqa: E402
+
+import parallel  # noqa: E402
+
+# ANU QRNG value at index 27 of docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json, allocated in
+# docs/evidence/qrng_seeds/allocations.json.
+SEED = 5887
+RECORD = ROOT / "docs" / "evidence" / "cd-alternativity-moment-max" / "record.json"
+DIMS = (4, 8, 16, 32, 64)
+GAUSSIAN = {4: 16, 8: 16, 16: 256, 32: 1024, 64: 256}
+MIXED_PER_SUPPORT = 32
+BLADE_SAMPLE = 256
+PERTURB = 1e-3
+WITNESS_DIMS = (16, 32)
+# --check recomputes the search at or below GATE_DIM, the witnesses at 16 and every certificate in integers.
+GATE_DIM = 16
+CONTROL_TOL = 1e-9
+REACH_TOL = 1e-6
+HESSIAN_STEP = 1e-4
+RATIONAL_DENOMINATOR = 10**9
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise RuntimeError(message)
+
+
+def bound(dim: int) -> Fraction:
+    """R at a top-dimensional zero divisor (BCDI Theorem 8.2); the Hurwitz value d below 16."""
+    if dim <= 8:
+        return Fraction(dim)
+    n = dim.bit_length() - 1
+    return Fraction(8) + Fraction(4 ** (n - 1) - 16, 3)
+
+
+def zero_divisor_spectrum(dim: int) -> list[float]:
+    """Predicted sorted M_a spectrum of a unit top-dimensional zero divisor."""
+    n = dim.bit_length() - 1
+    values = [0.0] * (dim // 2) + [1.0] * 8
+    for k in range(1, n - 2):
+        values += [float(2**k)] * 4
+    require(len(values) == dim and sum(values) == dim, f"zero-divisor spectrum at {dim}")
+    return sorted(values)
+
+
+@cache
+def gather_index(dim: int) -> tuple[np.ndarray, np.ndarray]:
+    k = np.arange(dim)[:, None]
+    q = np.arange(dim)[None, :]
+    return k ^ q, np.broadcast_to(q, (dim, dim))
+
+
+def value_and_gradient(a: np.ndarray, table: np.ndarray) -> tuple[float, np.ndarray]:
+    """R(a) and its gradient. <X, L_k>_F = sum_q X[k ^ q, q] table[k, q], since L_k[m, q] = table[k, q] at m = k ^ q."""
+    dim = a.shape[0]
+    lm = left_matrix(table, a)
+    m = lm.T @ lm
+    f = float(np.sum(m * m))
+    rows, cols = gather_index(dim)
+    grad_f = 4.0 * np.sum((lm @ m)[rows, cols] * table[:dim, :], axis=1)
+    norm2 = float(a @ a)
+    return f / norm2**2, grad_f / norm2**2 - 4.0 * f * a / norm2**3
+
+
+def search_item(item: tuple[int, np.ndarray]) -> tuple[float, list[float], int]:
+    dim, start = item
+    table = table_for(dim).astype(np.float64)
+
+    def objective(x: np.ndarray) -> tuple[float, np.ndarray]:
+        value, grad = value_and_gradient(x, table)
+        return -value, -grad
+
+    result = minimize(
+        objective, start, jac=True, method="L-BFGS-B", options={"maxiter": 20000, "gtol": 1e-13, "ftol": 1e-16}
+    )
+    point = result.x / np.linalg.norm(result.x)
+    return -float(result.fun), point.tolist(), int(result.nit)
+
+
+def starts(dim: int) -> dict[str, list[np.ndarray]]:
+    root = np.random.SeedSequence(SEED, spawn_key=(dim,))
+    gauss_ss, mixed_ss, blade_ss = root.spawn(3)
+    rng = np.random.default_rng(gauss_ss)
+    out: dict[str, list[np.ndarray]] = {"gaussian": [rng.standard_normal(dim) for _ in range(GAUSSIAN[dim])]}
+    rng = np.random.default_rng(mixed_ss)
+    mixed = []
+    size = 2
+    while size <= dim:
+        for _ in range(MIXED_PER_SUPPORT):
+            v = np.zeros(dim)
+            support = rng.choice(dim, size=size, replace=False)
+            v[support] = rng.choice((-1.0, 1.0), size=size)
+            mixed.append(v / math.sqrt(size))
+        size *= 2
+    out["mixed"] = mixed
+    rng = np.random.default_rng(blade_ss)
+    pairs = [(i, j, s) for i in range(1, dim) for j in range(i + 1, dim) for s in (1.0, -1.0)]
+    if len(pairs) > BLADE_SAMPLE:
+        pairs = [pairs[int(p)] for p in sorted(rng.choice(len(pairs), size=BLADE_SAMPLE, replace=False))]
+    blades = []
+    for i, j, s in pairs:
+        v = PERTURB * rng.standard_normal(dim)
+        v[i] += 1.0 / math.sqrt(2)
+        v[j] += s / math.sqrt(2)
+        blades.append(v)
+    out["two_blade"] = blades
+    return out
+
+
+def tangent_hessian(point: np.ndarray, table: np.ndarray) -> np.ndarray:
+    dim = point.shape[0]
+    columns = []
+    for j in range(dim):
+        step = np.zeros(dim)
+        step[j] = HESSIAN_STEP
+        columns.append(
+            (value_and_gradient(point + step, table)[1] - value_and_gradient(point - step, table)[1])
+            / (2 * HESSIAN_STEP)
+        )
+    hessian = np.array(columns).T
+    hessian = (hessian + hessian.T) / 2
+    projector = np.eye(dim) - np.outer(point, point)
+    projected: np.ndarray = projector @ hessian @ projector
+    return projected
+
+
+def exact_value(numerators: list[int], dim: int) -> Fraction:
+    """R of an integer vector, in integers."""
+    table = table_for(dim)
+    lm = [[numerators[m ^ q] * int(table[m ^ q, q]) for q in range(dim)] for m in range(dim)]
+    gram = [[sum(lm[r][p] * lm[r][q] for r in range(dim)) for q in range(dim)] for p in range(dim)]
+    norm2 = sum(x * x for x in numerators)
+    return Fraction(sum(x * x for row in gram for x in row), norm2 * norm2)
+
+
+def certificate(point: list[float], dim: int) -> dict[str, Any]:
+    fractions = [Fraction(x).limit_denominator(RATIONAL_DENOMINATOR) for x in point]
+    common = math.lcm(*(f.denominator for f in fractions))
+    numerators = [int(f * common) for f in fractions]
+    divisor = math.gcd(*numerators)
+    numerators = [x // divisor for x in numerators]
+    value = exact_value(numerators, dim)
+    return {
+        "numerators": [str(x) for x in numerators],
+        "value": f"{value.numerator}/{value.denominator}",
+        "value_float": float(value),
+        "above_bound": value > bound(dim),
+    }
+
+
+def witness_item(item: tuple[int, tuple[int, ...]]) -> dict[str, int]:
+    """Counts of R over the eight sign patterns (first sign +1) on one support of four basis units, in integers."""
+    dim, support = item
+    basis = np.stack([left_matrix(table_for(dim).astype(np.int64), np.eye(dim, dtype=np.int64)[i]) for i in support])
+    signs = np.array([(1, *rest) for rest in itertools.product((1, -1), repeat=3)], dtype=np.int64)
+    lms = np.einsum("st,tmq->smq", signs, basis)
+    grams = np.einsum("smp,smq->spq", lms, lms)
+    counts: dict[str, int] = {}
+    for f in np.sum(grams * grams, axis=(1, 2)).tolist():
+        key = str(Fraction(int(f), 16))
+        counts[key] = counts.get(key, 0) + 1
+    return counts
+
+
+def witnesses(dim: int) -> dict[str, Any]:
+    items = [(dim, support) for support in itertools.combinations(range(dim), 4)]
+    histogram: dict[str, int] = {}
+    for counts in parallel.ordered_map(witness_item, items):
+        for key, count in counts.items():
+            histogram[key] = histogram.get(key, 0) + count
+    top = max(histogram, key=Fraction)
+    return {
+        "dim": dim,
+        "vectors": 8 * len(items),
+        "histogram": dict(sorted(histogram.items(), key=lambda kv: Fraction(kv[0]))),
+        "max": top,
+        "max_count": histogram[top],
+        "reaches_bound": Fraction(top) == bound(dim),
+    }
+
+
+def search(dim: int) -> dict[str, Any]:
+    groups = starts(dim)
+    items = [(dim, v) for kind in groups for v in groups[kind]]
+    results = parallel.ordered_map(search_item, items)
+    target = float(bound(dim))
+    by_kind: dict[str, Any] = {}
+    offset = 0
+    best_value = -math.inf
+    best: list[float] = []
+    values_all = []
+    for kind, vectors in groups.items():
+        part = results[offset : offset + len(vectors)]
+        offset += len(vectors)
+        values = [r[0] for r in part]
+        values_all += values
+        by_kind[kind] = {
+            "starts": len(vectors),
+            "max": max(values),
+            "reach_bound": sum(abs(v - target) <= REACH_TOL for v in values),
+            "above_bound": sum(v > target + CONTROL_TOL for v in values),
+            "max_iterations": max(r[2] for r in part),
+        }
+        for value, point, _ in part:
+            if value > best_value:
+                best_value, best = value, point
+    require(bool(best), f"no start at {dim}")
+    histogram: dict[str, int] = {}
+    for v in values_all:
+        key = f"{v:.6f}"
+        histogram[key] = histogram.get(key, 0) + 1
+    point = np.array(best)
+    table = table_for(dim).astype(np.float64)
+    lm = left_matrix(table, point)
+    spectrum = np.linalg.eigvalsh(lm.T @ lm).tolist()
+    row: dict[str, Any] = {
+        "dim": dim,
+        "bound": str(bound(dim)),
+        "starts": by_kind,
+        "best": best_value,
+        "local_maxima": dict(sorted(histogram.items(), key=lambda kv: -float(kv[0]))),
+        "best_spectrum": spectrum,
+        "certificate": certificate(best, dim),
+    }
+    if dim >= 16:
+        row["spectrum_distance"] = max(abs(x - y) for x, y in zip(spectrum, zero_divisor_spectrum(dim), strict=True))
+        eigen = np.linalg.eigvalsh(tangent_hessian(point, table))
+        row["hessian_top"] = float(eigen[-1])
+    return row
+
+
+def verdicts(record: dict[str, Any]) -> dict[str, Any]:
+    rows = {row["dim"]: row for row in record["search"]}
+    out: dict[str, Any] = {}
+    out["C1"] = all(abs(v - d) <= CONTROL_TOL for d in (4, 8) for v in (float(k) for k in rows[d]["local_maxima"]))
+    out["C2"] = abs(rows[16]["best"] - 24) <= 1e-7 and all(
+        part["above_bound"] == 0 for part in rows[16]["starts"].values()
+    )
+    out["P1"] = (
+        all(part["above_bound"] == 0 for part in rows[32]["starts"].values())
+        and not rows[32]["certificate"]["above_bound"]
+    )
+    out["P2"] = abs(rows[32]["best"] - 88) <= REACH_TOL and rows[32]["spectrum_distance"] <= REACH_TOL
+    out["P3_bound"] = (
+        all(part["above_bound"] == 0 for part in rows[64]["starts"].values())
+        and not rows[64]["certificate"]["above_bound"]
+    )
+    out["P3_reach"] = abs(rows[64]["best"] - 344) <= REACH_TOL and rows[64]["spectrum_distance"] <= REACH_TOL
+    out["P4"] = all(rows[d]["hessian_top"] <= 1e-6 * rows[d]["best"] for d in (16, 32, 64))
+    out["witness_reaches_bound"] = {str(w["dim"]): w["reaches_bound"] for w in record["witnesses"]}
+    return out
+
+
+def build(full: bool = True) -> dict[str, Any]:
+    dims = DIMS if full else tuple(d for d in DIMS if d <= GATE_DIM)
+    wdims = WITNESS_DIMS if full else tuple(d for d in WITNESS_DIMS if d <= GATE_DIM)
+    record: dict[str, Any] = {
+        "schema": "cd-alternativity-moment-max/1",
+        "seed": SEED,
+        "sign_map": [sign_map_item(d) for d in dims],
+        "search": [search(d) for d in dims],
+        "witnesses": [witnesses(d) for d in wdims],
+    }
+    if full:
+        record["verdicts"] = verdicts(record)
+    return record
+
+
+def gate_view(record: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "schema": record["schema"],
+        "seed": record["seed"],
+        "sign_map": [r for r in record["sign_map"] if r["dim"] <= GATE_DIM],
+        "search": [r for r in record["search"] if r["dim"] <= GATE_DIM],
+        "witnesses": [w for w in record["witnesses"] if w["dim"] <= GATE_DIM],
+    }
+
+
+def recheck_certificates(record: dict[str, Any]) -> None:
+    for row in record["search"]:
+        cert = row["certificate"]
+        value = exact_value([int(x) for x in cert["numerators"]], row["dim"])
+        require(f"{value.numerator}/{value.denominator}" == cert["value"], f"certificate value at {row['dim']}")
+        require((value > bound(row["dim"])) == cert["above_bound"], f"certificate verdict at {row['dim']}")
+
+
+def self_test() -> None:
+    rng = np.random.default_rng(np.random.SeedSequence(SEED, spawn_key=(999,)))
+    table = table_for(16).astype(np.float64)
+    a = rng.standard_normal(16)
+    value, grad = value_and_gradient(a, table)
+    for j in range(16):
+        step = np.zeros(16)
+        step[j] = 1e-6
+        numeric = (value_and_gradient(a + step, table)[0] - value_and_gradient(a - step, table)[0]) / 2e-6
+        require(abs(numeric - grad[j]) <= 1e-5 * max(1.0, abs(grad[j])), f"gradient component {j}")
+    require(
+        abs(value_and_gradient(rng.standard_normal(8), table_for(8).astype(np.float64))[0] - 8) < 1e-12,
+        "Hurwitz value at 8",
+    )
+    blade = [0] * 16
+    blade[1], blade[10] = 1, 1
+    require(exact_value(blade, 16) == 24, "the sedenion zero divisor e_1 + e_10 reaches 24")
+    bad = table_for(8).astype(np.float64).copy()
+    bad[3, 5] = -bad[3, 5]
+    require(abs(value_and_gradient(np.ones(8), bad)[0] - 8) > 1e-6, "a flipped sign at 8 went undetected")
+    require(bound(16) == 24 and bound(32) == 88 and bound(64) == 344, "zero-divisor values")
+    require(sum(x * x for x in zero_divisor_spectrum(32)) == 88, "zero-divisor spectrum at 32")
+
+
+def rounded(value: Any) -> Any:
+    if isinstance(value, float):
+        return float(f"{value:.9g}")
+    if isinstance(value, dict):
+        return {k: rounded(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [rounded(v) for v in value]
+    return value
+
+
+def dump(record: dict[str, Any]) -> str:
+    return json.dumps(rounded(record), indent=1, sort_keys=True) + "\n"
+
+
+def compare(new: Any, old: Any, path: str = "") -> None:
+    if isinstance(new, dict):
+        require(isinstance(old, dict) and new.keys() == old.keys(), f"keys differ at {path}")
+        for key in new:
+            compare(new[key], old[key], f"{path}.{key}")
+    elif isinstance(new, list):
+        require(isinstance(old, list) and len(new) == len(old), f"length differs at {path}")
+        for i, (x, y) in enumerate(zip(new, old, strict=True)):
+            compare(x, y, f"{path}[{i}]")
+    elif isinstance(new, bool) or isinstance(old, bool):
+        require(type(new) is type(old) and new == old, f"value differs at {path}: {new!r} vs {old!r}")
+    elif isinstance(new, float) and isinstance(old, (int, float)):
+        require(abs(new - old) <= 1e-6 * max(1.0, abs(old)), f"value differs at {path}: {new} vs {old}")
+    else:
+        require(new == old, f"value differs at {path}: {new!r} vs {old!r}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--out", type=Path, help="write the record")
+    mode.add_argument("--check", type=Path, nargs="?", const=RECORD, help="recompute the gate parts and compare")
+    mode.add_argument("--replay-full", type=Path, nargs="?", const=RECORD, help="recompute everything and compare")
+    mode.add_argument(
+        "--self-test", action="store_true", help="gradient, Hurwitz value, a known zero divisor, a bad table"
+    )
+    args = parser.parse_args(argv)
+    self_test()
+    if args.self_test:
+        print("self-test passed")
+        return 0
+    if args.check:
+        stored = json.loads(args.check.read_text(encoding="utf-8"))
+        require(verdicts(stored) == stored["verdicts"], "the stored verdicts differ from the stored values")
+        recheck_certificates(stored)
+        compare(json.loads(dump(build(full=False))), gate_view(stored))
+        print(f"{args.check} replays at or below the gate dimension")
+        return 0
+    record = json.loads(dump(build()))
+    if args.out:
+        args.out.write_text(dump(record), encoding="utf-8")
+        print(f"wrote {args.out}")
+        return 0
+    compare(record, json.loads(args.replay_full.read_text(encoding="utf-8")))
+    print(f"{args.replay_full} replays in full")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
