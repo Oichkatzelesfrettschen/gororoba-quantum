@@ -117,7 +117,8 @@ Measured, against the predictions:
 - The top of the spectrum passes the Marchenko-Pastur edge 4. Mean lambda_max: 3.46, 3.79, 4.13 and 4.36 at d = 128
   to 1024 (F2 failed), then 4.46 +- 0.08 at d = 2048 and 4.85 +- 0.15 at d = 4096 (E1 held, though the step from 1024 to
   2048 is under one standard error).
-  - Each sample has 12 of 2048 and 25 of 4096 eigenvalues above 4, about 0.6% at both.
+  - On average 12 +- 1.7 of 2048 and 25 +- 3.6 of 4096 eigenvalues lie above 4 per sample, about 0.6% at both; the
+    count varies between samples.
   - The top eigenspace is exactly four-dimensional and isolated (E4 held): the block of four agrees to 3e-14, and the
     next eigenvalue lies 0.26 +- 0.05 below it at d = 2048 and 0.29 +- 0.06 at d = 4096.
 

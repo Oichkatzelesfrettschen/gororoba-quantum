@@ -42,3 +42,11 @@ The Advisor read both pull requests last, after the fixes. It required the READM
 test: moving the transposes to the odd positions leaves the trace unchanged, so the control drops them. That is fixed
 in the commit that adds this section. It also required a fresh-worktree run of `--replay-full` after the `compare`
 and `gate_view` changes, recorded in the pull-request body.
+
+## Hosted Codex rounds
+
+| Head | Finding | Verdict | Fix |
+|---|---|---|---|
+| a2dec4c1f | The dense oracle's word loops run serially, outside `parallel.py` | survives | eb2842471: `dense_oracle` maps one item per pairing and first label |
+| eb2842471 | The test pins the retained record's verdicts in the pull-request suite | survives | the test builds a constructed record and checks that each perturbation fails its own verdict; `--check` keeps the retained-record check |
+| eb2842471 | The above-edge counts are sample means, not per-sample counts | survives | the README gives 12 +- 1.7 and 25 +- 3.6 per sample on average |
