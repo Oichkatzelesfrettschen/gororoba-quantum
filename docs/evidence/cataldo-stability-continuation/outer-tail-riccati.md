@@ -143,3 +143,26 @@ step taken, rounds g and the radius up and charges the conversion. Its rerun sta
 Reading rule: the corrections act at the level of double rounding, so a movement beyond 1 percent would mean that the
 first run had a step start inside an end interval or a bound computed at the wrong step length, and its numbers would
 not stand.
+
+## Exploratory lead: a bound on the outer data uniform in kappa
+
+Item 2's near-threshold part, and the far side of item 5, need outer data bounded uniformly as kappa -> 0 on the
+closed sector up to the imaginary axis, which this Riccati anchor at fixed rho_1 cannot give. In the areal variable the
+energy term is exactly Coulomb, so without delta V the decaying solution is the Whittaker function W_(k,mu)(2 kappa rho)
+with k = -2 kappa / 3, and with delta V it solves a Volterra equation whose kernel K comes from W and M_(k,mu)
+([whittaker_kernel_explore.py](whittaker_kernel_explore.py)). If abs(K(rho, t)) <= c min(t, 1 / abs(kappa)) for
+t >= rho on the sector, then the exact majorant abs(delta V) <= 14.3586 / rho^3 on rho >= 5
+([outer-potential-exact.md](outer-potential-exact.md)) makes the Neumann series contract by c 14.3586 / rho_b,
+uniformly down to kappa = 0, and the zero-energy limit becomes a theorem at that rho_b.
+
+Sample (exploratory, mpmath at 40 digits, lab-a1, 9.4 s on four workers;
+[whittaker-kernel-explore.json](whittaker-kernel-explore.json), sha256
+`ed8187cfdf4adfd6a4d16c8a5ff53d824ee4175010227afc57c727d6f309e53f`): over abs(kappa) from 1e-4 to 0.75, arg kappa in
+{0, pi/8, pi/4, 3 pi/8, pi/2}, C in {16/5, 3.2770224, 10}, rho in {5, 20} and 48 points of t per row, the largest
+ratio is 1.244, at arg kappa = pi/2. It is 0.50 on the real axis, independent of abs(kappa) and C to three digits, and
+rises toward the imaginary axis (0.52, 0.63, 1.24). A contraction of one half then holds from rho_b = 36.
+
+Conjecture: c <= 5/4 on the closed sector for every abs(kappa) and every mu in [2.45, 2.57]. Falsifier: a sampled
+ratio above 5/4, most likely on the imaginary axis between grid points or at larger t abs(kappa). The cheapest test is a
+finer t grid on the imaginary axis; a proof would come from the uniform asymptotics of W_(k,mu) and M_(k,mu) in
+small k, or from a ball-arithmetic enclosure of the kernel over the sector.
