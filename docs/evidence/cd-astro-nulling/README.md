@@ -142,11 +142,11 @@ of the prediction add to 210.
 
 | File | sha256 |
 |---|---|
-| `result.json` | 74d175e8843d98b4b1019e4be7c3f0ffc3bacd301ba0eb213666ddfbd90cff1d |
+| `result.json` | 39cd6e3a09e0c083a6999c9c5ddc95678937323bfdc4297daf4d5e556a160629 |
 | `general_sample.json` | 5e4fe4fdb652faff576fc4884926b6c1b91b543acc400be7d8a07510d31e6d01 |
 | `general_sample_qrng.json` | a5187fcbd6250a406ea55ba90ae3307d7a009882cc0c67f3fb51ee7a7bf6f5e9 |
 | `docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json` (seed of the QRNG sample) | ffd901aba8f3fa2d132762a2a219b1c22b66cd7286f494580b7d448f656cc2dd |
-| `scripts/cd_astro_nulling.py` | 911ae88a6d780da38fecc7c4ae0f3f9163c76941b914923e6c7e5b4e86bf4e89 |
+| `scripts/cd_astro_nulling.py` | e082dfcc7334493d6ddc76f2497b38e2912d956a6d603978094bb1d4501d6809 |
 | `tests/test_cd_astro_nulling.py` | 238476c185f513b5992d39d3a1cfe257b3b5b68447095d284b45df844d9dc8ac |
 
 [predictions.md](predictions.md) carries the five prediction files, the deviation and the QRNG-sample prediction with their recorded times:

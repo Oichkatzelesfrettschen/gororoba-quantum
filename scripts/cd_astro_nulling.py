@@ -296,22 +296,31 @@ def octonion_residual(sign: Any = cd_core.cd_sign) -> tuple[int, str]:
     return sum(1 for entry in residual if entry != 0), str(sp.expand(sum(t * t for t in a)))
 
 
-def octonion_section() -> dict[str, Any]:
-    nonzero, norm = octonion_residual()
+OCTONION_POINTS = tuple(tuple((7 * k + 3 * j * j + k * j) % 11 - 5 for j in range(8)) for k in range(12))
+
+
+def octonion_point(point: tuple[int, ...]) -> tuple[bool, bool]:
+    """At one point: the symbolic left action equals cd_core, and the norm multiplies against the first four."""
     a = sp.symbols("a0:8")
     left = sp.Matrix(8, 8, lambda row, column: a[row ^ column] * cd_core.cd_sign(8, row ^ column, column))
-    points = [[(7 * k + 3 * j * j + k * j) % 11 - 5 for j in range(8)] for k in range(12)]
-    ties = all(
-        left.subs(dict(zip(a, point, strict=True)))
-        == sp.Matrix([[int(v) for v in row] for row in cd_core.left_mult_matrix_exact(8, point)])
-        for point in points
+    vector = list(point)
+    tie = left.subs(dict(zip(a, vector, strict=True))) == sp.Matrix(
+        [[int(v) for v in row] for row in cd_core.left_mult_matrix_exact(8, vector)]
     )
     multiplicative = all(
-        sum(t * t for t in cd_core.cd_multiply_exact(8, point, other))
-        == sum(t * t for t in point) * sum(t * t for t in other)
-        for point in points
-        for other in points[:4]
+        sum(t * t for t in cd_core.cd_multiply_exact(8, vector, list(other)))
+        == sum(t * t for t in vector) * sum(t * t for t in other)
+        for other in OCTONION_POINTS[:4]
     )
+    return tie, multiplicative
+
+
+def octonion_section() -> dict[str, Any]:
+    nonzero, norm = octonion_residual()
+    points = list(OCTONION_POINTS)
+    checks = parallel.ordered_map(octonion_point, points, min_items=1)
+    ties = all(tie for tie, _ in checks)
+    multiplicative = all(product for _, product in checks)
     return {
         "nonzero_residual_entries": nonzero,
         "norm_form": norm,
