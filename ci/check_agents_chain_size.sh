@@ -9,8 +9,9 @@
 # fails when a sum passes the limit.
 #
 # Usage: sh check_agents_chain_size.sh [--self-test | ROOT]
-#   ROOT defaults to the current directory; AGENTS_CHAIN_LIMIT sets the
-#   limit in bytes.
+#   ROOT defaults to the top of the git checkout that holds the current
+#   directory, so a run from a subdirectory still counts the ancestor
+#   guides; AGENTS_CHAIN_LIMIT sets the limit in bytes.
 # Exit: 0 every chain fits, 1 a chain passes the limit, 2 usage error.
 set -eu
 
@@ -78,7 +79,7 @@ fill() {
 self_test() {
 	use_git=0
 	tmp=$(mktemp -d)
-	trap 'rm -r "$tmp"' EXIT
+	trap 'rm -r "$tmp" </dev/null' EXIT
 	trap 'exit 130' INT
 	trap 'exit 143' TERM
 	mkdir -p "$tmp/good/sub" "$tmp/bad/sub"
@@ -106,7 +107,14 @@ case ${1:-} in
 	echo "usage: check_agents_chain_size.sh [--self-test | ROOT]" >&2
 	exit 2
 	;;
+'')
+	if ! root=$(git rev-parse --show-toplevel 2>/dev/null); then
+		echo "agents-chain-size: not inside a git checkout; name ROOT" >&2
+		exit 2
+	fi
+	check_root "$root"
+	;;
 *)
-	check_root "${1:-.}"
+	check_root "$1"
 	;;
 esac
