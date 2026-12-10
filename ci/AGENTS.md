@@ -7,7 +7,60 @@ flow; CLAUDE.md loads this file.
 
 ## Layout and gates
 
-Read [`layout-and-gates.md`](layout-and-gates.md#layout-and-gates) before changing a workflow, a CI job, a gate, a pin, the sparse checkout or the behavioral suite.
+Read [`layout-and-gates.md`](layout-and-gates.md#layout-and-gates) before changing a workflow, a CI job, a gate, a pin, the sparse checkout or the behavioral suite, and before choosing a scratch location or setting a BLAS thread or CPU-dispatch variable. The paragraphs below apply to every Python change and stay here.
+
+**Host environments.** A system interpreter drifts from the pins as the host
+upgrades packages, so local runs use `sh ci/build_host_envs.sh`, which builds
+`ci-py3.14.7` (requirements.txt and ci/requirements-ci.txt) and
+`replay-py3.14.7` (ci/requirements-replay.txt) under
+`${XDG_CACHE_HOME:-~/.cache}/gororoba-quantum/` on the Python of the pins-venv
+action's setup-python step, through ci/install_pins.sh as CI does. `pins.HOST_ENVS`
+names them, and a rerun repairs a venv whose packages drifted. A rebuild
+holds `host-envs.lock` beside them exclusively, while `ci/pr_checks.sh` and
+`ci/run_gates.py` hold it shared (`pins.hold_host_envs`), so a rebuild waits
+for running checks and never swaps packages under a verdict.
+`GOROROBA_PINS_REQUIRED=1`, which ci/pr_checks.sh sets, turns every version
+fallback into a failure: the replay interpreter must be named, ruff and mypy
+must be installed at their pins, and `ibm_runtime_options_inventory.py
+--check` (core-533) must find the probe versions its inventory records.
+Without it that check replays the retained inventory (canonical form,
+backend schema, note blocks) and names the differing versions
+(`ci/pins.py`, tests/ci/test_pins.py).
+Before Python starts, CI and Kaggle reserve 4096 optional static TLS bytes with
+`GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096`, required by the combined
+Qiskit Rust and Aer OpenMP extensions. Local shells use the same startup setting.
+
+Every CPU-bound loop over independent items (embedding scores in replica
+placement, operator checks, registry parsing, exact certificates, synthesis
+searches) runs through parallel.py, an order-preserving process pool started
+with spawn on every platform, so a parallel run returns exactly what the
+serial loop returns; a serial loop over such items is a defect review
+rejects. Items that share a seeded generator draw every item's inputs first,
+in the generator's order, and then map, so pooled and serial runs write the
+same bytes. The worker count comes from the host the process runs on:
+`parallel.available_cpus()` takes the scheduler affinity mask bounded by the
+CPU quota of the process's cgroup and every ancestor, so the build host, a
+CI runner and a Kaggle kernel each use every CPU they grant.
+`GOROROBA_WORKERS=N` caps the worker count and `GOROROBA_WORKERS=1` runs
+serially; the default (`parallel.default_threads()`) also sets
+`--simulation-threads`. A search too long for one host shards by item range
+across Kaggle CPU sessions (five run concurrently), each running the same
+pool, and merges the shard records in index order. Aer runs batch
+every replica of a choice in one call and parallelize experiments itself.
+`ci/run_gates.py --device GPU` exports `GOROROBA_AER_DEVICE=GPU` to every
+gate, so a local run computes the simulation replays on the GPU while CI's
+runners keep the CPU; a gate that passes locally and fails on CI exposes a
+device-dependent result. Contracts that compare seeded shot counts keep
+Aer's CPU sampler, whose counts their records retain.
+
+A change to live_run.py or experiments.py also gets a dry run,
+`"$PYTHON" live_run.py --out ../results/live`, whose audit record lands under
+results/live/.
+
+The independently admitted packed ripple and rank-sector families are described
+in [PACKED_ALGEBRA.md](../gororoba_quantum/PACKED_ALGEBRA.md). `--native-dry-run`
+calls Runtime with `dry_run=True` and retains mock timing in a separate sidecar.
+Mock outcomes never enter scientific analysis or measured visualizations.
 
 ## On-demand gates
 
