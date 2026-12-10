@@ -9,8 +9,12 @@ registry, coverage of gated and ungated records, and admissibility of the Lean c
 
 ## Findings and dispositions
 
-Fourteen findings, eight from codex and six from agy; four pairs share their decisive source, so ten are distinct. Each
-was checked against the cited file before the repair. All ten are **fixed**.
+Fourteen findings, eight from codex and six from agy. Five agy findings share their decisive source with a codex
+finding (agy 1 and 3 with codex 1, agy 4 with codex 2, agy 5 with codex 4, agy 6 with codex 5), and codex 1 and 2
+each cover two or more items below, so the fourteen map onto ten items: codex 1 to items 1 and 2, codex 2 to items 4,
+5 and 6, codex 3 to item 7, codex 4 to item 8, codex 5 to item 9, codex 6, 7 and 8 to item 10; agy 1 to item 1, agy 2
+to item 3, agy 3 to item 2, agy 4 to item 6, agy 5 to item 8, agy 6 to item 9. Each item was checked against the cited
+file before the repair, and all ten are **fixed**.
 
 1. The exotic-source scattering ran on the omega = 1 (Ellis) throat, not omega = 3 (codex 1, agy 1;
    `prediction.md` P5, `scripts/cataldo_exotic_source_bounds.py` docstring). Fixed in the statement and the assumption;
@@ -27,7 +31,10 @@ was checked against the cited file before the repair. All ten are **fixed**.
    re-analysis, and the pre-registered addendum-3 fit left 2.2e-8 (codex 2, agy 4; prediction addenda, results.json
    `corrections`). Fixed in statement and boundary.
 7. The transit theorems concern the Newtonian far-zone expression with stations at the 1 g radius and omega > 1, and the
-   Einstein components are orthonormal on r >= r0 > 0 (codex 3; Lean module at 3a27951af, note N7). Fixed. The
+   Einstein components are orthonormal (codex 3; note N7). Fixed after reading both Lean files at their cited commits,
+   whose sha256 match the claim: the statement now gives each theorem's own hypotheses (the Einstein equations on
+   r != 0 or r > 0, the tidal coefficient for omega > 0, transit_fourth_power for any mass M, transit_fourth_power_omega
+   for omega > 1 with the ADM mass of the regular branch). The
    classification itself stands: the registry's machine-checked class is Rocq-specific, and `cd-random-defect-moments`
    cites Lean the same way (both reviewers).
 8. The threshold crossing is conditional on H3 and the neighborhood size; D is W/X_i at l_out = 2000; byte replay holds
@@ -46,8 +53,17 @@ Both reviewers found the gate roles (`replay` for `--check`, `admission` for `--
 `GATE_ROLES` and existing claims, and the coverage complete: every gated Cataldo record is claimed and the fourteen
 ungated records stay unclaimed.
 
+## Advisor
+
+The Advisor read the reconciliation last, on head 3c5851151, and found the dispositions supported, with four
+corrections, each applied before the hosted round: the Lean statement checked against the Lean sources (item 7), the
+threshold boundary reworded from "the neighborhood is unbounded" to "no bound on its size is established", the map of
+findings above, and validation cited on the repaired head.
+
 ## Validation after the repairs
 
 - `research_state.py --check`: exit 0, 380 claims; `--self-test`: 74 mutations rejected (CPython 3.14.7 CI interpreter,
-  compute workstation).
-- Registry tests: 64 passed.
+  compute workstation), on the final claim text.
+- Registry tests (`test_research_proof_origin`, `test_research_state_*`, `test_results_index`, `test_retain_run`,
+  `test_math_sources`): 64 passed on the final claim text.
+- Hosted `pr` checks: green on 3c5851151 (run 48635319740), and on the head that carries this record.
