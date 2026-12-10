@@ -78,8 +78,8 @@ point's sorted spectrum to the zero-divisor spectrum, over every start that ends
 tangent eigenvalues within 1e-6 times the bound. The certificate deficit is the bound minus the exact R of the rounded
 best point.
 
-**Second order.** The best point is a numerical local maximum at every d. Its tangent Hessian has 11 eigenvalues within
-1e-6 times the bound of zero (the largest 1.9e-7), and all the others are negative: they lie in [-64, -32] at d = 16, [-320, -128] at 32 and [-1344, -512] at 64.
+**Second order.** The best point is a numerical local maximum at every d. Its tangent Hessian has 11 eigenvalues at
+zero, and all the others are negative: they lie in [-64, -32] at d = 16, [-320, -128] at 32 and [-1344, -512] at 64.
 - Inference: the maximizers through the best point form an 11-dimensional family. The unit sedenion zero divisors
   (u, v), with u and v orthogonal imaginary octonions of equal norm, form a Stiefel manifold V_2(R^7) of dimension 11,
   and Theorem 8.2 lifts each of them upward.
@@ -101,9 +101,7 @@ the bound, so 88 is attained exactly.
   32 and 64.
 - **Proved.** R <= d^2/8 - d + 8 (104 at d = 32), from the cited propositions (claim
   `cd-alternativity-spectral-bound`). The maximum on A_5 lies in [88, 104]. The witnesses settle the lower end.
-- **Proved since.** The upper bound 88 at d = 32: [the four-block record](../cd-alternativity-four-block/README.md)
-  proves that the maximum on A_5 is 88 (claim `cd-alternativity-a5-maximum`).
-- **Open.** The upper bound 344 at d = 64.
+- **Open.** The upper bound 88 at d = 32 and 344 at d = 64.
 
 ## Record history
 

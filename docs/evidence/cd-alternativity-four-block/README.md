@@ -108,6 +108,17 @@ E1 and E2 are exploratory exact checks added after Q3 failed. They establish the
 - **Not machine-checked.** The proof has not been formalized in Lean.
 - **Open.** The analogue at d = 64 (344) and above. The block form there has more blocks, and no record tests it.
 
+## Corrections to the alternativity record
+
+The [alternativity record](../cd-alternativity-moment-max/README.md) keeps its bytes, since a results row pins it by
+digest. Two of its sentences read more precisely as follows:
+
+- **"Second order."** The README says the tangent Hessian has 11 eigenvalues "at zero". The record counts eigenvalues
+  within 1e-6 times the bound of zero, and the largest of the 11 is 1.9e-7, at d = 64. The claim
+  `cd-alternativity-moment-max` states it that way.
+- **"Reading".** The README lists "the upper bound 88 at d = 32" as open. The proof above settles it, and the bound
+  344 at d = 64 stays open.
+
 ## Replay
 
 From `gororoba_quantum/`:
