@@ -4,6 +4,8 @@
  "records": {
   "docs/evidence/cataldo-exotic-sources/bounds.json": "7ef3341783f60696fb35e676f216ce57fcc7c3dc9c9e09daf9d73f12def6a31b",
   "docs/evidence/cataldo-stability-continuation/threshold-hypotheses.json": "a8bb896b22213e4dabb0b845915197f36b44accc785dabe32267aab4936a2720",
+  "docs/evidence/cataldo-throat-hypotheses/catalog-extensions.json": "380af473c8b152ace8da1794a3677960a6b855427f7d83eea3f9ab9600fc3df2",
+  "docs/evidence/cataldo-throat-hypotheses/intercept-derivation.json": "1b65a51cf08f39d74756f192e05ac906ddc43043e4b3571b784d6a56a9f8ae90",
   "docs/evidence/cataldo-throat-hypotheses/results.json": "338d19c59be95d4077721a8c8ac1d975f191198f12fba23ec6e6c04c95ad6069",
   "docs/evidence/cataldo-wormhole/bounds.json": "f4a09e2eff02b814c5e00ceb803e1d14b3c92fab741bc3c88b32407132dccb32",
   "docs/evidence/cataldo-wormhole/ledger.json": "e5fe0794773cb46449624c4b3a9446d0bbebf730f6ea5aa7ce5f7402244a6333",
