@@ -8,7 +8,8 @@ license covers the repository as software; no CC BY 4.0 or CC0 grant names a man
 `source_rights_policy` of [SOURCES.json](../../SOURCES.json), the PDFs therefore stay external. The commit-pinned PDF
 read through page 9 (Sections 1 to 3) is the [polynomial monopole degree paper](https://raw.githubusercontent.com/openai/math/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/Polynomial-monopole-degrees-and-infinitely-many-exotic-four-spheres-December-4-2026/paper.pdf). Its optional personal
 reading copy is `docs/local_source_cache/openai-math-381-polynomial-monopole-degrees.pdf`; the workspace copy is filed in
-gororoba-documents-public, whose admission rule accepts the Apache License 2.0 that covers the repository's files.
+gororoba-documents-public, whose admission rule accepts the Apache License 2.0 that covers the repository's files
+(owner ruling of 2026-12-10).
 
 Tag convention: [P] marks paper statements; [I] marks repository interpretation; [E] marks an exact or numerical check
 retained in this repository. Page numbers are PDF page indices.

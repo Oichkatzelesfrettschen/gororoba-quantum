@@ -4,8 +4,8 @@ Pull request 1209 checks Theorem 3.1 of "Polynomial monopole degrees and infinit
 finite-dimensional statement and files a paper note for the family.
 
 The review is tier T3, since the change exceeds 300 lines. Reviewers: `codex` on gpt-daybreak-blue-latest at high
-effort and `agy` on gemini-4-neon-high, one brief, reading head 82377b673. Further readers are offered to the owner through the question tool
-before the hosted round. Raw
+effort and `agy` on gemini-4-neon-high, one brief, reading head 82377b673. Offered further readers through the question tool on 2026-12-10, the
+owner chose none and sent both pull requests to the hosted Codex round. Raw
 output stays in the ignored `docs/local/reviews/spinor-moment/`.
 
 The corrections to the preregistered text were committed in 1410c0768, before the second run. The fixes are in
@@ -15,7 +15,7 @@ a38517745 (code, record, gate, claim) and d165f7255 (README, note, registry).
 |---|---|---|---|---|
 | 1 | P2 in PREDICTIONS.md has a degree-8 term, and the claim states the unit-sphere form at nonunit points | codex, agy | survives | PREDICTIONS.md keeps the original and adds the homogeneous form the script checked; claim restated |
 | 2 | (4/7)^32 assumes independent uniform draws, not one seeded stream | codex | survives | README and claim give the bound for the ideal sampler and call the run a deterministic finite test |
-| 3 | The reading copy belongs in the private documents repository | codex | boundary | gororoba-documents-public's README admits the Apache License 2.0, which covers the repository's files, and the family-196 copies sit there on the same basis; the quantum rights record keeps the PDF external under its own CC BY or CC0 bar and now names the public copy; the owner decides whether a repository-wide software license suffices |
+| 3 | The reading copy belongs in the private documents repository | codex | boundary | gororoba-documents-public's README admits the Apache License 2.0, which covers the repository's files, and the family-196 copies sit there on the same basis; the quantum rights record keeps the PDF external under its own CC BY or CC0 bar and now names the public copy; the owner ruled on 2026-12-10 to keep the public copy on that basis |
 | 4 | The three Khovanov-route PDFs and the comparator configuration lack registry entries | codex, agy | survives | four web-source entries added, the PDFs with a search-only reading scope |
 | 5 | Serial loops over independent fits break the `parallel.py` rule | codex, agy | survives | inputs drawn first in the first run's order, then mapped; gate gets `"workers": "all"`; 5 s in place of 20 |
 | 6 | C2 as run differs from the preregistered sharpness example and shares the D generators | codex, agy | survives | C2 now builds the sharpness spinor (error at most 1.7e-16 at every rank); the old check is C3; the pairing builds its own D generators |
