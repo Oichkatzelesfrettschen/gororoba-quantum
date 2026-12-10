@@ -440,6 +440,30 @@
             }
           ],
           "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
+        },
+        {
+          "observed_at": "2026-12-10T02:27:30+00:00",
+          "revision": "c7d04d06389c84d185181dfa21502755d142a70e",
+          "result": "Revalidated after the note gained the section \"Throat hypotheses, a dark-sector MMP wormhole and antimatter\" and an Outcomes bullet: the diff of the note from origin/main to c7d04d063 adds 98 lines and removes none, so the throat-condition, control and shooting-replay statements keep their text; the script, test file and shooting.json carry the digests of the previous receipt.",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_stability.py",
+              "sha256": "60722349f94198a25146eb4d3216ec7480649d4d11f323bfb1498f58135d037b"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_stability.py",
+              "sha256": "77345a65972a4a860af72df690e3d64cc99532292eae88019ba0d91de562890a"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "5c9eecb8d08b322d79940ab62dd9440236be4907c445722819895d1cf911c754"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-shooting/shooting.json",
+              "sha256": "afbb0fc901bb7fd85d017e7558ac9602ac921d28176e4be2e77b2eede00b92da"
+            }
+          ],
+          "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
         }
       ]
     },
@@ -595,6 +619,18 @@
             }
           ],
           "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
+        },
+        {
+          "observed_at": "2026-12-10T02:27:30+00:00",
+          "revision": "c7d04d06389c84d185181dfa21502755d142a70e",
+          "result": "Revalidated after the note gained the section \"Throat hypotheses, a dark-sector MMP wormhole and antimatter\" and an Outcomes bullet: the diff of the note from origin/main to c7d04d063 adds 98 lines and removes none, so the Lean citation bullets are byte-identical.",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "5c9eecb8d08b322d79940ab62dd9440236be4907c445722819895d1cf911c754"
+            }
+          ],
+          "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
         }
       ]
     },
@@ -710,6 +746,30 @@
             {
               "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
               "sha256": "d94a47107825e3101dbeb92c9dc549170806787d895781f3055d1ec1511b1023"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-expansion.md",
+              "sha256": "bd4809856b8f7da086432013b85efc64eb445b6004572c0adac8bbcc3bec8faa"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-hypotheses.md",
+              "sha256": "1fcf3fd0b054890931c4b804ef3adf63a839fd1affb3794b11b11c08376c0c32"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-hypotheses.json",
+              "sha256": "a8bb896b22213e4dabb0b845915197f36b44accc785dabe32267aab4936a2720"
+            }
+          ],
+          "scope_sha256": "f13541825c76b41583c8f5b7d78115b6c6b6801f5048cc2f92dfb5d39cfdbe87"
+        },
+        {
+          "observed_at": "2026-12-10T02:27:30+00:00",
+          "revision": "c7d04d06389c84d185181dfa21502755d142a70e",
+          "result": "Revalidated after the note gained the section \"Throat hypotheses, a dark-sector MMP wormhole and antimatter\" and an Outcomes bullet: the diff of the note from origin/main to c7d04d063 adds 98 lines and removes none, so radial-stability finding 7 and every passage the stop report cites keep their text; the threshold files carry the digests of the previous receipt.",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "5c9eecb8d08b322d79940ab62dd9440236be4907c445722819895d1cf911c754"
             },
             {
               "ref": "docs/evidence/cataldo-stability-continuation/threshold-expansion.md",
@@ -1109,20 +1169,116 @@
             }
           ],
           "scope_sha256": "3fe854e24ca7b9995c85da0feb1cf4782a4bde706ced760535f1665cd8c31dfc"
+        },
+        {
+          "observed_at": "2026-12-10T02:27:30+00:00",
+          "revision": "c7d04d06389c84d185181dfa21502755d142a70e",
+          "result": "Revalidated after the note gained the section \"Throat hypotheses, a dark-sector MMP wormhole and antimatter\" and an Outcomes bullet: the diff of the note from origin/main to c7d04d063 adds 98 lines and removes none, so the exotic-source section keeps its text; the script, bounds.json, prediction, README and review record carry the digests of the previous receipt.",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_exotic_source_bounds.py",
+              "sha256": "26a6039bdafa1b7f5a9c0028ebd0710aaf9d61627531275cd086f81dc58d45c2"
+            },
+            {
+              "ref": "docs/evidence/cataldo-exotic-sources/bounds.json",
+              "sha256": "7ef3341783f60696fb35e676f216ce57fcc7c3dc9c9e09daf9d73f12def6a31b"
+            },
+            {
+              "ref": "docs/evidence/cataldo-exotic-sources/prediction.md",
+              "sha256": "3ea2b702ee62ccc698c2803d6c8c940dd29cb5cf272b1bd82f07f8202b25f6af"
+            },
+            {
+              "ref": "docs/evidence/cataldo-exotic-sources/README.md",
+              "sha256": "6bfeb6fbbcc5bfa8e56fc4189d5d243ad11f3b60b5fb513572b788e78c09df0c"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "5c9eecb8d08b322d79940ab62dd9440236be4907c445722819895d1cf911c754"
+            },
+            {
+              "ref": "docs/archive/reviews/cataldo-exotic-source-bounds/README.md",
+              "sha256": "16bb72479db86a1d8238af6be64e3e923db395f49cdae3b7c0fe9a3fef07da11"
+            }
+          ],
+          "scope_sha256": "3fe854e24ca7b9995c85da0feb1cf4782a4bde706ced760535f1665cd8c31dfc"
         }
       ]
     },
     {
       "id": "exotic-source-hypotheses",
-      "state": "todo",
+      "state": "done",
       "action": "Test the four open hypotheses of the note section on exotic sources: (a) omega = 3 scalar coefficient 0.205; (b) the general-l transmission law with C_1 = 9 pi/4; (c) a logarithmic correction to the scalar law; (d) a supernova-cooling bound on light Casimir species.",
-      "acceptance": "Each hypothesis carries a prediction record before its computation, and its outcome (held, refuted or deviation) enters the note and the record."
+      "acceptance": "Each hypothesis carries a prediction record before its computation, and its outcome (held, refuted or deviation) enters the note and the record.",
+      "receipts": [
+        {
+          "observed_at": "2026-12-10T02:27:30+00:00",
+          "revision": "c7d04d06389c84d185181dfa21502755d142a70e",
+          "result": "Hypotheses (a), (b) and (c) held at leading order on their grids and (d) is refuted for graviton-mediated pair emission, each predicted in prediction.md before its run; the self-test passes with its controls and the record replays byte for byte in the runner image.",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_throat_hypotheses.py",
+              "sha256": "9c9dbd0e99dad42be5391ed399f808ef4bfc49be85c2cda48ec99d7d788404fe"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/results.json",
+              "sha256": "0483c9ce42f4a069a51b280f6f8a6bec23f73b38510b1ee1d9c9d2f021016b0d"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/prediction.md",
+              "sha256": "4f5558d66d322852578fb900185650f82d6f8db75bc11faa622b03e5fbafc7a9"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/README.md",
+              "sha256": "adceb8f820ee07024dc3c97d6c2bbb72342041e7fce1bfe1cae2f1f4663bb819"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "5c9eecb8d08b322d79940ab62dd9440236be4907c445722819895d1cf911c754"
+            },
+            {
+              "ref": "docs/archive/reviews/cataldo-throat-hypotheses/README.md",
+              "sha256": "cc56319fa5fb40e7da88780c9a892f530b6b9077c142385c3c152ae9a9d2ff50"
+            }
+          ],
+          "scope_sha256": "3648bb4a1ebe486d39d2a6ed2a5e4cbb9ada7ab37df86a5df23858babaa92117"
+        }
+      ]
     },
     {
       "id": "correction-term-hypotheses",
-      "state": "todo",
+      "state": "done",
       "action": "Test hypotheses (e) and (f) of the note section 'Throat hypotheses, a dark-sector MMP wormhole and antimatter': (e) the relative correction to the omega = 3 scalar law is pi times the summed r*^-3 tail strengths times k r0, checked on another omega of Cataldo's family; (f) the slope of the omega = 1 logarithmic correction is exactly 8/3.",
-      "acceptance": "Each hypothesis carries a prediction record before its computation, and its outcome (held, refuted or deviation) enters the note and the record."
+      "acceptance": "Each hypothesis carries a prediction record before its computation, and its outcome (held, refuted or deviation) enters the note and the record.",
+      "receipts": [
+        {
+          "observed_at": "2026-12-10T02:27:30+00:00",
+          "revision": "c7d04d06389c84d185181dfa21502755d142a70e",
+          "result": "(e) held: the slope 2 pi (omega - 1)/omega reads 3.14164 at omega = 2 and 5.02662 at omega = 5 against pi and 8 pi/5 within 1e-3, and J(omega) = 4 2F1(1, 1 - omega/2; 3/2; -1/omega) matches quadrature to 2.2e-16 at omega = 1 to 5. (f): c = 2.666971 held against 8/3; the pre-registered free-fit intercept missed (0.316786 against 0.319529), and a fixed-c re-analysis on interleaved points agrees within 1.5e-4.",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_throat_hypotheses.py",
+              "sha256": "9c9dbd0e99dad42be5391ed399f808ef4bfc49be85c2cda48ec99d7d788404fe"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/results.json",
+              "sha256": "0483c9ce42f4a069a51b280f6f8a6bec23f73b38510b1ee1d9c9d2f021016b0d"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/prediction.md",
+              "sha256": "4f5558d66d322852578fb900185650f82d6f8db75bc11faa622b03e5fbafc7a9"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/README.md",
+              "sha256": "adceb8f820ee07024dc3c97d6c2bbb72342041e7fce1bfe1cae2f1f4663bb819"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "5c9eecb8d08b322d79940ab62dd9440236be4907c445722819895d1cf911c754"
+            }
+          ],
+          "scope_sha256": "e22bfc022cf3103af1609eea2b506296d1253f1d8bc9cb07da93139d1e4197dc"
+        }
+      ]
     }
   ]
 }
