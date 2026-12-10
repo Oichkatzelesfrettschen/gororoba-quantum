@@ -213,8 +213,9 @@ found that the enclosed domain missed parts of its exact boundary and that publi
   longer side of a box and keeps the full interval of the other, and the self-test checks that points of the exact
   edge stay inside a split box through three generations (the old split drops all four test points). Run 5 used it.
 - **Run 5** (2000, 10000, 400; 204 minutes of wall time, exit 0). The majorant record is byte-identical to runs 3 and 4.
-  The left-edge bounds rise by about 3e-11 relative to run 3 (0.6135791362551 to 0.6135791362849 at l_out = 2000,
-  0.0496052946152 to 0.0496052946279 at 10000, 10.4618248582652 to 10.4618248585296 at 400); the top and right edges,
+  The left-edge bounds rise relative to run 3 by 4.9e-11 at l_out = 2000 (0.6135791362551 to 0.6135791362849),
+  2.6e-10 at 10000 (0.0496052946153 to 0.0496052946280) and 2.6e-11 at 400 (10.4618248582652 to 10.4618248585297),
+  each printed rounded up from its record; the top and right edges,
   the box counts, the capped boxes and the Im s and C windows of every maximizer are unchanged, and the left-edge
   maximizer boxes now span [DELTA_LO, DELTA_HI]. Every bound has `refinement_complete` true.
 - **Run 4 disclosure.** Run 4's `timeout` wrapper was paused with SIGSTOP at 15599 s of its 16000 s limit and resumed
