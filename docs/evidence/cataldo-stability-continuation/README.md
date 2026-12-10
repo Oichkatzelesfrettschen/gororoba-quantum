@@ -53,6 +53,8 @@ of the radial-stability section) reads both.
   [threshold-wronskian.md](threshold-wronskian.md) encloses the zero-energy Wronskian of the even problem from the
   throat to infinity in ball arithmetic and brackets C* = 3.27702239954364 +- 4.4e-13, the only real zero on [16/5, 10]
   and a simple one, predictions first ([threshold_wronskian.py](threshold_wronskian.py)).
+  [even-count-stop-report.md](even-count-stop-report.md) is the stop report of the error-bounded even-mode count: the
+  settled pieces, the three obstructions, two cost estimates and the timed arc pilot that decides between them.
 
 ## Counting roots past the last accepted step
 
