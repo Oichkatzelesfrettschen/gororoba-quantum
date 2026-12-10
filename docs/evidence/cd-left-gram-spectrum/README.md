@@ -44,7 +44,8 @@ entries at each d = 512 to 4096.
 **Third moment.** E tr M_a^3 over the unit sphere is the Gaussian sixth moment G(d) divided by d (d+2)(d+4). The
 script sums G(d) exactly over the 15 pairings of six positions. The untwisted group algebra returns
 15 d^2/((d+2)(d+4)) at every d through 64. A dense-matrix oracle in the test reproduces G(16) = 172800 and rejects a
-transpose moved to the odd positions, which the untwisted control cannot detect. At every enumerated d from 2 through
+version with the transposes dropped (E tr L_a^6), which the untwisted control cannot detect; moving the transposes to
+the odd positions would leave the trace unchanged. At every enumerated d from 2 through
 256:
 
 G(d) = 5 d^4 - 54 d^3 + 288 d^2 - 480 d + 256, m_3 = G(d)/(d^2 (d+2)(d+4)).

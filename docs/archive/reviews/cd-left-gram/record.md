@@ -5,8 +5,8 @@ M_a = L_a^T L_a, sampled spectra through d = 1024 and edge spectra at 2048 and 4
 before each of five stages.
 
 The review is tier T3, since the change exceeds 300 lines. Reviewers: `codex` on gpt-daybreak-blue-latest at high
-effort and `agy` on gemini-4-neon-high, one brief, reading head 835491144; the owner declined further
-readers. Raw output stays in the ignored `docs/local/reviews/cd-left-gram/`.
+effort and `agy` on gemini-4-neon-high, one brief, reading head 835491144. Further readers are offered to the owner through the question tool
+before the hosted round. Raw output stays in the ignored `docs/local/reviews/cd-left-gram/`.
 
 The reviewers' two conjectures became stage-five predictions (E3, E4), committed in fc4edef89 before the rerun.
 Every stage-five prediction held. The fixes are in 88e0573ca (code, record, gates, claims) and 98d8a1f5e (README).
@@ -35,3 +35,10 @@ Every stage-five prediction held. The fixes are in 88e0573ca (code, record, gate
 Stage-five verdicts: R1 (stages one to four replay), R2 (sign map), R3 (fourfold blocks), E2 (m_4 at the edge
 dimensions in (13.3, 14.5)), E3 (crossing part falls from d = 16 to 64), E4 (isolated top block) all held. The four
 earlier failures (F2 at d = 1024, F3 control far from Marchenko-Pastur, H4) stay in the record.
+
+## Advisor
+
+The Advisor read both pull requests last, after the fixes. It required the README's oracle sentence to match the
+test: moving the transposes to the odd positions leaves the trace unchanged, so the control drops them. That is fixed
+in the commit that adds this section. It also required a fresh-worktree run of `--replay-full` after the `compare`
+and `gate_view` changes, recorded in the pull-request body.
