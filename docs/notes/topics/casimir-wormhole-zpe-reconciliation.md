@@ -433,6 +433,86 @@ integration with an analytic leading-order check); the rest is arithmetic on con
   Falsifier: a vanishing log coefficient in the low-k expansion. (d) Supernova cooling bounds light Casimir species
   without the benchmark mapping of the collider search. Falsifier: an emissivity into 3.70e39 massless species
   at 30 MeV below the cooling bound.
+- **Outcomes** [E][I]. Hypotheses (a), (b) and (c) held and (d) is refuted; the section "Throat hypotheses, a
+  dark-sector MMP wormhole and antimatter" below gives the tests.
+
+## Throat hypotheses, a dark-sector MMP wormhole and antimatter [E][I]
+
+[scripts/cataldo_throat_hypotheses.py](../../../scripts/cataldo_throat_hypotheses.py) computes every number in this
+section; its [record and prediction](../../evidence/cataldo-throat-hypotheses/README.md) show each outcome against the
+prediction committed before the script existed. The transmission rows are numerical integrations checked against
+analytic leading-order laws.
+
+- **(a) held: the omega = 3 scalar coefficient is 4/J^2** [E, numerical]. In the regular coordinate y with
+  r = r0 (1 + y^2), the omega = 3 metric gives dr*/dy = 2 sqrt((4 + 3 y^2)/3) and the s-wave potential
+  V = 6/(r (3 r + 1)^2) (r0 = 1), which the script checks against the metric to 4e-16. Then
+  J = integral of r0 dr*/r^2 = 2 + 4 pi/(3 sqrt 3) = 4.418399 (quadrature agrees to nine digits), and T/(k r0)^2 is
+  0.2057576, 0.2049803, 0.2049030 and 0.2048953 at k r0 = 1e-3 to 1e-6, converging to 4/J^2 = 0.2048944. The
+  correction is linear in k r0, against the predicted (k r0) ln(1/(k r0)): its coefficient is 4.213, 4.192, 4.190 and
+  4.189 over the same values, near 4 pi/3 = 4.18879, which hypothesis (e) below takes up.
+- **(b) held: T_l = [1 + (C_l/(k r0)^(2l+1))^2]^-1 for the Maxwell potential l(l+1)/(1 + x^2)** [E, numerical
+  check]. With t = i x the zero-energy equation becomes (1 - t^2) y'' + l(l+1) y = 0, solved by (1 - t^2) F'(t) for
+  any Legendre function F. The solution that decays as |x|^-l on the left continues Q_l along the imaginary axis,
+  where its logarithm gains 2 pi i, so its growth on the right is A_l x^(l+1) with
+  A_l = pi l (2l-1)!! (2l+1)!!/((l+1) (l!)^2). Matching to Riccati-Bessel waves gives
+  C_l = A_l (2l-1)!! (2l+1)!!/2: C_1 = 9 pi/4, C_2 = 675 pi/4 = 530.14, C_3 = 826875 pi/32 = 81178. The
+  integrations agree with the law to 1.000009, 1.000004 and 1.000002 at k r0 = 1e-3 (l = 1, 2, 3) and to 6e-4 at
+  1e-2. At a femtometer throat and 1 MeV (k r0 = 5.07e-3) the l = 2 photon crosses with probability 4.0e-29 against
+  3.4e-16 for l = 1, so a low-frequency signal is carried by the dipole alone.
+- **(c) held: the omega = 1 scalar law carries a logarithmic correction** [numerical]. With
+  D = (T/(4 s^2/(4 s^2 + pi^2)) - 1)/s^2 and s = k r0, each halving of s from 6.4e-3 to 1e-4 raises D by 1.8373
+  to 1.8481, constant to 0.6 percent, so the correction is c s^2 ln(1/s) + d s^2 with c = 2.666 and d = 0.320.
+  The slope sits at 8/3 = 2.6667, which hypothesis (f) below takes up.
+- **(d) refuted: SN 1987A bounds no gravitationally coupled species count the effective theory can describe**
+  [I, order of magnitude]. Species that couple only through gravity are made in pairs through a virtual graviton.
+  In a core at 30 MeV and 3e14 g/cm^3, with a cross section 10 G^2 m_N^2 (the graviton couples to nucleon rest
+  energy), the emission is 7.9e-36 erg/g/s per species; a thermal estimate T^9/M_P^4 gives 9.4e-43. The
+  3.70e39 species of a femtometer throat emit 2.9e4 erg/g/s, 2.9e-15 of the bound of 1e19 erg/g/s (Raffelt,
+  arXiv:hep-ph/0611350, eq. 21, preprint p. 11). The cutoff M_P/sqrt(N) reaches 30 MeV at N = 1.66e41, where the
+  emission is 1.3e6 erg/g/s; the bound would bind only at N = 1.3e54, beyond the count at which the effective theory
+  stops at supernova temperatures. The species reading stays self-limiting and unconstrained by stellar cooling.
+- **The Maldacena-Milekhin-Popov wormhole with a dark U(1)** [E][P]. The negative energy is the Casimir energy of
+  q N_f two-dimensional fermion modes that run along closed magnetic field lines, out of one mouth, through the
+  ambient space and back through the throat (arXiv:1807.04726, Sec. 5.2). Null energy is negative only along null
+  lines that wrap the throat, and these are not achronal (p. 3), so the construction respects the self-consistent
+  achronal averaged null energy condition (Graham and Olum, arXiv:0705.3193, Condition 1, preprint p. 2). With a
+  dark coupling g_D, N_D charged dark flavors and rotation as the stabilizer (Sec. 6.1), a femtometer throat has:
+  - q = 3.49e19 g_D flux quanta, and each mouth is an extremal black hole of r_e c^2/G = 1.35e12 kg, independent
+    of g_D;
+  - a mouth separation above d_min = (4 r_e l^2)^(1/3) = 0.23 m (g_D N_D)^(-2/3), from Omega l << 1 with the
+    Kepler frequency Omega = 2 sqrt(r_e/d^3) (Eqs. 6.50 and 6.51, p. 21), and below a parametric
+    q^(5/2) l_P = 1.2e14 m g_D^(5/2) (Eq. 5.49, p. 20);
+  - charged dark fermions lighter than hbar c/d_min = 8.5e-7 eV (g_D N_D)^(2/3), the analog of the Standard-Model
+    condition that d lie below the electroweak length (Sec. 8, p. 26), and a dark photon light on the scale d
+    [I: a dark-photon mass would confine the magnetic flux into tubes];
+  - a binding energy of -2.45e-4 GeV (g_D N_D)^2 (Eqs. 5.31 and 7.58), 1.6e-43 (g_D N_D)^2 of the mouths' rest
+    energy: the exotic energy the throat needs is small because the throat is long;
+  - a crossing time pi l/c = 0.018 s/(g_D N_D), against 7.7e-10 s around the outside at d_min, and a finite
+    lifetime set by electromagnetic radiation (Eq. 6.54, p. 23).
+  The authors name light dark photons as an opening (p. 27); no measurement establishes such a sector.
+- **The Standard-Model window is far below a femtometer** [E][P]. With N_f = 54, a hypercharge coupling of 0.36 to
+  0.5 and d_min at most the electroweak length 1.97e-19 m, the flux is at most 5.9e8 to 9.4e8, the throat radius at
+  most 4.7e-26 to 5.4e-26 m and each mouth at most 64 to 73 kg. A femtometer throat is 2e10 times the largest
+  Standard-Model throat; this sharpens the comparison with the electroweak length in the section above.
+- **Antiparticles and antimatter carry positive energy** [E][M]. The photon is its own antiparticle. For any null k,
+  Maxwell's T_mn k^m k^n = (F_ma k^m)(F_n^a k^n) is the square of a vector orthogonal to k, which is spacelike or
+  null, so it is at least zero; a massive (Proca) dark photon adds m^2 (A.k)^2, also at least zero. CPT symmetry
+  gives antimatter the energy and mass of matter: the antiproton-to-proton charge-to-mass ratio agrees with the
+  proton's to 16 parts per trillion (BASE, arXiv:2311.16006, abstract), and antihydrogen falls with
+  a_g = (0.75 +- 0.13 +- 0.16) g, repulsive gravity having a probability below 1e-15 (ALPHA-g, Nature 621, 716,
+  abstract and PDF p. 6). STAR counted 18 antihelium-4 nuclei in about 1e9 gold-gold collisions
+  (arXiv:1103.3312, abstract); antihelium meets the null energy condition exactly as helium does, and its
+  annihilation releases positive energy. A negative effective mass in a spin-orbit-coupled condensate is a
+  negative curvature of the dispersion (arXiv:1612.04055, abstract), an inertial response with a positive energy
+  density. A ghost (phantom) field violates the null energy condition classically, and ghosts with a
+  Lorentz-invariant cutoff are excluded by vacuum decay (Cline, Jeon and Moore, arXiv:hep-ph/0311312, abstract).
+  Every null-energy violation established so far is a quantum effect bounded by quantum inequalities: Casimir
+  states, squeezed states and the MMP fermion modes.
+- **Open hypotheses** [I]. (e) The relative correction to the omega = 3 law is (4 pi/3) k r0 at leading order, that
+  is pi times the summed strengths of the two r*^-3 tails of V (2/3 on each side). Falsifier: a throat of another
+  tail strength (another omega of Cataldo's family) whose coefficient differs from pi times its summed tail
+  strengths by more than 1e-3. (f) The slope of the omega = 1 logarithmic correction is exactly 8/3. Falsifier: an
+  asymptotic expansion of the scattering amplitude, or an extrapolation to s = 1e-6, outside 8/3 +- 1e-3.
 
 ## Radial stability under a declared fluid response [E][I]
 
