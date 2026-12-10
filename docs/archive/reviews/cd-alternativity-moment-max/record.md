@@ -49,3 +49,20 @@ R(a) = tr M_a^2 / |a|^4 on the unit sphere of the Cayley-Dickson algebras. The r
 - **Equality.** Equality holds exactly at the lifts (b, +-i_4 b)/sqrt 2 of unit sedenion zero divisors.
 
 The matrix argument in the bound is the step that needs an independent check before any record cites the result.
+
+## Confirmation and Advisor
+
+- **Advisor.** The Advisor read the reconciled findings last. It asked for:
+  - the Hessian sentence to state the stored range in place of a bound the record did not hold;
+  - a replay on a second platform, since PR CI runs the record gates only on demand;
+  - a dated method note in PREDICTIONS.md;
+  - the bound of 104 as its own claim, `cd-alternativity-spectral-bound`;
+  - the runner-image exemption to name the skipped certificate fields;
+  - validation at the final head.
+  The record now stores the largest nonzero tangent eigenvalue, and each item is done.
+- **Confirmation.** One `agy` pass (gemini-4-neon-medium) at ced4c72cf ran on the build host, a second platform with
+  numpy 2.5.5 and OpenBLAS 0.3.34:
+  - `--self-test`, `--check` and `--replay-full` passed;
+  - three mutated records failed `--replay-full` on the certificate and verdict checks;
+  - six outcome cells of the table matched the code.
+  Its one note, that `finite()` admitted booleans, is fixed with a test.

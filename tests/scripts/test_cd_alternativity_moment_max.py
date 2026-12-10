@@ -102,6 +102,7 @@ def mutated(path: tuple[Any, ...], value: Any) -> dict[str, Any]:
         ("P3_reach", ("search", 4, "best_gap"), math.nan),
         ("P4", ("search", 4, "hessian_top"), 1.0),
         ("P4", ("search", 3, "hessian_bottom"), 1.0),
+        ("P4", ("search", 3, "hessian_top"), True),
         ("P1", ("search", 3, "bound"), "89"),
         ("P2", ("search", 3, "best_spectrum"), [88.0] + [0.0] * 31),
         ("P3_reach", ("search", 4, "starts"), {k: {**v, "reach_bound": 0} for k, v in STORED_STARTS_64.items()}),

@@ -325,7 +325,7 @@ def search(dim: int) -> dict[str, Any]:
 
 
 def finite(*values: Any) -> bool:
-    return all(isinstance(v, (int, float)) and math.isfinite(v) for v in values)
+    return all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) for v in values)
 
 
 def stored_distance(row: dict[str, Any]) -> float:
