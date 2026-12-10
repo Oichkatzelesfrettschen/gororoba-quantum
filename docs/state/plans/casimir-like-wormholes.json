@@ -1117,6 +1117,12 @@
       "state": "todo",
       "action": "Test the four open hypotheses of the note section on exotic sources: (a) omega = 3 scalar coefficient 0.205; (b) the general-l transmission law with C_1 = 9 pi/4; (c) a logarithmic correction to the scalar law; (d) a supernova-cooling bound on light Casimir species.",
       "acceptance": "Each hypothesis carries a prediction record before its computation, and its outcome (held, refuted or deviation) enters the note and the record."
+    },
+    {
+      "id": "correction-term-hypotheses",
+      "state": "todo",
+      "action": "Test hypotheses (e) and (f) of the note section 'Throat hypotheses, a dark-sector MMP wormhole and antimatter': (e) the relative correction to the omega = 3 scalar law is pi times the summed r*^-3 tail strengths times k r0, checked on another omega of Cataldo's family; (f) the slope of the omega = 1 logarithmic correction is exactly 8/3.",
+      "acceptance": "Each hypothesis carries a prediction record before its computation, and its outcome (held, refuted or deviation) enters the note and the record."
     }
   ]
 }
