@@ -134,3 +134,23 @@ against it.
   -(1 - 10^-1.5)/2 = -0.48419 quanta per mode volume, against the limit -1/2. Superfluid 4He rotons with
   Delta = 0.7418 meV, k_R = 1.918 A^-1 and mu = 0.141 m_4 (Godfrin et al., arXiv:2012.09067, Table IV) give a Landau
   velocity of 57.97 m/s, below Delta/(hbar k_R) = 58.75 m/s. Counts against: any of these outside 1e-3 relative.
+
+## Addendum 4: review re-analysis (written before the runs it predicts)
+
+The local review of the addendum-3 change (codex and agy at high) raised four computations. Each prediction below
+precedes its run; all four are post-review re-analyses of the retained grid or new controls, not tests of addendum 3.
+
+- **Solver convergence at s = 1e-6.** R changes by less than 1e-9 when the precision moves from 60 to 50 or 75
+  digits, the matching radius from 100/s to 150/s or 200/s, or the step cap s|h| from 8 to 4. Counts against: any
+  change of 1e-8 or more, which would make the 2.2e-8 fit gap of addendum 3 a resolution artifact.
+- **Fit model.** The reviewers derive R = d + (8/3) s + g s^2 ln^2(1/s) + O(s^2 ln(1/s)), with no s ln(1/s) term.
+  A fit of R = d + e s + g s^2 ln^2(1/s) + h s^2 ln(1/s) on the six addendum-3 points gives |d - d_closed| < 1e-8 and
+  |e - 8/3| < 1e-3. Counts against: either outside.
+- **Planck one-tailed bound.** With Planck's one-tailed 95 percent limit Delta N_eff < 0.30 for Delta N_eff > 0
+  (Sec. 7.5.2), T_D/T_nu < 0.5559 for N_D = 1 and 0.3451 for N_D = 10, and at most two flavors fit when the sector
+  decouples above top freeze-out. Counts against: a different flavor count, or either ceiling outside 1e-3 relative.
+- **Dark temperature at recombination.** With z* about 1090 (Planck Table 2), T0 = 2.7255 K and
+  T_D = 0.4652 (4/11)^(1/3) T_gamma, k T_D at recombination is about 0.085 eV, and the femtometer mass ceiling at
+  g_D N_D = 1 is about 1e-5 of it. Counts against: a ratio above 1e-4.
+- **Jost tail against the Taylor steps.** At s = 1, Taylor steps from the Jost solution at x = 20 reach x = 15 within
+  1e-40 of the Jost solution there, while the bare plane wave e^(isx) differs from it by more than 1e-6.
