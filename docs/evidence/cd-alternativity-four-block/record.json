@@ -10,7 +10,7 @@
    ],
    "residual": "7569408",
    "scale": "64",
-   "u_or_v_terms": 14,
+   "u_or_v_terms": 7,
    "x_or_z_real_terms": 0
   },
   "block_patterns": {
@@ -123,8 +123,7 @@
    },
    "off_block_entries": 0,
    "sup_sigma_grid": 6.0
-  },
-  "repeated_four_block": 0
+  }
  },
  "search": {
   "F": {
