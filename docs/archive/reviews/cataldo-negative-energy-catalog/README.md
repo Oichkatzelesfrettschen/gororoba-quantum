@@ -7,8 +7,12 @@ and the gap ledger" of [the reconciliation note](../../../notes/topics/casimir-w
 change is tier T3 (hard numerics, 774 lines at the first head). The pair ran at high on one brief of twelve claims
 with falsifiers, at head af85f89ea: `codex` (gpt-6.2-sol, read-only sandbox, connected apps and plugins off) as
 reviewer and `agy` (`gemini-4-neon-high`) as adversarial reviewer, both limited to reading and hand arithmetic.
-Both left the tree unchanged. The raw reports carry local paths and stay outside the repository; this record lists
-each finding.
+Both left the tree unchanged. The owner then chose both further readers through the question tool; they read head
+07b7fa0c7 on a brief that named the pair's findings: `grok` (grok-4.7, high, plan mode, MCP denied, working directory
+the worktree, with the source texts copied into the ignored `docs/local/`) as reviewer, and `opencode` on
+`opencode-go/glm-5.3` through `workspace/opencode-redteam.sh` as adversarial reviewer, whose harness denied reads
+outside the worktree and every shell command, so it worked from the tree and hand arithmetic. Both left the tree
+unchanged. The raw reports carry local paths and stay outside the repository; this record lists each finding.
 
 ## Findings and dispositions
 
@@ -58,6 +62,32 @@ each finding.
     **Fixed**. The absolute floor in the Taylor stopping scale keeps 46 or more digits at s = 1e-6 (agy) and stays
     as written (boundary: it matters only below s of about 1e-30).
 
+## Further readers
+
+14. The squeezed-vacuum range was called an energy density while the code computes a quadrature variance, and the
+    single-mode Hamiltonian is the constant sinh^2 r (grok). **Fixed in wording, refuted in substance**: for a
+    traveling plane-wave mode the electric and magnetic fields are in phase, so the local normal-ordered energy density
+    equals the normal-ordered quadrature variance at the local phase and ranges over the stated interval each half
+    wavelength (codex's mode formula in finding 9); the note now states that mechanism, names the total energy
+    sinh^2 r, and the record key reads `min_local_energy_density_quanta_per_mode_volume`.
+15. The note said the three constants of the hand matching were "each confirmed by 30- to 50-digit quadrature",
+    beyond what the exploratory checks show, and called (f) resolved on them (grok, opencode). **Fixed**: the note
+    gives each check's precision and calls (f) resolved numerically, on the retained re-analysis.
+16. The N_eff test comment named 0.284 and its flavor count also passes under 0.284 (grok). **Fixed**: the test locks
+    the one-tailed ceilings 0.5558 and 0.3451.
+17. The roton gap of Godfrin's Table IV is Stirling's value, adopted for the instrument calibration (grok; Table IV
+    caption). **Fixed** in the note, which also names the dropped cubic and quartic terms.
+18. The fit leverage of an s^2 ln^3(1/s) term was unbounded by the residual (grok). **Refuted** by an exploratory fit
+    outside the record on eight fresh points from 5e-7 to 6.4e-5: the four-term model, the model with s^2 ln^3(1/s)
+    and the model with s^2 give d - d_closed = 2.1e-12, -1.5e-13 and 3.5e-14. The last gives g = 3.5577, near agy's
+    conjectured 32/9 = 3.5556.
+19. The section's umbrella sentence attributed every number to addendum 3; the evidence README linked only the first
+    review record; the 50-digit text of addendum 3 against the 60-digit run was unrecorded; the README quoted 0.5483,
+    which the record no longer held (opencode). **Fixed**: addenda 3 or 4, a link to this record, a README note on
+    the digits, and the record key `x_max_by_N_D_under_eq_67b_edge`.
+20. The head carried no receipt, and the receipts' rewrite count lagged (opencode). **Fixed** by the receipts of the
+    final head.
+
 ## Symbolic route
 
 codex derived the intercept by hand: the even-potential Wronskian gives T = s^2/|f(0) f'(0)|^2, the outer real
@@ -67,9 +97,14 @@ constant 8/9 of int_0^x a v dt - x^2/2 - (2/3) ln x. Matching gives D = (8/3) ln
 - (16/3) ln 2 + o(1). The three constants were checked by exploratory quadrature outside the record: I to 25 digits
 at 50 digits in the angle variable, 8/9 to 7e-14 at x = 1e6, and the outer constant with a gap of 1.05e-4 at
 z = 1e-4 and 1.02e-6 at z = 1e-6, shrinking in proportion to z. agy proposed the angle variable theta = arctan x, in
-which the equation reads v'' + s^2 sec^4(theta) v = 0. A machine-checked symbolic assembly stays open.
+which the equation reads v'' + s^2 sec^4(theta) v = 0. opencode closed the inner integral by hand: with phi = arctan x
+and two integrations by parts, I = int_0^(pi/2) (2 phi - sin 2 phi)(cot phi + cot^3 phi/3) d phi
+= pi ln 2 - pi/2 + (pi/3)(1 - ln 2) = (pi/6)(4 ln 2 - 1). A machine-checked symbolic assembly stays open; grok and
+opencode name the cheapest routes (exact antiderivatives in a computer-algebra session, or an integer-relation search
+on a high-precision d against 1, gamma and ln 2).
 
 ## Leads
 
-Both reviewers named catalog leads (horizon states, compact-dimension Casimir energy, accelerating mirrors, the
-Scharnhorst effect); the note lists them as leads not computed here.
+The pair named catalog leads (horizon states, compact-dimension Casimir energy, accelerating mirrors, the Scharnhorst
+effect); the note lists them as leads not computed here. opencode added the fermionic slab Casimir energy and the
+rotating vacuum in the superradiant band (Zel'dovich-Starobinsky), both open.

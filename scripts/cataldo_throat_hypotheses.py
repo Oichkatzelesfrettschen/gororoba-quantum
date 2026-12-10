@@ -661,6 +661,9 @@ def cosmology() -> dict[str, Any]:
         "eq_67b_edge_minus_3.046": sig(dn_67b, 4),
         "max_N_D_decoupled_above_top_under_eq_67b_edge": max(n for n, v in at_dec.items() if v < dn_67b),
         "x_max_by_N_D": {str(n): sig((dn_max / delta_neff(n, 1.0)) ** 0.25, 4) for n in (1, 2, 3, 10)},
+        "x_max_by_N_D_under_eq_67b_edge": {
+            str(n): sig((dn_67b / delta_neff(n, 1.0)) ** 0.25, 4) for n in (1, 2, 3, 10)
+        },
         "x_decoupled_above_top": sig(x_dec, 5),
         "one_boson_check_against_0.027": sig(one_boson, 4),
         "delta_neff_decoupled_above_top_by_N_D": {str(n): sig(v, 4) for n, v in at_dec.items()},
@@ -702,7 +705,7 @@ def catalog() -> dict[str, Any]:
         "flat_ford_roman_length": qi,
         "squeezed_15dB": {
             "squeeze_parameter_r": sig(r_sq, 6),
-            "min_normal_ordered_energy_quanta_per_mode": sig(minimum, 6),
+            "min_local_energy_density_quanta_per_mode_volume": sig(minimum, 6),
             "mean_quanta_per_mode": sig(math.sinh(r_sq) ** 2, 6),
             "limit_as_r_grows": -0.5,
         },

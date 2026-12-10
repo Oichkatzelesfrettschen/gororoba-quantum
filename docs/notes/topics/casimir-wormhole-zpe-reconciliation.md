@@ -541,7 +541,7 @@ particle and antiparticle excitations carry positive energy, and the local renor
 the stress operator and the geometry. Each entry below names the field state, the
 quantity that goes negative, the bound that limits it and its size against the throat's need c^4/(24 pi G r0^2).
 [scripts/cataldo_throat_hypotheses.py](../../../scripts/cataldo_throat_hypotheses.py) computes the numbers (record
-sections `catalog`, `mmp_dark` and `corrections`), each predicted in addendum 3 of the
+sections `catalog`, `mmp_dark` and `corrections`), each predicted in addendum 3 or 4 of the
 [record's prediction](../../evidence/cataldo-throat-hypotheses/prediction.md) before its run.
 
 - **Classical exceptions** [P]. The rule that only quantum effects violate the null energy condition holds for
@@ -558,16 +558,18 @@ sections `catalog`, `mmp_dark` and `corrections`), each predicted in addendum 3 
   a/r0 = Lambda^(-1/4): 1.28e-25 m for a femtometer throat and 4.05e-14 m for the 1e8 m throat, 7.7e-4 of the Bohr
   radius, so the plates would sit closer than the atoms that form them [I].
 - **Squeezed states of light** [P][E]. A squeezed vacuum lowers the field variance below the vacuum level for part of
-  each cycle and raises it for the rest. For one mode the normal-ordered energy density ranges from
-  -(1 - e^(-2r))/2 to (e^(2r) - 1)/2 quanta per mode volume, with the positive mean sinh^2 r. Squeezing of 15 dB is
+  each cycle and raises it for the rest. For one traveling plane-wave mode the local normal-ordered energy density equals the
+  normal-ordered quadrature variance at the local phase kx - omega t, since the electric and magnetic fields are in
+  phase; it ranges from -(1 - e^(-2r))/2 to (e^(2r) - 1)/2 quanta per mode volume over each half wavelength, while the
+  mode's total energy is the positive sinh^2 r quanta [I]. Squeezing of 15 dB is
   measured as quadrature noise (Vahlbruch et al., Phys. Rev. Lett. 117, 110801, deposited as arXiv:2411.07379,
   abstract), which gives r = 1.727 and a minimum of -0.4842 quanta against the limit -1/2; the conversion to a local
   energy density depends on the mode shape [I]. Riek et al. sampled the electric field in time and found subcycle intervals with noise below
   the vacuum level, beside segments of enhanced fluctuation (arXiv:1611.06773, abstract), a direct observation of a
   below-vacuum field variance, from which a negative local energy density is inferred [I]. The flat Ford-Roman inequality rho_bar >= -3 hbar/(32 pi^2 c^3 tau^4) (massless scalar,
   Lorentzian sampling; section 4) allows a Lorentzian average equal to the throat's density only for a sampling width
-  c tau <= (9/(4 pi))^(1/4) sqrt(l_P r0), 1.17e-25 m at a femtometer; the two photon polarizations double the
-  coefficient and lengthen the width by 2^(1/4). Both are density and width comparisons, not a source with the full
+  c tau <= (9/(4 pi))^(1/4) sqrt(l_P r0), 1.17e-25 m at a femtometer; the two photon polarizations would double the
+  coefficient and lengthen the width by 2^(1/4) [I]. Both are density and width comparisons, not a source with the full
   throat stress tensor.
 - **One identity behind both scales** [I]. A quantum negative density has the form -K hbar c/L^4 for some length L of
   the state, and equating it with c^4/(24 pi G r0^2) gives L = (24 pi K)^(1/4) sqrt(l_P r0). A femtometer throat asks
@@ -588,8 +590,9 @@ sections `catalog`, `mmp_dark` and `corrections`), each predicted in addendum 3 
   and none of these makes T_00 negative. Its one negative energy is frame-dependent: in a superfluid that flows past
   a wall faster than the Landau velocity, an excitation of momentum p has energy epsilon(p) + p.v below zero in the
   wall frame, so the flow loses energy by creating excitations. The flow's kinetic energy pays, and the total energy
-  density stays positive. With the zero-pressure roton gap 0.7418 meV, wavenumber 1.918 per angstrom and effective
-  mass 0.141 m_4 (Godfrin et al., arXiv:2012.09067, Table IV) and the parabolic roton form, the Landau velocity is
+  density stays positive. With the zero-pressure roton gap 0.7418 meV (Stirling's value, which Godfrin et al. adopt for
+  their instrument calibration), wavenumber 1.918 per angstrom and effective mass 0.141 m_4 (Godfrin et al.,
+  arXiv:2012.09067, Table IV) and the parabolic roton form, without the fit's cubic and quartic terms, the Landau velocity is
   57.98 m/s, below the gap over hbar k_R, 58.76 m/s [E]. This is the analog of an ergoregion, in the class of the
   analog metrics of the evidence ladder; helium-3 has a pair-breaking analog, not computed here [I].
 - **Antiparticles in general** [I]. Relativistic quantum field theory replaces the negative-energy solutions of the
@@ -607,7 +610,7 @@ sections `catalog`, `mmp_dark` and `corrections`), each predicted in addendum 3 
 
 Gap ledger, one disposition per item:
 
-- **(f), the omega = 1 intercept: resolved** [E]. A 60-digit Taylor-series integration with steps inside half the
+- **(f), the omega = 1 intercept: resolved numerically** [E]. A 60-digit Taylor-series integration with steps inside half the
   distance to x = +-i, matched at |x| = 100/s to the asymptotic Jost series of the exact tail, shares no integrator,
   precision or matching scheme with the DOP853 rows; the potential, the transmission normalization, the baseline law
   and the (8/3) ln(1/s) subtraction are common to both. On six new points from s = 1e-6 to 3.2e-5 the pre-registered
@@ -617,8 +620,10 @@ Gap ledger, one disposition per item:
   s ln(1/s) term; that model, predicted before its fit, gives d - d_closed = 9.7e-13 and e - 8/3 = -1.5e-6, and R at
   s = 1e-6 stays unchanged in double precision across 50 and 75 digits, matching radii 150/s and 200/s and a halved
   step cap. A second hand matching (the review record) reproduces the closed form from the inner integral
-  int_0^inf (v^2 - 1) dt = (pi/6)(4 ln 2 - 1), the constant 8/9 of the inner growth and the outer tail constant, each
-  confirmed by 30- to 50-digit quadrature; a machine-checked symbolic derivation is open.
+  int_0^inf (v^2 - 1) dt = (pi/6)(4 ln 2 - 1), the constant 8/9 of the inner growth and the outer tail constant;
+  exploratory quadrature outside the record confirms the first to 25 digits and the second to 7e-14, and the outer
+  constant's gap shrinks in proportion to z (1.05e-4 at z = 1e-4, 1.02e-6 at z = 1e-6); a second reviewer closes the
+  first integral by parts (review record). A machine-checked symbolic derivation is open.
 - **A cosmological bound on the dark sector: resolved as a temperature bound** [P][E]. For Delta N_eff > 0 Planck
   gives the one-tailed 95 percent limit Delta N_eff < 0.30 (arXiv:1807.06209, Sec. 7.5.2); the two-sided interval
   N_eff = 2.99 (+0.34, -0.33) of Eq. 67b leaves 0.284 against 3.046. A massless dark photon and N_D Dirac fermions add (8/7 + 2 N_D)(T_D/T_nu)^4, from the weights 4/7 per bosonic

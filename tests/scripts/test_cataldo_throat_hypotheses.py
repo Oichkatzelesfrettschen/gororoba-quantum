@@ -75,12 +75,15 @@ def test_arbitrary_precision_solver_passes_a_free_wave_and_matches_the_integrato
 
 def test_neff_weights_reproduce_planck_eq_65() -> None:
     # 4/7 per bosonic and 1/2 per fermionic degree of freedom: a dark photon alone gives 8/7 x^4, one boson decoupled
-    # above top freeze-out gives the paper's 0.027, and two thermal dark Dirac flavors fit under 0.284, three do not.
+    # above top freeze-out gives the paper's 0.027, and under Planck's one-tailed room 0.30 two thermal dark Dirac
+    # flavors fit and three do not; the ceilings lock the room itself, since 0.284 also admits two flavors.
     if abs(cth.delta_neff(0.0, 1.0) - 8.0 / 7.0) > 1e-15 or abs(cth.delta_neff(1.0, 1.0) - 22.0 / 7.0) > 1e-15:
         raise AssertionError("Delta N_eff weights")
     cosmo = cth.cosmology()
     if abs(cosmo["one_boson_check_against_0.027"] - 0.027) > 5e-4 or cosmo["max_N_D_decoupled_above_top"] != 2:
         raise AssertionError(f"cosmology {cosmo}")
+    if abs(cosmo["x_max_by_N_D"]["1"] / 0.5558 - 1.0) > 2e-4 or abs(cosmo["x_max_by_N_D"]["10"] / 0.3451 - 1.0) > 2e-4:
+        raise AssertionError(f"one-tailed ceilings {cosmo['x_max_by_N_D']}")
 
 
 def test_catalog_scales() -> None:
@@ -93,7 +96,7 @@ def test_catalog_scales() -> None:
         raise AssertionError(f"spacing at the Garattini radius {at_rg}")
     if not cat["he4_roton_landau_velocity_m_s"] < cat["he4_roton_gap_over_hbar_kR_m_s"]:
         raise AssertionError("Landau velocity")
-    if not -0.5 < cat["squeezed_15dB"]["min_normal_ordered_energy_quanta_per_mode"] < -0.48:
+    if not -0.5 < cat["squeezed_15dB"]["min_local_energy_density_quanta_per_mode_volume"] < -0.48:
         raise AssertionError("squeezed minimum")
 
 
