@@ -1,0 +1,463 @@
+{
+  "generic_combiner": {
+    "by_inputs": {
+      "12": {
+        "ceiling": 55,
+        "dark": 110,
+        "even_part_zero": true,
+        "kernels": 99,
+        "live": 55,
+        "rows": 110
+      },
+      "32": {
+        "ceiling": 465,
+        "dark": 930,
+        "even_part_zero": true,
+        "kernels": 899,
+        "live": 465,
+        "rows": 930
+      },
+      "4": {
+        "ceiling": 3,
+        "dark": 6,
+        "even_part_zero": true,
+        "kernels": 3,
+        "live": 3,
+        "rows": 6
+      },
+      "5": {
+        "ceiling": 6,
+        "dark": 12,
+        "even_part_zero": true,
+        "kernels": 8,
+        "live": 6,
+        "rows": 12
+      },
+      "6": {
+        "ceiling": 10,
+        "dark": 20,
+        "even_part_zero": true,
+        "kernels": 15,
+        "live": 10,
+        "rows": 20
+      },
+      "8": {
+        "ceiling": 21,
+        "dark": 42,
+        "even_part_zero": true,
+        "kernels": 35,
+        "live": 21,
+        "rows": 42
+      }
+    },
+    "construction": "rows b_a + i b_b and b_a - i b_b for a < b, b_a = e_a - e_(N-1)"
+  },
+  "named_combiners": {
+    "complex_L_e1_ie10_e18_ie25": {
+      "dark": 14,
+      "even_part_zero": true,
+      "inputs": 32,
+      "kernels": 7,
+      "live": 4,
+      "outputs": 32,
+      "response_nonzero_at_samples": true,
+      "response_odd_at_samples": true
+    },
+    "complex_L_e1_ie3": {
+      "dark": 0,
+      "even_part_zero": true,
+      "inputs": 32,
+      "kernels": 0,
+      "live": 0,
+      "outputs": 32
+    },
+    "complex_L_e2_ie10_ie18_e26": {
+      "dark": 16,
+      "even_part_zero": true,
+      "inputs": 32,
+      "kernels": 8,
+      "live": 6,
+      "outputs": 32,
+      "response_nonzero_at_samples": true,
+      "response_odd_at_samples": true
+    },
+    "pairwise_bracewell_8_input": {
+      "dark": 4,
+      "even_part_zero": true,
+      "inputs": 8,
+      "kernels": 0,
+      "live": 0,
+      "outputs": 4
+    },
+    "real_L_e1_e10": {
+      "dark": 8,
+      "even_part_zero": true,
+      "inputs": 16,
+      "kernels": 2,
+      "live": 0,
+      "outputs": 16,
+      "response_nonzero_at_samples": false,
+      "response_odd_at_samples": true
+    },
+    "real_L_e1_e10_e18_e25_signed": {
+      "dark": 3,
+      "even_part_zero": true,
+      "inputs": 32,
+      "kernels": 0,
+      "live": 0,
+      "outputs": 32
+    },
+    "textbook_two_stage_4_input": {
+      "dark": 6,
+      "even_part_zero": true,
+      "inputs": 4,
+      "kernels": 3,
+      "live": 3,
+      "outputs": 7,
+      "response_nonzero_at_samples": true,
+      "response_odd_at_samples": true
+    }
+  },
+  "named_throughput": {
+    "complex_L_e1_ie10_e18_ie25": {
+      "dark": 14,
+      "live": 4,
+      "sigma_max_squared": "12",
+      "throughput": "7/48"
+    },
+    "complex_L_e2_ie10_ie18_e26": {
+      "dark": 16,
+      "live": 6,
+      "sigma_max_squared": "8",
+      "throughput": "1/4"
+    },
+    "external_review_ratio": {
+      "ratio_here": "36/7",
+      "ratio_of_reported": "5.1",
+      "reported_percent": [
+        "22",
+        "4.3"
+      ]
+    },
+    "textbook_two_stage_4_input": {
+      "dark": 6,
+      "live": 3,
+      "sigma_max_squared": "16",
+      "throughput": "3/4"
+    }
+  },
+  "octonion": {
+    "nonzero_residual_entries": 0,
+    "norm_form": "a0**2 + a1**2 + a2**2 + a3**2 + a4**2 + a5**2 + a6**2 + a7**2",
+    "norm_multiplicative_at_points": true,
+    "points": 12,
+    "symbolic_matrix_equals_cd_core_at_points": true
+  },
+  "sample_sha256": "5e4fe4fdb652faff576fc4884926b6c1b91b543acc400be7d8a07510d31e6d01",
+  "schema": "cd-astro-nulling-v1",
+  "search_general_sample": {
+    "live_histogram": {
+      "0": 49072,
+      "1": 188,
+      "2": 20
+    },
+    "max_live": 2,
+    "max_live_examples": [
+      {
+        "indices": [
+          7,
+          8,
+          18,
+          21
+        ],
+        "live": 2,
+        "phases": [
+          "i",
+          "1",
+          "-i"
+        ]
+      },
+      {
+        "indices": [
+          7,
+          8,
+          18,
+          21
+        ],
+        "live": 2,
+        "phases": [
+          "i",
+          "-1",
+          "i"
+        ]
+      },
+      {
+        "indices": [
+          7,
+          8,
+          18,
+          21
+        ],
+        "live": 2,
+        "phases": [
+          "-i",
+          "1",
+          "i"
+        ]
+      }
+    ],
+    "operands": 49280,
+    "sample_sets": 770
+  },
+  "search_xor_closed": {
+    "dark_histogram": {
+      "0": 41600,
+      "10": 6720,
+      "12": 4032,
+      "14": 2688,
+      "15": 2240,
+      "16": 1440,
+      "18": 1344,
+      "2": 2688,
+      "21": 896,
+      "24": 480,
+      "3": 896,
+      "4": 4032,
+      "6": 8064,
+      "9": 2240
+    },
+    "index_sets": 1240,
+    "live_histogram": {
+      "0": 70120,
+      "1": 2184,
+      "2": 3780,
+      "3": 672,
+      "4": 1512,
+      "5": 336,
+      "6": 756
+    },
+    "max_live": 6,
+    "max_live_examples": [
+      {
+        "indices": [
+          1,
+          2,
+          17,
+          18
+        ],
+        "live": 6,
+        "phases": [
+          "i",
+          "i",
+          "1"
+        ]
+      },
+      {
+        "indices": [
+          1,
+          2,
+          17,
+          18
+        ],
+        "live": 6,
+        "phases": [
+          "i",
+          "-i",
+          "-1"
+        ]
+      },
+      {
+        "indices": [
+          1,
+          2,
+          17,
+          18
+        ],
+        "live": 6,
+        "phases": [
+          "-i",
+          "i",
+          "-1"
+        ]
+      }
+    ],
+    "max_live_operands": 756,
+    "operands": 79360
+  },
+  "sedenion": {
+    "a5_two_term_control": {
+      "nullity_histogram": {
+        "0": 171,
+        "12": 126,
+        "4": 84,
+        "8": 84
+      },
+      "pairs": 465
+    },
+    "gram_characteristic_polynomial": {
+      "operand": "e1 + e10",
+      "polynomial": "x^4 (x - 2)^8 (x - 4)^4",
+      "root_multiplicities": {
+        "0": 4,
+        "2": 8,
+        "4": 4
+      }
+    },
+    "integer_points": {
+      "count": 200,
+      "variants": {
+        "all_four": {
+          "criterion_true": 200,
+          "nullity_histogram": {
+            "4": 200
+          }
+        },
+        "q_equal_p": {
+          "criterion_true": 0,
+          "nullity_histogram": {
+            "0": 200
+          }
+        },
+        "q_plus_p": {
+          "criterion_true": 0,
+          "nullity_histogram": {
+            "0": 200
+          }
+        },
+        "q_scaled": {
+          "criterion_true": 0,
+          "nullity_histogram": {
+            "0": 200
+          }
+        },
+        "re_p_shifted": {
+          "criterion_true": 0,
+          "nullity_histogram": {
+            "0": 200
+          }
+        },
+        "re_q_shifted": {
+          "criterion_true": 0,
+          "nullity_histogram": {
+            "0": 200
+          }
+        }
+      }
+    },
+    "positive_vectors": {
+      "count": 300,
+      "nullity_histogram": {
+        "0": 300
+      }
+    },
+    "two_term": {
+      "criterion_disagreements": 0,
+      "elements": 210,
+      "nullity4_elements": 84,
+      "nullity_histogram": {
+        "0": 126,
+        "4": 84
+      }
+    }
+  },
+  "sources_sha256": {
+    "gororoba_quantum/cd_core.py": "3ca79d18217bf5803725a9726787cf73e170fdd0727f10156d82018cd605e4f0",
+    "gororoba_quantum/parallel.py": "90a8ad476841cbc985e911f5f4eba3494e8594e205cbd1710d0d273c530bab48",
+    "scripts/cd_astro_nulling.py": "66a019e5ec8151fc7529aefe4755de98922979dbffeac3f3ab07c5adfc3562b3"
+  },
+  "throughput_among_live_operands": {
+    "by_live_count": {
+      "1": {
+        "irrational": 168,
+        "max": "3/16",
+        "min": "1/24",
+        "operands": 2184
+      },
+      "2": {
+        "irrational": 0,
+        "max": "7/32",
+        "min": "1/24",
+        "operands": 3780
+      },
+      "3": {
+        "irrational": 168,
+        "max": "3/16",
+        "min": "[0.119364378, 0.119364379]",
+        "operands": 672
+      },
+      "4": {
+        "irrational": 0,
+        "max": "1/4",
+        "min": "1/8",
+        "operands": 1512
+      },
+      "5": {
+        "irrational": 0,
+        "max": "7/32",
+        "min": "7/32",
+        "operands": 336
+      },
+      "6": {
+        "irrational": 0,
+        "max": "1/4",
+        "min": "7/32",
+        "operands": 756
+      }
+    },
+    "max_irrational_throughput_upper_bound": "0.119364379",
+    "max_live_per_input": "3/16",
+    "max_rational_throughput": "1/4",
+    "max_rational_throughput_operands": 588,
+    "max_throughput_examples": [
+      {
+        "indices": [
+          1,
+          2,
+          17,
+          18
+        ],
+        "live": 6,
+        "phases": [
+          "i",
+          "i",
+          "1"
+        ],
+        "throughput": "1/4"
+      },
+      {
+        "indices": [
+          1,
+          2,
+          17,
+          18
+        ],
+        "live": 6,
+        "phases": [
+          "i",
+          "-i",
+          "-1"
+        ],
+        "throughput": "1/4"
+      },
+      {
+        "indices": [
+          1,
+          2,
+          17,
+          18
+        ],
+        "live": 6,
+        "phases": [
+          "-i",
+          "i",
+          "-1"
+        ],
+        "throughput": "1/4"
+      }
+    ],
+    "maximum_is_rational": true,
+    "operands_with_irrational_throughput": 336,
+    "operands_with_live_kernel": 9240,
+    "operands_with_rational_throughput": 8904
+  }
+}
