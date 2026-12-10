@@ -171,18 +171,14 @@ def enclose(
                 if r["rel_box"] <= (1 + tol) * r["rel_point"] or abs(b - a) <= MIN_SEG:
                     done.append((key, r))
                     continue
-                s_parts = (
-                    [(a, (a + b) / 2), ((a + b) / 2, b)]
-                    if r["rel_s_box"] > (1 + tol / 2) * r["rel_point"]
-                    else [(a, b)]
-                )
+                s_parts = oto.split_s(a, b) if r["rel_s_box"] > (1 + tol / 2) * r["rel_point"] else [(a, b)]
                 c_parts = (
                     [(c0, (c0 + c1) / 2), ((c0 + c1) / 2, c1)]
                     if r["rel_c_box"] > (1 + tol / 2) * r["rel_point"]
                     else [(c0, c1)]
                 )
                 if len(s_parts) == len(c_parts) == 1:
-                    s_parts = [(a, (a + b) / 2), ((a + b) / 2, b)]
+                    s_parts = oto.split_s(a, b)
                     c_parts = [(c0, (c0 + c1) / 2), ((c0 + c1) / 2, c1)]
                 nxt += [(sa, sb, ca, cb2) for sa, sb in s_parts for ca, cb2 in c_parts]
             work = nxt
@@ -202,7 +198,7 @@ def enclose(
             "V_upper": v_edge,
             "eps": eps,
             "eta_upper": eta,
-            "R_upper": worst["rel_box"] + eta,
+            "R_upper": ope.up(flint.arb(worst["rel_box"]) + flint.arb(eta)),
             "boxes": len(done),
             "refinement_complete": complete,
             "rounds": rounds,

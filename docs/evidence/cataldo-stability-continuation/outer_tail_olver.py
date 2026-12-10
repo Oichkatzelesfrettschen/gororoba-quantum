@@ -140,6 +140,16 @@ def variation(item: tuple[Any, ...]) -> dict[str, Any]:
     }
 
 
+def split_s(a: complex, b: complex) -> list[tuple[complex, complex]]:
+    """Halves of the s box spanned by corners a and b, cut across its longer side; each half keeps the full interval of
+    the other side, so the halves cover the parent (a left-edge box keeps its real bracket around Re s = 7/10000)."""
+    if abs(b.imag - a.imag) >= abs(b.real - a.real):
+        m = (a.imag + b.imag) / 2
+        return [(a, complex(b.real, m)), (complex(a.real, m), b)]
+    m = (a.real + b.real) / 2
+    return [(a, complex(m, b.imag)), (complex(m, a.imag), b)]
+
+
 def edges() -> dict[str, list[tuple[complex, complex]]]:
     """Initial segments of the upper half of the count rectangle boundary; the lower half is its conjugate, where |F'|
     takes the same values."""
@@ -171,18 +181,14 @@ def enclose(l_out: int, num: list[Any], den: list[Any], c_lo: float, c_hi: float
                     done.append((key, r))
                     continue
                 # Split the dimension whose box inflates the bound: s alone, C alone, or both.
-                s_parts = (
-                    [(a, (a + b) / 2), ((a + b) / 2, b)]
-                    if r["upper_s_box"] > (1 + TOL_S / 2) * r["upper_point"]
-                    else [(a, b)]
-                )
+                s_parts = split_s(a, b) if r["upper_s_box"] > (1 + TOL_S / 2) * r["upper_point"] else [(a, b)]
                 c_parts = (
                     [(c0, (c0 + c1) / 2), ((c0 + c1) / 2, c1)]
                     if r["upper_c_box"] > (1 + TOL_S / 2) * r["upper_point"]
                     else [(c0, c1)]
                 )
                 if len(s_parts) == len(c_parts) == 1:
-                    s_parts = [(a, (a + b) / 2), ((a + b) / 2, b)]
+                    s_parts = split_s(a, b)
                     c_parts = [(c0, (c0 + c1) / 2), ((c0 + c1) / 2, c1)]
                 nxt += [(sa, sb, ca, cb) for sa, sb in s_parts for ca, cb in c_parts]
             work = nxt
@@ -247,6 +253,15 @@ def self_test() -> None:
         weak_fail = weak_fail or row["eps"] > math.expm1(row["V"] / 20)
         print(f"kappa {row['kappa']} rho {row['rho']}: |h| {row['eps']:.3e} <= {bound:.3e} (V {row['V']:.4g})")
     ope.require(weak_fail, "the V/20 bound never fails: the control does not discriminate")
+    # Coverage of a split: a point on the exact left edge Re s = 7/10000 stays inside one half of every split box,
+    # through three generations; the complex-midpoint split it replaced drops 7/10000 + 7.5e-6 i at the first.
+    edge = flint.arb(7) / 10000
+    boxes = [(complex(DELTA_LO, 0.0), complex(DELTA_HI, 1e-5))]
+    for _ in range(3):
+        boxes = [half for a, b in boxes for half in split_s(a, b)]
+    for im in (7.5e-6, 2.5e-6, 1e-5 / 3, 9.99e-6):
+        p = flint.acb(edge, flint.arb(im))
+        ope.require(any(_sbox(a, b).contains(p) for a, b in boxes), f"split drops 7/10000 + {im} i")
     print("self-test ok")
 
 
