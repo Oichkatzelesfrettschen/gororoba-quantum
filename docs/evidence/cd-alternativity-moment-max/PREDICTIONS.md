@@ -43,3 +43,10 @@ through d = 32 and a seeded sample at d = 64. The seed is index 27 of the ANU dr
 - P1 fails with an exact certificate: the hypothesis is refuted at d = 32; the certificate point and its spectrum go to
   MATH-347's successor.
 - A control fails: the search or the multiplication table is wrong, and no claim is read from the run.
+
+## Erratum (2026-12-10, before any result was read)
+
+The zero multiplicity reads d/2 in the hypothesis and 32 in P3. BCDI Theorem 8.2 gives the nonzero eigenvalues 1 (eight
+times) and 2^k (four times each, 1 <= k <= n - 3), so the zero multiplicity is d - 8 - 4(n - 3): 4 at d = 16, 16 at
+d = 32 and 44 at d = 64. P2 is unchanged; P3's spectrum reads {0^44, 1^8, 2^4, 4^4, 8^4}. The first run stopped at the
+script's own consistency check on this count, before it wrote a record.

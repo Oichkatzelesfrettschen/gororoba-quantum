@@ -74,7 +74,7 @@ def bound(dim: int) -> Fraction:
 def zero_divisor_spectrum(dim: int) -> list[float]:
     """Predicted sorted M_a spectrum of a unit top-dimensional zero divisor."""
     n = dim.bit_length() - 1
-    values = [0.0] * (dim // 2) + [1.0] * 8
+    values = [0.0] * (dim - 8 - 4 * (n - 3)) + [1.0] * 8
     for k in range(1, n - 2):
         values += [float(2**k)] * 4
     require(len(values) == dim and sum(values) == dim, f"zero-divisor spectrum at {dim}")
