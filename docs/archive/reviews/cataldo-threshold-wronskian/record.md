@@ -55,3 +55,11 @@ argument. Its findings and their outcomes, all in 8d3d8d107 and 66269cc3c:
 - the continuity sentence needed uniformity in C and the edits note missed the status line: both are added.
 
 The replay of 8d3d8d107 keeps every verdict, and a second run wrote identical bytes (sha256 6f39142f).
+
+## Additions after the confirmation
+
+- 14aa8f873 describes the replay host by its kind in place of its name.
+- b86f9a949 adds [even-count-stop-report.md](../../../evidence/cataldo-stability-continuation/even-count-stop-report.md),
+  the stop report of item 1 (the error-bounded even-mode count): the pole exclusion settled here, the three
+  obstructions, two reader cost estimates and the timed arc pilot that decides between them. It changes no number of
+  this record.
