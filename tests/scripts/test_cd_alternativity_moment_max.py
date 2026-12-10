@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import cd_alternativity_moment_max as amax  # noqa: E402
+from cd_left_gram_spectrum import left_matrix, table_for  # noqa: E402
 
 WITNESS_32 = {1: 1, 10: 1, 18: 1, 25: -1}
 
@@ -33,7 +34,7 @@ def vector(entries: dict[int, int], dim: int) -> list[int]:
 def lift_64() -> tuple[int, ...]:
     """(a, e_16 a) in A_6 for the A_5 witness a: the Theorem 8.2 doubling, in integers."""
     a = np.array(vector(WITNESS_32, 32), dtype=np.int64)
-    e16 = amax.left_matrix(amax.table_for(32).astype(np.int64), np.eye(32, dtype=np.int64)[16])
+    e16 = left_matrix(table_for(32).astype(np.int64), np.eye(32, dtype=np.int64)[16])
     return tuple(int(x) for x in np.concatenate([a, e16 @ a]))
 
 
@@ -123,7 +124,7 @@ def test_witnesses_reach_the_bound() -> None:
 def test_float_value_matches_exact() -> None:
     rng = np.random.default_rng(amax.SEED)
     integers = [int(x) for x in rng.integers(-3, 4, size=32)]
-    table = amax.table_for(32).astype(np.float64)
+    table = table_for(32).astype(np.float64)
     value = amax.value_and_gradient(np.array(integers, dtype=np.float64), table)[0]
     if abs(value - float(amax.exact_value(integers, 32))) > 1e-9:
         raise AssertionError(value)
