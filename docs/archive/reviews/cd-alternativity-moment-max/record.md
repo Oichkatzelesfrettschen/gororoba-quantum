@@ -66,3 +66,11 @@ The matrix argument in the bound is the step that needs an independent check bef
   - three mutated records failed `--replay-full` on the certificate and verdict checks;
   - six outcome cells of the table matched the code.
   Its one note, that `finite()` admitted booleans, is fixed with a test.
+
+## Hosted round
+
+The one hosted Codex round read ff40e4ecc and left two threads:
+- **Spectra outside the pool.** The spectrum distance of each end point ran serially after the search. Fixed in 5bfce22ef: each search worker returns it, and the record regenerates byte-identical.
+- **Retained record in workflow tests.** The tests read the retained record, which the repository keeps for on-demand gates. Fixed in 5bfce22ef and cdf290181: the tests build exact witness records at d = 4 to 64 and mutate those.
+
+Both threads carry a `Fixed in` reply and are resolved.
