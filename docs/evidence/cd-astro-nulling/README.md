@@ -31,18 +31,30 @@ the integer scale. The on-axis star is the all-ones input.
 
 Four invariants carry the conclusions.
 
-1. Sedenion zero divisors. For a = (p, q) of A_4 with octonion halves, L_a has nullity 4 exactly when
+1. Sedenion zero divisors. For a nonzero a = (p, q) of A_4 with octonion halves, L_a has nullity 4 exactly when
    Re p = Re q = 0, |p|^2 = |q|^2 and <p, q> = 0, and nullity 0 on every tested element that fails one condition.
-   Evidence class: exact finite check, not a proof.
+   The zero vector has nullity 16 and falls outside the criterion. Evidence class: published theorem (Biss, Dugger and
+   Isaksen, arXiv math/0511691, Proposition 12.1 for the zero-divisor condition and Corollary 11.2 with Theorem 9.8
+   for the annihilator dimension 4, on real coordinates in the index convention of `cd_core`; see
+   [the source note](../../notes/math-0511691.md)), checked here on finite sets (exact nullities, zero disagreements).
+   The record proves nothing beyond the finite sets.
 2. Octonion identity. L_a^T L_a = (a . a) I over Z[a0..a7] (residual identically zero after sympy expansion; the
-   symbolic matrix equals `cd_core` at 12 integer points). A per-pixel octonion product therefore rescales the chi-squared
-   detection image by |a|^2 and changes no detection. Evidence class: exact symbolic identity.
+   symbolic matrix equals `cd_core` at 12 integer points). A per-pixel octonion product therefore rescales the
+   unweighted (or whitened) squared norm of the detection image by |a|^2, and with a spatially constant |a| and a
+   threshold scaled by |a|^2 it changes no detection. The conclusion stops there: a weighted chi-squared changes
+   (a = e1 sends e0 to e1, so with weights 1 and 4 the statistic goes from 1 to 4), and a spatially varying a, a matched
+   filter, per-band thresholds or color cuts fall outside it. Evidence class: exact symbolic identity for L^T L; the
+   detection statement carries the scope above.
 3. Live kernels of a combiner lie in the antisymmetric forms on the span of its dark rows, which lies in the
    (N - 1)-dimensional complement of the star. The live count is therefore at most (N - 1)(N - 2)/2, the closure-phase
    count. The fixed integer combiner of this record (rows b_a + i b_b and b_a - i b_b, a < b, b_a = e_a - e_(N-1))
-   attains it. Evidence class: the bound is a dimension count; the attainment is exact for N = 4, 5, 6, 8, 12, 32.
+   attains it. Its passive throughput is 2(N - 1)/N^2 (sigma_max^2 = 2N(N - 2)), 31/512 at N = 32, so it attains the kernel
+   ceiling at low throughput; the producer computes the throughput exactly for N = 4, 5, 6, 8, 12, 32 and equals that
+   formula in each. Evidence class: the bound is a dimension count; the attainment is exact for N = 4, 5, 6, 8, 12, 32.
 4. Four-term operands. For operands e_p + t1 e_q + t2 e_r + t3 e_s of A_5, t in {1, -1, i, -i}, the live count never
-   exceeds 6 and throughput never exceeds 1/4 on the searched sets.
+   exceeds 6 on the XOR-closed family and on the two general samples (maximum 2 there). The throughput maximum 1/4
+   belongs to the exhaustive XOR-closed family alone, the one search that computes throughput. Throughput of non-XOR
+   sets and complex coefficients outside {1, -1, i, -i} stay open.
 
 ### Computation
 
@@ -61,7 +73,7 @@ gave the same histograms bin for bin (the sections of the earlier record differ 
 | Two-term sedenions e_i + s e_j (105 pairs, 2 signs = 210 elements) | nullity 4: 84, nullity 0: 126, criterion disagreements 0 |
 | 200 integer points meeting all four conditions | nullity 4 for every point |
 | Each single-condition violation (Re p shifted, Re q shifted, q scaled, q = p, q + p), 200 points each | nullity 0 for every point |
-| 300 strictly positive integer vectors | nullity 0 for every vector |
+| 300 distinct strictly positive integer vectors | nullity 0 for every vector |
 | Gram polynomial of L(e1 + e10) | x^4 (x - 2)^8 (x - 4)^4 |
 | A_5 two-term nullity histogram over 465 pairs | 0: 171, 4: 84, 8: 84, 12: 126 |
 | Octonion identity residual | 0 nonzero entries of 64 |
@@ -71,7 +83,7 @@ gave the same histograms bin for bin (the sections of the earlier record differ 
 | Complex L(e1 + i e3), A_5 | 0 / 0 / 0 |
 | Real L((e1 - e10 + e18 + e25)/2), A_5 | 3 / 0 / 0 |
 | Complex L((e1 + i e10 + e18 + i e25)/2), A_5 | 14 / 7 / 4, throughput 7/48 |
-| Fixed generic combiner, live count at N = 4, 5, 6, 8, 12, 32 | 3, 6, 10, 21, 55, 465 (each equals (N - 1)(N - 2)/2) |
+| Fixed generic combiner, live count at N = 4, 5, 6, 8, 12, 32 | 3, 6, 10, 21, 55, 465 (each equals (N - 1)(N - 2)/2); throughput 2(N - 1)/N^2 each (31/512 at N = 32) |
 | XOR-closed search: 1,240 index sets, 79,360 operands | live 0: 70120, 1: 2184, 2: 3780, 3: 672, 4: 1512, 5: 336, 6: 756; maximum 6 |
 | General sample, Mersenne Twister seed 20261209: 770 retained index sets, 49,280 operands | live 0: 49072, 1: 188, 2: 20; maximum 2 |
 | General sample, QRNG seed: 768 retained index sets, 49,152 operands | live 0: 48936, 1: 196, 2: 20; maximum 2; 216 operands (0.44 percent) with a live kernel |
@@ -80,20 +92,25 @@ gave the same histograms bin for bin (the sections of the earlier record differ 
 | Largest irrational throughput | below 0.119364379 |
 | Throughput range at 6 live kernels | 7/32 to 1/4 |
 
-**QRNG sample against its prediction.** The prediction recorded and committed before the run ([predictions.md](predictions.md), last section) is: maximum live count at most 2 and under 1 percent of operands with a live kernel; falsified by any operand with 3 or more live kernels or a live fraction of 1 percent or more. The exact run gives maximum 2 and 216 of 49152 operands (0.44 percent) with a live kernel, so the prediction holds and its falsifier does not fire. The Mersenne Twister sample gives 208 of 49280 (0.42 percent) and the same maximum.
+**QRNG sample against its prediction.** The prediction recorded and committed before the run ([predictions.md](predictions.md), section "QRNG general sample") is: maximum live count at most 2 and under 1 percent of operands with a live kernel; falsified by any operand with 3 or more live kernels or a live fraction of 1 percent or more. The exact run gives maximum 2 and 216 of 49152 operands (0.44 percent) with a live kernel, so the prediction holds and its falsifier does not fire. The Mersenne Twister sample gives 208 of 49280 (0.42 percent) and the same maximum.
 
 The live kernels per input are 6/32 = 3/16 = 0.1875 for the best four-term operand, against 3/4 for the textbook
 four-input design (0.75 per input) and the closure-phase ceiling of 465 at N = 32 (14.5 per input at the combiner
 level). The best throughput among live operands is 1/4, against 3/4 for the textbook design.
 
-The throughput of this record and the external review's differ by a common factor. The review measured 22 % for the
-textbook design and 4.3 % for the complex four-term operand, a ratio of 5.1; this record gives 3/4 and 7/48, a ratio of
-36/7 = 5.14, within the rounding of the reported percentages.
+**Comparison of the throughput figures.** Throughput is the mean dark-port share for independent unit phases
+(E[E E^H] = I). The textbook unit uses 7 outputs for 4 inputs and its bright row costs nothing (M^H M = 16 I). The
+32-output operand [2,10,18,26] with phases i, i, 1 has 16 dark rows, of which 4 lie in column blocks with no live
+kernel (8 blocks of 2 rows; 6 live kernels in total). Its dark power is 64 and sigma_max^2 = 8, throughput 1/4 (the
+largest eigenvalue of M^H M is 8 with the bright rows included and with the dark rows alone, measured exactly). The
+textbook design leads per dark output (3/6 against 6/16 live kernels) and per output (3/7 against 6/32). The external
+review's percentages (22 % and 4.3 %) are not reproduced by this record's definition and are not used.
 
 **Conclusion.** The Cayley-Dickson combiners give real kernel outputs, but at most 6 live kernels from 32 outputs
-(0.19 per input) and at most 1/4 throughput among live operands on the searched sets, against 0.75 per input and 3/4
+(0.19 per input) and at most 1/4 throughput among live operands of the exhaustive XOR-closed family (the one search that computes
+throughput), against 0.75 per input and 3/4
 for the textbook four-input design, and a 465-kernel closure-phase ceiling at N = 32. No searched operand beats the
-textbook design on either measure.
+textbook design on live kernels per input, and none of the XOR-closed family beats it on throughput.
 
 ## Validation
 
@@ -125,12 +142,12 @@ of the prediction add to 210.
 
 | File | sha256 |
 |---|---|
-| `result.json` | bc766da2af6713cd902c6963cf3b232c50a2963ded91a5b96c91821ac9816967 |
+| `result.json` | 74d175e8843d98b4b1019e4be7c3f0ffc3bacd301ba0eb213666ddfbd90cff1d |
 | `general_sample.json` | 5e4fe4fdb652faff576fc4884926b6c1b91b543acc400be7d8a07510d31e6d01 |
 | `general_sample_qrng.json` | a5187fcbd6250a406ea55ba90ae3307d7a009882cc0c67f3fb51ee7a7bf6f5e9 |
 | `docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json` (seed of the QRNG sample) | ffd901aba8f3fa2d132762a2a219b1c22b66cd7286f494580b7d448f656cc2dd |
-| `scripts/cd_astro_nulling.py` | 7c66d633120902729e28de2e1d2787ae9c7a23c77a530e10dd1806eed2dfb883 |
-| `tests/test_cd_astro_nulling.py` | f554ec4da518c7e733225bb8ee644ddbef96c6df5a6ceaa4bed572fc68b38e58 |
+| `scripts/cd_astro_nulling.py` | 911ae88a6d780da38fecc7c4ae0f3f9163c76941b914923e6c7e5b4e86bf4e89 |
+| `tests/test_cd_astro_nulling.py` | 238476c185f513b5992d39d3a1cfe257b3b5b68447095d284b45df844d9dc8ac |
 
 [predictions.md](predictions.md) carries the five prediction files, the deviation and the QRNG-sample prediction with their recorded times:
 
@@ -154,13 +171,20 @@ ab059b20c2cf0ac38d3f7c907f0ef2aed17df56761936c5dff1639888c5f3a55 and `result.jso
 **Deviation.** The first float search read live 8 for the XOR-closed operand [0, 1, 16, 17] where the exact replay reads 0.
 The float run ranked the response with a threshold relative to its largest singular value, so a response of pure
 rounding noise counted at full rank. The absolute threshold of the second float run and this exact record agree, and the
-first histogram is withdrawn ([predictions.md](predictions.md), last section).
+first histogram is withdrawn ([predictions.md](predictions.md), section "Deviation of the first search").
 
 **Where this record departs from the exploratory runs.**
 
 - The 200 integer points and 300 positive vectors of the exploratory run came from a seeded generator. This record
-  enumerates them deterministically (entries -2..2 in lexicographic order, evenly spaced; a fixed integer formula for the
-  positive vectors), so the only seed in the producer is the QRNG-allocated one below.
+  enumerates them deterministically (orthogonal equal-norm pairs of vectors with entries -2..2, taken from evenly
+  spaced positions of the whole cube, so the first coordinate takes each value of -2..2 about 40 times; 300 distinct
+  vectors from a fixed integer formula whose first three entries encode the index in base 9), so the only seed in the
+  producer is the QRNG-allocated one below.
+- Prediction timing. Predictions 1 to 6 of [predictions.md](predictions.md) entered git with the first result, so
+  their pre-run timing rests on the scratch file digests recorded there; the QRNG prediction Q1 was committed before
+  its run (commit 5aea8dd5e). Two predictions missed: K2 predicted 0 kernels and the exact result is 2 kernels with 0
+  live (a miss on the kernel count, none on the live count); C1 predicted random complex rows and the record uses the
+  fixed integer construction.
 - The exploratory single-condition violation "q plus p" also changes the norm; this record adds the cleaner "q = p",
   which breaks orthogonality alone. Both give nullity 0.
 - The general sample of 770 index sets is retained as data in `general_sample.json`. The exploratory run drew 800
@@ -189,17 +213,19 @@ kernel-nuller construction named in that review; this record derives the bound f
 ## Residual risk
 
 - The search covers four-term operands with leading coefficient 1 and phases in {1, -1, i, -i}: the exhaustive
-  XOR-closed family and one retained general sample. A live count above 6 or a throughput above 1/4 outside these
-  families stays open; the claim "no operand beats the textbook design" holds on the searched sets.
+  XOR-closed family and two retained general samples. A live count above 6 stays open outside these families, and a
+  throughput above 1/4 stays open outside the XOR-closed family, which alone computes throughput; the claim "no
+  operand beats the textbook design" holds on the searched sets and the measure each computes.
 - The first general sample (seed 20261209) is a retained draw from a Mersenne Twister seed that is not a quantum-random
   value; the QRNG sample answers that by drawing again through the seed route. Both samples cover about 770 of the 35,960
   four-subsets.
-- Throughput assumes phase-incoherent planet light and the passive scaling 1 / sigma_max(M); another definition of
-  throughput changes the values by a common factor on the compared designs (as the review's percentages show), and
-  could change the ordering only if it weights outputs unequally.
+- Throughput assumes phase-incoherent planet light and the passive scaling 1 / sigma_max(M). The ordering of the
+  compared designs holds for that incoherent mean only. A coherent field changes it: for E_x = (-1)^bit4(x), dark row
+  16 of L(e2 + i e10 + i e18 + e26) carries 2 + 2i (measured exactly), so a dark port of the 32-output operand receives
+  light that an incoherent mean averages away.
 - The kernel definition is the quadratic-phase cancellation at the on-axis star with the all-ones field. Combiners
   that put the star on a nonuniform field, or that use amplitude as well as phase kernels, fall outside it.
-- The sedenion criterion is checked on finite sets (210 two-term elements, 200 points, six violation families) and is
-  not proved here.
+- The sedenion criterion is the published theorem of invariant 1; this record checks it on finite sets (210 two-term
+  elements, 200 points, six violation families) and does not re-prove it.
 - The upper bound on live kernels (N - 1)(N - 2)/2 is a dimension count over the real quadratic and odd response
   forms; the retained exhaustive search is evidence on the A_5 family and does not extend the bound.
