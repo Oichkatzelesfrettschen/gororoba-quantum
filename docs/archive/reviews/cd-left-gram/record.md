@@ -50,3 +50,4 @@ and `gate_view` changes, recorded in the pull-request body.
 | a2dec4c1f | The dense oracle's word loops run serially, outside `parallel.py` | survives | eb2842471: `dense_oracle` maps one item per pairing and first label |
 | eb2842471 | The test pins the retained record's verdicts in the pull-request suite | survives | the test builds a constructed record and checks that each perturbation fails its own verdict; `--check` keeps the retained-record check |
 | eb2842471 | The above-edge counts are sample means, not per-sample counts | survives | the README gives 12 +- 1.7 and 25 +- 3.6 per sample on average |
+| 29f2fbb8b | none ("Didn't find any major issues") | - | merged after this round with checks green |
