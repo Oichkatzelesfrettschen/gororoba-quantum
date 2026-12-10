@@ -37,7 +37,7 @@ Both reject parts of claims 2, 3 and 6 as stated. Neither finds a retained value
 
 ## Corrected replay
 
-The predictions Z1' to Z3' and Z4 were committed in 462911d82 before the replay of f33226d3f on lab-a1: the bracket
+The predictions Z1' to Z3' and Z4 were committed in 462911d82 before the replay of f33226d3f on an aarch64 cloud host: the bracket
 is unchanged, the winding is 1 over 116 arcs with least arc margin 2.07, every junction passes, and Z4 passes. A
 second run wrote identical bytes.
 

@@ -101,7 +101,7 @@ Reading rule: Z2' and Z4 together leave exactly one real zero of W(0; C) on [16/
 
 ## Results of the corrected replay (run from `8d3d8d107`)
 
-Run on lab-a1 (aarch64, 4 OCPU, python 3.14.4, python-flint 0.9.0, sympy 1.14.0), `$PYTHON threshold_wronskian.py
+Run on an aarch64 cloud host (4 cores, python 3.14.4, python-flint 0.9.0, sympy 1.14.0), `$PYTHON threshold_wronskian.py
 --out FILE` with four workers: 147 s wall, 81 MB peak in the parent, exit 0 (the same computation from `f33226d3f`
 took 76 s, before the bracket fields were rounded outward). Script sha256
 `00e1e9d4bd7dc707b354b137da1a2582876a520c917698def72b97b03d935d61`. Record
