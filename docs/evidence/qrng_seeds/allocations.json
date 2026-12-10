@@ -1830,6 +1830,13 @@
    "index": 24
   },
   {
+   "path": "scripts/cd_left_gram_spectrum.py",
+   "name": "SEED",
+   "value": 34530,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
+   "index": 25
+  },
+  {
    "path": "scripts/spinor_moment_inequality.py",
    "name": "SEED",
    "value": 43240,

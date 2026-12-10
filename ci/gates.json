@@ -1662,6 +1662,28 @@
     {
       "suite": "core",
       "cwd": "gororoba_quantum",
+      "cmd": "\"$PYTHON\" -W error ../scripts/cd_left_gram_spectrum.py --check ../docs/evidence/cd-left-gram-spectrum/record.json",
+      "name": "core-780",
+      "seconds": 30.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-left-gram-spectrum/record.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": "gororoba_quantum",
+      "cmd": "\"$PYTHON\" -W error ../scripts/cd_left_gram_spectrum.py --replay-full ../docs/evidence/cd-left-gram-spectrum/record.json",
+      "name": "core-cd-left-gram-full",
+      "seconds": 1145.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-left-gram-spectrum/record.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": "gororoba_quantum",
       "cmd": "\"$PYTHON\" -W error ../scripts/singular_sector_dynamics.py --check-fake-backend ../docs/evidence/singular_sector_dynamics/fakefez_amplification.json",
       "name": "core-242",
       "seconds": 107.3,
@@ -5413,6 +5435,25 @@
       "seconds": 3.0,
       "replays": [
         "docs/evidence/cataldo-wormhole/ledger.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_exotic_source_bounds.py --self-test",
+      "name": "core-cataldo-exotic-source-bounds-self-test",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
+      "seconds": 25.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_exotic_source_bounds.py --check docs/evidence/cataldo-exotic-sources/bounds.json",
+      "name": "core-cataldo-exotic-source-bounds-replay",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
+      "seconds": 25.0,
+      "replays": [
+        "docs/evidence/cataldo-exotic-sources/bounds.json"
       ]
     },
     {

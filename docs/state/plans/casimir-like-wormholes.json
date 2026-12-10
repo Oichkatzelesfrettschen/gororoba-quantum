@@ -416,6 +416,30 @@
             }
           ],
           "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
+        },
+        {
+          "observed_at": "2026-12-09T23:49:17+00:00",
+          "revision": "b37332b0c0f1ace4caf3f4b827b8968236042f65",
+          "result": "Revalidated after the note gained the section \"Exotic sources, species caps and small throats\": the diff of the note from origin/main to b37332b0c adds 78 lines and removes none, so the throat-condition, control and shooting-replay statements keep their text; the script, test file and shooting.json carry the digests of the previous receipt.",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_stability.py",
+              "sha256": "60722349f94198a25146eb4d3216ec7480649d4d11f323bfb1498f58135d037b"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_stability.py",
+              "sha256": "77345a65972a4a860af72df690e3d64cc99532292eae88019ba0d91de562890a"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "d94a47107825e3101dbeb92c9dc549170806787d895781f3055d1ec1511b1023"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-shooting/shooting.json",
+              "sha256": "afbb0fc901bb7fd85d017e7558ac9602ac921d28176e4be2e77b2eede00b92da"
+            }
+          ],
+          "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
         }
       ]
     },
@@ -559,6 +583,18 @@
             }
           ],
           "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
+        },
+        {
+          "observed_at": "2026-12-09T23:49:17+00:00",
+          "revision": "b37332b0c0f1ace4caf3f4b827b8968236042f65",
+          "result": "Revalidated after the note gained the section \"Exotic sources, species caps and small throats\": the diff of the note from origin/main to b37332b0c adds 78 lines and removes none, so the Lean citation bullets are byte-identical.",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "d94a47107825e3101dbeb92c9dc549170806787d895781f3055d1ec1511b1023"
+            }
+          ],
+          "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
         }
       ]
     },
@@ -650,6 +686,30 @@
             {
               "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
               "sha256": "271f43fe5535ea045f0c9b16566558dda5d67e1c70b1b9dbdc392269b74a38c8"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-expansion.md",
+              "sha256": "bd4809856b8f7da086432013b85efc64eb445b6004572c0adac8bbcc3bec8faa"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-hypotheses.md",
+              "sha256": "1fcf3fd0b054890931c4b804ef3adf63a839fd1affb3794b11b11c08376c0c32"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-hypotheses.json",
+              "sha256": "a8bb896b22213e4dabb0b845915197f36b44accc785dabe32267aab4936a2720"
+            }
+          ],
+          "scope_sha256": "f13541825c76b41583c8f5b7d78115b6c6b6801f5048cc2f92dfb5d39cfdbe87"
+        },
+        {
+          "observed_at": "2026-12-09T23:49:17+00:00",
+          "revision": "b37332b0c0f1ace4caf3f4b827b8968236042f65",
+          "result": "Revalidated after the note gained the section \"Exotic sources, species caps and small throats\": the diff of the note from origin/main to b37332b0c adds 78 lines and removes none, so radial-stability finding 7 and every passage the stop report cites keep their text; the threshold files carry the digests of the previous receipt.",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "d94a47107825e3101dbeb92c9dc549170806787d895781f3055d1ec1511b1023"
             },
             {
               "ref": "docs/evidence/cataldo-stability-continuation/threshold-expansion.md",
@@ -1011,6 +1071,52 @@
           "scope_sha256": "55fc6d1e2133081f50b8140d8cff5398a8db6051a65dd7e9cb1faa94db8981a6"
         }
       ]
+    },
+    {
+      "id": "exotic-source-bounds",
+      "state": "done",
+      "action": "Test helium-3 and helium-4 as the exotic source, the species reading of Lambda against a collider cap, Planck and femtometer throats, and wave transmission through the omega = 1 throat, from a prediction record committed before the script.",
+      "acceptance": "Self-test passes with its mutants; the record replays byte for byte in the runner image; each prediction of docs/evidence/cataldo-exotic-sources/prediction.md reads held or carries its deviation in the README.",
+      "receipts": [
+        {
+          "observed_at": "2026-12-09T23:49:17+00:00",
+          "revision": "b37332b0c0f1ace4caf3f4b827b8968236042f65",
+          "result": "Self-test passes with its mutants (NEC equality, flipped chain-rule sign, omega = 1 ratio); the record replays byte for byte and was rewritten in the runner image; P1 to P5b of the prediction read held except the electromagnetic slope (6, recorded as a deviation) and the collider cap, which the review made conditional; the pair at high, the Advisor and the hosted Codex round (no major issues at b37332b0c) reviewed it.",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_exotic_source_bounds.py",
+              "sha256": "26a6039bdafa1b7f5a9c0028ebd0710aaf9d61627531275cd086f81dc58d45c2"
+            },
+            {
+              "ref": "docs/evidence/cataldo-exotic-sources/bounds.json",
+              "sha256": "7ef3341783f60696fb35e676f216ce57fcc7c3dc9c9e09daf9d73f12def6a31b"
+            },
+            {
+              "ref": "docs/evidence/cataldo-exotic-sources/prediction.md",
+              "sha256": "3ea2b702ee62ccc698c2803d6c8c940dd29cb5cf272b1bd82f07f8202b25f6af"
+            },
+            {
+              "ref": "docs/evidence/cataldo-exotic-sources/README.md",
+              "sha256": "6bfeb6fbbcc5bfa8e56fc4189d5d243ad11f3b60b5fb513572b788e78c09df0c"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "d94a47107825e3101dbeb92c9dc549170806787d895781f3055d1ec1511b1023"
+            },
+            {
+              "ref": "docs/archive/reviews/cataldo-exotic-source-bounds/README.md",
+              "sha256": "16bb72479db86a1d8238af6be64e3e923db395f49cdae3b7c0fe9a3fef07da11"
+            }
+          ],
+          "scope_sha256": "3fe854e24ca7b9995c85da0feb1cf4782a4bde706ced760535f1665cd8c31dfc"
+        }
+      ]
+    },
+    {
+      "id": "exotic-source-hypotheses",
+      "state": "todo",
+      "action": "Test the four open hypotheses of the note section on exotic sources: (a) omega = 3 scalar coefficient 0.205; (b) the general-l transmission law with C_1 = 9 pi/4; (c) a logarithmic correction to the scalar law; (d) a supernova-cooling bound on light Casimir species.",
+      "acceptance": "Each hypothesis carries a prediction record before its computation, and its outcome (held, refuted or deviation) enters the note and the record."
     }
   ]
 }

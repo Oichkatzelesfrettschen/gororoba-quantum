@@ -379,3 +379,5 @@ The [continuation recompute receipt review](cataldo-continuation-recompute/READM
 The [chain reference review](qet-chain-reference/record.md) (pull request 1196) records the findings of two command-line reviewers and the Advisor on the free-fermion energy-teleportation reference, its gate registration and the updated topic notes, and their fixes.
 
 The [standing reviewer pair review](standing-reviewer-pair/record.md) (pull request 1201) records the two command-line reviewers and the Advisor on the guide bullet that runs the standing pair without a question.
+
+The [quantum skill router pointer review](quantum-skill-router-pointers/reconciliation.md) records the two command-line reviewers and the Advisor on the six lines that now name the `program-quantum-hardware` skill and its procedures.

@@ -2,6 +2,7 @@
  "schema": "runner-image-records-v1",
  "image": "9aa3928fcaa2041c740fb11d083cf3a98bab3dcc4aa0af978edc1ddd44f7491a",
  "records": {
+  "docs/evidence/cataldo-exotic-sources/bounds.json": "7ef3341783f60696fb35e676f216ce57fcc7c3dc9c9e09daf9d73f12def6a31b",
   "docs/evidence/cataldo-stability-continuation/threshold-hypotheses.json": "a8bb896b22213e4dabb0b845915197f36b44accc785dabe32267aab4936a2720",
   "docs/evidence/cataldo-wormhole/bounds.json": "f4a09e2eff02b814c5e00ceb803e1d14b3c92fab741bc3c88b32407132dccb32",
   "docs/evidence/cataldo-wormhole/ledger.json": "e5fe0794773cb46449624c4b3a9446d0bbebf730f6ea5aa7ce5f7402244a6333",
@@ -703,6 +704,7 @@
   "results/ripple/measured-cayley-dickson-ripples.html": "0ec2b7c4ddb0a15bf17e2d8b787f923e9b6e18b2b527f196ff7141135692b1e2"
  },
  "exempt": {
+  "docs/evidence/cd-left-gram-spectrum/record.json": "core-cd-left-gram-full recomputes the whole record and core-780 recomputes its parts below per-part limits (two-blades to d = 64, exact m_3 to 128 and its control to 32, exact m_4 and its control to 16, samples and the sign map to 128); each compares every float within 1e-6 of max(1, abs(value)) and every integer and exact fraction exactly; the sampled spectra are eigenvalue statistics whose last bits follow the platform's LAPACK, so a byte binding to the runner image would pin what the check deliberately tolerates",
   "docs/evidence/spinor-moment-inequality/record.json": "core-spinor-moment: --check recomputes the whole record from the seed and compares every float within 1e-6 of max(1, abs(value)) and every integer exactly; the identity counts and dimensions are exact integers, the minima and deviations are least-squares results whose last bits follow the platform's LAPACK, so a byte binding to the runner image would pin what the check deliberately tolerates",
   "docs/evidence/cd-random-defect-spectral/record.json": "core-241: --check rebuilds the record from its seed and compares every float within 1e-6 of max(1, abs(value)) and every integer and exact fraction exactly; the record replays on x86-64 and aarch64 under that comparison, and its floats are Monte Carlo statistics whose last bits follow the platform's BLAS, so a byte binding to the runner image would pin what the check deliberately tolerates",
   "docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/axis-boost.log": "core-a5-e8-vb-nine-coordinate-axis: a Singular log of exact substitutions over F_32029 (integer zero counts, no floating-point arithmetic); the gate requires its RESULT lines and compares the whole log",

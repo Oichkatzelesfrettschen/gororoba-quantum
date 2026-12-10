@@ -5836,6 +5836,72 @@
       "superseded_by": null
     },
     {
+      "id": "cd-left-gram-exact-moments",
+      "statement": "For a uniform on the unit sphere of the Cayley-Dickson algebra of dimension d = 2^n <= 256 under cd_core.cd_sign, (1/d) E tr (L_a^T L_a)^3 = (5d^4 - 54d^3 + 288d^2 - 480d + 256)/(d^2(d+2)(d+4)); (1/d) E tr (L_a^T L_a)^4 is 1 for d <= 8, 647/220 at d = 16, 32727/5168 at d = 32 and 567107/59840 at d = 64, with crossing-pairing parts -8513/1980, -164209/46512 and -395831/179520.",
+      "domain": "algebra",
+      "evidence_class": "exact finite certificate",
+      "status": "established",
+      "boundary": "Exact sums over the 15 pairings of six positions (d <= 256) and the 105 pairings of eight (d <= 64), on a sign table checked against cd_core.cd_sign at every entry through d = 256; the untwisted group algebra and, at d = 16, a dense-matrix oracle and BCDI Corollary 7.3 are the controls. The polynomial is fitted on d = 2 to 64 and certified only at the enumerated d. Gate core-cd-left-gram-full recomputes the whole record in about 19 minutes; core-780 recomputes m_3 through d = 128 and m_4 through d = 16.",
+      "evidence": [
+        {
+          "path": "docs/evidence/cd-left-gram-spectrum/record.json",
+          "sha256": "e3177472678df06cb0d0a4c801fe6fd924e2fbc325ffeafdb5d45660259ad396"
+        }
+      ],
+      "documents": [
+        "docs/evidence/cd-left-gram-spectrum/README.md",
+        "docs/evidence/cd-left-gram-spectrum/PREDICTIONS.md"
+      ],
+      "gates": {
+        "core-780": "regression",
+        "core-cd-left-gram-full": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "cd_core.cd_sign doubling convention (a, b)(c, d) = (ac - conj(d) b, da + b conj(c))",
+        "uniform measure on the unit sphere of R^d"
+      ],
+      "depends_on": [
+        "cd-random-defect-moments",
+        "singular-sector-split"
+      ],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "cd-left-gram-free-limit",
+      "statement": "With seed 34530, sampled spectra of L_a^T L_a for a uniform on the unit sphere of the Cayley-Dickson algebra of dimension d under cd_core.cd_sign give m_3 = 4.889 and m_4 = 13.80 +- 0.22 at d = 1024 and m_4 = 14.01 +- 0.29 and 14.28 +- 0.23 at d = 2048 and 4096 (Marchenko-Pastur: 5 and 14); the mean largest eigenvalue is 4.36, 4.46 and 4.85 at d = 1024, 2048 and 4096 (Marchenko-Pastur edge: 4), about 0.6% of the eigenvalues lie above 4, and the top eigenspace is exactly four-dimensional with a gap of 0.26 to 0.29 below it; the untwisted group-algebra control matches its exact chi-square moments at four standard errors and its law at Kolmogorov distance 0.002 at d = 1024.",
+      "domain": "algebra",
+      "evidence_class": "numerical or stochastic simulation",
+      "status": "established",
+      "boundary": "Monte Carlo at the stated seed and sample counts (256 samples through d = 256, 128 at 512, 64 at 1024, 16 at 2048, 8 at 4096), one producer; predictions were committed before each of five stages, and the record keeps the failed ones. The limit law is a conjecture: the claim states sampled values only, and whether the fraction above 4 vanishes as d grows is open. Gate core-cd-left-gram-full recomputes every sample from the seed; core-780 recomputes the samples through d = 128.",
+      "evidence": [
+        {
+          "path": "docs/evidence/cd-left-gram-spectrum/record.json",
+          "sha256": "e3177472678df06cb0d0a4c801fe6fd924e2fbc325ffeafdb5d45660259ad396"
+        }
+      ],
+      "documents": [
+        "docs/evidence/cd-left-gram-spectrum/README.md",
+        "docs/evidence/cd-left-gram-spectrum/PREDICTIONS.md"
+      ],
+      "gates": {
+        "core-780": "regression",
+        "core-cd-left-gram-full": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "cd_core.cd_sign doubling convention (a, b)(c, d) = (ac - conj(d) b, da + b conj(c))",
+        "uniform measure on the unit sphere of R^d"
+      ],
+      "depends_on": [
+        "cd-left-gram-exact-moments",
+        "singular-sector-split"
+      ],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
       "id": "singular-sector-split",
       "statement": "(L_i L_j)^2 splits every two-term element into dark, bright and anticommuting sectors with L_a^T L_a eigenvalues in {0, 2, 4} in every dimension; a doubling recursion proves the anticommuting-pair count and the largest two-term nullity D/2 - 4.",
       "domain": "algebra",
