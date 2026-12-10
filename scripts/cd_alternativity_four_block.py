@@ -46,7 +46,7 @@ BOUNDS = {"F": 56, "P": 32, "G": 24}
 PERTURB = 1e-3
 REACH_TOL = 1e-6
 EXCESS_TOL = 1e-9
-RATIONAL_DENOMINATOR = 10**9
+CERT_SCALE = 2**24
 RECORD = ROOT / "docs/evidence/cd-alternativity-four-block/record.json"
 
 
@@ -332,14 +332,17 @@ def starts() -> list[np.ndarray]:
 
 
 def exact_form(terms: dict[tuple[int, ...], int], keep: Any, point: list[float]) -> dict[str, Any]:
-    """The kept part at the point rounded to rationals, divided by |a|^4, in exact arithmetic."""
-    full = [Fraction(0)] * DIM
+    """The kept part at the point rounded to the grid of step 2^-24, divided by |a|^4, in exact arithmetic."""
+    full = [0] * DIM
     for c, x in zip(COMPLEMENT, point, strict=True):
-        full[c] = Fraction(x).limit_denominator(RATIONAL_DENOMINATOR)
-    total = sum((c * math.prod(full[i] for i in key) for key, c in terms.items() if keep(key)), Fraction(0))
-    norm2 = sum((x * x for x in full), Fraction(0))
-    value = Fraction(total) / norm2**2
-    return {"value": f"{value.numerator}/{value.denominator}", "value_float": float(value)}
+        full[c] = round(x * CERT_SCALE)
+    total = sum(c * math.prod(full[i] for i in key) for key, c in terms.items() if keep(key))
+    value = Fraction(total, sum(x * x for x in full) ** 2)
+    return {
+        "numerators": [full[c] for c in COMPLEMENT],
+        "value": f"{value.numerator}/{value.denominator}",
+        "value_float": float(value),
+    }
 
 
 def search() -> dict[str, Any]:
