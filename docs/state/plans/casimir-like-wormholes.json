@@ -464,6 +464,78 @@
             }
           ],
           "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
+        },
+        {
+          "observed_at": "2026-12-10T04:29:05+00:00",
+          "revision": "982f663fc52123bbf72212c8398ba593281cb7da",
+          "result": "Revalidated: the diff of the note from origin/main to 982f663fc adds 94 lines and rewrites two: the bag-constant parenthesis of the exotic-source section now labels the record's bag constants as illustrative inputs, and the (f) sentence of the throat-hypotheses section gains the independent confirmation; the section \"Negative energy by mechanism, and the gap ledger\" is new, so the throat-condition, control and shooting-replay statements keep their text; the script, test file and shooting.json carry the digests of the previous receipt.",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_stability.py",
+              "sha256": "60722349f94198a25146eb4d3216ec7480649d4d11f323bfb1498f58135d037b"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_stability.py",
+              "sha256": "77345a65972a4a860af72df690e3d64cc99532292eae88019ba0d91de562890a"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "37c3221c50b840f88b2383f9d44e8baad230df5068e5bdd33e9b3316f904a10c"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-shooting/shooting.json",
+              "sha256": "afbb0fc901bb7fd85d017e7558ac9602ac921d28176e4be2e77b2eede00b92da"
+            }
+          ],
+          "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
+        },
+        {
+          "observed_at": "2026-12-10T04:50:38+00:00",
+          "revision": "649a9ad52f1c52a34141a7ad5076565084cb0240",
+          "result": "Revalidated: the note's diff from origin/main to 649a9ad52 inserts 120 lines and deletes 3: the new section \"Negative energy by mechanism, and the gap ledger\", and review rewrites of the bag-constant sentence (no null-energy violation for any bag constant; strong or weak violation by sign), the (f) sentence of the throat-hypotheses section and the section 4 falsifier (a magnitude), so the throat-condition, control and shooting-replay statements keep their text apart from the section 4 falsifier, which now bounds the magnitude of the static-vacuum density; the other evidence carries the digests of the previous receipt.",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_stability.py",
+              "sha256": "60722349f94198a25146eb4d3216ec7480649d4d11f323bfb1498f58135d037b"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_stability.py",
+              "sha256": "77345a65972a4a860af72df690e3d64cc99532292eae88019ba0d91de562890a"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "ce98334657f6a2c67545dac573204454a62ddbbf6abfb7bbffd7a918b68ac246"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-shooting/shooting.json",
+              "sha256": "afbb0fc901bb7fd85d017e7558ac9602ac921d28176e4be2e77b2eede00b92da"
+            }
+          ],
+          "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
+        },
+        {
+          "observed_at": "2026-12-10T07:34:18+00:00",
+          "revision": "930536a908fd3e9aba6248908f0ac418c75cc256",
+          "result": "Revalidated at the final head: the note's diff from origin/main to 930536a90 inserts 127 lines and deletes 3: the new section \"Negative energy by mechanism, and the gap ledger\", and review rewrites of the bag-constant sentence, the (f) sentence of the throat-hypotheses section and the section 4 falsifier, so the throat-condition, control and shooting-replay statements keep their text apart from the section 4 falsifier, which now bounds the magnitude of the static-vacuum density; the other evidence carries the digests of the previous receipt.",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_stability.py",
+              "sha256": "60722349f94198a25146eb4d3216ec7480649d4d11f323bfb1498f58135d037b"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_stability.py",
+              "sha256": "77345a65972a4a860af72df690e3d64cc99532292eae88019ba0d91de562890a"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "9d8f1ec90dd6ee69a4944a6c56b19fdce0aa39352ea1e44a7918c7d9c9c1b69b"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-shooting/shooting.json",
+              "sha256": "afbb0fc901bb7fd85d017e7558ac9602ac921d28176e4be2e77b2eede00b92da"
+            }
+          ],
+          "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
         }
       ]
     },
@@ -631,6 +703,42 @@
             }
           ],
           "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
+        },
+        {
+          "observed_at": "2026-12-10T04:29:05+00:00",
+          "revision": "982f663fc52123bbf72212c8398ba593281cb7da",
+          "result": "Revalidated: the diff of the note from origin/main to 982f663fc adds 94 lines and rewrites two: the bag-constant parenthesis of the exotic-source section now labels the record's bag constants as illustrative inputs, and the (f) sentence of the throat-hypotheses section gains the independent confirmation; the section \"Negative energy by mechanism, and the gap ledger\" is new, so the Lean citation bullets keep their text.",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "37c3221c50b840f88b2383f9d44e8baad230df5068e5bdd33e9b3316f904a10c"
+            }
+          ],
+          "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
+        },
+        {
+          "observed_at": "2026-12-10T04:50:38+00:00",
+          "revision": "649a9ad52f1c52a34141a7ad5076565084cb0240",
+          "result": "Revalidated: the note's diff from origin/main to 649a9ad52 inserts 120 lines and deletes 3: the new section \"Negative energy by mechanism, and the gap ledger\", and review rewrites of the bag-constant sentence (no null-energy violation for any bag constant; strong or weak violation by sign), the (f) sentence of the throat-hypotheses section and the section 4 falsifier (a magnitude), so the Lean citation bullets keep their text.",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "ce98334657f6a2c67545dac573204454a62ddbbf6abfb7bbffd7a918b68ac246"
+            }
+          ],
+          "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
+        },
+        {
+          "observed_at": "2026-12-10T07:34:18+00:00",
+          "revision": "930536a908fd3e9aba6248908f0ac418c75cc256",
+          "result": "Revalidated at the final head: the note's diff from origin/main to 930536a90 inserts 127 lines and deletes 3: the new section \"Negative energy by mechanism, and the gap ledger\", and review rewrites of the bag-constant sentence, the (f) sentence of the throat-hypotheses section and the section 4 falsifier, so the Lean citation bullets keep their text.",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "9d8f1ec90dd6ee69a4944a6c56b19fdce0aa39352ea1e44a7918c7d9c9c1b69b"
+            }
+          ],
+          "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
         }
       ]
     },
@@ -770,6 +878,78 @@
             {
               "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
               "sha256": "5c9eecb8d08b322d79940ab62dd9440236be4907c445722819895d1cf911c754"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-expansion.md",
+              "sha256": "bd4809856b8f7da086432013b85efc64eb445b6004572c0adac8bbcc3bec8faa"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-hypotheses.md",
+              "sha256": "1fcf3fd0b054890931c4b804ef3adf63a839fd1affb3794b11b11c08376c0c32"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-hypotheses.json",
+              "sha256": "a8bb896b22213e4dabb0b845915197f36b44accc785dabe32267aab4936a2720"
+            }
+          ],
+          "scope_sha256": "f13541825c76b41583c8f5b7d78115b6c6b6801f5048cc2f92dfb5d39cfdbe87"
+        },
+        {
+          "observed_at": "2026-12-10T04:29:05+00:00",
+          "revision": "982f663fc52123bbf72212c8398ba593281cb7da",
+          "result": "Revalidated: the diff of the note from origin/main to 982f663fc adds 94 lines and rewrites two: the bag-constant parenthesis of the exotic-source section now labels the record's bag constants as illustrative inputs, and the (f) sentence of the throat-hypotheses section gains the independent confirmation; the section \"Negative energy by mechanism, and the gap ledger\" is new, so radial-stability finding 7 and every passage the stop report cites keep their text; the threshold files carry the digests of the previous receipt.",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "37c3221c50b840f88b2383f9d44e8baad230df5068e5bdd33e9b3316f904a10c"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-expansion.md",
+              "sha256": "bd4809856b8f7da086432013b85efc64eb445b6004572c0adac8bbcc3bec8faa"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-hypotheses.md",
+              "sha256": "1fcf3fd0b054890931c4b804ef3adf63a839fd1affb3794b11b11c08376c0c32"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-hypotheses.json",
+              "sha256": "a8bb896b22213e4dabb0b845915197f36b44accc785dabe32267aab4936a2720"
+            }
+          ],
+          "scope_sha256": "f13541825c76b41583c8f5b7d78115b6c6b6801f5048cc2f92dfb5d39cfdbe87"
+        },
+        {
+          "observed_at": "2026-12-10T04:50:38+00:00",
+          "revision": "649a9ad52f1c52a34141a7ad5076565084cb0240",
+          "result": "Revalidated: the note's diff from origin/main to 649a9ad52 inserts 120 lines and deletes 3: the new section \"Negative energy by mechanism, and the gap ledger\", and review rewrites of the bag-constant sentence (no null-energy violation for any bag constant; strong or weak violation by sign), the (f) sentence of the throat-hypotheses section and the section 4 falsifier (a magnitude), so radial-stability finding 7 and every passage the stop report cites keep their text; the threshold files carry the digests of the previous receipt.",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "ce98334657f6a2c67545dac573204454a62ddbbf6abfb7bbffd7a918b68ac246"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-expansion.md",
+              "sha256": "bd4809856b8f7da086432013b85efc64eb445b6004572c0adac8bbcc3bec8faa"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-hypotheses.md",
+              "sha256": "1fcf3fd0b054890931c4b804ef3adf63a839fd1affb3794b11b11c08376c0c32"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-hypotheses.json",
+              "sha256": "a8bb896b22213e4dabb0b845915197f36b44accc785dabe32267aab4936a2720"
+            }
+          ],
+          "scope_sha256": "f13541825c76b41583c8f5b7d78115b6c6b6801f5048cc2f92dfb5d39cfdbe87"
+        },
+        {
+          "observed_at": "2026-12-10T07:34:18+00:00",
+          "revision": "930536a908fd3e9aba6248908f0ac418c75cc256",
+          "result": "Revalidated at the final head: the note's diff from origin/main to 930536a90 inserts 127 lines and deletes 3: the new section \"Negative energy by mechanism, and the gap ledger\", and review rewrites of the bag-constant sentence, the (f) sentence of the throat-hypotheses section and the section 4 falsifier, so radial-stability finding 7 and every passage the stop report cites keep their text; the threshold files carry the digests of the previous receipt.",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "9d8f1ec90dd6ee69a4944a6c56b19fdce0aa39352ea1e44a7918c7d9c9c1b69b"
             },
             {
               "ref": "docs/evidence/cataldo-stability-continuation/threshold-expansion.md",
@@ -1477,6 +1657,102 @@
             }
           ],
           "scope_sha256": "3fe854e24ca7b9995c85da0feb1cf4782a4bde706ced760535f1665cd8c31dfc"
+        },
+        {
+          "observed_at": "2026-12-10T04:29:05+00:00",
+          "revision": "982f663fc52123bbf72212c8398ba593281cb7da",
+          "result": "Revalidated: the diff of the note from origin/main to 982f663fc adds 94 lines and rewrites two: the bag-constant parenthesis of the exotic-source section now labels the record's bag constants as illustrative inputs, and the (f) sentence of the throat-hypotheses section gains the independent confirmation; the section \"Negative energy by mechanism, and the gap ledger\" is new, so the exotic-source claims keep their text apart from the bag parenthesis, whose conclusion (rho + p = 0 for every bag constant) is unchanged; the script, bounds.json, prediction, README and review record carry the digests of the previous receipt.",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_exotic_source_bounds.py",
+              "sha256": "26a6039bdafa1b7f5a9c0028ebd0710aaf9d61627531275cd086f81dc58d45c2"
+            },
+            {
+              "ref": "docs/evidence/cataldo-exotic-sources/bounds.json",
+              "sha256": "7ef3341783f60696fb35e676f216ce57fcc7c3dc9c9e09daf9d73f12def6a31b"
+            },
+            {
+              "ref": "docs/evidence/cataldo-exotic-sources/prediction.md",
+              "sha256": "3ea2b702ee62ccc698c2803d6c8c940dd29cb5cf272b1bd82f07f8202b25f6af"
+            },
+            {
+              "ref": "docs/evidence/cataldo-exotic-sources/README.md",
+              "sha256": "6bfeb6fbbcc5bfa8e56fc4189d5d243ad11f3b60b5fb513572b788e78c09df0c"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "37c3221c50b840f88b2383f9d44e8baad230df5068e5bdd33e9b3316f904a10c"
+            },
+            {
+              "ref": "docs/archive/reviews/cataldo-exotic-source-bounds/README.md",
+              "sha256": "16bb72479db86a1d8238af6be64e3e923db395f49cdae3b7c0fe9a3fef07da11"
+            }
+          ],
+          "scope_sha256": "3fe854e24ca7b9995c85da0feb1cf4782a4bde706ced760535f1665cd8c31dfc"
+        },
+        {
+          "observed_at": "2026-12-10T04:50:38+00:00",
+          "revision": "649a9ad52f1c52a34141a7ad5076565084cb0240",
+          "result": "Revalidated: the note's diff from origin/main to 649a9ad52 inserts 120 lines and deletes 3: the new section \"Negative energy by mechanism, and the gap ledger\", and review rewrites of the bag-constant sentence (no null-energy violation for any bag constant; strong or weak violation by sign), the (f) sentence of the throat-hypotheses section and the section 4 falsifier (a magnitude), so the exotic-source claims keep their text apart from the bag sentence, whose null-energy conclusion is unchanged and now names the strong or weak violation by the sign of the density; the script, bounds.json, prediction, README and review record carry the digests of the previous receipt.",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_exotic_source_bounds.py",
+              "sha256": "26a6039bdafa1b7f5a9c0028ebd0710aaf9d61627531275cd086f81dc58d45c2"
+            },
+            {
+              "ref": "docs/evidence/cataldo-exotic-sources/bounds.json",
+              "sha256": "7ef3341783f60696fb35e676f216ce57fcc7c3dc9c9e09daf9d73f12def6a31b"
+            },
+            {
+              "ref": "docs/evidence/cataldo-exotic-sources/prediction.md",
+              "sha256": "3ea2b702ee62ccc698c2803d6c8c940dd29cb5cf272b1bd82f07f8202b25f6af"
+            },
+            {
+              "ref": "docs/evidence/cataldo-exotic-sources/README.md",
+              "sha256": "6bfeb6fbbcc5bfa8e56fc4189d5d243ad11f3b60b5fb513572b788e78c09df0c"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "ce98334657f6a2c67545dac573204454a62ddbbf6abfb7bbffd7a918b68ac246"
+            },
+            {
+              "ref": "docs/archive/reviews/cataldo-exotic-source-bounds/README.md",
+              "sha256": "16bb72479db86a1d8238af6be64e3e923db395f49cdae3b7c0fe9a3fef07da11"
+            }
+          ],
+          "scope_sha256": "3fe854e24ca7b9995c85da0feb1cf4782a4bde706ced760535f1665cd8c31dfc"
+        },
+        {
+          "observed_at": "2026-12-10T07:34:18+00:00",
+          "revision": "930536a908fd3e9aba6248908f0ac418c75cc256",
+          "result": "Revalidated at the final head: the note's diff from origin/main to 930536a90 inserts 127 lines and deletes 3: the new section \"Negative energy by mechanism, and the gap ledger\", and review rewrites of the bag-constant sentence, the (f) sentence of the throat-hypotheses section and the section 4 falsifier, so the exotic-source claims keep their text apart from the bag sentence, whose null-energy conclusion is unchanged and now names the strong or weak violation by the sign of the density; the script, bounds.json, prediction, README and review record carry the digests of the previous receipt.",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_exotic_source_bounds.py",
+              "sha256": "26a6039bdafa1b7f5a9c0028ebd0710aaf9d61627531275cd086f81dc58d45c2"
+            },
+            {
+              "ref": "docs/evidence/cataldo-exotic-sources/bounds.json",
+              "sha256": "7ef3341783f60696fb35e676f216ce57fcc7c3dc9c9e09daf9d73f12def6a31b"
+            },
+            {
+              "ref": "docs/evidence/cataldo-exotic-sources/prediction.md",
+              "sha256": "3ea2b702ee62ccc698c2803d6c8c940dd29cb5cf272b1bd82f07f8202b25f6af"
+            },
+            {
+              "ref": "docs/evidence/cataldo-exotic-sources/README.md",
+              "sha256": "6bfeb6fbbcc5bfa8e56fc4189d5d243ad11f3b60b5fb513572b788e78c09df0c"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "9d8f1ec90dd6ee69a4944a6c56b19fdce0aa39352ea1e44a7918c7d9c9c1b69b"
+            },
+            {
+              "ref": "docs/archive/reviews/cataldo-exotic-source-bounds/README.md",
+              "sha256": "16bb72479db86a1d8238af6be64e3e923db395f49cdae3b7c0fe9a3fef07da11"
+            }
+          ],
+          "scope_sha256": "3fe854e24ca7b9995c85da0feb1cf4782a4bde706ced760535f1665cd8c31dfc"
         }
       ]
     },
@@ -1553,6 +1829,114 @@
             }
           ],
           "scope_sha256": "3648bb4a1ebe486d39d2a6ed2a5e4cbb9ada7ab37df86a5df23858babaa92117"
+        },
+        {
+          "observed_at": "2026-12-10T04:29:05+00:00",
+          "revision": "982f663fc52123bbf72212c8398ba593281cb7da",
+          "result": "Revalidated after the record gained the sections intercept_independent, cosmology, ordinary_charges_at_femtometer and catalog: the rows of (a) to (d) (omega3_scalar, general_l, log_correction, supernova) are byte-identical in results.json, prediction.md only gains addendum 3, and the diff of the note from origin/main to 982f663fc adds 94 lines and rewrites two: the bag-constant parenthesis of the exotic-source section now labels the record's bag constants as illustrative inputs, and the (f) sentence of the throat-hypotheses section gains the independent confirmation; the section \"Negative energy by mechanism, and the gap ledger\" is new.",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_throat_hypotheses.py",
+              "sha256": "b2a687f3cd3712c6b9b22922f5ac2b33f75e609e70325941df0ef96df3c612b8"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_throat_hypotheses.py",
+              "sha256": "758f73dc5ab4d6192fd1a264587b19251cec5c9d0402cc775d1a1cb4867dbf69"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/results.json",
+              "sha256": "47788a143d1e416b98e3b5a74df638cda1060fe8b7afd901c3335e81875f0c05"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/prediction.md",
+              "sha256": "73691db39245cf75a37a2ea758d6dbb020e1939891db2bd1a5a67c0a959197d3"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/README.md",
+              "sha256": "8d6c5811d806d0f60933537b22dd383136dd99fc658978f480326acbdd4ff884"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "37c3221c50b840f88b2383f9d44e8baad230df5068e5bdd33e9b3316f904a10c"
+            },
+            {
+              "ref": "docs/archive/reviews/cataldo-throat-hypotheses/README.md",
+              "sha256": "288582a0da41ce4cab6e6b54c406aa3b25e6c1a0af63fc0772f220b194236749"
+            }
+          ],
+          "scope_sha256": "3648bb4a1ebe486d39d2a6ed2a5e4cbb9ada7ab37df86a5df23858babaa92117"
+        },
+        {
+          "observed_at": "2026-12-10T04:50:38+00:00",
+          "revision": "649a9ad52f1c52a34141a7ad5076565084cb0240",
+          "result": "Revalidated: the rows of (a) to (d) stay byte-identical in results.json, prediction.md gains addendum 4 only, and the note's diff from origin/main to 649a9ad52 inserts 120 lines and deletes 3: the new section \"Negative energy by mechanism, and the gap ledger\", and review rewrites of the bag-constant sentence (no null-energy violation for any bag constant; strong or weak violation by sign), the (f) sentence of the throat-hypotheses section and the section 4 falsifier (a magnitude).",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_throat_hypotheses.py",
+              "sha256": "a35cd7f28b9aea1240e3ad83e30e9fbdaf98526a4f50c8fae1dc7f47b84d36aa"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_throat_hypotheses.py",
+              "sha256": "cc59bb6d6e6a01188c5e8acb4a6c11aaa1044415b6a4cbbcd07e6c34d6af74f7"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/results.json",
+              "sha256": "82dbc16277d07b25a0d4fb660ab909da1d120a4a49660eb4e52ed098a2e46851"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/prediction.md",
+              "sha256": "b834ad9f8525824269c29553b7b6284679a1f6e73903a0e92852819c8aae7f93"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/README.md",
+              "sha256": "90e2f47567158f5e330f020bb6614a1837c91e42707818a502f979fb4b13a906"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "ce98334657f6a2c67545dac573204454a62ddbbf6abfb7bbffd7a918b68ac246"
+            },
+            {
+              "ref": "docs/archive/reviews/cataldo-throat-hypotheses/README.md",
+              "sha256": "288582a0da41ce4cab6e6b54c406aa3b25e6c1a0af63fc0772f220b194236749"
+            }
+          ],
+          "scope_sha256": "3648bb4a1ebe486d39d2a6ed2a5e4cbb9ada7ab37df86a5df23858babaa92117"
+        },
+        {
+          "observed_at": "2026-12-10T07:34:18+00:00",
+          "revision": "930536a908fd3e9aba6248908f0ac418c75cc256",
+          "result": "Revalidated at the final head: the rows of (a) to (d) stay byte-identical in results.json, prediction.md gains addenda 3 and 4 only, and the note's diff from origin/main to 930536a90 inserts 127 lines and deletes 3: the new section \"Negative energy by mechanism, and the gap ledger\", and review rewrites of the bag-constant sentence, the (f) sentence of the throat-hypotheses section and the section 4 falsifier.",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_throat_hypotheses.py",
+              "sha256": "a4fde8d85433f91cede3b1c9dc0555d15f3e9300bbf19b2e9f576fb9e44761f1"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_throat_hypotheses.py",
+              "sha256": "0cfd47ebb2e791c37faed9f25fef676346da9b67190cc0e608babc0d1995f8f0"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/results.json",
+              "sha256": "338d19c59be95d4077721a8c8ac1d975f191198f12fba23ec6e6c04c95ad6069"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/prediction.md",
+              "sha256": "b834ad9f8525824269c29553b7b6284679a1f6e73903a0e92852819c8aae7f93"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/README.md",
+              "sha256": "f1a363d61c4b0991f93fbaf6747e7ab4341c0fbb52ce77ce5d3d05cb9185391e"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "9d8f1ec90dd6ee69a4944a6c56b19fdce0aa39352ea1e44a7918c7d9c9c1b69b"
+            },
+            {
+              "ref": "docs/archive/reviews/cataldo-throat-hypotheses/README.md",
+              "sha256": "288582a0da41ce4cab6e6b54c406aa3b25e6c1a0af63fc0772f220b194236749"
+            }
+          ],
+          "scope_sha256": "3648bb4a1ebe486d39d2a6ed2a5e4cbb9ada7ab37df86a5df23858babaa92117"
         }
       ]
     },
@@ -1621,6 +2005,214 @@
             }
           ],
           "scope_sha256": "e22bfc022cf3103af1609eea2b506296d1253f1d8bc9cb07da93139d1e4197dc"
+        },
+        {
+          "observed_at": "2026-12-10T04:29:05+00:00",
+          "revision": "982f663fc52123bbf72212c8398ba593281cb7da",
+          "result": "Revalidated: the (e) and (f) rows of corrections keep their values, and (f) gains an independent 60-digit confirmation of d to 2.2e-8 on six new points, pre-registered in addendum 3; the diff of the note from origin/main to 982f663fc adds 94 lines and rewrites two: the bag-constant parenthesis of the exotic-source section now labels the record's bag constants as illustrative inputs, and the (f) sentence of the throat-hypotheses section gains the independent confirmation; the section \"Negative energy by mechanism, and the gap ledger\" is new.",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_throat_hypotheses.py",
+              "sha256": "b2a687f3cd3712c6b9b22922f5ac2b33f75e609e70325941df0ef96df3c612b8"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_throat_hypotheses.py",
+              "sha256": "758f73dc5ab4d6192fd1a264587b19251cec5c9d0402cc775d1a1cb4867dbf69"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/results.json",
+              "sha256": "47788a143d1e416b98e3b5a74df638cda1060fe8b7afd901c3335e81875f0c05"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/prediction.md",
+              "sha256": "73691db39245cf75a37a2ea758d6dbb020e1939891db2bd1a5a67c0a959197d3"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/README.md",
+              "sha256": "8d6c5811d806d0f60933537b22dd383136dd99fc658978f480326acbdd4ff884"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "37c3221c50b840f88b2383f9d44e8baad230df5068e5bdd33e9b3316f904a10c"
+            }
+          ],
+          "scope_sha256": "e22bfc022cf3103af1609eea2b506296d1253f1d8bc9cb07da93139d1e4197dc"
+        },
+        {
+          "observed_at": "2026-12-10T04:50:38+00:00",
+          "revision": "649a9ad52f1c52a34141a7ad5076565084cb0240",
+          "result": "Revalidated: the (e) and (f) rows keep their values, and (f) gains the review re-analysis (d - d_closed = 9.65e-13 with e = 8/3 to 1.5e-6) and a second hand matching whose three constants quadrature confirms; the note's diff from origin/main to 649a9ad52 inserts 120 lines and deletes 3: the new section \"Negative energy by mechanism, and the gap ledger\", and review rewrites of the bag-constant sentence (no null-energy violation for any bag constant; strong or weak violation by sign), the (f) sentence of the throat-hypotheses section and the section 4 falsifier (a magnitude).",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_throat_hypotheses.py",
+              "sha256": "a35cd7f28b9aea1240e3ad83e30e9fbdaf98526a4f50c8fae1dc7f47b84d36aa"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_throat_hypotheses.py",
+              "sha256": "cc59bb6d6e6a01188c5e8acb4a6c11aaa1044415b6a4cbbcd07e6c34d6af74f7"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/results.json",
+              "sha256": "82dbc16277d07b25a0d4fb660ab909da1d120a4a49660eb4e52ed098a2e46851"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/prediction.md",
+              "sha256": "b834ad9f8525824269c29553b7b6284679a1f6e73903a0e92852819c8aae7f93"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/README.md",
+              "sha256": "90e2f47567158f5e330f020bb6614a1837c91e42707818a502f979fb4b13a906"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "ce98334657f6a2c67545dac573204454a62ddbbf6abfb7bbffd7a918b68ac246"
+            }
+          ],
+          "scope_sha256": "e22bfc022cf3103af1609eea2b506296d1253f1d8bc9cb07da93139d1e4197dc"
+        },
+        {
+          "observed_at": "2026-12-10T07:34:18+00:00",
+          "revision": "930536a908fd3e9aba6248908f0ac418c75cc256",
+          "result": "Revalidated at the final head: the (e) and (f) rows keep their values; (f) is resolved numerically by the review re-analysis (d - d_closed = 9.65e-13, e = 8/3 to 1.5e-6) and a hand matching whose three constants exploratory quadrature confirms; the note's diff from origin/main to 930536a90 inserts 127 lines and deletes 3: the new section \"Negative energy by mechanism, and the gap ledger\", and review rewrites of the bag-constant sentence, the (f) sentence of the throat-hypotheses section and the section 4 falsifier.",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_throat_hypotheses.py",
+              "sha256": "a4fde8d85433f91cede3b1c9dc0555d15f3e9300bbf19b2e9f576fb9e44761f1"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_throat_hypotheses.py",
+              "sha256": "0cfd47ebb2e791c37faed9f25fef676346da9b67190cc0e608babc0d1995f8f0"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/results.json",
+              "sha256": "338d19c59be95d4077721a8c8ac1d975f191198f12fba23ec6e6c04c95ad6069"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/prediction.md",
+              "sha256": "b834ad9f8525824269c29553b7b6284679a1f6e73903a0e92852819c8aae7f93"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/README.md",
+              "sha256": "f1a363d61c4b0991f93fbaf6747e7ab4341c0fbb52ce77ce5d3d05cb9185391e"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "9d8f1ec90dd6ee69a4944a6c56b19fdce0aa39352ea1e44a7918c7d9c9c1b69b"
+            }
+          ],
+          "scope_sha256": "e22bfc022cf3103af1609eea2b506296d1253f1d8bc9cb07da93139d1e4197dc"
+        }
+      ]
+    },
+    {
+      "id": "negative-energy-catalog",
+      "state": "done",
+      "action": "Catalog the quantum negative-energy effects by mechanism (Casimir, squeezed light, moving boundaries, the MMP fermions, superfluid helium, antiparticles) with their bounds and scales, and close the gap ledger: an independent method for the omega = 1 intercept, a cosmological bound on the dark sector, the ordinary-magnetic-field variant, the order-G supernova channel, the bag constants and the static-vacuum density.",
+      "acceptance": "Each computed row is predicted in addendum 3 of docs/evidence/cataldo-throat-hypotheses/prediction.md before its run and reads held or carries its deviation in the README; each gap carries one disposition (resolved, boundary, withdrawn or open with its falsifier) in the note section 'Negative energy by mechanism, and the gap ledger'.",
+      "receipts": [
+        {
+          "observed_at": "2026-12-10T04:29:05+00:00",
+          "revision": "982f663fc52123bbf72212c8398ba593281cb7da",
+          "result": "Addendum 3 predictions all held: the 60-digit Taylor and Jost method gives d = 0.319528842 against the closed form 0.319528819 and agrees with DOP853 to 6.5e-13; N_eff leaves Delta N_eff < 0.284 and at most two thermal dark Dirac flavors decoupled above top; the electron is 2.2e11 to 2.7e11 times above the femtometer mass ceiling; the catalog scales match to 2e-4. Each gap carries one disposition in the note's new section; self-test and the ten pytest contracts pass, and the record replays byte for byte in the runner image.",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_throat_hypotheses.py",
+              "sha256": "b2a687f3cd3712c6b9b22922f5ac2b33f75e609e70325941df0ef96df3c612b8"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_throat_hypotheses.py",
+              "sha256": "758f73dc5ab4d6192fd1a264587b19251cec5c9d0402cc775d1a1cb4867dbf69"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/results.json",
+              "sha256": "47788a143d1e416b98e3b5a74df638cda1060fe8b7afd901c3335e81875f0c05"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/prediction.md",
+              "sha256": "73691db39245cf75a37a2ea758d6dbb020e1939891db2bd1a5a67c0a959197d3"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/README.md",
+              "sha256": "8d6c5811d806d0f60933537b22dd383136dd99fc658978f480326acbdd4ff884"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "37c3221c50b840f88b2383f9d44e8baad230df5068e5bdd33e9b3316f904a10c"
+            }
+          ],
+          "scope_sha256": "640ee1d70f4ddc19e00fcdc9e547ef1cde856b785baf23598619db83b06a627c"
+        },
+        {
+          "observed_at": "2026-12-10T04:50:38+00:00",
+          "revision": "649a9ad52f1c52a34141a7ad5076565084cb0240",
+          "result": "Review round (codex and agy at high) and its re-analysis, predicted in addendum 4: the four-term fit without an s ln(1/s) term gives d - d_closed = 9.65e-13 and e - 8/3 = -1.5e-6; five solver refinements leave R at s = 1e-6 unchanged; Planck's one-tailed Delta N_eff < 0.30 gives ceilings 0.5558 and 0.3451 with two flavors; the dark temperature at recombination is 0.085 eV. Of the addendum-3 catalog rows, the plate spacing at a femtometer and the Bohr ratio miss their 1e-3 window by the prediction's rounding (1.45e-3, 4.2e-3), which corrects the earlier receipt's 2e-4; the Jost test moved from x = 20 to x = 120, a recorded deviation. Eleven pytest contracts, the self-test and the byte replay pass; the review record lists thirteen findings.",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_throat_hypotheses.py",
+              "sha256": "a35cd7f28b9aea1240e3ad83e30e9fbdaf98526a4f50c8fae1dc7f47b84d36aa"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_throat_hypotheses.py",
+              "sha256": "cc59bb6d6e6a01188c5e8acb4a6c11aaa1044415b6a4cbbcd07e6c34d6af74f7"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/results.json",
+              "sha256": "82dbc16277d07b25a0d4fb660ab909da1d120a4a49660eb4e52ed098a2e46851"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/prediction.md",
+              "sha256": "b834ad9f8525824269c29553b7b6284679a1f6e73903a0e92852819c8aae7f93"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/README.md",
+              "sha256": "90e2f47567158f5e330f020bb6614a1837c91e42707818a502f979fb4b13a906"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "ce98334657f6a2c67545dac573204454a62ddbbf6abfb7bbffd7a918b68ac246"
+            },
+            {
+              "ref": "docs/archive/reviews/cataldo-negative-energy-catalog/README.md",
+              "sha256": "572154df8c9c85876734a7bb3cd1252cd588fa12555fcbed8df8ed742bb3e506"
+            }
+          ],
+          "scope_sha256": "640ee1d70f4ddc19e00fcdc9e547ef1cde856b785baf23598619db83b06a627c"
+        },
+        {
+          "observed_at": "2026-12-10T07:34:18+00:00",
+          "revision": "930536a908fd3e9aba6248908f0ac418c75cc256",
+          "result": "Completion at the final head after four readers (codex and agy at high; grok and opencode on the owner's choice): twenty findings, eighteen fixed and two refuted (the arXiv identifier of the 2016 letter; the fit leverage of an s^2 ln^3 term, whose exploratory fits give d - d_closed at most 2.1e-12). The acceptance names addendum 3; the review re-analysis rows were predicted in addendum 4 before their runs, and every addendum-3 and addendum-4 row reads held or carries its deviation in the README (two catalog rows missed by the prediction's rounding, the Jost test moved to x = 120, measured to catch a dropped series). The record adds the entropy-count floor for two dark flavors (90.57 and 94.37). Eleven pytest contracts, the self-test and the byte replay pass in the runner image.",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_throat_hypotheses.py",
+              "sha256": "a4fde8d85433f91cede3b1c9dc0555d15f3e9300bbf19b2e9f576fb9e44761f1"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_throat_hypotheses.py",
+              "sha256": "0cfd47ebb2e791c37faed9f25fef676346da9b67190cc0e608babc0d1995f8f0"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/results.json",
+              "sha256": "338d19c59be95d4077721a8c8ac1d975f191198f12fba23ec6e6c04c95ad6069"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/prediction.md",
+              "sha256": "b834ad9f8525824269c29553b7b6284679a1f6e73903a0e92852819c8aae7f93"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/README.md",
+              "sha256": "f1a363d61c4b0991f93fbaf6747e7ab4341c0fbb52ce77ce5d3d05cb9185391e"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "9d8f1ec90dd6ee69a4944a6c56b19fdce0aa39352ea1e44a7918c7d9c9c1b69b"
+            },
+            {
+              "ref": "docs/archive/reviews/cataldo-negative-energy-catalog/README.md",
+              "sha256": "22e5acb512680ae7abd4b394390de41a7e25d1549fd939b87b51f174932dcb79"
+            }
+          ],
+          "scope_sha256": "640ee1d70f4ddc19e00fcdc9e547ef1cde856b785baf23598619db83b06a627c"
         }
       ]
     }

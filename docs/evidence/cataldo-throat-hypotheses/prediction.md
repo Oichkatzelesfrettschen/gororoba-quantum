@@ -101,3 +101,56 @@ that offset moves d by about -2.7e-3, so the free fit trades c against d. The or
   s = 1.5e-4 * 2^k, k = 0..5, a grid disjoint from both earlier grids, with matching radius 1e6 r0.
 - Prediction: |d - 0.319529| < 5e-4.
 - Counts against: d outside that window.
+
+## Addendum 3: an independent intercept method, the cosmology and electron checks, and the negative-energy catalog
+
+Written at 2026-12-10T04:19:28Z, before any computation of this addendum. Each item names its inputs, the prediction and what counts
+against it.
+
+- **(f) by an independent method.** Inputs: the omega = 1 scalar equation (1 + x^2)^2 u'' = (1 - s^2 (1 + x^2)^2) u,
+  solved in arbitrary precision (mpmath, 50 digits) by Taylor series in steps bounded by half the distance to the
+  singular points x = +-i, matched at |x| = 100/s to the asymptotic Jost series e^(+-isx) sum c_n x^-n of the exact
+  tail V = (1 + x^2)^-2. Points s = 1e-6 * 2^k, k = 0..5, none computed before, plus s = 1e-3 and 1e-4 as cross-checks.
+  Predictions: (i) T agrees with the two-sided DOP853 rows at s = 1e-3 and 1e-4 (matching radius 1e5 r0) within 1e-9
+  relative; (ii) R(s) = D - (8/3) ln(1/s) at s = 1e-6 lies in [0.31952, 0.31955]; (iii) a fit
+  R = d + e s + f s ln(1/s) on the six small-s points gives |d - 0.3195288| < 2e-6. Counts against: d outside
+  0.3195288 +- 1e-5 (the earlier re-analysis value 0.31968 fails this window), or cross-check (i) outside 1e-9.
+- **Dark sector against N_eff.** Inputs: Planck 2018 VI (arXiv:1807.06209), Eq. 67b, N_eff = 2.99 (+0.34, -0.33) at
+  95 percent (TT,TE,EE+lowE+lensing+BAO), and the Standard-Model value 3.046 the paper uses; Eq. 65 weights 4/7 per
+  bosonic and 1/2 per fermionic degree of freedom. A massless dark photon (2) and N_D Dirac fermions (4 each) at
+  temperature ratio x = T_D/T_nu give Delta N_eff = (8/7 + 2 N_D) x^4. Predictions: Delta N_eff < 0.284;
+  x < 0.548 for N_D = 1; a sector thermalized with the Standard Model and decoupled before top freeze-out
+  (g_s = 106.75, x = (43/427)^(1/3) = 0.4653) gives 0.147, 0.241 and 0.335 for N_D = 1, 2, 3, so at most two such
+  flavors fit; the same formula reproduces the paper's 0.027 for one boson. Counts against: a different weight or a
+  Delta N_eff for N_D = 1 above 0.284 at that decoupling.
+- **Ordinary charges at a femtometer.** Inputs: the MMP relations of the record with g = g'/6 and N_f = 54. Prediction:
+  the charged fermions must be lighter than 1.87e-6 eV (g' = 0.36) or 2.33e-6 eV (g' = 0.5), so the electron is
+  2.7e11 or 2.2e11 times too heavy. Counts against: a ceiling above 1e-3 eV.
+- **Catalog scales.** Casimir plates whose density matches the throat need a spacing a = sqrt(r_G r0) with
+  r_G = sqrt(pi^3/30) l_P: 1.28e-25 m at r0 = 1e-15 m and 4.05e-14 m at r0 = 1e8 m, the latter 1.3e3 times below the
+  Bohr radius. The flat Ford-Roman inequality for a massless scalar, rho >= -3 hbar/(32 pi^2 c^3 tau^4), sustains the
+  throat density for at most c tau = (9/(4 pi))^(1/4) sqrt(l_P r0), 1.17e-25 m at r0 = 1e-15 m. A single-mode squeezed
+  vacuum at 15 dB (Vahlbruch et al., arXiv:2411.07379) reaches a minimum normal-ordered energy of
+  -(1 - 10^-1.5)/2 = -0.48419 quanta per mode volume, against the limit -1/2. Superfluid 4He rotons with
+  Delta = 0.7418 meV, k_R = 1.918 A^-1 and mu = 0.141 m_4 (Godfrin et al., arXiv:2012.09067, Table IV) give a Landau
+  velocity of 57.97 m/s, below Delta/(hbar k_R) = 58.75 m/s. Counts against: any of these outside 1e-3 relative.
+
+## Addendum 4: review re-analysis (written before the runs it predicts)
+
+The local review of the addendum-3 change (codex and agy at high) raised four computations. Each prediction below
+precedes its run; all four are post-review re-analyses of the retained grid or new controls, not tests of addendum 3.
+
+- **Solver convergence at s = 1e-6.** R changes by less than 1e-9 when the precision moves from 60 to 50 or 75
+  digits, the matching radius from 100/s to 150/s or 200/s, or the step cap s|h| from 8 to 4. Counts against: any
+  change of 1e-8 or more, which would make the 2.2e-8 fit gap of addendum 3 a resolution artifact.
+- **Fit model.** The reviewers derive R = d + (8/3) s + g s^2 ln^2(1/s) + O(s^2 ln(1/s)), with no s ln(1/s) term.
+  A fit of R = d + e s + g s^2 ln^2(1/s) + h s^2 ln(1/s) on the six addendum-3 points gives |d - d_closed| < 1e-8 and
+  |e - 8/3| < 1e-3. Counts against: either outside.
+- **Planck one-tailed bound.** With Planck's one-tailed 95 percent limit Delta N_eff < 0.30 for Delta N_eff > 0
+  (Sec. 7.5.2), T_D/T_nu < 0.5559 for N_D = 1 and 0.3451 for N_D = 10, and at most two flavors fit when the sector
+  decouples above top freeze-out. Counts against: a different flavor count, or either ceiling outside 1e-3 relative.
+- **Dark temperature at recombination.** With z* about 1090 (Planck Table 2), T0 = 2.7255 K and
+  T_D = 0.4652 (4/11)^(1/3) T_gamma, k T_D at recombination is about 0.085 eV, and the femtometer mass ceiling at
+  g_D N_D = 1 is about 1e-5 of it. Counts against: a ratio above 1e-4.
+- **Jost tail against the Taylor steps.** At s = 1, Taylor steps from the Jost solution at x = 20 reach x = 15 within
+  1e-40 of the Jost solution there, while the bare plane wave e^(isx) differs from it by more than 1e-6.
