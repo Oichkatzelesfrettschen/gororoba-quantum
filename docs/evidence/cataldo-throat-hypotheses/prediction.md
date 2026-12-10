@@ -71,3 +71,21 @@ circle, m c^2 below hbar c/d, as Sec. 8 requires of the Standard Model with d be
 - Standard Model (g' = 0.36, N_f = 54): d_min below 2e-19 m requires q below about 6e8 and r_e below about 5e-26 m,
   mouths below about 60 kg.
 - Counts against: any value off by more than 5 percent when computed from the cited equations.
+
+## Addendum: hypotheses (e) and (f), written before their runs
+
+Written at 2026-12-10T02:12:05Z, after the run above and the local review, before any computation of the rows
+below. The review supplied the candidate closed forms tested here.
+
+- **(e) omega = 2 and omega = 5 throats (fresh geometries).** Cataldo's family at omega = 2 gives F^2 = e^{2 phi}(1 - b/r) = 1 - 1/r,
+  dr*/dy = 2 sqrt(1 + y^2) with r = 1 + y^2, r*(y) = y sqrt(1 + y^2) + asinh(y), V = 1/(2 r^3), and tail strength 1/2
+  per side. Predictions: J = 4 to 1e-9 by quadrature; T/s^2 tends to 4/J^2 = 0.25; the relative correction
+  (T/(4 s^2/J^2) - 1)/s at s = 1e-6 lies within 1e-3 of pi (the rule pi (a_+ + a_-) with a = 1 - 1/omega, so
+  2 pi (omega - 1)/omega). The same rule predicts 8 pi/5 = 5.02655 at omega = 5, where the general metric
+  F^2 = (1 - 1/r) (omega r/(omega r + 1))^(omega - 2) applies. Counts against: a slope outside its value +- 1e-3 at
+  s = 1e-6, or a sequence that does not settle.
+- **(e) general omega.** J(omega) = 4 2F1(1, 1 - omega/2; 3/2; -1/omega). Predictions: the closed form equals the
+  quadrature of r0 dr*/r^2 to 1e-9 at omega = 1, 2, 3, 4 and 5 (J(1) = pi, J(2) = 4, J(4) = 14/3). Counts against: any gap above 1e-9.
+- **(f) omega = 1 logarithmic correction.** A least-squares fit of D = c ln(1/s) + d + e s on s = 1e-4 * 2^k, k = 0..6,
+  with matching radius 1e6 r0. Predictions: c within 2e-3 of 8/3 and d within 2e-3 of
+  50/9 - (8/3) gamma - (16/3) ln 2 = 0.319529. Counts against: either value outside its window.
