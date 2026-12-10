@@ -14,3 +14,14 @@ covered this change with two companion edits in private repositories; then agy o
 
 Both readers found the two lists complete, with no build-host approval left. The other findings concerned the companion
 edits in private repositories and are recorded there.
+
+## Brief, as it concerns this repository
+
+Read-only review over a copy of the change, the guide at its head and the owner's host rulings with host names replaced
+by roles. Claims: the diff removes every build-host approval from the guide and changes nothing else (falsifier: a
+remaining approval or an unrelated hunk); the edited lists read as complete rules (falsifier: a dangling clause or a
+barred host); the diff adds no host name, address or local path (falsifier: such a string).
+
+## Advisor (last local reader)
+
+The Advisor found A5 fixed and claim 6 passing, and holds the merge for the owner's word, per this repository's order.
