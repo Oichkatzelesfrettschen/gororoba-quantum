@@ -5,8 +5,8 @@ M_a = L_a^T L_a, sampled spectra through d = 1024 and edge spectra at 2048 and 4
 before each of five stages.
 
 The review is tier T3, since the change exceeds 300 lines. Reviewers: `codex` on gpt-daybreak-blue-latest at high
-effort and `agy` on gemini-4-neon-high, one brief, reading head 835491144. Further readers are offered to the owner through the question tool
-before the hosted round. Raw output stays in the ignored `docs/local/reviews/cd-left-gram/`.
+effort and `agy` on gemini-4-neon-high, one brief, reading head 835491144. Offered further readers through the question tool on 2026-12-10, the
+owner chose none and sent both pull requests to the hosted Codex round. Raw output stays in the ignored `docs/local/reviews/cd-left-gram/`.
 
 The reviewers' two conjectures became stage-five predictions (E3, E4), committed in fc4edef89 before the rerun.
 Every stage-five prediction held. The fixes are in 88e0573ca (code, record, gates, claims) and 98d8a1f5e (README).
