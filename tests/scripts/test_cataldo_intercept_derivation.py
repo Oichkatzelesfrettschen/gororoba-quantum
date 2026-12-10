@@ -1,0 +1,40 @@
+"""Contracts for scripts/cataldo_intercept_derivation.py: the inner constants, the Born term and the integer
+relation of the omega = 1 intercept."""
+
+from __future__ import annotations
+
+import cataldo_intercept_derivation as cid
+import mpmath
+import sympy as sp
+
+
+def test_inner_constants_come_from_their_integrals() -> None:
+    # I = (pi/6)(4 ln 2 - 1) and C = 8/9; a wrong antiderivative, a dropped boundary term or Euler's integral with the
+    # wrong sign moves I, and a wrong large-x subtraction moves C.
+    k = cid.inner_constants()
+    if sp.simplify(k["I"] - sp.pi / 6 * (4 * sp.log(2) - 1)) != 0 or k["C"] != sp.Rational(8, 9):
+        raise AssertionError(f"I = {k['I']}, C = {k['C']}")
+
+
+def test_born_term_expansion_has_the_matching_logarithm() -> None:
+    # The rho ln rho coefficient of f1 must be -2i/3, the value the inner -(2/3) x ln x term requires.
+    rho, series = cid.born_term()
+    coefficient = sp.expand(series).coeff(rho * sp.log(rho))
+    if sp.simplify(coefficient + sp.Rational(2, 3) * sp.I) != 0:
+        raise AssertionError(f"rho ln rho coefficient {coefficient}")
+
+
+def test_assembly_is_sensitive_to_the_inner_constant() -> None:
+    # C = 1 in place of 8/9 moves d by 4 (1 - 8/9) = 4/9; an assembly that ignores C would not move.
+    mutant = cid.symbolic_assembly(c8_override=sp.Integer(1))
+    if sp.simplify(mutant["d_minus_closed"] - sp.Rational(4, 9)) != 0:
+        raise AssertionError(f"mutant d - d_closed = {mutant['d_minus_closed']}")
+
+
+def test_relation_search_rejects_an_unrelated_number() -> None:
+    with mpmath.workdps(cid.PSLQ_DIGITS + 10):
+        closed, unrelated = cid.d_closed_mp(), mpmath.sqrt(2) + mpmath.e
+    if cid.relation(closed, cid.relation_basis()) != list(cid.EXPECTED_RELATION):
+        raise AssertionError("closed form does not return its relation")
+    if cid.relation(unrelated, cid.relation_basis()) is not None:
+        raise AssertionError("a relation for sqrt(2) + e")

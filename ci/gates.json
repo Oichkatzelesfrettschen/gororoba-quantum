@@ -5488,6 +5488,44 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_intercept_derivation.py --self-test",
+      "name": "core-cataldo-intercept-derivation-self-test",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
+      "seconds": 10.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_intercept_derivation.py --check docs/evidence/cataldo-throat-hypotheses/intercept-derivation.json",
+      "name": "core-cataldo-intercept-derivation-replay",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
+      "seconds": 20.0,
+      "replays": [
+        "docs/evidence/cataldo-throat-hypotheses/intercept-derivation.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_catalog_extensions.py --self-test",
+      "name": "core-cataldo-catalog-extensions-self-test",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
+      "seconds": 5.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_catalog_extensions.py --check docs/evidence/cataldo-throat-hypotheses/catalog-extensions.json",
+      "name": "core-cataldo-catalog-extensions-replay",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
+      "seconds": 5.0,
+      "replays": [
+        "docs/evidence/cataldo-throat-hypotheses/catalog-extensions.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_threshold_hypotheses.py --check docs/evidence/cataldo-stability-continuation/threshold-hypotheses.json",
       "name": "core-cataldo-threshold-hypotheses-replay",
       "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
