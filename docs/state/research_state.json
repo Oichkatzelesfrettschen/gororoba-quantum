@@ -5965,7 +5965,7 @@
     },
     {
       "id": "cd-alternativity-four-block-form",
-      "statement": "On the complement of C_5 = span(e_0, e_16) in A_5 (d = 32, cd_core.cd_sign), F = tr M_a^2 - 32|a|^4 is the integer quartic of 735 monomials that equals six pair terms plus G = 64<[x,y,z],w> + 64<x,z><y,w> - 384<x,w><y,z> + 128<x,y><z,w> - 192uv<x,z> in the octonion blocks a = (x, u + y, z, v + w); F has no monomial in a_0 or a_16 and none on three blocks; and at x = e_1, z = cos t e_1 + sin t e_2 the matrix of G in (Y, W) is 64(cos t D + sin t N) with D and N block diagonal on {0}, {3}, {1,2}, {4,7}, {5,6}. Local search from 25958 deterministic starts ends at most 9e-14 above 56, 32 and 24 for F, the pair part and G.",
+      "statement": "On the complement of C_5 = span(e_0, e_16) in A_5 (d = 32, cd_core.cd_sign), F = tr M_a^2 - 32|a|^4 is the integer quartic of 735 monomials that equals six pair terms plus G = 64<[x,y,z],w> + 64<x,z><y,w> - 384<x,w><y,z> + 128<x,y><z,w> - 192uv<x,z> in the octonion blocks a = (x, u + y, z, v + w); F has no monomial in a_0 or a_16 and none on three blocks; and at x = e_1, z = cos t e_1 + sin t e_2 the matrix of G in (Y, W) is 64(cos t D + sin t N) with D and N block diagonal on {0}, {3}, {1,2}, {4,7}, {5,6}. Local search from 25958 deterministic starts (870 two-blades and the 25088 equal-weight four-blades with one unit in each block) ends at most 9e-14 above 56, 32 and 24 for F, the pair part and G.",
       "domain": "algebra",
       "evidence_class": "exact finite certificate",
       "status": "established",
@@ -5990,7 +5990,7 @@
       "depends_on": [],
       "supersedes": [],
       "superseded_by": null,
-      "boundary": "The identities are exact integer facts about this one algebra; the maxima of the searches are floats from local search. Prediction Q3, that the four-block term is 192 times the associator form, failed; the five-part form replaced it as an exploratory exact check.",
+      "boundary": "The identities are exact integer facts about this one algebra; the maxima of the searches are floats from local search. Prediction Q3, that the four-block term is 192 times the associator form, failed; the five-part form replaced it as an exploratory exact check. The start set narrows the predicted one (every equal-weight four-blade), and the number of starts that reach a bound depends on the platform.",
       "related_claims": [
         "cd-alternativity-a5-maximum",
         "cd-alternativity-moment-max"
@@ -6011,8 +6011,9 @@
       "gates": {},
       "acquisitions": [],
       "assumptions": [
-        "BCDI Lemma 3.5 and Proposition 3.10 (arXiv 0905.2987) for the reduction to the complement of C_5",
-        "G2 = Aut(O) acts transitively on orthonormal pairs of imaginary octonions"
+        "BCDI Lemma 3.5, Propositions 3.10 and 3.17 (arXiv 0905.2987) for the reduction to the complement of C_5",
+        "BCDI Theorem 8.2 for the value 88 of a top-dimensional zero divisor",
+        "G2 = Aut(O) acts transitively on ordered orthonormal pairs of imaginary octonions"
       ],
       "depends_on": [
         "cd-alternativity-four-block-form"

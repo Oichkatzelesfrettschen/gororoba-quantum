@@ -59,8 +59,13 @@ On the complement of C_5, a_0 = a_16 = 0. Then x and z are imaginary.
 - **Q1 to Q3 hold.** The decomposition of the sketch is exact. The four-block bound then follows from
   |[x, y, z]| <= |(xy)z| + |x(yz)| = 2 |x| |y| |z| and |x| |Y| |z| |W| <= 1/16 on the unit sphere, so the bound rests
   on the pair-part bound alone.
-- **Q4 holds for P.** The pair-part bound is the open step. It goes to its own proof, MATH-357's successor in the
-  pool, and to the Lean statement, PROOF-186.
+- **Q4 holds for P.** The pair-part bound is the open step. It goes to its own proof and to a Lean statement.
 - **Q2 or Q3 fails.** The sketch's decomposition is wrong as written. The record gives the exact form that replaces it.
 - **Q4 fails for F with an exact point.** The maximum on A_5 exceeds 88, and the hypothesis of the record
   docs/evidence/cd-alternativity-moment-max is refuted.
+
+## Edit after the run (2026-12-10)
+
+The paragraph "Q4 holds for P" named two work-pool rows. A workspace rule keeps pool ids out of tracked files of this
+repository, so the names were removed. No prediction, threshold or falsifier changed. Commit 9f48ecee9 keeps the text
+as first committed.

@@ -38,6 +38,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from cd_left_gram_spectrum import left_matrix, table_for  # noqa: E402
 
 import parallel  # noqa: E402
+from cd_core import cd_sign  # noqa: E402
 
 DIM = 32
 BLOCK = 8
@@ -47,6 +48,9 @@ PERTURB = 1e-3
 REACH_TOL = 1e-6
 EXCESS_TOL = 1e-9
 CERT_SCALE = 2**24
+# The best point's last bits and the count of starts within REACH_TOL of a bound follow the platform's end points
+# (a saddle start can converge on one machine and stall on another); the replay checks them through the verdicts.
+PLATFORM_KEYS = frozenset({"certificate", "reach_bound"})
 RECORD = ROOT / "docs/evidence/cd-alternativity-four-block/record.json"
 
 
@@ -78,6 +82,7 @@ def trace_tensor(dim: int) -> np.ndarray:
     return out
 
 
+@cache
 def monomials(dim: int) -> dict[tuple[int, ...], int]:
     """The coefficient of each monomial a_i a_j a_k a_l (i <= j <= k <= l) of F = tr M_a^2 - dim |a|^4."""
     tensor = trace_tensor(dim)
@@ -138,8 +143,10 @@ def match_associator(four: np.ndarray) -> dict[str, Any]:
         "order": best["order"],
         "scale": str(best["scale"]),
         "residual": str(best["residual"]),
-        "u_or_v_terms": int(np.count_nonzero(four[:, 0, :, :]) + np.count_nonzero(four[:, :, :, 0])),
-        "x_or_z_real_terms": int(np.count_nonzero(four[0]) + np.count_nonzero(four[:, :, 0, :])),
+        "u_or_v_terms": int(
+            np.count_nonzero((four[:, 0, :, :] != 0)[:, :, None, :] | (four[:, :, :, 0] != 0)[:, None])
+        ),
+        "x_or_z_real_terms": int(np.count_nonzero((four[0] != 0)[None] | (four[:, :, 0, :] != 0)[:, :, None])),
     }
 
 
@@ -253,7 +260,8 @@ def reduced_blocks() -> dict[str, Any]:
         ]
     )
     thetas = np.linspace(0.0, 2 * math.pi, 7201)
-    sup = max(float(np.linalg.svd(math.cos(t) * d_mat + math.sin(t) * n_mat, compute_uv=False)[0]) for t in thetas)
+    stack = np.cos(thetas)[:, None, None] * d_mat + np.sin(thetas)[:, None, None] * n_mat
+    sup = float(np.max(np.linalg.svd(stack, compute_uv=False)))
     return {"blocks": blocks, "off_block_entries": off_block, "block_12_identity": exact, "sup_sigma_grid": sup}
 
 
@@ -327,8 +335,9 @@ def starts() -> list[np.ndarray]:
             for c, s in zip(support, (1.0, *signs), strict=True):
                 v[where[c]] = s
             vectors.append(v)
-    k = np.arange(n) + 1.0
-    return [v / np.linalg.norm(v) + PERTURB * np.cos(s * k) for s, v in enumerate(vectors)]
+    stacked = np.stack(vectors)
+    shift = PERTURB * np.cos(np.arange(len(vectors))[:, None] * (np.arange(n) + 1.0)[None, :])
+    return list(stacked / np.linalg.norm(stacked, axis=1, keepdims=True) + shift)
 
 
 def exact_form(terms: dict[tuple[int, ...], int], keep: Any, point: list[float]) -> dict[str, Any]:
@@ -345,13 +354,16 @@ def exact_form(terms: dict[tuple[int, ...], int], keep: Any, point: list[float])
     }
 
 
+KEEPS: dict[str, Any] = {
+    "F": lambda key: True,
+    "P": lambda key: blocks_of(key) != (0, 1, 2, 3),
+    "G": lambda key: blocks_of(key) == (0, 1, 2, 3),
+}
+
+
 def search() -> dict[str, Any]:
     terms = monomials(DIM)
-    keeps = {
-        "F": lambda key: True,
-        "P": lambda key: blocks_of(key) != (0, 1, 2, 3),
-        "G": lambda key: blocks_of(key) == (0, 1, 2, 3),
-    }
+    keeps = KEEPS
     vectors = starts()
     out: dict[str, Any] = {"starts": len(vectors)}
     for name, keep in keeps.items():
@@ -381,7 +393,6 @@ def exact_part() -> dict[str, Any]:
         pattern[label] = pattern.get(label, 0) + 1
     with_c = sum(1 for key in terms if 0 in key or 16 in key)
     three = sum(1 for key in terms if len(set(blocks_of(key))) == 3)
-    repeated_four = sum(1 for key in terms if len(set(blocks_of(key))) == 4 and len(key) != 4)
     match = match_associator(four_block_tensor(terms))
     restricted = {k: c for k, c in terms.items() if 0 not in k and 16 not in k}
     form = invariant_form()
@@ -397,21 +408,46 @@ def exact_part() -> dict[str, Any]:
         "monomials_with_c5": with_c,
         "monomials_on_three_blocks": three,
         "four_block_monomials": sum(1 for key in terms if blocks_of(key) == (0, 1, 2, 3)),
-        "repeated_four_block": repeated_four,
         "block_patterns": dict(sorted(pattern.items())),
         "associator": match,
     }
+
+
+def recheck_certificates(record: dict[str, Any]) -> None:
+    """Each stored certificate re-evaluated in integers from its numerators: its value, its flag and its float."""
+    terms = monomials(DIM)
+    for name, keep in KEEPS.items():
+        part = record["search"][name]
+        cert = part["certificate"]
+        require(len(cert["numerators"]) == len(COMPLEMENT), f"certificate length of {name}")
+        full = [0] * DIM
+        for c, x in zip(COMPLEMENT, cert["numerators"], strict=True):
+            require(isinstance(x, int) and not isinstance(x, bool), f"certificate entry of {name}")
+            full[c] = x
+        norm2 = sum(x * x for x in full)
+        require(norm2 > 0, f"zero certificate of {name}")
+        value = Fraction(sum(c * math.prod(full[i] for i in key) for key, c in terms.items() if keep(key)), norm2**2)
+        require(f"{value.numerator}/{value.denominator}" == cert["value"], f"certificate value of {name}")
+        require(part["certificate_above_bound"] == (value > part["bound"]), f"certificate flag of {name}")
+        require(
+            abs(float(value) - part["max"]) <= 1e-6 * part["bound"], f"certificate of {name} is not the search's best"
+        )
 
 
 def verdicts(record: dict[str, Any]) -> dict[str, bool]:
     exact, found = record["exact"], record["search"]
     assoc = exact["associator"]
     bounded = {
-        name: found[name]["above_bound"] == 0
+        name: found[name]["bound"] == bound
+        and found["starts"] >= 1
+        and isinstance(found[name]["max_excess"], float)
+        and math.isfinite(found[name]["max_excess"])
+        and found[name]["above_bound"] == 0
         and found[name]["max_excess"] <= EXCESS_TOL
-        and not found[name]["certificate_above_bound"]
+        and found[name]["certificate_above_bound"] is False
+        and Fraction(found[name]["certificate"]["value"]) <= bound
         and found[name]["reach_bound"] >= 1
-        for name in BOUNDS
+        for name, bound in BOUNDS.items()
     }
     return {
         "Q1": exact["monomials_with_c5"] == 0,
@@ -447,6 +483,19 @@ def self_test() -> None:
     terms = monomials(DIM)
     poly = sum(c * math.prod(int(witness[i]) for i in key) for key, c in terms.items()) + DIM * 16
     require(direct == 88 * 16 == poly, f"witness: direct {direct}, polynomial {poly}")
+    table = table_for(DIM)
+    require(
+        all(int(table[p, q]) == cd_sign(DIM, p, q) for p in range(DIM) for q in range(DIM)), "table against cd_core"
+    )
+    sym = forms()["F"]
+    point = np.cos(np.arange(len(COMPLEMENT)) + 0.5)
+    _, grad = value_and_gradient(point, sym)
+    step = 1e-5
+    for k in range(len(COMPLEMENT)):
+        shift = np.zeros(len(COMPLEMENT))
+        shift[k] = step
+        diff = (value_and_gradient(point + shift, sym)[0] - value_and_gradient(point - shift, sym)[0]) / (2 * step)
+        require(abs(diff - grad[k]) <= 1e-5 * max(1.0, abs(diff)), f"gradient at coordinate {k}")
     assoc = associator_tensor()
     require(int(np.count_nonzero(assoc[0])) == 0 and int(np.count_nonzero(assoc[1, 2, 4])) == 1, "associator table")
 
@@ -460,10 +509,12 @@ def compare(new: Any, old: Any, where: str = "") -> None:
     if isinstance(old, dict):
         require(isinstance(new, dict) and set(new) == set(old), f"keys differ at {where}")
         for key in old:
-            if key == "certificate" and where.startswith(".search"):
+            if key in PLATFORM_KEYS and where.startswith(".search"):
                 continue
             compare(new[key], old[key], f"{where}.{key}")
-    elif isinstance(old, float) and not isinstance(old, bool):
+    elif isinstance(old, bool) or isinstance(new, bool):
+        require(new is old, f"value differs at {where}")
+    elif isinstance(old, float):
         require(isinstance(new, float) and abs(new - old) <= 1e-6 * max(1.0, abs(old)), f"value differs at {where}")
     else:
         require(new == old, f"value differs at {where}")
@@ -488,10 +539,14 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     path = args.check or args.replay_full
     stored = json.loads(path.read_text())
+    require(stored.get("dim") == DIM, "the record is not of A_5")
     require(verdicts(stored) == stored["verdicts"], "the stored verdicts differ from the stored values")
+    recheck_certificates(stored)
     compare(exact_part(), stored["exact"], ".exact")
     if args.replay_full:
-        compare(search(), stored["search"], ".search")
+        fresh = {"dim": DIM, "exact": stored["exact"], "search": search()}
+        compare(fresh["search"], stored["search"], ".search")
+        require(verdicts(fresh) == stored["verdicts"], "the fresh search changes a verdict")
         print(f"{path} replays in full")
     else:
         print(f"{path} replays its exact part")

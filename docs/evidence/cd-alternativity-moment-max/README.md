@@ -101,7 +101,9 @@ the bound, so 88 is attained exactly.
   32 and 64.
 - **Proved.** R <= d^2/8 - d + 8 (104 at d = 32), from the cited propositions (claim
   `cd-alternativity-spectral-bound`). The maximum on A_5 lies in [88, 104]. The witnesses settle the lower end.
-- **Open.** The upper bound 88 at d = 32 and 344 at d = 64.
+- **Proved since.** The upper bound 88 at d = 32: [the four-block record](../cd-alternativity-four-block/README.md)
+  proves that the maximum on A_5 is 88 (claim `cd-alternativity-a5-maximum`).
+- **Open.** The upper bound 344 at d = 64.
 
 ## Record history
 

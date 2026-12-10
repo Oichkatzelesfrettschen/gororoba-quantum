@@ -23,17 +23,24 @@ def exact() -> dict[str, Any]:
     return out
 
 
+WITNESS = {1: 1, 10: 1, 18: 1, 25: -1}
+
+
 def fixture() -> dict[str, Any]:
-    """A record whose search part sits exactly at each bound, with the exact part recomputed."""
+    """A record whose search part is the exact witness e_1 + e_10 + e_18 - e_25, which reaches every bound, with the
+    exact part recomputed."""
+    point = [float(WITNESS.get(c, 0)) / 2 for c in fb.COMPLEMENT]
+    terms = fb.monomials(fb.DIM)
     search: dict[str, Any] = {"starts": 1}
     for name, bound in fb.BOUNDS.items():
+        cert = fb.exact_form(terms, fb.KEEPS[name], point)
         search[name] = {
             "bound": bound,
-            "max": float(bound),
+            "max": cert["value_float"],
             "max_excess": 0.0,
             "above_bound": 0,
             "reach_bound": 1,
-            "certificate": {"numerators": [], "value": f"{bound}/1", "value_float": float(bound)},
+            "certificate": cert,
             "certificate_above_bound": False,
         }
     record: dict[str, Any] = {"dim": fb.DIM, "exact": copy.deepcopy(exact()), "search": search}
@@ -74,6 +81,9 @@ def test_invariant_form_rejects_a_changed_coefficient() -> None:
         ("Q4_P", ("search", "P", "above_bound"), 1),
         ("Q4_G", ("search", "G", "certificate_above_bound"), True),
         ("Q4_G", ("search", "G", "reach_bound"), 0),
+        ("Q4_F", ("search", "F", "bound"), 57),
+        ("Q4_P", ("search", "P", "max_excess"), float("-inf")),
+        ("Q4_P", ("search", "starts"), 0),
     ],
 )
 def test_verdicts_reject_a_failing_record(verdict: str, path: tuple[str, ...], value: Any) -> None:
@@ -86,10 +96,39 @@ def test_verdicts_reject_a_failing_record(verdict: str, path: tuple[str, ...], v
         raise AssertionError(f"{verdict} stood after {path} = {value!r}")
 
 
+def test_witness_reaches_every_bound_exactly() -> None:
+    record = fixture()
+    for name, bound in fb.BOUNDS.items():
+        if record["search"][name]["certificate"]["value"] != f"{bound}/1":
+            raise AssertionError(name)
+    fb.recheck_certificates(record)
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [("value", "57/1"), ("numerators", [0] * 30), ("numerators", [1] * 29), ("value_float", 57.0)],
+)
+def test_certificate_recheck_rejects_a_changed_certificate(field: str, value: Any) -> None:
+    record = fixture()
+    record["search"]["F"]["certificate"][field] = value
+    if field == "value_float":
+        record["search"]["F"]["max"] = 57.0
+    with pytest.raises(RuntimeError):
+        fb.recheck_certificates(record)
+
+
+def test_verdicts_read_the_certificate_value() -> None:
+    record = fixture()
+    record["search"]["F"]["certificate"]["value"] = "57/1"
+    if fb.verdicts(record)["Q4_F"]:
+        raise AssertionError("a certificate above the bound passed Q4_F")
+
+
 def test_compare_skips_only_search_certificates() -> None:
     record = fixture()
     other = copy.deepcopy(record)
     other["search"]["F"]["certificate"]["value"] = "1/1"
+    other["search"]["F"]["reach_bound"] = 7
     fb.compare(other, record)
     other["search"]["F"]["above_bound"] = 1
     with pytest.raises(RuntimeError):
