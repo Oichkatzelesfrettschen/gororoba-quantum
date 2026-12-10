@@ -18,3 +18,12 @@ the same wording in the spinor README, two research_state claims and the family-
 Both readers confirmed the four claims of the brief: every added number bounds its recorded value from above, the 1e-9
 tolerance is the producer's, the r = 4 equality spinor has four Schmidt coefficients of 0.5 across code space and D, and
 the JSON changes only the two statements.
+
+A last grep before the hosted round found the same per-draw reading in docs/evidence/cd-left-gram-spectrum/README.md
+("exactly four-dimensional"); the README now matches the corrected claim.
+
+## Advisor
+
+The Advisor read the draft last. It confirmed the 5e-13 bound (16 x 2.99e-14 and 8 x 3.22e-14) and the Schmidt rank,
+and asked for the README grep above, validation on the final head, inbound links for this record and the 1208 and 1209
+records, and one hosted Codex round through `scripts/codex_review_request.sh`. Each is done.

@@ -119,8 +119,9 @@ Measured, against the predictions:
   2048 is under one standard error).
   - On average 12 +- 1.7 of 2048 and 25 +- 3.6 of 4096 eigenvalues lie above 4 per sample, about 0.6% at both; the
     count varies between samples.
-  - The top eigenspace is exactly four-dimensional and isolated (E4 held): the block of four agrees to 3e-14, and the
-    next eigenvalue lies 0.26 +- 0.05 below it at d = 2048 and 0.29 +- 0.06 at d = 4096.
+  - The top eigenspace is four-dimensional and isolated on average (E4 held): the block of four has mean spread 3e-14,
+    so at most 5e-13 in each of the 16 and 8 draws since the spread is nonnegative, and the next eigenvalue lies a mean
+    0.26 +- 0.05 below it at d = 2048 and 0.29 +- 0.06 at d = 4096.
 
 Post-hoc comparison (exploratory): the q-Gaussian law of iA, with q fixed by the exact m_2 (q = m_2 - 2), has
 m_6 = 5 + 6q + 3q^2 + q^3 by the crossing count of pairings.
