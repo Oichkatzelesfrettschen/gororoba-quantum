@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import itertools
 import json
 import sys
 from fractions import Fraction
@@ -80,26 +79,10 @@ def test_retained_record_verdicts() -> None:
 def test_dense_oracle_matches_the_pairing_sum_at_sixteen() -> None:
     """E tr M^3 by dense matrix words over the 15 pairings. Moving the transposes to the odd positions leaves the trace
     unchanged by cyclicity, so the control drops them: E tr L_a^6 differs."""
-    dim = 16
-    table = gram.table_for(dim)
-    eye = np.eye(dim)
-    left = [gram.left_matrix(table, eye[i]) for i in range(dim)]
-
-    def total(transposed: bool) -> int:
-        out = 0.0
-        for pairing in gram.PAIRINGS[3]:
-            for labels in itertools.product(range(dim), repeat=3):
-                word = eye
-                for pos, label in enumerate(pairing):
-                    mat = left[labels[label]]
-                    word = word @ (mat.T if transposed and pos % 2 == 0 else mat)
-                out += float(np.trace(word))
-        return round(out)
-
-    expected = gram.exact_moments((dim,), twisted=True, order=3)[0]["gaussian_moment"]
-    if expected != 172800 or total(True) != expected:
+    expected = gram.exact_moments((16,), twisted=True, order=3)[0]["gaussian_moment"]
+    if expected != 172800 or gram.dense_oracle(16, True) != expected:
         raise AssertionError(expected)
-    if total(False) == expected:
+    if gram.dense_oracle(16, False) == expected:
         raise AssertionError("the oracle misses the transposes")
 
 

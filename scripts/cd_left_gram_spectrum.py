@@ -118,6 +118,35 @@ def left_matrix(table: np.ndarray, a: np.ndarray) -> np.ndarray:
     return a[m ^ q] * table[m ^ q, q]
 
 
+@cache
+def basis_left_matrices(dim: int) -> tuple[np.ndarray, ...]:
+    eye = np.eye(dim)
+    table = table_for(dim)
+    return tuple(left_matrix(table, eye[i]) for i in range(dim))
+
+
+def oracle_item(item: tuple[int, tuple[int, ...], bool, int]) -> float:
+    """Sum of tr over the dense words of one pairing whose first label is fixed; the transposes sit at the even
+    positions when transposed is set, and nowhere otherwise."""
+    dim, pairing, transposed, first = item
+    left = basis_left_matrices(dim)
+    total = 0.0
+    for rest in itertools.product(range(dim), repeat=max(pairing)):
+        labels = (first, *rest)
+        word = np.eye(dim)
+        for pos, label in enumerate(pairing):
+            mat = left[labels[label]]
+            word = word @ (mat.T if transposed and pos % 2 == 0 else mat)
+        total += float(np.trace(word))
+    return total
+
+
+def dense_oracle(dim: int, transposed: bool) -> int:
+    """The Gaussian sixth moment sum over the 15 pairings by dense matrix words, an oracle for exact_moments."""
+    items = [(dim, pairing, transposed, first) for pairing in PAIRINGS[3] for first in range(dim)]
+    return round(sum(parallel.ordered_map(oracle_item, items)))
+
+
 def unit(rng: np.random.Generator, dim: int) -> np.ndarray:
     x = rng.standard_normal(dim)
     return x / np.linalg.norm(x)
