@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import copy
 import json
+import math
 import sys
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -43,6 +45,8 @@ def test_witness_reaches_eighty_eight() -> None:
         vector[i] = s
     if amax.exact_value(vector, 32) != 88:
         raise AssertionError(witness["example"])
+    if tuple(sorted(support)) not in amax.lift_supports(32) or len(amax.lift_supports(32)) != 42:
+        raise AssertionError("the witness support is not an assessor lift")
 
 
 def test_float_value_matches_exact() -> None:
@@ -54,23 +58,56 @@ def test_float_value_matches_exact() -> None:
         raise AssertionError(value)
 
 
-def test_verdicts_on_a_constructed_record() -> None:
+def test_stored_certificates_are_exact() -> None:
+    amax.recheck_certificates(stored())
+
+
+def mutated(path: tuple[Any, ...], value: Any) -> dict[str, Any]:
+    record = copy.deepcopy(stored())
+    node: Any = record
+    for key in path[:-1]:
+        node = node[key]
+    node[path[-1]] = value
+    return record
+
+
+@pytest.mark.parametrize(
+    ("verdict", "path", "value"),
+    [
+        ("C1", ("search", 1, "starts", "gaussian", "max_deficit"), 4e-5),
+        ("C1", ("search", 0, "starts", "mixed", "max_excess"), 2e-9),
+        ("C1", ("search", 1, "starts"), {}),
+        ("C2", ("search", 2, "certificate", "above_bound"), True),
+        ("C2", ("search", 2, "best_gap"), 0.1),
+        ("P1", ("search", 3, "starts", "gaussian", "max_excess"), 1e-8),
+        ("P1", ("search", 3, "starts", "two_blade", "above_bound"), 1),
+        ("P1", ("search", 3, "starts", "mixed", "max_excess"), math.nan),
+        ("P1", ("search", 3, "certificate", "above_bound"), True),
+        ("P2", ("search", 3, "best_gap"), 0.1),
+        ("P2", ("search", 3, "spectrum_distance"), 1e-3),
+        ("P3_bound", ("search", 4, "starts", "gaussian", "max_excess"), 1.0),
+        ("P3_reach", ("search", 4, "best_gap"), math.nan),
+        ("P4", ("search", 4, "hessian_top"), 1.0),
+    ],
+)
+def test_verdicts_reject_a_failing_record(verdict: str, path: tuple[Any, ...], value: Any) -> None:
+    if not amax.verdicts(stored())[verdict]:
+        raise AssertionError(f"{verdict} fails on the stored record")
+    if amax.verdicts(mutated(path, value))[verdict]:
+        raise AssertionError(f"{verdict} stood after {path} = {value!r}")
+
+
+def test_stored_verdicts_match() -> None:
     record = stored()
     if amax.verdicts(record) != record["verdicts"]:
         raise AssertionError("stored verdicts")
-    above = copy.deepcopy(record)
-    above["search"][3]["starts"]["gaussian"]["above_bound"] = 1
-    if amax.verdicts(above)["P1"]:
-        raise AssertionError("a start above 88 left P1 standing")
-    short = copy.deepcopy(record)
-    short["search"][3]["best"] = 87.9
-    if amax.verdicts(short)["P2"]:
-        raise AssertionError("a best value below 88 left P2 standing")
-    saddle = copy.deepcopy(record)
-    saddle["search"][4]["hessian_top"] = 1.0
-    if amax.verdicts(saddle)["P4"]:
-        raise AssertionError("a positive tangent curvature left P4 standing")
-    control = copy.deepcopy(record)
-    control["search"][1]["end_values"] = {"7.9000": 1}
-    if amax.verdicts(control)["C1"]:
-        raise AssertionError("a Hurwitz value off 8 left C1 standing")
+
+
+def test_compare_skips_only_platform_certificate_fields() -> None:
+    record = stored()
+    other = copy.deepcopy(record)
+    other["search"][1]["certificate"]["numerators"] = ["1"] * 8
+    amax.compare(other, record)
+    other["search"][1]["certificate"]["above_bound"] = True
+    with pytest.raises(RuntimeError):
+        amax.compare(other, record)
