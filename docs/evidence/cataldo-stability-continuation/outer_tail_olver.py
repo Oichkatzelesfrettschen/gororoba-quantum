@@ -141,8 +141,10 @@ def variation(item: tuple[Any, ...]) -> dict[str, Any]:
 
 
 def split_s(a: complex, b: complex) -> list[tuple[complex, complex]]:
-    """Halves of the s box spanned by corners a and b, cut across its longer side; each half keeps the full interval of
-    the other side, so the halves cover the parent (a left-edge box keeps its real bracket around Re s = 7/10000)."""
+    """Halves of the s rectangle with corners a and b, cut across its longer side; each half keeps the full interval of
+    the other side, so the two half rectangles tile the parent rectangle exactly (a left-edge box keeps its real bracket
+    around Re s = 7/10000). The invariant is on the exact rectangles: each _sbox ball contains its rectangle, and the
+    padding of the parent ball beyond its rectangle is not carried to the halves."""
     if abs(b.imag - a.imag) >= abs(b.real - a.real):
         m = (a.imag + b.imag) / 2
         return [(a, complex(b.real, m)), (complex(a.real, m), b)]
@@ -262,6 +264,13 @@ def self_test() -> None:
     for im in (7.5e-6, 2.5e-6, 1e-5 / 3, 9.99e-6):
         p = flint.acb(edge, flint.arb(im))
         ope.require(any(_sbox(a, b).contains(p) for a, b in boxes), f"split drops 7/10000 + {im} i")
+    # The halves tile the parent rectangle on every edge shape: their corner intervals meet and span the parent's.
+    for a, b in ((complex(DELTA_LO, 0.0), complex(DELTA_HI, 1e-5)), (complex(0.25, S_IM), complex(0.5, S_IM)),
+                 (complex(S_RE, 0.0), complex(S_RE, 0.375))):
+        (a1, b1), (a2, b2) = split_s(a, b)
+        cut_im = b1.real == b.real and a2.real == a.real and b1.imag == a2.imag
+        cut_re = b1.imag == b.imag and a2.imag == a.imag and b1.real == a2.real
+        ope.require(a1 == a and b2 == b and (cut_im or cut_re), f"halves do not tile the rectangle {a}, {b}")
     print("self-test ok")
 
 
