@@ -30,8 +30,8 @@ Both confirmed:
 | t_hi = 1.0 / rho0 rounds down at rho0 = 390 | agy | Fixed in 95d893644: t_hi = up(arb(1) / rho0) |
 | exp(V) - 1 computed in float round-to-nearest | agy | Fixed in 95d893644: Arb exp, rounded up |
 | Published upper bounds round downward (14.3585 against 14.3585005, 10.46 against 10.4618, 0.0496 against 0.049605) | codex (blocking), agy | Fixed: every published upper bound is rounded up, from the run 4 records (section "Corrections after review (run 4)") |
-| The 64 initial t-pieces inside variation run serially | codex (major) | Refuted: variation is the item function of an ordered_map over (s, C) boxes, which keeps every worker busy; a pool inside a worker would nest process pools and contend for the same cores |
-| Merge commit 178781b3b has no component: mechanism subject | codex (minor) | Boundary: it is git's merge of main into the branch, made to take the merged plan and README changes before the review head was fixed; authored commits follow the form |
+| The 64 initial t-pieces inside variation run serially | codex (major) | Boundary: the 64 pieces of one box do run serially, by choice. variation is the item function of an ordered_map over (s, C) boxes, which holds thousands of items per round and keeps every worker busy; a pool inside a worker would nest process pools and contend for the same cores. agy confirmed the scheduling |
+| Merge commit 178781b3b has no component: mechanism subject | codex (minor) | Boundary: it is git's merge of main into the branch, made to take the merged plan and README changes before the review head was fixed; authored commits follow the form. The same holds for d807ad9a1, the merge of the Robin-start and Whittaker branches |
 
 ## Run 4 and the folded records
 
@@ -41,3 +41,16 @@ Both confirmed:
   Liouville-Green data, predictions in 651387a29 before the runs in 7b87f4d0e) and whittaker-tail-comparison.md
   (design and exploratory run, predictions in ad3722289 before the run in 51d40f50c). Both were checked for
   predictions-before-results commit order before the merge into this branch.
+
+## Second local round on head ab19f5f0c (codex gpt-6.2-sol high, agy gemini-4-neon-high, one brief)
+
+| Finding | Reviewer | Disposition |
+|---|---|---|
+| The complex-midpoint split of a left-edge s box halves the real bracket [DELTA_LO, DELTA_HI], so points of the exact edge (7/10000 + 7.5e-6 i) fall outside both halves; every left-edge maximizer of run 4 sat at Re s = DELTA_HI | codex (blocking), agy R1 (blocking) | Fixed in 94dd36d01: split_s cuts the longer side and keeps the other interval; a self-test fails on the old split (4 of 4 test points dropped) and passes on the new one; run 5 (25cc759ba) |
+| The Robin script repeats the split and consumed run 3's Olver record | codex (blocking), agy R4 (major) | Fixed in 94dd36d01 (oto.split_s); Robin JSONs regenerated in run 5 against the run 5 Olver record |
+| R_upper = T + eta as a float sum rounds inward (5.06e-21 at the 2000 top edge) | codex, agy R2 (blocking) | Fixed in 94dd36d01: ope.up(arb(T) + arb(eta)) |
+| Re D > 0 is claimed but not certified | agy R5 (minor) | Fixed in 85d211517: ball-arithmetic guard |
+| Robin tables and prose round inward; the percentage scale uses sqrt(f) where the solver roots separate by D; exact coefficients against the solver's numerical tables | codex (major), agy R3 (major) | Fixed in 68d233df5: every table cell and prose bound regenerated from the run 5 JSONs and rounded up; a "Scope of the enclosure" subsection states that the margin holds for the exact equation and that enclosing the solver-table error is open; 2 q abs(sqrt f) named the Liouville-Green separation scale beside the solver roots' 2 q abs(D); prediction R1 at l_out = 400 moves from fail to pass (3.780 inside [3.49, 4.2]) on the corrected split, disclosed |
+| Whittaker: reference integration and quadrature not labeled as estimates; (1 + h) missing from the derivative majorant; complex kernel near the turning region; anchor conditional on the open monotone-modulus condition; Wronskian divisor; pre-run text edited after the run; 8e-5 stated unconditionally | codex (major), agy R7 (minor) | Fixed in 40483f483: estimates labeled, pre-run wording restored (both prediction sections now equal their committed text), conditional statements marked, corrections to protected sections in Disclosures; the (1 + h) omission refuted for Consequences 2, which carried exp(M / (2 rho_out)), and fixed where it was missing |
+| Corrections section: sliver size 1e-16 misstated for Re s (about 7e-21); unchanged-argmax claim false under the split defect; printed run-4 digits rounded down | codex (minor), agy R6 (minor) | Fixed: section rewritten for runs 4 and 5 with exact sizes and the run 5 comparison |
+| The 2026-12-09 plan receipt prints 14.3585, 0.0496 and 10.46 | codex (minor) | Boundary: receipts are append-only provenance; the run 5 receipt supersedes it and says so |
