@@ -661,6 +661,10 @@ def cosmology() -> dict[str, Any]:
         "eq_67b_edge_minus_3.046": sig(dn_67b, 4),
         "max_N_D_decoupled_above_top_under_eq_67b_edge": max(n for n, v in at_dec.items() if v < dn_67b),
         "x_max_by_N_D": {str(n): sig((dn_max / delta_neff(n, 1.0)) ** 0.25, 4) for n in (1, 2, 3, 10)},
+        "g_s_floor_for_two_flavors": {
+            "one_tailed": sig(43.0 / 4.0 / ((dn_max / delta_neff(2, 1.0)) ** 0.75), 4),
+            "eq_67b_edge": sig(43.0 / 4.0 / ((dn_67b / delta_neff(2, 1.0)) ** 0.75), 4),
+        },
         "x_max_by_N_D_under_eq_67b_edge": {
             str(n): sig((dn_67b / delta_neff(n, 1.0)) ** 0.25, 4) for n in (1, 2, 3, 10)
         },

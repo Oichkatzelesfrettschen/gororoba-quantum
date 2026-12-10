@@ -632,6 +632,8 @@ Gap ledger, one disposition per item:
   decoupled above top freeze-out) at g_D N_D = 1, so they count as radiation there. Hence T_D/T_nu < 0.556 for
   N_D = 1 and 0.345 for N_D = 10, and a sector thermalized with the Standard Model and decoupled above top freeze-out
   (T_D/T_nu = 0.4652) adds 0.147, 0.241 and 0.335 for N_D = 1, 2 and 3: at most two flavors fit under either room.
+  The count of two holds for an entropy count g_s above 90.57 (0.30) or 94.37 (0.284), which covers Planck's remark
+  that g_* above the electroweak transition sits somewhat below the naive 106.75.
   The temperature limits are conditional on the relic model: Planck's bound reads free-streaming radiation, while a
   dark photon coupled to light dark fermions can form an interacting fluid whose CMB signature differs, and MMP fix no
   thermal history [I].

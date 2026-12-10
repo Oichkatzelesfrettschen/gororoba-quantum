@@ -41,7 +41,7 @@ The note's section "Throat hypotheses, a dark-sector MMP wormhole and antimatter
 | fit R - d_closed = (d - d_closed) + e s + g s^2 ln^2(1/s) + h s^2 ln(1/s) (addendum 4) | abs(d - d_closed) < 1e-8, abs(e - 8/3) < 1e-3 | 9.65e-13; e = 2.666665 (e - 8/3 = -1.5e-6) | held: the 2.2e-8 gap of addendum 3 came from the s ln(1/s) term of its fit model |
 | T_D/T_nu ceilings under Delta N_eff < 0.30 (addendum 4) | 0.5559 (N_D = 1), 0.3451 (N_D = 10); two flavors | 0.5558, 0.3451; two | held |
 | dark temperature at recombination and mass-ceiling ratio (addendum 4) | about 0.085 eV; ratio about 1e-5, counts against above 1e-4 | 0.0851 eV; 1.0e-5 | held |
-| Jost tail against Taylor steps at s = 1 (addendum 4) | x = 20 to 15 within 1e-40; plane wave off by more than 1e-6 | at s x = 20 the asymptotic series diverges before 60 digits and the solver's guard raises; the test runs from x = 120 to 100 instead, within 1e-40, plane wave off by 1.67e-7 | deviation: the predicted points lie outside the series' range; the moved test catches a dropped series |
+| Jost tail against Taylor steps at s = 1 (addendum 4) | x = 20 to 15 within 1e-40; plane wave off by more than 1e-6 | at s x = 20 the asymptotic series diverges before 60 digits and the solver's guard raises; the test runs from x = 120 to 100 instead, within 1e-40, plane wave off by 1.67e-7 | deviation: the predicted points lie outside the series' range; the moved test catches a dropped series (measured: with the Jost series replaced by the bare plane wave the test fails by 6.9e-8) |
 
 ## Replay
 

@@ -262,6 +262,10 @@
    "delta_neff_max_95_one_tailed": 0.3,
    "eq_67b_edge_minus_3.046": 0.284,
    "femto_mass_ceiling_over_dark_temperature_at_recombination_gD_ND_1": 1e-05,
+   "g_s_floor_for_two_flavors": {
+    "eq_67b_edge": 94.37,
+    "one_tailed": 90.57
+   },
    "max_N_D_decoupled_above_top": 2,
    "max_N_D_decoupled_above_top_under_eq_67b_edge": 2,
    "one_boson_check_against_0.027": 0.02677,

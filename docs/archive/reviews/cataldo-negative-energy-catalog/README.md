@@ -36,7 +36,8 @@ unchanged. The raw reports carry local paths and stay outside the repository; th
    comparisons within 1e-9 and the refinements within 1e-8. The stopping rule stays a heuristic (boundary).
 6. The fast tests miss a dropped Jost series: at s = 0.1 the correction falls below the test tolerance (agy).
    **Fixed**: a test propagates Taylor steps from the Jost solution at x = 120 to x = 100 at s = 1 and requires
-   1e-40 agreement, while the plane wave misses by 1.67e-7. Addendum 4 had named x = 20 to 15, where the asymptotic
+   1e-40 agreement, while the plane wave misses by 1.67e-7; with the Jost series replaced by the bare plane wave the
+   test fails by 6.9e-8 (a scratch mutant run outside the record). Addendum 4 had named x = 20 to 15, where the asymptotic
    series diverges before 60 digits; the README records that deviation.
 7. "Violates no energy condition" for a Lorentz-invariant vacuum is wrong: a positive density violates the strong
    condition and a negative one the weak (codex, agy). **Fixed** in both passages.
@@ -74,7 +75,9 @@ unchanged. The raw reports carry local paths and stay outside the repository; th
     beyond what the exploratory checks show, and called (f) resolved on them (grok, opencode). **Fixed**: the note
     gives each check's precision and calls (f) resolved numerically, on the retained re-analysis.
 16. The N_eff test comment named 0.284 and its flavor count also passes under 0.284 (grok). **Fixed**: the test locks
-    the one-tailed ceilings 0.5558 and 0.3451.
+    the one-tailed ceilings 0.5558 and 0.3451. grok also cites Planck's remark that g_* above the electroweak
+    transition sits somewhat below 106.75; the record now gives the entropy count below which a second flavor would
+    exceed the room, 90.57 under 0.30 and 94.37 under 0.284, and the note states it.
 17. The roton gap of Godfrin's Table IV is Stirling's value, adopted for the instrument calibration (grok; Table IV
     caption). **Fixed** in the note, which also names the dropped cubic and quartic terms.
 18. The fit leverage of an s^2 ln^3(1/s) term was unbounded by the residual (grok). **Refuted** by an exploratory fit
