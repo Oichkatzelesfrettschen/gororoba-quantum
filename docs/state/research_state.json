@@ -5902,6 +5902,38 @@
       "superseded_by": null
     },
     {
+      "id": "cd-alternativity-moment-max",
+      "statement": "At d = 16, 32 and 64, L-BFGS on R(a) = tr M_a^2 / |a|^4 for left multiplication L_a in the Cayley-Dickson algebra under cd_core.cd_sign (M_a = L_a^T L_a), from seed 5887 with Gaussian, equal-weight sign and perturbed two-blade starts, finds no value above 8 + (4^(n-1) - 16)/3, the value of a top-dimensional zero divisor (BCDI Theorem 8.2): 24, 88 and 344. Every Gaussian start (256, 1024 and 256) ends at that value with the zero-divisor spectrum within 1e-14. The tangent Hessian at the best point has largest eigenvalue at most 3.3e-8 times R. The rounded best points evaluate in integers to at most the bound. 168 integer sign vectors on four basis units reach R = 88 exactly at d = 32, so the maximum of R on the unit sphere of A_5 is at least 88. At d = 4 and 8, R = d at every start.",
+      "domain": "algebra",
+      "evidence_class": "numerical or stochastic simulation",
+      "status": "exploratory",
+      "boundary": "A local search from 1440 starts at d = 32 (Gaussian, mixed and two-blade) and fewer at 16 and 64, one producer. It refutes nothing and proves no upper bound: the hypothesis that top-dimensional zero divisors maximize R stays a conjecture above d = 16, where BCDI Corollary 7.3 proves it by hand. The integer witnesses and certificates are exact; the search values, spectra and Hessians are floats. The predictions were committed before the first run, with an erratum to one zero multiplicity before any result was read. Gate core-cd-alternativity-max recomputes the whole record from the seed.",
+      "evidence": [
+        {
+          "path": "docs/evidence/cd-alternativity-moment-max/record.json",
+          "sha256": "01e7e1954c1317f564f165754e4240fee0f28b19199d24c304ab6e17e0a4f2fa"
+        }
+      ],
+      "documents": [
+        "docs/evidence/cd-alternativity-moment-max/README.md",
+        "docs/evidence/cd-alternativity-moment-max/PREDICTIONS.md"
+      ],
+      "gates": {
+        "core-cd-alternativity-max": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "cd_core.cd_sign doubling convention (a, b)(c, d) = (ac - conj(d) b, da + b conj(c))",
+        "BCDI Theorem 8.2 for the zero-divisor spectrum"
+      ],
+      "depends_on": [
+        "cd-left-gram-free-limit",
+        "singular-sector-split"
+      ],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
       "id": "singular-sector-split",
       "statement": "(L_i L_j)^2 splits every two-term element into dark, bright and anticommuting sectors with L_a^T L_a eigenvalues in {0, 2, 4} in every dimension; a doubling recursion proves the anticommuting-pair count and the largest two-term nullity D/2 - 4.",
       "domain": "algebra",
