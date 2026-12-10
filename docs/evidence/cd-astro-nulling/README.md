@@ -112,6 +112,30 @@ throughput), against 0.75 per input and 3/4
 for the textbook four-input design, and a 465-kernel closure-phase ceiling at N = 32. No searched operand beats the
 textbook design on live kernels per input, and none of the XOR-closed family beats it on throughput.
 
+### Six- and eight-term extension
+
+[predictions-extension.md](predictions-extension.md) fixed four predictions before the exhaustive runs of
+`scripts/cd_astro_nulling_extension.py`, which reuses this record's exact counts and throughput enclosure unchanged
+and writes [extension_result.json](extension_result.json). Each family is exhaustive; conjugate operands are
+evaluated once and counted twice.
+
+| Family | Index sets | Operands | Operands with a live kernel | Maximum live | Best throughput among live operands |
+|---|---|---|---|---|---|
+| Six terms, index XOR 0 | 27,776 | 28,442,624 | 0 | 0 | none |
+| Eight terms, cosets of a 3-dimensional subspace of F_2^5 | 620 | 10,158,080 | 148,890 | 8 (252 operands) | 3/8 (exact; live count 6) |
+| Eight textbook four-input nullers | - | - | - | 24 | 3/4 |
+
+- E1 holds: no six-term operand has a live kernel, so its share is 0, under the 1% bound.
+- E2 holds: the eight-term maximum is 8, at most 12.
+- E3 holds: no operand reaches 24 live kernels or exceeds throughput 3/4. Per input the best family gives 8/32 = 1/4
+  live kernels, a third of the textbook 3/4.
+- E4 misses: the best eight-term throughput is 3/8, at index set {1, 2, 9, 10, 17, 18, 25, 26}, above the four-term
+  maximum 1/4 that E4 named. The miss refutes E4 alone; the operand still has half the textbook throughput and a
+  quarter of its live kernels.
+
+Scope: four, six and eight terms with coefficients in {1, -1, i, -i} and these index-set families. Other term counts,
+other coefficient sets and non-coset eight-term sets are untested.
+
 ## Validation
 
 Every command runs from the repository root on a machine with python-flint, numpy and sympy; arithmetic is integer and
@@ -148,6 +172,10 @@ of the prediction add to 210.
 | `docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json` (seed of the QRNG sample) | ffd901aba8f3fa2d132762a2a219b1c22b66cd7286f494580b7d448f656cc2dd |
 | `scripts/cd_astro_nulling.py` | e082dfcc7334493d6ddc76f2497b38e2912d956a6d603978094bb1d4501d6809 |
 | `tests/test_cd_astro_nulling.py` | 238476c185f513b5992d39d3a1cfe257b3b5b68447095d284b45df844d9dc8ac |
+| `extension_result.json` | f9ea77be1a3a071590dc4b94f15d7e27a76a0fbc4639fadbacb0d8cbd62db95f |
+| `scripts/cd_astro_nulling_extension.py` | b6c563d93e05e129c48d6860a9e9d1bfe2300aa3fd0334f432f110638e734f99 |
+| `tests/test_cd_astro_nulling_extension.py` | 156ff29720b99c11e2ac39de1b2ff2791dc7f95d68d3a61e58b34629235a15d4 |
+| `predictions-extension.md` | 64dcebeceb7f39ee8c4fd783b6a20fc5d26d2c4f5195770d9b37464257fa765b |
 
 [predictions.md](predictions.md) carries the five prediction files, the deviation and the QRNG-sample prediction with their recorded times:
 
