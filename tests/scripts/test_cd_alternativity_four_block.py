@@ -59,6 +59,8 @@ def test_exact_part_decides_the_predictions() -> None:
         raise AssertionError(verdicts)
     if exact()["monomials"] != 735 or exact()["four_block_monomials"] != 308:
         raise AssertionError(exact())
+    if exact()["associator"]["u_or_v_terms"] != 7 or exact()["associator"]["x_or_z_real_terms"] != 0:
+        raise AssertionError(exact()["associator"])
 
 
 def test_invariant_form_rejects_a_changed_coefficient() -> None:

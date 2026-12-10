@@ -129,6 +129,7 @@ def four_block_tensor(terms: dict[tuple[int, ...], int]) -> np.ndarray:
 def match_associator(four: np.ndarray) -> dict[str, Any]:
     """The orders of the arguments under which four = c A, with c and the residual of the best order."""
     assoc = associator_tensor()
+    mask = four != 0
     best: dict[str, Any] = {}
     for order in itertools.permutations(range(4)):
         moved = np.transpose(assoc, order)
@@ -144,9 +145,11 @@ def match_associator(four: np.ndarray) -> dict[str, Any]:
         "scale": str(best["scale"]),
         "residual": str(best["residual"]),
         "u_or_v_terms": int(
-            np.count_nonzero((four[:, 0, :, :] != 0)[:, :, None, :] | (four[:, :, :, 0] != 0)[:, None])
+            np.count_nonzero(mask[:, 0, :, :]) + np.count_nonzero(mask[:, :, :, 0]) - np.count_nonzero(mask[:, 0, :, 0])
         ),
-        "x_or_z_real_terms": int(np.count_nonzero((four[0] != 0)[None] | (four[:, :, 0, :] != 0)[:, :, None])),
+        "x_or_z_real_terms": int(
+            np.count_nonzero(mask[0]) + np.count_nonzero(mask[:, :, 0, :]) - np.count_nonzero(mask[0, :, 0, :])
+        ),
     }
 
 
