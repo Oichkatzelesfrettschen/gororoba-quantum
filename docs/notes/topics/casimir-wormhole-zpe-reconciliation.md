@@ -588,7 +588,8 @@ each number is predicted in addendum 3, 4, 5, 6 or 7 of the
   belongs to the confined vacuum, in which electron and positron modes enter alike.
 - **Compact dimensions** [P][E][I]. The massless limit of eq. 52 of arXiv:1107.2557 (the Minkowski term with a compact length
   L, f_nu = K_nu(x)/x^nu of eq. 15) gives, for an ordinary direction made periodic, rho = -pi^2 hbar c/(90 L^4) per
-  untwisted scalar with mixed stress rho diag(1, 1, 1, -3): the null condition fails along every null direction with a
+  untwisted scalar with mixed stress T^mu_nu = rho diag(1, 1, 1, -3) in signature (+,-,-,-), periodic direction last, so
+  p_perp = -rho and p_z = 3 rho: the null condition fails along every null direction with a
   periodic component (rho + sum p_i n_i^2 = 4 rho n_z^2), and the matching length is 1.6957 sqrt(l_P r0). For a compact extra dimension the same expression at D = 4,
   integrated over the circle, gives rho_4 = -3 zeta(5) hbar c/(4 pi^2 L^4) per scalar, and eq. 52 makes every
   non-compact diagonal entry equal to the time entry, so rho_4 + p_4 = 0 along every four-dimensional null vector: a

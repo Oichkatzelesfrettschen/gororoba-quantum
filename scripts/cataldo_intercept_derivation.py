@@ -270,7 +270,8 @@ def log_squared(r_texts: list[str]) -> dict[str, Any]:
 
 
 def h_closed_mp() -> Any:
-    """h = (8/3) d + 152/135 - 32/(3 pi^2), the closed form a reviewer derived from the second inner correction."""
+    """h = (8/3) d + 152/135 - 32/(3 pi^2), matched from the ln x part of the second inner correction v_2 against the
+    outer region; the second Born term does not enter at this order."""
     return mpmath.mpf(8) / 3 * d_closed_mp() + mpmath.mpf(152) / 135 - mpmath.mpf(32) / (3 * mpmath.pi**2)
 
 

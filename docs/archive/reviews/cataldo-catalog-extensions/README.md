@@ -61,15 +61,15 @@ ran.
     solves, and printed 50 digits of R whose last ones are roundoff (codex, agy). **Fixed**: tags added, prose synced,
     R printed to 45 digits.
 12. PSLQ at 30 digits with coefficients up to 1e4 leaves a small but nonzero chance of a spurious relation, and one
-    perturbed control bounds it without exhausting it (codex, agy). **Boundary**: the README calls the check a bounded
-    numerical search and states what the controls show.
+    perturbed control bounds it without exhausting it (codex, agy). **Boundary** in the first round; the second round
+    (R2-6) adds the 45-digit search and the union-bound estimates.
 13. Conjecture: the s^2 ln^2(1/s) coefficient is g = 32/9, derived by codex from the second outer Born equation and by
     agy from the second inner correction. **Tested** (addendum 6): second differences of Q = (R - d - (8/3) s)/s^2 at s = 1e-10
     to 1e-22 gave g = 3.55555555570, 1.5e-10 from 32/9, third difference -2.5e-8; addendum 7 removes the bias (second
     round, finding R2-3) and gives g - 32/9 = 2.0e-14.
     agy's further conjecture, leading-log exponentiation (s^4 ln^3(1/s) coefficient 256/81), stays a hypothesis in the
     note.
-14. The plan item read `todo` (agy). **Fixed** at landing with a receipt.
+14. The plan item read `todo` (agy). **Fixed**: the step reads done with a receipt at the second-round head (R2-12).
 
 ## Second round
 
@@ -95,8 +95,13 @@ except the sites below. The prediction for the repairs is addendum 7 (committed 
 - R2-5. The 256/81 test named in the note cannot be read from the record's grid: the term contributes 4e-16 against a
   2.5e-8 remainder (GLM). **Fixed**: the note names the test as one order further in the matching.
 - R2-6. The perturbed control does not bound the spurious-relation chance (GLM, agy, grok). **Fixed**: the README
-  gives the union-bound estimates, and a 45-digit search on R - (8/3) s with pi^2 added returns the same vector (agy's
-  and GLM's proposal).
+  gives the union-bound estimates (2e-3 at 30 digits, about 4e-14 for the eight-term 45-digit search) and notes the
+  vector was predicted before the run (Muse), and a 45-digit search on R - (8/3) s with pi^2 added returns the same
+  vector (GLM's and Muse's proposal). agy's blind two-point Richardson value, which assumes neither d nor e, is not
+  adopted: the subtraction uses e = 8/3, which the assembly derives and the linear search confirms, and an error of
+  delta in e enters the searched value as delta times 1e-35, which a 45-digit search would expose as no relation once
+  delta exceeds about 1e-8. grok's 60-digit search on R itself is refuted: R - d carries the e s term, 2.67e-35, so R
+  satisfies no relation past 34 digits.
 - R2-7. Superradiance: the note put the negative energy on the wave in the inertial frame; Brito, Cardoso and Pani put
   the sign change in the body's rest frame (eq. 3.50; GLM). **Fixed** in the note and the record source list.
 - R2-8. Stale or overstated text: README 6.3e-15, the factor range, the addendum-3-to-5 attributions, "one integration
@@ -110,16 +115,36 @@ except the sites below. The prediction for the repairs is addendum 7 (committed 
 - R2-11. The intercept replay budget left 1.2 s of margin (GLM, grok, Muse). **Fixed**: the budget follows the new
   measurement below.
 - R2-12. Attaching the plan receipt checks the freshness of every step's newest receipt, and earlier steps pin older
-  bytes of the note, prediction and README (agy). **Fixed** at landing: each stale step gets a revalidation receipt.
+  bytes of the note, prediction and README (agy). **Fixed**: seven earlier steps carry revalidation receipts naming the
+  sections the diff touches, and `scripts/plan_tracker.py check --base origin/main` passes. The step's acceptance names
+  addendum 5; its receipt states that addenda 6 and 7 extend it with review re-analysis rows predicted before their runs.
 - R2-13. The integrated throat 0.02 l_P is a figure reading; eq. 8 with eq. 9's boundary data gives about 0.036 l_P
   (GLM). **Boundary**: the record quotes the source's printed value; the reading differs at the factor-of-two level
   that a figure allows.
-- R2-14. Sixteen other cataldo records (stability continuation, shooting, tangential response) have no gate and no
-  ledger row (GLM). **Boundary**: outside this change; carried as a work row.
+- R2-14. Fourteen other cataldo records (stability continuation, shooting, tangential response) have no gate and no
+  ledger row; 14 of the 21 under `docs/evidence/cataldo-*/` match no gate's replay or command field (GLM counted
+  sixteen). **Boundary**: outside this change; carried as a work row.
+- R2-15. The 30-digit basis rounding leaves a floor near 2.5e-29 against the 1e-28 tolerance, a factor of four (GLM).
+  **Boundary**: both searches return the predicted vector, so the floor sits inside the tolerance; the 45-digit search
+  has the same ratio.
+- R2-16. The trace check compares T_uv with phi''/(48 pi) and is blind to e^(2 phi); density and trace guard
+  transcription errors, not a shared error in phi' or phi'' (Muse). **Fixed in part**: conservation couples T_uu, T_uv
+  and phi', and the finite-difference density and the Schwarzschild limits anchor phi; a common-mode error in the
+  metric functions stays outside the tensor checks.
+- R2-17. The horizon row carries the density rows' fields, and the Unruh T_vv is the static limit by construction
+  (Muse). **Boundary**: the `observable` field and the comment of the first round state both; the row is a flux.
+- R2-18. The Mathlib names cannot be checked from this tree (Muse). **Boundary**: codex verified both at the
+  gororoba-math Mathlib pin in the first round (item 7).
+- R2-19. The record omits Q at the four points (Muse, grok). **Not added**: the record holds g, h, k, the s ln(1/s)
+  coefficient and the third difference, and the script recomputes Q in its 27 s replay.
+- R2-20. The note gave the periodic direction's stress without its convention (Muse). **Fixed**: the note and the
+  record state T^mu_nu in signature (+,-,-,-), p_perp = -rho and p_z = 3 rho.
 - `vibe` confirmed the five items it checked and raised no new finding; its reading that every residual formed at
   60 digits missed R2-1.
 - Conjectures carried open, each with its falsifier: h = (8/3) d + 152/135 - 32/(3 pi^2) (agy; confirmed numerically to
-  1.9e-12, SymPy assembly not yet extended); leading-log exponentiation to all orders, [s^(2n-2) ln^n(1/s)] D =
+  1.9e-12, and Muse's independent estimate of h - (8/3) d, 0.045167, agrees with 152/135 - 32/(3 pi^2) = 0.045166;
+  SymPy assembly not yet extended); grok's split of g into 40/9 from the square of the first-order amplitude and -8/9
+  from the second order; leading-log exponentiation to all orders, [s^(2n-2) ln^n(1/s)] D =
   (8/3)^n/n! (agy; next test [x^0 ln^3 x] v_3 = 4/81 in the inner recurrence); the gamma and pi^-2 part of k and a
   five-atom basis for the rest (agy; test: k to 35 digits and PSLQ). They are carried as a work row.
 
@@ -131,6 +156,7 @@ the four gates of the change pass (`core-cataldo-intercept-derivation-self-test`
 `core-cataldo-intercept-derivation-replay` 26.9 s, `core-cataldo-catalog-extensions-self-test` 3.1 s,
 `core-cataldo-catalog-extensions-replay` 1.8 s); the existing `core-cataldo-threshold-hypotheses-replay` also passes;
 `ci/runner_image_records.py check` and `scripts/check_markdown_links.py` pass; `shellcheck -S error` passes on the
-rebind script. The intercept replay reserved one worker in the first round (68.8 s, then 127.1 s with the
-second-round control) and now reserves every worker (`workers: all`, 25 to 27 s on 32 cores, budget 40 s).
-`scripts/plan_tracker.py check` runs after the plan receipt.
+rebind script. The intercept replay reserved one worker in the first round (68.8 s in the lane, 16 s alone); at the second-round head it
+read 127.1 s in the lane with one worker and 24 to 26 s alone, a rise whose cause was not isolated, and it now reserves
+every worker (`workers: all`, 25 to 27 s on 32 cores, about 127 CPU seconds, budget 40 s wall).
+`scripts/plan_tracker.py check --base origin/main` passes after the receipts.
