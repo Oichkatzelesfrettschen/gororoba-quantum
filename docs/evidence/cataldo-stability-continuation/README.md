@@ -47,8 +47,8 @@ of the radial-stability section) reads both.
   [whittaker-tail-comparison.md](whittaker-tail-comparison.md) designs a Whittaker comparison function for the outer tail
   near the turning point, with an exploratory first-order run ([whittaker_tail_explore.py](whittaker_tail_explore.py),
   records `whittaker-tail-explore.json` and `whittaker-tail-explore-nodes12.json`), a prediction for the enclosure
-  and the list of obstructions. [robin-start-term.md](robin-start-term.md) encloses the mismatch between the solver's
-  Robin start and the decaying Liouville-Green data on the count-rectangle boundary, predictions first
+  and the list of obstructions. [robin-start-term.md](robin-start-term.md) encloses, for the exact equation, the mismatch between
+  the Robin start and the decaying Liouville-Green data on the count-rectangle boundary, predictions first
   ([robin_start_term.py](robin_start_term.py), records `robin-start-term.json` and `robin-start-term-400.json`).
 
 ## Counting roots past the last accepted step

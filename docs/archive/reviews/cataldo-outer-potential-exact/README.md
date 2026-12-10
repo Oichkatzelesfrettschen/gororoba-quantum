@@ -33,7 +33,7 @@ Both confirmed:
 | The 64 initial t-pieces inside variation run serially | codex (major) | Boundary: the 64 pieces of one box do run serially, by choice. variation is the item function of an ordered_map over (s, C) boxes, which holds thousands of items per round and keeps every worker busy; a pool inside a worker would nest process pools and contend for the same cores. agy confirmed the scheduling |
 | Merge commit 178781b3b has no component: mechanism subject | codex (minor) | Boundary: it is git's merge of main into the branch, made to take the merged plan and README changes before the review head was fixed; authored commits follow the form. The same holds for d807ad9a1, the merge of the Robin-start and Whittaker branches |
 
-## Run 4 and the folded records
+## Run 4 and the folded records (history; run 5 supersedes the run 4 figures)
 
 - Run 4 on the fixed domain: majorant record byte-identical to run 3; tail bounds move in the eleventh significant
   digit at most; every bound has refinement_complete true; capped boxes 10791 at l_out = 400 left, as before.
@@ -50,7 +50,7 @@ Both confirmed:
 | The Robin script repeats the split and consumed run 3's Olver record | codex (blocking), agy R4 (major) | Fixed in 94dd36d01 (oto.split_s); Robin JSONs regenerated in run 5 against the run 5 Olver record |
 | R_upper = T + eta as a float sum rounds inward (5.06e-21 at the 2000 top edge) | codex, agy R2 (blocking) | Fixed in 94dd36d01: ope.up(arb(T) + arb(eta)) |
 | Re D > 0 is claimed but not certified | agy R5 (minor) | Fixed in 85d211517: ball-arithmetic guard |
-| Robin tables and prose round inward; the percentage scale uses sqrt(f) where the solver roots separate by D; exact coefficients against the solver's numerical tables | codex (major), agy R3 (major) | Fixed in 68d233df5: every table cell and prose bound regenerated from the run 5 JSONs and rounded up; a "Scope of the enclosure" subsection states that the margin holds for the exact equation and that enclosing the solver-table error is open; 2 q abs(sqrt f) named the Liouville-Green separation scale beside the solver roots' 2 q abs(D); prediction R1 at l_out = 400 moves from fail to pass (3.780 inside [3.49, 4.2]), disclosed; the third round traced the move to the Re D > 0 guard of 85d211517, which rejects the run 2 maximizer box (Re D straddles 0 there) and forces its subdivision, so the earlier 4.489 came from a box where Re D > 0 was not certified |
+| Robin tables and prose round inward; the percentage scale uses sqrt(f) where the solver roots separate by D; exact coefficients against the solver's numerical tables | codex (major), agy R3 (major) | Fixed in 68d233df5: every table cell and prose bound regenerated from the run 5 JSONs and rounded up; a "Scope of the enclosure" subsection states that the margin holds for the exact equation and that enclosing the solver-table error is open; 2 q abs(sqrt f) named the Liouville-Green separation scale beside the solver roots' 2 q abs(D); prediction R1 at l_out = 400 moves from fail to pass (3.780 inside [3.49, 4.2]), disclosed; the third round traced the move to the Re D > 0 guard of 85d211517: agy reports that Re D straddles 0 on the run 2 maximizer box, so the guard returns inf and forces its subdivision, and that removing the guard reproduces 4.4889467 (agy's probe, not retained; the box counts 988004 and 1912671 are in the records) |
 | Whittaker: reference integration and quadrature not labeled as estimates; (1 + h) missing from the derivative majorant; complex kernel near the turning region; anchor conditional on the open monotone-modulus condition; Wronskian divisor; pre-run text edited after the run; 8e-5 stated unconditionally | codex (major), agy R7 (minor) | Fixed in 40483f483: estimates labeled, pre-run wording restored (both prediction sections now equal their committed text), conditional statements marked, corrections to protected sections in Disclosures; the (1 + h) omission refuted for Consequences 2, which carried exp(M / (2 rho_out)), and fixed where it was missing |
 | Corrections section: sliver size 1e-16 misstated for Re s (about 7e-21); unchanged-argmax claim false under the split defect; printed run-4 digits rounded down | codex (minor), agy R6 (minor) | Fixed: section rewritten for runs 4 and 5 with exact sizes and the run 5 comparison |
 | The 2026-12-09 plan receipt prints 14.3585, 0.0496 and 10.46 | codex (minor) | Boundary: receipts are append-only provenance; the run 5 receipt supersedes it and says so |
@@ -63,9 +63,30 @@ the receipt digests match.
 
 | Finding | Reviewer | Disposition |
 |---|---|---|
-| The brief's claim that the halves' balls contain the parent's _sbox ball fails by the parent's padding (2 - 2^-32 i) | codex (major) | Fixed: the invariant is on exact rectangles; split_s states it and the self-test checks that the halves keep the parent corners and meet; agy confirms every exact point stays enclosed |
-| Whittaker LG cells printed below their records; lg_eps from nearest-rounded expm1 | codex (major) | Fixed in the Whittaker record (rounded up; disclosed) |
-| Receipt: R called a share of the separation scale (it is relative to the decay rate q abs(f^(1/2)), 4.7 percent of the separation); V_K estimates tied to the monotone-modulus condition | codex (minor), agy F3 (major) | Fixed in the next receipt |
-| R1 flip attributed to the split; it comes from the Re D > 0 guard | agy F4 (minor) | Fixed above and in the Robin record |
-| Run-5 citations in the corrections section rounded down; "about 3e-11" misses 2.6e-10 at 10000 | codex (minor), agy F1 (minor) | Fixed: three relative rises printed, every citation rounded up |
-| Whittaker disclosure cites run-4 digits; 0.0036 conditional figure; E10 apportioning; Im s <= 1e-2 excludes 1.004e-2 | codex (minor), agy F2, F5 | Fixed in the Whittaker record |
+| The brief's claim that the halves' balls contain the parent's _sbox ball fails by the parent's padding (2 - 2^-32 i) | codex (major) | Fixed in 6235d23d7 and 53bf237fc: the invariant is on exact rectangles; split_s states it and the self-test checks that the halves keep the parent corners and meet; agy confirms every exact point stays enclosed |
+| Whittaker LG cells printed below their records; lg_eps from nearest-rounded expm1 | codex (major) | Fixed in 4f5bea6df (rounded up; disclosed) |
+| Receipt: R called a share of the separation scale (it is relative to the decay rate q abs(f^(1/2)), 4.7 percent of the separation); V_K estimates tied to the monotone-modulus condition | codex (minor), agy F3 (major) | Fixed in the receipt of e9afc4fbd, superseded by the final receipt |
+| R1 flip attributed to the split; it comes from the Re D > 0 guard | agy F4 (minor) | Fixed above and in 4f5bea6df, labeled as agy's unretained probe |
+| Run-5 citations in the corrections section rounded down; "about 3e-11" misses 2.6e-10 at 10000 | codex (minor), agy F1 (minor) | Fixed in 4a63e6db1: three relative rises printed, every citation rounded up |
+| Whittaker disclosure cites run-4 digits; 0.0036 conditional figure; E10 apportioning; Im s <= 1e-2 excludes 1.004e-2 | codex (minor), agy F2, F5 | Fixed in 4f5bea6df and 85cc7eb3c |
+
+The third-round edits to the Robin and Whittaker records came from a Sonnet agent; the parent checked them: the four
+prediction sections are byte-identical to their prediction commits, and the agent's three unrequested edits (52.5
+percent printed as "52 percent or more", 7.4e-3 to 7.5e-3 in Whittaker Disclosures (b), the wording of "0.0394 of
+that") each move a figure to its record or round it up. E5 printed 2088 where the six-node ratio is 2089.29; it now
+reads 2089.
+
+## Advisor after the third round
+
+| Finding | Disposition |
+|---|---|
+| The evidence README still names the solver's Robin start | Fixed: it names the exact equation |
+| Agent commits accepted on its report | Fixed: prediction sections byte-compared, unrequested edits dispositioned above |
+| R1 flip attribution stated as fact while the Robin record labels it a probe | Fixed: labeled as agy's unretained probe |
+| Lint and self-tests predate the ruff reformat | Fixed: rerun at the final head (PR body) |
+| The receipt binds a script changed after run 5 | Fixed: the corrections section states the diff touches only the docstring and self_test |
+| Corner junctions of the three edges | Checked: left edge ends at 3.0000000000000004 >= S_IM = 3; top ends at S_RE = 2 exactly |
+| PR body stale | Fixed: rewritten from the final records |
+| Review record text stale; third-round rows cite no commits | Fixed: index row, run 4 heading, commits cited |
+| Receipt written before the README edits | Fixed: one receipt after the last README edit |
+| T3 offer of further readers | Asked through the question tool on 2026-12-10; the owner chose the pair alone |

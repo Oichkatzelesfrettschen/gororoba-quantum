@@ -224,6 +224,11 @@ found that the enclosed domain missed parts of its exact boundary and that publi
 - **Rounding of published numbers.** Every upper bound in the tables and text above is the record's value rounded up
   at the printed precision; the run 5 values leave every printed figure unchanged.
 
+- After run 5, `outer_tail_olver.py` changed only in the `split_s` docstring and `self_test`
+  (`git diff 85d211517..HEAD`), so every path the run takes is the code at the head. The edge corners meet: the left
+  edge's last imaginary endpoint is 3.0000000000000004, at or above the top edge's `S_IM` = 3, and the top edge's
+  last real endpoint equals the right edge's `S_RE` = 2 exactly.
+
 ## Supersession of earlier statements
 
 Plan receipts pin the two earlier records by digest, so their bytes stay; the statements below supersede the parts named.

@@ -201,7 +201,7 @@ hundred evaluations; the runs, the controls and the probes below used about 4000
 | E2 | 5.85e-3, 4.80e-3, 1.96e-3 | pass 3 of 3 |
 | E3 | 8.27e-4 and 6.77e-4 against [0.0010, 0.0016] | fail 2 of 2, below the interval |
 | E4 | 3.90e-4, 2.21e-4, 4.52e-5 | pass 3 of 3 |
-| E5 | LG V / V_K = 839 to 871 and 2059 to 2088 at the two LG argmax points (12 and 6 nodes) | pass |
+| E5 | LG V / V_K = 839 to 871 and 2059 to 2089 at the two LG argmax points (12 and 6 nodes) | pass |
 | E6 | Y = W_{-k,m}(-z) majorant over the M majorant at Im s = 1e-4, rho_out = 396: 5.4e+4 (the Y majorant is 354 at C = 10, above the LG value 0.13) | pass |
 | E7 | max |W(later)| / |W(earlier)| over node pairs 0.987 (6 nodes) and 0.9965 (12); max Re(W' / W) = -4.04e-4 | pass in all 20 rows (the 15 predicted and the C = 8 rows) |
 | E8 | trivial-kernel quadrature over M / (2 rho_out) in [0.891, 0.994] | pass |
