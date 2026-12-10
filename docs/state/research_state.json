@@ -5903,7 +5903,7 @@
     },
     {
       "id": "cd-alternativity-moment-max",
-      "statement": "For R(a) = tr M_a^2 / |a|^4 with M_a = L_a^T L_a and L_a left multiplication in the Cayley-Dickson algebra of dimension d under cd_core.cd_sign: L-BFGS from seed 5887 ends every one of 594, 2114 and 704 starts (Gaussian, perturbed equal-weight sign vectors, perturbed two-blades, all 930 two-blades at d = 32) at d = 16, 32 and 64 at 24, 88 and 344, the value of a top-dimensional zero divisor (BCDI Theorem 8.2), within 3e-13 and with the zero-divisor spectrum within 2e-14; at each best point the analytic tangent Hessian has 11 zero eigenvalues and the others in [-64, -32], [-320, -128] and [-1344, -512]. Integer evaluation gives R = 88 exactly at 168 sign vectors on four basis units at d = 32, whose 42 supports are the Theorem 8.2 lifts of the 42 sedenion assessor pairs, and gives each rounded best point R at most the bound. At d = 4 and 8, R = d at every start.",
+      "statement": "For R(a) = tr M_a^2 / |a|^4 with M_a = L_a^T L_a and L_a left multiplication in the Cayley-Dickson algebra of dimension d under cd_core.cd_sign: L-BFGS from seed 5887 ends every one of 594, 2114 and 704 starts (Gaussian, perturbed equal-weight sign vectors, perturbed two-blades, all 930 two-blades at d = 32) at d = 16, 32 and 64 at 24, 88 and 344, the value of a top-dimensional zero divisor (BCDI Theorem 8.2), within 3e-13 and with the zero-divisor spectrum within 2e-14; at each best point the analytic tangent Hessian has 11 eigenvalues within 1e-6 times the bound of zero and the others in [-64, -32], [-320, -128] and [-1344, -512]. Integer evaluation gives R = 88 exactly at 168 sign vectors on four basis units at d = 32, whose 42 supports are the Theorem 8.2 lifts of the 42 sedenion assessor pairs, and gives each rounded best point R at most the bound. At d = 4 and 8, R = d at every start.",
       "domain": "algebra",
       "evidence_class": "numerical or stochastic simulation",
       "status": "established",
@@ -5933,6 +5933,7 @@
       "supersedes": [],
       "superseded_by": null,
       "related_claims": [
+        "cd-alternativity-a5-maximum",
         "cd-alternativity-spectral-bound"
       ]
     },
@@ -5959,6 +5960,69 @@
         "n >= 3"
       ],
       "related_claims": [
+        "cd-alternativity-moment-max"
+      ]
+    },
+    {
+      "id": "cd-alternativity-four-block-form",
+      "statement": "On the complement of C_5 = span(e_0, e_16) in A_5 (d = 32, cd_core.cd_sign), F = tr M_a^2 - 32|a|^4 is the integer quartic of 735 monomials that equals six pair terms plus G = 64<[x,y,z],w> + 64<x,z><y,w> - 384<x,w><y,z> + 128<x,y><z,w> - 192uv<x,z> in the octonion blocks a = (x, u + y, z, v + w); F has no monomial in a_0 or a_16 and none on three blocks; and at x = e_1, z = cos t e_1 + sin t e_2 the matrix of G in (Y, W) is 64(cos t D + sin t N) with D and N block diagonal on {0}, {3}, {1,2}, {4,7}, {5,6}. Local search from 25958 deterministic starts ends at most 9e-14 above 56, 32 and 24 for F, the pair part and G.",
+      "domain": "algebra",
+      "evidence_class": "exact finite certificate",
+      "status": "established",
+      "evidence": [
+        {
+          "path": "docs/evidence/cd-alternativity-four-block/record.json",
+          "sha256": "764ba8583976d04c5b82e92c533635abdbddd1f4d4701e4c12805da72356e5a1"
+        }
+      ],
+      "documents": [
+        "docs/evidence/cd-alternativity-four-block/README.md",
+        "docs/evidence/cd-alternativity-four-block/PREDICTIONS.md"
+      ],
+      "gates": {
+        "core-cd-alternativity-four-block": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "cd_core.cd_sign doubling convention",
+        "block coordinates x = a[0:8], Y = a[8:16], z = a[16:24], W = a[24:32]"
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "boundary": "The identities are exact integer facts about this one algebra; the maxima of the searches are floats from local search. Prediction Q3, that the four-block term is 192 times the associator form, failed; the five-part form replaced it as an exploratory exact check.",
+      "related_claims": [
+        "cd-alternativity-a5-maximum",
+        "cd-alternativity-moment-max"
+      ]
+    },
+    {
+      "id": "cd-alternativity-a5-maximum",
+      "statement": "For every nonzero a in the 32-dimensional Cayley-Dickson algebra A_5 under cd_core.cd_sign, tr (L_a^T L_a)^2 <= 88 |a|^4, with equality at e_1 + e_10 + e_18 - e_25; so the maximum of R on the unit sphere of A_5 is 88, the value of a top-dimensional zero divisor.",
+      "domain": "algebra",
+      "evidence_class": "mathematical claim",
+      "status": "established",
+      "proof_origin": "repository-written",
+      "evidence": [],
+      "documents": [
+        "docs/evidence/cd-alternativity-four-block/README.md",
+        "docs/notes/0905.2987.md"
+      ],
+      "gates": {},
+      "acquisitions": [],
+      "assumptions": [
+        "BCDI Lemma 3.5 and Proposition 3.10 (arXiv 0905.2987) for the reduction to the complement of C_5",
+        "G2 = Aut(O) acts transitively on orthonormal pairs of imaginary octonions"
+      ],
+      "depends_on": [
+        "cd-alternativity-four-block-form"
+      ],
+      "supersedes": [],
+      "superseded_by": null,
+      "boundary": "A written proof whose two polynomial identities the certificate cd-alternativity-four-block-form checks exactly; the pair and block bounds are elementary and in the README. No machine-checked proof yet. It says nothing about d = 64 and above, where the zero-divisor value 344 stays a numerical hypothesis (cd-alternativity-moment-max).",
+      "related_claims": [
+        "cd-alternativity-four-block-form",
+        "cd-alternativity-spectral-bound",
         "cd-alternativity-moment-max"
       ]
     },
