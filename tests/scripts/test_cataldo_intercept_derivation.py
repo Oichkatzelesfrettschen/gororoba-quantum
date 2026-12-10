@@ -24,6 +24,21 @@ def test_born_term_expansion_has_the_matching_logarithm() -> None:
         raise AssertionError(f"rho ln rho coefficient {coefficient}")
 
 
+def test_born_term_real_linear_coefficient_is_minus_pi_over_three() -> None:
+    # The real rho coefficient -pi/3 fixes Im a_2 and, through it, half of e = 8/3; a wrong branch of log(-2 i rho)
+    # moves it.
+    rho, series = cid.born_term()
+    linear = sp.expand(series).coeff(rho, 1)
+    if sp.simplify(sp.re(linear) + sp.pi / 3) != 0:
+        raise AssertionError(f"rho coefficient {linear}")
+
+
+def test_assembly_returns_the_closed_forms() -> None:
+    sym = cid.symbolic_assembly()
+    if sym["d_minus_closed"] != 0 or sym["e_minus_8_3"] != 0:
+        raise AssertionError(f"d - d_closed = {sym['d_minus_closed']}, e - 8/3 = {sym['e_minus_8_3']}")
+
+
 def test_assembly_is_sensitive_to_the_inner_constant() -> None:
     # C = 1 in place of 8/9 moves d by 4 (1 - 8/9) = 4/9; an assembly that ignores C would not move.
     mutant = cid.symbolic_assembly(c8_override=sp.Integer(1))

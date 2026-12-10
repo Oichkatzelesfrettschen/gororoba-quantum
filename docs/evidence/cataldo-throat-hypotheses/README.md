@@ -50,7 +50,9 @@ The note's section "Throat hypotheses, a dark-sector MMP wormhole and antimatter
 | Schwarzschild control on the same code (addendum 5) | Boulware T_uu(r_h) = -kappa^2/(48 pi); Unruh flux kappa^2/(48 pi) | -1/(192 pi) and 1/(192 pi) at kappa = 1/2 | held |
 | scale rows (addendum 5) | factors 1.15969 (Dirac slab), 1.69572 (periodic direction), 0.315809 (horizon flux); L = 1.474e-25, 2.156e-25, 4.01e-26 m at a femtometer; 27 kg hole | 1.15969, 1.69572, 0.315809; 1.474e-25, 2.156e-25, 4.015e-26 m; 27.0 kg | held |
 | compact extra dimension (addendum 5) | rho_4 = -3 zeta(5)/(4 pi^2 L^4) per scalar; rho_4 + p_4 = 0 | factor 1.56123; null entries read from eq. 52; massless-limit gaps 9.5e-6 (D = 3) and 4.8e-6 (D = 4) at m L = 5e-3 | held |
-| interacting dark radiation (addendum 5) | ceilings 0.3831 and 0.6164; three flavors (fixed N_eff), five (free) with six undecided; x < 0.5909 and 0.6655; alpha_D threshold between 1e-15 and 1e-13 | 0.3831, 0.6164; three; five, six within the rounding band 0.022 (margin -6.9e-4); 0.5909, 0.6655; 2e-14 | held; the first run counted six under the bare ceiling, and the record now reports six as inside the rounding of the printed 0.14, as the prediction stated |
+| interacting dark radiation (addendum 5) | ceilings 0.3831 and 0.6164; three flavors (fixed N_eff), five (free) with six undecided; x < 0.5909 and 0.6655; alpha_D threshold between 1e-15 and 1e-13 | 0.3831, 0.6164; three; five, six within the rounding band 0.022 (margin -6.9e-4); 0.5909, 0.6655; 2e-14 | held; the first run counted six under the bare ceiling, and the record now reports six as inside the rounding of the printed 0.14, as the prediction stated; the review showed 2e-14 is the rate crossing at recombination, and addendum 6 takes the source's fluid threshold 1e-12 (eq. 2.5) |
+| perturbed relation control formed at 60 digits (addendum 6) | applied shift 1.00e-20; no relation on R + 1e-20 or on e + 1e-9; the unperturbed vectors unchanged | 1.0e-20; none on either; (9, -50, 24, 48, 0, 0, 0) and (3, -8, 0, 0, 0) | held; the addendum-5 control had formed the shift at 15 digits, where it rounds away; against the prediction that no existing value moves, two moved in their last digits from the precision repair alone: e - 8/3 reads 6.14e-15 (6.29e-15 formed at 15 digits) and the first refinement change 2.05e-48 (2.04e-48 from 50-digit strings) |
+| s^2 ln^2(1/s) coefficient g from second differences at s = 1e-10 to 1e-22 (addendum 6) | 32/9 within 1e-6; third difference below 1e-6; 140 digits move g by less than 1e-9 | g = 3.55555555570 (g - 32/9 = 1.5e-10); third difference -2.5e-8; R identical to 60 digits at 120 and 140, so g unchanged | held; h = 0.897243475 and k = -4.473615791 are measured, with no closed form proposed |
 
 ## Replay
 
@@ -63,7 +65,7 @@ The note's section "Throat hypotheses, a dark-sector MMP wormhole and antimatter
 "$PYTHON" -B -W error scripts/cataldo_catalog_extensions.py --check docs/evidence/cataldo-throat-hypotheses/catalog-extensions.json
 ```
 
-Both run in about 13 s of wall time on a laptop-class workstation (the 60-digit rows add about 6 s); the gates
+The first two run in about 13 s of wall time on a laptop-class workstation (the 60-digit rows add about 6 s); the gates
 `core-cataldo-throat-hypotheses-self-test` and `core-cataldo-throat-hypotheses-replay` in `ci/gates.json` run them,
 and `ci/runner_image_records.json` binds the record to the runner image. The self-test checks the closed forms of C_1,
 C_2 and C_3 in exact fractions, J(1) and J(2), the potential against the metric functions of
@@ -78,12 +80,16 @@ ceiling) in the pull-request suite in
 about 1.5 s. The self-test also requires the independent intercept within 1e-5 of the closed form, the 60-digit free
 wave, the agreement with DOP853 within 1e-9, the solver refinements within 1e-8 and the N_eff flavor count.
 
-The addendum-5 records take about 11 s (`intercept-derivation.json`, three 120- to 140-digit solves and the SymPy
-assembly) and 1 s (`catalog-extensions.json`); their self-tests run a C = 1 mutant of the assembly (it moves d by
-4/9), a Born term without its E1 part (it fails its equation), PSLQ on sqrt(2) + e (no relation) and on the closed form
-(the expected relation), flat space and a redshift-free throat (zero Polyakov density), and the record validation.
+The addendum-5 and addendum-6 records take about 16 s (`intercept-derivation.json`: the SymPy assembly, three 120- to
+140-digit solves at s = 1e-35, one 80-digit solve at s = 1e-18 and eight 120- and 140-digit solves for g) and 1 s
+(`catalog-extensions.json`); their self-tests run a C = 1 mutant of the assembly (it moves d by 4/9), a Born term
+without its E1 part (it fails its equation), PSLQ on sqrt(2) + e (no relation) and on the closed form (the expected
+relation), a shift of 1e-20 formed at 15 digits (it rounds away) and at 60 (it survives), the log-squared extraction
+on an exact quadratic (it returns 32/9) and with an added L^3 term (a nonzero third difference), flat space and a
+redshift-free throat (zero Polyakov density), the zeta(D) mutant of the massless limit (it fails the gap check), a
+flipped T_uv (it fails the trace anomaly R/(24 pi)), and the record validation.
 `tests/scripts/test_cataldo_intercept_derivation.py` and `tests/scripts/test_cataldo_catalog_extensions.py` hold
-eight contracts, about 4 s.
+twelve contracts.
 
 ## Evidence class
 
@@ -100,9 +106,11 @@ radius moves T by at most 9.1e-12.
 
 The addendum-5 rows are of two kinds. The symbolic assembly is a computer-checked formal matched expansion: SymPy
 verifies each antiderivative by differentiation, each equation by substitution and each limit, and one classical input,
-Euler's integral of ln sin over [0, pi/2], enters by name with a 45-digit check. The integer relation is numerical
-evidence of the same constant from an independent route (the Taylor-Jost solver), which shares the potential and the
-normalization of T with the assembly. The vacuum and horizon rows evaluate the two-dimensional conformal (Polyakov)
+Euler's integral of ln sin over [0, pi/2], enters by name with a 45-digit check. The integer relation is a bounded numerical
+search (PSLQ at 30 digits, coefficients up to 1e4) on the same constant from an independent route (the Taylor-Jost
+solver), which shares the potential, the normalization of T, the baseline law and the (8/3) ln(1/s) subtraction with
+the assembly; one perturbed control per search bounds, and does not exhaust, the chance of a spurious relation. The
+coefficient g is a numerical second difference whose value both reviewers derived by hand. The vacuum and horizon rows evaluate the two-dimensional conformal (Polyakov)
 stress tensor, an s-wave estimate that omits the angular modes and the four-dimensional anomaly; the compact-dimension
 rows take a massless limit of a published formula; the dark-fluid rows convert published limits.
 
@@ -118,7 +126,8 @@ derivation names:
    by the substitution x = cot(phi), one integration by parts and `integral_log_sin_zero_pi_div_two`; the Born-term
    equation from the integral definition of E1, which Mathlib lacks for complex arguments.
 3. **Remainder (weeks).** A Volterra bound for the Jost solution on the outer region and a Gronwall bound on the inner
-   region, giving abs(D - (8/3) ln(1/s) - d) <= K s ln^2(1/s) for s below an explicit s0.
+   region, giving abs(D - (8/3) ln(1/s) - d - (8/3) s) <= K s^2 ln^2(1/s) for s below an explicit s0; a bound of
+   order s ln^2(1/s) on D - (8/3) ln(1/s) - d would certify d and leave e open.
 
 Tiers 1 and 2 turn the computer check into a kernel-checked one; tier 3 removes the formal-expansion caveat and pays
 only if another result cites d.
@@ -128,4 +137,5 @@ only if another result cites d.
 The pair at high (codex on gpt-6.2-sol, agy on Gemini 4 Neon high) read the first version; the reconciliation is in
 [the review record](../../archive/reviews/cataldo-throat-hypotheses/README.md). The addendum-3 and addendum-4 rows
 come from a second change, whose review (the pair at high, then grok and opencode) is in
-[its own record](../../archive/reviews/cataldo-negative-energy-catalog/README.md).
+[its own record](../../archive/reviews/cataldo-negative-energy-catalog/README.md). The addendum-5 and addendum-6 rows
+come from a third change, reviewed by the pair at high ([record](../../archive/reviews/cataldo-catalog-extensions/README.md)).

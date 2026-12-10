@@ -54,13 +54,18 @@ PLANCK_H0_KM_S_MPC: float = 67.36
 PLANCK_OMEGA_M: float = 0.3153
 MPC_M: float = 3.0856775814913673e22
 HPS_THROAT_PLANCK: float = 67.0
+HPS_INTEGRATED_THROAT_PLANCK: float = 0.02
+# Blinov and Marques-Tavares eq. 2.5: equilibrium before T_gamma ~ keV, well before CMB modes enter the horizon.
+BMT_ALPHA_FLUID: float = 1.0e-12
 
 SOURCES: dict[str, str] = {
     "johnson_slab_via_elizalde": "arXiv:hep-th/0206114, eq. 38 (massless Dirac field in a slab bag, energy per area)",
     "saharian_compact": "arXiv:1107.2557, eq. 15 (f_nu = K_nu/x^nu) and eq. 52 (Minkowski VEV with a compact length L)",
-    "brito_cardoso_pani": "arXiv:1501.06570, eqs. 1.1 and 3.47 (superradiant condition, co-rotating energy change)",
-    "hochberg_popov_sushkov": "arXiv:gr-qc/9701064, abstract and the quartic for r(0): 67 l_P at xi = 1/6",
-    "blinov_marques_tavares": "arXiv:2003.08387v2, eqs. 2.7 and 4.1, abstract",
+    "brito_cardoso_pani": "arXiv:1501.06570, eqs. 1.1 and 3.47 to 3.49 (superradiant condition, co-rotating energy, "
+    "second law)",
+    "hochberg_popov_sushkov": "arXiv:gr-qc/9701064, eq. 8 (local throat quartic: 67 l_P at f(0) = f''(0) = 1, "
+    "r''(0) = 0, xi = 1/6) and the integrated solution near 0.02 l_P (p. 7)",
+    "blinov_marques_tavares": "arXiv:2003.08387v2, eqs. 2.4, 2.5, 2.7 and 4.1, abstract",
     "planck_2018_vi": "arXiv:1807.06209v4, Table 2 (H0, Omega_m) and z* of cataldo_throat_hypotheses",
 }
 
@@ -113,9 +118,18 @@ def _fd_density(r_point: float) -> Any:
         return mpmath.exp(-2 * p0) * (2 * d2 - d1**2) / (24 * mpmath.pi)
 
 
+def _tensor_checks(p: dict[str, Any], e2phi: Any) -> tuple[bool, bool]:
+    """The static density from the tensor, e^(-2 phi)(T_uu + 2 T_uv + T_vv) with T_vv = T_uu, and the trace
+    -4 e^(-2 phi) T_uv against the anomaly R/(24 pi), R = -2 e^(-2 phi) phi''. A flipped T_uv fails the trace."""
+    density = sp.simplify((2 * p["T_uu"] + 2 * p["T_uv"]) / e2phi - p["density"]) == 0
+    trace = sp.simplify(-4 * p["T_uv"] / e2phi - (-2 * p["d2"] / e2phi) / (24 * sp.pi)) == 0
+    return density, trace
+
+
 def vacuum_2d() -> dict[str, Any]:
     r = sp.symbols("r", positive=True)
     throat = polyakov((3 * r / (3 * r + 1)) ** 2, sp.sqrt(3 * (r - 1) / (3 * r + 1)), r)
+    require(all(_tensor_checks(throat, (3 * r / (3 * r + 1)) ** 2)), "throat density or trace from the tensor")
     e_throat = sp.simplify(sp.limit(throat["density"], r, 1, "+"))
     require(sp.simplify(e_throat - 1 / (72 * sp.pi)) == 0, f"throat density {e_throat}")
     k_val = sp.simplify(e_throat / (4 * sp.pi))
@@ -132,6 +146,7 @@ def vacuum_2d() -> dict[str, Any]:
         fd[f"{point:g}"] = {"density_exact": sig(float(exact), 9), "relative_gap": sig(float(rel), 2)}
     # Control: Schwarzschild, r_h = 1, kappa = 1/2.
     schw = polyakov(1 - 1 / r, 1 - 1 / r, r)
+    require(all(_tensor_checks(schw, 1 - 1 / r)), "Schwarzschild density or trace from the tensor")
     kappa = sp.Rational(1, 2)
     t_uu_h = sp.limit(schw["T_uu"], r, 1, "+")
     require(sp.simplify(t_uu_h + kappa**2 / (48 * sp.pi)) == 0, f"Boulware T_uu(r_h) = {t_uu_h}")
@@ -151,20 +166,26 @@ def vacuum_2d() -> dict[str, Any]:
         "schwarzschild_control": {
             "boulware_T_uu_at_horizon": str(sp.simplify(t_uu_h)),
             "unruh_flux_at_infinity": str(sp.simplify(flux_inf)),
+            # The static T_vv equals T_uu; the Unruh state adds t_u = kappa^2/(48 pi) to T_uu alone, so T_vv keeps its
+            # static value at the future horizon.
             "unruh_T_vv_at_horizon": str(sp.simplify(sp.limit(schw["T_uu"], r, 1, "+"))),
         },
     }
 
 
-def _massless_limit_gap(d_space: int, ml: float) -> float:
+def _massless_limit_gap(d_space: int, ml: float, zeta_arg: int | None = None) -> float:
     """Relative gap between eq. 52's energy density (beta = 0, L = 1) at mass m = ml and its massless limit
-    -Gamma(nu) zeta(D + 1)/pi^nu, nu = (D + 1)/2."""
+    -Gamma(nu) zeta(D + 1)/pi^nu, nu = (D + 1)/2; zeta_arg replaces D + 1 in a mutant."""
     nu = (d_space + 1) / 2.0
     arg = ml * np.arange(1, int(60.0 / ml) + 1, dtype=np.float64)
     total = math.fsum((special.kv(nu, arg) / arg**nu).tolist())
     massive = -2.0 * ml ** (d_space + 1) / (2.0 * math.pi) ** nu * total
-    massless = -math.gamma(nu) * float(mpmath.zeta(d_space + 1)) / math.pi**nu
+    massless = -math.gamma(nu) * float(mpmath.zeta(d_space + 1 if zeta_arg is None else zeta_arg)) / math.pi**nu
     return abs(massive / massless - 1.0)
+
+
+def _limit_holds(g1: float, g2: float) -> bool:
+    return g2 < 2e-5 and g1 / g2 > 30.0
 
 
 def scale_rows() -> dict[str, Any]:
@@ -188,22 +209,37 @@ def scale_rows() -> dict[str, Any]:
         out[name] = {"K": sig(k, 9), "factor_over_sqrt_lP_r0": sig(factor, 6), "L_m": lengths}
     gaps = {d: [_massless_limit_gap(d, ml) for ml in (5e-2, 5e-3)] for d in (3, 4)}
     for d, (g1, g2) in gaps.items():
-        require(g2 < 2e-5 and g1 / g2 > 30.0, f"massless limit of eq. 52 at D = {d}: {g1}, {g2}")
+        require(_limit_holds(g1, g2), f"massless limit of eq. 52 at D = {d}: {g1}, {g2}")
     r_h = out["unruh_horizon_flux_s_wave"]["L_m"][f"{ceb.R0_FEMTO:.4e}"]
     out["periodic_ordinary_direction_scalar"]["stress_mixed_over_rho"] = [1, 1, 1, -3]
-    out["periodic_ordinary_direction_scalar"]["null_violation"] = "along the periodic direction only: rho + p_z = 4 rho"
+    out["periodic_ordinary_direction_scalar"]["null_violation"] = (
+        "along every null direction with a periodic component n_z: rho + sum p_i n_i^2 = 4 rho n_z^2"
+    )
     out["compact_extra_dimension_scalar_reduced"]["null_violation"] = (
         "none in four dimensions: eq. 52 gives every non-compact diagonal entry equal to the time entry, so "
         "rho_4 + p_4 = 0 along every four-dimensional null vector"
     )
     out["massless_limit_relative_gaps_at_mL_5e-2_5e-3"] = {str(d): [sig(g, 3) for g in v] for d, v in gaps.items()}
     out["unruh_horizon_flux_s_wave"]["hole_mass_kg_at_femtometer"] = sig(r_h * C**2 / (2.0 * G), 3)
+    out["unruh_horizon_flux_s_wave"]["observable"] = (
+        "magnitude of the future-horizon Killing-energy flux per area, read in density units against |rho_need|; "
+        "a flux, not the density a static observer measures"
+    )
     out["throat_own_vacuum_s_wave"]["density_over_need_times_r0_sq_over_lP_sq"] = sig(1.0 / (12.0 * math.pi), 6)
+    # Eq. 8 at f(0) = 1, r''(0) = 0 keeps -4 (f''/f)^2 r^4 + K^-2 r^2 = 0, so r0 = sqrt(1440 pi) l_P/f''(0) and the
+    # redshift curvature length sqrt(f/f'') equals (1440 pi)^(-1/4) sqrt(l_P r0) on that slice.
+    hps_root = math.sqrt(1440.0 * math.pi)
+    require(abs(hps_root - HPS_THROAT_PLANCK) < 0.5, f"HPS root {hps_root}")
     out["hochberg_popov_sushkov"] = {
-        "throat_planck_lengths": HPS_THROAT_PLANCK,
-        "sqrt_lP_r0_in_planck_lengths": sig(math.sqrt(HPS_THROAT_PLANCK), 4),
+        "local_quartic_root_planck": sig(hps_root, 4),
+        "redshift_curvature_length_planck": 1.0,
+        "curvature_length_over_sqrt_lP_r0": sig(hps_root**-0.5, 4),
+        "integrated_solution_throat_planck": HPS_INTEGRATED_THROAT_PLANCK,
     }
-    out["superradiant_band"] = "0 < omega < m Omega; co-rotating energy change dE (1 - m Omega/omega); no length scale"
+    out["superradiant_band"] = (
+        "0 < omega < m Omega; the dissipative body's co-rotating energy change dE' = dE (1 - m Omega/omega) is "
+        "positive by the second law, so its inertial energy change dE is negative; no length scale"
+    )
     return out
 
 
@@ -244,7 +280,8 @@ def dark_fluid() -> dict[str, Any]:
         "x_ceiling_N_D_1": {k: sig(v, 4) for k, v in x_ceiling.items()},
         "six_flavors_minus_free_ceiling": sig(at_dec[6] - ceilings["both_free"], 2),
         "hubble_at_z_star_per_s": sig(hubble, 3),
-        "alpha_D_fluid_threshold_order": sig(alpha_min, 2),
+        "alpha_D_rate_equals_hubble_at_z_star": sig(alpha_min, 2),
+        "alpha_D_fluid_threshold_eq_2_5": BMT_ALPHA_FLUID,
     }
 
 
@@ -264,7 +301,8 @@ def validate(result: dict[str, Any]) -> None:
     fluid = result["dark_fluid"]
     require(fluid["max_N_D_clear_of_rounding"] == {"fixed_neff": 3, "both_free": 5}, "flavor counts")
     require(fluid["N_D_within_rounding_of_ceiling"] == {"fixed_neff": [], "both_free": [6]}, "edge flavors")
-    require(1e-15 < fluid["alpha_D_fluid_threshold_order"] < 1e-13, "alpha_D threshold")
+    require(1e-15 < fluid["alpha_D_rate_equals_hubble_at_z_star"] < 1e-13, "alpha_D crossing at z*")
+    require(fluid["alpha_D_rate_equals_hubble_at_z_star"] < fluid["alpha_D_fluid_threshold_eq_2_5"], "alpha_D order")
 
 
 def run_self_test() -> None:
@@ -275,10 +313,16 @@ def run_self_test() -> None:
     # Mutant: the Phi = 0 throat (e^(2 phi) = 1) has a vanishing static density, unlike omega = 3.
     phi0 = polyakov(sp.Integer(1), sp.sqrt(3 * (r - 1) / (3 * r + 1)), r)
     require(phi0["density"] == 0, "Phi = 0 density")
-    # Mutant: a wrong massless limit (zeta(D) in place of zeta(D + 1)) is caught by the gap check.
-    with mpmath.workdps(20):
-        wrong = mpmath.zeta(3) / mpmath.zeta(4)
-    require(abs(float(wrong) - 1.0) > 1e-2, "zeta mutant")
+    # Mutant: a wrong massless limit (zeta(D) in place of zeta(D + 1)) fails the gap check.
+    for d in (3, 4):
+        bad = [_massless_limit_gap(d, ml, zeta_arg=d) for ml in (5e-2, 5e-3)]
+        require(not _limit_holds(*bad), f"zeta mutant at D = {d}: {bad}")
+    # Mutant: a flipped T_uv keeps the density formula but fails the trace anomaly on the throat.
+    e2 = (3 * r / (3 * r + 1)) ** 2
+    good = polyakov(e2, sp.sqrt(3 * (r - 1) / (3 * r + 1)), r)
+    flipped = dict(good, T_uv=-good["T_uv"])
+    require(_tensor_checks(good, e2) == (True, True), "throat tensor checks")
+    require(not all(_tensor_checks(flipped, e2)), "flipped T_uv passes")
     result = build_result()
     validate(result)
 

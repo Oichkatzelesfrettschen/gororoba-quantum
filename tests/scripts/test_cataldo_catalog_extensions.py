@@ -29,6 +29,24 @@ def test_compact_density_approaches_its_massless_limit_as_mass_squared() -> None
         raise AssertionError(f"gaps {g1}, {g2}")
 
 
+def test_zeta_mutant_fails_the_massless_limit() -> None:
+    # zeta(D) in place of zeta(D + 1) leaves an order-one gap at every mass.
+    for d in (3, 4):
+        bad = [cce._massless_limit_gap(d, ml, zeta_arg=d) for ml in (5e-2, 5e-3)]
+        if cce._limit_holds(*bad):
+            raise AssertionError(f"zeta mutant at D = {d}: {bad}")
+
+
+def test_trace_anomaly_guards_the_sign_of_t_uv() -> None:
+    r = sp.symbols("r", positive=True)
+    e2 = (3 * r / (3 * r + 1)) ** 2
+    good = cce.polyakov(e2, sp.sqrt(3 * (r - 1) / (3 * r + 1)), r)
+    if cce._tensor_checks(good, e2) != (True, True):
+        raise AssertionError("throat density or trace")
+    if any(cce._tensor_checks(dict(good, T_uv=-good["T_uv"]), e2)):
+        raise AssertionError("a flipped T_uv passes a tensor check")
+
+
 def test_fluid_counts_and_edge() -> None:
     fluid = cce.dark_fluid()
     if fluid["max_N_D_clear_of_rounding"] != {"fixed_neff": 3, "both_free": 5}:

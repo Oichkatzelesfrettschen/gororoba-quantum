@@ -577,38 +577,43 @@ each number is predicted in addendum 3, 4 or 5 of the
 - **One identity behind both scales** [I]. A quantum negative density has the form -K hbar c/L^4 for some length L of
   the state, and equating it with c^4/(24 pi G r0^2) gives L = (24 pi K)^(1/4) sqrt(l_P r0). A femtometer throat asks
   for structure at about 1e-25 m, ten orders of magnitude below the throat itself; the thin negative-energy band of
-  Ford and Roman (section "The amplitude ratio as a count") is the same identity. Every static row below obeys it, so
-  a row can differ only in K and in the meaning of L; the factor (24 pi K)^(1/4) runs from 0.32 to 1.70 across them
-  (record section `scale_rows`).
-- **Fermion boundary states** [P][I]. A massless Dirac field between bag plates has energy per area
+  Ford and Roman (section "The amplitude ratio as a count") is the same identity. Every row below obeys it, so a row
+  can differ only in K and in the meaning of L; the factor (24 pi K)^(1/4) runs from 1.16 to 1.70 across the static
+  rows (record section `scale_rows`) [E], and the horizon row, a flux read in density units, sits at 0.32.
+- **Fermion boundary states** [P][E]. A massless Dirac field between bag plates has energy per area
   -7 pi^2 hbar c/(2880 a^3) (Johnson's result, quoted as eq. 38 of arXiv:hep-th/0206114), a mean density 7/4 of the
   electromagnetic plates'; the matching spacing is 1.1597 sqrt(l_P r0), 1.47e-25 m at a femtometer. The negative energy
   belongs to the confined vacuum, in which electron and positron modes enter alike.
-- **Compact dimensions** [I]. The massless limit of eq. 52 of arXiv:1107.2557 (the Minkowski term with a compact length
+- **Compact dimensions** [P][E][I]. The massless limit of eq. 52 of arXiv:1107.2557 (the Minkowski term with a compact length
   L, f_nu = K_nu(x)/x^nu of eq. 15) gives, for an ordinary direction made periodic, rho = -pi^2 hbar c/(90 L^4) per
-  untwisted scalar with mixed stress rho diag(1, 1, 1, -3): the null condition fails only along the periodic direction,
-  and the matching length is 1.6957 sqrt(l_P r0). For a compact extra dimension the same expression at D = 4,
+  untwisted scalar with mixed stress rho diag(1, 1, 1, -3): the null condition fails along every null direction with a
+  periodic component (rho + sum p_i n_i^2 = 4 rho n_z^2), and the matching length is 1.6957 sqrt(l_P r0). For a compact extra dimension the same expression at D = 4,
   integrated over the circle, gives rho_4 = -3 zeta(5) hbar c/(4 pi^2 L^4) per scalar, and eq. 52 makes every
   non-compact diagonal entry equal to the time entry, so rho_4 + p_4 = 0 along every four-dimensional null vector: a
   negative vacuum energy that opens no throat at any L. The record checks the massless limit against the massive sum
   (relative gap 9.5e-6 at m L = 5e-3, falling as (m L)^2).
-- **Horizons** [I]. The Polyakov stress tensor of a two-dimensional conformal field, checked on Schwarzschild (the
+- **Horizons** [E][I]. The Polyakov stress tensor of a two-dimensional conformal field, checked on Schwarzschild (the
   static T_uu at the horizon is -kappa^2/(48 pi), and the Unruh constant gives a flux kappa^2/(48 pi) at infinity),
   puts a Killing-energy flux -kappa^2/(48 pi) through the future horizon in the Unruh state. Spread over the horizon as
-  an s-wave estimate it reads -hbar c/(768 pi^2 r_h^4), which meets the throat's need only at r_h = 0.3158 sqrt(l_P r0):
-  4.0e-26 m, a 27 kg black hole, for a femtometer throat. The flux belongs to the horizon state, and the hole's mass
-  pays for it.
+  an s-wave estimate it reads -hbar c/(768 pi^2 r_h^4) in density units, whose magnitude equals the throat's need at
+  r_h = 0.3158 sqrt(l_P r0): 4.0e-26 m, a 27 kg black hole, for a femtometer throat. The comparison sets a flux
+  magnitude beside a density; it gives neither the density a static observer measures nor the radial null stress the
+  throat needs. The flux belongs to the horizon state, and the hole's mass pays for it.
 - **Rotating bodies** [P]. A body rotating at Omega amplifies waves with 0 < omega < m Omega (Zel'dovich's condition as
-  given by Brito, Cardoso and Pani, arXiv:1501.06570, eq. 1.1); in the co-rotating frame the energy change
-  dE (1 - m Omega/omega) has the sign opposite to dE (their eq. 3.47), so the absorbed wave carries negative energy in
-  that frame and the rotation pays. The entry has no length scale; it is the rotating analog of the helium entry.
-- **The throat's own vacuum** [I]. The static vacuum of a two-dimensional conformal field on the (t, r) part of the
+  given by Brito, Cardoso and Pani, arXiv:1501.06570, eq. 1.1); for a body with internal dissipation the second
+  law makes its co-rotating energy change dE' = dE (1 - m Omega/omega) positive (their eqs. 3.47 to 3.49), so in the
+  band its inertial energy falls: the absorbed wave carries negative energy in the inertial frame, and the rotation
+  pays. The entry has no length scale; it is the rotating analog of the helium entry.
+- **The throat's own vacuum** [E][I]. The static vacuum of a two-dimensional conformal field on the (t, r) part of the
   omega = 3 metric has density +hbar c/(72 pi r0^2) at the throat, turns negative beyond r = 1.279 r0 and falls as
   -hbar c r0/(18 pi r^3); its s-wave reading is +hbar c/(288 pi^2 r0^4) at the throat, the case L = r0 of the identity,
-  l_P^2/(12 pi r0^2) of the need (6.9e-42 at a femtometer). A metric whose only length is r0 therefore cannot hold
-  itself open with its own vacuum unless r0 approaches l_P. Hochberg, Popov and Sushkov find self-consistent throats
-  near 67 l_P at xi = 1/6 when the redshift function curves on the Planck scale (f(0) = f''(0) = 1 in Planck units,
-  arXiv:gr-qc/9701064), which the identity reads as a second length near sqrt(l_P r0), about 8 l_P there.
+  l_P^2/(12 pi r0^2) of the need (6.9e-42 at a femtometer). The estimate is positive at the throat, the
+  wrong sign, and falls as (l_P/r0)^2; a two-dimensional conformal model bounds neither the sign nor the coefficient
+  of the four-dimensional minimally coupled vacuum, so the ratio is a model comparison. Hochberg, Popov and Sushkov
+  find 67 l_P as a root of their local throat condition (eq. 8 of arXiv:gr-qc/9701064 at f(0) = f''(0) = 1 in Planck
+  units, r''(0) = 0, xi = 1/6), where the redshift curvature length sqrt(f/f'') is l_P itself; their integrated
+  solution has r0 near 0.02 l_P. On that local slice eq. 8 gives sqrt(f/f'') = (1440 pi)^(-1/4) sqrt(l_P r0)
+  = 0.122 sqrt(l_P r0), the identity's form with a curvature length of the redshift in place of a vacuum length.
 - **Moving boundaries** [P]. The dynamical Casimir effect, observed in a superconducting circuit whose electrical
   length is modulated near 11 GHz, turns vacuum fluctuations into photon pairs with two-mode squeezing (Wilson et al.,
   arXiv:1105.4714, abstract): its output is a two-mode squeezed state, powered by the modulation, and the measurement
@@ -660,8 +665,11 @@ Gap ledger, one disposition per item:
   45 digits), expands the closed-form Born term of the x^-4 tail at small rho, matches the overlap and returns
   d = 50/9 - (8/3) gamma - (16/3) ln 2 and the linear coefficient e = 8/3 exactly. Independently, R at s = 1e-35 in
   120-digit arithmetic lies 2.67e-35 above the closed form, the size of e s, and an integer-relation search (PSLQ, 30
-  digits) on (R, 1, gamma, ln 2, pi, ln 3, zeta(3)) returns 9 R = 50 - 24 gamma - 48 ln 2, while R + 1e-20 returns no
-  relation. The matching is formal: a bound on its remainder is the open step, and the
+  digits, coefficients up to 1e4) on (R, 1, gamma, ln 2, pi, ln 3, zeta(3)) returns 9 R = 50 - 24 gamma - 48 ln 2,
+  while R + 1e-20, formed at 60 digits, returns no relation. One order further, second differences of R at s = 1e-10
+  to 1e-22 give the s^2 ln^2(1/s) coefficient 3.5555555557, 1.5e-10 from 32/9, the value both reviewers derive by
+  hand; 32/9 = (8/3)^2/2, as the exponentiated leading logarithm exp((8/3) s^2 ln(1/s)) would give [I], a
+  hypothesis whose next test is the s^4 ln^3(1/s) coefficient 256/81. The matching is formal: a bound on its remainder is the open step, and the
   [record README](../../evidence/cataldo-throat-hypotheses/README.md) scopes it for a proof in gororoba-math.
 - **A cosmological bound on the dark sector: resolved as a temperature bound** [P][E]. For Delta N_eff > 0 Planck
   gives the one-tailed 95 percent limit Delta N_eff < 0.30 (arXiv:1807.06209, Sec. 7.5.2); the two-sided interval
@@ -677,8 +685,10 @@ Gap ledger, one disposition per item:
   arXiv:2003.08387, eqs. 2.7 and 4.1, Planck TT,TE,EE + BAO), the same sector counts N_fld = (8/7 + 2 N_D) x^4, and the
   fixed-N_eff limit N_d (T_d/T_gamma)^4 <= 0.087 gives N_fld <= 0.383: three flavors fit (0.335; four give 0.428). With
   N_eff free as well (0.14, N_fld <= 0.616) five fit and six sit inside the rounding of the printed limit. The count
-  therefore lies between two (free streaming) and three (a fluid beside standard neutrinos); the sector is a fluid at
-  recombination once its coupling exceeds about 2e-14 [I], and MMP fix no thermal history.
+  therefore lies between two (free streaming) and three (a fluid beside standard neutrinos); Blinov and Marques-Tavares read
+  the sector as a fluid once alpha_d >~ 1e-12 (eq. 2.5, equilibrium before the photon temperature reaches a keV); the
+  rate crossing at recombination, near 2e-14 [E], is a weaker necessary condition, so the count of three holds for a
+  coupling above 1e-12, and MMP fix no thermal history.
 - **The ordinary-magnetic-field variant: boundary**. MMP leave the configuration with d below the electron Compton
   length uncomputed ("It would be interesting to find this configuration in detail", p. 26), and it requires r_e well
   below the electroweak length (p. 26), so a femtometer throat lies outside it by construction. In the rotating
