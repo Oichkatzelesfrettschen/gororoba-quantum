@@ -20,7 +20,7 @@ set -eu
 # CDPATH, would make the script read a tree other than ROOT.
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR CDPATH
 
-limit=${AGENTS_CHAIN_LIMIT:-32768}
+limit=${AGENTS_CHAIN_LIMIT-32768}
 # use_git: 1 lists tracked guides through git in a checkout; 0 lists every
 # AGENTS.md through find.
 use_git=1
@@ -30,14 +30,15 @@ usage() {
 	exit 2
 }
 
-# list_guides ROOT: the AGENTS.md paths under ROOT, relative to it, one per
-# line; git can also list files under a directory named AGENTS.md, which
-# check_root drops by basename.
+# list_guides MODE ROOT: the AGENTS.md paths under ROOT, relative to it, one
+# per line. Mode git lists tracked paths, and its literal pathspec AGENTS.md
+# also lists the files of a root directory of that name; mode find lists
+# every file or link named AGENTS.md.
 list_guides() {
-	if [ "$use_git" -eq 1 ] && git -C "$1" rev-parse --git-dir >/dev/null 2>&1; then
-		git -C "$1" -c core.quotePath=false ls-files -- 'AGENTS.md' '*/AGENTS.md'
+	if [ "$1" = git ]; then
+		git -C "$2" -c core.quotePath=false ls-files -- 'AGENTS.md' '*/AGENTS.md'
 	else
-		(cd -- "$1" && find . -name AGENTS.md \( -type f -o -type l \))
+		(cd -- "$2" && find . -name AGENTS.md \( -type f -o -type l \))
 	fi
 }
 
@@ -64,11 +65,19 @@ chain_bytes() {
 check_root() {
 	failed=0
 	count=0
-	guides=$(list_guides "$1") || return 2
+	if [ "$use_git" -eq 1 ] && git -C "$1" rev-parse --git-dir >/dev/null 2>&1; then
+		lister='git'
+	elif [ -e "$1/.git" ]; then
+		echo "agents-chain-size: $1/.git exists and git cannot read it" >&2
+		return 2
+	else
+		lister='find'
+	fi
+	guides=$(list_guides "$lister" "$1") || return 2
 	while IFS= read -r guide; do
 		case $guide in
 		'') continue ;;
-		\"*)
+		\"*AGENTS.md\")
 			echo "agents-chain-size: FAIL git quotes the path $guide; rename it"
 			failed=1
 			continue
@@ -77,7 +86,16 @@ check_root() {
 		guide=${guide#./}
 		case $guide in
 		AGENTS.md | */AGENTS.md) ;;
-		*) continue ;;
+		*)
+			# Under find every record ends in AGENTS.md, so another record is
+			# a path that a newline split; under git it is a file of a root
+			# directory named AGENTS.md.
+			if [ "$lister" = find ]; then
+				echo "agents-chain-size: FAIL a path under $1 holds a newline; rename it"
+				failed=1
+			fi
+			continue
+			;;
 		esac
 		count=$((count + 1))
 		if [ ! -f "$1/$guide" ]; then
@@ -154,7 +172,7 @@ self_test() {
 	fill "$tmp/absent/sub/AGENTS.md" 100
 	for fixture in tracked absent; do
 		git -C "$tmp/$fixture" init -q
-		git -C "$tmp/$fixture" add -A
+		git -C "$tmp/$fixture" add -f -A
 	done
 	rm -- "$tmp/tracked/AGENTS.md/readme.txt" "$tmp/absent/sub/AGENTS.md"
 	use_git=1
@@ -176,6 +194,7 @@ case $# in
 	;;
 2)
 	[ "$1" = -- ] || usage
+	[ -n "$2" ] || usage
 	root=$2
 	;;
 *) usage ;;
@@ -188,8 +207,8 @@ if [ "$mode" = self-test ]; then
 fi
 
 case $limit in
-'' | *[!0-9]*)
-	echo "agents-chain-size: AGENTS_CHAIN_LIMIT must be a decimal byte count" >&2
+'' | *[!0-9]* | ??????????*)
+	echo "agents-chain-size: AGENTS_CHAIN_LIMIT must be a decimal byte count of at most nine digits" >&2
 	exit 2
 	;;
 esac
@@ -200,6 +219,11 @@ if [ -z "$root" ]; then
 		exit 2
 	fi
 fi
+# A relative ROOT of "-" would make cd return to OLDPWD.
+case $root in
+/*) ;;
+*) root=./$root ;;
+esac
 rc=0
 check_root "$root" || rc=$?
 exit "$rc"
