@@ -1844,6 +1844,13 @@
    "index": 26
   },
   {
+   "path": "scripts/cd_alternativity_moment_max.py",
+   "name": "SEED",
+   "value": 5887,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
+   "index": 27
+  },
+  {
    "path": "scripts/cd_astro_nulling.py",
    "name": "Random",
    "value": 55329,

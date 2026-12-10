@@ -5902,6 +5902,67 @@
       "superseded_by": null
     },
     {
+      "id": "cd-alternativity-moment-max",
+      "statement": "For R(a) = tr M_a^2 / |a|^4 with M_a = L_a^T L_a and L_a left multiplication in the Cayley-Dickson algebra of dimension d under cd_core.cd_sign: L-BFGS from seed 5887 ends every one of 594, 2114 and 704 starts (Gaussian, perturbed equal-weight sign vectors, perturbed two-blades, all 930 two-blades at d = 32) at d = 16, 32 and 64 at 24, 88 and 344, the value of a top-dimensional zero divisor (BCDI Theorem 8.2), within 3e-13 and with the zero-divisor spectrum within 2e-14; at each best point the analytic tangent Hessian has 11 zero eigenvalues and the others in [-64, -32], [-320, -128] and [-1344, -512]. Integer evaluation gives R = 88 exactly at 168 sign vectors on four basis units at d = 32, whose 42 supports are the Theorem 8.2 lifts of the 42 sedenion assessor pairs, and gives each rounded best point R at most the bound. At d = 4 and 8, R = d at every start.",
+      "domain": "algebra",
+      "evidence_class": "numerical or stochastic simulation",
+      "status": "established",
+      "boundary": "The search values, spectra and Hessian eigenvalues are floats from a local search at the stated starts, one producer; they support, and cannot prove, the hypothesis that top-dimensional zero divisors maximize R above d = 16; the proved upper bound is the separate claim cd-alternativity-spectral-bound. The integer witnesses and certificates are exact. The predictions were committed before the first run, with an erratum to one zero multiplicity before any result was read; the first record (commit 5de090424) under-ran the predicted two-blade starts and failed replay on a second platform, and the present record follows the predictions, with perturbed sign-vector starts noted in PREDICTIONS.md. Gate core-cd-alternativity-max recomputes the whole record from the seed.",
+      "evidence": [
+        {
+          "path": "docs/evidence/cd-alternativity-moment-max/record.json",
+          "sha256": "5f533999740af5d4adf1b70f674820580f815a1298708b2e3ea903b9706a1d30"
+        }
+      ],
+      "documents": [
+        "docs/evidence/cd-alternativity-moment-max/README.md",
+        "docs/evidence/cd-alternativity-moment-max/PREDICTIONS.md"
+      ],
+      "gates": {
+        "core-cd-alternativity-max": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "cd_core.cd_sign doubling convention (a, b)(c, d) = (ac - conj(d) b, da + b conj(c))",
+        "BCDI Propositions 3.13, 3.17, 3.20, Corollary 4.8 and Theorem 8.2 as stated in docs/notes/0905.2987.md"
+      ],
+      "depends_on": [
+        "cd-left-gram-free-limit",
+        "singular-sector-split"
+      ],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "cd-alternativity-spectral-bound"
+      ]
+    },
+    {
+      "id": "cd-alternativity-spectral-bound",
+      "statement": "For unit a in the Cayley-Dickson algebra of dimension d = 2^n >= 8, R(a) = tr M_a^2 <= d^2/8 - d + 8 with M_a = L_a^T L_a: 8, 24, 104 and 456 at d = 8, 16, 32 and 64. The bound is the maximum of the sum of squares over spectra that contain 1 (BCDI Proposition 3.13), sum to d (3.17), come in blocks of four equal values (3.20) and lie in [0, d/8] (Corollary 4.8), attained at the vertex with one block at d/8 and one at d/8 - 1. It is sharp at d = 8 and 16, where top-dimensional zero divisors reach it, and exceeds the zero-divisor value 88 at d = 32.",
+      "domain": "algebra",
+      "evidence_class": "mathematical claim",
+      "status": "established",
+      "proof_origin": "repository-written",
+      "evidence": [],
+      "acquisitions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "gates": {},
+      "boundary": "A convexity argument over spectra that meet four BCDI results (arXiv 0905.2987) as summarized in docs/notes/0905.2987.md; it uses no other property of M_a, so it is not sharp for d >= 32. Five reviewers checked the vertex step by hand; no machine-checked proof exists.",
+      "documents": [
+        "docs/evidence/cd-alternativity-moment-max/README.md",
+        "docs/notes/0905.2987.md"
+      ],
+      "assumptions": [
+        "BCDI Propositions 3.13, 3.17, 3.20 and Corollary 4.8 as stated in docs/notes/0905.2987.md",
+        "n >= 3"
+      ],
+      "related_claims": [
+        "cd-alternativity-moment-max"
+      ]
+    },
+    {
       "id": "singular-sector-split",
       "statement": "(L_i L_j)^2 splits every two-term element into dark, bright and anticommuting sectors with L_a^T L_a eigenvalues in {0, 2, 4} in every dimension; a doubling recursion proves the anticommuting-pair count and the largest two-term nullity D/2 - 4.",
       "domain": "algebra",
