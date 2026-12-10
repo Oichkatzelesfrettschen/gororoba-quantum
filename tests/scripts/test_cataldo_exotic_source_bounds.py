@@ -26,15 +26,21 @@ def test_throat_density_is_the_closed_form() -> None:
 
 
 def test_species_count_scales_as_area_over_omega() -> None:
-    # N = 90 r0^2/(omega pi^3 l_P^2): quadrupling r0 multiplies N by 16, and omega = 1 holds three times omega = 3.
+    # N = 90 r0^2/(omega pi^3 l_P^2): quadrupling r0 multiplies N by 16, omega = 1 holds three times omega = 3, and
+    # the femtometer count matches the retained record (3.70384e39), which pins the prefactor the ratios cancel.
     base = ceb.lambda_count(1.0e-15)
+    if abs(base / 3.70384e39 - 1.0) > 1e-5:
+        raise AssertionError(f"femtometer species count {base}")
     if abs(ceb.lambda_count(4.0e-15) / base - 16.0) > 1e-9 or abs(ceb.lambda_count(1.0e-15, 1.0) / base - 3.0) > 1e-12:
         raise AssertionError("species count scaling")
 
 
 def test_helium_tension_is_far_inside_the_null_energy_condition() -> None:
     # Both isotopes sustain tension (p < 0), yet |p| stays below 1e-12 of the rest energy, so neither violates the NEC.
-    for name, row in ceb.helium()["isotopes"].items():
+    isotopes = ceb.helium()["isotopes"]
+    if set(isotopes) != {"helium_3", "helium_4"}:
+        raise AssertionError(f"isotopes {sorted(isotopes)}")
+    for name, row in isotopes.items():
         ratio = row["pressure_over_rest_energy"]
         if not -1e-12 < ratio < 0.0:
             raise AssertionError(f"{name}: pressure over rest energy {ratio}")
