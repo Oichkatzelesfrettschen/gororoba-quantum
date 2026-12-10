@@ -176,12 +176,12 @@ hundred evaluations; the runs, the controls and the probes below used about 4000
   I1, V_K (a quadrature estimate of the sup-kernel integral, which stands in for sup abs(h)) and the reference abs(h')
   are estimates that use no such condition. At 12 nodes the reference abs(h') over I1 is at most 0.9991 at all 40 case
   points. At 6 nodes it exceeds 1 at four case points, all at Im s = 1e-4 and rho_out = 1996 (1.0268 for C = 16/5 and
-  3277023/1000000, 1.0288 for C = 8, 1.0316 for C = 10). The reference abs(h') is the same number in the two records, so
-  the whole move of the ratio at C = 10 from 1.0316 to 0.9991 or below is the 3.3 percent rise of I1 between 6 and 12
-  nodes. The factor 1 + sup abs(h) is at most 1.00083, taking the point estimate abs(h(rho_out)) = 8.2e-4 or V_K
-  (8.27e-4 at 6 nodes); the derivative bound carries the supremum over the tail, which a point estimate does not
-  bound, so the 3.16 percent stays unapportioned between the quadrature of I1 and the error of the reference. I1
-  stays below M / (2 rho_out^2) (at most 0.77 of it).
+  3277023/1000000, 1.0288 for C = 8, 1.0316 for C = 10). The reference abs(h') is the same number in the two records, so the whole move of the ratio at C = 10 from 1.0316 to
+  0.9991 or below is the 3.3 percent rise of I1 between 6 and 12 nodes. The derivative bound carries the supremum of
+  abs(h) over the tail, which the point estimate abs(h(rho_out)) = 8.2e-4 does not bound; the factor 1 + sup abs(h) is
+  estimated at 1.00083 with that point estimate or with V_K (8.27e-4 at 6 nodes) and is at most 1.0036034 under the
+  monotone-modulus condition. Both lie below the 3.16 percent, which stays unapportioned between the quadrature of I1 and
+  the error of the reference. I1 stays below M / (2 rho_out^2) (at most 0.77 of it).
 - **Quadrature.** V_K at 6 against 12 nodes differs by 0 to 1.5 percent at rho_out = 396 (5 percent at Im s = 3e-2) and
   by 1 to 17 percent at 1996 (54 percent at Im s = 3e-2, where the value is 4.5e-5 to 7.0e-5). The signed first-order h
   oscillates with period pi / Im kappa and is unresolved at 12 nodes for Im s >= 1e-2 at rho_out = 1996 (ratio to the
@@ -206,7 +206,7 @@ hundred evaluations; the runs, the controls and the probes below used about 4000
 | E7 | max |W(later)| / |W(earlier)| over node pairs 0.987 (6 nodes) and 0.9965 (12); max Re(W' / W) = -4.04e-4 | pass in all 20 rows (the 15 predicted and the C = 8 rows) |
 | E8 | trivial-kernel quadrature over M / (2 rho_out) in [0.891, 0.994] | pass |
 | E9 | reference abs(h) below V_K: yes except Im s = 3e-2 at 1996 with 6 nodes (quadrature; passes at 12); within 25 percent of the first-order sum: yes at 396 (5 percent at most) and at 1996 for Im s <= 5e-3 (9 percent); no at 1996 for Im s >= 1e-2 | mixed |
-| E10 | reference abs(h') below the first-order integral I1 | miss at 6 nodes, the predicted configuration: the ratio exceeds 1 at 3 of the 30 predicted case points (1.0268, 1.0268 and 1.0316 at Im s = 1e-4, rho_out = 1996, C = 16/5, 3277023/1000000 and 10) and at 1 of the 10 C = 8 points (1.0288); pass at 12 nodes (ratio at most 0.9991 at all 40 case points); the reference abs(h') is the same in both records, so the move from 1.0316 to below 1 is the 3.3 percent rise of I1 between node counts, and the factor 1 + sup abs(h) that I1 omits is at most 1.00083 there (Results, "Log derivative") |
+| E10 | reference abs(h') below the first-order integral I1 | miss at 6 nodes, the predicted configuration: the ratio exceeds 1 at 3 of the 30 predicted case points (1.0268, 1.0268 and 1.0316 at Im s = 1e-4, rho_out = 1996, C = 16/5, 3277023/1000000 and 10) and at 1 of the 10 C = 8 points (1.0288); pass at 12 nodes (ratio at most 0.9991 at all 40 case points); the reference abs(h') is the same in both records, so the move from 1.0316 to below 1 is the 3.3 percent rise of I1 between node counts, and the factor 1 + sup abs(h) that I1 omits is estimated at 1.00083 there and is at most 1.0036034 under the monotone-modulus condition (Results, "Log derivative") |
 
 - **E3 and E1 misses.** They overestimate V_K by 20 to 40 percent. The estimate D / (2 m rho_out) assumes K = tau / (2 m);
   the sup-kernel is abs(K(rho_out, tau)) = (tau / (2 m)) (1 - (rho_out / tau)^(2 m)) in the power-law range, where K is
