@@ -78,12 +78,3 @@ citations opened on the page before they stand: the Hochberg-Popov-Sushkov plott
 with a redshift that approaches no constant (preprint pp. 7-8), MMP Eqs. 5.20 and 7.58, and Hasenbusch Eqs. 3 and
 13. All three read as cited. It had the reviewer attributions removed from the note, the bag constants labeled as
 reference values, and the four hypotheses carried into the plan record as an open step.
-
-## Pytest contracts (pull request 1212)
-
-`tests/scripts/test_cataldo_exotic_source_bounds.py` adds six fast contracts for the script, which had only its
-self-test and replay gates. Tier T1: `agy` on `gemini-4-neon-low` read the test against five claims with falsifiers
-and confirmed the tolerances by hand (scalar 7.0e-5 and Maxwell 3.1e-5 from their matched laws at k r0 = 2e-3). Its
-two findings are fixed: the species test now pins the femtometer count to the record (3.70384e39), since the
-prefactor cancels from the ratios it checked, and the helium test requires both isotopes. Planted mutants (a doubled
-scalar curvature term, a strict inequality in the null-energy check, a prefactor of 9 for 90) each fail a test.
