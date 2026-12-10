@@ -125,6 +125,7 @@ def potential() -> tuple[list[tuple[flint.fmpq, flint.fmpq, flint.fmpq]], list[f
     nterms = []
     for i in range(pn.degree() + 1):
         cc = sp.Poly(pn.coeff_monomial(rho**i), c)
+        require(cc.degree() <= 2, "N is not quadratic in C")
         nterms.append((q(cc.coeff_monomial(c**2)), q(cc.coeff_monomial(c)), q(cc.coeff_monomial(1))))
     dterms = [q(pd.coeff_monomial(rho**i)) for i in range(pd.degree() + 1)]
     expected = sp.Poly(sp.expand(576 * rho**2 * (rho + 1) ** 2 * (3 * rho + 4) ** 2), rho)
@@ -344,11 +345,10 @@ def taylor_basis(eq: Equation, c: flint.fmpq, x: flint.fmpq) -> tuple[list[list[
     """Basis matrix [[phi1, phi2], [phi1', phi2']] at c + x for the Taylor basis at c (phi1 = 1, phi2' = 1 there)."""
     cc = flint.acb(c)
     m = circle_max(eq.q_rat, cc, R_CENTER)
-    rr = float(R_CENTER)
     ax = x if x >= 0 else -x
     qx = ax / R_CENTER
     q = float(qx)
-    n = terms_needed(q, rr * rr * m * (1 + 1e-12))
+    n = terms_needed(q, up(flint.arb(R_CENTER) ** 2 * flint.arb(m)))
     qs = eq.series(eq.q_rat, c, n + 1)
     cols = []
     info = {"terms": n, "M": m, "q": q}
@@ -374,7 +374,7 @@ def infinity_series(eq: Equation, rho: flint.fmpq, bad: bool = False) -> tuple[f
     q = float(qx)
     v_inf = eq.value(eq.pinf_rat, flint.acb(0))
     mu = (v_inf + flint.acb(flint.fmpq(1, 4))).sqrt()
-    mu_lo = float(mu.real.lower())
+    mu_lo = down(mu.real)
     require(mu_lo > 0, "mu is not positive")
     n = terms_needed(q, m - 2 * mu_lo)
     pi = eq.series(eq.pinf_rat, flint.fmpq(0), n + 1)
@@ -451,7 +451,7 @@ def rad(w: flint.acb) -> float:
 
 def sign_of(c: flint.fmpq) -> int:
     w, _ = junctions(flint.acb(c))
-    require(abs(w.imag.mid()) <= float(w.imag.rad()) + 1e-300, "W at real C has a nonzero imaginary part")
+    require(w.imag.contains(0), "W at real C has a nonzero imaginary part")
     if w.real > 0:
         return 1
     if w.real < 0:
@@ -475,8 +475,8 @@ def bracket() -> dict[str, Any]:
     return {
         "lo": str(lo),
         "hi": str(hi),
-        "lo_float": float(lo),
-        "hi_float": float(hi),
+        "lo_float": down(flint.arb(lo)),
+        "hi_float": up(flint.arb(hi)),
         "sign_lo": s_lo,
         "rounds": rounds,
     }
@@ -619,7 +619,8 @@ def build() -> dict[str, Any]:
     flint.ctx.prec = PREC
     br = bracket()
     controls = ordered_map(control_item, [str(c) for c in (flint.fmpq(16, 5), C_SOLVER, flint.fmpq(10))], min_items=1)
-    center = flint.fmpq(round(br["lo_float"] * 10**8), 10**8)
+    lo_exact = flint.fmpq(br["lo"])
+    center = flint.fmpq(int(lo_exact * 10**8 + flint.fmpq(1, 2)), 10**8)
     require(center - DISK_RADIUS <= EXCLUDE[0][1] and EXCLUDE[1][0] <= center + DISK_RADIUS, "the disk misses a gap")
     disk = disk_winding(center, DISK_RADIUS)
     exclusion = real_exclusion()
@@ -641,7 +642,10 @@ def build() -> dict[str, Any]:
         },
         "bracket": br,
         "solver_C_star": str(C_SOLVER),
-        "solver_offset": [float(flint.fmpq(br["lo"]) - C_SOLVER), float(flint.fmpq(br["hi"]) - C_SOLVER)],
+        "solver_offset": [
+            down(flint.arb(flint.fmpq(br["lo"]) - C_SOLVER)),
+            up(flint.arb(flint.fmpq(br["hi"]) - C_SOLVER)),
+        ],
         "controls": controls,
         "disk": disk,
         "real_exclusion": exclusion,
