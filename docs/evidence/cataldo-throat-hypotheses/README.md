@@ -24,8 +24,8 @@ The note's section "Throat hypotheses, a dark-sector MMP wormhole and antimatter
 | (e) slope at s = 1e-6, omega = 5 (addendum) | 8 pi/5 = 5.02655 +- 1e-3 | 5.02662 | held |
 | (e) J(omega) closed form against quadrature, omega = 1 to 5 (addendum) | within 1e-9 | within 2.2e-16 | held |
 | (f) free fit, c (addendum) | 8/3 +- 2e-3 | 2.666971 | held |
-| (f) free fit, d (addendum) | 0.319529 +- 2e-3 | 0.3167856 | outside: c traded against d (addendum 2) |
-| (f) fixed c, fresh grid, d (addendum 2) | 0.319529 +- 5e-4 | 0.3196788 | held |
+| (f) free fit, d (addendum) | 0.319529 +- 2e-3 | 0.3167856 | missed: the free fit trades c against d |
+| (f) fixed c, interleaved grid, d (addendum 2) | 0.319529 +- 5e-4 | 0.3196788 | agrees on re-analysis; not an independent pre-registered test, since the interleaved points sample the same function and the first-grid value D - (8/3) ln(1/s) = 0.31973 at s = 1e-4 was in view when addendum 2 was written |
 
 ## Replay
 
@@ -34,13 +34,15 @@ The note's section "Throat hypotheses, a dark-sector MMP wormhole and antimatter
 "$PYTHON" -B -W error scripts/cataldo_throat_hypotheses.py --check docs/evidence/cataldo-throat-hypotheses/results.json
 ```
 
-Both run in about 15 s on a laptop-class workstation; the gates `core-cataldo-throat-hypotheses-self-test` and
-`core-cataldo-throat-hypotheses-replay` in `ci/gates.json` run them, and `ci/runner_image_records.json` binds the
-record to the runner image. The self-test checks the closed forms of C_1, C_2 and C_3 in exact fractions, J(1) and J(2), the
-potential against the metric functions of `scripts/cataldo_wormhole_bounds.py` at omega = 2, 3 and 5, a sign-flipped
-plane-wave decomposition that must read no incident wave from a free wave, a redshift-free omega = 3 metric whose J
-must differ, the hypercharge-normalization mutant, and the outcome windows of the general-l law, the logarithmic
-increments and the supernova margin.
+Both run in about 6 s of wall time (42 s of CPU time across a process pool) on a laptop-class workstation; the gates
+`core-cataldo-throat-hypotheses-self-test` and `core-cataldo-throat-hypotheses-replay` in `ci/gates.json` run them,
+and `ci/runner_image_records.json` binds the record to the runner image. The self-test checks the closed forms of C_1,
+C_2 and C_3 in exact fractions, J(1) and J(2), the potential against the metric functions of
+`scripts/cataldo_wormhole_bounds.py` at omega = 2, 3 and 5, a sign-flipped plane-wave decomposition that must read no
+incident wave from a free wave, a redshift-free omega = 3 metric whose J must differ, the outcome windows of the
+general-l law, the logarithmic increments and the supernova margin, and a regression check on the Standard-Model
+window of the production record, which fails with the conventional coupling in place of g'/6 (measured) and passes
+with it.
 
 ## Evidence class
 
@@ -48,7 +50,9 @@ The transmission rows are numerical (DOP853 at rtol 1e-12, matching radius 1e3/(
 or 1e6 r0 for the logarithmic series), each checked against an analytic leading-order law; C_l is a derivation the integrations
 confirm for l = 1, 2, 3. The supernova rows are order-of-magnitude estimates whose verdict holds across a factor 1e14.
 The MMP rows evaluate the paper's equations, several of them parametric (`<<` conditions); the antimatter rows quote
-measurements. Values are rounded to six or seven significant digits.
+measurements. Values are rounded to six or seven significant digits; the fit coefficients e and f and the last digits
+of D sit at the level of the integration noise (fit residuals 2.1e-4 and 3.1e-5), and halving the omega = 3 matching
+radius moves T by at most 9.1e-12.
 
 ## Review
 

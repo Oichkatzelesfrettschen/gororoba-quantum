@@ -450,9 +450,9 @@ checked against analytic leading-order laws.
   V = 6/(r (3 r + 1)^2) (r0 = 1), which the script checks against the metric functions. Then
   J = integral of r0 dr*/r^2 = 2 + 4 pi/(3 sqrt 3) = 4.418399, and T/(k r0)^2 is 0.2057576, 0.2049803, 0.2049030
   and 0.2048953 at k r0 = 1e-3 to 1e-6, converging to 4/J^2 = 0.2048944.
-- **(e) held: the correction is linear in k r0 with slope 2 pi (omega - 1)/omega** [E, numerical]. The first
-  prediction expected a term of order (k r0) ln(1/(k r0)); the relative correction is instead linear, with slope
-  4.2128, 4.1917, 4.1891 and 4.1889 at omega = 3, approaching 4 pi/3. Each end of V has a tail
+- **(e) held: the correction is linear in k r0 with slope 2 pi (omega - 1)/omega** [E, numerical]. The relative
+  correction T/(4 (k r0)^2/J^2) - 1 divided by k r0 is 4.2128, 4.1917, 4.1891 and 4.1889 at omega = 3 and
+  k r0 = 1e-3 to 1e-6, approaching 4 pi/3; halving the matching radius moves T by at most 9.1e-12. Each end of V has a tail
   ((omega - 1)/omega)/|r*|^3 (twice the ADM mass in r0 units), and a first-order treatment of the tails gives a slope
   pi (a_+ + a_-). Tested on fresh geometries, the slope at k r0 = 1e-6 is 3.14164 at omega = 2 (rule: pi) and
   5.02662 at omega = 5 (rule: 8 pi/5 = 5.02655). The general throat integral is
@@ -467,12 +467,13 @@ checked against analytic leading-order laws.
   integrations agree with the law to 1.000009, 1.000004 and 1.000002 at k r0 = 1e-3 (l = 1, 2, 3) and within 6.3e-4
   at 1e-2. At a femtometer throat and 1 MeV (k r0 = 5.07e-3) the l = 2 photon crosses with probability 4.0e-29
   against 3.4e-16 for l = 1, so for comparable incident multipole weights the dipole carries a low-frequency signal.
-- **(c) and (f) held: the omega = 1 scalar law carries (8/3) s^2 ln(1/s)** [E, numerical]. With
+- **(c) held, and (f) held for the slope: the omega = 1 scalar law carries (8/3) s^2 ln(1/s)** [E, numerical]. With
   D = (T/(4 s^2/(4 s^2 + pi^2)) - 1)/s^2 and s = k r0, each halving of s from 6.4e-3 to 1e-4 raises D by 1.8373 to
-  1.8481, and a three-parameter fit on a second grid gives c = 2.666971 against 8/3. A matching of the zero-energy
-  solutions to second order gives D = (8/3) ln(1/s) + d + O(s) with d = 50/9 - (8/3) gamma - (16/3) ln 2 = 0.319529.
-  The pre-registered free fit gave d = 0.316786, outside its 2e-3 window, because its c traded against d; the
-  revised test with c fixed, on a fresh grid, gives d = 0.319679, within 1.5e-4.
+  1.8481, and a fit of c ln(1/s) + d + e s on the same s values at a matching radius of 1e6 r0 gives c = 2.666971
+  against 8/3. A matching of the zero-energy solutions to second order gives D = (8/3) ln(1/s) + d + O(s) with
+  d = 50/9 - (8/3) gamma - (16/3) ln 2 = 0.319529. The free fit's d (0.316786) trades against its c and missed the
+  pre-registered window; with c fixed at 8/3, a fit on interleaved values of s gives d = 0.319679, within 1.5e-4
+  (a re-analysis, recorded in the evidence README).
 - **(d) refuted for the modeled channel: SN 1987A bounds no count of minimally coupled, gravitationally coupled
   species that the effective theory describes at 30 MeV** [I, order of magnitude]. Such species have no single
   emission at order G and are made in pairs through a virtual graviton. In a core at 30 MeV and 3e14 g/cm^3, with a

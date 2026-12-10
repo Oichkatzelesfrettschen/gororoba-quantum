@@ -207,6 +207,7 @@ def transmissions() -> dict[str, Any]:
     items += [(f"omega{w:g}", s_, 1.0e3 / s_, 1.0) for w in OMEGAS_SLOPE for s_ in S_OMEGA3]
     items += [("ellis", s_, FIT_MATCH_RADIUS, 1.0) for s_ in S_LOG]
     items += [("ellis", s_, FIT_MATCH_RADIUS, 1.0) for s_ in S_FIT_FRESH]
+    items += [("omega3", s_, 0.5e3 / s_, 1.0) for s_ in (1.0e-3, 1.0e-6)]
     two = ordered_map(two_sided_item, items, min_items=4)
     general = ordered_map(
         ceb.transmission_item,
@@ -219,8 +220,13 @@ def transmissions() -> dict[str, Any]:
     log_rows = two[n3 + 2 : n3 + 2 + nl]
     slope_rows = two[n3 + 2 + nl : n3 + 2 + nl + len(OMEGAS_SLOPE) * n3]
     fit_rows = two[n3 + 2 + nl + len(OMEGAS_SLOPE) * n3 : n3 + 2 + 2 * nl + len(OMEGAS_SLOPE) * n3]
-    fresh_rows = two[n3 + 2 + 2 * nl + len(OMEGAS_SLOPE) * n3 :]
+    fresh_rows = two[n3 + 2 + 2 * nl + len(OMEGAS_SLOPE) * n3 : -2]
+    half_rows = two[-2:]
     require(len(fresh_rows) == len(S_FIT_FRESH), "fresh-grid bookkeeping")
+    half_change = max(
+        abs(half_rows[0]["transmission"] / omega3_rows[0]["transmission"] - 1.0),
+        abs(half_rows[1]["transmission"] / omega3_rows[3]["transmission"] - 1.0),
+    )
     require(abs(free_control["transmission"] - 1.0) < 1e-9, f"free control {free_control['transmission']}")
     ellis_ratio = ellis_control["transmission"] / ceb.scalar_law(1.0e-3)
     require(abs(ellis_ratio - 1.0) < 1e-4, f"Ellis control through the two-sided integrator: {ellis_ratio}")
@@ -241,6 +247,7 @@ def transmissions() -> dict[str, Any]:
         },
         "relative_correction_rule_2pi_omega_minus_1_over_omega": sig(4.0 * math.pi / 3.0, 7),
         "ellis_control_ratio_to_law_at_1e-3": sig(ellis_ratio, 7),
+        "halved_match_radius_max_relative_change_at_1e-3_and_1e-6": sig(half_change, 2),
     }
 
     corrections: dict[str, Any] = {"J_by_omega": {}, "slopes": {}}
@@ -302,6 +309,14 @@ def transmissions() -> dict[str, Any]:
             entry[f"T_times_law_inverse_at_{s_:g}"] = sig(t * (1.0 + (c_l / s_ ** (2 * ell + 1)) ** 2), 7)
             entry[f"T_at_{s_:g}"] = sig(t)
         general_rows[f"l{ell}"] = entry
+    s_femto = 1.0e-3 * GEV_J * ceb.R0_FEMTO / (HBAR * C)
+    general_rows["femto_throat_1_MeV_leading_order"] = {
+        "k_r0": sig(s_femto),
+        **{
+            f"T_l{ell}": sig(1.0 / (1.0 + (float(c_ell_over_pi(ell)) * math.pi / s_femto ** (2 * ell + 1)) ** 2))
+            for ell in (1, 2, 3)
+        },
+    }
 
     d_vals = [(row["s"], (row["transmission"] / ceb.scalar_law(row["s"]) - 1.0) / row["s"] ** 2) for row in log_rows]
     diffs = [d_vals[i][1] - d_vals[i + 1][1] for i in range(len(d_vals) - 1)]
@@ -442,11 +457,6 @@ def run_self_test() -> None:
         np.inf,
     )
     require(abs(j_phi0 / J_CLOSED - 1.0) > 1e-3, "J is insensitive to the redshift factor")
-    # Mutant: the conventional hypercharge with N_f = 54 moves the Standard-Model window by 6^(2/5).
-    wrong = (EW_LENGTH_M**3 * 0.36**7 * SM_FLAVORS**2 / (1024.0 * math.pi**3.5 * L_P**3)) ** 0.2
-    right = (EW_LENGTH_M**3 * (0.36 / MMP_CHARGE_UNIT) ** 7 * SM_FLAVORS**2 / (1024.0 * math.pi**3.5 * L_P**3)) ** 0.2
-    r_ratio = (wrong / right) / MMP_CHARGE_UNIT  # r_e = sqrt(pi) q l_P/g, so the ratio of r_e is q_ratio/6
-    require(abs(r_ratio / 6.0 ** (2.0 / 5.0) - 1.0) < 1e-12, f"normalization mutant ratio {r_ratio}")
     result = build_result()
     for ell in (1, 2, 3):
         row = result["general_l"][f"l{ell}"]
@@ -454,6 +464,10 @@ def run_self_test() -> None:
     diffs = result["log_correction"]["D_differences_per_halving_of_s"]
     require(max(diffs) / min(diffs) < 1.05 and min(diffs) > 1.0, "logarithmic increments")
     require(result["supernova"]["femto_emissivity_over_bound"] < 1e-10, "supernova margin")
+    # Regression: the Standard-Model window uses MMP's unit-charge coupling g = g'/6 with N_f = 54.
+    sm = result["mmp_dark"]["standard_model_window"]["g_prime_0.36"]
+    require(sm["g_mmp"] == 0.06 and abs(sm["r_e_max_m"] / 2.30804e-26 - 1.0) < 1e-5, f"Standard-Model window {sm}")
+    require("femto_throat_1_MeV_leading_order" in result["general_l"], "femtometer multipole rows")
 
 
 def main() -> int:

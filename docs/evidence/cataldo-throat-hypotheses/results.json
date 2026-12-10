@@ -91,6 +91,12 @@
   }
  },
  "general_l": {
+  "femto_throat_1_MeV_leading_order": {
+   "T_l1": 3.39013e-16,
+   "T_l2": 3.9751e-29,
+   "T_l3": 1.11818e-42,
+   "k_r0": 0.00506773
+  },
   "l1": {
    "C_l": 7.068583,
    "C_l_over_pi": "9/4",
@@ -205,6 +211,7 @@
   "J_closed_form": 4.41839915,
   "J_quadrature": 4.41839915,
   "ellis_control_ratio_to_law_at_1e-3": 1.000019,
+  "halved_match_radius_max_relative_change_at_1e-3_and_1e-6": 9.1e-12,
   "match_radius_rstar": "1e3/s",
   "matched_coefficient_4_over_J2": 0.2048944,
   "potential_metric_max_relative_gap": 1.02e-08,
