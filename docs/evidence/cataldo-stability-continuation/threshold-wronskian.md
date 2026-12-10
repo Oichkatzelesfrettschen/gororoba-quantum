@@ -32,8 +32,8 @@ The script encloses W in ball arithmetic at 192 bits from three series:
 Each series gets a rigorous tail bound from a Cauchy majorant: |p_k| <= M R^-k, with M the maximum of |P| on
 |z| = R in centered-form ball arithmetic. Once the recursion's denominator exceeds M, the scaled coefficients stop
 growing (derivation in the script docstring). The Taylor coefficients of the rational functions come from exact
-rational inverse series of the C-free denominators. Dividing in ball arithmetic instead widened the radii about
-4.5-fold per term and lost every digit by order 100; that was found and fixed during development.
+rational inverse series of the C-free denominators; dividing in ball arithmetic instead widens the radii
+geometrically in the order and loses the enclosure.
 
 ## Controls (in the script)
 
@@ -60,10 +60,10 @@ all four junction pairs, and each known-bad series moves W by about 1e-7 at its 
 Reading rule: if Z1 to Z3 hold, then C* is enclosed to 1e-12 as the unique zero of the zero-energy Wronskian within
 1/20 of it, and the zero is simple. That fixes the base point and the transversality in C that the implicit-function
 argument of item 5 needs at s = 0. What it does not give is the s-dependence near s = 0. There kappa = s / sqrt(3)
-enters through the Coulomb term s^2 (4/3) / (9 rho) and the irregular point at infinity, and the threshold expansion
+enters through the Coulomb term 4 s^2 / (9 rho) = (4/3) kappa^2 / rho and the irregular point at infinity, and the threshold expansion
 (threshold-expansion.md) predicts a term kappa^(2 mu) that is not analytic. A bound uniform in kappa stays open. The
-same throat series and bridge serve item 1 at complex s, where the Riccati enclosure of
-[outer-tail-riccati.md](outer-tail-riccati.md) supplies the outer data.
+same throat series and bridge serve item 1 at complex s, where the Riccati enclosure of `outer-tail-riccati.md`
+(gororoba-quantum PR 1224) supplies the outer data.
 
 ## Results (run from `c1d22aff2`)
 
@@ -74,31 +74,14 @@ Run on the compute workstation, single process: 55 s wall, 73 MB peak, exit 0. S
 
 | # | Prediction | Measured | Verdict |
 |---|---|---|---|
-| Z1 | signs differ at 327/100 and 657/200; bracket within 1e-5 of 3.2770230 | W < 0 below and W > 0 above; after 34 bisections C* in [3.2770223995432, 3.2770223995441] (width 8.7e-13), which is 6.0e-7 below the solver's value | pass |
-| Z2 | exactly one zero in abs(C - C_b) < 1/20 | winding 1 (turns 1 +- 1.7e-28) over 116 certified arcs | pass |
-| Z3 | junction controls pass at 16/5, 3.2770230 and 10, radius below 1e-25 | W = -0.0265982 (radius 1.2e-31), +2.0724e-7 (7.0e-32), +2.19230 (5.0e-30); every junction overlaps | pass |
+| Z1 | signs differ at 327/100 and 657/200; bracket within 1e-5 of 3.2770230 | W < 0 below and W > 0 above; after 34 bisections C* in [3.2770223995432, 3.2770223995441] (width 8.8e-13), which is 6.0e-7 below the solver's value | pass |
+| Z2 | exactly one zero in abs(C - C_b) < 1/20 | winding 1 (turns 1 +- 1.8e-28) over 116 certified arcs | pass |
+| Z3 | junction controls pass at 16/5, 3.2770230 and 10, radius below 1e-25 | W = -0.0265982 (radius 1.3e-31), +2.0724e-7 (7.1e-32), +2.19230 (5.0e-30); every junction overlaps | pass |
 
 ### Reading
 
-- C* = 3.27702239954 (to within 1e-12) is the unique zero of the zero-energy Wronskian within 1/20, and it is simple, so
-  dW/dC != 0 there. Calling this zero the C* of the root branch, where the real growing root s^2 passes through zero,
-  assumes that the decaying solution normalized as rho^(1/2 - mu) at fixed rho tends to its s = 0 limit as
-  kappa -> 0 along the real axis, which holds for mu > 1 (here mu = 2.45). The 6.0e-7 agreement with the shooting
-  solver supports that identification but does not prove it. This is a computer-assisted enclosure: ball arithmetic with Cauchy-majorant tails, finite in its
-  operations and replayable. It is not a proof checked in a kernel.
-- The shooting solver's C* = 3.2770230 sits 6.0e-7 above the exact value. That is the size of the solver's
-  discretization error at the threshold (fourth-order Runge-Kutta, step 0.02, throat start y0 = 1e-5 or 1e-6). The
-  W at the solver's value is +2.07e-7, on the stable side.
-- Item 5: the base point and the transversality in C at s = 0 are enclosed. The neighborhood in s stays open. Near
-  s = 0 the outer solution depends on kappa through an irregular singular point, and the threshold expansion carries a
-  kappa^(2 mu) term with 2 mu = 4.90, so an implicit-function statement needs a bound uniform in kappa on the outer
-  data. Neither this record nor the Riccati enclosure, whose anchor at fixed rho_1 loses its damping as Re kappa -> 0,
-  supplies that bound.
-- Item 1: the throat series and the bridge carry over to complex s unchanged. At rho = 0 the s^2 term enters rho^2 Q
-  only at order rho, and the exponents stay -1/4 and 5/4. They supply u_e with rigorous bounds, and the Riccati
-  enclosure supplies u_d' / u_d. The matching function u_e L_d - u_e' then has a pole only where u_d vanishes at the
-  match radius. An energy identity on [rho_m, infinity) excludes such a zero for Re s > 0 wherever V_r >= 0 there. With
-  that, a certified winding on the contour, built the way Z2 is built here, counts the even modes.
+The review of this record found defects in the run's rounding (below); the corrected replay settles them, and its
+reading follows its results.
 
 ## Predictions for the corrected replay (committed before it)
 
@@ -115,3 +98,57 @@ parallel.py; and adds a real exclusion around the disk.
 
 Reading rule: Z2' and Z4 together leave exactly one real zero of W(0; C) on [16/5, 10], since the disk of Z2 covers
 [13/4, 33/10].
+
+## Results of the corrected replay (run from `f33226d3f`)
+
+Run on lab-a1 (aarch64, 4 OCPU, python 3.14.4, python-flint 0.9.0, sympy 1.14.0), `$PYTHON threshold_wronskian.py
+--out FILE` with four workers: 76 s wall, 81 MB peak in the parent, exit 0. Script sha256
+`a83f02e6b91778702d3be6e147944f678c5822dbfcfdbc4da16a051708372eaa`. Record
+[threshold-wronskian.json](threshold-wronskian.json), sha256
+`4fd09d99b471d0570d3e5dc470232c1a81781263bbd135da59245c80922efccf`; a second run wrote identical bytes. The record
+of the first run is superseded and stays in the history at `698a8c869`.
+
+| # | Prediction | Measured | Verdict |
+|---|---|---|---|
+| Z1' | the same bracket endpoints | C* in [5629881613719/1717986918400, 11259763227441/3435973836800], unchanged, after 34 bisections | pass |
+| Z2' | winding 1 | 1 over 116 arcs; turns in [0.9999999999999999, 1.0000000000000002] (outward double endpoints of a far narrower ball); least arc margin abs(mid) / rad = 2.07 | pass |
+| Z3' | every junction passes | W in [-0.026598189386835900, -0.026598189386835894] at 16/5, [2.0723782720117038e-7, 2.0723782720117043e-7] at 3.2770230, [2.1923039583622193, 2.1923039583622200] at 10; both alternate junctions give the same intervals | pass |
+| Z4 | every real ball decides with the stated sign by depth 16 | 204 balls, depth at most 10: W < 0 on [16/5, 13/4] and W > 0 on [33/10, 10] | pass |
+
+The script also checks every rho-coefficient of N exactly: each quadratic in C has a positive leading term and a
+negative discriminant, and the linear one, 576 C + 14208, is positive above C = -74/3. So V_r > 0 for rho > 0 and
+every C > -74/3, which contains the whole stiffness range.
+
+### Reading after the replay
+
+- C* lies in [5629881613719/1717986918400, 11259763227441/3435973836800], so C* = 3.2770223995436 +- 4.4e-13 (the
+  decimal 3.277022399544 lies within 8.8e-13). It is the only real zero of the zero-energy Wronskian on [16/5, 10]
+  (Z2' and Z4), and it is simple. This is a computer-assisted enclosure: ball arithmetic with Cauchy-majorant tails,
+  finite in its operations and replayable. It is not a proof checked in a kernel.
+- The shooting solver's C* = 3.2770230 sits 6.0e-7 above the enclosed value, and W there is +2.07e-7, on the stable
+  side. The offset compares two methods: it bounds the solver's total error at the threshold (step, throat start and
+  outer boundary together) without separating those sources.
+- Continuity from the real side (derivation, reviewer-supplied and checked here). For real lambda = s^2 >= 0 the
+  equation is u'' = (V_r + lambda A) u with A = (3 rho + 4) / (9 rho) > 0 and V_r > 0. Normalize the decaying
+  solutions u_lambda and u_0 to 1 at a radius R > 0. Comparison gives 0 < u_lambda <= u_0 on [R, infinity), and the
+  Lagrange identity gives L_lambda(R) - L_0(R) = -lambda int_R^inf A u_lambda u_0, so
+  abs(L_lambda(R) - L_0(R)) <= lambda int_R^inf A u_0^2, finite because u_0 ~ rho^(1/2 - mu) and mu > 1. The inner
+  data are entire in lambda. So W(lambda; C) tends to W(0; C) as lambda -> 0+ at a rate linear in lambda, and the
+  zero enclosed here is the limit of any real growing branch that reaches s = 0. That identifies it as the C* of the
+  real branch.
+- Item 5: the base point, the transversality in C at s = 0, and continuity from the real side are settled. The
+  far side remains open. Toward C = 105/32 the tracked roots sit within 2e-5 of the imaginary axis, so lambda is nearly
+  negative real, the decaying solution turns outgoing, and the comparison bound above fails. A neighborhood that
+  reaches 105/32 (abs(C - C*) about 0.0042, abs(lambda) about 1.1e-3) needs a bound on the outer data uniform in
+  kappa on the closed sector up to the imaginary axis.
+- Item 1: since V_r > 0 for rho > 0 and every C in range, an energy identity on [rho_m, infinity) excludes a zero of
+  the decaying solution at any match radius rho_m > 0 for Re s > 0. The matching function u_e L_d - u_e' therefore
+  has no pole on the contour, at any match radius. The throat series and the bridge carry over to complex s
+  unchanged, since s^2 enters rho^2 Q only at order rho. With the Riccati enclosure for L_d, a certified winding on
+  the contour, built the way Z2 is built here, counts the even modes.
+
+### Edits after the predictions
+
+Three edits touch text above the prediction table: the mechanism sentence on ball division drops its development
+narrative, the reading rule's Coulomb term reads 4 s^2 / (9 rho) where it misprinted s^2 (4/3) / (9 rho), and its link
+to the unmerged Riccati record becomes a name. The prediction rows themselves are unchanged since `c1d22aff2`.
