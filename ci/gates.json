@@ -5448,6 +5448,25 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_throat_hypotheses.py --self-test",
+      "name": "core-cataldo-throat-hypotheses-self-test",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
+      "seconds": 12.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_throat_hypotheses.py --check docs/evidence/cataldo-throat-hypotheses/results.json",
+      "name": "core-cataldo-throat-hypotheses-replay",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
+      "seconds": 12.0,
+      "replays": [
+        "docs/evidence/cataldo-throat-hypotheses/results.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_threshold_hypotheses.py --check docs/evidence/cataldo-stability-continuation/threshold-hypotheses.json",
       "name": "core-cataldo-threshold-hypotheses-replay",
       "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",

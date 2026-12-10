@@ -101,12 +101,16 @@ pathion kernel map, a different circuit family from conditional Ramsey.
   ([discrepancy 2](casimir-wormhole-zpe-reconciliation.md#2-emergent-traceless-casimir-tensor-vs-traversable-wormhole-stress-tensor-pei)).
 - **What rejects it.** The mathematics is rejected by a failed identity. No retained statement names an
   observation that would reject the metric as a description of a physical object, since none is claimed.
-- **Class.** Exact (Lean and exact scripts) for the consequences; no source is proposed.
+- **Class.** Exact (Lean and exact scripts) for the consequences; no source is proposed. The throat-hypotheses and
+  exotic-source records add numerical transmission rows checked against leading-order laws, an order-of-magnitude
+  supernova estimate, and model-level arithmetic on the Maldacena-Milekhin-Popov construction.
 - **Gates.** `core-cataldo-wormhole-bounds-replay`, `core-cataldo-wormhole-ledger-replay`,
   `core-cataldo-wormhole-bounds-self-test`, `core-cataldo-wormhole-ledger-self-test`,
   `core-cataldo-wormhole-stability-self-test`, `core-cataldo-threshold-hypotheses-replay`,
-  `core-cataldo-exotic-source-bounds-self-test`, `core-cataldo-exotic-source-bounds-replay`; the replays compare the
-  [retained records](../../evidence/cataldo-wormhole/README.md) and the
+  `core-cataldo-exotic-source-bounds-self-test`, `core-cataldo-exotic-source-bounds-replay`,
+  `core-cataldo-throat-hypotheses-self-test`, `core-cataldo-throat-hypotheses-replay`; the replays compare the
+  [retained records](../../evidence/cataldo-wormhole/README.md), the
+  [throat-hypotheses record](../../evidence/cataldo-throat-hypotheses/README.md) and the
   [exotic-source record](../../evidence/cataldo-exotic-sources/README.md) byte for byte (that record adds numerical
   transmission rows and literature-quoted magnitudes beside its exact arithmetic), and the stability search has a
   self-test gate alone.
