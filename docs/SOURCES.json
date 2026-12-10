@@ -206,6 +206,7 @@
     "docs/notes/papers/openai-2026-torsion-free-zero-divisors.md": {"status": "journal-venue-unverified"},
     "docs/notes/papers/openai-2026-torsion-free-not-directly-finite.md": {"status": "journal-venue-unverified"},
     "docs/notes/papers/openai-2026-kadison-kaplansky-projection.md": {"status": "journal-venue-unverified"},
+    "docs/notes/papers/openai-2026-exotic-four-spheres.md": {"status": "journal-venue-unverified"},
     "docs/notes/papers/ocathain-2012-nonaffine-hadamard.md": {
       "status": "journal-identity-verified",
       "doi": "10.1016/j.jcta.2012.02.011",
@@ -3309,6 +3310,69 @@
       "retrieved_at_utc": "2026-10-27T04:02:02+00:00",
       "reading_scope": "Bloom, Erdos Problem 970 page: problem statement, the Iwaniec upper bound and the Ford-Green-Konyagin-Maynard-Tao lower bound as displayed, and the note that it generalizes Problem 687; Problem 687 and the cited sources were not retrieved",
       "retention": "external_reference; mutable response hash identifies inspected bytes"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/openai/math/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/Polynomial-monopole-degrees-and-infinitely-many-exotic-four-spheres-December-4-2026/paper.pdf",
+      "note": "docs/notes/papers/openai-2026-exotic-four-spheres.md",
+      "sha256": "849f57b6c0224f7ef8532260edb41f5473f7e36f34e6e74edcfe1d9b01cadebc",
+      "bytes": 633037,
+      "retrieved_at_utc": "2026-12-10T00:00:46+00:00",
+      "reading_scope": "OpenAI, Polynomial monopole degrees and infinitely many exotic four-spheres, 4 December 2026, 57 pages at openai/math commit 231fff3d: pp. 1-9 in full (Theorem 1.1, the Airy monopole equations and moment normalization, the index, orientability, Theorem 3.1 and Proposition 3.2 with proofs, the relation to quantum codes, the clean endpoint definition); Sections 4-12 unread",
+      "retention": "external_reference; sha256 identifies the release artifact"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/openai/math/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/The-exact-Yamabe-invariant-of-an-exotic-four-sphere-December-4-2026/paper.pdf",
+      "note": "docs/notes/papers/openai-2026-exotic-four-spheres.md",
+      "sha256": "bf9023c8ef251774d71dd938545a05baf6e1807330e59e8bdca7cd46ce58d3b4",
+      "bytes": 713958,
+      "retrieved_at_utc": "2026-12-10T00:00:46+00:00",
+      "reading_scope": "OpenAI, The exact Yamabe invariant of an exotic four-sphere, 4 December 2026, 61 pages: pp. 1-3 in full (Theorem 1.1, the curvature bound, the Kähler-Einstein limit and its volume); the rest unread",
+      "retention": "external_reference; sha256 identifies the release artifact"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/openai/math/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/The-connected-sum-monoid-of-smooth-homotopy-four-spheres-December-4-2026/paper.pdf",
+      "note": "docs/notes/papers/openai-2026-exotic-four-spheres.md",
+      "sha256": "4d678f600db20f4923c3ebb0958100068c4159d9c495f9cc93565a7c7938cb93",
+      "bytes": 585317,
+      "retrieved_at_utc": "2026-12-10T00:00:46+00:00",
+      "reading_scope": "OpenAI, The connected-sum monoid of smooth homotopy four-spheres, 4 December 2026, 37 pages: pp. 1-3 in full (Theorems 1.1-1.3 and the proof of 1.1) and the Cayley-Hamilton algebra definition on pp. 23-24; the rest unread",
+      "retention": "external_reference; sha256 identifies the release artifact"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/openai/math/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/Polynomial-monopole-degrees-and-infinitely-many-exotic-four-spheres-December-4-2026/README.md",
+      "note": "docs/notes/papers/openai-2026-exotic-four-spheres.md",
+      "sha256": "4f955116a9f33c130c5801e52b7a218ccff6a8425a3b1e7cc52f93c628afafd6",
+      "bytes": 1812,
+      "retrieved_at_utc": "2026-12-10T00:00:46+00:00",
+      "reading_scope": "Manuscript directory README: title, author, date, BibTeX citation",
+      "retention": "external_reference; sha256 identifies the release artifact"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/openai/math/231fff3d84657fd4e36282e32c099d048bbe6b68/LICENSE",
+      "note": "docs/notes/papers/openai-2026-exotic-four-spheres.md",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357,
+      "retrieved_at_utc": "2026-12-10T00:00:46+00:00",
+      "reading_scope": "Apache License 2.0 text at commit 231fff3d, byte-identical to the copy at 7ef5c0cc: title and section 4 redistribution terms, read for the rights decision",
+      "retention": "external_reference; sha256 identifies the release artifact"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/openai/math/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/docs/381.md",
+      "note": "docs/notes/papers/openai-2026-exotic-four-spheres.md",
+      "sha256": "9eb15c9142145f468c8cb1c55a0bc488ce0315aac3bacda8e0bc0d06045350f9",
+      "bytes": 1829,
+      "retrieved_at_utc": "2026-12-10T00:00:46+00:00",
+      "reading_scope": "Lean scope of family 381 in full",
+      "retention": "external_reference; sha256 identifies the release artifact"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/openai/math/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/ComparatorChallenges/SmoothPoincare.lean",
+      "note": "docs/notes/papers/openai-2026-exotic-four-spheres.md",
+      "sha256": "4d225bf90f2a537dea6251463f1545e423ca1bb40525828a15451dc45a2a8822",
+      "bytes": 1641,
+      "retrieved_at_utc": "2026-12-10T00:00:46+00:00",
+      "reading_scope": "Comparator challenge in full: SmoothConjectureFor and smooth_dimension_four_false",
+      "retention": "external_reference; sha256 identifies the release artifact"
     },
     {
       "url": "https://raw.githubusercontent.com/openai/math/7ef5c0cc5ca4b0e072b7a050fca09ab24bc6fa3a/preprints/A-Torsion-Free-Group-Algebra-with-Zero-Divisors-September-23-2026/paper.pdf",
@@ -11409,6 +11473,39 @@
         "evidence_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
         "evidence_locator": "Root LICENSE file of openai/math at the pinned commit",
         "reading_scope": "LICENSE title and section 4 redistribution terms; the full file list of the manuscript directory at the pinned commit and a search of its 11 text files (binary records excluded) and the PDF text layer for license, copyright and Creative Commons notices, which found none.",
+        "evidence_summary": "Apache-2.0 covers the repository as a software license; no CC BY 4.0 or CC0 grant names the manuscript."
+      }
+    },
+    {
+      "title": "Polynomial monopole degrees and infinitely many exotic four-spheres",
+      "authors": [
+        "OpenAI"
+      ],
+      "version": "openai/math manuscript dated 2026-12-04 at commit 231fff3d84657fd4e36282e32c099d048bbe6b68; unrefereed, model-generated",
+      "source_url": "https://raw.githubusercontent.com/openai/math/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/Polynomial-monopole-degrees-and-infinitely-many-exotic-four-spheres-December-4-2026/paper.pdf",
+      "note": "docs/notes/papers/openai-2026-exotic-four-spheres.md",
+      "audited_at_utc": "2026-12-10T00:00:46+00:00",
+      "status": "external_only",
+      "acquisition": "download",
+      "sha256": "849f57b6c0224f7ef8532260edb41f5473f7e36f34e6e74edcfe1d9b01cadebc",
+      "bytes": 633037,
+      "pages": 57,
+      "excluded_published_path": "docs/pdf/openai-math-381-polynomial-monopole-degrees.pdf",
+      "local_cache_path": "docs/local_source_cache/openai-math-381-polynomial-monopole-degrees.pdf",
+      "redistribution": "excluded_without_permission",
+      "rights_locator": "Repository root LICENSE and the manuscript directory README at the pinned commit",
+      "rights_reason": "The openai/math repository root LICENSE is the Apache License 2.0, a repository-wide software license. The manuscript directory holds its README, LaTeX build sources and the PDF and no license file, and none of its 18 text files or the PDF text carries a license, copyright or Creative Commons notice; no source-specific CC BY 4.0 or CC0 grant names the manuscript, so the source_rights_policy keeps the PDF external.",
+      "rights": {
+        "verified": true,
+        "pdf_sha256": "849f57b6c0224f7ef8532260edb41f5473f7e36f34e6e74edcfe1d9b01cadebc",
+        "verified_at_utc": "2026-12-10T00:00:46+00:00",
+        "decision": "external_only",
+        "license_identifier": "Apache-2.0",
+        "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "evidence_url": "https://raw.githubusercontent.com/openai/math/231fff3d84657fd4e36282e32c099d048bbe6b68/LICENSE",
+        "evidence_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+        "evidence_locator": "Root LICENSE file of openai/math at the pinned commit",
+        "reading_scope": "LICENSE title and section 4 redistribution terms; the full file list of the manuscript directory at the pinned commit and a search of its 18 text files and the PDF text layer for license, copyright and Creative Commons notices, which found none.",
         "evidence_summary": "Apache-2.0 covers the repository as a software license; no CC BY 4.0 or CC0 grant names the manuscript."
       }
     },
