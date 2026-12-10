@@ -137,8 +137,8 @@ evaluated once and weighted by its size: 1 for a real phase pattern, 2 for a com
 
 The record keeps the largest lower and the largest upper throughput endpoint apart, since enclosures of different
 operands can overlap, and reads a threshold prediction as `inconclusive` when the two straddle it. Here both
-endpoints equal 3/8. All 84 operands at 3/8 have live count 6, so no operand reaches the throughput maximum and the
-live maximum at once.
+endpoints equal 3/8. None of the 84 operands at 3/8 exceeds 6 live kernels, so no operand reaches the throughput
+maximum and the live maximum at once.
 
 **Why six terms carry no kernel.** The diagonal of the even response is the F_2^5 convolution of the dark-row
 weights with the support indicator, since every occupied entry has modulus 1. Each Walsh eigenvalue of that
@@ -150,8 +150,7 @@ A six-term set with nonzero XOR, or unequal moduli, escapes the argument and is 
 **Block structure of the eight-term optimum.** XOR with 1 maps {1, 2, 9, 10, 17, 18, 25, 26} onto the subspace
 spanned by 3, 8 and 16. A support s + H sends each input coset q + H to the output coset q + s + H, so a row
 permutation splits the 32 x 32 matrix into four 8 x 8 blocks: live counts add across blocks, and the largest Gram
-eigenvalue is the largest block's. The four octonion-copy cosets {0..7}, {8..15}, {16..23} and {24..31} carry no live
-operand (measured, all 65,536 operands).
+eigenvalue is the largest block's.
 
 Scope: four, six and eight terms with coefficients in {1, -1, i, -i}, the four-term families above, six-term sets
 with index XOR 0 and eight-term cosets. Six-term sets with nonzero XOR, non-coset eight-term sets, other term counts
@@ -170,7 +169,7 @@ and one BLAS thread each measured these times.
 | `"$PYTHON" -B -W error scripts/cd_astro_nulling.py --self-test` | exit 0, 1.4 s; calibration on the textbook and Bracewell combiners, six mutation controls |
 | `"$PYTHON" -B -W error -m pytest -q tests/test_cd_astro_nulling.py` | 35 passed |
 | `"$PYTHON" -B -W error -m pytest -q tests/test_cli_record_checks.py -k group10` (gate `core-record-check-10`, one worker) | exit 0, 21 s |
-| `"$PYTHON" -B -W error scripts/cd_astro_nulling_extension.py --check docs/evidence/cd-astro-nulling/extension_result.json` (gate `core-cd-astro-nulling-extension-check`, all workers) | exit 0, 251 s with 32 workers at load average 64 |
+| `"$PYTHON" -B -W error scripts/cd_astro_nulling_extension.py --check docs/evidence/cd-astro-nulling/extension_result.json` (gate `core-cd-astro-nulling-extension-check`, all workers) | exit 0, 251 s with 32 workers at load average 64; through `ci/run_gates.py --gates core-cd-astro-nulling-extension-check`, PASS in 254.5 s on 32 workers (3,824 CPU seconds) |
 | `"$PYTHON" -B -W error scripts/cd_astro_nulling_extension.py --self-test` | exit 0, 0.8 s; family sizes, orbit coverage, a non-affine mutant, the four-term maximum, the 3/8 witness sparse against dense, a straddling verdict, both baselines |
 | `"$PYTHON" -B -W error -m pytest -q tests/test_cd_astro_nulling_extension.py` | 11 passed |
 | `"$PYTHON" -B -W error -m pytest -q tests/test_cli_self_tests.py -k cd_astro` (rows of gate `core-self-test-09`) | exit 0, 1.7 s for both rows |
@@ -199,7 +198,7 @@ of the prediction add to 210.
 | `tests/test_cd_astro_nulling.py` | 238476c185f513b5992d39d3a1cfe257b3b5b68447095d284b45df844d9dc8ac |
 | `extension_result.json` | 446ab0a7d772cd4c9d49c5abc2b1d4225d03a5728b31ecce5783fc0b7467e0aa |
 | `scripts/cd_astro_nulling_extension.py` | 28ce8566884762fe52d1337250744459aa55270620ed95ea292c8427d48f03bd |
-| `tests/test_cd_astro_nulling_extension.py` | 2a4de9dbd0678c4ae7c519ef219462821ffb098eaf78383f1becf34580e17212 |
+| `tests/test_cd_astro_nulling_extension.py` | 50b686559bc6e7a53329907b0d9c0041d2de197d0e48be231ef796037d2fbabf |
 | `predictions-extension.md` | 64dcebeceb7f39ee8c4fd783b6a20fc5d26d2c4f5195770d9b37464257fa765b |
 
 [predictions.md](predictions.md) carries the five prediction files, the deviation and the QRNG-sample prediction with their recorded times:

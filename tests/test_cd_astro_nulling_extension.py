@@ -16,6 +16,7 @@ import cd_astro_nulling_extension as ext  # noqa: E402
 
 RECORD = ROOT / "docs/evidence/cd-astro-nulling/extension_result.json"
 WITNESS = ((1, 2, 9, 10, 17, 18, 25, 26), ("-i", "i", "-1", "-1", "i", "-i", "1"))
+LIVE_EIGHT = ((1, 2, 9, 10, 17, 18, 25, 26), ("1", "-i", "-i", "i", "i", "-1", "-1"))
 
 
 def require(condition: bool) -> None:
@@ -46,8 +47,9 @@ def test_classes_cover_every_pattern_once_per_conjugation_orbit(length: int) -> 
 def test_the_sparse_path_equals_the_dense_path_on_six_and_eight_terms() -> None:
     six = ext.six_term_sets()[0]
     dark_six = next((six, p) for p, _ in ext.classes(6) if ext.base.xor_item((six, p))[0] >= 2)
-    for item in (dark_six, WITNESS):
+    for item in (dark_six, WITNESS, LIVE_EIGHT):
         require(ext.base.xor_item(item)[:3] == ext.base.dense_xor_item(item)[:3])
+    require(ext.base.xor_item(LIVE_EIGHT)[2] == 8)
     require(ext.base.xor_item(WITNESS) == (24, 12, 6, (Fraction(3, 8), Fraction(3, 8))))
 
 
