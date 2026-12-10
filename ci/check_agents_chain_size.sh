@@ -54,6 +54,11 @@ check_root() {
 		[ -n "$guide" ] || continue
 		guide=${guide#./}
 		count=$((count + 1))
+		if [ ! -f "$1/$guide" ]; then
+			echo "agents-chain-size: FAIL $guide is tracked and absent from the work tree"
+			failed=1
+			continue
+		fi
 		bytes=$(chain_bytes "$1" "$(dirname "$guide")")
 		if [ "$bytes" -gt "$limit" ]; then
 			echo "agents-chain-size: FAIL $guide chain $bytes bytes > $limit"
