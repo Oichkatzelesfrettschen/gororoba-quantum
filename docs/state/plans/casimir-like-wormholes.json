@@ -1672,7 +1672,7 @@
       "id": "negative-energy-catalog",
       "state": "done",
       "action": "Catalog the quantum negative-energy effects by mechanism (Casimir, squeezed light, moving boundaries, the MMP fermions, superfluid helium, antiparticles) with their bounds and scales, and close the gap ledger: an independent method for the omega = 1 intercept, a cosmological bound on the dark sector, the ordinary-magnetic-field variant, the order-G supernova channel, the bag constants and the static-vacuum density.",
-      "acceptance": "Each computed row is predicted in addendum 3 of docs/evidence/cataldo-throat-hypotheses/prediction.md before its run and reads held or carries its deviation in the README; each gap carries one disposition (resolved, boundary, withdrawn or open with its falsifier) in the note section 'Negative energy by mechanism, and the gap ledger'.",
+      "acceptance": "Each computed row is predicted in addendum 3 or 4 of docs/evidence/cataldo-throat-hypotheses/prediction.md before its run and reads held or carries its deviation in the README; each gap carries one disposition (resolved, boundary, withdrawn or open with its falsifier) in the note section 'Negative energy by mechanism, and the gap ledger'.",
       "receipts": [
         {
           "observed_at": "2026-12-10T04:29:05+00:00",
