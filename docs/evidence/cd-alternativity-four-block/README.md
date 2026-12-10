@@ -22,14 +22,14 @@ R(a) <= 88 for every nonzero a in A_5, with equality at the four-blade witnesses
 
 Four steps, each labeled with how it is established.
 
-1. **Reduction to the complement of C_5 = span(e_0, e_16).** Cited: BCDI Lemma 3.5, Proposition 3.10 and
-   Proposition 3.17.
-   - For unit alpha in the complement and unit beta in C_5, M_(alpha cos phi + beta sin phi) = I sin^2 phi +
-     M_alpha cos^2 phi.
-   - tr M_alpha = 32 (Proposition 3.17), so R - 32 = cos^4 phi (R(alpha) - 32).
-   - By Cauchy-Schwarz, tr M^2 >= (tr M)^2 / d = 32, so R(alpha) - 32 >= 0. A point of C_5 itself has R = 32.
-   - So it suffices to prove R <= 88 on the complement.
-   - Exact cross-check: F = tr M_a^2 - 32 |a|^4 has no monomial in a_0 or a_16 (Q1).
+1. **Reduction to the complement of C_5 = span(e_0, e_16).** Exact (Q1).
+   - F = tr M_a^2 - 32 |a|^4 has no monomial in a_0 or a_16, so F(a) = F(pi a) for the orthogonal projection pi onto
+     the complement.
+   - If F <= 56 |b|^4 on the complement, then F(a) = F(pi a) <= 56 |pi a|^4 <= 56 |a|^4. So it suffices to prove
+     R <= 88 on the complement.
+   - This is the content of BCDI Lemma 3.5 with Propositions 3.10 and 3.17: M_(alpha cos phi + beta sin phi) =
+     I sin^2 phi + M_alpha cos^2 phi gives R - 32 = cos^4 phi (R(alpha) - 32). The exact check makes the citation a
+     cross-check.
 2. **Block form.** Exact identity of integer polynomials, 735 monomials, checked coefficient by coefficient (E1).
    - Coordinates: write a = (x, Y, z, W) in four octonion blocks. Y = u + y and W = v + w, with u, v real and x, y,
      z, w imaginary.
@@ -101,9 +101,10 @@ E1 and E2 are exploratory exact checks added after Q3 failed. They establish the
 ## Reading
 
 - **Proved.** The maximum of R on the unit sphere of A_5 is 88. The proof uses three things:
-  - cited BCDI results (Lemma 3.5, Propositions 3.10 and 3.17, and Theorem 8.2 for the zero-divisor value);
-  - the transitivity of G2 on orthonormal pairs;
-  - two exact identities this record checks.
+  - the transitivity of G2 on orthonormal pairs, which is cited;
+  - three exact facts this record checks: Q1, E1 and E2.
+  BCDI Theorem 8.2 identifies 88 as the value of a top-dimensional zero divisor, and BCDI Lemma 3.5 with
+  Propositions 3.10 and 3.17 gives the reduction a second way.
 - **Not machine-checked.** The proof has not been formalized in Lean.
 - **Open.** The analogue at d = 64 (344) and above. The block form there has more blocks, and no record tests it.
 

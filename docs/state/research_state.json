@@ -5907,7 +5907,7 @@
       "domain": "algebra",
       "evidence_class": "numerical or stochastic simulation",
       "status": "established",
-      "boundary": "The search values, spectra and Hessian eigenvalues are floats from a local search at the stated starts, one producer; they support, and cannot prove, the hypothesis that top-dimensional zero divisors maximize R above d = 16; the proved upper bound is the separate claim cd-alternativity-spectral-bound. The integer witnesses and certificates are exact. The predictions were committed before the first run, with an erratum to one zero multiplicity before any result was read; the first record (commit 5de090424) under-ran the predicted two-blade starts and failed replay on a second platform, and the present record follows the predictions, with perturbed sign-vector starts noted in PREDICTIONS.md. Gate core-cd-alternativity-max recomputes the whole record from the seed.",
+      "boundary": "The search values, spectra and Hessian eigenvalues are floats from a local search at the stated starts, one producer; they support, and cannot prove, the hypothesis that top-dimensional zero divisors maximize R above d = 16; the proved upper bound is the separate claim cd-alternativity-spectral-bound, and at d = 32 the claim cd-alternativity-a5-maximum proves the maximum 88. The integer witnesses and certificates are exact. The predictions were committed before the first run, with an erratum to one zero multiplicity before any result was read; the first record (commit 5de090424) under-ran the predicted two-blade starts and failed replay on a second platform, and the present record follows the predictions, with perturbed sign-vector starts noted in PREDICTIONS.md. Gate core-cd-alternativity-max recomputes the whole record from the seed.",
       "evidence": [
         {
           "path": "docs/evidence/cd-alternativity-moment-max/record.json",
@@ -6011,8 +6011,6 @@
       "gates": {},
       "acquisitions": [],
       "assumptions": [
-        "BCDI Lemma 3.5, Propositions 3.10 and 3.17 (arXiv 0905.2987) for the reduction to the complement of C_5",
-        "BCDI Theorem 8.2 for the value 88 of a top-dimensional zero divisor",
         "G2 = Aut(O) acts transitively on ordered orthonormal pairs of imaginary octonions"
       ],
       "depends_on": [
@@ -6020,7 +6018,7 @@
       ],
       "supersedes": [],
       "superseded_by": null,
-      "boundary": "A written proof whose two polynomial identities the certificate cd-alternativity-four-block-form checks exactly; the pair and block bounds are elementary and in the README. No machine-checked proof yet. It says nothing about d = 64 and above, where the zero-divisor value 344 stays a numerical hypothesis (cd-alternativity-moment-max).",
+      "boundary": "A written proof whose three exact facts (F free of a_0 and a_16, the block form, the reduced block matrices) the certificate cd-alternativity-four-block-form checks; the pair and block bounds are elementary and in the README. BCDI Theorem 8.2 identifies 88 as the zero-divisor value, and BCDI Lemma 3.5 with Propositions 3.10 and 3.17 gives the reduction a second way. No machine-checked proof yet. It says nothing about d = 64 and above, where the zero-divisor value 344 stays a numerical hypothesis (cd-alternativity-moment-max).",
       "related_claims": [
         "cd-alternativity-four-block-form",
         "cd-alternativity-spectral-bound",

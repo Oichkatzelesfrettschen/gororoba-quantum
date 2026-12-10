@@ -31,3 +31,18 @@ and z = 2e_1 + e_2 - 2e_3, at which G = 24 and R = 88.
 | 9 | agy | The angle t was overloaded, the cited Proposition 3.17 and Theorem 8.2 were missing, and degenerate cases were implicit | theta names the angle, q = sin^2 theta, the citations and the x = 0, z = 0 and z parallel to x cases are stated |
 | 10 | agy | The self-test lacked a direct table and gradient check | It checks table_for(32) against cd_core.cd_sign at every entry and the gradient against central differences |
 | 11 | agy | A dead counter of repeated four-block monomials | Removed |
+
+## Advisor
+
+The Advisor read the reconciled findings last. It re-derived the {1, 2} block, its Frobenius square, determinant and
+factorization, and the pair-bound chain from the printed form. It asked for six things:
+
+- a confirmation pass by agy on a second platform, since the replay failure had been measured on one;
+- the runner-image exemption to name the skipped reach counts;
+- the residual of the associator match computed from integer sums instead of a serial loop over Fractions;
+- the alternativity claim's boundary to point to the A_5 proof;
+- the reduction to rest on Q1 alone: F(a) = F(pi a) <= 56 |pi a|^4 <= 56 |a|^4. BCDI becomes a cross-check, and the
+  claim's only cited assumption is G2 transitivity;
+- validation at the final head.
+
+Each is done.

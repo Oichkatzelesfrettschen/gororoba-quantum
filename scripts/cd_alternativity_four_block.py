@@ -91,10 +91,8 @@ def monomials(dim: int) -> dict[tuple[int, ...], int]:
     code = ((keys[:, 0] * dim + keys[:, 1]) * dim + keys[:, 2]) * dim + keys[:, 3]
     sums = np.bincount(code, weights=tensor.reshape(-1).astype(np.float64), minlength=dim**4)
     coeff = np.rint(sums).astype(np.int64)
-    for i in range(dim):
-        coeff[((i * dim + i) * dim + i) * dim + i] -= dim
-        for j in range(i + 1, dim):
-            coeff[((i * dim + i) * dim + j) * dim + j] -= 2 * dim
+    i, j = np.triu_indices(dim)
+    np.subtract.at(coeff, ((i * dim + i) * dim + j) * dim + j, np.where(i == j, dim, 2 * dim))
     out: dict[tuple[int, ...], int] = {}
     for c in np.flatnonzero(coeff):
         key = (int(c) // dim**3, int(c) // dim**2 % dim, int(c) // dim % dim, int(c) % dim)
@@ -127,19 +125,19 @@ def four_block_tensor(terms: dict[tuple[int, ...], int]) -> np.ndarray:
 
 
 def match_associator(four: np.ndarray) -> dict[str, Any]:
-    """The orders of the arguments under which four = c A, with c and the residual of the best order."""
+    """The order of the arguments under which four is closest to a multiple c A of the associator form, by the exact
+    least-squares residual sum (four - c A)^2 = |four|^2 - <four, A>^2 / |A|^2, with c and the residual."""
     assoc = associator_tensor()
     mask = four != 0
+    total = int(np.sum(four * four))
     best: dict[str, Any] = {}
     for order in itertools.permutations(range(4)):
         moved = np.transpose(assoc, order)
         norm = int(np.sum(moved * moved))
-        scale = Fraction(int(np.sum(four * moved)), norm)
-        residual = sum(
-            (Fraction(int(f)) - scale * int(m)) ** 2 for f, m in zip(four.reshape(-1), moved.reshape(-1), strict=True)
-        )
+        inner = int(np.sum(four * moved))
+        residual = Fraction(total) - Fraction(inner * inner, norm)
         if not best or residual < best["residual"]:
-            best = {"order": list(order), "scale": scale, "residual": residual}
+            best = {"order": list(order), "scale": Fraction(inner, norm), "residual": residual}
     return {
         "order": best["order"],
         "scale": str(best["scale"]),
