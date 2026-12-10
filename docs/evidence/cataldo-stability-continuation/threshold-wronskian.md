@@ -99,13 +99,14 @@ parallel.py; and adds a real exclusion around the disk.
 Reading rule: Z2' and Z4 together leave exactly one real zero of W(0; C) on [16/5, 10], since the disk of Z2 covers
 [13/4, 33/10].
 
-## Results of the corrected replay (run from `f33226d3f`)
+## Results of the corrected replay (run from `8d3d8d107`)
 
 Run on lab-a1 (aarch64, 4 OCPU, python 3.14.4, python-flint 0.9.0, sympy 1.14.0), `$PYTHON threshold_wronskian.py
---out FILE` with four workers: 76 s wall, 81 MB peak in the parent, exit 0. Script sha256
-`a83f02e6b91778702d3be6e147944f678c5822dbfcfdbc4da16a051708372eaa`. Record
+--out FILE` with four workers: 147 s wall, 81 MB peak in the parent, exit 0 (the same computation from `f33226d3f`
+took 76 s, before the bracket fields were rounded outward). Script sha256
+`00e1e9d4bd7dc707b354b137da1a2582876a520c917698def72b97b03d935d61`. Record
 [threshold-wronskian.json](threshold-wronskian.json), sha256
-`4fd09d99b471d0570d3e5dc470232c1a81781263bbd135da59245c80922efccf`; a second run wrote identical bytes. The record
+`6f39142f52aa124dc4eccfda91718b9167abdd42409325f3647636f1e0cb3860`; a second run wrote identical bytes. The record
 of the first run is superseded and stays in the history at `698a8c869`.
 
 | # | Prediction | Measured | Verdict |
@@ -121,7 +122,7 @@ every C > -74/3, which contains the whole stiffness range.
 
 ### Reading after the replay
 
-- C* lies in [5629881613719/1717986918400, 11259763227441/3435973836800], so C* = 3.2770223995436 +- 4.4e-13 (the
+- C* lies in [5629881613719/1717986918400, 11259763227441/3435973836800], so C* = 3.27702239954364 +- 4.4e-13 (the
   decimal 3.277022399544 lies within 8.8e-13). It is the only real zero of the zero-energy Wronskian on [16/5, 10]
   (Z2' and Z4), and it is simple. This is a computer-assisted enclosure: ball arithmetic with Cauchy-majorant tails,
   finite in its operations and replayable. It is not a proof checked in a kernel.
@@ -133,7 +134,8 @@ every C > -74/3, which contains the whole stiffness range.
   solutions u_lambda and u_0 to 1 at a radius R > 0. Comparison gives 0 < u_lambda <= u_0 on [R, infinity), and the
   Lagrange identity gives L_lambda(R) - L_0(R) = -lambda int_R^inf A u_lambda u_0, so
   abs(L_lambda(R) - L_0(R)) <= lambda int_R^inf A u_0^2, finite because u_0 ~ rho^(1/2 - mu) and mu > 1. The inner
-  data are entire in lambda. So W(lambda; C) tends to W(0; C) as lambda -> 0+ at a rate linear in lambda, and the
+  data are entire in lambda, and int_R^inf A u_0^2 is bounded uniformly on compact C intervals, where mu >= sqrt(6).
+  So W(lambda; C) tends to W(0; C) as lambda -> 0+, jointly in C and at a rate linear in lambda, and the
   zero enclosed here is the limit of any real growing branch that reaches s = 0. That identifies it as the C* of the
   real branch.
 - Item 5: the base point, the transversality in C at s = 0, and continuity from the real side are settled. The
@@ -149,6 +151,7 @@ every C > -74/3, which contains the whole stiffness range.
 
 ### Edits after the predictions
 
-Three edits touch text above the prediction table: the mechanism sentence on ball division drops its development
-narrative, the reading rule's Coulomb term reads 4 s^2 / (9 rho) where it misprinted s^2 (4/3) / (9 rho), and its link
-to the unmerged Riccati record becomes a name. The prediction rows themselves are unchanged since `c1d22aff2`.
+Four edits touch the text committed with the predictions in `c1d22aff2`: the status line gained "results below
+them" with the results commit; the mechanism sentence on ball division drops its development narrative; and in the
+reading rule below the table, the Coulomb term reads 4 s^2 / (9 rho) where it misprinted s^2 (4/3) / (9 rho), and the
+link to the unmerged Riccati record becomes a name. The prediction rows themselves are unchanged.
