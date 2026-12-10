@@ -81,7 +81,10 @@ Run on the compute workstation, single process: 55 s wall, 73 MB peak, exit 0. S
 ### Reading
 
 - C* = 3.27702239954 (to within 1e-12) is the unique zero of the zero-energy Wronskian within 1/20, and it is simple, so
-  dW/dC != 0 there. This is a computer-assisted enclosure: ball arithmetic with Cauchy-majorant tails, finite in its
+  dW/dC != 0 there. Calling this zero the C* of the root branch, where the real growing root s^2 passes through zero,
+  assumes that the decaying solution normalized as rho^(1/2 - mu) at fixed rho tends to its s = 0 limit as
+  kappa -> 0 along the real axis, which holds for mu > 1 (here mu = 2.45). The 6.0e-7 agreement with the shooting
+  solver supports that identification but does not prove it. This is a computer-assisted enclosure: ball arithmetic with Cauchy-majorant tails, finite in its
   operations and replayable. It is not a proof checked in a kernel.
 - The shooting solver's C* = 3.2770230 sits 6.0e-7 above the exact value. That is the size of the solver's
   discretization error at the threshold (fourth-order Runge-Kutta, step 0.02, throat start y0 = 1e-5 or 1e-6). The
