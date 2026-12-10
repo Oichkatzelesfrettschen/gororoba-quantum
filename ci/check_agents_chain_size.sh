@@ -15,14 +15,17 @@
 set -eu
 
 limit=${AGENTS_CHAIN_LIMIT:-32768}
+# use_git: 1 lists tracked guides through git; the self-test sets 0, so its
+# fixture tree is read by find wherever the temporary directory lies.
+use_git=1
 
 # list_guides ROOT: the AGENTS.md paths under ROOT, relative to it, one per
 # line; tracked files in a git checkout, every file otherwise.
 list_guides() {
-	if git -C "$1" rev-parse --git-dir >/dev/null 2>&1; then
+	if [ "$use_git" -eq 1 ] && git -C "$1" rev-parse --git-dir >/dev/null 2>&1; then
 		git -C "$1" ls-files -- 'AGENTS.md' '*/AGENTS.md'
 	else
-		(cd "$1" && find . -name AGENTS.md -type f | sed 's#^\./##')
+		(cd "$1" && find . -name AGENTS.md -type f)
 	fi
 }
 
@@ -48,6 +51,7 @@ check_root() {
 	guides=$(list_guides "$1")
 	while IFS= read -r guide; do
 		[ -n "$guide" ] || continue
+		guide=${guide#./}
 		count=$((count + 1))
 		bytes=$(chain_bytes "$1" "$(dirname "$guide")")
 		if [ "$bytes" -gt "$limit" ]; then
@@ -66,14 +70,17 @@ EOF
 	return "$failed"
 }
 
-# fill FILE BYTES: write BYTES bytes of text to FILE.
+# fill FILE BYTES: write BYTES zero bytes to FILE.
 fill() {
-	head -c "$2" /dev/zero | tr '\0' a >"$1"
+	dd if=/dev/zero of="$1" bs="$2" count=1 2>/dev/null
 }
 
 self_test() {
+	use_git=0
 	tmp=$(mktemp -d)
 	trap 'rm -r "$tmp"' EXIT
+	trap 'exit 130' INT
+	trap 'exit 143' TERM
 	mkdir -p "$tmp/good/sub" "$tmp/bad/sub"
 	fill "$tmp/good/AGENTS.md" 20000
 	fill "$tmp/good/sub/AGENTS.md" 12768
