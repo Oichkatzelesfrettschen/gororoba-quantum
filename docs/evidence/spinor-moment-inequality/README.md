@@ -35,7 +35,7 @@ Linux, Python 3.14.9, NumPy 2.5.4 and SciPy 1.18.1, and took 5 s on 32 workers.
   - The control cannot tell Theta from -Theta: -Theta fixes i V_r, where the identity also holds. The coordinate
     fixtures below separate them.
 - **Normalization.** 8|mu_r|^2 computed from the pairing <mu_r(psi), u (x) xi> = (1/4) Re <c(u) xi psi, psi> equals
-  the sum of squared expectations of equation (3.2) to 4.4e-16 (C3). This check shares the D generators with the
+  the sum of squared expectations of equation (3.2) to 4.5e-16 (C3). This check shares the D generators with the
   quadratic forms, so it cannot see a wrong scale there.
 - **Sharpness construction (C2).** The source's spinor X_a = E_aa / sqrt(min(r, 4)) in M_4(R) is mapped into the
   doublets through the real Bell bases {Phi+, i Phi-, i Psi+, Psi-} of the pairs (U_0, U_1) and (U_2, U_3), matched by
@@ -57,7 +57,7 @@ Linux, Python 3.14.9, NumPy 2.5.4 and SciPy 1.18.1, and took 5 s on 32 workers.
 | 5 | 80 | 0 | 5.8e-32 | 64 of 64 | 0 | 6.1e-35 |
 | 6 | 96 | 0 | 5.1e-33 | 64 of 64 | 0 | 1.7e-35 |
 
-- **Equality case at r = 3.** All 64 returned minimizers have reduced density operator within 1.6e-8 of I_6/6 on each of
+- **Equality case at r = 3.** All 64 returned minimizers have reduced density operator within 1.7e-8 of I_6/6 in maximum absolute entry (largest deviation 1.62e-8) on each of
   the four doublet-times-D factors. The theorem's equality clause states this for every minimizer; the run samples it.
 
 ## Scope
