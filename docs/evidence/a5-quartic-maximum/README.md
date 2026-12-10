@@ -35,7 +35,9 @@ three nonnegative polynomials.
    and zero elsewhere. For each ordered pair of increasing index pairs
    (ij,kl) with ε=ψᵢⱼₖₗ nonzero, take the squares of
    (A∧C)ᵢⱼ + ε(B∧D)ₖₗ and (A∧D)ᵢⱼ − ε(B∧C)ₖₗ.
-   Each row and each column occurs twice among the 42 pairings.
+   Each of the seven four-sets offers six choices for its first pair.
+   This gives 42 ordered pairings and two squares for each pairing.
+   Each row and each column occurs twice.
    Expanding these squares and applying the two-vector Lagrange identity
    gives 4(PQ−ψ(A,B,C,D)) for the entire mixed contribution.
 3. The scalar coordinates contribute
@@ -57,6 +59,19 @@ branch the signs reverse. Conversely either family makes every term zero.
 Thus the two components consist of (u,v,−v,u) and (u,v,v,−u), with
 (2u,2v) an orthonormal pair in seven dimensions.
 
+Biss, Dugger and Isaksen identify these two frame spaces with the unit
+pathions whose left multiplication has the maximum nullity 16
+(Corollary 14.7, p. 23). In the multiplication convention of `cd_core`,
+the sedenion unit i₄=(0,1) sends an imaginary pair (u,v) to (v,−u)
+by left multiplication. The two displayed components therefore have the
+form (a,±i₄a) for a=(u,v). Biss, Christensen, Dugger and Isaksen give
+the Gram eigenvalues 0, 1, 2 and 4 on this locus with multiplicities
+16, 8, 4 and 4 (Theorem 8.2, p. 15). Their spectrum gives
+tr(M²)=8+4·4+4·16=88 there. The deficit certificate proves that every
+unit pathion outside this locus has strictly smaller tr(M²).
+[Large annihilators in Cayley-Dickson algebras](https://arxiv.org/abs/math/0511691) ·
+[Eigentheory of Cayley-Dickson algebras](https://arxiv.org/abs/0905.2987)
+
 ## Stationary search and tangent check
 
 For an independent numerical search the 256 original dimension-32 random
@@ -66,13 +81,16 @@ Four orthogonal imaginary octonion blocks, each of norm 1/2, give a second
 start from each original sample. These are 256 paired inputs per family.
 
 L-BFGS-B maximizes the quotient tr(M²)/|x|⁴ with its analytic gradient.
-All 512 endpoints fall between 87.99999999999994 and 88.00000000000006
+In the pinned environment, all 512 endpoints fall between
+87.99999999999994 and 88.00000000000006
 when recomputed using the scalar product specification. The largest unit
 tangent gradient norm is 5.27 × 10⁻⁶ or less. Five starts (sphere indices
 68, 71, 175 and mixed indices 119, 183) return SciPy status 2, an abnormal
 line-search termination, and their endpoints satisfy those same residual
 bounds. The remaining 507 return success. A central finite difference
 checks the gradient to relative error 2.1 × 10⁻¹⁰.
+The endpoint range, counts and indices describe this run. Library builds
+can change L-BFGS-B termination on the eleven-dimensional set of maxima.
 
 The exact witness (e₁−e₁₀+e₁₈+e₂₅)/2 gives tr(M²)=88. Its sphere Hessian
 has eigenvalues −320, −256, −224, −192, −128, 0 with multiplicities
@@ -81,6 +99,41 @@ directions are independent and span the kernel. The unit basis in
 dimension 32 gives 32, the sedenion witness in dimension 16 gives 24,
 and the uniform vector with every product sign replaced by +1 gives 1024.
 [Numerical and exact controls](quartic_maximum.py) · [Output](search.json)
+
+## Distance from each endpoint to the two equality components
+
+For sign s=±1, the orthogonal Procrustes problem for the 7-by-2 matrix
+with columns u+sy and v−sw gives the nearest orthonormal two-frame.
+If UΣVᵀ is its thin singular value decomposition, the columns of
+UVᵀ/2 give the nearest half-frame (f,g). Expanding the squared distance
+to (f,g,−sg,sf) leaves a constant minus twice the dot products of this
+half-frame with the two columns. This gives the Euclidean distance to
+each entire equality component, including all four real coordinates.
+
+| Starting family | Near P=0 | Near Q=0 | Largest distance to the nearer component |
+|---|---:|---:|---:|
+| Sphere | 125 | 131 | 2.286 × 10⁻⁸ or less |
+| Four imaginary orthogonal blocks | 114 | 142 | 1.597 × 10⁻⁸ or less |
+
+The pinned replay records 256 endpoints in each family. All 512
+objectives round to 88.000000, while both components receive endpoints.
+A second replay on Python 3.14.10, NumPy 2.5.5 and SciPy 1.18.1 gives
+ten status-2 exits and the same component counts. Its largest chord
+distance is 2.662 × 10⁻⁸ or less.
+The replay checks a chord distance below 10⁻⁶ and a lower objective
+of 88−10⁻⁷. A measured objective above 88+10⁻⁷ triggers a rational
+evaluation of the binary64 endpoint. Each coordinate becomes an
+integer divided by the common power-of-two denominator. Homogeneity
+cancels the denominator from the quotient. A true rational overshoot
+reports the complete direction and fails the replay.
+
+A planted high score for the witness with real component 2⁻⁶⁰ gives an
+exact rational below 88. The untouched witness breaches the calibration
+bound 87. Sign reversal of the second sedenion conjugates the two
+integer witness Hessians, so both witnesses have the spectrum above.
+Each of the seven independent four-form sign reversals gives 24
+coefficient mismatches in each polynomial decomposition.
+[Endpoint checker](quartic_endpoints.py) · [Endpoint summary](endpoints.json)
 
 ## Replay
 
@@ -95,9 +148,18 @@ PYTHON=${PYTHON:-python3}
 dir=docs/evidence/a5-quartic-maximum
 "$PYTHON" "$dir/quartic_identity.py"
 "$PYTHON" "$dir/quartic_maximum.py"
+"$PYTHON" "$dir/quartic_endpoints.py" --check
 ```
 
 The search and the coefficient identity each have a [prediction recorded
 before their respective runs](PREDICTIONS.md). The upper bound uses the
 coefficient identity and nonnegativity. Search endpoints provide a
 separate numerical measurement.
+
+The endpoint check replays the 512 starts and verifies the retained
+summary's exact controls and numerical tolerances. Solver status counts
+and component counts describe the numerical library build. Add `--rows`
+to print both component distances, the tangent gradient norm, the
+objective and the solver status for each start. The original identity
+and search producers and their receipts are pinned at
+`868b091ff15976c1e6fd84e5453000cac87ad589`.
