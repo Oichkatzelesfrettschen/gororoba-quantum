@@ -238,6 +238,7 @@ def search(dim: int) -> dict[str, Any]:
             "reach_bound": sum(abs(v - target) <= REACH_TOL for v in values),
             "above_bound": sum(v > target + CONTROL_TOL for v in values),
             "max_iterations": max(r[2] for r in part),
+            "zero_iterations": sum(r[2] == 0 for r in part),
         }
         for value, point, _ in part:
             if value > best_value:
@@ -256,7 +257,7 @@ def search(dim: int) -> dict[str, Any]:
         "bound": str(bound(dim)),
         "starts": by_kind,
         "best": best_value,
-        "local_maxima": dict(sorted(histogram.items(), key=lambda kv: -float(kv[0]))),
+        "end_values": dict(sorted(histogram.items(), key=lambda kv: -float(kv[0]))),
         "best_spectrum": spectrum,
         "certificate": certificate(best, dim),
     }
@@ -270,7 +271,7 @@ def search(dim: int) -> dict[str, Any]:
 def verdicts(record: dict[str, Any]) -> dict[str, Any]:
     rows = {row["dim"]: row for row in record["search"]}
     out: dict[str, Any] = {}
-    out["C1"] = all(abs(v - d) <= CONTROL_TOL for d in (4, 8) for v in (float(k) for k in rows[d]["local_maxima"]))
+    out["C1"] = all(abs(v - d) <= CONTROL_TOL for d in (4, 8) for v in (float(k) for k in rows[d]["end_values"]))
     out["C2"] = abs(rows[16]["best"] - 24) <= 1e-7 and all(
         part["above_bound"] == 0 for part in rows[16]["starts"].values()
     )
