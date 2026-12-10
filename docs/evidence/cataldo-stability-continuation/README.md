@@ -40,6 +40,16 @@ of the radial-stability section) reads both.
   term. `odd-throat-gauge.md` shows that X'(0) of an odd mode is gauge at the throat. Both rest on the exact record
   `throat-structure.json` ([throat_structure.py](throat_structure.py)). [odd-gauge-check.md](odd-gauge-check.md) checks
   that gauge map in a general gauge, predictions first, and states its Lagrangian scope.
+  [outer-potential-exact.md](outer-potential-exact.md) replaces the fitted outer potential with its exact rational form,
+  proves the majorant abs(delta V) <= 14.3586 / rho^3 on rho >= 5 in ball arithmetic, and bounds the error of the
+  Liouville-Green decaying data on the boundary of the count rectangle (predictions first;
+  [outer_potential_exact.py](outer_potential_exact.py), [outer_tail_olver.py](outer_tail_olver.py)).
+  [whittaker-tail-comparison.md](whittaker-tail-comparison.md) designs a Whittaker comparison function for the outer tail
+  near the turning point, with an exploratory first-order run ([whittaker_tail_explore.py](whittaker_tail_explore.py),
+  records `whittaker-tail-explore.json` and `whittaker-tail-explore-nodes12.json`), a prediction for the enclosure
+  and the list of obstructions. [robin-start-term.md](robin-start-term.md) encloses, for the exact equation, the mismatch between
+  the Robin start and the decaying Liouville-Green data on the count-rectangle boundary, predictions first
+  ([robin_start_term.py](robin_start_term.py), records `robin-start-term.json` and `robin-start-term-400.json`).
 
 ## Counting roots past the last accepted step
 

@@ -222,6 +222,7 @@ repository-relative; a branch name stands for its worktree.
 ||||||| da535fc47
 | [cataldo-tangential-response-sweep/README.md](cataldo-tangential-response-sweep/README.md) | codex daybreak-blue medium and agy Neon medium red team, then the Advisor, on the tangential-response profile sweep (PR 1199): the T4 selection corrected, two reported numbers fixed |
 | [cataldo-odd-gauge-check/README.md](cataldo-odd-gauge-check/README.md) | agy Neon medium red team of the odd throat gauge note, reconciled by the Advisor, then the predictions-first gauge-map check: Lagrangian scope stated, I0 = 0 checked in a general gauge |
+| [cataldo-outer-potential-exact/README.md](cataldo-outer-potential-exact/README.md) | Local pair and Advisor on the exact outer potential and the Olver-Langer tail bound: exact-rational domain endpoints, upward rounding of published bounds, a left-edge split that tiles the exact rectangle, run 5; Robin-start and Whittaker records folded in; three local rounds and the Advisor |
 
 The [Tuna projector campaign review](tuna-projector-campaign-review.md) and its
 [model provenance](tuna-projector-campaign-review.json) separate QX conformance, bounded hardware qualification and causal successors.

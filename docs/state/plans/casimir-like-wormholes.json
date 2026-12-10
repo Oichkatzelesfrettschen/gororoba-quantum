@@ -986,6 +986,282 @@
             }
           ],
           "scope_sha256": "6a2eb0bc7411b9af2379de1637607341b83fceb5da9fc8d9be4fa400af0bc04f"
+        },
+        {
+          "result": "Item 2 narrowed, not closed, by the predictions-first record outer-potential-exact.md (predictions in b0e1b619e). The exact rational outer potential gives a ball-arithmetic majorant abs(delta V) <= 14.3585 / rho^3 on rho >= 5 for C in [16/5, 10] (P1 pass), which removes the fitted-majorant obstruction of outer-tail-remainder-bound.md. An Olver-Langer enclosure bounds the error of the Liouville-Green decaying data on the boundary of the count rectangle by V <= 0.0496 at l_out = 10000 and V <= 0.6136 at l_out = 2000 (P2, P4, P5 pass); at l_out = 400 the bound is 10.46 (P3 fails), approximant error near the turning point. Open: epsilon(kappa) at the near-threshold rows, the solver's Robin start against the approximant, and a Whittaker comparison for a small left-edge bound at l_out = 2000; items 1 and 5 wait on them. The step stays todo.",
+          "observed_at": "2026-12-09T21:06:11+00:00",
+          "revision": "2a5fdbb8960c2a7e22912d3e3e8fef9381839d43",
+          "evidence": [
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer-potential-exact.md",
+              "sha256": "aede79932eb8c351d0c268bfc96552b7c3b38137b0ab26788be193e4aa4ab61d"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer-potential-exact.json",
+              "sha256": "e0fe9386a7358f9453c0a29363bde3aeaed70f9a815c931fab428614a422c260"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer-tail-olver.json",
+              "sha256": "3d8fe1540aebf0a3fd4d7d4df2e8d5a2012caf271d209a444cb00a5d5703ca6c"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer_potential_exact.py",
+              "sha256": "017d9feb37af374e01990a25ef20b19bb36b673ff465df001805f7cd10e78978"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer_tail_olver.py",
+              "sha256": "c35a37bf3db84aaadfab53b5a3ddce3372bda013e81a5f45fbe2e6325569322d"
+            }
+          ],
+          "scope_sha256": "6a2eb0bc7411b9af2379de1637607341b83fceb5da9fc8d9be4fa400af0bc04f"
+        },
+        {
+          "result": "Item 2 narrowed, not closed. outer-potential-exact.md (predictions in b0e1b619e; run 4 on exact-rational domain endpoints after the local review): ball-arithmetic majorant abs(delta V) <= 14.3586 / rho^3 on rho >= 5 for C in [16/5, 10] (P1 pass); Olver-Langer bound of the Liouville-Green decaying data on the count-rectangle boundary V <= 0.04961 at l_out = 10000 and V <= 0.6136 at l_out = 2000 (P2, P4, P5 pass), V <= 10.462 at l_out = 400 (P3 fails). robin-start-term.md (predictions in 651387a29): the solver's Robin start against the Liouville-Green data has relative mismatch R <= 0.0929 at l_out = 10000 on every edge, no usable left-edge margin at 2000 (R <= 5.783). whittaker-tail-comparison.md (design, exploratory): first-order Whittaker errors 700 to 2000 times below the LG bound near the turning point, with predictions R1 and R2 for a rigorous run and its obstruction list. Open: epsilon(kappa) at the near-threshold rows and the rigorous Whittaker enclosure; items 1 and 5 wait on them. The step stays todo.",
+          "observed_at": "2026-12-10T02:29:48+00:00",
+          "revision": "5719c204dc43697957430b32b807f9494d571971",
+          "evidence": [
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer-potential-exact.md",
+              "sha256": "054b36cf81e690b7d2f55d7aaa01117e23762783f9967146341871ec00e89cc9"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer-potential-exact.json",
+              "sha256": "e0fe9386a7358f9453c0a29363bde3aeaed70f9a815c931fab428614a422c260"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer-tail-olver.json",
+              "sha256": "c95300fd093858696f2bf1c641d1bddcf14f8096857ab462f307674cccabfc49"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer_potential_exact.py",
+              "sha256": "bad36d33eb660dae509dda8bddf5e54df2a5b83e81495bbf6baf7ff37218b268"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer_tail_olver.py",
+              "sha256": "9c5d57edc663b616305bc3d3b4cfb7f3cfa512ab66f4af01cb7a9fcbd8b6205f"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/robin-start-term.md",
+              "sha256": "e0305ed50698fb3e7a51bf8808ddbf8789631e85aff2ddcbdb66ad06df1a871e"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/robin-start-term.json",
+              "sha256": "fd791b93935db1cf6f33a6d903d2d5ba84802a63152078ad2f7c0f6b237457f8"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/robin-start-term-400.json",
+              "sha256": "70123bed43a7652ee2b5110efba4349db37eba466ae3f609c6a2aeaf20a8d717"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/robin_start_term.py",
+              "sha256": "382d05eca5a4a91d461eba15e0e1d54561d05348ac3d94a881bc71cdfefe9376"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/whittaker-tail-comparison.md",
+              "sha256": "abce72422d13e74dac903d65ba9844885be50727d6709e7b372cbe9a58361c4e"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/whittaker_tail_explore.py",
+              "sha256": "46c820e43402baebf77b5a32b738e3998646daa9436af63c8ad263e35d64509a"
+            },
+            {
+              "ref": "docs/archive/reviews/cataldo-outer-potential-exact/README.md",
+              "sha256": "98cd5ece30ca6363b51fe18e9c2fb18a2fbc1386d0ae6abf7cc033157a8c7950"
+            }
+          ],
+          "scope_sha256": "6a2eb0bc7411b9af2379de1637607341b83fceb5da9fc8d9be4fa400af0bc04f"
+        },
+        {
+          "result": "Item 2 narrowed, not closed; supersedes the figures of the 2026-12-09 receipts on this step (they printed bounds rounded down and predate the corrected domain). outer-potential-exact.md (predictions in b0e1b619e; run 5 after two local review rounds: exact-rational domain endpoints, left-edge split that keeps the real bracket of Re s = 7/10000): ball-arithmetic majorant abs(delta V) <= 14.3586 / rho^3 on rho >= 5 for C in [16/5, 10] (P1 pass); Olver-Langer bound of the Liouville-Green decaying data on the count-rectangle boundary V <= 0.04961 at l_out = 10000 and V <= 0.6136 at l_out = 2000 (P2, P4, P5 pass), V <= 10.462 at l_out = 400 (P3 fails). robin-start-term.md (predictions in 651387a29, run 5): for the exact equation the Robin start differs from the Liouville-Green decaying data by R <= 0.0929 of the Liouville-Green separation scale at l_out = 10000 on every edge; at 2000 the left edge has R <= 5.783, dominated by the Olver factor; the solver-table error is not enclosed. whittaker-tail-comparison.md (design, exploratory): first-order Whittaker errors 700 to 2000 times below the LG bound near the turning point, conditional on an open monotone-modulus certificate, with predictions R1 and R2 for a rigorous run. Open: epsilon(kappa) at the near-threshold rows and the rigorous Whittaker enclosure; items 1 and 5 wait on them. The step stays todo.",
+          "observed_at": "2026-12-10T06:15:52+00:00",
+          "revision": "3dfa661cc0c1240438c5c15dc79a33ff5dad277b",
+          "evidence": [
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer-potential-exact.md",
+              "sha256": "3b6886578738468dc46dee7c73837d58d960d5f96055b16fbd39f458a1016df3"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer-potential-exact.json",
+              "sha256": "e0fe9386a7358f9453c0a29363bde3aeaed70f9a815c931fab428614a422c260"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer-tail-olver.json",
+              "sha256": "ac1291e9e2bd01ff5b9264f858d20e72f2da78922398b8312ce314d82191be8a"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer_potential_exact.py",
+              "sha256": "bad36d33eb660dae509dda8bddf5e54df2a5b83e81495bbf6baf7ff37218b268"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer_tail_olver.py",
+              "sha256": "1aae0292fde81c46dc6d706cbd77bfc5c0e5a2827eed0eafbb0863d435861dc5"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/robin-start-term.md",
+              "sha256": "d1b2822f80ccb25bdb44847ba0bd6d868e0043988f6eb97bc37355681ca04002"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/robin-start-term.json",
+              "sha256": "94896d38accea793845c6a6355589a10fce94ae0955db1d5de6ba39ebf5d36ac"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/robin-start-term-400.json",
+              "sha256": "d5b55a783360e59bc707899f0e5651593794b0799f2e7c9422ae1e4beb9f4303"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/robin_start_term.py",
+              "sha256": "b7291615b0e4ebd59f8f69137156dcacbd3020cc7cd28b50981df91a7eb373d1"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/whittaker-tail-comparison.md",
+              "sha256": "b1281aa23fbe85f87f4b5da2bf6a1187caaef848998ef9506c226c58b3f4cd31"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/whittaker_tail_explore.py",
+              "sha256": "46c820e43402baebf77b5a32b738e3998646daa9436af63c8ad263e35d64509a"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/whittaker-tail-explore.json",
+              "sha256": "7b647244734f0eec70f0ab63c0284bf82c34612e22fad7942b6f0ee27f28b233"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/whittaker-tail-explore-nodes12.json",
+              "sha256": "01cebb87796db98e185b2dd5f02edbc6092dcc80e2bd22eb55dadf0fa8390bf9"
+            },
+            {
+              "ref": "docs/archive/reviews/cataldo-outer-potential-exact/README.md",
+              "sha256": "8b2a6820455d9c7c9276910d479cb3acf56f668571016a33765d5d9a65e4c724"
+            }
+          ],
+          "scope_sha256": "6a2eb0bc7411b9af2379de1637607341b83fceb5da9fc8d9be4fa400af0bc04f"
+        },
+        {
+          "result": "Item 2 narrowed, not closed; supersedes the figures and wording of the earlier receipts on this step (the 2026-12-09 receipts printed bounds rounded down and predate the corrected domain; the run 5 receipt mis-stated the unit of R). outer-potential-exact.md (predictions in b0e1b619e; run 5 after three local review rounds: exact-rational domain endpoints, a left-edge split that tiles the exact rectangle around Re s = 7/10000): ball-arithmetic majorant abs(delta V) <= 14.3586 / rho^3 on rho >= 5 for C in [16/5, 10] (P1 pass); Olver-Langer bound of the Liouville-Green decaying data on the count-rectangle boundary V <= 0.04961 at l_out = 10000 and V <= 0.6136 at l_out = 2000 (P2, P4, P5 pass), V <= 10.462 at l_out = 400 (P3 fails). robin-start-term.md (predictions in 651387a29, run 5): for the exact equation, the Robin start differs from the Liouville-Green decaying data by R <= 0.0929 of the local decay rate q abs(f^(1/2)) at l_out = 10000 on every edge (4.7 percent of the Liouville-Green separation 2 q abs(f^(1/2))); at 2000 the left edge has R <= 5.783, dominated by the Olver factor; the solver-table error is not enclosed. whittaker-tail-comparison.md (design, exploratory): quadrature estimates of the first-order Whittaker kernel integral V_K lie 700 to 2000 times below the LG bound near the turning point; the analytic bound R1 is conditional on an open monotone-modulus certificate; predictions R1 to R3 stand for a rigorous run. Open: epsilon(kappa) at the near-threshold rows and the rigorous Whittaker enclosure; items 1 and 5 wait on them. The step stays todo.",
+          "observed_at": "2026-12-10T06:36:19+00:00",
+          "revision": "85cc7eb3c6a06a09a67ec24532e860b10e5283a8",
+          "evidence": [
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer-potential-exact.md",
+              "sha256": "a2fe02f3d3df041c4e029018f980f7e9c2cd2aa9ca521c7e34b70ac2490b1430"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer-potential-exact.json",
+              "sha256": "e0fe9386a7358f9453c0a29363bde3aeaed70f9a815c931fab428614a422c260"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer-tail-olver.json",
+              "sha256": "ac1291e9e2bd01ff5b9264f858d20e72f2da78922398b8312ce314d82191be8a"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer_potential_exact.py",
+              "sha256": "bad36d33eb660dae509dda8bddf5e54df2a5b83e81495bbf6baf7ff37218b268"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer_tail_olver.py",
+              "sha256": "4ca0636f3a76c2f6748638843ff884dc746f774ddf4f55994892482d93db3913"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/robin-start-term.md",
+              "sha256": "b559ad7d5b73470d6230b891f41aa9f59b94dadd8fe578ecad69cbdc62a64528"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/robin-start-term.json",
+              "sha256": "94896d38accea793845c6a6355589a10fce94ae0955db1d5de6ba39ebf5d36ac"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/robin-start-term-400.json",
+              "sha256": "d5b55a783360e59bc707899f0e5651593794b0799f2e7c9422ae1e4beb9f4303"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/robin_start_term.py",
+              "sha256": "b7291615b0e4ebd59f8f69137156dcacbd3020cc7cd28b50981df91a7eb373d1"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/whittaker-tail-comparison.md",
+              "sha256": "061c4136db0be431c7153fd5256b184a8ecf5ddccb971ee30c0671e7d833c2b3"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/whittaker_tail_explore.py",
+              "sha256": "46c820e43402baebf77b5a32b738e3998646daa9436af63c8ad263e35d64509a"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/whittaker-tail-explore.json",
+              "sha256": "7b647244734f0eec70f0ab63c0284bf82c34612e22fad7942b6f0ee27f28b233"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/whittaker-tail-explore-nodes12.json",
+              "sha256": "01cebb87796db98e185b2dd5f02edbc6092dcc80e2bd22eb55dadf0fa8390bf9"
+            },
+            {
+              "ref": "docs/archive/reviews/cataldo-outer-potential-exact/README.md",
+              "sha256": "77ad964c31dd08d8686baabe588d523c761533e5ebbad20e60ac0e28f5911f39"
+            }
+          ],
+          "scope_sha256": "6a2eb0bc7411b9af2379de1637607341b83fceb5da9fc8d9be4fa400af0bc04f"
+        },
+        {
+          "result": "Item 2 narrowed, not closed; supersedes every earlier receipt on this step, after three local review rounds and the Advisor (the 2026-12-09 receipts printed bounds rounded down and predate the corrected domain; the run 5 receipts mis-stated the unit of R or bound review-record bytes since revised). outer-potential-exact.md (predictions in b0e1b619e; run 5 after three local review rounds: exact-rational domain endpoints, a left-edge split that tiles the exact rectangle around Re s = 7/10000): ball-arithmetic majorant abs(delta V) <= 14.3586 / rho^3 on rho >= 5 for C in [16/5, 10] (P1 pass); Olver-Langer bound of the Liouville-Green decaying data on the count-rectangle boundary V <= 0.04961 at l_out = 10000 and V <= 0.6136 at l_out = 2000 (P2, P4, P5 pass), V <= 10.462 at l_out = 400 (P3 fails). robin-start-term.md (predictions in 651387a29, run 5): for the exact equation, the Robin start differs from the Liouville-Green decaying data by R <= 0.0929 of the local decay rate q abs(f^(1/2)) at l_out = 10000 on every edge (4.7 percent of the Liouville-Green separation 2 q abs(f^(1/2))); at 2000 the left edge has R <= 5.783, dominated by the Olver factor; the solver-table error is not enclosed. whittaker-tail-comparison.md (design, exploratory): quadrature estimates of the first-order Whittaker kernel integral V_K lie 700 to 2000 times below the LG bound near the turning point; the analytic bound R1 is conditional on an open monotone-modulus certificate; predictions R1 to R3 stand for a rigorous run. Open: epsilon(kappa) at the near-threshold rows and the rigorous Whittaker enclosure; items 1 and 5 wait on them. The step stays todo.",
+          "observed_at": "2026-12-10T07:11:15+00:00",
+          "revision": "e73be81692a465687d94400833c854c46b5c54a6",
+          "evidence": [
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer-potential-exact.md",
+              "sha256": "3cfe97d9467496d3c2f989eefbe458c488c5ddbdf27fd2955e67e81ee3c03be4"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer-potential-exact.json",
+              "sha256": "e0fe9386a7358f9453c0a29363bde3aeaed70f9a815c931fab428614a422c260"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer-tail-olver.json",
+              "sha256": "ac1291e9e2bd01ff5b9264f858d20e72f2da78922398b8312ce314d82191be8a"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer_potential_exact.py",
+              "sha256": "bad36d33eb660dae509dda8bddf5e54df2a5b83e81495bbf6baf7ff37218b268"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer_tail_olver.py",
+              "sha256": "4ca0636f3a76c2f6748638843ff884dc746f774ddf4f55994892482d93db3913"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/robin-start-term.md",
+              "sha256": "b559ad7d5b73470d6230b891f41aa9f59b94dadd8fe578ecad69cbdc62a64528"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/robin-start-term.json",
+              "sha256": "94896d38accea793845c6a6355589a10fce94ae0955db1d5de6ba39ebf5d36ac"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/robin-start-term-400.json",
+              "sha256": "d5b55a783360e59bc707899f0e5651593794b0799f2e7c9422ae1e4beb9f4303"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/robin_start_term.py",
+              "sha256": "b7291615b0e4ebd59f8f69137156dcacbd3020cc7cd28b50981df91a7eb373d1"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/whittaker-tail-comparison.md",
+              "sha256": "0d8d1e825e58284f4d4ce535bdcbd724fad6807260e8e3f8346fcc81a6d5f535"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/whittaker_tail_explore.py",
+              "sha256": "46c820e43402baebf77b5a32b738e3998646daa9436af63c8ad263e35d64509a"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/whittaker-tail-explore.json",
+              "sha256": "7b647244734f0eec70f0ab63c0284bf82c34612e22fad7942b6f0ee27f28b233"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/whittaker-tail-explore-nodes12.json",
+              "sha256": "01cebb87796db98e185b2dd5f02edbc6092dcc80e2bd22eb55dadf0fa8390bf9"
+            },
+            {
+              "ref": "docs/archive/reviews/cataldo-outer-potential-exact/README.md",
+              "sha256": "96376b6afe9adfb0ec78cd99faddaf0a7d93792cc71325e60e9bc9b13c2fe0b9"
+            }
+          ],
+          "scope_sha256": "6a2eb0bc7411b9af2379de1637607341b83fceb5da9fc8d9be4fa400af0bc04f"
         }
       ]
     },
