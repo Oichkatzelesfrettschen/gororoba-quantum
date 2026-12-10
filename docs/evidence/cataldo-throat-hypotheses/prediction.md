@@ -154,3 +154,73 @@ precedes its run; all four are post-review re-analyses of the retained grid or n
   g_D N_D = 1 is about 1e-5 of it. Counts against: a ratio above 1e-4.
 - **Jost tail against the Taylor steps.** At s = 1, Taylor steps from the Jost solution at x = 20 reach x = 15 within
   1e-40 of the Jost solution there, while the bare plane wave e^(isx) differs from it by more than 1e-6.
+
+## Addendum 5: catalog extensions, the symbolic intercept and the static-vacuum estimate
+
+Written at 2026-12-10T16:28:36Z, before any computation of this addendum. The closed forms below come from hand derivations made
+before this record; each run checks one. Source numbers marked "read" were read from the cited page before this
+addendum.
+
+- **(f) symbolic assembly.** Inputs: the zero-energy solutions v = sqrt(1 + x^2) arccot x and w = sqrt(1 + x^2), with
+  Wronskian v w' - v' w = 1; inner corrections v1 = -w int_0^x v^2 + v int_0^x v w and w1 = -w int_0^x v w + v int_0^x w^2,
+  so that f = A (v + s^2 v1) + B (w + s^2 w1) gives f(0) = A pi/2 + B and f'(0) = -A exactly; the outer first Born term
+  f1(rho) = e^(i rho) (1/(6 rho^2) + i/(3 rho)) - (2/3) e^(-i rho) E1(-2 i rho), rho = s x; and matching of the x^0 and
+  x^1 coefficients in the overlap. Predictions: SymPy evaluates I = int_0^inf (v^2 - 1) dx = (pi/6)(4 ln 2 - 1) and
+  C = lim (int_0^x v w - x^2/2 - (2/3) ln x) = 8/9 from their integrals; f1 = 1/(6 rho^2) + i/(2 rho)
+  + (2/3)(gamma + ln 2 rho) - 5/12 - i pi/3 + i rho (41/36 - (2/3)(gamma + ln 2 rho)) - (pi/3) rho + O(rho^2 ln rho);
+  and the assembly gives d = 50/9 - (8/3) gamma - (16/3) ln 2 and the linear coefficient e = 8/3, each with a symbolic
+  difference that simplifies to zero. Counts against: a nonzero difference, or a rho ln rho coefficient other than
+  -2i/3, the value the inner -(2/3) x ln x term of w1 requires.
+- **(f) integer relation.** Inputs: R(s) = D - (8/3) ln(1/s) from the Taylor-Jost solver of addendum 3, returned as
+  mpmath strings, at s = 1e-35 with 120 digits and matching radius 200/s; refinements at 140 digits and at 300/s.
+  Predictions: |R - d_closed| < 1e-33 (the linear term e s is 2.7e-35); the refinements move R by less than 1e-40;
+  PSLQ on (R, 1, gamma, ln 2, pi, ln 3, zeta(3)) at 30 digits returns (9, -50, 24, 48, 0, 0, 0) up to sign; PSLQ on
+  R + 1e-20 returns no relation of coefficient norm below 1e4. At s = 1e-18 and 80 digits, (R - d_closed)/s lies
+  within 1e-12 of 8/3, and PSLQ on (e, 1, pi, gamma, ln 2) returns (3, -8, 0, 0, 0). Counts against: a different
+  relation, a nonzero coefficient on pi, ln 3 or zeta(3), no relation on R, or a relation on the perturbed R.
+- **Static-vacuum estimate, two-dimensional and s-wave.** Inputs: the omega = 3 metric reduced to
+  ds^2 = e^(2 phi)(-dt^2 + dr*^2), e^(2 phi) = (3r/(3r + r0))^2, dr/dr* = F = sqrt(3 (r - r0)/(3r + r0)); r* covers the
+  line and phi vanishes at both ends, so the conformal vacuum of the (t, r*) modes is the static vacuum; the Polyakov
+  stress tensor T_uu = T_vv = -(hbar/(48 pi))(phi'^2 - phi''), T_uv = hbar phi''/(48 pi), ' = d/dr*; static-observer
+  density e2 = e^(-2 phi)(2 phi'' - phi'^2) hbar c/(24 pi); the s-wave estimate e2/(4 pi r^2). Hand results:
+  e2(r0) = +hbar c/(72 pi r0^2), the estimate k = +1/(288 pi^2) = +3.52e-4 in units hbar c/r0^4, and
+  e2 -> -hbar c r0/(18 pi r^3) at large r. Predictions: SymPy reproduces both; a finite-difference evaluation on a
+  numerically integrated r* grid agrees within 1e-6 relative at r = 1.001 r0 and 2 r0; e2 changes sign exactly once.
+  Control on the same code path: Schwarzschild, e^(2 phi) = 1 - r_h/r, gives the static (Boulware) T_uu(r_h)
+  = -kappa^2/(48 pi), kappa = 1/(2 r_h), and with the Unruh constant t_u = kappa^2/(48 pi) a flux kappa^2/(48 pi) at
+  infinity. Decision rule: |k| >= 1e3 scopes a four-dimensional mode-sum computation; below it the gap stays open
+  with the estimate recorded, since a two-dimensional conformal field neither fires nor clears the note's falsifier,
+  which concerns the four-dimensional minimally coupled scalar. Prediction: |k| below 1e-2, so no four-dimensional
+  scope. Counts against: |k| >= 1e3, or a control off by more than 1e-12 relative.
+- **Scale rows.** A density of magnitude K hbar c/L^4 matches the omega = 3 need c^4/(24 pi G r0^2) at
+  L = (24 pi K)^(1/4) sqrt(l_P r0); only K can be wrong in a row. Predictions, with L at r0 = 1e-15 m:
+  - massless Dirac field between bag plates: K = 7 pi^2/2880 (Johnson's energy per area, read as eq. 38 of
+    arXiv:hep-th/0206114), a mean density; (24 pi K)^(1/4) = 1.15969, L = 1.474e-25 m;
+  - ordinary periodic direction, massless scalar: the massless limit of eq. 52 of arXiv:1107.2557 (derived here, [I])
+    gives rho = -pi^2/(90 L^4), with mixed stress diag(1, 1, 1, -3) times rho, so p_z = 3 rho, p_perp = -rho, and the
+    null condition fails only along the periodic direction; factor 1.69572, L = 2.156e-25 m;
+  - compact extra dimension: eq. 52 at D = 4, integrated over the circle, gives rho_4 = -3 zeta(5)/(4 pi^2 L^4) per
+    scalar, with every non-compact diagonal entry equal to the time entry, so rho_4 + p_4 = 0 along every
+    four-dimensional null vector: a negative vacuum energy that cannot open a throat at any L;
+  - horizon (Unruh state): the Killing-energy flux through the future horizon, s-wave Polyakov estimate,
+    K = 1/(768 pi^2) with L = r_h; factor 0.315809, r_h = 4.01e-26 m, a hole of r_h c^2/(2G) = 27 kg;
+  - rotating vacuum: the superradiant band 0 < omega < m Omega (Brito, Cardoso and Pani, arXiv:1501.06570, eqs. 1.1
+    and 3.47, read), where the co-rotating energy change dE(1 - m Omega/omega) has the opposite sign of dE; a
+    mechanism row with no length, like the helium entry.
+  Counts against: a script value of K or of the factor off its closed form by 1e-9 relative, or a four-dimensional
+  null violation in the reduced extra-dimension stress.
+- **Throat self-vacuum (an elucidation, [I], not a test).** The two-dimensional estimate is the case L = r0:
+  e/rho_need = l_P^2/(12 pi r0^2). Hochberg, Popov and Sushkov (arXiv:gr-qc/9701064, read) find self-consistent
+  throats near 67 l_P at xi = 1/6 with f(0) = f''(0) = 1 in Planck units; the identity reads that redshift curvature
+  as the scale L = sqrt(l_P r0), about 8 l_P there.
+- **Interacting dark radiation.** Inputs (read): Blinov and Marques-Tavares, arXiv:2003.08387, eq. 2.7,
+  N_fld = (8/7)(11/4)^(4/3)(T_d/T_gamma)^4 N_d with N_d counting two-state bosons, and eq. 4.1,
+  N_d (T_d/T_gamma)^4 <= 0.087 with N_eff = 3.046 fixed and <= 0.14 with both free (Planck TT,TE,EE + BAO, 95 percent).
+  The fixed model is the one for a decoupled sector beside standard neutrinos. A dark photon and N_D Dirac fermions
+  count N_d = 1 + 7 N_D/4, so N_fld = (8/7 + 2 N_D) x^4 with x = T_D/T_nu, the free-streaming expression. Predictions:
+  ceilings N_fld <= 0.3831 (fixed) and 0.6164 (free); at x = 0.4652, three flavors fit the fixed bound (0.3347; four
+  give 0.4284) and five the free one (0.5221; six give 0.6158, within 1e-3 of the edge and left undecided); the
+  N_D = 1 temperature ceilings are x < 0.5909 and 0.6655. The fluid reading loosens the free-streaming count from two
+  to three, so the record states a bracket, not a resolution. The sector is a fluid at recombination when its
+  scattering rate, of order alpha_D^2 T_D, exceeds the Hubble rate, which takes alpha_D above a value between 1e-15
+  and 1e-13 [I]. Counts against: a different flavor count, or a ceiling outside 1e-3 relative.
