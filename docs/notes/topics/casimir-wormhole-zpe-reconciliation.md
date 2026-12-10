@@ -123,7 +123,7 @@ Ford and Roman (`arXiv:gr-qc/9510071v1`, *Phys. Rev. D* 53, 5496, 1996 — disti
     difference rho - rho_vacuum, and the static ratio 5.70e76 compares the required density with that difference
     bound alone. The vacuum term would move the bound by k (32 pi^2/3) (c tau_0/r_0)^4 = 1.1e-7 k relative, for
     rho_vacuum = k hbar c/r_0^4 at c tau_0 = 5.71e-3 r_0. The third digit of the static ratio therefore stands unless
-    |k| exceeds about 1e4. Falsifier: a computed static-vacuum density at the throat above 1e4 hbar c/r_0^4.
+    |k| exceeds about 1e4. Falsifier: a computed static-vacuum density at the throat of magnitude above 1e4 hbar c/r_0^4.
   - *Radial free-fall observer: Fewster and Smith, then Kontou and Olum.* Fewster and Smith (`arXiv:gr-qc/0702056`,
     *Ann. Henri Poincare* 9, 425, 2008) prove an absolute inequality, one that needs no reference state. It holds
     for the minimally coupled Klein-Gordon field on a four-dimensional globally hyperbolic spacetime, in any Hadamard
@@ -376,7 +376,8 @@ integration with an analytic leading-order check); the rest is arithmetic on con
   Helium serves the cryogenics of a Casimir measurement; an analog metric in a superfluid describes how
   quasiparticles propagate, the class of the Schine cone in the evidence ladder [I].
 - **Other domains** [E][I]. A Lorentz-invariant vacuum energy has T_mn = -rho g_mn, so rho + p = 0: the QCD vacuum
-  (for every bag constant; the record's (145 to 200 MeV)^4 are illustrative inputs without an opened source) saturates the null energy condition and violates none.
+  (for every bag constant; the record's (145 to 200 MeV)^4 are illustrative inputs without an opened source) saturates the null energy condition and violates it for no bag constant; a positive vacuum density violates the
+  strong energy condition (rho + 3p = -2 rho) and a negative one the weak.
   A squeezed single mode of wavelength 1 fm in a cube of that side reaches a transient negative density near
   pi hbar c/lambda^4 = 9.9e34 J/m^3, a model scale whose period average is positive and which is 6.2e-38 of the
   femtometer throat's need. A non-minimally coupled scalar lies outside the Ford-Roman proof domain (section 4).
@@ -535,7 +536,9 @@ checked against analytic leading-order laws.
 
 ## Negative energy by mechanism, and the gap ledger [P][E][I]
 
-Negative energy belongs to a state of a field, never to a species. Each entry below names the field state, the
+For fields with positive kinetic terms, negative energy belongs to a state of a field, never to a species: ordinary
+particle and antiparticle excitations carry positive energy, and the local renormalized stress depends on the state,
+the stress operator and the geometry. Each entry below names the field state, the
 quantity that goes negative, the bound that limits it and its size against the throat's need c^4/(24 pi G r0^2).
 [scripts/cataldo_throat_hypotheses.py](../../../scripts/cataldo_throat_hypotheses.py) computes the numbers (record
 sections `catalog`, `mmp_dark` and `corrections`), each predicted in addendum 3 of the
@@ -544,8 +547,10 @@ sections `catalog`, `mmp_dark` and `corrections`), each predicted in addendum 3 
 - **Classical exceptions** [P]. The rule that only quantum effects violate the null energy condition holds for
   minimally coupled fields with positive kinetic terms. A classical massless conformally coupled scalar violates it
   through its improved stress tensor and supports exact traversable wormholes (Barcelo and Visser,
-  arXiv:gr-qc/9908029, abstract), and a ghost violates it through its negative kinetic term (the antimatter entry of
-  the section above). The Standard Model contains neither.
+  arXiv:gr-qc/9908029, abstract), in which the effective Newton constant changes sign between the two ends; a ghost
+  violates it through its negative kinetic term (the antimatter entry of the section above). The Standard Model has no
+  ghost and no massless conformal scalar; its Higgs field carries an unmeasured curvature coupling, and for conformal
+  coupling the effective Newton constant changes sign only at field values of order the Planck mass [I].
 - **Boundary (Casimir) states of the electromagnetic field** [P][E]. Between ideal plates rho = -pi^2 hbar c/(720 a^4)
   and the normal pressure is 3 rho (section 1), so rho + p_perp = 4 rho is negative for null rays that cross the gap:
   the null-null stress component goes negative. Matching the throat's need takes a spacing a = sqrt(r_G r0), the
@@ -555,25 +560,29 @@ sections `catalog`, `mmp_dark` and `corrections`), each predicted in addendum 3 
 - **Squeezed states of light** [P][E]. A squeezed vacuum lowers the field variance below the vacuum level for part of
   each cycle and raises it for the rest. For one mode the normal-ordered energy density ranges from
   -(1 - e^(-2r))/2 to (e^(2r) - 1)/2 quanta per mode volume, with the positive mean sinh^2 r. Squeezing of 15 dB is
-  measured (Vahlbruch et al., arXiv:2411.07379, abstract), which gives r = 1.727 and a minimum of -0.4842 quanta
-  against the limit -1/2. Riek et al. sampled the electric field in time and found subcycle intervals with noise below
+  measured as quadrature noise (Vahlbruch et al., Phys. Rev. Lett. 117, 110801, deposited as arXiv:2411.07379,
+  abstract), which gives r = 1.727 and a minimum of -0.4842 quanta against the limit -1/2; the conversion to a local
+  energy density depends on the mode shape [I]. Riek et al. sampled the electric field in time and found subcycle intervals with noise below
   the vacuum level, beside segments of enhanced fluctuation (arXiv:1611.06773, abstract), a direct observation of a
-  below-vacuum field variance. The flat Ford-Roman inequality rho_bar >= -3 hbar/(32 pi^2 c^3 tau^4) (massless scalar,
-  Lorentzian sampling; section 4) lets the throat's density last at most c tau = (9/(4 pi))^(1/4) sqrt(l_P r0), which
-  is 1.17e-25 m at a femtometer.
+  below-vacuum field variance, from which a negative local energy density is inferred [I]. The flat Ford-Roman inequality rho_bar >= -3 hbar/(32 pi^2 c^3 tau^4) (massless scalar,
+  Lorentzian sampling; section 4) allows a Lorentzian average equal to the throat's density only for a sampling width
+  c tau <= (9/(4 pi))^(1/4) sqrt(l_P r0), 1.17e-25 m at a femtometer; the two photon polarizations double the
+  coefficient and lengthen the width by 2^(1/4). Both are density and width comparisons, not a source with the full
+  throat stress tensor.
 - **One identity behind both scales** [I]. A quantum negative density has the form -K hbar c/L^4 for some length L of
   the state, and equating it with c^4/(24 pi G r0^2) gives L = (24 pi K)^(1/4) sqrt(l_P r0). A femtometer throat asks
   for structure at about 1e-25 m, ten orders of magnitude below the throat itself; the thin negative-energy band of
   Ford and Roman (section "The amplitude ratio as a count") is the same identity.
 - **Moving boundaries** [P]. The dynamical Casimir effect, observed in a superconducting circuit whose electrical
   length is modulated near 11 GHz, turns vacuum fluctuations into photon pairs with two-mode squeezing (Wilson et al.,
-  arXiv:1105.4714, abstract): its output is a squeezed state of the kind above, powered by the modulation.
+  arXiv:1105.4714, abstract): its output is a two-mode squeezed state, powered by the modulation, and the measurement
+  reports no energy-density extremum.
 - **Two-dimensional fermions on closed field lines** [P]. In the MMP wormhole each massless two-dimensional fermion
   on a circle has a negative Casimir energy, and the negative null-null component violates the averaged null energy
   condition on null lines that are not achronal (arXiv:1807.04726, p. 3). Antimatter takes part: "the four
   dimensional antiparticle has opposite charge and opposite chirality, so that it gives rise to a mode with the same
-  two dimensional chirality, but opposite charge" (p. 25). The one known four-dimensional traversable construction
-  uses particles and antiparticles alike, and its negative energy belongs to the vacuum of those modes on the circle.
+  two dimensional chirality, but opposite charge" (p. 25). This four-dimensional traversable construction uses
+  particles and antiparticles alike, and its negative energy belongs to the vacuum of those modes on the circle.
 - **Helium-3 and helium-4** [P][E]. Liquid helium supplies tension down to its cavitation pressures, a critical Casimir
   force near the lambda point and phonon Casimir energies (section "Exotic sources, species caps and small throats"),
   and none of these makes T_00 negative. Its one negative energy is frame-dependent: in a superfluid that flows past
@@ -587,42 +596,58 @@ sections `catalog`, `mmp_dark` and `corrections`), each predicted in addendum 3 
   Dirac equation by antiparticles of positive energy; positrons, antiprotons and antihelium carry the rest energy of
   their partners (section above). The photon is its own antiparticle, so an antiphoton adds no field state: the
   photon's negative-energy states are the Casimir and squeezed states above.
-- **Lorentz-invariant vacuum energy** [I]. The QCD vacuum has rho + p = 0 for every bag constant and violates no energy
-  condition (section "Exotic sources, species caps and small throats").
+- **Lorentz-invariant vacuum energy** [I]. The QCD vacuum has rho + p = 0 for every bag constant and violates no null
+  energy condition (section "Exotic sources, species caps and small throats").
+- **Leads not computed here** [I]. Horizons: the Boulware state has negative static energy density near a horizon,
+  and the Unruh state carries a negative-energy influx across the future horizon with the positive Hawking flux at
+  infinity; the two-dimensional conformal stress tensor with no incoming flux is the cheapest check of the signs.
+  Compact dimensions give a Casimir energy without plates, under the same sqrt(l_P r0) length identity. Accelerating
+  mirrors radiate negative flux in two dimensions, bounded by the two-dimensional quantum inequality. The Scharnhorst
+  effect changes light propagation inside the plate state and adds no negative-energy source.
 
 Gap ledger, one disposition per item:
 
 - **(f), the omega = 1 intercept: resolved** [E]. A 60-digit Taylor-series integration with steps inside half the
   distance to x = +-i, matched at |x| = 100/s to the asymptotic Jost series of the exact tail, shares no integrator,
-  precision or matching scheme with the DOP853 rows. On six new points from s = 1e-6 to 3.2e-5 it gives
-  d = 0.319528842 against 50/9 - (8/3) gamma - (16/3) ln 2 = 0.319528819, a gap of 2.2e-8 inside the pre-registered
-  2e-6; it agrees with DOP853 to 6.5e-13 and 4.9e-13 at s = 1e-4 and 1e-3, and passes a free wave to 1.5e-58. The
-  closed form stands numerically; a symbolic derivation is open.
-- **A cosmological bound on the dark sector: resolved as a temperature bound** [P][E]. Planck gives
-  N_eff = 2.99 (+0.34, -0.33) at 95 percent (arXiv:1807.06209, Eq. 67b), which leaves Delta N_eff below 0.284 against
-  3.046. A massless dark photon and N_D Dirac fermions add (8/7 + 2 N_D)(T_D/T_nu)^4, from the weights 4/7 per bosonic
+  precision or matching scheme with the DOP853 rows; the potential, the transmission normalization, the baseline law
+  and the (8/3) ln(1/s) subtraction are common to both. On six new points from s = 1e-6 to 3.2e-5 the pre-registered
+  fit R = d + e s + f s ln(1/s) gives d = 0.319528842 against 50/9 - (8/3) gamma - (16/3) ln 2 = 0.319528819, an
+  observed fit gap of 2.2e-8 inside the window of 2e-6; the solver agrees with DOP853 to 6.5e-13 and 4.9e-13 at
+  s = 1e-4 and 1e-3 and passes a free wave to 1.5e-58. The reviewers derive R = d + (8/3) s + O(s^2 ln^2 s) with no
+  s ln(1/s) term; that model, predicted before its fit, gives d - d_closed = 9.7e-13 and e - 8/3 = -1.5e-6, and R at
+  s = 1e-6 stays unchanged in double precision across 50 and 75 digits, matching radii 150/s and 200/s and a halved
+  step cap. A second hand matching (the review record) reproduces the closed form from the inner integral
+  int_0^inf (v^2 - 1) dt = (pi/6)(4 ln 2 - 1), the constant 8/9 of the inner growth and the outer tail constant, each
+  confirmed by 30- to 50-digit quadrature; a machine-checked symbolic derivation is open.
+- **A cosmological bound on the dark sector: resolved as a temperature bound** [P][E]. For Delta N_eff > 0 Planck
+  gives the one-tailed 95 percent limit Delta N_eff < 0.30 (arXiv:1807.06209, Sec. 7.5.2); the two-sided interval
+  N_eff = 2.99 (+0.34, -0.33) of Eq. 67b leaves 0.284 against 3.046. A massless dark photon and N_D Dirac fermions add (8/7 + 2 N_D)(T_D/T_nu)^4, from the weights 4/7 per bosonic
   and 1/2 per fermionic degree of freedom of Eq. 65, rederived here. The femtometer construction's fermions lie below
-  8.5e-7 eV (g_D N_D)^(2/3), 3.6e-3 of today's CMB temperature of 2.35e-4 eV, so they count as radiation at
-  recombination. Hence T_D/T_nu < 0.548 for N_D = 1 and 0.340 for N_D = 10, and a sector thermalized with the
-  Standard Model and decoupled above top freeze-out (T_D/T_nu = 0.4652) adds 0.147, 0.241 and 0.335 for N_D = 1, 2
-  and 3: at most two flavors fit. The bound limits the sector's temperature, and MMP fix no thermal history; reading
-  the 95 percent edge as the room is a simplification of a dedicated fit [I].
+  8.5e-7 eV (g_D N_D)^(2/3), 1.0e-5 of the dark temperature at recombination (0.085 eV for z* about 1090 and a sector
+  decoupled above top freeze-out) at g_D N_D = 1, so they count as radiation there. Hence T_D/T_nu < 0.556 for
+  N_D = 1 and 0.345 for N_D = 10, and a sector thermalized with the Standard Model and decoupled above top freeze-out
+  (T_D/T_nu = 0.4652) adds 0.147, 0.241 and 0.335 for N_D = 1, 2 and 3: at most two flavors fit under either room.
+  The temperature limits are conditional on the relic model: Planck's bound reads free-streaming radiation, while a
+  dark photon coupled to light dark fermions can form an interacting fluid whose CMB signature differs, and MMP fix no
+  thermal history [I].
 - **The ordinary-magnetic-field variant: boundary**. MMP leave the configuration with d below the electron Compton
-  length uncomputed ("It would be interesting to find this configuration in detail", p. 26). The decisive number:
-  at a femtometer throat with the Standard-Model couplings (g'/6, N_f = 54) the charged fermions must be lighter than
-  1.9e-6 to 2.3e-6 eV, and the electron is 2.2e11 to 2.7e11 times heavier, so no charged Standard-Model particle runs
-  a femtometer throat [E].
-- **An order-G supernova channel: boundary**. Emission at order G needs a single new state that couples to the
-  stress tensor, as the Kaluza-Klein gravitons of extra dimensions do; the species reading posits minimally coupled
-  four-dimensional fields, which reach order G only in pairs (hypothesis (d) above).
+  length uncomputed ("It would be interesting to find this configuration in detail", p. 26), and it requires r_e well
+  below the electroweak length (p. 26), so a femtometer throat lies outside it by construction. In the rotating
+  hypercharge model at Omega l = 1, an upper envelope, a femtometer throat with g'/6 and N_f = 54 needs charged
+  fermions lighter than 1.9e-6 to 2.3e-6 eV, and the electron is 2.2e11 to 2.7e11 times heavier [E]; the spectrum and
+  stress of the ordinary-field configuration stay open.
+- **An order-G supernova channel: boundary**. An emission rate of order G needs a single new state that couples to
+  the stress tensor, as the Kaluza-Klein gravitons of extra dimensions do; the species reading posits minimally
+  coupled four-dimensional fields, whose pair emission has an amplitude of order G and a rate of order G^2
+  (hypothesis (d) above).
 - **The bag constants: withdrawn as claims**. The exotic-source record evaluates bag constants (145 and 200 MeV)^4 as
   illustrative inputs without an opened source; the null-energy conclusion holds for every value.
 - **The static-vacuum density of section 4: open**. Popov and Sushkov approximate the vacuum <phi^2> of a scalar with
   arbitrary curvature coupling in static spherically symmetric wormholes (arXiv:gr-qc/0009028, abstract); the sources
   examined give no renormalized stress tensor for this geometry, and the falsifier of section 4 stands.
-- **The femtometer comparisons**. "5,068 times" in the section "Exotic sources, species caps and small throats"
-  compares a femtometer with the electroweak length; the largest Standard-Model throat is 2.3e-26 to 2.6e-26 m, about
-  4e10 times below a femtometer (section above).
+- **The femtometer comparisons: clarified**. "5,068 times" in the section "Exotic sources, species caps and small throats"
+  compares a femtometer with the electroweak length; the rotating hypercharge envelope at Omega l = 1 gives
+  throats of at most 2.3e-26 to 2.6e-26 m, about 4e10 times below a femtometer (section above).
 
 ## Radial stability under a declared fluid response [E][I]
 
