@@ -100,3 +100,17 @@ threshold 1e-9 * sv[0], so a response that is pure rounding noise (every singula
 rank. kernel_search_v2.py uses the absolute threshold 1e-9 (the responses are O(0.1) to O(1) when live, as in
 kernel_response.json). The v1 histogram is withdrawn; the v2 run and its exact replay replace it. The predictions in
 PREDICTIONS-search.md stand unchanged and are tested on the v2 output.
+
+## QRNG general sample
+
+Recorded 2026-12-10T02:34:02.146Z before the run, and committed before the run.
+
+Inputs: the retained ANU draw docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json, value index 0 (55329), as the seed of
+one Python Mersenne Twister generator; 800 four-index subsets of {0..31} drawn with `sample` from all 4-subsets in
+`itertools.combinations` order; the subsets with a nonzero XOR kept; all 64 phase patterns per kept subset; the first
+50,000 operands. Control: the earlier sample of this record (seed 20261209: 770 sets, 49,280 operands, live histogram
+0: 49072, 1: 188, 2: 20), whose result stands unchanged.
+
+Prediction Q1: the maximum live-kernel count over the QRNG sample's operands is at most 2, and under 1 percent of its
+operands have any live kernel. Falsifier: any operand with 3 or more live kernels, or a live fraction of 1 percent or
+more.
