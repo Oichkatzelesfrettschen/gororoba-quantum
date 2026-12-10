@@ -122,3 +122,34 @@ lambda_max exceeds 4.36 at d = 2048 (16 samples) and exceeds its d = 2048 value 
 lambda_max turns back toward 4. Recorded with it: the count of eigenvalues above 4 per sample and the gap between the
 top eigenvalue pair and the next. Falsifier of E1: a mean at d = 4096 at or below the d = 2048 mean, or a d = 2048
 mean at or below 4.36.
+
+
+## Stage five: review findings and the reviewers' conjectures (2026-12-10, before the rerun)
+
+Two read-only reviews of the stage-four record found four defects that this stage repairs before the next run:
+
+- The top eigenvalue sits in an eigenspace of dimension a multiple of 4 (BCDI Proposition 3.20), so the stage-four
+  "top_gap", lam[0] - lam[2], measured rounding inside that eigenspace, about 1.6e-14.
+- The stage-four hard-edge reading of the Kolmogorov distance at d = 1024 is unsupported: (2/pi) sqrt(lambda_min) exceeds
+  the measured distance at d = 256 and 512, and the record never located where the supremum occurs.
+- The sign table was compared with cd_core.cd_sign only through d = 64, while the exact claims reach d = 256.
+- The two-blade spectrum, its nullity |S+|/2, the sum S(d) and the largest nullity d/2 - 4 are prior results of
+  docs/notes/singular_sector_dynamics.md (claim singular-sector-split), which this record reproduces. BCDI Corollary 7.3
+  gives the d = 16 spectrum {1^8, (1 + 2|u x v|)^4, (1 - 2|u x v|)^4}, which proves T4 and gives m_3(16) = 15/8 and
+  m_4(16) = 647/220 by hand.
+
+Predictions for the rerun, with the same seed and samples:
+
+- R1 (regression): every stage-one to stage-four value of the record replays within 1e-6. The rerun drops only the
+  invalid top_gap and adds fields.
+- R2 (sign map): sign_array equals cd_core.cd_sign at every entry through d = 256, and at 65536 random entries at each
+  d = 512 to 4096.
+- R3 (multiplicity): the eigenvalues of every sampled M_a at d >= 16 come in blocks of four equal values within 1e-9.
+- E2 (free-limit fourth moment): the sampled m_4 at d = 2048 and 4096 lies in (13.3, 14.5). Falsifier: a mean above 14.5
+  at d = 4096, which would support the reviewer conjecture that the limit law has m_4 > 14.
+- E3 (crossing pairings): split the exact m_4 into its 14 noncrossing and 91 crossing pairings. The free limit predicts
+  that the crossing part tends to 0. Prediction: its absolute value falls from d = 16 to 32 to 64. Falsifier: a
+  crossing part that does not fall.
+- E4 (top eigenspace): the top eigenspace is exactly four-dimensional and isolated: the mean of lam[0] - lam[4] exceeds
+  0.05 at d = 2048 and 4096, and lam[0] - lam[3] stays below 1e-9. Falsifier: a mean gap at or below 0.05.
+- Recorded without prediction (exploratory): the abscissa of the Kolmogorov supremum at each sampled d.
