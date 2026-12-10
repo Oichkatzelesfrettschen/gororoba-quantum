@@ -42,12 +42,25 @@ The note's section "Throat hypotheses, a dark-sector MMP wormhole and antimatter
 | T_D/T_nu ceilings under Delta N_eff < 0.30 (addendum 4) | 0.5559 (N_D = 1), 0.3451 (N_D = 10); two flavors | 0.5558, 0.3451; two | held |
 | dark temperature at recombination and mass-ceiling ratio (addendum 4) | about 0.085 eV; ratio about 1e-5, counts against above 1e-4 | 0.0851 eV; 1.0e-5 | held |
 | Jost tail against Taylor steps at s = 1 (addendum 4) | x = 20 to 15 within 1e-40; plane wave off by more than 1e-6 | at s x = 20 the asymptotic series diverges before 60 digits and the solver's guard raises; the test runs from x = 120 to 100 instead, within 1e-40, plane wave off by 1.67e-7 | deviation: the predicted points lie outside the series' range; the moved test catches a dropped series (measured: with the Jost series replaced by the bare plane wave the test fails by 6.9e-8) |
+| symbolic assembly: I, C, Born-term expansion, d and e (addendum 5) | I = (pi/6)(4 ln 2 - 1), C = 8/9, rho ln rho coefficient -2i/3, d = d_closed, e = 8/3 | as predicted; every symbolic difference simplifies to 0 | held |
+| R at s = 1e-35, 120 digits, and its refinements (addendum 5) | abs(R - d_closed) < 1e-33; refinements below 1e-40 | 2.67e-35 (the e s term); 2.0e-48 and 3.4e-47 | held |
+| integer relation on (R, 1, gamma, ln 2, pi, ln 3, zeta(3)) at 30 digits (addendum 5) | (9, -50, 24, 48, 0, 0, 0); none on R + 1e-20 | (9, -50, 24, 48, 0, 0, 0); none | held |
+| linear coefficient e at s = 1e-18 (addendum 5) | within 1e-12 of 8/3; relation (3, -8, 0, 0, 0) | 8/3 + 6.3e-15; (3, -8, 0, 0, 0) | held |
+| two-dimensional static vacuum at the omega = 3 throat (addendum 5) | +1/(72 pi r0^2); k = 1/(288 pi^2) = 3.52e-4 below 1e-2; large r -1/(18 pi r^3); one sign change; finite differences within 1e-6 | as predicted; sign change at r = 1.27883 r0; finite-difference gaps 2.1e-13 and 3.7e-14 | held; four-dimensional mode sum not scoped (rule: abs(k) >= 1e3) |
+| Schwarzschild control on the same code (addendum 5) | Boulware T_uu(r_h) = -kappa^2/(48 pi); Unruh flux kappa^2/(48 pi) | -1/(192 pi) and 1/(192 pi) at kappa = 1/2 | held |
+| scale rows (addendum 5) | factors 1.15969 (Dirac slab), 1.69572 (periodic direction), 0.315809 (horizon flux); L = 1.474e-25, 2.156e-25, 4.01e-26 m at a femtometer; 27 kg hole | 1.15969, 1.69572, 0.315809; 1.474e-25, 2.156e-25, 4.015e-26 m; 27.0 kg | held |
+| compact extra dimension (addendum 5) | rho_4 = -3 zeta(5)/(4 pi^2 L^4) per scalar; rho_4 + p_4 = 0 | factor 1.56123; null entries read from eq. 52; massless-limit gaps 9.5e-6 (D = 3) and 4.8e-6 (D = 4) at m L = 5e-3 | held |
+| interacting dark radiation (addendum 5) | ceilings 0.3831 and 0.6164; three flavors (fixed N_eff), five (free) with six undecided; x < 0.5909 and 0.6655; alpha_D threshold between 1e-15 and 1e-13 | 0.3831, 0.6164; three; five, six within the rounding band 0.022 (margin -6.9e-4); 0.5909, 0.6655; 2e-14 | held; the first run counted six under the bare ceiling, and the record now reports six as inside the rounding of the printed 0.14, as the prediction stated |
 
 ## Replay
 
 ```sh
 "$PYTHON" -B -W error scripts/cataldo_throat_hypotheses.py --self-test
 "$PYTHON" -B -W error scripts/cataldo_throat_hypotheses.py --check docs/evidence/cataldo-throat-hypotheses/results.json
+"$PYTHON" -B -W error scripts/cataldo_intercept_derivation.py --self-test
+"$PYTHON" -B -W error scripts/cataldo_intercept_derivation.py --check docs/evidence/cataldo-throat-hypotheses/intercept-derivation.json
+"$PYTHON" -B -W error scripts/cataldo_catalog_extensions.py --self-test
+"$PYTHON" -B -W error scripts/cataldo_catalog_extensions.py --check docs/evidence/cataldo-throat-hypotheses/catalog-extensions.json
 ```
 
 Both run in about 13 s of wall time on a laptop-class workstation (the 60-digit rows add about 6 s); the gates
@@ -65,6 +78,13 @@ ceiling) in the pull-request suite in
 about 1.5 s. The self-test also requires the independent intercept within 1e-5 of the closed form, the 60-digit free
 wave, the agreement with DOP853 within 1e-9, the solver refinements within 1e-8 and the N_eff flavor count.
 
+The addendum-5 records take about 11 s (`intercept-derivation.json`, three 120- to 140-digit solves and the SymPy
+assembly) and 1 s (`catalog-extensions.json`); their self-tests run a C = 1 mutant of the assembly (it moves d by
+4/9), a Born term without its E1 part (it fails its equation), PSLQ on sqrt(2) + e (no relation) and on the closed form
+(the expected relation), flat space and a redshift-free throat (zero Polyakov density), and the record validation.
+`tests/scripts/test_cataldo_intercept_derivation.py` and `tests/scripts/test_cataldo_catalog_extensions.py` hold
+eight contracts, about 4 s.
+
 ## Evidence class
 
 The transmission rows are numerical (DOP853 at rtol 1e-12, matching radius 1e3/(k r0) for Cataldo's family and 1e5 r0
@@ -77,6 +97,31 @@ The MMP rows evaluate the paper's equations, several of them parametric (`<<` co
 measurements; the cosmology rows read Planck's one-tailed 95 percent limit as a Delta N_eff room for free-streaming radiation; the catalog rows are arithmetic on quoted measurements. Values are rounded to six or seven significant digits; the fit coefficients e and f and the last digits
 of D sit at the level of the integration noise (fit residuals 2.1e-4 and 3.1e-5), and halving the omega = 3 matching
 radius moves T by at most 9.1e-12.
+
+The addendum-5 rows are of two kinds. The symbolic assembly is a computer-checked formal matched expansion: SymPy
+verifies each antiderivative by differentiation, each equation by substitution and each limit, and one classical input,
+Euler's integral of ln sin over [0, pi/2], enters by name with a 45-digit check. The integer relation is numerical
+evidence of the same constant from an independent route (the Taylor-Jost solver), which shares the potential and the
+normalization of T with the assembly. The vacuum and horizon rows evaluate the two-dimensional conformal (Polyakov)
+stress tensor, an s-wave estimate that omits the angular modes and the four-dimensional anomaly; the compact-dimension
+rows take a massless limit of a published formula; the dark-fluid rows convert published limits.
+
+## Formal proof scope for the intercept
+
+The remaining step is a bound on the remainder of the matched expansion. Three tiers, cheapest first, in Lean, whose
+Mathlib carries `Real.eulerMascheroniConstant` and `integral_log_sin_zero_pi_div_two`, the two constants the
+derivation names:
+
+1. **Assembly (hours).** From the stated expansions of A and B, the identity for T/law through order s^3 is ring
+   arithmetic over the reals with ln s, gamma and ln 2 as atoms; it certifies the combination of constants.
+2. **Constants (days).** C = 8/9 from the elementary antiderivative of v w and its limit at infinity; I = (pi/6)(4 ln 2 - 1)
+   by the substitution x = cot(phi), one integration by parts and `integral_log_sin_zero_pi_div_two`; the Born-term
+   equation from the integral definition of E1, which Mathlib lacks for complex arguments.
+3. **Remainder (weeks).** A Volterra bound for the Jost solution on the outer region and a Gronwall bound on the inner
+   region, giving abs(D - (8/3) ln(1/s) - d) <= K s ln^2(1/s) for s below an explicit s0.
+
+Tiers 1 and 2 turn the computer check into a kernel-checked one; tier 3 removes the formal-expansion caveat and pays
+only if another result cites d.
 
 ## Review
 

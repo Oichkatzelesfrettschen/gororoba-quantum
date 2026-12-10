@@ -2215,6 +2215,12 @@
           "scope_sha256": "640ee1d70f4ddc19e00fcdc9e547ef1cde856b785baf23598619db83b06a627c"
         }
       ]
+    },
+    {
+      "id": "catalog-extensions",
+      "state": "todo",
+      "action": "Extend the negative-energy catalog and its gap ledger: a computer-checked symbolic assembly and an integer-relation check of the omega = 1 intercept, a two-dimensional estimate of the static vacuum at the omega = 3 throat with its decision rule, rows for fermion boundary states, compact dimensions, horizons and rotating bodies, and the dark sector read as interacting radiation.",
+      "acceptance": "Each computed row is predicted in addendum 5 of docs/evidence/cataldo-throat-hypotheses/prediction.md before its run and reads held or carries its deviation in the README; the note section 'Negative energy by mechanism, and the gap ledger' carries the new rows and one disposition per gap; the README scopes a formal proof of the intercept."
     }
   ]
 }

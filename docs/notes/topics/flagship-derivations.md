@@ -103,12 +103,16 @@ pathion kernel map, a different circuit family from conditional Ramsey.
   observation that would reject the metric as a description of a physical object, since none is claimed.
 - **Class.** Exact (Lean and exact scripts) for the consequences; no source is proposed. The throat-hypotheses and
   exotic-source records add numerical transmission rows checked against leading-order laws, an order-of-magnitude
-  supernova estimate, and model-level arithmetic on the Maldacena-Milekhin-Popov construction.
+  supernova estimate, and model-level arithmetic on the Maldacena-Milekhin-Popov construction; the intercept record
+  adds a computer-checked symbolic assembly beside a 120-digit integer-relation check, and the catalog-extensions
+  record a two-dimensional vacuum estimate and converted published limits.
 - **Gates.** `core-cataldo-wormhole-bounds-replay`, `core-cataldo-wormhole-ledger-replay`,
   `core-cataldo-wormhole-bounds-self-test`, `core-cataldo-wormhole-ledger-self-test`,
   `core-cataldo-wormhole-stability-self-test`, `core-cataldo-threshold-hypotheses-replay`,
   `core-cataldo-exotic-source-bounds-self-test`, `core-cataldo-exotic-source-bounds-replay`,
-  `core-cataldo-throat-hypotheses-self-test`, `core-cataldo-throat-hypotheses-replay`; the replays compare the
+  `core-cataldo-throat-hypotheses-self-test`, `core-cataldo-throat-hypotheses-replay`,
+  `core-cataldo-intercept-derivation-self-test`, `core-cataldo-intercept-derivation-replay`,
+  `core-cataldo-catalog-extensions-self-test`, `core-cataldo-catalog-extensions-replay`; the replays compare the
   [retained records](../../evidence/cataldo-wormhole/README.md), the
   [throat-hypotheses record](../../evidence/cataldo-throat-hypotheses/README.md) and the
   [exotic-source record](../../evidence/cataldo-exotic-sources/README.md) byte for byte (that record adds numerical

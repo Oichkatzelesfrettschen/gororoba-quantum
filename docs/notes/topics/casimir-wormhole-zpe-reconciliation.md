@@ -541,7 +541,10 @@ particle and antiparticle excitations carry positive energy, and the local renor
 the stress operator and the geometry. Each entry below names the field state, the
 quantity that goes negative, the bound that limits it and its size against the throat's need c^4/(24 pi G r0^2).
 [scripts/cataldo_throat_hypotheses.py](../../../scripts/cataldo_throat_hypotheses.py) computes the numbers (record
-sections `catalog`, `mmp_dark` and `corrections`), each predicted in addendum 3 or 4 of the
+sections `catalog`, `mmp_dark` and `corrections`), and
+[scripts/cataldo_catalog_extensions.py](../../../scripts/cataldo_catalog_extensions.py) and
+[scripts/cataldo_intercept_derivation.py](../../../scripts/cataldo_intercept_derivation.py) add the rows of addendum 5;
+each number is predicted in addendum 3, 4 or 5 of the
 [record's prediction](../../evidence/cataldo-throat-hypotheses/prediction.md) before its run.
 
 - **Classical exceptions** [P]. The rule that only quantum effects violate the null energy condition holds for
@@ -574,7 +577,38 @@ sections `catalog`, `mmp_dark` and `corrections`), each predicted in addendum 3 
 - **One identity behind both scales** [I]. A quantum negative density has the form -K hbar c/L^4 for some length L of
   the state, and equating it with c^4/(24 pi G r0^2) gives L = (24 pi K)^(1/4) sqrt(l_P r0). A femtometer throat asks
   for structure at about 1e-25 m, ten orders of magnitude below the throat itself; the thin negative-energy band of
-  Ford and Roman (section "The amplitude ratio as a count") is the same identity.
+  Ford and Roman (section "The amplitude ratio as a count") is the same identity. Every static row below obeys it, so
+  a row can differ only in K and in the meaning of L; the factor (24 pi K)^(1/4) runs from 0.32 to 1.70 across them
+  (record section `scale_rows`).
+- **Fermion boundary states** [P][I]. A massless Dirac field between bag plates has energy per area
+  -7 pi^2 hbar c/(2880 a^3) (Johnson's result, quoted as eq. 38 of arXiv:hep-th/0206114), a mean density 7/4 of the
+  electromagnetic plates'; the matching spacing is 1.1597 sqrt(l_P r0), 1.47e-25 m at a femtometer. The negative energy
+  belongs to the confined vacuum, in which electron and positron modes enter alike.
+- **Compact dimensions** [I]. The massless limit of eq. 52 of arXiv:1107.2557 (the Minkowski term with a compact length
+  L, f_nu = K_nu(x)/x^nu of eq. 15) gives, for an ordinary direction made periodic, rho = -pi^2 hbar c/(90 L^4) per
+  untwisted scalar with mixed stress rho diag(1, 1, 1, -3): the null condition fails only along the periodic direction,
+  and the matching length is 1.6957 sqrt(l_P r0). For a compact extra dimension the same expression at D = 4,
+  integrated over the circle, gives rho_4 = -3 zeta(5) hbar c/(4 pi^2 L^4) per scalar, and eq. 52 makes every
+  non-compact diagonal entry equal to the time entry, so rho_4 + p_4 = 0 along every four-dimensional null vector: a
+  negative vacuum energy that opens no throat at any L. The record checks the massless limit against the massive sum
+  (relative gap 9.5e-6 at m L = 5e-3, falling as (m L)^2).
+- **Horizons** [I]. The Polyakov stress tensor of a two-dimensional conformal field, checked on Schwarzschild (the
+  static T_uu at the horizon is -kappa^2/(48 pi), and the Unruh constant gives a flux kappa^2/(48 pi) at infinity),
+  puts a Killing-energy flux -kappa^2/(48 pi) through the future horizon in the Unruh state. Spread over the horizon as
+  an s-wave estimate it reads -hbar c/(768 pi^2 r_h^4), which meets the throat's need only at r_h = 0.3158 sqrt(l_P r0):
+  4.0e-26 m, a 27 kg black hole, for a femtometer throat. The flux belongs to the horizon state, and the hole's mass
+  pays for it.
+- **Rotating bodies** [P]. A body rotating at Omega amplifies waves with 0 < omega < m Omega (Zel'dovich's condition as
+  given by Brito, Cardoso and Pani, arXiv:1501.06570, eq. 1.1); in the co-rotating frame the energy change
+  dE (1 - m Omega/omega) has the sign opposite to dE (their eq. 3.47), so the absorbed wave carries negative energy in
+  that frame and the rotation pays. The entry has no length scale; it is the rotating analog of the helium entry.
+- **The throat's own vacuum** [I]. The static vacuum of a two-dimensional conformal field on the (t, r) part of the
+  omega = 3 metric has density +hbar c/(72 pi r0^2) at the throat, turns negative beyond r = 1.279 r0 and falls as
+  -hbar c r0/(18 pi r^3); its s-wave reading is +hbar c/(288 pi^2 r0^4) at the throat, the case L = r0 of the identity,
+  l_P^2/(12 pi r0^2) of the need (6.9e-42 at a femtometer). A metric whose only length is r0 therefore cannot hold
+  itself open with its own vacuum unless r0 approaches l_P. Hochberg, Popov and Sushkov find self-consistent throats
+  near 67 l_P at xi = 1/6 when the redshift function curves on the Planck scale (f(0) = f''(0) = 1 in Planck units,
+  arXiv:gr-qc/9701064), which the identity reads as a second length near sqrt(l_P r0), about 8 l_P there.
 - **Moving boundaries** [P]. The dynamical Casimir effect, observed in a superconducting circuit whose electrical
   length is modulated near 11 GHz, turns vacuum fluctuations into photon pairs with two-mode squeezing (Wilson et al.,
   arXiv:1105.4714, abstract): its output is a two-mode squeezed state, powered by the modulation, and the measurement
@@ -601,16 +635,13 @@ sections `catalog`, `mmp_dark` and `corrections`), each predicted in addendum 3 
   photon's negative-energy states are the Casimir and squeezed states above.
 - **Lorentz-invariant vacuum energy** [I]. The QCD vacuum has rho + p = 0 for every bag constant and violates no null
   energy condition (section "Exotic sources, species caps and small throats").
-- **Leads not computed here** [I]. Horizons: the Boulware state has negative static energy density near a horizon,
-  and the Unruh state carries a negative-energy influx across the future horizon with the positive Hawking flux at
-  infinity; the two-dimensional conformal stress tensor with no incoming flux is the cheapest check of the signs.
-  Compact dimensions give a Casimir energy without plates, under the same sqrt(l_P r0) length identity. Accelerating
-  mirrors radiate negative flux in two dimensions, bounded by the two-dimensional quantum inequality. The Scharnhorst
-  effect changes light propagation inside the plate state and adds no negative-energy source.
+- **Leads not computed here** [I]. Accelerating mirrors radiate negative flux in two dimensions, bounded by the
+  two-dimensional quantum inequality. The Scharnhorst effect changes light propagation inside the plate state and adds
+  no negative-energy source. Helium-3 has a pair-breaking analog of the Landau entry.
 
 Gap ledger, one disposition per item:
 
-- **(f), the omega = 1 intercept: resolved numerically** [E]. A 60-digit Taylor-series integration with steps inside half the
+- **(f), the omega = 1 intercept: resolved, with a computer-checked derivation** [E][I]. A 60-digit Taylor-series integration with steps inside half the
   distance to x = +-i, matched at |x| = 100/s to the asymptotic Jost series of the exact tail, shares no integrator,
   precision or matching scheme with the DOP853 rows; the potential, the transmission normalization, the baseline law
   and the (8/3) ln(1/s) subtraction are common to both. On six new points from s = 1e-6 to 3.2e-5 the pre-registered
@@ -623,7 +654,15 @@ Gap ledger, one disposition per item:
   int_0^inf (v^2 - 1) dt = (pi/6)(4 ln 2 - 1), the constant 8/9 of the inner growth and the outer tail constant;
   exploratory quadrature outside the record confirms the first to 25 digits and the second to 7e-14, and the outer
   constant's gap shrinks in proportion to z (1.05e-4 at z = 1e-4, 1.02e-6 at z = 1e-6); a second reviewer closes the
-  first integral by parts (review record). A machine-checked symbolic derivation is open.
+  first integral by parts (review record). Addendum 5 checks that derivation by computer:
+  [scripts/cataldo_intercept_derivation.py](../../../scripts/cataldo_intercept_derivation.py) evaluates both inner
+  constants from their integrals in SymPy (with Euler's integral, int_0^(pi/2) phi cot phi = (pi/2) ln 2, checked to
+  45 digits), expands the closed-form Born term of the x^-4 tail at small rho, matches the overlap and returns
+  d = 50/9 - (8/3) gamma - (16/3) ln 2 and the linear coefficient e = 8/3 exactly. Independently, R at s = 1e-35 in
+  120-digit arithmetic lies 2.67e-35 above the closed form, the size of e s, and an integer-relation search (PSLQ, 30
+  digits) on (R, 1, gamma, ln 2, pi, ln 3, zeta(3)) returns 9 R = 50 - 24 gamma - 48 ln 2, while R + 1e-20 returns no
+  relation. The matching is formal: a bound on its remainder is the open step, and the
+  [record README](../../evidence/cataldo-throat-hypotheses/README.md) scopes it for a proof in gororoba-math.
 - **A cosmological bound on the dark sector: resolved as a temperature bound** [P][E]. For Delta N_eff > 0 Planck
   gives the one-tailed 95 percent limit Delta N_eff < 0.30 (arXiv:1807.06209, Sec. 7.5.2); the two-sided interval
   N_eff = 2.99 (+0.34, -0.33) of Eq. 67b leaves 0.284 against 3.046. A massless dark photon and N_D Dirac fermions add (8/7 + 2 N_D)(T_D/T_nu)^4, from the weights 4/7 per bosonic
@@ -634,9 +673,12 @@ Gap ledger, one disposition per item:
   (T_D/T_nu = 0.4652) adds 0.147, 0.241 and 0.335 for N_D = 1, 2 and 3: at most two flavors fit under either room.
   The count of two holds for an entropy count g_s above 90.57 (0.30) or 94.37 (0.284), which covers Planck's remark
   that g_* above the electroweak transition sits somewhat below the naive 106.75.
-  The temperature limits are conditional on the relic model: Planck's bound reads free-streaming radiation, while a
-  dark photon coupled to light dark fermions can form an interacting fluid whose CMB signature differs, and MMP fix no
-  thermal history [I].
+  Planck's bound reads free-streaming radiation. Read as interacting radiation (Blinov and Marques-Tavares,
+  arXiv:2003.08387, eqs. 2.7 and 4.1, Planck TT,TE,EE + BAO), the same sector counts N_fld = (8/7 + 2 N_D) x^4, and the
+  fixed-N_eff limit N_d (T_d/T_gamma)^4 <= 0.087 gives N_fld <= 0.383: three flavors fit (0.335; four give 0.428). With
+  N_eff free as well (0.14, N_fld <= 0.616) five fit and six sit inside the rounding of the printed limit. The count
+  therefore lies between two (free streaming) and three (a fluid beside standard neutrinos); the sector is a fluid at
+  recombination once its coupling exceeds about 2e-14 [I], and MMP fix no thermal history.
 - **The ordinary-magnetic-field variant: boundary**. MMP leave the configuration with d below the electron Compton
   length uncomputed ("It would be interesting to find this configuration in detail", p. 26), and it requires r_e well
   below the electroweak length (p. 26), so a femtometer throat lies outside it by construction. In the rotating
@@ -649,9 +691,13 @@ Gap ledger, one disposition per item:
   (hypothesis (d) above).
 - **The bag constants: withdrawn as claims**. The exotic-source record evaluates bag constants (145 and 200 MeV)^4 as
   illustrative inputs without an opened source; the null-energy conclusion holds for every value.
-- **The static-vacuum density of section 4: open**. Popov and Sushkov approximate the vacuum <phi^2> of a scalar with
-  arbitrary curvature coupling in static spherically symmetric wormholes (arXiv:gr-qc/0009028, abstract); the sources
-  examined give no renormalized stress tensor for this geometry, and the falsifier of section 4 stands.
+- **The static-vacuum density of section 4: open, with a two-dimensional estimate**. Popov and Sushkov approximate the
+  vacuum <phi^2> of a scalar with arbitrary curvature coupling in static spherically symmetric wormholes
+  (arXiv:gr-qc/0009028, abstract); the sources examined give no renormalized stress tensor for this geometry. The
+  s-wave reading of the two-dimensional conformal vacuum (the throat's own vacuum, above) gives k = +1/(288 pi^2)
+  = 3.5e-4 in units hbar c/r0^4, seven orders below the falsifier's 1e4, so the pre-registered rule (|k| >= 1e3 opens a
+  four-dimensional mode sum) leaves the mode sum unscoped. A two-dimensional conformal field neither fires nor clears a
+  falsifier stated for the four-dimensional minimally coupled scalar, so the falsifier of section 4 stands open.
 - **The femtometer comparisons: clarified**. "5,068 times" in the section "Exotic sources, species caps and small throats"
   compares a femtometer with the electroweak length; the rotating hypercharge envelope at Omega l = 1 gives
   throats of at most 2.3e-26 to 2.6e-26 m, about 4e10 times below a femtometer (section above).
