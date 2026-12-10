@@ -143,6 +143,120 @@ def match_associator(four: np.ndarray) -> dict[str, Any]:
     }
 
 
+Poly = dict[tuple[int, ...], int]
+
+
+def poly_mul(p: Poly, q: Poly) -> Poly:
+    out: Poly = {}
+    for kp, cp in p.items():
+        for kq, cq in q.items():
+            key = tuple(sorted(kp + kq))
+            out[key] = out.get(key, 0) + cp * cq
+    return {k: c for k, c in out.items() if c}
+
+
+def poly_add(*terms: tuple[int, Poly]) -> Poly:
+    out: Poly = {}
+    for scale, p in terms:
+        for k, c in p.items():
+            out[k] = out.get(k, 0) + scale * c
+    return {k: c for k, c in out.items() if c}
+
+
+def dot(b1: int, b2: int) -> Poly:
+    """<p, q> of the imaginary parts of blocks b1 and b2."""
+    return {tuple(sorted((BLOCK * b1 + i, BLOCK * b2 + i))): 1 for i in range(1, BLOCK)}
+
+
+def real(b: int) -> Poly:
+    return {(BLOCK * b,): 1}
+
+
+def associator_poly() -> Poly:
+    """<[x, y, z], w> with x, y, z, w the imaginary parts of the four blocks."""
+    assoc = associator_tensor()
+    out: Poly = {}
+    for i, j, k, m in zip(*np.nonzero(assoc), strict=True):
+        key = (int(i), BLOCK + int(j), 2 * BLOCK + int(k), 3 * BLOCK + int(m))
+        out[key] = out.get(key, 0) + int(assoc[i, j, k, m])
+    return out
+
+
+def invariant_form() -> dict[str, Poly]:
+    """F on the complement of C_5 as six pair terms and one four-block term, in blocks x, Y = u + y, z, W = v + w."""
+    x, y, z, w, u, v = 0, 1, 2, 3, 1, 3
+    sq = {b: dot(b, b) for b in range(4)}
+    pair = {
+        "xY": poly_add((64, poly_mul(sq[x], sq[y])), (-64, poly_mul(dot(x, y), dot(x, y)))),
+        "xz": poly_add((96, poly_mul(sq[x], sq[z])), (-96, poly_mul(dot(x, z), dot(x, z)))),
+        "xW": poly_add(
+            (32, poly_mul(sq[x], sq[w])),
+            (64, poly_mul(dot(x, w), dot(x, w))),
+            (96, poly_mul(poly_mul(real(v), real(v)), sq[x])),
+        ),
+        "Yz": poly_add(
+            (32, poly_mul(sq[y], sq[z])),
+            (64, poly_mul(dot(y, z), dot(y, z))),
+            (96, poly_mul(poly_mul(real(u), real(u)), sq[z])),
+        ),
+        "YW": poly_add(
+            (96, poly_mul(sq[y], sq[w])),
+            (-96, poly_mul(dot(y, w), dot(y, w))),
+            (96, poly_mul(poly_mul(real(u), real(u)), sq[w])),
+            (96, poly_mul(poly_mul(real(v), real(v)), sq[y])),
+            (-192, poly_mul(poly_mul(real(u), real(v)), dot(y, w))),
+        ),
+        "zW": poly_add((64, poly_mul(sq[z], sq[w])), (-64, poly_mul(dot(z, w), dot(z, w)))),
+    }
+    four = poly_add(
+        (64, associator_poly()),
+        (64, poly_mul(dot(x, z), dot(y, w))),
+        (-384, poly_mul(dot(x, w), dot(y, z))),
+        (128, poly_mul(dot(x, y), dot(z, w))),
+        (-192, poly_mul(poly_mul(real(u), real(v)), dot(x, z))),
+    )
+    return {**pair, "xYzW": four}
+
+
+def reduced_blocks() -> dict[str, Any]:
+    """B(x, z)[j, l], the coefficient of Y_j W_l in the four-block term over 64, at x = e_1 and z = e_1 (D) or e_2 (N).
+    B(cos t e_1 + ..., ) = cos t D + sin t N splits into blocks on the index sets below, and the largest singular
+    value of each block is at most 6, with equality only in the block {1, 2} at sin^2 t = 1."""
+    four = four_block_tensor(monomials(DIM))
+    eye = np.eye(BLOCK, dtype=np.int64)
+    d_mat = np.einsum("ijkl,i,k->jl", four, eye[1], eye[1])
+    n_mat = np.einsum("ijkl,i,k->jl", four, eye[1], eye[2])
+    require(bool(np.all(d_mat % 64 == 0)) and bool(np.all(n_mat % 64 == 0)), "B is not a multiple of 64")
+    d_mat, n_mat = d_mat // 64, n_mat // 64
+    parts = [[0], [3], [1, 2], [4, 7], [5, 6]]
+    mask = np.zeros((BLOCK, BLOCK), dtype=bool)
+    for part in parts:
+        mask[np.ix_(part, part)] = True
+    off_block = int(np.count_nonzero(d_mat[~mask]) + np.count_nonzero(n_mat[~mask]))
+    blocks = {
+        ",".join(map(str, part)): {"D": d_mat[np.ix_(part, part)].tolist(), "N": n_mat[np.ix_(part, part)].tolist()}
+        for part in parts
+    }
+    # Block {1, 2}: M = [[-3c, 2s], [-6s, c]]; with t = s^2, |M|_F^2 = 10 + 30 t and det M = 15 t - 3, and
+    # sigma_max^2 <= 36 iff 36 - |M|_F^2 / 2 >= 0 and 1296 - 36 |M|_F^2 + det^2 >= 0, which is 45 (5t - 21)(t - 1).
+    key = blocks["1,2"]
+    require(key["D"] == [[-3, 0], [0, 1]] and key["N"][0][0] == key["N"][1][1] == 0, "block {1, 2} changed shape")
+    exact = all(
+        1296 - 36 * frob + det * det == 45 * (5 * t - 21) * (t - 1) and 36 - frob / 2 > 0
+        for t in (Fraction(0), Fraction(1, 2), Fraction(1), Fraction(2))
+        for frob, det in [
+            (
+                sum(Fraction(dv) ** 2 * (1 - t) for row in key["D"] for dv in row)
+                + sum(Fraction(nv) ** 2 * t for row in key["N"] for nv in row),
+                Fraction(-3) * (1 - t) - Fraction(key["N"][0][1] * key["N"][1][0]) * t,
+            )
+        ]
+    )
+    thetas = np.linspace(0.0, 2 * math.pi, 7201)
+    sup = max(float(np.linalg.svd(math.cos(t) * d_mat + math.sin(t) * n_mat, compute_uv=False)[0]) for t in thetas)
+    return {"blocks": blocks, "off_block_entries": off_block, "block_12_identity": exact, "sup_sigma_grid": sup}
+
+
 def symmetric(terms: dict[tuple[int, ...], int], keep: Any) -> np.ndarray:
     """The symmetric tensor on the complement coordinates of the kept monomials, as a (30^2, 30^2) matrix."""
     n = len(COMPLEMENT)
@@ -266,7 +380,16 @@ def exact_part() -> dict[str, Any]:
     three = sum(1 for key in terms if len(set(blocks_of(key))) == 3)
     repeated_four = sum(1 for key in terms if len(set(blocks_of(key))) == 4 and len(key) != 4)
     match = match_associator(four_block_tensor(terms))
+    restricted = {k: c for k, c in terms.items() if 0 not in k and 16 not in k}
+    form = invariant_form()
+    identity = poly_add(*((1, p) for p in form.values())) == restricted
+    by_part = all(
+        {k: c for k, c in restricted.items() if "".join("xYzW"[b] for b in sorted(set(blocks_of(k)))) == name} == p
+        for name, p in form.items()
+    )
     return {
+        "invariant_identity": identity and by_part,
+        "reduced": reduced_blocks(),
         "monomials": len(terms),
         "monomials_with_c5": with_c,
         "monomials_on_three_blocks": three,
@@ -294,6 +417,10 @@ def verdicts(record: dict[str, Any]) -> dict[str, bool]:
         "Q4_G": bounded["G"],
         "Q4_P": bounded["P"],
         "Q4_F": bounded["F"],
+        "E1_invariant_identity": exact["invariant_identity"],
+        "E2_reduced_bound": exact["reduced"]["off_block_entries"] == 0
+        and exact["reduced"]["block_12_identity"]
+        and exact["reduced"]["sup_sigma_grid"] <= 6 + 1e-12,
     }
 
 
