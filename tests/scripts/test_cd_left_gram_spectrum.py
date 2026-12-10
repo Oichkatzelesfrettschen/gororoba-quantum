@@ -1,11 +1,11 @@
-"""Tests of scripts/cd_left_gram_spectrum.py: pairings, two-blade spectra, exact moments and the retained record."""
+"""Tests of scripts/cd_left_gram_spectrum.py: pairings, two-blade spectra, exact moments and the verdicts."""
 
 from __future__ import annotations
 
-import json
 import sys
 from fractions import Fraction
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -62,18 +62,73 @@ def test_marchenko_pastur_cdf() -> None:
         raise AssertionError(values)
 
 
-def test_retained_record_verdicts() -> None:
-    record = json.loads(gram.RECORD.read_text(encoding="utf-8"))
-    held = {key for key, value in record["verdicts"].items() if value}
-    failed = {key for key, value in record["verdicts"].items() if not value}
-    expected_failed = {
-        "F2_ks_1024",
-        "F2_lambda_max_1024",
-        "F3_control_far_from_mp",
-        "stage3_h4_every_enumerated_d",
+def synthetic_record() -> dict[str, Any]:
+    """A constructed record on which every prediction holds."""
+
+    def stats(mean: float) -> dict[str, float]:
+        return {"mean": mean, "se": 0.01}
+
+    sampled: list[dict[str, Any]] = []
+    for dim in (16, 1024):
+        sampled.append(
+            {
+                "dim": dim,
+                "algebra": "cayley-dickson",
+                "max_abs_odd_central_moment": 0.0,
+                "z_m3_exact": 0.5,
+                "z_m4_h4": 0.5,
+                "m3": stats(4.9),
+                "m4": stats(13.5),
+                "lambda_max": stats(4.0),
+                "ks_marchenko_pastur": 0.01,
+                "max_quad_gap": 0.0,
+            }
+        )
+        sampled.append(
+            {"dim": dim, "algebra": "untwisted group algebra", "ks_marchenko_pastur": 0.2, "ks_control_law": 0.01}
+        )
+    return {
+        "third_moment_exact": [{"dim": d, "moment": str(gram.closed_m3(d))} for d in (8, 16, 32, 256)],
+        "fourth_moment_exact": [
+            {"dim": 16, "moment": str(gram.h4_m4(16)), "crossing_part": "-3"},
+            {"dim": 32, "moment": str(gram.h4_m4(32)), "crossing_part": "-2"},
+        ],
+        "sampled": sampled,
+        "edge": [
+            {
+                "lambda_max": stats(4.3),
+                "m4": stats(14.0),
+                "gap_below_top_block": stats(0.2),
+                "top_block_spread": stats(0.0),
+            },
+            {
+                "lambda_max": stats(4.5),
+                "m4": stats(14.1),
+                "gap_below_top_block": stats(0.3),
+                "top_block_spread": stats(0.0),
+            },
+        ],
+        "sign_map": [{"dim": d} for d in gram.SIGN_DIMS],
     }
-    if failed != expected_failed or "stage2_m3_256" not in held or gram.verdicts(record) != record["verdicts"]:
-        raise AssertionError(failed)
+
+
+def test_verdicts_on_a_constructed_record() -> None:
+    """Every verdict holds on the fixture, and each perturbation fails exactly its own verdict; the retained record is
+    checked by the --check gate, which recomputes the verdicts from the stored values."""
+    if not all(gram.verdicts(synthetic_record()).values()):
+        raise AssertionError(gram.verdicts(synthetic_record()))
+    perturbations = {
+        "F2_ks_1024": lambda r: r["sampled"][2].update(ks_marchenko_pastur=0.05),
+        "stage5_e3_crossing_falls": lambda r: r["fourth_moment_exact"][1].update(crossing_part="-4"),
+        "stage5_e4_isolated_top_block": lambda r: r["edge"][1]["gap_below_top_block"].update(mean=0.01),
+        "stage4_e1_rises_to_4096": lambda r: r["edge"][1]["lambda_max"].update(mean=4.2),
+    }
+    for key, change in perturbations.items():
+        record = synthetic_record()
+        change(record)
+        failed = [name for name, held in gram.verdicts(record).items() if not held]
+        if failed != [key]:
+            raise AssertionError((key, failed))
 
 
 def test_dense_oracle_matches_the_pairing_sum_at_sixteen() -> None:
