@@ -154,3 +154,130 @@ precedes its run; all four are post-review re-analyses of the retained grid or n
   g_D N_D = 1 is about 1e-5 of it. Counts against: a ratio above 1e-4.
 - **Jost tail against the Taylor steps.** At s = 1, Taylor steps from the Jost solution at x = 20 reach x = 15 within
   1e-40 of the Jost solution there, while the bare plane wave e^(isx) differs from it by more than 1e-6.
+
+## Addendum 5: catalog extensions, the symbolic intercept and the static-vacuum estimate
+
+Written at 2026-12-10T16:28:36Z, before any computation of this addendum. The closed forms below come from hand derivations made
+before this record; each run checks one. Source numbers marked "read" were read from the cited page before this
+addendum.
+
+- **(f) symbolic assembly.** Inputs: the zero-energy solutions v = sqrt(1 + x^2) arccot x and w = sqrt(1 + x^2), with
+  Wronskian v w' - v' w = 1; inner corrections v1 = -w int_0^x v^2 + v int_0^x v w and w1 = -w int_0^x v w + v int_0^x w^2,
+  so that f = A (v + s^2 v1) + B (w + s^2 w1) gives f(0) = A pi/2 + B and f'(0) = -A exactly; the outer first Born term
+  f1(rho) = e^(i rho) (1/(6 rho^2) + i/(3 rho)) - (2/3) e^(-i rho) E1(-2 i rho), rho = s x; and matching of the x^0 and
+  x^1 coefficients in the overlap. Predictions: SymPy evaluates I = int_0^inf (v^2 - 1) dx = (pi/6)(4 ln 2 - 1) and
+  C = lim (int_0^x v w - x^2/2 - (2/3) ln x) = 8/9 from their integrals; f1 = 1/(6 rho^2) + i/(2 rho)
+  + (2/3)(gamma + ln 2 rho) - 5/12 - i pi/3 + i rho (41/36 - (2/3)(gamma + ln 2 rho)) - (pi/3) rho + O(rho^2 ln rho);
+  and the assembly gives d = 50/9 - (8/3) gamma - (16/3) ln 2 and the linear coefficient e = 8/3, each with a symbolic
+  difference that simplifies to zero. Counts against: a nonzero difference, or a rho ln rho coefficient other than
+  -2i/3, the value the inner -(2/3) x ln x term of w1 requires.
+- **(f) integer relation.** Inputs: R(s) = D - (8/3) ln(1/s) from the Taylor-Jost solver of addendum 3, returned as
+  mpmath strings, at s = 1e-35 with 120 digits and matching radius 200/s; refinements at 140 digits and at 300/s.
+  Predictions: |R - d_closed| < 1e-33 (the linear term e s is 2.7e-35); the refinements move R by less than 1e-40;
+  PSLQ on (R, 1, gamma, ln 2, pi, ln 3, zeta(3)) at 30 digits returns (9, -50, 24, 48, 0, 0, 0) up to sign; PSLQ on
+  R + 1e-20 returns no relation of coefficient norm below 1e4. At s = 1e-18 and 80 digits, (R - d_closed)/s lies
+  within 1e-12 of 8/3, and PSLQ on (e, 1, pi, gamma, ln 2) returns (3, -8, 0, 0, 0). Counts against: a different
+  relation, a nonzero coefficient on pi, ln 3 or zeta(3), no relation on R, or a relation on the perturbed R.
+- **Static-vacuum estimate, two-dimensional and s-wave.** Inputs: the omega = 3 metric reduced to
+  ds^2 = e^(2 phi)(-dt^2 + dr*^2), e^(2 phi) = (3r/(3r + r0))^2, dr/dr* = F = sqrt(3 (r - r0)/(3r + r0)); r* covers the
+  line and phi vanishes at both ends, so the conformal vacuum of the (t, r*) modes is the static vacuum; the Polyakov
+  stress tensor T_uu = T_vv = -(hbar/(48 pi))(phi'^2 - phi''), T_uv = hbar phi''/(48 pi), ' = d/dr*; static-observer
+  density e2 = e^(-2 phi)(2 phi'' - phi'^2) hbar c/(24 pi); the s-wave estimate e2/(4 pi r^2). Hand results:
+  e2(r0) = +hbar c/(72 pi r0^2), the estimate k = +1/(288 pi^2) = +3.52e-4 in units hbar c/r0^4, and
+  e2 -> -hbar c r0/(18 pi r^3) at large r. Predictions: SymPy reproduces both; a finite-difference evaluation on a
+  numerically integrated r* grid agrees within 1e-6 relative at r = 1.001 r0 and 2 r0; e2 changes sign exactly once.
+  Control on the same code path: Schwarzschild, e^(2 phi) = 1 - r_h/r, gives the static (Boulware) T_uu(r_h)
+  = -kappa^2/(48 pi), kappa = 1/(2 r_h), and with the Unruh constant t_u = kappa^2/(48 pi) a flux kappa^2/(48 pi) at
+  infinity. Decision rule: |k| >= 1e3 scopes a four-dimensional mode-sum computation; below it the gap stays open
+  with the estimate recorded, since a two-dimensional conformal field neither fires nor clears the note's falsifier,
+  which concerns the four-dimensional minimally coupled scalar. Prediction: |k| below 1e-2, so no four-dimensional
+  scope. Counts against: |k| >= 1e3, or a control off by more than 1e-12 relative.
+- **Scale rows.** A density of magnitude K hbar c/L^4 matches the omega = 3 need c^4/(24 pi G r0^2) at
+  L = (24 pi K)^(1/4) sqrt(l_P r0); only K can be wrong in a row. Predictions, with L at r0 = 1e-15 m:
+  - massless Dirac field between bag plates: K = 7 pi^2/2880 (Johnson's energy per area, read as eq. 38 of
+    arXiv:hep-th/0206114), a mean density; (24 pi K)^(1/4) = 1.15969, L = 1.474e-25 m;
+  - ordinary periodic direction, massless scalar: the massless limit of eq. 52 of arXiv:1107.2557 (derived here, [I])
+    gives rho = -pi^2/(90 L^4), with mixed stress diag(1, 1, 1, -3) times rho, so p_z = 3 rho, p_perp = -rho, and the
+    null condition fails only along the periodic direction; factor 1.69572, L = 2.156e-25 m;
+  - compact extra dimension: eq. 52 at D = 4, integrated over the circle, gives rho_4 = -3 zeta(5)/(4 pi^2 L^4) per
+    scalar, with every non-compact diagonal entry equal to the time entry, so rho_4 + p_4 = 0 along every
+    four-dimensional null vector: a negative vacuum energy that cannot open a throat at any L;
+  - horizon (Unruh state): the Killing-energy flux through the future horizon, s-wave Polyakov estimate,
+    K = 1/(768 pi^2) with L = r_h; factor 0.315809, r_h = 4.01e-26 m, a hole of r_h c^2/(2G) = 27 kg;
+  - rotating vacuum: the superradiant band 0 < omega < m Omega (Brito, Cardoso and Pani, arXiv:1501.06570, eqs. 1.1
+    and 3.47, read), where the co-rotating energy change dE(1 - m Omega/omega) has the opposite sign of dE; a
+    mechanism row with no length, like the helium entry.
+  Counts against: a script value of K or of the factor off its closed form by 1e-9 relative, or a four-dimensional
+  null violation in the reduced extra-dimension stress.
+- **Throat self-vacuum (an elucidation, [I], not a test).** The two-dimensional estimate is the case L = r0:
+  e/rho_need = l_P^2/(12 pi r0^2). Hochberg, Popov and Sushkov (arXiv:gr-qc/9701064, read) find self-consistent
+  throats near 67 l_P at xi = 1/6 with f(0) = f''(0) = 1 in Planck units; the identity reads that redshift curvature
+  as the scale L = sqrt(l_P r0), about 8 l_P there.
+- **Interacting dark radiation.** Inputs (read): Blinov and Marques-Tavares, arXiv:2003.08387, eq. 2.7,
+  N_fld = (8/7)(11/4)^(4/3)(T_d/T_gamma)^4 N_d with N_d counting two-state bosons, and eq. 4.1,
+  N_d (T_d/T_gamma)^4 <= 0.087 with N_eff = 3.046 fixed and <= 0.14 with both free (Planck TT,TE,EE + BAO, 95 percent).
+  The fixed model is the one for a decoupled sector beside standard neutrinos. A dark photon and N_D Dirac fermions
+  count N_d = 1 + 7 N_D/4, so N_fld = (8/7 + 2 N_D) x^4 with x = T_D/T_nu, the free-streaming expression. Predictions:
+  ceilings N_fld <= 0.3831 (fixed) and 0.6164 (free); at x = 0.4652, three flavors fit the fixed bound (0.3347; four
+  give 0.4284) and five the free one (0.5221; six give 0.6158, within 1e-3 of the edge and left undecided); the
+  N_D = 1 temperature ceilings are x < 0.5909 and 0.6655. The fluid reading loosens the free-streaming count from two
+  to three, so the record states a bracket, not a resolution. The sector is a fluid at recombination when its
+  scattering rate, of order alpha_D^2 T_D, exceeds the Hubble rate, which takes alpha_D above a value between 1e-15
+  and 1e-13 [I]. Counts against: a different flavor count, or a ceiling outside 1e-3 relative.
+
+## Addendum 6: review repairs and the s^2 ln^2(1/s) coefficient
+
+Written 2026-12-10 after the local review of the addendum-5 records and before any code change or run below.
+
+- **Perturbed relation control.** The control R + 1e-20 was formed at mpmath's ambient 15 digits, where the shift
+  rounds away (both reviewers), so it tested a 15-digit rounding of R. Repair: form R + 1e-20 inside the 60-digit
+  context and record the applied shift. Predictions: applied shift 1.00e-20 to three digits; no relation of norm at
+  most 1e4 at 30 digits on the perturbed value; the unperturbed vector unchanged at (9, -50, 24, 48, 0, 0, 0). The
+  linear search gets a perturbed control e + 1e-9, predicted to return no relation; e - 8/3 is formed at 60 digits.
+  Counts against: an applied shift off 1e-20, or a relation on either perturbed value.
+- **The s^2 ln^2(1/s) coefficient g.** Both reviewers derive g = 32/9 by hand, one from the second outer Born
+  equation (coefficients 1/9 and 2/9 on rho^-2 ln rho and ln^2 rho) and one from the second inner correction (2/9 on
+  ln^2 x at x^0); the exploratory fit of the earlier record gave 3.5997 with no constant s^2 term in its model.
+  Test: Q(s) = (R - d_closed - (8/3) s)/s^2 at s = 1e-10, 1e-14, 1e-18 and 1e-22 (L = ln(1/s) equally spaced by
+  4 ln 10), each at 120 digits with matching radius 200; Q = g L^2 + h L + k + O(s L^3), so the second difference of
+  Q in L divided by 2 (4 ln 10)^2 is g, and the third difference vanishes up to O(1e-9). Predictions: g = 32/9 within
+  1e-6; the third difference below 1e-6 in absolute value; a second run at 140 digits moves g by less than 1e-9.
+  Counts against: |g - 32/9| above 1e-6, or a third difference above 1e-6 (a missing term).
+- **Wording and controls, no new numbers.** The horizon row compares the magnitude of a flux with a density and
+  leaves the static rows; the factor range of the static rows becomes 1.16 to 1.70. The periodic direction violates
+  the null condition along every null direction with a periodic component (rho + sum p_i n_i^2 = 4 rho n_z^2). In the
+  superradiant band the body's co-rotating energy rises (second law) and its inertial energy falls. The
+  Hochberg-Popov-Sushkov 67 l_P is a root of their local throat condition, where the redshift curvature length is
+  l_P itself; their integrated solution has r0 near 0.02 l_P. The fluid reading of the dark sector takes Blinov and
+  Marques-Tavares' threshold alpha_d >~ 1e-12 (eq. 2.5, equilibrium before T_gamma ~ keV); the rate crossing at
+  recombination (2e-14) is a weaker necessary condition. The zeta mutant runs through the gap function, and a
+  trace-anomaly check (trace = R/(24 pi)) guards the sign of T_uv. Counts against: any existing record value moving.
+
+## Addendum 7: second-round repairs, the s^3 ln(1/s) term and a closed form for h
+
+Written 2026-12-10 after the second review round (agy Carbon, grok, opencode on GLM-5.4 and Muse, vibe) and before
+any code change or run below. Addendum 6 and its outcome row stay as recorded.
+
+- **Debiased coefficients.** The third difference of addendum 6 (-2.47e-8) is the remainder of Q at s = 1e-10, not a
+  vanishing O(1e-9) term, and it biases g by -third/(2 (4 ln 10)^2) = 1.46e-10, all of g - 32/9 (three reviewers). The
+  record takes g, h and k from the three points s = 1e-14, 1e-18 and 1e-22, whose own remainder is about 1e-4 of that.
+  Predictions: |g - 32/9| < 1e-12; the 85-digit R strings of the 140-digit runs move g by less than 1e-12.
+- **The s^3 ln(1/s) term of D.** agy derives [s^3 ln(1/s)] D = 32/3 from the outer real part (2 pi/9) rho ln rho of
+  the second Born term. Test: the remainder of Q at s = 1e-10 against the quadratic through the other three points,
+  divided by s ln(1/s), predicted 32/3 within 3 percent (the O(s) term is the uncounted part). Counts against: a value
+  outside [10.35, 10.99].
+- **A closed form for h.** agy derives h = (8/3) d + 152/135 - 32/(3 pi^2) = 2128/135 - (64/9) gamma - (128/9) ln 2
+  - 32/(3 pi^2) = 0.897243485737 from the second inner correction, without the second Born term. Prediction: the
+  debiased h lies within 1e-10 of it. Counts against: a gap above 1e-10.
+- **A longer relation search.** R - (8/3) s at s = 1e-35 removes the e s term, leaving O(s^2 ln^2 s), about 1e-66, below
+  the solver's refinement floor (3.4e-47). PSLQ at 45 digits (tolerance 1e-43, coefficients up to 1e4) on
+  (R - (8/3) s, 1, gamma, ln 2, pi, ln 3, zeta(3), pi^2): predicted (9, -50, 24, 48, 0, 0, 0, 0), and no relation on
+  the value plus 1e-35 formed at 60 digits. Counts against: another vector, or a relation on the perturbed value.
+- **Conservation in the tensor checks.** Static conservation in conformal gauge reads (T_uu - T_uv)' + 2 phi' T_uv = 0
+  (derivatives in r*). Prediction: it holds on the throat and on Schwarzschild, and a mutant with T_uu + phi' phi''/(48 pi)
+  and the matching density, which passes the density and trace checks, fails it.
+- **Wording.** In the superradiant band the body's co-rotating energy rises and its inertial energy falls; in the
+  body's rest frame the wave's frequency omega - m Omega is negative and absorption turns into amplification (Brito,
+  Cardoso and Pani, eq. 3.50 and the text after it); the note drops the energy-of-the-wave phrasing. Blinov and
+  Marques-Tavares state eq. 2.5 for non-Abelian dark radiation; for a dark photon with charged fermions the rate of the
+  same order makes it an estimate [I], and it conditions both fluid counts. No other existing value moves.
