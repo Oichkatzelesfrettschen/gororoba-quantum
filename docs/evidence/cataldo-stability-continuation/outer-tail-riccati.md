@@ -123,3 +123,23 @@ difference at the tracked roots. They play no part in the enclosure, which uses 
 - Claim ceiling: a computer-assisted enclosure in double-precision Taylor models with a stated rounding bound (Higham
   gamma_m, not opened on the page for this record), ball arithmetic for the coefficients of Q, and the LG anchor bound
   of outer_tail_olver.py. Its evidence class is a finite check over the listed boxes, not a proof checked in a kernel.
+
+## Predictions for the corrected rerun (committed while it runs, before its record is read)
+
+The review of this record (codex and agy, round recorded with the pull request) found rounding gaps in the
+enclosure: a step whose bounds were computed at a trial length shorter than the step taken, an end interval that a
+step could start inside, g and the Cauchy radius rounded to nearest, and the Q-coefficient midpoints converted without
+their conversion error. The corrected script (`e43281d52`) snaps every step before its bounds, recomputes them at the
+step taken, rounds g and the radius up and charges the conversion. Its rerun started on the compute workstation at
+22:19 UTC with four workers. Seen before this commit: two left-edge progress lines (worst 1.33e-5 at depth 0 and
+4.37e-5 at depth 1) and one smoke-test box (Im s in [7.8e-3, 8.5e-3], worst 1.88e-5, no halving).
+
+| # | Prediction | Counts against |
+|---|---|---|
+| Q1' | Q1's thresholds hold; the same 8 boxes are halved once and none twice; the maxima stay within 1 percent of 8.79e-5 at rho_l(2000) and 9.43e-6 at rho_l(400) | a failed box, a changed halving set, a second halving, or a maximum moved by more than 1 percent |
+| Q2' | Q2's thresholds hold, with the LG values unchanged to 3 digits | a threshold missed or an LG value changed |
+| Q3' | Q3's threshold holds, each tracked bound within 1 percent of its first-run value | a bound above 1e-6 or moved by more than 1 percent |
+
+Reading rule: the corrections act at the level of double rounding, so a movement beyond 1 percent would mean that the
+first run had a step start inside an end interval or a bound computed at the wrong step length, and its numbers would
+not stand.
