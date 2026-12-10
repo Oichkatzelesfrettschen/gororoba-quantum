@@ -26,7 +26,7 @@ and z = 2e_1 + e_2 - 2e_3, at which G = 24 and R = 88.
 | 4 | codex, agy | The SVD grid and the start preparation ran as serial loops | Both are vectorized |
 | 5 | both | The README omitted the trace condition of the 2 x 2 argument | Stated: both squared singular values are at most 36 exactly when p(36) >= 0 and 36 >= trace/2 |
 | 6 | both | The uv count read 14 for 7 monomials | Inclusion-exclusion gives 7, and a test pins it |
-| 7 | codex | The alternativity README still listed 88 as open | It points to the proof |
+| 7 | codex | The alternativity README still listed 88 as open | A results row pins that README by digest, so it keeps its bytes. The four-block README carries the correction, with the Hessian wording, in "Corrections to the alternativity record" |
 | 8 | agy | Pool ids in tracked files | Removed. PREDICTIONS.md carries a dated note, and its first commit 9f48ecee9 keeps the original |
 | 9 | agy | The angle t was overloaded, the cited Proposition 3.17 and Theorem 8.2 were missing, and degenerate cases were implicit | theta names the angle, q = sin^2 theta, the citations and the x = 0, z = 0 and z parallel to x cases are stated |
 | 10 | agy | The self-test lacked a direct table and gradient check | It checks table_for(32) against cd_core.cd_sign at every entry and the gradient against central differences |
