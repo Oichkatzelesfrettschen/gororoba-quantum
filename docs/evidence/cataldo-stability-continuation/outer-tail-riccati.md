@@ -80,8 +80,8 @@ data at rho = 5 (delta in the record) is exploratory, and no prediction is attac
 Run on the compute workstation with four workers: 4647 s wall, 132 MB peak per process, exit 0. The script at
 `40cb9fe14` (sha256 `1010a5cb442c74b876c359b48319cd994d24ba999b99edeba6631e4372e6e6b8`) differs from the predictions
 commit `b33ffc8d3` only by one stderr line per left-edge or tracked item (`git diff b33ffc8d3 40cb9fe14`: eight added
-lines, two timer assignments and two print sites), which leave the returned values and the JSON record unchanged. Record: [outer-tail-riccati.json](outer-tail-riccati.json) (sha256
-`c9488a0abe1910e857ab89d0b029aef263e32aea3268c0b02208e221b80d5e8b`).
+lines, two timer assignments and two print sites), which leave the returned values and the JSON record unchanged. Record: `outer-tail-riccati.json` as committed in `1bf2fc6f5` (sha256
+`c9488a0abe1910e857ab89d0b029aef263e32aea3268c0b02208e221b80d5e8b`); the file now holds the final rerun below.
 
 A first launch from `b33ffc8d3` ran 86 minutes without writing output and was stopped. The per-item log of the second
 launch traced that time to the tracked rows. At C = 10 (s = 0.0685 + 1.289 i) the step is held near 6 by the
@@ -222,9 +222,12 @@ The deviation. A diagnostic run of the rerun's script `e43281d52` on the aarch64
 C = 10 exact, C = 10 comparison and C = 6 exact) separates the host from the code change:
 at C = 10 it gives 2.0553473e-11 (exact) and 2.3131108e-11 (comparison), 4.6e-11 relative from the final run
 and 2.17e-5 and 2.83e-5 relative from the same script on the x86 workstation; at C = 6 the old script on the aarch64 host gives 3.651919817e-10, 4.7e-11 relative from the final run
-and 3.35e-6 relative from the same script on the x86 workstation. The movement is a property of the host, which
-the bound amplifies over about 10^4 steps (hypothesis for the source: numpy's vectorized convolution and reductions
-round differently on the two instruction sets); the code change contributes at the 1e-10 level that Q3'' assumed. Each
+and 3.35e-6 relative from the same script on the x86 workstation. The movement is a property of the host. The 14 tracked centers
+L_center are bit-identical on the two hosts, so the Taylor recursion agrees and the difference lies in the bound
+arithmetic, which the integration carries over about 10^4 steps (hypothesis: a last-place difference in a library
+function of the bound path, such as an exponential or a vectorized power, on the two instruction sets). The centers
+also give a cross-host control that can fail: on every tracked row the two enclosures overlap, since their centers
+coincide; the code change contributes at the 1e-10 level that Q3'' assumed. Each
 value remains a valid upper bound computed under the stated rounding model on its host, so the two hosts' bounds
 differ and both stand. The tolerance of Q3'' was set without that host effect.
 

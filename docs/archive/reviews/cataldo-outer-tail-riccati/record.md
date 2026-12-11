@@ -54,6 +54,11 @@ outcomes:
 
 ## Final rerun
 
-Q1'', Q2'' and Q4'' pass; Q3'' fails on three tracked bounds that moved by up to 2.83e-5 relative. A diagnostic run of
+Q1'' passes against the rerun's record values and fails against the four-digit values it printed; Q2'' and Q4''
+pass; Q3'' fails on three tracked bounds that moved by up to 2.83e-5 relative. A diagnostic run of
 the previous script on the same aarch64 host reproduces the final values to 4.7e-11, so the movement comes from the
 change of host, not from the code (outer-tail-riccati.md, "Results of the final rerun").
+The 14 tracked centers are bit-identical on the two hosts, so the enclosures overlap on every row.
+
+No reader has read 89fff5971 (the record of a failed box) or d4af2527e and later (the final-rerun text); the Advisor
+reads them last.
