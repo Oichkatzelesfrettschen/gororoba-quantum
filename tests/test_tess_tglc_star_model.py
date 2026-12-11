@@ -1,19 +1,21 @@
 """Offline invariants of the vendored TGLC ePSF star model (gororoba_quantum/tess)."""
 
+import pickle
+
 import numpy as np
 import pytest
+import tess_tglc_equivalence as harness
+from astropy.io import fits
+from astropy.table import Table
+from astropy.wcs import WCS
+from scipy.interpolate import RegularGridInterpolator
 
-pytest.importorskip("astropy")
-import tess_tglc_equivalence as harness  # noqa: E402
-from astropy.io import fits  # noqa: E402
-from astropy.wcs import WCS  # noqa: E402
-from scipy.interpolate import RegularGridInterpolator  # noqa: E402
-
-from tess.astrometry import in_model_catalog, persistent_bad_pixels  # noqa: E402
-from tess.effective_psf import _low_flux_threshold, fit_psf, get_psf  # noqa: E402
-from tess.pixel_quality import build_pixel_mask  # noqa: E402
-from tess.star_source import source_from_arrays  # noqa: E402
-from tess.star_subtract import fit_cube, median_epsf_grid, subtract_star_model  # noqa: E402
+import tess.star_subtract as star_subtract
+from tess.astrometry import in_model_catalog, persistent_bad_pixels, propagate_catalog_positions
+from tess.effective_psf import _fit_linear_model, _low_flux_threshold, _target_psf_model, fit_psf, get_psf
+from tess.pixel_quality import build_pixel_mask
+from tess.star_source import model_catalog, source_from_arrays
+from tess.star_subtract import fit_cube, frame_subtractor, median_epsf_grid, subtract_star_model
 
 
 def require(condition: object) -> None:
@@ -116,11 +118,295 @@ def test_all_masked_frame_returns_nan_row(scene):
     require(np.isnan(fit_psf(A, source, over, time=harness.BAD_FRAMES[0])).all())
 
 
-def test_low_flux_threshold_keeps_numpy1_float32_value():
-    flux = np.array([3.0, 1.0, 2.0, 5.0, 4.0], dtype=np.float32)
-    usable = np.ones(5, bool)
-    median = np.median(flux)
+@pytest.mark.parametrize("median", [9.0, 21.0])
+def test_low_flux_threshold_keeps_numpy1_float32_value(median):
+    # At a median of 3 the NumPy 1 and NumPy 2 products round to one float32; at 9 and 21 they differ by one step.
+    flux = np.array([median] * 3 + [1.0e6] * 4, dtype=np.float32)
+    usable = np.array([True] * 3 + [False] * 4)
     expected = np.float32(np.float64(0.8) * np.float64(median))
-    require(_low_flux_threshold(flux, usable) == expected and _low_flux_threshold(flux, usable).dtype == np.float32)
+    naive = np.float32(0.8) * np.float32(median)
+    require(naive != expected)
+    threshold = _low_flux_threshold(flux, usable)
+    require(threshold == expected and threshold.dtype == np.float32)
+    require(not expected < threshold and expected < naive)
     flux64 = flux.astype(np.float64)
-    require(_low_flux_threshold(flux64, usable) == 0.8 * 3.0)
+    require(_low_flux_threshold(flux64, usable) == 0.8 * median)
+
+
+def test_low_flux_threshold_of_integer_flux_stays_float64():
+    flux = np.array([2, 3, 4], dtype=np.int32)
+    threshold = _low_flux_threshold(flux, np.ones(3, bool))
+    require(threshold == np.float64(0.8) * 3.0 and threshold.dtype == np.float64)
+    require(flux[0] < threshold)
+
+
+def test_saturation_limit_of_typed_float64_compares_in_float32():
+    flux = np.full((5, 5), 10.0, dtype=np.float32)
+    flux[2, 2], flux[0, 4] = 80000.0, 79999.9
+    for limit in (80000.0 + 1 / 512, np.float64(80000.0 + 1 / 512)):
+        mask = build_pixel_mask(flux, None, limit, 0)
+        require(mask[2, 2] and not mask[0, 4] and mask.sum() == 1)
+
+
+def test_power_of_typed_float64_weights_float32_flux_like_python_float(scene):
+    _, _, source = scene
+    A, _, over, _, _ = get_psf(source, factor=2, psf_size=11, edge_compression=1e-4)
+    require(source.flux.dtype == np.float32)
+    plain = fit_psf(A, source, over, power=1.4, time=0)
+    typed = fit_psf(A, source, over, power=np.float64(1.4), time=0)
+    require(np.isfinite(plain).all())
+    np.testing.assert_array_equal(typed, plain)
+
+
+def test_median_epsf_grid_takes_the_median_of_usable_finite_frames():
+    over = 3
+    base = np.arange(over * over, dtype=float)
+    e_psf = np.full((7, over * over + 3), 7.0)
+    for frame, offset in enumerate([0.0, 1.0, 2.0, 3.0, 100.0]):
+        e_psf[frame, : over * over] = base + offset
+    e_psf[5] = np.nan
+    e_psf[6, : over * over] = -1.0e6
+    usable = np.array([True] * 6 + [False])
+    np.testing.assert_array_equal(median_epsf_grid(e_psf, over, usable), (base + 2.0).reshape(over, over))
+
+
+def test_median_epsf_grid_without_a_usable_frame_is_nan():
+    e_psf = np.full((3, 12), np.nan)
+    grid = median_epsf_grid(e_psf, 3, np.ones(3, bool))
+    require(grid.shape == (3, 3) and np.isnan(grid).all())
+
+
+def _catalog(rows):
+    names = ("DESIGNATION", "phot_g_mean_mag", "phot_bp_mean_mag", "phot_rp_mean_mag", "ra", "dec", "pmra", "pmdec")
+    return Table(rows=rows, names=names)
+
+
+def test_proper_motion_moves_the_catalog_position_linearly(scene):
+    data, _, _ = scene
+    ra0, dec0 = 150.0, 2.0
+    catalog = _catalog([("p", 12.0, 12.5, 11.5, ra0, dec0, 500.0, -300.0)])
+    catalog["ref_epoch"] = [2016.0]
+    moved = propagate_catalog_positions(catalog, data["time"])
+    jyear = 2000.0 + (float(np.median(data["time"])) + 2457000.0 - 2451545.0) / 365.25
+    years = jyear - 2016.0
+    expected_ra = ra0 + 500.0 * years / 3.6e6 / np.cos(np.radians(dec0))
+    expected_dec = dec0 - 300.0 * years / 3.6e6
+    require(abs(moved["ra_epoch"][0] - ra0) > 1e-4)
+    np.testing.assert_allclose([moved["ra_epoch"][0], moved["dec_epoch"][0]], [expected_ra, expected_dec], atol=1e-7)
+
+
+def test_tess_magnitude_follows_the_gaia_color_polynomial(scene):
+    data, wcs, _ = scene
+    ra, dec = wcs.all_pix2world([20.0, 25.0], [20.0, 10.0], 0)
+    catalog = _catalog(
+        [("a", 10.0, 10.5, 9.5, ra[0], dec[0], 0.0, 0.0), ("b", 12.0, 11.75, 12.25, ra[1], dec[1], 0.0, 0.0)]
+    )
+    gaia = model_catalog(catalog, wcs, data["time"], (harness.NY, harness.NX), harness.SECTOR)
+    by_name = {str(name): float(mag) for name, mag in zip(gaia["DESIGNATION"], gaia["tess_mag"], strict=True)}
+    # Colors BP - RP = 1.0 and -0.5 with the tabulated coefficients.
+    require(by_name["a"] == pytest.approx(10.0 - 0.00522555 + 0.0891337 - 0.633923 + 0.0324473, abs=1e-12))
+    require(
+        by_name["b"]
+        == pytest.approx(12.0 + 0.00522555 * 0.125 + 0.0891337 * 0.25 + 0.633923 * 0.5 + 0.0324473, abs=1e-12)
+    )
+
+
+def test_model_catalog_drops_a_minus_infinity_magnitude(scene):
+    data, wcs, _ = scene
+    ra, dec = wcs.all_pix2world([20.0, 25.0], [20.0, 10.0], 0)
+    catalog = _catalog(
+        [("a", 10.0, 10.5, 9.5, ra[0], dec[0], 0.0, 0.0), ("b", -np.inf, 11.75, 12.25, ra[1], dec[1], 0.0, 0.0)]
+    )
+    gaia = model_catalog(catalog, wcs, data["time"], (harness.NY, harness.NX), harness.SECTOR)
+    require([str(name) for name in gaia["DESIGNATION"]] == ["a"] and np.isfinite(gaia["tess_flux_ratio"]).all())
+
+
+def test_model_catalog_keeps_a_zero_flux_row_and_refuses_a_catalog_without_a_positive_peak(scene):
+    data, wcs, _ = scene
+    ra, dec = wcs.all_pix2world([20.0, 25.0], [20.0, 10.0], 0)
+    # BP - RP of -1000 sends the polynomial to a TESS magnitude near 5e6, whose flux underflows to zero.
+    extreme = ("z", 12.0, -488.0, 512.0, ra[1], dec[1], 0.0, 0.0)
+    both = _catalog([("a", 10.0, 10.5, 9.5, ra[0], dec[0], 0.0, 0.0), extreme])
+    gaia = model_catalog(both, wcs, data["time"], (harness.NY, harness.NX), harness.SECTOR)
+    ratio = {str(name): float(value) for name, value in zip(gaia["DESIGNATION"], gaia["tess_flux_ratio"], strict=True)}
+    require(ratio == {"a": 1.0, "z": 0.0})
+    with pytest.raises(ValueError, match="finite positive maximum"):
+        model_catalog(_catalog([extreme]), wcs, data["time"], (harness.NY, harness.NX), harness.SECTOR)
+    overflow = ("o", 12.0, 512.0, -488.0, ra[1], dec[1], 0.0, 0.0)
+    with np.errstate(over="ignore"), pytest.raises(ValueError, match="finite positive maximum"):
+        model_catalog(_catalog([overflow]), wcs, data["time"], (harness.NY, harness.NX), harness.SECTOR)
+
+
+def _adapter_arguments(scene):
+    data, wcs, _ = scene
+    return data["catalog"], data["cube"], data["time"], data["quality"], wcs, harness.SECTOR
+
+
+def test_adapter_refuses_a_non_square_cube(scene):
+    catalog, cube, time, quality, wcs, sector = _adapter_arguments(scene)
+    with pytest.raises(ValueError, match="square"):
+        source_from_arrays(catalog, cube[:, :, :39], time, quality, wcs, sector)
+
+
+def test_adapter_refuses_a_size_that_differs_from_the_cube(scene):
+    catalog, cube, time, quality, wcs, sector = _adapter_arguments(scene)
+    with pytest.raises(ValueError, match="size must equal"):
+        source_from_arrays(catalog, cube, time, quality, wcs, sector, size=38)
+
+
+@pytest.mark.parametrize("series", ["time", "quality"])
+def test_adapter_refuses_a_series_of_another_cadence_count(scene, series):
+    catalog, cube, time, quality, wcs, sector = _adapter_arguments(scene)
+    shortened = {"time": time, "quality": quality}
+    shortened[series] = shortened[series][:-1]
+    with pytest.raises(ValueError, match=f"{series} must hold one value per frame"):
+        source_from_arrays(catalog, cube, shortened["time"], shortened["quality"], wcs, sector)
+
+
+def test_fit_cube_of_zero_frames_keeps_the_parameter_axis(scene):
+    _, _, source = scene
+    A, _, over, _, _ = get_psf(source, factor=2, psf_size=11, edge_compression=1e-4)
+    empty = type(source)(**{**source.__dict__, "flux": source.flux[:0]})
+    require(fit_cube(A, empty, over).shape == (0, A.shape[1]))
+
+
+def test_fit_cube_forwards_the_extra_pixel_mask(scene):
+    _, _, source = scene
+    A, _, over, _, _ = get_psf(source, factor=2, psf_size=11, edge_compression=1e-4)
+    three = type(source)(**{**source.__dict__, "flux": source.flux[:3]})
+    require(np.isfinite(fit_cube(A, three, over)).all())
+    blocked = fit_cube(A, three, over, extra_pixel_mask=np.ones((source.size, source.size), bool))
+    require(blocked.shape == (3, A.shape[1]) and np.isnan(blocked).all())
+
+
+def test_subtraction_maps_frames_through_the_process_pool_helper(scene, monkeypatch):
+    _, _, source = scene
+    A, _, over, _, _ = get_psf(source, factor=2, psf_size=11, edge_compression=1e-4)
+    e_psf = fit_cube(A, source, over, power=1.4, saturation_limit=80000.0, saturation_dilation=1)
+    calls = []
+    original = star_subtract.parallel.ordered_map
+
+    def spy(function, items, *args, **kwargs):
+        calls.append((function, len(items)))
+        return original(function, items, *args, **kwargs)
+
+    monkeypatch.setattr(star_subtract.parallel, "ordered_map", spy)
+    sub, failed = subtract_star_model(source.flux, A, e_psf, source.size)
+    fitted = np.flatnonzero(~failed)
+    require(len(calls) == 1 and calls[0][1] == len(fitted))
+    for j in fitted[:5]:
+        model = (A[: source.size**2] @ e_psf[j]).reshape(source.size, source.size)
+        np.testing.assert_array_equal(sub[j], (source.flux[j] - model).astype(np.float32))
+    require(np.isnan(sub[failed]).all())
+    # A pooled run pickles the per-frame function, which carries only the image rows of A.
+    function = pickle.loads(pickle.dumps(frame_subtractor(A, source.size)))
+    np.testing.assert_array_equal(function((source.flux[fitted[0]], e_psf[fitted[0]])), sub[fitted[0]])
+
+
+def test_target_psf_model_matches_the_kernel_oracle_inside_and_beyond_the_cutout(scene):
+    _, _, source = scene
+    over = 2 * 11 + 1
+    kernel = np.arange(over * over + 3, dtype=float) % 7.0
+    solo = type(source)(**{**source.__dict__, "gaia": source.gaia[[0]]})
+    solo.gaia["tess_flux_ratio"] = 1.0
+    for x, y in ((20.3, 18.7), (-6.0, 12.25)):
+        solo.gaia[f"sector_{solo.sector}_x"] = x
+        solo.gaia[f"sector_{solo.sector}_y"] = y
+        model = _target_psf_model(solo, 0, kernel[None, :], 2, 11)
+        require(model.shape == (1, 11, 11))
+        offsets = np.arange(11) - 5
+        px, py = np.meshgrid(round(x) + offsets, round(y) + offsets)
+        points = np.stack(((py - y) * 2 + over // 2, (px - x) * 2 + over // 2), axis=-1)
+        grid = kernel[: over * over].reshape(over, over)
+        oracle = RegularGridInterpolator((np.arange(over), np.arange(over)), grid, bounds_error=False)(points)
+        np.testing.assert_allclose(model[0], oracle, atol=2e-13)
+
+
+def test_linear_fit_returns_nan_unless_the_system_has_full_rank():
+    matrix = np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0], [2.0, 1.0]])
+    np.testing.assert_allclose(_fit_linear_model(matrix, np.array([1.0, 2.0, 3.0, 4.0])), [1.0, 2.0], atol=1e-12)
+    np.testing.assert_allclose(_fit_linear_model(matrix, np.array([1.0, 2.0, 3.0, np.nan])), [1.0, 2.0], atol=1e-12)
+    proportional = np.array([[1.0, 2.0], [2.0, 4.0], [3.0, 6.0]])
+    require(np.isnan(_fit_linear_model(proportional, np.array([1.0, 2.0, 3.0]))).all())
+    dependent = np.column_stack([matrix, matrix.sum(axis=1)])
+    require(np.isnan(_fit_linear_model(dependent, np.array([1.0, 2.0, 3.0, 4.0]))).all())
+    require(np.isnan(_fit_linear_model(matrix[:1], np.array([1.0]))).all())
+
+
+@pytest.fixture(scope="module")
+def archive(scene, tmp_path_factory):
+    arrays = harness.run_candidate(harness.SYNTHETIC_CUTOUT_SEED)
+    folder = tmp_path_factory.mktemp("archives")
+    return arrays, folder
+
+
+def _compare(archive, mutate_candidate=None, mutate_reference=None):
+    arrays, folder = archive
+    reference = {name: np.array(value) for name, value in arrays.items()}
+    candidate = {name: np.array(value) for name, value in arrays.items()}
+    if mutate_reference:
+        mutate_reference(reference)
+    if mutate_candidate:
+        mutate_candidate(candidate)
+    np.savez(folder / "ref.npz", **reference)
+    np.savez(folder / "cand.npz", **candidate)
+    return harness.compare(str(folder / "ref.npz"), str(folder / "cand.npz"))
+
+
+def _failed_rows(capsys):
+    return [line for line in capsys.readouterr().out.splitlines() if line.startswith("FAIL")]
+
+
+def test_compare_accepts_a_candidate_equal_to_the_reference(archive, capsys):
+    require(_compare(archive) == 0 and not _failed_rows(capsys))
+
+
+@pytest.mark.parametrize("axis", ["gaia_x", "gaia_y"])
+def test_compare_fails_on_a_nan_coordinate(archive, capsys, axis):
+    def plant(candidate):
+        candidate[axis][0] = np.nan
+
+    require(_compare(archive, plant) == 1)
+    require(any("gaia model position" in row for row in _failed_rows(capsys)))
+
+
+def test_compare_fails_on_a_changed_tess_mag(archive, capsys):
+    def plant(candidate):
+        candidate["tess_mag"][0] += 1.0e-6
+
+    require(_compare(archive, plant) == 1)
+    require(any("tess_mag" in row for row in _failed_rows(capsys)))
+
+
+def test_compare_fails_on_an_empty_residual_selection_without_raising(archive, capsys):
+    def plant(candidate):
+        candidate["valid"][:] = False
+
+    require(_compare(archive, plant) == 1)
+    rows = _failed_rows(capsys)
+    require(any("residual selection nonempty" in row for row in rows))
+    require(any("subtracted cube" in row for row in rows))
+
+
+def test_compare_fails_on_a_changed_fit_mask(archive, capsys):
+    def plant(candidate):
+        candidate["fit_mask"][0, 0] = ~candidate["fit_mask"][0, 0]
+
+    require(_compare(archive, plant) == 1)
+    require(any("fit_mask" in row for row in _failed_rows(capsys)))
+
+
+def test_compare_fails_on_a_failed_frame_that_holds_values(archive, capsys):
+    def plant(candidate):
+        candidate["sub"][np.flatnonzero(candidate["fail"])[0]] = 0.0
+
+    require(_compare(archive, plant) == 1)
+    require(any("failed-frame" in row for row in _failed_rows(capsys)))
+
+
+def test_compare_fails_closed_on_a_zero_reference_flux_ratio(archive, capsys):
+    def plant(arrays):
+        arrays["tess_flux_ratio"][-1] = 0.0
+
+    require(_compare(archive, plant, plant) == 1)
+    require(any("tess_flux_ratio" in row for row in _failed_rows(capsys)))
