@@ -3,7 +3,7 @@
 
 reference --out FILE   runs stock tglc 0.8.1 (its own environment) and writes the arrays below.
 candidate --out FILE   runs gororoba_quantum/tess and imports no tglc.
-compare REF CAND       prints each maximum difference and exits 0 only inside THRESHOLDS.
+compare REF CAND       prints each comparison row and exits 0 only when every row passes inside THRESHOLDS.
 
 Both producing modes build the same cutout from --seed: a 40 x 40 pixel, 60 frame cube with 150 Gaia-like rows
 (three of them excluded by magnitude or position), a persistent bad pixel, a transient NaN pixel, saturated
@@ -43,8 +43,23 @@ THRESHOLDS = {
     "design_matrix_relative_l2": 1e-5,
     "e_psf_relative_l2": 1e-5,
     "subtracted_cube_scaled": 1e-5,
+    # Added with the fit-mask rows; recorded in the evidence README before their first comparison.
+    "tess_mag_absolute": 1e-12,
 }
-ARRAYS = ("fail", "persistent", "gaia_x", "gaia_y", "tess_flux_ratio", "tess_mag", "A", "e_psf", "sub", "cube", "valid")
+ARRAYS = (
+    "fail",
+    "persistent",
+    "fit_mask",
+    "gaia_x",
+    "gaia_y",
+    "tess_flux_ratio",
+    "tess_mag",
+    "A",
+    "e_psf",
+    "sub",
+    "cube",
+    "valid",
+)
 
 
 def synthetic_cutout(seed: int) -> dict[str, Any]:
@@ -151,12 +166,13 @@ def _versions(extra: dict[str, str]) -> dict[str, str]:
     }
 
 
-def _pack(data, source_gaia, sector, A, e_psf, sub, fail, persistent, meta) -> dict[str, Any]:
+def _pack(data, source_gaia, sector, A, e_psf, sub, fail, persistent, fit_mask, meta) -> dict[str, Any]:
     cube = data["cube"]
     valid = np.isfinite(cube) & (cube < SATURATION_LIMIT) & ~persistent[None]
     return {
         "fail": fail,
         "persistent": persistent,
+        "fit_mask": fit_mask,
         "gaia_x": np.asarray(source_gaia[f"sector_{sector}_x"]),
         "gaia_y": np.asarray(source_gaia[f"sector_{sector}_y"]),
         "tess_flux_ratio": np.asarray(source_gaia["tess_flux_ratio"]),
@@ -181,13 +197,29 @@ def _subtract(cube, A, e_psf, size):
     return sub, fail
 
 
+def _fit_masks(src, source_pixel_mask, low_flux_threshold) -> np.ndarray:
+    """Pixels each frame's fit excludes (True), spelled as fit_psf forms them from the stack's own helpers.
+
+    A frame with no usable pixel excludes every pixel, since fit_psf returns NaN parameters for it.
+    """
+    rows = []
+    for j in range(len(src.flux)):
+        excluded = source_pixel_mask(src, j, SATURATION_LIMIT, SATURATION_DILATION).flatten()
+        flux = src.flux[j].flatten()
+        usable = ~excluded
+        rows.append(
+            np.ones_like(excluded) if not usable.any() else excluded | (flux < low_flux_threshold(flux, usable))
+        )
+    return np.array(rows)
+
+
 def run_reference(seed: int) -> dict[str, Any]:
     import tglc
     import tglc.ffi_cut as fc
     from astropy.io import fits
     from astropy.table import Table
     from tglc.astrometry import persistent_bad_pixels
-    from tglc.effective_psf import fit_psf, get_psf
+    from tglc.effective_psf import _source_pixel_mask, fit_psf, get_psf
 
     data = synthetic_cutout(seed)
     cube, time, quality = data["cube"], data["time"], data["quality"]
@@ -241,8 +273,9 @@ def run_reference(seed: int) -> dict[str, Any]:
     )
     sub, fail = _subtract(np.asarray(src.flux), A, e_psf, src.size)
     persistent = persistent_bad_pixels(np.asarray(src.flux))
+    fit_mask = _fit_masks(src, _source_pixel_mask, lambda flux, usable: 0.8 * np.median(flux[usable]))
     meta = _versions({"producer": "reference", "tglc": tglc.__version__})
-    return _pack(data, src.gaia, SECTOR, A, e_psf, sub, fail, persistent, meta)
+    return _pack(data, src.gaia, SECTOR, A, e_psf, sub, fail, persistent, fit_mask, meta)
 
 
 def run_candidate(seed: int) -> dict[str, Any]:
@@ -250,7 +283,7 @@ def run_candidate(seed: int) -> dict[str, Any]:
     from astropy.wcs import WCS
 
     from tess.astrometry import persistent_bad_pixels
-    from tess.effective_psf import get_psf
+    from tess.effective_psf import _low_flux_threshold, _source_pixel_mask, get_psf
     from tess.star_source import source_from_arrays
     from tess.star_subtract import fit_cube, subtract_star_model
 
@@ -263,14 +296,33 @@ def run_candidate(seed: int) -> dict[str, Any]:
     )
     sub, fail = subtract_star_model(src.flux, A, e_psf, src.size)
     persistent = persistent_bad_pixels(src.flux)
+    fit_mask = _fit_masks(src, _source_pixel_mask, _low_flux_threshold)
     if any(name == "tglc" or name.startswith("tglc.") for name in sys.modules):
         raise SystemExit("candidate imported tglc")
     meta = _versions({"producer": "candidate"})
-    return _pack(data, src.gaia, SECTOR, A, e_psf, sub, fail, persistent, meta)
+    return _pack(data, src.gaia, SECTOR, A, e_psf, sub, fail, persistent, fit_mask, meta)
 
 
 def _rel_l2(ref: np.ndarray, cand: np.ndarray) -> float:
     return float(np.linalg.norm(cand - ref) / np.linalg.norm(ref))
+
+
+def _max_abs_diff(ref: np.ndarray, cand: np.ndarray) -> float:
+    """Largest |cand - ref|; NaN when the shapes differ, an array is empty or either array holds a non-finite value."""
+    if ref.shape != cand.shape or ref.size == 0 or not (np.isfinite(ref).all() and np.isfinite(cand).all()):
+        return float("nan")
+    return float(np.max(np.abs(cand - ref)))
+
+
+def _max_relative_diff(ref: np.ndarray, cand: np.ndarray) -> float:
+    """Largest |cand - ref| / |ref|; NaN under the same conditions as _max_abs_diff or when ref holds a zero."""
+    if not np.isfinite(_max_abs_diff(ref, cand)) or (ref == 0).any():
+        return float("nan")
+    return float(np.max(np.abs(cand - ref) / np.abs(ref)))
+
+
+def _equal(ref: np.ndarray, cand: np.ndarray) -> bool:
+    return ref.shape == cand.shape and bool(np.array_equal(ref, cand))
 
 
 def compare(ref_path: str, cand_path: str) -> int:
@@ -279,18 +331,22 @@ def compare(ref_path: str, cand_path: str) -> int:
     rows: list[tuple[str, str, bool]] = []
     inputs_equal = bool(ref["inputs_sha256"] == cand["inputs_sha256"])
     rows.append(("inputs sha256 equal", str(ref["inputs_sha256"])[:16], inputs_equal))
-    for name in ("fail", "persistent"):
-        same = ref[name].shape == cand[name].shape and bool(np.array_equal(ref[name], cand[name]))
-        rows.append((f"{name} mask exactly equal", f"{int(ref[name].sum())} set in reference", same))
+    for name in ("fail", "persistent", "fit_mask"):
+        rows.append(
+            (f"{name} mask exactly equal", f"{int(ref[name].sum())} set in reference", _equal(ref[name], cand[name]))
+        )
     if ref["gaia_x"].shape != cand["gaia_x"].shape:
         rows.append(("model row count equal", f"{ref['gaia_x'].shape} vs {cand['gaia_x'].shape}", False))
     else:
-        dx = float(np.max(np.abs(ref["gaia_x"] - cand["gaia_x"])))
-        dy = float(np.max(np.abs(ref["gaia_y"] - cand["gaia_y"])))
+        # A NaN difference is a failure: every comparison against NaN is False, and no max() of Python floats runs.
+        dx = _max_abs_diff(ref["gaia_x"], cand["gaia_x"])
+        dy = _max_abs_diff(ref["gaia_y"], cand["gaia_y"])
         limit = THRESHOLDS["gaia_position_pixel"]
-        rows.append(("gaia model position max |dx|, |dy| (pixel)", f"{dx:.3e}, {dy:.3e}", max(dx, dy) <= limit))
-        ratio = float(np.max(np.abs(cand["tess_flux_ratio"] - ref["tess_flux_ratio"]) / np.abs(ref["tess_flux_ratio"])))
+        rows.append(("gaia model position max |dx|, |dy| (pixel)", f"{dx:.3e}, {dy:.3e}", dx <= limit and dy <= limit))
+        ratio = _max_relative_diff(ref["tess_flux_ratio"], cand["tess_flux_ratio"])
         rows.append(("tess_flux_ratio max relative", f"{ratio:.3e}", ratio <= THRESHOLDS["tess_flux_ratio_relative"]))
+        mag = _max_abs_diff(ref["tess_mag"], cand["tess_mag"])
+        rows.append(("tess_mag max absolute (mag)", f"{mag:.3e}", mag <= THRESHOLDS["tess_mag_absolute"]))
     if ref["A"].shape == cand["A"].shape:
         rel = _rel_l2(ref["A"], cand["A"])
         rows.append(("design matrix A relative L2", f"{rel:.3e}", rel <= THRESHOLDS["design_matrix_relative_l2"]))
@@ -298,11 +354,29 @@ def compare(ref_path: str, cand_path: str) -> int:
         if ref["e_psf"].shape == cand["e_psf"].shape and ok.any() and not np.isnan(cand["e_psf"][ok]).any():
             rel = _rel_l2(ref["e_psf"][ok], cand["e_psf"][ok])
             rows.append(("e_psf relative L2 (fitted frames)", f"{rel:.3e}", rel <= THRESHOLDS["e_psf_relative_l2"]))
-            sel = ok[:, None, None] & ref["valid"]
-            scaled = np.abs(cand["sub"][sel].astype(float) - ref["sub"][sel]) / np.maximum(
-                np.abs(ref["cube"][sel]), 1.0
+        else:
+            rows.append(("e_psf comparable", "shape or finite-frame mismatch", False))
+        shapes = {name: (ref[name].shape, cand[name].shape) for name in ("sub", "valid", "fail")}
+        if all(a == b for a, b in shapes.values()) and ref["sub"].shape[0] == ok.shape[0]:
+            failed_nan = bool(np.isnan(ref["sub"][~ok]).all() and np.isnan(cand["sub"][~ok]).all())
+            rows.append(("failed-frame subtracted cube all NaN in both", f"{int((~ok).sum())} frames", failed_nan))
+            rows.append(
+                (
+                    "residual selection exactly equal",
+                    f"{int(ref['valid'].sum())} pixels",
+                    _equal(ref["valid"], cand["valid"]),
+                )
             )
-            worst = float(np.max(scaled))
+            sel = ok[:, None, None] & ref["valid"] & cand["valid"]
+            count = int(sel.sum())
+            rows.append(("residual selection nonempty", f"{count} pixels", count > 0))
+            if count:
+                scaled = np.abs(cand["sub"][sel].astype(float) - ref["sub"][sel]) / np.maximum(
+                    np.abs(ref["cube"][sel]), 1.0
+                )
+                worst = float(np.max(scaled))
+            else:
+                worst = float("nan")
             rows.append(
                 (
                     "subtracted cube max |diff| / max(|cube|, 1)",
@@ -311,7 +385,7 @@ def compare(ref_path: str, cand_path: str) -> int:
                 )
             )
         else:
-            rows.append(("e_psf comparable", "shape or finite-frame mismatch", False))
+            rows.append(("residual arrays comparable", f"shapes {shapes}", False))
     else:
         rows.append(("design matrix shape equal", f"{ref['A'].shape} vs {cand['A'].shape}", False))
     print("reference:", ref["meta"])

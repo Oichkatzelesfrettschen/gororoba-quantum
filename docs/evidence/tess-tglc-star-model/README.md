@@ -52,9 +52,20 @@ The seed is value 1 of `docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json` (67
 | Gaia model positions | max abs dx, dy at most 1e-6 pixel |
 | tess_flux_ratio | relative difference at most 1e-12 |
 | design matrix A, fitted e_psf (fitted frames) | relative L2 difference at most 1e-5 each |
-| star-subtracted cube, unmasked and unsaturated pixels (finite, below 80000 e-/s, not persistently bad, fitted frames) | per pixel abs difference / max(abs cube, 1), maximum at most 1e-5 |
+| star-subtracted cube, residual selection (below) | per pixel abs difference / max(abs cube, 1), maximum at most 1e-5 |
 
-Prediction: every row passes. The vendored arithmetic copies tglc 0.8.1 operation for operation, so differences stay at floating-point and LAPACK-build scale (about 1e-12 or below for A, 1e-9 or below for e_psf). The prediction fails if the inputs digest differs between environments (the generator stream changed with NumPy), if the fail masks differ, or if any threshold is exceeded; each is then a finding with the first diverging operation. No threshold changes after the first comparison.
+Rows added after the first comparison, with their thresholds recorded here before the first run of the extended comparator:
+
+| Array | Threshold |
+|---|---|
+| fit pixel mask of every frame (pixels excluded from the fit; see below) | exactly equal |
+| tess_mag of the model rows | max abs difference at most 1e-12 mag |
+| subtracted cube of the reference-failed frames | all NaN in both stacks |
+| residual selection | exactly equal in both stacks and nonempty |
+
+The fit pixel mask of each stack is formed from that stack's own `_source_pixel_mask` (persistent mask, saturation with dilation, nonfinite and zero pixels) and its own low-flux expression (`0.8 * np.median(flux[usable])` under NumPy 1 for the reference, `_low_flux_threshold` for the candidate), joined as `fit_psf` joins them; a frame without a usable pixel excludes every pixel. The harness spells the join, so the row checks the helpers' output and leaves `fit_psf`'s own join to the e_psf row. The residual selection is the set of pixels that are finite, below 80000 e-/s and not persistently bad in a fitted frame, evaluated from each stack's own persistent mask on the shared cube; it admits pixels that the saturation dilation and the low-flux cut exclude from the fit, so the subtracted-cube row covers a wider pixel set than the fit used.
+
+Prediction: every row passes, including the added rows (tess_mag differences at or below 1e-15 mag, since tess_flux_ratio agrees at 3e-16 relative). The vendored arithmetic copies tglc 0.8.1 operation for operation, so differences stay at floating-point and LAPACK-build scale (about 1e-12 or below for A, 1e-9 or below for e_psf). The prediction fails if the inputs digest differs between environments (the generator stream changed with NumPy), if the fail masks differ, or if any threshold is exceeded; each is then a finding with the first diverging operation. No threshold changes after the first comparison.
 
 ## Synthetic comparison result
 
