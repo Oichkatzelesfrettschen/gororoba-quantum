@@ -7,6 +7,7 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [research-state-spectral-bound-proved/record.md](research-state-spectral-bound-proved/record.md) | codex gpt-6.2-sol medium and agy Neon medium, then the Advisor, on the citation of the full Lean proof of the spectral bound in the claim and the d = 8 sharpness sentence (PR 1236) |
 | [spinor-moment-hardware-case/record.md](spinor-moment-hardware-case/record.md) | codex gpt-6.2-sol high and agy Neon high, then the Advisor, on the six-qubit hardware case for the spinor-moment equality spinors (PR 1234) |
 | [pathion-quartic/record.md](pathion-quartic/record.md) | codex gpt-6.2-sol high and agy Neon high, then the Advisor, on the sharp quartic Gram certificate of A_5, its equality families and the all-dimension fourth Gram moment (PR 1231) |
 | [research-state-spectral-bound-lean/record.md](research-state-spectral-bound-lean/record.md) | codex gpt-6.2-sol medium and agy Neon medium, then the Advisor, on the citation of the Lean spectral bound in the claim cd-alternativity-spectral-bound (PR 1227) |
@@ -225,7 +226,6 @@ repository-relative; a branch name stands for its worktree.
 | [pathion-gram-moment/](pathion-gram-moment/advisor-agent.md) | Review of the Gram-moment coset-block campaign (PR 1059): codex reviewer, agy Flash red team, justifications, and the Opus agent that called its own Advisor last; round 2 on the pattern basis: codex, agy Neon low, justifications and the Advisor pass |
 | [a5-arc-scripts/](a5-arc-scripts/advisor-agent.md) | Review of the arc-script input paths (PR 1064): justifications and the Opus agent that called its own Advisor last |
 | [cataldo-even-root-count/README.md](cataldo-even-root-count/README.md) | codex daybreak-blue medium and agy Neon medium red team, then the Advisor, on the even root count, the finite-part negative index and the odd throat gauge (PR 1198): a byte-stable record, the winding argument and a fuller threshold reduction |
-||||||| da535fc47
 | [cataldo-tangential-response-sweep/README.md](cataldo-tangential-response-sweep/README.md) | codex daybreak-blue medium and agy Neon medium red team, then the Advisor, on the tangential-response profile sweep (PR 1199): the T4 selection corrected, two reported numbers fixed |
 | [cataldo-odd-gauge-check/README.md](cataldo-odd-gauge-check/README.md) | agy Neon medium red team of the odd throat gauge note, reconciled by the Advisor, then the predictions-first gauge-map check: Lagrangian scope stated, I0 = 0 checked in a general gauge |
 | [cataldo-outer-potential-exact/README.md](cataldo-outer-potential-exact/README.md) | Local pair and Advisor on the exact outer potential and the Olver-Langer tail bound: exact-rational domain endpoints, upward rounding of published bounds, a left-edge split that tiles the exact rectangle, run 5; Robin-start and Whittaker records folded in; three local rounds and the Advisor |
