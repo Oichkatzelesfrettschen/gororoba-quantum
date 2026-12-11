@@ -1,7 +1,7 @@
 {
  "schema": "hypercomplex-library-inventory-v1",
  "coverage_counts": {
-  "distributions": 360,
+  "distributions": 362,
   "execution_pin_distributions": 39,
   "execution_pin_declarations": 51,
   "execution_source_files": 2
@@ -166,6 +166,19 @@
    },
    "observed_host_version": "1.0.10",
    "role": "SDK/environment infrastructure: Safe, minimalistic evaluator of python expression using ast module",
+   "documentation_mentions": [],
+   "role_sources": [],
+   "independent_algebra_witness": false,
+   "hardware_execution": false,
+   "qualification": "admit only the documented API and declared convention; installation is not a run"
+  },
+  {
+   "distribution": "astropy",
+   "declared_versions": {
+    "requirements.txt": "8.0.3"
+   },
+   "observed_host_version": "8.0.3",
+   "role": "SDK/environment infrastructure: Astronomy and astrophysics core library",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -1036,7 +1049,7 @@
     "docs/notes/quantum_inspire/requirements-qi.txt": "2.13.1"
    },
    "observed_host_version": "2.13.1",
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: A minimal low-level HTTP client.",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -1075,7 +1088,7 @@
     "docs/notes/quantum_inspire/requirements-qi.txt": "2.13.1"
    },
    "observed_host_version": "2.13.1",
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: The next generation HTTP client.",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -1847,7 +1860,7 @@
     "docs/notes/quantum_inspire/requirements-qi.txt": "2.3.0"
    },
    "observed_host_version": null,
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: Model Context Protocol wire types",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -3373,6 +3386,17 @@
    },
    "observed_host_version": "2.16.0",
    "role": "SDK/environment infrastructure: Settings management using Pydantic",
+   "documentation_mentions": [],
+   "role_sources": [],
+   "independent_algebra_witness": false,
+   "hardware_execution": false,
+   "qualification": "admit only the documented API and declared convention; installation is not a run"
+  },
+  {
+   "distribution": "pyerfa",
+   "declared_versions": {},
+   "observed_host_version": "2.0.1.5",
+   "role": "SDK/environment infrastructure: Python bindings for ERFA",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -5696,7 +5720,7 @@
     "docs/notes/quantum_inspire/requirements-qi.txt": "0.10.5"
    },
    "observed_host_version": "0.10.4",
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: Verify certificates using native system trust stores",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -5998,7 +6022,7 @@
   "docs/notes/quafu/requirements-quafu.txt": "0792aae81e6f09210b366b8a4db405e74c35435207f1e67ddc3b61707db9e61f",
   "docs/notes/quantum_inspire/requirements-qi.txt": "95deb5311e97df0c191622f407f6f4ab747459c1e97e5d2cbf4d36b959654d88",
   "packaging/qiskit-aer-cuda/build-requirements.txt": "10e6c2e2adac4d2d585fbe2d49ccdf267e82bc70051ced87d37986cbe25f4352",
-  "requirements.txt": "3539b96a5da14d6af15595d85ba00250599bc0846c65b09810a17b1516854dde",
+  "requirements.txt": "001a385ba6712b363a18051e65f668607246cc2527f3c35bc091f38ca459e73b",
   "scripts/kaggle_run.py": "5e5c18d74dcc81fd3b96df406058780af33551aeede584bf033c94d338444b8d",
   "docs/notes/kaggle/recipes/aer-gpu-cu13-runtime-pins.txt": "91341759b26f68f39d0764b256139b147f538e39824de48eb3acc0ea828da1d2",
   "docs/state/hypercomplex-libraries/solver-role-grounding.json": "391c884cce2ee0ce4f468aa3739a233f1ee7cc8642fcc1207aa8fc2bbcd7aeed",
@@ -6013,7 +6037,9 @@
   "anyio": [
    "anyio"
   ],
-  "astropy": [],
+  "astropy": [
+   "astropy"
+  ],
   "cayley_dickson": [],
   "clifford": [
    "clifford"
@@ -6027,7 +6053,9 @@
   "cvxpy": [
    "cvxpy"
   ],
-  "erfa": [],
+  "erfa": [
+   "pyerfa"
+  ],
   "exqalibur": [
    "exqalibur"
   ],

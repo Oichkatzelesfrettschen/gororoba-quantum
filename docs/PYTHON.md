@@ -117,7 +117,7 @@ The repository audit recognizes four operational statuses across all Python dist
      `ibm-quantum-schemas`.
    - *CI and verification*: `mypy`, `ruff`, `matplotlib`, `pytest`, `pytest-xdist`,
      `threadpoolctl`, `perceval-quandela`, `exqalibur`, `cvxpy`, `clarabel`, `mcp`,
-     `playwright`.
+     `playwright`, `astropy` (FITS and WCS of the vendored TGLC star model).
    - *Local computer algebra*: `sagemath`.
    - *In-tree specifications*: `gororoba_quantum/cd_core.py` (canonical Cayley-Dickson multiplication),
      `gororoba_quantum/parallel.py` (order-preserving spawn process pool).
@@ -208,7 +208,7 @@ Source: package metadata and imports read on the compute workstation and the bui
 
 | Manifest / Register | Scope and purpose | Verification gate |
 | --- | --- | --- |
-| [requirements.txt](../requirements.txt) | Primary runtime dependencies (Qiskit 2.6.2, Aer 0.18.2, runtime 0.51.0, FLINT, SymPy, SciPy, NumPy) | `sh ci/pr_checks.sh tests` |
+| [requirements.txt](../requirements.txt) | Primary runtime dependencies (Qiskit 2.6.2, Aer 0.18.2, runtime 0.51.0, FLINT, SymPy, SciPy, NumPy, astropy) | `sh ci/pr_checks.sh tests` |
 | [ci/requirements-ci.txt](../ci/requirements-ci.txt) | CI gate tools, testing plugins, Quandela adapters, CVXPY/Clarabel solvers, MCP | `sh ci/pr_checks.sh lint\|types\|tests` |
 | [notes/gq-max.lock.txt](notes/gq-max.lock.txt) | The exploratory `gq-max` environment, unpinned in use and frozen as a record of what it holds | none; no gate reads it |
 | [ci/requirements-browser.txt](../ci/requirements-browser.txt) | Headless Playwright browser automation for measured explorer verification | `scripts/validate_measured_explorer.py` |
