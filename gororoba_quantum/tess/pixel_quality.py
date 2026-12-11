@@ -41,10 +41,7 @@ def build_pixel_mask(flux, base_mask=None, saturation_limit=80000.0, saturation_
         # dtype. NEP 50 gives every typed scalar its own dtype, which moves the threshold of a fitting value.
         limit = saturation_limit
         if np.issubdtype(flux.dtype, np.floating):
-            limit_dtype = np.min_scalar_type(saturation_limit)
-            if limit_dtype.kind not in "uif":
-                limit_dtype = np.dtype(np.float64)
-            compare_dtype = np.promote_types(flux.dtype, limit_dtype)
+            compare_dtype = np.promote_types(flux.dtype, np.min_scalar_type(saturation_limit))
             flux = flux.astype(compare_dtype, copy=False)
             limit = compare_dtype.type(saturation_limit)
         saturated = np.isfinite(flux) & (flux >= limit)
