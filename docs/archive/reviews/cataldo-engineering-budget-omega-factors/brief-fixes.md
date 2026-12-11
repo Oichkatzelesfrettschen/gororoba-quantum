@@ -1,0 +1,32 @@
+The brief below is the text the adversarial reviewer read on the repair, head d98649fd4, with local paths and host references replaced by repository-relative names.
+
+# Brief: fixes after the first review round of gororoba-quantum pull request 1239 (second, short pass)
+
+Read first: the workspace agent guide, then the repository `AGENTS.md`. Work read-only: change no file except your report; never commit, push, stash, submit to a provider or start a cloud resource; spawn no subagents. Run no interpreter, compiler, test or build. Read with ls, cat, rg, git log, git diff and git show only, verify algebra by hand, and mark a check you could not complete as "not run".
+
+Material: branch cataldo-engineering-budget-omega-factors, head d98649fd4. Read `git diff a2603acb6..d98649fd4` (5 files, two commits: 95ffff7fb logic, tests and one record line; d98649fd4 documents). The first round read head a2603acb6; this pass reads the repair alone. Sources of truth: scripts/cataldo_wormhole_bounds.py (`shape_b` line 250, `exp_2phi` line 256, `stress_energy_si` line 266, `KAPPA` line 49); gororoba_quantum/parallel.py (`ordered_map`); python-flint 0.9.0 (`arb.asin`, `arb.asinh`, `arb.log`, `acb.is_finite`, `arb(mid, rad)`); SymPy's automatic evaluation of `asin`, `asinh` and `log` at exact arguments.
+
+Definitions, with u = r0/r and u = 1 - t^2: F(omega) integrates 2 dt/sqrt(1 + (1 - t^2)/omega) over 0 < t < 1; A(omega) integrates sqrt(1 - u)(1 + u/omega)^(omega/2) du over 0 < u < 1; samples omega = -2, -3/2, 1/2, 1, 2, 3, 5. The branch parameter s > 0 stands for omega = s on omega > 0 and omega = -(1 + s) on omega < -1.
+
+## Claims under review (each is a claim, not a fact; justify or falsify it)
+
+1. `proper_closed` (scripts/cataldo_engineering_budget.py) now evaluates `proper_primitive`, the expression `factor_certificates` differentiates, at t = 1 less its value at t = 0, so the closed form and the certificate share one expression; the certificate also requires the value 0 at t = 0. Status: measured on another machine (35 tests pass; self-test exit 0). Falsifier: a branch or an omega at which `proper_primitive(...).subs(BRANCH, value)` differs from the antiderivative of the integrand `2/sqrt(_bracket(omega, t))`; a sample at which SymPy rewrites the end value into a node the new rules of `ball` evaluate wrongly.
+2. The new rules of `ball` (asin of a ball inside the open unit interval, asinh, log of a positive ball) return enclosures and refuse anything else. Status: computed. Falsifier: an argument where the guard passes and the enclosure is wrong; a SymPy node of class asin, asinh or log with more than one argument or a non-real argument that reaches the rule.
+3. In `factor_certificates` the squared-derivative identity `rate^2 * _bracket(omega, t) = 4` uses the same function `_bracket` the python-flint integrands call, on both branches; the sign at one point and the value at t = 0 complete it. Status: computed. Falsifier: a wrong antiderivative that passes the three requirements on one branch (show it).
+4. The reduction of the source's affine integral differentiates `u sqrt(1 - u) (1 + u/omega)^half` directly, with `sp.simplify` and `sp.expand` and without `expand_log(force=True)`; the boundary term vanishes at u = 1 because the bracket is positive there on both branches (`end.is_positive`). Status: computed. Falsifier: a step where `sp.simplify` combines powers of the bracket in a way that is false for a negative bracket and the result is then used off the branches; a branch on which the positivity requirement is vacuous.
+5. The product floor: on omega > 0, `1 + (1 - t^2)/omega = 1 + 1/omega - t^2/omega`, so F > 2/sqrt(1 + 1/omega) and (F (1 + omega)/omega)^2/8 > 1/2 + 1/(2 omega). Status: computed by two polynomial identities. Falsifier: an algebra step that fails by hand; a sentence of the README or of the record's `scope.bound` string that reads wider than this.
+6. `validate_factors` requires `affine_exponent = (lapse_exponent + 1)/2` for symbolic omega after the sample rows, so the mutant with the exponent held at 3/2 is still rejected by "affine factor at omega = -2" and an exponent that agrees at all seven samples is rejected by the symbolic requirement. `factor_row` also sets the scaled source quadrature within 1e-60 of the quadrature of A. Status: measured (the pooled path with four workers also raises "affine factor at omega = -2"). Falsifier: an exponent mutant that passes all requirements; an order of evaluation that changes the message.
+7. `agrees` returns False for a non-finite enclosure or an imaginary part whose width reaches 1e-60, and is otherwise the hull-width test of the real parts. Status: computed. Falsifier: a pair it admits whose true values can differ by 1e-60 or more; an input type among its callers that `flint.acb(...)` converts wrongly.
+8. `validate` returns the forms with the key `factor_samples`, and `render` reads it; no caller passes `render` forms without that key. Status: claim about the text. Falsifier: a call path (script or tests) where the key is absent or stale against the forms rendered.
+9. The tests: all twenty-one sample strings as literals compared as an ordered list; SciPy's `quad` and `hyp2f1` compared at the printed digits; `float_factors` integrates `2 e^(-phi) (rho + p_r) dr/sqrt(1 - b/r)` from the three float functions of the bounds script at r = r0/(1 - t^2) and returns `-two_sided * KAPPA / 4`, which meets A within 1e-8 (measured 4e-13). Each new test can fail. Status: measured. Falsifier: a wrong normalization in `float_factors` that the comparison still passes; a test that restates the implementation; an exact-digit comparison that a correct libm can break.
+10. The README and row E4 now state the branches, the floats each comparison reads, and the bracket on -1 < omega < 0, at -1 and at 0; the outcome rows point at the record's sample block. Status: claim about the text. Falsifier: a sentence that reads wider than its check, a remaining wrong statement from the first round, a host name, local path or work-pool identifier (report category and location, never the value).
+
+## Questions to answer
+
+- Defects introduced by the repair, each with file:line and hand algebra where it applies.
+- First-round findings the repair leaves open (name them).
+- Requirements of the repair that cannot fail.
+
+Report ranked by consequence, each finding marked proved, computed, measured or hypothesis. Under 120 lines.
+
+Write the report as your final answer.

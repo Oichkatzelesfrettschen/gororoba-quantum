@@ -404,3 +404,5 @@ The [engineering note review](cataldo-engineering-materials/README.md) (pull req
 The [Riccati outer-tail review](cataldo-outer-tail-riccati/record.md) (pull request 1224) records agy and codex at high on the Taylor-model Riccati enclosure of the outer decaying data, with 16 findings and the reruns they caused.
 
 The [engineering budget record review](cataldo-engineering-budget-record/README.md) (pull request 1235) records the standing pair at high, the Advisor and one hosted Codex round on the exact record of the omega = 3 engineering budget: every written form tied to its definition, the general-omega domains solved for omega, F(3) and A(3) certified by their antiderivatives.
+
+The [omega-factor review](cataldo-engineering-budget-omega-factors/README.md) (pull request 1239) records the standing pair at high and a second adversarial pass on the repair of the proper-volume and affine factors at general omega: one antiderivative serving the certificate and the closed form of F, the exponent of A tied to the lapse for symbolic omega, the product floor 1/2 + 1/(2 omega), and a float integral of the source metric at seven omega.
