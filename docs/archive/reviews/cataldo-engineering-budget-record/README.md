@@ -13,14 +13,15 @@ hand algebra. The `agy` run script ended with its tree-changed status: the branc
 branches and the worktree configuration files of those branches were removed from the shared repository
 configuration during the run. The work tree status and the head were unchanged and the report was complete; the
 rerun that the run script prescribes for that status was not run. Offered further readers, the owner chose the pair
-alone. Commit 09ac7beef holds the fixes. The Advisor read both reports, the reconciliation and that commit last.
+alone. Commit 09ac7beef holds the fixes. The Advisor read both reports, the reconciliation and that commit last. One hosted Codex round then read head c72c6b82b.
 
 ## Findings and dispositions
 
 Thirteen ranked findings, eight from codex and five from agy, with the statements both reports make under the
 brief's questions, map onto 22 items: 13 fixed, 6 boundaries, 1 refuted, 1 erratum and 1 not adopted. Both reviewers
 confirmed by hand the two-sided integral, the cut, `F(3)`, `A(3)`, the gate placement and the equality of all 164
-values of the first record; no item moved a value.
+values of the first record; no item moved a value. The hosted round adds one fixed item, so the record holds 23 items,
+14 of them fixed.
 
 | # | Finding | Reader | Verdict |
 |---|---|---|---|
@@ -60,7 +61,9 @@ Advisor findings on the reconciliation and the fix commit, with no defect found 
 - The sum 15.6 s of gate `core-self-test-09` adds this change's 2.1 s to a base that two rows merged from main
   left at 13.5 s. **Measured** on the merged head, on an x86-64 machine with the repository requirements under
   Python 3.14.10: the 23 rows of group 09 take 5.9 s and the 3 rows of group 08 take 10.0 s, inside their declared
-  seconds and their caps of 25 s and 27 s.
+  seconds and their caps of 25 s and 27 s. Under the pinned runtime (Python 3.14.7 holding every pin of
+  `requirements.txt` and `ci/requirements-ci.txt`) `ci/run_gates.py` passes both gates on head 53dcbcc58 in 6.5 s and
+  10.8 s.
 - An unmarked byte-comparison test, suggested by the Advisor before the review, was withdrawn by the Advisor: the
   repository keeps replays of retained records in `ci/gates.json`, and the literal strings with gate
   `core-record-check-08` cover it.
@@ -69,7 +72,10 @@ Hosted round, one request, on head c72c6b82b:
 
 | # | Finding | Reader | Verdict |
 |---|---|---|---|
-| 23 | The regression rows of the general-omega block ran in a serial comprehension, against the rule that every loop over independent items runs through `parallel.py`; the per-omega checks of `validate` likewise | hosted Codex | Fixed in 3175d5199: the regression rows, the sign of each closed form and the growth time of each retained root map through `ordered_map`, serial below its 64-item threshold; the record bytes are unchanged |
+| 23 | The regression rows of the general-omega block ran in a serial comprehension, against the rule that every loop over independent items runs through `parallel.py`; the per-omega checks of `validate` likewise | hosted Codex | Fixed in 3175d5199 and 53dcbcc58: the regression rows, the sign of each closed form, the growth time of each retained root, the two tension-limited radii and the two growth-multiplier table reads map through `ordered_map`, serial below its 64-item threshold; the record bytes are unchanged. The loops that remain fold the factors or terms of one expression into one result |
+
+The Advisor, reading commit 3175d5199, found the two tension-limited radii left in the serial shape the finding
+names; commit 53dcbcc58 maps them and the table reads.
 
 Conjectures from the reports:
 
