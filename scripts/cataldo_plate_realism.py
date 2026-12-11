@@ -16,8 +16,9 @@ eta_F = (120/pi^4) int dK K^2 int_0^K dOmega sum_p r_p^2/(e^(2K) - r_p^2) and
 eta_E = -(180/pi^4) int dK K int_0^K dOmega sum_p log(1 - r_p^2 e^(-2K)). A half-space has
 r_TE = (1 - k)/(1 + k) and r_TM = (eps - k)/(eps + k) with k = sqrt(1 + (eps - 1) s^2), s = Omega/K and eps at the
 imaginary frequency. A sheet of conductance sigma has, with S = sigma/(2 eps_0 c), r_TM = S/(S + s) and
-r_TE = -S s/(1 + S s). The coated-disk arrangement of holes of area fraction 1 - f conducts as g sigma with
-g = f/(2 - f), and the gain at fill fraction f is eta_E(g S)/(f eta_E(S)).
+r_TE = -S s/(1 + S s). The coated-disk arrangement of holes of area fraction 1 - f conducts statically as g sigma
+with g = f/(2 - f); the model takes g sigma at every imaginary frequency, and the gain at fill fraction f is
+eta_E(g S)/(f eta_E(S)).
 
 Inputs. Gold: hbar omega_P = 9.0 eV and hbar gamma = 35 meV (Lambrecht and Reynaud pp. 5 and 6). Silicon:
 eps_0 = 11.87, eps_inf = 1.035 and omega_0 = 6.6e15 rad/s (Pirozhenko and Lambrecht, arXiv:0801.3392v2, p. 3, eq. 6).
@@ -31,18 +32,20 @@ Arithmetic. Each double integral is a fixed tensor Gauss-Legendre rule on dyadic
 length 2 in K above 1, evaluated in python-flint ball arithmetic at 128 bits. The balls bound rounding alone. Two
 rules, of 12 and 16 nodes a panel, estimate the truncation without bounding it: the controls run on the 16-node rule,
 and a record value is written at four significant digits once both rules give that string and their enclosures lie
-within one part in 1e10 of each other. The record holds strings, booleans and no float, so its bytes do not depend on
-the processor.
+within one part in 1e10 of each other. Beyond K = 33 every |r_p| is at most 1, so the omitted parts of eta_E and
+eta_F lie below 5e-26 and 1.1e-24. The record holds strings, integers and booleans and no float.
 
 Controls. Perfect mirrors give 1; a constant permittivity of 6.3 and of 7.1 reproduces the one-variable
 polylogarithm form and the retained 0.204 and 0.223; the plasma model reaches the short-gap law with the
 coefficient 1.193 and the long-gap law 1 - (8/(3 pi)) lambda_P/a of Lambrecht and Reynaud; eta_F equals
 eta_E - (a/3) d eta_E/da on every plate at 100 nm; the graphene factor rounds to the 0.00538 of Drosdoff and Woods;
-the coated-disk conductance follows from the field of one disk by exact algebra. --self-test refuses six mutants,
-each by the control that names its defect: the TE polarization dropped, the permittivity on the wrong term of r_TM,
-the permittivity at the real frequency, the force factor written as the energy factor, K and Omega exchanged in the
-sheet's r_TM, and the fill fraction in place of the coated-disk conductance.
-Prediction record: docs/evidence/cataldo-plate-realism/prediction.md, committed before this script existed.
+a weak plasma sheet, whose energy grows as the square root of its strength, gives eta_F/eta_E within 1e-3 of 5/6; the
+coated-disk conductance follows from the field of one disk by exact algebra. --self-test refuses eight mutants, each
+by the control that names its defect: the TE polarization dropped, on perfect mirrors and on a constant permittivity;
+the permittivity on the wrong term of r_TM; the permittivity at the real frequency; the force weight K^3 in the
+energy integral; the force factor written as the energy factor; K and Omega exchanged in the sheet's r_TM; the
+plasma sheet's conductance without its 1/s; and the fill fraction in place of the coated-disk conductance.
+Prediction record: docs/evidence/cataldo-plate-realism/prediction.md, committed before the script existed.
 
 Deterministic: zero random draws, zero network calls.
 """
@@ -116,6 +119,7 @@ LONG_GAP = Fraction(10**3)
 SHORT_GAP_COEFFICIENT = "1.193e+00"
 GRAPHENE_FACTOR = "5.38e-03"
 STRONG_SHEET = Fraction(10**6)
+WEAK_SHEET_RATIO = Fraction(5, 6)  # 1 - p/3 at p = 1/2, since W grows as a: eta_F = eta_E - (a/3) d eta_E/da
 FILLS = (Fraction(9, 10), Fraction(7, 10), Fraction(1, 2), Fraction(3, 10), Fraction(1, 10))
 PLASMA_SHEETS = ("1e-3", "1e-2", "1e-1", "1", "10")
 
@@ -205,7 +209,10 @@ def _amplitudes(spec: Spec) -> Callable[[Any, Any], tuple[Any, Any]]:
         strength = _ball(params[0]) * (flint.arb.pi() if kind == "sheet_pi" else 1)
 
         def sheet(k: Any, s: Any) -> tuple[Any, Any]:
-            conductance = strength / (s * k) if kind == "sheet_plasma" else strength
+            if kind == "sheet_plasma":
+                conductance = strength / (k if variant == "conductance_without_s" else s * k)
+            else:
+                conductance = strength
             te, tm = conductance * s / (1 + conductance * s), conductance / (conductance + s)
             if variant == "tm_inverted":
                 tm = te
@@ -237,7 +244,7 @@ def factors(spec: Spec, nodes: int) -> tuple[Any, Any]:
             te2, tm2 = amplitude(k, s)
             inner_energy += s_weight * ((1 - te2 * decay).log() + (1 - tm2 * decay).log())
             inner_force += s_weight * (te2 / (grow - te2) + tm2 / (grow - tm2))
-        energy += k_weight * k * k * inner_energy
+        energy += k_weight * k * k * (k if spec[2] == "energy_weight" else 1) * inner_energy
         force += k_weight * k * k * k * inner_force
     pi4 = flint.arb.pi() ** 4
     eta_energy, eta_force = -180 * energy / pi4, 120 * force / pi4
@@ -274,6 +281,7 @@ def short_gap_coefficient(nodes: int) -> Interval:
         return _interval(30 * total / flint.arb.pi() ** 2)
 
 
+@functools.cache
 def coated_disk_conductance() -> Any:
     """The conductance factor of the coated-disk arrangement, from the field of one disk, as a function of phi.
 
@@ -320,7 +328,7 @@ def half_space_specs(variant: str = "") -> dict[str, Spec]:
 
 
 def sheet_specs(variant: str = "") -> dict[str, Spec]:
-    amplitude_variant = variant if variant == "tm_inverted" else ""
+    amplitude_variant = variant if variant in ("tm_inverted", "conductance_without_s") else ""
     graphene = Fraction(FINE_STRUCTURE) / 2
     specs: dict[str, Spec] = {"sheet/strong": ("sheet", (STRONG_SHEET,), amplitude_variant)}
     for fill in (Fraction(1), *FILLS):
@@ -442,6 +450,11 @@ def check_sheet(values: dict[str, Pair]) -> None:
     require(near(energy, force, Fraction(1, 10**12)), "graphene: a constant conductance gives two different factors")
     for factor in values["sheet/strong"]:
         require(inside(factor, Fraction(9999, 10000), 1), "a strongly conducting sheet does not approach ideal mirrors")
+    weak_energy, weak_force = values["plasma_sheet/1e-3/1"]
+    require(
+        near(quotient(weak_force, weak_energy), (WEAK_SHEET_RATIO, WEAK_SHEET_RATIO), Fraction(1, 1000)),
+        "weak plasma sheet: eta_F/eta_E misses 5/6",
+    )
 
 
 def gain(values: dict[str, Pair], family: str, fill: Fraction) -> Interval:
@@ -559,6 +572,10 @@ def _long_gap_over_law(law: Interval, values: dict[str, Pair]) -> Interval:
     return quotient(scaled((1 - high, 1 - low), LONG_GAP), law)
 
 
+def _inverse(name: str, values: dict[str, Pair]) -> Interval:
+    return quotient(ONE, values[name][0])
+
+
 def _family_gain(family: str, fill: Fraction, values: dict[str, Pair]) -> Interval:
     return gain(values, family, fill)
 
@@ -610,6 +627,35 @@ def source_values() -> dict[str, str]:
         "stress_gap_over_graphite_spacing_page": ceb.round_significant(
             stress_gap / Fraction(GRAPHITE_SPACING_PAGE_M), DIGITS
         ),
+    }
+
+
+def inputs_block() -> dict[str, str]:
+    return {
+        "planck_h_J_s": PLANCK_H,
+        "speed_of_light_m_s": SPEED_OF_LIGHT,
+        "elementary_charge_C": ELEMENTARY_CHARGE,
+        "fine_structure": FINE_STRUCTURE,
+        "atomic_mass_constant_kg": ATOMIC_MASS_CONSTANT,
+        "gold_plasma_eV": GOLD_PLASMA_EV,
+        "gold_relaxation_eV": GOLD_RELAXATION_EV,
+        "silicon_static_permittivity": SILICON_STATIC,
+        "silicon_high_permittivity": SILICON_HIGH,
+        "silicon_resonance_rad_s": SILICON_RESONANCE_RAD_S,
+        "carbon_bond_m": CARBON_BOND_M,
+        "graphite_spacing_page_m": GRAPHITE_SPACING_PAGE_M,
+        "graphene_breaking_strength_N_m": GRAPHENE_BREAKING_STRENGTH_N_M,
+        "graphene_intrinsic_strength_Pa": GRAPHENE_INTRINSIC_STRENGTH_PA,
+    }
+
+
+def rule_block() -> dict[str, Any]:
+    return {
+        "precision_bits": PRECISION_BITS,
+        "nodes": list(RULES),
+        "k_panels": len(K_EDGES) - 1,
+        "s_panels": len(S_EDGES) - 1,
+        "digits": DIGITS,
     }
 
 
@@ -675,29 +721,8 @@ def build_result() -> dict[str, Any]:
     }
     result: dict[str, Any] = {
         "schema": "cataldo-plate-realism/1",
-        "inputs": {
-            "planck_h_J_s": PLANCK_H,
-            "speed_of_light_m_s": SPEED_OF_LIGHT,
-            "elementary_charge_C": ELEMENTARY_CHARGE,
-            "fine_structure": FINE_STRUCTURE,
-            "atomic_mass_constant_kg": ATOMIC_MASS_CONSTANT,
-            "gold_plasma_eV": GOLD_PLASMA_EV,
-            "gold_relaxation_eV": GOLD_RELAXATION_EV,
-            "silicon_static_permittivity": SILICON_STATIC,
-            "silicon_high_permittivity": SILICON_HIGH,
-            "silicon_resonance_rad_s": SILICON_RESONANCE_RAD_S,
-            "carbon_bond_m": CARBON_BOND_M,
-            "graphite_spacing_page_m": GRAPHITE_SPACING_PAGE_M,
-            "graphene_breaking_strength_N_m": GRAPHENE_BREAKING_STRENGTH_N_M,
-            "graphene_intrinsic_strength_Pa": GRAPHENE_INTRINSIC_STRENGTH_PA,
-        },
-        "rule": {
-            "precision_bits": PRECISION_BITS,
-            "nodes": list(RULES),
-            "k_panels": len(K_EDGES) - 1,
-            "s_panels": len(S_EDGES) - 1,
-            "digits": DIGITS,
-        },
+        "inputs": inputs_block(),
+        "rule": rule_block(),
         "half_space": {
             "rows": rows,
             "gold_at_measured_gaps": measured,
@@ -711,7 +736,7 @@ def build_result() -> dict[str, Any]:
             "small_strength_law": {fraction_text(fill): text(small_strength_law(fill)) for fill in FILLS},
             "graphene": {
                 **sheet_family(values, "graphene"),
-                "ideal_over_sheet": text(quotient(ONE, fine["graphene/1"][0])),
+                "ideal_over_sheet": both_derived(values, functools.partial(_inverse, "graphene/1")),
             },
             "plasma_sheet": {strength: sheet_family(values, f"plasma_sheet/{strength}") for strength in PLASMA_SHEETS},
         },
@@ -728,6 +753,20 @@ def _value(written: str) -> Fraction:
 def validate_half_space(half: dict[str, Any]) -> None:
     rows = {(row["plate"], row["gap_nm"]): row for row in half["rows"]}
     require(set(rows) == {(plate, gap) for plate in PLATES for gap in GAPS_NM}, "a plate or a gap is missing")
+    require(len(half["rows"]) == len(rows), "a plate and gap repeat")
+    drude_gaps = [ratios["gap_nm"] for ratios in half["gold_drude_over_plasma"]]
+    require(
+        sorted(drude_gaps) == sorted((*GAPS_NM, *COMPARISON_GAPS_NM)),
+        "a gap of the Drude-over-plasma ratios is missing or repeated",
+    )
+    measured = [(row["plate"], row["gap_nm"]) for row in half["gold_at_measured_gaps"]]
+    expected = [(plate, gap) for plate in ("gold_plasma", "gold_drude") for gap in MEASURED_GOLD]
+    require(sorted(measured) == sorted(expected), "a measured-data comparison row is missing or repeated")
+    for row in half["gold_at_measured_gaps"]:
+        require(
+            (row["measured_eta_F"], row["measured_eta_E"]) == MEASURED_GOLD[row["gap_nm"]],
+            f"{row['plate']} at {row['gap_nm']} nm: the measured-data factors are not those of table 20",
+        )
     for (plate, gap), row in rows.items():
         require(
             0 < _value(row["eta_F"]) < _value(row["eta_E"]) < 1,
@@ -765,8 +804,43 @@ def validate_half_space(half: dict[str, Any]) -> None:
             )
 
 
+def implied_gain(exponent: str, fill: Fraction) -> Interval:
+    """g^p/f for a written exponent p: the gain that exponent implies at fill fraction f."""
+    with flint.ctx.workprec(PRECISION_BITS):
+        return _interval((_ball(_value(exponent)) * _ball(conductance_factor(fill)).log()).exp() / _ball(fill))
+
+
+def consistent(written_gain: str, exponent: str, fill: Fraction) -> bool:
+    """Whether a written gain lies within 1e-3 of the gain its written exponent implies; the roundings move it 7e-4."""
+    found = _value(written_gain)
+    return near(implied_gain(exponent, fill), (found, found), found / 1000)
+
+
 def validate_sheet(sheet: dict[str, Any]) -> None:
     graphene, plasma = sheet["graphene"], sheet["plasma_sheet"]
+    require(plasma["1e-1"]["gains"]["9/10"] == "1.000e+00", "the break-even cell W = 0.1, f = 9/10 does not read 1.000")
+    require(
+        sheet["conductance_factor"] == {fraction_text(fill): fraction_text(conductance_factor(fill)) for fill in FILLS},
+        "a conductance factor is not f/(2 - f)",
+    )
+    require(
+        sheet["break_even_exponent"] == {fraction_text(fill): text(break_even_exponent(fill)) for fill in FILLS},
+        "a break-even exponent is not log f / log(f/(2 - f))",
+    )
+    require(
+        sheet["small_strength_law"] == {fraction_text(fill): text(small_strength_law(fill)) for fill in FILLS},
+        "a small-strength law is not 1/sqrt(f (2 - f))",
+    )
+    require(graphene["eta_E"] == graphene["eta_F"], "graphene: the constant conductance gives two different factors")
+    require(
+        abs(_value(graphene["ideal_over_sheet"]) * _value(graphene["eta_E"]) - 1) < Fraction(1, 1000),
+        "graphene: ideal over sheet is not the inverse of eta_E",
+    )
+    weak = plasma["1e-3"]
+    require(
+        abs(_value(weak["eta_F"]) / _value(weak["eta_E"]) - WEAK_SHEET_RATIO) < Fraction(1, 1000),
+        "weak plasma sheet: eta_F/eta_E misses 5/6",
+    )
     for fill in FILLS:
         key = fraction_text(fill)
         linear = 1 / (2 - fill)
@@ -778,6 +852,10 @@ def validate_sheet(sheet: dict[str, Any]) -> None:
         require(
             Fraction(99, 100) < _value(graphene["mean_exponent"][key]) < 1,
             f"graphene at fill {key}: the exponent leaves (0.99, 1)",
+        )
+        require(
+            consistent(graphene["gains"][key], graphene["mean_exponent"][key], fill),
+            f"graphene at fill {key}: the gain is not g^p / f",
         )
     break_even = []
     for strength in PLASMA_SHEETS:
@@ -794,12 +872,37 @@ def validate_sheet(sheet: dict[str, Any]) -> None:
                 f"plasma sheet {strength} at fill {key}: the exponent leaves (0.15, 0.54)",
             )
             require(
+                family["mean_exponent"][key] != sheet["break_even_exponent"][key],
+                f"plasma sheet {strength} at fill {key}: the exponent ties the break-even exponent at four digits",
+            )
+            require(
                 family["above_one"][key] == (exponent < _value(sheet["break_even_exponent"][key])),
                 f"plasma sheet {strength} at fill {key}: the side of 1 disagrees with the break-even exponent",
+            )
+            require(
+                consistent(family["gains"][key], family["mean_exponent"][key], fill),
+                f"plasma sheet {strength} at fill {key}: the gain is not g^p / f",
             )
             if not family["above_one"][key]:
                 break_even.append((strength, key))
     require(break_even == [("1e-1", "9/10")], "the cells at or below 1 are not the one cell W = 0.1, f = 9/10")
+    half = Fraction(1, 2)
+    for fill in FILLS:
+        key = fraction_text(fill)
+        exponents = {strength: _value(plasma[strength]["mean_exponent"][key]) for strength in PLASMA_SHEETS}
+        require(abs(exponents["1e-3"] - half) < Fraction(1, 1000), f"fill {key}: the exponent at W = 0.001 is not 1/2")
+        require(
+            exponents["1e-2"] > half and exponents["1e-1"] > half,
+            f"fill {key}: the exponent at W = 0.01 or 0.1 is not above 1/2",
+        )
+        require(
+            (exponents["1"] > half) == (fill != FILLS[0]),
+            f"fill {key}: the exponent at W = 1 is on the wrong side of 1/2",
+        )
+        require(
+            Fraction(15, 100) < exponents["10"] < Fraction(4, 10),
+            f"fill {key}: the exponent at W = 10 leaves (0.15, 0.4)",
+        )
     gains = {
         (strength, fraction_text(fill)): _value(plasma[strength]["gains"][fraction_text(fill)])
         for strength in PLASMA_SHEETS
@@ -809,7 +912,10 @@ def validate_sheet(sheet: dict[str, Any]) -> None:
     for fill in FILLS:
         key = fraction_text(fill)
         series = [gains[strength, key] for strength in PLASMA_SHEETS]
-        require(series[2] < series[0] < series[4], f"fill {key}: the gain does not dip at W = 0.1 and peak at W = 10")
+        require(
+            series[2] < series[0] < series[4],
+            f"fill {key}: the gain at W = 0.1 is not below the one at W = 0.001, or the one at W = 10 not above it",
+        )
         law = _value(sheet["small_strength_law"][key])
         require(abs(series[0] - law) < law / 1000, f"fill {key}: the gain at W = 0.001 misses 1/sqrt(f (2 - f))")
 
@@ -830,8 +936,38 @@ def validate_sources(source: dict[str, str]) -> None:
     )
 
 
+def validate_controls(controls: dict[str, Any]) -> None:
+    constant = controls["constant_permittivity"]
+    require(
+        set(constant) == set(CONSTANT_PERMITTIVITIES)
+        and all(
+            ceb.round_significant(_value(constant[name]), 3) == ratio for name, ratio in CONSTANT_PERMITTIVITIES.items()
+        ),
+        "a constant-permittivity control misses its retained ratio",
+    )
+    require(controls["short_gap_coefficient"] == SHORT_GAP_COEFFICIENT, "the short-gap coefficient is not 1.193")
+    for key in ("short_gap_force_over_law", "short_gap_energy_over_law"):
+        require(set(controls[key]) == {fraction_text(ratio) for ratio in SHORT_GAPS}, f"{key}: a gap ratio is missing")
+        found = [_value(controls[key][fraction_text(ratio)]) for ratio in SHORT_GAPS]
+        require(
+            found[0] <= found[1] and abs(found[1] - 1) < Fraction(1, 100),
+            f"{key}: the short-gap law is not approached from below within 1 percent",
+        )
+    require(
+        abs(_value(controls["long_gap_deficit_over_law"]) - 1) < Fraction(1, 100),
+        "the long-gap deficit leaves 1 percent of its law",
+    )
+    require(
+        Fraction(9999, 10000) < _value(controls["strong_sheet"]) <= 1, "the strong-sheet control leaves (0.9999, 1]"
+    )
+
+
 def validate(result: dict[str, Any]) -> None:
-    """Every sentence the README states about the record, on the strings and booleans of the record."""
+    """The README's statements about the record, on its strings, integers and booleans, and its declared blocks."""
+    require(result["schema"] == "cataldo-plate-realism/1", "the schema is not cataldo-plate-realism/1")
+    require(result["inputs"] == inputs_block(), "the inputs block differs from the declared inputs")
+    require(result["rule"] == rule_block(), "the rule block differs from the declared rule")
+    validate_controls(result["controls"])
     validate_half_space(result["half_space"])
     validate_sheet(result["sheet"])
     validate_sources(result["source_values"])
@@ -850,7 +986,7 @@ def refused(action: Callable[[], Any], defect: str) -> None:
 def run_self_test() -> None:
     """Each control passes on the record's models and refuses its mutant, the pair under one rule.
 
-    The perfect-mirror pair runs under the fine rule, whose error alone meets the tolerance of 1e-20; every other
+    The perfect-mirror pairs run under the fine rule, whose error alone meets the tolerance of 1e-20; every other
     pair runs under the coarse rule.
     """
     coarse, fine = RULES
@@ -867,11 +1003,14 @@ def run_self_test() -> None:
     good_half = found(half_space_specs(), (*constant, *short))
     check_constant(good_half, coarse)
     check_short_gap(good_half, coarse)
-    good_sheet = found(sheet_specs(), ("sheet/strong", "graphene/"))
+    weak = "plasma_sheet/1e-3/1"
+    good_sheet = found(sheet_specs(), ("sheet/strong", "graphene/", weak))
     check_sheet(good_sheet)
     check_gains(good_sheet, families=("graphene",))
 
     refused(lambda: _perfect(found(half_space_specs("no_te"), ("perfect",), fine)), "perfect mirrors")
+    refused(lambda: check_constant(found(half_space_specs("no_te"), constant), coarse), "misses the polylogarithm form")
+    refused(lambda: _perfect(found(half_space_specs("energy_weight"), ("perfect",), fine)), "perfect mirrors")
     refused(
         lambda: check_constant(found(half_space_specs("wrong_tm"), constant), coarse),
         "misses the polylogarithm form",
@@ -881,7 +1020,10 @@ def run_self_test() -> None:
         lambda: check_short_gap(found(half_space_specs("energy_from_force"), short), coarse),
         "eta_E misses (3/2) alpha",
     )
-    refused(lambda: check_sheet(found(sheet_specs("tm_inverted"), ("sheet/strong", "graphene/1"))), "0.00538")
+    refused(lambda: check_sheet(found(sheet_specs("tm_inverted"), ("sheet/strong", "graphene/1", weak))), "0.00538")
+    refused(
+        lambda: check_sheet(found(sheet_specs("conductance_without_s"), ("sheet/strong", "graphene/1", weak))), "5/6"
+    )
     patches = found(sheet_specs("fill_for_conductance"), ("graphene/",))
     require(
         all(gain(patches, "graphene", fill)[0] > Fraction(99, 100) for fill in FILLS),
