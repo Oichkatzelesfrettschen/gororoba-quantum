@@ -8,9 +8,9 @@ otherwise read the retained record.
 from __future__ import annotations
 
 import copy
+import functools
 import json
 import math
-from collections.abc import Sequence
 from fractions import Fraction
 from typing import Any
 
@@ -18,6 +18,8 @@ import cataldo_plate_realism as cpr
 import flint
 import pytest
 import scipy.constants as sc
+
+import parallel
 
 RECORD = "docs/evidence/cataldo-plate-realism/factors.json"
 
@@ -248,7 +250,8 @@ def _float_sheet(strength: Any, grid: dict[str, Any]) -> tuple[Any, Any]:
     return _float_factors(strength * s / (1 + strength * s), strength / (strength + s), grid)
 
 
-def _float_run(order: int, plates: Sequence[tuple[str, str]]) -> dict[Any, Any]:
+@functools.cache
+def _float_grid(order: int) -> dict[str, Any]:
     """One global Gauss-Legendre order in K = t^2/(1 - t) and s = u^3, floats throughout."""
     import numpy as np
     from scipy.special import roots_legendre
@@ -257,35 +260,51 @@ def _float_run(order: int, plates: Sequence[tuple[str, str]]) -> dict[Any, Any]:
     t = (nodes[:, None] + 1) / 2
     u = t.T
     k, s = t**2 / (1 - t), u**3
-    grid = {
+    return {
         "k": k,
         "s": s,
         "decay": np.exp(-2 * k),
         "measure": np.outer(weights, weights) * t * (2 - t) * 3 * u**2 / (4 * (1 - t) ** 2),
     }
-    omega = k * s
-    out: dict[Any, Any] = {}
-    for plate, gap in plates:
-        a = float(gap)
-        photon = 197.3269804 * omega / a  # hbar c = 197.3269804 eV nm
-        if plate == "silicon":
-            eps = 1.035 + (11.87 - 1.035) / (1 + (omega * 299792458e9 / (6.6e15 * a)) ** 2)
-        else:
-            gamma = 0.035 if plate == "gold_drude" else 0.0
-            eps = 1 + 81 / (photon * (photon + gamma))
-        root = np.sqrt(1 + (eps - 1) * s**2)
-        energy, force = _float_factors((1 - root) / (1 + root), (eps - root) / (eps + root), grid)
-        out[plate, gap] = (energy.sum(), force.sum())
+
+
+def _float_half_space(item: tuple[int, str, str]) -> tuple[float, float]:
+    """eta_E and eta_F of one plate model at one gap on the grid of one order."""
+    import numpy as np
+
+    order, plate, gap = item
+    grid = _float_grid(order)
+    omega = grid["k"] * grid["s"]
+    a = float(gap)
+    photon = 197.3269804 * omega / a  # hbar c = 197.3269804 eV nm
+    if plate == "silicon":
+        eps = 1.035 + (11.87 - 1.035) / (1 + (omega * 299792458e9 / (6.6e15 * a)) ** 2)
+    else:
+        gamma = 0.035 if plate == "gold_drude" else 0.0
+        eps = 1 + 81 / (photon * (photon + gamma))
+    root = np.sqrt(1 + (eps - 1) * grid["s"] ** 2)
+    energy, force = _float_factors((1 - root) / (1 + root), (eps - root) / (eps + root), grid)
+    return float(energy.sum()), float(force.sum())
+
+
+def _float_sheets(order: int) -> dict[str, Any]:
+    """The plasma-sheet slopes and break-even gain, the graphene factors and the oscillator ratio of one order."""
+    import numpy as np
+
+    grid = _float_grid(order)
+    k, s = grid["k"], grid["s"]
     whole, perforated = (_float_factors(w / (k + w), w / (k * s**2 + w), grid)[0] for w in (0.1, 0.1 * 9 / 11))
-    out["slopes"] = np.log(perforated / whole) / math.log(9 / 11)
-    out["gain"] = perforated.sum() / (0.9 * whole.sum())
-    out["graphene"] = [value.sum() for value in _float_sheet(math.pi * 7.2973525643e-3 / 2, grid)]
+    omega = k * s
     weak = [_float_sheet(strength * omega / (1 + omega**2), grid)[0].sum() for strength in (1e-3, 5e-4)]
-    out["oscillator"] = weak[0] / weak[1]
-    return out
+    return {
+        "slopes": np.log(perforated / whole) / math.log(9 / 11),
+        "gain": perforated.sum() / (0.9 * whole.sum()),
+        "graphene": [value.sum() for value in _float_sheet(math.pi * 7.2973525643e-3 / 2, grid)],
+        "oscillator": weak[0] / weak[1],
+    }
 
 
-def test_independent_float_integrator_reproduces_the_record() -> None:
+def test_independent_float_integrator_reproduces_the_record(forced_pool: Any) -> None:
     """NumPy floats on global rules in other coordinates, sharing no code with the script.
 
     Every half-space string, the graphene factor and the side of 1 of the break-even cell must follow; at W = 0.1
@@ -297,7 +316,12 @@ def test_independent_float_integrator_reproduces_the_record() -> None:
         (row["plate"], row["gap_nm"]): (row["eta_E"], row["eta_F"])
         for row in record["half_space"]["rows"] + record["half_space"]["gold_at_measured_gaps"]
     }
-    coarse, fine = (_float_run(order, list(strings)) for order in (192, 384))
+    orders = (192, 384)
+    items = [(order, plate, gap) for order in orders for plate, gap in strings]
+    values = dict(zip(items, parallel.ordered_map(_float_half_space, items), strict=True))
+    if forced_pool.maps != [("function", len(items))] or forced_pool.pools != [2]:
+        raise AssertionError(f"the half-space cases ran {forced_pool.maps} on pools {forced_pool.pools}")
+    coarse, fine = ({**_float_sheets(order), **{key: values[order, *key] for key in strings}} for order in orders)
     for key, written in strings.items():
         got = tuple(f"{value:.3e}" for value in fine[key])
         if got != written:
