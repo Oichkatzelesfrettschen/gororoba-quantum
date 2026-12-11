@@ -1,8 +1,8 @@
 #!/bin/sh
 # Plan the N=21 orbit window-dose sweep on the calibration in force now, check the plan against the approved
-# envelope (docs/design/n21-orbit-window-dose-envelope.md). Plans run on the default Open Plan account (AGENTS.md, "QPU
-# time and calibration"); a named saved account or an environment token refuses before any plan. --submit refuses, since the envelope's approval predates that rule; a new approval that names
-# the account lifts the refusal, and the submit path below serves it.
+# envelope (docs/design/n21-orbit-window-dose-envelope.md). Plans run on the default Open Plan account (AGENTS.md,
+# "QPU time and calibration"); a named saved account or an environment token refuses before any plan. --submit exits 2,
+# since the envelope's approval predates that rule; a runner change and a fresh approval enable the submit path below.
 #
 # live_run.py fetches each backend's Target and properties in the planning process. --submit first checks the
 # approved isa.qpy against the fresh calibration values and writes an approval_required record within seconds

@@ -43,7 +43,7 @@ qubit into its own register before the circuit, and the analysis keeps only shot
 
 | Bound | Value | Enforced by |
 |---|---|---|
-| Account | the default Open Plan account (`GOROROBA_IBM_ACCOUNT` and `QISKIT_IBM_TOKEN` unset or empty); `--submit` refuses until a new approval names it | runner |
+| Account | the default Open Plan account (`GOROROBA_IBM_ACCOUNT` and `QISKIT_IBM_TOKEN` unset or empty); `--submit` exits 2 in this revision | runner |
 | Backends | ibm_fez, ibm_kingston, ibm_marrakesh (Heron r2), the planner's choice among those operational | preflight |
 | Design | every field of `EXPECTED_DESIGN`: the seven doses, 8,192 shots, replica tier 24, one routed candidate, 32,768 model shots, the 0.09 precision screen, uniform allocation, minimum-charge objective, the herald, the 90 s total ceiling | preflight |
 | Planning policy | every field of `EXPECTED_POLICY`: replica floor 0.45, calibration screens, cross-group buffer on, twirling and dynamical decoupling off, 90 s `max_execution_time`, the QRNG seed references | preflight |
@@ -64,7 +64,7 @@ recorded Aer batch ran on CPU by a host-independent route, live_run.py copies th
 ([qpu-submission.md](../notes/ibm_quantum/qpu-submission.md)). The wall time of that path is unmeasured, because
 live_run.py takes `--approved-record` only with `--submit`; a full re-plan took 8 min 37 s.
 
-**Calibration refusals.** `--submit` checks the approved circuits against the fresh calibration values before
+**Calibration refusals.** With submission enabled, `--submit` checks the approved circuits against the fresh calibration values before
 planning and writes an `approval_required` record within seconds when any value changed, sending nothing and
 leaving the approval unconsumed. The runner then plans again on the new calibration, preflights that plan and
 submits it; the first three such refusals re-plan and the fourth ends the invocation. Each attempt's plan and
