@@ -1,0 +1,82 @@
+{
+  "controls": {
+    "opposite_witness_hessians_sign_conjugate": true,
+    "ordered_exterior_pairings_per_square_family": 42,
+    "perturbed_witness_exactly_below_88": true,
+    "sign_flip_residual_counts_grouped_and_positive": {
+      "1247": [
+        24,
+        24
+      ],
+      "1256": [
+        24,
+        24
+      ],
+      "1346": [
+        24,
+        24
+      ],
+      "1357": [
+        24,
+        24
+      ],
+      "2345": [
+        24,
+        24
+      ],
+      "2367": [
+        24,
+        24
+      ],
+      "4567": [
+        24,
+        24
+      ]
+    },
+    "witness_exactly_above_calibration_bound_87": true
+  },
+  "families": {
+    "mixed": {
+      "branch_counts": {
+        "P=0": 114,
+        "Q=0": 142
+      },
+      "count": 256,
+      "largest_chord_distance": 1.596170645830475e-08,
+      "largest_tangent_gradient": 3.5033829475917197e-06,
+      "objective_range": [
+        87.99999999999996,
+        88.00000000000004
+      ],
+      "objective_values_rounded_to_six_decimals": {
+        "88.000000": 256
+      },
+      "overshoots": [],
+      "solver_status_counts": {
+        "0": 254,
+        "2": 2
+      }
+    },
+    "sphere": {
+      "branch_counts": {
+        "P=0": 125,
+        "Q=0": 131
+      },
+      "count": 256,
+      "largest_chord_distance": 2.2850003633222724e-08,
+      "largest_tangent_gradient": 5.260509389172148e-06,
+      "objective_range": [
+        87.99999999999994,
+        88.00000000000004
+      ],
+      "objective_values_rounded_to_six_decimals": {
+        "88.000000": 256
+      },
+      "overshoots": [],
+      "solver_status_counts": {
+        "0": 253,
+        "2": 3
+      }
+    }
+  }
+}

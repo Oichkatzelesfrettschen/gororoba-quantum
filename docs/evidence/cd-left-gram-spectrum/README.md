@@ -138,6 +138,12 @@ outlier blocks, or to a positive limit, which would mean a limit law with suppor
 - the localization of the top four-dimensional eigenspace, which may tie the outliers to near-zero-divisor
   directions, whose eigenvalues reach d/8 (BCDI Theorem 8.3).
 
+Correction: the [Wick transfer record](../cd-gram-wick-transfer/README.md) gives the limit 2216/155 of m_4,
+not the Marchenko-Pastur value 14, and bounds the fifth moment uniformly, so the mean spectral measures do not
+converge weakly to Marchenko-Pastur of ratio one. A vanishing fraction above 4 would not imply that convergence
+either: the masses (1/3 + t, 1/2 - 4t, 6t, 1/6 - 4t, t) at 0, 1, 2, 3, 4 with t = 23/1860 lie on [0, 4] and have
+moments 1, 2, 5 and 2216/155. The open question is the limit law itself and its mass above 4.
+
 ## Scope and novelty
 
 - **Exact certificates.** Each holds at the enumerated d:
