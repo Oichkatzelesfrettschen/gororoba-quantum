@@ -139,6 +139,32 @@ and their counterparts at the other angles, which ball arithmetic can enclose fo
 with kappa -> 0 stays a two-variable domain in (y, x) with a large-x tail, and uniformity over the angle needs its own
 argument; the sample takes five angles.
 
+## Derivative-kernel bound c_1 (predictions committed before the run)
+
+From K(rho, t) = W(t)^2 int_rho^t W(sigma)^-2 d sigma, abs(K(rho, t)) <= c_1 (t - rho) with c_1 = sup over
+t >= sigma >= rho_b of abs(W(t) / W(sigma))^2, and d_rho K = -(W(t) / W(rho))^2 gives abs(d_rho K) <= c_1. With
+abs(delta V) <= M / t^3 the Volterra norm is then at most c_1 M int_rho^inf (t - rho) t^-3 dt = c_1 M / (2 rho_b), and
+abs(h') <= c_1 M (1 + sup abs(h)) / (2 rho^2). One constant therefore carries both the contraction and the
+log-derivative, and the min(t, 1 / abs(kappa)) form of obstruction 1 is sharper than the contraction needs.
+
+Mechanism of the prediction. On the imaginary axis the local wavenumber obeys p^2 = abs(kappa)^2 (1 + 4 / (3 rho))
+- (mu^2 - 1/4) / rho^2, from u'' = (kappa^2 (1 + 4 / (3 rho)) + (mu^2 - 1/4) / rho^2) u with k = -2 kappa / 3. The
+Liouville-Green amplitude squared goes as 1 / p, and p^2 falls with rho beyond rho = 1.5 (mu^2 - 1/4) / abs(kappa)^2,
+so abs(W)^2 rises there by at most sqrt(p_max^2 / abs(kappa)^2), about 1.02 at abs(kappa) = 0.75. Below that radius
+abs(W)^2 falls, as x (J_mu(x)^2 + Y_mu(x)^2) does at k = 0. Off the axis the factor exp(-2 Re(kappa) (t - sigma))
+pulls the ratio down.
+
+Run: whittaker_derivative_bound.py on the 160 rows of the refine grid, script in the commit of these predictions. A
+smoke test of two rows on the authoring machine, after D1 to D3 were written and before this commit, read c_1 = 1.0159
+at abs(kappa) = 0.75, arg kappa = pi/2, C = 10, rho = 20, and 1.0 at abs(kappa) = 1e-3, rho = 5; the predictions
+keep their text.
+
+| Id | Prediction | Counts against it |
+|---|---|---|
+| D1 | the largest sampled c_1 lies in [1, 1.05], at abs(kappa) = 0.75 on the imaginary axis | a value above 1.05, or the maximum at another modulus or angle |
+| D2 | every row with abs(kappa) <= 1e-2 has c_1 <= 1.001 | a row above 1.001 |
+| D3 | every row at arg kappa = 3 pi/8 has c_1 <= 1.001 | a row above 1.001 |
+
 ## Next discriminating steps
 
 - Enclose sup over x of x abs(I_mu(i x) K_mu(i x)) for mu in [sqrt(6), 2.562] in ball arithmetic (point evaluations
