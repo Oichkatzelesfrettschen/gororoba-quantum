@@ -65,6 +65,12 @@ Advisor findings on the reconciliation and the fix commit, with no defect found 
   repository keeps replays of retained records in `ci/gates.json`, and the literal strings with gate
   `core-record-check-08` cover it.
 
+Hosted round, one request, on head c72c6b82b:
+
+| # | Finding | Reader | Verdict |
+|---|---|---|---|
+| 23 | The regression rows of the general-omega block ran in a serial comprehension, against the rule that every loop over independent items runs through `parallel.py`; the per-omega checks of `validate` likewise | hosted Codex | Fixed in 3175d5199: the regression rows, the sign of each closed form and the growth time of each retained root map through `ordered_map`, serial below its 64-item threshold; the record bytes are unchanged |
+
 Conjectures from the reports:
 
 - The cavity that matches a throat's tension matches its density at omega = 3 alone; at general positive omega the
