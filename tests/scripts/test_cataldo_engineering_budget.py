@@ -1,8 +1,8 @@
 """Contracts for scripts/cataldo_engineering_budget.py: the rounding rule, the monomial identity test, the ball
 evaluation, the retained-value comparisons, the antiderivatives of F(3) and A(3), the growth-table reader, the
 omega = 3 throat and plate-cavity strings, the general-omega product, the proper-volume and affine factors at seven
-values of omega, the four mutants and forms changed after they are built. The literal strings hold on every CPU,
-since no float enters a value."""
+values of omega with a float recomputation from the source metric, the four mutants and forms changed after they are
+built. The literal strings hold on every CPU, since no float enters a value."""
 
 from __future__ import annotations
 
@@ -15,6 +15,8 @@ import cataldo_engineering_budget as ceb
 import pytest
 import sympy as sp
 from scipy import integrate, special
+
+from parallel import ordered_map
 
 THROAT_1E8 = {
     "abs_rho_J_m3": "1.60515e+26",
@@ -36,12 +38,17 @@ GAP_100_NM = {
     "r0_equal_density_ly": "6.43282e+04",
     "growth_time_slope_yr": "4.318e+04",
 }
-FACTOR_SAMPLES = {
-    "-2": ("2.49290e+00", "8.58407e-01"),
-    "1": ("1.57080e+00", "7.85398e-01"),
-    "2": ("1.74084e+00", "8.00000e-01"),
-    "3": ("1.81380e+00", "8.06133e-01"),
-}
+SOURCE_TOLERANCE = 1e-8  # relative, on the float quadrature of the source metric against SciPy's hyp2f1
+FACTOR_KEYS = ("omega", "proper_over_coordinate_factor", "affine_factor", "proper_product_times_pi")
+FACTOR_SAMPLES = [
+    ("-2", "2.49290e+00", "8.58407e-01", "1.94205e-01"),
+    ("-3/2", "2.80764e+00", "8.79287e-01", "1.09484e-01"),
+    ("1/2", "1.35102e+00", "7.66020e-01", "2.05342e+00"),
+    ("1", "1.57080e+00", "7.85398e-01", "1.23370e+00"),
+    ("2", "1.74084e+00", "8.00000e-01", "8.52334e-01"),
+    ("3", "1.81380e+00", "8.06133e-01", "7.31082e-01"),
+    ("5", "1.88069e+00", "8.11678e-01", "6.36657e-01"),
+]
 TOP_LEVEL = {
     "throat_tension_force_c4_over_2G_N": "6.05128e+43",
     "cavity_gap_at_stress_1.6e11_Pa_m": "3.00238e-10",
@@ -103,6 +110,20 @@ def test_ball_refuses_a_negative_base_and_a_node_outside_its_grammar() -> None:
         ceb.ball(sp.Pow(sp.Integer(-2), sp.Rational(1, 3), evaluate=False))
     with pytest.raises(RuntimeError, match="no ball rule"):
         ceb.ball(sp.I)
+    with pytest.raises(RuntimeError, match="outside the open unit interval"):
+        ceb.ball(sp.asin(sp.Integer(2)))
+    with pytest.raises(RuntimeError, match="log of a number that is not positive"):
+        ceb.ball(sp.log(sp.Integer(-2), evaluate=False))
+    with pytest.raises(RuntimeError, match="no ball rule"):
+        ceb.ball(sp.acos(sp.Rational(1, 3)))
+    # asin(1/2) = pi/6 and asinh(3/4) = log(2), by sqrt(1 + 9/16) = 5/4.
+    for left, right in (
+        (sp.asin(sp.Rational(1, 2), evaluate=False), sp.pi / 6),
+        (sp.asinh(sp.Rational(3, 4)), sp.log(2)),
+    ):
+        with ceb.flint.ctx.workprec(ceb.PRECISION_BITS):
+            if not ceb.agrees(ceb.ball(left), ceb.ball(right)):
+                raise AssertionError(f"{left} misses {right}")
     low, high = ceb.enclosure(sp.sqrt(2) * sp.pi)
     near = abs(low - Fraction(4442882938158366247, 10**18)) < Fraction(1, 10**17)
     if not (near and low < high and high - low < Fraction(1, 10**60)):
@@ -230,10 +251,12 @@ def test_general_omega_product_and_cut(record: dict[str, Any]) -> None:
     ],
     ids=["one-side-integral", "flipped-radial-stress", "one-plate-mass", "held-affine-exponent"],
 )
-def test_each_mutant_is_rejected_by_its_named_requirement(mutant: dict[str, Any], message: str) -> None:
+def test_each_mutant_is_rejected_by_its_named_requirement(
+    record: dict[str, Any], mutant: dict[str, Any], message: str
+) -> None:
+    # The record fixture holds the verdict of validate on the forms as built.
     with pytest.raises(RuntimeError, match=f"^{message}"):
         ceb.validate(ceb.build_forms(**mutant))
-    ceb.validate(ceb.build_forms())
 
 
 @pytest.mark.parametrize(
@@ -273,17 +296,14 @@ def test_validate_rejects_a_form_changed_after_it_is_built(factors: dict[str, An
 def test_factor_samples_and_exact_values(record: dict[str, Any]) -> None:
     block = record["general_omega"]
     factors = block["factors"]
-    rows = {row["omega"]: row for row in factors["samples"]}
-    if list(rows) != ["-2", "-3/2", "1/2", "1", "2", "3", "5"]:
-        raise AssertionError(f"sample set moved: {list(rows)}")
-    found = {
-        omega: (rows[omega]["proper_over_coordinate_factor"], rows[omega]["affine_factor"]) for omega in FACTOR_SAMPLES
-    }
-    if found != FACTOR_SAMPLES:
-        raise AssertionError(f"factor samples moved: {found}")
+    # Equal lists fix the order, the count, the keys and every digit of the seven rows.
+    if factors["samples"] != [dict(zip(FACTOR_KEYS, sample, strict=True)) for sample in FACTOR_SAMPLES]:
+        raise AssertionError(f"factor samples moved: {factors['samples']}")
+    if [Fraction(sample[0]) for sample in FACTOR_SAMPLES] != list(ceb.FACTOR_OMEGAS):
+        raise AssertionError(f"sample set moved: {ceb.FACTOR_OMEGAS}")
     at_three = (block["proper_over_coordinate_factor_omega_3"], block["affine_factor_omega_3"])
-    if found["3"] != at_three:
-        raise AssertionError(f"the omega = 3 sample differs from the omega = 3 keys: {found['3']} against {at_three}")
+    if FACTOR_SAMPLES[5][:3] != ("3", *at_three):
+        raise AssertionError(f"the omega = 3 sample differs from the omega = 3 keys: {at_three}")
     expected = {
         "proper_at_1": "pi/2",
         "affine_at_1": "pi/4",
@@ -296,22 +316,47 @@ def test_factor_samples_and_exact_values(record: dict[str, Any]) -> None:
     at_one, at_two, at_minus_two, at_edge = ceb.affine_exact_values()
     if (at_one, at_two, sp.simplify(at_minus_two - (4 - sp.pi)), at_edge) != (sp.pi / 4, sp.Rational(4, 5), 0, 1):
         raise AssertionError(f"antiderivatives give {at_one}, {at_two}, {at_minus_two}, {at_edge}")
-    for omega, row in rows.items():
-        if Fraction(omega) > 0 and float(row["proper_product_times_pi"]) <= 0.5:
-            raise AssertionError(f"proper-volume product at omega = {omega}: {row['proper_product_times_pi']}")
+
+
+def float_factors(omega: Fraction) -> tuple[float, float, float, float, float]:
+    """F, its product, A by quadrature, A by SciPy's hyp2f1 and A from the float source metric at one omega, with
+    no closed form of the script.
+
+    The last is the two-sided integral of e^(-phi) (rho + p_r) dr/sqrt(1 - b/r) over r > r0 = 1 m from the lapse,
+    stress and shape function of scripts/cataldo_wormhole_bounds.py, in units of -c^4/(2 pi G r0) = -4/(kappa r0),
+    at r = r0/(1 - t^2).
+    """
+    w = float(omega)
+    cwb = ceb.cwb
+
+    def source(t: float) -> float:
+        r = 1.0 / (1.0 - t * t)
+        null = cwb.stress_energy_si(r, 1.0, w)["rho_plus_pr_J_m3"]
+        radial = 1.0 - cwb.shape_b(r, 1.0, w) / r
+        return float(null / math.sqrt(cwb.exp_2phi(r, 1.0, w) * radial) * 2.0 * t * r * r)
+
+    proper = integrate.quad(lambda t: 2.0 / math.sqrt(1.0 + (1.0 - t * t) / w), 0.0, 1.0)[0]
+    affine = integrate.quad(lambda u: math.sqrt(1.0 - u) * (1.0 + u / w) ** (w / 2), 0.0, 1.0)[0]
+    euler = (2.0 / 3.0) * float(special.hyp2f1(-w / 2, 1.0, 2.5, -1.0 / w))
+    two_sided = 2.0 * integrate.quad(source, 0.0, 1.0)[0]
+    return proper, (proper * (1.0 + w) / w) ** 2 / 8.0, affine, euler, -two_sided * cwb.KAPPA / 4.0
 
 
 def test_factor_samples_agree_with_an_independent_float_path(record: dict[str, Any]) -> None:
-    # The integrals as the note defines them in u = r0/r, the affine one also through SciPy's hypergeometric series.
-    for row in record["general_omega"]["factors"]["samples"]:
-        omega = float(Fraction(row["omega"]))
-        proper = integrate.quad(lambda t, w=omega: 2.0 / math.sqrt(1.0 + (1.0 - t * t) / w), 0.0, 1.0)[0]
-        affine = integrate.quad(lambda u, w=omega: math.sqrt(1.0 - u) * (1.0 + u / w) ** (w / 2), 0.0, 1.0)[0]
-        series = (2.0 / 3.0) * float(special.hyp2f1(-omega / 2, 1.0, 2.5, -1.0 / omega))
-        pairs = (("proper_over_coordinate_factor", proper), ("affine_factor", affine), ("affine_factor", series))
-        for key, value in pairs:
-            if abs(float(row[key]) / value - 1.0) > 6e-6:
-                raise AssertionError(f"{key} at omega = {row['omega']}: record {row[key]}, float path {value}")
+    samples = record["general_omega"]["factors"]["samples"]
+    floats = ordered_map(float_factors, [Fraction(row["omega"]) for row in samples])
+    for row, (proper, product, affine, euler, source) in zip(samples, floats, strict=True):
+        found = {
+            "proper_over_coordinate_factor": (proper,),
+            "proper_product_times_pi": (product,),
+            "affine_factor": (affine, euler),
+        }
+        for key, values in found.items():
+            for value in values:
+                if format(value, ".5e") != row[key]:
+                    raise AssertionError(f"{key} at omega = {row['omega']}: record {row[key]}, float path {value}")
+        if not abs(source / euler - 1.0) < SOURCE_TOLERANCE:
+            raise AssertionError(f"source metric at omega = {row['omega']}: {source} against A = {euler}")
 
 
 def test_factor_row_rejects_a_shifted_closed_form_and_an_omega_outside_the_branches(
@@ -319,8 +364,9 @@ def test_factor_row_rejects_a_shifted_closed_form_and_an_omega_outside_the_branc
 ) -> None:
     half, lapse = ceb.OMEGA / 2, ceb.OMEGA - 1
     for omega in (Fraction(-1), Fraction(-1, 2), Fraction(0)):
-        with pytest.raises(RuntimeError, match="lies outside"):
-            ceb.proper_closed(omega)
+        for closed in (ceb.proper_closed, ceb.affine_closed):
+            with pytest.raises(RuntimeError, match="lies outside"):
+                closed(omega)
     closed = ceb.affine_closed
     monkeypatch.setattr(ceb, "affine_closed", lambda omega: closed(omega) * (1 + ceb.flint.arb(1) / 10**50))
     with pytest.raises(RuntimeError, match="^affine factor at omega = 5: the integral misses"):
@@ -332,12 +378,73 @@ def test_factor_row_rejects_a_shifted_closed_form_and_an_omega_outside_the_branc
         ceb.factor_row(half, lapse, Fraction(-3, 2))
 
 
+def test_factor_row_rejects_a_source_exponent_off_the_lapse() -> None:
+    # The lapse exponent omega in place of omega - 1 moves the source integrand and leaves the integrand of A alone.
+    with pytest.raises(RuntimeError, match="^affine factor at omega = 2: the source integral misses the Euler form"):
+        ceb.factor_row(ceb.OMEGA / 2, ceb.OMEGA, Fraction(2))
+
+
+def test_validate_binds_the_affine_exponent_between_the_samples() -> None:
+    # This exponent equals omega/2 at each of the seven samples, so the symbolic requirement alone rejects it.
+    forms = ceb.build_forms()
+    forms["affine_exponent"] += sp.prod([ceb.OMEGA - sp.Rational(str(omega)) for omega in ceb.FACTOR_OMEGAS])
+    with pytest.raises(RuntimeError, match="^the affine exponent differs"):
+        ceb.validate_factors(forms)
+
+
+def test_factor_certificates_reject_an_antiderivative_of_f_that_starts_off_zero(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # -2 sqrt(omega) acos(t/sqrt(omega + 1)) has the derivative of the asin form and the value -pi sqrt(omega) at 0.
+    primitive = ceb.proper_primitive
+
+    def shifted(positive: bool) -> Any:
+        if positive:
+            return -2 * sp.sqrt(ceb.BRANCH) * sp.acos(ceb.TVAR / sp.sqrt(ceb.BRANCH + 1))
+        return primitive(positive)
+
+    monkeypatch.setattr(ceb, "proper_primitive", shifted)
+    with pytest.raises(RuntimeError, match="^the antiderivative of F starts off zero on omega > 0"):
+        ceb.factor_certificates(ceb.build_forms())
+
+
+def test_proper_closed_is_the_certified_antiderivative_at_its_ends(monkeypatch: pytest.MonkeyPatch) -> None:
+    for omega, value in ((Fraction(1), sp.pi / 2), (Fraction(-2), 2 * sp.sqrt(2) * sp.asinh(1))):
+        if not ceb.closed_matches(("proper", omega, value)):
+            raise AssertionError(f"F({omega}) misses {value}")
+    primitive = ceb.proper_primitive
+    monkeypatch.setattr(ceb, "proper_primitive", lambda positive: 2 * primitive(positive))
+    if ceb.closed_matches(("proper", Fraction(1), sp.pi / 2)):
+        raise AssertionError("the closed form of F ignores the antiderivative")
+
+
+def test_agrees_holds_the_window_and_refuses_wide_or_unbounded_enclosures() -> None:
+    arb, acb = ceb.flint.arb, ceb.flint.acb
+    with ceb.flint.ctx.workprec(ceb.PRECISION_BITS):
+        one = arb(1)
+        loose = acb(one, arb(0, 1))
+        unbounded = one / arb(0)
+        cases = [(one + one / 10**61, one), (one + one / 10**59, one), (loose, one), (unbounded, one), (one, unbounded)]
+        verdicts = [ceb.agrees(found, expected) for found, expected in cases]
+    if verdicts != [True, False, False, False, False]:
+        raise AssertionError(f"1e-61 apart, 1e-59 apart, imaginary part [-1, 1], unbounded twice: {verdicts}")
+
+
+def test_ball_decimal_refuses_a_ball_on_a_rounding_boundary() -> None:
+    with ceb.flint.ctx.workprec(ceb.PRECISION_BITS):
+        middle = ceb.flint.arb(ceb.flint.fmpq(1234565, 10**6))
+        if ceb.ball_decimal(2 * middle) != "2.46913e+00":
+            raise AssertionError(ceb.ball_decimal(2 * middle))
+        with pytest.raises(RuntimeError, match="straddles a rounding boundary"):
+            ceb.ball_decimal(middle)
+
+
 def test_lapse_tie_rejects_another_exponent() -> None:
     forms = ceb.build_forms()
     points = [(omega, x) for omega in ceb.FACTOR_OMEGAS for x in ceb.LAPSE_RADII]
-    if not all(ceb.lapse_matches(forms["lapse_base"], forms["lapse_exponent"], point) for point in points):
-        raise AssertionError("the lapse of the forms differs from the retained float")
-    # At omega = 1 the exponent omega - 1 vanishes and the lapse is 1, so the exponent omega fails there alone.
+    if not all(ordered_map(partial(ceb.lapse_matches, forms["lapse_base"], forms["lapse_exponent"]), points)):
+        raise AssertionError("the lapse of the forms differs from the float exp_2phi")
+    # The exponent omega multiplies the lapse by its base, which is 2/3 at omega = 1 and r = 2 r0.
     if ceb.lapse_matches(forms["lapse_base"], ceb.OMEGA, (Fraction(1), Fraction(2))):
         raise AssertionError("the exponent omega passes at omega = 1")
     if ceb.lapse_matches(forms["lapse_base"], ceb.OMEGA - 1 + sp.Rational(1, 10**12), (Fraction(5), Fraction(5, 4))):

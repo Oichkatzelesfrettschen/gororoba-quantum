@@ -146,7 +146,7 @@
     }
    ],
    "scope": {
-    "bound": "the proper-volume product times pi exceeds 1/2 at each sample with omega > 0",
+    "bound": "the proper-volume product times pi exceeds 1/2 + 1/(2 omega) at every omega > 0, since 1 + u/omega < 1 + 1/omega on 0 < u < 1",
     "branches": "omega > 0 and omega < -1, where 1 + u/omega stays positive",
     "cut": "on 0 < omega < 1 the integrals run over the continuation past r_max",
     "range": "u = r0/r over 0 < u < 1; the two-sided affine integral is -A c^4/(2 pi G r0)"

@@ -71,6 +71,8 @@ C, G, HBAR, R0, GAP = sp.symbols("c G hbar r0 a", positive=True)
 TENSION, DENSITY, STRESS, AREAL_MASS = sp.symbols("T rho P sigma", positive=True)
 OMEGA = sp.Symbol("omega", real=True, nonzero=True)
 X, CUT = sp.symbols("x X", positive=True)
+TVAR = sp.Symbol("t", positive=True)  # u = r0/r = 1 - t^2
+BRANCH = sp.Symbol("s", positive=True)  # omega = s on omega > 0 and omega = -(1 + s) on omega < -1
 KAPPA = 8 * sp.pi * G / C**4
 FORCE = C**4 / G
 
@@ -84,7 +86,7 @@ THROAT_OMEGA = Fraction(3)
 REGRESSION_OMEGAS = (Fraction(-3, 2), Fraction(1, 2), Fraction(1), Fraction(3))
 CUT_OMEGA = Fraction(1, 2)
 FACTOR_OMEGAS = (Fraction(-2), Fraction(-3, 2), Fraction(1, 2), Fraction(1), Fraction(2), Fraction(3), Fraction(5))
-LAPSE_RADII = (Fraction(5, 4), Fraction(2), Fraction(7))  # r/r0 where the lapse is set against the retained float
+LAPSE_RADII = (Fraction(5, 4), Fraction(2), Fraction(7))  # r/r0 where the lapse is set against the float exp_2phi
 GROWTH_SLOPE = "0.6712"
 GROWTH_ISOTROPIC = "1.0731"
 ATOMIC_STRESS = "1.6e11"
@@ -175,8 +177,8 @@ def same(left: Any, right: Any) -> bool:
 
 
 def ball(number: Any) -> Any:
-    """Ball enclosure of a number built from rationals and pi by sums, products and rational powers of positive
-    bases.
+    """Ball enclosure of a number built from rationals and pi by sums, products, rational powers of positive
+    bases, asin inside the open unit interval, asinh, and log of a positive number.
 
     Any other node raises, so a form outside that grammar never reaches a decimal string.
     """
@@ -194,6 +196,15 @@ def ball(number: Any) -> Any:
         require(bool(base > 0), f"rational power of a base that is not positive: {number.base}")
         root = base if number.exp.q == 1 else base.root(int(number.exp.q))
         return root ** int(number.exp.p)
+    if number.func in (sp.asin, sp.asinh, sp.log):
+        inner = ball(number.args[0])
+        if number.func is sp.asinh:
+            return inner.asinh()
+        if number.func is sp.asin:
+            require(bool(abs(inner) < 1), f"asin of a number outside the open unit interval: {number.args[0]}")
+            return inner.asin()
+        require(bool(inner > 0), f"log of a number that is not positive: {number.args[0]}")
+        return inner.log()
     raise RuntimeError(f"no ball rule for {sp.srepr(number)}")
 
 
@@ -243,37 +254,44 @@ def rational(value: Fraction) -> Any:
     return flint.fmpq(value.numerator, value.denominator)
 
 
-def _bracket(omega: Fraction, t: Any) -> Any:
-    # 1 + u/omega at u = r0/r = 1 - t^2.
-    return 1 + (1 - t * t) / rational(omega)
+def _bracket(omega: Any, t: Any) -> Any:
+    # 1 + u/omega at u = r0/r = 1 - t^2, on python-flint numbers and on SymPy expressions alike.
+    return 1 + (1 - t * t) / omega
 
 
 def _proper_integrand(omega: Fraction, t: Any, analytic: bool) -> Any:
     # du/sqrt((1 - u)(1 + u/omega)) becomes 2 dt/sqrt(1 + (1 - t^2)/omega).
-    return 2 / _bracket(omega, t).sqrt(analytic=analytic)
+    return 2 / _bracket(rational(omega), t).sqrt(analytic=analytic)
 
 
 def _affine_integrand(exponent: Fraction, omega: Fraction, t: Any, analytic: bool) -> Any:
     # sqrt(1 - u) (1 + u/omega)^(omega/2) du becomes 2 t^2 (1 + (1 - t^2)/omega)^(omega/2) dt.
-    return 2 * t * t * _bracket(omega, t).pow(flint.acb(rational(exponent)), analytic=analytic)
+    return 2 * t * t * _bracket(rational(omega), t).pow(flint.acb(rational(exponent)), analytic=analytic)
 
 
 def _lapse_integrand(exponent: Fraction, omega: Fraction, t: Any, analytic: bool) -> Any:
     # u^2 (1 + u/omega)^((omega - 1)/2) du/sqrt((1 - u)(1 + u/omega)) becomes
     # 2 (1 - t^2)^2 (1 + (1 - t^2)/omega)^(omega/2 - 1) dt.
     u = 1 - t * t
-    return 2 * u * u * _bracket(omega, t).pow(flint.acb(rational(exponent)), analytic=analytic)
+    return 2 * u * u * _bracket(rational(omega), t).pow(flint.acb(rational(exponent)), analytic=analytic)
 
 
 def agrees(found: Any, expected: Any) -> bool:
-    """Whether a complex enclosure and a real ball differ by less than 1e-60.
+    """Whether two enclosures of real numbers differ by less than 1e-60.
 
-    Both numbers lie in the hull of the two enclosures, so the width of that hull bounds their difference. The
-    imaginary part of the complex enclosure must hold zero.
+    Both numbers lie in the hull of the two real enclosures, so the width of that hull bounds their difference.
+    Each enclosure must be finite, and its imaginary part must hold zero inside the same width.
     """
-    low = min(end_fraction(found.real.lower()), end_fraction(expected.lower()))
-    high = max(end_fraction(found.real.upper()), end_fraction(expected.upper()))
-    return bool(found.imag.contains(flint.arb(0))) and high - low < Fraction(1, 10**60)
+    window = Fraction(1, 10**60)
+    pair = (flint.acb(found), flint.acb(expected))
+    for value in pair:
+        if not value.is_finite() or not value.imag.contains(flint.arb(0)):
+            return False
+        if end_fraction(value.imag.upper()) - end_fraction(value.imag.lower()) >= window:
+            return False
+    low = min(end_fraction(value.real.lower()) for value in pair)
+    high = max(end_fraction(value.real.upper()) for value in pair)
+    return high - low < window
 
 
 def integral_agrees(integrand: Callable[[Any, bool], Any], closed: Any) -> bool:
@@ -289,29 +307,41 @@ def ball_decimal(found: Any, digits: int = DIGITS) -> str:
     return text
 
 
+def branch_omega(positive: bool) -> Any:
+    """omega in the branch parameter s > 0: s on omega > 0 and -(1 + s) on omega < -1."""
+    return BRANCH if positive else -(1 + BRANCH)
+
+
+def proper_primitive(positive: bool) -> Any:
+    """Antiderivative in t of 2/sqrt(1 + (1 - t^2)/omega) on one branch: 2 sqrt(omega) asin(t/sqrt(omega + 1)) on
+    omega > 0 and 2 sqrt(-omega) asinh(t/sqrt(-omega - 1)) on omega < -1, in the branch parameter."""
+    if positive:
+        return 2 * sp.sqrt(BRANCH) * sp.asin(TVAR / sp.sqrt(BRANCH + 1))
+    return 2 * sp.sqrt(1 + BRANCH) * sp.asinh(TVAR / sp.sqrt(BRANCH))
+
+
 def proper_closed(omega: Fraction) -> Any:
-    """F(omega) as a ball: 2 sqrt(omega) asin(1/sqrt(1 + omega)) on omega > 0 and
-    2 sqrt(-omega) asinh(1/sqrt(-omega - 1)) on omega < -1."""
+    """F(omega) as a ball: the antiderivative that factor_certificates differentiates, at t = 1 less at t = 0."""
     require(omega > 0 or omega < -1, f"omega = {omega} lies outside omega > 0 and omega < -1")
-    size = flint.arb(rational(abs(omega)))
-    if omega > 0:
-        return 2 * size.sqrt() * (1 / (size + 1).sqrt()).asin()
-    return 2 * size.sqrt() * (1 / (size - 1).sqrt()).asinh()
+    parameter = omega if omega > 0 else -omega - 1
+    primitive = proper_primitive(omega > 0).subs(BRANCH, sp.Rational(parameter.numerator, parameter.denominator))
+    return ball(primitive.subs(TVAR, 1) - primitive.subs(TVAR, 0))
 
 
 def affine_closed(omega: Fraction) -> Any:
     """A(omega) as a ball: (2/3) 2F1(-omega/2, 1; 5/2; -1/omega), Euler's integral with b = 1 and c = 5/2."""
     require(omega > 0 or omega < -1, f"omega = {omega} lies outside omega > 0 and omega < -1")
     argument = flint.arb(rational(-1 / omega))
-    series = argument.hypgeom_2f1(flint.arb(rational(-omega / 2)), flint.arb(1), flint.arb(flint.fmpq(5, 2)))
-    return flint.arb(flint.fmpq(2, 3)) * series
+    value = argument.hypgeom_2f1(flint.arb(rational(-omega / 2)), flint.arb(1), flint.arb(flint.fmpq(5, 2)))
+    return flint.arb(flint.fmpq(2, 3)) * value
 
 
 def factor_row(affine_exponent: Any, lapse_exponent: Any, omega: Fraction) -> dict[str, str]:
     """F and A at one omega as decimal strings of their closed forms.
 
-    Each closed form lies within 1e-60 of the ball quadrature of its integrand, and A also of
-    (1 + omega)/(2 omega) times the quadrature of the affine integrand of the source metric.
+    Each closed form lies within 1e-60 of the ball quadrature of its integrand. (1 + omega)/(2 omega) times the
+    quadrature of the affine integrand of the source metric lies within 1e-60 of the closed form of A and of the
+    quadrature of the A integrand.
     """
     at = {OMEGA: sp.Rational(omega.numerator, omega.denominator)}
     exponent = fraction(sp.sympify(affine_exponent).subs(at))
@@ -320,13 +350,13 @@ def factor_row(affine_exponent: Any, lapse_exponent: Any, omega: Fraction) -> di
         proper, affine = proper_closed(omega), affine_closed(omega)
         found = flint.acb.integral(partial(_proper_integrand, omega), 0, 1)
         require(agrees(found, proper), f"proper factor at omega = {omega}: the integral misses the closed form")
-        found = flint.acb.integral(partial(_affine_integrand, exponent, omega), 0, 1)
-        require(agrees(found, affine), f"affine factor at omega = {omega}: the integral misses the Euler form")
+        direct = flint.acb.integral(partial(_affine_integrand, exponent, omega), 0, 1)
+        require(agrees(direct, affine), f"affine factor at omega = {omega}: the integral misses the Euler form")
         source = flint.acb.integral(partial(_lapse_integrand, source_exponent, omega), 0, 1)
         scaled = source * flint.arb(rational((1 + omega) / (2 * omega)))
         require(agrees(scaled, affine), f"affine factor at omega = {omega}: the source integral misses the Euler form")
+        require(agrees(scaled, direct), f"affine factor at omega = {omega}: the source integral misses the integral")
         product = (proper * flint.arb(rational((1 + omega) / omega))) ** 2 / 8
-        require(omega < 0 or bool(product > flint.arb(flint.fmpq(1, 2))), f"proper-volume product at omega = {omega}")
         return {
             "omega": str(omega),
             "proper_over_coordinate_factor": ball_decimal(proper),
@@ -354,16 +384,20 @@ def lapse_matches(base: Any, exponent: Any, item: tuple[Fraction, Fraction]) -> 
 
 
 def factor_certificates(forms: dict[str, Any]) -> None:
-    """The identities that carry F and A from the source metric to their closed forms, for symbolic omega.
+    """The identities that carry F and A from the source metric to their closed forms, on omega > 0 and omega < -1.
 
     With u = r0/r = 1 - t^2: 1 - b/r = (1 - u)(1 + u/omega), kappa (rho + p_r) r0^2 = -((1 + omega)/omega) u^4 and
-    e^(2 phi) = (1 + u/omega)^(1 - omega), Cataldo eq. (41). F integrates 2 dt/sqrt(1 + (1 - t^2)/omega), whose
-    antiderivative is 2 sqrt(omega) asin(t/sqrt(omega + 1)) on omega > 0 and 2 sqrt(w) asinh(t/sqrt(w - 1)) on
-    omega = -w < -1. The two-sided affine integral is -(2 (1 + omega)/(omega kappa r0)) J, with J the integral of
-    u^2 (1 + u/omega)^(omega/2 - 1)/sqrt(1 - u) over 0 < u < 1, and A = ((1 + omega)/(2 omega)) J: the derivative of
-    u sqrt(1 - u) (1 + u/omega)^(omega/2), which vanishes at both ends, leaves a polynomial identity.
+    e^(2 phi) = (1 + u/omega)^(1 - omega), Cataldo eq. (41). F integrates 2 dt/sqrt(1 + (1 - t^2)/omega); on each
+    branch the antiderivative of proper_primitive vanishes at t = 0 and has that integrand as its derivative, and
+    proper_closed evaluates the same expression at t = 1. The two-sided affine integral is
+    -(2 (1 + omega)/(omega kappa r0)) J, with J the integral of u^2 (1 + u/omega)^(omega/2 - 1)/sqrt(1 - u) over
+    0 < u < 1, and A = ((1 + omega)/(2 omega)) J: the derivative of u sqrt(1 - u) (1 + u/omega)^(omega/2) leaves a
+    polynomial identity, and the boundary term vanishes at u = 1 where the bracket 1 + u/omega stays positive, which
+    the two branches give and -1 <= omega < 0 does not. On omega > 0 the bracket of F is 1 + 1/omega - t^2/omega, at
+    most 1 + 1/omega, so F is at least 2/sqrt(1 + 1/omega) and the proper-volume product (F (1 + omega)/omega)^2/8
+    is at least 1/2 + 1/(2 omega).
     """
-    t, u, p, w = sp.symbols("t u p w", positive=True)
+    u = sp.Symbol("u", positive=True)
     bracket = 1 + u / OMEGA
     radial = 1 - forms["shape"].subs(X, 1 / u) * u
     require(sp.cancel(radial - (1 - u) * bracket) == 0, "1 - b/r differs from (1 - u)(1 + u/omega)")
@@ -374,22 +408,32 @@ def factor_certificates(forms: dict[str, Any]) -> None:
     require(
         sp.cancel(forms["lapse_base"].subs(X, 1 / u) * bracket - 1) == 0, "the lapse base differs from 1/(1 + u/omega)"
     )
-    require(sp.expand(p * (1 + (1 - t**2) / p) - (p + 1 - t**2)) == 0, "the bracket of F moved on omega > 0")
-    rate = sp.diff(2 * sp.sqrt(p) * sp.asin(t / sp.sqrt(p + 1)), t)
-    require(sp.simplify(rate**2 * (p + 1 - t**2) - 4 * p) == 0, "the antiderivative of F fails on omega > 0")
-    # The square fixes the size of the rate, which then has no zero on 0 < t < 1; one point fixes its sign.
-    require(rate.subs({p: 1, t: sp.Rational(1, 2)}) > 0, "the antiderivative of F falls on omega > 0")
-    require(sp.expand(w * (1 - (1 - t**2) / w) - (w - 1 + t**2)) == 0, "the bracket of F moved on omega < -1")
-    rate = sp.diff(2 * sp.sqrt(w) * sp.asinh(t / sp.sqrt(w - 1)), t)
-    require(sp.simplify(rate**2 * (w - 1 + t**2) - 4 * w) == 0, "the antiderivative of F fails on omega < -1")
-    require(rate.subs({w: 2, t: sp.Rational(1, 2)}) > 0, "the antiderivative of F falls on omega < -1")
+    for positive, name in ((True, "omega > 0"), (False, "omega < -1")):
+        omega = branch_omega(positive)
+        primitive = proper_primitive(positive)
+        rate = sp.diff(primitive, TVAR)
+        square = sp.simplify(rate**2 * _bracket(omega, TVAR) - 4)
+        require(square == 0, f"the antiderivative of F fails on {name}")
+        # The square fixes the size of the rate, which then has no zero on 0 < t < 1; one point fixes its sign.
+        require(rate.subs({BRANCH: 1, TVAR: sp.Rational(1, 2)}) > 0, f"the antiderivative of F falls on {name}")
+        require(primitive.subs(TVAR, 0) == 0, f"the antiderivative of F starts off zero on {name}")
+        # The bracket is linear in u and equals 1 at u = 0, so a positive value at u = 1 keeps it positive between.
+        end = sp.cancel(bracket.subs({u: 1, OMEGA: omega}))
+        require(end.is_positive is True, f"the bracket 1 + u/omega is not positive at u = 1 on {name}")
     half = (forms["lapse_exponent"] + 1) / 2
     primitive = u * sp.sqrt(1 - u) * bracket**half
-    require(primitive.subs(u, 0) == 0 and primitive.subs(u, 1) == 0, "the boundary term of the affine reduction stays")
+    require(primitive.subs(u, 0) == 0, "the boundary term of the affine reduction stays at u = 0")
     # d(primitive)/du equals this polynomial times (1 + u/omega)^(half - 1)/sqrt(1 - u), the weight of J.
-    slope = sp.cancel(sp.diff(sp.expand_log(sp.log(primitive), force=True), u) * u * (1 - u) * bracket)
-    remainder = (1 - u) * bracket - slope - (1 + OMEGA) / (2 * OMEGA) * u**2
-    require(sp.cancel(remainder) == 0, "the reduction of the affine integral leaves a remainder")
+    slope = sp.simplify(sp.diff(primitive, u) * sp.sqrt(1 - u) * bracket ** (1 - half))
+    remainder = sp.expand((1 - u) * bracket - slope - (1 + OMEGA) / (2 * OMEGA) * u**2)
+    require(remainder == 0, "the reduction of the affine integral leaves a remainder")
+    shortfall = sp.cancel(1 + 1 / BRANCH - TVAR**2 / BRANCH - _bracket(BRANCH, TVAR))
+    require(shortfall == 0, "the bracket of F differs from 1 + 1/omega - t^2/omega on omega > 0")
+    floor = (2 / sp.sqrt(1 + 1 / BRANCH) * (1 + BRANCH) / BRANCH) ** 2 / 8
+    require(
+        sp.cancel(floor - sp.Rational(1, 2) - 1 / (2 * BRANCH)) == 0,
+        "the floor of the proper-volume product differs from 1/2 + 1/(2 omega)",
+    )
 
 
 def affine_exact_values() -> tuple[Any, Any, Any, Any]:
@@ -649,29 +693,6 @@ def validate(forms: dict[str, Any]) -> dict[str, Any]:
     affine_integrand = partial(_affine_integrand, exponent, THROAT_OMEGA)
     require(integral_agrees(affine_integrand, forms["affine_factor"]), "A(3) integral misses 4 pi/(9 sqrt(3))")
 
-    # Proper-volume and affine factors at general omega: source identities, exact values, then each sample.
-    factor_certificates(forms)
-    points = [(omega, x) for omega in FACTOR_OMEGAS for x in LAPSE_RADII]
-    lapses = ordered_map(partial(lapse_matches, forms["lapse_base"], forms["lapse_exponent"]), points)
-    for (omega, x), matches in zip(points, lapses, strict=True):
-        require(matches, f"lapse at omega = {omega} and r = {x} r0 differs from the retained e^(2 phi)")
-    at_one, at_two, at_minus_two, at_edge = affine_exact_values()
-    require(at_one == sp.pi / 4, f"A(1) reads {at_one}")
-    require(at_two == sp.Rational(4, 5), f"A(2) reads {at_two}")
-    require(sp.simplify(at_minus_two - (4 - sp.pi)) == 0, f"A(-2) reads {at_minus_two}")
-    require(at_edge == 1, f"the affine integral at omega = -1 reads {at_edge}")
-    exact_values = [
-        ("proper", Fraction(1), sp.pi / 2),
-        ("proper", THROAT_OMEGA, forms["proper_factor"]),
-        ("affine", Fraction(1), at_one),
-        ("affine", Fraction(2), at_two),
-        ("affine", Fraction(-2), at_minus_two),
-        ("affine", THROAT_OMEGA, forms["affine_factor"]),
-    ]
-    for (kind, omega, value), matches in zip(exact_values, ordered_map(closed_matches, exact_values), strict=True):
-        require(matches, f"{kind} closed form at omega = {omega} misses {value}")
-    ordered_map(partial(factor_row, forms["affine_exponent"], forms["lapse_exponent"]), FACTOR_OMEGAS)
-
     # Inverse forms and the plate cavity.
     require(same(tension.subs(R0, forms["radius_for_tension"]), TENSION), "radius for a tension is no inverse")
     require(same(density.subs(R0, forms["radius_for_density"]), DENSITY), "radius for a density is no inverse")
@@ -732,7 +753,41 @@ def validate(forms: dict[str, Any]) -> dict[str, Any]:
     times = ordered_map(growth_time, [row["re_s"] for row in roots])
     for row, time in zip(roots, times, strict=True):
         require(time == expected, f"isotropic growth time moved: {row}")
-    return forms
+    return {**forms, "factor_samples": validate_factors(forms)}
+
+
+def validate_factors(forms: dict[str, Any]) -> list[dict[str, str]]:
+    """The checks behind F and A on omega > 0 and omega < -1; returns the sample rows they admit.
+
+    The ball quadratures make this the costly part of validate, so it runs after every other requirement.
+    """
+    factor_certificates(forms)
+    points = [(omega, x) for omega in FACTOR_OMEGAS for x in LAPSE_RADII]
+    lapses = ordered_map(partial(lapse_matches, forms["lapse_base"], forms["lapse_exponent"]), points)
+    for (omega, x), matches in zip(points, lapses, strict=True):
+        require(matches, f"lapse at omega = {omega} and r = {x} r0 differs from the float exp_2phi")
+    at_one, at_two, at_minus_two, at_edge = affine_exact_values()
+    require(at_one == sp.pi / 4, f"A(1) reads {at_one}")
+    require(at_two == sp.Rational(4, 5), f"A(2) reads {at_two}")
+    require(sp.simplify(at_minus_two - (4 - sp.pi)) == 0, f"A(-2) reads {at_minus_two}")
+    require(at_edge == 1, f"the affine integral at omega = -1 reads {at_edge}")
+    exact_values = [
+        ("proper", Fraction(1), sp.pi / 2),
+        ("proper", THROAT_OMEGA, forms["proper_factor"]),
+        ("affine", Fraction(1), at_one),
+        ("affine", Fraction(2), at_two),
+        ("affine", Fraction(-2), at_minus_two),
+        ("affine", THROAT_OMEGA, forms["affine_factor"]),
+    ]
+    for (kind, omega, value), matches in zip(exact_values, ordered_map(closed_matches, exact_values), strict=True):
+        require(matches, f"{kind} closed form at omega = {omega} misses {value}")
+    rows: list[dict[str, str]] = ordered_map(
+        partial(factor_row, forms["affine_exponent"], forms["lapse_exponent"]), FACTOR_OMEGAS
+    )
+    # After the samples, so an exponent that fails at one of them is rejected by the requirement naming that omega.
+    bound = sp.simplify(sp.sympify(forms["affine_exponent"]) - (forms["lapse_exponent"] + 1) / 2)
+    require(bound == 0, "the affine exponent differs from half the lapse exponent plus one half")
+    return rows
 
 
 def throat_row(forms: dict[str, Any], radius: Any) -> dict[str, str]:
@@ -781,7 +836,7 @@ def cavity_row(forms: dict[str, Any], gap: Any) -> dict[str, str]:
 
 
 def render(forms: dict[str, Any]) -> dict[str, Any]:
-    """The JSON-ready record of validated forms."""
+    """The JSON-ready record of the forms validate returns, which carry the factor samples it admitted."""
     throat_omega = exact(str(THROAT_OMEGA))
     stress_gap = forms["stress_gap"].subs(STRESS, exact(ATOMIC_STRESS))
     mass_gap = forms["pair_mass_gap"]
@@ -789,7 +844,6 @@ def render(forms: dict[str, Any]) -> dict[str, Any]:
     limits = ordered_map(partial(tension_limited_radius, forms), stresses)
     throats = ordered_map(partial(throat_row, forms), [exact(radius) for radius in THROAT_RADII] + limits)
     regressions = ordered_map(partial(regression_row, forms), REGRESSION_OMEGAS)
-    samples = ordered_map(partial(factor_row, forms["affine_exponent"], forms["lapse_exponent"]), FACTOR_OMEGAS)
     cut = exact(str(CUT_OMEGA))
     return {
         "schema": 2,
@@ -853,9 +907,10 @@ def render(forms: dict[str, Any]) -> dict[str, Any]:
                     "range": "u = r0/r over 0 < u < 1; the two-sided affine integral is -A c^4/(2 pi G r0)",
                     "branches": "omega > 0 and omega < -1, where 1 + u/omega stays positive",
                     "cut": "on 0 < omega < 1 the integrals run over the continuation past r_max",
-                    "bound": "the proper-volume product times pi exceeds 1/2 at each sample with omega > 0",
+                    "bound": "the proper-volume product times pi exceeds 1/2 + 1/(2 omega) at every omega > 0, "
+                    "since 1 + u/omega < 1 + 1/omega on 0 < u < 1",
                 },
-                "samples": samples,
+                "samples": forms["factor_samples"],
             },
         },
         "throats": throats[: len(THROAT_RADII)],
