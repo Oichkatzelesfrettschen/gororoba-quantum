@@ -874,10 +874,10 @@
     },
     {
       "id": "successor-case",
-      "action": "Dry run, written case and owner approval of the successor envelope run.",
+      "action": "The successor ran on ibm_fez under the owner-approved amended case (results/live/MEASUREMENT_SEQUENCE_SUCCESSOR_FEZ_RESULT.md); a further successor is a fresh case on the default Open Plan account (AGENTS.md, \"QPU time and calibration\") with its own dry run and owner approval.",
       "acceptance": "Owner approval of the written case.",
       "state": "doing",
-      "reason": "Case written at width 32 and 5600 shots against the 2026-10-29T012554.415581Z rehearsal; its 5600-shot null has 0 false fires and meets every target at widths 32 and 24; awaiting owner approval."
+      "reason": "the amended case ran; one-account rule"
     }
   ]
 }
