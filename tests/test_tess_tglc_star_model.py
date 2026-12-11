@@ -148,6 +148,21 @@ def test_saturation_limit_of_typed_float64_compares_in_float32():
         require(mask[2, 2] and not mask[0, 4] and mask.sum() == 1)
 
 
+@pytest.mark.parametrize("limit", [1e100, np.float64(1e100), 3.4028236e38])
+def test_saturation_limit_beyond_the_float32_range_compares_in_float64(limit):
+    flux = np.full((5, 5), 10.0, dtype=np.float32)
+    flux[2, 2] = np.finfo(np.float32).max
+    mask = build_pixel_mask(flux, None, limit, 1)
+    require(not mask.any())
+
+
+def test_saturation_limit_at_the_float32_maximum_masks_that_value():
+    flux = np.full((5, 5), 10.0, dtype=np.float32)
+    flux[2, 2] = np.finfo(np.float32).max
+    mask = build_pixel_mask(flux, None, float(np.finfo(np.float32).max), 0)
+    require(mask[2, 2] and mask.sum() == 1)
+
+
 def test_power_of_typed_float64_weights_float32_flux_like_python_float(scene):
     _, _, source = scene
     A, _, over, _, _ = get_psf(source, factor=2, psf_size=11, edge_compression=1e-4)
