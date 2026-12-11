@@ -63,6 +63,18 @@ ARRAYS = (
     "cube",
     "valid",
 )
+# The dtype of each numeric array _pack writes. A narrower float demotes the quotient of a relative L2 row to its own
+# precision, so a compared pair of another dtype is a FAIL row before any metric runs.
+WRITTEN_DTYPES = {
+    "gaia_x": np.dtype(np.float64),
+    "gaia_y": np.dtype(np.float64),
+    "tess_flux_ratio": np.dtype(np.float64),
+    "tess_mag": np.dtype(np.float64),
+    "A": np.dtype(np.float64),
+    "e_psf": np.dtype(np.float64),
+    "sub": np.dtype(np.float32),
+    "cube": np.dtype(np.float32),
+}
 
 
 def synthetic_cutout(seed: int) -> dict[str, Any]:
@@ -362,6 +374,16 @@ def compare(ref_path: str, cand_path: str) -> int:
     )
     rows.append(("masks Boolean and shaped by the nonempty cube", f"cube {cube_shape}", layout))
     if not layout:
+        return _report(ref, cand, rows)
+    odd = [
+        f"{name} {ref[name].dtype}/{cand[name].dtype}"
+        for name, dtype in WRITTEN_DTYPES.items()
+        if ref[name].dtype != dtype or cand[name].dtype != dtype
+    ]
+    rows.append(
+        ("numeric arrays carry the written dtypes", ", ".join(odd) or "float64 and float32 as written", not odd)
+    )
+    if odd:
         return _report(ref, cand, rows)
     for name in ("fail", "persistent", "fit_mask"):
         rows.append(

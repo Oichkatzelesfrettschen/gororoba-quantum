@@ -501,3 +501,36 @@ def test_compare_fails_on_empty_design_matrices(archive, capsys):
 
     require(_compare(archive, plant, plant) == 1)
     require(any("design matrix A relative L2" in row for row in _failed_rows(capsys)))
+
+
+def test_compare_fails_on_float16_design_matrices_that_the_float64_quotient_passes(archive, capsys):
+    def plant(arrays, perturbation):
+        arrays["A"] = np.array([[195.5, perturbation]], dtype=np.float16)
+
+    def reference(arrays):
+        plant(arrays, 0.0)
+
+    def candidate(arrays):
+        plant(arrays, 1 / 512)
+
+    # In float64 the quotient is 9.99e-6, inside the 1e-5 threshold; in float16 it is 1.0014e-5, outside it.
+    require(float(np.linalg.norm(np.float64(1 / 512)) / np.linalg.norm(np.float64(195.5))) < 1e-5)
+    require(_compare(archive, candidate, reference) == 1)
+    require(any("written dtypes" in row and "A float16/float16" in row for row in _failed_rows(capsys)))
+
+
+@pytest.mark.parametrize(
+    ("name", "dtype"),
+    [
+        (name, dtype)
+        for name in ("A", "e_psf", "tess_mag", "gaia_x", "cube", "sub")
+        for dtype in (np.float16, np.float32, np.float64)
+        if np.dtype(dtype) != harness.WRITTEN_DTYPES[name]
+    ],
+)
+def test_compare_fails_on_a_numeric_array_of_another_dtype_in_both_archives(archive, capsys, name, dtype):
+    def plant(arrays):
+        arrays[name] = arrays[name].astype(dtype)
+
+    require(_compare(archive, plant, plant) == 1)
+    require(any("written dtypes" in row for row in _failed_rows(capsys)))
