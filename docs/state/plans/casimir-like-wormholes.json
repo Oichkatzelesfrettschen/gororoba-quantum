@@ -586,9 +586,9 @@
           "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
         },
         {
-          "result": "Revalidated at f80b49562 for the A_5 relation bullet: the note's diff from origin/main replaces the three lines of the bullet 'Explicit non-parallel with A_5 nullity strata' in discrepancy 5 with ten lines that cite findings rows A5-612 to A5-621 and state the narrowed no-map claim with its falsifier; no other line of the note changes, so the statements this step's acceptance reads keep their text, and every other evidence reference carries the digest of the previous receipt. The acceptance commands were not rerun, since no script, test or record changed.",
-          "observed_at": "2026-12-11T00:24:16+00:00",
-          "revision": "f80b49562ee0587dfcb92166f0109acee2724dfd",
+          "result": "Digest refresh at 48d5242a7 by inspection of the note's diff from origin/main: it replaces the three-line bullet 'Explicit non-parallel with A_5 nullity strata' of discrepancy 5 (lines 217 to 219) with the bullet 'Relation to A_5 nullity strata' (lines 217 to 233, citing findings rows A5-612 to A5-616 and A5-621) and changes no other line of the note; this step's acceptance reads the control growth time, the Bronnikov cases and the two-grid verdicts from the stability script and its record, and the note section 'Radial stability under a declared fluid response' is outside the diff; the stability script was not rerun. Every other evidence reference of the previous receipt keeps its digest at this revision.",
+          "observed_at": "2026-12-11T00:46:43+00:00",
+          "revision": "48d5242a786b463add12d1ff10bbb738b826cd64",
           "evidence": [
             {
               "ref": "scripts/cataldo_wormhole_stability.py",
@@ -600,7 +600,7 @@
             },
             {
               "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
-              "sha256": "70f3fe9698cd5bfe8aadd547afd76cbb18026f39857e66914883cdf4edbff796"
+              "sha256": "411fd6f9b7ef0c8676782ffcbe478ebd9c258f39750fe8aa5802107d0a871a13"
             },
             {
               "ref": "docs/evidence/cataldo-stability-shooting/shooting.json",
@@ -837,13 +837,13 @@
           "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
         },
         {
-          "result": "Revalidated at f80b49562 for the A_5 relation bullet: the note's diff from origin/main replaces the three lines of the bullet 'Explicit non-parallel with A_5 nullity strata' in discrepancy 5 with ten lines that cite findings rows A5-612 to A5-621 and state the narrowed no-map claim with its falsifier; no other line of the note changes, so the statements this step's acceptance reads keep their text, and every other evidence reference carries the digest of the previous receipt. The acceptance commands were not rerun, since no script, test or record changed.",
-          "observed_at": "2026-12-11T00:24:16+00:00",
-          "revision": "f80b49562ee0587dfcb92166f0109acee2724dfd",
+          "result": "Digest refresh at 48d5242a7 by inspection of the note's diff from origin/main: it replaces the three-line bullet 'Explicit non-parallel with A_5 nullity strata' of discrepancy 5 (lines 217 to 219) with the bullet 'Relation to A_5 nullity strata' (lines 217 to 233, citing findings rows A5-612 to A5-616 and A5-621) and changes no other line of the note; this step's acceptance is a lake build and ci/check.sh in gororoba-math with claims-ledger rows that read the note at their own pinned commit; neither was rerun, and the note is this receipt's only evidence reference. Every other evidence reference of the previous receipt keeps its digest at this revision.",
+          "observed_at": "2026-12-11T00:46:43+00:00",
+          "revision": "48d5242a786b463add12d1ff10bbb738b826cd64",
           "evidence": [
             {
               "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
-              "sha256": "70f3fe9698cd5bfe8aadd547afd76cbb18026f39857e66914883cdf4edbff796"
+              "sha256": "411fd6f9b7ef0c8676782ffcbe478ebd9c258f39750fe8aa5802107d0a871a13"
             }
           ],
           "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
@@ -1123,13 +1123,13 @@
           "scope_sha256": "f13541825c76b41583c8f5b7d78115b6c6b6801f5048cc2f92dfb5d39cfdbe87"
         },
         {
-          "result": "Revalidated at f80b49562 for the A_5 relation bullet: the note's diff from origin/main replaces the three lines of the bullet 'Explicit non-parallel with A_5 nullity strata' in discrepancy 5 with ten lines that cite findings rows A5-612 to A5-621 and state the narrowed no-map claim with its falsifier; no other line of the note changes, so the statements this step's acceptance reads keep their text, and every other evidence reference carries the digest of the previous receipt. The acceptance commands were not rerun, since no script, test or record changed.",
-          "observed_at": "2026-12-11T00:24:16+00:00",
-          "revision": "f80b49562ee0587dfcb92166f0109acee2724dfd",
+          "result": "Digest refresh at 48d5242a7 by inspection of the note's diff from origin/main: it replaces the three-line bullet 'Explicit non-parallel with A_5 nullity strata' of discrepancy 5 (lines 217 to 219) with the bullet 'Relation to A_5 nullity strata' (lines 217 to 233, citing findings rows A5-612 to A5-616 and A5-621) and changes no other line of the note; this step's acceptance is a statement over a response class or a stop report, both in the note section 'Radial stability under a declared fluid response' and its evidence notes, which the diff leaves unchanged. Every other evidence reference of the previous receipt keeps its digest at this revision.",
+          "observed_at": "2026-12-11T00:46:43+00:00",
+          "revision": "48d5242a786b463add12d1ff10bbb738b826cd64",
           "evidence": [
             {
               "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
-              "sha256": "70f3fe9698cd5bfe8aadd547afd76cbb18026f39857e66914883cdf4edbff796"
+              "sha256": "411fd6f9b7ef0c8676782ffcbe478ebd9c258f39750fe8aa5802107d0a871a13"
             },
             {
               "ref": "docs/evidence/cataldo-stability-continuation/threshold-expansion.md",
@@ -1999,9 +1999,9 @@
           "scope_sha256": "3fe854e24ca7b9995c85da0feb1cf4782a4bde706ced760535f1665cd8c31dfc"
         },
         {
-          "result": "Revalidated at f80b49562 for the A_5 relation bullet: the note's diff from origin/main replaces the three lines of the bullet 'Explicit non-parallel with A_5 nullity strata' in discrepancy 5 with ten lines that cite findings rows A5-612 to A5-621 and state the narrowed no-map claim with its falsifier; no other line of the note changes, so the statements this step's acceptance reads keep their text, and every other evidence reference carries the digest of the previous receipt. The acceptance commands were not rerun, since no script, test or record changed.",
-          "observed_at": "2026-12-11T00:24:16+00:00",
-          "revision": "f80b49562ee0587dfcb92166f0109acee2724dfd",
+          "result": "Digest refresh at 48d5242a7 by inspection of the note's diff from origin/main: it replaces the three-line bullet 'Explicit non-parallel with A_5 nullity strata' of discrepancy 5 (lines 217 to 219) with the bullet 'Relation to A_5 nullity strata' (lines 217 to 233, citing findings rows A5-612 to A5-616 and A5-621) and changes no other line of the note; this step's acceptance is a self-test, a byte replay in the runner image and the prediction outcomes in the record README; the self-test and replay were not rerun, and the note section 'Exotic sources, species caps and small throats' is outside the diff. Every other evidence reference of the previous receipt keeps its digest at this revision.",
+          "observed_at": "2026-12-11T00:46:43+00:00",
+          "revision": "48d5242a786b463add12d1ff10bbb738b826cd64",
           "evidence": [
             {
               "ref": "scripts/cataldo_exotic_source_bounds.py",
@@ -2021,7 +2021,7 @@
             },
             {
               "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
-              "sha256": "70f3fe9698cd5bfe8aadd547afd76cbb18026f39857e66914883cdf4edbff796"
+              "sha256": "411fd6f9b7ef0c8676782ffcbe478ebd9c258f39750fe8aa5802107d0a871a13"
             },
             {
               "ref": "docs/archive/reviews/cataldo-exotic-source-bounds/README.md",
@@ -2287,9 +2287,9 @@
           "scope_sha256": "3648bb4a1ebe486d39d2a6ed2a5e4cbb9ada7ab37df86a5df23858babaa92117"
         },
         {
-          "result": "Revalidated at f80b49562 for the A_5 relation bullet: the note's diff from origin/main replaces the three lines of the bullet 'Explicit non-parallel with A_5 nullity strata' in discrepancy 5 with ten lines that cite findings rows A5-612 to A5-621 and state the narrowed no-map claim with its falsifier; no other line of the note changes, so the statements this step's acceptance reads keep their text, and every other evidence reference carries the digest of the previous receipt. The acceptance commands were not rerun, since no script, test or record changed.",
-          "observed_at": "2026-12-11T00:24:16+00:00",
-          "revision": "f80b49562ee0587dfcb92166f0109acee2724dfd",
+          "result": "Digest refresh at 48d5242a7 by inspection of the note's diff from origin/main: it replaces the three-line bullet 'Explicit non-parallel with A_5 nullity strata' of discrepancy 5 (lines 217 to 219) with the bullet 'Relation to A_5 nullity strata' (lines 217 to 233, citing findings rows A5-612 to A5-616 and A5-621) and changes no other line of the note; this step's acceptance reads prediction records and their outcomes in the note section 'Exotic sources, species caps and small throats' and the record, which the diff leaves unchanged. Every other evidence reference of the previous receipt keeps its digest at this revision.",
+          "observed_at": "2026-12-11T00:46:43+00:00",
+          "revision": "48d5242a786b463add12d1ff10bbb738b826cd64",
           "evidence": [
             {
               "ref": "scripts/cataldo_throat_hypotheses.py",
@@ -2313,7 +2313,7 @@
             },
             {
               "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
-              "sha256": "70f3fe9698cd5bfe8aadd547afd76cbb18026f39857e66914883cdf4edbff796"
+              "sha256": "411fd6f9b7ef0c8676782ffcbe478ebd9c258f39750fe8aa5802107d0a871a13"
             },
             {
               "ref": "docs/archive/reviews/cataldo-throat-hypotheses/README.md",
@@ -2551,9 +2551,9 @@
           "scope_sha256": "e22bfc022cf3103af1609eea2b506296d1253f1d8bc9cb07da93139d1e4197dc"
         },
         {
-          "result": "Revalidated at f80b49562 for the A_5 relation bullet: the note's diff from origin/main replaces the three lines of the bullet 'Explicit non-parallel with A_5 nullity strata' in discrepancy 5 with ten lines that cite findings rows A5-612 to A5-621 and state the narrowed no-map claim with its falsifier; no other line of the note changes, so the statements this step's acceptance reads keep their text, and every other evidence reference carries the digest of the previous receipt. The acceptance commands were not rerun, since no script, test or record changed.",
-          "observed_at": "2026-12-11T00:24:16+00:00",
-          "revision": "f80b49562ee0587dfcb92166f0109acee2724dfd",
+          "result": "Digest refresh at 48d5242a7 by inspection of the note's diff from origin/main: it replaces the three-line bullet 'Explicit non-parallel with A_5 nullity strata' of discrepancy 5 (lines 217 to 219) with the bullet 'Relation to A_5 nullity strata' (lines 217 to 233, citing findings rows A5-612 to A5-616 and A5-621) and changes no other line of the note; this step's acceptance reads prediction records and their outcomes in the note section 'Throat hypotheses, a dark-sector MMP wormhole and antimatter' and the record, which the diff leaves unchanged. Every other evidence reference of the previous receipt keeps its digest at this revision.",
+          "observed_at": "2026-12-11T00:46:43+00:00",
+          "revision": "48d5242a786b463add12d1ff10bbb738b826cd64",
           "evidence": [
             {
               "ref": "scripts/cataldo_throat_hypotheses.py",
@@ -2577,7 +2577,7 @@
             },
             {
               "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
-              "sha256": "70f3fe9698cd5bfe8aadd547afd76cbb18026f39857e66914883cdf4edbff796"
+              "sha256": "411fd6f9b7ef0c8676782ffcbe478ebd9c258f39750fe8aa5802107d0a871a13"
             }
           ],
           "scope_sha256": "e22bfc022cf3103af1609eea2b506296d1253f1d8bc9cb07da93139d1e4197dc"
@@ -2767,9 +2767,9 @@
           "scope_sha256": "640ee1d70f4ddc19e00fcdc9e547ef1cde856b785baf23598619db83b06a627c"
         },
         {
-          "result": "Revalidated at f80b49562 for the A_5 relation bullet: the note's diff from origin/main replaces the three lines of the bullet 'Explicit non-parallel with A_5 nullity strata' in discrepancy 5 with ten lines that cite findings rows A5-612 to A5-621 and state the narrowed no-map claim with its falsifier; no other line of the note changes, so the statements this step's acceptance reads keep their text, and every other evidence reference carries the digest of the previous receipt. The acceptance commands were not rerun, since no script, test or record changed.",
-          "observed_at": "2026-12-11T00:24:16+00:00",
-          "revision": "f80b49562ee0587dfcb92166f0109acee2724dfd",
+          "result": "Digest refresh at 48d5242a7 by inspection of the note's diff from origin/main: it replaces the three-line bullet 'Explicit non-parallel with A_5 nullity strata' of discrepancy 5 (lines 217 to 219) with the bullet 'Relation to A_5 nullity strata' (lines 217 to 233, citing findings rows A5-612 to A5-616 and A5-621) and changes no other line of the note; this step's acceptance reads addendum 3 of the prediction record and the dispositions in the note section 'Negative energy by mechanism, and the gap ledger', which the diff leaves unchanged; no computed row was rerun. Every other evidence reference of the previous receipt keeps its digest at this revision.",
+          "observed_at": "2026-12-11T00:46:43+00:00",
+          "revision": "48d5242a786b463add12d1ff10bbb738b826cd64",
           "evidence": [
             {
               "ref": "scripts/cataldo_throat_hypotheses.py",
@@ -2793,7 +2793,7 @@
             },
             {
               "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
-              "sha256": "70f3fe9698cd5bfe8aadd547afd76cbb18026f39857e66914883cdf4edbff796"
+              "sha256": "411fd6f9b7ef0c8676782ffcbe478ebd9c258f39750fe8aa5802107d0a871a13"
             },
             {
               "ref": "docs/archive/reviews/cataldo-negative-energy-catalog/README.md",
@@ -2955,9 +2955,9 @@
           "scope_sha256": "a35ad9a2779dc77f944ddbfd5f49cb1c8af2e73a4b729832f7e41fc15cb7b94c"
         },
         {
-          "result": "Revalidated at f80b49562 for the A_5 relation bullet: the note's diff from origin/main replaces the three lines of the bullet 'Explicit non-parallel with A_5 nullity strata' in discrepancy 5 with ten lines that cite findings rows A5-612 to A5-621 and state the narrowed no-map claim with its falsifier; no other line of the note changes, so the statements this step's acceptance reads keep their text, and every other evidence reference carries the digest of the previous receipt. The acceptance commands were not rerun, since no script, test or record changed.",
-          "observed_at": "2026-12-11T00:24:16+00:00",
-          "revision": "f80b49562ee0587dfcb92166f0109acee2724dfd",
+          "result": "Digest refresh at 48d5242a7 by inspection of the note's diff from origin/main: it replaces the three-line bullet 'Explicit non-parallel with A_5 nullity strata' of discrepancy 5 (lines 217 to 219) with the bullet 'Relation to A_5 nullity strata' (lines 217 to 233, citing findings rows A5-612 to A5-616 and A5-621) and changes no other line of the note; this step's acceptance reads addendum 5 of the prediction record, the note section 'Negative energy by mechanism, and the gap ledger' and the README's proof scope, which the diff leaves unchanged; no computed row was rerun. Every other evidence reference of the previous receipt keeps its digest at this revision.",
+          "observed_at": "2026-12-11T00:46:43+00:00",
+          "revision": "48d5242a786b463add12d1ff10bbb738b826cd64",
           "evidence": [
             {
               "ref": "scripts/cataldo_intercept_derivation.py",
@@ -2993,7 +2993,7 @@
             },
             {
               "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
-              "sha256": "70f3fe9698cd5bfe8aadd547afd76cbb18026f39857e66914883cdf4edbff796"
+              "sha256": "411fd6f9b7ef0c8676782ffcbe478ebd9c258f39750fe8aa5802107d0a871a13"
             },
             {
               "ref": "docs/archive/reviews/cataldo-catalog-extensions/README.md",
