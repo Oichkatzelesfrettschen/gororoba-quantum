@@ -392,6 +392,7 @@ The [quantum skill router pointer review](quantum-skill-router-pointers/reconcil
 The [AGENTS.md chain size gate review](agents-chain-size-gate/record.md) (pull request 1215) records agy Neon low, hosted Codex, the standing pair at high on the branch and on its repair, and the Advisor on the gate that fails an AGENTS.md chain over the 32,768 bytes Codex reads, with the same script in four sibling repositories.
 
 The [build host approvals review](quantum-build-host-approvals/record.md) records the standing pair at high, its repair read and the Advisor on the guide edit that drops the build host from the 15-qubit substrates and the owned hosts for long computations.
+
 The [A_5 relation bullet review](cataldo-a5-nullity-relation/README.md) (pull request 1226) records the agy Carbon low plan, the standing pair at medium and the Advisor on the reconciliation note's statement of how the A_5 null cone relates to light-cone nullity.
 
 The [Riccati outer-tail review](cataldo-outer-tail-riccati/record.md) (pull request 1224) records agy and codex at high on the Taylor-model Riccati enclosure of the outer decaying data, with 16 findings and the reruns they caused.
