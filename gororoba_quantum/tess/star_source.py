@@ -51,7 +51,7 @@ def model_catalog(catalog, wcs, time, image_shape, sector):
         pixel = wcs.all_world2pix(np.array([ra, dec]).reshape((1, 2)), 0)
         x_gaia[i] = pixel[0][0]
         y_gaia[i] = pixel[0][1]
-        if np.isnan(gaia_targets["phot_g_mean_mag"][i]):
+        if not np.isfinite(gaia_targets["phot_g_mean_mag"][i]):
             in_frame[i] = False
         elif gaia_targets["phot_g_mean_mag"][i] >= 25:
             in_frame[i] = False
@@ -72,6 +72,9 @@ def model_catalog(catalog, wcs, time, image_shape, sector):
         raise ValueError("No usable Gaia DR3 sources overlap this image and its PSF halo")
     in_frame = np.array(in_frame)
     tess_flux = 10 ** (-tess_mag / 2.5)
+    peak = np.max(tess_flux[in_frame])
+    if not (np.isfinite(peak) and peak > 0):
+        raise ValueError("The TESS fluxes of the modeled Gaia rows have no finite positive maximum")
     t = Table()
     t["tess_mag"] = tess_mag[in_frame]
     t["tess_flux"] = tess_flux[in_frame]
@@ -88,7 +91,15 @@ def source_from_arrays(catalog, flux, time, quality, wcs, sector, size=None):
     flux = np.asarray(flux)
     if flux.ndim != 3:
         raise ValueError("flux must be a (time, y, x) cube")
+    if flux.shape[1] != flux.shape[2]:
+        raise ValueError("flux cutouts must be square")
     size = int(flux.shape[1] if size is None else size)
+    if size != flux.shape[1]:
+        raise ValueError("size must equal the side of the flux images")
+    time, quality = np.asarray(time), np.asarray(quality)
+    for name, series in (("time", time), ("quality", quality)):
+        if series.shape != (len(flux),):
+            raise ValueError(f"{name} must hold one value per frame of the flux cube")
     bad_pixels = persistent_bad_pixels(flux)
     mask = np.ma.masked_array(np.ones(np.shape(flux[0])), mask=bad_pixels)
     gaia = model_catalog(catalog, wcs, time, flux.shape[1:], sector)
@@ -97,8 +108,8 @@ def source_from_arrays(catalog, flux, time, quality, wcs, sector, size=None):
         size=size,
         sector=int(sector),
         flux=flux,
-        time=np.asarray(time),
-        quality=np.asarray(quality),
+        time=time,
+        quality=quality,
         wcs=wcs,
         mask=mask,
     )
