@@ -5971,6 +5971,40 @@
       "superseded_by": null
     },
     {
+      "id": "cd-left-gram-fifth-moment",
+      "statement": "The limiting expected normalized fifth Gram moment is 87970/1953, below the [0,4] Hankel cap 5520797/120125 by 6926461/7567875.",
+      "domain": "algebra",
+      "evidence_class": "mathematical claim",
+      "status": "established",
+      "proof_origin": "repository-written",
+      "boundary": "Signed kernel transitions contract off the zero subspace. Orders one through three give 1, 2 and 5. The exact fifth calculation covers all 945 pairings. The cap comparison leaves spectral mass beyond four open.",
+      "evidence": [
+        {
+          "path": "docs/evidence/cd-gram-wick-transfer/fifth.json",
+          "sha256": "70a9db7119d0366be9d6bf8c9ab14e5609514e0731916d51e86a8039f68993e0"
+        }
+      ],
+      "documents": [
+        "docs/evidence/cd-gram-wick-transfer/README.md"
+      ],
+      "gates": {
+        "core-cd-gram-fifth-moment": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "cd_core.cd_sign doubling convention (a, b)(c, d) = (ac - conj(d) b, da + b conj(c))",
+        "uniform measure on the unit sphere of R^d"
+      ],
+      "depends_on": [
+        "cd-left-gram-fourth-moment"
+      ],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "cd-left-gram-free-limit"
+      ]
+    },
+    {
       "id": "cd-left-gram-fourth-moment",
       "statement": "For uniform real operands in every Cayley-Dickson dimension d = 2^n >= 2, E tr((L_a^T L_a)^4)/d equals 8(277d^5 - 4030d^4 + 25730d^3 - 70060d^2 + 113088d - 81280)/(155 d^2 (d+2)(d+4)(d+6)). At d = 1 it equals 1. Its limit 2216/155 rules out weak convergence of the mean empirical spectral measures to Marchenko-Pastur of ratio one.",
       "domain": "algebra",

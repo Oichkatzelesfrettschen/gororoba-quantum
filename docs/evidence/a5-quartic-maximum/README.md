@@ -176,3 +176,29 @@ to print both component distances, the tangent gradient norm, the
 objective and the solver status for each start. The original identity
 and search producers and their receipts are pinned at
 `868b091ff15976c1e6fd84e5453000cac87ad589`.
+
+### Endpoint regeneration receipt
+
+Revision `5f73eec9a70d996b529cd28d07942a8ef05203aa` produces
+`endpoints.json` with `quartic_endpoints.py` under the pinned replay
+environment (Python 3.14.7, NumPy 2.5.4, SciPy 1.18.1, python-flint
+0.9.0 and SymPy 1.14.0, Linux x86-64 on a Ryzen 5 5600X3D with
+scipy-openblas 0.3.34.106.0).
+The replay has at least four available CPUs. With `GOROROBA_WORKERS=4`,
+`parallel.workers()` returns four. The seven sign mutations request
+a pool threshold of one.
+The 528 Gram pairs and 512 endpoints exceed the 64-item pool threshold.
+OpenBLAS, MKL and OpenMP each use one thread per worker.
+
+    cd docs/evidence/a5-quartic-maximum
+    export GOROROBA_WORKERS=4 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
+    fresh=$(mktemp)
+    "$PYTHON" -B -W error quartic_endpoints.py > "$fresh"
+    cmp "$fresh" endpoints.json
+    "$PYTHON" -B -W error quartic_endpoints.py --check
+
+The fresh and retained SHA-256 digests both equal
+`4e5dacbcd8a0a2c4018a3cf814835de4f1e4d07ecb12d2c8684820d797705884`.
+The runner-image exemption in `ci/runner_image_records.json` still
+applies. The gate compares exact controls and bounds endpoint errors.
+Optimizer rounding can vary across environments.
