@@ -57,7 +57,7 @@ that value was enumerated. No proof covers other d. On the enumerated d the free
 - r_3 = m_3 - 3 m_2 + 2 = (d-2)(d-4)(d-8)(d-16)/(d^2 (d+2)(d+4)).
 
 The fitted expression for r_3 has formal limit 1, the third free cumulant of Marchenko-Pastur of ratio 1. That the
-true r_3 tends to 1 is a conjecture.
+true r_3 tends to 1 follows from the [signed kernel transfer](../cd-gram-wick-transfer/README.md), which gives m_3 tending to 5 independently of the finite polynomial fit.
 
 | d | G(d) | m_3 | value |
 |---|---|---|---|
