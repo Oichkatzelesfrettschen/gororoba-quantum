@@ -19,9 +19,9 @@ fidelity witness of the r = 4 state separates the arms.
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import sys
+from functools import cache
 from itertools import product
 from pathlib import Path
 from typing import Any
@@ -44,6 +44,8 @@ TOLERANCE = 1e-12
 FIDELITIES = (0.9, 0.8)
 DAMPING = (0.01, 0.05)
 SEPARATION = 5.0
+SHOT_FIDELITIES = (1.0, 0.9, 0.8, 0.5, 0.2, 0.1)
+WORD_CHUNK = 64
 PAULI = {"I": np.eye(2, dtype=complex), "X": parent.SIGMA[0], "Y": parent.SIGMA[1], "Z": parent.SIGMA[2]}
 LETTER = ("X", "Y", "Z")
 THETA3 = 2 * float(np.arccos(np.sqrt(2 / 3)))
@@ -258,6 +260,12 @@ def reading_gap(target: dict[str, Any], null: dict[str, Any], shots: int) -> flo
     return (target["value"] - null["value"]) / spread
 
 
+def shots_item(fidelity: float) -> dict[str, Any]:
+    target = read(depolarized(density(run(CIRCUITS["r3"])), fidelity), 3)
+    null = read(depolarized(density(run(CIRCUITS["r4"])), fidelity), 4)
+    return {"fidelity": fidelity, "per_setting": shots_needed(target, null)}
+
+
 def depolarized(rho: np.ndarray, fidelity: float) -> np.ndarray:
     return fidelity * rho + (1 - fidelity) * np.eye(2**QUBITS) / 2**QUBITS
 
@@ -298,19 +306,27 @@ def pauli_matrix(letters: str) -> np.ndarray:
     return full
 
 
-def stabilizer(state: np.ndarray) -> list[tuple[str, int]]:
-    """The signed Pauli strings of expectation +-1 on a pure state."""
-    rho = density(state)
+def stabilizer_chunk(words: list[str]) -> list[tuple[str, int]]:
+    """The words of the chunk with expectation +-1 on the r = 4 state, with their signs."""
+    rho = density(run(CIRCUITS["r4"]))
     out = []
-    for letters in product("IXYZ", repeat=QUBITS):
-        word = "".join(letters)
+    for word in words:
         value = float(np.real(np.trace(pauli_matrix(word) @ rho)))
         if abs(abs(value) - 1) < TOLERANCE:
             out.append((word, 1 if value > 0 else -1))
     return out
 
 
-def witness(rho: np.ndarray, group: list[tuple[str, int]]) -> tuple[float, int]:
+@cache
+def reference_group() -> tuple[tuple[str, int], ...]:
+    """The 64 signed stabilizer strings of the r = 4 state, scanned once over all 4^6 Pauli words."""
+    words = ["".join(letters) for letters in product("IXYZ", repeat=QUBITS)]
+    chunks = [words[i : i + WORD_CHUNK] for i in range(0, len(words), WORD_CHUNK)]
+    found = parallel.ordered_map(stabilizer_chunk, chunks)
+    return tuple(pair for chunk in found for pair in chunk)
+
+
+def witness(rho: np.ndarray, group: tuple[tuple[str, int], ...]) -> tuple[float, int]:
     """(1/|S|) sum_g sign_g <g> read from qubit-wise commuting settings, and the number of settings."""
     strings = [word for word, _ in group if word != "I" * QUBITS]
     bases, home = settings(strings)
@@ -340,8 +356,7 @@ def phase_item(phases: tuple[float, ...]) -> dict[str, Any]:
 def arm_item(name: str) -> dict[str, Any]:
     rank, gates = ARMS[name]
     state = run(gates)
-    group = stabilizer(run(CIRCUITS["r4"]))
-    fidelity, count = witness(density(state), group)
+    fidelity, count = witness(density(state), reference_group())
     return {
         "arm": name,
         "prediction": ARM_PREDICTION[name],
@@ -358,7 +373,7 @@ def noise_item(item: tuple[str, int, float]) -> dict[str, Any]:
     noisy = depolarized(rho, level) if kind == "depolarizing" else damped(rho, level)
     row = {"noise": kind, "rank": rank, "level": level, "moment_squared": read(noisy, rank)["value"] / 8}
     if kind == "depolarizing" and rank == 4:
-        row["witness"] = witness(noisy, stabilizer(run(CIRCUITS["r4"])))[0]
+        row["witness"] = witness(noisy, reference_group())[0]
     return row
 
 
@@ -393,6 +408,7 @@ def build() -> dict[str, Any]:
     ]
     noise = parallel.ordered_map(noise_item, items)
     phase_rows = parallel.ordered_map(phase_item, list(PHASES))
+    by_fidelity = parallel.ordered_map(shots_item, list(SHOT_FIDELITIES))
     target = read(density(run(CIRCUITS["r3"])), 3)
     null = read(density(run(CIRCUITS["r4"])), 4)
     shots = shots_needed(target, null)
@@ -402,7 +418,7 @@ def build() -> dict[str, Any]:
         "circuits": circuits,
         "arms": arms,
         "phase_sweep": phase_rows,
-        "stabilizer_size": len(stabilizer(run(CIRCUITS["r4"]))),
+        "stabilizer_size": len(reference_group()),
         "noise": noise,
         "shots": {
             "estimator": "split-half product of the term estimates, exact multinomial covariance per setting",
@@ -411,6 +427,7 @@ def build() -> dict[str, Any]:
             "settings_r3": len(target["bases"]),
             "settings_r4": len(null["bases"]),
             "total": shots * (len(target["bases"]) + len(null["bases"])),
+            "per_setting_under_depolarizing": by_fidelity,
         },
     }
     record["verdicts"] = verdicts(record)
@@ -477,6 +494,17 @@ def self_test() -> None:
     require(abs(read(density(state), 2)["value"] - 112) < 1e-9, "8|mu_2|^2 != 112 at the parent's fixture spinor")
 
 
+def clean(value: Any) -> Any:
+    """Floats below the tolerance are rounding noise of exact zeros and differ across platforms; they read 0."""
+    if isinstance(value, float):
+        return 0.0 if abs(value) < TOLERANCE else value
+    if isinstance(value, dict):
+        return {k: clean(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [clean(v) for v in value]
+    return value
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     mode = parser.add_mutually_exclusive_group(required=True)
@@ -488,17 +516,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.self_test:
         print("self-test passed")
         return 0
-    record = json.loads(parent.dump(build()))
-    if args.out:
-        args.out.write_text(parent.dump(record), encoding="utf-8")
-        print(f"wrote {args.out}")
-        failed = [name for name, held in record["verdicts"].items() if not held]
-        print(f"failed verdicts: {failed} (expected {EXPECTED_FAILURES})")
-        return 0 if failed == EXPECTED_FAILURES else 1
-    parent.compare(record, json.loads(args.check.read_text(encoding="utf-8")))
-    failed = [name for name, held in record["verdicts"].items() if not held]
+    built = build()
+    failed = [name for name, held in built["verdicts"].items() if not held]
     require(failed == EXPECTED_FAILURES, f"failed verdicts {failed}, expected {EXPECTED_FAILURES}")
-    print(f"{args.check} replays")
+    text = parent.dump(clean(built))
+    if args.out:
+        args.out.write_text(text, encoding="utf-8")
+        print(f"wrote {args.out}; failed verdicts {failed}, as recorded")
+        return 0
+    require(text == args.check.read_text(encoding="utf-8"), f"{args.check} differs from the rebuilt record")
+    print(f"{args.check} replays byte for byte")
     return 0
 
 

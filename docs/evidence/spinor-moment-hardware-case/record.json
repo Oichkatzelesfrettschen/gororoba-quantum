@@ -2,7 +2,7 @@
  "arms": [
   {
    "arm": "plus_r4",
-   "moment_squared": 2.16667119e-34,
+   "moment_squared": 0.0,
    "prediction": "0",
    "witness": 1.0,
    "witness_prediction": 1.0,
@@ -10,7 +10,7 @@
   },
   {
    "arm": "minus_s_phase",
-   "moment_squared": 3.12963616e-34,
+   "moment_squared": 0.0,
    "prediction": "> 1e-3",
    "witness": 0.5,
    "witness_prediction": 0.5,
@@ -26,9 +26,9 @@
   },
   {
    "arm": "plus_relabeled",
-   "moment_squared": 2.16667119e-34,
+   "moment_squared": 0.0,
    "prediction": "0",
-   "witness": 3.6429193e-17,
+   "witness": 0.0,
    "witness_prediction": 0.0,
    "witness_settings": 37
   }
@@ -741,7 +741,7 @@
    "circuit": "r4",
    "code_space": {
     "code_dimension": 4,
-    "deviation_from_P_over_4": 8.32667268e-17,
+    "deviation_from_P_over_4": 0.0,
     "outside_code_space": 0.0,
     "rank": 4
    },
@@ -837,9 +837,9 @@
      0.0
     ]
    ],
-   "moment_squared": 2.16667119e-34,
+   "moment_squared": 0.0,
    "overlap_modulus": 1.0,
-   "parent_moment_squared": 6.60874676e-35,
+   "parent_moment_squared": 0.0,
    "rank": 4,
    "settings": [
     {
@@ -1482,14 +1482,14 @@
   },
   {
    "level": 0.9,
-   "moment_squared": 3.82958427e-32,
+   "moment_squared": 0.0,
    "noise": "depolarizing",
    "rank": 4,
    "witness": 0.9015625
   },
   {
    "level": 0.8,
-   "moment_squared": 1.64573911e-32,
+   "moment_squared": 0.0,
    "noise": "depolarizing",
    "rank": 4,
    "witness": 0.803125
@@ -1510,7 +1510,7 @@
  "parent": "scripts/spinor_moment_inequality.py",
  "phase_sweep": [
   {
-   "moment_squared": 4.96378351e-33,
+   "moment_squared": 0.0,
    "phases": [
     0.0,
     0.3,
@@ -1519,7 +1519,7 @@
    ]
   },
   {
-   "moment_squared": 4.57408362e-34,
+   "moment_squared": 0.0,
    "phases": [
     0.0,
     1.57079633,
@@ -1531,6 +1531,32 @@
  "shots": {
   "estimator": "split-half product of the term estimates, exact multinomial covariance per setting",
   "per_setting": 540,
+  "per_setting_under_depolarizing": [
+   {
+    "fidelity": 1.0,
+    "per_setting": 540
+   },
+   {
+    "fidelity": 0.9,
+    "per_setting": 672
+   },
+   {
+    "fidelity": 0.8,
+    "per_setting": 856
+   },
+   {
+    "fidelity": 0.5,
+    "per_setting": 2220
+   },
+   {
+    "fidelity": 0.2,
+    "per_setting": 13986
+   },
+   {
+    "fidelity": 0.1,
+    "per_setting": 56004
+   }
+  ],
   "separation_sd": 5.0,
   "settings_r3": 12,
   "settings_r4": 12,
