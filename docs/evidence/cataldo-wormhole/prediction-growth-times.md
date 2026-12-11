@@ -44,3 +44,26 @@ both rows.
 - G4 fails when a shooting root rounds to another string; the two methods would then disagree in the fourth decimal.
 - arm64 has no route here: the pull-request lanes deselect replays of retained records, so its numeric identity
   stays untested and the README says so.
+
+## Revision after the third review pass
+
+Written 2026-12-11T10:04Z. The predictions above stay as written. The third review pass found two gaps in the rule: the search
+verdict admits an imaginary part of `s^2` up to 2e-3 of its real part, for which `1/sqrt(Re s^2)` is not the
+e-folding time, and the largest real part of a coarse spectrum can belong to another mode than the converged one.
+The script changes to close both, the `rule` string of the record changes with it, and so the record's bytes change
+and G3 is tested again on the new bytes.
+
+- Input: `_search_row(("3", closure))` of the stability script, the same search row together with the four spectra
+  it read. `_search_item` returns the row alone, as before; the bytes of the stability script change by that split.
+- Each of the four values is the one eigenvalue of its spectrum above the growth floor 1e-6 of the search, required
+  real.
+
+| # | Statement | Status when written |
+|---|---|---|
+| G6 | each of the eight spectra (two closures, two grids, two map scales) holds exactly one eigenvalue with `Re s^2` above 1e-6, and its imaginary part is exactly zero | seen natively in an exploratory run at 10:00Z, in which every eigenvalue of the eight spectra was real and the next-largest real part stayed below 1e-11 in size; unseen on the two other identities |
+| G7 | the record under the new rule string has equal bytes on the three identities of G3 and keeps the strings "0.6712" and "1.0731" | unseen: the changed script has not run on any identity |
+
+G6 rests on one mechanism: the operator is a real matrix, and the real nonsymmetric eigensolver returns an isolated
+real eigenvalue with an imaginary part of exactly zero. It fails when a spectrum on any identity holds a second
+eigenvalue above the floor or a growing eigenvalue with a nonzero imaginary part; the script then stops, and the
+record leaves the tree as under G3. G7 fails as G3 does.
