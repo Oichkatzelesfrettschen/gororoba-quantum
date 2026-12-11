@@ -59,6 +59,17 @@ def test_exact_values_are_written() -> None:
         raise AssertionError("an exact value moved")
 
 
+def test_a_time_inside_the_values_that_round_to_zero_is_written() -> None:
+    # 2**-15 = 0.0000305 lies inside the values that round to 0.0000, whose low end is below zero.
+    if cgt.growth_string(2.0**30) != "0.0000" or cgt.period_string(2.0**15) != "0.0000":
+        raise AssertionError("a time that rounds to zero moved")
+    # 1/sqrt(4e8) and 1/2e4 are 0.00005, the end between 0.0000 and 0.0001.
+    with pytest.raises(RuntimeError, match="^growth time on a rounding end"):
+        cgt.growth_string(4e8)
+    with pytest.raises(RuntimeError, match="^growth time on a rounding end"):
+        cgt.period_string(2e4)
+
+
 @pytest.mark.parametrize(
     ("s2", "expected"),
     [
@@ -97,11 +108,28 @@ def test_exchanged_labels_are_refused_by_the_predicted_string() -> None:
         cgt.validate(cgt.build_rows(exchanged))
 
 
-def test_discretizations_that_disagree_are_refused() -> None:
-    with pytest.raises(RuntimeError, match="^the discretizations of the slope closure disagree at 7 decimals"):
-        cgt.build_rows(found(), decimals=7)
+def test_an_isotropic_string_that_moved_is_refused_beside_a_correct_slope_row() -> None:
+    slope, isotropic = found()
+    with pytest.raises(RuntimeError, match="^the isotropic growth time left its predicted string: 0.6712"):
+        cgt.validate(cgt.build_rows([slope, {**slope, "closure": "isotropic"}]))
+    moved = {**isotropic, "s2": [0.86850] * 4}  # 1/sqrt(0.86850) = 1.073038
+    with pytest.raises(RuntimeError, match="^the isotropic growth time left its predicted string: 1.0730"):
+        cgt.validate(cgt.build_rows([slope, moved]))
+
+
+@pytest.mark.parametrize("index", [0, 1], ids=["slope", "isotropic"])
+def test_each_closure_is_refused_at_seven_decimals(index: int) -> None:
+    item = found()[index]
+    with pytest.raises(RuntimeError, match=f"^the discretizations of the {item['closure']} closure disagree at 7"):
+        cgt.growth_row(7, item)
+
+
+@pytest.mark.parametrize(
+    "position", [0, 1, 2, 3], ids=["scale-2-coarse", "scale-2-fine", "scale-4-coarse", "scale-4-fine"]
+)
+def test_one_discretization_that_moved_is_refused(position: int) -> None:
     moved = found()
-    moved[1]["s2"][2] = 1 / 1.07304**2  # one coarse-grid value past the lower end of 1.0731
+    moved[1]["s2"][position] = 1 / 1.07304**2  # one value past the lower end of 1.0731
     with pytest.raises(RuntimeError, match="^the discretizations of the isotropic closure disagree at 4 decimals"):
         cgt.build_rows(moved)
 
@@ -114,29 +142,83 @@ def test_validate_refuses_another_verdict_and_a_missing_closure() -> None:
         cgt.validate(rows[:1])
 
 
+def shooting_roots(values: list[float]) -> list[dict[str, Any]]:
+    settings = [(bc, l_out, y0) for bc in ("robin", "dirichlet") for l_out in (30.0, 60.0) for y0 in (1e-5, 1e-6)]
+    return [
+        {"closure": "isotropic", "bc": bc, "l_out": l_out, "y0": y0, "re_s": value}
+        for (bc, l_out, y0), value in zip(settings, values, strict=False)
+    ]
+
+
+def repeated_setting() -> list[dict[str, Any]]:
+    roots = shooting_roots([0.9319] * 8)
+    return [*roots[:7], dict(roots[0])]
+
+
 @pytest.mark.parametrize(
     ("roots", "message"),
-    [([0.9318] * 8, "^the shooting root 0.9318 gives 1.0732"), ([0.9319] * 7, "^7 isotropic shooting roots")],
-    ids=["moved-root", "missing-root"],
+    [
+        (shooting_roots([*[0.9319] * 7, 0.9318]), "^the shooting root 0.9318 gives 1.0732"),
+        (shooting_roots([0.9319] * 7), "^7 isotropic shooting roots under 7 settings"),
+        (repeated_setting(), "^8 isotropic shooting roots under 7 settings"),
+        ([*shooting_roots([0.9319] * 8), {"closure": "stiff:10", "re_s": 0.5}], None),
+    ],
+    ids=["last-root-moved", "missing-root", "repeated-setting", "another-closure-ignored"],
 )
-def test_validate_refuses_shooting_roots_that_moved(
-    roots: list[float], message: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+def test_validate_reads_eight_distinct_isotropic_shooting_roots(
+    roots: list[dict[str, Any]], message: str | None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     shooting = tmp_path / "shooting.json"
-    shooting.write_text(json.dumps({"roots": [{"closure": "isotropic", "re_s": root} for root in roots]}))
+    shooting.write_text(json.dumps({"roots": roots}))
     monkeypatch.setattr(cgt, "SHOOTING", str(shooting))
+    if message is None:
+        cgt.validate(cgt.build_rows(found()))
+        return
     with pytest.raises(RuntimeError, match=message):
         cgt.validate(cgt.build_rows(found()))
 
 
-def test_growth_values_reads_both_grids_and_refuses_an_unconverged_top(monkeypatch: pytest.MonkeyPatch) -> None:
-    def search_row(top: float) -> Any:
-        grid = {"converged_growing_s2": [[2.25, 0.0]], "max_re_s2_n_hi": top, "max_re_s2_n_lo": 2.5}
-        return lambda item: {"verdict": cgt.VERDICT, "grids": {str(scale): dict(grid) for scale in cgt.cws.GRID_SCALES}}
+Spectra = dict[str, tuple[list[complex], list[complex]]]
 
-    monkeypatch.setattr(cgt.cws, "_search_item", search_row(2.25))
-    if cgt.growth_values("slope") != {"closure": "slope", "verdict": cgt.VERDICT, "s2": [2.5, 2.25, 2.5, 2.25]}:
+
+def stub_search_row(spectra: Spectra) -> Any:
+    return lambda item: ({"verdict": cgt.VERDICT}, spectra)
+
+
+def test_growth_values_reads_the_growing_eigenvalue_of_each_spectrum(monkeypatch: pytest.MonkeyPatch) -> None:
+    floor = cgt.cws.GROWTH_FLOOR
+    spectra: Spectra = {"2.0": ([-1.0, 2.5, floor], [2.25, -0.5]), "4.0": ([2.75, 0.0], [-3.0, 0.5 * floor, 2.125])}
+    monkeypatch.setattr(cgt.cws, "_search_row", stub_search_row(spectra))
+    if cgt.growth_values("slope") != {"closure": "slope", "verdict": cgt.VERDICT, "s2": [2.5, 2.25, 2.75, 2.125]}:
         raise AssertionError(f"the four values moved: {cgt.growth_values('slope')}")
-    monkeypatch.setattr(cgt.cws, "_search_item", search_row(2.75))
-    with pytest.raises(RuntimeError, match="^the top fine-grid eigenvalue of the slope closure at map scale 2.0"):
+
+
+@pytest.mark.parametrize(
+    ("spectrum", "message"),
+    [
+        ([2.25, 1e-3, -1.0], "^2 growing eigenvalues on the grid of 1200 points at map scale 4.0 of the slope closure"),
+        ([-1.0, 0.0], "^0 growing eigenvalues on the grid of 1200 points at map scale 4.0"),
+        (
+            [2.22004 * (1 + 1e-3j), -1.0],
+            "^the growing eigenvalue on the grid of 1200 points at map scale 4.0 of the slope",
+        ),
+        ([complex(2.25, 5e-324)], "^the growing eigenvalue on the grid of 1200 points at map scale 4.0 of the slope"),
+    ],
+    ids=["second-growing", "none-growing", "off-the-real-axis", "smallest-imaginary-part"],
+)
+def test_growth_values_refuses_a_spectrum_without_one_real_growing_eigenvalue(
+    spectrum: list[complex], message: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    spectra: Spectra = {"2.0": ([2.5], [2.25]), "4.0": ([2.75], spectrum)}
+    monkeypatch.setattr(cgt.cws, "_search_row", stub_search_row(spectra))
+    with pytest.raises(RuntimeError, match=message):
         cgt.growth_values("slope")
+
+
+def test_the_real_part_of_a_complex_eigenvalue_can_round_apart_from_its_growth_time() -> None:
+    # s^2 = a (1 + 0.001i) with a = 2.220040: 1/sqrt(a) rounds to 0.6712 and 1/Re(s) to 0.6711, so the real part
+    # alone would write a wrong string; growing_eigenvalue refuses such a value before any rounding.
+    a = 2.220040
+    rate = (complex(a, 1e-3 * a) ** 0.5).real
+    if cgt.growth_string(a) != "0.6712" or cgt.period_string(rate) != "0.6711":
+        raise AssertionError(f"the constructed case moved: {cgt.growth_string(a)}, {cgt.period_string(rate)}")

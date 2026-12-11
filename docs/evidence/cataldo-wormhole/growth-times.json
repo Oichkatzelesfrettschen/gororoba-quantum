@@ -21,7 +21,7 @@
   "4"
  ],
  "omega": "3",
- "rule": "written once Re s^2 of the coarse and the fine grid at each map scale all give a growth time that rounds to it",
+ "rule": "written once the growing eigenvalue s^2 of the coarse and of the fine grid at each map scale, the one eigenvalue above the growth floor there and real, all give a growth time that rounds to it",
  "shooting_roots": 8,
  "unit": "r0/c"
 }
