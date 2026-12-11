@@ -4,7 +4,7 @@ Written 2026-12-11T02:01:39Z, before the first run of `scripts/cd_alternativity_
 2026-12-11T00:51:28Z (unretained floating-point runs, seeds of their own) covered the reach, the law and the nullity at
 d = 128 and 256 with a relative tolerance of 1e-6. The tolerances of H1 (1e-9 excess cap, 1e-6 reach), H3 (1e-6 times
 the bound) and the second-order prediction H4 were added when this record was written, after the scratch runs and the
-sprint summaries were read. A review round later moved the seed from the neighbor's value to its own QRNG value, the
+summaries of the original run of 2026-12-11 were read. A review round later moved the seed from the neighbor's value to its own QRNG value, the
 law, the thresholds and the falsifiers unchanged, and replaced the compared noise floats with flags (git history of
 this directory). Notation follows [cd-alternativity-moment-max](../cd-alternativity-moment-max/README.md): A_n
 has dimension d = 2^n under `cd_core.cd_sign`, R(a) = tr M_a^2 / |a|^4 and the zero-divisor value is

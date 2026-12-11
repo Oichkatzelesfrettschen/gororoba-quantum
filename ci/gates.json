@@ -1736,6 +1736,13 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_twist_hermitian_form.py --self-test && \"$PYTHON\" -B -W error -O scripts/a5_twist_hermitian_form.py --self-test",
+      "name": "core-a5-twist-hermitian-form-self-test",
+      "seconds": 60.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/cd_sedenion_nullity_predicate.py --check docs/evidence/cd-astro-nulling/predicate_result.json",
       "name": "core-cd-sedenion-nullity-predicate",
       "seconds": 30.0,
