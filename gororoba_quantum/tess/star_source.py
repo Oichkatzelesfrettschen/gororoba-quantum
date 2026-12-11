@@ -71,7 +71,11 @@ def model_catalog(catalog, wcs, time, image_shape, sector):
     if not np.any(in_frame):
         raise ValueError("No usable Gaia DR3 sources overlap this image and its PSF halo")
     in_frame = np.array(in_frame)
-    tess_flux = 10 ** (-tess_mag / 2.5)
+    # The power overflows float64 for an exponent above log10(finfo.max); such a row has an infinite flux, which the
+    # peak check below refuses, so the guard runs before the power and raises no overflow warning.
+    exponent = -tess_mag / 2.5
+    overflows = exponent > np.log10(np.finfo(float).max)
+    tess_flux = np.where(overflows, np.inf, 10 ** np.where(overflows, 0.0, exponent))
     peak = np.max(tess_flux[in_frame])
     if not (np.isfinite(peak) and peak > 0):
         raise ValueError("The TESS fluxes of the modeled Gaia rows have no finite positive maximum")
@@ -93,9 +97,9 @@ def source_from_arrays(catalog, flux, time, quality, wcs, sector, size=None):
         raise ValueError("flux must be a (time, y, x) cube")
     if flux.shape[1] != flux.shape[2]:
         raise ValueError("flux cutouts must be square")
-    size = int(flux.shape[1] if size is None else size)
-    if size != flux.shape[1]:
+    if size is not None and size != flux.shape[1]:
         raise ValueError("size must equal the side of the flux images")
+    size = int(flux.shape[1])
     time, quality = np.asarray(time), np.asarray(quality)
     for name, series in (("time", time), ("quality", quality)):
         if series.shape != (len(flux),):

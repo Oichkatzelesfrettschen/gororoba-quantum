@@ -248,7 +248,7 @@ def test_model_catalog_keeps_a_zero_flux_row_and_refuses_a_catalog_without_a_pos
     with pytest.raises(ValueError, match="finite positive maximum"):
         model_catalog(_catalog([extreme]), wcs, data["time"], (harness.NY, harness.NX), harness.SECTOR)
     overflow = ("o", 12.0, 512.0, -488.0, ra[1], dec[1], 0.0, 0.0)
-    with np.errstate(over="ignore"), pytest.raises(ValueError, match="finite positive maximum"):
+    with pytest.raises(ValueError, match="finite positive maximum"):
         model_catalog(_catalog([overflow]), wcs, data["time"], (harness.NY, harness.NX), harness.SECTOR)
 
 
@@ -267,6 +267,18 @@ def test_adapter_refuses_a_size_that_differs_from_the_cube(scene):
     catalog, cube, time, quality, wcs, sector = _adapter_arguments(scene)
     with pytest.raises(ValueError, match="size must equal"):
         source_from_arrays(catalog, cube, time, quality, wcs, sector, size=38)
+
+
+@pytest.mark.parametrize("size", [40.5, 40.9, np.nan])
+def test_adapter_refuses_a_fractional_size_that_truncates_to_the_side(scene, size):
+    catalog, cube, time, quality, wcs, sector = _adapter_arguments(scene)
+    with pytest.raises(ValueError, match="size must equal"):
+        source_from_arrays(catalog, cube, time, quality, wcs, sector, size=size)
+
+
+def test_adapter_accepts_an_integral_size_equal_to_the_side(scene):
+    catalog, cube, time, quality, wcs, sector = _adapter_arguments(scene)
+    require(source_from_arrays(catalog, cube, time, quality, wcs, sector, size=40.0).size == 40)
 
 
 @pytest.mark.parametrize("series", ["time", "quality"])
