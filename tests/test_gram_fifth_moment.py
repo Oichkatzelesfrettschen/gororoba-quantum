@@ -25,7 +25,7 @@ def test_kernel_order_and_row_partition() -> None:
 
 def test_pairing_and_unpaired_mutant() -> None:
     fifth.wick.require(fifth.limit((0, 0)) == 1, "Gram transfer control failed")
-    with pytest.raises(ValueError, match="trace did not close"):
+    with pytest.raises(ValueError, match="invalid pairing"):
         fifth.limit((0, 1))
 
 
@@ -34,3 +34,11 @@ def test_cap_uses_the_fourth_moment() -> None:
         fifth.hankel_cap(Fraction(2216, 155)) == Fraction(5520797, 120125), "Gram transfer control failed"
     )
     fifth.wick.require(fifth.hankel_cap(Fraction(14)) != Fraction(5520797, 120125), "Gram transfer control failed")
+
+
+def test_doublings_and_small_words() -> None:
+    fifth.check_signs()
+    fifth.wick.require(fifth.limit((0, 1, 0, 1)) == 0, "crossing")
+    fifth.wick.require([fifth.moment(k) for k in (1, 2, 3)] == [1, 2, 5], "known moments")
+    for word in fifth.wick.gram.pairings(3):
+        fifth.wick.require(fifth.limit(word) == fifth.limit(fifth.representative(word)), "orbit")

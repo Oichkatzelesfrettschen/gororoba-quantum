@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections import Counter
 from fractions import Fraction
 from functools import cache
 from pathlib import Path
@@ -40,9 +41,19 @@ def representative(word: tuple[int, ...]) -> tuple[int, ...]:
     return min(copies)
 
 
-@cache
+def sign_mask(kernel: int, a: int, b: int, high: list[int]) -> int:
+    """Rows negating the product after one Cayley-Dickson doubling."""
+    p, q = high[a], high[b]
+    if not kernel & ((1 << a) | (1 << b) | (1 << (a ^ b))):
+        return p | q
+    return p & q if kernel & (1 << b) else p & ~q
+
+
 def limit(word: tuple[int, ...]) -> Fraction:
     order = len(word) // 2
+    wick.require(
+        1 <= order <= 5 and len(word) == 2 * order and all(word.count(i) == 2 for i in range(order)), "invalid pairing"
+    )
     size = 2 << order
     coordinate = 1 << order
     factors = []
@@ -56,13 +67,7 @@ def limit(word: tuple[int, ...]) -> Fraction:
     for kernel, groups in graph(size):
         flips = 0
         for a, b in factors:
-            p, q = high[a], high[b]
-            if not kernel & ((1 << a) | (1 << b) | (1 << (a ^ b))):
-                flips ^= p | q
-            elif kernel & (1 << b):
-                flips ^= p & q
-            else:
-                flips ^= p & ~q
+            flips ^= sign_mask(kernel, a, b, high)
         if kernel == 1:
             wick.require(flips.bit_count() in (0, size // 2), "unexpected terminal character")
             values[kernel] = Fraction(int(flips == 0))
@@ -81,9 +86,13 @@ def limit(word: tuple[int, ...]) -> Fraction:
 
 
 def moment(order: int) -> Fraction:
+    counts = {1: 1, 2: 3, 3: 15, 4: 105, 5: 945}
+    wick.require(order in counts, "unsupported moment")
     words = wick.gram.pairings(order)
-    wick.require(len(words) == {4: 105, 5: 945}[order], "pairing count")
-    return sum((limit(representative(word)) for word in words), Fraction(0))
+    wick.require(len(words) == counts[order], "pairing count")
+    weights = Counter(representative(word) for word in words)
+    values = wick.parallel.ordered_map(limit, list(weights))
+    return sum((n * value for n, value in zip(weights.values(), values, strict=True)), Fraction(0))
 
 
 def hankel_cap(fourth: Fraction) -> Fraction:
@@ -93,6 +102,7 @@ def hankel_cap(fourth: Fraction) -> Fraction:
 
 
 def build_result() -> dict[str, str]:
+    wick.require([moment(i) for i in (1, 2, 3)] == [1, 2, 5], "lower moments")
     fourth = moment(4)
     wick.require(fourth == Fraction(2216, 155), "fourth moment control")
     fifth = moment(5)
@@ -100,6 +110,21 @@ def build_result() -> dict[str, str]:
     wick.require(cap == Fraction(5520797, 120125), "Hankel cap")
     wick.require(fifth < cap, "fifth moment reaches the cap")
     return {"fourth": str(fourth), "fifth": str(fifth), "cap": str(cap), "difference": str(fifth - cap)}
+
+
+def check_signs() -> None:
+    high = [0, 10, 12, 6]
+    mutant_errors = 0
+    for a in range(8):
+        for b in range(8):
+            kernel = sum(1 << k for k, value in enumerate((0, a, b, a ^ b)) if value == 0)
+            flips = sign_mask(kernel, 1, 2, high)
+            for h in range(4):
+                sign = wick.cd_sign(16, a + 8 * (h & 1), b + 8 * (h >> 1))
+                changes = sign != wick.cd_sign(8, a, b)
+                wick.require(bool(flips & (1 << h)) == changes, "doubling sign")
+                mutant_errors += changes and h == 2
+    wick.require(mutant_errors > 0, "missing swap sign escaped")
 
 
 def main() -> None:
@@ -110,7 +135,7 @@ def main() -> None:
     mode.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
-        wick.check_sign_doublings()
+        check_signs()
         wick.require(moment(4) == Fraction(2216, 155), "fourth moment")
         wick.require(hankel_cap(Fraction(14)) != Fraction(5520797, 120125), "cap mutant")
         return

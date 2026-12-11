@@ -5977,7 +5977,7 @@
       "evidence_class": "mathematical claim",
       "status": "established",
       "proof_origin": "repository-written",
-      "boundary": "Signed kernel transitions contract off the zero subspace. The exact calculation covers all 945 pairings. The cap comparison leaves spectral mass beyond four open.",
+      "boundary": "Signed kernel transitions contract off the zero subspace. Orders one through three give 1, 2 and 5. The exact fifth calculation covers all 945 pairings. The cap comparison leaves spectral mass beyond four open.",
       "evidence": [
         {
           "path": "docs/evidence/cd-gram-wick-transfer/fifth.json",

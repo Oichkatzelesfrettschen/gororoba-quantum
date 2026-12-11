@@ -1728,7 +1728,7 @@
       "cmd": "\"$PYTHON\" -B -W error fifth_moment.py --check fifth.json",
       "name": "core-cd-gram-fifth-moment",
       "seconds": 13.0,
-      "workers": 1,
+      "workers": 2,
       "replays": [
         "docs/evidence/cd-gram-wick-transfer/fifth.json"
       ]

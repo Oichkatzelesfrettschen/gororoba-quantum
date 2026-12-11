@@ -182,7 +182,21 @@ a convergent geometric convolution, hence
 
     F(K) = Σ_(J proper) w(K,J) F(J) / (64 − w(K,K)).
 
+At orders one through three the same recurrence uses 4, 8 and 16 rows
+and sums 1, 3 and 15 pairings. It gives 1, 2 and 5, independently of
+the fitted finite-dimensional third moment polynomial.
+For order six each of 11!! = 10395 Wick words has absolute normalized
+contribution at most one by the signed-permutation trace bound above.
+The fifth moment tail above R is therefore at most 10395/R. Any weak
+limit of the mean measures inherits all five moments.
+
 The initial kernel contains every form. Summing its limits counts
 each pairing once. The same calculation with 32 rows and 105 pairings
-recovers 2216/155. Replay with
-`"$PYTHON" -B -W error fifth_moment.py --check fifth.json`.
+recovers 2216/155. The fifth comparison was exploratory. A second
+sum without symmetry reduction gave the same fraction and zero
+disagreements across the 945 words. Replay from the repository root
+with the pinned replay interpreter.
+
+    cd docs/evidence/cd-gram-wick-transfer
+    "$PYTHON" -B -W error fifth_moment.py --self-test
+    "$PYTHON" -B -W error fifth_moment.py --check fifth.json
