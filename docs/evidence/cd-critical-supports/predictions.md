@@ -23,3 +23,16 @@ on the upper slice since it excludes the scalar and distinguished unit.
 Check the scalar, two-valued, tridiagonal and level-five twists with
 exact traces. A nonzero compressed J for the definite two-value half
 or a discrepancy in the lower block refutes the prediction.
+
+## Additional controls after the coordinate scan
+
+The e_16 image has negative curvature along the tested coordinate axes.
+Exploration found positive curvature along e_18 - e_25. Test this
+direction with the exact finite difference of the unnormalized quartic
+at both signs and subtract the normalization term. Predict the scaled
+coefficient 5120. A zero or negative coefficient rules out this witness.
+
+For Q = I + (E_2,10 + E_10,2)/5, predict positive full and lower J
+and zero J on both cosets of the bit of value 8. Compare the compressed
+operators to the operators with the cross-block entries removed.
+A differing matrix refutes the proposed block mechanism.
