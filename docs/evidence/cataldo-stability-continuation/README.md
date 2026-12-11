@@ -65,6 +65,14 @@ of the radial-stability section) reads both.
   [even-count-stop-report.md](even-count-stop-report.md) is the stop report of the error-bounded even-mode count: the
   settled pieces, the open obstructions (C slices around the crossings, compute) and one a probe refutes (the outer
   leg at the upper left corner), the cost estimates and the timed arc pilot.
+  [kappa-uniform-stop-report.md](kappa-uniform-stop-report.md) is the stop report of the outer data uniform in kappa,
+  which item 2's remainder bound and the far side of C* both need: the settled pieces, the open kernel certificate and
+  its cost, and a finer kernel sample near the imaginary axis ([whittaker_kernel_refine.py](whittaker_kernel_refine.py))
+  with its predictions committed first (record `whittaker-kernel-refine.json`; the finer-sample predictions K1 to K3
+  pass, largest ratio 1.24689), and a check of the small-kappa limit ([whittaker_kernel_limit.py](whittaker_kernel_limit.py),
+  record `whittaker-kernel-limit.json`; supremum 1.24709 at C = 10), and a sample of the derivative-kernel bound c_1
+  that alone carries the contraction ([whittaker_derivative_bound.py](whittaker_derivative_bound.py), record
+  `whittaker-derivative-bound.json`; predictions D1 to D3 pass, largest 1.01710).
 
 ## Counting roots past the last accepted step
 
