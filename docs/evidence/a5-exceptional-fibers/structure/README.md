@@ -155,17 +155,27 @@ the table of germ fingerprints). Their producers `germ_checks.py` and `audit.py`
   of each G generator against its partner (every one is +1 or -1); one row per specialization states that the
   receipt's header hashes match.
 
-Two successor records extend the re-audit beside it, run on 2026-12-11 on the tracked inputs of the p = 32009, r = 10754
-slice (finite computations on the listed cases, at one prime):
+Three successor records extend the re-audit beside it. The runs are of 2026-12-11 on the tracked inputs of the p = 32009,
+r = 10754 slice (finite computations on the listed cases, at one prime). Each carries a prediction written before the
+run: N = 2 to 7 reproduce `germ-checks.jsonl` as the control, N = 8 to 10 follow the first prediction (equal q_N), and
+N = 11, 12 and the slimgb sweep the second (equal q_N; equal bases at every N). The retained rows come from rerunning the
+producers below, so their timings, `rtimer` ticks and `isSB` flags are those of the rerun.
 
 - `germ-checks-n2-12.jsonl` (producer `germ_quotient_lengths.py`): one `std(J + m^N)` per germ and N = 2 to 12 for
   the X- header `xm-nm.sing` and the E8-bar -> VB header `e8-vb.sing`. Both germs give q_N = 8, 27, 66, 135, 246, 413,
-  652, 981, 1420, 1991, 2718, so the falsifier of A5-325 (a differing q_N) does not fire on N = 2 to 12.
+  652, 981, 1420, 1991, 2718, so the falsifier of A5-325 (a differing q_N) does not fire on N = 2 to 12. The cone Hilbert series of the two germs
+  (above) are equal as rational functions, and q_N is the sum of their first N values, so the equal q_N follow for every N
+  from that computation; the sweep checks it against Singular and is no second line of evidence for larger N.
 - `slimgb-degbound-digests.jsonl` (producer `slimgb_degbound.py`): `slimgb` with `degBound` = 0 and = N on
   J + m^N of E8-bar -> VB for N = 9 to 13, with the byte length and sha256 of each sorted reduced basis. The two bases
   are byte-equal at every N, so the falsifier of A5-283 does not fire there. Singular sets `isSB` = 0 on each bounded
-  result and 1 on each unbounded one, the `rtimer` ticks are too coarse to show a saving, and the N = 15 certificate
-  the row asks for is not run. The bases stay out of the tree; `--check` of the producer reruns both and compares.
+  result and 1 on each unbounded one, the `rtimer` ticks (3 and 3, 5 and 4, 10 and 8, 15 and 18, 36 and 37, unbounded
+  against bounded, five degrees on two concurrent workers) show no saving, and the N = 15 certificate the row asks for
+  is not run. The bases stay out of the tree; `--check` reruns both and compares every field but the ticks, and
+  `--self-test` runs the verdict logic on good and known-bad rows.
+- `slimgb-degbound-control.jsonl` (`slimgb_degbound.py --control`): the same comparison with `degBound` = 1 and 3 at
+  N = 9 and 4 at N = 11. The bases are byte-equal to the unbounded ones, so on this input equality at `degBound` = N does
+  not discriminate a complete bounded basis from an incomplete one; A5-283 stays open on that account.
 
 Replay from the tracked headers: `audit.py` (its `main`) reproduced all 42 rows of `invariants.jsonl` and
 `germ_checks.py` all 27 rows of `germ-checks.jsonl` (3.5 s each); the tracked inputs now hold eleven headers per
