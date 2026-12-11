@@ -27,10 +27,12 @@ Eleven findings, six from codex and five from agy, map onto ten items. The fixes
 8. The receipts named rows A5-612 to A5-621 and said no record changed (codex 6, agy 5). **Fixed**: regenerated from
    the bytes of `origin/main`, each naming what its step's acceptance reads. Advisor: regenerate, do not hand-edit.
 9. The plan-tracker runbook says a revalidation reruns the acceptance (codex 1, agy 4). **Fixed** after the merge, on
-   the owner's decision: the receipts of the merge state a digest refresh by inspection, and the eight steps then took
-   receipts from a rerun at 5f73eec9a. The self-tests, the record replays and 63 tests pass in the runner image, a full
-   stability search reproduces the retained shooting section at all 326 leaves, and gororoba-math `sh ci/check.sh`
-   passes at 53ebc0759, the commit whose Cataldo modules carry the digests the note cites.
+   the owner's decision: the receipts of the merge refresh digests by inspection, and the eight steps now carry
+   receipts from a rerun at 5f73eec9a. The self-tests, the record replays and 63 tests pass in the runner image; a full
+   stability search reproduces the retained shooting section at all 326 leaves, and the Bronnikov mutant converges at
+   the second map scale as well; gororoba-math `sh ci/check.sh` passes at 53ebc0759, whose Cataldo modules carry the
+   digests the note cites. The receipts name each documentary clause they read by inspection; one gap of the note's
+   ledger, the femtometer comparisons, reads "clarified", outside the four dispositions its step names.
 10. Conjecture (agy): the covariant rotations of the (3,1) subslices separate totally real triples from triples
     holding a complex line. **Refuted** after the merge: on each of the 20 frames (a, b, c; 26) with a, b, c among
     1, 3, 4, 5, 6, 7, the block constraints of `scripts/a5_null_slice_covariance_blocks.py` admit all 3 rotations and
