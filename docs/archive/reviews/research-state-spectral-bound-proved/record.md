@@ -10,10 +10,10 @@ from one brief; the Advisor reads last.
 
 | # | Reader | Finding | Outcome |
 |---|---|---|---|
-| 1 | codex, agy | The boundary wrote `trace((L_a)^T L_a)^2`, which reads as the square of the trace (64 at d = 8, not 8) | Fixed: `trace(M_a^2)` with M_a = (L_a)^T L_a |
-| 2 | agy | The inherited sentence "not sharp for d >= 32" claims more than the records prove: 88 < 104 at d = 32 is proved, 344 < 456 at d = 64 is a local-search value | Fixed: the boundary states non-sharpness at d = 32 and leaves d >= 64 unproved |
-| 3 | codex, agy | The assumptions entry attributed all four BCDI facts to the cited wrapper theorem; they are proved across three modules of the library | Fixed: "each proved in the gororoba-math library the boundary cites" |
-| 4 | codex | At d = 8 the vertex has two blocks of 1 and no block at d/8 - 1 | No change: the block at d/8 - 1 = 0 is part of the zero remainder, and the statement's value 8 at d = 8 holds |
+| 1 | codex, agy | The boundary wrote `trace((L_a)^T L_a)^2`, which reads as the square of the trace (64 at d = 8, not 8) | Fixed in 2718d1127: `trace(M_a^2)` with M_a = (L_a)^T L_a |
+| 2 | agy, codex | The inherited sentence "not sharp for d >= 32" gave as its reason that the argument uses no other property of M_a, which proves nothing (agy read it as unproved for d >= 64; codex as true with an insufficient reason) | Fixed: the boundary keeps non-attainment for d >= 32 with its reason, the written deduction of the gororoba-math records of PRs 201 and 204 from `Tower.ker_gramEnd` and `Tower.finrank_ker_mulLeft_add_le` (multiplicity d - 12 at the bound against a kernel of at most d - 4n + 4) |
+| 3 | codex, agy | The assumptions entry attributed all four BCDI facts to the cited wrapper theorem; they are proved across three modules of the library | Fixed in 2718d1127: "each proved in the gororoba-math library the boundary cites" |
+| 4 | codex | At d = 8 the vertex has two blocks of 1 and no block at d/8 - 1 | Fixed: three blocks of four need 12 dimensions, so at d = 8 the spectrum is 1^8; the statement names the block at d/8 - 1 for d >= 16 only |
 | 5 | codex | `cd-alternativity-a5-maximum` says no machine-checked proof exists, while gororoba-math holds the Rocq proof of R <= 88 (`A5QuarticOperator.v`) | Boundary: another claim; it moves with the Lean and Rocq pairing of R <= 88 (the Lean program, item 4) |
 
 Both readers confirm the digest 025c5034...06c8 of `GramEigenspaceQuaternion.lean` at gororoba-math 3a59f6fbc, the
@@ -25,8 +25,8 @@ M_a = I), and that the index loses only the marker line.
 
 codex derives S_2d <= 4 S_d for the maximum S_d of tr M_a^2 on the unit sphere: doubling splits L_(p,q) into
 block-diagonal and off-diagonal parts, odd terms of the quartic trace vanish, and Hoelder bounds the six mixed terms.
-With B(2d) - 4 B(d) = 2d - 24 > 0 for B(d) = d^2/8 - d + 8, strictness at d = 32 would propagate to every d >= 32,
-and S_64 <= 352 agrees with the local-search 344. The derivation is unchecked here. Falsifier: a unit at some level
+Since B(2d) - 4 B(d) = 2d - 24 > 0 for B(d) = d^2/8 - d + 8, it would sharpen the value (S_64 <= 352, against
+the local-search 344); non-attainment itself already follows from the kernel bound. The derivation is unchecked here. Falsifier: a unit at some level
 with tr M_a^2 above four times the previous level's maximum. Cheapest test: the Hoelder step written out at d = 16 to
 32, then a seeded search at d = 64 against 352.
 
