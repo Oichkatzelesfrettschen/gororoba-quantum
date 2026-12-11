@@ -16,6 +16,7 @@ import argparse
 import hashlib
 import json
 import platform
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -340,6 +341,14 @@ def _max_relative_diff(ref: np.ndarray, cand: np.ndarray) -> float:
     return float(np.max(np.abs(cand - ref) / np.abs(ref)))
 
 
+_DIGEST_PATTERN = re.compile(r"[0-9a-f]{64}")
+
+
+def _is_digest(value: np.ndarray) -> bool:
+    """True for a scalar string of 64 lowercase hexadecimal characters, the form inputs_digest writes."""
+    return value.ndim == 0 and value.dtype.kind == "U" and _DIGEST_PATTERN.fullmatch(str(value)) is not None
+
+
 def _equal(ref: np.ndarray, cand: np.ndarray) -> bool:
     return ref.shape == cand.shape and bool(np.array_equal(ref, cand))
 
@@ -362,7 +371,11 @@ def compare(ref_path: str, cand_path: str) -> int:
     ref = dict(np.load(ref_path, allow_pickle=False))
     cand = dict(np.load(cand_path, allow_pickle=False))
     rows: list[tuple[str, str, bool]] = []
-    inputs_equal = bool(ref["inputs_sha256"] == cand["inputs_sha256"])
+    inputs_equal = (
+        _is_digest(ref["inputs_sha256"])
+        and _is_digest(cand["inputs_sha256"])
+        and bool(ref["inputs_sha256"] == cand["inputs_sha256"])
+    )
     rows.append(("inputs sha256 equal", str(ref["inputs_sha256"])[:16], inputs_equal))
     cube_shape = ref["cube"].shape
     layout = (
