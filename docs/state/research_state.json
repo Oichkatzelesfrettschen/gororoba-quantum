@@ -5939,15 +5939,15 @@
     },
     {
       "id": "cd-alternativity-hessian-law",
-      "statement": "For R(a) = tr M_a^2 / |a|^4 on the Cayley-Dickson algebras under cd_core.cd_sign: L-BFGS from 64 Gaussian starts at d = 128 and 16 at d = 256 ends every start at the top-dimensional zero-divisor value 1368 and 5464 within 1e-6 (excess at most 1.8e-12); at each end point the lowest eigenvalue of the analytic tangent Hessian equals -4 (R - 8), that is -5440 and -21824, within 9.1e-11, and exactly 11 tangent eigenvalues lie within 1e-6 times the bound of zero. With the retained values -64, -320 and -1344 at d = 16, 32 and 64 of cd-alternativity-moment-max, the law holds at five levels. At three maximizers per level d = 16, 32 and 64, the lift ((a, 0) + e_d (a, 0)) / sqrt 2 has R = 2 R(a) and tangent gradient norm at most 8.3e-6, and the lift (a, e_1 a) / sqrt 2 has tangent gradient norm 24.5 to 455.9.",
+      "statement": "For R(a) = tr M_a^2 / |a|^4 on the Cayley-Dickson algebras under cd_core.cd_sign: L-BFGS from 64 Gaussian starts at d = 128 and 16 at d = 256 ends every start at the top-dimensional zero-divisor value 1368 and 5464 within 1e-6 (excess at most 3.7e-12); at each end point the lowest eigenvalue of the analytic tangent Hessian equals -4 (R - 8), that is -5440 and -21824, within 7.3e-11, and exactly 11 tangent eigenvalues lie within 1e-6 times the bound of zero. With the retained values -64, -320 and -1344 at d = 16, 32 and 64 of cd-alternativity-moment-max, the law holds at five levels. At three maximizers per level d = 16, 32 and 64, the lift ((a, 0) + e_d (a, 0)) / sqrt 2 has R = 2 R(a) and tangent gradient norm at most 1.1e-5, and the lift (a, e_1 a) / sqrt 2 has tangent gradient norm 39.2 to 581.7.",
       "domain": "algebra",
       "evidence_class": "numerical or stochastic simulation",
       "status": "established",
-      "boundary": "Floating-point values from a local search at the stated starts, one producer; they support, and cannot prove, the law -4 (R - 8) above d = 64 or that the maximizers form an 11-dimensional family there. The doubling lead (a lifted saddle below the bound landing on a saddle of value 4 R - 8) stays untested: both lifts start from maximizers, and the first is near-critical at R = 2 R(a) while the second is not critical. Predictions were written before the first run. Gate core-cd-alternativity-hessian-law recomputes the whole record from the seed.",
+      "boundary": "Floating-point values from a local search at the stated starts, one producer; they support, and cannot prove, the law -4 (R - 8) above d = 64 or that the maximizers form an 11-dimensional family there. The doubling lead (a lifted saddle below the bound landing on a saddle of value 4 R - 8) stays untested: both lifts start from maximizers, and the first is near-critical at R = 2 R(a) while the second is not critical. Predictions were written before the first run. Gate core-cd-alternativity-hessian-law recomputes the whole record from the seed. The scratch predictions that both lifts reach R = 4 R - 8 failed on maximizer inputs. The record names its platform (AMD Ryzen 5 5600X3D, numpy 2.5.4, X86_V3, OpenBLAS Haswell core).",
       "evidence": [
         {
           "path": "docs/evidence/cd-alternativity-hessian-law/record.json",
-          "sha256": "1858867c30271ee8ef253ee71e48e4289eadc2077d0a5b80d1d6deca77876fdb"
+          "sha256": "8ed24e380dbc2d7a95c3a878c46666066ecce280d1187a20421d7865788eebba"
         }
       ],
       "documents": [
@@ -5981,7 +5981,7 @@
       "evidence": [
         {
           "path": "docs/evidence/a5-twist-invariant-form/hermitian.json",
-          "sha256": "6bcd07bc970bd6fed831d2f110e15be6243325e3fa1f6b04dde09ae4edfba756"
+          "sha256": "73fc9fa39183b2ef159a5b44d7992fbac8f7340eb4759c53b582033c26faa60b"
         }
       ],
       "documents": [
@@ -6003,7 +6003,7 @@
     },
     {
       "id": "cd-sedenion-nullity-predicate",
-      "statement": "On 12000 integer vectors a = (p, q) of the sedenion algebra A_4 under cd_core (2000 with the predicate true by rejection sampling with entries in -2..2, not deduplicated; 2000 for each of the four conditions Re p = 0, Re q = 0, |p|^2 = |q|^2 and <p, q> = 0 violated alone; 2000 uniform in -3..3; fixed seed 20261211), the exact rank over Q gives left-multiplication nullity 4 on all 2000 predicate-true vectors and 0 on the other 10000, with no mismatch; the right-multiplication nullity equals the left nullity on every sample; the controls e_1 + e_10 and e_1 have nullity 4 and 0 on both sides.",
+      "statement": "On 12000 integer vectors a = (p, q) of the sedenion algebra A_4 under cd_core (2000 with the predicate true by rejection sampling with entries in -2..2, not deduplicated; 2000 for each of the four conditions Re p = 0, Re q = 0, |p|^2 = |q|^2 and <p, q> = 0 violated alone; 2000 uniform in -3..3; fixed seed 48362), the exact rank over Q gives left-multiplication nullity 4 on all 2000 predicate-true vectors and 0 on the other 10000, with no mismatch; the right-multiplication nullity equals the left nullity on every sample; the controls e_1 + e_10 and e_1 have nullity 4 and 0 on both sides.",
       "domain": "algebra",
       "evidence_class": "exact finite certificate",
       "status": "established",
@@ -6011,7 +6011,7 @@
       "evidence": [
         {
           "path": "docs/evidence/cd-astro-nulling/predicate_result.json",
-          "sha256": "0a9eb9de5bfb44cf89b64d09a6c8940dab8582da6c1c72c57ba8e550b93c727d"
+          "sha256": "42e76d02d1fb4e9d3f6e70bce7814d4b1cf9fd5b0ce11bc608c8b3dd1b618379"
         }
       ],
       "documents": [

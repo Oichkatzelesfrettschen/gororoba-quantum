@@ -39,7 +39,8 @@ import cd_astro_nulling as astro  # noqa: E402
 import cd_core  # noqa: E402
 import parallel  # noqa: E402
 
-SEED = 20261211
+# ANU QRNG draw-2026-11-28T081947Z, index 301 (docs/evidence/qrng_seeds/allocations.json).
+SEED = 48362
 DIM = 16
 PER_CLASS = 2000
 BATCH = 200000
@@ -116,7 +117,7 @@ def draw_samples() -> dict[str, list[Vector]]:
         for name, mask in zip(CLASSES[:5], masks, strict=True):
             room = PER_CLASS - len(classes[name])
             classes[name].extend([[int(x) for x in row] for row in batch[mask][:room]])
-    uniform = np.random.default_rng(SEED + 1).integers(-3, 4, (PER_CLASS, DIM))
+    uniform = np.random.default_rng(np.random.SeedSequence(SEED, spawn_key=(1,))).integers(-3, 4, (PER_CLASS, DIM))
     classes[CLASSES[5]] = [[int(x) for x in row] for row in uniform]
     return classes
 
@@ -140,6 +141,7 @@ def class_row(name: str, samples: list[Vector]) -> dict[str, Any]:
         "right_nullity": dict(sorted(Counter(str(r[1]) for r in rows).items())),
         "right_differs_from_left": sum(r[0] != r[1] for r in rows),
         "predicate_true": sum(r[2] for r in rows),
+        "conditions_held": [int(x) for x in conditions(np.array(samples, dtype=np.int64)).sum(axis=0)],
         "predicate_mismatches": sum((r[0] == 4) != r[2] or r[0] not in (0, 4) for r in rows),
     }
 
@@ -168,10 +170,12 @@ def verdicts(record: dict[str, Any]) -> dict[str, bool]:
         ),
         "K2_predicate": all(r["predicate_mismatches"] == 0 for r in rows.values()),
         "K3_right_equals_left": all(r["right_differs_from_left"] == 0 for r in rows.values()),
-        "K4_counts": (
-            sum(r["samples"] for r in rows.values()) == 6 * PER_CLASS
-            and rows["predicate_true"]["predicate_true"] == PER_CLASS
-            and all(r["predicate_true"] == 0 for n, r in rows.items() if n not in ("predicate_true", CLASSES[5]))
+        "K4_counts": set(rows) == set(CLASSES)
+        and all(r["samples"] == PER_CLASS for r in rows.values())
+        and rows["predicate_true"]["conditions_held"] == [PER_CLASS] * 4
+        and all(
+            rows[name]["conditions_held"] == [0 if k == violated else PER_CLASS for k in range(4)]
+            for violated, name in enumerate(CLASSES[1:5])
         ),
     }
 
@@ -195,7 +199,7 @@ def serialize(record: dict[str, Any]) -> str:
 def self_test() -> None:
     require(control_row("e1 + e10", (1, 10))["left_nullity"] == 4, "left nullity of e1 + e10")
     require(control_row("e1", (1,))["right_nullity"] == 0, "right nullity of e1")
-    rng = np.random.default_rng(SEED + 2)
+    rng = np.random.default_rng(np.random.SeedSequence(SEED, spawn_key=(2,)))
     for _ in range(4):
         a = [int(x) for x in rng.integers(-3, 4, DIM)]
         v = [int(x) for x in rng.integers(-3, 4, DIM)]
@@ -220,6 +224,7 @@ def self_test() -> None:
                 "class": name,
                 "samples": PER_CLASS,
                 "predicate_true": PER_CLASS if name == "predicate_true" else 0,
+                "conditions_held": held_pattern(name),
                 "predicate_mismatches": 0,
                 "right_differs_from_left": 0,
             }
@@ -227,10 +232,23 @@ def self_test() -> None:
         ],
     }
     require(all(verdicts(good).values()), "a passing record")
-    good_class = good["classes"][1]
-    for key, bad in (("predicate_mismatches", 1), ("right_differs_from_left", 1), ("predicate_true", 1)):
-        mutated = {**good, "classes": [good["classes"][0], {**good_class, key: bad}, *good["classes"][2:]]}
-        require(not all(verdicts(mutated).values()), f"a mutated {key} passed")
+    require(not all(verdicts({"controls": good["controls"], "classes": []}).values()), "an empty record passed")
+    swapped = {**good["classes"][2], "conditions_held": held_pattern("re_p_nonzero")}
+    cases = [
+        ("predicate_mismatches", {**good["classes"][1], "predicate_mismatches": 1}),
+        ("right_differs_from_left", {**good["classes"][1], "right_differs_from_left": 1}),
+        ("a short class", {**good["classes"][1], "samples": PER_CLASS - 1}),
+        ("a misclassified class", swapped),
+    ]
+    for label, bad in cases:
+        mutated = {**good, "classes": [good["classes"][0], good["classes"][1], bad, *good["classes"][3:]]}
+        require(not all(verdicts(mutated).values()), f"a mutated {label} passed")
+
+
+def held_pattern(name: str) -> list[int]:
+    """conditions_held a class must show: all four for the predicate class, all but the violated one for a violation."""
+    violated = {"re_p_nonzero": 0, "re_q_nonzero": 1, "norm_differs": 2, "not_orthogonal": 3}.get(name)
+    return [0 if k == violated else PER_CLASS for k in range(4)]
 
 
 def main() -> None:

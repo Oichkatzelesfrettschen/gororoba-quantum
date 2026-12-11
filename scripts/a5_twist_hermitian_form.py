@@ -187,13 +187,31 @@ def build_result() -> dict[str, Any]:
     return result
 
 
+GROUPS = {
+    "G1_controls": ("I", "3I"),
+    "G2_non_real_scalar": ("iI", "(1+2i)I"),
+    "G3_non_scalar": ("diag(i,1,1,1,1,1,1)", "diag(1+i,2,1-i,1,1,1,1)"),
+}
+
+
 def verdicts(result: dict[str, Any]) -> dict[str, bool]:
-    rows = result["cases"]
+    """The verdicts of predictions-hermitian.md; each group needs exactly its named cases, so a missing case fails."""
+    rows = {r["case"]: r for r in result["cases"]}
+    complete = list(rows) == list(CASES) and len(result["cases"]) == len(CASES)
+
+    def group(names: tuple[str, ...], dimension: int, invariant: bool) -> bool:
+        return complete and all(
+            rows[n]["dimension"] == dimension and rows[n]["identity_invariant"] is invariant for n in names
+        )
+
     return {
-        "G1_controls": all(r["dimension"] == 1 and r["identity_invariant"] for r in rows if r["real_scalar"]),
-        "G2_non_real": all(r["dimension"] == 0 and not r["identity_invariant"] for r in rows if not r["real_scalar"]),
-        "G3_unknowns": all(r["unknowns"] == 64 and r["rank"] in (63, 64) for r in rows),
-        "G4_criterion_agreement": all((r["dimension"] == 1) == r["real_scalar"] for r in rows),
+        "G1_controls": group(GROUPS["G1_controls"], 1, True),
+        "G2_non_real_scalar": group(GROUPS["G2_non_real_scalar"], 0, False),
+        "G3_non_scalar": group(GROUPS["G3_non_scalar"], 0, False),
+        "G4_counts": complete and all(r["unknowns"] == 64 and r["rank"] in (63, 64) for r in rows.values()),
+        "G5_criterion_agreement": complete
+        and all((r["dimension"] == 1) == r["real_scalar"] for r in rows.values())
+        and all(r["real_scalar"] == CASES[n][1] for n, r in rows.items()),
     }
 
 
@@ -209,11 +227,28 @@ def self_test() -> None:
     require(not identity_invariant(CASES["iI"][0]), "the identity is not invariant at Q = i I")
     require(hermitian_dimension(twist, flip=True)[1] == 64, "a corrupted operator keeps a kernel")
     require(not identity_invariant(twist, flip=True), "a corrupted operator keeps the identity invariant")
-    good = {"cases": [{"real_scalar": True, "dimension": 1, "identity_invariant": True, "unknowns": 64, "rank": 63}]}
+    good = {
+        "cases": [
+            {
+                "case": name,
+                "real_scalar": flag,
+                "unknowns": 64,
+                "rank": 63 if flag else 64,
+                "dimension": 1 if flag else 0,
+                "identity_invariant": flag,
+            }
+            for name, (_, flag) in CASES.items()
+        ]
+    }
     require(all(verdicts(good).values()), "a passing record")
-    for key, bad in (("dimension", 0), ("identity_invariant", False), ("rank", 62)):
-        mutated = {"cases": [{**good["cases"][0], key: bad}]}
-        require(not all(verdicts(mutated).values()), f"a mutated {key} passed")
+    require(not any(verdicts({"cases": []}).values()), "an empty record passed")
+    for drop in CASES:
+        short = {"cases": [r for r in good["cases"] if r["case"] != drop]}
+        require(not all(verdicts(short).values()), f"a record without {drop} passed")
+    for index, key, bad in ((0, "dimension", 0), (2, "dimension", 1), (4, "identity_invariant", True), (1, "rank", 62)):
+        rows = [dict(r) for r in good["cases"]]
+        rows[index][key] = bad
+        require(not all(verdicts({"cases": rows}).values()), f"a mutated {key} of case {index} passed")
 
 
 def main() -> None:

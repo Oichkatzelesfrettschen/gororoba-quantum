@@ -3,57 +3,68 @@
   {
    "bound": "1368",
    "dim": 128,
+   "excess_within_cap": true,
+   "law_within_tol": true,
    "lowest_max": -5440.0,
    "lowest_min": -5440.0,
-   "max_excess": 6.82121026e-13,
-   "max_law_deviation": 2.18278728e-11,
    "null_counts": {
     "11": 64
+   },
+   "observed": {
+    "max_excess": 9.09494702e-13,
+    "max_law_deviation": 2.36468622e-11,
+    "top_max": 9.4289477e-06
    },
    "predicted_lowest": -5440.0,
    "reach_bound": 64,
    "starts": 64,
-   "top_max": 9.15719924e-06
+   "top_within_tol": true
   },
   {
    "bound": "5464",
    "dim": 256,
+   "excess_within_cap": true,
+   "law_within_tol": true,
    "lowest_max": -21824.0,
    "lowest_min": -21824.0,
-   "max_excess": 1.8189894e-12,
-   "max_law_deviation": 9.09494702e-11,
    "null_counts": {
     "11": 16
+   },
+   "observed": {
+    "max_excess": 3.63797881e-12,
+    "max_law_deviation": 7.27595761e-11,
+    "top_max": 2.99640712e-05
    },
    "predicted_lowest": -21824.0,
    "reach_bound": 16,
    "starts": 16,
-   "top_max": 5.87647362e-05
+   "top_within_tol": true
   }
  ],
  "lifts": [
   {
    "dim": 16,
    "e_1_critical": 0,
+   "e_d_critical": 3,
    "e_d_doubles_R": 3,
    "maximizers": 3,
    "observed": [
     {
-     "e_1_gradient": 35.7545378,
-     "e_1_ratio": 2.21961414,
-     "e_d_gradient": 3.21637877e-14,
+     "e_1_gradient": 39.2480674,
+     "e_1_ratio": 2.05041701,
+     "e_d_gradient": 4.01374392e-13,
      "e_d_ratio": 2.0
     },
     {
-     "e_1_gradient": 24.5041989,
-     "e_1_ratio": 2.5822651,
-     "e_d_gradient": 8.70234431e-09,
+     "e_1_gradient": 41.191953,
+     "e_1_ratio": 2.27027734,
+     "e_d_gradient": 8.89567109e-09,
      "e_d_ratio": 2.0
     },
     {
-     "e_1_gradient": 28.3894258,
-     "e_1_ratio": 2.49103564,
-     "e_d_gradient": 6.18206864e-07,
+     "e_1_gradient": 42.0577127,
+     "e_1_ratio": 2.29478568,
+     "e_d_gradient": 8.7169668e-08,
      "e_d_ratio": 2.0
     }
    ],
@@ -62,25 +73,26 @@
   {
    "dim": 32,
    "e_1_critical": 0,
+   "e_d_critical": 3,
    "e_d_doubles_R": 3,
    "maximizers": 3,
    "observed": [
     {
-     "e_1_gradient": 95.9334064,
-     "e_1_ratio": 2.18385345,
-     "e_d_gradient": 5.28329354e-07,
+     "e_1_gradient": 148.121368,
+     "e_1_ratio": 1.97577222,
+     "e_d_gradient": 3.36098493e-06,
      "e_d_ratio": 2.0
     },
     {
-     "e_1_gradient": 119.169845,
-     "e_1_ratio": 2.13897655,
-     "e_d_gradient": 1.79830189e-08,
+     "e_1_gradient": 149.261439,
+     "e_1_ratio": 2.00026947,
+     "e_d_gradient": 1.40201551e-07,
      "e_d_ratio": 2.0
     },
     {
-     "e_1_gradient": 157.700051,
-     "e_1_ratio": 1.910786,
-     "e_d_gradient": 8.22648996e-06,
+     "e_1_gradient": 131.382791,
+     "e_1_ratio": 1.71992117,
+     "e_d_gradient": 3.75141075e-06,
      "e_d_ratio": 2.0
     }
    ],
@@ -89,33 +101,40 @@
   {
    "dim": 64,
    "e_1_critical": 0,
+   "e_d_critical": 3,
    "e_d_doubles_R": 3,
    "maximizers": 3,
    "observed": [
     {
-     "e_1_gradient": 364.73759,
-     "e_1_ratio": 2.06773769,
-     "e_d_gradient": 3.5760578e-06,
+     "e_1_gradient": 581.694079,
+     "e_1_ratio": 1.68118369,
+     "e_d_gradient": 6.92367273e-07,
      "e_d_ratio": 2.0
     },
     {
-     "e_1_gradient": 339.076567,
-     "e_1_ratio": 2.08733894,
-     "e_d_gradient": 8.22794726e-06,
+     "e_1_gradient": 548.977166,
+     "e_1_ratio": 1.88730344,
+     "e_d_gradient": 8.55870534e-09,
      "e_d_ratio": 2.0
     },
     {
-     "e_1_gradient": 455.882527,
-     "e_1_ratio": 1.98071598,
-     "e_d_gradient": 2.45309214e-06,
+     "e_1_gradient": 510.706834,
+     "e_1_ratio": 1.90611453,
+     "e_d_gradient": 1.08228235e-05,
      "e_d_ratio": 2.0
     }
    ],
    "reached": 3
   }
  ],
+ "platform": {
+  "cpu_model": "AMD Ryzen 5 5600X3D 6-Core Processor",
+  "numpy": "2.5.4",
+  "numpy_simd_found": "X86_V3",
+  "openblas_cores": "Haswell"
+ },
  "schema": "cd-alternativity-hessian-law/1",
- "seed": 5887,
+ "seed": 59982,
  "verdicts": {
   "H1_reach": true,
   "H2_law": true,

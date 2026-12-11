@@ -20,12 +20,16 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import sys
 from pathlib import Path
 from typing import Any
 
-import numpy as np
-from scipy.optimize import minimize
+for _name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_name, "1")
+
+import numpy as np  # noqa: E402
+from scipy.optimize import minimize  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
@@ -36,7 +40,8 @@ from cd_left_gram_spectrum import left_matrix, table_for  # noqa: E402
 
 import parallel  # noqa: E402
 
-SEED = moment.SEED
+# ANU QRNG draw-2026-11-28T081947Z, index 300 (docs/evidence/qrng_seeds/allocations.json).
+SEED = 59982
 HESSIAN_DIMS = {128: 64, 256: 16}
 LIFT_DIMS = (16, 32, 64)
 LIFTS_PER_DIM = 3
@@ -44,8 +49,10 @@ REACH_TOL = 1e-6
 LAW_TOL = 1e-6
 NULL_TOL = 1e-6
 LIFT_TOL = 1e-6
-# Keys of an observation row that vary with the maximizer inside its 11-dimensional family and are not compared.
-FAMILY_KEYS = frozenset({"observed"})
+# Keys whose values vary with the maximizer inside its 11-dimensional family or with the platform. The replay compares
+# their shape (type, keys, list length) and skips their numbers.
+FAMILY_KEYS = frozenset({"observed", "platform"})
+LIFT_CRITICAL_TOL = 1e-4
 
 
 def require(condition: bool, message: str) -> None:
@@ -104,18 +111,24 @@ def hessian_row(dim: int) -> dict[str, Any]:
     hits = [r for r in rows if r["reached"]]
     target = float(moment.bound(dim))
     predicted = law(dim)
+    observed = {
+        "max_excess": max(r["value"] for r in rows) - target,
+        "max_law_deviation": max(abs(r["lowest"] - predicted) for r in hits),
+        "top_max": max(r["top"] for r in hits),
+    }
     return {
         "dim": dim,
         "bound": str(moment.bound(dim)),
         "starts": count,
         "reach_bound": len(hits),
-        "max_excess": max(r["value"] for r in rows) - target,
+        "excess_within_cap": observed["max_excess"] <= moment.CONTROL_TOL,
         "predicted_lowest": predicted,
         "lowest_min": min(r["lowest"] for r in hits),
         "lowest_max": max(r["lowest"] for r in hits),
-        "max_law_deviation": max(abs(r["lowest"] - predicted) for r in hits),
+        "law_within_tol": observed["max_law_deviation"] <= LAW_TOL * abs(predicted),
         "null_counts": {str(k): sum(r["null"] == k for r in hits) for k in sorted({r["null"] for r in hits})},
-        "top_max": max(r["top"] for r in hits),
+        "top_within_tol": observed["top_max"] <= 1e-6 * target,
+        "observed": observed,
     }
 
 
@@ -139,7 +152,8 @@ def lift_item(item: tuple[int, np.ndarray]) -> dict[str, Any]:
         observed[f"{name}_ratio"] = lifted / value
         observed[f"{name}_gradient"] = tangent_gradient_norm(vector, big)
     out["doubles_R"] = abs(observed["e_d_ratio"] - 2.0) <= LIFT_TOL
-    out["e_1_critical"] = observed["e_1_gradient"] <= 1e-4
+    out["e_d_critical"] = observed["e_d_gradient"] <= LIFT_CRITICAL_TOL
+    out["e_1_critical"] = observed["e_1_gradient"] <= LIFT_CRITICAL_TOL
     out["observed"] = observed
     return out
 
@@ -152,6 +166,7 @@ def lift_row(dim: int) -> dict[str, Any]:
         "maximizers": len(rows),
         "reached": sum(r["reached"] for r in rows),
         "e_d_doubles_R": sum(r["doubles_R"] for r in rows),
+        "e_d_critical": sum(r["e_d_critical"] for r in rows),
         "e_1_critical": sum(r["e_1_critical"] for r in rows),
         "observed": [r["observed"] for r in rows],
     }
@@ -160,17 +175,48 @@ def lift_row(dim: int) -> dict[str, Any]:
 def verdicts(record: dict[str, Any]) -> dict[str, Any]:
     rows = record["hessian"]
     return {
-        "H1_reach": all(r["reach_bound"] == r["starts"] and r["max_excess"] <= moment.CONTROL_TOL for r in rows),
-        "H2_law": all(r["max_law_deviation"] <= LAW_TOL * abs(r["predicted_lowest"]) for r in rows),
-        "H3_nullity": all(r["null_counts"] == {"11": r["reach_bound"]} for r in rows),
-        "H4_second_order": all(r["top_max"] <= 1e-6 * float(r["bound"]) for r in rows),
+        "H1_reach": bool(rows) and all(r["reach_bound"] == r["starts"] and r["excess_within_cap"] for r in rows),
+        "H2_law": bool(rows) and all(r["law_within_tol"] for r in rows),
+        "H3_nullity": bool(rows) and all(r["null_counts"] == {"11": r["reach_bound"]} for r in rows),
+        "H4_second_order": bool(rows) and all(r["top_within_tol"] for r in rows),
     }
+
+
+def platform_record() -> dict[str, str]:
+    """The platform the record was computed on: CPU model, numpy dispatch targets and OpenBLAS core."""
+    cpu = ""
+    try:
+        for line in Path("/proc/cpuinfo").read_text(encoding="utf-8").splitlines():
+            if line.startswith("model name"):
+                cpu = line.split(":", 1)[1].strip()
+                break
+    except OSError:
+        cpu = "unreadable"
+    config: Any = np.__config__.CONFIG
+    simd = ",".join(config.get("SIMD Extensions", {}).get("found", []))
+    cores = ""
+    try:
+        import threadpoolctl
+
+        cores = ",".join(
+            sorted(
+                {
+                    str(i.get("architecture", ""))
+                    for i in threadpoolctl.threadpool_info()
+                    if i["internal_api"] == "openblas"
+                }
+            )
+        )
+    except ImportError:
+        cores = "threadpoolctl missing"
+    return {"cpu_model": cpu, "numpy": np.__version__, "numpy_simd_found": simd, "openblas_cores": cores}
 
 
 def build() -> dict[str, Any]:
     record: dict[str, Any] = {
         "schema": "cd-alternativity-hessian-law/1",
         "seed": SEED,
+        "platform": platform_record(),
         "hessian": [hessian_row(d) for d in HESSIAN_DIMS],
         "lifts": [lift_row(d) for d in LIFT_DIMS],
     }
@@ -183,11 +229,13 @@ def serialize(record: dict[str, Any]) -> str:
 
 
 def compare(new: Any, old: Any, path: str = "") -> None:
-    """Floats within 1e-6 of max(1, abs(old)); integers, flags and strings exactly; FAMILY_KEYS skipped."""
+    """Floats within 1e-6 of max(1, abs(old)); integers, flags and strings exactly; FAMILY_KEYS by shape only."""
     if isinstance(new, dict):
         require(isinstance(old, dict) and new.keys() == old.keys(), f"keys differ at {path}")
         for key in new:
-            if key not in FAMILY_KEYS:
+            if key in FAMILY_KEYS:
+                same_shape(new[key], old[key], f"{path}.{key}")
+            else:
                 compare(new[key], old[key], f"{path}.{key}")
     elif isinstance(new, list):
         require(isinstance(old, list) and len(new) == len(old), f"length differs at {path}")
@@ -197,6 +245,24 @@ def compare(new: Any, old: Any, path: str = "") -> None:
         require(abs(new - old) <= 1e-6 * max(1.0, abs(old)), f"value differs at {path}: {new} vs {old}")
     else:
         require(new == old and type(new) is type(old), f"value differs at {path}: {new!r} vs {old!r}")
+
+
+def same_shape(new: Any, old: Any, path: str) -> None:
+    """Keys, list lengths and scalar kinds agree; the numbers and strings are skipped."""
+    if isinstance(new, dict):
+        require(isinstance(old, dict) and new.keys() == old.keys(), f"keys differ at {path}")
+        for key in new:
+            same_shape(new[key], old[key], f"{path}.{key}")
+    elif isinstance(new, list):
+        require(isinstance(old, list) and len(new) == len(old), f"length differs at {path}")
+        for i, (x, y) in enumerate(zip(new, old, strict=True)):
+            same_shape(x, y, f"{path}[{i}]")
+    else:
+        kinds = (str, bool, int, float)
+        kind = next((k for k in kinds if isinstance(new, k)), None)
+        if kind is None:
+            raise SystemExit(f"cd_alternativity_hessian_law: unexpected value at {path}")
+        require(isinstance(old, kind) or (kind is int and isinstance(old, float)), f"kind differs at {path}")
 
 
 def self_test() -> None:
@@ -210,25 +276,53 @@ def self_test() -> None:
     require(
         abs(moment.value_and_gradient(start, table_for(16).astype(np.float64))[0] - 24.0) > 1e-3, "an unpolished start"
     )
+    row = {
+        "dim": 128,
+        "bound": "1368",
+        "starts": 2,
+        "reach_bound": 2,
+        "excess_within_cap": True,
+        "predicted_lowest": -5440.0,
+        "law_within_tol": True,
+        "null_counts": {"11": 2},
+        "top_within_tol": True,
+        "observed": {"max_excess": 0.0, "max_law_deviation": 2e-11, "top_max": 1e-5},
+    }
     base = {
-        "hessian": [
-            {
-                "dim": 128,
-                "bound": "1368",
-                "starts": 2,
-                "reach_bound": 2,
-                "max_excess": 0.0,
-                "predicted_lowest": -5440.0,
-                "max_law_deviation": 0.0,
-                "null_counts": {"11": 2},
-                "top_max": 0.0,
-            }
-        ]
+        "hessian": [row],
+        "lifts": [{"dim": 16, "observed": [{"e_d_gradient": 1e-9}]}],
+        "platform": {"cpu_model": "a"},
     }
     require(all(verdicts(base).values()), "a passing record")
-    for key, bad in (("reach_bound", 1), ("max_law_deviation", 1.0), ("null_counts", {"10": 2}), ("top_max", 1.0)):
-        mutated = {"hessian": [{**base["hessian"][0], key: bad}]}
+    require(not all(verdicts({"hessian": []}).values()), "an empty record passed")
+    cases: list[tuple[str, Any]] = [
+        ("reach_bound", 1),
+        ("excess_within_cap", False),
+        ("law_within_tol", False),
+        ("null_counts", {"10": 2}),
+        ("top_within_tol", False),
+    ]
+    for key, bad in cases:
+        mutated = {"hessian": [{**row, key: bad}]}
         require(not all(verdicts(mutated).values()), f"a mutated {key} passed")
+    compare(base, base)
+    noisy = {
+        **base,
+        "hessian": [{**row, "observed": {"max_excess": 1e-13, "max_law_deviation": 9e-11, "top_max": 2e-5}}],
+    }
+    noisy["platform"] = {"cpu_model": "b"}
+    compare(noisy, base)
+    for label, bad in (
+        ("a flipped flag", {**base, "hessian": [{**row, "law_within_tol": False}]}),
+        ("a nulled observation", {**base, "hessian": [{**row, "observed": None}]}),
+        ("a missing observation key", {**base, "hessian": [{**row, "observed": {"max_excess": 0.0}}]}),
+        ("a drifted law bound", {**base, "hessian": [{**row, "predicted_lowest": -5439.0}]}),
+    ):
+        try:
+            compare(bad, base)
+        except SystemExit:
+            continue
+        raise SystemExit(f"cd_alternativity_hessian_law: {label} replayed")
 
 
 def main() -> None:

@@ -53,8 +53,9 @@
  "schema": "a5-twist-hermitian-form/1",
  "verdicts": {
   "G1_controls": true,
-  "G2_non_real": true,
-  "G3_unknowns": true,
-  "G4_criterion_agreement": true
+  "G2_non_real_scalar": true,
+  "G3_non_scalar": true,
+  "G4_counts": true,
+  "G5_criterion_agreement": true
  }
 }

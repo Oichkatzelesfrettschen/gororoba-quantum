@@ -69,7 +69,7 @@ six classes from a fixed seed and computes the exact rank over Q of the integer 
 | predicate true (entries in -2..2, rejection sampling, not deduplicated) | 2000 | 4 at 2000 | 4 at 2000 | 2000 |
 | Re p nonzero, the other three conditions hold | 2000 | 0 at 2000 | 0 at 2000 | 0 |
 | Re q nonzero, the other three conditions hold | 2000 | 0 at 2000 | 0 at 2000 | 0 |
-| |p| differs from |q|, the other three hold | 2000 | 0 at 2000 | 0 at 2000 | 0 |
+| \|p\| differs from \|q\|, the other three hold | 2000 | 0 at 2000 | 0 at 2000 | 0 |
 | <p, q> nonzero, the other three hold | 2000 | 0 at 2000 | 0 at 2000 | 0 |
 | uniform entries in -3..3 | 2000 | 0 at 2000 | 0 at 2000 | 0 |
 
@@ -77,7 +77,11 @@ six classes from a fixed seed and computes the exact rank over Q of the integer 
   nullity outside {0, 4}.
 - The right nullity equals the left nullity on every sample. Evidence class: exact rank on finite sets; no derivation
   of the symmetry enters, and the record proves nothing beyond the 12000 samples.
-- Each sample set is bound by the sha256 of its int64 bytes, so a replay detects a changed draw.
+- Each sample set is bound by the sha256 of its int64 bytes, so a replay detects a changed draw, and the record counts
+  per class the samples that hold each of the four conditions (all four in the predicate class, all but the violated one
+  in each violation class), which the verdicts check. The five structured classes draw each entry as zero with
+  probability 0.55 and otherwise uniformly in -2..2 and reject the zero vector. The seed is its own QRNG value (draw
+  2026-11-28T081947Z, index 301).
 - Replay: `"$PYTHON" -B -W error scripts/cd_sedenion_nullity_predicate.py --check docs/evidence/cd-astro-nulling/predicate_result.json`
   (gate `core-cd-sedenion-nullity-predicate`, about 2 seconds).
 

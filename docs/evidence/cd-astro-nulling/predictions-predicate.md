@@ -14,7 +14,8 @@ Notation: a = (p, q) in A_4 with octonion halves p and q, L_a and R_a left and r
   otherwise. Refutation: any nullity outside {0, 4} or any predicate mismatch.
 - **K3 (symmetry).** The right nullity equals the left nullity on every sample. This is a guess of symmetry with no
   derivation; a difference on one sample refutes it and leaves K2 untouched.
-- **K4 (counts).** Six classes of 2000 integer vectors: the predicate true (rejection sampling, entries in -2..2, not
+- **K4 (counts).** Six classes of 2000 integer vectors (the five structured classes draw each entry as zero with
+  probability 0.55 and otherwise uniformly in -2..2, and reject the zero vector): the predicate true (rejection sampling, entries in -2..2, not
   deduplicated), each of the four conditions violated alone (four classes) and uniform entries in -3..3. All 2000 of the
   first class satisfy the predicate and none of the four single-violation classes does.
 - **Scope.** The finite samples support the predicate and prove nothing beyond them. The uniform class tests the
@@ -24,3 +25,10 @@ Notation: a = (p, q) in A_4 with octonion halves p and q, L_a and R_a left and r
 
 A sign flipped in one entry of one operator at e_1 + e_10 must change the nullity from 4, for L_a and for R_a (the
 self-test). A mutated verdict input must fail the verdicts.
+
+## Revision after review
+
+The seed of the record is its own QRNG value (draw 2026-11-28T081947Z, index 301), and the samples differ from the first
+record's. The verdicts of K4 now check, per class, how many samples hold each of the four conditions (all four in the
+predicate class, all but the named one in each violation class), so a misclassified or short class fails. No prediction
+or threshold changed.

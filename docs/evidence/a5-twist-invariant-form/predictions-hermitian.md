@@ -14,16 +14,25 @@ the seven pure basis units. The rank over Q of the real and imaginary parts of t
 ## Predictions
 
 - **G1 (controls).** dim H = 1 at Q = I and Q = 3 I, and the identity matrix lies in H.
-- **G2 (non-real scalar).** dim H = 0 at Q = i I and Q = (1 + 2 i) I. Mechanism: the adjoint of the twist term carries
-  the conjugate of Q, so the pure block of the equation reads a (Q A_u - A_u conj(Q)^T) and vanishes only for real
-  scalar Q. A nonzero H here refutes the prediction.
+- **G2 (non-real scalar).** dim H = 0 at Q = i I and Q = (1 + 2 i) I. The expectation is a hypothesis from the real
+  case: the adjoint of the twist term carries the conjugate of Q, which suggests that only real scalar Q keeps a
+  kernel. The record does not derive the block reduction of the Hermitian equation (the scalar equation forces
+  Re b = 0 for the mixed block b, and the further steps b = 0 and D = a I stay open here); the exact ranks decide each
+  case. A nonzero H here refutes the prediction.
 - **G3 (non-scalar).** dim H = 0 at the two non-scalar complex diagonal twists diag(i, 1, ..., 1) and
   diag(1 + i, 2, 1 - i, 1, 1, 1, 1). A nonzero H refutes the Hermitian analogue of A5-745.
 - **G4 (counts).** The system has 64 unknowns and rank 63 or 64.
-- **Scope.** Six cases at k = 3. The criterion A5-745 agrees on all six when "scalar" is read as "real scalar"; the six
-  cases leave other levels, non-diagonal Q and non-Hermitian forms untested.
+- **G5 (criterion agreement).** dim H = 1 exactly at the real scalar cases, so the criterion A5-745 agrees on all six
+  when "scalar" is read as "real scalar".
+- **Scope.** Six cases at k = 3; the six cases leave other levels, non-diagonal Q and non-Hermitian forms untested.
 
 ## Control that can fail
 
 A sign flipped in one entry of one operator at Q = I must remove the kernel: dim H = 0 and the identity no longer
 invariant (the self-test).
+
+## Revision after review
+
+The verdict keys of the record follow G1 to G5 above. The first record named its verdicts differently (G2 merged the
+non-real scalar and non-scalar groups, and G3 and G4 named the counts and the criterion agreement), and its verdicts
+passed with a case missing. The verdicts now require exactly the six named cases. No prediction or threshold changed.
