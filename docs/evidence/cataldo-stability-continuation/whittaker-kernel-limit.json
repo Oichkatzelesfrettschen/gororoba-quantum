@@ -1,0 +1,103 @@
+{
+ "grid": {
+  "C": [
+   "4",
+   "10"
+  ],
+  "abs_kappa": "1e-8",
+  "angles": [
+   "0",
+   "0.25",
+   "0.5",
+   "0.75",
+   "1"
+  ],
+  "dps": 40,
+  "k": 0,
+  "rho": 5,
+  "x_points": 4000,
+  "x_range": [
+   "1e-2",
+   "50"
+  ]
+ },
+ "rows": [
+  {
+   "C": "4",
+   "arg_kappa_over_half_pi": "0",
+   "max_ratio": 0.4994256469290248,
+   "mu": 2.449489742783178,
+   "x_at_max": 50.0
+  },
+  {
+   "C": "10",
+   "arg_kappa_over_half_pi": "0",
+   "max_ratio": 0.49936956659444653,
+   "mu": 2.5617376914898995,
+   "x_at_max": 50.0
+  },
+  {
+   "C": "4",
+   "arg_kappa_over_half_pi": "0.25",
+   "max_ratio": 0.4995935784835303,
+   "mu": 2.449489742783178,
+   "x_at_max": 50.0
+  },
+  {
+   "C": "10",
+   "arg_kappa_over_half_pi": "0.25",
+   "max_ratio": 0.49955383759196675,
+   "mu": 2.5617376914898995,
+   "x_at_max": 50.0
+  },
+  {
+   "C": "4",
+   "arg_kappa_over_half_pi": "0.5",
+   "max_ratio": 0.49999968375049836,
+   "mu": 2.449489742783178,
+   "x_at_max": 50.0
+  },
+  {
+   "C": "10",
+   "arg_kappa_over_half_pi": "0.5",
+   "max_ratio": 0.4999995817970903,
+   "mu": 2.5617376914898995,
+   "x_at_max": 50.0
+  },
+  {
+   "C": "4",
+   "arg_kappa_over_half_pi": "0.75",
+   "max_ratio": 0.6193436846037343,
+   "mu": 2.449489742783178,
+   "x_at_max": 3.544174328163856
+  },
+  {
+   "C": "10",
+   "arg_kappa_over_half_pi": "0.75",
+   "max_ratio": 0.6184816948083801,
+   "mu": 2.5617376914898995,
+   "x_at_max": 3.6670003845657404
+  },
+  {
+   "C": "4",
+   "arg_kappa_over_half_pi": "1",
+   "closed_form_max": 1.236047896004163,
+   "closed_form_max_gap_x_ge_1": 5.093081822551995e-37,
+   "closed_form_x_at_max": 3.706249635625931,
+   "max_ratio": 1.236047896004163,
+   "mu": 2.449489742783178,
+   "x_at_max": 3.706249635625931
+  },
+  {
+   "C": "10",
+   "arg_kappa_over_half_pi": "1",
+   "closed_form_max": 1.2470910005220983,
+   "closed_form_max_gap_x_ge_1": 1.0859547420682461e-38,
+   "closed_form_x_at_max": 3.826536017676487,
+   "max_ratio": 1.2470910005220983,
+   "mu": 2.5617376914898995,
+   "x_at_max": 3.826536017676487
+  }
+ ],
+ "status": "exploratory sample, not an enclosure"
+}

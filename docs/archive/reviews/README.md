@@ -230,6 +230,7 @@ repository-relative; a branch name stands for its worktree.
 | [cataldo-odd-gauge-check/README.md](cataldo-odd-gauge-check/README.md) | agy Neon medium red team of the odd throat gauge note, reconciled by the Advisor, then the predictions-first gauge-map check: Lagrangian scope stated, I0 = 0 checked in a general gauge |
 | [cataldo-outer-potential-exact/README.md](cataldo-outer-potential-exact/README.md) | Local pair and Advisor on the exact outer potential and the Olver-Langer tail bound: exact-rational domain endpoints, upward rounding of published bounds, a left-edge split that tiles the exact rectangle, run 5; Robin-start and Whittaker records folded in; three local rounds and the Advisor |
 | [cataldo-threshold-wronskian/record.md](cataldo-threshold-wronskian/record.md) | codex gpt-6.2-sol high and agy Neon high, an agy Neon medium confirmation, then the Advisor, on the zero-energy Wronskian enclosure of the neutral stiffness C* (PR 1225): outward tails and records, real exclusion on [16/5, 10], real-side continuity |
+| [cataldo-kappa-uniform-stop/record.md](cataldo-kappa-uniform-stop/record.md) | codex gpt-6.2-sol high and agy Neon high, then the Advisor, on the stop report of the outer data uniform in kappa: obstructions of the remainder bound and the far side of C*, a finer kernel sample and its k = 0 limit |
 
 The [Tuna projector campaign review](tuna-projector-campaign-review.md) and its
 [model provenance](tuna-projector-campaign-review.json) separate QX conformance, bounded hardware qualification and causal successors.
