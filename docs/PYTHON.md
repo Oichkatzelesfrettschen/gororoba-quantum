@@ -114,10 +114,10 @@ The repository audit recognizes four operational statuses across all Python dist
 1. **Locally Installed and Directly Imported on Build Host**
    - *Core runtime*: `numpy`, `scipy`, `sympy`, `python-flint`, `rustworkx`, `qiskit`,
      `qiskit-aer`, `qiskit-ibm-runtime`, `pydantic`, `qiskit-mitigation`, `samplomatic`,
-     `ibm-quantum-schemas`.
+     `ibm-quantum-schemas`, `astropy` (FITS and WCS of the vendored TGLC star model).
    - *CI and verification*: `mypy`, `ruff`, `matplotlib`, `pytest`, `pytest-xdist`,
      `threadpoolctl`, `perceval-quandela`, `exqalibur`, `cvxpy`, `clarabel`, `mcp`,
-     `playwright`, `astropy` (FITS and WCS of the vendored TGLC star model).
+     `playwright`.
    - *Local computer algebra*: `sagemath`.
    - *In-tree specifications*: `gororoba_quantum/cd_core.py` (canonical Cayley-Dickson multiplication),
      `gororoba_quantum/parallel.py` (order-preserving spawn process pool).

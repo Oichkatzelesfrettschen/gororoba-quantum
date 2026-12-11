@@ -34,13 +34,15 @@ whose metadata pins Python below 3.13, NumPy below 2 and astropy below 6.2. The 
 2. `fit_psf`: `0.8 * np.median(flux[usable])` becomes `_low_flux_threshold(flux, usable)`, which returns `flux.dtype.type(np.float64(0.8) * np.median(flux[usable]))`. On a float32 cube, NumPy 1 formed the product in float64 and demoted it to float32 at the comparison; NumPy 2 (NEP 50) rounds 0.8 to float32 first. The helper keeps the tglc 0.8.1 value.
 3. `select_sector` becomes `model_catalog` and `source_from_arrays`: the arrays come from the caller, the transient injection is left out, `in_frame` is a NumPy boolean array in place of a list, and `StarModelSource` replaces the `Source_cut` instance. The per-row loop (its unused designation variable becomes an index), the WCS call per row and the Gaia-to-TESS magnitude polynomial keep their order.
 4. Imports: `from tglc.pixel_quality` and `from tglc.astrometry` become relative imports; `wotan` and `tglc` are not imported.
-5. astropy is absent from `requirements.txt`. `tess/astrometry.py`, `tess/star_source.py` and the test import astropy at the top, nothing else imports them, and the test skips through `pytest.importorskip("astropy")` where astropy is missing.
-
-6. Formatting: `ruff format` rewrites quotes, wrapping and spacing of every vendored file; the arithmetic and operation order stay as in tglc.
+5. `requirements.txt` pins astropy (8.0.3). `tess/astrometry.py`, `tess/star_source.py` and the test import astropy at the top, and nothing else imports them.
+6. `build_pixel_mask`: a floating flux array compares against `flux.dtype.type(saturation_limit)`. NumPy 1 demoted a float scalar to the array dtype, so a typed `np.float64` limit compared in float32; NEP 50 compares in float64 and moves the mask at a pixel inside half a float32 step of the limit.
+7. `fit_psf`: a floating flux array raises its weights with `flux.dtype.type(power)`, which keeps the NumPy 1 float32 weights for a typed `np.float64` power. `_low_flux_threshold` returns the float64 product for integer flux, as the stock expression does, and the float32 value for floating flux.
+8. `model_catalog`: a non-finite G magnitude (the stock test is `np.isnan`) leaves the row out, so `-inf` no longer reaches the flux normalization, and the step raises `ValueError` when the maximum TESS flux of the modeled rows is not finite and positive, in place of dividing by it.
+9. Formatting: `ruff format` rewrites quotes, wrapping and spacing of every vendored file; the arithmetic and operation order stay as in tglc.
 
 ## Equivalence test
 
-`scripts/tess_tglc_equivalence.py` builds one synthetic cutout from `--seed` (a 40 x 40 pixel, 60 frame float32 cube; 150 Gaia-like rows with one NaN G, one G of 26, one NaN BP, two NaN proper motions and one NaN epoch; a TAN-SIP WCS; a persistent bad pixel, one transient NaN pixel, saturated pixels; frame 17 all NaN and frame 41 all zero). `reference` runs stock tglc `Source_cut` (network clients replaced by stubs that return the synthetic tables and HDU list), `get_psf` and `fit_psf`. `candidate` runs the vendored module. `compare` checks the arrays below.
+`scripts/tess_tglc_equivalence.py` builds one synthetic cutout from `--seed` (a 40 x 40 pixel, 60 frame float32 cube; 150 Gaia-like rows with one NaN G, one G of 26, one NaN BP, two NaN proper motions and one NaN epoch; a TAN-SIP WCS; a persistent bad pixel, one transient NaN pixel, saturated pixels; frame 17 all NaN and frame 41 all zero except a NaN at pixel (12, 7)). `reference` runs stock tglc `Source_cut` (network clients replaced by stubs that return the synthetic tables and HDU list), `get_psf` and `fit_psf`. `candidate` runs the vendored module. `compare` checks the arrays below.
 
 The seed is value 1 of `docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json` (6764): the default of `--seed` and the module constant `SYNTHETIC_CUTOUT_SEED` of `scripts/tess_tglc_equivalence.py`, which the test imports; `--seed qrng:docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json#1` spells the same value. An allocation row of `docs/evidence/qrng_seeds/allocations.json` binds the constant to the draw and index.
 
@@ -74,7 +76,7 @@ Environments (`uv pip freeze`, sorted as printed):
 - Reference, CPython 3.11.18, `uv venv --python 3.11` then `uv pip install tglc==0.8.1`: astropy==6.1.7, astropy-iers-data==0.2026.12.7.0.34.41, astroquery==0.4.7, backports-tarfile==1.2.0, beautifulsoup4==4.15.0, certifi==2026.11.20, cffi==2.1.1, charset-normalizer==3.5.3, contourpy==1.3.3, cryptography==51.0.1, cycler==0.12.1, fonttools==4.69.1, html5lib==1.1, idna==3.22, importlib-metadata==10.2.0, importlib-resources==7.1.0, jaraco-classes==3.4.0, jaraco-context==6.1.2, jaraco-functools==4.6.0, jeepney==0.9.0, keyring==25.7.0, kiwisolver==1.5.1, lazy-importer==0.1.0, llvmlite==0.50.0, matplotlib==3.11.2, more-itertools==11.2.1, numba==0.68.1, numpy==1.26.4, oauthlib==4.0.1, packaging==26.4, pandas==3.0.6, pillow==13.0.0, pycparser==3.12, pyerfa==2.0.1.5, pyparsing==3.3.3, python-dateutil==4.0.0, pyvo==1.10.0, pyyaml==6.0.4, requests==2.34.2, scipy==1.17.1, seaborn==0.13.2, secretstorage==3.5.0, six==1.17.0, soupsieve==4.1.4, tglc==0.8.1, threadpoolctl==3.8.0, tqdm==4.70.1, typing-extensions==4.16.0, tzdata==2026.6, urllib3==2.8.0, webencodings==0.6.1, wotan==1.10, zipp==4.1.2.
 - Candidate, tests and compare, CPython 3.14.10, `uv venv --python 3.14` then `uv pip install numpy==2.5.4 scipy==1.18.1 "astropy>=8.0,<8.1" pytest==9.2.0` (ruff 0.17.4 and mypy 2.4.1 added for the style checks): ast-serialize==0.13.1, astropy==8.0.3, astropy-iers-data==0.2026.12.7.0.34.41, iniconfig==2.3.1, librt==0.17.0, mypy==2.4.1, mypy-extensions==1.2.0, numpy==2.5.4, packaging==26.4, pathspec==1.1.1, pluggy==1.7.0, pyerfa==2.0.1.5, pygments==2.21.0, pytest==9.2.0, pyyaml==6.0.4, ruff==0.17.4, scipy==1.18.1, typing-extensions==4.16.0.
 
-Commands, run on a compute host from a tree holding the committed files, with `OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 GOROROBA_WORKERS=4`:
+Commands, run on a compute host from a tree holding the committed files, with `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 GOROROBA_WORKERS=1` (the worker guard of `parallel.py` gives each pooled worker one BLAS thread; a larger value multiplies threads by workers):
 
 ```
 SEED=qrng:docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json#1
@@ -83,7 +85,7 @@ python3.14-env  scripts/tess_tglc_equivalence.py candidate --out cand.npz --seed
 python3.14-env  scripts/tess_tglc_equivalence.py compare ref.npz cand.npz
 ```
 
-Run 2 (the committed harness), exit 0, thresholds unchanged:
+Run 2 (the harness before the comparator fixes), exit 0, thresholds unchanged, run with 4 BLAS threads and 4 workers:
 
 | Array | Difference | Threshold |
 |---|---|---|
@@ -100,12 +102,47 @@ The prediction held: every row passes at floating-point scale.
 
 Run 1 finding (harness defect, fixed before run 2): the first harness left pixel (12, 7), meant as the persistent bad pixel, finite in the all-zero frame 41, so `persistent_bad_pixels` returned an empty mask in both paths and the control did not exercise it. The fix sets that pixel NaN in frame 41. Run 1 passed every other row at the same magnitudes (A 2.744e-18, e_psf 5.776e-16, flux ratio 3.139e-16).
 
-Controls on the verdict tool: `compare ref ref` exits 0; `compare ref bad` exits 1 with 3 failing rows, where `bad` is the candidate with A scaled by 1+1e-4, gaia_x shifted by 1e-5 and one fail flag flipped. The unit tests (8 passed in 4 s; the first run under the host's load took 193 s) run under `-W error`; reversing the sign of the `y` weight of `bilinear` makes `test_interpolation_matches_independent_kernel` fail. `ruff format --check`, `ruff check` and `mypy` (from `gororoba_quantum/`) pass on the touched files.
+Run 3 (the harness at commit af9a35771, whose code the final head keeps; extended comparator, thresholds of the first table and of the added rows as recorded before this run), exit 0, one BLAS thread and one worker, reference in CPython 3.11.18 and candidate in CPython 3.14.10 as above:
 
-Scope of the claim: one synthetic cutout of 40 x 40 pixels and 60 frames on one host and one pair of library stacks, with a TAN-SIP WCS and 147 modelled stars. The real sector-39 comparison, a larger Gaia cone and the stock `Source_cut` path with network answers are not run.
+| Row | Difference | Threshold |
+|---|---|---|
+| inputs sha256 | equal | equal |
+| fail mask | equal (2 frames) | exact |
+| persistent mask | equal (1 pixel) | exact |
+| fit pixel mask | equal (46215 excluded pixels in 60 frames) | exact |
+| Gaia model position max abs dx, dy | 0, 0 | 1e-6 pixel |
+| tess_flux_ratio max relative | 3.139e-16 | 1e-12 |
+| tess_mag max absolute | 0 | 1e-12 mag |
+| design matrix A relative L2 | 2.744e-18 | 1e-5 |
+| e_psf relative L2 (fitted frames) | 5.955e-16 | 1e-5 |
+| failed-frame subtracted cube | all NaN in both (2 frames) | all NaN |
+| residual selection | equal (94255 pixels), 92656 in both stacks and fitted frames | equal, nonempty |
+| subtracted cube scaled max | 0 | 1e-5 |
+
+The prediction held: every row passes. The e_psf difference moved from 5.776e-16 to 5.955e-16; the run differs from run 2 in BLAS threads (1 against 4), and the cause is not isolated (hypothesis: the reduction order of the LAPACK solve; a run at 4 threads would decide it).
+
+Controls on the verdict tool, on the run 3 archives:
+
+- `compare ref ref` exits 0 with 13 PASS rows.
+- Three planted candidates exit 1, each with its failing row printed: one NaN in `gaia_y` (`gaia model position max |dx|, |dy|: 0, nan`), the residual selection emptied (`residual selection nonempty: 0 pixels`, with the equality and subtracted-cube rows failing beside it), and one `tess_mag` changed by 1e-6 (`tess_mag max absolute: 1.000e-06`).
+- The comparator of the reviewed head (1c04033be) exits 0 on the NaN `gaia_y` plant, since `max(0.0, nan)` is `0.0` in Python: the control separates the two comparators.
+- The unit tests (35 passed in about 15 s at one thread, under `-W error`) include the same plants and a zero reference flux ratio, which fails closed. Seven mutations of the vendored code fail their targeted tests: the NumPy 2 threshold expression, a median that ignores `usable`, a zero median grid, a mean in place of the median, proper motion off, a zero cubic term and a zero quadratic term of the magnitude polynomial. Reversing the sign of the `y` weight of `bilinear` still fails `test_interpolation_matches_independent_kernel`.
+
+Scope of the claim: one synthetic cutout of 40 x 40 pixels and 60 frames on one host and one pair of library stacks, with a TAN-SIP WCS and 147 modelled stars. The fit pixel mask row compares the helpers of both stacks as the harness joins them, the e_psf row covers `fit_psf`'s own join, and the residual selection is wider than the fit mask (above). The real sector-39 comparison, a larger Gaia cone, the stock `Source_cut` path with network answers and a pooled run of the subtraction are not run.
+
+## Pilot contract
+
+Each item names the behavior the vendored module keeps, the evidence class and the cheapest test that decides the open choice.
+
+- Memory (modeled from source, not measured). For a cutout of side s with N float32 cadences and the default oversampling (23 x 23 samples, 532 parameters), the cube costs C = 4 N s^2 bytes and the design matrix A costs M = 8 (s^2 + 529) 532 bytes, which is 23 MB and 9.1 MB at s = 40, N = 3600, and 324 MB and 98 MB at s = 150. `parallel.ordered_map` pickles the callable once, and the callable holds A and the whole source, so the parent holds the cube, A and one payload of about C + M. The parent submits 4 W chunks that share that payload, and the executor's call queue pickles it again for each chunk in flight (inference from `parallel.py` and `ProcessPoolExecutor`). Each worker keeps up to `WORKER_CACHE_SIZE` = 4 deserialized callables, so a sequence of cutouts retains up to 4 (C + M) per worker. Each fit also forms a weighted copy of A, a finite-row copy for the solver and the solver workspace, about 3 M per worker. The steady single-cutout working set is about (2 + W) C + (2 + 4 W) M. Before a sector run, set `GOROROBA_WORKERS` so that this bound, with the cutouts a worker caches, stays under the host memory. The deciding measurement records the peak resident size of the process tree (VmHWM of parent and workers) for one cutout and for four cutouts in sequence at one and at W workers. Sending per-frame slices in place of the whole source removes the cube terms, the pattern `subtract_star_model` already follows.
+- Failed WCS inversions (boundary, stock behavior kept). `model_catalog` calls `wcs.all_world2pix` per row. A non-finite pixel coordinate leaves the row out through `in_model_catalog`; an astropy `NoConvergence` from a non-invertible SIP polynomial propagates and ends the catalog step. The deciding test is a two-row WCS stub: one row returning NaN and one finite asserts one surviving row, and a stub raising `NoConvergence` asserts either the exception or a row-level drop, whichever the pilot adopts.
+- Quality flags and background terms (boundary, stock behavior kept; source reading, no test yet). `StarModelSource.quality` is stored and read by no fit. A cadence with a nonzero quality flag and finite, fit-capable pixels still fits and produces a residual, and `subtract_star_model` removes the three background terms of the fit together with the star model. Both match stock. The first decides whether the pilot masks flagged cadences before the fit: a flagged frame with finite pixels, asserted NaN or finite as chosen. The second decides whether the pilot subtracts the background: a scene with a known planar background, whose residual is zero or carries the plane as chosen.
+- Subtraction parallelism. `subtract_star_model` maps (image, ePSF row) items of the fitted frames through `parallel.ordered_map` at the default `MIN_PARALLEL_ITEMS`, so a run of fewer than 64 fitted frames or one worker stays serial and returns the per-frame bits of the stock loop; a test pickles the per-frame callable. The harness reference path keeps its serial loop, since the stock environment holds no `parallel.py`.
+- Non-finite catalog fluxes (decision open). A G magnitude of `-inf` leaves its row out; a catalog whose maximum TESS flux is zero, infinite or NaN raises `ValueError`; a row whose flux underflows to zero stays with a flux ratio of 0 (the stock behavior). Dropping every non-finite row in place of raising is the alternative; the choice needs a real Gaia cone with extreme colors to weigh.
+- Rank detection (observation). `_fit_linear_model` reports the rank `gelsy` returns at the default cutoff. For the 3 x 2 matrix with identical columns (1, 2, 3) the call returns rank 2 and a basis solution, so an exactly duplicated column does not always yield NaN; a proportional column and a sum column do. Stock behavior is kept; the test covers the two detected cases.
+- Integer flux. `_low_flux_threshold` and `build_pixel_mask` treat integer flux as the stock float64 comparison; FITS flux in the pilot is float32.
 
 ## Open decisions
 
-- `requirements.txt` pins `astropy==8.0.3`, so the hosted `tests` check runs `tests/test_tess_tglc_star_model.py` instead of skipping it. The other lock files (`docs/notes/gq-max.lock.txt` and the provider environments) are untouched.
-- `docs/state/hypercomplex-libraries/libraries.json` is regenerated under the pinned CI venv extended with astropy: astropy and erfa map to the astropy and pyerfa rows, and `tess` and `tglc` stay empty keys because only the reference harness imports the stock packages. The regeneration also refreshed the role text of four rows (httpcore2, httpx2, mcp-types, truststore) from the installed metadata.
-- `tess/star_subtract.py::fit_cube` pickles the source (the whole cube) once per worker through `parallel.ordered_map`; a full sector cube needs a memory check before the pilot uses it.
+- `requirements.txt` pins `astropy==8.0.3`, so the hosted `tests` check runs `tests/test_tess_tglc_star_model.py` and the file imports astropy unconditionally. The other lock files (`docs/notes/gq-max.lock.txt` and the provider environments) are untouched.
+- `docs/state/hypercomplex-libraries/libraries.json` is regenerated under the pinned CI venv extended with astropy: astropy and erfa map to the astropy and pyerfa rows. `tess` is the in-tree package `gororoba_quantum/tess/`, which the generator reads as an empty import root, since it records the stems of tracked `.py` files and no package directory; `tglc` stays an empty key because only the reference harness imports it. The regeneration also refreshed the role text of four rows (httpcore2, httpx2, mcp-types, truststore) from the installed metadata.
