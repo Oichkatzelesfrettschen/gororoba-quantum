@@ -757,7 +757,8 @@ def validate(forms: dict[str, Any]) -> dict[str, Any]:
     multipliers = ordered_map(partial(growth_multiplier, table), list(closures))
     for (closure, value), found in zip(closures.items(), multipliers, strict=True):
         require(found == value, f"{closure} growth multiplier left its table")
-    require(replayed_multipliers() == closures, f"a growth multiplier left its replayed record: {closures}")
+    replayed = replayed_multipliers()
+    require(replayed == closures, f"a growth multiplier left its replayed record: {closures} against {replayed}")
     roots = [row for row in _retained(SHOOTING)["roots"] if row["closure"] == "isotropic"]
     expected = round_significant(Fraction(GROWTH_ISOTROPIC), 5)
     require(bool(roots), "no isotropic root retained")
