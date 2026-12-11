@@ -156,7 +156,7 @@ def test_saturation_limit_beyond_the_float32_range_compares_in_float64(limit):
     require(not mask.any())
 
 
-@pytest.mark.skipif(np.finfo(np.longdouble).max <= np.finfo(np.float64).max, reason="longdouble is float64 here")
+@pytest.mark.skipif(bool(np.finfo(np.longdouble).max <= np.finfo(np.float64).max), reason="longdouble is float64 here")
 def test_saturation_limit_just_above_the_float64_maximum_does_not_round_down_to_it():
     flux = np.full((5, 5), 10.0)
     flux[2, 2] = np.finfo(np.float64).max
