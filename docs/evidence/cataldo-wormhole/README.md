@@ -51,6 +51,15 @@ written on one identity fails its replay on another. The self-test gate covers t
 for a producer whose record holds the verdicts and the converged values to a stated tolerance and leaves out the
 rounding-level maxima and the candidate counts.
 
+A run of 11 December 2026 of the script as later extended with its shooting section (x86-64 Zen 4, Python 3.14.7
+with every pin, NumPy 2.5.4, SciPy 1.18.1, OpenBLAS core SkylakeX; 680 s on two workers) gives the four growth times
+of the [reconciliation note](../../notes/topics/casimir-wormhole-zpe-reconciliation.md) at their printed digits.
+Against the retained [shooting.json](../cataldo-stability-shooting/shooting.json) it holds the eight isotropic
+`re_s` as equal floats and differs in 33 of 326 leaves, the complex root at a relative 4e-11 and residual-sized
+leaves by a factor of up to 8.2, so that file is bound to the numeric identity that wrote it as well. The
+[engineering budget record](../cataldo-engineering-budget/README.md#outcome-against-the-omega-factor-prediction)
+reports the run as its P6.
+
     "$PYTHON" -B -W error scripts/cataldo_wormhole_bounds.py --check docs/evidence/cataldo-wormhole/bounds.json
     "$PYTHON" -B -W error scripts/cataldo_wormhole_ledger.py --check docs/evidence/cataldo-wormhole/ledger.json
 

@@ -7,13 +7,16 @@ factors ran away from omega = 3. The interpretation lives in the
 [engineering note](../../notes/topics/casimir-wormhole-engineering-materials.md).
 
 **Evidence class.** Exact arithmetic. Each value is a closed form in pi, c, G, hbar, a throat radius or a plate gap,
-held as a SymPy expression; the samples of `A(omega)` are python-flint balls of the hypergeometric function. The
-identities below are settled on those expressions with no tolerance. Each decimal
+held as a SymPy expression; a sample of `F(omega)` is its antiderivative evaluated through asin, asinh and log
+balls, a sample of `A(omega)` is a python-flint ball of the hypergeometric function, and a sample product is ball
+arithmetic on `F`. The identities below are settled on those expressions with no tolerance. Each decimal
 string is the closed form at its exact inputs, rounded half to even from a python-flint ball at 256 bits whose two
-ends agree; the record holds strings and integers and no float. The comparisons that read a float are `F(3)` and
-`A(3)` of the retained bounds record within two units in the last place, and three floats of the module
-`scripts/cataldo_wormhole_bounds.py`: its hbar within one, its Casimir prefactor within four, and its lapse function
-`exp_2phi` at three radii for each of seven omega within four. The inputs set the
+ends agree; the record holds strings and integers and no float. The comparisons that read a float within a stated
+number of units in the last place are `F(3)` and `A(3)` of the retained bounds record within two, and three floats
+of the module `scripts/cataldo_wormhole_bounds.py`: its hbar within one, its Casimir prefactor within four, and its
+lapse function `exp_2phi` at three radii for each of seven omega within four. The constants c, G, G M_sun and the
+atomic stress scale are compared for equality with that module's floats, and the isotropic growth multiplier with
+`1/Re(s)` of the retained roots at five digits. The inputs set the
 physical accuracy: the CODATA G carries a relative uncertainty of 2.2e-5, so the sixth digit of a G-dependent value
 is arithmetic; the growth multipliers carry four and five digits; the graphene and graphite values are quoted from
 memory and stay unverified (item E7 of the note).
@@ -35,10 +38,10 @@ hypergeometric ball, so a library release can fail a check; it cannot change a b
 | ADM mass `c^2 r0/(3 G)` | limit of the shape function against the retained ledger coefficient |
 | `F(3) = pi/sqrt(3)`, `A(3) = 4 pi/(9 sqrt(3))` | antiderivatives at the ends of the interval, the one of `A(3)` certified by a polynomial identity; the retained floats; ball quadratures of both integrals within 1e-60 of the closed forms |
 | with `u = r0/r`: `1 - b/r = (1 - u)(1 + u/omega)`, `kappa (rho + p_r) r0^2 = -((1 + omega)/omega) u^4`, lapse `e^(2 phi) = (1 + u/omega)^(1 - omega)` | the shape function and the retained exact stress components for symbolic omega; the lapse against the float `exp_2phi` of `scripts/cataldo_wormhole_bounds.py` at `r/r0` = 5/4, 2 and 7 for the seven omega |
-| `F(omega) = 2 sqrt(omega) asin(1/sqrt(1 + omega))` on omega > 0 and `2 sqrt(-omega) asinh(1/sqrt(-omega - 1))` on omega < -1 | on each branch, for symbolic omega, the antiderivative in `t = sqrt(1 - u)` has the integrand as its derivative and vanishes at `t = 0`, and the closed form is that antiderivative at `t = 1`; ball quadrature of the integral within 1e-60 of it at omega = -2, -3/2, 1/2, 1, 2, 3 and 5; `F(1) = pi/2` and `F(3) = pi/sqrt(3)` within 1e-60 of it |
+| `F(omega) = 2 sqrt(omega) asin(1/sqrt(1 + omega))` on omega > 0 and `2 sqrt(-omega) asinh(1/sqrt(-omega - 1))` on omega < -1 | on each branch, for symbolic omega, the antiderivative in `t = sqrt(1 - u)` times the positive root of the bracket has the derivative 2 and vanishes at `t = 0`, and the closed form is that antiderivative at `t = 1`; its continuity on 0 <= t <= 1 is read from its form; ball quadrature of the integral within 1e-60 of it at omega = -2, -3/2, 1/2, 1, 2, 3 and 5; `F(1) = pi/2` and `F(3) = pi/sqrt(3)` within 1e-60 of it |
 | `A(omega) = (2/3) 2F1(-omega/2, 1; 5/2; -1/omega)` | Euler's integral of the hypergeometric function with `b = 1`, `c = 5/2`; ball quadrature of `sqrt(1 - u) (1 + u/omega)^(omega/2)` within 1e-60 of the hypergeometric ball at the seven omega; `A(1) = pi/4`, `A(2) = 4/5` and `A(-2) = 4 - pi` from antiderivatives and `A(3)`, each within 1e-60 of that ball; the integral equals 1 at omega = -1 |
-| the two-sided affine integral of the source metric is `-A c^4/(2 pi G r0)` | its integrand in `u` is `u^2 (1 + u/omega)^(omega/2 - 1)/sqrt(1 - u)`, from the three identities above; the derivative of `u sqrt(1 - u) (1 + u/omega)^(omega/2)` reduces the integral to `2 omega A/(1 + omega)` by a polynomial identity in omega, and the boundary term vanishes at both ends on omega > 0 and omega < -1, where `1 + u/omega` stays positive at `u = 1`; the exponent of `A` equals half the lapse exponent plus one half for symbolic omega; ball quadrature of the source integrand within 1e-60 of the hypergeometric ball and of the quadrature of `A` at the seven omega |
-| `(F (1 + omega)/omega)^2/8 > 1/2 + 1/(2 omega)` at every omega > 0 | `1 + u/omega < 1 + 1/omega` on 0 < u < 1, so `F > 2/sqrt(1 + 1/omega)`; the square of that floor times `((1 + omega)/omega)^2/8` is `1/2 + 1/(2 omega)` |
+| the two-sided affine integral of the source metric is `-A c^4/(2 pi G r0)` | its integrand in `u` is `u^2 (1 + u/omega)^(omega/2 - 1)/sqrt(1 - u)`, assembled by hand from the three identities above and `dr = -r0 du/u^2`, and tested end to end by the float integral of the bounded tests; the derivative of `u sqrt(1 - u) (1 + u/omega)^(omega/2)` reduces the integral to `2 omega A/(1 + omega)` by a polynomial identity in omega, and the boundary term vanishes at both ends on omega > 0 and omega < -1, where `1 + u/omega` stays positive at `u = 1`; the exponent of `A` equals half the lapse exponent plus one half for symbolic omega; ball quadrature of the source integrand within 1e-60 of the hypergeometric ball and of the quadrature of `A` at the seven omega |
+| `(F (1 + omega)/omega)^2/8 > 1/2 + 1/(2 omega)` at every omega > 0 | two identities: the bracket of `F` is `1 + 1/omega - t^2/omega`, and `(2/sqrt(1 + 1/omega))^2 ((1 + omega)/omega)^2/8 = 1/2 + 1/(2 omega)`; the comparison of the integrals, `F > 2/sqrt(1 + 1/omega)`, follows from the first; each of the five positive samples exceeds the floor as balls |
 | cavity density, stress and mass allowance: the energy per area over the gap, minus its gap derivative, and over `c^2` | exponent maps |
 | inverse forms: radius for a tension or a density, gap for a stress or an areal mass, equal-density gap | substitution into the forward form returns the argument |
 | the cavity whose stress equals a throat's tension is that throat's equal-density cavity | exponent maps; both sides carry a stress of three times the density, the equation of state that sets omega = 3 |
@@ -85,7 +88,7 @@ the integrand in `u` is 1 there, and the one in `t` is `2 t`. Its P4 predicts th
 floor at every positive omega came from the review of this change.
 
 The P6 run also measured the retained `shooting.json` beyond the prediction: 33 of its leaves differ from the run,
-the complex root at a relative 4e-11 and residual-sized leaves by up to a factor of 8, so that record is no byte
+the complex root at a relative 4e-11 and residual-sized leaves by a factor of up to 8.2, so that record is no byte
 replay on this CPU and runtime. The five-digit tie that the budget script reads from it holds.
 
 ## Replay
