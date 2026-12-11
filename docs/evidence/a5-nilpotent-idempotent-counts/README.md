@@ -4,7 +4,7 @@ Over F_p, p odd, the Cayley-Dickson algebra A_n of dimension 2^n with the produc
 [`gororoba_quantum/cd_core.py`](../../../gororoba_quantum/cd_core.py) has these elements and counts, computed by
 exhaustive enumeration at seven pairs (n, p) and proved as a characterization for every odd p and every n.
 [`scripts/a5_nilpotent_idempotent_counts.py`](../../../scripts/a5_nilpotent_idempotent_counts.py) enumerates every element of F_p^(2^n).
-Ledger rows A5-661 (the characterization and the seven counts) and A5-662 (the general count formulas, a hypothesis).
+Ledger rows A5-661 (the characterization and the seven counts) and A5-662 (the general count formulas).
 
 ## Proof of the characterization (every n, every odd p)
 
@@ -35,15 +35,20 @@ The enumeration covers (n, p) in {(2, 3), (2, 5), (2, 7), (3, 3), (3, 5), (3, 7)
 4. **Idempotents.** The idempotents other than 0 and 1 number p^(2^n - 2) + p^(2^(n-1) - 1): 12, 30, 56, 756, 15750,
    117992 and 4,785,156.
 
-## What is hypothesis
+## Counts over odd finite fields
 
-The characterization above is a proof for every odd p and every n. The closed forms of items 2 and 4 for every odd p and
-every n >= 2 are a hypothesis: they follow if the number of solutions of a diagonal quadratic form in 2^n - 1 variables
-over F_p takes the standard value, p^(m-1) for the form N(v) = 0 in m = 2^n - 1 (odd) variables, and
-p^(2k) + chi((-1)^k c) p^k for N(v) = c in m = 2k + 1 variables, with k = 2^(n-1) - 1 odd for n >= 2 and c = -1/4, whose
-sign (-1)^k c = 1/4 is a square. That theorem is not opened in this record, so the formulas for other (n, p) are
-conjectural and the seven exhaustive counts are what the record establishes. The formulas were written before the
-first enumeration, and all seven pairs held.
+For a finite field of order q with trivial star and 2 nonzero, set
+m = 2^n - 1 = 2k + 1. The number of vectors of norm c is
+q^(2k) + q^k χ((-1)^k c). At c = 0 the character vanishes. For n ≥ 2,
+k is odd and c = -1/4 gives χ(1/4) = 1. These two slices give the
+square-zero and nontrivial idempotent counts respectively.
+
+The Lean module `lean/GororobaMath/CayleyDickson/OddFieldCounts.lean` in
+gororoba-math at `c38c60c86848ed3fc80f662f83617ad006b21002` has sha256
+`4de3fba980551ed3ef3c023561037ec439d15cdf04ed6b6ccf7615efcc3d64b7`.
+Its theorems `CayleyDickson.Tower.card_square_zero_odd` and
+`CayleyDickson.Tower.card_nontrivial_idempotents_odd` count both sets
+for every n ≥ 2. The seven enumerations check individual instances.
 
 ## Controls
 
