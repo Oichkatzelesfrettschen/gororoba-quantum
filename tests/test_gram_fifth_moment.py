@@ -42,3 +42,13 @@ def test_doublings_and_small_words() -> None:
     fifth.wick.require([fifth.moment(k) for k in (1, 2, 3)] == [1, 2, 5], "known moments")
     for word in fifth.wick.gram.pairings(3):
         fifth.wick.require(fifth.limit(word) == fifth.limit(fifth.representative(word)), "orbit")
+
+
+def test_direct_matchings() -> None:
+    for order in range(1, 5):
+        fifth.wick.require(tuple(sorted(fifth.matchings(order))) == fifth.wick.gram.pairings(order), "pairing set")
+    words = fifth.matchings(5)
+    fifth.wick.require(len(words) == len(set(words)) == 945, "fifth pairing count")
+    for word in words:
+        fifth.wick.require(tuple(dict.fromkeys(word)) == tuple(range(5)), "first occurrence")
+        fifth.wick.require(all(word.count(label) == 2 for label in range(5)), "pair multiplicity")

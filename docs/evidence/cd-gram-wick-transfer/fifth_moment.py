@@ -85,10 +85,23 @@ def limit(word: tuple[int, ...]) -> Fraction:
     return values[(1 << size) - 1]
 
 
+def matchings(order: int) -> list[tuple[int, ...]]:
+    """Removing both zeros gives a unique smaller matching after relabeling."""
+    words: list[tuple[int, ...]] = [()]
+    for _ in range(order):
+        expanded = []
+        for word in words:
+            tail = tuple(label + 1 for label in word)
+            for i in range(len(tail) + 1):
+                expanded.append((0, *tail[:i], 0, *tail[i:]))
+        words = expanded
+    return words
+
+
 def moment(order: int) -> Fraction:
     counts = {1: 1, 2: 3, 3: 15, 4: 105, 5: 945}
     wick.require(order in counts, "unsupported moment")
-    words = wick.gram.pairings(order)
+    words = matchings(order)
     wick.require(len(words) == counts[order], "pairing count")
     weights = Counter(representative(word) for word in words)
     values = wick.parallel.ordered_map(limit, list(weights))
