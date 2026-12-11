@@ -30,3 +30,9 @@ The T3 round reads the head `9af300f1d`, after the merge of `origin/main` and th
 | `quartic_identity.py` writes the count 84 as a literal. | Neon | Boundary: line 90 requires degree 2 on each of the 21 pairs in both calls, so the literal equals the count; `identity.json` keeps its bytes. |
 
 `endpoints.json` stays the retained output of the earlier audit: its overshoot list is empty, so the change of audited vector alters no retained field, and the receipt check accepts it under the tightened rules. Both readers propose an XOR-blocked sum-of-squares certificate for the bound 344 at d = 64, refuted by any nonzero integer vector above 344 or by exact infeasibility of the blocked coefficient system. Neon adds, and an exact determinant confirms, that the Hankel condition of (4 - λ) dν caps m_5 at 5520797/120125 for every law on [0, 4] with the known four moments, so a limit m_5 above that cap forces mass past 4.
+
+## Hosted round at `515ccf334`
+
+| Finding | Disposition |
+|---|---|
+| `quartic_identity.py` squares the 528 Gram entries of tr((LᵀL)²) in a serial loop, against the root `AGENTS.md` rule that independent CPU-bound items run through `parallel.py`. | Fixed: `gram_square` computes one doubled squared entry per worker and returns its term dictionary, since python-flint 0.9.0 polynomials do not pickle; `quartic` sums the dictionaries back in the ring. A spawned two-worker check matched the serial polynomial exactly on the pairs (0, 0), (1, 7) and (5, 30). The smaller sums in `deficits` (21 to 84 terms) stay serial. |

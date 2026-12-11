@@ -13,6 +13,7 @@ import flint
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
+import parallel  # noqa: E402
 from cd_core import cd_sign  # noqa: E402
 
 DIM = 32
@@ -48,12 +49,26 @@ def combine(lhs: Vector, rhs: Vector, s: Poly, t: Poly) -> Vector:
     return [s * x + t * y for x, y in zip(lhs, rhs, strict=True)]
 
 
-def quartic(x: Vector) -> Poly:
-    """Square every entry of L^T L from the scalar multiplication law."""
-    cols = [[x[r ^ j] * cd_sign(DIM, r ^ j, j) for r in range(DIM)] for j in range(DIM)]
-    return sum(
-        (dot(cols[i], cols[j]) ** 2 * (1 if i == j else 2) for i in range(DIM) for j in range(i, DIM)), RING.constant(0)
-    )
+def column(x: Vector, j: int) -> Vector:
+    """Column j of L, the left multiplication by x, from the scalar multiplication law."""
+    return [x[r ^ j] * cd_sign(DIM, r ^ j, j) for r in range(DIM)]
+
+
+def gram_square(pair: tuple[int, int]) -> dict[tuple[int, ...], int]:
+    """One term of tr((L^T L)^2): a squared Gram entry, doubled off the diagonal, as exponent-coefficient pairs.
+
+    python-flint 0.9 polynomials do not pickle, so a worker returns the term dictionary of its polynomial.
+    """
+    i, j = pair
+    x = list(RING.gens())
+    term = dot(column(x, i), column(x, j)) ** 2 * (1 if i == j else 2)
+    return dict(term.to_dict())
+
+
+def quartic() -> Poly:
+    """tr((L^T L)^2) in the generators, its 528 Gram-entry squares spread over the process pool."""
+    pairs = [(i, j) for i in range(DIM) for j in range(i, DIM)]
+    return sum((RING.from_dict(terms) for terms in parallel.ordered_map(gram_square, pairs)), RING.constant(0))
 
 
 def sign(indices: tuple[int, ...]) -> int:
@@ -125,7 +140,7 @@ def deficits(x: Vector) -> tuple[Poly, Poly]:
 
 def main() -> None:
     x = list(RING.gens())
-    target = 88 * norm(x) ** 2 - quartic(x)
+    target = 88 * norm(x) ** 2 - quartic()
     grouped, positive = deficits(x)
     require(target == 8 * grouped, "deficit differs from the four-form identity")
     require(target == 8 * positive, "deficit differs from its nonnegative decomposition")
