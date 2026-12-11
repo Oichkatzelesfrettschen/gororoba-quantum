@@ -157,11 +157,14 @@ def test_saturation_limit_beyond_the_float32_range_compares_in_float64(limit):
 
 
 @pytest.mark.skipif(np.finfo(np.longdouble).max <= np.finfo(np.float64).max, reason="longdouble is float64 here")
-@pytest.mark.parametrize("dtype", [np.float32, np.float64])
-def test_saturation_limit_beyond_the_float64_range_compares_in_its_own_dtype(dtype):
-    flux = np.full((5, 5), 10.0, dtype=dtype)
-    flux[2, 2] = np.finfo(dtype).max
-    mask = build_pixel_mask(flux, None, np.longdouble("1e400"), 1)
+def test_saturation_limit_just_above_the_float64_maximum_does_not_round_down_to_it():
+    flux = np.full((5, 5), 10.0)
+    flux[2, 2] = np.finfo(np.float64).max
+    # A quarter of a float64 step above the maximum rounds to the maximum in float64; the longdouble comparison keeps
+    # the pixel below the limit, as NumPy 1 promotion did.
+    limit = np.longdouble(np.finfo(np.float64).max) + np.ldexp(np.longdouble(1), 969)
+    require(np.float64(limit) == np.finfo(np.float64).max)
+    mask = build_pixel_mask(flux, None, limit, 0)
     require(not mask.any())
 
 
