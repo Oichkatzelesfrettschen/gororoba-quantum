@@ -35,16 +35,18 @@ def build_pixel_mask(flux, base_mask=None, saturation_limit=80000.0, saturation_
     if saturation_limit is not None:
         if not np.isfinite(saturation_limit) or saturation_limit <= 0:
             raise ValueError("saturation_limit must be positive and finite, or None")
-        # NumPy 1 demoted a float scalar to the dtype of a floating array when the value fits that dtype, so a typed
-        # np.float64 limit compared in float32 against float32 flux; a value beyond the dtype's finite range stayed
-        # float64. NEP 50 keeps the float64 limit always, which moves the threshold for a fitting value. A limit beyond
-        # the float64 range (a longdouble) keeps its own dtype, as NumPy 1 promotion did, since the cast would overflow.
+        # NumPy 1 compared a scalar limit with a floating array in promote_types(array dtype, min_scalar_type(limit)): a
+        # float64 or int64 scalar that fits a narrower type compared in the array's dtype, and a scalar beyond it (an
+        # integer above 2**24 against float32, a float above the finite range, a longdouble) compared in the wider
+        # dtype. NEP 50 gives every typed scalar its own dtype, which moves the threshold of a fitting value.
         limit = saturation_limit
         if np.issubdtype(flux.dtype, np.floating):
-            if saturation_limit <= float(np.finfo(flux.dtype).max):
-                limit = flux.dtype.type(saturation_limit)
-            elif saturation_limit <= float(np.finfo(np.float64).max):
-                limit = np.float64(saturation_limit)
+            limit_dtype = np.min_scalar_type(saturation_limit)
+            if limit_dtype.kind not in "uif":
+                limit_dtype = np.dtype(np.float64)
+            compare_dtype = np.promote_types(flux.dtype, limit_dtype)
+            flux = flux.astype(compare_dtype, copy=False)
+            limit = compare_dtype.type(saturation_limit)
         saturated = np.isfinite(flux) & (flux >= limit)
         if saturation_dilation:
             saturated = binary_dilation(saturated, iterations=int(saturation_dilation))
