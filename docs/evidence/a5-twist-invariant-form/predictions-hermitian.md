@@ -1,0 +1,29 @@
+# Predictions: invariant Hermitian forms under a complex twist at k = 3
+
+Written 2026-12-11T02:05:50Z, before the first run of `scripts/a5_twist_hermitian_form.py`. A scratch run recorded the same prediction at
+2026-12-11T00:49:29Z; this record retains it as an exact integer computation. Notation follows
+[the real-form record](README.md): n = 2^k, L^Q_u v = (uv + vu)/2 + Q((uv - vu)/2), and A5-745 states that the real
+symmetric space F(Q) is R I at scalar Q and 0 otherwise.
+
+## Setting
+
+At k = 3 (n = 8) take a complex diagonal Q on the pure coordinates 1 to 7. H(Q) is the space of Hermitian 8 x 8 matrices
+H = S + i A (S symmetric, A antisymmetric, 36 + 28 = 64 real unknowns) with (L^Q_(e_i))^dagger H + H L^Q_(e_i) = 0 for
+the seven pure basis units. The rank over Q of the real and imaginary parts of the system gives dim H(Q) = 64 - rank.
+
+## Predictions
+
+- **G1 (controls).** dim H = 1 at Q = I and Q = 3 I, and the identity matrix lies in H.
+- **G2 (non-real scalar).** dim H = 0 at Q = i I and Q = (1 + 2 i) I. Mechanism: the adjoint of the twist term carries
+  the conjugate of Q, so the pure block of the equation reads a (Q A_u - A_u conj(Q)^T) and vanishes only for real
+  scalar Q. A nonzero H here refutes the prediction.
+- **G3 (non-scalar).** dim H = 0 at the two non-scalar complex diagonal twists diag(i, 1, ..., 1) and
+  diag(1 + i, 2, 1 - i, 1, 1, 1, 1). A nonzero H refutes the Hermitian analogue of A5-745.
+- **G4 (counts).** The system has 64 unknowns and rank 63 or 64.
+- **Scope.** Six cases at k = 3. The criterion A5-745 agrees on all six when "scalar" is read as "real scalar"; the six
+  cases leave other levels, non-diagonal Q and non-Hermitian forms untested.
+
+## Control that can fail
+
+A sign flipped in one entry of one operator at Q = I must remove the kernel: dim H = 0 and the identity no longer
+invariant (the self-test).

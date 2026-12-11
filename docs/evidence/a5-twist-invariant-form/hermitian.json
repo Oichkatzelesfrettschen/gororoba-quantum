@@ -1,0 +1,60 @@
+{
+ "cases": [
+  {
+   "case": "I",
+   "dimension": 1,
+   "identity_invariant": true,
+   "rank": 63,
+   "real_scalar": true,
+   "unknowns": 64
+  },
+  {
+   "case": "3I",
+   "dimension": 1,
+   "identity_invariant": true,
+   "rank": 63,
+   "real_scalar": true,
+   "unknowns": 64
+  },
+  {
+   "case": "iI",
+   "dimension": 0,
+   "identity_invariant": false,
+   "rank": 64,
+   "real_scalar": false,
+   "unknowns": 64
+  },
+  {
+   "case": "(1+2i)I",
+   "dimension": 0,
+   "identity_invariant": false,
+   "rank": 64,
+   "real_scalar": false,
+   "unknowns": 64
+  },
+  {
+   "case": "diag(i,1,1,1,1,1,1)",
+   "dimension": 0,
+   "identity_invariant": false,
+   "rank": 64,
+   "real_scalar": false,
+   "unknowns": 64
+  },
+  {
+   "case": "diag(1+i,2,1-i,1,1,1,1)",
+   "dimension": 0,
+   "identity_invariant": false,
+   "rank": 64,
+   "real_scalar": false,
+   "unknowns": 64
+  }
+ ],
+ "level": 3,
+ "schema": "a5-twist-hermitian-form/1",
+ "verdicts": {
+  "G1_controls": true,
+  "G2_non_real": true,
+  "G3_unknowns": true,
+  "G4_criterion_agreement": true
+ }
+}

@@ -1724,6 +1724,17 @@
     },
     {
       "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_twist_hermitian_form.py --check docs/evidence/a5-twist-invariant-form/hermitian.json",
+      "name": "core-a5-twist-hermitian-form",
+      "seconds": 30.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-twist-invariant-form/hermitian.json"
+      ]
+    },
+    {
+      "suite": "core",
       "cwd": "gororoba_quantum",
       "cmd": "\"$PYTHON\" -W error ../scripts/cd_alternativity_four_block.py --replay-full ../docs/evidence/cd-alternativity-four-block/record.json",
       "name": "core-cd-alternativity-four-block",

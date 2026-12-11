@@ -5972,6 +5972,36 @@
       ]
     },
     {
+      "id": "a5-twist-hermitian-form",
+      "statement": "At k = 3 (the 8-dimensional Cayley-Dickson algebra under cd_core), with L^Q_u v = (uv + vu)/2 + Q((uv - vu)/2) for a complex diagonal twist Q of the pure subspace, the space of Hermitian 8 x 8 matrices H with (L^Q_(e_i))^dagger H + H L^Q_(e_i) = 0 for the seven pure basis units has dimension 1 at Q = I and 3 I (the identity lies in it) and dimension 0 at Q = i I, (1 + 2 i) I, diag(i, 1, 1, 1, 1, 1, 1) and diag(1 + i, 2, 1 - i, 1, 1, 1, 1). Each system has 64 real unknowns and rank 63 or 64. The real-symmetric criterion A5-745 agrees on all six cases when scalar reads as real scalar.",
+      "domain": "algebra",
+      "evidence_class": "exact finite certificate",
+      "status": "established",
+      "boundary": "Exact integer ranks on six cases at k = 3, one producer; the record proves nothing for other levels, non-diagonal twists or non-Hermitian forms, and A5-745 itself is a prose proof for the real symmetric case. The non-real scalars i I and (1 + 2 i) I give dimension 0, so the scalar half of A5-745 holds in the Hermitian setting only with scalar read as real scalar. The prediction was written before the first run of the retained script.",
+      "evidence": [
+        {
+          "path": "docs/evidence/a5-twist-invariant-form/hermitian.json",
+          "sha256": "6bcd07bc970bd6fed831d2f110e15be6243325e3fa1f6b04dde09ae4edfba756"
+        }
+      ],
+      "documents": [
+        "docs/evidence/a5-twist-invariant-form/README.md",
+        "docs/evidence/a5-twist-invariant-form/predictions-hermitian.md"
+      ],
+      "gates": {
+        "core-a5-twist-hermitian-form": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "cd_core.cd_multiply_exact product at dimension 8",
+        "twisted product x <>_Q y = (xy + yx)/2 + Q((xy - yx)/2) extended complex-linearly"
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": []
+    },
+    {
       "id": "cd-alternativity-spectral-bound",
       "statement": "For unit a in the Cayley-Dickson algebra of dimension d = 2^n >= 8, R(a) = tr M_a^2 <= d^2/8 - d + 8 with M_a = L_a^T L_a: 8, 24, 104 and 456 at d = 8, 16, 32 and 64. The bound is the maximum of the sum of squares over spectra that contain 1 (BCDI Proposition 3.13), sum to d (3.17), come in blocks of four equal values (3.20) and lie in [0, d/8] (Corollary 4.8), attained at the vertex with one block at d/8 and one at d/8 - 1. It is sharp at d = 8 and 16, where top-dimensional zero divisors reach it, and exceeds the zero-divisor value 88 at d = 32.",
       "domain": "algebra",
