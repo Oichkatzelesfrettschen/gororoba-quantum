@@ -252,6 +252,18 @@ def test_model_catalog_keeps_a_zero_flux_row_and_refuses_a_catalog_without_a_pos
         model_catalog(_catalog([overflow]), wcs, data["time"], (harness.NY, harness.NX), harness.SECTOR)
 
 
+def test_model_catalog_refuses_the_row_whose_exponent_is_the_rounded_overflow_cutoff(scene):
+    data, wcs, _ = scene
+    ra, dec = wcs.all_pix2world([20.0], [20.0], 0)
+    # With BP = RP the magnitude is G + 0.0324473 and -magnitude / 2.5 rounds to log10 of the float64 maximum, whose
+    # power is infinite.
+    magnitude = -770.66923619979184
+    require(-(magnitude + 0.0324473) / 2.5 == np.log10(np.finfo(float).max))
+    cutoff = ("c", magnitude, 12.0, 12.0, ra[0], dec[0], 0.0, 0.0)
+    with pytest.raises(ValueError, match="finite positive maximum"):
+        model_catalog(_catalog([cutoff]), wcs, data["time"], (harness.NY, harness.NX), harness.SECTOR)
+
+
 def _adapter_arguments(scene):
     data, wcs, _ = scene
     return data["catalog"], data["cube"], data["time"], data["quality"], wcs, harness.SECTOR
@@ -274,6 +286,20 @@ def test_adapter_refuses_a_fractional_size_that_truncates_to_the_side(scene, siz
     catalog, cube, time, quality, wcs, sector = _adapter_arguments(scene)
     with pytest.raises(ValueError, match="size must equal"):
         source_from_arrays(catalog, cube, time, quality, wcs, sector, size=size)
+
+
+@pytest.mark.parametrize("size", [40 + 0j, np.complex128(40), "40", [40]])
+def test_adapter_refuses_a_size_that_is_not_a_real_number(scene, size):
+    catalog, cube, time, quality, wcs, sector = _adapter_arguments(scene)
+    with pytest.raises(ValueError, match="size must equal"):
+        source_from_arrays(catalog, cube, time, quality, wcs, sector, size=size)
+
+
+@pytest.mark.parametrize("size", [True, np.True_])
+def test_adapter_refuses_a_boolean_size_equal_to_a_side_of_one(scene, size):
+    catalog, cube, time, quality, wcs, sector = _adapter_arguments(scene)
+    with pytest.raises(ValueError, match="size must equal"):
+        source_from_arrays(catalog, cube[:, :1, :1], time, quality, wcs, sector, size=size)
 
 
 def test_adapter_accepts_an_integral_size_equal_to_the_side(scene):
