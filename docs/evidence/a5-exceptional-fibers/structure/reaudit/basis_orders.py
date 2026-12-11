@@ -47,6 +47,22 @@ def obstruction(name: str) -> list[str]:
     raise ValueError(name)
 
 
+def check_obstructions(data: dict[str, Any]) -> None:
+    """Read the combined nonzero terms of each polynomial in the residue field."""
+    for name in ("xm-nm", "e8-nm"):
+        index, small, large = data["weights"][name]
+        program = (original.INPUT.parent / (name + ".sing")).read_text()
+        program += (
+            f"\npoly z=J[{index}];for(int j=1;j<=size(z);j++){{"
+            f"if(leadmonom(z[j])=={small}||leadmonom(z[j])=={large}){{print(leadmonom(z[j]));}}}};quit;\n"
+        )
+        result = subprocess.run(
+            ["Singular", "-q", "--no-rc"], input=program, text=True, capture_output=True, check=True, timeout=10
+        )
+        if result.stderr or sorted(result.stdout.splitlines()) != sorted([large, small]):
+            raise ValueError("missing nonzero term")
+
+
 def build() -> dict[str, Any]:
     data: dict[str, Any] = {"weights": {k: obstruction(k + ".sing") for k in ("xm-nm", "e8-nm")}}
     if basis(6, "slimgb", 0, False)[0] == basis(6, "slimgb", 1, False)[0]:
@@ -81,6 +97,8 @@ def validate(data: dict[str, Any]) -> None:
             runs = row[mode]
             if [run["bound"] for run in runs] != [0, n, n, 0]:
                 raise ValueError("pair order")
+            if mode == "noredSB" and runs[0]["digest"] == runs[1]["digest"]:
+                raise ValueError("missing unreduced difference")
             for index, run in enumerate(runs):
                 if type(run["ns"]) is not int or run["ns"] <= 0:
                     raise ValueError("elapsed time")
@@ -105,6 +123,23 @@ def main() -> None:
     data = json.loads((args.check or args.self_test).read_text())
     validate(data)
     if args.self_test:
+        for item, key in ((data, "weights"), (data["9"], "std"), (data["9"], "interred")):
+            original_value, item[key] = item[key], None
+            try:
+                validate(data)
+            except ValueError:
+                item[key] = original_value
+                continue
+            raise ValueError("accepted altered witness")
+        runs = data["9"]["noredSB"]
+        saved_digest = runs[1]["digest"]
+        runs[1]["digest"] = runs[2]["digest"] = runs[0]["digest"]
+        try:
+            validate(data)
+        except ValueError:
+            runs[1]["digest"] = runs[2]["digest"] = saved_digest
+        else:
+            raise ValueError("accepted duplicated unreduced basis")
         for key, bad in (("bound", 1), ("ns", 0), ("digest", "00" * 32)):
             run = data["9"]["redSB"][0]
             saved, run[key] = run[key], bad
@@ -115,6 +150,9 @@ def main() -> None:
                 continue
             raise ValueError("accepted corrupt run")
         return
+    check_obstructions(data)
+    if basis(6, "slimgb", 0, False)[0] == basis(6, "slimgb", 1, False)[0]:
+        raise ValueError("negative control")
     for n in range(9, 14):
         for engine in ("std", "interred"):
             if basis(n, engine, 0, True)[0] != data[str(n)][engine]:

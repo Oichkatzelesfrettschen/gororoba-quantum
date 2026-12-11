@@ -31,9 +31,12 @@ either polynomial force weight zero on t9. This rules out strictly
 positive weights for these displayed generators in these coordinates.
 The cost of a different slice or a changed generating set stays open.
 
-Run from this directory. The control mutates retained fields. The check
+Run from this directory with one worker. The gate uses repository-relative paths. The control mutates retained fields. The check
 recomputes std and interred, checks the reduced digests against the
-earlier record, and validates the pair order and positive times. Use
+earlier record, tests the N = 6 negative control, checks the terms in
+the residue field and validates pair order, positive times and distinct
+unreduced digests. The check does not regenerate the timing series or
+the unreduced lists at N = 9 through 13. Use
 a fresh output path for a full timing run including both slimgb modes
 and the N = 6 negative control.
 

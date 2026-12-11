@@ -43,12 +43,20 @@ q^(2k) + q^k χ((-1)^k c). At c = 0 the character vanishes. For n ≥ 2,
 k is odd and c = -1/4 gives χ(1/4) = 1. These two slices give the
 square-zero and nontrivial idempotent counts respectively.
 
-The Lean module `lean/GororobaMath/CayleyDickson/OddFieldCounts.lean` in
-gororoba-math at `c38c60c86848ed3fc80f662f83617ad006b21002` has sha256
-`4de3fba980551ed3ef3c023561037ec439d15cdf04ed6b6ccf7615efcc3d64b7`.
-Its theorems `CayleyDickson.Tower.card_square_zero_odd` and
-`CayleyDickson.Tower.card_nontrivial_idempotents_odd` count both sets
-for every n ≥ 2. The seven enumerations check individual instances.
+To derive the point count, let χ denote the quadratic character with
+χ(0) = 0. One square has 1 + χ(c) roots. The map (x, y) ↦ (x+y, x-y)
+is invertible because 2 is a unit. Thus x² - y² = t has q - 1 solutions
+for t nonzero and 2q - 1 for t = 0. Counting y first and subtracting q
+gives the sum over x of χ(x² - t) as q [t = 0] - 1. Consequently
+
+    Σ_x Σ_y χ(c - x² - y²)
+      = χ(-1) Σ_x (q [c = x²] - 1)
+      = q χ(-1) χ(c).
+
+Adding two coordinates multiplies the constant term by q² and the
+character term by q χ(-1). Induction gives the displayed count.
+The quadratic identity above supplies both norm slices for the product
+used here. The seven enumerations check individual instances.
 
 ## Controls
 

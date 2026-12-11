@@ -1,6 +1,7 @@
 # Critical supports and compressed twists
 
-[Predictions](predictions.md) precede the [exact record](record.json).
+[Predictions](predictions.md) distinguish the initial tests from the
+exploratory mixed direction in the [exact record](record.json).
 Run from the repository root with two workers and one BLAS thread.
 
 ```sh
@@ -26,7 +27,9 @@ The source e₁ + e₁₀ at dimension 32 has R = 48 and curvatures of
 both signs. Take i = e₁₆, the newest doubling unit, acting on the left.
 The point (x, i x) has R = 184 = 4 R(x) - 8. Homogeneity removes
 the common normalization. Both gradients vanish. At the image e₀
-gives -3840 and e₁₈ - e₂₅ gives 5120. The mixed test averages the
+gives -3840 and e₁₈ - e₂₅ gives 5120. All 60 off-support axes give coefficients from -3840 to -512.
+The mixed direction is an exploratory witness with |v|² = 2.
+The mixed test averages the
 quartic at t = ±1 and subtracts the constant and fourth-order terms.
 This is one saddle pair. With i = e₁ the value is 92 and the maximum
 absolute gradient numerator is 448.
@@ -42,9 +45,15 @@ product -1 attain 88. These counts concern equal magnitudes.
 For left multiplication by each of e₁ and e₂, retain both rows and
 columns with one selected bit fixed. The bit values 16 and 8 give the
 contiguous halves and the two control cosets respectively. For the
-compressed matrix B put G = BᵀB and S = tr G + tr(B²). Compute V as
-the variance of the Gram eigenvalues after removing two unit anchors
-on slices containing e₀. Use all 16 eigenvalues on the other slices.
+compressed matrix B put G = BᵀB and S = tr G + tr(B²). With h = 2 for a slice
+containing e₀ and h = 0 otherwise, use the shifted trace expression
+
+    V = (tr(G²) - h)/(16 - h) - ((tr G - h)/(16 - h))².
+
+At h = 0 this is the variance of the Gram eigenvalues. At h = 2,
+subtracting the two constants does not require two unit eigenvalues.
+A twist mixing the distinguished unit with another coordinate can
+couple the corresponding columns.
 The record retains each S and V and sums S + V² over the two units.
 
 Removing cross-block entries from the twist leaves every tested
@@ -54,3 +63,9 @@ zero on both halves. For I + (E₂,₁₀ + E₁₀,₂)/5 the full and lower J
 are positive while both control cosets give zero. Thus these traces
 can lose separation on coordinate slices. The tests concern the named
 twists and partitions only.
+
+
+These coordinate slices differ from the atlas frames. XOR with 1 or 2
+preserves bits 8 and 16, so the selected rows and columns cannot read
+cross-block twist entries. This explains the loss of information. The
+finite examples do not classify every compressed twist.

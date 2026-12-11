@@ -170,9 +170,14 @@ def main() -> None:
     elif args.check:
         require(args.check.read_bytes() == text.encode(), "changed record")
     else:
-        for key in ("counts", "lift_products"):
+        for key in ("counts", "lift_products", "e16", "slices", "mixed"):
+            bad = {**data, key: []}
+            if key in ("e16", "mixed"):
+                bad = {**data, "e16": {**data["e16"], ("mixed" if key == "mixed" else "R"): "0"}}
+            if key == "slices":
+                bad = {**data, "slices": [{**row, "low": {"J": "1"}} for row in data["slices"]]}
             try:
-                validate({**data, key: []})
+                validate(bad)
             except ValueError:
                 continue
             raise ValueError("accepted empty control")
