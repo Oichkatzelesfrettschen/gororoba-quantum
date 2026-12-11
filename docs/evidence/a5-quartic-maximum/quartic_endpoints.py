@@ -114,17 +114,29 @@ def constrained_matrix(v: np.ndarray) -> np.ndarray:
     return project @ (np.column_stack(columns) - 1408 * eye) @ project
 
 
-def sign_mutation(minor: tuple[int, ...]) -> tuple[str, list[int]]:
+def mutated_deficits(minor: tuple[int, ...]) -> tuple[str, dict[tuple[int, ...], int], dict[tuple[int, ...], int]]:
+    """Both deficit forms with the sign of one four-form minor flipped, as exponent-coefficient pairs.
+
+    python-flint 0.9 polynomials do not pickle, so a worker returns the term dictionaries.
+    """
     x = list(identity.RING.gens())
-    target = 88 * identity.norm(x) ** 2 - identity.quartic(x)
     identity.FORM[minor] *= -1
     try:
         grouped, positive = identity.deficits(x)
     finally:
         identity.FORM[minor] *= -1
-    counts = [len(target - 8 * grouped), len(target - 8 * positive)]
-    search.require(all(counts), "undetected four-form sign mutation")
-    return "".join(map(str, minor)), counts
+    return "".join(map(str, minor)), dict(grouped.to_dict()), dict(positive.to_dict())
+
+
+def sign_mutations() -> dict[str, list[int]]:
+    """Residual sizes of each sign-mutated identity against the true deficit; every one must be nonzero."""
+    x = list(identity.RING.gens())
+    target = 88 * identity.norm(x) ** 2 - identity.quartic()
+    counts = {}
+    for key, grouped, positive in search.parallel.ordered_map(mutated_deficits, list(identity.FORM), min_items=1):
+        counts[key] = [len(target - 8 * identity.RING.from_dict(terms)) for terms in (grouped, positive)]
+        search.require(all(counts[key]), "undetected four-form sign mutation")
+    return counts
 
 
 def controls() -> dict[str, Any]:
@@ -153,7 +165,7 @@ def controls() -> dict[str, Any]:
     search.require(Fraction(check["quotient"]) == expected < 88, "dyadic perturbation lost")
     positive = adjudicate(witness.astype(float) / 2, 88.0, bound=87)
     search.require(positive is not None and positive["exceeds_bound"], "failed to flag a breached control bound")
-    counts = dict(search.parallel.ordered_map(sign_mutation, list(identity.FORM), min_items=1))
+    counts = sign_mutations()
     pairings = sum(
         tuple(sorted(i + 1 for i in (*row, *col))) in identity.FORM for row, col in product(identity.PAIRS, repeat=2)
     )
