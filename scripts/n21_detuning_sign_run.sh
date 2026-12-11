@@ -20,9 +20,10 @@ PYTHON=${PYTHON:-python3}
 export PYTHON
 export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096
 # The envelope runs on the default Open Plan account (AGENTS.md, "QPU time and calibration"), so a named saved
-# account refuses before any plan; --collect runs under the same empty selector.
-if [ -n "${GOROROBA_IBM_ACCOUNT:-}" ]; then
-	echo "GOROROBA_IBM_ACCOUNT names a saved account; this envelope runs on the default Open Plan account; nothing sent" >&2
+# account, or an environment token that QiskitRuntimeService() would take first, refuses before any plan; --collect
+# runs under the same empty selector.
+if [ -n "${GOROROBA_IBM_ACCOUNT:-}" ] || [ -n "${QISKIT_IBM_TOKEN:-}" ]; then
+	echo "GOROROBA_IBM_ACCOUNT or QISKIT_IBM_TOKEN selects an account other than the saved default; nothing sent" >&2
 	exit 2
 fi
 export GOROROBA_IBM_ACCOUNT=

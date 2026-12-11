@@ -184,8 +184,10 @@ and the Kaggle noise-snapshot rule.
   `GOROROBA_IBM_ACCOUNT` selects the account for every script through
   `gororoba_quantum/ibm_account.py` (`open_service`); unset or empty
   constructs `QiskitRuntimeService()`, which takes an account from the
-  environment when `QISKIT_IBM_TOKEN` is set, and otherwise the saved account
-  marked default, then the channel's default-named entry; every Open Plan case uses that default. A case written against a paid or institutional instance names
+  environment when `QISKIT_IBM_TOKEN` is nonempty, and otherwise the saved
+  account marked default, then the channel's default-named entry, then any
+  saved entry of that channel, then another channel's default-named entry (the
+  n21 runners refuse a nonempty token); every Open Plan case uses that default. A case written against a paid or institutional instance names
   its saved account for its dry run, `--submit` and `--collect` alike: the approval binds
   `instance_sha256_12`, so a submit refuses when the service resolves a
   different instance (two names that resolve to one instance pass), and

@@ -452,7 +452,7 @@ and submits zero jobs:
 ```sh
 export PYTHON="${PYTHON:-python3}"
 export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096
-unset GOROROBA_IBM_ACCOUNT
+unset GOROROBA_IBM_ACCOUNT QISKIT_IBM_TOKEN
 "$PYTHON" gororoba_quantum/live_run.py --family readout-actor \
   --actor-case docs/design/readout-actor-delay-qualification.json \
   --out results/live --max-execution-seconds 6 --max-total-execution-seconds 20

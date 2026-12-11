@@ -1,7 +1,7 @@
 #!/bin/sh
 # Plan the N=21 orbit window-dose sweep on the calibration in force now, check the plan against the approved
 # envelope (docs/design/n21-orbit-window-dose-envelope.md). Plans run on the default Open Plan account (AGENTS.md, "QPU
-# time and calibration"). --submit refuses, since the envelope's approval predates that rule; a new approval that names
+# time and calibration"); a named saved account or an environment token refuses before any plan. --submit refuses, since the envelope's approval predates that rule; a new approval that names
 # the account lifts the refusal, and the submit path below serves it.
 #
 # live_run.py fetches each backend's Target and properties in the planning process. --submit first checks the
@@ -22,8 +22,8 @@ set -eu
 PYTHON=${PYTHON:-python3}
 export PYTHON
 export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096
-if [ -n "${GOROROBA_IBM_ACCOUNT:-}" ]; then
-	echo "GOROROBA_IBM_ACCOUNT names a saved account; this envelope runs on the default Open Plan account; nothing sent" >&2
+if [ -n "${GOROROBA_IBM_ACCOUNT:-}" ] || [ -n "${QISKIT_IBM_TOKEN:-}" ]; then
+	echo "GOROROBA_IBM_ACCOUNT or QISKIT_IBM_TOKEN selects an account other than the saved default; nothing sent" >&2
 	exit 2
 fi
 export GOROROBA_IBM_ACCOUNT=

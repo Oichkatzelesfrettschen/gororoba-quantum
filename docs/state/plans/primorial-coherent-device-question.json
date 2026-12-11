@@ -116,8 +116,9 @@
     {
       "id": "hardware-case",
       "state": "todo",
-      "action": "Run stage 1 (coherence probes) and, when its decision rule proceeds, stage 2 (gap-88 tomography) of results/live/PRIMORIAL_COHERENCE_CASE.md on ibm_kingston path 0-1-2 after the user approves the case and its fresh dry runs.",
-      "acceptance": "Retained runs with raw results, the probe summary, the --decide record, and either the gap-88 coefficients with identification and drift monitors or the stop verdict; a claim citing them."
+      "action": "Write a fresh case for stage 1 (coherence probes) and stage 2 (gap-88 tomography) on ibm_kingston path 0-1-2 that runs on the default Open Plan account (AGENTS.md, \"QPU time and calibration\"), since the commands of the retained results/live/PRIMORIAL_COHERENCE_CASE.md name another saved account; run it after the user approves that case and its fresh dry runs.",
+      "acceptance": "Retained runs with raw results, the probe summary, the --decide record, and either the gap-88 coefficients with identification and drift monitors or the stop verdict; a claim citing them.",
+      "reason": "one-account rule"
     }
   ],
   "claims": [

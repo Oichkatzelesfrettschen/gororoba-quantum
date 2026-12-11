@@ -10,8 +10,8 @@ repository's Python. The MCP servers that are registered are recorded in the pri
 Plan case (`AGENTS.md`, "QPU time and calibration"), and no second Open Plan account is used.
 `gororoba_quantum/ibm_account.py`
 (`open_service`) selects one through `GOROROBA_IBM_ACCOUNT`; unset or empty
-opens the default. Each saved account resolves its own IBM Cloud instance (two names can resolve to one) and its own
-inventory file, and the Open Plan account carries the 600 s rolling quota (the `--self-test` of gate `core-self-test-05` (`tests/test_cli_self_tests.py`)).
+opens the default. Each saved account resolves an IBM Cloud instance (two names can resolve to one), each instance has
+its own inventory file, and the Open Plan account carries the 600 s rolling quota (the `--self-test` of gate `core-self-test-05` (`tests/test_cli_self_tests.py`)).
 
 Under IBM Quantum's free rules as the owner states them (2026-11-06), the 180-minute quantum-time program opens only
 after the account is drained, so its remaining seconds are spent on preregistered cases rather than held: a
