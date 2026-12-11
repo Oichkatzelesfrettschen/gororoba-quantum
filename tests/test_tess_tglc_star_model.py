@@ -437,3 +437,67 @@ def test_compare_fails_closed_on_a_zero_reference_flux_ratio(archive, capsys):
 
     require(_compare(archive, plant, plant) == 1)
     require(any("tess_flux_ratio" in row for row in _failed_rows(capsys)))
+
+
+def _bump_a_late_residual(candidate):
+    frame = next(j for j in range(2, len(candidate["fail"])) if not candidate["fail"][j])
+    row, column = np.argwhere(candidate["valid"][frame])[0]
+    candidate["sub"][frame, row, column] += 1.0
+    return frame
+
+
+@pytest.mark.parametrize("name", ["fail", "persistent", "fit_mask", "valid"])
+def test_compare_fails_on_an_integer_mask_of_equal_values(archive, capsys, name):
+    def plant(candidate):
+        candidate[name] = candidate[name].astype(np.uint8)
+        if name == "valid":
+            _bump_a_late_residual(candidate)
+
+    require(_compare(archive, plant) == 1)
+    require(any("masks Boolean" in row for row in _failed_rows(capsys)))
+
+
+def test_compare_fails_on_integer_masks_in_both_archives(archive, capsys):
+    def plant(arrays):
+        arrays["valid"] = arrays["valid"].astype(np.uint8)
+
+    require(_compare(archive, plant, plant) == 1)
+    require(any("masks Boolean" in row for row in _failed_rows(capsys)))
+
+
+@pytest.mark.parametrize("shape", [(0,), (60, 0), (0, 1600), (60, 1599)])
+def test_compare_fails_on_matching_fit_masks_of_the_wrong_or_empty_shape(archive, capsys, shape):
+    def plant(arrays):
+        arrays["fit_mask"] = np.zeros(shape, dtype=bool)
+
+    require(_compare(archive, plant, plant) == 1)
+    require(any("masks Boolean" in row for row in _failed_rows(capsys)))
+
+
+def test_compare_fails_on_an_empty_cube_with_empty_masks(archive, capsys):
+    def plant(arrays):
+        arrays["cube"] = arrays["cube"][:0]
+        arrays["sub"] = arrays["sub"][:0]
+        arrays["fail"] = arrays["fail"][:0]
+        arrays["fit_mask"] = arrays["fit_mask"][:0]
+        arrays["valid"] = arrays["valid"][:0]
+
+    require(_compare(archive, plant, plant) == 1)
+    require(any("masks Boolean" in row for row in _failed_rows(capsys)))
+
+
+@pytest.mark.parametrize("array", ["A", "e_psf"])
+def test_compare_fails_on_a_zero_norm_reference_without_a_warning(archive, capsys, array):
+    def plant(arrays):
+        arrays[array][:] = 0.0
+
+    require(_compare(archive, plant, plant) == 1)
+    require(any("relative L2" in row and "nan" in row for row in _failed_rows(capsys)))
+
+
+def test_compare_fails_on_empty_design_matrices(archive, capsys):
+    def plant(arrays):
+        arrays["A"] = arrays["A"][:0]
+
+    require(_compare(archive, plant, plant) == 1)
+    require(any("design matrix A relative L2" in row for row in _failed_rows(capsys)))

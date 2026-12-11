@@ -307,7 +307,11 @@ def run_candidate(seed: int) -> dict[str, Any]:
 
 
 def _rel_l2(ref: np.ndarray, cand: np.ndarray) -> float:
-    return float(np.linalg.norm(cand - ref) / np.linalg.norm(ref))
+    """norm(cand - ref) / norm(ref); NaN for differing shapes, an empty or zero-norm ref or a non-finite value."""
+    if ref.shape != cand.shape or ref.size == 0 or not (np.isfinite(ref).all() and np.isfinite(cand).all()):
+        return float("nan")
+    norm = float(np.linalg.norm(ref))
+    return float(np.linalg.norm(cand - ref)) / norm if norm > 0 else float("nan")
 
 
 def _max_abs_diff(ref: np.ndarray, cand: np.ndarray) -> float:
@@ -328,12 +332,37 @@ def _equal(ref: np.ndarray, cand: np.ndarray) -> bool:
     return ref.shape == cand.shape and bool(np.array_equal(ref, cand))
 
 
+def _mask_layout(arrays: dict[str, np.ndarray], shape: tuple[int, ...]) -> bool:
+    """True when the four masks are Boolean and the residual cube has the shape of the input cube.
+
+    The masks index and combine arrays of the cube's shape; an integer array of equal values passes an equality test
+    and then indexes frames by value.
+    """
+    frames, rows, columns = shape
+    expected = {"fail": (frames,), "persistent": (rows, columns), "fit_mask": (frames, rows * columns)}
+    expected["valid"] = shape
+    return arrays["sub"].shape == shape and all(
+        arrays[name].dtype == np.bool_ and arrays[name].shape == layout for name, layout in expected.items()
+    )
+
+
 def compare(ref_path: str, cand_path: str) -> int:
     ref = dict(np.load(ref_path, allow_pickle=False))
     cand = dict(np.load(cand_path, allow_pickle=False))
     rows: list[tuple[str, str, bool]] = []
     inputs_equal = bool(ref["inputs_sha256"] == cand["inputs_sha256"])
     rows.append(("inputs sha256 equal", str(ref["inputs_sha256"])[:16], inputs_equal))
+    cube_shape = ref["cube"].shape
+    layout = (
+        len(cube_shape) == 3
+        and min(cube_shape) > 0
+        and cand["cube"].shape == cube_shape
+        and _mask_layout(ref, cube_shape)
+        and _mask_layout(cand, cube_shape)
+    )
+    rows.append(("masks Boolean and shaped by the nonempty cube", f"cube {cube_shape}", layout))
+    if not layout:
+        return _report(ref, cand, rows)
     for name in ("fail", "persistent", "fit_mask"):
         rows.append(
             (f"{name} mask exactly equal", f"{int(ref[name].sum())} set in reference", _equal(ref[name], cand[name]))
@@ -391,6 +420,10 @@ def compare(ref_path: str, cand_path: str) -> int:
             rows.append(("residual arrays comparable", f"shapes {shapes}", False))
     else:
         rows.append(("design matrix shape equal", f"{ref['A'].shape} vs {cand['A'].shape}", False))
+    return _report(ref, cand, rows)
+
+
+def _report(ref: dict[str, Any], cand: dict[str, Any], rows: list[tuple[str, str, bool]]) -> int:
     print("reference:", ref["meta"])
     print("candidate:", cand["meta"])
     for label, value, passed in rows:
