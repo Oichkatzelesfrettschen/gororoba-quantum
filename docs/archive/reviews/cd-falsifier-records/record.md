@@ -42,6 +42,35 @@ passed with missing cases. Each of those got a fix and a self-test case that fai
 11 and 12 corrected text to what ran. Every regenerated number moved within the stated tolerances, and the law
 -4 (R - 8), the nullity 11, the six Hermitian dimensions and the 12000 sedenion nullities came out unchanged.
 
-## Scope kept
+## Conventions of neighbor records (second round)
 
-The gate runner, the test suites and a second-platform replay of the float record did not run on the build host.
+The coordinator asked whether a new result under an existing record gets its own findings-ledger row, and whether neighbor
+scripts carry pytest files or self-test gates. The source answers:
+
+- **Ledger rows.** `docs/evidence/a5-exceptional-fibers/ledger.tsv` holds one row per claim of the A_5 fiber program.
+  The commit that added a new finding of the twist family (`205127221`, the phase reference) added a row, a gate pair,
+  a README, a result and a pytest file together. Commits that only confirmed or sharpened a row (`d4f02ba4e`,
+  `5bb84561c`) edited the existing row (`ledger.tsv | 2 +-`). Row A5-753 already states the Hermitian criterion over
+  C at k >= 3, so the six-case exact check confirms it and enters that row's basis and evidence columns; a new row would
+  restate A5-753. `ledger.py --check` (exit 0) requires each evidence path to exist, which both new paths do. The
+  Hessian law and the sedenion predicate belong to the `cd-*` records, which no ledger row cites (zero rows mention
+  `cd-alternativity` or `cd-astro-nulling`), so they carry research-state claims only, as their neighbors do.
+- **Pytest files.** Every neighbor record script has one: `test_cd_alternativity_moment_max.py`,
+  `test_cd_alternativity_four_block.py`, `test_cd_astro_nulling.py`, `test_a5_twist_invariant_form.py` and
+  `test_a5_twist_phase_reference.py`. The branch adds `test_cd_alternativity_hessian_law.py`,
+  `test_cd_sedenion_nullity_predicate.py` (both under `tests/scripts`) and `test_a5_twist_hermitian_form.py` (under
+  `tests/gororoba_quantum`, with its twist neighbors), on bounded fixtures: controls, mutated verdicts, the comparator.
+- **Self-test gates.** The a5 twist scripts carry a gate that runs `--self-test` plain and under `-O`
+  (`core-a5-twist-invariant-form-self-test`, `core-a5-twist-phase-reference-self-test`); the Hermitian script gets
+  `core-a5-twist-hermitian-form-self-test`. The `cd-*` scripts take no own gate: `tests/test_cli_self_tests.py` lists
+  `cd_astro_nulling.py` and its extension in group 9, whose gate `core-self-test-09` batches self-tests that no claim
+  cites and whose command is plain `--self-test`; the Hessian and sedenion scripts join group 9.
+- **Pinned ledger bytes.** The sha256 of `ledger.tsv` in `observation.json` and in the plan contracts differs from the
+  digest of the file on main, so no live check binds those bytes and the row edit breaks none.
+
+## Gate runs
+
+The three replay gates and the new self-test gate ran through `sh ci/pr_checks.sh gates --gates ...` on the pinned
+interpreter in the capped scope (runner exit 0, four of four passed); gate `core-self-test-09` passed with the two new
+rows. The new test files and `tests/ci/test_self_test_gates.py` passed under `sh ci/pr_checks.sh tests` (27 passed).
+The full test suites and a second-platform replay of the float record did not run on the build host.
