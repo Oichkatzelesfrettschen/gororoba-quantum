@@ -88,10 +88,12 @@ narrower one.
 | native | SkylakeX | on | written |
 | OpenBLAS core set to Haswell | Haswell | on | equal bytes |
 | Intel SDE 10.13.1 `-hsw -follow_subprocess`, userland with glibc 2.39 | Haswell | off | equal bytes, 36 s |
+| QEMU 10.0.13 user emulation of linux/aarch64 (`-cpu neoverse-n1`), the aarch64 wheels of numpy 2.5.4 and scipy 1.18.1 | the wheel's aarch64 kernels | none | equal bytes |
 
 The emulated run sits in a container because the C library of that machine is built for x86-64-v4 and stops on a
-CPU without AVX-512 ([emulating another CPU](../../PYTHON.md#emulating-another-cpu-with-intel-sde)). arm64 is not
-run: the pull-request lanes deselect replays of retained records.
+CPU without AVX-512 ([emulating another CPU](../../PYTHON.md#emulating-another-cpu-with-intel-sde)). The aarch64
+run replays the producer of commit 5f73eec9a with `--out` and `--check` on one worker. It is an emulated
+instruction set on this one CPU. The pull-request lanes on native arm64 deselect replays of retained records.
 
 Limits. The strings state the discretized search: on the native identity the four values span a relative 1.4e-5 for
 the slope closure and 1.1e-5 for the isotropic one, and no extrapolation to the continuum is made. The record covers
