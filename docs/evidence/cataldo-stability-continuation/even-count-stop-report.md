@@ -86,6 +86,7 @@ reason. The relative bound at the corner (8.5e-4) is larger than on the damped e
 against the matching modulus (0.159 at the worst sampled arc). The cost refines from the logged clock: P1 spends 189 steps and
 45.5 s inward of rho = 396, so 800 arcs cost about 10 core-hours per fixed C for the outer leg on this host. That
 exceeds the 30 s per arc of the pilot's falsifier below. The host runs this integrator 2.75 times slower than the x86
-compute workstation (25,865 s against 9,416 s of item time for the same Riccati record), which scales the leg to
+compute workstation (25,865 s against 9,416 s of item time for the same Riccati record, with the host's runs at nice 19
+beside other sessions' jobs, so the factor joins the host and that contention), which scales the leg to
 about 17 s per arc and 3.7 core-hours per fixed C there, inside the codex range. The open work of item 1 is the throat leg with its remainder bound, the arc driver with C slices
 around the crossings, and the disk test; obstructions 2 and 3 stand.

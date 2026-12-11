@@ -1623,6 +1623,42 @@
             }
           ],
           "scope_sha256": "6a2eb0bc7411b9af2379de1637607341b83fceb5da9fc8d9be4fa400af0bc04f"
+        },
+        {
+          "result": "Items 2 and 5 advanced and item 1 stop-reported (PRs 1224 and 1225). Item 2: the Riccati enclosure encloses u'/u of the exact decaying solution at rho_l(2000) and rho_l(400) on the whole count boundary for C in [16/5, 10]; the left edge below Im s = 0.1076 has relative error at most 9.9202e-5 and 8.8324e-6 as a residual of the Taylor polynomial in (s, C), LG eps at most 1.15e-2 and 2.10e-3 above it, the top and right edges eps below 7e-4, and the tracked rows at most 4.81e-7; predictions first for three runs, with Q1' failed on a halving set the step snap moved and Q3'' failed on tracked bounds the change of host moved by up to 2.8e-5 (traced to numpy.convolve). The remainder bound uniform in kappa as kappa -> 0 stays open, with a sampled Whittaker kernel lead (ratio at most 1.2467, conjecture c <= 4/3). Item 5: C* = 3.27702239954364 +- 4.4e-13 is enclosed as the only real zero on [16/5, 10] of the zero-energy Wronskian, and a simple one; continuity from the real side is derived; the far side toward 105/32 waits on the same uniform bound. Item 1: stop report; no pole on the contour for Re s > 0, the outer leg reaches rho = 1 at the argmax left-edge box and the upper left corner, and the throat leg, C slices around the crossings and the disk test remain. The step stays todo.",
+          "observed_at": "2026-12-11T05:15:45+00:00",
+          "revision": "2e0354f72e59529deb1a8a5ae0d8355d45ec02db",
+          "evidence": [
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer-tail-riccati.md",
+              "sha256": "8c3160435316f716b135f1307367880ec7ad5ae4dbb9db6b48719f8b890295ed"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer-tail-riccati.json",
+              "sha256": "c891f4f4521b4377174ad4cfceced40c0ed054ebe95ffdc39df0002648354737"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-wronskian.md",
+              "sha256": "ff81c2fc39b07207173cc6485aeb8c9c5ad0f518a1a49f8c2061a125a6156948"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-wronskian.json",
+              "sha256": "6f39142f52aa124dc4eccfda91718b9167abdd42409325f3647636f1e0cb3860"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/even-count-stop-report.md",
+              "sha256": "401e7837816e1bed667f20ae8131126ab211f80e4b01b72156399d72e85dea62"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/even-count-probe.json",
+              "sha256": "ff2af9f613c3a7a28e9844fcba9ee697a9603e8ddf81229d0c6baaa22f595ffc"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/whittaker-kernel-explore.json",
+              "sha256": "ea2c1814fb0a5c8f62876765b5e6c07146790578e04e259ae3016619e307bcc2"
+            }
+          ],
+          "scope_sha256": "6a2eb0bc7411b9af2379de1637607341b83fceb5da9fc8d9be4fa400af0bc04f"
         }
       ]
     },
