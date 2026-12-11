@@ -384,6 +384,11 @@ def growth_time(re_s: float) -> str:
     return round_significant(1 / Fraction(re_s), 5)
 
 
+def tension_limited_radius(forms: dict[str, Any], tension: Any) -> Any:
+    """The throat radius whose radial tension equals a given stress."""
+    return forms["radius_for_tension"].subs(TENSION, tension)
+
+
 def growth_multiplier(table: str, closure: str) -> str:
     """The growth-time cell of the one table row that begins with the throat omega and a closure."""
     rows = [line for line in table.splitlines() if line.startswith(f"| {THROAT_OMEGA} | {closure} |")]
@@ -521,8 +526,10 @@ def validate(forms: dict[str, Any]) -> dict[str, Any]:
     require(within_ulps(cwb.CASIMIR_UNIT_PREFACTOR_J_M, forms["per_area"] * GAP**3, 4), "Casimir prefactor moved")
     require(Fraction(ATOMIC_STRESS) == Fraction(cwb.VISSER_BULK_ATOMIC_TENSION_J_M3), "atomic stress scale moved")
     table = (ROOT / GROWTH_TABLE).read_text(encoding="utf-8")
-    for closure, value in (("slope", GROWTH_SLOPE), ("isotropic", GROWTH_ISOTROPIC)):
-        require(growth_multiplier(table, closure) == value, f"{closure} growth multiplier left its table")
+    closures = {"slope": GROWTH_SLOPE, "isotropic": GROWTH_ISOTROPIC}
+    multipliers = ordered_map(partial(growth_multiplier, table), list(closures))
+    for (closure, value), found in zip(closures.items(), multipliers, strict=True):
+        require(found == value, f"{closure} growth multiplier left its table")
     roots = [row for row in _retained(SHOOTING)["roots"] if row["closure"] == "isotropic"]
     expected = round_significant(Fraction(GROWTH_ISOTROPIC), 5)
     require(bool(roots), "no isotropic root retained")
@@ -582,7 +589,8 @@ def render(forms: dict[str, Any]) -> dict[str, Any]:
     throat_omega = exact(str(THROAT_OMEGA))
     stress_gap = forms["stress_gap"].subs(STRESS, exact(ATOMIC_STRESS))
     mass_gap = forms["pair_mass_gap"]
-    limits = [forms["radius_for_tension"].subs(TENSION, exact(value)) for value in (ATOMIC_STRESS, GRAPHENE_STRENGTH)]
+    stresses = [exact(value) for value in (ATOMIC_STRESS, GRAPHENE_STRENGTH)]
+    limits = ordered_map(partial(tension_limited_radius, forms), stresses)
     throats = ordered_map(partial(throat_row, forms), [exact(radius) for radius in THROAT_RADII] + limits)
     regressions = ordered_map(partial(regression_row, forms), REGRESSION_OMEGAS)
     cut = exact(str(CUT_OMEGA))
