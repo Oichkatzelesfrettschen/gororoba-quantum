@@ -82,6 +82,8 @@ SELF_TESTS = (
     ("scripts/check_markdown_links.py", ".", 3),
     ("scripts/zbmath.py", ".", 9),
     ("scripts/qet_chain_reference.py", ".", 9),
+    ("scripts/cd_astro_nulling.py", ".", 9),
+    ("scripts/cd_astro_nulling_extension.py", ".", 9),
 )
 
 

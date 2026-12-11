@@ -1,0 +1,265 @@
+{
+  "baselines": {
+    "hadamard_unitary": {
+      "dark": 31,
+      "live": 15,
+      "outputs": 32,
+      "throughput": "31/32"
+    },
+    "textbook_bank": {
+      "live": 24,
+      "outputs": 56,
+      "throughput": "3/4",
+      "units": 8
+    }
+  },
+  "eight_term_cosets": {
+    "dark_histogram": {
+      "0": 5766720,
+      "1": 172032,
+      "10": 226548,
+      "11": 69216,
+      "12": 130368,
+      "13": 8148,
+      "14": 45360,
+      "15": 13132,
+      "16": 31696,
+      "17": 840,
+      "18": 6300,
+      "19": 812,
+      "2": 1024800,
+      "20": 1596,
+      "21": 1684,
+      "22": 2688,
+      "24": 420,
+      "25": 728,
+      "28": 140,
+      "3": 425152,
+      "4": 374472,
+      "5": 135576,
+      "6": 683256,
+      "7": 273312,
+      "8": 587412,
+      "9": 175672
+    },
+    "index_sets": 620,
+    "live_histogram": {
+      "0": 10009190,
+      "1": 94108,
+      "2": 38878,
+      "3": 6272,
+      "4": 5964,
+      "5": 1848,
+      "6": 1316,
+      "7": 252,
+      "8": 252
+    },
+    "max_live": 8,
+    "max_live_examples": [
+      {
+        "indices": [
+          1,
+          2,
+          9,
+          10,
+          17,
+          18,
+          25,
+          26
+        ],
+        "live": 8,
+        "phases": [
+          "1",
+          "-i",
+          "-i",
+          "i",
+          "i",
+          "-1",
+          "-1"
+        ]
+      },
+      {
+        "indices": [
+          1,
+          2,
+          9,
+          10,
+          17,
+          18,
+          25,
+          26
+        ],
+        "live": 8,
+        "phases": [
+          "1",
+          "-i",
+          "-i",
+          "-i",
+          "-i",
+          "1",
+          "1"
+        ]
+      },
+      {
+        "indices": [
+          1,
+          2,
+          9,
+          10,
+          17,
+          18,
+          25,
+          26
+        ],
+        "live": 8,
+        "phases": [
+          "-i",
+          "1",
+          "-i",
+          "i",
+          "-1",
+          "i",
+          "-1"
+        ]
+      }
+    ],
+    "max_live_operands": 252,
+    "operands": 10158080,
+    "operands_with_live_kernel": 148890,
+    "throughput": {
+      "max_live_at_max_rational": 6,
+      "max_lower_bound": "0.375000000",
+      "max_rational": "3/8",
+      "max_rational_operands": 84,
+      "max_upper_bound": "0.375000000",
+      "maximum_is_rational": true,
+      "upper_bound_witness": {
+        "indices": [
+          1,
+          2,
+          9,
+          10,
+          17,
+          18,
+          25,
+          26
+        ],
+        "live": 6,
+        "phases": [
+          "-i",
+          "i",
+          "-1",
+          "-1",
+          "i",
+          "-i",
+          "1"
+        ],
+        "throughput": "3/8"
+      }
+    }
+  },
+  "prediction_checks": {
+    "E1_six_live_share_under_one_percent": true,
+    "E1_six_max_live_at_most_6": true,
+    "E2_eight_max_live_at_most_12": true,
+    "E3_below_textbook_live": true,
+    "E3_throughput_at_most_textbook": "holds",
+    "E4_throughput_at_most_four_term": "misses"
+  },
+  "schema": "cd-astro-nulling-extension-v2",
+  "six_term_xor_zero": {
+    "dark_histogram": {
+      "0": 14368480,
+      "1": 341376,
+      "10": 833728,
+      "11": 434112,
+      "12": 160608,
+      "13": 141792,
+      "14": 56448,
+      "15": 32928,
+      "16": 48384,
+      "17": 32928,
+      "18": 2688,
+      "19": 10752,
+      "2": 818496,
+      "3": 1349376,
+      "4": 1817760,
+      "5": 1511328,
+      "6": 1682688,
+      "7": 1618848,
+      "8": 1772064,
+      "9": 1407840
+    },
+    "index_sets": 27776,
+    "live_histogram": {
+      "0": 28442624
+    },
+    "max_live": 0,
+    "max_live_examples": [
+      {
+        "indices": [
+          0,
+          1,
+          2,
+          4,
+          8,
+          15
+        ],
+        "live": 0,
+        "phases": [
+          "1",
+          "1",
+          "1",
+          "1",
+          "1"
+        ]
+      },
+      {
+        "indices": [
+          0,
+          1,
+          2,
+          4,
+          8,
+          15
+        ],
+        "live": 0,
+        "phases": [
+          "1",
+          "1",
+          "1",
+          "1",
+          "-1"
+        ]
+      },
+      {
+        "indices": [
+          0,
+          1,
+          2,
+          4,
+          8,
+          15
+        ],
+        "live": 0,
+        "phases": [
+          "1",
+          "1",
+          "1",
+          "1",
+          "-i"
+        ]
+      }
+    ],
+    "max_live_operands": 28442624,
+    "operands": 28442624,
+    "operands_with_live_kernel": 0,
+    "throughput": null
+  },
+  "sources_sha256": {
+    "gororoba_quantum/cd_core.py": "3ca79d18217bf5803725a9726787cf73e170fdd0727f10156d82018cd605e4f0",
+    "gororoba_quantum/parallel.py": "90a8ad476841cbc985e911f5f4eba3494e8594e205cbd1710d0d273c530bab48",
+    "scripts/cd_astro_nulling.py": "e082dfcc7334493d6ddc76f2497b38e2912d956a6d603978094bb1d4501d6809",
+    "scripts/cd_astro_nulling_extension.py": "28ce8566884762fe52d1337250744459aa55270620ed95ea292c8427d48f03bd"
+  }
+}

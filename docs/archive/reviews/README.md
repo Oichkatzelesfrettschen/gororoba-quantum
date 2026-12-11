@@ -7,7 +7,10 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [research-state-spectral-bound-lean/record.md](research-state-spectral-bound-lean/record.md) | codex gpt-6.2-sol medium and agy Neon medium, then the Advisor, on the citation of the Lean spectral bound in the claim cd-alternativity-spectral-bound (PR 1227) |
 | [spinor-gram-public-bounds/record.md](spinor-gram-public-bounds/record.md) | codex gpt-6.2-sol medium and agy Neon medium, an agy Neon low confirmation, then the Advisor, on the public bounds of the spinor-moment and Gram-spectrum records (PR 1214) |
+| [cd-alternativity-four-block/record.md](cd-alternativity-four-block/record.md) | codex gpt-6.2-sol high and agy Neon high, then the Advisor, on the proof that the maximum of tr M_a^2 on A_5 is 88 (PR 1221) |
+| [cd-alternativity-moment-max/record.md](cd-alternativity-moment-max/record.md) | codex gpt-6.2-sol high and agy Neon high, then the Advisor, on the local-search test of the zero-divisor maximum of tr M_a^2 on A_5 (PR 1218) |
 | [spinor-moment/record.md](spinor-moment/record.md) | the standing pair, the Advisor and four hosted Codex rounds on the sharp spinor-moment inequality check of openai/math family 381 (PR 1209) |
 | [cd-left-gram/record.md](cd-left-gram/record.md) | the standing pair, the Advisor and three hosted Codex rounds on the Gram spectrum of Cayley-Dickson left multiplication (PR 1208) |
 | [review-checks-closure-bindings/reconciliation.md](review-checks-closure-bindings/reconciliation.md) | codex daybreak-blue-latest medium and agy Neon medium red team, then the Advisor, on the review_checks.py lint repair of the twist-form record (PR 1188, #1122): closure bindings, strict zips, rerun equal but for seconds |
@@ -222,6 +225,7 @@ repository-relative; a branch name stands for its worktree.
 ||||||| da535fc47
 | [cataldo-tangential-response-sweep/README.md](cataldo-tangential-response-sweep/README.md) | codex daybreak-blue medium and agy Neon medium red team, then the Advisor, on the tangential-response profile sweep (PR 1199): the T4 selection corrected, two reported numbers fixed |
 | [cataldo-odd-gauge-check/README.md](cataldo-odd-gauge-check/README.md) | agy Neon medium red team of the odd throat gauge note, reconciled by the Advisor, then the predictions-first gauge-map check: Lagrangian scope stated, I0 = 0 checked in a general gauge |
+| [cataldo-outer-potential-exact/README.md](cataldo-outer-potential-exact/README.md) | Local pair and Advisor on the exact outer potential and the Olver-Langer tail bound: exact-rational domain endpoints, upward rounding of published bounds, a left-edge split that tiles the exact rectangle, run 5; Robin-start and Whittaker records folded in; three local rounds and the Advisor |
 
 The [Tuna projector campaign review](tuna-projector-campaign-review.md) and its
 [model provenance](tuna-projector-campaign-review.json) separate QX conformance, bounded hardware qualification and causal successors.
@@ -386,3 +390,7 @@ The [standing reviewer pair review](standing-reviewer-pair/record.md) (pull requ
 The [quantum skill router pointer review](quantum-skill-router-pointers/reconciliation.md) records the two command-line reviewers and the Advisor on the six lines that now name the `program-quantum-hardware` skill and its procedures.
 
 The [AGENTS.md chain size gate review](agents-chain-size-gate/record.md) (pull request 1215) records agy Neon low, hosted Codex, the standing pair at high on the branch and on its repair, and the Advisor on the gate that fails an AGENTS.md chain over the 32,768 bytes Codex reads, with the same script in four sibling repositories.
+
+The [build host approvals review](quantum-build-host-approvals/record.md) records the standing pair at high, its repair read and the Advisor on the guide edit that drops the build host from the 15-qubit substrates and the owned hosts for long computations.
+
+The [A_5 relation bullet review](cataldo-a5-nullity-relation/README.md) (pull request 1226) records the agy Carbon low plan, the standing pair at medium and the Advisor on the reconciliation note's statement of how the A_5 null cone relates to light-cone nullity.
