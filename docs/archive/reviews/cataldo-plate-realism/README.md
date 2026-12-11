@@ -9,8 +9,8 @@ standing pair read [one brief](brief.md) on head 319981306: `codex` (gpt-6.2-sol
 connected apps, plugins and every MCP server off) and `agy` (`gemini-4-neon-high`, sandboxed), both limited to
 reading and hand algebra, with computations requested from the orchestrator. `codex` ended with status 0. The `agy`
 run script ended with status 5 because another session created the worktree `finite-ledger-checks` during the run,
-which wrote one `config.worktree` entry and nothing else (the state file lists that one line); the worktree under
-review stayed clean at 319981306.
+which wrote one `config.worktree` file and nothing else (the state file lists that file and its stat line); the
+run was not repeated, and the worktree under review stayed clean at 319981306.
 
 Both reviewers confirmed by hand the Lifshitz kernels and their substitution, the half-space and sheet amplitudes
 from the boundary conditions, the unit conversions of the three plate models against their pages, the coated-disk

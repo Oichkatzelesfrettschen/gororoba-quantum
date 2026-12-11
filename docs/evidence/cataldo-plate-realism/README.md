@@ -20,7 +20,7 @@ Each arXiv PDF is the exact version named, identified by sha256; reading copies 
 
 | Source | Version read | sha256 | Read |
 |---|---|---|---|
-| Lambrecht and Reynaud, *Casimir force between metallic mirrors*, Eur. Phys. J. D 8, 309 (2000) | [arXiv:quant-ph/9907105v2](https://arxiv.org/abs/quant-ph/9907105v2) | `395c3e2bb1ee093d84db8f5e1a4dc1cf2d596e9e3258f911eef4777f482ec74b` | pp. 2 to 6: eqs. 5, 9 to 11 and 13 to 15, the Drude parameters, table 20 |
+| Lambrecht and Reynaud, *Casimir force between metallic mirrors*, Eur. Phys. J. D 8, 309 (2000) | [arXiv:quant-ph/9907105v2](https://arxiv.org/abs/quant-ph/9907105v2) | `395c3e2bb1ee093d84db8f5e1a4dc1cf2d596e9e3258f911eef4777f482ec74b` | pp. 2 to 6 and 8: eqs. 5, 9 to 11, 13 to 15 and 18, the Drude parameters, table 20, appendix B with table B1 |
 | Pirozhenko and Lambrecht, *Influence of slab thickness on the Casimir force*, Phys. Rev. A 77, 013811 (2008) | [arXiv:0801.3392v2](https://arxiv.org/abs/0801.3392v2) | `95cb8a38b326f32ca98ac942da3929be34abcc5fec8fa4c7cd05dae7fc71049e` | p. 3: eq. 6 and the silicon parameters |
 | Drosdoff and Woods, *Casimir forces and graphene sheets*, Phys. Rev. B 82, 155459 (2010) | [arXiv:1007.1231v1](https://arxiv.org/abs/1007.1231v1) | `dc8ca88b32aefd575574be5dfa25e85eeface2b9a7b209c688821e79a8cf52bd` | pp. 7, 11 and 12: the sheet conductance, eqs. 30 to 33, the ratio 0.00538 |
 | Castro Neto, Guinea, Peres, Novoselov and Geim, *The electronic properties of graphene*, Rev. Mod. Phys. 81, 109 (2009) | [arXiv:0709.1163v2](https://arxiv.org/abs/0709.1163v2) | `511bb6291782619c7eac6c8fc8461eb5aa5345727a1914656bb41bc0b5b604bb` | pp. 2, 4 and 12: the carbon-carbon distance and the interlayer spacing |
@@ -197,8 +197,9 @@ What the failures show:
   `r_TM` instead, which the 0.00538 control refuses.
 - The prediction called the two-rule comparison a bound on the truncation. It is an estimate: two rules on the same
   panels can share an unresolved feature. The independent float integrator of the test file, on global rules in
-  other coordinates with another endpoint treatment, reproduces every half-space string and moves by at most 1.4e-13
-  between 384 and 768 nodes.
+  other coordinates with another endpoint treatment, reproduces every half-space string at 384 nodes and moves by
+  less than 1e-9 from 192 nodes; the [review record](../../archive/reviews/cataldo-plate-realism/README.md) reads a
+  move of at most 1.4e-13 from 384 to 768 nodes.
 
 ## Replay
 
