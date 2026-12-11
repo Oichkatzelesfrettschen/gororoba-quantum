@@ -401,3 +401,5 @@ The [A_5 relation bullet review](cataldo-a5-nullity-relation/README.md) (pull re
 The [engineering note review](cataldo-engineering-materials/README.md) (pull request 1228) records the standing pair at high and the Advisor on the engineering and materials note of the omega = 3 Casimir-like wormhole: the trade law bound to its integral measure, the control verdict bound to the retained stiffness record.
 
 The [Riccati outer-tail review](cataldo-outer-tail-riccati/record.md) (pull request 1224) records agy and codex at high on the Taylor-model Riccati enclosure of the outer decaying data, with 16 findings and the reruns they caused.
+
+The [engineering budget record review](cataldo-engineering-budget-record/README.md) (pull request 1235) records the standing pair at high, the Advisor and one hosted Codex round on the exact record of the omega = 3 engineering budget: every written form tied to its definition, the general-omega domains solved for omega, F(3) and A(3) certified by their antiderivatives.
