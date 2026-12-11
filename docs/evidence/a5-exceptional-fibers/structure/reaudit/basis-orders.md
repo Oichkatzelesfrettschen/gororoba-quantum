@@ -31,7 +31,8 @@ either polynomial force weight zero on t9. This rules out strictly
 positive weights for these displayed generators in these coordinates.
 The cost of a different slice or a changed generating set stays open.
 
-Run from this directory with one worker. The gate uses repository-relative paths. The control mutates retained fields. The check
+Run from this directory. The gate assigns two workers to independent digest checks.
+Set GOROROBA_WORKERS=1 for a serial replay. The timing pairs run serially in either case. The gate uses repository-relative paths. The control mutates retained fields. The check
 recomputes std and interred, checks the reduced digests against the
 earlier record, tests the N = 6 negative control, checks the terms in
 the residue field and validates pair order, positive times and distinct

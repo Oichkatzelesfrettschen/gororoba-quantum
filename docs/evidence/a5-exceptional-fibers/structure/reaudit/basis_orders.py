@@ -4,12 +4,16 @@ import argparse
 import hashlib
 import json
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
 from typing import Any
 
 import slimgb_degbound as original
+
+sys.path.insert(0, str(original.ROOT / "gororoba_quantum"))
+import parallel  # noqa: E402
 
 
 def basis(n: int, engine: str, bound: int, reduced: bool) -> tuple[str, int]:
@@ -108,6 +112,11 @@ def validate(data: dict[str, Any]) -> None:
                     raise ValueError("reduced digest")
 
 
+def replay(case: tuple[int, str]) -> str:
+    n, engine = case
+    return basis(n, engine, 0, True)[0]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     group = parser.add_mutually_exclusive_group(required=True)
@@ -153,10 +162,11 @@ def main() -> None:
     check_obstructions(data)
     if basis(6, "slimgb", 0, False)[0] == basis(6, "slimgb", 1, False)[0]:
         raise ValueError("negative control")
-    for n in range(9, 14):
-        for engine in ("std", "interred"):
-            if basis(n, engine, 0, True)[0] != data[str(n)][engine]:
-                raise ValueError("basis replay")
+    cases = [(n, engine) for n in range(9, 14) for engine in ("std", "interred")]
+    digests = parallel.ordered_map(replay, cases, min_items=1)
+    for (n, engine), digest in zip(cases, digests, strict=True):
+        if digest != data[str(n)][engine]:
+            raise ValueError(f"basis replay: N={n}, engine={engine}")
 
 
 if __name__ == "__main__":
