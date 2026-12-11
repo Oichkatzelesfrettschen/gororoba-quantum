@@ -55,3 +55,46 @@ The seed is value 1 of `docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json` (67
 | star-subtracted cube, unmasked and unsaturated pixels (finite, below 80000 e-/s, not persistently bad, fitted frames) | per pixel abs difference / max(abs cube, 1), maximum at most 1e-5 |
 
 Prediction: every row passes. The vendored arithmetic copies tglc 0.8.1 operation for operation, so differences stay at floating-point and LAPACK-build scale (about 1e-12 or below for A, 1e-9 or below for e_psf). The prediction fails if the inputs digest differs between environments (the generator stream changed with NumPy), if the fail masks differ, or if any threshold is exceeded; each is then a finding with the first diverging operation. No threshold changes after the first comparison.
+
+## Synthetic comparison result
+
+Environments (`uv pip freeze`, sorted as printed):
+
+- Reference, CPython 3.11.18, `uv venv --python 3.11` then `uv pip install tglc==0.8.1`: astropy==6.1.7, astropy-iers-data==0.2026.12.7.0.34.41, astroquery==0.4.7, backports-tarfile==1.2.0, beautifulsoup4==4.15.0, certifi==2026.11.20, cffi==2.1.1, charset-normalizer==3.5.3, contourpy==1.3.3, cryptography==51.0.1, cycler==0.12.1, fonttools==4.69.1, html5lib==1.1, idna==3.22, importlib-metadata==10.2.0, importlib-resources==7.1.0, jaraco-classes==3.4.0, jaraco-context==6.1.2, jaraco-functools==4.6.0, jeepney==0.9.0, keyring==25.7.0, kiwisolver==1.5.1, lazy-importer==0.1.0, llvmlite==0.50.0, matplotlib==3.11.2, more-itertools==11.2.1, numba==0.68.1, numpy==1.26.4, oauthlib==4.0.1, packaging==26.4, pandas==3.0.6, pillow==13.0.0, pycparser==3.12, pyerfa==2.0.1.5, pyparsing==3.3.3, python-dateutil==4.0.0, pyvo==1.10.0, pyyaml==6.0.4, requests==2.34.2, scipy==1.17.1, seaborn==0.13.2, secretstorage==3.5.0, six==1.17.0, soupsieve==4.1.4, tglc==0.8.1, threadpoolctl==3.8.0, tqdm==4.70.1, typing-extensions==4.16.0, tzdata==2026.6, urllib3==2.8.0, webencodings==0.6.1, wotan==1.10, zipp==4.1.2.
+- Candidate, tests and compare, CPython 3.14.10, `uv venv --python 3.14` then `uv pip install numpy==2.5.4 scipy==1.18.1 "astropy>=8.0,<8.1" pytest==9.2.0` (ruff 0.17.4 and mypy 2.4.1 added for the style checks): ast-serialize==0.13.1, astropy==8.0.3, astropy-iers-data==0.2026.12.7.0.34.41, iniconfig==2.3.1, librt==0.17.0, mypy==2.4.1, mypy-extensions==1.2.0, numpy==2.5.4, packaging==26.4, pathspec==1.1.1, pluggy==1.7.0, pyerfa==2.0.1.5, pygments==2.21.0, pytest==9.2.0, pyyaml==6.0.4, ruff==0.17.4, scipy==1.18.1, typing-extensions==4.16.0.
+
+Commands, run on a compute host from a tree holding the committed files, with `OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 GOROROBA_WORKERS=4`:
+
+```
+SEED=qrng:docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json#1
+python3.11-env  scripts/tess_tglc_equivalence.py reference --out ref.npz  --seed $SEED
+python3.14-env  scripts/tess_tglc_equivalence.py candidate --out cand.npz --seed $SEED
+python3.14-env  scripts/tess_tglc_equivalence.py compare ref.npz cand.npz
+```
+
+Run 2 (the committed harness), exit 0, thresholds unchanged:
+
+| Array | Difference | Threshold |
+|---|---|---|
+| inputs sha256 (cube, time, quality, catalog, header) | equal | equal |
+| fail mask | equal (2 frames, 17 and 41) | exact |
+| persistent_bad_pixels | equal (1 pixel) | exact |
+| Gaia model position max abs dx, dy | 0, 0 | 1e-6 pixel |
+| tess_flux_ratio max relative | 3.139e-16 | 1e-12 |
+| design matrix A relative L2 | 2.744e-18 | 1e-5 |
+| e_psf relative L2 (fitted frames) | 5.776e-16 | 1e-5 |
+| subtracted cube, scaled max | 0 | 1e-5 |
+
+The prediction held: every row passes at floating-point scale.
+
+Run 1 finding (harness defect, fixed before run 2): the first harness left pixel (12, 7), meant as the persistent bad pixel, finite in the all-zero frame 41, so `persistent_bad_pixels` returned an empty mask in both paths and the control did not exercise it. The fix sets that pixel NaN in frame 41. Run 1 passed every other row at the same magnitudes (A 2.744e-18, e_psf 5.776e-16, flux ratio 3.139e-16).
+
+Controls on the verdict tool: `compare ref ref` exits 0; `compare ref bad` exits 1 with 3 failing rows, where `bad` is the candidate with A scaled by 1+1e-4, gaia_x shifted by 1e-5 and one fail flag flipped. The unit tests (8 passed in 4 s; the first run under the host's load took 193 s) run under `-W error`; reversing the sign of the `y` weight of `bilinear` makes `test_interpolation_matches_independent_kernel` fail. `ruff format --check`, `ruff check` and `mypy` (from `gororoba_quantum/`) pass on the touched files.
+
+Scope of the claim: one synthetic cutout of 40 x 40 pixels and 60 frames on one host and one pair of library stacks, with a TAN-SIP WCS and 147 modelled stars. The real sector-39 comparison, a larger Gaia cone and the stock `Source_cut` path with network answers are not run.
+
+## Open decisions
+
+- astropy is absent from `requirements.txt` and the pinned CI venv, so the hosted `tests` check skips `tests/test_tess_tglc_star_model.py`. Pinning astropy 8.0.x adds the CI coverage; the pins and lock files are untouched here.
+- The QRNG ledger row for index 1 of the draw above (script `scripts/tess_tglc_equivalence.py`, flag `--seed`) is not added: `ci/seed_provenance.py --add-runtime` reads the retained tree under `results/`, which this change does not extend.
+- `tess/star_subtract.py::fit_cube` pickles the source (the whole cube) once per worker through `parallel.ordered_map`; a full sector cube needs a memory check before the pilot uses it.

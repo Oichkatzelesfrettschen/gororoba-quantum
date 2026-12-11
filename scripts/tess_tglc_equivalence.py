@@ -118,6 +118,7 @@ def synthetic_cutout(seed: int) -> dict[str, Any]:
     cube[:, 30, 10] = np.where(np.arange(NT) % 2 == 0, 90000.0, cube[:, 30, 10])
     cube[BAD_FRAMES[0]] = np.nan
     cube[BAD_FRAMES[1]] = 0.0
+    cube[BAD_FRAMES[1], 12, 7] = np.nan
     quality = np.zeros(NT, dtype=np.int32)
     quality[list(BAD_FRAMES)] = 1
     return {"catalog": catalog, "cube": cube, "time": time, "quality": quality, "header": header.tostring(sep="\n")}
