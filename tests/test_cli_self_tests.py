@@ -84,6 +84,8 @@ SELF_TESTS = (
     ("scripts/qet_chain_reference.py", ".", 9),
     ("scripts/cd_astro_nulling.py", ".", 9),
     ("scripts/cd_astro_nulling_extension.py", ".", 9),
+    ("scripts/cd_alternativity_hessian_law.py", ".", 9),
+    ("scripts/cd_sedenion_nullity_predicate.py", ".", 9),
     ("scripts/cataldo_engineering_budget.py", ".", 9),
 )
 

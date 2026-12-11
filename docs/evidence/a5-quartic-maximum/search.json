@@ -1,0 +1,110 @@
+{
+  "controls": {
+    "exact_basis_sedenion_witness": [
+      "32",
+      "24",
+      "88"
+    ],
+    "gradient_relative_error": 2.0562562710360683e-10,
+    "untwisted_uniform": "1024"
+  },
+  "exact_frame_tangent_dimension": 11,
+  "mixed": {
+    "above_threshold": [],
+    "basins_rounded_to_six_digits": {
+      "88.0": 256
+    },
+    "count": 256,
+    "failures": [
+      {
+        "family": "mixed",
+        "final": 88.00000000000003,
+        "gradient": 5.619231915873129e-07,
+        "index": 119,
+        "initial": 55.570410796537,
+        "iterations": 14,
+        "message": "ABNORMAL: ",
+        "status": 2,
+        "success": false
+      },
+      {
+        "family": "mixed",
+        "final": 88.0,
+        "gradient": 2.832091282074414e-06,
+        "index": 183,
+        "initial": 53.386877215410294,
+        "iterations": 14,
+        "message": "ABNORMAL: ",
+        "status": 2,
+        "success": false
+      }
+    ],
+    "gradient_max": 3.5033829475917197e-06,
+    "iteration_range": [
+      12,
+      27
+    ],
+    "maximum": 88.00000000000006,
+    "minimum": 87.99999999999994,
+    "nonstationary_gradient_above_1e-5": []
+  },
+  "sphere": {
+    "above_threshold": [],
+    "basins_rounded_to_six_digits": {
+      "88.0": 256
+    },
+    "count": 256,
+    "failures": [
+      {
+        "family": "sphere",
+        "final": 88.00000000000001,
+        "gradient": 3.5562205550695317e-06,
+        "index": 68,
+        "initial": 58.324613683368334,
+        "iterations": 12,
+        "message": "ABNORMAL: ",
+        "status": 2,
+        "success": false
+      },
+      {
+        "family": "sphere",
+        "final": 88.00000000000003,
+        "gradient": 8.788849178883345e-07,
+        "index": 71,
+        "initial": 51.107576183504364,
+        "iterations": 15,
+        "message": "ABNORMAL: ",
+        "status": 2,
+        "success": false
+      },
+      {
+        "family": "sphere",
+        "final": 88.00000000000003,
+        "gradient": 2.819412858140227e-07,
+        "index": 175,
+        "initial": 55.719101257412724,
+        "iterations": 14,
+        "message": "ABNORMAL: ",
+        "status": 2,
+        "success": false
+      }
+    ],
+    "gradient_max": 5.260509389172148e-06,
+    "iteration_range": [
+      12,
+      26
+    ],
+    "maximum": 88.00000000000006,
+    "minimum": 87.99999999999994,
+    "nonstationary_gradient_above_1e-5": []
+  },
+  "sphere_initial_mean_m2": 1.566578484069078,
+  "unit_tangent_hessian": {
+    "-128": 2,
+    "-192": 4,
+    "-224": 2,
+    "-256": 6,
+    "-320": 6,
+    "0": 11
+  }
+}
