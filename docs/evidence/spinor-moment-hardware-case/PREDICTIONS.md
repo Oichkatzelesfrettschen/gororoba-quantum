@@ -47,3 +47,19 @@ needs no seed. No provider job, emulator job or upload belongs to it.
 H1 or H2 failing means the circuit or the Pauli expansion is wrong. H3 failing contradicts the code-space reading of
 the source's page 9. H4 failing means a measured operator has a trace. An arm off its prediction means the observable
 does not separate the equality spinors from their mutants.
+
+## Addendum after the first run (2026-12-11T03:15Z), before any run of its checks
+
+The first run held H1 to H4 and three arms. The arm with S in place of Z on qubit 4 read 3e-34, not above 1e-3, so H5
+fails on that arm as written above. Mechanism, read from the operators: the t_0j terms act on qubits 0 to 3 alone, so
+the trace over D removes the D phases; each d_0 term pairs D labels a != b, which carry the overlap of the second Bell
+pair, <B_a|B_b> = 0. So |mu_r|^2 depends on the D register only through |c_a|, and a reading of 0 cannot tell the
+equality spinor from a phase variant that leaves V_r. The checks below are new and are run once, as written here.
+
+- **H6.** The r = 4 spinor with D amplitudes c_a e^(i phi_a), at phi = (0, 0.3, 1.1, 2.0) and (0, pi/2, pi, 3 pi/2),
+  reads 0 (below 1e-20).
+- **H7.** The r = 4 state is a stabilizer state, with 64 signed Pauli strings g of expectation 1. The witness
+  W = (1/64) sum_g <g> is its fidelity, read from qubit-wise commuting settings. Predicted: 1 at the r = 4 arm, 1/2 at
+  the S arm (overlap (1 - i)/2), 1/2 at the rank-two arm (overlap 1/sqrt 2), 0 at the relabeled arm, and
+  F + (1 - F)/64 under global depolarizing noise at F = 0.9 and 0.8, each within 1e-12.
+- Exploratory: the number of settings the witness needs.
