@@ -64,3 +64,11 @@ agree bit for bit.
 
 No reader has read 89fff5971 (the record of a failed box), d4af2527e and later (the final-rerun text), the merge of
 main (290e226e2, ee3fae778) or the even-count probe (b9a194875, b658fcb14); the Advisor reads them last.
+
+## Advisor and hosted round
+
+The Advisor read the branch last, through the merge of main and the even-count probe, in two passes; its requests
+(the cross-host overlap check, the probe record with its script, the numpy.convolve trace, the byte replay, the
+record wording) are carried out above. A second run of c913bdbeb on the aarch64 host wrote identical bytes (sha256
+c891f4f4). The hosted Codex round on 26c96fb24 (one round, requested by scripts/codex_review_request.sh) ended clean
+at 04:45 UTC on 2026-12-11.
