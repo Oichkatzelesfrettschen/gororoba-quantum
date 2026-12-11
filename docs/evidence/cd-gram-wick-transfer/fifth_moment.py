@@ -103,6 +103,7 @@ def moment(order: int) -> Fraction:
     wick.require(order in counts, "unsupported moment")
     words = matchings(order)
     wick.require(len(words) == counts[order], "pairing count")
+    wick.require(len(set(words)) == counts[order], "expected distinct pairings")
     weights = Counter(representative(word) for word in words)
     values = wick.parallel.ordered_map(limit, list(weights))
     return sum((n * value for n, value in zip(weights.values(), values, strict=True)), Fraction(0))

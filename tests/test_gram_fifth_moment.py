@@ -52,3 +52,11 @@ def test_direct_matchings() -> None:
     for word in words:
         fifth.wick.require(tuple(dict.fromkeys(word)) == tuple(range(5)), "first occurrence")
         fifth.wick.require(all(word.count(label) == 2 for label in range(5)), "pair multiplicity")
+
+
+def test_duplicate_replaces_a_pairing(monkeypatch: pytest.MonkeyPatch) -> None:
+    words = fifth.matchings(2)
+    words[-1] = words[0]
+    monkeypatch.setattr(fifth, "matchings", lambda order: words)
+    with pytest.raises(ValueError, match="distinct pairings"):
+        fifth.moment(2)
