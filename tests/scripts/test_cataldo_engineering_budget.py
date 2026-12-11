@@ -7,6 +7,7 @@ built. The literal strings hold on every CPU, since no float enters a value."""
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from fractions import Fraction
 from functools import partial
 from typing import Any
@@ -114,8 +115,9 @@ def test_ball_refuses_a_negative_base_and_a_node_outside_its_grammar() -> None:
         ceb.ball(sp.asin(sp.Integer(2)))
     with pytest.raises(RuntimeError, match="log of a number that is not positive"):
         ceb.ball(sp.log(sp.Integer(-2), evaluate=False))
-    with pytest.raises(RuntimeError, match="no ball rule"):
-        ceb.ball(sp.acos(sp.Rational(1, 3)))
+    for outside in (sp.acos(sp.Rational(1, 3)), sp.log(sp.Integer(8), sp.Integer(2), evaluate=False)):
+        with pytest.raises(RuntimeError, match="no ball rule"):
+            ceb.ball(outside)
     # asin(1/2) = pi/6 and asinh(3/4) = log(2), by sqrt(1 + 9/16) = 5/4.
     for left, right in (
         (sp.asin(sp.Rational(1, 2), evaluate=False), sp.pi / 6),
@@ -392,19 +394,37 @@ def test_validate_binds_the_affine_exponent_between_the_samples() -> None:
         ceb.validate_factors(forms)
 
 
-def test_factor_certificates_reject_an_antiderivative_of_f_that_starts_off_zero(
-    monkeypatch: pytest.MonkeyPatch,
+def acos_offset(form: Any) -> Any:
+    # The derivative of the asin form with the value -pi sqrt(omega) at t = 0.
+    return -2 * sp.sqrt(ceb.BRANCH) * sp.acos(ceb.TVAR / sp.sqrt(ceb.BRANCH + 1))
+
+
+def sign_flip_past_six(form: Any) -> Any:
+    # Equal to the asin form at every sample, all of which lie below 6, and to its negative beyond.
+    return sp.sqrt((6 - ceb.BRANCH) ** 2) / (6 - ceb.BRANCH) * form
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [(acos_offset, "the antiderivative of F starts off zero"), (sign_flip_past_six, "the antiderivative of F fails")],
+)
+def test_factor_certificates_reject_a_wrong_antiderivative_of_f(
+    monkeypatch: pytest.MonkeyPatch, change: Callable[[Any], Any], message: str
 ) -> None:
-    # -2 sqrt(omega) acos(t/sqrt(omega + 1)) has the derivative of the asin form and the value -pi sqrt(omega) at 0.
     primitive = ceb.proper_primitive
+    monkeypatch.setattr(
+        ceb, "proper_primitive", lambda positive: change(primitive(True)) if positive else primitive(False)
+    )
+    with pytest.raises(RuntimeError, match=f"^{message} on omega > 0"):
+        ceb.factor_certificates(ceb.build_forms())
 
-    def shifted(positive: bool) -> Any:
-        if positive:
-            return -2 * sp.sqrt(ceb.BRANCH) * sp.acos(ceb.TVAR / sp.sqrt(ceb.BRANCH + 1))
-        return primitive(positive)
 
-    monkeypatch.setattr(ceb, "proper_primitive", shifted)
-    with pytest.raises(RuntimeError, match="^the antiderivative of F starts off zero on omega > 0"):
+def test_factor_row_holds_each_positive_sample_above_the_product_floor(monkeypatch: pytest.MonkeyPatch) -> None:
+    # A floor of 1/2 + 1/omega is 7/10 at omega = 5, above the product 0.636657 there.
+    monkeypatch.setattr(ceb, "product_floor", lambda omega: (1 + 2 / omega) / 2)
+    with pytest.raises(RuntimeError, match="^proper-volume product at omega = 5"):
+        ceb.factor_row(ceb.OMEGA / 2, ceb.OMEGA - 1, Fraction(5))
+    with pytest.raises(RuntimeError, match="^the floor of the proper-volume product moved"):
         ceb.factor_certificates(ceb.build_forms())
 
 
@@ -424,10 +444,23 @@ def test_agrees_holds_the_window_and_refuses_wide_or_unbounded_enclosures() -> N
         one = arb(1)
         loose = acb(one, arb(0, 1))
         unbounded = one / arb(0)
-        cases = [(one + one / 10**61, one), (one + one / 10**59, one), (loose, one), (unbounded, one), (one, unbounded)]
+        tilt = arb(1) / 10**61 * 4
+        above, below = acb(one, arb(tilt, tilt)), acb(one, arb(-tilt, tilt))
+        cases = [
+            (one + one / 10**61, one),
+            (above, one),
+            (one + one / 10**59, one),
+            (loose, one),
+            (unbounded, one),
+            (one, unbounded),
+            (above, below),
+        ]
         verdicts = [ceb.agrees(found, expected) for found, expected in cases]
-    if verdicts != [True, False, False, False, False]:
-        raise AssertionError(f"1e-61 apart, 1e-59 apart, imaginary part [-1, 1], unbounded twice: {verdicts}")
+    if verdicts != [True, True, False, False, False, False, False]:
+        raise AssertionError(
+            "1e-61 apart, imaginary part [0, 8e-61], 1e-59 apart, imaginary part [-1, 1], unbounded twice, "
+            f"imaginary parts [0, 8e-61] and [-8e-61, 0]: {verdicts}"
+        )
 
 
 def test_ball_decimal_refuses_a_ball_on_a_rounding_boundary() -> None:

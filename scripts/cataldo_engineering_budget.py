@@ -196,7 +196,7 @@ def ball(number: Any) -> Any:
         require(bool(base > 0), f"rational power of a base that is not positive: {number.base}")
         root = base if number.exp.q == 1 else base.root(int(number.exp.q))
         return root ** int(number.exp.p)
-    if number.func in (sp.asin, sp.asinh, sp.log):
+    if number.func in (sp.asin, sp.asinh, sp.log) and len(number.args) == 1:
         inner = ball(number.args[0])
         if number.func is sp.asinh:
             return inner.asinh()
@@ -280,18 +280,18 @@ def agrees(found: Any, expected: Any) -> bool:
     """Whether two enclosures of real numbers differ by less than 1e-60.
 
     Both numbers lie in the hull of the two real enclosures, so the width of that hull bounds their difference.
-    Each enclosure must be finite, and its imaginary part must hold zero inside the same width.
+    Each enclosure must be finite with an imaginary part that holds zero, and the hull of the two imaginary parts
+    must be as narrow.
     """
-    window = Fraction(1, 10**60)
     pair = (flint.acb(found), flint.acb(expected))
-    for value in pair:
-        if not value.is_finite() or not value.imag.contains(flint.arb(0)):
+    if not all(value.is_finite() and value.imag.contains(flint.arb(0)) for value in pair):
+        return False
+    for parts in ([value.real for value in pair], [value.imag for value in pair]):
+        low = min(end_fraction(part.lower()) for part in parts)
+        high = max(end_fraction(part.upper()) for part in parts)
+        if high - low >= Fraction(1, 10**60):
             return False
-        if end_fraction(value.imag.upper()) - end_fraction(value.imag.lower()) >= window:
-            return False
-    low = min(end_fraction(value.real.lower()) for value in pair)
-    high = max(end_fraction(value.real.upper()) for value in pair)
-    return high - low < window
+    return True
 
 
 def integral_agrees(integrand: Callable[[Any, bool], Any], closed: Any) -> bool:
@@ -320,6 +320,11 @@ def proper_primitive(positive: bool) -> Any:
     return 2 * sp.sqrt(1 + BRANCH) * sp.asinh(TVAR / sp.sqrt(BRANCH))
 
 
+def product_floor(omega: Any) -> Any:
+    """1/2 + 1/(2 omega), which the proper-volume product (F (1 + omega)/omega)^2/8 exceeds on omega > 0."""
+    return (1 + 1 / omega) / 2
+
+
 def proper_closed(omega: Fraction) -> Any:
     """F(omega) as a ball: the antiderivative that factor_certificates differentiates, at t = 1 less at t = 0."""
     require(omega > 0 or omega < -1, f"omega = {omega} lies outside omega > 0 and omega < -1")
@@ -341,7 +346,7 @@ def factor_row(affine_exponent: Any, lapse_exponent: Any, omega: Fraction) -> di
 
     Each closed form lies within 1e-60 of the ball quadrature of its integrand. (1 + omega)/(2 omega) times the
     quadrature of the affine integrand of the source metric lies within 1e-60 of the closed form of A and of the
-    quadrature of the A integrand.
+    quadrature of the A integrand. On omega > 0 the proper-volume product exceeds product_floor.
     """
     at = {OMEGA: sp.Rational(omega.numerator, omega.denominator)}
     exponent = fraction(sp.sympify(affine_exponent).subs(at))
@@ -357,6 +362,8 @@ def factor_row(affine_exponent: Any, lapse_exponent: Any, omega: Fraction) -> di
         require(agrees(scaled, affine), f"affine factor at omega = {omega}: the source integral misses the Euler form")
         require(agrees(scaled, direct), f"affine factor at omega = {omega}: the source integral misses the integral")
         product = (proper * flint.arb(rational((1 + omega) / omega))) ** 2 / 8
+        above = omega < 0 or bool(product > flint.arb(rational(product_floor(omega))))
+        require(above, f"proper-volume product at omega = {omega}: at or below 1/2 + 1/(2 omega)")
         return {
             "omega": str(omega),
             "proper_over_coordinate_factor": ball_decimal(proper),
@@ -389,13 +396,15 @@ def factor_certificates(forms: dict[str, Any]) -> None:
     With u = r0/r = 1 - t^2: 1 - b/r = (1 - u)(1 + u/omega), kappa (rho + p_r) r0^2 = -((1 + omega)/omega) u^4 and
     e^(2 phi) = (1 + u/omega)^(1 - omega), Cataldo eq. (41). F integrates 2 dt/sqrt(1 + (1 - t^2)/omega); on each
     branch the antiderivative of proper_primitive vanishes at t = 0 and has that integrand as its derivative, and
-    proper_closed evaluates the same expression at t = 1. The two-sided affine integral is
+    proper_closed evaluates the same expression at t = 1. Its continuity on 0 <= t <= 1 is read from its form, asin
+    of an argument below 1 and asinh, and is tested by the quadratures alone. The two-sided affine integral is
     -(2 (1 + omega)/(omega kappa r0)) J, with J the integral of u^2 (1 + u/omega)^(omega/2 - 1)/sqrt(1 - u) over
     0 < u < 1, and A = ((1 + omega)/(2 omega)) J: the derivative of u sqrt(1 - u) (1 + u/omega)^(omega/2) leaves a
-    polynomial identity, and the boundary term vanishes at u = 1 where the bracket 1 + u/omega stays positive, which
-    the two branches give and -1 <= omega < 0 does not. On omega > 0 the bracket of F is 1 + 1/omega - t^2/omega, at
-    most 1 + 1/omega, so F is at least 2/sqrt(1 + 1/omega) and the proper-volume product (F (1 + omega)/omega)^2/8
-    is at least 1/2 + 1/(2 omega).
+    polynomial identity, and the boundary term vanishes at u = 0 by its factor u and at u = 1 where the bracket
+    1 + u/omega stays positive, which the two branches give and -1 <= omega < 0 does not. On omega > 0 the bracket
+    of F is 1 + 1/omega - t^2/omega, below 1 + 1/omega, so F exceeds 2/sqrt(1 + 1/omega) and the proper-volume
+    product (F (1 + omega)/omega)^2/8 exceeds product_floor; the script settles the two identities, and the
+    comparison of the integrals follows from them.
     """
     u = sp.Symbol("u", positive=True)
     bracket = 1 + u / OMEGA
@@ -411,18 +420,15 @@ def factor_certificates(forms: dict[str, Any]) -> None:
     for positive, name in ((True, "omega > 0"), (False, "omega < -1")):
         omega = branch_omega(positive)
         primitive = proper_primitive(positive)
-        rate = sp.diff(primitive, TVAR)
-        square = sp.simplify(rate**2 * _bracket(omega, TVAR) - 4)
-        require(square == 0, f"the antiderivative of F fails on {name}")
-        # The square fixes the size of the rate, which then has no zero on 0 < t < 1; one point fixes its sign.
-        require(rate.subs({BRANCH: 1, TVAR: sp.Rational(1, 2)}) > 0, f"the antiderivative of F falls on {name}")
+        # The positive root of the bracket fixes the sign of the rate at every omega of the branch.
+        rate = sp.simplify(sp.diff(primitive, TVAR) * sp.sqrt(_bracket(omega, TVAR)))
+        require(rate == 2, f"the antiderivative of F fails on {name}")
         require(primitive.subs(TVAR, 0) == 0, f"the antiderivative of F starts off zero on {name}")
         # The bracket is linear in u and equals 1 at u = 0, so a positive value at u = 1 keeps it positive between.
         end = sp.cancel(bracket.subs({u: 1, OMEGA: omega}))
         require(end.is_positive is True, f"the bracket 1 + u/omega is not positive at u = 1 on {name}")
     half = (forms["lapse_exponent"] + 1) / 2
     primitive = u * sp.sqrt(1 - u) * bracket**half
-    require(primitive.subs(u, 0) == 0, "the boundary term of the affine reduction stays at u = 0")
     # d(primitive)/du equals this polynomial times (1 + u/omega)^(half - 1)/sqrt(1 - u), the weight of J.
     slope = sp.simplify(sp.diff(primitive, u) * sp.sqrt(1 - u) * bracket ** (1 - half))
     remainder = sp.expand((1 - u) * bracket - slope - (1 + OMEGA) / (2 * OMEGA) * u**2)
@@ -430,10 +436,7 @@ def factor_certificates(forms: dict[str, Any]) -> None:
     shortfall = sp.cancel(1 + 1 / BRANCH - TVAR**2 / BRANCH - _bracket(BRANCH, TVAR))
     require(shortfall == 0, "the bracket of F differs from 1 + 1/omega - t^2/omega on omega > 0")
     floor = (2 / sp.sqrt(1 + 1 / BRANCH) * (1 + BRANCH) / BRANCH) ** 2 / 8
-    require(
-        sp.cancel(floor - sp.Rational(1, 2) - 1 / (2 * BRANCH)) == 0,
-        "the floor of the proper-volume product differs from 1/2 + 1/(2 omega)",
-    )
+    require(sp.cancel(floor - product_floor(BRANCH)) == 0, "the floor of the proper-volume product moved")
 
 
 def affine_exact_values() -> tuple[Any, Any, Any, Any]:
