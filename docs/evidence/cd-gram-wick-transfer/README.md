@@ -147,3 +147,42 @@ export PYTHON dir
 ```
 
 The [predictions](PREDICTIONS.md) precede the first execution.
+
+## The limiting fifth moment
+
+The [exact record](fifth.json) gives 87970/1953. This lies below
+5520797/120125 by 6926461/7567875. The fifth moment therefore does
+not force mass beyond four by this test.
+
+For a law on [0,4], the Gram matrix of 1, x, x² against (4−x) times
+the law is positive semidefinite. With moments 1, 1, 2, 5, t, u
+starting at order zero, its rows are (3,2,3), (2,3,20−t) and
+(3,20−t,4t−u). The leading block has determinant 5. Its Schur
+complement gives u ≤ 4t − (27 − 12(20−t) + 3(20−t)²)/5.
+Substituting t = 2216/155 gives the cap.
+
+For each of the 945 pairings, divide the signed sum by d⁶.
+The five labels and trace index then have independent uniform bits.
+The remaining sphere factor d⁴/((d+2)(d+4)(d+6)(d+8)) tends to one.
+Even cyclic shifts preserve the alternating trace. Transposition
+reverses the word and toggles every transpose, restoring the same
+alternation. Relabeling summed indices preserves the sum.
+
+Each new bit row h cuts the kernel K to J = K ∩ h⊥. Let w(K,J)
+sum the doubling signs over the rows giving that child. The sign
+rules above apply to six variables because they use only membership
+of a, b and a XOR b in K. Write F_n(K) for the expected product of
+the next n signs. F_0 = 1 and F_(n+1)(K) = Σ_J w(K,J) F_n(J)/64.
+At the zero subspace the diagonal sum is 64 or 0, checked for every
+representative. Its limit is therefore 1 or 0 respectively.
+For nonzero K at most 32 rows preserve K. Induct on dimension.
+The proper-child terms converge by induction and the self coefficient
+has absolute value at most 1/2. Iterating the scalar recurrence gives
+a convergent geometric convolution, hence
+
+    F(K) = Σ_(J proper) w(K,J) F(J) / (64 − w(K,K)).
+
+The initial kernel contains every form. Summing its limits counts
+each pairing once. The same calculation with 32 rows and 105 pairings
+recovers 2216/155. Replay with
+`"$PYTHON" -B -W error fifth_moment.py --check fifth.json`.

@@ -1725,6 +1725,17 @@
     {
       "suite": "core",
       "cwd": "docs/evidence/cd-gram-wick-transfer",
+      "cmd": "\"$PYTHON\" -B -W error fifth_moment.py --check fifth.json",
+      "name": "core-cd-gram-fifth-moment",
+      "seconds": 13.0,
+      "workers": 1,
+      "replays": [
+        "docs/evidence/cd-gram-wick-transfer/fifth.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": "docs/evidence/cd-gram-wick-transfer",
       "cmd": "\"$PYTHON\" -B -W error ../../../ci/replay_check.py record.json -- sh -c 'exec \"$PYTHON\" -B -W error wick_transfer.py >\"$1\"' sh '{out}'",
       "name": "core-cd-gram-wick-transfer",
       "seconds": 9.0,
