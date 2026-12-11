@@ -45,7 +45,8 @@ C-slice driver). Review tier T3.
 
 ## Next discriminating step
 
-A timed arc pilot decides between the estimates: one turning-region arc, the high corner of the rectangle and the
+The probe below times the outer leg at two arcs. The rest of the pilot stays open, since the throat leg and the disk
+test are not built. A timed arc pilot decides between the estimates: one turning-region arc, the high corner of the rectangle and the
 low-margin arc at C = 4 (smallest sampled normalized modulus 0.159), each timed separately for the throat leg, the
 outer leg from rho_l(400) and the disk test. Its prediction is written first: per-arc time within the codex range
 of 2 to 30 s for the outer leg. A per-arc time above 30 s, or a cap rejection under narrowing on the upper left
@@ -67,9 +68,12 @@ corner.
 
 ## Results of the obstruction probe
 
-Run at 02:41 UTC on 2026-12-11, both cases in parallel at nice 19 beside another job; probe script sha256
-`f1f6a8f66bb2172ab2dc0a19d3100dfc6d9e88e070342b8ed2536c0fb6e2fb80` (it calls `integrate` with VERBOSE on and prints
-one JSON line), `outer_tail_riccati.py` sha256 `eb69771679fe16d107ee435be7c313874e95e3ef10f7fef3eb17e90d776f4b89`.
+First run at 02:41 UTC on 2026-12-11 from a scratch copy of the probe; the retained run of `even_count_probe.py`
+(gororoba-quantum PR 1224, commit `b9a194875`, sha256
+`66e738eb5d1cc143bf170d81058fe3efc640a9b508bd22a99600a66e08e02bfa`) reproduces every value below and records the step
+log summary in `even-count-probe.json` (sha256 `ff2af9f613c3a7a28e9844fcba9ee697a9603e8ddf81229d0c6baaa22f595ffc`).
+Both cases ran in parallel at nice 19 beside another job, with `outer_tail_riccati.py` sha256
+`eb69771679fe16d107ee435be7c313874e95e3ef10f7fef3eb17e90d776f4b89`.
 
 | # | Measured | Verdict |
 |---|---|---|
@@ -79,7 +83,9 @@ one JSON line), `outer_tail_riccati.py` sha256 `eb69771679fe16d107ee435be7c31387
 Reading. The Riccati integrator reaches rho = 1 on the damped left edge and at the oscillatory upper left corner, so
 the linear integrator of the first version of obstruction 1 is unnecessary at both points; the pole lemma gives the
 reason. The relative bound at the corner (8.5e-4) is larger than on the damped edge, and a count needs it small
-against the matching modulus (0.159 at the worst sampled arc). The cost refines: about 190 steps per box or point from 396 to 1,
-about 45 s on this host (the step share of the 75 s run), so 800 arcs cost about 10 core-hours per fixed C for the outer leg, at the upper end
-of the codex range. The open work of item 1 is the throat leg with its remainder bound, the arc driver with C slices
+against the matching modulus (0.159 at the worst sampled arc). The cost refines from the logged clock: P1 spends 189 steps and
+45.5 s inward of rho = 396, so 800 arcs cost about 10 core-hours per fixed C for the outer leg on this host. That
+exceeds the 30 s per arc of the pilot's falsifier below. The host runs this integrator 2.75 times slower than the x86
+compute workstation (25,865 s against 9,416 s of item time for the same Riccati record), which scales the leg to
+about 17 s per arc and 3.7 core-hours per fixed C there, inside the codex range. The open work of item 1 is the throat leg with its remainder bound, the arc driver with C slices
 around the crossings, and the disk test; obstructions 2 and 3 stand.
