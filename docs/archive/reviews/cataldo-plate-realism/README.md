@@ -126,6 +126,13 @@ gain `eta_E(g S) / (f eta_E(S))` on a 384-node global rule.
 Every tested cell with Gamma at or above `sqrt(W)` = 0.1 loses, so the gain of the lossless plasma sheet needs a
 relaxation rate below the square root of its strength. A retained record of relaxed sheets would carry the claim.
 
+## Hosted round
+
+The hosted Codex round on head acbf9b969 raised one finding: the independent float integrator of the test file ran its
+16 plate models at each order in a serial loop, which the repository guide rejects for independent CPU-bound items.
+Fixed in 01ba137bb: the 32 cases run as module-level workers through `parallel.ordered_map`, and the test
+takes `forced_pool` and requires one map of 32 items on a two-worker pool.
+
 ## Open item
 
 A replay of the gold rows with tabulated optical data decides the inference of section E2. It needs an optical table
