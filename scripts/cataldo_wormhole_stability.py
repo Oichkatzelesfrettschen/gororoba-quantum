@@ -870,15 +870,20 @@ def _bronnikov_item(item: tuple[str, int, float], grid: tuple[int, int] = GRID_N
     return out
 
 
-def _search_item(item: tuple[str, str], grid: tuple[int, int] = GRID_N) -> dict[str, Any]:
+def _search_row(
+    item: tuple[str, str], grid: tuple[int, int] = GRID_N
+) -> tuple[dict[str, Any], dict[str, tuple[np.ndarray, np.ndarray]]]:
+    """One search row, and the spectra it read: the coarse and the fine grid at each map scale."""
     omega_s, closure = item
     omega = Fraction(omega_s)
     fs, weight, speed = _background_lambdas(omega, closure)
     out: dict[str, Any] = {"omega": omega_s, "closure": closure}
     grids: dict[str, dict[str, Any]] = {}
+    spectra: dict[str, tuple[np.ndarray, np.ndarray]] = {}
     for scale in GRID_SCALES:
         lo = _spectrum(fs, weight, grid[0], scale)
         hi = _spectrum(fs, weight, grid[1], scale)
+        spectra[str(scale)] = (lo, hi)
         conv = _converged(hi, lo)
         grids[str(scale)] = {
             "max_re_s2_n_lo": float(np.max(lo.real)),
@@ -919,7 +924,11 @@ def _search_item(item: tuple[str, str], grid: tuple[int, int] = GRID_N) -> dict[
             out["verdict"] = "none found in this bounded search"
     else:
         out["verdict"] = "unresolved: grids disagree"
-    return out
+    return out, spectra
+
+
+def _search_item(item: tuple[str, str], grid: tuple[int, int] = GRID_N) -> dict[str, Any]:
+    return _search_row(item, grid)[0]
 
 
 def _cross_check_summary(probe: list[dict[str, Any]]) -> dict[str, Any]:

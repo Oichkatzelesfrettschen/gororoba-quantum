@@ -105,6 +105,7 @@ RECORD_CHECKS = (
         "--check docs/evidence/cataldo-engineering-budget/budget.json",
         8,
     ),
+    ("scripts/cataldo_growth_times.py", ".", "--check docs/evidence/cataldo-wormhole/growth-times.json", 8),
 )
 
 
