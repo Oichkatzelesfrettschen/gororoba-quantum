@@ -97,4 +97,5 @@ Scope of the claim: one synthetic cutout of 40 x 40 pixels and 60 frames on one 
 
 - astropy is absent from `requirements.txt` and the pinned CI venv, so the hosted `tests` check skips `tests/test_tess_tglc_star_model.py`. Pinning astropy 8.0.x adds the CI coverage; the pins and lock files are untouched here.
 - The QRNG ledger row for index 1 of the draw above (script `scripts/tess_tglc_equivalence.py`, flag `--seed`) is not added: `ci/seed_provenance.py --add-runtime` reads the retained tree under `results/`, which this change does not extend.
+- The retained import-root mapping of `docs/state/hypercomplex-libraries/libraries.json` gains four empty entries (astropy, erfa, tess, tglc): the inventory test requires a key for every external import root, and the generator needs an environment with the distributions installed. A regeneration would map astropy and pyerfa to library rows.
 - `tess/star_subtract.py::fit_cube` pickles the source (the whole cube) once per worker through `parallel.ordered_map`; a full sector cube needs a memory check before the pilot uses it.

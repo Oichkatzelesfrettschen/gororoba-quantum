@@ -6013,6 +6013,7 @@
   "anyio": [
    "anyio"
   ],
+  "astropy": [],
   "cayley_dickson": [],
   "clifford": [
    "clifford"
@@ -6026,6 +6027,7 @@
   "cvxpy": [
    "cvxpy"
   ],
+  "erfa": [],
   "exqalibur": [
    "exqalibur"
   ],
@@ -6147,6 +6149,8 @@
   "sympy": [
    "sympy"
   ],
+  "tess": [],
+  "tglc": [],
   "threadpoolctl": [
    "threadpoolctl"
   ],
