@@ -216,14 +216,21 @@ explicitly separate mathematical existence from physical realizability:
   responds; full dynamical stability remains open.
 - **Relation to `A_5` nullity strata** [R][I]: light-cone nullity (`k^mu k_mu = 0` in signature `(-,+,+,+)`) is a
   predicate on a vector, and kernel nullity (`dim ker L_y` on `R^32` in the `A_5` program) is an integer rank
-  deficiency. The two share a quadratic-form zero locus: on the real slice `y = sum x_a e_a + t e_26`,
-  `a in {1,3,4,5,6,7}`, `det L_y = (r^2 - t^2)^4 (r^2 + t^2)^12`, so `dim ker L_y = 4` exactly on the null cone
-  `r^2 = t^2` of signature (6,1) ([findings ledger](../../evidence/a5-exceptional-fibers/ledger.tsv), rows A5-612 to
-  A5-614). The cone lies in the coefficient space of the algebra, no boost acts covariantly on `L_y` (A5-615), and
-  the same cone recurs on other slices and levels of the Cayley-Dickson tower (A5-616, A5-618, A5-621). No retained
-  result carries `omega`, `r_0`, `b(r)` or the stability spectrum into an `A_5` invariant or back; a tetrad composed
-  with a (3,1) subslice exists for every Lorentzian metric and separates none. Falsifier: an `A_5` invariant that
-  depends on `omega` or `r_0`, or a number of this wormhole predicted from `A_5` data.
+  deficiency. The two share a quadratic-form zero locus on one real slice
+  ([record](../../evidence/a5-null-slice-boost-algebra/README.md);
+  [findings ledger](../../evidence/a5-exceptional-fibers/ledger.tsv), rows A5-612 to A5-614). For
+  `y = sum x_a e_a + t e_26`, `a in {1,3,4,5,6,7}`, and `|x|^2 = sum x_a^2`, the Gram operator `L_y^T L_y` has
+  eigenvalues `(|x| - t)^2`, `|x|^2 + t^2` and `(|x| + t)^2` with multiplicities 4, 24 and 4, so for `y != 0` the
+  kernel has dimension 4 on the cone `|x|^2 = t^2`, of signature (6,1), and dimension 0 off it. The cone lies in the
+  coefficient space of the algebra. No boost `w` of the slice admits constant matrices with
+  `X L_y + L_y Y = L_(w y)` (A5-615): such a pair makes `d/ds log det L_y` constant along the boost, and it equals
+  `48 t x_1 / (|x|^2 + t^2)`, on the slice and on each (3,1) restriction that holds the boost plane. A null point
+  has nullity 4 on each of the 51 scanned slices of dimensions 16, 32 and 64 (A5-616), so the cone does not single
+  out `A_5` (A5-621). No retained result carries `omega`, `r_0`, `b(r)` or the stability spectrum into an `A_5`
+  invariant or back. At each point a local orthonormal tetrad maps the tangent light cone onto a (3,1) restriction
+  of the slice cone, for every Lorentzian metric alike, so the map separates none. Falsifier: a retained result that
+  carries `omega`, `r_0`, `b(r)` or the stability spectrum into an `A_5` invariant, or predicts one of them from
+  `A_5` data.
 - **Vacuum extraction / QET boundary**: Local passive vacuum states cannot yield net extracted energy without
   nonlocal measurement injection (Pusz-Woronowicz passivity and Hotta QET controls in
   [pais-claims-falsification.md](pais-claims-falsification.md)) [R].
