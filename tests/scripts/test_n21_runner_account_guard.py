@@ -3,6 +3,8 @@
 A named saved account or a nonempty QISKIT_IBM_TOKEN, which QiskitRuntimeService() takes before the saved default,
 exits 2 before "$PYTHON" runs; the dose runner's --submit exits 2 in every environment. The control runs each runner
 in a clean environment and shows that it reaches "$PYTHON", here a stand-in that records its call and fails the plan.
+Each runner takes the working directory as the repository root and writes its plan logs under docs/local/ there, so
+every case runs from a temporary git root holding the gororoba_quantum/live_run.py the runners check for.
 """
 
 from __future__ import annotations
@@ -24,6 +26,16 @@ def _expect(condition: bool, message: str) -> None:
         raise AssertionError(message)
 
 
+def _root(tmp_path: Path) -> Path:
+    root = tmp_path / "root"
+    (root / "gororoba_quantum").mkdir(parents=True)
+    (root / "gororoba_quantum" / "live_run.py").write_text("")
+    ident = ["-c", "user.name=guard", "-c", "user.email=guard@example.invalid"]
+    for step in (["init", "-q"], [*ident, "add", "-A"], [*ident, "commit", "-q", "-m", "root"]):
+        subprocess.run(["git", "-C", str(root), *step], check=True, capture_output=True)  # noqa: S603, S607
+    return root
+
+
 def _run(tmp_path: Path, runner: str, *args: str, **env: str) -> tuple[int, int]:
     fake = tmp_path / "python"
     fake.write_text(FAKE)
@@ -33,8 +45,8 @@ def _run(tmp_path: Path, runner: str, *args: str, **env: str) -> tuple[int, int]
     base = {k: v for k, v in os.environ.items() if k not in ("GOROROBA_IBM_ACCOUNT", "QISKIT_IBM_TOKEN")}
     base.update(PYTHON=str(fake), STUB_CALLS=str(calls), **env)
     done = subprocess.run(  # noqa: S603
-        ["sh", runner, *args],  # noqa: S607
-        cwd=ROOT,
+        ["sh", str(ROOT / runner), *args],  # noqa: S607
+        cwd=_root(tmp_path),
         env=base,
         capture_output=True,
         text=True,
@@ -65,3 +77,5 @@ def test_a_clean_environment_reaches_python(tmp_path: Path, runner: str) -> None
     code, calls = _run(tmp_path, runner)
     _expect(calls >= 1, f"{runner} never ran PYTHON in a clean environment (exit {code})")
     _expect(code not in (0, 2), f"{runner} exited {code} although the stand-in fails every plan")
+    logs = sorted(p.name for p in (tmp_path / "root" / "docs" / "local").glob("n21-*-plan-*.log"))
+    _expect(bool(logs), f"{runner} wrote no plan log under the temporary root")
