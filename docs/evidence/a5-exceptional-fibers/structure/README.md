@@ -175,7 +175,8 @@ producers below, so their timings, `rtimer` ticks and `isSB` flags are those of 
   `--self-test` runs the verdict logic on good and known-bad rows.
 - `slimgb-degbound-control.jsonl` (`slimgb_degbound.py --control`): the same comparison with `degBound` = 1 and 3 at
   N = 9 and 4 at N = 11. The bases are byte-equal to the unbounded ones, so on this input equality at `degBound` = N does
-  not discriminate a complete bounded basis from an incomplete one; A5-283 stays open on that account.
+  not discriminate a complete bounded basis from an incomplete one; A5-283 stays open on that account. The
+  [review record](../../../archive/reviews/a5-germ-falsifier-extension/record.md) lists the findings of the two readers.
 
 Replay from the tracked headers: `audit.py` (its `main`) reproduced all 42 rows of `invariants.jsonl` and
 `germ_checks.py` all 27 rows of `germ-checks.jsonl` (3.5 s each); the tracked inputs now hold eleven headers per
