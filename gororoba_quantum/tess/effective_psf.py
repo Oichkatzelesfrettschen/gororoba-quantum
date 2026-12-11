@@ -174,7 +174,9 @@ def get_psf(source, factor=2, psf_size=11, edge_compression=1e-4):
 def _low_flux_threshold(flux, usable):
     # NumPy 1 evaluated 0.8 * np.median(float32) in float64 and compared after demoting the threshold to the flux
     # dtype; NumPy 2 rounds 0.8 to float32 first, which moves the threshold by one float32 step for some medians.
-    return flux.dtype.type(np.float64(0.8) * np.median(flux[usable]))
+    # An integer flux array compared against the float64 threshold in both NumPy generations.
+    threshold = np.float64(0.8) * np.median(flux[usable])
+    return flux.dtype.type(threshold) if np.issubdtype(flux.dtype, np.floating) else threshold
 
 
 def fit_psf(
@@ -215,6 +217,9 @@ def fit_psf(
     saturated_index |= flux < _low_flux_threshold(flux, usable)
 
     b = np.delete(flux, saturated_index)
+    # A typed np.float64 power promotes float32 flux under NEP 50; NumPy 1 raised it in the flux dtype.
+    if np.issubdtype(flux.dtype, np.floating):
+        power = flux.dtype.type(power)
     scaler = np.abs(np.delete(flux, saturated_index)) ** power
     b = np.append(b, np.zeros(over_size**2))
     scaler = np.append(scaler, np.ones(over_size**2))

@@ -35,7 +35,10 @@ def build_pixel_mask(flux, base_mask=None, saturation_limit=80000.0, saturation_
     if saturation_limit is not None:
         if not np.isfinite(saturation_limit) or saturation_limit <= 0:
             raise ValueError("saturation_limit must be positive and finite, or None")
-        saturated = np.isfinite(flux) & (flux >= saturation_limit)
+        # NumPy 1 demoted a float scalar to the dtype of a floating array, so a typed np.float64 limit compared in
+        # float32 against float32 flux; NEP 50 keeps the float64 limit and moves the threshold.
+        limit = flux.dtype.type(saturation_limit) if np.issubdtype(flux.dtype, np.floating) else saturation_limit
+        saturated = np.isfinite(flux) & (flux >= limit)
         if saturation_dilation:
             saturated = binary_dilation(saturated, iterations=int(saturation_dilation))
         mask |= saturated
