@@ -202,8 +202,8 @@ def test_saturation_limit_promotes_like_numpy_1_value_based_casting(dtype, value
 @pytest.mark.skipif(bool(np.finfo(np.longdouble).max <= np.finfo(np.float64).max), reason="longdouble is float64 here")
 def test_saturation_limit_of_a_longdouble_keeps_its_own_precision_for_longdouble_flux():
     flux = np.ones((3, 4), dtype=np.longdouble)
-    flux[0, 0], flux[0, 1] = 80000, np.longdouble(80000) + np.ldexp(np.longdouble(1), -60)
-    limit = np.longdouble(80000) + np.ldexp(np.longdouble(1), -60)
+    flux[0, 0], flux[0, 1] = 80000, np.longdouble(80000) + np.ldexp(np.longdouble(1), -40)
+    limit = np.longdouble(80000) + np.ldexp(np.longdouble(1), -40)
     require(np.float64(limit) == 80000.0)
     mask = build_pixel_mask(flux, None, limit, 0)
     require(not mask[0, 0] and mask[0, 1] and mask.sum() == 1)
