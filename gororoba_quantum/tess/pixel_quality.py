@@ -37,11 +37,14 @@ def build_pixel_mask(flux, base_mask=None, saturation_limit=80000.0, saturation_
             raise ValueError("saturation_limit must be positive and finite, or None")
         # NumPy 1 demoted a float scalar to the dtype of a floating array when the value fits that dtype, so a typed
         # np.float64 limit compared in float32 against float32 flux; a value beyond the dtype's finite range stayed
-        # float64. NEP 50 keeps the float64 limit always, which moves the threshold for a fitting value.
+        # float64. NEP 50 keeps the float64 limit always, which moves the threshold for a fitting value. A limit beyond
+        # the float64 range (a longdouble) keeps its own dtype, as NumPy 1 promotion did, since the cast would overflow.
         limit = saturation_limit
         if np.issubdtype(flux.dtype, np.floating):
-            fits = saturation_limit <= float(np.finfo(flux.dtype).max)
-            limit = flux.dtype.type(saturation_limit) if fits else np.float64(saturation_limit)
+            if saturation_limit <= float(np.finfo(flux.dtype).max):
+                limit = flux.dtype.type(saturation_limit)
+            elif saturation_limit <= float(np.finfo(np.float64).max):
+                limit = np.float64(saturation_limit)
         saturated = np.isfinite(flux) & (flux >= limit)
         if saturation_dilation:
             saturated = binary_dilation(saturated, iterations=int(saturation_dilation))

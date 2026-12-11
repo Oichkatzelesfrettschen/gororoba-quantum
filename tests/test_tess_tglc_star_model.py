@@ -156,6 +156,15 @@ def test_saturation_limit_beyond_the_float32_range_compares_in_float64(limit):
     require(not mask.any())
 
 
+@pytest.mark.skipif(np.finfo(np.longdouble).max <= np.finfo(np.float64).max, reason="longdouble is float64 here")
+@pytest.mark.parametrize("dtype", [np.float32, np.float64])
+def test_saturation_limit_beyond_the_float64_range_compares_in_its_own_dtype(dtype):
+    flux = np.full((5, 5), 10.0, dtype=dtype)
+    flux[2, 2] = np.finfo(dtype).max
+    mask = build_pixel_mask(flux, None, np.longdouble("1e400"), 1)
+    require(not mask.any())
+
+
 def test_saturation_limit_at_the_float32_maximum_masks_that_value():
     flux = np.full((5, 5), 10.0, dtype=np.float32)
     flux[2, 2] = np.finfo(np.float32).max
