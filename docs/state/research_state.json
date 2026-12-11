@@ -5938,6 +5938,40 @@
       ]
     },
     {
+      "id": "cd-alternativity-hessian-law",
+      "statement": "For R(a) = tr M_a^2 / |a|^4 on the Cayley-Dickson algebras under cd_core.cd_sign: L-BFGS from 64 Gaussian starts at d = 128 and 16 at d = 256 ends every start at the top-dimensional zero-divisor value 1368 and 5464 within 1e-6 (excess at most 1.8e-12); at each end point the lowest eigenvalue of the analytic tangent Hessian equals -4 (R - 8), that is -5440 and -21824, within 9.1e-11, and exactly 11 tangent eigenvalues lie within 1e-6 times the bound of zero. With the retained values -64, -320 and -1344 at d = 16, 32 and 64 of cd-alternativity-moment-max, the law holds at five levels. At three maximizers per level d = 16, 32 and 64, the lift ((a, 0) + e_d (a, 0)) / sqrt 2 has R = 2 R(a) and tangent gradient norm at most 8.3e-6, and the lift (a, e_1 a) / sqrt 2 has tangent gradient norm 24.5 to 455.9.",
+      "domain": "algebra",
+      "evidence_class": "numerical or stochastic simulation",
+      "status": "established",
+      "boundary": "Floating-point values from a local search at the stated starts, one producer; they support, and cannot prove, the law -4 (R - 8) above d = 64 or that the maximizers form an 11-dimensional family there. The doubling lead (a lifted saddle below the bound landing on a saddle of value 4 R - 8) stays untested: both lifts start from maximizers, and the first is near-critical at R = 2 R(a) while the second is not critical. Predictions were written before the first run. Gate core-cd-alternativity-hessian-law recomputes the whole record from the seed.",
+      "evidence": [
+        {
+          "path": "docs/evidence/cd-alternativity-hessian-law/record.json",
+          "sha256": "1858867c30271ee8ef253ee71e48e4289eadc2077d0a5b80d1d6deca77876fdb"
+        }
+      ],
+      "documents": [
+        "docs/evidence/cd-alternativity-hessian-law/README.md",
+        "docs/evidence/cd-alternativity-hessian-law/PREDICTIONS.md"
+      ],
+      "gates": {
+        "core-cd-alternativity-hessian-law": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "cd_core.cd_sign doubling convention (a, b)(c, d) = (ac - conj(d) b, da + b conj(c))",
+        "BCDI Theorem 8.2 value R = 8 + (4^(n-1) - 16)/3 as stated in docs/notes/0905.2987.md"
+      ],
+      "depends_on": [
+        "cd-alternativity-moment-max"
+      ],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "cd-alternativity-moment-max"
+      ]
+    },
+    {
       "id": "cd-alternativity-spectral-bound",
       "statement": "For unit a in the Cayley-Dickson algebra of dimension d = 2^n >= 8, R(a) = tr M_a^2 <= d^2/8 - d + 8 with M_a = L_a^T L_a: 8, 24, 104 and 456 at d = 8, 16, 32 and 64. The bound is the maximum of the sum of squares over spectra that contain 1 (BCDI Proposition 3.13), sum to d (3.17), come in blocks of four equal values (3.20) and lie in [0, d/8] (Corollary 4.8), attained at the vertex with one block at d/8 and one at d/8 - 1. It is sharp at d = 8 and 16, where top-dimensional zero divisors reach it, and exceeds the zero-divisor value 88 at d = 32.",
       "domain": "algebra",

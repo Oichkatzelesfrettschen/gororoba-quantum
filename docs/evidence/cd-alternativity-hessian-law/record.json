@@ -1,0 +1,125 @@
+{
+ "hessian": [
+  {
+   "bound": "1368",
+   "dim": 128,
+   "lowest_max": -5440.0,
+   "lowest_min": -5440.0,
+   "max_excess": 6.82121026e-13,
+   "max_law_deviation": 2.18278728e-11,
+   "null_counts": {
+    "11": 64
+   },
+   "predicted_lowest": -5440.0,
+   "reach_bound": 64,
+   "starts": 64,
+   "top_max": 9.15719924e-06
+  },
+  {
+   "bound": "5464",
+   "dim": 256,
+   "lowest_max": -21824.0,
+   "lowest_min": -21824.0,
+   "max_excess": 1.8189894e-12,
+   "max_law_deviation": 9.09494702e-11,
+   "null_counts": {
+    "11": 16
+   },
+   "predicted_lowest": -21824.0,
+   "reach_bound": 16,
+   "starts": 16,
+   "top_max": 5.87647362e-05
+  }
+ ],
+ "lifts": [
+  {
+   "dim": 16,
+   "e_1_critical": 0,
+   "e_d_doubles_R": 3,
+   "maximizers": 3,
+   "observed": [
+    {
+     "e_1_gradient": 35.7545378,
+     "e_1_ratio": 2.21961414,
+     "e_d_gradient": 3.21637877e-14,
+     "e_d_ratio": 2.0
+    },
+    {
+     "e_1_gradient": 24.5041989,
+     "e_1_ratio": 2.5822651,
+     "e_d_gradient": 8.70234431e-09,
+     "e_d_ratio": 2.0
+    },
+    {
+     "e_1_gradient": 28.3894258,
+     "e_1_ratio": 2.49103564,
+     "e_d_gradient": 6.18206864e-07,
+     "e_d_ratio": 2.0
+    }
+   ],
+   "reached": 3
+  },
+  {
+   "dim": 32,
+   "e_1_critical": 0,
+   "e_d_doubles_R": 3,
+   "maximizers": 3,
+   "observed": [
+    {
+     "e_1_gradient": 95.9334064,
+     "e_1_ratio": 2.18385345,
+     "e_d_gradient": 5.28329354e-07,
+     "e_d_ratio": 2.0
+    },
+    {
+     "e_1_gradient": 119.169845,
+     "e_1_ratio": 2.13897655,
+     "e_d_gradient": 1.79830189e-08,
+     "e_d_ratio": 2.0
+    },
+    {
+     "e_1_gradient": 157.700051,
+     "e_1_ratio": 1.910786,
+     "e_d_gradient": 8.22648996e-06,
+     "e_d_ratio": 2.0
+    }
+   ],
+   "reached": 3
+  },
+  {
+   "dim": 64,
+   "e_1_critical": 0,
+   "e_d_doubles_R": 3,
+   "maximizers": 3,
+   "observed": [
+    {
+     "e_1_gradient": 364.73759,
+     "e_1_ratio": 2.06773769,
+     "e_d_gradient": 3.5760578e-06,
+     "e_d_ratio": 2.0
+    },
+    {
+     "e_1_gradient": 339.076567,
+     "e_1_ratio": 2.08733894,
+     "e_d_gradient": 8.22794726e-06,
+     "e_d_ratio": 2.0
+    },
+    {
+     "e_1_gradient": 455.882527,
+     "e_1_ratio": 1.98071598,
+     "e_d_gradient": 2.45309214e-06,
+     "e_d_ratio": 2.0
+    }
+   ],
+   "reached": 3
+  }
+ ],
+ "schema": "cd-alternativity-hessian-law/1",
+ "seed": 5887,
+ "verdicts": {
+  "H1_reach": true,
+  "H2_law": true,
+  "H3_nullity": true,
+  "H4_second_order": true
+ }
+}
