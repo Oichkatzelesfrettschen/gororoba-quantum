@@ -1,0 +1,343 @@
+#!/usr/bin/env python3
+"""Equivalence of the vendored TGLC ePSF star model and stock tglc 0.8.1 on one synthetic TESS cutout.
+
+reference --out FILE   runs stock tglc 0.8.1 (its own environment) and writes the arrays below.
+candidate --out FILE   runs gororoba_quantum/tess and imports no tglc.
+compare REF CAND       prints each maximum difference and exits 0 only inside THRESHOLDS.
+
+Both producing modes build the same cutout from --seed: a 40 x 40 pixel, 60 frame cube with 150 Gaia-like rows
+(three of them excluded by magnitude or position), a persistent bad pixel, a transient NaN pixel, saturated
+pixels and two bad frames. No network or catalogue query runs.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import platform
+import sys
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "gororoba_quantum"))
+
+import qrng_seeds  # noqa: E402
+
+NY = NX = 40
+NT = 60
+NSTAR = 150
+SECTOR = 39
+RA0, DEC0 = 150.0, 2.0
+BAD_FRAMES = (17, 41)
+FACTOR, PSF_SIZE, EDGE_COMPRESSION = 2, 11, 1e-4
+POWER, SATURATION_LIMIT, SATURATION_DILATION = 1.4, 80000.0, 1
+
+# Set before the first comparison; a failing threshold is a finding, never retuned.
+THRESHOLDS = {
+    "gaia_position_pixel": 1e-6,
+    "tess_flux_ratio_relative": 1e-12,
+    "design_matrix_relative_l2": 1e-5,
+    "e_psf_relative_l2": 1e-5,
+    "subtracted_cube_scaled": 1e-5,
+}
+ARRAYS = ("fail", "persistent", "gaia_x", "gaia_y", "tess_flux_ratio", "tess_mag", "A", "e_psf", "sub", "cube", "valid")
+
+
+def synthetic_cutout(seed: int) -> dict[str, Any]:
+    from astropy.table import Table
+    from astropy.wcs import WCS, Sip
+
+    rng = np.random.default_rng(seed)
+    scale = 21.0 / 3600.0
+    angle = 0.31
+    wcs = WCS(naxis=2)
+    wcs.wcs.ctype = ["RA---TAN-SIP", "DEC--TAN-SIP"]
+    wcs.wcs.crval = [RA0, DEC0]
+    wcs.wcs.crpix = [20.5, 20.5]
+    wcs.wcs.cd = scale * np.array([[np.cos(angle), -np.sin(angle)], [np.sin(angle), np.cos(angle)]])
+    a = np.zeros((3, 3))
+    b = np.zeros((3, 3))
+    a[2, 0], a[1, 1], a[0, 2] = 2.0e-5, -1.5e-5, 1.0e-5
+    b[2, 0], b[1, 1], b[0, 2] = -1.0e-5, 2.5e-5, 0.5e-5
+    wcs.sip = Sip(a, b, None, None, wcs.wcs.crpix)
+    header = wcs.to_header(relax=True)
+    wcs = WCS(header)
+
+    x = rng.uniform(-7.0, 46.0, NSTAR)
+    y = rng.uniform(-7.0, 46.0, NSTAR)
+    ra, dec = wcs.all_pix2world(x, y, 0)
+    g = rng.uniform(9.0, 19.0, NSTAR)
+    bp_rp = rng.normal(1.0, 0.4, NSTAR)
+    pmra = rng.normal(0.0, 60.0, NSTAR)
+    pmdec = rng.normal(0.0, 60.0, NSTAR)
+    ref_epoch = np.full(NSTAR, 2016.0)
+    bp = g + 0.5 * bp_rp
+    rp = g - 0.5 * bp_rp
+    g_cat = g.copy()
+    g_cat[3], g_cat[4] = np.nan, 26.0
+    bp[5] = np.nan
+    pmra[6], pmdec[7] = np.nan, np.nan
+    ref_epoch[8] = np.nan
+    catalog = Table(
+        {
+            "DESIGNATION": [f"Gaia DR3 {1000 + i}" for i in range(NSTAR)],
+            "phot_g_mean_mag": g_cat,
+            "phot_bp_mean_mag": bp,
+            "phot_rp_mean_mag": rp,
+            "ra": ra,
+            "dec": dec,
+            "pmra": pmra,
+            "pmdec": pmdec,
+            "ref_epoch": ref_epoch,
+        }
+    )
+
+    time = 1990.0 + np.arange(NT) * (200.0 / 86400.0)
+    yy, xx = np.mgrid[0:NY, 0:NX].astype(float)
+    sigma = 1.1
+    scene = np.zeros((NY, NX))
+    for i in range(NSTAR):
+        if not np.isfinite(g_cat[i]) or g_cat[i] >= 25:
+            continue
+        amplitude = 2.0e5 * 10 ** (-0.4 * (g[i] - 9.0)) / (2 * np.pi * sigma**2)
+        scene += amplitude * np.exp(-((xx - x[i]) ** 2 + (yy - y[i]) ** 2) / (2 * sigma**2))
+    background = 60.0 + 0.4 * (xx - 20) - 0.3 * (yy - 20)
+    cube = np.empty((NT, NY, NX))
+    for t in range(NT):
+        level = 1.0 + 0.02 * np.sin(0.21 * t)
+        mean = level * scene + background + 0.5 * t
+        cube[t] = mean + rng.normal(0.0, 1.0, (NY, NX)) * np.sqrt(np.maximum(mean, 1.0)) * 0.1
+    cube = cube.astype(np.float32)
+    cube[:, 12, 7] = np.nan
+    cube[5, 20, 21] = np.nan
+    cube[3:, 25, 25] = 95000.0
+    cube[:, 30, 10] = np.where(np.arange(NT) % 2 == 0, 90000.0, cube[:, 30, 10])
+    cube[BAD_FRAMES[0]] = np.nan
+    cube[BAD_FRAMES[1]] = 0.0
+    quality = np.zeros(NT, dtype=np.int32)
+    quality[list(BAD_FRAMES)] = 1
+    return {"catalog": catalog, "cube": cube, "time": time, "quality": quality, "header": header.tostring(sep="\n")}
+
+
+def inputs_digest(data: dict[str, Any]) -> str:
+    digest = hashlib.sha256()
+    for name in ("cube", "time", "quality"):
+        digest.update(np.ascontiguousarray(data[name]).tobytes())
+    for name in data["catalog"].colnames:
+        column = data["catalog"][name]
+        if column.dtype.kind in "US":
+            digest.update("\n".join(str(value) for value in column).encode())
+        else:
+            digest.update(np.asarray(column, dtype=float).tobytes())
+    digest.update(data["header"].encode())
+    return digest.hexdigest()
+
+
+def _versions(extra: dict[str, str]) -> dict[str, str]:
+    import astropy
+    import scipy
+
+    return {
+        "python": platform.python_version(),
+        "numpy": np.__version__,
+        "scipy": scipy.__version__,
+        "astropy": astropy.__version__,
+        **extra,
+    }
+
+
+def _pack(data, source_gaia, sector, A, e_psf, sub, fail, persistent, meta) -> dict[str, Any]:
+    cube = data["cube"]
+    valid = np.isfinite(cube) & (cube < SATURATION_LIMIT) & ~persistent[None]
+    return {
+        "fail": fail,
+        "persistent": persistent,
+        "gaia_x": np.asarray(source_gaia[f"sector_{sector}_x"]),
+        "gaia_y": np.asarray(source_gaia[f"sector_{sector}_y"]),
+        "tess_flux_ratio": np.asarray(source_gaia["tess_flux_ratio"]),
+        "tess_mag": np.asarray(source_gaia["tess_mag"]),
+        "A": A,
+        "e_psf": e_psf,
+        "sub": sub,
+        "cube": cube,
+        "valid": valid,
+        "inputs_sha256": np.array(inputs_digest(data)),
+        "meta": np.array(json.dumps(meta, sort_keys=True)),
+    }
+
+
+def _subtract(cube, A, e_psf, size):
+    # The pilot's subtraction, written out here so the reference path shares no code with the candidate.
+    sub = np.full(cube.shape, np.nan, np.float32)
+    fail = ~np.isfinite(e_psf).all(1)
+    for j in range(len(cube)):
+        if not fail[j]:
+            sub[j] = cube[j] - (A[: size * size] @ e_psf[j]).reshape(size, size)
+    return sub, fail
+
+
+def run_reference(seed: int) -> dict[str, Any]:
+    import tglc
+    import tglc.ffi_cut as fc
+    from astropy.io import fits
+    from astropy.table import Table
+    from tglc.astrometry import persistent_bad_pixels
+    from tglc.effective_psf import fit_psf, get_psf
+
+    data = synthetic_cutout(seed)
+    cube, time, quality = data["cube"], data["time"], data["quality"]
+    n = len(time)
+    cols = [
+        fits.Column(name="TIME", format="D", array=time),
+        fits.Column(name="FLUX", format=f"{NY * NX}E", dim=f"({NX},{NY})", array=cube.reshape(n, -1)),
+        fits.Column(
+            name="FLUX_ERR", format=f"{NY * NX}E", dim=f"({NX},{NY})", array=np.zeros((n, NY * NX), np.float32)
+        ),
+        fits.Column(name="QUALITY", format="J", array=quality),
+        fits.Column(name="CADENCENO", format="J", array=np.arange(1, n + 1, dtype=np.int32)),
+    ]
+    primary = fits.PrimaryHDU()
+    primary.header["SECTOR"], primary.header["CAMERA"], primary.header["CCD"] = SECTOR, 1, 1
+    hdul = fits.HDUList(
+        [
+            primary,
+            fits.BinTableHDU.from_columns(cols),
+            fits.ImageHDU(header=fits.Header.fromstring(data["header"], sep="\n")),
+        ]
+    )
+    catalog = data["catalog"]
+
+    class _Job:
+        def get_results(self):
+            return catalog.copy(copy_data=True)
+
+    fc.Tesscut.get_cutouts = lambda **kw: [hdul]
+    fc.Tesscut.get_sectors = lambda **kw: Table({"sector": [SECTOR], "camera": [1], "ccd": [1]})
+    fc.Catalogs.query_object = lambda *a, **k: Table({"ra": [RA0], "dec": [DEC0], "designation": ["centre"]})
+    fc.Gaia.cone_search_async = lambda *a, **k: _Job()
+    fc.tic_advanced_search_position_rows = lambda **k: Table({"ID": np.array([], dtype=np.int64)})
+    fc.convert_gaia_id = lambda tic, **k: tic
+    src = fc.Source_cut(f"{RA0} {DEC0}", size=NX, sector=SECTOR, limit_mag=16, ffi="SPOC")
+
+    A, _, over, _, _ = get_psf(src, factor=FACTOR, psf_size=PSF_SIZE, edge_compression=EDGE_COMPRESSION)
+    e_psf = np.array(
+        [
+            fit_psf(
+                A,
+                src,
+                over,
+                power=POWER,
+                time=j,
+                saturation_limit=SATURATION_LIMIT,
+                saturation_dilation=SATURATION_DILATION,
+            )
+            for j in range(n)
+        ]
+    )
+    sub, fail = _subtract(np.asarray(src.flux), A, e_psf, src.size)
+    persistent = persistent_bad_pixels(np.asarray(src.flux))
+    meta = _versions({"producer": "reference", "tglc": tglc.__version__})
+    return _pack(data, src.gaia, SECTOR, A, e_psf, sub, fail, persistent, meta)
+
+
+def run_candidate(seed: int) -> dict[str, Any]:
+    from astropy.io import fits
+    from astropy.wcs import WCS
+
+    from tess.astrometry import persistent_bad_pixels
+    from tess.effective_psf import get_psf
+    from tess.star_source import source_from_arrays
+    from tess.star_subtract import fit_cube, subtract_star_model
+
+    data = synthetic_cutout(seed)
+    wcs = WCS(fits.Header.fromstring(data["header"], sep="\n"))
+    src = source_from_arrays(data["catalog"], data["cube"], data["time"], data["quality"], wcs, SECTOR, size=NX)
+    A, _, over, _, _ = get_psf(src, factor=FACTOR, psf_size=PSF_SIZE, edge_compression=EDGE_COMPRESSION)
+    e_psf = fit_cube(
+        A, src, over, power=POWER, saturation_limit=SATURATION_LIMIT, saturation_dilation=SATURATION_DILATION
+    )
+    sub, fail = subtract_star_model(src.flux, A, e_psf, src.size)
+    persistent = persistent_bad_pixels(src.flux)
+    if any(name == "tglc" or name.startswith("tglc.") for name in sys.modules):
+        raise SystemExit("candidate imported tglc")
+    meta = _versions({"producer": "candidate"})
+    return _pack(data, src.gaia, SECTOR, A, e_psf, sub, fail, persistent, meta)
+
+
+def _rel_l2(ref: np.ndarray, cand: np.ndarray) -> float:
+    return float(np.linalg.norm(cand - ref) / np.linalg.norm(ref))
+
+
+def compare(ref_path: str, cand_path: str) -> int:
+    ref = dict(np.load(ref_path, allow_pickle=False))
+    cand = dict(np.load(cand_path, allow_pickle=False))
+    rows: list[tuple[str, str, bool]] = []
+    inputs_equal = bool(ref["inputs_sha256"] == cand["inputs_sha256"])
+    rows.append(("inputs sha256 equal", str(ref["inputs_sha256"])[:16], inputs_equal))
+    for name in ("fail", "persistent"):
+        same = ref[name].shape == cand[name].shape and bool(np.array_equal(ref[name], cand[name]))
+        rows.append((f"{name} mask exactly equal", f"{int(ref[name].sum())} set in reference", same))
+    if ref["gaia_x"].shape != cand["gaia_x"].shape:
+        rows.append(("model row count equal", f"{ref['gaia_x'].shape} vs {cand['gaia_x'].shape}", False))
+    else:
+        dx = float(np.max(np.abs(ref["gaia_x"] - cand["gaia_x"])))
+        dy = float(np.max(np.abs(ref["gaia_y"] - cand["gaia_y"])))
+        limit = THRESHOLDS["gaia_position_pixel"]
+        rows.append(("gaia model position max |dx|, |dy| (pixel)", f"{dx:.3e}, {dy:.3e}", max(dx, dy) <= limit))
+        ratio = float(np.max(np.abs(cand["tess_flux_ratio"] - ref["tess_flux_ratio"]) / np.abs(ref["tess_flux_ratio"])))
+        rows.append(("tess_flux_ratio max relative", f"{ratio:.3e}", ratio <= THRESHOLDS["tess_flux_ratio_relative"]))
+    if ref["A"].shape == cand["A"].shape:
+        rel = _rel_l2(ref["A"], cand["A"])
+        rows.append(("design matrix A relative L2", f"{rel:.3e}", rel <= THRESHOLDS["design_matrix_relative_l2"]))
+        ok = ~ref["fail"]
+        if ref["e_psf"].shape == cand["e_psf"].shape and ok.any() and not np.isnan(cand["e_psf"][ok]).any():
+            rel = _rel_l2(ref["e_psf"][ok], cand["e_psf"][ok])
+            rows.append(("e_psf relative L2 (fitted frames)", f"{rel:.3e}", rel <= THRESHOLDS["e_psf_relative_l2"]))
+            sel = ok[:, None, None] & ref["valid"]
+            scaled = np.abs(cand["sub"][sel].astype(float) - ref["sub"][sel]) / np.maximum(
+                np.abs(ref["cube"][sel]), 1.0
+            )
+            worst = float(np.max(scaled))
+            rows.append(
+                (
+                    "subtracted cube max |diff| / max(|cube|, 1)",
+                    f"{worst:.3e}",
+                    worst <= THRESHOLDS["subtracted_cube_scaled"],
+                )
+            )
+        else:
+            rows.append(("e_psf comparable", "shape or finite-frame mismatch", False))
+    else:
+        rows.append(("design matrix shape equal", f"{ref['A'].shape} vs {cand['A'].shape}", False))
+    print("reference:", ref["meta"])
+    print("candidate:", cand["meta"])
+    for label, value, passed in rows:
+        print(f"{'PASS' if passed else 'FAIL'}  {label}: {value}")
+    return 0 if all(passed for _, _, passed in rows) else 1
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="mode", required=True)
+    for mode in ("reference", "candidate"):
+        p = sub.add_parser(mode)
+        p.add_argument("--out", required=True)
+        qrng_seeds.add_seed_argument(p, "--seed", required=True, help="qrng:<draw>#<index>")
+    p = sub.add_parser("compare")
+    p.add_argument("ref")
+    p.add_argument("cand")
+    args = parser.parse_args()
+    if args.mode == "compare":
+        return compare(args.ref, args.cand)
+    arrays = run_reference(args.seed) if args.mode == "reference" else run_candidate(args.seed)
+    np.savez(args.out, **arrays)
+    print(f"wrote {args.out}: seed {args.seed_source}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
