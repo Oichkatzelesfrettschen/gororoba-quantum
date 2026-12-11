@@ -34,7 +34,7 @@ library release can fail a check; it cannot change a byte that passes.
 | inverse forms: radius for a tension or a density, gap for a stress or an areal mass, equal-density gap | substitution into the forward form returns the argument |
 | the cavity whose stress equals a throat's tension is that throat's equal-density cavity | exponent maps; both sides carry a stress of three times the density, the equation of state that sets omega = 3 |
 | pair allowance set against two sheets, in the ratio and in the net-negative gap; mass excess at the stress gap equals the cubed gap window | exponent maps |
-| every magnitude the record writes is positive | sign of each monomial |
+| each closed form the record rounds as a magnitude is positive | sign of each monomial in `POSITIVE_FORMS` |
 | constants and inputs | c, G, G M_sun and the atomic stress scale equal their floats in `scripts/cataldo_wormhole_bounds.py`; each growth multiplier stands in exactly one row of the table of the reconciliation note, and the isotropic one equals `1/Re(s)` of each retained isotropic root at five digits |
 
 ## Outcome against the prediction
