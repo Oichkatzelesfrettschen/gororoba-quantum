@@ -105,3 +105,13 @@ Self-test and check of the three scripts (exit 0 each, capped scope); the three 
 (2 passed, exit 0); gates `core-cd-alternativity-hessian-law`, `core-a5-twist-hermitian-form`,
 `core-a5-twist-hermitian-form-self-test`, `core-cd-sedenion-nullity-predicate` and `core-self-test-09` through
 `sh ci/pr_checks.sh gates` (exit 0, five of five).
+
+## Advisor
+
+Reader: Advisor (`advisor` tool), reviewed last, on the reconciled findings of both rounds. Verdict: dispositions accepted.
+
+| # | Reader | Finding | Verdict | Disposition |
+|---|---|---|---|---|
+| a | Advisor | The three gates ran through the runner before the hosted round, since hosted `pr.yml` never executes `ci/gates.json` | accepted | done: `sh ci/pr_checks.sh gates` ran the three replay gates, the Hermitian self-test gate and `core-self-test-09`, exit 0 |
+| b | Advisor | The refutation of finding 14 holds at the call sites: `main` calls `compare(record, stored)` and the self-test calls `compare(mutated, base)`, the same order, and `consistency()` covers a corrupted stored record | accepted | the refutation stands |
+| c | Advisor | The Hermitian result replays the existing findings row A5-753, which already states the criterion at real scalar Q; it enters that row's basis as agreement and is no new finding | accepted | already so: the row's basis and evidence columns carry it, and no new row exists |
