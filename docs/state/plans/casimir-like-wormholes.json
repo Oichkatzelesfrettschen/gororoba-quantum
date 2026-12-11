@@ -8,7 +8,8 @@
     "docs/notes/papers/2611.20168.md",
     "scripts/cataldo_wormhole_bounds.py",
     "scripts/cataldo_wormhole_ledger.py",
-    "scripts/cataldo_wormhole_stability.py"
+    "scripts/cataldo_wormhole_stability.py",
+    "docs/notes/topics/casimir-wormhole-engineering-materials.md"
   ],
   "state": "active",
   "scope": "General-omega identities, tidal and transit bounds, the evidence ladder (Lamoreaux, Schine, White 2021, Mallett, arXiv:2506.05534), radial stability of even modes under declared closures, the Lean successor module in gororoba-math, and adjudication of the private ChatGPT wormhole and Casimir claims; no provider jobs.",
@@ -3003,6 +3004,12 @@
           "scope_sha256": "a35ad9a2779dc77f944ddbfd5f49cb1c8af2e73a4b729832f7e41fc15cb7b94c"
         }
       ]
+    },
+    {
+      "id": "engineering-materials-budget",
+      "action": "Bind the engineering budget of docs/notes/topics/casimir-wormhole-engineering-materials.md to a record script (items E1 and E4), then run the proposed items E2, E3, E5 and E6 predictions-first and open the E7 sources on the page.",
+      "acceptance": "The budget script follows the record pattern (--out, --check, --self-test with mutants) under a gate; the general-omega product tau I^2 is checked in exact arithmetic at omega = -3/2, 1/2, 1 and 3; each of E2, E3, E5 and E6 reads held or carries its deviation against the note's falsifier; each [U] value is cited to an opened page or withdrawn.",
+      "state": "todo"
     }
   ]
 }
