@@ -1773,7 +1773,7 @@
         "even-branch-count-and-identity"
       ],
       "action": "For the stiffness law on C in [16/5, 10]: enclose the derivative-kernel bound c_1 = sup abs(W(t)/W(sigma))^2 uniformly in kappa on the closed sector first, including the corner kappa -> 0 and the large-t tail, since it alone gives the outer contraction and the log-derivative; carry the outer data inward and bound epsilon(kappa); enclose the inner Q, P and their derivatives for a Newton-Kantorovich radius reaching C = 105/32; build the error-bounded even-mode count (throat leg with its remainder bound, the outer leg carried per arc or on smaller boxes, C slices around the crossings, disk test); and prove or stop-report the Pontryagin completion and the self-adjointness of the finite-part form that the item-6 lemma left unproved, each as kappa-uniform-stop-report.md, even-count-stop-report.md and finite-part-form-index.md name it.",
-      "acceptance": "Each closes by a retained enclosure record whose predictions were committed first, or by a stop report naming a new obstruction."
+      "acceptance": "Each closes by a retained enclosure record whose predictions were committed first, or by a stop report naming a new obstruction; the completion and self-adjointness of the finite-part form may also close by an exact proof."
     },
     {
       "id": "odd-gauge-and-tangential-response",

@@ -78,3 +78,8 @@ Advisor and the hosted round alone.
 Owner ruling (2026-12-11, question tool): the exact lemma of finite-part-form-index.md closes item 6 of the plan step,
 and its unproved parts (the Pontryagin completion and the self-adjointness of the finite-part form) join step
 even-branch-certificates; the receipt and the step action carry the ruling.
+
+Readers of pull request 1244: the pair read c1d38c96c; the Advisor read through b2731c58 of the ledger branch and
+3b8cb1e76 here; the hosted Codex round on 3b8cb1e76 posted no findings. The last commit adds the exact-proof route to
+the acceptance of step even-branch-certificates, so the fifth part (a proof, not an enclosure) can close; no reader saw
+it before the merge.
