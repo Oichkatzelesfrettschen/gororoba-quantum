@@ -214,9 +214,16 @@ explicitly separate mathematical existence from physical realizability:
   thin-shell instability at the same dimensionless radius does not establish instability of Cataldo's smooth
   non-vacuum matter solution, which requires its own perturbation equations and a prescription for how the source
   responds; full dynamical stability remains open.
-- **Explicit non-parallel with `A_5` nullity strata**: Lorentzian light-cone nullity (`k^mu k_mu = 0` in signature
-  `(-,+,+,+)`) is mathematically distinct from Euclidean operator kernel nullity (`dim ker L_x` on `R^32` in the
-  `A_5` program); no functor or physical map connects wormhole throat topology to `D_{5,k}` strata.
+- **Relation to `A_5` nullity strata** [R][I]: light-cone nullity (`k^mu k_mu = 0` in signature `(-,+,+,+)`) is a
+  predicate on a vector, and kernel nullity (`dim ker L_y` on `R^32` in the `A_5` program) is an integer rank
+  deficiency. The two share a quadratic-form zero locus: on the real slice `y = sum x_a e_a + t e_26`,
+  `a in {1,3,4,5,6,7}`, `det L_y = (r^2 - t^2)^4 (r^2 + t^2)^12`, so `dim ker L_y = 4` exactly on the null cone
+  `r^2 = t^2` of signature (6,1) ([findings ledger](../../evidence/a5-exceptional-fibers/ledger.tsv), rows A5-612 to
+  A5-614). The cone lies in the coefficient space of the algebra, no boost acts covariantly on `L_y` (A5-615), and
+  the same cone recurs on other slices and levels of the Cayley-Dickson tower (A5-616, A5-618, A5-621). No retained
+  result carries `omega`, `r_0`, `b(r)` or the stability spectrum into an `A_5` invariant or back; a tetrad composed
+  with a (3,1) subslice exists for every Lorentzian metric and separates none. Falsifier: an `A_5` invariant that
+  depends on `omega` or `r_0`, or a number of this wormhole predicted from `A_5` data.
 - **Vacuum extraction / QET boundary**: Local passive vacuum states cannot yield net extracted energy without
   nonlocal measurement injection (Pusz-Woronowicz passivity and Hotta QET controls in
   [pais-claims-falsification.md](pais-claims-falsification.md)) [R].
