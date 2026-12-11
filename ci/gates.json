@@ -1703,6 +1703,17 @@
     {
       "suite": "core",
       "cwd": "gororoba_quantum",
+      "cmd": "\"$PYTHON\" -W error ../scripts/spinor_moment_hardware_case.py --check ../docs/evidence/spinor-moment-hardware-case/record.json",
+      "name": "core-spinor-moment-hardware-case",
+      "seconds": 15.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/spinor-moment-hardware-case/record.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": "gororoba_quantum",
       "cmd": "\"$PYTHON\" -W error ../scripts/cd_alternativity_moment_max.py --replay-full ../docs/evidence/cd-alternativity-moment-max/record.json",
       "name": "core-cd-alternativity-max",
       "seconds": 30.0,

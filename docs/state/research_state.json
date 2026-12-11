@@ -5836,6 +5836,37 @@
       "superseded_by": null
     },
     {
+      "id": "spinor-moment-hardware-case",
+      "statement": "On six qubits (doublets on qubits 0 to 3, D on qubits 4 and 5 with a = q4 + 2 q5), a six-gate Clifford circuit prepares the r = 4 equality spinor (1/2) sum_a f_a (x) f_a (x) e_a of the openai/math family-381 moment inequality and a seven-gate circuit the r = 3 one, each with overlap 1; 8|mu_r|^2 rebuilt from 12 qubit-wise commuting Pauli settings reads 0 at r = 4 and 1/24 at r = 3, scales as F^2 under global depolarizing noise, and depends on the D register only through |c_a|, so an S phase on qubit 4 and two D phase vectors read 0 although they leave V_r; the fidelity witness over the 64 stabilizer strings of the r = 4 state, read from 37 settings, separates those arms (1, 1/2, 1/2, 0); 540 shots per setting separate the ideal readings by five standard deviations.",
+      "domain": "algebra",
+      "evidence_class": "numerical or stochastic simulation",
+      "status": "established",
+      "boundary": "Exact statevector and density-matrix arithmetic in float64, with global depolarizing and independent amplitude-damping models only; no device, transpilation or calibration enters, and no provider job ran. The prediction that the S-phase arm reads above 1e-3 is refuted and kept in the record; the phase sweep and the witness were predicted in an addendum before their first run.",
+      "evidence": [
+        {
+          "path": "docs/evidence/spinor-moment-hardware-case/record.json",
+          "sha256": "428e2844626e1ef92c1109a7ed9c0710018d0bb60dc97cbe6b40a1d081782fec"
+        }
+      ],
+      "documents": [
+        "docs/evidence/spinor-moment-hardware-case/README.md",
+        "docs/evidence/spinor-moment-hardware-case/PREDICTIONS.md"
+      ],
+      "gates": {
+        "core-spinor-moment-hardware-case": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "the operators, real structure and sharpness spinor of scripts/spinor_moment_inequality.py",
+        "qubit b holds tensor axis b of that script"
+      ],
+      "depends_on": [
+        "spinor-moment-inequality-check"
+      ],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
       "id": "cd-left-gram-exact-moments",
       "statement": "For a uniform on the unit sphere of the Cayley-Dickson algebra of dimension d = 2^n <= 256 under cd_core.cd_sign, (1/d) E tr (L_a^T L_a)^3 = (5d^4 - 54d^3 + 288d^2 - 480d + 256)/(d^2(d+2)(d+4)); (1/d) E tr (L_a^T L_a)^4 is 1 for d <= 8, 647/220 at d = 16, 32727/5168 at d = 32 and 567107/59840 at d = 64, with crossing-pairing parts -8513/1980, -164209/46512 and -395831/179520.",
       "domain": "algebra",
