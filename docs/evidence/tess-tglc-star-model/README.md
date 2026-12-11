@@ -42,7 +42,7 @@ whose metadata pins Python below 3.13, NumPy below 2 and astropy below 6.2. The 
 
 `scripts/tess_tglc_equivalence.py` builds one synthetic cutout from `--seed` (a 40 x 40 pixel, 60 frame float32 cube; 150 Gaia-like rows with one NaN G, one G of 26, one NaN BP, two NaN proper motions and one NaN epoch; a TAN-SIP WCS; a persistent bad pixel, one transient NaN pixel, saturated pixels; frame 17 all NaN and frame 41 all zero). `reference` runs stock tglc `Source_cut` (network clients replaced by stubs that return the synthetic tables and HDU list), `get_psf` and `fit_psf`. `candidate` runs the vendored module. `compare` checks the arrays below.
 
-The seed is value 1 of `docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json` (6764): `--seed qrng:docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json#1`. The `reserved` row of `docs/evidence/qrng_seeds/allocations.json` claims the index for `tests/test_tess_tglc_star_model.py`, which asserts the value.
+The seed is value 1 of `docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json` (6764): the default of `--seed` and the module constant `SYNTHETIC_CUTOUT_SEED` of `scripts/tess_tglc_equivalence.py`, which the test imports; `--seed qrng:docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json#1` spells the same value. An allocation row of `docs/evidence/qrng_seeds/allocations.json` binds the constant to the draw and index.
 
 ### Thresholds and prediction (recorded before any comparison)
 
@@ -107,6 +107,5 @@ Scope of the claim: one synthetic cutout of 40 x 40 pixels and 60 frames on one 
 ## Open decisions
 
 - `requirements.txt` pins `astropy==8.0.3`, so the hosted `tests` check runs `tests/test_tess_tglc_star_model.py` instead of skipping it. The other lock files (`docs/notes/gq-max.lock.txt` and the provider environments) are untouched.
-- The QRNG ledger row for index 1 of the draw above is a `reserved` row, since the seed enters through `qrng_seeds.resolve` of a reference string, which the literal scan does not key; the row names the test file because the check parses its path as Python.
 - `docs/state/hypercomplex-libraries/libraries.json` is regenerated under the pinned CI venv extended with astropy: astropy and erfa map to the astropy and pyerfa rows, and `tess` and `tglc` stay empty keys because only the reference harness imports the stock packages. The regeneration also refreshed the role text of four rows (httpcore2, httpx2, mcp-types, truststore) from the installed metadata.
 - `tess/star_subtract.py::fit_cube` pickles the source (the whole cube) once per worker through `parallel.ordered_map`; a full sector cube needs a memory check before the pilot uses it.

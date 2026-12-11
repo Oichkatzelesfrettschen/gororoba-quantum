@@ -27,6 +27,9 @@ sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 
 import qrng_seeds  # noqa: E402
 
+# Index 1 of docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json; the allocation row of
+# docs/evidence/qrng_seeds/allocations.json binds the value.
+SYNTHETIC_CUTOUT_SEED = 6764
 NY = NX = 40
 NT = 60
 NSTAR = 150
@@ -401,7 +404,7 @@ def main() -> int:
     for mode in ("reference", "candidate"):
         p = sub.add_parser(mode)
         p.add_argument("--out", required=True)
-        qrng_seeds.add_seed_argument(p, "--seed", required=True, help="qrng:<draw>#<index>")
+        qrng_seeds.add_seed_argument(p, "--seed", default=SYNTHETIC_CUTOUT_SEED, help="qrng:<draw>#<index>")
     p = sub.add_parser("compare")
     p.add_argument("ref")
     p.add_argument("cand")

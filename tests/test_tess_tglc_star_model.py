@@ -9,7 +9,6 @@ from astropy.io import fits  # noqa: E402
 from astropy.wcs import WCS  # noqa: E402
 from scipy.interpolate import RegularGridInterpolator  # noqa: E402
 
-import qrng_seeds  # noqa: E402
 from tess.astrometry import in_model_catalog, persistent_bad_pixels  # noqa: E402
 from tess.effective_psf import _low_flux_threshold, fit_psf, get_psf  # noqa: E402
 from tess.pixel_quality import build_pixel_mask  # noqa: E402
@@ -22,14 +21,9 @@ def require(condition: object) -> None:
         raise AssertionError("condition failed")
 
 
-SEED_REF = "qrng:docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json#1"
-
-
 @pytest.fixture(scope="module")
 def scene():
-    seed = qrng_seeds.resolve(SEED_REF)[0]
-    require(seed == 6764)
-    data = harness.synthetic_cutout(seed)
+    data = harness.synthetic_cutout(harness.SYNTHETIC_CUTOUT_SEED)
     wcs = WCS(fits.Header.fromstring(data["header"], sep="\n"))
     source = source_from_arrays(
         data["catalog"], data["cube"], data["time"], data["quality"], wcs, harness.SECTOR, size=harness.NX
