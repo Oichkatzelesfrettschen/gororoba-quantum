@@ -336,9 +336,10 @@ two earlier six-second ceilings, conditional on provider accounting and outside
 usage. The [acquisition review](../evidence/readout-actor-acquisition-review/README.md)
 records that operational limitation separately from the protected 48-second
 reserve. The [budget admission closure](../evidence/readout-actor-acquisition-review/budget-admission-closure.md)
-binds the documented backup instance with an observed 160 seconds and a fresh
-compiled case; the default primary remains below the conservative start rule.
-Quotas remain separate. Historical balances establish neither available time nor an allocation.
+bound the pilot's instance with an observed 160 seconds and a fresh compiled
+case; that admission route is historical, and a future acquisition is a fresh
+case on the default Open Plan account (`AGENTS.md`, "QPU time and
+calibration"). Quotas remain separate. Historical balances establish neither available time nor an allocation.
 The runner refuses an estimated batch above six seconds,
 aggregate ceilings above 20 seconds, or insufficient quota after reserve.
 The two-second envelope remainder authorizes zero additional jobs or retries.

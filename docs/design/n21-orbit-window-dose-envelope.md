@@ -3,9 +3,9 @@
 This case asks approval for a rule and its bounds, not for one calibration's values. IBM recalibrates its Heron
 backends when monitoring calls for it, with no fixed period
 ([calibration-jobs.md](../notes/ibm_quantum/calibration-jobs.md)); across the dry run below, ibm_kingston's
-calibration moved once in 53 minutes. `scripts/n21_dose_run.sh --submit` therefore plans on the calibration in
-force, checks the plan against this envelope with `scripts/n21_dose_decisions.py --preflight`, and submits that
-plan. The layout, the replica sets and the model values are the fresh plan's own. The bounds below are enforced by
+calibration moved once in 53 minutes. `scripts/n21_dose_run.sh` therefore plans on the calibration in
+force and checks the plan against this envelope with `scripts/n21_dose_decisions.py --preflight`; its `--submit`
+exits 2 in this revision, and enabling submission takes a runner change and a fresh approval. The layout, the replica sets and the model values are the fresh plan's own. The bounds below are enforced by
 the preflight, the runner or live_run.py, as the table names, and a plan outside any of them sends nothing.
 
 ## Question
