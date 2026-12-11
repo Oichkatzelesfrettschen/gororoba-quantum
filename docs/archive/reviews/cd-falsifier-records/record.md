@@ -115,3 +115,9 @@ Reader: Advisor (`advisor` tool), reviewed last, on the reconciled findings of b
 | a | Advisor | The three gates ran through the runner before the hosted round, since hosted `pr.yml` never executes `ci/gates.json` | accepted | done: `sh ci/pr_checks.sh gates` ran the three replay gates, the Hermitian self-test gate and `core-self-test-09`, exit 0 |
 | b | Advisor | The refutation of finding 14 holds at the call sites: `main` calls `compare(record, stored)` and the self-test calls `compare(mutated, base)`, the same order, and `consistency()` covers a corrupted stored record | accepted | the refutation stands |
 | c | Advisor | The Hermitian result replays the existing findings row A5-753, which already states the criterion at real scalar Q; it enters that row's basis as agreement and is no new finding | accepted | already so: the row's basis and evidence columns carry it, and no new row exists |
+
+## Hosted round
+
+| # | Reader | Finding | Verdict | Disposition |
+|---|---|---|---|---|
+| 24 | Codex (hosted) | P1: the three control L-BFGS optimizations and Hessian eigensolves of the self-test ran serially on every invocation, against the rule that CPU-bound independent items run through `parallel.py` | accepted | the control inputs are drawn first and `hessian_item` maps through `parallel.ordered_map(..., min_items=1)` before the rows are validated; the record kept its sha256, and the self-test, the replay, the pytest file and the gate pass (acb8b75f8) |
