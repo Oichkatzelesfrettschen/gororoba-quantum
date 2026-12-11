@@ -3142,6 +3142,34 @@
           ],
           "revision": "ef0477f01e5790b11cd7fc4d958eb9073089613d",
           "scope_sha256": "bf80cacb1c8a4727256c476df9726d95749d990be9df48704ae32eccd84ac918"
+        },
+        {
+          "result": "Successor receipt for the remainder of item E4, the proper-volume factor F(omega) and the affine factor A(omega) away from omega = 3, superseding the receipt at ef0477f01 for the files it names. scripts/cataldo_engineering_budget.py certifies F = 2 sqrt(omega) asin(1/sqrt(1 + omega)) on omega > 0 and 2 sqrt(-omega) asinh(1/sqrt(-omega - 1)) on omega < -1 by one antiderivative per branch (its rate times the positive root of the bracket equals 2, its value at t = 0 is 0, and the closed form is its value at t = 1), evaluates A = (2/3) 2F1(-omega/2, 1; 5/2; -1/omega), ties A to the source metric by three identities and a polynomial reduction for symbolic omega, and sets ball quadratures of F, of A and of the source integrand within 1e-60 of the closed forms at omega = -2, -3/2, 1/2, 1, 2, 3 and 5. Exact values: F(1) = pi/2, A(1) = pi/4, A(2) = 4/5, A(-2) = 4 - pi. The proper-volume product exceeds 1/2 + 1/(2 omega) on omega > 0. A fourth mutant, the exponent of A held at 3/2, is rejected by its sample at omega = -2. The six predictions of prediction-omega-factors.md held, including the replay of the growth times 0.671203, 1.073070, 0.846042 and 0.980864 against the table's 0.6712, 1.0731, 0.8460 and 0.9809. On head fedcb984b under the pinned runtime (Python 3.14.7, every pin held) --check and --self-test exit 0, 37 bounded tests pass, and gates core-self-test-09 and core-record-check-08 pass through ci/run_gates.py in 12.3 s and 22.0 s under a load average of 32. Review: codex and agy at high and a second agy pass on the repair; 31 items, 23 fixed, 6 boundaries, 1 erratum and 1 refuted (docs/archive/reviews/cataldo-engineering-budget-omega-factors/README.md). The slope-closure multiplier 0.6712 keeps no JSON record.",
+          "observed_at": "2026-12-11T08:54:46+00:00",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_engineering_budget.py",
+              "sha256": "3087f82f6e0319909ba56b960784c2fdf47d9f007c2c937f80561e7b726bd59c"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_engineering_budget.py",
+              "sha256": "8608202d15981eedf91b299cf3403efd21cdd7bc1752bd9bea21f5309c90a5fb"
+            },
+            {
+              "ref": "docs/evidence/cataldo-engineering-budget/budget.json",
+              "sha256": "e2262686324c9707564726cdc2e8ce1f596ab020c2aec04c721ce7baf8dd3077"
+            },
+            {
+              "ref": "docs/evidence/cataldo-engineering-budget/prediction-omega-factors.md",
+              "sha256": "8dc0eaa3d95e5b7d836114c2b6e29cb81d44269cea83872cd7ba759a71cd1de4"
+            },
+            {
+              "ref": "docs/evidence/cataldo-engineering-budget/README.md",
+              "sha256": "0757e63a163766de55b948bd3dd89c26dfb5bbfeb6871c3a83ce13ee2cfd17cd"
+            }
+          ],
+          "revision": "f3c1eccfb4000132211326f6856d9b9e271e9546",
+          "scope_sha256": "bf80cacb1c8a4727256c476df9726d95749d990be9df48704ae32eccd84ac918"
         }
       ]
     },
