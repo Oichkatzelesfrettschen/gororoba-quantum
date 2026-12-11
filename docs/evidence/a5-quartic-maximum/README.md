@@ -135,6 +135,19 @@ Each of the seven independent four-form sign reversals gives 24
 coefficient mismatches in each polynomial decomposition.
 [Endpoint checker](quartic_endpoints.py) · [Endpoint summary](endpoints.json)
 
+## Relation to the four-block proof
+
+The [four-block record](../cd-alternativity-four-block/README.md) proves
+the same maximum 88 by a different route: it reduces to the complement of
+span(e₀, e₁₆), bounds the pair terms elementwise and bounds the four-block
+term by a matrix norm. The certificate above is an independent second proof
+of the inequality. It also gives the equality locus, which the matrix-norm
+route leaves unstated: exactly the two eleven-dimensional frame families.
+The four-block witness e₁+e₁₀+e₁₈−e₂₅ and the witness of this record both
+lie on that locus after normalization, and the 168 equal-weight four-blades
+that reach 88 in the [moment-maximum census](../cd-alternativity-moment-max/README.md)
+give a finite check of the same statement.
+
 ## Replay
 
 The pinned CI environment uses Python 3.14.7, NumPy 2.5.4, SciPy 1.18.1,
