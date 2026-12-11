@@ -163,6 +163,14 @@ def test_growth_multiplier_reads_exactly_one_table_row() -> None:
             ceb.growth_multiplier(table, "slope")
 
 
+def test_growth_multipliers_equal_their_replayed_record(monkeypatch: pytest.MonkeyPatch) -> None:
+    if ceb.replayed_multipliers() != {"slope": ceb.GROWTH_SLOPE, "isotropic": ceb.GROWTH_ISOTROPIC}:
+        raise AssertionError(f"the replayed record reads {ceb.replayed_multipliers()}")
+    monkeypatch.setattr(ceb, "replayed_multipliers", lambda: {"slope": "0.6713", "isotropic": ceb.GROWTH_ISOTROPIC})
+    with pytest.raises(RuntimeError, match="^a growth multiplier left its replayed record"):
+        ceb.validate(ceb.build_forms())
+
+
 def test_omega_3_throat_strings(record: dict[str, Any]) -> None:
     row = record["throats"][3]
     if row["r0_m"] != "1.00000e+08":

@@ -16,7 +16,8 @@ float, so its bytes do not depend on the CPU, the C library or the thread count.
 
 Inputs. Retained: the atomic stress scale (cataldo_wormhole_bounds.VISSER_BULK_ATOMIC_TENSION_J_M3); the growth
 multipliers of the omega = 3 slope and isotropic closures, read from the table of
-docs/notes/topics/casimir-wormhole-zpe-reconciliation.md, the isotropic one also as 1/Re(s) of
+docs/notes/topics/casimir-wormhole-zpe-reconciliation.md and from the replayed record
+docs/evidence/cataldo-wormhole/growth-times.json, the isotropic one also as 1/Re(s) of
 docs/evidence/cataldo-stability-shooting/shooting.json; the one-side integral coefficients, ADM mass coefficient and
 r_max of docs/evidence/cataldo-wormhole/ledger.json; the proper-volume and affine factors of
 docs/evidence/cataldo-wormhole/bounds.json. Unverified, quoted from memory and not opened: the graphene sheet areal
@@ -59,6 +60,7 @@ LEDGER = "docs/evidence/cataldo-wormhole/ledger.json"
 BOUNDS = "docs/evidence/cataldo-wormhole/bounds.json"
 SHOOTING = "docs/evidence/cataldo-stability-shooting/shooting.json"
 GROWTH_TABLE = "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md"
+GROWTH_TIMES = "docs/evidence/cataldo-wormhole/growth-times.json"
 
 PRECISION_BITS = 256
 DIGITS = 6
@@ -615,6 +617,11 @@ def growth_multiplier(table: str, closure: str) -> str:
     return cells[3].removesuffix(" r0/c")
 
 
+def replayed_multipliers() -> dict[str, str]:
+    """The growth time of each closure in the record that scripts/cataldo_growth_times.py replays from the search."""
+    return {row["closure"]: row["growth_time_r0_over_c"] for row in _retained(GROWTH_TIMES)["closures"]}
+
+
 def validate(forms: dict[str, Any]) -> dict[str, Any]:
     """Every identity the record and its README state, on the exact forms; returns the forms it accepted."""
     density, tension, budget = forms["density"], forms["tension"], forms["budget"]
@@ -750,6 +757,7 @@ def validate(forms: dict[str, Any]) -> dict[str, Any]:
     multipliers = ordered_map(partial(growth_multiplier, table), list(closures))
     for (closure, value), found in zip(closures.items(), multipliers, strict=True):
         require(found == value, f"{closure} growth multiplier left its table")
+    require(replayed_multipliers() == closures, f"a growth multiplier left its replayed record: {closures}")
     roots = [row for row in _retained(SHOOTING)["roots"] if row["closure"] == "isotropic"]
     expected = round_significant(Fraction(GROWTH_ISOTROPIC), 5)
     require(bool(roots), "no isotropic root retained")
