@@ -67,6 +67,15 @@ against the source; all hold. The fixes are in 398d94320 (scripts, retained cont
 Checks that held in the second read: the earlier exit-code, retained-error and unequal-basis fixes; the cone-series
 arithmetic through N = 12; the five digest pairs against the original exports; both self-tests; the ledger check.
 
+## Advisor
+
+The Advisor (advisor tool) reviewed last, after both readers, and its verdict is dispositions accepted.
+
+| # | Reader | Finding | Verdict | Disposition |
+|---|---|---|---|---|
+| 25 | Advisor (advisor tool) | the first control reading "slimgb does not honor degBound" was too strong | accepted | already fixed in 398d94320 and 48019c6fd (finding 14): the redSB and interreduction account replaces it |
+| 26 | Advisor (advisor tool) | the byte equality of std at degBound = N is stated as observed, with the interreduction caveat: the unbounded basis equals `interred(J + m^N)` at N = 9 and 13, so the equality may follow from the generator degrees alone, and the open test is whether `interred(J + m^N)` equals `std(J + m^N)` at every N, an N where it does not making the bounded comparison informative | accepted | fixed in the commit that carries this section: the A5-283 row and the structure README say "observed equal", carry the caveat and the open test, and no longer call the std comparison the informative test |
+
 ## Open
 
 - The degree-bound question of A5-283 stays open: the slimgb comparison cannot discriminate on this input, and the std

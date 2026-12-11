@@ -190,7 +190,10 @@ case is exploratory. The retained rows come from rerunning the producers below, 
     with vdim 981 in both. The 02:32Z prediction named a size below 510 or a vdim other than 981; the bases differ but the
     size grew and the vdim held, so the predicted signature failed while the predicted inequality held.
   - Recorded without expectation: std with `degBound` = N against std unbounded at N = 9, 10 and 11 (sizes 510, 669,
-    825), byte-equal. This is the separate std claim of A5-283, falsified by an N at which they differ; N = 12, 13 and
+    825), byte-equal as observed. This is the separate std claim of A5-283, falsified by an N at which they differ. The unbounded basis equals
+    `interred(J + m^N)` at N = 9 and 13, so the equality of std at `degBound` = N may follow from the generator degrees alone
+    and not from S-pairs above degree N being harmless; the open test is whether `interred(J + m^N)` equals `std(J + m^N)`
+    at every N, and at an N where it does not, the bounded comparison becomes informative; N = 12, 13 and
     the N = 15 certificate are not run, and the evidence is one prime and one germ.
   The known-bad cases fail the run when they read equal, and `--control --check` replays the record.
   The [review record](../../../archive/reviews/a5-germ-falsifier-extension/record.md) lists the findings of the readers.
