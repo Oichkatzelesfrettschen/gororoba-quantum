@@ -32,6 +32,15 @@ def main() -> None:
     )
     check_endpoints(retained)
     check_endpoints(fresh)
+    for key in ("unit_tangent_hessian", "exact_frame_tangent_dimension"):
+        if fresh[key] != retained[key]:
+            raise ValueError(f"{key}: fresh {fresh[key]} differs from the retained {retained[key]}")
+    for key in ("exact_basis_sedenion_witness", "untwisted_uniform"):
+        if fresh["controls"][key] != retained["controls"][key]:
+            raise ValueError(f"controls.{key}: fresh and retained exact values differ")
+    for report in (fresh, retained):
+        if not 0 <= report["controls"]["gradient_relative_error"] < 1e-6:
+            raise ValueError("the analytic gradient disagrees with its finite-difference control")
     if not math.isclose(fresh["sphere_initial_mean_m2"], retained["sphere_initial_mean_m2"], rel_tol=0, abs_tol=1e-8):
         raise ValueError("sphere starts differ from the retained stream's mean second moment")
     print("a5 quartic search: both 256-start populations meet the recorded value and stationarity tolerances")

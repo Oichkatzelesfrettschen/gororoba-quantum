@@ -121,8 +121,9 @@ for each of its d⁴ assignments. The normalized sum of these words is
 
 ## Controls and replay
 
-The [checker](wick_transfer.py) compares all 105 signed word totals at
-d = 4 with the [original direct index enumerator](../../../scripts/cd_left_gram_spectrum.py).
+The [checker](wick_transfer.py), which the gate `core-cd-gram-wick-transfer`
+replays, compares all 105 signed word totals at d = 4 with the
+[original direct index enumerator](../../../scripts/cd_left_gram_spectrum.py).
 All seven stored totals and both pairing classes agree through d = 64
 with the [earlier record](../cd-left-gram-spectrum/record.json). The
 doubling test agrees with direct multiplication in 5,460 cases.

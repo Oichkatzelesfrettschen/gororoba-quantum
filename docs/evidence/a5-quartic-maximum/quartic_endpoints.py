@@ -63,14 +63,17 @@ def endpoint_row(item: tuple[str, int, np.ndarray]) -> dict[str, Any]:
         jac=True,
         options={"ftol": 1e-15, "gtol": 1e-9, "maxiter": 400},
     )
-    x = result.x / np.linalg.norm(result.x)
-    if not np.all(np.isfinite(x)):
-        raise ArithmeticError("nonfinite endpoint")
-    left = np.asarray(search.left_mult_matrix(search.DIM, x.tolist()))
+    raw = np.asarray(result.x, dtype=np.float64)
+    if not np.all(np.isfinite(raw)) or not np.any(raw):
+        raise ArithmeticError("nonfinite or zero endpoint")
+    left = np.asarray(search.left_mult_matrix(search.DIM, raw.tolist()))
     gram = left.T @ left
-    value = float(np.trace(gram @ gram) / np.dot(x, x) ** 2)
+    value = float(np.trace(gram @ gram) / np.dot(raw, raw) ** 2)
     search.require(math.isfinite(value), "nonfinite dense quotient")
-    exact = adjudicate(x, value)
+    # The quotient is scale invariant; normalizing before the exact audit would round the optimizer's binary64
+    # vector into a different one, so the audit reads the vector the optimizer returned.
+    exact = adjudicate(raw, value)
+    x = raw / np.linalg.norm(raw)
     if not math.isfinite(result.fun) or abs(value + result.fun) >= 1e-9:
         raise ArithmeticError(f"dense quotient {value} differs from optimizer {-result.fun}; dyadic check {exact}")
     if exact is not None and exact["exceeds_bound"]:
@@ -200,7 +203,7 @@ def check_receipt(receipt: dict[str, Any], validation: dict[str, Any]) -> None:
         )
         search.require(0 <= summary["largest_chord_distance"] < DISTANCE_TOLERANCE, f"{family}: frame distance")
         gradient = summary["largest_tangent_gradient"]
-        search.require(0 <= gradient and math.isfinite(gradient), f"{family}: invalid gradient")
+        search.require(0 <= gradient < 1e-5, f"{family}: tangent gradient above the stationary-search tolerance")
         overshoots = summary["overshoots"]
         search.require(bool(overshoots) == (high > 88 + TOLERANCE), f"{family}: bad overshoot audit")
         if overshoots:
@@ -217,6 +220,8 @@ def check_receipt(receipt: dict[str, Any], validation: dict[str, Any]) -> None:
             search.require(
                 type(denominator) is int and denominator > 0 and denominator.bit_count() == 1, "dyadic denominator"
             )
+            direction = np.asarray(coordinates, dtype=np.float64) / denominator
+            search.require(abs(search.direct_value(direction) - row["objective"]) < 1e-9, "overshoot objective")
             quotient = search.exact_value(coordinates)
             search.require(
                 quotient == Fraction(exact["quotient"]) <= 88 and exact["exceeds_bound"] is False, "exact overshoot"

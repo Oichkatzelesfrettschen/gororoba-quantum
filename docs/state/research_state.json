@@ -5809,9 +5809,10 @@
       "id": "a5-sharp-quartic-gram-bound",
       "statement": "Every real pathion x satisfies tr((L_x^T L_x)^2) <= 88 |x|^4. The maximum of tr((L_x^T L_x)^2)/32 - 1 on the unit sphere is 7/4. The unit maximizers in successive octonion blocks are exactly (u,v,-v,u) and (u,v,v,-u), where (2u,2v) is an orthonormal pair of imaginary octonions.",
       "domain": "algebra",
-      "evidence_class": "exact finite certificate",
+      "evidence_class": "mathematical claim",
       "status": "established",
-      "boundary": "FLINT compares integer coefficients in 32 variables. The deficit has 969 nonzero coefficients, and subtracting the nonnegative decomposition cancels every coefficient. Reversing the four-form coefficient at 1247 leaves 24 mismatches. The equality families follow by setting the nonnegative terms to zero. Sharp constants at larger dimensions remain open.",
+      "proof_origin": "repository-written",
+      "boundary": "A written proof whose one exact fact the gate re-derives: FLINT compares integer coefficients in 32 variables. The deficit has 969 nonzero coefficients, and subtracting the nonnegative decomposition cancels every coefficient. Reversing the four-form coefficient at 1247 leaves 24 mismatches. The equality families follow by setting the nonnegative terms to zero. Sharp constants at larger dimensions remain open.",
       "evidence": [
         {
           "path": "docs/evidence/a5-quartic-maximum/identity.json",
@@ -5831,7 +5832,12 @@
       ],
       "depends_on": [],
       "supersedes": [],
-      "superseded_by": null
+      "superseded_by": null,
+      "related_claims": [
+        "cd-alternativity-a5-maximum",
+        "cd-alternativity-four-block-form",
+        "cd-alternativity-moment-max"
+      ]
     },
     {
       "id": "a5-quartic-stationary-search",
@@ -5937,9 +5943,10 @@
       "id": "cd-left-gram-fourth-moment",
       "statement": "For uniform real operands in every Cayley-Dickson dimension d = 2^n >= 2, E tr((L_a^T L_a)^4)/d equals 8(277d^5 - 4030d^4 + 25730d^3 - 70060d^2 + 113088d - 81280)/(155 d^2 (d+2)(d+4)(d+6)). At d = 1 it equals 1. Its limit 2216/155 rules out weak convergence of the mean empirical spectral measures to Marchenko-Pastur of ratio one.",
       "domain": "algebra",
-      "evidence_class": "exact finite certificate",
+      "evidence_class": "mathematical claim",
       "status": "established",
-      "boundary": "The binary transfer counts the 105 Wick words by kernels of five binary index variables. Exact integer arithmetic verifies the annihilating recurrence on 374 states for every word. The all-dimension formula follows by induction from the recurrence and initial values. Signed-permutation traces bound the fifth moment by 945, giving uniform integrability of the fourth powers. The limiting spectral law and the limiting mass above four remain open.",
+      "proof_origin": "repository-written",
+      "boundary": "A written proof whose finite recurrence the gate re-derives: the binary transfer counts the 105 Wick words by kernels of five binary index variables. Exact integer arithmetic verifies the annihilating recurrence on 374 states for every word. The all-dimension formula follows by induction from the recurrence and initial values. Signed-permutation traces bound the fifth moment by 945, giving uniform integrability of the fourth powers. The limiting spectral law and the limiting mass above four remain open.",
       "evidence": [
         {
           "path": "docs/evidence/cd-gram-wick-transfer/record.json",
