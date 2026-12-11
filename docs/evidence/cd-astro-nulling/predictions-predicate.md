@@ -1,0 +1,26 @@
+# Predictions: the sedenion zero-divisor predicate on 12000 integer samples
+
+Written 2026-12-11T02:08:10Z, before the first run of `scripts/cd_sedenion_nullity_predicate.py`. A scratch run recorded the same
+prediction at 2026-12-11T00:51:40Z (python-flint ranks, seeds 1 and 2, unretained); this record retains it with a fixed
+seed and sample digests. It extends the sedenion section of [README.md](README.md) (invariant 1), which checks the
+predicate on every two-term element and on 200 integer points, and leaves `result.json` and its siblings unchanged.
+Notation: a = (p, q) in A_4 with octonion halves p and q, L_a and R_a left and right multiplication under
+`cd_core`, nullity = 16 - rank over Q.
+
+## Predictions
+
+- **K1 (controls).** e_1 + e_10 has left and right nullity 4, and e_1 has left and right nullity 0.
+- **K2 (predicate).** On every sample the left nullity is 4 when Re p = Re q = 0, |p|^2 = |q|^2 and <p, q> = 0, and 0
+  otherwise. Refutation: any nullity outside {0, 4} or any predicate mismatch.
+- **K3 (symmetry).** The right nullity equals the left nullity on every sample. This is a guess of symmetry with no
+  derivation; a difference on one sample refutes it and leaves K2 untouched.
+- **K4 (counts).** Six classes of 2000 integer vectors: the predicate true (rejection sampling, entries in -2..2, not
+  deduplicated), each of the four conditions violated alone (four classes) and uniform entries in -3..3. All 2000 of the
+  first class satisfy the predicate and none of the four single-violation classes does.
+- **Scope.** The finite samples support the predicate and prove nothing beyond them. The uniform class tests the
+  generic case, where the predicate is false with probability near one.
+
+## Control that can fail
+
+A sign flipped in one entry of one operator at e_1 + e_10 must change the nullity from 4, for L_a and for R_a (the
+self-test). A mutated verdict input must fail the verdicts.

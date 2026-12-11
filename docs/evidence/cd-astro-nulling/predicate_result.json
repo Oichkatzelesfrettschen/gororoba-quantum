@@ -1,0 +1,110 @@
+{
+ "classes": [
+  {
+   "class": "predicate_true",
+   "left_nullity": {
+    "4": 2000
+   },
+   "predicate_mismatches": 0,
+   "predicate_true": 2000,
+   "right_differs_from_left": 0,
+   "right_nullity": {
+    "4": 2000
+   },
+   "samples": 2000,
+   "sha256": "35830aee401c87ac7d76996f3d7308ec7e52c13783ef6d7a20ccad03728e8fe6"
+  },
+  {
+   "class": "re_p_nonzero",
+   "left_nullity": {
+    "0": 2000
+   },
+   "predicate_mismatches": 0,
+   "predicate_true": 0,
+   "right_differs_from_left": 0,
+   "right_nullity": {
+    "0": 2000
+   },
+   "samples": 2000,
+   "sha256": "a542b720fb9627d9ee37c1631f8c0c59bc9495f24203d3099f1ad952f32e572d"
+  },
+  {
+   "class": "re_q_nonzero",
+   "left_nullity": {
+    "0": 2000
+   },
+   "predicate_mismatches": 0,
+   "predicate_true": 0,
+   "right_differs_from_left": 0,
+   "right_nullity": {
+    "0": 2000
+   },
+   "samples": 2000,
+   "sha256": "ce3531b172c66ac3b91692491888891b7bcae286880300018854371e4da618f0"
+  },
+  {
+   "class": "norm_differs",
+   "left_nullity": {
+    "0": 2000
+   },
+   "predicate_mismatches": 0,
+   "predicate_true": 0,
+   "right_differs_from_left": 0,
+   "right_nullity": {
+    "0": 2000
+   },
+   "samples": 2000,
+   "sha256": "10a5c13736515390e601cd05c77a4b15eb2da9f50b17e492ea0338c16d82c24c"
+  },
+  {
+   "class": "not_orthogonal",
+   "left_nullity": {
+    "0": 2000
+   },
+   "predicate_mismatches": 0,
+   "predicate_true": 0,
+   "right_differs_from_left": 0,
+   "right_nullity": {
+    "0": 2000
+   },
+   "samples": 2000,
+   "sha256": "55616211269e7dd0c56bfb41d484ed27e057fcdebcbe21f70f8141550a2f0b25"
+  },
+  {
+   "class": "uniform_-3_3",
+   "left_nullity": {
+    "0": 2000
+   },
+   "predicate_mismatches": 0,
+   "predicate_true": 0,
+   "right_differs_from_left": 0,
+   "right_nullity": {
+    "0": 2000
+   },
+   "samples": 2000,
+   "sha256": "85df9a22f9a761bf7fd1e4a73ef04fa13eaf76f1e5bbe237fcf1d4ff686aaded"
+  }
+ ],
+ "controls": [
+  {
+   "control": "e1 + e10",
+   "left_nullity": 4,
+   "predicate": true,
+   "right_nullity": 4
+  },
+  {
+   "control": "e1",
+   "left_nullity": 0,
+   "predicate": false,
+   "right_nullity": 0
+  }
+ ],
+ "schema": "cd-sedenion-nullity-predicate/1",
+ "seed": 20261211,
+ "verdicts": {
+  "K1_controls": true,
+  "K2_predicate": true,
+  "K3_right_equals_left": true,
+  "K4_counts": true
+ }
+}

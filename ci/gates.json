@@ -1735,6 +1735,17 @@
     },
     {
       "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_sedenion_nullity_predicate.py --check docs/evidence/cd-astro-nulling/predicate_result.json",
+      "name": "core-cd-sedenion-nullity-predicate",
+      "seconds": 30.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-astro-nulling/predicate_result.json"
+      ]
+    },
+    {
+      "suite": "core",
       "cwd": "gororoba_quantum",
       "cmd": "\"$PYTHON\" -W error ../scripts/cd_alternativity_four_block.py --replay-full ../docs/evidence/cd-alternativity-four-block/record.json",
       "name": "core-cd-alternativity-four-block",

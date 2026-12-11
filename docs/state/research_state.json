@@ -6002,6 +6002,36 @@
       "related_claims": []
     },
     {
+      "id": "cd-sedenion-nullity-predicate",
+      "statement": "On 12000 integer vectors a = (p, q) of the sedenion algebra A_4 under cd_core (2000 with the predicate true by rejection sampling with entries in -2..2, not deduplicated; 2000 for each of the four conditions Re p = 0, Re q = 0, |p|^2 = |q|^2 and <p, q> = 0 violated alone; 2000 uniform in -3..3; fixed seed 20261211), the exact rank over Q gives left-multiplication nullity 4 on all 2000 predicate-true vectors and 0 on the other 10000, with no mismatch; the right-multiplication nullity equals the left nullity on every sample; the controls e_1 + e_10 and e_1 have nullity 4 and 0 on both sides.",
+      "domain": "algebra",
+      "evidence_class": "exact finite certificate",
+      "status": "established",
+      "boundary": "Exact integer ranks on the stated samples, one producer; the predicate is the theorem of Biss, Dugger and Isaksen (arXiv math/0511691) as cited in docs/evidence/cd-astro-nulling/README.md, and this record proves nothing beyond the 12000 samples. The equality of left and right nullity is observed with no derivation. The prediction was written before the first run of the retained script.",
+      "evidence": [
+        {
+          "path": "docs/evidence/cd-astro-nulling/predicate_result.json",
+          "sha256": "0a9eb9de5bfb44cf89b64d09a6c8940dab8582da6c1c72c57ba8e550b93c727d"
+        }
+      ],
+      "documents": [
+        "docs/evidence/cd-astro-nulling/README.md",
+        "docs/evidence/cd-astro-nulling/predictions-predicate.md"
+      ],
+      "gates": {
+        "core-cd-sedenion-nullity-predicate": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "cd_core.cd_multiply_exact product at dimension 16",
+        "numpy default_rng stream of the pinned numpy for the fixed seed (the sample digests bind it)"
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": []
+    },
+    {
       "id": "cd-alternativity-spectral-bound",
       "statement": "For unit a in the Cayley-Dickson algebra of dimension d = 2^n >= 8, R(a) = tr M_a^2 <= d^2/8 - d + 8 with M_a = L_a^T L_a: 8, 24, 104 and 456 at d = 8, 16, 32 and 64. The bound is the maximum of the sum of squares over spectra that contain 1 (BCDI Proposition 3.13), sum to d (3.17), come in blocks of four equal values (3.20) and lie in [0, d/8] (Corollary 4.8), attained at the vertex with one block at d/8 and one at d/8 - 1. It is sharp at d = 8 and 16, where top-dimensional zero divisors reach it, and exceeds the zero-divisor value 88 at d = 32.",
       "domain": "algebra",

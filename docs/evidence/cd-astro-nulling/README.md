@@ -56,6 +56,31 @@ Four invariants carry the conclusions.
    belongs to the exhaustive XOR-closed family alone, the one search that computes throughput. Throughput of non-XOR
    sets and complex coefficients outside {1, -1, i, -i} stay open.
 
+### Predicate on 12000 integer samples
+
+[scripts/cd_sedenion_nullity_predicate.py](../../../scripts/cd_sedenion_nullity_predicate.py) writes
+[predicate_result.json](predicate_result.json) from the prediction [predictions-predicate.md](predictions-predicate.md),
+and extends invariant 1 without changing the bytes of the records above. It draws 2000 integer vectors of A_4 in each of
+six classes from a fixed seed and computes the exact rank over Q of the integer matrices of L_a and of R_a under
+`cd_core`.
+
+| class | samples | left nullity | right nullity | predicate true |
+|---|---|---|---|---|
+| predicate true (entries in -2..2, rejection sampling, not deduplicated) | 2000 | 4 at 2000 | 4 at 2000 | 2000 |
+| Re p nonzero, the other three conditions hold | 2000 | 0 at 2000 | 0 at 2000 | 0 |
+| Re q nonzero, the other three conditions hold | 2000 | 0 at 2000 | 0 at 2000 | 0 |
+| |p| differs from |q|, the other three hold | 2000 | 0 at 2000 | 0 at 2000 | 0 |
+| <p, q> nonzero, the other three hold | 2000 | 0 at 2000 | 0 at 2000 | 0 |
+| uniform entries in -3..3 | 2000 | 0 at 2000 | 0 at 2000 | 0 |
+
+- The controls e_1 + e_10 (nullity 4) and e_1 (nullity 0) hold on both sides, and the predicate has no mismatch and no
+  nullity outside {0, 4}.
+- The right nullity equals the left nullity on every sample. Evidence class: exact rank on finite sets; no derivation
+  of the symmetry enters, and the record proves nothing beyond the 12000 samples.
+- Each sample set is bound by the sha256 of its int64 bytes, so a replay detects a changed draw.
+- Replay: `"$PYTHON" -B -W error scripts/cd_sedenion_nullity_predicate.py --check docs/evidence/cd-astro-nulling/predicate_result.json`
+  (gate `core-cd-sedenion-nullity-predicate`, about 2 seconds).
+
 ### Computation
 
 The search runs on sparse rows (each row of M has one entry per operand term). With A the even and B the odd response
