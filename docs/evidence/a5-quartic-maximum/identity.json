@@ -1,0 +1,9 @@
+{
+  "dimension": 32,
+  "degree_four_monomials": 52360,
+  "nonzero_deficit_coefficients": 969,
+  "nonzero_identity_residual": 0,
+  "nonzero_positive_residual": 0,
+  "mutated_residual_coefficients": 24,
+  "wedge_squares": 84
+}
