@@ -364,6 +364,26 @@ def _ledger_rows() -> dict[Fraction, dict[str, Any]]:
     return {Fraction(row["omega"]): row for row in _retained(LEDGER)["n2_n4_signed_mass"]["sign_table"]}
 
 
+def regression_row(forms: dict[str, Any], omega: Fraction) -> dict[str, str]:
+    """The two-sided integral coefficient and pi times the tension-budget product at one omega, as rationals."""
+    at = {OMEGA: exact(str(omega))}
+    return {
+        "omega": str(omega),
+        "two_sided_G_I_over_c4_r0": str(fraction(forms["two_sided"].subs(at))),
+        "product_times_pi": str(fraction(forms["product_times_pi"].subs(at))),
+    }
+
+
+def is_positive(expr: Any) -> bool:
+    """Whether a monomial carries a positive sign."""
+    return -1 not in exponents(expr)
+
+
+def growth_time(re_s: float) -> str:
+    """The e-folding time 1/Re(s) of a retained root at five significant digits."""
+    return round_significant(1 / Fraction(re_s), 5)
+
+
 def growth_multiplier(table: str, closure: str) -> str:
     """The growth-time cell of the one table row that begins with the throat omega and a closure."""
     rows = [line for line in table.splitlines() if line.startswith(f"| {THROAT_OMEGA} | {closure} |")]
@@ -385,8 +405,9 @@ def validate(forms: dict[str, Any]) -> dict[str, Any]:
     require(same(4 * sp.pi * R0**2 * tension, FORCE / 2), "throat force differs from c^4/(2 G)")
     require(sp.cancel(sp.diff(forms["shape"], X) / X**2 - forms["k_rho"]) == 0, "kappa rho = b'/r^2 fails")
     require(sp.cancel(forms["shape"].subs(X, 1) - 1) == 0, "b(r0) = r0 fails")
-    for name in POSITIVE_FORMS:
-        require(-1 not in exponents(forms[name]), f"{name} is not positive")
+    signs = ordered_map(is_positive, [forms[name] for name in POSITIVE_FORMS])
+    for name, positive in zip(POSITIVE_FORMS, signs, strict=True):
+        require(positive, f"{name} is not positive")
     flare = sp.diff(forms["shape"], X).subs(X, 1)
     require(sp.cancel(flare + 1 / OMEGA) == 0, "b'(r0) differs from -1/omega")
     outward = sp.Union(sp.Interval.open(-sp.oo, -1), sp.Interval.open(0, sp.oo))
@@ -396,14 +417,17 @@ def validate(forms: dict[str, Any]) -> dict[str, Any]:
     require(
         sp.cancel(forms["two_sided"] + (1 + OMEGA) / OMEGA) == 0, "two-sided integral differs from -(1 + omega)/omega"
     )
-    for omega in REGRESSION_OMEGAS:
+    regressions = ordered_map(partial(regression_row, forms), REGRESSION_OMEGAS)
+    for omega, row in zip(REGRESSION_OMEGAS, regressions, strict=True):
         retained = Fraction(rows[omega]["G_IV_over_c4_r0_coord_one_side"])
-        found = fraction(forms["two_sided"].subs(OMEGA, exact(str(omega))))
         require(
-            found == 2 * retained, f"two-sided integral at omega = {omega} differs from twice the retained one side"
+            Fraction(row["two_sided_G_I_over_c4_r0"]) == 2 * retained,
+            f"two-sided integral at omega = {omega} differs from twice the retained one side",
         )
-        product = fraction(forms["product_times_pi"].subs(OMEGA, exact(str(omega))))
-        require(product == ((1 + omega) / omega) ** 2 / 8, f"tension-budget product at omega = {omega} moved")
+        expected_product = ((1 + omega) / omega) ** 2 / 8
+        require(
+            Fraction(row["product_times_pi"]) == expected_product, f"tension-budget product at omega = {omega} moved"
+        )
     excess = sp.cancel(forms["product_times_pi"] - sp.Rational(1, 8) - (2 * OMEGA + 1) / (8 * OMEGA**2))
     require(excess == 0, "tension-budget product differs from 1/8 + (2 omega + 1)/(8 omega^2)")
     require(sp.limit(forms["product_times_pi"], OMEGA, sp.oo) == sp.Rational(1, 8), "large-omega limit moved")
@@ -502,8 +526,9 @@ def validate(forms: dict[str, Any]) -> dict[str, Any]:
     roots = [row for row in _retained(SHOOTING)["roots"] if row["closure"] == "isotropic"]
     expected = round_significant(Fraction(GROWTH_ISOTROPIC), 5)
     require(bool(roots), "no isotropic root retained")
-    for row in roots:
-        require(round_significant(1 / Fraction(row["re_s"]), 5) == expected, f"isotropic growth time moved: {row}")
+    times = ordered_map(growth_time, [row["re_s"] for row in roots])
+    for row, time in zip(roots, times, strict=True):
+        require(time == expected, f"isotropic growth time moved: {row}")
     return forms
 
 
@@ -559,14 +584,7 @@ def render(forms: dict[str, Any]) -> dict[str, Any]:
     mass_gap = forms["pair_mass_gap"]
     limits = [forms["radius_for_tension"].subs(TENSION, exact(value)) for value in (ATOMIC_STRESS, GRAPHENE_STRENGTH)]
     throats = ordered_map(partial(throat_row, forms), [exact(radius) for radius in THROAT_RADII] + limits)
-    regressions = [
-        {
-            "omega": str(omega),
-            "two_sided_G_I_over_c4_r0": str(fraction(forms["two_sided"].subs(OMEGA, exact(str(omega))))),
-            "product_times_pi": str(fraction(forms["product_times_pi"].subs(OMEGA, exact(str(omega))))),
-        }
-        for omega in REGRESSION_OMEGAS
-    ]
+    regressions = ordered_map(partial(regression_row, forms), REGRESSION_OMEGAS)
     cut = exact(str(CUT_OMEGA))
     return {
         "schema": 2,
