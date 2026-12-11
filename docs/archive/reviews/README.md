@@ -398,3 +398,5 @@ The [build host approvals review](quantum-build-host-approvals/record.md) record
 The [A_5 relation bullet review](cataldo-a5-nullity-relation/README.md) (pull request 1226) records the agy Carbon low plan, the standing pair at medium and the Advisor on the reconciliation note's statement of how the A_5 null cone relates to light-cone nullity.
 
 The [engineering note review](cataldo-engineering-materials/README.md) (pull request 1228) records the standing pair at high and the Advisor on the engineering and materials note of the omega = 3 Casimir-like wormhole: the trade law bound to its integral measure, the control verdict bound to the retained stiffness record.
+
+The [Riccati outer-tail review](cataldo-outer-tail-riccati/record.md) (pull request 1224) records agy and codex at high on the Taylor-model Riccati enclosure of the outer decaying data, with 16 findings and the reruns they caused.
