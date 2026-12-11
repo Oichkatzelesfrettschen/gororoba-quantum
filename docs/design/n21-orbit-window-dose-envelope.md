@@ -43,7 +43,7 @@ qubit into its own register before the circuit, and the analysis keeps only shot
 
 | Bound | Value | Enforced by |
 |---|---|---|
-| Account | backup instance, `GOROROBA_IBM_ACCOUNT=backup-ibm-quantum-platform` | runner |
+| Account | the default Open Plan account (`GOROROBA_IBM_ACCOUNT` unset or empty); `--submit` refuses until a new approval names it | runner |
 | Backends | ibm_fez, ibm_kingston, ibm_marrakesh (Heron r2), the planner's choice among those operational | preflight |
 | Design | every field of `EXPECTED_DESIGN`: the seven doses, 8,192 shots, replica tier 24, one routed candidate, 32,768 model shots, the 0.09 precision screen, uniform allocation, minimum-charge objective, the herald, the 90 s total ceiling | preflight |
 | Planning policy | every field of `EXPECTED_POLICY`: replica floor 0.45, calibration screens, cross-group buffer on, twirling and dynamical decoupling off, 90 s `max_execution_time`, the QRNG seed references | preflight |

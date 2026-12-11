@@ -10,8 +10,8 @@ repository's Python. The MCP servers that are registered are recorded in the pri
 Plan case (`AGENTS.md`, "QPU time and calibration"), and no second Open Plan account is used.
 `gororoba_quantum/ibm_account.py`
 (`open_service`) selects one through `GOROROBA_IBM_ACCOUNT`; unset or empty
-opens the default. Each saved account is a separate IBM Cloud instance with its own
-600 s rolling quota and its own inventory file (the `--self-test` of gate `core-self-test-05` (`tests/test_cli_self_tests.py`)).
+opens the default. Each saved account resolves its own IBM Cloud instance (two names can resolve to one) and its own
+inventory file, and the Open Plan account carries the 600 s rolling quota (the `--self-test` of gate `core-self-test-05` (`tests/test_cli_self_tests.py`)).
 
 Under IBM Quantum's free rules as the owner states them (2026-11-06), the 180-minute quantum-time program opens only
 after the account is drained, so its remaining seconds are spent on preregistered cases rather than held: a
@@ -35,8 +35,8 @@ both accounts, read the following on 2026-10-19 (qiskit 2.5.2):
 | Configuration | `backend.configuration()` | `processor_type` Heron r2, `rep_delay_range` [0, 0.002] s |
 | Jobs | `service.jobs(limit=N)`, `job.status()`, `job.metrics()`, `job.inputs`, `job.result()` | primary lists every job; backup holds none |
 
-A shell reproduces the probe from `gororoba_quantum/` with
-`GOROROBA_IBM_ACCOUNT` set per account. The output names no instance CRN,
+The table records the probe of 2026-10-19. A shell reproduces it from `gororoba_quantum/` on the
+default account, with `GOROROBA_IBM_ACCOUNT` unset. The output names no instance CRN,
 account identifier or token, and none enters a record (`AGENTS.md`, Records).
 
 ## Failed jobs and settlement

@@ -19,9 +19,13 @@ set -eu
 PYTHON=${PYTHON:-python3}
 export PYTHON
 export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096
-# The saved account in the environment plans and submits, the primary when GOROROBA_IBM_ACCOUNT is unset or empty;
-# the case names the account, and --collect runs under the same one.
-export GOROROBA_IBM_ACCOUNT="${GOROROBA_IBM_ACCOUNT:-}"
+# The envelope runs on the default Open Plan account (AGENTS.md, "QPU time and calibration"), so a named saved
+# account refuses before any plan; --collect runs under the same empty selector.
+if [ -n "${GOROROBA_IBM_ACCOUNT:-}" ]; then
+	echo "GOROROBA_IBM_ACCOUNT names a saved account; this envelope runs on the default Open Plan account; nothing sent" >&2
+	exit 2
+fi
+export GOROROBA_IBM_ACCOUNT=
 ATTEMPTS=4
 
 usage() {
