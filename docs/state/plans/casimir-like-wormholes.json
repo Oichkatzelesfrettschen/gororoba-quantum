@@ -1723,6 +1723,46 @@
             }
           ],
           "scope_sha256": "6a2eb0bc7411b9af2379de1637607341b83fceb5da9fc8d9be4fa400af0bc04f"
+        },
+        {
+          "result": "Closed on the stop-report disjunct of its acceptance; supersedes the receipt at 6f3450de0, whose report printed the Liouville-Green limit of the c_1 reading as 1.0193 where it is 1.0203 (verdicts unchanged). Item 1 (error-bounded even-mode count): even-count-stop-report.md names the open throat leg, the C slices around the crossings and the disk test, with a predictions-first probe. Items 2 (outer-tail remainder uniform in kappa) and 5 (far side of the implicit-function neighborhood toward C = 105/32): kappa-uniform-stop-report.md names the uncertified bound c_1 = sup abs(W(t)/W(sigma))^2, which alone gives the Volterra norm c_1 M / (2 rho_b) and the log-derivative, the inward leg and the extraction of epsilon(kappa), and the item-5 inner enclosures and hypotheses; outer-tail-riccati.md encloses the count-boundary data and threshold-wronskian.md the base point C* = 3.27702239954364 +- 4.4e-13 and its real side. Predictions K1 to K3 of a finer kernel sample pass (largest ratio 1.24689), the k = 0 limit keeps the small-kappa lead (supremum 1.24709 at C = 10, equal to x abs(I_mu(ix) K_mu(ix)) to 5e-37), and predictions D1 to D3 of the c_1 sample pass (largest 1.01710, at abs(kappa) = 0.75 on the imaginary axis). Item 6 (finite-part form): finite-part-form-index.md. The certificates move to step even-branch-certificates.",
+          "observed_at": "2026-12-11T19:51:37+00:00",
+          "revision": "5a30db696a4496938ab648464f44d524563206c3",
+          "evidence": [
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/kappa-uniform-stop-report.md",
+              "sha256": "13087a6c6082bd1ee5fe21da403d9bd1df630cf6ed98605079a677649bd5e930"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/whittaker-kernel-refine.json",
+              "sha256": "a03d67ea406b9c8ce61978ae6988a38fb1c415b05ec765a852293941a2aeb79d"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/whittaker-kernel-limit.json",
+              "sha256": "346aa8f431ae76947ee402c0532664a98d17b516f9cf39eb195db58b2c9ceadb"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/even-count-stop-report.md",
+              "sha256": "1d0f01dfd76ee22dd87df2de5b615eef519db1f8a4f288c2a6a8dbeefb340a47"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer-tail-riccati.md",
+              "sha256": "8c3160435316f716b135f1307367880ec7ad5ae4dbb9db6b48719f8b890295ed"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-wronskian.md",
+              "sha256": "ff81c2fc39b07207173cc6485aeb8c9c5ad0f518a1a49f8c2061a125a6156948"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/finite-part-form-index.md",
+              "sha256": "ad2bde690eb64a59bb09fb5253e0bc48ce3a8566164b4b3f27916edd2cc080cf"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/whittaker-derivative-bound.json",
+              "sha256": "54180a51bb700ee3c95246abec0911c172d5b0d8480e4be3651e725e7917ebcb"
+            }
+          ],
+          "scope_sha256": "6a2eb0bc7411b9af2379de1637607341b83fceb5da9fc8d9be4fa400af0bc04f"
         }
       ]
     },
