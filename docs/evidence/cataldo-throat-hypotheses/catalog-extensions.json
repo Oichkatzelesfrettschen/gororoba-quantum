@@ -1,0 +1,154 @@
+{
+ "dark_fluid": {
+  "N_D_within_rounding_of_ceiling": {
+   "both_free": [
+    6
+   ],
+   "fixed_neff": []
+  },
+  "N_fld_decoupled_above_top_by_N_D": {
+   "1": 0.1472,
+   "2": 0.2409,
+   "3": 0.3347,
+   "4": 0.4284,
+   "5": 0.5221,
+   "6": 0.6158,
+   "7": 0.7095
+  },
+  "alpha_D_fluid_threshold_eq_2_5": 1e-12,
+  "alpha_D_rate_equals_hubble_at_z_star": 2e-14,
+  "ceiling_rounding_bands": {
+   "both_free": 0.022,
+   "fixed_neff": 0.0022
+  },
+  "ceilings_N_fld": {
+   "both_free": 0.6164,
+   "fixed_neff": 0.3831
+  },
+  "eq_2_7_conversion_8_7_11_4_pow_4_3": 4.4032,
+  "hubble_at_z_star_per_s": 5.07e-14,
+  "max_N_D_clear_of_rounding": {
+   "both_free": 5,
+   "fixed_neff": 3
+  },
+  "six_flavors_minus_free_ceiling": -0.00069,
+  "x_ceiling_N_D_1": {
+   "both_free": 0.6655,
+   "fixed_neff": 0.5909
+  }
+ },
+ "scale_rows": {
+  "compact_extra_dimension_scalar_reduced": {
+   "K": 0.0787970606,
+   "L_m": {
+    "1.0000e+08": 6.277e-14,
+    "1.0000e-15": 1.985e-25
+   },
+   "factor_over_sqrt_lP_r0": 1.56123,
+   "null_violation": "none in four dimensions: eq. 52 gives every non-compact diagonal entry equal to the time entry, so rho_4 + p_4 = 0 along every four-dimensional null vector"
+  },
+  "dirac_bag_slab_mean": {
+   "K": 0.0239886218,
+   "L_m": {
+    "1.0000e+08": 4.662e-14,
+    "1.0000e-15": 1.474e-25
+   },
+   "factor_over_sqrt_lP_r0": 1.15969
+  },
+  "em_plates_reference": {
+   "K": 0.0137077839,
+   "L_m": {
+    "1.0000e+08": 4.054e-14,
+    "1.0000e-15": 1.282e-25
+   },
+   "factor_over_sqrt_lP_r0": 1.00828
+  },
+  "hochberg_popov_sushkov": {
+   "curvature_length_over_sqrt_lP_r0": 0.1219,
+   "integrated_solution_throat_planck": 0.02,
+   "local_quartic_root_planck": 67.26,
+   "redshift_curvature_length_planck": 1.0
+  },
+  "massless_limit_relative_gaps_at_mL_5e-2_5e-3": {
+   "3": [
+    0.000921,
+    9.47e-06
+   ],
+   "4": [
+    0.000482,
+    4.83e-06
+   ]
+  },
+  "periodic_ordinary_direction_scalar": {
+   "K": 0.109662271,
+   "L_m": {
+    "1.0000e+08": 6.817e-14,
+    "1.0000e-15": 2.156e-25
+   },
+   "factor_over_sqrt_lP_r0": 1.69572,
+   "null_violation": "along every null direction with a periodic component n_z: rho + sum p_i n_i^2 = 4 rho n_z^2",
+   "stress_convention": "mixed T^mu_nu/rho in signature (+,-,-,-), periodic direction last; p_i = -T^i_i, so p_perp = -rho, p_z = 3 rho",
+   "stress_mixed_over_rho": [
+    1,
+    1,
+    1,
+    -3
+   ]
+  },
+  "superradiant_band": "0 < omega < m Omega; the dissipative body's co-rotating energy change dE' = dE (1 - m Omega/omega) is positive by the second law, so its inertial energy change dE is negative; in the body's rest frame the wave's frequency omega - m Omega is negative and absorption turns into amplification (eq. 3.50); no length scale",
+  "throat_own_vacuum_s_wave": {
+   "K": 0.000351809665,
+   "L_m": {
+    "1.0000e+08": 1.622e-14,
+    "1.0000e-15": 5.131e-26
+   },
+   "density_over_need_times_r0_sq_over_lP_sq": 0.0265258,
+   "factor_over_sqrt_lP_r0": 0.403568
+  },
+  "unruh_horizon_flux_s_wave": {
+   "K": 0.000131928625,
+   "L_m": {
+    "1.0000e+08": 1.27e-14,
+    "1.0000e-15": 4.015e-26
+   },
+   "factor_over_sqrt_lP_r0": 0.315809,
+   "hole_mass_kg_at_femtometer": 27.0,
+   "observable": "magnitude of the future-horizon Killing-energy flux per area, read in density units against |rho_need|; a flux, not the density a static observer measures"
+  }
+ },
+ "sources": {
+  "blinov_marques_tavares": "arXiv:2003.08387v2, eqs. 2.4 and 2.5 (stated for non-Abelian dark radiation), 2.7 and 4.1, abstract",
+  "brito_cardoso_pani": "arXiv:1501.06570, eqs. 1.1, 3.47 to 3.49 and 3.50 (superradiant condition, co-rotating energy, second law, rest-frame damping)",
+  "hochberg_popov_sushkov": "arXiv:gr-qc/9701064, eq. 8 (local throat quartic: 67 l_P at f(0) = f''(0) = 1, r''(0) = 0, xi = 1/6) and the integrated solution near 0.02 l_P (p. 7)",
+  "johnson_slab_via_elizalde": "arXiv:hep-th/0206114, eq. 38 (massless Dirac field in a slab bag, energy per area)",
+  "planck_2018_vi": "arXiv:1807.06209v4, Table 2 (H0, Omega_m) and z* of cataldo_throat_hypotheses",
+  "saharian_compact": "arXiv:1107.2557, eq. 15 (f_nu = K_nu/x^nu) and eq. 52 (Minkowski VEV with a compact length L)"
+ },
+ "vacuum_2d": {
+  "density_2d_at_throat_hbar_c_over_r0_sq": "1/(72*pi)",
+  "finite_difference_check": {
+   "1.001": {
+    "density_exact": 0.00438791757,
+    "relative_gap": 2.1e-13
+   },
+   "2": {
+    "density_exact": -0.000749986091,
+    "relative_gap": 3.7e-14
+   }
+  },
+  "fourd_scope_threshold_abs_k": 1000.0,
+  "fourd_scope_triggered": false,
+  "large_r_density_times_r3": "-1/(18*pi)",
+  "s_wave_estimate_k_hbar_c_over_r0_4": "1/(288*pi**2)",
+  "s_wave_estimate_k_value": 0.00035181,
+  "schwarzschild_control": {
+   "boulware_T_uu_at_horizon": "-1/(192*pi)",
+   "unruh_T_vv_at_horizon": "-1/(192*pi)",
+   "unruh_flux_at_infinity": "1/(192*pi)"
+  },
+  "sign_changes_above_throat": [
+   1.27883
+  ],
+  "state": "conformal vacuum of the (t, r*) modes; r* covers the line and phi -> 0 at both ends"
+ }
+}

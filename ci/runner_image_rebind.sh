@@ -118,6 +118,20 @@ bind core-712 '"$PYTHON" -B -W error scripts/iqm_measurement_sequence_aer_check.
 
 bind core-record-check-09 '"$PYTHON" -B -W error scripts/qet_chain_reference.py --out docs/evidence/qet-chain-reference/record.json'
 
+bind core-cataldo-wormhole-bounds-replay '"$PYTHON" -B -W error scripts/cataldo_wormhole_bounds.py --out docs/evidence/cataldo-wormhole/bounds.json'
+
+bind core-cataldo-wormhole-ledger-replay '"$PYTHON" -B -W error scripts/cataldo_wormhole_ledger.py --out docs/evidence/cataldo-wormhole/ledger.json'
+
+bind core-cataldo-exotic-source-bounds-replay '"$PYTHON" -B -W error scripts/cataldo_exotic_source_bounds.py --out docs/evidence/cataldo-exotic-sources/bounds.json'
+
+bind core-cataldo-throat-hypotheses-replay '"$PYTHON" -B -W error scripts/cataldo_throat_hypotheses.py --out docs/evidence/cataldo-throat-hypotheses/results.json'
+
+bind core-cataldo-intercept-derivation-replay '"$PYTHON" -B -W error scripts/cataldo_intercept_derivation.py --out docs/evidence/cataldo-throat-hypotheses/intercept-derivation.json'
+
+bind core-cataldo-catalog-extensions-replay '"$PYTHON" -B -W error scripts/cataldo_catalog_extensions.py --out docs/evidence/cataldo-throat-hypotheses/catalog-extensions.json'
+
+bind core-cataldo-threshold-hypotheses-replay '"$PYTHON" -B -W error scripts/cataldo_threshold_hypotheses.py --out docs/evidence/cataldo-stability-continuation/threshold-hypotheses.json'
+
 # The campaign `--out` writes a fresh directory and refuses different bytes under an existing one.
 bind core-quantum-experiment-cases "PYTHONHASHSEED=0 \"\$PYTHON\" -B -W error scripts/experiment_cases.py --out $successor --tuna-shots 1575 --qx-shots 1575 --photonic-samples 1575 --photonic-shots 3150 --execution-seconds 300 --photonic-credits 1.00315"
 

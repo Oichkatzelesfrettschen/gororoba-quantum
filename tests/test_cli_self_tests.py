@@ -83,6 +83,7 @@ SELF_TESTS = (
     ("scripts/zbmath.py", ".", 9),
     ("scripts/qet_chain_reference.py", ".", 9),
     ("scripts/cd_astro_nulling.py", ".", 9),
+    ("scripts/cd_astro_nulling_extension.py", ".", 9),
 )
 
 
