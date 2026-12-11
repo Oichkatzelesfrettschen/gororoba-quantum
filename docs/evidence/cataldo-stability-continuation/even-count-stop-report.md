@@ -19,11 +19,12 @@ with alias controls, not an enclosure. The pieces below are settled; the enclosu
 
 ## Obstruction
 
-1. The outer data must be carried from rho_l(400), near 397, inward to the match radius. On the left edge below
-   Im s = 0.1076 the Riccati integration continues in the damped regime. Toward the upper left edge, Re Q turns
-   negative near rho = 1 for Im s above about 1.4 (hypothesis of the agy reader, from V_r(1) >= 1.55), L = u' / u then
-   acquires near-poles of width O(Re s), and the Riccati form is expected to fail; a linear (u, u') enclosure with the Liouville-Green phase factored out replaces it there. That integrator
-   does not exist yet.
+1. The outer data must be carried from rho_l(400), near 397, inward to the match radius. The probe below carries
+   them to rho = 1 with the existing Riccati integrator at both test cases, including the upper left corner, where a
+   reader expected near-poles of L to stop it. The pole lemma above already excludes a zero of the decaying solution
+   for Re s > 0, so L has no pole on rho > 0. Carrying whole parameter boxes is a separate matter: the spread of the
+   polynomial over the argmax box grows to 0.051 at rho = 1, so the count evaluates the polynomial per arc or uses
+   smaller boxes.
 2. The count is not uniform in C on one contour. The tracked pair crosses the left edge Re s = 7e-4 between C = 4 and
    C = 9/2, and the real growing mode enters at C*, so the sampled counts (2, 0, 1) change across [16/5, 10]. A
    stiffness-uniform statement needs C sub-intervals that avoid the crossings, with crossing brackets or a deformed
@@ -63,3 +64,22 @@ cloud host, single process. Two cases:
 Reading rule: P1 decides whether the damped left edge carries inward at the cost the readers estimate (codex: a few
 dozen extra steps; agy: about 195). P2 tests obstruction 1: a completion with steps at least 1e-2 refutes it at the
 corner.
+
+## Results of the obstruction probe
+
+Run at 02:41 UTC on 2026-12-11, both cases in parallel at nice 19 beside another job; probe script sha256
+`f1f6a8f66bb2172ab2dc0a19d3100dfc6d9e88e070342b8ed2536c0fb6e2fb80` (it calls `integrate` with VERBOSE on and prints
+one JSON line), `outer_tail_riccati.py` sha256 `eb69771679fe16d107ee435be7c313874e95e3ef10f7fef3eb17e90d776f4b89`.
+
+| # | Measured | Verdict |
+|---|---|---|
+| P1 | completes in 75 s; relative bound 9.5e-6 at 396, 7.4e-9 at 5 and 7.3e-9 at 1 (rounded up); 189 steps from 396 to 1 (119, 259 and 308 cumulative from the anchor); least step 0.034 near rho = 1.14 | pass; the step count matches the agy estimate (about 195) and refutes the codex estimate (a few dozen) |
+| P2 | completes in 85 s; relative bound 8.0e-4 at 5 and 8.5e-4 at 1 (rounded up); 350 steps from 400; least step 0.034 near rho = 1.14 | fail: the prediction expected a failure or a step below 1e-2; obstruction 1 is refuted at this point |
+
+Reading. The Riccati integrator reaches rho = 1 on the damped left edge and at the oscillatory upper left corner, so
+the linear integrator of the first version of obstruction 1 is unnecessary at both points; the pole lemma gives the
+reason. The relative bound at the corner (8.5e-4) is larger than on the damped edge, and a count needs it small
+against the matching modulus (0.159 at the worst sampled arc). The cost refines: about 190 steps per box or point from 396 to 1,
+about 45 s on this host (the step share of the 75 s run), so 800 arcs cost about 10 core-hours per fixed C for the outer leg, at the upper end
+of the codex range. The open work of item 1 is the throat leg with its remainder bound, the arc driver with C slices
+around the crossings, and the disk test; obstructions 2 and 3 stand.

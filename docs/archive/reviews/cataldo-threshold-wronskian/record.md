@@ -63,3 +63,6 @@ The replay of 8d3d8d107 keeps every verdict, and a second run wrote identical by
   the stop report of item 1 (the error-bounded even-mode count): the pole exclusion settled here, the three
   obstructions, two reader cost estimates and the timed arc pilot that decides between them. It changes no number of
   this record.
+- 709526112 and the commit after it add the predictions and results of an obstruction probe to the stop report; P2
+  fails its prediction and refutes the first version of obstruction 1. No reader has read b86f9a949 or these commits;
+  the Advisor reads them last.
