@@ -32,7 +32,7 @@ prose:
 - the isolated provider environments: [Quantum Inspire](notes/quantum_inspire/README.md), [Open Quantum](notes/open_quantum/README.md), [Quandela](notes/quandela/README.md) ([quandela/python-stack.md](notes/quandela/python-stack.md)), [IQM](notes/iqm/README.md) ([iqm/python-stack-versions.json](notes/iqm/python-stack-versions.json)), and [Kaggle](notes/kaggle/README.md) ([kaggle_kernel/AGENTS.md](../kaggle_kernel/AGENTS.md)).
 
 The central [library register](state/hypercomplex-libraries/libraries.md) lists every
-distribution (362 distributions across all source surfaces) with its role, and its sibling
+distribution across all source surfaces with its role, and its sibling
 [libraries.json](state/hypercomplex-libraries/libraries.json) retains the roles,
 pins and import-root mapping behind it; gate
 core-630 (`scripts/hypercomplex_libraries.py --out docs/state/hypercomplex-libraries --check`)
@@ -153,7 +153,7 @@ The repository audit recognizes four operational statuses across all Python dist
      - *Declined or not required*: `qiskit-addon-mpf` (declined multiproduct workflow; CVXPY presence does
        not establish admission), `qiskit-dynamics` (archived upstream), `benchpress` (unqualified oracle),
        `mapomatic` (unqualified against live Target), `pennylane`, `qutip`.
-     - *Machine register tracking*: All 362 evaluated distributions are tracked with their
+     - *Machine register tracking*: Every evaluated distribution is tracked with its
        retained roles, host presence, and citation records in
        [docs/state/hypercomplex-libraries/libraries.md](state/hypercomplex-libraries/libraries.md).
 
@@ -214,7 +214,7 @@ Source: package metadata and imports read on the compute workstation and the bui
 | [ci/requirements-browser.txt](../ci/requirements-browser.txt) | Headless Playwright browser automation for measured explorer verification | `scripts/validate_measured_explorer.py` |
 | [ci/requirements-replay.txt](../ci/requirements-replay.txt) | Pinned Qiskit 2.5.2 compiler stack for bit-for-bit historical replay | `ci/run_gates.py --replay-python` |
 | [packaging/qiskit-aer-cuda/build-requirements.txt](../packaging/qiskit-aer-cuda/build-requirements.txt) | Build tools (`build`, `scikit-build`, `pybind11`, `wheel`) for native Aer CUDA package | [notes/build_host/custatevec.md](notes/build_host/custatevec.md) |
-| [state/hypercomplex-libraries/libraries.md](state/hypercomplex-libraries/libraries.md) | Exhaustive 362-distribution register of roles, host presence, and citations | `"$PYTHON" scripts/hypercomplex_libraries.py --out docs/state/hypercomplex-libraries --check` |
+| [state/hypercomplex-libraries/libraries.md](state/hypercomplex-libraries/libraries.md) | Exhaustive distribution register of roles, host presence, and citations | `"$PYTHON" scripts/hypercomplex_libraries.py --out docs/state/hypercomplex-libraries --check` |
 | [state/hypercomplex-libraries/libraries.json](state/hypercomplex-libraries/libraries.json) | Machine-readable declared pins, roles and import-root mapping; importers computed at check time | `test_retained_inventory_*` in behavioral suite |
 
 

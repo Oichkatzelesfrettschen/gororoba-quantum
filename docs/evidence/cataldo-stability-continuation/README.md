@@ -50,6 +50,15 @@ of the radial-stability section) reads both.
   and the list of obstructions. [robin-start-term.md](robin-start-term.md) encloses, for the exact equation, the mismatch between
   the Robin start and the decaying Liouville-Green data on the count-rectangle boundary, predictions first
   ([robin_start_term.py](robin_start_term.py), records `robin-start-term.json` and `robin-start-term-400.json`).
+  [outer-tail-riccati.md](outer-tail-riccati.md) encloses u' / u of the exact decaying solution by a Taylor-model Riccati
+  integration inward from the Liouville-Green anchor at rho = 9995, on the left edge of the count rectangle and at the
+  tracked rows, predictions first ([outer_tail_riccati.py](outer_tail_riccati.py)). Every left-edge box completes,
+  with relative error below 1e-4 at both outer radii; it supersedes the Whittaker certificate route. An exploratory
+  sample of the Whittaker Volterra kernel ([whittaker_kernel_explore.py](whittaker_kernel_explore.py), record
+  `whittaker-kernel-explore.json`) supports a bound on the outer data uniform in kappa, stated there as a conjecture.
+  [even_count_probe.py](even_count_probe.py) (record `even-count-probe.json`) carries the enclosure inward to rho = 1
+  at the argmax left-edge box and at the upper left corner of the count rectangle, for the stop report of the
+  error-bounded even-mode count.
   [threshold-wronskian.md](threshold-wronskian.md) encloses the zero-energy Wronskian of the even problem from the
   throat to infinity in ball arithmetic and brackets C* = 3.27702239954364 +- 4.4e-13, the only real zero on [16/5, 10]
   and a simple one, predictions first ([threshold_wronskian.py](threshold_wronskian.py)).

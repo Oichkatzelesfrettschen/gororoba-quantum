@@ -12,7 +12,7 @@ with alias controls, not an enclosure. The pieces below are settled; the enclosu
   u_e L_d - u_e' is analytic on the contour and its winding counts zeros alone.
 - Throat start. The 5 / (16 rho^2) coefficient gives exponents -1/4 and 5/4, and the throat series and the exact bridge
   of [threshold-wronskian.md](threshold-wronskian.md) carry over to complex s, since s^2 enters rho^2 Q only at order rho.
-- Outer data at two radii. The Riccati enclosure (`outer-tail-riccati.md`, gororoba-quantum PR 1224) and the
+- Outer data at two radii. The Riccati enclosure ([outer-tail-riccati.md](outer-tail-riccati.md)) and the
   Liouville-Green bounds enclose u' / u at rho_l(400) and rho_l(2000) on the whole boundary of the count rectangle.
 - Winding certificate. A disk enclosure of each arc's image that excludes zero gives the winding by straight-line
   homotopy, as Z2 of threshold-wronskian.md does at s = 0.
@@ -68,10 +68,10 @@ corner.
 
 ## Results of the obstruction probe
 
-First run at 02:41 UTC on 2026-12-11 from a scratch copy of the probe; the retained run of `even_count_probe.py`
-(gororoba-quantum PR 1224, commit `b9a194875`, sha256
+First run at 02:41 UTC on 2026-12-11 from a scratch copy of the probe; the retained run of
+[even_count_probe.py](even_count_probe.py) (commit `b9a194875`, sha256
 `66e738eb5d1cc143bf170d81058fe3efc640a9b508bd22a99600a66e08e02bfa`) reproduces every value below and records the step
-log summary in `even-count-probe.json` (sha256 `ff2af9f613c3a7a28e9844fcba9ee697a9603e8ddf81229d0c6baaa22f595ffc`).
+log summary in [even-count-probe.json](even-count-probe.json) (sha256 `ff2af9f613c3a7a28e9844fcba9ee697a9603e8ddf81229d0c6baaa22f595ffc`).
 Both cases ran in parallel at nice 19 beside another job, with `outer_tail_riccati.py` sha256
 `eb69771679fe16d107ee435be7c313874e95e3ef10f7fef3eb17e90d776f4b89`.
 

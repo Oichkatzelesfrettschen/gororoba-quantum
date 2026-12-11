@@ -7,7 +7,11 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [pathion-quartic/record.md](pathion-quartic/record.md) | codex gpt-6.2-sol high and agy Neon high, then the Advisor, on the sharp quartic Gram certificate of A_5, its equality families and the all-dimension fourth Gram moment (PR 1231) |
+| [research-state-spectral-bound-lean/record.md](research-state-spectral-bound-lean/record.md) | codex gpt-6.2-sol medium and agy Neon medium, then the Advisor, on the citation of the Lean spectral bound in the claim cd-alternativity-spectral-bound (PR 1227) |
 | [spinor-gram-public-bounds/record.md](spinor-gram-public-bounds/record.md) | codex gpt-6.2-sol medium and agy Neon medium, an agy Neon low confirmation, then the Advisor, on the public bounds of the spinor-moment and Gram-spectrum records (PR 1214) |
+| [cd-alternativity-four-block/record.md](cd-alternativity-four-block/record.md) | codex gpt-6.2-sol high and agy Neon high, then the Advisor, on the proof that the maximum of tr M_a^2 on A_5 is 88 (PR 1221) |
+| [cd-falsifier-records/record.md](cd-falsifier-records/record.md) | codex gpt-6.2-sol medium and agy Neon medium on three retained checks: the Hessian law at d = 128 and 256, the Hermitian twist-invariant form at k = 3 and the sedenion zero-divisor predicate on 12000 samples |
 | [cd-alternativity-moment-max/record.md](cd-alternativity-moment-max/record.md) | codex gpt-6.2-sol high and agy Neon high, then the Advisor, on the local-search test of the zero-divisor maximum of tr M_a^2 on A_5 (PR 1218) |
 | [spinor-moment/record.md](spinor-moment/record.md) | the standing pair, the Advisor and four hosted Codex rounds on the sharp spinor-moment inequality check of openai/math family 381 (PR 1209) |
 | [cd-left-gram/record.md](cd-left-gram/record.md) | the standing pair, the Advisor and three hosted Codex rounds on the Gram spectrum of Cayley-Dickson left multiplication (PR 1208) |
@@ -391,3 +395,9 @@ The [quantum skill router pointer review](quantum-skill-router-pointers/reconcil
 The [AGENTS.md chain size gate review](agents-chain-size-gate/record.md) (pull request 1215) records agy Neon low, hosted Codex, the standing pair at high on the branch and on its repair, and the Advisor on the gate that fails an AGENTS.md chain over the 32,768 bytes Codex reads, with the same script in four sibling repositories.
 
 The [build host approvals review](quantum-build-host-approvals/record.md) records the standing pair at high, its repair read and the Advisor on the guide edit that drops the build host from the 15-qubit substrates and the owned hosts for long computations.
+
+The [A_5 relation bullet review](cataldo-a5-nullity-relation/README.md) (pull request 1226) records the agy Carbon low plan, the standing pair at medium and the Advisor on the reconciliation note's statement of how the A_5 null cone relates to light-cone nullity.
+
+The [engineering note review](cataldo-engineering-materials/README.md) (pull request 1228) records the standing pair at high and the Advisor on the engineering and materials note of the omega = 3 Casimir-like wormhole: the trade law bound to its integral measure, the control verdict bound to the retained stiffness record.
+
+The [Riccati outer-tail review](cataldo-outer-tail-riccati/record.md) (pull request 1224) records agy and codex at high on the Taylor-model Riccati enclosure of the outer decaying data, with 16 findings and the reruns they caused.
