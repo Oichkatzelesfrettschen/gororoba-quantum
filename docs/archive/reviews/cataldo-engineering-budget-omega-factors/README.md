@@ -11,6 +11,12 @@ a2603acb6: `codex` (gpt-6.2-sol, high, read-only sandbox, connected apps and plu
 95ffff7fb and d98649fd4 hold the repair. `agy` then read the repair alone under a [second brief](brief-fixes.md) on
 head d98649fd4, again with status 0, and commits 443e5552a, 64e4f50cc and fedcb984b answer that pass.
 
+Commits ea59ad4a0 to 7d38f77f7 then add the
+[growth-times record](../../../evidence/cataldo-wormhole/README.md#growth-times-record). `codex` read
+`729a61b57..7d38f77f7` under a [third brief](brief-growth-times.md), and commits d39d20555 to bb0d7cbcd hold the
+repair. `agy` read `729a61b57..bb0d7cbcd` under a [fourth brief](brief-growth-times-repair.md), and commits
+f1eed337c to e2b53d186 answer it. Both runs ended with status 0. No reviewer read that last repair.
+
 Both reviewers confirmed by hand the two branches of `F`, Euler's integral for `A` with its conditions on both
 branches, the normalization of the affine integral against the retained omega = 3 integral, the six exact values and
 all 21 sample strings. No item moved a sample string; the record changed in one line, the text of its bound.
@@ -19,7 +25,8 @@ all 21 sample strings. No item moved a sample string; the record changed in one 
 
 Thirteen ranked findings of the first round (seven from codex, six from agy), the statements both reports make under
 the brief's questions, and the eight findings of the second pass map onto 31 items: 23 fixed, 6 boundaries, 1
-erratum and 1 refuted.
+erratum and 1 refuted. The third pass on the growth-times record adds items 32 to 45, 12 fixed and 2 boundaries, for
+45 items: 35 fixed, 8 boundaries, 1 erratum and 1 refuted.
 
 | # | Finding | Reader | Verdict |
 |---|---|---|---|
@@ -54,6 +61,20 @@ erratum and 1 refuted.
 | 29 | The requirement that the boundary term vanish at `u = 0` holds for every exponent | agy, second pass | Fixed: removed; the docstring names the factor `u` |
 | 30 | The positivity of the bracket at `u = 1` and the bracket identity of the floor read module helpers and no form; the comparison of the two quadratures has no test of its own | agy, second pass | Boundary: the two helper checks bind the bracket function that the quadratures integrate and the branch parameter; the comparison of the quadratures states the 1e-60 of the prediction |
 | 31 | The README gave the largest ratio among the differing leaves of `shooting.json` as 8; the run gives 8.23 | codex, on a later read of the run | Fixed in 64e4f50cc: "a factor of up to 8.2", also in the stability section of the wormhole evidence README |
+| 32 | The search verdict admits an imaginary part of `s^2` up to 2e-3 of its real part, and the record rounded `1/sqrt(Re s^2)`: at `s^2 = 2.220040 (1 + 0.001i)` the real part alone rounds to 0.6712 and the growth time to 0.6711 | codex 1 | Fixed in 7318446a3: each value is the one eigenvalue of its spectrum above the growth floor, with an imaginary part of exactly zero; natively every eigenvalue of the eight spectra is real, and a test carries codex's case |
+| 33 | The largest real part of a coarse spectrum can belong to another mode than the converged fine one | codex 2, agy | Fixed in d4a386de9 and 7318446a3: `_search_row` of the stability script returns the spectra the row read, with equal JSON of `_search_item` on four compared rows, and each spectrum must hold exactly one eigenvalue above the floor. The record reads the four values as one mode on that ground and on their agreement; it compares no eigenvector, and the README says so |
+| 34 | Two one-line mutants survived the controls: the isotropic row exempt from its predicted string, and the first map scale read for both | codex 3 | Fixed in 7318446a3: a control and two tests move the isotropic string beside a correct slope row; the test of `growth_values` gives each of the four spectra its own value, and a test moves each of the four positions in turn |
+| 35 | The shooting requirement held for eight copies of one root and for settings its producer never ran; its fixture moved all eight roots | codex 4, agy | Fixed in 7318446a3 and 7364d6734: the eight roots must stand under exactly the outer conditions, outer radii and starts the shooting run declares; fixtures move the last root, repeat a setting, add a ninth root and name an undeclared radius and condition. The file names no omega and is read without a replay; the README says both |
+| 36 | The rounding helpers refused a time inside the values that round to zero | codex 5 | Fixed in 7318446a3, then replaced by the rule of item 41 |
+| 37 | Outcome rows read wider than their evidence: G1 and G4 restate values seen before, the seven-decimal control stopped at the slope row, and the prediction record gives G4 as unseen at four decimals | codex 6, agy 6 | Fixed: the outcome rows say what had been seen, a control and a test refuse each closure at seven decimals, and the second revision of the prediction record carries an erratum to the status of G4 |
+| 38 | Removing the table row of the record leaves its hand-written declaration and the group check green | codex | Boundary: the gap of the in-process tables, an open observation for the gate machinery since item 20 of the [earlier record](../cataldo-engineering-budget-record/README.md) |
+| 39 | The six-decimal ranges and the spans of the README have no requirement | codex | Fixed in bb0d7cbcd: marked as the values of one native run; the replay holds the interval of each string |
+| 40 | `core-plan-tracker` fails at the reviewed head: commits after the receipt of 729a61b57 changed four files bound in the newest receipts of two plan steps, and that receipt says the multiplier keeps no JSON record | agy 1 | Fixed in e2b53d186: confirmed by the gate's command, which the head checks had run without its `--base origin/main` argument; a successor receipt on step `engineering-budget-record` and a digest refresh on step `radial-stability`, after which the command exits 0 |
+| 41 | The helpers chose the nearest decimal from a float estimate: `period_string(2/9, 0)`, `period_string(2/11, 0)` and `growth_string(4/81, 0)` were refused off any rounding end, and the reciprocal of a subnormal overflowed | agy 2 | Fixed in 7364d6734: the floor of twice the time in units of the last decimal is an integer root, so no float estimate enters and only an exact end is refused; tests carry agy's three cases and the smallest and the largest float |
+| 42 | A spectrum could carry a non-finite eigenvalue, or a complex pair at or below the floor, unseen; the search reaches its verdict before its count of oscillatory candidates | agy 3 | Fixed in 7364d6734: a spectrum must be finite and hold zero oscillatory candidates by the search's measure; the requirement passes on the three identities |
+| 43 | Three one-line mutants survived: the low-side test of the rounding rule dropped, the count of isotropic roots dropped, and the verdict replaced by its constant | agy 4 | Fixed in 7364d6734: the integer rule has no separate low-side test, and tests sit on both sides of an end with an odd root; a ninth root is refused; a test carries another verdict through `growth_values` into the refusal of `validate` |
+| 44 | `search()` maps two items of about 4 s each and takes the serial path of `ordered_map` below its 64-item threshold | agy 5 | Boundary, measured: with the threshold set to one item, two workers take 6.9 s of wall time against 7.0 s serially, since each worker repeats the import and the symbolic reduction; the gates run the script serially under pytest |
+| 45 | The refusal of the budget tie named the constants and not the replayed values | agy | Fixed in 553c0e797 |
 
 ## Structure the reports found
 
@@ -77,11 +98,11 @@ erratum and 1 refuted.
 
 ## Slope-multiplier record design
 
-Both reports answer the brief's question on the slope-closure multiplier 0.6712, which has no retained JSON record
-because the stability search holds rounding-level values. Their designs agree: a bounded replay of the omega = 3
+Both reports answer the brief's question on the slope-closure multiplier 0.6712, which had no retained JSON record at
+the reviewed head because the stability search holds rounding-level values. Their designs agree: a bounded replay of the omega = 3
 slope and isotropic rows that writes the rounded string alone, inside a stated acceptance interval (codex:
 0.67115 to 0.67125 for the slope row), with coarse string or boolean thresholds for the spreads and no raw float, so
-that the record is float-free under `ci/runner_image_records.py` and replays on every CPU; agy adds a spread over
+that the record is float-free under `ci/runner_image_records.py` and, in codex's proposal, replays on every CPU; agy adds a spread over
 two step sizes, two outer radii and two starts as the interval's source. Commits after the reviewed head add
 the record of the two omega = 3 rows by this design, the
 [growth-times record](../../../evidence/cataldo-wormhole/README.md#growth-times-record); the record of the full search
