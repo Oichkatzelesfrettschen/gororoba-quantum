@@ -9,12 +9,13 @@ not only against its self-test.
 |---|---|---|---|
 | [bounds.json](bounds.json) | `scripts/cataldo_wormhole_bounds.py` | the omega = 3 reproduction: Einstein residuals, tidal and traversability figures, null-energy integrals | 0.4 s, 85 MB |
 | [ledger.json](ledger.json) | `scripts/cataldo_wormhole_ledger.py` | general omega: the number ledger and the evidence ladder | 2.1 s, 137 MB |
+| [growth-times.json](growth-times.json) | `scripts/cataldo_growth_times.py` | omega = 3: the growth time of the growing even radial mode under the slope and the isotropic closure, as four-decimal strings | 8 s, 228 MB |
 
 **Evidence class.** Exact and numerical consequences of an assumed static metric. The records derive no physical
 source ([derivation index](../../notes/topics/flagship-derivations.md#cataldo-wormhole)).
 
-The records hold floating-point numbers. They were written through `ci/runner_image_records.py write` and are bound
-in `ci/runner_image_records.json`. Neither script imports numpy; both compute through `math` and scipy `integrate`
+The bounds and ledger records hold floating-point numbers. They were written through `ci/runner_image_records.py write` and are bound
+in `ci/runner_image_records.json`; the growth-times record holds no float and has [its own section](#growth-times-record). Neither script imports numpy; both compute through `math` and scipy `integrate`
 and `optimize`. Measured on one CPU, an AMD Ryzen 9 7945HX (Zen 4), both replay byte for byte on three numeric
 identities:
 
@@ -27,6 +28,50 @@ identities:
 The emulated Haswell reports the OpenBLAS core and the numpy dispatch that the build host and the Zen 3 runners
 select ([emulating another CPU](../../PYTHON.md#emulating-another-cpu-with-intel-sde)). No replay on a real chip of
 that identity is run.
+
+## Growth-times record
+
+`scripts/cataldo_growth_times.py` replays two rows of the stability search, omega = 3 under the slope and under the
+isotropic closure, and writes [growth-times.json](growth-times.json): the e-folding time of the growing even radial
+mode, "0.6712" and "1.0731" in units of `r0/c`.
+
+**Evidence class.** Simulated: a bounded finite-difference search under a declared response model, at the grids (600
+and 1200 points) and map scales (2 and 4) of `scripts/cataldo_wormhole_stability.py`. The search covers modes even
+across the throat and proves no stability statement.
+
+Each closure gives four values of `Re s^2`, the top eigenvalue of the coarse and of the fine grid at each map
+scale. A string `T` is written once all four lie strictly between `(T + h)^-2` and `(T - h)^-2`, with `h` half a
+unit of the fourth decimal, a comparison of exact rationals. The record holds strings and integers and no float, and
+a numeric identity that carries a value across a rounding end stops the script before it writes. `validate`
+requires the search verdict "growing mode found, converged in resolution and map scale" for both closures, the two
+strings of the prediction record, and that `1/Re(s)` of each of the eight isotropic roots of
+[shooting.json](../cataldo-stability-shooting/shooting.json), found by shooting, rounds to the isotropic string.
+`--self-test` refuses the isotropic values offered under the slope label, refuses to write at seven decimals, where
+the four discretizations disagree, and refuses a value that sits on a rounding end.
+
+Outcome against the [prediction record](prediction-growth-times.md), committed before the script existed:
+
+| # | Prediction | Measured | Outcome |
+|---|---|---|---|
+| G1 | the slope growth time lies in (0.67115, 0.67125) | the four discretizations give 0.671194 to 0.671203 | held |
+| G2 | the four discretizations of each closure share one string | "0.6712" and "1.0731"; the isotropic values run from 1.073058 to 1.073070 | held; the rule was chosen after exploration on the native identity |
+| G3 | the record has the same bytes on three numeric identities | the table below | held |
+| G4 | each of the eight shooting roots rounds to the isotropic string | 1.073069 and 1.073070, four roots each | held |
+| G5 | seven decimals and exchanged labels are refused | each stops on its named requirement | held |
+
+| Identity (one CPU, AMD Ryzen 9 7945HX) | OpenBLAS core | numpy AVX-512 | growth-times.json |
+|---|---|---|---|
+| native | SkylakeX | on | written |
+| OpenBLAS core set to Haswell | Haswell | on | equal bytes |
+| Intel SDE 10.13.1 `-hsw -follow_subprocess`, userland with glibc 2.39 | Haswell | off | equal bytes, 73 s |
+
+The emulated run sits in a container because the C library of that machine is built for x86-64-v4 and stops on a
+CPU without AVX-512 ([emulating another CPU](../../PYTHON.md#emulating-another-cpu-with-intel-sde)). arm64 is not
+run: the pull-request lanes deselect replays of retained records.
+
+Limits. The strings state the discretized search: the four values span a relative 1.4e-5 for the slope closure and
+1.1e-5 for the isotropic one, and no extrapolation to the continuum is made. The record covers two rows of the
+search; the next section holds the state of the full search.
 
 ## The stability search has no retained record
 
@@ -49,18 +94,21 @@ The fields that move carry no claim of the record:
 A byte record of this script is therefore bound to one numeric identity by fields that decide nothing, and a record
 written on one identity fails its replay on another. The self-test gate covers the script. A retained record waits
 for a producer whose record holds the verdicts and the converged values to a stated tolerance and leaves out the
-rounding-level maxima and the candidate counts.
+rounding-level maxima and the candidate counts. The [growth-times record](#growth-times-record) is such a producer for the two
+omega = 3 rows with a growing mode; the other rows and both controls have none.
 
 A run of 11 December 2026 of the script as later extended with its shooting section (x86-64 Zen 4, Python 3.14.7
 with every pin, NumPy 2.5.4, SciPy 1.18.1, OpenBLAS core SkylakeX; 680 s on two workers) gives the four growth times
 of the [reconciliation note](../../notes/topics/casimir-wormhole-zpe-reconciliation.md) at their printed digits.
 Against the retained [shooting.json](../cataldo-stability-shooting/shooting.json) it holds the eight isotropic
 `re_s` as equal floats and differs in 33 of 326 leaves, the complex root at a relative 4e-11 and residual-sized
-leaves by a factor of up to 8.2, so that file is bound to the numeric identity that wrote it as well. The
+leaves by a factor of up to 8.23, so that file is bound to the numeric identity that wrote it as well. The
 [engineering budget record](../cataldo-engineering-budget/README.md#outcome-against-the-omega-factor-prediction)
 reports the run as its P6.
 
     "$PYTHON" -B -W error scripts/cataldo_wormhole_bounds.py --check docs/evidence/cataldo-wormhole/bounds.json
     "$PYTHON" -B -W error scripts/cataldo_wormhole_ledger.py --check docs/evidence/cataldo-wormhole/ledger.json
+    "$PYTHON" -B -W error scripts/cataldo_growth_times.py --check docs/evidence/cataldo-wormhole/growth-times.json
 
-Gates `core-cataldo-wormhole-bounds-replay` and `core-cataldo-wormhole-ledger-replay`.
+Gates `core-cataldo-wormhole-bounds-replay` and `core-cataldo-wormhole-ledger-replay`; the growth-times record
+replays in `core-record-check-08` and its controls run in `core-self-test-09`.

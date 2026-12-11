@@ -82,5 +82,7 @@ because the stability search holds rounding-level values. Their designs agree: a
 slope and isotropic rows that writes the rounded string alone, inside a stated acceptance interval (codex:
 0.67115 to 0.67125 for the slope row), with coarse string or boolean thresholds for the spreads and no raw float, so
 that the record is float-free under `ci/runner_image_records.py` and replays on every CPU; agy adds a spread over
-two step sizes, two outer radii and two starts as the interval's source. The design is an input to the open record of
-the stability search; this change adds no such record.
+two step sizes, two outer radii and two starts as the interval's source. Commits after the reviewed head add
+the record of the two omega = 3 rows by this design, the
+[growth-times record](../../../evidence/cataldo-wormhole/README.md#growth-times-record); the record of the full search
+stays open.

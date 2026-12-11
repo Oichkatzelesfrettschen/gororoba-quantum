@@ -16,7 +16,9 @@ number of units in the last place are `F(3)` and `A(3)` of the retained bounds r
 of the module `scripts/cataldo_wormhole_bounds.py`: its hbar within one, its Casimir prefactor within four, and its
 lapse function `exp_2phi` at three radii for each of seven omega within four. The constants c, G, G M_sun and the
 atomic stress scale are compared for equality with that module's floats, and the isotropic growth multiplier with
-`1/Re(s)` of the retained roots at five digits. The inputs set the
+`1/Re(s)` of the retained roots at five digits. Both growth multipliers equal their strings in the
+[growth-times record](../cataldo-wormhole/README.md#growth-times-record), which replays the float search of the
+stability script at four decimals. The inputs set the
 physical accuracy: the CODATA G carries a relative uncertainty of 2.2e-5, so the sixth digit of a G-dependent value
 is arithmetic; the growth multipliers carry four and five digits; the graphene and graphite values are quoted from
 memory and stay unverified (item E7 of the note).
@@ -47,7 +49,7 @@ hypergeometric ball, so a library release can fail a check; it cannot change a b
 | the cavity whose stress equals a throat's tension is that throat's equal-density cavity | exponent maps; both sides carry a stress of three times the density, the equation of state that sets omega = 3 |
 | pair allowance set against two sheets, in the ratio and in the net-negative gap; mass excess at the stress gap equals the cubed gap window | exponent maps |
 | each closed form the record rounds as a magnitude is positive | sign of each monomial in `POSITIVE_FORMS` |
-| constants and inputs | c, G, G M_sun and the atomic stress scale equal their floats in `scripts/cataldo_wormhole_bounds.py`; each growth multiplier stands in exactly one row of the table of the reconciliation note, and the isotropic one equals `1/Re(s)` of each retained isotropic root at five digits |
+| constants and inputs | c, G, G M_sun and the atomic stress scale equal their floats in `scripts/cataldo_wormhole_bounds.py`; each growth multiplier stands in exactly one row of the table of the reconciliation note and equals its string in the growth-times record, and the isotropic one equals `1/Re(s)` of each retained isotropic root at five digits |
 
 ## Outcome against the prediction
 
@@ -88,7 +90,7 @@ the integrand in `u` is 1 there, and the one in `t` is `2 t`. Its P4 predicts th
 floor at every positive omega came from the review of this change.
 
 The P6 run also measured the retained `shooting.json` beyond the prediction: 33 of its leaves differ from the run,
-the complex root at a relative 4e-11 and residual-sized leaves by a factor of up to 8.2, so that record is no byte
+the complex root at a relative 4e-11 and residual-sized leaves by a factor of up to 8.23, so that record is no byte
 replay on this CPU and runtime. The five-digit tie that the budget script reads from it holds.
 
 ## Replay
@@ -106,10 +108,12 @@ contracts, with an independent float recomputation of nine values and of the twe
 
 - `validate` settles the closed forms. The unit conversions and ratios that the writer composes from them are guarded
   by the literal strings of the bounded tests and by the byte replay.
-- The slope-closure multiplier 0.6712 has no retained JSON record. Its homes are the table of the reconciliation note
-  and `tests/scripts/test_cataldo_wormhole_stability.py`, which recomputes it on a small grid to 1e-3. The replay of
-  P6 above gives 0.671203 on one CPU, which rounds to the four digits of the table, and retains no record, since the
-  search holds rounding-level values that change with the numeric library.
+- The slope-closure multiplier 0.6712 is the string of the
+  [growth-times record](../cataldo-wormhole/README.md#growth-times-record), a replay of the finite-difference search
+  at four decimals with equal bytes on three numeric identities. Its other homes are the table of the reconciliation
+  note and `tests/scripts/test_cataldo_wormhole_stability.py`, which recomputes it on a small grid to 1e-3. The
+  string states the discretized search and no continuum limit. The full search of P6 retains no record, since it
+  holds rounding-level values that change with the numeric library.
 - `docs/evidence/cataldo-stability-shooting/shooting.json` names no omega. Its isotropic roots belong to omega = 3
   because `scripts/cataldo_wormhole_stability.py` fixes the background of its shooting solver there, so that tie rests
   on the script.

@@ -370,6 +370,16 @@ The host carries `intel-sde` 10.13.1 (chaotic-aur), installed at
   threads by core count can still diverge from real hardware. Pin
   `OPENBLAS_NUM_THREADS=1` and compare against a real run before treating an
   emulated replay as that chip's result.
+- A C library built for a later x86-64 level stops under an older emulated
+  chip. With glibc built for x86-64-v4, `-hsw` stops at the loader's first
+  AVX-512 instruction, and under `-chip_check_exe_only` glibc itself ends
+  with `CPU does not support x86-64-v4`. On such a machine
+  the emulator runs inside a container whose userland carries a baseline C
+  library, with the interpreter, the virtual environment, the checkout and
+  the SDE kit mounted at their host paths. `podman run` takes
+  `--sig-proxy=false` when the launching session can close before the run
+  ends, since a forwarded hang-up ends the emulated process (measured on
+  podman 6.2.1 with SDE 10.13.1).
 - Cost: importing numpy and threadpoolctl took 12.8 s, and the n21 dose
   decisions run (about 5 s native) took 147 s, about 30 times native.
 
