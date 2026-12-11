@@ -168,6 +168,47 @@ def test_saturation_limit_just_above_the_float64_maximum_does_not_round_down_to_
     require(not mask.any())
 
 
+# Masks printed by the stock build_pixel_mask under NumPy 1.26.4 (value-based promotion) for a 3 x 4 image of ones whose
+# first pixels hold the listed values, at zero dilation.
+NUMPY_1_SATURATION_MASKS = [
+    pytest.param(np.float32, [2**24, 2**24 + 2], np.int32(2**24 + 1), "010000000000", id="float32-int32-beyond-2**24"),
+    pytest.param(np.float32, [2**24, 2**24 + 2], np.int64(2**24 + 1), "010000000000", id="float32-int64-beyond-2**24"),
+    pytest.param(np.float32, [2**24, 2**24 + 2], 2**24 + 1, "010000000000", id="float32-python-int-beyond-2**24"),
+    pytest.param(np.float32, [65534, 65535, 65536], np.uint16(65535), "011000000000", id="float32-uint16"),
+    pytest.param(np.float32, [0.5, 1, 2], np.int64(1), "011111111111", id="float32-int64-one"),
+    pytest.param(np.float32, [0.5, 1, 2], np.int16(1), "011111111111", id="float32-int16-one"),
+    pytest.param(
+        np.float32, [79999.9, 80000.0, 80000.0078125], np.float32(80000), "011000000000", id="float32-float32"
+    ),
+    pytest.param(np.float32, [np.finfo(np.float32).max, 1e30], 3.4028236e38, "000000000000", id="float32-beyond-max"),
+    pytest.param(np.float16, [59968, 60000, 60032], np.float64(60016.0), "001000000000", id="float16-float64"),
+    pytest.param(np.float16, [60000, 65504], 80000.0, "000000000000", id="float16-beyond-max"),
+    pytest.param(np.float16, [60000, 65504], np.int32(65536), "000000000000", id="float16-int32-beyond-max"),
+    pytest.param(np.float64, [2**24, 2**24 + 1], np.int32(2**24 + 1), "010000000000", id="float64-int32"),
+    pytest.param(np.float64, [79999.99999, 80000.0], np.float32(80000), "010000000000", id="float64-float32"),
+    pytest.param(np.int32, [79999, 80000, 80001], 80000.0, "011000000000", id="int32-python-float"),
+    pytest.param(np.int16, [29999, 30000, 30001], np.float32(30000), "011000000000", id="int16-float32"),
+]
+
+
+@pytest.mark.parametrize(("dtype", "values", "limit", "expected"), NUMPY_1_SATURATION_MASKS)
+def test_saturation_limit_promotes_like_numpy_1_value_based_casting(dtype, values, limit, expected):
+    flux = np.ones((3, 4), dtype=dtype)
+    flux.flat[: len(values)] = np.array(values, dtype=dtype)
+    mask = build_pixel_mask(flux, None, limit, 0)
+    require("".join("1" if bit else "0" for bit in mask.ravel()) == expected)
+
+
+@pytest.mark.skipif(bool(np.finfo(np.longdouble).max <= np.finfo(np.float64).max), reason="longdouble is float64 here")
+def test_saturation_limit_of_a_longdouble_keeps_its_own_precision_for_longdouble_flux():
+    flux = np.ones((3, 4), dtype=np.longdouble)
+    flux[0, 0], flux[0, 1] = 80000, np.longdouble(80000) + np.ldexp(np.longdouble(1), -60)
+    limit = np.longdouble(80000) + np.ldexp(np.longdouble(1), -60)
+    require(np.float64(limit) == 80000.0)
+    mask = build_pixel_mask(flux, None, limit, 0)
+    require(not mask[0, 0] and mask[0, 1] and mask.sum() == 1)
+
+
 def test_saturation_limit_at_the_float32_maximum_masks_that_value():
     flux = np.full((5, 5), 10.0, dtype=np.float32)
     flux[2, 2] = np.finfo(np.float32).max
@@ -435,6 +476,15 @@ def test_compare_fails_on_a_nan_coordinate(archive, capsys, axis):
     require(any("gaia model position" in row for row in _failed_rows(capsys)))
 
 
+@pytest.mark.parametrize("digest", [7, 1.0, True, "0" * 63, "0" * 65, "A" * 64, "g" * 64, ""])
+def test_compare_fails_on_an_inputs_digest_that_is_not_lowercase_hexadecimal(archive, capsys, digest):
+    def plant(arrays):
+        arrays["inputs_sha256"] = np.array(digest)
+
+    require(_compare(archive, plant, plant) == 1)
+    require(any("inputs sha256 equal" in row for row in _failed_rows(capsys)))
+
+
 def test_compare_fails_on_a_changed_tess_mag(archive, capsys):
     def plant(candidate):
         candidate["tess_mag"][0] += 1.0e-6
@@ -565,7 +615,9 @@ def test_compare_fails_on_float16_design_matrices_that_the_float64_quotient_pass
             ("A", (np.float16, np.float32)),
             ("e_psf", (np.float16, np.float32)),
             ("tess_mag", (np.float16, np.float32)),
+            ("tess_flux_ratio", (np.float16, np.float32)),
             ("gaia_x", (np.float16, np.float32)),
+            ("gaia_y", (np.float16, np.float32)),
             ("cube", (np.float64,)),
             ("sub", (np.float64,)),
         )
