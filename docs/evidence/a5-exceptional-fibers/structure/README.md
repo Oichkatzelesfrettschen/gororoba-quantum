@@ -168,6 +168,64 @@ producers below, so their timings, `rtimer` ticks and `isSB` flags are those of 
   from that computation; the sweep checks it against Singular and is no second line of evidence for larger N.
 - `slimgb-degbound-digests.jsonl` (producer `slimgb_degbound.py`): `slimgb` with `degBound` = 0 and = N on
   J + m^N of E8-bar -> VB for N = 9 to 13, with the byte length and sha256 of each sorted reduced basis. The two bases
+  are byte-equal at every N, but the equality is uninformative: in Singular 4.4.1 slimgb does not honor `degBound` on
+  this input (see the control record below), so the falsifier of A5-283 cannot fire for slimgb. The `rtimer` ticks (3 and
+  3, 5 and 4, 10 and 8, 15 and 18, 36 and 37, unbounded against bounded, five degrees on two concurrent workers) show no
+  saving; the timings the row retains from the laptop (48.3 against 54.8 s at N = 13, 225.7 against 339.2 s at N = 15)
+  then do not measure an effect of the bound on slimgb. That is an inference from the inert bound, not a retiming, and
+  they need a rerun as repeated timings before any saving is claimed. The N = 15 certificate the row asks for is not
+  run. The bases stay out of the tree; `--check` reruns both engines and compares every field but the ticks, and
+  `--self-test` runs the verdict logic on good and known-bad rows.
+- `slimgb-degbound-control.jsonl` (`slimgb_degbound.py --control`; nine cases, each with its expected equality):
+  slimgb at `degBound` = 1 and 3 (N = 9) and 4 (N = 11) equals slimgb unbounded; unbounded slimgb equals unbounded std
+  (N = 9); std at `degBound` = 1 and 3 returns 1595 generators against 510 and differs from the unbounded basis, with
+  vdim 981 in both. The informative test of A5-283, std with `degBound` = N against std unbounded, is byte-equal at
+  N = 9, 10 and 11 (sizes 510, 669, 825). The known-bad std cases fail the run when they read equal, so the control gate
+  catches a bound that has gone inert for std as well. A5-283 stays open: N = 12, 13 and the N = 15 certificate are not
+  run, and the evidence is one prime and one germ.
+
+Replay from the tracked headers under `../working/build/inputs/`, with `GOROROBA_WORKERS=2`. `smith_torus.py`,
+`sign_search.py` and `signed_perm_sweep.py` map their independent items (headers, sign vectors, permutations of one
+header pair) through `ordered_map` of `gororoba_quantum/parallel.py` in input order, so each output equals the serial
+program's. `smith_torus.py` run on the 27 header paths of the record, from a directory whose `~/Projects/gororoba-workspace/`
+subdirectory links to the checkout, reproduced `smith_torus.jsonl` byte for byte (the header paths resolve there);
+`sign_search.py` on the E8-bar headers of (32009, 10754) reproduced `sign_search.log` byte for byte; and
+`signed_perm_sweep.py` on the nine headers of the run (`e8-nm`, `e8-np`, `e8-vb`, `iso-nm`, `iso-np`, `w8-nm`, `w8-np`,
+`xm-nm`, `xp-np` of `p32009-r10754`) reproduced `sweep_p32009.jsonl` byte for byte in 26 s, against 68 s for the serial
+program. The programs `smith_torus.py`, `signed_perm_sweep.py` and `tangent_cone.py` are formatted with ruff after the
+run (whitespace and quotes only) so the `sources` gate of `ci/gates.json` accepts them.
+
+## Re-audit records: germ fingerprints and the pair flip at three specializations
+
+[reaudit/](reaudit/) retains two records of the Codex re-audit that the findings note cites (`germ-checks.jsonl` for
+the table of germ fingerprints). Their producers `germ_checks.py` and `audit.py` are retained as run in
+`../working/reviews/codex-reaudit/`.
+
+- `germ-checks.jsonl`: 27 rows, one per header, each with return code 0 and no Singular error.
+  Each runs `std(J + m^N)` in `dp` for N = 2 to 7 and prints N, `vdim`, the size of the standard basis and the number of
+  generators of G that reduce to zero. The quotient lengths q_2, ..., q_7 are 9, 39, 117, 283, 594, 1127 (E8-bar -> N+-,
+  6 headers), 7, 27, 77, 182, 378, 714 (Iso, 6), 8, 35, 112, 294, 672, 1386 (W8, 6), 8, 27, 66, 135, 246, 413 (X-
+  and X+, 6) and again 8, 27, 66, 135, 246, 413 (E8-bar -> VB, 3). X and E8-bar -> VB share q_N for N = 2 to 7 while
+  their standard bases differ in size (28 against 29 at N = 2).
+- `invariants.jsonl`: 42 rows. Each of the 27 headers carries the ranks of J and G, the orders and degrees of the G
+  generators and its group of diagonal sign changes; four pair rows per specialization (E8-bar: flips t8, t9; X and W8:
+  flip t9; Iso: none) give the ranks of J and G of N+, N- and the union (E8-bar 16, 16, 16 and 21, 21, 21) and the sign
+  of each G generator against its partner (every one is +1 or -1); one row per specialization states that the
+  receipt's header hashes match.
+
+Three successor records extend the re-audit beside it. The runs are of 2026-12-11 on the tracked inputs of the p = 32009,
+r = 10754 slice (finite computations on the listed cases, at one prime). Each carries a prediction written before the
+run: N = 2 to 7 reproduce `germ-checks.jsonl` as the control, N = 8 to 10 follow the first prediction (equal q_N), and
+N = 11, 12 and the slimgb sweep the second (equal q_N; equal bases at every N). The retained rows come from rerunning the
+producers below, so their timings, `rtimer` ticks and `isSB` flags are those of the rerun.
+
+- `germ-checks-n2-12.jsonl` (producer `germ_quotient_lengths.py`): one `std(J + m^N)` per germ and N = 2 to 12 for
+  the X- header `xm-nm.sing` and the E8-bar -> VB header `e8-vb.sing`. Both germs give q_N = 8, 27, 66, 135, 246, 413,
+  652, 981, 1420, 1991, 2718, so the falsifier of A5-325 (a differing q_N) does not fire on N = 2 to 12. The cone Hilbert series of the two germs
+  (above) are equal as rational functions, and q_N is the sum of their first N values, so the equal q_N follow for every N
+  from that computation; the sweep checks it against Singular and is no second line of evidence for larger N.
+- `slimgb-degbound-digests.jsonl` (producer `slimgb_degbound.py`): `slimgb` with `degBound` = 0 and = N on
+  J + m^N of E8-bar -> VB for N = 9 to 13, with the byte length and sha256 of each sorted reduced basis. The two bases
   are byte-equal at every N, so the falsifier of A5-283 does not fire there. Singular sets `isSB` = 0 on each bounded
   result and 1 on each unbounded one, the `rtimer` ticks (3 and 3, 5 and 4, 10 and 8, 15 and 18, 36 and 37, unbounded
   against bounded, five degrees on two concurrent workers) show no saving, and the N = 15 certificate the row asks for
