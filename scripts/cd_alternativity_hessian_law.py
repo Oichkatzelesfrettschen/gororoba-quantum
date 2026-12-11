@@ -334,8 +334,9 @@ def same_shape(new: Any, old: Any, path: str) -> None:
 def self_test() -> None:
     require(law(16) == -64.0 and law(32) == -320.0 and law(64) == -1344.0, "law at the retained levels")
     require(law(128) == -5440.0 and law(256) == -21824.0, "law at the new levels")
-    for dim in (16, 32, 64):
-        row = hessian_item((dim, draw(dim, 1)[0]))
+    control_dims = (16, 32, 64)
+    items = [(dim, draw(dim, 1)[0]) for dim in control_dims]
+    for dim, row in zip(control_dims, parallel.ordered_map(hessian_item, items, min_items=1), strict=True):
         require(row["reached"] and abs(row["lowest"] - law(dim)) <= 1e-6 * abs(law(dim)), f"control at {dim}")
         require(row["null"] == 11, f"control nullity at {dim}")
     start = draw(16, 1)[0]
