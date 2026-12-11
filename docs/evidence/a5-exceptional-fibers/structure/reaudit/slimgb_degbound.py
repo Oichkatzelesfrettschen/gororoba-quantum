@@ -1,4 +1,4 @@
-"""Degree-bounded against unbounded slimgb on J + maxideal(N) of E8-bar -> VB, the falsifier run of A5-283.
+"""Degree-bounded against unbounded slimgb and std on J + maxideal(N) of E8-bar -> VB, the falsifier runs of A5-283.
 
 For each N the script runs slimgb with degBound = 0 and with degBound = N on the tracked input `e8-vb.sing`
 (p = 32009, r = 10754, dp), writes each sorted reduced basis as one comma-joined string, and records the byte length and
@@ -6,10 +6,15 @@ sha256 of both, whether they are equal, the sizes, vdim, the rtimer ticks and th
 each result. The bases themselves stay out of the tree; `slimgb-degbound-digests.jsonl` keeps the digests. A finite
 computation on the listed cases at one prime and one germ.
 
-    $PYTHON PATH/slimgb_degbound.py [--out PATH] [--check | --self-test | --control]
+In Singular 4.4.1 slimgb does not honor degBound on this input (its output at degBound = 1 equals the unbounded one),
+while std does, so the byte equality of the slimgb rows says nothing about the bound. `--control` records that
+(slimgb at degBound = 1, 3 and 4 equal the unbounded basis; std at degBound = 1 and 3 differ from it; unbounded slimgb
+equals unbounded std) and runs the informative test, std with degBound = N against std unbounded, at N = 9, 10 and 11.
 
-PATH is this directory. `--control` runs bounds far below N, whose output must differ from the unbounded basis if the
-bound has any effect, and writes `slimgb-degbound-control.jsonl`.
+    $PYTHON PATH/slimgb_degbound.py [--out PATH] [--check | --self-test | --control [--check]]
+
+PATH is this directory. `--control` writes `slimgb-degbound-control.jsonl`; with `--check` it reruns the controls and
+compares every field but the ticks with the retained record.
 """
 
 import argparse
@@ -27,14 +32,25 @@ import parallel  # noqa: E402
 
 INPUT = ROOT / "docs/evidence/a5-exceptional-fibers/working/build/inputs/p32009-r10754/e8-vb.sing"
 DEGREES = tuple(range(9, 14))
-CONTROLS = ((9, 1), (9, 3), (11, 4))
+# (N, degBound, unbounded engine, bounded engine, expected equality or None for a recorded test without expectation)
+CONTROLS: tuple[tuple[int, int, str, str, bool | None], ...] = (
+    (9, 1, "slimgb", "slimgb", True),
+    (9, 3, "slimgb", "slimgb", True),
+    (11, 4, "slimgb", "slimgb", True),
+    (9, 0, "slimgb", "std", True),
+    (9, 1, "std", "std", False),
+    (9, 3, "std", "std", False),
+    (9, 9, "std", "std", None),
+    (10, 10, "std", "std", None),
+    (11, 11, "std", "std", None),
+)
 TIMEOUT_S = 3600
 
 
 TIMING = ("rtimer_ticks_unbounded", "rtimer_ticks_bounded")
 
 
-def compute(degree: int, bound: int) -> dict[str, object]:
+def compute(degree: int, bound: int, unbounded: str = "slimgb", bounded: str = "slimgb") -> dict[str, object]:
     with tempfile.TemporaryDirectory() as tmp:
         a_path, b_path = Path(tmp) / "unbounded.txt", Path(tmp) / "bounded.txt"
         script = (
@@ -42,9 +58,9 @@ def compute(degree: int, bound: int) -> dict[str, object]:
             + INPUT.read_text()
             + (
                 f"\noption(redSB); ideal K=J+maxideal({degree});\n"
-                f"degBound=0; int t0=rtimer; ideal A=slimgb(K); int ta=rtimer-t0;\n"
+                f"degBound=0; int t0=rtimer; ideal A={unbounded}(K); int ta=rtimer-t0;\n"
                 f'write(":w {a_path}", string(sort(A)[1]));\n'
-                f"degBound={bound}; t0=rtimer; ideal B=slimgb(K); int tb=rtimer-t0; degBound=0;\n"
+                f"degBound={bound}; t0=rtimer; ideal B={bounded}(K); int tb=rtimer-t0; degBound=0;\n"
                 f'write(":w {b_path}", string(sort(B)[1]));\n'
                 f'"RESULT",{degree},size(A),size(B),ta,tb,vdim(A),vdim(B),attrib(A,"isSB"),attrib(B,"isSB");quit;\n'
             )
@@ -85,6 +101,24 @@ def work(degree: int) -> dict[str, object]:
     return compute(degree, degree)
 
 
+def control(case: tuple[int, int, str, str, bool | None]) -> dict[str, object]:
+    degree, bound, unbounded, bounded, expected = case
+    row = compute(degree, bound, unbounded, bounded)
+    return {**row, "bound": bound, "engine_unbounded": unbounded, "engine_bounded": bounded, "expected_equal": expected}
+
+
+def control_problems(rows: list[dict[str, object]]) -> list[str]:
+    """Reasons a control set is no valid run: an error, or an equality that contradicts its expectation."""
+    found = [f"N = {r['N']}, degBound = {r['bound']}: {r['error']}" for r in rows if "error" in r]
+    found += [
+        f"N = {r['N']}, degBound = {r['bound']}, {r['engine_unbounded']} against {r['engine_bounded']}: "
+        f"equal is {r['equal']}, expected {r['expected_equal']}"
+        for r in rows
+        if "error" not in r and r["expected_equal"] is not None and r["equal"] is not r["expected_equal"]
+    ]
+    return found
+
+
 def problems(rows: list[dict[str, object]]) -> list[str]:
     """Reasons a set of rows is no valid run: an error, a missing degree or a bounded basis that differs."""
     found = [f"N = {r['N']}: {r['error']}" for r in rows if "error" in r]
@@ -117,6 +151,26 @@ def self_test() -> int:
         "ticks alone do not distinguish records": same_record(good, [{**r, "rtimer_ticks_bounded": 7} for r in good]),
         "a retained inequality differs from an equal rerun": not same_record(differ, good),
     }
+
+    def crow(equal: bool, expected: bool | None) -> dict[str, object]:
+        return {
+            "N": 9,
+            "bound": 1,
+            "engine_unbounded": "std",
+            "engine_bounded": "std",
+            "equal": equal,
+            "expected_equal": expected,
+        }
+
+    cases["a control that matches its expectation is valid"] = (
+        control_problems([crow(False, False), crow(True, True)]) == []
+    )
+    cases["a known-bad std control that reads equal is rejected"] = control_problems([crow(True, False)]) != []
+    cases["an inert slimgb control that reads unequal is rejected"] = control_problems([crow(False, True)]) != []
+    cases["a control without expectation is never rejected"] = (
+        control_problems([crow(True, None), crow(False, None)]) == []
+    )
+    cases["a control error is rejected"] = control_problems([{"N": 9, "bound": 1, "error": "x"}]) != []
     failed = [name for name, ok in cases.items() if not ok]
     print("self-test:", "FAIL " + "; ".join(failed) if failed else f"{len(cases)} cases pass")
     return 1 if failed else 0
@@ -130,18 +184,30 @@ def main() -> int:
         action="store_true",
         help="compare the rerun with the retained file on every field but the rtimer ticks",
     )
-    ap.add_argument("--control", action="store_true", help="run CONTROLS (N, degBound) and write the control record")
+    ap.add_argument(
+        "--control",
+        action="store_true",
+        help="run CONTROLS and write the control record; exit 1 on a contradicted expectation",
+    )
     ap.add_argument("--self-test", action="store_true", help="run the verdict logic on good and known-bad rows")
     args = ap.parse_args()
     if args.self_test:
         return self_test()
     if args.control:
-        crows = [{**compute(n, b), "bound": b} for n, b in CONTROLS]
+        crows = parallel.ordered_map(control, list(CONTROLS), min_items=1)
         for c in crows:
-            print(c["N"], c["bound"], c.get("equal"), c.get("error", ""))
-        if any("error" in c for c in crows):
+            print(c["N"], c.get("bound"), c.get("engine_unbounded"), c.get("engine_bounded"), c.get("equal"))
+        found = control_problems(crows)
+        if found:
+            print("; ".join(found), file=sys.stderr)
             return 1
-        (HERE / "slimgb-degbound-control.jsonl").write_text("".join(json.dumps(c) + "\n" for c in crows))
+        control_path = HERE / "slimgb-degbound-control.jsonl"
+        if args.check:
+            kept = [json.loads(line) for line in control_path.read_text().splitlines()]
+            same = same_record(kept, crows)
+            print("matches the retained control record:", same)
+            return 0 if same and not control_problems(kept) else 1
+        control_path.write_text("".join(json.dumps(c) + "\n" for c in crows))
         return 0
     rows = parallel.ordered_map(work, list(DEGREES), min_items=1)
     if any("error" in r for r in rows):
