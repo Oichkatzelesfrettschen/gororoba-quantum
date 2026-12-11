@@ -90,6 +90,67 @@
    "r_max_over_r0": "2",
    "two_sided_G_I_over_c4_r0": "-3/2"
   },
+  "factors": {
+   "affine": "(2/3) 2F1(-omega/2, 1; 5/2; -1/omega), the integral of sqrt(1 - u) (1 + u/omega)^(omega/2) over 0 < u < 1",
+   "affine_from_source": "(1 + omega)/(2 omega) times the integral of u^2 (1 + u/omega)^(omega/2 - 1)/sqrt(1 - u) over 0 < u < 1",
+   "exact": {
+    "affine_at_-2": "4 - pi",
+    "affine_at_2": "4/5",
+    "affine_integral_at_-1": "1",
+    "proper_at_1": "pi/2"
+   },
+   "proper_over_coordinate": "2 sqrt(omega) asin(1/sqrt(1 + omega)) for omega > 0; 2 sqrt(-omega) asinh(1/sqrt(-omega - 1)) for omega < -1",
+   "samples": [
+    {
+     "affine_factor": "8.58407e-01",
+     "omega": "-2",
+     "proper_over_coordinate_factor": "2.49290e+00",
+     "proper_product_times_pi": "1.94205e-01"
+    },
+    {
+     "affine_factor": "8.79287e-01",
+     "omega": "-3/2",
+     "proper_over_coordinate_factor": "2.80764e+00",
+     "proper_product_times_pi": "1.09484e-01"
+    },
+    {
+     "affine_factor": "7.66020e-01",
+     "omega": "1/2",
+     "proper_over_coordinate_factor": "1.35102e+00",
+     "proper_product_times_pi": "2.05342e+00"
+    },
+    {
+     "affine_factor": "7.85398e-01",
+     "omega": "1",
+     "proper_over_coordinate_factor": "1.57080e+00",
+     "proper_product_times_pi": "1.23370e+00"
+    },
+    {
+     "affine_factor": "8.00000e-01",
+     "omega": "2",
+     "proper_over_coordinate_factor": "1.74084e+00",
+     "proper_product_times_pi": "8.52334e-01"
+    },
+    {
+     "affine_factor": "8.06133e-01",
+     "omega": "3",
+     "proper_over_coordinate_factor": "1.81380e+00",
+     "proper_product_times_pi": "7.31082e-01"
+    },
+    {
+     "affine_factor": "8.11678e-01",
+     "omega": "5",
+     "proper_over_coordinate_factor": "1.88069e+00",
+     "proper_product_times_pi": "6.36657e-01"
+    }
+   ],
+   "scope": {
+    "bound": "the proper-volume product times pi exceeds 1/2 at each sample with omega > 0",
+    "branches": "omega > 0 and omega < -1, where 1 + u/omega stays positive",
+    "cut": "on 0 < omega < 1 the integrals run over the continuation past r_max",
+    "range": "u = r0/r over 0 < u < 1; the two-sided affine integral is -A c^4/(2 pi G r0)"
+   }
+  },
   "positive_omega_infimum_times_pi": "1/8",
   "product_times_pi": "((1 + omega)/omega)^2/8, where the product is tau I^2/(c^4/G)^3",
   "proper_over_coordinate_factor_omega_3": "1.81380e+00",

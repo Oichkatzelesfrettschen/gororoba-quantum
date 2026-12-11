@@ -1,7 +1,8 @@
 """Engineering budget of the omega = 3 Casimir-like wormhole: exact closed forms and decimal strings.
 
 Claim. docs/evidence/cataldo-engineering-budget/budget.json holds the throat requirements, the ideal plate-cavity
-figures and the general-omega tension-budget product of docs/notes/topics/casimir-wormhole-engineering-materials.md.
+figures, the general-omega tension-budget product and the proper-volume and affine factors at seven values of omega
+of docs/notes/topics/casimir-wormhole-engineering-materials.md.
 Each value is a closed form in pi, c, G, hbar, a throat radius r0 or a plate gap a. The throat forms take their
 coefficients from the exact stress components of scripts/cataldo_wormhole_bounds.py (Cataldo, arXiv:2611.20168v1,
 eqs. 40 and 42-44) and from the coordinate-volume integral of rho + p_r, computed here for symbolic omega.
@@ -21,9 +22,11 @@ r_max of docs/evidence/cataldo-wormhole/ledger.json; the proper-volume and affin
 docs/evidence/cataldo-wormhole/bounds.json. Unverified, quoted from memory and not opened: the graphene sheet areal
 mass, the graphene strength and the graphite interlayer spacing.
 
-Controls. --self-test rejects three mutants, each by the requirement that names its defect: a one-side integral in
-place of the two-sided one, a radial stress of flipped sign, and one sheet's mass set against the pair allowance.
-Prediction record: docs/evidence/cataldo-engineering-budget/prediction.md, committed before this script existed.
+Controls. --self-test rejects four mutants, each by the requirement that names its defect: a one-side integral in
+place of the two-sided one, a radial stress of flipped sign, one sheet's mass set against the pair allowance, and an
+affine integrand whose exponent stays at 3/2, which agrees at omega = 3 and fails at every other sample.
+Prediction records: docs/evidence/cataldo-engineering-budget/prediction.md, committed before this script existed, and
+prediction-omega-factors.md beside it, committed before the factors ran away from omega = 3.
 
 Deterministic: zero random draws, zero network calls.
 """
@@ -80,6 +83,7 @@ JULIAN_YEAR_S = "31557600"
 THROAT_OMEGA = Fraction(3)
 REGRESSION_OMEGAS = (Fraction(-3, 2), Fraction(1, 2), Fraction(1), Fraction(3))
 CUT_OMEGA = Fraction(1, 2)
+FACTOR_OMEGAS = (Fraction(-2), Fraction(-3, 2), Fraction(1, 2), Fraction(1), Fraction(2), Fraction(3), Fraction(5))
 GROWTH_SLOPE = "0.6712"
 GROWTH_ISOTROPIC = "1.0731"
 ATOMIC_STRESS = "1.6e11"
@@ -234,30 +238,175 @@ def decimal(expr: Any, digits: int = DIGITS) -> str:
     return text
 
 
-def _proper_integrand(t: Any, analytic: bool) -> Any:
-    # With u = r0/r = 1 - t^2, du/sqrt((1 - u)(1 + u/omega)) becomes 2 dt/sqrt(1 + (1 - t^2)/omega).
-    omega = flint.fmpq(THROAT_OMEGA.numerator, THROAT_OMEGA.denominator)
-    return 2 / (1 + (1 - t * t) / omega).sqrt(analytic=analytic)
+def rational(value: Fraction) -> Any:
+    return flint.fmpq(value.numerator, value.denominator)
 
 
-def _affine_integrand(t: Any, analytic: bool) -> Any:
+def _bracket(omega: Fraction, t: Any) -> Any:
+    # 1 + u/omega at u = r0/r = 1 - t^2.
+    return 1 + (1 - t * t) / rational(omega)
+
+
+def _proper_integrand(omega: Fraction, t: Any, analytic: bool) -> Any:
+    # du/sqrt((1 - u)(1 + u/omega)) becomes 2 dt/sqrt(1 + (1 - t^2)/omega).
+    return 2 / _bracket(omega, t).sqrt(analytic=analytic)
+
+
+def _affine_integrand(exponent: Fraction, omega: Fraction, t: Any, analytic: bool) -> Any:
     # sqrt(1 - u) (1 + u/omega)^(omega/2) du becomes 2 t^2 (1 + (1 - t^2)/omega)^(omega/2) dt.
-    omega = flint.fmpq(THROAT_OMEGA.numerator, THROAT_OMEGA.denominator)
-    return 2 * t * t * (1 + (1 - t * t) / omega).pow(flint.acb(omega / 2), analytic=analytic)
+    return 2 * t * t * _bracket(omega, t).pow(flint.acb(rational(exponent)), analytic=analytic)
+
+
+def _lapse_integrand(exponent: Fraction, omega: Fraction, t: Any, analytic: bool) -> Any:
+    # u^2 (1 + u/omega)^((omega - 1)/2) du/sqrt((1 - u)(1 + u/omega)) becomes
+    # 2 (1 - t^2)^2 (1 + (1 - t^2)/omega)^(omega/2 - 1) dt.
+    u = 1 - t * t
+    return 2 * u * u * _bracket(omega, t).pow(flint.acb(rational(exponent)), analytic=analytic)
+
+
+def agrees(found: Any, expected: Any) -> bool:
+    """Whether a complex enclosure and a real ball differ by less than 1e-60.
+
+    Both numbers lie in the hull of the two enclosures, so the width of that hull bounds their difference. The
+    imaginary part of the complex enclosure must hold zero.
+    """
+    low = min(end_fraction(found.real.lower()), end_fraction(expected.lower()))
+    high = max(end_fraction(found.real.upper()), end_fraction(expected.upper()))
+    return bool(found.imag.contains(flint.arb(0))) and high - low < Fraction(1, 10**60)
 
 
 def integral_agrees(integrand: Callable[[Any, bool], Any], closed: Any) -> bool:
-    """Whether the integral over [0, 1] and a closed form differ by less than 1e-60.
-
-    Both numbers lie in the hull of the quadrature enclosure and the ball of the closed form, so the width of that
-    hull bounds their difference. The imaginary part of the enclosure must hold zero.
-    """
+    """Whether the integral over [0, 1] and a closed form differ by less than 1e-60."""
     with flint.ctx.workprec(PRECISION_BITS):
-        found = flint.acb.integral(integrand, 0, 1)
-        expected = ball(sp.sympify(closed))
-        low = min(end_fraction(found.real.lower()), end_fraction(expected.lower()))
-        high = max(end_fraction(found.real.upper()), end_fraction(expected.upper()))
-        return bool(found.imag.contains(flint.arb(0))) and high - low < Fraction(1, 10**60)
+        return agrees(flint.acb.integral(integrand, 0, 1), ball(sp.sympify(closed)))
+
+
+def ball_decimal(found: Any, digits: int = DIGITS) -> str:
+    """Decimal string of a real ball; refuses a ball that straddles a rounding boundary."""
+    text = round_significant(end_fraction(found.lower()), digits)
+    require(text == round_significant(end_fraction(found.upper()), digits), "the ball straddles a rounding boundary")
+    return text
+
+
+def proper_closed(omega: Fraction) -> Any:
+    """F(omega) as a ball: 2 sqrt(omega) asin(1/sqrt(1 + omega)) on omega > 0 and
+    2 sqrt(-omega) asinh(1/sqrt(-omega - 1)) on omega < -1."""
+    require(omega > 0 or omega < -1, f"omega = {omega} lies outside omega > 0 and omega < -1")
+    size = flint.arb(rational(abs(omega)))
+    if omega > 0:
+        return 2 * size.sqrt() * (1 / (size + 1).sqrt()).asin()
+    return 2 * size.sqrt() * (1 / (size - 1).sqrt()).asinh()
+
+
+def affine_closed(omega: Fraction) -> Any:
+    """A(omega) as a ball: (2/3) 2F1(-omega/2, 1; 5/2; -1/omega), Euler's integral with b = 1 and c = 5/2."""
+    require(omega > 0 or omega < -1, f"omega = {omega} lies outside omega > 0 and omega < -1")
+    argument = flint.arb(rational(-1 / omega))
+    series = argument.hypgeom_2f1(flint.arb(rational(-omega / 2)), flint.arb(1), flint.arb(flint.fmpq(5, 2)))
+    return flint.arb(flint.fmpq(2, 3)) * series
+
+
+def factor_row(affine_exponent: Any, lapse_exponent: Any, omega: Fraction) -> dict[str, str]:
+    """F and A at one omega as decimal strings of their closed forms.
+
+    Each closed form lies within 1e-60 of the ball quadrature of its integrand, and A also of
+    (1 + omega)/(2 omega) times the quadrature of the affine integrand of the source metric.
+    """
+    at = {OMEGA: sp.Rational(omega.numerator, omega.denominator)}
+    exponent = fraction(sp.sympify(affine_exponent).subs(at))
+    source_exponent = fraction(sp.sympify(lapse_exponent).subs(at)) / 2 - Fraction(1, 2)
+    with flint.ctx.workprec(PRECISION_BITS):
+        proper, affine = proper_closed(omega), affine_closed(omega)
+        found = flint.acb.integral(partial(_proper_integrand, omega), 0, 1)
+        require(agrees(found, proper), f"proper factor at omega = {omega}: the integral misses the closed form")
+        found = flint.acb.integral(partial(_affine_integrand, exponent, omega), 0, 1)
+        require(agrees(found, affine), f"affine factor at omega = {omega}: the integral misses the Euler form")
+        source = flint.acb.integral(partial(_lapse_integrand, source_exponent, omega), 0, 1)
+        scaled = source * flint.arb(rational((1 + omega) / (2 * omega)))
+        require(agrees(scaled, affine), f"affine factor at omega = {omega}: the source integral misses the Euler form")
+        product = (proper * flint.arb(rational((1 + omega) / omega))) ** 2 / 8
+        require(omega < 0 or bool(product > flint.arb(flint.fmpq(1, 2))), f"proper-volume product at omega = {omega}")
+        return {
+            "omega": str(omega),
+            "proper_over_coordinate_factor": ball_decimal(proper),
+            "affine_factor": ball_decimal(affine),
+            "proper_product_times_pi": ball_decimal(product),
+        }
+
+
+def closed_matches(item: tuple[str, Fraction, Any]) -> bool:
+    """Whether the closed form of F ("proper") or A ("affine") at one omega lies within 1e-60 of an exact value."""
+    kind, omega, value = item
+    with flint.ctx.workprec(PRECISION_BITS):
+        closed = proper_closed(omega) if kind == "proper" else affine_closed(omega)
+        return agrees(flint.acb(closed), ball(sp.sympify(value)))
+
+
+def lapse_matches(base: Any, exponent: Any, omega: Fraction) -> bool:
+    """Whether e^(2 phi) at r = 2 r0 lies within four units in the last place of cataldo_wormhole_bounds.exp_2phi."""
+    at = {OMEGA: sp.Rational(omega.numerator, omega.denominator), X: 2}
+    closed = sp.Pow(sp.sympify(base).subs(at), sp.sympify(exponent).subs(at))
+    return within_ulps(cwb.exp_2phi(2.0, 1.0, float(omega)), closed, 4)
+
+
+def factor_certificates(forms: dict[str, Any]) -> None:
+    """The identities that carry F and A from the source metric to their closed forms, for symbolic omega.
+
+    With u = r0/r = 1 - t^2: 1 - b/r = (1 - u)(1 + u/omega), kappa (rho + p_r) r0^2 = -((1 + omega)/omega) u^4 and
+    e^(2 phi) = (1 + u/omega)^(1 - omega), Cataldo eq. (41). F integrates 2 dt/sqrt(1 + (1 - t^2)/omega), whose
+    antiderivative is 2 sqrt(omega) asin(t/sqrt(omega + 1)) on omega > 0 and 2 sqrt(w) asinh(t/sqrt(w - 1)) on
+    omega = -w < -1. The two-sided affine integral is -(2 (1 + omega)/(omega kappa r0)) J, with J the integral of
+    u^2 (1 + u/omega)^(omega/2 - 1)/sqrt(1 - u) over 0 < u < 1, and A = ((1 + omega)/(2 omega)) J: the derivative of
+    u sqrt(1 - u) (1 + u/omega)^(omega/2), which vanishes at both ends, leaves a polynomial identity.
+    """
+    t, u, p, w = sp.symbols("t u p w", positive=True)
+    bracket = 1 + u / OMEGA
+    radial = 1 - forms["shape"].subs(X, 1 / u) * u
+    require(sp.cancel(radial - (1 - u) * bracket) == 0, "1 - b/r differs from (1 - u)(1 + u/omega)")
+    null = forms["k_null"].subs(X, 1 / u)
+    require(
+        sp.cancel(null + (1 + OMEGA) / OMEGA * u**4) == 0, "kappa (rho + p_r) differs from -((1 + omega)/omega) u^4"
+    )
+    require(
+        sp.cancel(forms["lapse_base"].subs(X, 1 / u) * bracket - 1) == 0, "the lapse base differs from 1/(1 + u/omega)"
+    )
+    require(sp.expand(p * (1 + (1 - t**2) / p) - (p + 1 - t**2)) == 0, "the bracket of F moved on omega > 0")
+    rate = sp.diff(2 * sp.sqrt(p) * sp.asin(t / sp.sqrt(p + 1)), t)
+    require(sp.simplify(rate**2 * (p + 1 - t**2) - 4 * p) == 0, "the antiderivative of F fails on omega > 0")
+    require(sp.expand(w * (1 - (1 - t**2) / w) - (w - 1 + t**2)) == 0, "the bracket of F moved on omega < -1")
+    rate = sp.diff(2 * sp.sqrt(w) * sp.asinh(t / sp.sqrt(w - 1)), t)
+    require(sp.simplify(rate**2 * (w - 1 + t**2) - 4 * w) == 0, "the antiderivative of F fails on omega < -1")
+    half = (forms["lapse_exponent"] + 1) / 2
+    primitive = u * sp.sqrt(1 - u) * bracket**half
+    require(primitive.subs(u, 0) == 0 and primitive.subs(u, 1) == 0, "the boundary term of the affine reduction stays")
+    # d(primitive)/du equals this polynomial times (1 + u/omega)^(half - 1)/sqrt(1 - u), the weight of J.
+    slope = sp.cancel(sp.diff(sp.expand_log(sp.log(primitive), force=True), u) * u * (1 - u) * bracket)
+    remainder = (1 - u) * bracket - slope - (1 + OMEGA) / (2 * OMEGA) * u**2
+    require(sp.cancel(remainder) == 0, "the reduction of the affine integral leaves a remainder")
+
+
+def affine_exact_values() -> tuple[Any, Any, Any]:
+    """A(2), A(-2) and the value at omega = -1 from antiderivatives of 2 t^2 (1 + (1 - t^2)/omega)^(omega/2) on [0, 1].
+
+    At omega = 2 the integrand is 3 t^2 - t^4, with antiderivative t^3 - t^5/5. At omega = -2 it is
+    4 t^2/(1 + t^2), with antiderivative 4 t - 4 atan(t). At omega = -1, the edge of the branch omega < -1, it is
+    2 t, with antiderivative t^2.
+    """
+    t = sp.Symbol("t", positive=True)
+    at_two = t**3 - t**5 / 5
+    require(sp.expand(sp.diff(at_two, t) - 2 * t**2 * (1 + (1 - t**2) / 2)) == 0, "the antiderivative of A(2) fails")
+    at_minus_two = 4 * t - 4 * sp.atan(t)
+    require(
+        sp.cancel(sp.diff(at_minus_two, t) - 2 * t**2 / (1 - (1 - t**2) / 2)) == 0, "the antiderivative of A(-2) fails"
+    )
+    at_edge = t**2
+    edge_integrand = 2 * t**2 * (1 - (1 - t**2)) ** sp.Rational(-1, 2)
+    require(sp.simplify(sp.diff(at_edge, t) - edge_integrand) == 0, "the integrand at omega = -1 differs from 2 t")
+    return (
+        at_two.subs(t, 1) - at_two.subs(t, 0),
+        at_minus_two.subs(t, 1) - at_minus_two.subs(t, 0),
+        at_edge.subs(t, 1) - at_edge.subs(t, 0),
+    )
 
 
 def omega_3_factors() -> tuple[Any, Any]:
@@ -300,7 +449,9 @@ def flipped_radial_stress(omega: Any, x: Any) -> tuple[Any, Any, Any]:
     return k_rho, -k_pr, k_pt
 
 
-def build_forms(stress: Stress = cwb._kappa_stress_exact, sides: int = 2, plates: int = PLATES) -> dict[str, Any]:
+def build_forms(
+    stress: Stress = cwb._kappa_stress_exact, sides: int = 2, plates: int = PLATES, affine_exponent: Any = OMEGA / 2
+) -> dict[str, Any]:
     """Every closed form of the record as a SymPy expression, before any number is formed.
 
     With x = r/r0 and kappa = 8 pi G/c^4, the coordinate-volume integral of rho + p_r over one side is
@@ -327,6 +478,10 @@ def build_forms(stress: Stress = cwb._kappa_stress_exact, sides: int = 2, plates
     return {
         "shape": shape,
         "k_rho": k_rho,
+        "k_null": sp.cancel(k_rho + k_pr),
+        "lapse_base": OMEGA * X / (OMEGA * X + 1),  # e^(2 phi) is this base to the power omega - 1, Cataldo eq. (41)
+        "lapse_exponent": OMEGA - 1,
+        "affine_exponent": affine_exponent,
         "one_side": one_side,
         "two_sided": sides * one_side,
         "product_times_pi": sp.cancel(throat_tension * (sides * one_side) ** 2 / 8),
@@ -473,8 +628,31 @@ def validate(forms: dict[str, Any]) -> dict[str, Any]:
     require(same(forms["affine_factor"], affine_certified), "A(3) differs from its antiderivative at the ends")
     require(within_ulps(proper, forms["proper_factor"]), "F(3) differs from the retained proper-volume factor")
     require(within_ulps(affine, forms["affine_factor"]), "A(3) differs from the retained affine factor")
-    require(integral_agrees(_proper_integrand, forms["proper_factor"]), "F(3) integral misses pi/sqrt(3)")
-    require(integral_agrees(_affine_integrand, forms["affine_factor"]), "A(3) integral misses 4 pi/(9 sqrt(3))")
+    exponent = fraction(sp.sympify(forms["affine_exponent"]).subs(OMEGA, throat_omega))
+    proper_integrand = partial(_proper_integrand, THROAT_OMEGA)
+    require(integral_agrees(proper_integrand, forms["proper_factor"]), "F(3) integral misses pi/sqrt(3)")
+    affine_integrand = partial(_affine_integrand, exponent, THROAT_OMEGA)
+    require(integral_agrees(affine_integrand, forms["affine_factor"]), "A(3) integral misses 4 pi/(9 sqrt(3))")
+
+    # Proper-volume and affine factors at general omega: source identities, exact values, then each sample.
+    factor_certificates(forms)
+    lapses = ordered_map(partial(lapse_matches, forms["lapse_base"], forms["lapse_exponent"]), FACTOR_OMEGAS)
+    for omega, matches in zip(FACTOR_OMEGAS, lapses, strict=True):
+        require(matches, f"lapse at omega = {omega} differs from the retained e^(2 phi)")
+    at_two, at_minus_two, at_edge = affine_exact_values()
+    require(at_two == sp.Rational(4, 5), f"A(2) reads {at_two}")
+    require(sp.simplify(at_minus_two - (4 - sp.pi)) == 0, f"A(-2) reads {at_minus_two}")
+    require(at_edge == 1, f"the affine integral at omega = -1 reads {at_edge}")
+    exact_values = [
+        ("proper", Fraction(1), sp.pi / 2),
+        ("proper", THROAT_OMEGA, forms["proper_factor"]),
+        ("affine", Fraction(2), at_two),
+        ("affine", Fraction(-2), at_minus_two),
+        ("affine", THROAT_OMEGA, forms["affine_factor"]),
+    ]
+    for (kind, omega, value), matches in zip(exact_values, ordered_map(closed_matches, exact_values), strict=True):
+        require(matches, f"{kind} closed form at omega = {omega} misses {value}")
+    ordered_map(partial(factor_row, forms["affine_exponent"], forms["lapse_exponent"]), FACTOR_OMEGAS)
 
     # Inverse forms and the plate cavity.
     require(same(tension.subs(R0, forms["radius_for_tension"]), TENSION), "radius for a tension is no inverse")
@@ -593,6 +771,7 @@ def render(forms: dict[str, Any]) -> dict[str, Any]:
     limits = ordered_map(partial(tension_limited_radius, forms), stresses)
     throats = ordered_map(partial(throat_row, forms), [exact(radius) for radius in THROAT_RADII] + limits)
     regressions = ordered_map(partial(regression_row, forms), REGRESSION_OMEGAS)
+    samples = ordered_map(partial(factor_row, forms["affine_exponent"], forms["lapse_exponent"]), FACTOR_OMEGAS)
     cut = exact(str(CUT_OMEGA))
     return {
         "schema": 2,
@@ -638,6 +817,27 @@ def render(forms: dict[str, Any]) -> dict[str, Any]:
             "positive_omega_infimum_times_pi": str(fraction(sp.limit(forms["product_times_pi"], OMEGA, sp.oo))),
             "proper_over_coordinate_factor_omega_3": decimal(forms["proper_factor"]),
             "affine_factor_omega_3": decimal(forms["affine_factor"]),
+            "factors": {
+                "proper_over_coordinate": "2 sqrt(omega) asin(1/sqrt(1 + omega)) for omega > 0; "
+                "2 sqrt(-omega) asinh(1/sqrt(-omega - 1)) for omega < -1",
+                "affine": "(2/3) 2F1(-omega/2, 1; 5/2; -1/omega), "
+                "the integral of sqrt(1 - u) (1 + u/omega)^(omega/2) over 0 < u < 1",
+                "affine_from_source": "(1 + omega)/(2 omega) times the integral of "
+                "u^2 (1 + u/omega)^(omega/2 - 1)/sqrt(1 - u) over 0 < u < 1",
+                "exact": {
+                    "proper_at_1": "pi/2",
+                    "affine_at_2": "4/5",
+                    "affine_at_-2": "4 - pi",
+                    "affine_integral_at_-1": "1",
+                },
+                "scope": {
+                    "range": "u = r0/r over 0 < u < 1; the two-sided affine integral is -A c^4/(2 pi G r0)",
+                    "branches": "omega > 0 and omega < -1, where 1 + u/omega stays positive",
+                    "cut": "on 0 < omega < 1 the integrals run over the continuation past r_max",
+                    "bound": "the proper-volume product times pi exceeds 1/2 at each sample with omega > 0",
+                },
+                "samples": samples,
+            },
         },
         "throats": throats[: len(THROAT_RADII)],
         "throat_at_bulk_tension_limit_1.6e11_Pa": throats[len(THROAT_RADII)],
@@ -686,6 +886,10 @@ def run_self_test() -> None:
     one_plate = build_forms(plates=1)
     require(same(2 * one_plate["pair_over_allowance"], forms["pair_over_allowance"]), "one-plate ratio is not half")
     require(same(one_plate["pair_mass_gap"] ** 3, 2 * forms["pair_mass_gap"] ** 3), "one-plate gap cube is not double")
+    # Mutant 4: the affine integrand with its exponent held at 3/2; it agrees at omega = 3 and fails at omega = -2.
+    rejection("affine factor at omega = -2", affine_exponent=sp.Rational(3, 2))
+    held = partial(_affine_integrand, Fraction(3, 2), THROAT_OMEGA)
+    require(integral_agrees(held, forms["affine_factor"]), "the held exponent differs at omega = 3")
     require(
         not same(forms["tension"], 2 * forms["density"]) and not same(forms["tension"], forms["density"] * R0), "same"
     )
