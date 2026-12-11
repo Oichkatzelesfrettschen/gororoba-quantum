@@ -17,7 +17,8 @@ Each row names a group, and gate ``core-record-check-NN`` of ci/gates.json (run 
 ``ci/run_gates.py``) runs group NN alone with ``-k groupNN`` in one process. Gate
 core-615 skips this module; the groups pack each check's measured gate time to at most 27 s, and a check that
 alone exceeds that bound takes a group of its own (group 09, scripts/qet_chain_reference.py, about 240 s on one
-worker); a check that fits no group's remaining room likewise (group 10, scripts/cd_astro_nulling.py, about 22 s).
+worker; group 11, scripts/cataldo_plate_realism.py, about 76 s on one worker); a check that fits no group's remaining
+room likewise (group 10, scripts/cd_astro_nulling.py, about 22 s).
 tests/ci/test_self_test_gates.py requires one gate per group and one group per gate.
 """
 
@@ -106,6 +107,7 @@ RECORD_CHECKS = (
         8,
     ),
     ("scripts/cataldo_growth_times.py", ".", "--check docs/evidence/cataldo-wormhole/growth-times.json", 8),
+    ("scripts/cataldo_plate_realism.py", ".", "--check docs/evidence/cataldo-plate-realism/factors.json", 11),
 )
 
 
