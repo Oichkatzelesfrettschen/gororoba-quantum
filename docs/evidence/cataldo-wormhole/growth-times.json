@@ -1,0 +1,27 @@
+{
+ "closures": [
+  {
+   "closure": "slope",
+   "growth_time_r0_over_c": "0.6712",
+   "verdict": "growing mode found, converged in resolution and map scale"
+  },
+  {
+   "closure": "isotropic",
+   "growth_time_r0_over_c": "1.0731",
+   "verdict": "growing mode found, converged in resolution and map scale"
+  }
+ ],
+ "decimals": 4,
+ "grid_points": [
+  600,
+  1200
+ ],
+ "map_scales": [
+  "2",
+  "4"
+ ],
+ "omega": "3",
+ "rule": "written once Re s^2 of the coarse and the fine grid at each map scale all give a growth time that rounds to it",
+ "shooting_roots": 8,
+ "unit": "r0/c"
+}
