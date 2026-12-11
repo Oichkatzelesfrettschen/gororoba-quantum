@@ -2,8 +2,9 @@
 
 The change appends receipts to eight steps of the plan `casimir-like-wormholes` from a rerun of their acceptance
 checks at 5f73eec9a, and marks item 9 of the [A_5 relation bullet review](../cataldo-a5-nullity-relation/README.md)
-fixed. Its tier, read by `workspace/review_tier.py` on the final head, is T2: structured data, four files, under 300 changed lines. The
-standing pair read one brief on head 15648b637: `codex` (gpt-6.2-sol, medium, read-only sandbox, connected apps and
+fixed. Its tier, read by `workspace/review_tier.py`, is T2 on head 15648b637 (structured data, 252 changed lines)
+and T3 on the final head (307 changed lines with this record). The standing pair read one brief at medium on head
+15648b637: `codex` (gpt-6.2-sol, medium, read-only sandbox, connected apps and
 plugins off) and `agy` (`gemini-4-neon-medium`, sandboxed), both limited to reading; both left the tree unchanged.
 Both confirmed the receipt digests, the revision ancestry, every quoted number against the run logs, the 326-leaf
 shooting match, the Lean digests and theorems at gororoba-math 53ebc0759, and the runner-image route.
@@ -48,5 +49,5 @@ Both readers offered the same hypothesis on the arithmetic: the exact 326-leaf m
 differing leaves in an earlier run outside it, points at the native arithmetic path. It stays a hypothesis; the
 earlier run also used another producer revision, so the two observations do not separate the causes.
 
-The Advisor read the reconciliation and the run evidence last: the rerun evidence holds, and its findings on the
-repaired text are items 7 to 9.
+The Advisor read the reconciliation and the run evidence: the rerun evidence holds, and its findings on the repaired
+text are items 7 to 9. Under T3 the pair reads the final head at high, and the Advisor reads last.
