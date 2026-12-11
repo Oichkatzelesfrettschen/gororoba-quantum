@@ -13,9 +13,9 @@ route.
 
 ## Findings and dispositions
 
-Medium round: eight findings, four from each reader, on six items (1 to 6). Advisor: three items (7 to 9). High
-round: eleven findings, six from codex and five from agy, on seven items (10 to 16). Every item is fixed; items 10
-and 15 keep a stated boundary.
+Medium round: eight findings, four from each reader, on six items (1 to 6). Advisor on the first repair: three
+items (7 to 9). High round: ten findings, six from codex and four from agy, on seven items (10 to 16). Advisor on
+the second repair: six items (17 to 22). Every item is fixed; items 10 and 15 keep a stated boundary.
 
 1. The Bronnikov mutant's growing mode is matched across the two grids at map scale 2.0 alone, while the step's
    acceptance asks each verdict to converge across two map scales (codex 1; `_bronnikov_item` of
@@ -46,15 +46,15 @@ and 15 keep a stated boundary.
     outcome sentences. The femtometer gap label "clarified" stays as a boundary (below).
 11. The catalog-extensions receipt omitted the addendum-6 repair of the addendum-5 control R + 1e-20, which had formed
     its shift at 15 digits, where it rounds away; named only three of the note entries; and left "one disposition per
-    gap" implicit (codex 2, agy 1). **Fixed**: the receipt names the repair, the four entries that carry addendum-5
-    rows, the two gap additions and every gap label. "Rotating bodies" carries no computed row (tag [P]) and stays
-    out of the list.
+    gap" implicit (codex 2, agy 1). **Fixed**: the receipt names the repair, the entries the catalog commit adds,
+    the gap additions and every gap label.
 12. The exotic-source-bounds receipt said each prediction reads held or carries its deviation, while the P1
     critical-Casimir row notes a misnamed quantity and the README tests no high-frequency limit of P5 (codex 3).
     **Fixed**: the receipt names both rows and the bounds.json samples that carry the limit.
 13. The mutant scale check and the fingerprint had no retained invocation record (codex 4, agy 3). **Fixed**: a logged
-    repeat records the revision, a clean tracked tree, the image ID, both commands and both exit statuses, and
-    reproduces the mutant values and the kernel digest bit for bit.
+    repeat records the revision, a status with no tracked change (one untracked entry, its output directory), the
+    image ID, both commands and both exit statuses, and reproduces the mutant values and the kernel digest bit for
+    bit.
 14. The model-independent receipt cited the open remainder and left the obstruction to a variational bound implicit
     (codex 5). **Fixed**: the receipt names the indefinite finite-part form and the null-cone position of the complex
     pair.
@@ -64,6 +64,23 @@ and 15 keep a stated boundary.
 16. The record quoted a line count of the wrong head, said the body named two tracked files, and the body used past
     tense and negative determiners (agy 2, agy 4, codex 6). **Fixed**: the record states the tier reading without a
     count, and the body is rewritten in the present tense.
+
+17. The record counted eleven high-round findings; agy's high report holds four, so the round holds ten (Advisor).
+    **Fixed**.
+18. agy 1 (high) names f154dbb0d, the addendum-2 prediction of the fixed-c row, which the correction-term receipt
+    lists without its commit (Advisor). **Fixed**: `git show --stat` shows it touches `prediction.md` alone, it is an
+    ancestor of ec499e2d4, and the receipt names it.
+19. Item 11 first set "Rotating bodies" aside by its [P] tag, while the acceptance asks for the new rows (Advisor).
+    **Fixed**: `git log -S` attributes the entry to the catalog commit d5e4529e3, and the receipt lists every entry
+    that commit adds, "Rotating bodies" and "Leads not computed here" among them.
+20. The provenance log read one porcelain line, and the text said "clean tracked tree" (Advisor). **Fixed**: a second
+    logged repeat prints the line (`?? out/`, the output directory) and zero tracked changes, with the same bits.
+21. The radial-stability receipt inferred convergence for the 'none found' verdicts and left the two ill-posed rows
+    out (Advisor). **Fixed**: the receipt states, per map scale, what the record holds for the growing, 'none found',
+    ill-posed and unresolved rows; every 'none found' spectrum maximum lies below 1e-12 at both scales.
+22. Item 9 said the three closure rows stay unresolved across map scales, while stiff:10 matches across scales and
+    beta:-100 fails across grids (Advisor). **Fixed**: they read unresolved. The hypothesis receipts narrow "the same
+    outcomes" to (a) to (d) and to (e) and (f).
 
 ## The arithmetic hypothesis
 
@@ -78,4 +95,5 @@ dispatch setting changed; that probe is not run here.
 ## Advisor
 
 The Advisor read the reconciliation and the run evidence after the medium round: the rerun evidence holds, and its
-findings on the first repair are items 7 to 9. Under T3 the Advisor reads this record last, after the high round.
+findings on the first repair are items 7 to 9. After the high round it read the second repair, whose findings are
+items 17 to 22, and it reads this record last.

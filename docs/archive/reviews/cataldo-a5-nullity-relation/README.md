@@ -32,7 +32,7 @@ Eleven findings, six from codex and five from agy, map onto ten items. The fixes
    stability search reproduces the retained shooting section at all 326 leaves, and the Bronnikov mutant converges at
    the second map scale as well; gororoba-math `sh ci/check.sh` passes at 53ebc0759, whose Cataldo modules carry the
    digests the note cites. Each receipt names the documentary clauses it read. The boundaries: three closure-probe
-   rows of the stability record stay unresolved across map scales, and one gap of the note's ledger, the femtometer
+   rows of the stability record read unresolved, and one gap of the note's ledger, the femtometer
    comparisons, reads "clarified", outside the four dispositions its step names.
 10. Conjecture (agy): the covariant rotations of the (3,1) subslices separate totally real triples from triples
     holding a complex line. **Refuted** after the merge: on each of the 20 frames (a, b, c; 26) with a, b, c among
