@@ -70,7 +70,9 @@ of the radial-stability section) reads both.
   its cost, and a finer kernel sample near the imaginary axis ([whittaker_kernel_refine.py](whittaker_kernel_refine.py))
   with its predictions committed first (record `whittaker-kernel-refine.json`; the finer-sample predictions K1 to K3
   pass, largest ratio 1.24689), and a check of the small-kappa limit ([whittaker_kernel_limit.py](whittaker_kernel_limit.py),
-  record `whittaker-kernel-limit.json`; supremum 1.24709 at C = 10).
+  record `whittaker-kernel-limit.json`; supremum 1.24709 at C = 10), and a sample of the derivative-kernel bound c_1
+  that alone carries the contraction ([whittaker_derivative_bound.py](whittaker_derivative_bound.py), record
+  `whittaker-derivative-bound.json`; predictions D1 to D3 pass, largest 1.01710).
 
 ## Counting roots past the last accepted step
 

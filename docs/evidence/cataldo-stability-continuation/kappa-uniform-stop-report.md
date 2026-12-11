@@ -6,7 +6,10 @@ retained record with predictions first or by a stop report naming its obstructio
 remainder beyond first order in kappa, uniform as kappa -> 0 (item 2 of the step), and the far side of the
 implicit-function neighborhood at C*, toward C = 105/32 (item 5). Both rest on a bound of the outer data of the even
 equation uniform in kappa on the closed sector 0 <= arg kappa <= pi/2, and that bound stays unproved; each part also
-needs further pieces of its own, listed under the obstructions.
+needs further pieces of its own, listed under the obstructions. Pull request 1198 stop-reported both parts first:
+[outer-tail-remainder-bound.md](outer-tail-remainder-bound.md) for item 2, whose fitted majorant the exact one below
+replaces, and [finite-part-form-index.md](finite-part-form-index.md) for item 5, whose Newton-Kantorovich radius still
+waits on enclosed inputs (obstruction 4).
 
 ## What is settled
 
@@ -27,31 +30,31 @@ needs further pieces of its own, listed under the obstructions.
 
 ## Obstructions
 
-1. Uncertified kernel bound. A bound abs(K(rho, t)) <= c min(t, 1 / abs(kappa)) for t >= rho >= rho_b on the closed
-   sector gives the Volterra operator the norm c M / rho_b with M = 14.3586, uniformly down to kappa = 0, and Picard
-   iteration then gives abs(h) <= exp(c M / rho_b) - 1. The evidence for c is sampled: largest ratio 1.2467 at 48 points
-   of t per row ([whittaker-kernel-explore.json](whittaker-kernel-explore.json)), 1.24689 at 384 points and 1.24709 in
-   the k = 0 limit (results below), all at C = 10 on the imaginary axis. A conjectured c = 4/3 with c M / rho_b = 1/2
-   (rho_b = 38.3) keeps abs(h) <= 0.649; a smaller abs(h) needs a larger rho_b.
-2. The log-derivative. The count and the matching use u' / u = W' / W + h' / (1 + h), and h' involves d_rho K =
-   -(W(t) / W(rho))^2, a dimensionless kernel. Its bound, sup over t >= rho >= rho_b of abs(W(t) / W(rho))^2 = c_1 on
-   the sector, is a separate statement from the bound on K and has not been sampled. Along a ray it equals
-   exp(2 int_rho^t Re L) with L = W' / W, so a Riccati enclosure of L with Re L <= 0 gives c_1 <= 1
-   ([whittaker-tail-comparison.md](whittaker-tail-comparison.md), "Computational obstructions", route 5).
-3. Item 2 needs more than the outer bound. The remainder sits in the connection ratio B/A = [Whittaker ratio]
+1. Uncertified bound c_1. Since K(rho, t) = W(t)^2 int_rho^t W(sigma)^-2 d sigma and d_rho K = -(W(t) / W(rho))^2,
+   one constant c_1 = sup over t >= sigma >= rho_b of abs(W(t) / W(sigma))^2 on the closed sector bounds both:
+   abs(K) <= c_1 (t - rho) and abs(d_rho K) <= c_1. With M = 14.3586 the Volterra operator then has norm at most
+   c_1 M / (2 rho_b), uniformly down to kappa = 0; Picard iteration gives abs(h) <= exp(c_1 M / (2 rho_b)) - 1, and the
+   log-derivative u' / u = W' / W + h' / (1 + h) follows from abs(h') <= c_1 M (1 + sup abs(h)) / (2 rho^2). The
+   evidence for c_1 is sampled: 1.0171 at most on the refine grid (results below), so c_1 = 1.05 with rho_b = 15.1
+   gives norm 1/2. Along a ray abs(W(t) / W(sigma))^2 = exp(2 int_sigma^t Re L) with L = W' / W, so a Riccati
+   enclosure of L ([whittaker-tail-comparison.md](whittaker-tail-comparison.md), "Computational obstructions",
+   route 5) bounds c_1; on the imaginary axis Re L changes sign where the Coulomb term makes the local wavenumber fall,
+   so the bound is 1 plus a Liouville-Green excess, not 1. The kernel ratio abs(K) / min(t, 1 / abs(kappa)) of the
+   earlier samples (largest 1.24709) concerns the 1 / abs(kappa) branch, which this contraction does not use.
+2. Item 2 needs more than the outer bound. The remainder sits in the connection ratio B/A = [Whittaker ratio]
    (1 + epsilon(kappa)) on 5 < l < 100 ([outer-tail-remainder-bound.md](outer-tail-remainder-bound.md)). After the
    bound at rho_b, the data must be carried inward from rho_b to the match radius uniformly in kappa, a compact interval
    on which the equation depends continuously on kappa up to kappa = 0, and epsilon(kappa) must be extracted from the
    bounded solution.
-4. The corner kappa -> 0 and the tail t -> infinity. A finite box cover in (abs(kappa), arg kappa, mu, rho, t) reaches
+3. The corner kappa -> 0 and the tail t -> infinity. A finite box cover in (abs(kappa), arg kappa, mu, rho, t) reaches
    neither. Direct ball evaluation of U fails there: a ball of width 1e-6 in z, a or b passed to acb.hypgeom_u returns
    relative radius 1.0 at abs(z) = 0.90, and a C-box of width 1e-2 does the same at abs(z) = 4.6
    ([whittaker-tail-comparison.md](whittaker-tail-comparison.md), "Computational obstructions" 2 and 3). A certificate
    therefore evaluates W and M at points only (W_(k,mu)(z) = exp(-z/2) z^(mu + 1/2) U(1/2 + mu - k, 1 + 2 mu, z) and
    M_(k,mu)(z) = exp(-z/2) z^(mu + 1/2) 1F1(1/2 + mu - k, 1 + 2 mu, z), DLMF 13.14.3 and 13.14.2) and covers parameter
    boxes through Taylor models of an ODE, as the Riccati boxes do, with an analytic piece for small abs(kappa) rho
-   (the lead below) and for large t, where the ratio tends to 1/2 off the imaginary axis.
-5. Item 5 needs more than the outer bound. The implicit-function theorem acts on the half-sheet continuation F+ of the
+   and for large t, where the Liouville-Green amplitude settles.
+4. Item 5 needs more than the outer bound. The implicit-function theorem acts on the half-sheet continuation F+ of the
    matching bracket Q - P c_mu kappa^(2 mu) g(kappa) in lambda = s^2, which is C^2 near (0, C*) since mu > 2, under H1
    (dQ/ds^2 (0, C*) != 0) and H2 (dQ/dC (0, C*) != 0) ([threshold-expansion.md](threshold-expansion.md), "Continuation,
    on each half-sheet"). A Newton-Kantorovich radius that reaches 105/32 (C - C* = 0.0042, abs(s^2) = 1.1e-3) needs
@@ -67,7 +70,7 @@ needs further pieces of its own, listed under the obstructions.
 - Measured. The 48-point sample took 26 s on four workers for 14,400 point evaluations of the kernel in mpmath at 40
   digits, about 7.2 ms of worker capacity per evaluation; the 384-point sample took 52.5 s for 61,440, about 3.4 ms.
   These are point evaluations; the cost of a Taylor-model box is unmeasured.
-- Hypothesis. A certificate comprises Taylor-model enclosures of K and d_rho K over parameter boxes, the analytic
+- Hypothesis. A certificate comprises Taylor-model enclosures of c_1 over parameter boxes, the analytic
   pieces for small abs(kappa) rho and large t, the inward leg and the extraction of epsilon(kappa) for item 2, and
   the inner enclosures for item 5: several hundred lines of code and a derivation of a few pages, each with its own
   predictions and review. Timing one box sets the budget.
@@ -127,8 +130,9 @@ same host: 21.1 s wall, 33 MB peak, exit 0. Script sha256
 `346aa8f431ae76947ee402c0532664a98d17b516f9cf39eb195db58b2c9ceadb`.
 
 - Imaginary axis: supremum 1.24709 at x = 3.8265 for C = 10 and 1.23605 at x = 3.7062 for C = 4. The C = 10 value lies
-  2.2e-4 from 1.2469 and inside [3.7, 4.0], so the lead survives its falsifier. The finer sample's 1.24689 sits below
-  the limit value, between grid points.
+  2.2e-4 from 1.2469 and inside [3.7, 4.0], so the lead survives its falsifier. The finer sample's 1.24689 sits 2.0e-4
+  below the limit value, a gap consistent with the 2 percent spacing of its t grid and with its finite kappa and k;
+  the two samples do not separate those causes.
 - Closed form: on the imaginary axis for x >= 1 the ratio equals x abs(I_mu(i x) K_mu(i x)), a reviewer's reduction
   through DLMF 13.18.8 and 13.18.9, to within 5.1e-37 at every grid point.
 - Other angles: the maximum is 0.6193 (C = 4) and 0.6185 (C = 10) at arg kappa = 3 pi/8, and below 0.5 at arg kappa
@@ -165,10 +169,30 @@ keep their text.
 | D2 | every row with abs(kappa) <= 1e-2 has c_1 <= 1.001 | a row above 1.001 |
 | D3 | every row at arg kappa = 3 pi/8 has c_1 <= 1.001 | a row above 1.001 |
 
+## Results of the c_1 sample (run from `3d0bcdf6c`)
+
+Run on the same host: 41.2 s wall, 34 MB peak, exit 0. Script sha256
+`d6078e53a06405b2a3ebee2a2fe95d771238f6c94e43e7deea484283091b4183`; record
+[whittaker-derivative-bound.json](whittaker-derivative-bound.json), sha256
+`54180a51bb700ee3c95246abec0911c172d5b0d8480e4be3651e725e7917ebcb`.
+
+| Id | Result | Verdict |
+|---|---|---|
+| D1 | largest c_1 1.01710, at abs(kappa) = 0.75, arg kappa = pi/2, C = 4, rho = 20; the four stiffness values at that point give 1.0159 to 1.0171 | pass |
+| D2 | every row with abs(kappa) <= 1e-2 reads c_1 = 1 exactly: abs(W)^2 falls monotonically over the sampled t | pass |
+| D3 | every row at arg kappa = 3 pi/8 reads c_1 = 1 exactly | pass |
+
+Reading. The largest values sit at sigma = rho and at the last grid point t = 10 rho, so the supremum over all t is
+larger than the sample: the Liouville-Green limit sqrt(p(rho)^2 / abs(kappa)^2) is 1.0193 at abs(kappa) = 0.75,
+rho = 20, C = 4. At abs(kappa) <= 1e-2 the sampled t stops at 50 / abs(kappa), short of the radius
+1.5 (mu^2 - 1/4) / abs(kappa)^2 where the amplitude starts to rise, so D2 covers the falling part alone; the rise
+beyond is bounded by the same Liouville-Green factor, which tends to 1 with abs(kappa). The pass covers the sampled
+points only.
+
 ## Next discriminating steps
 
-- Enclose sup over x of x abs(I_mu(i x) K_mu(i x)) for mu in [sqrt(6), 2.562] in ball arithmetic (point evaluations
-  in x and mu with derivative bounds), with the prediction that it stays below 4/3.
-- Sample c_1 = sup abs(W(t) / W(rho))^2 on the grid of whittaker_kernel_refine.py, with the prediction c_1 <= 1 when
-  Re L <= 0 along each ray.
+- Enclose c_1 on the sector: a Riccati enclosure of Re L for abs(kappa) rho bounded below, and for small
+  abs(kappa) rho the k = 0 amplitude x (J_mu(x)^2 + Y_mu(x)^2) with its perturbation in k, with the prediction
+  c_1 <= 1.05 on rho >= 15.
+- Carry the outer data inward from rho_b to the match radius and extract epsilon(kappa) for item 2.
 - Time one Taylor-model box of the Riccati route for L = W' / W at small abs(kappa) rho before setting a budget.

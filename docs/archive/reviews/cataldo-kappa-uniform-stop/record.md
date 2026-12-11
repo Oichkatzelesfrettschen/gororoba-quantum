@@ -10,10 +10,10 @@ directory.
 
 | # | Reader | Finding | Outcome |
 |---|---|---|---|
-| 1 | codex 1, agy 2 | Item 5 needs more than continuity in kappa: the implicit-function theorem acts on the half-sheet F+ in lambda = s^2 (C^2, mu > 2) under H1 and H2; a Newton-Kantorovich radius needs enclosed Q, P and derivatives, H1 and H4, and the g remainder; the Hurwitz route needs its own conditions | survives; obstruction 5 rewritten from threshold-expansion.md and finite-part-form-index.md, the claim that the implicit function lives in kappa withdrawn |
-| 2 | codex 2, agy 1 | d_rho K = -(W(t) / W(rho))^2 is dimensionless, so u' / u needs a separate bound c_1, not the bound on K | survives; obstruction 2 states the identity (whittaker-tail-comparison.md) and the Riccati route to c_1 <= 1 |
+| 1 | codex 1, agy 2 | Item 5 needs more than continuity in kappa: the implicit-function theorem acts on the half-sheet F+ in lambda = s^2 (C^2, mu > 2) under H1 and H2; a Newton-Kantorovich radius needs enclosed Q, P and derivatives, H1 and H4, and the g remainder; the Hurwitz route needs its own conditions | survives; obstruction 4 (item 5) rewritten from threshold-expansion.md and finite-part-form-index.md, the claim that the implicit function lives in kappa withdrawn |
+| 2 | codex 2, agy 1 | d_rho K = -(W(t) / W(rho))^2 is dimensionless, so u' / u needs a separate bound c_1, not the bound on K | survives, and the Advisor sharpened it (below): obstruction 1 now rests on c_1 alone, from the same identity (whittaker-tail-comparison.md) |
 | 3 | codex 1, agy 3 | Item 2 also needs the inward leg from rho_b and the extraction of epsilon(kappa) in B/A; a contraction of one half bounds abs(h) only by exp(1/2) - 1 | survives; obstructions 1 and 3 carry both |
-| 4 | agy 6 | Direct ball evaluation of acb.hypgeom_u fails at small abs(z) (measured in whittaker-tail-comparison.md), contradicting "a box enclosure follows" | survives; obstruction 4 cites the measurement and names point evaluations with Taylor-model boxes; both DLMF identities written out |
+| 4 | agy 6 | Direct ball evaluation of acb.hypgeom_u fails at small abs(z) (measured in whittaker-tail-comparison.md), contradicting "a box enclosure follows" | survives; obstruction 3 cites the measurement and names point evaluations with Taylor-model boxes; both DLMF identities written out |
 | 5 | codex 3, agy 5 | K3 passes as a maximum over rho; the single row rho = 400, abs(kappa) = 1e-2 reads 1.09224; K1's lower end rounds 1.2466886 up | survives; the results table states the aggregation, the row and the rounding; the predictions keep their committed text |
 | 6 | codex 4, agy 7 | The lead's ranges round inward (3.8729 > 3.87, 1.24539 < 1.2454) | survives; outward ranges [3.7947, 3.8729] and [1.24539, 1.24690] over the eleven rows |
 | 7 | codex 5, agy 8 | The k = 0 reduction holds for y = abs(kappa) rho -> 0 at fixed angle; y >= y_0 and the angle need their own arguments; mu-growth holds on the imaginary axis only | survives; the lead and its check state the scope; the k = 0 check (whittaker_kernel_limit.py, run on the committed falsifier) gives 1.24709 at x = 3.8265 and confirms codex's closed form x abs(I_mu(i x) K_mu(i x)) to 5.1e-37 |
@@ -25,8 +25,26 @@ directory.
 Claims 2 (same kernel, grid containment) and 3 (predictions committed in 255b1f6c6 before the record in 99c42238e)
 hold for both readers. Claim 7 (no private facts, links resolve) holds.
 
-## Not read by a reader
+## Advisor
 
-The revision commits after 99c42238e: 1f204101e (k = 0 check script, refine import path), 5d47cb897 (rewritten stop
-report, limit record, this record) and cfe68e84b (plan step even-branch-count-and-identity closed on its stop reports,
-successor step even-branch-certificates, on the owner's choice). The Advisor reads them last.
+The Advisor read the revision through 584f4e5e2 and raised five points, each acted on:
+
+- abs(K(rho, t)) <= c_1 (t - rho) follows from the integral form of K, so c_1 alone gives the Volterra norm
+  c_1 M / (2 rho_b) and the log-derivative bound; the kernel ratio over min(t, 1 / abs(kappa)) concerns a branch the
+  contraction does not use. Obstructions 1 and 2 merged into one on c_1, with predictions D1 to D3 committed in
+  3d0bcdf6c before the sample whittaker_derivative_bound.py ran (all pass; largest c_1 1.01710). A two-row smoke test
+  on the authoring machine preceded that commit and is disclosed beside the predictions. The Advisor also flagged that
+  Re L changes sign on the imaginary axis where the Coulomb term lowers the local wavenumber; the record states c_1 as
+  1 plus a Liouville-Green excess.
+- Pull request 1198 had already stop-reported items 2 and 5; the status names those reports. The question that put
+  the plan-step choice to the owner described the two parts as meeting neither disjunct, which was wrong; the owner's
+  choice stands, since both disjuncts now hold.
+- The 2e-4 gap between the finer sample and the k = 0 limit reads as consistent with the t spacing, without claiming
+  to separate it from finite kappa and k.
+- The plan receipt binds digests at the commit where all of them hold.
+- The lab-a1 lease line of the k = 0 run had stayed open for seven hours; its release line is written.
+
+## Not read by an external reader
+
+Commits after 99c42238e: 1f204101e, 5d47cb897, cfe68e84b, 584f4e5e2, 3d0bcdf6c and the commit carrying the c_1
+results, the merged obstruction and this record.
