@@ -74,3 +74,14 @@ The replay of 8d3d8d107 keeps every verdict, and a second run wrote identical by
   Q3'' and P2, and sets the receipt revision to d95b3fbe1, where every digest holds. `plan_tracker.py check --base
   origin/main docs/state/plans` passes and flags the stop report when its old digest is restored. The Advisor read
   every commit through 84f3a761b last; the hosted Codex round reads the head.
+
+## Hosted round
+
+The hosted Codex round on 5896f82a1 posted one finding: the bisection in `bracket()` evaluated its 512-arc Cauchy
+bounds in the parent, serially. A per-arc map would carry each ball between processes, and the measured round trip of
+a radius through its mantissa and exponent rounds it up by one unit in the last place, which would move the record's
+bytes. The fix maps the bisection instead: each round evaluates the signs at every dyadic point of a subtree through
+parallel.py (depth from the worker count) and takes the bisection steps they decide. A stub check of sign functions with
+40 random targets and worker counts 1 to 8 gives the bracket and round count of one-point bisection in all 240 cases,
+and an undecided sign on the path still stops the run. On the aarch64 host with four workers the full run writes
+threshold-wronskian.json byte for byte (sha256 6f39142f) in 64 s, against 147 s before.

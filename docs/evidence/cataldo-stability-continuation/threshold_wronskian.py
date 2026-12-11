@@ -54,7 +54,7 @@ import sympy as sp
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "gororoba_quantum"))
 
-from parallel import ordered_map  # noqa: E402
+from parallel import ordered_map, workers  # noqa: E402
 
 PREC = 192
 TOL = 2.0**-110
@@ -459,19 +459,45 @@ def sign_of(c: flint.fmpq) -> int:
     raise SystemExit(f"threshold_wronskian: sign of W undecided at C = {c}")
 
 
+def sign_item(c: str) -> int:
+    """Sign of W(0; C) at the rational C, 0 when the enclosure leaves it undecided (a worker item)."""
+    flint.ctx.prec = PREC
+    try:
+        return sign_of(flint.fmpq(c))
+    except SystemExit:
+        return 0
+
+
+def decided(sign: int, c: flint.fmpq) -> int:
+    if sign == 0:
+        raise SystemExit(f"threshold_wronskian: sign of W undecided at C = {c}")
+    return sign
+
+
 def bracket() -> dict[str, Any]:
+    """Bisection of the start interval to BRACKET_WIDTH. Each round evaluates the signs at every dyadic point of a
+    subtree of depth BRACKET_DEPTH through parallel.py and then takes the bisection steps those signs decide, so the
+    bracket and the round count equal those of one-point bisection."""
     lo, hi = C_START
-    s_lo, s_hi = sign_of(lo), sign_of(hi)
+    ends = ordered_map(sign_item, [str(lo), str(hi)], min_items=1)
+    s_lo, s_hi = (decided(s, c) for s, c in zip(ends, (lo, hi), strict=True))
     require(s_lo != s_hi, "no sign change on the start interval")
+    depth = max(1, (workers() + 1).bit_length() - 1)
     rounds = 0
     while hi - lo > BRACKET_WIDTH:
-        mid = (lo + hi) / 2
-        s_mid = sign_of(mid)
-        if s_mid == s_lo:
-            lo = mid
-        else:
-            hi = mid
-        rounds += 1
+        base, width, parts = lo, hi - lo, 2**depth
+        points = [base + width * flint.fmpq(k, parts) for k in range(1, parts)]
+        signs = ordered_map(sign_item, [str(p) for p in points], min_items=1)
+        a, b = 0, parts
+        while b - a > 1 and hi - lo > BRACKET_WIDTH:
+            m = (a + b) // 2
+            mid = (lo + hi) / 2
+            require(mid == points[m - 1], "subtree point off the bisection path")
+            if decided(signs[m - 1], mid) == s_lo:
+                lo, a = mid, m
+            else:
+                hi, b = mid, m
+            rounds += 1
     return {
         "lo": str(lo),
         "hi": str(hi),
