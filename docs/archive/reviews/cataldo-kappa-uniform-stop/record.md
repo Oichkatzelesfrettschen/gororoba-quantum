@@ -74,3 +74,7 @@ the D1 to D3 verdicts.
 
 The pair read the branch at c1d38c96c. The exact-limit commit 89d2318cf and the receipt rebind ea8e3ecf1 had the
 Advisor and the hosted round alone.
+
+Owner ruling (2026-12-11, question tool): the exact lemma of finite-part-form-index.md closes item 6 of the plan step,
+and its unproved parts (the Pontryagin completion and the self-adjointness of the finite-part form) join step
+even-branch-certificates; the receipt and the step action carry the ruling.
