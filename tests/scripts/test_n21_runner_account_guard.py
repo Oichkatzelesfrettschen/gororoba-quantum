@@ -42,9 +42,10 @@ def _root(tmp_path: Path) -> Path:
     (root / "gororoba_quantum").mkdir(parents=True)
     (root / "gororoba_quantum" / "live_run.py").write_text("")
     ident = ["-c", "user.name=guard", "-c", "user.email=guard@example.invalid", "-c", "commit.gpgSign=false"]
-    for step in (["init", "-q"], ["add", "-A"], ["commit", "-q", "--no-verify", "-m", "root"]):
-        subprocess.run(  # noqa: S603
-            ["git", "-C", str(root), *ident, *step],  # noqa: S607
+    ident += ["-c", "core.fsmonitor=false"]
+    for step in (["init", "-q", "--template="], ["add", "-A"], ["commit", "-q", "--no-verify", "-m", "root"]):
+        subprocess.run(
+            ["git", "-C", str(root), *ident, *step],
             env=_environment(),
             check=True,
             capture_output=True,
@@ -59,8 +60,8 @@ def _run(tmp_path: Path, runner: str, *args: str, **env: str) -> tuple[int, int,
     fake.chmod(fake.stat().st_mode | stat.S_IXUSR)
     calls = tmp_path / "calls"
     calls.write_text("")
-    done = subprocess.run(  # noqa: S603
-        ["sh", str(ROOT / runner), *args],  # noqa: S607
+    done = subprocess.run(
+        ["sh", str(ROOT / runner), *args],
         cwd=_root(tmp_path),
         env=_environment(PYTHON=str(fake), STUB_CALLS=str(calls), **env),
         capture_output=True,
@@ -100,5 +101,4 @@ def test_a_clean_environment_reaches_python(tmp_path: Path, runner: str) -> None
     code, calls, _ = _run(tmp_path, runner)
     _expect(calls >= 1, f"{runner} never ran PYTHON in a clean environment (exit {code})")
     _expect(code not in (0, 2), f"{runner} exited {code} although the stand-in fails every plan")
-    logs = sorted(p.name for p in _logs(tmp_path).glob("n21-*-plan-*.log"))
-    _expect(bool(logs), f"{runner} wrote no plan log under the temporary root")
+    _expect(any(_logs(tmp_path).glob("n21-*-plan-*.log")), f"{runner} wrote no plan log under the temporary root")
