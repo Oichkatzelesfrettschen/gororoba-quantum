@@ -48,3 +48,12 @@ The Advisor read the revision through 584f4e5e2 and raised five points, each act
 
 Commits after 99c42238e: 1f204101e, 5d47cb897, cfe68e84b, 584f4e5e2, 3d0bcdf6c and the commit carrying the c_1
 results, the merged obstruction and this record.
+
+## Hosted round and correction
+
+The one hosted Codex round ran on 3ec6050e2 and posted no findings (pull request 1242, merged e4e5b1140). After the merge
+the Advisor recomputed the Liouville-Green limit of the c_1 reading: the report gave 1.0193 at abs(kappa) = 0.75,
+rho = 20, C = 4 from mu^2 - 1/4 = 6.25, where mu^2 - 1/4 = 5.75 gives 1.0203 (1.0191 at C = 10). Both stay above the
+sampled 1.01710 and 1.0159 and below the 1.05 of D1, so every verdict stands; the corrected report lands with a new
+plan receipt. The commits after 584f4e5e2 had no local reader before the hosted round; the Advisor read them after the
+merge.

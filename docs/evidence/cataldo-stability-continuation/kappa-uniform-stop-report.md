@@ -183,8 +183,9 @@ Run on the same host: 41.2 s wall, 34 MB peak, exit 0. Script sha256
 | D3 | every row at arg kappa = 3 pi/8 reads c_1 = 1 exactly | pass |
 
 Reading. The largest values sit at sigma = rho and at the last grid point t = 10 rho, so the supremum over all t is
-larger than the sample: the Liouville-Green limit sqrt(p(rho)^2 / abs(kappa)^2) is 1.0193 at abs(kappa) = 0.75,
-rho = 20, C = 4. At abs(kappa) <= 1e-2 the sampled t stops at 50 / abs(kappa), short of the radius
+larger than the sample: the Liouville-Green limit sqrt(p(rho)^2 / abs(kappa)^2) is 1.0203 at abs(kappa) = 0.75,
+rho = 20, C = 4, and 1.0191 at C = 10, with mu^2 - 1/4 = 5.75 and 6.3125. At abs(kappa) <= 1e-2 the sampled t
+stops at 50 / abs(kappa), short of the radius
 1.5 (mu^2 - 1/4) / abs(kappa)^2 where the amplitude starts to rise, so D2 covers the falling part alone; the rise
 beyond is bounded by the same Liouville-Green factor, which tends to 1 with abs(kappa). The pass covers the sampled
 points only.
