@@ -40,37 +40,45 @@ and 1200 points) and map scales (2 and 4) of `scripts/cataldo_wormhole_stability
 across the throat and proves no stability statement.
 
 Each closure gives four values of `s^2`, one per spectrum the search row reads: the coarse and the fine grid at each
-map scale. A spectrum must hold exactly one eigenvalue above the growth floor 1e-6 of the search, and that eigenvalue
-must have an imaginary part of exactly zero. `1/sqrt(s^2)` is then its e-folding time, and the four values are one
-mode on four discretizations. The verdict of the search alone asks less: it admits an imaginary part of up to 2e-3
-of the real part, and it matches a fine-grid eigenvalue to any coarse-grid eigenvalue within that distance.
+map scale. A spectrum must be finite and hold exactly one eigenvalue above the growth floor 1e-6 of the search, with
+an imaginary part of exactly zero, and no eigenvalue at or below the floor may lie off the real axis by more than
+1e-6, the measure of the search's count of oscillatory candidates. `1/sqrt(s^2)` is then the e-folding time of the
+only growing eigenvalue of its discretization. The record reads the four values as one mode on that ground and on
+their agreement at four decimals; it compares no eigenvector. The verdict of the search alone asks less: it admits an
+imaginary part of up to 2e-3 of the real part, it matches a fine-grid eigenvalue to any coarse-grid eigenvalue
+within that distance, and it is reached before the count of oscillatory candidates is read.
 
 A string `T` is written once all four values lie strictly between `(T + h)^-2` and `(T - h)^-2`, with `h` half a
-unit of the fourth decimal, a comparison of exact rationals. The record holds strings and integers and no float, and
-a numeric identity that carries a value across a rounding end stops the script before it writes. `validate`
-requires the search verdict "growing mode found, converged in resolution and map scale" for both closures, the two
-strings of the prediction record, and that `1/Re(s)` of each of the eight isotropic roots of
-[shooting.json](../cataldo-stability-shooting/shooting.json) rounds to the isotropic string. Those roots come from
-shooting, another discretization of the same reduced equation, one root per outer condition, outer radius and start;
-the file names no omega, and its producer shoots at omega = 3.
+unit of the fourth decimal. The comparison runs on integers and exact rationals: with `q` the time in units of the
+last decimal, the floor of `2 q` is an integer root, and a value sits on a rounding end exactly when `2 q` is an odd
+integer. The record holds strings and integers and no float, and a numeric identity that carries a value across a
+rounding end stops the script before it writes. `validate` requires the search verdict "growing mode found,
+converged in resolution and map scale" for both closures, the two strings of the prediction record, and the eight
+isotropic roots of [shooting.json](../cataldo-stability-shooting/shooting.json) under exactly the outer conditions,
+outer radii and starts their producer declares, each with `1/Re(s)` rounding to the isotropic string. Those roots
+come from shooting, another discretization of the same reduced equation. The file names no omega, its producer
+shoots at omega = 3, and this script reads the retained file without replaying it.
 
 `--self-test` refuses each closure's values under the other's label and the slope values under the isotropic label
 alone, refuses either closure at seven decimals, where its four discretizations disagree, refuses a spectrum with a
-second growing eigenvalue, with none, or with a growing eigenvalue off the real axis, and refuses a value that sits
-on a rounding end.
+second growing eigenvalue, with none, with a growing eigenvalue off the real axis, with an oscillatory candidate or
+with a non-finite value, and refuses a value that sits on a rounding end.
 
 Outcome against the [prediction record](prediction-growth-times.md). G1 to G5 were committed before the script
-existed, and G6 and G7 before the changed script ran, after a review showed the two gaps the paragraph above closes.
+existed, G6 and G7 before its first change ran, and G8 and G9 before its second, each change after a review pass
+showed a gap that the paragraphs above close.
 
 | # | Prediction | Measured | Outcome |
 |---|---|---|---|
 | G1 | the slope growth time lies in (0.67115, 0.67125) | the four discretizations give 0.671194 to 0.671203 | held; a full run had shown 0.671203 on the native identity before the prediction, so the row confirms a seen value |
 | G2 | the four discretizations of each closure share one string | "0.6712" and "1.0731"; the isotropic values run from 1.073058 to 1.073070 | held; the rule was chosen after exploration on the native identity |
-| G3 | the record has the same bytes on three numeric identities | equal bytes under the first rule string | held, and tested again as G7 |
+| G3 | the record has the same bytes on three numeric identities | equal bytes under the first rule string | held, and tested again as G7 and G9 |
 | G4 | each of the eight shooting roots rounds to the isotropic string | 1.073069 and 1.073070, four roots each | held; the budget record already held these roots at five significant digits, the same step, so the row restates a known agreement |
 | G5 | seven decimals and exchanged labels are refused | each closure stops on its disagreement at seven decimals, and each exchanged label on its predicted string | held |
 | G6 | each of the eight spectra holds one eigenvalue above the floor, with an imaginary part of exactly zero | the requirement passes on the three identities; natively every eigenvalue of the eight spectra is real and the next-largest real part stays below 1e-11 in size | held |
-| G7 | the record under the changed rule has equal bytes on the three identities | the table below | held |
+| G7 | the record under the changed rule string has equal bytes on the three identities | equal bytes | held |
+| G8 | each of the eight spectra is finite with zero oscillatory candidates | the requirement passes on the three identities | held |
+| G9 | the record keeps its bytes under the integer rounding rule | the table below | held |
 
 The six-decimal ranges are the values of one native run; the replay holds the interval of each string and no
 narrower one.
@@ -79,7 +87,7 @@ narrower one.
 |---|---|---|---|
 | native | SkylakeX | on | written |
 | OpenBLAS core set to Haswell | Haswell | on | equal bytes |
-| Intel SDE 10.13.1 `-hsw -follow_subprocess`, userland with glibc 2.39 | Haswell | off | equal bytes, 37 s |
+| Intel SDE 10.13.1 `-hsw -follow_subprocess`, userland with glibc 2.39 | Haswell | off | equal bytes, 36 s |
 
 The emulated run sits in a container because the C library of that machine is built for x86-64-v4 and stops on a
 CPU without AVX-512 ([emulating another CPU](../../PYTHON.md#emulating-another-cpu-with-intel-sde)). arm64 is not
