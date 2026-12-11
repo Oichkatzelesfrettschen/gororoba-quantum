@@ -67,6 +67,10 @@ The replay of 8d3d8d107 keeps every verdict, and a second run wrote identical by
   fails its prediction and refutes the first version of obstruction 1. No reader has read b86f9a949 or these commits;
   the Advisor reads them last.
 - 62180a5e6 rewords the cost paragraph from the clock, and the merge 2e0354f72 of main (after PR 1224 landed) links
-  the stop report to the merged Riccati record and probe in place of naming the pull request. The plan receipt of step
-  even-branch-count-and-identity in docs/state/plans/casimir-like-wormholes.json (items 1, 2 and 5) and the label of
-  the 2.75 host factor as host plus nice-19 contention follow in one commit. No reader has read these either.
+  the stop report to the merged Riccati record and probe in place of naming the pull request. d95b3fbe1 adds the plan receipt of step
+  even-branch-count-and-identity in docs/state/plans/casimir-like-wormholes.json (items 1, 2 and 5) and labels the
+  2.75 host factor as host plus nice-19 contention; 84f3a761b binds the receipt to the labeled stop report; the commit
+  after it, on the Advisor's read, names each receipt number beside its radius, lists the failed predictions Q1', Q1'',
+  Q3'' and P2, and sets the receipt revision to d95b3fbe1, where every digest holds. `plan_tracker.py check --base
+  origin/main docs/state/plans` passes and flags the stop report when its old digest is restored. The Advisor read
+  every commit through 84f3a761b last; the hosted Codex round reads the head.
