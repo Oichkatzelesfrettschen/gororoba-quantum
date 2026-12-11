@@ -1,4 +1,4 @@
-# Review record: one IBM Open Plan account runs every case (gororoba-quantum PRs 1238 and 1240)
+# Review record: one IBM Open Plan account runs every case (gororoba-quantum PRs 1238, 1240 and 1243)
 
 - **Tier.** T3 under `workspace/review_tier.py`: the change alters a rule's meaning and spend routing.
 - **Readers.** `codex` (gpt-6.2-sol, high, read-only, no MCP servers or apps) and `agy` (gemini-4-neon-high) on one
@@ -41,6 +41,26 @@ report was complete, and the tree check, not the reader, saw the change.
 
 ## Residuals
 
-- The guard test's two control cases rewrite the first plan log of each runner in the ignored `docs/local/` of the
-  checkout running pytest, as a plan run of the runner does.
+- The guard test's two control cases rewrote the first plan log of each runner in the ignored `docs/local/` of the
+  checkout running pytest; PR 1243 removes that (below).
 - `scripts/n21_detuning_sign.py --preflight` and `scripts/n21_dose_decisions.py --preflight` bind no instance digest.
+
+## PR 1243: the guard test runs from a temporary git root
+
+- **Tier.** T3 under `workspace/review_tier.py`: the change edits subprocess-launch lines. The owner chose the pair
+  alone when offered further readers.
+- **Readers.** `codex` (gpt-6.2-sol, high) and `agy` (gemini-4-neon-high) read 8b3a13f06 on one brief with four claims;
+  1bead1c07 and 9b2bd8959 carry their fixes, which no local reader read. `agy` exited 5 because 1bead1c07 moved HEAD
+  during its run; its report was complete and named the move. The Advisor read 9b2bd8959.
+- **Measured at 9b2bd8959.** `python3 -B -m pytest -q -p no:cacheprovider tests/scripts/test_n21_runner_account_guard.py`:
+  9 passed, also with `GIT_DIR` and `GIT_INDEX_FILE` set to nonexistent paths, and `docs/local/` holds no plan log
+  afterward. The same file against the runners of 709eef226^1 (before PR 1240): the seven refusal cases fail and both
+  controls pass. Main's earlier test in the same worktree wrote three plan logs into `docs/local/`.
+
+| Head | Reader | Finding | Outcome |
+|---|---|---|---|
+| 8b3a13f06 | codex (blocker), agy | the fixture's git calls inherited `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE`, so they could reach the real checkout | Fixed in 1bead1c07: git runs with every `GIT_*` variable removed |
+| 8b3a13f06 | codex, agy | host git configuration (signing, hooks, `init.templateDir`, `core.excludesfile`) could fail or hang the fixture commit, which had no timeout | Fixed in 1bead1c07 (system and global configuration off, no signing, `--no-verify`, a 30 s timeout) and 9b2bd8959 (empty template, fsmonitor off) |
+| 8b3a13f06 | codex, agy | the refusal cases accepted any exit 2, so a usage or missing-root exit could stand in for the guard | Fixed in 1bead1c07: each case asserts its refusal message and an absent temporary `docs/local` |
+| 8b3a13f06 | codex, agy | the claim that the test leaves the checkout unchanged covers plan logs only; pytest without `-B` writes bytecode | Narrowed to plan logs; the gate runs pytest with `-B` |
+| 8b3a13f06 | agy | unused `noqa` codes, a sort used only for a truth test | Fixed in 9b2bd8959 |
