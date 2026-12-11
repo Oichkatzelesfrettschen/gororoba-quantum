@@ -67,3 +67,27 @@ G6 rests on one mechanism: the operator is a real matrix, and the real nonsymmet
 real eigenvalue with an imaginary part of exactly zero. It fails when a spectrum on any identity holds a second
 eigenvalue above the floor or a growing eigenvalue with a nonzero imaginary part; the script then stops, and the
 record leaves the tree as under G3. G7 fails as G3 does.
+
+## Second revision, after the adversarial pass
+
+Written 2026-12-11T10:28Z, before the script changes again. The adversarial pass found that a spectrum could carry a
+non-finite eigenvalue or a complex pair at or below the growth floor unseen, and that the rounding helpers chose the
+nearest decimal from a float estimate, which refuses some values that sit on no rounding end.
+
+- Each spectrum must be finite and hold no eigenvalue at or below the floor with an imaginary part above 1e-6 in
+  size, the measure of the search's own count of oscillatory candidates, applied to the raw spectrum.
+- The rounding rule keeps its statement and moves to integer arithmetic: with `q` the time in units of the last
+  decimal, the floor of `2 q` is an integer root of a rational, and the time sits on a rounding end exactly when
+  `2 q` is an odd integer.
+- The eight isotropic shooting roots must stand under exactly the settings the shooting run declares.
+
+| # | Statement | Status when written |
+|---|---|---|
+| G8 | each of the eight spectra is finite and holds zero oscillatory candidates by that measure, on the three identities | seen natively in the exploratory run of 10:00Z, where every eigenvalue was real; unseen on the two other identities |
+| G9 | the record keeps the bytes of sha256 `17a5f82e1f5055586481746c1f4552fb9a90f6565d57ee2c301577f9a1fa1306` on the three identities under the integer rounding rule | unseen: the changed script has not run |
+
+G8 fails when an identity returns a complex pair off the real axis by more than 1e-6 or a non-finite value; the
+script then stops there. G9 fails when a string or a byte moves.
+
+Erratum to the status of G4: five significant digits of a value between 1 and 10 have the step of four decimals,
+so the budget record had already shown what G4 states, and G4 was a restatement when written.
