@@ -91,7 +91,7 @@ replay on this CPU and runtime. The five-digit tie that the budget script reads 
 
 Each runs in about 3 s, of which 1.6 s is imports. Gates `core-self-test-09` and `core-record-check-08` of
 `ci/gates.json` run them in process, and `tests/scripts/test_cataldo_engineering_budget.py` holds the bounded
-contracts, with an independent float recomputation of nine values.
+contracts, with an independent float recomputation of nine values and of the fourteen factor samples.
 
 ## Limits
 
