@@ -3527,6 +3527,13 @@
    "record": "docs/evidence/anu_qrng/draw-2026-11-27T222523Z.json",
    "index": 32,
    "reason": "second confirmation transpiler seed of the layout search"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/README.md",
+   "value": 6764,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json",
+   "index": 1,
+   "reason": "the equivalence harness takes the seed of its synthetic cube through the command line (--seed qrng:RECORD#1 of scripts/tess_tglc_equivalence.py), which the scan does not key"
   }
  ],
  "owned": [
