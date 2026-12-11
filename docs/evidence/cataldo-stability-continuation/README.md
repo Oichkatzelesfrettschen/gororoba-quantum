@@ -56,6 +56,9 @@ of the radial-stability section) reads both.
   with relative error below 1e-4 at both outer radii; it supersedes the Whittaker certificate route. An exploratory
   sample of the Whittaker Volterra kernel ([whittaker_kernel_explore.py](whittaker_kernel_explore.py), record
   `whittaker-kernel-explore.json`) supports a bound on the outer data uniform in kappa, stated there as a conjecture.
+  [even_count_probe.py](even_count_probe.py) (record `even-count-probe.json`) carries the enclosure inward to rho = 1
+  at the argmax left-edge box and at the upper left corner of the count rectangle, for the stop report of the
+  error-bounded even-mode count.
 
 ## Counting roots past the last accepted step
 
