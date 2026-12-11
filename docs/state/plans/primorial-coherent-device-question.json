@@ -116,8 +116,9 @@
     {
       "id": "hardware-case",
       "state": "todo",
-      "action": "Run stage 1 (coherence probes) and, when its decision rule proceeds, stage 2 (gap-88 tomography) of results/live/PRIMORIAL_COHERENCE_CASE.md on ibm_kingston path 0-1-2 after the user approves the case and its fresh dry runs.",
-      "acceptance": "Retained runs with raw results, the probe summary, the --decide record, and either the gap-88 coefficients with identification and drift monitors or the stop verdict; a claim citing them."
+      "action": "Stage 1 of results/live/PRIMORIAL_COHERENCE_CASE.md ran and voided on qubit 0 under its preregistered rule, so stage 2 was not sent (results/live/PRIMORIAL_COHERENCE_FINDINGS.md). A rerun is a fresh case on ibm_kingston path 0-1-2 that runs on the default Open Plan account (AGENTS.md, \"QPU time and calibration\") and keeps the stage-1 decision rule before stage 2, after the user approves that case and its fresh dry runs.",
+      "acceptance": "Retained runs with raw results, the probe summary, the --decide record, and either the gap-88 coefficients with identification and drift monitors or the stop verdict; a claim citing them.",
+      "reason": "the retained case ran; one-account rule"
     }
   ],
   "claims": [
