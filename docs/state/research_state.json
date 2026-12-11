@@ -6173,7 +6173,7 @@
     },
     {
       "id": "cd-alternativity-spectral-bound",
-      "statement": "For unit a in the Cayley-Dickson algebra of dimension d = 2^n >= 8, R(a) = tr M_a^2 <= d^2/8 - d + 8 with M_a = L_a^T L_a: 8, 24, 104 and 456 at d = 8, 16, 32 and 64. The bound is the maximum of the sum of squares over spectra that contain 1 (BCDI Proposition 3.13), sum to d (3.17), come in blocks of four equal values (3.20) and lie in [0, d/8] (Corollary 4.8), attained at the vertex with one block at d/8 and one at d/8 - 1. It is sharp at d = 8 and 16, where top-dimensional zero divisors reach it, and exceeds the zero-divisor value 88 at d = 32.",
+      "statement": "For unit a in the Cayley-Dickson algebra of dimension d = 2^n >= 8, R(a) = tr M_a^2 <= d^2/8 - d + 8 with M_a = L_a^T L_a: 8, 24, 104 and 456 at d = 8, 16, 32 and 64. The bound is the maximum of the sum of squares over spectra that contain 1 (BCDI Proposition 3.13), sum to d (3.17), come in blocks of four equal values (3.20) and lie in [0, d/8] (Corollary 4.8), attained at the vertex with one block at d/8 and one at d/8 - 1. It is sharp at d = 8, where M_a is the identity for every unit a, and at d = 16, where top-dimensional zero divisors reach it, and exceeds the zero-divisor value 88 at d = 32.",
       "domain": "algebra",
       "evidence_class": "mathematical claim",
       "status": "established",
@@ -6184,13 +6184,13 @@
       "supersedes": [],
       "superseded_by": null,
       "gates": {},
-      "boundary": "A convexity argument over spectra that meet four BCDI results (arXiv 0905.2987) as summarized in docs/notes/0905.2987.md; it uses no other property of M_a, so it is not sharp for d >= 32. Five reviewers checked the vertex step by hand. Lean proves the upper bound from the four facts: CayleyDickson.sum_sq_le_of_spectrum of gororoba-math (lean/GororobaMath/CayleyDickson/MomentSpectrumBound.lean, sha256 3eefc55830eebf4e596d4023e7a90cfa5fc3486a4fe860f2f4266f7703a15ee6, gororoba-math commit 321ac8077de293ce9f00950c98824834213b542b) states it for every real family that meets the four facts, which it takes as hypotheses, and proves no attainment; the four facts and the identification of that family with the spectrum of M_a are not formalized.",
+      "boundary": "A convexity argument over spectra that meet four BCDI results (arXiv 0905.2987) as summarized in docs/notes/0905.2987.md; it uses no other property of M_a, so it is not sharp for d >= 32. Five reviewers checked the vertex step by hand. Lean proves the upper bound for M_a itself: CayleyDickson.Tower.trace_gram_mul_gram_le_of_unit of gororoba-math (lean/GororobaMath/CayleyDickson/GramEigenspaceQuaternion.lean, sha256 025c50344c978a6511b5fa5a68ad66506635c4a40e744c214c339a7ebdd706c8, gororoba-math commit 3a59f6fbc40dc89a96053c65b0fe477412d29e92) states trace((L_a)^T L_a)^2 <= d^2/8 - d + 8 for every unit a at level n >= 3, and proves the four facts (Propositions 3.13, 3.17 and 3.20 and Corollary 4.8, the last two in GramEigenspaceQuaternion.lean and MulNormBound.lean) and the step from M_a to its eigenvalues; it proves no attainment.",
       "documents": [
         "docs/evidence/cd-alternativity-moment-max/README.md",
         "docs/notes/0905.2987.md"
       ],
       "assumptions": [
-        "BCDI Propositions 3.13, 3.17, 3.20 and Corollary 4.8 as stated in docs/notes/0905.2987.md",
+        "BCDI Propositions 3.13, 3.17, 3.20 and Corollary 4.8 as stated in docs/notes/0905.2987.md, each proved in Lean by the theorem the boundary cites",
         "n >= 3"
       ],
       "related_claims": [
