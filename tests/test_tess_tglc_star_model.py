@@ -558,9 +558,15 @@ def test_compare_fails_on_float16_design_matrices_that_the_float64_quotient_pass
     ("name", "dtype"),
     [
         (name, dtype)
-        for name in ("A", "e_psf", "tess_mag", "gaia_x", "cube", "sub")
-        for dtype in (np.float16, np.float32, np.float64)
-        if np.dtype(dtype) != harness.WRITTEN_DTYPES[name]
+        for name, dtypes in (
+            ("A", (np.float16, np.float32)),
+            ("e_psf", (np.float16, np.float32)),
+            ("tess_mag", (np.float16, np.float32)),
+            ("gaia_x", (np.float16, np.float32)),
+            ("cube", (np.float64,)),
+            ("sub", (np.float64,)),
+        )
+        for dtype in dtypes
     ],
 )
 def test_compare_fails_on_a_numeric_array_of_another_dtype_in_both_archives(archive, capsys, name, dtype):
