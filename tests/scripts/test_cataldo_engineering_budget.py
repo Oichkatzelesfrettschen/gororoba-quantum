@@ -1,0 +1,215 @@
+"""Contracts for scripts/cataldo_engineering_budget.py: the rounding rule, the monomial identity test, the ball
+evaluation, the retained-value comparisons, the omega = 3 throat and plate-cavity strings, the general-omega product
+and the three mutants. The literal strings hold on every CPU, since no float enters a value."""
+
+from __future__ import annotations
+
+import math
+from fractions import Fraction
+from typing import Any
+
+import cataldo_engineering_budget as ceb
+import pytest
+import sympy as sp
+
+THROAT_1E8 = {
+    "abs_rho_J_m3": "1.60515e+26",
+    "radial_tension_Pa": "4.81545e+26",
+    "tangential_pressure_Pa": "4.01288e+26",
+    "adm_mass_Msun": "2.25740e+04",
+    "abs_null_energy_2side_coord_Msun": "9.02960e+04",
+    "abs_null_energy_2side_proper_Msun": "1.63779e+05",
+    "abs_null_energy_affine_J_m2": "1.55276e+35",
+    "casimir_equal_density_gap_m": "4.05356e-14",
+    "growth_time_slope_s": "2.239e-01",
+    "growth_time_isotropic_s": "3.579e-01",
+    "tension_times_budget_squared_N3": "1.25392e+131",
+}
+GAP_100_NM = {
+    "abs_normal_stress_Pa": "1.30013e+01",
+    "pair_areal_mass_allowance_kg_m2": "4.82195e-24",
+    "graphene_pair_over_allowance": "3.16469e+17",
+    "r0_equal_density_ly": "6.43282e+04",
+    "growth_time_slope_yr": "4.318e+04",
+}
+TOP_LEVEL = {
+    "throat_tension_force_c4_over_2G_N": "6.05128e+43",
+    "cavity_gap_at_stress_1.6e11_Pa_m": "3.00238e-10",
+    "net_negative_gap_for_pair_areal_mass_1.526e-6_kg_m2_m": "1.46743e-13",
+    "gap_window_stress_gap_over_mass_gap": "2.04602e+03",
+    "pair_mass_over_allowance_at_stress_gap": "8.56507e+09",
+    "family_invariant_2_over_9pi_c4_over_G_cubed_N3": "1.25392e+131",
+    "positive_omega_floor_1_over_8pi_c4_over_G_cubed_N3": "7.05328e+130",
+}
+
+
+@pytest.fixture(scope="module")
+def record() -> dict[str, Any]:
+    return ceb.build_result()
+
+
+def test_rounding_is_half_to_even_with_carry_and_sign() -> None:
+    cases = {
+        (Fraction(1234565, 10), 6): "1.23456e+05",
+        (Fraction(1234575, 10), 6): "1.23458e+05",
+        (Fraction(-9999996, 10**10), 6): "-1.00000e-03",
+        (Fraction(1, 3), 4): "3.333e-01",
+        (Fraction(10**131), 6): "1.00000e+131",
+    }
+    for (value, digits), expected in cases.items():
+        if ceb.round_significant(value, digits) != expected:
+            raise AssertionError(f"{value} at {digits} digits: {ceb.round_significant(value, digits)}")
+    with pytest.raises(RuntimeError, match="no leading digit"):
+        ceb.round_significant(Fraction(0), 6)
+
+
+def test_decimal_refuses_a_ball_on_a_rounding_boundary(monkeypatch: pytest.MonkeyPatch) -> None:
+    # pi itself rounds the same at both ends; a ball whose ends straddle 1.2345650 has no six-digit string.
+    if ceb.decimal(sp.pi) != "3.14159e+00":
+        raise AssertionError(ceb.decimal(sp.pi))
+    ends = (Fraction(1234564999, 10**9), Fraction(1234565001, 10**9))
+    monkeypatch.setattr(ceb, "enclosure", lambda expr: ends)
+    with pytest.raises(RuntimeError, match="straddles a rounding boundary"):
+        ceb.decimal(sp.pi)
+
+
+def test_exponent_maps_separate_factors_and_powers() -> None:
+    c, g = ceb.C, ceb.G
+    if not ceb.same(sp.sqrt(c**4 / g) * sp.sqrt(g) / sp.sqrt(3), c**2 * sp.sqrt(3) / 3):
+        raise AssertionError("equal monomials read as different")
+    for other in (2 * c**2, c**3, sp.pi * c**2, -(c**2), c**2 * g ** sp.Rational(1, 3)):
+        if ceb.same(c**2, other):
+            raise AssertionError(f"c^2 read as equal to {other}")
+    with pytest.raises(RuntimeError, match="not a monomial"):
+        ceb.exponents(c + g)
+
+
+def test_ball_refuses_a_negative_base_and_a_node_outside_its_grammar() -> None:
+    with pytest.raises(RuntimeError, match="not positive"):
+        ceb.ball(sp.Pow(sp.Integer(-2), sp.Rational(1, 3), evaluate=False))
+    with pytest.raises(RuntimeError, match="no ball rule"):
+        ceb.ball(sp.I)
+    low, high = ceb.enclosure(sp.sqrt(2) * sp.pi)
+    near = abs(low - Fraction(4442882938158366247, 10**18)) < Fraction(1, 10**17)
+    if not (near and low < high and high - low < Fraction(1, 10**60)):
+        raise AssertionError(f"sqrt(2) pi enclosure: {float(low)}, {float(high)}")
+
+
+def test_retained_comparisons_reject_a_shifted_value() -> None:
+    forms = ceb.build_forms()
+    proper = float(sp.pi / sp.sqrt(3))
+    if not ceb.within_ulps(proper, forms["proper_factor"]):
+        raise AssertionError("pi/sqrt(3) lies outside two units of its own float")
+    if ceb.within_ulps(proper + 4 * math.ulp(proper), forms["proper_factor"]):
+        raise AssertionError("a float four units away passed the two-unit comparison")
+    shifted = forms["affine_factor"] * (1 + sp.Rational(1, 10**50))
+    if not ceb.integral_agrees(ceb._affine_integrand, forms["affine_factor"]):
+        raise AssertionError("A(3) integral misses its closed form")
+    if ceb.integral_agrees(ceb._affine_integrand, shifted) or ceb.integral_agrees(ceb._proper_integrand, shifted):
+        raise AssertionError("an integral met a closed form that is 1e-50 or more away")
+
+
+def test_omega_3_throat_strings(record: dict[str, Any]) -> None:
+    row = record["throats"][3]
+    if row["r0_m"] != "1.00000e+08":
+        raise AssertionError(row["r0_m"])
+    found = {key: row[key] for key in THROAT_1E8}
+    if found != THROAT_1E8:
+        raise AssertionError(f"throat row at 1e8 m moved: {found}")
+    limited = record["throat_at_bulk_tension_limit_1.6e11_Pa"]
+    if (limited["radial_tension_Pa"], limited["r0_m"], limited["r0_ly"]) != (
+        "1.60000e+11",
+        "5.48604e+15",
+        "5.79874e-01",
+    ):
+        raise AssertionError(f"tension-limited throat moved: {limited}")
+
+
+def test_plate_cavity_and_gap_strings(record: dict[str, Any]) -> None:
+    row = record["casimir_gaps"][1]
+    if row["gap_m"] != "1.00000e-07" or {key: row[key] for key in GAP_100_NM} != GAP_100_NM:
+        raise AssertionError(f"cavity row at 100 nm moved: {row}")
+    found = {key: record[key] for key in TOP_LEVEL}
+    if found != TOP_LEVEL:
+        raise AssertionError(f"top-level values moved: {found}")
+    # The cavity whose stress equals a throat's tension is that throat's equal-density cavity.
+    limited = record["throat_at_bulk_tension_limit_1.6e11_Pa"]["casimir_equal_density_gap_m"]
+    if limited != record["cavity_gap_at_stress_1.6e11_Pa_m"]:
+        raise AssertionError(f"stress gap {record['cavity_gap_at_stress_1.6e11_Pa_m']} against {limited}")
+
+
+def test_float_recomputation_agrees_to_the_printed_digits(record: dict[str, Any]) -> None:
+    # An independent float path: closed forms typed here, constants as floats, no import from the script.
+    c, g, hbar, r0, gap = 299792458.0, 6.67430e-11, 6.62607015e-34 / (2 * math.pi), 1.0e8, 1.0e-7
+    solar = 1.3271244e20 / g
+    density = c**4 / (24 * math.pi * g * r0**2)
+    per_area = math.pi**2 * hbar * c / (720 * gap**3)
+    throat = {
+        "abs_rho_J_m3": density,
+        "radial_tension_Pa": c**4 / (8 * math.pi * g * r0**2),
+        "adm_mass_Msun": c**2 * r0 / (3 * g) / solar,
+        "abs_null_energy_2side_coord_Msun": (4 / 3) * c**2 * r0 / g / solar,
+        "abs_null_energy_affine_J_m2": 2 * c**4 / (9 * math.sqrt(3) * g * r0),
+        "casimir_equal_density_gap_m": (math.pi**2 * hbar * c / (720 * density)) ** 0.25,
+    }
+    cavity = {
+        "abs_normal_stress_Pa": 3 * per_area / gap,
+        "pair_areal_mass_allowance_kg_m2": per_area / c**2,
+        "graphene_pair_over_allowance": 2 * 7.63e-7 * c**2 / per_area,
+    }
+    for row, expected in ((record["throats"][3], throat), (record["casimir_gaps"][1], cavity)):
+        for key, value in expected.items():
+            if abs(float(row[key]) / value - 1.0) > 6e-6:
+                raise AssertionError(f"{key}: record {row[key]}, float path {value}")
+
+
+def test_general_omega_product_and_cut(record: dict[str, Any]) -> None:
+    block = record["general_omega"]
+    rows = {row["omega"]: (row["two_sided_G_I_over_c4_r0"], row["product_times_pi"]) for row in block["regressions"]}
+    expected = {"-3/2": ("-1/3", "1/72"), "1/2": ("-3", "9/8"), "1": ("-2", "1/2"), "3": ("-4/3", "2/9")}
+    if rows != expected:
+        raise AssertionError(f"regressions moved: {rows}")
+    cut = block["cut_at_r_max"]
+    if (cut["omega"], cut["r_max_over_r0"], cut["two_sided_G_I_over_c4_r0"], cut["product_times_pi"]) != (
+        "1/2",
+        "2",
+        "-3/2",
+        "9/32",
+    ):
+        raise AssertionError(f"cut at r_max moved: {cut}")
+    if block["positive_omega_infimum_times_pi"] != "1/8":
+        raise AssertionError(block["positive_omega_infimum_times_pi"])
+    # The product exceeds its infimum at every positive omega: the excess is (2 omega + 1)/(8 omega^2).
+    product = ceb.build_forms()["product_times_pi"]
+    for omega in (Fraction(1, 100), Fraction(3), Fraction(10**6)):
+        value = ceb.fraction(product.subs(ceb.OMEGA, ceb.exact(str(omega))))
+        if value - Fraction(1, 8) != (2 * omega + 1) / (8 * omega**2) or value <= Fraction(1, 8):
+            raise AssertionError(f"product at omega = {omega}: {value}")
+
+
+@pytest.mark.parametrize(
+    ("mutant", "message"),
+    [
+        ({"sides": 1}, "two-sided integral"),
+        ({"stress": ceb.flipped_radial_stress}, "radial stress"),
+        ({"plates": 1}, "pair allowance"),
+    ],
+    ids=["one-side-integral", "flipped-radial-stress", "one-plate-mass"],
+)
+def test_each_mutant_is_rejected_by_its_named_requirement(mutant: dict[str, Any], message: str) -> None:
+    with pytest.raises(RuntimeError, match=f"^{message}"):
+        ceb.validate(ceb.build_forms(**mutant))
+    ceb.validate(ceb.build_forms())
+
+
+def test_record_holds_no_float(record: dict[str, Any]) -> None:
+    def leaves(value: Any) -> list[Any]:
+        if isinstance(value, dict):
+            return [leaf for item in value.values() for leaf in leaves(item)]
+        if isinstance(value, list):
+            return [leaf for item in value for leaf in leaves(item)]
+        return [value]
+
+    kinds = {type(leaf) for leaf in leaves(record)}
+    if kinds != {str, int}:
+        raise AssertionError(f"leaf types: {kinds}")

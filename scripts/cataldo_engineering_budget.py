@@ -1,0 +1,584 @@
+"""Engineering budget of the omega = 3 Casimir-like wormhole: exact closed forms and decimal strings.
+
+Claim. docs/evidence/cataldo-engineering-budget/budget.json holds the throat requirements, the ideal plate-cavity
+figures and the general-omega tension-budget product of docs/notes/topics/casimir-wormhole-engineering-materials.md.
+Each value is a closed form in pi, c, G, hbar, a throat radius r0 or a plate gap a. The throat forms take their
+coefficients from the exact stress components of scripts/cataldo_wormhole_bounds.py (Cataldo, arXiv:2611.20168v1,
+eqs. 40 and 42-44) and from the coordinate-volume integral of rho + p_r, computed here for symbolic omega.
+
+Arithmetic. A closed form is a SymPy expression over positive symbols. An identity between two monomials is settled
+on their exponent maps (primes, pi and symbols with rational exponents) with no tolerance, before any number exists.
+The symbols then take exact rationals: c and h by SI definition, the CODATA G, the IAU 2015 nominal G M_sun, and each
+input as the decimal it is quoted to. python-flint evaluates the expression as a ball at 256 bits, and a decimal
+string is written once both ends of the ball round to it, half to even. The record holds strings and integers and no
+float, so its bytes do not depend on the CPU, the C library or the thread count.
+
+Inputs. Retained: the atomic stress scale (cataldo_wormhole_bounds.VISSER_BULK_ATOMIC_TENSION_J_M3); the growth
+multipliers of the omega = 3 slope and isotropic closures, read from the table of
+docs/notes/topics/casimir-wormhole-zpe-reconciliation.md, the isotropic one also as 1/Re(s) of
+docs/evidence/cataldo-stability-shooting/shooting.json; the one-side integral coefficients, ADM mass coefficient and
+r_max of docs/evidence/cataldo-wormhole/ledger.json; the proper-volume and affine factors of
+docs/evidence/cataldo-wormhole/bounds.json. Unverified, quoted from memory and not opened: the graphene sheet areal
+mass, the graphene strength and the graphite interlayer spacing.
+
+Controls. --self-test rejects three mutants, each by the requirement that names its defect: a one-side integral in
+place of the two-sided one, a radial stress of flipped sign, and one sheet's mass set against the pair allowance.
+Prediction record: docs/evidence/cataldo-engineering-budget/prediction.md, committed before this script existed.
+
+Deterministic: zero random draws, zero network calls.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import re
+import sys
+from collections.abc import Callable
+from fractions import Fraction
+from pathlib import Path
+from typing import Any
+
+import flint
+import sympy as sp
+
+ROOT = Path(__file__).resolve().parents[1]
+for _p in (ROOT / "gororoba_quantum", ROOT / "scripts"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+import cataldo_wormhole_bounds as cwb  # noqa: E402
+
+LEDGER = "docs/evidence/cataldo-wormhole/ledger.json"
+BOUNDS = "docs/evidence/cataldo-wormhole/bounds.json"
+SHOOTING = "docs/evidence/cataldo-stability-shooting/shooting.json"
+GROWTH_TABLE = "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md"
+
+PRECISION_BITS = 256
+DIGITS = 6
+GROWTH_DIGITS = 4  # the retained growth multipliers carry four and five digits
+
+Stress = Callable[[Any, Any], tuple[Any, Any, Any]]
+"""Exact (kappa rho r0^2, kappa p_r r0^2, kappa p_t r0^2) at (omega, x = r/r0), on Fractions or SymPy expressions."""
+
+C, G, HBAR, R0, GAP = sp.symbols("c G hbar r0 a", positive=True)
+TENSION, DENSITY, STRESS, AREAL_MASS = sp.symbols("T rho P sigma", positive=True)
+OMEGA = sp.Symbol("omega", real=True, nonzero=True)
+X, CUT = sp.symbols("x X", positive=True)
+KAPPA = 8 * sp.pi * G / C**4
+FORCE = C**4 / G
+
+SPEED_OF_LIGHT = "299792458"
+PLANCK_H = "6.62607015e-34"
+NEWTON_G = "6.67430e-11"
+G_M_SUN = "1.3271244e20"
+JULIAN_YEAR_S = "31557600"
+
+THROAT_OMEGA = Fraction(3)
+REGRESSION_OMEGAS = (Fraction(-3, 2), Fraction(1, 2), Fraction(1), Fraction(3))
+CUT_OMEGA = Fraction(1, 2)
+GROWTH_SLOPE = "0.6712"
+GROWTH_ISOTROPIC = "1.0731"
+ATOMIC_STRESS = "1.6e11"
+GRAPHENE_STRENGTH = "1.3e11"
+GRAPHENE_SHEET_AREAL_MASS = "7.63e-7"
+GRAPHITE_SPACING = "3.35e-10"
+PLATES = 2
+THROAT_RADII = ("1", "1e3", "1e6", "1e8")
+REFERENCE_RADIUS = "1e8"
+GAPS = ("1e-6", "1e-7", "1e-8", "1e-9", GRAPHITE_SPACING)
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise RuntimeError(message)
+
+
+def exact(text: str) -> Any:
+    """The rational a decimal literal names."""
+    value = Fraction(text)
+    return sp.Rational(value.numerator, value.denominator)
+
+
+def fraction(value: Any) -> Fraction:
+    number = sp.cancel(value)
+    require(bool(number.is_Rational), f"{value} is not a rational number")
+    return Fraction(int(number.p), int(number.q))
+
+
+EXACT: dict[Any, Any] = {
+    C: exact(SPEED_OF_LIGHT),
+    G: exact(NEWTON_G),
+    HBAR: exact(PLANCK_H) / (2 * sp.pi),
+}
+SOLAR_MASS = exact(G_M_SUN) / G
+LIGHT_YEAR = C * exact(JULIAN_YEAR_S)
+
+
+def exponents(expr: Any) -> dict[Any, Any]:
+    """Exponent of each prime, of -1, of pi and of each symbol in a monomial.
+
+    Two monomials over positive symbols are equal exactly when their maps are. An expression that keeps a sum after
+    its like terms combine is no monomial and raises.
+    """
+    flat = sp.powdenest(sp.expand_power_base(sp.sympify(expr), force=True), force=True)
+    found: dict[Any, Any] = {}
+    for base, power in flat.as_powers_dict().items():
+        if base.is_Rational:
+            parts = [(prime, count) for prime, count in sp.factorint(base.p).items()]
+            parts += [(prime, -count) for prime, count in sp.factorint(base.q).items()]
+        else:
+            require(base is sp.pi or base.is_Symbol, f"{expr} is not a monomial: factor {base}")
+            parts = [(base, 1)]
+        for key, count in parts:
+            found[key] = found.get(key, 0) + count * power
+    return {key: power for key, power in found.items() if power != 0}
+
+
+def same(left: Any, right: Any) -> bool:
+    """Whether two monomials are identical."""
+    return exponents(left / right) == {}
+
+
+def ball(number: Any) -> Any:
+    """Ball enclosure of a number built from rationals and pi by sums, products and rational powers of positive
+    bases.
+
+    Any other node raises, so a form outside that grammar never reaches a decimal string.
+    """
+    if number.is_Rational:
+        return flint.arb(flint.fmpq(int(number.p), int(number.q)))
+    if number is sp.pi:
+        return flint.arb.pi()
+    if number.is_Mul or number.is_Add:
+        total = ball(number.args[0])
+        for term in number.args[1:]:
+            total = total * ball(term) if number.is_Mul else total + ball(term)
+        return total
+    if number.is_Pow and number.exp.is_Rational:
+        base = ball(number.base)
+        require(bool(base > 0), f"rational power of a base that is not positive: {number.base}")
+        root = base if number.exp.q == 1 else base.root(int(number.exp.q))
+        return root ** int(number.exp.p)
+    raise RuntimeError(f"no ball rule for {sp.srepr(number)}")
+
+
+def end_fraction(end: Any) -> Fraction:
+    """An end or midpoint of a ball, which is a dyadic rational."""
+    value = end.fmpq()
+    return Fraction(int(value.p), int(value.q))
+
+
+def round_significant(value: Fraction, digits: int) -> str:
+    """The decimal of a nonzero rational at digits significant digits, half to even, written d.ddde+XX."""
+    require(value != 0 and digits >= 2, f"no leading digit or too few digits: {value}, {digits}")
+    magnitude = abs(value)
+    exponent = len(str(magnitude.numerator)) - len(str(magnitude.denominator))
+    while magnitude >= Fraction(10) ** (exponent + 1):
+        exponent += 1
+    while magnitude < Fraction(10) ** exponent:
+        exponent -= 1
+    mantissa = round(magnitude / Fraction(10) ** (exponent - digits + 1))
+    if mantissa == 10**digits:
+        mantissa //= 10
+        exponent += 1
+    text = str(mantissa)
+    return f"{'-' if value < 0 else ''}{text[0]}.{text[1:]}e{exponent:+03d}"
+
+
+def enclosure(expr: Any) -> tuple[Fraction, Fraction]:
+    """Lower and upper end of a closed form once the symbols take their exact values."""
+    number = sp.sympify(expr).subs(EXACT)
+    if number.is_Rational:
+        value = Fraction(int(number.p), int(number.q))
+        return value, value
+    with flint.ctx.workprec(PRECISION_BITS):
+        found = ball(number)
+        return end_fraction(found.lower()), end_fraction(found.upper())
+
+
+def decimal(expr: Any, digits: int = DIGITS) -> str:
+    """Decimal string of a closed form; refuses a ball that straddles a rounding boundary."""
+    low, high = enclosure(expr)
+    text = round_significant(low, digits)
+    require(text == round_significant(high, digits), f"the ball of {expr} straddles a rounding boundary")
+    return text
+
+
+def _proper_integrand(t: Any, analytic: bool) -> Any:
+    # With u = r0/r = 1 - t^2, du/sqrt((1 - u)(1 + u/omega)) becomes 2 dt/sqrt(1 + (1 - t^2)/omega).
+    omega = flint.fmpq(THROAT_OMEGA.numerator, THROAT_OMEGA.denominator)
+    return 2 / (1 + (1 - t * t) / omega).sqrt(analytic=analytic)
+
+
+def _affine_integrand(t: Any, analytic: bool) -> Any:
+    # sqrt(1 - u) (1 + u/omega)^(omega/2) du becomes 2 t^2 (1 + (1 - t^2)/omega)^(omega/2) dt.
+    omega = flint.fmpq(THROAT_OMEGA.numerator, THROAT_OMEGA.denominator)
+    return 2 * t * t * (1 + (1 - t * t) / omega).pow(flint.acb(omega / 2), analytic=analytic)
+
+
+def integral_agrees(integrand: Callable[[Any, bool], Any], closed: Any) -> bool:
+    """Whether a rigorous enclosure of the integral over [0, 1] has width below 1e-60 and meets the closed form."""
+    with flint.ctx.workprec(PRECISION_BITS):
+        found = flint.acb.integral(integrand, 0, 1).real
+        width = end_fraction(found.upper()) - end_fraction(found.lower())
+        return bool(found.overlaps(ball(sp.sympify(closed)))) and width < Fraction(1, 10**60)
+
+
+def within_ulps(retained: float, closed: Any, ulps: int = 2) -> bool:
+    """Whether a retained float lies within ulps units in its last place of a closed form."""
+    low, high = enclosure(closed)
+    return max(abs(Fraction(retained) - low), abs(Fraction(retained) - high)) <= ulps * Fraction(math.ulp(retained))
+
+
+def flipped_radial_stress(omega: Any, x: Any) -> tuple[Any, Any, Any]:
+    """Mutant stress: the radial component with its sign reversed."""
+    k_rho, k_pr, k_pt = cwb._kappa_stress_exact(omega, x)
+    return k_rho, -k_pr, k_pt
+
+
+def build_forms(stress: Stress = cwb._kappa_stress_exact, sides: int = 2, plates: int = PLATES) -> dict[str, Any]:
+    """Every closed form of the record as a SymPy expression, before any number is formed.
+
+    With x = r/r0 and kappa = 8 pi G/c^4, the coordinate-volume integral of rho + p_r over one side is
+    (c^4 r0/(2 G)) times the integral of kappa (rho + p_r) r0^2 x^2 from 1 to X, and tau = -p_r(r0).
+    """
+    k_rho, k_pr, k_pt = stress(OMEGA, X)
+    shape = 1 - (X - 1) / (OMEGA * X)  # b(r)/r0, Cataldo eq. (40)
+    one_side_cut = sp.integrate(sp.cancel((k_rho + k_pr) * X**2), (X, 1, CUT)) / 2
+    one_side = sp.limit(one_side_cut, CUT, sp.oo)
+    throat_tension = -k_pr.subs(X, 1)
+    r_max = 1 / (1 - OMEGA)
+    at_throat = {OMEGA: exact(str(THROAT_OMEGA)), X: 1}
+    scale = 1 / (KAPPA * R0**2)
+    density = -k_rho.subs(at_throat) * scale
+    tension = -k_pr.subs(at_throat) * scale
+    budget = -sides * one_side.subs(OMEGA, at_throat[OMEGA]) * FORCE * R0
+    per_area = sp.pi**2 * HBAR * C / (720 * GAP**3)
+    cavity_density = per_area / GAP
+    allowance = per_area / C**2
+    radius_for_density = sp.sqrt(-k_rho.subs(at_throat) / (KAPPA * DENSITY))
+    stress_gap = (sp.pi**2 * HBAR * C / (240 * STRESS)) ** sp.Rational(1, 4)
+    mass_gap = (sp.pi**2 * HBAR / (720 * C * AREAL_MASS)) ** sp.Rational(1, 3)
+    return {
+        "shape": shape,
+        "k_rho": k_rho,
+        "one_side": one_side,
+        "two_sided": sides * one_side,
+        "product_times_pi": sp.cancel(throat_tension * (sides * one_side) ** 2 / 8),
+        "r_max": r_max,
+        "two_sided_cut": sp.cancel(sides * one_side_cut.subs(CUT, r_max)),
+        "product_cut_times_pi": sp.cancel(throat_tension * (sides * one_side_cut.subs(CUT, r_max)) ** 2 / 8),
+        "density": density,
+        "tension": tension,
+        "tangential": k_pt.subs(at_throat) * scale,
+        "budget": budget,
+        "adm_mass": sp.limit(shape, X, sp.oo).subs(OMEGA, at_throat[OMEGA]) * C**2 * R0 / (2 * G),
+        "proper_factor": sp.pi / sp.sqrt(3),
+        "affine_factor": 4 * sp.pi / (9 * sp.sqrt(3)),
+        "radius_for_tension": sp.sqrt(-k_pr.subs(at_throat) / (KAPPA * TENSION)),
+        "radius_for_density": radius_for_density,
+        "equal_density_gap": (sp.pi**2 * HBAR * C / (720 * density)) ** sp.Rational(1, 4),
+        "per_area": per_area,
+        "cavity_density": cavity_density,
+        "cavity_stress": -sp.diff(per_area, GAP),
+        "allowance": allowance,
+        "sheet_mass": exact(GRAPHENE_SHEET_AREAL_MASS),
+        "pair_mass": plates * exact(GRAPHENE_SHEET_AREAL_MASS),
+        "stress_gap": stress_gap,
+        "mass_gap": mass_gap,
+    }
+
+
+def _retained(path: str) -> Any:
+    return json.loads((ROOT / path).read_text(encoding="utf-8"))
+
+
+def _ledger_rows() -> dict[Fraction, dict[str, Any]]:
+    return {Fraction(row["omega"]): row for row in _retained(LEDGER)["n2_n4_signed_mass"]["sign_table"]}
+
+
+def validate(forms: dict[str, Any]) -> dict[str, Any]:
+    """Every identity the record and its README state, on the exact forms; returns the forms it accepted."""
+    density, tension, budget = forms["density"], forms["tension"], forms["budget"]
+    throat_omega = exact(str(THROAT_OMEGA))
+    rows = _ledger_rows()
+
+    # Stress components at the throat: p_r = omega rho with rho < 0, so the tension -p_r is omega |rho| > 0.
+    require(same(tension, throat_omega * density), "radial stress: the tension over |rho| differs from omega")
+    require(same(forms["tangential"], (3 * throat_omega + 1) / 4 * density), "tangential pressure over |rho| moved")
+    require(same(4 * sp.pi * R0**2 * tension, FORCE / 2), "throat force differs from c^4/(2 G)")
+    require(sp.cancel(sp.diff(forms["shape"], X) / X**2 - forms["k_rho"]) == 0, "kappa rho = b'/r^2 fails")
+    require(sp.cancel(forms["shape"].subs(X, 1) - 1) == 0, "b(r0) = r0 fails")
+
+    # Coordinate-volume integral: both sides of the throat, against the retained one-side coefficients.
+    require(
+        sp.cancel(forms["two_sided"] + (1 + OMEGA) / OMEGA) == 0, "two-sided integral differs from -(1 + omega)/omega"
+    )
+    for omega in REGRESSION_OMEGAS:
+        retained = Fraction(rows[omega]["G_IV_over_c4_r0_coord_one_side"])
+        found = fraction(forms["two_sided"].subs(OMEGA, exact(str(omega))))
+        require(
+            found == 2 * retained, f"two-sided integral at omega = {omega} differs from twice the retained one side"
+        )
+        product = fraction(forms["product_times_pi"].subs(OMEGA, exact(str(omega))))
+        require(product == ((1 + omega) / omega) ** 2 / 8, f"tension-budget product at omega = {omega} moved")
+    excess = sp.cancel(forms["product_times_pi"] - sp.Rational(1, 8) - (2 * OMEGA + 1) / (8 * OMEGA**2))
+    require(excess == 0, "tension-budget product differs from 1/8 + (2 omega + 1)/(8 omega^2)")
+    require(sp.limit(forms["product_times_pi"], OMEGA, sp.oo) == sp.Rational(1, 8), "large-omega limit moved")
+    require(
+        same(tension * budget**2, forms["product_times_pi"].subs(OMEGA, throat_omega) / sp.pi * FORCE**3),
+        "tau I^2 moved",
+    )
+
+    # The cut at r_max, where b vanishes for 0 < omega < 1.
+    require(sp.cancel(forms["shape"].subs(X, forms["r_max"])) == 0, "b(r_max) = 0 fails")
+    require(
+        fraction(forms["r_max"].subs(OMEGA, exact(str(CUT_OMEGA)))) == Fraction(rows[CUT_OMEGA]["r_max_over_r0"]),
+        "r_max",
+    )
+    require(
+        sp.cancel(forms["product_cut_times_pi"] - (1 + OMEGA) ** 2 / 8) == 0, "cut product differs from (1 + omega)^2/8"
+    )
+
+    # ADM mass, proper-volume and affine factors against their retained homes.
+    retained_mass = exact(rows[THROAT_OMEGA]["two_G_M_over_c2_r0"]) * C**2 * R0 / (2 * G)
+    require(same(forms["adm_mass"], retained_mass), "ADM mass differs from the retained coefficient")
+    bounds = _retained(BOUNDS)
+    proper = bounds["null_energy_integrals_w3_at_1e8m"]["proper_over_coord_exact_factor"]
+    affine = bounds["visser_realizability_and_anec_w3_at_1e8m"]["visser_1d_anec_coeff_over_c4_div_2piGr0"]
+    require(within_ulps(proper, forms["proper_factor"]), "F(3) differs from the retained proper-volume factor")
+    require(within_ulps(affine, forms["affine_factor"]), "A(3) differs from the retained affine factor")
+    require(integral_agrees(_proper_integrand, forms["proper_factor"]), "F(3) integral misses pi/sqrt(3)")
+    require(integral_agrees(_affine_integrand, forms["affine_factor"]), "A(3) integral misses 4 pi/(9 sqrt(3))")
+
+    # Inverse forms and the plate cavity.
+    require(same(tension.subs(R0, forms["radius_for_tension"]), TENSION), "radius for a tension is no inverse")
+    require(same(density.subs(R0, forms["radius_for_density"]), DENSITY), "radius for a density is no inverse")
+    require(
+        same(forms["cavity_stress"], 3 * forms["cavity_density"]), "cavity stress differs from three times its density"
+    )
+    require(
+        same(forms["cavity_density"].subs(GAP, forms["equal_density_gap"]), density), "equal-density gap is no inverse"
+    )
+    planck_length = sp.sqrt(HBAR * G / C**3)
+    closed_gap = (sp.pi**3 / 30) ** sp.Rational(1, 4) * sp.sqrt(planck_length * R0)
+    require(same(forms["equal_density_gap"], closed_gap), "equal-density gap differs from its Planck-length form")
+    require(same(forms["cavity_stress"].subs(GAP, forms["stress_gap"]), STRESS), "gap for a stress is no inverse")
+    require(same(forms["allowance"].subs(GAP, forms["mass_gap"]), AREAL_MASS), "gap for an areal mass is no inverse")
+    # Stress is three times density on both sides, so the cavity that matches a throat's tension matches its density.
+    limited_gap = forms["equal_density_gap"].subs(R0, forms["radius_for_tension"])
+    require(
+        same(limited_gap, forms["stress_gap"].subs(STRESS, TENSION)), "stress gap differs from the equal-density gap"
+    )
+    require(
+        same(forms["pair_mass"], 2 * forms["sheet_mass"]), "pair allowance: the plate mass counts other than two sheets"
+    )
+    window = forms["stress_gap"] / forms["mass_gap"]
+    excess_mass = AREAL_MASS / forms["allowance"].subs(GAP, forms["stress_gap"])
+    require(same(excess_mass, window**3), "mass excess at the stress gap differs from the cubed gap window")
+
+    # Constants and inputs against their retained homes.
+    require(float(Fraction(SPEED_OF_LIGHT)) == cwb.C and float(Fraction(NEWTON_G)) == cwb.G, "c or G moved")
+    require(within_ulps(cwb.HBAR, HBAR, 1), "hbar differs from h/(2 pi)")
+    require(float(Fraction(G_M_SUN)) == cwb.GM_SUN_IAU_2015_M3_S2, "G M_sun moved")
+    require(within_ulps(cwb.CASIMIR_UNIT_PREFACTOR_J_M, forms["per_area"] * GAP**3, 4), "Casimir prefactor moved")
+    require(Fraction(ATOMIC_STRESS) == Fraction(cwb.VISSER_BULK_ATOMIC_TENSION_J_M3), "atomic stress scale moved")
+    table = (ROOT / GROWTH_TABLE).read_text(encoding="utf-8")
+    for closure, value in (("slope", GROWTH_SLOPE), ("isotropic", GROWTH_ISOTROPIC)):
+        line = rf"^\| {THROAT_OMEGA} \| {closure} \|[^|]*\| {re.escape(value)} r0/c \|$"
+        require(re.search(line, table, re.MULTILINE) is not None, f"{closure} growth multiplier left its table")
+    roots = [row for row in _retained(SHOOTING)["roots"] if row["closure"] == "isotropic"]
+    expected = round_significant(Fraction(GROWTH_ISOTROPIC), 5)
+    require(bool(roots), "no isotropic root retained")
+    for row in roots:
+        require(round_significant(1 / Fraction(row["re_s"]), 5) == expected, f"isotropic growth time moved: {row}")
+    return forms
+
+
+def throat_row(forms: dict[str, Any], radius: Any) -> dict[str, str]:
+    def at(name: str) -> Any:
+        return forms[name].subs(R0, radius)
+
+    budget_mass = at("budget") / C**2 / SOLAR_MASS
+    return {
+        "r0_m": decimal(radius),
+        "r0_ly": decimal(radius / LIGHT_YEAR),
+        "abs_rho_J_m3": decimal(at("density")),
+        "abs_rho_mass_equivalent_kg_m3": decimal(at("density") / C**2),
+        "radial_tension_Pa": decimal(at("tension")),
+        "tangential_pressure_Pa": decimal(at("tangential")),
+        "nec_mass_equivalent_density_floor_kg_m3": decimal(at("tension") / C**2),
+        "adm_mass_Msun": decimal(at("adm_mass") / SOLAR_MASS),
+        "abs_null_energy_2side_coord_Msun": decimal(budget_mass),
+        "abs_null_energy_2side_proper_Msun": decimal(budget_mass * forms["proper_factor"]),
+        "abs_null_energy_affine_J_m2": decimal(forms["affine_factor"] * FORCE / (2 * sp.pi * radius)),
+        "light_time_r0_s": decimal(radius / C),
+        "growth_time_slope_s": decimal(exact(GROWTH_SLOPE) * radius / C, GROWTH_DIGITS),
+        "growth_time_isotropic_s": decimal(exact(GROWTH_ISOTROPIC) * radius / C, GROWTH_DIGITS),
+        "casimir_equal_density_gap_m": decimal(at("equal_density_gap")),
+        "tension_times_budget_squared_N3": decimal(at("tension") * at("budget") ** 2),
+    }
+
+
+def cavity_row(forms: dict[str, Any], gap: Any) -> dict[str, str]:
+    def at(name: str) -> Any:
+        return forms[name].subs(GAP, gap)
+
+    radius = forms["radius_for_density"].subs(DENSITY, at("cavity_density"))
+    return {
+        "gap_m": decimal(gap),
+        "abs_rho_J_m3": decimal(at("cavity_density")),
+        "abs_normal_stress_Pa": decimal(at("cavity_stress")),
+        "abs_energy_per_area_J_m2": decimal(at("per_area")),
+        "pair_areal_mass_allowance_kg_m2": decimal(at("allowance")),
+        "graphene_pair_over_allowance": decimal(forms["pair_mass"] / at("allowance")),
+        "over_required_rho_at_1e8m": decimal(at("cavity_density") / forms["density"].subs(R0, exact(REFERENCE_RADIUS))),
+        "r0_equal_density_m": decimal(radius),
+        "r0_equal_density_ly": decimal(radius / LIGHT_YEAR),
+        "abs_null_energy_2side_coord_Msun": decimal(forms["budget"].subs(R0, radius) / C**2 / SOLAR_MASS),
+        "growth_time_slope_yr": decimal(exact(GROWTH_SLOPE) * radius / C / exact(JULIAN_YEAR_S), GROWTH_DIGITS),
+    }
+
+
+def render(forms: dict[str, Any]) -> dict[str, Any]:
+    """The JSON-ready record of validated forms."""
+    throat_omega = exact(str(THROAT_OMEGA))
+    stress_gap = forms["stress_gap"].subs(STRESS, exact(ATOMIC_STRESS))
+    mass_gap = forms["mass_gap"].subs(AREAL_MASS, forms["pair_mass"])
+    regressions = [
+        {
+            "omega": str(omega),
+            "two_sided_G_I_over_c4_r0": str(fraction(forms["two_sided"].subs(OMEGA, exact(str(omega))))),
+            "product_times_pi": str(fraction(forms["product_times_pi"].subs(OMEGA, exact(str(omega))))),
+        }
+        for omega in REGRESSION_OMEGAS
+    ]
+    cut = exact(str(CUT_OMEGA))
+    return {
+        "schema": 2,
+        "arithmetic": {
+            "ball_precision_bits": PRECISION_BITS,
+            "significant_digits": DIGITS,
+            "growth_time_significant_digits": GROWTH_DIGITS,
+            "rounding": "half to even, written once both ends of the ball agree",
+        },
+        "constants": {
+            "c_m_s": SPEED_OF_LIGHT,
+            "h_J_s": PLANCK_H,
+            "G_m3_kg_s2": NEWTON_G,
+            "G_M_sun_m3_s2": G_M_SUN,
+            "julian_year_s": JULIAN_YEAR_S,
+        },
+        "retained_inputs": {
+            "atomic_stress_scale_Pa": ATOMIC_STRESS,
+            "growth_isotropic_r0_over_c": GROWTH_ISOTROPIC,
+            "growth_slope_r0_over_c": GROWTH_SLOPE,
+        },
+        "unverified_inputs": {
+            "graphene_sheet_areal_mass_kg_m2": GRAPHENE_SHEET_AREAL_MASS,
+            "graphene_pair_areal_mass_kg_m2": decimal(forms["pair_mass"]),
+            "graphene_strength_Pa": GRAPHENE_STRENGTH,
+            "graphite_interlayer_spacing_m": GRAPHITE_SPACING,
+        },
+        "general_omega": {
+            "two_sided_G_I_over_c4_r0": "-(1 + omega)/omega",
+            "product_times_pi": "((1 + omega)/omega)^2/8, where the product is tau I^2/(c^4/G)^3",
+            "regressions": regressions,
+            "cut_at_r_max": {
+                "omega": str(CUT_OMEGA),
+                "r_max_over_r0": str(fraction(forms["r_max"].subs(OMEGA, cut))),
+                "two_sided_G_I_over_c4_r0": str(fraction(forms["two_sided_cut"].subs(OMEGA, cut))),
+                "product_times_pi": str(fraction(forms["product_cut_times_pi"].subs(OMEGA, cut))),
+            },
+            "positive_omega_infimum_times_pi": str(fraction(sp.limit(forms["product_times_pi"], OMEGA, sp.oo))),
+            "proper_over_coordinate_factor_omega_3": decimal(forms["proper_factor"]),
+            "affine_factor_omega_3": decimal(forms["affine_factor"]),
+        },
+        "throats": [throat_row(forms, exact(radius)) for radius in THROAT_RADII],
+        "throat_at_bulk_tension_limit_1.6e11_Pa": throat_row(
+            forms, forms["radius_for_tension"].subs(TENSION, exact(ATOMIC_STRESS))
+        ),
+        "throat_at_tension_1.3e11_Pa": throat_row(
+            forms, forms["radius_for_tension"].subs(TENSION, exact(GRAPHENE_STRENGTH))
+        ),
+        "throat_tension_force_c4_over_2G_N": decimal(4 * sp.pi * R0**2 * forms["tension"]),
+        "casimir_gaps": [cavity_row(forms, exact(gap)) for gap in GAPS],
+        "cavity_gap_at_stress_1.6e11_Pa_m": decimal(stress_gap),
+        "net_negative_gap_for_pair_areal_mass_1.526e-6_kg_m2_m": decimal(mass_gap),
+        "gap_window_stress_gap_over_mass_gap": decimal(stress_gap / mass_gap),
+        "pair_mass_over_allowance_at_stress_gap": decimal(
+            forms["pair_mass"] / forms["allowance"].subs(GAP, stress_gap)
+        ),
+        "family_invariant_2_over_9pi_c4_over_G_cubed_N3": decimal(
+            forms["product_times_pi"].subs(OMEGA, throat_omega) / sp.pi * FORCE**3
+        ),
+        "positive_omega_floor_1_over_8pi_c4_over_G_cubed_N3": decimal(
+            sp.limit(forms["product_times_pi"], OMEGA, sp.oo) / sp.pi * FORCE**3
+        ),
+    }
+
+
+def build_result(stress: Stress = cwb._kappa_stress_exact, sides: int = 2, plates: int = PLATES) -> dict[str, Any]:
+    return render(validate(build_forms(stress, sides, plates)))
+
+
+def rejection(message: str, **mutant: Any) -> None:
+    """Require validate to reject a mutant by the requirement whose message begins with message."""
+    try:
+        validate(build_forms(**mutant))
+    except RuntimeError as error:
+        require(str(error).startswith(message), f"mutant {sorted(mutant)} rejected for another reason: {error}")
+        return
+    raise RuntimeError(f"mutant {sorted(mutant)} accepted")
+
+
+def run_self_test() -> None:
+    forms = validate(build_forms())
+    # Mutant 1: one side of the throat in place of both; the product at omega = 3 then reads 1/(18 pi).
+    rejection("two-sided integral", sides=1)
+    one_side = build_forms(sides=1)["product_times_pi"].subs(OMEGA, 3)
+    require(fraction(one_side) == Fraction(1, 18), f"one-side product reads {one_side}")
+    # Mutant 2: the radial stress with its sign reversed; the tension over |rho| then reads -3.
+    rejection("radial stress", stress=flipped_radial_stress)
+    flipped = build_forms(stress=flipped_radial_stress)
+    require(exponents(flipped["tension"] / flipped["density"]) == {-1: 1, 3: 1}, "flipped stress ratio is not -3")
+    # Mutant 3: one sheet's mass against the allowance of the pair; the ratio halves.
+    rejection("pair allowance", plates=1)
+    require(same(build_forms(plates=1)["pair_mass"] * 2, forms["pair_mass"]), "one-plate mass is not half the pair")
+    # The identity test separates a factor and a power, and the rounding rule keeps half to even and the carry.
+    require(
+        not same(forms["tension"], 2 * forms["density"]) and not same(forms["tension"], forms["density"] * R0), "same"
+    )
+    require(round_significant(Fraction(1234565, 10), 6) == "1.23456e+05", "half to even moved")
+    require(round_significant(Fraction(-9999996, 10**10), 6) == "-1.00000e-03", "carry moved")
+    low, high = Fraction(1234564999, 10**9), Fraction(1234565001, 10**9)
+    require(round_significant(low, 6) != round_significant(high, 6), "a straddling ball went unnoticed")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--out", type=Path, help="write the JSON record to PATH")
+    group.add_argument("--check", type=Path, help="recompute and require byte equality with PATH")
+    group.add_argument("--self-test", action="store_true", help="run the mutant controls")
+    args = parser.parse_args()
+    if args.self_test:
+        run_self_test()
+        print("cataldo_engineering_budget self-test: PASS")
+        return 0
+    data = (json.dumps(build_result(), indent=1, sort_keys=True, allow_nan=False) + "\n").encode("utf-8")
+    if args.out is not None:
+        args.out.write_bytes(data)
+        return 0
+    if args.check is not None:
+        require(args.check.read_bytes() == data, f"byte mismatch against {args.check}")
+        print(f"cataldo_engineering_budget check: PASS ({args.check})")
+        return 0
+    sys.stdout.write(data.decode("utf-8"))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
