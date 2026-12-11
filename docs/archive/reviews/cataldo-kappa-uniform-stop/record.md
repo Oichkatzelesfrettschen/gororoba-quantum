@@ -42,7 +42,7 @@ The Advisor read the revision through 584f4e5e2 and raised five points, each act
 - The 2e-4 gap between the finer sample and the k = 0 limit reads as consistent with the t spacing, without claiming
   to separate it from finite kappa and k.
 - The plan receipt binds digests at the commit where all of them hold.
-- The lab-a1 lease line of the k = 0 run had stayed open for seven hours; its release line is written.
+- The lease line of the shared lab host for the k = 0 run had stayed open for seven hours; its release line is written.
 
 ## Not read by an external reader
 
@@ -70,7 +70,7 @@ the D1 to D3 verdicts.
 | 1 | codex 4 | 1.0203 and 1.0191 are leading Liouville-Green estimates, yet the report used them as bounds | survives; the reading names them estimates and adds the exact limit through DLMF 13.14.21 (1.020358, 1.019140) with two finite-t ratios, which show the supremum exceeds the sample; the rise beyond 50 / abs(kappa) stays an estimate |
 | 2 | codex 4, agy 4 | The receipt calls 1.24709 the supremum and rounds the closed-form gap 5.093e-37 inward to 5e-37 | survives; the receipt says sampled maximum on the x grid and 5.1e-37 |
 | 3 | agy 6 | The list of commits without a local reader omitted 6f3450de0 and 3ec6050e2 | survives; both named |
-| 4 | codex 1, agy 1 | The QPU-164 row says every item meets done_when, but item 6 closed 2026-12-09 by an exact lemma that narrows its wording (self-adjointness and the Pontryagin completion unproved, finite-part-form-index.md "Reach") | survives for the ledger sentence, corrected in gororoba-infrastructure; the receipt's citation of item 6 stands as a citation |
-| 5 | codex 2, agy 2 | Row QPU-178 omits the per-arc outer leg of the count and the large-t tail | survives; both added to the row |
-| 6 | codex 3, agy 5 | Row QPU-178 compresses two acb.hypgeom_u failure cases into abs(z) <= 4.6 | survives; both cases stated with their box widths |
-| 7 | agy 3 | Row QPU-164 cites receipt 6f3450de0, which this correction supersedes | survives; the row is updated after the merge |
+| 4 | codex 1 to 3, agy 1 to 3 and 5 | Findings on the private work ledger entries of the same commit range (item closure wording, missing parts of the successor entry, the hypgeom_u failure cases, a superseded receipt revision) | dispositioned in the private ledger repository with its own review record |
+
+The pair read the branch at c1d38c96c. The exact-limit commit 89d2318cf and the receipt rebind ea8e3ecf1 had the
+Advisor and the hosted round alone.
