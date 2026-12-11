@@ -58,7 +58,9 @@ Q1'' passes against the rerun's record values and fails against the four-digit v
 pass; Q3'' fails on three tracked bounds that moved by up to 2.83e-5 relative. A diagnostic run of
 the previous script on the same aarch64 host reproduces the final values to 4.7e-11, so the movement comes from the
 change of host, not from the code (outer-tail-riccati.md, "Results of the final rerun").
-The 14 tracked centers are bit-identical on the two hosts, so the enclosures overlap on every row.
+The 14 tracked centers are bit-identical on the two hosts, so the enclosures overlap on every row. A trace at
+self-test scale finds the first difference in numpy.convolve, which the defect bound uses; the Taylor coefficients
+agree bit for bit.
 
 No reader has read 89fff5971 (the record of a failed box), d4af2527e and later (the final-rerun text), the merge of
 main (290e226e2, ee3fae778) or the even-count probe (b9a194875, b658fcb14); the Advisor reads them last.

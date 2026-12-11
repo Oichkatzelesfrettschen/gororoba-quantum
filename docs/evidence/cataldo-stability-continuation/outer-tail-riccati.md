@@ -208,8 +208,9 @@ Run on an aarch64 cloud host (python 3.14.4, numpy 2.5.4, python-flint 0.9.0) wi
 another job: 6681 s wall (1:51:21), 135 MB peak, exit 0, 25,865 s summed over the item lines of the log. The host
 differs from the rerun above, which ran on the x86 compute workstation; the predictions did not name the host. Record:
 [outer-tail-riccati.json](outer-tail-riccati.json), sha256
-`c891f4f4521b4377174ad4cfceced40c0ed054ebe95ffdc39df0002648354737`. The script's later commit `89fff5971` changes
-only the record of a failed box (nonfinite values written as null), which a successful run does not reach.
+`c891f4f4521b4377174ad4cfceced40c0ed054ebe95ffdc39df0002648354737`. The script's later commit `89fff5971` passes
+every record through `finite_or_none`, which writes a nonfinite value as null; the retained record passed through it
+and the script's `json.dumps` arguments reproduces its bytes.
 
 | # | Measured | Verdict |
 |---|---|---|
@@ -218,18 +219,20 @@ only the record of a failed box (nonfinite values written as null), which a succ
 | Q3'' | every delta_upper within 3.5e-14 of the rerun; tracked bounds move by up to 2.83e-5 relative (C = 10, comparison), 2.17e-5 (C = 10, exact) and 3.35e-6 (C = 6, exact), the other eleven by at most 7.6e-7, all with the same step counts; largest tracked bound 4.81e-7 | fail: three tracked bounds moved by more than 1e-6 |
 | Q4'' | exit 0 | pass |
 
-The deviation. A diagnostic run of the rerun's script `e43281d52` on the aarch64 host (no prediction; tracked rows
-C = 10 exact, C = 10 comparison and C = 6 exact) separates the host from the code change:
-at C = 10 it gives 2.0553473e-11 (exact) and 2.3131108e-11 (comparison), 4.6e-11 relative from the final run
-and 2.17e-5 and 2.83e-5 relative from the same script on the x86 workstation; at C = 6 the old script on the aarch64 host gives 3.651919817e-10, 4.7e-11 relative from the final run
-and 3.35e-6 relative from the same script on the x86 workstation. The movement is a property of the host. The 14 tracked centers
-L_center are bit-identical on the two hosts, so the Taylor recursion agrees and the difference lies in the bound
-arithmetic, which the integration carries over about 10^4 steps (hypothesis: a last-place difference in a library
-function of the bound path, such as an exponential or a vectorized power, on the two instruction sets). The centers
-also give a cross-host control that can fail: on every tracked row the two enclosures overlap, since their centers
-coincide; the code change contributes at the 1e-10 level that Q3'' assumed. Each
-value remains a valid upper bound computed under the stated rounding model on its host, so the two hosts' bounds
-differ and both stand. The tolerance of Q3'' was set without that host effect.
+The deviation. A diagnostic run of the rerun's script `e43281d52` on the aarch64 host (no prediction) separates the
+host from the code change. On tracked rows C = 10 exact, C = 10 comparison and C = 6 exact it gives
+2.055347340333653e-11, 2.313110848685592e-11 and 3.651919816775883e-10, within 4.7e-11 relative of the final run
+and 2.17e-5, 2.83e-5 and 3.35e-6 relative from the same script on the x86 workstation. The movement therefore comes
+from the change of host, which here means both the instruction set and the library build: the workstation's numpy
+version is unrecorded, against numpy 2.5.4 on the aarch64 host. A trace at self-test scale (the known-bad control,
+whose error bound reads 5.3599228e-14 on the x86 build host with numpy 2.5.5 and 5.3601171e-14 on the aarch64 host)
+locates the first difference: the Taylor coefficients t agree bit for bit, since conv2 builds them by elementwise
+operations, while numpy.convolve, which the defect bound uses through `_kron_square`, returns different bits for the
+same complex input on the two hosts, already for a 10-element convolution. The defect bound then differs by about
+1e-9 relative at the first step, and the integration carries the difference to the 1e-5 level in the error bound by a
+mechanism the trace does not separate. The 14 tracked centers L_center are bit-identical on the two hosts, so the
+two hosts' enclosures overlap on every row. Each value remains a valid upper bound under the stated rounding model
+on its host, since that model bounds every summation order. The tolerance of Q3'' was set without that host effect.
 
 ### Reading of the final record
 
