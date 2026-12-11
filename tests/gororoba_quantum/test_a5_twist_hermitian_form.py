@@ -62,10 +62,20 @@ def test_verdicts_pass_the_six_cases_and_reject_gaps() -> None:
     for drop in record.CASES:
         short = {"cases": [r for r in passing()["cases"] if r["case"] != drop]}
         check(not all(record.verdicts(short).values()))
+    repeated = {"cases": [*passing()["cases"], passing()["cases"][0]]}
+    check(not all(record.verdicts(repeated).values()))
 
 
 @pytest.mark.parametrize(
-    "index,key,value", [(0, "dimension", 0), (2, "dimension", 1), (4, "identity_invariant", True), (1, "rank", 62)]
+    "index,key,value",
+    [
+        (0, "dimension", 0),
+        (2, "dimension", 1),
+        (4, "identity_invariant", True),
+        (1, "rank", 62),
+        (0, "rank", 64),
+        (2, "rank", 63),
+    ],
 )
 def test_verdicts_reject_a_mutated_row(index: int, key: str, value: object) -> None:
     rows = passing()["cases"]

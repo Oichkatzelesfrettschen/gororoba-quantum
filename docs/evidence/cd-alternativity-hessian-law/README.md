@@ -8,7 +8,7 @@ zero-divisor value is R = 8 + (4^(n-1) - 16)/3 (BCDI Theorem 8.2, arXiv 0905.298
 
 ## Result
 
-The lowest eigenvalue of the tangent Hessian at an L-BFGS maximizer equals -4 (R - 8) at d = 128 and d = 256, the
+The lowest eigenvalue of the tangent Hessian at an L-BFGS end point whose value reaches the bound equals -4 (R - 8) at d = 128 and d = 256, the
 fourth and fifth level after the three of the neighbor (-64, -320, -1344 at d = 16, 32, 64). Every prediction holds
 (`verdicts` in the record).
 
@@ -18,12 +18,14 @@ fourth and fifth level after the three of the neighbor (-64, -320, -1344 at d = 
 | 256 | 5464 | 16/16 | -21824 | 7.3e-11 | 11 at 16 of 16 | 3.0e-5 |
 
 - The nullity counts tangent eigenvalues within 1e-6 times the bound of zero. The count 11 is the dimension of the
-  Stiefel family V_2(R^7) of the unit sedenion zero divisors, as at d = 16 to 64; that reading is an inference from the
-  count, not a computed identification of the maximizer set.
+  Stiefel family V_2(R^7) of the unit sedenion zero divisors, as at d = 16 to 64; that reading is a hypothesis: the
+  count is a numerical Hessian nullity at the end points, and the record stores neither the optimizer's termination
+  status nor the tangent gradient norm of the end points, only the end value (within 1e-6 of the bound) and the
+  Hessian spectrum.
 - The largest excess of an end value over the bound is 9.1e-13 at d = 128 and 3.6e-12 at d = 256.
 - Scope: floating-point L-BFGS from 80 Gaussian starts, one producer. The law is a measured pattern on five levels, and
-  its proof is open. The values at d >= 128 come from maximizers L-BFGS found, so the record says nothing about a
-  maximizer outside the 11-dimensional family.
+  its proof is open. The values at d >= 128 come from the end points L-BFGS reached, so the record says nothing about
+  a maximizer that the search did not reach or about membership of those end points in a family.
 
 ## Doubling lifts (exploratory, untested as a claim)
 

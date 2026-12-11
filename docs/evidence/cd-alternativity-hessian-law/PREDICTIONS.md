@@ -1,8 +1,9 @@
 # Predictions: the tangent Hessian law of the alternativity maximizers at d = 128 and 256
 
 Written 2026-12-11T02:01:39Z, before the first run of `scripts/cd_alternativity_hessian_law.py`. A scratch prediction of
-2026-12-11T00:51:28Z (unretained floating-point runs, seeds of their own) covered the reach, the law and the nullity at
-d = 128 and 256 with a relative tolerance of 1e-6. The tolerances of H1 (1e-9 excess cap, 1e-6 reach), H3 (1e-6 times
+2026-12-11T00:51:28Z (unretained floating-point runs, seeds of their own) held, at d = 256 (16 starts), that every start
+reaches the bound with lowest eigenvalue -21824 and nullity 11, and, as a control at d = 128 (64 starts), the lowest
+eigenvalue -5440 with a spread below 1e-6 relative; its tolerance was 1e-6 relative. The tolerances of H1 (1e-9 excess cap, 1e-6 reach), H3 (1e-6 times
 the bound) and the second-order prediction H4 were added when this record was written, after the scratch runs and the
 summaries of the original run of 2026-12-11 were read. A review round later moved the seed from the neighbor's value to its own QRNG value, the
 law, the thresholds and the falsifiers unchanged, and replaced the compared noise floats with flags (git history of
@@ -38,7 +39,7 @@ to level 2d:
   scratch run measured gradient norms of 30 to 610, so that prediction failed on this map.
 
 Both maps start from maximizers. Neither tests a lift of a saddle below the bound, the case the lead names, so the lead
-stays untested. The record keeps, as replay criteria, the counts of lifts with R(q) = 2 R(a) within 1e-6, with tangent
+stays untested. The record keeps, as replay criteria, the counts of lifts with |R(q) / R(a) - 2| <= 1e-6 (a tolerance on the ratio), with tangent
 gradient norm at most 1e-4 (first lift), and with tangent gradient norm at most 1e-4 (second lift).
 
 ## Reading of outcomes

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import sys
 from pathlib import Path
 from typing import Any
@@ -24,22 +25,6 @@ def expect(actual: object, expected: object) -> None:
 def check(condition: bool) -> None:
     if not condition:
         raise AssertionError("a check failed")
-
-
-def row(**changes: Any) -> dict[str, Any]:
-    base: dict[str, Any] = {
-        "dim": 128,
-        "bound": "1368",
-        "starts": 2,
-        "reach_bound": 2,
-        "excess_within_cap": True,
-        "predicted_lowest": -5440.0,
-        "law_within_tol": True,
-        "null_counts": {"11": 2},
-        "top_within_tol": True,
-        "observed": {"max_excess": 0.0, "max_law_deviation": 2e-11, "top_max": 1e-5},
-    }
-    return {**base, **changes}
 
 
 def test_law_values_at_every_level() -> None:
@@ -69,23 +54,73 @@ def test_unpolished_start_is_below_the_bound() -> None:
     ],
 )
 def test_verdicts_reject_each_broken_flag(changes: dict[str, Any]) -> None:
-    check(all(law.verdicts({"hessian": [row()]}).values()))
-    check(not all(law.verdicts({"hessian": [row(**changes)]}).values()))
+    record = law.example_record()
+    check(all(law.verdicts(record).values()))
+    record["hessian"][0].update(changes)
+    check(not all(law.verdicts(record).values()))
 
 
 def test_verdicts_reject_an_empty_record() -> None:
     check(not any(law.verdicts({"hessian": []}).values()))
 
 
-def test_replay_ignores_observations_and_rejects_flags_and_shape() -> None:
-    base = {"hessian": [row()], "platform": {"cpu_model": "a"}}
-    noisy = row(observed={"max_excess": 1e-13, "max_law_deviation": 9e-11, "top_max": 2e-5})
-    law.compare({"hessian": [noisy], "platform": {"cpu_model": "b"}}, base)
-    for bad in (
-        row(law_within_tol=False),
-        row(observed=None),
-        row(observed={"max_excess": 0.0}),
-        row(predicted_lowest=-5439.0),
-    ):
-        with pytest.raises(SystemExit):
-            law.compare({"hessian": [bad], "platform": {"cpu_model": "a"}}, base)
+def test_example_record_is_consistent_and_passes() -> None:
+    record = law.example_record()
+    check(all(law.verdicts(record).values()))
+    law.consistency(record)
+
+
+@pytest.mark.parametrize(
+    "edit_record",
+    [
+        lambda r: r["hessian"][0]["observed"].update(max_law_deviation=1.0),
+        lambda r: r["hessian"][1]["observed"].update(max_excess=1.0),
+        lambda r: r["hessian"][0]["observed"].update(top_max=1.0),
+        lambda r: r["hessian"][0]["observed"].update(top_max=float("nan")),
+        lambda r: r["lifts"][0]["observed"][0].update(e_d_ratio=999.0),
+        lambda r: r["lifts"][1]["observed"][0].update(e_d_gradient=999.0),
+        lambda r: r["lifts"][2]["observed"][0].update(e_1_gradient=0.0),
+    ],
+)
+def test_stored_observations_must_agree_with_their_flags(edit_record: Any) -> None:
+    record = law.example_record()
+    edit_record(record)
+    with pytest.raises(SystemExit):
+        law.consistency(record)
+
+
+@pytest.mark.parametrize(
+    "edit_record",
+    [lambda r: r["hessian"].pop(), lambda r: r["hessian"].append(copy.deepcopy(r["hessian"][0]))],
+)
+def test_verdicts_need_exactly_the_hessian_levels(edit_record: Any) -> None:
+    record = law.example_record()
+    edit_record(record)
+    check(not all(law.verdicts(record).values()))
+
+
+@pytest.mark.parametrize(
+    "edit_record",
+    [
+        lambda r: r["hessian"][0].update(law_within_tol=False),
+        lambda r: r["hessian"][0].update(observed=None),
+        lambda r: r["hessian"][0].update(observed={"max_excess": 0.0}),
+        lambda r: r["hessian"][0]["observed"].update(top_max=float("nan")),
+        lambda r: r["hessian"][0]["observed"].update(top_max=True),
+        lambda r: r["hessian"][0].update(predicted_lowest=-5439.0),
+    ],
+)
+def test_replay_rejects_flag_and_shape_changes(edit_record: Any) -> None:
+    base = law.example_record()
+    changed = copy.deepcopy(base)
+    edit_record(changed)
+    with pytest.raises(SystemExit):
+        law.compare(changed, base)
+
+
+def test_replay_ignores_observation_numbers_and_platform() -> None:
+    base = law.example_record()
+    noisy = copy.deepcopy(base)
+    noisy["hessian"][0]["observed"] = {"max_excess": 2e-13, "max_law_deviation": 9e-11, "top_max": 2e-5}
+    noisy["platform"] = {"cpu_model": "b"}
+    law.compare(noisy, base)

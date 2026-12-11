@@ -18,6 +18,7 @@ The doubling lifts are exploratory and untested as a claim: the maximizer a at l
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import math
 import os
@@ -173,13 +174,76 @@ def lift_row(dim: int) -> dict[str, Any]:
 
 
 def verdicts(record: dict[str, Any]) -> dict[str, Any]:
+    """H1 to H4 over exactly the levels of HESSIAN_DIMS; a missing, repeated or extra level fails every verdict."""
     rows = record["hessian"]
+    complete = [r["dim"] for r in rows] == list(HESSIAN_DIMS)
     return {
-        "H1_reach": bool(rows) and all(r["reach_bound"] == r["starts"] and r["excess_within_cap"] for r in rows),
-        "H2_law": bool(rows) and all(r["law_within_tol"] for r in rows),
-        "H3_nullity": bool(rows) and all(r["null_counts"] == {"11": r["reach_bound"]} for r in rows),
-        "H4_second_order": bool(rows) and all(r["top_within_tol"] for r in rows),
+        "H1_reach": complete and all(r["reach_bound"] == r["starts"] and r["excess_within_cap"] for r in rows),
+        "H2_law": complete and all(r["law_within_tol"] for r in rows),
+        "H3_nullity": complete and all(r["null_counts"] == {"11": r["reach_bound"]} for r in rows),
+        "H4_second_order": complete and all(r["top_within_tol"] for r in rows),
     }
+
+
+def finite_number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def consistency(record: dict[str, Any]) -> None:
+    """The stored flags and counts equal what the stored observations give, so a platform-dependent number cannot
+    contradict its flag; the replay compares those numbers by shape only."""
+    require([r["dim"] for r in record["hessian"]] == list(HESSIAN_DIMS), "the Hessian levels differ")
+    require([r["dim"] for r in record["lifts"]] == list(LIFT_DIMS), "the lift levels differ")
+    for r in record["hessian"]:
+        obs = r["observed"]
+        require(all(finite_number(obs[k]) for k in ("max_excess", "max_law_deviation", "top_max")), "an observation")
+        require(r["excess_within_cap"] == (obs["max_excess"] <= moment.CONTROL_TOL), f"excess flag at {r['dim']}")
+        require(
+            r["law_within_tol"] == (obs["max_law_deviation"] <= LAW_TOL * abs(r["predicted_lowest"])),
+            f"law flag at {r['dim']}",
+        )
+        require(r["top_within_tol"] == (obs["top_max"] <= 1e-6 * float(r["bound"])), f"top flag at {r['dim']}")
+    for r in record["lifts"]:
+        rows = r["observed"]
+        require(len(rows) == r["maximizers"], f"lift observations at {r['dim']}")
+        require(all(finite_number(x) for o in rows for x in o.values()), f"a lift observation at {r['dim']}")
+        require(r["e_d_doubles_R"] == sum(abs(o["e_d_ratio"] - 2.0) <= LIFT_TOL for o in rows), "e_d_doubles_R")
+        require(r["e_d_critical"] == sum(o["e_d_gradient"] <= LIFT_CRITICAL_TOL for o in rows), "e_d_critical")
+        require(r["e_1_critical"] == sum(o["e_1_gradient"] <= LIFT_CRITICAL_TOL for o in rows), "e_1_critical")
+
+
+def example_record() -> dict[str, Any]:
+    """A small consistent record for the self-test and the pytest file."""
+    hessian = [
+        {
+            "dim": d,
+            "bound": str(moment.bound(d)),
+            "starts": 2,
+            "reach_bound": 2,
+            "excess_within_cap": True,
+            "predicted_lowest": law(d),
+            "law_within_tol": True,
+            "null_counts": {"11": 2},
+            "top_within_tol": True,
+            "observed": {"max_excess": 1e-13, "max_law_deviation": 2e-11, "top_max": 1e-5},
+        }
+        for d in HESSIAN_DIMS
+    ]
+    lifts = [
+        {
+            "dim": d,
+            "maximizers": 1,
+            "reached": 1,
+            "e_d_doubles_R": 1,
+            "e_d_critical": 1,
+            "e_1_critical": 0,
+            "observed": [{"e_d_ratio": 2.0, "e_d_gradient": 1e-9, "e_1_ratio": 2.2, "e_1_gradient": 30.0}],
+        }
+        for d in LIFT_DIMS
+    ]
+    record: dict[str, Any] = {"hessian": hessian, "lifts": lifts, "platform": {"cpu_model": "a"}}
+    record["verdicts"] = verdicts(record)
+    return record
 
 
 def platform_record() -> dict[str, str]:
@@ -248,7 +312,7 @@ def compare(new: Any, old: Any, path: str = "") -> None:
 
 
 def same_shape(new: Any, old: Any, path: str) -> None:
-    """Keys, list lengths and scalar kinds agree; the numbers and strings are skipped."""
+    """Keys, list lengths and scalar kinds agree; the numbers and strings are skipped, and a float must be finite."""
     if isinstance(new, dict):
         require(isinstance(old, dict) and new.keys() == old.keys(), f"keys differ at {path}")
         for key in new:
@@ -257,12 +321,14 @@ def same_shape(new: Any, old: Any, path: str) -> None:
         require(isinstance(old, list) and len(new) == len(old), f"length differs at {path}")
         for i, (x, y) in enumerate(zip(new, old, strict=True)):
             same_shape(x, y, f"{path}[{i}]")
+    elif isinstance(new, bool):
+        require(isinstance(old, bool), f"kind differs at {path}")
+    elif isinstance(new, str):
+        require(isinstance(old, str), f"kind differs at {path}")
+    elif isinstance(new, (int, float)):
+        require(finite_number(new) and finite_number(old), f"kind or finiteness differs at {path}")
     else:
-        kinds = (str, bool, int, float)
-        kind = next((k for k in kinds if isinstance(new, k)), None)
-        if kind is None:
-            raise SystemExit(f"cd_alternativity_hessian_law: unexpected value at {path}")
-        require(isinstance(old, kind) or (kind is int and isinstance(old, float)), f"kind differs at {path}")
+        raise SystemExit(f"cd_alternativity_hessian_law: unexpected value at {path}")
 
 
 def self_test() -> None:
@@ -276,50 +342,63 @@ def self_test() -> None:
     require(
         abs(moment.value_and_gradient(start, table_for(16).astype(np.float64))[0] - 24.0) > 1e-3, "an unpolished start"
     )
-    row = {
-        "dim": 128,
-        "bound": "1368",
-        "starts": 2,
-        "reach_bound": 2,
-        "excess_within_cap": True,
-        "predicted_lowest": -5440.0,
-        "law_within_tol": True,
-        "null_counts": {"11": 2},
-        "top_within_tol": True,
-        "observed": {"max_excess": 0.0, "max_law_deviation": 2e-11, "top_max": 1e-5},
-    }
-    base = {
-        "hessian": [row],
-        "lifts": [{"dim": 16, "observed": [{"e_d_gradient": 1e-9}]}],
-        "platform": {"cpu_model": "a"},
-    }
+    base = example_record()
     require(all(verdicts(base).values()), "a passing record")
+    consistency(base)
     require(not all(verdicts({"hessian": []}).values()), "an empty record passed")
-    cases: list[tuple[str, Any]] = [
+    flags: list[tuple[str, Any]] = [
         ("reach_bound", 1),
         ("excess_within_cap", False),
         ("law_within_tol", False),
         ("null_counts", {"10": 2}),
         ("top_within_tol", False),
     ]
-    for key, bad in cases:
-        mutated = {"hessian": [{**row, key: bad}]}
+    for key, bad in flags:
+        mutated = copy.deepcopy(base)
+        mutated["hessian"][0][key] = bad
         require(not all(verdicts(mutated).values()), f"a mutated {key} passed")
+    for label, edit_record in (
+        ("a dropped level", lambda r: r["hessian"].pop()),
+        ("a repeated level", lambda r: r["hessian"].append(copy.deepcopy(r["hessian"][0]))),
+    ):
+        mutated = copy.deepcopy(base)
+        edit_record(mutated)
+        require(not all(verdicts(mutated).values()), f"{label} passed")
+    contradictions = (
+        ("a law deviation above its flag", lambda r: r["hessian"][0]["observed"].update(max_law_deviation=1.0)),
+        ("an excess above its flag", lambda r: r["hessian"][1]["observed"].update(max_excess=1.0)),
+        ("a top eigenvalue above its flag", lambda r: r["hessian"][0]["observed"].update(top_max=1.0)),
+        ("a nonfinite observation", lambda r: r["hessian"][0]["observed"].update(top_max=float("nan"))),
+        ("a lift ratio against its count", lambda r: r["lifts"][0]["observed"][0].update(e_d_ratio=999.0)),
+        ("a lift gradient against its count", lambda r: r["lifts"][1]["observed"][0].update(e_d_gradient=999.0)),
+        ("a critical e_1 lift against its count", lambda r: r["lifts"][2]["observed"][0].update(e_1_gradient=0.0)),
+    )
+    for label, edit_record in contradictions:
+        mutated = copy.deepcopy(base)
+        edit_record(mutated)
+        try:
+            consistency(mutated)
+        except SystemExit:
+            continue
+        raise SystemExit(f"cd_alternativity_hessian_law: {label} passed the consistency check")
     compare(base, base)
-    noisy = {
-        **base,
-        "hessian": [{**row, "observed": {"max_excess": 1e-13, "max_law_deviation": 9e-11, "top_max": 2e-5}}],
-    }
+    noisy = copy.deepcopy(base)
+    noisy["hessian"][0]["observed"] = {"max_excess": 2e-13, "max_law_deviation": 9e-11, "top_max": 2e-5}
     noisy["platform"] = {"cpu_model": "b"}
     compare(noisy, base)
-    for label, bad in (
-        ("a flipped flag", {**base, "hessian": [{**row, "law_within_tol": False}]}),
-        ("a nulled observation", {**base, "hessian": [{**row, "observed": None}]}),
-        ("a missing observation key", {**base, "hessian": [{**row, "observed": {"max_excess": 0.0}}]}),
-        ("a drifted law bound", {**base, "hessian": [{**row, "predicted_lowest": -5439.0}]}),
-    ):
+    replays = (
+        ("a flipped flag", lambda r: r["hessian"][0].update(law_within_tol=False)),
+        ("a nulled observation", lambda r: r["hessian"][0].update(observed=None)),
+        ("a missing observation key", lambda r: r["hessian"][0].update(observed={"max_excess": 0.0})),
+        ("a nan observation", lambda r: r["hessian"][0]["observed"].update(top_max=float("nan"))),
+        ("a flag in place of a number", lambda r: r["hessian"][0]["observed"].update(top_max=True)),
+        ("a drifted prediction", lambda r: r["hessian"][0].update(predicted_lowest=-5439.0)),
+    )
+    for label, edit_record in replays:
+        mutated = copy.deepcopy(base)
+        edit_record(mutated)
         try:
-            compare(bad, base)
+            compare(mutated, base)
         except SystemExit:
             continue
         raise SystemExit(f"cd_alternativity_hessian_law: {label} replayed")
@@ -344,6 +423,8 @@ def main() -> None:
         return
     stored = json.loads(args.check.read_text(encoding="utf-8"))
     require(verdicts(stored) == stored["verdicts"], "the stored verdicts differ from the stored values")
+    consistency(stored)
+    consistency(record)
     compare(record, stored)
     print(f"{args.check} replays")
 

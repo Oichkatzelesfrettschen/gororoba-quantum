@@ -78,20 +78,29 @@ def passing() -> dict[str, Any]:
     }
 
 
+def with_class(name: str, **changes: Any) -> dict[str, Any]:
+    good = passing()
+    good["classes"] = [{**c, **changes} if c["class"] == name else c for c in good["classes"]]
+    return good
+
+
 @pytest.mark.parametrize(
-    "index,changes",
+    "mutated",
     [
-        (1, {"predicate_mismatches": 1}),
-        (1, {"right_differs_from_left": 1}),
-        (1, {"samples": 1999}),
-        (2, {"conditions_held": [0, 2000, 2000, 2000]}),
+        with_class("re_p_nonzero", predicate_mismatches=1),
+        with_class("re_q_nonzero", right_differs_from_left=1),
+        with_class("norm_differs", samples=1999),
+        with_class("re_q_nonzero", conditions_held=[0, 2000, 2000, 2000]),
+        with_class("predicate_true", predicate_true=0),
+        with_class("not_orthogonal", predicate_true=1),
+        {**passing(), "classes": [*passing()["classes"], passing()["classes"][1]]},
+        {**passing(), "classes": passing()["classes"][:-1]},
+        {**passing(), "classes": [passing()["classes"][1], passing()["classes"][0], *passing()["classes"][2:]]},
     ],
 )
-def test_verdicts_reject_a_broken_class(index: int, changes: dict[str, Any]) -> None:
+def test_verdicts_reject_a_broken_class(mutated: dict[str, Any]) -> None:
     check(all(record.verdicts(passing()).values()))
-    bad = passing()
-    bad["classes"][index] = {**bad["classes"][index], **changes}
-    check(not all(record.verdicts(bad).values()))
+    check(not all(record.verdicts(mutated).values()))
 
 
 def test_verdicts_reject_an_empty_record() -> None:

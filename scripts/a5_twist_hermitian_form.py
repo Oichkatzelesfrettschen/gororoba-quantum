@@ -197,7 +197,7 @@ GROUPS = {
 def verdicts(result: dict[str, Any]) -> dict[str, bool]:
     """The verdicts of predictions-hermitian.md; each group needs exactly its named cases, so a missing case fails."""
     rows = {r["case"]: r for r in result["cases"]}
-    complete = list(rows) == list(CASES) and len(result["cases"]) == len(CASES)
+    complete = [r["case"] for r in result["cases"]] == list(CASES)
 
     def group(names: tuple[str, ...], dimension: int, invariant: bool) -> bool:
         return complete and all(
@@ -208,7 +208,11 @@ def verdicts(result: dict[str, Any]) -> dict[str, bool]:
         "G1_controls": group(GROUPS["G1_controls"], 1, True),
         "G2_non_real_scalar": group(GROUPS["G2_non_real_scalar"], 0, False),
         "G3_non_scalar": group(GROUPS["G3_non_scalar"], 0, False),
-        "G4_counts": complete and all(r["unknowns"] == 64 and r["rank"] in (63, 64) for r in rows.values()),
+        "G4_counts": complete
+        and all(
+            r["unknowns"] == 64 and r["rank"] in (63, 64) and r["rank"] + r["dimension"] == r["unknowns"]
+            for r in rows.values()
+        ),
         "G5_criterion_agreement": complete
         and all((r["dimension"] == 1) == r["real_scalar"] for r in rows.values())
         and all(r["real_scalar"] == CASES[n][1] for n, r in rows.items()),
@@ -245,7 +249,15 @@ def self_test() -> None:
     for drop in CASES:
         short = {"cases": [r for r in good["cases"] if r["case"] != drop]}
         require(not all(verdicts(short).values()), f"a record without {drop} passed")
-    for index, key, bad in ((0, "dimension", 0), (2, "dimension", 1), (4, "identity_invariant", True), (1, "rank", 62)):
+    require(not all(verdicts({"cases": [*good["cases"], good["cases"][0]]}).values()), "a repeated case passed")
+    for index, key, bad in (
+        (0, "dimension", 0),
+        (2, "dimension", 1),
+        (4, "identity_invariant", True),
+        (1, "rank", 62),
+        (0, "rank", 64),
+        (2, "rank", 63),
+    ):
         rows = [dict(r) for r in good["cases"]]
         rows[index][key] = bad
         require(not all(verdicts({"cases": rows}).values()), f"a mutated {key} of case {index} passed")

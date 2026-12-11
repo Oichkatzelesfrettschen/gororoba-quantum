@@ -1,8 +1,10 @@
 # Predictions: the sedenion zero-divisor predicate on 12000 integer samples
 
-Written 2026-12-11T02:08:10Z, before the first run of `scripts/cd_sedenion_nullity_predicate.py`. A scratch run recorded the same
-prediction at 2026-12-11T00:51:40Z (python-flint ranks, seeds 1 and 2, unretained); this record retains it with a fixed
-seed and sample digests. It extends the sedenion section of [README.md](README.md) (invariant 1), which checks the
+Written 2026-12-11T02:08:10Z, before the first run of `scripts/cd_sedenion_nullity_predicate.py`. A scratch prediction of
+2026-12-11T00:51:40Z (python-flint ranks, seeds 1 and 2, unretained) held K1, K2 and the left-nullity predicate and marked
+the right nullity as exploratory ("no prediction beyond symmetry guess"); K3 (equality as a verdict), the six classes of
+K4 and their zero mask entered when this record was written, after the scratch run. This record retains the check with
+its own seed (see the revision below) and sample digests. It extends the sedenion section of [README.md](README.md) (invariant 1), which checks the
 predicate on every two-term element and on 200 integer points, and leaves `result.json` and its siblings unchanged.
 Notation: a = (p, q) in A_4 with octonion halves p and q, L_a and R_a left and right multiplication under
 `cd_core`, nullity = 16 - rank over Q.

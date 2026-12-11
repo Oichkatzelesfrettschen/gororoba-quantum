@@ -159,23 +159,29 @@ def control_row(name: str, indices: tuple[int, ...]) -> dict[str, Any]:
 
 
 def verdicts(record: dict[str, Any]) -> dict[str, bool]:
+    """K1 to K4; the classes must be exactly CLASSES in order, so a missing, repeated or extra class fails K2 to K4."""
     controls = {c["control"]: c for c in record["controls"]}
     rows = {r["class"]: r for r in record["classes"]}
+    complete = [r["class"] for r in record["classes"]] == list(CLASSES)
+    violations = CLASSES[1:5]
     return {
         "K1_controls": (
-            controls["e1 + e10"]["left_nullity"] == 4
+            set(controls) == {name for name, _ in CONTROLS}
+            and controls["e1 + e10"]["left_nullity"] == 4
             and controls["e1 + e10"]["right_nullity"] == 4
             and controls["e1"]["left_nullity"] == 0
             and controls["e1"]["right_nullity"] == 0
         ),
-        "K2_predicate": all(r["predicate_mismatches"] == 0 for r in rows.values()),
-        "K3_right_equals_left": all(r["right_differs_from_left"] == 0 for r in rows.values()),
-        "K4_counts": set(rows) == set(CLASSES)
+        "K2_predicate": complete and all(r["predicate_mismatches"] == 0 for r in rows.values()),
+        "K3_right_equals_left": complete and all(r["right_differs_from_left"] == 0 for r in rows.values()),
+        "K4_counts": complete
         and all(r["samples"] == PER_CLASS for r in rows.values())
+        and rows["predicate_true"]["predicate_true"] == PER_CLASS
+        and all(rows[name]["predicate_true"] == 0 for name in violations)
         and rows["predicate_true"]["conditions_held"] == [PER_CLASS] * 4
         and all(
             rows[name]["conditions_held"] == [0 if k == violated else PER_CLASS for k in range(4)]
-            for violated, name in enumerate(CLASSES[1:5])
+            for violated, name in enumerate(violations)
         ),
     }
 
@@ -232,17 +238,32 @@ def self_test() -> None:
         ],
     }
     require(all(verdicts(good).values()), "a passing record")
-    require(not all(verdicts({"controls": good["controls"], "classes": []}).values()), "an empty record passed")
-    swapped = {**good["classes"][2], "conditions_held": held_pattern("re_p_nonzero")}
+
+    def with_class(name: str, **changes: Any) -> dict[str, Any]:
+        classes = [{**c, **changes} if c["class"] == name else c for c in good["classes"]]
+        return {**good, "classes": classes}
+
+    swapped = held_pattern("re_p_nonzero")
     cases = [
-        ("predicate_mismatches", {**good["classes"][1], "predicate_mismatches": 1}),
-        ("right_differs_from_left", {**good["classes"][1], "right_differs_from_left": 1}),
-        ("a short class", {**good["classes"][1], "samples": PER_CLASS - 1}),
-        ("a misclassified class", swapped),
+        ("an empty record", {**good, "classes": []}),
+        ("a mismatch", with_class("re_p_nonzero", predicate_mismatches=1)),
+        ("a right-left difference", with_class("re_q_nonzero", right_differs_from_left=1)),
+        ("a short class", with_class("norm_differs", samples=PER_CLASS - 1)),
+        ("a misclassified class", with_class("re_q_nonzero", conditions_held=swapped)),
+        ("a predicate class without the predicate", with_class("predicate_true", predicate_true=0)),
+        ("a violation class with the predicate", with_class("not_orthogonal", predicate_true=1)),
+        ("a repeated class", {**good, "classes": [*good["classes"], good["classes"][1]]}),
+        ("a dropped class", {**good, "classes": good["classes"][:-1]}),
+        ("a reordered class", {**good, "classes": [good["classes"][1], good["classes"][0], *good["classes"][2:]]}),
     ]
-    for label, bad in cases:
-        mutated = {**good, "classes": [good["classes"][0], good["classes"][1], bad, *good["classes"][3:]]}
-        require(not all(verdicts(mutated).values()), f"a mutated {label} passed")
+    for label, mutated in cases:
+        require(not all(verdicts(mutated).values()), f"{label} passed")
+    require(
+        not any(
+            verdicts({**good, "classes": [good["classes"][0]]})[k] for k in ("K2_predicate", "K3_right_equals_left")
+        ),
+        "a one-class record passed K2 or K3",
+    )
 
 
 def held_pattern(name: str) -> list[int]:

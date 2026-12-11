@@ -1,7 +1,11 @@
 # Predictions: invariant Hermitian forms under a complex twist at k = 3
 
-Written 2026-12-11T02:05:50Z, before the first run of `scripts/a5_twist_hermitian_form.py`. A scratch run recorded the same prediction at
-2026-12-11T00:49:29Z; this record retains it as an exact integer computation. Notation follows
+Written 2026-12-11T02:05:50Z, before the first run of `scripts/a5_twist_hermitian_form.py`. A scratch prediction of
+2026-12-11T00:49:29Z named Q = I and 3 I (dimension 1), the scalar (1 + 2 i) I (dimension 0) and the non-scalar twist
+diag(1, 2i, 1, ...) (dimension 0), and a scratch run had already computed the six cases that this record uses (it added
+i I and two non-scalar twists other than the predicted one) before this file was written. The retained script adds no case, so the six outcomes were not
+new evidence of this record; the prediction entered the repository when this file was written, before the retained
+run, and the retained run adds a replayable exact record and verdicts G1 to G5. Notation follows
 [the real-form record](README.md): n = 2^k, L^Q_u v = (uv + vu)/2 + Q((uv - vu)/2), and A5-745 states that the real
 symmetric space F(Q) is R I at scalar Q and 0 otherwise.
 
