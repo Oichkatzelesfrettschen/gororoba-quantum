@@ -1,6 +1,6 @@
 # Proper-volume and affine factors at general omega: prediction
 
-Written 2026-12-11T07:40Z, before any quadrature of `F(omega)` or `A(omega)` away from omega = 3 runs and before the
+Written 2026-12-11T07:38Z, before any quadrature of `F(omega)` or `A(omega)` away from omega = 3 runs and before the
 stability search of P6 runs in this work. It succeeds [prediction.md](prediction.md), whose bytes stay as committed.
 The closed forms below stand in item E4 of the
 [engineering note](../../notes/topics/casimir-wormhole-engineering-materials.md) since commit 09ac7beef as inferences
