@@ -71,3 +71,30 @@ imaginary-axis rows is one of its points, since 384 = 8 x 48 on the same geometr
 K1 is the decisive line: a value above 4/3 withdraws the conjecture, and the bound then needs a larger c, with
 rho_b = 2 c 14.3586 for a contraction of one half. A pass leaves the conjecture a sampled statement; it proves nothing
 between the grid points.
+
+## Results of the finer sample (run from `255b1f6c6`)
+
+Run on an aarch64 cloud host (python 3.14.4, mpmath at 40 digits, four workers): 52.5 s wall, 33 MB peak, exit 0.
+Script sha256 `077d63f0c7846beeb1c2801609237f70c7f2a2caa9b2f7c87a44692ce84574c8`. Record
+[whittaker-kernel-refine.json](whittaker-kernel-refine.json), sha256
+`a03d67ea406b9c8ce61978ae6988a38fb1c415b05ec765a852293941a2aeb79d`.
+
+| Id | Result | Verdict |
+|---|---|---|
+| K1 | largest ratio 1.24689, at C = 10, abs(kappa) = 1e-3, arg kappa = pi/2, rho = 20; the 48-point maximum 1.24669 reappears exactly at rho = 36 | pass |
+| K2 | 1.24689 on the imaginary axis against 0.651 at arg kappa = 3 pi/8 | pass |
+| K3 | at C = 4 on the imaginary axis, 1.23602, 1.23587 and 1.23433 at abs(kappa) = 1e-4, 1e-3 and 1e-2 | pass |
+
+Reading. The eightfold finer t grid raises the maximum by 0.02 percent, so the sample's 7 percent margin under 4/3
+survives this test. The conjecture c <= 4/3 remains a sampled statement.
+
+Lead (hypothesis, from this record). On the imaginary axis at C = 10 and abs(kappa) <= 1e-2, every row's maximum sits
+at abs(kappa) t between 3.79 and 3.87 and lies between 1.2454 and 1.2469, for every rho from 5 to 400 (the rows at
+rho = 400 and abs(kappa) = 1e-2, where abs(kappa) rho = 4, fall lower). The ratio therefore behaves as a function of
+x = abs(kappa) t alone as kappa -> 0 with abs(kappa) rho small, and it grows with mu (1.236 at mu = sqrt(6), 1.247 at
+mu = 2.562). If so, the corner kappa -> 0 of obstruction 3 reduces to the supremum over x of one explicit kernel
+built from the k = 0 Whittaker functions, which are Bessel functions of order mu at imaginary argument. That is a
+one-variable problem for each mu that ball arithmetic can enclose. Falsifier: the same sample at abs(kappa) = 1e-6
+and 1e-8, or the k = 0 kernel evaluated directly, giving a supremum that differs from 1.2469 by more than 1e-3 at
+C = 10, or one that sits outside x in [3.7, 4.0]. The boxes then need to cover only abs(kappa) rho bounded away from
+zero, and the matching between the two regimes is the remaining piece of the certificate.

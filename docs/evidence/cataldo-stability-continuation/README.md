@@ -68,7 +68,7 @@ of the radial-stability section) reads both.
   [kappa-uniform-stop-report.md](kappa-uniform-stop-report.md) is the stop report of the outer data uniform in kappa,
   which item 2's remainder bound and the far side of C* both need: the settled pieces, the open kernel certificate and
   its cost, and a finer kernel sample near the imaginary axis ([whittaker_kernel_refine.py](whittaker_kernel_refine.py))
-  with its predictions committed first.
+  with its predictions committed first (record `whittaker-kernel-refine.json`; K1 to K3 pass, largest ratio 1.24689).
 
 ## Counting roots past the last accepted step
 
