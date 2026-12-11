@@ -63,3 +63,10 @@ equality spinor from a phase variant that leaves V_r. The checks below are new a
   the S arm (overlap (1 - i)/2), 1/2 at the rank-two arm (overlap 1/sqrt 2), 0 at the relabeled arm, and
   F + (1 - F)/64 under global depolarizing noise at F = 0.9 and 0.8, each within 1e-12.
 - Exploratory: the number of settings the witness needs.
+
+## Correction after review (2026-12-11T03:30Z)
+
+The addendum's mechanism holds on the Bell-steered family sum_a c_a f_a (x) f_a (x) e_a only, where the second Bell
+pair makes <f_a|f_b> = 0 for a != b. Off that family the moment is phase-sensitive, and a reading of 0 identifies no state
+(the product state I_0/2 (x) |00000><00000| reads 0). The record also gained, after review, the exploratory shots per
+setting under depolarizing noise at six fidelities; no prediction covers them.

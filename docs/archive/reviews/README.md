@@ -7,6 +7,7 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [spinor-moment-hardware-case/record.md](spinor-moment-hardware-case/record.md) | codex gpt-6.2-sol high and agy Neon high, then the Advisor, on the six-qubit hardware case for the spinor-moment equality spinors (PR 1234) |
 | [research-state-spectral-bound-lean/record.md](research-state-spectral-bound-lean/record.md) | codex gpt-6.2-sol medium and agy Neon medium, then the Advisor, on the citation of the Lean spectral bound in the claim cd-alternativity-spectral-bound (PR 1227) |
 | [spinor-gram-public-bounds/record.md](spinor-gram-public-bounds/record.md) | codex gpt-6.2-sol medium and agy Neon medium, an agy Neon low confirmation, then the Advisor, on the public bounds of the spinor-moment and Gram-spectrum records (PR 1214) |
 | [cd-alternativity-four-block/record.md](cd-alternativity-four-block/record.md) | codex gpt-6.2-sol high and agy Neon high, then the Advisor, on the proof that the maximum of tr M_a^2 on A_5 is 88 (PR 1221) |

@@ -32,8 +32,8 @@ The observable is 8|mu_r|^2 = t_01 + t_02 + t_03 + d_0, the normalization the pa
 
 ## Results
 
-Every prediction held except one arm of H5, whose prediction the record keeps as refuted. The run took 9 s on an aarch64
-Linux host (Python 3.14.4, NumPy 2.5.4).
+Every prediction held except one arm of H5, whose prediction the record keeps as refuted. The run takes about 3 s on an aarch64 Linux
+host (Python 3.14.4, NumPy 2.5.4).
 
 | Check | Prediction | Value |
 |---|---|---|
@@ -47,6 +47,10 @@ Linux host (Python 3.14.4, NumPy 2.5.4).
 | H5 (+) D relabeled | 0 | held |
 | H6 D phases | 0 at two phase vectors | held |
 | H7 witness | 1, 1/2, 1/2, 0 on the four arms; F + (1 - F)/64 under depolarizing | held; 37 settings |
+
+Per observable, the four H5 arms (+, -, -, +) read 0, 0, 1/8 and 0 on the moment and 1, 1/2, 1/2 and 0 on the witness.
+The moment fails the mutation test of [the hardware-probe rules](../../notes/algebra_circuit_rules.md#hardware-probes)
+for the S-phase mutation, and the witness passes it.
 
 ## The phase-blind moment
 
@@ -69,9 +73,9 @@ moment's value is interpreted only on states the witness places near the equalit
 
 ## Shots and noise
 
-- **Shots.** The shot counts below are noise-free lower bounds. The unbiased estimator multiplies the term estimates of two halves of the shots. Its variance follows
+- **Shots.** The unbiased estimator multiplies the term estimates of two halves of the shots. Its variance follows
   from the exact multinomial covariance of each setting. Separating the ideal r = 3 reading (1/24) from the r = 4
-  reading (0) by five standard deviations takes 540 shots per setting. Over 12 + 12 settings that
+  reading (0) by five standard deviations, without noise, takes 540 shots per setting. Over 12 + 12 settings that
   is 12960 shots, noise-free.
 - **Global depolarizing noise.** Fidelity F scales both readings by F^2, since every measured operator is traceless.
   The r = 4 null stays at 0 and the gap shrinks as F^2. The single-shot variances stay of order 1, so the variance has

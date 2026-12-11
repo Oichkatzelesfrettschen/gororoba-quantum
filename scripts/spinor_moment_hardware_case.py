@@ -12,13 +12,14 @@ H2. |mu_r|^2 rebuilt from the setting probabilities equals the parent's moment_s
 H3. Qubits 0 to 3 are maximally mixed on the code space of X^(x4) and Z^(x4) at r = 4, and of rank 3 inside it at r = 3.
 H4. Global depolarizing noise of fidelity F scales the reading by F^2.
 H5. Arms + - - +: the r = 4 spinor, an S phase mutant, a rank-two spinor and a relabeled D register.
-H6 and H7 (addendum after the first run): the moment is blind to the phases of the D amplitudes, and a stabilizer
-fidelity witness of the r = 4 state separates the arms.
+H6 and H7 (addendum after the first run): on the Bell-steered family sum_a c_a f_a (x) f_a (x) e_a the moment is blind
+to the phases of c_a, and a stabilizer fidelity witness of the r = 4 state separates the arms.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 from functools import cache
@@ -46,6 +47,8 @@ DAMPING = (0.01, 0.05)
 SEPARATION = 5.0
 SHOT_FIDELITIES = (1.0, 0.9, 0.8, 0.5, 0.2, 0.1)
 WORD_CHUNK = 64
+# Replay tolerance: the record rounds floats to nine significant digits, and x86-64 and aarch64 differ near 1e-17.
+REPLAY_TOLERANCE = 1e-8
 PAULI = {"I": np.eye(2, dtype=complex), "X": parent.SIGMA[0], "Y": parent.SIGMA[1], "Z": parent.SIGMA[2]}
 LETTER = ("X", "Y", "Z")
 THETA3 = 2 * float(np.arccos(np.sqrt(2 / 3)))
@@ -78,7 +81,8 @@ ARMS: dict[str, tuple[int, list[Gate]]] = {
 }
 ARM_PREDICTION = {"plus_r4": "0", "minus_s_phase": "> 1e-3", "minus_rank_two": "1/8", "plus_relabeled": "0"}
 WITNESS_PREDICTION = {"plus_r4": 1.0, "minus_s_phase": 0.5, "minus_rank_two": 0.5, "plus_relabeled": 0.0}
-# H5's S-phase arm was predicted above 1e-3 and reads 0: the moment is blind to D phases (PREDICTIONS.md, addendum).
+# H5's S-phase arm was predicted above 1e-3 and reads 0: on the Bell-steered family the moment is blind to D phases
+# (PREDICTIONS.md, addendum).
 # The record keeps that refuted prediction, and a replay must reproduce exactly this failure.
 EXPECTED_FAILURES = ["H5_minus_s_phase"]
 PHASES = ((0.0, 0.3, 1.1, 2.0), (0.0, np.pi / 2, np.pi, 3 * np.pi / 2))
@@ -494,6 +498,22 @@ def self_test() -> None:
     require(abs(read(density(state), 2)["value"] - 112) < 1e-9, "8|mu_2|^2 != 112 at the parent's fixture spinor")
 
 
+def compare(new: Any, old: Any, path: str = "") -> None:
+    """Every float within REPLAY_TOLERANCE of max(1, abs(old)); every other value exactly."""
+    if isinstance(new, dict):
+        require(isinstance(old, dict) and new.keys() == old.keys(), f"keys differ at {path}")
+        for key in new:
+            compare(new[key], old[key], f"{path}.{key}")
+    elif isinstance(new, list):
+        require(isinstance(old, list) and len(new) == len(old), f"length differs at {path}")
+        for i, (x, y) in enumerate(zip(new, old, strict=True)):
+            compare(x, y, f"{path}[{i}]")
+    elif isinstance(new, float) and isinstance(old, (int, float)) and not isinstance(old, bool):
+        require(abs(new - old) <= REPLAY_TOLERANCE * max(1.0, abs(old)), f"value differs at {path}: {new} vs {old}")
+    else:
+        require(new == old and type(new) is type(old), f"value differs at {path}: {new!r} vs {old!r}")
+
+
 def clean(value: Any) -> Any:
     """Floats below the tolerance are rounding noise of exact zeros and differ across platforms; they read 0."""
     if isinstance(value, float):
@@ -524,8 +544,8 @@ def main(argv: list[str] | None = None) -> int:
         args.out.write_text(text, encoding="utf-8")
         print(f"wrote {args.out}; failed verdicts {failed}, as recorded")
         return 0
-    require(text == args.check.read_text(encoding="utf-8"), f"{args.check} differs from the rebuilt record")
-    print(f"{args.check} replays byte for byte")
+    compare(json.loads(text), json.loads(args.check.read_text(encoding="utf-8")))
+    print(f"{args.check} replays")
     return 0
 
 
