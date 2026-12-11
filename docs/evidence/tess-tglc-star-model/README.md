@@ -73,6 +73,8 @@ Rules added after the review of 953bfaff6, recorded before their first run on th
 
 The residual selection is the set of pixels that are finite, below 80000 e-/s and not persistently bad in a fitted frame, evaluated from each stack's own persistent mask on the shared cube; it admits pixels that the saturation dilation and the low-flux cut exclude from the fit, so the subtracted-cube row covers a wider pixel set than the fit used.
 
+Rule added after the review of 181bbda9a, recorded before its first run on the run archives (no threshold changes): after the layout row, every numeric array of both archives carries the dtype the harness writes (float64 for the Gaia model positions, tess_flux_ratio, tess_mag, A and e_psf; float32 for the subtracted cube and the input cube), and any other dtype is a FAIL row that ends the comparison. A pair of binary16 design matrices divides in binary16, where the quotient of `[195.5, 0]` against `[195.5, 1/512]` is 1.0014e-5 and fails, and the Python-float quotient of 9.990e-6 passes. Prediction: the run 3 archives keep every row passing with one added PASS row, and a planted pair of float16 design matrices exits 1 on the dtype row.
+
 Prediction: every row passes. The vendored arithmetic copies tglc 0.8.1 operation for operation, so differences stay at floating-point and LAPACK-build scale (about 1e-12 or below for A, 1e-9 or below for e_psf). The prediction fails if the inputs digest differs between environments (the generator stream changed with NumPy), if the fail masks differ, or if any threshold is exceeded; each is then a finding with the first diverging operation. No threshold changes after the first comparison.
 
 ## Synthetic comparison result
