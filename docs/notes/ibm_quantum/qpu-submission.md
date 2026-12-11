@@ -1,7 +1,7 @@
 # QPU time, calibration and submission mechanics
 
 The root AGENTS.md section "QPU time and calibration" states the policy: the
-600 s rolling window, the primary and backup accounts, the routing rule and the
+600 s rolling window, the one-account rule, the routing rule and the
 approval workflow. This guide holds the mechanics behind that policy: how a
 submission binds to its approved dry-run record, how calibration identity and
 prediction reuse work, the qubit exclusion option, the per-instance inventories
@@ -11,8 +11,8 @@ and the Kaggle noise-snapshot rule.
   to an account that has used 20 minutes in any 12 months
   ([IBM blog 2026-03-16](https://www.ibm.com/quantum/blog/open-plan-updates),
   surveyed in [n21_feedforward_backends.md](../topics/n21_feedforward_backends.md));
-  each account counts its own usage, and at the 600 s window an account
-  reaches 1200 s across at least two 28-day windows.
+  the account counts its own usage, and at the 600 s window it reaches
+  1200 s across at least two 28-day windows.
 - The plan allows 600 s of quantum time on a rolling 28-day window: usage()
   reports a usage_period that ends at the moment of the call, so each second
   spent returns 28 days later and no reset date exists.
@@ -135,8 +135,9 @@ and the Kaggle noise-snapshot rule.
   plans again up to N times (default 3). A consumed approval ends the run:
   success needs a zero exit and `submission.complete` in the submit's record,
   and a failed or partial submission exits 4 with no retry. Independent jobs
-  of one case run as parallel invocations, each with its own seeds and
-  account. The case's binding table records the dry run, its digest and
+  of one case run as successive invocations, each with its own seeds:
+  approved_run.sh holds one submit lock per account, and a second invocation
+  on the same account exits 6. The case's binding table records the dry run, its digest and
   calibration after the submit.
 - A case that waits on a calibration chains the runner after
   `sh scripts/wait_calibration.sh [--interval S] [--deadline S] -- BACKEND
@@ -177,22 +178,20 @@ and the Kaggle noise-snapshot rule.
   Target and properties afresh in the process that decides, compiles,
   simulates, and submits; no calibration value is cached or read back from a
   file to drive a submission.
-- Overflow account. The default saved account is primary. A second saved
-  account named `backup-ibm-quantum-platform` holds a different IBM Cloud
-  instance with its own 600 s rolling quota, and quotas never pool. It is
-  parked since 2026-11-30 (its reads have failed since 2026-11-28); before any
-  use, verify it and update its saved entry, so that `usage()` under it
-  answers with its own `instance_sha256_12`.
+- Account selection. One Open Plan account runs every Open Plan case (root
+  AGENTS.md, "QPU time and calibration"); records that name another account
+  keep their history.
   `GOROROBA_IBM_ACCOUNT` selects the account for every script through
   `gororoba_quantum/ibm_account.py` (`open_service`); unset or empty
-  constructs `QiskitRuntimeService()` and selects the default. A case
-  written against the backup sets `GOROROBA_IBM_ACCOUNT=backup-ibm-quantum-platform`
-  for its dry run, `--submit` and `--collect` alike: the approval binds
-  `instance_sha256_12`, so a submit under another account refuses, and
+  constructs `QiskitRuntimeService()`, which takes the account the
+  `QISKIT_IBM_*` environment variables define when they are set and the
+  default saved account otherwise; every Open Plan case uses that default. A case written against a paid or institutional instance names
+  its saved account for its dry run, `--submit` and `--collect` alike: the approval binds
+  `instance_sha256_12`, so a submit refuses when the service resolves a
+  different instance (two names that resolve to one instance pass), and
   `--collect`, `--preserve-raw`, ghost_calibrations.py and
   compare_submitted_circuits.py raise when the service resolves an instance
-  other than the record's. The backup serves when the primary's remaining
-  seconds minus the reserve fall below the case's summed ceilings. Each
+  other than the record's. Each
   instance has its own inventory, `results/live/qpu-job-inventory.json` for
   the default and `results/live/qpu-job-inventory.<instance_crn_hash>.json`
   for another (observe_qpu_job_inventory.py refuses to overwrite a file that

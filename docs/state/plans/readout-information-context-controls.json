@@ -1484,12 +1484,30 @@
     },
     {
       "id": "approved-pilot-acquisition",
-      "state": "doing",
+      "state": "done",
       "action": "Execute the explicitly approved backup-instance pilot once and retain descriptive evidence",
-      "acceptance": "The exact approved source/case and per-job/aggregate/reserve bounds gate one invocation; submission and collection anchors remain independently retained; completed results or a terminal refusal are preserved without another submission."
+      "acceptance": "The exact approved source/case and per-job/aggregate/reserve bounds gate one invocation; submission and collection anchors remain independently retained; completed results or a terminal refusal are preserved without another submission.",
+      "receipts": [
+        {
+          "result": "The approved pilot ran on ibm_fez and its descriptive analysis retains 24 full-register PUBs and 73,728 recorded shots; the instance retention audit records the collected shots and three unexecuted Kingston cancellations. No further submission follows from this step.",
+          "observed_at": "2026-12-11T06:18:03+00:00",
+          "revision": "2e109c7fbad873d6ce91fdcc2f77e6b43005e292",
+          "evidence": [
+            {
+              "ref": "docs/evidence/ibm-fez-actor-pilot/findings.md",
+              "sha256": "a4c9178ceef233915cbd10a621720d58d37dd8c886d4300fbfbc9eb0d1ea336e"
+            },
+            {
+              "ref": "results/live/qpu-job-retention-audit.f59f9992321c.json",
+              "sha256": "20c501857285fe08f79140181b24bcda157d8f45237d897a80b19c74cc514a7e"
+            }
+          ],
+          "scope_sha256": "024ba1b49059095d3bc5ae894e06d99421ff37b6d4c7cb80215f8bef322c580b"
+        }
+      ]
     }
   ],
   "scope": "Design an IBM actor-reporter and paired-error case, with separately admitted IQM, QX and Ascella cases; exact case approval precedes provider actions.",
   "owner": "readout-information experiment",
-  "next_action": "Request owner approval of the backup-qualified one-attempt descriptive pilot; preserve18 s summed job ceilings,20 s aggregate ceiling,48 s reserve and independent digest custody. Run the binding invocation on the selected backup instance only after approval; IQM execution remains blocked."
+  "next_action": "The pilot's descriptive analysis is retained (docs/evidence/ibm-fez-actor-pilot/findings.md). A later IBM acquisition runs on the default Open Plan account under the one-account rule (AGENTS.md, \"QPU time and calibration\") and needs fresh quota and admission evidence and its own owner approval; IQM execution remains blocked."
 }

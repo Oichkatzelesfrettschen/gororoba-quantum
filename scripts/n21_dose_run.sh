@@ -1,6 +1,8 @@
 #!/bin/sh
 # Plan the N=21 orbit window-dose sweep on the calibration in force now, check the plan against the approved
-# envelope (docs/design/n21-orbit-window-dose-envelope.md), and with --submit submit that plan at once.
+# envelope (docs/design/n21-orbit-window-dose-envelope.md). --submit refuses: the envelope's approval binds an account
+# outside the one-account rule (AGENTS.md, "QPU time and calibration"), so a submission needs a new approval that
+# names its account. The submit path below serves that approval once the refusal is lifted with it.
 #
 # live_run.py fetches each backend's Target and properties in the planning process. --submit first checks the
 # approved isa.qpy against the fresh calibration values and writes an approval_required record within seconds
@@ -20,7 +22,6 @@ set -eu
 PYTHON=${PYTHON:-python3}
 export PYTHON
 export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096
-export GOROROBA_IBM_ACCOUNT=backup-ibm-quantum-platform
 ATTEMPTS=4
 
 usage() {
@@ -31,7 +32,10 @@ submit=0
 delays=5e-05
 while [ $# -gt 0 ]; do
 	case $1 in
-	--submit) submit=1 ;;
+	--submit)
+		echo "n21_dose_run: the approved envelope binds an account outside the one-account rule; nothing sent" >&2
+		exit 2
+		;;
 	*) usage ;;
 	esac
 	shift

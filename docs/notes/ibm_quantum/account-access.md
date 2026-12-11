@@ -6,16 +6,16 @@ repository's Python. The MCP servers that are registered are recorded in the pri
 
 ## Accounts
 
-`QiskitRuntimeService.saved_accounts()` lists two saved accounts, a primary and a backup. The backup is parked since
-2026-11-30 (its reads have failed since 2026-11-28) and waits on verification and an update of its saved entry before any use.
+`QiskitRuntimeService.saved_accounts()` lists the saved accounts. One Open Plan account, the default, runs every Open
+Plan case (`AGENTS.md`, "QPU time and calibration"), and no second Open Plan account is used.
 `gororoba_quantum/ibm_account.py`
 (`open_service`) selects one through `GOROROBA_IBM_ACCOUNT`; unset or empty
-opens the default. Each account is a separate IBM Cloud instance with its own
+opens the default. Each saved account is a separate IBM Cloud instance with its own
 600 s rolling quota and its own inventory file (the `--self-test` of gate `core-self-test-05` (`tests/test_cli_self_tests.py`)).
 
 Under IBM Quantum's free rules as the owner states them (2026-11-06), the 180-minute quantum-time program opens only
-after these accounts are drained, so their remaining seconds are spent on preregistered cases rather than held: a
-case that drains an account sets `--reserve-seconds` and `--min-remaining-seconds` low enough to use the balance, and
+after the account is drained, so its remaining seconds are spent on preregistered cases rather than held: a
+case that drains the account sets `--reserve-seconds` and `--min-remaining-seconds` low enough to use the balance, and
 the retention audit records a below-reserve balance as `account_reserve_met: false`
 (`scripts/reconcile_qpu_inventory.py`) instead of refusing the job.
 
