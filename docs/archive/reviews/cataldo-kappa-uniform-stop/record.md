@@ -46,8 +46,8 @@ The Advisor read the revision through 584f4e5e2 and raised five points, each act
 
 ## Not read by an external reader
 
-Commits after 99c42238e: 1f204101e, 5d47cb897, cfe68e84b, 584f4e5e2, 3d0bcdf6c and the commit carrying the c_1
-results, the merged obstruction and this record.
+Commits after 99c42238e: 1f204101e, 5d47cb897, cfe68e84b, 584f4e5e2, 3d0bcdf6c, 6f3450de0 (the c_1 results, the
+merged obstruction and this record) and 3ec6050e2 (the receipt rebind).
 
 ## Hosted round and correction
 
@@ -57,3 +57,20 @@ rho = 20, C = 4 from mu^2 - 1/4 = 6.25, where mu^2 - 1/4 = 5.75 gives 1.0203 (1.
 sampled 1.01710 and 1.0159 and below the 1.05 of D1, so every verdict stands; the corrected report lands with a new
 plan receipt. The commits after 584f4e5e2 had no local reader before the hosted round; the Advisor read them after the
 merge.
+
+## Review of the correction (pull request 1244)
+
+Tier T2 (workspace/review_tier.py), one brief covering this correction and the gororoba-infrastructure ledger commit
+ef4b634f, which had landed without its T2 review: codex gpt-6.2-sol and agy gemini-4-neon-medium at medium, exit 0
+each, then the Advisor. Both readers confirm the corrected figures (937/900 and 3739/3600 under the square root) and
+the D1 to D3 verdicts.
+
+| # | Reader | Finding | Outcome |
+|---|---|---|---|
+| 1 | codex 4 | 1.0203 and 1.0191 are leading Liouville-Green estimates, yet the report used them as bounds | survives; the reading names them estimates and adds the exact limit through DLMF 13.14.21 (1.020358, 1.019140) with two finite-t ratios, which show the supremum exceeds the sample; the rise beyond 50 / abs(kappa) stays an estimate |
+| 2 | codex 4, agy 4 | The receipt calls 1.24709 the supremum and rounds the closed-form gap 5.093e-37 inward to 5e-37 | survives; the receipt says sampled maximum on the x grid and 5.1e-37 |
+| 3 | agy 6 | The list of commits without a local reader omitted 6f3450de0 and 3ec6050e2 | survives; both named |
+| 4 | codex 1, agy 1 | The QPU-164 row says every item meets done_when, but item 6 closed 2026-12-09 by an exact lemma that narrows its wording (self-adjointness and the Pontryagin completion unproved, finite-part-form-index.md "Reach") | survives for the ledger sentence, corrected in gororoba-infrastructure; the receipt's citation of item 6 stands as a citation |
+| 5 | codex 2, agy 2 | Row QPU-178 omits the per-arc outer leg of the count and the large-t tail | survives; both added to the row |
+| 6 | codex 3, agy 5 | Row QPU-178 compresses two acb.hypgeom_u failure cases into abs(z) <= 4.6 | survives; both cases stated with their box widths |
+| 7 | agy 3 | Row QPU-164 cites receipt 6f3450de0, which this correction supersedes | survives; the row is updated after the merge |
