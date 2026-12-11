@@ -1798,10 +1798,10 @@ def _scientific_case(family: str, record: dict[str, Any]) -> list[str]:
             "shots; the main design stays admissible at every floor, and the owner decides at the floor's value "
             "whether the main run is worth its quantum time.",
             "",
-            "The record binds the IBM Cloud instance of the backup account (instance sha256 prefix "
-            f"{record.get('instance_sha256_12')}): run the dry run and the submission with "
-            "`GOROROBA_IBM_ACCOUNT=backup-ibm-quantum-platform` in the environment, which is the account whose "
-            "600 s rolling quota the run charges.",
+            "The record binds the IBM Cloud instance that planned it (instance sha256 prefix "
+            f"{record.get('instance_sha256_12')}): run the dry run and the submission with the same "
+            "`GOROROBA_IBM_ACCOUNT` setting, unset for the default Open Plan account, whose 600 s rolling quota "
+            "the run charges.",
             "",
             f"Two precision contracts per qubit split the family-wise alpha evenly and admit the design: the "
             f"unitary P0 pooled over the four signed members and ro1's P1, each at half-width "

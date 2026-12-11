@@ -1,6 +1,8 @@
 #!/bin/sh
 # Plan the N=21 orbit window-dose sweep on the calibration in force now, check the plan against the approved
-# envelope (docs/design/n21-orbit-window-dose-envelope.md), and with --submit submit that plan at once.
+# envelope (docs/design/n21-orbit-window-dose-envelope.md). Plans run on the default Open Plan account (AGENTS.md,
+# "QPU time and calibration"); a named saved account or an environment token refuses before any plan. --submit exits 2,
+# since the envelope's approval predates that rule; a runner change and a fresh approval enable the submit path below.
 #
 # live_run.py fetches each backend's Target and properties in the planning process. --submit first checks the
 # approved isa.qpy against the fresh calibration values and writes an approval_required record within seconds
@@ -20,7 +22,11 @@ set -eu
 PYTHON=${PYTHON:-python3}
 export PYTHON
 export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096
-export GOROROBA_IBM_ACCOUNT=backup-ibm-quantum-platform
+if [ -n "${GOROROBA_IBM_ACCOUNT:-}" ] || [ -n "${QISKIT_IBM_TOKEN:-}" ]; then
+	echo "GOROROBA_IBM_ACCOUNT or QISKIT_IBM_TOKEN selects an account other than the saved default; nothing sent" >&2
+	exit 2
+fi
+export GOROROBA_IBM_ACCOUNT=
 ATTEMPTS=4
 
 usage() {
@@ -31,7 +37,10 @@ submit=0
 delays=5e-05
 while [ $# -gt 0 ]; do
 	case $1 in
-	--submit) submit=1 ;;
+	--submit)
+		echo "n21_dose_run: the envelope's approval predates the one-account rule; a submission needs a new approval; nothing sent" >&2
+		exit 2
+		;;
 	*) usage ;;
 	esac
 	shift
@@ -117,7 +126,7 @@ while :; do
 	echo "attempt $attempt: planned $record at rep delay $delay s in $(($(date +%s) - started)) s:" \
 		"$(cat "$logs/n21-dose-preflight.json")"
 	if [ "$submit" -eq 0 ]; then
-		echo "plan only; rerun with --submit to submit it"
+		echo "plan only; a submission needs a new approval of this envelope"
 		exit 0
 	fi
 	clean

@@ -1485,11 +1485,12 @@
     {
       "id": "approved-pilot-acquisition",
       "state": "doing",
-      "action": "Execute the explicitly approved backup-instance pilot once and retain descriptive evidence",
-      "acceptance": "The exact approved source/case and per-job/aggregate/reserve bounds gate one invocation; submission and collection anchors remain independently retained; completed results or a terminal refusal are preserved without another submission."
+      "action": "Revalidate the receipts of the earlier steps, then close this step with the retained evidence of the pilot that ran (docs/evidence/ibm-fez-actor-pilot/findings.md); a further acquisition is a new step on the default Open Plan account.",
+      "acceptance": "The exact approved source/case and per-job/aggregate/reserve bounds gate one invocation; submission and collection anchors remain independently retained; completed results or a terminal refusal are preserved without another submission.",
+      "reason": "the pilot ran; one-account rule"
     }
   ],
   "scope": "Design an IBM actor-reporter and paired-error case, with separately admitted IQM, QX and Ascella cases; exact case approval precedes provider actions.",
   "owner": "readout-information experiment",
-  "next_action": "Request owner approval of the backup-qualified one-attempt descriptive pilot; preserve18 s summed job ceilings,20 s aggregate ceiling,48 s reserve and independent digest custody. Run the binding invocation on the selected backup instance only after approval; IQM execution remains blocked."
+  "next_action": "The approved pilot ran (docs/evidence/ibm-fez-actor-pilot/findings.md); its step closes with a fresh receipt once the earlier steps' receipts are revalidated. A later IBM acquisition runs on the default Open Plan account (AGENTS.md, \"QPU time and calibration\") and needs fresh quota and admission evidence and its own owner approval; IQM execution remains blocked."
 }
