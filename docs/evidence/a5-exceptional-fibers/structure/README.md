@@ -155,6 +155,18 @@ the table of germ fingerprints). Their producers `germ_checks.py` and `audit.py`
   of each G generator against its partner (every one is +1 or -1); one row per specialization states that the
   receipt's header hashes match.
 
+Two successor records extend the re-audit beside it, run on 2026-12-11 on the tracked inputs of the p = 32009, r = 10754
+slice (finite computations on the listed cases, at one prime):
+
+- `germ-checks-n2-12.jsonl` (producer `germ_quotient_lengths.py`): one `std(J + m^N)` per germ and N = 2 to 12 for
+  the X- header `xm-nm.sing` and the E8-bar -> VB header `e8-vb.sing`. Both germs give q_N = 8, 27, 66, 135, 246, 413,
+  652, 981, 1420, 1991, 2718, so the falsifier of A5-325 (a differing q_N) does not fire on N = 2 to 12.
+- `slimgb-degbound-digests.jsonl` (producer `slimgb_degbound.py`): `slimgb` with `degBound` = 0 and = N on
+  J + m^N of E8-bar -> VB for N = 9 to 13, with the byte length and sha256 of each sorted reduced basis. The two bases
+  are byte-equal at every N, so the falsifier of A5-283 does not fire there. Singular sets `isSB` = 0 on each bounded
+  result and 1 on each unbounded one, the `rtimer` ticks are too coarse to show a saving, and the N = 15 certificate
+  the row asks for is not run. The bases stay out of the tree; `--check` of the producer reruns both and compares.
+
 Replay from the tracked headers: `audit.py` (its `main`) reproduced all 42 rows of `invariants.jsonl` and
 `germ_checks.py` all 27 rows of `germ-checks.jsonl` (3.5 s each); the tracked inputs now hold eleven headers per
 specialization instead of nine, so a replay prints 46 and 31 rows. Both producers set `ROOT` to the checkout of the run
