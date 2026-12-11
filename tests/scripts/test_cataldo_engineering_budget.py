@@ -353,6 +353,8 @@ def test_factor_samples_agree_with_an_independent_float_path(record: dict[str, A
             "proper_product_times_pi": (product,),
             "affine_factor": (affine, euler),
         }
+        # The nearest six-digit rounding boundary of the 21 values lies a relative 1.6e-7 away (the product at
+        # omega = 2), against a float-path error near 1e-13.
         for key, values in found.items():
             for value in values:
                 if format(value, ".5e") != row[key]:
