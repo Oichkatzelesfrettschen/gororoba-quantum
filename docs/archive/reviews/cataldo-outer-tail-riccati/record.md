@@ -38,3 +38,22 @@ defect bound as stated (rounding at the step taken, conversion of the Q midpoint
 
 The corrected rerun from e43281d52 and the final rerun from c913bdbeb are scored in
 [outer-tail-riccati.md](../../../evidence/cataldo-stability-continuation/outer-tail-riccati.md), predictions first.
+
+## Confirmation
+
+One `agy` pass (gemini-4-neon-medium) read `git diff 1bf2fc6f5..9bcba078a` on a seven-claim brief. It confirms the
+componentwise rounding derivation and the underflow allowances, the step logic with the Sterbenz condition, the
+tracked comparison with L_box_rad from the serialized center, the scoring of the corrected rerun, the order of the
+predictions Q1'' to Q4'' before their run, and the kernel conjecture against its record. Its findings and their
+outcomes:
+- a failed box or a nonfinite bound raised in json.dumps before the record was written: fixed in 89fff5971 (nonfinite
+  values written as null, per_end skipped without boxes);
+- Q1'' printed its reference maxima to four digits, coarser than its 1e-6 tolerance: the final scoring reports both
+  readings;
+- row 8 above credited c913bdbeb with edits of 9bcba078a: corrected.
+
+## Final rerun
+
+Q1'', Q2'' and Q4'' pass; Q3'' fails on three tracked bounds that moved by up to 2.83e-5 relative. A diagnostic run of
+the previous script on the same aarch64 host reproduces the final values to 4.7e-11, so the movement comes from the
+change of host, not from the code (outer-tail-riccati.md, "Results of the final rerun").

@@ -111,7 +111,7 @@ difference at the tracked roots. They play no part in the enclosure, which uses 
 
 ### Reading
 
-- The numbers of this run are historical: the corrected reruns below supersede them. Item 2 of the successor row: on
+- The numbers of this run are historical: the final rerun below supersedes them. Item 2 of the successor row: on
   the whole boundary of the count rectangle and for C in [16/5, 10], the decaying data u' / u at rho_l(2000) and
   rho_l(400) are enclosed. The left edge below Im s = 0.1076 has relative error at most 8.8e-5 by the Riccati
   integration. That bound covers the distance from L to its Taylor polynomial in (s, C) at each parameter point,
@@ -201,6 +201,46 @@ Script at the commit that adds this section. Inputs, box lists, tolerances and w
 Reading rule: the Horner evaluation and the underflow allowance change the defect bound by a relative 1e-11 or less in
 the normal range, and `L_box_rad` of a tracked point box is near 1e-15, so a movement beyond these thresholds means a
 step decision flipped at a tolerance edge or the underflow allowance is active, and the step logs locate it.
+
+## Results of the final rerun (run from `c913bdbeb`)
+
+Run on an aarch64 cloud host (python 3.14.4, numpy 2.5.4, python-flint 0.9.0) with four workers at nice 19 beside
+another job: 6681 s wall (1:51:21), 135 MB peak, exit 0, 25,865 s summed over the item lines of the log. The host
+differs from the rerun above, which ran on the x86 compute workstation; the predictions did not name the host. Record:
+[outer-tail-riccati.json](outer-tail-riccati.json), sha256
+`c891f4f4521b4377174ad4cfceced40c0ed054ebe95ffdc39df0002648354737`. The script's later commit `89fff5971` changes
+only the record of a failed box (nonfinite values written as null), which a successful run does not reach.
+
+| # | Measured | Verdict |
+|---|---|---|
+| Q1'' | 138 of 138 boxes complete, none fails, none over target; the same 6 parents halved once (144 final boxes); maxima 9.9202e-5 at rho_l(2000) and 8.8324e-6 at rho_l(400), within 4e-12 relative of the rerun's record values; every box within 7.4e-9 relative of its rerun value, with the same step counts | pass against the record values; the prediction printed them to four digits (9.920e-5, 8.832e-6), and against those printed numbers the 1e-6 tolerance fails by 1.4e-5 and 3.9e-5 relative |
+| Q2'' | LG items and summary bit-identical | pass |
+| Q3'' | every delta_upper within 3.5e-14 of the rerun; tracked bounds move by up to 2.83e-5 relative (C = 10, comparison), 2.17e-5 (C = 10, exact) and 3.35e-6 (C = 6, exact), the other eleven by at most 7.6e-7, all with the same step counts; largest tracked bound 4.81e-7 | fail: three tracked bounds moved by more than 1e-6 |
+| Q4'' | exit 0 | pass |
+
+The deviation. A diagnostic run of the rerun's script `e43281d52` on the aarch64 host (no prediction; tracked rows
+C = 10 exact, C = 10 comparison and C = 6 exact) separates the host from the code change:
+at C = 10 it gives 2.0553473e-11 (exact) and 2.3131108e-11 (comparison), 4.6e-11 relative from the final run
+and 2.17e-5 and 2.83e-5 relative from the same script on the x86 workstation; at C = 6 the old script on the aarch64 host gives 3.651919817e-10, 4.7e-11 relative from the final run
+and 3.35e-6 relative from the same script on the x86 workstation. The movement is a property of the host, which
+the bound amplifies over about 10^4 steps (hypothesis for the source: numpy's vectorized convolution and reductions
+round differently on the two instruction sets); the code change contributes at the 1e-10 level that Q3'' assumed. Each
+value remains a valid upper bound computed under the stated rounding model on its host, so the two hosts' bounds
+differ and both stand. The tolerance of Q3'' was set without that host effect.
+
+### Reading of the final record
+
+- Item 2 of the successor row: on the whole boundary of the count rectangle and for C in [16/5, 10], the decaying data
+  u' / u at rho_l(2000) and rho_l(400) are enclosed. The left edge below Im s = 0.1076 has relative error at most
+  9.9202e-5 and 8.8324e-6 by the Riccati integration, as a residual of the Taylor polynomial in (s, C); the left edge
+  above it has LG eps at most 1.15e-2 and 2.10e-3; the top and right edges keep the run 5 bounds of
+  outer-tail-olver.json (eps below 7e-4). The tracked rows are point enclosures at the binary64 s, with relative error
+  at most 4.81e-7.
+- The near-threshold question (eps(kappa) as kappa -> 0) stays with item 5 and the kernel lead below.
+- Claim ceiling: a computer-assisted enclosure in double-precision Taylor models with the rounding bound of the
+  docstring of `defect_coefficients` (normal-range factors plus an underflow allowance), ball arithmetic for the
+  coefficients of Q, and the LG anchor bound of outer_tail_olver.py; a finite check over the listed boxes, not a proof
+  checked in a kernel.
 
 ## Exploratory lead: a bound on the outer data uniform in kappa
 
