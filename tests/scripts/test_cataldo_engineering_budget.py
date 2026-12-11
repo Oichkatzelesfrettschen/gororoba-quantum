@@ -1,6 +1,7 @@
 """Contracts for scripts/cataldo_engineering_budget.py: the rounding rule, the monomial identity test, the ball
-evaluation, the retained-value comparisons, the omega = 3 throat and plate-cavity strings, the general-omega product
-and the three mutants. The literal strings hold on every CPU, since no float enters a value."""
+evaluation, the retained-value comparisons, the antiderivatives of F(3) and A(3), the growth-table reader, the
+omega = 3 throat and plate-cavity strings, the general-omega product, the three mutants and forms changed after they
+are built. The literal strings hold on every CPU, since no float enters a value."""
 
 from __future__ import annotations
 
@@ -80,8 +81,12 @@ def test_exponent_maps_separate_factors_and_powers() -> None:
     for other in (2 * c**2, c**3, sp.pi * c**2, -(c**2), c**2 * g ** sp.Rational(1, 3)):
         if ceb.same(c**2, other):
             raise AssertionError(f"c^2 read as equal to {other}")
+    for outside in (c + g, sp.Integer(0), c**g, ceb.OMEGA, sp.sqrt(-c)):
+        with pytest.raises(RuntimeError, match="not a monomial"):
+            ceb.exponents(outside)
+    # Equal sums are equal and still no monomials: the identity test refuses them before any cancellation.
     with pytest.raises(RuntimeError, match="not a monomial"):
-        ceb.exponents(c + g)
+        ceb.same(c + g, c + g)
 
 
 def test_ball_refuses_a_negative_base_and_a_node_outside_its_grammar() -> None:
@@ -102,11 +107,26 @@ def test_retained_comparisons_reject_a_shifted_value() -> None:
         raise AssertionError("pi/sqrt(3) lies outside two units of its own float")
     if ceb.within_ulps(proper + 4 * math.ulp(proper), forms["proper_factor"]):
         raise AssertionError("a float four units away passed the two-unit comparison")
-    shifted = forms["affine_factor"] * (1 + sp.Rational(1, 10**50))
-    if not ceb.integral_agrees(ceb._affine_integrand, forms["affine_factor"]):
-        raise AssertionError("A(3) integral misses its closed form")
-    if ceb.integral_agrees(ceb._affine_integrand, shifted) or ceb.integral_agrees(ceb._proper_integrand, shifted):
-        raise AssertionError("an integral met a closed form that is 1e-50 or more away")
+    for integrand, name in ((ceb._proper_integrand, "proper_factor"), (ceb._affine_integrand, "affine_factor")):
+        if not ceb.integral_agrees(integrand, forms[name]):
+            raise AssertionError(f"the {name} integral misses its closed form")
+        if ceb.integral_agrees(integrand, forms[name] * (1 + sp.Rational(1, 10**50))):
+            raise AssertionError(f"the {name} integral met a closed form that is 1e-50 away")
+
+
+def test_omega_3_factors_follow_from_their_antiderivatives() -> None:
+    proper, affine = ceb.omega_3_factors()
+    if not (ceb.same(proper, sp.pi / sp.sqrt(3)) and ceb.same(affine, 4 * sp.pi / (9 * sp.sqrt(3)))):
+        raise AssertionError(f"antiderivatives give {proper} and {affine}")
+
+
+def test_growth_multiplier_reads_exactly_one_table_row() -> None:
+    row = "| 3 | slope | growing mode found | 0.6712 r0/c |"
+    if ceb.growth_multiplier(f"| omega | closure |\n{row}\n| 1 | slope | found | 0.8460 r0/c |\n", "slope") != "0.6712":
+        raise AssertionError("the slope row was not read")
+    for table in (f"{row}\n{row}\n", "| 3 | slope | growing\nmode found | 0.6712 r0/c |\n", ""):
+        with pytest.raises(RuntimeError, match="^slope growth multiplier"):
+            ceb.growth_multiplier(table, "slope")
 
 
 def test_omega_3_throat_strings(record: dict[str, Any]) -> None:
@@ -179,6 +199,8 @@ def test_general_omega_product_and_cut(record: dict[str, Any]) -> None:
         raise AssertionError(f"cut at r_max moved: {cut}")
     if block["positive_omega_infimum_times_pi"] != "1/8":
         raise AssertionError(block["positive_omega_infimum_times_pi"])
+    if set(block["scope"]) != {"identities", "flare_out", "cut"}:
+        raise AssertionError(f"scope statements moved: {block['scope']}")
     # The product exceeds its infimum at every positive omega: the excess is (2 omega + 1)/(8 omega^2).
     product = ceb.build_forms()["product_times_pi"]
     for omega in (Fraction(1, 100), Fraction(3), Fraction(10**6)):
@@ -200,6 +222,27 @@ def test_each_mutant_is_rejected_by_its_named_requirement(mutant: dict[str, Any]
     with pytest.raises(RuntimeError, match=f"^{message}"):
         ceb.validate(ceb.build_forms(**mutant))
     ceb.validate(ceb.build_forms())
+
+
+@pytest.mark.parametrize(
+    ("factors", "message"),
+    [
+        ({"allowance": sp.Rational(1, 2), "mass_gap": 1 / sp.cbrt(2), "pair_mass_gap": 1 / sp.cbrt(2)}, "allowance"),
+        ({"cavity_density": 2, "cavity_stress": 2}, "cavity density"),
+        ({"two_sided_cut": -1}, "cut integral"),
+        ({"budget": -1}, "budget is not positive"),
+        ({"radius_for_tension": -1}, "radius_for_tension is not positive"),
+        ({"pair_over_allowance": sp.Rational(1, 2)}, "pair allowance: the ratio"),
+    ],
+    ids=["halved-allowance", "doubled-cavity", "cut-sign", "budget-sign", "radius-sign", "one-sheet-ratio"],
+)
+def test_validate_rejects_a_form_changed_after_it_is_built(factors: dict[str, Any], message: str) -> None:
+    # Each change keeps the inverse and square checks satisfied; only a direct tie to its definition rejects it.
+    forms = ceb.build_forms()
+    for name, factor in factors.items():
+        forms[name] = forms[name] * factor
+    with pytest.raises(RuntimeError, match=f"^{message}"):
+        ceb.validate(forms)
 
 
 def test_record_holds_no_float(record: dict[str, Any]) -> None:

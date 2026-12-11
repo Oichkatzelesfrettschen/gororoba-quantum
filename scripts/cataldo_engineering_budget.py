@@ -33,10 +33,10 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import re
 import sys
 from collections.abc import Callable
 from fractions import Fraction
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -49,6 +49,8 @@ for _p in (ROOT / "gororoba_quantum", ROOT / "scripts"):
         sys.path.insert(0, str(_p))
 
 import cataldo_wormhole_bounds as cwb  # noqa: E402
+
+from parallel import ordered_map  # noqa: E402
 
 LEDGER = "docs/evidence/cataldo-wormhole/ledger.json"
 BOUNDS = "docs/evidence/cataldo-wormhole/bounds.json"
@@ -88,6 +90,27 @@ PLATES = 2
 THROAT_RADII = ("1", "1e3", "1e6", "1e8")
 REFERENCE_RADIUS = "1e8"
 GAPS = ("1e-6", "1e-7", "1e-8", "1e-9", GRAPHITE_SPACING)
+POSITIVE_FORMS = (
+    "density",
+    "tension",
+    "tangential",
+    "budget",
+    "adm_mass",
+    "proper_factor",
+    "affine_factor",
+    "radius_for_tension",
+    "radius_for_density",
+    "equal_density_gap",
+    "per_area",
+    "cavity_density",
+    "cavity_stress",
+    "allowance",
+    "pair_mass",
+    "pair_over_allowance",
+    "pair_mass_gap",
+    "stress_gap",
+    "mass_gap",
+)
 
 
 def require(condition: bool, message: str) -> None:
@@ -119,17 +142,22 @@ LIGHT_YEAR = C * exact(JULIAN_YEAR_S)
 def exponents(expr: Any) -> dict[Any, Any]:
     """Exponent of each prime, of -1, of pi and of each symbol in a monomial.
 
-    Two monomials over positive symbols are equal exactly when their maps are. An expression that keeps a sum after
-    its like terms combine is no monomial and raises.
+    A monomial is a nonzero rational times rational powers of positive rationals, of pi and of positive symbols. Two
+    monomials are equal exactly when their maps are. Every other expression raises: a sum, a zero, a symbolic
+    exponent, a symbol without the positive assumption, a root of a negative number.
     """
     flat = sp.powdenest(sp.expand_power_base(sp.sympify(expr), force=True), force=True)
+    require(flat != 0, f"{expr} is not a monomial: it is zero")
     found: dict[Any, Any] = {}
     for base, power in flat.as_powers_dict().items():
+        require(bool(power.is_Rational), f"{expr} is not a monomial: exponent {power}")
         if base.is_Rational:
+            require(bool(base > 0) or power == 1, f"{expr} is not a monomial: power {power} of {base}")
             parts = [(prime, count) for prime, count in sp.factorint(base.p).items()]
             parts += [(prime, -count) for prime, count in sp.factorint(base.q).items()]
         else:
-            require(base is sp.pi or base.is_Symbol, f"{expr} is not a monomial: factor {base}")
+            positive_symbol = bool(base.is_Symbol and base.is_positive)
+            require(base is sp.pi or positive_symbol, f"{expr} is not a monomial: factor {base}")
             parts = [(base, 1)]
         for key, count in parts:
             found[key] = found.get(key, 0) + count * power
@@ -137,8 +165,8 @@ def exponents(expr: Any) -> dict[Any, Any]:
 
 
 def same(left: Any, right: Any) -> bool:
-    """Whether two monomials are identical."""
-    return exponents(left / right) == {}
+    """Whether two monomials are identical; an operand that is no monomial raises."""
+    return exponents(left) == exponents(right)
 
 
 def ball(number: Any) -> Any:
@@ -174,7 +202,7 @@ def round_significant(value: Fraction, digits: int) -> str:
     """The decimal of a nonzero rational at digits significant digits, half to even, written d.ddde+XX."""
     require(value != 0 and digits >= 2, f"no leading digit or too few digits: {value}, {digits}")
     magnitude = abs(value)
-    exponent = len(str(magnitude.numerator)) - len(str(magnitude.denominator))
+    exponent = (magnitude.numerator.bit_length() - magnitude.denominator.bit_length()) * 3 // 10
     while magnitude >= Fraction(10) ** (exponent + 1):
         exponent += 1
     while magnitude < Fraction(10) ** exponent:
@@ -219,11 +247,45 @@ def _affine_integrand(t: Any, analytic: bool) -> Any:
 
 
 def integral_agrees(integrand: Callable[[Any, bool], Any], closed: Any) -> bool:
-    """Whether a rigorous enclosure of the integral over [0, 1] has width below 1e-60 and meets the closed form."""
+    """Whether the integral over [0, 1] and a closed form differ by less than 1e-60.
+
+    Both numbers lie in the hull of the quadrature enclosure and the ball of the closed form, so the width of that
+    hull bounds their difference. The imaginary part of the enclosure must hold zero.
+    """
     with flint.ctx.workprec(PRECISION_BITS):
-        found = flint.acb.integral(integrand, 0, 1).real
-        width = end_fraction(found.upper()) - end_fraction(found.lower())
-        return bool(found.overlaps(ball(sp.sympify(closed)))) and width < Fraction(1, 10**60)
+        found = flint.acb.integral(integrand, 0, 1)
+        expected = ball(sp.sympify(closed))
+        low = min(end_fraction(found.real.lower()), end_fraction(expected.lower()))
+        high = max(end_fraction(found.real.upper()), end_fraction(expected.upper()))
+        return bool(found.imag.contains(flint.arb(0))) and high - low < Fraction(1, 10**60)
+
+
+def omega_3_factors() -> tuple[Any, Any]:
+    """F(3) and A(3) from the antiderivatives of their integrands on t in [0, 1], where u = r0/r = 1 - t^2.
+
+    The bracket 1 + u/3 is (4 - t^2)/3. F(3) integrates 2 sqrt(3)/sqrt(4 - t^2), with antiderivative
+    2 sqrt(3) asin(t/2). A(3) integrates (2/sqrt(27)) t^2 (4 - t^2)^(3/2), with antiderivative
+    (2/sqrt(27)) (p(t) sqrt(4 - t^2) + 4 asin(t/2)) for the polynomial p that satisfies
+    p'(t) (4 - t^2) - t p(t) + 4 = t^2 (4 - t^2)^2.
+    """
+    t = sp.Symbol("t")
+    bracket = 4 - t**2
+    require(sp.expand(3 * (1 + (1 - t**2) / 3) - bracket) == 0, "1 + u/3 differs from (4 - t^2)/3")
+    slope = sp.diff(sp.asin(t / 2), t)
+    require(sp.cancel(slope**2 * bracket - 1) == 0, "the derivative of asin(t/2) differs from 1/sqrt(4 - t^2)")
+    p = -(t**5) / 6 + 7 * t**3 / 6 - t
+    require(
+        sp.expand(sp.diff(p, t) * bracket - t * p + 4 - t**2 * bracket**2) == 0,
+        "the antiderivative of the A(3) integrand fails its polynomial identity",
+    )
+    turn = sp.asin(sp.Rational(1, 2)) - sp.asin(0)
+    proper = 2 * sp.sqrt(3) * turn
+    affine = (
+        2
+        / sp.sqrt(27)
+        * (p.subs(t, 1) * sp.sqrt(bracket.subs(t, 1)) - p.subs(t, 0) * sp.sqrt(bracket.subs(t, 0)) + 4 * turn)
+    )
+    return proper, affine
 
 
 def within_ulps(retained: float, closed: Any, ulps: int = 2) -> bool:
@@ -261,6 +323,7 @@ def build_forms(stress: Stress = cwb._kappa_stress_exact, sides: int = 2, plates
     radius_for_density = sp.sqrt(-k_rho.subs(at_throat) / (KAPPA * DENSITY))
     stress_gap = (sp.pi**2 * HBAR * C / (240 * STRESS)) ** sp.Rational(1, 4)
     mass_gap = (sp.pi**2 * HBAR / (720 * C * AREAL_MASS)) ** sp.Rational(1, 3)
+    pair_mass = plates * exact(GRAPHENE_SHEET_AREAL_MASS)
     return {
         "shape": shape,
         "k_rho": k_rho,
@@ -285,7 +348,9 @@ def build_forms(stress: Stress = cwb._kappa_stress_exact, sides: int = 2, plates
         "cavity_stress": -sp.diff(per_area, GAP),
         "allowance": allowance,
         "sheet_mass": exact(GRAPHENE_SHEET_AREAL_MASS),
-        "pair_mass": plates * exact(GRAPHENE_SHEET_AREAL_MASS),
+        "pair_mass": pair_mass,
+        "pair_over_allowance": pair_mass / allowance,
+        "pair_mass_gap": mass_gap.subs(AREAL_MASS, pair_mass),
         "stress_gap": stress_gap,
         "mass_gap": mass_gap,
     }
@@ -297,6 +362,15 @@ def _retained(path: str) -> Any:
 
 def _ledger_rows() -> dict[Fraction, dict[str, Any]]:
     return {Fraction(row["omega"]): row for row in _retained(LEDGER)["n2_n4_signed_mass"]["sign_table"]}
+
+
+def growth_multiplier(table: str, closure: str) -> str:
+    """The growth-time cell of the one table row that begins with the throat omega and a closure."""
+    rows = [line for line in table.splitlines() if line.startswith(f"| {THROAT_OMEGA} | {closure} |")]
+    require(len(rows) == 1, f"{closure} growth multiplier: {len(rows)} table rows")
+    cells = [cell.strip() for cell in rows[0].strip().strip("|").split("|")]
+    require(len(cells) == 4 and cells[3].endswith(" r0/c"), f"{closure} growth multiplier: row shape {rows[0]}")
+    return cells[3].removesuffix(" r0/c")
 
 
 def validate(forms: dict[str, Any]) -> dict[str, Any]:
@@ -311,6 +385,12 @@ def validate(forms: dict[str, Any]) -> dict[str, Any]:
     require(same(4 * sp.pi * R0**2 * tension, FORCE / 2), "throat force differs from c^4/(2 G)")
     require(sp.cancel(sp.diff(forms["shape"], X) / X**2 - forms["k_rho"]) == 0, "kappa rho = b'/r^2 fails")
     require(sp.cancel(forms["shape"].subs(X, 1) - 1) == 0, "b(r0) = r0 fails")
+    for name in POSITIVE_FORMS:
+        require(-1 not in exponents(forms[name]), f"{name} is not positive")
+    flare = sp.diff(forms["shape"], X).subs(X, 1)
+    require(sp.cancel(flare + 1 / OMEGA) == 0, "b'(r0) differs from -1/omega")
+    outward = sp.Union(sp.Interval.open(-sp.oo, -1), sp.Interval.open(0, sp.oo))
+    require(sp.solveset(flare < 1, OMEGA, sp.S.Reals) == outward, "flare-out domain differs from omega > 0 or < -1")
 
     # Coordinate-volume integral: both sides of the throat, against the retained one-side coefficients.
     require(
@@ -327,6 +407,12 @@ def validate(forms: dict[str, Any]) -> dict[str, Any]:
     excess = sp.cancel(forms["product_times_pi"] - sp.Rational(1, 8) - (2 * OMEGA + 1) / (8 * OMEGA**2))
     require(excess == 0, "tension-budget product differs from 1/8 + (2 omega + 1)/(8 omega^2)")
     require(sp.limit(forms["product_times_pi"], OMEGA, sp.oo) == sp.Rational(1, 8), "large-omega limit moved")
+    above = sp.cancel(forms["product_times_pi"].subs(OMEGA, sp.Symbol("w", positive=True)) - sp.Rational(1, 8))
+    require(bool(above.is_positive), "tension-budget product does not exceed 1/8 at every positive omega")
+    require(
+        same(budget, -forms["two_sided"].subs(OMEGA, throat_omega) * FORCE * R0),
+        "budget differs from minus the two-sided integral at the throat omega",
+    )
     require(
         same(tension * budget**2, forms["product_times_pi"].subs(OMEGA, throat_omega) / sp.pi * FORCE**3),
         "tau I^2 moved",
@@ -339,6 +425,11 @@ def validate(forms: dict[str, Any]) -> dict[str, Any]:
         "r_max",
     )
     require(
+        sp.solveset(forms["r_max"] > 1, OMEGA, sp.S.Reals) == sp.Interval.open(0, 1),
+        "r_max lies outside the throat on a domain other than 0 < omega < 1",
+    )
+    require(sp.cancel(forms["two_sided_cut"] + 1 + OMEGA) == 0, "cut integral differs from -(1 + omega)")
+    require(
         sp.cancel(forms["product_cut_times_pi"] - (1 + OMEGA) ** 2 / 8) == 0, "cut product differs from (1 + omega)^2/8"
     )
 
@@ -348,6 +439,9 @@ def validate(forms: dict[str, Any]) -> dict[str, Any]:
     bounds = _retained(BOUNDS)
     proper = bounds["null_energy_integrals_w3_at_1e8m"]["proper_over_coord_exact_factor"]
     affine = bounds["visser_realizability_and_anec_w3_at_1e8m"]["visser_1d_anec_coeff_over_c4_div_2piGr0"]
+    proper_certified, affine_certified = omega_3_factors()
+    require(same(forms["proper_factor"], proper_certified), "F(3) differs from its antiderivative at the ends")
+    require(same(forms["affine_factor"], affine_certified), "A(3) differs from its antiderivative at the ends")
     require(within_ulps(proper, forms["proper_factor"]), "F(3) differs from the retained proper-volume factor")
     require(within_ulps(affine, forms["affine_factor"]), "A(3) differs from the retained affine factor")
     require(integral_agrees(_proper_integrand, forms["proper_factor"]), "F(3) integral misses pi/sqrt(3)")
@@ -357,8 +451,17 @@ def validate(forms: dict[str, Any]) -> dict[str, Any]:
     require(same(tension.subs(R0, forms["radius_for_tension"]), TENSION), "radius for a tension is no inverse")
     require(same(density.subs(R0, forms["radius_for_density"]), DENSITY), "radius for a density is no inverse")
     require(
+        same(forms["cavity_density"] * GAP, forms["per_area"]),
+        "cavity density differs from the energy per area over the gap",
+    )
+    require(
+        same(forms["cavity_stress"], -sp.diff(forms["per_area"], GAP)),
+        "cavity stress differs from minus the gap derivative of the energy per area",
+    )
+    require(
         same(forms["cavity_stress"], 3 * forms["cavity_density"]), "cavity stress differs from three times its density"
     )
+    require(same(forms["allowance"] * C**2, forms["per_area"]), "allowance differs from the energy per area over c^2")
     require(
         same(forms["cavity_density"].subs(GAP, forms["equal_density_gap"]), density), "equal-density gap is no inverse"
     )
@@ -375,6 +478,14 @@ def validate(forms: dict[str, Any]) -> dict[str, Any]:
     require(
         same(forms["pair_mass"], 2 * forms["sheet_mass"]), "pair allowance: the plate mass counts other than two sheets"
     )
+    require(
+        same(forms["pair_over_allowance"] * forms["allowance"], forms["pair_mass"]),
+        "pair allowance: the ratio sets another mass against the allowance",
+    )
+    require(
+        same(forms["allowance"].subs(GAP, forms["pair_mass_gap"]), forms["pair_mass"]),
+        "pair allowance: the net-negative gap is solved for another mass",
+    )
     window = forms["stress_gap"] / forms["mass_gap"]
     excess_mass = AREAL_MASS / forms["allowance"].subs(GAP, forms["stress_gap"])
     require(same(excess_mass, window**3), "mass excess at the stress gap differs from the cubed gap window")
@@ -387,8 +498,7 @@ def validate(forms: dict[str, Any]) -> dict[str, Any]:
     require(Fraction(ATOMIC_STRESS) == Fraction(cwb.VISSER_BULK_ATOMIC_TENSION_J_M3), "atomic stress scale moved")
     table = (ROOT / GROWTH_TABLE).read_text(encoding="utf-8")
     for closure, value in (("slope", GROWTH_SLOPE), ("isotropic", GROWTH_ISOTROPIC)):
-        line = rf"^\| {THROAT_OMEGA} \| {closure} \|[^|]*\| {re.escape(value)} r0/c \|$"
-        require(re.search(line, table, re.MULTILINE) is not None, f"{closure} growth multiplier left its table")
+        require(growth_multiplier(table, closure) == value, f"{closure} growth multiplier left its table")
     roots = [row for row in _retained(SHOOTING)["roots"] if row["closure"] == "isotropic"]
     expected = round_significant(Fraction(GROWTH_ISOTROPIC), 5)
     require(bool(roots), "no isotropic root retained")
@@ -433,7 +543,7 @@ def cavity_row(forms: dict[str, Any], gap: Any) -> dict[str, str]:
         "abs_normal_stress_Pa": decimal(at("cavity_stress")),
         "abs_energy_per_area_J_m2": decimal(at("per_area")),
         "pair_areal_mass_allowance_kg_m2": decimal(at("allowance")),
-        "graphene_pair_over_allowance": decimal(forms["pair_mass"] / at("allowance")),
+        "graphene_pair_over_allowance": decimal(at("pair_over_allowance")),
         "over_required_rho_at_1e8m": decimal(at("cavity_density") / forms["density"].subs(R0, exact(REFERENCE_RADIUS))),
         "r0_equal_density_m": decimal(radius),
         "r0_equal_density_ly": decimal(radius / LIGHT_YEAR),
@@ -446,7 +556,9 @@ def render(forms: dict[str, Any]) -> dict[str, Any]:
     """The JSON-ready record of validated forms."""
     throat_omega = exact(str(THROAT_OMEGA))
     stress_gap = forms["stress_gap"].subs(STRESS, exact(ATOMIC_STRESS))
-    mass_gap = forms["mass_gap"].subs(AREAL_MASS, forms["pair_mass"])
+    mass_gap = forms["pair_mass_gap"]
+    limits = [forms["radius_for_tension"].subs(TENSION, exact(value)) for value in (ATOMIC_STRESS, GRAPHENE_STRENGTH)]
+    throats = ordered_map(partial(throat_row, forms), [exact(radius) for radius in THROAT_RADII] + limits)
     regressions = [
         {
             "omega": str(omega),
@@ -485,6 +597,11 @@ def render(forms: dict[str, Any]) -> dict[str, Any]:
         "general_omega": {
             "two_sided_G_I_over_c4_r0": "-(1 + omega)/omega",
             "product_times_pi": "((1 + omega)/omega)^2/8, where the product is tau I^2/(c^4/G)^3",
+            "scope": {
+                "identities": "rational functions of omega, omega != 0",
+                "flare_out": "b'(r0) = -1/omega < 1 for omega > 0 or omega < -1",
+                "cut": "r_max > r0 for 0 < omega < 1; the cut integral stops at r_max, without junction or exterior",
+            },
             "regressions": regressions,
             "cut_at_r_max": {
                 "omega": str(CUT_OMEGA),
@@ -496,21 +613,15 @@ def render(forms: dict[str, Any]) -> dict[str, Any]:
             "proper_over_coordinate_factor_omega_3": decimal(forms["proper_factor"]),
             "affine_factor_omega_3": decimal(forms["affine_factor"]),
         },
-        "throats": [throat_row(forms, exact(radius)) for radius in THROAT_RADII],
-        "throat_at_bulk_tension_limit_1.6e11_Pa": throat_row(
-            forms, forms["radius_for_tension"].subs(TENSION, exact(ATOMIC_STRESS))
-        ),
-        "throat_at_tension_1.3e11_Pa": throat_row(
-            forms, forms["radius_for_tension"].subs(TENSION, exact(GRAPHENE_STRENGTH))
-        ),
+        "throats": throats[: len(THROAT_RADII)],
+        "throat_at_bulk_tension_limit_1.6e11_Pa": throats[len(THROAT_RADII)],
+        "throat_at_tension_1.3e11_Pa": throats[len(THROAT_RADII) + 1],
         "throat_tension_force_c4_over_2G_N": decimal(4 * sp.pi * R0**2 * forms["tension"]),
-        "casimir_gaps": [cavity_row(forms, exact(gap)) for gap in GAPS],
+        "casimir_gaps": ordered_map(partial(cavity_row, forms), [exact(gap) for gap in GAPS]),
         "cavity_gap_at_stress_1.6e11_Pa_m": decimal(stress_gap),
         "net_negative_gap_for_pair_areal_mass_1.526e-6_kg_m2_m": decimal(mass_gap),
         "gap_window_stress_gap_over_mass_gap": decimal(stress_gap / mass_gap),
-        "pair_mass_over_allowance_at_stress_gap": decimal(
-            forms["pair_mass"] / forms["allowance"].subs(GAP, stress_gap)
-        ),
+        "pair_mass_over_allowance_at_stress_gap": decimal(forms["pair_over_allowance"].subs(GAP, stress_gap)),
         "family_invariant_2_over_9pi_c4_over_G_cubed_N3": decimal(
             forms["product_times_pi"].subs(OMEGA, throat_omega) / sp.pi * FORCE**3
         ),
@@ -546,8 +657,9 @@ def run_self_test() -> None:
     require(exponents(flipped["tension"] / flipped["density"]) == {-1: 1, 3: 1}, "flipped stress ratio is not -3")
     # Mutant 3: one sheet's mass against the allowance of the pair; the ratio halves.
     rejection("pair allowance", plates=1)
-    require(same(build_forms(plates=1)["pair_mass"] * 2, forms["pair_mass"]), "one-plate mass is not half the pair")
-    # The identity test separates a factor and a power, and the rounding rule keeps half to even and the carry.
+    one_plate = build_forms(plates=1)
+    require(same(2 * one_plate["pair_over_allowance"], forms["pair_over_allowance"]), "one-plate ratio is not half")
+    require(same(one_plate["pair_mass_gap"] ** 3, 2 * forms["pair_mass_gap"] ** 3), "one-plate gap cube is not double")
     require(
         not same(forms["tension"], 2 * forms["density"]) and not same(forms["tension"], forms["density"] * R0), "same"
     )

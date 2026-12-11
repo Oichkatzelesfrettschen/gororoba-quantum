@@ -115,6 +115,11 @@
     "two_sided_G_I_over_c4_r0": "-4/3"
    }
   ],
+  "scope": {
+   "cut": "r_max > r0 for 0 < omega < 1; the cut integral stops at r_max, without junction or exterior",
+   "flare_out": "b'(r0) = -1/omega < 1 for omega > 0 or omega < -1",
+   "identities": "rational functions of omega, omega != 0"
+  },
   "two_sided_G_I_over_c4_r0": "-(1 + omega)/omega"
  },
  "net_negative_gap_for_pair_areal_mass_1.526e-6_kg_m2_m": "1.46743e-13",
