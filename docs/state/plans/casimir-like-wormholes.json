@@ -609,6 +609,30 @@
             }
           ],
           "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
+        },
+        {
+          "result": "Digest refresh at 87ba6287b after a split of the search row in scripts/cataldo_wormhole_stability.py (commit d4a386de9, 11 added and 2 removed lines): _search_row returns the row of _search_item together with the coarse and the fine spectrum of each map scale, and _search_item returns the row alone. Measured on x86-64 (Zen 4) under the pinned runtime: _search_item gives equal JSON before and after the split on four rows (omega = 3 slope, omega = -3/2 slope and omega = 3 stiff:10 on the grid (150, 300); omega = 3 isotropic on the full grid); --self-test exits 0 directly and as gate core-cataldo-wormhole-stability-self-test (592.7 s of wall time through ci/run_gates.py); the 21 tests of tests/scripts/test_cataldo_wormhole_stability.py pass, audit tests included. The full search was not rerun at this revision. Every other evidence reference of the previous receipt keeps its digest.",
+          "observed_at": "2026-12-11T10:46:07+00:00",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_stability.py",
+              "sha256": "5677bc2ffe2608743f8a437c7cdb1c418c6af8811acc1e8014a986e3fa49375d"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_stability.py",
+              "sha256": "77345a65972a4a860af72df690e3d64cc99532292eae88019ba0d91de562890a"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "411fd6f9b7ef0c8676782ffcbe478ebd9c258f39750fe8aa5802107d0a871a13"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-shooting/shooting.json",
+              "sha256": "afbb0fc901bb7fd85d017e7558ac9602ac921d28176e4be2e77b2eede00b92da"
+            }
+          ],
+          "revision": "87ba6287b05e4ce77e683de3611b27860ec45de3",
+          "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
         }
       ]
     },
@@ -3169,6 +3193,50 @@
             }
           ],
           "revision": "f3c1eccfb4000132211326f6856d9b9e271e9546",
+          "scope_sha256": "bf80cacb1c8a4727256c476df9726d95749d990be9df48704ae32eccd84ac918"
+        },
+        {
+          "result": "Successor receipt for the growth multipliers of the budget record, superseding the receipt at f3c1eccfb for the files it names. scripts/cataldo_growth_times.py replays the slope and the isotropic row of the omega = 3 stability search and writes docs/evidence/cataldo-wormhole/growth-times.json: the growth times \"0.6712\" and \"1.0731\" r0/c as four-decimal strings. Each of the four spectra of a row (grids of 600 and 1200 points, map scales 2 and 4) must be finite, hold exactly one eigenvalue above the growth floor 1e-6 with an imaginary part of exactly zero, and hold zero oscillatory candidates; a string is written once all four values round to it under an integer rounding rule; the eight isotropic roots of shooting.json must stand under the settings their producer declares and round to the isotropic string. scripts/cataldo_engineering_budget.py requires its two multipliers to equal that record, and budget.json keeps its bytes. The nine predictions of prediction-growth-times.md held: G1 to G5 committed before the script existed, G6 and G7 before its first change ran, G8 and G9 before its second. The record has equal bytes (sha256 17a5f82e1f50) on three numeric identities of one x86-64 CPU: native with OpenBLAS core SkylakeX, the OpenBLAS core set to Haswell, and Intel SDE 10.13.1 -hsw in a userland with glibc 2.39; arm64 was not run. On head 87ba6287b under the pinned runtime (Python 3.14.7, every pin held) --check and --self-test of both scripts exit 0, also under -O, 47 and 38 bounded tests pass, and gates core-self-test-09 and core-record-check-08 pass through ci/run_gates.py in 14.7 s and 19.0 s. Review: a third pass, codex on 7d38f77f7 and agy on bb0d7cbcd; 14 items, 12 fixed and 2 boundaries (docs/archive/reviews/cataldo-engineering-budget-omega-factors/README.md); the repair of the adversarial pass, f1eed337c to 87ba6287b, was read by no reviewer. The record covers two rows of the stability search; a record of the full search stays open.",
+          "observed_at": "2026-12-11T10:46:07+00:00",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_engineering_budget.py",
+              "sha256": "21d6a417e2c6d1e08ff05297fa0e111e750af498be15bbc90bf384fede1942c5"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_engineering_budget.py",
+              "sha256": "8fb43ea1fe8cbd510d66fb17734da19a47d7a7f28449e64b8857c401591573ff"
+            },
+            {
+              "ref": "docs/evidence/cataldo-engineering-budget/budget.json",
+              "sha256": "e2262686324c9707564726cdc2e8ce1f596ab020c2aec04c721ce7baf8dd3077"
+            },
+            {
+              "ref": "docs/evidence/cataldo-engineering-budget/prediction-omega-factors.md",
+              "sha256": "8dc0eaa3d95e5b7d836114c2b6e29cb81d44269cea83872cd7ba759a71cd1de4"
+            },
+            {
+              "ref": "docs/evidence/cataldo-engineering-budget/README.md",
+              "sha256": "d17ef1106b4c8e7bd4935bce50286ec3f8e27b961bf97946255cc2c6a40cb750"
+            },
+            {
+              "ref": "scripts/cataldo_growth_times.py",
+              "sha256": "72b8636daac2ae483589df2de6436b8bd2c11644bbf243a3c309c8f7546a97db"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_growth_times.py",
+              "sha256": "62b02675c1124dc4f9a15247d2ae3ebbb0a6ea65f2349302cb7ccd1a2d78b659"
+            },
+            {
+              "ref": "docs/evidence/cataldo-wormhole/growth-times.json",
+              "sha256": "17a5f82e1f5055586481746c1f4552fb9a90f6565d57ee2c301577f9a1fa1306"
+            },
+            {
+              "ref": "docs/evidence/cataldo-wormhole/prediction-growth-times.md",
+              "sha256": "07d5f494cf3e6afa80523e1ccd72ac0a77e428c77ed8cf144e024a6389fac7d4"
+            }
+          ],
+          "revision": "87ba6287b05e4ce77e683de3611b27860ec45de3",
           "scope_sha256": "bf80cacb1c8a4727256c476df9726d95749d990be9df48704ae32eccd84ac918"
         }
       ]
