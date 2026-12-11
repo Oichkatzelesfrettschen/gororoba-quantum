@@ -8,20 +8,22 @@ statement to them.
 
 Arithmetic. The search is IEEE double: dense eigenvalues of a second-order finite-difference operator. Each closure
 gives four values of s^2, one per spectrum the search row reads: the coarse and the fine grid at each map scale. A
-spectrum must hold exactly one eigenvalue above the growth floor of the search, and that eigenvalue must be real, so
-1/sqrt(s^2) is its e-folding time and the four values are one mode. A string T is written once every one of the four
-lies strictly between (T + h)^-2 and (T - h)^-2, with h half a unit of the last decimal. That comparison runs on exact
-rationals, so no square root and no rounding mode decides it. The record holds strings and integers and no float, and
-a numeric identity that carries a value across a rounding end stops the script before it writes.
+spectrum must be finite, hold exactly one eigenvalue above the growth floor of the search, that eigenvalue real, and
+hold no eigenvalue off the real axis by the measure of the search's count of oscillatory candidates. 1/sqrt(s^2) is
+then the e-folding time of the only growing eigenvalue of its discretization; the record reads the four as one mode on
+that ground and on their agreement, and compares no eigenvector. A string T is written once every one of the four lies
+strictly between (T + h)^-2 and (T - h)^-2, with h half a unit of the last decimal. That comparison runs on integers
+and exact rationals, so no float square root and no rounding mode decides it. The record holds strings and integers
+and no float, and a numeric identity that carries a value across a rounding end stops the script before it writes.
 
-Inputs. Retained: the eight isotropic roots of docs/evidence/cataldo-stability-shooting/shooting.json, one per outer
-condition, outer radius and start of the shooting run, whose 1/Re(s) must round to the isotropic string. That file
-names no omega; its producer shoots at omega = 3.
+Inputs. Retained: the eight isotropic roots of docs/evidence/cataldo-stability-shooting/shooting.json, which must
+stand under exactly the outer conditions, outer radii and starts the shooting run declares, and whose 1/Re(s) must
+round to the isotropic string. That file names no omega; its producer shoots at omega = 3.
 
 Controls. --self-test refuses each closure's values under the other's label and the slope values under the isotropic
 label alone, refuses to write either closure at seven decimals, where the four discretizations disagree, refuses a
-spectrum with a second growing eigenvalue or a growing eigenvalue off the real axis, and refuses a value that sits on
-a rounding end.
+spectrum with a second growing eigenvalue, with none, with a growing eigenvalue off the real axis, with an oscillatory
+candidate or with a non-finite value, and refuses a value that sits on a rounding end.
 Prediction record: docs/evidence/cataldo-wormhole/prediction-growth-times.md, committed before this script existed.
 
 Deterministic: zero random draws, zero network calls.
@@ -30,6 +32,8 @@ Deterministic: zero random draws, zero network calls.
 from __future__ import annotations
 
 import argparse
+import cmath
+import itertools
 import json
 import math
 import sys
@@ -65,40 +69,49 @@ def require(condition: bool, message: str) -> None:
         raise RuntimeError(message)
 
 
-def rounding_ends(estimate: float, decimals: int) -> tuple[str, Fraction, Fraction]:
-    """The decimal nearest an estimate and the two ends of the values that round to it."""
-    step = Fraction(1, 10**decimals)
-    nearest = round(Fraction(estimate) / step)
-    half = Fraction(1, 2)
-    return format(nearest * step, f".{decimals}f"), (nearest - half) * step, (nearest + half) * step
+def rounded_time(value: Fraction, power: int, decimals: int) -> str | None:
+    """value**(-1/power) at the given decimals for power 1 or 2, by integer arithmetic; None on a rounding end.
 
-
-def inside(value: Fraction, low: Fraction, high: Fraction, power: int) -> bool:
-    """value**(-1/power) lies strictly between low and high; a low end below zero bounds nothing."""
-    return 1 / high**power < value and (low < 0 or value < 1 / low**power)
+    With q the time in units of the last decimal, (2 q)**power is rational and the floor of 2 q is the integer root
+    of its integer part. The time rounds to (floor(2 q) + 1) // 2 units, and it sits on a rounding end exactly when
+    2 q is an odd integer.
+    """
+    doubled = Fraction(2 * 10**decimals) ** power / value
+    whole = doubled.numerator // doubled.denominator
+    root = math.isqrt(whole) if power == 2 else whole
+    if root % 2 == 1 and root**power == doubled:
+        return None
+    return format(Fraction((root + 1) // 2, 10**decimals), f".{decimals}f")
 
 
 def growth_string(s2: float, decimals: int = DECIMALS) -> str:
     """1/sqrt(s2) as a decimal string; s2 must lie strictly inside the reciprocal squares of the rounding ends."""
     require(math.isfinite(s2) and s2 > 0, f"no growing eigenvalue: {s2!r}")
-    text, low, high = rounding_ends(1 / math.sqrt(s2), decimals)
-    require(inside(Fraction(s2), low, high, 2), f"growth time on a rounding end: {s2!r}")
-    return text
+    text = rounded_time(Fraction(s2), 2, decimals)
+    require(text is not None, f"growth time on a rounding end: {s2!r}")
+    return str(text)
 
 
 def period_string(re_s: float, decimals: int = DECIMALS) -> str:
     """1/re_s as a decimal string by the rule of growth_string."""
     require(math.isfinite(re_s) and re_s > 0, f"no growing root: {re_s!r}")
-    text, low, high = rounding_ends(1 / re_s, decimals)
-    require(inside(Fraction(re_s), low, high, 1), f"growth time on a rounding end: {re_s!r}")
-    return text
+    text = rounded_time(Fraction(re_s), 1, decimals)
+    require(text is not None, f"growth time on a rounding end: {re_s!r}")
+    return str(text)
 
 
 def growing_eigenvalue(spectrum: Iterable[complex], where: str) -> float:
-    """The one eigenvalue s^2 of a spectrum above the growth floor of the search; it must be real."""
-    above = [complex(value) for value in spectrum if value.real > cws.GROWTH_FLOOR]
+    """The one eigenvalue s^2 of a finite spectrum above the growth floor of the search.
+
+    It must be real, and no other eigenvalue may count as an oscillatory candidate of the search: a complex s^2 at
+    or below the floor has a root with positive real part, a growing mode this record does not state.
+    """
+    values = [complex(value) for value in spectrum]
+    require(all(map(cmath.isfinite, values)), f"a non-finite eigenvalue on {where}")
+    above = [value for value in values if value.real > cws.GROWTH_FLOOR]
     require(len(above) == 1, f"{len(above)} growing eigenvalues on {where}")
     require(above[0].imag == 0.0, f"the growing eigenvalue on {where} is not real: {above[0]!r}")
+    require(cws._overstable(values) == 0, f"{cws._overstable(values)} oscillatory candidates on {where}")
     return above[0].real
 
 
@@ -140,11 +153,10 @@ def validate(rows: list[dict[str, str]]) -> list[dict[str, str]]:
         require(text == PREDICTED[closure], f"the {closure} growth time left its predicted string: {text}")
     retained = json.loads((ROOT / SHOOTING).read_text(encoding="utf-8"))["roots"]
     isotropic = [root for root in retained if root["closure"] == "isotropic"]
-    settings = {(root["bc"], root["l_out"], root["y0"]) for root in isotropic}
-    require(
-        len(isotropic) == len(settings) == SHOOTING_ROOTS,
-        f"{len(isotropic)} isotropic shooting roots under {len(settings)} settings",
-    )
+    require(len(isotropic) == SHOOTING_ROOTS, f"{len(isotropic)} isotropic shooting roots")
+    settings = sorted((root["bc"], root["l_out"], root["y0"]) for root in isotropic)
+    declared = sorted(itertools.product(cws.SHOOT_BCS, cws.SHOOT_L_OUT_FAST, cws.SHOOT_Y0))
+    require(settings == declared, f"the isotropic shooting roots stand under other settings than declared: {settings}")
     roots = [root["re_s"] for root in isotropic]
     for root, text in zip(roots, ordered_map(period_string, roots), strict=True):
         require(text == PREDICTED["isotropic"], f"the shooting root {root!r} gives {text}")
@@ -195,6 +207,9 @@ def run_self_test() -> None:
     rejection(
         "the growing eigenvalue on a control is not real", lambda: growing_eigenvalue([top * (1 + 1e-3j)], "a control")
     )
+    # Mutant 4: a complex pair below the floor, an oscillatory growing mode, and a non-finite eigenvalue.
+    rejection("2 oscillatory candidates", lambda: growing_eigenvalue([top, -1 + 1e-3j, -1 - 1e-3j], "a control"))
+    rejection("a non-finite eigenvalue", lambda: growing_eigenvalue([top, math.nan], "a control"))
     # The rounding rule: 1/sqrt(4) = 0.5 is written at one decimal, and 1/sqrt(16) = 0.25 sits on an end there.
     require(growth_string(4.0, 1) == "0.5" and period_string(0.5, 0) == "2", "an exact value moved")
     rejection("growth time on a rounding end", lambda: growth_string(16.0, 1))
