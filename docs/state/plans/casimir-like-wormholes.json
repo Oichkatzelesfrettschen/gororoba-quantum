@@ -633,6 +633,30 @@
           ],
           "revision": "87ba6287b05e4ce77e683de3611b27860ec45de3",
           "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
+        },
+        {
+          "result": "Revalidated at 5f73eec9a in the runner image (ci/runner_image.sh at 5f73eec9a: ci/runner-image/Containerfile, Python 3.14.7, numpy 2.5.4, scipy 1.18.1, sympy 1.14.0, mpmath 1.4.1) on x86-64 (AMD Ryzen 9 7945HX): --self-test of scripts/cataldo_wormhole_stability.py exits 0 (339 s); the 63 tests of tests/scripts/test_cataldo_{wormhole_stability,exotic_source_bounds,throat_hypotheses,intercept_derivation,catalog_extensions,threshold_hypotheses,stability_continuation}.py pass with the audit marker selected (502 s); one --out run (334 s, record sha256 535ed827ce0d3197e96ffe09edce0ed0f7881353ba9a6f682afe4517be44f636, kept outside the tree) gives the ghost-scalar control growth time 0.8460452 r_throat against the published 0.846, the three stable Bronnikov cases (a = 1/2, 9/10, 1/4) with no growing mode and the lowered-potential mutant with one, every growing omega = 3 and omega = 1 row converged in resolution and map scale (growth times 0.671203, 1.073070, 0.846042 and 0.980864 r0/c), and a shooting section equal to docs/evidence/cataldo-stability-shooting/shooting.json at all 326 leaves. Every evidence reference keeps its digest.",
+          "observed_at": "2026-12-11T22:11:55+00:00",
+          "revision": "5f73eec9a70d996b529cd28d07942a8ef05203aa",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_stability.py",
+              "sha256": "5677bc2ffe2608743f8a437c7cdb1c418c6af8811acc1e8014a986e3fa49375d"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_stability.py",
+              "sha256": "77345a65972a4a860af72df690e3d64cc99532292eae88019ba0d91de562890a"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "411fd6f9b7ef0c8676782ffcbe478ebd9c258f39750fe8aa5802107d0a871a13"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-shooting/shooting.json",
+              "sha256": "afbb0fc901bb7fd85d017e7558ac9602ac921d28176e4be2e77b2eede00b92da"
+            }
+          ],
+          "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
         }
       ]
     },
@@ -865,6 +889,18 @@
           "result": "Digest refresh at 48d5242a7 by inspection of the note's diff from origin/main: it replaces the three-line bullet 'Explicit non-parallel with A_5 nullity strata' of discrepancy 5 (lines 217 to 219) with the bullet 'Relation to A_5 nullity strata' (lines 217 to 233, citing findings rows A5-612 to A5-616 and A5-621) and changes no other line of the note; this step's acceptance is a lake build and ci/check.sh in gororoba-math with claims-ledger rows that read the note at their own pinned commit; neither was rerun, and the note is this receipt's only evidence reference. Every other evidence reference of the previous receipt keeps its digest at this revision.",
           "observed_at": "2026-12-11T00:46:43+00:00",
           "revision": "48d5242a786b463add12d1ff10bbb738b826cd64",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "411fd6f9b7ef0c8676782ffcbe478ebd9c258f39750fe8aa5802107d0a871a13"
+            }
+          ],
+          "scope_sha256": "ca4536f71cff4b0af7ff98de0ef8ba1198f583a8be051107b89559162ddc2d6b"
+        },
+        {
+          "result": "Revalidated against gororoba-math 53ebc0759 (main on 2026-12-11), whose Relativity/CataldoWormholeMass.lean, Relativity/ConeDeficit.lean and Relativity/CataldoWormhole.lean carry the SHA-256 the note cites: sh ci/check.sh passes there under Lean 4.35.0 and the CI-pinned ruff 0.14.11 on x86-64 (AMD Ryzen 9 7945HX, 1218 s): 138 tracked modules build with no warning, the axiom audit finds 0 of 6306 declarations outside the allow list, the kernel replay accepts the 138 modules and rejects its fixture, and check_claims_ledger matches 1492 rows; each of the 19 theorems the note names under N2 to N10 appears in ci/claims at that commit. The note is this receipt's only evidence reference and keeps its digest.",
+          "observed_at": "2026-12-11T23:16:16+00:00",
+          "revision": "5f73eec9a70d996b529cd28d07942a8ef05203aa",
           "evidence": [
             {
               "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
@@ -1151,6 +1187,30 @@
           "result": "Digest refresh at 48d5242a7 by inspection of the note's diff from origin/main: it replaces the three-line bullet 'Explicit non-parallel with A_5 nullity strata' of discrepancy 5 (lines 217 to 219) with the bullet 'Relation to A_5 nullity strata' (lines 217 to 233, citing findings rows A5-612 to A5-616 and A5-621) and changes no other line of the note; this step's acceptance is a statement over a response class or a stop report, both in the note section 'Radial stability under a declared fluid response' and its evidence notes, which the diff leaves unchanged. Every other evidence reference of the previous receipt keeps its digest at this revision.",
           "observed_at": "2026-12-11T00:46:43+00:00",
           "revision": "48d5242a786b463add12d1ff10bbb738b826cd64",
+          "evidence": [
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "411fd6f9b7ef0c8676782ffcbe478ebd9c258f39750fe8aa5802107d0a871a13"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-expansion.md",
+              "sha256": "bd4809856b8f7da086432013b85efc64eb445b6004572c0adac8bbcc3bec8faa"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-hypotheses.md",
+              "sha256": "1fcf3fd0b054890931c4b804ef3adf63a839fd1affb3794b11b11c08376c0c32"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-hypotheses.json",
+              "sha256": "a8bb896b22213e4dabb0b845915197f36b44accc785dabe32267aab4936a2720"
+            }
+          ],
+          "scope_sha256": "f13541825c76b41583c8f5b7d78115b6c6b6801f5048cc2f92dfb5d39cfdbe87"
+        },
+        {
+          "result": "Revalidated at 5f73eec9a in the runner image (ci/runner_image.sh at 5f73eec9a: ci/runner-image/Containerfile, Python 3.14.7, numpy 2.5.4, scipy 1.18.1, sympy 1.14.0, mpmath 1.4.1) on x86-64 (AMD Ryzen 9 7945HX): scripts/cataldo_threshold_hypotheses.py --check docs/evidence/cataldo-stability-continuation/threshold-hypotheses.json exits 0 (945 s, byte-equal); the 63 tests of tests/scripts/test_cataldo_{wormhole_stability,exotic_source_bounds,throat_hypotheses,intercept_derivation,catalog_extensions,threshold_hypotheses,stability_continuation}.py pass with the audit marker selected (502 s); the statements of threshold-expansion.md and threshold-hypotheses.md keep their digests. Every evidence reference keeps its digest.",
+          "observed_at": "2026-12-11T22:11:55+00:00",
+          "revision": "5f73eec9a70d996b529cd28d07942a8ef05203aa",
           "evidence": [
             {
               "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
@@ -2179,6 +2239,38 @@
             }
           ],
           "scope_sha256": "3fe854e24ca7b9995c85da0feb1cf4782a4bde706ced760535f1665cd8c31dfc"
+        },
+        {
+          "result": "Revalidated at 5f73eec9a in the runner image (ci/runner_image.sh at 5f73eec9a: ci/runner-image/Containerfile, Python 3.14.7, numpy 2.5.4, scipy 1.18.1, sympy 1.14.0, mpmath 1.4.1) on x86-64 (AMD Ryzen 9 7945HX): scripts/cataldo_exotic_source_bounds.py --self-test exits 0 with its mutant controls (28 s), and --check docs/evidence/cataldo-exotic-sources/bounds.json exits 0 (27 s, byte-equal); the 63 tests of tests/scripts/test_cataldo_{wormhole_stability,exotic_source_bounds,throat_hypotheses,intercept_derivation,catalog_extensions,threshold_hypotheses,stability_continuation}.py pass with the audit marker selected (502 s); the prediction outcomes of the record README keep their digest. Every evidence reference keeps its digest.",
+          "observed_at": "2026-12-11T22:11:55+00:00",
+          "revision": "5f73eec9a70d996b529cd28d07942a8ef05203aa",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_exotic_source_bounds.py",
+              "sha256": "26a6039bdafa1b7f5a9c0028ebd0710aaf9d61627531275cd086f81dc58d45c2"
+            },
+            {
+              "ref": "docs/evidence/cataldo-exotic-sources/bounds.json",
+              "sha256": "7ef3341783f60696fb35e676f216ce57fcc7c3dc9c9e09daf9d73f12def6a31b"
+            },
+            {
+              "ref": "docs/evidence/cataldo-exotic-sources/prediction.md",
+              "sha256": "3ea2b702ee62ccc698c2803d6c8c940dd29cb5cf272b1bd82f07f8202b25f6af"
+            },
+            {
+              "ref": "docs/evidence/cataldo-exotic-sources/README.md",
+              "sha256": "6bfeb6fbbcc5bfa8e56fc4189d5d243ad11f3b60b5fb513572b788e78c09df0c"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "411fd6f9b7ef0c8676782ffcbe478ebd9c258f39750fe8aa5802107d0a871a13"
+            },
+            {
+              "ref": "docs/archive/reviews/cataldo-exotic-source-bounds/README.md",
+              "sha256": "16bb72479db86a1d8238af6be64e3e923db395f49cdae3b7c0fe9a3fef07da11"
+            }
+          ],
+          "scope_sha256": "3fe854e24ca7b9995c85da0feb1cf4782a4bde706ced760535f1665cd8c31dfc"
         }
       ]
     },
@@ -2471,6 +2563,42 @@
             }
           ],
           "scope_sha256": "3648bb4a1ebe486d39d2a6ed2a5e4cbb9ada7ab37df86a5df23858babaa92117"
+        },
+        {
+          "result": "Revalidated at 5f73eec9a in the runner image (ci/runner_image.sh at 5f73eec9a: ci/runner-image/Containerfile, Python 3.14.7, numpy 2.5.4, scipy 1.18.1, sympy 1.14.0, mpmath 1.4.1) on x86-64 (AMD Ryzen 9 7945HX): scripts/cataldo_throat_hypotheses.py --self-test exits 0 (23 s) and --check docs/evidence/cataldo-throat-hypotheses/results.json exits 0 (24 s, byte-equal); the 63 tests of tests/scripts/test_cataldo_{wormhole_stability,exotic_source_bounds,throat_hypotheses,intercept_derivation,catalog_extensions,threshold_hypotheses,stability_continuation}.py pass with the audit marker selected (502 s); the prediction record and its outcome rows keep their digests. Every evidence reference keeps its digest.",
+          "observed_at": "2026-12-11T22:11:55+00:00",
+          "revision": "5f73eec9a70d996b529cd28d07942a8ef05203aa",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_throat_hypotheses.py",
+              "sha256": "a4fde8d85433f91cede3b1c9dc0555d15f3e9300bbf19b2e9f576fb9e44761f1"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_throat_hypotheses.py",
+              "sha256": "0cfd47ebb2e791c37faed9f25fef676346da9b67190cc0e608babc0d1995f8f0"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/results.json",
+              "sha256": "338d19c59be95d4077721a8c8ac1d975f191198f12fba23ec6e6c04c95ad6069"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/prediction.md",
+              "sha256": "bb4cc90f5e9ce2c622e65e3d5ee88b41e8655301438bcd7629f287d8e1939a93"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/README.md",
+              "sha256": "dde6b99712e03d3121daafc206fc486060f314fadde96c74faed201eef5f52b7"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "411fd6f9b7ef0c8676782ffcbe478ebd9c258f39750fe8aa5802107d0a871a13"
+            },
+            {
+              "ref": "docs/archive/reviews/cataldo-throat-hypotheses/README.md",
+              "sha256": "288582a0da41ce4cab6e6b54c406aa3b25e6c1a0af63fc0772f220b194236749"
+            }
+          ],
+          "scope_sha256": "3648bb4a1ebe486d39d2a6ed2a5e4cbb9ada7ab37df86a5df23858babaa92117"
         }
       ]
     },
@@ -2731,6 +2859,38 @@
             }
           ],
           "scope_sha256": "e22bfc022cf3103af1609eea2b506296d1253f1d8bc9cb07da93139d1e4197dc"
+        },
+        {
+          "result": "Revalidated at 5f73eec9a in the runner image (ci/runner_image.sh at 5f73eec9a: ci/runner-image/Containerfile, Python 3.14.7, numpy 2.5.4, scipy 1.18.1, sympy 1.14.0, mpmath 1.4.1) on x86-64 (AMD Ryzen 9 7945HX): scripts/cataldo_throat_hypotheses.py --self-test exits 0 (23 s) and --check docs/evidence/cataldo-throat-hypotheses/results.json exits 0 (24 s, byte-equal); the 63 tests of tests/scripts/test_cataldo_{wormhole_stability,exotic_source_bounds,throat_hypotheses,intercept_derivation,catalog_extensions,threshold_hypotheses,stability_continuation}.py pass with the audit marker selected (502 s); the correction rows and their addendum keep their digests. Every evidence reference keeps its digest.",
+          "observed_at": "2026-12-11T22:11:55+00:00",
+          "revision": "5f73eec9a70d996b529cd28d07942a8ef05203aa",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_throat_hypotheses.py",
+              "sha256": "a4fde8d85433f91cede3b1c9dc0555d15f3e9300bbf19b2e9f576fb9e44761f1"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_throat_hypotheses.py",
+              "sha256": "0cfd47ebb2e791c37faed9f25fef676346da9b67190cc0e608babc0d1995f8f0"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/results.json",
+              "sha256": "338d19c59be95d4077721a8c8ac1d975f191198f12fba23ec6e6c04c95ad6069"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/prediction.md",
+              "sha256": "bb4cc90f5e9ce2c622e65e3d5ee88b41e8655301438bcd7629f287d8e1939a93"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/README.md",
+              "sha256": "dde6b99712e03d3121daafc206fc486060f314fadde96c74faed201eef5f52b7"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "411fd6f9b7ef0c8676782ffcbe478ebd9c258f39750fe8aa5802107d0a871a13"
+            }
+          ],
+          "scope_sha256": "e22bfc022cf3103af1609eea2b506296d1253f1d8bc9cb07da93139d1e4197dc"
         }
       ]
     },
@@ -2951,6 +3111,42 @@
             }
           ],
           "scope_sha256": "640ee1d70f4ddc19e00fcdc9e547ef1cde856b785baf23598619db83b06a627c"
+        },
+        {
+          "result": "Revalidated at 5f73eec9a in the runner image (ci/runner_image.sh at 5f73eec9a: ci/runner-image/Containerfile, Python 3.14.7, numpy 2.5.4, scipy 1.18.1, sympy 1.14.0, mpmath 1.4.1) on x86-64 (AMD Ryzen 9 7945HX): scripts/cataldo_throat_hypotheses.py --self-test exits 0 (23 s) and --check docs/evidence/cataldo-throat-hypotheses/results.json exits 0 (24 s, byte-equal); the 63 tests of tests/scripts/test_cataldo_{wormhole_stability,exotic_source_bounds,throat_hypotheses,intercept_derivation,catalog_extensions,threshold_hypotheses,stability_continuation}.py pass with the audit marker selected (502 s); addendum 3 and the gap-ledger dispositions keep their digests. Every evidence reference keeps its digest.",
+          "observed_at": "2026-12-11T22:11:55+00:00",
+          "revision": "5f73eec9a70d996b529cd28d07942a8ef05203aa",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_throat_hypotheses.py",
+              "sha256": "a4fde8d85433f91cede3b1c9dc0555d15f3e9300bbf19b2e9f576fb9e44761f1"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_throat_hypotheses.py",
+              "sha256": "0cfd47ebb2e791c37faed9f25fef676346da9b67190cc0e608babc0d1995f8f0"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/results.json",
+              "sha256": "338d19c59be95d4077721a8c8ac1d975f191198f12fba23ec6e6c04c95ad6069"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/prediction.md",
+              "sha256": "bb4cc90f5e9ce2c622e65e3d5ee88b41e8655301438bcd7629f287d8e1939a93"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/README.md",
+              "sha256": "dde6b99712e03d3121daafc206fc486060f314fadde96c74faed201eef5f52b7"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "411fd6f9b7ef0c8676782ffcbe478ebd9c258f39750fe8aa5802107d0a871a13"
+            },
+            {
+              "ref": "docs/archive/reviews/cataldo-negative-energy-catalog/README.md",
+              "sha256": "22e5acb512680ae7abd4b394390de41a7e25d1549fd939b87b51f174932dcb79"
+            }
+          ],
+          "scope_sha256": "640ee1d70f4ddc19e00fcdc9e547ef1cde856b785baf23598619db83b06a627c"
         }
       ]
     },
@@ -3108,6 +3304,54 @@
           "result": "Digest refresh at 48d5242a7 by inspection of the note's diff from origin/main: it replaces the three-line bullet 'Explicit non-parallel with A_5 nullity strata' of discrepancy 5 (lines 217 to 219) with the bullet 'Relation to A_5 nullity strata' (lines 217 to 233, citing findings rows A5-612 to A5-616 and A5-621) and changes no other line of the note; this step's acceptance reads addendum 5 of the prediction record, the note section 'Negative energy by mechanism, and the gap ledger' and the README's proof scope, which the diff leaves unchanged; no computed row was rerun. Every other evidence reference of the previous receipt keeps its digest at this revision.",
           "observed_at": "2026-12-11T00:46:43+00:00",
           "revision": "48d5242a786b463add12d1ff10bbb738b826cd64",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_intercept_derivation.py",
+              "sha256": "f651a7730b94095cc1667a6ff0b581c8ef28c5c521f06989989a686a12b19ae0"
+            },
+            {
+              "ref": "scripts/cataldo_catalog_extensions.py",
+              "sha256": "8c04ce4540def65c6b627d050d4256dd9294dccf8225caf317b822da9d4e04f8"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_intercept_derivation.py",
+              "sha256": "1f12e2f8aba044679f861676da39afd3d90e7483d50c2ea1ed9583af0d62c3e1"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_catalog_extensions.py",
+              "sha256": "027f58bb58146bb4290ee67739e0c5548abe12596652f987e47b942bae291893"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/intercept-derivation.json",
+              "sha256": "1b65a51cf08f39d74756f192e05ac906ddc43043e4b3571b784d6a56a9f8ae90"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/catalog-extensions.json",
+              "sha256": "380af473c8b152ace8da1794a3677960a6b855427f7d83eea3f9ab9600fc3df2"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/prediction.md",
+              "sha256": "bb4cc90f5e9ce2c622e65e3d5ee88b41e8655301438bcd7629f287d8e1939a93"
+            },
+            {
+              "ref": "docs/evidence/cataldo-throat-hypotheses/README.md",
+              "sha256": "dde6b99712e03d3121daafc206fc486060f314fadde96c74faed201eef5f52b7"
+            },
+            {
+              "ref": "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md",
+              "sha256": "411fd6f9b7ef0c8676782ffcbe478ebd9c258f39750fe8aa5802107d0a871a13"
+            },
+            {
+              "ref": "docs/archive/reviews/cataldo-catalog-extensions/README.md",
+              "sha256": "453847d185b5db8a83451d41fe036016e3aa62aff40d967be12749252c5e0bbe"
+            }
+          ],
+          "scope_sha256": "a35ad9a2779dc77f944ddbfd5f49cb1c8af2e73a4b729832f7e41fc15cb7b94c"
+        },
+        {
+          "result": "Revalidated at 5f73eec9a in the runner image (ci/runner_image.sh at 5f73eec9a: ci/runner-image/Containerfile, Python 3.14.7, numpy 2.5.4, scipy 1.18.1, sympy 1.14.0, mpmath 1.4.1) on x86-64 (AMD Ryzen 9 7945HX): scripts/cataldo_catalog_extensions.py --self-test exits 0 (11 s) and --check docs/evidence/cataldo-throat-hypotheses/catalog-extensions.json exits 0 (11 s, byte-equal); scripts/cataldo_intercept_derivation.py --self-test exits 0 (15 s) and --check docs/evidence/cataldo-throat-hypotheses/intercept-derivation.json exits 0 (39 s, byte-equal); the 63 tests of tests/scripts/test_cataldo_{wormhole_stability,exotic_source_bounds,throat_hypotheses,intercept_derivation,catalog_extensions,threshold_hypotheses,stability_continuation}.py pass with the audit marker selected (502 s). Every evidence reference keeps its digest.",
+          "observed_at": "2026-12-11T22:11:55+00:00",
+          "revision": "5f73eec9a70d996b529cd28d07942a8ef05203aa",
           "evidence": [
             {
               "ref": "scripts/cataldo_intercept_derivation.py",
