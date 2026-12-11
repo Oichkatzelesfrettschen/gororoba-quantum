@@ -27,5 +27,6 @@ hold for both readers. Claim 7 (no private facts, links resolve) holds.
 
 ## Not read by a reader
 
-The revision commits after 99c42238e: 1f204101e and the commit carrying the rewritten stop report, the limit record
-and this record. The Advisor reads them last.
+The revision commits after 99c42238e: 1f204101e (k = 0 check script, refine import path), 5d47cb897 (rewritten stop
+report, limit record, this record) and cfe68e84b (plan step even-branch-count-and-identity closed on its stop reports,
+successor step even-branch-certificates, on the owner's choice). The Advisor reads them last.
