@@ -332,6 +332,18 @@ def test_factor_row_rejects_a_shifted_closed_form_and_an_omega_outside_the_branc
         ceb.factor_row(half, lapse, Fraction(-3, 2))
 
 
+def test_lapse_tie_rejects_another_exponent() -> None:
+    forms = ceb.build_forms()
+    points = [(omega, x) for omega in ceb.FACTOR_OMEGAS for x in ceb.LAPSE_RADII]
+    if not all(ceb.lapse_matches(forms["lapse_base"], forms["lapse_exponent"], point) for point in points):
+        raise AssertionError("the lapse of the forms differs from the retained float")
+    # At omega = 1 the exponent omega - 1 vanishes and the lapse is 1, so the exponent omega fails there alone.
+    if ceb.lapse_matches(forms["lapse_base"], ceb.OMEGA, (Fraction(1), Fraction(2))):
+        raise AssertionError("the exponent omega passes at omega = 1")
+    if ceb.lapse_matches(forms["lapse_base"], ceb.OMEGA - 1 + sp.Rational(1, 10**12), (Fraction(5), Fraction(5, 4))):
+        raise AssertionError("an exponent off by 1e-12 passes at omega = 5")
+
+
 def test_record_holds_no_float(record: dict[str, Any]) -> None:
     def leaves(value: Any) -> list[Any]:
         if isinstance(value, dict):

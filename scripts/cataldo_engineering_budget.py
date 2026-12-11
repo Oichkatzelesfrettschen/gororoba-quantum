@@ -343,17 +343,14 @@ def closed_matches(item: tuple[str, Fraction, Any]) -> bool:
         return agrees(flint.acb(closed), ball(sp.sympify(value)))
 
 
-def lapse_matches(base: Any, exponent: Any, omega: Fraction) -> bool:
-    """Whether e^(2 phi) lies within four units in the last place of cataldo_wormhole_bounds.exp_2phi at each
-    radius of LAPSE_RADII. Each sample omega and each radius is a binary fraction, so the float inputs are exact."""
-    at = {OMEGA: sp.Rational(omega.numerator, omega.denominator)}
+def lapse_matches(base: Any, exponent: Any, item: tuple[Fraction, Fraction]) -> bool:
+    """Whether e^(2 phi) at one omega and one r/r0 lies within four units in the last place of
+    cataldo_wormhole_bounds.exp_2phi. Each sample omega and each radius of LAPSE_RADII is a binary fraction, so the
+    float inputs are exact."""
+    omega, x = item
+    at = {OMEGA: sp.Rational(omega.numerator, omega.denominator), X: sp.Rational(x.numerator, x.denominator)}
     closed = sp.Pow(sp.sympify(base).subs(at), sp.sympify(exponent).subs(at))
-    return all(
-        within_ulps(
-            cwb.exp_2phi(float(x), 1.0, float(omega)), closed.subs(X, sp.Rational(x.numerator, x.denominator)), 4
-        )
-        for x in LAPSE_RADII
-    )
+    return within_ulps(cwb.exp_2phi(float(x), 1.0, float(omega)), closed, 4)
 
 
 def factor_certificates(forms: dict[str, Any]) -> None:
@@ -654,9 +651,10 @@ def validate(forms: dict[str, Any]) -> dict[str, Any]:
 
     # Proper-volume and affine factors at general omega: source identities, exact values, then each sample.
     factor_certificates(forms)
-    lapses = ordered_map(partial(lapse_matches, forms["lapse_base"], forms["lapse_exponent"]), FACTOR_OMEGAS)
-    for omega, matches in zip(FACTOR_OMEGAS, lapses, strict=True):
-        require(matches, f"lapse at omega = {omega} differs from the retained e^(2 phi)")
+    points = [(omega, x) for omega in FACTOR_OMEGAS for x in LAPSE_RADII]
+    lapses = ordered_map(partial(lapse_matches, forms["lapse_base"], forms["lapse_exponent"]), points)
+    for (omega, x), matches in zip(points, lapses, strict=True):
+        require(matches, f"lapse at omega = {omega} and r = {x} r0 differs from the retained e^(2 phi)")
     at_one, at_two, at_minus_two, at_edge = affine_exact_values()
     require(at_one == sp.pi / 4, f"A(1) reads {at_one}")
     require(at_two == sp.Rational(4, 5), f"A(2) reads {at_two}")
