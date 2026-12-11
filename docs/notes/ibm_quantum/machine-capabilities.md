@@ -63,8 +63,7 @@ stays untested on hardware.
 At the read of 2026-11-28T05:22Z the primary account's `usage()` read 67 s consumed of 600 s over the
 period 2026-10-31 to 2026-11-28 (**read**; instance e3de05b6901e, the 12-hex digest of its CRN). The figure is a read of
 that moment: a job submitted later adds to it (A5-242 ran on ibm_kingston at 2026-11-28T05:30:47Z), and each second returns
-28 days after it was spent, so a case reads `usage()` in the submitting process. A
-second saved account holds its own 600 s that quotas never pool with (`AGENTS.md`). At that read the service held the same
+28 days after it was spent, so a case reads `usage()` in the submitting process. At that read the service held the same
 46 jobs the 2026-11-08 inventory lists for the primary account, so no primary-account job had run after 2026-11-07 (**read**,
 `service.jobs(limit=None)`; the backup account was not read). Billing is QPU lock time: about 2 s per
 sub-job plus (repetition delay + circuit) per execution ([qpu_run_economy.md](../qpu_run_economy.md); **doc** and **run**).
