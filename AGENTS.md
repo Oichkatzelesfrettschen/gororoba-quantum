@@ -138,17 +138,25 @@ registered repository artifact (`docs/notes/ibm_quantum/`,
 - The plan allows 600 s of quantum time on a rolling 28-day window: usage()
   reports a usage_period that ends at the moment of the call, so each second
   spent returns 28 days later and no reset date exists.
-- The default saved account is primary. A second saved account named
-  `backup-ibm-quantum-platform` holds a different IBM Cloud instance with its
-  own 600 s rolling quota, and quotas never pool. `GOROROBA_IBM_ACCOUNT`
-  selects the account for every script (unset or empty selects the default)
-  and stays the same for a case's dry run, `--submit` and `--collect`.
-- The backup account is parked since 2026-11-30: its reads have failed since
-  2026-11-28 (the saved key reaches no instance), and its saved entry is set
-  aside. Before any use, verify it and update its saved entry, so that a
-  `usage()` read under `backup-ibm-quantum-platform` answers with its own
-  `instance_sha256_12`, not the primary's. Until then every case runs on the
-  primary account.
+- One Open Plan account runs every case, the default saved account. IBM's
+  service description for the IBM Quantum Compute Service (i126-9425, 5.8(b))
+  makes an attempt to circumvent Open Plan limits, including one user's use of
+  multiple accounts to obtain more runtime, a violation of those terms and of
+  the IBM Cloud Service Agreement, and grounds for immediate termination of all
+  associated and future Open Plan access associated with that user. No
+  second Open Plan account is opened or used. `GOROROBA_IBM_ACCOUNT` stays unset or empty for a case's
+  dry run, `--submit` and `--collect`; it names another saved account only for
+  a paid or institutional instance, and then stays the same across the three.
+- The same description limits the service to the client's internal research
+  and development: never embedded in or used in support of a commercial
+  offering, and never in production (5.4). It admits the client, its employees
+  and contractors; it forbids renting, leasing or otherwise providing the
+  service to any third party, and providing commercial IT, hosting or
+  timesharing services to any third party; and it forbids acting as a proxy
+  for an entity to which the service would otherwise be unavailable under the
+  terms of the Agreement (5.6). This repository's rule is stricter:
+  no job runs on behalf of another person, and another person's idea enters
+  only as input to a case this repository designs, runs and publishes.
 - Routing. A simulation of 14 qubits or fewer runs on Kaggle kernels through
   `scripts/kaggle_run.py` ([docs/notes/kaggle/README.md](docs/notes/kaggle/README.md)),
   each notebook session with a written case (see Hardware services). A 15-qubit run waits for the user's approval of a written case

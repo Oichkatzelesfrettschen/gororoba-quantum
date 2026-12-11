@@ -157,7 +157,8 @@ collects on its own code, and this branch merges into it only after both collect
 - Shots: 4096; per-probe phase-rate shot noise was about 0.11 kHz in the probe.
 - Seconds: 16 s x 55 / 44 = 20 s expected at 20 us by count scaling; the binding dry run's estimate governs.
   Ceiling 30 s.
-- Account: backup (229 s at the 2026-10-26 20:04 PDT read, less the focal jobs' ceilings, against a 60 s reserve).
+- Account: backup for the 2026-10-27 run (229 s at the 2026-10-26 20:04 PDT read, less the focal jobs' ceilings,
+  against a 60 s reserve); a repeat runs on the default Open Plan account (`AGENTS.md`, "QPU time and calibration").
 
 ## Preregistered decisions
 
@@ -200,10 +201,11 @@ descriptive; the cohort decisions use the bootstrap.
 - A b that varies across the chip folds into c_p for the probes that see it; the isolated-probe residuals and the
   two partitions measure that heterogeneity rather than remove it.
 
-## Open before a case
+## Case
 
-- The owner's approval of the written case, [IDLE_READOUT_ATTRIBUTION_CASE.md](../../results/live/IDLE_READOUT_ATTRIBUTION_CASE.md),
-  and its binding dry run, before any submit.
+- The owner approved the written case, [IDLE_READOUT_ATTRIBUTION_CASE.md](../../results/live/IDLE_READOUT_ATTRIBUTION_CASE.md),
+  on 2026-10-27, and it ran that day; its Result section holds the decisions. A repeat is a fresh case on the default
+  Open Plan account with its own binding dry run and approval.
 
 Done: the analyzer and its planted-law mutation tests; the measured-run loader with the collector refusals, the
 one-calibration rule and the per-class exposure gate; the execution changes; a validation dry run on the 30

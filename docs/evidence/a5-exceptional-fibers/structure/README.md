@@ -155,6 +155,49 @@ the table of germ fingerprints). Their producers `germ_checks.py` and `audit.py`
   of each G generator against its partner (every one is +1 or -1); one row per specialization states that the
   receipt's header hashes match.
 
+Three successor records extend the re-audit beside it. The runs are of 2026-12-11 on the tracked inputs of the p = 32009,
+r = 10754 slice (finite computations on the listed cases, at one prime). Predictions entered before their runs as follows:
+N = 2 to 7 reproduce `germ-checks.jsonl`, the baseline control that every run of the germ producer compares; N = 8 to 10
+follow a prediction written at 00:49Z (equal q_N); N = 11, 12 and the slimgb sweep at N = 9 to 13 follow one written at
+00:51Z (equal q_N; equal bases at every N). The control record below is later: its slimgb cases at degBound = 1, 3 and 4
+ran after the sweep with no prediction, a prediction written at 02:32Z covered std and slimgb at degBound = 1 and N = 9
+(std differs from the unbounded basis by a size below 510 or a vdim other than 981; slimgb equals it), and every other
+case is exploratory. The retained rows come from rerunning the producers below, so their timings, `rtimer` ticks and
+`isSB` flags are those of the rerun.
+
+- `germ-checks-n2-12.jsonl` (producer `germ_quotient_lengths.py`): one `std(J + m^N)` per germ and N = 2 to 12 for
+  the X- header `xm-nm.sing` and the E8-bar -> VB header `e8-vb.sing`. Both germs give q_N = 8, 27, 66, 135, 246, 413,
+  652, 981, 1420, 1991, 2718, so the falsifier of A5-325 (a differing q_N) does not fire on N = 2 to 12. The cone
+  Hilbert series of the two germs (section "Tangent cones" below) are equal as rational functions, and q_N is the sum of
+  their first N values, so the equal q_N follow for every N from that computation; the sweep checks it against Singular
+  and is no second line of evidence for larger N.
+- `slimgb-degbound-digests.jsonl` (producer `slimgb_degbound.py`): `slimgb` with `degBound` = 0 and = N under
+  `option(redSB)` on J + m^N of E8-bar -> VB for N = 9 to 13, with the byte length and sha256 of each sorted reduced
+  basis. The two bases are byte-equal at every N, but the comparison cannot discriminate on this input (control record
+  below). The `rtimer` ticks (3 and 4, 5 and 7, 13 and 11, 23 and 24, 49 and 58, unbounded against bounded, five degrees
+  on two concurrent workers) show no saving. The timings the row retains from the laptop (48.3 against 54.8 s at N = 13,
+  225.7 against 339.2 s at N = 15) are neither explained nor contradicted by this record and need a rerun as repeated
+  timings before any saving is claimed. The N = 15 certificate the row asks for is not run. The bases stay out of the
+  tree; `--check` reruns both engines and compares every field but the ticks, and `--self-test` runs the verdict
+  logic on good and known-bad rows.
+- `slimgb-degbound-control.jsonl` (`slimgb_degbound.py --control`; twelve cases, nine with an expected equality and
+  three recorded without one):
+  - Expected equal: slimgb at `degBound` = 1 and 3 (N = 9) and 4 (N = 11) equals slimgb unbounded; unbounded slimgb
+    equals unbounded std (N = 9) and `interred(J + m^N)` (N = 9 and 13). The interreduction of the input, with no
+    S-pair, is already the reduced basis, so the bound cannot change a result under `redSB` on this input.
+  - Expected unequal: without `redSB`, slimgb at `degBound` = 1 (N = 6) returns 1733 generators with vdim 696 against
+    217 and 246, so slimgb honors the bound; std at `degBound` = 1 and 3 (N = 9) returns 1595 generators against 510,
+    with vdim 981 in both. The 02:32Z prediction named a size below 510 or a vdim other than 981; the bases differ but the
+    size grew and the vdim held, so the predicted signature failed while the predicted inequality held.
+  - Recorded without expectation: std with `degBound` = N against std unbounded at N = 9, 10 and 11 (sizes 510, 669,
+    825), byte-equal as observed. This is the separate std claim of A5-283, falsified by an N at which they differ. The unbounded basis equals
+    `interred(J + m^N)` at N = 9 and 13, so the equality of std at `degBound` = N may follow from the generator degrees alone
+    and not from S-pairs above degree N being harmless; the open test is whether `interred(J + m^N)` equals `std(J + m^N)`
+    at every N, and at an N where it does not, the bounded comparison becomes informative; N = 12, 13 and
+    the N = 15 certificate are not run, and the evidence is one prime and one germ.
+  The known-bad cases fail the run when they read equal, and `--control --check` replays the record.
+  The [review record](../../../archive/reviews/a5-germ-falsifier-extension/record.md) lists the findings of the readers.
+
 Replay from the tracked headers: `audit.py` (its `main`) reproduced all 42 rows of `invariants.jsonl` and
 `germ_checks.py` all 27 rows of `germ-checks.jsonl` (3.5 s each); the tracked inputs now hold eleven headers per
 specialization instead of nine, so a replay prints 46 and 31 rows. Both producers set `ROOT` to the checkout of the run

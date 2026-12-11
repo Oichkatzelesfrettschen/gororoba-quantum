@@ -7,9 +7,14 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [ibm-one-open-plan-account/record.md](ibm-one-open-plan-account/record.md) | codex gpt-6.2-sol high and agy Neon high for six rounds, then the Advisor and one hosted Codex round, on the one-account rule for IBM Open Plan cases (PRs 1238 and 1240), and the pair on its guard-test fix (PR 1243) |
+| [research-state-spectral-bound-proved/record.md](research-state-spectral-bound-proved/record.md) | codex gpt-6.2-sol medium and agy Neon medium, then the Advisor, on the citation of the full Lean proof of the spectral bound in the claim and the d = 8 sharpness sentence (PR 1236) |
+| [spinor-moment-hardware-case/record.md](spinor-moment-hardware-case/record.md) | codex gpt-6.2-sol high and agy Neon high, then the Advisor, on the six-qubit hardware case for the spinor-moment equality spinors (PR 1234) |
+| [pathion-quartic/record.md](pathion-quartic/record.md) | codex gpt-6.2-sol high and agy Neon high, then the Advisor, on the sharp quartic Gram certificate of A_5, its equality families and the all-dimension fourth Gram moment (PR 1231) |
 | [research-state-spectral-bound-lean/record.md](research-state-spectral-bound-lean/record.md) | codex gpt-6.2-sol medium and agy Neon medium, then the Advisor, on the citation of the Lean spectral bound in the claim cd-alternativity-spectral-bound (PR 1227) |
 | [spinor-gram-public-bounds/record.md](spinor-gram-public-bounds/record.md) | codex gpt-6.2-sol medium and agy Neon medium, an agy Neon low confirmation, then the Advisor, on the public bounds of the spinor-moment and Gram-spectrum records (PR 1214) |
 | [cd-alternativity-four-block/record.md](cd-alternativity-four-block/record.md) | codex gpt-6.2-sol high and agy Neon high, then the Advisor, on the proof that the maximum of tr M_a^2 on A_5 is 88 (PR 1221) |
+| [cd-falsifier-records/record.md](cd-falsifier-records/record.md) | codex gpt-6.2-sol medium and agy Neon medium on three retained checks: the Hessian law at d = 128 and 256, the Hermitian twist-invariant form at k = 3 and the sedenion zero-divisor predicate on 12000 samples |
 | [cd-alternativity-moment-max/record.md](cd-alternativity-moment-max/record.md) | codex gpt-6.2-sol high and agy Neon high, then the Advisor, on the local-search test of the zero-divisor maximum of tr M_a^2 on A_5 (PR 1218) |
 | [spinor-moment/record.md](spinor-moment/record.md) | the standing pair, the Advisor and four hosted Codex rounds on the sharp spinor-moment inequality check of openai/math family 381 (PR 1209) |
 | [cd-left-gram/record.md](cd-left-gram/record.md) | the standing pair, the Advisor and three hosted Codex rounds on the Gram spectrum of Cayley-Dickson left multiplication (PR 1208) |
@@ -222,10 +227,11 @@ repository-relative; a branch name stands for its worktree.
 | [pathion-gram-moment/](pathion-gram-moment/advisor-agent.md) | Review of the Gram-moment coset-block campaign (PR 1059): codex reviewer, agy Flash red team, justifications, and the Opus agent that called its own Advisor last; round 2 on the pattern basis: codex, agy Neon low, justifications and the Advisor pass |
 | [a5-arc-scripts/](a5-arc-scripts/advisor-agent.md) | Review of the arc-script input paths (PR 1064): justifications and the Opus agent that called its own Advisor last |
 | [cataldo-even-root-count/README.md](cataldo-even-root-count/README.md) | codex daybreak-blue medium and agy Neon medium red team, then the Advisor, on the even root count, the finite-part negative index and the odd throat gauge (PR 1198): a byte-stable record, the winding argument and a fuller threshold reduction |
-||||||| da535fc47
 | [cataldo-tangential-response-sweep/README.md](cataldo-tangential-response-sweep/README.md) | codex daybreak-blue medium and agy Neon medium red team, then the Advisor, on the tangential-response profile sweep (PR 1199): the T4 selection corrected, two reported numbers fixed |
 | [cataldo-odd-gauge-check/README.md](cataldo-odd-gauge-check/README.md) | agy Neon medium red team of the odd throat gauge note, reconciled by the Advisor, then the predictions-first gauge-map check: Lagrangian scope stated, I0 = 0 checked in a general gauge |
 | [cataldo-outer-potential-exact/README.md](cataldo-outer-potential-exact/README.md) | Local pair and Advisor on the exact outer potential and the Olver-Langer tail bound: exact-rational domain endpoints, upward rounding of published bounds, a left-edge split that tiles the exact rectangle, run 5; Robin-start and Whittaker records folded in; three local rounds and the Advisor |
+| [cataldo-threshold-wronskian/record.md](cataldo-threshold-wronskian/record.md) | codex gpt-6.2-sol high and agy Neon high, an agy Neon medium confirmation, then the Advisor, on the zero-energy Wronskian enclosure of the neutral stiffness C* (PR 1225): outward tails and records, real exclusion on [16/5, 10], real-side continuity |
+| [cataldo-kappa-uniform-stop/record.md](cataldo-kappa-uniform-stop/record.md) | codex gpt-6.2-sol high and agy Neon high, then the Advisor, on the stop report of the outer data uniform in kappa: obstructions of the remainder bound and the far side of C*, a finer kernel sample and its k = 0 limit |
 
 The [Tuna projector campaign review](tuna-projector-campaign-review.md) and its
 [model provenance](tuna-projector-campaign-review.json) separate QX conformance, bounded hardware qualification and causal successors.
@@ -394,3 +400,11 @@ The [AGENTS.md chain size gate review](agents-chain-size-gate/record.md) (pull r
 The [build host approvals review](quantum-build-host-approvals/record.md) records the standing pair at high, its repair read and the Advisor on the guide edit that drops the build host from the 15-qubit substrates and the owned hosts for long computations.
 
 The [A_5 relation bullet review](cataldo-a5-nullity-relation/README.md) (pull request 1226) records the agy Carbon low plan, the standing pair at medium and the Advisor on the reconciliation note's statement of how the A_5 null cone relates to light-cone nullity.
+
+The [engineering note review](cataldo-engineering-materials/README.md) (pull request 1228) records the standing pair at high and the Advisor on the engineering and materials note of the omega = 3 Casimir-like wormhole: the trade law bound to its integral measure, the control verdict bound to the retained stiffness record.
+
+The [Riccati outer-tail review](cataldo-outer-tail-riccati/record.md) (pull request 1224) records agy and codex at high on the Taylor-model Riccati enclosure of the outer decaying data, with 16 findings and the reruns they caused.
+
+The [engineering budget record review](cataldo-engineering-budget-record/README.md) (pull request 1235) records the standing pair at high, the Advisor and one hosted Codex round on the exact record of the omega = 3 engineering budget: every written form tied to its definition, the general-omega domains solved for omega, F(3) and A(3) certified by their antiderivatives.
+
+The [omega-factor review](cataldo-engineering-budget-omega-factors/README.md) (pull request 1239) records the standing pair at high and a second adversarial pass on the repair of the proper-volume and affine factors at general omega: one antiderivative serving the certificate and the closed form of F, the exponent of A tied to the lapse for symbolic omega, the product floor 1/2 + 1/(2 omega), and a float integral of the source metric at seven omega; a third pass covers the growth-times record of the two omega = 3 closures: one real growing eigenvalue per spectrum, an integer rounding rule and the plan receipts.

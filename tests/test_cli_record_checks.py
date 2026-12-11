@@ -99,6 +99,13 @@ RECORD_CHECKS = (
     ("scripts/zbmath.py", ".", "check-fields docs/evidence/zbmath-search-fields/fields.json", 6),
     ("scripts/qet_chain_reference.py", ".", "--check docs/evidence/qet-chain-reference/record.json", 9),
     ("scripts/cd_astro_nulling.py", ".", "--check docs/evidence/cd-astro-nulling/result.json", 10),
+    (
+        "scripts/cataldo_engineering_budget.py",
+        ".",
+        "--check docs/evidence/cataldo-engineering-budget/budget.json",
+        8,
+    ),
+    ("scripts/cataldo_growth_times.py", ".", "--check docs/evidence/cataldo-wormhole/growth-times.json", 8),
 )
 
 

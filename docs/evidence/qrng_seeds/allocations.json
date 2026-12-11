@@ -1858,6 +1858,20 @@
    "index": 0
   },
   {
+   "path": "scripts/cd_alternativity_hessian_law.py",
+   "name": "SEED",
+   "value": 59982,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-28T081947Z.json",
+   "index": 300
+  },
+  {
+   "path": "scripts/cd_sedenion_nullity_predicate.py",
+   "name": "SEED",
+   "value": 48362,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-28T081947Z.json",
+   "index": 301
+  },
+  {
    "path": "scripts/tess_tglc_equivalence.py",
    "name": "SYNTHETIC_CUTOUT_SEED",
    "value": 6764,

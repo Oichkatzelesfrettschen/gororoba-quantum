@@ -96,6 +96,30 @@ Python int and Fraction, python-flint `fmpz_mat` ranks of the integer linear sys
   [prior-art reading](../../archive/reviews/a5-twist-invariant-form/prior-art-reading.md), and the Advisor round on
   that reading is settled in [its record](../../archive/reviews/a5-twist-invariant-form/advisor-review-1169.md).
 
+## Hermitian forms under a complex twist at k = 3
+
+[scripts/a5_twist_hermitian_form.py](../../../scripts/a5_twist_hermitian_form.py) writes [hermitian.json](hermitian.json); the
+prediction is [predictions-hermitian.md](predictions-hermitian.md). For a complex diagonal Q, H(Q) is the space of Hermitian
+8 x 8 matrices H with (L^Q_(e_i))^dagger H + H L^Q_(e_i) = 0 for the seven pure basis units. The system has 64 real
+unknowns (36 symmetric, 28 antisymmetric entries of H = S + i A), and its rank over Q comes from python-flint.
+
+| Q | unknowns | rank | dim H(Q) | identity invariant |
+|---|---|---|---|---|
+| I | 64 | 63 | 1 | yes |
+| 3 I | 64 | 63 | 1 | yes |
+| i I | 64 | 64 | 0 | no |
+| (1 + 2 i) I | 64 | 64 | 0 | no |
+| diag(i, 1, 1, 1, 1, 1, 1) | 64 | 64 | 0 | no |
+| diag(1 + i, 2, 1 - i, 1, 1, 1, 1) | 64 | 64 | 0 | no |
+
+- The result agrees with A5-745 on all six cases when "scalar" reads "real scalar". The non-real scalars i I and
+  (1 + 2 i) I give dimension 0, so the scalar half of the criterion needs the real reading in the Hermitian setting.
+- Scope: six cases at k = 3, computed in exact integer arithmetic. The record proves no statement about other levels,
+  non-diagonal Q or non-Hermitian forms. The prose proof above covers the real symmetric case only.
+- Replay: `"$PYTHON" -B -W error scripts/a5_twist_hermitian_form.py --check docs/evidence/a5-twist-invariant-form/hermitian.json`
+  (gate `core-a5-twist-hermitian-form`, about 11 seconds); the self-test includes a corrupted operator that must remove
+  the kernel at Q = I.
+
 ## Reproduce
 
 On a compute host (not the build host), from the repository root:

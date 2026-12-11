@@ -1691,6 +1691,50 @@
     },
     {
       "suite": "core",
+      "cwd": "docs/evidence/a5-quartic-maximum",
+      "cmd": "\"$PYTHON\" -B -W error ../../../ci/replay_check.py identity.json -- sh -c 'exec \"$PYTHON\" -B -W error quartic_identity.py >\"$1\"' sh '{out}'",
+      "name": "core-a5-quartic-identity",
+      "seconds": 0.3,
+      "workers": 1,
+      "replays": [
+        "docs/evidence/a5-quartic-maximum/identity.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error ci/check_quartic_search.py",
+      "name": "core-a5-quartic-stationary-search",
+      "seconds": 3.7,
+      "workers": 2,
+      "replays": [
+        "docs/evidence/a5-quartic-maximum/search.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": "docs/evidence/a5-quartic-maximum",
+      "cmd": "\"$PYTHON\" -B -W error quartic_endpoints.py --check",
+      "name": "core-a5-quartic-frame-distances",
+      "seconds": 12.0,
+      "workers": 2,
+      "replays": [
+        "docs/evidence/a5-quartic-maximum/endpoints.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": "docs/evidence/cd-gram-wick-transfer",
+      "cmd": "\"$PYTHON\" -B -W error ../../../ci/replay_check.py record.json -- sh -c 'exec \"$PYTHON\" -B -W error wick_transfer.py >\"$1\"' sh '{out}'",
+      "name": "core-cd-gram-wick-transfer",
+      "seconds": 9.0,
+      "workers": 2,
+      "replays": [
+        "docs/evidence/cd-gram-wick-transfer/record.json"
+      ]
+    },
+    {
+      "suite": "core",
       "cwd": "gororoba_quantum",
       "cmd": "\"$PYTHON\" -W error ../scripts/spinor_moment_inequality.py --check ../docs/evidence/spinor-moment-inequality/record.json",
       "name": "core-spinor-moment",
@@ -1703,12 +1747,63 @@
     {
       "suite": "core",
       "cwd": "gororoba_quantum",
+      "cmd": "\"$PYTHON\" -W error ../scripts/spinor_moment_hardware_case.py --check ../docs/evidence/spinor-moment-hardware-case/record.json",
+      "name": "core-spinor-moment-hardware-case",
+      "seconds": 15.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/spinor-moment-hardware-case/record.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": "gororoba_quantum",
       "cmd": "\"$PYTHON\" -W error ../scripts/cd_alternativity_moment_max.py --replay-full ../docs/evidence/cd-alternativity-moment-max/record.json",
       "name": "core-cd-alternativity-max",
       "seconds": 30.0,
       "workers": "all",
       "replays": [
         "docs/evidence/cd-alternativity-moment-max/record.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_alternativity_hessian_law.py --check docs/evidence/cd-alternativity-hessian-law/record.json",
+      "name": "core-cd-alternativity-hessian-law",
+      "seconds": 30.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-alternativity-hessian-law/record.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_twist_hermitian_form.py --check docs/evidence/a5-twist-invariant-form/hermitian.json",
+      "name": "core-a5-twist-hermitian-form",
+      "seconds": 30.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-twist-invariant-form/hermitian.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_twist_hermitian_form.py --self-test && \"$PYTHON\" -B -W error -O scripts/a5_twist_hermitian_form.py --self-test",
+      "name": "core-a5-twist-hermitian-form-self-test",
+      "seconds": 60.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_sedenion_nullity_predicate.py --check docs/evidence/cd-astro-nulling/predicate_result.json",
+      "name": "core-cd-sedenion-nullity-predicate",
+      "seconds": 30.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-astro-nulling/predicate_result.json"
       ]
     },
     {
@@ -1839,7 +1934,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error -m pytest -q tests/test_cli_self_tests.py -k group09",
       "name": "core-self-test-09",
-      "seconds": 13.5
+      "seconds": 23.7
     },
     {
       "suite": "core",
@@ -1962,8 +2057,10 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error -m pytest -q tests/test_cli_record_checks.py -k group08",
       "name": "core-record-check-08",
-      "seconds": 10.0,
+      "seconds": 20.3,
       "replays": [
+        "docs/evidence/cataldo-engineering-budget/budget.json",
+        "docs/evidence/cataldo-wormhole/growth-times.json",
         "docs/evidence/cd-one-sided-inverses/record.json"
       ]
     },
@@ -8340,6 +8437,53 @@
       "name": "core-bit4-fez-scan-self-test",
       "seconds": 30,
       "workers": 1
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/structure/reaudit/germ_quotient_lengths.py --self-test",
+      "name": "core-a5-germ-quotient-lengths-self-test",
+      "seconds": 1
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/structure/reaudit/slimgb_degbound.py --self-test",
+      "name": "core-a5-slimgb-degbound-self-test",
+      "seconds": 1
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "if [ \"${GOROROBA_SINGULAR_REQUIRED:-0}\" = 1 ]; then \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/structure/reaudit/germ_quotient_lengths.py --check; else echo \"skipped: Singular 4.4 is absent here; rerun with GOROROBA_SINGULAR_REQUIRED=1 on a host with Singular 4.4 to replay this record\"; exit 77; fi",
+      "name": "core-a5-germ-quotient-lengths",
+      "seconds": 95,
+      "workers": 2,
+      "requires": [
+        "singular"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "if [ \"${GOROROBA_SINGULAR_REQUIRED:-0}\" = 1 ]; then \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/structure/reaudit/slimgb_degbound.py --check; else echo \"skipped: Singular 4.4 is absent here; rerun with GOROROBA_SINGULAR_REQUIRED=1 on a host with Singular 4.4 to replay this record\"; exit 77; fi",
+      "name": "core-a5-slimgb-degbound",
+      "seconds": 200,
+      "workers": 2,
+      "requires": [
+        "singular"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "if [ \"${GOROROBA_SINGULAR_REQUIRED:-0}\" = 1 ]; then \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/structure/reaudit/slimgb_degbound.py --control --check; else echo \"skipped: Singular 4.4 is absent here; rerun with GOROROBA_SINGULAR_REQUIRED=1 on a host with Singular 4.4 to replay this record\"; exit 77; fi",
+      "name": "core-a5-slimgb-degbound-control",
+      "seconds": 330,
+      "workers": 2,
+      "requires": [
+        "singular"
+      ]
     }
   ],
   "excluded": [
