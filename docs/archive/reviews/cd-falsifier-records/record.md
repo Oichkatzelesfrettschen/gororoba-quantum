@@ -39,8 +39,9 @@ The change retains three small checks, each with a prediction written before its
 Twelve findings, all accepted, none refuted. Findings 1 to 4 and 8 to 10 were weaknesses of the checks themselves: a
 seed outside the ledger, a replay that failed on a noise float and accepted corrupted observations, and verdicts that
 passed with missing cases. Each of those got a fix and a self-test case that fails on the broken input. Findings 5 to 7,
-11 and 12 corrected text to what ran. Every regenerated number moved within the stated tolerances, and the law
--4 (R - 8), the nullity 11, the six Hermitian dimensions and the 12000 sedenion nullities came out unchanged.
+11 and 12 corrected text to what ran. The scientific verdicts survived the regeneration: the law -4 (R - 8), the nullity 11, the six Hermitian dimensions and
+the 12000 sedenion nullities came out unchanged. The exploratory lift measurements and the noise-level numbers changed with
+the seed and carry no cross-seed tolerance (the first d = 16 value of R(q) / R(a) for the second lift moved from 2.22 to 2.05).
 
 ## Conventions of neighbor records (second round)
 
@@ -72,5 +73,35 @@ scripts carry pytest files or self-test gates. The source answers:
 
 The three replay gates and the new self-test gate ran through `sh ci/pr_checks.sh gates --gates ...` on the pinned
 interpreter in the capped scope (runner exit 0, four of four passed); gate `core-self-test-09` passed with the two new
-rows. The new test files and `tests/ci/test_self_test_gates.py` passed under `sh ci/pr_checks.sh tests` (27 passed).
+rows. The three new test files passed under `sh ci/pr_checks.sh tests` (27 passed); the default lane selects
+`-m "not audit"`, so it deselected `tests/ci/test_self_test_gates.py`, which the second round ran under `-m audit`.
 The full test suites and a second-platform replay of the float record did not run on the build host.
+
+## Second read
+
+- Readers: `codex` (gpt-6.2-sol, high) and `agy` (Gemini 4 Neon, high), read-only, at head `6fb9b453e`.
+- The first read ran at medium because the tier was read late; the second read at high covers the T3 tier.
+- Fixing commit of every accepted finding: ffb121482.
+
+| # | Reader | Finding | Verdict | Disposition |
+|---|---|---|---|---|
+| 13 | codex, agy | The Hessian replay compared `observed` by shape only and checked the stored verdicts from the stored flags alone, so `max_law_deviation = 1.0` with `law_within_tol` true, or a lift gradient against its count, replayed with exit 0; a nan passed the shape check, a bool passed for a number, and a record without d = 256 passed the verdicts | accepted | `consistency()` recomputes every flag and lift count from the stored observations, for the stored and the fresh record, and requires finite numbers; `same_shape` separates bool, str and finite numbers; the verdicts require exactly the levels of `HESSIAN_DIMS`; the self-test and the pytest file carry seven contradiction cases, six replay cases and two level cases that fail without the check (ffb121482) |
+| 14 | agy | The argument order of `compare` in the self-test reverses the replay | refuted | `compare(new, old)` takes the fresh record first in `main` and the mutated record as `new` in the self-test; the contradiction that matters, a corrupted stored record, is the new `consistency(stored)` case |
+| 15 | codex, agy | The sedenion self-test spliced each mutated class at index 2, so three mutations dropped `re_q_nonzero` and failed K4 for that reason; K2 and K3 passed an empty record; a repeated class and `predicate_true = 0` in the predicate class passed | accepted | each mutation replaces its class by name; the verdicts require the classes to equal `CLASSES` in order, and K4 requires 2000 predicate-true samples in the predicate class and none in the violation classes; ten mutations fail in the self-test and nine parametrized cases in the pytest file (ffb121482) |
+| 16 | codex, agy | The Hermitian verdict accepted a rank of 64 beside dimension 1 | accepted | G4 requires `rank + dimension = unknowns`, and the case list must equal the six names in order; the self-test and the pytest file mutate the rank in range (ffb121482) |
+| 17 | codex | The README called the search end points maximizers of an 11-dimensional family, though the record stores neither termination status nor the end points' tangent gradient | accepted | the README calls them end points, labels the family identification a hypothesis and lists what the record does not store (ffb121482) |
+| 18 | codex, agy | The prediction histories gave the scratch predictions a wider scope: the Hessian scratch held the law and nullity at d = 256 and the law at d = 128 only; the sedenion scratch marked the right nullity exploratory; the Hermitian scratch named other non-scalar twists and had already computed the six cases | accepted | the three prediction files and the ledger row say what the scratch prediction held, what entered when the retained record was written, and that the six Hermitian cases were first computed in scratch (ffb121482) |
+| 19 | codex, agy | This record credited `tests/ci/test_self_test_gates.py` to a lane that deselects it | accepted | corrected above; the second round ran it under `-m audit` (2 passed) |
+| 20 | codex | The review effort sat below the declared T3 tier | accepted | the second read at high above; the first read at medium is stated as such |
+| 21 | codex, agy | The lift tolerance 1e-6 was stated on R(q) instead of on the ratio R(q) / R(a) | accepted | PREDICTIONS.md states the tolerance on the ratio (ffb121482) |
+| 22 | codex | The summary said every regenerated number moved within the stated tolerances | accepted | the summary now separates the verdicts that survived from the exploratory numbers that changed (ffb121482) |
+| 23 | agy | The runner-image entry described only the lift observations as shape-compared | accepted | it now names the `observed` numbers, the `platform` block and the recomputation of the flags (ffb121482) |
+
+## Second-round checks
+
+Self-test and check of the three scripts (exit 0 each, capped scope); the three new test files through
+`sh ci/pr_checks.sh tests tests/scripts/test_cd_alternativity_hessian_law.py tests/scripts/test_cd_sedenion_nullity_predicate.py tests/gororoba_quantum/test_a5_twist_hermitian_form.py`
+(selector: the default `-m "not audit"`; 50 passed, exit 0) and `sh ci/pr_checks.sh tests -m audit tests/ci/test_self_test_gates.py`
+(2 passed, exit 0); gates `core-cd-alternativity-hessian-law`, `core-a5-twist-hermitian-form`,
+`core-a5-twist-hermitian-form-self-test`, `core-cd-sedenion-nullity-predicate` and `core-self-test-09` through
+`sh ci/pr_checks.sh gates` (exit 0, five of five).
