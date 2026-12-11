@@ -5806,6 +5806,77 @@
       "proof_origin": "repository-written"
     },
     {
+      "id": "a5-sharp-quartic-gram-bound",
+      "statement": "Every real pathion x satisfies tr((L_x^T L_x)^2) <= 88 |x|^4. The maximum of tr((L_x^T L_x)^2)/32 - 1 on the unit sphere is 7/4. The unit maximizers in successive octonion blocks are exactly (u,v,-v,u) and (u,v,v,-u), where (2u,2v) is an orthonormal pair of imaginary octonions.",
+      "domain": "algebra",
+      "evidence_class": "mathematical claim",
+      "status": "established",
+      "proof_origin": "repository-written",
+      "boundary": "A written proof whose one exact fact the gate re-derives: FLINT compares integer coefficients in 32 variables. The deficit has 969 nonzero coefficients, and subtracting the nonnegative decomposition cancels every coefficient. Reversing the four-form coefficient at 1247 leaves 24 mismatches. The equality families follow by setting the nonnegative terms to zero. Sharp constants at larger dimensions remain open.",
+      "evidence": [
+        {
+          "path": "docs/evidence/a5-quartic-maximum/identity.json",
+          "sha256": "592b22e2d65cc83ad7c0685d2f7c63a69ce1fd41eaa6758e859935e9df1dc808"
+        }
+      ],
+      "documents": [
+        "docs/evidence/a5-quartic-maximum/README.md",
+        "docs/evidence/a5-quartic-maximum/PREDICTIONS.md"
+      ],
+      "gates": {
+        "core-a5-quartic-identity": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "Real coefficients, Euclidean norm and the signed basis multiplication of cd_core.cd_sign."
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "cd-alternativity-a5-maximum",
+        "cd-alternativity-four-block-form",
+        "cd-alternativity-moment-max"
+      ]
+    },
+    {
+      "id": "a5-quartic-stationary-search",
+      "statement": "The 256 retained dimension-32 sphere starts and their 256 paired mixed starts all end with tr((L_x^T L_x)^2)/|x|^4 within 1e-7 of 88 and unit-tangent gradient norm below 1e-5.",
+      "domain": "algebra",
+      "evidence_class": "numerical or stochastic simulation",
+      "status": "established",
+      "boundary": "One L-BFGS-B search reuses the Gram-spectrum stream. Its retained endpoint range is 87.99999999999994 to 88.00000000000006 and its largest gradient norm is below 5.27e-6. Of 512 runs, 507 report success and five report abnormal line-search termination. The endpoint values and residuals include all five. These observations concern the sampled starts. The successor replay checks distances to both equality components and adjudicates a threshold crossing at the exact binary64 direction.",
+      "evidence": [
+        {
+          "path": "docs/evidence/a5-quartic-maximum/search.json",
+          "sha256": "e1d93af08edfe23bbd7f423e6c42132e4356e16d74e21399cc8eba4cda006e82"
+        },
+        {
+          "path": "docs/evidence/a5-quartic-maximum/endpoints.json",
+          "sha256": "4e5dacbcd8a0a2c4018a3cf814835de4f1e4d07ecb12d2c8684820d797705884"
+        }
+      ],
+      "documents": [
+        "docs/evidence/a5-quartic-maximum/README.md",
+        "docs/evidence/a5-quartic-maximum/PREDICTIONS.md"
+      ],
+      "gates": {
+        "core-a5-quartic-stationary-search": "replay",
+        "core-a5-quartic-frame-distances": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "The retained cd-left-gram-spectrum seed, dimension-32 draws and mixed-start construction."
+      ],
+      "depends_on": [],
+      "related_claims": [
+        "a5-sharp-quartic-gram-bound",
+        "cd-left-gram-free-limit"
+      ],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
       "id": "spinor-moment-inequality-check",
       "statement": "For r = 1 to 6, the homogeneous purity identity 4(t_01 + t_02 + t_03 + d_0) = 16 tr(rho_D^2) - 4|psi|^4 + 3 d_0 + d_1 + d_2 + d_3 (rho_D unnormalized), the step behind Theorem 3.1 of the openai/math family-381 manuscript on polynomial monopole degrees, holds at 32 seeded Gaussian-integer points of the real spinor space V_r in exact integer arithmetic and fails at 32 control points of the ambient complex space; least squares from 64 random starts ends within 1e-9 of min |mu_r|^2 = (1/8) max(4/r - 1, 0) on the unit sphere of V_r at every start, none more than 1e-9 below it; the manuscript's sharpness spinor attains that value at every rank; at r = 3 all 64 returned minimizers have reduced density within 1.7e-8 of I_6/6 in maximum absolute entry on each doublet-times-D factor.",
       "domain": "algebra",
@@ -5869,12 +5940,47 @@
       "superseded_by": null
     },
     {
+      "id": "cd-left-gram-fourth-moment",
+      "statement": "For uniform real operands in every Cayley-Dickson dimension d = 2^n >= 2, E tr((L_a^T L_a)^4)/d equals 8(277d^5 - 4030d^4 + 25730d^3 - 70060d^2 + 113088d - 81280)/(155 d^2 (d+2)(d+4)(d+6)). At d = 1 it equals 1. Its limit 2216/155 rules out weak convergence of the mean empirical spectral measures to Marchenko-Pastur of ratio one.",
+      "domain": "algebra",
+      "evidence_class": "mathematical claim",
+      "status": "established",
+      "proof_origin": "repository-written",
+      "boundary": "A written proof whose finite recurrence the gate re-derives: the binary transfer counts the 105 Wick words by kernels of five binary index variables. Exact integer arithmetic verifies the annihilating recurrence on 374 states for every word. The all-dimension formula follows by induction from the recurrence and initial values. Signed-permutation traces bound the fifth moment by 945, giving uniform integrability of the fourth powers. The limiting spectral law and the limiting mass above four remain open.",
+      "evidence": [
+        {
+          "path": "docs/evidence/cd-gram-wick-transfer/record.json",
+          "sha256": "867d6301a06f3a48211b515bc90ad24d0980e288e484286c30f3f316131a4c16"
+        }
+      ],
+      "documents": [
+        "docs/evidence/cd-gram-wick-transfer/README.md",
+        "docs/evidence/cd-gram-wick-transfer/PREDICTIONS.md"
+      ],
+      "gates": {
+        "core-cd-gram-wick-transfer": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "cd_core.cd_sign doubling convention (a, b)(c, d) = (ac - conj(d) b, da + b conj(c))",
+        "uniform measure on the unit sphere of R^d"
+      ],
+      "depends_on": [
+        "cd-left-gram-exact-moments"
+      ],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "cd-left-gram-free-limit"
+      ]
+    },
+    {
       "id": "cd-left-gram-free-limit",
       "statement": "With seed 34530, sampled spectra of L_a^T L_a for a uniform on the unit sphere of the Cayley-Dickson algebra of dimension d under cd_core.cd_sign give m_3 = 4.889 and m_4 = 13.80 +- 0.22 at d = 1024 and m_4 = 14.01 +- 0.29 and 14.28 +- 0.23 at d = 2048 and 4096 (Marchenko-Pastur: 5 and 14); the mean largest eigenvalue is 4.36, 4.46 and 4.85 at d = 1024, 2048 and 4096 (Marchenko-Pastur edge: 4), about 0.6% of the eigenvalues lie above 4, and at d = 2048 and 4096 the four largest eigenvalues have mean spread 3.0e-14 and 3.2e-14 over 16 and 8 draws (so at most 5e-13 in every draw, since the spread is nonnegative), with mean gaps of 0.26 and 0.29 below them; the untwisted group-algebra control matches its exact chi-square moments at four standard errors and its law at Kolmogorov distance 0.002 at d = 1024.",
       "domain": "algebra",
       "evidence_class": "numerical or stochastic simulation",
       "status": "established",
-      "boundary": "Monte Carlo at the stated seed and sample counts (256 samples through d = 256, 128 at 512, 64 at 1024, 16 at 2048, 8 at 4096), one producer; predictions were committed before each of five stages, and the record keeps the failed ones. The limit law is a conjecture: the claim states sampled values only, and whether the fraction above 4 vanishes as d grows is open. Gate core-cd-left-gram-full recomputes every sample from the seed; core-780 recomputes the samples through d = 128.",
+      "boundary": "Monte Carlo at the stated seed and sample counts (256 samples through d = 256, 128 at 512, 64 at 1024, 16 at 2048, 8 at 4096), one producer; predictions were committed before each of five stages, and the record keeps the failed ones. The exact fourth moment in cd-left-gram-fourth-moment excludes Marchenko-Pastur of ratio one as the weak limit of the mean empirical measures. The fraction above 4 remains open. Gate core-cd-left-gram-full recomputes every sample from the seed; core-780 recomputes the samples through d = 128.",
       "evidence": [
         {
           "path": "docs/evidence/cd-left-gram-spectrum/record.json",
@@ -5899,7 +6005,10 @@
         "singular-sector-split"
       ],
       "supersedes": [],
-      "superseded_by": null
+      "superseded_by": null,
+      "related_claims": [
+        "cd-left-gram-fourth-moment"
+      ]
     },
     {
       "id": "cd-alternativity-moment-max",
@@ -6044,7 +6153,7 @@
       "supersedes": [],
       "superseded_by": null,
       "gates": {},
-      "boundary": "A convexity argument over spectra that meet four BCDI results (arXiv 0905.2987) as summarized in docs/notes/0905.2987.md; it uses no other property of M_a, so it is not sharp for d >= 32. Five reviewers checked the vertex step by hand; no machine-checked proof exists.",
+      "boundary": "A convexity argument over spectra that meet four BCDI results (arXiv 0905.2987) as summarized in docs/notes/0905.2987.md; it uses no other property of M_a, so it is not sharp for d >= 32. Five reviewers checked the vertex step by hand. Lean proves the upper bound from the four facts: CayleyDickson.sum_sq_le_of_spectrum of gororoba-math (lean/GororobaMath/CayleyDickson/MomentSpectrumBound.lean, sha256 3eefc55830eebf4e596d4023e7a90cfa5fc3486a4fe860f2f4266f7703a15ee6, gororoba-math commit 321ac8077de293ce9f00950c98824834213b542b) states it for every real family that meets the four facts, which it takes as hypotheses, and proves no attainment; the four facts and the identification of that family with the spectrum of M_a are not formalized.",
       "documents": [
         "docs/evidence/cd-alternativity-moment-max/README.md",
         "docs/notes/0905.2987.md"

@@ -30,4 +30,6 @@ Eleven findings, six from codex and five from agy, map onto ten items. The fixes
    the receipts state a digest refresh by inspection and name each command not rerun; earlier receipts of this plan
    set that practice. The rerun (a Lean build, self-tests, byte replays) is the owner's decision.
 10. Conjecture (agy): the covariant rotations of the (3,1) subslices separate totally real triples from triples
-    holding a complex line. **Not tested**; the boost half follows from item 4. Outside this change.
+    holding a complex line. **Refuted** after the merge: on each of the 20 frames (a, b, c; 26) with a, b, c among
+    1, 3, 4, 5, 6, 7, the block constraints of `scripts/a5_null_slice_covariance_blocks.py` admit all 3 rotations and
+    no boost (exact over Q; the full frame returns 8, 8, 0 as row A5-615 records). The prediction preceded the run.

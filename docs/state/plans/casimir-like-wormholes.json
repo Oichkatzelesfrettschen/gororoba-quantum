@@ -8,12 +8,13 @@
     "docs/notes/papers/2611.20168.md",
     "scripts/cataldo_wormhole_bounds.py",
     "scripts/cataldo_wormhole_ledger.py",
-    "scripts/cataldo_wormhole_stability.py"
+    "scripts/cataldo_wormhole_stability.py",
+    "docs/notes/topics/casimir-wormhole-engineering-materials.md"
   ],
   "state": "active",
   "scope": "General-omega identities, tidal and transit bounds, the evidence ladder (Lamoreaux, Schine, White 2021, Mallett, arXiv:2506.05534), radial stability of even modes under declared closures, the Lean successor module in gororoba-math, and adjudication of the private ChatGPT wormhole and Casimir claims; no provider jobs.",
   "owner": "casimir-like-wormholes research",
-  "next_action": "Open: the even-branch count, identity, outer-tail remainder and indefinite-form bound of the stiffness law; the Rust module from the Lean statements. The odd-gauge and tangential-response step closed on predictions-first records. The model-independent step closed on its stop report.",
+  "next_action": "Open: the even-branch count, identity, outer-tail remainder and indefinite-form bound of the stiffness law; the Rust module from the Lean statements; the engineering budget record and the plate and throat-response probes of the engineering note. The odd-gauge and tangential-response step closed on predictions-first records. The model-independent step closed on its stop report.",
   "reconciliation": {
     "status": "verified",
     "note": "Audited against main c6ad55197 and the merged PRs 1146 to 1148 and gororoba-math 172; the omega = 3 reproduction keeps its bytes and the extensions live in two new scripts."
@@ -3003,6 +3004,24 @@
           "scope_sha256": "a35ad9a2779dc77f944ddbfd5f49cb1c8af2e73a4b729832f7e41fc15cb7b94c"
         }
       ]
+    },
+    {
+      "id": "engineering-budget-record",
+      "action": "Move docs/evidence/cataldo-engineering-budget/engineering_budget.py to the record pattern and check the general-omega product of docs/notes/topics/casimir-wormhole-engineering-materials.md (items E1 and E4).",
+      "acceptance": "The script takes --out, --check and --self-test, asserts the closed-form identities before rounding, rejects three mutants (a one-end integral, a flipped stress sign, a one-plate mass allowance) and runs under a gate; a symbolic two-sided coordinate-volume integral gives ((1 + omega)/omega)^2/(8 pi) with regressions at omega = -3/2, 1/2, 1 and 3, the cut at r_max for omega = 1/2 gives (1 + omega)^2/(8 pi), and F(3) and A(3) equal the retained values; or a stop report names the obstruction.",
+      "state": "todo"
+    },
+    {
+      "id": "plate-realism-probes",
+      "action": "Run items E2 and E3 of docs/notes/topics/casimir-wormhole-engineering-materials.md predictions-first and open the E7 sources on the page.",
+      "acceptance": "A retained record gives the zero-temperature Lifshitz reduction factor of gold and of silicon at 10, 30, 100 and 300 nm against the falsifier of E2; a retained record gives the energy-to-mass gain of one declared perforated geometry against the graphene-pair baseline, claimed on the fill fractions it tested and no wider; each [U] value is cited to an opened page or withdrawn; a probe that cannot run closes by a stop report naming its obstruction.",
+      "state": "todo"
+    },
+    {
+      "id": "throat-response-probes",
+      "action": "Run items E5 and E6 of docs/notes/topics/casimir-wormhole-engineering-materials.md predictions-first.",
+      "acceptance": "A retained record gives the neutral stiffness root on the slope closure and each root with Re(s) > 0 found above it on the tested range of C, or reports none found with its search bounds; a retained record compares a matched thin-shell geometry with the bare throat in one stated measure, junction stress and both exteriors included; each item closes on its record or on a stop report naming its obstruction.",
+      "state": "todo"
     }
   ]
 }
