@@ -1,0 +1,146 @@
+{
+ "classes": [
+  {
+   "class": "predicate_true",
+   "conditions_held": [
+    2000,
+    2000,
+    2000,
+    2000
+   ],
+   "left_nullity": {
+    "4": 2000
+   },
+   "predicate_mismatches": 0,
+   "predicate_true": 2000,
+   "right_differs_from_left": 0,
+   "right_nullity": {
+    "4": 2000
+   },
+   "samples": 2000,
+   "sha256": "e1f2f482f8cedc9799c03af66d4bd093015adaefc33b197a4d08ae8079112688"
+  },
+  {
+   "class": "re_p_nonzero",
+   "conditions_held": [
+    0,
+    2000,
+    2000,
+    2000
+   ],
+   "left_nullity": {
+    "0": 2000
+   },
+   "predicate_mismatches": 0,
+   "predicate_true": 0,
+   "right_differs_from_left": 0,
+   "right_nullity": {
+    "0": 2000
+   },
+   "samples": 2000,
+   "sha256": "ca0876024a0665ca26f114f219d403e5815d9bfdff5a296aeb115c0e14a727a0"
+  },
+  {
+   "class": "re_q_nonzero",
+   "conditions_held": [
+    2000,
+    0,
+    2000,
+    2000
+   ],
+   "left_nullity": {
+    "0": 2000
+   },
+   "predicate_mismatches": 0,
+   "predicate_true": 0,
+   "right_differs_from_left": 0,
+   "right_nullity": {
+    "0": 2000
+   },
+   "samples": 2000,
+   "sha256": "bcda1512c2ca059b1fd72132cbd93b9c54c2e809a79ad2ee84f510ddc9b9b900"
+  },
+  {
+   "class": "norm_differs",
+   "conditions_held": [
+    2000,
+    2000,
+    0,
+    2000
+   ],
+   "left_nullity": {
+    "0": 2000
+   },
+   "predicate_mismatches": 0,
+   "predicate_true": 0,
+   "right_differs_from_left": 0,
+   "right_nullity": {
+    "0": 2000
+   },
+   "samples": 2000,
+   "sha256": "e8e67c0ee004e3e8e18336e402adb23ec6ccfcd5adceb1768802832ac4a6588c"
+  },
+  {
+   "class": "not_orthogonal",
+   "conditions_held": [
+    2000,
+    2000,
+    2000,
+    0
+   ],
+   "left_nullity": {
+    "0": 2000
+   },
+   "predicate_mismatches": 0,
+   "predicate_true": 0,
+   "right_differs_from_left": 0,
+   "right_nullity": {
+    "0": 2000
+   },
+   "samples": 2000,
+   "sha256": "64c81c6719afecbf50e866e7da6235f8cdf4782320f4d7811587ce182b09c5a0"
+  },
+  {
+   "class": "uniform_-3_3",
+   "conditions_held": [
+    243,
+    257,
+    48,
+    69
+   ],
+   "left_nullity": {
+    "0": 2000
+   },
+   "predicate_mismatches": 0,
+   "predicate_true": 0,
+   "right_differs_from_left": 0,
+   "right_nullity": {
+    "0": 2000
+   },
+   "samples": 2000,
+   "sha256": "72ca58d01f1695a6ee751481951080b3a6f84d052c62ed8400fea42fc2fc4de3"
+  }
+ ],
+ "controls": [
+  {
+   "control": "e1 + e10",
+   "left_nullity": 4,
+   "predicate": true,
+   "right_nullity": 4
+  },
+  {
+   "control": "e1",
+   "left_nullity": 0,
+   "predicate": false,
+   "right_nullity": 0
+  }
+ ],
+ "schema": "cd-sedenion-nullity-predicate/1",
+ "seed": 48362,
+ "verdicts": {
+  "K1_controls": true,
+  "K2_predicate": true,
+  "K3_right_equals_left": true,
+  "K4_counts": true
+ }
+}

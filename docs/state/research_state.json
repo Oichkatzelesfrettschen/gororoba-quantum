@@ -6047,6 +6047,100 @@
       ]
     },
     {
+      "id": "cd-alternativity-hessian-law",
+      "statement": "For R(a) = tr M_a^2 / |a|^4 on the Cayley-Dickson algebras under cd_core.cd_sign: L-BFGS from 64 Gaussian starts at d = 128 and 16 at d = 256 ends every start at the top-dimensional zero-divisor value 1368 and 5464 within 1e-6 (excess at most 3.7e-12); at each end point the lowest eigenvalue of the analytic tangent Hessian equals -4 (R - 8), that is -5440 and -21824, within 7.3e-11, and exactly 11 tangent eigenvalues lie within 1e-6 times the bound of zero. With the retained values -64, -320 and -1344 at d = 16, 32 and 64 of cd-alternativity-moment-max, the law holds at five levels. At three maximizers per level d = 16, 32 and 64, the lift ((a, 0) + e_d (a, 0)) / sqrt 2 has R = 2 R(a) and tangent gradient norm at most 1.1e-5, and the lift (a, e_1 a) / sqrt 2 has tangent gradient norm 39.2 to 581.7.",
+      "domain": "algebra",
+      "evidence_class": "numerical or stochastic simulation",
+      "status": "established",
+      "boundary": "Floating-point values from a local search at the stated starts, one producer; they support, and cannot prove, the law -4 (R - 8) above d = 64 or that the maximizers form an 11-dimensional family there. The doubling lead (a lifted saddle below the bound landing on a saddle of value 4 R - 8) stays untested: both lifts start from maximizers, and the first is near-critical at R = 2 R(a) while the second is not critical. Predictions were written before the first run. Gate core-cd-alternativity-hessian-law recomputes the whole record from the seed. The scratch predictions that both lifts reach R = 4 R - 8 failed on maximizer inputs. The record names its platform (AMD Ryzen 5 5600X3D, numpy 2.5.4, X86_V3, OpenBLAS Haswell core).",
+      "evidence": [
+        {
+          "path": "docs/evidence/cd-alternativity-hessian-law/record.json",
+          "sha256": "8ed24e380dbc2d7a95c3a878c46666066ecce280d1187a20421d7865788eebba"
+        }
+      ],
+      "documents": [
+        "docs/evidence/cd-alternativity-hessian-law/README.md",
+        "docs/evidence/cd-alternativity-hessian-law/PREDICTIONS.md"
+      ],
+      "gates": {
+        "core-cd-alternativity-hessian-law": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "cd_core.cd_sign doubling convention (a, b)(c, d) = (ac - conj(d) b, da + b conj(c))",
+        "BCDI Theorem 8.2 value R = 8 + (4^(n-1) - 16)/3 as stated in docs/notes/0905.2987.md"
+      ],
+      "depends_on": [
+        "cd-alternativity-moment-max"
+      ],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "cd-alternativity-moment-max"
+      ]
+    },
+    {
+      "id": "a5-twist-hermitian-form",
+      "statement": "At k = 3 (the 8-dimensional Cayley-Dickson algebra under cd_core), with L^Q_u v = (uv + vu)/2 + Q((uv - vu)/2) for a complex diagonal twist Q of the pure subspace, the space of Hermitian 8 x 8 matrices H with (L^Q_(e_i))^dagger H + H L^Q_(e_i) = 0 for the seven pure basis units has dimension 1 at Q = I and 3 I (the identity lies in it) and dimension 0 at Q = i I, (1 + 2 i) I, diag(i, 1, 1, 1, 1, 1, 1) and diag(1 + i, 2, 1 - i, 1, 1, 1, 1). Each system has 64 real unknowns and rank 63 or 64. The real-symmetric criterion A5-745 agrees on all six cases when scalar reads as real scalar.",
+      "domain": "algebra",
+      "evidence_class": "exact finite certificate",
+      "status": "established",
+      "boundary": "Exact integer ranks on six cases at k = 3, one producer; the record proves nothing for other levels, non-diagonal twists or non-Hermitian forms, and A5-745 itself is a prose proof for the real symmetric case. The non-real scalars i I and (1 + 2 i) I give dimension 0, so the scalar half of A5-745 holds in the Hermitian setting only with scalar read as real scalar. The prediction was written before the first run of the retained script.",
+      "evidence": [
+        {
+          "path": "docs/evidence/a5-twist-invariant-form/hermitian.json",
+          "sha256": "73fc9fa39183b2ef159a5b44d7992fbac8f7340eb4759c53b582033c26faa60b"
+        }
+      ],
+      "documents": [
+        "docs/evidence/a5-twist-invariant-form/README.md",
+        "docs/evidence/a5-twist-invariant-form/predictions-hermitian.md"
+      ],
+      "gates": {
+        "core-a5-twist-hermitian-form": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "cd_core.cd_multiply_exact product at dimension 8",
+        "twisted product x <>_Q y = (xy + yx)/2 + Q((xy - yx)/2) extended complex-linearly"
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": []
+    },
+    {
+      "id": "cd-sedenion-nullity-predicate",
+      "statement": "On 12000 integer vectors a = (p, q) of the sedenion algebra A_4 under cd_core (2000 with the predicate true by rejection sampling with entries in -2..2, not deduplicated; 2000 for each of the four conditions Re p = 0, Re q = 0, |p|^2 = |q|^2 and <p, q> = 0 violated alone; 2000 uniform in -3..3; fixed seed 48362), the exact rank over Q gives left-multiplication nullity 4 on all 2000 predicate-true vectors and 0 on the other 10000, with no mismatch; the right-multiplication nullity equals the left nullity on every sample; the controls e_1 + e_10 and e_1 have nullity 4 and 0 on both sides.",
+      "domain": "algebra",
+      "evidence_class": "exact finite certificate",
+      "status": "established",
+      "boundary": "Exact integer ranks on the stated samples, one producer; the predicate is the theorem of Biss, Dugger and Isaksen (arXiv math/0511691) as cited in docs/evidence/cd-astro-nulling/README.md, and this record proves nothing beyond the 12000 samples. The equality of left and right nullity is observed with no derivation. The prediction was written before the first run of the retained script.",
+      "evidence": [
+        {
+          "path": "docs/evidence/cd-astro-nulling/predicate_result.json",
+          "sha256": "42e76d02d1fb4e9d3f6e70bce7814d4b1cf9fd5b0ce11bc608c8b3dd1b618379"
+        }
+      ],
+      "documents": [
+        "docs/evidence/cd-astro-nulling/README.md",
+        "docs/evidence/cd-astro-nulling/predictions-predicate.md"
+      ],
+      "gates": {
+        "core-cd-sedenion-nullity-predicate": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "cd_core.cd_multiply_exact product at dimension 16",
+        "numpy default_rng stream of the pinned numpy for the fixed seed (the sample digests bind it)"
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": []
+    },
+    {
       "id": "cd-alternativity-spectral-bound",
       "statement": "For unit a in the Cayley-Dickson algebra of dimension d = 2^n >= 8, R(a) = tr M_a^2 <= d^2/8 - d + 8 with M_a = L_a^T L_a: 8, 24, 104 and 456 at d = 8, 16, 32 and 64. The bound is the maximum of the sum of squares over spectra that contain 1 (BCDI Proposition 3.13), sum to d (3.17), come in blocks of four equal values (3.20) and lie in [0, d/8] (Corollary 4.8), attained at the vertex with one block at d/8 and one at d/8 - 1. It is sharp at d = 8 and 16, where top-dimensional zero divisors reach it, and exceeds the zero-divisor value 88 at d = 32.",
       "domain": "algebra",
