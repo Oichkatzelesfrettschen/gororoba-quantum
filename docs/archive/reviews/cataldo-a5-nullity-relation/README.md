@@ -26,9 +26,11 @@ Eleven findings, six from codex and five from agy, map onto ten items. The fixes
 7. `[R]` needs the explanatory record (codex 6). **Fixed**: the null-slice record is linked. Advisor: holds.
 8. The receipts named rows A5-612 to A5-621 and said no record changed (codex 6, agy 5). **Fixed**: regenerated from
    the bytes of `origin/main`, each naming what its step's acceptance reads. Advisor: regenerate, do not hand-edit.
-9. The plan-tracker runbook says a revalidation reruns the acceptance (codex 1, agy 4). **Fixed in part, boundary**:
-   the receipts state a digest refresh by inspection and name each command not rerun; earlier receipts of this plan
-   set that practice. The rerun (a Lean build, self-tests, byte replays) is the owner's decision.
+9. The plan-tracker runbook says a revalidation reruns the acceptance (codex 1, agy 4). **Fixed** after the merge, on
+   the owner's decision: the receipts of the merge state a digest refresh by inspection, and the eight steps then took
+   receipts from a rerun at 5f73eec9a. The self-tests, the record replays and 63 tests pass in the runner image, a full
+   stability search reproduces the retained shooting section at all 326 leaves, and gororoba-math `sh ci/check.sh`
+   passes at 53ebc0759, the commit whose Cataldo modules carry the digests the note cites.
 10. Conjecture (agy): the covariant rotations of the (3,1) subslices separate totally real triples from triples
     holding a complex line. **Refuted** after the merge: on each of the 20 frames (a, b, c; 26) with a, b, c among
     1, 3, 4, 5, 6, 7, the block constraints of `scripts/a5_null_slice_covariance_blocks.py` admit all 3 rotations and
