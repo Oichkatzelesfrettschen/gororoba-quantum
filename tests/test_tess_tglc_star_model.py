@@ -28,6 +28,7 @@ SEED_REF = "qrng:docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json#1"
 @pytest.fixture(scope="module")
 def scene():
     seed = qrng_seeds.resolve(SEED_REF)[0]
+    require(seed == 6764)
     data = harness.synthetic_cutout(seed)
     wcs = WCS(fits.Header.fromstring(data["header"], sep="\n"))
     source = source_from_arrays(
