@@ -3042,6 +3042,38 @@
           ],
           "revision": "3695be1c1bc4d34a58fa4088fae8486ae4b47dfa",
           "scope_sha256": "bf80cacb1c8a4727256c476df9726d95749d990be9df48704ae32eccd84ac918"
+        },
+        {
+          "result": "Completion after the hosted Codex round, superseding the receipt at 3695be1c1: the one hosted finding is fixed in 3175d5199 (the regression rows, the sign of each closed form and the growth time of each retained root map through the process pool; the record bytes are unchanged). The script takes --out, --check and --self-test, settles the closed-form identities on exact expressions before any rounding and rejects the three mutants, each by its named requirement; rows of gates core-self-test-09 and core-record-check-08 run the self-test and the byte replay. The symbolic two-sided coordinate-volume integral gives pi tau I^2/(c^4/G)^3 = ((1 + omega)/omega)^2/8, with 1/72, 9/8, 1/2 and 2/9 at omega = -3/2, 1/2, 1 and 3 against the retained ledger rows; the cut at r_max for omega = 1/2 gives 9/32; F(3) and A(3) follow from their antiderivatives and lie within two units in the last place of the retained floats. All 164 values of the first record compare equal. Review: codex and agy at high, the Advisor, one hosted Codex round; 23 items, 14 fixed, 6 boundaries, 1 refuted, 1 erratum and 1 not adopted. Twenty-one bounded tests, the self-test (also under -O) and the byte replay pass on x86-64 under Python 3.14.10.",
+          "observed_at": "2026-12-11T06:06:17+00:00",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_engineering_budget.py",
+              "sha256": "e7bcb0ddb4e1131c91c53971940e0c55e1360ad53a6a8588a5540ac93356758e"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_engineering_budget.py",
+              "sha256": "3f3b2b3e6cdbeb98b981b88719b7ba88cc2ac9f41213c5a0143aa2f51d819776"
+            },
+            {
+              "ref": "docs/evidence/cataldo-engineering-budget/budget.json",
+              "sha256": "a8841b959db9338a087c53bdc2aa85ac09ff931f06719525c49005eea788f3db"
+            },
+            {
+              "ref": "docs/evidence/cataldo-engineering-budget/prediction.md",
+              "sha256": "e6c25ccc172ca670a9ed7c5ef6dbbf3caebf44d5a0371be5b6b3c8aea0848614"
+            },
+            {
+              "ref": "docs/evidence/cataldo-engineering-budget/README.md",
+              "sha256": "fab3e474d956bdf0d784322648c59fca628b835e38c4416620bde803f9e852d5"
+            },
+            {
+              "ref": "docs/archive/reviews/cataldo-engineering-budget-record/README.md",
+              "sha256": "fc19d3444fa54e0c474a1999376a335c868c7370baabdad0460aa4d9290a4bc7"
+            }
+          ],
+          "revision": "896c70a9b03540768b2403a22bb91661c3ed37dc",
+          "scope_sha256": "bf80cacb1c8a4727256c476df9726d95749d990be9df48704ae32eccd84ac918"
         }
       ]
     },
