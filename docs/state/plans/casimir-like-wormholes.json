@@ -14,7 +14,7 @@
   "state": "active",
   "scope": "General-omega identities, tidal and transit bounds, the evidence ladder (Lamoreaux, Schine, White 2021, Mallett, arXiv:2506.05534), radial stability of even modes under declared closures, the Lean successor module in gororoba-math, and adjudication of the private ChatGPT wormhole and Casimir claims; no provider jobs.",
   "owner": "casimir-like-wormholes research",
-  "next_action": "Open: the even-branch count, identity, outer-tail remainder and indefinite-form bound of the stiffness law; the Rust module from the Lean statements; the engineering budget record and the plate and throat-response probes of the engineering note. The odd-gauge and tangential-response step closed on predictions-first records. The model-independent step closed on its stop report.",
+  "next_action": "Open: the even-branch count, identity, outer-tail remainder and indefinite-form bound of the stiffness law; the Rust module from the Lean statements; the plate and throat-response probes of the engineering note. The odd-gauge and tangential-response step closed on predictions-first records. The model-independent step closed on its stop report. The engineering budget record step closed on its exact record.",
   "reconciliation": {
     "status": "verified",
     "note": "Audited against main c6ad55197 and the merged PRs 1146 to 1148 and gororoba-math 172; the omega = 3 reproduction keeps its bytes and the extensions live in two new scripts."
@@ -3009,7 +3009,41 @@
       "id": "engineering-budget-record",
       "action": "Move docs/evidence/cataldo-engineering-budget/engineering_budget.py to the record pattern and check the general-omega product of docs/notes/topics/casimir-wormhole-engineering-materials.md (items E1 and E4).",
       "acceptance": "The script takes --out, --check and --self-test, asserts the closed-form identities before rounding, rejects three mutants (a one-end integral, a flipped stress sign, a one-plate mass allowance) and runs under a gate; a symbolic two-sided coordinate-volume integral gives ((1 + omega)/omega)^2/(8 pi) with regressions at omega = -3/2, 1/2, 1 and 3, the cut at r_max for omega = 1/2 gives (1 + omega)^2/(8 pi), and F(3) and A(3) equal the retained values; or a stop report names the obstruction.",
-      "state": "todo"
+      "state": "done",
+      "receipts": [
+        {
+          "result": "Completion: scripts/cataldo_engineering_budget.py takes --out, --check and --self-test, settles the closed-form identities on exact expressions before any rounding and rejects the three mutants (a one-end integral, a flipped radial stress, a one-plate mass allowance), each by its named requirement; rows of gates core-self-test-09 and core-record-check-08 run the self-test and the byte replay. The symbolic two-sided coordinate-volume integral gives pi tau I^2/(c^4/G)^3 = ((1 + omega)/omega)^2/8, with 1/72, 9/8, 1/2 and 2/9 at omega = -3/2, 1/2, 1 and 3 against the retained ledger rows; the cut at r_max for omega = 1/2 gives 9/32 = (1 + omega)^2/8; F(3) = pi/sqrt(3) and A(3) = 4 pi/(9 sqrt(3)) follow from their antiderivatives and lie within two units in the last place of the retained floats and within 1e-60 of ball quadratures. All 164 values of the first record compare equal, as the prediction record states before the run. Review: codex and agy at high, then the Advisor; 22 items, 13 fixed, 6 boundaries, 1 refuted, 1 erratum and 1 not adopted. Twenty-one bounded tests, the self-test (also under -O) and the byte replay pass on x86-64 under Python 3.14.10, and the hosted checks pass on merged head 56c7c71b3. Open and outside this step: F(omega) and A(omega) away from omega = 3, and a retained record of the slope-closure multiplier.",
+          "observed_at": "2026-12-11T05:49:19+00:00",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_engineering_budget.py",
+              "sha256": "e27b7c95fff0afda532526982cb9a9959840c76443fe639114d6f20afcf22016"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_engineering_budget.py",
+              "sha256": "3f3b2b3e6cdbeb98b981b88719b7ba88cc2ac9f41213c5a0143aa2f51d819776"
+            },
+            {
+              "ref": "docs/evidence/cataldo-engineering-budget/budget.json",
+              "sha256": "a8841b959db9338a087c53bdc2aa85ac09ff931f06719525c49005eea788f3db"
+            },
+            {
+              "ref": "docs/evidence/cataldo-engineering-budget/prediction.md",
+              "sha256": "e6c25ccc172ca670a9ed7c5ef6dbbf3caebf44d5a0371be5b6b3c8aea0848614"
+            },
+            {
+              "ref": "docs/evidence/cataldo-engineering-budget/README.md",
+              "sha256": "fab3e474d956bdf0d784322648c59fca628b835e38c4416620bde803f9e852d5"
+            },
+            {
+              "ref": "docs/archive/reviews/cataldo-engineering-budget-record/README.md",
+              "sha256": "0f8ca3d53505fd381d67ae342d5bbb9099dae8af6a7053a291c589c0b155ae46"
+            }
+          ],
+          "revision": "3695be1c1bc4d34a58fa4088fae8486ae4b47dfa",
+          "scope_sha256": "bf80cacb1c8a4727256c476df9726d95749d990be9df48704ae32eccd84ac918"
+        }
+      ]
     },
     {
       "id": "plate-realism-probes",
