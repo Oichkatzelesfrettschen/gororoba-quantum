@@ -3334,7 +3334,25 @@
       "id": "plate-realism-probes",
       "action": "Run items E2 and E3 of docs/notes/topics/casimir-wormhole-engineering-materials.md predictions-first and open the E7 sources on the page.",
       "acceptance": "A retained record gives the zero-temperature Lifshitz reduction factor of gold and of silicon at 10, 30, 100 and 300 nm against the falsifier of E2; a retained record gives the energy-to-mass gain of one declared perforated geometry against the graphene-pair baseline, claimed on the fill fractions it tested and no wider; each [U] value is cited to an opened page or withdrawn; a probe that cannot run closes by a stop report naming its obstruction.",
-      "state": "todo"
+      "state": "done",
+      "receipts": [
+        {
+          "result": "factors.json gives the zero-temperature Lifshitz factors of plasma- and Drude-model gold and of silicon at 10, 30, 100 and 300 nm; the claim of E2 holds for the three model plates, and 3 of the 12 predicted range cells miss. The coated-disk gain is claimed only at its tested fill fractions on two sheet models: the graphene sheet loses at all five (0.53 to 0.91) and the plasma sheet gains in 24 of 25 cells, up to 3.452, so the claim of E3 depends on the sheet model. Each E7 value stands beside an opened page; the 130 GPa of Lee et al. is read on p. 388 of the publisher PDF, fetched on the owner's instruction of 2026-12-11. The README keeps the prediction deviations and the homogenization limits.",
+          "observed_at": "2026-12-11T21:59:37Z",
+          "revision": "5a909921db9cdc9670201473692a24dc8aeb4a31",
+          "evidence": [
+            {
+              "ref": "docs/evidence/cataldo-plate-realism/factors.json",
+              "sha256": "02c08c0f463f18604453064c1ed5e745b7574cb52444804016efc4fa5cd45dd6"
+            },
+            {
+              "ref": "docs/evidence/cataldo-plate-realism/prediction.md",
+              "sha256": "219f106a6ee580484cb43b48051bcae1592abd9b286ac4f4e2a6cf113ba51d47"
+            }
+          ],
+          "scope_sha256": "426f6f7aebe9ea2a41c630e27ac962589cc8249886928e733048371b855a925f"
+        }
+      ]
     },
     {
       "id": "throat-response-probes",

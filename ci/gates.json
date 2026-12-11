@@ -1950,6 +1950,13 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error -m pytest -q tests/test_cli_self_tests.py -k group10",
+      "name": "core-self-test-10",
+      "seconds": 21.2
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error -m pytest -q tests/test_cli_record_checks.py -k group01",
       "name": "core-record-check-01",
       "seconds": 23.6
@@ -2093,6 +2100,16 @@
       "seconds": 22.0,
       "replays": [
         "docs/evidence/cd-astro-nulling/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error -m pytest -q tests/test_cli_record_checks.py -k group11",
+      "name": "core-record-check-11",
+      "seconds": 92.4,
+      "replays": [
+        "docs/evidence/cataldo-plate-realism/factors.json"
       ]
     },
     {

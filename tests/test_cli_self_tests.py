@@ -88,6 +88,7 @@ SELF_TESTS = (
     ("scripts/cd_sedenion_nullity_predicate.py", ".", 9),
     ("scripts/cataldo_engineering_budget.py", ".", 9),
     ("scripts/cataldo_growth_times.py", ".", 9),
+    ("scripts/cataldo_plate_realism.py", ".", 10),
 )
 
 
