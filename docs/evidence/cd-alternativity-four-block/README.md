@@ -108,7 +108,12 @@ E1 and E2 are exploratory exact checks added after Q3 failed. They establish the
   - three exact facts this record checks: Q1, E1 and E2.
   BCDI Theorem 8.2 identifies 88 as the value of a top-dimensional zero divisor, and BCDI Lemma 3.5 with
   Propositions 3.10 and 3.17 gives the reduction a second way.
-- **Not machine-checked.** The proof has not been formalized in Lean.
+- **Machine-checked.** Lean proves the bound and a unit that attains 88 without the G2 assumption:
+  `CayleyDickson.Tower.trace_gram_mul_gram_le_five` and `CayleyDickson.Tower.exists_trace_gram_mul_gram_eq_five` in
+  gororoba-math `lean/GororobaMath/CayleyDickson/GramQuarticLevelFive.lean` (sha256
+  23d19f774e49fe73f806f1e3d9a34e8aef3e39741bacff3ede95c13ca3a2a001, commit 53ebc0759), by a sum-of-squares certificate.
+  Rocq proves the same bound as `RecursiveGram.recursive_bound` in `rocq/quantum/A5QuarticOperator.v` at that commit.
+  The claim `cd-alternativity-a5-maximum` of `docs/state/research_state.json` carries the digests of both.
 - **Open.** The analogue at d = 64 (344) and above. The block form there has more blocks, and no record tests it.
 
 ## Corrections to the alternativity record
