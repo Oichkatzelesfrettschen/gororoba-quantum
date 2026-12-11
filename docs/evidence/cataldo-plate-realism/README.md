@@ -25,7 +25,7 @@ Each arXiv PDF is the exact version named, identified by sha256; reading copies 
 | Drosdoff and Woods, *Casimir forces and graphene sheets*, Phys. Rev. B 82, 155459 (2010) | [arXiv:1007.1231v1](https://arxiv.org/abs/1007.1231v1) | `dc8ca88b32aefd575574be5dfa25e85eeface2b9a7b209c688821e79a8cf52bd` | pp. 7, 11 and 12: the sheet conductance, eqs. 30 to 33, the ratio 0.00538 |
 | Castro Neto, Guinea, Peres, Novoselov and Geim, *The electronic properties of graphene*, Rev. Mod. Phys. 81, 109 (2009) | [arXiv:0709.1163v2](https://arxiv.org/abs/0709.1163v2) | `511bb6291782619c7eac6c8fc8461eb5aa5345727a1914656bb41bc0b5b604bb` | pp. 2, 4 and 12: the carbon-carbon distance and the interlayer spacing |
 | Visser, Kar and Dadhich, *Traversable wormholes with arbitrarily small energy condition violations*, Phys. Rev. Lett. 90, 201102 (2003) | [arXiv:gr-qc/0301003v2](https://arxiv.org/abs/gr-qc/0301003v2) | `0f351cbc271ddaf20dfbbb0c5b4adff423b45f50866eac8677e328a68633e296` | pp. 2 and 3: eqs. 9, 13 and 21 |
-| Lee, Wei, Kysar and Hone, *Measurement of the elastic properties and intrinsic strength of monolayer graphene*, Science 321, 385 (2008) | [doi:10.1126/science.1157996](https://doi.org/10.1126/science.1157996) | none: closed access | the published abstract alone, as indexed by OpenAlex; the article pages are unread |
+| Lee, Wei, Kysar and Hone, *Measurement of the elastic properties and intrinsic strength of monolayer graphene*, Science 321, 385 (2008) | [doi:10.1126/science.1157996](https://doi.org/10.1126/science.1157996), publisher PDF | `50b9ab52890f8e95ee5f50df219eaeea5abcb0baea85ce1cc6bf9bad39424686` | pp. 385, 386 and 388: the abstract, the effective thickness `h = 0.335 nm`, the intrinsic strength 42 N/m and the intrinsic stress 130 GPa |
 
 ## E2: reduction factors of real plates
 
@@ -157,7 +157,7 @@ bytes. Each input and each reading named by item E7 now stands beside a page:
 | graphene pair areal mass 1.526e-6 kg/m^2 | 1.521e-6 kg/m^2: two carbon-12 atoms a cell of area `(3 sqrt(3) / 2) d^2`, two sheets, `d` = 1.42 A (Castro Neto et al. pp. 2 and 4) | 1.003 | cited; derived from the page |
 | graphite interlayer spacing 0.335 nm | 3.4 A (Castro Neto et al. p. 12) | 0.9853 | cited; inside the 5 percent of the falsifier, the page printing two digits |
 | stress-matched gap 0.3002 nm as the order of a lattice spacing | lattice constant `sqrt(3) d` = 0.2460 nm and the spacing 0.34 nm | 1.221 and 0.8831 | cited; the gap lies between the two lengths |
-| graphene strength 1.3e11 Pa | abstract of Lee et al.: breaking strength 42 N/m, intrinsic strength 130 GPa for bulk graphite | 1.000; 1.037 against 42 N/m over 0.335 nm = 1.254e11 Pa | cited to the abstract; a sheet strength over the graphite spacing, as the note describes it; the article pages are unread |
+| graphene strength 1.3e11 Pa | Lee et al. p. 388: intrinsic strength 42 +/- 4 N/m and intrinsic stress 130 GPa at the effective thickness 0.335 nm, the graphite spacing (p. 386) | 1.000; 1.037 against 42 N/m over 0.335 nm = 1.254e11 Pa | cited; a sheet strength over the graphite spacing, the article's own convention |
 | the volume integral of Visser, Kar and Dadhich as the measure of section 2 | eq. 9, `dV = 4 pi r^2 dr` on both sides of the throat; eq. 13, the integral of `rho + p_r` in that measure; eq. 21, its limit zero | same quantity as the two-sided coordinate-volume budget of the note | cited; the note's hypothesis that the limit omega to -1 is that regime stays a hypothesis |
 
 No value is withdrawn.

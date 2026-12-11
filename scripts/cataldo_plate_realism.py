@@ -24,9 +24,10 @@ Inputs. Gold: hbar omega_P = 9.0 eV and hbar gamma = 35 meV (Lambrecht and Reyna
 eps_0 = 11.87, eps_inf = 1.035 and omega_0 = 6.6e15 rad/s (Pirozhenko and Lambrecht, arXiv:0801.3392v2, p. 3, eq. 6).
 Graphene: sigma_0 = e^2/(4 hbar), so S_0 = pi alpha/2 (Drosdoff and Woods, arXiv:1007.1231v1, p. 12). Carbon-carbon
 distance 1.42 A and graphite spacing 3.4 A (Castro Neto et al., arXiv:0709.1163v2, pp. 2 and 12). Breaking strength
-42 N/m and intrinsic strength 130 GPa of a graphene sheet (Lee, Wei, Kysar and Hone, Science 321, 385 (2008),
-abstract). h, c and e are the exact SI values; alpha and the atomic mass constant are the CODATA 2022 decimals of
-scipy.constants. The stress-matched cavity gap is read from the retained budget record.
+42 N/m and intrinsic stress 130 GPa of a graphene sheet at the effective thickness 0.335 nm (Lee, Wei, Kysar and
+Hone, Science 321, 385 (2008), pp. 386 and 388). h, c and e are the exact SI values; alpha and the atomic mass
+constant are the CODATA 2022 decimals of scipy.constants. The stress-matched cavity gap is read from the retained
+budget record.
 
 Arithmetic. Each double integral is a fixed tensor Gauss-Legendre rule on dyadic panels of K and s, with panels of
 length 2 in K above 1, evaluated in python-flint ball arithmetic at 128 bits. The balls bound rounding alone. Two
@@ -927,7 +928,7 @@ def validate_sources(source: dict[str, str]) -> None:
     )
     for key in ("graphite_spacing_budget_over_page", "strength_budget_over_breaking_strength_per_spacing"):
         require(abs(_value(source[key]) - 1) < Fraction(5, 100), f"{key} leaves 5 percent of 1")
-    require(_value(source["strength_budget_over_abstract"]) == 1, "the budget strength is not the abstract's 130 GPa")
+    require(_value(source["strength_budget_over_abstract"]) == 1, "the budget strength is not Lee et al.'s 130 GPa")
     require(
         _value(source["stress_gap_over_graphite_spacing_page"])
         < 1
