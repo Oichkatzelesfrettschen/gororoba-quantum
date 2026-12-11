@@ -18,7 +18,7 @@
 | 1 | a1b1ce44 | both | `account-access.md`, `machine-capabilities.md` and the notes index still directed the second account (blocker) | Fixed in 78cf8fc3a |
 | 1 | a1b1ce44 | both | `qpu_cases.py` wrote the second-account selector into every measurement-sequence case (blocker) | Fixed in 78cf8fc3a |
 | 1 | a1b1ce44 | both | `n21_dose_run.sh` exported the second-account selector for submission | Fixed in 78cf8fc3a: `--submit` exits 2 |
-| 1 | a1b1ce44 | codex | the guide and PR body stated the account's status (blocker) | Fixed in 78cf8fc3a; PR 1237 closed so its commit message stays off `main` |
+| 1 | a1b1ce44 | codex | the guide and PR body stated the account's status (blocker) | Fixed in 78cf8fc3a |
 | 1 | a1b1ce44 | both | 5.4 and 5.6 paraphrase punctuation, the parallel-invocation sentence, the default scope | Fixed in 78cf8fc3a |
 | 1 | a1b1ce44 | codex | the readout plan's pilot step stays `doing` for a pilot that ran | Residual: its action and the plan's next action state the run; the step closes when the experiment revalidates its earlier receipts |
 | 2 | 78cf8fc3a | codex | the readout dry-run command and the detuning envelope fallback named the second account (blocker) | Fixed in 8b85cd923 |
@@ -33,9 +33,10 @@
 | 4 | e6d35fcbd | codex | the guards assume the Open Plan account is the store's marked default | Residual, stated in the PR 1240 body |
 | 5 | 05a330ce4 | codex | the readout design linked the historical admission route as live | Fixed in c569a1f9d |
 | 6 | c569a1f9d | both | the Heron idle-readout design kept an open approval step for a case that ran; dose texts implied approval alone lifts the refusal | Fixed in 51ad25521, which `agy` read and confirmed |
-| Final | d7bcfb324 | Advisor | 78cf8fc3a failed the plan-tracker gate alone; no regression test held the runner refusals; the pin classification was unstated | Replayed as PR 1240; the guard test passes 9 of 9 and fails 7 of 9 against the earlier runners, with both controls passing on both; the PR 1240 body classifies the two pinned files as commit-bound evidence |
+| Final | 51ad25521 | Advisor | 78cf8fc3a failed the plan-tracker gate alone; no regression test held the runner refusals; the pin classification was unstated | Answered at d7bcfb324: replayed as PR 1240; the guard test passes 9 of 9 and fails 7 of 9 against the earlier runners, with both controls passing on both; the PR 1240 body classifies the two pinned files as commit-bound evidence |
 
-Three `agy` runs exited 5 when the checkout's `.git` changed during the run (branch cleanup and a new commit); each
+Two `agy` runs, on 78cf8fc3a and 05a330ce4, exited 5 when the checkout's `.git` changed during the run (branch cleanup
+and a new commit); each
 report was complete, and the tree check, not the reader, saw the change.
 
 ## Residuals
