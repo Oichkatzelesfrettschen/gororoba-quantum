@@ -6184,13 +6184,13 @@
       "supersedes": [],
       "superseded_by": null,
       "gates": {},
-      "boundary": "A convexity argument over spectra that meet four BCDI results (arXiv 0905.2987) as summarized in docs/notes/0905.2987.md; it uses no other property of M_a, so it is not sharp for d >= 32. Five reviewers checked the vertex step by hand. Lean proves the upper bound for M_a itself: CayleyDickson.Tower.trace_gram_mul_gram_le_of_unit of gororoba-math (lean/GororobaMath/CayleyDickson/GramEigenspaceQuaternion.lean, sha256 025c50344c978a6511b5fa5a68ad66506635c4a40e744c214c339a7ebdd706c8, gororoba-math commit 3a59f6fbc40dc89a96053c65b0fe477412d29e92) states trace((L_a)^T L_a)^2 <= d^2/8 - d + 8 for every unit a at level n >= 3, and proves the four facts (Propositions 3.13, 3.17 and 3.20 and Corollary 4.8, the last two in GramEigenspaceQuaternion.lean and MulNormBound.lean) and the step from M_a to its eigenvalues; it proves no attainment.",
+      "boundary": "A convexity argument over spectra that meet four BCDI results (arXiv 0905.2987) as summarized in docs/notes/0905.2987.md; it uses no other property of M_a and is not sharp at d = 32, where cd-alternativity-a5-maximum proves the maximum 88 below 104; at d >= 64 non-sharpness is not proved (344 below 456 at d = 64 is a local-search value of cd-alternativity-moment-max). Five reviewers checked the vertex step by hand. Lean proves the upper bound for M_a itself: CayleyDickson.Tower.trace_gram_mul_gram_le_of_unit of gororoba-math (lean/GororobaMath/CayleyDickson/GramEigenspaceQuaternion.lean, sha256 025c50344c978a6511b5fa5a68ad66506635c4a40e744c214c339a7ebdd706c8, gororoba-math commit 3a59f6fbc40dc89a96053c65b0fe477412d29e92) states trace(M_a^2) <= d^2/8 - d + 8 with M_a = (L_a)^T L_a, for every unit a at level n >= 3, and proves the four facts (Propositions 3.13, 3.17 and 3.20 and Corollary 4.8, the last two in GramEigenspaceQuaternion.lean and MulNormBound.lean) and the step from M_a to its eigenvalues; it proves no attainment.",
       "documents": [
         "docs/evidence/cd-alternativity-moment-max/README.md",
         "docs/notes/0905.2987.md"
       ],
       "assumptions": [
-        "BCDI Propositions 3.13, 3.17, 3.20 and Corollary 4.8 as stated in docs/notes/0905.2987.md, each proved in Lean by the theorem the boundary cites",
+        "BCDI Propositions 3.13, 3.17, 3.20 and Corollary 4.8 as stated in docs/notes/0905.2987.md, each proved in the gororoba-math library the boundary cites",
         "n >= 3"
       ],
       "related_claims": [
