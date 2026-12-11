@@ -5950,7 +5950,7 @@
       "supersedes": [],
       "superseded_by": null,
       "gates": {},
-      "boundary": "A convexity argument over spectra that meet four BCDI results (arXiv 0905.2987) as summarized in docs/notes/0905.2987.md; it uses no other property of M_a, so it is not sharp for d >= 32. Five reviewers checked the vertex step by hand; no machine-checked proof exists.",
+      "boundary": "A convexity argument over spectra that meet four BCDI results (arXiv 0905.2987) as summarized in docs/notes/0905.2987.md; it uses no other property of M_a, so it is not sharp for d >= 32. Five reviewers checked the vertex step by hand. Lean proves the upper bound from the four facts: CayleyDickson.sum_sq_le_of_spectrum of gororoba-math (lean/GororobaMath/CayleyDickson/MomentSpectrumBound.lean, sha256 3eefc55830eebf4e596d4023e7a90cfa5fc3486a4fe860f2f4266f7703a15ee6, gororoba-math commit 321ac8077de293ce9f00950c98824834213b542b) states it for every real family that meets the four facts, which it takes as hypotheses, and proves no attainment; the four facts and the identification of that family with the spectrum of M_a are not formalized.",
       "documents": [
         "docs/evidence/cd-alternativity-moment-max/README.md",
         "docs/notes/0905.2987.md"
