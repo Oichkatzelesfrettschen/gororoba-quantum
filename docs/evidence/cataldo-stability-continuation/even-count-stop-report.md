@@ -28,8 +28,7 @@ with alias controls, not an enclosure. The pieces below are settled; the enclosu
    C = 9/2, and the real growing mode enters at C*, so the sampled counts (2, 0, 1) change across [16/5, 10]. A
    stiffness-uniform statement needs C sub-intervals that avoid the crossings, with crossing brackets or a deformed
    contour at each crossing.
-3. Compute host. The count needs hours of four-core compute; the owned workstation is leaving service, and the
-   remaining small host is shared.
+3. Compute. The count needs hours of four-core compute (cost below).
 
 ## Cost
 
@@ -50,3 +49,17 @@ low-margin arc at C = 4 (smallest sampled normalized modulus 0.159), each timed 
 outer leg from rho_l(400) and the disk test. Its prediction is written first: per-arc time within the codex range
 of 2 to 30 s for the outer leg. A per-arc time above 30 s, or a cap rejection under narrowing on the upper left
 edge, counts against both estimates.
+
+## Predictions for the obstruction probe (committed before it runs)
+
+Script `outer_tail_riccati.py` at gororoba-quantum `d4af2527e` (branch of PR 1224), function `integrate`, on an aarch64
+cloud host, single process. Two cases:
+
+| # | Case | Prediction | Counts against |
+|---|---|---|---|
+| P1 | The left-edge box whose Im s range holds 6e-3 (the argmax box of the record), the whole C range, from the anchor at rho = 9995 to the ends 396, 5 and 1 | completes; relative bound at rho = 1 at most 1e-4; at most 600 steps from 396 to 1 | a failure, a bound above 1e-4, or more than 600 steps |
+| P2 | The point s = 7e-4 + 3 i at C = 10 (the upper left corner), from an anchor at rho = 400 to the ends 5 and 1 | fails before rho = 1, or needs a step below 1e-2 | completion to rho = 1 with every step at least 1e-2 |
+
+Reading rule: P1 decides whether the damped left edge carries inward at the cost the readers estimate (codex: a few
+dozen extra steps; agy: about 195). P2 tests obstruction 1: a completion with steps at least 1e-2 refutes it at the
+corner.
