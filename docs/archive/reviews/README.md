@@ -7,6 +7,7 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [research-state-spectral-bound-proved/record.md](research-state-spectral-bound-proved/record.md) | codex gpt-6.2-sol medium and agy Neon medium, then the Advisor, on the citation of the full Lean proof of the spectral bound in the claim and the d = 8 sharpness sentence (PR 1236) |
 | [spinor-moment-hardware-case/record.md](spinor-moment-hardware-case/record.md) | codex gpt-6.2-sol high and agy Neon high, then the Advisor, on the six-qubit hardware case for the spinor-moment equality spinors (PR 1234) |
 | [pathion-quartic/record.md](pathion-quartic/record.md) | codex gpt-6.2-sol high and agy Neon high, then the Advisor, on the sharp quartic Gram certificate of A_5, its equality families and the all-dimension fourth Gram moment (PR 1231) |
 | [research-state-spectral-bound-lean/record.md](research-state-spectral-bound-lean/record.md) | codex gpt-6.2-sol medium and agy Neon medium, then the Advisor, on the citation of the Lean spectral bound in the claim cd-alternativity-spectral-bound (PR 1227) |
