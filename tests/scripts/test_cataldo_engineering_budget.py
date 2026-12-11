@@ -284,12 +284,18 @@ def test_factor_samples_and_exact_values(record: dict[str, Any]) -> None:
     at_three = (block["proper_over_coordinate_factor_omega_3"], block["affine_factor_omega_3"])
     if found["3"] != at_three:
         raise AssertionError(f"the omega = 3 sample differs from the omega = 3 keys: {found['3']} against {at_three}")
-    expected = {"proper_at_1": "pi/2", "affine_at_2": "4/5", "affine_at_-2": "4 - pi", "affine_integral_at_-1": "1"}
+    expected = {
+        "proper_at_1": "pi/2",
+        "affine_at_1": "pi/4",
+        "affine_at_2": "4/5",
+        "affine_at_-2": "4 - pi",
+        "affine_integral_at_-1": "1",
+    }
     if factors["exact"] != expected or set(factors["scope"]) != {"range", "branches", "cut", "bound"}:
         raise AssertionError(f"exact values or scope moved: {factors['exact']}, {factors['scope']}")
-    at_two, at_minus_two, at_edge = ceb.affine_exact_values()
-    if (at_two, sp.simplify(at_minus_two - (4 - sp.pi)), at_edge) != (sp.Rational(4, 5), 0, 1):
-        raise AssertionError(f"antiderivatives give {at_two}, {at_minus_two}, {at_edge}")
+    at_one, at_two, at_minus_two, at_edge = ceb.affine_exact_values()
+    if (at_one, at_two, sp.simplify(at_minus_two - (4 - sp.pi)), at_edge) != (sp.pi / 4, sp.Rational(4, 5), 0, 1):
+        raise AssertionError(f"antiderivatives give {at_one}, {at_two}, {at_minus_two}, {at_edge}")
     for omega, row in rows.items():
         if Fraction(omega) > 0 and float(row["proper_product_times_pi"]) <= 0.5:
             raise AssertionError(f"proper-volume product at omega = {omega}: {row['proper_product_times_pi']}")

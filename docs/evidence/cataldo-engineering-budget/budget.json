@@ -95,6 +95,7 @@
    "affine_from_source": "(1 + omega)/(2 omega) times the integral of u^2 (1 + u/omega)^(omega/2 - 1)/sqrt(1 - u) over 0 < u < 1",
    "exact": {
     "affine_at_-2": "4 - pi",
+    "affine_at_1": "pi/4",
     "affine_at_2": "4/5",
     "affine_integral_at_-1": "1",
     "proper_at_1": "pi/2"

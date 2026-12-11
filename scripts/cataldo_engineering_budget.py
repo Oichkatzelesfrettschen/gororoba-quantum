@@ -84,6 +84,7 @@ THROAT_OMEGA = Fraction(3)
 REGRESSION_OMEGAS = (Fraction(-3, 2), Fraction(1, 2), Fraction(1), Fraction(3))
 CUT_OMEGA = Fraction(1, 2)
 FACTOR_OMEGAS = (Fraction(-2), Fraction(-3, 2), Fraction(1, 2), Fraction(1), Fraction(2), Fraction(3), Fraction(5))
+LAPSE_RADII = (Fraction(5, 4), Fraction(2), Fraction(7))  # r/r0 where the lapse is set against the retained float
 GROWTH_SLOPE = "0.6712"
 GROWTH_ISOTROPIC = "1.0731"
 ATOMIC_STRESS = "1.6e11"
@@ -343,10 +344,16 @@ def closed_matches(item: tuple[str, Fraction, Any]) -> bool:
 
 
 def lapse_matches(base: Any, exponent: Any, omega: Fraction) -> bool:
-    """Whether e^(2 phi) at r = 2 r0 lies within four units in the last place of cataldo_wormhole_bounds.exp_2phi."""
-    at = {OMEGA: sp.Rational(omega.numerator, omega.denominator), X: 2}
+    """Whether e^(2 phi) lies within four units in the last place of cataldo_wormhole_bounds.exp_2phi at each
+    radius of LAPSE_RADII. Each sample omega and each radius is a binary fraction, so the float inputs are exact."""
+    at = {OMEGA: sp.Rational(omega.numerator, omega.denominator)}
     closed = sp.Pow(sp.sympify(base).subs(at), sp.sympify(exponent).subs(at))
-    return within_ulps(cwb.exp_2phi(2.0, 1.0, float(omega)), closed, 4)
+    return all(
+        within_ulps(
+            cwb.exp_2phi(float(x), 1.0, float(omega)), closed.subs(X, sp.Rational(x.numerator, x.denominator)), 4
+        )
+        for x in LAPSE_RADII
+    )
 
 
 def factor_certificates(forms: dict[str, Any]) -> None:
@@ -373,9 +380,12 @@ def factor_certificates(forms: dict[str, Any]) -> None:
     require(sp.expand(p * (1 + (1 - t**2) / p) - (p + 1 - t**2)) == 0, "the bracket of F moved on omega > 0")
     rate = sp.diff(2 * sp.sqrt(p) * sp.asin(t / sp.sqrt(p + 1)), t)
     require(sp.simplify(rate**2 * (p + 1 - t**2) - 4 * p) == 0, "the antiderivative of F fails on omega > 0")
+    # The square fixes the size of the rate, which then has no zero on 0 < t < 1; one point fixes its sign.
+    require(rate.subs({p: 1, t: sp.Rational(1, 2)}) > 0, "the antiderivative of F falls on omega > 0")
     require(sp.expand(w * (1 - (1 - t**2) / w) - (w - 1 + t**2)) == 0, "the bracket of F moved on omega < -1")
     rate = sp.diff(2 * sp.sqrt(w) * sp.asinh(t / sp.sqrt(w - 1)), t)
     require(sp.simplify(rate**2 * (w - 1 + t**2) - 4 * w) == 0, "the antiderivative of F fails on omega < -1")
+    require(rate.subs({w: 2, t: sp.Rational(1, 2)}) > 0, "the antiderivative of F falls on omega < -1")
     half = (forms["lapse_exponent"] + 1) / 2
     primitive = u * sp.sqrt(1 - u) * bracket**half
     require(primitive.subs(u, 0) == 0 and primitive.subs(u, 1) == 0, "the boundary term of the affine reduction stays")
@@ -385,14 +395,21 @@ def factor_certificates(forms: dict[str, Any]) -> None:
     require(sp.cancel(remainder) == 0, "the reduction of the affine integral leaves a remainder")
 
 
-def affine_exact_values() -> tuple[Any, Any, Any]:
-    """A(2), A(-2) and the value at omega = -1 from antiderivatives of 2 t^2 (1 + (1 - t^2)/omega)^(omega/2) on [0, 1].
+def affine_exact_values() -> tuple[Any, Any, Any, Any]:
+    """A(1), A(2), A(-2) and the value at omega = -1 from antiderivatives of
+    2 t^2 (1 + (1 - t^2)/omega)^(omega/2) on [0, 1].
 
-    At omega = 2 the integrand is 3 t^2 - t^4, with antiderivative t^3 - t^5/5. At omega = -2 it is
-    4 t^2/(1 + t^2), with antiderivative 4 t - 4 atan(t). At omega = -1, the edge of the branch omega < -1, it is
-    2 t, with antiderivative t^2.
+    At omega = 1 the integrand is 2 t^2 sqrt(2 - t^2), which is sqrt(1 - u^2) du at u = 1 - t^2, with antiderivative
+    -(u sqrt(1 - u^2) + asin(u))/2 in t. At omega = 2 it is 3 t^2 - t^4, with antiderivative t^3 - t^5/5. At
+    omega = -2 it is 4 t^2/(1 + t^2), with antiderivative 4 t - 4 atan(t). At omega = -1, the edge of the branch
+    omega < -1, it is 2 t, with antiderivative t^2.
     """
     t = sp.Symbol("t", positive=True)
+    u = 1 - t**2
+    at_one = -(u * sp.sqrt(1 - u**2) + sp.asin(u)) / 2
+    require(
+        sp.simplify(sp.diff(at_one, t) - 2 * t**2 * sp.sqrt(1 + (1 - t**2))) == 0, "the antiderivative of A(1) fails"
+    )
     at_two = t**3 - t**5 / 5
     require(sp.expand(sp.diff(at_two, t) - 2 * t**2 * (1 + (1 - t**2) / 2)) == 0, "the antiderivative of A(2) fails")
     at_minus_two = 4 * t - 4 * sp.atan(t)
@@ -403,6 +420,7 @@ def affine_exact_values() -> tuple[Any, Any, Any]:
     edge_integrand = 2 * t**2 * (1 - (1 - t**2)) ** sp.Rational(-1, 2)
     require(sp.simplify(sp.diff(at_edge, t) - edge_integrand) == 0, "the integrand at omega = -1 differs from 2 t")
     return (
+        at_one.subs(t, 1) - at_one.subs(t, 0),
         at_two.subs(t, 1) - at_two.subs(t, 0),
         at_minus_two.subs(t, 1) - at_minus_two.subs(t, 0),
         at_edge.subs(t, 1) - at_edge.subs(t, 0),
@@ -639,13 +657,15 @@ def validate(forms: dict[str, Any]) -> dict[str, Any]:
     lapses = ordered_map(partial(lapse_matches, forms["lapse_base"], forms["lapse_exponent"]), FACTOR_OMEGAS)
     for omega, matches in zip(FACTOR_OMEGAS, lapses, strict=True):
         require(matches, f"lapse at omega = {omega} differs from the retained e^(2 phi)")
-    at_two, at_minus_two, at_edge = affine_exact_values()
+    at_one, at_two, at_minus_two, at_edge = affine_exact_values()
+    require(at_one == sp.pi / 4, f"A(1) reads {at_one}")
     require(at_two == sp.Rational(4, 5), f"A(2) reads {at_two}")
     require(sp.simplify(at_minus_two - (4 - sp.pi)) == 0, f"A(-2) reads {at_minus_two}")
     require(at_edge == 1, f"the affine integral at omega = -1 reads {at_edge}")
     exact_values = [
         ("proper", Fraction(1), sp.pi / 2),
         ("proper", THROAT_OMEGA, forms["proper_factor"]),
+        ("affine", Fraction(1), at_one),
         ("affine", Fraction(2), at_two),
         ("affine", Fraction(-2), at_minus_two),
         ("affine", THROAT_OMEGA, forms["affine_factor"]),
@@ -826,6 +846,7 @@ def render(forms: dict[str, Any]) -> dict[str, Any]:
                 "u^2 (1 + u/omega)^(omega/2 - 1)/sqrt(1 - u) over 0 < u < 1",
                 "exact": {
                     "proper_at_1": "pi/2",
+                    "affine_at_1": "pi/4",
                     "affine_at_2": "4/5",
                     "affine_at_-2": "4 - pi",
                     "affine_integral_at_-1": "1",
