@@ -20,7 +20,9 @@ from typing import Any
 
 import mpmath as mp
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parents[2] / "gororoba_quantum"))
 
 from whittaker_kernel_explore import DPS, MAJORANT, MODULI, STIFFNESS  # noqa: E402
 
