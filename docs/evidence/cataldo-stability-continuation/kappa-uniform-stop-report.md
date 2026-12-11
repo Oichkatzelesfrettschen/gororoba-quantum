@@ -182,11 +182,15 @@ Run on the same host: 41.2 s wall, 34 MB peak, exit 0. Script sha256
 | D2 | every row with abs(kappa) <= 1e-2 reads c_1 = 1 exactly: abs(W)^2 falls monotonically over the sampled t | pass |
 | D3 | every row at arg kappa = 3 pi/8 reads c_1 = 1 exactly | pass |
 
-Reading. The largest values sit at sigma = rho and at the last grid point t = 10 rho, so the supremum over all t is
-larger than the sample: the Liouville-Green limit sqrt(p(rho)^2 / abs(kappa)^2) is 1.0193 at abs(kappa) = 0.75,
-rho = 20, C = 4. At abs(kappa) <= 1e-2 the sampled t stops at 50 / abs(kappa), short of the radius
-1.5 (mu^2 - 1/4) / abs(kappa)^2 where the amplitude starts to rise, so D2 covers the falling part alone; the rise
-beyond is bounded by the same Liouville-Green factor, which tends to 1 with abs(kappa). The pass covers the sampled
+Reading. The largest values sit at sigma = rho and at the last grid point t = 10 rho. The leading Liouville-Green
+estimate of the limit t -> infinity, sqrt(p(rho)^2 / abs(kappa)^2), is 1.0203 at abs(kappa) = 0.75, rho = 20, C = 4,
+and 1.0191 at C = 10 (mu^2 - 1/4 = 5.75 and 6.3125). Since abs(W_(k,mu)(z)) -> abs(z^k) on the imaginary axis (DLMF
+13.14.21), the limit itself is exp(2 pi abs(kappa) / 3) / abs(W(2 i abs(kappa) rho))^2. A point check in mpmath at 50
+digits (exploratory, run after the review of the correction) gives 1.020358 at C = 4 and 1.019140 at C = 10, and the
+ratio at C = 4 reads 1.019684 at t = 1000 and 1.020223 at t = 5000, so the supremum over all t exceeds the sample
+there. At abs(kappa) <= 1e-2 the sampled t stops at 50 / abs(kappa), short of the radius 1.5 (mu^2 - 1/4) /
+abs(kappa)^2 where the amplitude starts to rise, so D2 covers the falling part alone; the leading estimate puts the
+rise beyond at the same Liouville-Green factor, which tends to 1 with abs(kappa), and a remainder bound is open. The pass covers the sampled
 points only.
 
 ## Next discriminating steps

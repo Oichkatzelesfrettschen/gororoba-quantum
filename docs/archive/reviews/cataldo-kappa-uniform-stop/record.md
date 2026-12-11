@@ -42,9 +42,44 @@ The Advisor read the revision through 584f4e5e2 and raised five points, each act
 - The 2e-4 gap between the finer sample and the k = 0 limit reads as consistent with the t spacing, without claiming
   to separate it from finite kappa and k.
 - The plan receipt binds digests at the commit where all of them hold.
-- The lab-a1 lease line of the k = 0 run had stayed open for seven hours; its release line is written.
+- The lease line of the shared lab host for the k = 0 run had stayed open for seven hours; its release line is written.
 
 ## Not read by an external reader
 
-Commits after 99c42238e: 1f204101e, 5d47cb897, cfe68e84b, 584f4e5e2, 3d0bcdf6c and the commit carrying the c_1
-results, the merged obstruction and this record.
+Commits after 99c42238e: 1f204101e, 5d47cb897, cfe68e84b, 584f4e5e2, 3d0bcdf6c, 6f3450de0 (the c_1 results, the
+merged obstruction and this record) and 3ec6050e2 (the receipt rebind).
+
+## Hosted round and correction
+
+The one hosted Codex round ran on 3ec6050e2 and posted no findings (pull request 1242, merged e4e5b1140). After the merge
+the Advisor recomputed the Liouville-Green limit of the c_1 reading: the report gave 1.0193 at abs(kappa) = 0.75,
+rho = 20, C = 4 from mu^2 - 1/4 = 6.25, where mu^2 - 1/4 = 5.75 gives 1.0203 (1.0191 at C = 10). Both stay above the
+sampled 1.01710 and 1.0159 and below the 1.05 of D1, so every verdict stands; the corrected report lands with a new
+plan receipt. The commits after 584f4e5e2 had no local reader before the hosted round; the Advisor read them after the
+merge.
+
+## Review of the correction (pull request 1244)
+
+Tier T2 (workspace/review_tier.py), one brief covering this correction and the gororoba-infrastructure ledger commit
+ef4b634f, which had landed without its T2 review: codex gpt-6.2-sol and agy gemini-4-neon-medium at medium, exit 0
+each, then the Advisor. Both readers confirm the corrected figures (937/900 and 3739/3600 under the square root) and
+the D1 to D3 verdicts.
+
+| # | Reader | Finding | Outcome |
+|---|---|---|---|
+| 1 | codex 4 | 1.0203 and 1.0191 are leading Liouville-Green estimates, yet the report used them as bounds | survives; the reading names them estimates and adds the exact limit through DLMF 13.14.21 (1.020358, 1.019140) with two finite-t ratios, which show the supremum exceeds the sample; the rise beyond 50 / abs(kappa) stays an estimate |
+| 2 | codex 4, agy 4 | The receipt calls 1.24709 the supremum and rounds the closed-form gap 5.093e-37 inward to 5e-37 | survives; the receipt says sampled maximum on the x grid and 5.1e-37 |
+| 3 | agy 6 | The list of commits without a local reader omitted 6f3450de0 and 3ec6050e2 | survives; both named |
+| 4 | codex 1 to 3, agy 1 to 3 and 5 | Findings on the private work ledger entries of the same commit range (item closure wording, missing parts of the successor entry, the hypgeom_u failure cases, a superseded receipt revision) | dispositioned in the private ledger repository with its own review record |
+
+The pair read the branch at c1d38c96c. The exact-limit commit 89d2318cf and the receipt rebind ea8e3ecf1 had the
+Advisor and the hosted round alone.
+
+Owner ruling (2026-12-11, question tool): the exact lemma of finite-part-form-index.md closes item 6 of the plan step,
+and its unproved parts (the Pontryagin completion and the self-adjointness of the finite-part form) join step
+even-branch-certificates; the receipt and the step action carry the ruling.
+
+Readers of pull request 1244: the pair read c1d38c96c; the Advisor read through b2731c58 of the ledger branch and
+3b8cb1e76 here; the hosted Codex round on 3b8cb1e76 posted no findings. The last commit adds the exact-proof route to
+the acceptance of step even-branch-certificates, so the fifth part (a proof, not an enclosure) can close; no reader saw
+it before the merge.
