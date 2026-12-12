@@ -1,7 +1,8 @@
 """Contracts for scripts/cataldo_throat_response.py: the exact shell budgets, the stiffness wiring and each verdict.
 
 The E6 values are recomputed here from the closed forms of the prediction record in exact rationals and math.sqrt,
-which import nothing from the script; the E5 search itself runs only through the record's --check gate.
+which import nothing from the script. The E5 search, and every comparison of a recomputed value with the retained
+record, run only through the record's --check gate.
 """
 
 from __future__ import annotations
@@ -45,7 +46,6 @@ def test_e6_controls_and_closed_forms_hold(e6: dict[str, Any]) -> None:
     check(all(e6["checks"].values()), e6["checks"])
     check(e6["bare"]["M_r"] == "-1.33333e+0" and e6["bare"]["M_E"] == "-3.33333e-1")
     check(e6["bare"]["M_t"] == sci(2 * math.log(4 / 3)), e6["bare"])
-    check(e6 == record()["e6"])
 
 
 def test_e6_rows_match_independent_closed_forms(e6: dict[str, Any]) -> None:
