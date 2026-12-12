@@ -44,6 +44,7 @@ def e6() -> dict[str, Any]:
 def test_e6_controls_and_closed_forms_hold(e6: dict[str, Any]) -> None:
     check(all(e6["checks"].values()), e6["checks"])
     check(e6["bare"]["M_r"] == "-1.33333e+0" and e6["bare"]["M_E"] == "-3.33333e-1")
+    check(e6["bare"]["M_t"] == sci(2 * math.log(4 / 3)), e6["bare"])
     check(e6 == record()["e6"])
 
 
@@ -52,12 +53,16 @@ def test_e6_rows_match_independent_closed_forms(e6: dict[str, Any]) -> None:
         a = Fraction(row["a"])
         x = float(a)
         root = math.sqrt((3 * x + 1) * (x - 1) / 3)
+        b = 2 / 3 + 1 / (3 * x)
         check(row["family_A"]["M_r"] == sci(-2 * root - 4 / (3 * x)), row)
         check(row["family_A"]["M_E"] == sci(-2 * root - 1 / (3 * x)), row)
         check(row["family_B"]["M_r"] == sci(float(-Fraction(4, 3) * (1 - 1 / a))), row)
         check(row["family_B"]["M_E"] == sci(float(-Fraction(1, 3) * (1 - 1 / a))), row)
-        b = 2 / 3 + 1 / (3 * x)
         check(row["family_B_pressure"] == sci(1 / (16 * math.pi * x**3 * math.sqrt(1 - b / x))), row)
+        check(row["family_A"]["M_t"] == sci(2 * math.log((3 * x + 1) / (3 * x)) - 3 * x * root / (3 * x + 1)), row)
+        check(
+            row["family_B"]["M_t"] == sci(2 * math.log(4 * x / (3 * x + 1)) + 1 / (2 * x * math.sqrt(1 - b / x))), row
+        )
         check(row["family_B_sigma"] == "0")
         check(row["A_exceeds_bare"] == {"M_r": True, "M_E": True})
         check(row["B_below_bare"] == {"M_r": True, "M_E": True})
@@ -94,12 +99,15 @@ def test_stiffslope_at_zero_is_the_slope_closure() -> None:
 def test_retained_verdicts() -> None:
     slope = record()["e5_slope"]
     check(slope["neutral_c"] is None)
-    check(ctr.verdicts_e5(slope) == slope["verdicts"])
+    check(ctr.verdicts_e5(slope) == slope["verdicts"], slope["verdicts"])
     check(slope["verdicts"]["S1_neutral_c_in_range"] is False)
     check(slope["verdicts"]["S2_real_root_growing_below"] is True)
-    check(slope["verdicts"]["S4_time_at_ten_in_range"] is False)
+    check(str(slope["verdicts"]["S4_time_at_ten_in_range"]).startswith("untested"))
     check([row["c"] for row in slope["real_branch"]] == [str(c) for c in ctr.REAL_GRID])
-    check(all(row["axis_real_roots"] == 1 for row in slope["real_branch"]))
+    check(all(row["variants_agree"] and row["axis_sign_changes"] == 1 for row in slope["real_branch"]))
+    # The robin start of W(0) is complex below C = 8 sqrt(5) - 16 = 1.8885 and real above it.
+    signs = slope["w0_sign"]
+    check([c for c, v in signs.items() if v == "complex"] == ["0", "1"], signs)
     control = record()["e5_isotropic_control"]
     check(control["neutral_c"] == "3.2770")
 

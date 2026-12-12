@@ -18,7 +18,7 @@ omega = 3.
   bytes this record leaves unchanged.
   - Each value is written at the most decimals, up to four, that all of its variants share.
   - A value counts under the prediction's rule only when every variant converged (Newton distance `|W / W'|`
-    below 1e-9) and the variants agree to 1e-4 relative.
+    below 1e-9, matching residual below 1e-4) and the variants agree to 1e-4 relative.
 - Neither item models a material. E5 asks whether one declared response law stabilizes the throat, and E6 asks what a
   matched geometry costs in three stated measures.
 
@@ -35,55 +35,71 @@ omega = 3.
   closures, which share the radial response `omega`.
 - At C = 0 the tables equal the slope closure's bit for bit.
 
-**Search.**
+**Search.** Successive seeded solves walk C = 0, 1, ..., 10, and each C starts from the root its predecessor
+accepted.
 
-- The real root is continued over C = 0, 1, ..., 10 from the retained slope root.
 - Each C is solved under both outer conditions (robin, dirichlet), outer radii 30 and 60, and throat starts 1e-5 and
   1e-6.
-- The sign changes of `W` on the positive axis `0.001 <= s^2 <= 3` (600 points, outer radius 60) count the real
-  growing roots there.
-- C = 15, 20, 30 and 40 are exploratory, outside the prediction.
+- A row is accepted when every variant is finite, has a Newton distance `|W / W'|` below 1e-9 and a matching
+  residual below 1e-4, is real and above s^2 = 0.02, and all eight agree to 1e-4 relative. The walk stops at the
+  first row that fails.
+- Two observations are recorded at each C:
+  - the sign changes of `W` on the positive axis `0.001 <= s^2 <= 3` (600 points, outer radius 60);
+  - the sign of `W(s^2 = 0; C)` at outer radius 400.
+- C = 15, 20, 30 and 40 are exploratory, outside the prediction, seeded from the C = 10 root.
 
-| C | s^2 | e-folding time (r0/c) | real roots on the axis |
-|---|---|---|---|
-| 0 | 2.2197 | 0.6712 | 1 |
-| 1 | 2.1201 | 0.6868 | 1 |
-| 2 | 2.0338 | 0.7012 | 1 |
-| 3 | 1.9596 | 0.7144 | 1 |
-| 4 | 1.8959 | 0.7263 | 1 |
-| 5 | 1.841 | 0.7370 | 1 |
-| 6 | 1.7944 | 0.7465 | 1 |
-| 7 | 1.7540 | 0.7551 | 1 |
-| 8 | 1.7192 | 0.7627 | 1 |
-| 9 | 1.6890 | 0.7695 | 1 |
-| 10 | 1.663 | 0.7755 | 1 |
+| C | s^2 | e-folding time (r0/c) | sign changes on the axis | sign of W(0) |
+|---|---|---|---|---|
+| 0 | 2.2197 | 0.6712 | 1 | complex |
+| 1 | 2.1201 | 0.6868 | 1 | complex |
+| 2 | 2.0338 | 0.7012 | 1 | -1 |
+| 3 | 1.9596 | 0.7144 | 1 | -1 |
+| 4 | 1.8959 | 0.7263 | 1 | -1 |
+| 5 | 1.841 | 0.7370 | 1 | -1 |
+| 6 | 1.7944 | 0.7465 | 1 | -1 |
+| 7 | 1.7540 | 0.7551 | 1 | -1 |
+| 8 | 1.7192 | 0.7627 | 1 | -1 |
+| 9 | 1.6890 | 0.7695 | 1 | -1 |
+| 10 | 1.663 | 0.7755 | 1 | -1 |
 
-Every row converged, and its eight variants agree to 1e-4.
+Every row passes its gates.
+
+**Complex W(0) at C = 0 and 1.** The robin outer start takes the decaying root of the local characteristic equation.
+At s^2 = 0 its discriminant is `l^2 (gamma^2 - 4 beta)`.
+
+- Where the slope closure's tangential response tends to -3, that discriminant tends to `C^2/16 + 2C - 4`. It is
+  negative below `C = 8 sqrt(5) - 16 = 1.8885`, where the start and `W(0)` are complex. The isotropic closure's
+  value is `12 + C^2/16`, positive at every C.
+- The adversarial reader derived this by hand, and the workstation measured it at outer radius 400: -4.03 at C = 0
+  and -1.95 at C = 1 (predicted -4 and -1.94), a sign change between C = 1.88 and 1.89, and `W(0)` real from there
+  on.
+- The retained threshold solver therefore needs another zero-energy outer condition below C = 1.8885.
 
 **Exploratory rows.**
 
-- C = 15 and 30 give s^2 = 1.5710 and 1.460, both converged and agreeing.
-- At C = 20 the variants give 1.5178 and 1.5179, but at least one variant's Newton distance exceeds 1e-9.
-- At C = 40 the two throat starts give 1.4301 and 1.4303, which misses the 1e-4 rule.
-- The Newton distance at these large C sits close to the 1e-9 bound. The convergence flags of C = 15 and 20 swapped
-  between two runs whose coefficient sums differed only in floating-point association, so these rows carry no
-  verdict.
+- C = 15 and 20 give s^2 = 1.5710 and 1.518, both accepted.
+- At C = 30 the variants give 1.4603 and 1.4604, but at least one variant misses the convergence gate. The walk stops
+  there, so C = 40 is not solved.
 
 | Id | Predicted | Outcome |
 |---|---|---|
-| S1 | one neutral C* in [3.0, 6.0] | **fails**: the real root stays at s^2 > 1.66 on the whole tested range, so no C in [0, 10] crosses s^2 = 0 |
-| S2 | below C* every tracked root has Re(s) > 0 | holds on all eleven tracked C, every one of them below any crossing |
-| S3 | a growing oscillating pair above C* | untested: no C* exists on the range, and the record holds no pair search |
-| S4 | e-folding time at C = 10 between 5 and 50 | **fails**: the fastest growing mode at C = 10 is the real root, with time 0.7755 |
+| S1 | one neutral C* in [3.0, 6.0], above the isotropic 3.277 | **fails** on the tracked branch at the integer C of the grid: it stays at s^2 >= 1.663 and the walk never stops, so no threshold search starts. On C = 2 to 10 the sign of `W(0; C)` never changes; the isotropic control's changes between C = 3 and 4, beside its threshold. A neutral point between grid points or on another branch is not excluded. |
+| S2 | below C* every tracked root has Re(s) > 0 | holds at all eleven integer C, each row accepted |
+| S3 | a growing oscillating pair above C* | untested: the record holds no pair search |
+| S4 | the pair's e-folding time at C = 10 between 5 and 50 | untested: the record holds no pair search. The real root at C = 10 has time 0.7755, so the throat grows at least that fast there. |
 
-**Verdict.** The prediction fails. Up to C = 10, the radial stiffness that clears the real growing mode of the
-isotropic closure at C = 3.277 leaves the slope closure's real mode in place. It lowers s^2 from 2.2197 to 1.663,
-lengthening the e-folding time from 0.6712 to 0.7755. The
-exploratory rows show the decrease flattening, with s^2 = 1.460 at C = 30. Item E5's own claim, that no static
-stiffness up to C = 10 clears `Re(s) > 0`, holds on this closure.
+**Verdict.**
+
+- The prediction fails on its tested grid. At each integer C from 0 to 10, the radial stiffness that clears the real
+  growing mode of the isotropic closure at C = 3.277 leaves the slope closure's real mode in place. It lowers s^2 from
+  2.2197 to 1.663, lengthening the e-folding time from 0.6712 to 0.7755.
+- The exploratory rows show the decrease flattening, with s^2 = 1.518 at C = 20.
+- Item E5's own claim, that no static stiffness up to C = 10 clears `Re(s) > 0`, holds at the eleven sampled C on
+  this closure.
 
 **Mechanism.** The stiffness enters the two closures' equations with the same coefficients, so the difference lies
-in the modes: s^2 falls by 0.0996 from C = 0 to 1 here and by 0.266 on the isotropic closure, from the retained 0.8684.
+in the modes. s^2 falls by 0.0996 from C = 0 to 1 here, and by 0.266 on the isotropic closure from its retained
+0.8684.
 
 - **Hypothesis:** the slope mode overlaps the `C / r^5` term less than the isotropic mode does.
 - **Next discriminating check:** the first-order shift `ds^2 / dC` at C = 0, computed from the eigenfunction through
@@ -92,16 +108,17 @@ in the modes: s^2 falls by 0.0996 from C = 0 to 1 here and by 0.266 on the isotr
 **Control.** The isotropic closure runs through the same code.
 
 - It reproduces the retained C = 0 growth time 1.0731 and the retained neutral root 3.2770, solved from
-  `W(s^2 = 0; C) = 0` at outer radii 400 and 800.
-- Its row at C = 3, close to that root, splits between radii: 0.0732 at 200 against 0.2235 to 0.2239 at 800, with a
-  Newton distance above 1e-9. That row is kept unconverged and carries no verdict.
+  `W(s^2 = 0; C) = 0` at outer radii 400 and 800 to a bracket of 1e-7. Its `W(0)` sign flips between C = 3 and 4.
+- Its row at C = 3, close to that root, fails the gates: 0.0732 at radius 200 against 0.2235 to 0.2239 at 800. The
+  walk stops there, and the threshold search runs on [2, 4].
 
 **Not done.**
 
-- The winding count in the predicted box `-4 <= Re(s^2) <= 1`, `0.005 <= Im(s^2) <= 2` changed under doubled
-  sampling on both closures, including the isotropic control at C = 10, where the retained answer is one pair. It
+- The prediction's box for complex roots is `-4 <= Re(s^2) <= 1`, `0 < Im(s^2) <= 2`. The winding count over it,
+  with its lower edge at `Im(s^2) = 0.005` (a deviation from the predicted box), changed under doubled sampling on
+  both closures. That includes the isotropic control at C = 10, where the retained answer is one pair. The count
   failed the prediction's own convergence rule and is not in the record.
-- The record therefore makes no statement about complex roots on the slope closure.
+- The record therefore makes no statement about complex roots on the slope closure, and none about the fastest mode.
 - A calibrated pair search, with small disks about candidate roots as in the continuation script, and the
   finite-difference spectrum of the stability search on this law are the two open checks.
 
@@ -145,13 +162,13 @@ Family B's shell has `sigma = 0` at every radius.
 
 **Verdict.**
 
-- The item's open claim fails in `M_r` and `M_E`. Family B is a matched geometry with a smaller budget than the
-  bare throat in both measures, which is the falsifier the item states.
+- The item's open claim fails in `M_r` and `M_E`. Family B is a matched geometry whose budget is smaller in
+  magnitude than the bare throat's in both measures, which is the falsifier the item states.
 - The mechanism is that of Visser, Kar and Dadhich (2003). The Schwarzschild exterior removes the negative-energy tail
   beyond a. The shell that joins it carries no surface energy, and its positive surface pressure satisfies
   `sigma + P >= 0`.
-- Family A shows the opposite: cutting and pasting adds a shell of negative surface energy, which raises both
-  magnitudes above the bare values at every tested radius.
+- Family A shows the opposite: cutting and pasting adds a shell of negative surface energy, which makes both budgets
+  larger in magnitude than the bare values at every tested radius.
 - In `M_t`, family B is positive at every radius. It lies above the bare value at a = 65/64 to 2, where the shell
   pressure is large, and below it at a = 4, 10 and 100.
 - None of this supplies the interior matter or the shell's pressure. The interior keeps `rho = -1/(24 pi r^4)` on
@@ -163,15 +180,21 @@ Family B's shell has `sigma = 0` at every radius.
   conservation law exactly. The Schwarzschild densities vanish.
 - The shell equations reproduce the Poisson-Visser thin-shell values `sigma = -sqrt(1 - 2M/a)/(2 pi a)` and
   `P = (1 - M/a)/(4 pi a sqrt(1 - 2M/a))` on a symmetric Schwarzschild junction.
-- `--self-test` refuses each of these mutants:
-  - a shell side with its normal reversed, which breaks the Poisson-Visser control and T1;
-  - `p_t` without its `Phi'^2` term, which breaks conservation;
-  - the shells left out of the budget, which breaks T1 and T2;
+- `--self-test` refuses or detects each of these mutants:
+  - a shell side with its normal reversed, refused by the Poisson-Visser control, and T1 breaks;
+  - `p_t` without its `Phi'^2` term, refused by the conservation control;
+  - the shells left out of the budget, detected through T1 and T2, which are recorded predictions rather than
+    admission checks;
+  - a row gate that passes NaN, a negative variant, a split or a large residual;
   - a stiffness coupled to the tangential response, or entering squared;
   - a moved isotropic threshold, a moved C = 0 root of either closure, and a gap in the tracked grid;
-  - a moved verdict of S1, S2 or S4, including a split variant.
-- `tests/scripts/test_cataldo_throat_response.py` recomputes every E6 row from the closed forms in exact rationals and
-  `math.sqrt`, and checks that the stiffness law at C = 0 is the slope closure.
+  - a moved verdict of S1 (out of range, below the isotropic threshold) or S2 (a truncated branch, a split row, a
+    decayed root).
+- `tests/scripts/test_cataldo_throat_response.py` recomputes every value of every E6 row from closed forms in exact
+  rationals, `math.sqrt` and `math.log`, the bare `M_t = 2 log(4/3)` included.
+  - The `M_t` closed forms are `2 log((3a + 1)/(3a)) - 3a^2 sqrt(f)/(3a + 1)` for family A and
+    `2 log(4a/(3a + 1)) + 1/(2a sqrt(f))` for family B, with `f = 1 - b(a)/a`.
+  - The tests also check that the stiffness law at C = 0 is the slope closure.
 
 ## Replay
 
