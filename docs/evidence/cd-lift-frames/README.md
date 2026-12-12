@@ -83,7 +83,7 @@ Write X and Y for the compressions of L_x and L_h to W. Both
 anticommute with J there since the projector commutes with J.
 The input identities give the compression of R_{Jh} as JY even
 when h is outside H, because the correction terms have range in C
-or pair against 1. The compressed derivative is
+or pair against C. Explicitly R_{Jh} − J L_h = 2 (i hᵀ − h iᵀ). The compressed derivative is
 
     [Y,JX] - [X,JY] = -J(YX+XY) + J(XY+YX) = 0.
 
@@ -143,9 +143,10 @@ Both gradients vanish. Curvatures are 640 and −256 at the source,
 the eight choices e₁ ± e₂ ± e₁₁ ± e₁₂ give 48 and lift to 184.
 
 Run `python3 scripts/cd_lift_frames.py --search` for the separate numerical
-search. L-BFGS-B minimizes the squared gradient of R on normalized
-sine starts. Twelve of sixteen runs finish within 10⁻⁶ of 16 and four
+search. L-BFGS-B minimizes the squared gradient of R at normalized points. The optimizer receives
+the raw sine starts. Twelve of sixteen runs finish within 10⁻⁶ of 16 and four
 within 10⁻⁶ of 24. Each final gradient norm is below 2.5 × 10⁻¹⁴.
 Starts 5 and 12 return a false optimizer success flag. These endpoints
 supply zero interior witnesses under the predicted thresholds. They
-leave existence open. Floating-point endpoints are outside the exact replay.
+leave existence open. The [observed endpoints](search.json) lie outside the exact replay.
+The gate checks their summary and a directional derivative at the first start.

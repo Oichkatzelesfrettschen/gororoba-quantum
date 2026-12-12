@@ -84,12 +84,13 @@ for(int j=1;j<=12;j++){
   if(B[j]!=J[j] || D[j]!=J[j]){print("round trip");}
   if(j<12 && P[j]!=0){print("extra generator");}
 }
-if(P[12]==t1^2*t9*(t9-2)-t2^2){print("projected");}
+if(P[12]==t1^2*t9*(t9-2)-t2^2){print("projected");}else{print("different");}
 """
     with tempfile.TemporaryDirectory() as folder:
         if singular(source + program, Path(folder)) != "projected":
             raise ValueError("shear projection")
-        if singular(source + program.replace("t1-t9", "t1+t9"), Path(folder)) == "projected":
+        inverse = program.replace("t1-t9", "SWAP").replace("t1+t9", "t1-t9").replace("SWAP", "t1+t9")
+        if singular(source + inverse, Path(folder)) != "different":
             raise ValueError("changed shear survived")
     import basis_orders
 
@@ -129,7 +130,10 @@ def main() -> None:
         rows = measure()
         args.out.write_text(json.dumps(rows, indent=1) + "\n")
     else:
-        rows = json.loads(args.check.read_text())
+        raw = args.check.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != "cba770cd046ec6a6f0dfd47b662628ac52e8b12b0caebe700a8a843dc4aab8ba":
+            raise ValueError("retained timing digest mismatch")
+        rows = json.loads(raw)
     print("paired savings in ns", validate(rows))
     for change in ({"sha256": "0" * 64}, {"ns": 0}, {"equal": False}, {"stage": "direct"}):
         altered = rows.copy()

@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT / "docs/evidence/a5-kernel-bundles"))
 import kernel_frames as frames  # noqa: E402
 import transition_atlas as atlas  # noqa: E402
 
+sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 import parallel  # noqa: E402
 
 
@@ -27,21 +28,26 @@ def require(ok: bool, label: str) -> None:
         raise ValueError(label)
 
 
+def objective(y: np.ndarray, table: np.ndarray) -> tuple[float, np.ndarray]:
+    radius = np.linalg.norm(y)
+    x = y / radius
+    f, g = moment.value_and_gradient(x, table)
+    left = moment.left_matrix(table, x)
+    delta = moment.left_matrix(table, g)
+    dg = 4 * moment.gather(delta @ (left.T @ left) + left @ (delta.T @ left + left.T @ delta), table) - 4 * f * g
+    return float(g @ g), 2 * (dg - x * (dg @ x)) / radius
+
+
 def search(s: int) -> dict[str, Any]:
     table = moment.table_for(16).astype(float)
-
-    def objective(y: np.ndarray) -> tuple[float, np.ndarray]:
-        radius = np.linalg.norm(y)
-        x = y / radius
-        f, g = moment.value_and_gradient(x, table)
-        left = moment.left_matrix(table, x)
-        delta = moment.left_matrix(table, g)
-        dg = 4 * moment.gather(delta @ (left.T @ left) + left @ (delta.T @ left + left.T @ delta), table) - 4 * f * g
-        return float(g @ g), 2 * (dg - x * (dg @ x)) / radius
-
     initial = np.sin((s + 1) * np.arange(1, 17))
     result = minimize(
-        objective, initial, jac=True, method="L-BFGS-B", options={"maxiter": 1000, "gtol": 1e-14, "ftol": 1e-20}
+        objective,
+        initial,
+        args=(table,),
+        jac=True,
+        method="L-BFGS-B",
+        options={"maxiter": 1000, "gtol": 1e-14, "ftol": 1e-20},
     )
     x = result.x / np.linalg.norm(result.x)
     f, g = moment.value_and_gradient(x, table)
@@ -111,8 +117,11 @@ def chart(sign: int) -> dict[str, Any]:
     proj = projector(pivots[0])
     require(all(projector(pivot) == proj for pivot in pivots[1:]), "chart disagreement")
     left = sp.Matrix(frames.left_mult_matrix_exact(32, frames._real_coordinates_from_z(z)))
-    require(left * proj == sp.zeros(32) and proj.trace() == 16 and proj[:, 16] == sp.zeros(32, 1), "kernel")
-    rows = {}
+    require(
+        left.rank() == 16 and left * proj == sp.zeros(32) and proj.trace() == 16 and proj[:, 16] == sp.zeros(32, 1),
+        "kernel",
+    )
+    rows: dict[str, dict[str, Any]] = {}
     baseline = []
     for name in ("identity", "double", "rank-one", "cross"):
         q = twist.twist("scalar:2" if name == "double" else "scalar:1", 32)
@@ -137,6 +146,8 @@ def chart(sign: int) -> dict[str, Any]:
             "compressed_J": str(sum(s + v * v for s, v in terms)),
             "SV": [[str(s), str(v)] for s, v in terms],
         }
+    require(Fraction(rows["rank-one"]["full"]["J"]) > 0, "full twist")
+    require(rows["cross"]["compressed_J"] != rows["identity"]["compressed_J"], "visible perturbation")
     return {"sign": sign, "pivots": pivots, "twists": rows}
 
 
@@ -162,7 +173,27 @@ def dense(d: int) -> int:
     return d
 
 
+def controls() -> None:
+    table = moment.table_for(16).astype(float)
+    y = np.sin(np.arange(1, 17))
+    v = np.cos(np.arange(1, 17))
+    step = 1e-6
+    slope = (objective(y + step * v, table)[0] - objective(y - step * v, table)[0]) / (2 * step)
+    expected = objective(y, table)[1] @ v
+    require(abs(slope) > 1e-5 and bool(np.isclose(slope, expected, rtol=1e-5, atol=1e-6)), "objective derivative")
+    e = np.eye(32, dtype=np.int64)
+    x = e[1] + e[10]
+    wrong = np.concatenate([x, moment.left_matrix(moment.table_for(32).astype(np.int64), e[1]) @ x])
+    require(evaluate(wrong, np.eye(64, dtype=np.int64)[0])["gradient"] > 0, "wrong unit")
+    rows = json.loads((ROOT / "docs/evidence/cd-lift-frames/search.json").read_text())
+    require([r["start"] for r in rows] == list(range(16)), "starts")
+    require([r["start"] for r in rows if r["success"] is False] == [5, 12], "flags")
+    require(all(type(r["success"]) is bool and 0 <= r["residual"] < 2.5e-14 for r in rows), "residuals")
+    require([sum(abs(r["R"] - value) < 1e-6 for r in rows) for value in (16, 24)] == [12, 4], "endpoints")
+
+
 def build() -> dict[str, Any]:
+    controls()
     parallel.ordered_map(dense, [8, 16, 32, 64], min_items=1)
     jobs: list[tuple[int, tuple[int, ...], tuple[int, ...]]] = [(d, (1, 10), (1, 1)) for d in (32, 64)]
     jobs.extend((32, (1, 2, 11, 12), (1, *s)) for s in itertools.product((-1, 1), repeat=3))
