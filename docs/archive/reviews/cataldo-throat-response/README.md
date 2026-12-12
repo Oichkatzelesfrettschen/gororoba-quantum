@@ -122,3 +122,13 @@ The Advisor read the further readers' findings and their dispositions against th
 | A5 | the 328 s `--check` ran on a patched tree before the last README edits, and the final verify at bf6b464bd skipped it | fixed: `--check` PASS at b0790008e in 314 s, response.json unchanged (8c849873...) |
 | A6 | the further readers' dispositions | holds: H16 stands as a boundary |
 | A7 | the two pull requests both edit `docs/notes/topics/flagship-derivations.md` and conflict there | fixed by order: this one merges first, and the stability verdicts branch merges `main` and reruns its checks before its hosted round |
+
+## Hosted Codex round (head c0c165e51)
+
+| # | Finding | Disposition |
+|---|---|---|
+| C1 | `test_e6_controls_and_closed_forms_hold` compared a recomputed E6 section with the retained `response.json`, a replay of the record in the unmarked suite that every workflow runs (`AGENTS.md`, record bytes) | fixed in 0c9c9f7bc: the comparison leaves the test; the closed-form tests keep checking each value, and `--check` compares the record |
+| C2 | the record holds no CPU model, NumPy dispatch targets or OpenBLAS cores, so a replay cannot be routed by platform (`ci/AGENTS.md`, platform routing) | fixed in d9385bb11: `--out` writes `response.platform.json` in the fields of the gate runner's numeric stack, and a byte mismatch prints it beside the running platform; the workstation run that wrote it reproduced sha256 8c849873... in 305 s |
+
+The platform helper `scripts/numeric_platform.py` is new and shared, so the stability verdicts record takes the same
+file once this branch merges.
