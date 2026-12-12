@@ -34,3 +34,24 @@ def test_crossing_and_cancellation() -> None:
         moments.limit((0, 1))
     with pytest.raises(ValueError, match="bit count"):
         moments.limit((0, 0), -1)
+
+
+def test_octonion_moment_and_cubic_limit() -> None:
+    from itertools import permutations
+
+    finite = sum((moments.limit(word, 3) for word in full.matchings(4)), Fraction())
+    if finite * Fraction(8**4, 8 * 10 * 12 * 14) != 1:
+        raise AssertionError("octonion fourth moment")
+    values = [characters.character_value(characters.reduce_pairs(p)) for p in permutations(range(3))]
+    if sum(values) != 5:
+        raise AssertionError("third moment")
+
+
+def test_transition_coefficient() -> None:
+    import strata
+
+    for t in range(-32, 33):
+        matrix = strata.left({3: 1, 20: 1, 12: t, 27: -t})
+        poly = (matrix.transpose() * matrix).charpoly()
+        if any(poly[i] for i in range(12)) or poly[12] != 2**32 * (t * t - 1) ** 8 * (t * t + 1) ** 12:
+            raise AssertionError(t)

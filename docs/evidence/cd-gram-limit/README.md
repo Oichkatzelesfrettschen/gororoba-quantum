@@ -4,7 +4,8 @@ For a uniform real unit vector a in dimension d = 2ⁿ, let μₙ give weight
 1/d to each eigenvalue of M = LₐᵀLₐ, with multiplicity. The following
 argument gives a deterministic probability measure μ on [0,∞) with
 μₙ converging weakly to μ almost surely under any joint coupling across
-levels. The moments specify μ uniquely. The argument uses the
+levels. The moments specify μ uniquely. The finite moment at d=8 equals one at every order by norm composition.
+The argument uses the
 [Gaussian trace expansion](../cd-gram-wick-transfer/README.md) and
 the real basis convention of [cd_core](../../../gororoba_quantum/cd_core.py).
 It is a mathematical derivation with finite computer checks.
@@ -29,7 +30,11 @@ of distinct label and vertex forms still zero on all rows read so far.
 Start with every such form. A uniform new row h sends S to
 Sₕ = {u in S with h·u = 0}. The doubling table needs only the zero
 tests of a, b and a+b, all among these forms. Call its product sign ε(S,h).
-The projected process therefore sums exactly the same signs as the full
+For high bits p,q the flip bit is p AND q when low b vanishes
+(including the all-zero case). If b is nonzero but either a or a+b
+vanishes, the flip bit is p AND NOT q. Otherwise the three forms
+are nonzero and the flip bit is p OR q. Two vanishing forms force
+the third to vanish by linearity. The projected process therefore sums exactly the same signs as the full
 kernel process. Two states with the same projection have identical future
 signs for each sequence of new rows.
 
@@ -164,9 +169,17 @@ and ranks at selected parameters. The linked transition study, statement 1, supp
 all-parameter nullity statement. These fixed directions do not imply
 anything about the probability of a random operand lying on the paths.
 
+The third path also has an interval certificate. In det(zI−LₓᵀLₓ)
+the coefficients below degree 12 in z vanish, and the coefficient
+of z¹² is 2³²(s²−1)⁸(s²+1)¹². Each coefficient has degree at most
+64 in s by determinant expansion. The regression checks the 65
+integers from −32 to 32, proving the identities by interpolation.
+Positive semidefiniteness identifies the multiplicity at zero with
+nullity. At the two exceptional points the exact ranks give nullity 16.
+
 At e₁ + e₁₀ the self-test compresses all 31 imaginary generators.
 It checks pencil, commutant and Lie closure dimensions 7, 4 and 10.
-Two commuting-with-the-pencil endomorphisms I and J anticommute with
+Two endomorphisms I and J commute with the pencil and anticommute with
 each other and square to −1. Together with 1 and IJ they span the
 commutant. For the frame metric G, each of GI, GJ and GIJ is skew,
 invertible and preserved infinitesimally by every generator. The
