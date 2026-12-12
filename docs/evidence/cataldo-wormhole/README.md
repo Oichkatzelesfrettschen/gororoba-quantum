@@ -10,6 +10,7 @@ not only against its self-test.
 | [bounds.json](bounds.json) | `scripts/cataldo_wormhole_bounds.py` | the omega = 3 reproduction: Einstein residuals, tidal and traversability figures, null-energy integrals | 0.4 s, 85 MB |
 | [ledger.json](ledger.json) | `scripts/cataldo_wormhole_ledger.py` | general omega: the number ledger and the evidence ladder | 2.1 s, 137 MB |
 | [growth-times.json](growth-times.json) | `scripts/cataldo_growth_times.py` | omega = 3: the growth time of the growing even radial mode under the slope and the isotropic closure, as four-decimal strings | 8 s, 228 MB |
+| [stability-verdicts.json](stability-verdicts.json) | `scripts/cataldo_stability_verdicts.py` | the bounded mode search of `scripts/cataldo_wormhole_stability.py`, its shooting replay aside: each verdict with its deciding eigenvalues as decimal strings, both controls, the collocation cross-check | 13 s, all workers |
 
 **Evidence class.** Exact and numerical consequences of an assumed static metric. The records derive no physical
 source ([derivation index](../../notes/topics/flagship-derivations.md#cataldo-wormhole)).
@@ -99,7 +100,143 @@ Limits. The strings state the discretized search: on the native identity the fou
 the slope closure and 1.1e-5 for the isotropic one, and no extrapolation to the continuum is made. The record covers
 two rows of the search; the next section holds the state of the full search.
 
-## The stability search has no retained record
+## Stability verdicts record
+
+[stability-verdicts.json](stability-verdicts.json) retains the bounded mode search of
+`scripts/cataldo_wormhole_stability.py`, its shooting replay aside, on bytes that do not depend on the numeric
+identity. `scripts/cataldo_stability_verdicts.py` reads the pinned search's spectra, and the pinned script keeps its
+bytes. The spectra are the coarse and the fine grid at each map scale.
+
+**Rules.**
+
+- **Verdict margin.** `classify()` transcribes the decision of the pinned `_search_row` and must return the pinned
+  verdict. Like the pinned search, it matches the four fastest complex candidates of each map scale. Eight thresholds
+  decide a verdict: the convergence match at each map scale, the complex-pair cut, the grid agreement, the pair
+  match, the growth floor, the count cut and the ill-posed ratio. The script runs `classify()` at every one of the
+  3^8 = 6561 combinations in which each threshold takes its nominal value, or that value multiplied or divided by
+  1.1. A row is written only when every combination returns the nominal verdict and the same deciding eigenvalue.
+- **Value strings.** A value is written at the most significant figures, up to four, at which its discretizations
+  round alike (four for an eigenvalue, two map scales for a resolution ratio, one collocation grid): half-even, from the exact binary value, with the exponent of the rounded value. It is
+  written only when each lies farther than 1e-8, relative, and farther than its own drift bound from both ends of its
+  rounding interval at one to four figures. The drift bound is the move of the value under a relative eigenvalue
+  move of 1e-9: that move times the eigenvalue's modulus for a real or imaginary part, a doubled first-order bound
+  for a growth time, Re(s) and a resolution ratio, and the move of every value that can become the top or the
+  nearest for a largest real part or a distance. A value just below and just above a power of ten writes one
+  string.
+- **Raw checks.** Before rounding, the script checks the following:
+  - the GGS spread across its four grids, below 1e-4;
+  - the collocation top within 1e-4 of the isotropic omega = 3 eigenvalue;
+  - the collocation distance to the stiffness 10 pair, above 0.1;
+  - no oscillatory candidate on any search row that is not ill-posed, at any combination;
+  - none in the Bronnikov cases;
+  - the symbolic GGS master equation.
+- **Headroom.** The grid samples three levels of each threshold, and `headroom()` covers the whole band. Every
+  quantity the decision reads must lie outside its threshold's band, widened by the move that a relative eigenvalue
+  drift of 1e-9 would cause; the measured drift of converged eigenvalues above 1e-6 between identities is at most
+  5.8e-11. The largest real part of each of the four spectra clears the floor band. Orderings and pair matches are
+  read over the loose set of each map scale, the fine-grid values that converge at some threshold of the band,
+  which holds every converged set the decision can read: adjacent growing values, adjacent complex candidates and
+  the eigenvalue nearest a deciding value must be separated by more than the drift. The dense eigensolver returns
+  exact real values or exact conjugate pairs, so a real value leaves the real axis only by colliding with a
+  neighbor. The growing-value ordering covers collisions above the floor; below it, when the decision reads
+  candidates, collisions are checked for loose-set real values below -1e-6, the count cut.
+- **Guards.** Every guard stops the script before it writes.
+- **What the guards leave to measurement.** Each stable spectrum holds a cluster of exact real values near zero
+  (|s^2| about 1e-9). A non-normal operator can split such a cluster by more than a linear drift, so no drift budget
+  bounds it; the count cut's margin and the measured identities cover it. The moving candidate counts of the pinned
+  search come from this class.
+- **Scale.** Between numeric identities an eigenvalue moves by about 1e-10 relative; between the four
+  discretizations it moves by about 1e-5. The guards act on the second scale.
+
+**What the record holds.** Strings, integers and booleans only, so the runner-image ledger admits it without a
+binding, as `ci/runner_image_records.py` admits a float-free record.
+
+- The verdicts: growing at omega = 3 and 1 under both closures (omega = 3 growth times 0.6712 and 1.073), ill-posed
+  at omega = -3/2, and none found on the three Bronnikov comoving rows.
+- The seven closure probes, the stiffness 10 pair among them: s^2 = -1.658 ± 0.1767i, Re(s) = 0.0685.
+- The GGS growth time, 0.8460 against the published 0.846.
+- The Bronnikov 2013 cases and their mutant (s^2 0.685).
+- The collocation cross-check.
+- The background stress checks, as a zero residual in a 40-digit evaluation at four sample points.
+
+**What it drops.** The rounding-level maxima, the candidate counts and lists, and the signal-speed samples.
+
+**The count that decides a verdict.** The row `3:stiff:4` reads "a complex candidate without a converged match".
+That verdict rests on two eigenvalues at map scale 4 with `|Im(s^2)| = 7.7e-4`, 770 times the count cut of 1e-6 and
+inside the pair cut of 4e-3, so the margin holds it. The counts that move between identities, in the row
+`3:beta:-100` (0 and 4 natively, 2 and 2 on the Haswell core), sit in a row whose verdict is decided before the
+counts are read.
+
+**Prediction and outcome, first producer.** [prediction-stability-verdicts.md](prediction-stability-verdicts.md)
+set the rule on two design identities and predicted the held-out one.
+
+| Id | Prediction | Outcome |
+|---|---|---|
+| V1 | Intel SDE 10.13.1 `-hsw` writes sha256 `8fa49bae...` | held: equal bytes. numpy dispatched up to `X86_V3`, and OpenBLAS selected `Haswell` |
+| V2 | neither guard stops, and every verdict equals the pinned search's | held |
+| V3 | the run ends within 30 minutes | held: 82 s |
+| V4 | `--self-test` passes on that identity | held: 102 s |
+
+The prediction named an Ubuntu 24.04 userland with glibc 2.39. The container that ran was Ubuntu 26.04 with glibc
+2.43.
+
+**Revision.** The local review of the first producer found four defects that the held-out run could not show:
+
+- it matched every complex candidate rather than the pinned four;
+- it moved one threshold at a time and compared labels alone;
+- it split the string of a value at a power of ten;
+- it dropped or relaxed pinned checks (the GGS spread, the collocation bound, the candidate check on growing rows,
+  the symbolic GGS check).
+
+[prediction-stability-verdicts-revision.md](prediction-stability-verdicts-revision.md) records the fixes and predicts
+the held-out runs of the revised producer. Every verdict and value string of the first record survives the revision.
+
+| Id | Prediction | Outcome |
+|---|---|---|
+| R1 | Intel SDE `-hsw` under Ubuntu 26.04 (glibc 2.43) writes sha256 `952feea6...`; self-test passes | held: equal bytes in 85 s; self-test 101 s |
+| R2 | the same under Ubuntu 24.04 (glibc 2.39) | held: equal bytes in 80 s; self-test 96 s |
+| R3 | the runner image replays the record with `--check` | held: PASS, 22 s |
+| R4 | no margin or figure refusal | held |
+
+The repair-pass review of the revision found classes the threshold grid cannot see: ties between eigenvalues, a
+decision that changes between two sampled levels of a threshold, and the real part of a large complex eigenvalue
+crossing the growth floor under a relative move. [prediction-stability-verdicts-headroom.md](prediction-stability-verdicts-headroom.md)
+records the headroom guard, its exploratory design and its held-out runs. The record adds the rule field `drift` and
+keeps every other byte.
+
+| Id | Prediction | Outcome |
+|---|---|---|
+| H1 | Intel SDE `-hsw` under Ubuntu 26.04 (glibc 2.43) writes sha256 `4d968411...`; self-test passes | held: equal bytes in 84 s; self-test 104 s |
+| H2 | the same under Ubuntu 24.04 (glibc 2.39) | held: equal bytes in 81 s; self-test 98 s |
+| H3 | the runner image replays the record with `--check` | held: PASS, 22 s |
+| H4 | no headroom, margin or figure refusal | held |
+
+**Completed guards.** Two further readers, grok and opencode on muse-ember, found three comparisons the headroom
+guard missed, each with a hand-built spectrum: the coarse top of map scale 4.0 at the floor, growing values and
+complex candidates ordered behind a faster unconverged value, and written values (the stiffness 10 imaginary part,
+Re(s) and the collocation distance) whose move under the drift reaches the 1e-8 edge. The unit tests carry each
+spectrum, refused. [prediction-stability-verdicts-guards.md](prediction-stability-verdicts-guards.md) records the
+completed checks and predicts their held-out runs. The checks only refuse, and the record keeps every byte.
+
+| Id | Prediction | Outcome |
+|---|---|---|
+| D1 | Intel SDE `-hsw` under Ubuntu 26.04 (glibc 2.43) writes sha256 `4d968411...`; self-test passes | held: equal bytes in 131 s; self-test 128 s |
+| D2 | the same under Ubuntu 24.04 (glibc 2.39) | held: equal bytes in 94 s; self-test 115 s |
+| D3 | the runner image replays the record with `--check` | held: PASS, 24 s |
+| D4 | no headroom, margin, figure or drift refusal | held |
+
+| Identity | numpy dispatch | OpenBLAS core | Bytes |
+|---|---|---|---|
+| native Zen 4 (design) | AVX-512 | SkylakeX | sha256 `4d968411...`, 13 s |
+| `OPENBLAS_CORETYPE=Haswell` (design) | AVX-512 | Haswell | equal |
+| Intel SDE `-hsw`, Ubuntu 26.04 (held out) | X86_V3 | Haswell | equal, 84 s |
+| Intel SDE `-hsw`, Ubuntu 24.04 (held out) | X86_V3 | Haswell | equal, 81 s |
+| runner image `ci/runner_image.sh` (held out) | AVX-512 | SkylakeX | `--check` PASS, 22 s; the image supplies the runner's libm and Python build |
+
+The shooting replay and `docs/evidence/cataldo-stability-shooting/shooting.json` stay bound to the identity that
+wrote them, as below.
+
+## History: why the pinned search had no retained record
 
 `scripts/cataldo_wormhole_stability.py` (numpy and scipy `linalg`, 29 s native) writes a record of 435 scalar
 fields. Its `validate` passes on all three identities above, and no verdict string differs between them. The bytes
@@ -118,10 +255,11 @@ The fields that move carry no claim of the record:
 - converged eigenvalues in their last digits (at most 5.8e-11 relative among values above 1e-6).
 
 A byte record of this script is therefore bound to one numeric identity by fields that decide nothing, and a record
-written on one identity fails its replay on another. The self-test gate covers the script. A retained record waits
-for a producer whose record holds the verdicts and the converged values to a stated tolerance and leaves out the
-rounding-level maxima and the candidate counts. The [growth-times record](#growth-times-record) is such a producer for the two
-omega = 3 rows with a growing mode; the other rows and both controls have none.
+written on one identity fails its replay on another. The self-test gate covers the script. The
+[growth-times record](#growth-times-record) retains the two omega = 3 rows with a growing mode. The
+[stability verdicts record](#stability-verdicts-record) retains every row and both controls: the verdicts and the
+converged values at the figures their discretizations share, without the rounding-level maxima and the candidate
+counts.
 
 A run of 11 December 2026 of the script as later extended with its shooting section (x86-64 Zen 4, Python 3.14.7
 with every pin, NumPy 2.5.4, SciPy 1.18.1, OpenBLAS core SkylakeX; 680 s on two workers) gives the four growth times
@@ -135,6 +273,8 @@ reports the run as its P6.
     "$PYTHON" -B -W error scripts/cataldo_wormhole_bounds.py --check docs/evidence/cataldo-wormhole/bounds.json
     "$PYTHON" -B -W error scripts/cataldo_wormhole_ledger.py --check docs/evidence/cataldo-wormhole/ledger.json
     "$PYTHON" -B -W error scripts/cataldo_growth_times.py --check docs/evidence/cataldo-wormhole/growth-times.json
+    "$PYTHON" -B -W error scripts/cataldo_stability_verdicts.py --check docs/evidence/cataldo-wormhole/stability-verdicts.json
 
 Gates `core-cataldo-wormhole-bounds-replay` and `core-cataldo-wormhole-ledger-replay`; the growth-times record
-replays in `core-record-check-08` and its controls run in `core-self-test-09`.
+replays in `core-record-check-08` and its controls run in `core-self-test-09`; the stability verdicts record replays in
+`core-record-check-12` and its controls run in `core-self-test-11`.

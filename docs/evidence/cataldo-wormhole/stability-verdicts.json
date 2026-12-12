@@ -1,0 +1,188 @@
+{
+ "background": [
+  {
+   "kappa_rho_and_p_r": "residual zero at four sample points, 40-digit evaluation",
+   "omega": "3"
+  },
+  {
+   "kappa_rho_and_p_r": "residual zero at four sample points, 40-digit evaluation",
+   "omega": "1"
+  },
+  {
+   "kappa_rho_and_p_r": "residual zero at four sample points, 40-digit evaluation",
+   "omega": "-3/2"
+  }
+ ],
+ "closure_probe": [
+  {
+   "closure": "stiff:4",
+   "omega": "3",
+   "verdict": "unresolved: complex candidate without a converged match across map scales"
+  },
+  {
+   "closure": "beta:100",
+   "growth_time": "1.319",
+   "omega": "3",
+   "s2": "0.5751",
+   "verdict": "growing mode found, converged in resolution and map scale"
+  },
+  {
+   "closure": "stiff:3.2",
+   "growth_time": "7.0",
+   "omega": "3",
+   "s2": "0.0204",
+   "verdict": "growing mode found, converged in resolution and map scale"
+  },
+  {
+   "closure": "stiff:3.3",
+   "omega": "3",
+   "verdict": "none found in this bounded search"
+  },
+  {
+   "closure": "beta:1000",
+   "growth_time": "1.332",
+   "omega": "3",
+   "s2": "0.5638",
+   "verdict": "growing mode found, converged in resolution and map scale"
+  },
+  {
+   "closure": "beta:-100",
+   "omega": "3",
+   "verdict": "unresolved: positive Re(s^2) with no eigenvalue converged across the two grids"
+  },
+  {
+   "closure": "stiff:10",
+   "omega": "3",
+   "re_s": "0.0685",
+   "s2": [
+    "-1.658",
+    "0.1767"
+   ],
+   "verdict": "unresolved: complex s^2 candidate matched across grids and map scales"
+  }
+ ],
+ "collocation": {
+  "grid": "Chebyshev collocation, n = 301, y = 4 x / sqrt(1 - x^2)",
+  "isotropic_agreement_below": "0.0001",
+  "isotropic_top_s2": "0.8684",
+  "stiff10_nearest_distance": "0.1777"
+ },
+ "control_bronnikov_2013": [
+  {
+   "a": "1/2",
+   "growing": false,
+   "mutant_well": "0.0",
+   "n": 2
+  },
+  {
+   "a": "9/10",
+   "growing": false,
+   "mutant_well": "0.0",
+   "n": 4
+  },
+  {
+   "a": "1/4",
+   "growing": false,
+   "mutant_well": "0.0",
+   "n": 14
+  },
+  {
+   "a": "1/2",
+   "even_s2": "0.685",
+   "growing": true,
+   "mutant_well": "16.0",
+   "n": 2,
+   "odd_s2": "0.685"
+  }
+ ],
+ "control_ellis_bronnikov": {
+  "growth_time": "0.8460",
+  "master_equation_exact": true,
+  "published": "0.846",
+  "spread_below": "0.0001"
+ },
+ "rule": {
+  "drift": "1e-09",
+  "edge": "1E-8",
+  "margin_combinations": 6561,
+  "max_figures": 4,
+  "thresholds": {
+   "agree": "0.002",
+   "conv0": "0.002",
+   "conv1": "0.002",
+   "floor": "1e-06",
+   "ill": "2.5",
+   "imag": "1e-06",
+   "match": "0.002",
+   "pair": "0.002"
+  },
+  "top_pairs": 4,
+  "verdict_margin": "1.1"
+ },
+ "script": "scripts/cataldo_stability_verdicts.py",
+ "search": [
+  {
+   "closure": "slope",
+   "growth_time": "0.6712",
+   "omega": "3",
+   "oscillatory_candidate": false,
+   "s2": "2.220",
+   "verdict": "growing mode found, converged in resolution and map scale"
+  },
+  {
+   "closure": "isotropic",
+   "growth_time": "1.073",
+   "omega": "3",
+   "oscillatory_candidate": false,
+   "s2": "0.868",
+   "verdict": "growing mode found, converged in resolution and map scale"
+  },
+  {
+   "closure": "slope",
+   "growth_time": "0.8460",
+   "omega": "1",
+   "oscillatory_candidate": false,
+   "s2": "1.397",
+   "verdict": "growing mode found, converged in resolution and map scale"
+  },
+  {
+   "closure": "isotropic",
+   "growth_time": "0.981",
+   "omega": "1",
+   "oscillatory_candidate": false,
+   "s2": "1.039",
+   "verdict": "growing mode found, converged in resolution and map scale"
+  },
+  {
+   "closure": "slope",
+   "omega": "-3/2",
+   "resolution_ratio": "4.01",
+   "verdict": "ill-posed: growth rate unbounded with resolution (negative radial signal speed squared)"
+  },
+  {
+   "closure": "isotropic",
+   "omega": "-3/2",
+   "resolution_ratio": "4.0",
+   "verdict": "ill-posed: growth rate unbounded with resolution (negative radial signal speed squared)"
+  },
+  {
+   "closure": "bronnikov:1/2:2",
+   "omega": "1",
+   "oscillatory_candidate": false,
+   "verdict": "none found in this bounded search"
+  },
+  {
+   "closure": "bronnikov:9/10:4",
+   "omega": "1",
+   "oscillatory_candidate": false,
+   "verdict": "none found in this bounded search"
+  },
+  {
+   "closure": "bronnikov:1/4:14",
+   "omega": "1",
+   "oscillatory_candidate": false,
+   "verdict": "none found in this bounded search"
+  }
+ ],
+ "source": "scripts/cataldo_wormhole_stability.py"
+}
