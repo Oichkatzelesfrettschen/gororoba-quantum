@@ -177,7 +177,8 @@ def test_headroom_matches_pairs_beyond_five_unconverged_candidates() -> None:
     other = conjugates([-3.0 + 4j + q * 5])
     rows = spectra(slow, fast + slow, other, other)
     check(len(csv_.pair_list(csv_.loose_set(rows, "2.0"))) == 1, "the loose set keeps the converged pair alone")
-    refused("within the margin", lambda: csv_.row_digest(rows, "five fast pairs"))
+    check(csv_.margin_grid_only(rows) == csv_.UNMATCHED, "the grid alone accepts the row")
+    refused("within the margin.*pair match", lambda: csv_.row_digest(rows, "five fast pairs"))
 
 
 def test_figures_refuses_a_value_within_its_drift_of_a_rounding_end() -> None:

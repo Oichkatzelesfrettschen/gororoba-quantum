@@ -116,6 +116,18 @@ every held-out prediction held, and the record keeps its bytes.
 | K11 | the 2 DRIFT and 4 DRIFT widenings are first-order bounds | muse 1 | boundary: the measured drift, 5.8e-11, is 17 times under the budget; the written-value bounds double the first-order term |
 | K12 | `validate` checks the tangential bracket and the stiffness 3.2 bound on rounded strings | muse other 3 | boundary: margins of 1.3e-3 and 0.05 exceed the rounding widths |
 
-Both readers report `figures()`, `rounded()` and the self-test mutants holding. muse asked whether the retained
+grok read while the repairs were being written and reported against the committed head 48f4f42f8. Both readers report
+`figures()`, `rounded()` and the self-test mutants holding. muse asked whether the retained
 rows clear the missing checks; the completed guards accept every row, and the native and Haswell design runs and
 the held-out runs D1 to D3 write the retained bytes.
+
+## Advisor (last local review, head ab7acbb77)
+
+The Advisor traced every comparison of `classify()` to a check of `headroom()` and found none left unguarded.
+
+| # | Finding | Disposition |
+|---|---|---|
+| A1 | the five-faster-pairs test matched the generic refusal, so any headroom refusal passed it | survives; fixed: it requires the grid alone to read UNMATCHED and the refusal to name the pair match |
+| A2 | written growth times use `x ** -0.5`, a libm power, where the headroom revision used `1.0 / np.sqrt(x)`, two correctly rounded operations | boundary: `figures()` refuses a value within 1e-8 of a rounding end, so a last-bit difference cannot change a string; the held-out runs D1 to D3 wrote equal bytes |
+| A3 | K4, K5, K6 and the boundaries K10 to K12 | holds |
+| A4 | this pull request and the throat-response one both edit `docs/notes/topics/flagship-derivations.md` and conflict there | fixed by order: the throat-response one merges first, then this branch merges `main` and reruns its checks before its hosted round |
