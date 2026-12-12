@@ -341,6 +341,8 @@ CONTROLS_E6 = (
 def validate_e6(rec: dict[str, Any]) -> None:
     for name in CONTROLS_E6:
         require(rec["checks"][name], f"E6 check {name} fails")
+    failed = [name for name, ok in rec["checks"].items() if ok is False]
+    require(not failed, f"E6 checks fail: {failed}")
     require(rec["bare"]["M_r"] == "-1.33333e+0" and rec["bare"]["M_E"] == "-3.33333e-1", f"bare budgets {rec['bare']}")
     require([r["a"] for r in rec["rows"]] == [str(x) for x in SHELL_RADII], "the shell radii moved")
 
@@ -441,7 +443,9 @@ def accepted(roots: list[dict[str, Any]]) -> dict[str, bool]:
     finite = all(
         cmath.isfinite(r["s2"]) and math.isfinite(r["distance"]) and math.isfinite(r["residual"]) for r in roots
     )
-    converged = finite and all(r["distance"] < NEWTON_DISTANCE_MAX and r["residual"] < RESIDUAL_MAX for r in roots)
+    converged = finite and all(
+        0 <= r["distance"] < NEWTON_DISTANCE_MAX and 0 <= r["residual"] < RESIDUAL_MAX for r in roots
+    )
     reals = [r["s2"].real for r in roots]
     real = finite and all(abs(r["s2"].imag) <= 1e-9 for r in roots)
     above = real and min(reals) >= REAL_FLOOR
@@ -484,9 +488,15 @@ def w_zero_sign(item: tuple[str, Fraction, float]) -> int | str:
     base, c, l_out = item
     prob = shooter(base, c, l_out, Y0S[-1])
     _, wn = prob.matching([0j], "robin")
-    if abs(wn[0].imag) > 1e-9:
+    return start_sign(complex(wn[0]))
+
+
+def start_sign(w: complex) -> int | str:
+    """The sign of a finite W(0): "complex" off the real axis, 0 at an exact zero, which validate_e5 refuses."""
+    require(cmath.isfinite(w), f"W(0) is not finite: {w}")
+    if abs(w.imag) > 1e-9:
         return "complex"
-    return 1 if wn[0].real > 0 else -1
+    return 0 if w.real == 0 else (1 if w.real > 0 else -1)
 
 
 def spectrum_probe(item: tuple[str, int, float, int]) -> dict[str, Any]:
@@ -681,6 +691,7 @@ def run_self_test() -> None:
     bare_shells = e6_record(shell_terms=False)
     require(not bare_shells["checks"]["T1_closed_form"], "T1 holds without the shell")
     require(not bare_shells["checks"]["T2_closed_form"], "T2 holds without the shell")
+    rejection("E6 checks fail", lambda: validate_e6(bare_shells))
     # The stiffness enters linearly and apart from beta, so StiffSlope may add it to the slope coefficients.
     coefficients = reduced_coefficients()
     require(couplings(coefficients) == [], f"the stiffness couples: {couplings(coefficients)}")
@@ -695,6 +706,13 @@ def run_self_test() -> None:
     require(not accepted([root, {**root, "s2": complex(-1.0, 0.0)}])["above_floor"], "a negative variant passes")
     require(not accepted([root, {**root, "s2": complex(2.01, 0.0)}])["variants_agree"], "a split row passes")
     require(not accepted([root, {**root, "residual": 1e-2}])["converged"], "a large residual passes the gate")
+    require(not accepted([root, {**root, "residual": -1.0}])["converged"], "a negative residual passes the gate")
+    require(not accepted([root, {**root, "distance": -1.0}])["converged"], "a negative distance passes the gate")
+    # W(0) signs: a complex start, an exact zero and a non-finite value are never read as a sign.
+    require(start_sign(complex(-2.0, 0.0)) == -1 and start_sign(complex(1.0, 1e-3)) == "complex", "W(0) signs")
+    require(start_sign(0j) == 0, "an exact zero W(0) reads as a sign")
+    rejection("W(0) is not finite", lambda: start_sign(complex(math.nan, 0.0)))
+    rejection("W(0) is not finite", lambda: start_sign(complex(-1.0, math.nan)))
     control = {"neutral_c": fixed(ISOTROPIC_THRESHOLD, 4), "real_branch": [{"c": "0", "growth_time": "1.0731"}]}
     row = {"s2": "2.0000", "growth_time": "0.7071", "variants_agree": True}
     full = [{**row, "c": str(c)} for c in REAL_GRID]

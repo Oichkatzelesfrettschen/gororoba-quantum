@@ -41,10 +41,11 @@ accepted.
 - Each C is solved under both outer conditions (robin, dirichlet), outer radii 30 and 60, and throat starts 1e-5 and
   1e-6.
 - A row is accepted when every variant is finite, has a Newton distance `|W / W'|` below 1e-9 and a matching
-  residual below 1e-4, is real and above s^2 = 0.02, and all eight agree to 1e-4 relative. The walk stops at the
+  residual below 1e-4, is real and at or above s^2 = 0.02, and all eight agree to 1e-4 relative. The walk stops at the
   first row that fails.
 - Two observations are recorded at each C:
-  - the sign changes of `W` on the positive axis `0.001 <= s^2 <= 3` (600 points, outer radius 60);
+  - the sign changes of `W` under the robin outer condition, throat start 1e-6, on the positive axis
+    `0.001 <= s^2 <= 3` (600 points, outer radius 60);
   - the sign of `W(s^2 = 0; C)` at outer radius 400.
 - C = 15, 20, 30 and 40 are exploratory, outside the prediction, seeded from the C = 10 root.
 
@@ -70,9 +71,8 @@ At s^2 = 0 its discriminant is `l^2 (gamma^2 - 4 beta)`.
 - Where the slope closure's tangential response tends to -3, that discriminant tends to `C^2/16 + 2C - 4`. It is
   negative below `C = 8 sqrt(5) - 16 = 1.8885`, where the start and `W(0)` are complex. The isotropic closure's
   value is `12 + C^2/16`, positive at every C.
-- The adversarial reader derived this by hand, and the workstation measured it at outer radius 400: -4.03 at C = 0
-  and -1.95 at C = 1 (predicted -4 and -1.94), a sign change between C = 1.88 and 1.89, and `W(0)` real from there
-  on.
+- The formula gives -4 at C = 0 and -1.9375 at C = 1. The record stores the consequence: `w0_sign` is
+  `"complex"` at C = 0 and 1 and real from C = 2 on, at outer radius 400.
 - The retained threshold solver therefore needs another zero-energy outer condition below C = 1.8885.
 
 **Exploratory rows.**
@@ -83,10 +83,10 @@ At s^2 = 0 its discriminant is `l^2 (gamma^2 - 4 beta)`.
 
 | Id | Predicted | Outcome |
 |---|---|---|
-| S1 | one neutral C* in [3.0, 6.0], above the isotropic 3.277 | **fails** on the tracked branch at the integer C of the grid: it stays at s^2 >= 1.663 and the walk never stops, so no threshold search starts. On C = 2 to 10 the sign of `W(0; C)` never changes, and `validate_e5` requires `W(0; 3)` and `W(0; 6)` to share a sign, which one simple neutral point in [3, 6] would break; the isotropic control's changes between C = 3 and 4, beside its threshold. A neutral point between grid points or on another branch is not excluded. |
+| S1 | one neutral C* in [3.0, 6.0], above the isotropic 3.277 | **fails** on the tracked branch at the integer C of the grid: its shared s^2 string runs from 2.2197 at C = 0 to 1.663 at C = 10, and the walk never stops, so no threshold search starts. On C = 2 to 10 the sign of `W(0; C)` never changes, and `validate_e5` requires `W(0; 3)` and `W(0; 6)` to share a sign, which one simple neutral point in [3, 6] would break; the isotropic control's changes between C = 3 and 4, beside its threshold. A neutral point between grid points or on another branch is not excluded. |
 | S2 | below C* every tracked root has Re(s) > 0 | holds at all eleven integer C, each row accepted |
 | S3 | a growing oscillating pair above C* | untested: the record holds no pair search |
-| S4 | the pair's e-folding time at C = 10 between 5 and 50 | untested: the record holds no pair search. The real root at C = 10 has time 0.7755, so the throat grows at least that fast there. |
+| S4 | the pair's e-folding time at C = 10 between 5 and 50 | untested: the record holds no pair search. The real root at C = 10 has e-folding time 0.7755. |
 
 **Verdict.**
 
@@ -117,14 +117,16 @@ in the modes. s^2 falls by 0.0996 from C = 0 to 1 here, and by 0.266 on the isot
 - The prediction's box for complex roots is `-4 <= Re(s^2) <= 1`, `0 < Im(s^2) <= 2`. The winding count over it,
   with its lower edge at `Im(s^2) = 0.005` (a deviation from the predicted box), changed under doubled sampling on
   both closures. That includes the isotropic control at C = 10, where the retained answer is one pair. The count
-  failed the prediction's own convergence rule and is not in the record.
+  failed the prediction's own convergence rule and is not in the record; the script retains no producer for it.
 - The record therefore makes no statement about complex roots on the slope closure, and none about the fastest mode.
 - **Exploratory, after the record:** the finite-difference spectrum of the stability search was run on this law.
   - Command: `"$PYTHON" -B -W error scripts/cataldo_throat_response.py --explore-spectrum`, 23 s on the
     workstation. It runs `spectrum_probe` at both map scales of the stability search (2.0 and 4.0), and counts an
-    eigenvalue when `_converged` matches it between n and 2n.
-  - Slope law, n = 600 against 1200: at each integer C from 0 to 10 the method gives one positive real eigenvalue,
-    within 4e-4 of the tracked s^2 (1.6626 and 1.6622 at C = 10). It finds no converged complex pair.
+    eigenvalue when `_converged` matches it between n and 2n; a counted eigenvalue is real when
+    `|Im(s^2)| < 1e-4` and a pair otherwise, and a real one is growing above `s^2 = 1e-6`.
+  - Slope law, n = 600 against 1200: at each integer C from 0 to 10 the method gives one positive real eigenvalue;
+    at C = 10 the two map scales give 1.6626 and 1.6622, beside the record's shared string 1.663. It finds no
+    converged complex pair.
   - Isotropic law, each C at n = 600 and 1200:
     - C = 0 and 2 give the real roots 0.8684 and 0.3376.
     - C = 10 gives the pair s^2 = -1.658 ± 0.177i in all four runs.

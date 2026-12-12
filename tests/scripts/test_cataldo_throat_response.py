@@ -64,6 +64,9 @@ def test_e6_rows_match_independent_closed_forms(e6: dict[str, Any]) -> None:
             row["family_B"]["M_t"] == sci(2 * math.log(4 * x / (3 * x + 1)) + 1 / (2 * x * math.sqrt(1 - b / x))), row
         )
         check(row["family_B_sigma"] == "0")
+        bare_t = 2 * math.log(4 / 3)
+        b_t = 2 * math.log(4 * x / (3 * x + 1)) + 1 / (2 * x * math.sqrt(1 - b / x))
+        check(row["B_t_against_bare"] == (1 if b_t > bare_t else -1), row)
         check(row["A_exceeds_bare"] == {"M_r": True, "M_E": True})
         check(row["B_below_bare"] == {"M_r": True, "M_E": True})
 
@@ -91,6 +94,8 @@ def test_stiffslope_at_zero_is_the_slope_closure() -> None:
     plain = cws._Shooting("slope", 30.0, cws.SHOOT_Y0[1], match=cws.SHOOT_MATCH_FAST)
     stiff = ctr.StiffSlope(Fraction(0), 30.0, cws.SHOOT_Y0[1], match=cws.SHOOT_MATCH_FAST)
     for ours, theirs in zip(stiff.at_nodes, plain.at_nodes, strict=True):
+        check(np.array_equal(ours, theirs))
+    for ours, theirs in zip(stiff.at_mids, plain.at_mids, strict=True):
         check(np.array_equal(ours, theirs))
     s2, _ = stiff.root(complex(ctr.SLOPE_S2, 0.0), "robin")
     check(abs(s2 - ctr.SLOPE_S2) < 1e-5)
