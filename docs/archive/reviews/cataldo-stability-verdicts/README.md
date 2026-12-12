@@ -25,6 +25,8 @@ five setups:
 ## Findings and dispositions
 
 Round 1 has 24 items: 22 fixed, 1 fixed by a new run and 1 boundary. Round 2 has 15 items: 12 fixed and 3 boundaries.
+The further readers of round 3 have 12 items: 7 fixed, 2 refuted and 3 boundaries, and a run answered one request;
+they showed the round 2 dispositions G3 and G4 incomplete.
 
 ## Round 1 (head f7be55137)
 
@@ -80,3 +82,40 @@ directory.
 | G13 | rounded() omits endpoint membership | codex 3 | boundary: figures() refuses both endpoints with its strict guard, so membership has zero effect on the serializer |
 | G14 | real eigenvalue cluster near zero can split under another identity | found while measuring G3 to G5 | boundary: no linear drift bounds it; covered by the count cut's margin and four measured identities, stated in the README |
 | G15 | missing unit tests for pinned_bronnikov and bronnikov_case | agy low | boundary: the record check and self-test run both on the four cases; a synthetic case adds no decision path |
+
+## Round 3: further readers (head 48f4f42f8)
+
+The owner added further readers on 2026-12-12. They read [one brief](brief-further.md) with the reconciliation of
+rounds 1 and 2, so a repeated finding counted only where it showed a disposition wrong.
+
+- `grok` (grok-4.7, high): the working directory was the worktree, MCP calls were refused and subagents were off.
+  A first launch with an extra directory failed ("additionalDirectories is not supported"), so the rerun read the
+  repository guides alone.
+- `opencode` on `opencode-go/muse-ember-1.1-free`: a read-only permission block, no MCP servers. Its shell refused
+  every command after the first, so it read files only.
+- `opencode` on `opencode-go/glm-5.4`: not run. The allowance gate refused it, with the monthly window at 83
+  percent against a ceiling of 79.
+
+Both readers found, each with a hand-built spectrum, that `headroom()` missed comparisons the decision or a written
+string reads, so G3 and G4 above were incomplete. The repairs land in 30feaaa8c with
+[prediction-stability-verdicts-guards.md](../../../evidence/cataldo-wormhole/prediction-stability-verdicts-guards.md);
+every held-out prediction held, and the record keeps its bytes.
+
+| Id | Finding | Source | Disposition |
+|---|---|---|---|
+| K1 | the coarse top of map scale 4.0 is never compared with the floor, though the positive-growth test reads it | muse 1a, grok 1 and 2 | survives; fixed (every spectrum top, widened by the move of each value that can become the top; test and self-test with the readers' spectrum) |
+| K2 | orderings and pair matches read the unfiltered fine grid, so a faster unconverged value hides the converged order; the pair list stops at five | muse 1b and 2, grok 1 and 2 | survives; fixed (the loose set of values that converge somewhere in the band; every adjacent pair; tests with the shielded leader and with five faster pairs) |
+| K3 | a written value moves by DRIFT times an eigenvalue's modulus, which reaches the 1e-8 edge for the stiffness 10 imaginary part and Re(s) and exceeds it for the collocation distance | grok 1, muse 1c | survives; fixed (each written value passes its drift bound to `figures()`; the GGS spectrum is recomputed by the pinned helper so its top is bounded too; test) |
+| K4 | an argmax or nearest switch changes a largest real part or a smallest distance by more than the drift | muse 1c | refuted: both are continuous in the eigenvalues, so a switch moves them by at most the move of a value that can become the top or the nearest, the bound K3 now carries |
+| K5 | exact reals above the floor fall outside the collision check; the docstring and README overstate the checked set | muse 3 | survives; fixed (the loose-set ordering of growing values covers collisions above the floor; the README states the checked set) |
+| K6 | a third eigenvalue can cross the leader while each adjacent pair passes | grok 1 | refuted for the repaired check: each adjacent gap exceeds 2 DRIFT max(abs(x), abs(y)), at least DRIFT (abs(x) + abs(y)), so the chain exceeds DRIFT (abs(s0) + abs(s2)); it held against the old top-two check, which K2 replaces |
+| K7 | headroom centers both scales on `conv0` | grok other, muse 1 | survives; fixed (`CONV_KEY` per scale) |
+| K8 | the README and the headroom prediction say every ordering is separated | muse 6, grok 6 | survives; fixed in the README; each prediction keeps its bytes, and this round records G3 and G4 as incomplete |
+| K9 | gate seconds 43.3 and 44.9 are stale | muse 6, grok 6 | survives; fixed from `ci/run_gates.py` at 30feaaa8c: 47.0 s and 49.8 s |
+| K10 | `bronnikov_case` reads ratio, agreement and match bands its decision does not read | grok 1 | boundary: over-refusal only; the four cases pass, and a narrower guard protects no written byte |
+| K11 | the 2 DRIFT and 4 DRIFT widenings are first-order bounds | muse 1 | boundary: the measured drift, 5.8e-11, is 17 times under the budget; the written-value bounds double the first-order term |
+| K12 | `validate` checks the tangential bracket and the stiffness 3.2 bound on rounded strings | muse other 3 | boundary: margins of 1.3e-3 and 0.05 exceed the rounding widths |
+
+Both readers report `figures()`, `rounded()` and the self-test mutants holding. muse asked whether the retained
+rows clear the missing checks; the completed guards accept every row, and the native and Haswell design runs and
+the held-out runs D1 to D3 write the retained bytes.

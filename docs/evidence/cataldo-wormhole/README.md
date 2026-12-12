@@ -220,10 +220,10 @@ completed checks and predicts their held-out runs. The checks only refuse, and t
 
 | Id | Prediction | Outcome |
 |---|---|---|
-| D1 | Intel SDE `-hsw` under Ubuntu 26.04 (glibc 2.43) writes sha256 `4d968411...`; self-test passes | pending |
-| D2 | the same under Ubuntu 24.04 (glibc 2.39) | pending |
-| D3 | the runner image replays the record with `--check` | pending |
-| D4 | no headroom, margin, figure or drift refusal | pending |
+| D1 | Intel SDE `-hsw` under Ubuntu 26.04 (glibc 2.43) writes sha256 `4d968411...`; self-test passes | held: equal bytes in 131 s; self-test 128 s |
+| D2 | the same under Ubuntu 24.04 (glibc 2.39) | held: equal bytes in 94 s; self-test 115 s |
+| D3 | the runner image replays the record with `--check` | held: PASS, 24 s |
+| D4 | no headroom, margin, figure or drift refusal | held |
 
 | Identity | numpy dispatch | OpenBLAS core | Bytes |
 |---|---|---|---|
