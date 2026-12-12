@@ -46,6 +46,7 @@ def paths() -> list[str]:
     b = left({3: 1, 20: 1})
     lines = [(a, left({9: 1, 26: 1})), (a, b - a), (b, left({12: 1, 27: -1}))]
     result = []
+    traces = []
     for (base, slope), cases in zip(lines, [{0: 8, 1: 4}, {0: 8, 1: 12}, {0: 12, -1: 16, 1: 16}], strict=True):
         for t, expected in cases.items():
             if 32 - (base + t * slope).rank() != expected:
@@ -54,8 +55,16 @@ def paths() -> list[str]:
         matrix = sp.Matrix(base.tolist()) + s * sp.Matrix(slope.tolist())
         gram = matrix.T * matrix
         norm = gram.trace() / 32
-        result.append(str(sp.factor((gram**2).trace() / norm**2)))
-    if sp.factor(88 - (gram**2).trace() / norm**2 - 32 * (s**2 - 1) ** 2 / (1 + s**2) ** 2) != 0:
+        trace = sp.factor((gram**2).trace() / norm**2)
+        traces.append(trace)
+        result.append(str(trace))
+        for point in (-2, -1, 0, 1, 2):
+            direct = base + point * slope
+            square = direct.transpose() * direct
+            expected = sum(int(v) ** 2 for v in square.entries())
+            if trace.subs(s, point) * int(square[0, 0]) ** 2 != int(expected):
+                raise ArithmeticError("quartic interpolation")
+    if sp.factor(88 - traces[2] - 32 * (s**2 - 1) ** 2 / (1 + s**2) ** 2) != 0:
         raise ArithmeticError("quartic deficit")
     return result
 
@@ -75,6 +84,19 @@ def pencil_dimensions() -> tuple[int, int, int]:
     constraints = sp.Matrix.vstack(
         *(sp.kronecker_product(a, identity) - sp.kronecker_product(identity, a.T) for a in pencil)
     )
+    metric = frame.T * frame
+    imaginary = [v.reshape(8, 8) for v in constraints.nullspace() if v.reshape(8, 8).trace() == 0]
+    if len(imaginary) != 3:
+        raise ArithmeticError("commutant basis")
+    i, j, _ = imaginary
+    if i * i != -identity or j * j != -identity or i * j != -j * i or len(basis([identity, i, j, i * j])) != 4:
+        raise ArithmeticError("quaternion relations")
+    for unit in (i, j, i * j):
+        omega = metric * unit
+        if omega.T != -omega or omega.det() == 0 or any(a.T * omega + omega * a != sp.zeros(8) for a in pencil):
+            raise ArithmeticError("symplectic form")
+    if any(a.T * metric + metric * a != sp.zeros(8) for a in pencil):
+        raise ArithmeticError("metric skew")
     closure = pencil
     while True:
         expanded = basis(closure + [a * b - b * a for a, b in combinations(closure, 2)])

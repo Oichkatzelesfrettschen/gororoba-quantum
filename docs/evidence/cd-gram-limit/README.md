@@ -36,9 +36,12 @@ signs for each sequence of new rows.
 At the empty state the sign exponent for an edge is p OR q, with
 p = h·a and q = h·b. As integers, 2(p OR q) = p + q + (p XOR q).
 Each label occurs twice and the endpoints count each walk vertex twice,
-including visits with multiplicity. Modulo two the total exponent is
+including visits with multiplicity. Sum the integer identity over all
+edges and divide by two before taking parity. The total exponent is
 the sum of the k label bits plus the sum of the 2k vertex bits.
-The starting bit cancels. A pair at positions i < j contributes its
+Number positions from zero along the walk. The starting bit appears 2k
+times and cancels. Between the two flips at positions i < j exactly
+j−i vertices contain that label. Add the label term. The pair contributes its
 bit with coefficient 1+j−i modulo two. The empty-state average is one
 exactly when every pair joins opposite parities. Otherwise a nonzero
 linear character has average zero. This leaves k! possible bijections.
@@ -61,6 +64,22 @@ preserves the product because every nonzero basis label is skew and
 occurs twice, and the zero label acts by the identity. Reversal follows
 by transposing the trace. Relabeling pairs permutes independent variables.
 
+## A second calculation
+
+[The character calculation](characters.py) visits the walk from the other
+end. Adjacent equal labels cancel by orthogonality of each basis matrix,
+including across the trace boundary. Removing that label sums out an
+independent uniform variable. The remaining opposite-parity pairs still
+have trivial terminal character. For each edge divide the actual doubling
+sign by its generic sign. The corrective exponent is zero for three
+nonzero low forms, p XOR q for zero low b, and q otherwise. These
+identities follow by XORing p OR q with itself, p AND q, and p AND NOT q
+respectively. Thus one binary form encodes the whole row sign.
+The second implementation groups the 5040 order-seven bijections by
+adjacent cancellations and exact relabeling, leaving 676 words. It uses
+neither a dihedral quotient nor the first implementation's transition
+masks. Both calculations share the parity argument and doubling rule.
+
 ## From moments to almost sure weak convergence
 
 The mean measures are tight by m₁(d)=1. For each k the finite-dimensional
@@ -78,7 +97,8 @@ Cauchy-Schwarz and the two lists' norms √d give
     (1/d) Σᵢ |sᵢ(a)² − sᵢ(b)²| ≤ 2 ‖a−b‖.
 
 Thus integrating a bounded Lipschitz test f against μₙ has Lipschitz
-constant at most 2 Lip(f) on the sphere. The sphere Poincaré inequality
+constant at most 2 Lip(f) on the sphere. The chord length never exceeds geodesic distance, so the same bound
+applies to the tangential gradient almost everywhere. The sphere Poincaré inequality
 bounds its variance by 4 Lip(f)²/(d−1). These bounds sum over n ≥ 1.
 Chebyshev and the first Borel-Cantelli lemma give agreement with the
 mean in the limit simultaneously for the countable family of compactly
@@ -112,6 +132,16 @@ and resolves the vanishing-fraction question in the
 [finite spectra study](../cd-left-gram-spectrum/README.md).
 The earlier estimate near 0.6 percent remains a finite sample.
 
+The best weighted average over squares of nonzero cubics or lower degree
+polynomials is the largest generalized eigenvalue of A v = λ H v,
+where Aᵢⱼ=mᵢ₊ⱼ₊₁ and Hᵢⱼ=mᵢ₊ⱼ for indices 0 through 3.
+Indeed the quotient is vᵀA v / vᵀH v. The checker verifies that H is
+positive definite and counts real roots of det(λH−A) over the rationals.
+Exactly one lies between 4.393300 and 4.393301 and none lie above.
+Thus μ((4.393300,∞)) > 0. Finite lower bounds cannot prove unbounded
+support. Even a compactly supported continuous law can have strictly
+increasing lower bounds.
+
 ## A finite-dimensional comparison
 
 Write T(x) = tr((LₓᵀLₓ)²)/|x|⁴. For two signed imaginary basis terms
@@ -130,14 +160,39 @@ x = e₃ + e₂₀ + s(e₁₂ − e₂₇), the exact deficit from the
 
 Both jumps from nullity 12 to 16 attain equality. The deficit varies
 even at constant nullity 12. The replay checks the polynomial identity
-and ranks at selected parameters. The path record supplies the
+and ranks at selected parameters. The linked transition study, statement 1, supplies the
 all-parameter nullity statement. These fixed directions do not imply
 anything about the probability of a random operand lying on the paths.
 
 At e₁ + e₁₀ the self-test compresses all 31 imaginary generators.
 It checks pencil, commutant and Lie closure dimensions 7, 4 and 10.
-The quaternionic identification uses the extra structure in statement 5
-of the transition record. Dimension alone does not identify the Lie algebra.
+Two commuting-with-the-pencil endomorphisms I and J anticommute with
+each other and square to −1. Together with 1 and IJ they span the
+commutant. For the frame metric G, each of GI, GJ and GIJ is skew,
+invertible and preserved infinitesimally by every generator. The
+metric-skew closure therefore lies in the compact symplectic algebra
+on two quaternionic coordinates. Its dimension 10 fills that algebra.
+This identifies the junction alone. The three trace formulas also agree
+with direct integer Gram calculations at five distinct arguments each.
+Clearing the squared norm denominator leaves degree at most four.
+
+## Distributional alternatives
+
+The squared unit-variance q-Gaussian has second moment 2+q by the
+three pairings of four positions. Agreement forces q=0, where the even
+moments are Catalan and the fourth Gram moment fails. This tests the
+crossing-weight family of [Erdős and Schröder, Theorem 3](https://arxiv.org/abs/1407.1552)
+and the [Q-Hermite approximation](https://arxiv.org/abs/1701.06593).
+The [SYK corrections](https://arxiv.org/abs/1801.02696) depend on chord
+intersection triangles. The comparison does not exclude every spin
+or Clifford ensemble.
+
+For the mean-normalized free Bessel law with finite positive parameters
+s,t in its domain, [Banica et al., Theorem 5.2](https://arxiv.org/abs/0710.5931)
+give the second moment s+1/t and third moment
+1/t²+3s/t+s(3s−1)/2. Requiring 2 and 5 gives
+(s−1)(s−2)=0 with s<2. Only s=t=1 survives and its fourth moment
+is 14. This also excludes mean-one Marchenko-Pastur at every ratio.
 
 ## Prior work and reproducibility
 
@@ -150,11 +205,11 @@ multiplication. The distinction here is the average over a real
 sphere, with the algebra dimension growing, and the signed walk
 recurrence for its moments.
 
-[Meckes](https://arxiv.org/abs/1109.5675) and
-[Adamczak](https://arxiv.org/abs/1712.04772) study group convolution.
+[Meckes, Theorems 4.1–4.4](https://arxiv.org/abs/1109.5675) and
+[Adamczak, Theorem 1.5](https://arxiv.org/abs/1712.04772) study group convolution.
 Our signs depend on the column as well as the XOR label. The signed
 basis translations need not compose as a group representation.
-[Bose and Mukherjee](https://arxiv.org/abs/1402.3683) analyze paired
+[Bose and Mukherjee, Theorems 4.1–4.4](https://arxiv.org/abs/1402.3683) analyze paired
 words for skew patterned matrices with other link and sign rules.
 [Nieminen](https://doi.org/10.1063/1.3377924) studies octonionic
 two-by-two spacing statistics. [Burda and Świech](https://arxiv.org/abs/1505.03089)
@@ -169,8 +224,14 @@ Run from this directory with the pinned replay interpreter.
 
     "$PYTHON" -B -W error certificate.py --self-test
     "$PYTHON" -B -W error certificate.py --check record.json
+    "$PYTHON" -B -W error characters.py
+
+The byte comparison checks reproducibility. The self-test also compares
+the finite transfer of 01230123 at dimension 16 against all 16⁵ signed
+assignments evaluated from cd_core. Their sum is −57344.
 
 The seventh-order test is exploratory. The lower five moments serve as
 controls. The code uses rational arithmetic through order seven.
 The proof for arbitrary fixed orders does not require running it at
 higher orders.
+The [review record](../../archive/reviews/cd-gram-limit/record.md) separates the finite controls from the written proof.

@@ -25,7 +25,7 @@ def masks(size: int) -> tuple[int, ...]:
     return tuple(sum(1 << h for h in range(size) if (a & h).bit_count() % 2) for a in range(size))
 
 
-def limit(word: tuple[int, ...]) -> Fraction:
+def limit(word: tuple[int, ...], bits: int | None = None) -> Fraction:
     order = len(word) // 2
     if not 1 <= order <= 7 or sorted(word) != sorted(list(range(order)) * 2):
         raise ValueError("expected a pairing of order one through seven")
@@ -44,14 +44,16 @@ def limit(word: tuple[int, ...]) -> Fraction:
         edges.append((forms, 1 << b, p & q, p & ~q, p | q))
         character ^= p | q
         coordinate ^= a
-    if character:
+    if bits is not None and bits < 0:
+        raise ValueError("negative bit count")
+    if character and bits is None:
         if character.bit_count() != size // 2:
             raise ArithmeticError("unbalanced terminal sign")
         return Fraction(0)
 
     @cache
-    def solve(state: int) -> Fraction:
-        if not state:
+    def solve(state: int, remaining: int | None) -> Fraction:
+        if remaining == 0 or (not state and remaining is None):
             return Fraction(1)
         flips = 0
         for forms, right, both, left, generic in edges:
@@ -60,11 +62,12 @@ def limit(word: tuple[int, ...]) -> Fraction:
         for h, nonzero in enumerate(high):
             child = state & ~nonzero
             groups[child] = groups.get(child, 0) + (1 - 2 * ((flips >> h) & 1))
-        denominator = size - groups.pop(state)
-        total = sum((weight * solve(child) for child, weight in groups.items() if weight), Fraction())
+        denominator = size - groups.pop(state) if remaining is None else size
+        following = None if remaining is None else remaining - 1
+        total = sum((weight * solve(child, following) for child, weight in groups.items() if weight), Fraction())
         return total / denominator
 
-    result = solve(active)
+    result = solve(active, bits)
     solve.cache_clear()
     return result
 
