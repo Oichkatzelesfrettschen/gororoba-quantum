@@ -84,3 +84,81 @@ def test_frame_tail_matches_enumeration() -> None:
         hc.frame_tail([])
     with pytest.raises(ValueError):
         hc.frame_tail([2**62])
+
+
+def test_integer_exposures() -> None:
+    cells = np.tile(hc.crossover(12), (32, 1, 1))
+    exposure = np.full_like(cells, 512)
+    zeros = 256 + (cells == 3) * 8
+    scores = hc.frame_scores(cells, zeros, exposure, 512)
+    np.testing.assert_equal(scores, [-96] * 32)
+    np.testing.assert_equal(hc.frame_tail(scores), (2, 2**32))
+    cells[:16] = np.array([0, 1, 4, 5, 2, 3])[cells[:16]]
+    np.testing.assert_equal(hc.frame_tail(hc.frame_scores(cells, zeros, exposure, 512)), (2**32, 2**32))
+    for invalid in (511, 513):
+        exposure[0, 0, 0] = invalid
+        with pytest.raises(ValueError, match="exposure"):
+            hc.frame_scores(cells, zeros, exposure, 512)
+    exposure.fill(512)
+    cells[0, 0, 0] = 5
+    with pytest.raises(ValueError, match="incomplete"):
+        hc.frame_scores(cells, zeros, exposure, 512)
+
+
+def test_gate_frame_semantics_and_delay_mutant() -> None:
+    from samplomatic.distributions import UniformPauli
+    from samplomatic.virtual_registers import PauliRegister
+
+    sample = UniformPauli(2).sample(2, hc.FramePair())
+    hc.verify_frames([sample])
+    with pytest.raises(ValueError, match="identity then X"):
+        hc.verify_frames([PauliRegister(sample.virtual_gates[:, ::-1].copy())])
+    a, b = QuantumCircuit(1), QuantumCircuit(1)
+    a.rz(0, 0)
+    b.rz(1, 0)
+    a.delay(32, 0)
+    b.delay(32, 0)
+    hc.require_matching_slots(a, b)
+    b.data.pop()
+    b.delay(33, 0)
+    with pytest.raises(ValueError, match="slot"):
+        hc.require_matching_slots(a, b)
+
+
+@pytest.mark.parametrize("edge", [(0, 1), (1, 2)])
+def test_cz_dressings_and_correction(edge: tuple[int, int]) -> None:
+    from samplomatic import Twirl, build
+    from samplomatic.transpiler.passes import AddTerminalRightDressedBoxes
+
+    boxed = QuantumCircuit(3)
+    with boxed.box(annotations=[Twirl()]):
+        boxed.cz(*edge)
+    template, program = build(AddTerminalRightDressedBoxes()(boxed))
+    identity, x = hc.bind_frames(template, program)
+    original = QuantumCircuit(3)
+    original.cz(*edge)
+    for trial, nonidentity in ((identity, False), (x, True)):
+        before, after = QuantumCircuit(3), QuantumCircuit(3)
+        layer = before
+        for inst in trial.data:
+            if inst.operation.name == "cz":
+                layer = after
+            else:
+                layer.append(inst.operation, [trial.find_bit(q).index for q in inst.qubits])
+        expected = QuantumCircuit(3)
+        if nonidentity:
+            # Each X draw meets the other box's CZ-conjugated X pair. XY is Z up to phase.
+            expected.z(list(edge))
+        hc.operator_error((expected, before))
+        hc.operator_error((expected, after))
+        hc.operator_error((original, trial))
+
+
+def test_group_scatter_preserves_simultaneous_outcomes() -> None:
+    first = np.array([True, True, False, False])
+    zeros = np.array([[first, ~first], [first, first]])
+    scatter = hc.group_scatter(zeros, 2)
+    np.testing.assert_equal(scatter["contiguous"], {"tile_variance": 0.5, "pooled_variance": 0.25})
+    np.testing.assert_equal(scatter["interleaved"], {"tile_variance": 0, "pooled_variance": 0})
+    with pytest.raises(ValueError, match="complete groups"):
+        hc.group_scatter(zeros, 3)

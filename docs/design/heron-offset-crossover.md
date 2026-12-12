@@ -37,8 +37,18 @@ would identify a control lever while leaving microscopic detuning, ZZ and pulse 
 ## One circuit, two angle tables
 
 [The builder](../../gororoba_quantum/pathion_complex_kernel_map.py) pairs the five-bit data indices by XOR.
-Each pair has signs with product σ = ±1. The lower amplitude contains 1 + ε t² σ for arm ε = ±1.
-Changing t from 1 to i reverses σ's contribution. With 16 pairs the ideal selector probabilities are
+For a pair k,u let K = L_iᵀ L_j, s = K[u,k] and σ = s K[k,u] = ±1. The arm ε = ±1 sets the
+input amplitudes proportional to (1, ε t s). The selector-zero branch applies (I + t K)/2 after
+removing the common output permutation L_i. Each pair contributes
+
+```text
+P_pair(0 | ε) = (|1 + ε t² σ|² + |t s (1 + ε)|²) / 128
+              = [2 + ε(1 + t² σ)] / 64,     t in {1, i, −i}.
+```
+
+The denominator 128 comes from 32 uniform input states and the squared selector factor 1/4.
+Changing t from 1 to i reverses σ's contribution. Each of the N pairs with t² σ = 1 adds
+1/16 to the arm difference. Each other pair adds zero. The ideal selector probabilities are
 (16 ± N)/32, so the difference c = P(0|+) − P(0|−) = N/16. The real and complex versions of
 pair A (indices 1, 3) give 0 and 1. Pair B (1, 26) gives 1/4 and 3/4. The device tests the execution
 of these known laws. It cannot establish a new algebraic nullity.
@@ -51,8 +61,17 @@ layer structure. Removing twirling by turning off the job option changes that st
 
 [The replay](../../scripts/heron_offset_crossover.py) verifies input digests and joins every program item
 to its template. [The control module](../../gororoba_quantum/heron_crossover.py) supplies Pauli columns
-I and X to Samplomatic 0.21.0, whose UniformPauli uses indices 0 and 2. Only RZ angles vary. All-X
-exercises a nonidentity binding. It supplies neither a random ensemble nor the historic sampled frames.
+I and X to Samplomatic 0.21.0, whose UniformPauli uses indices 0 and 2. The replay checks the matrices
+immediately after each of 1,337 twirl sampling nodes and compares the draw sizes to the full evaluation.
+The ordered gates, operands and delay durations agree between bindings. Only RZ angles vary. These fixed
+draws exercise a control and a perturbation. Randomized frames remain a separate experimental treatment.
+
+**Which X matters.** A check of final saved registers initially fails on the isolated reference.
+There, 206 X entries change during evaluation. Samplomatic's PauliPastCliffordNode writes corrections
+in place. In a single CZ box with a terminal right dressing, CZ (X ⊗ X) CZ = Y ⊗ Y. The adjacent X
+draw combines with Y to give Z up to phase. The regression checks Z ⊗ Z on both sides for all-X draws,
+and I ⊗ I on both sides for identity draws, at both positions of a three-wire chain. Both compositions
+give CZ. Checking only the total operator therefore loses the treatment label.
 
 The input and bound programs factor by measured six-bit register. The comparison strips timing-only
 delays and barriers, checks measurement order and rejects cross-region gates. For A the input unitary and B
@@ -60,8 +79,8 @@ the candidate, the error is ‖B − zA‖F / ‖A‖F with z = tr(A†B)/|tr(A�
 The maximum is 7.499 × 10⁻⁶ rounded upward across 2 × (10 × 8 + 1) comparisons. The extra region is
 the isolated reference. The initial check encounters one delay on each unmeasured wire, 108 in a packed
 circuit and 150 in the reference. The [tests](../../tests/gororoba_quantum/test_heron_crossover.py)
-admit this padding, reject a spectator drive and reject a terminal X. This check compares ideal operators.
-It leaves physical pulse timing after service processing to the execution audit.
+admit this padding, reject a spectator drive and reject a terminal X. The input and each trial also pass the
+fork check. The error measures ideal operators. The execution audit checks physical timing after service processing.
 
 ## Width, allocation and cost
 
@@ -76,8 +95,7 @@ cardinality witness. A current calibration, timing and a routed score floor can 
 
 The proposed job uses **12 tiles × 6 = 72 experimental wires**, with a thirteenth six-wire tile as a
 fixed monitor when available. This is a maximum whole multiple of six treatments under the snapshot cuts.
-All 78 measured wires carry information in a packed period. A shot samples twelve local experiments and
-one monitor. The largest coherent subsystem has six qubits.
+With the monitor, a packed shot samples twelve local experiments and one reference across 78 wires. The largest coherent subsystem has six qubits.
 
 | Treatment | Implementation | Reading |
 |---|---|---|
@@ -90,8 +108,9 @@ i + (0, 1, 5, 2, 4, 3) modulo 6. Each tile sees all cells. Each period holds two
 differences 1, 4, 3, 2, 5 cover each nonzero residue, so every ordered pair of distinct cells occurs twice
 within a block. Balance exposes carryover checks. A predecessor effect can still bias a treatment.
 Randomly permute tile rows per block and independently swap D and T labels together for both signs by
-a fair coin per block. Bind a fresh frame table per T block and tile, shared across its signs. Allocate
-the coins, permutations and frames from recorded QRNG sources before the run. Use the same physical
+a fair coin per block. Bind a fresh frame table per T block and tile. Share it across signs only after
+matching the physical qubits, box order, register shapes and sampling roles site by site. A mismatch
+stops this paired design. Allocate the coins, permutations and frames from recorded QRNG sources before the run. Use the same physical
 mapping within each operand. Keep the monitor at pair A complex plus under D throughout packed periods.
 
 | Allocation at 512 shots per expanded row | Rows | Executions |
@@ -130,19 +149,27 @@ total = F + L = c_T − c_S
 
 The common D cancels from the total. Adding separate variances would count it twice and omit covariance.
 Equal representation in every row and column removes additive tile and period offsets from F.
-The two A arms estimate visibility c_complex + c_real. Interpret a smaller offset only beside retained
-visibility. Under uniform contraction the B residual c_complex − 3 c_real vanishes. It avoids a noisy
+Report both A contrasts separately. Their sum estimates visibility under common contraction.
+An additive real-arm bias enters that sum directly. In the historical comparison the sum drops from
+0.547188 to 0.383018. The complex contrast alone drops from about 0.529 to 0.379 after subtracting
+the real offset. This loss makes an offset alone a poor success criterion. Under uniform contraction the B residual c_complex − 3 c_real vanishes. It avoids a noisy
 denominator. The diagnostic estimate 16 c_complex/(c_complex + c_real) differs from 12 by
 4(c_complex − 3 c_real)/(c_complex + c_real). Report the ratio only with resolved visibility.
 A zero residual alone also fits complete signal loss.
 
 Use the two-sided sharp null of unchanged real-A observations under every D/T label swap.
-For each primary block multiply F by 12 × 512 to recover a signed count, using integer counts directly.
+For each primary block the signed integer count equals F × 12 × 512. The `frame_scores` function
+checks each exposure and applies coefficients (0, 0, 1, −1, −1, 1) in cell order. An injected excess
+of eight D+ successes per tile gives −96 per block. All 32 equal scores give a tail of 2/2³².
+Exchanging D and T on half the blocks gives a tail of one. Missing or excess shots fail the check.
 The `frame_tail` calculation splits 32 scores into halves, sorts the right signed sums and counts pairs
 at least as extreme as the observed absolute sum. Include ties. This evaluates all 2³² assignments with
 two arrays of 65,536 sums. It requires independent fair label swaps, complete exposure and the specified
 assignment mechanism. Frame tables stay fixed under the reference randomization. Interference or history
-can make rejection a response to the joint assignment. It does not isolate a microscopic noise source.
+can make rejection a response to the joint assignment. Report a first-period sensitivity beside the
+full-block estimate, with the two tiles per cell in that period. It removes within-block predecessors
+but keeps earlier blocks and poorer tile balance. Inspect previous-block and monitor dependence.
+The test identifies a joint response. Microscopic attribution requires additional controls.
 
 Proposed rule for the single primary test at 0.05, with 0.015 the design alternative from the exploratory
 shift. Report a frame response for a tail fraction at most 0.05, with direction from the observed mean.
@@ -160,27 +187,54 @@ Eight old pairs give an uncertain spread and include the schedule change. This c
 neither the variance of F nor a required number of calibrations. Repeated blocks do not increase the
 number of distinct layouts.
 
+## What the ordered shots add
+
+The [ordinary XX collection](../../results/live/2026-11-30T190902.960695Z/collect.json) and
+[gate collection](../../results/live/2026-11-30T191214.401663Z/collect.json) correspond to jobs 2 and
+3 in the case readout. The replay reads the digest-checked raw real-A registers. All 32 selector
+means agree exactly with the collections (two signs × eight tiles × two jobs).
+
+The directional check predicts higher group variance for consecutive shots in the gate arm than for
+interleaved shots if the stored order clusters frames. Group 16,384 shots into 32 batches of 512,
+first by floor(index/512), then by index modulo 32. For each sign and tile compute the sample variance
+of the 32 rates with divisor 31. Average those variances. For the pooled check, average simultaneous
+tiles first, then take variance across batches and average signs.
+
+| Retained job | Consecutive variance | Interleaved variance | Ratio | Ratio after pooling eight tiles |
+|---|---:|---:|---:|---:|
+| Ordinary XX | 0.00049539 | 0.00045388 | 1.091 | 0.934 |
+| Gate frames with XX | 0.00113964 | 0.00046514 | 2.450 | 1.746 |
+
+The gate ratio exceeds one even after pooling. Both partitions use the same shots. The calculation
+describes order dependence in the retained arrays. Drift, serialization and frame variation remain
+possible explanations. It measures neither a frame variance component nor a causal D/T effect.
+For a random group probability p, the law of total variance gives
+Var(rate) = E[p(1−p)]/512 + Var(p) under conditionally independent shots. Only the first term
+shrinks with extra shots at a fixed p. Preserve distinct frame assignments and joint shot order.
+Use both batch patterns as sensitivity inputs before increasing shots per frame.
+
 ## Roadmap and stop conditions
 
 1. **Build the mixed program.** The stock sampler sets twirling per job. A new static family must materialize
    the three schedules per tile before fusion, with runtime suppression off to prevent double treatment.
    Preserve each tile's physical CZ partner order and output mapping across treatments. Pad to a common
    readout time, verify D/T gate slots including all delay durations, and compare every generated binding
-   against its ideal. Mutate an angle, a delay, a register and a coupler to challenge the checks. Stop on
+   against its ideal. Check the final scheduler trace for collapsed zero rotations or merged SX pairs.
+   Mutate an angle, a delay, a register and a coupler to challenge the checks. Stop on
    an unsupported program size or missing execution evidence. The retained replay does not implement this runner.
 2. **Qualify placement and precision.** Read available devices and the fresh Target. Prefer Kingston for
    continuity only if 12 physically buffered tiles meet the policy and at least the predecessor's 0.5 relative
    score floor. Use the spare monitor if it qualifies. Keep a matched isolated reference. Replay timing,
-   measured correlations and drift with null and injected ±0.015 shifts. Require at least 80% power in
-   both directions and size at most 5% under the declared validation model. Specify and validate simulation
+   frame-to-frame variation, measured correlations, predecessor effects and drift with null and injected
+   ±0.015 shifts. Require at least 80% power in both directions and size at most 5% under the declared validation model. Specify and validate simulation
    uncertainty, monitor and context tolerances before admission. Otherwise redesign the allocation.
 3. **Freeze the case.** Bind the analyzer digest, all sign and frame tables, register map, execution-order
    checks and void rules. Proposed minimum per-wire assignment factor P(0|0) − P(0|1) is 0.8 at both
    ends. Require positive twin visibility above four standard errors computed across complete blocks for
    each reported ratio. Treat an unavailable time order, lost register, reordered block or failed assignment
    control as a void. Run the [contract and preflight](../notes/machine-routing.md#case-contract) at their
-   respective stages. Obtain current usage, one-job price, enforceable ceilings and reserve on the default
-   Open Plan. A 600-second rolling allowance says nothing about the balance now.
+   respective stages. Price the compiled mixed rows and sub-jobs. Obtain current usage, enforceable ceilings
+   and reserve on the default Open Plan. A 600-second rolling allowance says nothing about the balance now.
 4. **Separate execution and interpretation.** Only an approved written case proceeds through the
    [binding runner](../notes/ibm_quantum/qpu-submission.md). Stop after one job. Reconcile an ambiguous
    send before any further action. Retain the submitted templates, frames, ordered joint shots, timing,
@@ -195,6 +249,7 @@ proposed mixed job remain unmeasured.
 
 Run from the repository root with the [CI interpreter](../PYTHON.md). The check uses CPython 3.14.7,
 Qiskit 2.6.2, Samplomatic 0.21.0, rustworkx 0.18.1 and SciPy 1.18.1. The replay reads local files only.
+The [on-demand gate](../../ci/gates.json) is `core-heron-offset-crossover`.
 
 ```sh
 export PYTHON=${PYTHON:-python3}

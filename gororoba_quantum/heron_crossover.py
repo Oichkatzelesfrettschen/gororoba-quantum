@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from itertools import combinations
 from typing import Any
 
@@ -9,6 +10,8 @@ import numpy as np
 import rustworkx as rx
 from qiskit import QuantumCircuit
 from qiskit.quantum_info import Operator
+from samplomatic.samplex.nodes import SamplingNode, TwirlSamplingNode
+from samplomatic.virtual_registers import VirtualType
 from scipy.optimize import Bounds, LinearConstraint, milp
 
 from placement_feasibility import SOLVER_SECONDS
@@ -17,13 +20,42 @@ from placement_feasibility import SOLVER_SECONDS
 class FramePair:
     """Supply identity and X at every UniformPauli site in one deterministic evaluation."""
 
+    def __init__(self) -> None:
+        self.draws: Counter[int] = Counter()
+
     def spawn(self, count: int) -> list[FramePair]:
         return [self] * count
 
     def integers(self, low: int, high: int, size: tuple[int, int], dtype: Any) -> np.ndarray:
         if (low, high, size[1], dtype) != (0, 4, 2, np.uint8):
             raise ValueError("expected two columns of uniform Pauli indices")
+        self.draws[size[0]] += 1
         return np.tile(np.array([0, 2], dtype=dtype), (size[0], 1))
+
+
+def verify_frames(registers: list[Any]) -> None:
+    """Check both treatment labels against matrices, independently of operator equivalence."""
+    expected = np.array([np.eye(2), [[0, 1], [1, 0]]])
+    if not registers:
+        raise ValueError("missing frame registers")
+    for register in registers:
+        actual = register.convert_to(VirtualType.U2).virtual_gates
+        if actual.shape != (register.num_subsystems, 2, 2, 2) or not np.all(actual == expected):
+            raise ValueError("expected identity then X in every frame register")
+
+
+def require_matching_slots(a: QuantumCircuit, b: QuantumCircuit) -> None:
+    """Compare ordered native instructions and delays. Allow only virtual Z angles to vary."""
+    if a.num_qubits != b.num_qubits or a.num_clbits != b.num_clbits or len(a.data) != len(b.data):
+        raise ValueError("incompatible template dimensions")
+    for left, right in zip(a.data, b.data, strict=True):
+        if (
+            left.qubits != right.qubits
+            or left.clbits != right.clbits
+            or left.operation.name != right.operation.name
+            or (left.operation.name != "rz" and left.operation != right.operation)
+        ):
+            raise ValueError("changed dense slot")
 
 
 def bind_frames(template: QuantumCircuit, program: Any) -> tuple[QuantumCircuit, QuantumCircuit]:
@@ -31,13 +63,27 @@ def bind_frames(template: QuantumCircuit, program: Any) -> tuple[QuantumCircuit,
     if any(inst.operation.is_parameterized() and inst.operation.name != "rz" for inst in template.data):
         raise ValueError("a frame changes more than virtual Z angles")
     program.finalize()
-    out = program.sample(num_randomizations=2, rng=FramePair(), max_workers=1)
+    # Clifford propagation changes registers in place. Probe the sampling boundary first.
+    probe, frames = FramePair(), FramePair()
+    inputs = program.inputs()
+    for node in program.graph.nodes():
+        if isinstance(node, SamplingNode):
+            if not isinstance(node, TwirlSamplingNode):
+                raise ValueError("expected gate-only sampling")
+            registers: dict[Any, Any] = {}
+            node.sample(registers, probe, inputs, 2)
+            verify_frames(list(registers.values()))
+    out = program.sample(num_randomizations=2, rng=frames, max_workers=1)
+    if not probe.draws or frames.draws != probe.draws:
+        raise ValueError("unexpected frame draws")
     if set(out) != {"parameter_values"}:
         raise ValueError("expected gate-only twirling")
     values = out["parameter_values"]
     if values.shape != (2, template.num_parameters) or not np.isfinite(values).all() or np.array_equal(*values):
         raise ValueError("invalid or identical frame bindings")
-    return template.assign_parameters(values[0]), template.assign_parameters(values[1])
+    identity, x = template.assign_parameters(values[0]), template.assign_parameters(values[1])
+    require_matching_slots(identity, x)
+    return identity, x
 
 
 def regions(circuit: QuantumCircuit) -> dict[tuple[int, ...], QuantumCircuit]:
@@ -154,9 +200,9 @@ def crossover(tiles: int) -> np.ndarray:
     return (np.arange(tiles)[:, None] + np.array([0, 1, 5, 2, 4, 3])) % 6
 
 
-def block_estimates(cells: np.ndarray, rates: np.ndarray) -> np.ndarray:
-    """Return sparse, dense and twirled contrasts, then the frame and schedule effects."""
-    if cells.ndim != 2 or cells.shape != rates.shape or cells.shape[1] != 6 or cells.dtype.kind not in "iu":
+def validate_cells(cells: np.ndarray) -> None:
+    """Reject incomplete row, period or predecessor balance."""
+    if cells.ndim != 2 or cells.shape[1] != 6 or cells.dtype.kind not in "iu":
         raise ValueError("one rate per tile and period required")
     tiles = cells.shape[0]
     expected = crossover(tiles)
@@ -168,6 +214,40 @@ def block_estimates(cells: np.ndarray, rates: np.ndarray) -> np.ndarray:
     np.add.at(transitions, (cells[:, :-1], cells[:, 1:]), 1)
     if not np.array_equal(transitions, (1 - np.eye(6, dtype=int)) * (tiles // 6)):
         raise ValueError("unbalanced transitions")
+
+
+def frame_scores(cells: np.ndarray, zeros: np.ndarray, exposure: np.ndarray, shots: int) -> list[int]:
+    """Build exact T-minus-D scores from selector-zero counts in complete, equally exposed blocks."""
+    if (
+        cells.shape != zeros.shape
+        or exposure.shape != cells.shape
+        or cells.ndim != 3
+        or not 1 <= len(cells) <= 32
+        or cells.shape[2] != 6
+        or cells.dtype.kind not in "iu"
+        or zeros.dtype.kind not in "iu"
+        or exposure.dtype.kind not in "iu"
+    ):
+        raise ValueError("expected integer block, tile and period arrays")
+    if (
+        type(shots) is not int
+        or shots <= 0
+        or not np.all(exposure == shots)
+        or not np.all((zeros >= 0) & (zeros <= shots))
+        or shots * cells.size > np.iinfo(np.int64).max // 2
+    ):
+        raise ValueError("unequal or invalid exposure")
+    for design in cells:
+        validate_cells(design)
+    signed = np.array([0, 0, 1, -1, -1, 1], dtype=np.int64)[cells] * zeros.astype(np.int64)
+    return signed.sum(axis=(1, 2)).tolist()
+
+
+def block_estimates(cells: np.ndarray, rates: np.ndarray) -> np.ndarray:
+    """Return sparse, dense and twirled contrasts, then the frame and schedule effects."""
+    validate_cells(cells)
+    if cells.shape != rates.shape:
+        raise ValueError("one rate per tile and period required")
     if rates.dtype.kind not in "fiu" or not np.all((rates >= 0) & (rates <= 1)):
         raise ValueError("invalid selector rate")
     means = np.take_along_axis(rates.astype(float), np.argsort(cells, axis=1), axis=1).mean(axis=0)
@@ -200,3 +280,28 @@ def frame_tail(scores: list[int]) -> tuple[int, int]:
     # The lower tail has equal mass by sign symmetry. Positive threshold keeps the tails disjoint.
     upper = np.sum(right.size - np.searchsorted(right, threshold - left))
     return 2 * int(upper), total
+
+
+def group_scatter(zeros: np.ndarray, shots: int) -> dict[str, dict[str, float]]:
+    """Compare equal-sized groups of ordered selector bits by sign, tile and shot."""
+    if (
+        zeros.ndim != 3
+        or zeros.shape[0] != 2
+        or not zeros.shape[1]
+        or zeros.dtype.kind != "b"
+        or type(shots) is not int
+        or shots <= 0
+        or zeros.shape[2] < 2 * shots
+        or zeros.shape[2] % shots
+    ):
+        raise ValueError("expected two arms with complete groups of selector bits")
+    shape = zeros.shape[:2]
+    contiguous = zeros.reshape(*shape, -1, shots).mean(axis=3)
+    interleaved = zeros.reshape(*shape, shots, -1).mean(axis=2)
+    return {
+        key: {
+            "tile_variance": float(values.var(axis=2, ddof=1).mean()),
+            "pooled_variance": float(values.mean(axis=1).var(axis=1, ddof=1).mean()),
+        }
+        for key, values in (("contiguous", contiguous), ("interleaved", interleaved))
+    }
