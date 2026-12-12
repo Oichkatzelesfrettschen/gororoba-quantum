@@ -187,3 +187,102 @@ def test_compare_skips_only_platform_certificate_fields() -> None:
     other["search"][1]["certificate"]["above_bound"] = True
     with pytest.raises(RuntimeError):
         amax.compare(other, record)
+
+
+def test_reflected_gram_overlap() -> None:
+    from flint import fmpz_mat
+
+    def gram(a: np.ndarray) -> np.ndarray:
+        left = left_matrix(table_for(len(a)), a)
+        return left.T @ left
+
+    # At d <= 64 and |a_i| <= 3 a Gram entry is at most 576 in magnitude.
+    for d in (16, 32, 64):
+        h = d // 2
+        x = (np.arange(d, dtype=np.int64) * 5) % 7 - 3
+        g = gram(x)
+        units = np.eye(d, dtype=np.int64)
+        j_matrix = left_matrix(table_for(d), units[h])
+        right = np.column_stack([left_matrix(table_for(d), row) @ x for row in units])
+        if not np.array_equal(right.T @ right, g) or not np.array_equal(g @ j_matrix, j_matrix @ g):
+            raise AssertionError("right Gram or complex structure")
+        rho = np.ones(d, dtype=np.int64)
+        rho[h:] = -1
+        reflected = rho[:, None] * g * rho
+        lower = gram(x[:h]) + gram(x[h:])
+        if not np.array_equal(g + reflected, 2 * np.kron(np.eye(2, dtype=np.int64), lower)):
+            raise AssertionError("pinching")
+        if int(np.sum(g * reflected)) < 2 * int(x @ x) ** 2 or np.array_equal(g, reflected):
+            raise AssertionError("overlap or trivial reflection")
+        axes = np.eye(d, dtype=np.int64)[:, [0, h]]
+        if not np.array_equal(g[:, [0, h]], int(x @ x) * axes):
+            raise AssertionError("scalar axes")
+    for point in (vector({1: 1, 10: 1}, 16), vector(WITNESS_32, 32), list(lift_64())):
+        x = np.array(point, dtype=np.int64)
+        d = len(x)
+        g = gram(x)
+        cap = g - (d // 8) * int(x @ x) * np.eye(d, dtype=np.int64)
+        basis, count = fmpz_mat(cap.tolist()).nullspace()
+        if count != 4:
+            raise AssertionError("cap dimension")
+        for j in range(count):
+            v = np.array([int(basis[i, j]) for i in range(d)], dtype=object)
+            if not np.any(g @ v):
+                raise AssertionError("unreflected control")
+            v[d // 2 :] *= -1
+            if np.any(g @ v):
+                raise AssertionError("reflection misses kernel")
+
+
+def test_reflected_coefficients() -> None:
+    from cd_core import sedenion_zero_divisor_corpus
+
+    def left(x: np.ndarray) -> np.ndarray:
+        return left_matrix(table_for(len(x)), x)
+
+    def square(x: np.ndarray) -> int:
+        return int(np.sum(x * x))
+
+    def check(u: np.ndarray, v: np.ndarray) -> int:
+        n = int(u @ u)
+        if n == 0 or n != v @ v or u @ v or u[0] or v[0]:
+            raise AssertionError("orthogonal pure inputs")
+        p, q = left(u), left(v)
+        t = square(p @ v)
+        first, second = p.T @ p, q.T @ q
+        z = p @ q + q @ p
+        if min(square(first - second), square(z)) * n**2 < 4 * (n**2 - t) ** 2:
+            raise AssertionError("paired extrema")
+
+        def predicted(coefficient: int, scale: int) -> int:
+            mixed = 6 * int(np.sum(first * second)) - square(z) - coefficient * t
+            return 2 * (square(first) + scale**4 * square(second) + scale**2 * mixed)
+
+        for b in (1, 2):
+            x = np.concatenate([u, b * v])
+            g = left(x).T @ left(x)
+
+            if square(g) != predicted(16, b) or (t > 0 and square(g) == predicted(15, b)):
+                raise AssertionError("mixed coefficient")
+            rotated = np.concatenate([3 * u + 4 * b * v, 3 * b * v - 4 * u])
+            if not np.array_equal(left(rotated).T @ left(rotated), 25 * g):
+                raise AssertionError("rotation")
+        return t
+
+    i, j, s, k, ell, r = sedenion_zero_divisor_corpus()[0]
+    if check(np.array(vector({i: 1, j: s}, 16)), np.array(vector({k: 1, ell: r}, 16))) != 0:
+        raise AssertionError("expected zero product")
+    if check(np.array(vector({1: 1, 10: 1}, 16)), np.array(vector({4: 1, 15: 1}, 16))) != 8:
+        raise AssertionError("normalized t = 2")
+    middle_u = np.array(vector({1: 1, 2: 1, 3: 1, 10: 1}, 16))
+    middle_v = np.array(vector({4: 1, 5: 1, 6: 1, 15: -1}, 16))
+    if check(middle_u, middle_v) != 8:
+        raise AssertionError("normalized t = 1/2")
+    halves = np.array(lift_64()).reshape(2, 32)
+    if check(halves[0], halves[1]) != 16:
+        raise AssertionError("maximizer")
+    for d in (8, 16, 32):
+        u = np.arange(d, dtype=np.int64) % 5 - 2
+        u[:2] = 0
+        v = u.reshape(-1, 2)[:, ::-1] * np.array([1, -1])
+        check(u, v.ravel())

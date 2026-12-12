@@ -1957,6 +1957,14 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error -m pytest -q tests/test_cli_self_tests.py -k group11",
+      "name": "core-self-test-11",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
+      "seconds": 49.8
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error -m pytest -q tests/test_cli_record_checks.py -k group01",
       "name": "core-record-check-01",
       "seconds": 23.6
@@ -2115,6 +2123,17 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error -m pytest -q tests/test_cli_record_checks.py -k group12",
+      "name": "core-record-check-12",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
+      "seconds": 47.0,
+      "replays": [
+        "docs/evidence/cataldo-wormhole/stability-verdicts.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/cd_astro_nulling_extension.py --check docs/evidence/cd-astro-nulling/extension_result.json",
       "name": "core-cd-astro-nulling-extension-check",
       "seconds": 260.0,
@@ -2205,6 +2224,22 @@
       "cmd": "\"$PYTHON\" -B -W error scripts/rank_sector_endpoint_decomposition.py --check results/live/rank-sector-endpoint-decomposition-exact-int-dimension.json",
       "name": "core-269",
       "seconds": 4.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/heron_offset_crossover.py",
+      "name": "core-heron-offset-crossover",
+      "seconds": 45,
+      "workers": 3
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/heron_precision.py",
+      "name": "core-heron-precision",
+      "seconds": 180,
+      "workers": 3
     },
     {
       "suite": "core",
@@ -5306,6 +5341,23 @@
       "requires": [
         "singular"
       ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_zero_tensors.py --check docs/evidence/cd-zero-tensors/ranks.json",
+      "name": "core-cd-zero-tensors",
+      "seconds": 5.0,
+      "replays": [
+        "docs/evidence/cd-zero-tensors/ranks.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_zero_tensors.py --self-test && \"$PYTHON\" -B -W error -O scripts/cd_zero_tensors.py --self-test",
+      "name": "core-cd-zero-tensors-control",
+      "seconds": 5.0
     },
     {
       "suite": "core",

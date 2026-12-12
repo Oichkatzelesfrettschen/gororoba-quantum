@@ -1,0 +1,42 @@
+{
+  "schema": "work-plan-v1",
+  "id": "heron-offset-crossover",
+  "kind": "experiment",
+  "summary": "Separate gate frames from the dense schedule on matched six-qubit kernel maps.",
+  "sources": [
+    "docs/design/heron-offset-crossover.md"
+  ],
+  "state": "paused",
+  "reconciliation": {
+    "status": "verified",
+    "note": "The live placement screen refutes twelve qualified tiles. The historical sensitivity model cannot establish device power on the rotating panel."
+  },
+  "scope": "Qualify one static within-calibration comparison. Provider operations require a separate case.",
+  "owner": "repository maintainer",
+  "next_action": "Identify a pending device decision that depends on gate frames and qualify a concurrent design against visibility loss.",
+  "steps": [
+    {
+      "id": "mixed-layout",
+      "state": "todo",
+      "action": "Bind the two dense treatments to one fresh template per sign and tile and route the ordinary XX comparator.",
+      "acceptance": "Twelve buffered regions pass the score floor. All operators, outcome maps, time slots and readout controls validate after fusion. Crossing a region boundary or shifting a delay fails."
+    },
+    {
+      "id": "precision",
+      "state": "todo",
+      "action": "Challenge the blocked estimator under measured covariance, carryover and drift on the compiled design.",
+      "acceptance": "The injected shift and null meet the power and error gates of the design with the proposed allocation. A failed control stops the case."
+    },
+    {
+      "id": "case",
+      "state": "todo",
+      "action": "Freeze the analyzer and obtain a fresh quota, calibration and timing plan for the accepted allocation.",
+      "acceptance": "The single-job envelope passes the case contract and preflight with a reserve. A missing approval keeps submission closed."
+    }
+  ],
+  "pause": {
+    "last_result": "At the half-best score floor the largest live packing has ten tiles. IBM leaves circuit order unspecified.",
+    "next_action": "Identify a pending device decision that depends on gate frames and qualify a concurrent design against visibility loss.",
+    "resume_when": "A named downstream decision needs this measurement and a replacement protocol passes placement, signal retention and execution checks."
+  }
+}

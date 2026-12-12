@@ -530,6 +530,7 @@ def standalone_campaign_groups() -> list[Group]:
         pathion_gram_moment_complex_group,
         pathion_gram_moment_signs_group,
         pathion_gram_moment_tower_group,
+        pathion_gram_transfer_group,
     )
     from pathion_kernel_map import pathion_kernel_map_group
     from pathion_kernel_map_orientation import pathion_kernel_map_orientation_group
@@ -566,6 +567,7 @@ def standalone_campaign_groups() -> list[Group]:
         pathion_gram_moment_tower_group(),
         pathion_gram_moment_complex_group(),
         pathion_gram_moment_basis_group(),
+        pathion_gram_transfer_group(),
         pathion_parallel_coset_group(),
         pathion_wide_coset_group(),
         pathion_wide_coset_d32_group(),

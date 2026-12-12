@@ -115,3 +115,56 @@ def test_basis_summary_reproduces_every_nullity() -> None:
         tag = gt.operand_tag(operand)
         expect(summary[f"{tag}_nullity_count"], float(nullity))
         expect(round(summary[f"{tag}_nullity_hat"], 9), float(nullity))
+
+
+def test_transfer_retains_moments_and_detects_one_bad_wire() -> None:
+    group = gt.pathion_gram_transfer_group()
+    expect(len(group.members), 34)
+    laws = {m.name: m.ideal for m in group.members}
+    summary = group.summarize(laws)
+    expect(summary["pattern_misclassified"], 0)
+    np.testing.assert_allclose([summary[f"assignment_{i}"] for i in range(4)], 1)
+    laws["gram_readout_1"] = np.eye(16)[11]
+    damaged = group.summarize(laws)
+    np.testing.assert_allclose([damaged[f"assignment_{i}"] for i in range(4)], [1, 1, 0, 1])
+
+
+def test_transfer_decision_splits_void_failure_and_pass() -> None:
+    from gram_transfer import decision
+
+    group = gt.pathion_gram_transfer_group()
+    ideal = group.summarize({m.name: m.ideal for m in group.members})
+    rows = [{key: round(value * 8192) / 8192 for key, value in ideal.items()} for _ in range(12)]
+    expect(decision(rows, 2048, 8192)["status"], "pass")
+    rows[4]["assignment_2"] = 0
+    result = decision(rows, 2048, 8192)
+    expect(result["excluded"], [4])
+    expect(result["status"], "pass")
+    expect(decision(rows, 2458, 8192)["status"], "void")
+    for row in rows:
+        row[group.members[2].name] = 3 / 8
+    expect(decision(rows, 2048, 8192)["status"], "fail")
+    rows[0]["assignment_1"] = 0
+    expect(decision(rows, 2048, 8192)["status"], "void")
+
+
+def test_same_marginals_different_packing_dependence() -> None:
+    from gram_transfer import mean_pair_covariance
+
+    words = ["0011", "1000", "0000", "0111"]
+    expect(mean_pair_covariance([words, words], 4), 1 / 3)
+    expect(mean_pair_covariance([words, words[::-1]], 4), -1 / 3)
+    expect(mean_pair_covariance([words, sorted(words)], 4), 0)
+
+
+def test_binary_gram_coefficient_by_phase_family() -> None:
+    from collections import Counter
+
+    frequencies: Counter[tuple[bool, float]] = Counter()
+    for block in gt.basis_blocks():
+        b = gt.block_matrix(block) / 2
+        g = b.conj().T @ b
+        c = float(abs(g[0, 1]))
+        frequencies[bool(block.operand[-1].imag), c] += 1
+        expect(gt.ideal_moment(block, 2), 0.25 + c**2)
+    expect(frequencies, {(phase, c): 4 for phase in (False, True) for c in (0.0, 0.5)})
