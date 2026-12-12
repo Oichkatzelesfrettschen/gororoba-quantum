@@ -38,7 +38,7 @@ def _fit_linear_model(matrix, values):
     gelsy returns the rank k of the largest leading block R11 of its pivoted QR factor whose incremental condition
     estimate (LAPACK xLAIC1) satisfies SMAXPR * RCOND <= SMINPR. The cutoff is max(m, n) eps of the precision SciPy
     solves in, for the m finite rows of an m x n system, the default rcond of numpy.linalg.lstsq: an exactly
-    dependent system leaves the estimate at most 0.38 of it under the five x86 OpenBLAS kernels measured, while the
+    dependent system leaves the estimate at most 0.39 of it under the five x86 OpenBLAS kernels measured, while the
     default cond = eps of scipy.linalg.lstsq lies within that roundoff and the verdict follows the kernel.
     scipy.linalg.lstsq solves in the common type of the matrix and the values (_ensure_dtype_cdsz): single precision
     when its real components have at most 32 bits (float16, float32, complex64), double precision otherwise and for

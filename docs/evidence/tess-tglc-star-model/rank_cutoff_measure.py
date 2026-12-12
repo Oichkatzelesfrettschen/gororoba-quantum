@@ -1,14 +1,14 @@
 """Measure the gelsy rank estimate of the vendored tglc fit against the rank cutoff, one JSON line per row.
 
 m1: the weighted design matrix of frame 0 of synthetic cutouts of side 40 and 150 over sky backgrounds and weight
-powers. m2gen PATH and m2 KERNEL PATH: exactly rank-deficient matrices built once without a forced kernel, then the
-largest cond at which gelsy still returns a rank above the true rank, under the kernel OPENBLAS_CORETYPE names.
-Run single-threaded (OPENBLAS_NUM_THREADS=1); README.md, section "Rank cutoff of the linear fit", holds the result.
+powers. m2gen PATH and m2 KERNEL PATH: matrices of known rank (rank-deficient up to the roundoff of their products),
+built once without a forced kernel, then the bracket of the largest cond at which gelsy still returns a rank above
+the known rank, under the kernel OPENBLAS_CORETYPE names. Run with OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1 and
+GOROROBA_WORKERS=1; README.md, section "Rank cutoff of the linear fit", holds the result.
 """
 
 import json
 import sys
-import time
 from pathlib import Path
 
 import numpy as np
@@ -19,6 +19,10 @@ sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "gororoba_quantum"))
 sys.path.insert(0, str(REPO / "scripts"))
 EPS = np.finfo(np.float64).eps
+# Indices 2 and 3 of docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json; the allocation rows of
+# docs/evidence/qrng_seeds/allocations.json bind the values.
+DEPENDENT_MATRIX_SEED = 4151
+CUTOUT_SEED = 15759
 
 
 def gelsy_rank(a, cond):
@@ -26,20 +30,23 @@ def gelsy_rank(a, cond):
     return lstsq(a, b, cond=cond, lapack_driver="gelsy", check_finite=False)[2]
 
 
-def largest_cond_above(a, r):
-    """Largest cond in [1e-20, 1] at which gelsy returns rank > r (bisection on log10, 0.02 decades)."""
+def cond_bracket(a, r):
+    """Bracket (low, high) of the largest cond in [1e-20, 1] at which gelsy returns rank > r.
+
+    gelsy returns rank > r at low and rank <= r at high; bisection on log10(cond) to 0.002 decades.
+    """
     lo, hi = -20.0, 0.0
     if gelsy_rank(a, 10**lo) <= r:
-        return 0.0
+        return 0.0, 10**lo
     if gelsy_rank(a, 10**hi) > r:
-        return 1.0
-    while hi - lo > 0.02:
+        return 1.0, 1.0
+    while hi - lo > 0.002:
         mid = 0.5 * (lo + hi)
         if gelsy_rank(a, 10**mid) > r:
             lo = mid
         else:
             hi = mid
-    return 10**lo
+    return 10**lo, 10**hi
 
 
 def cutout(size, bg, seed):
@@ -117,10 +124,9 @@ def m1_item(item):
         captured["a"] = np.array(matrix, dtype=np.float64)
         return real(matrix, values)
 
-    cat, cube, t, q, wcs = cutout(size, bg, 7)
+    cat, cube, t, q, wcs = cutout(size, bg, CUTOUT_SEED)
     src = source_from_arrays(cat, cube, t, q, wcs, h.SECTOR, size=size)
     A, _, over, _, _ = ep.get_psf(src, factor=2, psf_size=11, edge_compression=1e-4)
-    t0 = time.time()
     ep._fit_linear_model = capture
     try:
         ep.fit_psf(A, src, over, power=power, time=0, saturation_limit=80000.0, saturation_dilation=1)
@@ -130,6 +136,7 @@ def m1_item(item):
     a = a[np.isfinite(a).all(axis=1)]
     m, n = a.shape
     s = np.linalg.svd(a, compute_uv=False)
+    est_low, est_high = cond_bracket(a, n - 1)
     row = {
         "m1": 1,
         "size": size,
@@ -137,13 +144,13 @@ def m1_item(item):
         "power": power,
         "m": m,
         "n": n,
-        "gelsy_est": largest_cond_above(a, n - 1),
+        "gelsy_est_low": est_low,
+        "gelsy_est_high": est_high,
         "svd_ratio": float(s[-1] / s[0]),
         "mn_eps": max(m, n) * EPS,
         "full_at_eps": bool(gelsy_rank(a, EPS) == n),
         "full_at_mn_eps": bool(gelsy_rank(a, max(m, n) * EPS) == n),
         "full_at_sqrt_eps": bool(gelsy_rank(a, np.sqrt(EPS)) == n),
-        "sec": round(time.time() - t0, 1),
     }
     if size == 40 and bg == 60.0:
         z = a.copy()
@@ -163,7 +170,7 @@ def m1():
 
 
 def m2gen(path):
-    rng = np.random.default_rng(20261212)
+    rng = np.random.default_rng(DEPENDENT_MATRIX_SEED)
     cases = [
         ("prop3x2", np.array([[1.0, 2.0], [2.0, 4.0], [3.0, 6.0]]), 1),
         ("ident3x2", np.array([[1.0, 1.0], [2.0, 2.0], [3.0, 3.0]]), 1),
@@ -191,8 +198,9 @@ def m2_item(case):
     """One rank-deficient matrix: the largest cond at which gelsy returns a rank above its true rank."""
     name, mat, r = case
     m, n = mat.shape
-    tcut = largest_cond_above(mat, r)
-    return {"case": name, "m": m, "n": n, "r": r, "t": tcut, "ratio": tcut / (max(m, n) * EPS)}
+    t_low, t_high = cond_bracket(mat, r)
+    scale = max(m, n) * EPS
+    return {"case": name, "m": m, "n": n, "r": r, "t_low": t_low, "t_high": t_high, "ratio_high": t_high / scale}
 
 
 def m2(kernel, path):
@@ -203,10 +211,10 @@ def m2(kernel, path):
         cases = [(k.split("_")[1], z[k], int(k.split("_")[2])) for k in keys]
     rows = parallel.ordered_map(m2_item, cases, min_items=1)
     for row in rows:
-        if row["case"].startswith(("prop", "ident")) or row["ratio"] > 0.2:
+        if row["case"].startswith(("prop", "ident")) or row["ratio_high"] > 0.2:
             print(json.dumps({"m2": 1, "kernel": kernel, **row}), flush=True)
-    worst = max(row["ratio"] for row in rows)
-    print(json.dumps({"m2": 1, "kernel": kernel, "cases": len(cases), "worst_ratio": worst}), flush=True)
+    worst = max(row["ratio_high"] for row in rows)
+    print(json.dumps({"m2": 1, "kernel": kernel, "cases": len(cases), "worst_ratio_high": worst}), flush=True)
 
 
 if __name__ == "__main__":

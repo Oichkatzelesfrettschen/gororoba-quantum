@@ -32,10 +32,10 @@ equivalence harness `scripts/tess_tglc_equivalence.py` and
 ## Commits no local reviewer read in full
 
 1dd8dd876 (docstring wording), 8d643c7e3 (evidence-record corrections; the red team read that head for the cutoff and
-the setup), and 84123d26f and e85eadca3 (the cutoff change, its test, the measurement script and its outputs). The
+the setup), and 84123d26f, e85eadca3 and the commit that adds this record (the cutoff change, its test, the measurement script, its QRNG seed allocations and its outputs). The
 gate of the final head ran on an x86-64 compute host: ruff format and check, mypy on the touched files, the test file
-under the default dispatch, Prescott and Haswell (302 passed each), the candidate archive regenerated with the
-unchanged sha256 `a5d75fb4...`, and the comparator at exit 0. The hosted Codex round reads the final diff.
+under the default dispatch, Prescott and Haswell (302 passed each), the seed ledger check (1312 literals accounted),
+the candidate archive regenerated with the unchanged sha256 `a5d75fb4...`, and the comparator at exit 0. The hosted Codex round reads the final diff.
 
 ## Retained material
 
