@@ -17,7 +17,8 @@ Each row names a group, and gate ``core-record-check-NN`` of ci/gates.json (run 
 ``ci/run_gates.py``) runs group NN alone with ``-k groupNN`` in one process. Gate
 core-615 skips this module; the groups pack each check's measured gate time to at most 27 s, and a check that
 alone exceeds that bound takes a group of its own (group 09, scripts/qet_chain_reference.py, about 240 s on one
-worker; group 11, scripts/cataldo_plate_realism.py, about 92 s on one worker); a check that fits no group's remaining
+worker; group 11, scripts/cataldo_plate_realism.py, about 92 s on one worker; group 12,
+scripts/cataldo_stability_verdicts.py, about 47 s on one worker); a check that fits no group's remaining
 room likewise (group 10, scripts/cd_astro_nulling.py, about 22 s).
 tests/ci/test_self_test_gates.py requires one gate per group and one group per gate.
 """
@@ -70,6 +71,12 @@ RECORD_CHECKS = (
     ("scripts/cd_two_blade_blocks.py", ".", "--check docs/evidence/box_kite_census/two_blade_blocks.json", 5),
     ("scripts/bdsc_diagnostic.py", ".", "--check", 5),
     ("scripts/cd_star_lattice.py", ".", "--check docs/evidence/cd-star-lattice/census.json", 6),
+    (
+        "scripts/cataldo_stability_verdicts.py",
+        ".",
+        "--check docs/evidence/cataldo-wormhole/stability-verdicts.json",
+        12,
+    ),
     ("scripts/cd_one_sided_inverses.py", ".", "--check docs/evidence/cd-one-sided-inverses/record.json", 8),
     ("scripts/ascella_coherence_request.py", ".", "--check", 7),
     ("scripts/ascella_cz_tomography_case.py", ".", "--check", 7),

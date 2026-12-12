@@ -3,6 +3,13 @@
  "description": "Seed values taken from retained QRNG draws. allocations: code literals (path, seed name, value, draw record, index). runtime: values a CLI seed flag took as qrng:<draw>#<index> (draw record, index, value, script, flag, experiment), added by ci/seed_provenance.py --add-runtime in the change that retains the run; a row may add resubmissions, the approved dry runs of later submissions of one calibration-adaptive envelope, with the envelope that approves them. reserved: values a tracked file takes that the literal scan cannot key, such as a helper alias or a mapping (path, value, draw record, index, reason). owned: draws a tracked file consumes whole, as seeds and raw sample values a per-index row cannot key (draw record, path, reason); no other row may take an owned draw's index. ci/seed_provenance.py checks every row against its draw and allows each (record, index) once across the three sections.",
  "allocations": [
   {
+   "path": "docs/evidence/cd-gram-majorization/edge.py",
+   "name": "SEED",
+   "value": 62507,
+   "record": "docs/evidence/anu_qrng/draw-2026-11-30T214535Z.json",
+   "index": 28
+  },
+  {
    "path": "docs/archive/reviews/das-mergus-checks/algebra/check_cz_ranks.py",
    "name": "default_rng",
    "value": 9845,
@@ -1870,6 +1877,27 @@
    "value": 48362,
    "record": "docs/evidence/anu_qrng/draw-2026-11-28T081947Z.json",
    "index": 301
+  },
+  {
+   "path": "scripts/tess_tglc_equivalence.py",
+   "name": "SYNTHETIC_CUTOUT_SEED",
+   "value": 6764,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json",
+   "index": 1
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/rank_cutoff_measure.py",
+   "name": "DEPENDENT_MATRIX_SEED",
+   "value": 4151,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json",
+   "index": 2
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/rank_cutoff_measure.py",
+   "name": "CUTOUT_SEED",
+   "value": 15759,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json",
+   "index": 3
   }
  ],
  "runtime": [
@@ -3000,6 +3028,22 @@
    "envelope": "results/live/2026-11-30T074018.802086Z/CASE.md"
   },
   {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-12T184113Z.json",
+   "index": 0,
+   "value": 17498,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-transpiler",
+   "experiment": "2026-12-12T184146.637291Z"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-12T184113Z.json",
+   "index": 1,
+   "value": 31006,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-simulator",
+   "experiment": "2026-12-12T184146.637291Z"
+  },
+  {
    "record": "docs/evidence/outshift_qrng/draw-2026-10-27T154654Z.json",
    "index": 0,
    "value": 34509,
@@ -3573,6 +3617,11 @@
    "record": "docs/evidence/anu_qrng/draw-2026-11-24T022126Z.json",
    "path": "docs/evidence/pathion-kernel-map/orientation-bit/compile_case.py",
    "reason": "transpiler seeds of the offline routed-cost and noise prediction of the orientation-bit case: indices 0 to 2 by command line, the rest unused"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-12T172613Z.json",
+   "path": "scripts/heron_precision.py",
+   "reason": "Indices 0 to 15 seed historical sensitivity, 16 to 31 tile permutations, 32 to 47 the exploratory frame check, 48 to 63 block swaps. The remaining bits stay reserved."
   }
  ]
 }

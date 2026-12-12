@@ -4361,6 +4361,13 @@ def plan(service: QiskitRuntimeService, args: argparse.Namespace) -> tuple[list[
         "selection_trace": trace,
         **design,
     }
+    if any(choice.group.name == "pathion_gram_transfer" for choice in choices):
+        qpu_planning.check_compiled_ideals(sys.modules[__name__], choices)
+        record["compiled_ideal_validation"] = {
+            "method": "branch-resolved statevector on active compiled replica wires",
+            "absolute_tolerance": 1e-10,
+            "all_candidates_passed": True,
+        }
     if preflight is not None:
         record["approval_preflight"] = preflight
         record["prediction_reuse"] = reuse_log

@@ -1,0 +1,21 @@
+{
+ "avx512f": true,
+ "cpu": "AMD Ryzen 9 7945HX with Radeon Graphics",
+ "numpy_dispatch": [
+  "X86_V3",
+  "X86_V4",
+  "AVX512_ICL"
+ ],
+ "openblas": [
+  {
+   "core": "SkylakeX",
+   "library": "libscipy_openblas-5f890258.so",
+   "version": "0.3.31.dev"
+  },
+  {
+   "core": "SkylakeX",
+   "library": "libscipy_openblas64_-f48b354e.so",
+   "version": "0.3.34.106.0"
+  }
+ ]
+}

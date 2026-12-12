@@ -13,6 +13,8 @@ ibm-quantum-schemas==0.13.20261016
 # Replica placement (rustworkx.vf2_mapping) and replicate statistics (scipy.stats).
 rustworkx==0.18.1
 scipy==1.18.1
+# FITS and WCS reading of the vendored TGLC star model (gororoba_quantum/tess, tests/test_tess_tglc_star_model.py).
+astropy==8.0.3
 # Exact polynomial rank, kernel-chart, and attachment certificates.
 sympy==1.14.0
 # Exact rank modulo a prime and rational null spaces (scripts/exact_rank.py).
