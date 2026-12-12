@@ -225,20 +225,21 @@ Prediction, recorded before the branch run:
 >
 > Against: a counterpart over 3 s on the workstation, a mutant that passes, a --check FAIL, or a hosted throat test over 6 s.
 
-Measured on four pinned workstation CPUs at the branch head:
+Measured on four pinned workstation CPUs, each row at the head it names:
 
 | Check | Result |
 |---|---|
-| unmarked throat file, `-n 4 --dist loadgroup`, cold runs | 8 passed in 2.44 s to 3.82 s (about 15 s before) |
-| e6 fixture setup | 0.88 s to 0.96 s (4.8 s before) |
+| unmarked throat file, `-n 4 --dist loadgroup`, cold, at 07d653d86 and 7a2f32613 | 8 passed in 2.44 s to 3.82 s (about 15 s before) |
+| `ci/pr_checks.sh tests` on the throat file at 67fb0d3be | exit 0, 10 passed in 3.47 s |
+| e6 fixture setup, at 07d653d86 and 7a2f32613 | 0.87 s to 0.96 s (4.8 s before) |
 | stiffslope counterpart | 0.02 s to 0.03 s; the couplings counterpart falls below the 0.005 s listing |
-| stiffslope mutants: `f + a` composition; `stiff:0` base closure; tables left unrebuilt; the stiff closure's weight; `c0z` from the slope closure | each fails the counterpart |
-| couplings mutants: the rule without i, j >= 1; the rule without i >= 2 | each fails the counterpart |
+| stiffslope mutants at 7a2f32613: `f + a` composition; `stiff:0` base closure; tables left unrebuilt; the stiff closure's weight; `c0z` from the slope closure | each fails the counterpart |
+| couplings mutants at 67fb0d3be: the rule without i, j >= 1; the rule without i >= 2 | each fails its parametrize row |
 | `-m audit` | 5 passed |
 | self-test, plain and `-O` | PASS; 8 s, against 15 s on `main` |
 | `--check` at 07d653d86 | PASS in 314 s |
 | `ci/run_gates.py --gates core-cataldo-throat-response-self-test,core-cataldo-throat-response-check` at 7a2f32613 | PASS, 7.7 s and 315.7 s |
-| the whole file in one process with no marker filter, as gate core-615 runs it | 13 passed |
+| the whole file in one process with no marker filter, as gate core-615 runs it | 13 passed at 7a2f32613; 15 at 67fb0d3be |
 
 A stored copy of the generic reduction was measured and set aside. Its `srepr` text is 342,929 bytes (4,838
 gzipped), it loads in 0.14 s, and it brings the real stiffness check to 0.75 s. It would add a fixture and an
@@ -256,7 +257,8 @@ closure's lambdas (1.21 s) and two shooting tables (1.1 s each) remain.
 | muse-ember | the 0.88 s setup read as a point value beside the 0.88 s to 0.96 s range | survives; fixed: the range |
 | `agy` sonnet-high | the `seconds` estimates of the self-test (16.0) and `--check` (304.0) gates may be stale | boundary: the self-test fell to 8 s and `--check` read 314 s, within the spread of the earlier workstation runs (`--check` 341 s at 03de57a19, `--out` 305 s), so both estimates still hold as costs within reach |
 | `codex` (medium, T2 reviewer) | claims 1, 2 and 4 hold | holds |
-| `codex` | claim 3: a base closure switched only for C > 2 passes both counterpart cases | refuted: the retained E5 sweep builds `StiffSlope` at each grid C, so such a change moves record rows that `--check` compares byte for byte |
+| `codex` | claim 3: a base closure switched only for C > 2 passes both counterpart cases | boundary: true, since two sample values of C cannot see a branch on C; the retained E5 sweep builds `StiffSlope` at each grid C, so `--check`, which runs on demand, catches such a change byte for byte |
 | `codex` | claim 5: account state in the agy row, and the 341 s spread figure had no named run | survives; fixed: the row reads "unavailable", and both runs are named |
 | `codex` | the classifier cases differ in kind and sat in one node, where `ci/layout-and-gates.md` asks for parametrize rows | survives; fixed: three rows, `linear`, `product` and `square` |
 | Advisor (head 7a2f32613) | re-read the tier uncut (T2 at 123 lines); run the file unfiltered in one process; give the comment its platform; name the gates that ran; give the first prediction's outcomes | fixed: the `codex` reader ran; the rows above; the comment names sympy 1.14.0 on x86-64 |
+| Advisor (head 67fb0d3be) | the `codex` claim 3 row is a boundary, not a refutation; the measured table spans three heads; two PR-body lines are stale | fixed: the row, a head per table row, and the body |
