@@ -39,6 +39,7 @@ whose metadata pins Python below 3.13, NumPy below 2 and astropy below 6.2. The 
 7. `fit_psf`: a floating flux array raises its weights with `flux.dtype.type(power)`, which keeps the NumPy 1 float32 weights for a typed `np.float64` power. `_low_flux_threshold` returns the float64 product for integer flux, as the stock expression does, and the product in the flux dtype for floating flux (float32 for the pilot's cubes, float64 for a float64 cube).
 8. `model_catalog`: a non-finite G magnitude (the stock test is `np.isnan`) leaves the row out, so `-inf` no longer reaches the flux normalization, and the step raises `ValueError` when the maximum TESS flux of the modeled rows is not finite and positive, in place of dividing by it. A row whose exponent `-tess_mag / 2.5` is at or above log10 of the float64 maximum (which rounds up, so the power at equality is infinite) takes an infinite flux before the power runs, so that error arrives without an overflow warning.
 9. Formatting: `ruff format` rewrites quotes, wrapping and spacing of every vendored file; the arithmetic and operation order stay as in tglc.
+10. `_fit_linear_model` passes `cond = sqrt(eps)` (1.490e-8 for float64) to `scipy.linalg.lstsq` in place of the default `cond = eps`; the driver (`gelsy`) and the full-rank solve are unchanged. The next section holds the measurement that fixes the value.
 
 ### Saturation limit promotion
 
@@ -232,6 +233,28 @@ Controls on the verdict tool, on the run 3 archives:
 
 Scope of the claim: one synthetic cutout of 40 x 40 pixels and 60 frames on one host and one pair of library stacks, with a TAN-SIP WCS and 147 modelled stars. The fit pixel mask row compares the helpers of both stacks as the harness joins them, the e_psf row covers `fit_psf`'s own join, and the residual selection is wider than the fit mask (above). The real sector-39 comparison, a larger Gaia cone, the stock `Source_cut` path with network answers and a pooled run of the subtraction are not run.
 
+## Rank cutoff of the linear fit
+
+Observation (measured). The hosted `tests (core)` run at commit debfc11ea failed `test_linear_fit_returns_nan_unless_the_system_has_full_rank` on the exactly proportional 3 x 2 matrix: `gelsy` at the default `cond = eps` returned rank 2, and the same test passed on the next head with no code change. For an exactly dependent matrix the trailing diagonal entry of the pivoted QR factor is roundoff of one to three eps, and the default cutoff sits on that value, so the verdict follows the BLAS kernel that OpenBLAS selects at run time.
+
+Method (measured, exploratory, before any edit). `scipy.linalg.lstsq` with `lapack_driver="gelsy"` at the default `cond` for each matrix, and the ratio |R_nn| / |R_11| of the diagonal of `scipy.linalg.qr(mode="r", pivoting=True)`, under each `OPENBLAS_CORETYPE`, one thread (`OPENBLAS_NUM_THREADS=1`), NumPy 2.5.4, SciPy 1.18.1, OpenBLAS as bundled with the wheels, on an x86-64 workstation with AVX-512. The cutout row takes every design matrix that `fit_psf` hands `_fit_linear_model` on the synthetic cutout of the equivalence harness (58 fitted frames, 1381 x 532 each).
+
+| Kernel | Proportional [[1,2],[2,4],[3,6]]: rank, ratio | Identical columns [[1,1],[2,2],[3,3]]: rank, ratio | Full-rank control [[1,0],[0,1],[1,1],[2,1]]: rank, ratio | Cutout, 58 matrices: ranks below 532, smallest ratio |
+|---|---|---|---|---|
+| default dispatch | 1, 1.094e-16 | 2, 2.187e-16 | 2, 0.5 | 0, 2.593e-5 |
+| Prescott | 2, 1.327e-16 | 2, 2.654e-16 | 2, 0.5 | 0, 2.593e-5 |
+| Haswell | 2, 1.327e-16 | 2, 2.654e-16 | 2, 0.5 | 0, 2.593e-5 |
+| SkylakeX | 1, 1.094e-16 | 2, 2.187e-16 | 2, 0.5 | 0, 2.593e-5 |
+| Zen | 2, 1.327e-16 | 2, 2.654e-16 | 2, 0.5 | 0, 2.593e-5 |
+
+The proportional matrix is judged full rank under Prescott, Haswell and Zen, which reproduces the hosted failure; the identical-column matrix is judged full rank under all five, which the earlier README recorded for the default dispatch. The largest cutout ratio is 2.818e-5.
+
+Cutoff. `cond = sqrt(eps)` of the working precision, 1.490e-8 in float64. The criterion (a design choice, not a published standard) is a solve that keeps half its digits: a leading block whose condition number exceeds 1/sqrt(eps) = 6.7e7 leaves fewer than eight significant digits. The `max(m, n) * eps` cutoff of `numpy.linalg.lstsq` (`rcond=None`; 6.7e-16 for the 3 x 2 matrices) sits within a factor of 2.5 to 6 of the roundoff above and does not remove the dependence on the kernel, so it is rejected. The ratio |R_nn| / |R_11| stands in for the `gelsy` decision, which uses an incremental condition estimate of the leading block (the two agree on the side of the cutoff for every matrix measured: the test file passes under each kernel and the regenerated archive holds no NaN fit).
+
+Margin (measured values against the cutoff 1.490e-8): the dependent matrices, at most 2.654e-16 under any kernel, lie 5.6e7 times below it (7.7 orders); the full-rank control, 0.5, lies 3.4e7 times above it (7.5 orders); the cutout matrices, at least 2.593e-5, lie 1.7e3 times above it (3.2 orders). The cutout margin is the narrowest. A real cutout whose design matrix has a ratio below 1.5e-8 returns NaN for that frame, where stock returned a fit.
+
+Full-rank path. The driver, the QR factorization and the solve are the same calls; only the rank decision changes. The candidate archive regenerated at the changed head (seed and environment of run 3, one thread, one worker) has sha256 `a5d75fb4392d40a9eb3e3e18a0f98e73a4fa927fe6393d5064bf9628aef0dbd4`, the digest of the run 3 candidate archive in the table above, so every value of the run 3 archives stays bit for bit, and the comparator on the run 3 pair exits 0 with 16 PASS rows. The test file (289 tests) passes under the default dispatch and under each forced kernel above.
+
 ## Pilot contract
 
 Each item names the behavior the vendored module keeps, the evidence class and the cheapest test that decides the open choice.
@@ -248,7 +271,7 @@ Each item names the behavior the vendored module keeps, the evidence class and t
 - Quality flags and background terms (boundary, stock behavior kept; source reading, no test yet). `StarModelSource.quality` is stored and read by no fit. A cadence with a nonzero quality flag and finite, fit-capable pixels still fits and produces a residual, and `subtract_star_model` removes the three background terms of the fit together with the star model. Both match stock. The first decides whether the pilot masks flagged cadences before the fit: a flagged frame with finite pixels, asserted NaN or finite as chosen. The second decides whether the pilot subtracts the background: a scene with a known planar background, whose residual is zero or carries the plane as chosen.
 - Subtraction parallelism. `subtract_star_model` maps (image, ePSF row) items of the fitted frames through `parallel.ordered_map` at the default `MIN_PARALLEL_ITEMS`, so a run of fewer than 64 fitted frames or one worker stays serial and returns the per-frame bits of the stock loop; a test pickles the per-frame callable. The harness reference path keeps its serial loop, since the stock environment holds no `parallel.py`.
 - Non-finite catalog fluxes (decision open). A G magnitude of `-inf` leaves its row out; a catalog whose maximum TESS flux is zero, infinite or NaN raises `ValueError`; a row whose flux underflows to zero stays with a flux ratio of 0 (the stock behavior). Dropping every non-finite row in place of raising is the alternative; the choice needs a real Gaia cone with extreme colors to weigh.
-- Rank detection (observation). `_fit_linear_model` reports the rank `gelsy` returns at the default cutoff. For the 3 x 2 matrix with identical columns (1, 2, 3) the call returns rank 2 and a basis solution, so an exactly duplicated column does not always yield NaN; a proportional column and a sum column do. Stock behavior is kept; the test covers the two detected cases.
+- Rank detection (boundary, stock behavior changed). `_fit_linear_model` declares a system rank deficient when `gelsy` returns a rank below the column count at `cond = sqrt(eps)` (Edit 10). Stock tglc and the first vendored version used the default `cond = eps`, where an exactly dependent column returned a kernel-dependent rank (next section); the explicit cutoff makes every exactly dependent column, the duplicated one included, return NaN on every kernel. A system whose pivoted-QR ratio lies between eps and sqrt(eps) fits in stock and returns NaN here; no design matrix of the synthetic cutout lies there (ratio 2.6e-5 and up). The test covers the proportional, identical-column, sum-column, one-row and full-rank cases.
 - Integer flux. `_low_flux_threshold` returns the float64 product of the stock expression. `build_pixel_mask` compares an integer flux with an integer limit exactly and with a float limit in the promoted dtype of the flux and the limit (float64 for a Python float, the limit's own dtype for a typed one). FITS flux in the pilot is float32.
 
 ## Open decisions
