@@ -233,6 +233,10 @@ completed checks and predicts their held-out runs. The checks only refuse, and t
 | Intel SDE `-hsw`, Ubuntu 24.04 (held out) | X86_V3 | Haswell | equal, 81 s |
 | runner image `ci/runner_image.sh` (held out) | AVX-512 | SkylakeX | `--check` PASS, 22 s; the image supplies the runner's libm and Python build |
 
+`--out` also writes [stability-verdicts.platform.json](stability-verdicts.platform.json), the platform of the run
+(the native Zen 4 row) in the fields `ci/run_gates.py` prints as its numeric stack. A byte mismatch under `--check`
+prints that platform beside the running one.
+
 The shooting replay and `docs/evidence/cataldo-stability-shooting/shooting.json` stay bound to the identity that
 wrote them, as below.
 

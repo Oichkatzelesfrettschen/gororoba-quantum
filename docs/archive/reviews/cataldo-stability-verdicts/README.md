@@ -131,3 +131,13 @@ The Advisor traced every comparison of `classify()` to a check of `headroom()` a
 | A2 | written growth times use `x ** -0.5`, a libm power, where the headroom revision used `1.0 / np.sqrt(x)`, two correctly rounded operations | boundary: `figures()` refuses a value within 1e-8 of a rounding end, so a last-bit difference cannot change a string; the held-out runs D1 to D3 wrote equal bytes |
 | A3 | K4, K5, K6 and the boundaries K10 to K12 | holds |
 | A4 | this pull request and the throat-response one both edit `docs/notes/topics/flagship-derivations.md` and conflict there | fixed by order: the throat-response one merges first, then this branch merges `main` and reruns its checks before its hosted round |
+
+## Before the hosted round (head after the main merge)
+
+The throat-response record merged first. Its hosted round found that a producer must record its numeric platform
+(`ci/AGENTS.md`, platform routing), the same rule this record met by prose alone. This branch merges `main`,
+keeps both gate lists in `docs/notes/topics/flagship-derivations.md`, and takes the shared
+`scripts/numeric_platform.py`: `--out` writes `stability-verdicts.platform.json`, and a byte mismatch under
+`--check` prints it beside the running platform. The workstation run that wrote it reproduced sha256 `4d968411...`
+in 22 s. The test file reads the retained record only for its structure and `validate`, and compares no
+recomputation with it.
