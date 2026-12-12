@@ -112,3 +112,11 @@ type, format and lint checks include the additional test module. The
 claim ledger, research state and 1984 Markdown files pass. The conclusion
 is a written deduction for real units. Its scope excludes formal
 verification and priority. The off-cap quartic question remains open.
+
+## Claim identifiers
+
+The public ledger assigns A5-759 to the mixed estimate, A5-760 to
+cap equality, A5-761 to the tensor span and A5-762 to the rational
+commutant. The last two identifiers keep the claims distinct from
+the two slice claims in pull request 1253. The derivations and
+rank records keep their original bytes.
