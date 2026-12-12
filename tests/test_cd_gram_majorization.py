@@ -5,6 +5,7 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "docs/evidence/cd-gram-majorization"))
@@ -40,3 +41,18 @@ def test_moment_controls() -> None:
     m[7] += 10
     with pytest.raises(RuntimeError, match="upper moments"):
         bounds.tail(m)
+
+
+def test_reference_draw_order(monkeypatch: pytest.MonkeyPatch) -> None:
+    rng = np.random.default_rng(edge.SEED)
+    control = np.random.default_rng(edge.SEED)
+    expected = [control.standard_normal((16, 2)) + 1j * control.standard_normal((16, 2)) for _ in range(3)]
+
+    def inspect(function: object, inputs: list[np.ndarray]) -> list[float]:
+        if function is not edge.reference_score or not np.array_equal(inputs, expected):
+            raise AssertionError("reference draw order")
+        return [0.2, 0.1, 0.3]
+
+    monkeypatch.setattr(edge.base.parallel, "ordered_map", inspect)
+    if not np.array_equal(edge.reference_scores(rng, 16, 3), [0.2, 0.1, 0.3]):
+        raise AssertionError("reference map")

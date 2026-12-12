@@ -58,6 +58,16 @@ def score(frame: np.ndarray) -> float:
     return max(overlap(1), overlap(-1))
 
 
+def reference_score(z: np.ndarray) -> float:
+    return score(plane(np.linalg.qr(z)[0]))
+
+
+def reference_scores(rng: np.random.Generator, h: int, count: int) -> np.ndarray:
+    shape = (h, 2)
+    inputs = [rng.standard_normal(shape) + 1j * rng.standard_normal(shape) for _ in range(count)]
+    return np.array(base.parallel.ordered_map(reference_score, inputs))
+
+
 def sample(seed: np.random.SeedSequence) -> dict[str, float]:
     rng = np.random.default_rng(seed)
     a = base.unit(rng, DIM)
@@ -71,12 +81,7 @@ def sample(seed: np.random.SeedSequence) -> dict[str, float]:
     base.require(residual <= TOL and spread <= TOL and gap >= TOL, "top plane unresolved")
     observed = score(plane(top))
 
-    def reference() -> float:
-        shape = (DIM // 2, 2)
-        z = rng.standard_normal(shape) + 1j * rng.standard_normal(shape)
-        return score(plane(np.linalg.qr(z)[0]))
-
-    null = np.array([reference() for _ in range(199)])
+    null = reference_scores(rng, DIM // 2, 199)
     return dict(
         count=2 * len(vals),
         minimum=float(vals[0]),

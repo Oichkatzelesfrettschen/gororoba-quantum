@@ -8,6 +8,10 @@ import edge
 import numpy as np
 
 
+def quartet_score(pair: np.ndarray) -> float:
+    return edge.score(edge.plane(pair))
+
+
 def compare() -> list[float]:
     seed = np.random.SeedSequence(edge.SEED).spawn(8)[0]
     a = edge.base.unit(np.random.default_rng(seed), edge.DIM)
@@ -16,7 +20,7 @@ def compare() -> list[float]:
     edge.base.require(
         np.all(np.diff(values)[::2] <= edge.TOL) and np.all(np.diff(values)[1::2] >= edge.TOL), "quartets"
     )
-    return [edge.score(edge.plane(pair)) for pair in np.hsplit(vectors, len(values) // 2)]
+    return edge.base.parallel.ordered_map(quartet_score, np.hsplit(vectors, len(values) // 2))
 
 
 if __name__ == "__main__":
