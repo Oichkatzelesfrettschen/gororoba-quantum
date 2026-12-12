@@ -143,10 +143,16 @@ and a pool-free variant (8.0 s against 8.6 s) ruled out pool start-up as the cos
 
 The full-record test moves under `pytest.mark.audit`. An unmarked counterpart checks each mutant on the smallest
 input that carries it: the Poisson-Visser density with the shell normal reversed, Cataldo conservation without the
-Phi'^2 term, and the family A M_r closed form at one shell radius without the shell terms. It costs 3.3 s cold.
+Phi'^2 term, and the family A M_r closed form at one shell radius without the shell terms. It takes the exterior bulk budget in
+closed form, -4/(3a), so it checks the shell terms and the budget assembly in 0.35 s cold, and the rows test keeps
+checking the integral. The pairs exercise the building blocks of `e6_parts`, `e6_checks` and `e6_row`; the
+`flip`, `drop` and `shell_terms` switches themselves stay with the audit test, which gate core-615 runs, and with
+the self-test gate.
 
 | Reader | Finding | Disposition |
 |---|---|---|
 | `agy` (Neon low) | not run: the account's individual quota was spent, reset in 10 hours | the owner-cleared `opencode` reader on muse-ember free read the same brief |
 | muse-ember | claims 1, 2, 4 and 5 hold | holds |
 | muse-ember | claim 3 fails: the self-test gate runs on demand, so moving the test to audit left the shell-terms mutant without pull-request coverage | survives; fixed: the counterpart covers it at one radius |
+| Advisor | verify at the pushed head; read what runs an audit test; the pairs reach the building blocks, not the switches | fixed: verified at the head below; `ci/layout-and-gates.md` names gate core-615 as the runner of audit nodes no other gate names; the switch scope is stated above |
+| Advisor | `test_stiffslope_at_zero_is_the_slope_closure` and `test_stiffness_enters_linearly_apart_from_beta` take about 5 s each on the workstation, over the 3 s rule for an unmarked test, though under the hosted budget (17.5 s at most against 19 s) | boundary: open item for the owner; no hosted run has failed on them |

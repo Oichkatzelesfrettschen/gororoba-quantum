@@ -86,7 +86,9 @@ def test_e6_identities_fail_on_their_mutants() -> None:
         check((ctr.conservation_residual(ctr.CATALDO_PHI, ctr.CATALDO_F, bulk) == 0) is holds, drop)
     radius = ctr.SHELL_RADII[0]
     at = sp.Rational(radius.numerator, radius.denominator)
-    exterior = ctr.bulk_budget(ctr.matter(ctr.CATALDO_PHI, ctr.CATALDO_F), at, sp.oo)
+    # Two sides of int_a^oo (8 pi)(rho + p_r) r^2 dr / 2 with (8 pi)(rho + p_r) = -4/(3 r^4); the integral itself is
+    # checked by test_e6_rows_match_independent_closed_forms.
+    exterior = {"M_r": -sp.Rational(4, 3) / at, "M_t": sp.Integer(0), "M_E": sp.Integer(0)}
     inner = ctr.curvature(ctr.CATALDO_PHI, ctr.CATALDO_F, at, sign=-1)
     sigma, pressure = ctr.shell(inner, ctr.curvature(ctr.CATALDO_PHI, ctr.CATALDO_F, at))
     closed = -2 * sp.sqrt((3 * at + 1) * (at - 1) / 3) - sp.Rational(4, 3) / at
