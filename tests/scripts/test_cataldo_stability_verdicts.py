@@ -152,6 +152,39 @@ def test_headroom_refuses_a_large_complex_value_at_the_floor() -> None:
     refused("within the margin", lambda: csv_.row_digest(rows, "large"))
 
 
+def test_headroom_refuses_a_coarse_top_of_the_second_scale_at_the_floor() -> None:
+    top = csv_.NOMINAL["floor"] / csv_.MARGIN * (1 - 5e-10)
+    rest = [-1.0, -2.0, -3.0]
+    rows = spectra(rest, rest, [top, -1.0, -2.0], rest)
+    check(csv_.margin_grid_only(rows) == csv_.NONE, "the grid alone accepts the row")
+    refused("of the coarse grid at the growth floor", lambda: csv_.row_digest(rows, "coarse top"))
+
+
+def test_headroom_reads_the_converged_ordering_under_an_unconverged_top() -> None:
+    near = [2.0, 2.0 - 1e-10 + 1j, 2.0 - 1e-10 - 1j, -1.0]
+    rows = spectra(near, [4.0, *near], near, [4.0, *near])
+    check(csv_.margin_grid_only(rows) == csv_.GROWING, "the grid alone accepts the row")
+    refused("are not separated", lambda: csv_.row_digest(rows, "shielded"))
+
+
+def test_headroom_matches_pairs_beyond_five_unconverged_candidates() -> None:
+    # Five faster pairs that do not converge leave the converged pair in the loose set that the match check reads.
+    # sqrt(-0.1 + 10j) has real part 2.2, above the 1.0 of sqrt(-3 + 4j), so the fast pairs rank first.
+    fast = conjugates([-0.1 + y * 1j for y in (10.0, 11.0, 12.0, 13.0, 14.0)])
+    slow = conjugates([-3.0 + 4j])
+    # A match distance just past the loosest sampled level, inside the drift widening of the band.
+    q = 2e-3 * csv_.MARGIN + 1e-9
+    other = conjugates([-3.0 + 4j + q * 5])
+    rows = spectra(slow, fast + slow, other, other)
+    check(len(csv_.pair_list(csv_.loose_set(rows, "2.0"))) == 1, "the loose set keeps the converged pair alone")
+    refused("within the margin", lambda: csv_.row_digest(rows, "five fast pairs"))
+
+
+def test_figures_refuses_a_value_within_its_drift_of_a_rounding_end() -> None:
+    check(csv_.figures([0.17771], [1e-6]) == "0.1777", "a small drift moves the string")
+    refused("within its drift", lambda: csv_.figures([0.17771], [5e-5]))
+
+
 def test_non_finite_spectrum_is_refused_by_classify() -> None:
     refused("non-finite eigenvalue", lambda: csv_.classify_nominal(spectra(*([[float("nan"), -1.0]] * 4))))
 

@@ -117,8 +117,12 @@ bytes. The spectra are the coarse and the fine grid at each map scale.
   1.1. A row is written only when every combination returns the nominal verdict and the same deciding eigenvalue.
 - **Value strings.** A value is written at the most significant figures, up to four, at which its discretizations
   round alike (four for an eigenvalue, two map scales for a resolution ratio, one collocation grid): half-even, from the exact binary value, with the exponent of the rounded value. It is
-  written only when each lies farther than 1e-8, relative, from both ends of its rounding interval at one to four
-  figures. A value just below and just above a power of ten writes one string.
+  written only when each lies farther than 1e-8, relative, and farther than its own drift bound from both ends of its
+  rounding interval at one to four figures. The drift bound is the move of the value under a relative eigenvalue
+  move of 1e-9: that move times the eigenvalue's modulus for a real or imaginary part, a doubled first-order bound
+  for a growth time, Re(s) and a resolution ratio, and the move of every value that can become the top or the
+  nearest for a largest real part or a distance. A value just below and just above a power of ten writes one
+  string.
 - **Raw checks.** Before rounding, the script checks the following:
   - the GGS spread across its four grids, below 1e-4;
   - the collocation top within 1e-4 of the isotropic omega = 3 eigenvalue;
@@ -128,11 +132,14 @@ bytes. The spectra are the coarse and the fine grid at each map scale.
   - the symbolic GGS master equation.
 - **Headroom.** The grid samples three levels of each threshold, and `headroom()` covers the whole band. Every
   quantity the decision reads must lie outside its threshold's band, widened by the move that a relative eigenvalue
-  drift of 1e-9 would cause; the measured drift between identities is at most 5.8e-11. Every ordering the decision
-  reads must be separated by more than that drift: the fastest growing value, the fastest complex candidates and the
-  eigenvalue nearest a deciding value. The dense eigensolver returns exact real values or exact conjugate pairs, so
-  a real value leaves the real axis only by colliding with a neighbor; collisions are checked for real values whose
-  modulus exceeds the count cut of 1e-6.
+  drift of 1e-9 would cause; the measured drift of converged eigenvalues above 1e-6 between identities is at most
+  5.8e-11. The largest real part of each of the four spectra clears the floor band. Orderings and pair matches are
+  read over the loose set of each map scale, the fine-grid values that converge at some threshold of the band,
+  which holds every converged set the decision can read: adjacent growing values, adjacent complex candidates and
+  the eigenvalue nearest a deciding value must be separated by more than the drift. The dense eigensolver returns
+  exact real values or exact conjugate pairs, so a real value leaves the real axis only by colliding with a
+  neighbor. The growing-value ordering covers collisions above the floor; below it, when the decision reads
+  candidates, collisions are checked for loose-set real values below -1e-6, the count cut.
 - **Guards.** Every guard stops the script before it writes.
 - **What the guards leave to measurement.** Each stable spectrum holds a cluster of exact real values near zero
   (|s^2| about 1e-9). A non-normal operator can split such a cluster by more than a linear drift, so no drift budget
@@ -194,8 +201,8 @@ the held-out runs of the revised producer. Every verdict and value string of the
 The repair-pass review of the revision found classes the threshold grid cannot see: ties between eigenvalues, a
 decision that changes between two sampled levels of a threshold, and the real part of a large complex eigenvalue
 crossing the growth floor under a relative move. [prediction-stability-verdicts-headroom.md](prediction-stability-verdicts-headroom.md)
-records the headroom guard that closes them, and its exploratory design, and predicts its held-out runs. The record
-adds the rule field `drift` and keeps every other byte.
+records the headroom guard, its exploratory design and its held-out runs. The record adds the rule field `drift` and
+keeps every other byte.
 
 | Id | Prediction | Outcome |
 |---|---|---|
@@ -203,6 +210,20 @@ adds the rule field `drift` and keeps every other byte.
 | H2 | the same under Ubuntu 24.04 (glibc 2.39) | held: equal bytes in 81 s; self-test 98 s |
 | H3 | the runner image replays the record with `--check` | held: PASS, 22 s |
 | H4 | no headroom, margin or figure refusal | held |
+
+**Completed guards.** Two further readers, grok and opencode on muse-ember, found three comparisons the headroom
+guard missed, each with a hand-built spectrum: the coarse top of map scale 4.0 at the floor, growing values and
+complex candidates ordered behind a faster unconverged value, and written values (the stiffness 10 imaginary part,
+Re(s) and the collocation distance) whose move under the drift reaches the 1e-8 edge. The unit tests carry each
+spectrum, refused. [prediction-stability-verdicts-guards.md](prediction-stability-verdicts-guards.md) records the
+completed checks and predicts their held-out runs. The checks only refuse, and the record keeps every byte.
+
+| Id | Prediction | Outcome |
+|---|---|---|
+| D1 | Intel SDE `-hsw` under Ubuntu 26.04 (glibc 2.43) writes sha256 `4d968411...`; self-test passes | pending |
+| D2 | the same under Ubuntu 24.04 (glibc 2.39) | pending |
+| D3 | the runner image replays the record with `--check` | pending |
+| D4 | no headroom, margin, figure or drift refusal | pending |
 
 | Identity | numpy dispatch | OpenBLAS core | Bytes |
 |---|---|---|---|
