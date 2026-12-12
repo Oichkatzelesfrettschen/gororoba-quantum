@@ -12,7 +12,8 @@ For n ≥ 4 the following statements hold together.
 
 The reverse implication in 1 follows from the extremal spectrum in
 [BCDI, Theorem 8.2](../../notes/0905.2987.md). The deduction below
-uses the results as recorded in the linked research notes.
+uses the linked research notes and the two v1 papers indexed in
+[the source catalog](../../SOURCES.json).
 
 ## Reduction at every level
 
@@ -49,9 +50,10 @@ Equal dimensions make the map onto, so
 
     E_x = {(c,(ab)c) : c ∈ H⊥}.
 
-The two summaries of Theorem 7.2 and Proposition 7.4 in the BCDI
-note give opposite graph signs. Direct multiplication fixes the sign
-in the convention here. In the octonion doubling H ⊕ Hℓ, write c = hℓ
+BCDI Definition 5.1 sets a × b = Im(a b*), so a × b = −ab here.
+The minus sign in Theorem 7.2(b) therefore gives the positive graph
+in Proposition 7.4(c). Direct multiplication checks the convention.
+In the octonion doubling H ⊕ Hℓ, write c = hℓ
 and f = (h(ab))ℓ. Purity and orthogonality give
 (ac−f* b,fa+b c*) = (ac−bf,−af−bc).
 Here ac = −bf and af = bc since h a = −(h(ab))b and (h(ab))a = hb
