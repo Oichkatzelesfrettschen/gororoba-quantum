@@ -112,8 +112,9 @@ error-controlled contour of Barker et al. (PMC5869606, sections f and g) are cit
 The tangential-response profile sweep that tests finding 5 lives in
 [../cataldo-tangential-response/README.md](../cataldo-tangential-response/README.md).
 
-
 ## Replay status
+
+The [review record](../../archive/reviews/cataldo-enclosure-replays/README.md) gives the calibration, runner commands and numerical boundaries.
 
 [Inward transfer and connection limits](outer-connection-limits.md) gives a global tail majorant,
 a two-component enclosure and a fixed-radius obstruction to a uniform relative error.
@@ -129,7 +130,8 @@ records at their published digests. The registry cites both generations.
   The [runner replay](outer-tail-riccati-replay.json) retains the image arithmetic.
   The historical comparison checks the same subdivision, endpoints, step counts and
   tracked inputs. It tests disk intersection by exact rational arithmetic on the binary64
-  centers and radii. The relative error ceiling applies to the polynomial approximation.
+  centers and radii. It also requires identical centers, polynomial radii, midpoints and
+  absolute lower bounds. The relative error ceiling applies to the polynomial approximation.
 - The [tangential sweep](../cataldo-tangential-response/README.md) has a separate
   [runner record](../cataldo-tangential-response/tangential-sweep-replay.json).
   Historical agreement covers the profiles, verdicts and growth floor. The full
