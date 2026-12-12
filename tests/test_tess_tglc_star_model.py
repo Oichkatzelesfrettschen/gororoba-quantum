@@ -655,6 +655,19 @@ def test_linear_fit_returns_nan_unless_the_system_has_full_rank():
     require(np.isnan(_fit_linear_model(matrix[:1], np.array([1.0]))).all())
 
 
+def test_linear_fit_cutoff_follows_the_precision_scipy_solves_in():
+    # SciPy solves int16 input in float64 (cutoff 1.5e-8), so a reciprocal condition of 2.4e-4 keeps its fit; a
+    # float32 cutoff (3.4e-4) would reject it.
+    diagonal = np.diag([4096, 1]).astype(np.int16)
+    np.testing.assert_allclose(_fit_linear_model(diagonal, np.array([4096, 1], dtype=np.int16)), [1.0, 1.0])
+    np.testing.assert_allclose(_fit_linear_model(diagonal.astype(np.float64), np.array([4096.0, 1.0])), [1.0, 1.0])
+    # A float32 system, or an integer matrix with float32 values, solves in float32 and keeps the float32 cutoff.
+    single = np.diag([4096.0, 1.0]).astype(np.float32)
+    require(np.isnan(_fit_linear_model(single, np.array([4096.0, 1.0], dtype=np.float32))).all())
+    require(np.isnan(_fit_linear_model(diagonal, np.array([4096.0, 1.0], dtype=np.float32))).all())
+    np.testing.assert_allclose(_fit_linear_model(single, np.array([4096.0, 1.0])), [1.0, 1.0])
+
+
 @pytest.fixture(scope="module")
 def archive(scene, tmp_path_factory):
     arrays = harness.run_candidate(harness.SYNTHETIC_CUTOUT_SEED)

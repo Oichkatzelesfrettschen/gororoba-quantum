@@ -35,13 +35,17 @@ def _source_pixel_mask(source, time, saturation_limit, saturation_dilation, extr
 def _fit_linear_model(matrix, values):
     """Solve finite, full-rank systems without squaring their condition number.
 
-    gelsy declares a column dependent when the trailing diagonal entry of its pivoted QR factor falls
-    below cond times the leading one. Exact dependence leaves roundoff of one to three eps there, and
-    which side of cond = eps that value lands on follows the BLAS kernel, so the cutoff is
-    sqrt(eps) of the working precision (1.5e-8 in float64): the point where a solve keeps half its digits.
+    gelsy returns the rank k of the largest leading block of its pivoted QR factor whose incremental condition
+    estimate (LAPACK xLAIC1) keeps the smallest estimated singular value above cond times the largest. Exact
+    dependence leaves that ratio of the order of eps, and which side of cond = eps it lands on follows the BLAS
+    kernel, so the cutoff is sqrt(eps) of the precision SciPy solves in (1.5e-8 in float64): the point where a
+    solve keeps half its digits. scipy.linalg.lstsq solves in the common type of the matrix and the values
+    (_ensure_dtype_cdsz): float32 for an inexact type of at most 32 bits, float64 for a wider one and for integers.
     """
     matrix, values = np.asarray(matrix), np.asarray(values)
-    cutoff = float(np.sqrt(np.finfo(np.result_type(matrix, values, np.float32)).eps))
+    common = np.result_type(matrix, values)
+    solved_in_single = np.issubdtype(common, np.inexact) and np.finfo(common).bits <= 32
+    cutoff = float(np.sqrt(np.finfo(np.float32 if solved_in_single else np.float64).eps))
     failed = np.full(matrix.shape[1], np.nan)
     valid = np.isfinite(values) & np.isfinite(matrix).all(axis=1)
     if np.count_nonzero(valid) < matrix.shape[1]:
