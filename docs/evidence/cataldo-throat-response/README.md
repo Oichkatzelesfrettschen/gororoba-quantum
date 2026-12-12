@@ -216,3 +216,6 @@ Family B's shell has `sigma = 0` at every radius.
 - `"$PYTHON" -B -W error scripts/cataldo_throat_response.py --check docs/evidence/cataldo-throat-response/response.json`
 - `"$PYTHON" -B -W error scripts/cataldo_throat_response.py --self-test`
 - Gates `core-cataldo-throat-response-check` and `core-cataldo-throat-response-self-test` of `ci/gates.json` run them.
+- `--out` also writes [response.platform.json](response.platform.json): the CPU model, NumPy dispatch targets and
+  OpenBLAS cores of the run, in the fields `ci/run_gates.py` prints as its numeric stack. A byte mismatch under
+  `--check` prints that platform beside the running one, which separates a platform change from a changed result.
