@@ -6271,7 +6271,16 @@
       "evidence_class": "mathematical claim",
       "status": "established",
       "proof_origin": "repository-written",
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "gororoba-math:rocq/quantum/A5QuarticOperator.v",
+          "sha256": "94ac0c7a16d98087c7f2fa898b118471046f13076e80eb79e5fc7a692a1dec94"
+        },
+        {
+          "path": "gororoba-math:rocq/quantum/A5QuarticSource.v",
+          "sha256": "8004a489760ad438399817082cfd403a9d3c78eae1d9fc5373b68b84958a6455"
+        }
+      ],
       "documents": [
         "docs/evidence/cd-alternativity-four-block/README.md",
         "docs/notes/0905.2987.md",
@@ -6281,14 +6290,14 @@
       "gates": {},
       "acquisitions": [],
       "assumptions": [
-        "G2 = Aut(O) acts transitively on ordered orthonormal pairs of imaginary octonions"
+        "G2 = Aut(O) acts transitively on ordered orthonormal pairs of imaginary octonions (the written proof only; the Lean and Rocq proofs the boundary cites do not use it)"
       ],
       "depends_on": [
         "cd-alternativity-four-block-form"
       ],
       "supersedes": [],
       "superseded_by": null,
-      "boundary": "A written proof whose three exact facts (F free of a_0 and a_16, the block form, the reduced block matrices) the certificate cd-alternativity-four-block-form checks; the pair and block bounds are elementary and in the README. BCDI Theorem 8.2 identifies 88 as the zero-divisor value, and BCDI Lemma 3.5 with Propositions 3.10 and 3.17 gives the reduction a second way. No machine-checked proof yet. It says nothing about d = 64 and above, where the zero-divisor value 344 stays a numerical hypothesis (cd-alternativity-moment-max).",
+      "boundary": "A written proof whose three exact facts (F free of a_0 and a_16, the block form, the reduced block matrices) the certificate cd-alternativity-four-block-form checks; the pair and block bounds are elementary and in the README. BCDI Theorem 8.2 identifies 88 as the zero-divisor value, and BCDI Lemma 3.5 with Propositions 3.10 and 3.17 gives the reduction a second way. Lean proves the bound without the G2 assumption: CayleyDickson.Tower.trace_gram_mul_gram_le_five of gororoba-math (lean/GororobaMath/CayleyDickson/GramQuarticLevelFive.lean, sha256 23d19f774e49fe73f806f1e3d9a34e8aef3e39741bacff3ede95c13ca3a2a001, gororoba-math commit 53ebc0759f0e4721fa43f46a83d48b37f3e96a68) states trace(M_a^2) <= 88 (dot a a)^2 with M_a = (L_a)^T L_a for every a of the level-five tower over the reals, by a sum-of-squares certificate checked with ring, and CayleyDickson.Tower.exists_trace_gram_mul_gram_eq_five states that some unit attains 88 (its proof takes (e_1 - e_10 + e_18 + e_25)/2). The Lean tower meets cd_core.cd_sign by finite table comparison, not by a Lean theorem: the retained run of gororoba-math docs/archive/reviews/cuda-sign-table/record.md finds one device sign table equal on all 1024 pairs of A_5 both to Tower.sign at gororoba-math 21f10887b, whose Tower.lean is unchanged at 53ebc0759, and to cd_core.cd_sign at gororoba-quantum 95a9f95c8, whose cd_core.py is unchanged since; gororoba-math ci/compare_signs.sh is the standing direct comparison and has no retained level-five run. Rocq proves the bound at that commit as RecursiveGram.recursive_bound (gororoba-math:rocq/quantum/A5QuarticOperator.v), and source_maximum_and_frames and source_witnesses (gororoba-math:rocq/quantum/A5QuarticSource.v) state it for the source interpreter of cd_core.cd_sign at fuel >= 12, with the unit maximizers characterized by the frame conditions of its two branches and the value 88 at the witness (e_1 + e_10 + e_18 - e_25)/2. The Rocq proofs use no axiom outside the four classical axioms that gororoba-math rocq/quantum/kernel-assumptions.txt lists, the source theorems keep the trust boundary of claim cd-sign-python-translation-rocq, and the evidence entries carry their digests. It says nothing about d = 64 and above, where the zero-divisor value 344 stays a numerical hypothesis (cd-alternativity-moment-max).",
       "related_claims": [
         "cd-alternativity-four-block-form",
         "cd-alternativity-spectral-bound",

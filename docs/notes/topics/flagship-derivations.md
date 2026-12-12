@@ -112,10 +112,12 @@ pathion kernel map, a different circuit family from conditional Ramsey.
   `core-cataldo-exotic-source-bounds-self-test`, `core-cataldo-exotic-source-bounds-replay`,
   `core-cataldo-throat-hypotheses-self-test`, `core-cataldo-throat-hypotheses-replay`,
   `core-cataldo-intercept-derivation-self-test`, `core-cataldo-intercept-derivation-replay`,
-  `core-cataldo-catalog-extensions-self-test`, `core-cataldo-catalog-extensions-replay`, `core-self-test-11`,
+  `core-cataldo-catalog-extensions-self-test`, `core-cataldo-catalog-extensions-replay`,
+  `core-cataldo-throat-response-self-test`, `core-cataldo-throat-response-check`, `core-self-test-11`,
   `core-record-check-12`; the replays compare the
   [retained records](../../evidence/cataldo-wormhole/README.md), the
-  [throat-hypotheses record](../../evidence/cataldo-throat-hypotheses/README.md) and the
+  [throat-hypotheses record](../../evidence/cataldo-throat-hypotheses/README.md), the
+  [throat-response record](../../evidence/cataldo-throat-response/README.md) and the
   [exotic-source record](../../evidence/cataldo-exotic-sources/README.md) byte for byte (that record adds numerical
   transmission rows and literature-quoted magnitudes beside its exact arithmetic). The stability search keeps its
   self-test gate, and `core-record-check-12` replays its
