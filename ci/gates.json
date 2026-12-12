@@ -8553,6 +8553,36 @@
       "replays": [
         "docs/evidence/a5-exceptional-fibers/structure/reaudit/basis-orders.json"
       ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_lift_frames.py --check docs/evidence/cd-lift-frames/record.json",
+      "name": "core-cd-lift-frames",
+      "seconds": 35,
+      "workers": 2,
+      "replays": [
+        "docs/evidence/cd-lift-frames/record.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/structure/reaudit/slice_certificate.py --check docs/evidence/a5-exceptional-fibers/structure/reaudit/slice-times.json",
+      "name": "core-a5-slice-times",
+      "seconds": 3,
+      "workers": 1
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "if [ \"${GOROROBA_SINGULAR_REQUIRED:-0}\" = 1 ]; then \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/structure/reaudit/slice_certificate.py --projection; else echo \"skipped: Singular 4.4 is absent here; rerun with GOROROBA_SINGULAR_REQUIRED=1 on a host with Singular 4.4 to replay this record\"; exit 77; fi",
+      "name": "core-a5-shear-projection",
+      "seconds": 30,
+      "workers": 1,
+      "requires": [
+        "singular"
+      ]
     }
   ],
   "excluded": [
