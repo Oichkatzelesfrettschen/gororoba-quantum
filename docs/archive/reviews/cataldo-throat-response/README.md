@@ -241,6 +241,12 @@ Measured on four pinned workstation CPUs, each row at the head it names:
 | `ci/run_gates.py --gates core-cataldo-throat-response-self-test,core-cataldo-throat-response-check` at 7a2f32613 | PASS, 7.7 s and 315.7 s |
 | the whole file in one process with no marker filter, as gate core-615 runs it | 13 passed at 7a2f32613; 15 at 67fb0d3be |
 
+Hosted, workflow run 49036235937 at a772c1392: no throat test reaches the 25-entry duration listing of either scripts
+job. On `tests (scripts)` (x64) the smallest listed entry is 7.46 s, so each throat test takes under 7.46 s (21.00 s
+to 21.73 s before); the listing cannot settle the predicted 6 s bound there. On `arm (macos-26, scripts)` the smallest
+listed entry is 4.80 s, inside it. The slowest x64 entry, `test_cataldo_stability_continuation` at 24.38 s, lies
+outside this change.
+
 A stored copy of the generic reduction was measured and set aside. Its `srepr` text is 342,929 bytes (4,838
 gzipped), it loads in 0.14 s, and it brings the real stiffness check to 0.75 s. It would add a fixture and an
 equality guard against the live reduction, and the full stiffslope test would still take about 4 s, since the slope
@@ -262,3 +268,4 @@ closure's lambdas (1.21 s) and two shooting tables (1.1 s each) remain.
 | `codex` | the classifier cases differ in kind and sat in one node, where `ci/layout-and-gates.md` asks for parametrize rows | survives; fixed: three rows, `linear`, `product` and `square` |
 | Advisor (head 7a2f32613) | re-read the tier uncut (T2 at 123 lines); run the file unfiltered in one process; give the comment its platform; name the gates that ran; give the first prediction's outcomes | fixed: the `codex` reader ran; the rows above; the comment names sympy 1.14.0 on x86-64 |
 | Advisor (head 67fb0d3be) | the `codex` claim 3 row is a boundary, not a refutation; the measured table spans three heads; two PR-body lines are stale | fixed: the row, a head per table row, and the body |
+| Codex (head a772c1392) | none | holds |
