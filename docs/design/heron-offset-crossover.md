@@ -258,3 +258,5 @@ export GOROROBA_WORKERS=3 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 "$PYTHON" -B -W error scripts/heron_offset_crossover.py
 "$PYTHON" -W error -m pytest -q tests/gororoba_quantum/test_heron_crossover.py
 ```
+
+[Local review and dispositions](../archive/reviews/heron-offset-crossover/record.md)
