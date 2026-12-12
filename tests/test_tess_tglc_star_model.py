@@ -264,7 +264,7 @@ bool np.float32(100.000000001) float32
 bool 65505.0 float64
 bool np.float16(65504.0) float16
 bool 3.5e38 float64
-bool np.longdouble(1e4000) float128
+bool np.longdouble('1e4000') float128
 bool 65536 int64
 int8 200 int16
 int8 np.int64(200) int16
@@ -281,7 +281,7 @@ int8 np.float32(100.000000001) float32
 int8 65505.0 float64
 int8 np.float16(65504.0) float16
 int8 3.5e38 float64
-int8 np.longdouble(1e4000) float128
+int8 np.longdouble('1e4000') float128
 int8 65536 int32
 uint8 200 uint8
 uint8 np.int64(200) uint8
@@ -298,7 +298,7 @@ uint8 np.float32(100.000000001) float32
 uint8 65505.0 float64
 uint8 np.float16(65504.0) float16
 uint8 3.5e38 float64
-uint8 np.longdouble(1e4000) float128
+uint8 np.longdouble('1e4000') float128
 uint8 65536 uint32
 int16 200 int16
 int16 np.int64(200) int16
@@ -315,7 +315,7 @@ int16 np.float32(100.000000001) float32
 int16 65505.0 float64
 int16 np.float16(65504.0) float32
 int16 3.5e38 float64
-int16 np.longdouble(1e4000) float128
+int16 np.longdouble('1e4000') float128
 int16 65536 int32
 int64 200 int64
 int64 np.int64(200) int64
@@ -332,7 +332,7 @@ int64 np.float32(100.000000001) float64
 int64 65505.0 float64
 int64 np.float16(65504.0) float64
 int64 3.5e38 float64
-int64 np.longdouble(1e4000) float128
+int64 np.longdouble('1e4000') float128
 int64 65536 int64
 uint64 200 uint64
 uint64 np.int64(200) uint64
@@ -349,7 +349,7 @@ uint64 np.float32(100.000000001) float64
 uint64 65505.0 float64
 uint64 np.float16(65504.0) float64
 uint64 3.5e38 float64
-uint64 np.longdouble(1e4000) float128
+uint64 np.longdouble('1e4000') float128
 uint64 65536 uint64
 float16 200 float16
 float16 np.int64(200) float16
@@ -366,7 +366,7 @@ float16 np.float32(100.000000001) float16
 float16 65505.0 float32
 float16 np.float16(65504.0) float16
 float16 3.5e38 float64
-float16 np.longdouble(1e4000) float16
+float16 np.longdouble('1e4000') float128
 float16 65536 float64
 float32 200 float32
 float32 np.int64(200) float32
@@ -383,7 +383,7 @@ float32 np.float32(100.000000001) float32
 float32 65505.0 float32
 float32 np.float16(65504.0) float32
 float32 3.5e38 float64
-float32 np.longdouble(1e4000) float32
+float32 np.longdouble('1e4000') float128
 float32 65536 float64
 float64 200 float64
 float64 np.int64(200) float64
@@ -400,7 +400,7 @@ float64 np.float32(100.000000001) float64
 float64 65505.0 float64
 float64 np.float16(65504.0) float64
 float64 3.5e38 float64
-float64 np.longdouble(1e4000) float64
+float64 np.longdouble('1e4000') float128
 float64 65536 float64
 float16 1j complex64
 float32 1j complex64
