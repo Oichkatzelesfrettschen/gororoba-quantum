@@ -107,6 +107,18 @@ The repairs land in 3d614a16a. Of 17 items: 12 fixed, 3 holding, 2 boundaries.
 Both readers named the private workspace repository in the archived brief by the name the public `AGENTS.md`
 already uses; no private text entered a tracked file.
 
+grok read while the repairs were being written and reported against the committed head 2187e2257.
+
 Validation of the tree committed as 3d614a16a, on the workstation: pinned ruff, ruff format and mypy clean; the 8
 throat tests pass; self-test PASS under -W error and -O; `--check` PASS in 328 s, with response.json unchanged
 (8c849873...); links resolve.
+
+## Advisor (last local review, head bf6b464bd)
+
+The Advisor read the further readers' findings and their dispositions against the source.
+
+| # | Finding | Disposition |
+|---|---|---|
+| A5 | the 328 s `--check` ran on a patched tree before the last README edits, and the final verify at bf6b464bd skipped it | fixed: `--check` runs at the head that carries this row (below) |
+| A6 | the further readers' dispositions | holds: H16 stands as a boundary |
+| A7 | the two pull requests both edit `docs/notes/topics/flagship-derivations.md` and conflict there | fixed by order: this one merges first, and the stability verdicts branch merges `main` and reruns its checks before its hosted round |
