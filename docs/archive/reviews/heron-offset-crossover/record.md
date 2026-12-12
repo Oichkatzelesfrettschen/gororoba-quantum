@@ -113,3 +113,12 @@ patch against the same export. The screen SHA256 is
 | The contraction interpretation needs a derivation. | The sums minus real contrasts give 0.547188 − 0.018173 and 0.383018 − 0.003532. The conditional calculation identifies no physical cause. |
 | Frame words remain outside the replay. | The allocation reserves indices 32 through 47 for a separate exploratory frame check. The retained replay uses deterministic I and X. Source admission checks the draw. |
 | Partial injection or swapped labels can preserve symmetry. | The simulation counts one extra RZ per CZ. The frame probe validates matrices before propagation. The zero-error controls and recovered selector means check wire 5. The statevector gate covers the first tile of each member only. |
+
+### Hosted review
+
+The hosted round on `0b7683dba` finds a historical read in the routine placement
+test and serial work across independent templates. The routine test now uses a
+six-wire fixture. The on-demand replay verifies the eight retained inputs and
+dispatches template preparation through the ordered process pool. All 14 routine
+tests pass with the audit marker excluded. The three-worker replay output matches
+the earlier JSON byte for byte, including all 162 comparisons and the phase sweep.

@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 import adjudicate  # noqa: E402
 import heron_crossover as hc  # noqa: E402
 import parallel  # noqa: E402
-from heron_layout import ISA_DIGEST, checked  # noqa: E402
+from heron_layout import ISA_DIGEST, checked, routed  # noqa: E402
 from heron_layout import RECORD_DIGEST as GATE_RECORD  # noqa: E402
 from heron_layout import SOURCE as GATE  # noqa: E402
 
@@ -189,6 +189,36 @@ def phase_response(frames: dict[str, list[QuantumCircuit]]) -> dict[str, Any]:
     return {"angles": angles, "real": contrasts[0].tolist(), "complex": contrasts[1].tolist(), "max_residual": residual}
 
 
+def prepare_template(
+    task: tuple[dict[str, Any], dict[str, Any], QuantumCircuit, QuantumCircuit, str],
+) -> tuple[str, list[QuantumCircuit], list[tuple[QuantumCircuit, QuantumCircuit]]]:
+    """Bind both controls and check the output map of one retained template."""
+    pub, item, template, original, program = task
+    work: list[tuple[QuantumCircuit, QuantumCircuit]] = []
+    phase: list[QuantumCircuit] = []
+    member = pub["components"][0]["member"]
+    if (
+        pub["name"] != item["pub"]
+        or original.name != item["pub"]
+        or template.name != item["template"]
+        or [reg.name for reg in original.cregs] != [reg.name for reg in template.cregs]
+    ):
+        raise ValueError("program order differs")
+    base = hc.regions(original)
+    for part in base.values():
+        hc.require_fork(part)
+    for candidate in hc.bind_frames(template, samplex_from_json(program)):
+        trial = hc.regions(candidate)
+        for part in trial.values():
+            hc.require_fork(part)
+        if list(base) != list(trial):
+            raise ValueError("measurement permutation")
+        if member.startswith(("ckmap_e1pe3_", "ckmap_e1pie3_")):
+            phase.append(next(iter(trial.values())))
+        work.extend((base[key], trial[key]) for key in base)
+    return member, phase, work
+
+
 def replay(record: dict[str, Any]) -> dict[str, Any]:
     manifest = json.loads(
         checked(GATE / "submitted-program.json", "1562cf3a0715d7f5a64d7672e542ac318a157abf5fd5211278393d4f9fffa1b6")
@@ -201,35 +231,27 @@ def replay(record: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("expected one job and a unique program per template")
     phase_inputs: dict[str, list[QuantumCircuit]] = {}
     work: list[tuple[QuantumCircuit, QuantumCircuit]] = []
-    for pub, item, template, original in zip(
-        record["execution_pubs"], manifest["jobs"][0]["items"], templates, inputs, strict=True
-    ):
-        if (
-            pub["name"] != item["pub"]
-            or original.name != item["pub"]
-            or template.name != item["template"]
-            or [reg.name for reg in original.cregs] != [reg.name for reg in template.cregs]
-        ):
-            raise ValueError("program order differs")
-        base = hc.regions(original)
-        for part in base.values():
-            hc.require_fork(part)
-        for candidate in hc.bind_frames(template, samplex_from_json(programs[template.name])):
-            trial = hc.regions(candidate)
-            for part in trial.values():
-                hc.require_fork(part)
-            if list(base) != list(trial):
-                raise ValueError("measurement permutation")
-            member = pub["components"][0]["member"]
-            if member.startswith(("ckmap_e1pe3_", "ckmap_e1pie3_")):
-                phase_inputs.setdefault(member, []).append(next(iter(trial.values())))
-            work.extend((base[key], trial[key]) for key in base)
+    tasks = [
+        (pub, item, template, original, programs[template.name])
+        for pub, item, template, original in zip(
+            record["execution_pubs"], manifest["jobs"][0]["items"], templates, inputs, strict=True
+        )
+    ]
+    for member, phase, comparisons in parallel.ordered_map(prepare_template, tasks, min_items=2):
+        if phase:
+            if member in phase_inputs:
+                raise ValueError("duplicate phase input")
+            phase_inputs[member] = phase
+        work.extend(comparisons)
     errors = parallel.ordered_map(hc.operator_error, work, min_items=2)
     return {"comparisons": len(errors), "max_relative_error": max(errors), "coherent": phase_response(phase_inputs)}
 
 
 def main() -> None:
     record = json.loads(checked(GATE / "record.json", GATE_RECORD))
+    policy, bodies = routed()
+    if policy != record["policy"] or len(bodies) != 8:
+        raise ValueError("retained placement inputs differ")
     layout, sizing, frames = packing(record), sensitivity(), replay(record)
     groups = sizing["gate_groups"]
     if (

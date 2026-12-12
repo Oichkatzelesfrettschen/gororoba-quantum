@@ -219,9 +219,8 @@ def test_scored_footprints_and_physical_buffer() -> None:
         operational=True,
         pending_jobs=0,
     )
-    policy, bodies = layout.routed()
-    np.testing.assert_equal(len(bodies), 8)
-    screen, picked = layout.placements(runtime, snap, bodies, policy["replica_floor"])
+    bodies = {"primary": QuantumCircuit(6)}
+    screen, picked = layout.placements(runtime, snap, bodies, 0.5)
     np.testing.assert_equal(screen["before_floor"], 2)
     np.testing.assert_equal([r.score for r in picked], [1, 0.5])
     candidates.append(candidate(12, float("nan")))
