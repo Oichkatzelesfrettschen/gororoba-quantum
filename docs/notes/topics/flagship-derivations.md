@@ -109,6 +109,8 @@ pathion kernel map, a different circuit family from conditional Ramsey.
 - **Gates.** `core-cataldo-wormhole-bounds-replay`, `core-cataldo-wormhole-ledger-replay`,
   `core-cataldo-wormhole-bounds-self-test`, `core-cataldo-wormhole-ledger-self-test`,
   `core-cataldo-wormhole-stability-self-test`, `core-cataldo-threshold-hypotheses-replay`,
+  `core-cataldo-tangential-sweep-self-test`, `core-cataldo-tangential-sweep-replay`,
+  `core-cataldo-threshold-wronskian-self-test`, `core-cataldo-threshold-wronskian-replay`,
   `core-cataldo-exotic-source-bounds-self-test`, `core-cataldo-exotic-source-bounds-replay`,
   `core-cataldo-throat-hypotheses-self-test`, `core-cataldo-throat-hypotheses-replay`,
   `core-cataldo-intercept-derivation-self-test`, `core-cataldo-intercept-derivation-replay`,

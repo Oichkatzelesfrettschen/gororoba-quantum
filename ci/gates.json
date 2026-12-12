@@ -5697,6 +5697,48 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/cataldo-tangential-response/tangential_sweep.py --self-test",
+      "name": "core-cataldo-tangential-sweep-self-test",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
+      "seconds": 12,
+      "workers": 1
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_stability_replay.py --check tangential-sweep-replay.json",
+      "name": "core-cataldo-tangential-sweep-replay",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
+      "seconds": 300,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cataldo-tangential-response/tangential-sweep-replay.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/cataldo-stability-continuation/threshold_wronskian.py --self-test",
+      "name": "core-cataldo-threshold-wronskian-self-test",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
+      "seconds": 3,
+      "workers": 1
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_stability_replay.py --check threshold-wronskian-replay.json",
+      "name": "core-cataldo-threshold-wronskian-replay",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
+      "seconds": 180,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cataldo-stability-continuation/threshold-wronskian-replay.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_zero_divisor_clock.py --check docs/evidence/a5-zero-divisor-clock/result.json",
       "name": "core-a5-zero-divisor-clock",
       "derivation": "docs/notes/topics/flagship-derivations.md#a5-zero-divisor-clock",

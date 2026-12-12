@@ -131,6 +131,8 @@ bind core-cataldo-intercept-derivation-replay '"$PYTHON" -B -W error scripts/cat
 bind core-cataldo-catalog-extensions-replay '"$PYTHON" -B -W error scripts/cataldo_catalog_extensions.py --out docs/evidence/cataldo-throat-hypotheses/catalog-extensions.json'
 
 bind core-cataldo-threshold-hypotheses-replay '"$PYTHON" -B -W error scripts/cataldo_threshold_hypotheses.py --out docs/evidence/cataldo-stability-continuation/threshold-hypotheses.json'
+bind core-cataldo-tangential-sweep-replay '"$PYTHON" -B -W error docs/evidence/cataldo-tangential-response/tangential_sweep.py --out docs/evidence/cataldo-tangential-response/tangential-sweep-replay.json'
+bind core-cataldo-threshold-wronskian-replay '"$PYTHON" -B -W error docs/evidence/cataldo-stability-continuation/threshold_wronskian.py --out docs/evidence/cataldo-stability-continuation/threshold-wronskian-replay.json'
 
 # The campaign `--out` writes a fresh directory and refuses different bytes under an existing one.
 bind core-quantum-experiment-cases "PYTHONHASHSEED=0 \"\$PYTHON\" -B -W error scripts/experiment_cases.py --out $successor --tuna-shots 1575 --qx-shots 1575 --photonic-samples 1575 --photonic-shots 3150 --execution-seconds 300 --photonic-credits 1.00315"
