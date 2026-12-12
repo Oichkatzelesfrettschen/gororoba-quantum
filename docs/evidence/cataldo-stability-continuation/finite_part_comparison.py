@@ -41,20 +41,25 @@ def main() -> None:
     for coeff in b.all_coeffs():
         require(sp.Poly(coeff, c).degree() <= 1 and coeff.diff(c) <= 0 and coeff.subs(c, 10) > 0, "stiffness bound")
     require(b.nth(0).subs(c, 11) < 0, "stiffness negative control")
-    for factor, pole, constant in [
-        (weight, sp.Rational(8, 9), -sp.pi / 2),
-        (1 / (16 * x), sp.Rational(1, 8), -3 * sp.pi / 32),
+    for factor, pole, constant, primitive in [
+        (weight, sp.Rational(8, 9), -sp.pi / 2, -8 / (9 * z) - sp.atan(z) - z / (9 * (1 + z**2))),
+        (1 / (16 * x), sp.Rational(1, 8), -3 * sp.pi / 32, -1 / (8 * z) - 3 * sp.atan(z) / 16 - z / (16 * (1 + z**2))),
     ]:
         integrand = sp.cancel((factor * trial**2).subs(x, z**2) * 2 * z)
-        primitive = sp.integrate(integrand, z)
         require(sp.cancel(primitive.diff(z) - integrand) == 0, "primitive")
         value = sp.limit(primitive, z, sp.oo) - sp.limit(primitive + pole / z, z, 0, dir="+")
         require(value == constant, "finite part")
-    threshold = json.loads((HERE / "threshold-wronskian.json").read_bytes())
+    raw_threshold = (HERE / "threshold-wronskian.json").read_bytes()
+    require(
+        hashlib.sha256(raw_threshold).hexdigest() == "6f39142f52aa124dc4eccfda91718b9167abdd42409325f3647636f1e0cb3860",
+        "threshold input changed",
+    )
+    threshold = json.loads(raw_threshold)
     bracket = threshold["bracket"]
     require(Fraction(16, 5) < Fraction(bracket["lo"]) < Fraction(bracket["hi"]) < Fraction(105, 32), "bracket")
     require(bracket["sign_lo"] == -1 and threshold["disk"]["zeros"] == 1, "orientation or multiplicity")
-    left, _, right = threshold["controls"]
+    left, mid, right = threshold["controls"]
+    require(Fraction(bracket["hi"]) < Fraction(mid["C"]) < Fraction(105, 32) and mid["W_real"][0] > 0, "upper control")
     require(left["C"] == "16/5" and left["W_real"][1] < 0 and right["C"] == "10" and right["W_real"][0] > 0, "signs")
     print("Both coefficient comparisons, negative controls, finite parts and threshold inputs pass.")
 

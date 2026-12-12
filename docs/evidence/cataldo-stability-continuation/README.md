@@ -34,7 +34,8 @@ of the radial-stability section) reads both.
 
 - `even-root-count.md` holds the predictions, committed first, and the results of an argument-principle count of even
   modes in Re(s) >= 7e-4 at 14 sampled C ([even_root_count.py](even_root_count.py), record `even-root-count.json`).
-- [Finite-part comparison](finite-part-comparison.md) constructs the operator domain and counts distinct\n  decaying even modes on the open right half-plane, conditional on the recorded threshold enclosure.
+- [Finite-part comparison](finite-part-comparison.md) constructs the operator domain and counts distinct
+  decaying even modes on the open right half-plane for C in [16/5, 10], conditional on the recorded threshold enclosure.
 - `finite-part-form-index.md` proves that the finite-part form has at most one negative square on regular even modes, so
   each C carries at most one non-real even pair, and records the stop report for the implicit-function neighborhood at
   C*. `outer-tail-remainder-bound.md` is the stop report for the outer-tail remainder beyond the kappa^2 ln kappa

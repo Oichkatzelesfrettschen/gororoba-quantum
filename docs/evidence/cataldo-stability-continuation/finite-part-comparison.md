@@ -22,18 +22,22 @@ leaves that conclusion open even when every coefficient check passes.
 
 ## Equation and count
 
-Fix $16/5\le C\le10$. Write $x=y^2$, $A=(3x+4)/(9x)$ and let $V$ be the
+Fix $16/5\le C\le10$. Write $x=y^2=r-1$ in terms of the areal radius $r$, $A=(3x+4)/(9x)$ and let $V$ be the
 [exact areal potential](outer-potential-exact.md). The spectral variable is
 $z=s^2$. The equation is
 $$
  \tau u=A^{-1}(u''-Vu)=zu .
 $$
+The [review record](../../archive/reviews/cataldo-finite-part-operator/README.md)
+checks the domain and the independent objections.
 The [finite-part form](finite-part-form-index.md) uses an integrating factor
 $p\sim y^{-2}$ and weight $4y^2 A$. Substitution of $u=\sqrt{yp}\,X$ gives
 this equation and $p(4y^2 A)|X|^2dy=2A|u|^2dx$. Below we use half the old form.
 For leading coefficient one the subtraction at $x=\epsilon$ is $8/(9\sqrt\epsilon)$.
-The throat solutions have powers $-1/4,5/4$ times analytic series. Evenness in
-$y$ excludes the second solution.
+The throat solutions have powers $-1/4,5/4$ times analytic series. Smooth even data for
+$X$ exclude the second solution. After undoing the transformation its
+even extension starts with $|y|^3$, which fails to be three times
+differentiable at zero.
 
 **Claim.** For the given differential equation and the neutral crossing in the
 [corrected Wronskian enclosure](threshold-wronskian.md), the following table counts
@@ -53,7 +57,10 @@ part. The count does not place modes inside any particular finite rectangle.
 
 Use $H=L^2(A\,dx)$ with the scalar product linear in the first argument.
 Let $T$ be the closure of $\tau$ on smooth functions supported compactly
-inside the open interval. Both endpoints are limit point by the Weyl alternative.
+inside the open interval. The coefficient calculation under
+[Sign and orientation](#sign-and-orientation-on-the-real-axis) gives
+$V>t''/t=5/(16x^2)+1/(2x(1+x))+2/(1+x)^2>0$ independently of the operator.
+Both endpoints are limit point by the Weyl alternative.
 At zero the $x^{-1/4}$ solution fails square integrability. At infinity the
 zero-energy growing solution has leading power $1/2+\mu$, where
 $\mu^2=6+(C-4)^2/64$. Equivalently, a positive solution with positive slope
@@ -73,13 +80,13 @@ nonzero, and each nontrivial combination has positive limiting mean square.
 Off the nonpositive real axis the analogous decaying solution follows by
 factoring out $e^{-\sqrt z\,\xi}$ and using the kernel
 $(1-e^{-2\sqrt z\,t})/(2\sqrt z)$ for a positive separation $t$.
-At zero the decaying solution has leading power $1/2-\mu$ by the regular
+At zero energy the decaying solution at infinity has leading power $1/2-\mu$ by the regular
 singular equation in $1/x$.
 
 ## Completion and domain
 
 Take a real smooth cutoff of the even zero-energy solution with unit singular
-coefficient, equal to the solution near zero and zero beyond a finite radius.
+coefficient, equal to the solution near zero and zero for $x\ge1/2$.
 Call it $e$. Let $h$ be the same cutoff applied to the derivative at $z=0$
 of the normalized even local solution. Frobenius recursion gives
 $h\sim-8x^{3/4}/9$, since the coefficient of $x$ after factoring out
@@ -97,7 +104,10 @@ $$
  F(u)=(Tu,h)-(u,j),
 $$
 which agrees on the core by integration by parts. Extend linearly to
-$D(T)\dotplus\mathbb C h$. For any such function with convergent integral
+$D(T)\dotplus\mathbb C h$. This definition needs no pointwise expansion for general maximal-domain
+vectors. For example a cutoff of $x^{11/10}$ belongs to $D(T)$ because
+its image is $O(x^{1/10})$ and it is square integrable in the weighted
+space. It need not be $O(x^{5/4})$. For any such function with convergent integral
 and vanishing endpoint bracket against $h$, integration by parts on the
 $D(T)$ component gives that integral.
 
@@ -157,8 +167,11 @@ The last equality uses reality of $(j,h)$ and the formula for $w$.
 Thus $Z=SY$. This proves self-adjointness and closedness.
 
 For an eigenvector $c=za$ and the represented function solves the ordinary
-equation. A vector with $a=0$ would give an eigenfunction of $T$; at zero
-the energy form excludes a kernel, at negative energy the tail excludes
+equation. A vector with $a=0$ would give an eigenfunction of $T$. At zero energy
+a kernel vector would be $O(x^{5/4})$ at zero and $O(x^{1/2-\mu})$
+at infinity, with the corresponding differentiated asymptotics. Thus
+the endpoint products vanish, and integrating the equation gives
+$\int (|u'|^2+V|u|^2)=0$. At negative energy the tail excludes
 square integrability, and elsewhere $T\le0$ excludes it. Normalize $a=1$.
 The remainder $g$ has a convergent cross integral equal to $F(g)$ by its
 Frobenius expansion. Green's formula for the represented function against
@@ -168,7 +181,10 @@ $$
 $$
 where $B$ multiplies $x^{5/4}$ in the second throat solution. In fact the
 lower bracket $u_{\rm full}'e-u_{\rm full}e'$ has divergent term
-$-8z/(9\sqrt x)$ and constant $3B/2$. The third equation of the graph
+$-8z/(9\sqrt x)$ and constant $3B/2$. On the cutoff annulus
+the derivative of this bracket equals $A u_{\rm full}(ze-v)$ with all
+cutoff derivatives included in $v$. The upper bracket vanishes outside
+the support. The third equation of the graph
 therefore gives precisely $B=0$. Conversely for a decaying even solution
 $u_{\rm full}-e-zh$ belongs to the maximal domain, and the same identity
 gives the third equation. The completion introduces no extra eigenvectors.
@@ -178,7 +194,9 @@ gives the third equation. The completion introduces no extra eigenvectors.
 Non-real eigenvectors are neutral by symmetry. Distinct eigenvalues in the
 open upper half-plane have orthogonal eigenvectors by the same identity.
 A nonpositive subspace has dimension at most one by projection onto the
-one-dimensional negative coordinate. Thus at least one of $i,2i$ is not
+one-dimensional negative coordinate. Indeed a vector in the kernel of
+that projection has squared form equal to its positive Hilbert norm squared
+and hence vanishes on a nonpositive subspace. Thus at least one of $i,2i$ is not
 an eigenvalue. Denote it by $\zeta$. Reality excludes its conjugate too.
 
 Both points belong to the resolvent. For right side $(b,w,n)$ in
@@ -197,8 +215,10 @@ and rescale to write the form as $\|p_+\|^2-|p_-|^2$. The nonpositive
 lines have unique representatives $(p_+,1)$ with $\|p_+\|\le1$.
 Apply $U$ and divide by the last coordinate, which cannot vanish because
 the image is nonzero and nonpositive. This maps the weakly compact convex
-unit ball continuously into itself in its weak topology, since each scalar
-component is weakly continuous and the divisor never vanishes. The
+unit ball continuously into itself in its weak topology, since pairing
+the positive numerator against any fixed vector gives a weakly continuous
+functional plus a constant. The scalar divisor is weakly continuous and
+never vanishes. The
 Schauder-Tychonoff theorem gives a fixed line. Its multiplier cannot be
 one since $U-I=(\zeta-\bar\zeta)(S-\zeta)^{-1}$ is injective.
 The line therefore lies in $D(S)$ and is an eigenline of $S$.
@@ -211,7 +231,13 @@ It stays positive all the way in by convexity and decay, and its leading
 coefficient cannot vanish since $T$ has no nonnegative eigenvalue.
 Write $M(z,C)=3B/2$ for its regular coefficient with the Wronskian factor.
 This is the zero-energy Wronskian at $z=0$ up to a positive normalization.
-In particular $M(0,C_*)=0$.
+The [producer](threshold_wronskian.py) starts each local series with
+coefficient one, transports the even data with determinant one, and
+evaluates $u_eu_d'-u_e'u_d$. At zero energy write its infinity solution
+as $u_d=\alpha u_{0,C}$. Its positive tail and positive singular
+coefficient give $\alpha>0$, so the recorded Wronskian is $\alpha M$.
+The winding disk is in complex $C$ at fixed $z=0$. In particular
+$M(0,C_*)=0$.
 
 For $D=576x^2(1+x)^2(3x+4)^2$ the coefficients of
 $D(V-t''/t)/x$ in ascending order are
@@ -268,6 +294,8 @@ weights is integrable. Dominated convergence gives the derivative identities
 and strict signs. In particular the real energy derivative of this normalized
 mismatch is nonzero. Identifying it with a derivative in another matching
 convention requires a nonvanishing differentiable change of normalization.
+A change of spectral variable also requires a nonzero Jacobian for
+simplicity to transfer. The map $s\mapsto s^2$ fails that test at zero.
 
 ## Classification and continuity
 
@@ -285,7 +313,14 @@ The change in $V/A$ is bounded and continuous in supremum norm by its
 rational formula, including both endpoint limits. Thus $T$ has fixed domain
 and varies by a norm-continuous bounded perturbation. The compact cutoff
 data $h,v,j,m,d,F(h)$ vary continuously by Frobenius expansion with its
-leading singular term subtracted. The displayed resolvent construction
+leading singular term subtracted. For the homogeneous first two rows with $a=1$, set
+$u_1=(T-\zeta)^{-1}(-v-\zeta j+\zeta^2h)$ and $g_1=u_1+\zeta h$.
+The last scalar coefficient is
+$(g_1,v)+d-m\zeta-\zeta F(g_1)$. It varies continuously because
+$T(T-\zeta)^{-1}=I+\zeta(T-\zeta)^{-1}$ and the resolvent identity
+give norm continuity into the common graph domain. The same estimates
+apply to the terms involving the right side. The nonzero scalar
+coefficient stays nonzero locally. The displayed resolvent construction
 therefore works locally at the same $\zeta$ and varies in operator norm.
 Identify the forms continuously by replacing the last coordinate by
 $b+ma/2$ before diagonalizing the fixed scalar block.
@@ -295,7 +330,8 @@ with $\Im z\ge0$ and take a weakly convergent subsequence of its normalized
 representatives $(p_+,1)$. The multipliers are bounded by the operator norms.
 Pass to a further subsequence with convergent multipliers. Norm continuity
 of the Cayley transforms gives the eigenline equation at the limit by weak
-convergence. The last coordinate stays one, so the multiplier cannot be one.
+convergence. The last coordinate stays one, so the limit is nonzero.
+Injectivity of $U-I$ excludes multiplier one.
 Inverting the scalar Cayley map gives a finite limiting eigenvalue with
 nonnegative imaginary part and a nonpositive eigenvector. The classification
 leaves just one such eigenvalue at each stiffness. This proves continuity,
