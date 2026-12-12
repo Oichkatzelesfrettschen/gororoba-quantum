@@ -34,6 +34,8 @@ of the radial-stability section) reads both.
 
 - `even-root-count.md` holds the predictions, committed first, and the results of an argument-principle count of even
   modes in Re(s) >= 7e-4 at 14 sampled C ([even_root_count.py](even_root_count.py), record `even-root-count.json`).
+- [Finite-part comparison](finite-part-comparison.md) constructs the operator domain and counts distinct
+  decaying even modes on the open right half-plane for C in [16/5, 10], conditional on the recorded threshold enclosure.
 - `finite-part-form-index.md` proves that the finite-part form has at most one negative square on regular even modes, so
   each C carries at most one non-real even pair, and records the stop report for the implicit-function neighborhood at
   C*. `outer-tail-remainder-bound.md` is the stop report for the outer-tail remainder beyond the kappa^2 ln kappa
@@ -73,6 +75,8 @@ of the radial-stability section) reads both.
   record `whittaker-kernel-limit.json`; supremum 1.24709 at C = 10), and a sample of the derivative-kernel bound c_1
   that alone carries the contraction ([whittaker_derivative_bound.py](whittaker_derivative_bound.py), record
   `whittaker-derivative-bound.json`; predictions D1 to D3 pass, largest 1.01710).
+  [The uniform amplitude bound](whittaker-amplitude.md) derives a sector bound for the comparison solution
+  by changing the radial coordinate. At radius 15 it gives c_1 at most sqrt(49/45). The inward leg remains open.
 
 ## Counting roots past the last accepted step
 
