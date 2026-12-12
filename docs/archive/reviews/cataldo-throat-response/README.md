@@ -177,3 +177,4 @@ landing the mutant synthesis and resolving that cost as its own decomposed work.
 | `agy` sonnet-high | the counterpart's failure message printed booleans alone | survives; fixed: it names each pair's function and argument |
 | `agy` sonnet-high | mypy unchecked for the heterogeneous `IDENTITY_PAIRS` | refuted: pinned mypy runs clean on the file |
 | Advisor (head a1b83c7f1) | the synthesis holds; the 4.3 s figure timed the first `_lambdas` call, not `generic_reduction` alone | fixed: the sentence names the first closure build until a measurement splits it |
+| Codex (head c9d872135, second round on the owner's rework decision) | none | holds |
