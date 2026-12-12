@@ -73,8 +73,8 @@ def test_e6_rows_match_independent_closed_forms(e6: dict[str, Any]) -> None:
 
 
 def test_e6_identities_fail_on_their_mutants() -> None:
-    # The unmarked counterpart of the audit test below: a reversed shell normal and a dropped Phi'^2 term each fail
-    # their identity on the smallest symbolic input that carries it, without the shell budgets.
+    # The unmarked counterpart of the audit test below: a reversed shell normal, a dropped Phi'^2 term and shells left
+    # out of the family A budget each fail their identity on the smallest input that carries it.
     a, mass = sp.Symbol("A", positive=True), sp.Symbol("M", positive=True)
     s_phi, s_f = ctr.schwarzschild(mass)
     poisson_visser = -sp.sqrt(1 - 2 * mass / a) / (2 * sp.pi * a)
@@ -84,6 +84,15 @@ def test_e6_identities_fail_on_their_mutants() -> None:
     for drop, holds in (("", True), ("phi_squared", False)):
         bulk = ctr.matter(ctr.CATALDO_PHI, ctr.CATALDO_F, drop)
         check((ctr.conservation_residual(ctr.CATALDO_PHI, ctr.CATALDO_F, bulk) == 0) is holds, drop)
+    radius = ctr.SHELL_RADII[0]
+    at = sp.Rational(radius.numerator, radius.denominator)
+    exterior = ctr.bulk_budget(ctr.matter(ctr.CATALDO_PHI, ctr.CATALDO_F), at, sp.oo)
+    inner = ctr.curvature(ctr.CATALDO_PHI, ctr.CATALDO_F, at, sign=-1)
+    sigma, pressure = ctr.shell(inner, ctr.curvature(ctr.CATALDO_PHI, ctr.CATALDO_F, at))
+    closed = -2 * sp.sqrt((3 * at + 1) * (at - 1) / 3) - sp.Rational(4, 3) / at
+    for weight, holds in ((1, True), (0, False)):
+        budget = ctr.measures(exterior, sigma * weight, pressure * weight, at, 1)
+        check(ctr.close(budget["M_r"], closed) is holds, weight)
 
 
 @pytest.mark.audit

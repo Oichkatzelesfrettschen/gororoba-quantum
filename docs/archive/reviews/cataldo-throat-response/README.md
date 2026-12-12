@@ -132,3 +132,21 @@ The Advisor read the further readers' findings and their dispositions against th
 
 The platform helper `scripts/numeric_platform.py` is new and shared, so the stability verdicts record takes the same
 file once this branch merges.
+
+## Test-budget follow-up (separate pull request)
+
+The hosted `tests (scripts)` lane of the stability-verdicts pull request failed on
+`test_e6_mutants_fail_their_checks`: 28.80 s against a 19.0 s per-call budget, 19.95 s on this record's own head.
+Under `pytest -n auto --dist loadgroup` the test can run on a worker that never built the module fixture, so its three
+full-record mutant builds pay the sympy cold start, about 8 s on the workstation. A four-CPU comparison of the old test
+and a pool-free variant (8.0 s against 8.6 s) ruled out pool start-up as the cost.
+
+The full-record test moves under `pytest.mark.audit`. An unmarked counterpart checks each mutant on the smallest
+input that carries it: the Poisson-Visser density with the shell normal reversed, Cataldo conservation without the
+Phi'^2 term, and the family A M_r closed form at one shell radius without the shell terms. It costs 3.3 s cold.
+
+| Reader | Finding | Disposition |
+|---|---|---|
+| `agy` (Neon low) | not run: the account's individual quota was spent, reset in 10 hours | the owner-cleared `opencode` reader on muse-ember free read the same brief |
+| muse-ember | claims 1, 2, 4 and 5 hold | holds |
+| muse-ember | claim 3 fails: the self-test gate runs on demand, so moving the test to audit left the shell-terms mutant without pull-request coverage | survives; fixed: the counterpart covers it at one radius |
