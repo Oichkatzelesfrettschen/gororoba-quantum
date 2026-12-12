@@ -58,6 +58,19 @@ character term by q χ(-1). Induction gives the displayed count.
 The quadratic identity above supplies both norm slices for the product
 used here. The seven enumerations check individual instances.
 
+### Lean proof of A5-662
+
+For n ≥ 2 over a finite field of order q with trivial star and 2 nonzero,
+`CayleyDickson.Tower.card_square_zero_odd` counts q^(2^n - 2) elements
+including zero. `CayleyDickson.Tower.card_nontrivial_idempotents_odd`
+counts q^(2^n - 2) + q^(2^(n-1) - 1) idempotents after excluding 0 and 1.
+Both theorems concern the Cayley-Dickson tower in Lean. The enumeration
+above checks the Python product at the seven stated pairs.
+
+The source is `gororoba-math:lean/GororobaMath/CayleyDickson/OddFieldCounts.lean`
+at commit `9bb2ec911a3202b5df8eefeae4aa4e2c8cc6dafd`,
+SHA-256 `4de3fba980551ed3ef3c023561037ec439d15cdf04ed6b6ccf7615efcc3d64b7`.
+
 ## Controls
 
 `--check` also recomputes four controls, each at its measured counts.
