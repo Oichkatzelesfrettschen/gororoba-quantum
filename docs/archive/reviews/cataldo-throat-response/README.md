@@ -162,3 +162,13 @@ Hosted Codex round (head 516b4cd72):
 | # | Finding | Disposition |
 |---|---|---|
 | C3 | the counterpart's independent symbolic cases ran in serial loops, where `AGENTS.md` routes every loop over independent items through `parallel.py` | fixed in d360ec85c: the six cases map through `ordered_map`, serial under the suite's `GOROROBA_WORKERS=1`; 0.34 s cold |
+
+Owner decisions and synthesis (2026-12-12). `main` repaired the same lane independently in #1259: three parametrized
+cases, each running the real `flip`, `drop` or `shell_terms` switch through `e6_record` at one witness radius,
+13.0 s to 20.1 s per case on hosted runners. The owner chose to rework this pull request for the 3 s rule of
+`ci/layout-and-gates.md`. The merge keeps both contributions: #1259's parametrized cases become the audit test, and
+the 0.34 s counterpart stays unmarked. Moving `test_stiffslope_at_zero_is_the_slope_closure` and
+`test_stiffness_enters_linearly_apart_from_beta` as well met the option's falsifier. The first closure build
+(`cws.generic_reduction` behind `_lambdas`) costs 4.3 s cold on every xdist worker, and each shooting table costs
+1.1 s to 1.2 s whatever `l_out` is, so a counterpart that keeps its real-closure check needs 4.3 s to 6.6 s. The owner
+then directed landing the mutant synthesis and resolving the remaining cost as its own decomposed work.
