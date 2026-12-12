@@ -161,7 +161,7 @@ def m1_item(item):
 
 
 def m1():
-    from gororoba_quantum import parallel
+    import parallel
 
     items = [(40, 60.0, 1.4)]
     items += [(size, bg, power) for size in (40, 150) for bg in (5.0, 100.0, 1000.0, 5000.0) for power in (0.8, 1.4)]
@@ -204,7 +204,7 @@ def m2_item(case):
 
 
 def m2(kernel, path):
-    from gororoba_quantum import parallel
+    import parallel
 
     with np.load(path) as z:
         keys = sorted(z.files, key=lambda s: int(s.split("_")[0]))
