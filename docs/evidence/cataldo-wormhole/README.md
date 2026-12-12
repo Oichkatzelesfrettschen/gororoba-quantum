@@ -10,7 +10,7 @@ not only against its self-test.
 | [bounds.json](bounds.json) | `scripts/cataldo_wormhole_bounds.py` | the omega = 3 reproduction: Einstein residuals, tidal and traversability figures, null-energy integrals | 0.4 s, 85 MB |
 | [ledger.json](ledger.json) | `scripts/cataldo_wormhole_ledger.py` | general omega: the number ledger and the evidence ladder | 2.1 s, 137 MB |
 | [growth-times.json](growth-times.json) | `scripts/cataldo_growth_times.py` | omega = 3: the growth time of the growing even radial mode under the slope and the isotropic closure, as four-decimal strings | 8 s, 228 MB |
-| [stability-verdicts.json](stability-verdicts.json) | `scripts/cataldo_stability_verdicts.py` | the bounded mode search of `scripts/cataldo_wormhole_stability.py`, its shooting replay aside: each verdict with its deciding eigenvalues as decimal strings, both controls, the collocation cross-check | 12 s, all workers |
+| [stability-verdicts.json](stability-verdicts.json) | `scripts/cataldo_stability_verdicts.py` | the bounded mode search of `scripts/cataldo_wormhole_stability.py`, its shooting replay aside: each verdict with its deciding eigenvalues as decimal strings, both controls, the collocation cross-check | 13 s, all workers |
 
 **Evidence class.** Exact and numerical consequences of an assumed static metric. The records derive no physical
 source ([derivation index](../../notes/topics/flagship-derivations.md#cataldo-wormhole)).
@@ -126,7 +126,18 @@ bytes. The spectra are the coarse and the fine grid at each map scale.
   - no oscillatory candidate on any search row that is not ill-posed, at any combination;
   - none in the Bronnikov cases;
   - the symbolic GGS master equation.
+- **Headroom.** The grid samples three levels of each threshold, and `headroom()` covers the whole band. Every
+  quantity the decision reads must lie outside its threshold's band, widened by the move that a relative eigenvalue
+  drift of 1e-9 would cause; the measured drift between identities is at most 5.8e-11. Every ordering the decision
+  reads must be separated by more than that drift: the fastest growing value, the fastest complex candidates and the
+  eigenvalue nearest a deciding value. The dense eigensolver returns exact real values or exact conjugate pairs, so
+  a real value leaves the real axis only by colliding with a neighbor; collisions are checked for real values whose
+  modulus exceeds the count cut of 1e-6.
 - **Guards.** Every guard stops the script before it writes.
+- **What the guards leave to measurement.** Each stable spectrum holds a cluster of exact real values near zero
+  (|s^2| about 1e-9). A non-normal operator can split such a cluster by more than a linear drift, so no drift budget
+  bounds it; the count cut's margin and the measured identities cover it. The moving candidate counts of the pinned
+  search come from this class.
 - **Scale.** Between numeric identities an eigenvalue moves by about 1e-10 relative; between the four
   discretizations it moves by about 1e-5. The guards act on the second scale.
 
@@ -180,12 +191,25 @@ the held-out runs of the revised producer. Every verdict and value string of the
 | R3 | the runner image replays the record with `--check` | held: PASS, 22 s |
 | R4 | no margin or figure refusal | held |
 
+The repair-pass review of the revision found classes the threshold grid cannot see: ties between eigenvalues, a
+decision that changes between two sampled levels of a threshold, and the real part of a large complex eigenvalue
+crossing the growth floor under a relative move. [prediction-stability-verdicts-headroom.md](prediction-stability-verdicts-headroom.md)
+records the headroom guard that closes them, and its exploratory design, and predicts its held-out runs. The record
+adds the rule field `drift` and keeps every other byte.
+
+| Id | Prediction | Outcome |
+|---|---|---|
+| H1 | Intel SDE `-hsw` under Ubuntu 26.04 (glibc 2.43) writes sha256 `4d968411...`; self-test passes | held: equal bytes in 84 s; self-test 104 s |
+| H2 | the same under Ubuntu 24.04 (glibc 2.39) | held: equal bytes in 81 s; self-test 98 s |
+| H3 | the runner image replays the record with `--check` | held: PASS, 22 s |
+| H4 | no headroom, margin or figure refusal | held |
+
 | Identity | numpy dispatch | OpenBLAS core | Bytes |
 |---|---|---|---|
-| native Zen 4 (design) | AVX-512 | SkylakeX | sha256 `952feea6...`, 12 s |
+| native Zen 4 (design) | AVX-512 | SkylakeX | sha256 `4d968411...`, 13 s |
 | `OPENBLAS_CORETYPE=Haswell` (design) | AVX-512 | Haswell | equal |
-| Intel SDE `-hsw`, Ubuntu 26.04 (held out) | X86_V3 | Haswell | equal, 85 s |
-| Intel SDE `-hsw`, Ubuntu 24.04 (held out) | X86_V3 | Haswell | equal, 80 s |
+| Intel SDE `-hsw`, Ubuntu 26.04 (held out) | X86_V3 | Haswell | equal, 84 s |
+| Intel SDE `-hsw`, Ubuntu 24.04 (held out) | X86_V3 | Haswell | equal, 81 s |
 | runner image `ci/runner_image.sh` (held out) | AVX-512 | SkylakeX | `--check` PASS, 22 s; the image supplies the runner's libm and Python build |
 
 The shooting replay and `docs/evidence/cataldo-stability-shooting/shooting.json` stay bound to the identity that

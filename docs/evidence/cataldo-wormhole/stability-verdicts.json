@@ -102,6 +102,7 @@
   "spread_below": "0.0001"
  },
  "rule": {
+  "drift": "1e-09",
   "edge": "1E-8",
   "margin_combinations": 6561,
   "max_figures": 4,
