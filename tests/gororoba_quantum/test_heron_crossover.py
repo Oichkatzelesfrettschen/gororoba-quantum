@@ -162,3 +162,60 @@ def test_group_scatter_preserves_simultaneous_outcomes() -> None:
     np.testing.assert_equal(scatter["interleaved"], {"tile_variance": 0, "pooled_variance": 0})
     with pytest.raises(ValueError, match="complete groups"):
         hc.group_scatter(zeros, 3)
+
+
+def test_concurrent_margins_and_permutations() -> None:
+    order = np.tile(np.arange(10), (6, 1))
+    swaps = np.arange(30) % 2 == 0
+    design = hc.concurrent_cells(order, swaps)
+    shots = np.full_like(design, 512)
+    counts = 100 + np.arange(10)[None, :, None] + np.arange(4) + (design % 4 == 3)
+    expected = np.tile([8, 2], (30, 1))
+    for perm in ([0, 1, 2, 3], [2, 0, 3, 1]):
+        np.testing.assert_array_equal(
+            hc.concurrent_scores(design[:, :, perm], counts[:, :, perm], shots, 512), expected
+        )
+    np.testing.assert_array_equal(
+        hc.concurrent_scores(hc.concurrent_cells(order, ~swaps), counts, shots, 512), -expected
+    )
+    order[0, 0] = 1
+    with pytest.raises(ValueError):
+        hc.concurrent_cells(order, swaps)
+    with pytest.raises(ValueError):
+        hc.concurrent_scores(design, counts, shots - 1, 512)
+    design[0, 0, 0] = design[0, 0, 1]
+    with pytest.raises(ValueError):
+        hc.concurrent_scores(design, counts, shots, 512)
+
+
+def test_scored_footprints_and_physical_buffer() -> None:
+    from types import SimpleNamespace
+
+    import heron_layout as layout
+    import packing
+
+    def candidate(start: int, score: float) -> packing.Replica:
+        return packing.Replica(0, {j: j + start for j in range(6)}, score)
+
+    candidates = [candidate(6, 0.4), candidate(0, 1.0), candidate(12, 0.49), candidate(6, 0.5)]
+    edges = [(q, q + 1) for q in range(17) if q != 5]
+    runtime = SimpleNamespace(
+        _replica_candidates=lambda *_: (None, candidates, 6),
+        physical_cz_graph=lambda _: SimpleNamespace(edge_list=lambda: edges),
+    )
+    snap = SimpleNamespace(
+        backend=SimpleNamespace(num_qubits=18),
+        ineligible_reason=lambda _: None,
+        name="test",
+        calibration="test",
+        operational=True,
+        pending_jobs=0,
+    )
+    policy, bodies = layout.routed()
+    np.testing.assert_equal(len(bodies), 8)
+    screen, picked = layout.placements(runtime, snap, bodies, policy["replica_floor"])
+    np.testing.assert_equal(screen["before_floor"], 2)
+    np.testing.assert_equal([r.score for r in picked], [1, 0.5])
+    snap.ineligible_reason = lambda _: "offline"
+    with pytest.raises(ValueError, match="offline"):
+        layout.placements(runtime, snap, bodies, 0.5)

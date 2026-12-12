@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import gzip
-import hashlib
 import io
 import json
 import math
@@ -23,18 +22,12 @@ sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 import adjudicate  # noqa: E402
 import heron_crossover as hc  # noqa: E402
 import parallel  # noqa: E402
+from heron_layout import ISA_DIGEST, checked  # noqa: E402
+from heron_layout import RECORD_DIGEST as GATE_RECORD  # noqa: E402
+from heron_layout import SOURCE as GATE  # noqa: E402
 
 LIVE = ROOT / "results/live"
-GATE = LIVE / "2026-11-30T191214.401663Z"
-GATE_RECORD = "5fda4666e016303f4a4d563b4c48471a3024795ac54ff2625345404a026bdb76"
 XX = LIVE / "2026-11-30T190902.960695Z"
-
-
-def checked(path: Path, digest: str) -> bytes:
-    data = path.read_bytes()
-    if hashlib.sha256(data).hexdigest() != digest:
-        raise ValueError(f"digest mismatch: {path.name}")
-    return data
 
 
 def packing(record: dict[str, Any]) -> dict[str, Any]:
@@ -78,7 +71,7 @@ def packing(record: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def historical_offsets(args: tuple[Path, str, str, str]) -> tuple[list[float], dict[str, dict[str, float]]]:
+def historical_offsets(args: tuple[Path, str, str, str]) -> tuple[list[float], np.ndarray]:
     """Reconcile ordered real-A outcomes to the retained per-replica summaries."""
     path, record_digest, collect_digest, index_digest = args
     record = json.loads(checked(path / "record.json", record_digest))
@@ -114,11 +107,11 @@ def historical_offsets(args: tuple[Path, str, str, str]) -> tuple[list[float], d
                 raise ValueError("raw selector mean differs from collection")
             bits.append(zeros)
         arms.append(np.stack(bits))
-    return [row["ckmap_e1pe3_contrast"] for row in rows], hc.group_scatter(np.stack(arms), adjudicate.BLOCK_SHOTS)
+    return [row["ckmap_e1pe3_contrast"] for row in rows], np.stack(arms)
 
 
-def sensitivity() -> dict[str, Any]:
-    (sparse, xx_groups), (gate, gate_groups) = parallel.ordered_map(
+def history() -> list[tuple[list[float], np.ndarray]]:
+    return parallel.ordered_map(
         historical_offsets,
         [
             (
@@ -136,6 +129,12 @@ def sensitivity() -> dict[str, Any]:
         ],
         min_items=2,
     )
+
+
+def sensitivity() -> dict[str, Any]:
+    (sparse, xx_bits), (gate, gate_bits) = history()
+    xx_groups = hc.group_scatter(xx_bits, adjudicate.BLOCK_SHOTS)
+    gate_groups = hc.group_scatter(gate_bits, adjudicate.BLOCK_SHOTS)
     paired = [x - y for x, y in zip(gate, sparse, strict=True)]
     sd = statistics.stdev(paired)
 
@@ -162,9 +161,7 @@ def replay(record: dict[str, Any]) -> dict[str, Any]:
     files = manifest["files"]
     templates = qpy.load(io.BytesIO(checked(GATE / "submitted-isa.qpy", files["templates"]["sha256"])))
     programs = json.loads(gzip.decompress(checked(GATE / "submitted-samplex.json.gz", files["samplexes"]["sha256"])))
-    inputs = qpy.load(
-        io.BytesIO(checked(GATE / "isa.qpy", "8b96eaa6ccdc6a3dac6a2b60fbbe034aa7fe5d33179faf99d7a78755e8c92fd9"))
-    )
+    inputs = qpy.load(io.BytesIO(checked(GATE / "isa.qpy", ISA_DIGEST)))
     if len(manifest["jobs"]) != 1 or len(programs) != len(templates) or set(programs) != {t.name for t in templates}:
         raise ValueError("expected one job and a unique program per template")
     work: list[tuple[QuantumCircuit, QuantumCircuit]] = []

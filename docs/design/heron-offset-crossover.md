@@ -6,6 +6,85 @@ The gate arm and the ordinary XX arm share the routed input. Their decoupling sc
 The [complex map](../evidence/a5-complex-kernel-map/README.md) names this ambiguity in A5-632.
 The proposed experiment measures the device response within one calibration. It confers no execution approval.
 
+## Acquisition decision from the December 12 screen
+
+**Hold the twelve-tile acquisition.** The original proposal and predictions below preserve the
+comparison that fails admission. Its cost, temporal ordering, first-period analysis and allocation
+apply only to that proposal. The [execution contract](../notes/ibm_quantum/repetition-rate-execution.md)
+allows interleaving and splitting. A circuit index cannot certify elapsed time or a predecessor.
+
+The [read-only screen](../../scripts/heron_placement_screen.py) reads the default IBM service.
+The [placement module](../../gororoba_quantum/heron_layout.py) checks the retained circuit and
+record digests, admits all eight operand/sign circuits together, then scores the real A minus
+member. The best orientation per footprint competes in a maximum-cardinality packing. Even a
+coupler excluded for quality separates occupied sites. The objective gives a width bound for
+this routed pattern, independent of any choice between equally large solutions.
+
+| Backend | Calibration UTC | Before relative cut | At half best |
+|---|---|---:|---:|
+| Kingston | 17:13:57 | 13 | 10 |
+| Fez | 17:07:06 | 11 | 8 |
+| Marrakesh | 16:44:35 | 12 | 5 |
+
+The live read reports 369 remaining seconds. A new calibration can change every bound.
+The original twelve plus a separate monitor cannot fit. Six fits on two devices but leaves
+the same identification problem. The earlier real offset changes from 0.018173 to 0.003532.
+The complex contrasts inferred from the sums are 0.529015 and 0.379486. If both components
+shrink by the complex ratio, the predicted real change is
+0.018173 × (0.379486 / 0.529015 − 1) = −0.005137. The remaining −0.009504 still mixes frame,
+schedule and job differences. This counterexample explains part of the point estimate. The
+paired interval includes zero. A smaller real offset alone cannot select a mitigation.
+
+### Concurrent alternative and its falsifiers
+
+The offline assignment in `concurrent_cells` uses ten six-wire forks, 60 measured wires and
+a largest connected experiment of six. Thirty blocks each have four circuits. Every circuit
+contains two copies of each real D−, D+, T−, T+ cell and a complex sign pair on two further
+tiles. Each group of five blocks rotates that pair across all ten tiles. Every tile receives
+24 real and six complex blocks. This rotation removes the permanent monitor versus primary
+placement difference. Dropping ordinary XX releases one third of the rows and gives up the
+schedule effect L. Relative to a 32-block four-row design, 30 completes the rotation.
+
+The per-cell coefficients (+1, −1, −1, +1) sum to zero on each tile and within each circuit
+for each operand. Arbitrary circuit reordering preserves these sums if labels travel with
+counts. Divide each block score by 8 × 512 for real or 2 × 512 for complex. At 512 shots the
+120 rows cost 61,440 circuit repetitions before additional controls. The independent Bernoulli
+standard error bound for mean real F is 1/sqrt(8 × 30 × 512) = 0.00285. The complex bound
+doubles. Shared errors can exceed both. This design tests a sharp joint null over the actual
+assignments. A swap changes the monitor assignment too. Spillover or memory can therefore
+generate a response even when the local frame effect vanishes.
+
+The [sensitivity replay](../../scripts/heron_precision.py) tests the earlier 32-block sizing
+model separately. It centers each historical tile, samples a whole 512-shot group independently
+for each sign and arm, and keeps tile covariance within that group. Twelve uses two independent
+six-tile panels. Ordinary XX proxies the missing dense identity arm. A block-index ramp from
+−0.005 to 0.005 and alternating ±0.005 perturb the contrast before fair random signs.
+The sharp-null sign test includes ties. Its conditional level is at most 0.05 under fair swaps
+and invariant potential outcomes. The simulation counts check the implementation.
+
+| Tiles | Null rejections / 1024 | At −0.015 | At +0.015 | Simultaneous lower power bounds |
+|---|---:|---:|---:|---|
+| 6 | 47 | 980 | 983 | 0.9406, 0.9440 |
+| 12 | 43 | 1022 | 1023 | 0.9921, 0.9938 |
+
+The lower bounds use one-sided exact binomial limits with tail 0.05/4. They cover Monte Carlo
+error for four model probabilities. Tile centering removes fixed heterogeneity. The model
+establishes neither transferable power nor the rotating design's power. Run the replay with
+`"$PYTHON" -B -W error scripts/heron_precision.py` in the environment below.
+
+### Conditions for a new case
+
+1. Name the downstream circuit choice that changes with F. A deployment that already rejects
+   dense XX for signal loss gains little from isolating its frame term. For a transfer question,
+   a fresh calibration of the Gram classifier below has a direct out-of-sample endpoint.
+2. Require a prespecified minimum retained complex signal against ordinary XX on the same
+   sites. Include that comparator in the budget. A positive but heavily attenuated signal
+   fails the intended mitigation comparison. Test joint real and complex power with interference.
+3. Check the final combined program for equal D/T native slots, sign correspondence, readout
+   order and untouched buffers. Audit reset sensitivity and scheduler changes. Obtain measured
+   duration estimates with splitting and payload overhead before pricing. A fresh written case,
+   review and explicit approval precede any submission.
+
 ## Audit and predictions before the offline checks
 
 | Question | Evidence and search | Prediction | Falsifier and check |

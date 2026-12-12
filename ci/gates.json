@@ -2217,6 +2217,14 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/heron_precision.py",
+      "name": "core-heron-precision",
+      "seconds": 180,
+      "workers": 3
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -W error scripts/heron_target_snapshot.py --check docs/evidence/heron_platform/targets.json docs/evidence/heron_platform/targets-v2.json",
       "name": "core-254",
       "seconds": 0.2

@@ -167,6 +167,18 @@ def buffered_forks(size: int, physical: set[tuple[int, int]], usable: set[tuple[
     graph.add_edges_from_no_data(sorted(usable))
     fork = fork_graph()
     tiles = sorted({tuple(sorted(m)) for m in rx.vf2_mapping(graph, fork, subgraph=True, induced=False)})
+    return buffered_selection(size, physical, tiles)
+
+
+def buffered_selection(
+    size: int, physical: set[tuple[int, int]], tiles: list[tuple[int, ...]]
+) -> list[tuple[int, ...]]:
+    """Solve the physical packing on exactly the admitted footprints, including any score cuts."""
+    if any(not 0 <= a < b < size for a, b in physical):
+        raise ValueError("invalid coupling graph")
+    covered = {q for edge in physical for q in edge}
+    if any(len(tile) != 6 or len(set(tile)) != 6 or not set(tile) <= covered for tile in tiles):
+        raise ValueError("invalid six-wire footprint")
     if not tiles:
         return []
     # Every occupied node belongs to an edge. At most one selected tile touches either end of each edge.
@@ -305,3 +317,60 @@ def group_scatter(zeros: np.ndarray, shots: int) -> dict[str, dict[str, float]]:
         }
         for key, values in (("contiguous", contiguous), ("interleaved", interleaved))
     }
+
+
+def concurrent_cells(permutations: np.ndarray, swaps: np.ndarray) -> np.ndarray:
+    """Rotate two complex monitors through ten tiles in each set of five blocks.
+
+    Codes 0..3 denote real D-, D+, T-, T+. Codes 4..7 denote their complex twins.
+    Columns index simultaneous circuits, independent of their execution order.
+    """
+    if (
+        permutations.shape != (6, 10)
+        or permutations.dtype.kind not in "iu"
+        or not np.all(np.sort(permutations, axis=1) == np.arange(10))
+        or swaps.shape != (30,)
+        or swaps.dtype != np.bool_
+    ):
+        raise ValueError("expected six tile permutations and thirty binary swaps")
+    cells = np.empty((30, 10, 4), dtype=np.int64)
+    # Each real row has two copies of every treatment. Monitor phases differ by one
+    # sign within a treatment, so the two monitors share schedule type in each row.
+    phases = np.array([0, 1, 2, 3, 0, 1, 2, 3, 0, 1])
+    for block in range(30):
+        tiles = np.roll(permutations[block // 5], 2 * (block % 5))
+        row = (phases[:, None] ^ np.arange(4)) ^ (2 * int(swaps[block]))
+        row[8:] += 4
+        cells[block, tiles] = row
+    return cells
+
+
+def concurrent_scores(cells: np.ndarray, zeros: np.ndarray, exposure: np.ndarray, shots: int) -> np.ndarray:
+    """Return per-block real and complex signed counts on the rotating panel."""
+    if (
+        cells.shape != (30, 10, 4)
+        or cells.dtype.kind not in "iu"
+        or np.any(cells > 7)
+        or np.any(cells < 0)
+        or zeros.shape != cells.shape
+        or zeros.dtype.kind not in "iu"
+        or exposure.shape != cells.shape
+        or exposure.dtype.kind not in "iu"
+        or type(shots) is not int
+        or not 1 <= shots <= np.iinfo(np.int64).max // cells.size
+        or not np.all(exposure == shots)
+        or not np.all((zeros >= 0) & (zeros <= shots))
+    ):
+        raise ValueError("invalid concurrent counts or exposure")
+    monitors = cells >= 4
+    signed = np.array([1, -1, -1, 1], dtype=np.int64)[cells % 4]
+    if (
+        not np.all(np.sort(cells % 4, axis=2) == np.arange(4))
+        or not np.all(monitors == monitors[:, :, :1])
+        or not np.all(monitors[:, :, 0].reshape(6, 5, 10).sum(axis=1) == 1)
+        or not np.all(np.sort(cells, axis=1)[:, :8, :] == np.repeat(np.arange(4), 2)[None, :, None])
+        or not np.all((signed * monitors).sum(axis=1) == 0)
+    ):
+        raise ValueError("unbalanced concurrent assignments")
+    weighted = signed * zeros.astype(np.int64)
+    return np.stack([(weighted * mask).sum(axis=(1, 2)) for mask in (~monitors, monitors)], axis=1)

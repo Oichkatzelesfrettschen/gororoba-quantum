@@ -6,14 +6,14 @@
   "sources": [
     "docs/design/heron-offset-crossover.md"
   ],
-  "state": "planned",
+  "state": "paused",
   "reconciliation": {
     "status": "verified",
-    "note": "The retained twirl-target readings leave the schedule contrast unresolved. The archived program supplies an offline control."
+    "note": "The live placement screen refutes twelve qualified tiles. The historical sensitivity model cannot establish device power on the rotating panel."
   },
   "scope": "Qualify one static within-calibration comparison. Provider operations require a separate case.",
   "owner": "repository maintainer",
-  "next_action": "Build and check the six mixed treatment rows on a fresh target before pricing a job.",
+  "next_action": "Identify a pending device decision that depends on gate frames and qualify a concurrent design against visibility loss.",
   "steps": [
     {
       "id": "mixed-layout",
@@ -33,5 +33,10 @@
       "action": "Freeze the analyzer and obtain a fresh quota, calibration and timing plan for the accepted allocation.",
       "acceptance": "The single-job envelope passes the case contract and preflight with a reserve. A missing approval keeps submission closed."
     }
-  ]
+  ],
+  "pause": {
+    "last_result": "At the half-best score floor the largest live packing has ten tiles. IBM leaves circuit order unspecified.",
+    "next_action": "Identify a pending device decision that depends on gate frames and qualify a concurrent design against visibility loss.",
+    "resume_when": "A named downstream decision needs this measurement and a replacement protocol passes placement, signal retention and execution checks."
+  }
 }
