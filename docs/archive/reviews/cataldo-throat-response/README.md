@@ -159,7 +159,7 @@ the old test and a pool-free variant (8.0 s against 8.6 s) ruled out pool start-
 
 **The remaining slow tests.** The rework also meant to move `test_stiffslope_at_zero_is_the_slope_closure` and
 `test_stiffness_enters_linearly_apart_from_beta`, and its falsifier came true. The first closure build
-(`cws.generic_reduction` behind `_lambdas`) costs 4.3 s cold on every xdist worker, and each shooting table costs 1.1 s to
+(the first `_lambdas` call; a measurement has yet to split its cost) takes 4.3 s cold on every xdist worker, and each shooting table costs 1.1 s to
 1.2 s whatever `l_out` is, so a counterpart that keeps its real-closure check needs 4.3 s to 6.6 s. The owner directed
 landing the mutant synthesis and resolving that cost as its own decomposed work.
 
@@ -176,3 +176,4 @@ landing the mutant synthesis and resolving that cost as its own decomposed work.
 | `agy` sonnet-high | the record carried account quota detail, two timing figures, and a pre-merge paragraph the merge made stale | survives; fixed: this section is rewritten for the merged state |
 | `agy` sonnet-high | the counterpart's failure message printed booleans alone | survives; fixed: it names each pair's function and argument |
 | `agy` sonnet-high | mypy unchecked for the heterogeneous `IDENTITY_PAIRS` | refuted: pinned mypy runs clean on the file |
+| Advisor (head a1b83c7f1) | the synthesis holds; the 4.3 s figure timed the first `_lambdas` call, not `generic_reduction` alone | fixed: the sentence names the first closure build until a measurement splits it |
