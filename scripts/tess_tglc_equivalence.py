@@ -398,6 +398,11 @@ def compare(ref_path: str, cand_path: str) -> int:
     )
     if odd:
         return _report(ref, cand, rows)
+    # The digest covers the declared inputs; the cube is the one input both archives hold, so it is compared directly.
+    same_cube = ref["cube"].tobytes() == cand["cube"].tobytes()
+    rows.append(("archived input cube bytes equal", f"{ref['cube'].size} values", same_cube))
+    if not same_cube:
+        return _report(ref, cand, rows)
     for name in ("fail", "persistent", "fit_mask"):
         rows.append(
             (f"{name} mask exactly equal", f"{int(ref[name].sum())} set in reference", _equal(ref[name], cand[name]))

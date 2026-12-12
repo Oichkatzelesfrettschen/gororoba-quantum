@@ -693,6 +693,16 @@ def test_compare_fails_on_an_inputs_digest_that_is_not_lowercase_hexadecimal(arc
     require(any("inputs sha256 equal" in row for row in _failed_rows(capsys)))
 
 
+def test_compare_fails_on_a_changed_input_pixel_under_a_stale_digest(archive, capsys):
+    def plant(candidate):
+        candidate["cube"][1, 3, 3] += 1.0
+
+    arrays, _ = archive
+    require(np.isfinite(arrays["cube"][1, 3, 3]))
+    require(_compare(archive, plant) == 1)
+    require(any("archived input cube" in row for row in _failed_rows(capsys)))
+
+
 def test_compare_fails_on_a_changed_tess_mag(archive, capsys):
     def plant(candidate):
         candidate["tess_mag"][0] += 1.0e-6
