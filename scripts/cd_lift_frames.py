@@ -105,50 +105,76 @@ def pair(job: tuple[int, tuple[int, ...], tuple[int, ...]]) -> dict[str, Any]:
     return {"d": d, "support": indices, "signs": signs, "source": source, "image": image}
 
 
-def chart(sign: int) -> dict[str, Any]:
+SIGNS = (1, -1)
+TWISTS = ("identity", "double", "rank-one", "cross")
+
+
+def pivots_for(sign: int) -> tuple[tuple[int, ...], ...]:
+    return atlas._find_three_pivots(frames._bordered_matrix(frames._nullity_sixteen_z(0, 1, sign)), 8)
+
+
+def projector(job: tuple[int, tuple[int, ...]]) -> sp.Matrix:
+    sign, pivot = job
     z = frames._nullity_sixteen_z(0, 1, sign)
     matrix = frames._bordered_matrix(z)
-    pivots = atlas._find_three_pivots(matrix, 8)
-
-    def projector(pivot: tuple[int, ...]) -> sp.Matrix:
-        frame = frames._real_kernel_frame(frames._principal_frame(matrix, pivot)[0])
-        return frame * (frame.T * frame).inv() * frame.T
-
-    proj = projector(pivots[0])
-    require(all(projector(pivot) == proj for pivot in pivots[1:]), "chart disagreement")
+    frame = frames._real_kernel_frame(frames._principal_frame(matrix, pivot)[0])
+    proj = frame * (frame.T * frame).inv() * frame.T
     left = sp.Matrix(frames.left_mult_matrix_exact(32, frames._real_coordinates_from_z(z)))
     require(
         left.rank() == 16 and left * proj == sp.zeros(32) and proj.trace() == 16 and proj[:, 16] == sp.zeros(32, 1),
         "kernel",
     )
-    rows: dict[str, dict[str, Any]] = {}
-    baseline = []
-    for name in ("identity", "double", "rank-one", "cross"):
-        q = twist.twist("scalar:2" if name == "double" else "scalar:1", 32)
-        if name == "rank-one":
-            q[15][15] = Fraction(2)
-        if name == "cross":
-            q[1][9] = q[9][1] = Fraction(1, 5)
-        terms = []
-        for i in (1, 2):
-            op = sp.Matrix(twist.left_operator(32, i, q).tolist())
-            block = proj * op * proj
-            if name == "identity":
-                baseline.append(block)
-            if name == "rank-one":
-                require(block == baseline[i - 1], "visible row")
-            gram = block.T * block
-            s = gram.trace() + (block * block).trace()
-            v = (gram * gram).trace() / 16 - (gram.trace() / 16) ** 2
-            terms.append((s, v))
-        rows[name] = {
-            "full": twist.invariant(32, q),
-            "compressed_J": str(sum(s + v * v for s, v in terms)),
-            "SV": [[str(s), str(v)] for s, v in terms],
-        }
-    require(Fraction(rows["rank-one"]["full"]["J"]) > 0, "full twist")
-    require(rows["cross"]["compressed_J"] != rows["identity"]["compressed_J"], "visible perturbation")
-    return {"sign": sign, "pivots": pivots, "twists": rows}
+    return proj
+
+
+def twist_matrix(name: str) -> list[list[Fraction]]:
+    q = twist.twist("scalar:2" if name == "double" else "scalar:1", 32)
+    if name == "rank-one":
+        q[15][15] = Fraction(2)
+    if name == "cross":
+        q[1][9] = q[9][1] = Fraction(1, 5)
+    return q
+
+
+def full(name: str) -> dict[str, Any]:
+    return twist.invariant(32, twist_matrix(name))
+
+
+def compress(job: tuple[int, str, int, sp.Matrix]) -> tuple[tuple[int, str, int], sp.Matrix, Any, Any]:
+    sign, name, i, proj = job
+    op = sp.Matrix(twist.left_operator(32, i, twist_matrix(name)).tolist())
+    block = proj * op * proj
+    gram = block.T * block
+    s = gram.trace() + (block * block).trace()
+    v = (gram * gram).trace() / 16 - (gram.trace() / 16) ** 2
+    return (sign, name, i), block, s, v
+
+
+def charts() -> list[dict[str, Any]]:
+    pivots = dict(zip(SIGNS, parallel.ordered_map(pivots_for, SIGNS, min_items=1), strict=True))
+    jobs = [(sign, pivot) for sign in SIGNS for pivot in pivots[sign]]
+    projections = dict(zip(jobs, parallel.ordered_map(projector, jobs, min_items=1), strict=True))
+    require(len(projections) == 6, "distinct charts")
+    common = {sign: projections[sign, pivots[sign][0]] for sign in SIGNS}
+    require(all(proj == common[sign] for (sign, _), proj in projections.items()), "chart disagreement")
+    invariants = dict(zip(TWISTS, parallel.ordered_map(full, TWISTS, min_items=1), strict=True))
+    tasks = [(sign, name, i, common[sign]) for sign, name, i in itertools.product(SIGNS, TWISTS, (1, 2))]
+    blocks = {key: (block, s, v) for key, block, s, v in parallel.ordered_map(compress, tasks, min_items=1)}
+    result = []
+    for sign in SIGNS:
+        rows: dict[str, dict[str, Any]] = {}
+        for name in TWISTS:
+            terms = [blocks[sign, name, i][1:] for i in (1, 2)]
+            rows[name] = {
+                "full": invariants[name],
+                "compressed_J": str(sum(s + v * v for s, v in terms)),
+                "SV": [[str(s), str(v)] for s, v in terms],
+            }
+        require(all(blocks[sign, "rank-one", i][0] == blocks[sign, "identity", i][0] for i in (1, 2)), "visible row")
+        require(Fraction(rows["rank-one"]["full"]["J"]) > 0, "full twist")
+        require(rows["cross"]["compressed_J"] != rows["identity"]["compressed_J"], "visible perturbation")
+        result.append({"sign": sign, "pivots": pivots[sign], "twists": rows})
+    return result
 
 
 def dense(d: int) -> int:
@@ -199,7 +225,7 @@ def build() -> dict[str, Any]:
     jobs.extend((32, (1, 2, 11, 12), (1, *s)) for s in itertools.product((-1, 1), repeat=3))
     return {
         "pairs": parallel.ordered_map(pair, jobs, min_items=1),
-        "charts": parallel.ordered_map(chart, [1, -1], min_items=1),
+        "charts": charts(),
     }
 
 

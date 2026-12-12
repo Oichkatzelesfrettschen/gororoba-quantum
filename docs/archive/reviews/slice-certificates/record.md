@@ -33,3 +33,9 @@ falsifier. Its proof is on paper. The documentation index links both
 notes. The earlier ledger dates stay fixed because ledger.py defines
 updated as the last status change. The three open claims retain their
 status.
+
+Hosted review at f6660df2d finds that the two sign jobs serialize
+independent calculations. The replay now maps six frames, four
+sign-independent full invariants and sixteen compressed operators
+in separate flat batches. The parent compares the reconstructed
+blocks. One and four workers reproduce the same retained bytes.
