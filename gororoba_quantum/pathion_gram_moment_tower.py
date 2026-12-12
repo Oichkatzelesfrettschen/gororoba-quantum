@@ -14,7 +14,7 @@ lean/GororobaMath/CayleyDickson/TwoTermGramMoment.lean (proved for either sign o
 identity), so N_hat = 4 * sum p_2 - D / 2 = sum 4 (p_2 - 1/4) is the linear estimate and N_count, the number of blocks
 above 3/8, the integer estimate. The nullity of e_i - e_j equals that of e_i + e_j (`finrank_ker_mulLeft_e_sub_e`).
 
-Four groups:
+Five groups:
 
 - `pathion_gram_moment_signs`: the four A_5 operands of `pathion_gram_moment` with t = +1 and t = -1 (nullities
   8, 12, 4, 0 for each sign), and the one-selector first moment of the 16 blocks of e_1 + e_10.
@@ -29,6 +29,8 @@ Four groups:
   t = +-i). The basis group runs each once with both moments; its summary maps every operand of the three groups onto
   the measured pattern table, so each count there is the measured classification of its patterns, weighted by
   cd_core's block census, and not an independent device reading per block.
+
+- `pathion_gram_transfer` adds a simultaneous all-zero and all-one readout pair on every placement.
 
 `pathion_gram_moment` stays the producer that the retained kingston run names (each run reproduces at its recorded
 commit, since `live_run.experiment_digest` hashes the whole source manifest); this module carries the general form.
@@ -293,3 +295,24 @@ def pathion_gram_moment_basis_group() -> Group:
         return summary
 
     return Group("pathion_gram_moment_basis", tuple(group_members), summarize)
+
+
+def pathion_gram_transfer_group() -> Group:
+    """Keep the 16 pattern labels and test assignment on every physical wire."""
+    basis = pathion_gram_moment_basis_group()
+    controls = []
+    for bit in (0, 1):
+        circuit = QuantumCircuit(WIDTH, WIDTH, name=f"gram_readout_{bit}")
+        if bit:
+            circuit.x(range(WIDTH))
+        circuit.measure(range(WIDTH), range(WIDTH))
+        controls.append(Member(circuit.name, circuit, law(circuit)))
+
+    def summarize(dist: dict[str, np.ndarray]) -> dict[str, float]:
+        values = basis.summarize(dist)
+        for wire in range(WIDTH):
+            ones = (np.arange(1 << WIDTH) >> wire) & 1
+            values[f"assignment_{wire}"] = float((dist["gram_readout_1"] - dist["gram_readout_0"]) @ ones)
+        return values
+
+    return Group("pathion_gram_transfer", (*basis.members, *controls), summarize)
