@@ -5738,6 +5738,15 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/cataldo-stability-continuation/outer_connection.py",
+      "name": "core-cataldo-outer-connection",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
+      "seconds": 3,
+      "workers": 1
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/cataldo-stability-continuation/threshold_wronskian.py --self-test",
       "name": "core-cataldo-threshold-wronskian-self-test",
       "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",

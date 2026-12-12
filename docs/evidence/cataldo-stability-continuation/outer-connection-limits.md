@@ -19,7 +19,7 @@ certify a root of the differential equation.
 
 ## A uniform inward enclosure
 
-The [exact checks](../../../tests/scripts/test_cataldo_outer_connection.py)
+The [exact checks](outer_connection.py)
 pass the four predictions at commit bbf6c6d14's inputs. Put $x=\rho$,
 $D=576(1+x)^2(3x+4)^2$, $N=-Dx^3\delta V$, and $M=1033/72$.
 The constant coefficient of $N$ vanishes. Its four higher coefficients
@@ -30,7 +30,7 @@ at $C=10$. Thus $0<-\delta V<M/x^3$ on the whole positive axis and
 the supremum of $-x^3\delta V$ equals $M$. This strengthens the
 [earlier outer bound](outer-potential-exact.md) and extends it inward.
 
-Assume the squared-ratio estimate of the uniform Whittaker argument,
+Apply the [uniform Whittaker bound](whittaker-amplitude.md),
 $|W(t)/W(x)|^2\le c_b=\sqrt{1+4/(3b)}$ for $t\ge x\ge b>0$.
 The [Volterra equation](whittaker-tail-comparison.md) then propagates the
 normalized data $u=W(1+h)$ directly to any positive match radius.
