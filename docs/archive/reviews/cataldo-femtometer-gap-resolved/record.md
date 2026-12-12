@@ -5,7 +5,7 @@ The change relabels the gap-ledger entry 'The femtometer comparisons' of
 steps of the plan `casimir-like-wormholes` receipts from a rerun of their acceptance checks at the relabel commit
 c65fdf288. `workspace/review_tier.py` reads T2 (structured data) on heads a3e76884c and 37785ad84, and T3 on the
 final head, which this record carries past 300 changed lines. `codex` (gpt-6.2-sol, medium, read-only sandbox,
-connected apps and plugins off) reads head a3e76884c at medium and the final head at high. The adversarial seat,
+connected apps and plugins off) reads head a3e76884c at medium and head beadf3ee9 at high. The adversarial seat,
 `agy` on Gemini Neon, answers HTTP 429 (individual quota reached) and does not run. On the owner's ruling the seat
 passes to substitute readers, one run each, all on head 37785ad84 under one brief:
 
@@ -45,7 +45,8 @@ the run logs alone. No finding disputes the label, a digest or a rerun number.
    [acceptance-rerun review](../cataldo-plan-acceptance-rerun/record.md) requires, and cites only the 2026-12-11
    prediction (Sonnet 2). **Fixed**: the receipt states that the map-scale check and the fingerprint exit 0, that the
    mutant values and the kernel digest match the 2026-12-11 run bit for bit, and names this rerun's prediction of
-   2026-12-12T17:27:08Z.
+   2026-12-12T17:27:08Z. The kernel-digest sentence lands in 701146d33, after every external reader; the Advisor alone
+   reads it, against `provenance.txt`, the prediction and the #1249 receipt.
 6. The receipt attaches the shift to the metric "of _converged", which compares two grids at one map scale (Sonnet 1,
    SubQ 5, hy4 5). **Fixed** in bb503595e: the receipt names the expression, says the check applies it across map scales,
    and adds the shift relative to s^2, 1.6e-5.
@@ -70,6 +71,14 @@ the run logs alone. No finding disputes the label, a digest or a rerun number.
 15. The body states the tier and the checks without the commit they read (codex high 3). **Fixed**: the body names
     T2 at 37785ad84 and T3 at the final head, and the commit of each check.
 16. The record and the body use past-tense verbs (codex high 4). **Fixed** in both.
+
+## Owner decision and Advisor
+
+T3 offers further readers through the question tool; the owner chooses no further reader. The Advisor reads
+701146d33 last, with every reader finding and its disposition, and confirms items 1 to 12 and 14 to 16 as
+dispositioned. It finds item 13 untrue until this section exists, the codex high head unnamed, the kernel-digest
+sentence of item 5 without an external reader, and the index row without codex high. Each is **fixed** in the commit
+that adds this section. No finding disputes the label, a digest or a rerun number.
 
 ## Conjectures
 
