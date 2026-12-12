@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -59,12 +60,14 @@ def placements(
     if not 0 < floor <= 1:
         raise ValueError("invalid relative score")
     _, candidates, width = runtime._replica_candidates(snap, list(bodies.values()), 0.0)
-    if width != 6 or not candidates or not candidates[0].score > 0:
+    if width != 6 or not candidates or any(not math.isfinite(r.score) or r.score < 0 for r in candidates):
         raise ValueError("no scored six-wire candidates")
     graph = runtime.physical_cz_graph(snap)
     physical = {tuple(sorted(e)) for e in graph.edge_list()}
     candidates = sorted(candidates, key=lambda r: -r.score)
     best = candidates[0].score
+    if best <= 0:
+        raise ValueError("no positive layout score")
     ranked: dict[tuple[int, ...], packing.Replica] = {}
     for candidate in candidates:
         ranked.setdefault(tuple(candidate.qubits), candidate)

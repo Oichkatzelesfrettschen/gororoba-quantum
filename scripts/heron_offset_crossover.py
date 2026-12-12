@@ -13,6 +13,7 @@ from typing import Any
 
 import numpy as np
 from qiskit import QuantumCircuit, qpy
+from qiskit.quantum_info import Statevector
 from samplomatic.serialization.samplex_serializer import samplex_from_json
 from scipy.stats import nct, t
 
@@ -154,6 +155,37 @@ def sensitivity() -> dict[str, Any]:
     }
 
 
+def coherent_selector(task: tuple[QuantumCircuit, float]) -> float:
+    """Measure selector zero after a fixed second-leg Z rotation after every CZ."""
+    circuit, error = task
+    trial = QuantumCircuit(6)
+    for inst in circuit.data:
+        wires = [circuit.find_bit(bit).index for bit in inst.qubits]
+        trial.append(inst.operation, wires)
+        if inst.operation.name == "cz":
+            trial.rz(error, wires[1])
+    return float(Statevector.from_instruction(trial).probabilities([5])[0])
+
+
+def phase_response(frames: dict[str, list[QuantumCircuit]]) -> dict[str, Any]:
+    angles = [-0.03, -0.01, 0.0, 0.01, 0.03]
+    tasks = [
+        (q, e)
+        for operand in ("e1pe3", "e1pie3")
+        for sign in ("minus", "plus")
+        for q in frames[f"ckmap_{operand}_{sign}"]
+        for e in angles
+    ]
+    values = np.asarray(parallel.ordered_map(coherent_selector, tasks)).reshape(2, 2, 2, len(angles))
+    contrasts = values[:, 1] - values[:, 0]
+    residual = float(np.max(np.abs(contrasts[:, 0] - contrasts[:, 1, ::-1])))
+    if abs(contrasts[0, 0, -1] - contrasts[0, 1, -1]) < 1e-4 or contrasts[1, 0, -1] > 1 - 1e-4:
+        raise ValueError("phase injection lacks a resolved response")
+    if not residual <= 1e-4 or not np.allclose(contrasts[:, :, 2], [[0], [1]], atol=1e-4, rtol=0):
+        raise ValueError("coherent frame inversion or zero-error control failed")
+    return {"angles": angles, "real": contrasts[0].tolist(), "complex": contrasts[1].tolist(), "max_residual": residual}
+
+
 def replay(record: dict[str, Any]) -> dict[str, Any]:
     manifest = json.loads(
         checked(GATE / "submitted-program.json", "1562cf3a0715d7f5a64d7672e542ac318a157abf5fd5211278393d4f9fffa1b6")
@@ -164,6 +196,7 @@ def replay(record: dict[str, Any]) -> dict[str, Any]:
     inputs = qpy.load(io.BytesIO(checked(GATE / "isa.qpy", ISA_DIGEST)))
     if len(manifest["jobs"]) != 1 or len(programs) != len(templates) or set(programs) != {t.name for t in templates}:
         raise ValueError("expected one job and a unique program per template")
+    phase_inputs: dict[str, list[QuantumCircuit]] = {}
     work: list[tuple[QuantumCircuit, QuantumCircuit]] = []
     for pub, item, template, original in zip(
         record["execution_pubs"], manifest["jobs"][0]["items"], templates, inputs, strict=True
@@ -184,9 +217,12 @@ def replay(record: dict[str, Any]) -> dict[str, Any]:
                 hc.require_fork(part)
             if list(base) != list(trial):
                 raise ValueError("measurement permutation")
+            member = pub["components"][0]["member"]
+            if member.startswith(("ckmap_e1pe3_", "ckmap_e1pie3_")):
+                phase_inputs.setdefault(member, []).append(next(iter(trial.values())))
             work.extend((base[key], trial[key]) for key in base)
     errors = parallel.ordered_map(hc.operator_error, work, min_items=2)
-    return {"comparisons": len(errors), "max_relative_error": max(errors)}
+    return {"comparisons": len(errors), "max_relative_error": max(errors), "coherent": phase_response(phase_inputs)}
 
 
 def main() -> None:

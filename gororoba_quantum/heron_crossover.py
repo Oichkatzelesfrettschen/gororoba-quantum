@@ -323,7 +323,7 @@ def concurrent_cells(permutations: np.ndarray, swaps: np.ndarray) -> np.ndarray:
     """Rotate two complex monitors through ten tiles in each set of five blocks.
 
     Codes 0..3 denote real D-, D+, T-, T+. Codes 4..7 denote their complex twins.
-    Columns index simultaneous circuits, independent of their execution order.
+    Each column assigns all tiles to one circuit. Circuit order remains unspecified.
     """
     if (
         permutations.shape != (6, 10)
@@ -363,13 +363,14 @@ def concurrent_scores(cells: np.ndarray, zeros: np.ndarray, exposure: np.ndarray
     ):
         raise ValueError("invalid concurrent counts or exposure")
     monitors = cells >= 4
+    ordered = np.sort(cells, axis=1)
     signed = np.array([1, -1, -1, 1], dtype=np.int64)[cells % 4]
     if (
         not np.all(np.sort(cells % 4, axis=2) == np.arange(4))
         or not np.all(monitors == monitors[:, :, :1])
         or not np.all(monitors[:, :, 0].reshape(6, 5, 10).sum(axis=1) == 1)
-        or not np.all(np.sort(cells, axis=1)[:, :8, :] == np.repeat(np.arange(4), 2)[None, :, None])
-        or not np.all((signed * monitors).sum(axis=1) == 0)
+        or not np.all(ordered[:, :8, :] == np.repeat(np.arange(4), 2)[None, :, None])
+        or not np.all((ordered[:, 8, :] ^ 1) == ordered[:, 9, :])
     ):
         raise ValueError("unbalanced concurrent assignments")
     weighted = signed * zeros.astype(np.int64)

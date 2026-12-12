@@ -219,3 +219,11 @@ def test_scored_footprints_and_physical_buffer() -> None:
     snap.ineligible_reason = lambda _: "offline"
     with pytest.raises(ValueError, match="offline"):
         layout.placements(runtime, snap, bodies, 0.5)
+
+
+def test_opposite_weights_do_not_certify_a_matched_monitor_pair() -> None:
+    design = hc.concurrent_cells(np.tile(np.arange(10), (6, 1)), np.zeros(30, dtype=bool))
+    # D- with T- has opposite weights but mixes schedules at fixed sign.
+    design[0, 9, :] ^= 3
+    with pytest.raises(ValueError, match="unbalanced"):
+        hc.concurrent_scores(design, np.zeros_like(design), np.full_like(design, 512), 512)

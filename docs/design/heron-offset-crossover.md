@@ -72,6 +72,34 @@ error for four model probabilities. Tile centering removes fixed heterogeneity. 
 establishes neither transferable power nor the rotating design's power. Run the replay with
 `"$PYTHON" -B -W error scripts/heron_precision.py` in the environment below.
 
+### A coherent error that the frame pair separates
+
+The offline replay inserts RZ(ε) on the second listed wire after each CZ on the first
+measured region of each retained A circuit. CZ is symmetric. The injection deliberately
+uses the stored operand order to specify an asymmetric synthetic fault. Each six-wire
+statevector starts at zero. The selector is local wire 5. Each contrast subtracts the
+minus selector-zero probability from the plus probability.
+
+The prediction uses XZX = −Z, hence X RZ(ε) X = RZ(−ε). CZ propagates X on both
+endpoints to Pauli factors that still anticommute with local Z. The uniform X frame
+therefore reverses this error. The 40 statevectors cover two operands, two signs,
+two frames and ε in {0, ±0.01, ±0.03} radians. The largest difference between
+c_X(ε) and c_I(−ε) is 9.94 × 10⁻⁷, inside the 0.0001 tolerance. The replay checks
+zero-error contrasts of 0 and 1 and rejects an injection with negligible response.
+
+| ε | Real I | Real X | Real half-sum | Complex half-sum |
+|---:|---:|---:|---:|---:|
+| 0.01 | 0.003505 | −0.004181 | −0.000338 | 0.991502 |
+| 0.03 | 0.009555 | −0.016611 | −0.003528 | 0.925537 |
+
+For c(ε) = a₀ + a₁ε + a₂ε² + …, the half-difference isolates the odd terms,
+and the half-sum retains the even terms. At 0.03 the real half-difference is 0.013083.
+The residual survives ideal sign symmetrization alongside a loss of complex signal.
+This finite check supplies a diagnostic for a local coherent Z fault. A ZZ fault
+commutes with X on both endpoints together, so this diagnostic can miss it.
+The simulated fault and deterministic frame pair establish neither the Kingston
+noise mechanism nor the benefit of randomizing all frames.
+
 ### Conditions for a new case
 
 1. Name the downstream circuit choice that changes with F. A deployment that already rejects
