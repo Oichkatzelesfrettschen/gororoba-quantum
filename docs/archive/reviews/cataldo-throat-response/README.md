@@ -135,40 +135,44 @@ file once this branch merges.
 
 ## Test-budget follow-up (separate pull request)
 
-The hosted `tests (scripts)` lane of the stability-verdicts pull request failed on
-`test_e6_mutants_fail_their_checks`: 28.80 s against a 19.0 s per-call budget, 19.95 s on this record's own head.
-Under `pytest -n auto --dist loadgroup` the test can run on a worker that never built the module fixture, so its three
-full-record mutant builds pay the sympy cold start, about 8 s on the workstation. A four-CPU comparison of the old test
-and a pool-free variant (8.0 s against 8.6 s) ruled out pool start-up as the cost.
+**Failure.** The hosted `tests (scripts)` lane of the stability-verdicts pull request failed on
+`test_e6_mutants_fail_their_checks`: 28.80 s against a 19.0 s per-call budget (19.95 s on this record's head before
+its merge). Under `pytest -n auto --dist loadgroup` the test can run on a worker that never built the module fixture,
+so its three full-record mutant builds paid the sympy cold start, about 8 s on the workstation. A four-CPU comparison of
+the old test and a pool-free variant (8.0 s against 8.6 s) ruled out pool start-up as the cost.
 
-The full-record test moves under `pytest.mark.audit`. An unmarked counterpart checks each mutant on the smallest
-input that carries it: the Poisson-Visser density with the shell normal reversed, Cataldo conservation without the
-Phi'^2 term, and the family A M_r closed form at one shell radius without the shell terms. It takes the exterior bulk budget in
-closed form, -4/(3a), so it checks the shell terms and the budget assembly in 0.35 s cold, and the rows test keeps
-checking the integral. The pairs exercise the building blocks of `e6_parts`, `e6_checks` and `e6_row`; the
-`flip`, `drop` and `shell_terms` switches themselves stay with the audit test, which gate core-615 runs, and with
-the self-test gate.
+**Repair on `main` (#1259).** Another change, merged first, parametrized the three cases and runs each `flip`, `drop` or
+`shell_terms` switch through `e6_record` at one witness radius, 13.0 s to 20.1 s per case on hosted runners.
+
+**This pull request, after its merge with `main`.** The owner chose to rework it for the 3 s rule of
+`ci/layout-and-gates.md` ("Behavioral suite"), and the merge keeps both contributions:
+
+- #1259's parametrized cases carry `pytest.mark.audit`; gate core-615 runs them with every audit node no other gate
+  names, and the self-test gate runs all three mutants over the full record.
+- An unmarked counterpart, `test_e6_identities_fail_on_their_mutants`, checks each mutant as a pair on the smallest input
+  that carries it: the Poisson-Visser density with the shell normal reversed, Cataldo conservation without the Phi'^2
+  term, and the family A M_r closed form at one shell radius without the shell terms. It takes the exterior bulk budget
+  in closed form, -4/(3a), and runs in 0.34 s cold; the rows test keeps checking the integral.
+- The counterpart restates the check expressions of `e6_checks` and `e6_row` and calls only their building blocks
+  (`curvature`, `shell`, `matter`, `measures`, `close`). A change to those check expressions, or to the switch wiring
+  of `e6_parts`, reaches the audit test and the self-test gate, not the counterpart.
+
+**The remaining slow tests.** The rework also meant to move `test_stiffslope_at_zero_is_the_slope_closure` and
+`test_stiffness_enters_linearly_apart_from_beta`, and its falsifier came true. The first closure build
+(`cws.generic_reduction` behind `_lambdas`) costs 4.3 s cold on every xdist worker, and each shooting table costs 1.1 s to
+1.2 s whatever `l_out` is, so a counterpart that keeps its real-closure check needs 4.3 s to 6.6 s. The owner directed
+landing the mutant synthesis and resolving that cost as its own decomposed work.
 
 | Reader | Finding | Disposition |
 |---|---|---|
-| `agy` (Neon low) | not run: the account's individual quota was spent, reset in 10 hours | the owner-cleared `opencode` reader on muse-ember free read the same brief |
+| `agy` (Neon low) | not run: quota | the owner's Neon-out ladder: `opencode` on muse-ember, then `agy` on claude-sonnet-5-5-high for the merged diff |
 | muse-ember | claims 1, 2, 4 and 5 hold | holds |
 | muse-ember | claim 3 fails: the self-test gate runs on demand, so moving the test to audit left the shell-terms mutant without pull-request coverage | survives; fixed: the counterpart covers it at one radius |
-| Advisor | verify at the pushed head; read what runs an audit test; the pairs reach the building blocks, not the switches | fixed: verified at the head below; `ci/layout-and-gates.md` names gate core-615 as the runner of audit nodes no other gate names; the switch scope is stated above |
-| Advisor | `test_stiffslope_at_zero_is_the_slope_closure` and `test_stiffness_enters_linearly_apart_from_beta` take about 5 s each on the workstation, over the 3 s rule for an unmarked test, though under the hosted budget (17.5 s at most against 19 s) | boundary: open item for the owner; no hosted run has failed on them |
-
-Hosted Codex round (head 516b4cd72):
-
-| # | Finding | Disposition |
-|---|---|---|
-| C3 | the counterpart's independent symbolic cases ran in serial loops, where `AGENTS.md` routes every loop over independent items through `parallel.py` | fixed in d360ec85c: the six cases map through `ordered_map`, serial under the suite's `GOROROBA_WORKERS=1`; 0.34 s cold |
-
-Owner decisions and synthesis (2026-12-12). `main` repaired the same lane independently in #1259: three parametrized
-cases, each running the real `flip`, `drop` or `shell_terms` switch through `e6_record` at one witness radius,
-13.0 s to 20.1 s per case on hosted runners. The owner chose to rework this pull request for the 3 s rule of
-`ci/layout-and-gates.md`. The merge keeps both contributions: #1259's parametrized cases become the audit test, and
-the 0.34 s counterpart stays unmarked. Moving `test_stiffslope_at_zero_is_the_slope_closure` and
-`test_stiffness_enters_linearly_apart_from_beta` as well met the option's falsifier. The first closure build
-(`cws.generic_reduction` behind `_lambdas`) costs 4.3 s cold on every xdist worker, and each shooting table costs
-1.1 s to 1.2 s whatever `l_out` is, so a counterpart that keeps its real-closure check needs 4.3 s to 6.6 s. The owner
-then directed landing the mutant synthesis and resolving the remaining cost as its own decomposed work.
+| Advisor | verify at the pushed head; read what runs an audit test; the pairs reach the building blocks, not the switches | fixed: verified at each head; `ci/layout-and-gates.md` names gate core-615; the switch scope is stated above |
+| Advisor | the stiffslope and stiffness tests take about 5 s each on the workstation, over the 3 s rule, under the hosted budget | carried into the owner's rework decision above |
+| Codex (head 516b4cd72) | the counterpart's independent symbolic cases ran in serial loops, where `AGENTS.md` routes every loop over independent items through `parallel.py` | fixed in d360ec85c: the six cases map through `ordered_map`, serial under the suite's `GOROROBA_WORKERS=1` |
+| `agy` sonnet-high and muse-ember (merged diff) | claims 1 to 4 hold; muse: claim 5 holds, no other defect | holds |
+| `agy` sonnet-high | the record did not say the counterpart restates the check expressions | survives; fixed: the third bullet above |
+| `agy` sonnet-high | the record carried account quota detail, two timing figures, and a pre-merge paragraph the merge made stale | survives; fixed: this section is rewritten for the merged state |
+| `agy` sonnet-high | the counterpart's failure message printed booleans alone | survives; fixed: it names each pair's function and argument |
+| `agy` sonnet-high | mypy unchecked for the heterogeneous `IDENTITY_PAIRS` | refuted: pinned mypy runs clean on the file |

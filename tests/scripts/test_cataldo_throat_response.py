@@ -118,7 +118,8 @@ def test_e6_identities_fail_on_their_mutants() -> None:
     # out of the family A budget each fail their identity on the smallest input that carries it.
     cases = [(function, argument) for function, kept, mutant in IDENTITY_PAIRS for argument in (kept, mutant)]
     found = ordered_map(identity_holds, cases, min_items=1)
-    check(found == [True, False] * len(IDENTITY_PAIRS), found)
+    named = [(function.__name__, argument, holds) for (function, argument), holds in zip(cases, found, strict=True)]
+    check(found == [True, False] * len(IDENTITY_PAIRS), named)
 
 
 @pytest.mark.audit
