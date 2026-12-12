@@ -35,23 +35,24 @@ def _source_pixel_mask(source, time, saturation_limit, saturation_dilation, extr
 def _fit_linear_model(matrix, values):
     """Solve finite, full-rank systems without squaring their condition number.
 
-    gelsy returns the rank k of the largest leading block of its pivoted QR factor whose incremental condition
-    estimate (LAPACK xLAIC1) keeps the smallest estimated singular value at least cond times the largest. Exact
-    dependence leaves that ratio of the order of eps, and which side of cond = eps it lands on follows the BLAS
-    kernel, so the cutoff is sqrt(eps) of the precision SciPy solves in (1.5e-8 in float64), which refuses a block whose
-    estimated condition number could amplify a relative data error beyond half the digits of that
-    precision. scipy.linalg.lstsq solves in the common type of the matrix and the values
-    (_ensure_dtype_cdsz): single precision when its real components have at most 32 bits (float16, float32,
-    complex64), double precision otherwise and for integers.
+    gelsy returns the rank k of the largest leading block R11 of its pivoted QR factor whose incremental condition
+    estimate (LAPACK xLAIC1) satisfies SMAXPR * RCOND <= SMINPR. The cutoff is max(m, n) eps of the precision SciPy
+    solves in, for the m finite rows of an m x n system, the default rcond of numpy.linalg.lstsq: an exactly
+    dependent system leaves the estimate at most 0.38 of it under the five x86 OpenBLAS kernels measured, while the
+    default cond = eps of scipy.linalg.lstsq lies within that roundoff and the verdict follows the kernel.
+    scipy.linalg.lstsq solves in the common type of the matrix and the values (_ensure_dtype_cdsz): single precision
+    when its real components have at most 32 bits (float16, float32, complex64), double precision otherwise and for
+    integers.
     """
     matrix, values = np.asarray(matrix), np.asarray(values)
     common = np.result_type(matrix, values)
     solved_in_single = np.issubdtype(common, np.inexact) and np.finfo(common).bits <= 32
-    cutoff = float(np.sqrt(np.finfo(np.float32 if solved_in_single else np.float64).eps))
     failed = np.full(matrix.shape[1], np.nan)
     valid = np.isfinite(values) & np.isfinite(matrix).all(axis=1)
-    if np.count_nonzero(valid) < matrix.shape[1]:
+    rows = np.count_nonzero(valid)
+    if rows < matrix.shape[1]:
         return failed
+    cutoff = max(rows, matrix.shape[1]) * float(np.finfo(np.float32 if solved_in_single else np.float64).eps)
     try:
         fit, _, rank, _ = lstsq(matrix[valid], values[valid], cond=cutoff, lapack_driver="gelsy", check_finite=False)
     except (ValueError, np.linalg.LinAlgError):

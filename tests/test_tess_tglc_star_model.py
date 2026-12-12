@@ -667,17 +667,26 @@ def test_linear_fit_returns_nan_unless_the_system_has_full_rank():
     require(np.isnan(_fit_linear_model(matrix[:1], np.array([1.0]))).all())
 
 
-def test_linear_fit_cutoff_follows_the_precision_scipy_solves_in():
-    # SciPy solves int16 input in float64 (cutoff 1.5e-8), so a reciprocal condition of 2.4e-4 keeps its fit; a
-    # float32 cutoff (3.4e-4) would reject it.
-    diagonal = np.diag([4096, 1]).astype(np.int16)
-    np.testing.assert_allclose(_fit_linear_model(diagonal, np.array([4096, 1], dtype=np.int16)), [1.0, 1.0])
-    np.testing.assert_allclose(_fit_linear_model(diagonal.astype(np.float64), np.array([4096.0, 1.0])), [1.0, 1.0])
-    # A float32 system, or an integer matrix with float32 values, solves in float32 and keeps the float32 cutoff.
-    single = np.diag([4096.0, 1.0]).astype(np.float32)
-    require(np.isnan(_fit_linear_model(single, np.array([4096.0, 1.0], dtype=np.float32))).all())
-    require(np.isnan(_fit_linear_model(diagonal, np.array([4096.0, 1.0], dtype=np.float32))).all())
-    np.testing.assert_allclose(_fit_linear_model(single, np.array([4096.0, 1.0])), [1.0, 1.0])
+def test_linear_fit_cutoff_is_finite_rows_times_eps_of_the_solve_precision():
+    # Orthogonal columns of norms 32767 and 1 give a reciprocal condition of 3.05e-5, which gelsy estimates exactly.
+    # Over 300 rows the cutoff is 300 eps: 6.7e-14 in float64, where the fit stands, and 3.6e-5 in float32, where
+    # the system is rank deficient.
+    tall = np.zeros((300, 2), dtype=np.int16)
+    tall[0, 0], tall[1, 1] = 32767, 1
+    values = tall.sum(axis=1, dtype=np.int16)
+    np.testing.assert_allclose(_fit_linear_model(tall, values), [1.0, 1.0])
+    np.testing.assert_allclose(_fit_linear_model(tall.astype(np.float64), values.astype(np.float64)), [1.0, 1.0])
+    np.testing.assert_allclose(_fit_linear_model(tall.astype(np.float32), values.astype(np.float64)), [1.0, 1.0])
+    require(np.isnan(_fit_linear_model(tall.astype(np.float32), values.astype(np.float32))).all())
+    # int16 with float32 solves in float32.
+    require(np.isnan(_fit_linear_model(tall, values.astype(np.float32))).all())
+    # The cutoff counts finite rows: with 200 rows dropped it is 100 eps = 1.2e-5 in float32 and the fit stands.
+    dropped = values.astype(np.float32)
+    dropped[100:] = np.nan
+    np.testing.assert_allclose(_fit_linear_model(tall.astype(np.float32), dropped), [1.0, 1.0], rtol=1e-5)
+    np.testing.assert_allclose(
+        _fit_linear_model(tall[:100].astype(np.float32), values[:100].astype(np.float32)), [1.0, 1.0], rtol=1e-5
+    )
 
 
 @pytest.fixture(scope="module")
