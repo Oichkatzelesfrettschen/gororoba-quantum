@@ -30,7 +30,8 @@ The enumeration covers (n, p) in {(2, 3), (2, 5), (2, 7), (3, 3), (3, 5), (3, 7)
 
 1. **Identity.** x^2 = 2 Re(x) x - N(x) 1 holds at every enumerated element (0 failures in all seven cases).
 2. **Nilpotents.** The set {x : x^2 = 0} equals {x : Re(x) = 0, N(x) = 0} element for element (0 mismatches), and has
-   p^(2^n - 2) elements, so p^(2^n - 2) - 1 are nonzero: 9, 25, 49, 729, 15625, 117649 and 4,782,969 elements.
+   p^(2^n - 2) elements including zero. The totals are 9, 25, 49, 729, 15625, 117649 and 4,782,969.
+   Removing zero leaves p^(2^n - 2) - 1 elements.
 3. **Index.** {x : (x^2)(x^2) = 0} has the same counts: the enumeration finds no nilpotent of larger index.
 4. **Idempotents.** The idempotents other than 0 and 1 number p^(2^n - 2) + p^(2^(n-1) - 1): 12, 30, 56, 756, 15750,
    117992 and 4,785,156.
@@ -57,6 +58,20 @@ Adding two coordinates multiplies the constant term by q² and the
 character term by q χ(-1). Induction gives the displayed count.
 The quadratic identity above supplies both norm slices for the product
 used here. The seven enumerations check individual instances.
+
+### Lean proof for CayleyDickson.Tower (A5-662)
+
+For n ≥ 2 over a finite field of order q with trivial star and 2 nonzero,
+`CayleyDickson.Tower.card_square_zero_odd` counts q^(2^n - 2) square-zero elements (x * x = 0),
+including zero. `CayleyDickson.Tower.card_nontrivial_idempotents_odd`
+counts q^(2^n - 2) + q^(2^(n-1) - 1) idempotents after excluding 0 and 1.
+Both theorems concern the Cayley-Dickson tower in Lean. Equivalence with
+`cd_core.cd_sign` lies outside their statements. The enumeration
+above checks the Python product at the seven stated pairs.
+
+The source is `gororoba-math:lean/GororobaMath/CayleyDickson/OddFieldCounts.lean`
+at commit `9bb2ec911a3202b5df8eefeae4aa4e2c8cc6dafd`,
+SHA-256 `4de3fba980551ed3ef3c023561037ec439d15cdf04ed6b6ccf7615efcc3d64b7`.
 
 ## Controls
 
