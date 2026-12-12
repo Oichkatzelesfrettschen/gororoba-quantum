@@ -1,0 +1,302 @@
+# TGLC ePSF star model, vendored
+
+The TESS moving-object pilot subtracts a star model from full-frame cutouts before shift-and-stack. It called tglc 0.8.1,
+whose metadata pins Python below 3.13, NumPy below 2 and astropy below 6.2. The routines the pilot calls now live in
+`gororoba_quantum/tess/`, and `scripts/tess_tglc_equivalence.py` checks them against stock tglc 0.8.1.
+
+## Provenance
+
+- Source: tglc 0.8.1 sdist, sha256 `9879602a0fe017b4f3b562d63d31c9b99a2466c963ab7ddfe83295f5ad2b9c41`, MIT license, Copyright (c) 2022 Te Han. The license text is `gororoba_quantum/tess/LICENSE-tglc`.
+- Left out: fit_lc, fit_lc_float_field, bg_mod, _detrend_flux, _aperture_portion, every network client, plotting, pickling and the wotan import. wotan serves only the light-curve detrend.
+
+| Vendored function | tglc 0.8.1 source | Lines | File here |
+|---|---|---|---|
+| build_pixel_mask | tglc/pixel_quality.py | 7-36 | tess/pixel_quality.py |
+| MODEL_CATALOG_HALO | tglc/astrometry.py | 18 | tess/astrometry.py |
+| _numeric_column | tglc/astrometry.py | 21-24 | tess/astrometry.py |
+| propagate_catalog_positions | tglc/astrometry.py | 27-74 | tess/astrometry.py |
+| in_model_catalog | tglc/astrometry.py | 77-84 | tess/astrometry.py |
+| persistent_bad_pixels | tglc/astrometry.py | 87-96 | tess/astrometry.py |
+| _source_pixel_mask | tglc/effective_psf.py | 8-25 | tess/effective_psf.py |
+| _fit_linear_model | tglc/effective_psf.py | 28-39 | tess/effective_psf.py |
+| _psf_axis_samples | tglc/effective_psf.py | 42-54 | tess/effective_psf.py |
+| _target_psf_model | tglc/effective_psf.py | 62-73 | tess/effective_psf.py |
+| bilinear | tglc/effective_psf.py | 89-100 | tess/effective_psf.py |
+| get_psf | tglc/effective_psf.py | 103-194 | tess/effective_psf.py |
+| fit_psf | tglc/effective_psf.py | 197-240 | tess/effective_psf.py |
+| Source_cut.select_sector (mask and Gaia table to model catalog) | tglc/ffi_cut.py | 340-345, 349-402 | tess/star_source.py |
+
+`tess/star_subtract.py` is original code: the frame loop (through `parallel.ordered_map`), the model subtraction and the median ePSF grid of the pilot's `starlib.py`.
+
+### Edits to vendored code
+
+1. `get_psf`: the `_is_full_frame_source` branch (6 background terms for `tglc.ffi.Source`) is removed and the 3-term branch of `tglc.ffi_cut.Source_cut` stays, since the vendored source is a Source_cut analogue. The unused parameter `c` (a mutable numpy default) is removed with its docstring lines.
+2. `fit_psf`: `0.8 * np.median(flux[usable])` becomes `_low_flux_threshold(flux, usable)`, which forms `np.float64(0.8) * np.median(flux[usable])` and, for floating flux, casts the product to the flux dtype (Edit 7). On a float32 cube, NumPy 1 formed the product in float64 and demoted it to float32 at the comparison; NumPy 2 (NEP 50) rounds 0.8 to float32 first. The helper keeps the tglc 0.8.1 value.
+3. `select_sector` becomes `model_catalog` and `source_from_arrays`: the arrays come from the caller, the transient injection is left out, `in_frame` is a NumPy boolean array in place of a list, and `StarModelSource` replaces the `Source_cut` instance. An explicit `size` must be a real, non-Boolean number equal to the side of the cube; a fractional, complex or Boolean value is refused in place of truncated or accepted by equality. The per-row loop (its unused designation variable becomes an index), the WCS call per row and the Gaia-to-TESS magnitude polynomial keep their order.
+4. Imports: `from tglc.pixel_quality` and `from tglc.astrometry` become relative imports; `wotan` and `tglc` are not imported.
+5. `requirements.txt` pins astropy (8.0.3). `tess/astrometry.py`, `tess/star_source.py` and the test import astropy at the top, and nothing else imports them.
+6. `build_pixel_mask`: a scalar limit compares with the flux in `saturation_compare_dtype(flux.dtype, limit)`, the dtype NumPy 1 value-based promotion chose. A scalar whose kind category (boolean, integer, inexact; float and complex share the third, as in NumPy 1) exceeds the flux's keeps its own dtype; any other scalar counts as `np.min_scalar_type(limit)`, and an unsigned minimal type whose value also fits the signed type of its width promotes as that signed type (the small-unsigned rule of NumPy 1). `np.min_scalar_type` picks a float type by magnitude alone, never by precision: for a Python float or a float64 scalar it returns float16 below 65000 (so `100.000000001` counts as float16), float32 from 65000 up to below 3.4e38 and float64 from there to the top of the float64 range (NumPy 1.26.4 `core/tests/test_dtype.py` brackets that transition at 1.7e308); a typed float16 or float32 scalar never widens beyond its own dtype (`np.float16(65504)` stays float16), and a longdouble scalar beyond that transition returns longdouble (measured in NumPy 1.26.4 and 2.5.4). An integer widens at 256, 65536 and 2**32. NEP 50 gives each typed scalar its own dtype, which moves the mask at a pixel within half a float32 step of a typed float64 limit; the mask at the pixel 2**24 against `np.int32(2**24 + 1)` is False in both NumPy versions, and only the cast of 73dd98e7f moved it. An integer flux against an integer limit skips the cast: both NumPy versions compare such a pair exactly (measured on 1650 flux and limit pairs below), including int64 flux against a uint64 limit above 2**63 - 1, whose promoted dtype is float64. A Python integer beyond the `uint64` range fails the finiteness check before the comparison, as in stock tglc. The next subsection holds the cases measured.
+7. `fit_psf`: a floating flux array raises its weights with `flux.dtype.type(power)`, which keeps the NumPy 1 float32 weights for a typed `np.float64` power. `_low_flux_threshold` returns the float64 product for integer flux, as the stock expression does, and the product in the flux dtype for floating flux (float32 for the pilot's cubes, float64 for a float64 cube).
+8. `model_catalog`: a non-finite G magnitude (the stock test is `np.isnan`) leaves the row out, so `-inf` no longer reaches the flux normalization, and the step raises `ValueError` when the maximum TESS flux of the modeled rows is not finite and positive, in place of dividing by it. A row whose exponent `-tess_mag / 2.5` is at or above log10 of the float64 maximum (which rounds up, so the power at equality is infinite) takes an infinite flux before the power runs, so that error arrives without an overflow warning.
+9. Formatting: `ruff format` rewrites quotes, wrapping and spacing of every vendored file; the arithmetic and operation order stay as in tglc.
+10. `_fit_linear_model` passes `cond = max(m, n) * eps` of the precision SciPy solves in, for the m finite rows and n columns, to `scipy.linalg.lstsq` in place of the default `cond = eps`; the driver (`gelsy`) and the full-rank solve are unchanged. The section "Rank cutoff of the linear fit" below holds the measurements that fix the value.
+
+### Saturation limit promotion
+
+Prediction recorded before the first table was printed: the mask of stock `build_pixel_mask` under NumPy 1.26.4 (CPython 3.11.18, tglc 0.8.1) equals the mask of the vendored function under NumPy 2.5.4 (CPython 3.14.10) in every case; one differing case refutes the rule. Both ran on the compute workstation under `-W error`, at zero dilation, on a 3 x 4 image of ones whose leading pixels hold the listed values (row-major mask, 1 for masked). The 25 cases of the first table, the integer and float32 rows that test a float limit against integer flux (int16, uint16 and int32 flux against `100.000000001` and `99.999999999`, float32 flux against `100.000000001`), the uint64 and int64 rows (limits `2**53 + 1` and `2**63 + 1`, typed and untyped) and int8 and uint8 flux against typed and untyped integer limits beyond their range make 47 cases; row 23 uses a 2**-40 step, since the 2**-60 step of the first table vanishes in longdouble at 80000. Measured at commit f0b2f9bc1 (exploratory: the cases were run before this table was written): all 47 cases are equal.
+
+| Flux dtype | Leading pixels (the rest are 1) | Limit | Stock mask, NumPy 1.26.4 | Vendored mask, NumPy 2.5.4 |
+|---|---|---|---|---|
+| float32 | `[2**24, 2**24 + 2]` | `np.int32(2**24 + 1)` | `010000000000` | `010000000000` |
+| float32 | `[2**24, 2**24 + 2]` | `np.int64(2**24 + 1)` | `010000000000` | `010000000000` |
+| float32 | `[2**24, 2**24 + 2]` | `2**24 + 1` | `010000000000` | `010000000000` |
+| float32 | `[65534, 65535, 65536]` | `np.uint16(65535)` | `011000000000` | `011000000000` |
+| float32 | `[0.5, 1, 2]` | `np.int64(1)` | `011111111111` | `011111111111` |
+| float32 | `[0.5, 1, 2]` | `np.int16(1)` | `011111111111` | `011111111111` |
+| float32 | `[79999, 80000, 80001]` | `80000` | `011000000000` | `011000000000` |
+| float32 | `[79999.9, 80000.0, 80000.0078125]` | `80000 + 1 / 512` | `011000000000` | `011000000000` |
+| float32 | `[79999.9, 80000.0, 80000.0078125]` | `np.float64(80000 + 1 / 512)` | `011000000000` | `011000000000` |
+| float32 | `[79999.9, 80000.0, 80000.0078125]` | `np.float32(80000)` | `011000000000` | `011000000000` |
+| float32 | `[np.finfo(np.float32).max, 1e30]` | `3.4028236e38` | `000000000000` | `000000000000` |
+| float32 | `[np.finfo(np.float32).max, 1e30]` | `np.float64(1e100)` | `000000000000` | `000000000000` |
+| float32 | `[np.finfo(np.float32).max, 1e30]` | `np.finfo(np.float32).max` | `100000000000` | `100000000000` |
+| float16 | `[59968, 60000, 60032]` | `np.float64(60016.0)` | `001000000000` | `001000000000` |
+| float16 | `[60000, 65504]` | `80000.0` | `000000000000` | `000000000000` |
+| float16 | `[1000, 1000.5, 1001]` | `1000.3` | `011000000000` | `011000000000` |
+| float16 | `[60000, 65504]` | `np.int32(65536)` | `000000000000` | `000000000000` |
+| float64 | `[79999.99999, 80000.0]` | `np.float32(80000)` | `010000000000` | `010000000000` |
+| float64 | `[79999.99999, 80000.0]` | `80000.0` | `010000000000` | `010000000000` |
+| float64 | `[2**24, 2**24 + 1]` | `np.int32(2**24 + 1)` | `010000000000` | `010000000000` |
+| float64 | `[np.finfo(np.float64).max, 1.0]` | `np.longdouble(np.finfo(np.float64).max) + np.ldexp(np.longdouble(1), 969)` | `000000000000` | `000000000000` |
+| longdouble | `[79999.9, 80000.0, 80000.0078125]` | `np.float64(80000 + 1 / 512)` | `001000000000` | `001000000000` |
+| longdouble | `[80000, np.longdouble(80000) + np.ldexp(np.longdouble(1), -40)]` | `np.longdouble(80000) + np.ldexp(np.longdouble(1), -40)` | `010000000000` | `010000000000` |
+| int32 | `[79999, 80000, 80001]` | `80000.0` | `011000000000` | `011000000000` |
+| int16 | `[29999, 30000, 30001]` | `np.float32(30000)` | `011000000000` | `011000000000` |
+| int16 | `[99, 100, 101]` | `100.000000001` | `001000000000` | `001000000000` |
+| uint16 | `[99, 100, 101]` | `100.000000001` | `001000000000` | `001000000000` |
+| int32 | `[99, 100, 101]` | `100.000000001` | `001000000000` | `001000000000` |
+| int16 | `[99, 100, 101]` | `99.999999999` | `011000000000` | `011000000000` |
+| uint16 | `[99, 100, 101]` | `99.999999999` | `011000000000` | `011000000000` |
+| int32 | `[99, 100, 101]` | `99.999999999` | `011000000000` | `011000000000` |
+| float32 | `[99, 100, 101]` | `100.000000001` | `011000000000` | `011000000000` |
+| uint64 | `[2**53, 2**53 + 2]` | `np.int64(2**53 + 1)` | `010000000000` | `010000000000` |
+| uint64 | `[2**53, 2**53 + 2]` | `2**53 + 1` | `010000000000` | `010000000000` |
+| int64 | `[2**53, 2**53 + 2]` | `np.uint64(2**53 + 1)` | `010000000000` | `010000000000` |
+| int64 | `[2**53, 2**53 + 2]` | `np.int64(2**53 + 1)` | `010000000000` | `010000000000` |
+| int64 | `[2**63 - 1, 2**62]` | `np.uint64(2**63 + 1)` | `000000000000` | `000000000000` |
+| int64 | `[2**63 - 1, 2**62]` | `2**63 + 1` | `000000000000` | `000000000000` |
+| int8 | `[100, 127]` | `200` | `000000000000` | `000000000000` |
+| int8 | `[100, 127]` | `np.int64(200)` | `000000000000` | `000000000000` |
+| int8 | `[100, 127]` | `np.int16(1000)` | `000000000000` | `000000000000` |
+| int8 | `[100, 127]` | `np.uint8(200)` | `000000000000` | `000000000000` |
+| int8 | `[126, 127]` | `127` | `010000000000` | `010000000000` |
+| uint8 | `[200, 255]` | `300` | `000000000000` | `000000000000` |
+| uint8 | `[200, 255]` | `np.int64(300)` | `000000000000` | `000000000000` |
+| uint8 | `[200, 255]` | `np.int32(70000)` | `000000000000` | `000000000000` |
+| uint8 | `[254, 255]` | `255` | `010000000000` | `010000000000` |
+
+Two grids extend the table (measured, exploratory). The dtype grid pairs 15 flux dtypes with 147 limits (Python and typed integers around the integer type boundaries, Python and typed floats around the float16 and float32 ranges, longdouble) and compares `np.result_type(array, limit)` of NumPy 1.26.4 with `saturation_compare_dtype` under NumPy 2.5.4: 2205 pairs, 0 differ. The mask grid runs stock and vendored `build_pixel_mask` on 12 flux dtypes against 144 limits, with the flux values placed at the limit and one step either side: 1650 pairs hold a value to place, and 0 differ. A first helper without the integer-pair exception differed in 4 pairs (int64 flux against a limit of 2**63 or 2**63 + 1, typed and untyped, where it promoted to float64 and masked the first pixel); stock compares those exactly, which fixed the exception of Edit 6.
+
+The function of 007e3cdac, which casts only floating flux, also agrees with stock in all 47 cases and all 1650 mask grid pairs under NumPy 2.5.4: NumPy 2 compares an integer flux with an integer limit exactly, as NumPy 1 does, so the uint64 flux against `np.int64(2**53 + 1)` divergence predicted for that function does not reproduce, and the rows pass on both functions. `test_saturation_limit_masks_like_numpy_1` carries the 47 masks and `test_saturation_compare_dtype_is_the_numpy_1_result_type` carries 165 dtype cases (153 real limits drawn from the grid above and 12 complex limits outside it); the second fails on 007e3cdac at import, since that file defines no helper.
+
+## Equivalence test
+
+`scripts/tess_tglc_equivalence.py` builds one synthetic cutout from `--seed` (a 40 x 40 pixel, 60 frame float32 cube; 150 Gaia-like rows with one NaN G, one G of 26, one NaN BP, two NaN proper motions and one NaN epoch; a TAN-SIP WCS; a persistent bad pixel, one transient NaN pixel, saturated pixels; frame 17 all NaN and frame 41 all zero except a NaN at pixel (12, 7)). `reference` runs stock tglc `Source_cut` (network clients replaced by stubs that return the synthetic tables and HDU list), `get_psf` and `fit_psf`. `candidate` runs the vendored module. `compare` checks the arrays below.
+
+The seed is value 1 of `docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json` (6764): the default of `--seed` and the module constant `SYNTHETIC_CUTOUT_SEED` of `scripts/tess_tglc_equivalence.py`, which the test imports; `--seed qrng:docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json#1` spells the same value. An allocation row of `docs/evidence/qrng_seeds/allocations.json` binds the constant to the draw and index.
+
+### Thresholds and prediction (recorded before any comparison)
+
+| Array | Threshold |
+|---|---|
+| fail mask (frames with a non-finite ePSF row) and persistent_bad_pixels | exactly equal |
+| Gaia model positions | max abs dx, dy at most 1e-6 pixel |
+| tess_flux_ratio | relative difference at most 1e-12 |
+| design matrix A, fitted e_psf (fitted frames) | relative L2 difference at most 1e-5 each |
+| star-subtracted cube, unmasked and unsaturated pixels (finite, below 80000 e-/s, not persistently bad, fitted frames) | per pixel abs difference / max(abs cube, 1), maximum at most 1e-5 |
+
+Rows added after the first comparison, with their thresholds and prediction recorded in commit 579e3a5a7, before the first run of the extended comparator:
+
+| Array | Threshold |
+|---|---|
+| fit pixel mask of every frame (pixels excluded from the fit; see below) | exactly equal |
+| tess_mag of the model rows | max abs difference at most 1e-12 mag |
+| subtracted cube of the reference-failed frames | all NaN in both stacks |
+| residual selection | exactly equal in both stacks and nonempty |
+
+The fit pixel mask of each stack is formed from that stack's own `_source_pixel_mask` (persistent mask, saturation with dilation, nonfinite and zero pixels) and its own low-flux expression (`0.8 * np.median(flux[usable])` under NumPy 1 for the reference, `_low_flux_threshold` for the candidate), joined as `fit_psf` joins them; a frame without a usable pixel excludes every pixel. The harness spells the join, so the row checks the helpers' output and leaves `fit_psf`'s own join to the e_psf row. Prediction for the added rows: every row passes, with tess_mag differences at or below 1e-15 mag, since tess_flux_ratio agrees at 3e-16 relative.
+
+Changes to the comparison after the run 2 results, reported as findings of the review of 1c04033be: the position row tests each axis for a finite difference (the Python `max` of `0.0` and NaN returned `0.0`); the flux-ratio row fails when a reference ratio is zero, since the relative difference is undefined there; the subtracted-cube row takes the intersection of both stacks' residual selections where it took the reference's alone, and fails on an empty selection. The five thresholds of the first table keep their values and formulas.
+
+Rules added after the review of 953bfaff6, recorded before their first run on the run archives (no threshold changes): the four masks (fail, persistent, fit pixel mask, residual selection) of both archives must have Boolean dtype and the shapes of the input cube, namely frames, rows by columns, frames by rows times columns, and the cube's own shape, with the subtracted cube and both input cubes of that shape and the cube three-dimensional and nonempty; any other layout is a FAIL row that ends the comparison, since an integer mask of equal values passes an equality test and then indexes frames by value, and an empty mask pair is equal and says nothing. Each relative L2 row is NaN, which fails, when the reference is empty or has zero norm, the shapes differ or a value is non-finite.
+
+The residual selection is the set of pixels that are finite, below 80000 e-/s and not persistently bad in a fitted frame, evaluated from each stack's own persistent mask on the shared cube; it admits pixels that the saturation dilation and the low-flux cut exclude from the fit, so the subtracted-cube row covers a wider pixel set than the fit used.
+
+Rule added after the review of 181bbda9a, recorded before its first run on the run archives (no threshold changes): after the layout row, every numeric array of both archives carries the dtype the harness writes (float64 for the Gaia model positions, tess_flux_ratio, tess_mag, A and e_psf; float32 for the subtracted cube and the input cube), and any other dtype is a FAIL row that ends the comparison. A pair of binary16 design matrices divides in binary16, where the quotient of `[195.5, 0]` against `[195.5, 1/512]` is 1.0014e-5 and fails, and the Python-float quotient of 9.990e-6 passes. Prediction: the run 3 archives keep every row passing with one added PASS row, and a planted pair of float16 design matrices exits 1 on the dtype row.
+
+Rule added after the review of 73dd98e7f, recorded before its first run on the run archives (no threshold changes): the inputs digest of each archive must be a scalar string of 64 lowercase hexadecimal characters, the form the writer emits, and the two must be equal; a matching pair of integers, of another length or of other characters is a FAIL row of the digest row. Prediction: the run 3 archives keep every row passing, and a pair of archives that holds the integer 7 in place of the digest exits 1 on the digest row.
+
+Rule added in 6253a698d, recorded before its first run on the run archives (no threshold changes): after the dtype row, the input cube of the reference archive and of the candidate archive must be equal byte for byte, and any difference is a FAIL row that ends the comparison. The archives hold one input array, the cube; the inputs digest covers the declared inputs (cube, time, quality, catalog, header), and a digest written beside a changed cube stays equal, so the digest alone does not certify the cube both stacks fitted. Prediction: the run 3 archives keep every row passing with one added PASS row, and a candidate archive of the run 3 pair with one finite cube pixel changed and the digest kept exits 1 on that row.
+
+Prediction: every row passes. The vendored arithmetic copies tglc 0.8.1 operation for operation, so differences stay at floating-point and LAPACK-build scale (about 1e-12 or below for A, 1e-9 or below for e_psf). The prediction fails if the inputs digest differs between environments (the generator stream changed with NumPy), if the fail masks differ, or if any threshold is exceeded; each is then a finding with the first diverging operation. No threshold changes after the first comparison.
+
+## Synthetic comparison result
+
+Environments (`uv pip freeze`, sorted as printed):
+
+- Reference, CPython 3.11.18, `uv venv --python 3.11` then `uv pip install tglc==0.8.1`: astropy==6.1.7, astropy-iers-data==0.2026.12.7.0.34.41, astroquery==0.4.7, backports-tarfile==1.2.0, beautifulsoup4==4.15.0, certifi==2026.11.20, cffi==2.1.1, charset-normalizer==3.5.3, contourpy==1.3.3, cryptography==51.0.1, cycler==0.12.1, fonttools==4.69.1, html5lib==1.1, idna==3.22, importlib-metadata==10.2.0, importlib-resources==7.1.0, jaraco-classes==3.4.0, jaraco-context==6.1.2, jaraco-functools==4.6.0, jeepney==0.9.0, keyring==25.7.0, kiwisolver==1.5.1, lazy-importer==0.1.0, llvmlite==0.50.0, matplotlib==3.11.2, more-itertools==11.2.1, numba==0.68.1, numpy==1.26.4, oauthlib==4.0.1, packaging==26.4, pandas==3.0.6, pillow==13.0.0, pycparser==3.12, pyerfa==2.0.1.5, pyparsing==3.3.3, python-dateutil==4.0.0, pyvo==1.10.0, pyyaml==6.0.4, requests==2.34.2, scipy==1.17.1, seaborn==0.13.2, secretstorage==3.5.0, six==1.17.0, soupsieve==4.1.4, tglc==0.8.1, threadpoolctl==3.8.0, tqdm==4.70.1, typing-extensions==4.16.0, tzdata==2026.6, urllib3==2.8.0, webencodings==0.6.1, wotan==1.10, zipp==4.1.2.
+- Candidate, tests and compare, CPython 3.14.10, `uv venv --python 3.14` then `uv pip install numpy==2.5.4 scipy==1.18.1 "astropy>=8.0,<8.1" pytest==9.2.0` (ruff 0.17.4 and mypy 2.4.1 added for the style checks): ast-serialize==0.13.1, astropy==8.0.3, astropy-iers-data==0.2026.12.7.0.34.41, iniconfig==2.3.1, librt==0.17.0, mypy==2.4.1, mypy-extensions==1.2.0, numpy==2.5.4, packaging==26.4, pathspec==1.1.1, pluggy==1.7.0, pyerfa==2.0.1.5, pygments==2.21.0, pytest==9.2.0, pyyaml==6.0.4, ruff==0.17.4, scipy==1.18.1, typing-extensions==4.16.0.
+
+Commands, run on a compute host from a tree holding the committed files, with `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 GOROROBA_WORKERS=1` (the worker guard of `parallel.py` gives each pooled worker one BLAS thread; a larger value multiplies threads by workers):
+
+```
+SEED=qrng:docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json#1
+python3.11-env  scripts/tess_tglc_equivalence.py reference --out ref.npz  --seed $SEED
+python3.14-env  scripts/tess_tglc_equivalence.py candidate --out cand.npz --seed $SEED
+python3.14-env  scripts/tess_tglc_equivalence.py compare ref.npz cand.npz
+```
+
+Run 2 (the harness before the comparator fixes), exit 0, thresholds unchanged, run with 4 BLAS threads and 4 workers:
+
+| Array | Difference | Threshold |
+|---|---|---|
+| inputs sha256 (cube, time, quality, catalog, header) | equal | equal |
+| fail mask | equal (2 frames, 17 and 41) | exact |
+| persistent_bad_pixels | equal (1 pixel) | exact |
+| Gaia model position max abs dx, dy | 0, 0 | 1e-6 pixel |
+| tess_flux_ratio max relative | 3.139e-16 | 1e-12 |
+| design matrix A relative L2 | 2.744e-18 | 1e-5 |
+| e_psf relative L2 (fitted frames) | 5.776e-16 | 1e-5 |
+| subtracted cube, scaled max | 0 | 1e-5 |
+
+The prediction held: every row passes at floating-point scale.
+
+Run 1 finding (harness defect, fixed before run 2): the first harness left pixel (12, 7), meant as the persistent bad pixel, finite in the all-zero frame 41, so `persistent_bad_pixels` returned an empty mask in both paths and the control did not exercise it. The fix sets that pixel NaN in frame 41. Run 1 passed every other row at the same magnitudes (A 2.744e-18, e_psf 5.776e-16, flux ratio 3.139e-16).
+
+Run 3 (the harness at commit af9a35771; later commits to the harness file `scripts/tess_tglc_equivalence.py` change the comparator alone, by the rules recorded above, and leave the arrays its producers write as they were; commit 1845c4cb9 changes the candidate's rank cutoff, and the regenerated candidate archive keeps the run 3 digest (section "Rank cutoff of the linear fit"); extended comparator, thresholds of the first table and of the added rows as recorded before this run), exit 0, one BLAS thread and one worker, reference in CPython 3.11.18 and candidate in CPython 3.14.10 as above:
+
+| Row | Difference | Threshold |
+|---|---|---|
+| inputs sha256 | equal | equal |
+| fail mask | equal (2 frames) | exact |
+| persistent mask | equal (1 pixel) | exact |
+| fit pixel mask | equal (46215 excluded pixels in 60 frames) | exact |
+| Gaia model position max abs dx, dy | 0, 0 | 1e-6 pixel |
+| tess_flux_ratio max relative | 3.139e-16 | 1e-12 |
+| tess_mag max absolute | 0 | 1e-12 mag |
+| design matrix A relative L2 | 2.744e-18 | 1e-5 |
+| e_psf relative L2 (fitted frames) | 5.955e-16 | 1e-5 |
+| failed-frame subtracted cube | all NaN in both (2 frames) | all NaN |
+| residual selection | equal (94255 pixels), 92656 in both stacks and fitted frames | equal, nonempty |
+| subtracted cube scaled max | 0 | 1e-5 |
+
+The prediction held: every row passes. The e_psf difference moved from 5.776e-16 (run 2, 4 threads and 4 workers) to 5.955e-16 (run 3, 1 thread and 1 worker). Between the archives of run 2 and run 3 the candidate's fitted e_psf differs by at most 3.6e-11 absolute (5.781e-16 relative L2) and the reference's by at most 3.6e-11 (5.799e-16), while every other shared array of the candidate (A, subtracted cube, positions, flux ratio) is bitwise equal across the two runs (measured on the archives below). A candidate run of head 8096e5f0b at 4 threads and 4 workers (CPython 3.14.7, the pinned CI interpreter in place of the 3.14.10 of the earlier runs; peak resident size of the script process 158 MB) reproduces the run 2 candidate e_psf bitwise, differs from the run 3 candidate by the same 3.6e-11 absolute, and compares against the run 3 reference at 6.211e-16 with every row passing. The shift of the comparison row appears in both stacks alike. Run 2 and its rerun differ from run 3 in thread count and worker count together, and the rerun also changes the Python patch version, so these records leave the cause of the shift open; a run that changes one setting alone would separate the thread count, the worker count and the patch version. The archives record neither thread counts nor the host, so the settings of run 2 rest on this README. The candidate of the reviewed head (1c04033be), rerun at one thread and one worker under CPython 3.14.7 (the archive in the table below; it holds no fit pixel mask, which a later change added), is bitwise identical to the candidate of run 3 in every shared array and differs in the recorded Python patch version alone (measured): the shared arrays agree across the two trees and the two Python patch versions together, which does not separate the effect of the edits from that of the patch version.
+
+The numbers above come from these archives, kept outside the repository (about 10 MB each); the planted candidates are derived from the run 3 archives by the edits named in the controls:
+
+| Archive | sha256 |
+|---|---|
+| run 1 reference | `8164ca13d679e98fea3043f2eecc5c033c204bde5f2e3906854065a00db16852` |
+| run 1 candidate | `5db6c446df43689ecab45046d3ea9cafdcc1cd8296baaf802b4275577444737f` |
+| run 2 reference | `ac3519e03db1f59f48b513e277b03a856296a42ee34d872d749ecf46ccdf8f3a` |
+| run 2 candidate | `30cb427200c166f56537ec761fdd1ad0c33fd51b11871164875bc87100e59368` |
+| run 3 reference | `1936154817c3b7c9d78671d306372ebed34eb58653d2ec62fc130350c0654df4` |
+| run 3 candidate | `a5d75fb4392d40a9eb3e3e18a0f98e73a4fa927fe6393d5064bf9628aef0dbd4` |
+| candidate of head 8096e5f0b, 4 threads and 4 workers | `50b4a7d1a3fa0647cf3d821a2a145ddb7a597528bac86726f256516a4cfd7ddf` |
+| candidate of head 1c04033be, 1 thread and 1 worker (rerun) | `951a0a641c4d58c819acfbba2d1c6945986dbc66e437a979e00425fabaf372fd` |
+| plant: `gaia_y` NaN | `f654700720a76688fe5b58a0a887895d08bce76099a929e621f04745276b9193` |
+| plant: residual selection emptied | `f53be6e2b331db638293aa862e6c423e8e09be7b56e39c479a39aa7e7c7da783` |
+| plant: `tess_mag` plus 1e-6 | `9c9d540b63244b01814f54cf943c8a315f9dbf8b9ac2ab44a10e876c29f5035c` |
+| plant: `valid` as uint8 with one residual of a late fitted frame raised by 1 | `ed2651cad38fea34bcc3432c5b612cdc9c5f429e0865c4544a1390decfc839ba` |
+| plant: `fit_mask` as uint8 | `bc08117fa199dd55d57f0b2f5e76f40c48156c7d48a1e87c798d3a4e9b4cf7ea` |
+| plant: empty `fit_mask`, reference | `725747414c088dbde99d24fd50bc2d072bd952bcabdc79416e967f3a013189d2` |
+| plant: empty `fit_mask`, candidate | `105bc2f52fbfd419528d382f27e52dd9f3b5d99246944c85d4a29eaed4093b05` |
+| plant: `gaia_y` as float16, reference | `dc1181ffadab3e2f52dce5a1b58ad3786030371fabd631c1c4795893b982e6dc` |
+| plant: `gaia_y` as float16, candidate | `cb9313d99651792139b242bd645ea098697c62d6230bfd3bab9ec8565723c676` |
+| plant: `tess_flux_ratio` as float32, reference | `254713664a6a8163fbaf170d74f992110c8e96e3e13ad1873e8e3231a17984be` |
+| plant: `tess_flux_ratio` as float32, candidate | `ec44b1f40182277d6bebd1a54e731f8a24a446919f4a6cfd2da2e62cdaa6251c` |
+| plant: inputs digest as the integer 7, reference | `281dee38af94afef587e1e43aaf152176fe5e2344a29f8ddffd86114f7ad65ff` |
+| plant: inputs digest as the integer 7, candidate | `f98710f8337cbbc7907284bde0cd6fd7c88fb9e1c9d5e6e09c613e24faf7dc32` |
+| plant: float16 `A` of `[195.5, 0]`, reference | `4fedc266ebe7695ca7116e8c1c6d188155455b259194cc403305040190015671` |
+| plant: float16 `A` of `[195.5, 1/512]`, candidate | `6540e0e963d08a08389eb04ac88a419ed85d1fb94bfce590e9fbab101dfd0ce3` |
+| plant: cube pixel raised by 1.0, candidate | `0ea751aac6588e1446caa70ef98b8b03f31c3638c0690a122e86297ae570c3cc` |
+
+Controls on the verdict tool, on the run 3 archives:
+
+- `compare ref ref` and `compare` of the run 3 reference against the run 3 candidate exit 0 with 16 PASS rows (the 14 rows of head 8096e5f0b, the dtype row and the input cube row); the 14-row comparator of head 8096e5f0b exits 0 on the run 3 pair.
+- Six planted candidates exit 1, each with its failing row printed (the first three come from the run 3 archives): one NaN in `gaia_y` (`gaia model position max |dx|, |dy|: 0, nan`), the residual selection emptied (`residual selection nonempty: 0 pixels`, with the equality and subtracted-cube rows failing beside it), one `tess_mag` changed by 1e-6 (`tess_mag max absolute: 1.000e-06`), the fit pixel mask stored as uint8 with equal values, the residual selection stored as uint8 with one late-frame residual raised by 1, and an empty fit pixel mask in both archives (each: `masks Boolean and shaped by the nonempty cube`). The comparator of head 953bfaff6 exits 0 on the uint8 fit mask plant and the empty plant, and exits 1 on the uint8 residual selection plant only through a NaN that the integer index drags in from frames 0 and 1 of this cutout, so the new row carries that case for any archive.
+- A seventh plant pair holds the design matrix of both run 3 archives as float16, `[195.5, 0]` in the reference and `[195.5, 1/512]` in the candidate, with every other array unchanged: the comparator of this head exits 1 with the single FAIL row `numeric arrays carry the written dtypes: A float16/float16`, while the comparator of 181bbda9a divides in Python floats, reports `design matrix A relative L2: 9.990e-06` and exits 0 with every row passing, and the comparator of 953bfaff6 reports 1.001e-05 and exits 1 (both measured).
+- Three further plant pairs of the run 3 archives (head aae04aeba, every other array unchanged) each exit 1 with one FAIL row: `gaia_y` as float16 in both archives (`numeric arrays carry the written dtypes: gaia_y float16/float16`), `tess_flux_ratio` as float32 in both (`... tess_flux_ratio float32/float32`) and the inputs digest as the integer 7 in both (`inputs sha256 equal: 7`, which the comparator of 181bbda9a accepts as equal). The run 3 pair exits 0 with 15 PASS rows at head aae04aeba and 16 at the head with the input cube row, `compare ref ref` exits 0, and the NaN `gaia_y` plant exits 1.
+- An eighth plant keeps the run 3 reference and takes the run 3 candidate with the cube pixel (frame 1, row 3, column 3) raised by 1.0 and the inputs digest unchanged: the comparator of this head exits 1 with the single FAIL row `archived input cube bytes equal: 96000 values`, and the comparator of 007e3cdac exits 0 with every row passing (both measured). `test_compare_fails_on_a_changed_input_pixel_under_a_stale_digest` carries the plant.
+- The comparator of the reviewed head (1c04033be) exits 0 on the NaN `gaia_y` plant, since `max(0.0, nan)` is `0.0` in Python: the control separates the two comparators.
+- The unit tests (302 passed in about 22 s at one thread, under `filterwarnings = ["error"]`; the suite of 007e3cdac holds 103 tests) include the same plants and a zero reference flux ratio, which fails closed. Three baselines apply. The suite of 181bbda9a holds 56 tests, and 20 of them fail against the tree of 953bfaff6 (whose own suite holds 35 tests): the three saturation-limit range cases, the flux-overflow case, three fractional sizes, four integer masks, one integer-mask pair, four wrong or empty fit masks, the empty cube, two zero-norm references and the empty design matrix; seven of those 20 (the three saturation-limit range cases, the flux-overflow case, the two zero-norm references and the empty design matrix) return the same values or exit statuses on 953bfaff6 and separate it only through the `RuntimeWarning` that `filterwarnings = ["error"]` in `pyproject.toml` turns into a failure. Against the tree of 1c04033be, the all-NaN median grid and the zero flux ratio separate under the same configuration alone, each returning the same NaN and exit status there. Of the 103 tests of 007e3cdac, 33 fail against the tree of 181bbda9a (measured): the float16 design matrix pair, fourteen dtype plants, eight digest plants, one size of `40+0j` (two spellings), one Boolean size (two spellings), five saturation limit cases and the overflow-cutoff row. Two of the 33, the overflow-cutoff row and the saturation case of a float32 limit on float64 flux, pass under `-W default` and fail through `filterwarnings = ["error"]` alone (each returns the stock value there and raises a `RuntimeWarning`). Seven mutations of the vendored code fail their targeted tests: the NumPy 2 threshold expression, a median that ignores `usable`, a zero median grid, a mean in place of the median, proper motion off, a zero cubic term and a zero quadratic term of the magnitude polynomial. Reversing the sign of the `y` weight of `bilinear` still fails `test_interpolation_matches_independent_kernel`.
+
+Scope of the claim: one synthetic cutout of 40 x 40 pixels and 60 frames on one host and one pair of library stacks, with a TAN-SIP WCS and 147 modelled stars. The fit pixel mask row compares the helpers of both stacks as the harness joins them, the e_psf row covers `fit_psf`'s own join, and the residual selection is wider than the fit mask (above). The real sector-39 comparison, a larger Gaia cone, the stock `Source_cut` path with network answers and a pooled run of the subtraction are not run.
+
+## Rank cutoff of the linear fit
+
+Observation (measured). The hosted `tests (core)` run at commit debfc11ea failed `test_linear_fit_returns_nan_unless_the_system_has_full_rank` on the exactly proportional 3 x 2 matrix: `gelsy` at the default `cond = eps` returned rank 2, and the same test passed on the next head with no code change. For an exactly dependent matrix the incremental condition estimate `gelsy` compares with `cond` (next paragraphs) is roundoff of the order of eps, and the default cutoff `cond = eps` sits on that value, so the verdict follows the BLAS kernel that OpenBLAS selects at run time. The table shows rank 2 returned in rows whose trailing diagonal ratio lies below eps (the proportional matrix under Prescott, Haswell and Zen; the identical columns under the default dispatch and SkylakeX), so the diagonal ratio shows the size of the roundoff and does not decide the rank.
+
+Method (measured, exploratory, before any edit). `scipy.linalg.lstsq` with `lapack_driver="gelsy"` at the default `cond` for each small matrix, and the diagonal ratio |R_nn| / |R_11| of `scipy.linalg.qr(mode="r", pivoting=True)`, under each `OPENBLAS_CORETYPE`, one thread (`OPENBLAS_NUM_THREADS=1`), NumPy 2.5.4, SciPy 1.18.1, OpenBLAS as bundled with the wheels, on an x86-64 workstation with AVX-512.
+
+| Kernel | Proportional [[1,2],[2,4],[3,6]]: rank, diagonal ratio | Identical columns [[1,1],[2,2],[3,3]]: rank, diagonal ratio | Full-rank control [[1,0],[0,1],[1,1],[2,1]]: rank, diagonal ratio |
+|---|---|---|---|
+| default dispatch | 1, 1.094e-16 | 2, 2.187e-16 | 2, 0.5 |
+| Prescott | 2, 1.327e-16 | 2, 2.654e-16 | 2, 0.5 |
+| Haswell | 2, 1.327e-16 | 2, 2.654e-16 | 2, 0.5 |
+| SkylakeX | 1, 1.094e-16 | 2, 2.187e-16 | 2, 0.5 |
+| Zen | 2, 1.327e-16 | 2, 2.654e-16 | 2, 0.5 |
+
+The proportional matrix is judged full rank under Prescott, Haswell and Zen, which reproduces the hosted failure; the identical-column matrix is judged full rank under all five, which the earlier README recorded for the default dispatch. The diagonal ratio is the quantity of the first measurement; `gelsy` decides with another one (next paragraph), so the margins below restate the measurement in `gelsy`'s terms.
+
+Criterion. `DGELSY` takes the rank k of the largest leading block of the pivoted QR factor whose incremental condition estimate (LAPACK `DLAIC1`) compares the estimated smallest singular value with `cond` times the estimated largest. The diagonal ratio |R_nn| / |R_11| is neither this estimate nor the singular value ratio sigma_min / sigma_max of the matrix, so a margin stated in diagonal ratios does not bound the estimate.
+
+Measurement in `gelsy`'s terms (measured; prediction written before the first run: all 58 matrices keep full rank at sqrt(eps) under every kernel, the smallest largest-full-rank cond lies between 1e-7 and 3e-5, the smallest sigma_min / sigma_max lies between 1e-7 and 1e-4). Head e3c715824, one thread, one worker, the interpreter and libraries above. Inputs: every matrix `fit_psf` hands `_fit_linear_model` on the synthetic cutout of the equivalence harness, after the nonfinite rows are dropped, and `scipy.linalg.lstsq(..., lapack_driver="gelsy")` with an explicit `cond`. The largest full-rank cond of a matrix is the largest `cond` at which `gelsy` still returns rank 532, found by bisection on log10(cond) to 0.1 percent; the table takes the smallest of the 58 (a matrix whose `gelsy` rank stays full above the running smallest value is not bisected further), so it reports extrema over the 58 matrices and no per-matrix values. The singular values come from `scipy.linalg.svdvals`.
+
+| Kernel | Matrices of full rank (532) at cond = 1.490e-8 | Smallest largest-full-rank cond | Smallest sigma_min / sigma_max | Largest sigma_min / sigma_max |
+|---|---|---|---|---|
+| default dispatch | 58 of 58 | 2.429e-5 | 2.159e-5 | 2.389e-5 |
+| Prescott | 58 of 58 | 2.429e-5 | 2.159e-5 | 2.389e-5 |
+| Haswell | 58 of 58 | 2.429e-5 | 2.159e-5 | 2.389e-5 |
+| SkylakeX | 58 of 58 | 2.429e-5 | 2.159e-5 | 2.389e-5 |
+| Zen | 58 of 58 | 2.429e-5 | 2.159e-5 | 2.389e-5 |
+
+The prediction held. The five kernels agree to the digits shown (the singular value ratios agree to 12 digits). The same bisection on the three small matrices gives the largest full-rank cond in `gelsy`'s terms: 9.782e-17 (proportional, default dispatch and SkylakeX) or 2.461e-16 (proportional, the other three), 2.475e-16 or 2.587e-16 (identical columns, by the same split of kernels), and 0.382 (control, every kernel). Under every kernel the proportional and identical-column matrices return rank 1 at cond = 1.490e-8.
+
+Cutout dimensions (measured on the same 58 matrices). Each design matrix holds the usable pixel rows of its frame and the 529 regularization rows of `get_psf`, and has 532 columns. The row counts run from 1378 to 1396 and total 80467, so the pixel rows total 80467 - 58 x 529 = 49785, which equals 60 x 1600 - 46215, the usable pixels of the 60 frames after the 46215 excluded fit-mask pixels; the equality holds because the two failed frames (17 and 41) contribute no usable pixel.
+
+Cutoff. `cond = max(m, n) * eps` of the precision SciPy solves in, for the m finite rows and n columns of the system: the default `rcond` of `numpy.linalg.lstsq` (documented: "The default uses the machine precision times ``max(M, N)``", NumPy 2.5.4 docstring), where `scipy.linalg.lstsq` defaults to `cond = eps` (`np.finfo(a1.dtype).eps`, SciPy 1.18.1 source). `scipy.linalg.lstsq` solves in the common type of the matrix and the values (single precision for float16, float32 and complex64, whose components have at most 32 bits; double precision for float64, complex128 and integers), and the cutoff takes the eps of that component precision; the pilot's design matrices are float64. `DGELSY` takes as rank the order of the largest leading block R11 of the pivoted QR factor "whose estimated condition number is less than 1/RCOND" (documented, LAPACK `dgelsy.f`, Purpose), and its loop accepts a column when `SMAXPR*RCOND.LE.SMINPR` (same file). The cutoff is a roundoff tolerance: it separates exact dependence from roundoff and leaves every conditioning judgment to the caller, as stock does.
+
+Roundoff side (measured, prediction recorded before the run). `rank_cutoff_measure.py` in this directory, modes `m2gen` and `m2`: 152 matrices of known rank (rank-deficient up to the roundoff of their products: the proportional and identical-column 3 x 2 matrices and 150 products and column copies seeded by `DEPENDENT_MATRIX_SEED`, m from 3 to 2449 and n up to 526, built without a forced kernel), and for each the bracket of the largest `cond` at which `gelsy` still returns a rank above the known rank (bisection on log10(cond) to 0.002 decades), under the default dispatch, Prescott, Haswell, SkylakeX and Zen, one thread, NumPy 2.5.4 and SciPy 1.18.1 wheels on an x86-64 workstation with AVX-512. The largest upper bracket over all matrices is 0.388 of `max(m, n) * eps` (the identical-column 3 x 2 matrix under Prescott, Haswell and Zen, 2.587e-16 against 6.66e-16); the default dispatch and SkylakeX reach 0.372. A first run on a fixed seed and a coarser bisection gave the same maxima, set by the 3 x 2 matrices. Output: `rank-cutoff-m2.jsonl` (every row whose upper bracket exceeds 0.2 and the per-kernel maximum). Under a forced Haswell kernel NumPy's bundled OpenBLAS (the 64-bit-integer build) ended the process with a segmentation fault inside a matrix product, so the script builds the matrices in an unforced process and the forced processes call SciPy's `gelsy` alone. The ARM kernels of the hosted runners are tested by the test file alone.
+
+Real-scale side (measured, prediction recorded before the run). Mode `m1`: synthetic cutouts seeded by `CUTOUT_SEED`, of side 40 and 150 at the harness's star density (150 and 2109 stars), sky backgrounds 5, 100, 1000 and 5000 e-/s (and the harness's 60), weight powers 0.8 and 1.4, the weighted design matrix of frame 0 as `fit_psf` hands it to `_fit_linear_model`; the cutouts carry no planted masks, saturated pixels or bleed trails. The smallest lower bracket of the `gelsy` estimate over the 17 matrices is 1.631e-5 (side 40, background 5, power 0.8); every matrix is full rank at `cond = eps`, at `max(m, n) * eps` (at most 3.6e-12) and at sqrt(eps), and every estimate lies at least 6.5e6 times above `max(m, n) * eps`. The estimate rises with the background (side 150, power 1.4: 1.84e-5 at 5 e-/s, 9.34e-5 at 5000 e-/s), against the recorded prediction that it falls; the usable pixel rows grow with it (12072 to 15823 at side 150), and hypothesis: the low-flux threshold excludes fewer pixels when the background dominates the scene. Zeroing the center ePSF column, whose regularization entry is 0, gives rank 531 at `cond = eps`, so a frame whose data leave that node unconstrained returns NaN in stock and here alike. Two runs give the same output bytes. Output: `rank-cutoff-m1.jsonl`.
+
+Margin (measured values against `max(m, n) * eps`): the dependent matrices lie at most 0.388 of it under every kernel measured (a factor 2.6 below), and the cutout matrices lie at least 6.5e6 times above it. The roundoff margin is the narrowest; it is measured on five x86 kernels, and the ARM and macOS legs of the hosted checks give one run each of the test file's three small matrices.
+
+Change from stock (documented, tglc 0.8.1 `tglc/effective_psf.py` lines 28-39 of the sdist above, read in the installed copy of the same version). Stock calls `lstsq(..., lapack_driver='gelsy', check_finite=False)` at the default `cond = eps` and returns NaN parameters whenever `gelsy` reports a rank below the column count; the vendored function differs by the cutoff alone, `cond = eps` becoming `cond = max(m, n) * eps`. A system whose `gelsy` estimate lies between eps and `max(m, n) * eps` fits in stock and returns NaN here; that band is roundoff, where the stock verdict follows the kernel, and none of the 58 harness matrices or the 17 real-scale matrices lies near it. A system that stock declares rank deficient stays deficient.
+
+Full-rank path. The driver, the QR factorization and the solve are the same calls; only the rank decision changes. The candidate archive regenerated at 1845c4cb9, the commit that changes the cutoff, and again at 002c3d40f (seed and environment of run 3, one thread, one worker), has sha256 `a5d75fb4392d40a9eb3e3e18a0f98e73a4fa927fe6393d5064bf9628aef0dbd4`, the digest of the run 3 candidate archive in the table above, so every value of the run 3 archives stays bit for bit, and the comparator on the run 3 pair exits 0 with 16 PASS rows. The test file passes under the default dispatch and under each forced kernel above at e3c715824 (289 tests), and under the default dispatch and Prescott at 002c3d40f (302 tests). The candidate regenerated under `cond = max(m, n) * eps` (same seed, environment, thread and worker count) has the same sha256 `a5d75fb4...`, its comparator run exits 0, and the test file passes under the default dispatch, Prescott and Haswell (302 tests).
+
+## Pilot contract
+
+Each item names the behavior the vendored module keeps, the evidence class and the cheapest test that decides the open choice.
+
+- Memory (modeled from source, not measured). For a cutout of side s with N float32 cadences and the default oversampling (23 x 23 samples, 532 parameters), the cube costs C = 4 N s^2 bytes and the design matrix A costs M = 8 (s^2 + 529) 532 bytes, which is 23 MB and 9.1 MB at s = 40, N = 3600, and 324 MB and 98 MB at s = 150. Write F = C + M, W for the workers, K = `WORKER_CACHE_SIZE` = 4 and q for the cutouts a run takes in sequence. `fit_cube` maps a `partial` that holds A and the whole source through `parallel.ordered_map`, so one pickled callable `payload` is about F. The copy counts follow from `ordered_map`, `_run_chunk`, and CPython 3.14.10 (the workstation interpreter) `concurrent/futures/process.py` and `multiprocessing/queues.py`:
+  - Parent. The caller holds the cube (C) and A (M), and `ordered_map` holds one `payload` (F). Each `pool.submit(_run_chunk, key, payload, chunk)` stores the same `payload` object in its `_WorkItem` (`ProcessPoolExecutor.submit`), and `_ExecutorManagerThread.add_call_item_to_queue` wraps it in a `_CallItem` that references that object, so 4 W pending chunks add no payload copy. The call queue is `_SafeQueue(max_size=W + EXTRA_QUEUED_CALLS)`, which bounds the number of calls in the queue and says nothing of copies; its feeder thread (`Queue._feed`) pickles one call at a time with `_ForkingPickler.dumps` and sends it with `send_bytes`, so one serialized call (F) exists in the parent at a time. The parent holds at most C + M + F + F = 3 F.
+  - Each worker, receive phase. `Queue.get` holds the serialized call (F) from `_recv_bytes` while `_ForkingPickler.loads` builds the second payload (F), and the lock around the read is released before the unpickling, so workers overlap in this phase. The cache of an earlier chunk adds min(q, K) callables (F each), and this holds from the second chunk of the first cutout on. The receive peak is R = (2 + min(q, K)) F.
+  - Each worker, solve phase. `_run_chunk` (`parallel.py:221-228`) keeps its `payload` argument (F) for the whole chunk and has two sub-phases that do not overlap. Load: `pickle.loads(payload)` builds the callable (F) while the cache holds the callables of earlier cutouts, min(q - 1, K) of them since this cutout's key is absent, so the load peak is (2 + min(q - 1, K)) F, at most R. Fit: `_worker_cache` pops its oldest entry once it holds K and then stores the new callable, so the cache holds min(q, K) callables, and a fit adds about 3 M (the weighted copy of A, the finite-row copy and the solver workspace, from the reading of `fit_psf`); the fit peak is S = (1 + min(q, K)) F + 3 M. A worker peaks at max(R, S). S exceeds R only when 3 M exceeds F, which fails at both sizes above (294 MB against 422 MB at s = 150; 27 MB against 32 MB at s = 40), so R sets the worker term.
+  - Mask. The estimate assumes a source without a cube-shaped mask: `StarModelSource.pixel_mask` (`star_source.py:35`) is None as `source_from_arrays` leaves it, and `mask` is two-dimensional. A Boolean `pixel_mask` of the cube's shape, which `_source_pixel_mask` accepts, adds N s^2 bytes (81 MB at s = 150, N = 3600) to every copy of the source, and so to F and C wherever they appear.
+  - Bound. B(W, q) = 3 F + W max(R, S). It adds the parent's peak to every worker's peak, which need not coincide in time, so it overstates the process tree, and it holds when each worker takes a chunk of every cutout, which 4 W chunks per cutout make the usual case. It leaves out the interpreter and library imports of each process, the allocator's retained free memory, and the chunk items and results (frame indices for `fit_cube`).
+  - Figures. At s = 150, N = 3600 and W = 4, F = 422 MB and M = 98 MB, so R = (K + 2) F = 2.532 GB and S = (K + 1) F + 3 M = 2.404 GB per worker once q reaches K. B is 6.3 GB for one cutout (q = 1), 8.0 GB for q = 2, 9.7 GB for q = 3 and 11.4 GB for q of 4 or more, since the cache fills at K = 4 and R stops growing. With a cube-shaped mask (F = 503 MB) B is 13.6 GB from q = 4. The earlier count of 4 W queued payloads does not follow from the executor and the queue source and is withdrawn.
+  The deciding measurement samples the resident size of the whole process tree (parent and workers read together at each sample, summed) for one cutout and for four cutouts in sequence at one and at W workers, and replaces B as the authority. The sum of the per-process `VmHWM` values stays an upper bound at most, since each process peaks at its own time. Before it runs, set `GOROROBA_WORKERS` so that B stays under the host memory. Sending per-frame slices in place of the whole source removes the cube terms, the pattern `subtract_star_model` already follows.
+- Failed WCS inversions (boundary, stock behavior kept). `model_catalog` calls `wcs.all_world2pix` per row. A non-finite pixel coordinate leaves the row out through `in_model_catalog`; an astropy `NoConvergence` from a non-invertible SIP polynomial propagates and ends the catalog step. The deciding test is a two-row WCS stub: one row returning NaN and one finite asserts one surviving row, and a stub raising `NoConvergence` asserts either the exception or a row-level drop, whichever the pilot adopts.
+- Quality flags and background terms (boundary, stock behavior kept; source reading, no test yet). `StarModelSource.quality` is stored and read by no fit. A cadence with a nonzero quality flag and finite, fit-capable pixels still fits and produces a residual, and `subtract_star_model` removes the three background terms of the fit together with the star model. Both match stock. The first decides whether the pilot masks flagged cadences before the fit: a flagged frame with finite pixels, asserted NaN or finite as chosen. The second decides whether the pilot subtracts the background: a scene with a known planar background, whose residual is zero or carries the plane as chosen.
+- Subtraction parallelism. `subtract_star_model` maps (image, ePSF row) items of the fitted frames through `parallel.ordered_map` at the default `MIN_PARALLEL_ITEMS`, so a run of fewer than 64 fitted frames or one worker stays serial and returns the per-frame bits of the stock loop; a test pickles the per-frame callable. The harness reference path keeps its serial loop, since the stock environment holds no `parallel.py`.
+- Non-finite catalog fluxes (decision open). A G magnitude of `-inf` leaves its row out; a catalog whose maximum TESS flux is zero, infinite or NaN raises `ValueError`; a row whose flux underflows to zero stays with a flux ratio of 0 (the stock behavior). Dropping every non-finite row in place of raising is the alternative; the choice needs a real Gaia cone with extreme colors to weigh.
+- Rank detection (boundary, stock behavior changed). `_fit_linear_model` declares a system rank deficient when `gelsy` returns a rank below the column count at `cond = max(m, n) * eps` (Edit 10). Stock tglc and the first vendored version used the default `cond = eps`, where an exactly dependent column returned a kernel-dependent rank (section "Rank cutoff of the linear fit" above). With the explicit cutoff the 152 matrices of known rank measured return a deficient rank under each of the five x86 kernels, and the test file covers the proportional, identical-column, sum-column, one-row and full-rank cases and the cutoff of each working precision and finite-row count. A system whose estimate lies between eps and `max(m, n) * eps` fits in stock and returns NaN here; the real-scale matrices measured lie at least 6.5e6 times above that band.
+- Integer flux. `_low_flux_threshold` returns the float64 product of the stock expression. `build_pixel_mask` compares an integer flux with an integer limit exactly and with a float limit in the dtype of `saturation_compare_dtype`: the NumPy 1 value-based result, in which a float limit outranks integer flux in kind and keeps its own dtype (float64 for a Python float), then promotes with the flux dtype (an int16 flux against `100.000000001` compares in float64, so the pixels 99, 100 and 101 give the mask 0, 0, 1; an int16 flux against a typed float16 limit compares in float32; an int64 flux against a typed float32 limit in float64). FITS flux in the pilot is float32.
+
+## Open decisions
+
+- `requirements.txt` pins `astropy==8.0.3`, so the hosted `tests` check runs `tests/test_tess_tglc_star_model.py` and the file imports astropy unconditionally. The other lock files (`docs/notes/gq-max.lock.txt` and the provider environments) are untouched.
+- `docs/state/hypercomplex-libraries/libraries.json` is regenerated under the pinned CI venv extended with astropy: astropy and erfa map to the astropy and pyerfa rows. `tess` is the in-tree package `gororoba_quantum/tess/`, which the generator reads as an empty import root, since it records the stems of tracked `.py` files and no package directory; `tglc` stays an empty key because only the reference harness imports it. The regeneration also refreshed the role text of four rows (httpcore2, httpx2, mcp-types, truststore) from the installed metadata.

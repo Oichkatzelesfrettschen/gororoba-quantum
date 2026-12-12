@@ -1,6 +1,6 @@
 # Python libraries in the hypercomplex campaign
 
-The inventory explains 360 distributions over the declared source surfaces.
+The inventory explains 362 distributions over the declared source surfaces.
 
 Each row names a distribution, its scientific or operational role, and the observed host version. The JSON register retains environment pins and the import-root mapping separately. A missing host distribution may belong to an isolated provider environment. Current import locations and unresolved roots are computed at check time from a tracked-source AST scan through the retained normalized module mapping. Archived historical import locations remain recorded per distribution.
 
@@ -24,6 +24,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | anyio | 4.15.1 | SDK/environment infrastructure: High-level concurrency and networking framework on top of asyncio or Trio |
 | ast-serialize | 0.12.1 | SDK/environment infrastructure: Python bindings for mypy AST serialization |
 | asteval | 1.0.10 | SDK/environment infrastructure: Safe, minimalistic evaluator of python expression using ast module |
+| astropy | 8.0.3 | SDK/environment infrastructure: Astronomy and astrophysics core library |
 | asttokens | 3.0.2 | SDK/environment infrastructure: Annotate AST trees with source code positions |
 | attrs | 26.1.0 | SDK/environment infrastructure: Classes Without Boilerplate |
 | autograd | separate/unobserved | SDK/environment infrastructure: Environment support dependency |
@@ -84,10 +85,10 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | h11 | 0.16.0 | SDK/environment infrastructure: A pure-Python, bring-your-own-I/O implementation of HTTP/1.1 |
 | highspy | 1.15.1 | SDK/environment infrastructure: A thin set of pybind11 wrappers to HiGHS |
 | httpcore | 1.0.9 | SDK/environment infrastructure: A minimal low-level HTTP client. |
-| httpcore2 | 2.13.1 | SDK/environment infrastructure: Environment support dependency |
+| httpcore2 | 2.13.1 | SDK/environment infrastructure: A minimal low-level HTTP client. |
 | httpx | 0.28.1 | SDK/environment infrastructure: The next generation HTTP client. |
 | httpx-sse | 0.4.3 | SDK/environment infrastructure: Consume Server-Sent Event (SSE) messages with HTTPX. |
-| httpx2 | 2.13.1 | SDK/environment infrastructure: Environment support dependency |
+| httpx2 | 2.13.1 | SDK/environment infrastructure: The next generation HTTP client. |
 | hypercomplex | 0.3.4 | Independent recursive CD products; Fraction-based exact witnesses. |
 | hypercomplex-algebra | 0.2.0.2 | Expression and tensor notation; shares the hypercomplex-engine implementation. |
 | hypercomplex-engine | 0.5.0 | Fast basis signs and higher-dimensional finite checks. |
@@ -139,7 +140,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | matplotlib | 3.11.2 | Measured plots and static exports with uncertainty and evidence labels. |
 | matplotlib-inline | 0.2.2 | SDK/environment infrastructure: Inline Matplotlib backend for Jupyter |
 | mcp | 1.29.0 | SDK/environment infrastructure: Model Context Protocol SDK |
-| mcp-types | separate/unobserved | SDK/environment infrastructure: Environment support dependency |
+| mcp-types | separate/unobserved | SDK/environment infrastructure: Model Context Protocol wire types |
 | mdit-py-plugins | 0.6.1 | SDK/environment infrastructure: Collection of plugins for markdown-it-py |
 | mdurl | 0.1.2 | SDK/environment infrastructure: Markdown URL utilities |
 | ml-dtypes | 0.6.0 | SDK/environment infrastructure: ml_dtypes is a stand-alone implementation of several NumPy dtype extensions used in machine learning. |
@@ -224,6 +225,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | pydantic | 2.14.3 | SDK/environment infrastructure: Data validation using Python type hints |
 | pydantic-core | 2.50.1 | SDK/environment infrastructure: Core functionality for Pydantic validation and serialization |
 | pydantic-settings | 2.16.0 | SDK/environment infrastructure: Settings management using Pydantic |
+| pyerfa | 2.0.1.5 | SDK/environment infrastructure: Python bindings for ERFA |
 | pygments | 2.21.0 | SDK/environment infrastructure: Pygments is a syntax highlighting package written in Python. |
 | pyjwt | 2.15.1 | SDK/environment infrastructure: JSON Web Token implementation in Python |
 | pylatex | separate/unobserved | SDK/environment infrastructure: A Python library for creating LaTeX files and snippets |
@@ -353,7 +355,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | tornado | 6.5.10 | SDK/environment infrastructure: Tornado is a Python web framework and asynchronous networking library, originally developed at FriendFeed. |
 | tqdm | 4.70.1 | SDK/environment infrastructure: Fast, Extensible Progress Meter |
 | traitlets | 5.16.1 | SDK/environment infrastructure: Traitlets Python configuration system |
-| truststore | 0.10.4 | SDK/environment infrastructure: Environment support dependency |
+| truststore | 0.10.4 | SDK/environment infrastructure: Verify certificates using native system trust stores |
 | typer | 0.27.3 | SDK/environment infrastructure: Environment support dependency |
 | types-networkx | separate/unobserved | SDK/environment infrastructure: Typing stubs for networkx |
 | types-protobuf | separate/unobserved | SDK/environment infrastructure: Typing stubs for protobuf |
