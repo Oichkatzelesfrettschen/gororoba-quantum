@@ -3,7 +3,8 @@
 The [approved case](../2026-12-12T184146.637291Z/CASE.md) passes on all 15 placements.
 The [collector](collect.json) records 35 static circuits at 8,192 shots each.
 The 32 science circuits yield 3,932,160 replica outcomes on 60 qubits in one job.
-IBM charges 11 seconds against 12 expected. The 416 block uses share 16 labels.
+IBM charges 11 seconds against 12 expected. The 416 block uses share 16 labels. The November data inform the criteria
+that the case freezes before the December run.
 
 ## Checks
 
@@ -54,6 +55,9 @@ tr(G²)/2 = 1/4 + |z|² reads 1/4 for cancellation and 1/2 for reinforcement.
 The midpoint maximizes the smaller ideal margin. A general phase can erase it.
 Rows (1,1) and (1,i) give |z|² = 1/8 and land exactly at 3/8.
 
+Each phase family has 16 raw sign choices. Dividing by the first entry
+pairs each matrix with its negative and leaves eight distinct representatives.
+Enumerating the normalized tuples reproduces the eight table keys per family.
 The determinant ad − t²bc changes its alignment condition when t² changes sign.
 An aligned block contributes one kernel dimension. An orthogonal block contributes
 zero. For D/2 blocks and N aligned ones the sum of ideal second moments is
@@ -94,16 +98,25 @@ with the ideal count on all 15 placements for each operand. The linear column us
 | `gt32_e1pie10` | 8 | 8 | 7.24665 |
 
 For dimension 128 and e₁ + e₆₆ the count recovers 60 while the linear estimate
-gives 55.10840. The aligned mean falls 0.022259 below 1/2. The misaligned mean
+gives 55.10840. For that operand the 60 aligned blocks contribute −4.931641
+to the error and the four misaligned blocks contribute +0.040039. The sum
+is −4.891602. Across the 17 rows, nearest-integer rounding of the linear
+estimate misses 13 counts. The threshold counts follow from one shared set
+of decisions. The rounding comparison is descriptive.
+
+Equal weighting of the 16 library patterns answers a separate question about
+class separation. The aligned mean falls 0.022259 below 1/2. The misaligned mean
 rises 0.002313 above 1/4. Those terms account for about 91% and 9% of the lost
-class separation under equal pattern weighting. The decomposition locates the
+class separation. The decomposition locates the
 loss in the endpoints. Its physical cause remains open. Visibility measures
 contrast. Gate fidelity requires a separate experiment.
 
 ## Placement and calibration
 
 The [model in the execution record](record.json) gives aligned and misaligned
-means of 0.487710 and 0.252949. Hardware falls short by 0.009968 and 0.000636.
+means of 0.487710 and 0.252949. Hardware reads lower by 0.009968 and 0.000636
+using the unrounded inputs. The misaligned mean moves closer to 1/4.
+For `gt32_e1pe26_x2` the aligned probability falls 0.015031 below the model.
 The smallest pooled margin falls from the predicted 0.110596 to 0.097363.
 The closest individual observation belongs to a different pattern,
 `gt32_e1pe26_x8` on replica 5 at sites 58, 70, 71 and 72. Its 3,547 successes
@@ -116,7 +129,8 @@ for `gt32_e1pe10_x0`. The absolute gap 0.011353 clears the 0.05 tolerance.
 The collector's general packing score uses a different observable. The table
 averages sample covariances of the selector indicators over 105 simultaneous
 placement pairs per second-moment circuit. Opposite signs can cancel.
-The isolated comparison covers one placement and pattern. Both diagnostics
+The isolated comparison covers one misaligned pattern on one placement.
+It leaves packing effects on the aligned endpoint unmeasured. Both diagnostics
 leave dependence possible.
 
 The [November Kingston run](../2026-11-29T165013.404827Z/collect.json)
@@ -134,9 +148,9 @@ Their descriptive difference of 0.000706 does not establish phase equivalence.
 
 Each science shot returns 15 four-bit words. The 262,144 science repetitions
 and 24,576 control repetitions cost [11 settled seconds](raw/dcepuo7amn1s73arumlg/job_metrics.json)
-together, about 357,469 science words per billed second. Shared shots and
+together, about 357,000 science words per billed second. Shared shots and
 reused labels limit the independent information. The case supports reuse of
-the fixed classifier under the tested placement policy. A precision estimate
+the fixed classifier in this substantially reused region on the later calibration. A precision estimate
 of nullity still requires control of endpoint errors. The separate gate-frame
 crossover needs its own qualified layout and paired observations.
 
@@ -156,9 +170,20 @@ from gram_transfer import decision
 run = Path("results/live/2026-12-12T192346.637478Z")
 _, group = json.loads((run / "collect.json").read_text())
 rows = group["measured_statistics"]["summary_per_replica"]
-reference = run / "raw" / group["job_id"] / "pub_01.json"
+record = json.loads((run / "record.json").read_text())
+(index, ref, component), = [
+    (i, entry, member)
+    for i, entry in enumerate(record["execution_pubs"])
+    for member in entry["components"] if member["reference"]
+]
+reference = run / "raw" / group["job_id"] / f"pub_{index:02d}.json"
 pub = json.loads(reference.read_text())
-words = pub["registers"]["g0_r0_c"]["bitstrings"]
+if pub["pub_name"] != ref["name"] or pub["pub_index"] != index:
+    raise ValueError("reference mismatch")
+(register,), = component["registers_by_replica"]
+words = pub["registers"][register]["bitstrings"]
+if len(words) != record["shots"]:
+    raise ValueError("reference exposure mismatch")
 print(decision(rows, sum(word.startswith("00") for word in words), len(words)))
 PY
 ```
