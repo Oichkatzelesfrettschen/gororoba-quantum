@@ -27,12 +27,12 @@ this routed pattern, independent of any choice between equally large solutions.
 | Marrakesh | 16:44:35 | 12 | 5 |
 
 The live read reports 369 remaining seconds. A new calibration can change every bound.
-The original twelve plus a separate monitor cannot fit. Six fits on two devices but leaves
+At the retained half-best cut, twelve plus a separate monitor exceed all three capacities. Six fits on two devices but leaves
 the same identification problem. The earlier real offset changes from 0.018173 to 0.003532.
 The complex contrasts inferred from the sums are 0.529015 and 0.379486. If both components
 shrink by the complex ratio, the predicted real change is
 0.018173 × (0.379486 / 0.529015 − 1) = −0.005137. The remaining −0.009504 still mixes frame,
-schedule and job differences. This counterexample explains part of the point estimate. The
+schedule and job differences. This hypothetical contraction reproduces part of the point estimate. The
 paired interval includes zero. A smaller real offset alone cannot select a mitigation.
 
 ### Concurrent alternative and its falsifiers
@@ -108,7 +108,10 @@ noise mechanism nor the benefit of randomizing all frames.
 2. Require a prespecified minimum retained complex signal against ordinary XX on the same
    sites. Include that comparator in the budget. A positive but heavily attenuated signal
    fails the intended mitigation comparison. Test joint real and complex power with interference.
-3. Check the final combined program for equal D/T native slots, sign correspondence, readout
+3. Bind each returned register to the frozen circuit digest, tile, operand and sign. Derive exposure
+   from actual bitstrings. Reject missing, duplicate or misjoined rows. The offline array scorer
+   assumes those joins and cannot detect a counts-only permutation.
+4. Check the final combined program for equal D/T native slots, sign correspondence, readout
    order and untouched buffers. Audit reset sensitivity and scheduler changes. Obtain measured
    duration estimates with splitting and payload overhead before pricing. A fresh written case,
    review and explicit approval precede any submission.

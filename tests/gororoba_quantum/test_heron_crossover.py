@@ -2,6 +2,7 @@
 
 import sys
 from collections import Counter
+from itertools import permutations
 from pathlib import Path
 
 import numpy as np
@@ -171,13 +172,20 @@ def test_concurrent_margins_and_permutations() -> None:
     shots = np.full_like(design, 512)
     counts = 100 + np.arange(10)[None, :, None] + np.arange(4) + (design % 4 == 3)
     expected = np.tile([8, 2], (30, 1))
-    for perm in ([0, 1, 2, 3], [2, 0, 3, 1]):
+    carryover = set()
+    for perm in permutations(range(4)):
+        assigned = design[:, :, perm]
+        history = np.zeros_like(assigned)
+        history[:, :, 1:] = assigned[:, :, :-1] == 3
+        carryover.add(int(hc.concurrent_scores(assigned, history, shots, 512)[0, 0]))
         np.testing.assert_array_equal(
             hc.concurrent_scores(design[:, :, perm], counts[:, :, perm], shots, 512), expected
         )
     np.testing.assert_array_equal(
         hc.concurrent_scores(hc.concurrent_cells(order, ~swaps), counts, shots, 512), -expected
     )
+    if not min(carryover) < 0 < max(carryover):
+        pytest.fail("previous T+ should induce either direction under reordering")
     order[0, 0] = 1
     with pytest.raises(ValueError):
         hc.concurrent_cells(order, swaps)
@@ -216,6 +224,9 @@ def test_scored_footprints_and_physical_buffer() -> None:
     screen, picked = layout.placements(runtime, snap, bodies, policy["replica_floor"])
     np.testing.assert_equal(screen["before_floor"], 2)
     np.testing.assert_equal([r.score for r in picked], [1, 0.5])
+    candidates.append(candidate(12, float("nan")))
+    with pytest.raises(ValueError, match="scored"):
+        layout.placements(runtime, snap, bodies, 0.5)
     snap.ineligible_reason = lambda _: "offline"
     with pytest.raises(ValueError, match="offline"):
         layout.placements(runtime, snap, bodies, 0.5)

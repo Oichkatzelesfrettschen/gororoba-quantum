@@ -164,6 +164,9 @@ def coherent_selector(task: tuple[QuantumCircuit, float]) -> float:
         trial.append(inst.operation, wires)
         if inst.operation.name == "cz":
             trial.rz(error, wires[1])
+    ops = circuit.count_ops()
+    if not ops.get("cz") or trial.count_ops().get("rz", 0) != ops.get("rz", 0) + ops["cz"]:
+        raise ValueError("expected one phase injection per CZ")
     return float(Statevector.from_instruction(trial).probabilities([5])[0])
 
 

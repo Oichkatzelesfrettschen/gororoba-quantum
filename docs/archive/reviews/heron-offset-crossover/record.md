@@ -52,3 +52,64 @@ sh ci/pr_checks.sh gates --gates core-heron-offset-crossover
 ```
 
 The hosted integration suite and IBM execution remain outside the local result.
+
+## Acquisition challenge and simultaneous controls
+
+The independent Neon high scope review reads a fixed export of `4cc576948`. The initial
+worktree check detects concurrent branch tracking changes. The isolated repeat completes.
+The brief challenges the value of the device question, the half-best placement limit,
+physical order, shot allocation, visibility and cost. The acting review and Neon agree
+that an offset alone fails to identify mitigation. The live screen rules out twelve tiles.
+The [revised decision](../../../design/heron-offset-crossover.md#acquisition-decision-from-the-december-12-screen)
+keeps the stop and separates a simultaneous assignment from the original proposal.
+
+| Reader | Finding | Disposition |
+|---|---|---|
+| Neon | The apparent improvement fits attenuation in part. | The complex-only contraction predicts −0.005137. The coherent simulation also separates odd response from residual loss. |
+| Neon | Fixed tiles invite false device-level inference. | The block test concerns a sharp joint null on tested tiles. A heterogeneous population with mean zero satisfies a different null. The proposed false-positive percentage depends on an assumed population. |
+| Neon | Randomizations can explain excess group variance. | The stored order alone cannot identify the source. More frames at fewer shots merits a measured overhead comparison. |
+| Neon | Padding alters ordinary XX and circuit order remains unspecified. | The four-cell comparison drops ordinary XX. The physical schedule, reset effects, signal criterion and timing still require qualification. |
+
+The implementation brief on `8aa84de6f` challenges the placement gate, order invariance,
+integer arithmetic, provenance and the statistical model. The separate Neon implementation
+call returns a quota error. The scope review stands independently. The acting review
+records the following checks before reconciliation.
+
+| Reader | Finding | Disposition |
+|---|---|---|
+| Acting | Opposite monitor weights can mix schedules at fixed sign. | A planted D− and T− pair passes the old validator. The new validator requires a same-schedule sign pair. A regression test reproduces the failure and passes after repair. |
+| Acting | An inactive phase injection satisfies sign symmetry. | The replay also requires real separation and complex response at the positive endpoint. |
+| Mistral Medium 3.5 high | Joint response can arise from memory or neighboring tiles. | The design restricts the claim to the joint assignment. An identity-only sham and a reset sensitivity check belong in any successor case. |
+| Mistral | A different floor may recover placements. | The retained policy fixes half best. The table also reports the bound before the cut. Lowering it changes the design. |
+| Mistral | Physical timing and tile correlations can invalidate inference. | A column assigns one circuit. Label balance survives reordered circuits. The bootstrap resamples whole multivariate groups but treats cells independently. It supplies conditional sensitivity only. |
+| Mistral | A factor of seven may be missing from the overflow bound. | Refuted. Seven labels a cell. The signed coefficients have magnitude one. The bound covers all 1,200 entries before any partial sum. |
+| Muse | A predecessor can change outcomes after reordering. | The test now enumerates all 24 orders. Relabeling fixed counts preserves the score. Adding one count after T+ produces both signs across those orders. |
+| Muse | Independent cell draws and centering erase covariance and heterogeneity. | The six- and twelve-tile figures apply only to the bootstrap model. Neither figure qualifies the ten-tile alternative. |
+| Muse | Candidate generation might omit footprints. | The runner calls `packing.candidate_replicas`, which enumerates non-induced VF2 mappings and scores each admissible mapping. The live bound applies to that specific pattern, policy and calibration. |
+| Muse | Opposite monitor weights admit mismatched signs. | The same counterexample as the acting review fails after the fix. Register-to-fork binding and final delays remain hardware prerequisites. |
+| Muse | A reordered QRNG value list may pass. | Refuted. `qrng_seeds.read_record` calls `anu_qrng.admit`, which checks the raw digest and compares the parsed list to the retained values. |
+
+The [screen output](placement-screen.json) retains the operational flags, calibration times,
+score threshold, cardinalities and physical witnesses. The runner enumerates each screen at
+read time. The output omits the full IBM Target and rejected mappings. A later read can
+test a new calibration. It cannot reconstruct every rejected candidate at this one.
+
+The CPU gates on `4461d61bd` pass in 63.7 seconds for the operator and coherent replay
+and 11.1 seconds for the historical sensitivity check. The six test files above give 67
+passes. The expanded 24-order control passes in the 14-test crossover module.
+
+### Sonnet check of the proposed repairs
+
+Claude Sonnet 5.5 high receives the implementation brief and the monitor and simulation
+patch against the same export. The screen SHA256 is
+`e733262907df1db1eb87598142355059828d703ff1cf257daaeaaf4416670e71`.
+
+| Finding | Disposition |
+|---|---|
+| The floor determines the stop. | The design makes the calibration and cut explicit. A looser floor tests a different admission rule. The analysis scripts expose no submission route. |
+| Misjoined arrays and synthetic exposures cannot certify real data. | The offline test supplies synthetic counts. The case requirements now specify circuit binding and actual shot counts. The permutation check assumes correct joins. |
+| The monitor repair succeeds. Candidate finiteness needs a negative test. | A trailing NaN score now exercises rejection. |
+| The null count is a point estimate. | The fixed replay threshold checks that seed. Conditional validity comes from exchangeability under the sharp null. The reported lower bounds concern only injected alternatives. |
+| The contraction interpretation needs a derivation. | The sums minus real contrasts give 0.547188 − 0.018173 and 0.383018 − 0.003532. The conditional calculation identifies no physical cause. |
+| Frame words remain outside the replay. | The allocation reserves indices 32 through 47 for a separate exploratory frame check. The retained replay uses deterministic I and X. Source admission checks the draw. |
+| Partial injection or swapped labels can preserve symmetry. | The simulation counts one extra RZ per CZ. The frame probe validates matrices before propagation. The zero-error controls and recovered selector means check wire 5. The statevector gate covers the first tile of each member only. |
