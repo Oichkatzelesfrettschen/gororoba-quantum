@@ -37,6 +37,16 @@ gate of the final head ran on an x86-64 compute host: ruff format and check, myp
 under the default dispatch, Prescott and Haswell (302 passed each), the seed ledger check (1312 literals accounted),
 the candidate archive regenerated with the unchanged sha256 `a5d75fb4...`, and the comparator at exit 0. The hosted Codex round reads the final diff.
 
+## Hosted Codex round
+
+One round, requested at e1367b8e6 by `scripts/codex_review_request.sh`, posted one P1 thread: the reference producer of
+`scripts/tess_tglc_equivalence.py` fitted its 60 frames in a serial loop, against the repository rule that maps
+independent CPU-bound items through `parallel.ordered_map`. Fixed in d3c51c77a: the stock `fit_psf` calls and the
+subtraction run through `parallel.ordered_map` with module-level picklable callables, and every numerical call of the
+reference stays stock tglc's or the harness's own. Measured on the compute host: the reference archive sha256
+`19361548...` is the same under one worker, four workers and the earlier serial run, `compare` passes at a maximum
+difference of 0.000e+00, ruff and mypy pass on the file, and the test file passes (302). No further round was requested.
+
 ## Retained material
 
 [reconciliation.md](reconciliation.md) holds every finding of every pass and its disposition, with worktree paths and
