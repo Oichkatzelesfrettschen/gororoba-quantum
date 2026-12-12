@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import math
+from collections.abc import Callable
 from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
@@ -18,6 +19,9 @@ import cataldo_throat_response as ctr
 import cataldo_wormhole_stability as cws
 import numpy as np
 import pytest
+import sympy as sp
+
+from parallel import ordered_map
 
 ROOT = Path(__file__).resolve().parents[2]
 RECORD = "docs/evidence/cataldo-throat-response/response.json"
@@ -71,6 +75,54 @@ def test_e6_rows_match_independent_closed_forms(e6: dict[str, Any]) -> None:
         check(row["B_below_bare"] == {"M_r": True, "M_E": True})
 
 
+def poisson_visser_holds(sign: int) -> bool:
+    """The Schwarzschild shell density equals the Poisson-Visser closed form with the inner normal along sign d/dr."""
+    a, mass = sp.Symbol("A", positive=True), sp.Symbol("M", positive=True)
+    s_phi, s_f = ctr.schwarzschild(mass)
+    sigma, _ = ctr.shell(ctr.curvature(s_phi, s_f, a, sign=sign), ctr.curvature(s_phi, s_f, a))
+    return bool(sp.simplify(sigma + sp.sqrt(1 - 2 * mass / a) / (2 * sp.pi * a)) == 0)
+
+
+def conservation_holds(drop: str) -> bool:
+    bulk = ctr.matter(ctr.CATALDO_PHI, ctr.CATALDO_F, drop)
+    return bool(ctr.conservation_residual(ctr.CATALDO_PHI, ctr.CATALDO_F, bulk) == 0)
+
+
+def family_a_meets_closed_form(weight: int) -> bool:
+    """Family A's M_r at the first shell radius, with its shell terms scaled by weight, against T1's closed form."""
+    radius = ctr.SHELL_RADII[0]
+    at = sp.Rational(radius.numerator, radius.denominator)
+    # Two sides of int_a^oo (8 pi)(rho + p_r) r^2 dr / 2 with (8 pi)(rho + p_r) = -4/(3 r^4); the integral itself is
+    # checked by test_e6_rows_match_independent_closed_forms.
+    exterior = {"M_r": -sp.Rational(4, 3) / at, "M_t": sp.Integer(0), "M_E": sp.Integer(0)}
+    inner = ctr.curvature(ctr.CATALDO_PHI, ctr.CATALDO_F, at, sign=-1)
+    sigma, pressure = ctr.shell(inner, ctr.curvature(ctr.CATALDO_PHI, ctr.CATALDO_F, at))
+    budget = ctr.measures(exterior, sigma * weight, pressure * weight, at, 1)
+    return ctr.close(budget["M_r"], -2 * sp.sqrt((3 * at + 1) * (at - 1) / 3) - sp.Rational(4, 3) / at)
+
+
+def identity_holds(case: tuple[Callable[[Any], bool], Any]) -> bool:
+    function, argument = case
+    return function(argument)
+
+
+IDENTITY_PAIRS = (
+    (poisson_visser_holds, -1, 1),
+    (conservation_holds, "", "phi_squared"),
+    (family_a_meets_closed_form, 1, 0),
+)
+
+
+def test_e6_identities_fail_on_their_mutants() -> None:
+    # The unmarked counterpart of the audit test below: a reversed shell normal, a dropped Phi'^2 term and shells left
+    # out of the family A budget each fail their identity on the smallest input that carries it.
+    cases = [(function, argument) for function, kept, mutant in IDENTITY_PAIRS for argument in (kept, mutant)]
+    found = ordered_map(identity_holds, cases, min_items=1)
+    named = [(function.__name__, argument, holds) for (function, argument), holds in zip(cases, found, strict=True)]
+    check(found == [True, False] * len(IDENTITY_PAIRS), named)
+
+
+@pytest.mark.audit
 @pytest.mark.parametrize(
     ("mutation", "invariant"),
     [
