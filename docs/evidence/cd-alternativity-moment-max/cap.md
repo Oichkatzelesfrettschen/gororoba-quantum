@@ -53,7 +53,8 @@ Equal dimensions make the map onto, so
 BCDI Definition 5.1 sets a × b = Im(a b*), so a × b = −ab here.
 The minus sign in Theorem 7.2(b) therefore gives the positive graph
 in Proposition 7.4(c). Direct multiplication checks the convention.
-In the octonion doubling H ⊕ Hℓ, write c = hℓ
+For any unit ℓ in H⊥, BDI Theorem 7.1 transports the standard octonion
+doubling to H ⊕ Hℓ using the triple a,b,ℓ. Write c = hℓ
 and f = (h(ab))ℓ. Purity and orthogonality give
 (ac−f* b,fa+b c*) = (ac−bf,−af−bc).
 Here ac = −bf and af = bc since h a = −(h(ab))b and (h(ab))a = hb
@@ -90,7 +91,8 @@ The two triangle equalities between summands of equal lengths give
 Now uc belongs to E_u by invariance and to E_v since it equals −vf.
 The four orthogonal vectors c, Jc, uc, J(uc) lie in the intersection.
 Both spaces have dimension four by induction. They agree, so v is a
-circle rotation of u. Orthogonality forces v = ε Ju with ε = ±1.
+circle rotation of u. Orthogonality forces v = ε Ju. The sign ε = ⟨v,Ju⟩ depends only
+on x.
 
 Since u is perpendicular to the two scalar axes, [BDI, Theorem 10.2](../../notes/math-0511691.md)
 applies to (u,ε Ju) for both signs. Scaling leaves the kernel unchanged.
@@ -103,13 +105,15 @@ uc = (ah+kb,ka−bh) = (r,s) and (Ju)c = (bh−ka,kb+ah) = (−s,r).
 Both r,s are pure because uc ∈ E_u. The second equality uses
 anticommutation. Thus uf = vc forces f = ε Jc by injectivity of L_u
 on E_u. Conversely that choice gives uf = vc and vf = −uc by the
-same identity applied to Jc. It attains both component bounds. Hence
+same identity applied to Jc. It attains both component bounds, hence the global cap 2m by
+the Rayleigh equality case. Therefore
 
     E_x = {(c,ε Jc) : c ∈ E_u}.
 
 Projection recovers E_u and the graph recovers ε. The new eigenspace
 has dimension four. Rotating u inside its circle rotates the lift
-inside its own circle since J_(2d)(u,ε Ju) = (ε Ju,−u).
+by angle εθ for a lower rotation through θ since
+J_(2d)(u,ε Ju) = (ε Ju,−u).
 This closes the induction.
 
 ## Consequences and checks
