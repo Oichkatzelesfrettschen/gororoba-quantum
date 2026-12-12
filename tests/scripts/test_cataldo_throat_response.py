@@ -18,6 +18,7 @@ import cataldo_throat_response as ctr
 import cataldo_wormhole_stability as cws
 import numpy as np
 import pytest
+import sympy as sp
 
 ROOT = Path(__file__).resolve().parents[2]
 RECORD = "docs/evidence/cataldo-throat-response/response.json"
@@ -71,6 +72,21 @@ def test_e6_rows_match_independent_closed_forms(e6: dict[str, Any]) -> None:
         check(row["B_below_bare"] == {"M_r": True, "M_E": True})
 
 
+def test_e6_identities_fail_on_their_mutants() -> None:
+    # The unmarked counterpart of the audit test below: a reversed shell normal and a dropped Phi'^2 term each fail
+    # their identity on the smallest symbolic input that carries it, without the shell budgets.
+    a, mass = sp.Symbol("A", positive=True), sp.Symbol("M", positive=True)
+    s_phi, s_f = ctr.schwarzschild(mass)
+    poisson_visser = -sp.sqrt(1 - 2 * mass / a) / (2 * sp.pi * a)
+    for sign, holds in ((-1, True), (1, False)):
+        sigma, _ = ctr.shell(ctr.curvature(s_phi, s_f, a, sign=sign), ctr.curvature(s_phi, s_f, a))
+        check((sp.simplify(sigma - poisson_visser) == 0) is holds, sign)
+    for drop, holds in (("", True), ("phi_squared", False)):
+        bulk = ctr.matter(ctr.CATALDO_PHI, ctr.CATALDO_F, drop)
+        check((ctr.conservation_residual(ctr.CATALDO_PHI, ctr.CATALDO_F, bulk) == 0) is holds, drop)
+
+
+@pytest.mark.audit
 def test_e6_mutants_fail_their_checks() -> None:
     check(not ctr.e6_record(flip=True)["checks"]["poisson_visser_sigma"])
     check(not ctr.e6_record(drop="phi_squared")["checks"]["cataldo_conservation"])
