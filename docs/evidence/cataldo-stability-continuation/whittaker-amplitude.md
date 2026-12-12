@@ -138,7 +138,7 @@ Construct its solution tending to one by starting at $g_0=0$ and iterating
 $$
  Y_j=1+\int_x^\infty g_j(t)\,dt,\qquad
  g_{j+1}=\int_0^\infty \frac{\sin(2ku)}{2k}
- [4Vg_j+2(DV)Y_j](x+u)\,du.
+ \bigl(4Vg_j+2(DV)Y_j\bigr)(x+u)\,du.
 $$
 Each iterate is a Laplace transform of a positive measure. Products convolve the
 measures, the tail integral divides by the rate, and the sine integral multiplies
