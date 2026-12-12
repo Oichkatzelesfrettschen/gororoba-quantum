@@ -17,8 +17,13 @@ the zero-product variety or classify maps with the same zero set.
 
 A nontrivial real zero pair has both factors in W. Here is a direct
 check. Conjugation reverses products, and L_xᵀ = L_(x*) and R_xᵀ = R_(x*)
-by the signed basis tables (each pure basis multiplier squares to −I
-and permutes coordinates with signs). Thus xy = 0 implies Re x = Re y = 0
+by induction. For a lower pure basis unit i, L_(i,0) has diagonal
+blocks L_i and R_i. For any lower basis unit j, L_(0,j) sends
+(c,f) to (−f* j,j c*), so its square sends (c,f) to
+(−(c j*)j,−j(j* f)). The lower induction gives −I in each case,
+starting with complex multiplication. Conjugation exchanges left
+and right up to conjugating the multiplier. These signed permutations
+therefore have transpose equal to their negative. Thus xy = 0 implies Re x = Re y = 0
 by pairing with y and x. For pure a,b, left multiplication by (a,b)
 anticommutes with L_(0,1), as substitution of (c,f) gives opposite
 pairs under the two compositions. Squaring the skew operator for
@@ -34,11 +39,14 @@ s(i,j) = cd_sign(d,i,j). Each block contributes one independent equation
 Each block contains d−4 columns except 0,h, which contain d−2.
 At d = 16 take a quaternion subalgebra H of the octonions containing
 a,b (two imaginary octonions lie in one, by alternativity, extending a
-dependent pair). Multiplication by H on either side preserves H⊥ by
+dependent pair by an orthogonal imaginary unit, or choosing any
+quaternion copy if both vanish). Multiplication by H on either side preserves H⊥ by
 adjointness. Projecting xy onto H ⊕ H gives the product of x with the
 projected y in the division octonions. Thus c,f lie in H⊥. In blocks
 0 and h this forces the lower and upper sums to vanish separately:
-⟨a,c⟩ = ⟨b,f⟩ = ⟨a,f⟩ = ⟨b,c⟩ = 0. Each split adds one equation.
+⟨a,c⟩ = ⟨b,f⟩ = ⟨a,f⟩ = ⟨b,c⟩ = 0. In block 0 both signs are −1.
+In block h the sign is −1 below h and +1 above h. Each split
+therefore adds one equation.
 
 ## Projection and ordinary blocks
 
@@ -69,7 +77,8 @@ Every two basis units in the lower algebra lie in a coordinate
 octonion copy. Indeed, drop its highest bit on both indices, take a
 coordinate quaternion copy containing those two reduced units and
 double it. Two distinct pure basis units generate the quaternion
-table by skewness and anticommutation. Extend a smaller set by extra
+table by skewness and anticommutation. For instance, ij = k implies
+⟨jk,i⟩ = −⟨k,ji⟩ = 1 and likewise for the other cyclic product. Extend a smaller set by extra
 basis units as needed. The algebra before doubling has dimension ≥ 4.
 
 Choose such an octonion copy containing t. Its six remaining pure
@@ -117,10 +126,10 @@ bound over Q and R. The real upper bound comes from the argument above.
 | 32 | 810 | 29 | 868 |
 | 64 | 3658 | 61 | 3780 |
 
-The first generator exchanged the order of two terms within one
-support instead of exchanging the halves. It gave 174, 856 and 3752.
+The first run fails the prediction. Its generator exchanged the order of two terms within one
+support instead of exchanging the halves. It gives 174, 856 and 3752. The table records the corrected replay.
 [The tests](../../../tests/scripts/test_cd_zero_tensors.py) check a
-dense character average, both half sums through their joint rank,
+dense character average, the separate half sums on the signed corpus,
 a missing bridge, an altered rank, a flipped sign and the octonion
 control. The finite checks share the basis convention with the proof.
 

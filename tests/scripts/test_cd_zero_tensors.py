@@ -1,6 +1,8 @@
 """Check the exceptional sectors against a dense character average and test the right nucleus witnesses."""
 
+import json
 from itertools import product
+from pathlib import Path
 
 import cd_zero_tensors as z
 import pytest
@@ -9,23 +11,31 @@ from flint import fmpz_mat
 from cd_core import cd_multiply_exact, cd_sign
 
 
-def test_character_projection() -> None:
+@pytest.mark.parametrize(("t", "rank"), [(0, 12), (1, 11), (8, 12)])
+def test_character_projection(t: int, rank: int) -> None:
     d = 16
     s = z.signs(d)
     rows = []
-    for x, y in z.diagonal(s, False):
+    pairs = z.tree(s, 1, [i for i in range(2, d) if i not in (8, 9)]) if t == 1 else z.diagonal(s, False)
+    for x, y in pairs:
+        if t == 8:
+            y = {i ^ 8: value if i < 8 else -value for i, value in y.items()}
         a, b = ([v.get(i, 0) for i in range(d)] for v in (x, y))
         if any(cd_multiply_exact(d, a, b)):
             raise AssertionError("rotation")
         row = [0] * (d * d)
         for mask in range(d):
             for i, j in product(x, y):
-                row[d * i + j] += (-1) ** ((mask & i).bit_count() + (mask & j).bit_count()) * x[i] * y[j]
-        if any(row[d * i + j] != (d * a[i] * b[j] if i == j else 0) for i, j in product(range(d), repeat=2)):
+                row[d * i + j] += (
+                    (-1) ** ((mask & i).bit_count() + (mask & j).bit_count() + (mask & t).bit_count()) * x[i] * y[j]
+                )
+        if any(row[d * i + j] != (d * a[i] * b[j] if i ^ j == t else 0) for i, j in product(range(d), repeat=2)):
             raise AssertionError("character average")
+        if t in (0, 8) and any(sum(row[d * i + (i ^ t)] for i in range(k, k + 8)) for k in (0, 8)):
+            raise AssertionError("separate half sums")
         rows.append(row)
-    if fmpz_mat(rows).rank() != 12:
-        raise AssertionError("two independent half sums")
+    if fmpz_mat(rows).rank() != rank:
+        raise AssertionError("projected rank")
 
 
 def test_ranks_and_omissions() -> None:
@@ -35,6 +45,9 @@ def test_ranks_and_omissions() -> None:
         raise AssertionError("sedenion exception")
     record = {str(d): z.ranks(d) for d in (16, 32, 64)}
     z.validate(record)
+    saved = Path(__file__).resolve().parents[2] / "docs/evidence/cd-zero-tensors/ranks.json"
+    if saved.read_bytes() != (json.dumps(record, indent=1, sort_keys=True) + "\n").encode():
+        raise AssertionError("stale rank record")
     record["64"][32] -= 1
     with pytest.raises(ValueError, match="block rank"):
         z.validate(record)
@@ -58,3 +71,41 @@ def test_right_nucleus() -> None:
                 j = 2 if i == 1 else 1
             if abs(coefficient(d, i, j, m)) != 2:
                 raise AssertionError((d, i, j, m))
+
+
+def test_products_and_separate_equations() -> None:
+    from cd_core import sedenion_zero_divisor_corpus
+
+    def verify(d: int, x: z.Vector, y: z.Vector) -> None:
+        a, b = ([v.get(i, 0) for i in range(d)] for v in (x, y))
+        if any(cd_multiply_exact(d, a, b)):
+            raise AssertionError("wrong witness")
+        if d == 16:
+            for shift in (0, 8):
+                for offset in (0, 8):
+                    if sum(a[i] * b[i ^ shift] for i in range(offset, offset + 8)):
+                        raise AssertionError("separate equations")
+
+    corpus = sedenion_zero_divisor_corpus()
+    if not corpus:
+        raise AssertionError("empty corpus")
+    for i, j, sign, k, ell, other in corpus:
+        verify(16, {i: 1, j: sign}, {k: 1, ell: other})
+    for d in (16, 32, 64):
+        s = z.signs(d)
+        h = d // 2
+        for x, y in z.diagonal(s, True):
+            verify(d, x, y)
+            verify(d, x, {i ^ h: a if i < h else -a for i, a in y.items()})
+        x, y = next(z.tree(s, 1, [i for i in range(2, d) if i not in (h, h + 1)]))
+        verify(d, x, y)
+        for axis in (0, h):
+            with pytest.raises(ValueError, match="outside pure halves"):
+                z.check_pair(s, x | {axis: 1}, y)
+        s[next(iter(x))][next(iter(y))] *= -1
+        with pytest.raises(ValueError, match="nonzero product"):
+            z.check_pair(s, x, y)
+    s = z.signs(64)
+    for t in (0, 32):
+        if z.block(s, t, False) != 60:
+            raise AssertionError("bridge omission")

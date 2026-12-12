@@ -123,7 +123,7 @@ algebra. Anticommutation gives a coefficient ±2.
 For u = (i,0), v = (j,0) the second component is d(ij) − (dj)i.
 For the scalar coordinate of d choose distinct pure i,j, giving 2ij.
 For each pure coordinate take i equal to its unit and j a different
-pure unit. The coefficient is i(ij) − (ij)i = −2j. These products use
+pure unit. The contribution is i(ij) − (ij)i = −2j, with coefficient −2. These products use
 only the quaternion table on two distinct basis units. Indeed their
 squares are −1, their product is a signed third unit, and skewness of
 left and right multiplication gives the cyclic products by transposition.
