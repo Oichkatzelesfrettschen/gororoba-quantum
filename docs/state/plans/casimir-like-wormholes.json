@@ -14,7 +14,7 @@
   "state": "active",
   "scope": "General-omega identities, tidal and transit bounds, the evidence ladder (Lamoreaux, Schine, White 2021, Mallett, arXiv:2506.05534), radial stability of even modes under declared closures, the Lean successor module in gororoba-math, and adjudication of the private ChatGPT wormhole and Casimir claims; no provider jobs.",
   "owner": "casimir-like-wormholes research",
-  "next_action": "Open: the certificates of the even branch of the stiffness law (kernel bound uniform in kappa, inward leg, inner enclosures, error-bounded count); the Rust module from the Lean statements; a calibrated search for complex roots of the stiffness law on the slope closure. The plate-realism and throat-response steps closed on predictions-first records. The odd-gauge and tangential-response step closed on predictions-first records. The model-independent step closed on its stop report. The engineering budget record step closed on its exact record. The even-branch count and identity step closed on its stop reports.",
+  "next_action": "Open: the certificates of the even branch of the stiffness law (kernel bound uniform in kappa, inward leg, inner enclosures, error-bounded count); the Rust module from the Lean statements; for the stiffness law on the slope closure, a calibrated search for complex roots and a zero-energy outer condition below C = 8 sqrt(5) - 16, where the robin start is complex. The plate-realism and throat-response steps closed on predictions-first records. The odd-gauge and tangential-response step closed on predictions-first records. The model-independent step closed on its stop report. The engineering budget record step closed on its exact record. The even-branch count and identity step closed on its stop reports.",
   "reconciliation": {
     "status": "verified",
     "note": "Audited against main c6ad55197 and the merged PRs 1146 to 1148 and gororoba-math 172; the omega = 3 reproduction keeps its bytes and the extensions live in two new scripts."
@@ -3361,13 +3361,13 @@
       "state": "done",
       "receipts": [
         {
-          "result": "response.json answers E5 and E6. E5: on the slope closure plus a radial stiffness C/r^5 the real growing even root stays in Re(s) > 0 at every C = 0 to 10 (s^2 from 2.2197 to 1.663, e-folding time 0.6712 to 0.7755 r0/c), so no neutral root exists on the range and S1 and S4 of the prediction fail, S2 holds and S3 stays untested; the isotropic control reproduces the neutral root 3.2770 through the same code, and the box winding count failed its doubled-sampling rule and is not in the record. E6: exact budgets at seven shell radii; T1 to T5 hold, so a Schwarzschild-matched shell with sigma = 0 and P > 0 has a smaller two-sided budget than the bare throat in M_r and M_E, which meets the item's falsifier, and cut and paste raises both.",
-          "observed_at": "2026-12-12T00:48:44Z",
-          "revision": "c7e287a643c8f6927e0e74cb354df56cff2268a8",
+          "result": "response.json answers E5 and E6. E5: on the slope closure plus a radial stiffness C/r^5, successive seeded solves keep the real growing even root in Re(s) > 0 at each integer C = 0 to 10, every row passing its convergence and agreement gates (s^2 from 2.2197 to 1.663, e-folding time 0.6712 to 0.7755 r0/c), and W(0; C) keeps one sign on C = 2 to 10 while its robin start is complex below C = 8 sqrt(5) - 16; no neutral point was found on the grid, so S1 fails there, S2 holds, and S3 and S4 stay untested since the record holds no pair search; the isotropic control reproduces the neutral root 3.2770 through the same code, and the box winding count failed its doubled-sampling rule and is not in the record. E6: exact budgets at seven shell radii; T1 to T5 hold, so a Schwarzschild-matched shell with sigma = 0 and P > 0 has a two-sided budget smaller in magnitude than the bare throat's in M_r and M_E, which meets the item's falsifier, and cut and paste makes both larger in magnitude.",
+          "observed_at": "2026-12-12T01:43:01Z",
+          "revision": "4c519e0559716a64c171842c366c41eaed4c7898",
           "evidence": [
             {
               "ref": "docs/evidence/cataldo-throat-response/response.json",
-              "sha256": "9694ce87341e8231d3ee9e126a63218c6f3c1748c920397204855a37bf2d6468"
+              "sha256": "8c849873f62327122027dbd37f42e70e066293821dcb5e03dbead6facb31bec9"
             },
             {
               "ref": "docs/evidence/cataldo-throat-response/prediction.md",
