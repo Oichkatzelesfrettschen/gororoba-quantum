@@ -119,6 +119,6 @@ The Advisor read the further readers' findings and their dispositions against th
 
 | # | Finding | Disposition |
 |---|---|---|
-| A5 | the 328 s `--check` ran on a patched tree before the last README edits, and the final verify at bf6b464bd skipped it | fixed: `--check` runs at the head that carries this row (below) |
+| A5 | the 328 s `--check` ran on a patched tree before the last README edits, and the final verify at bf6b464bd skipped it | fixed: `--check` PASS at b0790008e in 314 s, response.json unchanged (8c849873...) |
 | A6 | the further readers' dispositions | holds: H16 stands as a boundary |
 | A7 | the two pull requests both edit `docs/notes/topics/flagship-derivations.md` and conflict there | fixed by order: this one merges first, and the stability verdicts branch merges `main` and reruns its checks before its hosted round |
