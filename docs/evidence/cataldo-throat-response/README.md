@@ -83,7 +83,7 @@ At s^2 = 0 its discriminant is `l^2 (gamma^2 - 4 beta)`.
 
 | Id | Predicted | Outcome |
 |---|---|---|
-| S1 | one neutral C* in [3.0, 6.0], above the isotropic 3.277 | **fails** on the tracked branch at the integer C of the grid: it stays at s^2 >= 1.663 and the walk never stops, so no threshold search starts. On C = 2 to 10 the sign of `W(0; C)` never changes; the isotropic control's changes between C = 3 and 4, beside its threshold. A neutral point between grid points or on another branch is not excluded. |
+| S1 | one neutral C* in [3.0, 6.0], above the isotropic 3.277 | **fails** on the tracked branch at the integer C of the grid: it stays at s^2 >= 1.663 and the walk never stops, so no threshold search starts. On C = 2 to 10 the sign of `W(0; C)` never changes, and `validate_e5` requires `W(0; 3)` and `W(0; 6)` to share a sign, which one simple neutral point in [3, 6] would break; the isotropic control's changes between C = 3 and 4, beside its threshold. A neutral point between grid points or on another branch is not excluded. |
 | S2 | below C* every tracked root has Re(s) > 0 | holds at all eleven integer C, each row accepted |
 | S3 | a growing oscillating pair above C* | untested: the record holds no pair search |
 | S4 | the pair's e-folding time at C = 10 between 5 and 50 | untested: the record holds no pair search. The real root at C = 10 has time 0.7755, so the throat grows at least that fast there. |
@@ -120,15 +120,20 @@ in the modes. s^2 falls by 0.0996 from C = 0 to 1 here, and by 0.266 on the isot
   failed the prediction's own convergence rule and is not in the record.
 - The record therefore makes no statement about complex roots on the slope closure, and none about the fastest mode.
 - **Exploratory, after the record:** the finite-difference spectrum of the stability search was run on this law.
-  - Setup: `_spectrum` of `scripts/cataldo_wormhole_stability.py` on the combined coefficients, scale 2.0,
-    eigenvalues kept when `_converged` matches them between n = 600 and 1200.
-  - At each integer C from 0 to 10 it gives one positive real eigenvalue within 4e-4 of the tracked s^2 (2.2197 to
-    1.6626) and no converged complex pair.
-  - The same procedure on the isotropic law finds the pair at C = 10 (s^2 = -1.658 ± 0.177i) at n = 600 against 1200
-    and at 1200 against 2400, and the real roots 0.8684 and 0.3376 at C = 0 and 2. So the method sees a pair where
-    one is known.
-  - The exploration ran after the record, under no prediction. A prediction for this pair search, committed before
-    a run on fresh C, is the next check that can move S3 and S4.
+  - Command: `"$PYTHON" -B -W error scripts/cataldo_throat_response.py --explore-spectrum`, 23 s on the
+    workstation. It runs `spectrum_probe` at both map scales of the stability search (2.0 and 4.0), and counts an
+    eigenvalue when `_converged` matches it between n and 2n.
+  - Slope law, n = 600 against 1200: at each integer C from 0 to 10 the method gives one positive real eigenvalue,
+    within 4e-4 of the tracked s^2 (1.6626 and 1.6622 at C = 10). It finds no converged complex pair.
+  - Isotropic law, each C at n = 600 and 1200:
+    - C = 0 and 2 give the real roots 0.8684 and 0.3376.
+    - C = 10 gives the pair s^2 = -1.658 ± 0.177i in all four runs.
+    - C = 4 gives no eigenvalue at scale 2.0 with n = 600. Its three other runs give a value near s^2 = -0.19 with
+      `|Im(s^2)| <= 0.001`, at the edge of the method's tolerance. That matches the retained `stiff:4` verdict:
+      unresolved, a complex candidate without a converged match across map scales.
+  - So the method sees a well-separated pair where one is known, and leaves a near-real candidate undecided.
+  - The exploration ran after the record, under no prediction. A prediction for this pair search, committed before a
+    run on fresh C, is the next check that can move S3 and S4.
 
 ## E6: matched shells
 

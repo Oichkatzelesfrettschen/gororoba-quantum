@@ -489,6 +489,32 @@ def w_zero_sign(item: tuple[str, Fraction, float]) -> int | str:
     return 1 if wn[0].real > 0 else -1
 
 
+def spectrum_probe(item: tuple[str, int, float, int]) -> dict[str, Any]:
+    """Exploratory: the converged finite-difference spectrum of the stiffness law at one C, map scale and grid pair.
+
+    The slope law adds the stiffness difference to the slope closure as StiffSlope does; the isotropic law is the
+    retained stiff:C closure. An eigenvalue counts when cws._converged matches it between n and 2 n.
+    """
+    law, c, scale, n = item
+    if law == "slope":
+        fs, weight, _ = cws._background_lambdas(Fraction(3), "slope")
+        stiff, _, _ = cws._background_lambdas(Fraction(3), f"stiff:{c}")
+        bare, _, _ = cws._background_lambdas(Fraction(3), "stiff:0")
+        coeffs = [lambda y, f=f, a=a, b=b: f(y) + (a(y) - b(y)) for f, a, b in zip(fs, stiff, bare, strict=True)]
+    else:
+        coeffs, weight, _ = cws._background_lambdas(Fraction(3), f"stiff:{c}")
+    conv = cws._converged(cws._spectrum(coeffs, weight, 2 * n, scale), cws._spectrum(coeffs, weight, n, scale))
+    reals = sorted((round(v.real, 4) for v in conv if v.real > 1e-6 and abs(v.imag) < 1e-4), reverse=True)
+    pairs = sorted({(round(v.real, 3), round(abs(v.imag), 3)) for v in conv if abs(v.imag) >= 1e-4})
+    return {"law": law, "c": c, "scale": scale, "n": n, "real_growing_s2": reals, "pairs_s2": pairs}
+
+
+SPECTRUM_PROBES: tuple[tuple[str, int, float, int], ...] = tuple(
+    [("slope", c, scale, 600) for c in range(11) for scale in cws.GRID_SCALES]
+    + [("isotropic", c, scale, n) for c in (0, 2, 4, 10) for scale in cws.GRID_SCALES for n in (600, 1200)]
+)
+
+
 def threshold(item: tuple[str, Fraction, Fraction, float]) -> dict[str, Any]:
     """C at which W(s^2 = 0; C) = 0 for the decaying outer root, Illinois regula falsi on [a, b]."""
     base, a, b, l_out = item
@@ -591,6 +617,10 @@ def validate_e5(rec: dict[str, Any], control: dict[str, Any]) -> None:
     require(first["c"] == "0" and first.get("growth_time") == "0.6712", f"C = 0 slope root moved: {first}")
     grid = [str(c) for c in REAL_GRID]
     require([r["c"] for r in rec["real_branch"]] == grid[: len(rec["real_branch"])], "the tracked grid has a gap")
+    if rec["neutral_c"] is None:
+        # One simple neutral point in [3, 6], the range S1 predicts, would give W(0; 3) and W(0; 6) opposite signs.
+        ends = (rec["w0_sign"]["3"], rec["w0_sign"]["6"])
+        require(ends[0] in (1, -1) and ends[0] == ends[1], f"W(0) changes sign or is complex on [3, 6]: {ends}")
 
 
 def verdicts_e5(rec: dict[str, Any]) -> dict[str, Any]:
@@ -672,6 +702,7 @@ def run_self_test() -> None:
         "base": "slope",
         "neutral_c": None,
         "real_branch": [{**full[0], "growth_time": "0.6712"}, *full[1:]],
+        "w0_sign": {str(c): -1 for c in REAL_GRID},
     }
     validate_e5(good, control)
     verdict = verdicts_e5(good)
@@ -702,6 +733,10 @@ def run_self_test() -> None:
         "the tracked grid has a gap",
         lambda: validate_e5({**good, "real_branch": [good["real_branch"][0], full[2]]}, control),
     )
+    rejection(
+        "W(0) changes sign or is complex on [3, 6]",
+        lambda: validate_e5({**good, "w0_sign": {**good["w0_sign"], "6": 1}}, control),
+    )
     truncated = {**good, "real_branch": good["real_branch"][:5]}
     require(verdicts_e5(truncated)["S2_real_root_growing_below"] is False, "S2 accepts a truncated branch")
     split = {
@@ -723,10 +758,17 @@ def main() -> int:
     group.add_argument("--check", type=Path, help="recompute and require byte equality with PATH")
     group.add_argument("--self-test", action="store_true", help="run the controls")
     group.add_argument("--explore", action="store_true", help="print the raw E5 search and E6 record")
+    group.add_argument(
+        "--explore-spectrum", action="store_true", help="print the exploratory finite-difference spectrum rows"
+    )
     args = parser.parse_args()
     if args.self_test:
         run_self_test()
         print("cataldo_throat_response self-test: PASS")
+        return 0
+    if args.explore_spectrum:
+        for row in ordered_map(spectrum_probe, list(SPECTRUM_PROBES), min_items=1):
+            print(json.dumps(row), flush=True)
         return 0
     if args.explore:
         e6rec = e6_record()
