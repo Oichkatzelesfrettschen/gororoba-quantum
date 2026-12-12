@@ -7,6 +7,7 @@ record check of tests/test_cli_record_checks.py, and the full self-test is a gat
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from typing import Any
 
 import cataldo_stability_verdicts as csv_
@@ -28,7 +29,9 @@ def refused(reason: str, action: Any) -> None:
         action()
 
 
-def spectra(lo2: list[complex], hi2: list[complex], lo4: list[complex], hi4: list[complex]) -> dict[str, Any]:
+def spectra(
+    lo2: Sequence[complex], hi2: Sequence[complex], lo4: Sequence[complex], hi4: Sequence[complex]
+) -> dict[str, Any]:
     return {
         "2.0": (np.array(lo2, dtype=complex), np.array(hi2, dtype=complex)),
         "4.0": (np.array(lo4, dtype=complex), np.array(hi4, dtype=complex)),

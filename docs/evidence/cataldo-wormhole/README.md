@@ -156,6 +156,7 @@ The prediction named an Ubuntu 24.04 userland with glibc 2.39. The container tha
 | native Zen 4 (design) | AVX-512 | SkylakeX | sha256 `8fa49bae...`, 11 s |
 | `OPENBLAS_CORETYPE=Haswell` (design) | AVX-512 | Haswell | equal, 12 s |
 | Intel SDE `-hsw` (held out) | X86_V3 | Haswell | equal, 82 s |
+| runner image `ci/runner_image.sh` (after the prediction) | AVX-512 | SkylakeX | `--check` PASS, 18 s; the image supplies the runner's libm and Python build |
 
 The shooting replay and `docs/evidence/cataldo-stability-shooting/shooting.json` stay bound to the identity that
 wrote them, as below.
@@ -201,4 +202,4 @@ reports the run as its P6.
 
 Gates `core-cataldo-wormhole-bounds-replay` and `core-cataldo-wormhole-ledger-replay`; the growth-times record
 replays in `core-record-check-08` and its controls run in `core-self-test-09`; the stability verdicts record replays in
-`core-record-check-06` and its controls run in `core-self-test-11`.
+`core-record-check-12` and its controls run in `core-self-test-11`.
