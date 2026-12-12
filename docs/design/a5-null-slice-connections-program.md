@@ -128,11 +128,11 @@ digest reference in the record (a digest reference per table, the pattern of the
 
 ## Next computations, with acceptance checks
 
-1. **Nilpotent variety.** Done: over F_p (p odd) the nilpotents of A_n are the nonzero pure imaginary vectors of norm 0
+1. **Nilpotent variety.** Done: over F_p (p odd) the nonzero square-zero elements of A_n are the nonzero pure imaginary vectors of norm 0
    (proved for every n from x^2 = 2 Re(x) x - N(x), A5-661), and the counts p^(2^n - 2) and
    p^(2^n - 2) + p^(2^(n-1) - 1) match by brute force at A_2 and A_3 over F_3, F_5, F_7 and at A_4 over F_3
-   ([counts](../evidence/a5-nilpotent-idempotent-counts/README.md)); the formulas for every odd p and n stay a hypothesis
-   (A5-662). The Euclidean cone of A5-623 is the slice's part of the variety.
+   ([counts](../evidence/a5-nilpotent-idempotent-counts/README.md)). The linked derivation proves both formulas for
+   every odd prime p and n >= 2 (A5-662). The Euclidean cone of A5-623 is the slice's part of the variety.
 2. **Albert anchor.** Done: dim Der(J_3(O)) = 52 over Q under the cd_core octonion convention, and the G_2 and su(3)
    covariance algebras of A5-619 as the entrywise stabilizers of J_3(R) and J_3(C_e2) inside it, as rank equalities
    (A5-663, [stabilizers](../evidence/a5-albert-derivation-stabilizers/README.md)).

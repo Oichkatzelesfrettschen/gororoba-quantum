@@ -61,10 +61,11 @@ used here. The seven enumerations check individual instances.
 ### Lean proof of A5-662
 
 For n ≥ 2 over a finite field of order q with trivial star and 2 nonzero,
-`CayleyDickson.Tower.card_square_zero_odd` counts q^(2^n - 2) elements
+`CayleyDickson.Tower.card_square_zero_odd` counts q^(2^n - 2) square-zero elements (x * x = 0),
 including zero. `CayleyDickson.Tower.card_nontrivial_idempotents_odd`
 counts q^(2^n - 2) + q^(2^(n-1) - 1) idempotents after excluding 0 and 1.
-Both theorems concern the Cayley-Dickson tower in Lean. The enumeration
+Both theorems concern the Cayley-Dickson tower in Lean. Equivalence with
+`cd_core.cd_sign` lies outside their statements. The enumeration
 above checks the Python product at the seven stated pairs.
 
 The source is `gororoba-math:lean/GororobaMath/CayleyDickson/OddFieldCounts.lean`
