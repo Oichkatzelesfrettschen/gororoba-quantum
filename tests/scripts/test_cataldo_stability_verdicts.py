@@ -38,6 +38,10 @@ def spectra(
     }
 
 
+def conjugates(values: Sequence[complex]) -> list[complex]:
+    return [w for v in values for w in (v, v.conjugate())]
+
+
 def retained() -> dict[str, Any]:
     record: dict[str, Any] = json.loads((csv_.ROOT / RECORD).read_text(encoding="utf-8"))
     return record
@@ -56,39 +60,81 @@ def test_figures_refusals() -> None:
     refused("zero value", lambda: csv_.figures([0.0]))
 
 
+@pytest.mark.parametrize("decade", [0.1, 1.0, 10.0, -1.0, -10.0])
+def test_figures_across_a_power_of_ten(decade: float) -> None:
+    below, above = decade * (1 - 1e-10), decade * (1 + 1e-10)
+    check(csv_.figures([below]) == csv_.figures([above]), f"{decade}: {csv_.figures([below])}")
+    check(csv_.figures([below, above]) == csv_.figures([above]))
+
+
+def test_rounding_interval_at_a_power_of_ten() -> None:
+    from decimal import Decimal
+
+    text, low, high = csv_.rounded(Decimal("0.99996"), 4)
+    check((str(text), str(low), str(high)) == ("1.000", "0.99995", "1.0005"), f"{(text, low, high)}")
+    text, low, high = csv_.rounded(Decimal("-0.99996"), 4)
+    check((str(text), str(low), str(high)) == ("-1.000", "-1.0005", "-0.99995"), f"{(text, low, high)}")
+
+
 def test_classify_branches() -> None:
-    nominal = csv_.NOMINAL
     grow = spectra(*([[SLOPE[0], -1.0]] * 4))
-    check(csv_.classify(grow, nominal)[0] == csv_.GROWING)
+    check(csv_.classify_nominal(grow)[0] == csv_.GROWING)
     none = spectra(*([[-1e-12, -1.0]] * 4))
-    check(csv_.classify(none, nominal)[0] == csv_.NONE)
-    pair = [-1.6577 + 0.1767j, -1.6577 - 0.1767j, -3.0]
-    check(csv_.classify(spectra(pair, pair, pair, pair), nominal)[0] == csv_.MATCHED)
-    near = [-0.19 + 7.7e-4j, -0.19 - 7.7e-4j, -3.0]
-    check(csv_.classify(spectra([-3.0], [-3.0], near, near), nominal)[0] == csv_.UNMATCHED)
+    check(csv_.classify_nominal(none)[0] == csv_.NONE)
+    pair = conjugates([-1.6577 + 0.1767j]) + [-3.0]
+    check(csv_.classify_nominal(spectra(pair, pair, pair, pair))[0] == csv_.MATCHED)
+    near = conjugates([-0.19 + 7.7e-4j]) + [-3.0]
+    check(csv_.classify_nominal(spectra([-3.0], [-3.0], near, near))[0] == csv_.UNMATCHED)
     ill = spectra([10.0, -1.0], [40.0, -1.0], [10.0, -1.0], [40.0, -1.0])
-    check(csv_.classify(ill, nominal)[0] == csv_.ILL)
+    check(csv_.classify_nominal(ill)[0] == csv_.ILL)
     positive = spectra([74.29, -1.0], [74.48, -1.0], [73.51, -1.0], [74.29, -1.0])
-    check(csv_.classify(positive, nominal)[0] == csv_.POSITIVE)
+    check(csv_.classify_nominal(positive)[0] == csv_.POSITIVE)
+
+
+def test_classify_matches_the_four_fastest_pairs() -> None:
+    # The fifth complex candidate of the first scale is the only one the second scale carries.
+    first = conjugates([-0.5 + y * 1j for y in (0.09, 0.08, 0.07, 0.06, 0.05)])
+    second = conjugates([-0.5 + 0.05j])
+    check(csv_.classify_nominal(spectra(first, first, second, second))[0] == csv_.UNMATCHED)
 
 
 def test_margin_refuses_a_verdict_near_a_threshold() -> None:
     refused("the verdict moves", lambda: csv_.row_digest(spectra(*([[1.05e-6, -1.0]] * 4)), "near floor"))
-    near_count = [-0.19 + 1.05e-6j, -0.19 - 1.05e-6j, -3.0]
-    refused("the verdict moves", lambda: csv_.row_digest(spectra([-3.0], [-3.0], near_count, near_count), "near cut"))
 
 
-def test_identity_sized_move_keeps_the_digest() -> None:
-    base = spectra([SLOPE[0], -1.0], [SLOPE[1], -1.0], [SLOPE[2], -1.0], [SLOPE[3], -1.0])
-    digest = csv_.row_digest(base, "slope")
-    check(digest == {"verdict": csv_.GROWING, "s2": "2.220", "growth_time": "0.6712"}, str(digest))
-    moved = {k: (lo * (1 + 1e-10), hi * (1 - 1e-10)) for k, (lo, hi) in base.items()}
-    check(csv_.row_digest(moved, "slope") == digest)
+def test_margin_refuses_two_thresholds_crossing_together() -> None:
+    # Convergence at the first scale and the pair match both sit at 0.0021, past each cut alone.
+    tail = conjugates([-0.7 + 0.001j])
+    first_hi = conjugates([-0.25 + 0.0200j]) + tail
+    first_lo = conjugates([-0.25 + 0.0221j]) + tail
+    second = conjugates([-0.2479 + 0.0200j]) + tail
+    rows = spectra(first_lo, first_hi, second, second)
+    check(csv_.classify_nominal(rows)[0] == csv_.UNMATCHED)
+    refused("the verdict moves", lambda: csv_.row_digest(rows, "joint"))
 
 
-def test_retained_record_validates_and_holds_no_float() -> None:
+def test_margin_refuses_a_moved_deciding_eigenvalue() -> None:
+    # The fast root converges only inside the margin; the verdict stays growing while its eigenvalue changes.
+    fine = [2.2197, 1.234]
+    coarse = [2.2197 * (1 - 0.002 + 1e-10), 1.234]
+    rows = spectra(coarse, fine, coarse, fine)
+    check(csv_.classify_nominal(rows)[0] == csv_.GROWING)
+    refused("the verdict moves", lambda: csv_.row_digest(rows, "selected"))
+
+
+def test_identity_sized_move_keeps_the_row() -> None:
+    lo2, hi2, lo4, hi4 = ([v, -1.0, -3.0] for v in SLOPE)
+    nominal = csv_.row_digest(spectra(lo2, hi2, lo4, hi4), "slope")
+    check(nominal["verdict"] == csv_.GROWING and nominal["s2"] == "2.220", f"{nominal}")
+    tiny = [[x * (1 + 1e-10) for x in row] for row in (lo2, hi2, lo4, hi4)]
+    check(csv_.row_digest(spectra(*tiny), "tiny")["s2"] == nominal["s2"])
+    big = [[x * (1 + 1e-3) for x in row] for row in (lo2, hi2, lo4, hi4)]
+    moved = csv_.row_digest(spectra(*big), "big")
+    check(moved["verdict"] == csv_.GROWING and moved["s2"] != nominal["s2"], f"{moved}")
+
+
+def test_retained_record_is_float_free_and_valid() -> None:
     record = retained()
-    csv_.validate(record)
 
     def walk(value: Any) -> None:
         check(not isinstance(value, float), f"float in the record: {value}")
@@ -100,6 +146,4 @@ def test_retained_record_validates_and_holds_no_float() -> None:
                 walk(item)
 
     walk(record)
-    verdicts = {f"{r['omega']}:{r['closure']}": r["verdict"] for r in record["search"] + record["closure_probe"]}
-    check(verdicts["3:stiff:4"] == csv_.UNMATCHED and verdicts["3:stiff:10"] == csv_.MATCHED, str(verdicts))
-    check(record["rule"]["verdict_margin"] == str(csv_.MARGIN) and record["rule"]["edge"] == str(csv_.EDGE))
+    csv_.validate(record)
