@@ -648,6 +648,8 @@ def test_linear_fit_returns_nan_unless_the_system_has_full_rank():
     np.testing.assert_allclose(_fit_linear_model(matrix, np.array([1.0, 2.0, 3.0, np.nan])), [1.0, 2.0], atol=1e-12)
     proportional = np.array([[1.0, 2.0], [2.0, 4.0], [3.0, 6.0]])
     require(np.isnan(_fit_linear_model(proportional, np.array([1.0, 2.0, 3.0]))).all())
+    identical = np.array([[1.0, 1.0], [2.0, 2.0], [3.0, 3.0]])
+    require(np.isnan(_fit_linear_model(identical, np.array([1.0, 2.0, 3.0]))).all())
     dependent = np.column_stack([matrix, matrix.sum(axis=1)])
     require(np.isnan(_fit_linear_model(dependent, np.array([1.0, 2.0, 3.0, 4.0]))).all())
     require(np.isnan(_fit_linear_model(matrix[:1], np.array([1.0]))).all())

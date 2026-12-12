@@ -33,14 +33,21 @@ def _source_pixel_mask(source, time, saturation_limit, saturation_dilation, extr
 
 
 def _fit_linear_model(matrix, values):
-    """Solve finite, full-rank systems without squaring their condition number."""
+    """Solve finite, full-rank systems without squaring their condition number.
+
+    gelsy declares a column dependent when the trailing diagonal entry of its pivoted QR factor falls
+    below cond times the leading one. Exact dependence leaves roundoff of one to three eps there, and
+    which side of cond = eps that value lands on follows the BLAS kernel, so the cutoff is
+    sqrt(eps) of the working precision (1.5e-8 in float64): the point where a solve keeps half its digits.
+    """
     matrix, values = np.asarray(matrix), np.asarray(values)
+    cutoff = float(np.sqrt(np.finfo(np.result_type(matrix, values, np.float32)).eps))
     failed = np.full(matrix.shape[1], np.nan)
     valid = np.isfinite(values) & np.isfinite(matrix).all(axis=1)
     if np.count_nonzero(valid) < matrix.shape[1]:
         return failed
     try:
-        fit, _, rank, _ = lstsq(matrix[valid], values[valid], lapack_driver="gelsy", check_finite=False)
+        fit, _, rank, _ = lstsq(matrix[valid], values[valid], cond=cutoff, lapack_driver="gelsy", check_finite=False)
     except (ValueError, np.linalg.LinAlgError):
         return failed
     return fit if rank == matrix.shape[1] and np.isfinite(fit).all() else failed
