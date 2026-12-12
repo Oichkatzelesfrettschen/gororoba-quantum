@@ -32,10 +32,10 @@ equivalence harness `scripts/tess_tglc_equivalence.py` and
 ## Commits no local reviewer read in full
 
 1dd8dd876 (docstring wording), 8d643c7e3 (evidence-record corrections; the red team read that head for the cutoff and
-the setup), and 84123d26f, e85eadca3 and the commit that adds this record (the cutoff change, its test, the measurement script, its QRNG seed allocations and its outputs). The
+the setup), and 84123d26f, e85eadca3 and the commit that adds this record (the cutoff change, its test, the measurement script, its QRNG seed allocations and its outputs), and d3c51c77a with the record commits after it (the parallel reference path that the hosted round asked for; its gate is the only check of it, and no reviewer, local or hosted, read it). The
 gate of the final head ran on an x86-64 compute host: ruff format and check, mypy on the touched files, the test file
 under the default dispatch, Prescott and Haswell (302 passed each), the seed ledger check (1312 literals accounted),
-the candidate archive regenerated with the unchanged sha256 `a5d75fb4...`, and the comparator at exit 0. The hosted Codex round reads the final diff.
+the candidate archive regenerated with the unchanged sha256 `a5d75fb4...`, and the comparator at exit 0. The hosted Codex round read e1367b8e6.
 
 ## Hosted Codex round
 
@@ -45,7 +45,7 @@ independent CPU-bound items through `parallel.ordered_map`. Fixed in d3c51c77a: 
 subtraction run through `parallel.ordered_map` with module-level picklable callables, and every numerical call of the
 reference stays stock tglc's or the harness's own. Measured on the compute host: the reference archive sha256
 `19361548...` is the same under one worker, four workers and the earlier serial run, `compare` passes at a maximum
-difference of 0.000e+00, ruff and mypy pass on the file, and the test file passes (302). No further round was requested.
+difference of 0.000e+00, ruff and mypy pass on the file, and the test file passes (302). No further round was requested. Each process that imports tglc prints the ESA Gaia archive notice that astroquery fetches on import: one line in the one-worker run and five in the four-worker run (parent and four workers), so every spawned worker of the reference path contacts the archive once.
 
 ## Retained material
 
