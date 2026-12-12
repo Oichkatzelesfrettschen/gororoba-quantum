@@ -8103,7 +8103,7 @@
       "evidence": [
         {
           "path": "docs/evidence/walk-control-scaffolding/exposure.json",
-          "sha256": "bc3b7dbf36b8bb60c2cb0732725f3eff45cef05f8e6160530c99b0907c192c91"
+          "sha256": "af52126eda802865d7ab18b2256eaef31651d75a90c71e9bb89be5a2d24438cf"
         },
         {
           "path": "results/live/2026-10-13T025444.603480Z/isa.qpy",
@@ -8142,7 +8142,7 @@
       "evidence": [
         {
           "path": "docs/evidence/walk-control-scaffolding/exposure.json",
-          "sha256": "bc3b7dbf36b8bb60c2cb0732725f3eff45cef05f8e6160530c99b0907c192c91"
+          "sha256": "af52126eda802865d7ab18b2256eaef31651d75a90c71e9bb89be5a2d24438cf"
         },
         {
           "path": "results/live/2026-10-13T025444.603480Z/isa.qpy",
@@ -8216,7 +8216,7 @@
       "evidence": [
         {
           "path": "docs/evidence/walk-control-scaffolding/exposure.json",
-          "sha256": "bc3b7dbf36b8bb60c2cb0732725f3eff45cef05f8e6160530c99b0907c192c91"
+          "sha256": "af52126eda802865d7ab18b2256eaef31651d75a90c71e9bb89be5a2d24438cf"
         },
         {
           "path": "results/live/2026-10-11T152922.787095Z/collect.json",
@@ -8262,7 +8262,7 @@
         },
         {
           "path": "docs/evidence/walk-control-scaffolding/exposure.json",
-          "sha256": "bc3b7dbf36b8bb60c2cb0732725f3eff45cef05f8e6160530c99b0907c192c91"
+          "sha256": "af52126eda802865d7ab18b2256eaef31651d75a90c71e9bb89be5a2d24438cf"
         }
       ],
       "documents": [
