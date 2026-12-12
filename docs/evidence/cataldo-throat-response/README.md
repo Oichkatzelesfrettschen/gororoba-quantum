@@ -119,8 +119,16 @@ in the modes. s^2 falls by 0.0996 from C = 0 to 1 here, and by 0.266 on the isot
   both closures. That includes the isotropic control at C = 10, where the retained answer is one pair. The count
   failed the prediction's own convergence rule and is not in the record.
 - The record therefore makes no statement about complex roots on the slope closure, and none about the fastest mode.
-- A calibrated pair search, with small disks about candidate roots as in the continuation script, and the
-  finite-difference spectrum of the stability search on this law are the two open checks.
+- **Exploratory, after the record:** the finite-difference spectrum of the stability search was run on this law.
+  - Setup: `_spectrum` of `scripts/cataldo_wormhole_stability.py` on the combined coefficients, scale 2.0,
+    eigenvalues kept when `_converged` matches them between n = 600 and 1200.
+  - At each integer C from 0 to 10 it gives one positive real eigenvalue within 4e-4 of the tracked s^2 (2.2197 to
+    1.6626) and no converged complex pair.
+  - The same procedure on the isotropic law finds the pair at C = 10 (s^2 = -1.658 ± 0.177i) at n = 600 against 1200
+    and at 1200 against 2400, and the real roots 0.8684 and 0.3376 at C = 0 and 2. So the method sees a pair where
+    one is known.
+  - The exploration ran after the record, under no prediction. A prediction for this pair search, committed before
+    a run on fresh C, is the next check that can move S3 and S4.
 
 ## E6: matched shells
 
