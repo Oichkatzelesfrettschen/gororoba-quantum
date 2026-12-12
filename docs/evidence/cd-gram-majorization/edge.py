@@ -102,7 +102,32 @@ def validate(rows: list[dict[str, float]]) -> None:
     )
 
 
+def summarize(rows: list[dict[str, float]]) -> dict[str, object]:
+    base.require(len(rows) == 8, "sample size")
+    fractions = np.array([r["count"] for r in rows]) / DIM
+    mean = float(fractions.mean())
+    localized = sum(r["exceedances"] <= 9 for r in rows)
+    return dict(
+        samples=rows,
+        mean=mean,
+        se=float(fractions.std(ddof=1) / np.sqrt(8)),
+        localized=localized,
+        fraction_held=0.004 <= mean <= 0.008,
+        localization_held=localized >= 4,
+    )
+
+
 def self_test() -> None:
+    control: list[dict[str, float]] = [dict(count=48, exceedances=9) for _ in range(8)]
+    positive = summarize(control)
+    base.require(positive["fraction_held"] and positive["localization_held"], "positive prediction control")
+    negative = summarize([dict(count=20, exceedances=10) for _ in range(8)])
+    base.require(not negative["fraction_held"] and not negative["localization_held"], "negative prediction control")
+    h = DIM // 2
+    indices = np.arange(h)
+    partners = (indices * 2053 + 137) % h
+    expected = np.array([base.cd_sign(h, int(i), int(j)) for i, j in zip(indices, partners, strict=True)])
+    base.require(np.array_equal(base.sign_array(h, indices, partners), expected), "4096 sign sample")
     a = np.arange(32, dtype=float) ** 2 - 17
     a /= np.linalg.norm(a)
     direct = base.left_matrix(base.table_for(32), a)
@@ -110,9 +135,22 @@ def self_test() -> None:
     eyes = plane(np.eye(16, dtype=complex))
     real = eyes @ np.block([[g.real, -g.imag], [g.imag, g.real]]) @ eyes.T
     base.require(np.linalg.norm(real - direct.T @ direct) < 1e-12, "realification")
+    unsplit = base.left_matrix(base.table_for(16), a[:16]) + 1j * conjugate(
+        base.left_matrix(base.table_for(16), conjugate(a[16:])) @ conjugate(np.eye(16))
+    )
+    base.require(np.linalg.norm(unsplit.conj().T @ unsplit - g) > 1e-4, "scalar mutant")
     base.require(np.linalg.norm(real - direct @ direct) > 1, "transpose mutant")
     x = np.eye(16)[:, 1:5]
     y = base.left_matrix(base.table_for(16), np.eye(16)[8]) @ x
+    mixed = (x + np.eye(16)[:, 9:13]) / np.sqrt(2)
+    jm = base.left_matrix(base.table_for(16), np.eye(16)[8]) @ mixed
+    for sign in (-1, 1):
+        base.require(abs(score(np.vstack((mixed, sign * jm)) / np.sqrt(2)) - 1) < 1e-12, "mixed graph")
+        operand = np.concatenate((x[:, 0], sign * y[:, 0]))
+        product = base.left_matrix(base.table_for(32), operand)
+        # Each column has two entries in {1, -1}. An equal or opposite pair gives an exact kernel vector.
+        columns = {tuple(col) for col in product.T}
+        base.require(len(columns) < 32 or any(tuple(-col) in columns for col in product.T), "zero divisor")
     base.require(abs(score(np.vstack((x, y)) / np.sqrt(2)) - 1) < 1e-12, "contained plane")
     base.require(score(np.eye(32)[:, [0, 8, 16, 24]]) == 0, "orthogonal plane")
 
@@ -128,16 +166,10 @@ def main() -> None:
     if args.self_test:
         return
     rows = base.parallel.ordered_map(sample, np.random.SeedSequence(SEED).spawn(8), min_items=1)
-    fractions = np.array([r["count"] for r in rows]) / DIM
-    data = dict(
-        samples=rows,
-        mean=float(fractions.mean()),
-        se=float(fractions.std(ddof=1) / np.sqrt(8)),
-        localized=sum(r["exceedances"] <= 9 for r in rows),
-    )
-    validate(rows)
+    data = summarize(rows)
     raw = (json.dumps(data, indent=1, sort_keys=True, allow_nan=False) + "\n").encode()
     if args.check:
+        validate(rows)
         base.require(args.check.read_bytes() == raw, "edge replay")
     else:
         args.out.write_bytes(raw)

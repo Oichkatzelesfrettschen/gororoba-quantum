@@ -47,7 +47,8 @@ Divide by four and maximize to obtain Fₙ₊₁(k) ≤ 2Fₙ(k).
 
 At level n the comparison list bₙ starts with the n−3 powers
 2^(n−3), …, 2, followed by two ones and enough zeros to reach d/4
-entries. Its sum is d/4. Octonion norm composition gives b₃ = (1,1).
+entries. By Propositions 3.13 and 3.20 every input has at least one quartet
+of value 1. Call any such entry a compulsory one. Its position can vary. The comparison list sums to d/4. Octonion norm composition gives b₃ = (1,1).
 
 Suppose bₙ₋₁ majorizes every list at level n−1. For 1 ≤ k ≤ n−3
 the first k entries of bₙ are twice the corresponding entries of
@@ -64,13 +65,20 @@ In particular μ₁ + μ₂ ≤ 3 · 2^(n−4) for n ≥ 4, including n = 4
 where the second entry is 1. By convexity, every convex function
 has its spectral sum bounded by its sum on bₙ with fourfold repetition.
 For the square this gives 4(2 + Σ_{j=1}^{n−3} 4ʲ) = (d²+32)/12.
-Strict convexity forces the comparison spectrum at equality. Its
+By the equality case of Karamata's inequality, strict convexity
+requires a permutation of the comparison list. Sorting gives that
+list itself. Its
 nullity d − 4n + 4 is maximal. Conversely Theorem 8.2 gives precisely
 this spectrum on the maximal-annihilator locus for n ≥ 4.
 Starting with e₁ in dimension eight and repeatedly taking
 (a,ia)/√2 with the newest unit i realizes it by Corollary 6.5.
-Each step preserves orthogonality to the next distinguished complex
-line since a and ia both have zero real part.
+Indeed the complex coefficients 1/√2 and i/√2 have cross-product
+norm 1/2. The starting vector is orthogonal to 1 and i. The real
+parts of a and ia vanish since Re(ia) = −⟨a,i⟩. These are the two
+distinguished coordinates at the next step. Corollary 6.5 preserves
+eight copies of 1 because the spectrum has no 1/2. It contributes
+four copies of 2 and doubles the remaining positive values with
+multiplicities unchanged. This gives the comparison list recursively.
 
 ## Limiting mass
 
@@ -84,8 +92,16 @@ For any weak limit ν of the mean measures, the uniform Wick bound
 m_{k+1}(d) ≤ (2k+1)!! bounds the kth moment tail beyond R by
 (2k+1)!!/R. Hence each fixed moment passes to ν. In the limit only
 pairings between even and odd positions survive, each contributing
-at most one, so m₂₃ ≤ 23!. To see the parity condition, read
-independent binary rows of the paired walk. Once every label and
+at most one, so m₂₃ ≤ 23!. For a fixed pairing the normalized
+contribution is the expectation of a product of signs times
+dᵏ/∏_{j=0}^{k−1}(d+2j) ≤ 1. The k labels and the trace starting
+coordinate are independent n-bit variables before this prefactor. To see the parity condition, read
+independent binary rows of the paired walk. Each edge toggles its
+label a between the endpoints b and a XOR b. Thus both b and a XOR b
+occur in the vertex list, including on transposed steps. A vertex
+form contains the starting coordinate, so even when a walk revisits
+a vertex the form is nonzero as a formal expression. Each label
+is itself a nonzero coordinate form. Once every label and
 vertex form has been nonzero at least once, each sign exponent equals
 the OR of the label and input vertex bits. This state persists and is
 reached almost surely because each of finitely many nonzero forms
@@ -93,7 +109,13 @@ has probability 1/2 to vanish per row. Twice the OR is the sum of
 the label bit and both endpoint bits. Summing around the walk and
 halving gives coefficient 1+j−i modulo two for a label at positions
 i and j. A nonzero character averages to zero on the next row.
-Thus at most k! pairings contribute at order k.
+For a same-parity pair, condition on the first n−1 rows. If all
+forms have already left the zero set, the last row contributes
+zero in expectation because that row is uniform independently of
+the earlier rows and their accumulated sign. The three forms tested
+by `sign_mask` for every edge have then all left the kernel. The remaining event has probability at most
+3k/2^(n−1) by the union bound on k labels and 2k vertices. Thus
+at most k! pairings contribute in the limit at order k.
 
 For q = x(x−1)(x−2), the recorded moments give
 W = ∫ (x−4)q² dν = 197991253/63247905. The integrand is nonpositive
@@ -106,6 +128,8 @@ Consequently ν((4,∞)) > 8/10¹⁰. A second polynomial
 p = (8x−1)(4x−5)(4x−11) gives
 ∫ xp² dν / ∫ p² dν = 25632403303537/5834732808609 > 4.393.
 The denominator is positive, so ν((4.393,∞)) > 0 as well.
+The moment source at 93374158d also gives the sharper support
+threshold 4.393300 by a matrix pencil with the same moments.
 The polynomial and Hölder order were selected by exploratory optimization.
 Neither calculation estimates the tail probability at finite dimension.
 
@@ -140,6 +164,7 @@ on the range of H give squared projection scores
 
     ‖H(X ∓ JY)‖²_op / 2.
 
+In code H zeros rows 0 and h/2 in the half-size array.
 Take the larger score. This measures the closest direction in the
 plane, without selecting any eigenvector inside a repeated eigenspace.
 For either sign Corollary 6.5 gives a nontrivial kernel on the graph.
@@ -147,6 +172,17 @@ The complex Haar reference preserves the complex structure, while
 other algebraic constraints on Gram eigenvectors can still affect
 the comparison. The rank criterion measures alignment with these
 two families and cannot identify a causal mechanism for outliers.
+
+The bounded self-test checks 4096 entries of the half-size sign table
+against the scalar implementation. It detects an exact kernel by equal
+or opposite columns for both signs at dimension 32 with x = e₁.
+It checks both verdicts on positive and refuting inputs.
+The mixed graph control exercises both halves of J and both signs.
+The solver requires at least two complex pairs above the guard
+to measure the top gap. Fewer leave the joint measurement unresolved.
+Only replay mode compares observed counts and scores with the retained
+results. The two prediction criteria use the mean and rank counts
+specified before sampling.
 
 The [exploratory comparison](blocks.py) repeats the first input and
 scores [each quartet above four](blocks.json) in increasing eigenvalue
@@ -166,9 +202,8 @@ Repeating eigenvalues within a quartet does not increase the sample size.
 
 The measurement uses Linux x86-64, Ryzen 5 5600X3D, CPython 3.14.7,
 NumPy 2.5.4 (X86_V3, OpenBLAS Haswell), SciPy 1.18.1, binary64 and two
-single-thread workers. The run takes 219.53 seconds in a 6 GiB scope
-with swap disabled and a 1500-second timeout. A single-input profile
-takes 66.87 seconds. The full byte check targets the same numerical
+single-thread workers. The [timing extract](timing.txt) records the initial run, profile and
+replays. A 6 GiB scope disables swap with a 1500-second timeout. The full byte check targets the same numerical
 stack. Small floating-point differences on another stack may change
 the bytes.
 
@@ -183,6 +218,7 @@ The separate certificate replay in the source PR computes those moments.
     git show d8a6dd58dcac56d4b9c6c5edd664e0b4c395540f:docs/evidence/cd-gram-limit/record.json >docs/local/limit.json
     "$PYTHON" -B -W error "$D/bounds.py" docs/local/limit.json --self-test
     "$PYTHON" -B -W error "$D/bounds.py" docs/local/limit.json --check "$D/bounds.json"
+    "$PYTHON" -B -W error -m pytest -q tests/test_cd_gram_majorization.py
     "$PYTHON" -B -W error "$D/edge.py" --self-test
     "$PYTHON" -B -W error "$D/edge.py" --check "$D/edge.json"
     "$PYTHON" -B -W error "$D/blocks.py" --check "$D/blocks.json"

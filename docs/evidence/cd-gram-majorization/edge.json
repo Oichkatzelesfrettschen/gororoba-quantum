@@ -1,4 +1,6 @@
 {
+ "fraction_held": true,
+ "localization_held": true,
  "localized": 8,
  "mean": 0.00677490234375,
  "samples": [
