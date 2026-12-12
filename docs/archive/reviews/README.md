@@ -7,6 +7,7 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [odd-field-citation/record.md](odd-field-citation/record.md) | Lean tower counts over odd finite fields and the scope of the Python enumeration |
 | [ibm-one-open-plan-account/record.md](ibm-one-open-plan-account/record.md) | codex gpt-6.2-sol high and agy Neon high for six rounds, then the Advisor and one hosted Codex round, on the one-account rule for IBM Open Plan cases (PRs 1238 and 1240), and the pair on its guard-test fix (PR 1243) |
 | [research-state-spectral-bound-proved/record.md](research-state-spectral-bound-proved/record.md) | codex gpt-6.2-sol medium and agy Neon medium, then the Advisor, on the citation of the full Lean proof of the spectral bound in the claim and the d = 8 sharpness sentence (PR 1236) |
 | [spinor-moment-hardware-case/record.md](spinor-moment-hardware-case/record.md) | codex gpt-6.2-sol high and agy Neon high, then the Advisor, on the six-qubit hardware case for the spinor-moment equality spinors (PR 1234) |
