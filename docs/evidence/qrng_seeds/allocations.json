@@ -1870,6 +1870,27 @@
    "value": 48362,
    "record": "docs/evidence/anu_qrng/draw-2026-11-28T081947Z.json",
    "index": 301
+  },
+  {
+   "path": "scripts/tess_tglc_equivalence.py",
+   "name": "SYNTHETIC_CUTOUT_SEED",
+   "value": 6764,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json",
+   "index": 1
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/rank_cutoff_measure.py",
+   "name": "DEPENDENT_MATRIX_SEED",
+   "value": 4151,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json",
+   "index": 2
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/rank_cutoff_measure.py",
+   "name": "CUTOUT_SEED",
+   "value": 15759,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json",
+   "index": 3
   }
  ],
  "runtime": [
