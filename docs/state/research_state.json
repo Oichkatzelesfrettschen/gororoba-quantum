@@ -4746,6 +4746,13 @@
       "run": "results/live/2026-11-30T191603.857846Z",
       "family": "pathion complex kernel map, twirl-target test (A_5, six qubits, ibm_kingston)",
       "question": "On one placement under one seed, which twirl target removes the real-twin offset c(e_1 + e_3) of the decoupled complex map: the repeat of the decoupling arm that bounds drift?"
+    },
+    {
+      "id": "ibm-kingston-gram-transfer",
+      "provider": "ibm",
+      "run": "results/live/2026-12-12T192346.637478Z",
+      "family": "pathion Gram classifier transfer",
+      "question": "Do all 16 signed patterns retain the correct side of 3/8 and meet the signal criteria on a fresh Kingston calibration?"
     }
   ],
   "claims": [
@@ -8103,7 +8110,7 @@
       "evidence": [
         {
           "path": "docs/evidence/walk-control-scaffolding/exposure.json",
-          "sha256": "bc3b7dbf36b8bb60c2cb0732725f3eff45cef05f8e6160530c99b0907c192c91"
+          "sha256": "c42113109d2c8e6c0f464ab4bf26fa8104bc7610313fdf7dcc108b57ab966ed7"
         },
         {
           "path": "results/live/2026-10-13T025444.603480Z/isa.qpy",
@@ -8142,7 +8149,7 @@
       "evidence": [
         {
           "path": "docs/evidence/walk-control-scaffolding/exposure.json",
-          "sha256": "bc3b7dbf36b8bb60c2cb0732725f3eff45cef05f8e6160530c99b0907c192c91"
+          "sha256": "c42113109d2c8e6c0f464ab4bf26fa8104bc7610313fdf7dcc108b57ab966ed7"
         },
         {
           "path": "results/live/2026-10-13T025444.603480Z/isa.qpy",
@@ -8216,7 +8223,7 @@
       "evidence": [
         {
           "path": "docs/evidence/walk-control-scaffolding/exposure.json",
-          "sha256": "bc3b7dbf36b8bb60c2cb0732725f3eff45cef05f8e6160530c99b0907c192c91"
+          "sha256": "c42113109d2c8e6c0f464ab4bf26fa8104bc7610313fdf7dcc108b57ab966ed7"
         },
         {
           "path": "results/live/2026-10-11T152922.787095Z/collect.json",
@@ -8262,7 +8269,7 @@
         },
         {
           "path": "docs/evidence/walk-control-scaffolding/exposure.json",
-          "sha256": "bc3b7dbf36b8bb60c2cb0732725f3eff45cef05f8e6160530c99b0907c192c91"
+          "sha256": "c42113109d2c8e6c0f464ab4bf26fa8104bc7610313fdf7dcc108b57ab966ed7"
         }
       ],
       "documents": [
