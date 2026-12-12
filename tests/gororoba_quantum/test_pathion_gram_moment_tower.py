@@ -115,3 +115,15 @@ def test_basis_summary_reproduces_every_nullity() -> None:
         tag = gt.operand_tag(operand)
         expect(summary[f"{tag}_nullity_count"], float(nullity))
         expect(round(summary[f"{tag}_nullity_hat"], 9), float(nullity))
+
+
+def test_transfer_retains_moments_and_detects_one_bad_wire() -> None:
+    group = gt.pathion_gram_transfer_group()
+    expect(len(group.members), 34)
+    laws = {m.name: m.ideal for m in group.members}
+    summary = group.summarize(laws)
+    expect(summary["pattern_misclassified"], 0)
+    np.testing.assert_allclose([summary[f"assignment_{i}"] for i in range(4)], 1)
+    laws["gram_readout_1"] = np.eye(16)[11]
+    damaged = group.summarize(laws)
+    np.testing.assert_allclose([damaged[f"assignment_{i}"] for i in range(4)], [1, 1, 0, 1])
