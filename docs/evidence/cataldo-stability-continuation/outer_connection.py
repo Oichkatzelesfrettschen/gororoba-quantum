@@ -4,13 +4,28 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
 from fractions import Fraction
 from math import factorial
 from pathlib import Path
+from typing import Any
 
 import sympy as sp
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[2] / "gororoba_quantum"))
+
+from parallel import ordered_map  # noqa: E402
+
+
+def check_degree(item: tuple[Any, Any, Any, int]) -> None:
+    num, ceiling, c, degree = item
+    q = sp.Poly(num.nth(degree), c)
+    if q.degree() != 2 or q.LC() <= 0 or q.discriminant() >= 0:
+        raise AssertionError(f"lower bound at degree {degree}")
+    bound = ceiling.nth(degree)
+    if bound.diff(c, 2) >= 0 or min(bound.subs(c, sp.Rational(16, 5)), bound.subs(c, 10)) < 0:
+        raise AssertionError(f"upper bound at degree {degree}")
 
 
 def check_global_potential_majorant() -> None:
@@ -25,13 +40,7 @@ def check_global_potential_majorant() -> None:
     ceiling = sp.Poly(sp.Rational(1033, 72) * den - num.as_expr(), x)
     if num.degree() != 4 or num.nth(0) != 0 or ceiling.degree() != 4 or ceiling.nth(0) <= 0:
         raise AssertionError("orders of the two sign tests")
-    for degree in range(1, 5):
-        q = sp.Poly(num.nth(degree), c)
-        if q.degree() != 2 or q.LC() <= 0 or q.discriminant() >= 0:
-            raise AssertionError(f"lower bound at degree {degree}")
-        bound = ceiling.nth(degree)
-        if bound.diff(c, 2) >= 0 or min(bound.subs(c, sp.Rational(16, 5)), bound.subs(c, 10)) < 0:
-            raise AssertionError(f"upper bound at degree {degree}")
+    ordered_map(check_degree, [(num, ceiling, c, degree) for degree in range(1, 5)], min_items=1)
     if ceiling.nth(4).subs(c, 10) != 0:
         raise AssertionError("lost the sharp limiting case")
 
