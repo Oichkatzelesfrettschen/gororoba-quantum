@@ -78,3 +78,37 @@ The 346 bound leaves a gap of two. A cap vector gives a kernel vector.
 Whether cap attainment implies maximal nullity stays open. The scalar
 commutant proof and the span argument make no claims about publication
 priority or formal verification.
+
+## Cap equality
+
+The [cap argument](../../../evidence/cd-alternativity-moment-max/cap.md)
+at 316b3d143 answers the remaining nullity question from b2903f0c5.
+The prediction at 17:12 UTC on 2026-12-12 specifies a positive graph
+for (e₁,e₂), both lift signs through dimension 64, nullities 4,16,44
+and rejection on a failed residual or successful graph sign reversal.
+The [integer tests](../../../../tests/scripts/test_cd_cap_graph.py)
+pass on the full four-column graphs and reject the swapped signs.
+Stacking the lower shifted Grams checks the distinct-space control.
+
+Neon high, Sonnet 5.5 high and Muse Ember free independently read the
+same proof draft. They recompute the signs with the second coordinate
+conjugated in the first product. Their input omits the source papers.
+They ask for the global cap before induction, scalar-axis reduction,
+circle invariance independent of uniqueness, purity before reversing
+products, and explicit hypotheses for the nullity recursion. The proof
+gives the reduction first. The arbitrary quaternion frame and lifted
+angle use BDI Theorem 7.1 and the recovered sign respectively.
+
+The acting review matches the v1 PDF digests to the source catalog.
+BDI Proposition 9.10, Theorem 10.2 and Corollary 11.2 supply the
+maximum, the recursion for both signs and the base kernel. BCDI
+Corollaries 4.8 and 7.3 bound the spectrum. Theorem 8.2 supplies the
+maximal-nullity direction. Definition 5.1 uses Im(a b*), resolving
+the apparent sign difference between Theorem 7.2 and Proposition 7.4.
+
+The preceding validation commands with tests/scripts/test_cd_cap_graph.py
+added to the focused run pass 45 cases and two replay gates. The pinned
+type, format and lint checks include the additional test module. The
+claim ledger, research state and 1984 Markdown files pass. The conclusion
+is a written deduction for real units. Its scope excludes formal
+verification and priority. The off-cap quartic question remains open.
