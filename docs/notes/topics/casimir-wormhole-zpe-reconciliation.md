@@ -732,7 +732,7 @@ Gap ledger, one disposition per item:
   = 3.5e-4 in units hbar c/r0^4, seven orders below the falsifier's 1e4, so the pre-registered rule (|k| >= 1e3 opens a
   four-dimensional mode sum) leaves the mode sum unscoped. A two-dimensional conformal field neither fires nor clears a
   falsifier stated for the four-dimensional minimally coupled scalar, so the falsifier of section 4 stands open.
-- **The femtometer comparisons: clarified**. "5,068 times" in the section "Exotic sources, species caps and small throats"
+- **The femtometer comparisons: resolved**. "5,068 times" in the section "Exotic sources, species caps and small throats"
   compares a femtometer with the electroweak length; the rotating hypercharge envelope at Omega l = 1 gives
   throats of at most 2.3e-26 to 2.6e-26 m, about 4e10 times below a femtometer (section above).
 
