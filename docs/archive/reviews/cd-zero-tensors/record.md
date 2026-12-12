@@ -120,3 +120,16 @@ cap equality, A5-761 to the tensor span and A5-762 to the rational
 commutant. The last two identifiers keep the claims distinct from
 the two slice claims in pull request 1253. The derivations and
 rank records keep their original bytes.
+
+## Dispatch and replay boundaries
+
+The hosted round identifies two defects. The three independent
+dimensions fall under the default threshold of 64, keeping both
+command modes serial even with workers available. The retained-byte
+comparison also runs in the regular test lane. Two dispatch controls
+fail on that revision. The producer sets the minimum count to two
+for these coarse tasks. The controls now reach the shared executor.
+One and three workers produce identical bytes. The on-demand check
+rejects a changed rank. The regular test exercises the small sedenion
+calculation and mutates an in-memory rank fixture. Only the on-demand
+gate compares the retained record.

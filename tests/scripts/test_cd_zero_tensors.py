@@ -1,6 +1,6 @@
 """Check the exceptional sectors against a dense character average and test the right nucleus witnesses."""
 
-import json
+import sys
 from itertools import product
 from pathlib import Path
 
@@ -44,11 +44,10 @@ def test_ranks_and_omissions() -> None:
     ranks = z.ranks(16)
     if sum(ranks) != 178 or ranks[0] != 12 or ranks[8] != 12:
         raise AssertionError("sedenion exception")
-    record = {str(d): z.ranks(d) for d in (16, 32, 64)}
+    record = {"16": ranks, "32": [27] * 32, "64": [59] * 64}
+    for d in (32, 64):
+        record[str(d)][0] = record[str(d)][d // 2] = d - 3
     z.validate(record)
-    saved = Path(__file__).resolve().parents[2] / "docs/evidence/cd-zero-tensors/ranks.json"
-    if saved.read_bytes() != (json.dumps(record, indent=1, sort_keys=True) + "\n").encode():
-        raise AssertionError("stale rank record")
     record["64"][32] -= 1
     with pytest.raises(ValueError, match="block rank"):
         z.validate(record)
@@ -114,3 +113,17 @@ def test_products_and_separate_equations() -> None:
     for t in (0, 32):
         if z.block(s, t, False) != 60:
             raise AssertionError("bridge omission")
+
+
+@pytest.mark.parametrize("mode", ["--out", "--check"])
+def test_dispatch_dimensions(mode: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    def intercept(count: int) -> None:
+        if count != 2:
+            raise AssertionError("worker count")
+        raise RuntimeError("pool selected")
+
+    monkeypatch.setattr(z.parallel, "workers", lambda: 2)
+    monkeypatch.setattr(z.parallel, "_executor", intercept)
+    monkeypatch.setattr(sys, "argv", ["cd_zero_tensors", mode, str(tmp_path / "ranks.json")])
+    with pytest.raises(RuntimeError, match="pool selected"):
+        z.main()

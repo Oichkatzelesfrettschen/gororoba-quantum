@@ -160,7 +160,7 @@ def main() -> None:
         print("zero tensor controls pass")
         return
     dims = [16, 32, 64]
-    result = {str(d): v for d, v in zip(dims, parallel.ordered_map(ranks, dims), strict=True)}
+    result = {str(d): v for d, v in zip(dims, parallel.ordered_map(ranks, dims, min_items=2), strict=True)}
     validate(result)
     raw = (json.dumps(result, indent=1, sort_keys=True, allow_nan=False) + "\n").encode()
     if args.check:
