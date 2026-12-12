@@ -253,12 +253,16 @@ def test_reflected_coefficients() -> None:
         z = p @ q + q @ p
         if min(square(first - second), square(z)) * n**2 < 4 * (n**2 - t) ** 2:
             raise AssertionError("paired extrema")
+
+        def predicted(coefficient: int, scale: int) -> int:
+            mixed = 6 * int(np.sum(first * second)) - square(z) - coefficient * t
+            return 2 * (square(first) + scale**4 * square(second) + scale**2 * mixed)
+
         for b in (1, 2):
             x = np.concatenate([u, b * v])
             g = left(x).T @ left(x)
-            mixed = 6 * int(np.sum(first * second)) - square(z) - 16 * t
-            predicted = 2 * (square(first) + b**4 * square(second) + b**2 * mixed)
-            if square(g) != predicted:
+
+            if square(g) != predicted(16, b) or (t > 0 and square(g) == predicted(15, b)):
                 raise AssertionError("mixed coefficient")
             rotated = np.concatenate([3 * u + 4 * b * v, 3 * b * v - 4 * u])
             if not np.array_equal(left(rotated).T @ left(rotated), 25 * g):
@@ -268,6 +272,8 @@ def test_reflected_coefficients() -> None:
     i, j, s, k, ell, r = sedenion_zero_divisor_corpus()[0]
     if check(np.array(vector({i: 1, j: s}, 16)), np.array(vector({k: 1, ell: r}, 16))) != 0:
         raise AssertionError("expected zero product")
+    if check(np.array(vector({1: 1, 10: 1}, 16)), np.array(vector({4: 1, 15: 1}, 16))) != 8:
+        raise AssertionError("normalized t = 2")
     middle_u = np.array(vector({1: 1, 2: 1, 3: 1, 10: 1}, 16))
     middle_v = np.array(vector({4: 1, 5: 1, 6: 1, 15: -1}, 16))
     if check(middle_u, middle_v) != 8:

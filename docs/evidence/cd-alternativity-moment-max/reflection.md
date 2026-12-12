@@ -70,5 +70,5 @@ tests](../../../tests/scripts/test_cd_alternativity_moment_max.py)
 evaluate the expansion before using either inequality. At common
 squared length N they use raw product norm squared N²t and multiply
 the two squared matrix norms by N² when testing the paired bounds.
-The cases include t = 0, 1/2 and 1. Replacing 16 by 15 in the test
+The cases include t = 0, 1/2, 1 and 2. Replacing 16 by 15 in the test
 formula fails the comparison against the full Gram trace.

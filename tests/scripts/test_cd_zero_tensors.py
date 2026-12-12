@@ -11,15 +11,16 @@ from flint import fmpz_mat
 from cd_core import cd_multiply_exact, cd_sign
 
 
-@pytest.mark.parametrize(("t", "rank"), [(0, 12), (1, 11), (8, 12)])
-def test_character_projection(t: int, rank: int) -> None:
-    d = 16
+@pytest.mark.parametrize(("d", "t", "rank"), [(16, 0, 12), (16, 1, 11), (16, 8, 12), (32, 0, 29)])
+def test_character_projection(d: int, t: int, rank: int) -> None:
     s = z.signs(d)
     rows = []
-    pairs = z.tree(s, 1, [i for i in range(2, d) if i not in (8, 9)]) if t == 1 else z.diagonal(s, False)
+    h = d // 2
+    vertices = [i for i in range(d) if i not in (0, h) and i ^ t not in (0, h)]
+    pairs = z.diagonal(s, True) if t in (0, h) else z.tree(s, t, vertices)
     for x, y in pairs:
-        if t == 8:
-            y = {i ^ 8: value if i < 8 else -value for i, value in y.items()}
+        if t == h:
+            y = {i ^ h: value if i < h else -value for i, value in y.items()}
         a, b = ([v.get(i, 0) for i in range(d)] for v in (x, y))
         if any(cd_multiply_exact(d, a, b)):
             raise AssertionError("rotation")
@@ -31,7 +32,7 @@ def test_character_projection(t: int, rank: int) -> None:
                 )
         if any(row[d * i + j] != (d * a[i] * b[j] if i ^ j == t else 0) for i, j in product(range(d), repeat=2)):
             raise AssertionError("character average")
-        if t in (0, 8) and any(sum(row[d * i + (i ^ t)] for i in range(k, k + 8)) for k in (0, 8)):
+        if d == 16 and t in (0, 8) and any(sum(row[d * i + (i ^ t)] for i in range(k, k + 8)) for k in (0, 8)):
             raise AssertionError("separate half sums")
         rows.append(row)
     if fmpz_mat(rows).rank() != rank:
@@ -97,6 +98,10 @@ def test_products_and_separate_equations() -> None:
         for x, y in z.diagonal(s, True):
             verify(d, x, y)
             verify(d, x, {i ^ h: a if i < h else -a for i, a in y.items()})
+        for t in (2, h + 1):
+            indices = [i for i in range(d) if i not in (0, h) and i ^ t not in (0, h)]
+            for x, y in z.tree(s, t, indices):
+                verify(d, x, y)
         x, y = next(z.tree(s, 1, [i for i in range(2, d) if i not in (h, h + 1)]))
         verify(d, x, y)
         for axis in (0, h):

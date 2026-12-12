@@ -11,7 +11,7 @@ from flint import nmod_mat
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
 import parallel  # noqa: E402
-from cd_core import cd_sign  # noqa: E402
+from cd_core import cd_multiply_exact, cd_sign  # noqa: E402
 
 Vector = dict[int, int]
 Table = list[list[int]]
@@ -101,6 +101,8 @@ def block(s: Table, t: int, bridge: bool = True) -> int:
         check_pair(s, x, y)
         row = [x.get(i, 0) * y.get(i ^ t, 0) for i in vertices]
         require(sum(a * s[i][i ^ t] for i, a in zip(vertices, row, strict=True)) == 0, "projection")
+        if d == 16 and t in (0, h):
+            require(sum(row[: h - 1]) == sum(row[h - 1 :]) == 0, "separate half sums")
         rows.append(row)
     return int(nmod_mat(rows, PRIME).rank()) if rows else 0
 
@@ -133,6 +135,17 @@ def self_test() -> None:
     for t in (0, 16):
         require(block(s, t, False) + 1 == block(s, t) == 29, "bridge")
     require(block(signs(8), 1) == 0, "division algebra")
+    small = signs(16)
+    require(block(small, 0) == block(small, 8) == 12, "sedenion split")
+    x, y = next(tree(small, 1, [i for i in range(2, 16) if i not in (8, 9)]))
+    left, right = ([v.get(i, 0) for i in range(16)] for v in (x, y))
+    require(not any(cd_multiply_exact(16, left, right)), "exact product")
+    try:
+        check_pair(small, x | {8: 1}, y)
+    except ValueError as error:
+        require(str(error) == "outside pure halves", "wrong support rejection")
+    else:
+        raise ValueError("accepted doubling axis")
 
 
 def main() -> None:

@@ -39,8 +39,7 @@ s(i,j) = cd_sign(d,i,j). Each block contributes one independent equation
 Each block contains d−4 columns except 0,h, which contain d−2.
 At d = 16 take a quaternion subalgebra H of the octonions containing
 a,b (two imaginary octonions lie in one, by alternativity, extending a
-dependent pair by an orthogonal imaginary unit, or choosing any
-quaternion copy if both vanish). Multiplication by H on either side preserves H⊥ by
+dependent pair by an orthogonal imaginary unit since x ≠ 0). Multiplication by H on either side preserves H⊥ by
 adjointness. Projecting xy onto H ⊕ H gives the product of x with the
 projected y in the division octonions. Thus c,f lie in H⊥. In blocks
 0 and h this forces the lower and upper sums to vanish separately:
