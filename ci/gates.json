@@ -5326,6 +5326,23 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_zero_tensors.py --check docs/evidence/cd-zero-tensors/ranks.json",
+      "name": "core-cd-zero-tensors",
+      "seconds": 5.0,
+      "replays": [
+        "docs/evidence/cd-zero-tensors/ranks.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_zero_tensors.py --self-test && \"$PYTHON\" -B -W error -O scripts/cd_zero_tensors.py --self-test",
+      "name": "core-cd-zero-tensors-control",
+      "seconds": 5.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_scalar_mutation.py --check docs/evidence/a5-scalar-mutation/result.json",
       "name": "core-a5-scalar-mutation",
       "seconds": 120.0,
