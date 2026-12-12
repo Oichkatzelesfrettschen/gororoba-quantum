@@ -90,6 +90,18 @@ def sample(seed: np.random.SeedSequence) -> dict[str, float]:
     )
 
 
+def validate(rows: list[dict[str, float]]) -> None:
+    base.require([r["count"] for r in rows] == [56, 48, 72, 56, 68, 56, 40, 48], "edge counts")
+    base.require(
+        all(0.99983 < r["score"] <= 1 and r["exceedances"] == 0 and 0.512 < r["null_mean"] < 0.514 for r in rows),
+        "localization",
+    )
+    base.require(
+        all(r["minimum"] > 4 + TOL and r["gap"] >= TOL and max(r["residual"], r["spread"]) <= TOL for r in rows),
+        "resolution",
+    )
+
+
 def self_test() -> None:
     a = np.arange(32, dtype=float) ** 2 - 17
     a /= np.linalg.norm(a)
@@ -123,6 +135,7 @@ def main() -> None:
         se=float(fractions.std(ddof=1) / np.sqrt(8)),
         localized=sum(r["exceedances"] <= 9 for r in rows),
     )
+    validate(rows)
     raw = (json.dumps(data, indent=1, sort_keys=True, allow_nan=False) + "\n").encode()
     if args.check:
         base.require(args.check.read_bytes() == raw, "edge replay")

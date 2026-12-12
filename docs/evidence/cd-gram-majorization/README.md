@@ -152,3 +152,37 @@ The [exploratory comparison](blocks.py) repeats the first input and
 scores [each quartet above four](blocks.json) in increasing eigenvalue
 order. All 14 scores exceed 0.9918. The leading quartet scores highest
 on this input. Strong alignment also occurs in the preceding blocks.
+
+## Dimension 8192
+
+The [eight samples](edge.json) have 56, 48, 72, 56, 68, 56, 40 and
+48 eigenvalues strictly above four. Their mean fraction is 0.00677490234375
+with sample standard error 0.00045616233 across inputs. The mean falls
+inside the predicted interval. The eight top scores exceed 0.99983.
+Each exceeds all 199 reference scores for its input (rank fraction
+1/200). The eight reference means lie between 0.512 and 0.514.
+Both preregistered criteria hold. The sampling unit is the operand.
+Repeating eigenvalues within a quartet does not increase the sample size.
+
+The measurement uses Linux x86-64, Ryzen 5 5600X3D, CPython 3.14.7,
+NumPy 2.5.4 (X86_V3, OpenBLAS Haswell), SciPy 1.18.1, binary64 and two
+single-thread workers. The run takes 219.53 seconds in a 6 GiB scope
+with swap disabled and a 1500-second timeout. A single-input profile
+takes 66.87 seconds. The full byte check targets the same numerical
+stack. Small floating-point differences on another stack may change
+the bytes.
+
+From the repository root use the replay interpreter and the record
+from the cited commit. The bounds script consumes the moment list.
+The separate certificate replay in the source PR computes those moments.
+
+    export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096
+    export GOROROBA_WORKERS=2 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+    D=docs/evidence/cd-gram-majorization
+    mkdir -p docs/local
+    git show d8a6dd58dcac56d4b9c6c5edd664e0b4c395540f:docs/evidence/cd-gram-limit/record.json >docs/local/limit.json
+    "$PYTHON" -B -W error "$D/bounds.py" docs/local/limit.json --self-test
+    "$PYTHON" -B -W error "$D/bounds.py" docs/local/limit.json --check "$D/bounds.json"
+    "$PYTHON" -B -W error "$D/edge.py" --self-test
+    "$PYTHON" -B -W error "$D/edge.py" --check "$D/edge.json"
+    "$PYTHON" -B -W error "$D/blocks.py" --check "$D/blocks.json"
