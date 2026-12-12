@@ -141,3 +141,7 @@ keeps both gate lists in `docs/notes/topics/flagship-derivations.md`, and takes 
 `--check` prints it beside the running platform. The workstation run that wrote it reproduced sha256 `4d968411...`
 in 22 s. The test file reads the retained record only for its structure and `validate`, and compares no
 recomputation with it.
+
+## Hosted Codex round (head d511030a7)
+
+The hosted round read d511030a7 and returned no findings.
