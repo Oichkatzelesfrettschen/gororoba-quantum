@@ -96,4 +96,5 @@ dispatch setting changed; that probe is not run here.
 
 The Advisor read the reconciliation and the run evidence after the medium round: the rerun evidence holds, and its
 findings on the first repair are items 7 to 9. After the high round it read the second repair, whose findings are
-items 17 to 22, and it reads this record last.
+items 17 to 22, and it reads this record last. Through the question tool (2026-12-12T15:56Z), the owner chose no further
+reader for the T3 offer.
