@@ -26,7 +26,11 @@ def saturation_compare_dtype(flux_dtype, limit):
     limit_dtype = np.asarray(limit).dtype
     if _kind_category(limit_dtype) > _kind_category(flux_dtype):
         return np.promote_types(flux_dtype, limit_dtype)
-    return np.promote_types(flux_dtype, np.min_scalar_type(limit))
+    narrow = np.min_scalar_type(limit)
+    if narrow.kind == "u" and flux_dtype.kind in "ifc" and limit < 2 ** (8 * narrow.itemsize - 1):
+        # An unsigned minimal type whose value also fits the signed type of its width promoted as that signed type.
+        narrow = np.dtype(f"i{narrow.itemsize}")
+    return np.promote_types(flux_dtype, narrow)
 
 
 def build_pixel_mask(flux, base_mask=None, saturation_limit=80000.0, saturation_dilation=1):
@@ -54,9 +58,13 @@ def build_pixel_mask(flux, base_mask=None, saturation_limit=80000.0, saturation_
     if saturation_limit is not None:
         if not np.isfinite(saturation_limit) or saturation_limit <= 0:
             raise ValueError("saturation_limit must be positive and finite, or None")
-        compare_dtype = saturation_compare_dtype(flux.dtype, saturation_limit)
-        flux = flux.astype(compare_dtype, copy=False)
-        limit = compare_dtype.type(saturation_limit)
+        limit = saturation_limit
+        # NumPy 1 and NumPy 2 both compare an integer flux with an integer limit exactly, including int64 against a
+        # uint64 limit above 2**63 - 1 where the promoted dtype is float64.
+        if not (flux.dtype.kind in "iu" and np.asarray(limit).dtype.kind in "iu"):
+            compare_dtype = saturation_compare_dtype(flux.dtype, saturation_limit)
+            flux = flux.astype(compare_dtype, copy=False)
+            limit = compare_dtype.type(saturation_limit)
         saturated = np.isfinite(flux) & (flux >= limit)
         if saturation_dilation:
             saturated = binary_dilation(saturated, iterations=int(saturation_dilation))

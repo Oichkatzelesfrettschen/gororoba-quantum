@@ -13,7 +13,7 @@ from scipy.interpolate import RegularGridInterpolator
 import tess.star_subtract as star_subtract
 from tess.astrometry import in_model_catalog, persistent_bad_pixels, propagate_catalog_positions
 from tess.effective_psf import _fit_linear_model, _low_flux_threshold, _target_psf_model, fit_psf, get_psf
-from tess.pixel_quality import build_pixel_mask
+from tess.pixel_quality import build_pixel_mask, saturation_compare_dtype
 from tess.star_source import model_catalog, source_from_arrays
 from tess.star_subtract import fit_cube, frame_subtractor, median_epsf_grid, subtract_star_model
 
@@ -168,35 +168,243 @@ def test_saturation_limit_just_above_the_float64_maximum_does_not_round_down_to_
     require(not mask.any())
 
 
-# Masks printed by the stock build_pixel_mask under NumPy 1.26.4 (value-based promotion) for a 3 x 4 image of ones whose
-# first pixels hold the listed values, at zero dilation.
+# Masks printed by the stock build_pixel_mask under NumPy 1.26.4 (CPython 3.11, tglc 0.8.1) for a 3 x 4 image of ones
+# whose first pixels hold the listed values, at zero dilation: flux dtype, leading pixel values, limit, row-major mask.
 NUMPY_1_SATURATION_MASKS = [
-    pytest.param(np.float32, [2**24, 2**24 + 2], np.int32(2**24 + 1), "010000000000", id="float32-int32-beyond-2**24"),
-    pytest.param(np.float32, [2**24, 2**24 + 2], np.int64(2**24 + 1), "010000000000", id="float32-int64-beyond-2**24"),
-    pytest.param(np.float32, [2**24, 2**24 + 2], 2**24 + 1, "010000000000", id="float32-python-int-beyond-2**24"),
-    pytest.param(np.float32, [65534, 65535, 65536], np.uint16(65535), "011000000000", id="float32-uint16"),
-    pytest.param(np.float32, [0.5, 1, 2], np.int64(1), "011111111111", id="float32-int64-one"),
-    pytest.param(np.float32, [0.5, 1, 2], np.int16(1), "011111111111", id="float32-int16-one"),
-    pytest.param(
-        np.float32, [79999.9, 80000.0, 80000.0078125], np.float32(80000), "011000000000", id="float32-float32"
+    ("float32", "[2**24, 2**24 + 2]", "np.int32(2**24 + 1)", "010000000000"),
+    ("float32", "[2**24, 2**24 + 2]", "np.int64(2**24 + 1)", "010000000000"),
+    ("float32", "[2**24, 2**24 + 2]", "2**24 + 1", "010000000000"),
+    ("float32", "[65534, 65535, 65536]", "np.uint16(65535)", "011000000000"),
+    ("float32", "[0.5, 1, 2]", "np.int64(1)", "011111111111"),
+    ("float32", "[0.5, 1, 2]", "np.int16(1)", "011111111111"),
+    ("float32", "[79999, 80000, 80001]", "80000", "011000000000"),
+    ("float32", "[79999.9, 80000.0, 80000.0078125]", "80000 + 1 / 512", "011000000000"),
+    ("float32", "[79999.9, 80000.0, 80000.0078125]", "np.float64(80000 + 1 / 512)", "011000000000"),
+    ("float32", "[79999.9, 80000.0, 80000.0078125]", "np.float32(80000)", "011000000000"),
+    ("float32", "[np.finfo(np.float32).max, 1e30]", "3.4028236e38", "000000000000"),
+    ("float32", "[np.finfo(np.float32).max, 1e30]", "np.float64(1e100)", "000000000000"),
+    ("float32", "[np.finfo(np.float32).max, 1e30]", "np.finfo(np.float32).max", "100000000000"),
+    ("float16", "[59968, 60000, 60032]", "np.float64(60016.0)", "001000000000"),
+    ("float16", "[60000, 65504]", "80000.0", "000000000000"),
+    ("float16", "[1000, 1000.5, 1001]", "1000.3", "011000000000"),
+    ("float16", "[60000, 65504]", "np.int32(65536)", "000000000000"),
+    ("float64", "[79999.99999, 80000.0]", "np.float32(80000)", "010000000000"),
+    ("float64", "[79999.99999, 80000.0]", "80000.0", "010000000000"),
+    ("float64", "[2**24, 2**24 + 1]", "np.int32(2**24 + 1)", "010000000000"),
+    (
+        "float64",
+        "[np.finfo(np.float64).max, 1.0]",
+        "np.longdouble(np.finfo(np.float64).max) + np.ldexp(np.longdouble(1), 969)",
+        "000000000000",
     ),
-    pytest.param(np.float32, [np.finfo(np.float32).max, 1e30], 3.4028236e38, "000000000000", id="float32-beyond-max"),
-    pytest.param(np.float16, [59968, 60000, 60032], np.float64(60016.0), "001000000000", id="float16-float64"),
-    pytest.param(np.float16, [60000, 65504], 80000.0, "000000000000", id="float16-beyond-max"),
-    pytest.param(np.float16, [60000, 65504], np.int32(65536), "000000000000", id="float16-int32-beyond-max"),
-    pytest.param(np.float64, [2**24, 2**24 + 1], np.int32(2**24 + 1), "010000000000", id="float64-int32"),
-    pytest.param(np.float64, [79999.99999, 80000.0], np.float32(80000), "010000000000", id="float64-float32"),
-    pytest.param(np.int32, [79999, 80000, 80001], 80000.0, "011000000000", id="int32-python-float"),
-    pytest.param(np.int16, [29999, 30000, 30001], np.float32(30000), "011000000000", id="int16-float32"),
+    ("longdouble", "[79999.9, 80000.0, 80000.0078125]", "np.float64(80000 + 1 / 512)", "001000000000"),
+    (
+        "longdouble",
+        "[80000, np.longdouble(80000) + np.ldexp(np.longdouble(1), -40)]",
+        "np.longdouble(80000) + np.ldexp(np.longdouble(1), -40)",
+        "010000000000",
+    ),
+    ("int32", "[79999, 80000, 80001]", "80000.0", "011000000000"),
+    ("int16", "[29999, 30000, 30001]", "np.float32(30000)", "011000000000"),
+    ("int16", "[99, 100, 101]", "100.000000001", "001000000000"),
+    ("uint16", "[99, 100, 101]", "100.000000001", "001000000000"),
+    ("int32", "[99, 100, 101]", "100.000000001", "001000000000"),
+    ("int16", "[99, 100, 101]", "99.999999999", "011000000000"),
+    ("uint16", "[99, 100, 101]", "99.999999999", "011000000000"),
+    ("int32", "[99, 100, 101]", "99.999999999", "011000000000"),
+    ("float32", "[99, 100, 101]", "100.000000001", "011000000000"),
+    ("uint64", "[2**53, 2**53 + 2]", "np.int64(2**53 + 1)", "010000000000"),
+    ("uint64", "[2**53, 2**53 + 2]", "2**53 + 1", "010000000000"),
+    ("int64", "[2**53, 2**53 + 2]", "np.uint64(2**53 + 1)", "010000000000"),
+    ("int64", "[2**53, 2**53 + 2]", "np.int64(2**53 + 1)", "010000000000"),
+    ("int64", "[2**63 - 1, 2**62]", "np.uint64(2**63 + 1)", "000000000000"),
+    ("int64", "[2**63 - 1, 2**62]", "2**63 + 1", "000000000000"),
+    ("int8", "[100, 127]", "200", "000000000000"),
+    ("int8", "[100, 127]", "np.int64(200)", "000000000000"),
+    ("int8", "[100, 127]", "np.int16(1000)", "000000000000"),
+    ("int8", "[100, 127]", "np.uint8(200)", "000000000000"),
+    ("int8", "[126, 127]", "127", "010000000000"),
+    ("uint8", "[200, 255]", "300", "000000000000"),
+    ("uint8", "[200, 255]", "np.int64(300)", "000000000000"),
+    ("uint8", "[200, 255]", "np.int32(70000)", "000000000000"),
+    ("uint8", "[254, 255]", "255", "010000000000"),
 ]
 
 
-@pytest.mark.parametrize(("dtype", "values", "limit", "expected"), NUMPY_1_SATURATION_MASKS)
-def test_saturation_limit_promotes_like_numpy_1_value_based_casting(dtype, values, limit, expected):
+@pytest.mark.parametrize(
+    ("dtype", "values", "limit", "expected"),
+    NUMPY_1_SATURATION_MASKS,
+    ids=[f"{dtype}-{limit}" for dtype, _, limit, _ in NUMPY_1_SATURATION_MASKS],
+)
+def test_saturation_limit_masks_like_numpy_1(dtype, values, limit, expected):
     flux = np.ones((3, 4), dtype=dtype)
-    flux.flat[: len(values)] = np.array(values, dtype=dtype)
-    mask = build_pixel_mask(flux, None, limit, 0)
+    flux.flat[: len(eval(values, {"np": np}))] = np.array(eval(values, {"np": np}), dtype=dtype)
+    mask = build_pixel_mask(flux, None, eval(limit, {"np": np}), 0)
     require("".join("1" if bit else "0" for bit in mask.ravel()) == expected)
+
+
+# result_type(array of the flux dtype, scalar limit) under NumPy 1.26.4: flux dtype, limit, comparison dtype.
+NUMPY_1_COMPARISON_DTYPES = """
+bool 200 int64
+bool np.int64(200) int64
+bool np.uint8(200) uint8
+bool 127 int64
+bool np.int8(127) int8
+bool 128 int64
+bool np.int64(9007199254740993) int64
+bool np.uint64(9223372036854775808) uint64
+bool 9223372036854775808 uint64
+bool np.uint64(18446744073709551615) uint64
+bool 100.000000001 float64
+bool np.float32(100.000000001) float32
+bool 65505.0 float64
+bool np.float16(65504.0) float16
+bool 3.5e38 float64
+bool np.longdouble(1e4000) float128
+bool 65536 int64
+int8 200 int16
+int8 np.int64(200) int16
+int8 np.uint8(200) int16
+int8 127 int8
+int8 np.int8(127) int8
+int8 128 int16
+int8 np.int64(9007199254740993) int64
+int8 np.uint64(9223372036854775808) float64
+int8 9223372036854775808 float64
+int8 np.uint64(18446744073709551615) float64
+int8 100.000000001 float64
+int8 np.float32(100.000000001) float32
+int8 65505.0 float64
+int8 np.float16(65504.0) float16
+int8 3.5e38 float64
+int8 np.longdouble(1e4000) float128
+int8 65536 int32
+uint8 200 uint8
+uint8 np.int64(200) uint8
+uint8 np.uint8(200) uint8
+uint8 127 uint8
+uint8 np.int8(127) uint8
+uint8 128 uint8
+uint8 np.int64(9007199254740993) uint64
+uint8 np.uint64(9223372036854775808) uint64
+uint8 9223372036854775808 uint64
+uint8 np.uint64(18446744073709551615) uint64
+uint8 100.000000001 float64
+uint8 np.float32(100.000000001) float32
+uint8 65505.0 float64
+uint8 np.float16(65504.0) float16
+uint8 3.5e38 float64
+uint8 np.longdouble(1e4000) float128
+uint8 65536 uint32
+int16 200 int16
+int16 np.int64(200) int16
+int16 np.uint8(200) int16
+int16 127 int16
+int16 np.int8(127) int16
+int16 128 int16
+int16 np.int64(9007199254740993) int64
+int16 np.uint64(9223372036854775808) float64
+int16 9223372036854775808 float64
+int16 np.uint64(18446744073709551615) float64
+int16 100.000000001 float64
+int16 np.float32(100.000000001) float32
+int16 65505.0 float64
+int16 np.float16(65504.0) float32
+int16 3.5e38 float64
+int16 np.longdouble(1e4000) float128
+int16 65536 int32
+int64 200 int64
+int64 np.int64(200) int64
+int64 np.uint8(200) int64
+int64 127 int64
+int64 np.int8(127) int64
+int64 128 int64
+int64 np.int64(9007199254740993) int64
+int64 np.uint64(9223372036854775808) float64
+int64 9223372036854775808 float64
+int64 np.uint64(18446744073709551615) float64
+int64 100.000000001 float64
+int64 np.float32(100.000000001) float64
+int64 65505.0 float64
+int64 np.float16(65504.0) float64
+int64 3.5e38 float64
+int64 np.longdouble(1e4000) float128
+int64 65536 int64
+uint64 200 uint64
+uint64 np.int64(200) uint64
+uint64 np.uint8(200) uint64
+uint64 127 uint64
+uint64 np.int8(127) uint64
+uint64 128 uint64
+uint64 np.int64(9007199254740993) uint64
+uint64 np.uint64(9223372036854775808) uint64
+uint64 9223372036854775808 uint64
+uint64 np.uint64(18446744073709551615) uint64
+uint64 100.000000001 float64
+uint64 np.float32(100.000000001) float64
+uint64 65505.0 float64
+uint64 np.float16(65504.0) float64
+uint64 3.5e38 float64
+uint64 np.longdouble(1e4000) float128
+uint64 65536 uint64
+float16 200 float16
+float16 np.int64(200) float16
+float16 np.uint8(200) float16
+float16 127 float16
+float16 np.int8(127) float16
+float16 128 float16
+float16 np.int64(9007199254740993) float64
+float16 np.uint64(9223372036854775808) float64
+float16 9223372036854775808 float64
+float16 np.uint64(18446744073709551615) float64
+float16 100.000000001 float16
+float16 np.float32(100.000000001) float16
+float16 65505.0 float32
+float16 np.float16(65504.0) float16
+float16 3.5e38 float64
+float16 np.longdouble(1e4000) float16
+float16 65536 float64
+float32 200 float32
+float32 np.int64(200) float32
+float32 np.uint8(200) float32
+float32 127 float32
+float32 np.int8(127) float32
+float32 128 float32
+float32 np.int64(9007199254740993) float64
+float32 np.uint64(9223372036854775808) float64
+float32 9223372036854775808 float64
+float32 np.uint64(18446744073709551615) float64
+float32 100.000000001 float32
+float32 np.float32(100.000000001) float32
+float32 65505.0 float32
+float32 np.float16(65504.0) float32
+float32 3.5e38 float64
+float32 np.longdouble(1e4000) float32
+float32 65536 float64
+float64 200 float64
+float64 np.int64(200) float64
+float64 np.uint8(200) float64
+float64 127 float64
+float64 np.int8(127) float64
+float64 128 float64
+float64 np.int64(9007199254740993) float64
+float64 np.uint64(9223372036854775808) float64
+float64 9223372036854775808 float64
+float64 np.uint64(18446744073709551615) float64
+float64 100.000000001 float64
+float64 np.float32(100.000000001) float64
+float64 65505.0 float64
+float64 np.float16(65504.0) float64
+float64 3.5e38 float64
+float64 np.longdouble(1e4000) float64
+float64 65536 float64
+"""
+
+
+@pytest.mark.parametrize("row", NUMPY_1_COMPARISON_DTYPES.split("\n")[1:-1])
+def test_saturation_compare_dtype_is_the_numpy_1_result_type(row):
+    dtype, limit, expected = row.split()
+    require(str(saturation_compare_dtype(np.dtype(dtype), eval(limit, {"np": np}))) == expected)
 
 
 @pytest.mark.skipif(bool(np.finfo(np.longdouble).max <= np.finfo(np.float64).max), reason="longdouble is float64 here")
