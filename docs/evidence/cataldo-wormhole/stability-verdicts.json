@@ -1,15 +1,15 @@
 {
  "background": [
   {
-   "kappa_rho_and_p_r": "exact at four sample points",
+   "kappa_rho_and_p_r": "residual zero at four sample points, 40-digit evaluation",
    "omega": "3"
   },
   {
-   "kappa_rho_and_p_r": "exact at four sample points",
+   "kappa_rho_and_p_r": "residual zero at four sample points, 40-digit evaluation",
    "omega": "1"
   },
   {
-   "kappa_rho_and_p_r": "exact at four sample points",
+   "kappa_rho_and_p_r": "residual zero at four sample points, 40-digit evaluation",
    "omega": "-3/2"
   }
  ],
@@ -63,6 +63,7 @@
  ],
  "collocation": {
   "grid": "Chebyshev collocation, n = 301, y = 4 x / sqrt(1 - x^2)",
+  "isotropic_agreement_below": "0.0001",
   "isotropic_top_s2": "0.8684",
   "stiff10_nearest_distance": "0.1777"
  },
@@ -96,20 +97,25 @@
  ],
  "control_ellis_bronnikov": {
   "growth_time": "0.8460",
-  "published": "0.846"
+  "master_equation_exact": true,
+  "published": "0.846",
+  "spread_below": "0.0001"
  },
  "rule": {
-  "edge": "1e-08",
+  "edge": "1E-8",
+  "margin_combinations": 6561,
   "max_figures": 4,
   "thresholds": {
    "agree": "0.002",
-   "conv": "0.002",
+   "conv0": "0.002",
+   "conv1": "0.002",
    "floor": "1e-06",
    "ill": "2.5",
    "imag": "1e-06",
    "match": "0.002",
    "pair": "0.002"
   },
+  "top_pairs": 4,
   "verdict_margin": "1.1"
  },
  "script": "scripts/cataldo_stability_verdicts.py",
@@ -118,6 +124,7 @@
    "closure": "slope",
    "growth_time": "0.6712",
    "omega": "3",
+   "oscillatory_candidate": false,
    "s2": "2.220",
    "verdict": "growing mode found, converged in resolution and map scale"
   },
@@ -125,6 +132,7 @@
    "closure": "isotropic",
    "growth_time": "1.073",
    "omega": "3",
+   "oscillatory_candidate": false,
    "s2": "0.868",
    "verdict": "growing mode found, converged in resolution and map scale"
   },
@@ -132,6 +140,7 @@
    "closure": "slope",
    "growth_time": "0.8460",
    "omega": "1",
+   "oscillatory_candidate": false,
    "s2": "1.397",
    "verdict": "growing mode found, converged in resolution and map scale"
   },
@@ -139,6 +148,7 @@
    "closure": "isotropic",
    "growth_time": "0.981",
    "omega": "1",
+   "oscillatory_candidate": false,
    "s2": "1.039",
    "verdict": "growing mode found, converged in resolution and map scale"
   },
@@ -157,16 +167,19 @@
   {
    "closure": "bronnikov:1/2:2",
    "omega": "1",
+   "oscillatory_candidate": false,
    "verdict": "none found in this bounded search"
   },
   {
    "closure": "bronnikov:9/10:4",
    "omega": "1",
+   "oscillatory_candidate": false,
    "verdict": "none found in this bounded search"
   },
   {
    "closure": "bronnikov:1/4:14",
    "omega": "1",
+   "oscillatory_candidate": false,
    "verdict": "none found in this bounded search"
   }
  ],

@@ -10,7 +10,7 @@ not only against its self-test.
 | [bounds.json](bounds.json) | `scripts/cataldo_wormhole_bounds.py` | the omega = 3 reproduction: Einstein residuals, tidal and traversability figures, null-energy integrals | 0.4 s, 85 MB |
 | [ledger.json](ledger.json) | `scripts/cataldo_wormhole_ledger.py` | general omega: the number ledger and the evidence ladder | 2.1 s, 137 MB |
 | [growth-times.json](growth-times.json) | `scripts/cataldo_growth_times.py` | omega = 3: the growth time of the growing even radial mode under the slope and the isotropic closure, as four-decimal strings | 8 s, 228 MB |
-| [stability-verdicts.json](stability-verdicts.json) | `scripts/cataldo_stability_verdicts.py` | the bounded mode search of `scripts/cataldo_wormhole_stability.py`, its shooting replay aside: each verdict with its deciding eigenvalues as decimal strings, both controls, the collocation cross-check | 11 s, all workers |
+| [stability-verdicts.json](stability-verdicts.json) | `scripts/cataldo_stability_verdicts.py` | the bounded mode search of `scripts/cataldo_wormhole_stability.py`, its shooting replay aside: each verdict with its deciding eigenvalues as decimal strings, both controls, the collocation cross-check | 12 s, all workers |
 
 **Evidence class.** Exact and numerical consequences of an assumed static metric. The records derive no physical
 source ([derivation index](../../notes/topics/flagship-derivations.md#cataldo-wormhole)).
@@ -109,16 +109,26 @@ bytes. The spectra are the coarse and the fine grid at each map scale.
 
 **Rules.**
 
-- **Verdict margin.** `classify()` transcribes the decision of the pinned `_search_row`, and must return the
-  pinned verdict. Each of seven thresholds is multiplied and divided, alone, by 1.1: the convergence match, the
-  complex-pair cut, the grid agreement, the pair match, the growth floor, the count cut and the ill-posed ratio. A
-  row is written only when every such run returns the nominal verdict.
+- **Verdict margin.** `classify()` transcribes the decision of the pinned `_search_row` and must return the pinned
+  verdict. Like the pinned search, it matches the four fastest complex candidates of each map scale. Eight thresholds
+  decide a verdict: the convergence match at each map scale, the complex-pair cut, the grid agreement, the pair
+  match, the growth floor, the count cut and the ill-posed ratio. The script runs `classify()` at every one of the
+  3^8 = 6561 combinations in which each threshold takes its nominal value, or that value multiplied or divided by
+  1.1. A row is written only when every combination returns the nominal verdict and the same deciding eigenvalue.
 - **Value strings.** A value is written at the most significant figures, up to four, at which its four
-  discretizations round alike. It is written only when each lies farther than 1e-8, relative, from every rounding end
-  at one to four figures.
-- **Guards.** Either guard stops the script before it writes.
+  discretizations round alike: half-even, from the exact binary value, with the exponent of the rounded value. It is
+  written only when each lies farther than 1e-8, relative, from both ends of its rounding interval at one to four
+  figures. A value just below and just above a power of ten writes one string.
+- **Raw checks.** Before rounding, the script checks the following:
+  - the GGS spread across its four grids, below 1e-4;
+  - the collocation top within 1e-4 of the isotropic omega = 3 eigenvalue;
+  - the collocation distance to the stiffness 10 pair, above 0.1;
+  - no oscillatory candidate on any search row that is not ill-posed, at any combination;
+  - none in the Bronnikov cases;
+  - the symbolic GGS master equation.
+- **Guards.** Every guard stops the script before it writes.
 - **Scale.** Between numeric identities an eigenvalue moves by about 1e-10 relative; between the four
-  discretizations it moves by about 1e-5. Both guards act on the second scale.
+  discretizations it moves by about 1e-5. The guards act on the second scale.
 
 **What the record holds.** Strings, integers and booleans only, so the runner-image ledger admits it without a
 binding, as `ci/runner_image_records.py` admits a float-free record.
@@ -129,6 +139,7 @@ binding, as `ci/runner_image_records.py` admits a float-free record.
 - The GGS growth time, 0.8460 against the published 0.846.
 - The Bronnikov 2013 cases and their mutant (s^2 0.685).
 - The collocation cross-check.
+- The background stress checks, as a zero residual in a 40-digit evaluation at four sample points.
 
 **What it drops.** The rounding-level maxima, the candidate counts and lists, and the signal-speed samples.
 
@@ -138,8 +149,8 @@ inside the pair cut of 4e-3, so the margin holds it. The counts that move betwee
 `3:beta:-100` (0 and 4 natively, 2 and 2 on the Haswell core), sit in a row whose verdict is decided before the
 counts are read.
 
-**Prediction and outcome.** [prediction-stability-verdicts.md](prediction-stability-verdicts.md) set the rule on two
-design identities and predicted the held-out one.
+**Prediction and outcome, first producer.** [prediction-stability-verdicts.md](prediction-stability-verdicts.md)
+set the rule on two design identities and predicted the held-out one.
 
 | Id | Prediction | Outcome |
 |---|---|---|
@@ -149,14 +160,33 @@ design identities and predicted the held-out one.
 | V4 | `--self-test` passes on that identity | held: 102 s |
 
 The prediction named an Ubuntu 24.04 userland with glibc 2.39. The container that ran was Ubuntu 26.04 with glibc
-2.43. The identity under test is the emulated CPU, which the dispatch readout confirms.
+2.43.
+
+**Revision.** The local review of the first producer found four defects that the held-out run could not show:
+
+- it matched every complex candidate rather than the pinned four;
+- it moved one threshold at a time and compared labels alone;
+- it split the string of a value at a power of ten;
+- it dropped or relaxed pinned checks (the GGS spread, the collocation bound, the candidate check on growing rows,
+  the symbolic GGS check).
+
+[prediction-stability-verdicts-revision.md](prediction-stability-verdicts-revision.md) records the fixes and predicts
+the held-out runs of the revised producer. Every verdict and value string of the first record survives the revision.
+
+| Id | Prediction | Outcome |
+|---|---|---|
+| R1 | Intel SDE `-hsw` under Ubuntu 26.04 (glibc 2.43) writes sha256 `952feea6...`; self-test passes | held: equal bytes in 85 s; self-test 101 s |
+| R2 | the same under Ubuntu 24.04 (glibc 2.39) | held: equal bytes in 80 s; self-test 96 s |
+| R3 | the runner image replays the record with `--check` | held: PASS, 22 s |
+| R4 | no margin or figure refusal | held |
 
 | Identity | numpy dispatch | OpenBLAS core | Bytes |
 |---|---|---|---|
-| native Zen 4 (design) | AVX-512 | SkylakeX | sha256 `8fa49bae...`, 11 s |
-| `OPENBLAS_CORETYPE=Haswell` (design) | AVX-512 | Haswell | equal, 12 s |
-| Intel SDE `-hsw` (held out) | X86_V3 | Haswell | equal, 82 s |
-| runner image `ci/runner_image.sh` (after the prediction) | AVX-512 | SkylakeX | `--check` PASS, 18 s; the image supplies the runner's libm and Python build |
+| native Zen 4 (design) | AVX-512 | SkylakeX | sha256 `952feea6...`, 12 s |
+| `OPENBLAS_CORETYPE=Haswell` (design) | AVX-512 | Haswell | equal |
+| Intel SDE `-hsw`, Ubuntu 26.04 (held out) | X86_V3 | Haswell | equal, 85 s |
+| Intel SDE `-hsw`, Ubuntu 24.04 (held out) | X86_V3 | Haswell | equal, 80 s |
+| runner image `ci/runner_image.sh` (held out) | AVX-512 | SkylakeX | `--check` PASS, 22 s; the image supplies the runner's libm and Python build |
 
 The shooting replay and `docs/evidence/cataldo-stability-shooting/shooting.json` stay bound to the identity that
 wrote them, as below.

@@ -1959,6 +1959,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error -m pytest -q tests/test_cli_self_tests.py -k group11",
       "name": "core-self-test-11",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
       "seconds": 40.0
     },
     {
@@ -2124,6 +2125,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error -m pytest -q tests/test_cli_record_checks.py -k group12",
       "name": "core-record-check-12",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
       "seconds": 39.0,
       "replays": [
         "docs/evidence/cataldo-wormhole/stability-verdicts.json"
