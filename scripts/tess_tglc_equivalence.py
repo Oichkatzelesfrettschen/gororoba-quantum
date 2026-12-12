@@ -26,6 +26,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 
+import parallel  # noqa: E402
 import qrng_seeds  # noqa: E402
 
 # Index 1 of docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json; the allocation row of
@@ -203,13 +204,46 @@ def _pack(data, source_gaia, sector, A, e_psf, sub, fail, persistent, fit_mask, 
     }
 
 
+class _FrameSubtract:
+    """One frame of the pilot's subtraction; a module-level class, so parallel.ordered_map can pickle it."""
+
+    def __init__(self, A, size):
+        self.model, self.size = A[: size * size], size
+
+    def __call__(self, item):
+        frame, params = item
+        return frame - (self.model @ params).reshape(self.size, self.size)
+
+
+class _StockFrameFit:
+    """Stock tglc fit_psf of one frame; a module-level class, so parallel.ordered_map can pickle it."""
+
+    def __init__(self, A, src, over):
+        self.A, self.src, self.over = A, src, over
+
+    def __call__(self, frame):
+        from tglc.effective_psf import fit_psf
+
+        return fit_psf(
+            self.A,
+            self.src,
+            self.over,
+            power=POWER,
+            time=frame,
+            saturation_limit=SATURATION_LIMIT,
+            saturation_dilation=SATURATION_DILATION,
+        )
+
+
 def _subtract(cube, A, e_psf, size):
-    # The pilot's subtraction, written out here so the reference path shares no code with the candidate.
+    # The pilot's subtraction, written out here so the reference path shares no numerical code with the candidate;
+    # parallel.py maps the frames and holds only standard-library code.
     sub = np.full(cube.shape, np.nan, np.float32)
     fail = ~np.isfinite(e_psf).all(1)
-    for j in range(len(cube)):
-        if not fail[j]:
-            sub[j] = cube[j] - (A[: size * size] @ e_psf[j]).reshape(size, size)
+    fitted = np.flatnonzero(~fail)
+    frames = parallel.ordered_map(_FrameSubtract(A, size), [(cube[j], e_psf[j]) for j in fitted])
+    for j, frame in zip(fitted, frames, strict=True):
+        sub[j] = frame
     return sub, fail
 
 
@@ -235,7 +269,7 @@ def run_reference(seed: int) -> dict[str, Any]:
     from astropy.io import fits
     from astropy.table import Table
     from tglc.astrometry import persistent_bad_pixels
-    from tglc.effective_psf import _source_pixel_mask, fit_psf, get_psf
+    from tglc.effective_psf import _source_pixel_mask, get_psf
 
     data = synthetic_cutout(seed)
     cube, time, quality = data["cube"], data["time"], data["quality"]
@@ -273,20 +307,7 @@ def run_reference(seed: int) -> dict[str, Any]:
     src = fc.Source_cut(f"{RA0} {DEC0}", size=NX, sector=SECTOR, limit_mag=16, ffi="SPOC")
 
     A, _, over, _, _ = get_psf(src, factor=FACTOR, psf_size=PSF_SIZE, edge_compression=EDGE_COMPRESSION)
-    e_psf = np.array(
-        [
-            fit_psf(
-                A,
-                src,
-                over,
-                power=POWER,
-                time=j,
-                saturation_limit=SATURATION_LIMIT,
-                saturation_dilation=SATURATION_DILATION,
-            )
-            for j in range(n)
-        ]
-    )
+    e_psf = np.array(parallel.ordered_map(_StockFrameFit(A, src, over), list(range(n)), min_items=8))
     sub, fail = _subtract(np.asarray(src.flux), A, e_psf, src.size)
     persistent = persistent_bad_pixels(np.asarray(src.flux))
     fit_mask = _fit_masks(src, _source_pixel_mask, lambda flux, usable: 0.8 * np.median(flux[usable]))
