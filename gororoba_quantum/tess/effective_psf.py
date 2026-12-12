@@ -36,11 +36,13 @@ def _fit_linear_model(matrix, values):
     """Solve finite, full-rank systems without squaring their condition number.
 
     gelsy returns the rank k of the largest leading block of its pivoted QR factor whose incremental condition
-    estimate (LAPACK xLAIC1) keeps the smallest estimated singular value above cond times the largest. Exact
+    estimate (LAPACK xLAIC1) keeps the smallest estimated singular value at least cond times the largest. Exact
     dependence leaves that ratio of the order of eps, and which side of cond = eps it lands on follows the BLAS
-    kernel, so the cutoff is sqrt(eps) of the precision SciPy solves in (1.5e-8 in float64): the point where a
-    solve keeps half its digits. scipy.linalg.lstsq solves in the common type of the matrix and the values
-    (_ensure_dtype_cdsz): float32 for an inexact type of at most 32 bits, float64 for a wider one and for integers.
+    kernel, so the cutoff is sqrt(eps) of the precision SciPy solves in (1.5e-8 in float64), which refuses a block whose
+    estimated condition number could amplify a relative data error beyond half the digits of that
+    precision. scipy.linalg.lstsq solves in the common type of the matrix and the values
+    (_ensure_dtype_cdsz): single precision when its real components have at most 32 bits (float16, float32,
+    complex64), double precision otherwise and for integers.
     """
     matrix, values = np.asarray(matrix), np.asarray(values)
     common = np.result_type(matrix, values)
