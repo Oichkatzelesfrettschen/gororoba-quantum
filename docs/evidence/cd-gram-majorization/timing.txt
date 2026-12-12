@@ -1,0 +1,24 @@
+gram-profile
+User time (seconds): 40.64
+System time (seconds): 9.74
+Elapsed (wall clock) time (h:mm:ss or m:ss): 1:06.87
+Maximum resident set size (kbytes): 1175072
+Exit status: 0
+gram-run
+User time (seconds): 303.24
+System time (seconds): 46.63
+Elapsed (wall clock) time (h:mm:ss or m:ss): 3:39.53
+Maximum resident set size (kbytes): 1180592
+Exit status: 0
+gram-check
+User time (seconds): 305.68
+System time (seconds): 59.39
+Elapsed (wall clock) time (h:mm:ss or m:ss): 7:23.21
+Maximum resident set size (kbytes): 1180544
+Exit status: 0
+gram-candidate-run
+User time (seconds): 327.74
+System time (seconds): 49.66
+Elapsed (wall clock) time (h:mm:ss or m:ss): 8:20.61
+Maximum resident set size (kbytes): 1180784
+Exit status: 0
