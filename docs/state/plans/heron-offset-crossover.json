@@ -1,0 +1,37 @@
+{
+  "schema": "work-plan-v1",
+  "id": "heron-offset-crossover",
+  "kind": "experiment",
+  "summary": "Separate gate frames from the dense schedule on matched six-qubit kernel maps.",
+  "sources": [
+    "docs/design/heron-offset-crossover.md"
+  ],
+  "state": "planned",
+  "reconciliation": {
+    "status": "verified",
+    "note": "The retained twirl-target readings leave the schedule contrast unresolved. The archived program supplies an offline control."
+  },
+  "scope": "Qualify one static within-calibration comparison. Provider operations require a separate case.",
+  "owner": "repository maintainer",
+  "next_action": "Build and check the six mixed treatment rows on a fresh target before pricing a job.",
+  "steps": [
+    {
+      "id": "mixed-layout",
+      "state": "todo",
+      "action": "Bind the two dense treatments to one fresh template per sign and tile and route the ordinary XX comparator.",
+      "acceptance": "Twelve buffered regions pass the score floor. All operators, outcome maps, time slots and readout controls validate after fusion. Crossing a region boundary or shifting a delay fails."
+    },
+    {
+      "id": "precision",
+      "state": "todo",
+      "action": "Challenge the blocked estimator under measured covariance, carryover and drift on the compiled design.",
+      "acceptance": "The injected shift and null meet the power and error gates of the design with the proposed allocation. A failed control stops the case."
+    },
+    {
+      "id": "case",
+      "state": "todo",
+      "action": "Freeze the analyzer and obtain a fresh quota, calibration and timing plan for the accepted allocation.",
+      "acceptance": "The single-job envelope passes the case contract and preflight with a reserve. A missing approval keeps submission closed."
+    }
+  ]
+}
