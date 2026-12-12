@@ -4746,6 +4746,13 @@
       "run": "results/live/2026-11-30T191603.857846Z",
       "family": "pathion complex kernel map, twirl-target test (A_5, six qubits, ibm_kingston)",
       "question": "On one placement under one seed, which twirl target removes the real-twin offset c(e_1 + e_3) of the decoupled complex map: the repeat of the decoupling arm that bounds drift?"
+    },
+    {
+      "id": "ibm-kingston-gram-transfer",
+      "provider": "ibm",
+      "run": "results/live/2026-12-12T192346.637478Z",
+      "family": "pathion Gram classifier transfer",
+      "question": "Do all 16 signed patterns retain the correct side of 3/8 and meet the signal criteria on a fresh Kingston calibration?"
     }
   ],
   "claims": [
@@ -8103,7 +8110,7 @@
       "evidence": [
         {
           "path": "docs/evidence/walk-control-scaffolding/exposure.json",
-          "sha256": "bc3b7dbf36b8bb60c2cb0732725f3eff45cef05f8e6160530c99b0907c192c91"
+          "sha256": "c42113109d2c8e6c0f464ab4bf26fa8104bc7610313fdf7dcc108b57ab966ed7"
         },
         {
           "path": "results/live/2026-10-13T025444.603480Z/isa.qpy",
@@ -8142,7 +8149,7 @@
       "evidence": [
         {
           "path": "docs/evidence/walk-control-scaffolding/exposure.json",
-          "sha256": "bc3b7dbf36b8bb60c2cb0732725f3eff45cef05f8e6160530c99b0907c192c91"
+          "sha256": "c42113109d2c8e6c0f464ab4bf26fa8104bc7610313fdf7dcc108b57ab966ed7"
         },
         {
           "path": "results/live/2026-10-13T025444.603480Z/isa.qpy",
@@ -8216,7 +8223,7 @@
       "evidence": [
         {
           "path": "docs/evidence/walk-control-scaffolding/exposure.json",
-          "sha256": "bc3b7dbf36b8bb60c2cb0732725f3eff45cef05f8e6160530c99b0907c192c91"
+          "sha256": "c42113109d2c8e6c0f464ab4bf26fa8104bc7610313fdf7dcc108b57ab966ed7"
         },
         {
           "path": "results/live/2026-10-11T152922.787095Z/collect.json",
@@ -8262,7 +8269,7 @@
         },
         {
           "path": "docs/evidence/walk-control-scaffolding/exposure.json",
-          "sha256": "bc3b7dbf36b8bb60c2cb0732725f3eff45cef05f8e6160530c99b0907c192c91"
+          "sha256": "c42113109d2c8e6c0f464ab4bf26fa8104bc7610313fdf7dcc108b57ab966ed7"
         }
       ],
       "documents": [
@@ -18976,6 +18983,40 @@
       "related_claims": [
         "cataldo-throat-hypotheses-replay"
       ]
+    },
+    {
+      "id": "ibm-kingston-gram-transfer",
+      "statement": "On one fresh Kingston calibration all 15 placements pass the assignment and first-moment screens. Each of 16 Gram patterns falls on its predicted side of 3/8 on every placement. The smallest pooled signed margin is 0.097363 and the isolated gap is 93/8192.",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "boundary": "The observation covers one packed 60-qubit job. Calibration and placement vary together. The isolated control covers one pattern on replica zero. The 240 classifications share shots and device conditions.",
+      "evidence": [
+        {
+          "path": "results/live/2026-12-12T192346.637478Z/collect.json",
+          "sha256": "94b175eb94981a13e65984cfbc00e3f331e9c57d1ef429e21e32354acde26b94"
+        },
+        {
+          "path": "results/live/2026-12-12T184146.637291Z/CASE.md",
+          "sha256": "7bb259ad9f35184bf0d46d12cd7a4cdb6f4397a324f153802b4878610ab3cf28"
+        },
+        {
+          "path": "results/live/2026-12-12T192346.637478Z/TRANSFER.md",
+          "sha256": "66e9c057db54bdf476902e99a07c239645cc18f6bc63aeba9684a244b5759dea"
+        }
+      ],
+      "documents": [
+        "results/live/2026-12-12T184146.637291Z/CASE.md",
+        "results/live/2026-12-12T192346.637478Z/TRANSFER.md"
+      ],
+      "gates": {},
+      "acquisitions": [
+        "ibm-kingston-gram-transfer"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
     }
   ]
 }
