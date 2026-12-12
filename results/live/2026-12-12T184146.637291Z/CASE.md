@@ -81,3 +81,7 @@ one transpiler seed and one simulator seed, respectively.
    assumption across tiles nor a device-wide confidence interval.
 5. Run the wrapper with one attempt. Stop after one submission. Preserve the recovery marker on uncertain submission.
    Never retry wrapper exits 4 or 5. A failed prediction never triggers another job.
+
+## Owner approval
+
+> Approve the written Kingston case for one guarded attempt after review and merge. Stop on any failed gate or uncertain send.

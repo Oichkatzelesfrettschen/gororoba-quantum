@@ -82,3 +82,24 @@ def decision(rows: list[dict[str, float]], isolated: int, shots: int) -> dict[st
         )
         report["status"] = "pass" if passed else "fail"
     return report
+
+
+def mean_pair_covariance(registers: list[list[str]], shots: int) -> float:
+    """Mean sample covariance of selector-zero indicators sharing a shot in one packed PUB."""
+    n = len(registers)
+    if shots < 2 or n < 2 or any(len(bits) != shots for bits in registers):
+        raise ValueError("paired shots require complete registers")
+    counts = []
+    totals = [0] * shots
+    for bits in registers:
+        count = 0
+        for index, word in enumerate(bits):
+            if len(word) != 4 or set(word) - {"0", "1"}:
+                raise ValueError("expected a four-bit Gram word")
+            if word.startswith("00"):
+                count += 1
+                totals[index] += 1
+        counts.append(count)
+    pairs = sum(k * (k - 1) for k in totals)
+    independent = sum(counts) ** 2 - sum(k * k for k in counts)
+    return (shots * pairs - independent) / (shots * (shots - 1) * n * (n - 1))

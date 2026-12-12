@@ -24,7 +24,7 @@
     "CASE.md frozen decision rules 1 and 2, completeness, assignment, isolation and valid count"
   ],
   "stopping_rule": "One job. Stop on any refusal or uncertain send.",
-  "approval_quote": null,
+  "approval_quote": "Approve the written Kingston case for one guarded attempt after review and merge. Stop on any failed gate or uncertain send.",
   "ibm": {
     "account": "default",
     "family": "pathion_gram_transfer",

@@ -51,6 +51,8 @@ def verify(run: Path, case: Path, *, planning: bool = False) -> float:
         group["backend"] == "ibm_kingston" and group["group"] == "pathion_gram_transfer" and 8 <= len(replicas) <= 39,
         "wrong group or insufficient width",
     )
+    scores = [rep["score"] for rep in replicas]
+    require(group["replica_floor"] == 0.5 and min(scores) >= 0.5 * max(scores) > 0, "invalid replica floor")
     backend = record["backends"]["ibm_kingston"]
     require(backend["operational"] is True, "inactive")
     excluded = set(map(int, backend["excluded_qubits"])) | {0, 1, 2, 3, 4, 16}
@@ -107,6 +109,19 @@ def verify(run: Path, case: Path, *, planning: bool = False) -> float:
         for check in (preflight_check.fresh_read, preflight_check.health):
             passed, reason = check("ibm", run)
             require(passed, reason)
+    if record["state"] == "submitted":
+        receipt = record["submission"]
+        (job,) = receipt["jobs"]
+        require(
+            receipt["complete"] is True
+            and job["backend"] == group["backend"]
+            and job["kind"] == "static"
+            and job["shots"] == record["shots"]
+            and job["pubs"] == pubs
+            and isinstance(job["job_id"], str)
+            and bool(job["job_id"].strip()),
+            "incomplete or mismatched receipt",
+        )
     seconds = 2 + record["shots"] * sum(
         record["policy"]["rep_delay_seconds"] + 4e-9 * p["target_gate_lower_bound_dt"] for p in pubs
     )

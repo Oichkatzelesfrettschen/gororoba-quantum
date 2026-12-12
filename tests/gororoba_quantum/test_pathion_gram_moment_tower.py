@@ -146,3 +146,25 @@ def test_transfer_decision_splits_void_failure_and_pass() -> None:
     expect(decision(rows, 2048, 8192)["status"], "fail")
     rows[0]["assignment_1"] = 0
     expect(decision(rows, 2048, 8192)["status"], "void")
+
+
+def test_same_marginals_different_packing_dependence() -> None:
+    from gram_transfer import mean_pair_covariance
+
+    words = ["0011", "1000", "0000", "0111"]
+    expect(mean_pair_covariance([words, words], 4), 1 / 3)
+    expect(mean_pair_covariance([words, words[::-1]], 4), -1 / 3)
+    expect(mean_pair_covariance([words, sorted(words)], 4), 0)
+
+
+def test_binary_gram_coefficient_by_phase_family() -> None:
+    from collections import Counter
+
+    frequencies: Counter[tuple[bool, float]] = Counter()
+    for block in gt.basis_blocks():
+        b = gt.block_matrix(block) / 2
+        g = b.conj().T @ b
+        c = float(abs(g[0, 1]))
+        frequencies[bool(block.operand[-1].imag), c] += 1
+        expect(gt.ideal_moment(block, 2), 0.25 + c**2)
+    expect(frequencies, {(phase, c): 4 for phase in (False, True) for c in (0.0, 0.5)})
