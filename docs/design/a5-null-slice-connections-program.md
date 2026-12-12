@@ -132,7 +132,8 @@ digest reference in the record (a digest reference per table, the pattern of the
    vectors of norm 0 over F_p for every odd prime p. For n >= 2, A5-662 counts p^(2^n - 2) square-zero elements
    **including zero** and p^(2^n - 2) + p^(2^(n-1) - 1) idempotents **excluding 0 and 1**.
    The [point count and Lean citation](../evidence/a5-nilpotent-idempotent-counts/README.md) give the derivation
-   and the corresponding theorems for `CayleyDickson.Tower` in `OddFieldCounts.lean`. The Python product matches
+   and the corresponding theorems for `CayleyDickson.Tower` in
+   `gororoba-math:lean/GororobaMath/CayleyDickson/OddFieldCounts.lean`. The Python product matches
    both counts at A_2 and A_3 over F_3, F_5, F_7 and at A_4 over F_3.
    The Euclidean cone of A5-623 is the slice's part of the variety.
 2. **Albert anchor.** Done: dim Der(J_3(O)) = 52 over Q under the cd_core octonion convention, and the G_2 and su(3)

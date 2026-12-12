@@ -30,7 +30,8 @@ The enumeration covers (n, p) in {(2, 3), (2, 5), (2, 7), (3, 3), (3, 5), (3, 7)
 
 1. **Identity.** x^2 = 2 Re(x) x - N(x) 1 holds at every enumerated element (0 failures in all seven cases).
 2. **Nilpotents.** The set {x : x^2 = 0} equals {x : Re(x) = 0, N(x) = 0} element for element (0 mismatches), and has
-   p^(2^n - 2) elements, so p^(2^n - 2) - 1 are nonzero: 9, 25, 49, 729, 15625, 117649 and 4,782,969 elements.
+   p^(2^n - 2) elements including zero. The totals are 9, 25, 49, 729, 15625, 117649 and 4,782,969.
+   Removing zero leaves p^(2^n - 2) - 1 elements.
 3. **Index.** {x : (x^2)(x^2) = 0} has the same counts: the enumeration finds no nilpotent of larger index.
 4. **Idempotents.** The idempotents other than 0 and 1 number p^(2^n - 2) + p^(2^(n-1) - 1): 12, 30, 56, 756, 15750,
    117992 and 4,785,156.
