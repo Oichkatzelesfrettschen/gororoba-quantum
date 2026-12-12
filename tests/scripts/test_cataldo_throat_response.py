@@ -71,10 +71,19 @@ def test_e6_rows_match_independent_closed_forms(e6: dict[str, Any]) -> None:
         check(row["B_below_bare"] == {"M_r": True, "M_E": True})
 
 
-def test_e6_mutants_fail_their_checks() -> None:
-    check(not ctr.e6_record(flip=True)["checks"]["poisson_visser_sigma"])
-    check(not ctr.e6_record(drop="phi_squared")["checks"]["cataldo_conservation"])
-    check(not ctr.e6_record(shell_terms=False)["checks"]["T1_closed_form"])
+@pytest.mark.parametrize(
+    ("mutation", "invariant"),
+    [
+        ({"flip": True}, "poisson_visser_sigma"),
+        ({"drop": "phi_squared"}, "cataldo_conservation"),
+        ({"shell_terms": False}, "T1_closed_form"),
+    ],
+)
+def test_e6_mutants_fail_their_checks(
+    mutation: dict[str, Any], invariant: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(ctr, "SHELL_RADII", (Fraction(2),))
+    check(not ctr.e6_record(**mutation)["checks"][invariant])
 
 
 def test_decimal_refuses_a_rounding_end() -> None:
