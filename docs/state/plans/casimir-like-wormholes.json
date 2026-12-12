@@ -14,7 +14,7 @@
   "state": "active",
   "scope": "General-omega identities, tidal and transit bounds, the evidence ladder (Lamoreaux, Schine, White 2021, Mallett, arXiv:2506.05534), radial stability of even modes under declared closures, the Lean successor module in gororoba-math, and adjudication of the private ChatGPT wormhole and Casimir claims; no provider jobs.",
   "owner": "casimir-like-wormholes research",
-  "next_action": "Open: the certificates of the even branch of the stiffness law (kernel bound uniform in kappa, inward leg, inner enclosures, error-bounded count); the Rust module from the Lean statements; for the stiffness law on the slope closure, a calibrated search for complex roots and a zero-energy outer condition below C = 8 sqrt(5) - 16, where the robin start is complex. The plate-realism and throat-response steps closed on predictions-first records. The odd-gauge and tangential-response step closed on predictions-first records. The model-independent step closed on its stop report. The engineering budget record step closed on its exact record. The even-branch count and identity step closed on its stop reports.",
+  "next_action": "Open: the Rust module from the Lean statements; for the stiffness law on the slope closure, a calibrated search for complex roots and a zero-energy outer condition below C = 8 sqrt(5) - 16, where the robin start is complex. The plate-realism and throat-response steps closed on predictions-first records. The odd-gauge and tangential-response step closed on predictions-first records. The model-independent step closed on its stop report. The engineering budget record step closed on its exact record. The even-branch investigation closes on a uniform amplitude bound, a global spectral classification and stop reports for the remaining local estimates.",
   "reconciliation": {
     "status": "verified",
     "note": "Audited against main c6ad55197 and the merged PRs 1146 to 1148 and gororoba-math 172; the omega = 3 reproduction keeps its bytes and the extensions live in two new scripts."
@@ -1828,12 +1828,58 @@
     },
     {
       "id": "even-branch-certificates",
-      "state": "todo",
+      "state": "done",
       "depends_on": [
         "even-branch-count-and-identity"
       ],
       "action": "For the stiffness law on C in [16/5, 10]: enclose the derivative-kernel bound c_1 = sup abs(W(t)/W(sigma))^2 uniformly in kappa on the closed sector first, including the corner kappa -> 0 and the large-t tail, since it alone gives the outer contraction and the log-derivative; carry the outer data inward and bound epsilon(kappa); enclose the inner Q, P and their derivatives for a Newton-Kantorovich radius reaching C = 105/32; build the error-bounded even-mode count (throat leg with its remainder bound, the outer leg carried per arc or on smaller boxes, C slices around the crossings, disk test); and prove or stop-report the Pontryagin completion and the self-adjointness of the finite-part form that the item-6 lemma left unproved, each as kappa-uniform-stop-report.md, even-count-stop-report.md and finite-part-form-index.md name it.",
-      "acceptance": "Each closes by a retained enclosure record whose predictions were committed first, or by a stop report naming a new obstruction; the completion and self-adjointness of the finite-part form may also close by an exact proof."
+      "acceptance": "Each closes by a retained enclosure record whose predictions were committed first, or by a stop report naming a new obstruction; the completion and self-adjointness of the finite-part form may also close by an exact proof.",
+      "receipts": [
+        {
+          "result": "The uniform squared Whittaker ratio is bounded by sqrt(49/45) from radius 15. The inward transfer bounds both components. A fixed-radius relative error diverges at the threshold and has a pole at a comparison zero for C=10. The literal Newton radii and count rectangle exclude the stored endpoint. The finite-part realization is self-adjoint with index one. Given the retained neutral enclosure, it counts distinct growing modes in the entire open right half-plane. The stop reports leave the subtracted remainder, numerical Newton radius and finite-rectangle winding uncertified.",
+          "observed_at": "2026-12-12T18:36:31+00:00",
+          "revision": "3127d144c674e93e538b703d24c4c42a7c4d935d",
+          "evidence": [
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/kappa-uniform-stop-report.md",
+              "sha256": "db49a668c786f7ef799fd5c69f381dd31ce0a2984c51c82334cba60680712de1"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/whittaker-amplitude.md",
+              "sha256": "ef8bfac84e6ef3fc16c23e17c74f1ad3ff7ac004a1618f4e89cc8d132effa931"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer-connection-limits.md",
+              "sha256": "36f7812e1facf77bfb62cdbb2a2c0b627c764ba93ff11d7169339a9cae9973c9"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer_connection.py",
+              "sha256": "786e97d5ed84f894fa6d6433cb70fa9cac84763566efa4f43a4278450944eac1"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/finite-part-comparison.md",
+              "sha256": "83514710494aab57bf8b50116947721f51f8929a5a79071e033c4e43bf54313f"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/finite_part_comparison.py",
+              "sha256": "cde52e373157cb605820630fe6eb67dc097c93f5117aeb06d4ba0ed02b5b737c"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/threshold-wronskian.json",
+              "sha256": "6f39142f52aa124dc4eccfda91718b9167abdd42409325f3647636f1e0cb3860"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/outer-potential-exact.json",
+              "sha256": "e0fe9386a7358f9453c0a29363bde3aeaed70f9a815c931fab428614a422c260"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/continuation.json",
+              "sha256": "6ec9c55dcc642ec6303cae81c17719ea1b298acf3f3e40eb7c2785e998e6cfb6"
+            }
+          ],
+          "scope_sha256": "3b9094710e1eb8c1ed4b963f6f23cde90afa014c36cf6e37ec776b926721d3aa"
+        }
+      ]
     },
     {
       "id": "odd-gauge-and-tangential-response",
