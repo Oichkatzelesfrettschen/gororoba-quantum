@@ -181,10 +181,9 @@ landing the mutant synthesis and resolving that cost as its own decomposed work.
 
 ## Test-budget resolution (separate pull request)
 
-The hosted `tests (scripts)` run at the merged head of the follow-up above listed three unmarked throat costs near
-the 28.5 s failure line: `test_stiffness_enters_linearly_apart_from_beta` 21.73 s,
-`test_stiffslope_at_zero_is_the_slope_closure` 21.25 s, and the e6 fixture setup 21.00 s. A cProfile split on the
-workstation named two sources:
+The hosted `tests (scripts)` job of workflow run 49032124959, at the follow-up's final head 10bfc361c (merged as
+822e47d9e), listed three unmarked throat costs near the 28.5 s failure line (1.5 times the 19.0 s per-call budget): `test_stiffness_enters_linearly_apart_from_beta` 21.73 s,
+`test_stiffslope_at_zero_is_the_slope_closure` 21.25 s, and the e6 fixture setup 21.00 s. A cProfile split on four pinned workstation CPUs named two sources:
 
 - the generic reduction (`cws.generic_reduction`, differentiation-bound) takes 3.79 s of the first closure build's
   4.3 s, and `_background_lambdas` keeps it only in process memory;
@@ -194,13 +193,14 @@ workstation named two sources:
 Mechanisms:
 
 - `volume` integrates with `meijerg=False`. `--check` reproduces `response.json` byte for byte and the self-test
-  passes, so the record and its `require` set are unchanged; the e6 fixture setup drops from 4.8 s to 0.88 s cold.
+  passes, so the record and its `require` set are unchanged; the e6 fixture setup drops from 4.8 s to 0.87 s to 0.96 s cold.
 - `test_stiffness_enters_linearly_apart_from_beta` and `test_stiffslope_at_zero_is_the_slope_closure` carry
   `pytest.mark.audit`; gate core-615 runs them, and the self-test gate checks `couplings()` on the generic reduction.
 - `test_couplings_flags_stiffness_products` runs `couplings()` on stand-in expressions in stand-in symbols.
 - `test_stiffslope_adds_the_stiff_difference_to_the_slope_closure` builds `StiffSlope` on stand-in closures that are
-  nonzero at C = 0. At C = 0 the stiff difference cancels, so its tables equal the slope closure's; at C = 2 each
-  coefficient moves by the difference. The real-closure table equality and the root within 1e-5 stay with the audit
+  nonzero at C = 0 and carry their own weight. At C = 0 the stiff difference cancels, so its tables equal the slope
+  closure's; at C = 2 its tables and `c0z` equal those rebuilt independently from the slope coefficients moved by the
+  difference, with the slope weight. The real-closure table equality and the root within 1e-5 stay with the audit
   test.
 
 Prediction, recorded before the branch run:
@@ -223,14 +223,27 @@ Measured on four pinned workstation CPUs at the branch head:
 
 | Check | Result |
 |---|---|
-| unmarked throat file, `-n 4 --dist loadgroup`, two cold runs | 8 passed in 3.82 s and 3.28 s (about 15 s before) |
+| unmarked throat file, `-n 4 --dist loadgroup`, cold runs | 8 passed in 2.44 s to 3.82 s (about 15 s before) |
 | e6 fixture setup | 0.88 s to 0.96 s (4.8 s before) |
-| stiffslope counterpart | 0.02 s; the couplings counterpart falls below the 0.005 s listing |
-| mutants: `f + a` composition; `stiff:0` base closure; classifier without `(i, j)` with i, j >= 1; classifier without i >= 2 | each fails its counterpart |
+| stiffslope counterpart | 0.02 s to 0.03 s; the couplings counterpart falls below the 0.005 s listing |
+| stiffslope mutants: `f + a` composition; `stiff:0` base closure; tables left unrebuilt; the stiff closure's weight; `c0z` from the slope closure | each fails the counterpart |
+| couplings mutants: the rule without i, j >= 1; the rule without i >= 2 | each fails the counterpart |
 | `-m audit` | 5 passed |
-| self-test, plain and `-O` | PASS |
+| self-test, plain and `-O` | PASS; 8 s, against 15 s on `main` |
+| `--check` at 07d653d86 | PASS in 314 s |
 
 A stored copy of the generic reduction was measured and set aside. Its `srepr` text is 342,929 bytes (4,838
 gzipped), it loads in 0.14 s, and it brings the real stiffness check to 0.75 s. It would add a fixture and an
 equality guard against the live reduction, and the full stiffslope test would still take about 4 s, since the slope
 closure's lambdas (1.21 s) and two shooting tables (1.1 s each) remain.
+
+| Reader | Finding | Disposition |
+|---|---|---|
+| `agy` (Neon) | not run: quota | the owner's Neon-out ladder: `agy` on claude-sonnet-5-5-high and `opencode` on muse-ember |
+| `agy` sonnet-high, muse-ember | claims 1, 2 and 4 hold; muse: claims 3 and 5 hold | holds |
+| `agy` sonnet-high | claim 3: at C = 2 the counterpart read only the coefficients, so unrebuilt tables or a swapped weight passed | survives; fixed: the stiff stand-ins carry their own weight, the C = 2 tables and `c0z` are compared with an independent rebuild, and the two mutants fail |
+| `agy` sonnet-high | "merged head" named a pull-request head | survives; fixed: the head and the merge commit are both named |
+| `agy` sonnet-high | the hosted figures carried no source | survives; fixed: the workflow run is named; the profile figures are workstation measurements, so labeled |
+| `agy` sonnet-high, muse-ember | the hosted half of the prediction has no measured row | survives; the row follows the hosted run of this branch |
+| muse-ember | the 0.88 s setup read as a point value beside the 0.88 s to 0.96 s range | survives; fixed: the range |
+| `agy` sonnet-high | the `seconds` estimates of the self-test (16.0) and `--check` (304.0) gates may be stale | boundary: the self-test fell to 8 s and `--check` read 314 s, within the run-to-run spread of 305 s to 341 s, so both estimates still hold as costs within reach |

@@ -163,18 +163,21 @@ def test_couplings_flags_stiffness_products(monkeypatch: pytest.MonkeyPatch) -> 
 
 
 def stand_in_lambdas(closure: str) -> tuple[list[Any], Any, None]:
-    """Cheap closures with the shape of _background_lambdas; stiff:C is affine in C and nonzero at C = 0."""
+    """Cheap closures shaped as _background_lambdas returns them; stiff:C is affine in C, nonzero at C = 0, with its own
+    weight."""
     if closure == "slope":
         coefficients = [lambda y: 1 + y**2, lambda y: -4 / y, lambda y: 2 + y]
     else:
         c = float(Fraction(closure.split(":")[1]))
         coefficients = [lambda y: 3 + c * y, lambda y: 0.5 + c + 0 * y, lambda y: 1 + c * y**2]
+        return coefficients, lambda y: 2 + c * y, None
     return coefficients, lambda y: 1 + 0 * y, None
 
 
 def test_stiffslope_adds_the_stiff_difference_to_the_slope_closure(monkeypatch: pytest.MonkeyPatch) -> None:
     # The unmarked counterpart of the audit test below, on stand-in closures: at C = 0 the stiff closures cancel and
-    # the tables equal the slope closure's; at C = 2 each coefficient moves by the stiff closures' difference.
+    # the tables equal the slope closure's; at C = 2 the tables are rebuilt from the slope coefficients moved by the
+    # stiff closures' difference, with the slope weight.
     monkeypatch.setattr(cws, "_background_lambdas", lambda omega, closure: stand_in_lambdas(closure))
     monkeypatch.setattr(ctr, "_lambdas", stand_in_lambdas)
     y0, l_out, match = cws.SHOOT_Y0[1], 4.0, 2.0
@@ -183,10 +186,18 @@ def test_stiffslope_adds_the_stiff_difference_to_the_slope_closure(monkeypatch: 
     for ours, theirs in zip((*zero.at_nodes, *zero.at_mids), (*plain.at_nodes, *plain.at_mids), strict=True):
         check(np.array_equal(ours, theirs))
     two = ctr.StiffSlope(Fraction(2), l_out, y0, match)
-    (f, _, _), (a, _, _), (b, _, _) = (stand_in_lambdas(name) for name in ("slope", "stiff:2", "stiff:0"))
-    ys = np.linspace(0.1, 2.0, 5)
-    for k in range(3):
-        check(np.array_equal(two.coeffs[k](ys), f[k](ys) + (a[k](ys) - b[k](ys))), k)
+    (f, w, _), (a, _, _), (b, _, _) = (stand_in_lambdas(name) for name in ("slope", "stiff:2", "stiff:0"))
+
+    def moved(k: int) -> Callable[[Any], Any]:
+        return lambda y: f[k](y) + (a[k](y) - b[k](y))
+
+    expected = cws._Shooting("slope", l_out, y0, match=match)
+    expected.coeffs = (moved(0), moved(1), moved(2), w)
+    mids = 0.5 * (expected.nodes[1:] + expected.nodes[:-1])
+    tables = (*expected._table(expected.nodes), *expected._table(mids))
+    for ours, theirs in zip((*two.at_nodes, *two.at_mids), tables, strict=True):
+        check(np.array_equal(ours, theirs))
+    check(two.c0z == float(moved(2)(1e-7)), two.c0z)
 
 
 @pytest.mark.audit
