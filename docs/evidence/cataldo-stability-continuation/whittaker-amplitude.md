@@ -3,6 +3,8 @@
 [The Whittaker comparison](whittaker-tail-comparison.md) fixes the equation and normalization.
 This analytic argument takes the residual potential to be zero. The recorded samples
 serve as finite checks only. The argument is independent of the two enclosure replays.
+The [review record](../../archive/reviews/whittaker-amplitude/README.md) traces the contour,
+normalization and convergence estimates to the findings that prompted them.
 
 ## Claim
 
