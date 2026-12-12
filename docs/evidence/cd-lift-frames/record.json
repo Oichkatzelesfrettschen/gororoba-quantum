@@ -1,0 +1,486 @@
+{
+ "pairs": [
+  {
+   "d": 32,
+   "support": [
+    1,
+    10
+   ],
+   "signs": [
+    1,
+    1
+   ],
+   "source": {
+    "R": "48",
+    "gradient": 0,
+    "curvature": 256,
+    "real_curvature": -128
+   },
+   "image": {
+    "R": "184",
+    "gradient": 0,
+    "curvature": 8192,
+    "real_curvature": -3840
+   }
+  },
+  {
+   "d": 64,
+   "support": [
+    1,
+    10
+   ],
+   "signs": [
+    1,
+    1
+   ],
+   "source": {
+    "R": "96",
+    "gradient": 0,
+    "curvature": 640,
+    "real_curvature": -256
+   },
+   "image": {
+    "R": "376",
+    "gradient": 0,
+    "curvature": 20480,
+    "real_curvature": -7936
+   }
+  },
+  {
+   "d": 32,
+   "support": [
+    1,
+    2,
+    11,
+    12
+   ],
+   "signs": [
+    1,
+    -1,
+    -1,
+    -1
+   ],
+   "source": {
+    "R": "48",
+    "gradient": 0,
+    "curvature": 128,
+    "real_curvature": -512
+   },
+   "image": {
+    "R": "184",
+    "gradient": 0,
+    "curvature": 4096,
+    "real_curvature": -15360
+   }
+  },
+  {
+   "d": 32,
+   "support": [
+    1,
+    2,
+    11,
+    12
+   ],
+   "signs": [
+    1,
+    -1,
+    -1,
+    1
+   ],
+   "source": {
+    "R": "48",
+    "gradient": 0,
+    "curvature": 128,
+    "real_curvature": -512
+   },
+   "image": {
+    "R": "184",
+    "gradient": 0,
+    "curvature": 4096,
+    "real_curvature": -15360
+   }
+  },
+  {
+   "d": 32,
+   "support": [
+    1,
+    2,
+    11,
+    12
+   ],
+   "signs": [
+    1,
+    -1,
+    1,
+    -1
+   ],
+   "source": {
+    "R": "48",
+    "gradient": 0,
+    "curvature": 128,
+    "real_curvature": -512
+   },
+   "image": {
+    "R": "184",
+    "gradient": 0,
+    "curvature": 4096,
+    "real_curvature": -15360
+   }
+  },
+  {
+   "d": 32,
+   "support": [
+    1,
+    2,
+    11,
+    12
+   ],
+   "signs": [
+    1,
+    -1,
+    1,
+    1
+   ],
+   "source": {
+    "R": "48",
+    "gradient": 0,
+    "curvature": 128,
+    "real_curvature": -512
+   },
+   "image": {
+    "R": "184",
+    "gradient": 0,
+    "curvature": 4096,
+    "real_curvature": -15360
+   }
+  },
+  {
+   "d": 32,
+   "support": [
+    1,
+    2,
+    11,
+    12
+   ],
+   "signs": [
+    1,
+    1,
+    -1,
+    -1
+   ],
+   "source": {
+    "R": "48",
+    "gradient": 0,
+    "curvature": 128,
+    "real_curvature": -512
+   },
+   "image": {
+    "R": "184",
+    "gradient": 0,
+    "curvature": 4096,
+    "real_curvature": -15360
+   }
+  },
+  {
+   "d": 32,
+   "support": [
+    1,
+    2,
+    11,
+    12
+   ],
+   "signs": [
+    1,
+    1,
+    -1,
+    1
+   ],
+   "source": {
+    "R": "48",
+    "gradient": 0,
+    "curvature": 128,
+    "real_curvature": -512
+   },
+   "image": {
+    "R": "184",
+    "gradient": 0,
+    "curvature": 4096,
+    "real_curvature": -15360
+   }
+  },
+  {
+   "d": 32,
+   "support": [
+    1,
+    2,
+    11,
+    12
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    -1
+   ],
+   "source": {
+    "R": "48",
+    "gradient": 0,
+    "curvature": 128,
+    "real_curvature": -512
+   },
+   "image": {
+    "R": "184",
+    "gradient": 0,
+    "curvature": 4096,
+    "real_curvature": -15360
+   }
+  },
+  {
+   "d": 32,
+   "support": [
+    1,
+    2,
+    11,
+    12
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "source": {
+    "R": "48",
+    "gradient": 0,
+    "curvature": 128,
+    "real_curvature": -512
+   },
+   "image": {
+    "R": "184",
+    "gradient": 0,
+    "curvature": 4096,
+    "real_curvature": -15360
+   }
+  }
+ ],
+ "charts": [
+  {
+   "sign": 1,
+   "pivots": [
+    [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     8,
+     9
+    ],
+    [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     8,
+     10
+    ],
+    [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6,
+     8,
+     9
+    ]
+   ],
+   "twists": {
+    "identity": {
+     "full": {
+      "J": "0",
+      "J_S": "0",
+      "S_is_half_commutator_norm": true
+     },
+     "compressed_J": "9/2048",
+     "SV": [
+      [
+       "0",
+       "3/64"
+      ],
+      [
+       "0",
+       "3/64"
+      ]
+     ]
+    },
+    "double": {
+     "full": {
+      "J": "0",
+      "J_S": "0",
+      "S_is_half_commutator_norm": true
+     },
+     "compressed_J": "9/8",
+     "SV": [
+      [
+       "0",
+       "3/4"
+      ],
+      [
+       "0",
+       "3/4"
+      ]
+     ]
+    },
+    "rank-one": {
+     "full": {
+      "J": "10841/5000",
+      "J_S": "2",
+      "S_is_half_commutator_norm": true
+     },
+     "compressed_J": "9/2048",
+     "SV": [
+      [
+       "0",
+       "3/64"
+      ],
+      [
+       "0",
+       "3/64"
+      ]
+     ]
+    },
+    "cross": {
+     "full": {
+      "J": "38007762977/316406250000",
+      "J_S": "3/25",
+      "S_is_half_commutator_norm": true
+     },
+     "compressed_J": "94821708049/6553600000000",
+     "SV": [
+      [
+       "1/100",
+       "122007/2560000"
+      ],
+      [
+       "0",
+       "3/64"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "sign": -1,
+   "pivots": [
+    [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     8,
+     9
+    ],
+    [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     8,
+     10
+    ],
+    [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6,
+     8,
+     9
+    ]
+   ],
+   "twists": {
+    "identity": {
+     "full": {
+      "J": "0",
+      "J_S": "0",
+      "S_is_half_commutator_norm": true
+     },
+     "compressed_J": "9/2048",
+     "SV": [
+      [
+       "0",
+       "3/64"
+      ],
+      [
+       "0",
+       "3/64"
+      ]
+     ]
+    },
+    "double": {
+     "full": {
+      "J": "0",
+      "J_S": "0",
+      "S_is_half_commutator_norm": true
+     },
+     "compressed_J": "9/8",
+     "SV": [
+      [
+       "0",
+       "3/4"
+      ],
+      [
+       "0",
+       "3/4"
+      ]
+     ]
+    },
+    "rank-one": {
+     "full": {
+      "J": "10841/5000",
+      "J_S": "2",
+      "S_is_half_commutator_norm": true
+     },
+     "compressed_J": "9/2048",
+     "SV": [
+      [
+       "0",
+       "3/64"
+      ],
+      [
+       "0",
+       "3/64"
+      ]
+     ]
+    },
+    "cross": {
+     "full": {
+      "J": "38007762977/316406250000",
+      "J_S": "3/25",
+      "S_is_half_commutator_norm": true
+     },
+     "compressed_J": "94821708049/6553600000000",
+     "SV": [
+      [
+       "1/100",
+       "122007/2560000"
+      ],
+      [
+       "0",
+       "3/64"
+      ]
+     ]
+    }
+   }
+  }
+ ]
+}
