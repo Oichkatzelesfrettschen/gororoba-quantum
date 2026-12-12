@@ -9,7 +9,7 @@ amplitude bound enters as an explicit analytic hypothesis.
 
 | Input | Prediction | Falsifier |
 |---|---|---|
-| [Exact potential](outer-potential-exact.json) | On the full stiffness range, $0<-x^3\\delta V<1033/72$ for $x>0$. | Failure of the coefficient signs after clearing the denominator, or a strictly smaller constant passing at $C=10$ in the limit. |
+| [Exact potential](outer-potential-exact.json) | On the full stiffness range, $0<-x^3\delta V<1033/72$ for $x>0$. | Failure of the coefficient signs after clearing the denominator, or a strictly smaller constant passing at $C=10$ in the limit. |
 | Majorized Picard series | The correction disk excludes $-1$ from radius 10 onward. At 5 the same disk contains it. | A series bound at 10 at least one, or a first term at 5 at most one. |
 | [Coulomb connection](outer-tail-coulomb.md) at $C=10$ | A simple zero of the comparison ratio occurs on the positive real axis below 0.1. | A gamma cancellation or a zero outside this range. |
 | [Continuation](continuation.json) and [neutral enclosure](threshold-wronskian.json) | The quoted scales 0.0042 and 0.0011 are too small as literal radii for the retained endpoint. The endpoint lies left of the count rectangle. | The exact stiffness displacement fits 0.0042, the stored squared root fits 0.0011, or its principal square root has real part at least 0.0007. |
@@ -86,13 +86,29 @@ limit is zero at infinity. Thus the bracket is strictly positive at every
 finite radius. Since $W=A_0 f_-$ there, $B\ne0$. Also $f_+$ starts
 positive and increasing and stays so by convexity, hence $A\ne0$.
 The fixed-radius relative correction has a pole. A smaller quadrature
-error cannot repair it. At $C=8$ the integer exponent difference also
+error cannot repair it.
+
+The same projection also fails at the neutral stiffness in the limit
+$\kappa\downarrow0$. There $2\mu$ lies strictly between four and five.
+Normalize both decaying solutions at a fixed positive match radius.
+The zero-energy comparison solution is proportional to $x^{1/2-\mu}$.
+The full solution has the same leading power at infinity. Their bracket
+vanishes there, and the same strict derivative sign gives $B\ne0$
+at the match. The positive power solution again gives $A\ne0$.
+Along the positive real frequency axis both normalized solutions and
+their slopes converge at the match by the bounded-tail argument in
+[the real-axis comparison](finite-part-comparison.md#sign-and-orientation-on-the-real-axis).
+It applies to the comparison potential too, since it is positive and
+the second zero-energy solution grows. The two Coulomb basis solutions
+vary continuously by nonresonant Frobenius recursion. Thus $B/A$ tends
+to a nonzero limit while the gamma quotient tends to zero as
+$\kappa^{2\mu}$. The fixed-radius relative error is unbounded even
+locally in this convention. At $C=8$ the integer exponent difference also
 requires a resonant basis. Use the absolute determinant or overlapping
 projective coordinates, then fix the analytic subtraction convention
 before estimating a threshold remainder. This counterexample concerns
 the stated common-basis projection. A renormalized matching coefficient
-needs its own definition and proof. It does not rule out an asymptotic
-bound locally near $C_*$.
+needs its own definition and proof. A basis that absorbs the zero-energy residual can change the limit.
 
 ## Stop report for the proposed Newton neighborhood
 
@@ -116,6 +132,16 @@ A half-sheet estimate can still work. It needs a specified analytic
 normalization for the inner pair and bounds on the divided difference
 on that sheet. The two-component enclosure above alone does not provide
 those derivative bounds. The Newton radius remains unverified.
+
+The [finite-part comparison](finite-part-comparison.md) supplies an
+alternative existence proof up to and beyond $105/32$. It proves the
+negative threshold norm and a nonzero right energy derivative for the
+normalized mismatch $M$. If $M=D(Q-P c_\mu\kappa^{2\mu}g)$ with $D$
+continuous and nonzero at the crossing, $P g$ bounded and $Q$
+differentiable there, division by $z=s^2$ gives $Q_z=M_z/D$ at the
+crossing since $Q(0,C_*)=0$ and $\mu>1$. The unsubtracted projection
+above violates the required small remainder. This conditional implication
+does not supply a second derivative estimate for the subtracted convention.
 
 ## Stop report for the rectangular count
 
