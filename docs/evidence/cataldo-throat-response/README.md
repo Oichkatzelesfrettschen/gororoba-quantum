@@ -1,0 +1,180 @@
+# Throat response: radial stiffness on the slope closure, and matched shells
+
+`scripts/cataldo_throat_response.py` writes [response.json](response.json) with `--out` and compares it byte for byte
+with `--check`; `--self-test` refuses the mutants listed under Controls. The [prediction record](prediction.md) was
+committed before the script existed. The record answers items E5 and E6 of the
+[engineering note](../../notes/topics/casimir-wormhole-engineering-materials.md). Units are G = c = r0 = 1 with
+omega = 3.
+
+**Evidence class.**
+
+- E6 is exact algebra on an assumed metric. sympy integrates the rational densities exactly and keeps the shell terms
+  as surds.
+  - Each closed form is compared with the computed budget at the seven shell radii 65/64, 9/8, 3/2, 2, 4, 10 and
+    100, to 1e-50 at 60 digits.
+  - A sign is decided where its 60-digit value lies farther than 1e-40 from zero.
+  - A value is written at six significant digits once a relative move of 1e-30 leaves its string unchanged.
+- E5 is IEEE double through the retained two-sided shooting solver of `scripts/cataldo_wormhole_stability.py`, whose
+  bytes this record leaves unchanged.
+  - Each value is written at the most decimals, up to four, that all of its variants share.
+  - A value counts under the prediction's rule only when every variant converged (Newton distance `|W / W'|`
+    below 1e-9) and the variants agree to 1e-4 relative.
+- Neither item models a material. E5 asks whether one declared response law stabilizes the throat, and E6 asks what a
+  matched geometry costs in three stated measures.
+
+## E5: radial stiffness on the slope closure
+
+**Law.**
+
+- The slope closure (`Dp_r = 3 Drho`, `Dp_t` from the background slope) plus a radial stiffness `C / r^5` in the
+  displacement.
+- The reduced even-mode coefficients are linear in the stiffness and contain no product of the stiffness with the
+  tangential response. `--self-test` checks this on the generic reduction and refuses a planted `px beta` and a
+  planted `px^2` term.
+- So the law's coefficients equal the slope closure's plus the difference of the retained `stiff:C` and `stiff:0`
+  closures, which share the radial response `omega`.
+- At C = 0 the tables equal the slope closure's bit for bit.
+
+**Search.**
+
+- The real root is continued over C = 0, 1, ..., 10 from the retained slope root.
+- Each C is solved under both outer conditions (robin, dirichlet), outer radii 30 and 60, and throat starts 1e-5 and
+  1e-6.
+- The sign changes of `W` on the positive axis `0.001 <= s^2 <= 3` (600 points, outer radius 60) count the real
+  growing roots there.
+- C = 15, 20, 30 and 40 are exploratory, outside the prediction.
+
+| C | s^2 | e-folding time (r0/c) | real roots on the axis |
+|---|---|---|---|
+| 0 | 2.2197 | 0.6712 | 1 |
+| 1 | 2.1201 | 0.6868 | 1 |
+| 2 | 2.0338 | 0.7012 | 1 |
+| 3 | 1.9596 | 0.7144 | 1 |
+| 4 | 1.8959 | 0.7263 | 1 |
+| 5 | 1.841 | 0.7370 | 1 |
+| 6 | 1.7944 | 0.7465 | 1 |
+| 7 | 1.7540 | 0.7551 | 1 |
+| 8 | 1.7192 | 0.7627 | 1 |
+| 9 | 1.6890 | 0.7695 | 1 |
+| 10 | 1.663 | 0.7755 | 1 |
+
+Every row converged, and its eight variants agree to 1e-4.
+
+**Exploratory rows.**
+
+- C = 15 and 30 give s^2 = 1.5710 and 1.460, both converged and agreeing.
+- At C = 20 the variants give 1.5178 and 1.5179, but at least one variant's Newton distance exceeds 1e-9.
+- At C = 40 the two throat starts give 1.4301 and 1.4303, which misses the 1e-4 rule.
+- The Newton distance at these large C sits close to the 1e-9 bound. The convergence flags of C = 15 and 20 swapped
+  between two runs whose coefficient sums differed only in floating-point association, so these rows carry no
+  verdict.
+
+| Id | Predicted | Outcome |
+|---|---|---|
+| S1 | one neutral C* in [3.0, 6.0] | **fails**: the real root stays at s^2 > 1.66 on the whole tested range, so no C in [0, 10] crosses s^2 = 0 |
+| S2 | below C* every tracked root has Re(s) > 0 | holds on all eleven tracked C, every one of them below any crossing |
+| S3 | a growing oscillating pair above C* | untested: no C* exists on the range, and the record holds no pair search |
+| S4 | e-folding time at C = 10 between 5 and 50 | **fails**: the fastest growing mode at C = 10 is the real root, with time 0.7755 |
+
+**Verdict.** The prediction fails. Up to C = 10, the radial stiffness that clears the real growing mode of the
+isotropic closure at C = 3.277 leaves the slope closure's real mode in place. It lowers s^2 from 2.2197 to 1.663,
+lengthening the e-folding time from 0.6712 to 0.7755. The
+exploratory rows show the decrease flattening, with s^2 = 1.460 at C = 30. Item E5's own claim, that no static
+stiffness up to C = 10 clears `Re(s) > 0`, holds on this closure.
+
+**Mechanism.** The stiffness enters the two closures' equations with the same coefficients, so the difference lies
+in the modes: s^2 falls by 0.0996 from C = 0 to 1 here and by 0.266 on the isotropic closure, from the retained 0.8684.
+
+- **Hypothesis:** the slope mode overlaps the `C / r^5` term less than the isotropic mode does.
+- **Next discriminating check:** the first-order shift `ds^2 / dC` at C = 0, computed from the eigenfunction through
+  the Lagrange identity of the continuation script, against the measured slopes.
+
+**Control.** The isotropic closure runs through the same code.
+
+- It reproduces the retained C = 0 growth time 1.0731 and the retained neutral root 3.2770, solved from
+  `W(s^2 = 0; C) = 0` at outer radii 400 and 800.
+- Its row at C = 3, close to that root, splits between radii: 0.0732 at 200 against 0.2235 to 0.2239 at 800, with a
+  Newton distance above 1e-9. That row is kept unconverged and carries no verdict.
+
+**Not done.**
+
+- The winding count in the predicted box `-4 <= Re(s^2) <= 1`, `0.005 <= Im(s^2) <= 2` changed under doubled
+  sampling on both closures, including the isotropic control at C = 10, where the retained answer is one pair. It
+  failed the prediction's own convergence rule and is not in the record.
+- The record therefore makes no statement about complex roots on the slope closure.
+- A calibrated pair search, with small disks about candidate roots as in the continuation script, and the
+  finite-difference spectrum of the stability search on this law are the two open checks.
+
+## E6: matched shells
+
+**Measures.**
+
+- `M_r = int (rho + p_r) dV`, `M_t = int (rho + p_t) dV` and `M_E = int rho dV`.
+- Each is two-sided, in coordinate volume `dV = 4 pi r^2 dr`, with a shell at radius a counted as `4 pi a^2` times
+  its surface density.
+- A shell carries `sigma` in `rho` and its surface pressure `P` in `p_t`, and contributes nothing to `p_r`.
+
+**Bare throat.** `M_r = -4/3`, `M_E = -1/3` and `M_t = +0.575364`.
+
+**Families.**
+
+- **Family A** (cut and paste): two copies of the Cataldo region `r >= a` joined by one shell.
+- **Family B:** the Cataldo region `1 <= r <= a` on each side, matched at `r = a` to a Schwarzschild exterior with
+  `2M = b(a)`.
+
+| a | A: M_r | A: M_E | A: M_t | B: M_r | B: M_E | B: M_t | B: shell P |
+|---|---|---|---|---|---|---|---|
+| 65/64 | -1.60318 | -0.618567 | 0.458351 | -0.0205128 | -0.00512821 | 3.45169 | 0.132848 |
+| 9/8 | -2.03910 | -1.15021 | 0.189656 | -0.148148 | -0.0370370 | 1.22742 | 0.0368164 |
+| 3/2 | -2.80374 | -2.13708 | -0.382008 | -0.444444 | -0.111111 | 0.696256 | 0.00923511 |
+| 2 | -3.72172 | -3.22172 | -1.00101 | -0.666667 | -0.166667 | 0.594390 | 0.00325598 |
+| 4 | -7.54444 | -7.29444 | -3.16812 | -1.00000 | -0.250000 | 0.553954 | 3.44857e-4 |
+| 10 | -19.4206 | -19.3206 | -9.26699 | -1.20000 | -0.300000 | 0.561632 | 2.06295e-5 |
+| 100 | -199.342 | -199.332 | -99.3267 | -1.32000 | -0.330000 | 0.573725 | 1.99614e-8 |
+
+Family B's shell has `sigma = 0` at every radius.
+
+| Id | Predicted | Outcome |
+|---|---|---|
+| T1 | family A `M_r = -2 sqrt((3a + 1)(a - 1)/3) - 4/(3a)`, larger in magnitude than 4/3 | holds at all seven radii |
+| T2 | family A `M_E = -2 sqrt((3a + 1)(a - 1)/3) - 1/(3a)`, larger in magnitude than 1/3 | holds at all seven radii |
+| T3 | family B `sigma = 0` | holds at all seven radii |
+| T4 | family B `P = 1 / (16 pi a^3 sqrt(1 - b(a)/a)) > 0` | holds at all seven radii |
+| T5 | family B `M_r = -(4/3)(1 - 1/a)`, `M_E = -(1/3)(1 - 1/a)`, both below the bare magnitudes | holds at all seven radii |
+| T6 | family B in `M_t`: not predicted | above the bare 0.575364 at a = 65/64 to 2, below it at a = 4, 10 and 100, positive at every radius |
+
+**Verdict.**
+
+- The item's open claim fails in `M_r` and `M_E`. Family B is a matched geometry with a smaller budget than the
+  bare throat in both measures, which is the falsifier the item states.
+- The mechanism is that of Visser, Kar and Dadhich (2003). The Schwarzschild exterior removes the negative-energy tail
+  beyond a. The shell that joins it carries no surface energy, and its positive surface pressure satisfies
+  `sigma + P >= 0`.
+- Family A shows the opposite: cutting and pasting adds a shell of negative surface energy, which raises both
+  magnitudes above the bare values at every tested radius.
+- In `M_t`, family B is positive at every radius. It lies above the bare value at a = 65/64 to 2, where the shell
+  pressure is large, and below it at a = 4, 10 and 100.
+- None of this supplies the interior matter or the shell's pressure. The interior keeps `rho = -1/(24 pi r^4)` on
+  `1 <= r <= a`.
+
+## Controls
+
+- The Morris-Thorne densities reproduce the Cataldo `8 pi rho = -1/(3 r^4)` and `p_r = 3 rho` and satisfy the static
+  conservation law exactly. The Schwarzschild densities vanish.
+- The shell equations reproduce the Poisson-Visser thin-shell values `sigma = -sqrt(1 - 2M/a)/(2 pi a)` and
+  `P = (1 - M/a)/(4 pi a sqrt(1 - 2M/a))` on a symmetric Schwarzschild junction.
+- `--self-test` refuses each of these mutants:
+  - a shell side with its normal reversed, which breaks the Poisson-Visser control and T1;
+  - `p_t` without its `Phi'^2` term, which breaks conservation;
+  - the shells left out of the budget, which breaks T1 and T2;
+  - a stiffness coupled to the tangential response, or entering squared;
+  - a moved isotropic threshold, a moved C = 0 root of either closure, and a gap in the tracked grid;
+  - a moved verdict of S1, S2 or S4, including a split variant.
+- `tests/scripts/test_cataldo_throat_response.py` recomputes every E6 row from the closed forms in exact rationals and
+  `math.sqrt`, and checks that the stiffness law at C = 0 is the slope closure.
+
+## Replay
+
+- `"$PYTHON" -B -W error scripts/cataldo_throat_response.py --check docs/evidence/cataldo-throat-response/response.json`
+- `"$PYTHON" -B -W error scripts/cataldo_throat_response.py --self-test`
+- Gates `core-cataldo-throat-response-check` and `core-cataldo-throat-response-self-test` of `ci/gates.json` run them.

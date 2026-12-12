@@ -1,0 +1,679 @@
+"""Throat-response probes E5 and E6 of the Casimir-like wormhole engineering note, with controls.
+
+Claims (docs/evidence/cataldo-throat-response/prediction.md, committed before this script existed):
+
+- E5: under the slope closure of scripts/cataldo_wormhole_stability.py plus a radial stiffness C/r^5 in the
+  displacement, the real growing even mode of C = 0 reaches s^2 = 0 at one neutral C* in [3, 6], and a growing
+  oscillating pair remains above it up to C = 10.
+- E6: on two families of matched thin shells at the omega = 3 throat, the two-sided budgets M_r = int (rho + p_r) dV,
+  M_t = int (rho + p_t) dV and M_E = int rho dV, in coordinate volume 4 pi r^2 dr with each shell counted as 4 pi a^2
+  times its surface density, against the bare throat. Family A joins two copies of the Cataldo region r >= a by one
+  shell; family B matches the Cataldo region 1 <= r <= a on each side to a Schwarzschild exterior of mass M = b(a)/2.
+
+E6 inputs. Units G = c = r0 = 1, omega = 3: e^{nu} = 3r/(3r + 1), b(r) = 2/3 + 1/(3r). The matter of a static metric
+-e^{2 Phi} dt^2 + dr^2/f + r^2 dOmega^2 follows from the Einstein tensor in the Morris-Thorne form, and a shell at r = a
+carries sigma = -[K^theta_theta]/(4 pi) and P = ([K^tau_tau] + [K^theta_theta])/(8 pi), with K^tau_tau = Phi' sqrt(f)
+and K^theta_theta = sqrt(f)/r on a side whose normal points to increasing r (the Lanczos equations as Poisson and
+Visser, Phys. Rev. D 52, 7318 (1995), arXiv:gr-qc/9506083, apply them). sympy integrates the rational densities
+exactly and keeps the shell terms as surds; each closed-form claim is compared at the seven radii of SHELL_RADII to
+1e-50 at 60 digits, a sign is decided where its 60-digit value lies farther than 1e-40 from zero, and a value is
+written at six significant digits, half-even, once a relative move of 1e-30 leaves its string unchanged.
+
+E5 inputs. The coefficients of the reduced even-mode equation are linear in the radial stiffness and carry no
+product of it with the tangential response (couplings() checks the generic reduction), so StiffSlope adds the
+difference of the retained stiff:C and stiff:0 closures to the slope closure on the retained shooting solver. The
+real root is continued over C = 0, 1, ..., 10 from the retained slope root; at each C the root is solved under both
+outer conditions, two outer radii and two throat starts, a root counts as converged when its Newton distance
+|W / W'| is below 1e-9, and a value is written at the most decimals, up to four, that every variant shares. Where the
+branch leaves s^2 > 0.02 the neutral C solves W(s^2 = 0; C) = 0 by regula falsi. The sign changes of W on the
+positive axis 0.001 <= s^2 <= 3 count the real growing roots there. C = 15, 20, 30 and 40 are exploratory.
+
+Controls. The Morris-Thorne densities reproduce the Cataldo rho and p_r = 3 rho and satisfy the static conservation law
+exactly; the shell equations reproduce the Poisson-Visser Schwarzschild values; the bare budgets reproduce -4/3 and
+-1/3. The isotropic closure through the same E5 code reproduces the retained neutral root 3.2770 and growth time
+1.0731, and C = 0 reproduces the slope growth time 0.6712. --self-test refuses a reversed shell normal, p_t without
+its Phi'^2 term, shells left out of the budget, a coupled stiffness, moved controls and each moved verdict.
+
+Deterministic: zero random draws, zero network calls.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+from collections.abc import Callable
+from decimal import Decimal, localcontext
+from fractions import Fraction
+from functools import cache
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import sympy as sp
+
+ROOT = Path(__file__).resolve().parents[1]
+for _p in (ROOT / "gororoba_quantum", ROOT / "scripts"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+import cataldo_wormhole_stability as cws  # noqa: E402
+
+from parallel import ordered_map  # noqa: E402
+
+R_ = sp.Symbol("r", positive=True)
+SHELL_RADII: tuple[Fraction, ...] = (
+    Fraction(65, 64),
+    Fraction(9, 8),
+    Fraction(3, 2),
+    Fraction(2),
+    Fraction(4),
+    Fraction(10),
+    Fraction(100),
+)
+DIGITS = 60
+SIGN_GAP = sp.Float("1e-40", DIGITS)
+SIG_FIGS = 6
+
+# E5 search settings.
+Y0S = cws.SHOOT_Y0
+REAL_GRID: tuple[Fraction, ...] = tuple(Fraction(k) for k in range(11))
+# Exploratory: past the predicted range, where the tracked root still grows at C = 10.
+BEYOND_GRID: tuple[Fraction, ...] = (Fraction(15), Fraction(20), Fraction(30), Fraction(40))
+REAL_FLOOR = 0.02
+AGREEMENT = 1e-4
+# real_variants orders radius, start, outer condition; index -2 is the largest radius, the smaller start, robin.
+REFERENCE_VARIANT = -2
+REAL_FAST = (30.0, 60.0)
+REAL_SLOW = (200.0, 800.0)
+THRESHOLD_L_OUT = (400.0, 800.0)
+ISOTROPIC_THRESHOLD = 3.27702239954364
+SLOPE_S2 = 2.219692
+ISOTROPIC_S2 = 0.8684
+AXIS_LO, AXIS_HI, AXIS_POINTS, AXIS_L_OUT = 0.001, 3.0, 600, 60.0
+NEWTON_DISTANCE_MAX = 1e-9
+PREDICTED_C = (3.0, 6.0)
+PREDICTED_TIME_10 = (5.0, 50.0)
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise RuntimeError(message)
+
+
+# ---------------------------------------------------------------------------------------------------- E6, exact
+def matter(phi: sp.Expr, f: sp.Expr, drop: str = "") -> dict[str, sp.Expr]:
+    """8 pi rho, 8 pi p_r and 8 pi p_t of -e^{2 phi} dt^2 + dr^2/f + r^2 dOmega^2, Morris-Thorne form, b = r (1 - f)."""
+    b = R_ * (1 - f)
+    db = sp.diff(b, R_)
+    dphi = sp.diff(phi, R_)
+    square = 0 if drop == "phi_squared" else dphi**2
+    pt = f * (
+        sp.diff(phi, R_, 2)
+        + square
+        - (db * R_ - b) / (2 * R_ * (R_ - b)) * dphi
+        - (db * R_ - b) / (2 * R_**2 * (R_ - b))
+        + dphi / R_
+    )
+    return {
+        "rho": sp.simplify(db / R_**2),
+        "p_r": sp.simplify(-b / R_**3 + 2 * f * dphi / R_),
+        "p_t": sp.simplify(pt),
+    }
+
+
+def conservation_residual(phi: sp.Expr, f: sp.Expr, m: dict[str, sp.Expr]) -> sp.Expr:
+    """p_r' + (rho + p_r) phi' - 2 (p_t - p_r)/r, zero for a static solution of the Einstein equations."""
+    return sp.simplify(
+        sp.diff(m["p_r"], R_) + (m["rho"] + m["p_r"]) * sp.diff(phi, R_) - 2 * (m["p_t"] - m["p_r"]) / R_
+    )
+
+
+CATALDO_PHI = sp.log(3 * R_ / (3 * R_ + 1))
+CATALDO_F = 1 - (sp.Rational(2, 3) + 1 / (3 * R_)) / R_
+
+
+def schwarzschild(mass: sp.Expr) -> tuple[sp.Expr, sp.Expr]:
+    return sp.log(1 - 2 * mass / R_) / 2, 1 - 2 * mass / R_
+
+
+def curvature(phi: sp.Expr, f: sp.Expr, a: sp.Expr, sign: int = 1) -> tuple[sp.Expr, sp.Expr]:
+    """K^tau_tau and K^theta_theta at r = a for the normal along +sign d/dr."""
+    root = sp.sqrt(f.subs(R_, a))
+    return sign * sp.diff(phi, R_).subs(R_, a) * root, sign * root / a
+
+
+def shell(inner: tuple[sp.Expr, sp.Expr], outer: tuple[sp.Expr, sp.Expr]) -> tuple[sp.Expr, sp.Expr]:
+    """Lanczos: sigma = -[K^theta_theta]/(4 pi), P = ([K^tau_tau] + [K^theta_theta])/(8 pi), [K] = outer - inner."""
+    jt, jq = outer[0] - inner[0], outer[1] - inner[1]
+    return sp.simplify(-jq / (4 * sp.pi)), sp.simplify((jt + jq) / (8 * sp.pi))
+
+
+def volume(density8pi: sp.Expr, lo: sp.Expr, hi: sp.Expr) -> sp.Expr:
+    """int density dV over one side, dV = 4 pi r^2 dr, from the density times 8 pi."""
+    return sp.simplify(sp.integrate(density8pi * R_**2, (R_, lo, hi)) / 2)
+
+
+def measures(bulk: dict[str, sp.Expr], sigma: sp.Expr, pressure: sp.Expr, a: sp.Expr, shells: int) -> dict[str, Any]:
+    area = 4 * sp.pi * a**2 * shells
+    return {
+        "M_r": sp.simplify(bulk["M_r"] + area * sigma),
+        "M_t": sp.simplify(bulk["M_t"] + area * (sigma + pressure)),
+        "M_E": sp.simplify(bulk["M_E"] + area * sigma),
+    }
+
+
+def bulk_budget(m: dict[str, sp.Expr], lo: sp.Expr, hi: sp.Expr, sides: int = 2) -> dict[str, sp.Expr]:
+    return {
+        "M_r": sides * volume(m["rho"] + m["p_r"], lo, hi),
+        "M_t": sides * volume(m["rho"] + m["p_t"], lo, hi),
+        "M_E": sides * volume(m["rho"], lo, hi),
+    }
+
+
+def sign_of(value: sp.Expr) -> int:
+    v = sp.N(value, DIGITS)
+    require(bool(abs(v) > SIGN_GAP), f"a sign too close to zero to decide: {v}")
+    return 1 if v > 0 else -1
+
+
+def decimal(value: sp.Expr) -> str:
+    """value at SIG_FIGS significant digits, half-even; stops on a value within 1e-30 relative of a rounding end."""
+    v = Decimal(str(sp.N(value, DIGITS)))
+    if v == 0:
+        return "0"
+    spec = f".{SIG_FIGS - 1}e"
+    with localcontext() as ctx:
+        ctx.prec = DIGITS
+        texts = {format(v * (1 + Decimal(k) * Decimal("1e-30")), spec) for k in (-1, 0, 1)}
+    require(len(texts) == 1, f"a value on a rounding end: {v}")
+    return texts.pop()
+
+
+def close(x: sp.Expr, y: sp.Expr) -> bool:
+    return bool(abs(sp.N(x - y, DIGITS)) < sp.Float("1e-50", DIGITS))
+
+
+def e6_parts(drop: str = "", flip: bool = False, shell_terms: bool = True) -> dict[str, Any]:
+    """The exact shell and bulk quantities of both families as functions of the shell radius A."""
+    a = sp.Symbol("A", positive=True)
+    cat = matter(CATALDO_PHI, CATALDO_F, drop)
+    mass = sp.Symbol("M", positive=True)
+    s_phi, s_f = schwarzschild(mass)
+    sch = matter(s_phi, s_f, drop)
+    # Family A: the shell's two sides both point away from it into r > a.
+    left = curvature(CATALDO_PHI, CATALDO_F, a, sign=1 if flip else -1)
+    right = curvature(CATALDO_PHI, CATALDO_F, a)
+    sig_a, p_a = shell(left, right)
+    # Family B, one side: Cataldo inside, Schwarzschild outside, normal toward increasing r on both.
+    sig_b, p_b = shell(curvature(CATALDO_PHI, CATALDO_F, a), curvature(s_phi, s_f, a))
+    weight = 1 if shell_terms else 0
+    return {
+        "A": a,
+        "mass": mass,
+        "cataldo": cat,
+        "schwarzschild": sch,
+        "flip": flip,
+        "family_A": (sig_a * weight, p_a * weight),
+        "family_B": (sig_b * weight, p_b * weight),
+        "bare": bulk_budget(cat, sp.Integer(1), sp.oo),
+        "exterior_A": bulk_budget(cat, a, sp.oo),
+        "interior_B": bulk_budget(cat, sp.Integer(1), a),
+    }
+
+
+def e6(parts: dict[str, Any]) -> dict[str, Any]:
+    a, mass = parts["A"], parts["mass"]
+    b_of_a = sp.Rational(2, 3) + 1 / (3 * a)
+    sig_b, p_b = (sp.simplify(x.subs(mass, b_of_a / 2)) for x in parts["family_B"])
+    sig_a, p_a = parts["family_A"]
+    fam_a = measures(parts["exterior_A"], sig_a, p_a, a, 1)
+    fam_b = measures(parts["interior_B"], sig_b, p_b, a, 2)
+    bare = parts["bare"]
+    rows = []
+    for radius in SHELL_RADII:
+        at = sp.Rational(radius.numerator, radius.denominator)
+        va = {k: v.subs(a, at) for k, v in fam_a.items()}
+        vb = {k: v.subs(a, at) for k, v in fam_b.items()}
+        rows.append(
+            {
+                "a": str(radius),
+                "family_A": {k: decimal(v) for k, v in va.items()},
+                "family_B": {k: decimal(v) for k, v in vb.items()},
+                "family_B_sigma": decimal(sig_b.subs(a, at)),
+                "family_B_pressure": decimal(p_b.subs(a, at)),
+                "A_exceeds_bare": {k: sign_of(abs(va[k]) - abs(bare[k])) > 0 for k in ("M_r", "M_E")},
+                "B_below_bare": {k: sign_of(abs(bare[k]) - abs(vb[k])) > 0 for k in ("M_r", "M_E")},
+                "B_t_against_bare": sign_of(vb["M_t"] - bare["M_t"]),
+            }
+        )
+    return {
+        "bare": {k: decimal(v) for k, v in bare.items()},
+        "bare_exact": {k: str(sp.nsimplify(v)) for k, v in bare.items() if k != "M_t"},
+        "family_A_closed_form": {k: v for k, v in fam_a.items()},
+        "family_B_closed_form": {k: v for k, v in fam_b.items()},
+        "family_B_sigma": sig_b,
+        "family_B_pressure": p_b,
+        "rows": rows,
+    }
+
+
+def e6_checks(parts: dict[str, Any], result: dict[str, Any]) -> dict[str, bool]:
+    """The controls and the predictions T1 to T5 as exact identities and signs."""
+    a = parts["A"]
+    cat = parts["cataldo"]
+    mass = parts["mass"]
+    s_phi, s_f = schwarzschild(mass)
+    sch = parts["schwarzschild"]
+    pv_sigma = -sp.sqrt(1 - 2 * mass / a) / (2 * sp.pi * a)
+    pv_pressure = (1 - mass / a) / (4 * sp.pi * a * sp.sqrt(1 - 2 * mass / a))
+    sym = shell(curvature(s_phi, s_f, a, 1 if parts["flip"] else -1), curvature(s_phi, s_f, a))
+    closed_a_r = -2 * sp.sqrt((3 * a + 1) * (a - 1) / 3) - sp.Rational(4, 3) / a
+    closed_a_e = -2 * sp.sqrt((3 * a + 1) * (a - 1) / 3) - sp.Rational(1, 3) / a
+    b_of_a = sp.Rational(2, 3) + 1 / (3 * a)
+    t4 = 1 / (16 * sp.pi * a**3 * sp.sqrt(1 - b_of_a / a))
+    fa, fb = result["family_A_closed_form"], result["family_B_closed_form"]
+    radii = [sp.Rational(r.numerator, r.denominator) for r in SHELL_RADII]
+    return {
+        "cataldo_density": sp.simplify(cat["rho"] + 1 / (3 * R_**4)) == 0,
+        "cataldo_radial_pressure": sp.simplify(cat["p_r"] - 3 * cat["rho"]) == 0,
+        "cataldo_conservation": conservation_residual(CATALDO_PHI, CATALDO_F, cat) == 0,
+        "schwarzschild_vacuum": all(sp.simplify(v) == 0 for v in sch.values()),
+        "poisson_visser_sigma": sp.simplify(sym[0] - pv_sigma) == 0,
+        "poisson_visser_pressure": sp.simplify(sym[1] - pv_pressure) == 0,
+        "bare_radial": sp.simplify(parts["bare"]["M_r"] + sp.Rational(4, 3)) == 0,
+        "bare_energy": sp.simplify(parts["bare"]["M_E"] + sp.Rational(1, 3)) == 0,
+        "T1_closed_form": all(close(fa["M_r"].subs(a, x), closed_a_r.subs(a, x)) for x in radii),
+        "T2_closed_form": all(close(fa["M_E"].subs(a, x), closed_a_e.subs(a, x)) for x in radii),
+        "T3_sigma_zero": all(close(result["family_B_sigma"].subs(a, x), 0) for x in radii),
+        "T4_pressure": all(close(result["family_B_pressure"].subs(a, x), t4.subs(a, x)) for x in radii),
+        "T5_radial": all(close(fb["M_r"].subs(a, x), -sp.Rational(4, 3) * (1 - 1 / x)) for x in radii),
+        "T5_energy": all(close(fb["M_E"].subs(a, x), -sp.Rational(1, 3) * (1 - 1 / x)) for x in radii),
+    }
+
+
+def e6_record(drop: str = "", flip: bool = False, shell_terms: bool = True) -> dict[str, Any]:
+    parts = e6_parts(drop, flip, shell_terms)
+    result = e6(parts)
+    checks = e6_checks(parts, result)
+    rows = result["rows"]
+    return {
+        "bare": result["bare"],
+        "bare_exact": result["bare_exact"],
+        "checks": checks,
+        "rows": rows,
+        "verdicts": {
+            "T1_A_exceeds_bare_in_M_r": all(r["A_exceeds_bare"]["M_r"] for r in rows),
+            "T2_A_exceeds_bare_in_M_E": all(r["A_exceeds_bare"]["M_E"] for r in rows),
+            "T5_B_below_bare_in_M_r": all(r["B_below_bare"]["M_r"] for r in rows),
+            "T5_B_below_bare_in_M_E": all(r["B_below_bare"]["M_E"] for r in rows),
+            "T6_B_M_t_above_bare_at": [r["a"] for r in rows if r["B_t_against_bare"] > 0],
+        },
+    }
+
+
+CONTROLS_E6 = (
+    "cataldo_density",
+    "cataldo_radial_pressure",
+    "cataldo_conservation",
+    "schwarzschild_vacuum",
+    "poisson_visser_sigma",
+    "poisson_visser_pressure",
+    "bare_radial",
+    "bare_energy",
+)
+
+
+def validate_e6(rec: dict[str, Any]) -> None:
+    for name in CONTROLS_E6:
+        require(rec["checks"][name], f"E6 check {name} fails")
+    require(rec["bare"]["M_r"] == "-1.33333e+0" and rec["bare"]["M_E"] == "-3.33333e-1", f"bare budgets {rec['bare']}")
+    require([r["a"] for r in rec["rows"]] == [str(x) for x in SHELL_RADII], "the shell radii moved")
+
+
+# ---------------------------------------------------------------------------------------------------- E5, shooting
+@cache
+def _lambdas(name: str) -> tuple[list[Any], Any, Any]:
+    return cws._background_lambdas(Fraction(3), name)
+
+
+def couplings(expressions: list[sp.Expr]) -> list[tuple[int, int]]:
+    """The monomials t^i u^j with i >= 2, or i >= 1 and j >= 1, of each expression after px -> t px, beta -> u beta."""
+    *_, beta, px, _ = cws.generic_reduction()["symbols"]
+    t, u = sp.symbols("t u")
+    found: set[tuple[int, int]] = set()
+    for e in expressions:
+        poly = sp.Poly(sp.expand(e.subs({px: t * px, beta: u * beta}).doit()), t, u)
+        found |= {(i, j) for i, j in poly.monoms() if i >= 2 or (i >= 1 and j >= 1)}
+    return sorted(found)
+
+
+def reduced_coefficients() -> list[sp.Expr]:
+    red = cws.generic_reduction()
+    return [red[k] for k in ("c2", "c1", "c0")]
+
+
+class StiffSlope(cws._Shooting):
+    """The slope closure plus the radial stiffness C/r^5 in the displacement, on the retained shooting solver.
+
+    The reduced coefficients are linear in the stiffness px and carry no product of px with the tangential response
+    beta (couplings() checks it on the generic reduction), and the slope and the stiff closures share the radial
+    response omega. So the coefficients of slope plus C/r^5 are those of the slope closure plus the difference of the
+    stiff closures at C and at 0.
+    """
+
+    def __init__(self, c: Fraction, l_out: float, y0: float, match: float = cws.SHOOT_MATCH) -> None:
+        super().__init__("slope", l_out, y0, match=match)
+        (a2, a1, a0), _, _ = _lambdas(f"stiff:{c}")
+        (b2, b1, b0), _, _ = _lambdas("stiff:0")
+        f2, f1, f0, w = self.coeffs
+
+        def plus(f: Any, a: Any, b: Any) -> Any:
+            return lambda y: f(y) + (a(y) - b(y))
+
+        self.coeffs = (plus(f2, a2, b2), plus(f1, a1, b1), plus(f0, a0, b0), w)
+        self.c0z = float(self.coeffs[2](1e-7))
+        self.at_nodes = self._table(self.nodes)
+        self.at_mids = self._table(0.5 * (self.nodes[1:] + self.nodes[:-1]))
+
+
+def shooter(base: str, c: Fraction, l_out: float, y0: float, match: float = cws.SHOOT_MATCH) -> Any:
+    if base == "slope":
+        return StiffSlope(c, l_out, y0, match)
+    return cws._Shooting(f"stiff:{c}", l_out, y0, match=match)
+
+
+def newton_distance(prob: Any, s2: complex, bc: str) -> float:
+    """|W / W'| at s2: the distance to the root by one Newton step, the convergence measure of the root."""
+    d = 1e-7
+    w, _ = prob.matching([s2, s2 + d], bc)
+    return float(abs(w[0] * d / (w[1] - w[0])))
+
+
+def real_root(item: tuple[str, Fraction, complex, float, float]) -> dict[str, Any]:
+    """The root near a real guess under both outer conditions on one solver, and, on the reference variant, the sign
+    changes of W on the positive real axis [AXIS_LO, AXIS_HI]."""
+    base, c, guess, l_out, y0 = item
+    match = cws.SHOOT_MATCH_FAST if l_out <= REAL_FAST[1] else cws.SHOOT_MATCH
+    prob = shooter(base, c, l_out, y0, match)
+    out: dict[str, Any] = {"c": str(c), "l_out": l_out, "y0": y0, "roots": []}
+    for bc in cws.SHOOT_BCS:
+        s2, _ = prob.root(guess, bc)
+        out["roots"].append({"bc": bc, "s2": complex(s2), "distance": newton_distance(prob, complex(s2), bc)})
+    if y0 == Y0S[-1] and l_out == max(REAL_FAST if guess.real > 0.5 else REAL_SLOW):
+        # A short box keeps exp(sqrt(s^2) l_out) finite up to s^2 = AXIS_HI.
+        scan = prob if l_out == AXIS_L_OUT else shooter(base, c, AXIS_L_OUT, y0, cws.SHOOT_MATCH_FAST)
+        w, _ = scan.matching(np.linspace(AXIS_LO, AXIS_HI, AXIS_POINTS), "robin")
+        real = np.real(w)
+        out["axis"] = {
+            "sign_changes": int(np.sum(np.sign(real[1:]) != np.sign(real[:-1]))),
+            "real": bool(np.all(np.abs(np.imag(w)) <= 1e-9 * np.abs(w))),
+        }
+    return out
+
+
+def real_variants(base: str, c: Fraction, guess: complex) -> list[tuple[str, Fraction, complex, float, float]]:
+    radii = REAL_FAST if guess.real > 0.5 else REAL_SLOW
+    return [(base, c, guess, lo, y0) for lo in radii for y0 in Y0S]
+
+
+def track_real(base: str, grid: tuple[Fraction, ...]) -> list[dict[str, Any]]:
+    """The real growing root continued along grid from the C = 0 root, every variant at each C, until it leaves."""
+    rows: list[dict[str, Any]] = []
+    guess = complex(SLOPE_S2 if base == "slope" else ISOTROPIC_S2, 0.0)
+    for c in grid:
+        found = ordered_map(real_root, real_variants(base, c, guess), min_items=1)
+        roots = [root for item in found for root in item["roots"]]
+        axis = next(item["axis"] for item in found if "axis" in item)
+        rows.append({"c": str(c), "roots": roots, "axis": axis})
+        top = roots[0]["s2"]
+        if max(abs(r["s2"].imag) for r in roots) > 1e-9 or top.real < REAL_FLOOR:
+            break
+        guess = top
+    return rows
+
+
+def w_zero(item: tuple[str, Fraction, float]) -> float:
+    base, c, l_out = item
+    prob = shooter(base, c, l_out, Y0S[-1])
+    _, wn = prob.matching([0j], "robin")
+    require(abs(wn[0].imag) <= 1e-9, f"W(0) is not real for {base} at C = {c}: {wn[0]}")
+    return float(wn[0].real)
+
+
+def threshold(item: tuple[str, Fraction, Fraction, float]) -> dict[str, Any]:
+    """C at which W(s^2 = 0; C) = 0 for the decaying outer root, Illinois regula falsi on [a, b]."""
+    base, a, b, l_out = item
+    fa, fb = w_zero((base, a, l_out)), w_zero((base, b, l_out))
+    require(fa * fb < 0, f"W(0) keeps one sign on [{a}, {b}] for {base} at l_out = {l_out}: {fa}, {fb}")
+    steps = 0
+    while abs(b - a) > Fraction(1, 10**7) and steps < 60:
+        c = (b - Fraction(fb) * (b - a) / (Fraction(fb) - Fraction(fa))).limit_denominator(10**12)
+        fc = w_zero((base, c, l_out))
+        steps += 1
+        if fc == 0:
+            a, b = c, c
+            break
+        if fc * fb < 0:
+            a, fa = b, fb
+        else:
+            fa /= 2
+        b, fb = c, fc
+    return {"base": base, "l_out": l_out, "c": float(b), "width": float(abs(b - a)), "steps": steps}
+
+
+def e5_search(base: str) -> dict[str, Any]:
+    real = track_real(base, REAL_GRID)
+    left = real[-1]
+    crossed = left["roots"][0]["s2"].real < REAL_FLOOR or max(abs(r["s2"].imag) for r in left["roots"]) > 1e-9
+    thresholds: list[dict[str, Any]] = []
+    if crossed:
+        items = [(base, Fraction(real[-2]["c"]), Fraction(left["c"]) + 1, lo_out) for lo_out in THRESHOLD_L_OUT]
+        thresholds = ordered_map(threshold, items, min_items=1)
+    beyond = track_real(base, BEYOND_GRID) if not crossed else []
+    return {"base": base, "real": real, "crossed": crossed, "thresholds": thresholds, "beyond": beyond}
+
+
+def fixed(value: float, decimals: int) -> str:
+    return format(value, f".{decimals}f")
+
+
+def shared(values: list[float], decimals: int = 4) -> str:
+    """The string every value gives at the most decimals, up to decimals, at which they all give one string."""
+    for d in range(decimals, -1, -1):
+        strings = {fixed(v, d) for v in values}
+        if len(strings) == 1:
+            return strings.pop()
+    raise RuntimeError(f"values disagree at every precision: {values}")
+
+
+def real_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Each tracked real root at the precision its variants share, with the 1e-4 relative rule of the prediction, the
+    Newton distance of every variant and the real roots on the positive axis."""
+    out = []
+    for row in rows:
+        roots = row["roots"]
+        if max(abs(r["s2"].imag) for r in roots) > 1e-9 or roots[0]["s2"].real < REAL_FLOOR:
+            continue
+        reals = [r["s2"].real for r in roots]
+        spread = (max(reals) - min(reals)) / min(reals)
+        converged = max(r["distance"] for r in roots) < NEWTON_DISTANCE_MAX
+        agree = converged and spread <= AGREEMENT
+        entry: dict[str, Any] = {
+            "c": row["c"],
+            "converged": converged,
+            "variants_agree": agree,
+            "axis_real_roots": row["axis"]["sign_changes"] if row["axis"]["real"] else None,
+        }
+        if agree:
+            entry["s2"] = shared(reals)
+            entry["growth_time"] = shared([1 / math.sqrt(v) for v in reals])
+        else:
+            entry["s2_variants"] = [fixed(v, 4) for v in reals]
+        out.append(entry)
+    return out
+
+
+def e5_record(found: dict[str, Any]) -> dict[str, Any]:
+    thresholds = found["thresholds"]
+    return {
+        "base": found["base"],
+        "real_branch": real_rows(found["real"]),
+        "neutral_c": shared([t["c"] for t in thresholds]) if thresholds else None,
+        "axis": {"s2_from": "1/1000", "s2_to": "3", "points": AXIS_POINTS, "l_out": "60"},
+        "beyond_ten_exploratory": real_rows(found["beyond"]),
+    }
+
+
+def validate_e5(rec: dict[str, Any], control: dict[str, Any]) -> None:
+    """The controls: the isotropic threshold, the C = 0 roots of the retained records, and the grid."""
+    require(
+        control["neutral_c"] == fixed(ISOTROPIC_THRESHOLD, 4), f"isotropic control threshold {control['neutral_c']}"
+    )
+    iso_first = control["real_branch"][0]
+    require(iso_first["c"] == "0" and iso_first["growth_time"] == "1.0731", f"C = 0 isotropic root moved: {iso_first}")
+    first = rec["real_branch"][0]
+    require(first["c"] == "0" and first["growth_time"] == "0.6712", f"C = 0 slope root moved: {first}")
+    grid = [str(c) for c in REAL_GRID]
+    require([r["c"] for r in rec["real_branch"]] == grid[: len(rec["real_branch"])], "the tracked grid has a gap")
+
+
+def verdicts_e5(rec: dict[str, Any]) -> dict[str, Any]:
+    """The predictions S1 to S4 of prediction.md: true, false, or the reason one went untested."""
+    c_star = rec["neutral_c"]
+    tracked = rec["real_branch"]
+    s1 = c_star is not None and PREDICTED_C[0] <= float(c_star) <= PREDICTED_C[1]
+    s2 = len(tracked) > 0 and all(r["variants_agree"] and float(r["s2"]) > 0 for r in tracked)
+    untested = "untested: the record holds no pair search, since no tested C crosses s^2 = 0"
+    if c_star is None:
+        ten = [r for r in tracked if r["c"] == "10"]
+        s4: bool | str = len(ten) == 1 and PREDICTED_TIME_10[0] <= float(ten[0]["growth_time"]) <= PREDICTED_TIME_10[1]
+    else:
+        untested = "untested: the record holds no pair search"
+        s4 = untested
+    return {
+        "S1_neutral_c_in_range": s1,
+        "S2_real_root_growing_below": s2,
+        "S3_pair_at_every_tested_c": untested,
+        "S4_time_at_ten_in_range": s4,
+    }
+
+
+# ---------------------------------------------------------------------------------------------------- record
+def build_result() -> dict[str, Any]:
+    e6rec = e6_record()
+    validate_e6(e6rec)
+    # Each search maps its own items through the pool, and a worker cannot open a pool, so the two run in turn.
+    slope, iso = (e5_record(e5_search(base)) for base in ("slope", "isotropic"))
+    validate_e5(slope, iso)
+    slope["verdicts"] = verdicts_e5(slope)
+    return {"e5_slope": slope, "e5_isotropic_control": iso, "e6": e6rec, "units": "G = c = r0 = 1, omega = 3"}
+
+
+def rejection(message: str, attempt: Callable[[], Any]) -> None:
+    try:
+        attempt()
+    except RuntimeError as error:
+        require(str(error).startswith(message), f"rejected for another reason: {error}")
+        return
+    raise RuntimeError(f"accepted where it must stop: {message}")
+
+
+def run_self_test() -> None:
+    good6 = e6_record()
+    validate_e6(good6)
+    require(all(good6["checks"].values()), f"an E6 check fails on the record: {good6['checks']}")
+    # Mutants: a shell side with its normal reversed, p_t without its Phi'^2 term, and shells left out of the budget.
+    flipped = e6_record(flip=True)
+    rejection("E6 check poisson_visser_sigma fails", lambda: validate_e6(flipped))
+    require(not flipped["checks"]["T1_closed_form"], "T1 holds with a reversed normal")
+    rejection("E6 check cataldo_conservation fails", lambda: validate_e6(e6_record(drop="phi_squared")))
+    bare_shells = e6_record(shell_terms=False)
+    require(not bare_shells["checks"]["T1_closed_form"], "T1 holds without the shell")
+    require(not bare_shells["checks"]["T2_closed_form"], "T2 holds without the shell")
+    # The stiffness enters linearly and apart from beta, so StiffSlope may add it to the slope coefficients.
+    coefficients = reduced_coefficients()
+    require(couplings(coefficients) == [], f"the stiffness couples: {couplings(coefficients)}")
+    *_, beta, px, _ = cws.generic_reduction()["symbols"]
+    require(couplings([coefficients[2] + px * beta]) == [(1, 1)], "a px beta product passes the coupling check")
+    require(couplings([coefficients[2] + px**2]) == [(2, 0)], "a px^2 term passes the coupling check")
+    control = {"neutral_c": fixed(ISOTROPIC_THRESHOLD, 4), "real_branch": [{"c": "0", "growth_time": "1.0731"}]}
+    good: dict[str, Any] = {
+        "base": "slope",
+        "neutral_c": "4.0000",
+        "real_branch": [
+            {"c": "0", "s2": "2.2197", "growth_time": "0.6712", "variants_agree": True},
+            {"c": "1", "s2": "2.1000", "variants_agree": True},
+        ],
+    }
+    validate_e5(good, control)
+    require(verdicts_e5(good)["S1_neutral_c_in_range"], f"the verdicts of a good search: {verdicts_e5(good)}")
+    rejection("isotropic control threshold", lambda: validate_e5(good, {**control, "neutral_c": "3.2800"}))
+    rejection(
+        "C = 0 isotropic root moved",
+        lambda: validate_e5(good, {**control, "real_branch": [{"c": "0", "growth_time": "0.6712"}]}),
+    )
+    rejection(
+        "C = 0 slope root moved",
+        lambda: validate_e5({**good, "real_branch": [{"c": "0", "s2": "0.8684", "growth_time": "1.0731"}]}, control),
+    )
+    rejection(
+        "the tracked grid has a gap",
+        lambda: validate_e5({**good, "real_branch": [good["real_branch"][0], {"c": "2", "s2": "2.0"}]}, control),
+    )
+    require(verdicts_e5({**good, "neutral_c": "2.5000"})["S1_neutral_c_in_range"] is False, "S1 misses its mutant")
+    negative = {**good, "real_branch": [*good["real_branch"], {"c": "2", "s2": "-0.0100", "variants_agree": True}]}
+    require(verdicts_e5(negative)["S2_real_root_growing_below"] is False, "S2 misses a decayed root")
+    split = {**good, "real_branch": [good["real_branch"][0], {**good["real_branch"][1], "variants_agree": False}]}
+    require(verdicts_e5(split)["S2_real_root_growing_below"] is False, "S2 counts a root its variants split")
+    ten = {"c": "10", "s2": "1.6627", "growth_time": "0.7755", "variants_agree": True}
+    verdict = verdicts_e5({**good, "neutral_c": None, "real_branch": [*good["real_branch"], ten]})
+    require(
+        verdict["S1_neutral_c_in_range"] is False and verdict["S4_time_at_ten_in_range"] is False,
+        f"a branch without a crossing passes S1 or S4: {verdict}",
+    )
+    require(
+        verdicts_e5({**good, "neutral_c": None, "real_branch": [*good["real_branch"], {**ten, "growth_time": "20.0"}]})[
+            "S4_time_at_ten_in_range"
+        ]
+        is True,
+        "S4 refuses a time inside its range",
+    )
+    require(
+        shared([1.84122, 1.84131]) == "1.841" and shared([0.67121, 0.67124]) == "0.6712", "the shared precision moved"
+    )
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--out", type=Path, help="write the JSON record to PATH")
+    group.add_argument("--check", type=Path, help="recompute and require byte equality with PATH")
+    group.add_argument("--self-test", action="store_true", help="run the controls")
+    group.add_argument("--explore", action="store_true", help="print the raw E5 search and E6 record")
+    args = parser.parse_args()
+    if args.self_test:
+        run_self_test()
+        print("cataldo_throat_response self-test: PASS")
+        return 0
+    if args.explore:
+        e6rec = e6_record()
+        print(json.dumps(e6rec, indent=1, default=str))
+        for base in ("slope", "isotropic"):
+            print(json.dumps(e5_search(base), indent=1, default=str), flush=True)
+        return 0
+    data = (json.dumps(build_result(), indent=1, sort_keys=True, allow_nan=False) + "\n").encode("utf-8")
+    if args.out is not None:
+        args.out.write_bytes(data)
+        return 0
+    if args.check is not None:
+        require(args.check.read_bytes() == data, f"byte mismatch against {args.check}")
+        print(f"cataldo_throat_response check: PASS ({args.check})")
+        return 0
+    sys.stdout.write(data.decode("utf-8"))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

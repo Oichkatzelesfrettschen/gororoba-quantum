@@ -1,0 +1,109 @@
+"""Contracts for scripts/cataldo_throat_response.py: the exact shell budgets, the stiffness wiring and each verdict.
+
+The E6 values are recomputed here from the closed forms of the prediction record in exact rationals and math.sqrt,
+which import nothing from the script; the E5 search itself runs only through the record's --check gate.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+from decimal import Decimal
+from fractions import Fraction
+from pathlib import Path
+from typing import Any
+
+import cataldo_throat_response as ctr
+import cataldo_wormhole_stability as cws
+import numpy as np
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+RECORD = "docs/evidence/cataldo-throat-response/response.json"
+
+
+def record() -> dict[str, Any]:
+    loaded: dict[str, Any] = json.loads((ROOT / RECORD).read_text(encoding="utf-8"))
+    return loaded
+
+
+def check(condition: bool, message: object = "") -> None:
+    if not condition:
+        raise AssertionError(message)
+
+
+def sci(value: float) -> str:
+    return format(Decimal(repr(value)), ".5e")
+
+
+@pytest.fixture(scope="module")
+def e6() -> dict[str, Any]:
+    return ctr.e6_record()
+
+
+def test_e6_controls_and_closed_forms_hold(e6: dict[str, Any]) -> None:
+    check(all(e6["checks"].values()), e6["checks"])
+    check(e6["bare"]["M_r"] == "-1.33333e+0" and e6["bare"]["M_E"] == "-3.33333e-1")
+    check(e6 == record()["e6"])
+
+
+def test_e6_rows_match_independent_closed_forms(e6: dict[str, Any]) -> None:
+    for row in e6["rows"]:
+        a = Fraction(row["a"])
+        x = float(a)
+        root = math.sqrt((3 * x + 1) * (x - 1) / 3)
+        check(row["family_A"]["M_r"] == sci(-2 * root - 4 / (3 * x)), row)
+        check(row["family_A"]["M_E"] == sci(-2 * root - 1 / (3 * x)), row)
+        check(row["family_B"]["M_r"] == sci(float(-Fraction(4, 3) * (1 - 1 / a))), row)
+        check(row["family_B"]["M_E"] == sci(float(-Fraction(1, 3) * (1 - 1 / a))), row)
+        b = 2 / 3 + 1 / (3 * x)
+        check(row["family_B_pressure"] == sci(1 / (16 * math.pi * x**3 * math.sqrt(1 - b / x))), row)
+        check(row["family_B_sigma"] == "0")
+        check(row["A_exceeds_bare"] == {"M_r": True, "M_E": True})
+        check(row["B_below_bare"] == {"M_r": True, "M_E": True})
+
+
+def test_e6_mutants_fail_their_checks() -> None:
+    check(not ctr.e6_record(flip=True)["checks"]["poisson_visser_sigma"])
+    check(not ctr.e6_record(drop="phi_squared")["checks"]["cataldo_conservation"])
+    check(not ctr.e6_record(shell_terms=False)["checks"]["T1_closed_form"])
+
+
+def test_decimal_refuses_a_rounding_end() -> None:
+    check(ctr.decimal(Fraction(1, 3)) == "3.33333e-1")
+    with pytest.raises(RuntimeError, match="rounding end"):
+        ctr.decimal(Fraction(1234565, 10**6))
+
+
+def test_stiffness_enters_linearly_apart_from_beta() -> None:
+    coefficients = ctr.reduced_coefficients()
+    check(ctr.couplings(coefficients) == [])
+    *_, beta, px, _ = cws.generic_reduction()["symbols"]
+    check(ctr.couplings([coefficients[0] + px * beta]) == [(1, 1)])
+
+
+def test_stiffslope_at_zero_is_the_slope_closure() -> None:
+    plain = cws._Shooting("slope", 30.0, cws.SHOOT_Y0[1], match=cws.SHOOT_MATCH_FAST)
+    stiff = ctr.StiffSlope(Fraction(0), 30.0, cws.SHOOT_Y0[1], match=cws.SHOOT_MATCH_FAST)
+    for ours, theirs in zip(stiff.at_nodes, plain.at_nodes, strict=True):
+        check(np.array_equal(ours, theirs))
+    s2, _ = stiff.root(complex(ctr.SLOPE_S2, 0.0), "robin")
+    check(abs(s2 - ctr.SLOPE_S2) < 1e-5)
+
+
+def test_retained_verdicts() -> None:
+    slope = record()["e5_slope"]
+    check(slope["neutral_c"] is None)
+    check(ctr.verdicts_e5(slope) == slope["verdicts"])
+    check(slope["verdicts"]["S1_neutral_c_in_range"] is False)
+    check(slope["verdicts"]["S2_real_root_growing_below"] is True)
+    check(slope["verdicts"]["S4_time_at_ten_in_range"] is False)
+    check([row["c"] for row in slope["real_branch"]] == [str(c) for c in ctr.REAL_GRID])
+    check(all(row["axis_real_roots"] == 1 for row in slope["real_branch"]))
+    control = record()["e5_isotropic_control"]
+    check(control["neutral_c"] == "3.2770")
+
+
+def test_shared_precision() -> None:
+    check(ctr.shared([1.84122, 1.84131]) == "1.841")
+    check(ctr.shared([0.67121, 0.67124]) == "0.6712")
