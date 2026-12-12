@@ -29,8 +29,17 @@ second scale:
   written only when each lies farther than EDGE, relative, from both ends of its rounding interval at every figure
   count from 1 to MAX_FIGURES.
 
-The guards stop the script before it writes, so a numeric identity that would move a verdict, a deciding eigenvalue
-or a string ends the run rather than writing other bytes.
+- Headroom. The grid samples three levels of each threshold; headroom() covers the whole band. Every quantity the
+  decision reads must lie outside its threshold's band, widened by the move that a relative eigenvalue drift of
+  DRIFT = 1e-9 would cause; the measured drift between identities is at most 5.8e-11. Every ordering the decision
+  reads (the fastest growing value, the fastest complex candidates, the eigenvalue nearest a deciding value) must be
+  separated by more than that drift. The dense eigensolver returns exact real values or exact conjugate pairs, so a
+  real value leaves the real axis only by colliding with a neighbor; collisions are checked for real values whose
+  modulus exceeds the count cut.
+
+The guards stop the script before it writes. Within the drift budget, a row that passes them compares alike at every
+threshold in the band; the cluster of exact real values below the count cut in modulus, which a non-normal operator
+can split by more than a linear drift, is covered by the measured identities and the count cut's margin alone.
 
 Carried from the pinned validate as raw checks before any rounding: the GGS spread below 1e-4 across its four grids,
 the collocation top within 1e-4 of the isotropic omega = 3 eigenvalue, the collocation distance to the stiffness 10
@@ -102,6 +111,7 @@ SCALES = tuple(str(s) for s in cws.GRID_SCALES)
 GGS_SPREAD = 1e-4
 COLLOCATION_AGREEMENT = 1e-4
 COLLOCATION_DISTANCE = 0.1
+BACKGROUND = "residual zero at four sample points, 40-digit evaluation"
 
 Spectra = dict[str, tuple[np.ndarray, np.ndarray]]
 
@@ -118,6 +128,7 @@ def rounded(v: Decimal, count: int) -> tuple[Decimal, Decimal, Decimal]:
     quantum of the next decade. At a power of ten the interval is lopsided: the end toward zero lies half a quantum of
     the lower decade away.
     """
+    require(v != 0 and v.is_finite() and count >= 1, f"no rounding interval for {v} at {count} figures")
     text = v.quantize(Decimal(1).scaleb(v.adjusted() - count + 1), rounding=ROUND_HALF_EVEN)
     quantum = Decimal(1).scaleb(text.adjusted() - count + 1)
     text = text.quantize(quantum, rounding=ROUND_HALF_EVEN)
@@ -154,7 +165,7 @@ def converged(a: np.ndarray, b: np.ndarray, tol: float) -> list[complex]:
 
 def converged_sets(spectra: Spectra) -> dict[tuple[str, float], list[complex]]:
     """The converged eigenvalues of each scale at each level of the convergence match."""
-    return {(k, f): converged(hi, lo, NOMINAL["conv0"] * f) for k, (lo, hi) in spectra.items() for f in LEVELS}
+    return {(k, f): converged(hi, lo, NOMINAL[CONV_KEY[k]] * f) for k, (lo, hi) in spectra.items() for f in LEVELS}
 
 
 def classify(spectra: Spectra, conv: dict[str, list[complex]], p: dict[str, float]) -> tuple[str, complex | None]:
@@ -193,8 +204,17 @@ def classify(spectra: Spectra, conv: dict[str, list[complex]], p: dict[str, floa
     return DISAGREE, None
 
 
+CONV_KEY = {SCALES[0]: "conv0", SCALES[1]: "conv1"}
+
+
+def finite(spectra: Spectra, label: str) -> None:
+    ok = all(np.all(np.isfinite(x)) for pair in spectra.values() for x in pair)
+    require(ok, f"{label}: a spectrum holds a non-finite eigenvalue")
+
+
 def classify_nominal(spectra: Spectra, p: dict[str, float] = NOMINAL) -> tuple[str, complex | None]:
-    sets = {k: converged(hi, lo, p["conv0"]) for k, (lo, hi) in spectra.items()}
+    finite(spectra, "classify")
+    sets = {k: converged(hi, lo, p[CONV_KEY[k]]) for k, (lo, hi) in spectra.items()}
     return classify(spectra, sets, p)
 
 
@@ -214,8 +234,7 @@ def margin_verdict(spectra: Spectra, label: str, no_candidates: bool = False) ->
 
     no_candidates also requires, on a row that is not ill-posed, that no combination finds an oscillatory candidate.
     """
-    finite = all(np.all(np.isfinite(x)) for pair in spectra.values() for x in pair)
-    require(finite, f"{label}: a spectrum holds a non-finite eigenvalue")
+    finite(spectra, label)
     sets = converged_sets(spectra)
 
     Decision = tuple[tuple[str, complex | None], dict[str, list[complex]], dict[str, float]]
@@ -232,11 +251,134 @@ def margin_verdict(spectra: Spectra, label: str, no_candidates: bool = False) ->
         require(moved == nominal, f"{label}: the verdict moves from {nominal} to {moved} under {factors}")
         if no_candidates:
             require(not candidates(conv, p), f"{label}: an oscillatory candidate appears under {factors}")
+    read = no_candidates or nominal[0] not in (GROWING, ILL, POSITIVE, DISAGREE)
+    close = headroom(spectra, read)
+    require(not close, f"{label}: within the margin or the drift of a decision: {close[:3]}")
     return nominal
 
 
+def margin_grid_only(spectra: Spectra) -> str:
+    """The verdict shared by every combination of the grid, without the headroom check."""
+    sets = converged_sets(spectra)
+    seen = set()
+    for factors in combinations():
+        conv = {k: sets[(k, factors[CONV_KEY[k]])] for k in SCALES}
+        seen.add(classify(spectra, conv, {k: NOMINAL[k] * f for k, f in factors.items()})[0])
+    require(len(seen) == 1, f"the grid moves the verdict: {seen}")
+    return seen.pop()
+
+
+# Declared bound on the relative move of an eigenvalue between numeric identities; measured at most 5.8e-11.
+DRIFT = 1e-9
+
+
+def band(q: float, t: float, drift: float) -> bool:
+    """Whether q lies within the margin band of threshold t, widened by drift on each side."""
+    return t / MARGIN - drift <= q <= t * MARGIN + drift
+
+
+def pair_list(values: np.ndarray) -> list[complex]:
+    """Complex candidates at the loosest pair and floor settings, fastest first, one past the matched count."""
+    floor, cut = NOMINAL["floor"] * MARGIN, 2.0 * NOMINAL["pair"] / MARGIN
+    keep = [complex(v) for v in values if v.real <= floor and v.imag > cut * max(1.0, abs(v)) - 2 * DRIFT]
+    return sorted(keep, key=lambda v: -float(np.sqrt(v).real))[: TOP_PAIRS + 1]
+
+
+def headroom(spectra: Spectra, candidates_read: bool) -> list[str]:
+    """Every comparison that a threshold inside its margin band, or an eigenvalue move of DRIFT, could flip.
+
+    The threshold grid samples three levels; this check covers the whole band: a quantity outside the widened band of
+    its threshold compares alike for every threshold in the band and every identity within DRIFT. It also requires
+    each ordering the decision reads (the fastest growing value, the fastest complex candidates) to be separated by
+    more than the drift. The dense eigensolver returns each eigenvalue of the real operator as an exact real number
+    or one of an exact conjugate pair, so a real value leaves the real axis only by colliding with a neighbor.
+
+    candidates_read says whether the decision reads the complex candidates: true when the growth tests fail at the
+    nominal thresholds, or when the row must hold no oscillatory candidate. Otherwise the growth tests decide alone.
+    """
+    out: list[str] = []
+    fl = NOMINAL["floor"]
+    lo0, hi0 = spectra[SCALES[0]]
+    vl, vh = complex(lo0[int(np.argmax(lo0.real))]), complex(hi0[int(np.argmax(hi0.real))])
+    if band(vl.real, fl, DRIFT * abs(vl)):
+        out.append(f"top Re {vl.real:.6g} of the coarse grid at the growth floor")
+    if vl.real > fl:
+        ratio = vh.real / vl.real
+        drift = ratio * DRIFT * (abs(vh) / max(abs(vh.real), fl) + abs(vl) / vl.real)
+        if band(ratio, NOMINAL["ill"], drift):
+            out.append(f"resolution ratio {ratio:.6g} at the ill-posed cut")
+        elif ratio > NOMINAL["ill"]:
+            return out  # ill-posed at every threshold in the band: the ill-posed test decides before any other
+    for k, (lo, hi) in spectra.items():
+        if candidates_read:
+            loose = NOMINAL["conv0"] * MARGIN + 2 * DRIFT
+            # The cluster of exact real values below the count cut in modulus is left to the measured identities.
+            real = np.sort([e.real for e in hi if e.imag == 0 and NOMINAL["imag"] < abs(e.real) and e.real <= fl])
+            near = [
+                (x, y)
+                for x, y in zip(real, real[1:], strict=False)
+                if y - x <= 2 * DRIFT * max(abs(x), abs(y), 1.0)
+                and min(np.min(np.abs(lo - x)) / max(1.0, abs(x)), np.min(np.abs(lo - y)) / max(1.0, abs(y))) <= loose
+            ]
+            if near:
+                out.append(f"{k}: real eigenvalues within the drift of colliding, convergent: {near[:3]}")
+        for e in hi:
+            mag, size = max(1.0, abs(e)), abs(e)
+            if e.imag == 0 and e.real <= fl / MARGIN - DRIFT * size:
+                continue  # an exact real value below the floor: neither growth nor a candidate
+            if e.imag != 0 and e.real <= fl / MARGIN - DRIFT * size and not candidates_read:
+                continue  # a complex value below the floor, which only the candidate tests read
+            d = float(np.min(np.abs(lo - e))) / mag
+            if band(d, NOMINAL["conv0"], 2 * DRIFT):
+                out.append(f"{k}: convergence distance {d:.6g} of {e}")
+            if band(e.real, fl, DRIFT * size):
+                out.append(f"{k}: Re {e.real:.6g} at the growth floor")
+            if e.imag != 0 and e.real <= fl * MARGIN + DRIFT * size:
+                if band(abs(e.imag), NOMINAL["imag"], DRIFT * size):
+                    out.append(f"{k}: |Im| {abs(e.imag):.6g} at the count cut")
+                if e.imag > 0 and band(e.imag / mag, 2.0 * NOMINAL["pair"], 2 * DRIFT):
+                    out.append(f"{k}: Im/|s^2| {e.imag / mag:.6g} at the pair cut")
+        v = complex(hi[int(np.argmax(hi.real))])
+        if band(v.real, fl, DRIFT * abs(v)):
+            out.append(f"{k}: top Re {v.real:.6g} of the fine grid at the growth floor")
+        grow = sorted((complex(e) for e in hi if e.real > fl / MARGIN - DRIFT * abs(e)), key=lambda v: -v.real)
+        if len(grow) > 1 and grow[0].real - grow[1].real <= 2 * DRIFT * max(abs(grow[0]), abs(grow[1])):
+            out.append(f"{k}: the two fastest growing values {grow[:2]} are not separated")
+        pairs = pair_list(hi) if candidates_read else []
+        for x, y in zip(pairs, pairs[1:], strict=False):
+            if float(np.sqrt(x).real - np.sqrt(y).real) <= 2 * DRIFT * max(1.0, abs(x), abs(y)):
+                out.append(f"{k}: complex candidates {x} and {y} are not ordered beyond the drift")
+    tops = {
+        k: sorted((v for v in converged(hi, lo, NOMINAL["conv0"]) if v.real > fl), key=lambda v: -v.real)
+        for k, (lo, hi) in spectra.items()
+    }
+    a, b = tops[SCALES[0]], tops[SCALES[1]]
+    if a and b:
+        r = abs(a[0].real - b[0].real) / a[0].real
+        i = max(abs(a[0].imag), abs(b[0].imag)) / a[0].real
+        drift = 4 * DRIFT * max(abs(a[0]), abs(b[0])) / a[0].real
+        for name, q in (("real-part", r), ("imaginary-part", i)):
+            if band(q, NOMINAL["agree"], drift):
+                out.append(f"grid agreement {name} {q:.6g} at the agreement cut")
+    if not candidates_read:
+        return out
+    first, second = pair_list(spectra[SCALES[0]][1]), pair_list(spectra[SCALES[1]][1])
+    for x in first:
+        for y in second:
+            q = abs(x - y) / max(1.0, abs(x))
+            if band(q, NOMINAL["match"], 2 * DRIFT):
+                out.append(f"pair match {q:.6g} of {x} and {y} at the match cut")
+    return out
+
+
 def nearest(spectrum: np.ndarray, target: complex) -> complex:
-    return complex(spectrum[int(np.argmin(np.abs(spectrum - target)))])
+    """The eigenvalue of spectrum nearest target, refused unless it wins by more than the drift of both distances."""
+    distance = np.abs(spectrum - target)
+    order = np.argsort(distance, kind="stable")
+    if len(order) > 1:
+        gap = float(distance[order[1]] - distance[order[0]])
+        require(gap > 4 * DRIFT * max(1.0, abs(target)), f"two eigenvalues tie for nearest to {target}: gap {gap:.3g}")
+    return complex(spectrum[int(order[0])])
 
 
 def row_digest(spectra: Spectra, label: str, no_candidates: bool = False) -> dict[str, Any]:
@@ -298,8 +440,10 @@ def pinned_bronnikov(spectra: dict[str, Spectra]) -> dict[str, Any]:
 
 def bronnikov_case(case: tuple[str, int, float], spectra: dict[str, Spectra]) -> dict[str, Any]:
     """One Bronnikov (2013) case from its spectra: per parity, the growing value and the absence of candidates."""
-    finite = all(np.all(np.isfinite(x)) for per in spectra.values() for pair in per.values() for x in pair)
-    require(finite, f"Bronnikov {case}: a spectrum holds a non-finite eigenvalue")
+    for name, per in spectra.items():
+        finite(per, f"Bronnikov {case} {name}")
+        close = headroom(per, True)
+        require(not close, f"Bronnikov {case} {name}: within the margin or the drift of a decision: {close[:3]}")
     pinned = pinned_bronnikov(spectra)
     out: dict[str, Any] = {"a": case[0], "n": case[1], "mutant_well": str(case[2])}
     require(not pinned["unresolved"], f"Bronnikov {case}: the pinned case is unresolved")
@@ -342,7 +486,7 @@ def dispatch(item: tuple[str, Any]) -> Any:
     if kind == "background":
         worst = cws.background_check(Fraction(arg))["max_rel_residual"]
         require(worst == 0.0, f"background residual at omega = {arg}: {worst}")
-        return {"omega": arg, "kappa_rho_and_p_r": "residual zero at four sample points, 40-digit evaluation"}
+        return {"omega": arg, "kappa_rho_and_p_r": BACKGROUND}
     return cws.chebyshev_cross_check(arg)["spectrum"]
 
 
@@ -382,6 +526,11 @@ def build_result() -> dict[str, Any]:
     selected = {f"{r['omega']}:{r['closure']}": r.pop("_selected") for r in rows}
     tops = by_kind["ggs"]
     require(max(tops) - min(tops) < GGS_SPREAD, f"GGS control not converged across its grids: {tops}")
+    scalar = selected["1:slope"]
+    require(scalar is not None, "the omega = 1 slope row has no deciding eigenvalue")
+    times = [1.0 / float(np.sqrt(t)) for t in tops]
+    gap = max(abs(1.0 / float(np.sqrt(scalar.real)) - t) for t in times)
+    require(gap < 1e-3, f"ghost-scalar equivalence: the omega = 1 slope time differs from the GGS times by {gap}")
     iso_spectrum, stiff_spectrum = by_kind["collocation"]
     iso_top = float(np.max(iso_spectrum.real))
     iso_fd = selected["3:isotropic"]
@@ -409,6 +558,7 @@ def build_result() -> dict[str, Any]:
             "edge": str(EDGE),
             "max_figures": MAX_FIGURES,
             "top_pairs": TOP_PAIRS,
+            "drift": repr(DRIFT),
             "thresholds": {k: repr(v) for k, v in NOMINAL.items()},
         },
         "background": by_kind["background"],
@@ -472,6 +622,13 @@ def validate(result: dict[str, Any]) -> None:
     b100, b1000 = Fraction(probe["beta:100"]["s2"]), Fraction(probe["beta:1000"]["s2"])
     require(Fraction(9, 16) < b1000 < b100, f"tangential response bracket: {b100}, {b1000}")
     require(probe["beta:-100"]["verdict"].startswith("unresolved"), "unconverged growth read as a verdict")
+    colloc = result["collocation"]
+    require(colloc["isotropic_agreement_below"] == str(COLLOCATION_AGREEMENT), f"collocation bound moved: {colloc}")
+    require(ggs["spread_below"] == str(GGS_SPREAD), f"GGS spread bound moved: {ggs}")
+    iso3 = Fraction(rows[("3", "isotropic")]["s2"])
+    require(abs(Fraction(colloc["isotropic_top_s2"]) - iso3) < Fraction(1, 1000), f"collocation: {colloc}")
+    status = {b["kappa_rho_and_p_r"] for b in result["background"]}
+    require(status == {BACKGROUND}, f"background status moved: {status}")
     distance = Fraction(result["collocation"]["stiff10_nearest_distance"])
     require(distance > Fraction(1, 10), f"collocation now carries the stiffness 10 candidate: {distance}")
 
@@ -493,6 +650,14 @@ def rejection(reason: str, action: Any) -> None:
 def run_self_test() -> None:
     # A growth floor crossing inside the margin moves the verdict, so the row is refused.
     rejection("the verdict moves", lambda: row_digest(synthetic([1.05e-6, -1.0, -2.0]), "near floor"))
+    # Convergence distances between the sampled levels of their threshold: every combination returns one verdict,
+    # and a cut between the levels would return another, so the headroom check refuses the row.
+    fine = np.array([w for y in (0.05, 0.06, 0.07, 0.08, 0.09) for w in (-0.5 + y * 1j, -0.5 - y * 1j)])
+    coarse = fine + np.where(np.abs(fine.imag) == 0.05, 0.00190, 0.00195)
+    second = np.array([-0.5 + 0.05j, -0.5 - 0.05j])
+    between = {SCALES[0]: (coarse, fine), SCALES[1]: (second, second)}
+    require(margin_grid_only(between) == UNMATCHED, "the between-levels row is not unmatched on the grid")
+    rejection("within the margin", lambda: row_digest(between, "between levels"))
     # A value on a rounding end is refused; a power of ten gives one string from either side.
     rejection("of a rounding end", lambda: figures([0.125, 0.125]))
     rejection("share no leading figure", lambda: figures([0.21, 0.79]))

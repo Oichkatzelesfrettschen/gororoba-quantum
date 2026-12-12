@@ -120,12 +120,40 @@ def test_margin_refuses_two_thresholds_crossing_together() -> None:
 
 
 def test_margin_refuses_a_moved_deciding_eigenvalue() -> None:
-    # The fast root converges only inside the margin; the verdict stays growing while its eigenvalue changes.
-    fine = [2.2197, 1.234]
-    coarse = [2.2197 * (1 - 0.002 + 1e-10), 1.234]
-    rows = spectra(coarse, fine, coarse, fine)
+    # Both leaders agree at the tightest agreement cut, while the fast root drops at the tightest convergence cut.
+    rows = spectra([1.23846, 1.2332], [1.236, 1.234], [1.23846, 1.2332], [1.236, 1.234])
     check(csv_.classify_nominal(rows)[0] == csv_.GROWING)
-    refused("the verdict moves", lambda: csv_.row_digest(rows, "selected"))
+    refused("the verdict moves", lambda: csv_.margin_verdict(rows, "selected"))
+
+
+def test_headroom_refuses_a_distance_between_levels() -> None:
+    # Convergence distances of 0.0019 and 0.00195 lie between the sampled levels 0.00182 and 0.002.
+    fine = conjugates([-0.5 + y * 1j for y in (0.05, 0.06, 0.07, 0.08, 0.09)])
+    coarse = [v + (0.00190 if abs(v.imag) == 0.05 else 0.00195) for v in fine]
+    second = conjugates([-0.5 + 0.05j])
+    refused("within the margin", lambda: csv_.row_digest(spectra(coarse, fine, second, second), "between levels"))
+
+
+def test_headroom_refuses_unseparated_orderings() -> None:
+    nearest_tie = spectra([2.0013, -1.0], [2.0013, -1.0], [2.0008, 2.0018 - 1e-10, -1.0], [2.0013, -1.0])
+    refused("tie for nearest", lambda: csv_.row_digest(nearest_tie, "nearest"))
+    level = conjugates([-3 + 1e-10 + 4j, -8 + 6j])
+    refused("not ordered beyond the drift", lambda: csv_.row_digest(spectra(level, level, level, level), "pairs"))
+    grow = [2.0, 2.0 - 1e-10 + 0.01j, 2.0 - 1e-10 - 0.01j, -1.0]
+    refused("not separated", lambda: csv_.row_digest(spectra(grow, grow, grow, grow), "grow"))
+
+
+def test_headroom_refuses_a_large_complex_value_at_the_floor() -> None:
+    # A move of 1e-10 relative to |s^2| = 4000 moves Re(s^2) by 4e-7, across the growth floor.
+    def pair(real: float, imag: float) -> list[complex]:
+        return [complex(real, imag), complex(real, -imag)]
+
+    rows = spectra(pair(1.2e-6, 4000), pair(3.6e-6, 8000), pair(2e-6, 4000), pair(6e-6, 8000))
+    refused("within the margin", lambda: csv_.row_digest(rows, "large"))
+
+
+def test_non_finite_spectrum_is_refused_by_classify() -> None:
+    refused("non-finite eigenvalue", lambda: csv_.classify_nominal(spectra(*([[float("nan"), -1.0]] * 4))))
 
 
 def test_identity_sized_move_keeps_the_row() -> None:
