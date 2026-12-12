@@ -65,3 +65,17 @@ s=docs/evidence/cataldo-stability-continuation/finite_part_comparison.py
 The initial hosted scripts lane exceeded the throat-response mutation
 test budget. The same test exceeded the local budget on clean main at
 `d5862d406`. The operator change leaves that test and its budget intact.
+
+## Hosted review and admission
+
+The hosted review found independent symbolic checks running in serial.
+The trial, stiffness and primitive workers now use the shared ordered map.
+The exact script gives identical output with one and three workers.
+
+Two separate scripts jobs exceeded the per-test budget for the three E6
+mutations grouped into one item (24.85 against 24.15 seconds and 29.35
+against 28.8 seconds). On clean main the same item took 18.96 against
+15 seconds locally. Each mutation computes its own record. Running the
+three unchanged controls as separate cases should preserve each failure
+signal and fit the per-item limit. A passing mutant, lost case or budget
+overrun in the targeted pytest run refutes that prediction.

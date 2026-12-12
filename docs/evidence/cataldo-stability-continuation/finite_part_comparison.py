@@ -4,17 +4,41 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
 from fractions import Fraction
 from pathlib import Path
+from typing import Any
 
 import sympy as sp
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[2] / "gororoba_quantum"))
+
+from parallel import ordered_map  # noqa: E402
 
 
 def require(ok: bool, reason: str) -> None:
     if not ok:
         raise ValueError(reason)
+
+
+def check_trial(item: tuple[Any, Any]) -> None:
+    coeff, c = item
+    q = sp.Poly(coeff, c)
+    require(q.degree() == 2 and q.LC() > 0 and q.discriminant() < 0, "trial quadratic")
+
+
+def check_stiffness(item: tuple[Any, Any]) -> None:
+    coeff, c = item
+    require(sp.Poly(coeff, c).degree() <= 1 and coeff.diff(c) <= 0 and coeff.subs(c, 10) > 0, "stiffness bound")
+
+
+def check_primitive(item: tuple[Any, ...]) -> None:
+    x, z, trial, factor, pole, constant, primitive = item
+    integrand = sp.cancel((factor * trial**2).subs(x, z**2) * 2 * z)
+    require(sp.cancel(primitive.diff(z) - integrand) == 0, "primitive")
+    value = sp.limit(primitive, z, sp.oo) - sp.limit(primitive + pole / z, z, 0, dir="+")
+    require(value == constant, "finite part")
 
 
 def main() -> None:
@@ -33,22 +57,16 @@ def main() -> None:
     a = sp.Poly(sp.cancel(den * (v - trial.diff(x, 2) / trial) / x), x)
     b = sp.Poly(sp.cancel(den * (1 / (16 * x) - v.diff(c)) / x**2), x)
     require(a.degree() == b.degree() == 3, "unexpected order")
-    for power in range(1, 4):
-        q = sp.Poly(a.nth(power), c)
-        require(q.degree() == 2 and q.LC() > 0 and q.discriminant() < 0, "trial quadratic")
+    ordered_map(check_trial, [(coeff, c) for coeff in a.all_coeffs()[:-1]], min_items=1)
     require(a.nth(0) == 576 * c - 480 and a.nth(0).subs(c, sp.Rational(16, 5)) > 0, "linear term")
     require(a.nth(0).subs(c, 0) < 0, "trial negative control")
-    for coeff in b.all_coeffs():
-        require(sp.Poly(coeff, c).degree() <= 1 and coeff.diff(c) <= 0 and coeff.subs(c, 10) > 0, "stiffness bound")
+    ordered_map(check_stiffness, [(coeff, c) for coeff in b.all_coeffs()], min_items=1)
     require(b.nth(0).subs(c, 11) < 0, "stiffness negative control")
-    for factor, pole, constant, primitive in [
+    cases = [
         (weight, sp.Rational(8, 9), -sp.pi / 2, -8 / (9 * z) - sp.atan(z) - z / (9 * (1 + z**2))),
         (1 / (16 * x), sp.Rational(1, 8), -3 * sp.pi / 32, -1 / (8 * z) - 3 * sp.atan(z) / 16 - z / (16 * (1 + z**2))),
-    ]:
-        integrand = sp.cancel((factor * trial**2).subs(x, z**2) * 2 * z)
-        require(sp.cancel(primitive.diff(z) - integrand) == 0, "primitive")
-        value = sp.limit(primitive, z, sp.oo) - sp.limit(primitive + pole / z, z, 0, dir="+")
-        require(value == constant, "finite part")
+    ]
+    ordered_map(check_primitive, [(x, z, trial, *case) for case in cases], min_items=1)
     raw_threshold = (HERE / "threshold-wronskian.json").read_bytes()
     require(
         hashlib.sha256(raw_threshold).hexdigest() == "6f39142f52aa124dc4eccfda91718b9167abdd42409325f3647636f1e0cb3860",
