@@ -11,16 +11,16 @@ from scipy.ndimage import binary_dilation
 
 
 def _kind_category(dtype):
-    return {"b": 0, "i": 1, "u": 1, "f": 2, "c": 3}.get(dtype.kind, 4)
+    return {"b": 0, "i": 1, "u": 1, "f": 2, "c": 2}.get(dtype.kind, 3)
 
 
 def saturation_compare_dtype(flux_dtype, limit):
     """Return the dtype in which NumPy 1 compared a flux array with the scalar ``limit``.
 
-    NumPy 1 promoted one array with one scalar by value when the scalar's kind category (boolean, integer, float,
-    complex) did not exceed the array's: the scalar then counted as ``np.min_scalar_type(limit)``. A scalar of a higher
-    category kept its own dtype. NumPy 2 gives every typed scalar its dtype, which moves the comparison of a limit that
-    fits a narrower type.
+    NumPy 1 promoted one array with one scalar by value when the scalar's kind category (boolean, integer, inexact,
+    where float and complex share one category) did not exceed the array's: the scalar then counted as
+    ``np.min_scalar_type(limit)``. A scalar of a higher category kept its own dtype. NumPy 2 gives every typed scalar
+    its dtype, which moves the comparison of a limit that fits a narrower type.
     """
     flux_dtype = np.dtype(flux_dtype)
     limit_dtype = np.asarray(limit).dtype

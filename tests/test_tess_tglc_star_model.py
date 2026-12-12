@@ -402,6 +402,18 @@ float64 np.float16(65504.0) float64
 float64 3.5e38 float64
 float64 np.longdouble(1e4000) float64
 float64 65536 float64
+float16 1j complex64
+float32 1j complex64
+float64 1j complex128
+float32 np.complex128(1j) complex64
+float32 np.complex64(1j) complex64
+float64 np.complex64(1j) complex128
+float16 np.complex128(1j) complex64
+float32 1e300j complex128
+float32 1e40j complex128
+int16 1j complex128
+int16 np.complex64(1j) complex64
+bool 1j complex128
 """
 
 
