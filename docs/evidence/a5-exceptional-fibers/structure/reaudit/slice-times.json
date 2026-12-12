@@ -1,0 +1,50 @@
+[
+ {
+  "stage": "direct",
+  "ns": 448627125935,
+  "sha256": "47364c8e7d6bd329a1e30fdfaceffef22ebe41791e7cb64afc26bec56218c255",
+  "bytes": 1450877,
+  "size": 1797,
+  "equal": true
+ },
+ {
+  "stage": "bounded",
+  "ns": 189777064329,
+  "sha256": "47364c8e7d6bd329a1e30fdfaceffef22ebe41791e7cb64afc26bec56218c255",
+  "bytes": 1450877,
+  "size": 1797,
+  "equal": true
+ },
+ {
+  "stage": "certificate",
+  "ns": 3171109099,
+  "sha256": "47364c8e7d6bd329a1e30fdfaceffef22ebe41791e7cb64afc26bec56218c255",
+  "bytes": 1450877,
+  "size": 1797,
+  "equal": true
+ },
+ {
+  "stage": "bounded",
+  "ns": 178693376819,
+  "sha256": "47364c8e7d6bd329a1e30fdfaceffef22ebe41791e7cb64afc26bec56218c255",
+  "bytes": 1450877,
+  "size": 1797,
+  "equal": true
+ },
+ {
+  "stage": "certificate",
+  "ns": 3294615735,
+  "sha256": "47364c8e7d6bd329a1e30fdfaceffef22ebe41791e7cb64afc26bec56218c255",
+  "bytes": 1450877,
+  "size": 1797,
+  "equal": true
+ },
+ {
+  "stage": "direct",
+  "ns": 187272432009,
+  "sha256": "47364c8e7d6bd329a1e30fdfaceffef22ebe41791e7cb64afc26bec56218c255",
+  "bytes": 1450877,
+  "size": 1797,
+  "equal": true
+ }
+]
