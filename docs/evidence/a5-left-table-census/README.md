@@ -107,16 +107,46 @@ every cone point has nullity 12. All held.
 | local root | t mod 17 gives 12 | t + 1 does not |
 | common support | the lemma holds at n = 5 | moving u by one fails |
 
-## Open
+## Scalar commutant at every level n ≥ 3
 
-- A proof of statement 1 for every n (statements 3 and 6 are proved; see above and the family proof). The lower-half orbits (d < 2^n) of A_(n+1) contain the constraint graph
-  of A_n, so their inconsistency is inherited; the orbits with d >= 2^n need their own argument; Zhou and Zhou's theorem covers
-  statement 1 for every n if it holds. Targeted searches on 2026-11-26 for the triple formula, arXiv
+Over Q, write X for a matrix commuting with all left tables. Evaluating
+X L_y at 1 gives X(y) = y z with z = X(1). Thus X commutes precisely
+when (u v) z = u (v z) for every u,v. For fixed basis u,v each index m
+of z contributes to a distinct index u XOR v XOR m, so a single nonzero
+associator coefficient rules out that index. Conversely scalars work.
+
+Write z = (c,d) in the doubling. For u = (i,0), v = (0,1) the second
+component of the difference is i c* − c* i. For any nonreal basis
+coordinate of c choose a different pure basis unit i in the lower
+algebra. Anticommutation gives a coefficient ±2.
+
+For u = (i,0), v = (j,0) the second component is d(ij) − (dj)i.
+For the scalar coordinate of d choose distinct pure i,j, giving 2ij.
+For each pure coordinate take i equal to its unit and j a different
+pure unit. The coefficient is i(ij) − (ij)i = −2j. These products use
+only the quaternion table on two distinct basis units. Indeed their
+squares are −1, their product is a signed third unit, and skewness of
+left and right multiplication gives the cyclic products by transposition.
+The lower algebra contains such a pair from n = 3 on. This proves
+statement 1 independently of the preprint. The envelope argument of
+statement 2 now applies at every such level over Q.
+
+[The coefficient test](../../../tests/scripts/test_cd_zero_tensors.py)
+evaluates the individual witnesses at levels 3 through 10 against the
+associative quaternion control. The all-level argument uses the two
+components above.
+
+## Literature search
+
+Targeted searches on 2026-11-26 for the triple formula, arXiv
   `all:"Cayley-Dickson" AND all:associator AND all:basis`, `all:"Cayley-Dickson" AND all:triples AND all:associative`
   and `all:sedenion AND all:associator AND all:count`, and zbMATH documents `Cayley-Dickson associator basis`, found
   Wilmot 2025 (arXiv 2505.11747), which classifies the associativity of basis triples in a graded notation; they
   missed the repository's own proof (statement 3). Its abstract
   states no count, and its text was not read.
+
+## Open
+
 - Equality on the Euclidean cone at every point over every field of characteristic 0 (the bound is proved; equality
   is checked at points).
 

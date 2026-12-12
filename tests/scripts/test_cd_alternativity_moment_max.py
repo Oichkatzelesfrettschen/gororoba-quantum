@@ -187,3 +187,40 @@ def test_compare_skips_only_platform_certificate_fields() -> None:
     other["search"][1]["certificate"]["above_bound"] = True
     with pytest.raises(RuntimeError):
         amax.compare(other, record)
+
+
+def test_reflected_gram_overlap() -> None:
+    from flint import fmpz_mat
+
+    def gram(a: np.ndarray) -> np.ndarray:
+        left = left_matrix(table_for(len(a)), a)
+        return left.T @ left
+
+    # At d <= 64 and |a_i| <= 3 a Gram entry is at most 576 in magnitude.
+    for d in (16, 32, 64):
+        h = d // 2
+        x = (np.arange(d, dtype=np.int64) * 5) % 7 - 3
+        g = gram(x)
+        rho = np.ones(d, dtype=np.int64)
+        rho[h:] = -1
+        reflected = rho[:, None] * g * rho
+        lower = gram(x[:h]) + gram(x[h:])
+        if not np.array_equal(g + reflected, 2 * np.kron(np.eye(2, dtype=np.int64), lower)):
+            raise AssertionError("pinching")
+        if int(np.sum(g * reflected)) < 2 * int(x @ x) ** 2 or np.array_equal(g, reflected):
+            raise AssertionError("overlap or trivial reflection")
+    for point in (vector(WITNESS_32, 32), list(lift_64())):
+        x = np.array(point, dtype=np.int64)
+        d = len(x)
+        g = gram(x)
+        cap = g - (d // 8) * int(x @ x) * np.eye(d, dtype=np.int64)
+        basis, count = fmpz_mat(cap.tolist()).nullspace()
+        if count != 4:
+            raise AssertionError("cap dimension")
+        for j in range(count):
+            v = np.array([int(basis[i, j]) for i in range(d)], dtype=object)
+            if not np.any(g @ v):
+                raise AssertionError("unreflected control")
+            v[d // 2 :] *= -1
+            if np.any(g @ v):
+                raise AssertionError("reflection misses kernel")

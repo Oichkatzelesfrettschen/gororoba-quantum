@@ -99,9 +99,48 @@ the bound, so 88 is attained exactly.
 
 - **Survives.** The hypothesis survives a search in which every start, of every kind, ends at the bound at d = 16,
   32 and 64.
-- **Proved.** R <= d^2/8 - d + 8 (104 at d = 32), from the cited propositions (claim
-  `cd-alternativity-spectral-bound`). The maximum on A_5 lies in [88, 104]. The witnesses settle the lower end.
-- **Open.** The upper bound 88 at d = 32 and 344 at d = 64.
+- **Spectral relaxation.** The four spectral constraints give 104 at d = 32.
+  The [quartic identity](../a5-quartic-maximum/README.md) gives the sharp 88.
+- **Open.** At d = 64 the maximum lies in [344,350] by the argument below.
+
+## Reflection across a doubling
+
+Write S_d for the maximum of R on the real unit sphere in dimension d.
+For a unit x = (p,q) of dimension 2d, put G = M_x, ρ(c,f) = (c,−f),
+H = ρGρ and B = M_p + M_q. Averaging the two squared product norms
+cancels both cross terms. The remaining terms are
+
+    |pc|² + |f* q|² + |fp|² + |q c*|² = ⟨Bc,c⟩ + ⟨Bf,f⟩.
+
+Indeed the norm of a product is unchanged by conjugating either input
+alone. For a fixed other factor, the real and imaginary contributions
+are orthogonal by skewness of multiplication by a pure element.
+Conjugating the product then also permits exchanging the inputs.
+Consequently G + H = 2 diag(B,B).
+
+Squaring and taking traces yields the exact decomposition
+
+    tr(G²) = 4 tr(B²) − tr(GH).
+
+The factor four comes from two identical diagonal blocks, the square
+of the averaging factor and the two equal traces tr(G²) = tr(H²).
+The Frobenius triangle inequality gives
+‖B‖_F ≤ √S_d (|p|² + |q|²) = √S_d.
+Both G and H act as the identity on the two scalar axes. For G this
+follows by applying L_(x*) to x and to (−q,p), respectively. Reflection
+preserves both lines. On their common orthogonal complement the trace
+of the product is nonnegative since it equals tr(G^(1/2) H G^(1/2))
+there. Thus tr(GH) ≥ 2 and **S_(2d) ≤ 4 S_d − 2**. At d = 32 this
+gives 350. The mixed deficit still needs six more units to prove 344.
+Equivalently the target is 4(88 − tr(B²)) + tr(GH) ≥ 8.
+
+The same identity handles the eigenvalue cap. For d ≥ 8 the cited
+lower-level cap gives B ≤ (d/8) I. If Gv = (d/4)v then ⟨Hv,v⟩ ≤ 0.
+Positivity gives Hv = 0, hence Gρv = 0. The reflection injects the cap
+eigenspace into the kernel. This proves the dimension inequality.
+Whether attaining the cap forces the *largest possible* nullity needs
+a separate argument. The [tests](../../../tests/scripts/test_cd_alternativity_moment_max.py)
+check the block identity and the cap action on integer examples.
 
 ## Record history
 
