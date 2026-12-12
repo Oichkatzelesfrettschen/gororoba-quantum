@@ -131,6 +131,7 @@ bind core-cataldo-intercept-derivation-replay '"$PYTHON" -B -W error scripts/cat
 bind core-cataldo-catalog-extensions-replay '"$PYTHON" -B -W error scripts/cataldo_catalog_extensions.py --out docs/evidence/cataldo-throat-hypotheses/catalog-extensions.json'
 
 bind core-cataldo-threshold-hypotheses-replay '"$PYTHON" -B -W error scripts/cataldo_threshold_hypotheses.py --out docs/evidence/cataldo-stability-continuation/threshold-hypotheses.json'
+bind core-cataldo-outer-tail-riccati-replay '"$PYTHON" -B -W error docs/evidence/cataldo-stability-continuation/outer_tail_riccati.py --out docs/evidence/cataldo-stability-continuation/outer-tail-riccati-replay.json'
 bind core-cataldo-tangential-sweep-replay '"$PYTHON" -B -W error docs/evidence/cataldo-tangential-response/tangential_sweep.py --out docs/evidence/cataldo-tangential-response/tangential-sweep-replay.json'
 bind core-cataldo-threshold-wronskian-replay '"$PYTHON" -B -W error docs/evidence/cataldo-stability-continuation/threshold_wronskian.py --out docs/evidence/cataldo-stability-continuation/threshold-wronskian-replay.json'
 

@@ -5769,6 +5769,27 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/cataldo-stability-continuation/outer_tail_riccati.py --self-test",
+      "name": "core-cataldo-outer-tail-riccati-self-test",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
+      "seconds": 12,
+      "workers": 1
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_stability_replay.py --check outer-tail-riccati-replay.json",
+      "name": "core-cataldo-outer-tail-riccati-replay",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
+      "seconds": 26000,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cataldo-stability-continuation/outer-tail-riccati-replay.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/cataldo-tangential-response/tangential_sweep.py --self-test",
       "name": "core-cataldo-tangential-sweep-self-test",
       "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",

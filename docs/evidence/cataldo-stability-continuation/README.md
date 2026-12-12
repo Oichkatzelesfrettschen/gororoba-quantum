@@ -118,7 +118,7 @@ The tangential-response profile sweep that tests finding 5 lives in
 [Inward transfer and connection limits](outer-connection-limits.md) gives a global tail majorant,
 a two-component enclosure and a fixed-radius obstruction to a uniform relative error.
 
-The runner-image gates rebuild the Wronskian and tangential sweep. Each
+The runner-image gates rebuild the Wronskian, Riccati enclosure and tangential sweep. Each
 compares every byte of its versioned successor. The plan keeps the original
 records at their published digests. The registry cites both generations.
 
@@ -126,6 +126,7 @@ records at their published digests. The registry cites both generations.
   [threshold-wronskian-replay.json](threshold-wronskian-replay.json) agree numerically.
   The original names Python 3.14.4 and the runner names 3.14.7.
 - [outer-tail-riccati.json](outer-tail-riccati.json) retains the original convolution path.
+  The [runner replay](outer-tail-riccati-replay.json) retains the image arithmetic.
   The historical comparison checks the same subdivision, endpoints, step counts and
   tracked inputs. It tests disk intersection by exact rational arithmetic on the binary64
   centers and radii. The relative error ceiling applies to the polynomial approximation.

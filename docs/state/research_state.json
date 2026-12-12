@@ -18737,6 +18737,50 @@
       "related_claims": []
     },
     {
+      "id": "cataldo-outer-tail-riccati-replay",
+      "statement": "For the even stiffness equation on the lower left edge of the count rectangle, 138 initial parameter boxes give 144 final boxes. At both outer radii corresponding to l = 400 and 2000 every reported relative residual error bound for the log derivative is at most 1e-4.",
+      "domain": "geometry",
+      "evidence_class": "numerical or stochastic simulation",
+      "status": "established",
+      "boundary": "The error is relative to the Taylor approximation under the defect rounding model. The claim covers the 144 final boxes on the left edge below the split. It gives neither a winding of the matching function nor an estimate uniform at zero frequency. The runner image replays its own bytes. Cross-platform comparisons check the partition and disk intersections.",
+      "evidence": [
+        {
+          "path": "docs/evidence/cataldo-stability-continuation/outer-tail-riccati.json",
+          "sha256": "c891f4f4521b4377174ad4cfceced40c0ed054ebe95ffdc39df0002648354737"
+        },
+        {
+          "path": "docs/evidence/cataldo-stability-continuation/outer-tail-riccati-replay.json",
+          "sha256": "3a39d510d086be3e8922801a5234dee4c34768d908926899c5e7f49a4b46fccf"
+        },
+        {
+          "path": "docs/evidence/cataldo-stability-continuation/outer-potential-exact.json",
+          "sha256": "e0fe9386a7358f9453c0a29363bde3aeaed70f9a815c931fab428614a422c260"
+        },
+        {
+          "path": "docs/evidence/cataldo-stability-continuation/continuation.json",
+          "sha256": "6ec9c55dcc642ec6303cae81c17719ea1b298acf3f3e40eb7c2785e998e6cfb6"
+        }
+      ],
+      "documents": [
+        "docs/evidence/cataldo-stability-continuation/outer-tail-riccati.md",
+        "docs/evidence/cataldo-stability-continuation/outer-potential-exact.md"
+      ],
+      "gates": {
+        "core-cataldo-outer-tail-riccati-replay": "replay",
+        "core-cataldo-outer-tail-riccati-self-test": "admission"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "The even equation for the radial stiffness closure at omega = 3 and the rational potential in the derivation."
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "cataldo-threshold-hypotheses-replay"
+      ]
+    },
+    {
       "id": "cataldo-tangential-sweep-replay",
       "statement": "At omega = 3 the 21 retained tangential profiles each have a growing mode with squared growth rate above 9/16 on the recorded grids.",
       "domain": "geometry",
