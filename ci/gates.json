@@ -1957,6 +1957,13 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error -m pytest -q tests/test_cli_self_tests.py -k group11",
+      "name": "core-self-test-11",
+      "seconds": 16.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error -m pytest -q tests/test_cli_record_checks.py -k group01",
       "name": "core-record-check-01",
       "seconds": 23.6
@@ -2021,8 +2028,9 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error -m pytest -q tests/test_cli_record_checks.py -k group06",
       "name": "core-record-check-06",
-      "seconds": 12.0,
+      "seconds": 23.0,
       "replays": [
+        "docs/evidence/cataldo-wormhole/stability-verdicts.json",
         "docs/evidence/cd-star-lattice/census.json"
       ]
     },

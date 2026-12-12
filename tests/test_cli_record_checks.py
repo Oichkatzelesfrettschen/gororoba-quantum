@@ -70,6 +70,12 @@ RECORD_CHECKS = (
     ("scripts/cd_two_blade_blocks.py", ".", "--check docs/evidence/box_kite_census/two_blade_blocks.json", 5),
     ("scripts/bdsc_diagnostic.py", ".", "--check", 5),
     ("scripts/cd_star_lattice.py", ".", "--check docs/evidence/cd-star-lattice/census.json", 6),
+    (
+        "scripts/cataldo_stability_verdicts.py",
+        ".",
+        "--check docs/evidence/cataldo-wormhole/stability-verdicts.json",
+        6,
+    ),
     ("scripts/cd_one_sided_inverses.py", ".", "--check docs/evidence/cd-one-sided-inverses/record.json", 8),
     ("scripts/ascella_coherence_request.py", ".", "--check", 7),
     ("scripts/ascella_cz_tomography_case.py", ".", "--check", 7),
