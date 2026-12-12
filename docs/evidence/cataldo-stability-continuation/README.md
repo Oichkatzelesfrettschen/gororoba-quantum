@@ -111,6 +111,9 @@ The tangential-response profile sweep that tests finding 5 lives in
 
 ## Replay status
 
+[Inward transfer and connection limits](outer-connection-limits.md) gives a global tail majorant,
+a two-component enclosure and a fixed-radius obstruction to a uniform relative error.
+
 The runner-image gates rebuild the Wronskian and tangential sweep. Each
 compares every byte of its versioned successor. The plan keeps the original
 records at their published digests. The registry cites both generations.

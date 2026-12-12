@@ -16,3 +16,122 @@ amplitude bound enters as an explicit analytic hypothesis.
 
 The last row tests stored binary64 data and bracket endpoints. It cannot
 certify a root of the differential equation.
+
+## A uniform inward enclosure
+
+The [exact checks](../../../tests/scripts/test_cataldo_outer_connection.py)
+pass the four predictions at commit bbf6c6d14's inputs. Put $x=\rho$,
+$D=576(1+x)^2(3x+4)^2$, $N=-Dx^3\delta V$, and $M=1033/72$.
+The constant coefficient of $N$ vanishes. Its four higher coefficients
+are positive quadratics in $C$ with negative discriminants. In $MD-N$
+the constant is positive and every higher coefficient is concave in
+$C$ and nonnegative at both endpoints. The leading coefficient vanishes
+at $C=10$. Thus $0<-\delta V<M/x^3$ on the whole positive axis and
+the supremum of $-x^3\delta V$ equals $M$. This strengthens the
+[earlier outer bound](outer-potential-exact.md) and extends it inward.
+
+Assume the squared-ratio estimate of the uniform Whittaker argument,
+$|W(t)/W(x)|^2\le c_b=\sqrt{1+4/(3b)}$ for $t\ge x\ge b>0$.
+The [Volterra equation](whittaker-tail-comparison.md) then propagates the
+normalized data $u=W(1+h)$ directly to any positive match radius.
+The kernel and its first derivative are bounded by $c_b(t-x)$ and $c_b$.
+If the input is bounded by $t^{-n}$ the next term is bounded by
+$c_b M x^{-n-1}/((n+1)(n+2))$, by integrating the two powers. The
+derivative of the same term is bounded by $c_b M x^{-n-2}/(n+2)$.
+Writing $a=c_b M/x$ gives the uniform bounds
+$$
+ |h|\le H(a)=\sum_{n\ge1}\frac{a^n}{n!(n+1)!},\qquad
+ x|h'|\le aH'(a).
+$$
+The series converge locally uniformly, and the normalized kernel has
+the same bounds in the zero-frequency limit. This encloses both components
+without dividing by $1+h$. When $H<1$ it also bounds
+$|u'/u-W'/W|\le aH'(a)/(x(1-H))$.
+At $b=10$ use $c_b<1.0646$. After eight terms the ninth and later terms
+sum to at most the ninth divided by $1-a/110$, giving $H<1$ throughout.
+At $b=x=5$ the first term already exceeds one. The disk alone cannot
+certify a logarithmic derivative there. This does not exhibit an actual zero.
+
+## Stop report for a relative connection error
+
+At a fixed match radius write $W=A_0 f_-+B_0 f_+$ in the Coulomb
+Frobenius basis normalized by $x^{1/2\pm\mu}$, in the nonresonant case.
+The Wronskian of $f_-,f_+$ is $2\mu$. Project the two components of $u$
+onto this same basis, with coefficients $A,B$. Direct determinants give
+$$
+ A=A_0(1+h)-W h'f_+/(2\mu),\qquad
+ B=B_0(1+h)+W h'f_-/(2\mu).
+$$
+Consequently with $J=aH'(a)/x$ and
+$D_A=|A_0|(1-H)-|Wf_+|J/(2\mu)>0$,
+$$
+ |B/A-B_0/A_0|\le |W|^2J/(2\mu |A_0|D_A).
+$$
+For $B_0\ne0$ multiply by $|A_0/B_0|$ to bound the relative error.
+There is a genuine obstruction to making that last estimate uniform.
+
+At $C=10$, $\mu=\sqrt{105}/4$ and
+$\kappa_0=3(\mu-5/2)/2$ lies strictly between zero and 0.1.
+The [gamma quotient](outer-tail-coulomb.md) has denominator argument
+$1/2-\mu+2\kappa_0/3=-2$ there. The other gamma factors are finite
+and nonzero because $2\mu$ is nonintegral. Thus $B_0/A_0$ has a simple
+zero **inside** the stated parameter set. The point lies on the positive
+real ray, unlike the negative zero near the neutral stiffness.
+
+At this frequency the two real decaying solutions are positive and
+strictly decreasing by positivity of their equation coefficients
+([potential positivity](even-count-stop-report.md)). Normalize them positive
+at infinity. The derivative of $Wu'-W'u$ is $\delta V Wu<0$ and its
+limit is zero at infinity. Thus the bracket is strictly positive at every
+finite radius. Since $W=A_0 f_-$ there, $B\ne0$. Also $f_+$ starts
+positive and increasing and stays so by convexity, hence $A\ne0$.
+The fixed-radius relative correction has a pole. A smaller quadrature
+error cannot repair it. At $C=8$ the integer exponent difference also
+requires a resonant basis. Use the absolute determinant or overlapping
+projective coordinates, then fix the analytic subtraction convention
+before estimating a threshold remainder. This counterexample concerns
+the stated common-basis projection. A renormalized matching coefficient
+needs its own definition and proof. It does not rule out an asymptotic
+bound locally near $C_*$.
+
+## Stop report for the proposed Newton neighborhood
+
+The [quoted scales](kappa-uniform-stop-report.md) are rounded. Read as
+literal radii they exclude the intended endpoint in both coordinates.
+The upper rational bracket endpoint gives
+$105/32-C_*>0.0042276$. The retained real part of $s^2$ at $105/32$
+is $-0.0011181733272290718$. A box ending at 0.0042 and 0.0011 cannot
+validate that stored track. The first discrepancy uses an enclosure.
+The second tests the tracker only.
+
+There is a further domain issue. The physical decaying data on opposite
+sides of the negative energy cut cannot be represented by one analytic
+function on a disk centered at zero. At any nonzero imaginary frequency
+the outgoing and incoming solutions are conjugates and their Wronskian
+is nonzero by their oscillatory normalization. They therefore give
+different logarithmic derivatives at a common radius. This argument
+uses the full equation after the Liouville change with integrable tail,
+as in the [finite-part analysis](finite-part-form-index.md) for the model.
+A half-sheet estimate can still work. It needs a specified analytic
+normalization for the inner pair and bounds on the divided difference
+on that sheet. The two-component enclosure above alone does not provide
+those derivative bounds. The Newton radius remains unverified.
+
+## Stop report for the rectangular count
+
+The [original count](even-count-stop-report.md) uses a vertical edge at
+$\Re s=0.0007$. The endpoint at $105/32$ has $s^2=a+ib$ with
+$a<0$, $b>0$ and $a^2+b^2<(2(0.0007)^2-a)^2$ on the stored values.
+Its principal square root lies strictly to the left of the edge.
+Thus a disk test on that rectangle, even if exact, cannot certify inclusion
+of this endpoint. A positive fixed edge also misses a whole neighborhood
+of any branch converging to zero. Extending the contour to the imaginary
+axis instead loses the open-half-plane pole argument at the origin.
+
+The recorded Riccati disks do not retain Taylor coefficients for restriction
+to smaller arcs. Subdivision of their inputs without fresh propagation
+leaves the same radius. A rectangular localization needs regenerated
+per-arc data and a separate threshold patch or crossing brackets.
+A global count of distinct eigenlines answers a different question from
+a winding with algebraic multiplicities on this rectangle. Neither the
+stored track nor the replay comparison certifies that winding.
