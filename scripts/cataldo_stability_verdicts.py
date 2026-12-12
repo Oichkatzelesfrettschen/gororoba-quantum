@@ -94,6 +94,7 @@ for _p in (ROOT / "gororoba_quantum", ROOT / "scripts"):
         sys.path.insert(0, str(_p))
 
 import cataldo_wormhole_stability as cws  # noqa: E402
+import numeric_platform as npf  # noqa: E402
 
 from parallel import ordered_map  # noqa: E402
 
@@ -813,8 +814,10 @@ def main() -> int:
     data = (json.dumps(result, indent=1, sort_keys=True, allow_nan=False) + "\n").encode("utf-8")
     if args.out is not None:
         args.out.write_bytes(data)
+        npf.sidecar(args.out).write_text(npf.serialized(), encoding="utf-8")
         return 0
-    require(args.check.read_bytes() == data, f"byte mismatch against {args.check}")
+    if args.check.read_bytes() != data:
+        require(False, f"byte mismatch against {args.check}: {npf.mismatch_detail(args.check)}")
     print(f"cataldo_stability_verdicts check: PASS ({args.check})")
     return 0
 
