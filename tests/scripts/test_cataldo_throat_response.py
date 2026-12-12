@@ -144,6 +144,7 @@ def test_decimal_refuses_a_rounding_end() -> None:
         ctr.decimal(Fraction(1234565, 10**6))
 
 
+@pytest.mark.audit
 def test_stiffness_enters_linearly_apart_from_beta() -> None:
     coefficients = ctr.reduced_coefficients()
     check(ctr.couplings(coefficients) == [])
@@ -151,6 +152,44 @@ def test_stiffness_enters_linearly_apart_from_beta() -> None:
     check(ctr.couplings([coefficients[0] + px * beta]) == [(1, 1)])
 
 
+def test_couplings_flags_stiffness_products(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The unmarked counterpart of the audit test above, on stand-in expressions in stand-in symbols: the generic
+    # reduction takes 3.8 s cold, and the self-test gate checks couplings() on it.
+    beta, px, rest = sp.symbols("beta p_x rest")
+    monkeypatch.setattr(cws, "generic_reduction", lambda: {"symbols": (rest, beta, px, rest)})
+    check(ctr.couplings([1 + px + beta**2 * rest]) == [])
+    check(ctr.couplings([1 + px * beta]) == [(1, 1)])
+    check(ctr.couplings([px**2 + beta]) == [(2, 0)])
+
+
+def stand_in_lambdas(closure: str) -> tuple[list[Any], Any, None]:
+    """Cheap closures with the shape of _background_lambdas; stiff:C is affine in C and nonzero at C = 0."""
+    if closure == "slope":
+        coefficients = [lambda y: 1 + y**2, lambda y: -4 / y, lambda y: 2 + y]
+    else:
+        c = float(Fraction(closure.split(":")[1]))
+        coefficients = [lambda y: 3 + c * y, lambda y: 0.5 + c + 0 * y, lambda y: 1 + c * y**2]
+    return coefficients, lambda y: 1 + 0 * y, None
+
+
+def test_stiffslope_adds_the_stiff_difference_to_the_slope_closure(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The unmarked counterpart of the audit test below, on stand-in closures: at C = 0 the stiff closures cancel and
+    # the tables equal the slope closure's; at C = 2 each coefficient moves by the stiff closures' difference.
+    monkeypatch.setattr(cws, "_background_lambdas", lambda omega, closure: stand_in_lambdas(closure))
+    monkeypatch.setattr(ctr, "_lambdas", stand_in_lambdas)
+    y0, l_out, match = cws.SHOOT_Y0[1], 4.0, 2.0
+    plain = cws._Shooting("slope", l_out, y0, match=match)
+    zero = ctr.StiffSlope(Fraction(0), l_out, y0, match)
+    for ours, theirs in zip((*zero.at_nodes, *zero.at_mids), (*plain.at_nodes, *plain.at_mids), strict=True):
+        check(np.array_equal(ours, theirs))
+    two = ctr.StiffSlope(Fraction(2), l_out, y0, match)
+    (f, _, _), (a, _, _), (b, _, _) = (stand_in_lambdas(name) for name in ("slope", "stiff:2", "stiff:0"))
+    ys = np.linspace(0.1, 2.0, 5)
+    for k in range(3):
+        check(np.array_equal(two.coeffs[k](ys), f[k](ys) + (a[k](ys) - b[k](ys))), k)
+
+
+@pytest.mark.audit
 def test_stiffslope_at_zero_is_the_slope_closure() -> None:
     plain = cws._Shooting("slope", 30.0, cws.SHOOT_Y0[1], match=cws.SHOOT_MATCH_FAST)
     stiff = ctr.StiffSlope(Fraction(0), 30.0, cws.SHOOT_Y0[1], match=cws.SHOOT_MATCH_FAST)

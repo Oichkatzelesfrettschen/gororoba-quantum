@@ -178,3 +178,59 @@ landing the mutant synthesis and resolving that cost as its own decomposed work.
 | `agy` sonnet-high | mypy unchecked for the heterogeneous `IDENTITY_PAIRS` | refuted: pinned mypy runs clean on the file |
 | Advisor (head a1b83c7f1) | the synthesis holds; the 4.3 s figure timed the first `_lambdas` call, not `generic_reduction` alone | fixed: the sentence names the first closure build until a measurement splits it |
 | Codex (head c9d872135, second round on the owner's rework decision) | none | holds |
+
+## Test-budget resolution (separate pull request)
+
+The hosted `tests (scripts)` run at the merged head of the follow-up above listed three unmarked throat costs near
+the 28.5 s failure line: `test_stiffness_enters_linearly_apart_from_beta` 21.73 s,
+`test_stiffslope_at_zero_is_the_slope_closure` 21.25 s, and the e6 fixture setup 21.00 s. A cProfile split on the
+workstation named two sources:
+
+- the generic reduction (`cws.generic_reduction`, differentiation-bound) takes 3.79 s of the first closure build's
+  4.3 s, and `_background_lambdas` keeps it only in process memory;
+- `volume` spent 2.19 s and 1.56 s on the two tangential integrals in sympy's Meijer G route, where
+  `integrate(..., meijerg=False)` returns the identical value in 0.05 s.
+
+Mechanisms:
+
+- `volume` integrates with `meijerg=False`. `--check` reproduces `response.json` byte for byte and the self-test
+  passes, so the record and its `require` set are unchanged; the e6 fixture setup drops from 4.8 s to 0.88 s cold.
+- `test_stiffness_enters_linearly_apart_from_beta` and `test_stiffslope_at_zero_is_the_slope_closure` carry
+  `pytest.mark.audit`; gate core-615 runs them, and the self-test gate checks `couplings()` on the generic reduction.
+- `test_couplings_flags_stiffness_products` runs `couplings()` on stand-in expressions in stand-in symbols.
+- `test_stiffslope_adds_the_stiff_difference_to_the_slope_closure` builds `StiffSlope` on stand-in closures that are
+  nonzero at C = 0. At C = 0 the stiff difference cancels, so its tables equal the slope closure's; at C = 2 each
+  coefficient moves by the difference. The real-closure table equality and the root within 1e-5 stay with the audit
+  test.
+
+Prediction, recorded before the branch run:
+
+> Prediction recorded 2026-12-12T22:18:09.150Z for the throat test-budget resolution (main 822e47d9e).
+>
+> Exploratory evidence already seen: volume with meijerg=False gave e6 fixture setup 0.87 s (from 4.8 s) on 4 workstation CPUs and --check PASS.
+>
+> D1 volume meijerg=False: --check PASS at the branch head; self-test PASS; hosted tests (scripts) e6 fixture setup under 6 s (21.00 s at 10bfc361c).
+>
+> D2 couplings counterpart on stand-in symbols: under 0.1 s cold on 4 workstation CPUs; fails if the classifier drops the (1, 1) or (2, 0) monomial.
+>
+> D3 StiffSlope counterpart on stand-in closures: under 1 s cold on 4 workstation CPUs; fails on the mutants "f + a" (composition without the C = 0 subtraction) and a "stiff:0" base closure.
+>
+> Hosted: neither counterpart reaches the --durations listing; the slowest unmarked throat test under 6 s.
+>
+> Against: a counterpart over 3 s on the workstation, a mutant that passes, a --check FAIL, or a hosted throat test over 6 s.
+
+Measured on four pinned workstation CPUs at the branch head:
+
+| Check | Result |
+|---|---|
+| unmarked throat file, `-n 4 --dist loadgroup`, two cold runs | 8 passed in 3.82 s and 3.28 s (about 15 s before) |
+| e6 fixture setup | 0.88 s to 0.96 s (4.8 s before) |
+| stiffslope counterpart | 0.02 s; the couplings counterpart falls below the 0.005 s listing |
+| mutants: `f + a` composition; `stiff:0` base closure; classifier without `(i, j)` with i, j >= 1; classifier without i >= 2 | each fails its counterpart |
+| `-m audit` | 5 passed |
+| self-test, plain and `-O` | PASS |
+
+A stored copy of the generic reduction was measured and set aside. Its `srepr` text is 342,929 bytes (4,838
+gzipped), it loads in 0.14 s, and it brings the real stiffness check to 0.75 s. It would add a fixture and an
+equality guard against the live reduction, and the full stiffslope test would still take about 4 s, since the slope
+closure's lambdas (1.21 s) and two shooting tables (1.1 s each) remain.
