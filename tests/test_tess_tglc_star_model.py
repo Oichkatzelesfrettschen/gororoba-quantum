@@ -168,6 +168,8 @@ def test_saturation_limit_just_above_the_float64_maximum_does_not_round_down_to_
     require(not mask.any())
 
 
+WIDE_LONGDOUBLE = bool(np.finfo(np.longdouble).max > np.finfo(np.float64).max)
+
 # Masks printed by the stock build_pixel_mask under NumPy 1.26.4 (CPython 3.11, tglc 0.8.1) for a 3 x 4 image of ones
 # whose first pixels hold the listed values, at zero dilation: flux dtype, leading pixel values, limit, row-major mask.
 NUMPY_1_SATURATION_MASKS = [
@@ -237,6 +239,8 @@ NUMPY_1_SATURATION_MASKS = [
     ids=[f"{dtype}-{limit}" for dtype, _, limit, _ in NUMPY_1_SATURATION_MASKS],
 )
 def test_saturation_limit_masks_like_numpy_1(dtype, values, limit, expected):
+    if not WIDE_LONGDOUBLE and "longdouble" in f"{dtype} {values} {limit}":
+        pytest.skip("longdouble is float64 here")
     flux = np.ones((3, 4), dtype=dtype)
     flux.flat[: len(eval(values, {"np": np}))] = np.array(eval(values, {"np": np}), dtype=dtype)
     mask = build_pixel_mask(flux, None, eval(limit, {"np": np}), 0)
@@ -404,6 +408,8 @@ float64 65536 float64
 @pytest.mark.parametrize("row", NUMPY_1_COMPARISON_DTYPES.split("\n")[1:-1])
 def test_saturation_compare_dtype_is_the_numpy_1_result_type(row):
     dtype, limit, expected = row.split()
+    if not WIDE_LONGDOUBLE and "longdouble" in limit:
+        pytest.skip("longdouble is float64 here")
     require(str(saturation_compare_dtype(np.dtype(dtype), eval(limit, {"np": np}))) == expected)
 
 
