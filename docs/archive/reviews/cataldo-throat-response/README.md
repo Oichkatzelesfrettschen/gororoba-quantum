@@ -156,3 +156,9 @@ the self-test gate.
 | muse-ember | claim 3 fails: the self-test gate runs on demand, so moving the test to audit left the shell-terms mutant without pull-request coverage | survives; fixed: the counterpart covers it at one radius |
 | Advisor | verify at the pushed head; read what runs an audit test; the pairs reach the building blocks, not the switches | fixed: verified at the head below; `ci/layout-and-gates.md` names gate core-615 as the runner of audit nodes no other gate names; the switch scope is stated above |
 | Advisor | `test_stiffslope_at_zero_is_the_slope_closure` and `test_stiffness_enters_linearly_apart_from_beta` take about 5 s each on the workstation, over the 3 s rule for an unmarked test, though under the hosted budget (17.5 s at most against 19 s) | boundary: open item for the owner; no hosted run has failed on them |
+
+Hosted Codex round (head 516b4cd72):
+
+| # | Finding | Disposition |
+|---|---|---|
+| C3 | the counterpart's independent symbolic cases ran in serial loops, where `AGENTS.md` routes every loop over independent items through `parallel.py` | fixed in d360ec85c: the six cases map through `ordered_map`, serial under the suite's `GOROROBA_WORKERS=1`; 0.34 s cold |
