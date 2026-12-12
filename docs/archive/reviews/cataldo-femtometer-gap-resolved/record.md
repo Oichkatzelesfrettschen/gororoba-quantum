@@ -3,7 +3,8 @@
 The change relabels the gap-ledger entry 'The femtometer comparisons' of
 `docs/notes/topics/casimir-wormhole-zpe-reconciliation.md` from "clarified" to "resolved", and appends to the eight
 steps of the plan `casimir-like-wormholes` receipts from a rerun of their acceptance checks at the relabel commit
-c65fdf288. `workspace/review_tier.py` reads T2 (structured data). `codex` (gpt-6.2-sol, medium, read-only sandbox,
+c65fdf288. `workspace/review_tier.py` reads T2 (structured data) on heads a3e76884c and 37785ad84, and T3 on the
+final head, which this record carries past 300 changed lines. `codex` (gpt-6.2-sol, medium, read-only sandbox,
 connected apps and plugins off) read head a3e76884c. The adversarial seat, `agy` on Gemini Neon, returned HTTP 429
 (individual quota reached) and did not run. On the owner's ruling the seat passed to substitute readers, one run each,
 all on head 37785ad84 under one brief:
