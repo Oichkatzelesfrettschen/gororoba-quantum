@@ -159,8 +159,8 @@ def shell(inner: tuple[sp.Expr, sp.Expr], outer: tuple[sp.Expr, sp.Expr]) -> tup
 
 def volume(density8pi: sp.Expr, lo: sp.Expr, hi: sp.Expr) -> sp.Expr:
     """int density dV over one side, dV = 4 pi r^2 dr, from the density times 8 pi."""
-    # Measured: the Meijer G route took 1.6 s to 2.2 s per tangential integral, where the antiderivative route returns
-    # the same value in 0.05 s; --check holds the record bytes.
+    # Measured with sympy 1.14.0 on x86-64: the Meijer G route took 1.6 s to 2.2 s per tangential integral, where the
+    # antiderivative route returns the same value in 0.05 s; --check holds the record bytes.
     return sp.simplify(sp.integrate(density8pi * R_**2, (R_, lo, hi), meijerg=False) / 2)
 
 

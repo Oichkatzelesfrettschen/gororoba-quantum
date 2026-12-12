@@ -152,14 +152,22 @@ def test_stiffness_enters_linearly_apart_from_beta() -> None:
     check(ctr.couplings([coefficients[0] + px * beta]) == [(1, 1)])
 
 
-def test_couplings_flags_stiffness_products(monkeypatch: pytest.MonkeyPatch) -> None:
+BETA, PX, REST = sp.symbols("beta p_x rest")
+
+
+@pytest.mark.parametrize(
+    ("expression", "flagged"),
+    [(1 + PX + BETA**2 * REST, []), (1 + PX * BETA, [(1, 1)]), (PX**2 + BETA, [(2, 0)])],
+    ids=["linear", "product", "square"],
+)
+def test_couplings_flags_stiffness_products(
+    expression: sp.Expr, flagged: list[tuple[int, int]], monkeypatch: pytest.MonkeyPatch
+) -> None:
     # The unmarked counterpart of the audit test above, on stand-in expressions in stand-in symbols: the generic
     # reduction takes 3.8 s cold, and the self-test gate checks couplings() on it.
-    beta, px, rest = sp.symbols("beta p_x rest")
-    monkeypatch.setattr(cws, "generic_reduction", lambda: {"symbols": (rest, beta, px, rest)})
-    check(ctr.couplings([1 + px + beta**2 * rest]) == [])
-    check(ctr.couplings([1 + px * beta]) == [(1, 1)])
-    check(ctr.couplings([px**2 + beta]) == [(2, 0)])
+    monkeypatch.setattr(cws, "generic_reduction", lambda: {"symbols": (REST, BETA, PX, REST)})
+    found = ctr.couplings([expression])
+    check(found == flagged, found)
 
 
 def stand_in_lambdas(closure: str) -> tuple[list[Any], Any, None]:

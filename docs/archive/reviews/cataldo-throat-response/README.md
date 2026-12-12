@@ -188,7 +188,13 @@ The hosted `tests (scripts)` job of workflow run 49032124959, at the follow-up's
 - the generic reduction (`cws.generic_reduction`, differentiation-bound) takes 3.79 s of the first closure build's
   4.3 s, and `_background_lambdas` keeps it only in process memory;
 - `volume` spent 2.19 s and 1.56 s on the two tangential integrals in sympy's Meijer G route, where
-  `integrate(..., meijerg=False)` returns the identical value in 0.05 s.
+  `integrate(..., meijerg=False)` returns the identical value in 0.05 s (sympy 1.14.0, x86-64).
+
+The profile tested a prediction recorded before it ran. P1 (over 70 percent of the first closure build inside the
+generic reduction) held at 89 percent; P2 (over 60 percent of the first `e6_parts` inside `sympy.integrate`) held at
+92 percent; P3 (in-process caches alone) held: `functools.lru_cache` and `functools.cache`, no file cache. The 3 s rule
+names the build host; the timings below are the workstation's, where the slowest unmarked throat cost, the 0.96 s e6
+setup, leaves a margin of about 3.
 
 Mechanisms:
 
@@ -231,6 +237,8 @@ Measured on four pinned workstation CPUs at the branch head:
 | `-m audit` | 5 passed |
 | self-test, plain and `-O` | PASS; 8 s, against 15 s on `main` |
 | `--check` at 07d653d86 | PASS in 314 s |
+| `ci/run_gates.py --gates core-cataldo-throat-response-self-test,core-cataldo-throat-response-check` at 7a2f32613 | PASS, 7.7 s and 315.7 s |
+| the whole file in one process with no marker filter, as gate core-615 runs it | 13 passed |
 
 A stored copy of the generic reduction was measured and set aside. Its `srepr` text is 342,929 bytes (4,838
 gzipped), it loads in 0.14 s, and it brings the real stiffness check to 0.75 s. It would add a fixture and an
@@ -239,11 +247,16 @@ closure's lambdas (1.21 s) and two shooting tables (1.1 s each) remain.
 
 | Reader | Finding | Disposition |
 |---|---|---|
-| `agy` (Neon) | not run: quota | the owner's Neon-out ladder: `agy` on claude-sonnet-5-5-high and `opencode` on muse-ember |
+| `agy` (Neon) | not run (unavailable) | the owner's Neon-out ladder: `agy` on claude-sonnet-5-5-high and `opencode` on muse-ember |
 | `agy` sonnet-high, muse-ember | claims 1, 2 and 4 hold; muse: claims 3 and 5 hold | holds |
 | `agy` sonnet-high | claim 3: at C = 2 the counterpart read only the coefficients, so unrebuilt tables or a swapped weight passed | survives; fixed: the stiff stand-ins carry their own weight, the C = 2 tables and `c0z` are compared with an independent rebuild, and the two mutants fail |
 | `agy` sonnet-high | "merged head" named a pull-request head | survives; fixed: the head and the merge commit are both named |
 | `agy` sonnet-high | the hosted figures carried no source | survives; fixed: the workflow run is named; the profile figures are workstation measurements, so labeled |
 | `agy` sonnet-high, muse-ember | the hosted half of the prediction has no measured row | survives; the row follows the hosted run of this branch |
 | muse-ember | the 0.88 s setup read as a point value beside the 0.88 s to 0.96 s range | survives; fixed: the range |
-| `agy` sonnet-high | the `seconds` estimates of the self-test (16.0) and `--check` (304.0) gates may be stale | boundary: the self-test fell to 8 s and `--check` read 314 s, within the run-to-run spread of 305 s to 341 s, so both estimates still hold as costs within reach |
+| `agy` sonnet-high | the `seconds` estimates of the self-test (16.0) and `--check` (304.0) gates may be stale | boundary: the self-test fell to 8 s and `--check` read 314 s, within the spread of the earlier workstation runs (`--check` 341 s at 03de57a19, `--out` 305 s), so both estimates still hold as costs within reach |
+| `codex` (medium, T2 reviewer) | claims 1, 2 and 4 hold | holds |
+| `codex` | claim 3: a base closure switched only for C > 2 passes both counterpart cases | refuted: the retained E5 sweep builds `StiffSlope` at each grid C, so such a change moves record rows that `--check` compares byte for byte |
+| `codex` | claim 5: account state in the agy row, and the 341 s spread figure had no named run | survives; fixed: the row reads "unavailable", and both runs are named |
+| `codex` | the classifier cases differ in kind and sat in one node, where `ci/layout-and-gates.md` asks for parametrize rows | survives; fixed: three rows, `linear`, `product` and `square` |
+| Advisor (head 7a2f32613) | re-read the tier uncut (T2 at 123 lines); run the file unfiltered in one process; give the comment its platform; name the gates that ran; give the first prediction's outcomes | fixed: the `codex` reader ran; the rows above; the comment names sympy 1.14.0 on x86-64 |
