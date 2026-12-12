@@ -87,6 +87,8 @@ def test_classify_branches() -> None:
     check(csv_.classify_nominal(spectra([-3.0], [-3.0], near, near))[0] == csv_.UNMATCHED)
     ill = spectra([10.0, -1.0], [40.0, -1.0], [10.0, -1.0], [40.0, -1.0])
     check(csv_.classify_nominal(ill)[0] == csv_.ILL)
+    disagree = spectra([2.0, -1.0], [2.0, -1.0], [1.5, -1.0], [1.5, -1.0])
+    check(csv_.classify_nominal(disagree)[0] == csv_.DISAGREE)
     positive = spectra([74.29, -1.0], [74.48, -1.0], [73.51, -1.0], [74.29, -1.0])
     check(csv_.classify_nominal(positive)[0] == csv_.POSITIVE)
 
@@ -96,6 +98,10 @@ def test_classify_matches_the_four_fastest_pairs() -> None:
     first = conjugates([-0.5 + y * 1j for y in (0.09, 0.08, 0.07, 0.06, 0.05)])
     second = conjugates([-0.5 + 0.05j])
     check(csv_.classify_nominal(spectra(first, first, second, second))[0] == csv_.UNMATCHED)
+
+
+def test_non_finite_spectrum_is_refused() -> None:
+    refused("non-finite eigenvalue", lambda: csv_.row_digest(spectra(*([[float("nan"), -1.0]] * 4)), "nan"))
 
 
 def test_margin_refuses_a_verdict_near_a_threshold() -> None:
@@ -126,7 +132,8 @@ def test_identity_sized_move_keeps_the_row() -> None:
     lo2, hi2, lo4, hi4 = ([v, -1.0, -3.0] for v in SLOPE)
     nominal = csv_.row_digest(spectra(lo2, hi2, lo4, hi4), "slope")
     check(nominal["verdict"] == csv_.GROWING and nominal["s2"] == "2.220", f"{nominal}")
-    tiny = [[x * (1 + 1e-10) for x in row] for row in (lo2, hi2, lo4, hi4)]
+    signs = (1, -1, -1, 1)
+    tiny = [[x * (1 + sign * 1e-10) for x in row] for row, sign in zip((lo2, hi2, lo4, hi4), signs, strict=True)]
     check(csv_.row_digest(spectra(*tiny), "tiny")["s2"] == nominal["s2"])
     big = [[x * (1 + 1e-3) for x in row] for row in (lo2, hi2, lo4, hi4)]
     moved = csv_.row_digest(spectra(*big), "big")

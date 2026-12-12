@@ -115,8 +115,8 @@ bytes. The spectra are the coarse and the fine grid at each map scale.
   match, the growth floor, the count cut and the ill-posed ratio. The script runs `classify()` at every one of the
   3^8 = 6561 combinations in which each threshold takes its nominal value, or that value multiplied or divided by
   1.1. A row is written only when every combination returns the nominal verdict and the same deciding eigenvalue.
-- **Value strings.** A value is written at the most significant figures, up to four, at which its four
-  discretizations round alike: half-even, from the exact binary value, with the exponent of the rounded value. It is
+- **Value strings.** A value is written at the most significant figures, up to four, at which its discretizations
+  round alike (four for an eigenvalue, two map scales for a resolution ratio, one collocation grid): half-even, from the exact binary value, with the exponent of the rounded value. It is
   written only when each lies farther than 1e-8, relative, from both ends of its rounding interval at one to four
   figures. A value just below and just above a power of ten writes one string.
 - **Raw checks.** Before rounding, the script checks the following:

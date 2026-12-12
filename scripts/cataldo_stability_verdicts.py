@@ -24,7 +24,8 @@ second scale:
   the 3^8 combinations in which each threshold takes its nominal value or that value multiplied or divided by MARGIN.
   The row is written only when every combination returns the nominal verdict and the same deciding eigenvalue.
 - Value strings. A value is written at the most significant figures, up to MAX_FIGURES, at which every one of its
-  discretizations rounds alike (half-even, from the exact binary value, with the exponent of the rounded value). It is
+  discretizations rounds alike (four for an eigenvalue, two map scales for a resolution ratio, one collocation grid):
+  half-even, from the exact binary value, with the exponent of the rounded value. It is
   written only when each lies farther than EDGE, relative, from both ends of its rounding interval at every figure
   count from 1 to MAX_FIGURES.
 
@@ -213,6 +214,8 @@ def margin_verdict(spectra: Spectra, label: str, no_candidates: bool = False) ->
 
     no_candidates also requires, on a row that is not ill-posed, that no combination finds an oscillatory candidate.
     """
+    finite = all(np.all(np.isfinite(x)) for pair in spectra.values() for x in pair)
+    require(finite, f"{label}: a spectrum holds a non-finite eigenvalue")
     sets = converged_sets(spectra)
 
     Decision = tuple[tuple[str, complex | None], dict[str, list[complex]], dict[str, float]]
@@ -253,6 +256,7 @@ def row_digest(spectra: Spectra, label: str, no_candidates: bool = False) -> dic
         out["s2"] = [figures([v.real for v in values]), figures([v.imag for v in values])]
         out["re_s"] = figures([complex(np.sqrt(v)).real for v in values])
     elif verdict == ILL:
+        require(all(float(np.max(lo.real)) > NOMINAL["floor"] for lo, _ in spectra.values()), f"{label}: ratio base")
         ratios = [float(np.max(hi.real)) / float(np.max(lo.real)) for lo, hi in spectra.values()]
         out["resolution_ratio"] = figures(ratios)
     return {**out, "_selected": selected}
@@ -294,6 +298,8 @@ def pinned_bronnikov(spectra: dict[str, Spectra]) -> dict[str, Any]:
 
 def bronnikov_case(case: tuple[str, int, float], spectra: dict[str, Spectra]) -> dict[str, Any]:
     """One Bronnikov (2013) case from its spectra: per parity, the growing value and the absence of candidates."""
+    finite = all(np.all(np.isfinite(x)) for per in spectra.values() for pair in per.values() for x in pair)
+    require(finite, f"Bronnikov {case}: a spectrum holds a non-finite eigenvalue")
     pinned = pinned_bronnikov(spectra)
     out: dict[str, Any] = {"a": case[0], "n": case[1], "mutant_well": str(case[2])}
     require(not pinned["unresolved"], f"Bronnikov {case}: the pinned case is unresolved")
@@ -314,6 +320,7 @@ def bronnikov_case(case: tuple[str, int, float], spectra: dict[str, Spectra]) ->
         if seen and leading is not None:
             require(leading == pinned[name][0], f"Bronnikov {case} {name}: leading value differs")
             values = [nearest(x, leading) for pair in spectra[name].values() for x in pair]
+            require(all(v.imag == 0.0 for v in values), f"Bronnikov {case} {name}: growing value off the real axis")
             out[name + "_s2"] = figures([v.real for v in values])
         top = max(float(np.max(x.real)) for pair in spectra[name].values() for x in pair)
         require(seen or top < NOMINAL["floor"] / (10 * MARGIN), f"Bronnikov {case} {name}: Re(s^2) near the floor")
