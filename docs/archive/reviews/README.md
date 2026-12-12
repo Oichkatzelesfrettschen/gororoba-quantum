@@ -7,6 +7,7 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [cataldo-plan-acceptance-rerun/record.md](cataldo-plan-acceptance-rerun/record.md) | codex gpt-6.2-sol and agy Neon at medium and then at high, with the Advisor after each round, on the receipts of eight Cataldo plan steps from a rerun of their acceptance checks |
 | [research-state-a5-maximum-proved/record.md](research-state-a5-maximum-proved/record.md) | codex gpt-6.2-sol medium and agy Neon medium, then the Advisor, on the citation of the Lean and Rocq proofs of the A_5 maximum, the Rocq evidence entries and the pin move (PR 1248) |
 | [odd-field-citation/record.md](odd-field-citation/record.md) | Lean tower counts over odd finite fields and the scope of the Python enumeration |
 | [ibm-one-open-plan-account/record.md](ibm-one-open-plan-account/record.md) | codex gpt-6.2-sol high and agy Neon high for six rounds, then the Advisor and one hosted Codex round, on the one-account rule for IBM Open Plan cases (PRs 1238 and 1240), and the pair on its guard-test fix (PR 1243) |
