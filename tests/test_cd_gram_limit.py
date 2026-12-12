@@ -12,6 +12,8 @@ import characters  # noqa: E402
 import fifth_moment as full  # noqa: E402
 import moments  # noqa: E402
 
+import parallel  # noqa: E402
+
 
 def test_all_pairings_through_three() -> None:
     for k in range(1, 4):
@@ -36,10 +38,14 @@ def test_crossing_and_cancellation() -> None:
         moments.limit((0, 0), -1)
 
 
+def octonion_word(word: tuple[int, ...]) -> Fraction:
+    return moments.limit(word, 3)
+
+
 def test_octonion_moment_and_cubic_limit() -> None:
     from itertools import permutations
 
-    finite = sum((moments.limit(word, 3) for word in full.matchings(4)), Fraction())
+    finite = sum(parallel.ordered_map(octonion_word, full.matchings(4)), Fraction())
     if finite * Fraction(8**4, 8 * 10 * 12 * 14) != 1:
         raise AssertionError("octonion fourth moment")
     values = [characters.character_value(characters.reduce_pairs(p)) for p in permutations(range(3))]
@@ -47,11 +53,19 @@ def test_octonion_moment_and_cubic_limit() -> None:
         raise AssertionError("third moment")
 
 
-def test_transition_coefficient() -> None:
+def transition_coefficient(t: int) -> int:
     import strata
 
-    for t in range(-32, 33):
-        matrix = strata.left({3: 1, 20: 1, 12: t, 27: -t})
-        poly = (matrix.transpose() * matrix).charpoly()
-        if any(poly[i] for i in range(12)) or poly[12] != 2**32 * (t * t - 1) ** 8 * (t * t + 1) ** 12:
+    matrix = strata.left({3: 1, 20: 1, 12: t, 27: -t})
+    poly = (matrix.transpose() * matrix).charpoly()
+    if any(poly[i] for i in range(12)):
+        raise AssertionError(t)
+    return int(poly[12])
+
+
+def test_transition_coefficient() -> None:
+    points = list(range(-32, 33))
+    coefficients = parallel.ordered_map(transition_coefficient, points)
+    for t, value in zip(points, coefficients, strict=True):
+        if value != 2**32 * (t * t - 1) ** 8 * (t * t + 1) ** 12:
             raise AssertionError(t)
