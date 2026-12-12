@@ -137,8 +137,8 @@ The block sum handles the eigenvalue cap. For d ≥ 8 the cited
 lower-level cap gives B ≤ (d/8) I. If Gv = (d/4)v then ⟨Hv,v⟩ ≤ 0.
 Positivity gives Hv = 0, hence Gρv = 0. The reflection injects the cap
 eigenspace into the kernel. This proves the dimension inequality.
-Whether attaining the cap forces the *largest possible* nullity needs
-a separate argument. The [tests](../../../tests/scripts/test_cd_alternativity_moment_max.py)
+The [equality argument](cap.md) shows that cap attainment is equivalent
+to maximal nullity for real units starting at dimension 16. The [tests](../../../tests/scripts/test_cd_alternativity_moment_max.py)
 check the block identity and the cap action on integer examples.
 
 ## Record history
