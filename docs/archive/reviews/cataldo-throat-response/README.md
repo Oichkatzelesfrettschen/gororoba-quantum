@@ -1,0 +1,124 @@
+# Review of the throat-response record
+
+The change adds the [throat-response record](../../../evidence/cataldo-throat-response/README.md): item E5, a radial
+stiffness C/r^5 on the slope closure of the omega = 3 throat, and item E6, matched shells. A
+[prediction record](../../../evidence/cataldo-throat-response/prediction.md) was committed before the script existed.
+The tier is T3: the change is over 300 lines, carries hard numerics and changes a plan receipt.
+
+The standing pair read [one brief](brief.md) on head d874ba204:
+
+- `codex` (gpt-6.2-sol, high, read-only sandbox, connected apps, plugins and every MCP server off);
+- `agy` (`gemini-4-neon-high`, sandboxed).
+
+Both were limited to reading and hand algebra, and both runs ended with status 0. The orchestrator ran the computations
+they requested on the compute workstation.
+
+## Findings and dispositions
+
+The 29 items of the two reports and their requests:
+
+- 21 fixed;
+- 3 fixed as wording;
+- 3 boundaries;
+- 2 holding with no change.
+
+An interim Advisor read before the readers decision added four items, all fixed.
+
+| # | Source | Finding | Disposition |
+|---|---|---|---|
+| 1 | codex 1, agy 1 | StiffSlope linearity and table refresh hold | holds; no change |
+| 2 | codex 2, agy 2.3 | the walk checks no branch identity | survives as wording: "successive seeded solves"; axis sign changes stay 1 per row (the further read removed a clause about the exploratory spectrum, H8) |
+| 3 | codex 2 | the seed advances before the acceptance gate | fixed: the walk stops at the first failed row, before reseeding |
+| 4 | codex 2, agy 2.2 | `max(distance)` masks NaN; `min(reals) <= 0` and a zero divisor pass | fixed: `accepted()` requires finite values, every variant above the floor, then agreement; self-test mutants for NaN, a negative variant, a split and a large residual |
+| 5 | codex 2, agy 2.2 | the normalized matching residual is discarded | fixed: `RESIDUAL_MAX = 1e-4`, the bound of the continuation script |
+| 6 | agy 2.1 | `REFERENCE_VARIANT` unused | fixed: removed |
+| 7 | codex 3, agy 3.3 | the axis scan misses double crossings, touching zeros, (0, 0.001), s^2 > 3 and non-integer C | survives as wording: the field is `axis_sign_changes`; claims name the integer grid; exact zeros count |
+| 8 | codex 3, agy 3.1 | the slope run never evaluates W(0; C), so a null C* means an unattempted search | fixed: `w0_sign` recorded at every C, outer radius 400 |
+| 9 | codex 3, agy 3.2 | W(0) is complex on the slope closure from a negative robin discriminant | confirmed on the workstation: l^2 (gamma^2 - 4 beta) = -4.03, -1.95 at C = 0, 1 (predicted -4, -1.94), sign change between C = 1.88 and 1.89 (predicted 1.8885); recorded in README, test and plan next action |
+| 10 | codex 4, agy 4.1 | S1 false is stronger than the search; S4 compares the real mode with the pair prediction; "fastest mode" is unsupported | fixed: S1 scoped to the tracked branch at the integer C and requires C* above 3.277; S4 untested; the C = 10 time is an observation; "fastest" removed |
+| 11 | codex 4 | S2 ignores C* and accepts a truncated prefix | fixed: S2 reads rows below C* and requires the full grid; self-test mutant for a truncated branch |
+| 12 | codex 4 | the 0.005 Im edge is called the predicted box | fixed: named as a deviation from `0 < Im(s^2)` |
+| 13 | agy 4.2, agy other 6 | KeyError on a split C = 10 or C = 0 row | fixed: S4 untested; `validate_e5` reads `.get("growth_time")` |
+| 14 | codex 5, agy 5 | E6 algebra and closed forms hold | holds; no change |
+| 15 | codex 6 | `validate_e6` accepts the shell-drop mutant; README says "refused" | fixed as wording: T1 and T2 are recorded predictions, so the self-test detects the mutant through them; README says "detected" |
+| 16 | codex 7, agy 7 | README, note, index and plan receipt promote sampled statements to the interval; E6 signed comparisons | fixed in all four; E6 reads "in magnitude" |
+| 17 | codex 7 | the test description overstates: M_t is not checked independently | fixed: the test checks bare, family A and family B M_t against closed forms in `math.log` |
+| 18 | codex 8, agy 8 | the E6 radii loop is serial | fixed: `e6_row` maps the seven radii through `ordered_map` |
+| 19 | codex 8, agy 8 | the two outer conditions solve serially inside one task | boundary: they share one solver because its tables cost several times one root; the pool maps the four radius and start variants |
+| 20 | agy 8 | the four self-test `e6_record` builds are serial | boundary: each build fans out its radii through the pool, so a nested pool is avoided; self-test 16 s |
+| 21 | codex other, agy other 1 | the threshold can publish after cap exhaustion | fixed: `require` on a closed 1e-7 bracket; width and steps returned. Width is not written, since the require bounds it; no self-test mutant, since the threshold needs solver runs |
+| 22 | codex other | the exploratory scan restarts from the C = 0 seed and can follow a failed row | fixed: seeded from the C = 10 root; the walk stops at a failed row (C = 30 now stops it) |
+| 23 | agy 6 | the self-test never checks S2 true on the good input | fixed |
+| 24 | agy other 3 | StiffSlope builds the slope tables twice | boundary: avoiding it would change the pinned producer, whose sha256 a plan receipt holds; cost included in the 304 s replay |
+| 25 | agy other 4 | an exact zero counts as two sign changes | fixed |
+| 26 | agy other 5 | `decimal()` inherits the ambient rounding mode | fixed: `ROUND_HALF_EVEN` set in the local context |
+| 27 | agy 7 | PR body unsettled | fixed with the push: the PR body restates the scoped outcomes |
+| 28 | codex requests | W(0) discriminant diagnostic; pr_checks with a 10 s call budget; pinned producer digest | run: see 9; pr_checks exit 0, 8 passed; producer 5677bc2f matches |
+| 29 | agy request | the finite-difference spectrum at n = 600 and 1200 per C | run, exploratory, with an isotropic calibration that finds the known C = 10 pair; README "Not done" |
+
+Validation at 1bb59e811 on the workstation: pinned ruff and mypy clean; self-test PASS under -W error and -O;
+`--out` 305 s and `--check` PASS in 304 s (response.json 8c849873...); plan tracker 150 records; links resolve;
+tests/ci 231 passed; the throat tests 8 passed.
+
+## Interim Advisor read (before the readers decision; not the last review)
+
+| # | Finding | Disposition |
+|---|---|---|
+| A1 | the exploratory spectrum paragraph has no producer in the tree | fixed in 4fef9fac3: `--explore-spectrum` runs `spectrum_probe`; the README names the command |
+| A2 | the calibration is reported selectively; one map scale | fixed in 4fef9fac3: both map scales; isotropic C = 4 near-real candidate reported beside the C = 10 pair |
+| A3 | `--check` never ran at a committed head | fixed: `--check` PASS at 4fef9fac3 in 320 s; PR body attribution corrected |
+| A4 | S1 = false rests on `neutral_c is None` | fixed in 4fef9fac3: `validate_e5` requires W(0; 3) and W(0; 6) to share a sign when no neutral C is found; self-test mutant; record bytes unchanged (8c849873...) |
+
+## Further readers (head 2187e2257)
+
+The owner added further readers on 2026-12-12. They read [one brief](brief-further.md), with the reconciliation
+above, so a repeated finding counted only where it showed a disposition wrong.
+
+- `grok` (grok-4.7, high): the working directory was the worktree, MCP calls were refused and subagents were off.
+  A first launch with an extra directory failed ("additionalDirectories is not supported"), so the rerun read the
+  repository guides alone.
+- `opencode` on `opencode-go/muse-ember-1.1-free`: a read-only permission block, no MCP servers. Its shell refused
+  every command after the first, so it read files only.
+- `opencode` on `opencode-go/glm-5.4`: not run. The allowance gate refused it, with the monthly window at 83
+  percent against a ceiling of 79.
+
+The repairs land in 3d614a16a. Of 17 items: 12 fixed, 3 holding, 2 boundaries.
+
+| # | Source | Finding | Disposition |
+|---|---|---|---|
+| H1 | grok 1, muse 1 | a non-finite or zero W(0) reads as the sign -1, so the A4 gate passes it | fixed: `start_sign()` refuses a non-finite value and returns 0 at an exact zero, which `validate_e5` refuses; self-test cases for both |
+| H2 | muse 1 | `accepted()` admits a negative distance or residual | fixed: both must be non-negative; self-test mutants |
+| H3 | muse 5.1 | the README says the test recomputes every E6 value; `B_t_against_bare` is unchecked | fixed: the test derives it from the family B and bare `M_t` |
+| H4 | muse 5.2, other 1 | the README reports a box winding count with no producer in the script | fixed as wording: the README says the script retains no producer for it |
+| H5 | muse 5.3 | "the throat grows at least that fast" goes past the record | fixed: the C = 10 e-folding time 0.7755 stands as an observation |
+| H6 | grok 5.1 | "s^2 >= 1.663" is stronger than the shared string | fixed: the README quotes the strings 2.2197 to 1.663 |
+| H7 | grok 5.2 | "within 4e-4 of the tracked s^2" compares with a value the record does not hold | fixed: the README quotes 1.6626 and 1.6622 beside the string 1.663 |
+| H8 | grok 5.3, grok 4 | measured discriminant digits and a spectrum clause appear where the record holds neither | fixed: the README gives the formula values -4 and -1.9375 and the stored `w0_sign`; the measured digits stay in row 9; row 2 loses its spectrum clause |
+| H9 | muse other 3 | the axis observation names no outer condition or throat start | fixed: robin, throat start 1e-6 |
+| H10 | muse other 4 | `validate_e6` requires the controls alone | fixed: it requires every check, and the self-test refuses the shell-drop mutant through it |
+| H11 | muse other 5 | the C = 0 table test compares `at_nodes` only | fixed: `at_mids` too |
+| H12 | muse other 6, 7 | the spectrum probe's real and pair thresholds are unstated; the floor reads "above" where the code admits equality | fixed: both stated |
+| H13 | grok 2, muse 2 | S1 = false as scoped | holds |
+| H14 | grok 3, muse 3 | the E6 algebra, the shell terms and the Poisson-Visser control | holds |
+| H15 | grok 4, muse 4 | the spectrum probe is exploratory everywhere and decides no verdict | holds |
+| H16 | grok 6 | the slope and isotropic searches run one after the other | boundary: each step maps its variants through `ordered_map`, and a worker cannot open a pool; a lockstep walk of both closures would pool their variants together, an efficiency change with no effect on the record (`--check` 328 s) |
+| H17 | grok other, muse 6 | the threshold rebuilds the shooting tables at every step; the pinned producer digest was unread | boundary: cost only, the class of row 24. Run: `git diff origin/main...HEAD` is empty for the pinned producer, and its sha256 begins 5677bc2f |
+
+Both readers named the private workspace repository in the archived brief by the name the public `AGENTS.md`
+already uses; no private text entered a tracked file.
+
+grok read while the repairs were being written and reported against the committed head 2187e2257.
+
+Validation of the tree committed as 3d614a16a, on the workstation: pinned ruff, ruff format and mypy clean; the 8
+throat tests pass; self-test PASS under -W error and -O; `--check` PASS in 328 s, with response.json unchanged
+(8c849873...); links resolve.
+
+## Advisor (last local review, head bf6b464bd)
+
+The Advisor read the further readers' findings and their dispositions against the source.
+
+| # | Finding | Disposition |
+|---|---|---|
+| A5 | the 328 s `--check` ran on a patched tree before the last README edits, and the final verify at bf6b464bd skipped it | fixed: `--check` PASS at b0790008e in 314 s, response.json unchanged (8c849873...) |
+| A6 | the further readers' dispositions | holds: H16 stands as a boundary |
+| A7 | the two pull requests both edit `docs/notes/topics/flagship-derivations.md` and conflict there | fixed by order: this one merges first, and the stability verdicts branch merges `main` and reruns its checks before its hosted round |
