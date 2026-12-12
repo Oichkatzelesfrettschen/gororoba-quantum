@@ -34,17 +34,23 @@ def require(condition: bool, reason: str) -> None:
 
 
 def compare_disk(old: dict[str, Any], new: dict[str, Any]) -> None:
-    for key in ("rho_end", "steps"):
+    for key in ("rho_end", "steps", "L_abs_lower", "L_box_mid", "L_box_rad"):
         require(old[key] == new[key], f"Riccati {key} changed")
     radius = Fraction(0)
     for row in (old, new):
         for key in ("error_bound", "L_box_rad", "relative_error_bound"):
             require(math.isfinite(row[key]) and row[key] >= 0, f"invalid {key}")
         require(row["relative_error_bound"] <= 1e-4, "Riccati error above target")
+        low = Fraction(row["L_abs_lower"])
+        require(
+            low > 0 and Fraction(row["error_bound"]) <= low * Fraction(row["relative_error_bound"]),
+            "inconsistent relative error",
+        )
         radius += Fraction(row["error_bound"]) + Fraction(row["L_box_rad"])
     require(len(old["L_center"]) == len(new["L_center"]) == 2, "invalid complex center")
     square = sum((Fraction(a) - Fraction(b)) ** 2 for a, b in zip(old["L_center"], new["L_center"], strict=True))
     require(square <= radius**2, "disjoint Riccati enclosures")
+    require(old["L_center"] == new["L_center"], "Riccati center changed")
 
 
 def compare_history(name: str, original: bytes, replay: bytes) -> None:
@@ -57,13 +63,22 @@ def compare_history(name: str, original: bytes, replay: bytes) -> None:
         for left, right in zip(old["rows"], new["rows"], strict=True):
             for key in ("profile", "beta_t", "verdict", "omega"):
                 require(left[key] == right[key], f"sweep {key} changed")
-            value = right["growing_s2"]
-            require(math.isfinite(value) and value > 9 / 16, "sweep growth floor")
+            for value in (left["growing_s2"], right["growing_s2"]):
+                require(math.isfinite(value) and value > 9 / 16, "sweep growth floor")
         return
     if name == WRONSKIAN:
         for record in (old, new):
             record["method"].pop("python")
         require(old == new, "Wronskian data changed")
+        bracket = new["bracket"]
+        require(
+            Fraction("3.27702239954320")
+            <= Fraction(bracket["lo"])
+            < Fraction(bracket["hi"])
+            <= Fraction("3.27702239954408"),
+            "Wronskian bracket",
+        )
+        require(bracket["sign_lo"] == -1 and new["disk"]["zeros"] == 1, "Wronskian orientation")
         return
     require(name == RICCATI, "unknown enclosure")
     for key in ("method", "C_range", "lg_above_split"):
@@ -76,6 +91,19 @@ def compare_history(name: str, original: bytes, replay: bytes) -> None:
         require(len(a["ends"]) == len(b["ends"]) == 2, "missing endpoint")
         for first, second in zip(a["ends"], b["ends"], strict=True):
             compare_disk(first, second)
+    for record in (old, new):
+        edge = record["left_edge"]
+        require(len(edge["per_end"]) == 2, "endpoint summary count")
+        for index, summary in enumerate(edge["per_end"]):
+            require(summary["l_out"] == (2000, 400)[index], "endpoint label")
+            worst = max(edge["boxes"], key=lambda box: box["ends"][index]["relative_error_bound"])
+            endpoint = worst["ends"][index]
+            require(
+                summary["argmax_box"] == worst["box"]
+                and summary["relative_error_bound_max"] == endpoint["relative_error_bound"]
+                and summary["rho_l"] == endpoint["rho_end"],
+                "endpoint summary",
+            )
     require(len(new["tracked"]["rows"]) == 14, "missing tracked point")
     for a, b in zip(old["tracked"]["rows"], new["tracked"]["rows"], strict=True):
         for key in ("C", "s", "comparison", "box"):
