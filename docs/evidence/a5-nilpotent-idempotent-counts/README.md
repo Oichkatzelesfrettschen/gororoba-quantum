@@ -58,7 +58,7 @@ character term by q χ(-1). Induction gives the displayed count.
 The quadratic identity above supplies both norm slices for the product
 used here. The seven enumerations check individual instances.
 
-### Lean proof of A5-662
+### Lean proof for CayleyDickson.Tower (A5-662)
 
 For n ≥ 2 over a finite field of order q with trivial star and 2 nonzero,
 `CayleyDickson.Tower.card_square_zero_odd` counts q^(2^n - 2) square-zero elements (x * x = 0),
