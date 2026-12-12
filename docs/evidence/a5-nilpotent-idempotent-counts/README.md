@@ -4,7 +4,7 @@ Over F_p, p odd, the Cayley-Dickson algebra A_n of dimension 2^n with the produc
 [`gororoba_quantum/cd_core.py`](../../../gororoba_quantum/cd_core.py) has these elements and counts, computed by
 exhaustive enumeration at seven pairs (n, p) and proved as a characterization for every odd p and every n.
 [`scripts/a5_nilpotent_idempotent_counts.py`](../../../scripts/a5_nilpotent_idempotent_counts.py) enumerates every element of F_p^(2^n).
-Ledger rows A5-661 (the characterization and the seven counts) and A5-662 (the general count formulas, a hypothesis).
+Ledger rows A5-661 (the characterization and the seven counts) and A5-662 (the general count formulas).
 
 ## Proof of the characterization (every n, every odd p)
 
@@ -30,20 +30,48 @@ The enumeration covers (n, p) in {(2, 3), (2, 5), (2, 7), (3, 3), (3, 5), (3, 7)
 
 1. **Identity.** x^2 = 2 Re(x) x - N(x) 1 holds at every enumerated element (0 failures in all seven cases).
 2. **Nilpotents.** The set {x : x^2 = 0} equals {x : Re(x) = 0, N(x) = 0} element for element (0 mismatches), and has
-   p^(2^n - 2) elements, so p^(2^n - 2) - 1 are nonzero: 9, 25, 49, 729, 15625, 117649 and 4,782,969 elements.
+   p^(2^n - 2) elements including zero. The totals are 9, 25, 49, 729, 15625, 117649 and 4,782,969.
+   Removing zero leaves p^(2^n - 2) - 1 elements.
 3. **Index.** {x : (x^2)(x^2) = 0} has the same counts: the enumeration finds no nilpotent of larger index.
 4. **Idempotents.** The idempotents other than 0 and 1 number p^(2^n - 2) + p^(2^(n-1) - 1): 12, 30, 56, 756, 15750,
    117992 and 4,785,156.
 
-## What is hypothesis
+## Counts over odd finite fields
 
-The characterization above is a proof for every odd p and every n. The closed forms of items 2 and 4 for every odd p and
-every n >= 2 are a hypothesis: they follow if the number of solutions of a diagonal quadratic form in 2^n - 1 variables
-over F_p takes the standard value, p^(m-1) for the form N(v) = 0 in m = 2^n - 1 (odd) variables, and
-p^(2k) + chi((-1)^k c) p^k for N(v) = c in m = 2k + 1 variables, with k = 2^(n-1) - 1 odd for n >= 2 and c = -1/4, whose
-sign (-1)^k c = 1/4 is a square. That theorem is not opened in this record, so the formulas for other (n, p) are
-conjectural and the seven exhaustive counts are what the record establishes. The formulas were written before the
-first enumeration, and all seven pairs held.
+For a finite field of order q with trivial star and 2 nonzero, set
+m = 2^n - 1 = 2k + 1. The number of vectors of norm c is
+q^(2k) + q^k χ((-1)^k c). At c = 0 the character vanishes. For n ≥ 2,
+k is odd and c = -1/4 gives χ(1/4) = 1. These two slices give the
+square-zero and nontrivial idempotent counts respectively.
+
+To derive the point count, let χ denote the quadratic character with
+χ(0) = 0. One square has 1 + χ(c) roots. The map (x, y) ↦ (x+y, x-y)
+is invertible because 2 is a unit. Thus x² - y² = t has q - 1 solutions
+for t nonzero and 2q - 1 for t = 0. Counting y first and subtracting q
+gives the sum over x of χ(x² - t) as q [t = 0] - 1. Consequently
+
+    Σ_x Σ_y χ(c - x² - y²)
+      = χ(-1) Σ_x (q [c = x²] - 1)
+      = q χ(-1) χ(c).
+
+Adding two coordinates multiplies the constant term by q² and the
+character term by q χ(-1). Induction gives the displayed count.
+The quadratic identity above supplies both norm slices for the product
+used here. The seven enumerations check individual instances.
+
+### Lean proof for CayleyDickson.Tower (A5-662)
+
+For n ≥ 2 over a finite field of order q with trivial star and 2 nonzero,
+`CayleyDickson.Tower.card_square_zero_odd` counts q^(2^n - 2) square-zero elements (x * x = 0),
+including zero. `CayleyDickson.Tower.card_nontrivial_idempotents_odd`
+counts q^(2^n - 2) + q^(2^(n-1) - 1) idempotents after excluding 0 and 1.
+Both theorems concern the Cayley-Dickson tower in Lean. Equivalence with
+`cd_core.cd_sign` lies outside their statements. The enumeration
+above checks the Python product at the seven stated pairs.
+
+The source is `gororoba-math:lean/GororobaMath/CayleyDickson/OddFieldCounts.lean`
+at commit `9bb2ec911a3202b5df8eefeae4aa4e2c8cc6dafd`,
+SHA-256 `4de3fba980551ed3ef3c023561037ec439d15cdf04ed6b6ccf7615efcc3d64b7`.
 
 ## Controls
 

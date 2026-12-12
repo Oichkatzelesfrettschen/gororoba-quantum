@@ -41,6 +41,16 @@ computes the files that import each distribution from an AST scan of `gororoba_q
 mapping does not cover, so a new distribution enters the register in the same change.
 
 
+The manifest scan uses tracked `*requirements*.txt` files outside hidden
+directories. Two records stay outside that denominator.
+
+- [gq-max.lock.txt](notes/gq-max.lock.txt) freezes an exploratory environment.
+  It records what was installed. The gates install their own requirements.
+- [constraints-iqm-qccsw-4.7.0.txt](notes/iqm/constraints-iqm-qccsw-4.7.0.txt)
+  limits versions when resolving the [IQM environment](notes/iqm/README.md).
+  A constraints entry alone does not request installation. The resolved
+  requirements supply the install set.
+
 ## Multi-environment architecture
 
 The repository segregates Python execution across six distinct runtime environments
