@@ -127,3 +127,22 @@ def test_transfer_retains_moments_and_detects_one_bad_wire() -> None:
     laws["gram_readout_1"] = np.eye(16)[11]
     damaged = group.summarize(laws)
     np.testing.assert_allclose([damaged[f"assignment_{i}"] for i in range(4)], [1, 1, 0, 1])
+
+
+def test_transfer_decision_splits_void_failure_and_pass() -> None:
+    from gram_transfer import decision
+
+    group = gt.pathion_gram_transfer_group()
+    ideal = group.summarize({m.name: m.ideal for m in group.members})
+    rows = [{key: round(value * 8192) / 8192 for key, value in ideal.items()} for _ in range(12)]
+    expect(decision(rows, 2048, 8192)["status"], "pass")
+    rows[4]["assignment_2"] = 0
+    result = decision(rows, 2048, 8192)
+    expect(result["excluded"], [4])
+    expect(result["status"], "pass")
+    expect(decision(rows, 2458, 8192)["status"], "void")
+    for row in rows:
+        row[group.members[2].name] = 3 / 8
+    expect(decision(rows, 2048, 8192)["status"], "fail")
+    rows[0]["assignment_1"] = 0
+    expect(decision(rows, 2048, 8192)["status"], "void")
