@@ -10,6 +10,25 @@ import numpy as np
 from scipy.ndimage import binary_dilation
 
 
+def _kind_category(dtype):
+    return {"b": 0, "i": 1, "u": 1, "f": 2, "c": 3}.get(dtype.kind, 4)
+
+
+def saturation_compare_dtype(flux_dtype, limit):
+    """Return the dtype in which NumPy 1 compared a flux array with the scalar ``limit``.
+
+    NumPy 1 promoted one array with one scalar by value when the scalar's kind category (boolean, integer, float,
+    complex) did not exceed the array's: the scalar then counted as ``np.min_scalar_type(limit)``. A scalar of a higher
+    category kept its own dtype. NumPy 2 gives every typed scalar its dtype, which moves the comparison of a limit that
+    fits a narrower type.
+    """
+    flux_dtype = np.dtype(flux_dtype)
+    limit_dtype = np.asarray(limit).dtype
+    if _kind_category(limit_dtype) > _kind_category(flux_dtype):
+        return np.promote_types(flux_dtype, limit_dtype)
+    return np.promote_types(flux_dtype, np.min_scalar_type(limit))
+
+
 def build_pixel_mask(flux, base_mask=None, saturation_limit=80000.0, saturation_dilation=1):
     """Return pixels unsuitable for a linear PSF fit.
 
@@ -35,15 +54,9 @@ def build_pixel_mask(flux, base_mask=None, saturation_limit=80000.0, saturation_
     if saturation_limit is not None:
         if not np.isfinite(saturation_limit) or saturation_limit <= 0:
             raise ValueError("saturation_limit must be positive and finite, or None")
-        # NumPy 1 compared a scalar limit with a floating array in promote_types(array dtype, min_scalar_type(limit)): a
-        # float64 or int64 scalar that fits a narrower type compared in the array's dtype, and a scalar beyond it (an
-        # integer above 2**24 against float32, a float above the finite range, a longdouble) compared in the wider
-        # dtype. NEP 50 gives every typed scalar its own dtype, which moves the threshold of a fitting value.
-        limit = saturation_limit
-        if np.issubdtype(flux.dtype, np.floating):
-            compare_dtype = np.promote_types(flux.dtype, np.min_scalar_type(saturation_limit))
-            flux = flux.astype(compare_dtype, copy=False)
-            limit = compare_dtype.type(saturation_limit)
+        compare_dtype = saturation_compare_dtype(flux.dtype, saturation_limit)
+        flux = flux.astype(compare_dtype, copy=False)
+        limit = compare_dtype.type(saturation_limit)
         saturated = np.isfinite(flux) & (flux >= limit)
         if saturation_dilation:
             saturated = binary_dilation(saturated, iterations=int(saturation_dilation))
