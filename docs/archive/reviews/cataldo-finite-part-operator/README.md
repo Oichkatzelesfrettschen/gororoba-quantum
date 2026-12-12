@@ -79,3 +79,27 @@ against 28.8 seconds). On clean main the same item took 18.96 against
 three unchanged controls as separate cases should preserve each failure
 signal and fit the per-item limit. A passing mutant, lost case or budget
 overrun in the targeted pytest run refutes that prediction.
+
+The split alone fails under local contention. The first case took 22.16
+seconds against 15. Each record started a process pool for seven shell
+radii, even for the two identities independent of radius. The revised
+control uses one worker through the standard worker setting and retains
+all seven radii. Each of the three parameterized cases should reject
+the same mutation within the unchanged budget.
+
+## Timing stop report
+
+The one-worker hypothesis fails. On the scoped test and review diff over
+`5e9703d2e`, the first two cases in
+`pytest -q tests/scripts/test_cataldo_throat_response.py::test_e6_mutants_fail_their_checks --durations=3`
+took 26.30 and 24.01 seconds. The limit is 15 seconds. Removing pool
+startup alone leaves the cost of seven symbolic substitutions. The
+production self-test already checks each mutation over all seven radii.
+The two symbolic identities in e6_checks are independent of radius.
+The third control needs one witness to falsify the shell identity.
+Use radius 2 in the PR mutation fixture and retain the full positive
+grid. All three targeted cases must still detect their mutants under
+the unchanged budget.
+
+All three controls reject the mutations at radius 2 in 11.62, 7.74 and
+1.96 seconds respectively under CPython 3.14.7.
