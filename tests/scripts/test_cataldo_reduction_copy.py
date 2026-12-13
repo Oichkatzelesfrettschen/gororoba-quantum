@@ -18,6 +18,11 @@ def test_parser_round_trips_srepr_and_refuses_code() -> None:
     crc.self_test()
 
 
+def test_decode_refuses_a_copy_that_is_no_object() -> None:
+    with pytest.raises(RuntimeError, match="no JSON object"):
+        crc.decode(gzip.compress(json.dumps(["reduction", "reduction_sha256", "script_sha256", "sympy"]).encode()))
+
+
 def _stored_body() -> dict[str, Any]:
     body: dict[str, Any] = json.loads(gzip.decompress(crc.COPY.read_bytes()))
     return body

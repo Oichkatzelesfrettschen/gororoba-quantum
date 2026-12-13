@@ -98,6 +98,7 @@ def _build(node: ast.AST, name: bool = False) -> Any:
         require(not names or len(node.args) == 1, "a name constructor with other positional arguments")
         require(not node.keywords or func is sp.Symbol, "keywords outside Symbol")
         args = [_build(item, name=names and i == 0) for i, item in enumerate(node.args)]
+        require(not names or type(args[0]) is str, "a name constructor whose name is no string")
         kwargs: dict[str, Any] = {}
         for item in node.keywords:
             value = _build(item.value)
@@ -114,6 +115,7 @@ def parse(source: str) -> Any:
 
 def decode(data: bytes) -> dict[str, Any]:
     body = json.loads(gzip.decompress(data))
+    require(isinstance(body, dict), "a copy that is no JSON object")
     require(set(body) == {"reduction", "reduction_sha256", "script_sha256", "sympy"}, "a copy with other fields")
     require(
         body["script_sha256"] == source_sha256(),
@@ -157,6 +159,7 @@ def self_test() -> None:
         "Symbol('y', __class__=True)",
         "Function('f', ())",
         "Function('f', real=True)",
+        "Function(Symbol('f', real=True))",
         "Symbol('y', real='True')",
         "Symbol('y', **{'real': True})",
     )

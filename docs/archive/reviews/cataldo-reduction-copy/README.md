@@ -89,10 +89,10 @@ The pair read `git diff 5d43e9927 52066d403` and the receipts.
 | Finding | Reader | Disposition |
 |---|---|---|
 | `Derivative(Symbol('x'), Symbol('x'))` reads `free_symbols` through `getattr` and imports `sympy.tensor.array`, so "no attribute access or import" is false as worded | codex | Refuted as an input-controlled path: the import and attribute are fixed inside SymPy and no input text selects them; the claim now reads "no input selects code". The parser was tightened anyway: `Function` takes one name and nothing else, and only `Symbol` takes keywords, from a fixed assumption set |
-| `Function` copies unrecognized keywords into the class it builds and takes further bases positionally | codex, agy | Fixed by the same rule; the self-test refuses `Function('f', ())`, `Function('f', real=True)` and `Symbol('y', __class__=True)` |
+| `Function` copies unrecognized keywords into the class it builds and takes further bases positionally | codex, agy | Fixed by the same rule, and the name must be a string (a third read found `Function(Symbol('f', real=True))` accepted before that check); the self-test refuses `Function('f', ())`, `Function('f', real=True)`, `Function(Symbol('f', real=True))` and `Symbol('y', __class__=True)` |
 | An added top-level field passes `decode` | codex, agy | Fixed: `decode` requires the four fields exactly; row `added-field`; a `decode` without the check fails it |
 | The bracket comments cite 4.35 s without a platform; the determinism row misnames SymPy's ordering | codex | Fixed |
-| The receipts cite a run at d2d4e3b01 that the record lacks; "rewritten at the final revision" misplaces them | agy | Fixed: the reruns are recorded below, and the table row names the commits |
+| The receipts cite a run at d2d4e3b01 that the record lacks; "rewritten at the final revision" misplaces them | agy | Fixed: the a553ccf0a receipts named the 270.1 s run of 52066d403 as a run at the merge d2d4e3b01; the receipts at the final head cite a run at that head, recorded below |
 | The index row names the Advisor before the Advisor ran | agy | Boundary: the Advisor reads before the merge, and the record gains its row then |
 
 ### Free-model reads of this change's neighbors
@@ -108,6 +108,10 @@ opencode iceman-contributor-free, deepseek-v4.1-flash-free and mimo-v2.6-flash-f
 | The StiffSlope counterpart reads C = 0 and 2 alone | mimo, deepseek | Boundary, as in the first reads |
 
 After these fixes, at the head that follows a553ccf0a: `--check`, `--self-test` (also `-O`), mypy and ruff pass; 64 passed in one process with no marker filter (268.8 s); 44 unmarked under `-n 4` in 5.84 s. At a553ccf0a itself: 61 passed (250.0 s) and `tests/ci` 231 passed.
+
+### Third read
+
+agy gemini-4-neon-medium read `git diff a553ccf0a 3df943e8f`: `Function(Symbol('f', real=True))` passed the parser (fixed: the name must be a string); `decode` raised `TypeError` on a JSON list (fixed: it requires an object, row `test_decode_refuses_a_copy_that_is_no_object`); two record rows above were inaccurate (fixed). The three new rows and the seven receipt digests at ec6d7349b held.
 
 ## Gate seconds of the pinned self-test
 
