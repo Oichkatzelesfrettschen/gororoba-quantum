@@ -45,3 +45,17 @@ a wider gap refutes the prediction. For a control at m = 16 compare
 two copies of the singular values with the real compressed matrix
 at h = 2 after deleting labels divisible by m. Dropping the imaginary
 part must fail. Check the sixteenth Wick bound below 1/1000000.
+
+## Dense cross-checks
+
+The 512 dense witness and a-exceptional phase controls agree on
+exploration. Test the next level independently. At 1024 predict the
+quartic from the Walsh basis columns exactly equals the integer
+transfer. At 2048 reuse the first 2048 draws of the first 16384
+stream as operand and the next 2048 as probe. Compare the 512-step
+tail with the dense binary64 spectral projector on this probe.
+Test absolute difference at most 0.0001. Keep the measured difference
+even if this threshold fails. At low size 16 and high sizes 2,4,8
+predict singular-value agreement within 1e-10 for all blocks after
+removing low-zero labels and check both count inequalities with the
+discarded part restored. Any discrepancy refutes the control.
