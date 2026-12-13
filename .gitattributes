@@ -37,3 +37,4 @@ docs/evidence/quantum-experiment-conformance/scalar-operator-toolchain.json ling
 
 # Retained compressed records stay byte-exact and out of text diffs.
 docs/evidence/local_idle_padding/*.gz binary
+tests/scripts/data/*.gz binary

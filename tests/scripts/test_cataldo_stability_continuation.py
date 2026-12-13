@@ -119,7 +119,11 @@ def test_bracket_count_winds_once_per_enclosed_zero(
     # the 4.35 s generic reduction.
     monkeypatch.setattr(cws, "_Shooting", lambda closure, l_out, y0: stand_in)
     found = csc.bracket_count(("10", csc.S2_START + shift, 0.05, 200.0, POINTS_COARSE, 0.0))
-    if (max(found["max_phase_step"]) < 1.0) != reliable or (count != UNREAD and found["count"] != count):
+    steps = found["max_phase_step"]
+    # Each sampling reports its own step, and each must read the guard's verdict.
+    if len(steps) != 2 or any((step < 1.0) != reliable for step in steps):
+        raise AssertionError(f"stand-in rectangle shifted by {shift}: phase steps {steps}, reliable {reliable}")
+    if count != UNREAD and found["count"] != count:
         raise AssertionError(f"stand-in rectangle shifted by {shift}: count {count}, reliable {reliable}: {found}")
 
 

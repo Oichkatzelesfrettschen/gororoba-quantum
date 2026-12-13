@@ -6,10 +6,19 @@ import json
 from fractions import Fraction
 from pathlib import Path
 
+import cataldo_reduction_copy as crc
 import cataldo_threshold_hypotheses as cth
+import cataldo_wormhole_stability as cws
 import pytest
 
 CONTINUATION = Path(__file__).resolve().parents[2] / "docs/evidence/cataldo-stability-continuation/continuation.json"
+
+
+@pytest.fixture(autouse=True)
+def stored_reduction(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The generic reduction takes 4.2 s of CPU on a cold worker; these tests read its stored copy, which
+    # tests/scripts/test_cataldo_reduction_copy.py compares with the live reduction.
+    monkeypatch.setattr(cws, "generic_reduction", crc.stored_reduction)
 
 
 def test_stencils_return_the_derivative_of_a_quadratic() -> None:
