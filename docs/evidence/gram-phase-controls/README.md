@@ -35,7 +35,7 @@ sites match. Routing, readout and drift can still contribute.
 | Marrakesh | .004012 | .004329 | .000169 | .001093 | 102 | −10 |
 
 Aligned signs recur on 53 of 61 sites for mask 5 and 56 for mask 9.
-December Kingston supplies the initial selection. Cross-job sign agreement
+December Kingston supplies the initial selection. The other jobs give 39/46 and 41/46 positive sites. Cross-job sign agreement
 remains descriptive. Both isolated differences change sign across jobs.
 A causal comparison needs both endpoint controls with matched routing and
 exposure, plus independent assignments of packing conditions.
@@ -51,7 +51,7 @@ block and sin²θ otherwise. The resulting word law is
 All 272 circuit distributions agree within 1e−12. All 240 interior matrices
 have rank two. At π/4 the ideal selector probability is 3/8, x is 1/2
 and nullity is zero. Weighted interior alignment therefore measures a
-continuous moment. With respective gains a and b the population ratio
+continuous moment. With respective gains a and b the Walsh ratio E[S] / (E[S] + E[H])
 is ax/(ax+b(1−x)). Equal positive gains recover x. At the midpoint
 a = 1 and b = 1/2 give 2/3. Hardware testing needs independently measured
 gains and interior controls.
@@ -63,11 +63,12 @@ admits 10 Kingston, 8 Fez and 4 Marrakesh placements at half the best score,
 from 13, 10 and 9 before that cut. The [twelve-tile design](../../design/heron-offset-crossover.md)
 fails this screen. A ten-tile alternative has zero spare Kingston tiles.
 
+Each block uses four circuits on the same ten tiles. Blocks reuse tiles.
 Hold the two monitor tiles fixed within each block. Pair the eight real tiles
 by equal initial sign and opposite treatment. Flip each pair independently
 between D and T over all four columns. Each pair contributes four positive
 and four negative cells using coefficients (+1, −1, −1, +1) for D−, D+, T−, T+.
-For a design contrast F set each positive cell probability to p = 1/2 + F/4
+For F = P(D−) − P(D+) − P(T−) + P(T+) on zero-event probabilities, set each positive cell probability to p = 1/2 + F/4
 and each negative one to 1−p. Complementing the negative outcomes makes the
 score plus 4n binomial with 8n trials at p for n independent shots per cell.
 Condition on the number of nonzero scores among 120 pairs across 30 blocks.
@@ -86,3 +87,13 @@ cells. It discards magnitudes. It gives a different test from the existing
 weighted randomization statistic. Tile heterogeneity, interference and
 shared frame noise can change power. Schedule and assignment validation
 remain prerequisites for a hardware case.
+
+The record gives F in thousandths. Integer binomial masses start at q^(8n)
+for q = 2000 − 1000 F and denominator 4000^(8n). The successive-mass
+ratio at count k is (8n−k)(4000−q)/((k+1)q). The deterministic endpoint
+q = 0 puts all mass above the tie. Round the three sign masses down to
+multiples of 10⁻¹⁸. Their exact multinomial sum over rejecting paths is a
+lower bound. Adding one minus the retained total mass raised to the number
+of switches gives an upper bound. Both endpoints round outward in parts
+per billion. The [review record](../../archive/reviews/gram-phase-controls/record.md)
+tracks the controls.

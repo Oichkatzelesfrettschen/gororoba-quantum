@@ -22,7 +22,8 @@ def replay(entry: dict[str, Any]) -> dict[str, Any]:
     require(run.parent == live and run.name == name, "invalid path")
     a = gram_archive.read(run)
     require((a.job, a.shots, a.digests) == (entry["job"], entry["shots"], entry["digests"]), "input mismatch")
-    gram_archive.analyze(a, entry["excluded"], [512], False)
+    report = gram_archive.analyze(a, entry["excluded"], [512], False)
+    require(not a.transfer or report["original_status"] in ("pass", "fail"), "void transfer")
     return controls.summarize(a, entry["excluded"])
 
 
@@ -33,10 +34,13 @@ def main() -> None:
     blocks = gram_archive.tower.basis_blocks()
     require(len(blocks) == 16, "incomplete basis")
     interior = sum(parallel.ordered_map(controls.phase_check, blocks, min_items=2))
-    models = {str(n): {str(f): controls.sign_model(n, 120, f) for f in (-0.015, 0, 0.015)} for n in (128, 256, 512)}
+    models = {str(n): {str(f): controls.sign_model(n, 120, f) for f in (-15, 0, 15)} for n in (128, 256, 512)}
     print(
         json.dumps(
-            dict(jobs=jobs, interior_full_rank=interior, sign_model=models), indent=1, sort_keys=True, allow_nan=False
+            dict(jobs=jobs, interior_full_rank=interior, sign_model_milli=models),
+            indent=1,
+            sort_keys=True,
+            allow_nan=False,
         )
     )
 

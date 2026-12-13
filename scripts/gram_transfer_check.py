@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 from pathlib import Path
 
@@ -44,6 +45,13 @@ def verify(run: Path, case: Path, *, planning: bool = False) -> float:
         and budget["reserve_seconds"] == 20,
         "job envelope changed",
     )
+    require(
+        record["policy"]["max_execution_seconds"] == 20
+        and len(budget["jobs"]) == 1
+        and budget["jobs"][0]["ceiling_seconds"] == 20
+        and budget["admitted"] is True,
+        "invalid job ceiling",
+    )
     (group,) = record["groups"]
     (original,) = reference["groups"]
     replicas = group["replicas"]
@@ -52,11 +60,13 @@ def verify(run: Path, case: Path, *, planning: bool = False) -> float:
         "wrong group or insufficient width",
     )
     scores = [rep["score"] for rep in replicas]
+    require(all(math.isfinite(v) for v in scores), "nonfinite score")
     require(group["replica_floor"] == 0.5 and min(scores) >= 0.5 * max(scores) > 0, "invalid replica floor")
     backend = record["backends"]["ibm_kingston"]
     require(backend["operational"] is True, "inactive")
     excluded = set(map(int, backend["excluded_qubits"])) | {0, 1, 2, 3, 4, 16}
     used = {q for replica in replicas for q in replica["physical_qubits"]}
+    require(all(type(q) is int and 0 <= q < backend["capabilities"]["num_qubits"] for q in used), "invalid qubit")
     require(len(used) == 4 * len(replicas) and used.isdisjoint(excluded), "overlap or excluded site")
     for index, replica in enumerate(replicas):
         require(
@@ -105,7 +115,8 @@ def verify(run: Path, case: Path, *, planning: bool = False) -> float:
         passed, reason = check("ibm", run)
         require(passed, reason)
     if record["state"] != "planned" or "submission" in record or "pre_send_check_command" in record:
-        require(record["submission"]["planned_backends"] == ["ibm_kingston"], "wrong backend")
+        require(isinstance(record.get("submission"), dict), "missing submission")
+        require(record["submission"].get("planned_backends") == ["ibm_kingston"], "wrong backend")
         for check in (preflight_check.fresh_read, preflight_check.health):
             passed, reason = check("ibm", run)
             require(passed, reason)

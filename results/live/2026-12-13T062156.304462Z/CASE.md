@@ -48,3 +48,7 @@ seed and three joint candidates. Keep the execution calibration.
    failed gate or uncertain send. Preserve recovery records. Never resubmit.
 
 The [case contract](case_meta.json) records the approval separately.
+
+## Owner approval
+
+> Approve one guarded Kingston attempt after review and merge. Stop on any failed gate or uncertain send. This tests fresh prefix transfer.

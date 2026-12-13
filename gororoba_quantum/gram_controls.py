@@ -8,7 +8,6 @@ from typing import Any
 import numpy as np
 from qiskit import QuantumCircuit
 from qiskit.circuit.library import UnitaryGate
-from scipy.stats import binom
 
 import pathion_gram_moment_tower as tower
 from gram_archive import Archive
@@ -55,6 +54,18 @@ def histogram(words: np.ndarray) -> list[int]:
 
 
 def summarize(a: Archive, excluded: list[int]) -> dict[str, Any]:
+    size = len(a.layouts)
+    require(all(type(i) is int and 0 <= i < size for i in excluded), "invalid exclusion")
+    require(
+        a.isolated == tower.basis_blocks()[0].name + "_p2_isolated" and not tower.aligned(tower.basis_blocks()[0]),
+        "wrong reference",
+    )
+    for key, arr in a.samples.items():
+        count = 1 if key == a.isolated else size
+        require(
+            arr.shape == (count, a.shots) and arr.dtype.kind in "iu" and bool(np.all((arr >= 0) & (arr < 16))),
+            "invalid words",
+        )
     keep = [i for i in range(len(a.layouts)) if i not in excluded]
     require(len(keep) > 0 and len(keep) + len(excluded) == len(a.layouts) and 512 <= a.shots, "invalid selection")
     failures = {key: [0, 0] for key in RULES}
@@ -101,25 +112,43 @@ def summarize(a: Archive, excluded: list[int]) -> dict[str, Any]:
     )
 
 
-def sign_model(shots: int, switches: int, effect: float) -> dict[str, float]:
-    """Two-sided sign test with ties removed under symmetric independent Bernoulli cells."""
+def sign_model(shots: int, switches: int, effect_milli: int) -> dict[str, int]:
+    """Bound rejection in parts per billion for a four-probability contrast in thousandths."""
     require(
         type(shots) is int
-        and 1 <= shots <= 8192
+        and 1 <= shots <= 512
         and type(switches) is int
         and 1 <= switches <= 120
-        and abs(effect) <= 2,
+        and type(effect_milli) is int
+        and abs(effect_milli) <= 2000,
         "invalid design",
     )
-    half = 4 * shots
-    p = 0.5 + effect / 4
-    plus = float(binom.sf(half, 2 * half, p))
-    minus = float(binom.cdf(half - 1, 2 * half, p))
-    keep = min(1.0, plus + minus)
-    require(keep > 0, "all ties")
-    prob = plus / (plus + minus)
-    power = 0.0
+    # Complement negative cells, then count successes below, at and above the tie.
+    trials = 8 * shots
+    p = 2000 + effect_milli
+    q = 4000 - p
+    denominator = 4000**trials
+    term = q**trials
+    lower = 0
+    if q:
+        for k in range(trials // 2):
+            lower += term
+            term = term * (trials - k) * p // ((k + 1) * q)
+    scale = 10**18
+    minus, tie, plus = [v * scale // denominator for v in (lower, term, denominator - lower - term)]
+    # Floor each categorical mass. Every omitted path may reject in the upper bound.
+    reject = 0
     for n in range(1, switches + 1):
-        cutoff = next((k for k in range(n // 2, -1, -1) if 40 * sum(math.comb(n, j) for j in range(k + 1)) <= 2**n), -1)
-        power += float(binom.pmf(n, switches, keep) * (binom.cdf(cutoff, n, prob) + binom.sf(n - cutoff - 1, n, prob)))
-    return dict(positive_given_nonzero=round(prob, 9), tie=round(1 - keep, 9), rejection=round(power, 9))
+        mass = 0
+        tail = 0
+        for k in range(n // 2 + 1):
+            c = math.comb(n, k)
+            tail += c
+            if 40 * tail > 2**n:
+                break
+            mass += c * (plus**k * minus ** (n - k) + minus**k * plus ** (n - k))
+        reject += math.comb(switches, n) * tie ** (switches - n) * mass
+    total = scale**switches
+    missing = total - (minus + tie + plus) ** switches
+    unit = 10**9
+    return dict(lower_ppb=reject * unit // total, upper_ppb=((reject + missing) * unit + total - 1) // total)
