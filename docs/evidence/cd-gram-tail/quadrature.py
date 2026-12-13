@@ -15,7 +15,7 @@ import edge  # noqa: E402
 
 # ANU draw-2026-11-30T214535Z, index 29.
 SEED = 8137
-DIMS = (8192, 16384, 32768, 65536)
+DIMS = (8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576)
 
 
 def rule(off: np.ndarray, scalar: float) -> tuple[float, float, float]:
@@ -44,7 +44,7 @@ def run(operand: np.ndarray, probe: np.ndarray, steps: int) -> np.ndarray:
 
 def sample(task: tuple[int, int]) -> dict[str, float]:
     dim, index = task
-    child = np.random.SeedSequence(SEED).spawn(32)[8 * DIMS.index(dim) + index]
+    child = np.random.SeedSequence(SEED).spawn(8 * len(DIMS))[8 * DIMS.index(dim) + index]
     rng = np.random.default_rng(child)
     if dim == 8192:
         old = np.random.default_rng(np.random.SeedSequence(edge.SEED).spawn(8)[index])
