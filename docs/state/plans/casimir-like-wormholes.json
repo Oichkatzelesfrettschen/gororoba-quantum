@@ -729,6 +729,30 @@
             }
           ],
           "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
+        },
+        {
+          "observed_at": "2026-12-13T18:02:53+00:00",
+          "revision": "671ed035111cf9eba4b66d93e55323b9c36e2e0e",
+          "result": "At 671ed0351 on the CPython 3.14.7 CI interpreter on the compute workstation, the tests of test_cataldo_wormhole_stability.py read cws.generic_reduction from tests/scripts/data/cataldo_generic_reduction.json.gz through an autouse fixture; with the test files of the reduction copy, threshold hypotheses, throat response and stability continuation they pass 65 of 65 in one process with no marker filter (246.3 s). The audit test test_stored_copy_is_the_live_reduction compares the decompressed copy with the text the live reduction writes, and scripts/cataldo_reduction_copy.py --check matches. The pinned script and its records are unchanged.",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_stability.py",
+              "sha256": "5677bc2ffe2608743f8a437c7cdb1c418c6af8811acc1e8014a986e3fa49375d"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_stability.py",
+              "sha256": "f87041e3449d12144f2add2c7097a5fd49336dfa3922624fa65273e48db048cc"
+            },
+            {
+              "ref": "scripts/cataldo_reduction_copy.py",
+              "sha256": "7d7228d3dbf6846efc7af365f8b940cd77549fc36768d9fd28346a1fa4b9a171"
+            },
+            {
+              "ref": "tests/scripts/data/cataldo_generic_reduction.json.gz",
+              "sha256": "0b85e30562391a80fb556cff865e714768d65f6f2805b2f4399d89f1f2f3bea3"
+            }
+          ],
+          "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
         }
       ]
     },
