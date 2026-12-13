@@ -1,15 +1,18 @@
 """Challenge the standalone plan and integer decisions with exact control data."""
 
 import hashlib
+import io
 import json
 from pathlib import Path
 
 import gram_transfer_check
 import numpy as np
 import pytest
+from qiskit import qpy
 
 import gram_archive
 import gram_standalone
+import run_archive
 from gram_decoder import require
 from pathion_gram_moment_tower import aligned, basis_blocks
 
@@ -144,3 +147,15 @@ def test_raw_join(tmp_path: Path) -> None:
     (raw / "pub_00.json").write_text("{}")
     with pytest.raises(ValueError, match="digest"):
         gram_archive.read_standalone(tmp_path)
+
+
+def test_compiled_surface() -> None:
+    record = json.loads((CASE / "record.json").read_bytes())
+    circuits = qpy.load(io.BytesIO(run_archive.read_archive(CASE)))
+    for circuit, pub in zip(circuits, record["execution_pubs"], strict=True):
+        (component,) = pub["components"]
+        registers = [reg.name for reg in circuit.cregs]
+        require(circuit.name == pub["name"], "compiled order")
+        require([[name] for name in registers] == component["registers_by_replica"], "compiled registers")
+        measured = [circuit.find_bit(op.qubits[0]).index for op in circuit.data if op.operation.name == "measure"]
+        require(sorted(measured) == sorted(component["physical_qubits"]), "compiled measurement")
