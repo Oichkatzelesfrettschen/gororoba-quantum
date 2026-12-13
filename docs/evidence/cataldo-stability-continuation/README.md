@@ -1,5 +1,6 @@
 # Continuation of the Cataldo stiffness pair, odd branch, and the compact quantum-inequality window
 
+- [Full-tail Wigner exponent](wigner-exponent.md) derives the physical logarithm.
 - [Impedance and finite counts](impedance.md) tracks the successor bounds and their acceptance tests.
 
 - `continuation.json` is the record that `scripts/cataldo_stability_continuation.py --out FILE` writes after
