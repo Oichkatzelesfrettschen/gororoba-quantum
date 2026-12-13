@@ -162,8 +162,9 @@ BETA, PX, REST = sp.symbols("beta p_x rest")
         ([1 + PX * BETA], [(1, 1)]),
         ([PX**2 + BETA], [(2, 0)]),
         ([1 + PX * BETA, PX**2 + BETA, 1 + PX], [(1, 1), (2, 0)]),
+        ([PX**3 + PX * BETA**2 * REST], [(1, 2), (3, 0)]),
     ],
-    ids=["linear", "product", "square", "union-over-expressions"],
+    ids=["linear", "product", "square", "union-over-expressions", "higher-order"],
 )
 def test_couplings_flags_stiffness_products(
     expressions: list[sp.Expr], flagged: list[tuple[int, int]], monkeypatch: pytest.MonkeyPatch

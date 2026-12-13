@@ -29,8 +29,9 @@ def _stored_body() -> dict[str, Any]:
         ("script_sha256", "0" * 64, "other bytes of scripts/cataldo_wormhole_stability.py"),
         ("sympy", "0.0", "written by SymPy 0.0"),
         ("reduction", "theta_residual", "the stored values were edited"),
+        ("note", "an added field", "a copy with other fields"),
     ],
-    ids=["script-digest", "sympy-release", "edited-value"],
+    ids=["script-digest", "sympy-release", "edited-value", "added-field"],
 )
 def test_decode_refuses_a_stale_or_edited_copy(field: str, value: str, message: str) -> None:
     body = _stored_body()

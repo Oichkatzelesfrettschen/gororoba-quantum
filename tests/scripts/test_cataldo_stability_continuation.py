@@ -65,7 +65,7 @@ def test_bracket_counts_the_pair_and_rejects_an_empty_rectangle() -> None:
 @pytest.mark.parametrize(("shift", "expected"), [(0.0, 1), (0.3, 0)])
 def test_coarse_bracket_counts_the_pair_and_rejects_an_empty_rectangle(shift: float, expected: int) -> None:
     # The audit test above at a coarser perimeter sampling; each case builds the stiff:10 closure, whose generic
-    # reduction takes 4.35 s on a cold worker.
+    # reduction takes 4.35 s on a cold worker (measured on the x86-64 compute workstation, CPython 3.14.7).
     found = csc.bracket_count(("10", csc.S2_START + shift, 0.05, 200.0, POINTS_COARSE, 0.0))
     if found["count"] != expected or max(found["max_phase_step"]) >= 1.0:
         raise AssertionError(
@@ -74,7 +74,8 @@ def test_coarse_bracket_counts_the_pair_and_rejects_an_empty_rectangle(shift: fl
 
 
 class StandInShooting:
-    """A matching function with a zero of the given order at root, shaped as _Shooting.matching returns it."""
+    """A matching function with a zero of the given order at root (a pole for a negative order), shaped as
+    _Shooting.matching returns it."""
 
     def __init__(self, root: complex, order: int) -> None:
         self.root, self.order = root, order
@@ -115,6 +116,7 @@ UNREAD = "unread"
         (0.0, StandInShooting(csc.S2_START, 1), 1, (True, True)),
         (0.3, StandInShooting(csc.S2_START, 1), 0, (True, True)),
         (0.0, StandInShooting(csc.S2_START, 2), 2, (True, True)),
+        (0.0, StandInShooting(csc.S2_START, -1), -1, (True, True)),
         (0.0, StandInShooting(ON_EDGE, 1), UNREAD, (False, False)),
         (0.0, EdgeAtFineSampling(ON_EDGE, 1), UNREAD, (True, False)),
         (0.0, DisagreeingShooting(csc.S2_START, 1), None, (True, True)),
@@ -123,6 +125,7 @@ UNREAD = "unread"
         "simple-zero-inside",
         "zero-outside",
         "double-zero-inside",
+        "pole-inside",
         "zero-on-the-edge",
         "edge-at-the-fine-sampling",
         "samplings-disagree",
@@ -136,8 +139,8 @@ def test_bracket_count_winds_once_per_enclosed_zero(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     # The unmarked counterpart of the two audit tests above: the same rectangles and sampling about stand-in matching
-    # functions whose zeros are known, so the count, the phase-step guard and the two-sampling agreement run without
-    # the 4.35 s generic reduction.
+    # functions whose zeros and poles are known, so the count, its sign, the phase-step guard and the two-sampling
+    # agreement run without the generic reduction (4.35 s cold on the x86-64 compute workstation, CPython 3.14.7).
     monkeypatch.setattr(cws, "_Shooting", lambda closure, l_out, y0: stand_in)
     found = csc.bracket_count(("10", csc.S2_START + shift, 0.05, 200.0, POINTS_COARSE, 0.0))
     steps = found["max_phase_step"]

@@ -74,13 +74,40 @@ codex gpt-6.2-sol (high, read-only) and agy gemini-4-neon-high read one brief on
 | P3 names four files while 58 cases span five | both | Fixed in the result row; the prediction keeps its words |
 | The record has no inbound link | both | Fixed: a row in `docs/archive/reviews/README.md` |
 | Timing comments carry no platform | agy | Fixed: each names the x86-64 compute workstation and CPython 3.14.7 |
-| The receipts say "byte for byte" and "its own step" | both | Fixed: the receipts were rewritten at the final revision |
+| The receipts say "byte for byte" and "its own step" | both | Fixed: the receipts were removed in 52066d403 and rewritten after the merge of main, in a553ccf0a and again at the final head |
 | The audit tests of the two files also read the copy | agy | Boundary: the self-test gate of the pinned script runs the live reduction, and the audit test compares the copy with it |
 | `--check` has no gate entry | agy | Boundary: the audit test performs the same comparison inside gate core-615 |
 | P5 should read the full pytest XML, since the 25-entry listing can omit a test | codex | Adopted for P5 |
-| Determinism across platforms is shown on one host | codex | Boundary: srepr orders terms by `default_sort_key` and the values hold no floats, sets or Dummy symbols (agy's inspection); a hosted runner that writes other text fails the audit test |
+| Determinism across platforms is shown on one host | codex | Boundary: srepr orders sums through `as_ordered_terms` and products through `as_ordered_factors`, and the values hold no floats, sets or Dummy symbols (agy's inspection); a hosted runner that writes other text fails the audit test |
 
 After the fixes, at the copy of sha256 `0b85e30562391a80fb556cff865e714768d65f6f2805b2f4399d89f1f2f3bea3`: `--out` equal under two hash seeds, `--check` and `--self-test` (also `-O`) pass, mypy and ruff clean, 61 passed in one process with no marker filter, 41 unmarked under `-n 4` in 5.75 s (slowest call 3.14 s).
+
+### Second pass
+
+The pair read `git diff 5d43e9927 52066d403` and the receipts.
+
+| Finding | Reader | Disposition |
+|---|---|---|
+| `Derivative(Symbol('x'), Symbol('x'))` reads `free_symbols` through `getattr` and imports `sympy.tensor.array`, so "no attribute access or import" is false as worded | codex | Refuted as an input-controlled path: the import and attribute are fixed inside SymPy and no input text selects them; the claim now reads "no input selects code". The parser was tightened anyway: `Function` takes one name and nothing else, and only `Symbol` takes keywords, from a fixed assumption set |
+| `Function` copies unrecognized keywords into the class it builds and takes further bases positionally | codex, agy | Fixed by the same rule; the self-test refuses `Function('f', ())`, `Function('f', real=True)` and `Symbol('y', __class__=True)` |
+| An added top-level field passes `decode` | codex, agy | Fixed: `decode` requires the four fields exactly; row `added-field`; a `decode` without the check fails it |
+| The bracket comments cite 4.35 s without a platform; the determinism row misnames SymPy's ordering | codex | Fixed |
+| The receipts cite a run at d2d4e3b01 that the record lacks; "rewritten at the final revision" misplaces them | agy | Fixed: the reruns are recorded below, and the table row names the commits |
+| The index row names the Advisor before the Advisor ran | agy | Boundary: the Advisor reads before the merge, and the record gains its row then |
+
+### Free-model reads of this change's neighbors
+
+opencode iceman-contributor-free, deepseek-v4.1-flash-free and mimo-v2.6-flash-free read the same brief as the first two free readers; nemotron-3.5-super-vl-free failed ("Failed to execute statement").
+
+| Finding | Reader | Disposition |
+|---|---|---|
+| Every stand-in zero winds positively, so `abs()` on the winding passes | deepseek | Fixed: row `pole-inside` (order -1, count -1); the absolute-value mutant fails it |
+| The couplings rows hold no monomial above degree 2, so `i == 2` in place of `i >= 2` passes | iceman | Fixed: row `higher-order` expects (1, 2) and (3, 0); that mutant fails it |
+| `validate` of `scripts/cataldo_stability_continuation.py` bounds `max_phase_step` for `end_counts` alone; `brackets` and `wide_count_at_last_anchor` check counts only | mimo | Boundary, carried to a work row: `continuation.json` `brackets[0]` (C = 105/32) reads count 1 with steps 1.56 and 1.58 rad at 800 and 1600 points and `min_normalized_w` 2.0e-5, since its root lies about 5.6e-10 above a lower side sampled every 2.5e-6. Both steps sit below pi, so the unwrapped winding is unambiguous and the count stands; the record's guard of 1 rad does not certify it |
+| `min_normalized_w` is read by no test or `validate` | deepseek | Boundary: the same work row |
+| The StiffSlope counterpart reads C = 0 and 2 alone | mimo, deepseek | Boundary, as in the first reads |
+
+After these fixes, at the head that follows a553ccf0a: `--check`, `--self-test` (also `-O`), mypy and ruff pass; 64 passed in one process with no marker filter (268.8 s); 44 unmarked under `-n 4` in 5.84 s. At a553ccf0a itself: 61 passed (250.0 s) and `tests/ci` 231 passed.
 
 ## Gate seconds of the pinned self-test
 

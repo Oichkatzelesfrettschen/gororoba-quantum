@@ -6,8 +6,8 @@ every cold test worker paid in the first test that built a Cataldo closure. The 
 copy holds the srepr string of each value of the reduction, their sha256, the sha256 of the pinned script and the
 SymPy version that wrote it. decode refuses a copy written for other script bytes or another SymPy release, or whose
 values differ from their digest, and it rebuilds each value through a parser that calls the SymPy classes of the
-srepr table on integer and boolean literals, with a string only as the name of a symbol or function. No random draw
-enters.
+srepr table on integer and boolean literals, with a string only as the name of a symbol or function, so no input
+selects code. No random draw enters.
 
     "$PYTHON" -B -W error scripts/cataldo_reduction_copy.py --out tests/scripts/data/cataldo_generic_reduction.json.gz
     "$PYTHON" -B -W error scripts/cataldo_reduction_copy.py --check tests/scripts/data/cataldo_generic_reduction.json.gz
@@ -68,6 +68,7 @@ CONSTRUCTORS.update(exp=sp.exp, sin=sp.sin)
 # Constructors whose first argument is a name: Symbol and Function take it as is, and no other position takes a
 # string, since a constructor that sympifies a string evaluates it (Tuple does, also through a nested tuple).
 NAMED = (sp.Symbol, sp.Function)
+ASSUMPTIONS = frozenset({"real", "positive", "negative", "nonnegative", "nonzero", "integer", "commutative"})
 
 
 def _build(node: ast.AST, name: bool = False) -> Any:
@@ -92,11 +93,15 @@ def _build(node: ast.AST, name: bool = False) -> Any:
             func = _build(node.func)
             require(isinstance(func, sp.core.function.UndefinedFunction), "a call of a value that is no function")
         names = func in NAMED
+        # Function copies every keyword into the class it builds and takes further bases positionally, so it takes
+        # one name and nothing else; Symbol takes its name and boolean assumptions from a fixed set.
+        require(not names or len(node.args) == 1, "a name constructor with other positional arguments")
+        require(not node.keywords or func is sp.Symbol, "keywords outside Symbol")
         args = [_build(item, name=names and i == 0) for i, item in enumerate(node.args)]
         kwargs: dict[str, Any] = {}
         for item in node.keywords:
             value = _build(item.value)
-            require(item.arg is not None and type(value) is bool, "a keyword that is no boolean assumption")
+            require(item.arg in ASSUMPTIONS and type(value) is bool, "a keyword that is no boolean assumption")
             kwargs[str(item.arg)] = value
         return func(*args, **kwargs)
     raise RuntimeError(f"syntax {type(node).__name__} is outside srepr")
@@ -109,6 +114,7 @@ def parse(source: str) -> Any:
 
 def decode(data: bytes) -> dict[str, Any]:
     body = json.loads(gzip.decompress(data))
+    require(set(body) == {"reduction", "reduction_sha256", "script_sha256", "sympy"}, "a copy with other fields")
     require(
         body["script_sha256"] == source_sha256(),
         "the stored reduction was written for other bytes of scripts/cataldo_wormhole_stability.py: rerun --out",
@@ -148,6 +154,9 @@ def self_test() -> None:
         "Function('f')('1 + 1')",
         "Float(1)",
         "Symbol('y', real=1)",
+        "Symbol('y', __class__=True)",
+        "Function('f', ())",
+        "Function('f', real=True)",
         "Symbol('y', real='True')",
         "Symbol('y', **{'real': True})",
     )
