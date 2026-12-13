@@ -209,7 +209,7 @@ def section_digest(content: bytes, title: str) -> str | None:
     start = end = len(lines)
     level = 0
     for index, raw in enumerate(lines):
-        line = raw.decode("utf-8").rstrip("\r\n")
+        line = raw.decode("utf-8", errors="surrogateescape").rstrip("\r\n")
         if fence:
             closing = line.lstrip(" ").rstrip(" \t")
             if not line.startswith(("    ", "\t")) and len(closing) >= len(fence) and not closing.strip(fence[0]):

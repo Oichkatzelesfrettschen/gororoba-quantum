@@ -62,7 +62,10 @@ titles require revalidation. Use whole files for Setext, HTML comments, nested c
 A receipt may declare `"required_clauses": ["both commands exit 0", "kernel digest matches bit for bit"]`.
 Each phrase must occur in that result and every later result of the same step or plan, ordered by
 observation time and then list position. The check folds case and whitespace and respects word boundaries.
-It checks wording only. Reviewers verify meaning, including negation, against the evidence.
+Plan-level clauses apply to plan receipts. Step-level clauses apply only to that step.
+The comparison covers the current history and declarations present at the merge base.
+A declaration added and removed entirely between those snapshots leaves no obligation in either input.
+The check verifies wording only. Reviewers verify meaning, including negation, against the evidence.
 Reword surrounding prose freely. Keep declaring receipts in history so `check --base` can verify them.
 Append reruns after declaring receipts and keep their timestamps at or after the latest declaration.
 Existing receipts acquire neither narrower evidence nor new wording obligations retroactively.

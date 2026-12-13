@@ -530,7 +530,7 @@ def test_section_receipt(root: Path, capsys: pytest.CaptureFixture[str]) -> None
     step.update(state="done", receipts=[receipt(root, item, step)])
     step["receipts"][0]["evidence"] = [{"ref": ref, "sha256": printed}]
     records.validate(root, {item["id"]: item})
-    note.write_text("# Changed\n" + section + "## Sibling\n")
+    note.write_bytes(("# Changed\n" + section + "## Sibling\n").encode() + b"\xff")
     if records.receipt_freshness(root, item):
         raise RuntimeError("a sibling edit staled the receipt")
     for content in (section.replace("match", "different"), section * 2, "# Removed\n"):
