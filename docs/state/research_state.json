@@ -19067,6 +19067,109 @@
       "supersedes": [],
       "superseded_by": null,
       "related_claims": []
+    },
+    {
+      "id": "kingston-gram-prefix-transfer",
+      "statement": "On Kingston all 17 placements qualify. Agreement and vote each classify all 272 first-512 second moments correctly without ties. The original rule does too. Both prespecified aligned means at masks 5 and 9 are positive.",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "boundary": "One packed 8192-shot job. The first stored words share placement and calibration with later batches. Standalone short exposures remain unmeasured.",
+      "evidence": [
+        {
+          "path": "results/live/2026-12-13T063559.299454Z/CASE.md",
+          "sha256": "2e6854e4e4b49027852ee8a946938768ac51cce781b7da5142eae246610772a7"
+        },
+        {
+          "path": "results/live/2026-12-13T065549.035203Z/collect.json",
+          "sha256": "057dd31e52ea1736469376733f6c88c42360d85be407ad1ce519854a5e5a5597"
+        },
+        {
+          "path": "results/live/2026-12-13T065549.035203Z/PREFIX.md",
+          "sha256": "d30a15cf52bdc741c6b4f571bdb7bab45e6cbb95cd61b656f0111c5253c69db1"
+        },
+        {
+          "path": "docs/evidence/gram-pattern-contrast/result.json",
+          "sha256": "e5947f8a37a6b5efbfe67652c85ecf43ca2a398c5f565a1eea825e670adcaf6a"
+        }
+      ],
+      "documents": [
+        "results/live/2026-12-13T063559.299454Z/CASE.md",
+        "results/live/2026-12-13T065549.035203Z/PREFIX.md"
+      ],
+      "gates": {
+        "core-gram-pattern-contrast": "replay"
+      },
+      "acquisitions": [
+        "ibm-kingston-gram-prefix"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "gram-paired-discrimination",
+      "statement": "Both parity rules have fewer failures than the original in every retained job at each of 16, 32, 64, 128 and 256 shots per disjoint batch. All eight aligned patterns retain their pooled common parity sign across five jobs.",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "boundary": "The replay pools 78 job-site pairs. Widths reuse shots and jobs share devices. The first job supplies reference signs. The archive isolates one misaligned pattern only.",
+      "evidence": [
+        {
+          "path": "results/live/2026-11-29T165013.404827Z/collect.json",
+          "sha256": "27be9b6b766c6b3dcc1a99faa244cda56a4c91870f73b5ec70694af0e5f3b5ab"
+        },
+        {
+          "path": "results/live/2026-12-12T192346.637478Z/collect.json",
+          "sha256": "94b175eb94981a13e65984cfbc00e3f331e9c57d1ef429e21e32354acde26b94"
+        },
+        {
+          "path": "results/live/2026-11-29T164815.625191Z/collect.json",
+          "sha256": "07ab60cc7bec59f6d427a97e0a779bad384c40440ca45988232bc0c980d08e5f"
+        },
+        {
+          "path": "results/live/2026-11-29T164915.521637Z/collect.json",
+          "sha256": "31ab5891a565d4a79e4df03a5d769ed19a356e5ea6b07cbe16b7d53a0fccc87e"
+        },
+        {
+          "path": "results/live/2026-12-13T065549.035203Z/collect.json",
+          "sha256": "057dd31e52ea1736469376733f6c88c42360d85be407ad1ce519854a5e5a5597"
+        },
+        {
+          "path": "docs/evidence/gram-pattern-contrast/prediction.md",
+          "sha256": "924b29ad47d81067206281590493311729677d666f166f7a1c5b725570fdcca0"
+        },
+        {
+          "path": "docs/evidence/gram-pattern-contrast/result.json",
+          "sha256": "e5947f8a37a6b5efbfe67652c85ecf43ca2a398c5f565a1eea825e670adcaf6a"
+        },
+        {
+          "path": "docs/evidence/gram-pattern-contrast/additions.json",
+          "sha256": "bd280361cbba315dcedcd5199c949e17d161029ab0dc6576f238e4cfa22aeee9"
+        },
+        {
+          "path": "docs/evidence/gram-register/runs.json",
+          "sha256": "7094214f3a1057b19e810028cb0af36865854d71fd3a95c48ee668a1df1f3721"
+        }
+      ],
+      "documents": [
+        "docs/evidence/gram-pattern-contrast/README.md"
+      ],
+      "gates": {
+        "core-gram-pattern-contrast": "replay"
+      },
+      "acquisitions": [
+        "ibm-kingston-pathion-gram-moment-basis",
+        "ibm-kingston-gram-transfer",
+        "ibm-fez-pathion-gram-moment-basis",
+        "ibm-marrakesh-pathion-gram-moment-basis",
+        "ibm-kingston-gram-prefix"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
     }
   ]
 }

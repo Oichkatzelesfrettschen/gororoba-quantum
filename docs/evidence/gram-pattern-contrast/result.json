@@ -2,6 +2,7 @@
  "jobs": [
   {
    "backend": "ibm_kingston",
+   "excluded": [],
    "isolated": {
     "alone": [
      -77,
@@ -20,11 +21,126 @@
     "pattern": "gt32_e1pe10_x0_p2"
    },
    "job": "dc65flmq4uuc73ab3qtg",
+   "layouts": [
+    [
+     67,
+     57,
+     66,
+     68
+    ],
+    [
+     105,
+     104,
+     106,
+     117
+    ],
+    [
+     109,
+     108,
+     110,
+     118
+    ],
+    [
+     33,
+     32,
+     34,
+     39
+    ],
+    [
+     93,
+     79,
+     92,
+     94
+    ],
+    [
+     81,
+     76,
+     80,
+     82
+    ],
+    [
+     29,
+     28,
+     30,
+     38
+    ],
+    [
+     21,
+     20,
+     22,
+     36
+    ],
+    [
+     51,
+     50,
+     52,
+     58
+    ],
+    [
+     151,
+     138,
+     150,
+     152
+    ],
+    [
+     133,
+     119,
+     132,
+     134
+    ],
+    [
+     45,
+     37,
+     44,
+     46
+    ],
+    [
+     63,
+     56,
+     62,
+     64
+    ],
+    [
+     101,
+     100,
+     102,
+     116
+    ],
+    [
+     143,
+     136,
+     142,
+     144
+    ]
+   ],
    "patterns": {
     "gt32_e1mie26_x0_p2": {
      "aligned": true,
      "common": -3495,
+     "conditional_dominance": true,
      "difference": 11,
+     "equal": 115579,
+     "opposite": 7301,
+     "sectors": {
+      "counts": [
+       28553,
+       27489,
+       1781,
+       1875,
+       1787,
+       1858,
+       29311,
+       30226
+      ],
+      "scores": [
+       -3495,
+       11,
+       93676,
+       53982,
+       108278,
+       314
+      ]
+     },
      "sites": [
       [
        -340,
@@ -91,7 +207,30 @@
     "gt32_e1pe10_x0_p2": {
      "aligned": false,
      "common": 272,
+     "conditional_dominance": true,
      "difference": -200,
+     "equal": 61396,
+     "opposite": 61484,
+     "sectors": {
+      "counts": [
+       28250,
+       2584,
+       2578,
+       28064,
+       2541,
+       28301,
+       28067,
+       2495
+      ],
+      "scores": [
+       272,
+       -200,
+       -123056,
+       -51286,
+       -88,
+       102484
+      ]
+     },
      "sites": [
       [
        -77,
@@ -158,7 +297,30 @@
     "gt32_e1pe10_x1_p2": {
      "aligned": false,
      "common": -103,
+     "conditional_dominance": true,
      "difference": 29,
+     "equal": 61311,
+     "opposite": 61569,
+     "sectors": {
+      "counts": [
+       28023,
+       2581,
+       2490,
+       28309,
+       2578,
+       28192,
+       28257,
+       2450
+      ],
+      "scores": [
+       -103,
+       29,
+       -123396,
+       -51470,
+       -258,
+       102682
+      ]
+     },
      "sites": [
       [
        -35,
@@ -225,7 +387,30 @@
     "gt32_e1pe10_x2_p2": {
      "aligned": false,
      "common": -7,
+     "conditional_dominance": false,
      "difference": 129,
+     "equal": 61349,
+     "opposite": 61531,
+     "sectors": {
+      "counts": [
+       28144,
+       2527,
+       2547,
+       28283,
+       2555,
+       28146,
+       28108,
+       2570
+      ],
+      "scores": [
+       -7,
+       129,
+       -123244,
+       -51332,
+       -182,
+       102482
+      ]
+     },
      "sites": [
       [
        -16,
@@ -292,7 +477,30 @@
     "gt32_e1pe10_x4_p2": {
      "aligned": true,
      "common": 3815,
+     "conditional_dominance": true,
      "difference": -61,
+     "equal": 115889,
+     "opposite": 6991,
+     "sectors": {
+      "counts": [
+       29690,
+       30162,
+       1747,
+       1718,
+       1780,
+       1746,
+       28385,
+       27652
+      ],
+      "scores": [
+       3815,
+       -61,
+       94916,
+       54350,
+       108898,
+       198
+      ]
+     },
      "sites": [
       [
        250,
@@ -359,7 +567,30 @@
     "gt32_e1pe10_x5_p2": {
      "aligned": true,
      "common": -3307,
+     "conditional_dominance": true,
      "difference": -107,
+     "equal": 115837,
+     "opposite": 7043,
+     "sectors": {
+      "counts": [
+       28504,
+       27761,
+       1717,
+       1751,
+       1788,
+       1787,
+       29475,
+       30097
+      ],
+      "scores": [
+       -3307,
+       -107,
+       94708,
+       54320,
+       108794,
+       154
+      ]
+     },
      "sites": [
       [
        -293,
@@ -426,7 +657,30 @@
     "gt32_e1pe17_x2_p2": {
      "aligned": false,
      "common": -3,
+     "conditional_dominance": false,
      "difference": 235,
+     "equal": 61421,
+     "opposite": 61459,
+     "sectors": {
+      "counts": [
+       28167,
+       2542,
+       2568,
+       28279,
+       2636,
+       27976,
+       28179,
+       2533
+      ],
+      "scores": [
+       -3,
+       235,
+       -122956,
+       -51180,
+       -38,
+       102322
+      ]
+     },
      "sites": [
       [
        39,
@@ -493,7 +747,30 @@
     "gt32_e1pe26_x2_p2": {
      "aligned": true,
      "common": -3017,
+     "conditional_dominance": true,
      "difference": -29,
+     "equal": 115853,
+     "opposite": 7027,
+     "sectors": {
+      "counts": [
+       28597,
+       27821,
+       1751,
+       1748,
+       1753,
+       1775,
+       29237,
+       30198
+      ],
+      "scores": [
+       -3017,
+       -29,
+       94772,
+       54496,
+       108826,
+       -166
+      ]
+     },
      "sites": [
       [
        -263,
@@ -560,7 +837,30 @@
     "gt32_e1pe26_x8_p2": {
      "aligned": true,
      "common": 2863,
+     "conditional_dominance": false,
      "difference": -249,
+     "equal": 115865,
+     "opposite": 7015,
+     "sectors": {
+      "counts": [
+       29270,
+       30094,
+       1705,
+       1678,
+       1847,
+       1785,
+       28458,
+       28043
+      ],
+      "scores": [
+       2863,
+       -249,
+       94820,
+       54674,
+       108850,
+       -498
+      ]
+     },
      "sites": [
       [
        212,
@@ -627,7 +927,30 @@
     "gt32_e1pie10_x4_p2": {
      "aligned": false,
      "common": 483,
+     "conditional_dominance": true,
      "difference": 293,
+     "equal": 61387,
+     "opposite": 61493,
+     "sectors": {
+      "counts": [
+       28282,
+       2653,
+       2533,
+       28360,
+       2488,
+       28112,
+       27858,
+       2594
+      ],
+      "scores": [
+       483,
+       293,
+       -123092,
+       -51225,
+       -106,
+       102344
+      ]
+     },
      "sites": [
       [
        86,
@@ -694,7 +1017,30 @@
     "gt32_e1pie10_x5_p2": {
      "aligned": false,
      "common": -56,
+     "conditional_dominance": true,
      "difference": -48,
+     "equal": 61202,
+     "opposite": 61678,
+     "sectors": {
+      "counts": [
+       27989,
+       2584,
+       2571,
+       28244,
+       2528,
+       28335,
+       28020,
+       2609
+      ],
+      "scores": [
+       -56,
+       -48,
+       -123832,
+       -51386,
+       -476,
+       102296
+      ]
+     },
      "sites": [
       [
        -63,
@@ -761,7 +1107,30 @@
     "gt32_e1pie26_x2_p2": {
      "aligned": false,
      "common": 388,
+     "conditional_dominance": true,
      "difference": 190,
+     "equal": 61630,
+     "opposite": 61250,
+     "sectors": {
+      "counts": [
+       28458,
+       2551,
+       2549,
+       28171,
+       2504,
+       28026,
+       28098,
+       2523
+      ],
+      "scores": [
+       388,
+       190,
+       -122120,
+       -51123,
+       380,
+       102626
+      ]
+     },
      "sites": [
       [
        40,
@@ -828,7 +1197,30 @@
     "gt32_e1pie26_x8_p2": {
      "aligned": false,
      "common": -247,
+     "conditional_dominance": false,
      "difference": -417,
+     "equal": 61709,
+     "opposite": 61171,
+     "sectors": {
+      "counts": [
+       28176,
+       2555,
+       2528,
+       27849,
+       2589,
+       28205,
+       28403,
+       2575
+      ],
+      "scores": [
+       -247,
+       -417,
+       -121804,
+       -50924,
+       538,
+       102386
+      ]
+     },
      "sites": [
       [
        30,
@@ -895,7 +1287,30 @@
     "gt32_e1pie3_x0_p2": {
      "aligned": true,
      "common": 3427,
+     "conditional_dominance": false,
      "difference": -339,
+     "equal": 115719,
+     "opposite": 7161,
+     "sectors": {
+      "counts": [
+       29602,
+       29971,
+       1708,
+       1703,
+       1888,
+       1862,
+       28376,
+       27770
+      ],
+      "scores": [
+       3427,
+       -339,
+       94236,
+       54176,
+       108558,
+       206
+      ]
+     },
      "sites": [
       [
        198,
@@ -962,7 +1377,30 @@
     "gt32_e1pie3_x1_p2": {
      "aligned": true,
      "common": 3214,
+     "conditional_dominance": true,
      "difference": -170,
+     "equal": 116112,
+     "opposite": 6768,
+     "sectors": {
+      "counts": [
+       30253,
+       29410,
+       1655,
+       1644,
+       1718,
+       1751,
+       27766,
+       28683
+      ],
+      "scores": [
+       3214,
+       -170,
+       95808,
+       54698,
+       109344,
+       -52
+      ]
+     },
      "sites": [
       [
        346,
@@ -1029,7 +1467,30 @@
     "gt32_e1pie3_x4_p2": {
      "aligned": true,
      "common": 3327,
+     "conditional_dominance": true,
      "difference": -73,
+     "equal": 115701,
+     "opposite": 7179,
+     "sectors": {
+      "counts": [
+       29218,
+       30296,
+       1763,
+       1790,
+       1869,
+       1757,
+       28384,
+       27803
+      ],
+      "scores": [
+       3327,
+       -73,
+       94164,
+       54552,
+       108522,
+       -582
+      ]
+     },
      "sites": [
       [
        419,
@@ -1094,6 +1555,56 @@
      ]
     }
    },
+   "sensitivity": {
+    "128": {
+     "excluded": [],
+     "interleaved": [
+      275,
+      0,
+      0
+     ]
+    },
+    "16": {
+     "excluded": [],
+     "interleaved": [
+      30237,
+      3986,
+      526
+     ]
+    },
+    "256": {
+     "excluded": [],
+     "interleaved": [
+      43,
+      0,
+      0
+     ]
+    },
+    "32": {
+     "excluded": [],
+     "interleaved": [
+      8168,
+      303,
+      18
+     ]
+    },
+    "512": {
+     "excluded": [],
+     "interleaved": [
+      1,
+      0,
+      0
+     ]
+    },
+    "64": {
+     "excluded": [],
+     "interleaved": [
+      1685,
+      13,
+      0
+     ]
+    }
+   },
    "shots": 8192,
    "sites": [
     0,
@@ -1112,8 +1623,35 @@
     13,
     14
    ],
+   "transfer": false,
    "widths": {
     "128": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        245,
+        2,
+        0
+       ],
+       "ties": [
+        71,
+        1,
+        0
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        7,
+        0,
+        0
+       ],
+       "ties": [
+        1,
+        0,
+        0
+       ]
+      }
+     },
      "by_site": [
       [
        12,
@@ -1191,6 +1729,10 @@
        0
       ]
      ],
+     "consensus": {
+      "deferred": 2,
+      "wrong": 0
+     },
      "failures": [
       252,
       2,
@@ -1224,6 +1766,32 @@
      "total": 15360
     },
     "16": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        18667,
+        1701,
+        188
+       ],
+       "ties": [
+        9060,
+        1219,
+        135
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        11565,
+        2386,
+        394
+       ],
+       "ties": [
+        6670,
+        1708,
+        269
+       ]
+      }
+     },
      "by_site": [
       [
        1974,
@@ -1301,6 +1869,10 @@
        22
       ]
      ],
+     "consensus": {
+      "deferred": 4211,
+      "wrong": 80
+     },
      "failures": [
       30232,
       4087,
@@ -1334,6 +1906,32 @@
      "total": 122880
     },
     "256": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        38,
+        0,
+        0
+       ],
+       "ties": [
+        10,
+        0,
+        0
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        0,
+        0,
+        0
+       ],
+       "ties": [
+        0,
+        0,
+        0
+       ]
+      }
+     },
      "by_site": [
       [
        1,
@@ -1411,6 +2009,10 @@
        0
       ]
      ],
+     "consensus": {
+      "deferred": 0,
+      "wrong": 0
+     },
      "failures": [
       38,
       0,
@@ -1444,6 +2046,32 @@
      "total": 7680
     },
     "32": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        5765,
+        225,
+        4
+       ],
+       "ties": [
+        2440,
+        139,
+        2
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        2513,
+        102,
+        11
+       ],
+       "ties": [
+        1329,
+        67,
+        5
+       ]
+      }
+     },
      "by_site": [
       [
        521,
@@ -1521,6 +2149,10 @@
        0
       ]
      ],
+     "consensus": {
+      "deferred": 328,
+      "wrong": 3
+     },
      "failures": [
       8278,
       327,
@@ -1554,6 +2186,32 @@
      "total": 61440
     },
     "512": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        6,
+        0,
+        0
+       ],
+       "ties": [
+        1,
+        0,
+        0
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        0,
+        0,
+        0
+       ],
+       "ties": [
+        0,
+        0,
+        0
+       ]
+      }
+     },
      "by_site": [
       [
        0,
@@ -1631,6 +2289,10 @@
        0
       ]
      ],
+     "consensus": {
+      "deferred": 0,
+      "wrong": 0
+     },
      "failures": [
       6,
       0,
@@ -1664,6 +2326,32 @@
      "total": 3840
     },
     "64": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        1399,
+        15,
+        0
+       ],
+       "ties": [
+        507,
+        6,
+        0
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        275,
+        0,
+        0
+       ],
+       "ties": [
+        138,
+        0,
+        0
+       ]
+      }
+     },
      "by_site": [
       [
        93,
@@ -1741,6 +2429,10 @@
        0
       ]
      ],
+     "consensus": {
+      "deferred": 15,
+      "wrong": 0
+     },
      "failures": [
       1674,
       15,
@@ -1777,6 +2469,7 @@
   },
   {
    "backend": "ibm_kingston",
+   "excluded": [],
    "isolated": {
     "alone": [
      66,
@@ -1795,11 +2488,126 @@
     "pattern": "gt32_e1pe10_x0_p2"
    },
    "job": "dcepuo7amn1s73arumlg",
+   "layouts": [
+    [
+     67,
+     57,
+     66,
+     68
+    ],
+    [
+     105,
+     104,
+     106,
+     117
+    ],
+    [
+     109,
+     108,
+     110,
+     118
+    ],
+    [
+     151,
+     138,
+     150,
+     152
+    ],
+    [
+     27,
+     17,
+     26,
+     28
+    ],
+    [
+     71,
+     58,
+     70,
+     72
+    ],
+    [
+     81,
+     76,
+     80,
+     82
+    ],
+    [
+     41,
+     40,
+     36,
+     42
+    ],
+    [
+     93,
+     79,
+     92,
+     94
+    ],
+    [
+     143,
+     136,
+     142,
+     144
+    ],
+    [
+     33,
+     32,
+     34,
+     39
+    ],
+    [
+     133,
+     119,
+     132,
+     134
+    ],
+    [
+     63,
+     56,
+     62,
+     64
+    ],
+    [
+     45,
+     37,
+     44,
+     46
+    ],
+    [
+     101,
+     100,
+     102,
+     116
+    ]
+   ],
    "patterns": {
     "gt32_e1mie26_x0_p2": {
      "aligned": true,
      "common": -3503,
+     "conditional_dominance": true,
      "difference": 127,
+     "equal": 116707,
+     "opposite": 6173,
+     "sectors": {
+      "counts": [
+       28815,
+       27787,
+       1676,
+       1474,
+       1508,
+       1515,
+       29597,
+       30508
+      ],
+      "scores": [
+       -3503,
+       127,
+       98188,
+       55306,
+       110534,
+       -78
+      ]
+     },
      "sites": [
       [
        -354,
@@ -1866,7 +2674,30 @@
     "gt32_e1pe10_x0_p2": {
      "aligned": false,
      "common": -61,
+     "conditional_dominance": false,
      "difference": 209,
+     "equal": 61397,
+     "opposite": 61483,
+     "sectors": {
+      "counts": [
+       28025,
+       2643,
+       2602,
+       28244,
+       2474,
+       28163,
+       28273,
+       2456
+      ],
+      "scores": [
+       -61,
+       209,
+       -123052,
+       -51308,
+       -86,
+       102530
+      ]
+     },
      "sites": [
       [
        128,
@@ -1933,7 +2764,30 @@
     "gt32_e1pe10_x1_p2": {
      "aligned": false,
      "common": -228,
+     "conditional_dominance": false,
      "difference": 396,
+     "equal": 61486,
+     "opposite": 61394,
+     "sectors": {
+      "counts": [
+       28113,
+       2516,
+       2541,
+       28354,
+       2512,
+       27987,
+       28336,
+       2521
+      ],
+      "scores": [
+       -228,
+       396,
+       -122696,
+       -51304,
+       92,
+       102700
+      ]
+     },
      "sites": [
       [
        4,
@@ -2000,7 +2854,30 @@
     "gt32_e1pe10_x2_p2": {
      "aligned": false,
      "common": 137,
+     "conditional_dominance": true,
      "difference": -31,
+     "equal": 61149,
+     "opposite": 61731,
+     "sectors": {
+      "counts": [
+       28396,
+       2247,
+       2356,
+       28494,
+       2346,
+       28535,
+       28282,
+       2224
+      ],
+      "scores": [
+       137,
+       -31,
+       -124044,
+       -52558,
+       -582,
+       104534
+      ]
+     },
      "sites": [
       [
        49,
@@ -2067,7 +2944,30 @@
     "gt32_e1pe10_x4_p2": {
      "aligned": true,
      "common": 3423,
+     "conditional_dominance": true,
      "difference": -63,
+     "equal": 116959,
+     "opposite": 5921,
+     "sectors": {
+      "counts": [
+       29799,
+       30392,
+       1442,
+       1487,
+       1461,
+       1531,
+       28732,
+       28036
+      ],
+      "scores": [
+       3423,
+       -63,
+       99196,
+       55410,
+       111038,
+       218
+      ]
+     },
      "sites": [
       [
        448,
@@ -2134,7 +3034,30 @@
     "gt32_e1pe10_x5_p2": {
      "aligned": true,
      "common": -3215,
+     "conditional_dominance": true,
      "difference": 161,
+     "equal": 116775,
+     "opposite": 6105,
+     "sectors": {
+      "counts": [
+       28503,
+       28277,
+       1589,
+       1544,
+       1501,
+       1471,
+       29701,
+       30294
+      ],
+      "scores": [
+       -3215,
+       161,
+       98460,
+       55556,
+       110670,
+       -442
+      ]
+     },
      "sites": [
       [
        -244,
@@ -2201,7 +3124,30 @@
     "gt32_e1pe17_x2_p2": {
      "aligned": false,
      "common": -223,
+     "conditional_dominance": true,
      "difference": 101,
+     "equal": 61887,
+     "opposite": 60993,
+     "sectors": {
+      "counts": [
+       28424,
+       2408,
+       2525,
+       28022,
+       2471,
+       27975,
+       28547,
+       2508
+      ],
+      "scores": [
+       -223,
+       101,
+       -121092,
+       -51081,
+       894,
+       103056
+      ]
+     },
      "sites": [
       [
        -22,
@@ -2268,7 +3214,30 @@
     "gt32_e1pe26_x2_p2": {
      "aligned": true,
      "common": -3173,
+     "conditional_dominance": false,
      "difference": 309,
+     "equal": 116781,
+     "opposite": 6099,
+     "sectors": {
+      "counts": [
+       28894,
+       27910,
+       1583,
+       1621,
+       1483,
+       1412,
+       29920,
+       30057
+      ],
+      "scores": [
+       -3173,
+       309,
+       98484,
+       54934,
+       110682,
+       814
+      ]
+     },
      "sites": [
       [
        -398,
@@ -2335,7 +3304,30 @@
     "gt32_e1pe26_x8_p2": {
      "aligned": true,
      "common": 3282,
+     "conditional_dominance": true,
      "difference": 8,
+     "equal": 117010,
+     "opposite": 5870,
+     "sectors": {
+      "counts": [
+       29751,
+       30395,
+       1432,
+       1507,
+       1459,
+       1472,
+       28733,
+       28131
+      ],
+      "scores": [
+       3282,
+       8,
+       99400,
+       55547,
+       111140,
+       46
+      ]
+     },
      "sites": [
       [
        347,
@@ -2402,7 +3394,30 @@
     "gt32_e1pie10_x4_p2": {
      "aligned": false,
      "common": -101,
+     "conditional_dominance": true,
      "difference": -55,
+     "equal": 61591,
+     "opposite": 61289,
+     "sectors": {
+      "counts": [
+       28236,
+       2509,
+       2527,
+       28090,
+       2419,
+       28253,
+       28316,
+       2530
+      ],
+      "scores": [
+       -101,
+       -55,
+       -122276,
+       -51304,
+       302,
+       102910
+      ]
+     },
      "sites": [
       [
        -37,
@@ -2469,7 +3484,30 @@
     "gt32_e1pie10_x5_p2": {
      "aligned": false,
      "common": -3,
+     "conditional_dominance": false,
      "difference": -177,
+     "equal": 61445,
+     "opposite": 61435,
+     "sectors": {
+      "counts": [
+       28132,
+       2589,
+       2446,
+       28183,
+       2538,
+       28268,
+       28185,
+       2539
+      ],
+      "scores": [
+       -3,
+       -177,
+       -122860,
+       -51323,
+       10,
+       102656
+      ]
+     },
      "sites": [
       [
        -81,
@@ -2536,7 +3574,30 @@
     "gt32_e1pie26_x2_p2": {
      "aligned": false,
      "common": -100,
+     "conditional_dominance": false,
      "difference": -216,
+     "equal": 61326,
+     "opposite": 61554,
+     "sectors": {
+      "counts": [
+       28282,
+       2331,
+       2395,
+       28274,
+       2357,
+       28528,
+       28467,
+       2246
+      ],
+      "scores": [
+       -100,
+       -216,
+       -123336,
+       -52225,
+       -228,
+       104222
+      ]
+     },
      "sites": [
       [
        -112,
@@ -2603,7 +3664,30 @@
     "gt32_e1pie26_x8_p2": {
      "aligned": false,
      "common": 76,
+     "conditional_dominance": false,
      "difference": 408,
+     "equal": 61466,
+     "opposite": 61414,
+     "sectors": {
+      "counts": [
+       28547,
+       2224,
+       2320,
+       28591,
+       2315,
+       28188,
+       28466,
+       2229
+      ],
+      "scores": [
+       76,
+       408,
+       -122776,
+       -52326,
+       52,
+       104704
+      ]
+     },
      "sites": [
       [
        -89,
@@ -2670,7 +3754,30 @@
     "gt32_e1pie3_x0_p2": {
      "aligned": true,
      "common": 4601,
+     "conditional_dominance": false,
      "difference": -249,
+     "equal": 116689,
+     "opposite": 6191,
+     "sectors": {
+      "counts": [
+       30325,
+       30320,
+       1538,
+       1433,
+       1663,
+       1557,
+       28256,
+       27788
+      ],
+      "scores": [
+       4601,
+       -249,
+       98116,
+       55118,
+       110498,
+       262
+      ]
+     },
      "sites": [
       [
        390,
@@ -2737,7 +3844,30 @@
     "gt32_e1pie3_x1_p2": {
      "aligned": true,
      "common": 3125,
+     "conditional_dominance": true,
      "difference": -13,
+     "equal": 116903,
+     "opposite": 5977,
+     "sectors": {
+      "counts": [
+       30232,
+       29782,
+       1502,
+       1480,
+       1496,
+       1499,
+       28312,
+       28577
+      ],
+      "scores": [
+       3125,
+       -13,
+       98972,
+       55380,
+       110926,
+       166
+      ]
+     },
      "sites": [
       [
        351,
@@ -2804,7 +3934,30 @@
     "gt32_e1pie3_x4_p2": {
      "aligned": true,
      "common": 3648,
+     "conditional_dominance": true,
      "difference": -90,
+     "equal": 116704,
+     "opposite": 6176,
+     "sectors": {
+      "counts": [
+       29738,
+       30438,
+       1526,
+       1517,
+       1570,
+       1563,
+       28850,
+       27678
+      ],
+      "scores": [
+       3648,
+       -90,
+       98176,
+       55036,
+       110528,
+       456
+      ]
+     },
      "sites": [
       [
        322,
@@ -2869,6 +4022,56 @@
      ]
     }
    },
+   "sensitivity": {
+    "128": {
+     "excluded": [],
+     "interleaved": [
+      153,
+      0,
+      0
+     ]
+    },
+    "16": {
+     "excluded": [],
+     "interleaved": [
+      29813,
+      3324,
+      459
+     ]
+    },
+    "256": {
+     "excluded": [],
+     "interleaved": [
+      10,
+      0,
+      0
+     ]
+    },
+    "32": {
+     "excluded": [],
+     "interleaved": [
+      7740,
+      162,
+      13
+     ]
+    },
+    "512": {
+     "excluded": [],
+     "interleaved": [
+      0,
+      0,
+      0
+     ]
+    },
+    "64": {
+     "excluded": [],
+     "interleaved": [
+      1393,
+      2,
+      0
+     ]
+    }
+   },
    "shots": 8192,
    "sites": [
     0,
@@ -2887,8 +4090,35 @@
     13,
     14
    ],
+   "transfer": true,
    "widths": {
     "128": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        133,
+        0,
+        0
+       ],
+       "ties": [
+        46,
+        0,
+        0
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        14,
+        0,
+        0
+       ],
+       "ties": [
+        8,
+        0,
+        0
+       ]
+      }
+     },
      "by_site": [
       [
        5,
@@ -2966,6 +4196,10 @@
        0
       ]
      ],
+     "consensus": {
+      "deferred": 0,
+      "wrong": 0
+     },
      "failures": [
       147,
       0,
@@ -2999,6 +4233,32 @@
      "total": 15360
     },
     "16": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        17777,
+        956,
+        119
+       ],
+       "ties": [
+        8903,
+        717,
+        89
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        12028,
+        2324,
+        331
+       ],
+       "ties": [
+        7030,
+        1675,
+        230
+       ]
+      }
+     },
      "by_site": [
       [
        1851,
@@ -3076,6 +4336,10 @@
        113
       ]
      ],
+     "consensus": {
+      "deferred": 3399,
+      "wrong": 60
+     },
      "failures": [
       29805,
       3280,
@@ -3109,6 +4373,32 @@
      "total": 122880
     },
     "256": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        7,
+        0,
+        0
+       ],
+       "ties": [
+        2,
+        0,
+        0
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        0,
+        0,
+        0
+       ],
+       "ties": [
+        0,
+        0,
+        0
+       ]
+      }
+     },
      "by_site": [
       [
        0,
@@ -3186,6 +4476,10 @@
        0
       ]
      ],
+     "consensus": {
+      "deferred": 0,
+      "wrong": 0
+     },
      "failures": [
       7,
       0,
@@ -3219,6 +4513,32 @@
      "total": 7680
     },
     "32": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        5120,
+        100,
+        0
+       ],
+       "ties": [
+        2256,
+        66,
+        0
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        2594,
+        95,
+        7
+       ],
+       "ties": [
+        1348,
+        68,
+        3
+       ]
+      }
+     },
      "by_site": [
       [
        448,
@@ -3296,6 +4616,10 @@
        1
       ]
      ],
+     "consensus": {
+      "deferred": 201,
+      "wrong": 0
+     },
      "failures": [
       7714,
       195,
@@ -3329,6 +4653,32 @@
      "total": 61440
     },
     "512": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        0,
+        0,
+        0
+       ],
+       "ties": [
+        0,
+        0,
+        0
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        0,
+        0,
+        0
+       ],
+       "ties": [
+        0,
+        0,
+        0
+       ]
+      }
+     },
      "by_site": [
       [
        0,
@@ -3406,6 +4756,10 @@
        0
       ]
      ],
+     "consensus": {
+      "deferred": 0,
+      "wrong": 0
+     },
      "failures": [
       0,
       0,
@@ -3439,6 +4793,32 @@
      "total": 3840
     },
     "64": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        1092,
+        6,
+        0
+       ],
+       "ties": [
+        401,
+        3,
+        0
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        332,
+        0,
+        0
+       ],
+       "ties": [
+        170,
+        0,
+        0
+       ]
+      }
+     },
      "by_site": [
       [
        69,
@@ -3516,6 +4896,10 @@
        0
       ]
      ],
+     "consensus": {
+      "deferred": 6,
+      "wrong": 0
+     },
      "failures": [
       1424,
       6,
@@ -3552,6 +4936,7 @@
   },
   {
    "backend": "ibm_fez",
+   "excluded": [],
    "isolated": {
     "alone": [
      13,
@@ -3570,11 +4955,132 @@
     "pattern": "gt32_e1pe10_x0_p2"
    },
    "job": "dc65eodhdvas73brvcng",
+   "layouts": [
+    [
+     25,
+     26,
+     24,
+     37
+    ],
+    [
+     21,
+     22,
+     20,
+     36
+    ],
+    [
+     89,
+     88,
+     78,
+     90
+    ],
+    [
+     123,
+     136,
+     124,
+     122
+    ],
+    [
+     105,
+     106,
+     104,
+     117
+    ],
+    [
+     109,
+     110,
+     108,
+     118
+    ],
+    [
+     29,
+     30,
+     28,
+     38
+    ],
+    [
+     131,
+     132,
+     130,
+     138
+    ],
+    [
+     93,
+     94,
+     79,
+     92
+    ],
+    [
+     51,
+     52,
+     50,
+     58
+    ],
+    [
+     7,
+     8,
+     6,
+     17
+    ],
+    [
+     127,
+     128,
+     126,
+     137
+    ],
+    [
+     85,
+     84,
+     77,
+     86
+    ],
+    [
+     61,
+     62,
+     60,
+     76
+    ],
+    [
+     43,
+     44,
+     42,
+     56
+    ],
+    [
+     11,
+     12,
+     10,
+     18
+    ]
+   ],
    "patterns": {
     "gt32_e1mie26_x0_p2": {
      "aligned": true,
      "common": -4811,
+     "conditional_dominance": true,
      "difference": 233,
+     "equal": 122771,
+     "opposite": 8301,
+     "sectors": {
+      "counts": [
+       29356,
+       29624,
+       2255,
+       2012,
+       1911,
+       2123,
+       32064,
+       31727
+      ],
+      "scores": [
+       -4811,
+       233,
+       97868,
+       57216,
+       114470,
+       38
+      ]
+     },
      "sites": [
       [
        -177,
@@ -3645,7 +5151,30 @@
     "gt32_e1pe10_x0_p2": {
      "aligned": false,
      "common": 32,
+     "conditional_dominance": false,
      "difference": 36,
+     "equal": 65582,
+     "opposite": 65490,
+     "sectors": {
+      "counts": [
+       29318,
+       3489,
+       3351,
+       29412,
+       3406,
+       29321,
+       29435,
+       3340
+      ],
+      "scores": [
+       32,
+       36,
+       -130888,
+       -51904,
+       92,
+       103900
+      ]
+     },
      "sites": [
       [
        0,
@@ -3716,7 +5245,30 @@
     "gt32_e1pe10_x1_p2": {
      "aligned": false,
      "common": 35,
+     "conditional_dominance": false,
      "difference": 497,
+     "equal": 65621,
+     "opposite": 65451,
+     "sectors": {
+      "counts": [
+       29403,
+       3425,
+       3411,
+       29563,
+       3161,
+       29316,
+       29489,
+       3304
+      ],
+      "scores": [
+       35,
+       497,
+       -130732,
+       -52150,
+       170,
+       104470
+      ]
+     },
      "sites": [
       [
        -50,
@@ -3787,7 +5339,30 @@
     "gt32_e1pe10_x2_p2": {
      "aligned": false,
      "common": -97,
+     "conditional_dominance": false,
      "difference": -549,
+     "equal": 65403,
+     "opposite": 65669,
+     "sectors": {
+      "counts": [
+       29312,
+       3341,
+       3437,
+       29123,
+       3531,
+       29578,
+       29204,
+       3546
+      ],
+      "scores": [
+       -97,
+       -549,
+       -131604,
+       -51814,
+       -266,
+       103362
+      ]
+     },
      "sites": [
       [
        41,
@@ -3858,7 +5433,30 @@
     "gt32_e1pe10_x4_p2": {
      "aligned": true,
      "common": 4000,
+     "conditional_dominance": true,
      "difference": -50,
+     "equal": 123616,
+     "opposite": 7456,
+     "sectors": {
+      "counts": [
+       31061,
+       32747,
+       1872,
+       1831,
+       1812,
+       1941,
+       30464,
+       29344
+      ],
+      "scores": [
+       4000,
+       -50,
+       101248,
+       58319,
+       116160,
+       -478
+      ]
+     },
      "sites": [
       [
        375,
@@ -3929,7 +5527,30 @@
     "gt32_e1pe10_x5_p2": {
      "aligned": true,
      "common": -4104,
+     "conditional_dominance": true,
      "difference": 18,
+     "equal": 123286,
+     "opposite": 7786,
+     "sectors": {
+      "counts": [
+       30538,
+       29053,
+       1944,
+       1958,
+       1928,
+       1956,
+       31012,
+       32683
+      ],
+      "scores": [
+       -4104,
+       18,
+       99928,
+       57822,
+       115500,
+       -144
+      ]
+     },
      "sites": [
       [
        -128,
@@ -4000,7 +5621,30 @@
     "gt32_e1pe17_x2_p2": {
      "aligned": false,
      "common": 148,
+     "conditional_dominance": false,
      "difference": 352,
+     "equal": 65456,
+     "opposite": 65616,
+     "sectors": {
+      "counts": [
+       29319,
+       3483,
+       3429,
+       29555,
+       3549,
+       29083,
+       29233,
+       3421
+      ],
+      "scores": [
+       148,
+       352,
+       -131392,
+       -51734,
+       -160,
+       103308
+      ]
+     },
      "sites": [
       [
        9,
@@ -4071,7 +5715,30 @@
     "gt32_e1pe26_x2_p2": {
      "aligned": true,
      "common": -4970,
+     "conditional_dominance": true,
      "difference": 2,
+     "equal": 123558,
+     "opposite": 7514,
+     "sectors": {
+      "counts": [
+       30464,
+       28830,
+       1883,
+       1875,
+       1925,
+       1831,
+       31316,
+       32948
+      ],
+      "scores": [
+       -4970,
+       2,
+       101016,
+       58072,
+       116044,
+       -100
+      ]
+     },
      "sites": [
       [
        -175,
@@ -4142,7 +5809,30 @@
     "gt32_e1pe26_x8_p2": {
      "aligned": true,
      "common": 5190,
+     "conditional_dominance": true,
      "difference": -10,
+     "equal": 123514,
+     "opposite": 7558,
+     "sectors": {
+      "counts": [
+       31260,
+       33092,
+       1904,
+       1870,
+       1852,
+       1932,
+       30535,
+       28627
+      ],
+      "scores": [
+       5190,
+       -10,
+       100840,
+       57917,
+       115956,
+       122
+      ]
+     },
      "sites": [
       [
        330,
@@ -4213,7 +5903,30 @@
     "gt32_e1pie10_x4_p2": {
      "aligned": false,
      "common": -59,
+     "conditional_dominance": false,
      "difference": -149,
+     "equal": 65463,
+     "opposite": 65609,
+     "sectors": {
+      "counts": [
+       29215,
+       3487,
+       3457,
+       29273,
+       3391,
+       29488,
+       29318,
+       3443
+      ],
+      "scores": [
+       -59,
+       -149,
+       -131364,
+       -51831,
+       -146,
+       103516
+      ]
+     },
      "sites": [
       [
        -56,
@@ -4284,7 +5997,30 @@
     "gt32_e1pie10_x5_p2": {
      "aligned": false,
      "common": 64,
+     "conditional_dominance": false,
      "difference": 116,
+     "equal": 65488,
+     "opposite": 65584,
+     "sectors": {
+      "counts": [
+       29239,
+       3537,
+       3483,
+       29367,
+       3451,
+       29283,
+       29160,
+       3552
+      ],
+      "scores": [
+       64,
+       116,
+       -131264,
+       -51561,
+       -96,
+       103026
+      ]
+     },
      "sites": [
       [
        -12,
@@ -4355,7 +6091,30 @@
     "gt32_e1pie26_x2_p2": {
      "aligned": false,
      "common": 79,
+     "conditional_dominance": false,
      "difference": 195,
+     "equal": 65987,
+     "opposite": 65085,
+     "sectors": {
+      "counts": [
+       29458,
+       3575,
+       3656,
+       28984,
+       3544,
+       28901,
+       29433,
+       3521
+      ],
+      "scores": [
+       79,
+       195,
+       -129268,
+       -50789,
+       902,
+       102480
+      ]
+     },
      "sites": [
       [
        56,
@@ -4426,7 +6185,30 @@
     "gt32_e1pie26_x8_p2": {
      "aligned": false,
      "common": 20,
+     "conditional_dominance": false,
      "difference": 446,
+     "equal": 65782,
+     "opposite": 65290,
+     "sectors": {
+      "counts": [
+       29252,
+       3649,
+       3567,
+       29301,
+       3480,
+       28942,
+       29424,
+       3457
+      ],
+      "scores": [
+       20,
+       446,
+       -130088,
+       -51137,
+       492,
+       102766
+      ]
+     },
      "sites": [
       [
        -12,
@@ -4497,7 +6279,30 @@
     "gt32_e1pie3_x0_p2": {
      "aligned": true,
      "common": 2927,
+     "conditional_dominance": false,
      "difference": -535,
+     "equal": 122745,
+     "opposite": 8327,
+     "sectors": {
+      "counts": [
+       30310,
+       32526,
+       1923,
+       1973,
+       2310,
+       2121,
+       30764,
+       29145
+      ],
+      "scores": [
+       2927,
+       -535,
+       97764,
+       57577,
+       114418,
+       -736
+      ]
+     },
      "sites": [
       [
        232,
@@ -4568,7 +6373,30 @@
     "gt32_e1pie3_x1_p2": {
      "aligned": true,
      "common": 3896,
+     "conditional_dominance": true,
      "difference": 44,
+     "equal": 123474,
+     "opposite": 7598,
+     "sectors": {
+      "counts": [
+       32804,
+       30881,
+       1877,
+       1944,
+       1906,
+       1871,
+       29118,
+       30671
+      ],
+      "scores": [
+       3896,
+       44,
+       100680,
+       57737,
+       115876,
+       402
+      ]
+     },
      "sites": [
       [
        270,
@@ -4639,7 +6467,30 @@
     "gt32_e1pie3_x4_p2": {
      "aligned": true,
      "common": 4367,
+     "conditional_dominance": false,
      "difference": -483,
+     "equal": 122833,
+     "opposite": 8239,
+     "sectors": {
+      "counts": [
+       32211,
+       31389,
+       1903,
+       1975,
+       2275,
+       2086,
+       29279,
+       29954
+      ],
+      "scores": [
+       4367,
+       -483,
+       98116,
+       57282,
+       114594,
+       30
+      ]
+     },
      "sites": [
       [
        176,
@@ -4708,6 +6559,56 @@
      ]
     }
    },
+   "sensitivity": {
+    "128": {
+     "excluded": [],
+     "interleaved": [
+      177,
+      0,
+      0
+     ]
+    },
+    "16": {
+     "excluded": [],
+     "interleaved": [
+      32585,
+      3781,
+      770
+     ]
+    },
+    "256": {
+     "excluded": [],
+     "interleaved": [
+      5,
+      0,
+      0
+     ]
+    },
+    "32": {
+     "excluded": [],
+     "interleaved": [
+      8775,
+      190,
+      22
+     ]
+    },
+    "512": {
+     "excluded": [],
+     "interleaved": [
+      0,
+      0,
+      0
+     ]
+    },
+    "64": {
+     "excluded": [],
+     "interleaved": [
+      1639,
+      1,
+      0
+     ]
+    }
+   },
    "shots": 8192,
    "sites": [
     0,
@@ -4727,8 +6628,35 @@
     14,
     15
    ],
+   "transfer": false,
    "widths": {
     "128": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        187,
+        0,
+        0
+       ],
+       "ties": [
+        65,
+        0,
+        0
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        10,
+        0,
+        0
+       ],
+       "ties": [
+        6,
+        0,
+        0
+       ]
+      }
+     },
      "by_site": [
       [
        4,
@@ -4811,6 +6739,10 @@
        0
       ]
      ],
+     "consensus": {
+      "deferred": 0,
+      "wrong": 0
+     },
      "failures": [
       197,
       0,
@@ -4844,6 +6776,32 @@
      "total": 16384
     },
     "16": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        19683,
+        1389,
+        148
+       ],
+       "ties": [
+        9752,
+        1068,
+        120
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        13198,
+        2599,
+        656
+       ],
+       "ties": [
+        7494,
+        1893,
+        454
+       ]
+      }
+     },
      "by_site": [
       [
        1866,
@@ -4926,6 +6884,10 @@
        137
       ]
      ],
+     "consensus": {
+      "deferred": 4218,
+      "wrong": 99
+     },
      "failures": [
       32881,
       3988,
@@ -4959,6 +6921,32 @@
      "total": 131072
     },
     "256": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        9,
+        0,
+        0
+       ],
+       "ties": [
+        5,
+        0,
+        0
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        0,
+        0,
+        0
+       ],
+       "ties": [
+        0,
+        0,
+        0
+       ]
+      }
+     },
      "by_site": [
       [
        0,
@@ -5041,6 +7029,10 @@
        0
       ]
      ],
+     "consensus": {
+      "deferred": 0,
+      "wrong": 0
+     },
      "failures": [
       9,
       0,
@@ -5074,6 +7066,32 @@
      "total": 8192
     },
     "32": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        5877,
+        80,
+        0
+       ],
+       "ties": [
+        2579,
+        54,
+        0
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        2978,
+        102,
+        17
+       ],
+       "ties": [
+        1580,
+        69,
+        11
+       ]
+      }
+     },
      "by_site": [
       [
        446,
@@ -5156,6 +7174,10 @@
        5
       ]
      ],
+     "consensus": {
+      "deferred": 195,
+      "wrong": 0
+     },
      "failures": [
       8855,
       182,
@@ -5189,6 +7211,32 @@
      "total": 65536
     },
     "512": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        0,
+        0,
+        0
+       ],
+       "ties": [
+        0,
+        0,
+        0
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        0,
+        0,
+        0
+       ],
+       "ties": [
+        0,
+        0,
+        0
+       ]
+      }
+     },
      "by_site": [
       [
        0,
@@ -5271,6 +7319,10 @@
        0
       ]
      ],
+     "consensus": {
+      "deferred": 0,
+      "wrong": 0
+     },
      "failures": [
       0,
       0,
@@ -5304,6 +7356,32 @@
      "total": 4096
     },
     "64": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        1326,
+        0,
+        0
+       ],
+       "ties": [
+        514,
+        0,
+        0
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        387,
+        1,
+        0
+       ],
+       "ties": [
+        192,
+        1,
+        0
+       ]
+      }
+     },
      "by_site": [
       [
        67,
@@ -5386,6 +7464,10 @@
        0
       ]
      ],
+     "consensus": {
+      "deferred": 1,
+      "wrong": 0
+     },
      "failures": [
       1713,
       1,
@@ -5422,6 +7504,9 @@
   },
   {
    "backend": "ibm_marrakesh",
+   "excluded": [
+    11
+   ],
    "isolated": {
     "alone": [
      53,
@@ -5440,11 +7525,126 @@
     "pattern": "gt32_e1pe10_x0_p2"
    },
    "job": "dc65f72nj2vs73dmanjg",
+   "layouts": [
+    [
+     107,
+     97,
+     106,
+     108
+    ],
+    [
+     111,
+     98,
+     110,
+     112
+    ],
+    [
+     3,
+     2,
+     4,
+     16
+    ],
+    [
+     53,
+     39,
+     52,
+     54
+    ],
+    [
+     11,
+     10,
+     12,
+     18
+    ],
+    [
+     47,
+     46,
+     48,
+     57
+    ],
+    [
+     21,
+     20,
+     22,
+     36
+    ],
+    [
+     89,
+     90,
+     78,
+     88
+    ],
+    [
+     147,
+     137,
+     146,
+     148
+    ],
+    [
+     43,
+     42,
+     44,
+     56
+    ],
+    [
+     65,
+     64,
+     66,
+     77
+    ],
+    [
+     151,
+     138,
+     152,
+     150
+    ],
+    [
+     103,
+     96,
+     102,
+     104
+    ],
+    [
+     143,
+     136,
+     142,
+     144
+    ],
+    [
+     121,
+     116,
+     120,
+     122
+    ]
+   ],
    "patterns": {
     "gt32_e1mie26_x0_p2": {
      "aligned": true,
      "common": -2361,
+     "conditional_dominance": false,
      "difference": -299,
+     "equal": 113155,
+     "opposite": 9725,
+     "sectors": {
+      "counts": [
+       27033,
+       28364,
+       2373,
+       2340,
+       2545,
+       2467,
+       29473,
+       28285
+      ],
+      "scores": [
+       -2361,
+       -299,
+       83980,
+       51842,
+       103430,
+       -254
+      ]
+     },
      "sites": [
       [
        -90,
@@ -5511,7 +7711,30 @@
     "gt32_e1pe10_x0_p2": {
      "aligned": false,
      "common": -194,
+     "conditional_dominance": false,
      "difference": -330,
+     "equal": 61898,
+     "opposite": 60982,
+     "sectors": {
+      "counts": [
+       26435,
+       4417,
+       4155,
+       26171,
+       4336,
+       26320,
+       26653,
+       4393
+      ],
+      "scores": [
+       -194,
+       -330,
+       -121048,
+       -43681,
+       916,
+       88278
+      ]
+     },
      "sites": [
       [
        -144,
@@ -5578,7 +7801,30 @@
     "gt32_e1pe10_x1_p2": {
      "aligned": false,
      "common": -85,
+     "conditional_dominance": false,
      "difference": 291,
+     "equal": 61331,
+     "opposite": 61549,
+     "sectors": {
+      "counts": [
+       26264,
+       4359,
+       4297,
+       26623,
+       4204,
+       26425,
+       26489,
+       4219
+      ],
+      "scores": [
+       -85,
+       291,
+       -123316,
+       -44470,
+       -218,
+       88722
+      ]
+     },
      "sites": [
       [
        70,
@@ -5645,7 +7891,30 @@
     "gt32_e1pe10_x2_p2": {
      "aligned": false,
      "common": -94,
+     "conditional_dominance": true,
      "difference": 18,
+     "equal": 61414,
+     "opposite": 61466,
+     "sectors": {
+      "counts": [
+       26356,
+       4304,
+       4302,
+       26440,
+       4319,
+       26405,
+       26530,
+       4224
+      ],
+      "scores": [
+       -94,
+       18,
+       -122984,
+       -44317,
+       -52,
+       88582
+      ]
+     },
      "sites": [
       [
        -68,
@@ -5712,7 +7981,30 @@
     "gt32_e1pe10_x4_p2": {
      "aligned": true,
      "common": 2559,
+     "conditional_dominance": true,
      "difference": 49,
+     "equal": 113533,
+     "opposite": 9347,
+     "sectors": {
+      "counts": [
+       28476,
+       29570,
+       2352,
+       2346,
+       2350,
+       2299,
+       28659,
+       26828
+      ],
+      "scores": [
+       2559,
+       49,
+       85492,
+       51753,
+       104186,
+       680
+      ]
+     },
      "sites": [
       [
        134,
@@ -5779,7 +8071,30 @@
     "gt32_e1pe10_x5_p2": {
      "aligned": true,
      "common": -2518,
+     "conditional_dominance": true,
      "difference": 0,
+     "equal": 113346,
+     "opposite": 9534,
+     "sectors": {
+      "counts": [
+       28006,
+       27408,
+       2404,
+       2363,
+       2473,
+       2294,
+       28527,
+       29405
+      ],
+      "scores": [
+       -2518,
+       0,
+       84744,
+       52156,
+       103812,
+       -500
+      ]
+     },
      "sites": [
       [
        -320,
@@ -5846,7 +8161,30 @@
     "gt32_e1pe17_x2_p2": {
      "aligned": false,
      "common": -13,
+     "conditional_dominance": false,
      "difference": -61,
+     "equal": 61473,
+     "opposite": 61407,
+     "sectors": {
+      "counts": [
+       26393,
+       4337,
+       4152,
+       26521,
+       4334,
+       26400,
+       26456,
+       4287
+      ],
+      "scores": [
+       -13,
+       -61,
+       -122748,
+       -44297,
+       66,
+       88660
+      ]
+     },
      "sites": [
       [
        7,
@@ -5913,7 +8251,30 @@
     "gt32_e1pe26_x2_p2": {
      "aligned": true,
      "common": -2673,
+     "conditional_dominance": true,
      "difference": 167,
+     "equal": 113233,
+     "opposite": 9647,
+     "sectors": {
+      "counts": [
+       28299,
+       26981,
+       2429,
+       2478,
+       2424,
+       2316,
+       28449,
+       29504
+      ],
+      "scores": [
+       -2673,
+       167,
+       84292,
+       51691,
+       103586,
+       204
+      ]
+     },
      "sites": [
       [
        -33,
@@ -5980,7 +8341,30 @@
     "gt32_e1pe26_x8_p2": {
      "aligned": true,
      "common": 2432,
+     "conditional_dominance": true,
      "difference": -148,
+     "equal": 113350,
+     "opposite": 9530,
+     "sectors": {
+      "counts": [
+       28317,
+       29574,
+       2327,
+       2364,
+       2455,
+       2384,
+       28279,
+       27180
+      ],
+      "scores": [
+       2432,
+       -148,
+       84760,
+       52006,
+       103820,
+       -192
+      ]
+     },
      "sites": [
       [
        110,
@@ -6047,7 +8431,30 @@
     "gt32_e1pie10_x4_p2": {
      "aligned": false,
      "common": 89,
+     "conditional_dominance": true,
      "difference": -61,
+     "equal": 61585,
+     "opposite": 61295,
+     "sectors": {
+      "counts": [
+       26553,
+       4284,
+       4209,
+       26408,
+       4370,
+       26308,
+       26374,
+       4374
+      ],
+      "scores": [
+       89,
+       -61,
+       -122300,
+       -44058,
+       290,
+       88406
+      ]
+     },
      "sites": [
       [
        -43,
@@ -6114,7 +8521,30 @@
     "gt32_e1pie10_x5_p2": {
      "aligned": false,
      "common": 394,
+     "conditional_dominance": true,
      "difference": 316,
+     "equal": 61572,
+     "opposite": 61308,
+     "sectors": {
+      "counts": [
+       26554,
+       4429,
+       4257,
+       26555,
+       4284,
+       26212,
+       26359,
+       4230
+      ],
+      "scores": [
+       394,
+       316,
+       -122352,
+       -44108,
+       264,
+       88480
+      ]
+     },
      "sites": [
       [
        86,
@@ -6181,7 +8611,30 @@
     "gt32_e1pie26_x2_p2": {
      "aligned": false,
      "common": -106,
+     "conditional_dominance": false,
      "difference": -164,
+     "equal": 61600,
+     "opposite": 61280,
+     "sectors": {
+      "counts": [
+       26437,
+       4310,
+       4337,
+       26221,
+       4228,
+       26494,
+       26546,
+       4307
+      ],
+      "scores": [
+       -106,
+       -164,
+       -122240,
+       -44098,
+       320,
+       88516
+      ]
+     },
      "sites": [
       [
        49,
@@ -6248,7 +8701,30 @@
     "gt32_e1pie26_x8_p2": {
      "aligned": false,
      "common": 629,
+     "conditional_dominance": true,
      "difference": -463,
+     "equal": 61273,
+     "opposite": 61607,
+     "sectors": {
+      "counts": [
+       26618,
+       4333,
+       4418,
+       26154,
+       4427,
+       26608,
+       25959,
+       4363
+      ],
+      "scores": [
+       629,
+       -463,
+       -123548,
+       -44066,
+       -334,
+       87798
+      ]
+     },
      "sites": [
       [
        92,
@@ -6315,7 +8791,30 @@
     "gt32_e1pie3_x0_p2": {
      "aligned": true,
      "common": 2024,
+     "conditional_dominance": true,
      "difference": 60,
+     "equal": 113286,
+     "opposite": 9594,
+     "sectors": {
+      "counts": [
+       29118,
+       28537,
+       2447,
+       2380,
+       2429,
+       2338,
+       27660,
+       27971
+      ],
+      "scores": [
+       2024,
+       60,
+       84504,
+       51790,
+       103692,
+       112
+      ]
+     },
      "sites": [
       [
        117,
@@ -6382,7 +8881,30 @@
     "gt32_e1pie3_x1_p2": {
      "aligned": true,
      "common": 1882,
+     "conditional_dominance": true,
      "difference": -4,
+     "equal": 113384,
+     "opposite": 9496,
+     "sectors": {
+      "counts": [
+       29372,
+       28261,
+       2392,
+       2354,
+       2375,
+       2375,
+       27466,
+       28285
+      ],
+      "scores": [
+       1882,
+       -4,
+       84896,
+       51817,
+       103888,
+       254
+      ]
+     },
      "sites": [
       [
        8,
@@ -6449,7 +8971,30 @@
     "gt32_e1pie3_x4_p2": {
      "aligned": true,
      "common": 2755,
+     "conditional_dominance": true,
      "difference": 19,
+     "equal": 112941,
+     "opposite": 9939,
+     "sectors": {
+      "counts": [
+       28958,
+       28890,
+       2434,
+       2545,
+       2443,
+       2517,
+       27528,
+       27565
+      ],
+      "scores": [
+       2755,
+       19,
+       83124,
+       51393,
+       103002,
+       216
+      ]
+     },
      "sites": [
       [
        38,
@@ -6514,6 +9059,80 @@
      ]
     }
    },
+   "sensitivity": {
+    "128": {
+     "excluded": [
+      474,
+      421,
+      86
+     ],
+     "interleaved": [
+      505,
+      0,
+      2
+     ]
+    },
+    "16": {
+     "excluded": [
+      3689,
+      3258,
+      2679
+     ],
+     "interleaved": [
+      32267,
+      5720,
+      2243
+     ]
+    },
+    "256": {
+     "excluded": [
+      248,
+      223,
+      9
+     ],
+     "interleaved": [
+      118,
+      0,
+      0
+     ]
+    },
+    "32": {
+     "excluded": [
+      1799,
+      1609,
+      1048
+     ],
+     "interleaved": [
+      9312,
+      594,
+      304
+     ]
+    },
+    "512": {
+     "excluded": [
+      120,
+      120,
+      0
+     ],
+     "interleaved": [
+      32,
+      0,
+      0
+     ]
+    },
+    "64": {
+     "excluded": [
+      902,
+      845,
+      341
+     ],
+     "interleaved": [
+      2246,
+      33,
+      43
+     ]
+    }
+   },
    "shots": 8192,
    "sites": [
     0,
@@ -6532,8 +9151,35 @@
     14,
     15
    ],
+   "transfer": false,
    "widths": {
     "128": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        500,
+        1,
+        0
+       ],
+       "ties": [
+        111,
+        0,
+        0
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        7,
+        0,
+        14
+       ],
+       "ties": [
+        4,
+        0,
+        2
+       ]
+      }
+     },
      "by_site": [
       [
        8,
@@ -6611,6 +9257,10 @@
        0
       ]
      ],
+     "consensus": {
+      "deferred": 15,
+      "wrong": 0
+     },
      "failures": [
       507,
       1,
@@ -6644,6 +9294,32 @@
      "total": 15360
     },
     "16": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        20937,
+        3435,
+        335
+       ],
+       "ties": [
+        9596,
+        2407,
+        224
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        11472,
+        2382,
+        2140
+       ],
+       "ties": [
+        6698,
+        1726,
+        1026
+       ]
+      }
+     },
      "by_site": [
       [
        2009,
@@ -6721,6 +9397,10 @@
        224
       ]
      ],
+     "consensus": {
+      "deferred": 7187,
+      "wrong": 239
+     },
      "failures": [
       32409,
       5817,
@@ -6754,6 +9434,32 @@
      "total": 122880
     },
     "256": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        114,
+        0,
+        0
+       ],
+       "ties": [
+        22,
+        0,
+        0
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        0,
+        0,
+        0
+       ],
+       "ties": [
+        0,
+        0,
+        0
+       ]
+      }
+     },
      "by_site": [
       [
        0,
@@ -6831,6 +9537,10 @@
        0
       ]
      ],
+     "consensus": {
+      "deferred": 0,
+      "wrong": 0
+     },
      "failures": [
       114,
       0,
@@ -6864,6 +9574,32 @@
      "total": 7680
     },
     "32": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        7045,
+        549,
+        10
+       ],
+       "ties": [
+        2707,
+        346,
+        9
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        2427,
+        109,
+        400
+       ],
+       "ties": [
+        1252,
+        76,
+        131
+       ]
+      }
+     },
      "by_site": [
       [
        525,
@@ -6941,6 +9677,10 @@
        18
       ]
      ],
+     "consensus": {
+      "deferred": 1044,
+      "wrong": 3
+     },
      "failures": [
       9472,
       658,
@@ -6974,6 +9714,32 @@
      "total": 61440
     },
     "512": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        28,
+        0,
+        0
+       ],
+       "ties": [
+        3,
+        0,
+        0
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        0,
+        0,
+        0
+       ],
+       "ties": [
+        0,
+        0,
+        0
+       ]
+      }
+     },
      "by_site": [
       [
        0,
@@ -7051,6 +9817,10 @@
        0
       ]
      ],
+     "consensus": {
+      "deferred": 0,
+      "wrong": 0
+     },
      "failures": [
       28,
       0,
@@ -7084,6 +9854,32 @@
      "total": 3840
     },
     "64": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        2026,
+        48,
+        0
+       ],
+       "ties": [
+        684,
+        28,
+        0
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        278,
+        0,
+        76
+       ],
+       "ties": [
+        149,
+        0,
+        19
+       ]
+      }
+     },
      "by_site": [
       [
        90,
@@ -7161,6 +9957,10 @@
        1
       ]
      ],
+     "consensus": {
+      "deferred": 124,
+      "wrong": 0
+     },
      "failures": [
       2304,
       48,
@@ -7197,6 +9997,7 @@
   },
   {
    "backend": "ibm_kingston",
+   "excluded": [],
    "isolated": {
     "alone": [
      51,
@@ -7215,11 +10016,138 @@
     "pattern": "gt32_e1pe10_x0_p2"
    },
    "job": "dcf43alorb1c738ulo5g",
+   "layouts": [
+    [
+     65,
+     77,
+     64,
+     66
+    ],
+    [
+     105,
+     117,
+     104,
+     106
+    ],
+    [
+     109,
+     118,
+     108,
+     110
+    ],
+    [
+     33,
+     39,
+     32,
+     34
+    ],
+    [
+     151,
+     152,
+     138,
+     150
+    ],
+    [
+     133,
+     134,
+     119,
+     132
+    ],
+    [
+     73,
+     79,
+     72,
+     74
+    ],
+    [
+     51,
+     58,
+     50,
+     52
+    ],
+    [
+     143,
+     144,
+     136,
+     142
+    ],
+    [
+     29,
+     38,
+     28,
+     30
+    ],
+    [
+     45,
+     46,
+     37,
+     44
+    ],
+    [
+     81,
+     82,
+     76,
+     80
+    ],
+    [
+     41,
+     42,
+     36,
+     40
+    ],
+    [
+     7,
+     17,
+     6,
+     8
+    ],
+    [
+     69,
+     78,
+     68,
+     70
+    ],
+    [
+     91,
+     98,
+     90,
+     92
+    ],
+    [
+     101,
+     116,
+     100,
+     102
+    ]
+   ],
    "patterns": {
     "gt32_e1mie26_x0_p2": {
      "aligned": true,
      "common": -4074,
+     "conditional_dominance": true,
      "difference": 124,
+     "equal": 131864,
+     "opposite": 7400,
+     "sectors": {
+      "counts": [
+       31159,
+       32736,
+       1905,
+       1857,
+       1809,
+       1829,
+       34742,
+       33227
+      ],
+      "scores": [
+       -4074,
+       124,
+       109664,
+       62277,
+       124464,
+       -90
+      ]
+     },
      "sites": [
       [
        -242,
@@ -7294,7 +10222,30 @@
     "gt32_e1pe10_x0_p2": {
      "aligned": false,
      "common": 75,
+     "conditional_dominance": true,
      "difference": 49,
+     "equal": 69689,
+     "opposite": 69575,
+     "sectors": {
+      "counts": [
+       31950,
+       2932,
+       2925,
+       31887,
+       2953,
+       31810,
+       31959,
+       2848
+      ],
+      "scores": [
+       75,
+       49,
+       -139036,
+       -57917,
+       114,
+       115948
+      ]
+     },
      "sites": [
       [
        127,
@@ -7369,7 +10320,30 @@
     "gt32_e1pe10_x1_p2": {
      "aligned": false,
      "common": 299,
+     "conditional_dominance": false,
      "difference": -445,
+     "equal": 69491,
+     "opposite": 69773,
+     "sectors": {
+      "counts": [
+       32032,
+       2863,
+       2805,
+       31859,
+       2800,
+       32309,
+       31812,
+       2784
+      ],
+      "scores": [
+       299,
+       -445,
+       -139828,
+       -58521,
+       -282,
+       116760
+      ]
+     },
      "sites": [
       [
        18,
@@ -7444,7 +10418,30 @@
     "gt32_e1pe10_x2_p2": {
      "aligned": false,
      "common": 29,
+     "conditional_dominance": false,
      "difference": 43,
+     "equal": 69505,
+     "opposite": 69759,
+     "sectors": {
+      "counts": [
+       31981,
+       2786,
+       2904,
+       31997,
+       2823,
+       32035,
+       31940,
+       2798
+      ],
+      "scores": [
+       29,
+       43,
+       -139772,
+       -58448,
+       -254,
+       116642
+      ]
+     },
      "sites": [
       [
        50,
@@ -7519,7 +10516,30 @@
     "gt32_e1pe10_x4_p2": {
      "aligned": true,
      "common": 3263,
+     "conditional_dominance": false,
      "difference": -203,
+     "equal": 132107,
+     "opposite": 7157,
+     "sectors": {
+      "counts": [
+       33508,
+       34177,
+       1726,
+       1751,
+       1884,
+       1796,
+       32652,
+       31770
+      ],
+      "scores": [
+       3263,
+       -203,
+       110636,
+       62400,
+       124950,
+       150
+      ]
+     },
      "sites": [
       [
        93,
@@ -7594,7 +10614,30 @@
     "gt32_e1pe10_x5_p2": {
      "aligned": true,
      "common": -4042,
+     "conditional_dominance": true,
      "difference": 66,
+     "equal": 131976,
+     "opposite": 7288,
+     "sectors": {
+      "counts": [
+       32475,
+       31492,
+       1858,
+       1819,
+       1830,
+       1781,
+       33557,
+       34452
+      ],
+      "scores": [
+       -4042,
+       66,
+       110112,
+       62344,
+       124688,
+       0
+      ]
+     },
      "sites": [
       [
        -290,
@@ -7669,7 +10712,30 @@
     "gt32_e1pe17_x2_p2": {
      "aligned": false,
      "common": -54,
+     "conditional_dominance": false,
      "difference": 260,
+     "equal": 69888,
+     "opposite": 69376,
+     "sectors": {
+      "counts": [
+       32082,
+       2835,
+       2918,
+       31900,
+       2828,
+       31730,
+       31978,
+       2993
+      ],
+      "scores": [
+       -54,
+       260,
+       -138240,
+       -57802,
+       512,
+       116116
+      ]
+     },
      "sites": [
       [
        101,
@@ -7744,7 +10810,30 @@
     "gt32_e1pe26_x2_p2": {
      "aligned": true,
      "common": -4049,
+     "conditional_dominance": true,
      "difference": 165,
+     "equal": 131923,
+     "opposite": 7341,
+     "sectors": {
+      "counts": [
+       32362,
+       31575,
+       1920,
+       1833,
+       1810,
+       1778,
+       33502,
+       34484
+      ],
+      "scores": [
+       -4049,
+       165,
+       109900,
+       62448,
+       124582,
+       -314
+      ]
+     },
      "sites": [
       [
        -118,
@@ -7819,7 +10908,30 @@
     "gt32_e1pe26_x8_p2": {
      "aligned": true,
      "common": 4074,
+     "conditional_dominance": false,
      "difference": -250,
+     "equal": 131976,
+     "opposite": 7288,
+     "sectors": {
+      "counts": [
+       33789,
+       34236,
+       1714,
+       1805,
+       1879,
+       1890,
+       32506,
+       31445
+      ],
+      "scores": [
+       4074,
+       -250,
+       110112,
+       61986,
+       124688,
+       716
+      ]
+     },
      "sites": [
       [
        287,
@@ -7894,7 +11006,30 @@
     "gt32_e1pie10_x4_p2": {
      "aligned": false,
      "common": 283,
+     "conditional_dominance": true,
      "difference": -165,
+     "equal": 69333,
+     "opposite": 69931,
+     "sectors": {
+      "counts": [
+       31927,
+       2881,
+       2867,
+       32016,
+       2920,
+       32128,
+       31525,
+       3000
+      ],
+      "scores": [
+       283,
+       -165,
+       -140460,
+       -58263,
+       -598,
+       115928
+      ]
+     },
      "sites": [
       [
        65,
@@ -7969,7 +11104,30 @@
     "gt32_e1pie10_x5_p2": {
      "aligned": false,
      "common": -44,
+     "conditional_dominance": true,
      "difference": -38,
+     "equal": 69828,
+     "opposite": 69436,
+     "sectors": {
+      "counts": [
+       32038,
+       2854,
+       2827,
+       31872,
+       2915,
+       31822,
+       32027,
+       2909
+      ],
+      "scores": [
+       -44,
+       -38,
+       -138480,
+       -57931,
+       392,
+       116254
+      ]
+     },
      "sites": [
       [
        -7,
@@ -8044,7 +11202,30 @@
     "gt32_e1pie26_x2_p2": {
      "aligned": false,
      "common": -401,
+     "conditional_dominance": true,
      "difference": 123,
+     "equal": 69675,
+     "opposite": 69589,
+     "sectors": {
+      "counts": [
+       31689,
+       2948,
+       3014,
+       31842,
+       2992,
+       31741,
+       31972,
+       3066
+      ],
+      "scores": [
+       -401,
+       123,
+       -139092,
+       -57569,
+       86,
+       115224
+      ]
+     },
      "sites": [
       [
        -20,
@@ -8119,7 +11300,30 @@
     "gt32_e1pie26_x8_p2": {
      "aligned": false,
      "common": 60,
+     "conditional_dominance": false,
      "difference": -234,
+     "equal": 69448,
+     "opposite": 69816,
+     "sectors": {
+      "counts": [
+       31743,
+       3011,
+       3036,
+       31755,
+       2983,
+       32042,
+       31779,
+       2915
+      ],
+      "scores": [
+       60,
+       -234,
+       -140000,
+       -57871,
+       -368,
+       115374
+      ]
+     },
      "sites": [
       [
        77,
@@ -8194,7 +11398,30 @@
     "gt32_e1pie3_x0_p2": {
      "aligned": true,
      "common": 3635,
+     "conditional_dominance": true,
      "difference": -203,
+     "equal": 131855,
+     "opposite": 7409,
+     "sectors": {
+      "counts": [
+       33062,
+       34683,
+       1849,
+       1754,
+       1843,
+       1963,
+       32602,
+       31508
+      ],
+      "scores": [
+       3635,
+       -203,
+       109628,
+       62474,
+       124446,
+       -502
+      ]
+     },
      "sites": [
       [
        138,
@@ -8269,7 +11496,30 @@
     "gt32_e1pie3_x1_p2": {
      "aligned": true,
      "common": 3752,
+     "conditional_dominance": true,
      "difference": -148,
+     "equal": 131878,
+     "opposite": 7386,
+     "sectors": {
+      "counts": [
+       34494,
+       33321,
+       1776,
+       1843,
+       1919,
+       1848,
+       31324,
+       32739
+      ],
+      "scores": [
+       3752,
+       -148,
+       109720,
+       62369,
+       124492,
+       -246
+      ]
+     },
      "sites": [
       [
        275,
@@ -8344,7 +11594,30 @@
     "gt32_e1pie3_x4_p2": {
      "aligned": true,
      "common": 4283,
+     "conditional_dominance": true,
      "difference": -115,
+     "equal": 131673,
+     "opposite": 7591,
+     "sectors": {
+      "counts": [
+       34166,
+       33812,
+       1848,
+       1890,
+       1960,
+       1893,
+       31677,
+       32018
+      ],
+      "scores": [
+       4283,
+       -115,
+       108900,
+       62047,
+       124082,
+       -12
+      ]
+     },
      "sites": [
       [
        260,
@@ -8417,6 +11690,56 @@
      ]
     }
    },
+   "sensitivity": {
+    "128": {
+     "excluded": [],
+     "interleaved": [
+      127,
+      0,
+      0
+     ]
+    },
+    "16": {
+     "excluded": [],
+     "interleaved": [
+      33513,
+      3620,
+      526
+     ]
+    },
+    "256": {
+     "excluded": [],
+     "interleaved": [
+      8,
+      0,
+      0
+     ]
+    },
+    "32": {
+     "excluded": [],
+     "interleaved": [
+      8611,
+      153,
+      6
+     ]
+    },
+    "512": {
+     "excluded": [],
+     "interleaved": [
+      0,
+      0,
+      0
+     ]
+    },
+    "64": {
+     "excluded": [],
+     "interleaved": [
+      1495,
+      2,
+      0
+     ]
+    }
+   },
    "shots": 8192,
    "sites": [
     0,
@@ -8437,8 +11760,35 @@
     15,
     16
    ],
+   "transfer": true,
    "widths": {
     "128": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        131,
+        0,
+        0
+       ],
+       "ties": [
+        43,
+        0,
+        0
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        14,
+        0,
+        0
+       ],
+       "ties": [
+        7,
+        0,
+        0
+       ]
+      }
+     },
      "by_site": [
       [
        3,
@@ -8526,6 +11876,10 @@
        0
       ]
      ],
+     "consensus": {
+      "deferred": 0,
+      "wrong": 0
+     },
      "failures": [
       145,
       0,
@@ -8559,6 +11913,32 @@
      "total": 17408
     },
     "16": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        20146,
+        989,
+        128
+       ],
+       "ties": [
+        10222,
+        796,
+        96
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        13725,
+        2614,
+        403
+       ],
+       "ties": [
+        7873,
+        1906,
+        263
+       ]
+      }
+     },
      "by_site": [
       [
        1916,
@@ -8646,6 +12026,10 @@
        80
       ]
      ],
+     "consensus": {
+      "deferred": 3735,
+      "wrong": 76
+     },
      "failures": [
       33871,
       3603,
@@ -8679,6 +12063,32 @@
      "total": 139264
     },
     "256": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        4,
+        0,
+        0
+       ],
+       "ties": [
+        2,
+        0,
+        0
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        0,
+        0,
+        0
+       ],
+       "ties": [
+        0,
+        0,
+        0
+       ]
+      }
+     },
      "by_site": [
       [
        0,
@@ -8766,6 +12176,10 @@
        0
       ]
      ],
+     "consensus": {
+      "deferred": 0,
+      "wrong": 0
+     },
      "failures": [
       4,
       0,
@@ -8799,6 +12213,32 @@
      "total": 8704
     },
     "32": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        5738,
+        42,
+        1
+       ],
+       "ties": [
+        2509,
+        29,
+        0
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        3040,
+        111,
+        9
+       ],
+       "ties": [
+        1590,
+        81,
+        4
+       ]
+      }
+     },
      "by_site": [
       [
        437,
@@ -8886,6 +12326,10 @@
        3
       ]
      ],
+     "consensus": {
+      "deferred": 157,
+      "wrong": 3
+     },
      "failures": [
       8778,
       153,
@@ -8919,6 +12363,32 @@
      "total": 69632
     },
     "512": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        0,
+        0,
+        0
+       ],
+       "ties": [
+        0,
+        0,
+        0
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        0,
+        0,
+        0
+       ],
+       "ties": [
+        0,
+        0,
+        0
+       ]
+      }
+     },
      "by_site": [
       [
        0,
@@ -9006,6 +12476,10 @@
        0
       ]
      ],
+     "consensus": {
+      "deferred": 0,
+      "wrong": 0
+     },
      "failures": [
       0,
       0,
@@ -9039,6 +12513,32 @@
      "total": 4352
     },
     "64": {
+     "by_class": {
+      "aligned": {
+       "failures": [
+        1170,
+        1,
+        0
+       ],
+       "ties": [
+        476,
+        1,
+        0
+       ]
+      },
+      "misaligned": {
+       "failures": [
+        336,
+        1,
+        0
+       ],
+       "ties": [
+        156,
+        1,
+        0
+       ]
+      }
+     },
      "by_site": [
       [
        55,
@@ -9126,6 +12626,10 @@
        0
       ]
      ],
+     "consensus": {
+      "deferred": 2,
+      "wrong": 0
+     },
      "failures": [
       1506,
       2,

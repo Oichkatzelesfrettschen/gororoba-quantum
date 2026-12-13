@@ -29,4 +29,6 @@ if __name__ == "__main__":
     runs = json.loads((docs / "gram-register/runs.json").read_bytes())["runs"]
     runs += json.loads((docs / "gram-pattern-contrast/additions.json").read_bytes())
     require(len(runs) == 5, "cohort")
-    print(json.dumps(gram_contrast.summary(parallel.ordered_map(replay, runs, min_items=2)), sort_keys=True, indent=1))
+    jobs = parallel.ordered_map(replay, runs, min_items=2)
+    require([j["job"] for j in jobs] == [r["job"] for r in runs], "job order")
+    print(json.dumps(gram_contrast.summary(jobs), sort_keys=True, indent=1))

@@ -34,6 +34,60 @@ leaves 24 agreement failures and zero vote failures. The pooled crossover
 depends on the job mix. Widths nest, sites share shots and calibrations,
 and these counts carry no independent-trials confidence bound.
 
+### Decision cost and order sensitivity
+
+The [selective decoder](../../../gororoba_quantum/gram_contrast.py)
+accepts the shared strict sign and defers every disagreement and tie.
+Labels enter evaluation only. Both scores use the same shots. The
+decoder is exploratory because the 64-shot overlap suggested the rule.
+
+| Shots | Agreement ties | Vote ties | Both fail | Wrong accepted | Deferred |
+|---|---:|---:|---:|---:|---:|
+| 16 | 15115 | 2906 | 2313 | 554 | 22750 |
+| 32 | 995 | 165 | 40 | 9 | 1925 |
+| 64 | 40 | 19 | 0 | 0 | 148 |
+| 128 | 1 | 2 | 0 | 0 | 17 |
+| 256 | 0 | 0 | 0 | 0 | 0 |
+| 512 | 0 | 0 | 0 | 0 | 0 |
+
+Wrong accepted plus deferred equals the union of failures. A joint
+failure can involve a tie. Only two wrong strict signs give a wrong
+accepted label. At 64 shots the rule accepts 159596 decisions. At 32
+shots nine wrong acceptances refute a guarantee. On a common circuit
+a deferred register can require another exposure for the entire panel.
+These counts measure selective coverage, independent of runtime cost.
+
+All tested widths admit exact threshold ties. Counting strict errors
+alone at 64 gives 32 for agreement and 57 for vote. At 128 all three
+agreement failures are aligned and all 14 vote failures are misaligned.
+The records preserve class totals, ties and per-site losses separately.
+
+Each sensitivity replay takes the columns of a width-by-batch array.
+It uses every stored shot exactly once at that width. At 64 shots
+agreement and vote now fail 51 and 43 times. The ranking reverses.
+The first 512-shot batches are clean, while all batches include 34
+original failures. Neither contrast establishes temporal drift. Including
+the one previously excluded site adds 845 agreement and 341 vote failures
+at 64. Its low health matters. All primary counts keep the archived rule.
+
+### Eight-bin certificate
+
+Encode negative parity signs at masks 5, 9 and 3 with weights 4, 2 and 1.
+Let a through h count the eight bins in binary order. The masks are
+independent over binary addition since each contains one distinct bit
+besides data. Complementing all four bits preserves every sign. Hence
+0000 and 1111 share a bin, despite different original decisions.
+
+Equal selectors contribute E = a+b+g+h. Opposite selectors contribute
+O = c+d+e+f. The vote is V = b+h−d−f. Agreement is E−3O, also
+V + (a+g−c−e) − 2O. Dropping the final term changes the threshold.
+Given only the favorable count, more than three quarters of all words
+in b+h guarantees two positive scores. More than half in d+f guarantees
+two negative scores. At the respective boundaries a tie is possible.
+These sufficient conditions concern observed signs. Correctness also
+requires the true label. The record retains all eight counts and six
+derived signed sums per pattern for independent checking.
+
 ## Resolving the two masks
 
 For each word let A and B be the parity signs at masks 5 and 9. Their
@@ -60,8 +114,19 @@ The four other jobs match on 484 of 504 site-pattern observations.
 This exploratory comparison identifies a recurring pattern signature.
 Its cause remains open. The same compilation choices could recur too.
 
+There are 66 distinct backend and ordered layout combinations. The
+quantities C = a+b−g−h and D = c+d−e−f compare sums across unequal
+populations. Comparing conditional magnitudes instead requires
+|C| O > |D| E. Empty sectors leave this comparison undefined.
+Only 31 of 40 aligned pattern-job pairs satisfy the conditional
+inequality, versus 16 of 40 misaligned pairs. All denominators are
+positive. The aligned counts by job are 6, 6, 6, 7 and 6. A common
+sum of 2 on eight words exceeds a differential sum of 1 on one word,
+while 2/8 is smaller than 1/1. Site signs measure recurrence against
+the chosen reference. Both ideal off-model coefficients are zero.
+
 The last two columns use only one misaligned pattern on placement zero,
-8,192 words in each arm. Both contrasts change sign. They cannot estimate
+8,192 words in each arm. Across jobs both contrasts have positive and negative examples. The first common difference is zero. They cannot estimate
 an aligned packing response. Sarovar and colleagues distinguish context
 dependence from marginal association in [Detecting crosstalk errors in
 quantum information processors](https://doi.org/10.22331/q-2020-09-11-321).
@@ -102,6 +167,7 @@ seeds, approval and a guarded collector for the new arm names.
    is y(+)+y(−)−y(0)−y(π/2). Under an affine response both expectations
    vanish. A phase shift δ changes the odd mixture contrast by sin(2δ).
    A term b x(1−x) in the response changes the even residual by b/2.
+   A multiplicative angle error can also change the even residual.
    Other mechanisms can give the same residuals. These are diagnostics,
    with sampling uncertainty and rejection thresholds still to qualify.
 
@@ -115,6 +181,16 @@ unequal gains. The code rejects reversed or flat coordinates and preserves
 out-of-range estimates. Small spans amplify endpoint noise. An interior
 weight measures alignment, and the [phase sweep](../gram-phase-controls/README.md)
 gives full rank at every tested interior point.
+
+With the same endpoints and y = (28,34), the estimate is 31/100.
+Relative to a nominal weight of 1/4, an off-line displacement (8,4)
+therefore biases the estimate by 0.06. The signed area equals 640.
+For d = (x,y) and u = (s,t), multiplying the projection by x and
+subtracting s gives y times the area divided by squared span.
+Report this diagnostic with exposure and span. The projection supplies
+neither a sampling interval nor a causal attribution.
+
+The [review record](../../archive/reviews/gram-pattern-contrast/record.md) lists the control challenges and their dispositions.
 
 ## Reproduction
 
