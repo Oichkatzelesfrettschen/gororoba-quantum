@@ -168,10 +168,30 @@ def closure_findings(root: Path, plans: dict[str, dict[str, Any]], base: str) ->
         raise ValueError(f"no merge base of {base} and HEAD; fetch {base} with its history") from error
     before = tree_records(root, fork)
     findings = []
-    for name, plan in sorted(plans.items()):
+    for name in sorted(before.keys() | plans.keys()):
+        plan = plans.get(name, {})
         previous = before.get(name, {})
-        known = receipts_of(previous)
-        added = [(owner, receipt) for owner, receipt in receipts_of(plan) if (owner, receipt) not in known]
+        known = {(owner, records.digest(r)): r for owner, r in receipts_of(previous)}
+        current = {(owner, records.digest(r)): r for owner, r in receipts_of(plan)}
+        # A replacement cannot evade an earlier declaration by deleting it or backdating its result.
+        protected: Counter[str] = Counter()
+        for key, prior in known.items():
+            if prior.get("required_clauses"):
+                protected[key[0]] += 1
+                if key not in current:
+                    findings.append(f"{name}: {key[0]}: removed receipt with required clauses")
+        if not plan:
+            continue
+        added = []
+        for key, entry in current.items():
+            owner = key[0]
+            if key in known:
+                if entry.get("required_clauses"):
+                    protected[owner] -= 1
+                continue
+            if protected[owner] > 0:
+                findings.append(f"{name}: {owner}: new receipt precedes required clauses")
+            added.append((owner, entry))
         if not added and (plan["state"] != "closed" or previous.get("state") == "closed"):
             continue
         findings += [f"{name}: {line}" for line in records.receipt_freshness(root, plan)]
@@ -269,7 +289,7 @@ def _run(arguments: argparse.Namespace) -> int:
     if arguments.command == "digest":
         for ref in arguments.refs:
             value = records.evidence_digest(root, ref)
-            records.require(value is not None, f"no single record matches {ref}")
+            records.require(value is not None, f"no single evidence target matches {ref}")
             print(f"{value}  {ref}")
         return 0
     plans = records.load(root)

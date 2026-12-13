@@ -514,3 +514,67 @@ def test_detached_worktree_snapshot_ids_are_distinct(root: Path) -> None:
     inventory = plan_inventory.scan(root, True)
     if len({row["id"] for row in inventory["worktrees"]}) != 2:
         raise RuntimeError("detached worktrees at identical HEAD need distinct identities")
+
+
+def test_section_receipt(root: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    note = root / "context.md"
+    section = "## Radial\npass\n```md\n \t```\n## Example\n```\n### Kernel\nmatch\n"
+    note.write_text("# Plan\n" + section + "## Other\n")
+    ref = "context.md#heading=Radial"
+    invoke(root, "digest", ref)
+    printed = capsys.readouterr().out.split()[0]
+    if printed != hashlib.sha256(section.encode()).hexdigest():
+        raise RuntimeError("digest must include children and fenced content")
+    item = plan()
+    step = item["steps"][0]
+    step.update(state="done", receipts=[receipt(root, item, step)])
+    step["receipts"][0]["evidence"] = [{"ref": ref, "sha256": printed}]
+    records.validate(root, {item["id"]: item})
+    note.write_bytes(("# Changed\n" + section + "## Sibling\n").encode() + b"\xff")
+    if records.receipt_freshness(root, item):
+        raise RuntimeError("a sibling edit staled the receipt")
+    for content in (section.replace("match", "different"), section * 2, "# Removed\n"):
+        note.write_text(content)
+        if records.receipt_freshness(root, item) != [f"{step['id']}: revalidation required for {ref}"]:
+            raise RuntimeError("changed, ambiguous and missing sections must stale the receipt")
+
+
+def test_radial_review_clauses(root: Path) -> None:
+    item = plan()
+    step = item["steps"][0]
+    clauses = ["both commands exit 0", "kernel digest matches bit for bit"]
+    first = receipt(root, item, step) | {"result": " and ".join(clauses)}
+    step.update(state="done", receipts=[first])
+    tracker.publish(root, {}, item)
+    path = records.DIRECTORY / (item["id"] + ".json")
+    rerun = first.copy()
+    first["required_clauses"] = clauses
+    rerun["observed_at"] = "2026-10-24T12:00:00Z"
+    step["receipts"].append(rerun)
+    for result in ("Stability passes.", *clauses, "both commands exit 0.5 and kernel digest matches bit for bit"):
+        rerun["result"] = result
+        (root / path).write_text(records.encoded(item))
+        with pytest.raises(ValueError, match="missing required clause"):
+            invoke(root, "check")
+    rerun["result"] = f"Rerun confirms {clauses[1]}. Also, {clauses[0]}."
+    (root / path).write_text(records.encoded(item))
+    invoke(root, "check")
+    base = commit(root, "plans: preserve radial review wording")
+    backdated = rerun | {"observed_at": "2026-10-22T12:00:00Z", "result": "Stability passes."}
+    step["receipts"].append(backdated)
+    with pytest.raises(ValueError, match="predates required clauses"):
+        records.validate(root, {item["id"]: item})
+    step["receipts"].pop()
+    step["receipts"].insert(0, backdated)
+    if not any("precedes required" in issue for issue in tracker.closure_findings(root, {item["id"]: item}, base)):
+        raise RuntimeError("inserting before a declaration bypasses its clauses")
+    step["receipts"].pop(0)
+    first.pop("required_clauses")
+    rerun["result"] = "Stability passes."
+    tracker.publish(root, {}, item)
+    commit(root, "plans: remove review requirements")
+    with pytest.raises(ValueError, match="removed receipt with required clauses"):
+        invoke(root, "check", "--base", base)
+
+    if not any("removed receipt" in issue for issue in tracker.closure_findings(root, {}, base)):
+        raise RuntimeError("deleting a plan hides its required clauses")

@@ -160,10 +160,12 @@ def check_receipts(root: Path, receipts: Any, scope: str, closed: bool = False) 
     for receipt in receipts:
         require(isinstance(receipt, dict), "receipt: object required")
         require(
-            set(receipt) == {"scope_sha256", "result", "observed_at", "evidence", "revision"}, "receipt fields differ"
+            set(receipt) - {"required_clauses"} == {"scope_sha256", "result", "observed_at", "evidence", "revision"},
+            "receipt fields differ",
         )
         require(receipt["scope_sha256"] == scope, "completion receipt scope differs; reassess obligation")
         text(receipt["result"], "receipt result")
+        strings(receipt.get("required_clauses", []), "required_clauses")
         timestamp(receipt["observed_at"])
         require(bool(re.fullmatch(r"[0-9a-f]{40}", receipt["revision"])), "receipt revision needs full Git object ID")
         require(isinstance(receipt["evidence"], list) and bool(receipt["evidence"]), "receipt needs evidence")
@@ -175,16 +177,77 @@ def check_receipts(root: Path, receipts: Any, scope: str, closed: bool = False) 
                 selector(evidence["ref"])
             require(bool(HEX.fullmatch(evidence["sha256"])), "evidence digest needs SHA-256")
 
+    declared = None
+    for entry in receipts:
+        when = observed(entry["observed_at"])
+        if declared is not None:
+            require(when >= declared, "receipt predates required clauses")
+        if entry.get("required_clauses"):
+            declared = when
+
+    required: dict[str, re.Pattern[str]] = {}
+    for receipt in sorted(receipts, key=lambda entry: observed(entry["observed_at"])):
+        for clause in receipt.get("required_clauses", []):
+            phrase = " ".join(clause.casefold().split())
+            if phrase not in required:
+                end = r"(?!\w|\.\d)" if phrase[-1].isdigit() else r"(?!\w)"
+                start = r"(?<!\w)(?<!\d\.)(?<![+-])" if phrase[0].isdigit() else r"(?<!\w)"
+                required[phrase] = re.compile(start + re.escape(phrase) + end)
+        if required:
+            result = " ".join(receipt["result"].casefold().split())
+            for phrase, pattern in required.items():
+                require(pattern.search(result) is not None, f"missing required clause: {phrase}")
+
+
+HEADING = re.compile(r"heading=(?P<heading>.+)\Z")
+
+
+def section_digest(content: bytes, title: str) -> str | None:
+    """Bind a unique ATX heading and its descendants, preserving the original line endings."""
+    lines = content.splitlines(keepends=True)
+    fence = ""
+    start = end = len(lines)
+    level = 0
+    for index, raw in enumerate(lines):
+        line = raw.decode("utf-8", errors="surrogateescape").rstrip("\r\n")
+        if fence:
+            closing = line.lstrip(" ").rstrip(" \t")
+            if not line.startswith(("    ", "\t")) and len(closing) >= len(fence) and not closing.strip(fence[0]):
+                fence = ""
+            continue
+        opening = re.match(r" {0,3}(`{3,}|~{3,})", line)
+        if opening and (opening[1][0] == "~" or "`" not in line[opening.end() :]):
+            fence = opening[1]
+            continue
+        heading = re.fullmatch(r" {0,3}(#{1,6})([ \t].*|)", line)
+        if not heading:
+            continue
+        depth = len(heading[1])
+        if depth <= level and end == len(lines):
+            end = index
+        label = heading[2].rstrip(" \t")
+        unmarked = label.rstrip("#")
+        if unmarked.endswith((" ", "\t")):
+            label = unmarked
+        if label.strip() == title:
+            if level:
+                return None
+            start, level = index, depth
+    return hashlib.sha256(b"".join(lines[start:end])).hexdigest() if level else None
+
 
 def selector(reference: str) -> re.Match[str] | None:
-    """The record selector of a local evidence reference; None for a reference to a whole file."""
+    """The record or heading selector of a local evidence reference; None for a reference to a whole file."""
     path, separator, fragment = reference.partition("#")
     if not separator:
         return None
+    if path.endswith(".md") and (heading := HEADING.fullmatch(fragment)):
+        text(heading["heading"], "heading")
+        return heading
     match = SELECTOR.fullmatch(fragment)
     require(
         match is not None and path.endswith(".json"),
-        f"evidence selector needs FILE.json#COLLECTION/FIELD=VALUE: {reference}",
+        f"evidence selector needs FILE.json#COLLECTION/FIELD=VALUE or FILE.md#heading=TITLE: {reference}",
     )
     return match
 
@@ -213,9 +276,13 @@ def selected_record(root: Path, reference: str) -> dict[str, Any] | None:
 
 
 def evidence_digest(root: Path, reference: str) -> str | None:
-    """The SHA-256 a local evidence reference binds: the checkout bytes of a file, or the digest() of a selected
-    record. None when the file is gone or a selector matches no single record, which reads as changed evidence."""
-    if selector(reference) is None:
+    """The SHA-256 a local evidence reference binds: the checkout bytes of a file, a Markdown section,
+    or a selected JSON record. Missing and ambiguous inputs return None."""
+    match = selector(reference)
+    if match is not None and match.re is HEADING:
+        path = local_path(root, reference)
+        return section_digest(path.read_bytes(), match["heading"]) if path.is_file() else None
+    if match is None:
         path = local_path(root, reference)
         return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
     record = selected_record(root, reference)
@@ -237,6 +304,7 @@ def receipt_freshness(root: Path, plan: dict[str, Any]) -> list[str]:
     a revalidation appends a receipt binding the current bytes and leaves the one it supersedes in place.
     """
     stale = []
+    digests: dict[str, str | None] = {}
     for item in [plan, *plan.get("steps", [])]:
         newest = newest_receipt(item)
         if newest is None:
@@ -244,7 +312,12 @@ def receipt_freshness(root: Path, plan: dict[str, Any]) -> list[str]:
         for evidence in newest["evidence"]:
             if evidence["ref"].startswith("https://"):
                 continue
-            if not deferred(root, evidence["ref"]) and evidence_digest(root, evidence["ref"]) != evidence["sha256"]:
+            ref = evidence["ref"]
+            if deferred(root, ref):
+                continue
+            if ref not in digests:
+                digests[ref] = evidence_digest(root, ref)
+            if digests[ref] != evidence["sha256"]:
                 stale.append(f"{item['id']}: revalidation required for {evidence['ref']}")
     return sorted(set(stale))
 
