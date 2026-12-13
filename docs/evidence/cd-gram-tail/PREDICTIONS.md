@@ -30,3 +30,18 @@ process RSS at 65536 is 92600 KiB. On new child streams 32 through
 63, repeat the unchanged eight-pair procedure at each successive power
 of two from 131072 through 1048576. Apply the same interval and drift
 tests independently to each dimension. Keep the original streams.
+
+## Complex Gaussian block
+
+Use the first 4096 standard normal coordinates of each dimension
+16384 operand before normalization as two halves of a complex vector.
+This reuses the samples. It gives a diagnostic correlated with the
+original estimate. For m = 2048 remove coordinate zero and divide
+the remaining vector by √4096. Form the complex left matrix, omit
+row and column zero, and count singular values strictly above 15/8,
+2 and 17/8, dividing by m. Predict the two outer averages bracket
+0.006 and their difference is below 0.02. A crossed threshold or
+a wider gap refutes the prediction. For a control at m = 16 compare
+two copies of the singular values with the real compressed matrix
+at h = 2 after deleting labels divisible by m. Dropping the imaginary
+part must fail. Check the sixteenth Wick bound below 1/1000000.
