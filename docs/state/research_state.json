@@ -4753,6 +4753,13 @@
       "run": "results/live/2026-12-12T192346.637478Z",
       "family": "pathion Gram classifier transfer",
       "question": "Do all 16 signed patterns retain the correct side of 3/8 and meet the signal criteria on a fresh Kingston calibration?"
+    },
+    {
+      "id": "ibm-kingston-gram-prefix",
+      "provider": "ibm",
+      "run": "results/live/2026-12-13T065549.035203Z",
+      "family": "pathion Gram prefix transfer",
+      "question": "Do agreement and vote recover every eligible binary label on the first 512 stored shots, and do masks 5 and 9 retain positive aligned means?"
     }
   ],
   "claims": [
@@ -8110,7 +8117,7 @@
       "evidence": [
         {
           "path": "docs/evidence/walk-control-scaffolding/exposure.json",
-          "sha256": "c42113109d2c8e6c0f464ab4bf26fa8104bc7610313fdf7dcc108b57ab966ed7"
+          "sha256": "8a76bece1a4cd7142ac24d688614ddc421a68fbd5a2a42b943d8a1acefb7c642"
         },
         {
           "path": "results/live/2026-10-13T025444.603480Z/isa.qpy",
@@ -8149,7 +8156,7 @@
       "evidence": [
         {
           "path": "docs/evidence/walk-control-scaffolding/exposure.json",
-          "sha256": "c42113109d2c8e6c0f464ab4bf26fa8104bc7610313fdf7dcc108b57ab966ed7"
+          "sha256": "8a76bece1a4cd7142ac24d688614ddc421a68fbd5a2a42b943d8a1acefb7c642"
         },
         {
           "path": "results/live/2026-10-13T025444.603480Z/isa.qpy",
@@ -8223,7 +8230,7 @@
       "evidence": [
         {
           "path": "docs/evidence/walk-control-scaffolding/exposure.json",
-          "sha256": "c42113109d2c8e6c0f464ab4bf26fa8104bc7610313fdf7dcc108b57ab966ed7"
+          "sha256": "8a76bece1a4cd7142ac24d688614ddc421a68fbd5a2a42b943d8a1acefb7c642"
         },
         {
           "path": "results/live/2026-10-11T152922.787095Z/collect.json",
@@ -8269,7 +8276,7 @@
         },
         {
           "path": "docs/evidence/walk-control-scaffolding/exposure.json",
-          "sha256": "c42113109d2c8e6c0f464ab4bf26fa8104bc7610313fdf7dcc108b57ab966ed7"
+          "sha256": "8a76bece1a4cd7142ac24d688614ddc421a68fbd5a2a42b943d8a1acefb7c642"
         }
       ],
       "documents": [
