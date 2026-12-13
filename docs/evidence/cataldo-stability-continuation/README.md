@@ -78,7 +78,7 @@ of the radial-stability section) reads both.
   that alone carries the contraction ([whittaker_derivative_bound.py](whittaker_derivative_bound.py), record
   `whittaker-derivative-bound.json`; predictions D1 to D3 pass, largest 1.01710).
   [The uniform amplitude bound](whittaker-amplitude.md) derives a sector bound for the comparison solution
-  by changing the radial coordinate. At radius 15 it gives c_1 at most sqrt(49/45). The inward leg remains open.
+  by changing the radial coordinate. At radius 15 it gives c_1 at most sqrt(49/45). The [inward transfer](outer-connection-limits.md) bounds both components.
 
 ## Counting roots past the last accepted step
 

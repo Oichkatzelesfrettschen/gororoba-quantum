@@ -5820,6 +5820,15 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/cataldo-stability-continuation/impedance_bounds.py && \"$PYTHON\" -B -W error docs/evidence/cataldo-stability-continuation/winding.py",
+      "name": "core-cataldo-impedance",
+      "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
+      "seconds": 400,
+      "workers": "all"
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/cataldo-stability-continuation/threshold_wronskian.py --self-test",
       "name": "core-cataldo-threshold-wronskian-self-test",
       "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
