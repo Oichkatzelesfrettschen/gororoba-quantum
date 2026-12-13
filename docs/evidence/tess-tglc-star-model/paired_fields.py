@@ -5,23 +5,20 @@ import datetime as dt
 import hashlib
 import json
 import sys
-import zipfile
 from itertools import islice
 from pathlib import Path
 
 import numpy as np
 from astropy import units as u
 from astropy.coordinates import SkyCoord
-from astropy.io import fits
 from astropy.table import Table
 from astropy.time import Time
 from astropy.utils import iers
-from astropy.wcs import WCS
-from scipy.ndimage import binary_dilation
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "gororoba_quantum"))
 from tess.effective_psf import get_psf
-from tess.paired import on_science_pixels, paired_contrast, tile_corner
+from tess.field_reader import read_field
+from tess.paired import paired_contrast
 from tess.path_photometry import track_amplitudes
 from tess.star_source import source_from_arrays
 from tess.star_subtract import fit_cube, subtract_star_model
@@ -59,62 +56,8 @@ def verify_inputs(n):
 
 
 def prepare(n):
-    a, b, cam, ccd = json.loads(Path("coords.json").read_text())
-    origin = []
-    for i in range(4):
-        with zipfile.ZipFile(f"tile{i}.zip") as z, fits.open(z.open(z.namelist()[0])) as h:
-            require(
-                [h[0].header[k] for k in ("SECTOR", "CAMERA", "CCD")] == [n, cam, ccd], "invalid data or fit support"
-            )
-            origin.append(tile_corner(h[1].header))
-    offsets = np.array(origin) - np.min(origin, axis=0)
-    width, height = offsets.max(0) + 84
-    require(min(width, height) >= 140, "invalid data or fit support")
-    x0, y0 = (width - 140) // 2, (height - 140) // 2
-    bottom = np.min(origin, axis=0)[1] + y0
-    left = np.min(origin, axis=0)[0] + x0
-    if not on_science_pixels(int(left), int(bottom), 140):
-        return None
-    cover = np.zeros((height, width), bool)
-    for j, (x, y) in enumerate(offsets):
-        with zipfile.ZipFile(f"tile{j}.zip") as z, fits.open(z.open(z.namelist()[0])) as h:
-            d = h[1].data
-            if j == 0:
-                w = WCS(h[2].header)
-                w.wcs.crpix += [x - x0, y - y0]
-                t = d["TIME"].copy()
-                quality = d["QUALITY"].copy()
-                cad = d["CADENCENO"].copy()
-                cube = np.full((len(t), height, width), np.nan, np.float32)
-            require(
-                np.array_equal(t, d["TIME"], equal_nan=True)
-                and np.array_equal(quality, d["QUALITY"])
-                and np.array_equal(cad, d["CADENCENO"]),
-                "invalid data or fit support",
-            )
-            tile = cube[:, y : y + 84, x : x + 84]
-            mask = cover[y : y + 84, x : x + 84]
-            require(np.array_equal(tile[:, mask], d["FLUX"][:, mask], equal_nan=True), "invalid tile alignment")
-            tile[:] = d["FLUX"]
-            mask[:] = True
-    require(cover[y0 : y0 + 140, x0 : x0 + 140].all() and w.has_celestial, "invalid data or fit support")
-    cube = cube[:, y0 : y0 + 140, x0 : x0 + 140]
-    ok = (quality == 0) & np.isfinite(t)
-    median = np.nanmedian(cube[ok])
-    require(median > 0, "nonpositive flux median")
-    edges = np.floor((t - t[ok][0]) * 8)
-    times = []
-    images = []
-    masks = []
-    for i in np.unique(edges[ok]):
-        g = (edges == i) & ok
-        images.append(cube[g].mean(0))
-        times.append(t[g].mean())
-        masks.append((cube[g] >= 80000).any(0))
-    print("support", len(t), ok.sum(), len(times), median, origin)
-    mask = binary_dilation(np.array(masks), structure=np.ones((1, 15, 1)))
-    require(np.isfinite(images).all() and not np.all(np.asarray(images) == 0, axis=0).any(), "invalid detector support")
-    return dict(time=np.asarray(times), flux=np.asarray(images), mask=mask), w
+    _, _, cam, ccd = json.loads(Path("coords.json").read_text())
+    return read_field([Path(f"tile{i}.zip") for i in range(4)], n, cam, ccd)
 
 
 def run(n):

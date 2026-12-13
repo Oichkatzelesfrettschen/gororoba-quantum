@@ -436,3 +436,8 @@ It maps offsets through the ordered worker pool and keeps a missing value
 at each rejected exposure. The two-worker replay on the retained fits
 reproduces all 1,020 original and 1,020 matched rows exactly, including
 offset order and counts. Both comparisons reuse the sector 39 source.
+
+The [paired field measurements](paired_fields.md) cover time support,
+detector exclusions and the four additional ED138 sectors. The
+[review record](../../archive/reviews/tess-paired-support/record.md)
+describes the boundary tests and the limits of the comparison.

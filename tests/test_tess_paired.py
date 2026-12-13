@@ -3,6 +3,7 @@
 import numpy as np
 import pytest
 
+from tess.field_reader import read_field, reduce_bin
 from tess.paired import on_science_pixels, paired_contrast, tile_corner
 from tess.path_photometry import matched_patch
 
@@ -72,3 +73,13 @@ def test_physical_reference():
     h["2CDL5P"] = -1
     with pytest.raises(ValueError, match="unit grid"):
         tile_corner(h)
+
+
+def test_bin_retains_transient_saturation():
+    frames = np.array([[[80000.0, 12.0]], [[2.0, 14.0]]], dtype=np.float32)
+    time, image, mask = reduce_bin((np.array([0.0, 0.0625]), frames))
+    np.testing.assert_equal(time, 0.03125)
+    np.testing.assert_equal(image, [[40001.0, 13.0]])
+    np.testing.assert_equal(mask, [[True, False]])
+    with pytest.raises(ValueError, match="four tiles"):
+        read_field([], 12, 1, 2)

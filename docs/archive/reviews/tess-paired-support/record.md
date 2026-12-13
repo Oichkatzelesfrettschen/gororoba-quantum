@@ -34,3 +34,10 @@ labels in order and rejects an incomplete pair. All sixteen headers give
 unit increments and reference pixel one. The retained field decision
 agrees with the persistent zero band. The field note identifies the
 earlier bin count, source assumptions and actual offsets per side.
+
+The hosted fixes extract the reader and dispatch independent bin slices
+in order. The first replay imports a scratch driver, so it cannot test
+the new reader. A second run checks the driver's resolved path and
+reader module before loading the four sectors. Two workers reproduce
+the accepted binned arrays and WCS exactly and exclude sector 93.
+The three test modules now pass 318 tests, including transient saturation.
