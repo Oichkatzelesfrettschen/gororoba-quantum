@@ -76,7 +76,7 @@ def self_test() -> None:
     table = trace_table()
     actual = edge.base.parallel.ordered_map(direct, [8, 16, 32, 64, 128, 256], min_items=1)
     require(actual == [r["raw"] for r in table[:6]], "dense trace")
-    require(step((0, 15), (1, 0, 0, 0))[1] != step((1, 15), (1, 0, 0, 0))[1], "parity mutant")
+    require(step((0, 15), (1, 0, 0, 0))[1] != step((3, 15), (1, 0, 0, 0))[1], "parity mutant")
 
 
 if __name__ == "__main__":
