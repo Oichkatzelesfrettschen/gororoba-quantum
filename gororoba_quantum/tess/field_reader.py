@@ -1,0 +1,81 @@
+"""Read four overlapping 84-pixel Tesscut tiles and bin the common 140-pixel field."""
+
+import zipfile
+
+import numpy as np
+from astropy.io import fits
+from astropy.wcs import WCS
+from scipy.ndimage import binary_dilation
+
+import parallel
+
+from .paired import on_science_pixels, tile_corner
+
+
+def require(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
+def reduce_bin(item):
+    """Average a single three-hour bin and retain every saturated pixel."""
+    times, images = item
+    return times.mean(), images.mean(0), (images >= 80000).any(0)
+
+
+def read_field(archives, n, cam, ccd):
+    """Align explicit tile archives. Return None for a crop outside the active detector."""
+    require(len(archives) == 4, "expected four tiles")
+    origin = []
+    for archive in archives:
+        with zipfile.ZipFile(archive) as z, fits.open(z.open(z.namelist()[0])) as h:
+            require(
+                [h[0].header[k] for k in ("SECTOR", "CAMERA", "CCD")] == [n, cam, ccd], "invalid data or fit support"
+            )
+            origin.append(tile_corner(h[1].header))
+    offsets = np.array(origin) - np.min(origin, axis=0)
+    width, height = offsets.max(0) + 84
+    require(max(width, height) <= 168, "disconnected tile geometry")
+    require(min(width, height) >= 140, "invalid data or fit support")
+    x0, y0 = (width - 140) // 2, (height - 140) // 2
+    bottom = np.min(origin, axis=0)[1] + y0
+    left = np.min(origin, axis=0)[0] + x0
+    if not on_science_pixels(int(left), int(bottom), 140):
+        return None
+    cover = np.zeros((height, width), bool)
+    for j, (x, y) in enumerate(offsets):
+        with zipfile.ZipFile(archives[j]) as z, fits.open(z.open(z.namelist()[0])) as h:
+            d = h[1].data
+            if j == 0:
+                w = WCS(h[2].header)
+                w.wcs.crpix += [x - x0, y - y0]
+                t = d["TIME"].copy()
+                quality = d["QUALITY"].copy()
+                cad = d["CADENCENO"].copy()
+                cube = np.full((len(t), height, width), np.nan, np.float32)
+            require(
+                np.array_equal(t, d["TIME"], equal_nan=True)
+                and np.array_equal(quality, d["QUALITY"])
+                and np.array_equal(cad, d["CADENCENO"]),
+                "invalid data or fit support",
+            )
+            tile = cube[:, y : y + 84, x : x + 84]
+            mask = cover[y : y + 84, x : x + 84]
+            require(np.array_equal(tile[:, mask], d["FLUX"][:, mask], equal_nan=True), "invalid tile alignment")
+            tile[:] = d["FLUX"]
+            mask[:] = True
+    require(cover[y0 : y0 + 140, x0 : x0 + 140].all() and w.has_celestial, "invalid data or fit support")
+    cube = cube[:, y0 : y0 + 140, x0 : x0 + 140]
+    ok = (quality == 0) & np.isfinite(t)
+    require(ok.any(), "no accepted cadences")
+    median = np.nanmedian(cube[ok])
+    require(median > 0, "nonpositive flux median")
+    edges = np.floor((t - t[ok][0]) * 8)
+    items = []
+    for i in np.unique(edges[ok]):
+        g = (edges == i) & ok
+        items.append((t[g], cube[g]))
+    times, images, masks = zip(*parallel.ordered_map(reduce_bin, items), strict=True)
+    mask = binary_dilation(np.array(masks), structure=np.ones((1, 15, 1)))
+    require(np.isfinite(images).all() and not np.all(np.asarray(images) == 0, axis=0).any(), "invalid detector support")
+    return dict(time=np.asarray(times), flux=np.asarray(images), mask=mask), w
