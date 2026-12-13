@@ -151,6 +151,7 @@ def test_off_detector_crop(tmp_path):
             archive.writestr("field.fits", stream.getvalue())
         paths.append(path)
     np.testing.assert_equal(read_field(paths, 93, 1, 2, size=108), None)
+    np.testing.assert_equal(read_field(paths, 93, 1, 2, size=108, row_offset=19), None)
     with pytest.raises(ValueError, match="row offset"):
         read_field(paths, 93, 1, 2, size=108, row_offset=-1)
     field, solution = read_field(paths, 93, 1, 2, size=108, row_offset=4)

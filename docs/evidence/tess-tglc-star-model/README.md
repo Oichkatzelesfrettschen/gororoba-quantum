@@ -441,3 +441,5 @@ The [paired field measurements](paired_fields.md) cover time support,
 detector exclusions and the four additional ED138 sectors. The
 [review record](../../archive/reviews/tess-paired-support/record.md)
 describes the boundary tests and the limits of the comparison.
+
+[The detector-bounded ED138 refit](support-refit.md) retains both aperture rules and five-sector scores.
