@@ -406,3 +406,26 @@ The published comparisons use arXiv:2610.40106v1 and the pipeline
 description in arXiv:2611.18452v1. The sector 19 blind search requires
 its own forecast. The sector 39 result gives it neither a detection nor
 an exclusion.
+
+### Matched background sensitivity
+
+The primary pass under the frozen recipe fails a robustness check. The
+pilot keeps the blind search closed. The initial cleaner masks only the
+forward tube when computing background medians. Control patches therefore
+see different missing pixels. The target keeps 105 time bins while many
+parallel tracks keep more. Motion reversal alone cannot diagnose this bias.
+
+The exploratory replay gives every path its own three-pixel tube, including
+the reversed and offset tracks. Both sides must supply each background
+pixel. The forward amplitude stays at 5.14595e-6. The control center changes
+from -6.57328e-7 to -2.95136e-7 and the robust scale from 1.89261e-6 to
+2.14670e-6. The numerator shrinks and the denominator grows. Together these
+changes lower the apparent-coordinate mean score from 3.0663 to 2.5346.
+Time reversal gives -0.2607. Both directions retain 105 bins and 84 controls.
+
+The matched ICRF mean gives 4.3002 forward and -0.2090 reversed. The
+corresponding median scores are 4.4924 forward in apparent coordinates and
+8.9606 in ICRF. Choosing a convention by its result would change the test.
+The matched rows live in `sector39-matched.csv`. Run `sector39.py` to print
+both methods. Future sectors need an external astrometric calibration and
+a fixed path-symmetric procedure before opening scores.

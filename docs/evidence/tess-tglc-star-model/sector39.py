@@ -104,7 +104,25 @@ def load_source():
     return src
 
 
-def photometry(t, w, mask, residual, parameters, col):
+def matched_patch(a, t, index, path, i, j):
+    """Subtract a local median with the same exclusion tube on every trial path."""
+    dtimes = t - t[index]
+    use = (abs(dtimes) >= 1.5) & (abs(dtimes) <= 3)
+    left = dtimes[use] < 0
+    if not left.any() or left.all():
+        return None
+    yy, xx = np.indices((11, 11))
+    positions = path[use]
+    around = a[use, j - 5 : j + 6, i - 5 : i + 6]
+    around[(xx + i - 5 - positions[:, 0, None, None]) ** 2 + (yy + j - 5 - positions[:, 1, None, None]) ** 2 <= 9] = (
+        np.nan
+    )
+    if not np.isfinite(around[left]).any(0).all() or not np.isfinite(around[~left]).any(0).all():
+        return None
+    return a[index, j - 5 : j + 6, i - 5 : i + 6] - np.nanmedian(around, axis=0)
+
+
+def photometry(t, w, mask, residual, parameters, col, *, matched=False):
     iers.conf.auto_download = False
     h = json.loads(Path("ephem.json").read_text())["result"].split("$$SOE")[1].split("$$EOE")[0]
     path = [r.split(",") for r in h.strip().splitlines()]
@@ -149,12 +167,15 @@ def photometry(t, w, mask, residual, parameters, col):
         counts = []
         for off in offsets:
             values = []
-            for image, (u, v) in zip(clean, curve + off * normal, strict=True):
+            pathxy = curve + off * normal
+            for index, (u, v) in enumerate(pathxy):
                 i, j = round(u), round(v)
                 if not (5 <= i < 135 and 5 <= j < 135):
                     continue
-                patch = image[j - 5 : j + 6, i - 5 : i + 6]
-                if not np.isfinite(patch).all():
+                patch = (
+                    matched_patch(a, t, index, pathxy, i, j) if matched else clean[index, j - 5 : j + 6, i - 5 : i + 6]
+                )
+                if patch is None or not np.isfinite(patch).all():
                     continue
                 yy, xx = np.indices((11, 11))
                 kernel = map_coordinates(grid, [11 + 2 * (yy + j - 5 - v), 11 + 2 * (xx + i - 5 - u)], order=1)
@@ -187,8 +208,10 @@ def main():
     residual, failed = subtract_star_model(src.flux, matrix, parameters, src.size)
     if failed.any():
         raise ValueError("rank failure in accepted bin")
-    for col in (5, 3):
-        photometry(src.time, src.wcs, src.pixel_mask, residual, parameters, col)
+    for matched in (False, True):
+        print("matched path cleaning", matched)
+        for col in (5, 3):
+            photometry(src.time, src.wcs, src.pixel_mask, residual, parameters, col, matched=matched)
 
 
 if __name__ == "__main__":
