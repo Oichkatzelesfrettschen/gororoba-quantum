@@ -22,3 +22,11 @@ For the recursive unit witnesses predict the quartic (d²+32)/12
 at every power of two from 512 through 131072. Check integer
 multiplication and compare the unnormalized fourth powers against
 the formula. A discrepancy invalidates the extension.
+
+## Extension beyond 65536
+
+The first three means lie inside the prediction interval. The peak
+process RSS at 65536 is 92600 KiB. On new child streams 32 through
+63, repeat the unchanged eight-pair procedure at each successive power
+of two from 131072 through 1048576. Apply the same interval and drift
+tests independently to each dimension. Keep the original streams.
