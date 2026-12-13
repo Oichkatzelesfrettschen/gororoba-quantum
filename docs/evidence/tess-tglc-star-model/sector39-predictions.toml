@@ -1,0 +1,8 @@
+scope = "Independent sector 39 replication. The earlier frozen protocol is unavailable. Han et al. report 5.1 sigma."
+path = "JPL Horizons 2026 ED138, TESS observer, apparent celestial path projected through cutout WCS. No peak recentering."
+input = "TESS sector 39 camera 1, 140 pixel field around mid-sector. Record flux range and background metadata before fitting. Reject a nonpositive median or missing coordinate solution."
+pilot = "Reject nonzero quality before fitting, subtract all three planar terms. Reject a failed WCS inversion or nonfinite model flux. Compare stock and vendored fits on identical accepted images and masks."
+instrument = "Expect finite accepted fits, agreement within the existing equivalence tolerances and full gelsy rank. Record saturation and supplied bleed masks. Predict a higher minimum rank cutoff margin after adding 1000 electrons/s with saturation mask fixed. A tie fails."
+memory = "Measure simultaneous tree RSS at one and four cutouts with one and four workers on the synthetic scene. Expect a smaller serialized callable than a captured cube, identical accepted rows, and lower peak at four cutouts and four workers."
+clean = "Bin accepted exposures in three-hour intervals, subtract pixel medians 1.5 to 3 days on both sides excluding the 3-pixel path tube. Require finite bracketing support."
+score = "Forced median ePSF amplitude along the track divided by scatter of 84 parallel offsets, 42 each side from 8 to 48 pixels. Center on control median, scale by 1.4826 MAD. Require at least 40 usable controls and 50 bins. Predict 3 to 8 sigma and absolute reversed-time score below 3. A failed or unavailable control stops the blind search."

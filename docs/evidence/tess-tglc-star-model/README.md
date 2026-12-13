@@ -279,9 +279,9 @@ Full-rank path. The driver, the QR factorization and the solve are the same call
 
 ## Pilot contract
 
-Each item names the behavior the vendored module keeps, the evidence class and the cheapest test that decides the open choice.
+The initial model and proposed tests precede the sector 39 measurements below. The pilot uses frame slices and the measured choices below.
 
-- Memory (modeled from source, not measured). For a cutout of side s with N float32 cadences and the default oversampling (23 x 23 samples, 532 parameters), the cube costs C = 4 N s^2 bytes and the design matrix A costs M = 8 (s^2 + 529) 532 bytes, which is 23 MB and 9.1 MB at s = 40, N = 3600, and 324 MB and 98 MB at s = 150. Write F = C + M, W for the workers, K = `WORKER_CACHE_SIZE` = 4 and q for the cutouts a run takes in sequence. `fit_cube` maps a `partial` that holds A and the whole source through `parallel.ordered_map`, so one pickled callable `payload` is about F. The copy counts follow from `ordered_map`, `_run_chunk`, and CPython 3.14.10 (the workstation interpreter) `concurrent/futures/process.py` and `multiprocessing/queues.py`:
+- Earlier whole-source memory model. For a cutout of side s with N float32 cadences and the default oversampling (23 x 23 samples, 532 parameters), the cube costs C = 4 N s^2 bytes and the design matrix A costs M = 8 (s^2 + 529) 532 bytes, which is 23 MB and 9.1 MB at s = 40, N = 3600, and 324 MB and 98 MB at s = 150. Write F = C + M, W for the workers, K = `WORKER_CACHE_SIZE` = 4 and q for the cutouts a run takes in sequence. `fit_cube` maps a `partial` that holds A and the whole source through `parallel.ordered_map`, so one pickled callable `payload` is about F. The copy counts follow from `ordered_map`, `_run_chunk`, and CPython 3.14.10 (the workstation interpreter) `concurrent/futures/process.py` and `multiprocessing/queues.py`:
   - Parent. The caller holds the cube (C) and A (M), and `ordered_map` holds one `payload` (F). Each `pool.submit(_run_chunk, key, payload, chunk)` stores the same `payload` object in its `_WorkItem` (`ProcessPoolExecutor.submit`), and `_ExecutorManagerThread.add_call_item_to_queue` wraps it in a `_CallItem` that references that object, so 4 W pending chunks add no payload copy. The call queue is `_SafeQueue(max_size=W + EXTRA_QUEUED_CALLS)`, which bounds the number of calls in the queue and says nothing of copies; its feeder thread (`Queue._feed`) pickles one call at a time with `_ForkingPickler.dumps` and sends it with `send_bytes`, so one serialized call (F) exists in the parent at a time. The parent holds at most C + M + F + F = 3 F.
   - Each worker, receive phase. `Queue.get` holds the serialized call (F) from `_recv_bytes` while `_ForkingPickler.loads` builds the second payload (F), and the lock around the read is released before the unpickling, so workers overlap in this phase. The cache of an earlier chunk adds min(q, K) callables (F each), and this holds from the second chunk of the first cutout on. The receive peak is R = (2 + min(q, K)) F.
   - Each worker, solve phase. `_run_chunk` (`parallel.py:221-228`) keeps its `payload` argument (F) for the whole chunk and has two sub-phases that do not overlap. Load: `pickle.loads(payload)` builds the callable (F) while the cache holds the callables of earlier cutouts, min(q - 1, K) of them since this cutout's key is absent, so the load peak is (2 + min(q - 1, K)) F, at most R. Fit: `_worker_cache` pops its oldest entry once it holds K and then stores the new callable, so the cache holds min(q, K) callables, and a fit adds about 3 M (the weighted copy of A, the finite-row copy and the solver workspace, from the reading of `fit_psf`); the fit peak is S = (1 + min(q, K)) F + 3 M. A worker peaks at max(R, S). S exceeds R only when 3 M exceeds F, which fails at both sizes above (294 MB against 422 MB at s = 150; 27 MB against 32 MB at s = 40), so R sets the worker term.
@@ -290,9 +290,9 @@ Each item names the behavior the vendored module keeps, the evidence class and t
   - Figures. At s = 150, N = 3600 and W = 4, F = 422 MB and M = 98 MB, so R = (K + 2) F = 2.532 GB and S = (K + 1) F + 3 M = 2.404 GB per worker once q reaches K. B is 6.3 GB for one cutout (q = 1), 8.0 GB for q = 2, 9.7 GB for q = 3 and 11.4 GB for q of 4 or more, since the cache fills at K = 4 and R stops growing. With a cube-shaped mask (F = 503 MB) B is 13.6 GB from q = 4. The earlier count of 4 W queued payloads does not follow from the executor and the queue source and is withdrawn.
   The deciding measurement samples the resident size of the whole process tree (parent and workers read together at each sample, summed) for one cutout and for four cutouts in sequence at one and at W workers, and replaces B as the authority. The sum of the per-process `VmHWM` values stays an upper bound at most, since each process peaks at its own time. Before it runs, set `GOROROBA_WORKERS` so that B stays under the host memory. Sending per-frame slices in place of the whole source removes the cube terms, the pattern `subtract_star_model` already follows.
 - Failed WCS inversions (boundary, stock behavior kept). `model_catalog` calls `wcs.all_world2pix` per row. A non-finite pixel coordinate leaves the row out through `in_model_catalog`; an astropy `NoConvergence` from a non-invertible SIP polynomial propagates and ends the catalog step. The deciding test is a two-row WCS stub: one row returning NaN and one finite asserts one surviving row, and a stub raising `NoConvergence` asserts either the exception or a row-level drop, whichever the pilot adopts.
-- Quality flags and background terms (boundary, stock behavior kept; source reading, no test yet). `StarModelSource.quality` is stored and read by no fit. A cadence with a nonzero quality flag and finite, fit-capable pixels still fits and produces a residual, and `subtract_star_model` removes the three background terms of the fit together with the star model. Both match stock. The first decides whether the pilot masks flagged cadences before the fit: a flagged frame with finite pixels, asserted NaN or finite as chosen. The second decides whether the pilot subtracts the background: a scene with a known planar background, whose residual is zero or carries the plane as chosen.
+- The default fits quality-flagged frames. The pilot rejects them before binning. With `reject_flagged=True`, a flagged frame keeps a NaN parameter row. The subtraction includes the three plane terms. The finite flagged frame and the plane-only scene in `tests/test_tess_tglc_star_model.py` check both decisions.
 - Subtraction parallelism. `subtract_star_model` maps (image, ePSF row) items of the fitted frames through `parallel.ordered_map` at the default `MIN_PARALLEL_ITEMS`, so a run of fewer than 64 fitted frames or one worker stays serial and returns the per-frame bits of the stock loop; a test pickles the per-frame callable. The harness reference path maps its stock fits through `parallel.ordered_map` (`min_items = 8`, as `fit_cube`) and its subtraction at the default threshold, as `subtract_star_model`; `parallel.py` holds only standard-library code, so the stock environment imports it, and every numerical call of the reference stays stock tglc's or the harness's own.
-- Non-finite catalog fluxes (decision open). A G magnitude of `-inf` leaves its row out; a catalog whose maximum TESS flux is zero, infinite or NaN raises `ValueError`; a row whose flux underflows to zero stays with a flux ratio of 0 (the stock behavior). Dropping every non-finite row in place of raising is the alternative; the choice needs a real Gaia cone with extreme colors to weigh.
+- Retain the stock refusal of invalid peak flux and allow a zero ratio from underflow. The pilot also rejects any nonfinite ratio in the modeled footprint. The real color range below tests the extent of extrapolation.
 - Rank detection (boundary, stock behavior changed). `_fit_linear_model` declares a system rank deficient when `gelsy` returns a rank below the column count at `cond = max(m, n) * eps` (Edit 10). Stock tglc and the first vendored version used the default `cond = eps`, where an exactly dependent column returned a kernel-dependent rank (section "Rank cutoff of the linear fit" above). With the explicit cutoff the 152 matrices of known rank measured return a deficient rank under each of the five x86 kernels, and the test file covers the proportional, identical-column, sum-column, one-row and full-rank cases and the cutoff of each working precision and finite-row count. A system whose estimate lies between eps and `max(m, n) * eps` fits in stock and returns NaN here; the real-scale matrices measured lie at least 6.5e6 times above that band.
 - Integer flux. `_low_flux_threshold` returns the float64 product of the stock expression. `build_pixel_mask` compares an integer flux with an integer limit exactly and with a float limit in the dtype of `saturation_compare_dtype`: the NumPy 1 value-based result, in which a float limit outranks integer flux in kind and keeps its own dtype (float64 for a Python float), then promotes with the flux dtype (an int16 flux against `100.000000001` compares in float64, so the pixels 99, 100 and 101 give the mask 0, 0, 1; an int16 flux against a typed float16 limit compares in float32; an int64 flux against a typed float32 limit in float64). FITS flux in the pilot is float32.
 
@@ -300,3 +300,139 @@ Each item names the behavior the vendored module keeps, the evidence class and t
 
 - `requirements.txt` pins `astropy==8.0.3`, so the hosted `tests` check runs `tests/test_tess_tglc_star_model.py` and the file imports astropy unconditionally. The other lock files (`docs/notes/gq-max.lock.txt` and the provider environments) are untouched.
 - `docs/state/hypercomplex-libraries/libraries.json` is regenerated under the pinned CI venv extended with astropy: astropy and erfa map to the astropy and pyerfa rows. `tess` is the in-tree package `gororoba_quantum/tess/`, which the generator reads as an empty import root, since it records the stems of tracked `.py` files and no package directory; `tglc` stays an empty key because only the reference harness imports it. The regeneration also refreshed the role text of four rows (httpcore2, httpx2, mcp-types, truststore) from the installed metadata.
+
+## Sector 39 replication inputs and checks
+
+The predictions in `sector39-predictions.toml` at 2765c5013 precede acquisition.
+The scoring clarification in `sector39-scoring.toml` at c3643029c follows input
+inspection and precedes residuals and scores. The historical predictions are
+unavailable. The replication has its own verdict.
+
+Run `python3 sector39.py` in the directory of six raw inputs named by SHA-256
+in that script. The file names of the four MAST Tesscut archives give the RA
+of each tile. The tiles cover camera 1 CCD 2 in sector 39. Their 84-pixel
+sides overlap by 22 pixels. Cadences, times, flags and finite overlaps agree.
+The 146-pixel mosaic loses three pixels on each edge. Gaia DR3 comes from
+ESA TAP. JPL Horizons supplies hourly 2026 ED138 coordinates at TESS
+(observer 500@-95) from 2021 May 25 through June 26.
+
+* Of 3,879 exposures, 2,991 have zero quality flags and finite time. Only
+  these enter 168 nonempty three-hour bins. A zero bin flag records this
+  selection. It does not certify every pixel. Raw accepted flux spans
+  24.8072 to 92,073.66 electrons/s with median 461.815. The first-frame
+  FLUX_BKG median is zero on each tile. These checks establish a positive
+  input floor. They cannot establish the upstream sky treatment.
+* A pixel reaching 80,000 in any contributing exposure masks that bin
+  and seven vertical neighbors on either side. The 168 saturated bin-pixels
+  expand to 2,520. Longer trails can survive. The fit also applies the
+  persistent mask and its saturation logic.
+* TAP returns 480,434 rows, matching a separate count. Of 253,887 modeled
+  stars, 214,931 have finite BP minus RP, spanning -3.432 to 6.099 mag.
+  Missing colors use G minus 0.430. All model ratios are finite, from
+  3.017e-8 to 1. This checks arithmetic, leaving the color calibration at
+  the extremes uncertain. The two-row WCS test keeps the finite coordinate,
+  drops a NaN coordinate and propagates a solver exception.
+* In bins 0, 84 and 167, gelsy reports rank 532. The largest tested full-rank
+  cutoff divided by the working cutoff, using 12 geometric bisections up to
+  one, is 491649, 502964 and 511003. Adding 1,000 electrons/s and raising
+  the saturation threshold equally increases the margins to 698458, 694015
+  and 721100. Admitted rows including regularization increase from 17700,
+  17130 and 17695 to 20107 each. Holding the original 17700 rows in bin 0
+  gives 858840 after the addition. Weight changes suffice there. The
+  increase cannot be attributed solely to admitting more pixels.
+
+### Synthetic memory check
+
+The seed 6764 fixture has 60 frames of 40 by 40 pixels. Four sequential
+cutouts vary the first matrix entry by multiples of 1e-10. The serialized
+callable shrinks from 9,490,817 to 9,075,780 bytes. The removed float32 cube
+alone accounts for 384,000 bytes. The same cutout yields identical fit
+hashes across modes. Peak RSS sums the parent and children every 20 ms.
+
+| Workers | Cutouts | Whole source (bytes) | Frame slices (bytes) |
+|---:|---:|---:|---:|
+| 1 | 1 | 143462400 | 143532032 |
+| 1 | 4 | 143462400 | 145694720 |
+| 4 | 1 | 714199040 | 594857984 |
+| 4 | 4 | 872153088 | 733335552 |
+
+The forecast holds at four workers and four cutouts. One worker shows a
+small increase. One trace counts shared pages per process and may miss
+short peaks. The large-cube model above remains an extrapolation.
+
+### Fit comparison and track scores
+
+The reference uses the PyPI tglc 0.8.1 sdist
+`9879602a0fe017b4f3b562d63d31c9b99a2466c963ab7ddfe83295f5ad2b9c41`.
+The extracted effective_psf module omits the unused wotan import and
+light-curve functions beginning at fit_lc. On the shared source, masks and
+power 1.4, get_psf gives identical 20129 by 532 designs. Both fit_psf
+implementations yield 168 finite rows with maximum absolute difference
+zero. Applying the same subtractor gives identical failure flags and zero
+relative residual difference. This isolates the fitting routines. Catalog
+building and subtraction have no independent stock comparator here.
+
+The primary apparent path runs from (105.580,70.777) to (37.836,72.592)
+in zero-based pixels. In `sector39-tracks.csv`, column 5 selects apparent
+coordinates and 3 selects ICRF. Each group starts with the unshifted path.
+Compute (amplitude minus median control) / (1.4826 times control MAD).
+Every group retains all 84 controls.
+
+| Coordinates | Aggregation | Forward | Time reversal | Row reversal |
+|---|---|---:|---:|---:|
+| Apparent | Mean | 3.0663 | 0.2995 | 0.1853 |
+| Apparent | Median | 5.8462 | 0.4568 | 0.3950 |
+| ICRF | Mean | 4.5206 | 0.1605 | 0.0708 |
+| ICRF | Median | 11.6866 | 0.8577 | 0.3550 |
+
+The primary contrast barely clears 3 with 105 bins forward and 97 in
+reverse. Both conditions hold for the separate replication. The score
+depends strongly on position convention and aggregation. Nearby control
+patches overlap, reversal retraces the same field, and the cleaning mask
+follows the forward path. A static WCS, approximate time conversion, and
+the crowded SPOC field limit comparison to TICA. The contrast has no
+calibrated Gaussian tail probability. It cannot settle the earlier verdict
+or identify a new object.
+
+| Sector | Han et al. reported S/N | Replication contrast |
+|---|---:|---|
+| 12 | 9.9 | Earlier reversed control failed. Outside this run. |
+| 39 | 5.1 | 3.0663 |
+| 66 | 14.6 | Unmeasured |
+| 93 | 20.0 | Unmeasured |
+| 104 | 20.7 | Unmeasured |
+
+The published comparisons use arXiv:2610.40106v1 and the pipeline
+description in arXiv:2611.18452v1. The sector 19 blind search requires
+its own forecast. The sector 39 result gives it neither a detection nor
+an exclusion.
+
+### Matched background sensitivity
+
+The primary pass under the frozen recipe fails a robustness check. The
+pilot keeps the blind search closed. The initial cleaner masks only the
+forward tube when computing background medians. Control patches therefore
+see different missing pixels. The target keeps 105 time bins while many
+parallel tracks keep more. Motion reversal alone cannot diagnose this bias.
+
+The exploratory replay gives every path its own three-pixel tube, including
+the reversed and offset tracks. Both sides must supply each background
+pixel. The forward amplitude stays at 5.14595e-6. The control center changes
+from -6.57328e-7 to -2.95136e-7 and the robust scale from 1.89261e-6 to
+2.14670e-6. The numerator shrinks and the denominator grows. Together these
+changes lower the apparent-coordinate mean score from 3.0663 to 2.5346.
+Time reversal gives -0.2607. Both directions retain 105 bins and 84 controls.
+
+The matched ICRF mean gives 4.3002 forward and -0.2090 reversed. The
+corresponding median scores are 4.4924 forward in apparent coordinates and
+8.9606 in ICRF. Choosing a convention by its result would change the test.
+The matched rows live in `sector39-matched.csv`. Run `sector39.py` to print
+both methods. Future sectors need an external astrometric calibration and
+a fixed path-symmetric procedure before opening scores.
+
+The replay driver selects the input digests, sector geometry and Horizons
+columns. The shared path photometry module accepts arrays and a WCS.
+It maps offsets through the ordered worker pool and keeps a missing value
+at each rejected exposure. The two-worker replay on the retained fits
+reproduces all 1,020 original and 1,020 matched rows exactly, including
+offset order and counts. Both comparisons reuse the sector 39 source.

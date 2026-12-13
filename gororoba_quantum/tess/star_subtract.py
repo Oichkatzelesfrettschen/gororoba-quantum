@@ -4,6 +4,7 @@ Original code of this repository: the frame loop and subtraction of a pilot that
 """
 
 from functools import partial
+from types import SimpleNamespace
 
 import numpy as np
 
@@ -12,24 +13,53 @@ import parallel
 from .effective_psf import fit_psf
 
 
-def _fit_frame(A, source, over_size, power, saturation_limit, saturation_dilation, extra_pixel_mask, frame):
+def _fit_frame(A, mask, over_size, power, saturation_limit, saturation_dilation, extra_pixel_mask, item):
+    frame, bad = item
+    source = SimpleNamespace(flux=frame[None], mask=mask, pixel_mask=bad)
     return fit_psf(
         A,
         source,
         over_size,
         power=power,
-        time=frame,
+        time=0,
         saturation_limit=saturation_limit,
         saturation_dilation=saturation_dilation,
         extra_pixel_mask=extra_pixel_mask,
     )
 
 
-def fit_cube(A, source, over_size, power=1.4, saturation_limit=80000.0, saturation_dilation=1, extra_pixel_mask=None):
-    """ePSF parameters of every frame, shape (frames, A.shape[1]); a failed frame is a row of NaN."""
-    function = partial(_fit_frame, A, source, over_size, power, saturation_limit, saturation_dilation, extra_pixel_mask)
-    fits = parallel.ordered_map(function, list(range(len(source.flux))), min_items=8)
-    return np.array(fits).reshape(len(source.flux), A.shape[1])
+def fit_cube(
+    A,
+    source,
+    over_size,
+    power=1.4,
+    saturation_limit=80000.0,
+    saturation_dilation=1,
+    extra_pixel_mask=None,
+    *,
+    reject_flagged=False,
+):
+    """Fit one image per item. Failed and optionally quality-rejected cadences retain NaN rows."""
+    count = len(source.flux)
+    if reject_flagged and np.shape(source.quality) != (count,):
+        raise ValueError("quality must hold one value per frame")
+    accepted = np.flatnonzero(np.asarray(source.quality) == 0) if reject_flagged else np.arange(count)
+    bad = getattr(source, "pixel_mask", None)
+    if bad is not None:
+        bad = np.asarray(bad, dtype=bool)
+        if bad.shape not in (source.flux.shape, source.flux.shape[1:]):
+            raise ValueError("source.pixel_mask must match an image or the flux cube")
+    items = [(source.flux[j], bad[j] if bad is not None and bad.ndim == 3 else bad) for j in accepted]
+    function = partial(
+        _fit_frame, A, source.mask, over_size, power, saturation_limit, saturation_dilation, extra_pixel_mask
+    )
+    fits = parallel.ordered_map(function, items, min_items=8)
+    if not reject_flagged:
+        return np.array(fits).reshape(count, A.shape[1])
+    result = np.full((count, A.shape[1]), np.nan)
+    if len(accepted):
+        result[accepted] = fits
+    return result
 
 
 def _subtract_frame(image_matrix, size, item):

@@ -1,0 +1,4 @@
+scope = "Scoring clarification after download, design comparison and rank probes. Neither a residual cube nor track scores were available. Preserve the earlier forecast."
+primary = "Use Horizons airless apparent columns 5 and 6 as named, at bin TDB times. Reverse physical time about the endpoint midpoint, retaining data gaps. Fit a local constant plus a shifted median grid by ordinary least squares and average amplitudes over usable bins. Reject incomplete 11 by 11 patches. Report the median-amplitude variant separately."
+sensitivity = "Use ICRF columns 3 and 4 against the catalog-based WCS, and also report simple row reversal. Neither changes the primary verdict. No offset optimization or multiple trial selection."
+limits = "Tesscut SPOC differs from TICA. The tiled WCS is static. BTJD is used as a TDB proxy. Control tracks overlap. Scores are empirical standardized contrasts, not calibrated Gaussian significances."
