@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path, PurePosixPath
@@ -153,6 +154,31 @@ def obligation(plan: dict[str, Any], step: dict[str, Any] | None = None) -> str:
     return digest({"plan": parent, "steps": [obligation(plan, item) for item in plan.get("steps", [])]})
 
 
+def check_kernel_replay(root: Path, receipt: dict[str, Any]) -> None:
+    """Check the retained command statuses and kernel comparison at the observation revision."""
+    ref = receipt["kernel_replay"]
+    matches = [e for e in receipt["evidence"] if e["ref"] == ref]
+    require(len(matches) == 1, "kernel replay needs one local evidence digest")
+    blob = subprocess.run(
+        ["git", "-C", str(root), "cat-file", "blob", f"{receipt['revision']}:{ref}"], capture_output=True
+    )
+    require(blob.returncode == 0, "kernel replay record missing at revision")
+    require(hashlib.sha256(blob.stdout).hexdigest() == matches[0]["sha256"], "kernel replay digest differs")
+    data = loads(blob.stdout.decode("utf-8"))
+    fields = {"observed_at", "map_scale_exit", "fingerprint_exit", "baseline_sha256", "kernel_sha256"}
+    require(isinstance(data, dict) and set(data) == fields, "kernel replay fields differ")
+    require(data["observed_at"] == receipt["observed_at"], "kernel replay observation time differs")
+    for key in ("map_scale_exit", "fingerprint_exit"):
+        require(type(data[key]) is int and data[key] == 0, f"kernel replay needs integer zero for {key}")
+    value = data["kernel_sha256"]
+    require(isinstance(value, str) and bool(HEX.fullmatch(value)), "kernel replay needs SHA-256")
+    require(value == data["baseline_sha256"], "kernel replay differs from baseline")
+
+
+def protected_receipt(receipt: dict[str, Any]) -> bool:
+    return bool(receipt.get("required_clauses")) or "kernel_replay" in receipt
+
+
 def check_receipts(root: Path, receipts: Any, scope: str, closed: bool = False) -> None:
     """Check receipt shape; the cited local files must exist at HEAD unless the plan is closed, whose receipts are
     history that their revision pins in Git."""
@@ -160,7 +186,8 @@ def check_receipts(root: Path, receipts: Any, scope: str, closed: bool = False) 
     for receipt in receipts:
         require(isinstance(receipt, dict), "receipt: object required")
         require(
-            set(receipt) - {"required_clauses"} == {"scope_sha256", "result", "observed_at", "evidence", "revision"},
+            set(receipt) - {"required_clauses", "kernel_replay"}
+            == {"scope_sha256", "result", "observed_at", "evidence", "revision"},
             "receipt fields differ",
         )
         require(receipt["scope_sha256"] == scope, "completion receipt scope differs; reassess obligation")
@@ -181,12 +208,27 @@ def check_receipts(root: Path, receipts: Any, scope: str, closed: bool = False) 
     for entry in receipts:
         when = observed(entry["observed_at"])
         if declared is not None:
-            require(when >= declared, "receipt predates required clauses")
-        if entry.get("required_clauses"):
+            require(when >= declared, "receipt predates required clauses or kernel replay")
+        if protected_receipt(entry):
             declared = when
 
+    replay = False
     required: dict[str, re.Pattern[str]] = {}
     for receipt in sorted(receipts, key=lambda entry: observed(entry["observed_at"])):
+        replay = replay or "kernel_replay" in receipt
+        if replay:
+            ref = receipt.get("kernel_replay")
+            text(ref, "kernel replay evidence")
+            require(
+                all(part not in {".", ".."} and re.fullmatch(r"[A-Za-z0-9_.-]+", part) for part in ref.split("/"))
+                and PurePosixPath(ref).suffix.lower() == ".json",
+                "kernel replay path",
+            )
+            require(sum(e["ref"] == ref for e in receipt["evidence"]) == 1, "kernel replay needs one evidence file")
+            require(
+                receipt["result"] == "Both commands exit 0. Kernel digest matches bit for bit.",
+                "kernel replay requires the canonical result",
+            )
         for clause in receipt.get("required_clauses", []):
             phrase = " ".join(clause.casefold().split())
             if phrase not in required:
@@ -196,7 +238,8 @@ def check_receipts(root: Path, receipts: Any, scope: str, closed: bool = False) 
         if required:
             result = " ".join(receipt["result"].casefold().split())
             for phrase, pattern in required.items():
-                require(pattern.search(result) is not None, f"missing required clause: {phrase}")
+                detail = "incompatible kernel replay clause" if replay else "missing required clause"
+                require(pattern.search(result) is not None, f"{detail}: {phrase}")
 
 
 HEADING = re.compile(r"heading=(?P<heading>.+)\Z")
