@@ -347,6 +347,10 @@ seconds and peak process resident memory in KiB.
 | [262144](edge-262144.json) | 0.0061931 | 0.0001229 | −0.0000257 | 372.86 | 176044 |
 | [524288](edge-524288.json) | 0.0063736 | 0.0001133 | −0.0001894 | 869.81 | 300900 |
 
+At dimension 1,048,576 the spectral run reached the 1,800-second limit
+with 1 GiB peak memory and produced no count. The spectral prediction
+remains untested there. The integer witness uses a separate recurrence.
+
 Quadrature bypasses the calculation of moment 511 for a finite estimate.
 A probe estimates a trace fraction. The algorithm omits reorthogonalization,
 so repeated Ritz values can occur. The drift diagnostic bounds neither

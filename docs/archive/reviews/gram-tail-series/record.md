@@ -58,3 +58,5 @@ Test claims against data, controls for false passes, missing guards and proof ga
   The name check.py conflicts with the Cawagas study. The new name
   gram_tail_bounds.py passes the partition check. Nine targeted
   tests pass together with the Gram controls.
+- **Compute limit.** The 1,048,576 spectral run reached the 1,800-second
+  cap without a count. The last completed measurement is at 524,288.
