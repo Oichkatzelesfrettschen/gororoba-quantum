@@ -443,3 +443,5 @@ detector exclusions and the four additional ED138 sectors. The
 describes the boundary tests and the limits of the comparison.
 
 [The detector-bounded ED138 refit](support-refit.md) retains both aperture rules and five-sector scores.
+
+[The ED138 calibration protocol](ed138-calibration.md) defines the next controlled comparison and keeps blind scoring closed.
