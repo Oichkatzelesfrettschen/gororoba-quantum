@@ -681,30 +681,6 @@
             }
           ],
           "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
-        },
-        {
-          "observed_at": "2026-12-13T17:10:41+00:00",
-          "revision": "881b6f53da431b61d0e9397e6915b72040e117ec",
-          "result": "At 881b6f53d (1252f0fb0 with the stored reduction this commit adds) on the CPython 3.14.7 CI interpreter on the compute workstation, the tests of test_cataldo_wormhole_stability.py read cws.generic_reduction from tests/scripts/data/cataldo_generic_reduction.json.gz through an autouse fixture; with the test files of the reduction copy, threshold hypotheses, throat response and stability continuation they pass 58 of 58 in one process with no marker filter (217.7 s). The audit test test_stored_copy_is_the_live_reduction compares the copy with the live reduction byte for byte, and scripts/cataldo_reduction_copy.py --check matches. The pinned script and its records are unchanged.",
-          "evidence": [
-            {
-              "ref": "scripts/cataldo_wormhole_stability.py",
-              "sha256": "5677bc2ffe2608743f8a437c7cdb1c418c6af8811acc1e8014a986e3fa49375d"
-            },
-            {
-              "ref": "tests/scripts/test_cataldo_wormhole_stability.py",
-              "sha256": "291726580a839b15b085695e591ce0970239a013d4b2cd3861f0a4b674af5feb"
-            },
-            {
-              "ref": "scripts/cataldo_reduction_copy.py",
-              "sha256": "9aaf9ea7d8cb19f7ba34f79f1d0e79163a421dae242fa087f4194be6d7c73f94"
-            },
-            {
-              "ref": "tests/scripts/data/cataldo_generic_reduction.json.gz",
-              "sha256": "92c63394a43b3d512488633cdc50d30eaba07173903bb3a27a24f497dff76700"
-            }
-          ],
-          "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
         }
       ]
     },
@@ -1444,26 +1420,6 @@
             {
               "ref": "tests/scripts/test_cataldo_stability_continuation.py",
               "sha256": "23f17ced0001a01fa7e797a1dc8edd178fa68490f70c1666604ff553ab07f51b"
-            },
-            {
-              "ref": "docs/evidence/cataldo-stability-continuation/continuation.json",
-              "sha256": "6ec9c55dcc642ec6303cae81c17719ea1b298acf3f3e40eb7c2785e998e6cfb6"
-            }
-          ],
-          "scope_sha256": "03e1a9674d428e3e94d529662322d38f95e231dbda3bdeffae7b6f771af2ae25"
-        },
-        {
-          "observed_at": "2026-12-13T17:10:41+00:00",
-          "revision": "881b6f53da431b61d0e9397e6915b72040e117ec",
-          "result": "At 881b6f53d on the CPython 3.14.7 CI interpreter on the compute workstation, test_cataldo_stability_continuation.py passes in one process with no marker filter, within the 58 of 58 above; the stand-in bracket test now requires each of the two samplings to report its own phase step on the guard's side, and a producer that records the first sampling's step alone fails all five rows. The producer and continuation.json are unchanged.",
-          "evidence": [
-            {
-              "ref": "scripts/cataldo_stability_continuation.py",
-              "sha256": "4e585f1f7967f1db275e6c65570f44231a6d82d9ce62e5ca4e1b4dadcf075fce"
-            },
-            {
-              "ref": "tests/scripts/test_cataldo_stability_continuation.py",
-              "sha256": "9e351b99d9027bcb48e112d445e3410ae22d83984897ed97e4713670fa8b882c"
             },
             {
               "ref": "docs/evidence/cataldo-stability-continuation/continuation.json",
@@ -4040,6 +3996,77 @@
             }
           ],
           "scope_sha256": "17b315bf05e2bc546e07f94418e9ce5c412e4df7cbca67e408cb767079f56373"
+        }
+      ]
+    },
+    {
+      "id": "wigner-exponent",
+      "state": "done",
+      "depends_on": [
+        "rotated-impedance"
+      ],
+      "action": "Derive the first logarithm of the unsubtracted physical width for the full rational potential.",
+      "acceptance": "Convergent matching, an exact translated recurrence, a neutral enclosure and a competing numerator control.",
+      "receipts": [
+        {
+          "result": "The full exterior recurrence is translation invariant. The physical running-exponent width has relative logarithmic coefficient -0.1711842788240 within 4e-14 by analytic transfer and interval evaluation. Z3 rejects a counterexample and accepts the numerator mutation.",
+          "observed_at": "2026-12-13T16:48:14+00:00",
+          "revision": "5c55c70015b6ca89d16fb25c3ca0f97ee1c19729",
+          "evidence": [
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/wigner-exponent.md",
+              "sha256": "1d069cd858dda60955f27cfb43bd828e8b5f269e3db35163ec39466e1c5ac7bf"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/wigner-exponent.smt2",
+              "sha256": "b77b8f0c98a4226021e406f2d7d0eb8ad477d62ee97d6fb75022744627816c7e"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/wigner_exponent.py",
+              "sha256": "7116d56e50678fc32db437c053456586a53129439caaf2a4bf7107d9700fa6a1"
+            }
+          ],
+          "scope_sha256": "be3ba9ccc2d8aa8ad05cd4de53960f8ef8db8484e9990c9dbec61b5cbbed17ea"
+        },
+        {
+          "result": "The neutral bracket digest and both published interval widths pass at 160 bits. The matching argument specifies the right half disk and fixes the sign from the throat Wronskian.",
+          "observed_at": "2026-12-13T16:56:17+00:00",
+          "revision": "95fb494d16cae10ae7eed1664302c4b99374c23f",
+          "evidence": [
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/wigner-exponent.md",
+              "sha256": "10707174aeb9884382d79f3d09dadcf02017d9d16e7a320f088d623b08914de2"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/wigner-exponent.smt2",
+              "sha256": "b77b8f0c98a4226021e406f2d7d0eb8ad477d62ee97d6fb75022744627816c7e"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/wigner_exponent.py",
+              "sha256": "9fd4319d6b61c76cd87d153684bea55e844620584424ba95d91605cec1f89c8f"
+            }
+          ],
+          "scope_sha256": "be3ba9ccc2d8aa8ad05cd4de53960f8ef8db8484e9990c9dbec61b5cbbed17ea"
+        },
+        {
+          "result": "The exact energy polynomial and translated inverse-square control pass. Injecting an inverse-square energy term fails the energy identity. The full rational coefficient and the two neutral bounds remain unchanged.",
+          "observed_at": "2026-12-13T17:00:24+00:00",
+          "revision": "c0044fe3ba6ef8e278375ca9f45960f5903adda5",
+          "evidence": [
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/wigner-exponent.md",
+              "sha256": "bdad3f33b000a608398f338b3e676ef7a678c73aec7f72a3908308fc758cdc18"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/wigner-exponent.smt2",
+              "sha256": "b77b8f0c98a4226021e406f2d7d0eb8ad477d62ee97d6fb75022744627816c7e"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/wigner_exponent.py",
+              "sha256": "f3e49903c72d5fdbe4ca86bea189532c50aaf9fad11479b78d1616abb96438b3"
+            }
+          ],
+          "scope_sha256": "be3ba9ccc2d8aa8ad05cd4de53960f8ef8db8484e9990c9dbec61b5cbbed17ea"
         }
       ]
     }

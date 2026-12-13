@@ -20,7 +20,10 @@ each value of the reduction, the sha256 of the pinned script and the SymPy versi
 test files replaces `cws.generic_reduction` with the loader. The loader refuses a copy written for other script bytes
 or another SymPy release, and it rebuilds each value through an allow-list parser: SymPy classes called on literal
 arguments, a string only as the name of a symbol or undefined function, a keyword only as a boolean assumption. A
-string passed to a constructor that sympifies it (`Tuple`) would be evaluated, so it is refused. The audit test
+string passed to a constructor that sympifies it (`Tuple`, also through a nested Python tuple) would be evaluated,
+so the parser takes a string only at the name position of `Symbol` and `Function` and calls only the eleven classes
+srepr writes for the reduction. The copy also carries the sha256 of its values, so an edit that leaves the header in
+place is refused. The audit test
 `test_stored_copy_is_the_live_reduction` compares the stored text with the text the live reduction writes, and the
 self-test gate of the pinned script keeps exercising the live path.
 
@@ -49,7 +52,7 @@ pin, SymPy 1.14.0, one BLAS and OpenMP thread) at 1252f0fb0 with the generated c
 |---|---|
 | P1 | held: equal text under PYTHONHASHSEED 0 and 1; `--check` matches; `--self-test` passes, also under `-O` |
 | P2 | held for two of three: the mismatch test 1.4 s of CPU, the three growth-time cases 2.78 s; missed for `test_phantom_ill_posed_small_grid`, 2.09 s against the predicted 1.5 s (5.14 s before) |
-| P3 | held: 58 passed in 217.7 s in one process with no marker filter, audit tests included |
+| P3 | held: 58 passed in 217.7 s in one process with no marker filter, audit tests included; the run covered five files, the four of the prediction (54 cases) and the copy tests |
 | P4a | held: the audit test fails, and 10 unmarked tests of the two files fail |
 | P4b | held: the loader test fails |
 | P4c | held: the union row fails, the three one-expression rows pass |
@@ -57,6 +60,31 @@ pin, SymPy 1.14.0, one BLAS and OpenMP thread) at 1252f0fb0 with the generated c
 | P5 | pending the hosted run |
 
 The unmarked tests of the five touched files under `-n 4` pass, 38 in 7.76 s, the slowest call 2.65 s.
+
+## Review of the pull request
+
+codex gpt-6.2-sol (high, read-only) and agy gemini-4-neon-high read one brief on `git diff origin/main...5d43e9927`.
+
+| Finding | Reader | Disposition |
+|---|---|---|
+| A string inside a Python tuple passes the top-level string check and reaches `Tuple.__new__` -> `sympify` -> `parse_expr` -> `eval` | both | Fixed: strings only at the name position of `Symbol` and `Function`, at any depth; the table holds the eleven classes the copy uses; the self-test refuses the tuple, nested-tuple and applied-function payloads, and a parser that admits strings everywhere fails it |
+| The loader checks no digest of the values, so replacing `theta_residual` with zero passes `-m 'not audit'` | both | Fixed: `reduction_sha256` of the values, checked by `decode`; an unmarked row refuses an edited value; an unmarked test checks the stored time coefficient against the identity the pinned script requires. A consistent edit of values and digest is caught by the audit test in gate core-615, not by the pull-request lane |
+| The bracket check passes a producer that repeats the coarse step, since every row expects one verdict for both samplings | codex | Fixed: row `edge-at-the-fine-sampling` expects (reliable, unreliable); the repeating mutant fails it |
+| The docstring cites `load`, the test name `test_load_...`; an unused `tmp_path` | agy | Fixed: `decode`, `test_decode_refuses_a_stale_or_edited_copy`, parameter removed |
+| P3 names four files while 58 cases span five | both | Fixed in the result row; the prediction keeps its words |
+| The record has no inbound link | both | Fixed: a row in `docs/archive/reviews/README.md` |
+| Timing comments carry no platform | agy | Fixed: each names the x86-64 compute workstation and CPython 3.14.7 |
+| The receipts say "byte for byte" and "its own step" | both | Fixed: the receipts were rewritten at the final revision |
+| The audit tests of the two files also read the copy | agy | Boundary: the self-test gate of the pinned script runs the live reduction, and the audit test compares the copy with it |
+| `--check` has no gate entry | agy | Boundary: the audit test performs the same comparison inside gate core-615 |
+| P5 should read the full pytest XML, since the 25-entry listing can omit a test | codex | Adopted for P5 |
+| Determinism across platforms is shown on one host | codex | Boundary: srepr orders terms by `default_sort_key` and the values hold no floats, sets or Dummy symbols (agy's inspection); a hosted runner that writes other text fails the audit test |
+
+After the fixes, at the copy of sha256 `0b85e30562391a80fb556cff865e714768d65f6f2805b2f4399d89f1f2f3bea3`: `--out` equal under two hash seeds, `--check` and `--self-test` (also `-O`) pass, mypy and ruff clean, 61 passed in one process with no marker filter, 41 unmarked under `-n 4` in 5.75 s (slowest call 3.14 s).
+
+## Gate seconds of the pinned self-test
+
+`core-cataldo-wormhole-stability-self-test` declared 35.0 s and took 592.5 s through `ci/run_gates.py`, which gives one worker to a gate that names none. With `"workers": "all"` it passes in 180.6 s through `sh ci/runner_image.sh` and `ci/run_gates.py --gates` on the compute workstation (32 slots, numeric stack AVX-512 with OpenBLAS SkylakeX), and the entry declares that value. `ci/premerge_gates.py` selects gates of at most 5 s by default, so the selection is unchanged.
 
 ## Free-model reads of the merged test-budget changes
 

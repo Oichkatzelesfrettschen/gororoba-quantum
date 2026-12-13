@@ -1,11 +1,13 @@
 """Stored copy of the generic reduction of scripts/cataldo_wormhole_stability.py for the pull-request tests.
 
-generic_reduction() linearizes the Einstein equations about a generic static background in SymPy and takes about
-4.2 s of CPU in a cold process, which every cold test worker paid in the first test that built a Cataldo closure.
-The tests read this copy instead. The copy holds the srepr string of each value of the reduction, the sha256 of the
-pinned script and the SymPy version that wrote it. load refuses a copy written for other script bytes or another
-SymPy release, and it rebuilds each value through an allow-list parser that calls SymPy classes on literal arguments
-alone, so the file carries data and no code. No random draw enters.
+generic_reduction() linearizes the Einstein equations about a generic static background in SymPy; measured on the
+x86-64 compute workstation with CPython 3.14.7 and SymPy 1.14.0, it takes 4.2 s of CPU in a cold process, which
+every cold test worker paid in the first test that built a Cataldo closure. The tests read this copy instead. The
+copy holds the srepr string of each value of the reduction, their sha256, the sha256 of the pinned script and the
+SymPy version that wrote it. decode refuses a copy written for other script bytes or another SymPy release, or whose
+values differ from their digest, and it rebuilds each value through a parser that calls the SymPy classes of the
+srepr table on integer and boolean literals, with a string only as the name of a symbol or function. No random draw
+enters.
 
     "$PYTHON" -B -W error scripts/cataldo_reduction_copy.py --out tests/scripts/data/cataldo_generic_reduction.json.gz
     "$PYTHON" -B -W error scripts/cataldo_reduction_copy.py --check tests/scripts/data/cataldo_generic_reduction.json.gz
@@ -41,52 +43,61 @@ def source_sha256() -> str:
     return hashlib.sha256(SOURCE.read_bytes()).hexdigest()
 
 
+def _values_sha256(values: dict[str, str]) -> str:
+    return hashlib.sha256(json.dumps(values, sort_keys=True).encode()).hexdigest()
+
+
 def text(reduction: dict[str, Any]) -> str:
     """The JSON text of the copy; the comparisons read this text, since zlib builds compress it to different bytes."""
+    values = {key: sp.srepr(value) for key, value in reduction.items()}
     body = {
-        "reduction": {key: sp.srepr(value) for key, value in reduction.items()},
+        "reduction": values,
+        "reduction_sha256": _values_sha256(values),
         "script_sha256": source_sha256(),
         "sympy": sp.__version__,
     }
     return json.dumps(body, indent=1, sort_keys=True, allow_nan=False) + "\n"
 
 
-@cache
-def _constructors() -> dict[str, Any]:
-    """Every SymPy class srepr can name: the Basic subclasses the sympy namespace exports, Function among them."""
-    found = {}
-    for name in dir(sp):
-        value = getattr(sp, name)
-        if isinstance(value, type) and issubclass(value, sp.Basic):
-            found[name] = value
-    return found
+# The classes srepr writes for the reduction; a class outside the table is refused.
+CONSTRUCTORS: dict[str, Any] = {
+    cls.__name__: cls
+    for cls in (sp.Add, sp.Mul, sp.Pow, sp.Integer, sp.Rational, sp.Symbol, sp.Function, sp.Derivative, sp.Tuple)
+}
+CONSTRUCTORS.update(exp=sp.exp, sin=sp.sin)
+# Constructors whose first argument is a name: Symbol and Function take it as is, and no other position takes a
+# string, since a constructor that sympifies a string evaluates it (Tuple does, also through a nested tuple).
+NAMED = (sp.Symbol, sp.Function)
 
 
-def _build(node: ast.AST) -> Any:
-    if isinstance(node, ast.Constant) and type(node.value) in (int, str, bool):
+def _build(node: ast.AST, name: bool = False) -> Any:
+    if isinstance(node, ast.Constant) and type(node.value) is str:
+        require(name, "a string outside the name of a symbol or function")
+        return node.value
+    if isinstance(node, ast.Constant) and type(node.value) in (int, bool):
         return node.value
     if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub) and isinstance(node.operand, ast.Constant):
-        require(type(node.operand.value) is int, "a negated literal that is not an integer")
-        return -node.operand.value
+        operand = node.operand.value
+        if type(operand) is not int:
+            raise RuntimeError("a negated literal that is not an integer")
+        return -operand
     if isinstance(node, ast.Tuple):
         return tuple(_build(item) for item in node.elts)
     if isinstance(node, ast.Call):
         if isinstance(node.func, ast.Name):
-            require(node.func.id in _constructors(), f"constructor {node.func.id} is not a SymPy class")
-            func = _constructors()[node.func.id]
+            require(node.func.id in CONSTRUCTORS, f"constructor {node.func.id} is outside the srepr table")
+            func = CONSTRUCTORS[node.func.id]
         else:
             # An applied undefined function, srepr Function('n0')(Symbol('y')).
             func = _build(node.func)
             require(isinstance(func, sp.core.function.UndefinedFunction), "a call of a value that is no function")
-        args = [_build(item) for item in node.args]
-        kwargs = {item.arg: _build(item.value) for item in node.keywords}
-        # A constructor that sympifies a string evaluates it (Tuple does), so a string enters only as the name of a
-        # symbol or undefined function, and a keyword only as a boolean assumption.
-        names = isinstance(func, type) and issubclass(func, (sp.Symbol, sp.Dummy)) or func is sp.Function
-        require(all(type(a) is not str or (i == 0 and names) for i, a in enumerate(args)), "a string outside a name")
-        require(
-            all(key is not None and type(v) is bool for key, v in kwargs.items()), "a keyword that is no assumption"
-        )
+        names = func in NAMED
+        args = [_build(item, name=names and i == 0) for i, item in enumerate(node.args)]
+        kwargs: dict[str, Any] = {}
+        for item in node.keywords:
+            value = _build(item.value)
+            require(item.arg is not None and type(value) is bool, "a keyword that is no boolean assumption")
+            kwargs[str(item.arg)] = value
         return func(*args, **kwargs)
     raise RuntimeError(f"syntax {type(node).__name__} is outside srepr")
 
@@ -103,6 +114,7 @@ def decode(data: bytes) -> dict[str, Any]:
         "the stored reduction was written for other bytes of scripts/cataldo_wormhole_stability.py: rerun --out",
     )
     require(body["sympy"] == sp.__version__, f"the stored reduction was written by SymPy {body['sympy']}: rerun --out")
+    require(body["reduction_sha256"] == _values_sha256(body["reduction"]), "the stored values were edited: rerun --out")
     return {key: parse(value) for key, value in body["reduction"].items()}
 
 
@@ -131,6 +143,11 @@ def self_test() -> None:
         "Integer(1.5)",
         "[1]",
         "Tuple('1 + 1')",
+        "Tuple(('1 + 1',))",
+        "Add((('1 + 1',),), Integer(1))",
+        "Function('f')('1 + 1')",
+        "Float(1)",
+        "Symbol('y', real=1)",
         "Symbol('y', real='True')",
         "Symbol('y', **{'real': True})",
     )

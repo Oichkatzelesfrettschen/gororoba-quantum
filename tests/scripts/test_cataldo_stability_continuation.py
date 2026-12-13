@@ -84,6 +84,15 @@ class StandInShooting:
         return w, w / np.max(np.abs(w))
 
 
+class EdgeAtFineSampling(StandInShooting):
+    """Puts the zero on the lower side at the fine sampling alone, so only that sampling's phase step is large."""
+
+    def matching(self, s2: Any, bc: str) -> tuple[np.ndarray, np.ndarray]:
+        z = np.atleast_1d(np.asarray(s2, dtype=complex))
+        w = z - (self.root + 1.0 if len(z) == 4 * POINTS_COARSE + 1 else self.root)
+        return w, w / np.max(np.abs(w))
+
+
 class DisagreeingShooting(StandInShooting):
     """Encloses the zero at the coarse sampling alone, so the two samplings of bracket_count disagree."""
 
@@ -103,16 +112,28 @@ UNREAD = "unread"
 @pytest.mark.parametrize(
     ("shift", "stand_in", "count", "reliable"),
     [
-        (0.0, StandInShooting(csc.S2_START, 1), 1, True),
-        (0.3, StandInShooting(csc.S2_START, 1), 0, True),
-        (0.0, StandInShooting(csc.S2_START, 2), 2, True),
-        (0.0, StandInShooting(ON_EDGE, 1), UNREAD, False),
-        (0.0, DisagreeingShooting(csc.S2_START, 1), None, True),
+        (0.0, StandInShooting(csc.S2_START, 1), 1, (True, True)),
+        (0.3, StandInShooting(csc.S2_START, 1), 0, (True, True)),
+        (0.0, StandInShooting(csc.S2_START, 2), 2, (True, True)),
+        (0.0, StandInShooting(ON_EDGE, 1), UNREAD, (False, False)),
+        (0.0, EdgeAtFineSampling(ON_EDGE, 1), UNREAD, (True, False)),
+        (0.0, DisagreeingShooting(csc.S2_START, 1), None, (True, True)),
     ],
-    ids=["simple-zero-inside", "zero-outside", "double-zero-inside", "zero-on-the-edge", "samplings-disagree"],
+    ids=[
+        "simple-zero-inside",
+        "zero-outside",
+        "double-zero-inside",
+        "zero-on-the-edge",
+        "edge-at-the-fine-sampling",
+        "samplings-disagree",
+    ],
 )
 def test_bracket_count_winds_once_per_enclosed_zero(
-    shift: float, stand_in: StandInShooting, count: int | str | None, reliable: bool, monkeypatch: pytest.MonkeyPatch
+    shift: float,
+    stand_in: StandInShooting,
+    count: int | str | None,
+    reliable: tuple[bool, bool],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     # The unmarked counterpart of the two audit tests above: the same rectangles and sampling about stand-in matching
     # functions whose zeros are known, so the count, the phase-step guard and the two-sampling agreement run without
@@ -120,8 +141,9 @@ def test_bracket_count_winds_once_per_enclosed_zero(
     monkeypatch.setattr(cws, "_Shooting", lambda closure, l_out, y0: stand_in)
     found = csc.bracket_count(("10", csc.S2_START + shift, 0.05, 200.0, POINTS_COARSE, 0.0))
     steps = found["max_phase_step"]
-    # Each sampling reports its own step, and each must read the guard's verdict.
-    if len(steps) != 2 or any((step < 1.0) != reliable for step in steps):
+    # The steps list the coarse and the fine sampling in that order; the edge-at-the-fine-sampling row gives them
+    # different verdicts, so a list that repeats one sampling's step fails.
+    if len(steps) != 2 or tuple(step < 1.0 for step in steps) != reliable:
         raise AssertionError(f"stand-in rectangle shifted by {shift}: phase steps {steps}, reliable {reliable}")
     if count != UNREAD and found["count"] != count:
         raise AssertionError(f"stand-in rectangle shifted by {shift}: count {count}, reliable {reliable}: {found}")
