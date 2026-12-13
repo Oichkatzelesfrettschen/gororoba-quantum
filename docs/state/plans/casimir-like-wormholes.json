@@ -1407,6 +1407,26 @@
             }
           ],
           "scope_sha256": "03e1a9674d428e3e94d529662322d38f95e231dbda3bdeffae7b6f771af2ae25"
+        },
+        {
+          "observed_at": "2026-12-13T03:24:53+00:00",
+          "revision": "b409873336c278ee71633dc44720c1d0658f4254",
+          "result": "test_cataldo_stability_continuation.py passes 14 of 14 in 124.57 s at b40987333 in one process with no marker filter on the CPython 3.14.7 CI interpreter on the compute workstation; the coarse C = 10 bracket test carries the audit mark beside the 60-point one, and the unmarked counterpart counts brackets about stand-in zeros. The producer and continuation.json are unchanged; the record was neither regenerated nor recomputed.",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_stability_continuation.py",
+              "sha256": "4e585f1f7967f1db275e6c65570f44231a6d82d9ce62e5ca4e1b4dadcf075fce"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_stability_continuation.py",
+              "sha256": "23f17ced0001a01fa7e797a1dc8edd178fa68490f70c1666604ff553ab07f51b"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/continuation.json",
+              "sha256": "6ec9c55dcc642ec6303cae81c17719ea1b298acf3f3e40eb7c2785e998e6cfb6"
+            }
+          ],
+          "scope_sha256": "03e1a9674d428e3e94d529662322d38f95e231dbda3bdeffae7b6f771af2ae25"
         }
       ]
     },
