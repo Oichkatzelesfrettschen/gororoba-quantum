@@ -3998,6 +3998,37 @@
           "scope_sha256": "17b315bf05e2bc546e07f94418e9ce5c412e4df7cbca67e408cb767079f56373"
         }
       ]
+    },
+    {
+      "id": "wigner-exponent",
+      "state": "done",
+      "depends_on": [
+        "rotated-impedance"
+      ],
+      "action": "Derive the first logarithm of the unsubtracted physical width for the full rational potential.",
+      "acceptance": "Convergent matching, an exact translated recurrence, a neutral enclosure and a competing numerator control.",
+      "receipts": [
+        {
+          "result": "The full exterior recurrence is translation invariant. The physical running-exponent width has relative logarithmic coefficient -0.1711842788240 within 4e-14 by analytic transfer and interval evaluation. Z3 rejects a counterexample and accepts the numerator mutation.",
+          "observed_at": "2026-12-13T16:48:14+00:00",
+          "revision": "5c55c70015b6ca89d16fb25c3ca0f97ee1c19729",
+          "evidence": [
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/wigner-exponent.md",
+              "sha256": "1d069cd858dda60955f27cfb43bd828e8b5f269e3db35163ec39466e1c5ac7bf"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/wigner-exponent.smt2",
+              "sha256": "b77b8f0c98a4226021e406f2d7d0eb8ad477d62ee97d6fb75022744627816c7e"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/wigner_exponent.py",
+              "sha256": "7116d56e50678fc32db437c053456586a53129439caaf2a4bf7107d9700fa6a1"
+            }
+          ],
+          "scope_sha256": "be3ba9ccc2d8aa8ad05cd4de53960f8ef8db8484e9990c9dbec61b5cbbed17ea"
+        }
+      ]
     }
   ]
 }
