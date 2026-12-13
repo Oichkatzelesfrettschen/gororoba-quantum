@@ -26,6 +26,11 @@ def readout_diagnostics(words: np.ndarray, prepared: int) -> dict[str, Any]:
     )
 
 
+def replacements(agreement: int, vote: int, sign: int) -> tuple[int, int]:
+    """Fewest arbitrary word substitutions that defeat each strict correct sign."""
+    return max(0, (sign * agreement + 3) // 4), max(0, (sign * vote + 1) // 2)
+
+
 def evaluate(archive: gram_archive.Archive) -> dict[str, Any]:
     """Retain every site, including failures on a void acquisition."""
     sites = len(archive.layouts)
@@ -56,7 +61,8 @@ def evaluate(archive: gram_archive.Archive) -> dict[str, Any]:
     for j, layout in enumerate(archive.layouts):
         low, high = (samples[f"gram_readout_{bit}"][j] for bit in range(2))
         contrasts = [int(((high >> k) & 1).sum()) - int(((low >> k) & 1).sum()) for k in range(4)]
-        first = sum(int((samples[b.name + "_p1"][j] < 4).sum()) for b in blocks)
+        first_counts = {b.name: int((samples[b.name + "_p1"][j] < 4).sum()) for b in blocks}
+        first = sum(first_counts.values())
         total = len(blocks) * SHOTS
         healthy = min(contrasts) * 5 >= 4 * SHOTS and 2 * total <= 5 * first <= 3 * total
         patterns = {}
@@ -69,14 +75,26 @@ def evaluate(archive: gram_archive.Archive) -> dict[str, Any]:
             _, agreement, vote = result.scores
             deferred += int(agreement * vote <= 0)
             wrong += int(agreement * sign < 0 and vote * sign < 0)
-            patterns[block.name] = dict(sign=sign, scores=result.scores, abstentions=result.abstentions)
+            halves = [
+                decode(np.bincount(chunk.astype(np.int64), minlength=16).tolist()).scores
+                for chunk in np.split(words, 2)
+            ]
+            patterns[block.name] = dict(
+                sign=sign,
+                scores=result.scores,
+                abstentions=result.abstentions,
+                first=first_counts[block.name],
+                halves=halves,
+                replacements=replacements(agreement, vote, sign),
+            )
         rows.append(dict(layout=layout, assignment=contrasts, first=first, healthy=healthy, patterns=patterns))
     status = "fail" if failures["agreement"] or failures["vote"] else "pass"
-    if not all(row["healthy"] for row in rows):
-        status = "void"
+    healthy = all(row["healthy"] for row in rows)
     return dict(
         readout=diagnostics,
-        status=status,
+        status=status if healthy else "void",
+        parity=status,
+        healthy=healthy,
         job=archive.job,
         digests=archive.digests,
         shots=SHOTS,

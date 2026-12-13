@@ -2,6 +2,7 @@
 
 import hashlib
 import io
+import itertools
 import json
 from pathlib import Path
 
@@ -32,7 +33,20 @@ def test_standalone() -> None:
 
 @pytest.mark.parametrize(
     "fault",
-    ["shots", "missing", "reference", "seed", "delay", "width", "quota", "layout", "register", "oracle", "cost"],
+    [
+        "shots",
+        "missing",
+        "reference",
+        "seed",
+        "delay",
+        "width",
+        "quota",
+        "layout",
+        "register",
+        "oracle",
+        "cost",
+        "swap",
+    ],
 )
 def test_guard(tmp_path: Path, fault: str) -> None:
     record = json.loads((CASE / "record.json").read_bytes())
@@ -56,12 +70,15 @@ def test_guard(tmp_path: Path, fault: str) -> None:
         group["replicas"][0]["initial_layout"][0] = -1
     elif fault == "register":
         pubs[0]["components"][0]["registers_by_replica"].reverse()
+    elif fault == "swap":
+        group["replicas"][0]["initial_layout"].reverse()
+        (tmp_path / "isa.qpy").write_bytes(run_archive.read_archive(CASE))
     elif fault == "oracle":
         record["compiled_ideal_validation"]["all_candidates_passed"] = False
     else:
         pubs[0]["target_gate_lower_bound_dt"] *= 100000
     (tmp_path / "record.json").write_text(json.dumps(record))
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="compiled measurement order" if fault == "swap" else None):
         gram_transfer_check.verify_standalone(tmp_path, CASE, planning=True)
 
 
@@ -159,3 +176,31 @@ def test_compiled_surface() -> None:
         require([[name] for name in registers] == component["registers_by_replica"], "compiled registers")
         measured = [circuit.find_bit(op.qubits[0]).index for op in circuit.data if op.operation.name == "measure"]
         require(sorted(measured) == sorted(component["physical_qubits"]), "compiled measurement")
+
+
+def test_exact_distance() -> None:
+    # One word has contributions (1,1), (1,0), (-3,-1) or (-3,0).
+    pairs = [(1, 1), (1, 0), (-3, -1), (-3, 0)]
+    for n in range(1, 6):
+        for words in itertools.product(pairs, repeat=n):
+            for sign in (-1, 1):
+                scores = [sum(column) for column in zip(*words, strict=True)]
+                distances = gram_standalone.replacements(scores[0], scores[1], sign)
+                for k, count in enumerate(distances):
+                    worst = min(sign * pair[k] for pair in pairs)
+                    margin = sign * scores[k]
+                    reductions = sorted((sign * pair[k] - worst for pair in words), reverse=True)
+                    expected = next(i for i in range(n + 1) if margin <= sum(reductions[:i]))
+                    require(count == expected, "minimum substitutions")
+
+
+def test_health_does_not_erase_failure() -> None:
+    archive = fixture()
+    for block in basis_blocks():
+        archive.samples[block.name + "_p1"][0] = 0
+        archive.samples[block.name + "_p1"][1] = 15
+    key = next(b.name for b in basis_blocks() if aligned(b)) + "_p2"
+    archive.samples[key][2] = 5
+    report = gram_standalone.evaluate(archive)
+    require(report["status"] == "void" and report["parity"] == "fail", "health and parity")
+    require(not any(site["healthy"] for site in report["sites"][:2]), "offsetting biases")

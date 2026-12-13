@@ -54,10 +54,18 @@ Run from gororoba_quantum with the pinned interpreter for a fresh dry plan.
 "$PYTHON" live_run.py --out ../results/live --groups pathion_gram_transfer --backends ibm_kingston --shots 512 --rep-delay 0.00002 --max-execution-seconds 10 --max-total-execution-seconds 10 --reserve-seconds 20 --min-remaining-seconds 20 --exclude-qubits ibm_kingston:0-4,16 --replica-floor 0.5 --no-isolated-reference --seeds 1 --simulation-threads 3 --seed-transpiler qrng:docs/evidence/anu_qrng/draw-2026-12-13T200237Z.json#0 --seed-simulator qrng:docs/evidence/anu_qrng/draw-2026-12-13T200237Z.json#1
 ```
 
+The default mode plans only. The runner resolves draw paths from the
+repository root and output paths from the working directory. Keep the
+same allocated pair for the binding reproduction. Use the repository
+[wrapper](../../../scripts/approved_run.sh) with one attempt and the
+exact check command from [the contract](case_meta.json) only after
+approval. The wrapper supplies RUN. The planning check precedes the
+mandatory pre-send refresh and the receipt check.
+
 ## Offline readout
 
 After approval, collection and charge reconciliation, run
-`python3 scripts/gram_standalone_report.py RUN CASE` from the root with
+`"$PYTHON" scripts/gram_standalone_report.py RUN CASE` from the root with
 the pinned interpreter and the two record directories. Treat a rejected
 record as void. Each assignment entry is a signed count over 512 shots.
 Each first-moment total has denominator 8192. Each pattern reports the
@@ -70,3 +78,48 @@ covariance. Divide late minus early by 256 for the change in error fraction
 between stored halves. These exploratory diagnostics measure association
 and order sensitivity. Stored position lacks a wall-clock interpretation.
 Shared fluctuations and context dependence can produce similar values.
+
+The [label function](../../../gororoba_quantum/pathion_gram_moment_tower.py)
+sets the sign before scoring. A vote abstains on equal data and reference
+bits. Consensus defers a tie or split sign. Each executed member must have
+a false calibration-change flag during its shots. This check leaves drift
+between circuits unresolved. The first-moment gate averages patterns
+within a site. Opposite errors across patterns can cancel, so retain
+individual counts without changing the prespecified eligibility test.
+
+## Sensitivity and limits
+
+Report health and the observed parity outcome separately even on a void
+job. Record first moments by pattern, scores on each stored half and
+the minimum number of arbitrary word replacements needed to turn a
+strict correct result into a tie or an error. These exploratory checks
+leave the primary decision unchanged.
+
+Let s be the true label sign. For agreement the distance is
+max(0, ceil(s A / 4)). Equal and opposite selectors contribute 1 and
+−3 respectively. Replacing a favorable word reduces the signed margin
+by four. For vote the contributions are 1, 0 and −1. The distance is
+max(0, ceil(s V / 2)). A positive margin has enough favorable words
+to attain the bound by replacing each with an opposite word.
+
+The [offline replay](../../../scripts/gram_substitution_distances.py)
+reports the minimum distance for each rule in stored batches of 512.
+Rows follow the original manifest and the retained prefix job.
+
+| Job | Batches | Agreement | Vote |
+|---|---:|---:|---:|
+| dc65flmq4uuc73ab3qtg | 3840 | 30 | 67 |
+| dcepuo7amn1s73arumlg | 3840 | 54 | 70 |
+| dc65eodhdvas73brvcng | 4096 | 50 | 62 |
+| dc65f72nj2vs73dmanjg | 3840 | 35 | 21 |
+| dcf43alorb1c738ulo5g | 4352 | 64 | 69 |
+
+These are sensitivity counts on five long jobs. They provide no bound
+on the probability of a change in calibration. Even an illustrative
+independent error probability of 0.001 per pattern and site gives only
+1 − 0.999^256, about 22.6%, for seeing any failure at the planned width.
+The shared exposure prevents treating that calculation as measured power.
+
+The [historical pricing comparison](../2026-11-29T063605.864320Z/CASE.md)
+supplies 1.36 from one billed-to-modeled ratio. The two-second term
+models fixed overhead. A short job can have a different billing ratio.

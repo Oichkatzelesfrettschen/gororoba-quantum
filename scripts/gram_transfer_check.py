@@ -6,6 +6,7 @@ import json
 import math
 import os
 from pathlib import Path
+from typing import Any
 
 import check_case_contract
 import preflight_check
@@ -54,7 +55,11 @@ def _verify(run: Path, case: Path, *, planning: bool, standalone: bool) -> float
             and meta["ibm"]["reserve_seconds"] == 20
             and meta["ibm"]["rep_delay_s"] == 20e-6
             and meta["ibm"]["family"] == "pathion_gram_transfer"
-            and meta["ibm"]["readout_pair_in_job"] is True,
+            and meta["ibm"]["readout_pair_in_job"] is True
+            and meta["ibm"]["pin_layout"] is False
+            and meta["ibm"]["exclude_qubits"] == [0, 1, 2, 3, 4, 16]
+            and meta["ibm"]["check_cmd"]
+            == f'"$PYTHON" ../scripts/gram_standalone_check.py ../results/live/{case.name}',
             "standalone contract mismatch",
         )
         require(
@@ -134,7 +139,12 @@ def _verify(run: Path, case: Path, *, planning: bool, standalone: bool) -> float
 
         science = {b.name + suffix for b in basis_blocks() for suffix in ("_p1", "_p2")}
         require(science | {"gram_readout_0", "gram_readout_1"} == set(expected), "wrong standalone membership")
-        require(budget["jobs"][0]["pubs"] == count, "wrong job size")
+        require(
+            budget["jobs"]
+            == [dict(backend="ibm_kingston", kind="static", batch_index=1, pubs=count, ceiling_seconds=ceiling)]
+            and budget["combined_ceiling_seconds"] == ceiling,
+            "wrong job envelope",
+        )
     members = {m["name"]: m for m in group["members"]}
     require(len(group["members"]) == len(members) == len(expected), "member count")
     for name, pub, template in zip(expected, pubs, reference["execution_pubs"], strict=True):
@@ -203,7 +213,36 @@ def _verify(run: Path, case: Path, *, planning: bool, standalone: bool) -> float
         record["policy"]["rep_delay_seconds"] + 4e-9 * p["target_gate_lower_bound_dt"] for p in pubs
     )
     require(1.36 * seconds <= expected_seconds, "estimate exceeds case")
+    if standalone:
+        check_wiring(run, record)
     return float(seconds)
+
+
+def check_wiring(run: Path, record: dict[str, Any]) -> None:
+    """Each recorded bit must measure its own initial physical wire."""
+    import io
+
+    from qiskit import qpy
+
+    import run_archive
+
+    circuits = qpy.load(io.BytesIO(run_archive.read_archive(run)))
+    replicas = record["groups"][0]["replicas"]
+    wires = [q for replica in replicas for q in replica["initial_layout"]]
+    for circuit, pub in zip(circuits, record["execution_pubs"], strict=True):
+        registers = [[reg.name] for reg in circuit.cregs]
+        require(
+            circuit.name == pub["name"]
+            and registers == pub["components"][0]["registers_by_replica"]
+            and all(reg.size == 4 for reg in circuit.cregs),
+            "compiled registers",
+        )
+        pairs = sorted(
+            (circuit.find_bit(op.clbits[0]).index, circuit.find_bit(op.qubits[0]).index)
+            for op in circuit.data
+            if op.operation.name == "measure"
+        )
+        require(pairs == list(enumerate(wires)), "compiled measurement order")
 
 
 if __name__ == "__main__":

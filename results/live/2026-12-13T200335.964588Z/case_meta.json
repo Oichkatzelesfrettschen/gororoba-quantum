@@ -19,7 +19,8 @@
   ],
   "preregistered_readings": [
     "Full 512-shot agreement and vote per site and pattern",
-    "Original baseline and consensus deferrals"
+    "Original baseline and consensus deferrals",
+    "Exploratory word substitution distances, first moments by pattern, stored half scores and assignment error covariance"
   ],
   "void_rules": [
     "Incomplete data, within-circuit calibration change, any assignment contrast below 0.8 or site first mean outside [0.4,0.6]"
