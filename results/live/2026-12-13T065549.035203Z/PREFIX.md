@@ -46,7 +46,42 @@ reference. Physical attribution still needs matched isolation of both
 classes. The [phase analysis](../../../docs/evidence/gram-phase-controls/README.md)
 shows why the signed classification leaves continuous phases open.
 
+### Placement controls
+
+Each mask column gives the signed parity sum over eight patterns and
+8,192 shots per pattern. Divide by 65,536 for the site mean. A denotes
+aligned patterns and M denotes misaligned patterns. Each wire column
+gives assignment contrast times 8,192 in register order. All sites qualify.
+
+| Site | A5 | A9 | M5 | M9 | Wire 0 | Wire 1 | Wire 2 | Wire 3 |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 328 | 478 | 66 | 756 | 8025 | 8098 | 8138 | 8041 |
+| 1 | 814 | 830 | -712 | 0 | 8067 | 8107 | 7931 | 8083 |
+| 2 | 178 | 182 | -214 | 164 | 8132 | 8124 | 8094 | 8092 |
+| 3 | 652 | 638 | -50 | -110 | 8092 | 7928 | 7812 | 7904 |
+| 4 | 32 | 242 | 118 | -252 | 7585 | 8037 | 7878 | 8087 |
+| 5 | -196 | -200 | -32 | 204 | 8013 | 8093 | 7991 | 7908 |
+| 6 | 280 | 442 | 596 | 82 | 7837 | 8091 | 7615 | 8076 |
+| 7 | 328 | 668 | -42 | 302 | 7809 | 7035 | 7976 | 7907 |
+| 8 | 438 | 542 | 148 | -100 | 7945 | 8106 | 8076 | 7875 |
+| 9 | -60 | -18 | 190 | 296 | 8107 | 8081 | 8074 | 8047 |
+| 10 | 758 | 724 | 132 | -254 | 8083 | 8094 | 8033 | 8106 |
+| 11 | 210 | 262 | -20 | -192 | 8035 | 7947 | 7940 | 8044 |
+| 12 | 916 | 950 | 54 | -500 | 8092 | 8115 | 7939 | 8036 |
+| 13 | 316 | 284 | 68 | -68 | 8023 | 8091 | 8069 | 7840 |
+| 14 | 16 | -2 | -54 | 176 | 7982 | 7997 | 8088 | 7782 |
+| 15 | 500 | 670 | -512 | 278 | 8131 | 8066 | 7886 | 7906 |
+| 16 | 768 | 714 | 104 | -128 | 7869 | 7368 | 7745 | 7549 |
+
+The packed minus isolated spectrum in mask order 0 through 15 is
+`0, 82, 254, 40, -138, 20, 104, 94, 42, 132, 52, -82, 24, 182, 54, 52`.
+
 ## Exploratory reconstruction
+
+For each pooled pattern the linear term is 4P(00) − 1. The normalized
+term is W[12] / (W[12] + W[15]), where W sums parity signs over the
+selected wires. Both estimates sum terms with the same block multiplicities.
+A rounding miss means an absolute error of at least one half.
 
 Across the 17 operands the linear estimate misses 13 rounded nullities.
 The normalized estimate misses zero. Mean absolute errors are 1.247162
