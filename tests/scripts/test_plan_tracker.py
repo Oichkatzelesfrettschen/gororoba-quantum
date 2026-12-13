@@ -560,6 +560,15 @@ def test_radial_review_clauses(root: Path) -> None:
     (root / path).write_text(records.encoded(item))
     invoke(root, "check")
     base = commit(root, "plans: preserve radial review wording")
+    backdated = rerun | {"observed_at": "2026-10-22T12:00:00Z", "result": "Stability passes."}
+    step["receipts"].append(backdated)
+    with pytest.raises(ValueError, match="predates required clauses"):
+        records.validate(root, {item["id"]: item})
+    step["receipts"].pop()
+    step["receipts"].insert(0, backdated)
+    if not any("precedes required" in issue for issue in tracker.closure_findings(root, {item["id"]: item}, base)):
+        raise RuntimeError("inserting before a declaration bypasses its clauses")
+    step["receipts"].pop(0)
     first.pop("required_clauses")
     rerun["result"] = "Stability passes."
     tracker.publish(root, {}, item)

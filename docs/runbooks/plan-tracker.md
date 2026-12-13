@@ -57,13 +57,14 @@ The selector recognizes a unique, case-sensitive ATX heading (one to six hashes,
 spaces, optional closing hashes) outside backtick and tilde fences. It hashes the original bytes from
 that line through the line before the next heading of equal or higher rank, including subheadings and
 trailing whitespace. A sibling edit leaves the receipt fresh. Changes inside, deletion and duplicate
-titles require revalidation. Use whole files for Setext, nested containers or cross-section reviews.
+titles require revalidation. Use whole files for Setext, HTML comments, nested containers or cross-section reviews.
 
 A receipt may declare `"required_clauses": ["both commands exit 0", "kernel digest matches bit for bit"]`.
 Each phrase must occur in that result and every later result of the same step or plan, ordered by
 observation time and then list position. The check folds case and whitespace and respects word boundaries.
 It checks wording only. Reviewers verify meaning, including negation, against the evidence.
 Reword surrounding prose freely. Keep declaring receipts in history so `check --base` can verify them.
+Append reruns after declaring receipts and keep their timestamps at or after the latest declaration.
 Existing receipts acquire neither narrower evidence nor new wording obligations retroactively.
 
 For JSON, `FILE.json#COLLECTION/FIELD=VALUE` selects the single object of the top-level array `COLLECTION` whose string

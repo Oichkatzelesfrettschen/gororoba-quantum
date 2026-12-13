@@ -171,15 +171,27 @@ def closure_findings(root: Path, plans: dict[str, dict[str, Any]], base: str) ->
     for name in sorted(before.keys() | plans.keys()):
         plan = plans.get(name, {})
         previous = before.get(name, {})
-        known = receipts_of(previous)
-        # Preserve the original declaration even if a replacement omits its metadata.
-        current = receipts_of(plan)
-        for owner, prior in known:
-            if prior.get("required_clauses") and (owner, prior) not in current:
-                findings.append(f"{name}: {owner}: removed receipt with required clauses")
+        known = {(owner, records.digest(r)): r for owner, r in receipts_of(previous)}
+        current = {(owner, records.digest(r)): r for owner, r in receipts_of(plan)}
+        # A replacement cannot evade an earlier declaration by deleting it or backdating its result.
+        protected: Counter[str] = Counter()
+        for key, prior in known.items():
+            if prior.get("required_clauses"):
+                protected[key[0]] += 1
+                if key not in current:
+                    findings.append(f"{name}: {key[0]}: removed receipt with required clauses")
         if not plan:
             continue
-        added = [(owner, receipt) for owner, receipt in current if (owner, receipt) not in known]
+        added = []
+        for key, entry in current.items():
+            owner = key[0]
+            if key in known:
+                if entry.get("required_clauses"):
+                    protected[owner] -= 1
+                continue
+            if protected[owner] > 0:
+                findings.append(f"{name}: {owner}: new receipt precedes required clauses")
+            added.append((owner, entry))
         if not added and (plan["state"] != "closed" or previous.get("state") == "closed"):
             continue
         findings += [f"{name}: {line}" for line in records.receipt_freshness(root, plan)]

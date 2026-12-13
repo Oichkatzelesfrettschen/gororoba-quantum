@@ -177,13 +177,22 @@ def check_receipts(root: Path, receipts: Any, scope: str, closed: bool = False) 
                 selector(evidence["ref"])
             require(bool(HEX.fullmatch(evidence["sha256"])), "evidence digest needs SHA-256")
 
+    declared = None
+    for entry in receipts:
+        when = observed(entry["observed_at"])
+        if declared is not None:
+            require(when >= declared, "receipt predates required clauses")
+        if entry.get("required_clauses"):
+            declared = when
+
     required: dict[str, re.Pattern[str]] = {}
     for receipt in sorted(receipts, key=lambda entry: observed(entry["observed_at"])):
         for clause in receipt.get("required_clauses", []):
             phrase = " ".join(clause.casefold().split())
             if phrase not in required:
                 end = r"(?!\w|\.\d)" if phrase[-1].isdigit() else r"(?!\w)"
-                required[phrase] = re.compile(r"(?<!\w)" + re.escape(phrase) + end)
+                start = r"(?<!\w)(?<!\d\.)(?<![+-])" if phrase[0].isdigit() else r"(?<!\w)"
+                required[phrase] = re.compile(start + re.escape(phrase) + end)
         if required:
             result = " ".join(receipt["result"].casefold().split())
             for phrase, pattern in required.items():
@@ -216,7 +225,11 @@ def section_digest(content: bytes, title: str) -> str | None:
         depth = len(heading[1])
         if depth <= level and end == len(lines):
             end = index
-        if re.sub(r"[ \t]+#+[ \t]*$", "", heading[2]).strip() == title:
+        label = heading[2].rstrip(" \t")
+        unmarked = label.rstrip("#")
+        if unmarked.endswith((" ", "\t")):
+            label = unmarked
+        if label.strip() == title:
             if level:
                 return None
             start, level = index, depth
