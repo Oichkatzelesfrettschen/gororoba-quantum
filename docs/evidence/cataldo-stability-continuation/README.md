@@ -1,5 +1,7 @@
 # Continuation of the Cataldo stiffness pair, odd branch, and the compact quantum-inequality window
 
+- [Impedance and finite counts](impedance.md) tracks the successor bounds and their acceptance tests.
+
 - `continuation.json` is the record that `scripts/cataldo_stability_continuation.py --out FILE` writes after
   `validate()` passes. It holds the even-mode pair of the stiffness law tracked from C = 10 down to C = 3.28125,
   short of the neutral root near C = 3.277 (each accepted step with its root, Newton distance, residual, predictor error,
