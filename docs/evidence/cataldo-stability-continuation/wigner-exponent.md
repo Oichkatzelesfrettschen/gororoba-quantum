@@ -105,6 +105,14 @@ and $(1+2\mu)P_{12}=a+P_{10}+bP_{02}$. The diagonal receives
 $bP_{12}$ as well as $aP_{10}+P_{20}+cP_{02}$. This mixed term matters
 even when the energy has a constant coefficient.
 
+A direct control uses $V=B/(x+g)^2$ with $a=0$. Translating to $x+g$
+leaves a pure inverse square and a constant energy, hence an unchanged
+Bessel index. Here $b=-2Bg$ and $c=3Bg^2$. The proposed quadratic
+numerator cancels the quartic exactly. The competing numerator leaves
+a nonzero term for $g\ne0$. An extra energy term $e\kappa^2/x^2$
+would instead add $e/\mu$ to $\gamma$ through bidegree $(2,2)$.
+The exact energy polynomial excludes that term.
+
 ## Outgoing matching
 
 First take positive real $\kappa$. Fix $0<y_0<\epsilon$ and use $y\ge y_0$.
@@ -147,7 +155,9 @@ $$
 by digamma reflection. The scaled and unscaled columns differ by
 $\kappa^{1/2\pm\nu}$. Thus at a fixed large $r$ the exact ratio is
 $T=\kappa^{2\nu}g$. A common normalization of the outgoing column cancels.
-The unscaled columns are analytic in $z$ there. Continuation on a compact
+The unscaled columns are analytic in $z$ there. The static denominator
+of $x^2V$ is $576(x+1)^2(3x+4)^2$. The positive axis is regular
+and the throat powers $-1/4,5/4$ differ by $3/2$. Continuation on a compact
 radial interval and expansion in the nonresonant throat basis preserve
 analyticity. Fix $r_0>\max(R,1/\epsilon)$ in the overlap. Shrink the parameter
 disk so $|\kappa|<\min(\epsilon y_0,y_0/R,\epsilon/r_0)$ and $g$ is
