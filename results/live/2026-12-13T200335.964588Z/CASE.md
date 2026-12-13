@@ -123,3 +123,8 @@ The shared exposure prevents treating that calculation as measured power.
 The [historical pricing comparison](../2026-11-29T063605.864320Z/CASE.md)
 supplies 1.36 from one billed-to-modeled ratio. The two-second term
 models fixed overhead. A short job can have a different billing ratio.
+
+The [review record](../../../docs/archive/reviews/gram-standalone-transfer/record.md)
+documents the control challenges and their disposition. Set
+`GOROROBA_WORKERS=3` for ordered placement and archive replay or
+`GOROROBA_WORKERS=1` for the serial check.

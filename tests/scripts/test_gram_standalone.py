@@ -204,3 +204,17 @@ def test_health_does_not_erase_failure() -> None:
     report = gram_standalone.evaluate(archive)
     require(report["status"] == "void" and report["parity"] == "fail", "health and parity")
     require(not any(site["healthy"] for site in report["sites"][:2]), "offsetting biases")
+
+
+def test_ordered_reduction(monkeypatch: pytest.MonkeyPatch) -> None:
+    archive = fixture()
+    key = next(b.name for b in basis_blocks() if aligned(b)) + "_p2"
+    archive.samples[key][1] = 0
+    archive.samples[key][-1] = 5
+    monkeypatch.setenv("GOROROBA_WORKERS", "1")
+    serial = gram_standalone.evaluate(archive)
+    monkeypatch.setenv("GOROROBA_WORKERS", "2")
+    mapped = gram_standalone.evaluate(archive)
+    require(serial == mapped, "worker count changes scores")
+    require([row["layout"] for row in mapped["sites"]] == archive.layouts, "site order")
+    require(mapped["deferred"] == mapped["wrong_accepted"] == 1, "loss reduction")
