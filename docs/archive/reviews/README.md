@@ -10,6 +10,8 @@ repository-relative; a branch name stands for its worktree.
 | [Quandela submission state](quandela-descriptor-state/record.md) | Descriptor transport, lock location, crash durability and reviewed attempt replay |
 | [Strict Gram tail](gram-tail-series/record.md) | Threshold continuity, complex blocks, recursive traces and quadrature controls |
 | [Slice certificates](slice-certificates/record.md) | Stability costs, shear control, newest-unit lift and kernel compression |
+| [Cataldo Wigner exponent](cataldo-wigner/record.md) | Full exterior tail, translated recurrence and running width |
+| [Cataldo Wigner claims](cataldo-wigner-claims/record.md) | Evidence classes, analytic assumptions and the remaining physical specialization |
 | [cataldo-femtometer-gap-resolved/record.md](cataldo-femtometer-gap-resolved/record.md) | codex gpt-6.2-sol at medium and then at high, substitute readers for the out-of-quota Neon seat (agy Sonnet high, grok high, five free opencode models), then the Advisor, on the femtometer gap relabel and its eight rerun receipts |
 | [cataldo-plan-acceptance-rerun/record.md](cataldo-plan-acceptance-rerun/record.md) | codex gpt-6.2-sol and agy Neon at medium and then at high, with the Advisor after each round, on the receipts of eight Cataldo plan steps from a rerun of their acceptance checks |
 | [research-state-a5-maximum-proved/record.md](research-state-a5-maximum-proved/record.md) | codex gpt-6.2-sol medium and agy Neon medium, then the Advisor, on the citation of the Lean and Rocq proofs of the A_5 maximum, the Rocq evidence entries and the pin move (PR 1248) |
