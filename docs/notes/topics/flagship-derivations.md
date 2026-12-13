@@ -112,6 +112,7 @@ pathion kernel map, a different circuit family from conditional Ramsey.
   `core-cataldo-outer-tail-riccati-self-test`, `core-cataldo-outer-tail-riccati-replay`,
   `core-cataldo-tangential-sweep-self-test`, `core-cataldo-tangential-sweep-replay`,
   `core-cataldo-outer-connection` ([transfer bound](../../evidence/cataldo-stability-continuation/outer-connection-limits.md)),
+  `core-cataldo-impedance` ([Newton disks and rectangle](../../evidence/cataldo-stability-continuation/impedance.md)),
   `core-cataldo-threshold-wronskian-self-test`, `core-cataldo-threshold-wronskian-replay`,
   `core-cataldo-exotic-source-bounds-self-test`, `core-cataldo-exotic-source-bounds-replay`,
   `core-cataldo-throat-hypotheses-self-test`, `core-cataldo-throat-hypotheses-replay`,

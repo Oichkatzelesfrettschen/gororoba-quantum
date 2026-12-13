@@ -19017,6 +19017,49 @@
       "depends_on": [],
       "supersedes": [],
       "superseded_by": null
+    },
+    {
+      "id": "cataldo-rectangle-crossings",
+      "statement": "For the even radial stiffness law the real mode crosses Re s = 0.0007 at C in (3.277020, 3.277021). The conjugate pair crosses at C in (4.21044, 4.21045). The rectangle with right edge 2 and imaginary limits plus and minus 3 has successive windings 1, 0 and 2.",
+      "domain": "geometry",
+      "evidence_class": "numerical or stochastic simulation",
+      "status": "established",
+      "boundary": "The count on [16/5, 10] uses the analytic index-one classification, the neutral enclosure and the rotated energy estimates. The winding is undefined at the two contact stiffnesses.",
+      "evidence": [
+        {
+          "path": "docs/evidence/cataldo-stability-continuation/impedance.py",
+          "sha256": "3b7fddfd042e4763b49903f5ad5156124c6fdd503afa63e0749ee61c77beabee"
+        },
+        {
+          "path": "docs/evidence/cataldo-stability-continuation/impedance_bounds.py",
+          "sha256": "f0255e76eab06b86242becce4a75e03ecc70a05ea9e1fca182df561ee15e669b"
+        },
+        {
+          "path": "docs/evidence/cataldo-stability-continuation/winding.py",
+          "sha256": "374157b03687cb6723e19271a997f460fbb6f3c09f8ca8ecfc3a594985d3cdcf"
+        },
+        {
+          "path": "docs/evidence/cataldo-stability-continuation/impedance-cover.txt",
+          "sha256": "024ccecb7a0c9a9af7103527015da226b36e47ca18507be3637a9fd00c3c3b9f"
+        }
+      ],
+      "documents": [
+        "docs/evidence/cataldo-stability-continuation/impedance.md",
+        "docs/evidence/cataldo-stability-continuation/finite-part-comparison.md"
+      ],
+      "gates": {
+        "core-cataldo-impedance": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "The rational radial equation at omega = 3 with the even throat condition and the decaying exterior line."
+      ],
+      "depends_on": [
+        "cataldo-threshold-wronskian-replay"
+      ],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": []
     }
   ]
 }

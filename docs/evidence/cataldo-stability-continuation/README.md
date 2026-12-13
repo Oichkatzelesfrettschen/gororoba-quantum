@@ -1,5 +1,7 @@
 # Continuation of the Cataldo stiffness pair, odd branch, and the compact quantum-inequality window
 
+- [Impedance and finite counts](impedance.md) tracks the successor bounds and their acceptance tests.
+
 - `continuation.json` is the record that `scripts/cataldo_stability_continuation.py --out FILE` writes after
   `validate()` passes. It holds the even-mode pair of the stiffness law tracked from C = 10 down to C = 3.28125,
   short of the neutral root near C = 3.277 (each accepted step with its root, Newton distance, residual, predictor error,
@@ -76,7 +78,7 @@ of the radial-stability section) reads both.
   that alone carries the contraction ([whittaker_derivative_bound.py](whittaker_derivative_bound.py), record
   `whittaker-derivative-bound.json`; predictions D1 to D3 pass, largest 1.01710).
   [The uniform amplitude bound](whittaker-amplitude.md) derives a sector bound for the comparison solution
-  by changing the radial coordinate. At radius 15 it gives c_1 at most sqrt(49/45). The inward leg remains open.
+  by changing the radial coordinate. At radius 15 it gives c_1 at most sqrt(49/45). The [inward transfer](outer-connection-limits.md) bounds both components.
 
 ## Counting roots past the last accepted step
 

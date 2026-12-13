@@ -8,6 +8,7 @@ repository-relative; a branch name stands for its worktree.
 | Report | Subject |
 |---|---|
 | [Quandela submission state](quandela-descriptor-state/record.md) | Descriptor transport, lock location, crash durability and reviewed attempt replay |
+| [Strict Gram tail](gram-tail-series/record.md) | Threshold continuity, complex blocks, recursive traces and quadrature controls |
 | [Slice certificates](slice-certificates/record.md) | Stability costs, shear control, newest-unit lift and kernel compression |
 | [cataldo-femtometer-gap-resolved/record.md](cataldo-femtometer-gap-resolved/record.md) | codex gpt-6.2-sol at medium and then at high, substitute readers for the out-of-quota Neon seat (agy Sonnet high, grok high, five free opencode models), then the Advisor, on the femtometer gap relabel and its eight rerun receipts |
 | [cataldo-plan-acceptance-rerun/record.md](cataldo-plan-acceptance-rerun/record.md) | codex gpt-6.2-sol and agy Neon at medium and then at high, with the Advisor after each round, on the receipts of eight Cataldo plan steps from a rerun of their acceptance checks |
