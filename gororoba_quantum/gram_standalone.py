@@ -1,0 +1,88 @@
+"""Score one independent 512-shot Kingston job after acquisition checks."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import numpy as np
+
+import gram_archive
+from gram_decoder import RULES, decode, require
+from pathion_gram_moment_tower import aligned, basis_blocks
+
+SHOTS = 512
+
+
+def readout_diagnostics(words: np.ndarray, prepared: int) -> dict[str, Any]:
+    """Return exact pair and stored-order contrasts for any-bit assignment errors."""
+    errors = (words != prepared).astype(np.int64)
+    totals = errors.sum(axis=1)
+    numerator = SHOTS * (errors @ errors.T) - np.outer(totals, totals)
+    half = SHOTS // 2
+    return dict(
+        errors=totals.tolist(),
+        covariance_numerator=numerator.tolist(),
+        late_minus_early=(errors[:, half:].sum(axis=1) - errors[:, :half].sum(axis=1)).tolist(),
+    )
+
+
+def evaluate(archive: gram_archive.Archive) -> dict[str, Any]:
+    """Retain every site, including failures on a void acquisition."""
+    sites = len(archive.layouts)
+    blocks = basis_blocks()
+    expected = {b.name + suffix for b in blocks for suffix in ("_p1", "_p2")}
+    expected.update(["gram_readout_0", "gram_readout_1"])
+    samples = archive.samples
+    require(
+        archive.backend == "ibm_kingston"
+        and archive.transfer
+        and archive.shots == SHOTS
+        and 8 <= sites <= 39
+        and samples.keys() == expected,
+        "wrong acquisition",
+    )
+    for words in samples.values():
+        require(
+            words.shape == (sites, SHOTS)
+            and words.dtype.kind in "iu"
+            and int(words.min()) >= 0
+            and int(words.max()) < 16,
+            "invalid samples",
+        )
+    diagnostics = [readout_diagnostics(samples[f"gram_readout_{bit}"], 15 * bit) for bit in (0, 1)]
+    rows = []
+    failures = dict.fromkeys(RULES, 0)
+    deferred = wrong = 0
+    for j, layout in enumerate(archive.layouts):
+        low, high = (samples[f"gram_readout_{bit}"][j] for bit in range(2))
+        contrasts = [int(((high >> k) & 1).sum()) - int(((low >> k) & 1).sum()) for k in range(4)]
+        first = sum(int((samples[b.name + "_p1"][j] < 4).sum()) for b in blocks)
+        total = len(blocks) * SHOTS
+        healthy = min(contrasts) * 5 >= 4 * SHOTS and 2 * total <= 5 * first <= 3 * total
+        patterns = {}
+        for block in blocks:
+            words = samples[block.name + "_p2"][j]
+            result = decode(np.bincount(words.astype(np.int64), minlength=16).tolist())
+            sign = 1 if aligned(block) else -1
+            for rule, value in zip(RULES, result.scores, strict=True):
+                failures[rule] += int(sign * value <= 0)
+            _, agreement, vote = result.scores
+            deferred += int(agreement * vote <= 0)
+            wrong += int(agreement * sign < 0 and vote * sign < 0)
+            patterns[block.name] = dict(sign=sign, scores=result.scores, abstentions=result.abstentions)
+        rows.append(dict(layout=layout, assignment=contrasts, first=first, healthy=healthy, patterns=patterns))
+    status = "fail" if failures["agreement"] or failures["vote"] else "pass"
+    if not all(row["healthy"] for row in rows):
+        status = "void"
+    return dict(
+        readout=diagnostics,
+        status=status,
+        job=archive.job,
+        digests=archive.digests,
+        shots=SHOTS,
+        rules=RULES,
+        failures=failures,
+        deferred=deferred,
+        wrong_accepted=wrong,
+        sites=rows,
+    )

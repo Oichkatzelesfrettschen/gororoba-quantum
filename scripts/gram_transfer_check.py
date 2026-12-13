@@ -17,6 +17,15 @@ def require(condition: bool, message: str) -> None:
 
 
 def verify(run: Path, case: Path, *, planning: bool = False) -> float:
+    return _verify(run, case, planning=planning, standalone=False)
+
+
+def verify_standalone(run: Path, case: Path, *, planning: bool = False) -> float:
+    """Check the independent exposure with its own cost and acquisition rules."""
+    return _verify(run, case, planning=planning, standalone=True)
+
+
+def _verify(run: Path, case: Path, *, planning: bool, standalone: bool) -> float:
     require(
         not check_case_contract.check_case_dir(case, require_approval=not planning), "invalid case or missing approval"
     )
@@ -28,7 +37,38 @@ def verify(run: Path, case: Path, *, planning: bool = False) -> float:
             record["state"] == "planned" and "submission" not in record and "pre_send_check_command" not in record,
             "planning view only",
         )
-    require(record["shots"] == 8192 and record["policy"]["rep_delay_seconds"] == 20e-6, "wrong exposure")
+    shots, ceiling, expected_seconds = (512, 10, 5) if standalone else (8192, 20, 12)
+    if standalone:
+        import qrng_seeds
+
+        meta = json.loads((case / "case_meta.json").read_text())
+        policy = record["policy"]
+        require(
+            meta["case_id"] == "kingston-gram-standalone"
+            and meta["backend"] == "ibm_kingston"
+            and meta["shots"] == shots
+            and meta["expected_seconds"] == expected_seconds
+            and meta["qrng_seed_refs"] == [policy["seed_transpiler"], policy["seed_simulator"]]
+            and meta["ibm"]["account"] == "default"
+            and meta["ibm"]["max_total_execution_seconds"] == meta["ibm"]["max_execution_seconds"] == ceiling
+            and meta["ibm"]["reserve_seconds"] == 20
+            and meta["ibm"]["rep_delay_s"] == 20e-6
+            and meta["ibm"]["family"] == "pathion_gram_transfer"
+            and meta["ibm"]["readout_pair_in_job"] is True,
+            "standalone contract mismatch",
+        )
+        require(
+            policy["min_remaining_seconds"] == 20
+            and policy["local_compute"]["threads"] == 3
+            and policy["isolated_reference"] is False
+            and policy["seeds"] == 1
+            and policy["joint_candidates"] == 3
+            and policy["dd"] is None
+            and policy["twirl"] is False
+            and policy["operator_excluded_qubits"] == {"ibm_kingston": [0, 1, 2, 3, 4, 16]},
+            "standalone policy mismatch",
+        )
+    require(record["shots"] == shots and record["policy"]["rep_delay_seconds"] == 20e-6, "wrong exposure")
     (timing,) = record["execution_contract"]["backends"]
     require(
         timing["name"] == "ibm_kingston"
@@ -41,14 +81,14 @@ def verify(run: Path, case: Path, *, planning: bool = False) -> float:
     budget = record["budget_plan"]
     require(
         budget["jobs"] == reference["budget_plan"]["jobs"]
-        and budget["max_total_execution_seconds"] == 20
+        and budget["max_total_execution_seconds"] == ceiling
         and budget["reserve_seconds"] == 20,
         "job envelope changed",
     )
     require(
-        record["policy"]["max_execution_seconds"] == 20
+        record["policy"]["max_execution_seconds"] == ceiling
         and len(budget["jobs"]) == 1
-        and budget["jobs"][0]["ceiling_seconds"] == 20
+        and budget["jobs"][0]["ceiling_seconds"] == ceiling
         and budget["admitted"] is True,
         "invalid job ceiling",
     )
@@ -59,6 +99,17 @@ def verify(run: Path, case: Path, *, planning: bool = False) -> float:
         group["backend"] == "ibm_kingston" and group["group"] == "pathion_gram_transfer" and 8 <= len(replicas) <= 39,
         "wrong group or insufficient width",
     )
+    if standalone:
+        compiler, simulator = [qrng_seeds.resolve(ref) for ref in meta["qrng_seed_refs"]]
+        require(
+            compiler[0] == group["seed_transpiler"]
+            and simulator[0] == record["seed_simulator"]
+            and compiler[0] != simulator[0]
+            and compiler[1] == simulator[1]
+            and (compiler[2], simulator[2]) == (0, 1),
+            "wrong seed assignment",
+        )
+        require(all(sorted(x["initial_layout"]) == sorted(x["physical_qubits"]) for x in replicas), "layout mismatch")
     scores = [rep["score"] for rep in replicas]
     require(all(math.isfinite(v) for v in scores), "nonfinite score")
     require(group["replica_floor"] == 0.5 and min(scores) >= 0.5 * max(scores) > 0, "invalid replica floor")
@@ -76,7 +127,14 @@ def verify(run: Path, case: Path, *, planning: bool = False) -> float:
     expected = [p["components"][0]["member"] for p in reference["execution_pubs"]]
     require(sorted(expected) == sorted(m["name"] for m in original["members"]), "member list mismatch")
     pubs = record["execution_pubs"]
-    require(len(pubs) == len(expected) == 35 and len(set(expected)) == 35, "incomplete acquisition")
+    count = 34 if standalone else 35
+    require(len(pubs) == len(expected) == count and len(set(expected)) == count, "incomplete acquisition")
+    if standalone:
+        from pathion_gram_moment_tower import basis_blocks
+
+        science = {b.name + suffix for b in basis_blocks() for suffix in ("_p1", "_p2")}
+        require(science | {"gram_readout_0", "gram_readout_1"} == set(expected), "wrong standalone membership")
+        require(budget["jobs"][0]["pubs"] == count, "wrong job size")
     members = {m["name"]: m for m in group["members"]}
     require(len(group["members"]) == len(members) == len(expected), "member count")
     for name, pub, template in zip(expected, pubs, reference["execution_pubs"], strict=True):
@@ -91,6 +149,14 @@ def verify(run: Path, case: Path, *, planning: bool = False) -> float:
             and component["group"] == group["group"],
             "unexpected circuit",
         )
+        if standalone:
+            require(
+                member["dynamic"] is False
+                and member["reference"] is False
+                and member["ideal"] == next(m["ideal"] for m in original["members"] if m["name"] == name)
+                and member["replica_prefixes"] == [rep["prefix"] for rep in replicas],
+                "standalone circuit mismatch",
+            )
         reference_row = component["reference"]
         require(
             reference_row is template["components"][0]["reference"] and reference_row is member["reference"],
@@ -110,7 +176,7 @@ def verify(run: Path, case: Path, *, planning: bool = False) -> float:
             "wrong sites or register count",
         )
         require(pub["target_gate_lower_bound_dt"] > 0, "missing duration")
-    require(sum(p["components"][0]["reference"] for p in pubs) == 1, "isolated control missing")
+    require(sum(p["components"][0]["reference"] for p in pubs) == int(not standalone), "wrong isolation count")
     for check in (preflight_check.baseline, preflight_check.budget, preflight_check.seeds):
         passed, reason = check("ibm", run)
         require(passed, reason)
@@ -136,7 +202,7 @@ def verify(run: Path, case: Path, *, planning: bool = False) -> float:
     seconds = 2 + record["shots"] * sum(
         record["policy"]["rep_delay_seconds"] + 4e-9 * p["target_gate_lower_bound_dt"] for p in pubs
     )
-    require(1.36 * seconds <= 12, "estimate exceeds case")
+    require(1.36 * seconds <= expected_seconds, "estimate exceeds case")
     return float(seconds)
 
 

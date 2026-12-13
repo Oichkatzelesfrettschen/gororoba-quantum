@@ -1,0 +1,146 @@
+"""Challenge the standalone plan and integer decisions with exact control data."""
+
+import hashlib
+import json
+from pathlib import Path
+
+import gram_transfer_check
+import numpy as np
+import pytest
+
+import gram_archive
+import gram_standalone
+from gram_decoder import require
+from pathion_gram_moment_tower import aligned, basis_blocks
+
+CASE = Path(__file__).resolve().parents[2] / "results/live/2026-12-13T200335.964588Z"
+
+
+def test_standalone() -> None:
+    require(
+        gram_transfer_check.verify_standalone(CASE, CASE, planning=True) == pytest.approx(2.391237632),
+        "standalone invariant",
+    )
+    with pytest.raises(ValueError, match="approval"):
+        gram_transfer_check.verify_standalone(CASE, CASE)
+    with pytest.raises(ValueError, match="exposure"):
+        gram_transfer_check.verify(CASE, CASE, planning=True)
+
+
+@pytest.mark.parametrize(
+    "fault",
+    ["shots", "missing", "reference", "seed", "delay", "width", "quota", "layout", "register", "oracle", "cost"],
+)
+def test_guard(tmp_path: Path, fault: str) -> None:
+    record = json.loads((CASE / "record.json").read_bytes())
+    group = record["groups"][0]
+    pubs = record["execution_pubs"]
+    if fault == "shots":
+        record["shots"] = 8192
+    elif fault == "missing":
+        pubs.pop()
+    elif fault == "reference":
+        pubs[0]["components"][0]["reference"] = True
+    elif fault == "seed":
+        group["seed_transpiler"] += 1
+    elif fault == "delay":
+        record["policy"]["rep_delay_seconds"] *= 2
+    elif fault == "width":
+        del group["replicas"][7:]
+    elif fault == "quota":
+        record["budget_plan"]["remaining_seconds"] = 29
+    elif fault == "layout":
+        group["replicas"][0]["initial_layout"][0] = -1
+    elif fault == "register":
+        pubs[0]["components"][0]["registers_by_replica"].reverse()
+    elif fault == "oracle":
+        record["compiled_ideal_validation"]["all_candidates_passed"] = False
+    else:
+        pubs[0]["target_gate_lower_bound_dt"] *= 100000
+    (tmp_path / "record.json").write_text(json.dumps(record))
+    with pytest.raises(ValueError):
+        gram_transfer_check.verify_standalone(tmp_path, CASE, planning=True)
+
+
+def fixture() -> gram_archive.Archive:
+    group = json.loads((CASE / "record.json").read_bytes())["groups"][0]
+    layouts = [r["initial_layout"] for r in group["replicas"]]
+    samples = {}
+    for member in group["members"]:
+        counts = np.rint(np.array(member["ideal"]) * 512).astype(int)
+        samples[member["name"]] = np.tile(np.repeat(np.arange(16), counts), (len(layouts), 1))
+    return gram_archive.Archive("ideal", "ibm_kingston", 512, layouts, {}, samples, "", True)
+
+
+def test_decisions() -> None:
+    archive = fixture()
+    result = gram_standalone.evaluate(archive)
+    require(result["status"] == "pass" and result["deferred"] == 0, "standalone invariant")
+    key = next(b.name for b in basis_blocks() if aligned(b)) + "_p2"
+    archive.samples[key][0] = 0
+    tie = gram_standalone.evaluate(archive)
+    require(tie["status"] == "fail" and tie["deferred"] == tie["failures"]["vote"] == 1, "standalone invariant")
+    archive.samples[key][0] = 5
+    wrong = gram_standalone.evaluate(archive)
+    require(wrong["status"] == "fail" and wrong["wrong_accepted"] == 1, "standalone invariant")
+    archive.samples["gram_readout_1"][0, :102] = 14
+    require(gram_standalone.evaluate(archive)["status"] == "fail", "standalone invariant")
+    archive.samples["gram_readout_1"][0, 102] = 14
+    require(gram_standalone.evaluate(archive)["status"] == "void", "standalone invariant")
+
+
+def test_diagnostics() -> None:
+    words = np.zeros((3, 512), dtype=int)
+    words[:2, 256:] = 1
+    words[2, :256] = 1
+    data = gram_standalone.readout_diagnostics(words, 0)
+    require(data["late_minus_early"] == [256, 256, -256], "standalone invariant")
+    require(data["covariance_numerator"][0] == [65536, 65536, -65536], "standalone invariant")
+
+
+def test_raw_join(tmp_path: Path) -> None:
+    plan = json.loads((CASE / "record.json").read_bytes())
+    group = plan["groups"][0]
+    pubs = plan["execution_pubs"]
+    plan.update(state="submitted", submission={"jobs": [dict(shots=512, job_id="ideal", pubs=pubs)]})
+    (tmp_path / "record.json").write_text(json.dumps(plan))
+    archive = fixture()
+    raw = tmp_path / "raw/ideal"
+    raw.mkdir(parents=True)
+    summaries: list[dict[str, float]] = [
+        dict.fromkeys((f"assignment_{k}" for k in range(4)), 1.0) for _ in archive.layouts
+    ]
+    measured = {}
+    executed = {}
+    for i, pub in enumerate(pubs):
+        component = pub["components"][0]
+        key = component["member"]
+        registers = {}
+        histograms = []
+        for j, words in enumerate(archive.samples[key]):
+            registers[f"g0_r{j}_c"] = dict(num_bits=4, num_shots=512, bitstrings=[f"{word:04b}" for word in words])
+            histograms.append((np.bincount(words, minlength=16) / 512).tolist())
+            summaries[j][key] = sum(histograms[-1][:4])
+        measured[key] = histograms
+        executed[key] = dict(pub=pub["name"], shots=512, calibration_changed_during_shots=False)
+        (raw / f"pub_{i:02d}.json").write_text(json.dumps(dict(pub_index=i, pub_name=pub["name"], registers=registers)))
+    (raw / "result_metadata.json").write_text(json.dumps(dict(shots=512)))
+    digests = {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in raw.iterdir()}
+    (raw / "acquisition-index.json").write_text(json.dumps(dict(job_id="ideal", files=digests)))
+    info = dict(submission_complete=True, jobs={"ideal": {}})
+    data = dict(
+        group=group["group"],
+        backend=group["backend"],
+        job_id="ideal",
+        measured=measured,
+        executed=executed,
+        measured_statistics=dict(summary_per_replica=summaries),
+    )
+    (tmp_path / "collect.json").write_text(json.dumps([info, data]))
+    result = gram_standalone.evaluate(gram_archive.read_standalone(tmp_path))
+    require(result["status"] == "pass", "ideal join")
+    with pytest.raises(ValueError, match="membership"):
+        gram_archive.read(tmp_path)
+    (raw / "pub_00.json").write_text("{}")
+    with pytest.raises(ValueError, match="digest"):
+        gram_archive.read_standalone(tmp_path)
