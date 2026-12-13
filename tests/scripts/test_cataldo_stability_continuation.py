@@ -95,8 +95,9 @@ class DisagreeingShooting(StandInShooting):
 
 
 # A zero 1e-9 above the lower side, between perimeter samples at either sampling: the phase turns by about pi in one
-# step, which the phase-step guard reports.
+# step, which the phase-step guard reports; the count of a sampling the guard rejects carries no claim, so it is unread.
 ON_EDGE = complex(csc.S2_START.real + 1e-3, csc.BRACKET_IM_FLOOR + 1e-9)
+UNREAD = "unread"
 
 
 @pytest.mark.parametrize(
@@ -105,7 +106,7 @@ ON_EDGE = complex(csc.S2_START.real + 1e-3, csc.BRACKET_IM_FLOOR + 1e-9)
         (0.0, StandInShooting(csc.S2_START, 1), 1, True),
         (0.3, StandInShooting(csc.S2_START, 1), 0, True),
         (0.0, StandInShooting(csc.S2_START, 2), 2, True),
-        (0.0, StandInShooting(ON_EDGE, 1), "unread", False),
+        (0.0, StandInShooting(ON_EDGE, 1), UNREAD, False),
         (0.0, DisagreeingShooting(csc.S2_START, 1), None, True),
     ],
     ids=["simple-zero-inside", "zero-outside", "double-zero-inside", "zero-on-the-edge", "samplings-disagree"],
@@ -118,7 +119,7 @@ def test_bracket_count_winds_once_per_enclosed_zero(
     # the 4.35 s generic reduction.
     monkeypatch.setattr(cws, "_Shooting", lambda closure, l_out, y0: stand_in)
     found = csc.bracket_count(("10", csc.S2_START + shift, 0.05, 200.0, POINTS_COARSE, 0.0))
-    if (max(found["max_phase_step"]) < 1.0) != reliable or (count != "unread" and found["count"] != count):
+    if (max(found["max_phase_step"]) < 1.0) != reliable or (count != UNREAD and found["count"] != count):
         raise AssertionError(f"stand-in rectangle shifted by {shift}: count {count}, reliable {reliable}: {found}")
 
 

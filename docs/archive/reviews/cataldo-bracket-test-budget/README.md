@@ -16,6 +16,9 @@ count only when the 20- and 40-point samplings agree. The Advisor read last.
 
 ## Stand-in counterpart (follow-up pull request)
 
+Heads: f988297de (first commit), 30edd924a (the disagreement row) and their successors on the same branch; each
+measured row below names the state it read.
+
 The hosted `tests (scripts)` job of workflow run 49036235937 listed
 `test_coarse_bracket_counts_the_pair_and_rejects_an_empty_rectangle[0.0-1]` at 24.38 s, against the 28.5 s failure
 line (1.5 times the 19.0 s per-call budget). The calls of 1.99 s and 1.81 s above were warm. Under
@@ -69,7 +72,7 @@ Measured on four pinned workstation CPUs:
 
 | Check | Result |
 |---|---|
-| unmarked continuation file, `-n 4 --dist loadgroup`, cold runs | 6 passed in 0.81 s and 0.85 s before the disagreement row, 7 passed in 0.83 s and 1.41 s after it (about 6 s before the change) |
+| unmarked continuation file, `-n 4 --dist loadgroup`, cold runs | 6 passed in 0.81 s and 0.85 s before the disagreement row, 7 passed in 0.83 s and 1.41 s after it; 4 passed in 6.02 s at c6406ea0a before the change |
 | each counterpart row | 0.01 s or less |
 | `-m audit` before the edge row | 7 passed in 108.81 s |
 | whole file in one process with no marker filter, before the edge row | 12 passed |
@@ -94,3 +97,9 @@ for revalidation, and enforces freshness when a change closes a plan or adds a r
 | `codex` | claim 5: the listed cold components sum to 5.73 s against the stated 5.05 s | survives; fixed: the pytest call and the standalone split are named apart |
 | `codex` | a count that ignored the agreement rule passed every row | survives; fixed: the `samplings-disagree` row requires `None` |
 | `codex` | the record claimed a gate that recomputes the continuation record | survives; fixed: the 2026-12-08 recompute receipt is cited, and no gate recomputes it |
+| `agy` sonnet-high, muse-ember (head 30edd924a) | claims 1 to 4 hold | holds |
+| `agy` sonnet-high | the hosted half of F3 has no result yet | survives; the row follows this branch's hosted run |
+| `agy` sonnet-high | "about 6 s before the change" had no source | survives; fixed: 4 passed in 6.02 s at c6406ea0a |
+| `agy` sonnet-high | the section named no head for its counts | survives; fixed: the heads line |
+| `agy` sonnet-high | the edge row leaves its count unread without saying why; a bare string sentinel | survives; fixed: a comment and the `UNREAD` constant |
+| muse-ember | the fix prediction block puts 4.35 s "of 5.05 s" | boundary: the block quotes the prediction as recorded and keeps its words; the paragraph above it names the 5.05 s pytest call and the 5.73 s standalone split apart |
