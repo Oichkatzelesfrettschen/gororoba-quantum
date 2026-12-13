@@ -1,5 +1,6 @@
-"""Replay the four ED138 fields from a directory named by its sector number."""
+"""Replay paired ED138 fields with an optional detector-bounded support refit."""
 
+import argparse
 import csv
 import datetime as dt
 import hashlib
@@ -55,35 +56,32 @@ def verify_inputs(n):
     return Path(cats.pop())
 
 
-def prepare(n):
+def prepare(n, size=140):
     _, _, cam, ccd = json.loads(Path("coords.json").read_text())
-    return read_field([Path(f"tile{i}.zip") for i in range(4)], n, cam, ccd)
+    return read_field(
+        [Path(f"tile{i}.zip") for i in range(4)],
+        n,
+        cam,
+        ccd,
+        size=size,
+        row_offset=4 if n == 93 and size == 108 else None,
+    )
 
 
-def run(n):
+def read_source(n, size):
     file = verify_inputs(n)
-    field = prepare(n)
+    field = prepare(n, size)
     if field is None:
         print(n, "excluded: detector pixels outside science area")
         return
     data, w = field
     a, b, cam, ccd = json.loads(Path("coords.json").read_text())
-    rows = [
-        r.split(",")
-        for r in json.loads(Path("ephem.json").read_text())["result"]
-        .split("$$SOE")[1]
-        .split("$$EOE")[0]
-        .strip()
-        .splitlines()
-    ]
-    times = Time([dt.datetime.strptime(r[0].strip(), "%Y-%b-%d %H:%M") for r in rows], scale="utc").tdb.jd - 2457000
-    sky = SkyCoord([r[3] for r in rows], [r[4] for r in rows], unit=(u.hourangle, u.deg))
-    pos = np.c_[sky.ra.deg, sky.dec.deg]
+    times, pos = ephemeris(n)
     uxy = w.all_world2pix(pos[(times >= data["time"].min() - 0.05) & (times <= data["time"].max() + 0.05)], 0)
     require(len(uxy) > 0 and np.isfinite(uxy).all(), "missing track coverage")
     print("trajectory", uxy.min(0), uxy.max(0))
-    require(np.all((uxy > 5) & (uxy < 134)), "invalid data or fit support")
-    corners = w.all_pix2world([[-5, -5], [144, 144], [-5, 144], [144, -5]], 0)
+    require(np.all((uxy > 5) & (uxy < size - 6)), "invalid data or fit support")
+    corners = w.all_pix2world([[-5, -5], [size + 4, size + 4], [-5, size + 4], [size + 4, -5]], 0)
     require(
         SkyCoord(a, b, unit="deg").separation(SkyCoord(corners, unit="deg")).deg.max() < 0.67,
         "invalid data or fit support",
@@ -97,6 +95,41 @@ def run(n):
     src.pixel_mask = data["mask"]
     require(np.isfinite(src.gaia["tess_flux_ratio"]).all(), "invalid data or fit support")
     print("stars", len(src.gaia))
+    return src, times, pos
+
+
+def ephemeris(n):
+    rows = [
+        r.split(",")
+        for r in json.loads(Path("ephem.json").read_text())["result"]
+        .split("$$SOE")[1]
+        .split("$$EOE")[0]
+        .strip()
+        .splitlines()
+    ]
+    times = Time([dt.datetime.strptime(r[0].strip(), "%Y-%b-%d %H:%M") for r in rows], scale="utc").tdb.jd - 2457000
+    if n == 39:
+        return times, np.array([[float(r[3]), float(r[4])] for r in rows])
+    sky = SkyCoord([r[3] for r in rows], [r[4] for r in rows], unit=(u.hourangle, u.deg))
+    pos = np.c_[sky.ra.deg, sky.dec.deg]
+    return times, pos
+
+
+def run(n, *, refit=False):
+    size = 108 if refit and n == 93 else 140
+    if n == 39 and refit:
+        from sector39 import load_source
+
+        src = load_source()
+        times, pos = ephemeris(n)
+    else:
+        source = read_source(n, size)
+        if source is None:
+            if refit:
+                raise ValueError("refit exceeds science pixels")
+            return
+        src, times, pos = source
+    w = src.wcs
     matrix, _, over, *_ = get_psf(src, factor=2, psf_size=11, edge_compression=1e-4)
     params = fit_cube(matrix, src, over, power=1.4, reject_flagged=True)
     res, failed = subtract_star_model(src.flux, matrix, params, src.size)
@@ -104,14 +137,42 @@ def run(n):
 
     offsets = np.r_[0.0, np.linspace(-48, -8, 42), np.linspace(8, 48, 42)]
 
-    tracks = islice(track_amplitudes(src.time, w, src.pixel_mask, res, params, times, pos, offsets, matched=True), 2)
-    for expected, (tag, values) in zip(("forward", "reverse"), tracks, strict=True):
-        require(tag == expected, "unexpected path order")
-        counts, means, score = paired_contrast(values)
-        print(n, tag, "score", score, "usable", np.isfinite(means).sum())
-        for off, count, mean in zip(offsets[1:], counts, means, strict=True):
-            print(n, tag, off, count, mean)
+    for partial_support in (False, True) if refit else (False,):
+        tracks = islice(
+            track_amplitudes(
+                src.time,
+                w,
+                src.pixel_mask,
+                res,
+                params,
+                times,
+                pos,
+                offsets,
+                matched=True,
+                allow_partial=partial_support,
+            ),
+            2,
+        )
+        for expected, (tag, values) in zip(("forward", "reverse"), tracks, strict=True):
+            require(tag == expected, "unexpected path order")
+            counts, means, score = paired_contrast(values)
+            if refit:
+                print("support", "partial" if partial_support else "full", "target", np.isfinite(values[0]).sum())
+                keep = np.isfinite(means)
+                both = keep & keep[::-1]
+                matched_rows = np.vstack([values[0], values[1:][both]])
+                symmetric = paired_contrast(matched_rows)[2] if both.sum() >= 40 else None
+                print("sides", keep[:42].sum(), keep[42:].sum(), "symmetric", both.sum(), symmetric)
+            print(n, tag, "score", score, "usable", np.isfinite(means).sum())
+            for off, count, mean in zip(offsets[1:], counts, means, strict=True):
+                print(n, tag, off, count, mean)
 
 
 if __name__ == "__main__":
-    run(int(Path.cwd().name))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--refit", type=int, choices=(12, 39, 66, 93, 104))
+    args = parser.parse_args()
+    if args.refit is None:
+        run(int(Path.cwd().name))
+    else:
+        run(args.refit, refit=True)
