@@ -1,0 +1,110 @@
+[
+ {
+  "dimension": 8,
+  "norm_squared": 1,
+  "quartic": 8,
+  "raw": 8
+ },
+ {
+  "dimension": 16,
+  "norm_squared": 2,
+  "quartic": 24,
+  "raw": 96
+ },
+ {
+  "dimension": 32,
+  "norm_squared": 4,
+  "quartic": 88,
+  "raw": 1408
+ },
+ {
+  "dimension": 64,
+  "norm_squared": 8,
+  "quartic": 344,
+  "raw": 22016
+ },
+ {
+  "dimension": 128,
+  "norm_squared": 16,
+  "quartic": 1368,
+  "raw": 350208
+ },
+ {
+  "dimension": 256,
+  "norm_squared": 32,
+  "quartic": 5464,
+  "raw": 5595136
+ },
+ {
+  "dimension": 512,
+  "norm_squared": 64,
+  "quartic": 21848,
+  "raw": 89489408
+ },
+ {
+  "dimension": 1024,
+  "norm_squared": 128,
+  "quartic": 87384,
+  "raw": 1431699456
+ },
+ {
+  "dimension": 2048,
+  "norm_squared": 256,
+  "quartic": 349528,
+  "raw": 22906667008
+ },
+ {
+  "dimension": 4096,
+  "norm_squared": 512,
+  "quartic": 1398104,
+  "raw": 366504574976
+ },
+ {
+  "dimension": 8192,
+  "norm_squared": 1024,
+  "quartic": 5592408,
+  "raw": 5864064811008
+ },
+ {
+  "dimension": 16384,
+  "norm_squared": 2048,
+  "quartic": 22369624,
+  "raw": 93825003421696
+ },
+ {
+  "dimension": 32768,
+  "norm_squared": 4096,
+  "quartic": 89478488,
+  "raw": 1501199920529408
+ },
+ {
+  "dimension": 65536,
+  "norm_squared": 8192,
+  "quartic": 357913944,
+  "raw": 24019198191599616
+ },
+ {
+  "dimension": 131072,
+  "norm_squared": 16384,
+  "quartic": 1431655768,
+  "raw": 384307168918110208
+ },
+ {
+  "dimension": 262144,
+  "norm_squared": 32768,
+  "quartic": 5726623064,
+  "raw": 6148914694099828736
+ },
+ {
+  "dimension": 524288,
+  "norm_squared": 65536,
+  "quartic": 22906492248,
+  "raw": 98382635071237521408
+ },
+ {
+  "dimension": 1048576,
+  "norm_squared": 131072,
+  "quartic": 91625968984,
+  "raw": 1574122161002361389056
+ }
+]
