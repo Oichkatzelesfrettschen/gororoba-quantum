@@ -1,0 +1,49 @@
+{
+  "schema": "case-contract-v1",
+  "provider": "ibm",
+  "case_id": "kingston-gram-standalone",
+  "hypothesis": "Both parity rules strictly classify every placement and pattern in one standalone 512-shot acquisition.",
+  "observable_primary_source": "gororoba_quantum/gram_standalone.py, evaluate",
+  "falsifier": "One wrong sign or tie on valid data refutes joint transfer.",
+  "why_cheaper_substrate_fails": "Aer cannot observe actual simultaneous Kingston errors on this calibration.",
+  "backend": "ibm_kingston",
+  "shots": 512,
+  "expected_seconds": 5,
+  "expected_cost": {
+    "unit": "seconds",
+    "value": 5
+  },
+  "qrng_seed_refs": [
+    "qrng:docs/evidence/anu_qrng/draw-2026-12-13T200237Z.json#0",
+    "qrng:docs/evidence/anu_qrng/draw-2026-12-13T200237Z.json#1"
+  ],
+  "preregistered_readings": [
+    "Full 512-shot agreement and vote per site and pattern",
+    "Original baseline and consensus deferrals",
+    "Exploratory word substitution distances, first moments by pattern, stored half scores and assignment error covariance"
+  ],
+  "void_rules": [
+    "Incomplete data, within-circuit calibration change, any assignment contrast below 0.8 or site first mean outside [0.4,0.6]"
+  ],
+  "stopping_rule": "One job. Stop on any refusal or uncertain send.",
+  "approval_quote": null,
+  "ibm": {
+    "account": "default",
+    "family": "pathion_gram_transfer",
+    "rep_delay_s": 2e-05,
+    "max_execution_seconds": 10,
+    "max_total_execution_seconds": 10,
+    "reserve_seconds": 20,
+    "exclude_qubits": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      16
+    ],
+    "pin_layout": false,
+    "readout_pair_in_job": true,
+    "check_cmd": "\"$PYTHON\" ../scripts/gram_standalone_check.py ../results/live/2026-12-13T200335.964588Z"
+  }
+}

@@ -50,7 +50,12 @@ def read(run: Path) -> Archive:
         raise ValueError("malformed Gram acquisition") from error
 
 
-def _read(run: Path) -> Archive:
+def read_standalone(run: Path) -> Archive:
+    """Admit the packed 512-shot surface only through an explicit reader."""
+    return _read(run, standalone=True)
+
+
+def _read(run: Path, *, standalone: bool = False) -> Archive:
     root = run.resolve(strict=True)
     digests = {}
 
@@ -88,6 +93,16 @@ def _read(run: Path) -> Archive:
         and data["backend"] == group["backend"],
         "unsupported group",
     )
+    if standalone:
+        require(
+            transfer
+            and shots == 512
+            and group["backend"] == "ibm_kingston"
+            and plan["policy"]["isolated_reference"] is False
+            and receipt["shots"] == shots
+            and receipt["pubs"] == plan["execution_pubs"],
+            "wrong standalone acquisition",
+        )
     layouts = [x["initial_layout"] for x in group["replicas"]]
     width = len(layouts)
     require(width > 0 and len({q for row in layouts for q in row}) == 4 * width, "overlapping layouts")
@@ -115,7 +130,9 @@ def _read(run: Path) -> Archive:
     members = {m["name"]: m for m in group["members"]}
     blocks = tower.basis_blocks()
     isolated = blocks[0].name + "_p2_isolated"
-    keys = {b.name + f"_p{i}" for b in blocks for i in (1, 2)} | {isolated}
+    keys = {b.name + f"_p{i}" for b in blocks for i in (1, 2)}
+    if not standalone:
+        keys.add(isolated)
     if transfer:
         keys.update(("gram_readout_0", "gram_readout_1"))
     require(
