@@ -112,7 +112,7 @@ def test_interior_mixture_and_selector_leakage() -> None:
     gd.require(archive.ratios({"m": (-1, 0)}, {"op": ["m"]})["op"] is None, "negative denominator")
 
 
-def test_archive_mutants(tmp_path: Path) -> None:
+def test_archive_mutants(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     import hashlib
     import json
 
@@ -143,9 +143,10 @@ def test_archive_mutants(tmp_path: Path) -> None:
         )
         pubs.append(dict(name=key, components=[component]))
         executed[key] = dict(pub=key, shots=2, calibration_changed_during_shots=False)
-        measured[key] = [[0.5] + [0] * 14 + [0.5]]
+        words = [gd.WORDS[i % 4], gd.WORDS[4 + i // 4]]
+        measured[key] = [[words.count(w) / 2 for w in gd.WORDS]]
         summary[key] = 0.5
-        reg = dict(num_bits=4, num_shots=2, bitstrings=["0000", "1111"])
+        reg = dict(num_bits=4, num_shots=2, bitstrings=words)
         save(f"pub_{i:02d}.json", dict(pub_index=i, pub_name=key, registers={"g0_r0_c": reg}))
     save("result_metadata.json", dict(shots=2))
     (directory / "acquisition-index.json").write_text(json.dumps(dict(job_id=job, files=files)))
@@ -170,11 +171,65 @@ def test_archive_mutants(tmp_path: Path) -> None:
     gd.require(len(sample.samples) == 33, "fixture")
     with pytest.raises(ValueError, match="exclusions"):
         archive.analyze(sample, [0], [1])
+    result = archive.analyze(sample, [], [1])
+    gd.require(len(result["patterns"]) == 16, "coverage")
+    with monkeypatch.context() as m:
+        original_label = tower.aligned
+        m.setattr(tower, "aligned", lambda block: not original_label(block))
+        with pytest.raises(ValueError, match="determinant"):
+            archive.analyze(sample, [], [1])
+    sample.samples[names[0]][0, 0] = 15
+    for name in names:
+        if name.endswith("_p1"):
+            sample.samples[name][:] = 15
+    with pytest.raises(ValueError, match="basis exclusions"):
+        archive.analyze(sample, [], [1])
     original = record.read_bytes()
     record.write_bytes(original.replace(b"g0_r0_c", b"g0_r1_c", 1))
     with pytest.raises(ValueError, match="register order"):
         archive.read(tmp_path)
     record.write_bytes(original)
-    (directory / "pub_00.json").write_bytes(b"{}")
+    index = directory / "acquisition-index.json"
+    pristine = index.read_bytes()
+    pub = directory / "pub_00.json"
+    backup = pub.read_bytes()
+    changed = json.loads(backup)
+    changed["registers"]["g0_r0_c"]["bitstrings"] = ["0000", "0001"]
+    save("pub_00.json", changed)
+    index.write_text(json.dumps(dict(job_id=job, files=files)))
+    with pytest.raises(ValueError, match="histogram"):
+        archive.read(tmp_path)
+    save("pub_00.json", json.loads((directory / "pub_01.json").read_bytes()))
+    index.write_text(json.dumps(dict(job_id=job, files=files)))
+    with pytest.raises(ValueError, match="execution binding"):
+        archive.read(tmp_path)
+    index.write_bytes(pristine)
+    pub.write_bytes(b"{}")
     with pytest.raises(ValueError, match="digest"):
         archive.read(tmp_path)
+    pub.rename(tmp_path / "redirect")
+    pub.symlink_to(tmp_path / "redirect")
+    with pytest.raises(ValueError, match="redirected"):
+        archive.read(tmp_path)
+
+
+def test_variance_and_shape() -> None:
+    hist = [[int(x == v) for x in range(16)] for v in (0, 1)]
+    result = gd.diagnostics(hist, True)
+    scatter = result["dispersion_n2"]
+    gd.require(isinstance(scatter, list) and scatter[1] == 4 and result["words"] == 2, "pooled variance")
+    with pytest.raises(ValueError):
+        gd.decode_words({"0000": 12})  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="missing register"):
+        archive.registers({"registers": {"c": {"bitstrings": ["0000"], "num_shots": 1}}}, ["c"], 1)
+
+
+def test_bit_order_from_circuit() -> None:
+    for block in tower.basis_blocks():
+        law = tower.law(tower.moment_circuit(block, 2))
+        result = gd.decode(np.rint(8 * law).astype(int).tolist())
+        gd.require(result.residual == 0 and (result.scores[0] > 0) == tower.aligned(block), "circuit label")
+        if tower.aligned(block):
+            # Exchange selector 2 with data. The selector correlation leaves its ideal axis.
+            swap = [(i & 10) | ((i & 4) >> 2) | ((i & 1) << 2) for i in range(16)]
+            gd.require(gd.decode(np.rint(8 * law[swap]).astype(int).tolist()).residual > 0, "bit permutation")

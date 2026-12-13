@@ -33,6 +33,7 @@ def registers(row: dict[str, Any], names: list[str], shots: int) -> np.ndarray:
     arrays = []
     for name in names:
         reg = row["registers"][name]
+        require({"bitstrings", "num_bits", "num_shots"} <= reg.keys(), "missing register field")
         words = reg["bitstrings"]
         require(
             isinstance(words, list) and reg["num_bits"] == 4 and reg["num_shots"] == len(words) == shots,
@@ -43,12 +44,19 @@ def registers(row: dict[str, Any], names: list[str], shots: int) -> np.ndarray:
 
 
 def read(run: Path) -> Archive:
+    try:
+        return _read(run)
+    except (KeyError, TypeError, IndexError, AttributeError) as error:
+        raise ValueError("malformed Gram acquisition") from error
+
+
+def _read(run: Path) -> Archive:
     root = run.resolve(strict=True)
     digests = {}
 
     def load(name: str, expected: str = "") -> Any:
         file = (root / name).resolve(strict=True)
-        require(file.is_relative_to(root), "escaped run")
+        require(file == root / name, "redirected run file")
         raw = file.read_bytes()
         digest = hashlib.sha256(raw).hexdigest()
         if not name.startswith("raw/") or name.endswith("acquisition-index.json"):
@@ -177,6 +185,12 @@ def analyze(archive: Archive, excluded: list[int], widths: list[int], detail: bo
         "invalid widths",
     )
     widths = sorted(set(widths + [archive.shots]))
+    if not archive.transfer:
+        # Rule 6 of the basis case uses the mean across all first-moment circuits.
+        first = [(v < 4).sum(axis=1) for k, v in archive.samples.items() if k.endswith("_p1")]
+        exposure = len(first) * archive.shots
+        void = [j for j in range(size) if not 2 * exposure <= 5 * sum(int(v[j]) for v in first) <= 3 * exposure]
+        require(void == excluded, "basis exclusions differ")
     keep = [j for j in range(size) if j not in excluded]
     totals: dict[str, Any] = {
         name: {str(k): {rule: {"miss": 0, "tie": 0} for rule in RULES} for k in widths} for name in ("all", "eligible")
@@ -188,6 +202,7 @@ def analyze(archive: Archive, excluded: list[int], widths: list[int], detail: bo
         m = tower.block_matrix(block)
         # The two determinant products are exact fourth roots of unity.
         aligned = bool(m[0, 0] * m[1, 1] == m[0, 1] * m[1, 0])
+        require(aligned == tower.aligned(block), "determinant and tower disagree")
         histograms = []
         for j, words in enumerate(archive.samples[key]):
             counts = np.bincount(words, minlength=16).tolist()
@@ -276,7 +291,7 @@ def sensitivity(archive: Archive, keep: list[int], patterns: dict[str, Any]) -> 
         }
         return dict(
             unresolved=len(weights) - len(diffs),
-            misses=sum(2 * d >= 1 for d in diffs.values()),
+            misses=len(weights) - len(diffs) + sum(2 * d >= 1 for d in diffs.values()),
             maximum_error=str(max(diffs.values())) if diffs else None,
         )
 

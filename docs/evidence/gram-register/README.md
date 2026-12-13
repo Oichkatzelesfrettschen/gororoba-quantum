@@ -18,6 +18,8 @@ a Bell pair. Each selector contributes a factor 1/2. Alignment gives
 U† = U and opposite signs cancel. Misalignment gives U† = −U and opposite
 signs apply an antidiagonal matrix, reversing data-reference agreement.
 
+Let n denote the total word count in the histogram under analysis.
+For a pooled histogram n includes every eligible placement.
 Write S for selector parity, D for data-reference parity and H = SD for
 four-wire parity. Each parity is +1 for an even number of ones and −1
 otherwise. The two ideal word probabilities are (1 + S)/16 and (1 + H)/16.
@@ -64,7 +66,8 @@ of `distance_16n2`. A single fitted alignment parameter misses substantial
 structure. The two largest absolute off-model class-mean coefficients on
 aligned patterns are masks 5 and 9, each coupling data to one selector.
 Their normalized means are +0.00852 and +0.00814. These rankings use
-the same observations that select the masks.
+the same observations that select the masks. The squared distance includes
+all scales of mismatch, including shot noise.
 
 ## A ratio cancels shared attenuation
 
@@ -101,13 +104,13 @@ policy and include interior phase mixtures and zero-nullity controls.
 
 ## Exposure and replay
 
-| Shots | Eligible overlapping windows | Original misses or ties | Agreement | Vote |
+| Shots | Eligible overlapping windows | Original wrong / tied | Agreement wrong / tied | Vote wrong / tied |
 |---|---:|---:|---:|---:|
-| 128 | 7,871,440 | 142,649 | 313 | 1,445 |
-| 256 | 7,746,512 | 45,324 | 66 | 32 |
-| 512 | 7,496,656 | 17,665 | 0 | 0 |
-| 1,024 | 6,996,944 | 10,070 | 0 | 0 |
-| 8,192 | 976 | 0 | 0 | 0 |
+| 128 | 7,871,440 | 101,110 / 41,539 | 164 / 149 | 1,101 / 344 |
+| 256 | 7,746,512 | 36,040 / 9,284 | 54 / 12 | 13 / 19 |
+| 512 | 7,496,656 | 15,492 / 2,173 | 0 / 0 | 0 / 0 |
+| 1,024 | 6,996,944 | 9,411 / 659 | 0 / 0 | 0 / 0 |
+| 8,192 | 976 | 0 / 0 | 0 / 0 | 0 / 0 |
 
 Each cell contributes 8,192 − width + 1 windows in stored shot order.
 The ranking reverses at short widths. The observations overlap and do
@@ -121,20 +124,33 @@ Run from the repository root in the [project environment](../../PYTHON.md).
 PYTHON=${PYTHON:-python3}
 "$PYTHON" scripts/gram_register.py --self-test
 "$PYTHON" scripts/gram_register.py --check docs/evidence/gram-register/result.json
-"$PYTHON" scripts/gram_register.py --details --out gram-details.json
+mkdir -p docs/local
+"$PYTHON" scripts/gram_register.py --details --out docs/local/gram-details.json
 ```
 
 Use a fresh output path. The [reader](../../../gororoba_quantum/gram_archive.py)
 joins a single packed basis or transfer job to its recorded members and
 indexed raw registers. A new compatible run needs a manifest entry with
-its directory under results/live and prior exclusions. Transfer exclusions
-must match the frozen decision. The historical result pins the read inputs
+its directory name under results/live, job ID, shots, prior exclusions
+and SHA-256 digests for record.json, collect.json and the acquisition index.
+Verify the inputs against independent evidence before pinning. The optional
+minimum gain percentage and sensitivity resolution fields guard these
+historical observations. Unresolved sensitivity estimates count as misses.
+The [basis case](../../../results/live/2026-11-29T063605.864320Z/CASE.md)
+excludes replicas whose first-moment mean leaves [0.40, 0.60]. The reader
+checks those exclusions directly and requires transfer exclusions to match
+the frozen decision. Each register name binds a replica by convention.
+The bit order follows the measured circuit and assumes that the stored
+register respects that mapping. The historical result pins the read inputs
 by digest. Replay checks bytes and joins. Its scope excludes independent
 reconstruction of pulse execution or a new hardware admission decision.
 
 The record gives eligible pooled spectra by pattern. `dispersion_n2` divided
 by n² gives the population variance of normalized coefficients over equal
-placements. `first_idle_ones` counts ones on selector 3 in the companion
+placements. For k placements with m shots each, n = km and the numerator
+is k times the sum of squared count coefficients minus their squared sum.
+The pooled `signed_scores` multiply the raw scores by +1 for aligned or −1
+for misaligned, so positive means correct. `first_idle_ones` counts ones on selector 3 in the companion
 first-moment circuit. Each job lists both all and eligible window results.
 The minimum location gives pattern, zero-based placement and starting
 offset. Detail mode adds each placement's spectrum and window tuples in

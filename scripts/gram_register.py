@@ -25,18 +25,32 @@ def build_result(manifest: Path, details: bool) -> dict[str, Any]:
     live = (ROOT / "results/live").resolve()
     tasks = []
     for entry in config["runs"]:
-        run = (live / entry["directory"]).resolve(strict=True)
+        name = entry["directory"]
+        require(Path(name).name == name and name not in ("", ".", ".."), "invalid directory")
+        run = (live / name).resolve(strict=True)
         require(run.parent == live and run.is_dir(), "expected a retained run")
         tasks.append((run, entry["excluded"], config["widths"], details))
     require(bool(tasks), "empty manifest")
     jobs = parallel.ordered_map(replay, tasks, min_items=2)
     require(len({job["job"] for job in jobs}) == len(tasks), "duplicate acquisition")
-    for job in jobs:
+    for entry, job in zip(config["runs"], jobs, strict=True):
+        require(all(job[field] == entry[field] for field in ("job", "shots", "digests")), "untrusted inputs")
+        if entry.get("resolved_sensitivity"):
+            require(
+                all(
+                    not item["unresolved"]
+                    for name in ("single", "omitted", "halves")
+                    for item in job["sensitivity"][name]
+                ),
+                "unresolved sensitivity",
+            )
         n = job["shots"] * (len(job["layouts"]) - len(job["excluded"]))
         require(
             len(job["patterns"]) == 16 and sum(p["aligned"] for p in job["patterns"].values()) == 8, "class balance"
         )
         for p in job["patterns"].values():
+            if "minimum_gain_percent" in entry:
+                require(100 * (p["walsh"][12] + p["walsh"][15]) > entry["minimum_gain_percent"] * n, "historical gain")
             require(
                 p["words"] == n and p["walsh"][0] == n and 0 <= p["nearest_mixture_64n2"] <= 4 * p["distance_16n2"],
                 "projection",

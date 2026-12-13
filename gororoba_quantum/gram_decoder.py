@@ -58,7 +58,10 @@ def decode(counts: Sequence[int]) -> Decoded:
 
 
 def words_to_indices(words: Sequence[str]) -> np.ndarray:
-    require(not isinstance(words, str) and len(words) > 0, "missing shot list")
+    require(
+        isinstance(words, Sequence) and not isinstance(words, (str, bytes, bytearray)) and len(words) > 0,
+        "missing shot list",
+    )
     try:
         return np.fromiter((INDEX[word] for word in words), dtype=np.uint8, count=len(words))
     except (KeyError, TypeError) as exc:
