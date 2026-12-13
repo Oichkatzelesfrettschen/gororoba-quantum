@@ -3948,6 +3948,34 @@
             }
           ],
           "scope_sha256": "17b315bf05e2bc546e07f94418e9ce5c412e4df7cbca67e408cb767079f56373"
+        },
+        {
+          "result": "The parallel runner-image replay at 192 bits and five workers reproduces all 34 interval classifications and both contact brackets. The complete output equals the serial-domain replay at 8ace5494b. Five bounded tests pass.",
+          "observed_at": "2026-12-13T03:59:54+00:00",
+          "revision": "853f172273170fefdf8ffb1475ef71ca8aa4447a",
+          "evidence": [
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/impedance.py",
+              "sha256": "3b7fddfd042e4763b49903f5ad5156124c6fdd503afa63e0749ee61c77beabee"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/impedance_bounds.py",
+              "sha256": "f0255e76eab06b86242becce4a75e03ecc70a05ea9e1fca182df561ee15e669b"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/winding.py",
+              "sha256": "374157b03687cb6723e19271a997f460fbb6f3c09f8ca8ecfc3a594985d3cdcf"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/impedance-cover.txt",
+              "sha256": "024ccecb7a0c9a9af7103527015da226b36e47ca18507be3637a9fd00c3c3b9f"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/impedance.md",
+              "sha256": "f6b6a50f4555b3a01a2867058830d88d05dee21df8bce69dfac9b6494390c3b1"
+            }
+          ],
+          "scope_sha256": "17b315bf05e2bc546e07f94418e9ce5c412e4df7cbca67e408cb767079f56373"
         }
       ]
     }
