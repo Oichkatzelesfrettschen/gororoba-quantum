@@ -111,3 +111,50 @@ error-controlled contour of Barker et al. (PMC5869606, sections f and g) are cit
 
 The tangential-response profile sweep that tests finding 5 lives in
 [../cataldo-tangential-response/README.md](../cataldo-tangential-response/README.md).
+
+## Replay status
+
+The [review record](../../archive/reviews/cataldo-enclosure-replays/README.md) gives the calibration, runner commands and numerical boundaries.
+
+[Inward transfer and connection limits](outer-connection-limits.md) gives a global tail majorant,
+a two-component enclosure and a fixed-radius obstruction to a uniform relative error.
+
+The runner-image gates rebuild the Wronskian, Riccati enclosure and tangential sweep. Each
+compares every byte of its versioned successor. The plan keeps the original
+records at their published digests. The registry cites both generations.
+
+- [threshold-wronskian.json](threshold-wronskian.json) and
+  [threshold-wronskian-replay.json](threshold-wronskian-replay.json) agree numerically.
+  The original names Python 3.14.4 and the runner names 3.14.7.
+- [outer-tail-riccati.json](outer-tail-riccati.json) retains the original convolution path.
+  The [runner replay](outer-tail-riccati-replay.json) retains the image arithmetic.
+  The historical comparison checks the same subdivision, endpoints, step counts and
+  tracked inputs. It tests disk intersection by exact rational arithmetic on the binary64
+  centers and radii. It also requires identical centers, polynomial radii, midpoints and
+  absolute lower bounds. The relative error ceiling applies to the polynomial approximation.
+- The [tangential sweep](../cataldo-tangential-response/README.md) has a separate
+  [runner record](../cataldo-tangential-response/tangential-sweep-replay.json).
+  Historical agreement covers the profiles, verdicts and growth floor. The full
+  byte comparison uses the runner record.
+
+The following JSON files are exploratory for replay purposes. Their derivations
+and original measurements retain their stated scope. An input used by an
+enclosure gate does not thereby acquire a replay of its own producer.
+
+- `continuation.json` is exploratory.
+- `even-count-probe.json` is exploratory.
+- `even-root-count.json` is exploratory.
+- `kappa2-log-extraction.json` is exploratory.
+- `odd-gauge-check.json` is exploratory.
+- `outer-potential-exact.json` is exploratory.
+- `outer-tail-olver.json` is exploratory.
+- `qi_compact.json` is exploratory.
+- `robin-start-term.json` is exploratory.
+- `robin-start-term-400.json` is exploratory.
+- `throat-structure.json` is exploratory.
+- `whittaker-derivative-bound.json` is exploratory.
+- `whittaker-kernel-explore.json` is exploratory.
+- `whittaker-kernel-limit.json` is exploratory.
+- `whittaker-kernel-refine.json` is exploratory.
+- `whittaker-tail-explore.json` is exploratory.
+- `whittaker-tail-explore-nodes12.json` is exploratory.

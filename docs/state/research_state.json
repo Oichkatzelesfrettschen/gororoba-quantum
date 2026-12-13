@@ -18744,6 +18744,123 @@
       "related_claims": []
     },
     {
+      "id": "cataldo-outer-tail-riccati-replay",
+      "statement": "For the even stiffness equation on the lower left edge of the count rectangle, 138 initial parameter boxes give 144 final boxes. At both outer radii corresponding to l = 400 and 2000 every reported relative residual error bound for the log derivative is at most 1e-4.",
+      "domain": "geometry",
+      "evidence_class": "numerical or stochastic simulation",
+      "status": "established",
+      "boundary": "The error is relative to the Taylor approximation under the defect rounding model. The claim covers the 144 final boxes on the left edge below the split. It gives neither a winding of the matching function nor an estimate uniform at zero frequency. The runner image replays its own bytes. Cross-platform comparisons check the partition and disk intersections.",
+      "evidence": [
+        {
+          "path": "docs/evidence/cataldo-stability-continuation/outer-tail-riccati.json",
+          "sha256": "c891f4f4521b4377174ad4cfceced40c0ed054ebe95ffdc39df0002648354737"
+        },
+        {
+          "path": "docs/evidence/cataldo-stability-continuation/outer-tail-riccati-replay.json",
+          "sha256": "3a39d510d086be3e8922801a5234dee4c34768d908926899c5e7f49a4b46fccf"
+        },
+        {
+          "path": "docs/evidence/cataldo-stability-continuation/outer-potential-exact.json",
+          "sha256": "e0fe9386a7358f9453c0a29363bde3aeaed70f9a815c931fab428614a422c260"
+        },
+        {
+          "path": "docs/evidence/cataldo-stability-continuation/continuation.json",
+          "sha256": "6ec9c55dcc642ec6303cae81c17719ea1b298acf3f3e40eb7c2785e998e6cfb6"
+        }
+      ],
+      "documents": [
+        "docs/evidence/cataldo-stability-continuation/outer-tail-riccati.md",
+        "docs/evidence/cataldo-stability-continuation/outer-potential-exact.md"
+      ],
+      "gates": {
+        "core-cataldo-outer-tail-riccati-replay": "replay",
+        "core-cataldo-outer-tail-riccati-self-test": "admission"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "The even equation for the radial stiffness closure at omega = 3 and the rational potential in the derivation."
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "cataldo-threshold-hypotheses-replay"
+      ]
+    },
+    {
+      "id": "cataldo-tangential-sweep-replay",
+      "statement": "At omega = 3 the 21 retained tangential profiles each have a growing mode with squared growth rate above 9/16 on the recorded grids.",
+      "domain": "geometry",
+      "evidence_class": "numerical or stochastic simulation",
+      "status": "established",
+      "boundary": "The finite sweep tests the named profiles and discretizations only. The runner record has its own numerical path. The historical comparison checks profile identity, verdict and the floor.",
+      "evidence": [
+        {
+          "path": "docs/evidence/cataldo-tangential-response/tangential-sweep.json",
+          "sha256": "96b1fa9a110b456f86a2ae55c39b2a0345bf2955a9ad54eb5e6802eae61c204c"
+        },
+        {
+          "path": "docs/evidence/cataldo-tangential-response/tangential-sweep-replay.json",
+          "sha256": "0765eee403396b7e6c1ca5d50765ce8cff04dffc8e818d9f114b665c25ffb488"
+        }
+      ],
+      "documents": [
+        "docs/evidence/cataldo-tangential-response/README.md"
+      ],
+      "gates": {
+        "core-cataldo-tangential-sweep-replay": "replay",
+        "core-cataldo-tangential-sweep-self-test": "admission"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "The specified tangential response with zero radial pressure response parameter."
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": []
+    },
+    {
+      "id": "cataldo-threshold-wronskian-replay",
+      "statement": "For the even stiffness equation at zero energy, the Wronskian has one simple real zero on [16/5, 10]. The retained rational bracket lies inside [3.27702239954320, 3.27702239954408].",
+      "domain": "geometry",
+      "evidence_class": "numerical or stochastic simulation",
+      "status": "established",
+      "boundary": "Ball arithmetic, a disk winding and exclusion on the complementary real intervals certify the bracket under the recorded rational potential. The calculation does not continue the root to positive energy.",
+      "evidence": [
+        {
+          "path": "docs/evidence/cataldo-stability-continuation/threshold-wronskian.json",
+          "sha256": "6f39142f52aa124dc4eccfda91718b9167abdd42409325f3647636f1e0cb3860"
+        },
+        {
+          "path": "docs/evidence/cataldo-stability-continuation/threshold-wronskian-replay.json",
+          "sha256": "ec5916b15591bc8b2b54df419bc821a3b410e8fc23133ccaac25d8d6ce644877"
+        },
+        {
+          "path": "docs/evidence/cataldo-stability-continuation/outer-potential-exact.json",
+          "sha256": "e0fe9386a7358f9453c0a29363bde3aeaed70f9a815c931fab428614a422c260"
+        }
+      ],
+      "documents": [
+        "docs/evidence/cataldo-stability-continuation/threshold-wronskian.md",
+        "docs/evidence/cataldo-stability-continuation/outer-potential-exact.md"
+      ],
+      "gates": {
+        "core-cataldo-threshold-wronskian-replay": "replay",
+        "core-cataldo-threshold-wronskian-self-test": "admission"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "The even equation for the radial stiffness closure at omega = 3 and the rational potential in the derivation."
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "cataldo-threshold-hypotheses-replay"
+      ]
+    },
+    {
       "id": "cataldo-intercept-assembly-replay",
       "statement": "For the omega = 1 Cataldo throat, a SymPy formal matched expansion (zero-energy inner solutions and their s^2 corrections matched to the closed-form first Born term of the x^-4 tail) returns d = 50/9 - (8/3) gamma - (16/3) ln 2 and e = 8/3 in D(s) = (T/law - 1)/s^2 = (8/3) ln(1/s) + d + e s + ...; a 120-digit Taylor-Jost solver gives R - d = 2.67e-35 at s = 1e-35 (the e s term); PSLQ returns the integer vector (9, -50, 24, 48, 0, ...), that is 9 R = 50 - 24 gamma - 48 ln 2 at 30 digits over {1, gamma, ln 2, pi, ln 3, zeta(3)} and 9 (R - (8/3) s) = 50 - 24 gamma - 48 ln 2 at 45 digits over that basis with pi^2; fits at s = 1e-14, 1e-18, 1e-22 give the s^2 ln^2(1/s) coefficient 32/9 + 2.0e-14 and the s^2 ln(1/s) coefficient within 1.9e-12 of (8/3) d + 152/135 - 32/(3 pi^2); and the remainder at s = 1e-10 against the quadratic through those three points gives an s^3 ln(1/s) coefficient near 10.72.",
       "domain": "geometry",

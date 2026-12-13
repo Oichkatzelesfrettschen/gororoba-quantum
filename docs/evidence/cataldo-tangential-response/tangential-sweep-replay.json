@@ -1,0 +1,1142 @@
+{
+  "below_nine_sixteenths": [],
+  "grid_n": [
+    600,
+    1200
+  ],
+  "grid_scales": [
+    2.0,
+    4.0
+  ],
+  "rows": [
+    {
+      "beta_t": "0",
+      "beta_t_at_throat": 0.0,
+      "closure": "profile:const:0",
+      "grids": {
+        "2.0": {
+          "converged_growing_s2": [
+            [
+              1.2743465864030021,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 1.2743465864030021,
+          "max_re_s2_n_lo": 1.2743547023502262,
+          "overstable_candidates": 0,
+          "overstable_s2": []
+        },
+        "4.0": {
+          "converged_growing_s2": [
+            [
+              1.2743640597435268,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 1.2743640597435268,
+          "max_re_s2_n_lo": 1.2744256719689995,
+          "overstable_candidates": 0,
+          "overstable_s2": []
+        }
+      },
+      "growing_s2": 1.2743465864030021,
+      "ill_posed": false,
+      "max_re_s2": 1.2744256719689995,
+      "max_re_s2_resolution_ratio": 0.9999936313279112,
+      "omega": "3",
+      "profile": "const:0",
+      "radial_signal_speed_sq_samples": [
+        2.999999999999999,
+        3.0,
+        3.0000000000000004,
+        2.999999999999927,
+        3.0000000000020997
+      ],
+      "tau_over_r0": 0.8858419033134954,
+      "verdict": "growing mode found, converged in resolution and map scale"
+    },
+    {
+      "beta_t": "100",
+      "beta_t_at_throat": 100.0,
+      "closure": "profile:const:100",
+      "grids": {
+        "2.0": {
+          "converged_growing_s2": [
+            [
+              0.5750574516657814,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.5750574516657814,
+          "max_re_s2_n_lo": 0.5750539578134833,
+          "overstable_candidates": 16,
+          "overstable_s2": [
+            [
+              -8656.012206104577,
+              865.9146067720293
+            ]
+          ]
+        },
+        "4.0": {
+          "converged_growing_s2": [
+            [
+              0.5750576460954041,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.5750576460954041,
+          "max_re_s2_n_lo": 0.5750548182612547,
+          "overstable_candidates": 36,
+          "overstable_s2": []
+        }
+      },
+      "growing_s2": 0.5750574516657814,
+      "ill_posed": false,
+      "max_re_s2": 0.5750576460954041,
+      "max_re_s2_resolution_ratio": 1.0000060756947249,
+      "omega": "3",
+      "profile": "const:100",
+      "radial_signal_speed_sq_samples": [
+        2.999999999999999,
+        3.0,
+        3.0000000000000004,
+        2.999999999999927,
+        3.0000000000020997
+      ],
+      "tau_over_r0": 1.318695069108066,
+      "verdict": "growing mode found, converged in resolution and map scale"
+    },
+    {
+      "beta_t": "1000",
+      "beta_t_at_throat": 1000.0,
+      "closure": "profile:const:1000",
+      "grids": {
+        "2.0": {
+          "converged_growing_s2": [
+            [
+              0.5637634132877457,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.5637634132877457,
+          "max_re_s2_n_lo": 0.5637595625111912,
+          "overstable_candidates": 12,
+          "overstable_s2": []
+        },
+        "4.0": {
+          "converged_growing_s2": [
+            [
+              0.5637633845135319,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.5637633845135319,
+          "max_re_s2_n_lo": 0.563759653520466,
+          "overstable_candidates": 44,
+          "overstable_s2": [
+            [
+              -0.013256916435884782,
+              0.007250903679310296
+            ]
+          ]
+        }
+      },
+      "growing_s2": 0.5637634132877457,
+      "ill_posed": false,
+      "max_re_s2": 0.5637634132877457,
+      "max_re_s2_resolution_ratio": 1.0000068305299112,
+      "omega": "3",
+      "profile": "const:1000",
+      "radial_signal_speed_sq_samples": [
+        2.999999999999999,
+        3.0,
+        3.0000000000000004,
+        2.999999999999927,
+        3.0000000000020997
+      ],
+      "tau_over_r0": 1.3318384723208165,
+      "verdict": "growing mode found, converged in resolution and map scale"
+    },
+    {
+      "beta_t": "100/(y**2 + 1)",
+      "beta_t_at_throat": 100.0,
+      "closure": "profile:decay:100/r",
+      "grids": {
+        "2.0": {
+          "converged_growing_s2": [
+            [
+              0.5751509032568449,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.5751509032568449,
+          "max_re_s2_n_lo": 0.5751475446130119,
+          "overstable_candidates": 0,
+          "overstable_s2": []
+        },
+        "4.0": {
+          "converged_growing_s2": [
+            [
+              0.5751512399276006,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.5751512399276006,
+          "max_re_s2_n_lo": 0.5751488705049017,
+          "overstable_candidates": 4,
+          "overstable_s2": [
+            [
+              -1189.9206382714679,
+              37.56068926936031
+            ]
+          ]
+        }
+      },
+      "growing_s2": 0.5751509032568449,
+      "ill_posed": false,
+      "max_re_s2": 0.5751512399276006,
+      "max_re_s2_resolution_ratio": 1.0000058396212668,
+      "omega": "3",
+      "profile": "decay:100/r",
+      "radial_signal_speed_sq_samples": [
+        2.999999999999999,
+        3.0,
+        3.0000000000000004,
+        2.999999999999927,
+        3.0000000000020997
+      ],
+      "tau_over_r0": 1.3185879327392687,
+      "verdict": "growing mode found, converged in resolution and map scale"
+    },
+    {
+      "beta_t": "1000/(y**2 + 1)",
+      "beta_t_at_throat": 1000.0,
+      "closure": "profile:decay:1000/r",
+      "grids": {
+        "2.0": {
+          "converged_growing_s2": [
+            [
+              0.5637643313436014,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.5637643313436014,
+          "max_re_s2_n_lo": 0.5637605314716909,
+          "overstable_candidates": 0,
+          "overstable_s2": []
+        },
+        "4.0": {
+          "converged_growing_s2": [
+            [
+              0.5637643739021384,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.5637643739021384,
+          "max_re_s2_n_lo": 0.5637606728727471,
+          "overstable_candidates": 0,
+          "overstable_s2": []
+        }
+      },
+      "growing_s2": 0.5637643313436014,
+      "ill_posed": false,
+      "max_re_s2": 0.5637643739021384,
+      "max_re_s2_resolution_ratio": 1.000006740223372,
+      "omega": "3",
+      "profile": "decay:1000/r",
+      "radial_signal_speed_sq_samples": [
+        2.999999999999999,
+        3.0,
+        3.0000000000000004,
+        2.999999999999927,
+        3.0000000000020997
+      ],
+      "tau_over_r0": 1.3318373879114827,
+      "verdict": "growing mode found, converged in resolution and map scale"
+    },
+    {
+      "beta_t": "100/(y**2 + 1)**4",
+      "beta_t_at_throat": 100.0,
+      "closure": "profile:decay:100/r^4",
+      "grids": {
+        "2.0": {
+          "converged_growing_s2": [
+            [
+              0.5754549587228057,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.5754549587228057,
+          "max_re_s2_n_lo": 0.5754518704117554,
+          "overstable_candidates": 0,
+          "overstable_s2": []
+        },
+        "4.0": {
+          "converged_growing_s2": [
+            [
+              0.5754555889832853,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.5754555889832853,
+          "max_re_s2_n_lo": 0.5754543992488459,
+          "overstable_candidates": 0,
+          "overstable_s2": []
+        }
+      },
+      "growing_s2": 0.5754549587228057,
+      "ill_posed": false,
+      "max_re_s2": 0.5754555889832853,
+      "max_re_s2_resolution_ratio": 1.0000053667582105,
+      "omega": "3",
+      "profile": "decay:100/r^4",
+      "radial_signal_speed_sq_samples": [
+        2.999999999999999,
+        3.0,
+        3.0000000000000004,
+        2.999999999999927,
+        3.0000000000020997
+      ],
+      "tau_over_r0": 1.31823953289002,
+      "verdict": "growing mode found, converged in resolution and map scale"
+    },
+    {
+      "beta_t": "1000/(y**2 + 1)**4",
+      "beta_t_at_throat": 1000.0,
+      "closure": "profile:decay:1000/r^4",
+      "grids": {
+        "2.0": {
+          "converged_growing_s2": [
+            [
+              0.5637672181041442,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.5637672181041442,
+          "max_re_s2_n_lo": 0.5637634480688777,
+          "overstable_candidates": 4,
+          "overstable_s2": [
+            [
+              -37618.88626433935,
+              690.8762565844664
+            ]
+          ]
+        },
+        "4.0": {
+          "converged_growing_s2": [
+            [
+              0.5637672861203071,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.5637672861203071,
+          "max_re_s2_n_lo": 0.5637637417993886,
+          "overstable_candidates": 0,
+          "overstable_s2": []
+        }
+      },
+      "growing_s2": 0.5637672181041442,
+      "ill_posed": false,
+      "max_re_s2": 0.5637672861203071,
+      "max_re_s2_resolution_ratio": 1.0000066872644535,
+      "omega": "3",
+      "profile": "decay:1000/r^4",
+      "radial_signal_speed_sq_samples": [
+        2.999999999999999,
+        3.0,
+        3.0000000000000004,
+        2.999999999999927,
+        3.0000000000020997
+      ],
+      "tau_over_r0": 1.3318339780816635,
+      "verdict": "growing mode found, converged in resolution and map scale"
+    },
+    {
+      "beta_t": "1000/(y**2 + 1)**8",
+      "beta_t_at_throat": 1000.0,
+      "closure": "profile:decay:1000/r^8",
+      "grids": {
+        "2.0": {
+          "converged_growing_s2": [
+            [
+              0.5637711051495056,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.5637711051495056,
+          "max_re_s2_n_lo": 0.5637673854868755,
+          "overstable_candidates": 0,
+          "overstable_s2": []
+        },
+        "4.0": {
+          "converged_growing_s2": [
+            [
+              0.5637712247526363,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.5637712247526363,
+          "max_re_s2_n_lo": 0.5637678810523641,
+          "overstable_candidates": 2,
+          "overstable_s2": []
+        }
+      },
+      "growing_s2": 0.5637711051495056,
+      "ill_posed": false,
+      "max_re_s2": 0.5637712247526363,
+      "max_re_s2_resolution_ratio": 1.0000065978677124,
+      "omega": "3",
+      "profile": "decay:1000/r^8",
+      "radial_signal_speed_sq_samples": [
+        2.999999999999999,
+        3.0,
+        3.0000000000000004,
+        2.999999999999927,
+        3.0000000000020997
+      ],
+      "tau_over_r0": 1.3318293867608575,
+      "verdict": "growing mode found, converged in resolution and map scale"
+    },
+    {
+      "beta_t": "100 - 100/(y**2 + 1)",
+      "beta_t_at_throat": 0.0,
+      "closure": "profile:rise:100(1-1/r)",
+      "grids": {
+        "2.0": {
+          "converged_growing_s2": [
+            [
+              0.7683791777921691,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.7683791777921691,
+          "max_re_s2_n_lo": 0.7683216070128521,
+          "overstable_candidates": 10,
+          "overstable_s2": []
+        },
+        "4.0": {
+          "converged_growing_s2": [
+            [
+              0.7683203430640209,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.7683203430640209,
+          "max_re_s2_n_lo": 0.7680875129548659,
+          "overstable_candidates": 50,
+          "overstable_s2": [
+            [
+              -0.015189621808178594,
+              0.004553781696630111
+            ]
+          ]
+        }
+      },
+      "growing_s2": 0.7683791777921691,
+      "ill_posed": false,
+      "max_re_s2": 0.7683791777921691,
+      "max_re_s2_resolution_ratio": 1.0000749305743735,
+      "omega": "3",
+      "profile": "rise:100(1-1/r)",
+      "radial_signal_speed_sq_samples": [
+        2.999999999999999,
+        3.0,
+        3.0000000000000004,
+        2.999999999999927,
+        3.0000000000020997
+      ],
+      "tau_over_r0": 1.1408070759681455,
+      "verdict": "growing mode found, converged in resolution and map scale"
+    },
+    {
+      "beta_t": "1000 - 1000/(y**2 + 1)",
+      "beta_t_at_throat": 0.0,
+      "closure": "profile:rise:1000(1-1/r)",
+      "grids": {
+        "2.0": {
+          "converged_growing_s2": [
+            [
+              0.6302148982107744,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.6302148982107744,
+          "max_re_s2_n_lo": 0.6301341002982854,
+          "overstable_candidates": 14,
+          "overstable_s2": []
+        },
+        "4.0": {
+          "converged_growing_s2": [
+            [
+              0.6301357075938571,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.6301357075938571,
+          "max_re_s2_n_lo": 0.6298184193510589,
+          "overstable_candidates": 42,
+          "overstable_s2": []
+        }
+      },
+      "growing_s2": 0.6302148982107744,
+      "ill_posed": false,
+      "max_re_s2": 0.6302148982107744,
+      "max_re_s2_resolution_ratio": 1.0001282233614253,
+      "omega": "3",
+      "profile": "rise:1000(1-1/r)",
+      "radial_signal_speed_sq_samples": [
+        2.999999999999999,
+        3.0,
+        3.0000000000000004,
+        2.999999999999927,
+        3.0000000000020997
+      ],
+      "tau_over_r0": 1.2596667536411126,
+      "verdict": "growing mode found, converged in resolution and map scale"
+    },
+    {
+      "beta_t": "1000*(1 - 1/(y**2 + 1))**4",
+      "beta_t_at_throat": 0.0,
+      "closure": "profile:rise:1000(1-1/r)^4",
+      "grids": {
+        "2.0": {
+          "converged_growing_s2": [
+            [
+              1.049402323911419,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 1.049402323911419,
+          "max_re_s2_n_lo": 1.049426560508327,
+          "overstable_candidates": 16,
+          "overstable_s2": []
+        },
+        "4.0": {
+          "converged_growing_s2": [
+            [
+              1.0494228584466845,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 1.0494228584466845,
+          "max_re_s2_n_lo": 1.0495098870941904,
+          "overstable_candidates": 46,
+          "overstable_s2": [
+            [
+              -0.004150846872952946,
+              0.004977972138434714
+            ],
+            [
+              -0.0035486939752874085,
+              0.004126768445754947
+            ]
+          ]
+        }
+      },
+      "growing_s2": 1.049402323911419,
+      "ill_posed": false,
+      "max_re_s2": 1.0495098870941904,
+      "max_re_s2_resolution_ratio": 0.999976904913769,
+      "omega": "3",
+      "profile": "rise:1000(1-1/r)^4",
+      "radial_signal_speed_sq_samples": [
+        2.999999999999999,
+        3.0,
+        3.0000000000000004,
+        2.999999999999927,
+        3.0000000000020997
+      ],
+      "tau_over_r0": 0.9761779402162467,
+      "verdict": "growing mode found, converged in resolution and map scale"
+    },
+    {
+      "beta_t": "1000*exp(-(4*y**2 - 1)**2)",
+      "beta_t_at_throat": 367.8794411714423,
+      "closure": "profile:bump:1000@r1.25",
+      "grids": {
+        "2.0": {
+          "converged_growing_s2": [
+            [
+              0.5658787405076637,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.5658787405076637,
+          "max_re_s2_n_lo": 0.5658747061808204,
+          "overstable_candidates": 0,
+          "overstable_s2": []
+        },
+        "4.0": {
+          "converged_growing_s2": [
+            [
+              0.5658785152253745,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.5658785152253745,
+          "max_re_s2_n_lo": 0.5658737828439742,
+          "overstable_candidates": 0,
+          "overstable_s2": []
+        }
+      },
+      "growing_s2": 0.5658787405076637,
+      "ill_posed": false,
+      "max_re_s2": 0.5658787405076637,
+      "max_re_s2_resolution_ratio": 1.0000071293641495,
+      "omega": "3",
+      "profile": "bump:1000@r1.25",
+      "radial_signal_speed_sq_samples": [
+        2.999999999999999,
+        3.0,
+        3.0000000000000004,
+        2.999999999999927,
+        3.0000000000020997
+      ],
+      "tau_over_r0": 1.3293468502323975,
+      "verdict": "growing mode found, converged in resolution and map scale"
+    },
+    {
+      "beta_t": "1000*exp(-(2*y**2 - 2)**2)",
+      "beta_t_at_throat": 18.31563888873418,
+      "closure": "profile:bump:1000@r2",
+      "grids": {
+        "2.0": {
+          "converged_growing_s2": [
+            [
+              0.6163247266108123,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.6163247266108123,
+          "max_re_s2_n_lo": 0.6163182473657753,
+          "overstable_candidates": 0,
+          "overstable_s2": []
+        },
+        "4.0": {
+          "converged_growing_s2": [
+            [
+              0.6163211632499368,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.6163211632499368,
+          "max_re_s2_n_lo": 0.6163040033424438,
+          "overstable_candidates": 0,
+          "overstable_s2": []
+        }
+      },
+      "growing_s2": 0.6163247266108123,
+      "ill_posed": false,
+      "max_re_s2": 0.6163247266108123,
+      "max_re_s2_resolution_ratio": 1.0000105128236338,
+      "omega": "3",
+      "profile": "bump:1000@r2",
+      "radial_signal_speed_sq_samples": [
+        2.999999999999999,
+        3.0,
+        3.0000000000000004,
+        2.999999999999927,
+        3.0000000000020997
+      ],
+      "tau_over_r0": 1.273782283377838,
+      "verdict": "growing mode found, converged in resolution and map scale"
+    },
+    {
+      "beta_t": "1000*exp(-(y**2 - 4)**2)",
+      "beta_t_at_throat": 0.00011253517471925911,
+      "closure": "profile:bump:1000@r5",
+      "grids": {
+        "2.0": {
+          "converged_growing_s2": [
+            [
+              1.2603764773571227,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 1.2603764773571227,
+          "max_re_s2_n_lo": 1.260389873129936,
+          "overstable_candidates": 0,
+          "overstable_s2": []
+        },
+        "4.0": {
+          "converged_growing_s2": [
+            [
+              1.2603966530064978,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 1.2603966530064978,
+          "max_re_s2_n_lo": 1.260470977750333,
+          "overstable_candidates": 0,
+          "overstable_s2": []
+        }
+      },
+      "growing_s2": 1.2603764773571227,
+      "ill_posed": false,
+      "max_re_s2": 1.260470977750333,
+      "max_re_s2_resolution_ratio": 0.9999893717229099,
+      "omega": "3",
+      "profile": "bump:1000@r5",
+      "radial_signal_speed_sq_samples": [
+        2.999999999999999,
+        3.0,
+        3.0000000000000004,
+        2.999999999999927,
+        3.0000000000020997
+      ],
+      "tau_over_r0": 0.8907377438564724,
+      "verdict": "growing mode found, converged in resolution and map scale"
+    },
+    {
+      "beta_t": "-10 + 1000/(y**2 + 1)**4",
+      "beta_t_at_throat": 990.0,
+      "closure": "profile:mixed:1000/r^4-10",
+      "grids": {
+        "2.0": {
+          "converged_growing_s2": [
+            [
+              0.5637800950835636,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.5637800950835636,
+          "max_re_s2_n_lo": 0.5637763310375958,
+          "overstable_candidates": 0,
+          "overstable_s2": []
+        },
+        "4.0": {
+          "converged_growing_s2": [
+            [
+              0.5637801686885826,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.5637801686885826,
+          "max_re_s2_n_lo": 0.5637766305713201,
+          "overstable_candidates": 4,
+          "overstable_s2": [
+            [
+              -4627.858190235822,
+              2299.220873323409
+            ]
+          ]
+        }
+      },
+      "growing_s2": 0.5637800950835636,
+      "ill_posed": false,
+      "max_re_s2": 0.5637801686885826,
+      "max_re_s2_resolution_ratio": 1.0000066764881046,
+      "omega": "3",
+      "profile": "mixed:1000/r^4-10",
+      "radial_signal_speed_sq_samples": [
+        2.999999999999999,
+        3.0,
+        3.0000000000000004,
+        2.999999999999927,
+        3.0000000000020997
+      ],
+      "tau_over_r0": 1.331818768164885,
+      "verdict": "growing mode found, converged in resolution and map scale"
+    },
+    {
+      "beta_t": "1000 - 1010/(y**2 + 1)**4",
+      "beta_t_at_throat": -10.0,
+      "closure": "profile:mixed:1000-1010/r^4",
+      "grids": {
+        "2.0": {
+          "converged_growing_s2": [
+            [
+              0.6050637263125718,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.6050637263125718,
+          "max_re_s2_n_lo": 0.6049256335452161,
+          "overstable_candidates": 12,
+          "overstable_s2": []
+        },
+        "4.0": {
+          "converged_growing_s2": [
+            [
+              0.6049278321083977,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.6049278321083977,
+          "max_re_s2_n_lo": 0.6043904377712275,
+          "overstable_candidates": 46,
+          "overstable_s2": [
+            [
+              -0.0037779021691827196,
+              0.004091147267075577
+            ]
+          ]
+        }
+      },
+      "growing_s2": 0.6050637263125718,
+      "ill_posed": false,
+      "max_re_s2": 0.6050637263125718,
+      "max_re_s2_resolution_ratio": 1.0002282805682186,
+      "omega": "3",
+      "profile": "mixed:1000-1010/r^4",
+      "radial_signal_speed_sq_samples": [
+        2.999999999999999,
+        3.0,
+        3.0000000000000004,
+        2.999999999999927,
+        3.0000000000020997
+      ],
+      "tau_over_r0": 1.2855809879601414,
+      "verdict": "growing mode found, converged in resolution and map scale"
+    },
+    {
+      "beta_t": "1000 - 1010/(y**2 + 1)**4",
+      "beta_t_at_throat": -10.0,
+      "closure": "profile:mixed:-10/r^4+1000(1-1/r^4)",
+      "grids": {
+        "2.0": {
+          "converged_growing_s2": [
+            [
+              0.6050637263125718,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.6050637263125718,
+          "max_re_s2_n_lo": 0.6049256335452161,
+          "overstable_candidates": 12,
+          "overstable_s2": []
+        },
+        "4.0": {
+          "converged_growing_s2": [
+            [
+              0.6049278321083977,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.6049278321083977,
+          "max_re_s2_n_lo": 0.6043904377712275,
+          "overstable_candidates": 46,
+          "overstable_s2": [
+            [
+              -0.0037779021691827196,
+              0.004091147267075577
+            ]
+          ]
+        }
+      },
+      "growing_s2": 0.6050637263125718,
+      "ill_posed": false,
+      "max_re_s2": 0.6050637263125718,
+      "max_re_s2_resolution_ratio": 1.0002282805682186,
+      "omega": "3",
+      "profile": "mixed:-10/r^4+1000(1-1/r^4)",
+      "radial_signal_speed_sq_samples": [
+        2.999999999999999,
+        3.0,
+        3.0000000000000004,
+        2.999999999999927,
+        3.0000000000020997
+      ],
+      "tau_over_r0": 1.2855809879601414,
+      "verdict": "growing mode found, converged in resolution and map scale"
+    },
+    {
+      "beta_t": "500*cos(4*y**2) + 500",
+      "beta_t_at_throat": 1000.0,
+      "closure": "profile:wave:500(1+cos(4(r-1)))",
+      "grids": {
+        "2.0": {
+          "converged_growing_s2": [
+            [
+              0.5637634093019633,
+              0.0
+            ],
+            [
+              6.230394362432092e-05,
+              0.0036489183268555523
+            ],
+            [
+              6.230394362432092e-05,
+              -0.0036489183268555523
+            ],
+            [
+              3.652976017996497e-05,
+              0.0017940662333553773
+            ]
+          ],
+          "max_re_s2_n_hi": 0.5637634093019633,
+          "max_re_s2_n_lo": 0.5637595746129359,
+          "overstable_candidates": 18,
+          "overstable_s2": [
+            [
+              -0.0008062094928854824,
+              0.011090878449788635
+            ],
+            [
+              -0.0002575437044991056,
+              0.010292211203274544
+            ],
+            [
+              -0.0005096580745627006,
+              0.004323387411308694
+            ]
+          ]
+        },
+        "4.0": {
+          "converged_growing_s2": [
+            [
+              0.5637634124184525,
+              0.0
+            ],
+            [
+              3.8047020166516647e-06,
+              0.00013564893479537299
+            ],
+            [
+              3.8047020166516647e-06,
+              -0.00013564893479537299
+            ],
+            [
+              1.6706376049675354e-06,
+              2.0832754599093565e-05
+            ]
+          ],
+          "max_re_s2_n_hi": 0.5637634124184525,
+          "max_re_s2_n_lo": 0.61684190605596,
+          "overstable_candidates": 50,
+          "overstable_s2": [
+            [
+              -0.0028759833550726583,
+              0.014951860469022667
+            ],
+            [
+              -0.0016231378546651893,
+              0.013745394474818165
+            ],
+            [
+              -0.0015375343505873574,
+              0.010692715521913292
+            ],
+            [
+              -0.0005652252708677882,
+              0.0056616026789410925
+            ]
+          ]
+        }
+      },
+      "growing_s2": 0.5637634093019633,
+      "ill_posed": false,
+      "max_re_s2": 0.61684190605596,
+      "max_re_s2_resolution_ratio": 1.000006801993616,
+      "omega": "3",
+      "profile": "wave:500(1+cos(4(r-1)))",
+      "radial_signal_speed_sq_samples": [
+        2.999999999999999,
+        3.0,
+        3.0000000000000004,
+        2.999999999999927,
+        3.0000000000020997
+      ],
+      "tau_over_r0": 1.331838477028836,
+      "verdict": "growing mode found, converged in resolution and map scale"
+    },
+    {
+      "beta_t": "500*cos(y**2) + 500",
+      "beta_t_at_throat": 1000.0,
+      "closure": "profile:wave:500(1+cos(r-1))",
+      "grids": {
+        "2.0": {
+          "converged_growing_s2": [
+            [
+              0.5637633998627333,
+              0.0
+            ],
+            [
+              6.937932177337899e-05,
+              0.0015364651652895506
+            ],
+            [
+              6.937932177337899e-05,
+              -0.0015364651652895506
+            ],
+            [
+              4.6496499393926314e-05,
+              0.0030823228126747523
+            ]
+          ],
+          "max_re_s2_n_hi": 0.5637633998627333,
+          "max_re_s2_n_lo": 0.563759565639968,
+          "overstable_candidates": 22,
+          "overstable_s2": [
+            [
+              -0.014999704077434044,
+              0.10573553085575596
+            ],
+            [
+              -0.00096136719489798,
+              0.019551586124081265
+            ],
+            [
+              -0.0008008941583215466,
+              0.009604301373140802
+            ],
+            [
+              -0.0008441664807775362,
+              0.0071831176143984125
+            ]
+          ]
+        },
+        "4.0": {
+          "converged_growing_s2": [
+            [
+              0.5637634063395792,
+              0.0
+            ],
+            [
+              3.905960104172818e-06,
+              0.00022821768260569144
+            ],
+            [
+              3.905960104172818e-06,
+              -0.00022821768260569144
+            ],
+            [
+              2.2926187963321723e-06,
+              0.00011220742800144607
+            ]
+          ],
+          "max_re_s2_n_hi": 0.5637634063395792,
+          "max_re_s2_n_lo": 0.5637596571881662,
+          "overstable_candidates": 44,
+          "overstable_s2": [
+            [
+              -0.0017375754479432037,
+              0.013215966569466109
+            ],
+            [
+              -0.0007844303964973911,
+              0.004883661950471094
+            ],
+            [
+              -0.002785533565019255,
+              0.005905896166704402
+            ]
+          ]
+        }
+      },
+      "growing_s2": 0.5637633998627333,
+      "ill_posed": false,
+      "max_re_s2": 0.5637634063395792,
+      "max_re_s2_resolution_ratio": 1.0000068011666656,
+      "omega": "3",
+      "profile": "wave:500(1+cos(r-1))",
+      "radial_signal_speed_sq_samples": [
+        2.999999999999999,
+        3.0,
+        3.0000000000000004,
+        2.999999999999927,
+        3.0000000000020997
+      ],
+      "tau_over_r0": 1.3318384881784866,
+      "verdict": "growing mode found, converged in resolution and map scale"
+    },
+    {
+      "beta_t": "500*tanh(4*y**2 - 4) + 500",
+      "beta_t_at_throat": 0.3353501304664781,
+      "closure": "profile:step:1000+tanh",
+      "grids": {
+        "2.0": {
+          "converged_growing_s2": [
+            [
+              0.981341214830157,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.981341214830157,
+          "max_re_s2_n_lo": 0.9813582124823957,
+          "overstable_candidates": 14,
+          "overstable_s2": []
+        },
+        "4.0": {
+          "converged_growing_s2": [
+            [
+              0.9813547321646592,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.9813547321646592,
+          "max_re_s2_n_lo": 0.9814123837165992,
+          "overstable_candidates": 44,
+          "overstable_s2": [
+            [
+              -0.022609923246987546,
+              0.023611421911736298
+            ]
+          ]
+        }
+      },
+      "growing_s2": 0.981341214830157,
+      "ill_posed": false,
+      "max_re_s2": 0.9814123837165992,
+      "max_re_s2_resolution_ratio": 0.9999826794619716,
+      "omega": "3",
+      "profile": "step:1000+tanh",
+      "radial_signal_speed_sq_samples": [
+        2.999999999999999,
+        3.0,
+        3.0000000000000004,
+        2.999999999999927,
+        3.0000000000020997
+      ],
+      "tau_over_r0": 1.0094620126622167,
+      "verdict": "growing mode found, converged in resolution and map scale"
+    },
+    {
+      "beta_t": "500 - 500*tanh(4*y**2 - 4)",
+      "beta_t_at_throat": 999.6646498695335,
+      "closure": "profile:step:1000-tanh",
+      "grids": {
+        "2.0": {
+          "converged_growing_s2": [
+            [
+              0.5637638293618907,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.5637638293618907,
+          "max_re_s2_n_lo": 0.5637599950433185,
+          "overstable_candidates": 0,
+          "overstable_s2": []
+        },
+        "4.0": {
+          "converged_growing_s2": [
+            [
+              0.5637638307445301,
+              0.0
+            ]
+          ],
+          "max_re_s2_n_hi": 0.5637638307445301,
+          "max_re_s2_n_lo": 0.5637600832945746,
+          "overstable_candidates": 0,
+          "overstable_s2": []
+        }
+      },
+      "growing_s2": 0.5637638293618907,
+      "ill_posed": false,
+      "max_re_s2": 0.5637638307445301,
+      "max_re_s2_resolution_ratio": 1.000006801331428,
+      "omega": "3",
+      "profile": "step:1000-tanh",
+      "radial_signal_speed_sq_samples": [
+        2.999999999999999,
+        3.0,
+        3.0000000000000004,
+        2.999999999999927,
+        3.0000000000020997
+      ],
+      "tau_over_r0": 1.331837980852912,
+      "verdict": "growing mode found, converged in resolution and map scale"
+    }
+  ],
+  "solver": "scripts/cataldo_wormhole_stability.py"
+}
