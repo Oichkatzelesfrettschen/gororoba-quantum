@@ -84,32 +84,42 @@ class StandInShooting:
         return w, w / np.max(np.abs(w))
 
 
+class DisagreeingShooting(StandInShooting):
+    """Encloses the zero at the coarse sampling alone, so the two samplings of bracket_count disagree."""
+
+    def matching(self, s2: Any, bc: str) -> tuple[np.ndarray, np.ndarray]:
+        z = np.atleast_1d(np.asarray(s2, dtype=complex))
+        coarse = len(z) == 4 * POINTS_COARSE + 1
+        w = z - (self.root if coarse else self.root + 1.0)
+        return w, w / np.max(np.abs(w))
+
+
 # A zero 1e-9 above the lower side, between perimeter samples at either sampling: the phase turns by about pi in one
 # step, which the phase-step guard reports.
 ON_EDGE = complex(csc.S2_START.real + 1e-3, csc.BRACKET_IM_FLOOR + 1e-9)
 
 
 @pytest.mark.parametrize(
-    ("shift", "root", "order", "expected"),
+    ("shift", "stand_in", "count", "reliable"),
     [
-        (0.0, csc.S2_START, 1, 1),
-        (0.3, csc.S2_START, 1, 0),
-        (0.0, csc.S2_START, 2, 2),
-        (0.0, ON_EDGE, 1, None),
+        (0.0, StandInShooting(csc.S2_START, 1), 1, True),
+        (0.3, StandInShooting(csc.S2_START, 1), 0, True),
+        (0.0, StandInShooting(csc.S2_START, 2), 2, True),
+        (0.0, StandInShooting(ON_EDGE, 1), "unread", False),
+        (0.0, DisagreeingShooting(csc.S2_START, 1), None, True),
     ],
-    ids=["simple-zero-inside", "zero-outside", "double-zero-inside", "zero-on-the-edge"],
+    ids=["simple-zero-inside", "zero-outside", "double-zero-inside", "zero-on-the-edge", "samplings-disagree"],
 )
 def test_bracket_count_winds_once_per_enclosed_zero(
-    shift: float, root: complex, order: int, expected: int | None, monkeypatch: pytest.MonkeyPatch
+    shift: float, stand_in: StandInShooting, count: int | str | None, reliable: bool, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # The unmarked counterpart of the two audit tests above: the same rectangles and sampling about a stand-in matching
-    # function whose zeros are known, so the count, the phase-step guard and the two-sampling agreement run without
-    # the 4.35 s generic reduction. Expected None marks a sampling the guard must reject.
-    monkeypatch.setattr(cws, "_Shooting", lambda closure, l_out, y0: StandInShooting(root, order))
+    # The unmarked counterpart of the two audit tests above: the same rectangles and sampling about stand-in matching
+    # functions whose zeros are known, so the count, the phase-step guard and the two-sampling agreement run without
+    # the 4.35 s generic reduction.
+    monkeypatch.setattr(cws, "_Shooting", lambda closure, l_out, y0: stand_in)
     found = csc.bracket_count(("10", csc.S2_START + shift, 0.05, 200.0, POINTS_COARSE, 0.0))
-    reliable = max(found["max_phase_step"]) < 1.0
-    if (expected is None and reliable) or (expected is not None and (found["count"] != expected or not reliable)):
-        raise AssertionError(f"stand-in rectangle shifted by {shift}, root {root}, order {order}: {expected}: {found}")
+    if (max(found["max_phase_step"]) < 1.0) != reliable or (count != "unread" and found["count"] != count):
+        raise AssertionError(f"stand-in rectangle shifted by {shift}: count {count}, reliable {reliable}: {found}")
 
 
 RECORD = Path(__file__).resolve().parents[2] / "docs/evidence/cataldo-stability-continuation/continuation.json"

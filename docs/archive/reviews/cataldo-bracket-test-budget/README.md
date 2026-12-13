@@ -33,17 +33,23 @@ A timing split on four pinned workstation CPUs (sympy 1.14.0, x86-64) tested thi
 >
 > Against: a split where construction or the reduction dominates, or a warm case within 20 percent of the cold one.
 
-Q1 failed, and the deviation names the mechanism. Of 5.05 s per cold row, the generic reduction
-(`cws.generic_reduction`, in the digest-pinned producer) takes 4.35 s. The `stiff:10` lambdas take 0.46 s, the
-`l_out = 200` construction 0.44 s, and each matching sweep 0.24 s. Q2 held: a warm row takes 0.87 s.
+Q1 failed, and the deviation names the mechanism. A cold row's pytest call reads 5.05 s. A standalone split of the
+same work reads 5.73 s:
+- the generic reduction (`cws.generic_reduction`, in the digest-pinned producer) takes 4.35 s;
+- the `stiff:10` lambdas take 0.46 s;
+- the `l_out = 200` construction takes 0.44 s;
+- each matching sweep takes 0.24 s.
+
+Q2 held: a warm row takes 0.87 s.
 
 Mechanism:
 
 - The coarse test carries `pytest.mark.audit` beside the 60-point audit test; gate core-615 runs both.
 - `test_bracket_count_winds_once_per_enclosed_zero` runs `bracket_count` on the same rectangles and sampling about a
   stand-in matching function with known zeros: a simple zero inside, the same zero outside, a double zero inside,
-  and a zero 1e-9 inside the lower side between perimeter samples, where the phase turns by about pi in one step and
-  the guard must reject the sampling.
+  a zero 1e-9 inside the lower side between perimeter samples, where the phase turns by about pi in one step and
+  the guard must reject the sampling, and a stand-in whose zero the coarse sampling alone encloses, where the count
+  must read `None`.
 
 Prediction for the branch, recorded before its run:
 
@@ -63,14 +69,28 @@ Measured on four pinned workstation CPUs:
 
 | Check | Result |
 |---|---|
-| unmarked continuation file, `-n 4 --dist loadgroup`, two cold runs | 6 passed in 0.81 s and 0.85 s (about 6 s before) |
+| unmarked continuation file, `-n 4 --dist loadgroup`, cold runs | 6 passed in 0.81 s and 0.85 s before the disagreement row, 7 passed in 0.83 s and 1.41 s after it (about 6 s before the change) |
 | each counterpart row | 0.01 s or less |
 | `-m audit` before the edge row | 7 passed in 108.81 s |
 | whole file in one process with no marker filter, before the edge row | 12 passed |
-| mutant: orientation `phase[0] - phase[-1]` | fails the two rows with a zero inside |
-| mutant: the agreement rule inverted | fails three rows |
+| mutant: orientation `phase[0] - phase[-1]` | fails the two rows that wind |
+| mutant: the agreement rule inverted | fails four rows |
+| mutant: the coarse count returned whatever the finer sampling reads | fails the `samplings-disagree` row |
 | mutant: phase-step guard reading 0 | fails the edge row |
 | mutant: `int(...)` truncation in place of `int(round(...))` | passes: the stand-in windings read at or above their integers, as F2 allowed |
 
-The real `stiff:10` problem leaves the pull-request lanes. Its two rectangles run in the two audit tests, and the
-retained continuation record reproduces under its own gate.
+The real `stiff:10` problem leaves the pull-request lanes. Its two rectangles run in the two audit tests. The
+retained continuation record reproduced byte for byte in the 2026-12-08 recompute receipt of
+`docs/state/plans/casimir-like-wormholes.json`, which took 9474 s; no gate recomputes it.
+
+The plan's receipts name the test file's digests at revisions 7dcc38429 and 5634212b0. A receipt binds to its
+revision. `scripts/plan_tracker.py` compares the newest receipt with the current bytes only to flag an active plan
+for revalidation, and enforces freshness when a change closes a plan or adds a receipt; this change does neither.
+
+| Reader | Finding | Disposition |
+|---|---|---|
+| `agy` (Neon medium) | not run (unavailable) | the owner's Neon-out ladder: `agy` on claude-sonnet-5-5-high and `opencode` on muse-ember |
+| `codex` (medium) | claims 1 to 4 hold | holds |
+| `codex` | claim 5: the listed cold components sum to 5.73 s against the stated 5.05 s | survives; fixed: the pytest call and the standalone split are named apart |
+| `codex` | a count that ignored the agreement rule passed every row | survives; fixed: the `samplings-disagree` row requires `None` |
+| `codex` | the record claimed a gate that recomputes the continuation record | survives; fixed: the 2026-12-08 recompute receipt is cited, and no gate recomputes it |
