@@ -64,7 +64,7 @@ def coefficients() -> None:
     den, num = equation(c, 0, x)
     require(sp.cancel(x * x * v * den - num) == 0, "potential")
     require(sp.cancel((x * x * v).diff(x)).subs(x, 0) == c / 16 + sp.Rational(43, 96), "linear correction")
-    ordered_map(static, [(3, 4, 5, 4), (8, 15, 17, 8), (0, 1, 1, 0)], min_items=1)
+    ordered_map(static, [(1, 0, 1, 4), (3, 4, 5, 4), (8, 15, 17, 8), (0, 1, 1, 0)], min_items=1)
 
 
 def transverse(r: Fraction) -> tuple[int, Fraction]:

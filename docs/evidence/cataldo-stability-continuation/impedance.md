@@ -106,6 +106,53 @@ Thus $f=-v_l/v$ lies in the right half-plane. A regular solution has the opposit
 by integrating from the throat. The singular normalization therefore exists and depends
 holomorphically on the parameters where the estimates are strict.
 
+
+### Detail of the analytic estimates
+
+To see normal convergence of the continued wave, write $y=x+bd$ along
+the integration path with $b\ge0$. On a closed angular range with
+$\Re(kd)>0$, $|x+bd|$ is comparable to $|x|+b$.
+For $0\le a\le b$, the power factor in $|w(x+bd)/w(x+ad)|^2$
+is bounded by a constant times $(1+b-a)^{4|k|/3}$ for $|x|\ge1$.
+The exponential contributes $e^{-2\Re(kd)(b-a)}$.
+Integration in $a$ gives a constant. Iterating the remaining
+$O((|x|+b)^{-2})$ tail bounds term $n$ by $(K/|x|)^n/n!$.
+Differentiation of the original kernel, whose lower-end value is zero,
+bounds the ratio derivative by $O(|x|^{-2})$.
+These estimates are local in frequency. They justify the choice of line
+for each nonzero frequency. The energy inequality supplies the uniform bound.
+
+The finite-part identity uses the bilinear product. The energy inequality
+uses the Hermitian product. In particular a term $G=g_1x+O(x^2)$
+contributes $2g_1 x^{-1/2}$ to the divergent integral from $x$.
+The derivative of the linear throat correction contributes its negative
+in the bracket at $x$. The remaining constant is the regular coefficient
+times $3/2$. This calculation also applies when $C$ varies on an ellipse.
+
+More precisely the entire rotated half-plane $\Re(zd^2)>0$ carries the
+holomorphic function $s=\sqrt{zd^2}/d$ with the principal square root on the right.
+The Volterra iterates use that function throughout. On compact parameter
+sets its rotated decay rate has a positive minimum, so normal convergence
+gives a holomorphic wave and derivative at a fixed sufficiently large point.
+Continuation by the regular equation gives holomorphic data at each finite point.
+The tail energy excludes a zero there and the full-line energy excludes a vanishing
+singular coefficient wherever the positive margin holds.
+Consequently $f$ and $M$ are holomorphic there, including on the whole Newton disk.
+In its upper part $s$ has positive real and imaginary parts. In its lower
+part the continuation has negative real part. Replacing that value by
+the other square root would produce the incoming physical solution and
+invalidate the Cauchy estimate. The disk never contains the branch point.
+The same construction applies on the two nested ellipses below.
+
+Only the zero profile rotates in the finite-part linear coefficient.
+Near the throat $Fv_0^2=(4/9)x^{-1/2}+O(|x|^{1/2})$ in logarithmic measure.
+Subtract the primitive of the leading power on the small arc.
+The rest is $O(\epsilon^{1/2})$ after integration.
+At infinity the integral on the large arc is $O(R^{2-2\mu})$.
+The regular singular expansion there is uniform in angle on the closed sector
+for fixed real stiffness. The maximum principle needs only the chosen ray.
+The real ray uses the same profile with length 4.
+
 ## Subtraction at the throat
 
 The zero solution satisfies $|v_0|\le H$. Indeed
@@ -154,6 +201,14 @@ Since $\partial_{\Im z}\Im M=\Re M'>0$, the zero lies above the diameter.
 This selects the physical solution. The disks shrink to zero at the neutral point.
 Their square roots satisfy $\Re s\le0.025\sqrt m/(2\sqrt{0.975})<0.0007$.
 
+The [retained bracket](threshold-wronskian.json) puts the neutral point between
+3.27702239954320 and 3.27702239954408. In particular $105/32-C_*<0.004228$.
+Multiplication by $67/128$ gives $m<0.002214$, inside the bound used above.
+The minimum energy margin using 0.00223 exceeds 0.474.
+The center derivative lower bound exceeds 1.396 and the second derivative
+bound $26(1.27/0.245)^2$ is below 699. The positive-energy edge test
+uses a different stiffness from the neutral zero.
+
 ## Outer connection with explicit subtraction
 
 Use the [Volterra iterates](outer-connection-limits.md) $h_n$ of the full rational residual,
@@ -201,6 +256,10 @@ This result assigns no coefficient to a logarithm in the unsubtracted Wigner obs
 
 ## Transport and multiplicity
 
+The real sign probes use positive real energy and $d=1$.
+The cover requires the entire real part of each sampled energy and its
+forward shift to be negative, selecting the second rotated ray.
+Only the ellipse estimates use complex stiffness. The point solver accepts real stiffness.
 The [verifier](impedance.py) starts both $u$ columns at $x=d/32$.
 For $u=x^a\sum c_k$ at this point the Euler recurrence divides by $D_0 k(k+2a-1)$.
 For $k>n\ge38$ each prior Euler multiplier divided by $k(k+2a-1)$ has modulus below two.
@@ -327,3 +386,47 @@ SHA256 `766fa7aace529e2ef3c3c50e7a7eb74b32fb021de7b64db4f5c016f7e268ed1b`.
 The four theorems check the Newton constants, the transverse division,
 the exterior energy denominator and the vertical comparison.
 The analytic inputs, complex arithmetic and interval evaluation remain separate.
+
+## Results and replay
+
+The pinned runner image at 05e6f8410 checks 34 closed intervals with 192-bit
+Arb arithmetic and five workers. The first fourteen place the upper root to
+the left. The next contains a unique contact. The last nineteen place it
+to the right. Direct interval substitution on the contact slice gives
+opposite signs at 4.21044 and 4.21045.
+At $105/32$ the disk lies within $10^{-12}$ of
+$-0.00111833070853+6.27441\times10^{-10}i$.
+The stored real component differs by more than $1.57\times10^{-7}$.
+The two values describe different accuracy levels. The older trajectory
+remains an exploratory seed.
+
+Write $C_r$ for the unique real contact in $(3.277020,3.277021)$ and
+$C_p$ for the upper contact in $(4.21044,4.21045)$.
+The counterclockwise winding of the pole-free determinant on
+$[0.0007,2]+i[-3,3]$ follows from the argument principle.
+
+| Stiffness | Winding | Published samples in the interval |
+|---|---|---|
+| $16/5\le C<C_r$ | 1 | 16/5, 13/4 |
+| $C_r<C<C_p$ | 0 | 33/10, 17/5, 7/2, 15/4, 4 |
+| $C_p<C\le10$ | 2 | 9/2, 5, 6, 281/40, 321/40, 361/40, 10 |
+
+At either contact the contour contains a zero.
+All fourteen [sampled counts](even-root-count.md) agree.
+The proof uses the retained neutral enclosure and the finite-part classification.
+It supplies a count without unwrapping any sampled phases.
+
+From the repository root run the on-demand gate
+`sh ci/pr_checks.sh gates --gates core-cataldo-impedance`.
+Its two commands check the static inputs and real signs, then the entire cover.
+The [calibration tests](../../../tests/scripts/test_cataldo_impedance.py) check the
+Wronskian, transport determinant, damaged residual and slope samples, an invalid
+domain and a gap. The [review record](../../archive/reviews/cataldo-impedance/record.md)
+distinguishes the analytic assumptions from the checks.
+
+The shared [equation](impedance.py) supplies the rational coefficients to both
+checks. The earlier Riccati, threshold and sampled producers retain their own
+normalizations and identities. The new verifier consumes only the exact potential
+identity and the trial polynomials. Its coverage check supersedes the sampled
+inference about the finite rectangle. A claim about the unsubtracted logarithm
+still requires a matching theorem that restores the removed iterates at fixed radius.
