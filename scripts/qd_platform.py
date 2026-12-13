@@ -54,7 +54,7 @@ Subcommands:
   communication-layer send with create_job replaced by a recorder, so the
   body is exactly Perceval's and nothing leaves.
 - submit RUN_DIR (plan's arguments) --approval TEXT repeats
-  plan under an flock beside the token file, writes submission-state.json
+  plan under a submit lock (see submission_directory), writes submission-state.json
   before the request (a lost answer leaves a case submit refuses, never one
   it sends twice), posts the body to /api/jobs with the case's max_duration
   and retains job-body.json and submission.json with the approval, the plan
@@ -114,6 +114,7 @@ import os
 import re
 import shutil
 import ssl
+import stat
 import sys
 import tempfile
 import time
@@ -1958,6 +1959,26 @@ def verify_acquisition_review(
     return packet
 
 
+def submission_directory() -> Path:
+    """Keep ordinary token state in place. Descriptor tokens share the conventional token's durable state."""
+    source = os.environ.get(TOKEN_ENV)
+    if not source:
+        raise PlatformError(f"{TOKEN_ENV} must name the job token file")
+    parent = Path(source).parent
+    if parent not in (Path("/dev/fd"), Path("/proc/self/fd")):
+        return parent
+    directory = Path.home() / ".config" / "quandela"
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    require_private_directory(directory)
+    return directory
+
+
+def require_private_directory(directory: Path) -> None:
+    metadata = directory.lstat()
+    if not stat.S_ISDIR(metadata.st_mode) or metadata.st_uid != os.geteuid() or metadata.st_mode & 0o077:
+        raise PlatformError(f"{directory} must be a private directory owned by the current user")
+
+
 def submit(
     case_dir: Path,
     platform: str,
@@ -1970,7 +1991,7 @@ def submit(
     reviewed_packet: Path | None = None,
     reviewed_sha256: str | None = None,
 ) -> dict[str, Any]:
-    """Send one approved case as one job while holding the token's submit lock beside the token file.
+    """Send one approved case as one job while holding the token's submit lock.
 
     verify receives the plan whose body is posted, before the checkpoint is
     written, so a caller's own stop conditions bind the request actually sent;
@@ -1993,8 +2014,11 @@ def submit(
         raise PlatformError(f"{manifest['job']}: acquisition admission is {manifest['acquisition_admission']}")
     if manifest.get("draft"):
         raise PlatformError(f"{case_dir} is a draft without frozen seeds and order; rebuild it from its draw")
-    lock = Path(os.environ.get(TOKEN_ENV, "")).with_name("submit.lock")
-    with open(lock, "a", encoding="utf-8") as handle:
+    lock = submission_directory() / "submit.lock"
+    flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW | os.O_NONBLOCK
+    with os.fdopen(os.open(lock, flags, 0o600), "a", encoding="utf-8") as handle:
+        if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
+            raise PlatformError("submit.lock must be a regular file")
         fcntl.flock(handle, fcntl.LOCK_EX)
         state_path = case_dir / "submission-state.json"
         if any((case_dir / name).exists() for name in ("submission.json", "submission-state.json", "job-body.json")):
@@ -2031,6 +2055,7 @@ def submit(
         if reviewed is not None:
             attempts = lock.parent / "reviewed-acquisition-attempts"
             attempts.mkdir(mode=0o700, exist_ok=True)
+            require_private_directory(attempts)
             parent_fd = os.open(attempts.parent, os.O_RDONLY | os.O_DIRECTORY)
             try:
                 os.fsync(parent_fd)

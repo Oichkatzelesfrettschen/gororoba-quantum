@@ -411,8 +411,13 @@ per-job price the written case states from the portal) against
 pair fit fixes), the token's availability and Perceval's
 `estimate_required_shots`, and builds the job body through Perceval's
 `RemoteComputer.prepare_payload` and communication-layer `send` with the
-RPC handler's `create_job` replaced by a recorder. `submit` repeats those
-checks under an flock beside the token file, writes
+RPC handler's `create_job` replaced by a recorder. Ordinary files keep `submit.lock` and
+`reviewed-acquisition-attempts/` beside the token. A token passed via
+`/dev/fd/N` or `/proc/self/fd/N` shares both with the conventional
+file in the user-owned, private `~/.config/quandela/` directory.
+Keep the same home across runs. A different host or custom token directory
+has independent state. `submit` repeats those
+checks under an exclusive lock and writes
 `submission-state.json` before the POST to `/api/jobs` (Perceval 1.3.1
 still posts to the deprecated `/api/job`), and refuses any directory that
 holds a receipt or a checkpoint. `submit` syncs the returned job id into the checkpoint before it writes the

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction
 from pathlib import Path
@@ -567,3 +568,42 @@ def test_renaming_diagnostic_family_preserves_required_review(reviewed_submissio
         qd.submit(reviewed_submission["directory"], "qpu:ascella", "approval", 1.032768, 40, 1, ("running",))
     if reviewed_submission["sent"]:
         raise AssertionError("diagnostic analyzer identity must retain the reviewed-acquisition gate")
+
+
+@pytest.mark.skipif(not hasattr(os, "memfd_create"), reason="Linux descriptor transport")
+def test_descriptor_and_conventional_token_share_attempt(
+    reviewed_submission: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import shutil
+
+    root = reviewed_submission["root"]
+    monkeypatch.setenv("HOME", str(root))
+    state = root / ".config" / "quandela"
+    path, expected = prepare_review(reviewed_submission)
+    duplicate = root / "copy"
+    shutil.copytree(reviewed_submission["directory"], duplicate)
+    with os.fdopen(os.memfd_create("test"), "w") as token:
+        token.write("fixture")
+        token.flush()
+        monkeypatch.setenv(qd.TOKEN_ENV, f"/dev/fd/{token.fileno()}")
+        if qd.token() != "fixture":
+            raise AssertionError("descriptor token read failed")
+        submit_bound(reviewed_submission, path, expected)
+    if state.stat().st_mode & 0o077 or not (state / "submit.lock").is_file():
+        raise AssertionError("private lock directory missing")
+    monkeypatch.setenv(qd.TOKEN_ENV, str(state / "cloud-token"))
+    reviewed_submission["directory"] = duplicate
+    with pytest.raises(qd.PlatformError, match="consumed"):
+        submit_bound(reviewed_submission, path, expected)
+    if len(reviewed_submission["sent"]) != 1:
+        raise AssertionError("changing token transport renewed an attempt")
+
+
+def test_descriptor_refuses_shared_state(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv(qd.TOKEN_ENV, "/dev/fd/4")
+    state = tmp_path / ".config" / "quandela"
+    state.mkdir(parents=True)
+    state.chmod(0o755)
+    with pytest.raises(qd.PlatformError, match="private directory"):
+        qd.submission_directory()
