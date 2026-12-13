@@ -70,6 +70,23 @@ Reword surrounding prose freely. Keep declaring receipts in history so `check --
 Append reruns after declaring receipts and keep their timestamps at or after the latest declaration.
 Existing receipts acquire neither narrower evidence nor new wording obligations retroactively.
 
+A new radial replay may add `"kernel_replay": "results/run.json"` to its receipt.
+Use a unique local JSON evidence entry with that path and its raw SHA-256.
+Record the map-scale and fingerprint process return codes as the integers
+`map_scale_exit` and `fingerprint_exit`. Record the reference and observed
+kernel hashes as `baseline_sha256` and `kernel_sha256`. Use exactly those four
+fields. Keep provenance, command lines and timings in separate evidence.
+The result reads exactly “Both commands exit 0. Kernel digest matches bit for bit.”
+This fixed summary excludes a negation surrounding either required phrase.
+
+The shape check carries the contract forward for that owner. Run
+`plan_tracker.py check --base origin/main docs/state/plans` with full history.
+For each added replay the gate reads the Git blob at the observation revision,
+checks its digest, requires two integer zeros and compares two lowercase SHA-256
+values. The gate verifies the recorded values. The producer and reviewer still
+verify command execution and the origin of the reference digest. Apply the
+contract only to a history whose later observations repeat both commands.
+
 For JSON, `FILE.json#COLLECTION/FIELD=VALUE` selects the single object of the top-level array `COLLECTION` whose string
 `FIELD` equals `VALUE`, for example `docs/state/research_state.json#claims/id=a5-stiefel-universal`,
 `ci/gates.json#gates/name=core-690` or `docs/SOURCES.json#external_pdfs/sha256=e1cf74159d98ce9846fc86e56f0f3e41a21e6d094d2c028635989e9d07223fc5`. Its digest is

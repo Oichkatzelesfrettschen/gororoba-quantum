@@ -176,7 +176,7 @@ def closure_findings(root: Path, plans: dict[str, dict[str, Any]], base: str) ->
         # A replacement cannot evade an earlier declaration by deleting it or backdating its result.
         protected: Counter[str] = Counter()
         for key, prior in known.items():
-            if prior.get("required_clauses"):
+            if records.protected_receipt(prior):
                 protected[key[0]] += 1
                 if key not in current:
                     findings.append(f"{name}: {key[0]}: removed receipt with required clauses")
@@ -186,7 +186,7 @@ def closure_findings(root: Path, plans: dict[str, dict[str, Any]], base: str) ->
         for key, entry in current.items():
             owner = key[0]
             if key in known:
-                if entry.get("required_clauses"):
+                if records.protected_receipt(entry):
                     protected[owner] -= 1
                 continue
             if protected[owner] > 0:
@@ -201,6 +201,11 @@ def closure_findings(root: Path, plans: dict[str, dict[str, Any]], base: str) ->
             )
             if descends.returncode != 0:
                 findings.append(f"{name}: {owner}: receipt revision {receipt['revision']} is not an ancestor of HEAD")
+            elif "kernel_replay" in receipt:
+                try:
+                    records.check_kernel_replay(root, receipt)
+                except ValueError as error:
+                    findings.append(f"{name}: {owner}: kernel replay: {error}")
     return sorted(set(findings))
 
 

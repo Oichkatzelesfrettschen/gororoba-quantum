@@ -578,3 +578,48 @@ def test_radial_review_clauses(root: Path) -> None:
 
     if not any("removed receipt" in issue for issue in tracker.closure_findings(root, {}, base)):
         raise RuntimeError("deleting a plan hides its required clauses")
+
+
+def test_kernel_replay_contract(root: Path) -> None:
+    item = plan()
+    step = item["steps"][0]
+    observation = {"map_scale_exit": 0, "fingerprint_exit": 0, "baseline_sha256": "a" * 64, "kernel_sha256": "a" * 64}
+    path = root / "run.json"
+    path.write_text(records.encoded(observation))
+    commit(root, "fixture: record kernel comparison")
+    first = receipt(root, item, step)
+    first.update(kernel_replay="run.json", result="Both commands exit 0. Kernel digest matches bit for bit.")
+    first["evidence"].append({"ref": "run.json", "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+    step.update(state="done", receipts=[first])
+    records.validate(root, {item["id"]: item})
+    base = plan_inventory.git(root, "rev-parse", "HEAD")
+    for key, bad in (
+        ("map_scale_exit", 1),
+        ("fingerprint_exit", -1),
+        ("fingerprint_exit", False),
+        ("map_scale_exit", 0.0),
+        ("kernel_sha256", "b" * 64),
+        ("baseline_sha256", "invalid"),
+        ("kernel_sha256", None),
+    ):
+        mutant = observation | {key: bad}
+        if bad is None:
+            del mutant[key]
+        path.write_text(records.encoded(mutant))
+        first["evidence"][-1]["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+        first["revision"] = commit(root, "fixture: mutate kernel evidence")
+        if not any("kernel replay" in line for line in tracker.closure_findings(root, {item["id"]: item}, base)):
+            raise RuntimeError(f"accepted invalid kernel replay {key}={bad}")
+    path.write_text(records.encoded(observation))
+    first["evidence"][-1]["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    with pytest.raises(ValueError, match="kernel replay"):
+        records.check_kernel_replay(root, first)
+    first["revision"] = base
+    records.check_kernel_replay(root, first)
+    later = first | {"result": "False. " + first["result"]}
+    step["receipts"].append(later)
+    with pytest.raises(ValueError, match="kernel replay"):
+        records.validate(root, {item["id"]: item})
+    del later["kernel_replay"]
+    with pytest.raises(ValueError, match="kernel replay"):
+        records.validate(root, {item["id"]: item})
