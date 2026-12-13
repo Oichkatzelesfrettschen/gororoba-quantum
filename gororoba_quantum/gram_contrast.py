@@ -72,7 +72,14 @@ def batches(words: np.ndarray, labels: list[bool], width: int) -> dict[str, Any]
     paired = np.bincount(masks.ravel(), minlength=8).tolist()
     wrong = int((selected < 0).sum())
     deferred = int((selected == 0).sum())
-    require(wrong + deferred == sum(paired[2:]) and wrong <= sum(paired[6:]), "consensus partition")
+    strict_wrong = (scores[..., 1] < 0) & (scores[..., 2] < 0)
+    strict_right = (scores[..., 1] > 0) & (scores[..., 2] > 0)
+    require(
+        wrong + deferred == sum(paired[2:])
+        and np.array_equal(selected < 0, strict_wrong)
+        and np.array_equal(selected > 0, strict_right),
+        "consensus partition",
+    )
     return dict(
         total=masks.size,
         consensus=dict(wrong=wrong, deferred=deferred),

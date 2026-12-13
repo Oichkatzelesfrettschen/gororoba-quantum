@@ -43,3 +43,12 @@ They cannot verify the raw archive from the brief.
   A future approval requires an exposure-specific guard, power analysis
   for any comparative claim, physical matching and an acquisition contract.
   The current 8192-shot guard stays unchanged.
+
+The cross-check with Vibe GLM identifies an aggregate blind spot. A
+decoder that defers an incorrect strict sign preserves the union count.
+A regression replaces the decision with zero and the original guard
+accepts it. The revised test checks both strict signs per batch and
+rejects the replacement. Equating joint failures with wrong acceptances
+would also count ties. At 32 shots 40 joint failures include nine wrong
+acceptances. Complementary words 0000 and 1111 have equal selector
+parity but give distinct original scores of 5 and −3.

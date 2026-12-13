@@ -174,3 +174,9 @@ def test_sectors() -> None:
         contrast.require(record["counts"] == [int(j == index) for j in range(8)], "sector order")
     with pytest.raises(ValueError, match="words"):
         contrast.sectors(np.array([-1]))
+
+
+def test_hidden_consensus_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(contrast, "consensus", lambda a, v: np.zeros_like(a))
+    with pytest.raises(ValueError, match="consensus partition"):
+        contrast.batches(np.ones((1, 1, 64), dtype=int), [False], 64)
