@@ -46,7 +46,7 @@ $$
 $$
 Set $x=r+h$ on the exterior. The next two coefficients of $r^2 V(r+h)$
 are $b-2Bh$ and $c-3bh+3Bh^2$. Choose $h=b/(2B)$.
-The remaining quartic is $D=c-3bh/2$. The energy term also changes.
+At this shift the remaining quartic is $D=c-3bh/2=c-3b^2/(4\mu^2-1)$. The energy term also changes.
 Put $t=1/r$, $y=\kappa r$, $u=\sqrt r\,v$. With
 $L=y\partial_y-t\partial_t$ the equation along $ty=\kappa$ becomes
 $$
@@ -67,7 +67,13 @@ coefficients on the unit bidisk after replacing $(t,y)$ by $(\epsilon T,\epsilon
 Multiplication has norm at most the product of norms by convolution.
 On off-diagonal terms of weight $n=j-i$ put $A_n=1/[n(n+2\nu_0)]$
 and set $A_0=0$. Both $A$ and $AL$ are bounded multipliers since
-$4.90<2\mu<4.91$ near neutrality. The bounds persist for nearby complex $C$.
+$4.90<2\mu<4.91$ near neutrality. Choose a complex disk about $C_*$ with $|2\mu(C)-2\mu_*|<0.04$
+on its closure, using the positive square root at the center. This leaves
+at least 0.05 between either indicial gap and the nearest integer.
+Choose $R>1+\sup_C(|h|+4/3)$ there. All translated poles lie inside
+$|r|<R$. Require $|\epsilon|<1/R$, so the scaled coefficients belong
+to the algebra. The kernel and range of $J$ are closed complementary
+spaces for $H$ and $\delta$ respectively.
 Solve
 $$
  H=A(U(1+H))-2\delta (AL)H-(2\nu_0\delta+\delta^2)AH,
@@ -77,7 +83,7 @@ Diagonal multiplication commutes with each multiplier. At $\epsilon=0$
 the derivative of left minus right at zero is $\operatorname{diag}(I,2\nu_0 I)$.
 The analytic implicit function theorem gives convergent series for small
 fixed positive $\epsilon$, locally analytic in $C$. Termwise differentiation
-on smaller bidisks recovers the differential equation. Uniqueness under
+on smaller bidisks recovers the differential equation. Uniqueness of the pair $(H,\delta)$ under
 $y\mapsto-y$ makes both series even in $y$, hence the exponent is analytic
 in $\kappa^2$.
 
@@ -128,7 +134,11 @@ Frobenius columns of the modified Bessel equation after removing $\sqrt y$.
 Their determinant is nonzero. The decaying solution has a nonzero minus
 coefficient by the small-argument expansion of $\sqrt y K_\mu(y)$.
 The ratio of plus to minus coefficients is therefore analytic, say $g$.
-The [Whittaker ratio](outer-tail-coulomb.md) gives
+For the pure tail use $W_{-a\kappa/2,\mu}(2y)$.
+[DLMF 13.14.33](https://dlmf.nist.gov/13.14.E33) gives the plus to minus
+ratio as $2^{2\mu}\Gamma(-2\mu)\Gamma(1/2+\mu+a\kappa/2)/
+[\Gamma(2\mu)\Gamma(1/2-\mu+a\kappa/2)]$ after normalizing each
+leading power in $y$. Thus the [Whittaker ratio](outer-tail-coulomb.md) gives
 $$
  g(0)=2^{-2\mu}\Gamma(-\mu)/\Gamma(\mu),\qquad
  g'(0)/g(0)=a[\psi(1/2+\mu)-\psi(1/2-\mu)]/2
@@ -139,9 +149,24 @@ $\kappa^{1/2\pm\nu}$. Thus at a fixed large $r$ the exact ratio is
 $T=\kappa^{2\nu}g$. A common normalization of the outgoing column cancels.
 The unscaled columns are analytic in $z$ there. Continuation on a compact
 radial interval and expansion in the nonresonant throat basis preserve
-analyticity. Equality of the resulting projective data extends from positive
-$\kappa$ into the first quadrant by uniqueness of analytic continuation
-of the decaying solution, with the [rotated limit](impedance.md) on its boundary.
+analyticity. Fix $r_0>\max(R,1/\epsilon)$ in the overlap. Shrink the parameter
+disk so $|\kappa|<\min(\epsilon y_0,y_0/R,\epsilon/r_0)$ and $g$ is
+analytic and nonzero there. Use the principal logarithm on its right half.
+On the real ray $r\ge r_0$ the carrier $e^{-\kappa r}r^{-a\kappa/2}$
+leaves a residual of order $r^{-2}$. On any compact subset of that open
+half disk the preceding kernel estimate holds with $y_0$ replaced by
+$r_0$ and $e^{-2u}$ replaced by $e^{-2u\min\Re\kappa}$. Hence the
+decaying data are holomorphic there. Their determinant with the matched
+column vanishes on the positive interval and therefore throughout this
+connected domain. The explicit matched column extends across the positive
+imaginary ray away from zero and gives the [rotated limit](impedance.md).
+This argument continues a line of Cauchy data through possible zeros of
+individual components.
+
+The [inverse-quartic analysis by Gao](https://arxiv.org/abs/1307.4161)
+also isolates threshold powers with an energy-dependent characteristic
+exponent for a pure polarization potential. The present recurrence includes
+the energy-dependent Coulomb term and every higher rational coefficient.
 
 ## Transfer to the physical zero
 
@@ -164,7 +189,11 @@ $$
 The phase $i\pi/2$ in $\log(iq)$ enters only the bounded quadratic term.
 The leading width constant is
 $R_0=-P(0,C_*)g(0,C_*)3^{-\mu_*}\sin(\pi\mu_*)/Q_z(0,C_*)$.
-It is nonzero and positive by the upper branch. The linear term picks up
+For a direct sign check let $S$ be the singular coefficient of the
+minus column at neutrality. The Wronskian in minus, plus order tends to
+$2\mu_*$ at infinity and equals $3SP/2$ at the throat. Hence $SP>0$.
+The normalized energy slope gives $Q_z/S>0$. Since $2<\mu_*<5/2$,
+$\Gamma(-\mu_*)<0$ and $\sin(\pi\mu_*)>0$, so $R_0>0$. The linear term picks up
 $\cot(\pi\mu)$ on taking imaginary parts. All analytic factors vary by
 $O(k^2)$, which proves the stated expansion. Holding the exponent fixed
 at $\mu_*$ instead adds $2\mu'_*(Q_z/Q_C)_*$ to the relative log

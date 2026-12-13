@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -42,7 +43,12 @@ def check() -> None:
     require(sp.cancel(resonance(m, a, b, c, h) - gamma) == 0, "translation invariance")
     alternate = gamma + (2 * m**2 - 2) * b**2 / scale
     require(sp.cancel(resonance(m, a, b, c, 0) - alternate) != 0, "competing numerator")
-    bracket = json.loads(Path(__file__).with_name("threshold-wronskian.json").read_bytes())["bracket"]
+    raw = Path(__file__).with_name("threshold-wronskian.json").read_bytes()
+    require(
+        hashlib.sha256(raw).hexdigest() == "6f39142f52aa124dc4eccfda91718b9167abdd42409325f3647636f1e0cb3860",
+        "neutral source",
+    )
+    bracket = json.loads(raw)["bracket"]
     with ctx.workprec(160):
         lo, hi = arb(bracket["lo"]), arb(bracket["hi"])
         require(lo < hi, "ordered bracket")
@@ -53,7 +59,9 @@ def check() -> None:
         quartic = arb(2014) / 81 - 43 * value / 216 + 3 * value**2 / 64
         shift = 2 * cube / (4 * mu**2 - 1)
         result = (-4 * shift / 3 - (quartic - 3 * cube * shift / 2) / (2 * (mu**2 - 1))) / mu
-        require(result > arb("0.513") and result < arb("0.515"), "neutral exponent")
+        require(cube < 0, "distinct quadratic predictions")
+        require(abs(result - arb("0.5135528364720")) < arb("1e-13"), "neutral exponent")
+        require(abs(-result / 3 + arb("0.1711842788240")) < arb("4e-14"), "relative width")
         print("gamma", result, "relative width coefficient", -result / 3)
 
 
