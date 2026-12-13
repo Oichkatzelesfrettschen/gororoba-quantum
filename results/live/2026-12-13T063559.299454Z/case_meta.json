@@ -14,8 +14,8 @@
     "value": 12
   },
   "qrng_seed_refs": [
-    "qrng:docs/evidence/anu_qrng/draw-2026-12-12T184113Z.json#0",
-    "qrng:docs/evidence/anu_qrng/draw-2026-12-12T184113Z.json#1"
+    "qrng:docs/evidence/anu_qrng/draw-2026-12-13T063540Z.json#0",
+    "qrng:docs/evidence/anu_qrng/draw-2026-12-13T063540Z.json#1"
   ],
   "preregistered_readings": [
     "First 512 words by stored register order for all three rules",
@@ -25,11 +25,11 @@
     "CASE.md frozen decision rules 1 and 2, completeness, assignment, isolation and valid count"
   ],
   "stopping_rule": "One job. Stop on any refusal or uncertain send.",
-  "approval_quote": "Approve one guarded Kingston attempt after review and merge. Stop on any failed gate or uncertain send. This tests fresh prefix transfer.",
+  "approval_quote": null,
   "ibm": {
     "account": "default",
     "family": "pathion_gram_transfer",
-    "rep_delay_s": 0.00002,
+    "rep_delay_s": 2e-05,
     "max_execution_seconds": 20,
     "max_total_execution_seconds": 20,
     "reserve_seconds": 20,
@@ -43,6 +43,6 @@
     ],
     "pin_layout": false,
     "readout_pair_in_job": true,
-    "check_cmd": "\"$PYTHON\" ../scripts/gram_transfer_check.py ../results/live/2026-12-13T062156.304462Z"
+    "check_cmd": "\"$PYTHON\" ../scripts/gram_transfer_check.py ../results/live/2026-12-13T063559.299454Z"
   }
 }

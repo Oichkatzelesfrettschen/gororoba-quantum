@@ -16,7 +16,7 @@ accounts for six failures on sites 5 and 8. Marrakesh accounts for 28 on
 sites 2, 12 and 15. Replica 11 there stays excluded. Agreement and vote clear
 every batch. Each failure row gives pattern, placement, batch, rule and raw score.
 Repeated batches share circuits and calibration. Stored order supplies offsets,
-without establishing elapsed time or independent trials. The [fresh case](../../../results/live/2026-12-13T062156.304462Z/CASE.md)
+without establishing elapsed time or independent trials. The [fresh case](../../../results/live/2026-12-13T063559.299454Z/CASE.md)
 tests prefix transfer separately.
 
 ## Which coefficients transfer?

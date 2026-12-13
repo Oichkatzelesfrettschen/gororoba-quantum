@@ -9,11 +9,12 @@ can have different behavior.
 
 ## Exposure and controls
 
-The [clean plan](record.json) at 23a955a69 places 17 replicas on 68 qubits.
-The retained group reproduces the [original compiler and simulator seed identifiers](../2026-12-12T184146.637291Z/case_meta.json)
-to hold those inputs fixed. Hardware supplies fresh outcomes. The current
-plan uses Aer 0.18.4 with three threads in auto mode. The earlier case uses
-a different simulator policy and its approval applies only to that case.
+The [clean plan](record.json) at 31253f0a0 places 17 replicas on 68 qubits.
+The [fresh ANU pair](../../../docs/evidence/anu_qrng/draw-2026-12-13T063540Z.json) assigns
+index zero to compilation and index one to simulation. Hardware supplies
+fresh outcomes. The dry run uses Aer 0.18.4 with three threads in auto mode.
+The earlier plan stops at seed provenance before submission. Its approval
+covers only that earlier plan.
 
 Allow adaptive disjoint placement under the [guard](../../../scripts/gram_transfer_check.py)
 at half the best score with at least eight replicas. Exclude 0 through 4 and 16.
@@ -48,7 +49,3 @@ seed and three joint candidates. Keep the execution calibration.
    failed gate or uncertain send. Preserve recovery records. Never resubmit.
 
 The [case contract](case_meta.json) records the approval separately.
-
-## Owner approval
-
-> Approve one guarded Kingston attempt after review and merge. Stop on any failed gate or uncertain send. This tests fresh prefix transfer.

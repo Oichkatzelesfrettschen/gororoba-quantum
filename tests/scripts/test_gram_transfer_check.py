@@ -46,7 +46,7 @@ def test_invalid_plan(tmp_path: Path, fault: str) -> None:
 
 
 def test_prefix_case() -> None:
-    case = CASE.parent / "2026-12-13T062156.304462Z"
+    case = CASE.parent / "2026-12-13T063559.299454Z"
     if not 8 < gram_transfer_check.verify(case, case, planning=True) < 9:
         raise AssertionError("unexpected prefix duration")
 

@@ -42,3 +42,15 @@ the large raw archives and imported dependencies.
   six-switch tail by direct counting and compare the full table with the
   original binomial calculation. The circuit tests certify word probabilities
   at the sampled angles. They leave gate implementation on hardware open.
+
+## Seed provenance
+
+The runtime ledger rejects the initial plan at 45f09b59f. The earlier
+completed transfer already consumes the two identifiers. The first plan
+stops before submission. The [corrected case](../../../../results/live/2026-12-13T063559.299454Z/CASE.md)
+uses its own ANU draw at 31253f0a0. The two plans have identical experiment
+digests, policy apart from the seed references, compiled QPY digests,
+placement count and estimated duration. The planning guard and 15 guard
+tests pass. The runtime check accounts for all 123 retained references.
+The independent readers and hosted request cover the earlier plan. The
+new allocation receives the separate planning and provenance checks.
