@@ -6,6 +6,7 @@ import copy
 import json
 from fractions import Fraction
 from pathlib import Path
+from typing import Any
 
 import cataldo_stability_continuation as csc
 import cataldo_wormhole_stability as cws
@@ -60,14 +61,55 @@ def test_bracket_counts_the_pair_and_rejects_an_empty_rectangle() -> None:
         raise AssertionError(f"rectangle away from the pair counts a root: {empty}")
 
 
+@pytest.mark.audit
 @pytest.mark.parametrize(("shift", "expected"), [(0.0, 1), (0.3, 0)])
 def test_coarse_bracket_counts_the_pair_and_rejects_an_empty_rectangle(shift: float, expected: int) -> None:
-    # The pull-request counterpart of the audit test above: the same two rectangles at a coarser perimeter sampling.
+    # The audit test above at a coarser perimeter sampling; each case builds the stiff:10 closure, whose generic
+    # reduction takes 4.35 s on a cold worker.
     found = csc.bracket_count(("10", csc.S2_START + shift, 0.05, 200.0, POINTS_COARSE, 0.0))
     if found["count"] != expected or max(found["max_phase_step"]) >= 1.0:
         raise AssertionError(
             f"coarse rectangle shifted by {shift}: expected count {expected}, phase steps below 1: {found}"
         )
+
+
+class StandInShooting:
+    """A matching function with a zero of the given order at root, shaped as _Shooting.matching returns it."""
+
+    def __init__(self, root: complex, order: int) -> None:
+        self.root, self.order = root, order
+
+    def matching(self, s2: Any, bc: str) -> tuple[np.ndarray, np.ndarray]:
+        w = (np.atleast_1d(np.asarray(s2, dtype=complex)) - self.root) ** self.order
+        return w, w / np.max(np.abs(w))
+
+
+# A zero 1e-9 above the lower side, between perimeter samples at either sampling: the phase turns by about pi in one
+# step, which the phase-step guard reports.
+ON_EDGE = complex(csc.S2_START.real + 1e-3, csc.BRACKET_IM_FLOOR + 1e-9)
+
+
+@pytest.mark.parametrize(
+    ("shift", "root", "order", "expected"),
+    [
+        (0.0, csc.S2_START, 1, 1),
+        (0.3, csc.S2_START, 1, 0),
+        (0.0, csc.S2_START, 2, 2),
+        (0.0, ON_EDGE, 1, None),
+    ],
+    ids=["simple-zero-inside", "zero-outside", "double-zero-inside", "zero-on-the-edge"],
+)
+def test_bracket_count_winds_once_per_enclosed_zero(
+    shift: float, root: complex, order: int, expected: int | None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The unmarked counterpart of the two audit tests above: the same rectangles and sampling about a stand-in matching
+    # function whose zeros are known, so the count, the phase-step guard and the two-sampling agreement run without
+    # the 4.35 s generic reduction. Expected None marks a sampling the guard must reject.
+    monkeypatch.setattr(cws, "_Shooting", lambda closure, l_out, y0: StandInShooting(root, order))
+    found = csc.bracket_count(("10", csc.S2_START + shift, 0.05, 200.0, POINTS_COARSE, 0.0))
+    reliable = max(found["max_phase_step"]) < 1.0
+    if (expected is None and reliable) or (expected is not None and (found["count"] != expected or not reliable)):
+        raise AssertionError(f"stand-in rectangle shifted by {shift}, root {root}, order {order}: {expected}: {found}")
 
 
 RECORD = Path(__file__).resolve().parents[2] / "docs/evidence/cataldo-stability-continuation/continuation.json"

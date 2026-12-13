@@ -13,3 +13,64 @@ count only when the 20- and 40-point samplings agree. The Advisor read last.
 | The coarse phase steps may sit close to the 1 rad limit | agy | measured on the compute workstation: largest step 0.326 rad (shift 0) and 0.255 rad (shift 0.3), a threefold margin |
 | Both samplings share one grid structure and could miss a narrow phase excursion together | codex | boundary: the audit test keeps the 60/120-point sampling, and the coarse test guards the pull-request budget only |
 | Checks ran before the final reformat; pre-commit, the link check and per-call durations were unshown | Advisor | fixed: at d0d709395 ruff, mypy, pytest (calls 13.52 s audit, 1.99 s and 1.81 s coarse), the link check and pre-commit pass on the compute workstation |
+
+## Stand-in counterpart (follow-up pull request)
+
+The hosted `tests (scripts)` job of workflow run 49036235937 listed
+`test_coarse_bracket_counts_the_pair_and_rejects_an_empty_rectangle[0.0-1]` at 24.38 s, against the 28.5 s failure
+line (1.5 times the 19.0 s per-call budget). The calls of 1.99 s and 1.81 s above were warm. Under
+`pytest -n auto --dist loadgroup` each row can land on a cold worker, so each pays the first `stiff:10` closure build.
+
+A timing split on four pinned workstation CPUs (sympy 1.14.0, x86-64) tested this prediction, recorded before it ran:
+
+> Prediction recorded 2026-12-13T02:48:49.332Z before profiling test_coarse_bracket_counts_the_pair_and_rejects_an_empty_rectangle (main c6406ea0a), exploratory split.
+>
+> Inputs: workstation pinned env ci-py3.14.7, 4 pinned CPUs, threads 1, cold interpreter.
+>
+> Q1: the cold case cost splits into the generic reduction (about 3.8 s), the stiff:10 closure lambdas (under 1 s), _Shooting construction at l_out = 200, and two matching sweeps over 81 and 161 perimeter points; the matching sweeps take over half of the cold cost.
+>
+> Q2: the warm case (the second parametrize row on the same worker) costs the construction plus the sweeps, without the reduction.
+>
+> Against: a split where construction or the reduction dominates, or a warm case within 20 percent of the cold one.
+
+Q1 failed, and the deviation names the mechanism. Of 5.05 s per cold row, the generic reduction
+(`cws.generic_reduction`, in the digest-pinned producer) takes 4.35 s. The `stiff:10` lambdas take 0.46 s, the
+`l_out = 200` construction 0.44 s, and each matching sweep 0.24 s. Q2 held: a warm row takes 0.87 s.
+
+Mechanism:
+
+- The coarse test carries `pytest.mark.audit` beside the 60-point audit test; gate core-615 runs both.
+- `test_bracket_count_winds_once_per_enclosed_zero` runs `bracket_count` on the same rectangles and sampling about a
+  stand-in matching function with known zeros: a simple zero inside, the same zero outside, a double zero inside,
+  and a zero 1e-9 inside the lower side between perimeter samples, where the phase turns by about pi in one step and
+  the guard must reject the sampling.
+
+Prediction for the branch, recorded before its run:
+
+> Prediction recorded 2026-12-13T02:51:22.057Z before the branch run (main c6406ea0a).
+>
+> Q1 outcome (exploratory profile, recorded earlier): refuted; the generic reduction takes 4.35 s of 5.05 s per cold case, the sweeps 0.24 s each.
+>
+> F1: test_bracket_count_winds_once_per_enclosed_zero takes under 0.1 s per row cold on 4 workstation CPUs; rows give 1, 0 and 2 with every phase step under 1.
+>
+> F2: it fails on the mutants "phase[0] - phase[-1]" (orientation) and "int(...)" in place of "int(round(...))" (truncation of a winding read slightly under an integer); the second may pass if the stand-in winding reads at or above the integer, which is itself recorded.
+>
+> F3: the unmarked continuation file runs under 1.5 s cold; hosted, no continuation test reaches the 25-entry listing.
+>
+> Against: a row over 0.1 s, the orientation mutant passing, or a hosted continuation entry in the listing.
+
+Measured on four pinned workstation CPUs:
+
+| Check | Result |
+|---|---|
+| unmarked continuation file, `-n 4 --dist loadgroup`, two cold runs | 6 passed in 0.81 s and 0.85 s (about 6 s before) |
+| each counterpart row | 0.01 s or less |
+| `-m audit` before the edge row | 7 passed in 108.81 s |
+| whole file in one process with no marker filter, before the edge row | 12 passed |
+| mutant: orientation `phase[0] - phase[-1]` | fails the two rows with a zero inside |
+| mutant: the agreement rule inverted | fails three rows |
+| mutant: phase-step guard reading 0 | fails the edge row |
+| mutant: `int(...)` truncation in place of `int(round(...))` | passes: the stand-in windings read at or above their integers, as F2 allowed |
+
+The real `stiff:10` problem leaves the pull-request lanes. Its two rectangles run in the two audit tests, and the
+retained continuation record reproduces under its own gate.
