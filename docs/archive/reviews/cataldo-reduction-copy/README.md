@@ -113,7 +113,7 @@ After these fixes, at ec6d7349b: `--check`, `--self-test` (also `-O`), mypy and 
 
 agy gemini-4-neon-medium read `git diff a553ccf0a 3df943e8f`: `Function(Symbol('f', real=True))` passed the parser (fixed in 671ed0351: the name must be a string, and a parser without that check fails the self-test); `decode` raised `TypeError` on a JSON list (fixed: it requires an object, test `test_decode_refuses_a_copy_that_is_no_object`); two record rows above were inaccurate (fixed). The three new rows and the seven receipt digests at ec6d7349b held.
 
-On a clean checkout of the final head (code of 671ed0351) on the workstation: `--check` matches, the self-test passes, and the five test files pass 65 of 65 in one process with no marker filter (231.8 s). The plan receipts cite that run, one per step, replacing the receipts of a553ccf0a and 3df943e8f.
+On a clean checkout of the code of 671ed0351 on the workstation: `--check` matches, the self-test passes, and the five test files pass 65 of 65 in one process with no marker filter (231.8 s). After the free-model fixes, a clean checkout of df90d9f9c gives the same, in 231.0 s; the plan receipts cite that run, one per step, replacing the receipts of a553ccf0a, 3df943e8f and 36f253269.
 
 ### Free-model reads of this pull request
 
