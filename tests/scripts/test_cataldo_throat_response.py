@@ -170,7 +170,8 @@ def test_couplings_flags_stiffness_products(
     expressions: list[sp.Expr], flagged: list[tuple[int, int]], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # The unmarked counterpart of the audit test above, on stand-in expressions in stand-in symbols: the generic
-    # reduction takes 3.8 s cold, and the self-test gate checks couplings() on it.
+    # reduction takes 3.8 s to 4.35 s cold (x86-64 compute workstation, CPython 3.14.7), and the self-test gate checks
+    # couplings() on it.
     monkeypatch.setattr(cws, "generic_reduction", lambda: {"symbols": (REST, BETA, PX, REST)})
     found = ctr.couplings(expressions)
     check(found == flagged, found)

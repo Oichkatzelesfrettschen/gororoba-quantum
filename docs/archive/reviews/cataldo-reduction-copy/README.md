@@ -115,6 +115,21 @@ agy gemini-4-neon-medium read `git diff a553ccf0a 3df943e8f`: `Function(Symbol('
 
 On a clean checkout of the final head (code of 671ed0351) on the workstation: `--check` matches, the self-test passes, and the five test files pass 65 of 65 in one process with no marker filter (231.8 s). The plan receipts cite that run, one per step, replacing the receipts of a553ccf0a and 3df943e8f.
 
+### Free-model reads of this pull request
+
+opencode muse-ember-1.1-free, deepseek-v4.1-flash-free and subq-savant-1.4-free read the diff against main at 36f253269 on one brief of four claims (parser, `decode`, row strength, record accuracy). The shell was denied to each, so each read files only. All three hold claims 1 and 3.
+
+| Finding | Reader | Disposition |
+|---|---|---|
+| A value edited together with a recomputed `reduction_sha256` decodes | muse, deepseek, subq | Boundary, as recorded under the review of the pull request: the digest catches an accidental edit, and the audit test catches a consistent one |
+| `decode` raises `TypeError` or `AttributeError` on a `reduction` that is no object of strings | muse, deepseek | Fixed: `decode` requires an object of strings; a `decode` without the check fails `test_decode_refuses_a_copy_that_is_no_object` |
+| The couplings comment gives 3.8 s with no platform, against the timing-comments row above | muse, deepseek | Fixed: it names the workstation and the measured range 3.8 s to 4.35 s |
+| "Digest-pinned" has no pin outside the copy | deepseek | Refuted: the plan receipts of `radial-stability` bind `scripts/cataldo_wormhole_stability.py` by sha256 |
+| `decode` keeps no srepr round trip, so `Integer(True)` decodes as `Integer(1)` under a consistent digest | subq | Boundary: a consistent edit, which the audit test catches |
+| `@cache` hands one mutable dict to every test of a worker | subq | Boundary: the live `generic_reduction` is `lru_cache`d with the same sharing |
+| The autouse fixture also covers a future audit test of those files | subq | Boundary, as recorded above |
+| Missing or added reduction keys decode | muse | Boundary: `test_stored_copy_holds_the_reduction_keys_and_its_time_coefficient` checks the keys, and the audit test the whole text |
+
 ### Advisor
 
 The `advisor` tool read the whole session last, after the third read. It found the plan holding superseded receipts and a receipt bound to a run on an overlay (fixed: one receipt per step from the clean run), P5 unread (read above), the work row this record names not yet written (written in the infrastructure ledger) and the pull-request body describing the first head (rewritten). It found no defect in the mechanism.

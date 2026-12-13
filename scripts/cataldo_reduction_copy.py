@@ -122,8 +122,13 @@ def decode(data: bytes) -> dict[str, Any]:
         "the stored reduction was written for other bytes of scripts/cataldo_wormhole_stability.py: rerun --out",
     )
     require(body["sympy"] == sp.__version__, f"the stored reduction was written by SymPy {body['sympy']}: rerun --out")
-    require(body["reduction_sha256"] == _values_sha256(body["reduction"]), "the stored values were edited: rerun --out")
-    return {key: parse(value) for key, value in body["reduction"].items()}
+    values = body["reduction"]
+    require(
+        isinstance(values, dict) and all(type(value) is str for value in values.values()),
+        "values that are no srepr text",
+    )
+    require(body["reduction_sha256"] == _values_sha256(values), "the stored values were edited: rerun --out")
+    return {key: parse(value) for key, value in values.items()}
 
 
 @cache
