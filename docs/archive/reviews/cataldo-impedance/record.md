@@ -38,3 +38,8 @@ do not enter the proof. In particular the stated curvature ceiling stays 730.
 Replacing the constant imaginary coefficient on the contact slice by
 0.000000001 in memory makes the actual residual test reject the slice
 with a bound above 0.0013. The unchanged witness passes.
+
+Hosted review identifies independent angular checks outside the process pool.
+The parallel replay must classify every interval identically to the serial
+domain checks at 8ace5494b. A different classification or a rejected margin
+blocks the change. Each worker sets the same 192-bit precision.

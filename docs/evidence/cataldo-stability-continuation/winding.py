@@ -49,60 +49,74 @@ def parameters(a: str, b: str, coeff: list[list[str]]) -> tuple[Any, ...]:
     return mid, width, p, abs(acb(*coeff[0]))
 
 
-def domain(mid: Any, width: Any, p: Any, scale: Any) -> None:
+def check_angle(data: tuple[str, str, list[list[str]], int, int]) -> None:
+    ctx.prec = 192
+    a, b, coeff, ring, j = data
+    mid, width, p, scale = parameters(a, b, coeff)
+    rho, r = (arb("3.5"), scale / 10**8) if ring == 0 else (arb("1.02"), scale / 10)
     d = acb(8, -15) / 17
-    require(p.degree() <= 9 and width > 0 and scale > arb("0.001") and scale < 2, "predictor")
-    for rho, r in ((arb("3.5"), scale / 10**8), (arb("1.02"), scale / 10)):
-        for j in range(256):
-            angle = arb(2 * j + 1, 1) / 256
-            t = acb((rho + 1 / rho) * angle.cos_pi(), (rho - 1 / rho) * angle.sin_pi()) / 2
-            c = mid + width * t
-            z = p(t)
-            lead = (z * d * d).real - r
-            loss = abs((z * d).real) + r
-            require(c.real > 3 and c.real < 11 and abs(c.imag) < 1 and abs(z) + r < 3, "outer domain")
-            require(lead > 0 and (arb("0.4") - abs(c.imag) / 2) * 27 * lead > 4 * loss**2, "energy margin")
-            if rho < 2:
-                require(abs(c.imag) < scale and abs(z) + r < 2 * scale, "inner domain")
+    angle = arb(2 * j + 1, 1) / 256
+    t = acb((rho + 1 / rho) * angle.cos_pi(), (rho - 1 / rho) * angle.sin_pi()) / 2
+    c = mid + width * t
+    z = p(t)
+    lead = (z * d * d).real - r
+    loss = abs((z * d).real) + r
+    require(c.real > 3 and c.real < 11 and abs(c.imag) < 1 and abs(z) + r < 3, "outer domain")
+    require(lead > 0 and (arb("0.4") - abs(c.imag) / 2) * 27 * lead > 4 * loss**2, "energy margin")
+    if rho < 2:
+        require(abs(c.imag) < scale and abs(z) + r < 2 * scale, "inner domain")
 
 
-def norm(data: list[Any], constant: int) -> Any:
-    result = arb(0)
-    for k in range(N):
-        value = sum(v * (arb(k * (2 * j + 1)) / (2 * N)).cos_pi() for j, v in enumerate(data)) / N
-        if k == 0:
-            result += abs(value - constant)
-        else:
-            result += 2 * abs(value) * arb("1.02") ** k
-    return result
+def check_edge(data: tuple[str, str, list[list[str]], int]) -> int:
+    ctx.prec = 192
+    a, b, coeff, j = data
+    _, _, p, scale = parameters(a, b, coeff)
+    radius = scale / 10**10
+    edge = arb(7) / 10000
+    t = arb(2 * j - 127, 1) / 128
+    z = p(t) + acb(arb(0, radius), arb(0, radius))
+    require(z.real < 0 and z.imag > 0 and abs(z) < 3, "physical root")
+    test = z.imag**2 - 4 * edge**2 * (edge**2 - z.real)
+    if test < 0:
+        return -1
+    elif test > 0:
+        return 1
+    else:
+        dz = p.derivative()(t) + acb(arb(0, 10000 * radius), arb(0, 10000 * radius))
+        require(2 * z.imag * dz.imag + 4 * edge**2 * dz.real > 0, "transversality")
+        return 0
+
+
+def cosine_weight(data: tuple[list[tuple[str, str]], int, int]) -> str:
+    ctx.prec = 192
+    values, constant, k = data
+    value: Any = sum(acb(x, y) * (arb(k * (2 * j + 1)) / (2 * N)).cos_pi() for j, (x, y) in enumerate(values)) / N
+    return str(abs(value - constant) if k == 0 else 2 * abs(value) * arb("1.02") ** k)
+
+
+def norm(data: list[tuple[str, str]], constant: int) -> Any:
+    weights = ordered_map(cosine_weight, [(data, constant, k) for k in range(N)], min_items=1)
+    return sum(arb(v) for v in weights)
+
+
+def sample_row(a: str, b: str, coeff: list[list[str]]) -> list[Any]:
+    return ordered_map(evaluate, [(a, b, coeff, j) for j in range(N)], min_items=1)
 
 
 def certify(a: str, b: str, coeff: list[list[str]]) -> str:
     mid, width, p, scale = parameters(a, b, coeff)
-    domain(mid, width, p, scale)
-    samples = ordered_map(evaluate, [(a, b, coeff, j) for j in range(N)], min_items=1)
+    require(p.degree() <= 9 and width > 0 and scale > arb("0.001") and scale < 2, "predictor")
+    ordered_map(check_angle, [(a, b, coeff, ring, j) for ring in range(2) for j in range(256)], min_items=1)
+    samples = sample_row(a, b, coeff)
     error = 8 * 10**6 * (arb("1.02") / arb("3.5")) ** N
     radius = scale / 10**10
-    defect = norm([acb(x, y) for x, y, _, _ in samples], 0) + error
-    spread = norm([acb(x, y) for _, _, x, y in samples], 2) + 2 * error * 10**8 / scale
+    defect = norm([(x, y) for x, y, _, _ in samples], 0) + error
+    spread = norm([(x, y) for _, _, x, y in samples], 2) + 2 * error * 10**8 / scale
     require(defect < radius / 2 and spread < 1, f"Rouche {a} {defect} {spread}")
     edge = arb(7) / 10000
     if a == "3.28125":
         require(abs(p(-1) - acb("-0.00111833070853", "6.27441e-10")) + radius < arb("1e-12"), "Newton endpoint")
-    sides = []
-    for j in range(128):
-        t = arb(2 * j - 127, 1) / 128
-        z = p(t) + acb(arb(0, radius), arb(0, radius))
-        require(z.real < 0 and z.imag > 0 and abs(z) < 3, "physical root")
-        test = z.imag**2 - 4 * edge**2 * (edge**2 - z.real)
-        if test < 0:
-            sides.append(-1)
-        elif test > 0:
-            sides.append(1)
-        else:
-            dz = p.derivative()(t) + acb(arb(0, 10000 * radius), arb(0, 10000 * radius))
-            require(2 * z.imag * dz.imag + 4 * edge**2 * dz.real > 0, "transversality")
-            sides.append(0)
+    sides = ordered_map(check_edge, [(a, b, coeff, j) for j in range(128)], min_items=1)
     if all(x == -1 for x in sides):
         return "left"
     if all(x == 1 for x in sides):
