@@ -3998,6 +3998,77 @@
           "scope_sha256": "17b315bf05e2bc546e07f94418e9ce5c412e4df7cbca67e408cb767079f56373"
         }
       ]
+    },
+    {
+      "id": "wigner-exponent",
+      "state": "done",
+      "depends_on": [
+        "rotated-impedance"
+      ],
+      "action": "Derive the first logarithm of the unsubtracted physical width for the full rational potential.",
+      "acceptance": "Convergent matching, an exact translated recurrence, a neutral enclosure and a competing numerator control.",
+      "receipts": [
+        {
+          "result": "The full exterior recurrence is translation invariant. The physical running-exponent width has relative logarithmic coefficient -0.1711842788240 within 4e-14 by analytic transfer and interval evaluation. Z3 rejects a counterexample and accepts the numerator mutation.",
+          "observed_at": "2026-12-13T16:48:14+00:00",
+          "revision": "5c55c70015b6ca89d16fb25c3ca0f97ee1c19729",
+          "evidence": [
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/wigner-exponent.md",
+              "sha256": "1d069cd858dda60955f27cfb43bd828e8b5f269e3db35163ec39466e1c5ac7bf"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/wigner-exponent.smt2",
+              "sha256": "b77b8f0c98a4226021e406f2d7d0eb8ad477d62ee97d6fb75022744627816c7e"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/wigner_exponent.py",
+              "sha256": "7116d56e50678fc32db437c053456586a53129439caaf2a4bf7107d9700fa6a1"
+            }
+          ],
+          "scope_sha256": "be3ba9ccc2d8aa8ad05cd4de53960f8ef8db8484e9990c9dbec61b5cbbed17ea"
+        },
+        {
+          "result": "The neutral bracket digest and both published interval widths pass at 160 bits. The matching argument specifies the right half disk and fixes the sign from the throat Wronskian.",
+          "observed_at": "2026-12-13T16:56:17+00:00",
+          "revision": "95fb494d16cae10ae7eed1664302c4b99374c23f",
+          "evidence": [
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/wigner-exponent.md",
+              "sha256": "10707174aeb9884382d79f3d09dadcf02017d9d16e7a320f088d623b08914de2"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/wigner-exponent.smt2",
+              "sha256": "b77b8f0c98a4226021e406f2d7d0eb8ad477d62ee97d6fb75022744627816c7e"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/wigner_exponent.py",
+              "sha256": "9fd4319d6b61c76cd87d153684bea55e844620584424ba95d91605cec1f89c8f"
+            }
+          ],
+          "scope_sha256": "be3ba9ccc2d8aa8ad05cd4de53960f8ef8db8484e9990c9dbec61b5cbbed17ea"
+        },
+        {
+          "result": "The exact energy polynomial and translated inverse-square control pass. Injecting an inverse-square energy term fails the energy identity. The full rational coefficient and the two neutral bounds remain unchanged.",
+          "observed_at": "2026-12-13T17:00:24+00:00",
+          "revision": "c0044fe3ba6ef8e278375ca9f45960f5903adda5",
+          "evidence": [
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/wigner-exponent.md",
+              "sha256": "bdad3f33b000a608398f338b3e676ef7a678c73aec7f72a3908308fc758cdc18"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/wigner-exponent.smt2",
+              "sha256": "b77b8f0c98a4226021e406f2d7d0eb8ad477d62ee97d6fb75022744627816c7e"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/wigner_exponent.py",
+              "sha256": "f3e49903c72d5fdbe4ca86bea189532c50aaf9fad11479b78d1616abb96438b3"
+            }
+          ],
+          "scope_sha256": "be3ba9ccc2d8aa8ad05cd4de53960f8ef8db8484e9990c9dbec61b5cbbed17ea"
+        }
+      ]
     }
   ]
 }
