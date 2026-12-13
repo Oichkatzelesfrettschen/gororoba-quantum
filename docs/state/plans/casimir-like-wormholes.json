@@ -14,7 +14,7 @@
   "state": "active",
   "scope": "General-omega identities, tidal and transit bounds, the evidence ladder (Lamoreaux, Schine, White 2021, Mallett, arXiv:2506.05534), radial stability of even modes under declared closures, the Lean successor module in gororoba-math, and adjudication of the private ChatGPT wormhole and Casimir claims; no provider jobs.",
   "owner": "casimir-like-wormholes research",
-  "next_action": "Open: the Rust module from the Lean statements; for the stiffness law on the slope closure, a calibrated search for complex roots and a zero-energy outer condition below C = 8 sqrt(5) - 16, where the robin start is complex. The plate-realism and throat-response steps closed on predictions-first records. The odd-gauge and tangential-response step closed on predictions-first records. The model-independent step closed on its stop report. The engineering budget record step closed on its exact record. The even-branch investigation closes on a uniform amplitude bound, a global spectral classification and stop reports for the remaining local estimates.",
+  "next_action": "Open: the Rust module from the Lean statements; for the stiffness law on the slope closure, a calibrated search for complex roots and a zero-energy outer condition below C = 8 sqrt(5) - 16, where the robin start is complex. The plate-realism and throat-response steps closed on predictions-first records. The odd-gauge and tangential-response step closed on predictions-first records. The model-independent step closed on its stop report. The engineering budget record step closed on its exact record. The rotated impedance step supplies the Newton disks, absolute subtracted estimate and finite rectangle count.",
   "reconciliation": {
     "status": "verified",
     "note": "Audited against main c6ad55197 and the merged PRs 1146 to 1148 and gororoba-math 172; the omega = 3 reproduction keeps its bytes and the extensions live in two new scripts."
@@ -3909,6 +3909,45 @@
             }
           ],
           "scope_sha256": "310018d5ecf242008fc0dd642fe1e77e7a44a65d3f97871053a88446348cef12"
+        }
+      ]
+    },
+    {
+      "id": "rotated-impedance",
+      "state": "done",
+      "action": "Bound the Newton neighborhood through 105/32, specify and bound a subtracted connection and certify the finite rectangle across the stiffness interval.",
+      "acceptance": "A shrinking disk proof, explicit uniform scaled error, verified root cover and isolated contact intervals with a reproducible gate.",
+      "depends_on": [
+        "even-branch-certificates"
+      ],
+      "receipts": [
+        {
+          "result": "Newton disks reach 105/32 on the upper sheet. A scaled finite Picard subtraction gives an absolute quadratic remainder near zero. The runner image verifies the real signs and all 34 pair intervals. The two contacts separate windings 1, 0 and 2.",
+          "observed_at": "2026-12-13T03:48:41+00:00",
+          "revision": "8ace5494b01b9c33b35ed26434b727bb04c5ad4f",
+          "evidence": [
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/impedance.py",
+              "sha256": "3b7fddfd042e4763b49903f5ad5156124c6fdd503afa63e0749ee61c77beabee"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/impedance_bounds.py",
+              "sha256": "f0255e76eab06b86242becce4a75e03ecc70a05ea9e1fca182df561ee15e669b"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/winding.py",
+              "sha256": "a3b3e7878ed33d1f52bf7cc06fc3b1171592490a4424aa557850a4a4762c52dd"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/impedance-cover.txt",
+              "sha256": "024ccecb7a0c9a9af7103527015da226b36e47ca18507be3637a9fd00c3c3b9f"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/impedance.md",
+              "sha256": "f6b6a50f4555b3a01a2867058830d88d05dee21df8bce69dfac9b6494390c3b1"
+            }
+          ],
+          "scope_sha256": "17b315bf05e2bc546e07f94418e9ce5c412e4df7cbca67e408cb767079f56373"
         }
       ]
     }
