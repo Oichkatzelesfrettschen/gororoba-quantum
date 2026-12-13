@@ -681,6 +681,30 @@
             }
           ],
           "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
+        },
+        {
+          "observed_at": "2026-12-13T17:35:48+00:00",
+          "revision": "d2d4e3b0130386a5b6414f1261ef6709bb77eeb8",
+          "result": "At d2d4e3b01 (52066d403 merged with main) on the CPython 3.14.7 CI interpreter on the compute workstation, the tests of test_cataldo_wormhole_stability.py read cws.generic_reduction from tests/scripts/data/cataldo_generic_reduction.json.gz through an autouse fixture; with the test files of the reduction copy, threshold hypotheses, throat response and stability continuation they pass 61 of 61 in one process with no marker filter (270.1 s). The audit test test_stored_copy_is_the_live_reduction compares the decompressed copy with the text the live reduction writes, and scripts/cataldo_reduction_copy.py --check matches. The pinned script and its records are unchanged.",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_wormhole_stability.py",
+              "sha256": "5677bc2ffe2608743f8a437c7cdb1c418c6af8811acc1e8014a986e3fa49375d"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_wormhole_stability.py",
+              "sha256": "f87041e3449d12144f2add2c7097a5fd49336dfa3922624fa65273e48db048cc"
+            },
+            {
+              "ref": "scripts/cataldo_reduction_copy.py",
+              "sha256": "c6308dad19f502385a25d1c9b6275d35145bd1eeedf90f87c457520fd34b1ce9"
+            },
+            {
+              "ref": "tests/scripts/data/cataldo_generic_reduction.json.gz",
+              "sha256": "0b85e30562391a80fb556cff865e714768d65f6f2805b2f4399d89f1f2f3bea3"
+            }
+          ],
+          "scope_sha256": "273110da8b8fff8255ac110726c3b8b050579ec6cddcb44a88bba8e8ab7357f7"
         }
       ]
     },
@@ -1420,6 +1444,26 @@
             {
               "ref": "tests/scripts/test_cataldo_stability_continuation.py",
               "sha256": "23f17ced0001a01fa7e797a1dc8edd178fa68490f70c1666604ff553ab07f51b"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/continuation.json",
+              "sha256": "6ec9c55dcc642ec6303cae81c17719ea1b298acf3f3e40eb7c2785e998e6cfb6"
+            }
+          ],
+          "scope_sha256": "03e1a9674d428e3e94d529662322d38f95e231dbda3bdeffae7b6f771af2ae25"
+        },
+        {
+          "observed_at": "2026-12-13T17:35:48+00:00",
+          "revision": "d2d4e3b0130386a5b6414f1261ef6709bb77eeb8",
+          "result": "At d2d4e3b01 (52066d403 merged with main) on the CPython 3.14.7 CI interpreter on the compute workstation, test_cataldo_stability_continuation.py passes in one process with no marker filter, within the 61 of 61 above. The stand-in bracket test reads the coarse and the fine phase step in order, and its row edge-at-the-fine-sampling expects them on opposite sides of the guard, so a producer that repeats the coarse step fails. The producer and continuation.json are unchanged.",
+          "evidence": [
+            {
+              "ref": "scripts/cataldo_stability_continuation.py",
+              "sha256": "4e585f1f7967f1db275e6c65570f44231a6d82d9ce62e5ca4e1b4dadcf075fce"
+            },
+            {
+              "ref": "tests/scripts/test_cataldo_stability_continuation.py",
+              "sha256": "f378bf8073542b832278e39d0b14ae5467afe5daffaad9736be1955cf101b126"
             },
             {
               "ref": "docs/evidence/cataldo-stability-continuation/continuation.json",
