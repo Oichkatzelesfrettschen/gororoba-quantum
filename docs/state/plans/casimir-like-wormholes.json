@@ -4047,6 +4047,26 @@
             }
           ],
           "scope_sha256": "be3ba9ccc2d8aa8ad05cd4de53960f8ef8db8484e9990c9dbec61b5cbbed17ea"
+        },
+        {
+          "result": "The exact energy polynomial and translated inverse-square control pass. Injecting an inverse-square energy term fails the energy identity. The full rational coefficient and the two neutral bounds remain unchanged.",
+          "observed_at": "2026-12-13T17:00:24+00:00",
+          "revision": "c0044fe3ba6ef8e278375ca9f45960f5903adda5",
+          "evidence": [
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/wigner-exponent.md",
+              "sha256": "bdad3f33b000a608398f338b3e676ef7a678c73aec7f72a3908308fc758cdc18"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/wigner-exponent.smt2",
+              "sha256": "b77b8f0c98a4226021e406f2d7d0eb8ad477d62ee97d6fb75022744627816c7e"
+            },
+            {
+              "ref": "docs/evidence/cataldo-stability-continuation/wigner_exponent.py",
+              "sha256": "f3e49903c72d5fdbe4ca86bea189532c50aaf9fad11479b78d1616abb96438b3"
+            }
+          ],
+          "scope_sha256": "be3ba9ccc2d8aa8ad05cd4de53960f8ef8db8484e9990c9dbec61b5cbbed17ea"
         }
       ]
     }
