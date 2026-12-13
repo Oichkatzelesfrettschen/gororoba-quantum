@@ -4,6 +4,17 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/gram_contrast_replay.py | cmp - docs/evidence/gram-pattern-contrast/result.json",
+      "name": "core-gram-pattern-contrast",
+      "seconds": 180,
+      "workers": 3,
+      "replays": [
+        "docs/evidence/gram-pattern-contrast/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/gram_phase_controls.py | cmp - docs/evidence/gram-phase-controls/result.json",
       "name": "core-gram-phase-controls",
       "seconds": 60,
@@ -5843,7 +5854,7 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" -B -W error docs/evidence/cataldo-stability-continuation/impedance_bounds.py && \"$PYTHON\" -B -W error docs/evidence/cataldo-stability-continuation/winding.py",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/cataldo-stability-continuation/wigner_exponent.py --check && \"$PYTHON\" -B -W error docs/evidence/cataldo-stability-continuation/impedance_bounds.py && \"$PYTHON\" -B -W error docs/evidence/cataldo-stability-continuation/winding.py",
       "name": "core-cataldo-impedance",
       "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
       "seconds": 400,
