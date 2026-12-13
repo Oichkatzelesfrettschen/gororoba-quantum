@@ -48,7 +48,7 @@ def trace() -> int:
     w = np.bitwise_count(np.arange(d) // 4).astype(np.int64)
     x = np.where((np.arange(d) % 4 == 1) & (w % 2 == 0), 1 - 2 * ((w // 2) % 2), 0)
     left = Left(x)
-    a = np.array([left.apply(v) for v in np.eye(d)])
+    a = np.array(base.parallel.ordered_map(left.apply, list(np.eye(d)), min_items=1))
     require(np.array_equal(a, np.rint(a)), "integrality")
     result = float(np.sum((a @ a.T) ** 2))
     require(result == witness.trace_table()[7]["raw"], "Walsh trace")
