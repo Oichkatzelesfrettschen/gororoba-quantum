@@ -130,6 +130,10 @@ opencode muse-ember-1.1-free, deepseek-v4.1-flash-free and subq-savant-1.4-free 
 | The autouse fixture also covers a future audit test of those files | subq | Boundary, as recorded above |
 | Missing or added reduction keys decode | muse | Boundary: `test_stored_copy_holds_the_reduction_keys_and_its_time_coefficient` checks the keys, and the audit test the whole text |
 
+### Hosted round
+
+One hosted Codex round on e302f0fc5 (requested by `scripts/codex_review_request.sh 1277`): "Didn't find any major issues", `has_any_findings` false, no review thread. All ten jobs of workflow run 49149587165 passed on that head.
+
 ### Advisor
 
 The `advisor` tool read the whole session last, after the third read. It found the plan holding superseded receipts and a receipt bound to a run on an overlay (fixed: one receipt per step from the clean run), P5 unread (read above), the work row this record names not yet written (written in the infrastructure ledger) and the pull-request body describing the first head (rewritten). It found no defect in the mechanism.
