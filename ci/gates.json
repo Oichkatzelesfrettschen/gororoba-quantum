@@ -4,6 +4,17 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/gram_register.py --check docs/evidence/gram-register/result.json",
+      "name": "core-gram-register",
+      "seconds": 60,
+      "workers": 3,
+      "replays": [
+        "docs/evidence/gram-register/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_kernel_probe_certificate.py --check",
       "name": "core-a5-kernel-probe-certificate",
       "seconds": 3,

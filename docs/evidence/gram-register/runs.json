@@ -1,0 +1,9 @@
+{
+ "widths": [128, 256, 512, 1024],
+ "runs": [
+  {"directory": "2026-11-29T165013.404827Z", "excluded": []},
+  {"directory": "2026-12-12T192346.637478Z", "excluded": []},
+  {"directory": "2026-11-29T164815.625191Z", "excluded": []},
+  {"directory": "2026-11-29T164915.521637Z", "excluded": [11]}
+ ]
+}
