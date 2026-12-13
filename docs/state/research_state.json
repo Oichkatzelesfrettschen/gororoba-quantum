@@ -19029,9 +19029,9 @@
       "id": "cataldo-wigner-coefficient-replay",
       "statement": "On the retained neutral bracket the translated exponent correction gamma lies within 1e-13 of 0.5135528364720 and -gamma/3 lies within 4e-14 of -0.1711842788240.",
       "domain": "geometry",
-      "evidence_class": "numerical or stochastic simulation",
+      "evidence_class": "exact finite certificate",
       "status": "established",
-      "boundary": "The gate checks the rational tail and the recurrence symbolically and encloses the two numbers by ball arithmetic. Identification with the physical width requires the separate matching argument.",
+      "boundary": "The gate runs wigner_exponent.py before impedance_bounds.py and winding.py. The certificate covers the rational tail identities, translated recurrence and outward-rounded 160-bit ball evaluation on the retained bracket. The written matching argument identifies the physical observable.",
       "evidence": [
         {
           "path": "docs/evidence/cataldo-stability-continuation/wigner_exponent.py",
@@ -19054,7 +19054,7 @@
       },
       "acquisitions": [],
       "assumptions": [
-        "The retained omega = 3 even neutral bracket and the rational radial potential."
+        "The retained rational neutral bracket for the even equation with z = 3 kappa^2."
       ],
       "depends_on": [
         "cataldo-threshold-wronskian-replay"
@@ -19072,7 +19072,7 @@
       "evidence_class": "mathematical claim",
       "status": "established",
       "proof_origin": "repository-written",
-      "boundary": "The written argument uses local analytic matching. The fixed exponent and the raw fixed-radius Coulomb projection give different observables. The expansion supplies no error bar at a finite tracked frequency.",
+      "boundary": "The analytic argument uses the running exponent near neutrality. A fixed exponent or a raw Coulomb projection changes the observable. The expansion gives no finite-frequency error bar. The separate SMT file checks only the polynomial identity and runs outside the replay gate.",
       "evidence": [
         {
           "path": "docs/evidence/cataldo-stability-continuation/wigner-exponent.md",
@@ -19081,6 +19081,14 @@
         {
           "path": "docs/evidence/cataldo-stability-continuation/wigner-exponent.smt2",
           "sha256": "b77b8f0c98a4226021e406f2d7d0eb8ad477d62ee97d6fb75022744627816c7e"
+        },
+        {
+          "path": "docs/evidence/cataldo-stability-continuation/finite-part-comparison.md",
+          "sha256": "83514710494aab57bf8b50116947721f51f8929a5a79071e033c4e43bf54313f"
+        },
+        {
+          "path": "docs/evidence/cataldo-stability-continuation/outer-tail-coulomb.md",
+          "sha256": "14fccdbbdfd46a376c3dec19a4e39463bf142098294d426b3c0bebca086efe53"
         }
       ],
       "documents": [
@@ -19092,8 +19100,8 @@
       "gates": {},
       "acquisitions": [],
       "assumptions": [
-        "The omega = 3 even rational equation, the decaying exterior line continued through the right half plane and the simple neutral crossing.",
-        "The physical upper zero approaches neutrality with z = 3 kappa^2 on the principal logarithm branch."
+        "The even rational equation with z = 3 kappa^2, the decaying exterior line on the right half plane and the principal logarithm branch.",
+        "The simple neutral crossing, nonzero energy and stiffness slopes from the finite-part secants, and the upper zero in the shrinking Newton disks with C - C* = O(k^2)."
       ],
       "depends_on": [
         "cataldo-threshold-wronskian-replay"
@@ -19101,21 +19109,24 @@
       "supersedes": [],
       "superseded_by": null,
       "related_claims": [
-        "cataldo-rectangle-crossings"
+        "cataldo-rectangle-crossings",
+        "cataldo-wigner-coefficient-replay"
       ]
     },
     {
       "id": "cataldo-wigner-physical-specialization",
-      "statement": "Can the full rational potential, outgoing matching and normalized width estimates be derived together in a kernel-checked proof for the physical upper zero?",
-      "domain": "geometry",
+      "statement": "The open goal is a Lean derivation of the relative logarithmic coefficient at the physical upper zero directly from the rational potential, outgoing matching and normalized width estimates.",
+      "domain": "formal",
       "evidence_class": "mathematical claim",
       "status": "open",
       "proof_origin": "unproved-open",
-      "boundary": "The analytic result stands separately. A formal application needs the scaled potential in the coefficient space, differentiated columns, frequency dependence of the outgoing operator, physical matching and bounded errors at the zero.",
+      "boundary": "The existing conditional estimates require physical inputs. The goal includes differentiated columns, frequency dependence of the outgoing operator, the Whittaker ratio, continuation to the physical ray and the normalized errors at the zero. A numerical enclosure alone does not supply those inputs.",
       "evidence": [],
       "documents": [
         "docs/evidence/cataldo-stability-continuation/wigner-exponent.md",
-        "docs/evidence/cataldo-stability-continuation/impedance.md"
+        "docs/evidence/cataldo-stability-continuation/impedance.md",
+        "docs/evidence/cataldo-stability-continuation/finite-part-comparison.md",
+        "docs/evidence/cataldo-stability-continuation/outer-tail-coulomb.md"
       ],
       "gates": {},
       "acquisitions": [],
@@ -19123,13 +19134,12 @@
         "The same even throat condition, rational potential and running exponent as in the analytic width statement."
       ],
       "depends_on": [
-        "cataldo-wigner-running-width",
-        "cataldo-wigner-coefficient-replay"
+        "cataldo-wigner-running-width"
       ],
       "supersedes": [],
       "superseded_by": null,
       "related_claims": [
-        "cataldo-rectangle-crossings"
+        "cataldo-wigner-coefficient-replay"
       ]
     },
     {
