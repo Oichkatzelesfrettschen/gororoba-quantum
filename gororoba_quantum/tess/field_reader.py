@@ -1,4 +1,4 @@
-"""Read four overlapping 84-pixel Tesscut tiles and bin the common 140-pixel field."""
+"""Read four overlapping 84-pixel Tesscut tiles and bin the common square field."""
 
 import zipfile
 
@@ -23,8 +23,9 @@ def reduce_bin(item):
     return times.mean(), images.mean(0), (images >= 80000).any(0)
 
 
-def read_field(archives, n, cam, ccd):
+def read_field(archives, n, cam, ccd, *, size=140, row_offset=None):
     """Align explicit tile archives. Return None for a crop outside the active detector."""
+    require(type(size) is int and 11 <= size <= 168, "invalid crop size")
     require(len(archives) == 4, "expected four tiles")
     origin = []
     for archive in archives:
@@ -36,11 +37,14 @@ def read_field(archives, n, cam, ccd):
     offsets = np.array(origin) - np.min(origin, axis=0)
     width, height = offsets.max(0) + 84
     require(max(width, height) <= 168, "disconnected tile geometry")
-    require(min(width, height) >= 140, "invalid data or fit support")
-    x0, y0 = (width - 140) // 2, (height - 140) // 2
+    require(min(width, height) >= size, "invalid data or fit support")
+    x0, y0 = (width - size) // 2, (height - size) // 2
+    if row_offset is not None:
+        require(type(row_offset) is int and 0 <= row_offset <= height - size, "invalid row offset")
+        y0 = row_offset
     bottom = np.min(origin, axis=0)[1] + y0
     left = np.min(origin, axis=0)[0] + x0
-    if not on_science_pixels(int(left), int(bottom), 140):
+    if not on_science_pixels(int(left), int(bottom), size):
         return None
     cover = np.zeros((height, width), bool)
     for j, (x, y) in enumerate(offsets):
@@ -64,8 +68,8 @@ def read_field(archives, n, cam, ccd):
             require(np.array_equal(tile[:, mask], d["FLUX"][:, mask], equal_nan=True), "invalid tile alignment")
             tile[:] = d["FLUX"]
             mask[:] = True
-    require(cover[y0 : y0 + 140, x0 : x0 + 140].all() and w.has_celestial, "invalid data or fit support")
-    cube = cube[:, y0 : y0 + 140, x0 : x0 + 140]
+    require(cover[y0 : y0 + size, x0 : x0 + size].all() and w.has_celestial, "invalid data or fit support")
+    cube = cube[:, y0 : y0 + size, x0 : x0 + size]
     ok = (quality == 0) & np.isfinite(t)
     require(ok.any(), "no accepted cadences")
     median = np.nanmedian(cube[ok])
