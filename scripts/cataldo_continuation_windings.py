@@ -76,10 +76,15 @@ def validate(record: dict[str, Any]) -> None:
     Both rectangle resolutions must agree with the reported count. These finite checks cannot exclude
     a complete turn between adjacent samples.
     """
+    validate_windings(record)
+    csc.validate(record)
+
+
+def validate_windings(record: dict[str, Any]) -> None:
+    """Check sampling diagnostics independently of the continuation physics."""
     require(len(record["brackets"]) == len(record["wide_count_at_last_anchor"]) == 1, "missing rectangle")
     require(len(record["end_counts"]) == 2 * csc.END_BRACKETS, "incomplete end counts")
     require(bool(record["odd"]["windings"]), "missing odd circles")
-    csc.validate(record)
     circles = [r["winding"] for leg in record["track"] for r in leg["rows"]] + record["odd"]["windings"]
     rectangles = record["brackets"] + record["wide_count_at_last_anchor"] + record["end_counts"]
     for row in circles + rectangles:
@@ -88,7 +93,9 @@ def validate(record: dict[str, Any]) -> None:
     for circle in circles:
         require(0 <= circle["max_phase_step"] < 1, "circle phase step")
     for box in rectangles:
-        require(box["count_by_sampling"] == [box["count"]] * 2, "inconsistent rectangle count")
+        require(
+            box["count"] in (0, 1) and box["count_by_sampling"] == [box["count"]] * 2, "inconsistent rectangle count"
+        )
         steps = box["max_phase_step"]
         require(len(steps) == 2 and all(0 <= s < 1 for s in steps), "rectangle phase step")
 
