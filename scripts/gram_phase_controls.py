@@ -27,6 +27,11 @@ def replay(entry: dict[str, Any]) -> dict[str, Any]:
     return controls.summarize(a, entry["excluded"])
 
 
+def panel(task: tuple[int, int]) -> dict[str, int]:
+    shots, effect = task
+    return controls.sign_model(shots, 120, effect)
+
+
 def main() -> None:
     runs = json.loads((ROOT / "docs/evidence/gram-register/runs.json").read_bytes())["runs"]
     require(len({e["job"] for e in runs}) == len(runs) == 4, "expected four jobs")
@@ -34,7 +39,10 @@ def main() -> None:
     blocks = gram_archive.tower.basis_blocks()
     require(len(blocks) == 16, "incomplete basis")
     interior = sum(parallel.ordered_map(controls.phase_check, blocks, min_items=2))
-    models = {str(n): {str(f): controls.sign_model(n, 120, f) for f in (-15, 0, 15)} for n in (128, 256, 512)}
+    tasks = [(n, f) for n in (128, 256, 512) for f in (-15, 0, 15)]
+    models: dict[str, dict[str, dict[str, int]]] = {}
+    for (n, f), bounds in zip(tasks, parallel.ordered_map(panel, tasks, min_items=2), strict=True):
+        models.setdefault(str(n), {})[str(f)] = bounds
     print(
         json.dumps(
             dict(jobs=jobs, interior_full_rank=interior, sign_model_milli=models),

@@ -54,3 +54,9 @@ placement count and estimated duration. The planning guard and 15 guard
 tests pass. The runtime check accounts for all 123 retained references.
 The independent readers and hosted request cover the earlier plan. The
 new allocation receives the separate planning and provenance checks.
+
+Neon high also reviews the independent allocation at 5793ebc6c and
+confirms the one-job scope, matching budget, separate approval boundary
+and seed indices. Hosted Codex flags the serial sign grid at 45f09b59f.
+The nine independent evaluations now use the ordered process pool.
+One and three workers both reproduce the checked-in result byte for byte.
