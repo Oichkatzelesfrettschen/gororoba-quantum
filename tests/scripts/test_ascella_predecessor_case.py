@@ -579,6 +579,7 @@ def test_descriptor_and_conventional_token_share_attempt(
     root = reviewed_submission["root"]
     monkeypatch.setenv("HOME", str(root))
     state = root / ".config" / "quandela"
+    state.mkdir(mode=0o700, parents=True)
     path, expected = prepare_review(reviewed_submission)
     duplicate = root / "copy"
     shutil.copytree(reviewed_submission["directory"], duplicate)
@@ -605,5 +606,12 @@ def test_descriptor_refuses_shared_state(tmp_path: Path, monkeypatch: pytest.Mon
     state = tmp_path / ".config" / "quandela"
     state.mkdir(parents=True)
     state.chmod(0o755)
+    with pytest.raises(qd.PlatformError, match="private directory"):
+        qd.submission_directory()
+
+
+def test_descriptor_refuses_missing_history_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv(qd.TOKEN_ENV, "/proc/self/fd/4")
     with pytest.raises(qd.PlatformError, match="private directory"):
         qd.submission_directory()

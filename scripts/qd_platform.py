@@ -1968,13 +1968,15 @@ def submission_directory() -> Path:
     if parent not in (Path("/dev/fd"), Path("/proc/self/fd")):
         return parent
     directory = Path.home() / ".config" / "quandela"
-    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     require_private_directory(directory)
     return directory
 
 
 def require_private_directory(directory: Path) -> None:
-    metadata = directory.lstat()
+    try:
+        metadata = directory.lstat()
+    except FileNotFoundError:
+        raise PlatformError(f"{directory} must already exist as a private directory") from None
     if not stat.S_ISDIR(metadata.st_mode) or metadata.st_uid != os.geteuid() or metadata.st_mode & 0o077:
         raise PlatformError(f"{directory} must be a private directory owned by the current user")
 

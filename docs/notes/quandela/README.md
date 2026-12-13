@@ -415,7 +415,8 @@ RPC handler's `create_job` replaced by a recorder. Ordinary files keep `submit.l
 `reviewed-acquisition-attempts/` beside the token. A token passed via
 `/dev/fd/N` or `/proc/self/fd/N` shares both with the conventional
 file in the user-owned, private `~/.config/quandela/` directory.
-Keep the same home across runs. A different host or custom token directory
+Provision that directory with mode 0700 before using a descriptor.
+Keep the same home and token environment throughout each run. A different host or custom token directory
 has independent state. `submit` repeats those
 checks under an exclusive lock and writes
 `submission-state.json` before the POST to `/api/jobs` (Perceval 1.3.1
