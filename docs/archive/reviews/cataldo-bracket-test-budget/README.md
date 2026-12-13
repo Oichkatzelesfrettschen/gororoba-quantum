@@ -72,6 +72,8 @@ Measured on four pinned workstation CPUs:
 
 | Check | Result |
 |---|---|
+| at b40987333: `sh ci/pr_checks.sh tests` on the file | exit 0, 7 passed in 2.87 s |
+| at b40987333: the whole file in one process with no marker filter | 14 passed in 124.57 s |
 | unmarked continuation file, `-n 4 --dist loadgroup`, cold runs | 6 passed in 0.81 s and 0.85 s before the disagreement row, 7 passed in 0.83 s and 1.41 s after it; 4 passed in 6.02 s at c6406ea0a before the change |
 | each counterpart row | 0.01 s or less |
 | `-m audit` before the edge row | 7 passed in 108.81 s |
@@ -80,15 +82,17 @@ Measured on four pinned workstation CPUs:
 | mutant: the agreement rule inverted | fails four rows |
 | mutant: the coarse count returned whatever the finer sampling reads | fails the `samplings-disagree` row |
 | mutant: phase-step guard reading 0 | fails the edge row |
+| the mutant rows above | read at 30edd924a, whose `bracket_count` and counterpart rows equal b40987333's |
 | mutant: `int(...)` truncation in place of `int(round(...))` | passes: the stand-in windings read at or above their integers, as F2 allowed |
 
 The real `stiff:10` problem leaves the pull-request lanes. Its two rectangles run in the two audit tests. The
 retained continuation record reproduced byte for byte in the 2026-12-08 recompute receipt of
 `docs/state/plans/casimir-like-wormholes.json`, which took 9474 s; no gate recomputes it.
 
-The plan's receipts name the test file's digests at revisions 7dcc38429 and 5634212b0. A receipt binds to its
-revision. `scripts/plan_tracker.py` compares the newest receipt with the current bytes only to flag an active plan
-for revalidation, and enforces freshness when a change closes a plan or adds a receipt; this change does neither.
+The plan's receipts name the test file's digests at revisions 7dcc38429 and 5634212b0, and `AGENTS.md` ("Documents")
+refreshes a binding digest in the change that alters what it binds. This change adds a receipt to the
+`stiffness-continuation` step of `docs/state/plans/casimir-like-wormholes.json` at b40987333, naming the new test digest
+beside the unchanged producer and record; `scripts/plan_tracker.py check` enforces that receipt's freshness.
 
 | Reader | Finding | Disposition |
 |---|---|---|
@@ -103,3 +107,4 @@ for revalidation, and enforces freshness when a change closes a plan or adds a r
 | `agy` sonnet-high | the section named no head for its counts | survives; fixed: the heads line |
 | `agy` sonnet-high | the edge row leaves its count unread without saying why; a bare string sentinel | survives; fixed: a comment and the `UNREAD` constant |
 | muse-ember | the fix prediction block puts 4.35 s "of 5.05 s" | boundary: the block quotes the prediction as recorded and keeps its words; the paragraph above it names the 5.05 s pytest call and the 5.73 s standalone split apart |
+| Advisor (head b40987333) | the digest rule of `AGENTS.md` asks for a refreshed binding; "no gate recomputes it" rested on one reader; read the full hosted listing; bring the record and body to the head | fixed: the plan receipt; `ci/gates.json` names no recompute of `continuation.json`; the listing's other entries over 19 s (`test_cataldo_threshold_hypotheses` 21.42 s, `test_search_growth_times_small_grid[1-slope-0.846]` 20.62 s) go to the owner as open items; the rows at b40987333 |
