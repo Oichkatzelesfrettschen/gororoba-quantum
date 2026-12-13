@@ -58,3 +58,56 @@ substrate and checks a predicted pressure gradient against a calibrated
 closure mode. A graphene or hBN sheet needs a sheet boundary law.
 The bulk layer model makes no prediction for perforated sheets, tunable
 correlations, superconducting transitions or nonreciprocal media.
+
+## Frame crossover and interpretation
+
+For a common combined frame mass per area H, define Q as the gold to
+silicon ratio of binding per area or pressure. With bare stack masses
+per area A and S, equal specific response occurs at H = (A−QS)/(Q−1)
+when Q > 1 and A > QS. At the 100 nm gap with 10 nm films and 100 nm
+silicon backing, the unframed silicon advantage in binding per mass is
+1.00558. The frame crossover is 7.24 mg/m². For normal force per mass
+the corresponding values are 1.14683 and 242.78 mg/m². In between,
+the ranking depends on the objective. The small binding margin makes
+it sensitive to density and dielectric uncertainties. The crossing
+uses equal combined frame mass per area for the two stacks. Different
+stiffness requirements can invalidate that assumption.
+
+The earlier 4.39 ratio uses half-space optics and equal thickness with
+the density ratio of simulated cells. The current stack uses explicit
+films, a backing and different illustrative bulk densities. A difference
+between those ratios combines all three changes. The force gradient uses
+fixed physical layers and an assumed balanced gap. Neither material
+supplies the rest of a conserved stress tensor by this comparison.
+
+## Passive closure and numerical scope
+
+With zero preload, spring balance at a chosen gap requires kx = P.
+Here k is stiffness per area, x is total closure and P is attractive
+pressure magnitude. For local stability k exceeds G = −dP/dd, so x
+must lie below P/G. At a 100 nm gap the same backed films give marginal
+closures of about 28.2 nm for gold and 25.9 nm for silicon. Gold needs
+higher stiffness yet tolerates more balanced deflection because its
+pressure also increases. These are local limits for a single spring.
+A global pull-in calculation requires the full load path and geometry.
+
+The script scans 65 log-spaced gaps from 5 to 300 nm at 8, 12 and 16
+nodes per panel. Each order yields 14 sign changes across the 16 cases.
+The largest root spread is below 3 × 10⁻⁸ nm. The scan can miss tangent
+roots and pairs inside a single interval. All orders share the K = 33
+cutoff and dispersion laws. Silicon tends to 1.035 in the fitted model,
+whereas the physical infinite-frequency limit is one. The smallest
+gaps particularly stress the local and interband assumptions. The table
+measures model behavior and quadrature sensitivity only.
+
+## Formal connection
+
+The theorem `support_threshold` gives the frame comparison with D = A/S
+and s = H/S. The local spring criterion uses the positive stiffness
+condition in `mechanical_decay` after dividing stiffness and gradient by
+the same effective mass per area. Both results belong to gororoba-math,
+`lean/GororobaMath/Relativity/CataldoComposite.lean`, commit
+`426fa36500150e154aea12f8f3fd09b65e90a62f`, SHA256
+`1d75835d2890c8257e9c4437a3b872e30de94386324db8be32527e34ff89bdbf`.
+The proof applies to real inputs. The floating-point integration remains
+a separate numerical calculation.

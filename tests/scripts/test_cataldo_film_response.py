@@ -70,3 +70,37 @@ def test_frame_and_invalid_inputs() -> None:
         replace(AU, film_nm=0, backing_nm=0)
     with pytest.raises(ValueError):
         film.crossing(AU, AU, 10, 20)
+
+
+@pytest.mark.parametrize(("observable", "expected_mg"), [("binding", 7.24249), ("pressure", 242.77997)])
+def test_common_frame_inverts_the_specific_response(observable: str, expected_mg: float) -> None:
+    gold = getattr(film.response(AU, 100, 16), observable)
+    silicon = getattr(film.response(SI, 100, 16), observable)
+    tie = (AU.mass * silicon - SI.mass * gold) / (gold - silicon)
+    if not math.isclose(tie * 1e6, expected_mg, rel_tol=1e-5):
+        raise AssertionError(tie)
+    for load, sign in ((0, 1), (2 * tie, -1)):
+        advantage = silicon / replace(SI, frame_kg_m2=load).mass - gold / replace(AU, frame_kg_m2=load).mass
+        if sign * advantage <= 0:
+            raise AssertionError((load, advantage))
+
+
+def test_unpreloaded_spring_balance() -> None:
+    for stack in (AU, SI):
+        r = film.response(stack, 100)
+        critical = r.critical_closure_nm
+        if not 25 < critical < 30:
+            raise AssertionError(critical)
+        for factor in (0.9, 1.1):
+            stiffness = r.pressure / (critical * factor * 1e-9)
+            if r.stable(stiffness) != (factor < 1):
+                raise AssertionError(stiffness)
+
+
+@pytest.mark.parametrize("stack", [AU, SI])
+def test_backed_gradient_at_frame_comparison(stack: film.Stack) -> None:
+    left = film.response(stack, 99.999, 16)
+    right = film.response(stack, 100.001, 16)
+    observed = (left.pressure - right.pressure) / 2e-12
+    if not math.isclose(observed, film.response(stack, 100, 16).gradient, rel_tol=1e-6):
+        raise AssertionError(observed)

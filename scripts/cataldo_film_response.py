@@ -38,7 +38,7 @@ class Stack:
             math.isfinite(x) and x > 0 for x in densities
         ):
             raise ValueError("invalid thickness, density or frame mass")
-        if self.film_nm + self.backing_nm <= 0 or not math.isfinite(self.mass):
+        if self.film_nm + self.backing_nm <= 0 or not 0 < self.mass < math.inf:
             raise ValueError("invalid stack mass")
 
     @property
@@ -52,6 +52,11 @@ class Response:
     binding: float
     pressure: float
     gradient: float
+
+    @property
+    def critical_closure_nm(self) -> float:
+        """Marginal balanced deflection of an unpreloaded linear spring at this gap."""
+        return 1e9 * self.pressure / self.gradient
 
     def stable(self, stiffness: float) -> bool:
         """Positive linear stiffness at an assumed equilibrium with positive damping."""
@@ -81,6 +86,8 @@ def permittivity(name: str, gap: float, u: Any) -> Any:
     p = tuple(map(float, ratios))
     if kind == "lorentz":
         return p[1] + (p[0] - p[1]) / (1 + (u / p[2]) ** 2)
+    if kind not in ("plasma", "drude"):
+        raise ValueError("unknown dielectric model")
     rate = 2 * math.pi * p[1] if kind == "drude" else 0
     return 1 + (2 * math.pi * p[0]) ** 2 / (u * (u + rate))
 
@@ -110,7 +117,10 @@ def response(stack: Stack, gap: float, n: int = 12) -> Response:
         slope += float(np.sum(w * k**4 * y / (1 - y) ** 2))
     d = gap * 1e-9
     scale = hbar * c / (4 * math.pi**2 * d**3)
-    return Response(scale * energy, 2 * scale * force / d, 4 * scale * slope / d**2)
+    values = scale * energy, 2 * scale * force / d, 4 * scale * slope / d**2
+    if not all(math.isfinite(value) and value > 0 for value in values):
+        raise ValueError("invalid optical response")
+    return Response(*values)
 
 
 def crossing(
@@ -135,20 +145,33 @@ def crossing(
     return float(brentq(diff, low, high, xtol=1e-7))
 
 
-def compare(case: tuple[float, float, bool, bool]) -> tuple[float, float, bool, bool, float | None]:
-    film, back, binding, mass = case
+def sample(case: tuple[float, float, int]) -> list[tuple[float, float, int, bool, bool, list[float]]]:
+    film, back, n = case
     au = Stack("gold_drude", film, back, 19300, 2330)
     si = Stack("silicon", film, back, 2330, 2330)
-    return (*case, crossing(au, si, 5, 300, binding=binding, per_mass=mass))
+    grid = np.geomspace(5.0, 300.0, 65)
+    values = []
+    for gap in grid:
+        left, right = response(au, float(gap), n), response(si, float(gap), n)
+        values.append((left.pressure / right.pressure, left.binding / right.binding))
+    result = []
+    for binding in (False, True):
+        for mass in (False, True):
+            scores = np.asarray(values)[:, int(binding)] - (au.mass / si.mass if mass else 1)
+            roots = []
+            for j in np.flatnonzero(scores[1:] * scores[:-1] < 0):
+                root = crossing(au, si, float(grid[j]), float(grid[j + 1]), binding=binding, per_mass=mass, n=n)
+                if root is None:
+                    raise ValueError("lost bracket")
+                roots.append(root)
+            roots.extend(map(float, grid[scores == 0]))
+            result.append((film, back, n, binding, mass, sorted(roots)))
+    return result
 
 
 if __name__ == "__main__":
-    cases = [
-        (t, h, b, m)
-        for t, h in [(10.0, 0.0), (10.0, 100.0), (100.0, 100.0), (100.0, 10000.0)]
-        for b in (False, True)
-        for m in (False, True)
-    ]
-    print("film_nm backing_nm binding per_mass bracket_root_nm")
-    for row in ordered_map(compare, cases, min_items=1):
-        print(*row)
+    cases = [(t, h, n) for t, h in [(10.0, 0.0), (10.0, 100.0), (100.0, 100.0), (100.0, 10000.0)] for n in (8, 12, 16)]
+    print("film_nm backing_nm nodes binding per_mass bracket_roots_nm")
+    for rows in ordered_map(sample, cases, min_items=1):
+        for row in rows:
+            print(*row, flush=True)
