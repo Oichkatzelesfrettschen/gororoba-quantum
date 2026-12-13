@@ -179,7 +179,7 @@ def closure_findings(root: Path, plans: dict[str, dict[str, Any]], base: str) ->
             if records.protected_receipt(prior):
                 protected[key[0]] += 1
                 if key not in current:
-                    findings.append(f"{name}: {key[0]}: removed receipt with required clauses")
+                    findings.append(f"{name}: {key[0]}: removed receipt with required clauses or kernel replay")
         if not plan:
             continue
         added = []
@@ -190,7 +190,7 @@ def closure_findings(root: Path, plans: dict[str, dict[str, Any]], base: str) ->
                     protected[owner] -= 1
                 continue
             if protected[owner] > 0:
-                findings.append(f"{name}: {owner}: new receipt precedes required clauses")
+                findings.append(f"{name}: {owner}: new receipt precedes required clauses or kernel replay")
             added.append((owner, entry))
         if not added and (plan["state"] != "closed" or previous.get("state") == "closed"):
             continue

@@ -74,18 +74,23 @@ A new radial replay may add `"kernel_replay": "results/run.json"` to its receipt
 Use a unique local JSON evidence entry with that path and its raw SHA-256.
 Record the map-scale and fingerprint process return codes as the integers
 `map_scale_exit` and `fingerprint_exit`. Record the reference and observed
-kernel hashes as `baseline_sha256` and `kernel_sha256`. Use exactly those four
-fields. Keep provenance, command lines and timings in separate evidence.
+kernel hashes as `baseline_sha256` and `kernel_sha256`. Copy the exact observation timestamp into both the retained record and
+the receipt as `observed_at`. Use exactly those five fields. Keep provenance, command lines and timings in separate evidence.
 The result reads exactly “Both commands exit 0. Kernel digest matches bit for bit.”
 This fixed summary excludes a negation surrounding either required phrase.
 
 The shape check carries the contract forward for that owner. Run
 `plan_tracker.py check --base origin/main docs/state/plans` with full history.
 For each added replay the gate reads the Git blob at the observation revision,
-checks its digest, requires two integer zeros and compares two lowercase SHA-256
+checks its digest and timestamp, requires two integer zeros and compares two lowercase SHA-256
 values. The gate verifies the recorded values. The producer and reviewer still
 verify command execution and the origin of the reference digest. Apply the
-contract only to a history whose later observations repeat both commands.
+contract only to a history whose later observations repeat both commands
+and whose required phrases fit the fixed summary. Record a failed rerun
+as an open obligation with its failure evidence. A failed run supplies
+no completion receipt. A separate step carries unrelated follow-ups.
+A matching timestamp prevents relabeling an old record with a new time.
+Bind all relevant sources separately to detect changes since the run.
 
 For JSON, `FILE.json#COLLECTION/FIELD=VALUE` selects the single object of the top-level array `COLLECTION` whose string
 `FIELD` equals `VALUE`, for example `docs/state/research_state.json#claims/id=a5-stiefel-universal`,

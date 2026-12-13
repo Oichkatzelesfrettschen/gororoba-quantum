@@ -583,13 +583,21 @@ def test_radial_review_clauses(root: Path) -> None:
 def test_kernel_replay_contract(root: Path) -> None:
     item = plan()
     step = item["steps"][0]
-    observation = {"map_scale_exit": 0, "fingerprint_exit": 0, "baseline_sha256": "a" * 64, "kernel_sha256": "a" * 64}
-    path = root / "run.json"
+    observation = {
+        "observed_at": "2026-10-23T12:00:00Z",
+        "map_scale_exit": 0,
+        "fingerprint_exit": 0,
+        "baseline_sha256": "a" * 64,
+        "kernel_sha256": "a" * 64,
+    }
+    ref = "runs/v1.0/run.JSON"
+    path = root / ref
+    path.parent.mkdir(parents=True)
     path.write_text(records.encoded(observation))
     commit(root, "fixture: record kernel comparison")
     first = receipt(root, item, step)
-    first.update(kernel_replay="run.json", result="Both commands exit 0. Kernel digest matches bit for bit.")
-    first["evidence"].append({"ref": "run.json", "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+    first.update(kernel_replay=ref, result="Both commands exit 0. Kernel digest matches bit for bit.")
+    first["evidence"].append({"ref": ref, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
     step.update(state="done", receipts=[first])
     records.validate(root, {item["id"]: item})
     base = plan_inventory.git(root, "rev-parse", "HEAD")
@@ -616,6 +624,8 @@ def test_kernel_replay_contract(root: Path) -> None:
         records.check_kernel_replay(root, first)
     first["revision"] = base
     records.check_kernel_replay(root, first)
+    with pytest.raises(ValueError, match="observation time"):
+        records.check_kernel_replay(root, first | {"observed_at": "2026-10-24T12:00:00Z"})
     later = first | {"result": "False. " + first["result"]}
     step["receipts"].append(later)
     with pytest.raises(ValueError, match="kernel replay"):

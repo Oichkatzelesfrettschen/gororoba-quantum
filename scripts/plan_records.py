@@ -165,8 +165,9 @@ def check_kernel_replay(root: Path, receipt: dict[str, Any]) -> None:
     require(blob.returncode == 0, "kernel replay record missing at revision")
     require(hashlib.sha256(blob.stdout).hexdigest() == matches[0]["sha256"], "kernel replay digest differs")
     data = loads(blob.stdout.decode("utf-8"))
-    fields = {"map_scale_exit", "fingerprint_exit", "baseline_sha256", "kernel_sha256"}
+    fields = {"observed_at", "map_scale_exit", "fingerprint_exit", "baseline_sha256", "kernel_sha256"}
     require(isinstance(data, dict) and set(data) == fields, "kernel replay fields differ")
+    require(data["observed_at"] == receipt["observed_at"], "kernel replay observation time differs")
     for key in ("map_scale_exit", "fingerprint_exit"):
         require(type(data[key]) is int and data[key] == 0, f"kernel replay needs integer zero for {key}")
     value = data["kernel_sha256"]
@@ -207,7 +208,7 @@ def check_receipts(root: Path, receipts: Any, scope: str, closed: bool = False) 
     for entry in receipts:
         when = observed(entry["observed_at"])
         if declared is not None:
-            require(when >= declared, "receipt predates required clauses")
+            require(when >= declared, "receipt predates required clauses or kernel replay")
         if protected_receipt(entry):
             declared = when
 
@@ -218,7 +219,11 @@ def check_receipts(root: Path, receipts: Any, scope: str, closed: bool = False) 
         if replay:
             ref = receipt.get("kernel_replay")
             text(ref, "kernel replay evidence")
-            require(bool(re.fullmatch(r"(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+[.]json", ref)), "kernel replay path")
+            require(
+                all(part not in {".", ".."} and re.fullmatch(r"[A-Za-z0-9_.-]+", part) for part in ref.split("/"))
+                and PurePosixPath(ref).suffix.lower() == ".json",
+                "kernel replay path",
+            )
             require(sum(e["ref"] == ref for e in receipt["evidence"]) == 1, "kernel replay needs one evidence file")
             require(
                 receipt["result"] == "Both commands exit 0. Kernel digest matches bit for bit.",
@@ -233,7 +238,8 @@ def check_receipts(root: Path, receipts: Any, scope: str, closed: bool = False) 
         if required:
             result = " ".join(receipt["result"].casefold().split())
             for phrase, pattern in required.items():
-                require(pattern.search(result) is not None, f"missing required clause: {phrase}")
+                detail = "incompatible kernel replay clause" if replay else "missing required clause"
+                require(pattern.search(result) is not None, f"{detail}: {phrase}")
 
 
 HEADING = re.compile(r"heading=(?P<heading>.+)\Z")
