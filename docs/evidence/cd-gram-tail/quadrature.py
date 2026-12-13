@@ -99,7 +99,10 @@ def dense_check(d: int) -> None:
 
 
 def self_test() -> None:
-    edge.base.parallel.ordered_map(dense_check, [2, 4, 8, 16, 32, 64, 128, 256], min_items=1)
+    edge.base.parallel.ordered_map(dense_check, [2, 4, 8, 16, 32, 64, 128, 256, 512], min_items=1)
+    for b, expected in ((1, -1), (3, 1)):
+        power = 1 + b.bit_count() + (256 ^ b).bit_count()
+        require(edge.base.cd_sign(512, 256, b) == expected * 1j**power, "exceptional label")
     x = np.arange(64, dtype=float) ** 2 - 51
     x /= np.linalg.norm(x)
     v = np.cos(np.arange(64))

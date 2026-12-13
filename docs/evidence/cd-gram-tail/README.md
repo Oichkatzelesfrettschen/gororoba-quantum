@@ -243,13 +243,13 @@ the four label weight parities. A new bit one adds the previous
 parity to the sign exponent, accumulating binom(w,2) modulo two.
 At the end select zero parity, where this gives exactly w/2 modulo
 two. Divide the sum by (d/8)². The independent dense control builds
-the recursive operand and checks the unnormalized trace through 256.
+the recursive operand and checks the unnormalized trace through 512.
 
 ## Two finite thresholds for the limiting tail
 
 The Walsh decomposition gives a second algorithm with a deterministic
 error term. Its inputs are finite Gaussian expectations. It avoids
-both the moment recurrence and a choice of large ambient dimension.
+the moment recurrence. The block size m still controls the cost.
 
 For a power of two m ≥ 2 take independent complex normals zₐ with
 real and imaginary parts of variance 1/(2m) for 0 < a < m. Set z₀=0.
@@ -287,7 +287,7 @@ apply the same count inequalities at 2−2η and 2+2η. The difference
 Cₘ(2−η)−Cₘ(2+η) is bounded by the expected full fraction in
 [2−2η,2+2η] plus 2e+2/m. Portmanteau bounds the upper limit of
 that fraction by the mass of this closed interval. Thus the whole
-width is at most 16(2η)^(2/3)+4e+4/m for sufficiently large m.
+width is at most 16(2η)^(2/3)+4e+4/m for m ≥ 256. This a priori width decreases only as m^(−1/6).
 
 [The complex block test](block.py) uses m=2048, η=1/8 and k=16.
 The exact error e is below 0.000001. The [eight samples](block.json)
@@ -353,16 +353,52 @@ so repeated Ritz values can occur. The drift diagnostic bounds neither
 roundoff nor quadrature bias for a discontinuous indicator. The reported
 SE excludes those errors and the finite-dimension error.
 
+## Controls and interpretation
+
+The [dense checks](gram_projector.py) compare the compressed real
+singular values with the complex blocks at m=16 and h=2,4,8.
+They restore the discarded part, check its squared norm and test
+the two count inequalities at twelve pairs of thresholds and shifts.
+These examples do not measure an expectation. The [projector record](projector.json)
+also gives the raw quartic 1,431,699,456 from the Walsh basis columns
+at 1024. At 2048 the probe's dense tail is 0.0019698466716848067.
+The 512-step estimate differs by 2.04 × 10⁻¹⁷. Its nearest Gram value
+is about 0.02648 from four. A different probe or smaller gap can change
+the error. In the dimension 512 single-label test, a=256 and b=1,3
+give residual signs −1,+1 after phase removal, ruling out a constant.
+
+The fields largest_ritz and nearest_ritz describe the largest squared
+Ritz value plus x₀² and the nearest distance of such a value from four.
+The field held reports a prediction. A failed prediction must remain
+available for replay. The calibration tolerance applies to the pooled
+mean only. For example the eighth probe at 8192 differs from its
+operand's dense fraction by more than 0.002. The observed spread of
+the complex block means gives no bound on the width for expectations.
+The a priori mass bound at m=2048 and η=1/8 exceeds one. The test
+reuses normal draws so the two sets of observations cannot serve as
+independent replications.
+
+The initial predictions precede the observations in c88fdc71d.
+The larger-dimension extension in ec43c62c1 records the earlier
+calibration. The complex block comparison in 865e170bb follows those
+pilots. The dense cross-checks in f2881ebd2 follow the block test.
+The [timing extract](timing.tsv) retains the GNU time measurements.
+The degree 1023 control uses the point mass at s=2. Its second sine
+argument vanishes and the first equals four, giving an independent
+single sum at T=8. This control does not use the unknown Gram moments
+through order 511.
+
 ## Reproduction
 
-Use the pinned replay environment with NumPy, SciPy and SymPy. Set
+The replay environment uses Python 3.14.7, NumPy 2.5.4, SciPy 1.18.1 and SymPy 1.14.0. Set
 `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS` and `MKL_NUM_THREADS`
 to 1 and `GOROROBA_WORKERS` to 2. From the repository root run
 
 ```sh
 D=docs/evidence/cd-gram-tail
-"$PYTHON" -B -W error "$D/check.py"
+"$PYTHON" -B -W error "$D/gram_tail_bounds.py"
 "$PYTHON" -B -W error "$D/block.py" --check "$D/block.json"
+"$PYTHON" -B -W error "$D/gram_projector.py" --check "$D/projector.json"
 "$PYTHON" -B -W error "$D/witness.py" --check "$D/witness.json"
 "$PYTHON" -B -W error "$D/quadrature.py" --dimension 8192 --check "$D/edge-8192.json"
 "$PYTHON" -m pytest -q tests/test_cd_gram_tail.py
@@ -371,9 +407,9 @@ D=docs/evidence/cd-gram-tail
 Substitute the same dimension in both arguments for another row.
 Byte replay of floating-point values depends on the numerical libraries
 and platform. Use `--out` with a fresh path for a new measurement.
-The [exact checker](check.py) uses [the sign rule](../../../gororoba_quantum/cd_core.py)
+The [exact checker](gram_tail_bounds.py) uses [the sign rule](../../../gororoba_quantum/cd_core.py)
 and [the recurrence](../cd-gram-limit/characters.py). It checks 381,696
-basis signs through dimension 256. Removing the output phase changes
+basis and split combinations through dimension 256. Removing the output phase changes
 286,008. It checks complementary Walsh covariance, recomputes moments
 through seven, integrates the first polynomial symbolically and checks
 the two bounds. The uniform estimate above remains a written proof.

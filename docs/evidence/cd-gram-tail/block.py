@@ -35,7 +35,8 @@ def self_test() -> None:
 
 
 def counts(index: int) -> list[int]:
-    child = np.random.SeedSequence(quadrature.SEED).spawn(16)[8 + index]
+    start = 8 * quadrature.DIMS.index(16384)
+    child = np.random.SeedSequence(quadrature.SEED).spawn(start + 8)[start + index]
     x = np.random.default_rng(child).standard_normal(2 * M)
     b = matrix(x)
     require(np.array_equal(b, -b.T), "skew")

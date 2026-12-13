@@ -61,6 +61,16 @@ def main() -> None:
     blocks()
     m = list(map(F, json.loads((folder / "record.json").read_text())["moments"]))
     check()
+    require(
+        m == list(map(F, ["1", "1", "2", "5", "2216/155", "87970/1953", "63332348/413385", "5019681961/9035415"])),
+        "moment inputs",
+    )
+    # The point mass at s=2 leaves only the argument 4 in the sine sum.
+    point = coefficient(8, [F(4**k) for k in range(512)])
+    direct = sum(
+        (F((-1) ** j * 32 ** (2 * j + 1), factorial(2 * j + 1) * (2 * j + 1) * (2 * j + 2)) for j in range(512)), F()
+    )
+    require(point == direct, "degree 1023")
     s, u = sp.symbols("s u")
     p = sum((-1) ** j * ((2 + s) * u) ** (2 * j + 1) / factorial(2 * j + 1) for j in range(8))
     both = sp.Poly(sp.integrate(sp.expand((1 - u) * (p + p.subs(s, -s)) / u), (u, 0, 1)), s)
@@ -77,6 +87,7 @@ def main() -> None:
     require(upper == sp.Rational(5637793722697, 195379853383612), "upper bound")
     print("upper", upper)
     w = sum(sp.Poly((s - 4) * (s * (s - 1) * (s - 2)) ** 2, s).nth(k) * m[k] for k in range(8))
+    require(w == sp.Rational(197991253, 63247905), "witness value")
     require(w**23 > factorial(23) ** 7 * sp.Rational(8, 10**10) ** 16, "lower")
     print("witness", w)
 
