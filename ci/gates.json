@@ -5666,7 +5666,8 @@
       "cmd": "\"$PYTHON\" -B -W error scripts/cataldo_wormhole_stability.py --self-test",
       "name": "core-cataldo-wormhole-stability-self-test",
       "derivation": "docs/notes/topics/flagship-derivations.md#cataldo-wormhole",
-      "seconds": 35.0
+      "seconds": 180.6,
+      "workers": "all"
     },
     {
       "suite": "core",

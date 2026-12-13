@@ -4,11 +4,20 @@ from __future__ import annotations
 
 from fractions import Fraction
 
+import cataldo_reduction_copy as crc
 import cataldo_wormhole_stability as cws
 import numpy as np
 import pytest
 
 SMALL_GRID = (150, 300)
+
+
+@pytest.fixture(autouse=True)
+def stored_reduction(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The generic reduction takes 4.2 s of CPU on a cold worker (measured on the x86-64 compute workstation, CPython
+    # 3.14.7); these tests read its stored copy, which tests/scripts/test_cataldo_reduction_copy.py compares with the
+    # live reduction. The self-test gate of scripts/cataldo_wormhole_stability.py runs the live reduction.
+    monkeypatch.setattr(cws, "generic_reduction", crc.stored_reduction)
 
 
 def test_reduction_checks_and_ghost_scalar_control() -> None:

@@ -156,17 +156,24 @@ BETA, PX, REST = sp.symbols("beta p_x rest")
 
 
 @pytest.mark.parametrize(
-    ("expression", "flagged"),
-    [(1 + PX + BETA**2 * REST, []), (1 + PX * BETA, [(1, 1)]), (PX**2 + BETA, [(2, 0)])],
-    ids=["linear", "product", "square"],
+    ("expressions", "flagged"),
+    [
+        ([1 + PX + BETA**2 * REST], []),
+        ([1 + PX * BETA], [(1, 1)]),
+        ([PX**2 + BETA], [(2, 0)]),
+        ([1 + PX * BETA, PX**2 + BETA, 1 + PX], [(1, 1), (2, 0)]),
+        ([PX**3 + PX * BETA**2 * REST], [(1, 2), (3, 0)]),
+    ],
+    ids=["linear", "product", "square", "union-over-expressions", "higher-order"],
 )
 def test_couplings_flags_stiffness_products(
-    expression: sp.Expr, flagged: list[tuple[int, int]], monkeypatch: pytest.MonkeyPatch
+    expressions: list[sp.Expr], flagged: list[tuple[int, int]], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # The unmarked counterpart of the audit test above, on stand-in expressions in stand-in symbols: the generic
-    # reduction takes 3.8 s cold, and the self-test gate checks couplings() on it.
+    # reduction takes 3.8 s to 4.35 s cold (x86-64 compute workstation, CPython 3.14.7), and the self-test gate checks
+    # couplings() on it.
     monkeypatch.setattr(cws, "generic_reduction", lambda: {"symbols": (REST, BETA, PX, REST)})
-    found = ctr.couplings([expression])
+    found = ctr.couplings(expressions)
     check(found == flagged, found)
 
 
