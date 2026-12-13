@@ -19026,6 +19026,113 @@
       "superseded_by": null
     },
     {
+      "id": "cataldo-wigner-coefficient-replay",
+      "statement": "On the retained neutral bracket the translated exponent correction gamma lies within 1e-13 of 0.5135528364720 and -gamma/3 lies within 4e-14 of -0.1711842788240.",
+      "domain": "geometry",
+      "evidence_class": "numerical or stochastic simulation",
+      "status": "established",
+      "boundary": "The gate checks the rational tail and the recurrence symbolically and encloses the two numbers by ball arithmetic. Identification with the physical width requires the separate matching argument.",
+      "evidence": [
+        {
+          "path": "docs/evidence/cataldo-stability-continuation/wigner_exponent.py",
+          "sha256": "f3e49903c72d5fdbe4ca86bea189532c50aaf9fad11479b78d1616abb96438b3"
+        },
+        {
+          "path": "docs/evidence/cataldo-stability-continuation/impedance.py",
+          "sha256": "3b7fddfd042e4763b49903f5ad5156124c6fdd503afa63e0749ee61c77beabee"
+        },
+        {
+          "path": "docs/evidence/cataldo-stability-continuation/threshold-wronskian.json",
+          "sha256": "6f39142f52aa124dc4eccfda91718b9167abdd42409325f3647636f1e0cb3860"
+        }
+      ],
+      "documents": [
+        "docs/evidence/cataldo-stability-continuation/wigner-exponent.md"
+      ],
+      "gates": {
+        "core-cataldo-impedance": "replay"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "The retained omega = 3 even neutral bracket and the rational radial potential."
+      ],
+      "depends_on": [
+        "cataldo-threshold-wronskian-replay"
+      ],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "cataldo-rectangle-crossings"
+      ]
+    },
+    {
+      "id": "cataldo-wigner-running-width",
+      "statement": "For the upper zero near neutrality let k = sqrt(-Re z), Y = Im z and R = Y/k^(2 mu(C)). In R/R0 the relative k^2 log k coefficient is -gamma/3, where R0 is the positive limiting width ratio and gamma is the neutral exponent correction.",
+      "domain": "geometry",
+      "evidence_class": "mathematical claim",
+      "status": "established",
+      "proof_origin": "repository-written",
+      "boundary": "The written argument uses local analytic matching. The fixed exponent and the raw fixed-radius Coulomb projection give different observables. The expansion supplies no error bar at a finite tracked frequency.",
+      "evidence": [
+        {
+          "path": "docs/evidence/cataldo-stability-continuation/wigner-exponent.md",
+          "sha256": "bdad3f33b000a608398f338b3e676ef7a678c73aec7f72a3908308fc758cdc18"
+        },
+        {
+          "path": "docs/evidence/cataldo-stability-continuation/wigner-exponent.smt2",
+          "sha256": "b77b8f0c98a4226021e406f2d7d0eb8ad477d62ee97d6fb75022744627816c7e"
+        }
+      ],
+      "documents": [
+        "docs/evidence/cataldo-stability-continuation/wigner-exponent.md",
+        "docs/evidence/cataldo-stability-continuation/impedance.md",
+        "docs/evidence/cataldo-stability-continuation/finite-part-comparison.md",
+        "docs/evidence/cataldo-stability-continuation/outer-tail-coulomb.md"
+      ],
+      "gates": {},
+      "acquisitions": [],
+      "assumptions": [
+        "The omega = 3 even rational equation, the decaying exterior line continued through the right half plane and the simple neutral crossing.",
+        "The physical upper zero approaches neutrality with z = 3 kappa^2 on the principal logarithm branch."
+      ],
+      "depends_on": [
+        "cataldo-threshold-wronskian-replay"
+      ],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "cataldo-rectangle-crossings"
+      ]
+    },
+    {
+      "id": "cataldo-wigner-physical-specialization",
+      "statement": "Can the full rational potential, outgoing matching and normalized width estimates be derived together in a kernel-checked proof for the physical upper zero?",
+      "domain": "geometry",
+      "evidence_class": "mathematical claim",
+      "status": "open",
+      "proof_origin": "unproved-open",
+      "boundary": "The analytic result stands separately. A formal application needs the scaled potential in the coefficient space, differentiated columns, frequency dependence of the outgoing operator, physical matching and bounded errors at the zero.",
+      "evidence": [],
+      "documents": [
+        "docs/evidence/cataldo-stability-continuation/wigner-exponent.md",
+        "docs/evidence/cataldo-stability-continuation/impedance.md"
+      ],
+      "gates": {},
+      "acquisitions": [],
+      "assumptions": [
+        "The same even throat condition, rational potential and running exponent as in the analytic width statement."
+      ],
+      "depends_on": [
+        "cataldo-wigner-running-width",
+        "cataldo-wigner-coefficient-replay"
+      ],
+      "supersedes": [],
+      "superseded_by": null,
+      "related_claims": [
+        "cataldo-rectangle-crossings"
+      ]
+    },
+    {
       "id": "cataldo-rectangle-crossings",
       "statement": "For the even radial stiffness law the real mode crosses Re s = 0.0007 at C in (3.277020, 3.277021). The conjugate pair crosses at C in (4.21044, 4.21045). The rectangle with right edge 2 and imaginary limits plus and minus 3 has successive windings 1, 0 and 2.",
       "domain": "geometry",
