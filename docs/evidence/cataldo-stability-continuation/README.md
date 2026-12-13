@@ -161,3 +161,19 @@ enclosure gate does not thereby acquire a replay of its own producer.
 - `whittaker-kernel-refine.json` is exploratory.
 - `whittaker-tail-explore.json` is exploratory.
 - `whittaker-tail-explore-nodes12.json` is exploratory.
+
+## Validated continuation windings
+
+Use `retained()` in `scripts/cataldo_continuation_windings.py` for the
+combined record. It verifies the two input digests and replaces only
+the original bracket at C = 105/32 with [the refined bracket](refined-bracket.json).
+The original bracket exceeds one radian at both resolutions. The pinned
+producer and its historical JSON retain those measurements.
+
+Run `python3 scripts/cataldo_continuation_windings.py` to regenerate the
+replacement on standard output. The coarse grid adds points by halving
+the two bottom intervals beside the root projection until the spacing
+there reaches a quarter of the vertical clearance or less. The fine grid
+bisects every resulting interval. Both sampled windings equal one, with
+maximum steps of 0.524394 and 0.466052 radians. These checks cannot
+exclude a complete turn between adjacent samples.
