@@ -429,3 +429,10 @@ corresponding median scores are 4.4924 forward in apparent coordinates and
 The matched rows live in `sector39-matched.csv`. Run `sector39.py` to print
 both methods. Future sectors need an external astrometric calibration and
 a fixed path-symmetric procedure before opening scores.
+
+The replay driver selects the input digests, sector geometry and Horizons
+columns. The shared path photometry module accepts arrays and a WCS.
+It maps offsets through the ordered worker pool and keeps a missing value
+at each rejected exposure. The two-worker replay on the retained fits
+reproduces all 1,020 original and 1,020 matched rows exactly, including
+offset order and counts. Both comparisons reuse the sector 39 source.

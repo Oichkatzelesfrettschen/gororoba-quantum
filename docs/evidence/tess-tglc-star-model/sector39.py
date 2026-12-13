@@ -8,7 +8,6 @@ import datetime as dt
 import hashlib
 import json
 import sys
-import warnings
 import zipfile
 from pathlib import Path
 
@@ -18,10 +17,11 @@ from astropy.table import Table
 from astropy.time import Time
 from astropy.utils import iers
 from astropy.wcs import WCS
-from scipy.ndimage import binary_dilation, map_coordinates
+from scipy.ndimage import binary_dilation
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "gororoba_quantum"))
 from tess.effective_psf import get_psf
+from tess.path_photometry import contrasts, track_amplitudes
 from tess.star_source import source_from_arrays
 from tess.star_subtract import fit_cube, subtract_star_model
 
@@ -104,24 +104,6 @@ def load_source():
     return src
 
 
-def matched_patch(a, t, index, path, i, j):
-    """Subtract a local median with the same exclusion tube on every trial path."""
-    dtimes = t - t[index]
-    use = (abs(dtimes) >= 1.5) & (abs(dtimes) <= 3)
-    left = dtimes[use] < 0
-    if not left.any() or left.all():
-        return None
-    yy, xx = np.indices((11, 11))
-    positions = path[use]
-    around = a[use, j - 5 : j + 6, i - 5 : i + 6]
-    around[(xx + i - 5 - positions[:, 0, None, None]) ** 2 + (yy + j - 5 - positions[:, 1, None, None]) ** 2 <= 9] = (
-        np.nan
-    )
-    if not np.isfinite(around[left]).any(0).all() or not np.isfinite(around[~left]).any(0).all():
-        return None
-    return a[index, j - 5 : j + 6, i - 5 : i + 6] - np.nanmedian(around, axis=0)
-
-
 def photometry(t, w, mask, residual, parameters, col, *, matched=False):
     iers.conf.auto_download = False
     h = json.loads(Path("ephem.json").read_text())["result"].split("$$SOE")[1].split("$$EOE")[0]
@@ -129,74 +111,10 @@ def photometry(t, w, mask, residual, parameters, col, *, matched=False):
     times = Time([dt.datetime.strptime(r[0].strip(), "%Y-%b-%d %H:%M") for r in path], scale="utc").tdb.jd - 2457000
     sky = np.array([[float(r[col]), float(r[col + 1])] for r in path])
 
-    if not (times.min() <= t.min() and times.max() >= t.max()):
-        raise ValueError("sector 39 input or support check failed")
-    xy = w.all_world2pix(np.stack([np.interp(t, times, col) for col in sky.T], 1), 0)
-    rev = w.all_world2pix(np.stack([np.interp(t[0] + t[-1] - t, times, axis) for axis in sky.T], 1), 0)
-    if not (np.all(np.diff(times) > 0) and np.all(np.diff(t) > 0) and np.isfinite([xy, rev]).all()):
-        raise ValueError("invalid ephemeris or WCS projection")
-    if not np.isfinite(parameters).all() or len(parameters) != len(t):
-        raise ValueError("failed fit in accepted bin")
-    print("track", col, xy[[0, -1]], len(t))
-    along = xy[-1] - xy[0]
-    if np.linalg.norm(along) == 0:
-        raise ValueError("stationary track")
-    normal = np.array([-along[1], along[0]]) / np.linalg.norm(along)
     offsets = np.r_[0.0, np.linspace(-48, -8, 42), np.linspace(8, 48, 42)]
-    a = residual.astype(float)
-    a[mask] = np.nan
-    grid = np.nanmedian(parameters[:, :529], axis=0).reshape(23, 23)
-    y, x = np.indices((140, 140))
-    bg = a.copy()
-    for frame, (u, v) in zip(bg, xy, strict=True):
-        frame[(x - u) ** 2 + (y - v) ** 2 <= 9] = np.nan
-
-    clean = np.full_like(a, np.nan)
-    for j, time in enumerate(t):
-        dtimes = t - time
-        b = (abs(dtimes) >= 1.5) & (abs(dtimes) <= 3)
-        if not (np.any(b & (dtimes < 0)) and np.any(b & (dtimes > 0))):
-            continue
-        with warnings.catch_warnings():
-            warnings.filterwarnings("ignore", message="All-NaN slice encountered")
-            median = np.nanmedian(bg[b], axis=0)
-        valid = np.isfinite(bg[b & (dtimes < 0)]).any(0) & np.isfinite(bg[b & (dtimes > 0)]).any(0)
-        clean[j, valid] = a[j, valid] - median[valid]
-    for tag, curve in [("forward", xy), ("reverse", rev), ("row_reverse", xy[::-1])]:
-        means, medians = [], []
-        counts = []
-        for off in offsets:
-            values = []
-            pathxy = curve + off * normal
-            for index, (u, v) in enumerate(pathxy):
-                i, j = round(u), round(v)
-                if not (5 <= i < 135 and 5 <= j < 135):
-                    continue
-                patch = (
-                    matched_patch(a, t, index, pathxy, i, j) if matched else clean[index, j - 5 : j + 6, i - 5 : i + 6]
-                )
-                if patch is None or not np.isfinite(patch).all():
-                    continue
-                yy, xx = np.indices((11, 11))
-                kernel = map_coordinates(grid, [11 + 2 * (yy + j - 5 - v), 11 + 2 * (xx + i - 5 - u)], order=1)
-                kernel -= kernel.mean()
-                norm = np.sum(kernel**2)
-                if not np.isfinite(norm) or norm <= 0:
-                    raise ValueError("degenerate ePSF")
-                values.append(np.sum(kernel * patch) / norm)
-            counts.append(len(values))
-            medians.append(np.median(values) if len(values) >= 50 else np.nan)
-            means.append(np.mean(values) if len(values) >= 50 else np.nan)
-        for estimator, amps in [("mean", means), ("median", medians)]:
-            controls = np.array(amps[1:])
-            controls = controls[np.isfinite(controls)]
-            if not (len(controls) >= 40 and np.isfinite(amps[0])):
-                raise ValueError("sector 39 input or support check failed")
-            center = np.median(controls)
-            sigma = 1.4826 * np.median(abs(controls - center))
-            if not (sigma > 0):
-                raise ValueError("sector 39 input or support check failed")
-            print(col, estimator, tag, counts[0], len(controls), amps[0], center, sigma, (amps[0] - center) / sigma)
+    for tag, rows in track_amplitudes(t, w, mask, residual, parameters, times, sky, offsets, matched=matched):
+        for estimator, amps, counts, n, center, sigma in contrasts(rows):
+            print(col, estimator, tag, counts[0], n, amps[0], center, sigma, (amps[0] - center) / sigma)
             for shift, count, value in zip(offsets, counts, amps, strict=True):
                 print(col, estimator, tag, shift, count, value)
 
