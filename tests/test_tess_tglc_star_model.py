@@ -890,3 +890,52 @@ def test_compare_fails_on_a_numeric_array_of_another_dtype_in_both_archives(arch
 
     require(_compare(archive, plant, plant) == 1)
     require(any("written dtypes" in row for row in _failed_rows(capsys)))
+
+
+def test_pilot_flags_and_bleed(scene):
+    _, _, source = scene
+    matrix, _, over, _, _ = get_psf(source, factor=2, psf_size=11, edge_compression=1e-4)
+    images = np.repeat(source.flux[:1], 3, axis=0)
+    mask = np.zeros_like(images, dtype=bool)
+    mask[2] = True
+    sample = type(source)(**{**source.__dict__, "flux": images, "quality": np.array([0, 1, 0]), "pixel_mask": mask})
+    fits = fit_cube(matrix, sample, over, reject_flagged=True)
+    np.testing.assert_allclose(fits[0], fit_psf(matrix, sample, over, power=1.4))
+    require(np.isfinite(fits[0]).all() and np.isnan(fits[1:]).all())
+    require(np.isfinite(fit_cube(matrix, sample, over)[1]).all())
+
+
+def test_planar_background_leaves_zero(scene):
+    _, _, source = scene
+    matrix, _, over, _, _ = get_psf(source, factor=2, psf_size=11, edge_compression=1e-4)
+    plane = np.array([0.03, -0.04, 65.0])
+    image = (matrix[: source.size**2, -3:] @ plane).reshape(1, source.size, source.size)
+    sample = type(source)(**{**source.__dict__, "flux": image})
+    fit = fit_cube(matrix, sample, over)
+    residual, failed = subtract_star_model(image, matrix, fit, source.size)
+    require(not failed.any())
+    np.testing.assert_allclose(residual, 0, atol=1e-7)
+
+
+def test_two_row_wcs(scene):
+    from astropy.wcs import NoConvergence
+
+    catalog, cube, time, _, _, sector = _adapter_arguments(scene)
+
+    class Stub:
+        calls = 0
+
+        def all_world2pix(self, coordinates, origin):
+            self.calls += 1
+            return np.array([[np.nan if self.calls == 1 else 8.0, 9.0]])
+
+    class Failed:
+        def all_world2pix(self, coordinates, origin):
+            raise NoConvergence("failed inversion")
+
+    pair = catalog[:2].copy()
+    pair["phot_g_mean_mag"] = [10.0, 11.0]
+    kept = model_catalog(pair, Stub(), time, cube.shape[1:], sector)
+    require(list(kept["DESIGNATION"]) == [pair["DESIGNATION"][1]])
+    with pytest.raises(NoConvergence):
+        model_catalog(pair, Failed(), time, cube.shape[1:], sector)
