@@ -1,44 +1,60 @@
 """Finite winding checks on the pinned continuation and its refined bracket."""
 
 import json
-from typing import Any
+from pathlib import Path
 
 import cataldo_continuation_windings as cw
 import numpy as np
 import pytest
 
 
-def retained() -> dict[str, Any]:
-    return cw.assemble(json.loads((cw.DIRECTORY / "refined-bracket.json").read_text()))
+def test_rejects_plausible_substitution(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    bracket = cw.retained()["brackets"][0]
+    bracket.update(max_phase_step=[0.1, 0.1], min_normalized_w=1.0)
+    (tmp_path / "refined-bracket.json").write_text(json.dumps(bracket))
+    monkeypatch.setattr(cw, "DIRECTORY", tmp_path)
+    with pytest.raises(RuntimeError, match="refined bracket changed"):
+        cw.retained()
 
 
 def test_original_bracket_fails_and_successor_passes() -> None:
     with pytest.raises(RuntimeError, match="rectangle phase step"):
         cw.validate(cw.source())
-    retained()
+    cw.retained()
 
 
 @pytest.mark.parametrize("group", ["brackets", "wide_count_at_last_anchor", "end_counts"])
 @pytest.mark.parametrize("steps", [[1.0, 0.2], [0.2, 1.0], [0.2, float("nan")], [0.1]])
 def test_rectangle_steps(group: str, steps: list[float]) -> None:
-    record = retained()
-    record[group][0]["max_phase_step"] = steps
+    record = cw.retained()
+    record[group][-1]["max_phase_step"] = steps
     with pytest.raises(RuntimeError):
         cw.validate(record)
 
 
 @pytest.mark.parametrize("field", ["min_normalized_w", "count"])
 def test_rectangle_diagnostics(field: str) -> None:
-    record = retained()
+    record = cw.retained()
     record["brackets"][0][field] = 0
+    with pytest.raises(RuntimeError, match="invalid matching minimum|inconsistent rectangle count"):
+        cw.validate(record)
+
+
+@pytest.mark.parametrize("group", ["brackets", "wide_count_at_last_anchor", "end_counts"])
+def test_missing_or_disagreeing_rectangle(group: str) -> None:
+    record = cw.retained()
+    record[group][-1]["count_by_sampling"] = [1, 0]
+    with pytest.raises(RuntimeError):
+        cw.validate(record)
+    record[group].pop()
     with pytest.raises(RuntimeError):
         cw.validate(record)
 
 
 @pytest.mark.parametrize("odd", [True, False])
 def test_circle_phase_step(odd: bool) -> None:
-    record = retained()
-    row = record["odd"]["windings"][0] if odd else record["track"][0]["rows"][0]["winding"]
+    record = cw.retained()
+    row = record["odd"]["windings"][0] if odd else record["track"][-1]["rows"][-1]["winding"]
     row["max_phase_step"] = 1.0
     with pytest.raises(RuntimeError):
         cw.validate(record)

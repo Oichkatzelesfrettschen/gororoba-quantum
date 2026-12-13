@@ -18,6 +18,7 @@ import numpy as np
 
 DIRECTORY = csc.ROOT / "docs/evidence/cataldo-stability-continuation"
 SOURCE = "6ec9c55dcc642ec6303cae81c17719ea1b298acf3f3e40eb7c2785e998e6cfb6"
+REFINED = "d22d91a6fe3006fc427bee213572c4307a6051644124f1c62e761f5bc3183cce"
 require = csc.require
 
 
@@ -75,6 +76,9 @@ def validate(record: dict[str, Any]) -> None:
     Both rectangle resolutions must agree with the reported count. These finite checks cannot exclude
     a complete turn between adjacent samples.
     """
+    require(len(record["brackets"]) == len(record["wide_count_at_last_anchor"]) == 1, "missing rectangle")
+    require(len(record["end_counts"]) == 2 * csc.END_BRACKETS, "incomplete end counts")
+    require(bool(record["odd"]["windings"]), "missing odd circles")
     csc.validate(record)
     circles = [r["winding"] for leg in record["track"] for r in leg["rows"]] + record["odd"]["windings"]
     rectangles = record["brackets"] + record["wide_count_at_last_anchor"] + record["end_counts"]
@@ -97,6 +101,13 @@ def assemble(bracket: dict[str, Any]) -> dict[str, Any]:
     record["brackets"] = [bracket]
     validate(record)
     return record
+
+
+def retained() -> dict[str, Any]:
+    """Read the digest-bound successor and validate all counts in the combined record."""
+    data = (DIRECTORY / "refined-bracket.json").read_bytes()
+    require(hashlib.sha256(data).hexdigest() == REFINED, "refined bracket changed")
+    return assemble(json.loads(data))
 
 
 if __name__ == "__main__":
