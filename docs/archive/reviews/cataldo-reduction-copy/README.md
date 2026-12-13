@@ -57,7 +57,7 @@ pin, SymPy 1.14.0, one BLAS and OpenMP thread) at 1252f0fb0 with the generated c
 | P4b | held: the loader test fails |
 | P4c | held: the union row fails, the three one-expression rows pass |
 | P4d | held: all five stand-in bracket rows fail |
-| P5 | pending the hosted run |
+| P5 | held: the full pytest XML of the hosted `tests (scripts)` job of run 49144296870 on defbde455 (x64) reads all 13 reducing tests below 10 s, the slowest `test_shooting_recovers_isotropic_control` at 7.28 s, then the growth case 3-slope at 4.78 s, the phantom grid at 4.59 s and the mismatch test at 2.18 s; the macOS arm64 scripts shard reads 4.93 s at most |
 
 The unmarked tests of the five touched files under `-n 4` pass, 38 in 7.76 s, the slowest call 2.65 s.
 
@@ -107,11 +107,17 @@ opencode iceman-contributor-free, deepseek-v4.1-flash-free and mimo-v2.6-flash-f
 | `min_normalized_w` is read by no test or `validate` | deepseek | Boundary: the same work row |
 | The StiffSlope counterpart reads C = 0 and 2 alone | mimo, deepseek | Boundary, as in the first reads |
 
-After these fixes, at the head that follows a553ccf0a: `--check`, `--self-test` (also `-O`), mypy and ruff pass; 64 passed in one process with no marker filter (268.8 s); 44 unmarked under `-n 4` in 5.84 s. At a553ccf0a itself: 61 passed (250.0 s) and `tests/ci` 231 passed.
+After these fixes, at ec6d7349b: `--check`, `--self-test` (also `-O`), mypy and ruff pass; 64 passed in one process with no marker filter (268.8 s); 44 unmarked under `-n 4` in 5.84 s. At a553ccf0a itself: 61 passed (250.0 s) and `tests/ci` 231 passed.
 
 ### Third read
 
-agy gemini-4-neon-medium read `git diff a553ccf0a 3df943e8f`: `Function(Symbol('f', real=True))` passed the parser (fixed: the name must be a string); `decode` raised `TypeError` on a JSON list (fixed: it requires an object, row `test_decode_refuses_a_copy_that_is_no_object`); two record rows above were inaccurate (fixed). The three new rows and the seven receipt digests at ec6d7349b held.
+agy gemini-4-neon-medium read `git diff a553ccf0a 3df943e8f`: `Function(Symbol('f', real=True))` passed the parser (fixed in 671ed0351: the name must be a string, and a parser without that check fails the self-test); `decode` raised `TypeError` on a JSON list (fixed: it requires an object, test `test_decode_refuses_a_copy_that_is_no_object`); two record rows above were inaccurate (fixed). The three new rows and the seven receipt digests at ec6d7349b held.
+
+On a clean checkout of the final head (code of 671ed0351) on the workstation: `--check` matches, the self-test passes, and the five test files pass 65 of 65 in one process with no marker filter (231.8 s). The plan receipts cite that run, one per step, replacing the receipts of a553ccf0a and 3df943e8f.
+
+### Advisor
+
+The `advisor` tool read the whole session last, after the third read. It found the plan holding superseded receipts and a receipt bound to a run on an overlay (fixed: one receipt per step from the clean run), P5 unread (read above), the work row this record names not yet written (written in the infrastructure ledger) and the pull-request body describing the first head (rewritten). It found no defect in the mechanism.
 
 ## Gate seconds of the pinned self-test
 
