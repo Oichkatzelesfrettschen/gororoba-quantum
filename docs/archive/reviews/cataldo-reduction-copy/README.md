@@ -39,6 +39,25 @@ Two findings of the free-model reads of the merged test-budget changes (below) j
 | P4d | `bracket_count` recording the step of the first sampling alone fails the stand-in bracket test | it passes |
 | P5 | on this pull request's hosted `tests (scripts)` job, none of the 13 tests reaches 10 s in the 25-entry listing | one does |
 
+## Results
+
+Run on the compute workstation (CachyOS, AMD Ryzen 9 7945HX, CPython 3.14.7 CI interpreter with every repository
+pin, SymPy 1.14.0, one BLAS and OpenMP thread) at 1252f0fb0 with the generated copy, sha256
+`92c63394a43b3d512488633cdc50d30eaba07173903bb3a27a24f497dff76700` (4,970 bytes; 343,089 bytes of JSON text).
+
+| Id | Result |
+|---|---|
+| P1 | held: equal text under PYTHONHASHSEED 0 and 1; `--check` matches; `--self-test` passes, also under `-O` |
+| P2 | held for two of three: the mismatch test 1.4 s of CPU, the three growth-time cases 2.78 s; missed for `test_phantom_ill_posed_small_grid`, 2.09 s against the predicted 1.5 s (5.14 s before) |
+| P3 | held: 58 passed in 217.7 s in one process with no marker filter, audit tests included |
+| P4a | held: the audit test fails, and 10 unmarked tests of the two files fail |
+| P4b | held: the loader test fails |
+| P4c | held: the union row fails, the three one-expression rows pass |
+| P4d | held: all five stand-in bracket rows fail |
+| P5 | pending the hosted run |
+
+The unmarked tests of the five touched files under `-n 4` pass, 38 in 7.76 s, the slowest call 2.65 s.
+
 ## Free-model reads of the merged test-budget changes
 
 Brief: claims 1 to 5 on `git diff a434d28f4^1 a434d28f4` (throat-response test budget) and
