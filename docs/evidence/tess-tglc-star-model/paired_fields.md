@@ -50,3 +50,22 @@ incorrectly imply a measurement.
 
 The historical predictions remain unavailable. The paired comparison
 cannot recover their verdict or support an exclusion of TNO-2.
+
+Insufficient counts yield an unavailable score. A nonpositive dispersion
+invalidates the statistic and stops the replay. The offsets share a
+target and overlap at spacings near one pixel. Wings of the target PSF
+can enter offset patches. Neither the sign nor the size of any resulting
+bias follows from the overlap alone. A new calibration would need a
+placebo ensemble and injected tracks with known flux.
+
+The physical FITS table coordinates evaluate at pixel one as
+CRV5P + (1 - CRP5P) CDL5P per axis. All 16 pinned tiles have reference
+pixel one and unit steps on both axes. Sector 93 tile zero starts at
+(900, 1937). The minimum row among the four tiles is 1936. The centered
+crop starts at 1939 and ends at 2078. The first zero row at array
+index 110 therefore maps to physical row 2049. The 187-bin count comes
+from the initial diagnostic before footprint rejection.
+
+The support rule counts offsets across both sides. All measured scores
+use 42 on each side. A future asymmetric subset could satisfy the
+numerical floor and would require a separate interpretation.

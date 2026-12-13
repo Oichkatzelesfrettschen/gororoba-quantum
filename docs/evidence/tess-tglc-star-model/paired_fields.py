@@ -21,7 +21,7 @@ from scipy.ndimage import binary_dilation
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "gororoba_quantum"))
 from tess.effective_psf import get_psf
-from tess.paired import paired_contrast
+from tess.paired import on_science_pixels, paired_contrast, tile_corner
 from tess.path_photometry import track_amplitudes
 from tess.star_source import source_from_arrays
 from tess.star_subtract import fit_cube, subtract_star_model
@@ -66,14 +66,14 @@ def prepare(n):
             require(
                 [h[0].header[k] for k in ("SECTOR", "CAMERA", "CCD")] == [n, cam, ccd], "invalid data or fit support"
             )
-            origin.append([int(h[1].header[f"{k}CRV5P"]) for k in (1, 2)])
+            origin.append(tile_corner(h[1].header))
     offsets = np.array(origin) - np.min(origin, axis=0)
     width, height = offsets.max(0) + 84
     require(min(width, height) >= 140, "invalid data or fit support")
     x0, y0 = (width - 140) // 2, (height - 140) // 2
     bottom = np.min(origin, axis=0)[1] + y0
     left = np.min(origin, axis=0)[0] + x0
-    if left < 45 or left + 139 > 2092 or bottom < 1 or bottom + 139 > 2048:
+    if not on_science_pixels(int(left), int(bottom), 140):
         return None
     cover = np.zeros((height, width), bool)
     for j, (x, y) in enumerate(offsets):
@@ -137,6 +137,7 @@ def run(n):
     sky = SkyCoord([r[3] for r in rows], [r[4] for r in rows], unit=(u.hourangle, u.deg))
     pos = np.c_[sky.ra.deg, sky.dec.deg]
     uxy = w.all_world2pix(pos[(times >= data["time"].min() - 0.05) & (times <= data["time"].max() + 0.05)], 0)
+    require(len(uxy) > 0 and np.isfinite(uxy).all(), "missing track coverage")
     print("trajectory", uxy.min(0), uxy.max(0))
     require(np.all((uxy > 5) & (uxy < 134)), "invalid data or fit support")
     corners = w.all_pix2world([[-5, -5], [144, 144], [-5, 144], [144, -5]], 0)
@@ -144,11 +145,10 @@ def run(n):
         SkyCoord(a, b, unit="deg").separation(SkyCoord(corners, unit="deg")).deg.max() < 0.67,
         "invalid data or fit support",
     )
-    count = int(Path("count.csv").read_text().splitlines()[1])
-    require(file.read_bytes().count(b"\n") == count + 1, "invalid data or fit support")
+    catalog_count = int(Path("count.csv").read_text().splitlines()[1])
     cat = Table.read(file, format="ascii.csv")
     cat.rename_column("designation", "DESIGNATION")
-    require(len(cat) == count == len(set(cat["DESIGNATION"])), "invalid data or fit support")
+    require(len(cat) == catalog_count == len(set(cat["DESIGNATION"])), "invalid data or fit support")
     print("catalog", len(cat))
     src = source_from_arrays(cat, data["flux"], data["time"], np.zeros(len(data["time"]), int), w, n)
     src.pixel_mask = data["mask"]
@@ -161,9 +161,9 @@ def run(n):
 
     offsets = np.r_[0.0, np.linspace(-48, -8, 42), np.linspace(8, 48, 42)]
 
-    for tag, values in islice(
-        track_amplitudes(src.time, w, src.pixel_mask, res, params, times, pos, offsets, matched=True), 2
-    ):
+    tracks = islice(track_amplitudes(src.time, w, src.pixel_mask, res, params, times, pos, offsets, matched=True), 2)
+    for expected, (tag, values) in zip(("forward", "reverse"), tracks, strict=True):
+        require(tag == expected, "unexpected path order")
         counts, means, score = paired_contrast(values)
         print(n, tag, "score", score, "usable", np.isfinite(means).sum())
         for off, count, mean in zip(offsets[1:], counts, means, strict=True):

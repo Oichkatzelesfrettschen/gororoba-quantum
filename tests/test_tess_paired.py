@@ -3,7 +3,8 @@
 import numpy as np
 import pytest
 
-from tess.paired import paired_contrast
+from tess.paired import on_science_pixels, paired_contrast, tile_corner
+from tess.path_photometry import matched_patch
 
 
 def test_offset_specific_gaps():
@@ -37,3 +38,37 @@ def test_invalid_score():
     x[1, 0] = np.inf
     with pytest.raises(ValueError, match="finite"):
         paired_contrast(x)
+
+
+def test_field_limits():
+    np.testing.assert_equal(on_science_pixels(45, 1, 2048), True)
+    np.testing.assert_equal(on_science_pixels(45, 1909, 140), True)
+    for x, y in [(44, 1), (1954, 1), (903, 1939), (45, 1910), (45, 0)]:
+        np.testing.assert_equal(on_science_pixels(x, y, 140), False)
+
+
+def test_persistent_exclusion_rejects_complete_patch():
+    images = np.ones((3, 25, 25))
+    t = np.array([0.0, 2.0, 4.0])
+    path = np.array([[10.0, 12.0], [12.0, 12.0], [14.0, 12.0]])
+    np.testing.assert_equal(matched_patch(images, t, 1, path, 12, 12), None)
+    path[0, 0] = 1.0
+    path[2, 0] = 23.0
+    np.testing.assert_equal(matched_patch(images, t, 1, path, 12, 12), np.zeros((11, 11)))
+    np.testing.assert_equal(images, np.ones_like(images))
+
+
+@pytest.mark.parametrize("shape", [(51,), (1, 51), (2, 51, 2)])
+def test_invalid_tracks(shape):
+    with pytest.raises(ValueError, match="target and controls"):
+        paired_contrast(np.zeros(shape))
+
+
+def test_physical_reference():
+    h = {"1CRV5P": 900, "2CRV5P": 1937, "1CRP5P": 1, "2CRP5P": 1, "1CDL5P": 1, "2CDL5P": 1}
+    np.testing.assert_equal(tile_corner(h), [900, 1937])
+    h["1CRP5P"] = 5
+    np.testing.assert_equal(tile_corner(h), [896, 1937])
+    h["2CDL5P"] = -1
+    with pytest.raises(ValueError, match="unit grid"):
+        tile_corner(h)

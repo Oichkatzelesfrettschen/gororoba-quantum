@@ -22,3 +22,20 @@ def paired_contrast(values):
         if not np.isfinite(score):
             raise ValueError("nonfinite contrast")
     return counts, means, score
+
+
+def on_science_pixels(left: int, bottom: int, size: int) -> bool:
+    """Check the entire square in one-based TESS raw detector coordinates."""
+    return size > 0 and 45 <= left and left + size - 1 <= 2092 and 1 <= bottom and bottom + size - 1 <= 2048
+
+
+def tile_corner(header):
+    """Evaluate the physical WCS at the first one-based pixel on each axis."""
+    corner = []
+    for axis in (1, 2):
+        step = header[f"{axis}CDL5P"]
+        value = header[f"{axis}CRV5P"] + (1 - header[f"{axis}CRP5P"]) * step
+        if step != 1 or not np.isfinite(value) or value != int(value):
+            raise ValueError("expected integer detector positions on a unit grid")
+        corner.append(int(value))
+    return corner
