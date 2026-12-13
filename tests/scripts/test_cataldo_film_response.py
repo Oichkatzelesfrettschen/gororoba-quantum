@@ -3,9 +3,10 @@
 import math
 from dataclasses import replace
 
-import cataldo_film_response as film
 import pytest
 from scipy.constants import c, hbar
+
+import film_optics as film
 
 AU = film.Stack("gold_drude", 10, 100, 19300, 2330)
 SI = film.Stack("silicon", 10, 100, 2330, 2330)
