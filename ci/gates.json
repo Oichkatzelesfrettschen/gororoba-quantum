@@ -4,6 +4,17 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/gram_phase_controls.py | cmp - docs/evidence/gram-phase-controls/result.json",
+      "name": "core-gram-phase-controls",
+      "seconds": 60,
+      "workers": 3,
+      "replays": [
+        "docs/evidence/gram-phase-controls/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/gram_register.py --check docs/evidence/gram-register/result.json",
       "name": "core-gram-register",
       "seconds": 60,

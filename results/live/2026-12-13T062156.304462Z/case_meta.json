@@ -1,0 +1,48 @@
+{
+  "schema": "case-contract-v1",
+  "provider": "ibm",
+  "case_id": "kingston-gram-prefix",
+  "hypothesis": "Agreement and vote recover every eligible pattern label on the first 512 ordered shots.",
+  "observable_primary_source": "gororoba_quantum/gram_controls.py, summarize",
+  "falsifier": "One eligible prefix tie or wrong side refutes the joint claim.",
+  "why_cheaper_substrate_fails": "Aer cannot observe actual simultaneous Kingston errors on this calibration.",
+  "backend": "ibm_kingston",
+  "shots": 8192,
+  "expected_seconds": 12,
+  "expected_cost": {
+    "unit": "seconds",
+    "value": 12
+  },
+  "qrng_seed_refs": [
+    "qrng:docs/evidence/anu_qrng/draw-2026-12-12T184113Z.json#0",
+    "qrng:docs/evidence/anu_qrng/draw-2026-12-12T184113Z.json#1"
+  ],
+  "preregistered_readings": [
+    "First 512 words by stored register order for all three rules",
+    "Full exposure placement health and aligned masks 5 and 9"
+  ],
+  "void_rules": [
+    "CASE.md frozen decision rules 1 and 2, completeness, assignment, isolation and valid count"
+  ],
+  "stopping_rule": "One job. Stop on any refusal or uncertain send.",
+  "approval_quote": null,
+  "ibm": {
+    "account": "default",
+    "family": "pathion_gram_transfer",
+    "rep_delay_s": 0.00002,
+    "max_execution_seconds": 20,
+    "max_total_execution_seconds": 20,
+    "reserve_seconds": 20,
+    "exclude_qubits": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      16
+    ],
+    "pin_layout": false,
+    "readout_pair_in_job": true,
+    "check_cmd": "\"$PYTHON\" ../scripts/gram_transfer_check.py ../results/live/2026-12-13T062156.304462Z"
+  }
+}
