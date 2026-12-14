@@ -151,11 +151,22 @@ restriction gives a different target and its cost alone is weaker.
   log2 of the full entry count, plus Delta log2 3. Eight-by-eight Z_ij=16^(i-j)
   has rank one. Cancel its lower triangle by multiples of 16 and its upper triangle
   by a small residual. The output requires b=28 at q=4. Keep map heights separate.
-- Compare the packed pure rows with independent single-entry perturbations on
-  small dimensions. Extend the halving proof to an inverse with residual checks at
-  each precision. Reject odd trace and a doubled mixed row. Compare oriented phases
-  against the existing box-kite census before extending any retained certificate.
-- Next formalize the minor expansion over integers after clearing 2^b, then the
+- [Constructive recovery](../../../gororoba_quantum/gram_recovery.py) accepts the complete
+  upper triangle of K=Phi(H) with coordinates="symmetric-entry". For k requested bits,
+  provide k bits per entry and trace_residue = tr(K) modulo 2^(k+1). The extra bit is necessary
+  only on the aggregate trace. At D=8, H=16I maps to 96I, indistinguishable from
+  zero modulo 32. Halve the even trace before inverting the odd part of D-2.
+  For each mixed block B, add bit j of y-Bx to x at position j. Since B reduces
+  to identity, the new residual vanishes modulo 2^(j+1). Check it at every step.
+  A doubled operator fails the parity check. Doubled values alone can describe
+  valid input, so callers must declare the convention and precision honestly.
+- [Recovery tests](../../../tests/test_gram_recovery.py) compare every symmetric
+  unit and one dense signed input per dimension at D=4,8,16 with the unpaired
+  rows modulo 32. A dense D=32 input also checks the A5 case. All seven sedenion kites have the same class counts.
+  Each has 480 zeros, 420 positive and 420 negative coefficients. Aggregate
+  counts survive global sign reversal. The test checks each ordered triple
+  against both parenthesizations using independent recursive doubling.
+- The independent proof target combines the minor expansion over integers after clearing 2^b with the
   orthonormal kernel and AM-GM arguments. Check zero error, R>s, a negative numerator
   and the rank-one construction. Keep simultaneous cut claims scoped to one product.
 - For a subgroup code C, rows with the same neighbors form all-ones rectangles on
@@ -179,5 +190,5 @@ restriction gives a different target and its cost alone is weaker.
 Run the bounded checks with PYTHON set to the project interpreter.
 
 ```sh
-"$PYTHON" -B -W error -m pytest -q tests/test_tensor_arithmetic.py
+"$PYTHON" -B -W error -m pytest -q tests/test_tensor_arithmetic.py tests/test_gram_recovery.py
 ```
