@@ -4,6 +4,17 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/gram_phase_replay.py --check docs/evidence/gram-phase-pairs/result.json",
+      "name": "core-gram-phase-pairs",
+      "seconds": 7,
+      "workers": 3,
+      "replays": [
+        "docs/evidence/gram-phase-pairs/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/gram_contrast_replay.py | cmp - docs/evidence/gram-pattern-contrast/result.json",
       "name": "core-gram-pattern-contrast",
       "seconds": 180,

@@ -231,6 +231,13 @@ EXPERIMENT_SOURCE_MANIFEST = (
     "pathion_four_term_block.py",
     "pathion_gram_moment.py",
     "pathion_gram_moment_tower.py",
+    "gram_archive.py",
+    "gram_contrast.py",
+    "gram_controls.py",
+    "gram_transfer.py",
+    "gram_phase.py",
+    "gram_retention.py",
+    "gram_decoder.py",
     "pathion_kernel_map.py",
     "pathion_kernel_map_orientation.py",
     "pathion_kernel_map_orientation_merged.py",
@@ -4361,7 +4368,7 @@ def plan(service: QiskitRuntimeService, args: argparse.Namespace) -> tuple[list[
         "selection_trace": trace,
         **design,
     }
-    if any(choice.group.name == "pathion_gram_transfer" for choice in choices):
+    if any(choice.group.name in ("pathion_gram_transfer", "pathion_gram_retention") for choice in choices):
         qpu_planning.check_compiled_ideals(sys.modules[__name__], choices)
         record["compiled_ideal_validation"] = {
             "method": "branch-resolved statevector on active compiled replica wires",

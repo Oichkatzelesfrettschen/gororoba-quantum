@@ -128,3 +128,14 @@ The [review record](../../../docs/archive/reviews/gram-standalone-transfer/recor
 documents the control challenges and their disposition. Set
 `GOROROBA_WORKERS=3` for ordered placement and archive replay or
 `GOROROBA_WORKERS=1` for the serial check.
+
+## Owner approval
+
+> approved
+
+The owner approves one guarded attempt for this standalone case on the
+default Open Plan. The wrapper uses one attempt and the exact contract
+check. Stop on any refusal or uncertain send. Recover and analyze only
+the matching job. The approval covers 34 circuits at 512 shots, a 20 µs
+delay, at least eight placements, 5 seconds expected, a 10-second ceiling
+and a 20-second reserve.

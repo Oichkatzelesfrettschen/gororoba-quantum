@@ -1,0 +1,12 @@
+{
+ "schema": "anu-qrng-draw-v1",
+ "source": "https://api.quantumnumbers.anu.edu.au?length=2&type=uint16",
+ "retrieved_utc": "2026-12-14T042233Z",
+ "raw": "{\"success\": true, \"type\": \"uint16\", \"length\": \"2\", \"data\": [3648, 64787]}",
+ "raw_sha256": "832c2e87f41d65191b557beecef3798da737a7b45af6b9b9b337e96ea80468e4",
+ "type": "uint16",
+ "values": [
+  3648,
+  64787
+ ]
+}

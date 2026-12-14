@@ -1,0 +1,53 @@
+{
+  "schema": "case-contract-v1",
+  "provider": "ibm",
+  "case_id": "kingston-gram-retention",
+  "hypothesis": "On all eight placements each fixed rotated sign beats the best decision on a computational word for each phase pair, with signed means above zero and absolute null means at most 0.15.",
+  "observable_primary_source": "gororoba_quantum/gram_retention.py, evaluate and interpret",
+  "falsifier": "A simultaneous upper bound below zero for a signed mean or accuracy gain, or a lower absolute control bound above 0.15, contradicts the joint claim.",
+  "why_cheaper_substrate_fails": "A simulator cannot measure Kingston concurrent gate history, readout leakage, calibration or isolated versus packed hardware variation.",
+  "backend": "ibm_kingston",
+  "shots": 8192,
+  "expected_seconds": 18,
+  "expected_cost": {
+    "unit": "seconds",
+    "value": 18
+  },
+  "qrng_seed_refs": [
+    "qrng:docs/evidence/anu_qrng/draw-2026-12-14T042233Z.json#0",
+    "qrng:docs/evidence/anu_qrng/draw-2026-12-14T042233Z.json#1"
+  ],
+  "preregistered_readings": [
+    "Fixed signed witness and matched Z control per block and site",
+    "Balanced accuracy against all computational-word decoders with simultaneous Hoeffding bounds",
+    "Paired factorization contrasts and one packed versus isolated anchor"
+  ],
+  "void_rules": [
+    "Incomplete or mismatched archive, calibration change within a circuit or any assignment contrast below 0.8"
+  ],
+  "stopping_rule": "One job. Stop on any refusal or uncertain send.",
+  "approval_quote": "Approve one guarded attempt after review, green checks and merge. Stop on any failed gate or uncertain send.",
+  "ibm": {
+    "account": "default",
+    "family": "pathion_gram_retention",
+    "rep_delay_s": 0.00002,
+    "max_execution_seconds": 20,
+    "max_total_execution_seconds": 20,
+    "reserve_seconds": 20,
+    "exclude_qubits": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      16,
+      113,
+      121,
+      124,
+      146
+    ],
+    "pin_layout": false,
+    "readout_pair_in_job": true,
+    "check_cmd": "\"$PYTHON\" ../scripts/gram_retention_check.py ../results/live/2026-12-14T042517.940281Z"
+  }
+}

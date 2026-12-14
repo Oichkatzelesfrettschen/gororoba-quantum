@@ -26,7 +26,7 @@
     "Incomplete data, within-circuit calibration change, any assignment contrast below 0.8 or site first mean outside [0.4,0.6]"
   ],
   "stopping_rule": "One job. Stop on any refusal or uncertain send.",
-  "approval_quote": null,
+  "approval_quote": "approved",
   "ibm": {
     "account": "default",
     "family": "pathion_gram_transfer",

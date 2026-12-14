@@ -225,6 +225,9 @@ records the dashboard route, browser probe and limits of the available count.
 
 ## Explorer plan, credits and notebooks
 
+The [Belenos gauge cases](../../runbooks/quandela-credit-optimization.md#belenos-gauge-cases)
+track the difference between tariff estimates, observed usage and budget reservations.
+
 The [22 October token-usage and API audit](../../evidence/provider-api-audit/README.md) distinguishes
 free-credit consumption from purchased-credit consumption and from an unavailable remaining balance.
 Its Belenos simulator rows consume free credits despite the zero per-shot tariff. The report preserves

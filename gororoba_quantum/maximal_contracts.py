@@ -282,6 +282,7 @@ def _verify_isolation_contract() -> None:
             "pathion_gram_moment_signs",
             "pathion_gram_moment_tower",
             "pathion_gram_transfer",
+            "pathion_gram_retention",
             "pathion_kernel_map",
             "pathion_kernel_map_orientation",
             "pathion_kernel_map_orientation_merged",

@@ -823,6 +823,32 @@
     }
    ],
    "retrieved_utc": "2026-12-13T07:02Z"
+  },
+  {
+   "job_id": "dcfh52dorb1c738v77p0",
+   "run": "results/live/2026-12-13T214659.303200Z",
+   "backend": "ibm_kingston",
+   "start_source": "collect.json pub_timing",
+   "windows": [
+    {
+     "start": "2026-12-13T21:48:29.326469+00:00",
+     "snapshot": "docs/evidence/calibration/history/ibm_kingston/20261213T1309520800.json"
+    }
+   ],
+   "retrieved_utc": "2026-12-13T21:54Z"
+  },
+  {
+   "job_id": "dcfnfut97ukc738u51og",
+   "run": "results/live/2026-12-14T050020.279895Z",
+   "backend": "ibm_kingston",
+   "start_source": "collect.json pub_timing",
+   "windows": [
+    {
+     "start": "2026-12-14T05:01:21.257965+00:00",
+     "snapshot": "docs/evidence/calibration/history/ibm_kingston/20261213T1948370800.json"
+    }
+   ],
+   "retrieved_utc": "2026-12-14T05:06Z"
   }
  ],
  "current": {
@@ -974,6 +1000,14 @@
   "docs/evidence/calibration/history/ibm_kingston/20261212T2242380800.json": {
    "calibration": "2026-12-12T22:42:38-08:00",
    "sha256": "1a32bcd4dd2e38b182b3683ef06acb7097f1ada2e023c8ddd040747f92c614a2"
+  },
+  "docs/evidence/calibration/history/ibm_kingston/20261213T1309520800.json": {
+   "calibration": "2026-12-13T13:09:52-08:00",
+   "sha256": "3f7e0b6ca6b3a5b09c9f737c09b702c422ea998077516f7f0aee9dfbf0a1f269"
+  },
+  "docs/evidence/calibration/history/ibm_kingston/20261213T1948370800.json": {
+   "calibration": "2026-12-13T19:48:37-08:00",
+   "sha256": "6835a234c1ecfbb690a932deb907ec16004cd802216a50488f04cf8b78cb26e2"
   },
   "docs/evidence/calibration/history/ibm_marrakesh/20261015T2046350700.json": {
    "calibration": "2026-10-15T20:46:35-07:00",

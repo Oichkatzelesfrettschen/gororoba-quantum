@@ -4760,6 +4760,20 @@
       "run": "results/live/2026-12-13T065549.035203Z",
       "family": "pathion Gram prefix transfer",
       "question": "Do agreement and vote recover every eligible binary label on the first 512 stored shots, and do masks 5 and 9 retain positive aligned means?"
+    },
+    {
+      "id": "ibm-kingston-gram-standalone",
+      "provider": "ibm",
+      "run": "results/live/2026-12-13T214659.303200Z",
+      "family": "pathion Gram standalone transfer",
+      "question": "Do both parity rules classify all 16 patterns on every placement in a separate 512-shot Kingston acquisition with valid controls?"
+    },
+    {
+      "id": "ibm-kingston-gram-retention",
+      "provider": "ibm",
+      "run": "results/live/2026-12-14T050020.279895Z",
+      "family": "pathion Gram phase retention",
+      "question": "Does rotated parity beat every single computational-word decoder on matched phase pairs across eight Kingston placements with valid controls?"
     }
   ],
   "claims": [
@@ -19284,6 +19298,121 @@
         "ibm-kingston-gram-prefix"
       ],
       "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "kingston-gram-standalone-health",
+      "statement": "On Kingston, qubit 124 yields assignment contrast 378/512 against the required 410/512. The rule voids the standalone acquisition.",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "boundary": "The established decision is the health void. The measured signs are descriptive. Joint transfer remains open. These controls cannot isolate the cause of the assignment discrepancy.",
+      "evidence": [
+        {
+          "path": "results/live/2026-12-13T200335.964588Z/CASE.md",
+          "sha256": "ff705ee172802e2a5b8f1da47e88820e2d27df7617c262fc275027650bf42e5f"
+        },
+        {
+          "path": "results/live/2026-12-13T200335.964588Z/case_meta.json",
+          "sha256": "e7b8702d45bcc52dcf4fb2968eac3742f7a2f7b4e7b6f1899a58c6dfcd902499"
+        },
+        {
+          "path": "results/live/2026-12-13T214659.303200Z/collect.json",
+          "sha256": "3fc9aa4aaa44d6690c37cd5e397b0124ff9334dbdc5a681a506303c26939ee9f"
+        },
+        {
+          "path": "results/live/2026-12-13T214659.303200Z/STANDALONE.md",
+          "sha256": "8f9b3693ce5558fad17e36a6de83780cf16c5a14e85b12b5bbfcd82df5ec3b28"
+        },
+        {
+          "path": "results/live/2026-12-13T214659.303200Z/raw/dcfh52dorb1c738v77p0/acquisition-index.json",
+          "sha256": "6ee47ae5402c5ebf721dadfe4fce9e2c05d7472224301ab599163d097f3754d0"
+        },
+        {
+          "path": "results/live/2026-12-13T214659.303200Z/record.json",
+          "sha256": "9519317b68cc4e3de8f49c4bddec7ec9f7f5054310b709a7231deb76c8197707"
+        },
+        {
+          "path": "results/live/2026-12-13T214518.500248Z/approval-consumed.json",
+          "sha256": "26f4cf7e01188309a925bd9b7084ad7ec81b539c70b1fda7ab8898f2d4b0a3b9"
+        }
+      ],
+      "documents": [
+        "results/live/2026-12-13T200335.964588Z/CASE.md",
+        "results/live/2026-12-13T214659.303200Z/STANDALONE.md"
+      ],
+      "gates": {
+        "core-281": "admission"
+      },
+      "acquisitions": [
+        "ibm-kingston-gram-standalone"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "kingston-gram-retention",
+      "statement": "Kingston job dcfnfut97ukc738u51og passes the registered health and phase decision on eight placements. All 64 rotated correct-count gains over the computational word oracle exceed 1024 out of 16384. The minimum is 6139.",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "boundary": "The decision applies to known equal-prior pairs in this acquisition. Simultaneous coverage applies before health selection. The fixed-state, interaction and single-anchor contrasts remain unresolved. The residual word information, fixed readout model test and selector dependence are exploratory.",
+      "evidence": [
+        {
+          "path": "results/live/2026-12-14T042517.940281Z/CASE.md",
+          "sha256": "a6d6c1458de6ef6d958b993790f635cd49a2daf2b850ef280e769aa4b563cdb0"
+        },
+        {
+          "path": "results/live/2026-12-14T042517.940281Z/case_meta.json",
+          "sha256": "a28cf07975ed0c3724053f739d350c572c970948c160097ccceecb62d6d33870"
+        },
+        {
+          "path": "results/live/2026-12-14T045941.176463Z/approval-consumed.json",
+          "sha256": "01e439d059d3dc5fc6af7be38d2cf4b44a4cbe163d778dfc4468be586f9c2fa0"
+        },
+        {
+          "path": "results/live/2026-12-14T045941.176463Z/record.json",
+          "sha256": "a1f7fbaf6df55df455639a5016e594b4843423fc14addd3471f86b4efc786b4d"
+        },
+        {
+          "path": "results/live/2026-12-14T050020.279895Z/record.json",
+          "sha256": "504af6e67fae4c3997e407a3c64b3c3b4903d961cfddd253add84d629681a388"
+        },
+        {
+          "path": "results/live/2026-12-14T050020.279895Z/collect.json",
+          "sha256": "90ae76501fe82092bdda714fe56b2b2548dad1f50805e5d136284354a8cc8d5d"
+        },
+        {
+          "path": "results/live/2026-12-14T050020.279895Z/raw/dcfnfut97ukc738u51og/acquisition-index.json",
+          "sha256": "d227e90b40a9247ef43f074bd5bbe5532bd4a8f3d9bf6cd79083fbffbc73c692"
+        },
+        {
+          "path": "results/live/2026-12-14T050020.279895Z/RETENTION.md",
+          "sha256": "71380da08c2ac295e4003af23491610f3d7d4025e3d522e95eee87576f05847e"
+        },
+        {
+          "path": "results/live/2026-12-14T050020.279895Z/retention.json",
+          "sha256": "3d3b9d53877ec3afb0edb7f49e5a71446827d0da0d87243e7726788037791457"
+        }
+      ],
+      "documents": [
+        "results/live/2026-12-14T042517.940281Z/CASE.md",
+        "results/live/2026-12-14T050020.279895Z/RETENTION.md"
+      ],
+      "gates": {
+        "core-281": "admission"
+      },
+      "acquisitions": [
+        "ibm-kingston-gram-retention"
+      ],
+      "assumptions": [
+        "The provider records and register bindings are authentic and complete. Each arm retains all 8192 observations.",
+        "The fixed law interpretation assumes independent shots within each arm and stable laws. With serial dependence the stated bounds target average conditional probabilities within the acquired sequences."
+      ],
       "depends_on": [],
       "supersedes": [],
       "superseded_by": null

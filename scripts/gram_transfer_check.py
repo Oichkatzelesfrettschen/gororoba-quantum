@@ -26,7 +26,7 @@ def verify_standalone(run: Path, case: Path, *, planning: bool = False) -> float
     return _verify(run, case, planning=planning, standalone=True)
 
 
-def _verify(run: Path, case: Path, *, planning: bool, standalone: bool) -> float:
+def _verify(run: Path, case: Path, *, planning: bool, standalone: bool, retention: bool = False) -> float:
     require(
         not check_case_contract.check_case_dir(case, require_approval=not planning), "invalid case or missing approval"
     )
@@ -39,13 +39,23 @@ def _verify(run: Path, case: Path, *, planning: bool, standalone: bool) -> float
             "planning view only",
         )
     shots, ceiling, expected_seconds = (512, 10, 5) if standalone else (8192, 20, 12)
-    if standalone:
+    family = "pathion_gram_transfer"
+    omitted = [0, 1, 2, 3, 4, 16]
+    slug = "standalone"
+    if retention:
+        import gram_retention
+
+        family = gram_retention.FAMILY
+        omitted = gram_retention.EXCLUDED
+        shots, ceiling, expected_seconds = gram_retention.SHOTS, 20, 18
+        slug = "retention"
+    if standalone or retention:
         import qrng_seeds
 
         meta = json.loads((case / "case_meta.json").read_text())
         policy = record["policy"]
         require(
-            meta["case_id"] == "kingston-gram-standalone"
+            meta["case_id"] == f"kingston-gram-{slug}"
             and meta["backend"] == "ibm_kingston"
             and meta["shots"] == shots
             and meta["expected_seconds"] == expected_seconds
@@ -54,23 +64,22 @@ def _verify(run: Path, case: Path, *, planning: bool, standalone: bool) -> float
             and meta["ibm"]["max_total_execution_seconds"] == meta["ibm"]["max_execution_seconds"] == ceiling
             and meta["ibm"]["reserve_seconds"] == 20
             and meta["ibm"]["rep_delay_s"] == 20e-6
-            and meta["ibm"]["family"] == "pathion_gram_transfer"
+            and meta["ibm"]["family"] == family
             and meta["ibm"]["readout_pair_in_job"] is True
             and meta["ibm"]["pin_layout"] is False
-            and meta["ibm"]["exclude_qubits"] == [0, 1, 2, 3, 4, 16]
-            and meta["ibm"]["check_cmd"]
-            == f'"$PYTHON" ../scripts/gram_standalone_check.py ../results/live/{case.name}',
+            and meta["ibm"]["exclude_qubits"] == omitted
+            and meta["ibm"]["check_cmd"] == f'"$PYTHON" ../scripts/gram_{slug}_check.py ../results/live/{case.name}',
             "standalone contract mismatch",
         )
         require(
             policy["min_remaining_seconds"] == 20
             and policy["local_compute"]["threads"] == 3
-            and policy["isolated_reference"] is False
+            and policy["isolated_reference"] is retention
             and policy["seeds"] == 1
             and policy["joint_candidates"] == 3
             and policy["dd"] is None
             and policy["twirl"] is False
-            and policy["operator_excluded_qubits"] == {"ibm_kingston": [0, 1, 2, 3, 4, 16]},
+            and policy["operator_excluded_qubits"] == {"ibm_kingston": omitted},
             "standalone policy mismatch",
         )
     require(record["shots"] == shots and record["policy"]["rep_delay_seconds"] == 20e-6, "wrong exposure")
@@ -101,10 +110,10 @@ def _verify(run: Path, case: Path, *, planning: bool, standalone: bool) -> float
     (original,) = reference["groups"]
     replicas = group["replicas"]
     require(
-        group["backend"] == "ibm_kingston" and group["group"] == "pathion_gram_transfer" and 8 <= len(replicas) <= 39,
+        group["backend"] == "ibm_kingston" and group["group"] == family and 8 <= len(replicas) <= 39,
         "wrong group or insufficient width",
     )
-    if standalone:
+    if standalone or retention:
         compiler, simulator = [qrng_seeds.resolve(ref) for ref in meta["qrng_seed_refs"]]
         require(
             compiler[0] == group["seed_transpiler"]
@@ -120,7 +129,7 @@ def _verify(run: Path, case: Path, *, planning: bool, standalone: bool) -> float
     require(group["replica_floor"] == 0.5 and min(scores) >= 0.5 * max(scores) > 0, "invalid replica floor")
     backend = record["backends"]["ibm_kingston"]
     require(backend["operational"] is True, "inactive")
-    excluded = set(map(int, backend["excluded_qubits"])) | {0, 1, 2, 3, 4, 16}
+    excluded = set(map(int, backend["excluded_qubits"])) | set(omitted)
     used = {q for replica in replicas for q in replica["physical_qubits"]}
     require(all(type(q) is int and 0 <= q < backend["capabilities"]["num_qubits"] for q in used), "invalid qubit")
     require(len(used) == 4 * len(replicas) and used.isdisjoint(excluded), "overlap or excluded site")
@@ -133,6 +142,13 @@ def _verify(run: Path, case: Path, *, planning: bool, standalone: bool) -> float
     require(sorted(expected) == sorted(m["name"] for m in original["members"]), "member list mismatch")
     pubs = record["execution_pubs"]
     count = 34 if standalone else 35
+    if retention:
+        require(min(scores) >= 0.8 and policy["max_replicas"] == gram_retention.WIDTH, "phase score or width")
+        require(meta["expected_cost"] == {"unit": "seconds", "value": expected_seconds}, "phase cost")
+        keys, anchor = gram_retention.names()
+        count = len(keys)
+        require(set(expected) == keys and len(replicas) == gram_retention.WIDTH, "phase roster")
+        require(record["compiled_ideal_validation"]["all_candidates_passed"] is True, "compiled ideals")
     require(len(pubs) == len(expected) == count and len(set(expected)) == count, "incomplete acquisition")
     if standalone:
         from pathion_gram_moment_tower import basis_blocks
@@ -144,6 +160,13 @@ def _verify(run: Path, case: Path, *, planning: bool, standalone: bool) -> float
             == [dict(backend="ibm_kingston", kind="static", batch_index=1, pubs=count, ceiling_seconds=ceiling)]
             and budget["combined_ceiling_seconds"] == ceiling,
             "wrong job envelope",
+        )
+    if retention:
+        require(
+            budget["jobs"]
+            == [dict(backend="ibm_kingston", kind="static", batch_index=1, pubs=count, ceiling_seconds=ceiling)]
+            and budget["combined_ceiling_seconds"] == ceiling,
+            "phase budget",
         )
     members = {m["name"]: m for m in group["members"]}
     require(len(group["members"]) == len(members) == len(expected), "member count")
@@ -179,6 +202,14 @@ def _verify(run: Path, case: Path, *, planning: bool, standalone: bool) -> float
             and component["registers_by_replica"] == [[f"g0_r{i}_c"] for i in range(len(active))],
             "replica join",
         )
+        if retention:
+            require(
+                member["dynamic"] is False
+                and reference_row is (name == anchor)
+                and member["ideal"] == next(m["ideal"] for m in original["members"] if m["name"] == name)
+                and member["replica_prefixes"] == [rep["prefix"] for rep in active],
+                "phase circuit",
+            )
         sites = set(replicas[0]["physical_qubits"]) if reference_row else used
         require(
             set(component["physical_qubits"]) == sites
@@ -213,12 +244,36 @@ def _verify(run: Path, case: Path, *, planning: bool, standalone: bool) -> float
         record["policy"]["rep_delay_seconds"] + 4e-9 * p["target_gate_lower_bound_dt"] for p in pubs
     )
     require(1.36 * seconds <= expected_seconds, "estimate exceeds case")
-    if standalone:
-        check_wiring(run, record)
+    if standalone or retention:
+        check_wiring(run, record, retention=retention)
     return float(seconds)
 
 
-def check_wiring(run: Path, record: dict[str, Any]) -> None:
+def check_anchor(circuits: list[Any], record: dict[str, Any]) -> None:
+    """Compare native gates on the anchor wires, independent of the other replicas."""
+    pubs = record["execution_pubs"]
+    by_name = {p["components"][0]["member"]: c for p, c in zip(pubs, circuits, strict=True)}
+    (isolated,) = (k for k in by_name if k.endswith("_isolated"))
+    active = set(record["groups"][0]["replicas"][0]["physical_qubits"])
+
+    def project(circuit: Any, alone: bool) -> list[Any]:
+        gates = []
+        for inst in circuit.data:
+            wires = tuple(circuit.find_bit(q).index for q in inst.qubits)
+            if inst.operation.name == "barrier":
+                continue
+            if active.isdisjoint(wires):
+                require(not alone, "extra isolated operation")
+                continue
+            require(active.issuperset(wires), "coupled anchor")
+            gates.append((inst.operation, wires, tuple(circuit.find_bit(c).index for c in inst.clbits)))
+        return gates
+
+    packed = project(by_name[isolated.removesuffix("_isolated")], False)
+    require(bool(packed) and packed == project(by_name[isolated], True), "anchor payload")
+
+
+def check_wiring(run: Path, record: dict[str, Any], *, retention: bool = False) -> None:
     """Each recorded bit must measure its own initial physical wire."""
     import io
 
@@ -227,6 +282,8 @@ def check_wiring(run: Path, record: dict[str, Any]) -> None:
     import run_archive
 
     circuits = qpy.load(io.BytesIO(run_archive.read_archive(run)))
+    if retention:
+        check_anchor(circuits, record)
     replicas = record["groups"][0]["replicas"]
     wires = [q for replica in replicas for q in replica["initial_layout"]]
     for circuit, pub in zip(circuits, record["execution_pubs"], strict=True):
@@ -242,7 +299,8 @@ def check_wiring(run: Path, record: dict[str, Any]) -> None:
             for op in circuit.data
             if op.operation.name == "measure"
         )
-        require(pairs == list(enumerate(wires)), "compiled measurement order")
+        active = wires[:4] if retention and pub["components"][0]["reference"] else wires
+        require(pairs == list(enumerate(active)), "compiled measurement order")
 
 
 if __name__ == "__main__":

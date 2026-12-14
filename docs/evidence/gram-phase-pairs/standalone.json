@@ -1,0 +1,11 @@
+{
+ "digests": {
+  "collect.json": "3fc9aa4aaa44d6690c37cd5e397b0124ff9334dbdc5a681a506303c26939ee9f",
+  "raw/dcfh52dorb1c738v77p0/acquisition-index.json": "6ee47ae5402c5ebf721dadfe4fce9e2c05d7472224301ab599163d097f3754d0",
+  "record.json": "9519317b68cc4e3de8f49c4bddec7ec9f7f5054310b709a7231deb76c8197707"
+ },
+ "directory": "2026-12-13T214659.303200Z",
+ "excluded": [],
+ "job": "dcfh52dorb1c738v77p0",
+ "shots": 512
+}
