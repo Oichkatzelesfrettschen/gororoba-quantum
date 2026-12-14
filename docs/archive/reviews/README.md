@@ -10,6 +10,7 @@ repository-relative; a branch name stands for its worktree.
 |---|---|
 | [Gram phase pairs](gram-phase-pairs/record.md) | Selector symmetry, hidden phase and equal-cost replay |
 | [Gram phase retention](gram-phase-retention/record.md) | Matched word and rotated measurements, proof scope and acquisition controls |
+| [Kingston phase measurement](gram-retention-acquisition/record.md) | Registered decision, residual information and assignment contrasts |
 | [Standalone Gram health](gram-standalone-health/record.md) | Assignment contrast, approval controls and the calibration replay |
 | [Quandela submission state](quandela-descriptor-state/record.md) | Descriptor transport, lock location, crash durability and reviewed attempt replay |
 | [Strict Gram tail](gram-tail-series/record.md) | Threshold continuity, complex blocks, recursive traces and quadrature controls |

@@ -180,7 +180,10 @@ case_dir=results/live/2026-12-14T042517.940281Z
 
 ## Approval
 
-The case awaits owner approval for one guarded attempt. The approved
-wrapper uses one attempt, the contract command and the planning flags.
+The owner approves the case at 60ce24d47.
+
+> Approve one guarded attempt after review, green checks and merge. Stop on any failed gate or uncertain send.
+
+The approved wrapper uses one attempt, the contract command and the planning flags.
 Stop on any failed gate, changed binding or uncertain send. Recover only
 the matching job and preserve the raw archive before analysis.

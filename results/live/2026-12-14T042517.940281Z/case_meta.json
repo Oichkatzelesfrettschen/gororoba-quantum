@@ -26,7 +26,7 @@
     "Incomplete or mismatched archive, calibration change within a circuit or any assignment contrast below 0.8"
   ],
   "stopping_rule": "One job. Stop on any refusal or uncertain send.",
-  "approval_quote": null,
+  "approval_quote": "Approve one guarded attempt after review, green checks and merge. Stop on any failed gate or uncertain send.",
   "ibm": {
     "account": "default",
     "family": "pathion_gram_retention",

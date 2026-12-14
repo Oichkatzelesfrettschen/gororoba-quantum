@@ -4767,6 +4767,13 @@
       "run": "results/live/2026-12-13T214659.303200Z",
       "family": "pathion Gram standalone transfer",
       "question": "Do both parity rules classify all 16 patterns on every placement in a separate 512-shot Kingston acquisition with valid controls?"
+    },
+    {
+      "id": "ibm-kingston-gram-retention",
+      "provider": "ibm",
+      "run": "results/live/2026-12-14T050020.279895Z",
+      "family": "pathion Gram phase retention",
+      "question": "Does rotated parity beat every single computational-word decoder on matched phase pairs across eight Kingston placements with valid controls?"
     }
   ],
   "claims": [
@@ -19343,6 +19350,69 @@
         "ibm-kingston-gram-standalone"
       ],
       "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "kingston-gram-retention",
+      "statement": "Kingston job dcfnfut97ukc738u51og passes the registered health and phase decision on eight placements. All 64 rotated correct-count gains over the computational word oracle exceed 1024 out of 16384. The minimum is 6139.",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "boundary": "The decision applies to known equal-prior pairs in this acquisition. Simultaneous coverage applies before health selection. The fixed-state, interaction and single-anchor contrasts remain unresolved. The residual word information, fixed readout model test and selector dependence are exploratory.",
+      "evidence": [
+        {
+          "path": "results/live/2026-12-14T042517.940281Z/CASE.md",
+          "sha256": "a6d6c1458de6ef6d958b993790f635cd49a2daf2b850ef280e769aa4b563cdb0"
+        },
+        {
+          "path": "results/live/2026-12-14T042517.940281Z/case_meta.json",
+          "sha256": "a28cf07975ed0c3724053f739d350c572c970948c160097ccceecb62d6d33870"
+        },
+        {
+          "path": "results/live/2026-12-14T045941.176463Z/approval-consumed.json",
+          "sha256": "01e439d059d3dc5fc6af7be38d2cf4b44a4cbe163d778dfc4468be586f9c2fa0"
+        },
+        {
+          "path": "results/live/2026-12-14T045941.176463Z/record.json",
+          "sha256": "a1f7fbaf6df55df455639a5016e594b4843423fc14addd3471f86b4efc786b4d"
+        },
+        {
+          "path": "results/live/2026-12-14T050020.279895Z/record.json",
+          "sha256": "504af6e67fae4c3997e407a3c64b3c3b4903d961cfddd253add84d629681a388"
+        },
+        {
+          "path": "results/live/2026-12-14T050020.279895Z/collect.json",
+          "sha256": "90ae76501fe82092bdda714fe56b2b2548dad1f50805e5d136284354a8cc8d5d"
+        },
+        {
+          "path": "results/live/2026-12-14T050020.279895Z/raw/dcfnfut97ukc738u51og/acquisition-index.json",
+          "sha256": "d227e90b40a9247ef43f074bd5bbe5532bd4a8f3d9bf6cd79083fbffbc73c692"
+        },
+        {
+          "path": "results/live/2026-12-14T050020.279895Z/RETENTION.md",
+          "sha256": "71380da08c2ac295e4003af23491610f3d7d4025e3d522e95eee87576f05847e"
+        },
+        {
+          "path": "results/live/2026-12-14T050020.279895Z/retention.json",
+          "sha256": "3d3b9d53877ec3afb0edb7f49e5a71446827d0da0d87243e7726788037791457"
+        }
+      ],
+      "documents": [
+        "results/live/2026-12-14T042517.940281Z/CASE.md",
+        "results/live/2026-12-14T050020.279895Z/RETENTION.md"
+      ],
+      "gates": {
+        "core-281": "admission"
+      },
+      "acquisitions": [
+        "ibm-kingston-gram-retention"
+      ],
+      "assumptions": [
+        "The provider records and register bindings are authentic and complete. Each arm retains all 8192 observations.",
+        "The fixed law interpretation assumes independent shots within each arm and stable laws. With serial dependence the stated bounds target average conditional probabilities within the acquired sequences."
+      ],
       "depends_on": [],
       "supersedes": [],
       "superseded_by": null
