@@ -7,7 +7,7 @@ from pathlib import Path
 import gram_echo_check as check
 import numpy as np
 import pytest
-from qiskit import qpy
+from qiskit import ClassicalRegister, QuantumCircuit, qpy
 
 import gram_echo as design
 import gram_echo_analysis as analysis
@@ -65,6 +65,33 @@ def test_timing() -> None:
         analysis.timing(rows, list(rows))
 
 
+def test_matched_duration() -> None:
+    circuits = []
+    pubs = []
+    wires = design.LAYOUT[:4]
+    for arm, ticks in (("base", 10), ("idle", 26), ("xx", 26)):
+        c = QuantumCircuit(59, name=arm)
+        c.add_register(ClassicalRegister(4, "g0_r0_c"))
+        if arm == "idle":
+            c.delay(16, 58, unit="dt")
+        elif arm == "xx":
+            c.x(58)
+            c.barrier(58)
+            c.x(58)
+        c.barrier(*wires)
+        c.barrier(*wires)
+        c.measure(list(wires), range(4))
+        circuits.append(c)
+        pubs.append(
+            dict(name=arm, target_gate_lower_bound_dt=ticks, components=[dict(member=f"target_0_{arm}_gram_readout_0")])
+        )
+    check.programs(circuits, pubs)
+    pubs[1]["target_gate_lower_bound_dt"] = 25
+    with pytest.raises(ValueError, match="matched duration"):
+        check.programs(circuits, pubs)
+
+
+@pytest.mark.audit
 def test_timing_mutant() -> None:
     circuits = qpy.load(io.BytesIO(run_archive.read_archive(CASE, expected_sha256=run_archive.archive_sha256(CASE))))
     pubs = json.loads((CASE / "record.json").read_bytes())["execution_pubs"]

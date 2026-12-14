@@ -100,3 +100,13 @@ not refute affine drift. The average cancels them. The six tests and
 focused type check pass. Single-attempt custody belongs to the launch
 procedure. The checker validates the instructions and classical map,
 while the runtime checks compiled ideal distributions.
+
+## Hosted review
+
+The retained program test moves behind the audit marker. A synthetic
+three-circuit test catches a one-tick mismatch in the ordinary lane.
+The raw reader maps each circuit through parallel.ordered_map and
+aggregates the ordered results before the shared calibration check.
+All seven targeted tests pass including the audit. The synthetic
+288-circuit replay still detects a changed byte. The four-file type
+check passes and the plan still gives 107.560146 modeled seconds.

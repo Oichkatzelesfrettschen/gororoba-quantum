@@ -22,6 +22,7 @@ import gram_contrasts
 import gram_echo as design
 import gram_echo_analysis
 import law_encoding
+import parallel
 import run_archive
 from gram_decoder import require
 
@@ -257,6 +258,52 @@ def verify(case: Path, run: Path, planning: bool = False) -> float:
     return seconds
 
 
+def read_pub(
+    item: tuple[Path, str, str, int, dict[str, Any], dict[str, Any], Any],
+) -> tuple[str, np.ndarray, list[Any], str]:
+    root, relative, digest, i, pub, executed, law = item
+    path = (root / relative).resolve(strict=True)
+    require(path == root / relative, "archive path")
+    raw = path.read_bytes()
+    require(hashlib.sha256(raw).hexdigest() == digest, "archive digest")
+    row = json.loads(raw)
+    key = pub["components"][0]["member"]
+    n = design.SHOTS
+    preparations = {design.retention.preparation(j): j for j in range(16)}
+    lag: list[Any] = []
+    require(
+        row["pub_index"] == i
+        and row["pub_name"] == pub["name"] == executed["pub"]
+        and executed["shots"] == n
+        and executed["calibration_changed_during_shots"] is False,
+        "execution",
+    )
+    require(set(row["registers"]) == {"g0_r0_c"}, "register")
+    reg = row["registers"]["g0_r0_c"]
+    words = reg["bitstrings"]
+    width = 8 if key.startswith(("joint_", "read_")) else 4
+    require(
+        isinstance(words, list)
+        and len(words) == reg["num_shots"] == n
+        and reg["num_bits"] == width
+        and all(isinstance(s, str) and len(s) == width and set(s) <= {"0", "1"} for s in words),
+        "words",
+    )
+    series = np.array([int(s, 2) for s in words], dtype=np.int64)
+    counts = np.bincount(series, minlength=1 << width)
+    arm, _, _, task = key.split("_", 3)
+    if task in preparations:
+        j = preparations[task]
+        lag = [gram_contrasts.adjacency(series, j)]
+        if arm == "joint":
+            lag.append(gram_contrasts.adjacency(series >> 4, j))
+    require(isinstance(executed["calibration"], str) and bool(executed["calibration"]), "calibration")
+    require(datetime.fromisoformat(executed["calibration"]).utcoffset() is not None, "calibration timezone")
+    dense = np.asarray(law_encoding.dense(law))
+    require(dense.shape == counts.shape and np.allclose(counts / n, dense, rtol=0, atol=0.000000501), "histogram")
+    return key, counts, lag, executed["calibration"]
+
+
 def report(run: Path) -> dict[str, Any]:
     root = run.resolve(strict=True)
     digests: dict[str, str] = {}
@@ -325,46 +372,18 @@ def report(run: Path) -> dict[str, Any]:
         )
     hist = {}
     lag: dict[str, Any] = {}
-    preparations = {design.retention.preparation(j): j for j in range(16)}
-    calibrations = set()
+    items = []
     for i, pub in enumerate(plan["execution_pubs"]):
         name = f"pub_{i:02d}.json"
-        row = load(base + name, files[name])
-        key = pub["components"][0]["member"]
-        executed = data["executed"][key]
-        require(
-            row["pub_index"] == i
-            and row["pub_name"] == pub["name"] == executed["pub"]
-            and executed["shots"] == n
-            and executed["calibration_changed_during_shots"] is False,
-            "execution",
-        )
-        require(set(row["registers"]) == {"g0_r0_c"}, "register")
-        reg = row["registers"]["g0_r0_c"]
-        words = reg["bitstrings"]
-        width = 8 if key.startswith(("joint_", "read_")) else 4
-        require(
-            isinstance(words, list)
-            and len(words) == reg["num_shots"] == n
-            and reg["num_bits"] == width
-            and all(isinstance(s, str) and len(s) == width and set(s) <= {"0", "1"} for s in words),
-            "words",
-        )
-        series = np.array([int(s, 2) for s in words], dtype=np.int64)
-        counts = np.bincount(series, minlength=1 << width)
-        arm, _, _, task = key.split("_", 3)
-        if task in preparations:
-            j = preparations[task]
-            lag[key] = [gram_contrasts.adjacency(series, j)]
-            if arm == "joint":
-                lag[key].append(gram_contrasts.adjacency(series >> 4, j))
-        require(isinstance(executed["calibration"], str) and bool(executed["calibration"]), "calibration")
-        require(datetime.fromisoformat(executed["calibration"]).utcoffset() is not None, "calibration timezone")
-        calibrations.add(executed["calibration"])
+        key = order[i]
         (law,) = data["measured"][key]
-        dense = np.asarray(law_encoding.dense(law))
-        require(dense.shape == counts.shape and np.allclose(counts / n, dense, rtol=0, atol=0.000000501), "histogram")
+        items.append((root, base + name, files[name], i, pub, data["executed"][key], law))
+    calibrations = set()
+    for key, counts, diagnostics, calibration in parallel.ordered_map(read_pub, items, min_items=2):
         hist[key] = counts
+        if diagnostics:
+            lag[key] = diagnostics
+        calibrations.add(calibration)
     require(hist.keys() == data["executed"].keys() == data["measured"].keys(), "members")
     require(len(calibrations) == 1, "between-circuit calibration change")
     return dict(job=job, digests=digests, selector_lag=lag, timing=windows, **gram_echo_analysis.analyze(hist))
