@@ -19297,7 +19297,7 @@
     },
     {
       "id": "kingston-gram-standalone-health",
-      "statement": "On Kingston, qubit 124 yields assignment contrast 378/512 against the required 410/512. The rule voids the standalone acquisition. All 256 observed placement-pattern pairs have strictly correct agreement and vote signs.",
+      "statement": "On Kingston, qubit 124 yields assignment contrast 378/512 against the required 410/512. The rule voids the standalone acquisition.",
       "domain": "hardware",
       "evidence_class": "preregistered hardware inference",
       "status": "established",
@@ -19317,11 +19317,19 @@
         },
         {
           "path": "results/live/2026-12-13T214659.303200Z/STANDALONE.md",
-          "sha256": "6e35b5a798aed9be9bcb5b9732d6bd49a3177c31951c9d689a8043e775d58c48"
+          "sha256": "8f9b3693ce5558fad17e36a6de83780cf16c5a14e85b12b5bbfcd82df5ec3b28"
         },
         {
           "path": "results/live/2026-12-13T214659.303200Z/raw/dcfh52dorb1c738v77p0/acquisition-index.json",
           "sha256": "6ee47ae5402c5ebf721dadfe4fce9e2c05d7472224301ab599163d097f3754d0"
+        },
+        {
+          "path": "results/live/2026-12-13T214659.303200Z/record.json",
+          "sha256": "9519317b68cc4e3de8f49c4bddec7ec9f7f5054310b709a7231deb76c8197707"
+        },
+        {
+          "path": "results/live/2026-12-13T214518.500248Z/approval-consumed.json",
+          "sha256": "26f4cf7e01188309a925bd9b7084ad7ec81b539c70b1fda7ab8898f2d4b0a3b9"
         }
       ],
       "documents": [
