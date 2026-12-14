@@ -113,7 +113,8 @@ identify the local receipts outside the historical sample above.
 | `c56a8bc92bda` | `9a4b6a976a19` | 21 | 42,000 | 139 | 1.042 | 0.000 | 1.100 |
 | Combined | | 38 | 76,000 | 248 | 2.076 | 0.000 | 2.200 |
 
-Each job caps billed shots at 100,000. The tariff reproduces the plan
+Each iteration allows up to 100,000 shots. The largest iteration limit
+caps the billed shots for each job at 100,000. The tariff reproduces the plan
 for both jobs. The observed usage deltas leave settlement unresolved.
 Reserve 2.200 credits across the pair until reconciliation. That amount
 includes the 2.076 estimate. A zero delta does not establish free execution.
