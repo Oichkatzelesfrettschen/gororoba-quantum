@@ -278,11 +278,13 @@ from pooled first moments or transfer controls.
 ## Reproduction and next decisions
 
 Run from the quantum root with the pinned CI interpreter.
+The on-demand gate runs the archive comparison with a bounded worker pool.
 
 ```sh
 "$PYTHON" -W error -m pytest -q tests/gororoba_quantum/test_gram_phase.py
 "$PYTHON" scripts/gram_phase_replay.py --self-test
 "$PYTHON" scripts/gram_phase_replay.py --check docs/evidence/gram-phase-pairs/result.json
+"$PYTHON" ci/run_gates.py --gates core-gram-phase-pairs
 ```
 
 The `basis` status denotes a historical basis run with independently

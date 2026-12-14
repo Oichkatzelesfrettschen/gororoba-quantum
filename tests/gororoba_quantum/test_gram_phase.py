@@ -7,6 +7,7 @@ import pytest
 from qiskit.quantum_info import Pauli, Statevector
 
 import gram_phase as phase
+import parallel
 import pathion_gram_moment_tower as tower
 from gram_decoder import decode, require
 
@@ -20,30 +21,34 @@ def amplitudes(block: tower.Block) -> np.ndarray:
     )
 
 
+def check_pair(pair: tuple[tower.Block, tower.Block, bool]) -> None:
+    x, y, label = pair
+    require(tower.aligned(x) == tower.aligned(y) == label, "determinant")
+    v, w = amplitudes(x), amplitudes(y)
+    require(np.vdot(v, v) == np.vdot(w, w) == 32 and np.vdot(v, w) == 0, "orthogonality")
+    require(np.array_equal(v[np.arange(16) ^ 12], w) and np.array_equal(abs(v), abs(w)), "selector flip")
+    selector, data, sign = phase.witness(x)
+    require(phase.witness(y) == (selector, data, -sign), "axis drift")
+    for block, vec, target in ((x, v, sign), (y, w, -sign)):
+        op = Pauli("I" + selector + "I" + data).to_matrix()
+        require(np.array_equal(op @ vec, target * vec), "phase eigenstate")
+        for wire, axis in itertools.product(range(4), "XYZ"):
+            local = Pauli("I" * (3 - wire) + axis + "I" * wire).to_matrix()
+            require(np.vdot(vec, local @ vec) == 0, "single-wire witness")
+        control = Pauli("I" + selector + "IZ").to_matrix()
+        require(np.vdot(vec, control @ vec) == 0, "Z control")
+        raw = tower.moment_circuit(block, 2).remove_final_measurements(inplace=False)
+        np.testing.assert_allclose(Statevector(raw).data, vec / np.sqrt(32), atol=1e-12, rtol=0)
+        law = tower.law(phase.witness_circuit(block))
+        expectation = sum(p * (-1) ** (k & 5).bit_count() for k, p in enumerate(law))
+        require(abs(expectation - target) < 1e-12, "rotated measurement")
+
+
 def test_phase_witness() -> None:
     blocks = tower.basis_blocks()
     by_name = {b.name + "_p2": b for b in blocks}
-    for plus, minus, label in phase.partners(blocks):
-        x, y = by_name[plus], by_name[minus]
-        require(tower.aligned(x) == tower.aligned(y) == label, "determinant")
-        v, w = amplitudes(x), amplitudes(y)
-        require(np.vdot(v, v) == np.vdot(w, w) == 32 and np.vdot(v, w) == 0, "orthogonality")
-        require(np.array_equal(v[np.arange(16) ^ 12], w) and np.array_equal(abs(v), abs(w)), "selector flip")
-        selector, data, sign = phase.witness(x)
-        require(phase.witness(y) == (selector, data, -sign), "axis drift")
-        for block, vec, target in ((x, v, sign), (y, w, -sign)):
-            op = Pauli("I" + selector + "I" + data).to_matrix()
-            require(np.array_equal(op @ vec, target * vec), "phase eigenstate")
-            for wire, axis in itertools.product(range(4), "XYZ"):
-                local = Pauli("I" * (3 - wire) + axis + "I" * wire).to_matrix()
-                require(np.vdot(vec, local @ vec) == 0, "single-wire witness")
-            control = Pauli("I" + selector + "IZ").to_matrix()
-            require(np.vdot(vec, control @ vec) == 0, "Z control")
-            raw = tower.moment_circuit(block, 2).remove_final_measurements(inplace=False)
-            np.testing.assert_allclose(Statevector(raw).data, vec / np.sqrt(32), atol=1e-12, rtol=0)
-            law = tower.law(phase.witness_circuit(block))
-            expectation = sum(p * (-1) ** (k & 5).bit_count() for k, p in enumerate(law))
-            require(abs(expectation - target) < 1e-12, "rotated measurement")
+    pairs = [(by_name[x], by_name[y], label) for x, y, label in phase.partners(blocks)]
+    parallel.ordered_map(check_pair, pairs, min_items=2)
 
 
 def test_reflection() -> None:
