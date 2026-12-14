@@ -4774,6 +4774,13 @@
       "run": "results/live/2026-12-14T050020.279895Z",
       "family": "pathion Gram phase retention",
       "question": "Does rotated parity beat every single computational-word decoder on matched phase pairs across eight Kingston placements with valid controls?"
+    },
+    {
+      "id": "ibm-kingston-gram-context",
+      "provider": "ibm",
+      "run": "results/live/2026-12-14T172745.680044Z",
+      "family": "pathion_gram_context",
+      "question": "Does selector-dependent parity response persist on the isolated target and change with spectator measurement, simultaneous operation or selector pulse history across matched Gram phases?"
     }
   ],
   "claims": [

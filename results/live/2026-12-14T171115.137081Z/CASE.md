@@ -1,6 +1,10 @@
 # Kingston selector history and matched phase contrasts
 
-Approval remains pending. One default IBM Open Plan job requests
+The owner approves the case at 8bc684655.
+
+> Approve one guarded attempt after green checks and merge. Stop on any failed gate or uncertain send.
+
+ One default IBM Open Plan job requests
 128 static circuits × 16,384 shots = 2,097,152 shots at 20 µs repetition
 delay. The timing model uses two seconds plus the sum of delay and
 scheduled gate bounds at 4 ns per tick over every shot. The dry plan
