@@ -57,3 +57,16 @@ def test_simultaneous_budget() -> None:
     risk = 2 * cells * math.exp(-2 * r.SHOTS * (1 / 40) ** 2)
     risk += 2 * r.WIDTH * 16 * 2**16 * math.exp(-2 * r.SHOTS * (3 / 80) ** 2)
     require(risk < 0.05, "family risk")
+
+
+def test_factorial_roster() -> None:
+    blocks = r.tower.basis_blocks()
+    expected = {(z, d, a) for z in (1, -1, 1j, -1j) for d in (1, -1) for a in (True, False)}
+    require(len(blocks) == 16 and {r.coordinates(b) for b in blocks} == expected, "factorial")
+    for block in blocks:
+        a, b, c, d = r.tower.block_matrix(block).ravel()
+        require(a in (1, -1) and d in (1, -1), "diagonal")
+        require(r.coordinates(block) == (b / a, d / a, a * d == b * c), "exact coordinates")
+    arms = [arm for _, arm in r.design()]
+    require((arms.count("rot"), arms.count("comp"), arms.count("null")) == (16, 16, 8), "arms")
+    require(len(r.names()[0]) == 57, "exposure")

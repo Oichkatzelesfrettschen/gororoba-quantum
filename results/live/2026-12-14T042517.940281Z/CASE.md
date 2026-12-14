@@ -89,6 +89,27 @@ coverage for this family under the shot model. Conditioning on health can change
 serial dependence limits the population interpretation. The physical
 replications share an execution window.
 
+For a computational decoder choosing the first label on set A, the
+accuracy is (1 + p(A) − q(A))/2. Taking the maximum gives
+(1 + TV(p,q))/2. The oracle therefore estimates the information
+available to any decoder of a single computational word. The two
+class errors each receive weight one half. The total union bound
+evaluates to 0.042867 rounded up.
+
+A narrower interpretation survives serial dependence. Within each
+arm let X_t be a bounded observation in actual acquisition order.
+Let m_t be its conditional expectation given its past. Conditional
+on that past, Hoeffding's lemma bounds the exponential moment of
+λ(X_t − m_t) by exp(λ²/8) for observations in [0,1]. Iteration and
+λ = 4ε give the same upper tail for the average of X_t − m_t.
+Apply the argument to the negative deviation and to every fixed
+subset indicator. The targets become path-dependent average
+conditional laws for the acquired sequences. The bounds on totals
+survive permutation of stored shots. They describe neither a
+stationary channel nor transfer to a future execution. A fixed
+sample size and complete retention remain essential. Health selection
+still precludes a conditional guarantee among passing jobs.
+
 A sufficient design alternative has all signed means above 0.10, all
 absolute control means at most 0.05, gains above 1/8 and assignment
 contrasts at least 0.85. On the covered event these margins imply

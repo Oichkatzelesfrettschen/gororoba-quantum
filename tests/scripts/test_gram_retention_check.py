@@ -75,3 +75,13 @@ def test_native_anchor() -> None:
     circuits[index].x(record["groups"][0]["replicas"][0]["initial_layout"][0])
     with pytest.raises(ValueError, match="anchor payload"):
         gram_transfer_check.check_anchor(circuits, record)
+
+
+def test_unsigned_plan(tmp_path: Path) -> None:
+    contract = json.loads((CASE / "case_meta.json").read_bytes())
+    contract["approval_quote"] = None
+    (tmp_path / "case_meta.json").write_text(json.dumps(contract))
+    (tmp_path / "CASE.md").write_bytes((CASE / "CASE.md").read_bytes())
+    (tmp_path / "record.json").write_bytes((CASE / "record.json").read_bytes())
+    with pytest.raises(ValueError, match="missing approval"):
+        gram_transfer_check._verify(CASE, tmp_path, standalone=False, retention=True, planning=False)
