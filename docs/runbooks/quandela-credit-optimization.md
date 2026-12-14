@@ -101,6 +101,9 @@ record the same rule from the first iterated jobs.
 
 ## Belenos gauge cases
 
+The [gauge case review](../archive/reviews/gauge-budget/record.md) checks the
+shot limits, usage windows and settlement assumptions.
+
 On 2026-12-14 UTC, two completed single-photon template jobs each advance
 the usage counter by one. Each window shows zero change in the sum of
 `credits` and `free_credits`. The second submission starts with the same
