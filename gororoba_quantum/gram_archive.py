@@ -55,7 +55,12 @@ def read_standalone(run: Path) -> Archive:
     return _read(run, standalone=True)
 
 
-def _read(run: Path, *, standalone: bool = False) -> Archive:
+def read_retention(run: Path) -> Archive:
+    """Bind the rotated basis and its single isolated circuit explicitly."""
+    return _read(run, retention=True)
+
+
+def _read(run: Path, *, standalone: bool = False, retention: bool = False) -> Archive:
     root = run.resolve(strict=True)
     digests = {}
 
@@ -86,9 +91,22 @@ def _read(run: Path, *, standalone: bool = False) -> Archive:
         "job binding",
     )
     family = group["group"]
+    if retention:
+        import gram_retention
+
+        require(
+            family == gram_retention.FAMILY
+            and shots == gram_retention.SHOTS
+            and len(group["replicas"]) == gram_retention.WIDTH
+            and group["backend"] == "ibm_kingston"
+            and plan["policy"]["isolated_reference"] is True
+            and receipt["shots"] == shots
+            and receipt["pubs"] == plan["execution_pubs"],
+            "retention acquisition",
+        )
     transfer = family == "pathion_gram_transfer"
     require(
-        (transfer or family == "pathion_gram_moment_basis")
+        (retention or transfer or family == "pathion_gram_moment_basis")
         and family == data["group"]
         and data["backend"] == group["backend"],
         "unsupported group",
@@ -133,6 +151,8 @@ def _read(run: Path, *, standalone: bool = False) -> Archive:
     keys = {b.name + f"_p{i}" for b in blocks for i in (1, 2)}
     if not standalone:
         keys.add(isolated)
+    if retention:
+        keys, isolated = gram_retention.names()
     if transfer:
         keys.update(("gram_readout_0", "gram_readout_1"))
     require(
@@ -180,7 +200,7 @@ def _read(run: Path, *, standalone: bool = False) -> Archive:
             if key.endswith(("_p1", "_p2")):
                 require(int(counts[:4].sum()) == shots * summary[j][key], "moment mismatch")
         samples[key] = x
-    if transfer:
+    if transfer or retention:
         for j, row in enumerate(summary):
             for bit in range(4):
                 a, b = (int(((samples[f"gram_readout_{v}"][j] >> bit) & 1).sum()) for v in (0, 1))

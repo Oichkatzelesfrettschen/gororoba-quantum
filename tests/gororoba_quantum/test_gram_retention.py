@@ -1,0 +1,55 @@
+"""Known vectors, phase loss, assignment collapse and integer decision boundaries."""
+
+import math
+
+import numpy as np
+import pytest
+
+import gram_retention as r
+from gram_decoder import require
+
+
+def fixture() -> dict[str, np.ndarray]:
+    group = r.group()
+    samples = {}
+    for m in group.members:
+        counts = np.rint(m.ideal * r.SHOTS).astype(int)
+        words = np.repeat(np.arange(16, dtype=np.uint8), counts)
+        samples[m.name] = np.tile(words, (r.WIDTH, 1))
+    _, isolated = r.names()
+    samples[isolated] = samples[group.members[0].name][:1].copy()
+    return samples
+
+
+def test_phase_controls() -> None:
+    samples = fixture()
+    report = r.evaluate(samples)
+    require(report["status"] == "support" and report["packed_minus_isolated"] == 0, "ideal")
+    require(report["delta_totals"] == [0, 0], "gauge")
+    _, isolated = r.names()
+    samples[isolated] ^= 1
+    require(r.evaluate(samples)["context_resolved"], "context")
+    samples[isolated.removesuffix("_isolated")] ^= 1
+    require(r.evaluate(samples)["status"] == "unresolved", "sign inversion")
+    samples["gram_readout_1"][0] = 0
+    require(r.evaluate(samples)["status"] == "void", "assignment")
+    del samples[isolated]
+    with pytest.raises(ValueError, match="membership"):
+        r.evaluate(samples)
+
+
+def test_binary_oracle() -> None:
+    x = np.zeros(16, dtype=np.int64)
+    x[0] = r.SHOTS
+    require(not r.decision(x, x[::-1], r.SHOTS, r.SHOTS)["separates"], "classical leakage")
+    for diff in (0, 2):
+        value = r.SHOTS // 8 + diff
+        require(r.decision(x, x, value, value)["separates"] == bool(diff), "strict boundary")
+
+
+def test_simultaneous_budget() -> None:
+    # At most 16 products, 16 controls, 16 common counts and 8 preparation means per site.
+    cells = r.WIDTH * 56 + 1
+    risk = 2 * cells * math.exp(-2 * r.SHOTS * (1 / 40) ** 2)
+    risk += 2 * r.WIDTH * 16 * 2**16 * math.exp(-2 * r.SHOTS * (3 / 80) ** 2)
+    require(risk < 0.05, "family risk")
