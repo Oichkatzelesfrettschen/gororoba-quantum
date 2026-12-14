@@ -1,0 +1,174 @@
+{
+  "cayley_dickson": [
+    {
+      "basis_products_bound": 16,
+      "coupling": 1,
+      "dimension": 4,
+      "first_coefficient": null,
+      "first_nonzero": null,
+      "negative_associators": 0,
+      "ordered_triples": 64,
+      "positive_associators": 0,
+      "zero_associators": 64
+    },
+    {
+      "basis_products_bound": 64,
+      "coupling": 1,
+      "dimension": 8,
+      "first_coefficient": 2,
+      "first_nonzero": [
+        1,
+        2,
+        4
+      ],
+      "negative_associators": 84,
+      "ordered_triples": 512,
+      "positive_associators": 84,
+      "zero_associators": 344
+    },
+    {
+      "basis_products_bound": 256,
+      "coupling": 1,
+      "dimension": 16,
+      "first_coefficient": 2,
+      "first_nonzero": [
+        1,
+        2,
+        4
+      ],
+      "negative_associators": 924,
+      "ordered_triples": 4096,
+      "positive_associators": 924,
+      "zero_associators": 2248
+    },
+    {
+      "basis_products_bound": 1024,
+      "coupling": 1,
+      "dimension": 32,
+      "first_coefficient": 2,
+      "first_nonzero": [
+        1,
+        2,
+        4
+      ],
+      "negative_associators": 7980,
+      "ordered_triples": 32768,
+      "positive_associators": 7980,
+      "zero_associators": 16808
+    }
+  ],
+  "evidence_kind": "exact_integer_and_rational_runtime_checks",
+  "python_version": "3.14.7",
+  "schema_version": 1,
+  "witnesses": {
+    "gram": {
+      "cross_term": "1",
+      "normalized_probabilities": [
+        "3/4",
+        "1/12",
+        "1/12",
+        "1/12"
+      ],
+      "overlap": "1/2",
+      "probability_sum": "1",
+      "squared_norm_of_sum": "3",
+      "squared_norms": [
+        "1",
+        "1"
+      ],
+      "u": [
+        "1",
+        "0",
+        "0",
+        "0"
+      ],
+      "v": [
+        "1/2",
+        "1/2",
+        "1/2",
+        "1/2"
+      ]
+    },
+    "interaction": {
+      "combined_count": 3,
+      "first_count": 1,
+      "ordinary_distributivity_counterexample": [
+        6,
+        8
+      ],
+      "pair_count": 1,
+      "second_count": 1
+    },
+    "ordinary_integer_equation": false,
+    "ordinary_integer_sum": 2,
+    "rounding": {
+      "displayed_inputs": [
+        1,
+        1
+      ],
+      "displayed_sum": 3,
+      "inputs": [
+        "7/5",
+        "7/5"
+      ],
+      "rule": "floor(value + 1/2)",
+      "sum_of_displays": 2
+    },
+    "saturation": {
+      "addition": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "cancellation_counterexample": {
+        "common_result": 2,
+        "left": [
+          2,
+          0
+        ],
+        "right": [
+          2,
+          1
+        ]
+      },
+      "carrier": [
+        "zero",
+        "one",
+        "at_least_two"
+      ],
+      "law_triples": 27,
+      "multiplication": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          2,
+          2
+        ]
+      ],
+      "nontrivial": true,
+      "one_plus_one": 2,
+      "three_numeral": 2
+    }
+  }
+}
