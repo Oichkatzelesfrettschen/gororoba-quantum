@@ -3088,7 +3088,11 @@
    "value": 59428,
    "script": "gororoba_quantum/live_run.py",
    "flag": "--seed-transpiler",
-   "experiment": "2026-12-13T200335.964588Z"
+   "experiment": "2026-12-13T200335.964588Z",
+   "resubmissions": [
+    "2026-12-13T214518.500248Z"
+   ],
+   "envelope": "results/live/2026-12-13T200335.964588Z/CASE.md"
   },
   {
    "record": "docs/evidence/anu_qrng/draw-2026-12-13T200237Z.json",
@@ -3096,7 +3100,11 @@
    "value": 32444,
    "script": "gororoba_quantum/live_run.py",
    "flag": "--seed-simulator",
-   "experiment": "2026-12-13T200335.964588Z"
+   "experiment": "2026-12-13T200335.964588Z",
+   "resubmissions": [
+    "2026-12-13T214518.500248Z"
+   ],
+   "envelope": "results/live/2026-12-13T200335.964588Z/CASE.md"
   },
   {
    "record": "docs/evidence/outshift_qrng/draw-2026-10-27T154654Z.json",

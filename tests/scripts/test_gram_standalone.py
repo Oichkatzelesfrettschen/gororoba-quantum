@@ -20,13 +20,23 @@ from pathion_gram_moment_tower import aligned, basis_blocks
 CASE = Path(__file__).resolve().parents[2] / "results/live/2026-12-13T200335.964588Z"
 
 
-def test_standalone() -> None:
+def test_standalone(tmp_path: Path) -> None:
     require(
         gram_transfer_check.verify_standalone(CASE, CASE, planning=True) == pytest.approx(2.391237632),
         "standalone invariant",
     )
-    with pytest.raises(ValueError, match="approval"):
-        gram_transfer_check.verify_standalone(CASE, CASE)
+    unsigned = tmp_path / CASE.name
+    unsigned.mkdir()
+    meta = json.loads((CASE / "case_meta.json").read_bytes())
+    meta["approval_quote"] = None
+    (unsigned / "case_meta.json").write_text(json.dumps(meta))
+    (unsigned / "record.json").write_bytes((CASE / "record.json").read_bytes())
+    require(
+        gram_transfer_check.verify_standalone(CASE, unsigned, planning=True) == pytest.approx(2.391237632),
+        "unsigned planning fixture",
+    )
+    with pytest.raises(ValueError, match="missing approval"):
+        gram_transfer_check.verify_standalone(CASE, unsigned)
     with pytest.raises(ValueError, match="exposure"):
         gram_transfer_check.verify(CASE, CASE, planning=True)
 

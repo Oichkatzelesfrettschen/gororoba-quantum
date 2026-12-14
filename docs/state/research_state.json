@@ -4760,6 +4760,13 @@
       "run": "results/live/2026-12-13T065549.035203Z",
       "family": "pathion Gram prefix transfer",
       "question": "Do agreement and vote recover every eligible binary label on the first 512 stored shots, and do masks 5 and 9 retain positive aligned means?"
+    },
+    {
+      "id": "ibm-kingston-gram-standalone",
+      "provider": "ibm",
+      "run": "results/live/2026-12-13T214659.303200Z",
+      "family": "pathion Gram standalone transfer",
+      "question": "Do both parity rules classify all 16 patterns on every placement in a separate 512-shot Kingston acquisition with valid controls?"
     }
   ],
   "claims": [
