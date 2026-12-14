@@ -7,6 +7,7 @@ import json
 import os
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -34,6 +35,12 @@ def programs(circuits: list[Any], pubs: list[dict[str, Any]]) -> dict[str, Any]:
         arm, task = key.split("_", 1)
         wires = layout if arm in ("joint", "read") else layout[4:] if arm == "reference" else layout[:4]
         require(c.name == pub["name"] and [(r.name, r.size) for r in c.cregs] == [("g0_r0_c", len(wires))], "register")
+        first = next(i for i, op in enumerate(c.data) if op.operation.name == "measure")
+        end = c.data[first - 1]
+        require(
+            first > 0 and end.operation.name == "barrier" and {c.find_bit(q).index for q in end.qubits} == set(wires),
+            "terminal barrier",
+        )
         if task.startswith("xx_"):
             trace = [op.operation.name for op in c.data if c.qubits[58] in op.qubits]
             one = task[3:] in {design.retention.preparation(j) for j in range(16) if j & 4}
@@ -96,6 +103,12 @@ def verify(case: Path, run: Path, planning: bool = False) -> float:
         require(
             run.resolve() == case.resolve() and record["state"] == "planned" and "submission" not in record, "plan only"
         )
+    elif record["state"] == "planned":
+        require(
+            run.resolve() != case.resolve() and "submission" not in record and "pre_send_check_command" not in record,
+            "distinct dry comparison",
+        )
+        require(record["backends"]["ibm_kingston"]["operational"] is True, "operational")
     ibm = meta["ibm"]
     require(
         meta["case_id"] == "kingston-gram-context"
@@ -217,6 +230,7 @@ def verify(case: Path, run: Path, planning: bool = False) -> float:
         ok, why = check("ibm", run)
         require(ok, why)
     if record["state"] != "planned" or "submission" in record or "pre_send_check_command" in record:
+        require(record["pre_send_check_command"] == ibm["check_cmd"], "submission check")
         require(record["submission"]["planned_backends"] == ["ibm_kingston"], "backend")
         for check in (preflight_check.fresh_read, preflight_check.health):
             ok, why = check("ibm", run)
@@ -334,6 +348,7 @@ def report(run: Path) -> dict[str, Any]:
             if arm == "joint":
                 lag[key].append(gram_contrasts.adjacency(series >> 4, j))
         require(isinstance(executed["calibration"], str) and bool(executed["calibration"]), "calibration")
+        require(datetime.fromisoformat(executed["calibration"]).utcoffset() is not None, "calibration timezone")
         calibrations.add(executed["calibration"])
         (law,) = data["measured"][key]
         dense = np.asarray(law_encoding.dense(law))

@@ -95,6 +95,9 @@ def analyze(hist: dict[str, np.ndarray]) -> dict[str, Any]:
         )
     paired_echo = [marginal(hist, "paired", "xx_" + retention.preparation(j)) for j in (0, 15)]
     paired_assignment = [int((paired_echo[1] - paired_echo[0]) @ ((np.arange(16) >> k) & 1)) for k in range(4)]
+    minimum_correct["idle_spectator"] = min(
+        int(row.reshape(16, 16)[0].sum()) for key, row in hist.items() if key.startswith("read_")
+    )
     healthy = all(5 * min(row["assignment"]) >= 4 * n for row in out.values())
     healthy = healthy and 5 * min(paired_assignment) >= 4 * n and 4 * min(minimum_correct.values()) >= 3 * n
     small = {

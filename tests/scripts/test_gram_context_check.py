@@ -112,7 +112,7 @@ def test_acquisition(tmp_path: Path) -> None:
             ),
         )
         data["executed"][k] = dict(
-            pub=p["name"], shots=N, calibration="synthetic", calibration_changed_during_shots=False
+            pub=p["name"], shots=N, calibration="2026-12-14T00:00:00+00:00", calibration_changed_during_shots=False
         )
         data["measured"][k] = [(counts / N).tolist()]
     (base / "acquisition-index.json").write_text(json.dumps(dict(job_id=job, files=files)))
@@ -155,3 +155,19 @@ def test_mixed_and_adjacent() -> None:
     require(analysis.analyze(hist)["health"] == "void", "comparator mixed preparation")
     row = adjacency(np.array([0, 0, 4, 4, 0, 0]), 0)
     require(row == dict(errors=2, adjacent=1, numerator=1, denominator_squared=36), "adjacency")
+
+
+def test_idle_spectator() -> None:
+    hist = ideal()
+    key = "read_" + gram_retention.preparation(0)
+    hist[key] = np.roll(hist[key], 240)
+    require(analysis.analyze(hist)["health"] == "void", "spectator")
+
+
+@pytest.mark.audit
+def test_barrier() -> None:
+    circuits = qpy.load(io.BytesIO(run_archive.read_archive(CASE)))
+    c = circuits[0]
+    del c.data[next(i for i, x in enumerate(c.data) if x.operation.name == "measure") - 1]
+    with pytest.raises(ValueError, match="terminal barrier"):
+        check.programs(circuits, json.loads((CASE / "record.json").read_bytes())["execution_pubs"])

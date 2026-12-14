@@ -88,3 +88,17 @@ Under uniform permutation of 17 error locations the expected adjacent
 count is 17 × 16 / 8192. A single pair can dominate this screen.
 This diagnostic weakens the large positive stored-lag hypothesis on
 wire 58. It supplies neither an independence test nor device chronology.
+
+## A calibration-only explanation
+
+All 16 preparation records in the [collection](../../../results/live/2026-12-14T050020.279895Z/collect.json)
+give wire 58 probabilities P(1|0) = 0.0283203125 and P(0|1) = 0.013671875.
+A fixed channel at those point estimates predicts 1856 and 896 selector
+errors per 65536 preparations of each class. Including double flips,
+the observed counts are 7148 + 248 = 7396 and 1908 + 67 = 1975.
+The excess asymmetry beyond the calibration prediction is therefore
+5421 − 960 = 4461 counts. This comparison concerns marginal errors.
+The exclusive contribution to parity omits the double flips.
+Calibration uncertainty and time variation remain outside this point
+comparison. A preparation-dependent channel can fit all rows exactly
+and needs held-out states or contexts to test transfer.

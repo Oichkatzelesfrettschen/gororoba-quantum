@@ -99,13 +99,13 @@ Reject changed native programs, wire order, seeds, backend, account,
 budget or exposure. Earlier planning exposes context-dependent native
 synthesis. Symmetric barriers after two-wire operations preserve the
 matched projections in the archived program. Matching gates leaves
-physical timing free. Require placement score at least 0.65, readout
+physical timing free.
 The timing estimate uses the compiled Target critical path including
 measurement. The allowance covers modeled overhead, with residual
 scheduler and reset time uncertain. All XX entries follow baseline
 entries in the submitted list. A block shift can imitate history.
 Record selector adjacency per preparation as an exploratory diagnostic.
-error at most 0.04, compiled ideal validation, forecast endpoint
+Require placement score at least 0.65, readout error at most 0.04, compiled ideal validation, forecast endpoint
 contrasts at least 0.90, mixed-word bit success at least 0.75 and
 forecast signed products at least 0.50.
 Use fresh backend health and quota checks at submission. Reject incomplete
@@ -113,7 +113,8 @@ custody, a calibration change during shots or histogram disagreement.
 Require one recorded calibration across the job. Any measured endpoint
 contrast below 0.80 in any of eight tables, or a prepared-bit success
 rate below 0.75 for any bit and any word, voids
-directional interpretation. Assess the registered family before exploring
+directional interpretation. Also require the idle spectator word to be
+zero on at least 75 percent of shots in every read circuit. Assess the registered family before exploring
 additional contrasts.
 
 ```sh
@@ -133,3 +134,22 @@ default account. The approved wrapper uses these same arguments.
 ```sh
 "$PYTHON" live_run.py --out ../results/live --groups pathion_gram_context --backends ibm_kingston --shots 16384 --rep-delay 0.00002 --max-execution-seconds 90 --max-total-execution-seconds 90 --reserve-seconds 30 --min-remaining-seconds 30 --pin-layout ibm_kingston:51,50,58,52,65,64,77,66 --max-replicas 1 --no-isolated-reference --seeds 1 --simulation-threads 3 --seed-transpiler qrng:docs/evidence/anu_qrng/draw-2026-12-14T163805Z.json#0 --seed-simulator qrng:docs/evidence/anu_qrng/draw-2026-12-14T163805Z.json#1
 ```
+
+## Cost and sensitivity checks
+
+The [earlier pricing comparison](../2026-11-29T063605.864320Z/CASE.md)
+gives 23/16.9 as the basis for 1.36. The reserve stays outside the
+90-second cap. Admission requires at least 120 seconds remaining.
+The historical interaction is a difference of differences, 4988/65536.
+Dividing both the estimate and its radius by four gives the regression
+coefficient comparison. At 80 percent transfer the contrast is 0.06089
+against 0.04944. A context difference of interactions needs more than
+0.09375 to resolve direction. The job can miss a change of historical
+size between contexts.
+
+The dry simulation gives 441 ± 810 counts for joint interaction,
+95 ± 573 for joint D(−i) and −1560 ± 2173 for the isolated selector
+term. All three include zero. They describe the planning noise model.
+The hardware test asks whether the earlier excess survives that model's
+failure to reproduce it. The experiment can return three unresolved
+directions even when every control passes.
