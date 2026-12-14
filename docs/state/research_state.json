@@ -4767,6 +4767,13 @@
       "run": "results/live/2026-12-13T214659.303200Z",
       "family": "pathion Gram standalone transfer",
       "question": "Do both parity rules classify all 16 patterns on every placement in a separate 512-shot Kingston acquisition with valid controls?"
+    },
+    {
+      "id": "ibm-kingston-gram-retention",
+      "provider": "ibm",
+      "run": "results/live/2026-12-14T050020.279895Z",
+      "family": "pathion Gram phase retention",
+      "question": "Does rotated parity beat every single computational-word decoder on matched phase pairs across eight Kingston placements with valid controls?"
     }
   ],
   "claims": [
