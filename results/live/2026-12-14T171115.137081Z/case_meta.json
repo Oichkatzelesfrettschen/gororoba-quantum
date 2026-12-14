@@ -24,11 +24,11 @@
     "Incomplete or mismatched archive, calibration change within or across circuits, any assignment contrast below 0.8 or prepared-bit or idle spectator word success below 0.75"
   ],
   "stopping_rule": "One job. Stop on any refusal or uncertain send.",
-  "approval_quote": null,
+  "approval_quote": "Approve one guarded attempt after green checks and merge. Stop on any failed gate or uncertain send.",
   "ibm": {
     "account": "default",
     "family": "pathion_gram_context",
-    "rep_delay_s": 0.00002,
+    "rep_delay_s": 2e-05,
     "max_execution_seconds": 90,
     "max_total_execution_seconds": 90,
     "reserve_seconds": 30,

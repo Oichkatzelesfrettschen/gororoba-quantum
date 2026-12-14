@@ -3154,7 +3154,8 @@
    "flag": "--seed-transpiler",
    "experiment": "2026-12-14T164516.620863Z",
    "resubmissions": [
-    "2026-12-14T171115.137081Z"
+    "2026-12-14T171115.137081Z",
+    "2026-12-14T172713.014203Z"
    ],
    "envelope": "results/live/2026-12-14T171115.137081Z/CASE.md"
   },
@@ -3166,7 +3167,8 @@
    "flag": "--seed-simulator",
    "experiment": "2026-12-14T164516.620863Z",
    "resubmissions": [
-    "2026-12-14T171115.137081Z"
+    "2026-12-14T171115.137081Z",
+    "2026-12-14T172713.014203Z"
    ],
    "envelope": "results/live/2026-12-14T171115.137081Z/CASE.md"
   },

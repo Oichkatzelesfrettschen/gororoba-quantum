@@ -4,6 +4,28 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/gram_context_check.py results/live/2026-12-14T171115.137081Z --report results/live/2026-12-14T172745.680044Z | cmp - results/live/2026-12-14T172745.680044Z/context.json",
+      "name": "core-gram-context",
+      "seconds": 25,
+      "workers": 3,
+      "replays": [
+        "results/live/2026-12-14T172745.680044Z/context.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/gram_selector_rates.py results/live/2026-12-14T171115.137081Z results/live/2026-12-14T172745.680044Z | cmp - results/live/2026-12-14T172745.680044Z/rates.json",
+      "name": "core-gram-selector-rates",
+      "seconds": 25,
+      "workers": 3,
+      "replays": [
+        "results/live/2026-12-14T172745.680044Z/rates.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/gram_phase_replay.py --check docs/evidence/gram-phase-pairs/result.json",
       "name": "core-gram-phase-pairs",
       "seconds": 7,
