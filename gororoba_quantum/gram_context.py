@@ -35,12 +35,9 @@ def build(item: tuple[Member, str, bool]) -> Member:
         qc.x(2)
         qc.barrier(2)
     body = task.circuit.remove_final_measurements(inplace=False)
-    if arm != "reference":
-        qc.compose(body, qubits=list(range(4)), inplace=True)
-    if arm in ("reference", "joint"):
-        # Keep spectator compilation local to each two-wire block across packing contexts.
+    for offset in [0, 4] if arm == "joint" else [4] if arm == "reference" else [0]:
         for inst in body.data:
-            wires = [4 + body.find_bit(q).index for q in inst.qubits]
+            wires = [offset + body.find_bit(q).index for q in inst.qubits]
             qc.append(inst.operation, wires)
             if len(wires) == 2:
                 qc.barrier(*wires)
