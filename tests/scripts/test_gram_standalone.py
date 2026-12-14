@@ -6,6 +6,7 @@ import itertools
 import json
 from pathlib import Path
 
+import check_case_contract
 import gram_transfer_check
 import numpy as np
 import pytest
@@ -20,13 +21,37 @@ from pathion_gram_moment_tower import aligned, basis_blocks
 CASE = Path(__file__).resolve().parents[2] / "results/live/2026-12-13T200335.964588Z"
 
 
-def test_standalone() -> None:
+def test_standalone(tmp_path: Path) -> None:
     require(
         gram_transfer_check.verify_standalone(CASE, CASE, planning=True) == pytest.approx(2.391237632),
         "standalone invariant",
     )
-    with pytest.raises(ValueError, match="approval"):
-        gram_transfer_check.verify_standalone(CASE, CASE)
+    require(
+        gram_transfer_check.verify_standalone(CASE, CASE) == pytest.approx(2.391237632),
+        "signed case passes the offline contract",
+    )
+    unsigned = tmp_path / CASE.name
+    unsigned.mkdir()
+    meta = json.loads((CASE / "case_meta.json").read_bytes())
+    (unsigned / "record.json").write_bytes((CASE / "record.json").read_bytes())
+    (unsigned / "case_meta.json").write_bytes((CASE / "case_meta.json").read_bytes())
+    require(
+        gram_transfer_check.verify_standalone(CASE, unsigned) == pytest.approx(2.391237632),
+        "the temporary fixture passes before removing approval",
+    )
+    meta["approval_quote"] = None
+    (unsigned / "case_meta.json").write_text(json.dumps(meta))
+    require(
+        gram_transfer_check.verify_standalone(CASE, unsigned, planning=True) == pytest.approx(2.391237632),
+        "unsigned planning fixture",
+    )
+    require(
+        check_case_contract.check_case_dir(unsigned, require_approval=True)
+        == ["approval_quote: a quoted approval is required"],
+        "only the missing approval invalidates the unsigned fixture",
+    )
+    with pytest.raises(ValueError, match="missing approval"):
+        gram_transfer_check.verify_standalone(CASE, unsigned)
     with pytest.raises(ValueError, match="exposure"):
         gram_transfer_check.verify(CASE, CASE, planning=True)
 

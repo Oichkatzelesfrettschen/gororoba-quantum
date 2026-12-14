@@ -4760,6 +4760,13 @@
       "run": "results/live/2026-12-13T065549.035203Z",
       "family": "pathion Gram prefix transfer",
       "question": "Do agreement and vote recover every eligible binary label on the first 512 stored shots, and do masks 5 and 9 retain positive aligned means?"
+    },
+    {
+      "id": "ibm-kingston-gram-standalone",
+      "provider": "ibm",
+      "run": "results/live/2026-12-13T214659.303200Z",
+      "family": "pathion Gram standalone transfer",
+      "question": "Do both parity rules classify all 16 patterns on every placement in a separate 512-shot Kingston acquisition with valid controls?"
     }
   ],
   "claims": [
@@ -19282,6 +19289,58 @@
         "ibm-fez-pathion-gram-moment-basis",
         "ibm-marrakesh-pathion-gram-moment-basis",
         "ibm-kingston-gram-prefix"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "kingston-gram-standalone-health",
+      "statement": "On Kingston, qubit 124 yields assignment contrast 378/512 against the required 410/512. The rule voids the standalone acquisition.",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "boundary": "The established decision is the health void. The measured signs are descriptive. Joint transfer remains open. These controls cannot isolate the cause of the assignment discrepancy.",
+      "evidence": [
+        {
+          "path": "results/live/2026-12-13T200335.964588Z/CASE.md",
+          "sha256": "ff705ee172802e2a5b8f1da47e88820e2d27df7617c262fc275027650bf42e5f"
+        },
+        {
+          "path": "results/live/2026-12-13T200335.964588Z/case_meta.json",
+          "sha256": "e7b8702d45bcc52dcf4fb2968eac3742f7a2f7b4e7b6f1899a58c6dfcd902499"
+        },
+        {
+          "path": "results/live/2026-12-13T214659.303200Z/collect.json",
+          "sha256": "3fc9aa4aaa44d6690c37cd5e397b0124ff9334dbdc5a681a506303c26939ee9f"
+        },
+        {
+          "path": "results/live/2026-12-13T214659.303200Z/STANDALONE.md",
+          "sha256": "8f9b3693ce5558fad17e36a6de83780cf16c5a14e85b12b5bbfcd82df5ec3b28"
+        },
+        {
+          "path": "results/live/2026-12-13T214659.303200Z/raw/dcfh52dorb1c738v77p0/acquisition-index.json",
+          "sha256": "6ee47ae5402c5ebf721dadfe4fce9e2c05d7472224301ab599163d097f3754d0"
+        },
+        {
+          "path": "results/live/2026-12-13T214659.303200Z/record.json",
+          "sha256": "9519317b68cc4e3de8f49c4bddec7ec9f7f5054310b709a7231deb76c8197707"
+        },
+        {
+          "path": "results/live/2026-12-13T214518.500248Z/approval-consumed.json",
+          "sha256": "26f4cf7e01188309a925bd9b7084ad7ec81b539c70b1fda7ab8898f2d4b0a3b9"
+        }
+      ],
+      "documents": [
+        "results/live/2026-12-13T200335.964588Z/CASE.md",
+        "results/live/2026-12-13T214659.303200Z/STANDALONE.md"
+      ],
+      "gates": {
+        "core-281": "admission"
+      },
+      "acquisitions": [
+        "ibm-kingston-gram-standalone"
       ],
       "assumptions": [],
       "depends_on": [],

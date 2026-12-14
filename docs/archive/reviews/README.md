@@ -7,6 +7,7 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [Standalone Gram health](gram-standalone-health/record.md) | Assignment contrast, approval controls and the calibration replay |
 | [Quandela submission state](quandela-descriptor-state/record.md) | Descriptor transport, lock location, crash durability and reviewed attempt replay |
 | [Strict Gram tail](gram-tail-series/record.md) | Threshold continuity, complex blocks, recursive traces and quadrature controls |
 | [Slice certificates](slice-certificates/record.md) | Stability costs, shear control, newest-unit lift and kernel compression |
