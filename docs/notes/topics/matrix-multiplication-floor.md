@@ -48,7 +48,8 @@ these sizes, and nothing at 9/4 is implementable.
   exponent near 2.9 and the GL_3(F_2) orbit reduction of MATH-88 decide the cost; the 9/4 bound does not.
 - Transferable tool, open: the fractional symmetrized tensor value V_tau of Dogan et al. (Corollary 4.9) bounds the
   asymptotic rank of any tensor, so it applies to the structure tensor of A_n, a twisted group algebra of Z_2^n with a
-  non-bilinear cocycle (ledger A5-648). No paper treats a twisted group algebra; the flattening rank 2^n is the trivial
+  sign cochain (ledger A5-648). Its coboundary measures nonassociativity
+  ([tensor arithmetic](tensor-arithmetic.md)). The flattening rank 2^n is the trivial
   lower bound, and C (x) H = M_2(C) makes the complexified quaternion product the 2 x 2 matrix product (rank 7).
   Computing V_tau or the border rank of the octonion and sedenion structure tensors is a candidate question with a
   falsifier: a decomposition below the bound it predicts.

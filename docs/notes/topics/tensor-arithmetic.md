@@ -126,6 +126,12 @@ For **one** wire product on exactly three distinct sites write l_ij for distance
 p_i=(l_ij+l_ik-l_jk)/2. These weights are nonnegative, p_i+p_j=l_ij, and sum to Delta.
 Each cut capacity is the sum of incident log sizes. Weight the three cut inequalities by p_i.
 The cost is at least Delta log2(D f) when f>0. On N copies substitute D^N for D.
+The same bound allows intermediate sites. Center an open disk of radius p_i at each terminal.
+The interiors are disjoint since the radii sum pairwise to the distances. Every concentric
+cut at radius between 0 and p_i isolates terminal i. Integrate crossing capacities over
+these radii and sum over i. A straight wire pays for at least the radial difference of its
+endpoints clipped at p_i inside each disk, since distance varies at speed at most one.
+Disjoint interiors charge each piece of wire at most once. This also covers a zero radius.
 For a **sum** different summands can witness different cuts. Freezing the opposite leg
 of the longest edge instead gives one supplied product of cost at least
 diameter times log2(D^N f / number of summands) for f>0. Indeed after freezing, the
@@ -145,7 +151,7 @@ restriction gives a different target and its cost alone is weaker.
   log2 of the full entry count, plus Delta log2 3. Eight-by-eight Z_ij=16^(i-j)
   has rank one. Cancel its lower triangle by multiples of 16 and its upper triangle
   by a small residual. The output requires b=28 at q=4. Keep map heights separate.
-- First bind the pure Gram convention to the proof by testing every matrix unit on
+- Compare the packed pure rows with independent single-entry perturbations on
   small dimensions. Extend the halving proof to an inverse with residual checks at
   each precision. Reject odd trace and a doubled mixed row. Compare oriented phases
   against the existing box-kite census before extending any retained certificate.

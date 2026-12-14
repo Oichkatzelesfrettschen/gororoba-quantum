@@ -1,6 +1,7 @@
 """Compare signed restrictions, associator residues and the original Gram rows over exact rings."""
 
 from collections import Counter
+from fractions import Fraction
 from itertools import product
 
 import pytest
@@ -81,3 +82,40 @@ def test_restrictions(dim: int) -> None:
         row = wire_label(dim, x, z)
         check(row.first == x and row.second == z)
         check(cd_sign(dim, x, y) * row.output_sign * (x ^ y == row.output) == int(y == z))
+
+
+def test_denominator_budget() -> None:
+    dim, radix = 8, 16
+    z = [[Fraction(radix) ** (i - j) for j in range(dim)] for i in range(dim)]
+    scale = max(x.denominator for row in z for x in row)
+    check(scale == 2**28)
+    check(fmpz_mat([[int(scale * x) for x in row] for row in z]).rank() == 1)
+    squared = Fraction(0)
+    for i, j in product(range(dim), repeat=2):
+        x = z[i][j]
+        g = -x if i > j else Fraction(0)
+        error = -x if i < j else Fraction(0)
+        check(g % radix == 0 and x + g + error == int(i == j))
+        squared += error**2
+    check(0 < squared / dim < Fraction(1, radix**2 - 1))
+
+
+def test_binary_code() -> None:
+    code = {(a, b, a, a ^ b) for a, b in product(range(2), repeat=2)}
+    for cut, expected in enumerate((2, 4, 2), start=1):
+        rows, cols = {x[:cut] for x in code}, {x[cut:] for x in code}
+        block = [[int(r + c in code) for c in sorted(cols)] for r in sorted(rows)]
+        check(len(rows) * len(cols) == expected * len(code))
+        check(fmpz_mat(block).rank() == nmod_mat(block, 2).rank() == expected)
+
+
+def test_walsh() -> None:
+    dim = 4
+    for a, b, c in product(range(dim), repeat=3):
+        unsigned, signed = 0, 0
+        for i, j in product(range(dim), repeat=2):
+            phase = (a & i) ^ (b & j) ^ (c & (i ^ j))
+            term = (-1) ** phase.bit_count()
+            unsigned += term
+            signed += term * cd_sign(dim, i, j)
+        check(unsigned == dim**2 * int(a == b == c) and signed != 0)
