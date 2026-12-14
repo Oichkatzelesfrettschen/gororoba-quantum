@@ -40,12 +40,19 @@ differences. All 12 selector and product change intervals fit inside
 read increment and remains unsupported. The small-change decision
 covers asymmetries on these tiles. It leaves total error and wider
 packing open.
+The absolute five-point margin exceeds the observed target asymmetry.
+Even cancellation of the isolated asymmetry can satisfy the criterion.
+The result gives no relative preservation guarantee.
 
 The joint factor and interaction coefficients are respectively
 (225 − 91)/65536 and (225 + 91)/65536 under the registered phase coding.
 The four-block rotated mean remains positive in every view. The joint
-target gives 55662 ± 1087 over 65536. A positive rotated signal and
-unresolved modulation of the computational score coexist.
+target gives 55662 ± 1087 over 65536.
+The four joint signed totals are 13302, 14146, 14096 and 14118,
+each over 16384 shots. The first two use −i and the last two use +i.
+Within each phase the positive factorization comes first. The registered
+interaction is four times the regression coefficient.
+Modulation of the computational score remains unresolved.
 
 ## Why the direction changes
 
@@ -64,6 +71,8 @@ has the opposite direction in both calibration and observation.
 Calibration, synthesis and packing all change between jobs. The
 comparison weakens a fixed positive wire bias and leaves the physical
 cause open.
+The four-percent admission threshold applies to the calibration field.
+Measured preparation errors have a separate health rule.
 
 ## Exploratory error rates
 
@@ -79,6 +88,13 @@ difference. A decoder that tracks only the disparity misses this loss.
 | Target alone | 12469 | 14216 | +1747 |
 | Joint target | 11664 | 14121 | +2457 |
 | Joint comparator | 1893 | 1871 | −22 |
+| Target with idle spectator measured | 10878 | unavailable | unavailable |
+| Comparator alone | 1823 | unavailable | unavailable |
+
+The read baseline has 1591 fewer selector errors than the isolated
+target. This shift rivals the XX increment. The study lacks XX matches
+for read and reference. The 12 exploratory intervals cover only the
+three views with both pulse conditions.
 
 Every prepared word shows an increase on wire 58 in both contexts.
 The isolated increases range from 48 to 197 per 16384 and joint

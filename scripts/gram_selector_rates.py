@@ -1,6 +1,7 @@
 """Replay the exploratory marginal error comparison after the registered Kingston analysis."""
 
 import argparse
+import hashlib
 import json
 import sys
 from fractions import Fraction
@@ -23,12 +24,19 @@ def rates(measured: dict[str, Any]) -> dict[str, Any]:
     n = context.SHOTS
     words = np.arange(16)
     flips = ((words[:, None, None] ^ words[None, :, None]) >> np.arange(4)) & 1
-    out = {}
-    for arm in ("target", "joint", "paired"):
+    out: dict[str, Any] = {}
+    for arm in ("target", "joint", "paired", "read", "reference"):
         prefix = "joint" if arm == "paired" else arm
         counts = []
-        for pulse in ("", "xx_"):
-            rows = np.array([measured[prefix + "_" + pulse + gram_retention.preparation(j)][0] for j in range(16)])
+        for pulse in ("",) if arm in ("read", "reference") else ("", "xx_"):
+            replicas = [measured[prefix + "_" + pulse + gram_retention.preparation(j)] for j in range(16)]
+            require(all(len(r) == 1 for r in replicas), "single replica")
+            rows = np.array([r[0] for r in replicas])
+            require(
+                rows.shape == (16, 16 if arm in ("target", "reference") else 256)
+                and bool(np.all((0 <= rows) & (rows <= 1))),
+                "shape or range",
+            )
             exact = np.rint(rows * n).astype(np.int64)
             require(
                 bool(
@@ -38,9 +46,12 @@ def rates(measured: dict[str, Any]) -> dict[str, Any]:
                 ),
                 "count grid",
             )
-            if arm != "target":
+            if arm in ("read", "joint", "paired"):
                 exact = exact.reshape(16, 16, 16).sum(axis=2 if arm == "paired" else 1)
             counts.append(np.einsum("ij,ijk->ik", exact, flips))
+        if len(counts) == 1:
+            out[arm] = dict(baseline=counts[0].sum(axis=0).tolist())
+            continue
         base, extra = counts
         difference = extra - base
         # Each of 32 signed bit scores has weight 1/32, since error = (1 - sign)/2.
@@ -64,5 +75,7 @@ if __name__ == "__main__":
         registered["health"] == "pass" and registered == json.loads((args.run / "context.json").read_bytes()),
         "registered replay",
     )
-    _, data = json.loads((args.run / "collect.json").read_bytes())
+    raw = (args.run / "collect.json").read_bytes()
+    require(hashlib.sha256(raw).hexdigest() == registered["digests"]["collect.json"], "collection digest")
+    _, data = json.loads(raw)
     print(json.dumps(dict(job=registered["job"], exploratory=rates(data["measured"])), indent=2, sort_keys=True))
