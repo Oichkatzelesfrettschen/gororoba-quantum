@@ -514,3 +514,122 @@ def test_detached_worktree_snapshot_ids_are_distinct(root: Path) -> None:
     inventory = plan_inventory.scan(root, True)
     if len({row["id"] for row in inventory["worktrees"]}) != 2:
         raise RuntimeError("detached worktrees at identical HEAD need distinct identities")
+
+
+def test_section_receipt(root: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    note = root / "context.md"
+    section = "## Radial\npass\n```md\n \t```\n## Example\n```\n### Kernel\nmatch\n"
+    note.write_text("# Plan\n" + section + "## Other\n")
+    ref = "context.md#heading=Radial"
+    invoke(root, "digest", ref)
+    printed = capsys.readouterr().out.split()[0]
+    if printed != hashlib.sha256(section.encode()).hexdigest():
+        raise RuntimeError("digest must include children and fenced content")
+    item = plan()
+    step = item["steps"][0]
+    step.update(state="done", receipts=[receipt(root, item, step)])
+    step["receipts"][0]["evidence"] = [{"ref": ref, "sha256": printed}]
+    records.validate(root, {item["id"]: item})
+    note.write_bytes(("# Changed\n" + section + "## Sibling\n").encode() + b"\xff")
+    if records.receipt_freshness(root, item):
+        raise RuntimeError("a sibling edit staled the receipt")
+    for content in (section.replace("match", "different"), section * 2, "# Removed\n"):
+        note.write_text(content)
+        if records.receipt_freshness(root, item) != [f"{step['id']}: revalidation required for {ref}"]:
+            raise RuntimeError("changed, ambiguous and missing sections must stale the receipt")
+
+
+def test_radial_review_clauses(root: Path) -> None:
+    item = plan()
+    step = item["steps"][0]
+    clauses = ["both commands exit 0", "kernel digest matches bit for bit"]
+    first = receipt(root, item, step) | {"result": " and ".join(clauses)}
+    step.update(state="done", receipts=[first])
+    tracker.publish(root, {}, item)
+    path = records.DIRECTORY / (item["id"] + ".json")
+    rerun = first.copy()
+    first["required_clauses"] = clauses
+    rerun["observed_at"] = "2026-10-24T12:00:00Z"
+    step["receipts"].append(rerun)
+    for result in ("Stability passes.", *clauses, "both commands exit 0.5 and kernel digest matches bit for bit"):
+        rerun["result"] = result
+        (root / path).write_text(records.encoded(item))
+        with pytest.raises(ValueError, match="missing required clause"):
+            invoke(root, "check")
+    rerun["result"] = f"Rerun confirms {clauses[1]}. Also, {clauses[0]}."
+    (root / path).write_text(records.encoded(item))
+    invoke(root, "check")
+    base = commit(root, "plans: preserve radial review wording")
+    backdated = rerun | {"observed_at": "2026-10-22T12:00:00Z", "result": "Stability passes."}
+    step["receipts"].append(backdated)
+    with pytest.raises(ValueError, match="predates required clauses"):
+        records.validate(root, {item["id"]: item})
+    step["receipts"].pop()
+    step["receipts"].insert(0, backdated)
+    if not any("precedes required" in issue for issue in tracker.closure_findings(root, {item["id"]: item}, base)):
+        raise RuntimeError("inserting before a declaration bypasses its clauses")
+    step["receipts"].pop(0)
+    first.pop("required_clauses")
+    rerun["result"] = "Stability passes."
+    tracker.publish(root, {}, item)
+    commit(root, "plans: remove review requirements")
+    with pytest.raises(ValueError, match="removed receipt with required clauses"):
+        invoke(root, "check", "--base", base)
+
+    if not any("removed receipt" in issue for issue in tracker.closure_findings(root, {}, base)):
+        raise RuntimeError("deleting a plan hides its required clauses")
+
+
+def test_kernel_replay_contract(root: Path) -> None:
+    item = plan()
+    step = item["steps"][0]
+    observation = {
+        "observed_at": "2026-10-23T12:00:00Z",
+        "map_scale_exit": 0,
+        "fingerprint_exit": 0,
+        "baseline_sha256": "a" * 64,
+        "kernel_sha256": "a" * 64,
+    }
+    ref = "runs/v1.0/run.JSON"
+    path = root / ref
+    path.parent.mkdir(parents=True)
+    path.write_text(records.encoded(observation))
+    commit(root, "fixture: record kernel comparison")
+    first = receipt(root, item, step)
+    first.update(kernel_replay=ref, result="Both commands exit 0. Kernel digest matches bit for bit.")
+    first["evidence"].append({"ref": ref, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+    step.update(state="done", receipts=[first])
+    records.validate(root, {item["id"]: item})
+    base = plan_inventory.git(root, "rev-parse", "HEAD")
+    for key, bad in (
+        ("map_scale_exit", 1),
+        ("fingerprint_exit", -1),
+        ("fingerprint_exit", False),
+        ("map_scale_exit", 0.0),
+        ("kernel_sha256", "b" * 64),
+        ("baseline_sha256", "invalid"),
+        ("kernel_sha256", None),
+    ):
+        mutant = observation | {key: bad}
+        if bad is None:
+            del mutant[key]
+        path.write_text(records.encoded(mutant))
+        first["evidence"][-1]["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+        first["revision"] = commit(root, "fixture: mutate kernel evidence")
+        if not any("kernel replay" in line for line in tracker.closure_findings(root, {item["id"]: item}, base)):
+            raise RuntimeError(f"accepted invalid kernel replay {key}={bad}")
+    path.write_text(records.encoded(observation))
+    first["evidence"][-1]["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    with pytest.raises(ValueError, match="kernel replay"):
+        records.check_kernel_replay(root, first)
+    first["revision"] = base
+    records.check_kernel_replay(root, first)
+    with pytest.raises(ValueError, match="observation time"):
+        records.check_kernel_replay(root, first | {"observed_at": "2026-10-24T12:00:00Z"})
+    later = first | {"result": "False. " + first["result"]}
+    step["receipts"].append(later)
+    with pytest.raises(ValueError, match="kernel replay"):
+        records.validate(root, {item["id"]: item})
+    del later["kernel_replay"]
+    with pytest.raises(ValueError, match="kernel replay"):
+        records.validate(root, {item["id"]: item})

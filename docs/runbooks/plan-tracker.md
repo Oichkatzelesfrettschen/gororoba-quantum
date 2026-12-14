@@ -51,8 +51,48 @@ The command fills `scope_sha256`, binding parent ID/scope/dependencies and the s
 Hashes and revisions must come from actual observations. HTTPS references retain an observed digest but
 receive no implicit freshness check; retain sanitized response files for reproducible remote observations.
 
-An evidence `ref` names a whole file or one record of a shared JSON registry:
-`FILE.json#COLLECTION/FIELD=VALUE` selects the single object of the top-level array `COLLECTION` whose string
+An evidence `ref` names a whole file, a Markdown section or one record of a shared JSON registry.
+Use `FILE.md#heading=Exact title` for a review confined to one section. Quote the reference in the shell.
+The selector recognizes a unique, case-sensitive ATX heading (one to six hashes, up to three leading
+spaces, optional closing hashes) outside backtick and tilde fences. It hashes the original bytes from
+that line through the line before the next heading of equal or higher rank, including subheadings and
+trailing whitespace. A sibling edit leaves the receipt fresh. Changes inside, deletion and duplicate
+titles require revalidation. Use whole files for Setext, HTML comments, nested containers or cross-section reviews.
+
+A receipt may declare `"required_clauses": ["both commands exit 0", "kernel digest matches bit for bit"]`.
+Each phrase must occur in that result and every later result of the same step or plan, ordered by
+observation time and then list position. The check folds case and whitespace and respects word boundaries.
+Plan-level clauses apply to plan receipts. Step-level clauses apply only to that step.
+The comparison covers the current history and declarations present at the merge base.
+A declaration added and removed entirely between those snapshots leaves no obligation in either input.
+The check verifies wording only. Reviewers verify meaning, including negation, against the evidence.
+Reword surrounding prose freely. Keep declaring receipts in history so `check --base` can verify them.
+Append reruns after declaring receipts and keep their timestamps at or after the latest declaration.
+Existing receipts acquire neither narrower evidence nor new wording obligations retroactively.
+
+A new radial replay may add `"kernel_replay": "results/run.json"` to its receipt.
+Use a unique local JSON evidence entry with that path and its raw SHA-256.
+Record the map-scale and fingerprint process return codes as the integers
+`map_scale_exit` and `fingerprint_exit`. Record the reference and observed
+kernel hashes as `baseline_sha256` and `kernel_sha256`. Copy the exact observation timestamp into both the retained record and
+the receipt as `observed_at`. Use exactly those five fields. Keep provenance, command lines and timings in separate evidence.
+The result reads exactly “Both commands exit 0. Kernel digest matches bit for bit.”
+This fixed summary excludes a negation surrounding either required phrase.
+
+The shape check carries the contract forward for that owner. Run
+`plan_tracker.py check --base origin/main docs/state/plans` with full history.
+For each added replay the gate reads the Git blob at the observation revision,
+checks its digest and timestamp, requires two integer zeros and compares two lowercase SHA-256
+values. The gate verifies the recorded values. The producer and reviewer still
+verify command execution and the origin of the reference digest. Apply the
+contract only to a history whose later observations repeat both commands
+and whose required phrases fit the fixed summary. Record a failed rerun
+as an open obligation with its failure evidence. A failed run supplies
+no completion receipt. A separate step carries unrelated follow-ups.
+A matching timestamp prevents relabeling an old record with a new time.
+Bind all relevant sources separately to detect changes since the run.
+
+For JSON, `FILE.json#COLLECTION/FIELD=VALUE` selects the single object of the top-level array `COLLECTION` whose string
 `FIELD` equals `VALUE`, for example `docs/state/research_state.json#claims/id=a5-stiefel-universal`,
 `ci/gates.json#gates/name=core-690` or `docs/SOURCES.json#external_pdfs/sha256=e1cf74159d98ce9846fc86e56f0f3e41a21e6d094d2c028635989e9d07223fc5`. Its digest is
 `plan_records.digest` of that object (sorted-key JSON), so edits to other records of the registry leave the

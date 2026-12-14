@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path, PurePosixPath
@@ -153,6 +154,31 @@ def obligation(plan: dict[str, Any], step: dict[str, Any] | None = None) -> str:
     return digest({"plan": parent, "steps": [obligation(plan, item) for item in plan.get("steps", [])]})
 
 
+def check_kernel_replay(root: Path, receipt: dict[str, Any]) -> None:
+    """Check the retained command statuses and kernel comparison at the observation revision."""
+    ref = receipt["kernel_replay"]
+    matches = [e for e in receipt["evidence"] if e["ref"] == ref]
+    require(len(matches) == 1, "kernel replay needs one local evidence digest")
+    blob = subprocess.run(
+        ["git", "-C", str(root), "cat-file", "blob", f"{receipt['revision']}:{ref}"], capture_output=True
+    )
+    require(blob.returncode == 0, "kernel replay record missing at revision")
+    require(hashlib.sha256(blob.stdout).hexdigest() == matches[0]["sha256"], "kernel replay digest differs")
+    data = loads(blob.stdout.decode("utf-8"))
+    fields = {"observed_at", "map_scale_exit", "fingerprint_exit", "baseline_sha256", "kernel_sha256"}
+    require(isinstance(data, dict) and set(data) == fields, "kernel replay fields differ")
+    require(data["observed_at"] == receipt["observed_at"], "kernel replay observation time differs")
+    for key in ("map_scale_exit", "fingerprint_exit"):
+        require(type(data[key]) is int and data[key] == 0, f"kernel replay needs integer zero for {key}")
+    value = data["kernel_sha256"]
+    require(isinstance(value, str) and bool(HEX.fullmatch(value)), "kernel replay needs SHA-256")
+    require(value == data["baseline_sha256"], "kernel replay differs from baseline")
+
+
+def protected_receipt(receipt: dict[str, Any]) -> bool:
+    return bool(receipt.get("required_clauses")) or "kernel_replay" in receipt
+
+
 def check_receipts(root: Path, receipts: Any, scope: str, closed: bool = False) -> None:
     """Check receipt shape; the cited local files must exist at HEAD unless the plan is closed, whose receipts are
     history that their revision pins in Git."""
@@ -160,10 +186,13 @@ def check_receipts(root: Path, receipts: Any, scope: str, closed: bool = False) 
     for receipt in receipts:
         require(isinstance(receipt, dict), "receipt: object required")
         require(
-            set(receipt) == {"scope_sha256", "result", "observed_at", "evidence", "revision"}, "receipt fields differ"
+            set(receipt) - {"required_clauses", "kernel_replay"}
+            == {"scope_sha256", "result", "observed_at", "evidence", "revision"},
+            "receipt fields differ",
         )
         require(receipt["scope_sha256"] == scope, "completion receipt scope differs; reassess obligation")
         text(receipt["result"], "receipt result")
+        strings(receipt.get("required_clauses", []), "required_clauses")
         timestamp(receipt["observed_at"])
         require(bool(re.fullmatch(r"[0-9a-f]{40}", receipt["revision"])), "receipt revision needs full Git object ID")
         require(isinstance(receipt["evidence"], list) and bool(receipt["evidence"]), "receipt needs evidence")
@@ -175,16 +204,93 @@ def check_receipts(root: Path, receipts: Any, scope: str, closed: bool = False) 
                 selector(evidence["ref"])
             require(bool(HEX.fullmatch(evidence["sha256"])), "evidence digest needs SHA-256")
 
+    declared = None
+    for entry in receipts:
+        when = observed(entry["observed_at"])
+        if declared is not None:
+            require(when >= declared, "receipt predates required clauses or kernel replay")
+        if protected_receipt(entry):
+            declared = when
+
+    replay = False
+    required: dict[str, re.Pattern[str]] = {}
+    for receipt in sorted(receipts, key=lambda entry: observed(entry["observed_at"])):
+        replay = replay or "kernel_replay" in receipt
+        if replay:
+            ref = receipt.get("kernel_replay")
+            text(ref, "kernel replay evidence")
+            require(
+                all(part not in {".", ".."} and re.fullmatch(r"[A-Za-z0-9_.-]+", part) for part in ref.split("/"))
+                and PurePosixPath(ref).suffix.lower() == ".json",
+                "kernel replay path",
+            )
+            require(sum(e["ref"] == ref for e in receipt["evidence"]) == 1, "kernel replay needs one evidence file")
+            require(
+                receipt["result"] == "Both commands exit 0. Kernel digest matches bit for bit.",
+                "kernel replay requires the canonical result",
+            )
+        for clause in receipt.get("required_clauses", []):
+            phrase = " ".join(clause.casefold().split())
+            if phrase not in required:
+                end = r"(?!\w|\.\d)" if phrase[-1].isdigit() else r"(?!\w)"
+                start = r"(?<!\w)(?<!\d\.)(?<![+-])" if phrase[0].isdigit() else r"(?<!\w)"
+                required[phrase] = re.compile(start + re.escape(phrase) + end)
+        if required:
+            result = " ".join(receipt["result"].casefold().split())
+            for phrase, pattern in required.items():
+                detail = "incompatible kernel replay clause" if replay else "missing required clause"
+                require(pattern.search(result) is not None, f"{detail}: {phrase}")
+
+
+HEADING = re.compile(r"heading=(?P<heading>.+)\Z")
+
+
+def section_digest(content: bytes, title: str) -> str | None:
+    """Bind a unique ATX heading and its descendants, preserving the original line endings."""
+    lines = content.splitlines(keepends=True)
+    fence = ""
+    start = end = len(lines)
+    level = 0
+    for index, raw in enumerate(lines):
+        line = raw.decode("utf-8", errors="surrogateescape").rstrip("\r\n")
+        if fence:
+            closing = line.lstrip(" ").rstrip(" \t")
+            if not line.startswith(("    ", "\t")) and len(closing) >= len(fence) and not closing.strip(fence[0]):
+                fence = ""
+            continue
+        opening = re.match(r" {0,3}(`{3,}|~{3,})", line)
+        if opening and (opening[1][0] == "~" or "`" not in line[opening.end() :]):
+            fence = opening[1]
+            continue
+        heading = re.fullmatch(r" {0,3}(#{1,6})([ \t].*|)", line)
+        if not heading:
+            continue
+        depth = len(heading[1])
+        if depth <= level and end == len(lines):
+            end = index
+        label = heading[2].rstrip(" \t")
+        unmarked = label.rstrip("#")
+        if unmarked.endswith((" ", "\t")):
+            label = unmarked
+        if label.strip() == title:
+            if level:
+                return None
+            start, level = index, depth
+    return hashlib.sha256(b"".join(lines[start:end])).hexdigest() if level else None
+
 
 def selector(reference: str) -> re.Match[str] | None:
-    """The record selector of a local evidence reference; None for a reference to a whole file."""
+    """The record or heading selector of a local evidence reference; None for a reference to a whole file."""
     path, separator, fragment = reference.partition("#")
     if not separator:
         return None
+    if path.endswith(".md") and (heading := HEADING.fullmatch(fragment)):
+        text(heading["heading"], "heading")
+        return heading
     match = SELECTOR.fullmatch(fragment)
     require(
         match is not None and path.endswith(".json"),
-        f"evidence selector needs FILE.json#COLLECTION/FIELD=VALUE: {reference}",
+        f"evidence selector needs FILE.json#COLLECTION/FIELD=VALUE or FILE.md#heading=TITLE: {reference}",
     )
     return match
 
@@ -213,9 +319,13 @@ def selected_record(root: Path, reference: str) -> dict[str, Any] | None:
 
 
 def evidence_digest(root: Path, reference: str) -> str | None:
-    """The SHA-256 a local evidence reference binds: the checkout bytes of a file, or the digest() of a selected
-    record. None when the file is gone or a selector matches no single record, which reads as changed evidence."""
-    if selector(reference) is None:
+    """The SHA-256 a local evidence reference binds: the checkout bytes of a file, a Markdown section,
+    or a selected JSON record. Missing and ambiguous inputs return None."""
+    match = selector(reference)
+    if match is not None and match.re is HEADING:
+        path = local_path(root, reference)
+        return section_digest(path.read_bytes(), match["heading"]) if path.is_file() else None
+    if match is None:
         path = local_path(root, reference)
         return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
     record = selected_record(root, reference)
@@ -237,6 +347,7 @@ def receipt_freshness(root: Path, plan: dict[str, Any]) -> list[str]:
     a revalidation appends a receipt binding the current bytes and leaves the one it supersedes in place.
     """
     stale = []
+    digests: dict[str, str | None] = {}
     for item in [plan, *plan.get("steps", [])]:
         newest = newest_receipt(item)
         if newest is None:
@@ -244,7 +355,12 @@ def receipt_freshness(root: Path, plan: dict[str, Any]) -> list[str]:
         for evidence in newest["evidence"]:
             if evidence["ref"].startswith("https://"):
                 continue
-            if not deferred(root, evidence["ref"]) and evidence_digest(root, evidence["ref"]) != evidence["sha256"]:
+            ref = evidence["ref"]
+            if deferred(root, ref):
+                continue
+            if ref not in digests:
+                digests[ref] = evidence_digest(root, ref)
+            if digests[ref] != evidence["sha256"]:
                 stale.append(f"{item['id']}: revalidation required for {evidence['ref']}")
     return sorted(set(stale))
 

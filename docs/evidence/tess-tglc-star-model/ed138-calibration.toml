@@ -1,0 +1,77 @@
+# Prospective design for new calibration fields. The five target fields are reanalyses.
+protocol = "ED138 calibration"
+prior_merge = "0b68fd7156bcd6992717755e68402217611639a4"
+prior_protocol_sha256 = "586ce5cc04680decd2dc90e7b168ba107e861f24d716a0da0982efda3e4cbe58"
+prior_scores_sha256 = "6992b90e94241a80396d3e7edf1936419a1fe17599bcb2b30dc57aaa617cfd09"
+paired_inputs_sha256 = "bf7bec0c8490cacf25407af1d3ed147f1f8a84655f95f9426bae7c6a3116a74c"
+sector39_reader_sha256 = "12c68b97d7c2ce49b745732e8716ac66ba9edfb7c83cea79be66e5945dc322ed"
+sectors = [12, 39, 66, 93, 104]
+reference = "median_equal"
+primary = "bin_weighted"
+arms = ["median_equal", "bin_equal", "median_weighted", "bin_weighted"]
+blind_search = "withheld"
+
+[selection]
+grid_step_px = 180
+fields_per_sector = 4
+max_density_ratio = 2.0
+min_check_stars = 30
+min_check_stars_per_quadrant = 5
+max_median_error_px = 0.5
+max_p90_error_px = 1.0
+max_ephemeris_error_px = 0.05
+
+[support]
+bin_hours = 3
+radius_px = 3
+neighbor_days = [1.5, 3.0]
+min_background_per_side = 3
+patch_width = 11
+min_pixels = 60
+min_centered_energy_fraction = 0.5
+offsets_per_side = 42
+offset_magnitudes_px = [8.0, 48.0]
+min_common_bins = 50
+min_effective_bins = 30
+min_symmetric_pairs = 20
+
+[injection]
+reference_electrons_per_second = 1.0
+flux_multipliers = [0.5, 1.0, 2.0]
+offsets_px = [-24, -12, 0, 12, 24]
+min_median_response = 0.9
+max_median_response = 1.1
+max_median_leakage = 0.05
+min_accepted_tracks_per_sector_per_level = 18
+
+[decision]
+min_forward_exclusive = 3.0
+max_abs_reverse_exclusive = 3.0
+max_abs_null_exclusive = 3.0
+max_false_fields = 0
+
+[template]
+min_stars = 5
+sky_width = 15
+neighbor_exclusion_px = 11
+track_exclusion_px = 15
+leakage_offset_px = 8
+interpolation = "single Lanczos-3"
+input_width = 19
+g_min_exclusive = 14
+g_max_inclusive = 16
+diagnostic_offset_px = 16
+
+[registration]
+crop_width_px_in_sector_order = [140, 140, 140, 108, 140]
+sector93_row_offset = 4
+min_train_stars = 30
+registration_g = [10, 14]
+density_g = [10, 18]
+max_match_px = 3
+min_edge_px = 4
+min_separation_px = 4
+path_exclusion_px = 6
+quality = 0
+saturation_electrons_per_second = 80000
+vertical_dilation_px_each_side = 7
