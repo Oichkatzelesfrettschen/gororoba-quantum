@@ -22,3 +22,9 @@ a quota refusal. Savant, DeepSeek, Flint and Grok timed out without
 a verdict. The live Go catalog listed metered GLM only. Each completed
 review concerns its supplied evidence. The acting review checks the
 revisions against the reported counterexamples.
+
+The hosted review identifies serial census variants and missing index
+links. The ordered worker pool now projects two epochs and evaluates
+three cuts. Both edge conventions share the median projection. The
+two-worker replay reproduces all 15 rows, including both ID lists,
+byte for byte. Both indexes link the evidence and review.

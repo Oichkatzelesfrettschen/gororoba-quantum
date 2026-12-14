@@ -3,6 +3,7 @@
 import hashlib
 import sys
 import zipfile
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -13,9 +14,21 @@ from paired_fields import verify_inputs
 from sector39 import INPUTS
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "gororoba_quantum"))
+import parallel
 from tess.astrometry import propagate_catalog_positions
 from tess.calibration import registration_counts
 from tess.paired import tile_corner
+
+
+def project(times, *, catalog, wcs):
+    prop = propagate_catalog_positions(catalog, times)
+    return wcs.all_world2pix(np.c_[prop["ra_epoch"], prop["dec_epoch"]], 0)
+
+
+def count_variant(variant, *, g, motion, ids, size):
+    label, xy, edge, sep = variant
+    counts, train, check = registration_counts(xy, g, motion, ids, size, edge=edge, separation=sep)
+    return label, *counts, ",".join(train), ",".join(check)
 
 
 def census(n):
@@ -65,15 +78,13 @@ def census(n):
     g = np.array(cat["phot_g_mean_mag"])
     motion = np.column_stack([np.ma.asarray(cat[k], dtype=float).filled(np.nan) for k in ("pmra", "pmdec")])
     ids = [str(x).removeprefix("Gaia DR3 ") for x in cat["designation"]]
-    for label, times, edge, sep in (
-        ("center", t, 4, 4),
-        ("physical", t, 3.5, 4),
-        ("relaxed", [(t[0] + t[-1]) / 2], 3.5, 3.99),
-    ):
-        prop = propagate_catalog_positions(cat, times)
-        xy = w.all_world2pix(np.c_[prop["ra_epoch"], prop["dec_epoch"]], 0)
-        counts, train, check = registration_counts(xy, g, motion, ids, size, edge=edge, separation=sep)
-        print(n, *origin, size, label, *counts, ",".join(train), ",".join(check), sep="\t", flush=True)
+    median, midpoint = parallel.ordered_map(
+        partial(project, catalog=cat, wcs=w), [t, [(t[0] + t[-1]) / 2]], min_items=1
+    )
+    variants = [("center", median, 4, 4), ("physical", median, 3.5, 4), ("relaxed", midpoint, 3.5, 3.99)]
+    worker = partial(count_variant, g=g, motion=motion, ids=ids, size=size)
+    for row in parallel.ordered_map(worker, variants, min_items=1):
+        print(n, *origin, size, *row, sep="\t", flush=True)
 
 
 if __name__ == "__main__":
