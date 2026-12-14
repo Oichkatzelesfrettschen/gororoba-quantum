@@ -1,0 +1,68 @@
+"""Replay the exploratory marginal error comparison after the registered Kingston analysis."""
+
+import argparse
+import json
+import sys
+from fractions import Fraction
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
+import gram_context_check as check
+
+import gram_context as context
+import gram_retention
+from gram_contrasts import interval
+from gram_decoder import require
+
+
+def rates(measured: dict[str, Any]) -> dict[str, Any]:
+    """Count each flipped bit once even when multiple flips preserve a product."""
+    n = context.SHOTS
+    words = np.arange(16)
+    flips = ((words[:, None, None] ^ words[None, :, None]) >> np.arange(4)) & 1
+    out = {}
+    for arm in ("target", "joint", "paired"):
+        prefix = "joint" if arm == "paired" else arm
+        counts = []
+        for pulse in ("", "xx_"):
+            rows = np.array([measured[prefix + "_" + pulse + gram_retention.preparation(j)][0] for j in range(16)])
+            exact = np.rint(rows * n).astype(np.int64)
+            require(
+                bool(
+                    np.allclose(exact / n, rows, rtol=0, atol=0.000000501)
+                    and np.all(exact >= 0)
+                    and np.all(exact.sum(axis=1) == n)
+                ),
+                "count grid",
+            )
+            if arm != "target":
+                exact = exact.reshape(16, 16, 16).sum(axis=2 if arm == "paired" else 1)
+            counts.append(np.einsum("ij,ijk->ik", exact, flips))
+        base, extra = counts
+        difference = extra - base
+        # Each of 32 signed bit scores has weight 1/32, since error = (1 - sign)/2.
+        out[arm] = dict(
+            baseline=base.sum(axis=0).tolist(),
+            xx=extra.sum(axis=0).tolist(),
+            selector_by_input=difference[:, 2].tolist(),
+            effects=[interval(int(value), 16 * n, Fraction(1, 32), n, Fraction(7)) for value in difference.sum(axis=0)],
+        )
+    return out
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("case", type=Path)
+    parser.add_argument("run", type=Path)
+    args = parser.parse_args()
+    check.verify(args.case, args.run)
+    registered = check.report(args.run)
+    require(
+        registered["health"] == "pass" and registered == json.loads((args.run / "context.json").read_bytes()),
+        "registered replay",
+    )
+    _, data = json.loads((args.run / "collect.json").read_bytes())
+    print(json.dumps(dict(job=registered["job"], exploratory=rates(data["measured"])), indent=2, sort_keys=True))

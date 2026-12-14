@@ -1,0 +1,191 @@
+{
+  "exploratory": {
+    "joint": {
+      "baseline": [
+        3301,
+        1354,
+        11664,
+        3558
+      ],
+      "effects": [
+        {
+          "denominator": 262144,
+          "lower": -1182,
+          "radius": 1355,
+          "total": 173,
+          "upper": 1528
+        },
+        {
+          "denominator": 262144,
+          "lower": -1366,
+          "radius": 1355,
+          "total": -11,
+          "upper": 1344
+        },
+        {
+          "denominator": 262144,
+          "lower": 1102,
+          "radius": 1355,
+          "total": 2457,
+          "upper": 3812
+        },
+        {
+          "denominator": 262144,
+          "lower": -1258,
+          "radius": 1355,
+          "total": 97,
+          "upper": 1452
+        }
+      ],
+      "selector_by_input": [
+        141,
+        154,
+        157,
+        170,
+        118,
+        153,
+        116,
+        76,
+        156,
+        185,
+        171,
+        209,
+        190,
+        161,
+        140,
+        160
+      ],
+      "xx": [
+        3474,
+        1343,
+        14121,
+        3655
+      ]
+    },
+    "paired": {
+      "baseline": [
+        2498,
+        1390,
+        1893,
+        1805
+      ],
+      "effects": [
+        {
+          "denominator": 262144,
+          "lower": -1331,
+          "radius": 1355,
+          "total": 24,
+          "upper": 1379
+        },
+        {
+          "denominator": 262144,
+          "lower": -1341,
+          "radius": 1355,
+          "total": 14,
+          "upper": 1369
+        },
+        {
+          "denominator": 262144,
+          "lower": -1377,
+          "radius": 1355,
+          "total": -22,
+          "upper": 1333
+        },
+        {
+          "denominator": 262144,
+          "lower": -1378,
+          "radius": 1355,
+          "total": -23,
+          "upper": 1332
+        }
+      ],
+      "selector_by_input": [
+        3,
+        2,
+        4,
+        1,
+        -18,
+        -15,
+        -5,
+        -7,
+        4,
+        -5,
+        -12,
+        8,
+        37,
+        -31,
+        3,
+        9
+      ],
+      "xx": [
+        2522,
+        1404,
+        1871,
+        1782
+      ]
+    },
+    "target": {
+      "baseline": [
+        3420,
+        1246,
+        12469,
+        3613
+      ],
+      "effects": [
+        {
+          "denominator": 262144,
+          "lower": -1253,
+          "radius": 1355,
+          "total": 102,
+          "upper": 1457
+        },
+        {
+          "denominator": 262144,
+          "lower": -1098,
+          "radius": 1355,
+          "total": 257,
+          "upper": 1612
+        },
+        {
+          "denominator": 262144,
+          "lower": 392,
+          "radius": 1355,
+          "total": 1747,
+          "upper": 3102
+        },
+        {
+          "denominator": 262144,
+          "lower": -1355,
+          "radius": 1355,
+          "total": 0,
+          "upper": 1355
+        }
+      ],
+      "selector_by_input": [
+        79,
+        88,
+        104,
+        82,
+        135,
+        88,
+        74,
+        48,
+        137,
+        154,
+        179,
+        197,
+        122,
+        69,
+        138,
+        53
+      ],
+      "xx": [
+        3522,
+        1503,
+        14216,
+        3613
+      ]
+    }
+  },
+  "job": "dcg2eblorb1c73901fa0"
+}

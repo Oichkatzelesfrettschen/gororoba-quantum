@@ -19423,6 +19423,70 @@
       "depends_on": [],
       "supersedes": [],
       "superseded_by": null
+    },
+    {
+      "id": "kingston-gram-context",
+      "statement": "Kingston job dcg2eblorb1c73901fa0 passes the registered health controls. The isolated selector contribution is negative with simultaneous interval [-5073, -727]/131072. The joint negative-imaginary factorization contrast and phase interaction remain unresolved. All twelve selector and product difference intervals lie inside (-0.05, 0.05).",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "boundary": "The two-tile schedule and stated shot model bound the inference. The marginal pulse comparison is exploratory. Timing, drift and preparation confound physical attribution.",
+      "evidence": [
+        {
+          "path": "results/live/2026-12-14T171115.137081Z/CASE.md",
+          "sha256": "073fca742718e4b42b5f17c4e3806629389ef3f2119ef4e45592264722977760"
+        },
+        {
+          "path": "results/live/2026-12-14T171115.137081Z/case_meta.json",
+          "sha256": "7f2f3d49c737451af25ea72810868a6d949f54a2192c927dae23b807f4b0b691"
+        },
+        {
+          "path": "results/live/2026-12-14T172713.014203Z/approval-consumed.json",
+          "sha256": "ceb2246371791ac0f0c2daa83047291c6543128349027877617562424d32bce6"
+        },
+        {
+          "path": "results/live/2026-12-14T172713.014203Z/record.json",
+          "sha256": "5687efc71d4e3cb7732699afdc118c3749b856796afd4f04d3253b26d1018fed"
+        },
+        {
+          "path": "results/live/2026-12-14T172745.680044Z/record.json",
+          "sha256": "e09a2fac425162e61aa6e990a37f3b897ea8b6dc29ed7c329e26af5d6b49894d"
+        },
+        {
+          "path": "results/live/2026-12-14T172745.680044Z/collect.json",
+          "sha256": "73a5993960e3a91fd5a3b2ea0f844c8db9e4929bf421488bfd09244dd38a8d14"
+        },
+        {
+          "path": "results/live/2026-12-14T172745.680044Z/raw/dcg2eblorb1c73901fa0/acquisition-index.json",
+          "sha256": "15727f81ccd87b7fa0908ca55035a09e76cbb6c008f260e358490ae87d7730a7"
+        },
+        {
+          "path": "results/live/2026-12-14T172745.680044Z/CONTEXT.md",
+          "sha256": "8660acfadfc0099de7fe47e0d347d24d4c9eeefa4184702856614c6061341d1e"
+        },
+        {
+          "path": "results/live/2026-12-14T172745.680044Z/context.json",
+          "sha256": "a65d231461129a381a0d5085c42ed11c218ec400e47bc7141b501f6c44163147"
+        },
+        {
+          "path": "results/live/2026-12-14T172745.680044Z/rates.json",
+          "sha256": "c4f75d6d45776798d2d40c6469901a2545c7d8426f8e8b6f07c4996f25b3bce4"
+        }
+      ],
+      "documents": [
+        "results/live/2026-12-14T171115.137081Z/CASE.md",
+        "results/live/2026-12-14T172745.680044Z/CONTEXT.md"
+      ],
+      "gates": {
+        "core-281": "admission"
+      },
+      "acquisitions": [
+        "ibm-kingston-gram-context"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
     }
   ]
 }
