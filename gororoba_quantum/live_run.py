@@ -123,8 +123,8 @@ PINNED_CAMPAIGNS = frozenset({"coherence_probes", "primorial_gap88"})
 # cohort of (target, spectator) pairs fixed so two runs compare the same qubits in the same roles.
 # idle_readout assigns a body to each replica by its index among the pinned pairs, so it runs only pinned.
 IDLE_CAMPAIGNS = frozenset({"idle_penalty", "idle_readout"})
-PIN_CAPABLE_CAMPAIGNS = PINNED_CAMPAIGNS | IDLE_CAMPAIGNS
-PIN_REQUIRED_CAMPAIGNS = frozenset({"idle_readout"})
+PIN_CAPABLE_CAMPAIGNS = PINNED_CAMPAIGNS | IDLE_CAMPAIGNS | {"pathion_gram_context"}
+PIN_REQUIRED_CAMPAIGNS = frozenset({"idle_readout", "pathion_gram_context"})
 TWIRLING_MIN_SHOTS_PER_RANDOMIZATION = 64
 # Groups whose compile starts from one embedding of a logical-edge template. The group's wires keep the template's
 # couplers through routing, and the replica search moves the compiled pattern onto every placed region, so each region
@@ -237,6 +237,7 @@ EXPERIMENT_SOURCE_MANIFEST = (
     "gram_transfer.py",
     "gram_phase.py",
     "gram_retention.py",
+    "gram_context.py",
     "gram_decoder.py",
     "pathion_kernel_map.py",
     "pathion_kernel_map_orientation.py",
@@ -4247,6 +4248,19 @@ def plan(service: QiskitRuntimeService, args: argparse.Namespace) -> tuple[list[
                     f"{idle_campaigns[0]} runs without dynamical decoupling or twirling; omit --dd and --twirl"
                 )
             check_pin_required(campaigns, groups, getattr(args, "pin_layout", None))
+            if "pathion_gram_context" in campaigns:
+                import gram_context
+
+                if (
+                    args.pin_layout != {"backend": "ibm_kingston", "qubits": list(gram_context.LAYOUT)}
+                    or args.max_replicas != 1
+                    or args.dd
+                    or args.twirl
+                    or args.isolated_reference
+                ):
+                    raise LiveRunError(
+                        "Gram context requires its single pinned static layout without added references or suppression"
+                    )
             if idle_campaigns and (pin := getattr(args, "pin_layout", None)) is not None:
                 paths = len(pin.get("replicas", [pin["qubits"]]))
                 if args.max_replicas != paths:
@@ -4368,7 +4382,10 @@ def plan(service: QiskitRuntimeService, args: argparse.Namespace) -> tuple[list[
         "selection_trace": trace,
         **design,
     }
-    if any(choice.group.name in ("pathion_gram_transfer", "pathion_gram_retention") for choice in choices):
+    if any(
+        choice.group.name in ("pathion_gram_transfer", "pathion_gram_retention", "pathion_gram_context")
+        for choice in choices
+    ):
         qpu_planning.check_compiled_ideals(sys.modules[__name__], choices)
         record["compiled_ideal_validation"] = {
             "method": "branch-resolved statevector on active compiled replica wires",
