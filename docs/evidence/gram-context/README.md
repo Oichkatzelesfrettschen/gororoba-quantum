@@ -70,7 +70,7 @@ The integer identities and drift countermodel live in gororoba-math,
 `8a9922d29056ea477416784f09e5a7f4f1646154`, SHA256
 `218a70e124db85c966e9c8570c5dc406043aea51e57c22db32bd52c3dffe2a55`.
 Lean checks the two-bit partition and algebra. Sampling assumptions and device behavior
-require independent evidence. The [paired experiment](../../../results/live/2026-12-14T164516.620863Z/CASE.md)
+require independent evidence. The [paired experiment](../../../results/live/2026-12-14T171115.137081Z/CASE.md)
 tests transfer to two specific placements under changed synthesis.
 
 ## Stored-order persistence

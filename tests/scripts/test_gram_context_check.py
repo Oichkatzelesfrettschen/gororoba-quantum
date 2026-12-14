@@ -17,7 +17,7 @@ import run_archive
 from gram_contrasts import split
 from gram_decoder import require
 
-CASE = Path(__file__).resolve().parents[2] / "results/live/2026-12-14T164516.620863Z"
+CASE = Path(__file__).resolve().parents[2] / "results/live/2026-12-14T171115.137081Z"
 N = design.SHOTS
 
 

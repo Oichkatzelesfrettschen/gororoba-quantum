@@ -80,3 +80,11 @@ predictions unresolved. The sampling bound applies to a fixed family
 before health filtering. The conditional-mean version follows the
 observed schedule. The Lean module asserts neither probability claim.
 Hardware submission requires separate approval.
+
+## Hosted review
+
+The hosted review finds serial statevector construction before the
+parallel circuit copies. Parallel maps now build both member classes
+and reuse the controls. The [earlier dry plan](../../../../results/live/2026-12-14T164516.620863Z/CASE.md)
+and successor share the same QPY digest. All 128 member records and
+execution manifests match. The source digest changes.
