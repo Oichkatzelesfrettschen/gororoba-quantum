@@ -6,6 +6,7 @@ commits that followed hold the resolution of every finding. Paths are
 repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
+| [Tensor arithmetic](tensor-arithmetic/record.md) | Gram pairing, signed restrictions and arithmetic controls |
 |---|---|
 | [Quandela submission state](quandela-descriptor-state/record.md) | Descriptor transport, lock location, crash durability and reviewed attempt replay |
 | [Strict Gram tail](gram-tail-series/record.md) | Threshold continuity, complex blocks, recursive traces and quadrature controls |
