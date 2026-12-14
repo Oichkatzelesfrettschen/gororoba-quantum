@@ -17,10 +17,10 @@ SHOTS = 16384
 def tasks() -> list[Member]:
     """Four aligned imaginary blocks cross phase and factorization."""
     blocks = {retention.coordinates(b): b for b in retention.tower.basis_blocks()}
-    science = [
-        retention.member((blocks[z, d, True], arm)) for z in (-1j, 1j) for d in (1, -1) for arm in ("rot", "comp")
-    ]
-    return science + [retention.control(i) for i in range(16)]
+    science = [(blocks[z, d, True], arm) for z in (-1j, 1j) for d in (1, -1) for arm in ("rot", "comp")]
+    return parallel.ordered_map(retention.member, science, min_items=2) + parallel.ordered_map(
+        retention.control, list(range(16)), min_items=2
+    )
 
 
 def build(item: tuple[Member, str, bool]) -> Member:
@@ -52,8 +52,9 @@ def build(item: tuple[Member, str, bool]) -> Member:
 
 
 def group() -> Group:
-    jobs = [(m, arm, False) for m in tasks() for arm in ARMS]
-    jobs.extend((retention.control(i), arm, True) for i in range(16) for arm in ("target", "joint"))
+    prepared = tasks()
+    jobs = [(m, arm, False) for m in prepared for arm in ARMS]
+    jobs.extend((m, arm, True) for m in prepared if m.name.startswith("gram_") for arm in ("target", "joint"))
     members = tuple(parallel.ordered_map(build, jobs, min_items=2))
 
     def summary(dist: dict[str, np.ndarray]) -> dict[str, float]:
