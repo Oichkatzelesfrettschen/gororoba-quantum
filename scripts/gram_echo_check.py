@@ -75,8 +75,35 @@ def programs(circuits: list[Any], pubs: list[dict[str, Any]]) -> None:
             )
 
 
+def check_options(job: dict[str, Any], digest: str, pubs: list[dict[str, Any]]) -> None:
+    options = job["options"]
+    require(
+        job["batch_index"] == job["batch_count"] == 1
+        and job["qpy_archive_sha256"] == digest
+        and job["pubs"] == pubs
+        and job["kind"] == "static"
+        and job["backend"] == "ibm_kingston"
+        and job["shots"] == design.SHOTS
+        and options["default_shots"] == design.SHOTS
+        and options["max_execution_time"] == 190
+        and options["execution"]["scheduler_timing"] is True
+        and options["execution"]["init_qubits"] is True
+        and options["execution"]["rep_delay"] == 0.00002
+        and options["execution"]["meas_type"] == "classified"
+        and options["dynamical_decoupling"]["enable"] is False
+        and all(options["twirling"][k] in (None, False) for k in ("enable_gates", "enable_measure")),
+        "job settings",
+    )
+
+
 def verify(case: Path, run: Path, planning: bool = False) -> float:
     require(not check_case_contract.check_case_dir(case, require_approval=not planning), "case approval")
+    draw = Path(__file__).resolve().parents[1] / design.DRAW
+    require(
+        hashlib.sha256(draw.read_bytes()).hexdigest()
+        == "989ba02016a97d58ee0eb933560894cbc76b67bfbc5203d59614e10a567e1de4",
+        "assignment digest",
+    )
     meta = json.loads((case / "case_meta.json").read_bytes())
     template = json.loads((case / "record.json").read_bytes())
     record = json.loads((run / "record.json").read_bytes())
@@ -208,24 +235,14 @@ def verify(case: Path, run: Path, planning: bool = False) -> float:
     if record["state"] != "planned" or "submission" in record or "pre_send_check_command" in record:
         require(record["pre_send_check_command"] == ibm["check_cmd"], "submission check")
         require(record["submission"]["planned_backends"] == ["ibm_kingston"], "backend")
+        (planned,) = record["submission"]["planned_jobs"]
+        check_options(planned, run_archive.archive_sha256(case), pubs)
         for check in (preflight_check.fresh_read, preflight_check.health):
             ok, why = check("ibm", run)
             require(ok, why)
     if record["state"] == "submitted":
         (job,) = record["submission"]["jobs"]
-        options = job["options"]
-        require(
-            job["batch_index"] == job["batch_count"] == 1
-            and job["qpy_archive_sha256"] == run_archive.archive_sha256(case)
-            and options["default_shots"] == design.SHOTS
-            and options["max_execution_time"] == 190
-            and options["execution"]["init_qubits"] is True
-            and options["execution"]["rep_delay"] == 0.00002
-            and options["execution"]["meas_type"] == "classified"
-            and options["dynamical_decoupling"]["enable"] is False
-            and all(options["twirling"][k] in (None, False) for k in ("enable_gates", "enable_measure")),
-            "job settings",
-        )
+        check_options(job, run_archive.archive_sha256(case), pubs)
         require(
             record["submission"]["complete"] is True
             and job["shots"] == design.SHOTS

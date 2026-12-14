@@ -73,3 +73,28 @@ def test_timing_mutant() -> None:
     pubs[idle]["target_gate_lower_bound_dt"] += 1
     with pytest.raises(ValueError, match="matched duration"):
         check.programs(circuits, pubs)
+
+
+def test_pre_send_options() -> None:
+    execution = dict(scheduler_timing=True, init_qubits=True, rep_delay=0.00002, meas_type="classified")
+    options = dict(
+        default_shots=design.SHOTS,
+        max_execution_time=190,
+        execution=execution,
+        dynamical_decoupling=dict(enable=False),
+        twirling=dict(enable_gates=None, enable_measure=None),
+    )
+    job = dict(
+        batch_index=1,
+        batch_count=1,
+        qpy_archive_sha256="abc",
+        pubs=[],
+        kind="static",
+        backend="ibm_kingston",
+        shots=design.SHOTS,
+        options=options,
+    )
+    check.check_options(job, "abc", [])
+    execution["init_qubits"] = False
+    with pytest.raises(ValueError, match="job settings"):
+        check.check_options(job, "abc", [])
