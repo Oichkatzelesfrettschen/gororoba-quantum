@@ -34,14 +34,14 @@ def build(item: tuple[Member, str, bool]) -> Member:
         qc.barrier(2)
         qc.x(2)
         qc.barrier(2)
+    body = task.circuit.remove_final_measurements(inplace=False)
     if arm != "reference":
-        qc.compose(task.circuit, qubits=list(range(4)), clbits=list(range(4)), inplace=True)
+        qc.compose(body, qubits=list(range(4)), inplace=True)
     if arm in ("reference", "joint"):
-        qc.compose(
-            task.circuit, qubits=list(range(4, 8)), clbits=list(range(4, 8) if joint else range(4)), inplace=True
-        )
-    if arm == "read":
-        qc.measure(range(4, 8), range(4, 8))
+        qc.compose(body, qubits=list(range(4, 8)), inplace=True)
+    wires = list(range(8) if joint else range(4, 8) if arm == "reference" else range(4))
+    qc.barrier(*wires)
+    qc.measure(wires, range(len(wires)))
     law = task.ideal
     if joint:
         other = law if arm == "joint" else np.eye(1, 16)[0]
