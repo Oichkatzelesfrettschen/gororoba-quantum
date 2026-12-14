@@ -1,9 +1,9 @@
 """Inject one selector error and check the target and comparator projections."""
 
-import gram_selector_rates as replay
 import numpy as np
 import pytest
 
+import gram_marginals as replay
 from gram_decoder import require
 
 

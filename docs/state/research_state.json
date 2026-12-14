@@ -19478,7 +19478,9 @@
         "results/live/2026-12-14T172745.680044Z/CONTEXT.md"
       ],
       "gates": {
-        "core-281": "admission"
+        "core-281": "admission",
+        "core-gram-context": "replay",
+        "core-gram-selector-rates": "replay"
       },
       "acquisitions": [
         "ibm-kingston-gram-context"
