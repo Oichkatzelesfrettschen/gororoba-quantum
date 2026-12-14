@@ -48,7 +48,8 @@ q(m)=q(n) iff m=n or (m>=2 and n>=2).
 
 Canonical semiring numerals therefore give `1+_S 1=q(2)=q(3)=3_S`.
 In fact every numeral from two onward denotes the same element, including
-`4` and `10^100`; even `2*_S 2=3_S`. No exact count of two or three
+`4` and `10^100` (and indeed `1+_S 1=4_S=100_S`); even `2*_S 2=3_S`.
+No exact count of two or three
 survives. Cancellation fails: `many+_S zero` and `many+_S one` agree
 although zero and one differ. This is not reduction modulo three.
 
@@ -107,7 +108,6 @@ model demonstrates why semiring laws alone do not certify the intended q:
 the carrier representatives and the natural-number map must agree too.
 
 ## Separate construction: circle composition
-
 
 This section concerns a different operation on the original carrier;
 it is not another proof of the semiring equation. Define
