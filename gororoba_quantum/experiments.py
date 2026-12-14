@@ -520,6 +520,7 @@ def standalone_campaign_groups() -> list[Group]:
     from crossed_tile_template import crossed_group
     from diagnostic_controls import readout_delay_group, scaffold_ab_group
     from gram_context import group as context_group
+    from gram_echo import group as echo_group
     from gram_retention import group as retention_group
     from idle_penalty import idle_penalty_group
     from idle_readout import idle_readout_group
@@ -572,6 +573,7 @@ def standalone_campaign_groups() -> list[Group]:
         pathion_gram_transfer_group(),
         retention_group(),
         context_group(),
+        echo_group(),
         pathion_parallel_coset_group(),
         pathion_wide_coset_group(),
         pathion_wide_coset_d32_group(),

@@ -123,8 +123,8 @@ PINNED_CAMPAIGNS = frozenset({"coherence_probes", "primorial_gap88"})
 # cohort of (target, spectator) pairs fixed so two runs compare the same qubits in the same roles.
 # idle_readout assigns a body to each replica by its index among the pinned pairs, so it runs only pinned.
 IDLE_CAMPAIGNS = frozenset({"idle_penalty", "idle_readout"})
-PIN_CAPABLE_CAMPAIGNS = PINNED_CAMPAIGNS | IDLE_CAMPAIGNS | {"pathion_gram_context"}
-PIN_REQUIRED_CAMPAIGNS = frozenset({"idle_readout", "pathion_gram_context"})
+PIN_CAPABLE_CAMPAIGNS = PINNED_CAMPAIGNS | IDLE_CAMPAIGNS | {"pathion_gram_context", "pathion_gram_echo"}
+PIN_REQUIRED_CAMPAIGNS = frozenset({"idle_readout", "pathion_gram_context", "pathion_gram_echo"})
 TWIRLING_MIN_SHOTS_PER_RANDOMIZATION = 64
 # Groups whose compile starts from one embedding of a logical-edge template. The group's wires keep the template's
 # couplers through routing, and the replica search moves the compiled pattern onto every placed region, so each region
@@ -238,6 +238,7 @@ EXPERIMENT_SOURCE_MANIFEST = (
     "gram_phase.py",
     "gram_retention.py",
     "gram_context.py",
+    "gram_echo.py",
     "gram_decoder.py",
     "pathion_kernel_map.py",
     "pathion_kernel_map_orientation.py",
@@ -2447,6 +2448,10 @@ def select_candidates(
                 templates = {id(primary.circuit): isa}
                 isas = []
                 template_isas: dict[str, QuantumCircuit] = {}
+                if group.name == "pathion_gram_echo":
+                    import gram_echo
+
+                    gram_echo.target_check(snap.admission_target or snap.backend.target)
                 if group.name == "spectator_wavefront_ramsey":
                     from maximal_experiments import (
                         build_spectator_wavefront_circuits,
@@ -4248,7 +4253,7 @@ def plan(service: QiskitRuntimeService, args: argparse.Namespace) -> tuple[list[
                     f"{idle_campaigns[0]} runs without dynamical decoupling or twirling; omit --dd and --twirl"
                 )
             check_pin_required(campaigns, groups, getattr(args, "pin_layout", None))
-            if "pathion_gram_context" in campaigns:
+            if any(c in campaigns for c in ("pathion_gram_context", "pathion_gram_echo")):
                 import gram_context
 
                 if (
@@ -4383,7 +4388,8 @@ def plan(service: QiskitRuntimeService, args: argparse.Namespace) -> tuple[list[
         **design,
     }
     if any(
-        choice.group.name in ("pathion_gram_transfer", "pathion_gram_retention", "pathion_gram_context")
+        choice.group.name
+        in ("pathion_gram_transfer", "pathion_gram_retention", "pathion_gram_context", "pathion_gram_echo")
         for choice in choices
     ):
         qpu_planning.check_compiled_ideals(sys.modules[__name__], choices)
