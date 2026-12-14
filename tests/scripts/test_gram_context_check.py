@@ -111,7 +111,9 @@ def test_acquisition(tmp_path: Path) -> None:
                 registers=dict(g0_r0_c=dict(num_bits=width, num_shots=N, bitstrings=words)),
             ),
         )
-        data["executed"][k] = dict(pub=p["name"], shots=N, calibration_changed_during_shots=False)
+        data["executed"][k] = dict(
+            pub=p["name"], shots=N, calibration="synthetic", calibration_changed_during_shots=False
+        )
         data["measured"][k] = [(counts / N).tolist()]
     (base / "acquisition-index.json").write_text(json.dumps(dict(job_id=job, files=files)))
     item = dict(backend="ibm_kingston", kind="static", raw=dict(directory="raw/" + job, files=files))
@@ -142,3 +144,14 @@ def test_phase_coding() -> None:
         "rounding",
     )
     require(out["inside_five_percent"]["joint_vs_read_selector"] and out["measurement_pattern"] is False, "pattern")
+
+
+def test_mixed_and_adjacent() -> None:
+    from gram_contrasts import adjacency
+
+    hist = ideal()
+    key = "joint_xx_" + gram_retention.preparation(4)
+    hist[key] = np.roll(hist[key], 16)
+    require(analysis.analyze(hist)["health"] == "void", "comparator mixed preparation")
+    row = adjacency(np.array([0, 0, 4, 4, 0, 0]), 0)
+    require(row == dict(errors=2, adjacent=1, numerator=1, denominator_squared=36), "adjacency")

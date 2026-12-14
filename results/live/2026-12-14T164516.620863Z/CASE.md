@@ -100,11 +100,19 @@ budget or exposure. Earlier planning exposes context-dependent native
 synthesis. Symmetric barriers after two-wire operations preserve the
 matched projections in the archived program. Matching gates leaves
 physical timing free. Require placement score at least 0.65, readout
+The timing estimate uses the compiled Target critical path including
+measurement. The allowance covers modeled overhead, with residual
+scheduler and reset time uncertain. All XX entries follow baseline
+entries in the submitted list. A block shift can imitate history.
+Record selector adjacency per preparation as an exploratory diagnostic.
 error at most 0.04, compiled ideal validation, forecast endpoint
-contrasts at least 0.90 and forecast signed products at least 0.50.
+contrasts at least 0.90, mixed-word bit success at least 0.75 and
+forecast signed products at least 0.50.
 Use fresh backend health and quota checks at submission. Reject incomplete
 custody, a calibration change during shots or histogram disagreement.
-Any measured endpoint contrast below 0.80 in the seven tables voids
+Require one recorded calibration across the job. Any measured endpoint
+contrast below 0.80 in any of eight tables, or a prepared-bit success
+rate below 0.75 for any bit and any word, voids
 directional interpretation. Assess the registered family before exploring
 additional contrasts.
 

@@ -21,7 +21,7 @@
     "65 simultaneous direct contrasts on two pinned tiles including selector pulse history, spectator measurement and joint drive"
   ],
   "void_rules": [
-    "Incomplete or mismatched archive, calibration change within a circuit or any assignment contrast below 0.8"
+    "Incomplete or mismatched archive, calibration change within or across circuits, any assignment contrast below 0.8 or prepared-bit success below 0.75"
   ],
   "stopping_rule": "One job. Stop on any refusal or uncertain send.",
   "approval_quote": null,

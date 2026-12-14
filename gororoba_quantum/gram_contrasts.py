@@ -52,7 +52,23 @@ def analyze(samples: dict[str, np.ndarray]) -> dict[str, Any]:
     }
     direct["anchor"] = interval(report["packed_minus_isolated"], n, Fraction(2), n, Fraction(11, 2))
     return dict(
+        selector_lag=[
+            [adjacency(samples[retention.preparation(j)][i], j) for j in range(16)] for i in range(retention.WIDTH)
+        ],
         registered=report["status"],
         direct=direct,
         sites=[split(np.asarray(site["response"], dtype=np.int64), n) for site in report["sites"]],
+    )
+
+
+def adjacency(words: np.ndarray, prepared: int) -> dict[str, int]:
+    """Retain enough counts for the lag-one Pearson coefficient without rounding."""
+    error = ((words ^ prepared) >> 2) & 1
+    pairs = np.bincount(2 * error[:-1] + error[1:], minlength=4)
+    a, b, c, d = map(int, pairs)
+    return dict(
+        errors=int(error.sum()),
+        adjacent=d,
+        numerator=a * d - b * c,
+        denominator_squared=(a + b) * (a + c) * (b + d) * (c + d),
     )

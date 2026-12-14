@@ -72,3 +72,19 @@ The integer identities and drift countermodel live in gororoba-math,
 Lean checks the two-bit partition and algebra. Sampling assumptions and device behavior
 require independent evidence. The [paired experiment](../../../results/live/2026-12-14T164516.620863Z/CASE.md)
 tests transfer to two specific placements under changed synthesis.
+
+## Stored-order persistence
+
+For each prepared word and site let a,b,c,d count neighboring selector
+error pairs 00,01,10,11. The lag-one coefficient has numerator ad − bc
+and denominator squared (a+b)(a+c)(b+d)(c+d). A zero denominator
+means undefined. The replay retains both integers, total errors and d.
+
+Across 16 preparations the largest absolute coefficient on wire 58
+is 0.0285 for word 8 (1,015 errors, 151 adjacent pairs). The exploratory
+screen 4/sqrt(8192) = 0.04419 flags just one of 128 series. Wire 134
+at word 2 has 17 errors and one adjacent pair, giving 0.0569.
+Under uniform permutation of 17 error locations the expected adjacent
+count is 17 × 16 / 8192. A single pair can dominate this screen.
+This diagnostic weakens the large positive stored-lag hypothesis on
+wire 58. It supplies neither an independence test nor device chronology.

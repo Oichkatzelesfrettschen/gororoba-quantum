@@ -19,6 +19,7 @@ import preflight_check
 
 import gram_context as design
 import gram_context_analysis
+import gram_contrasts
 import law_encoding
 import run_archive
 from gram_decoder import require
@@ -40,6 +41,18 @@ def programs(circuits: list[Any], pubs: list[dict[str, Any]]) -> dict[str, Any]:
                 trace == ["x", "barrier", "x", "barrier"] + (["x"] if one else []) + ["barrier", "measure"],
                 "selector sequence",
             )
+        if task.startswith(("gram_", "xx_")):
+            j = next(j for j in range(16) if design.retention.preparation(j) == task.removeprefix("xx_"))
+            for wire in wires:
+                index = layout.index(wire)
+                if index == 2 and task.startswith("xx_"):
+                    continue
+                expected = ["x"] if j & (1 << (index % 4)) and not (arm == "read" and index >= 4) else []
+                require(
+                    [g.operation.name for g in c.data if c.qubits[wire] in g.qubits]
+                    == expected + ["barrier", "measure"],
+                    "preparation",
+                )
         gates: list[list[Any]] = [[], []]
         measured = []
         for op in c.data:
@@ -51,6 +64,7 @@ def programs(circuits: list[Any], pubs: list[dict[str, Any]]) -> dict[str, Any]:
             if op.operation.name == "measure":
                 measured.append((c.find_bit(op.clbits[0]).index, qs[0]))
             else:
+                require(not measured, "nonterminal readout")
                 require(op.operation.name in ("x", "sx", "rz", "cz") and not op.clbits, "native operation")
                 gates[side].append((op.operation, qs))
         require(sorted(measured) == list(enumerate(wires)) and key not in views, "measurement")
@@ -164,6 +178,7 @@ def verify(case: Path, run: Path, planning: bool = False) -> float:
     require(len(group["members"]) == len(members) == len(pubs), "size")
     for m, row, pub in zip(members, group["members"], pubs, strict=True):
         (rep,) = row["replicas"]
+        require(abs(rep["duration_s"] - pub["target_gate_lower_bound_dt"] * 4e-9) < 1e-15, "scheduled duration")
         law = np.asarray(rep["noisy"])
         counts = np.rint(law * design.SHOTS)
         require(np.allclose(counts / design.SHOTS, law, rtol=0, atol=0.000000501), "model grid")
@@ -185,6 +200,10 @@ def verify(case: Path, run: Path, planning: bool = False) -> float:
             "ideal or duration",
         )
     forecast = gram_context_analysis.analyze(simulated)
+    require(
+        forecast["health"] == "pass" and 10 * min(forecast["paired_xx_assignment"]) >= 9 * design.SHOTS,
+        "forecast controls",
+    )
     require(
         all(
             10 * min(v["assignment"]) >= 9 * design.SHOTS and 2 * min(v["signed"]) >= design.SHOTS
@@ -280,6 +299,9 @@ def report(run: Path) -> dict[str, Any]:
     n = design.SHOTS
     require(load(base + "result_metadata.json", files["result_metadata.json"])["shots"] == n, "metadata")
     hist = {}
+    lag: dict[str, Any] = {}
+    preparations = {design.retention.preparation(j): j for j in range(16)}
+    calibrations = set()
     for i, pub in enumerate(plan["execution_pubs"]):
         name = f"pub_{i:02d}.json"
         row = load(base + name, files[name])
@@ -303,13 +325,23 @@ def report(run: Path) -> dict[str, Any]:
             and all(isinstance(s, str) and len(s) == width and set(s) <= {"0", "1"} for s in words),
             "words",
         )
-        counts = np.bincount([int(s, 2) for s in words], minlength=1 << width)
+        series = np.array([int(s, 2) for s in words], dtype=np.int64)
+        counts = np.bincount(series, minlength=1 << width)
+        arm, task = key.split("_", 1)
+        if task.removeprefix("xx_") in preparations:
+            j = preparations[task.removeprefix("xx_")]
+            lag[key] = [gram_contrasts.adjacency(series, j)]
+            if arm == "joint":
+                lag[key].append(gram_contrasts.adjacency(series >> 4, j))
+        require(isinstance(executed["calibration"], str) and bool(executed["calibration"]), "calibration")
+        calibrations.add(executed["calibration"])
         (law,) = data["measured"][key]
         dense = np.asarray(law_encoding.dense(law))
         require(dense.shape == counts.shape and np.allclose(counts / n, dense, rtol=0, atol=0.000000501), "histogram")
         hist[key] = counts
     require(hist.keys() == data["executed"].keys() == data["measured"].keys(), "members")
-    return dict(job=job, digests=digests, **gram_context_analysis.analyze(hist))
+    require(len(calibrations) == 1, "between-circuit calibration change")
+    return dict(job=job, digests=digests, selector_lag=lag, **gram_context_analysis.analyze(hist))
 
 
 if __name__ == "__main__":

@@ -85,7 +85,18 @@ def analyze(hist: dict[str, np.ndarray]) -> dict[str, Any]:
             norm = {"minus": Fraction(4), "interaction": Fraction(8)}.get(label, Fraction(1, 2))
             add(f"{x}_vs_{y}_{label}", a["total"] - b["total"], a["denominator"], norm)
     require(len(effects) == 65, "contrast family")
+    minimum_correct = {}
+    for name in ("target", "joint", "read", "reference", "paired", "target_xx", "joint_xx", "paired_xx"):
+        view = name.removesuffix("_xx")
+        prefix = "xx_" if name.endswith("_xx") else ""
+        rows = [marginal(hist, view, prefix + retention.preparation(j)) for j in range(16)]
+        minimum_correct[name] = min(
+            int(row[((np.arange(16) ^ j) & (1 << k)) == 0].sum()) for j, row in enumerate(rows) for k in range(4)
+        )
+    paired_echo = [marginal(hist, "paired", "xx_" + retention.preparation(j)) for j in (0, 15)]
+    paired_assignment = [int((paired_echo[1] - paired_echo[0]) @ ((np.arange(16) >> k) & 1)) for k in range(4)]
     healthy = all(5 * min(row["assignment"]) >= 4 * n for row in out.values())
+    healthy = healthy and 5 * min(paired_assignment) >= 4 * n and 4 * min(minimum_correct.values()) >= 3 * n
     small = {
         k: 20 * max(abs(v["lower"]), abs(v["upper"])) < v["denominator"]
         for k, v in effects.items()
@@ -98,6 +109,8 @@ def analyze(hist: dict[str, np.ndarray]) -> dict[str, Any]:
     )
     return dict(
         health="pass" if healthy else "void",
+        minimum_correct=minimum_correct,
+        paired_xx_assignment=paired_assignment,
         views=out,
         effects=effects,
         inside_five_percent=small if healthy else {},
