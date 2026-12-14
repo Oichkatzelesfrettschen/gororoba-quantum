@@ -1,0 +1,75 @@
+"""Challenge exposure matching, inference units and timing attribution."""
+
+import io
+import json
+from pathlib import Path
+
+import gram_echo_check as check
+import numpy as np
+import pytest
+from qiskit import qpy
+
+import gram_echo as design
+import gram_echo_analysis as analysis
+import run_archive
+from gram_decoder import require
+
+CASE = Path(__file__).resolve().parents[2] / "results/live/2026-12-14T232048.482721Z"
+
+
+def test_mirror_and_perturbation() -> None:
+    members = design.group().members
+    labels = [(v, a, t) for m in members for v, _, a, t in [m.name.split("_", 3)]]
+    require(labels == labels[::-1], "contrast or timing control")
+    n = design.SHOTS
+    hist = {m.name: np.rint(m.ideal * n).astype(np.int64) for m in members}
+    report = analysis.analyze(hist)
+    require(
+        report["health"] == "pass" and all(x["total"] == 0 for x in report["phase"].values()),
+        "contrast or timing control",
+    )
+    for j in range(16):
+        for r in range(2):
+            row = hist[f"joint_{r}_xx_{design.retention.preparation(j)}"]
+            row[17 * j] -= 100
+            row[(17 * j) ^ 5] += 100
+    views = analysis.analyze(hist)["views"]
+    result = views["joint"]["contrasts"]["xx_minus_idle"]
+    require(result["rate"]["total"] == 3200 and result["asymmetry"]["total"] == 0, "contrast or timing control")
+    require(result["permutation"] == dict(extreme=2, assignments=65536), "contrast or timing control")
+    require(views["paired"]["contrasts"]["xx_minus_idle"]["rate"]["total"] == 0, "contrast or timing control")
+    row[:] = 0
+    row[0] = n
+    require(analysis.analyze(hist)["health"] == "void", "contrast or timing control")
+    row[0] += 1
+    with pytest.raises(ValueError, match="counts"):
+        analysis.analyze(hist)
+
+
+def test_assignment_unit() -> None:
+    require(analysis.randomization([1, -1] * 8)["extreme"] == 65536, "contrast or timing control")
+    require(analysis.randomization([1] * 8 + [0] * 8)["extreme"] == 512, "contrast or timing control")
+    with pytest.raises(ValueError, match="blocks"):
+        analysis.randomization([1] * 32)
+
+
+def test_timing() -> None:
+    a, b, c = [f"2026-12-14T10:00:0{i}+00:00" for i in range(3)]
+    rows = {k: dict(start=a, stop=b, window_unavailable_reason=None) for k in ("x", "y")}
+    require(not analysis.timing(rows, list(rows))["disjoint_in_submission_order"], "contrast or timing control")
+    rows["y"].update(start=b, stop=c)
+    require(analysis.timing(rows, list(rows))["disjoint_in_submission_order"], "contrast or timing control")
+    require(not analysis.timing(rows, ["y", "x"])["disjoint_in_submission_order"], "contrast or timing control")
+    rows["y"].update(stop=b)
+    with pytest.raises(ValueError, match="window"):
+        analysis.timing(rows, list(rows))
+
+
+def test_timing_mutant() -> None:
+    circuits = qpy.load(io.BytesIO(run_archive.read_archive(CASE, expected_sha256=run_archive.archive_sha256(CASE))))
+    pubs = json.loads((CASE / "record.json").read_bytes())["execution_pubs"]
+    check.programs(circuits, pubs)
+    idle = next(i for i, c in enumerate(circuits) if c.data[0].operation.name == "delay")
+    pubs[idle]["target_gate_lower_bound_dt"] += 1
+    with pytest.raises(ValueError, match="matched duration"):
+        check.programs(circuits, pubs)
