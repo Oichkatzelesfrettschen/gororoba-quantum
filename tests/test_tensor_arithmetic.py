@@ -9,6 +9,7 @@ from a5_twist_moments import pairs, phi_row
 from flint import fmpz_mat, nmod_mat
 
 from cd_core import cd_sign
+from parallel import ordered_map
 from tensor_arithmetic import basis_residues, diagonal_label, paired_coefficient, wire_label
 
 
@@ -17,31 +18,45 @@ def check(ok: bool) -> None:
         raise AssertionError("tensor arithmetic mismatch")
 
 
-@pytest.mark.parametrize(("dim", "each"), [(2, 0), (4, 0), (8, 84), (16, 924), (32, 7980)])
-def test_gram(dim: int, each: int) -> None:
+def census_slice(job: tuple[int, int]) -> Counter[int]:
+    dim, i = job
     census: Counter[int] = Counter()
-    for i, j, k in product(range(dim), repeat=3):
+    for j, k in product(range(dim), repeat=2):
         a, bit, code = basis_residues(dim, i, j, k)
         census[a] += 1
         check(bit == int(a != 0) and {0: 0, 2: 2, 6: -2}[code] == a)
-    check(census == Counter({-2: each, 0: dim**3 - 2 * each, 2: each}))
+    return census
+
+
+def checked_row(job: tuple[int, int, int]) -> tuple[int, list[int]]:
+    dim, c, d = job
     coords = pairs(dim - 1)
     index = {p: i for i, p in enumerate(coords)}
+    t = c ^ d
+    row = dict(phi_row((dim, c, d, False)))
+    if t:
+        check(row[index[c, d]] == -1)
+        for w in range(1, dim):
+            if w in (c, d, t):
+                continue
+            a, b = c ^ w, d ^ w
+            check(row[index[min(a, b), max(a, b)]] == paired_coefficient(dim, c, d, w))
+    else:
+        check(row == {index[x, x]: 1 for x in range(1, dim) if x != c})
+    check(all(coords[p][0] ^ coords[p][1] == t for p in row))
+    return t, [row.get(p, 0) for p, (a, b) in enumerate(coords) if a ^ b == t]
+
+
+@pytest.mark.parametrize(("dim", "each"), [(2, 0), (4, 0), (8, 84), (16, 924), (32, 7980)])
+def test_gram(dim: int, each: int) -> None:
+    census: Counter[int] = Counter()
+    for counts in ordered_map(census_slice, [(dim, i) for i in range(dim)], min_items=8):
+        census.update(counts)
+    check(census == Counter({-2: each, 0: dim**3 - 2 * each, 2: each}))
+    coords = pairs(dim - 1)
     blocks: dict[int, list[list[int]]] = {}
-    for c, d in coords:
-        t = c ^ d
-        row = dict(phi_row((dim, c, d, False)))
-        if t:
-            check(row[index[c, d]] == -1)
-            for w in range(1, dim):
-                if w in (c, d, t):
-                    continue
-                a, b = c ^ w, d ^ w
-                check(row[index[min(a, b), max(a, b)]] == paired_coefficient(dim, c, d, w))
-        else:
-            check(row == {index[x, x]: 1 for x in range(1, dim) if x != c})
-        check(all(coords[p][0] ^ coords[p][1] == t for p in row))
-        blocks.setdefault(t, []).append([row.get(p, 0) for p, (a, b) in enumerate(coords) if a ^ b == t])
+    for t, row in ordered_map(checked_row, [(dim, c, d) for c, d in coords], min_items=8):
+        blocks.setdefault(t, []).append(row)
     det, binary, expanded, threes, twos = 1, 0, 0, 0, 0
     for t, block in blocks.items():
         det *= int(fmpz_mat(block).det())
