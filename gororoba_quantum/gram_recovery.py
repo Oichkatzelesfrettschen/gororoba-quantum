@@ -43,8 +43,8 @@ def _solve(rows: dict[Pair, Entries], target: Entries, bits: int, label: int) ->
     return x
 
 
-def recover(dim: int, gram: Mapping[Pair, int], bits: int, *, coordinates: str) -> Entries:
-    """Invert Phi modulo 2**bits. Supply an extra input bit on each diagonal.
+def recover(dim: int, gram: Mapping[Pair, int], bits: int, *, trace_residue: int, coordinates: str) -> Entries:
+    """Invert Phi modulo 2**bits. Supply the trace modulo 2**(bits+1).
 
     Supply the upper triangle, including explicit zeros. The coordinate tag
     declares the convention because doubled mixed values can also occur in
@@ -66,9 +66,13 @@ def recover(dim: int, gram: Mapping[Pair, int], bits: int, *, coordinates: str) 
     ):
         raise ValueError("expected a complete integer upper triangle")
     modulus = 1 << bits
-    trace = sum(gram[i, i] for i in range(1, dim))
+    if type(trace_residue) is not int or not 0 <= trace_residue < 2 * modulus:
+        raise ValueError("expected canonical trace residue with one extra bit")
+    trace = trace_residue
     if trace % 2:
         raise ValueError("odd trace outside the image")
+    if (trace - sum(gram[i, i] for i in range(1, dim))) % modulus:
+        raise ValueError("trace disagrees with diagonal")
     total = trace // 2 * pow((dim - 2) // 2, -1, modulus) % modulus
     x = {(i, i): (total - gram[i, i]) % modulus for i in range(1, dim)}
     actual = sum(x.values())
@@ -77,7 +81,7 @@ def recover(dim: int, gram: Mapping[Pair, int], bits: int, *, coordinates: str) 
     blocks: dict[int, Entries] = {}
     for c, d in combinations(range(1, dim), 2):
         blocks.setdefault(c ^ d, {})[c, d] = gram[c, d] % modulus
-    for block in ordered_map(_lift, [(dim, t, bits, y) for t, y in blocks.items()]):
+    for block in ordered_map(_lift, [(dim, t, bits, y) for t, y in blocks.items()], min_items=8):
         x.update(block)
     return x
 
