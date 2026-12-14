@@ -284,6 +284,7 @@ def _verify_isolation_contract() -> None:
             "pathion_gram_transfer",
             "pathion_gram_retention",
             "pathion_gram_context",
+            "pathion_gram_echo",
             "pathion_kernel_map",
             "pathion_kernel_map_orientation",
             "pathion_kernel_map_orientation_merged",

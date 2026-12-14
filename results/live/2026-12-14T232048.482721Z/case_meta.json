@@ -1,0 +1,40 @@
+{
+  "schema": "case-contract-v1",
+  "provider": "ibm",
+  "case_id": "kingston-gram-echo",
+  "hypothesis": "Selector error rises under XX relative to equal idle and under idle relative to baseline on isolated and joint tiles.",
+  "observable_primary_source": "gororoba_quantum/gram_echo_analysis.py analyze",
+  "falsifier": "A negative simultaneous interval contradicts an increase. The paired permutation test challenges the sharp null under blind scheduling.",
+  "why_cheaper_substrate_fails": "A simulator cannot measure Kingston concurrent gate history, readout leakage, calibration or isolated versus packed hardware variation.",
+  "backend": "ibm_kingston",
+  "shots": 16384,
+  "expected_seconds": 150,
+  "expected_cost": {
+    "unit": "seconds",
+    "value": 150
+  },
+  "qrng_seed_refs": [
+    "qrng:docs/evidence/anu_qrng/draw-2026-12-14T231942Z.json#0",
+    "qrng:docs/evidence/anu_qrng/draw-2026-12-14T231942Z.json#1"
+  ],
+  "preregistered_readings": [
+    "Four conditional randomization tests, 18 selector contrasts and three separate phase contrasts"
+  ],
+  "void_rules": [
+    "Incomplete or mismatched custody, timing or calibration, minimum bit success below 0.75 or assignment below 0.8"
+  ],
+  "stopping_rule": "One job. Stop on any refusal or uncertain send.",
+  "approval_quote": null,
+  "ibm": {
+    "account": "default",
+    "family": "pathion_gram_echo",
+    "rep_delay_s": 0.00002,
+    "max_execution_seconds": 190,
+    "max_total_execution_seconds": 190,
+    "reserve_seconds": 30,
+    "exclude_qubits": [],
+    "pin_layout": true,
+    "readout_pair_in_job": true,
+    "check_cmd": "\"$PYTHON\" ../scripts/gram_echo_check.py ../results/live/2026-12-14T232048.482721Z"
+  }
+}
