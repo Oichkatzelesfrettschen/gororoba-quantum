@@ -67,13 +67,16 @@ def test_split() -> None:
 @pytest.mark.audit
 def test_guard() -> None:
     require(0 < check.verify(CASE, CASE, True) <= 70 / 1.36, "cost")
+    if json.loads((CASE / "case_meta.json").read_bytes())["approval_quote"] is None:
+        with pytest.raises(ValueError, match="case approval"):
+            check.verify(CASE, CASE)
     circuits = qpy.load(io.BytesIO(run_archive.read_archive(CASE)))
     pubs = json.loads((CASE / "record.json").read_bytes())["execution_pubs"]
     for c, p in zip(circuits, pubs, strict=True):
         if p["components"][0]["member"].startswith("joint_xx_"):
             del c.data[next(i for i, x in enumerate(c.data) if x.operation.name == "x")]
             break
-    with pytest.raises(ValueError, match="target payload"):
+    with pytest.raises(ValueError, match="selector sequence"):
         check.programs(circuits, pubs)
 
 
@@ -117,3 +120,25 @@ def test_acquisition(tmp_path: Path) -> None:
     (base / "pub_00.json").write_text("{}")
     with pytest.raises(ValueError, match="digest"):
         check.report(tmp_path)
+
+
+def test_phase_coding() -> None:
+    hist = ideal()
+    for label in ("e1pie3_x0", "e1mie26_x0", "e1pie3_x1", "e1pie3_x4"):
+        key = "target_gt32_" + label
+        expected = [0, 2, 13, 15] if label.endswith("x0") else [1, 3, 12, 14]
+        require(np.flatnonzero(hist[key + "_rot"]).tolist() == expected, "rotated support")
+        require(np.flatnonzero(hist[key + "_comp"]).tolist() == [0, 1, 2, 3, 12, 13, 14, 15], "computational support")
+    row = hist["joint_gt32_e1pie3_x0_comp"]
+    row[0] += N // 64
+    row[1] -= N // 64
+    out = analysis.analyze(hist)
+    require(
+        out["effects"]["joint_minus"]["total"] == N // 32 and out["effects"]["joint_interaction"]["total"] == N // 32,
+        "factor orientation",
+    )
+    require(
+        out["effects"]["joint_interaction"]["radius"] == 810 and out["effects"]["joint_minus"]["radius"] == 573,
+        "rounding",
+    )
+    require(out["inside_five_percent"]["joint_vs_read_selector"] and out["measurement_pattern"] is False, "pattern")

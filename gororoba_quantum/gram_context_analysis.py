@@ -38,14 +38,15 @@ def analyze(hist: dict[str, np.ndarray]) -> dict[str, Any]:
     common = np.array(WALSH[5]) + WALSH[9]
 
     def add(key: str, value: int, scale: int, norm: Fraction) -> None:
-        effects[key] = interval(value, scale, norm, n, Fraction(8))
+        tail = 5 if key in ("joint_minus", "joint_interaction") else 9
+        effects[key] = interval(value, scale, norm, n, Fraction(tail))
 
     for view in VIEWS:
         controls = [
             np.stack([marginal(hist, view, prefix + retention.preparation(j)) for j in range(16)])
             for prefix in (("", "xx_") if view in ("target", "joint") else ("",))
         ]
-        assignment = []
+        assignment: list[int] = []
         for table in controls:
             diff = table[15] - table[0]
             assignment.extend(int(diff @ ((np.arange(16) >> k) & 1)) for k in range(4))
@@ -85,10 +86,22 @@ def analyze(hist: dict[str, np.ndarray]) -> dict[str, Any]:
             add(f"{x}_vs_{y}_{label}", a["total"] - b["total"], a["denominator"], norm)
     require(len(effects) == 65, "contrast family")
     healthy = all(5 * min(row["assignment"]) >= 4 * n for row in out.values())
+    small = {
+        k: 20 * max(abs(v["lower"]), abs(v["upper"])) < v["denominator"]
+        for k, v in effects.items()
+        if "_vs_" in k and k.endswith(("_selector", "_product"))
+    }
+    read_pattern = (
+        effects["read_vs_target_selector"]["lower"] > 0
+        and small["joint_vs_read_selector"]
+        and small["paired_vs_reference_selector"]
+    )
     return dict(
         health="pass" if healthy else "void",
         views=out,
         effects=effects,
+        inside_five_percent=small if healthy else {},
+        measurement_pattern=read_pattern if healthy else None,
         directions={
             k: ("positive" if v["lower"] > 0 else "negative" if v["upper"] < 0 else "unresolved")
             for k, v in effects.items()

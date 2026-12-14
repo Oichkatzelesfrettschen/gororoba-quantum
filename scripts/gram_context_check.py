@@ -33,6 +33,13 @@ def programs(circuits: list[Any], pubs: list[dict[str, Any]]) -> dict[str, Any]:
         arm, task = key.split("_", 1)
         wires = layout if arm in ("joint", "read") else layout[4:] if arm == "reference" else layout[:4]
         require(c.name == pub["name"] and [(r.name, r.size) for r in c.cregs] == [("g0_r0_c", len(wires))], "register")
+        if task.startswith("xx_"):
+            trace = [op.operation.name for op in c.data if c.qubits[58] in op.qubits]
+            one = task[3:] in {design.retention.preparation(j) for j in range(16) if j & 4}
+            require(
+                trace == ["x", "barrier", "x", "barrier"] + (["x"] if one else []) + ["barrier", "measure"],
+                "selector sequence",
+            )
         gates: list[list[Any]] = [[], []]
         measured = []
         for op in c.data:
@@ -197,6 +204,19 @@ def verify(case: Path, run: Path, planning: bool = False) -> float:
             require(ok, why)
     if record["state"] == "submitted":
         (job,) = record["submission"]["jobs"]
+        options = job["options"]
+        require(
+            job["batch_index"] == job["batch_count"] == 1
+            and job["qpy_archive_sha256"] == run_archive.archive_sha256(case)
+            and options["default_shots"] == design.SHOTS
+            and options["max_execution_time"] == 90
+            and options["execution"]["init_qubits"] is True
+            and options["execution"]["rep_delay"] == 0.00002
+            and options["execution"]["meas_type"] == "classified"
+            and options["dynamical_decoupling"]["enable"] is False
+            and all(options["twirling"][k] in (None, False) for k in ("enable_gates", "enable_measure")),
+            "job settings",
+        )
         require(
             record["submission"]["complete"] is True
             and job["shots"] == design.SHOTS

@@ -67,8 +67,8 @@ Run from the repository root with the pinned interpreter.
 The replay binds the raw archive to the registered interpretation.
 The integer identities and drift countermodel live in gororoba-math,
 `lean/GororobaMath/KernelMap/GramContext.lean`, commit
-`e7fa128031e54d12685468147eb5869ba365e5d7`, SHA256
-`8be9da4025e265fb8ac8e9f1692447e7eb1bbd06b4df7c6eb539c2ec9c182195`.
-Lean checks the algebra. Sampling assumptions and device behavior
+`8a9922d29056ea477416784f09e5a7f4f1646154`, SHA256
+`218a70e124db85c966e9c8570c5dc406043aea51e57c22db32bd52c3dffe2a55`.
+Lean checks the two-bit partition and algebra. Sampling assumptions and device behavior
 require independent evidence. The [paired experiment](../../../results/live/2026-12-14T164516.620863Z/CASE.md)
 tests transfer to two specific placements under changed synthesis.

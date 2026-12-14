@@ -64,17 +64,34 @@ data and product asymmetries. Four context differences use selector,
 product, rotated, D(−i) and interaction. The two pulse differences use
 selector and product. This fixes 20 + 21 + 20 + 4 = 65 intervals.
 
-Count each shot vector once. Assume independent vectors across shots
-and circuits, allowing within-shot dependence. The target is the average
-expectation over the sampled schedule. Use the two-sided Hoeffding
-radius sqrt(16 sum(w²)/16384), rounded upward in numerator units.
-The union bound is 130 exp(−8) < 0.05. Squared norms are 2 for a simple
-effect, 4 for interaction and 1/4 for each averaged score. Differences
-between disjoint circuit sets add the norms. Interaction needs a gap
-above 0.0625 for positive separation. A selector or product difference
-has radius about 0.0221. Call that difference small only if the entire
-interval lies inside (−0.05, 0.05), under one third of the historical
-target parity gap. Dependence across shots invalidates this coverage.
+Count each shot vector once. For independent vectors across shots
+and circuits, allow arbitrary within-shot dependence. Coverage concerns
+the sampled schedule and holds unconditionally before any health filter.
+The filter suppresses claims and gives no conditional coverage guarantee.
+Use radius sqrt(2 t sum(w²)/16384), rounded upward in numerator units.
+Set t = 5 for joint D(−i) and joint interaction and t = 9 for the other
+63 intervals. The union bound is 4 exp(−5) + 126 exp(−9) < 0.05.
+Squared norms are 2 for a simple effect, 4 for interaction and 1/4 for
+each averaged score. Differences between disjoint circuits add the norms.
+
+The interaction radius is 810/16384. A historical-sized gap reduced by
+20 percent still exceeds that threshold at its expected value. This
+comparison measures sensitivity, not power. A selector or product
+difference has radius 0.0234375. Call it small only if its interval
+lies inside (−0.05, 0.05), under one third of the historical parity gap.
+The measurement pattern requires a positive read-minus-target selector
+interval and small joint-minus-read and paired-minus-reference selector
+differences. A missing condition leaves the pattern unsupported.
+Even a match admits scheduling effects.
+
+For a fixed exposure and predictable circuit weights the same bound
+also covers the average of sequential conditional means. Subtract
+each score's expectation given the past. Its conditional range has
+width at most 2|w|/16384. Iterating Hoeffding's exponential bound
+gives log moment bound λ² sum(w²)/(2 × 16384). This target follows
+drift. It gives no fixed device parameter under serial dependence.
+The prior job reports one common timing window across its circuits.
+Tied windows cannot identify order or support a drift regression.
 
 ## Admission and replay
 
@@ -99,3 +116,12 @@ case_dir=results/live/2026-12-14T164516.620863Z
 
 The report requires an approved case and a collected job. The dry
 record and its compiled archive contain planning evidence only.
+
+## Exact dry invocation
+
+Use the pinned interpreter from the package directory with the
+default account. The approved wrapper uses these same arguments.
+
+```sh
+"$PYTHON" live_run.py --out ../results/live --groups pathion_gram_context --backends ibm_kingston --shots 16384 --rep-delay 0.00002 --max-execution-seconds 90 --max-total-execution-seconds 90 --reserve-seconds 30 --min-remaining-seconds 30 --pin-layout ibm_kingston:51,50,58,52,65,64,77,66 --max-replicas 1 --no-isolated-reference --seeds 1 --simulation-threads 3 --seed-transpiler qrng:docs/evidence/anu_qrng/draw-2026-12-14T163805Z.json#0 --seed-simulator qrng:docs/evidence/anu_qrng/draw-2026-12-14T163805Z.json#1
+```
