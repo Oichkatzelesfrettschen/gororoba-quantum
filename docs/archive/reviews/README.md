@@ -6,6 +6,7 @@ commits that followed hold the resolution of every finding. Paths are
 repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
+| [Tensor arithmetic](tensor-arithmetic/record.md) | Gram pairing, signed restrictions and arithmetic controls |
 |---|---|
 | [Standalone Gram health](gram-standalone-health/record.md) | Assignment contrast, approval controls and the calibration replay |
 | [Quandela submission state](quandela-descriptor-state/record.md) | Descriptor transport, lock location, crash durability and reviewed attempt replay |
