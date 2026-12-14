@@ -79,7 +79,7 @@ def kite(strut: int) -> dict[str, dict[int, int]]:
 
 
 def test_oriented_kites() -> None:
-    results = ordered_map(kite, list(range(1, 8)))
+    results = ordered_map(kite, list(range(1, 8)), min_items=2)
     for counts in results:
         check(counts == results[0])
         check([sum(v[code] for v in counts.values()) for code in (0, 2, 6)] == [480, 420, 420])
@@ -108,3 +108,9 @@ def test_bad_triangle() -> None:
     y[2, 1] = 0
     with pytest.raises(ValueError, match="complete"):
         recover(4, y, 3, coordinates="symmetric-entry", trace_residue=0)
+
+
+def test_window_tail() -> None:
+    triples = (("line", 1, 2, 4) for _ in range(8193))
+    check(oriented_classes(8, triples) == {"line": {0: 0, 2: 8193, 6: 0}})
+    check(oriented_classes(8, []) == {})

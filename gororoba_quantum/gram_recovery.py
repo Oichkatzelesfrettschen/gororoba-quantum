@@ -1,7 +1,7 @@
 """Recover pure symmetric entries from the signed XOR Gram map."""
 
 from collections.abc import Iterable, Mapping
-from itertools import combinations
+from itertools import combinations, islice
 
 from parallel import ordered_map
 from tensor_arithmetic import basis_residues, paired_coefficient
@@ -86,10 +86,28 @@ def recover(dim: int, gram: Mapping[Pair, int], bits: int, *, trace_residue: int
     return x
 
 
-def oriented_classes(dim: int, triples: Iterable[tuple[str, int, int, int]]) -> dict[str, dict[int, int]]:
-    """Count signed basis coefficients by class, retaining zero and both orientations."""
+Triple = tuple[str, int, int, int]
+Histogram = dict[str, dict[int, int]]
+
+
+def _count_batch(job: tuple[int, tuple[Triple, ...]]) -> Histogram:
+    dim, triples = job
     counts: dict[str, dict[int, int]] = {}
     for name, i, j, k in triples:
         code = basis_residues(dim, i, j, k).oriented
         counts.setdefault(name, {0: 0, 2: 0, 6: 0})[code] += 1
+    return counts
+
+
+def oriented_classes(dim: int, triples: Iterable[Triple]) -> Histogram:
+    """Reduce signed counts in bounded windows, including a partial final batch."""
+    counts: Histogram = {}
+    source = iter(triples)
+    while window := list(islice(source, 8192)):
+        jobs = [(dim, tuple(window[start : start + 128])) for start in range(0, len(window), 128)]
+        for partial in ordered_map(_count_batch, jobs, min_items=2):
+            for name, hist in partial.items():
+                cell = counts.setdefault(name, {0: 0, 2: 0, 6: 0})
+                for code, count in hist.items():
+                    cell[code] += count
     return counts

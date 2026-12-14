@@ -21,8 +21,15 @@ snapshot, so their agreement supplies one source check.
   now trigger the parallel route. Pytest limits each process to one
   worker. A separate process with GOROROBA_WORKERS set to 1 then 2
   runs perturb((d,j)) for d in (16,32) and j in (-1,1) and matches
-  the unpaired rows in all cases. The final focused suite passes
+  the unpaired rows in all cases. The local review focused suite passes
   22 cases with warnings fatal, including invalid triangle and
   precision controls. Pinned Ruff formatting, lint and mypy pass.
 
 Zen DeepSeek, Vibe and Grok reach the six-minute limit without a verdict.
+
+Hosted review identifies a serial census loop. The reduction now
+maps batches of 128 triples in windows of 8,192 and merges partial
+histograms. The outer kite comparison uses a threshold of two.
+A one-shot iterator of 8,193 triples checks the final partial window.
+All 23 focused tests pass. Standalone one-worker and two-worker
+runs agree on both the census and the recovery checks.
