@@ -177,3 +177,6 @@ checks 126 Python outputs against those Lean definitions. Four altered
 references are rejected, with a false comparison from each separately
 refuted in the kernel. Finite conformance tests do not establish an
 all-input refinement theorem for the Python implementation.
+
+The [validation record](../../archive/reviews/conditional-arithmetic/record.md)
+retains the exact census, reviewed commits, commands and remaining scope.
