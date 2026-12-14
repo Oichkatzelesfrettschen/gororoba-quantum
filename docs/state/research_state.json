@@ -19294,6 +19294,50 @@
       "depends_on": [],
       "supersedes": [],
       "superseded_by": null
+    },
+    {
+      "id": "kingston-gram-standalone-health",
+      "statement": "On Kingston, qubit 124 yields assignment contrast 378/512 against the required 410/512. The rule voids the standalone acquisition. All 256 observed placement-pattern pairs have strictly correct agreement and vote signs.",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "boundary": "The established decision is the health void. The measured signs are descriptive. Joint transfer remains open. These controls cannot isolate the cause of the assignment discrepancy.",
+      "evidence": [
+        {
+          "path": "results/live/2026-12-13T200335.964588Z/CASE.md",
+          "sha256": "ff705ee172802e2a5b8f1da47e88820e2d27df7617c262fc275027650bf42e5f"
+        },
+        {
+          "path": "results/live/2026-12-13T200335.964588Z/case_meta.json",
+          "sha256": "e7b8702d45bcc52dcf4fb2968eac3742f7a2f7b4e7b6f1899a58c6dfcd902499"
+        },
+        {
+          "path": "results/live/2026-12-13T214659.303200Z/collect.json",
+          "sha256": "3fc9aa4aaa44d6690c37cd5e397b0124ff9334dbdc5a681a506303c26939ee9f"
+        },
+        {
+          "path": "results/live/2026-12-13T214659.303200Z/STANDALONE.md",
+          "sha256": "6e35b5a798aed9be9bcb5b9732d6bd49a3177c31951c9d689a8043e775d58c48"
+        },
+        {
+          "path": "results/live/2026-12-13T214659.303200Z/raw/dcfh52dorb1c738v77p0/acquisition-index.json",
+          "sha256": "6ee47ae5402c5ebf721dadfe4fce9e2c05d7472224301ab599163d097f3754d0"
+        }
+      ],
+      "documents": [
+        "results/live/2026-12-13T200335.964588Z/CASE.md",
+        "results/live/2026-12-13T214659.303200Z/STANDALONE.md"
+      ],
+      "gates": {
+        "core-281": "admission"
+      },
+      "acquisitions": [
+        "ibm-kingston-gram-standalone"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
     }
   ]
 }

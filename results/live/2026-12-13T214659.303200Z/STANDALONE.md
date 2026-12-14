@@ -21,3 +21,23 @@ Reproduce the primary score from the quantum repository root with the pinned int
 ```sh
 "$PYTHON" scripts/gram_standalone_report.py results/live/2026-12-13T214659.303200Z results/live/2026-12-13T200335.964588Z
 ```
+
+## Exploratory calibration replay
+
+The [simulation record](../../../docs/evidence/ghost_runs/result.chain/0005.json)
+contains 25 calibration snapshots for this acquisition. For each snapshot
+and each placement, average the 16 recorded total variation distances
+between measured and simulated histograms separately for the first
+(`_p1`) and second (`_p2`) moments. Exclude the two assignment controls
+from both averages. The execution snapshot gives the largest first-moment
+mean on replica 6 (0.10547) and the largest second-moment mean on replica 2
+(0.14600). The same two placements lead their respective rankings on all
+25 snapshots. Each comparison reuses the same hardware observations.
+The rankings test sensitivity to the calibration choice. They leave
+causation and independent transfer open.
+
+The first-moment count on replica 6 for `gt32_e1pe10_x5` is 203,
+split into 105 and 98 across stored halves. That individual pattern
+crosses the diagnostic lower limit of 207 while the pooled control passes.
+The warning and the failed assignment control occur on different replicas.
+Neither changes the all-wire requirement.
