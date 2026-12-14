@@ -26,9 +26,12 @@ def partners(blocks: list[tower.Block]) -> list[tuple[str, str, bool]]:
 
 def compare(x: np.ndarray, y: np.ndarray, width: int, aligned: bool) -> list[int]:
     """Count nonpositive signed votes at equal cost using each word once per arm."""
-    require(type(aligned) is bool and x.size <= np.iinfo(np.int64).max, "vote bounds")
+    require(type(aligned) is bool and x.size <= np.iinfo(np.int64).max // 2, "vote bounds")
     require(x.shape == y.shape and x.ndim == 2 and x.size > 0, "pair shape")
-    require(type(width) is int and width > 0 and width % 2 == 0 and x.shape[1] % width == 0, "batch width")
+    require(
+        type(width) is int and 0 < width <= x.shape[1] <= 2**31 and width % 2 == 0 and x.shape[1] % width == 0,
+        "batch width",
+    )
     weights = np.array([(s - h) // 2 for s, h in zip(WALSH[12], WALSH[15], strict=True)], dtype=np.int64)
     votes = []
     for words in (x, y):
@@ -38,7 +41,12 @@ def compare(x: np.ndarray, y: np.ndarray, width: int, aligned: bool) -> list[int
     paired = votes[0] + votes[1]
     require(single.shape == paired.shape and np.array_equal(single.sum(axis=1), paired.sum(axis=1)), "vote mass")
     sign = 1 if aligned else -1
-    return [single.size, int((sign * single <= 0).sum()), int((sign * paired <= 0).sum())]
+    # Over all cyclic shifts of one half-batch stream, every cross-pair occurs once.
+    cross = sum(
+        int(np.searchsorted(np.sort(sign * right), -sign * left, side="right").sum())
+        for left, right in zip(*votes, strict=True)
+    )
+    return [single.size, int((sign * single <= 0).sum()), int((sign * paired <= 0).sum()), cross]
 
 
 def summarize(a: gram_archive.Archive, excluded: list[int]) -> dict[str, Any]:
@@ -47,10 +55,16 @@ def summarize(a: gram_archive.Archive, excluded: list[int]) -> dict[str, Any]:
     keep = [j for j in range(len(a.layouts)) if j not in excluded]
     require(bool(keep) and len(keep) + len(excluded) == len(a.layouts), "selection")
     rows: list[dict[str, Any]] = []
-    for plus, minus, aligned in partners(tower.basis_blocks()):
+    weights = np.array([(p + q) // 2 for p, q in zip(WALSH[5], WALSH[9], strict=True)], dtype=np.int64)
+    blocks = tower.basis_blocks()
+    matrices = {block.name + "_p2": tower.block_matrix(block) for block in blocks}
+    for plus, minus, aligned in partners(blocks):
+        diagonal, off, _, last = matrices[plus].ravel()
         x, y = a.samples[plus][keep], a.samples[minus][keep]
         require(x.shape == y.shape == (len(keep), a.shots), "exposure")
         cx, cy = gram_contrast.parity(x)[0], gram_contrast.parity(y)[0]
+        site_counts = [weights[v].sum(axis=1).tolist() for v in (x, y)]
+        require([sum(v) for v in site_counts] == [cx, cy], "site pooling")
         for words in (x, y):
             h = np.bincount(words.ravel(), minlength=16).tolist()
             original, agreement, vote = decode(h).scores
@@ -59,9 +73,12 @@ def summarize(a: gram_archive.Archive, excluded: list[int]) -> dict[str, Any]:
         rows.append(
             dict(
                 plus=plus,
+                imaginary=bool(off.imag),
+                diagonal=int((last / diagonal).real),
                 minus=minus,
                 aligned=aligned,
                 common=[cx, cy],
+                common_by_orientation_and_site=site_counts,
                 even=cx + cy,
                 odd=cx - cy,
                 batches={str(k): compare(x, y, k, aligned) for k in (32, 64)},
@@ -79,6 +96,7 @@ def summarize(a: gram_archive.Archive, excluded: list[int]) -> dict[str, Any]:
 def witness(block: tower.Block) -> tuple[str, str, int]:
     """Return unsigned selector-2 and data Pauli axes and the predicted product sign."""
     a, b, c, d = tower.block_matrix(block).ravel()
+    require(a in (-1, 1) and d in (-1, 1), "diagonal signs")
     upper, lower = a * b, d * c
     require(upper in tower.PHASES and lower in (upper, -upper), "non-Pauli block")
     axis = "X" if upper == lower else "Y"

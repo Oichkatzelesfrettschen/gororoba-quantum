@@ -24,8 +24,8 @@ the latter question.
 The distinction between an overall sign and a branch-relative sign
 also appears in gororoba-open, `crates/cd_kernel/src/cayley_dickson/boolean_phase.rs`.
 That oracle uses a controlled reference branch. Here the first selector
-supplies the reference. The second selector creates a measurement choice
-that hides the sign. The [previous Gram analysis](../gram-register/README.md)
+supplies the reference. Computational readout hides the branch sign even in the first moment,
+where the two data operators occupy disjoint matrix entries. The [previous Gram analysis](../gram-register/README.md)
 derives the two classical laws. The [eight sectors](../gram-pattern-contrast/README.md)
 organize outcomes within a pattern. Phase pairs organize different
 patterns with the same ideal law.
@@ -59,14 +59,16 @@ Thus measure selector 2 and data in these bases.
 | 1, −1 | Z | P | λ |
 | i, −i | Y | P | −Im λ |
 
+Data, reference, selector B and selector B† occupy wires 0, 1, 2 and 3.
 The circuit measures Y by applying S† then H before Z readout.
-The product uses mask 5 on the rotated register. Both members use the
+The other selector gives the same sign for real λ and the opposite
+sign for imaginary λ because its operator is U†. The product uses mask 5 on the rotated register. Both members use the
 same axes. All four single-wire density matrices equal I/2 because
 each branch is maximally entangled on data and reference and the
 selector off-diagonals contain tr U = 0. Two wires therefore suffice
 and one wire cannot distinguish the partners on this final state.
 This minimality concerns one pair and this circuit. The observable
-depends on the known block. It supplies a control for phase fidelity,
+depends on the known block. It probes the predicted phase-sensitive correlation,
 without a computational advantage claim.
 
 The [tests](../../../tests/gororoba_quantum/test_gram_phase.py) compare
@@ -138,7 +140,21 @@ et al., [Detecting crosstalk errors in quantum information processors](https://a
 section on conditional independence. The comparison makes no priority
 claim beyond the inspected implementations.
 
+For the four misaligned pairs the respective (ΣE², ΣO²) values are
+(230871, 834387), (102309, 198069), (16916, 78644), (596108, 651692)
+and (313903, 376515). The separate void row gives (12078, 15066).
+One large opposite-sign pair can outweigh three same-sign pairs.
+These raw squared sums include sampling variation. The jobs inform the
+choice of contrast. Counts describe this cohort without a holdout,
+multiplicity adjustment or population significance claim.
+
 ## Equal-word-cost falsification
+
+The per-word vote is (χ₁₂ − χ₁₅)/2 = χ₁₂(1 − χ₃)/2, where
+χₘ is the parity sign on mask m. The vote therefore vanishes when
+data and reference agree. Otherwise it equals the selector parity sign.
+Aligned means determinant zero (d = bc). Choosing the X axis instead
+requires b = dc. These conditions differ for imaginary b.
 
 Each pair at a site supplies two streams. Split each stream into width-k
 batches for the single-pattern baseline. For the paired score add
@@ -161,6 +177,104 @@ of universal weak improvement fails. Retain the individual decoder.
 Words, placements, widths and the two comparisons share observations.
 Equal word budgets do not establish equal runtime costs.
 
+### Stored ordering
+
+Within each site and pair, shift one stream of half-batches cyclically.
+Every pair of half-batches occurs once across all shifts. For each
+signed left sum l, count right sums ≤ −l by binary search. Dividing
+this cross-count by the number of shifts gives the exact mean failure
+count, without random seeds or an independence assumption. Across
+historical jobs the means are 195175/512 at width 32 and 14045/256
+at width 64. The zero-shift totals 445 and 64 exceed those means.
+These shifts reuse the same shots. They quantify order sensitivity
+and supply neither time alignment nor confidence intervals. The script
+keeps the primary grouping fixed and reports the shift sum separately.
+
+## What an unknown single copy reveals
+
+The [factorization probe](gauge.md) and [discrimination check](geometry.md)
+use the visible contrasts. The second-moment state depends only on U.
+Replacing (A,B) with (ZA,ZB) preserves U, flips d and c, and keeps b.
+Thus the 16 patterns give eight rays. This equality concerns the ideal
+final state. The intermediate gates can differ.
+
+Write e₀ for the normalized sum of the two I branches with the Bell
+state. The other two branches carry U and U†. Their normalized sum
+defines a direction eⱼ for each of X, Y, iX, iY. These four directions
+are orthogonal because X and Y are trace-orthogonal and changing the
+factor from 1 to i reverses the relative sign across the two branches.
+The eight states have coordinates (e₀ + s eⱼ)/√2 for signs s = ±1.
+The test compares the full complex Gram matrix to these real coordinates
+at scale 32. The geometry is a translated, scaled four-dimensional
+cross-polytope in a five-dimensional linear span.
+
+Consider a uniformly hidden ray with one copy, without a circuit label.
+The pair-specific product above requires a known axis. For eight-way
+identification the recorded basis gives 3/16. Twelve words are possible
+and each has largest conditional probability 1/8, so the optimal success
+is 12 × (1/8) × (1/8). A general quantum measurement reaches 9/16.
+
+* For each ray use the rank-one effect of m = (e₀ + 2s eⱼ)/√8.
+  Summing the eight outer products gives identity on the span. The
+  squared overlap with its assigned state is (3/4)². An arbitrary
+  extension on the orthogonal complement completes the measurement.
+* For an upper bound take T = diag(6,3,3,3,3)/32 on the span.
+  Subtract the prior-weighted state projector ρ/8. At scale 32 the
+  difference is the outer product of 2e₀ − s eⱼ plus three times the
+  projector onto the remaining three directions. Each difference is
+  positive semidefinite. Multiply by the respective positive measurement
+  effect and take the trace. Summing bounds success by tr T = 18/32.
+  The construction saturates the bound. Duplicating every ray halves
+  success to 9/32 for 16 uniformly hidden pattern names.
+
+This finite certificate uses the standard minimum-error discrimination
+bound. The test checks the integer-scaled Gram matrix, effects and
+positive decompositions. It does not compile the eight-outcome measurement
+to hardware. The binary two-wire circuit and this eight-way benchmark
+are distinct tasks. Neither is an estimate of hardware accuracy.
+
+## A fixed-state control inside the archive
+
+The imaginary d+ pair contributes nearly the entire aligned common sum
+reported in the earlier [contrast study](../gram-pattern-contrast/README.md).
+Subtracting that pair leaves both signs across jobs. For b = −i both
+imaginary aligned implementations have U = Y. Their common counts have
+opposite signs on all five historical jobs, even though their ideal state agrees.
+
+| Job | Aligned total | Imaginary d+ contribution | Remainder | b = −i, d+ | b = −i, d− |
+|---|---:|---:|---:|---:|---:|
+| Kingston November | 6827 | 6641 | 186 | 3427 | −3495 |
+| Kingston transfer | 8188 | 7726 | 462 | 4601 | −3503 |
+| Fez | 6495 | 6823 | −328 | 2927 | −4811 |
+| Marrakesh | 4100 | 3906 | 194 | 2024 | −2361 |
+| Kingston prefix | 6842 | 7387 | −545 | 3635 | −4074 |
+| Standalone, void | 560 | 539 | 21 | 159 | −192 |
+
+The signed contribution can exceed the total because other terms cancel.
+A fixed final-state channel followed by fixed readout predicts equal
+population distributions for equal ideal input states. The measured
+differences motivate varying circuit factorization at fixed U, with
+interleaved repetitions and matched layouts. They cannot separate
+sampling, compilation, gate history, drift or context on their own.
+A persistent within-factorization variation as large as the between-arm
+contrast weakens the factorization hypothesis. This exploratory contrast
+does not identify a mechanism.
+
+The per-site differences C(d+) − C(d−) at b = −i are positive
+on 15/15, 15/15, 16/16, 13/15 and 17/17 historical placements.
+The total is 76/78. Requiring the stricter C(d+) > 0 > C(d−) gives
+74/78. The standalone stress case gives 12/16 and 9/16. The counts
+reuse jobs and layouts. The two historical exceptions exclude a
+universal site law.
+
+Restoring excluded Marrakesh placement 11 for sensitivity alone moves
+that job to 1,458 single and 1,476 paired failures at 32 words and
+417 single and 437 paired failures at 64. Both pooled advantages
+therefore reverse when the excluded site enters. The primary replay
+keeps the [earlier exclusion](../gram-register/README.md).
+The archive reader independently reconstructs the historical exclusions
+from pooled first moments or transfer controls.
+
 ## Reproduction and next decisions
 
 Run from the quantum root with the pinned CI interpreter.
@@ -171,9 +285,16 @@ Run from the quantum root with the pinned CI interpreter.
 "$PYTHON" scripts/gram_phase_replay.py --check docs/evidence/gram-phase-pairs/result.json
 ```
 
+The `basis` status denotes a historical basis run with independently
+reconstructed exclusions. Transfer status records the original decision.
+A healthy classification failure stays observable. A transfer health
+void stops the historical replay. The standalone void stays separate.
+The `--out` path reports measurements. The `--check` path additionally
+tests the fixed historical claims and compares every byte.
+
 1. Reproduce the table from each job's `rows` and `energy`. The energy
-   order is even then odd. Each batch triple gives decisions, single
-   failures and paired failures. A changed digest stops admission.
+   order is even then odd. Each batch array gives decisions, single
+   failures, paired failures and the all-shifts failure sum. A changed digest stops admission.
 2. For a future blinded test, freeze pair orientation and site inclusion
    before compilation. Compare opposite phases under matched layouts
    and separately varied compilation. A sign that follows compilation

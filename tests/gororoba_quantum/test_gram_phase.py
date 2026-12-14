@@ -58,9 +58,10 @@ def test_reflection() -> None:
 
 def test_batches() -> None:
     x = np.array([[1, 1, 1, 1], [5, 5, 5, 5]], dtype=np.uint8)
-    require(phase.compare(x, x[::-1], 4, True) == [4, 2, 4], "paired ties")
+    require(phase.compare(x, x[::-1], 4, True) == [4, 2, 4, 8], "paired ties")
     y = np.array([[1, 1, 5, 5]], dtype=np.uint8)
-    require(phase.compare(y, y, 4, True) == [2, 2, 1], "paired strict win")
+    require(phase.compare(y, y, 4, True) == [2, 2, 1, 3], "paired strict win")
+    require(phase.compare(y, y[:, ::-1], 4, True) == [2, 2, 2, 3], "shift invariance")
     with pytest.raises(ValueError, match="batch width"):
         phase.compare(x, x, 3, True)
     with pytest.raises(ValueError, match="word domain"):
@@ -68,3 +69,63 @@ def test_batches() -> None:
     blocks = tower.basis_blocks()
     with pytest.raises(ValueError, match="duplicate"):
         phase.partners(blocks[:-1] + blocks[:1])
+
+
+def test_factorization_and_discrimination() -> None:
+    """Check exact Gram isometry and primal and dual certificates at integer scales."""
+    states = []
+    coords = []
+    axes = list(itertools.product("ZY", "XY"))
+    basis = np.eye(5, dtype=np.int64)
+    one = basis[0]
+    for block in tower.basis_blocks():
+        selector, data, sign = phase.witness(block)
+        vec = amplitudes(block)
+        other = Pauli(selector + "II" + data).to_matrix()
+        require(np.array_equal(other @ vec, (sign if selector == "Z" else -sign) * vec), "adjoint selector")
+        states.append(vec)
+        coords.append(one + sign * basis[1 + axes.index((selector, data))])
+    v, w = np.stack(states), np.stack(coords)
+    require(np.array_equal(v.conj() @ v.T, 16 * (w @ w.T)), "Gram isometry")
+    rays, keep, counts = np.unique(w, axis=0, return_index=True, return_counts=True)
+    require(len(rays) == 8 and bool(np.all(counts == 2)), "multiplicities")
+    require(sum(np.max(np.abs(v[keep]) ** 2, axis=0)) == 48, "computational success numerator")
+    effects = np.zeros((5, 5), dtype=np.int64)
+    dual = np.diag([6, 3, 3, 3, 3])
+    for ray in rays:
+        direction = ray - one
+        m = one + 2 * direction
+        effects += np.outer(m, m)
+        require(int(m @ ray) ** 2 == 9, "primal numerator")
+        slack = dual - 2 * np.outer(ray, ray)
+        z = 2 * one - direction
+        complement = basis - np.outer(one, one) - np.outer(direction, direction)
+        require(np.array_equal(slack, np.outer(z, z) + 3 * complement), "dual slack")
+        require(np.array_equal(complement, complement.T @ complement), "positive projector")
+    require(np.array_equal(effects, 8 * basis) and int(np.trace(dual)) == 18, "complete and tight")
+
+
+def test_sector_permutation() -> None:
+    import gram_contrast
+
+    for k in range(16):
+        bins = gram_contrast.sectors(np.array([k], dtype=np.uint8))["counts"]
+        flipped = gram_contrast.sectors(np.array([k ^ 12], dtype=np.uint8))["counts"]
+        require(flipped == [bins[j ^ 6] for j in range(8)], "sector permutation")
+
+
+def test_vote_by_bits_and_all_shifts() -> None:
+    words = np.arange(16, dtype=np.uint8).reshape(1, -1)
+    other = words[:, ::-1]
+
+    def vote(word: int) -> int:
+        if word & 3 in (0, 3):
+            return 0
+        return 1 if word >> 2 in (0, 3) else -1
+
+    for aligned in (True, False):
+        sign = 1 if aligned else -1
+        left, right = [[sign * vote(int(w)) for w in v[0]] for v in (words, other)]
+        failures = [sum(x + right[(i + k) % 16] <= 0 for i, x in enumerate(left)) for k in range(16)]
+        single = sum(v[i] + v[i + 1] <= 0 for v in (left, right) for i in range(0, 16, 2))
+        require(phase.compare(words, other, 2, aligned) == [16, single, failures[0], sum(failures)], "votes")
