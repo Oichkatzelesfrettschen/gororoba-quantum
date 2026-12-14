@@ -7,6 +7,7 @@ import gram_retention_check as check
 import gram_transfer_check
 import pytest
 
+import gram_retention
 from gram_decoder import require
 
 CASE = Path(__file__).resolve().parents[2] / "results/live/2026-12-14T041127.948116Z"
@@ -45,7 +46,7 @@ def test_guard(tmp_path: Path, fault: str) -> None:
 def test_reverse_bound() -> None:
     for status, expected in (("void", "void"), ("unresolved", "refuted")):
         row = dict(signed={"x": -2}, nulls={"x": 0}, pairs={})
-        out = check.interpret(dict(status=status, shots=20, sites=[row], delta_totals=[-3, 3]))
+        out = gram_retention.interpret(dict(status=status, shots=20, sites=[row], delta_totals=[-3, 3]))
         require(out["status"] == expected and out["interaction_resolved"] == (expected != "void"), "status")
 
 
@@ -58,3 +59,19 @@ def test_model_margin() -> None:
     next(iter(record["groups"][0]["placed_qubit_calibration"].values()))["readout_error"] = 0.05
     with pytest.raises(ValueError, match="readout screen"):
         check.screen(record)
+
+
+def test_native_anchor() -> None:
+    import io
+
+    from qiskit import qpy
+
+    import run_archive
+
+    record = json.loads((CASE / "record.json").read_bytes())
+    circuits = qpy.load(io.BytesIO(run_archive.read_archive(CASE)))
+    gram_transfer_check.check_anchor(circuits, record)
+    index = next(j for j, p in enumerate(record["execution_pubs"]) if p["components"][0]["reference"])
+    circuits[index].x(record["groups"][0]["replicas"][0]["initial_layout"][0])
+    with pytest.raises(ValueError, match="anchor payload"):
+        gram_transfer_check.check_anchor(circuits, record)

@@ -24,6 +24,7 @@ def coordinates(block: tower.Block) -> tuple[complex, int, bool]:
 
 def design() -> list[tuple[tower.Block, str]]:
     """Use the anomalous negative imaginary implementation as the isolated anchor."""
+    require((tower.DATA, tower.REFERENCE, tower.SELECTOR_B, tower.SELECTOR_BT) == (0, 1, 2, 3), "logical wires")
     blocks = tower.basis_blocks()
     require(len(gram_phase.partners(blocks)) == 8, "phase cube")
     blocks.sort(key=lambda x: coordinates(x) != (-1j, 1, True))
@@ -59,15 +60,23 @@ def member(task: tuple[tower.Block, str]) -> Member:
     return Member(qc.name, qc, law)
 
 
+def preparation(word: int) -> str:
+    require(0 <= word < 16, "preparation")
+    return {0: "gram_readout_0", 15: "gram_readout_1"}.get(word, f"gram_prepare_{word}")
+
+
+def control(word: int) -> Member:
+    qc = QuantumCircuit(4, 4, name=preparation(word))
+    for bit in range(4):
+        if word & (1 << bit):
+            qc.x(bit)
+    qc.measure(range(4), range(4))
+    return Member(qc.name, qc, tower.law(qc))
+
+
 def group() -> Group:
     science = parallel.ordered_map(member, design(), min_items=2)
-    controls = []
-    for value in range(2):
-        qc = QuantumCircuit(4, 4, name=f"gram_readout_{value}")
-        if value:
-            qc.x(range(4))
-        qc.measure(range(4), range(4))
-        controls.append(Member(qc.name, qc, tower.law(qc)))
+    controls = parallel.ordered_map(control, list(range(16)), min_items=2)
 
     def summarize(dist: dict[str, np.ndarray]) -> dict[str, float]:
         diff = dist["gram_readout_1"] - dist["gram_readout_0"]
@@ -81,7 +90,7 @@ def group() -> Group:
 def names() -> tuple[set[str], str]:
     tasks = design()
     isolated = tasks[0][0].name + "_rot_isolated"
-    return {f"{b.name}_{arm}" for b, arm in tasks} | {"gram_readout_0", "gram_readout_1", isolated}, isolated
+    return {f"{b.name}_{arm}" for b, arm in tasks} | {isolated, *(preparation(i) for i in range(16))}, isolated
 
 
 def decision(x: np.ndarray, y: np.ndarray, signed_x: int, signed_y: int) -> dict[str, int | bool]:
@@ -99,6 +108,9 @@ def site(item: tuple[int, dict[str, np.ndarray]]) -> dict[str, Any]:
     hist = {k: np.bincount(v[index], minlength=16) for k, v in samples.items() if not k.endswith("_isolated")}
     diff = hist["gram_readout_1"] - hist["gram_readout_0"]
     assignment = [int(diff @ ((np.arange(16) >> k) & 1)) for k in range(4)]
+    response = np.stack([hist[preparation(j)] for j in range(16)])
+    parity_response = response @ WALSH[5]
+    diagnostics = {}
     signed = {}
     nulls = {}
     common = {}
@@ -106,23 +118,35 @@ def site(item: tuple[int, dict[str, np.ndarray]]) -> dict[str, Any]:
     for block in blocks:
         key = block.name
         selector, _, sign = gram_phase.witness(block)
+        series = np.asarray(WALSH[5], dtype=np.int64)[samples[key + "_rot"][index]]
+        diagnostics[key] = dict(
+            data=int(hist[key + "_rot"] @ WALSH[1]),
+            selector=int(hist[key + "_rot"] @ WALSH[4]),
+            half_difference=int(series[: SHOTS // 2].sum() - series[SHOTS // 2 :].sum()) * sign,
+            lag_product=int(series[:-1] @ series[1:]),
+        )
         signed[key] = int(hist[key + "_rot"] @ WALSH[5]) * sign
         nulls[key] = int(hist[key + ("_null" if selector == "Y" else "_comp")] @ WALSH[5])
         common[key] = int(hist[key + "_comp"] @ (np.array(WALSH[5]) + WALSH[9])) // 2
     pairs = {}
     for plus, minus, _ in gram_phase.partners(blocks):
-        p, m = plus[:-3], minus[:-3]
+        require(plus.endswith("_p2") and minus.endswith("_p2"), "phase label")
+        p, m = plus.removesuffix("_p2"), minus.removesuffix("_p2")
         pairs[p] = decision(hist[p + "_comp"], hist[m + "_comp"], signed[p], signed[m])
     lookup = {coordinates(b): common[b.name] for b in blocks}
     delta = [lookup[z, 1, True] - lookup[z, -1, True] for z in (1j, -1j)]
     return dict(
         assignment=assignment,
+        response=response.tolist(),
+        parity_response=parity_response.tolist(),
+        mixed_parity_min=int(min(parity_response * WALSH[5])),
         signed=signed,
+        diagnostics=diagnostics,
         nulls=nulls,
         common=common,
         pairs=pairs,
         delta=delta,
-        interaction_numerator=delta[0] - delta[1],
+        phase_by_factor_numerator=delta[0] - delta[1],
         healthy=5 * min(assignment) >= 4 * SHOTS,
         supports=min(signed.values()) * 20 > SHOTS
         and max(map(abs, nulls.values())) * 10 <= SHOTS
@@ -147,12 +171,35 @@ def evaluate(samples: dict[str, np.ndarray]) -> dict[str, Any]:
     gap = sites[0]["signed"][anchor.name] - alone
     healthy = all(s["healthy"] for s in sites)
     supports = all(s["supports"] for s in sites)
-    return dict(
-        status="void" if not healthy else "support" if supports else "unresolved",
-        sites=sites,
-        shots=SHOTS,
-        isolated_signed=alone,
-        packed_minus_isolated=gap,
-        context_resolved=healthy and abs(gap) * 10 > SHOTS,
-        delta_totals=[sum(s["delta"][k] for s in sites) for k in (0, 1)],
+    return interpret(
+        dict(
+            status="void" if not healthy else "support" if supports else "unresolved",
+            sites=sites,
+            shots=SHOTS,
+            isolated_signed=alone,
+            packed_minus_isolated=gap,
+            context_resolved=healthy and abs(gap) * 10 > SHOTS,
+            delta_totals=[sum(s["delta"][k] for s in sites) for k in (0, 1)],
+        )
     )
+
+
+def interpret(report: dict[str, Any]) -> dict[str, Any]:
+    """Resolve the reverse simultaneous bounds and keep diagnostics separate from health."""
+    n = report["shots"]
+    for row in report["sites"]:
+        row["contradiction"] = (
+            min(row["signed"].values()) * 20 < -n
+            or max(map(abs, row["nulls"].values())) * 5 > n
+            or any(8 * (pair["oracle"] - pair["rotated"]) > n for pair in row["pairs"].values())
+        )
+    if report["status"] == "unresolved" and any(row["contradiction"] for row in report["sites"]):
+        report["status"] = "refuted"
+    plus, minus = report["delta_totals"]
+    exposure = n * len(report["sites"])
+    valid = report["status"] != "void"
+    report["fixed_state_resolved"] = valid and 10 * minus > exposure
+    report["interaction_resolved"] = valid and 5 * (minus - plus) > exposure
+    report["reverse_interaction_resolved"] = valid and 5 * (plus - minus) > exposure
+    report["reverse_fixed_state_resolved"] = valid and -10 * minus > exposure
+    return report

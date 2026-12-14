@@ -47,7 +47,7 @@ def _verify(run: Path, case: Path, *, planning: bool, standalone: bool, retentio
 
         family = gram_retention.FAMILY
         omitted = gram_retention.EXCLUDED
-        shots, ceiling, expected_seconds = gram_retention.SHOTS, 20, 16
+        shots, ceiling, expected_seconds = gram_retention.SHOTS, 20, 18
         slug = "retention"
     if standalone or retention:
         import qrng_seeds
@@ -249,6 +249,30 @@ def _verify(run: Path, case: Path, *, planning: bool, standalone: bool, retentio
     return float(seconds)
 
 
+def check_anchor(circuits: list[Any], record: dict[str, Any]) -> None:
+    """Compare native gates on the anchor wires, independent of the other replicas."""
+    pubs = record["execution_pubs"]
+    by_name = {p["components"][0]["member"]: c for p, c in zip(pubs, circuits, strict=True)}
+    (isolated,) = (k for k in by_name if k.endswith("_isolated"))
+    active = set(record["groups"][0]["replicas"][0]["physical_qubits"])
+
+    def project(circuit: Any, alone: bool) -> list[Any]:
+        gates = []
+        for inst in circuit.data:
+            wires = tuple(circuit.find_bit(q).index for q in inst.qubits)
+            if inst.operation.name == "barrier":
+                continue
+            if active.isdisjoint(wires):
+                require(not alone, "extra isolated operation")
+                continue
+            require(active.issuperset(wires), "coupled anchor")
+            gates.append((inst.operation, wires, tuple(circuit.find_bit(c).index for c in inst.clbits)))
+        return gates
+
+    packed = project(by_name[isolated.removesuffix("_isolated")], False)
+    require(bool(packed) and packed == project(by_name[isolated], True), "anchor payload")
+
+
 def check_wiring(run: Path, record: dict[str, Any], *, retention: bool = False) -> None:
     """Each recorded bit must measure its own initial physical wire."""
     import io
@@ -258,6 +282,8 @@ def check_wiring(run: Path, record: dict[str, Any], *, retention: bool = False) 
     import run_archive
 
     circuits = qpy.load(io.BytesIO(run_archive.read_archive(run)))
+    if retention:
+        check_anchor(circuits, record)
     replicas = record["groups"][0]["replicas"]
     wires = [q for replica in replicas for q in replica["initial_layout"]]
     for circuit, pub in zip(circuits, record["execution_pubs"], strict=True):

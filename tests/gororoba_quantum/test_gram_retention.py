@@ -27,10 +27,14 @@ def test_phase_controls() -> None:
     require(report["status"] == "support" and report["packed_minus_isolated"] == 0, "ideal")
     require(report["delta_totals"] == [0, 0], "gauge")
     _, isolated = r.names()
+    require(report["sites"][0]["mixed_parity_min"] == r.SHOTS, "deterministic response")
+    samples[r.preparation(3)][0] ^= 1
+    altered = r.evaluate(samples)["sites"][0]
+    require(altered["healthy"] and altered["mixed_parity_min"] == -r.SHOTS, "hidden mixed-word error")
     samples[isolated] ^= 1
     require(r.evaluate(samples)["context_resolved"], "context")
     samples[isolated.removesuffix("_isolated")] ^= 1
-    require(r.evaluate(samples)["status"] == "unresolved", "sign inversion")
+    require(r.evaluate(samples)["status"] == "refuted", "sign inversion")
     samples["gram_readout_1"][0] = 0
     require(r.evaluate(samples)["status"] == "void", "assignment")
     del samples[isolated]
@@ -48,8 +52,8 @@ def test_binary_oracle() -> None:
 
 
 def test_simultaneous_budget() -> None:
-    # At most 16 products, 16 controls, 16 common counts and 8 preparation means per site.
-    cells = r.WIDTH * 56 + 1
+    # At most 16 products, 16 controls, 16 common counts and 24 preparation means per site.
+    cells = r.WIDTH * 72 + 1
     risk = 2 * cells * math.exp(-2 * r.SHOTS * (1 / 40) ** 2)
     risk += 2 * r.WIDTH * 16 * 2**16 * math.exp(-2 * r.SHOTS * (3 / 80) ** 2)
     require(risk < 0.05, "family risk")

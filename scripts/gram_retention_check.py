@@ -62,25 +62,6 @@ def screen(record: dict[str, Any]) -> dict[str, float]:
     return values
 
 
-def interpret(report: dict[str, Any]) -> dict[str, Any]:
-    """Resolve the reverse simultaneous bounds and keep diagnostics separate from health."""
-    n = report["shots"]
-    for row in report["sites"]:
-        row["contradiction"] = (
-            min(row["signed"].values()) * 20 < -n
-            or max(map(abs, row["nulls"].values())) * 5 > n
-            or any(8 * (pair["oracle"] - pair["rotated"]) > n for pair in row["pairs"].values())
-        )
-    if report["status"] == "unresolved" and any(row["contradiction"] for row in report["sites"]):
-        report["status"] = "refuted"
-    plus, minus = report["delta_totals"]
-    exposure = n * len(report["sites"])
-    valid = report["status"] != "void"
-    report["fixed_state_resolved"] = valid and 10 * minus > exposure
-    report["interaction_resolved"] = valid and 5 * (minus - plus) > exposure
-    return report
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("case", type=Path)
@@ -90,6 +71,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     run = args.case if args.plan else args.report or Path(os.environ["RUN"])
     seconds = _verify(run, args.case, standalone=False, retention=True, planning=args.plan)
+    values = screen(json.loads((run / "record.json").read_bytes()))
     if args.report:
         import gram_archive
         import gram_retention
@@ -101,11 +83,11 @@ if __name__ == "__main__":
                     job=archive.job,
                     digests=archive.digests,
                     layouts=archive.layouts,
-                    **interpret(gram_retention.evaluate(archive.samples)),
+                    **gram_retention.evaluate(archive.samples),
                 ),
                 indent=2,
                 sort_keys=True,
             )
         )
     else:
-        print(seconds, screen(json.loads((run / "record.json").read_bytes())))
+        print(seconds, values)
