@@ -1,0 +1,1392 @@
+[
+ {
+  "backend": "ibm_kingston",
+  "batches": {
+   "32": [
+    61440,
+    15,
+    16
+   ],
+   "64": [
+    30720,
+    0,
+    0
+   ]
+  },
+  "energy": {
+   "aligned": [
+    44412885,
+    131882337
+   ],
+   "misaligned": [
+    230871,
+    834387
+   ]
+  },
+  "job": "dc65flmq4uuc73ab3qtg",
+  "rows": [
+   {
+    "aligned": false,
+    "batches": {
+     "32": [
+      7680,
+      3,
+      3
+     ],
+     "64": [
+      3840,
+      0,
+      0
+     ]
+    },
+    "common": [
+     -103,
+     272
+    ],
+    "even": 169,
+    "minus": "gt32_e1pe10_x0_p2",
+    "odd": -375,
+    "plus": "gt32_e1pe10_x1_p2"
+   },
+   {
+    "aligned": false,
+    "batches": {
+     "32": [
+      7680,
+      2,
+      4
+     ],
+     "64": [
+      3840,
+      0,
+      0
+     ]
+    },
+    "common": [
+     -7,
+     -3
+    ],
+    "even": -10,
+    "minus": "gt32_e1pe17_x2_p2",
+    "odd": -4,
+    "plus": "gt32_e1pe10_x2_p2"
+   },
+   {
+    "aligned": true,
+    "batches": {
+     "32": [
+      7680,
+      2,
+      2
+     ],
+     "64": [
+      3840,
+      0,
+      0
+     ]
+    },
+    "common": [
+     3815,
+     -3307
+    ],
+    "even": 508,
+    "minus": "gt32_e1pe10_x5_p2",
+    "odd": 7122,
+    "plus": "gt32_e1pe10_x4_p2"
+   },
+   {
+    "aligned": true,
+    "batches": {
+     "32": [
+      7680,
+      1,
+      1
+     ],
+     "64": [
+      3840,
+      0,
+      0
+     ]
+    },
+    "common": [
+     2863,
+     -3017
+    ],
+    "even": -154,
+    "minus": "gt32_e1pe26_x2_p2",
+    "odd": 5880,
+    "plus": "gt32_e1pe26_x8_p2"
+   },
+   {
+    "aligned": true,
+    "batches": {
+     "32": [
+      7680,
+      0,
+      0
+     ],
+     "64": [
+      3840,
+      0,
+      0
+     ]
+    },
+    "common": [
+     3214,
+     3427
+    ],
+    "even": 6641,
+    "minus": "gt32_e1pie3_x0_p2",
+    "odd": -213,
+    "plus": "gt32_e1pie3_x1_p2"
+   },
+   {
+    "aligned": true,
+    "batches": {
+     "32": [
+      7680,
+      1,
+      0
+     ],
+     "64": [
+      3840,
+      0,
+      0
+     ]
+    },
+    "common": [
+     3327,
+     -3495
+    ],
+    "even": -168,
+    "minus": "gt32_e1mie26_x0_p2",
+    "odd": 6822,
+    "plus": "gt32_e1pie3_x4_p2"
+   },
+   {
+    "aligned": false,
+    "batches": {
+     "32": [
+      7680,
+      2,
+      3
+     ],
+     "64": [
+      3840,
+      0,
+      0
+     ]
+    },
+    "common": [
+     -247,
+     388
+    ],
+    "even": 141,
+    "minus": "gt32_e1pie26_x2_p2",
+    "odd": -635,
+    "plus": "gt32_e1pie26_x8_p2"
+   },
+   {
+    "aligned": false,
+    "batches": {
+     "32": [
+      7680,
+      4,
+      3
+     ],
+     "64": [
+      3840,
+      0,
+      0
+     ]
+    },
+    "common": [
+     483,
+     -56
+    ],
+    "even": 427,
+    "minus": "gt32_e1pie10_x5_p2",
+    "odd": 539,
+    "plus": "gt32_e1pie10_x4_p2"
+   }
+  ],
+  "shots": 8192,
+  "sites": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14
+  ],
+  "status": "historical"
+ },
+ {
+  "backend": "ibm_kingston",
+  "batches": {
+   "32": [
+    61440,
+    7,
+    14
+   ],
+   "64": [
+    30720,
+    0,
+    0
+   ]
+  },
+  "energy": {
+   "aligned": [
+    59767246,
+    139045446
+   ],
+   "misaligned": [
+    102309,
+    198069
+   ]
+  },
+  "job": "dcepuo7amn1s73arumlg",
+  "rows": [
+   {
+    "aligned": false,
+    "batches": {
+     "32": [
+      7680,
+      6,
+      6
+     ],
+     "64": [
+      3840,
+      0,
+      0
+     ]
+    },
+    "common": [
+     -228,
+     -61
+    ],
+    "even": -289,
+    "minus": "gt32_e1pe10_x0_p2",
+    "odd": -167,
+    "plus": "gt32_e1pe10_x1_p2"
+   },
+   {
+    "aligned": false,
+    "batches": {
+     "32": [
+      7680,
+      0,
+      1
+     ],
+     "64": [
+      3840,
+      0,
+      0
+     ]
+    },
+    "common": [
+     137,
+     -223
+    ],
+    "even": -86,
+    "minus": "gt32_e1pe17_x2_p2",
+    "odd": 360,
+    "plus": "gt32_e1pe10_x2_p2"
+   },
+   {
+    "aligned": true,
+    "batches": {
+     "32": [
+      7680,
+      0,
+      0
+     ],
+     "64": [
+      3840,
+      0,
+      0
+     ]
+    },
+    "common": [
+     3423,
+     -3215
+    ],
+    "even": 208,
+    "minus": "gt32_e1pe10_x5_p2",
+    "odd": 6638,
+    "plus": "gt32_e1pe10_x4_p2"
+   },
+   {
+    "aligned": true,
+    "batches": {
+     "32": [
+      7680,
+      0,
+      0
+     ],
+     "64": [
+      3840,
+      0,
+      0
+     ]
+    },
+    "common": [
+     3282,
+     -3173
+    ],
+    "even": 109,
+    "minus": "gt32_e1pe26_x2_p2",
+    "odd": 6455,
+    "plus": "gt32_e1pe26_x8_p2"
+   },
+   {
+    "aligned": true,
+    "batches": {
+     "32": [
+      7680,
+      0,
+      1
+     ],
+     "64": [
+      3840,
+      0,
+      0
+     ]
+    },
+    "common": [
+     3125,
+     4601
+    ],
+    "even": 7726,
+    "minus": "gt32_e1pie3_x0_p2",
+    "odd": -1476,
+    "plus": "gt32_e1pie3_x1_p2"
+   },
+   {
+    "aligned": true,
+    "batches": {
+     "32": [
+      7680,
+      0,
+      0
+     ],
+     "64": [
+      3840,
+      0,
+      0
+     ]
+    },
+    "common": [
+     3648,
+     -3503
+    ],
+    "even": 145,
+    "minus": "gt32_e1mie26_x0_p2",
+    "odd": 7151,
+    "plus": "gt32_e1pie3_x4_p2"
+   },
+   {
+    "aligned": false,
+    "batches": {
+     "32": [
+      7680,
+      0,
+      1
+     ],
+     "64": [
+      3840,
+      0,
+      0
+     ]
+    },
+    "common": [
+     76,
+     -100
+    ],
+    "even": -24,
+    "minus": "gt32_e1pie26_x2_p2",
+    "odd": 176,
+    "plus": "gt32_e1pie26_x8_p2"
+   },
+   {
+    "aligned": false,
+    "batches": {
+     "32": [
+      7680,
+      1,
+      5
+     ],
+     "64": [
+      3840,
+      0,
+      0
+     ]
+    },
+    "common": [
+     -101,
+     -3
+    ],
+    "even": -104,
+    "minus": "gt32_e1pie10_x5_p2",
+    "odd": -98,
+    "plus": "gt32_e1pie10_x4_p2"
+   }
+  ],
+  "shots": 8192,
+  "sites": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14
+  ],
+  "status": "historical"
+ },
+ {
+  "backend": "ibm_fez",
+  "batches": {
+   "32": [
+    65536,
+    17,
+    14
+   ],
+   "64": [
+    32768,
+    0,
+    0
+   ]
+  },
+  "energy": {
+   "aligned": [
+    46809681,
+    254075061
+   ],
+   "misaligned": [
+    16916,
+    78644
+   ]
+  },
+  "job": "dc65eodhdvas73brvcng",
+  "rows": [
+   {
+    "aligned": false,
+    "batches": {
+     "32": [
+      8192,
+      2,
+      2
+     ],
+     "64": [
+      4096,
+      0,
+      0
+     ]
+    },
+    "common": [
+     35,
+     32
+    ],
+    "even": 67,
+    "minus": "gt32_e1pe10_x0_p2",
+    "odd": 3,
+    "plus": "gt32_e1pe10_x1_p2"
+   },
+   {
+    "aligned": false,
+    "batches": {
+     "32": [
+      8192,
+      7,
+      3
+     ],
+     "64": [
+      4096,
+      0,
+      0
+     ]
+    },
+    "common": [
+     -97,
+     148
+    ],
+    "even": 51,
+    "minus": "gt32_e1pe17_x2_p2",
+    "odd": -245,
+    "plus": "gt32_e1pe10_x2_p2"
+   },
+   {
+    "aligned": true,
+    "batches": {
+     "32": [
+      8192,
+      0,
+      0
+     ],
+     "64": [
+      4096,
+      0,
+      0
+     ]
+    },
+    "common": [
+     4000,
+     -4104
+    ],
+    "even": -104,
+    "minus": "gt32_e1pe10_x5_p2",
+    "odd": 8104,
+    "plus": "gt32_e1pe10_x4_p2"
+   },
+   {
+    "aligned": true,
+    "batches": {
+     "32": [
+      8192,
+      0,
+      0
+     ],
+     "64": [
+      4096,
+      0,
+      0
+     ]
+    },
+    "common": [
+     5190,
+     -4970
+    ],
+    "even": 220,
+    "minus": "gt32_e1pe26_x2_p2",
+    "odd": 10160,
+    "plus": "gt32_e1pe26_x8_p2"
+   },
+   {
+    "aligned": true,
+    "batches": {
+     "32": [
+      8192,
+      0,
+      0
+     ],
+     "64": [
+      4096,
+      0,
+      0
+     ]
+    },
+    "common": [
+     3896,
+     2927
+    ],
+    "even": 6823,
+    "minus": "gt32_e1pie3_x0_p2",
+    "odd": 969,
+    "plus": "gt32_e1pie3_x1_p2"
+   },
+   {
+    "aligned": true,
+    "batches": {
+     "32": [
+      8192,
+      0,
+      0
+     ],
+     "64": [
+      4096,
+      0,
+      0
+     ]
+    },
+    "common": [
+     4367,
+     -4811
+    ],
+    "even": -444,
+    "minus": "gt32_e1mie26_x0_p2",
+    "odd": 9178,
+    "plus": "gt32_e1pie3_x4_p2"
+   },
+   {
+    "aligned": false,
+    "batches": {
+     "32": [
+      8192,
+      8,
+      5
+     ],
+     "64": [
+      4096,
+      0,
+      0
+     ]
+    },
+    "common": [
+     20,
+     79
+    ],
+    "even": 99,
+    "minus": "gt32_e1pie26_x2_p2",
+    "odd": -59,
+    "plus": "gt32_e1pie26_x8_p2"
+   },
+   {
+    "aligned": false,
+    "batches": {
+     "32": [
+      8192,
+      0,
+      4
+     ],
+     "64": [
+      4096,
+      0,
+      0
+     ]
+    },
+    "common": [
+     -59,
+     64
+    ],
+    "even": 5,
+    "minus": "gt32_e1pie10_x5_p2",
+    "odd": -123,
+    "plus": "gt32_e1pie10_x4_p2"
+   }
+  ],
+  "shots": 8192,
+  "sites": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15
+  ],
+  "status": "historical"
+ },
+ {
+  "backend": "ibm_marrakesh",
+  "batches": {
+   "32": [
+    61440,
+    410,
+    390
+   ],
+   "64": [
+    30720,
+    76,
+    64
+   ]
+  },
+  "energy": {
+   "aligned": [
+    15471834,
+    78030574
+   ],
+   "misaligned": [
+    596108,
+    651692
+   ]
+  },
+  "job": "dc65f72nj2vs73dmanjg",
+  "rows": [
+   {
+    "aligned": false,
+    "batches": {
+     "32": [
+      7680,
+      97,
+      88
+     ],
+     "64": [
+      3840,
+      18,
+      16
+     ]
+    },
+    "common": [
+     -85,
+     -194
+    ],
+    "even": -279,
+    "minus": "gt32_e1pe10_x0_p2",
+    "odd": 109,
+    "plus": "gt32_e1pe10_x1_p2"
+   },
+   {
+    "aligned": false,
+    "batches": {
+     "32": [
+      7680,
+      96,
+      94
+     ],
+     "64": [
+      3840,
+      16,
+      12
+     ]
+    },
+    "common": [
+     -94,
+     -13
+    ],
+    "even": -107,
+    "minus": "gt32_e1pe17_x2_p2",
+    "odd": -81,
+    "plus": "gt32_e1pe10_x2_p2"
+   },
+   {
+    "aligned": true,
+    "batches": {
+     "32": [
+      7680,
+      2,
+      3
+     ],
+     "64": [
+      3840,
+      0,
+      0
+     ]
+    },
+    "common": [
+     2559,
+     -2518
+    ],
+    "even": 41,
+    "minus": "gt32_e1pe10_x5_p2",
+    "odd": 5077,
+    "plus": "gt32_e1pe10_x4_p2"
+   },
+   {
+    "aligned": true,
+    "batches": {
+     "32": [
+      7680,
+      2,
+      1
+     ],
+     "64": [
+      3840,
+      0,
+      0
+     ]
+    },
+    "common": [
+     2432,
+     -2673
+    ],
+    "even": -241,
+    "minus": "gt32_e1pe26_x2_p2",
+    "odd": 5105,
+    "plus": "gt32_e1pe26_x8_p2"
+   },
+   {
+    "aligned": true,
+    "batches": {
+     "32": [
+      7680,
+      2,
+      1
+     ],
+     "64": [
+      3840,
+      0,
+      0
+     ]
+    },
+    "common": [
+     1882,
+     2024
+    ],
+    "even": 3906,
+    "minus": "gt32_e1pie3_x0_p2",
+    "odd": -142,
+    "plus": "gt32_e1pie3_x1_p2"
+   },
+   {
+    "aligned": true,
+    "batches": {
+     "32": [
+      7680,
+      4,
+      3
+     ],
+     "64": [
+      3840,
+      0,
+      0
+     ]
+    },
+    "common": [
+     2755,
+     -2361
+    ],
+    "even": 394,
+    "minus": "gt32_e1mie26_x0_p2",
+    "odd": 5116,
+    "plus": "gt32_e1pie3_x4_p2"
+   },
+   {
+    "aligned": false,
+    "batches": {
+     "32": [
+      7680,
+      103,
+      100
+     ],
+     "64": [
+      3840,
+      22,
+      20
+     ]
+    },
+    "common": [
+     629,
+     -106
+    ],
+    "even": 523,
+    "minus": "gt32_e1pie26_x2_p2",
+    "odd": 735,
+    "plus": "gt32_e1pie26_x8_p2"
+   },
+   {
+    "aligned": false,
+    "batches": {
+     "32": [
+      7680,
+      104,
+      100
+     ],
+     "64": [
+      3840,
+      20,
+      16
+     ]
+    },
+    "common": [
+     89,
+     394
+    ],
+    "even": 483,
+    "minus": "gt32_e1pie10_x5_p2",
+    "odd": -305,
+    "plus": "gt32_e1pie10_x4_p2"
+   }
+  ],
+  "shots": 8192,
+  "sites": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   12,
+   13,
+   14,
+   15
+  ],
+  "status": "historical"
+ },
+ {
+  "backend": "ibm_kingston",
+  "batches": {
+   "32": [
+    69632,
+    10,
+    11
+   ],
+   "64": [
+    34816,
+    0,
+    0
+   ]
+  },
+  "energy": {
+   "aligned": [
+    55218916,
+    189199292
+   ],
+   "misaligned": [
+    313903,
+    376515
+   ]
+  },
+  "job": "dcf43alorb1c738ulo5g",
+  "rows": [
+   {
+    "aligned": false,
+    "batches": {
+     "32": [
+      8704,
+      2,
+      2
+     ],
+     "64": [
+      4352,
+      0,
+      0
+     ]
+    },
+    "common": [
+     299,
+     75
+    ],
+    "even": 374,
+    "minus": "gt32_e1pe10_x0_p2",
+    "odd": 224,
+    "plus": "gt32_e1pe10_x1_p2"
+   },
+   {
+    "aligned": false,
+    "batches": {
+     "32": [
+      8704,
+      3,
+      1
+     ],
+     "64": [
+      4352,
+      0,
+      0
+     ]
+    },
+    "common": [
+     29,
+     -54
+    ],
+    "even": -25,
+    "minus": "gt32_e1pe17_x2_p2",
+    "odd": 83,
+    "plus": "gt32_e1pe10_x2_p2"
+   },
+   {
+    "aligned": true,
+    "batches": {
+     "32": [
+      8704,
+      0,
+      0
+     ],
+     "64": [
+      4352,
+      0,
+      0
+     ]
+    },
+    "common": [
+     3263,
+     -4042
+    ],
+    "even": -779,
+    "minus": "gt32_e1pe10_x5_p2",
+    "odd": 7305,
+    "plus": "gt32_e1pe10_x4_p2"
+   },
+   {
+    "aligned": true,
+    "batches": {
+     "32": [
+      8704,
+      1,
+      0
+     ],
+     "64": [
+      4352,
+      0,
+      0
+     ]
+    },
+    "common": [
+     4074,
+     -4049
+    ],
+    "even": 25,
+    "minus": "gt32_e1pe26_x2_p2",
+    "odd": 8123,
+    "plus": "gt32_e1pe26_x8_p2"
+   },
+   {
+    "aligned": true,
+    "batches": {
+     "32": [
+      8704,
+      0,
+      0
+     ],
+     "64": [
+      4352,
+      0,
+      0
+     ]
+    },
+    "common": [
+     3752,
+     3635
+    ],
+    "even": 7387,
+    "minus": "gt32_e1pie3_x0_p2",
+    "odd": 117,
+    "plus": "gt32_e1pie3_x1_p2"
+   },
+   {
+    "aligned": true,
+    "batches": {
+     "32": [
+      8704,
+      0,
+      0
+     ],
+     "64": [
+      4352,
+      0,
+      0
+     ]
+    },
+    "common": [
+     4283,
+     -4074
+    ],
+    "even": 209,
+    "minus": "gt32_e1mie26_x0_p2",
+    "odd": 8357,
+    "plus": "gt32_e1pie3_x4_p2"
+   },
+   {
+    "aligned": false,
+    "batches": {
+     "32": [
+      8704,
+      3,
+      5
+     ],
+     "64": [
+      4352,
+      0,
+      0
+     ]
+    },
+    "common": [
+     60,
+     -401
+    ],
+    "even": -341,
+    "minus": "gt32_e1pie26_x2_p2",
+    "odd": 461,
+    "plus": "gt32_e1pie26_x8_p2"
+   },
+   {
+    "aligned": false,
+    "batches": {
+     "32": [
+      8704,
+      1,
+      3
+     ],
+     "64": [
+      4352,
+      0,
+      0
+     ]
+    },
+    "common": [
+     283,
+     -44
+    ],
+    "even": 239,
+    "minus": "gt32_e1pie10_x5_p2",
+    "odd": 327,
+    "plus": "gt32_e1pie10_x4_p2"
+   }
+  ],
+  "shots": 8192,
+  "sites": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16
+  ],
+  "status": "historical"
+ },
+ {
+  "backend": "ibm_kingston",
+  "batches": {
+   "32": [
+    4096,
+    1,
+    3
+   ],
+   "64": [
+    2048,
+    0,
+    0
+   ]
+  },
+  "energy": {
+   "aligned": [
+    325746,
+    407406
+   ],
+   "misaligned": [
+    12078,
+    15066
+   ]
+  },
+  "job": "dcfh52dorb1c738v77p0",
+  "rows": [
+   {
+    "aligned": false,
+    "batches": {
+     "32": [
+      512,
+      0,
+      0
+     ],
+     "64": [
+      256,
+      0,
+      0
+     ]
+    },
+    "common": [
+     -29,
+     -17
+    ],
+    "even": -46,
+    "minus": "gt32_e1pe10_x0_p2",
+    "odd": -12,
+    "plus": "gt32_e1pe10_x1_p2"
+   },
+   {
+    "aligned": false,
+    "batches": {
+     "32": [
+      512,
+      1,
+      0
+     ],
+     "64": [
+      256,
+      0,
+      0
+     ]
+    },
+    "common": [
+     46,
+     14
+    ],
+    "even": 60,
+    "minus": "gt32_e1pe17_x2_p2",
+    "odd": 32,
+    "plus": "gt32_e1pe10_x2_p2"
+   },
+   {
+    "aligned": true,
+    "batches": {
+     "32": [
+      512,
+      0,
+      0
+     ],
+     "64": [
+      256,
+      0,
+      0
+     ]
+    },
+    "common": [
+     246,
+     -129
+    ],
+    "even": 117,
+    "minus": "gt32_e1pe10_x5_p2",
+    "odd": 375,
+    "plus": "gt32_e1pe10_x4_p2"
+   },
+   {
+    "aligned": true,
+    "batches": {
+     "32": [
+      512,
+      0,
+      0
+     ],
+     "64": [
+      256,
+      0,
+      0
+     ]
+    },
+    "common": [
+     221,
+     -177
+    ],
+    "even": 44,
+    "minus": "gt32_e1pe26_x2_p2",
+    "odd": 398,
+    "plus": "gt32_e1pe26_x8_p2"
+   },
+   {
+    "aligned": true,
+    "batches": {
+     "32": [
+      512,
+      0,
+      2
+     ],
+     "64": [
+      256,
+      0,
+      0
+     ]
+    },
+    "common": [
+     380,
+     159
+    ],
+    "even": 539,
+    "minus": "gt32_e1pie3_x0_p2",
+    "odd": 221,
+    "plus": "gt32_e1pie3_x1_p2"
+   },
+   {
+    "aligned": true,
+    "batches": {
+     "32": [
+      512,
+      0,
+      0
+     ],
+     "64": [
+      256,
+      0,
+      0
+     ]
+    },
+    "common": [
+     52,
+     -192
+    ],
+    "even": -140,
+    "minus": "gt32_e1mie26_x0_p2",
+    "odd": 244,
+    "plus": "gt32_e1pie3_x4_p2"
+   },
+   {
+    "aligned": false,
+    "batches": {
+     "32": [
+      512,
+      0,
+      0
+     ],
+     "64": [
+      256,
+      0,
+      0
+     ]
+    },
+    "common": [
+     6,
+     73
+    ],
+    "even": 79,
+    "minus": "gt32_e1pie26_x2_p2",
+    "odd": -67,
+    "plus": "gt32_e1pie26_x8_p2"
+   },
+   {
+    "aligned": false,
+    "batches": {
+     "32": [
+      512,
+      0,
+      1
+     ],
+     "64": [
+      256,
+      0,
+      0
+     ]
+    },
+    "common": [
+     54,
+     -43
+    ],
+    "even": 11,
+    "minus": "gt32_e1pie10_x5_p2",
+    "odd": 97,
+    "plus": "gt32_e1pie10_x4_p2"
+   }
+  ],
+  "shots": 512,
+  "sites": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15
+  ],
+  "status": "void"
+ }
+]
