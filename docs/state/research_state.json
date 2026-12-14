@@ -19360,7 +19360,7 @@
       "domain": "hardware",
       "evidence_class": "preregistered hardware inference",
       "status": "established",
-      "boundary": "The decision applies to known equal-prior pairs in this acquisition. The confidence argument depends on the stated shot model. The fixed-state, interaction and single-anchor contrasts remain unresolved. The selector dependence is exploratory.",
+      "boundary": "The decision applies to known equal-prior pairs in this acquisition. Simultaneous coverage applies before health selection. The fixed-state, interaction and single-anchor contrasts remain unresolved. The residual word information, fixed readout model test and selector dependence are exploratory.",
       "evidence": [
         {
           "path": "results/live/2026-12-14T042517.940281Z/CASE.md",
@@ -19392,7 +19392,7 @@
         },
         {
           "path": "results/live/2026-12-14T050020.279895Z/RETENTION.md",
-          "sha256": "bfbe131948f3281cf58961ab5bc120711b8cb80a9b4f7fdab8fb02e81acd24bb"
+          "sha256": "71380da08c2ac295e4003af23491610f3d7d4025e3d522e95eee87576f05847e"
         },
         {
           "path": "results/live/2026-12-14T050020.279895Z/retention.json",
@@ -19409,7 +19409,10 @@
       "acquisitions": [
         "ibm-kingston-gram-retention"
       ],
-      "assumptions": [],
+      "assumptions": [
+        "The provider records and register bindings are authentic and complete. Each arm retains all 8192 observations.",
+        "The fixed law interpretation assumes independent shots within each arm and stable laws. With serial dependence the stated bounds target average conditional probabilities within the acquired sequences."
+      ],
       "depends_on": [],
       "supersedes": [],
       "superseded_by": null
