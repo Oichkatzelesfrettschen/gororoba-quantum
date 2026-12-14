@@ -92,3 +92,23 @@ def test_registration_physical_edge_and_neighbors():
     for bad in ("1", "02", "2 ", "-2"):
         with pytest.raises(ValueError):
             registration_counts(xy, g, motion, ["1", bad, "3", "4"], 25)
+
+
+def test_empty_time_and_subnormal_variances():
+    a, v = sample()
+    with pytest.raises(ValueError, match="empty time"):
+        contrast(a[:, :0], v[:, :0])
+    np.testing.assert_allclose(contrast(a, v * 1e-310)["scores"], contrast(a, v)["scores"])
+
+
+def test_aperture_and_parameter_bounds():
+    times = np.arange(7.0)
+    cube = np.ones((7, 11, 11))
+    track = np.full((7, 2), 5.0)
+    for i, x, y in [(-1, 5, 5), (7, 5, 5), (2, 4, 5), (3, 5, 6)]:
+        with pytest.raises(ValueError, match="outside cube"):
+            background(cube, times, track, i, x, y)
+    with pytest.raises(ValueError, match="parameter geometry"):
+        measure(times, cube, cube.astype(bool), np.ones((1, 529 * 7)), track, np.array([1.0, 0.0]))
+    with pytest.raises(ValueError, match="catalog geometry"):
+        registration_counts(track, times, track, list("1234567"), 11, separation=np.nan)

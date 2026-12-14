@@ -44,3 +44,12 @@ and one BLAS thread per worker. These scores belong to the previous
 estimator. The four-arm fits have synthetic tests only. The new-field
 nulls and injection responses remain unmeasured. The original forecast
 files remain unavailable. The blind search stays closed.
+
+The bound uses the nominal crop before registration. A translated
+footprint changes the candidate set. In particular, sector 66 falls
+one check star short. The present counts do not bound a different
+footprint. The four-arm routines apply a supplied mask to one cube.
+A prospective injection run still needs paired masks, rejection reasons,
+direct timing checks and a frozen field inventory. Reserve pair exclusions
+for the prespecified Gaia sensitivity analysis. The fifth score measures
+sensitivity to bin-specific variances on the primary support.

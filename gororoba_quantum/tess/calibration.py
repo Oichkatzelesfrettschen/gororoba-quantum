@@ -20,6 +20,10 @@ class Fits(NamedTuple):
 
 def background(cube, times, track, index, x, y):
     """Estimate sky and noise outside the moving exclusion tube on both sides."""
+    if cube.ndim != 3 or times.shape != (len(cube),) or track.shape != (len(cube), 2):
+        raise ValueError("invalid time series")
+    if not (0 <= index < len(cube) and 5 <= x < cube.shape[2] - 5 and 5 <= y < cube.shape[1] - 5):
+        raise ValueError("aperture outside cube")
     dt = times - times[index]
     use = (abs(dt) >= 1.5) & (abs(dt) <= 3)
     left = dt[use] < 0
@@ -86,7 +90,7 @@ def _track(track, *, cube, times, grids, median):
 def measure(times, residual, mask, parameters, path, normal):
     """Return target then negative and positive tracks in increasing absolute offset order."""
     n = len(times)
-    if n < 2 or not np.isfinite(times).all() or not (np.diff(times) > 0).all():
+    if times.shape != (n,) or n < 2 or not np.isfinite(times).all() or not (np.diff(times) > 0).all():
         raise ValueError("invalid clock")
     if residual.ndim != 3 or residual.shape != mask.shape or mask.dtype != bool or len(residual) != n:
         raise ValueError("invalid cube")
@@ -97,6 +101,8 @@ def measure(times, residual, mask, parameters, path, normal):
         or not np.isclose(np.linalg.norm(normal), 1)
     ):
         raise ValueError("invalid track")
+    if parameters.ndim != 2 or parameters.shape[0] != n or parameters.shape[1] < 529:
+        raise ValueError("invalid parameter geometry")
     grids = parameters[:, :529].reshape(n, 23, 23)
     if not np.isfinite(grids).all():
         raise ValueError("invalid template")
@@ -113,12 +119,18 @@ def contrast(amplitude, variance, *, exclude=None):
     if amplitude.ndim != 3 or amplitude.shape != variance.shape or amplitude.shape[0::2] != (85, 2):
         raise ValueError("expected target and 42 offsets per side with two fits")
     n = amplitude.shape[1]
+    if n == 0:
+        raise ValueError("empty time axis")
     ok = np.isfinite(amplitude).all(2) & np.isfinite(variance).all(2) & (variance > 0).all(2)
     common = ok[0] & ok[1:43] & ok[43:]
     valid = np.broadcast_to(common, (2, 42, n))
     delta = (amplitude[0] - amplitude[1:]).reshape(2, 42, n, 2)
+    variance = np.asarray(variance, dtype=float)
     var = (variance[0] + variance[1:]).reshape(2, 42, n, 2)
-    weights = np.divide(1, var, out=np.zeros_like(var, dtype=float), where=valid[..., None])
+    # Dividing the smallest valid variance by each variance keeps the
+    # same normalized weights without overflowing the reciprocal.
+    scale = np.min(var, axis=2, where=valid[..., None], initial=np.inf, keepdims=True)
+    weights = np.divide(scale, var, out=np.zeros_like(var, dtype=float), where=valid[..., None])
     totals = weights.sum(2, keepdims=True)
     weights = np.divide(weights, totals, out=np.zeros_like(weights), where=totals > 0)
     concentration = (weights**2).sum(2)
@@ -172,6 +184,8 @@ def registration_counts(xy, magnitude, motion, identifiers, size, *, edge=4.0, s
 
     from scipy.spatial import cKDTree
 
+    if not np.isfinite([size, edge, separation]).all() or size <= 0 or edge < 0 or separation <= 0:
+        raise ValueError("invalid catalog geometry")
     n = len(identifiers)
     if xy.shape != (n, 2) or magnitude.shape != (n,) or motion.shape != (n, 2):
         raise ValueError("inconsistent catalog")
