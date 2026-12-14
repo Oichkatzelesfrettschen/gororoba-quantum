@@ -28,7 +28,7 @@ from gram_decoder import require
 
 def programs(circuits: list[Any], pubs: list[dict[str, Any]]) -> None:
     durations = {}
-    phase = {}
+    phase: dict[str, list[tuple[Any, tuple[int, ...]]]] = {}
     words = {design.retention.preparation(j): j for j in range(16)}
     for c, pub in zip(circuits, pubs, strict=True):
         key = pub["components"][0]["member"]
