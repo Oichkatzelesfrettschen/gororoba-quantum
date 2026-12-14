@@ -68,8 +68,8 @@ At D=8 the determinant is -6 and rank modulo three is 27. Real conditioning rema
 There is a constructive refinement. Given an integral candidate output K, recover the diagonal
 by H_cc = tr(K)/(D-2) - K_cc. Over the 2-adic integers this succeeds exactly when tr(K) is even.
 Each other block B is I modulo two. From Bx=y modulo 2^r correct x by adding 2^r times
-((y-Bx)/2^r mod 2). The residual then vanishes modulo 2^(r+1). Thus the diagonal needs one
-extra binary digit of output precision and the off-diagonal blocks need zero extra digits.
+((y-Bx)/2^r mod 2). The residual then vanishes modulo 2^(r+1). The aggregate output trace
+needs one extra binary digit; each individual matrix entry needs zero extra digits.
 Odd denominators can still obstruct integral recovery over Z.
 
 For the twist in the A5 record, A_u sends pure v to the pure part of uv. Multiplication by
@@ -187,8 +187,24 @@ restriction gives a different target and its cost alone is weaker.
   the apparatus, a coupled solution, conservation and stability. Auxiliary lengths
   measure neither energy nor spacetime curvature.
 
+[Additional recovery controls](../../../tests/test_gram_recovery_boundaries.py) exercise
+the inverse already introduced by [PR 1294](https://github.com/Oichkatzelesfrettschen/gororoba-quantum/pull/1294). They compare
+154 individual symmetric entries with a direct exact left-action contraction, cover
+1, 2, 8 and 17 bits at dimensions 4, 8, 16 and 32, and retain the 336 signed
+zero-product rows as a separate oriented slice. They show that the extra trace bit
+changes the recovered diagonal while leaving mixed entries fixed. An even trace can
+still require an odd denominator in the rational inverse; finite modular recovery
+does not assert integer solvability, positivity or a unique rational input. A canonical
+input representative modulo 2^k need only reproduce the output at that precision;
+its residual can remain nonzero modulo 2^(k+1).
+
+[Conditional arithmetic and composition](conditional-arithmetic.md) states the explicit
+conditions under which unit inputs yield three. Its count quotient, interaction term
+and squared-norm observable leave the ordinary signed Gram coordinates unchanged.
+
 Run the bounded checks with PYTHON set to the project interpreter.
 
 ```sh
-"$PYTHON" -B -W error -m pytest -q tests/test_tensor_arithmetic.py tests/test_gram_recovery.py
+"$PYTHON" -B -W error -m pytest -q tests/test_tensor_arithmetic.py tests/test_gram_recovery.py \
+  tests/test_gram_recovery_boundaries.py tests/test_conditional_arithmetic.py
 ```
