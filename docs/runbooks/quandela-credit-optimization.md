@@ -6,7 +6,7 @@ long each job shape takes on `qpu:belenos`. The end-to-end procedure for
 designing, reviewing and running a case is
 [strategy.md](../notes/quandela/strategy.md) section 1b.
 
-Quandela Cloud bills per job, not per sample. A completed job costs 1 credit
+The planning tariff starts at 1 credit per completed job
 plus 1e-6 per billed shot, the shots used capped at its largest iteration's
 `max_shots`, so a case's credits are set by its job count; packing settings
 into the iterations of a few jobs costs an order of magnitude less than one
@@ -37,7 +37,7 @@ qpu:belenos and qpu:ascella and 0 on the simulators, and
 - S = the smaller of the shots the job used over all its iterations and the
   largest iteration's `max_shots`, for a completed iterated job.
 
-Every completed job therefore costs 1 credit on a QPU and on a simulator
+The model therefore starts at 1 credit on a QPU and on a simulator
 alike, and a QPU job adds one millionth of a credit per billed shot. A
 completed simulator job costs 1 credit whatever it samples. A job that ended
 in `error` or `canceled` can leave the usage report's credits unchanged. Of the
@@ -46,8 +46,8 @@ collection differ by exactly one job within one calendar month, 11 read a zero
 credit delta (seven errors and four cancellations); with the sibling runs'
 pre-submission reports that `charged()` also takes as the later report, 151
 runs form one-job windows and 13 read zero (eight errors and five
-cancellations). No completed job reads zero under either window, so the rule
-states the charge of a completed job only. An
+cancellations). Every completed job in that historical sample shows a positive delta.
+The [gauge cases](#belenos-gauge-cases) test that observation separately. An
 iterated job whose total shots exceed its largest `max_shots` pays that
 ceiling; one that stays below it pays the shots it used. When no usage delta
 isolates a charge and the result reports no shots used (a failed iteration
@@ -95,9 +95,32 @@ ceiling gives 1.131072.
 The 16 measured qpu:belenos charges and 1.01 for job 7419efb8, whose
 before-report predates retention, sum to 17.2255, the qpu:belenos total of
 the usage report read on 2026-10-21. The rule reproduces every credit spent
-on that platform. strategy.md section 1 and
+on that platform in that report. strategy.md section 1 and
 [form-dwell-decomposition.md](../notes/quandela/form-dwell-decomposition.md)
 record the same rule from the first iterated jobs.
+
+## Belenos gauge cases
+
+The [gauge case review](../archive/reviews/gauge-budget/record.md) checks the
+shot limits, usage windows and settlement assumptions.
+
+On 2026-12-14 UTC, two completed single-photon template jobs each advance
+the usage counter by one. Each window shows zero change in the sum of
+`credits` and `free_credits`. The second submission starts with the same
+totals as the first collection. The case and raw result SHA-256 prefixes
+identify the local receipts outside the historical sample above.
+
+| Case | Raw result | Iterations | Shots | Seconds | Tariff | Usage delta | Approved ceiling |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `d044b97348c8` | `83ffd79fb5f9` | 17 | 34,000 | 109 | 1.034 | 0.000 | 1.100 |
+| `c56a8bc92bda` | `9a4b6a976a19` | 21 | 42,000 | 139 | 1.042 | 0.000 | 1.100 |
+| Combined | | 38 | 76,000 | 248 | 2.076 | 0.000 | 2.200 |
+
+Each iteration allows up to 100,000 shots. The largest iteration limit
+caps the billed shots for each job at 100,000. The tariff reproduces the plan
+for both jobs. The observed usage deltas leave settlement unresolved.
+Reserve 2.200 credits across the pair until reconciliation. That amount
+includes the 2.076 estimate. A zero delta does not establish free execution.
 
 ## What bounds packing
 
@@ -267,6 +290,7 @@ credits more.
    no credit is spent finding a construction error.
 3. Run `qd_platform.py plan` and read its credit ceiling, payload version
    basis and body before the written case.
-4. Read `qd_usage` before and after each job; a charge that departs from
-   1 + 1e-6 S is a change in the rule, and this runbook takes the new
-   evidence.
+4. Compare `qd_usage` before and after each job. A discrepancy with the
+   tariff leaves settlement open. Reserve the approved ceiling until a
+   dated statement or the portal confirms the charge. Check remaining
+   credit independently before planning another submission.
