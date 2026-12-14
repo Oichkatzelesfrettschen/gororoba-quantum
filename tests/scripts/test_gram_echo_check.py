@@ -98,3 +98,15 @@ def test_pre_send_options() -> None:
     execution["init_qubits"] = False
     with pytest.raises(ValueError, match="job settings"):
         check.check_options(job, "abc", [])
+
+
+def test_condition_on_omitted_arm() -> None:
+    from itertools import permutations
+
+    scores = (2, 5, 11)
+    for x, y, omitted in permutations(design.ARMS):
+        for slot in range(3):
+            differences = [
+                scores[p.index(x)] - scores[p.index(y)] for p in permutations(design.ARMS) if p[slot] == omitted
+            ]
+            require(len(differences) == 2 and sum(differences) == 0, "conditional sign orbit")
