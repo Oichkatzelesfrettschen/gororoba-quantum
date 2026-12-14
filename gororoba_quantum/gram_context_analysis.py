@@ -45,8 +45,10 @@ def analyze(hist: dict[str, np.ndarray]) -> dict[str, Any]:
             np.stack([marginal(hist, view, prefix + retention.preparation(j)) for j in range(16)])
             for prefix in (("", "xx_") if view in ("target", "joint") else ("",))
         ]
-        diff = controls[0][15] - controls[0][0]
-        assignment = [int(diff @ ((np.arange(16) >> k) & 1)) for k in range(4)]
+        assignment = []
+        for table in controls:
+            diff = table[15] - table[0]
+            assignment.extend(int(diff @ ((np.arange(16) >> k) & 1)) for k in range(4))
         response = []
         for i, table in enumerate(controls):
             cells = error_cells(table, n)

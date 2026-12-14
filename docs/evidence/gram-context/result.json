@@ -1,0 +1,409 @@
+{
+  "digests": {
+    "collect.json": "90ae76501fe82092bdda714fe56b2b2548dad1f50805e5d136284354a8cc8d5d",
+    "raw/dcfnfut97ukc738u51og/acquisition-index.json": "d227e90b40a9247ef43f074bd5bbe5532bd4a8f3d9bf6cd79083fbffbc73c692",
+    "record.json": "504af6e67fae4c3997e407a3c64b3c3b4903d961cfddd253add84d629681a388"
+  },
+  "direct": {
+    "anchor": {
+      "denominator": 8192,
+      "lower": -421,
+      "radius": 425,
+      "total": 4,
+      "upper": 429
+    },
+    "interaction": {
+      "denominator": 65536,
+      "lower": 185,
+      "radius": 4803,
+      "total": 4988,
+      "upper": 9791
+    },
+    "negative_i": {
+      "denominator": 65536,
+      "lower": 1198,
+      "radius": 3397,
+      "total": 4595,
+      "upper": 7992
+    },
+    "positive_i": {
+      "denominator": 65536,
+      "lower": -3790,
+      "radius": 3397,
+      "total": -393,
+      "upper": 3004
+    }
+  },
+  "job": "dcfnfut97ukc738u51og",
+  "registered": "support",
+  "sites": [
+    {
+      "cells": [
+        [
+          64563,
+          748,
+          222,
+          3
+        ],
+        [
+          63874,
+          780,
+          865,
+          17
+        ]
+      ],
+      "effects": {
+        "data_only": {
+          "denominator": 65536,
+          "lower": -1600,
+          "radius": 1536,
+          "total": -64,
+          "upper": 1472
+        },
+        "double": {
+          "denominator": 65536,
+          "lower": -1564,
+          "radius": 1536,
+          "total": -28,
+          "upper": 1508
+        },
+        "product": {
+          "denominator": 65536,
+          "lower": -2886,
+          "radius": 1536,
+          "total": -1350,
+          "upper": 186
+        },
+        "selector_only": {
+          "denominator": 65536,
+          "lower": -2822,
+          "radius": 1536,
+          "total": -1286,
+          "upper": 250
+        }
+      }
+    },
+    {
+      "cells": [
+        [
+          64941,
+          418,
+          175,
+          2
+        ],
+        [
+          64597,
+          403,
+          533,
+          3
+        ]
+      ],
+      "effects": {
+        "data_only": {
+          "denominator": 65536,
+          "lower": -1506,
+          "radius": 1536,
+          "total": 30,
+          "upper": 1566
+        },
+        "double": {
+          "denominator": 65536,
+          "lower": -1538,
+          "radius": 1536,
+          "total": -2,
+          "upper": 1534
+        },
+        "product": {
+          "denominator": 65536,
+          "lower": -2222,
+          "radius": 1536,
+          "total": -686,
+          "upper": 850
+        },
+        "selector_only": {
+          "denominator": 65536,
+          "lower": -2252,
+          "radius": 1536,
+          "total": -716,
+          "upper": 820
+        }
+      }
+    },
+    {
+      "cells": [
+        [
+          64614,
+          777,
+          143,
+          2
+        ],
+        [
+          62564,
+          728,
+          2221,
+          23
+        ]
+      ],
+      "effects": {
+        "data_only": {
+          "denominator": 65536,
+          "lower": -1438,
+          "radius": 1536,
+          "total": 98,
+          "upper": 1634
+        },
+        "double": {
+          "denominator": 65536,
+          "lower": -1578,
+          "radius": 1536,
+          "total": -42,
+          "upper": 1494
+        },
+        "product": {
+          "denominator": 65536,
+          "lower": -5594,
+          "radius": 1536,
+          "total": -4058,
+          "upper": -2522
+        },
+        "selector_only": {
+          "denominator": 65536,
+          "lower": -5692,
+          "radius": 1536,
+          "total": -4156,
+          "upper": -2620
+        }
+      }
+    },
+    {
+      "cells": [
+        [
+          64967,
+          470,
+          99,
+          0
+        ],
+        [
+          64655,
+          511,
+          367,
+          3
+        ]
+      ],
+      "effects": {
+        "data_only": {
+          "denominator": 65536,
+          "lower": -1618,
+          "radius": 1536,
+          "total": -82,
+          "upper": 1454
+        },
+        "double": {
+          "denominator": 65536,
+          "lower": -1542,
+          "radius": 1536,
+          "total": -6,
+          "upper": 1530
+        },
+        "product": {
+          "denominator": 65536,
+          "lower": -2154,
+          "radius": 1536,
+          "total": -618,
+          "upper": 918
+        },
+        "selector_only": {
+          "denominator": 65536,
+          "lower": -2072,
+          "radius": 1536,
+          "total": -536,
+          "upper": 1000
+        }
+      }
+    },
+    {
+      "cells": [
+        [
+          62907,
+          1815,
+          788,
+          26
+        ],
+        [
+          62595,
+          1877,
+          1029,
+          35
+        ]
+      ],
+      "effects": {
+        "data_only": {
+          "denominator": 65536,
+          "lower": -1660,
+          "radius": 1536,
+          "total": -124,
+          "upper": 1412
+        },
+        "double": {
+          "denominator": 65536,
+          "lower": -1554,
+          "radius": 1536,
+          "total": -18,
+          "upper": 1518
+        },
+        "product": {
+          "denominator": 65536,
+          "lower": -2142,
+          "radius": 1536,
+          "total": -606,
+          "upper": 930
+        },
+        "selector_only": {
+          "denominator": 65536,
+          "lower": -2018,
+          "radius": 1536,
+          "total": -482,
+          "upper": 1054
+        }
+      }
+    },
+    {
+      "cells": [
+        [
+          64006,
+          464,
+          1059,
+          7
+        ],
+        [
+          64129,
+          491,
+          910,
+          6
+        ]
+      ],
+      "effects": {
+        "data_only": {
+          "denominator": 65536,
+          "lower": -1590,
+          "radius": 1536,
+          "total": -54,
+          "upper": 1482
+        },
+        "double": {
+          "denominator": 65536,
+          "lower": -1534,
+          "radius": 1536,
+          "total": 2,
+          "upper": 1538
+        },
+        "product": {
+          "denominator": 65536,
+          "lower": -1292,
+          "radius": 1536,
+          "total": 244,
+          "upper": 1780
+        },
+        "selector_only": {
+          "denominator": 65536,
+          "lower": -1238,
+          "radius": 1536,
+          "total": 298,
+          "upper": 1834
+        }
+      }
+    },
+    {
+      "cells": [
+        [
+          57192,
+          948,
+          7148,
+          248
+        ],
+        [
+          62487,
+          1074,
+          1908,
+          67
+        ]
+      ],
+      "effects": {
+        "data_only": {
+          "denominator": 65536,
+          "lower": -1788,
+          "radius": 1536,
+          "total": -252,
+          "upper": 1284
+        },
+        "double": {
+          "denominator": 65536,
+          "lower": -1174,
+          "radius": 1536,
+          "total": 362,
+          "upper": 1898
+        },
+        "product": {
+          "denominator": 65536,
+          "lower": 8692,
+          "radius": 1536,
+          "total": 10228,
+          "upper": 11764
+        },
+        "selector_only": {
+          "denominator": 65536,
+          "lower": 8944,
+          "radius": 1536,
+          "total": 10480,
+          "upper": 12016
+        }
+      }
+    },
+    {
+      "cells": [
+        [
+          64678,
+          717,
+          141,
+          0
+        ],
+        [
+          64441,
+          729,
+          359,
+          7
+        ]
+      ],
+      "effects": {
+        "data_only": {
+          "denominator": 65536,
+          "lower": -1560,
+          "radius": 1536,
+          "total": -24,
+          "upper": 1512
+        },
+        "double": {
+          "denominator": 65536,
+          "lower": -1550,
+          "radius": 1536,
+          "total": -14,
+          "upper": 1522
+        },
+        "product": {
+          "denominator": 65536,
+          "lower": -1996,
+          "radius": 1536,
+          "total": -460,
+          "upper": 1076
+        },
+        "selector_only": {
+          "denominator": 65536,
+          "lower": -1972,
+          "radius": 1536,
+          "total": -436,
+          "upper": 1100
+        }
+      }
+    }
+  ]
+}
