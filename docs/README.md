@@ -539,7 +539,7 @@ differs from it only in the `cd_core.py` digest.
 | [evidence/gram-register/README.md](evidence/gram-register/README.md) | Four-bit Gram decoding, placement sensitivity and parity normalization on four retained IBM jobs. |
 | [evidence/gram-phase-controls/README.md](evidence/gram-phase-controls/README.md) | Prefix decisions, phase laws, placement contrasts and crossover sensitivity. |
 | [evidence/gram-phase-pairs/README.md](evidence/gram-phase-pairs/README.md) | Selector reversal, phase witnesses and equal-cost paired decisions. |
-| [Kingston phase retention](../results/live/2026-12-14T041127.948116Z/CASE.md) | Matched signs, computational oracle and context controls. |
+| [Kingston phase retention](../results/live/2026-12-14T042517.940281Z/CASE.md) | Matched signs, computational oracle and context controls. |
 | [evidence/gram-pattern-contrast/README.md](evidence/gram-pattern-contrast/README.md) | Paired decoder losses, sign recurrence and matched isolation and phase controls. |
 | [evidence/cd-left-gram-spectrum/README.md](evidence/cd-left-gram-spectrum/README.md) | Gram spectrum of random Cayley-Dickson left multiplication: the exact third moment and its free cumulants, the exact fourth moment with its crossing split through d = 64, and the approach to Marchenko-Pastur with an isolated four-dimensional top eigenspace past the edge, predictions committed before each of five stages |
 | [evidence/cd-alternativity-four-block/README.md](evidence/cd-alternativity-four-block/README.md) | Proof that the maximum of tr M_a^2 on the unit sphere of A_5 is 88: exact block form of the quartic, an elementary pair bound and a block-by-block matrix bound, with the sketch's failed four-block prediction kept |

@@ -1,5 +1,6 @@
 # Kingston matched phase retention
 
+This unsigned plan yields to the [complete assignment plan](../2026-12-14T042517.940281Z/CASE.md). Keep it for provenance only.
 One static job tests whether changing the readout basis recovers the
 relative sign of each Gram block on the device. Every comparison uses
 equal prior odds within a known pair. Aer can predict the ideal signs

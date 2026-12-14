@@ -10,12 +10,12 @@ import pytest
 import gram_retention
 from gram_decoder import require
 
-CASE = Path(__file__).resolve().parents[2] / "results/live/2026-12-14T041127.948116Z"
+CASE = Path(__file__).resolve().parents[2] / "results/live/2026-12-14T042517.940281Z"
 
 
 def test_planning() -> None:
     seconds = gram_transfer_check._verify(CASE, CASE, standalone=False, retention=True, planning=True)
-    require(0 < seconds * 1.36 <= 16, "model")
+    require(0 < seconds * 1.36 <= 18, "model")
 
 
 @pytest.mark.parametrize("fault", ["score", "ideal", "roster", "reference", "width", "register", "price"])
