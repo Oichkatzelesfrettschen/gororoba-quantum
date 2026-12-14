@@ -1,0 +1,60 @@
+"""Test the admission boundary and both directions of the interval decision."""
+
+import json
+from pathlib import Path
+
+import gram_retention_check as check
+import gram_transfer_check
+import pytest
+
+from gram_decoder import require
+
+CASE = Path(__file__).resolve().parents[2] / "results/live/2026-12-14T041127.948116Z"
+
+
+def test_planning() -> None:
+    seconds = gram_transfer_check._verify(CASE, CASE, standalone=False, retention=True, planning=True)
+    require(0 < seconds * 1.36 <= 16, "model")
+
+
+@pytest.mark.parametrize("fault", ["score", "ideal", "roster", "reference", "width", "register", "price"])
+def test_guard(tmp_path: Path, fault: str) -> None:
+    record = json.loads((CASE / "record.json").read_bytes())
+    group = record["groups"][0]
+    if fault == "score":
+        group["replicas"][0]["score"] = 0.79
+    if fault == "ideal":
+        group["members"][0]["ideal"] = [0] * 16
+    if fault == "roster":
+        record["execution_pubs"].pop()
+    if fault == "reference":
+        next(p["components"][0] for p in record["execution_pubs"] if p["components"][0]["reference"])["reference"] = (
+            False
+        )
+    if fault == "width":
+        group["replicas"].pop()
+    if fault == "register":
+        record["execution_pubs"][0]["components"][0]["registers_by_replica"].reverse()
+    if fault == "price":
+        record["budget_plan"]["combined_ceiling_seconds"] = 21
+    (tmp_path / "record.json").write_text(json.dumps(record))
+    with pytest.raises(ValueError):
+        gram_transfer_check._verify(tmp_path, CASE, standalone=False, retention=True, planning=True)
+
+
+def test_reverse_bound() -> None:
+    for status, expected in (("void", "void"), ("unresolved", "refuted")):
+        row = dict(signed={"x": -2}, nulls={"x": 0}, pairs={})
+        out = check.interpret(dict(status=status, shots=20, sites=[row], delta_totals=[-3, 3]))
+        require(out["status"] == expected and out["interaction_resolved"] == (expected != "void"), "status")
+
+
+def test_model_margin() -> None:
+    record = json.loads((CASE / "record.json").read_bytes())
+    check.screen(record)
+    record["groups"][0]["members"][0]["replicas"][0]["noisy"] = [1 / 16] * 16
+    with pytest.raises(ValueError, match="model margin"):
+        check.screen(record)
+    next(iter(record["groups"][0]["placed_qubit_calibration"].values()))["readout_error"] = 0.05
+    with pytest.raises(ValueError, match="readout screen"):
+        check.screen(record)

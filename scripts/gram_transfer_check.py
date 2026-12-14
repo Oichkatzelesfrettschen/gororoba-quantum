@@ -143,6 +143,8 @@ def _verify(run: Path, case: Path, *, planning: bool, standalone: bool, retentio
     pubs = record["execution_pubs"]
     count = 34 if standalone else 35
     if retention:
+        require(min(scores) >= 0.8 and policy["max_replicas"] == gram_retention.WIDTH, "phase score or width")
+        require(meta["expected_cost"] == {"unit": "seconds", "value": expected_seconds}, "phase cost")
         keys, anchor = gram_retention.names()
         count = len(keys)
         require(set(expected) == keys and len(replicas) == gram_retention.WIDTH, "phase roster")
