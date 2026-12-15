@@ -80,6 +80,7 @@ Placement, naming, linking and immutability rules for every new or moved documen
 | Evidence closure | source-relative job identities, denominators, dependencies and acquisition decisions | [derived view](evidence/evidence-closure/README.md), [operator procedure](runbooks/evidence-closure.md), [derivation-led synthesis source](notes/topics/algebra_measurement_synthesis.tex) |
 | Measurement observability | attempted-population contracts, full score and prediction covariance, nested heralds and Hermitian completion | [measurement contracts](design/measurement-observability.md) |
 | Results index and archive copies | run, job, acquisition and claim lookups; Software Heritage and git bundle copies | [results index](runbooks/results-index.md), [archive copies](runbooks/repository-archive.md), [archive observations](evidence/repository-archive/README.md) |
+| Radial response | finite fermion response, scalar evolution and material screening | [Radial response review](archive/reviews/radial-response/record.md) |
 | Archive | handoffs, handbacks, review reports | [archive/reviews/README.md](archive/reviews/README.md) |
 
 ## Placement by kind
