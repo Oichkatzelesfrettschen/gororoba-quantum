@@ -21,6 +21,7 @@ import preflight_check
 import gram_contrasts
 import gram_echo as design
 import gram_echo_analysis
+import gram_echo_partition
 import law_encoding
 import parallel
 import run_archive
@@ -304,7 +305,7 @@ def read_pub(
     return key, counts, lag, executed["calibration"]
 
 
-def report(run: Path) -> dict[str, Any]:
+def report(run: Path, *, partition: bool = False) -> dict[str, Any]:
     root = run.resolve(strict=True)
     digests: dict[str, str] = {}
 
@@ -386,7 +387,10 @@ def report(run: Path) -> dict[str, Any]:
         calibrations.add(calibration)
     require(hist.keys() == data["executed"].keys() == data["measured"].keys(), "members")
     require(len(calibrations) == 1, "between-circuit calibration change")
-    return dict(job=job, digests=digests, selector_lag=lag, timing=windows, **gram_echo_analysis.analyze(hist))
+    analysis = gram_echo_analysis.analyze(hist)
+    if partition:
+        return dict(job=job, digests=digests, health=analysis["health"], partition=gram_echo_partition.partition(hist))
+    return dict(job=job, digests=digests, selector_lag=lag, timing=windows, **analysis)
 
 
 if __name__ == "__main__":
@@ -395,7 +399,12 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--plan", action="store_true")
     mode.add_argument("--report", type=Path)
+    mode.add_argument("--partition", type=Path)
     args = parser.parse_args()
-    run = args.case if args.plan else args.report or Path(os.environ["RUN"])
+    run = args.case if args.plan else args.report or args.partition or Path(os.environ["RUN"])
     seconds = verify(args.case, run, args.plan)
-    print(json.dumps(report(run), indent=2, sort_keys=True) if args.report else seconds)
+    print(
+        json.dumps(report(run, partition=bool(args.partition)), indent=2, sort_keys=True)
+        if args.report or args.partition
+        else seconds
+    )

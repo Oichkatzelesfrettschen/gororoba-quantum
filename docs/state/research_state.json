@@ -19496,6 +19496,72 @@
       "depends_on": [],
       "supersedes": [],
       "superseded_by": null
+    },
+    {
+      "id": "kingston-gram-echo",
+      "statement": "Kingston job dcgf1easm80s73ds37m0 passes health controls. Matched XX minus idle increases selector errors by 704 and 662 per 524288 in isolated and joint controls. Conditional sharp-null tails of 426 and 162 per 65536 cross the registered 0.0125 cutoff. All three computational phase intervals include zero.",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "boundary": "Assignment-blind execution and absence of carryover support the sharp-null tests. The shot bounds assume independence. One timing window leaves chronology unresolved. The error partitions and cross-copy forecast are exploratory.",
+      "evidence": [
+        {
+          "path": "results/live/2026-12-14T232048.482721Z/CASE.md",
+          "sha256": "9894a062f9e8d5ae8b84957db9e3cccb3e7eb2e1e87f3e31f4c797884ee4df37"
+        },
+        {
+          "path": "results/live/2026-12-14T232048.482721Z/case_meta.json",
+          "sha256": "44ed68ecc37210518ca1ce6327549488352d6264b0a962ff75621bdb7412b1c5"
+        },
+        {
+          "path": "results/live/2026-12-15T074652.889663Z/approval-consumed.json",
+          "sha256": "e1466eb9e960248b1820211eb261da6dfd63acf398e821f2f4b01737cfbc838d"
+        },
+        {
+          "path": "results/live/2026-12-15T074652.889663Z/record.json",
+          "sha256": "2c987d557b5463f38fd948b1dd08d60732b08bd7034059232824509304e1dab0"
+        },
+        {
+          "path": "results/live/2026-12-15T074739.344655Z/record.json",
+          "sha256": "253508de6376385001aa0cf8511a2db2aa96205a92df76be8acdf4713aa22454"
+        },
+        {
+          "path": "results/live/2026-12-15T074739.344655Z/collect.json",
+          "sha256": "20148baf9819bcc6c3d8087a6feb969f331b01c26b48077e881f6d10b549e1e1"
+        },
+        {
+          "path": "results/live/2026-12-15T074739.344655Z/raw/dcgf1easm80s73ds37m0/acquisition-index.json",
+          "sha256": "460a3104fd55e17b320767d1ebf1776e9974dbf635179442f90d74f2cc15380c"
+        },
+        {
+          "path": "results/live/2026-12-15T074739.344655Z/ECHO.md",
+          "sha256": "0d88872c3e6a20ce440cdcf228b061782509a3e689e6fdab8a505b5e4a6a2497"
+        },
+        {
+          "path": "results/live/2026-12-15T074739.344655Z/echo.json",
+          "sha256": "b4903f10bf7dad04fe733977c344110b8d792ed4b2951b4d21d747516e4135ce"
+        },
+        {
+          "path": "results/live/2026-12-15T074739.344655Z/partition.json",
+          "sha256": "2eb19ef31b6ddf10c9717ca6ce62d3c08e6f621d159e6024071f9935a83b6200"
+        }
+      ],
+      "documents": [
+        "results/live/2026-12-14T232048.482721Z/CASE.md",
+        "results/live/2026-12-15T074739.344655Z/ECHO.md"
+      ],
+      "gates": {
+        "core-281": "admission",
+        "core-gram-echo": "replay",
+        "core-gram-echo-partition": "replay"
+      },
+      "acquisitions": [
+        "ibm-kingston-gram-echo"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
     }
   ]
 }

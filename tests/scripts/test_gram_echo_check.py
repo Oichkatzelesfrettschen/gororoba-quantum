@@ -137,3 +137,32 @@ def test_condition_on_omitted_arm() -> None:
                 scores[p.index(x)] - scores[p.index(y)] for p in permutations(design.ARMS) if p[slot] == omitted
             ]
             require(len(differences) == 2 and sum(differences) == 0, "conditional sign orbit")
+
+
+def test_partition_conditions_on_word_and_copy() -> None:
+    n = design.SHOTS
+    hist = {m.name: np.rint(m.ideal * n).astype(np.int64) for m in design.group().members}
+    row = hist[f"joint_0_xx_{design.retention.preparation(15)}"]
+    row[:] = 0
+    for mask in (0, 4, 64, 69):
+        row[255 ^ mask] = n // 4
+    result = check.gram_echo_partition.partition(hist)["joint"]["xx"]
+    require(result["centered_numerator"] == 0 and result["counts"][1][1][1] == n // 4, "conditional independence")
+    row[255 ^ 4] -= 1
+    row[255 ^ 64] -= 1
+    row[255] += 1
+    row[255 ^ 68] += 1
+    result = check.gram_echo_partition.partition(hist)["joint"]["xx"]
+    require(result["centered_numerator"] == n and result["data"] == n // 4, "fixed margins")
+    row[255] += 1
+    with pytest.raises(ValueError, match="control histogram"):
+        check.gram_echo_partition.partition(hist)
+
+
+def test_parity_prediction() -> None:
+    prediction = check.gram_echo_partition.predict
+    common = prediction([[[4, 4, 4]], [[4, 4, 4]]], 8)
+    require(common["observed_errors"] == common["pair_sse"] == 0, "double flips preserve parity")
+    require(common["product_excess_numerator"] == 64 and common["product_sse"] == [1024, 1024], "product bias")
+    shifted = prediction([[[4, 4, 2]], [[4, 4, 0]]], 8)
+    require(shifted["pair_sse"] == 1024 and shifted["product_sse"] == [1024, 0], "copy direction")

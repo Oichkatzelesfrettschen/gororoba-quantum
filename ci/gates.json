@@ -4,6 +4,28 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/gram_echo_check.py results/live/2026-12-14T232048.482721Z --partition results/live/2026-12-15T074739.344655Z | cmp - results/live/2026-12-15T074739.344655Z/partition.json",
+      "name": "core-gram-echo-partition",
+      "seconds": 30,
+      "workers": 3,
+      "replays": [
+        "results/live/2026-12-15T074739.344655Z/partition.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/gram_echo_check.py results/live/2026-12-14T232048.482721Z --report results/live/2026-12-15T074739.344655Z | cmp - results/live/2026-12-15T074739.344655Z/echo.json",
+      "name": "core-gram-echo",
+      "seconds": 30,
+      "workers": 3,
+      "replays": [
+        "results/live/2026-12-15T074739.344655Z/echo.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/gram_context_check.py results/live/2026-12-14T171115.137081Z --report results/live/2026-12-14T172745.680044Z | cmp - results/live/2026-12-14T172745.680044Z/context.json",
       "name": "core-gram-context",
       "seconds": 25,
