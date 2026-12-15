@@ -12,16 +12,22 @@ import radial_dynamics as d
 import radial_response as r
 
 
-def test_tower_subtraction() -> None:
+@pytest.mark.parametrize("mass", [1.0, 2.0])
+def test_tower_subtraction(mass: float) -> None:
     def cutoff(x: float) -> float:
         ell = np.arange(1, 513)
         t = x * (1 - x)
-        z = 1 + 2 * t
+        z = mass**2 + 2 * t
         modes = 2 * (2 * ell + 1) / (ell * (ell + 1) + z)
-        return float(alpha / math.pi * t * (1 / z + np.sum(modes) - 2 * math.log(512 * 513 + z) - modes[-1] / 2))
+        return float(
+            alpha
+            / math.pi
+            * t
+            * (1 / z + 4 * math.log(mass) + np.sum(modes) - 2 * math.log(512 * 513 + z) - modes[-1] / 2)
+        )
 
     reference = quad(cutoff, 0, 1)[0]
-    require(r.polarization(1, 1, 1, 1j) == pytest.approx(reference, abs=1e-8))
+    require(r.polarization(1, mass, 1, 1j) == pytest.approx(reference, abs=1e-8))
     z = 0.4 + 0.1j
     require(r.polarization(1, 1, 1, -z.conjugate()) == pytest.approx(r.polarization(1, 1, 1, z).conjugate()))
     require(abs(r.polarization(1, 1, 1, 3 + 0.1j).imag) > 1e-5)
@@ -48,6 +54,9 @@ def test_charge_conjugation() -> None:
     ch = r.Channel(13, 4, 1.0, 1, 1, 1)
     z = 0.4 + 0.1j
     require(abs(r.tower(ch, 2, z)[0, 1]) < 1e-10)
+    response, _ = ch.response(z)
+    require(response[4, 4] == pytest.approx(z**2 * response[1, 1], abs=1e-11))
+    require(response[1, 4] == pytest.approx(1j * z * response[1, 1], abs=1e-11))
     plus = r.tower(replace(ch, bias=0.25), 2, z)
     minus = r.tower(replace(ch, bias=-0.25), 2, z)
     require(abs(plus[0, 1]) > 1e-5)
@@ -68,9 +77,9 @@ def test_even_scalar_branch() -> None:
     result = d.scalar(80, 16, 1.5, 1.0, 50.0)
     require(result.ground == pytest.approx(-0.1424, abs=0.001))
     require(result.branch > 0 and result.minimum_f > 0)
-    require(result.sampled_f < 0)
+    require(result.sampled_f < 0 and result.first_zero is not None and not result.passes_sign_screen)
     stronger = d.scalar(80, 16, 1.5, 2.0, 50.0)
-    require(stronger.sampled_f > 0)
+    require(stronger.sampled_f > 0 and stronger.passes_sign_screen)
     require(stronger.origin * math.sqrt(2) == pytest.approx(result.origin))
     require(abs(result.final - result.origin) < 0.01 and abs(result.balance) < 1e-7)
     require(d.scalar(80, 16, 1.5, 0.5, 1.0).minimum_f < 0)

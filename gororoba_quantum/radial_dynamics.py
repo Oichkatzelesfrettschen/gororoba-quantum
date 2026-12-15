@@ -19,6 +19,8 @@ class ScalarResult:
     branch: float
     minimum_f: float
     sampled_f: float
+    first_zero: float | None
+    passes_sign_screen: bool
     final: float
     balance: float
 
@@ -103,16 +105,28 @@ def scalar(half: int, end: float, xi: float, quartic: float, duration: float) ->
         )
 
     initial = np.r_[0.01 * seed, np.zeros(n + 1)]
-    run = solve_ivp(rhs, (0, duration), initial, method="DOP853", max_step=0.7 * dx, rtol=1e-9, atol=1e-12)
+
+    def factor(_: float, state: Any) -> float:
+        return float(np.min(1 - xi * (state[:n] / r) ** 2))
+
+    # Retain the diagnostic probe beyond the first failure to distinguish endpoint and history.
+    run = solve_ivp(
+        rhs, (0, duration), initial, events=factor, method="DOP853", max_step=0.7 * dx, rtol=1e-9, atol=1e-12
+    )
     if not run.success:
         raise ArithmeticError(run.message)
     final = run.y[:, -1]
+    minimum = factor(0, u)
+    floor = float(np.min(1 - xi * (run.y[:n] / r[:, None]) ** 2))
+    zero = float(run.t_events[0][0]) if len(run.t_events[0]) else None
     return ScalarResult(
         float(u[half]),
         float(values[0]),
         float(gap),
-        float(np.min(1 - xi * (u / r) ** 2)),
-        float(np.min(1 - xi * (run.y[:n] / r[:, None]) ** 2)),
+        minimum,
+        floor,
+        zero,
+        minimum > 0 and floor > 0 and zero is None,
         float(final[half]),
         energy(final) + final[-1] - energy(initial),
     )
@@ -201,6 +215,7 @@ def transfer(
 ) -> tuple[float, float, float, float]:
     """Local transverse two-mass approximation with an ideal axial rocket in the low-speed limit.
 
+    The lossless dynamic spring extrapolates the static modulus.
     Both endpoints shed mass equally. Each exhaust element leaves with forward
     velocity v + exhaust in the inertial frame. The spring constant stays
     fixed as propellant leaves. Return strain, mass, speed and momentum defect.

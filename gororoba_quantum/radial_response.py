@@ -12,7 +12,7 @@ from typing import Any
 
 import numpy as np
 from scipy.constants import alpha
-from scipy.special import digamma
+from scipy.special import digamma, roots_legendre
 
 from parallel import ordered_map
 
@@ -24,11 +24,29 @@ def polarization(flux: int, mass: float, momentum: float, frequency: complex, or
     eigenvalues squared j(j+n), each with multiplicity 2j+n. The flat
     zero-momentum reference fixes the charge subtraction.
     """
-    if type(flux) is not int or flux < 0 or not mass > 0 or not frequency.imag > 0 or order < 8:
+    if (
+        type(flux) is not int
+        or flux < 0
+        or not mass > 0
+        or not frequency.imag > 0
+        or type(order) is not int
+        or not 8 <= order <= 1024
+    ):
         raise ValueError("positive mass, retarded frequency and nonnegative integral flux required")
     if not all(map(isfinite, (mass, momentum, frequency.real, frequency.imag))):
         raise ValueError("nonfinite momentum or mass")
-    x, weights = np.polynomial.legendre.leggauss(order)
+    previous = _rule(flux, mass, momentum, frequency, order)
+    while order < 4096:
+        order *= 2
+        current = _rule(flux, mass, momentum, frequency, order)
+        if abs(current - previous) <= 1e-12 + 1e-9 * abs(current):
+            return current
+        previous = current
+    raise ArithmeticError("unresolved angular form factor quadrature")
+
+
+def _rule(flux: int, mass: float, momentum: float, frequency: complex, order: int) -> complex:
+    x, weights = roots_legendre(order)
     t = (1 - x * x) / 4
     z = mass**2 + t * (momentum**2 - frequency**2)
     a = (flux + np.sqrt(flux**2 - 4 * z + 0j)) / 2
