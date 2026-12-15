@@ -5,7 +5,8 @@ each on December 15, 2026 UTC. The final charge is 151 seconds
 against 150 expected and a 190-second ceiling. The submitted circuit
 archive matches the [written case](../2026-12-14T232048.482721Z/CASE.md).
 The minimum prepared-bit success is 14802/16384 and minimum assignment
-contrast is 14447/16384. Both pass. All circuits share one calibration
+contrast between prepared words 15 and 0 is 14447/16384. This endpoint
+check leaves spectator-specific contrasts untested. Both pass. All circuits share one calibration
 and one reported execution window. The window leaves chronology unresolved.
 
 ## Primary decisions
@@ -25,7 +26,9 @@ at least as extreme out of 65536. The two-sided cutoff is 0.0125.
 Under assignment-blind execution and absence of carryover under the
 sharp null, exchanging XX and matched idle changes the response in
 both target contexts. The observed increases are 0.1343 and 0.1263
-percentage points. The two tests share a job. They measure the drive
+percentage points. The two tests share a job. A schedule that depends on the assigned
+arm or a persistent effect on the next circuit can invalidate both tests.
+The shared window leaves both possibilities open. They measure the drive
 sequence including state excursions. They leave individual physical
 mechanisms unresolved. Failure to reject the idle contrast leaves
 duration effects possible.
@@ -54,13 +57,14 @@ asymmetries. The intervals leave a context interaction unresolved.
 The total XX minus baseline equals the matched difference plus the
 idle increment. For the joint target, 662 − 384 = 278. The earlier
 [context acquisition](../2026-12-14T172745.680044Z/rates.json) gives
-2457 excess errors at half the exposure. The smaller total here
+2457 excess errors per 262144 versus 139 per 262144 here. The smaller total here
 accompanies different calibration, preparation barriers and assignment.
 The two jobs do not identify which change explains the difference.
 
 ## Computational phase controls
 
-The four signed cell totals are −1560, −1535, −1234 and −1084.
+In (phase, factor) order (−i, +1), (−i, −1), (+i, +1), (+i, −1),
+the signed cell totals are −1560, −1535, −1234 and −1084.
 Negative-phase D is −25 ± 3319, positive-phase D is −150 ± 3319 and
 their difference is 125 ± 4693, all over 393216. All three intervals
 include zero. These observations leave persistence unresolved. They
@@ -164,3 +168,30 @@ restriction only under a shared downstream channel. Binary readout
 alone leaves residual excitation and population outside the two-level
 space unresolved. A separate level-sensitive measurement tests those
 alternatives. These follow-ups describe designs and consume zero shots.
+
+### Additional checks on the controls
+
+The endpoint comparison changes all four prepared bits. A separate
+check differences the measured one-counts for words j and j + 2^k
+with bit k initially clear. Both tiles change together for joint
+controls. Across 576 comparisons the minimum is 14345/16384, wire 58,
+joint baseline copy zero, words 3 and 7. The provider calibration
+screen and the observed prepared-bit statistics measure different
+quantities. The duration match binds compiled gates and delays. A
+shared runtime window supplies no independent pulse timing trace.
+
+Wire 58 records 1843 more errors in copy zero than copy one summed
+across all six rows. In baseline copy zero the joint count exceeds
+the isolated count by 348. In copy one it exceeds it by three.
+The corresponding mask 9 differences (copy zero minus one) are
+−82, −36, 42 in isolation and −171, −169, −14 jointly. Pooling both
+directions gives mask 5 squared losses 603590 direct and 733948.40
+product. Mask 9 gives 250568 and 250483.75. Direction matters even
+when the pooled metric favors one model.
+
+Weighting each product excess by the ideal sign before summation
+gives the correction to the half-weighted score total for that mask.
+In joint XX this gives 43.03 for mask 5 and 18.75 for mask 9,
+or 61.78 over 524288 preparations together. This is a control
+calculation. It supplies no correction for the unknown populations
+in the phase circuits.

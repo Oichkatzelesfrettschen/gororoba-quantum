@@ -1,5 +1,6 @@
 """Challenge exposure matching, inference units and timing attribution."""
 
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -8,6 +9,7 @@ import gram_echo_check as check
 import numpy as np
 import pytest
 from qiskit import ClassicalRegister, QuantumCircuit, qpy
+from qiskit.quantum_info import Statevector
 
 import gram_echo as design
 import gram_echo_analysis as analysis
@@ -166,3 +168,85 @@ def test_parity_prediction() -> None:
     require(common["product_excess_numerator"] == 64 and common["product_sse"] == [1024, 1024], "product bias")
     shifted = prediction([[[4, 4, 2]], [[4, 4, 0]]], 8)
     require(shifted["pair_sse"] == 1024 and shifted["product_sse"] == [1024, 0], "copy direction")
+
+
+def test_signed_phase_cells() -> None:
+    hist = {m.name: np.rint(m.ideal * design.SHOTS).astype(np.int64) for m in design.group().members}
+    for name, plus, minus in (
+        ("e1pie3_x0", 7, 1),
+        ("e1mie26_x0", 1, 2),
+        ("e1pie3_x1", 2, 4),
+        ("e1pie3_x4", 3, 1),
+    ):
+        row = hist[f"joint_0_phase_gt32_{name}_comp"]
+        row[:] = 0
+        row[0] = plus
+        row[1] = minus
+        row[4] = design.SHOTS - plus - minus
+    phase = analysis.analyze(hist)["phase"]
+    require([phase[k]["total"] for k in ("minus", "plus", "interaction")] == [7, -4, 11], "signed phase order")
+
+
+def test_raw_selector_position(tmp_path: Path) -> None:
+    key = "joint_0_xx_gram_readout_0"
+    pub = {"name": "fixture", "components": [{"member": key}]}
+    n = design.SHOTS
+    reg = {"bitstrings": ["00000100"] * n, "num_shots": n, "num_bits": 8}
+    raw = json.dumps({"pub_index": 0, "pub_name": "fixture", "registers": {"g0_r0_c": reg}}).encode()
+    path = tmp_path / "raw.json"
+    path.write_bytes(raw)
+    executed = dict(pub="fixture", shots=n, calibration_changed_during_shots=False, calibration="2026-01-01T00:00:00Z")
+    law = [0] * 256
+    law[4] = 1
+    args = (tmp_path.resolve(), path.name, hashlib.sha256(raw).hexdigest(), 0, pub, executed, law)
+    require(check.read_pub(args)[1][4] == n, "little endian target selector")
+    law[4], law[32] = 0, 1
+    with pytest.raises(ValueError, match="histogram"):
+        check.read_pub(args)
+
+
+@pytest.mark.audit
+def test_compiled_phase_states() -> None:
+    circuits = qpy.load(io.BytesIO(run_archive.read_archive(CASE, expected_sha256=run_archive.archive_sha256(CASE))))
+    pubs = json.loads((CASE / "record.json").read_bytes())["execution_pubs"]
+    check.programs(circuits, pubs)
+    ideal = {m.name: m.circuit for m in design.group().members}
+    seen: set[str] = set()
+    for pub, circuit in zip(pubs, circuits, strict=True):
+        key = pub["components"][0]["member"]
+        _, _, arm, task = key.split("_", 3)
+        if arm != "phase" or task in seen:
+            continue
+        seen.add(task)
+        compact = QuantumCircuit(len(design.LAYOUT))
+        for op in circuit.data:
+            if op.operation.name not in ("measure", "barrier"):
+                compact.append(op.operation, [design.LAYOUT.index(circuit.find_bit(q).index) for q in op.qubits])
+        target = Statevector.from_instruction(ideal[key].remove_final_measurements(inplace=False))
+        require(target.equiv(Statevector.from_instruction(compact)), "compiled phase state")
+    require(len(seen) == 4, "phase roster")
+
+
+@pytest.mark.audit
+def test_retained_phase_cell_sums() -> None:
+    root = CASE.parent / "2026-12-15T074739.344655Z"
+    report = json.loads((root / "echo.json").read_bytes())
+    raw = root / "raw" / report["job"]
+    totals: dict[str, int] = {}
+    for i, pub in enumerate(json.loads((root / "record.json").read_bytes())["execution_pubs"]):
+        _, _, arm, task = pub["components"][0]["member"].split("_", 3)
+        if arm == "phase":
+            row = json.loads((raw / f"pub_{i:02}.json").read_bytes())
+            words = row["registers"]["g0_r0_c"]["bitstrings"]
+            value = sum(1 if s[-1] == s[-3] else -1 for s in words if s[-3] == s[-4])
+            totals[task] = totals.get(task, 0) + value
+    require(
+        totals
+        == {
+            "gt32_e1pie3_x0_comp": -1560,
+            "gt32_e1mie26_x0_comp": -1535,
+            "gt32_e1pie3_x1_comp": -1234,
+            "gt32_e1pie3_x4_comp": -1084,
+        },
+        "raw signed cells",
+    )
