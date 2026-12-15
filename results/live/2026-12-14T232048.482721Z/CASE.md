@@ -109,3 +109,9 @@ The count identities and curvature counterexample live in gororoba-math
 at lean/GororobaMath/KernelMap/SelectorEcho.lean, commit
 2b7f12e30022c5c01a3a216492bd9f2e7f66b625, SHA256
 54ea0df8263ff91bbd90f5f997c5a37a925c0c1d91cc50a14817d6050b63c898.
+
+## Approval
+
+The owner approves one attempt at 5d52809bf.
+
+> approved if kingston is back up

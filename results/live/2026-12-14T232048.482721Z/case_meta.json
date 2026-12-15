@@ -24,11 +24,11 @@
     "Incomplete or mismatched custody, timing or calibration, minimum bit success below 0.75 or assignment below 0.8"
   ],
   "stopping_rule": "One job. Stop on any refusal or uncertain send.",
-  "approval_quote": null,
+  "approval_quote": "approved if kingston is back up",
   "ibm": {
     "account": "default",
     "family": "pathion_gram_echo",
-    "rep_delay_s": 0.00002,
+    "rep_delay_s": 2e-05,
     "max_execution_seconds": 190,
     "max_total_execution_seconds": 190,
     "reserve_seconds": 30,

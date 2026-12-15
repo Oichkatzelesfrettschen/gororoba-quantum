@@ -1,12 +1,12 @@
 {
   "account_usage": {
-    "usage_consumed_seconds": 341,
+    "usage_consumed_seconds": 492,
     "usage_limit_seconds": 600,
     "usage_period": {
-      "end_time": "2026-12-14T17:33:21.605Z",
-      "start_time": "2026-11-16T17:33:21.605Z"
+      "end_time": "2026-12-15T08:04:47.333Z",
+      "start_time": "2026-11-17T08:04:47.333Z"
     },
-    "usage_remaining_seconds": 259
+    "usage_remaining_seconds": 108
   },
   "complete_service_inventory": true,
   "instance_crn_hash": "e3de05b6901e",
@@ -1098,10 +1098,26 @@
         "running": "2026-12-14T17:28:15.864672Z"
       },
       "usage_status": "complete"
+    },
+    {
+      "backend": "ibm_kingston",
+      "created_at": "2026-12-15T07:48:09.818205+00:00",
+      "final_qpu_charge_seconds": 151,
+      "input_schema_version": "v2.0",
+      "job_id": "dcgf1easm80s73ds37m0",
+      "pub_count": 288,
+      "shots_per_pub": 16384,
+      "status": "DONE",
+      "timestamps": {
+        "created": "2026-12-15T07:48:09.818205Z",
+        "finished": "2026-12-15T07:55:14.497848Z",
+        "running": "2026-12-15T07:48:11.132281Z"
+      },
+      "usage_status": "complete"
     }
   ],
   "new_qpu_submissions": 0,
-  "observed_at": "2026-12-14T17:33:21.659049+00:00",
+  "observed_at": "2026-12-15T08:04:47.394523+00:00",
   "retrieval_boundary": "Read-only service.jobs(limit=None), decoded QuantumProgram inputs and finalized metrics. Physical jobs require a finished status (DONE, ERROR or CANCELLED) and positive settled charge; local simulations and mock results are separate evidence.",
   "schema": "completed-qpu-job-inventory-v1"
 }

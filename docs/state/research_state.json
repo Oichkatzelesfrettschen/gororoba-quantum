@@ -4781,6 +4781,13 @@
       "run": "results/live/2026-12-14T172745.680044Z",
       "family": "pathion_gram_context",
       "question": "Does selector-dependent parity response persist on the isolated target and change with spectator measurement, simultaneous operation or selector pulse history across matched Gram phases?"
+    },
+    {
+      "id": "ibm-kingston-gram-echo",
+      "provider": "ibm",
+      "run": "results/live/2026-12-15T074739.344655Z",
+      "family": "pathion_gram_echo",
+      "question": "Does the selector error rate change after two X gates relative to matched idle, and after idle relative to immediate preparation, in isolated and joint contexts?"
     }
   ],
   "claims": [
