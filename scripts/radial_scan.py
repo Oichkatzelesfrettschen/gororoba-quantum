@@ -21,7 +21,8 @@ def pair(value: complex) -> list[float]:
 def probe(job: tuple[int, int, float]) -> dict[str, Any]:
     sites, maximum, bias = job
     z = 0.4 + 0.1j
-    kernel = response.tower(response.Channel(sites, 4.0, 1.0, 1, 1, 1, bias), maximum, z)
+    mesh = response.Channel(sites, 4.0, 1.0, 1, 1, 1, bias)
+    kernel = response.tower(mesh, maximum, z)
     return {
         "sites": sites,
         "max_level": maximum,
@@ -29,7 +30,7 @@ def probe(job: tuple[int, int, float]) -> dict[str, Any]:
         "mixed": pair(kernel[0, 1]),
         "separated": pair(kernel[2, 3]),
         "strain": pair(kernel[0, 0]),
-        "projected_change": pair(response.screened(kernel, 1 - z * z, 0.3) - kernel[0, 0]),
+        "projected_change": pair(response.screened(kernel, response.gauss(mesh), 0.3) - kernel[0, 0]),
     }
 
 

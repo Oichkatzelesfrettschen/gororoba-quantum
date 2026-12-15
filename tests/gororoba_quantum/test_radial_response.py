@@ -44,8 +44,14 @@ def test_constraint_and_contact() -> None:
     h = 0.001
     require((ch.energy(h) + ch.energy(-h) - 2 * ch.energy()) / h**2 == pytest.approx(k[0, 0], abs=1e-4))
     require(abs(k[2, 3]) > 1e-6)
+    biased, _ = replace(ch, bias=0.25).response(0j)
+    old_pole = -float(biased[1, 1].real)
+    require(old_pole > 0 and r.gauss(ch) > 0)
+    correction = r.screened(biased, old_pole, 1.0) - biased[0, 0]
+    require(correction.real > 0)
+    require(correction == pytest.approx(abs(biased[0, 1]) ** 2 / (2 * old_pole)))
     with pytest.raises(ValueError):
-        r.screened(k, -k[1, 1], 1.0)
+        r.screened(-biased, old_pole, 1.0)
     with pytest.raises(ValueError):
         replace(ch, flux=0, level=0).energy()
 
@@ -61,7 +67,7 @@ def test_charge_conjugation() -> None:
     minus = r.tower(replace(ch, bias=-0.25), 2, z)
     require(abs(plus[0, 1]) > 1e-5)
     require(plus[0, 1] == pytest.approx(-minus[0, 1], abs=1e-10))
-    require(r.screened(plus, 1 - z * z, 0.0) == plus[0, 0])
+    require(r.screened(plus, r.gauss(ch), 0.0) == plus[0, 0])
 
 
 def test_calibration() -> None:

@@ -166,11 +166,36 @@ def tower(mesh: Channel, cutoff: int, z: complex) -> Any:
     return np.sum(ordered_map(_mode, jobs), axis=0)
 
 
-def screened(kernel: Any, inverse: complex, charge: float) -> complex:
-    """Eliminate one electric amplitude in the projected quadratic action."""
-    if not np.isfinite(inverse) or not isfinite(charge) or not np.isfinite(kernel).all():
+def gauss(mesh: Channel) -> float:
+    """Positive electric stiffness of the Gaussian potential in optical distance.
+
+    The electric background vanishes. Bias couples to the fermions as a
+    prescribed probe. The calculation excludes its generating apparatus.
+    """
+    if (
+        type(mesh.sites) is not int
+        or mesh.sites < 5
+        or not 0 < mesh.half_length < float("inf")
+        or not isfinite(mesh.redshift)
+    ):
+        raise ValueError("invalid optical mesh")
+    x = np.linspace(-mesh.half_length, mesh.half_length, mesh.sites)
+    midpoint = (x[1:] + x[:-1]) / 2
+    radius = np.hypot(1, midpoint)
+    lapse = np.exp(-mesh.redshift / radius)
+    gradient = np.diff(np.exp(-(x**2))) / np.diff(x)
+    return float(4 * pi * np.sum(np.diff(x) * (radius * gradient / lapse) ** 2))
+
+
+def screened(kernel: Any, inverse: float, charge: float) -> complex:
+    """Eliminate the Gaussian potential via D A = e (K10 strain + e K11 A).
+
+    Frequency enters the retarded matter kernel. The bare scalar
+    potential enforces the instantaneous Gauss constraint.
+    """
+    if not 0 < inverse < float("inf") or not isfinite(charge) or not np.isfinite(kernel).all():
         raise ValueError("nonfinite response")
-    denominator = inverse + charge**2 * kernel[1, 1]
+    denominator = inverse - charge**2 * kernel[1, 1]
     if abs(denominator) <= 1e-12 * max(1.0, abs(inverse), abs(charge**2 * kernel[1, 1])):
         raise ValueError("unresolved projected photon pole")
-    return complex(kernel[0, 0] - charge**2 * kernel[0, 1] * kernel[1, 0] / denominator)
+    return complex(kernel[0, 0] + charge**2 * kernel[0, 1] * kernel[1, 0] / denominator)
