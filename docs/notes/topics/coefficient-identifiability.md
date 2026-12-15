@@ -1,6 +1,7 @@
 # Relative coefficients: exact invariants, observations and admissible inputs
 
 This resolves the restricted-recovery questions in [quotient recovery](quotient-recovery.md).
+For dynamical real observations, see [control-conditioned identifiability](control-identifiability.md).
 The results below concern a **fixed canonical signed Cayley-Dickson basis**.
 Relative energies and magnitude ratios are invariant under common nonzero
 scale and global sign; absolute magnitudes retain scale. These coordinate
