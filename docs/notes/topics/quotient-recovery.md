@@ -270,6 +270,12 @@ independently evaluate the original unpaired Φ rows and check both lifts
 at D=4,8,16,32 and k=1,2,5. It rejects invalid image parity via the
 existing inverse; no PSD/rank prior is silently assumed.
 
+The [coefficient identifiability analysis](coefficient-identifiability.md) now resolves
+the restricted case: rational rank below half the dimension removes the second
+residue class. Rank-one coefficients need no extra Gram bit; actual integer
+magnitudes and signs have separate sharp height-dependent precision bounds.
+The full-rank Q² twist is treated separately.
+
 ## 6. Computation and reproducibility
 
 [Exact census and signed profiles](../../evidence/quotient-recovery/precision-profile.json)

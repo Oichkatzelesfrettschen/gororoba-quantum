@@ -1,0 +1,3391 @@
+{
+  "bounded_signed_census": [
+    {
+      "ambiguous_global_sign_fibers": 4,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 4,
+      "bits": 1,
+      "bound": 1,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 7,
+      "population": "all_nonzero",
+      "vectors": 26
+    },
+    {
+      "ambiguous_global_sign_fibers": 4,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 4,
+      "bits": 1,
+      "bound": 1,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 7,
+      "population": "dyadic_primitive",
+      "vectors": 26
+    },
+    {
+      "ambiguous_global_sign_fibers": 4,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 4,
+      "bits": 1,
+      "bound": 1,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 7,
+      "population": "gcd_one",
+      "vectors": 26
+    },
+    {
+      "ambiguous_global_sign_fibers": 8,
+      "ambiguous_magnitude_fibers": 7,
+      "ambiguous_relative_energy_fibers": 7,
+      "ambiguous_relative_energy_with_known_norm_fibers": 5,
+      "ambiguous_signed_projective_fibers": 8,
+      "bits": 1,
+      "bound": 2,
+      "collision": [
+        [
+          -2,
+          -2,
+          -2
+        ],
+        [
+          -2,
+          -2,
+          0
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -2,
+          -2,
+          0
+        ],
+        [
+          -2,
+          0,
+          -2
+        ]
+      ],
+      "observations": 8,
+      "population": "all_nonzero",
+      "vectors": 124
+    },
+    {
+      "ambiguous_global_sign_fibers": 7,
+      "ambiguous_magnitude_fibers": 6,
+      "ambiguous_relative_energy_fibers": 6,
+      "ambiguous_relative_energy_with_known_norm_fibers": 3,
+      "ambiguous_signed_projective_fibers": 7,
+      "bits": 1,
+      "bound": 2,
+      "collision": [
+        [
+          -2,
+          -1,
+          -2
+        ],
+        [
+          -2,
+          -1,
+          0
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -1,
+          -2,
+          0
+        ],
+        [
+          -1,
+          0,
+          -2
+        ]
+      ],
+      "observations": 7,
+      "population": "dyadic_primitive",
+      "vectors": 98
+    },
+    {
+      "ambiguous_global_sign_fibers": 7,
+      "ambiguous_magnitude_fibers": 6,
+      "ambiguous_relative_energy_fibers": 6,
+      "ambiguous_relative_energy_with_known_norm_fibers": 3,
+      "ambiguous_signed_projective_fibers": 7,
+      "bits": 1,
+      "bound": 2,
+      "collision": [
+        [
+          -2,
+          -1,
+          -2
+        ],
+        [
+          -2,
+          -1,
+          0
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -1,
+          -2,
+          0
+        ],
+        [
+          -1,
+          0,
+          -2
+        ]
+      ],
+      "observations": 7,
+      "population": "gcd_one",
+      "vectors": 98
+    },
+    {
+      "ambiguous_global_sign_fibers": 8,
+      "ambiguous_magnitude_fibers": 8,
+      "ambiguous_relative_energy_fibers": 8,
+      "ambiguous_relative_energy_with_known_norm_fibers": 19,
+      "ambiguous_signed_projective_fibers": 8,
+      "bits": 1,
+      "bound": 3,
+      "collision": [
+        [
+          -3,
+          -3,
+          -3
+        ],
+        [
+          -3,
+          -3,
+          -1
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -3,
+          -3,
+          -1
+        ],
+        [
+          -3,
+          -1,
+          -3
+        ]
+      ],
+      "observations": 8,
+      "population": "all_nonzero",
+      "vectors": 342
+    },
+    {
+      "ambiguous_global_sign_fibers": 7,
+      "ambiguous_magnitude_fibers": 7,
+      "ambiguous_relative_energy_fibers": 7,
+      "ambiguous_relative_energy_with_known_norm_fibers": 17,
+      "ambiguous_signed_projective_fibers": 7,
+      "bits": 1,
+      "bound": 3,
+      "collision": [
+        [
+          -3,
+          -3,
+          -3
+        ],
+        [
+          -3,
+          -3,
+          -1
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -3,
+          -3,
+          -1
+        ],
+        [
+          -3,
+          -1,
+          -3
+        ]
+      ],
+      "observations": 7,
+      "population": "dyadic_primitive",
+      "vectors": 316
+    },
+    {
+      "ambiguous_global_sign_fibers": 7,
+      "ambiguous_magnitude_fibers": 7,
+      "ambiguous_relative_energy_fibers": 7,
+      "ambiguous_relative_energy_with_known_norm_fibers": 14,
+      "ambiguous_signed_projective_fibers": 7,
+      "bits": 1,
+      "bound": 3,
+      "collision": [
+        [
+          -3,
+          -2,
+          -3
+        ],
+        [
+          -3,
+          -2,
+          -1
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -3,
+          -3,
+          -1
+        ],
+        [
+          -3,
+          -1,
+          -3
+        ]
+      ],
+      "observations": 7,
+      "population": "gcd_one",
+      "vectors": 290
+    },
+    {
+      "ambiguous_global_sign_fibers": 8,
+      "ambiguous_magnitude_fibers": 8,
+      "ambiguous_relative_energy_fibers": 8,
+      "ambiguous_relative_energy_with_known_norm_fibers": 42,
+      "ambiguous_signed_projective_fibers": 8,
+      "bits": 1,
+      "bound": 4,
+      "collision": [
+        [
+          -4,
+          -4,
+          -4
+        ],
+        [
+          -4,
+          -4,
+          -2
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -4,
+          -4,
+          -2
+        ],
+        [
+          -4,
+          -2,
+          -4
+        ]
+      ],
+      "observations": 8,
+      "population": "all_nonzero",
+      "vectors": 728
+    },
+    {
+      "ambiguous_global_sign_fibers": 7,
+      "ambiguous_magnitude_fibers": 7,
+      "ambiguous_relative_energy_fibers": 7,
+      "ambiguous_relative_energy_with_known_norm_fibers": 35,
+      "ambiguous_signed_projective_fibers": 7,
+      "bits": 1,
+      "bound": 4,
+      "collision": [
+        [
+          -4,
+          -4,
+          -3
+        ],
+        [
+          -4,
+          -4,
+          -1
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -4,
+          -3,
+          -1
+        ],
+        [
+          -4,
+          -1,
+          -3
+        ]
+      ],
+      "observations": 7,
+      "population": "dyadic_primitive",
+      "vectors": 604
+    },
+    {
+      "ambiguous_global_sign_fibers": 7,
+      "ambiguous_magnitude_fibers": 7,
+      "ambiguous_relative_energy_fibers": 7,
+      "ambiguous_relative_energy_with_known_norm_fibers": 29,
+      "ambiguous_signed_projective_fibers": 7,
+      "bits": 1,
+      "bound": 4,
+      "collision": [
+        [
+          -4,
+          -4,
+          -3
+        ],
+        [
+          -4,
+          -4,
+          -1
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -4,
+          -3,
+          -1
+        ],
+        [
+          -4,
+          -1,
+          -3
+        ]
+      ],
+      "observations": 7,
+      "population": "gcd_one",
+      "vectors": 578
+    },
+    {
+      "ambiguous_global_sign_fibers": 8,
+      "ambiguous_magnitude_fibers": 8,
+      "ambiguous_relative_energy_fibers": 8,
+      "ambiguous_relative_energy_with_known_norm_fibers": 71,
+      "ambiguous_signed_projective_fibers": 8,
+      "bits": 1,
+      "bound": 5,
+      "collision": [
+        [
+          -5,
+          -5,
+          -5
+        ],
+        [
+          -5,
+          -5,
+          -3
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -5,
+          -5,
+          -3
+        ],
+        [
+          -5,
+          -3,
+          -5
+        ]
+      ],
+      "observations": 8,
+      "population": "all_nonzero",
+      "vectors": 1330
+    },
+    {
+      "ambiguous_global_sign_fibers": 7,
+      "ambiguous_magnitude_fibers": 7,
+      "ambiguous_relative_energy_fibers": 7,
+      "ambiguous_relative_energy_with_known_norm_fibers": 64,
+      "ambiguous_signed_projective_fibers": 7,
+      "bits": 1,
+      "bound": 5,
+      "collision": [
+        [
+          -5,
+          -5,
+          -5
+        ],
+        [
+          -5,
+          -5,
+          -3
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -5,
+          -5,
+          -3
+        ],
+        [
+          -5,
+          -3,
+          -5
+        ]
+      ],
+      "observations": 7,
+      "population": "dyadic_primitive",
+      "vectors": 1206
+    },
+    {
+      "ambiguous_global_sign_fibers": 7,
+      "ambiguous_magnitude_fibers": 7,
+      "ambiguous_relative_energy_fibers": 7,
+      "ambiguous_relative_energy_with_known_norm_fibers": 58,
+      "ambiguous_signed_projective_fibers": 7,
+      "bits": 1,
+      "bound": 5,
+      "collision": [
+        [
+          -5,
+          -5,
+          -4
+        ],
+        [
+          -5,
+          -5,
+          -2
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -5,
+          -5,
+          -3
+        ],
+        [
+          -5,
+          -3,
+          -5
+        ]
+      ],
+      "observations": 7,
+      "population": "gcd_one",
+      "vectors": 1154
+    },
+    {
+      "ambiguous_global_sign_fibers": 8,
+      "ambiguous_magnitude_fibers": 8,
+      "ambiguous_relative_energy_fibers": 8,
+      "ambiguous_relative_energy_with_known_norm_fibers": 109,
+      "ambiguous_signed_projective_fibers": 8,
+      "bits": 1,
+      "bound": 6,
+      "collision": [
+        [
+          -6,
+          -6,
+          -6
+        ],
+        [
+          -6,
+          -6,
+          -4
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -6,
+          -6,
+          -4
+        ],
+        [
+          -6,
+          -4,
+          -6
+        ]
+      ],
+      "observations": 8,
+      "population": "all_nonzero",
+      "vectors": 2196
+    },
+    {
+      "ambiguous_global_sign_fibers": 7,
+      "ambiguous_magnitude_fibers": 7,
+      "ambiguous_relative_energy_fibers": 7,
+      "ambiguous_relative_energy_with_known_norm_fibers": 94,
+      "ambiguous_signed_projective_fibers": 7,
+      "bits": 1,
+      "bound": 6,
+      "collision": [
+        [
+          -6,
+          -6,
+          -5
+        ],
+        [
+          -6,
+          -6,
+          -3
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -6,
+          -5,
+          -3
+        ],
+        [
+          -6,
+          -3,
+          -5
+        ]
+      ],
+      "observations": 7,
+      "population": "dyadic_primitive",
+      "vectors": 1854
+    },
+    {
+      "ambiguous_global_sign_fibers": 7,
+      "ambiguous_magnitude_fibers": 7,
+      "ambiguous_relative_energy_fibers": 7,
+      "ambiguous_relative_energy_with_known_norm_fibers": 85,
+      "ambiguous_signed_projective_fibers": 7,
+      "bits": 1,
+      "bound": 6,
+      "collision": [
+        [
+          -6,
+          -6,
+          -5
+        ],
+        [
+          -6,
+          -6,
+          -1
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -6,
+          -5,
+          -3
+        ],
+        [
+          -6,
+          -3,
+          -5
+        ]
+      ],
+      "observations": 7,
+      "population": "gcd_one",
+      "vectors": 1730
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 2,
+      "bound": 1,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 13,
+      "population": "all_nonzero",
+      "vectors": 26
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 2,
+      "bound": 1,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 13,
+      "population": "dyadic_primitive",
+      "vectors": 26
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 2,
+      "bound": 1,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 13,
+      "population": "gcd_one",
+      "vectors": 26
+    },
+    {
+      "ambiguous_global_sign_fibers": 16,
+      "ambiguous_magnitude_fibers": 1,
+      "ambiguous_relative_energy_fibers": 1,
+      "ambiguous_relative_energy_with_known_norm_fibers": 2,
+      "ambiguous_signed_projective_fibers": 16,
+      "bits": 2,
+      "bound": 2,
+      "collision": [
+        [
+          -2,
+          -2,
+          -2
+        ],
+        [
+          -2,
+          -2,
+          0
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -2,
+          -2,
+          0
+        ],
+        [
+          -2,
+          0,
+          -2
+        ]
+      ],
+      "observations": 29,
+      "population": "all_nonzero",
+      "vectors": 124
+    },
+    {
+      "ambiguous_global_sign_fibers": 15,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 15,
+      "bits": 2,
+      "bound": 2,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 28,
+      "population": "dyadic_primitive",
+      "vectors": 98
+    },
+    {
+      "ambiguous_global_sign_fibers": 15,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 15,
+      "bits": 2,
+      "bound": 2,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 28,
+      "population": "gcd_one",
+      "vectors": 98
+    },
+    {
+      "ambiguous_global_sign_fibers": 29,
+      "ambiguous_magnitude_fibers": 29,
+      "ambiguous_relative_energy_fibers": 26,
+      "ambiguous_relative_energy_with_known_norm_fibers": 22,
+      "ambiguous_signed_projective_fibers": 26,
+      "bits": 2,
+      "bound": 3,
+      "collision": [
+        [
+          -3,
+          -3,
+          -3
+        ],
+        [
+          -3,
+          -3,
+          1
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -3,
+          -3,
+          1
+        ],
+        [
+          -3,
+          1,
+          -3
+        ]
+      ],
+      "observations": 29,
+      "population": "all_nonzero",
+      "vectors": 342
+    },
+    {
+      "ambiguous_global_sign_fibers": 28,
+      "ambiguous_magnitude_fibers": 28,
+      "ambiguous_relative_energy_fibers": 25,
+      "ambiguous_relative_energy_with_known_norm_fibers": 20,
+      "ambiguous_signed_projective_fibers": 25,
+      "bits": 2,
+      "bound": 3,
+      "collision": [
+        [
+          -3,
+          -3,
+          -3
+        ],
+        [
+          -3,
+          -3,
+          1
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -3,
+          -3,
+          1
+        ],
+        [
+          -3,
+          1,
+          -3
+        ]
+      ],
+      "observations": 28,
+      "population": "dyadic_primitive",
+      "vectors": 316
+    },
+    {
+      "ambiguous_global_sign_fibers": 25,
+      "ambiguous_magnitude_fibers": 25,
+      "ambiguous_relative_energy_fibers": 25,
+      "ambiguous_relative_energy_with_known_norm_fibers": 20,
+      "ambiguous_signed_projective_fibers": 25,
+      "bits": 2,
+      "bound": 3,
+      "collision": [
+        [
+          -3,
+          -2,
+          -3
+        ],
+        [
+          -3,
+          -2,
+          1
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -3,
+          -3,
+          1
+        ],
+        [
+          -3,
+          1,
+          -3
+        ]
+      ],
+      "observations": 28,
+      "population": "gcd_one",
+      "vectors": 290
+    },
+    {
+      "ambiguous_global_sign_fibers": 29,
+      "ambiguous_magnitude_fibers": 29,
+      "ambiguous_relative_energy_fibers": 29,
+      "ambiguous_relative_energy_with_known_norm_fibers": 45,
+      "ambiguous_signed_projective_fibers": 29,
+      "bits": 2,
+      "bound": 4,
+      "collision": [
+        [
+          -4,
+          -4,
+          -4
+        ],
+        [
+          -4,
+          -4,
+          -2
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -4,
+          -4,
+          -2
+        ],
+        [
+          -4,
+          -2,
+          -4
+        ]
+      ],
+      "observations": 29,
+      "population": "all_nonzero",
+      "vectors": 728
+    },
+    {
+      "ambiguous_global_sign_fibers": 28,
+      "ambiguous_magnitude_fibers": 28,
+      "ambiguous_relative_energy_fibers": 28,
+      "ambiguous_relative_energy_with_known_norm_fibers": 38,
+      "ambiguous_signed_projective_fibers": 28,
+      "bits": 2,
+      "bound": 4,
+      "collision": [
+        [
+          -4,
+          -4,
+          -3
+        ],
+        [
+          -4,
+          -4,
+          -1
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -4,
+          -3,
+          -1
+        ],
+        [
+          -4,
+          -1,
+          -3
+        ]
+      ],
+      "observations": 28,
+      "population": "dyadic_primitive",
+      "vectors": 604
+    },
+    {
+      "ambiguous_global_sign_fibers": 28,
+      "ambiguous_magnitude_fibers": 28,
+      "ambiguous_relative_energy_fibers": 28,
+      "ambiguous_relative_energy_with_known_norm_fibers": 32,
+      "ambiguous_signed_projective_fibers": 28,
+      "bits": 2,
+      "bound": 4,
+      "collision": [
+        [
+          -4,
+          -4,
+          -3
+        ],
+        [
+          -4,
+          -4,
+          -1
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -4,
+          -3,
+          -1
+        ],
+        [
+          -4,
+          -1,
+          -3
+        ]
+      ],
+      "observations": 28,
+      "population": "gcd_one",
+      "vectors": 578
+    },
+    {
+      "ambiguous_global_sign_fibers": 29,
+      "ambiguous_magnitude_fibers": 29,
+      "ambiguous_relative_energy_fibers": 29,
+      "ambiguous_relative_energy_with_known_norm_fibers": 104,
+      "ambiguous_signed_projective_fibers": 29,
+      "bits": 2,
+      "bound": 5,
+      "collision": [
+        [
+          -5,
+          -5,
+          -5
+        ],
+        [
+          -5,
+          -5,
+          -1
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -5,
+          -5,
+          -1
+        ],
+        [
+          -5,
+          -1,
+          -5
+        ]
+      ],
+      "observations": 29,
+      "population": "all_nonzero",
+      "vectors": 1330
+    },
+    {
+      "ambiguous_global_sign_fibers": 28,
+      "ambiguous_magnitude_fibers": 28,
+      "ambiguous_relative_energy_fibers": 28,
+      "ambiguous_relative_energy_with_known_norm_fibers": 97,
+      "ambiguous_signed_projective_fibers": 28,
+      "bits": 2,
+      "bound": 5,
+      "collision": [
+        [
+          -5,
+          -5,
+          -5
+        ],
+        [
+          -5,
+          -5,
+          -1
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -5,
+          -5,
+          -1
+        ],
+        [
+          -5,
+          -1,
+          -5
+        ]
+      ],
+      "observations": 28,
+      "population": "dyadic_primitive",
+      "vectors": 1206
+    },
+    {
+      "ambiguous_global_sign_fibers": 28,
+      "ambiguous_magnitude_fibers": 28,
+      "ambiguous_relative_energy_fibers": 28,
+      "ambiguous_relative_energy_with_known_norm_fibers": 91,
+      "ambiguous_signed_projective_fibers": 28,
+      "bits": 2,
+      "bound": 5,
+      "collision": [
+        [
+          -5,
+          -5,
+          -3
+        ],
+        [
+          -5,
+          -5,
+          1
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -5,
+          -5,
+          -1
+        ],
+        [
+          -5,
+          -1,
+          -5
+        ]
+      ],
+      "observations": 28,
+      "population": "gcd_one",
+      "vectors": 1154
+    },
+    {
+      "ambiguous_global_sign_fibers": 29,
+      "ambiguous_magnitude_fibers": 29,
+      "ambiguous_relative_energy_fibers": 29,
+      "ambiguous_relative_energy_with_known_norm_fibers": 157,
+      "ambiguous_signed_projective_fibers": 29,
+      "bits": 2,
+      "bound": 6,
+      "collision": [
+        [
+          -6,
+          -6,
+          -6
+        ],
+        [
+          -6,
+          -6,
+          -4
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -6,
+          -6,
+          -4
+        ],
+        [
+          -6,
+          -4,
+          -6
+        ]
+      ],
+      "observations": 29,
+      "population": "all_nonzero",
+      "vectors": 2196
+    },
+    {
+      "ambiguous_global_sign_fibers": 28,
+      "ambiguous_magnitude_fibers": 28,
+      "ambiguous_relative_energy_fibers": 28,
+      "ambiguous_relative_energy_with_known_norm_fibers": 142,
+      "ambiguous_signed_projective_fibers": 28,
+      "bits": 2,
+      "bound": 6,
+      "collision": [
+        [
+          -6,
+          -6,
+          -5
+        ],
+        [
+          -6,
+          -6,
+          -3
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -6,
+          -5,
+          -3
+        ],
+        [
+          -6,
+          -3,
+          -5
+        ]
+      ],
+      "observations": 28,
+      "population": "dyadic_primitive",
+      "vectors": 1854
+    },
+    {
+      "ambiguous_global_sign_fibers": 28,
+      "ambiguous_magnitude_fibers": 28,
+      "ambiguous_relative_energy_fibers": 28,
+      "ambiguous_relative_energy_with_known_norm_fibers": 124,
+      "ambiguous_signed_projective_fibers": 28,
+      "bits": 2,
+      "bound": 6,
+      "collision": [
+        [
+          -6,
+          -6,
+          -5
+        ],
+        [
+          -6,
+          -6,
+          -1
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -6,
+          -5,
+          -3
+        ],
+        [
+          -6,
+          -3,
+          -5
+        ]
+      ],
+      "observations": 28,
+      "population": "gcd_one",
+      "vectors": 1730
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 3,
+      "bound": 1,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 13,
+      "population": "all_nonzero",
+      "vectors": 26
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 3,
+      "bound": 1,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 13,
+      "population": "dyadic_primitive",
+      "vectors": 26
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 3,
+      "bound": 1,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 13,
+      "population": "gcd_one",
+      "vectors": 26
+    },
+    {
+      "ambiguous_global_sign_fibers": 4,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 4,
+      "bits": 3,
+      "bound": 2,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 56,
+      "population": "all_nonzero",
+      "vectors": 124
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 3,
+      "bound": 2,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 49,
+      "population": "dyadic_primitive",
+      "vectors": 98
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 3,
+      "bound": 2,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 49,
+      "population": "gcd_one",
+      "vectors": 98
+    },
+    {
+      "ambiguous_global_sign_fibers": 83,
+      "ambiguous_magnitude_fibers": 79,
+      "ambiguous_relative_energy_fibers": 66,
+      "ambiguous_relative_energy_with_known_norm_fibers": 18,
+      "ambiguous_signed_projective_fibers": 70,
+      "bits": 3,
+      "bound": 3,
+      "collision": [
+        [
+          -2,
+          -2,
+          -3
+        ],
+        [
+          -2,
+          -2,
+          1
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -2,
+          -3,
+          1
+        ],
+        [
+          -2,
+          1,
+          -3
+        ]
+      ],
+      "observations": 86,
+      "population": "all_nonzero",
+      "vectors": 342
+    },
+    {
+      "ambiguous_global_sign_fibers": 79,
+      "ambiguous_magnitude_fibers": 79,
+      "ambiguous_relative_energy_fibers": 66,
+      "ambiguous_relative_energy_with_known_norm_fibers": 18,
+      "ambiguous_signed_projective_fibers": 66,
+      "bits": 3,
+      "bound": 3,
+      "collision": [
+        [
+          -2,
+          -2,
+          -3
+        ],
+        [
+          -2,
+          -2,
+          1
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -2,
+          -3,
+          1
+        ],
+        [
+          -2,
+          1,
+          -3
+        ]
+      ],
+      "observations": 79,
+      "population": "dyadic_primitive",
+      "vectors": 316
+    },
+    {
+      "ambiguous_global_sign_fibers": 66,
+      "ambiguous_magnitude_fibers": 66,
+      "ambiguous_relative_energy_fibers": 66,
+      "ambiguous_relative_energy_with_known_norm_fibers": 18,
+      "ambiguous_signed_projective_fibers": 66,
+      "bits": 3,
+      "bound": 3,
+      "collision": [
+        [
+          -2,
+          -2,
+          -3
+        ],
+        [
+          -2,
+          -2,
+          1
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -2,
+          -3,
+          1
+        ],
+        [
+          -2,
+          1,
+          -3
+        ]
+      ],
+      "observations": 79,
+      "population": "gcd_one",
+      "vectors": 290
+    },
+    {
+      "ambiguous_global_sign_fibers": 120,
+      "ambiguous_magnitude_fibers": 119,
+      "ambiguous_relative_energy_fibers": 106,
+      "ambiguous_relative_energy_with_known_norm_fibers": 29,
+      "ambiguous_signed_projective_fibers": 107,
+      "bits": 3,
+      "bound": 4,
+      "collision": [
+        [
+          -4,
+          -4,
+          -3
+        ],
+        [
+          -4,
+          -4,
+          -1
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -4,
+          -3,
+          -1
+        ],
+        [
+          -4,
+          -1,
+          -3
+        ]
+      ],
+      "observations": 120,
+      "population": "all_nonzero",
+      "vectors": 728
+    },
+    {
+      "ambiguous_global_sign_fibers": 112,
+      "ambiguous_magnitude_fibers": 112,
+      "ambiguous_relative_energy_fibers": 99,
+      "ambiguous_relative_energy_with_known_norm_fibers": 24,
+      "ambiguous_signed_projective_fibers": 99,
+      "bits": 3,
+      "bound": 4,
+      "collision": [
+        [
+          -4,
+          -4,
+          -3
+        ],
+        [
+          -4,
+          -4,
+          -1
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -4,
+          -3,
+          -1
+        ],
+        [
+          -4,
+          -1,
+          -3
+        ]
+      ],
+      "observations": 112,
+      "population": "dyadic_primitive",
+      "vectors": 604
+    },
+    {
+      "ambiguous_global_sign_fibers": 99,
+      "ambiguous_magnitude_fibers": 99,
+      "ambiguous_relative_energy_fibers": 99,
+      "ambiguous_relative_energy_with_known_norm_fibers": 24,
+      "ambiguous_signed_projective_fibers": 99,
+      "bits": 3,
+      "bound": 4,
+      "collision": [
+        [
+          -4,
+          -4,
+          -3
+        ],
+        [
+          -4,
+          -4,
+          -1
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -4,
+          -3,
+          -1
+        ],
+        [
+          -4,
+          -1,
+          -3
+        ]
+      ],
+      "observations": 112,
+      "population": "gcd_one",
+      "vectors": 578
+    },
+    {
+      "ambiguous_global_sign_fibers": 120,
+      "ambiguous_magnitude_fibers": 119,
+      "ambiguous_relative_energy_fibers": 116,
+      "ambiguous_relative_energy_with_known_norm_fibers": 97,
+      "ambiguous_signed_projective_fibers": 117,
+      "bits": 3,
+      "bound": 5,
+      "collision": [
+        [
+          -5,
+          -5,
+          -5
+        ],
+        [
+          -5,
+          -5,
+          3
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -5,
+          -5,
+          3
+        ],
+        [
+          -5,
+          3,
+          -5
+        ]
+      ],
+      "observations": 120,
+      "population": "all_nonzero",
+      "vectors": 1330
+    },
+    {
+      "ambiguous_global_sign_fibers": 112,
+      "ambiguous_magnitude_fibers": 112,
+      "ambiguous_relative_energy_fibers": 109,
+      "ambiguous_relative_energy_with_known_norm_fibers": 92,
+      "ambiguous_signed_projective_fibers": 109,
+      "bits": 3,
+      "bound": 5,
+      "collision": [
+        [
+          -5,
+          -5,
+          -5
+        ],
+        [
+          -5,
+          -5,
+          3
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -5,
+          -5,
+          3
+        ],
+        [
+          -5,
+          3,
+          -5
+        ]
+      ],
+      "observations": 112,
+      "population": "dyadic_primitive",
+      "vectors": 1206
+    },
+    {
+      "ambiguous_global_sign_fibers": 109,
+      "ambiguous_magnitude_fibers": 109,
+      "ambiguous_relative_energy_fibers": 109,
+      "ambiguous_relative_energy_with_known_norm_fibers": 92,
+      "ambiguous_signed_projective_fibers": 109,
+      "bits": 3,
+      "bound": 5,
+      "collision": [
+        [
+          -5,
+          -4,
+          -5
+        ],
+        [
+          -5,
+          -4,
+          3
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -5,
+          -5,
+          3
+        ],
+        [
+          -5,
+          3,
+          -5
+        ]
+      ],
+      "observations": 112,
+      "population": "gcd_one",
+      "vectors": 1154
+    },
+    {
+      "ambiguous_global_sign_fibers": 120,
+      "ambiguous_magnitude_fibers": 120,
+      "ambiguous_relative_energy_fibers": 117,
+      "ambiguous_relative_energy_with_known_norm_fibers": 195,
+      "ambiguous_signed_projective_fibers": 117,
+      "bits": 3,
+      "bound": 6,
+      "collision": [
+        [
+          -6,
+          -6,
+          -6
+        ],
+        [
+          -6,
+          -6,
+          -2
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -6,
+          -6,
+          -2
+        ],
+        [
+          -6,
+          -2,
+          -6
+        ]
+      ],
+      "observations": 120,
+      "population": "all_nonzero",
+      "vectors": 2196
+    },
+    {
+      "ambiguous_global_sign_fibers": 112,
+      "ambiguous_magnitude_fibers": 112,
+      "ambiguous_relative_energy_fibers": 109,
+      "ambiguous_relative_energy_with_known_norm_fibers": 176,
+      "ambiguous_signed_projective_fibers": 109,
+      "bits": 3,
+      "bound": 6,
+      "collision": [
+        [
+          -6,
+          -6,
+          -5
+        ],
+        [
+          -6,
+          -6,
+          -1
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -6,
+          -5,
+          -1
+        ],
+        [
+          -6,
+          -1,
+          -5
+        ]
+      ],
+      "observations": 112,
+      "population": "dyadic_primitive",
+      "vectors": 1854
+    },
+    {
+      "ambiguous_global_sign_fibers": 109,
+      "ambiguous_magnitude_fibers": 109,
+      "ambiguous_relative_energy_fibers": 109,
+      "ambiguous_relative_energy_with_known_norm_fibers": 164,
+      "ambiguous_signed_projective_fibers": 109,
+      "bits": 3,
+      "bound": 6,
+      "collision": [
+        [
+          -6,
+          -6,
+          -5
+        ],
+        [
+          -6,
+          -6,
+          -1
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -6,
+          -5,
+          -1
+        ],
+        [
+          -6,
+          -1,
+          -5
+        ]
+      ],
+      "observations": 112,
+      "population": "gcd_one",
+      "vectors": 1730
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 4,
+      "bound": 1,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 13,
+      "population": "all_nonzero",
+      "vectors": 26
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 4,
+      "bound": 1,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 13,
+      "population": "dyadic_primitive",
+      "vectors": 26
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 4,
+      "bound": 1,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 13,
+      "population": "gcd_one",
+      "vectors": 26
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 4,
+      "bound": 2,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 62,
+      "population": "all_nonzero",
+      "vectors": 124
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 4,
+      "bound": 2,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 49,
+      "population": "dyadic_primitive",
+      "vectors": 98
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 4,
+      "bound": 2,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 49,
+      "population": "gcd_one",
+      "vectors": 98
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 4,
+      "bound": 3,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 171,
+      "population": "all_nonzero",
+      "vectors": 342
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 4,
+      "bound": 3,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 158,
+      "population": "dyadic_primitive",
+      "vectors": 316
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 4,
+      "bound": 3,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 145,
+      "population": "gcd_one",
+      "vectors": 290
+    },
+    {
+      "ambiguous_global_sign_fibers": 16,
+      "ambiguous_magnitude_fibers": 1,
+      "ambiguous_relative_energy_fibers": 1,
+      "ambiguous_relative_energy_with_known_norm_fibers": 2,
+      "ambiguous_signed_projective_fibers": 16,
+      "bits": 4,
+      "bound": 4,
+      "collision": [
+        [
+          -4,
+          -4,
+          -4
+        ],
+        [
+          -4,
+          -4,
+          0
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -4,
+          -4,
+          0
+        ],
+        [
+          -4,
+          0,
+          -4
+        ]
+      ],
+      "observations": 331,
+      "population": "all_nonzero",
+      "vectors": 728
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 4,
+      "bound": 4,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 302,
+      "population": "dyadic_primitive",
+      "vectors": 604
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 4,
+      "bound": 4,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 289,
+      "population": "gcd_one",
+      "vectors": 578
+    },
+    {
+      "ambiguous_global_sign_fibers": 167,
+      "ambiguous_magnitude_fibers": 152,
+      "ambiguous_relative_energy_fibers": 139,
+      "ambiguous_relative_energy_with_known_norm_fibers": 32,
+      "ambiguous_signed_projective_fibers": 154,
+      "bits": 4,
+      "bound": 5,
+      "collision": [
+        [
+          -4,
+          -4,
+          -4
+        ],
+        [
+          -4,
+          -4,
+          0
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -4,
+          -4,
+          0
+        ],
+        [
+          -4,
+          0,
+          -4
+        ]
+      ],
+      "observations": 481,
+      "population": "all_nonzero",
+      "vectors": 1330
+    },
+    {
+      "ambiguous_global_sign_fibers": 151,
+      "ambiguous_magnitude_fibers": 151,
+      "ambiguous_relative_energy_fibers": 138,
+      "ambiguous_relative_energy_with_known_norm_fibers": 30,
+      "ambiguous_signed_projective_fibers": 138,
+      "bits": 4,
+      "bound": 5,
+      "collision": [
+        [
+          -4,
+          -4,
+          -5
+        ],
+        [
+          -4,
+          -4,
+          3
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -4,
+          -5,
+          3
+        ],
+        [
+          -4,
+          3,
+          -5
+        ]
+      ],
+      "observations": 452,
+      "population": "dyadic_primitive",
+      "vectors": 1206
+    },
+    {
+      "ambiguous_global_sign_fibers": 138,
+      "ambiguous_magnitude_fibers": 138,
+      "ambiguous_relative_energy_fibers": 138,
+      "ambiguous_relative_energy_with_known_norm_fibers": 30,
+      "ambiguous_signed_projective_fibers": 138,
+      "bits": 4,
+      "bound": 5,
+      "collision": [
+        [
+          -4,
+          -4,
+          -5
+        ],
+        [
+          -4,
+          -4,
+          3
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -4,
+          -5,
+          3
+        ],
+        [
+          -4,
+          3,
+          -5
+        ]
+      ],
+      "observations": 439,
+      "population": "gcd_one",
+      "vectors": 1154
+    },
+    {
+      "ambiguous_global_sign_fibers": 276,
+      "ambiguous_magnitude_fibers": 276,
+      "ambiguous_relative_energy_fibers": 260,
+      "ambiguous_relative_energy_with_known_norm_fibers": 64,
+      "ambiguous_signed_projective_fibers": 260,
+      "bits": 4,
+      "bound": 6,
+      "collision": [
+        [
+          -6,
+          -6,
+          -6
+        ],
+        [
+          -6,
+          -6,
+          2
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -6,
+          -6,
+          2
+        ],
+        [
+          -6,
+          2,
+          -6
+        ]
+      ],
+      "observations": 709,
+      "population": "all_nonzero",
+      "vectors": 2196
+    },
+    {
+      "ambiguous_global_sign_fibers": 247,
+      "ambiguous_magnitude_fibers": 247,
+      "ambiguous_relative_energy_fibers": 234,
+      "ambiguous_relative_energy_with_known_norm_fibers": 42,
+      "ambiguous_signed_projective_fibers": 234,
+      "bits": 4,
+      "bound": 6,
+      "collision": [
+        [
+          -6,
+          -6,
+          -5
+        ],
+        [
+          -6,
+          -6,
+          3
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -6,
+          -5,
+          3
+        ],
+        [
+          -6,
+          3,
+          -5
+        ]
+      ],
+      "observations": 680,
+      "population": "dyadic_primitive",
+      "vectors": 1854
+    },
+    {
+      "ambiguous_global_sign_fibers": 198,
+      "ambiguous_magnitude_fibers": 198,
+      "ambiguous_relative_energy_fibers": 198,
+      "ambiguous_relative_energy_with_known_norm_fibers": 42,
+      "ambiguous_signed_projective_fibers": 198,
+      "bits": 4,
+      "bound": 6,
+      "collision": [
+        [
+          -6,
+          -4,
+          -5
+        ],
+        [
+          -6,
+          -4,
+          3
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -6,
+          -5,
+          3
+        ],
+        [
+          -6,
+          3,
+          -5
+        ]
+      ],
+      "observations": 667,
+      "population": "gcd_one",
+      "vectors": 1730
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 5,
+      "bound": 1,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 13,
+      "population": "all_nonzero",
+      "vectors": 26
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 5,
+      "bound": 1,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 13,
+      "population": "dyadic_primitive",
+      "vectors": 26
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 5,
+      "bound": 1,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 13,
+      "population": "gcd_one",
+      "vectors": 26
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 5,
+      "bound": 2,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 62,
+      "population": "all_nonzero",
+      "vectors": 124
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 5,
+      "bound": 2,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 49,
+      "population": "dyadic_primitive",
+      "vectors": 98
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 5,
+      "bound": 2,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 49,
+      "population": "gcd_one",
+      "vectors": 98
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 5,
+      "bound": 3,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 171,
+      "population": "all_nonzero",
+      "vectors": 342
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 5,
+      "bound": 3,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 158,
+      "population": "dyadic_primitive",
+      "vectors": 316
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 5,
+      "bound": 3,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 145,
+      "population": "gcd_one",
+      "vectors": 290
+    },
+    {
+      "ambiguous_global_sign_fibers": 4,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 4,
+      "bits": 5,
+      "bound": 4,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 358,
+      "population": "all_nonzero",
+      "vectors": 728
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 5,
+      "bound": 4,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 302,
+      "population": "dyadic_primitive",
+      "vectors": 604
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 5,
+      "bound": 4,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 289,
+      "population": "gcd_one",
+      "vectors": 578
+    },
+    {
+      "ambiguous_global_sign_fibers": 4,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 4,
+      "bits": 5,
+      "bound": 5,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 659,
+      "population": "all_nonzero",
+      "vectors": 1330
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 5,
+      "bound": 5,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 603,
+      "population": "dyadic_primitive",
+      "vectors": 1206
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 5,
+      "bound": 5,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 577,
+      "population": "gcd_one",
+      "vectors": 1154
+    },
+    {
+      "ambiguous_global_sign_fibers": 83,
+      "ambiguous_magnitude_fibers": 79,
+      "ambiguous_relative_energy_fibers": 66,
+      "ambiguous_relative_energy_with_known_norm_fibers": 18,
+      "ambiguous_signed_projective_fibers": 70,
+      "bits": 5,
+      "bound": 6,
+      "collision": [
+        [
+          -4,
+          -4,
+          -6
+        ],
+        [
+          -4,
+          -4,
+          2
+        ]
+      ],
+      "dim": 4,
+      "fixed_norm_collision": [
+        [
+          -4,
+          -6,
+          2
+        ],
+        [
+          -4,
+          2,
+          -6
+        ]
+      ],
+      "observations": 1013,
+      "population": "all_nonzero",
+      "vectors": 2196
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 5,
+      "bound": 6,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 927,
+      "population": "dyadic_primitive",
+      "vectors": 1854
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 5,
+      "bound": 6,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 865,
+      "population": "gcd_one",
+      "vectors": 1730
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 6,
+      "bound": 1,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 13,
+      "population": "all_nonzero",
+      "vectors": 26
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 6,
+      "bound": 1,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 13,
+      "population": "dyadic_primitive",
+      "vectors": 26
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 6,
+      "bound": 1,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 13,
+      "population": "gcd_one",
+      "vectors": 26
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 6,
+      "bound": 2,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 62,
+      "population": "all_nonzero",
+      "vectors": 124
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 6,
+      "bound": 2,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 49,
+      "population": "dyadic_primitive",
+      "vectors": 98
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 6,
+      "bound": 2,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 49,
+      "population": "gcd_one",
+      "vectors": 98
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 6,
+      "bound": 3,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 171,
+      "population": "all_nonzero",
+      "vectors": 342
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 6,
+      "bound": 3,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 158,
+      "population": "dyadic_primitive",
+      "vectors": 316
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 6,
+      "bound": 3,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 145,
+      "population": "gcd_one",
+      "vectors": 290
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 6,
+      "bound": 4,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 364,
+      "population": "all_nonzero",
+      "vectors": 728
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 6,
+      "bound": 4,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 302,
+      "population": "dyadic_primitive",
+      "vectors": 604
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 6,
+      "bound": 4,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 289,
+      "population": "gcd_one",
+      "vectors": 578
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 6,
+      "bound": 5,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 665,
+      "population": "all_nonzero",
+      "vectors": 1330
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 6,
+      "bound": 5,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 603,
+      "population": "dyadic_primitive",
+      "vectors": 1206
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 6,
+      "bound": 5,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 577,
+      "population": "gcd_one",
+      "vectors": 1154
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 6,
+      "bound": 6,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 1098,
+      "population": "all_nonzero",
+      "vectors": 2196
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 6,
+      "bound": 6,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 927,
+      "population": "dyadic_primitive",
+      "vectors": 1854
+    },
+    {
+      "ambiguous_global_sign_fibers": 0,
+      "ambiguous_magnitude_fibers": 0,
+      "ambiguous_relative_energy_fibers": 0,
+      "ambiguous_relative_energy_with_known_norm_fibers": 0,
+      "ambiguous_signed_projective_fibers": 0,
+      "bits": 6,
+      "bound": 6,
+      "collision": null,
+      "dim": 4,
+      "fixed_norm_collision": null,
+      "observations": 865,
+      "population": "gcd_one",
+      "vectors": 1730
+    }
+  ],
+  "boxed_population_count": 108,
+  "boxed_vectors_total_with_repeated_population_members": 76356,
+  "explicit_collisions": [
+    {
+      "a": [
+        0,
+        2,
+        0
+      ],
+      "b": [
+        2,
+        0,
+        0
+      ],
+      "bits": 1,
+      "bound": 2,
+      "known_norm": 4,
+      "name": "sharp_unrestricted_box_boundary"
+    },
+    {
+      "a": [
+        1,
+        2,
+        16
+      ],
+      "b": [
+        1,
+        8,
+        14
+      ],
+      "bits": 1,
+      "bound": 16,
+      "known_norm": 261,
+      "name": "positive_primitive_fixed_norm_same_support"
+    },
+    {
+      "a": [
+        0,
+        2,
+        0
+      ],
+      "b": [
+        2,
+        0,
+        0
+      ],
+      "bits": 2,
+      "bound": 2,
+      "known_norm": 4,
+      "name": "sharp_unrestricted_box_boundary"
+    },
+    {
+      "a": [
+        1,
+        4,
+        32
+      ],
+      "b": [
+        1,
+        16,
+        28
+      ],
+      "bits": 2,
+      "bound": 32,
+      "known_norm": 1041,
+      "name": "positive_primitive_fixed_norm_same_support"
+    },
+    {
+      "a": [
+        1,
+        3,
+        0
+      ],
+      "b": [
+        3,
+        1,
+        0
+      ],
+      "bits": 3,
+      "bound": 3,
+      "known_norm": 10,
+      "name": "sharp_unrestricted_box_boundary"
+    },
+    {
+      "a": [
+        1,
+        3,
+        0
+      ],
+      "b": [
+        3,
+        1,
+        0
+      ],
+      "bits": 3,
+      "bound": 3,
+      "known_norm": 10,
+      "name": "sharp_primitive_box_boundary"
+    },
+    {
+      "a": [
+        1,
+        8,
+        64
+      ],
+      "b": [
+        1,
+        32,
+        56
+      ],
+      "bits": 3,
+      "bound": 64,
+      "known_norm": 4161,
+      "name": "positive_primitive_fixed_norm_same_support"
+    },
+    {
+      "a": [
+        0,
+        4,
+        0
+      ],
+      "b": [
+        4,
+        0,
+        0
+      ],
+      "bits": 4,
+      "bound": 4,
+      "known_norm": 16,
+      "name": "sharp_unrestricted_box_boundary"
+    },
+    {
+      "a": [
+        3,
+        5,
+        0
+      ],
+      "b": [
+        5,
+        3,
+        0
+      ],
+      "bits": 4,
+      "bound": 5,
+      "known_norm": 34,
+      "name": "sharp_primitive_box_boundary"
+    },
+    {
+      "a": [
+        1,
+        16,
+        128
+      ],
+      "b": [
+        1,
+        64,
+        112
+      ],
+      "bits": 4,
+      "bound": 128,
+      "known_norm": 16641,
+      "name": "positive_primitive_fixed_norm_same_support"
+    },
+    {
+      "a": [
+        2,
+        6,
+        0
+      ],
+      "b": [
+        6,
+        2,
+        0
+      ],
+      "bits": 5,
+      "bound": 6,
+      "known_norm": 40,
+      "name": "sharp_unrestricted_box_boundary"
+    },
+    {
+      "a": [
+        7,
+        9,
+        0
+      ],
+      "b": [
+        9,
+        7,
+        0
+      ],
+      "bits": 5,
+      "bound": 9,
+      "known_norm": 130,
+      "name": "sharp_primitive_box_boundary"
+    },
+    {
+      "a": [
+        1,
+        32,
+        256
+      ],
+      "b": [
+        1,
+        128,
+        224
+      ],
+      "bits": 5,
+      "bound": 256,
+      "known_norm": 66561,
+      "name": "positive_primitive_fixed_norm_same_support"
+    },
+    {
+      "a": [
+        0,
+        8,
+        0
+      ],
+      "b": [
+        8,
+        0,
+        0
+      ],
+      "bits": 6,
+      "bound": 8,
+      "known_norm": 64,
+      "name": "sharp_unrestricted_box_boundary"
+    },
+    {
+      "a": [
+        15,
+        17,
+        0
+      ],
+      "b": [
+        17,
+        15,
+        0
+      ],
+      "bits": 6,
+      "bound": 17,
+      "known_norm": 514,
+      "name": "sharp_primitive_box_boundary"
+    },
+    {
+      "a": [
+        1,
+        64,
+        512
+      ],
+      "b": [
+        1,
+        256,
+        448
+      ],
+      "bits": 6,
+      "bound": 512,
+      "known_norm": 266241,
+      "name": "positive_primitive_fixed_norm_same_support"
+    },
+    {
+      "a": [
+        4,
+        12,
+        0
+      ],
+      "b": [
+        12,
+        4,
+        0
+      ],
+      "bits": 7,
+      "bound": 12,
+      "known_norm": 160,
+      "name": "sharp_unrestricted_box_boundary"
+    },
+    {
+      "a": [
+        31,
+        33,
+        0
+      ],
+      "b": [
+        33,
+        31,
+        0
+      ],
+      "bits": 7,
+      "bound": 33,
+      "known_norm": 2050,
+      "name": "sharp_primitive_box_boundary"
+    },
+    {
+      "a": [
+        1,
+        128,
+        1024
+      ],
+      "b": [
+        1,
+        512,
+        896
+      ],
+      "bits": 7,
+      "bound": 1024,
+      "known_norm": 1064961,
+      "name": "positive_primitive_fixed_norm_same_support"
+    },
+    {
+      "a": [
+        0,
+        16,
+        0
+      ],
+      "b": [
+        16,
+        0,
+        0
+      ],
+      "bits": 8,
+      "bound": 16,
+      "known_norm": 256,
+      "name": "sharp_unrestricted_box_boundary"
+    },
+    {
+      "a": [
+        63,
+        65,
+        0
+      ],
+      "b": [
+        65,
+        63,
+        0
+      ],
+      "bits": 8,
+      "bound": 65,
+      "known_norm": 8194,
+      "name": "sharp_primitive_box_boundary"
+    },
+    {
+      "a": [
+        1,
+        256,
+        2048
+      ],
+      "b": [
+        1,
+        1024,
+        1792
+      ],
+      "bits": 8,
+      "bound": 2048,
+      "known_norm": 4259841,
+      "name": "positive_primitive_fixed_norm_same_support"
+    }
+  ],
+  "full_residue_census": [
+    {
+      "bits": 1,
+      "dim": 4,
+      "dyadic_primitive_vectors": 7,
+      "observations": 8,
+      "shifted_identity_collisions": 0,
+      "vectors": 8
+    },
+    {
+      "bits": 2,
+      "dim": 4,
+      "dyadic_primitive_vectors": 56,
+      "observations": 29,
+      "shifted_identity_collisions": 0,
+      "vectors": 64
+    },
+    {
+      "bits": 3,
+      "dim": 4,
+      "dyadic_primitive_vectors": 448,
+      "observations": 120,
+      "shifted_identity_collisions": 0,
+      "vectors": 512
+    },
+    {
+      "bits": 4,
+      "dim": 4,
+      "dyadic_primitive_vectors": 3584,
+      "observations": 925,
+      "shifted_identity_collisions": 0,
+      "vectors": 4096
+    },
+    {
+      "bits": 5,
+      "dim": 4,
+      "dyadic_primitive_vectors": 28672,
+      "observations": 7288,
+      "shifted_identity_collisions": 0,
+      "vectors": 32768
+    },
+    {
+      "bits": 6,
+      "dim": 4,
+      "dyadic_primitive_vectors": 229376,
+      "observations": 58269,
+      "shifted_identity_collisions": 0,
+      "vectors": 262144
+    },
+    {
+      "bits": 1,
+      "dim": 8,
+      "dyadic_primitive_vectors": 127,
+      "observations": 128,
+      "shifted_identity_collisions": 0,
+      "vectors": 128
+    },
+    {
+      "bits": 2,
+      "dim": 8,
+      "dyadic_primitive_vectors": 16256,
+      "observations": 8129,
+      "shifted_identity_collisions": 0,
+      "vectors": 16384
+    }
+  ],
+  "positive_definite_twist_collision": {
+    "bits": 3,
+    "positive_diagonal_Q": [
+      2,
+      4,
+      6
+    ],
+    "positive_diagonal_Q_other": [
+      4,
+      2,
+      8
+    ]
+  },
+  "relative_sign_collisions": [
+    {
+      "a": [
+        1,
+        1,
+        0
+      ],
+      "b": [
+        1,
+        -1,
+        0
+      ],
+      "bits": 1
+    },
+    {
+      "a": [
+        1,
+        2,
+        0
+      ],
+      "b": [
+        1,
+        -2,
+        0
+      ],
+      "bits": 2
+    }
+  ],
+  "sedenion_same_magnitude_different_annihilators": [
+    {
+      "annihilator_dimension": 0,
+      "product": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -2,
+        0,
+        0
+      ],
+      "rank": 16,
+      "right_operand": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "vector": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "annihilator_dimension": 4,
+      "product": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rank": 12,
+      "right_operand": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "vector": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "square_thresholds": [
+    {
+      "bits": 1,
+      "first_collision": [
+        0,
+        2
+      ],
+      "largest_unique_bound": 1
+    },
+    {
+      "bits": 2,
+      "first_collision": [
+        0,
+        2
+      ],
+      "largest_unique_bound": 1
+    },
+    {
+      "bits": 3,
+      "first_collision": [
+        1,
+        3
+      ],
+      "largest_unique_bound": 2
+    },
+    {
+      "bits": 4,
+      "first_collision": [
+        0,
+        4
+      ],
+      "largest_unique_bound": 3
+    },
+    {
+      "bits": 5,
+      "first_collision": [
+        2,
+        6
+      ],
+      "largest_unique_bound": 5
+    },
+    {
+      "bits": 6,
+      "first_collision": [
+        0,
+        8
+      ],
+      "largest_unique_bound": 7
+    },
+    {
+      "bits": 7,
+      "first_collision": [
+        4,
+        12
+      ],
+      "largest_unique_bound": 11
+    },
+    {
+      "bits": 8,
+      "first_collision": [
+        0,
+        16
+      ],
+      "largest_unique_bound": 15
+    },
+    {
+      "bits": 9,
+      "first_collision": [
+        8,
+        24
+      ],
+      "largest_unique_bound": 23
+    },
+    {
+      "bits": 10,
+      "first_collision": [
+        0,
+        32
+      ],
+      "largest_unique_bound": 31
+    },
+    {
+      "bits": 11,
+      "first_collision": [
+        16,
+        48
+      ],
+      "largest_unique_bound": 47
+    },
+    {
+      "bits": 12,
+      "first_collision": [
+        0,
+        64
+      ],
+      "largest_unique_bound": 63
+    },
+    {
+      "bits": 13,
+      "first_collision": [
+        32,
+        96
+      ],
+      "largest_unique_bound": 95
+    },
+    {
+      "bits": 14,
+      "first_collision": [
+        0,
+        128
+      ],
+      "largest_unique_bound": 127
+    },
+    {
+      "bits": 15,
+      "first_collision": [
+        64,
+        192
+      ],
+      "largest_unique_bound": 191
+    },
+    {
+      "bits": 16,
+      "first_collision": [
+        0,
+        256
+      ],
+      "largest_unique_bound": 255
+    }
+  ]
+}

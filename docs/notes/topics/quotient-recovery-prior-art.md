@@ -87,3 +87,14 @@ distributions rather than assuming the n=4 count establishes novelty.
 Compare larger n and restricted lift problems to those precise claims.
 Do not make a worldwide novelty claim until this is done; even a more
 comprehensive search cannot logically prove that no prior result exists.
+
+
+## Follow-up: closer recovery literature
+
+The [coefficient identifiability note](coefficient-identifiability.md#10-closest-prior-art-and-reading-scope)
+adds generalized phase retrieval, constrained tomography, rank-metric codes
+over finite chain rings, valued rank codes and rational reconstruction.
+The rank-metric branch was a gap in this initial search; its nonzero
+Smith-factor rank is directly relevant to the candidate-selection algorithm.
+It also documents the distinct rank-one aaᵀ and full-rank Q² input classes,
+sharp bounded magnitude thresholds and their exact failure witnesses.
