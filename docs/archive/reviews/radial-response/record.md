@@ -80,3 +80,9 @@ installed Vibe catalog check does not establish a current zero price
 and high effort. These routes contribute no verdict. The three completed
 independent reports and the partial Neon finding supply the evidence
 above. The final head retains the limitation in reviewer coverage.
+
+Hosted review finds that the default 64-item threshold serialized
+the earlier comparison. The scan and tower now request a minimum of
+one item. A tagged replay observes two distinct worker processes each
+for geometry, probe and field. The serialized scan matches the single
+worker output byte for byte. Nested workers retain a one-slot budget.

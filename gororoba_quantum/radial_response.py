@@ -163,7 +163,7 @@ def tower(mesh: Channel, cutoff: int, z: complex) -> Any:
         for sign in (1, -1)
         if j or (mesh.flux and sign == 1)
     ]
-    return np.sum(ordered_map(_mode, jobs), axis=0)
+    return np.sum(ordered_map(_mode, jobs, min_items=1), axis=0)
 
 
 def gauss(mesh: Channel) -> float:

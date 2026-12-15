@@ -50,7 +50,9 @@ def geometry(job: tuple[float, float]) -> dict[str, Any]:
 
 
 def scan() -> dict[str, Any]:
-    shapes = ordered_map(geometry, [(a, a * f) for a in (50.0, 100.0, 500.0, 1000.0) for f in (0.5, 1.0, 2.0, 4.0)])
+    shapes = ordered_map(
+        geometry, [(a, a * f) for a in (50.0, 100.0, 500.0, 1000.0) for f in (0.5, 1.0, 2.0, 4.0)], min_items=1
+    )
     feasible = [g for g in shapes if g["passes_tide"]]
     frontier = [
         g
@@ -70,9 +72,13 @@ def scan() -> dict[str, Any]:
         "version": 1,
         "retarded_form": pair(form),
         "photon": pair(1 / ((1 - z * z) * (1 + form))),
-        "channels": ordered_map(probe, [(n, level, b) for n in (15, 25) for level in (1, 2, 4) for b in (0.0, 0.25)]),
+        "channels": ordered_map(
+            probe, [(n, level, b) for n in (15, 25) for level in (1, 2, 4) for b in (0.0, 0.25)], min_items=1
+        ),
         "branches": ordered_map(
-            field, [(100, 20.0, 1.0), (200, 20.0, 1.0), (300, 30.0, 1.0), (200, 20.0, 0.5), (300, 30.0, 2.0)]
+            field,
+            [(100, 20.0, 1.0), (200, 20.0, 1.0), (300, 30.0, 1.0), (200, 20.0, 0.5), (300, 30.0, 2.0)],
+            min_items=1,
         ),
         "geometries": shapes,
         "pareto": frontier,
