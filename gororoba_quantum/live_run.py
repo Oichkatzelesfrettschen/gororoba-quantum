@@ -246,6 +246,7 @@ EXPERIMENT_SOURCE_MANIFEST = (
     "gram_context.py",
     "gram_echo.py",
     "selector_response.py",
+    "selector_analysis.py",
     "gram_decoder.py",
     "pathion_kernel_map.py",
     "pathion_kernel_map_orientation.py",
@@ -4275,6 +4276,10 @@ def plan(service: QiskitRuntimeService, args: argparse.Namespace) -> tuple[list[
                     or args.twirl
                     or args.isolated_reference
                     or args.shots != selector_response.SHOTS
+                    or args.rep_delay != 0.00002
+                    or args.max_execution_seconds != 39
+                    or args.max_total_execution_seconds != 39
+                    or args.reserve_seconds != (69 if campaigns[0] == selector_response.FAMILIES[0] else 30)
                 ):
                     raise LiveRunError("Selector response requires a single pinned unsuppressed block")
             if any(c in campaigns for c in ("pathion_gram_context", "pathion_gram_echo")):

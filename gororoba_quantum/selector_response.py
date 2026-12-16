@@ -14,8 +14,8 @@ from gram_decoder import require
 FAMILIES = ("selector_response_a", "selector_response_b")
 LAYOUT = (58, 51, 77)
 SHOTS = 8192
-DRAW = "docs/evidence/anu_qrng/draw-2026-12-16T054452Z.json"
-DIGEST = "d09c23e02d91eaaa190e9f4ee2804f3cadb94f431e6c351b4637c6af139c7d77"
+DRAW = "docs/evidence/anu_qrng/draw-2026-12-16T055945Z.json"
+DIGEST = "668903fe1bb8807e1c1821b1d1f39453d153f4034e38204d93f97e0a3364e87f"
 LENGTHS = (1, 4, 16)
 DRIVES = ("same", "reverse")
 Cell = tuple[str, int, int, str]
@@ -26,7 +26,7 @@ CELLS = tuple(
     for word in range(8)
 ) + tuple(
     (arm, k, word, "y")
-    for arm, lengths in (("idle", (0,)), ("same", (4, 16)), ("reverse", (4, 16)))
+    for arm, lengths in (("idle", (0, *LENGTHS)), ("same", LENGTHS), ("reverse", LENGTHS), ("frame", LENGTHS))
     for k in lengths
     for word in range(2)
 )
@@ -52,7 +52,7 @@ def orders() -> list[list[Cell]]:
         cells = list(CELLS)
         for n in range(len(cells), 1, -1):
             while True:
-                x = next(values, None)
+                x = next(values, -1)
                 require(type(x) is int and 0 <= x < 65536, "assignment entropy")
                 if x < 65536 - 65536 % n:
                     break
@@ -85,11 +85,14 @@ def build(cell: Cell) -> Member:
         for j in range(2 * k):
             if j:
                 circuit.barrier(0)
-            reverse = arm == "reverse" and j % 2
+            reverse = arm in ("reverse", "frame") and j % 2
             if reverse:
                 circuit.rz(pi, 0)
                 circuit.barrier(0)
-            circuit.x(0)
+            if arm == "frame":
+                circuit.delay(8, 0, unit="dt")
+            else:
+                circuit.x(0)
             if reverse:
                 circuit.barrier(0)
                 circuit.rz(-pi, 0)
