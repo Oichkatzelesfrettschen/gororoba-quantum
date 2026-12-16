@@ -1,0 +1,8 @@
+sector	recipe	forward	reverse	side_split_std
+12	frozen	12.15	-6.67	5.92
+12	bins	-0.97	-18.10	4.48
+12	full_gaia	19.69	41.39	2.61
+12	weights	0.00	1.04	2.06
+12	revised	6.60	17.41	2.30
+39	revised	4.60	-0.52	3.87
+39	median_only	5.38	-1.93	3.46

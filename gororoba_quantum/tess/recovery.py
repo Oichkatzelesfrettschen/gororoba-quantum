@@ -5,6 +5,7 @@ from fractions import Fraction
 import numpy as np
 
 from .calibration import fit_patch
+from .paired import on_science_pixels
 
 
 def rank_fields(reference, counts):
@@ -12,9 +13,15 @@ def rank_fields(reference, counts):
     if type(reference) is not int or reference <= 0:
         raise ValueError("invalid reference")
     rank = []
+    grid = set()
     for point, count in counts.items():
         if len(point) != 2 or any(type(v) is not int for v in point) or type(count) is not int or count < 0:
             raise ValueError("missing or malformed field")
+        if not on_science_pixels(*point, 1):
+            raise ValueError("invalid field origin")
+        grid.add(tuple(v % 180 for v in point))
+        if len(grid) > 1:
+            raise ValueError("inconsistent detector grid")
         if count * 2 >= reference and count <= 2 * reference:
             rank.append((Fraction(max(count, reference), min(count, reference)), point))
     if len(rank) < 4:
@@ -101,7 +108,7 @@ def response(before, after, center_variance, flux):
         or center_variance.shape != (len(before),)
     ):
         raise ValueError("invalid track")
-    if flux not in (0.5, 1.0, 2.0):
+    if isinstance(flux, (bool, np.bool_)) or flux not in (0.5, 1.0, 2.0):
         raise ValueError("invalid injected flux")
     keep = np.isfinite([before, after]).all(axis=(0, 2)) & np.isfinite(center_variance) & (center_variance > 0)
     if keep.sum() < 50:
@@ -142,6 +149,8 @@ def detector_count(source_ids, sky, magnitude, expected, world_to_pixel, origin,
         raise ValueError("invalid Gaia row")
     if width not in (108, 140) or len(origin) != 2 or any(type(x) is not int for x in origin):
         raise ValueError("invalid square")
+    if not on_science_pixels(*origin, width):
+        raise ValueError("outside science pixels")
     pixels = np.asarray(world_to_pixel(sky, 1))
     if pixels.shape != sky.shape or not np.isfinite(pixels).all():
         raise ValueError("invalid WCS")
@@ -152,6 +161,7 @@ def detector_count(source_ids, sky, magnitude, expected, world_to_pixel, origin,
 def calibration(null_scores, tracks):
     """Evaluate the four selected fields per sector in rank order.
 
+    This subgate excludes timing, registration, replay and target recovery.
     Null scores have sector, field and direction axes. Track ratios have sector,
     flux level, field, offset and location axes. An all-NaN triple records a
     rejected track whose reason belongs in the accompanying acquisition ledger.
@@ -177,6 +187,7 @@ def calibration(null_scores, tracks):
                 ordered = np.sort(values, axis=0)
                 outside = (values < [0.9, 0]) | (values > [1.1, 0.05])
                 record.update(
+                    jointly_inside=int((~outside.any(axis=1)).sum()),
                     medians=[float(center), float(leak)],
                     extrema_and_deciles=ordered[[0, (count - 1) // 10, (9 * count - 1) // 10, -1]].tolist(),
                     outside=outside.sum(axis=0).tolist(),

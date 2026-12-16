@@ -15,11 +15,11 @@ from tess.recovery import (
 
 
 def test_density():
-    counts = {(i, 1): n for i, n in enumerate([4, 20, 5, 10, 8, 0, 21])}
-    np.testing.assert_equal(rank_fields(10, counts), [(3, 1), (4, 1), (1, 1), (2, 1)])
+    counts = {(100 + 180 * i, 1): n for i, n in enumerate([4, 20, 5, 10, 8, 0, 21])}
+    np.testing.assert_equal(rank_fields(10, counts), [(640, 1), (820, 1), (280, 1), (460, 1)])
     for v in (None, -1, False, 0):
         with pytest.raises(ValueError):
-            rank_fields(10, {**counts, (1, 1): v})
+            rank_fields(10, {**counts, (280, 1): v})
 
 
 def test_reflection():
@@ -81,7 +81,7 @@ def test_response():
 def test_detector_count():
     def count(ids):
         return detector_count(
-            ids, [[9.5, 10], [149.5, 10]], [10, 18], 2, lambda sky, base: sky + base - 1, (10, 10), 140
+            ids, [[99.5, 10], [239.5, 10]], [10, 18], 2, lambda sky, base: sky + base - 1, (100, 10), 140
         )
 
     np.testing.assert_equal(count([2**59, 2**59 + 1]), 1)
@@ -105,3 +105,16 @@ def test_complete_calibration():
     tracks[0, 0, 0, 2, 1] = 0
     with pytest.raises(ValueError):
         calibration(null, tracks)
+
+
+def test_marginal_gate_and_grid():
+    with pytest.raises(ValueError, match="grid"):
+        rank_fields(10, {(100 + i, 1): 10 for i in range(4)})
+    with pytest.raises(ValueError, match="flux"):
+        response(np.zeros((50, 3)), np.ones((50, 3)), np.ones(50), True)
+    tracks = np.tile([1.0, 0.0, 0.0], (5, 3, 4, 5, 1))
+    cell = tracks[0, 0].reshape(20, 3)
+    cell[:9, 0] = 0
+    cell[9:18, 1] = 50
+    passed, _, records = calibration(np.zeros((5, 4, 2)), tracks)
+    np.testing.assert_equal((passed, records[0]["jointly_inside"]), (True, 2))
