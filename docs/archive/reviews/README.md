@@ -8,6 +8,7 @@ repository-relative; a branch name stands for its worktree.
 | Report | Subject |
 | [Tensor arithmetic](tensor-arithmetic/record.md) | Gram pairing, signed restrictions and arithmetic controls |
 |---|---|
+| [ED138 field selection](field-selection/record.md) | Detector coverage, empirical templates and historical forecast recovery |
 | [ED138 registration](tess-calibration/record.md) | Five catalog ceilings and the support tests |
 | [Gram phase pairs](gram-phase-pairs/record.md) | Selector symmetry, hidden phase and equal-cost replay |
 | [Gram phase retention](gram-phase-retention/record.md) | Matched word and rotated measurements, proof scope and acquisition controls |

@@ -118,3 +118,15 @@ def test_marginal_gate_and_grid():
     cell[9:18, 1] = 50
     passed, _, records = calibration(np.zeros((5, 4, 2)), tracks)
     np.testing.assert_equal((passed, records[0]["jointly_inside"]), (True, 2))
+
+
+def test_template_worker_equivalence(monkeypatch):
+    stars = np.zeros((64, 19, 19))
+    stars[:, 9, 9] = np.arange(1, 65)
+    stars[:, 9, 10] = 0.4
+    stars[1, 0, 0] = np.nan
+    centers = np.full((len(stars), 2), 9)
+    monkeypatch.setenv("GOROROBA_WORKERS", "1")
+    serial = empirical_template(stars, centers, [-0.3, 0.2])
+    monkeypatch.setenv("GOROROBA_WORKERS", "2")
+    np.testing.assert_array_equal(serial, empirical_template(stars, centers, [-0.3, 0.2]))

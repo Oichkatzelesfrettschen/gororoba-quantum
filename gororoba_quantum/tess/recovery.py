@@ -4,6 +4,8 @@ from fractions import Fraction
 
 import numpy as np
 
+import parallel
+
 from .calibration import fit_patch
 from .paired import on_science_pixels
 
@@ -60,6 +62,20 @@ def direct_check(times, hourly_times, vectors, direct, direct_times, project):
     return xy, errors
 
 
+def _shift_star(item):
+    star, center, phase = item
+    if not np.isfinite(star).all() or not np.isfinite(center).all() or (abs(center - 9) > 0.5).any():
+        return None
+    ring = np.zeros((19, 19), bool)
+    ring[2:17, 2:17] = True
+    ring[4:15, 4:15] = False
+    delta = (center - phase)[:, None, None] + np.arange(-5, 6)[None, :, None] - np.arange(19)
+    x, y = np.where(abs(delta) < 3, np.sinc(delta) * np.sinc(delta / 3), 0)
+    patch = y @ (star - np.median(star[ring])) @ x.T
+    total = patch.sum()
+    return patch / total if np.isfinite(total) and total > 0 else None
+
+
 def empirical_template(stars, centers, phase):
     """Shift isolated unmasked 19-square stars directly to a common fractional phase.
 
@@ -70,19 +86,8 @@ def empirical_template(stars, centers, phase):
         raise ValueError("invalid star geometry")
     if not np.isfinite(phase).all() or (abs(phase) > 0.5).any():
         raise ValueError("invalid subpixel phase")
-    ring = np.zeros((19, 19), bool)
-    ring[2:17, 2:17] = True
-    ring[4:15, 4:15] = False
-    samples = []
-    for star, center in zip(stars, centers, strict=True):
-        if not np.isfinite(star).all() or not np.isfinite(center).all() or (abs(center - 9) > 0.5).any():
-            continue
-        delta = (center - phase)[:, None, None] + np.arange(-5, 6)[None, :, None] - np.arange(19)
-        x, y = np.where(abs(delta) < 3, np.sinc(delta) * np.sinc(delta / 3), 0)
-        patch = y @ (star - np.median(star[ring])) @ x.T
-        total = patch.sum()
-        if np.isfinite(total) and total > 0:
-            samples.append(patch / total)
+    items = [(star, center, phase) for star, center in zip(stars, centers, strict=True)]
+    samples = [sample for sample in parallel.ordered_map(_shift_star, items) if sample is not None]
     if len(samples) < 5:
         raise ValueError("insufficient empirical stars")
     kernel = np.maximum(np.median(samples, axis=0), 0)

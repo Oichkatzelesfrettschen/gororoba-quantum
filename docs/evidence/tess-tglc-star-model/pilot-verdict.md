@@ -27,7 +27,8 @@ list stopped at 50,000 rows. The revised model counts of 346,657 and
 253,974 satisfy the catalog gate. All five sector 12 variants fail P3.
 Sector 39 fails F1 through held-out scatter despite passing reversal.
 Addendum B supersedes the earlier decision. Both revised fields fail,
-so the pipeline needs rework. The cluster alone cannot explain the
+so the pipeline needs rework. The sector 39 forecast places its path 302 pixels from the NGC 6388 core,
+against 1.96 pixels in sector 12. A direct core crossing alone cannot explain both
 control failures. A failed calibration precludes significance claims.
 
 Sector 39 passes F2 numerically. Its weak F3 comparison passes against

@@ -31,3 +31,8 @@ timing, replay and target vetoes remain mandatory.
 The historical forecasts match their two independent ledger digests.
 The recorded scores fail the joint decision under Addendum B. Neither
 recovery of the text nor a new field test changes those measurements.
+
+Hosted review identifies the serial interpolation loop and missing
+index entries. Independent shifts now use ordered_map. One and two
+workers produce identical templates on 64 asymmetric patches including
+one rejected star. Both document maps link the corresponding records.

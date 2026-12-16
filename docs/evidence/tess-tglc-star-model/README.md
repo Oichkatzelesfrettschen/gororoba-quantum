@@ -449,3 +449,7 @@ describes the boundary tests and the limits of the comparison.
 The [registration census](registration-support.md) gives the check-star
 ceilings for all five fields. The [review](../../archive/reviews/tess-calibration/record.md)
 separates the replay from the prospective calibration.
+
+The [historical control verdict](pilot-verdict.md) scores the recovered
+forecasts against the retained pilot report. The [field selection review](../../archive/reviews/field-selection/record.md)
+separates the null and injection checks from the recovery decision.
