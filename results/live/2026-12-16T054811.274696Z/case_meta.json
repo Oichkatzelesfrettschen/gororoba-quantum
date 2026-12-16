@@ -1,0 +1,40 @@
+{
+  "schema": "case-contract-v1",
+  "provider": "ibm",
+  "case_id": "kingston-selector-response-a",
+  "hypothesis": "Phase reversal attenuates signed selector rotation. Symmetric flips contract Z geometrically. Idle relaxation raises prepared-one loss. Late spectator preparation changes joint errors.",
+  "observable_primary_source": "gororoba_quantum/selector_analysis.py analyze and compare",
+  "falsifier": "Simultaneous intervals challenge zero signed response, geometric contraction, positive differential idle loss and conditional independence.",
+  "why_cheaper_substrate_fails": "A simulator cannot measure Kingston concurrent gate history, readout leakage, calibration or isolated versus packed hardware variation.",
+  "backend": "ibm_kingston",
+  "shots": 8192,
+  "expected_seconds": 32,
+  "expected_cost": {
+    "unit": "seconds",
+    "value": 32
+  },
+  "qrng_seed_refs": [
+    "qrng:docs/evidence/anu_qrng/draw-2026-12-16T054452Z.json#0",
+    "qrng:docs/evidence/anu_qrng/draw-2026-12-16T054452Z.json#1"
+  ],
+  "preregistered_readings": [
+    "Two-block simultaneous intervals for selector error contrasts, signed Y, geometric residuals, spectator context, covariance and block differences"
+  ],
+  "void_rules": [
+    "Incomplete custody, invalid compiled trace, missing windows, calibration transition within block or minimum immediate whole-word assignment below 90 percent"
+  ],
+  "stopping_rule": "One attempt. Stop on failed gate or uncertain send. Block B requires healthy completed A.",
+  "approval_quote": null,
+  "ibm": {
+    "account": "default",
+    "family": "selector_response_a",
+    "rep_delay_s": 2e-05,
+    "max_execution_seconds": 39,
+    "max_total_execution_seconds": 39,
+    "reserve_seconds": 69,
+    "exclude_qubits": [],
+    "pin_layout": true,
+    "readout_pair_in_job": true,
+    "check_cmd": "\"$PYTHON\" ../scripts/selector_check.py ../results/live/2026-12-16T054811.274696Z"
+  }
+}

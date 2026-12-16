@@ -25,6 +25,8 @@ import gram_echo_partition
 import law_encoding
 import parallel
 import run_archive
+import selector_analysis
+import selector_response as response
 from gram_decoder import require
 
 
@@ -77,7 +79,9 @@ def programs(circuits: list[Any], pubs: list[dict[str, Any]]) -> None:
             )
 
 
-def check_options(job: dict[str, Any], digest: str, pubs: list[dict[str, Any]]) -> None:
+def check_options(
+    job: dict[str, Any], digest: str, pubs: list[dict[str, Any]], shots: int = design.SHOTS, cap: int = 190
+) -> None:
     options = job["options"]
     require(
         job["batch_index"] == job["batch_count"] == 1
@@ -85,9 +89,9 @@ def check_options(job: dict[str, Any], digest: str, pubs: list[dict[str, Any]]) 
         and job["pubs"] == pubs
         and job["kind"] == "static"
         and job["backend"] == "ibm_kingston"
-        and job["shots"] == design.SHOTS
-        and options["default_shots"] == design.SHOTS
-        and options["max_execution_time"] == 190
+        and job["shots"] == shots
+        and options["default_shots"] == shots
+        and options["max_execution_time"] == cap
         and options["execution"]["scheduler_timing"] is True
         and options["execution"]["init_qubits"] is True
         and options["execution"]["rep_delay"] == 0.00002
@@ -98,12 +102,49 @@ def check_options(job: dict[str, Any], digest: str, pubs: list[dict[str, Any]]) 
     )
 
 
-def verify(case: Path, run: Path, planning: bool = False) -> float:
+def response_programs(circuits: list[Any], pubs: list[dict[str, Any]], members: tuple[Any, ...]) -> None:
+    def trace(c: Any, physical: bool) -> dict[int, list[Any]]:
+        traces: dict[int, list[Any]] = {q: [] for q in response.LAYOUT}
+        for op in c.data:
+            wires = tuple(c.find_bit(q).index for q in op.qubits)
+            if not physical:
+                wires = tuple(response.LAYOUT[q] for q in wires)
+            require(bool(wires) and set(wires) <= set(response.LAYOUT), "response wires")
+            for q in wires:
+                traces[q].append((op.operation, wires, tuple(c.find_bit(bit).index for bit in op.clbits)))
+        return traces
+
+    for c, pub, m in zip(circuits, pubs, members, strict=True):
+        require(c.name == pub["name"] and [(r.name, r.size) for r in c.cregs] == [("g0_r0_c", 3)], "response register")
+        require(trace(c, True) == trace(m.circuit, False), "response trace")
+        k = int(m.name.split("_")[1])
+        require(pub["target_gate_lower_bound_dt"] == 561 + 16 * k, "response duration")
+
+
+def verify(case: Path, run: Path, planning: bool = False, block: str = "") -> float:
     require(not check_case_contract.check_case_dir(case, require_approval=not planning), "case approval")
-    draw = Path(__file__).resolve().parents[1] / design.DRAW
+    family = block or design.FAMILY
+    if block:
+        root = Path(__file__).resolve().parents[1]
+        paths = (
+            "scripts/gram_echo_check.py",
+            "scripts/selector_check.py",
+            "gororoba_quantum/selector_analysis.py",
+            "gororoba_quantum/selector_response.py",
+        )
+        require(
+            json.loads((case / "decision.json").read_bytes())
+            == {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in paths},
+            "decision sources",
+        )
+    campaign = response if block else design
+    cap, expected, reserve = (39, 36, 69 if block == response.FAMILIES[0] else 30) if block else (190, 150, 30)
+    case_id = "kingston-" + block.replace("_", "-") if block else "kingston-gram-echo"
+    checker = "selector_check" if block else "gram_echo_check"
+    draw = Path(__file__).resolve().parents[1] / campaign.DRAW
     require(
         hashlib.sha256(draw.read_bytes()).hexdigest()
-        == "989ba02016a97d58ee0eb933560894cbc76b67bfbc5203d59614e10a567e1de4",
+        == (response.DIGEST if block else "989ba02016a97d58ee0eb933560894cbc76b67bfbc5203d59614e10a567e1de4"),
         "assignment digest",
     )
     meta = json.loads((case / "case_meta.json").read_bytes())
@@ -122,25 +163,25 @@ def verify(case: Path, run: Path, planning: bool = False) -> float:
         require(record["backends"]["ibm_kingston"]["operational"] is True, "operational")
     ibm = meta["ibm"]
     require(
-        meta["case_id"] == "kingston-gram-echo"
+        meta["case_id"] == case_id
         and meta["backend"] == "ibm_kingston"
-        and meta["expected_seconds"] == 150
-        and meta["expected_cost"] == dict(unit="seconds", value=150),
+        and meta["expected_seconds"] == expected
+        and meta["expected_cost"] == dict(unit="seconds", value=expected),
         "cost",
     )
     require(
         ibm
         == dict(
             account="default",
-            family=design.FAMILY,
+            family=family,
             rep_delay_s=0.00002,
-            max_execution_seconds=190,
-            max_total_execution_seconds=190,
-            reserve_seconds=30,
+            max_execution_seconds=cap,
+            max_total_execution_seconds=cap,
+            reserve_seconds=reserve,
             exclude_qubits=[],
             pin_layout=True,
             readout_pair_in_job=True,
-            check_cmd=f'"$PYTHON" ../scripts/gram_echo_check.py ../results/live/{case.name}',
+            check_cmd=f'"$PYTHON" ../scripts/{checker}.py ../results/live/{case.name}',
         ),
         "contract",
     )
@@ -149,8 +190,8 @@ def verify(case: Path, run: Path, planning: bool = False) -> float:
     policy = record["policy"]
     require(
         policy["rep_delay_seconds"] == 0.00002
-        and policy["max_execution_seconds"] == 190
-        and meta["shots"] == record["shots"] == design.SHOTS
+        and policy["max_execution_seconds"] == cap
+        and meta["shots"] == record["shots"] == campaign.SHOTS
         and meta["qrng_seed_refs"] == [policy["seed_transpiler"], policy["seed_simulator"]],
         "exposure",
     )
@@ -164,27 +205,30 @@ def verify(case: Path, run: Path, planning: bool = False) -> float:
     budget = record["budget_plan"]
     pubs = record["execution_pubs"]
     require(
-        len(pubs) == design.SIZE
+        len(pubs) == campaign.SIZE
         and budget["admitted"] is True
-        and budget["reserve_seconds"] == 30
-        and budget["combined_ceiling_seconds"] == budget["max_total_execution_seconds"] == 190
+        and budget["reserve_seconds"] == reserve
+        and budget["combined_ceiling_seconds"] == budget["max_total_execution_seconds"] == cap
         and budget["jobs"]
-        == [dict(backend="ibm_kingston", kind="static", batch_index=1, pubs=design.SIZE, ceiling_seconds=190)],
+        == [dict(backend="ibm_kingston", kind="static", batch_index=1, pubs=campaign.SIZE, ceiling_seconds=cap)],
         "budget",
     )
     (group,) = record["groups"]
     (site,) = group["replicas"]
     require(
         group["backend"] == "ibm_kingston"
-        and group["group"] == design.FAMILY
-        and site["initial_layout"] == list(design.LAYOUT)
-        and sorted(site["physical_qubits"]) == sorted(design.LAYOUT)
-        and 0.65 <= site["score"] <= 1,
+        and group["group"] == family
+        and site["initial_layout"] == list(campaign.LAYOUT)
+        and sorted(site["physical_qubits"]) == sorted(campaign.LAYOUT)
+        and ((0 < site["score"] <= 1) if block else (0.65 <= site["score"] <= 1)),
         "placement",
     )
+    if block:
+        first = group["members"][0]["replicas"][0]
+        require(abs(site["score"] - first["esp"] * first["coherence"]) < 1e-12, "first score")
     calibration = group["placed_qubit_calibration"]
     require(
-        set(calibration) == set(map(str, design.LAYOUT))
+        set(calibration) == set(map(str, campaign.LAYOUT))
         and all(0 <= v["readout_error"] <= 0.04 for v in calibration.values()),
         "readout",
     )
@@ -198,19 +242,22 @@ def verify(case: Path, run: Path, planning: bool = False) -> float:
         "compiled laws",
     )
     simulated = {}
-    members = design.group().members
+    members = (response.group(block) if block else design.group()).members
     require(len(group["members"]) == len(members) == len(pubs), "size")
     for m, row, pub in zip(members, group["members"], pubs, strict=True):
         (rep,) = row["replicas"]
+        if block:
+            floor = 0.4 if m.name.startswith("idle_500_") else 0.8
+            require(floor <= rep["esp"] * rep["coherence"] <= 1, "member health")
         require(abs(rep["duration_s"] - pub["target_gate_lower_bound_dt"] * 4e-9) < 1e-15, "scheduled duration")
         law = np.asarray(rep["noisy"])
-        counts = np.rint(law * design.SHOTS)
-        require(np.allclose(counts / design.SHOTS, law, rtol=0, atol=0.000000501), "model grid")
+        counts = np.rint(law * campaign.SHOTS)
+        require(np.allclose(counts / campaign.SHOTS, law, rtol=0, atol=0.000000501), "model grid")
         simulated[m.name] = counts.astype(np.int64)
         (part,) = pub["components"]
         require(
             m.name == row["name"] == part["member"]
-            and part["group"] == design.FAMILY
+            and part["group"] == family
             and part["registers_by_replica"] == [["g0_r0_c"]]
             and not part["reference"]
             and pub["backend"] == "ibm_kingston"
@@ -223,14 +270,20 @@ def verify(case: Path, run: Path, planning: bool = False) -> float:
             and pub["target_gate_lower_bound_dt"] > 0,
             "ideal or duration",
         )
-    forecast = gram_echo_analysis.analyze(simulated)
-    require(
-        forecast["health"] == "pass"
-        and all(10 * v["assignment"] >= 9 * design.SHOTS for v in forecast["views"].values()),
-        "forecast controls",
-    )
-    seconds = 2 + design.SHOTS * sum(0.00002 + 4e-9 * p["target_gate_lower_bound_dt"] for p in pubs)
-    require(68 * seconds / 48.813 <= 150, "time")
+    if block:
+        require(selector_analysis.analyze(simulated)["health"] == "pass", "forecast controls")
+        offset = 2 * response.FAMILIES.index(block)
+        require(meta["qrng_seed_refs"] == [f"qrng:{response.DRAW}#{x}" for x in (offset, offset + 1)], "seed pair")
+        require(all(v["T1"] >= 100 and v["T2"] >= 40 for v in calibration.values()), "coherence")
+    else:
+        forecast = gram_echo_analysis.analyze(simulated)
+        require(
+            forecast["health"] == "pass"
+            and all(10 * v["assignment"] >= 9 * campaign.SHOTS for v in forecast["views"].values()),
+            "forecast controls",
+        )
+    seconds = 2 + campaign.SHOTS * sum(0.00002 + 4e-9 * p["target_gate_lower_bound_dt"] for p in pubs)
+    require((151 * seconds / 107.56 if block else 68 * seconds / 48.813) <= expected, "time")
     for check in (preflight_check.baseline, preflight_check.budget, preflight_check.seeds):
         ok, why = check("ibm", run)
         require(ok, why)
@@ -238,16 +291,16 @@ def verify(case: Path, run: Path, planning: bool = False) -> float:
         require(record["pre_send_check_command"] == ibm["check_cmd"], "submission check")
         require(record["submission"]["planned_backends"] == ["ibm_kingston"], "backend")
         (planned,) = record["submission"]["planned_jobs"]
-        check_options(planned, run_archive.archive_sha256(case), pubs)
+        check_options(planned, run_archive.archive_sha256(case), pubs, campaign.SHOTS, cap)
         for check in (preflight_check.fresh_read, preflight_check.health):
             ok, why = check("ibm", run)
             require(ok, why)
     if record["state"] == "submitted":
         (job,) = record["submission"]["jobs"]
-        check_options(job, run_archive.archive_sha256(case), pubs)
+        check_options(job, run_archive.archive_sha256(case), pubs, campaign.SHOTS, cap)
         require(
             record["submission"]["complete"] is True
-            and job["shots"] == design.SHOTS
+            and job["shots"] == campaign.SHOTS
             and job["pubs"] == pubs
             and job["backend"] == "ibm_kingston"
             and job["kind"] == "static"
@@ -255,7 +308,11 @@ def verify(case: Path, run: Path, planning: bool = False) -> float:
             "receipt",
         )
     archive = run_archive.read_archive(run, expected_sha256=run_archive.archive_sha256(case))
-    programs(qpy.load(io.BytesIO(archive)), pubs)
+    circuits = qpy.load(io.BytesIO(archive))
+    if block:
+        response_programs(circuits, pubs, members)
+    else:
+        programs(circuits, pubs)
     return seconds
 
 
@@ -269,7 +326,8 @@ def read_pub(
     require(hashlib.sha256(raw).hexdigest() == digest, "archive digest")
     row = json.loads(raw)
     key = pub["components"][0]["member"]
-    n = design.SHOTS
+    selector = pub["components"][0].get("group") in response.FAMILIES
+    n = response.SHOTS if selector else design.SHOTS
     preparations = {design.retention.preparation(j): j for j in range(16)}
     lag: list[Any] = []
     require(
@@ -282,7 +340,7 @@ def read_pub(
     require(set(row["registers"]) == {"g0_r0_c"}, "register")
     reg = row["registers"]["g0_r0_c"]
     words = reg["bitstrings"]
-    width = 8 if key.startswith(("joint_", "read_")) else 4
+    width = 3 if selector else 8 if key.startswith(("joint_", "read_")) else 4
     require(
         isinstance(words, list)
         and len(words) == reg["num_shots"] == n
@@ -293,6 +351,8 @@ def read_pub(
     series = np.array([int(s, 2) for s in words], dtype=np.int64)
     counts = np.bincount(series, minlength=1 << width)
     arm, _, _, task = key.split("_", 3)
+    if selector:
+        lag = [gram_contrasts.adjacency(series << 2, int(key.split("_")[2]) << 2), selector_analysis.dependence(series)]
     if task in preparations:
         j = preparations[task]
         lag = [gram_contrasts.adjacency(series, j)]
@@ -305,7 +365,7 @@ def read_pub(
     return key, counts, lag, executed["calibration"]
 
 
-def report(run: Path, *, partition: bool = False) -> dict[str, Any]:
+def report(run: Path, *, partition: bool = False, block: str = "") -> dict[str, Any]:
     root = run.resolve(strict=True)
     digests: dict[str, str] = {}
 
@@ -335,14 +395,14 @@ def report(run: Path, *, partition: bool = False) -> dict[str, Any]:
     item = info["jobs"][job]
     require(
         item["backend"] == data["backend"] == receipt["backend"] == "ibm_kingston"
-        and data["group"] == design.FAMILY
+        and data["group"] == (block or design.FAMILY)
         and item["kind"] == "static",
         "backend",
     )
     base = f"raw/{job}/"
     index = load(base + "acquisition-index.json")
     files = index["files"]
-    names = {f"pub_{i:02d}.json" for i in range(design.SIZE)}
+    names = {f"pub_{i:02d}.json" for i in range(response.SIZE if block else design.SIZE)}
     require(
         index["job_id"] == job
         and set(files) == names | {"result_metadata.json"}
@@ -351,7 +411,7 @@ def report(run: Path, *, partition: bool = False) -> dict[str, Any]:
         and all(isinstance(v, str) for v in files.values()),
         "files",
     )
-    n = design.SHOTS
+    n = response.SHOTS if block else design.SHOTS
     metadata = load(base + "result_metadata.json", files["result_metadata.json"])
     require(metadata["shots"] == n, "metadata")
     order = [p["components"][0]["member"] for p in plan["execution_pubs"]]
@@ -360,7 +420,7 @@ def report(run: Path, *, partition: bool = False) -> dict[str, Any]:
     spans: list[list[tuple[datetime, datetime]]] = [[] for _ in order]
     for chunk in chunks:
         start, stop = (datetime.fromisoformat(chunk[k]) for k in ("start", "stop"))
-        require(start < stop, "chunk")
+        require(start.utcoffset() is not None and stop.utcoffset() is not None and start < stop, "chunk")
         for part in chunk["parts"]:
             idx = part["idx_item"]
             require(type(idx) is int and 0 <= idx < len(order), "chunk index")
@@ -387,6 +447,17 @@ def report(run: Path, *, partition: bool = False) -> dict[str, Any]:
         calibrations.add(calibration)
     require(hist.keys() == data["executed"].keys() == data["measured"].keys(), "members")
     require(len(calibrations) == 1, "between-circuit calibration change")
+    if block:
+        return dict(
+            job=job,
+            digests=digests,
+            family=block,
+            calibration=calibrations.pop(),
+            selector_lag=lag,
+            diagnostic_only=any(x[1]["flag"] for x in lag.values()),
+            timing=windows,
+            **selector_analysis.analyze(hist),
+        )
     analysis = gram_echo_analysis.analyze(hist)
     if partition:
         return dict(job=job, digests=digests, health=analysis["health"], partition=gram_echo_partition.partition(hist))

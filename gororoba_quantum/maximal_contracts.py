@@ -285,6 +285,8 @@ def _verify_isolation_contract() -> None:
             "pathion_gram_retention",
             "pathion_gram_context",
             "pathion_gram_echo",
+            "selector_response_a",
+            "selector_response_b",
             "pathion_kernel_map",
             "pathion_kernel_map_orientation",
             "pathion_kernel_map_orientation_merged",
