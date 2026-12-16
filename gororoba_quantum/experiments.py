@@ -516,6 +516,7 @@ def standalone_campaign_groups() -> list[Group]:
     They stay out of the default suite, so default replica placement is
     unchanged; plan() refuses to co-run a campaign with any other group.
     """
+    import selector_response
     from conditional_ramsey import conditional_ramsey_group
     from crossed_tile_template import crossed_group
     from diagnostic_controls import readout_delay_group, scaffold_ab_group
@@ -574,6 +575,7 @@ def standalone_campaign_groups() -> list[Group]:
         retention_group(),
         context_group(),
         echo_group(),
+        *(selector_response.group(f) for f in selector_response.FAMILIES),
         pathion_parallel_coset_group(),
         pathion_wide_coset_group(),
         pathion_wide_coset_d32_group(),
