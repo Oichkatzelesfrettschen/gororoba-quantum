@@ -1,5 +1,7 @@
 # Kingston selector response block B
 
+Superseded dry design. The 114-circuit cases replace these unsubmitted plans.
+
 Each block uses one default Open Plan Kingston job. The preceding
 [echo](../2026-12-15T074739.344655Z/ECHO.md) detects an XX excess.
 Changing the initial sign and delaying spectator preparation changes

@@ -15,7 +15,7 @@ import selector_response as d
 from gram_decoder import require
 
 ROOT = Path(__file__).resolve().parents[1] / "results/live"
-CASES = (ROOT / "2026-12-16T054811.274696Z", ROOT / "2026-12-16T054837.754177Z")
+CASES = (ROOT / "2026-12-16T060230.010745Z", ROOT / "2026-12-16T060257.026735Z")
 
 
 def replay(run: Path, index: int) -> dict[str, Any]:
@@ -35,10 +35,11 @@ def main() -> None:
     first = None
     if index and not args.plan:
         first = replay(Path(os.environ["SELECTOR_FIRST_RUN"]), 0)
-        require(first["health"] == "pass", "first block")
+        require(first["health"] == "pass" and not first["diagnostic_only"], "first block")
     if args.report:
         data = replay(args.report, index)
-        if first:
+        data["comparison"] = None
+        if first and data["health"] == "pass" and not data["diagnostic_only"]:
             data["comparison"] = selector_analysis.compare(first, data)
         print(json.dumps(data, indent=2, sort_keys=True, allow_nan=False))
     else:

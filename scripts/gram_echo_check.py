@@ -124,8 +124,21 @@ def response_programs(circuits: list[Any], pubs: list[dict[str, Any]], members: 
 def verify(case: Path, run: Path, planning: bool = False, block: str = "") -> float:
     require(not check_case_contract.check_case_dir(case, require_approval=not planning), "case approval")
     family = block or design.FAMILY
+    if block:
+        root = Path(__file__).resolve().parents[1]
+        paths = (
+            "scripts/gram_echo_check.py",
+            "scripts/selector_check.py",
+            "gororoba_quantum/selector_analysis.py",
+            "gororoba_quantum/selector_response.py",
+        )
+        require(
+            json.loads((case / "decision.json").read_bytes())
+            == {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in paths},
+            "decision sources",
+        )
     campaign = response if block else design
-    cap, expected, reserve = (39, 32, 69 if block == response.FAMILIES[0] else 30) if block else (190, 150, 30)
+    cap, expected, reserve = (39, 36, 69 if block == response.FAMILIES[0] else 30) if block else (190, 150, 30)
     case_id = "kingston-" + block.replace("_", "-") if block else "kingston-gram-echo"
     checker = "selector_check" if block else "gram_echo_check"
     draw = Path(__file__).resolve().parents[1] / campaign.DRAW
@@ -210,6 +223,9 @@ def verify(case: Path, run: Path, planning: bool = False, block: str = "") -> fl
         and ((0 < site["score"] <= 1) if block else (0.65 <= site["score"] <= 1)),
         "placement",
     )
+    if block:
+        first = group["members"][0]["replicas"][0]
+        require(abs(site["score"] - first["esp"] * first["coherence"]) < 1e-12, "first score")
     calibration = group["placed_qubit_calibration"]
     require(
         set(calibration) == set(map(str, campaign.LAYOUT))
@@ -336,7 +352,7 @@ def read_pub(
     counts = np.bincount(series, minlength=1 << width)
     arm, _, _, task = key.split("_", 3)
     if selector:
-        lag = [gram_contrasts.adjacency(series << 2, int(key.split("_")[2]) << 2)]
+        lag = [gram_contrasts.adjacency(series << 2, int(key.split("_")[2]) << 2), selector_analysis.dependence(series)]
     if task in preparations:
         j = preparations[task]
         lag = [gram_contrasts.adjacency(series, j)]
@@ -404,7 +420,7 @@ def report(run: Path, *, partition: bool = False, block: str = "") -> dict[str, 
     spans: list[list[tuple[datetime, datetime]]] = [[] for _ in order]
     for chunk in chunks:
         start, stop = (datetime.fromisoformat(chunk[k]) for k in ("start", "stop"))
-        require(start < stop, "chunk")
+        require(start.utcoffset() is not None and stop.utcoffset() is not None and start < stop, "chunk")
         for part in chunk["parts"]:
             idx = part["idx_item"]
             require(type(idx) is int and 0 <= idx < len(order), "chunk index")
@@ -438,6 +454,7 @@ def report(run: Path, *, partition: bool = False, block: str = "") -> dict[str, 
             family=block,
             calibration=calibrations.pop(),
             selector_lag=lag,
+            diagnostic_only=any(x[1]["flag"] for x in lag.values()),
             timing=windows,
             **selector_analysis.analyze(hist),
         )
