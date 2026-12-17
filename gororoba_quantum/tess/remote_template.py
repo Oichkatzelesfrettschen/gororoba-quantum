@@ -97,9 +97,11 @@ def cross_responses(fit_kernels: ArrayLike, injected_kernels: ArrayLike, masks: 
     keep = np.broadcast_to(keep, fit.shape)
     if not np.isfinite(fit).all() or not np.isfinite(injected).all():
         raise ValueError("nonfinite template")
-    fit_sum, injected_sum = fit.sum((1, 2)), injected.sum((1, 2))
-    if not (np.isfinite(fit_sum) & np.isfinite(injected_sum)).all():
-        raise ValueError("nonfinite template")
+    try:
+        with np.errstate(over="raise"):
+            fit_sum, injected_sum = fit.sum((1, 2)), injected.sum((1, 2))
+    except FloatingPointError:
+        raise ValueError("nonfinite template") from None
     if (fit_sum <= 0).any() or (injected_sum <= 0).any():
         raise ValueError("nonpositive template sum")
     unit = fit / fit_sum[:, None, None]
