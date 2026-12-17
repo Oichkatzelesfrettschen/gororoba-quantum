@@ -69,3 +69,9 @@ density comparison assumes spatial homogeneity. It gives neither a
 probability of isolation nor a veto outside the 20 selected fields.
 Savant times out without a report. Each reader receives the same
 static source snapshot even as corrections proceed separately.
+
+Nemotron also times out without a report. The five free selectors
+cover distinct eligible models in the checked Go and Zen listings.
+The direct NVIDIA routes lack verified free high-effort eligibility.
+The final focused suite passes 41 tests at both worker limits. Replaying
+the selected catalogs produces the same support table byte for byte.
