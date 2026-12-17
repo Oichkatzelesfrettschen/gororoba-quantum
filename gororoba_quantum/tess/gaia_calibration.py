@@ -113,6 +113,8 @@ def temporal_median(images: np.ndarray, mask: np.ndarray) -> tuple[np.ndarray, n
     bad = np.asarray(mask)
     if arr.ndim != 3 or arr.shape[0] == 0 or bad.shape != arr.shape or bad.dtype != bool:
         raise ValueError("invalid masked image cube")
+    if (arr == 0).all(axis=0).any():
+        raise ValueError("persistent zero pixel")
     valid = ~exposure_mask(arr, bad)
     any_valid = valid.any(axis=0)
     median = np.full(arr.shape[1:], np.nan, dtype=float)
@@ -466,6 +468,8 @@ def inject_moving_source(
 
     if arr.ndim != 3 or arr.shape[0] == 0 or bad.shape != arr.shape or bad.dtype != bool:
         raise ValueError("invalid masked image cube")
+    if (arr == 0).all(axis=0).any():
+        raise ValueError("persistent zero pixel")
     if base_track.shape != (len(arr), 2) or not np.isfinite(base_track).all():
         raise ValueError("invalid track")
     if isinstance(offset_px, (bool, np.bool_)) or float(offset_px) not in INJECTION_OFFSETS_PX:

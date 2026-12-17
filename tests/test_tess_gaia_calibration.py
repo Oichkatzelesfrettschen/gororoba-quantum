@@ -250,7 +250,7 @@ def test_injection_adversarial_failures():
         dtype=float,
     )
     mag = np.full(len(star_xy), 15.0, dtype=float)
-    images = np.zeros((2, size, size), dtype=float)
+    images = np.full((2, size, size), 5.0, dtype=float)
     for t in range(2):
         for x, y in star_xy:
             _add_gaussian(images[t], x, y, amp=200.0, sigma=1.0)
@@ -335,3 +335,24 @@ def test_template_geometry_errors_propagate():
     image[pixels[:, 1], pixels[:, 0]] = 1
     with pytest.raises(ValueError, match="invalid subpixel phase"):
         _exposure((image, np.zeros_like(image, dtype=bool), pixels, [0, 0.51]))
+
+
+def test_persistent_zero_veto_and_transient_control():
+    scene = _build_registration_scene()
+    scene[0][0, 0, 0] = 0
+    np.testing.assert_equal(register_gaia(*scene).passed, True)
+    scene[0][:, 0, 0] = 0
+    with pytest.raises(ValueError, match="persistent zero"):
+        register_gaia(*scene)
+    with pytest.raises(ValueError, match="persistent zero"):
+        inject_moving_source(*scene[:4], scene[-2], 0, 1, trial_centers=scene[-1])
+
+
+def test_registration_bright_band_and_sampled_path_limits():
+    images, mask, xy, mag, finite, ids, _, rev = _build_registration_scene()
+    mag[:4] = [10, 14, 9.99, 14.01]
+    finite[4] = False
+    path = np.array([xy[5] + [6, 0], xy[6] + [6.01, 0]])
+    result = register_gaia(images, mask, xy, mag, finite, ids, path, rev)
+    kept = set(result.train_residuals.identifiers + result.check_residuals.identifiers)
+    np.testing.assert_equal([s in kept for s in ids[:7]], [True, True, False, False, False, False, True])

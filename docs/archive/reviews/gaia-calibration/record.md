@@ -55,3 +55,17 @@ and the historical veto remain prerequisites. The rejected sector 66
 field at (797, 1858) appears in gaia-fields.tsv only. The smallest
 candidate cell count is 16. The larger proposed minimum of 26 fails
 in sector 12.
+
+Muse identifies a persistent-zero omission. The regression fails before
+the fix. Both registration and injection reject a pixel that stays at
+zero throughout the cube. A transient zero passes. Bright-band endpoints,
+motion eligibility and the sampled six-pixel exclusion have explicit
+controls. Joint matching can change which stars enter training. The
+hash split separates fitted values after this selection.
+
+The smallest count per area among the 526 translated candidates times
+the area of an 11-pixel disk is 108.26 (index 318). This exploratory
+density comparison assumes spatial homogeneity. It gives neither a
+probability of isolation nor a veto outside the 20 selected fields.
+Savant times out without a report. Each reader receives the same
+static source snapshot even as corrections proceed separately.
