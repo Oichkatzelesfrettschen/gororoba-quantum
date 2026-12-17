@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 from scipy.ndimage import map_coordinates
 
+import parallel
 from tess.calibration import fit_patch
 from tess.gaia_calibration import inject_moving_source
 from tess.remote_template import (
@@ -29,6 +30,11 @@ def _grid(sigma_x: float, sigma_y: float | None = None, wing: float = 0.0, shift
     return gy[:, None] * gx[None, :] - wing * halo
 
 
+def _grid_item(item) -> np.ndarray:
+    """Picklable form of _grid for parallel.ordered_map: (sigma_x, sigma_y, wing, shift)."""
+    return _grid(*item)
+
+
 def _oracle(grid: np.ndarray, phase) -> np.ndarray:
     """Independent sampler: the map_coordinates call of the common-support fit."""
     yy, xx = np.indices((11, 11))
@@ -38,7 +44,8 @@ def _oracle(grid: np.ndarray, phase) -> np.ndarray:
 
 
 def _distinct(count: int) -> np.ndarray:
-    return np.stack([_grid(0.8 + 0.07 * j, 1.3 - 0.05 * j, wing=0.05, shift=(0.3, -0.2)) for j in range(count)])
+    items = [(0.8 + 0.07 * j, 1.3 - 0.05 * j, 0.05, (0.3, -0.2)) for j in range(count)]
+    return np.stack(parallel.ordered_map(_grid_item, items))
 
 
 def test_signed_sampling_matches_fit_convention_on_asymmetric_distinct_grids():
@@ -110,7 +117,7 @@ def test_crop_agreement_alone_does_not_bound_field_response():
 
 def _gradient_kernels(positions, slope):
     """Signed kernels whose width grows linearly with column plus row, as about a focal-plane corner."""
-    grids = np.stack([_grid(1.0 + slope * (c + r) / 360.0) for c, r in positions])
+    grids = np.stack(parallel.ordered_map(_grid_item, [(1.0 + slope * (c + r) / 360.0,) for c, r in positions]))
     return epsf_patches(grids, np.zeros((len(grids), 2)), floor=False)[0]
 
 
