@@ -1,0 +1,51 @@
+# Prospective successor design for ED138 calibration in crowded fields. Design only.
+protocol = "ED138 remote-template calibration"
+predecessor = "ed138-calibration.toml"
+predecessor_sha256 = "f3ef5a9ff40186999b361d43f2ca04daaee2403dda3a86f1b055a5f0fe9a720a"
+gaia_support_sha256 = "e71a780095be648020db08aa5bc0a01011cecb7ecba2f7629dc24995f377e048"
+sectors = [12, 39, 66, 93, 104]
+target_camera_ccd = ["1-2", "1-2", "1-2", "1-2", "1-3"]
+primary = "bin_weighted"
+arms = ["median_equal", "bin_equal", "median_weighted", "bin_weighted"]
+template = "remote_crop_epsf"
+blind_search = "withheld"
+target_recovery = "withheld"
+
+[fields]
+camera = "target"
+ccds = "other three CCDs of the target camera"
+grid_step_px = 180
+fields_per_sector = 4
+max_density_ratio = 2.0
+density_g = [10, 18]
+rank = ["abs_log_density_ratio", "ccd", "column", "row"]
+require_registration_ceiling = true
+min_train_ceiling = 30
+min_check_ceiling = 30
+min_check_ceiling_per_quadrant = 5
+replace_failed_fields = false
+
+[remote]
+crops_per_field = 2
+gap_px = 11
+order = ["chebyshev", "manhattan", "column", "row"]
+injection_crop = 1
+stability_crop = 2
+epsf_factor = 2
+epsf_size = 11
+min_cross_response = 0.95
+max_cross_response = 1.05
+
+[injection]
+reference_electrons_per_second = 1.0
+flux_multipliers = [0.5, 1.0, 2.0]
+offsets_px = [-24, -12, 0, 12, 24]
+min_median_response = 0.9
+max_median_response = 1.1
+max_median_leakage = 0.05
+min_accepted_tracks_per_sector_per_level = 18
+
+[decision]
+max_abs_null_exclusive = 3.0
+max_false_fields = 0
+min_stable_fields_per_sector = 4
