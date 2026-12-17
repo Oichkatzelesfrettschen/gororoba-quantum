@@ -17,6 +17,7 @@ import parallel
 from tess.astrometry import propagate_catalog_positions
 from tess.calibration import registration_counts
 from tess.gaia_calibration import isolated_templates
+from tess.paired import on_science_pixels
 from tess.recovery import detector_count
 
 HERE = Path(__file__).resolve().parent
@@ -61,6 +62,11 @@ def reference(header, r):
         h = fits.Header.fromfile(f)
     if (h["CAMERA"], h["CCD"], h["DQUALITY"]) != (int(r["camera"]), int(r["ccd"]), 0):
         raise ValueError("wrong detector")
+    clock = ("TIMESYS", "TIMEREF", "TASSIGN", "TIMEUNIT", "BJDREFI", "BJDREFF", "TIMEPIXR")
+    if tuple(h.get(k) for k in clock) != ("TDB", "SOLARSYSTEM", "SPACECRAFT", "d", 2457000, 0, 0.5):
+        raise ValueError("ambiguous frame clock")
+    if not np.isfinite([h["TSTART"], h["TSTOP"], h["BARYCORR"]]).all() or h["TSTOP"] <= h["TSTART"]:
+        raise ValueError("invalid exposure interval")
     return WCS(h, naxis=2, fix=False), (h["TSTART"] + h["TSTOP"]) / 2 - h["BARYCORR"]
 
 
@@ -85,6 +91,27 @@ def selection(folder):
     used = set()
     selected = {}
     hulls = []
+    prior = {}
+    for s in SECTORS:
+        (original,) = [r for r in rows if key(r)[0] == s and r["reason"] == "original"]
+        frame, _ = reference(folder / f"{s:04}.hdr", original)
+        _, x, y = key(original)
+        width = int(original["width"])
+        expected = {
+            (s, i, j)
+            for i in range(x - 2160, x + 2161, 180)
+            for j in range(y - 2160, y + 2161, 180)
+            if on_science_pixels(i, j, width)
+        }
+        if expected != {key(r) for r in rows if key(r)[0] == s}:
+            raise ValueError("detector grid mismatch")
+        for tile in original["original_tiles"].split(","):
+            sector, left, bottom = map(int, tile.split("/"))
+            if sector != s:
+                raise ValueError("wrong original sector")
+            prior[tile] = outline(frame, dict(original, left=left, bottom=bottom, width=84))
+    if len(prior) != 20:
+        raise ValueError("missing retained tile")
     for s in SECTORS:
         group = [r for r in rows if key(r)[0] == s]
         (original,) = [r for r in group if r["reason"] == "original"]
@@ -92,6 +119,8 @@ def selection(folder):
         ref = int(original["inside"])
         order = []
         for r in group:
+            if any(r[k] != original[k] for k in ("camera", "ccd", "width")):
+                raise ValueError("inconsistent detector")
             if r["reason"] in ("original", "exclude-tile"):
                 if r["original_tiles"] == "-":
                     raise ValueError("missing tile exclusion")
@@ -101,6 +130,10 @@ def selection(folder):
             if index in used or len(qs) not in (2, 4):
                 raise ValueError("invalid cone identity")
             used.add(index)
+            pairs = {(q["band"], q["kind"]) for q in qs}
+            bands = ("full",) if len(qs) == 2 else ("low", "high")
+            if pairs != {(b, k) for b in bands for k in ("count", "rows")}:
+                raise ValueError("unpaired density queries")
             h = hashlib.sha256()
             for q in qs:
                 h.update(hashlib.sha256(q["adql"].encode()).digest() + bytes.fromhex(q["response_sha256"]))
@@ -124,6 +157,8 @@ def selection(folder):
             elif any(intersects(polygon, prior) for prior in hulls):
                 decision = "sky-overlap"
             else:
+                if any(intersects(polygon, tile) for tile in prior.values()):
+                    raise ValueError("selected field overlaps a retained tile")
                 decision = "selected"
                 hulls.append(polygon)
                 selected[k] = r
@@ -153,10 +188,14 @@ def census(item):
     for q, kind, query, response in zip(entries, ("count", "stars"), files[::2], files[1::2], strict=True):
         if q["kind"] != kind or q["adql"] != query.read_text() or q["response_sha256"] != digest(response):
             raise ValueError("changed Gaia motion receipt")
-    count = int(files[1].read_text().splitlines()[1])
+    with files[1].open(encoding="utf-8-sig") as response_file:
+        (count_row,) = csv.DictReader(response_file)
+    count = int(count_row["stars"])
     catalog = Table.read(files[3], format="ascii.csv")
     if any(np.ma.getmaskarray(catalog[k]).any() for k in ("source_id", "ra", "dec", "phot_g_mean_mag")):
         raise ValueError("missing Gaia values")
+    if catalog["source_id"].dtype.kind not in "iu" or (catalog["source_id"] <= 0).any():
+        raise ValueError("inexact source identifiers")
     ids = np.asarray(catalog["source_id"], dtype=np.int64)
     g = np.ma.asarray(catalog["phot_g_mean_mag"], dtype=float).filled(np.nan)
     sky = np.c_[catalog["ra"], catalog["dec"]]
@@ -204,12 +243,12 @@ def census(item):
 
 
 def main(folder):
-    records = parallel.ordered_map(census, [(folder, r) for r in selection(folder)])
+    records = parallel.ordered_map(census, [(folder, r) for r in selection(folder)], min_items=2)
     print(
         "sector",
         "left",
         "bottom",
-        "btjd",
+        "observer_tjd",
         "cone",
         "train",
         "check",

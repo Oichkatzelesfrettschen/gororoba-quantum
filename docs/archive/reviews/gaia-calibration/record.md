@@ -1,0 +1,46 @@
+# Gaia calibration review
+
+The T3 review covers the numerical image path and the catalog replay at
+a73004157. The acting review precedes the independent reads. The brief
+includes the protocol, changed Python, support rows and samples of
+the query and grid tables. Check the full tables by replay.
+
+The first synthetic Gaussian test expects an unbiased shift. The finite
+window gives (0.23736, -0.17096) for (0.35, -0.25). The corrected test
+evaluates the discrete moment and checks a separate integer shift.
+Mutual matches reject ties. The batch centroid calculation shares the
+same ring and nonnegative weights across registration and injection.
+
+Neon Medium and DeepSeek identify the conditional residual sample,
+trial-center omissions, clock convention and footprint checks.
+Require control centers, form all five translated trials internally
+and verify the header clock before subtracting BARYCORR. The table
+labels observer TJD. The replay reconstructs the grid and tests every
+selected hull against all 20 original 84-square tiles. The other
+20 excluded translations are candidates that intersect those tiles.
+Treating each entire rejected crop as observed would enlarge the veto.
+The comparison uses the first science extension after the primary HDU.
+
+Keep the three-pixel matching window and sampled path exclusions.
+A new match-fraction gate or segment interpolation would change the
+design. Fainter blends can bias a check centroid. Residuals describe
+matched stars only. Recompute masks after flux placement. Four surviving
+stars fail both the exposure check and the existing empirical template
+minimum. Tests cover masked stars, additional trials and nonfinite
+placement. Counts refer to complete input patches before normalization.
+
+The broad crop gives an upper bound. Tightening its edges cannot add
+stars. The two geometric checks share the catalog and WCS. Missing
+motion components default to zero in propagate_catalog_positions.
+The second-neighbor bound uses only witnesses with both components.
+The primary arm is bin_weighted in ed138-calibration.toml. The earlier
+paper citation has no role in the catalog calculation. Neither a
+Poisson model of crowding nor the adequacy of the photometric controls
+follows from the counts.
+
+The replay rejects a truncated frame header before emitting data.
+A fresh density reduction needs the raw responses. The stored ranks
+use the recorded original counts. Below-cut rows record a stopping
+decision and may also overlap. The sector order resolves overlapping
+ranks before field photometry. Neither the ranking nor the calibration
+result permits replacing a failed field.

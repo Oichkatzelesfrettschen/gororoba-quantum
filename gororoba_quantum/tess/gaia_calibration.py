@@ -130,21 +130,32 @@ def ring_centroid(
     y: int,
 ) -> np.ndarray | None:
     """Centroid a 3x3 patch with nonnegative weights above the 5x5 ring median."""
-    height, width = image.shape
-    if not (2 <= x < width - 2 and 2 <= y < height - 2):
-        return None
-    patch5 = image[y - 2 : y + 3, x - 2 : x + 3]
-    bad5 = contaminated[y - 2 : y + 3, x - 2 : x + 3]
-    if bad5.any() or not np.isfinite(patch5).all():
-        return None
-    ring_median = float(np.median(patch5[_RING_5X5]))
-    weights = np.maximum(patch5[1:4, 1:4] - ring_median, 0.0)
-    total = float(weights.sum())
-    if not np.isfinite(total) or total <= 0.0:
-        return None
-    dx = float((weights * _OFFSETS_3[None, :]).sum() / total)
-    dy = float((weights * _OFFSETS_3[:, None]).sum() / total)
-    return np.array([x + dx, y + dy], dtype=float)
+    keep, centers = _centroids(image, contaminated, np.array([[x, y]]))
+    return centers[0] if keep[0] else None
+
+
+def _centroids(image, contaminated, points):
+    """Evaluate ring-subtracted moments in a batch, keeping the input order."""
+    h, w = image.shape
+    keep = ((points >= 2) & (points < [w - 2, h - 2])).all(axis=1)
+    index = np.flatnonzero(keep)
+    x, y = points[index].T
+    d = np.arange(-2, 3)
+    where = (y[:, None, None] + d[None, :, None], x[:, None, None] + d)
+    patches = image[where]
+    clean = ~contaminated[where].any((1, 2)) & np.isfinite(patches).all((1, 2))
+    patches = patches[clean]
+    index = index[clean]
+    ring = np.median(patches[:, _RING_5X5], axis=1)
+    weights = np.maximum(patches[:, 1:4, 1:4] - ring[:, None, None], 0.0)
+    totals = weights.sum((1, 2))
+    valid = np.isfinite(totals) & (totals > 0)
+    weights = weights[valid]
+    index = index[valid]
+    keep[:] = False
+    keep[index] = True
+    moments = np.column_stack(((weights * _OFFSETS_3).sum((1, 2)), (weights * _OFFSETS_3[:, None]).sum((1, 2))))
+    return keep, points[index] + moments / totals[valid, None]
 
 
 def _find_isolated_maxima(image: np.ndarray, contaminated: np.ndarray) -> np.ndarray:
@@ -262,15 +273,10 @@ def register_gaia(
     check_ids: list[str] = []
     check_cat: list[np.ndarray] = []
     check_meas: list[np.ndarray] = []
-    rejected_centroids = 0
-
-    for cand_i, max_j in pairs:
-        mx, my = int(maxima[max_j, 0]), int(maxima[max_j, 1])
-        centroid = ring_centroid(median_image, contaminated, mx, my)
-        if centroid is None:
-            rejected_centroids += 1
-            continue
-        src_idx = int(eligible_idx[cand_i])
+    candidates, peaks = np.asarray(pairs, dtype=int).reshape(-1, 2).T
+    valid, centroids = _centroids(median_image, contaminated, maxima[peaks])
+    rejected_centroids = int((~valid).sum())
+    for src_idx, centroid in zip(eligible_idx[candidates[valid]], centroids, strict=True):
         src_id = ids[src_idx]
         if sha256_is_odd(src_id):
             check_ids.append(src_id)
@@ -410,43 +416,25 @@ def select_exposure_template_stars(
 
 def _patches(img, contaminated, points):
     height, width = img.shape
-    patches = []
-    centers = []
-    for x, y in points:
-        ix = int(round(float(x)))
-        iy = int(round(float(y)))
-        if not (
-            TEMPLATE_INPUT_HALF <= ix < width - TEMPLATE_INPUT_HALF
-            and TEMPLATE_INPUT_HALF <= iy < height - TEMPLATE_INPUT_HALF
-        ):
-            continue
-        bad19 = contaminated[
-            iy - TEMPLATE_INPUT_HALF : iy + TEMPLATE_INPUT_HALF + 1,
-            ix - TEMPLATE_INPUT_HALF : ix + TEMPLATE_INPUT_HALF + 1,
-        ]
-        if bad19.any():
-            continue
-        centroid = ring_centroid(img, contaminated, ix, iy)
-        if centroid is None:
-            continue
-        local_center = centroid - np.array([ix - TEMPLATE_INPUT_HALF, iy - TEMPLATE_INPUT_HALF], dtype=float)
-        if (np.abs(local_center - TEMPLATE_INPUT_HALF) > 0.5).any():
-            continue
-        patch19 = img[
-            iy - TEMPLATE_INPUT_HALF : iy + TEMPLATE_INPUT_HALF + 1,
-            ix - TEMPLATE_INPUT_HALF : ix + TEMPLATE_INPUT_HALF + 1,
-        ]
-        patches.append(patch19)
-        centers.append(local_center)
-
-    if not patches:
-        return np.empty((0, 19, 19), dtype=float), np.empty((0, 2), dtype=float)
-    return np.stack(patches, axis=0), np.stack(centers, axis=0)
+    half = TEMPLATE_INPUT_HALF
+    rounded = np.rint(points)
+    inside = ((rounded >= half) & (rounded < [width - half, height - half])).all(1)
+    pixels = rounded[inside].astype(int)
+    valid, centroids = _centroids(img, contaminated, pixels)
+    pixels = pixels[valid]
+    x, y = pixels.T
+    d = np.arange(-half, half + 1)
+    where = (y[:, None, None] + d[None, :, None], x[:, None, None] + d)
+    delta = centroids - pixels
+    clean = ~contaminated[where].any((1, 2)) & (np.abs(delta) <= 0.5).all(1)
+    return img[where][clean], delta[clean] + half
 
 
 def _exposure(item):
     image, bad, points, phase = item
     stars, centers = _patches(image, bad, points)
+    if len(stars) < 5:
+        return None, len(stars)
     try:
         return empirical_template(stars, centers, phase), len(stars)
     except ValueError:
@@ -463,9 +451,13 @@ def inject_moving_source(
     flux: float,
     *,
     normal: np.ndarray | None = None,
-    trial_centers: np.ndarray | None = None,
+    trial_centers: np.ndarray,
 ) -> InjectionResult:
-    """Inject one moving source into an independent copy of calibrated exposures before binning."""
+    """Inject into a fresh copy before binning. Supply all sampled control and reverse centers.
+
+    Placement needs finite input. Detector masks and saturation apply again to
+    the injected images downstream. A valid copy does not certify usable flux.
+    """
     arr = np.asarray(images, dtype=float)
     bad = np.asarray(mask)
     base_track = np.asarray(track, dtype=float)
@@ -486,11 +478,10 @@ def inject_moving_source(
             raise ValueError("invalid forward normal")
     shifted = base_track + float(offset_px) * expected
     trials = np.vstack([base_track + d * expected for d in INJECTION_OFFSETS_PX])
-    if trial_centers is not None:
-        extra = np.asarray(trial_centers, dtype=float)
-        if extra.ndim != 2 or extra.shape[1] != 2 or not np.isfinite(extra).all():
-            raise ValueError("invalid trial centers")
-        trials = np.vstack((trials, extra))
+    extra = np.asarray(trial_centers, dtype=float)
+    if extra.ndim != 2 or extra.shape[1] != 2 or not len(extra) or not np.isfinite(extra).all():
+        raise ValueError("invalid trial centers")
+    trials = np.vstack((trials, extra))
     pos = np.asarray(xy, dtype=float)
     isolated = isolated_templates(pos, magnitude)
     points = pos[isolated]
@@ -509,7 +500,7 @@ def inject_moving_source(
         (frame, flags, points, phase)
         for frame, flags, phase in zip(arr, exposure_mask(arr, bad), shifted - rounded, strict=True)
     ]
-    results = parallel.ordered_map(_exposure, items)
+    results = parallel.ordered_map(_exposure, items, min_items=2)
     counts = tuple(count for _, count in results)
     if any(k is None for k, _ in results):
         return rejected("missing_template", counts)

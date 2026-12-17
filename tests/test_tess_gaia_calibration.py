@@ -212,12 +212,24 @@ def test_exposure_template_and_prebinning_injection():
     unit_n = forward_normal(track)
     np.testing.assert_allclose(unit_n, [0.0, 1.0])
 
-    result = inject_moving_source(images, mask, star_xy, mag, track, offset_px=12.0, flux=2.0)
+    result = inject_moving_source(images, mask, star_xy, mag, track, trial_centers=track, offset_px=12.0, flux=2.0)
     np.testing.assert_equal(result.valid, True)
     np.testing.assert_equal(result.failure_reasons, ())
     np.testing.assert_equal(result.images is not None, True)
     np.testing.assert_equal(result.templates is not None, True)
     np.testing.assert_equal(result.template_star_counts, (6, 6, 6))
+    flagged = mask.copy()
+    for x, y in star_xy[:2].astype(int):
+        flagged[0, y, x] = True
+    sparse = inject_moving_source(images, flagged, star_xy, mag, track, 12.0, 2.0, trial_centers=track)
+    np.testing.assert_equal(sparse.failure_reasons, ("missing_template",))
+    np.testing.assert_equal(sparse.template_star_counts, (4, 6, 6))
+    blocked = inject_moving_source(images, mask, star_xy, mag, track, 12.0, 2.0, trial_centers=star_xy)
+    np.testing.assert_equal(blocked.failure_reasons, ("missing_template",))
+    damaged = images.copy()
+    damaged[0, 62, 55] = np.nan
+    lost = inject_moving_source(damaged, mask, star_xy, mag, track, 12.0, 2.0, trial_centers=track)
+    np.testing.assert_equal(lost.failure_reasons, ("nonfinite_placement",))
     # Original exposures must remain untouched.
     np.testing.assert_array_equal(images, original_copy)
 
@@ -246,7 +258,9 @@ def test_injection_adversarial_failures():
 
     # 1. Clipped placement near top edge (y=118 + 0 > 114).
     edge_track = np.array([[60.0, 117.0], [62.0, 117.0]], dtype=float)
-    clipped = inject_moving_source(images, mask, star_xy, mag, edge_track, offset_px=0.0, flux=1.0)
+    clipped = inject_moving_source(
+        images, mask, star_xy, mag, edge_track, trial_centers=edge_track, offset_px=0.0, flux=1.0
+    )
     np.testing.assert_equal(clipped.valid, False)
     np.testing.assert_equal("clipped_placement" in clipped.failure_reasons, True)
     np.testing.assert_equal(clipped.images is None, True)
@@ -255,7 +269,9 @@ def test_injection_adversarial_failures():
     crowded_xy = np.vstack((star_xy, [[25.0, 20.0]]))
     crowded_mag = np.append(mag, 17.5)
     mid_track = np.array([[55.0, 50.0], [57.0, 50.0]], dtype=float)
-    missing = inject_moving_source(images, mask, crowded_xy, crowded_mag, mid_track, offset_px=0.0, flux=1.0)
+    missing = inject_moving_source(
+        images, mask, crowded_xy, crowded_mag, mid_track, trial_centers=mid_track, offset_px=0.0, flux=1.0
+    )
     np.testing.assert_equal(missing.valid, False)
     np.testing.assert_equal("missing_template" in missing.failure_reasons, True)
     np.testing.assert_equal(missing.images is None, True)
@@ -266,9 +282,9 @@ def test_injection_adversarial_failures():
 
     # 4. Invalid flux, offset, and zero chord raise ValueError.
     with pytest.raises(ValueError, match="flux"):
-        inject_moving_source(images, mask, star_xy, mag, mid_track, offset_px=0.0, flux=True)
+        inject_moving_source(images, mask, star_xy, mag, mid_track, trial_centers=mid_track, offset_px=0.0, flux=True)
     with pytest.raises(ValueError, match="offset"):
-        inject_moving_source(images, mask, star_xy, mag, mid_track, offset_px=5.0, flux=1.0)
+        inject_moving_source(images, mask, star_xy, mag, mid_track, trial_centers=mid_track, offset_px=5.0, flux=1.0)
     with pytest.raises(ValueError, match="zero chord"):
         forward_normal(np.array([[50.0, 50.0], [50.0, 50.0]], dtype=float))
 
@@ -285,7 +301,15 @@ def test_tied_matches_and_nonfinite_support():
     np.testing.assert_array_equal(bad, [[True]])
     with pytest.raises(ValueError, match="normal"):
         inject_moving_source(
-            cube, np.zeros_like(cube, dtype=bool), center, [15.0], tied, 0.0, 1.0, normal=np.array([0.0, 1.0])
+            cube,
+            np.zeros_like(cube, dtype=bool),
+            center,
+            [15.0],
+            tied,
+            0.0,
+            1.0,
+            trial_centers=tied,
+            normal=np.array([0.0, 1.0]),
         )
 
 

@@ -20,7 +20,7 @@ row break ties.
 Independent sector rankings produce overlapping sky coverage.
 Sector 39 at (1802, 1674) shares 4,566 source IDs with sector 66
 at (797, 1858). Before inspecting field flux, resolve cross-sector
-ties in parameter-file sector order. Reject intersections of projected
+overlaps in parameter-file sector order. Reject intersections of projected
 convex hulls against earlier selections. This implementation choice
 skips ranks 1 and 5 in sector 66. Ranks 2, 3, 4 and 6 enter.
 The other sectors retain ranks 1 through 4. The remaining 354 fields
@@ -40,7 +40,7 @@ masks and centroids remove matches.
 [The support table](gaia-support.tsv) tests 91,219 in-crop sources
 with 14 < G <= 16. The farthest second nearest source with both
 motions measured lies within 1.816 pixels. At most one of the two
-sources can be the candidate. An independent geometric check counts
+sources can be the candidate. A second geometric check on the same catalog counts
 at least 16 finite-motion sources in every occupied candidate cell
 of side seven pixels. Its diagonal is less than the forbidden
 11 pixels. Either check rules out isolation.
@@ -79,3 +79,14 @@ the recorded counts. It reprojects the selected cones only. Compare
 integer outcomes exactly across platforms. WCS floating-point distances
 can differ in their last digits. The registration and injection tests
 use synthetic images. Prospective photometry remains unopened.
+
+## Scope of the image checks
+
+Registration reports residuals conditional on the three-pixel mutual
+match. This truncates the error sample. Keep the unmatched counts and
+both maps. Use every sampled exposure center for both directions and
+supply all additional trial centers before injection. The exclusion
+uses sampled centers and makes no claim about continuous paths.
+The finite centroid window shrinks fractional offsets even for an
+ideal Gaussian. Unit-sum injection checks flux conservation alone.
+Recompute saturation and support after injection and before scoring.
