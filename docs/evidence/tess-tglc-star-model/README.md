@@ -446,6 +446,7 @@ describes the boundary tests and the limits of the comparison.
 
 [The ED138 calibration protocol](ed138-calibration.md) defines the next controlled comparison and keeps blind scoring closed.
 [Gaia calibration support](gaia-calibration.md) records the catalog veto before photometry.
+[Remote-template calibration](remote-template-calibration.md) replaces isolated-star injection templates with remote-crop ePSFs for crowded fields.
 
 The [registration census](registration-support.md) gives the check-star
 ceilings for all five fields. The [review](../../archive/reviews/tess-calibration/record.md)
