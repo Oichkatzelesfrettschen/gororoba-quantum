@@ -1,5 +1,7 @@
 """ED138 injection templates sampled from an ePSF fitted on a remote crop of the same exposure."""
 
+from collections.abc import Iterable, Sequence
+
 import numpy as np
 
 from .gaia_calibration import (
@@ -102,7 +104,9 @@ def stability(grids_a, grids_b, phases):
     return passed, medians, int(both.sum())
 
 
-def remote_crops(field, candidates, width, count=2):
+def remote_crops(
+    field: Sequence[int], candidates: Iterable[Sequence[int]], width: int, count: int = 2
+) -> tuple[tuple[int, int], ...]:
     """Choose count mutually disjoint crops nearest a field, each separated from it and each other by the gap.
 
     Origins are integer lower-left (column, row) pixels of equal squares. Order by Chebyshev
@@ -110,18 +114,22 @@ def remote_crops(field, candidates, width, count=2):
     """
     if type(width) is not int or width <= 0 or type(count) is not int or count <= 0:
         raise ValueError("invalid crop geometry")
-    origin = tuple(field)
-    points = [tuple(c) for c in candidates]
-    if len(origin) != 2 or any(type(v) is not int for v in origin):
+    raw_origin = tuple(field)
+    raw_points = [tuple(c) for c in candidates]
+    if len(raw_origin) != 2 or any(type(v) is not int for v in raw_origin):
         raise ValueError("invalid field origin")
-    if len(set(points)) != len(points) or any(len(p) != 2 or any(type(v) is not int for v in p) for p in points):
+    if len(set(raw_points)) != len(raw_points) or any(
+        len(p) != 2 or any(type(v) is not int for v in p) for p in raw_points
+    ):
         raise ValueError("invalid candidate origins")
+    origin = (raw_origin[0], raw_origin[1])
+    points = [(p[0], p[1]) for p in raw_points]
     reach = width + REMOTE_GAP_PX
 
-    def apart(p, r):
+    def apart(p: tuple[int, int], r: tuple[int, int]) -> bool:
         return max(abs(p[0] - r[0]), abs(p[1] - r[1])) >= reach
 
-    def key(p):
+    def key(p: tuple[int, int]) -> tuple[int, int, int, int]:
         dx, dy = abs(p[0] - origin[0]), abs(p[1] - origin[1])
         return max(dx, dy), dx + dy, p[0], p[1]
 
