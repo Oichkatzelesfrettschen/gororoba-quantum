@@ -32,6 +32,7 @@ min_check_ceiling_per_quadrant = 5
 min_median_selected_density_ratio = 0.75
 max_bright_ratio = 2.0
 replace_failed_fields = false
+min_feasible_sectors_forecast = 4
 
 [remote]
 crop_width = "field width"
@@ -45,8 +46,12 @@ epsf_size = 11
 min_fit_pixels = 60
 min_cross_response = 0.95
 max_cross_response = 1.05
-stability_support = "field B1 common-support mask per bin"
-field_gate = "field B1 grid against the injected crop on the same masks"
+crop_gate = "lower against upper crop, signed, full aperture, per bin at the bin-mean track phase"
+field_gate = "field B1 against lower crop, signed, B1 common-support mask per bin"
+template_term = "field B1 signed against lower crop floored, B1 mask per bin"
+injection_grid = "crop grid of the exposure bin at the exposure phase, joined on cadence number"
+require_empty_pixel_and_source_intersections = true
+require_bracketing_pair_before_ranking = true
 
 [injection]
 reference_electrons_per_second = 1.0

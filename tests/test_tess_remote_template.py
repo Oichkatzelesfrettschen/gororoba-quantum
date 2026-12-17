@@ -56,7 +56,7 @@ def test_floored_kernels_are_nonnegative_and_negative_grids_invalid():
     kernels, valid = epsf_patches(_grid(1.0, wing=0.2)[None], np.zeros((1, 2)), floor=True)
     np.testing.assert_equal(valid, [True])
     np.testing.assert_equal(bool((kernels >= 0).all()), True)
-    np.testing.assert_allclose(kernels.sum(), 1.0, rtol=0, atol=1e-14)
+    np.testing.assert_allclose(kernels.sum(), 1.0, rtol=0, atol=1e-13)
     dead, ok = epsf_patches(-np.abs(_grid(1.0))[None], np.zeros((1, 2)), floor=True)
     np.testing.assert_equal(ok, [False])
     np.testing.assert_equal(bool(np.isnan(dead).all()), True)

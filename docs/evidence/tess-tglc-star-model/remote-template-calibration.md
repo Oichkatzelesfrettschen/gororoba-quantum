@@ -14,14 +14,14 @@ The second nearest source lies within 1.816 pixels of every candidate,
 against an 11-pixel veto. The density-matching rule selects fields
 with that crowding, so an isolated-star template rarely exists there.
 
-The vendored star model fits every Gaia star jointly in each exposure:
-one shared ePSF grid and three background terms, with positions and
-flux ratios fixed by Gaia. A simultaneous fit under the same Gaia
+The vendored star model fits every Gaia star jointly in each three-hour
+bin: one shared ePSF grid and three background terms, with positions
+and flux ratios fixed by Gaia. A simultaneous fit under the same Gaia
 constraints repeats that model, whose five-sector control failed in
 [the bounded refit](support-refit.md). A fit with free per-star fluxes
 is a different design and stays outside this protocol. This protocol
 changes the source of the injected shape. Each field takes its kernel
-from an ePSF fitted on pixels disjoint from it in the same exposure.
+from an ePSF fitted on pixels disjoint from it in the same bin.
 
 ## Response decomposition
 
@@ -37,7 +37,8 @@ The injection adds per-exposure kernels along a moving track, and the
 fit reads three-hour bins. Three references separate the losses:
 
 1. Template term: `cross_responses` of the field's signed B1 kernel
-   against the injected kernel at the bin's phase, on the bin's mask.
+   against the floored lower-crop kernel, the shape actually injected,
+   at the bin-mean phase of the track, on the bin's B1 mask.
 2. Injection-only response: bin the injected-minus-original images and
    fit them through the unchanged B1 pipeline with the original masks
    and weights. This adds intrabin motion and binning to the template term.
@@ -45,7 +46,10 @@ fit reads three-hour bins. Three references separate the losses:
    amplitudes on the full images.
 
 The ratio of measured to injection-only response isolates temporal
-background subtraction, masks and star residuals. The template term
+background subtraction, masks and star residuals. The injected kernel
+and the fit template come from the same ePSF estimator, so the injection
+response measures loss relative to that estimator, not fidelity to the
+true PSF. The template term
 needs the field's fitted grid, so it is computed after the field's star
 fit and before any track is scored.
 
@@ -63,12 +67,14 @@ detector position. In sector 104 the eligible CCDs include CCD 2, the
 target CCD of the other four sectors; the sky-footprint test, never the
 CCD label, decides overlap.
 
-Before any flux, require the registration catalog ceilings of
+Before any flux, require a bracketing crop pair from `remote_crops` among
+eligible grid squares, and the registration catalog ceilings of
 [registration support](registration-support.md), physical-edge convention,
 to reach 30 training, 30 check and five check stars per quadrant. Rank by
 absolute log density ratio, then CCD, column and row. Select the first
 four disjoint eligible fields per sector. Commit the candidate table,
-queries, counts and hashes before opening light curves. Never replace a
+queries with their UTC times, counts and hashes before opening light
+curves. Never replace a
 failed field. Fewer than four eligible fields withhold the sector.
 
 The ceiling selects for isolated G 10 to 14 stars and so favors the
@@ -86,9 +92,12 @@ least width + 11 pixels from the field and from the other crop in
 Chebyshev distance, which leaves an 11-pixel unused gap. Shorter v comes
 first, then the column axis before the row axis. Each crop is fully
 illuminated and outside every exclusion above. Fit each crop with the
-frozen star model on the exposure WCS without a separate translation.
-The lower crop supplies the injected kernel. Join crop grids to images
-on cadence identifiers.
+frozen star model, per three-hour bin, on the WCS without a separate
+translation. Record the pixel and contributing source-ID intersections
+between field and crops; both must be empty. The lower crop supplies
+the injected kernel: each exposure takes the crop grid of its bin,
+sampled at the exposure's own phase, and joins its image on the cadence
+number.
 
 Hypothesis: to first order in a smooth PSF gradient, the field's PSF is
 the mean of a bracketing pair, so disagreement between the crops
@@ -96,14 +105,15 @@ measures the gradient across the field. A pair on one side cannot: in a
 gradient along column plus row, the lower-left pair agrees while both
 crops miss the field (tests/test_tess_remote_template.py).
 
-Two gates use `stability` on the field's B1 common-support mask of each
-bin, with signed kernels at the bin phase. Every bin needs finite kernels
-and admitted support; one gap fails the field.
+Two gates call `stability` per bin with signed kernels at the bin-mean
+phase of the center track. Every bin needs finite kernels and admitted
+support; one gap fails the field.
 
-1. Crop gate, before field flux: the crops against each other on the
-   full aperture.
+1. Crop gate, before field flux: the two crops against each other on
+   the full 11 by 11 aperture.
 2. Field gate, after the field's star fit and before any score: the
-   field B1 kernel against the injected crop kernel on the bin masks.
+   field B1 kernel against the lower-crop kernel on each bin's B1
+   common-support mask.
 
 Each gate requires both direction medians in [0.95, 1.05] and records
 the 10th and 90th percentiles. The field gate catches what the crop gate
@@ -124,6 +134,12 @@ withholds the method.
 ## Predictions and falsifiers
 
 These forecasts precede every Gaia query and flux read on the new fields.
+
+0. At least four of five sectors yield four eligible fields that pass
+   the density-balance rule. Hypothesis: one in five earlier fields met
+   the ceiling, and three CCDs offer about 360 grid squares per sector.
+   Fewer sectors refute the feasibility of the ceiling under density
+   matching, and the design then withholds without measuring the method.
 
 1. All 20 fields pass both remote gates. A failure refutes slow ePSF
    variation across a CCD at the 180-pixel scale for that sector.
