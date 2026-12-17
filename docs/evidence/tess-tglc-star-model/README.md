@@ -445,6 +445,7 @@ describes the boundary tests and the limits of the comparison.
 [The detector-bounded ED138 refit](support-refit.md) retains both aperture rules and five-sector scores.
 
 [The ED138 calibration protocol](ed138-calibration.md) defines the next controlled comparison and keeps blind scoring closed.
+[Gaia calibration support](gaia-calibration.md) records the catalog veto before photometry.
 
 The [registration census](registration-support.md) gives the check-star
 ceilings for all five fields. The [review](../../archive/reviews/tess-calibration/record.md)
