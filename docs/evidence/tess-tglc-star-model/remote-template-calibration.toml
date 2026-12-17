@@ -2,9 +2,10 @@
 protocol = "ED138 remote-template calibration"
 predecessor = "ed138-calibration.toml"
 predecessor_sha256 = "f3ef5a9ff40186999b361d43f2ca04daaee2403dda3a86f1b055a5f0fe9a720a"
-gaia_support_sha256 = "e71a780095be648020db08aa5bc0a01011cecb7ecba2f7629dc24995f377e048"
+gaia_support_tsv_sha256 = "e71a780095be648020db08aa5bc0a01011cecb7ecba2f7629dc24995f377e048"
 sectors = [12, 39, 66, 93, 104]
-target_camera_ccd = ["1-2", "1-2", "1-2", "1-2", "1-3"]
+camera = 1
+target_ccd = [2, 2, 2, 2, 3]
 primary = "bin_weighted"
 arms = ["median_equal", "bin_equal", "median_weighted", "bin_weighted"]
 template = "remote_crop_epsf"
@@ -12,29 +13,40 @@ blind_search = "withheld"
 target_recovery = "withheld"
 
 [fields]
-camera = "target"
-ccds = "other three CCDs of the target camera"
+ccds = "camera 1 CCDs other than target_ccd"
+grid_anchor = "first science pixel of each CCD"
 grid_step_px = 180
+crop_width_px_in_sector_order = [140, 140, 140, 108, 140]
 fields_per_sector = 4
 max_density_ratio = 2.0
 density_g = [10, 18]
+bright_g = [10, 14]
 rank = ["abs_log_density_ratio", "ccd", "column", "row"]
+sector_order = [12, 39, 66, 93, 104]
+exclude = ["prior tiles", "gaia-fields.tsv projections", "earlier selections in sector order", "sky overlap"]
 require_registration_ceiling = true
+registration_edge = "physical"
 min_train_ceiling = 30
 min_check_ceiling = 30
 min_check_ceiling_per_quadrant = 5
+min_median_selected_density_ratio = 0.75
+max_bright_ratio = 2.0
 replace_failed_fields = false
 
 [remote]
-crops_per_field = 2
+crop_width = "field width"
+placement = "symmetric about the field"
 gap_px = 11
-order = ["chebyshev", "manhattan", "column", "row"]
-injection_crop = 1
-stability_crop = 2
+order = ["chebyshev", "manhattan", "column_axis_first", "row_component"]
+injection_crop = "lower"
+registration = "exposure WCS without a separate translation"
 epsf_factor = 2
 epsf_size = 11
+min_fit_pixels = 60
 min_cross_response = 0.95
 max_cross_response = 1.05
+stability_support = "field B1 common-support mask per bin"
+field_gate = "field B1 grid against the injected crop on the same masks"
 
 [injection]
 reference_electrons_per_second = 1.0
@@ -44,6 +56,8 @@ min_median_response = 0.9
 max_median_response = 1.1
 max_median_leakage = 0.05
 min_accepted_tracks_per_sector_per_level = 18
+injection_only_reference = "binned injected minus original through the B1 fit"
+min_median_measured_to_injection_only = 0.9
 
 [decision]
 max_abs_null_exclusive = 3.0
