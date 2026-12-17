@@ -437,7 +437,9 @@ def _exposure(item):
         return None, len(stars)
     try:
         return empirical_template(stars, centers, phase), len(stars)
-    except ValueError:
+    except ValueError as exc:
+        if str(exc) not in {"insufficient empirical stars", "invalid empirical template"}:
+            raise
         return None, len(stars)
 
 

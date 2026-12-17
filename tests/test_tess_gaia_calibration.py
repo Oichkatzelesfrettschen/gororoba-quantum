@@ -325,3 +325,13 @@ def test_vertical_bleed_and_template_isolation():
         isolated_templates([[0, 0], [11, 0], [40, 0], [70, 0]], [15, 18, 16, 14]), [False, False, True, False]
     )
     np.testing.assert_array_equal(isolated_templates([[0, 0], [11.01, 0]], [15, 18]), [True, False])
+
+
+def test_template_geometry_errors_propagate():
+    from tess.gaia_calibration import _exposure
+
+    image = np.zeros((50, 100))
+    pixels = np.array([[10, 20], [27, 20], [44, 20], [61, 20], [78, 20]])
+    image[pixels[:, 1], pixels[:, 0]] = 1
+    with pytest.raises(ValueError, match="invalid subpixel phase"):
+        _exposure((image, np.zeros_like(image, dtype=bool), pixels, [0, 0.51]))

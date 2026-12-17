@@ -44,3 +44,14 @@ use the recorded original counts. Below-cut rows record a stopping
 decision and may also overlap. The sector order resolves overlapping
 ranks before field photometry. Neither the ranking nor the calibration
 result permits replacing a failed field.
+
+HY identifies an overly broad template exception handler. Invalid
+geometry and phase now propagate. Only a lack of usable stars or a
+failed normalization withholds the template. Inject on the forward
+track once, then evaluate reversal on the same images with the same
+normal. Reinjecting on the reversed path would change the control.
+Registration consumes projected positions. The separate timing check
+and the historical veto remain prerequisites. The rejected sector 66
+field at (797, 1858) appears in gaia-fields.tsv only. The smallest
+candidate cell count is 16. The larger proposed minimum of 26 fails
+in sector 12.
