@@ -45,3 +45,11 @@ the checkout and read the repository guide alone.
 Advisor, read last on 1ad8381d3, held the freeze on five design points, each fixed in the following commit: one support per gate (crop gate on the full aperture before field flux, field gate on bin masks after the star fit); the bin cadence of the star fit against per-exposure injection (each exposure takes its bin's crop grid at its own phase); signed kernels in the gates against the floored kernel in the template term; a bracketing pair as a field-eligibility condition before ranking; and a feasibility forecast (prediction 0) for a ceiling that could only withhold. It also named the scope sentence on the shared estimator and the missing record rows above.
 
 Validation on the compute workstation, Python 3.14.7 with the pinned requirements: `ci/pinned_tool.py` ruff check, format and mypy exit 0; pytest on the four TESS test files, 42 passed, exit 0; `scripts/check_markdown_links.py` resolves every link. The final head and its run appear in the pull request.
+
+Hosted Codex round on 5470e87e4, requested once through
+`scripts/codex_review_request.sh`: one P1 finding. The test fixtures built
+ePSF grids in serial loops, against the process-pool rule of
+`gororoba_quantum/parallel.py`. Survives. Fixed in d60196287: `_distinct` and
+`_gradient_kernels` map through `parallel.ordered_map`; the four TESS test
+files pass, 42 tests, and all ten hosted checks pass on d60196287. The pull
+request merged at 8c9a1f4f9 on the owner's word.
