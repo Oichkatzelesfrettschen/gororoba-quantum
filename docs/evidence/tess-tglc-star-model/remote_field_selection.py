@@ -83,8 +83,17 @@ def fetch_header(item):
             data = response.read(HEADER_BYTES + 1)
         if len(data) != HEADER_BYTES:
             raise ValueError("short frame header")
-        path.write_bytes(data)
+        write_atomic(path, data)
     return digest(path)
+
+
+def committed_frames():
+    """Header digests of the committed frame table, keyed by (sector, CCD); empty before the first run."""
+    path = HERE / "remote-field-frames.tsv"
+    if not path.is_file():
+        return {}
+    with path.open() as f:
+        return {(int(r["sector"]), int(r["ccd"])): r["sha256"] for r in csv.DictReader(f, delimiter="\t")}
 
 
 def headers(folder):
@@ -95,6 +104,9 @@ def headers(folder):
     for s in SECTORS:
         if digests[s, TARGET_CCD[s]] != retained[s]:
             raise ValueError("retained frame changed")
+    committed = committed_frames()
+    if any(committed.get(k, d) != d for k, d in digests.items()):
+        raise ValueError("frame header differs from the committed frame table")
     print("sector", "camera", "ccd", "key", "bytes", "sha256", sep="\t")
     for k in sorted(keys):
         print(k[0], 1, k[1], keys[k], HEADER_BYTES, digests[k], sep="\t")
@@ -102,7 +114,10 @@ def headers(folder):
 
 def read_frame(folder, s, ccd):
     """WCS and observer epoch (TJD) of one frame header, with the clock and quality checks of the retained frames."""
-    with header_path(folder, s, ccd).open("rb") as f:
+    path = header_path(folder, s, ccd)
+    if committed_frames().get((s, ccd), digest(path)) != digest(path):
+        raise ValueError("frame header differs from the committed frame table")
+    with path.open("rb") as f:
         fits.Header.fromfile(f)
         h = fits.Header.fromfile(f)
     if (h["CAMERA"], h["CCD"], h["DQUALITY"]) != (1, ccd, 0):
@@ -288,8 +303,10 @@ def validate(folder):
 
 
 def inputs_digest():
-    """The selector and grid record a validation run covers."""
-    return hashlib.sha256((digest(Path(__file__)) + digest(HERE / "gaia-fields.tsv")).encode()).hexdigest()
+    """The selector, grid record and frame tables a validation run covers."""
+    tables = [HERE / "gaia-fields.tsv", HERE / "gaia-frames.tsv", HERE / "remote-field-frames.tsv"]
+    parts = [digest(Path(__file__))] + [digest(p) for p in tables if p.is_file()]
+    return hashlib.sha256("".join(parts).encode()).hexdigest()
 
 
 def retained_hulls(item):

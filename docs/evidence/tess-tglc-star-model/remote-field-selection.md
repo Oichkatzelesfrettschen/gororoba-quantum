@@ -88,8 +88,10 @@ every clear, illuminated square of the field's CCD, inside or outside the
 density window. The balance rule applies to the sector medians, so a single
 field may sit outside a factor of two (sector 66 field 4/765/721 has a
 G 10 to 14 ratio of 0.470) while its sector passes. The rank column numbers
-the whole density window, and the bracket test runs in walk order, which
-selects the same fields as filtering on the bracket before ranking.
+the whole density window, and the bracket test runs in walk order. A
+bracket filter applied before ranking would pass the same candidates to
+the walk, which applies the crop exclusions against earlier picks in
+either reading, so both select the same fields.
 
 ## Outcome
 
@@ -114,8 +116,10 @@ queries regenerates them, and the response digests verify the rerun.
 is 0.000050: three squares differ by one star, the rest agree exactly. The
 prediction (at most 0.001) holds and the polygon count stands.
 
-**Ceiling consistency.** The five target squares reproduce the physical
-edge ceilings of [registration support](registration-support.md) exactly:
+**Ceiling consistency.** The selector writes the five target-square
+counts to [the summary](remote-field-summary.tsv), and the comparison with
+[registration support](registration-support.md) is read from it; they
+agree exactly, so no difference arises to report:
 training 16, 31, 29, 22, 43 and check 20, 28, 29, 15, 25.
 
 | Sector | Window | Selected | Without ceiling | Median density ratio | Median G 10 to 14 ratio | Verdict |
@@ -214,8 +218,9 @@ the linear scaling, about 28 percent of crop gates would fail, and the
 chance that all 16 pass is about 0.72 to the 16th, under one percent, if
 fields fail independently. Prediction 1 is therefore forecast to fail at
 the crop gate, while the field gate, which spans half the distance, is
-forecast to pass in nearly every field. The forecast rests on three
-assumptions a measurement could break: the commissioning models describe
+forecast to pass in nearly every field. The forecast rests on four
+assumptions a measurement could break: the field gate runs on the full
+aperture, where the design uses the B1 common-support mask; the commissioning models describe
 the PSF of sectors 12 to 104; the departure grows linearly with separation;
 and a star at a pixel center represents the bin-mean phase. It scores no
 prediction and changes no rule.

@@ -74,7 +74,13 @@ the 360-pixel crop separation.
 **Prediction 6 (field gate).** At most two field gates fail. Three or
 more refute the forecast at the 180-pixel field-to-crop separation.
 
-The forecast assumes that the commissioning PRF describes sectors 12 to
+The forecast assumes that the PRF column reference equals the FFI column
+less 44, the reading of the MAST README; the node files label their
+columns RAWX, the node grid spans columns 45 to 2092 as the FFI science
+columns do, and the exporter `export_mat2fits.m` copies SPOC's
+`ccdColumn` without stating its origin, so the reading stays open and
+is settled before the first crop fetch. It assumes that the
+commissioning PRF describes sectors 12 to
 104, that bilinear interpolation between nodes 512 pixels apart holds to
 the 1 to 5 percent MAST states, and that a star at a pixel center stands
 for the bin-mean phase. Seven fields sit within 0.015 of a band edge,
