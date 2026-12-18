@@ -54,6 +54,8 @@ table").
 
 opencode Savant (`opencode-go/subq-savant-1.4-free#high`) read head c84882cf0 on the owner's request. The owner omitted the hosted Codex round on 2026-12-18 because of usage.
 
+The Advisor read the final head a0850d123 last and raised no blocking finding.
+
 Advisor, read last on 0aec2d514, held the hosted round for four items, each fixed in the following commit: the decision
 paragraph's verdict on photometry, the two codex rows without a disposition (density table, order dependence), known-bad
 checks for the receipts and the validation gate, and the stale pull-request body. It also named the mission PRF models
