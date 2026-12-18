@@ -14,8 +14,11 @@ catalogs queries the Gaia DR3 cone (0.67 degrees) and its row count for each squ
 field) ROLES lists; catalog-check repeats the retained target cone of a raw sector directory and requires the same
 count and designations. field-shakedown runs stage 3 on the spent target crop as its own field: with the crop's
 own grids as the lower crop the field gate must pass, and with those grids moved one pixel it must fail.
+injection-shakedown SECTOR OFFSET FLUX runs stage 4 once on the spent target crop with its own grids as the lower
+crop and prints the measured response, its controls and the injection-only response.
 """
 
+import copy
 import csv
 import hashlib
 import json
@@ -37,11 +40,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from paired_fields import read_source
 from prf_gate_forecast import selected_fields
 from remote_field_selection import read_frame, tap
+from scipy.ndimage import map_coordinates
 
-from tess.calibration import background, contrast, measure
+from tess.calibration import background, contrast, fit_patch, measure
 from tess.effective_psf import get_psf
+from tess.field_reader import bin_edges, read_field
 from tess.gaia_calibration import forward_normal, register_gaia
 from tess.paired import tile_corner
+from tess.recovery import response
 from tess.remote_template import (
     EPSF_FACTOR,
     EPSF_OVER_SIZE,
@@ -49,6 +55,7 @@ from tess.remote_template import (
     StabilityResult,
     cross_responses,
     epsf_patches,
+    inject_remote_template,
     stability,
 )
 from tess.star_subtract import fit_cube, subtract_star_model
@@ -213,6 +220,127 @@ def field_stage(src, sector, track, lower_grids):
         template=float(np.nanmedian(template)),
         template_finite=int(np.isfinite(template).sum()),
         nulls=nulls,
+    )
+
+
+def injection_stage(read, eph_times, eph_xy, translation, lower_grids, base, offset, flux):
+    """Stage 4 for one injected copy.
+
+    read(inject) rereads the field's exposures through read_field's hook; base is the stage 3 fit of the
+    unmodified field (src, matrix, params, residual). The lower-crop grid of each exposure's bin is sampled at the
+    exposure's own phase. Returns the measured B1 response at the track and at -8 and +8 pixels per unit flux, the
+    leakage, and the injection-only response: binned injected-minus-original images fitted with the original grids.
+    """
+    src, matrix, params, residual = base
+    times = np.asarray(src.time, float)
+    track = track_at(times, eph_times, eph_xy) + translation
+    normal = forward_normal(track)
+    path = track + offset * normal
+
+    def inject(cube, t, cadences, ok):
+        labels = np.unique(bin_edges(t, ok)[ok])
+        index = np.searchsorted(labels, bin_edges(t, ok)[ok])
+        images = cube[ok].astype(float)
+        result = inject_remote_template(
+            images,
+            ~np.isfinite(images),
+            track_at(t[ok], eph_times, eph_xy) + translation,
+            offset,
+            flux,
+            lower_grids[index],
+            # TESScut sets CADENCENO to 0 on every sector 12 exposure, so the row index of the tile cube names them.
+            cadences=np.flatnonzero(ok).astype(np.int64),
+            grid_cadences=np.flatnonzero(ok).astype(np.int64),
+        )
+        if not result.valid or result.images is None:
+            raise ValueError("injection rejected: " + ",".join(result.failure_reasons))
+        out = cube.copy()
+        out[ok] = result.images
+        return out
+
+    data = read(inject)
+    injected = copy.copy(src)
+    injected.flux = data["flux"]
+    new_params = fit_cube(matrix, injected, EPSF_OVER_SIZE, power=1.4, reject_flagged=True)
+    new_residual, failed = subtract_star_model(data["flux"], matrix, new_params, src.size)
+    if failed.any():
+        raise ValueError("rank failure in injected bin")
+    pick = [0, 1, 43]
+    before = measure(times, residual, src.pixel_mask, params, path, normal)
+    after = measure(times, new_residual, src.pixel_mask, new_params, path, normal)
+    variance = before.variance[0, :, 1]
+    b1_before, b1_after = before.amplitude[pick, :, 1].T, after.amplitude[pick, :, 1].T
+    print(
+        "finite bins (center, -8, +8): before",
+        np.isfinite(b1_before).sum(0).tolist(),
+        "after",
+        np.isfinite(b1_after).sum(0).tolist(),
+        "variance",
+        int(np.isfinite(variance).sum()),
+        file=sys.stderr,
+    )
+    measured, leak, _, _ = response(b1_before, b1_after, variance, flux)
+    difference = np.where(src.pixel_mask, np.nan, data["flux"] - src.flux)
+    original = np.where(src.pixel_mask, np.nan, residual)
+    only_amplitude = np.column_stack(
+        [injection_only(times, difference, original, params, path + d * normal) for d in (0, -8, 8)]
+    )
+    only, _, _, _ = response(np.zeros_like(b1_before), only_amplitude, variance, flux)
+    return measured, leak, only
+
+
+def injection_only(times, difference, original, params, track):
+    """B1 amplitude of the binned injected-minus-original images along a track, with the original pixel admission
+    and noise scale: the difference holds no sky noise, so its own scale would admit no pixel."""
+    grids = params[:, : EPSF_OVER_SIZE**2].reshape(-1, EPSF_OVER_SIZE, EPSF_OVER_SIZE)
+    median = np.median(grids, axis=0)
+    yy, xx = np.indices((EPSF_SIZE, EPSF_SIZE))
+    out = np.full(len(times), np.nan)
+    for index, (u, v) in enumerate(track):
+        x, y = round(u), round(v)
+        if not (5 <= x < original.shape[2] - 5 and 5 <= y < original.shape[1] - 5):
+            continue
+        _, noise = background(original, times, track, index, x, y)
+        patch, _ = background(difference, times, track, index, x, y)
+        coords = [11 + 2 * (yy + y - 5 - v), 11 + 2 * (xx + x - 5 - u)]
+        kernels = np.stack([map_coordinates(g, coords, order=1) for g in (median, grids[index])])
+        fit = fit_patch(kernels, patch, noise, np.ones((EPSF_SIZE, EPSF_SIZE), bool))
+        if fit is not None:
+            out[index] = fit[0][1]
+    return out
+
+
+def injection_shakedown(n, offset, flux):
+    """Stage 4 on the spent target crop with its own grids as the lower crop, at one offset and level."""
+    source = read_source(n, 140)
+    if source is None:
+        raise ValueError("sector excluded")
+    src, eph_times, pos = source
+    window = (eph_times >= src.time.min() - 0.2) & (eph_times <= src.time.max() + 0.2)
+    eph_times, eph_xy = eph_times[window], src.wcs.all_world2pix(pos[window], 0)
+    _, _, cam, ccd = json.loads(Path("coords.json").read_text())
+    start = time.perf_counter()
+    matrix, _, over, *_ = get_psf(src, factor=EPSF_FACTOR, psf_size=EPSF_SIZE, edge_compression=1e-4)
+    params = fit_cube(matrix, src, over, power=1.4, reject_flagged=True)
+    residual, failed = subtract_star_model(src.flux, matrix, params, src.size)
+    if failed.any():
+        raise ValueError("rank failure in accepted bin")
+    grids = params[:, : over * over].reshape(-1, over, over)
+
+    def read(inject):
+        data, _ = read_field([Path(f"tile{i}.zip") for i in range(4)], n, cam, ccd, size=140, inject=inject)
+        return data
+
+    measured, leak, only = injection_stage(
+        read, eph_times, eph_xy, np.zeros(2), grids, (src, matrix, params, residual), offset, flux
+    )
+    print("offset", "flux", "response", "minus8", "plus8", "leakage", "injection_only", "ratio", "seconds", sep="\t")
+    print(
+        offset,
+        flux,
+        *(f"{v:.5f}" for v in (*measured, leak, only[0], measured[0] / only[0])),
+        f"{time.perf_counter() - start:.0f}",
+        sep="\t",
     )
 
 
@@ -425,6 +553,8 @@ def main():
     command = sys.argv[1] if len(sys.argv) > 1 else ""
     if command == "shakedown" and len(sys.argv) == 3:
         shakedown(int(sys.argv[2]))
+    elif command == "injection-shakedown" and len(sys.argv) == 5:
+        injection_shakedown(int(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4]))
     elif command == "field-shakedown" and len(sys.argv) == 3:
         field_shakedown(int(sys.argv[2]))
     elif command == "tiles-check" and len(sys.argv) == 4:
@@ -443,6 +573,7 @@ def main():
         raise SystemExit(
             "usage: remote_field_photometry.py shakedown SECTOR | tiles-check SECTOR FRAMES | plan FRAMES"
             " | fetch PLAN OUT [ROWS] | field-shakedown SECTOR | catalogs FRAMES OUT ROLES | catalog-check OUT"
+            " | injection-shakedown SECTOR OFFSET FLUX"
         )
 
 

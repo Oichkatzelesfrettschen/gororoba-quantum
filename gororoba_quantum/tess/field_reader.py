@@ -23,11 +23,17 @@ def reduce_bin(item):
     return times.mean(), images.mean(0), (images >= 80000).any(0)
 
 
-def read_field(archives, n, cam, ccd, *, size=140, row_offset=None, crop_origin=None):
+def bin_edges(t, ok):
+    """Three-hour bin label of each exposure, counted from the first accepted one."""
+    return np.floor((t - t[ok][0]) * 8)
+
+
+def read_field(archives, n, cam, ccd, *, size=140, row_offset=None, crop_origin=None, inject=None):
     """Align explicit tile archives. Return None for a crop outside the active detector.
 
     crop_origin=(left, bottom) places the crop at those one-based raw detector coordinates inside the tile mosaic:
     a TESScut tile lands within one pixel of its requested center, so a planned crop cannot rely on centering.
+    inject(cube, t, cadences, ok) returns the exposure cube with flux added, before binning and masking.
     """
     require(type(size) is int and 11 <= size <= 168, "invalid crop size")
     require(len(archives) == 4, "expected four tiles")
@@ -83,7 +89,11 @@ def read_field(archives, n, cam, ccd, *, size=140, row_offset=None, crop_origin=
     require(ok.any(), "no accepted cadences")
     median = np.nanmedian(cube[ok])
     require(median > 0, "nonpositive flux median")
-    edges = np.floor((t - t[ok][0]) * 8)
+    if inject is not None:
+        injected = inject(cube, t, cad, ok)
+        require(injected.shape == cube.shape, "injection changed the cube geometry")
+        cube = injected
+    edges = bin_edges(t, ok)
     items = []
     for i in np.unique(edges[ok]):
         g = (edges == i) & ok

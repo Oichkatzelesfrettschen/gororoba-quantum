@@ -110,8 +110,30 @@ returned 517,027 of 668,392 rows, and one quadrant returned 106,497 to
 every RA/Dec box against its own count and splits a short box into
 four, to depth three. `catalog-check` repeats the retained target cone
 this way and reproduces it exactly: 668,392 rows with the same
-designations, in 272 s over five row requests. The stage 4 runner
-follows.
+designations, in 272 s over five row requests.
+
+`injection_stage` runs stage 4 for one copy. `read_field` takes an
+exposure hook (`inject`) that adds the lower-crop kernel, sampled at
+each exposure's own phase from its bin's grid, before binning. The copy
+replays the star fit, and B1 is read at the track and at minus and plus
+eight pixels. The injection-only response fits the binned
+injected-minus-original images with the original pixel admission and
+noise scale, since the difference holds no sky noise of its own. Two
+findings shaped it:
+
+- TESScut sets `CADENCENO` to 0 on every sector 12 exposure, so the
+  design's cadence-number join is undefined for this product. The runner
+  joins on the exposure's row index in the tile cube, which names each
+  exposure uniquely, since images and grids come from that one cube.
+- Fitting the difference cube with its own noise admits no pixel; the
+  design's "original masks and weights" settles the choice.
+
+On the spent sector 12 crop with its own grids, one injection at +24
+pixels and 2 electrons/s ([stage 4 table](remote-field-stage4-shakedown.tsv))
+returns a measured response of 0.989, leakage 0.0013, an injection-only
+response of 0.994 and their ratio 0.995, in 179 s per copy on 98 common
+bins. The design's 15 copies per field take about 45 minutes, so the 16
+fields take about 12 hours of stage 4.
 
 ## Forecast from the mission PRF models
 

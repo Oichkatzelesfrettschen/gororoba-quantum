@@ -166,3 +166,7 @@ def test_off_detector_crop(tmp_path):
         read_field(paths, 93, 1, 2, size=108, crop_origin=(910, 1976))
     with pytest.raises(ValueError, match="exclusive"):
         read_field(paths, 93, 1, 2, size=108, row_offset=4, crop_origin=(910, 1940))
+    added, _ = read_field(paths, 93, 1, 2, size=108, crop_origin=(910, 1940), inject=lambda c, t, cad, ok: c + 5)
+    np.testing.assert_array_equal(added["flux"][0, :, 0], np.arange(1945, 2053))
+    with pytest.raises(ValueError, match="geometry"):
+        read_field(paths, 93, 1, 2, size=108, crop_origin=(910, 1940), inject=lambda c, t, cad, ok: c[:, 1:])
