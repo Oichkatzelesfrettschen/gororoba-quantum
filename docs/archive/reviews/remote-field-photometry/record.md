@@ -1,6 +1,6 @@
 # Review record: remote-field photometry runners (gororoba-quantum PR 1308)
 
-Tier T3 (spend-free, hard numerics, over 300 changed lines). Reviewed head 016452925 on one brief, kept with the raw
+Tier T3 (spend-free, hard numerics, over 300 changed lines). Reviewed head 016452925 on one brief, and the repairs through cd4d77b10 on a delta brief, kept with the raw
 reports in the ignored local review directory because it names local paths. Readers: `agy` gemini-4-neon-low through
 the adversarial run script (exit 0, tree unchanged) and `opencode-go/subq-savant-1.4-free` through
 `workspace/opencode-redteam.sh` (verdict ok). Savant read the tree while the agy fixes landed and could run no shell
@@ -15,7 +15,7 @@ command; its line numbers refer to 23e2146e2.
 | Lower-crop grids are indexed by the field's bin ordinal | agy | Survives. Fixed in 23e2146e2: each exposure takes the lower-crop bin with its three-hour label; a missing bin stops the copy. |
 | The admitted gate drops bins with nonfinite kernels | agy | Survives. Fixed in 23e2146e2: admitted means B1 support, and a nonfinite kernel there fails `stability`. |
 | No minimum admitted-bin count | agy | Survives. Fixed: fewer than 50 admitted bins fail the gate, checked before `stability`; the count rests on the owner's gate decision, still open. |
-| The admitted definition changed after the measured run | Savant | Refuted by measurement: the rerun under the new definition (1d167ae5a) gives 98 bins, 1.000000 own and 0.608732 moved. |
+| B1 support admits bins the fit drops, so one thin bin fails a field | Savant, Advisor | Survives. Fixed in cd4d77b10: an admitted bin is one the B1 fit admits on the center track; with bin 37 thinned below 60 pixels the shakedown keeps 97 bins and passes at 1.000000. The spent crop gives 98 bins under both definitions, so the earlier rerun did not discriminate them. |
 | Stage 4 fits the copies before intersecting their pixels | Savant | Survives. Fixed in 1d167ae5a through `paired_fit`; values unchanged to five decimals on the spent crop. |
 | The injection-only reference uses the original grids | Savant | Refuted: the design fits the difference "through the unchanged B1 pipeline with the original masks and weights" (remote-template-calibration.md). |
 | Bin labels from bin means may miss exposures | Savant | Survives as a guard: the hook requires one label per field bin and each label among the exposure labels. |
@@ -26,6 +26,11 @@ command; its line numbers refer to 23e2146e2.
 | `crop_origin` accepts non-integers | agy | Survives. Fixed in 23e2146e2 with a test. |
 | Stage 4 measures all 85 tracks to use three | agy | Fixed by replacement: the paired fit reads the three tracks alone. |
 | Exposure and bin normals may differ; out-of-cone rows could replace missing ones; cached tiles are unverified | agy, Savant | Boundary, each a hypothesis: the injection takes its normal from the exposure track by contract, `CONTAINS` bounds every row to the cone, and `fetch` prints each tile's sha256 for the stage 1 record. |
+| No driver runs a selected field from fetched tiles and cones | Savant, Advisor | Survives. Fixed in cd4d77b10: `run_field` and `driver-shakedown` (identical grids through the planned layout; a dropped lower-crop bin refused, an extra one ignored). Open: the registered translation, a lower crop from another square, and the sector 39 target path, whose retained crop is 146 pixels. |
+| The WCS comes from one tile member | Savant | Boundary. The four tiles cut one FFI, and `read_field` requires equal pixels on every overlap. |
+| The hook runs after the flux-median check and the saturation mask follows the injected flux | Savant | Boundary. The median check reads the original cube by design; saturation needs 80000 counts. |
+| Claim 7 rests on the cadence key alone | Savant | Survives. The record now names the bin-label join across crops and the tile row within one field. |
+| A debug print in `injection_stage` | Advisor | Survives. Removed in cd4d77b10. |
 | Literal against admitted field gate | agy, Savant | Owner decision. Both readers find that the text requires every bin and that edge bins never have support; the runner reports both gates. |
 
 Validation on the compute workstation, Python 3.14.7 with the pinned requirements: `ci/pinned_tool.py` ruff check,
