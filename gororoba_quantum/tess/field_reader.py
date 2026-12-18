@@ -23,8 +23,12 @@ def reduce_bin(item):
     return times.mean(), images.mean(0), (images >= 80000).any(0)
 
 
-def read_field(archives, n, cam, ccd, *, size=140, row_offset=None):
-    """Align explicit tile archives. Return None for a crop outside the active detector."""
+def read_field(archives, n, cam, ccd, *, size=140, row_offset=None, crop_origin=None):
+    """Align explicit tile archives. Return None for a crop outside the active detector.
+
+    crop_origin=(left, bottom) places the crop at those one-based raw detector coordinates inside the tile mosaic:
+    a TESScut tile lands within one pixel of its requested center, so a planned crop cannot rely on centering.
+    """
     require(type(size) is int and 11 <= size <= 168, "invalid crop size")
     require(len(archives) == 4, "expected four tiles")
     origin = []
@@ -39,6 +43,11 @@ def read_field(archives, n, cam, ccd, *, size=140, row_offset=None):
     require(max(width, height) <= 168, "disconnected tile geometry")
     require(min(width, height) >= size, "invalid data or fit support")
     x0, y0 = (width - size) // 2, (height - size) // 2
+    require(row_offset is None or crop_origin is None, "row offset and crop origin are exclusive")
+    if crop_origin is not None:
+        cx, cy = (int(v) for v in crop_origin)
+        x0, y0 = cx - int(np.min(origin, axis=0)[0]), cy - int(np.min(origin, axis=0)[1])
+        require(0 <= x0 <= width - size and 0 <= y0 <= height - size, "crop origin outside the tiles")
     if row_offset is not None:
         require(type(row_offset) is int and 0 <= row_offset <= height - size, "invalid row offset")
         y0 = row_offset

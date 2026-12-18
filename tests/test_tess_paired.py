@@ -157,3 +157,12 @@ def test_off_detector_crop(tmp_path):
     field, solution = read_field(paths, 93, 1, 2, size=108, row_offset=4)
     np.testing.assert_array_equal(field["flux"][0, :, 0], np.arange(1940, 2048))
     np.testing.assert_allclose(solution.wcs.crpix, w.wcs.crpix + [-19, -3])
+    placed, placed_solution = read_field(paths, 93, 1, 2, size=108, crop_origin=(910, 1940))
+    np.testing.assert_array_equal(placed["flux"][0, :, 0], np.arange(1940, 2048))
+    np.testing.assert_allclose(placed_solution.wcs.crpix, w.wcs.crpix + [-10, -3])
+    with pytest.raises(ValueError, match="crop origin outside"):
+        read_field(paths, 93, 1, 2, size=108, crop_origin=(899, 1940))
+    with pytest.raises(ValueError, match="crop origin outside"):
+        read_field(paths, 93, 1, 2, size=108, crop_origin=(910, 1976))
+    with pytest.raises(ValueError, match="exclusive"):
+        read_field(paths, 93, 1, 2, size=108, row_offset=4, crop_origin=(910, 1940))

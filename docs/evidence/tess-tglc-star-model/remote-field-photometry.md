@@ -60,12 +60,22 @@ model), `track_at` and `bin_phases` (bin phase of a track), and
 `crop_gate`. Its `shakedown` command runs them on the spent sector 12
 target crop, read from the retained raw inputs, and reads no pixel of a
 selected field or crop ([shakedown table](remote-field-shakedown.tsv)):
-149 bins, all usable, fit in 87 s with a peak resident memory of 909 MB
-on the compute workstation (Python 3.14.7, eight workers). The gate
+149 bins, all usable, fit in 87 s on the compute workstation (Python
+3.14.7, eight workers), and its largest single process peaked at 909 MB
+resident; the eight-worker total is unmeasured. The gate
 calibrates: the grids against themselves pass with both medians 1, and
-against the same grids moved one pixel they fail at 0.610. The fetch of
-the crop tiles and catalogs and the stage 3 and 4 runners follow before
-their stages start.
+against the same grids moved one pixel they fail at 0.610. Each crop's four tiles are planned from its committed frame header
+([tile plan](remote-field-tiles.tsv), 128 tiles): corners on a mosaic
+three pixels wider than the crop on every side, each requested at its
+corner plus 40.5 pixels. On the retained target tiles of sectors 12, 66
+and 104, `tiles-check` finds every tile corner within one pixel of its
+plan and rejects a crop moved by two pixels
+([check table](remote-field-tiles-check.tsv)); the three-pixel margin
+absorbs that pixel, and `read_field` places the crop at its planned
+origin (`crop_origin`) in place of the mosaic center. `fetch`
+downloaded one retained sector 12 tile again in 18 s, with flux and
+times equal to the retained archive. The Gaia cone of each crop and the
+stage 3 and 4 runners follow before their stages start.
 
 ## Forecast from the mission PRF models
 
