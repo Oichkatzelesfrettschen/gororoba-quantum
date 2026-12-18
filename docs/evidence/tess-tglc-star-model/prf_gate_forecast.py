@@ -199,8 +199,17 @@ def main():
         rows = selected_fields()
         groups = [(folder, c, [r for r in rows if int(r["ccd"]) == c]) for c in (1, 2, 3, 4)]
         print(
-            "sector", "field", "crop_low", "crop_high", "crop_low_high", "crop_high_low",
-            "field_low", "low_field", "crop_gate", "field_gate", sep="\t",
+            "sector",
+            "field",
+            "crop_low",
+            "crop_high",
+            "crop_low_high",
+            "crop_high_low",
+            "field_low",
+            "low_field",
+            "crop_gate",
+            "field_gate",
+            sep="\t",
         )
         for out in parallel.ordered_map(fields_ccd, [g for g in groups if g[2]]):
             for row in sorted(out, key=lambda x: (int(x[0]), x[1])):
