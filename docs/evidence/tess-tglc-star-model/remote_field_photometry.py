@@ -34,6 +34,7 @@ from functools import partial
 from pathlib import Path
 
 import numpy as np
+from astropy.coordinates import SkyCoord
 from astropy.io import fits
 from astropy.table import Table
 
@@ -202,7 +203,8 @@ def field_stage(src, sector, track, lower_grids):
         track,
         track[::-1],
     )
-    shifted = track + (registration.translation if np.isfinite(registration.translation).all() else 0.0)
+    # A failed registration withholds acceptance and shifts nothing; the field is still measured and recorded.
+    shifted = track + (registration.translation if registration.passed else 0.0)
     phases = bin_phases(shifted)
     normal = forward_normal(shifted)
     masks = b1_masks(np.where(src.pixel_mask, np.nan, residual), np.asarray(src.time, float), shifted)
@@ -382,6 +384,12 @@ def square_source(workdir, sector, ccd, square, width, camera=1):
     catalog.rename_column("designation", "DESIGNATION")
     if not len(catalog) == count == len(set(catalog["DESIGNATION"])):
         raise ValueError(f"cone {name} disagrees with its count")
+    adql = (workdir / "cones" / "queries" / f"{name}-count.adql").read_text()
+    ((ra, dec, radius),) = re.findall(r"CIRCLE\('ICRS',([-0-9.]+),([-0-9.]+),([0-9.]+)\)", adql)
+    corners = wcs.all_pix2world([[-5, -5], [width + 4, width + 4], [-5, width + 4], [width + 4, -5]], 0)
+    reach = SkyCoord(float(ra), float(dec), unit="deg").separation(SkyCoord(corners, unit="deg")).deg.max()
+    if not reach < float(radius):
+        raise ValueError(f"cone {name} misses the square's corners")
     return built_source(catalog, data, wcs, sector)
 
 
@@ -409,11 +417,11 @@ def target_path(raw, n):
     return times[window], src.wcs.all_world2pix(pos[window], 0)
 
 
-def run_field(workdir, raw, sector, ccd, square, levels):
+def run_field(workdir, raw, sector, ccd, square, levels, rows=None):
     """Stages 2 to 4 of one selected field: crop fits and crop gate, field stage, and the injected copies."""
     (row,) = [
         r
-        for r in selected_fields()
+        for r in chosen_fields(rows)
         if (int(r["sector"]), int(r["ccd"]), f"{r['left']}/{r['bottom']}") == (sector, ccd, square)
     ]
     width = int(row["width"])
@@ -430,9 +438,9 @@ def run_field(workdir, raw, sector, ccd, square, levels):
     phases = bin_phases(track_at(low_times, eph_times, eph_xy))
     # The crop gate reads every bin before any field flux; a nonfinite kernel in either crop fails it.
     gate = crop_gate(low_grids, align_grids(low_times, np.asarray(high.time, float), high_grids), phases)
+    # The verdict is fixed here, before field flux; a failed gate fails the field, whose nulls are still measured
+    # as the design requires on every unmodified field.
     print("crop_gate", sector, ccd, square, gate.passed, *(f"{v:.6f}" for v in gate.medians), sep="\t", flush=True)
-    if not gate.passed:
-        return
     field = square_source(workdir, sector, ccd, square, width)
     ids = {role: set(np.asarray(s.gaia["DESIGNATION"]).astype(str)) for role, s in (("low", low), ("high", high))}
     shared = {role: len(ids[role] & set(np.asarray(field.gaia["DESIGNATION"]).astype(str))) for role in ids}
@@ -442,8 +450,9 @@ def run_field(workdir, raw, sector, ccd, square, levels):
     times = np.asarray(field.time, float)
     track = track_at(times, eph_times, eph_xy)
     stage = field_stage(field, sector, track, align_grids(times, low_times, low_grids))
-    translation = stage["registration"].translation
-    translation = translation if np.isfinite(translation).all() else np.zeros(2)
+    registration = stage["registration"]
+    translation = registration.translation if registration.passed else np.zeros(2)
+    print("registration", registration.passed, ",".join(registration.failure_reasons) or "-", sep="\t", flush=True)
     print(
         "field_stage",
         stage["gate"].passed,
@@ -499,6 +508,9 @@ def driver_shakedown(n, workdir):
     for i in range(4):
         (folder / f"tile{i}.zip").write_bytes(Path(f"tile{i}.zip").read_bytes())
     (workdir / "cones" / "queries" / f"{name}-count.csv").write_bytes(Path("count.csv").read_bytes())
+    a, b, _, _ = json.loads(Path("coords.json").read_text())
+    count_query = f"SELECT COUNT(*) AS count_all FROM gaiadr3.gaia_source {cone_where(a, b)}"
+    (workdir / "cones" / "queries" / f"{name}-count.adql").write_text(count_query)
     (workdir / "cones" / f"{name}-full.csv").write_bytes(
         next(p for p in (Path("full.csv"), Path("gaia.csv")) if p.exists()).read_bytes()
     )
@@ -703,10 +715,18 @@ def tiles_check(n, frames):
         raise SystemExit("tile plan calibration failed")
 
 
-def plan(frames):
+def chosen_fields(rows=None):
+    """The 16 selected fields, or the rows of a table with the candidate columns for a run on other squares."""
+    if rows is None:
+        return selected_fields()
+    with open(rows) as stream:
+        return list(csv.DictReader(stream, delimiter="\t"))
+
+
+def plan(frames, rows=None):
     """The four tiles of each crop of the selected fields, from the committed frame headers."""
     print(*PLAN_FIELDS, sep="\t")
-    for r in selected_fields():
+    for r in chosen_fields(rows):
         s, ccd, width = int(r["sector"]), int(r["ccd"]), int(r["width"])
         wcs, _ = read_frame(frames, s, ccd)
         field = f"{ccd}/{r['left']}/{r['bottom']}"
@@ -718,11 +738,11 @@ def plan(frames):
                 print(s, ccd, field, role, crop, i, column, row, f"{ra:.6f}", f"{dec:.6f}", sep="\t")
 
 
-def catalogs(frames, out, roles):
+def catalogs(frames, out, roles, rows=None):
     """Gaia cone and count of each planned square whose role is listed, centered on the square under its frame
     WCS; responses and receipts land under OUT/queries by the selector's receipt rule."""
     print("sector", "ccd", "role", "square", "count", "catalog_sha256", sep="\t")
-    for r in selected_fields():
+    for r in chosen_fields(rows):
         s, ccd, width = int(r["sector"]), int(r["ccd"]), int(r["width"])
         wcs, _ = read_frame(frames, s, ccd)
         squares = (("low", r["crop_low"]), ("high", r["crop_high"]), ("field", f"{r['left']}/{r['bottom']}"))
@@ -793,7 +813,7 @@ def main():
         injection_shakedown(int(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4]))
     elif command == "driver-shakedown" and len(sys.argv) == 4:
         driver_shakedown(int(sys.argv[2]), Path(sys.argv[3]))
-    elif command == "field" and len(sys.argv) == 8:
+    elif command == "field" and len(sys.argv) in (8, 9):
         run_field(
             Path(sys.argv[2]),
             Path(sys.argv[3]),
@@ -801,26 +821,28 @@ def main():
             int(sys.argv[5]),
             sys.argv[6],
             [float(v) for v in sys.argv[7].split(",")],
+            sys.argv[8] if len(sys.argv) == 9 else None,
         )
     elif command == "field-shakedown" and len(sys.argv) == 3:
         field_shakedown(int(sys.argv[2]))
     elif command == "tiles-check" and len(sys.argv) == 4:
         tiles_check(int(sys.argv[2]), Path(sys.argv[3]))
-    elif command == "catalogs" and len(sys.argv) == 5:
+    elif command == "catalogs" and len(sys.argv) in (5, 6):
         (Path(sys.argv[3]) / "queries").mkdir(parents=True, exist_ok=True)
-        catalogs(Path(sys.argv[2]), Path(sys.argv[3]), set(sys.argv[4].split(",")))
+        catalogs(Path(sys.argv[2]), Path(sys.argv[3]), set(sys.argv[4].split(",")), (sys.argv[5:] or [None])[0])
     elif command == "catalog-check" and len(sys.argv) == 3:
         catalog_check(Path(sys.argv[2]))
-    elif command == "plan" and len(sys.argv) == 3:
-        plan(Path(sys.argv[2]))
+    elif command == "plan" and len(sys.argv) in (3, 4):
+        plan(Path(sys.argv[2]), (sys.argv[3:] or [None])[0])
     elif command == "fetch" and len(sys.argv) in (4, 5):
         rows = {int(v) for v in sys.argv[4].split(",")} if len(sys.argv) == 5 else None
         fetch(Path(sys.argv[2]), Path(sys.argv[3]), rows)
     else:
         raise SystemExit(
-            "usage: remote_field_photometry.py shakedown SECTOR | tiles-check SECTOR FRAMES | plan FRAMES"
-            " | fetch PLAN OUT [ROWS] | field-shakedown SECTOR | catalogs FRAMES OUT ROLES | catalog-check OUT"
-            " | injection-shakedown SECTOR OFFSET FLUX"
+            "usage: remote_field_photometry.py shakedown SECTOR | tiles-check SECTOR FRAMES | plan FRAMES [FIELDS]"
+            " | fetch PLAN OUT [ROWS] | field-shakedown SECTOR | catalogs FRAMES OUT ROLES [FIELDS] | catalog-check OUT"
+            " | injection-shakedown SECTOR OFFSET FLUX | driver-shakedown SECTOR WORKDIR"
+            " | field WORKDIR RAW SECTOR CCD LEFT/BOTTOM LEVELS [FIELDS]"
         )
 
 

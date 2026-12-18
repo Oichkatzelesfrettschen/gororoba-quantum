@@ -91,7 +91,7 @@ the hash split, the translated track, per-bin B1 masks from the
 common-support fit's own admission rule, the field gate, the template
 term and both null directions. Its `field-shakedown` on the spent
 sector 12 target crop, with the crop's own grids standing in for the
-lower crop ([stage 3 table](remote-field-stage3-shakedown.tsv); 378 s
+lower crop ([stage 3 table](remote-field-stage3-shakedown.tsv); 379 s
 wall time for its three rows, with the table's seconds column counted from the start):
 
 - The field gate as written requires admitted B1 support in every bin,
@@ -103,8 +103,8 @@ wall time for its three rows, with the table's seconds column counted from the s
   pixels, half the template energy, finite kernels and noise); a
   nonfinite lower-crop kernel there still fails the gate, and fewer
   than 50 admitted bins fail it: own grids pass at
-  1.000000 in both directions and grids moved one pixel fail at 0.609
-  and 0.611. The template term reads 0.99996 and 0.6086.
+  1.000000 in both directions and grids moved one pixel fail at 0.6089
+  and 0.6096. The template term reads 0.99996 and 0.6089.
 - A bin the fit drops leaves the gate's verdict alone: masking an 11 by
   7 block at the track in bin 37 leaves 97 admitted bins, and own grids
   still pass at 1.000000, where B1 support alone would have kept the
@@ -113,8 +113,11 @@ wall time for its three rows, with the table's seconds column counted from the s
   stars), as the [retained support table](gaia-support.tsv) records for
   the sector 12 target; the selected fields met the registration
   ceiling at selection.
-- The forward null keeps 8 offset pairs, short of the 20 required; the
-  reverse keeps 24 and scores -0.79. The target crop carries ED138, so
+- A failed registration shifts nothing: the design withholds acceptance
+  on any failed gate and still records the rest, so the table's
+  translation column is the measured, unapplied shift.
+- The forward null keeps 5 offset pairs, short of the 20 required; the
+  reverse keeps 23 and scores -0.97. The target crop carries ED138, so
   neither is a null.
 
 The gate's bin set is a defect of the frozen rule, found before any
@@ -179,11 +182,39 @@ so crop grids join the field's bins on equal bin times, and a missing
 bin stops the run. Its `driver-shakedown` on the spent sector
 12 crop ([driver table](remote-field-driver-shakedown.tsv)) gives grids
 identical to the retained reader's through the planned layout, refuses
-a lower crop with one bin dropped and ignores one extra bin. Three
-paths stay unexercised on spent data: the registered translation
-(sector 12 does not register), a lower crop from another square, and
-sector 39, whose retained target crop is a 146-pixel cutout in its own
-layout, so `target_path` has no 140-pixel crop for it.
+a lower crop with one bin dropped and ignores one extra bin. `square_source` keeps the reader's cone check: the cone recorded in
+the square's query must reach every corner five pixels beyond the
+square.
+
+An exploratory end-to-end run on three sector 104 support squares of
+CCD 3, outside every selected field ([fields](remote-field-driver-fields.tsv),
+[output](remote-field-driver-run.tsv)), fetched 12 tiles in 1,496 s,
+queried three cones of 282,974 to 303,287 rows in 230 s, and ran every
+stage with five offsets at 1 electron/s in 914 s:
+
+- The crop pair, chosen by hand and not bracketing, fails the crop gate
+  at 0.910 and 1.080. The verdict prints before any field flux, and the
+  field is still measured, since the design measures the nulls of every
+  unmodified field.
+- No contributing source is shared between the field and either crop.
+- Over 137 admitted bins the field gate passes at 1.026 and 0.973; the
+  template term reads 1.025, and the B1 nulls -0.68 and -0.71.
+- Responses read 1.004 to 1.013, leakage at most 0.014, and the
+  injection-only response 1.017 to 1.020 across the five offsets.
+- Registration fails with 27 training stars against a minimum of 30,
+  where the support table counts 31 for the same square. With the track
+  moved 1000 pixels away it counts 30 training and 38 check stars and
+  passes ([registration table](remote-field-driver-registration.tsv)):
+  the six-pixel path exclusion removes three training and two check
+  stars. A selected field whose training count at selection lies within
+  a few stars of 30 can therefore fail registration at measurement.
+
+MAST served the tiles at about 125 s each, so stage 1's 192 tiles take
+about 6.7 hours. Two paths stay unexercised: a passing registration
+with its translation, and sector 39. Sector 39 blocks stages 2 to 4 for
+its four fields: its retained target crop is a 146-pixel cutout in its
+own layout, so `target_path` has no 140-pixel crop for it, and the
+offset between the two frames is unverified.
 
 ## Forecast from the mission PRF models
 
