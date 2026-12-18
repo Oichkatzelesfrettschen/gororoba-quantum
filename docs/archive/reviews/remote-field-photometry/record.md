@@ -36,6 +36,11 @@ command; its line numbers refer to 23e2146e2.
 | Delta read: `align_grids` matches within 45 minutes and can cross a window | agy | Survives. Fixed in d0b7a24b4: crops on one CCD share accepted exposures, so bins join on equal mean times (1e-9 day); the driver shakedown passes again. |
 | Delta read: `driver_shakedown` and `tiles_check` read the first zip member | agy | Survives. Fixed in d0b7a24b4 through `tile_member`; tiles-check exits 0. |
 | Delta read: the stage 3 wall time is stale after the third row | agy | Survives. Fixed: 378 s for three rows. |
+| `run_field` never executed; its first run would fall on preregistered pixels | Advisor | Survives. Fixed in 5def7460c: explicit field rows, and an end-to-end run on three sector 104 support squares through fetch, cones and every stage. |
+| `square_source` dropped the cone-coverage check | Advisor | Survives. Fixed in 5def7460c: the recorded cone must reach the corners five pixels beyond the square. |
+| A failed registration still applied its translation | Advisor | Survives. Fixed in 5def7460c: a failed registration shifts nothing and withholds acceptance; the sector 12 shakedown moves to 0.6089/0.6096 and a reverse null of -0.97. |
+| A failed crop gate ended the run before the nulls | (found in the end-to-end run) | Survives. Fixed in 5def7460c: the verdict prints before field flux and the nulls are still measured. |
+| Repairs in d0b7a24b4 after the delta read | Advisor | Read by the Advisor: no defect beyond the cone check above. |
 | Literal against admitted field gate | agy, Savant | Owner decision. Both readers find that the text requires every bin and that edge bins never have support; the runner reports both gates. |
 
 Validation on the compute workstation, Python 3.14.7 with the pinned requirements: `ci/pinned_tool.py` ruff check,
