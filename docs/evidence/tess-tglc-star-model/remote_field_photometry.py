@@ -25,6 +25,7 @@ import json
 import os
 import re
 import resource
+import shutil
 import sys
 import time
 import urllib.parse
@@ -75,6 +76,7 @@ TESSCUT = "https://mast.stsci.edu/tesscut/api/v0.1/astrocut"
 PLAN_FIELDS = ("sector", "ccd", "field", "role", "crop", "tile", "column", "row", "ra", "dec")
 CONE_DEG = 0.67
 MIN_ADMITTED_BINS = 50
+MIN_FREE_BYTES = 100 << 30
 THINNED_BIN = 37
 CATALOG_COLUMNS = "designation,ra,dec,pmra,pmdec,phot_g_mean_mag,phot_bp_mean_mag,phot_rp_mean_mag"
 
@@ -786,6 +788,10 @@ def fetch(plan_path, out, rows=None):
         folder.mkdir(parents=True, exist_ok=True)
         path = folder / f"tile{r['tile']}.zip"
         if not path.exists():
+            # A tile holds every exposure of the sector, about 1 GB (12 tiles of sector 104 took 18 GB); the volume
+            # is shared, so a download stops while the free space is under the floor.
+            if shutil.disk_usage(folder).free < MIN_FREE_BYTES:
+                raise SystemExit(f"free space under {MIN_FREE_BYTES >> 30} GiB at {folder}; tile {path} not fetched")
             with urllib.request.urlopen(f"{TESSCUT}?{query}", timeout=600) as response:  # noqa: S310
                 data = response.read()
             partial = path.with_suffix(".partial")

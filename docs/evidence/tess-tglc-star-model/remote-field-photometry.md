@@ -210,8 +210,13 @@ stage with five offsets at 1 electron/s in 914 s:
   stars. A selected field whose training count at selection lies within
   a few stars of 30 can therefore fail registration at measurement.
 
-MAST served the tiles at about 125 s each, so stage 1's 192 tiles take
-about 6.7 hours. Two paths stay unexercised: a passing registration
+MAST served those tiles at about 125 s each and the stage 1 crop
+tiles at about 19 s each. A tile holds every exposure of its sector,
+about 1 GB (the 12 tiles of sector 104 took 18 GB), so the 128 crop
+tiles need about 190 GB and the full plan about 290 GB. The first stage
+1 run filled the shared workstation volume after 121 crop tiles
+(2026-12-18T22:33Z); `fetch` now stops while the volume has less than
+100 GiB free. Two paths stay unexercised: a passing registration
 with its translation, and sector 39. Sector 39 blocks stages 2 to 4 for
 its four fields: its retained target crop is a 146-pixel cutout in its
 own layout, so `target_path` has no 140-pixel crop for it, and the
