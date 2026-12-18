@@ -1,12 +1,15 @@
 """Select ED138 remote-template calibration fields on the other CCDs of camera 1 from Gaia DR3 catalog counts.
 
-Usage: remote_field_selection.py headers|validate|select WORKDIR
+Usage: remote_field_selection.py headers|validate|select|audit WORKDIR
 headers fetches the 20 frame headers, validate compares polygon counts with retained projection counts on
-spent rows, and select ranks the new grid, applies the exclusions, bracketing pairs and registration ceilings,
-and prints the candidate table. Raw responses stay in WORKDIR; queries.tsv binds each to its ADQL and UTC time.
+spent rows, select ranks the new grid, applies the exclusions, bracketing pairs and registration ceilings,
+and prints the candidate table, and audit names the exclusion behind every sky overlap and replays the walk
+without the hulls of withheld sectors. Raw responses stay in WORKDIR; each carries a receipt binding it to its
+ADQL and UTC time, and queries.tsv lists the receipts of fresh requests.
 """
 
 import csv
+import functools
 import hashlib
 import os
 import sys
@@ -47,6 +50,7 @@ ENLARGE_DEG = 0.1
 TOLERANCE = 0.005
 VALIDATION_STRIDE = 25
 REGISTRATION_EDGE = 3.5
+LEDGER = HERE / "remote-field-queries.tsv"
 CLOCK = ("TDB", "SOLARSYSTEM", "SPACECRAFT", "d", 2457000, 0, 0.5)
 
 
@@ -74,7 +78,9 @@ def fetch_header(item):
     if not path.is_file():
         request = urllib.request.Request(url, headers={"Range": f"bytes=0-{HEADER_BYTES - 1}"})
         with urllib.request.urlopen(request, timeout=120) as response:
-            data = response.read()
+            if response.status != 206:
+                raise ValueError("archive ignored the header byte range")
+            data = response.read(HEADER_BYTES + 1)
         if len(data) != HEADER_BYTES:
             raise ValueError("short frame header")
         path.write_bytes(data)
@@ -109,6 +115,11 @@ def read_frame(folder, s, ccd):
     if not np.isfinite([h["TSTART"], h["TSTOP"], h["BARYCORR"]]).all() or h["TSTOP"] <= h["TSTART"]:
         raise ValueError("invalid exposure interval")
     return WCS(h, naxis=2, fix=False), (h["TSTART"] + h["TSTOP"]) / 2 - h["BARYCORR"]
+
+
+@functools.cache
+def cached_frame(folder, s, ccd):
+    return read_frame(folder, s, ccd)
 
 
 def grid(s):
@@ -151,7 +162,11 @@ def cone_adql(frame, left, bottom, width, columns):
     ra, dec = np.deg2rad(sky).T
     cosine = np.sin(d) * np.sin(dec) + np.cos(d) * np.cos(dec) * np.cos(ra - a)
     radius = float(np.rad2deg(np.arccos(np.clip(cosine, -1, 1))).max()) + ENLARGE_DEG
-    span = radius / np.cos(np.deg2rad(min(abs(center[1]) + radius, 89.0))) + 0.01
+    if abs(center[1]) + radius >= 89.0:
+        raise ValueError("cone reaches a celestial pole")
+    span = radius / np.cos(np.deg2rad(abs(center[1]) + radius)) + 0.01
+    if center[0] - span < 0 or center[0] + span >= 360:
+        raise ValueError("cone crosses the right-ascension origin")
     return (
         f"SELECT {columns} FROM gaiadr3.gaia_source WHERE phot_g_mean_mag <= 14 "
         f"AND 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',{center[0]:.9f},{center[1]:.9f},{radius:.4f})) "
@@ -160,36 +175,78 @@ def cone_adql(frame, left, bottom, width, columns):
     )
 
 
+@functools.cache
+def ledger():
+    """Committed receipts by query name: the authority for responses fetched before receipts existed."""
+    if not LEDGER.is_file():
+        return {}
+    with LEDGER.open() as f:
+        return {r["name"]: r for r in csv.DictReader(f, delimiter="\t")}
+
+
+def write_atomic(path, data):
+    partial = path.with_name(path.name + ".partial")
+    partial.write_bytes(data)
+    os.replace(partial, path)
+
+
 def tap(item):
-    """Run one synchronous ADQL query, or reuse a response whose stored query matches. Return its receipt."""
+    """Run one synchronous ADQL query, or reuse a response its receipt binds. Return the receipt and freshness.
+
+    The response lands before its receipt, each by atomic rename, so a stop between them leaves no receipt and
+    the next run asks again. A response without a receipt counts only when the committed ledger names the same
+    query and response digests.
+    """
     folder, name, adql = item
     base = folder / "queries" / name
-    query, response, stamp = (base.with_suffix(s) for s in (".adql", ".csv", ".utc"))
-    if not (query.is_file() and response.is_file() and stamp.is_file() and query.read_text() == adql):
-        data = urllib.parse.urlencode(
-            {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "MAXREC": "1000000", "QUERY": adql}
-        ).encode()
-        for attempt in range(3):
-            try:
-                with urllib.request.urlopen(urllib.request.Request(TAP, data=data), timeout=600) as r:
-                    body = r.read()
-                break
-            except urllib.error.URLError, TimeoutError:
-                if attempt == 2:
-                    raise
-                time.sleep(15)
-        query.write_text(adql)
-        response.write_bytes(body)
-        stamp.write_text(datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"))
-    return name, stamp.read_text(), hashlib.sha256(adql.encode()).hexdigest(), digest(response)
+    query, response, receipt = (base.with_suffix(s) for s in (".adql", ".csv", ".receipt"))
+    adql_sha = hashlib.sha256(adql.encode()).hexdigest()
+    if receipt.is_file() and response.is_file():
+        utc, query_sha, response_sha = receipt.read_text().split("\t")
+        if query_sha == adql_sha and digest(response) == response_sha:
+            return name, utc, adql_sha, response_sha, False
+    known = ledger().get(name)
+    if (
+        known
+        and response.is_file()
+        and known["adql_sha256"] == adql_sha
+        and digest(response) == known["response_sha256"]
+    ):
+        write_atomic(query, adql.encode())
+        write_atomic(receipt, f"{known['utc']}\t{adql_sha}\t{known['response_sha256']}".encode())
+        return name, known["utc"], adql_sha, known["response_sha256"], False
+    data = urllib.parse.urlencode(
+        {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "MAXREC": "1000000", "QUERY": adql}
+    ).encode()
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(TAP, data=data), timeout=600) as r:
+                body = r.read()
+            break
+        except urllib.error.URLError, TimeoutError:
+            if attempt == 2:
+                raise
+            time.sleep(15)
+    utc = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    response_sha = hashlib.sha256(body).hexdigest()
+    write_atomic(query, adql.encode())
+    write_atomic(response, body)
+    write_atomic(receipt, f"{utc}\t{adql_sha}\t{response_sha}".encode())
+    return name, utc, adql_sha, response_sha, True
 
 
 def run_queries(folder, named):
     (folder / "queries").mkdir(parents=True, exist_ok=True)
     receipts = parallel.ordered_map(tap, [(folder, n, a) for n, a in named], min_items=2)
-    with (folder / "queries.tsv").open("a") as f:
-        for receipt in receipts:
-            print(*receipt, sep="\t", file=f)
+    log = folder / "queries.tsv"
+    fresh = [r[:4] for r in receipts if r[4]]
+    if fresh:
+        new = not log.is_file()
+        with log.open("a") as f:
+            if new:
+                print("name", "utc", "adql_sha256", "response_sha256", sep="\t", file=f)
+            for r in fresh:
+                print(*r, sep="\t", file=f)
     return {r[0]: r for r in receipts}
 
 
@@ -222,32 +279,55 @@ def validate(folder):
         worst = max(worst, relative)
         print(r["sector"], r["left"], r["bottom"], n, p, f"{relative:.6f}", sep="\t")
     print(f"# worst {worst:.6f} tolerance {TOLERANCE} {'pass' if worst <= TOLERANCE else 'fail'}")
+    marker = folder / "validated"
+    if worst <= TOLERANCE:
+        write_atomic(marker, inputs_digest().encode())
+    elif marker.is_file():
+        marker.unlink()
     return worst <= TOLERANCE
+
+
+def inputs_digest():
+    """The selector and grid record a validation run covers."""
+    return hashlib.sha256((digest(Path(__file__)) + digest(HERE / "gaia-fields.tsv")).encode()).hexdigest()
+
+
+def retained_hulls(item):
+    """Hulls of one grid-record row and, for an original, its prior tiles, tagged with the row's sector."""
+    folder, r = item
+    s = int(r["sector"])
+    frame, _ = reference(header_path(folder, s, TARGET_CCD[s]), r)
+    hulls = [outline(frame, r)]
+    if r["reason"] == "original":
+        for tile in r["original_tiles"].split(","):
+            _, left, bottom = map(int, tile.split("/"))
+            hulls.append(outline(frame, dict(r, left=left, bottom=bottom, width=84)))
+    return [(f"retained-{s}", h) for h in hulls]
 
 
 def exclusions(folder):
     """Sky hulls of the 20 prior tiles and every retained projection, in each sector's target frame."""
     with (HERE / "gaia-fields.tsv").open() as f:
         rows = list(csv.DictReader(f, delimiter="\t"))
-    hulls = []
-    for r in rows:
-        s = int(r["sector"])
-        frame, _ = reference(header_path(folder, s, TARGET_CCD[s]), r)
-        hulls.append(outline(frame, r))
-        if r["reason"] == "original":
-            for tile in r["original_tiles"].split(","):
-                _, left, bottom = map(int, tile.split("/"))
-                hulls.append(outline(frame, dict(r, left=left, bottom=bottom, width=84)))
-    return hulls
+    return [h for hs in parallel.ordered_map(retained_hulls, [(folder, r) for r in rows]) for h in hs]
 
 
-def hull(frames, s, ccd, left, bottom):
-    return outline(frames[s, ccd][0], {"sector": s, "left": left, "bottom": bottom, "width": WIDTH[s]})
+def square_hull(item):
+    folder, s, ccd, left, bottom = item
+    return outline(cached_frame(folder, s, ccd)[0], {"sector": s, "left": left, "bottom": bottom, "width": WIDTH[s]})
+
+
+def density_query(item):
+    folder, s, ccd, left, bottom = item
+    sky = vertices(cached_frame(folder, s, ccd)[0], left, bottom, WIDTH[s])
+    return f"density-{s}-{ccd}-{left}-{bottom}", count_adql(sky, (10, 18))
 
 
 def bright_rows(folder, name, count_name):
     count = stars(folder, count_name)
     table = Table.read(folder / "queries" / f"{name}.csv", format="ascii.csv")
+    if len(table) and any(np.ma.getmaskarray(table[k]).any() for k in ("source_id", "ra", "dec", "phot_g_mean_mag")):
+        raise ValueError(f"missing Gaia values in {name}")
     ids = np.asarray(table["source_id"])
     if len(table) != count or ids.dtype.kind not in "iu" or len(np.unique(ids)) != count or (ids <= 0).any():
         raise ValueError(f"incomplete bright catalog {name}")
@@ -275,20 +355,24 @@ def passes_ceiling(counts):
 
 
 class Sector:
-    """Hull cache and exclusion tests on one sector's candidate CCDs."""
+    """Hull cache and exclusion tests on one sector's candidate CCDs.
+
+    Exclusions are (source, hull) pairs, so an audit can name the source behind each overlap.
+    """
 
     def __init__(self, folder, s, frames, retained):
         self.folder, self.s, self.frames, self.retained = folder, s, frames, retained
         self.width = WIDTH[s]
-        self.cache = {}
+        keys = [(c, x, y) for c in (1, 2, 3, 4) if c != TARGET_CCD[s] for x, y in grid(s)]
+        hulls = parallel.ordered_map(square_hull, [(folder, s, *k) for k in keys])
+        self.hulls = dict(zip(keys, hulls, strict=True))
+        free = parallel.ordered_map(clear_of, [(h, retained) for h in hulls])
+        self.free = dict(zip(keys, free, strict=True))
 
     def clear(self, c, x, y, taken):
         """True when the square avoids every retained hull and every hull in taken; also its hull."""
-        if (c, x, y) not in self.cache:
-            h = hull(self.frames, self.s, c, x, y)
-            self.cache[c, x, y] = (h, not any(intersects(h, p) for p in self.retained))
-        h, ok = self.cache[c, x, y]
-        return ok and not any(intersects(h, p) for p in taken), h
+        h = self.hulls[c, x, y]
+        return self.free[c, x, y] and not any(intersects(h, p) for _, p in taken), h
 
     def ceiling(self, c, x, y):
         name = f"bright-{self.s}-{c}-{x}-{y}"
@@ -306,13 +390,15 @@ class Sector:
     def walk(self, window, taken, ceiling):
         """Decide each ranked candidate in order; taken grows with each selected field and its two crops."""
         picked, notes = [], {}
+        tag = f"selected-{self.s}"
         for _, c, x, y in window:
             if len(picked) == FIELDS:
                 notes[c, x, y] = ("below-cut",)
                 continue
             ok, h = self.clear(c, x, y, taken)
             if not ok:
-                notes[c, x, y] = ("sky-overlap",)
+                sources = {t for t, p in (*self.retained, *taken) if intersects(h, p)}
+                notes[c, x, y] = ("sky-overlap", ",".join(sorted(sources)))
                 continue
             crops = [q for q in grid(self.s) if q != (x, y) and self.clear(c, *q, taken)[0]]
             try:
@@ -327,30 +413,36 @@ class Sector:
                     notes[c, x, y] = ("ceiling", counts, bright)
                     continue
             picked.append((c, x, y))
-            taken.extend([h, self.clear(c, *low, [])[1], self.clear(c, *high, [])[1]])
+            taken.extend([(tag, h), (tag, self.hulls[(c, *low)]), (tag, self.hulls[(c, *high)])])
             notes[c, x, y] = ("selected", counts, bright, low, high)
         return picked, notes
 
 
-def select(folder):
+def clear_of(item):
+    h, retained = item
+    return not any(intersects(h, p) for _, p in retained)
+
+
+def walk_all(folder, drop_withheld=False):
+    """Both walks over every sector in order; drop_withheld removes a withheld sector's hulls before the next."""
     if os.environ.get("GOROROBA_WORKERS") != "4":
         raise ValueError("run with GOROROBA_WORKERS=4 to bound archive concurrency")
+    marker = folder / "validated"
+    if not marker.is_file() or marker.read_text() != inputs_digest():
+        raise ValueError("run validate on these inputs first")
     with (HERE / "gaia-fields.tsv").open() as f:
         originals = {int(r["sector"]): r for r in csv.DictReader(f, delimiter="\t") if r["reason"] == "original"}
     frames = {(s, c): read_frame(folder, s, c) for s in SECTORS for c in (1, 2, 3, 4)}
     retained = exclusions(folder)
     squares = sorted((s, c, x, y) for s in SECTORS for c in (1, 2, 3, 4) if c != TARGET_CCD[s] for x, y in grid(s))
-    named = [
-        (f"density-{s}-{c}-{x}-{y}", count_adql(vertices(frames[s, c][0], x, y, WIDTH[s]), (10, 18)))
-        for s, c, x, y in squares
-    ]
+    named = parallel.ordered_map(density_query, [(folder, *k) for k in squares])
     for s in SECTORS:
         o = originals[s]
         sky = vertices(frames[s, TARGET_CCD[s]][0], int(o["left"]), int(o["bottom"]), WIDTH[s])
         named.append((f"reference-{s}", count_adql(sky, (10, 18))))
     run_queries(folder, named)
     density = {k: stars(folder, "density-{}-{}-{}-{}".format(*k)) for k in squares}
-    table, summary = [], []
+    table, summary, sectors = [], [], {}
     chosen_hulls, plain_hulls = [], []
     for s in SECTORS:
         o = originals[s]
@@ -362,12 +454,14 @@ def select(folder):
             for (t, c, x, y), n in density.items()
             if t == s and n > 0 and 2 * n >= ref and n <= 2 * ref
         )
+        before = len(chosen_hulls)
         picked, notes = sector.walk(window, chosen_hulls, True)
         plain, plain_notes = sector.walk(window, plain_hulls, False)
         for rank, (_, c, x, y) in enumerate(window, 1):
             n = notes.get((c, x, y), ("unreached",))
-            counts = n[1] if len(n) > 1 else ["-"] * 6
-            bright = n[2] if len(n) > 2 else "-"
+            scored = n[0] in ("ceiling", "selected")
+            counts = n[1] if scored else ["-"] * 6
+            bright = n[2] if scored else "-"
             crops = (f"{n[3][0]}/{n[3][1]}", f"{n[4][0]}/{n[4][1]}") if n[0] == "selected" else ("-", "-")
             inside = density[s, c, x, y]
             table.append(
@@ -395,57 +489,87 @@ def select(folder):
         verdict = "selected" if len(picked) == FIELDS else "withheld-incomplete"
         if verdict == "selected" and (np.median(ratios) < 0.75 or not 0.5 <= np.median(brights) <= 2):
             verdict = "withheld-balance"
+        if drop_withheld and verdict != "selected":
+            del chosen_hulls[before:]
         medians = (f"{np.median(ratios):.6f}", f"{np.median(brights):.6f}") if picked else ("-", "-")
         summary.append((s, ref, ref_bright, *ref_counts, len(window), len(picked), len(plain), *medians, verdict))
+        sectors[s] = notes
+    return table, summary, sectors
+
+
+SUMMARY = (
+    "sector",
+    "reference",
+    "reference_bright",
+    "train",
+    "check",
+    "q0",
+    "q1",
+    "q2",
+    "q3",
+    "window",
+    "selected",
+    "selected_without_ceiling",
+    "median_density_ratio",
+    "median_bright_ratio",
+    "verdict",
+)
+CANDIDATES = (
+    "sector",
+    "camera",
+    "ccd",
+    "left",
+    "bottom",
+    "width",
+    "inside",
+    "reference",
+    "ratio",
+    "rank",
+    "decision",
+    "decision_without_ceiling",
+    "train",
+    "check",
+    "q0",
+    "q1",
+    "q2",
+    "q3",
+    "bright",
+    "reference_bright",
+    "crop_low",
+    "crop_high",
+)
+
+
+def select(folder):
+    table, summary, _ = walk_all(folder)
     with (folder / "summary.tsv").open("w") as f:
-        print(
-            "sector",
-            "reference",
-            "reference_bright",
-            "train",
-            "check",
-            "q0",
-            "q1",
-            "q2",
-            "q3",
-            "window",
-            "selected",
-            "selected_without_ceiling",
-            "median_density_ratio",
-            "median_bright_ratio",
-            "verdict",
-            sep="\t",
-            file=f,
-        )
-        for row in summary:
+        for row in (SUMMARY, *summary):
             print(*row, sep="\t", file=f)
-    print(
-        "sector",
-        "camera",
-        "ccd",
-        "left",
-        "bottom",
-        "width",
-        "inside",
-        "reference",
-        "ratio",
-        "rank",
-        "decision",
-        "decision_without_ceiling",
-        "train",
-        "check",
-        "q0",
-        "q1",
-        "q2",
-        "q3",
-        "bright",
-        "reference_bright",
-        "crop_low",
-        "crop_high",
-        sep="\t",
-    )
-    for row in table:
+    for row in (CANDIDATES, *table):
         print(*row, sep="\t")
+
+
+def audit(folder):
+    """Name the exclusions behind each sky overlap, then replay with withheld sectors' hulls removed.
+
+    Each overlap lists every source whose hull met the square at its turn: a retained grid projection or prior
+    tile of a sector, or a field or crop selected before it. replay.tsv compares the replay's picks and verdicts.
+    """
+    table, summary, sectors = walk_all(folder)
+    print("sector", "ccd", "left", "bottom", "sources", sep="\t")
+    for s, notes in sectors.items():
+        for (c, x, y), note in notes.items():
+            if note[0] == "sky-overlap":
+                print(s, c, x, y, note[1], sep="\t")
+    replay_table, replay, _ = walk_all(folder, drop_withheld=True)
+    with (folder / "replay.tsv").open("w") as f:
+        print("sector", "verdict", "replay_verdict", "picks", "replay_picks", sep="\t", file=f)
+        for a, b in zip(summary, replay, strict=True):
+            picks = [
+                ";".join("/".join(map(str, t[2:5])) for t in rows if t[0] == a[0] and t[10] == "selected")
+                for rows in (table, replay_table)
+            ]
+            print(a[0], a[-1], b[-1], *picks, sep="\t", file=f)
 
 
 def main():
@@ -456,8 +580,10 @@ def main():
         sys.exit(0 if validate(folder) else 1)
     elif command == "select":
         select(folder)
+    elif command == "audit":
+        audit(folder)
     else:
-        raise SystemExit("usage: remote_field_selection.py headers|validate|select WORKDIR")
+        raise SystemExit("usage: remote_field_selection.py headers|validate|select|audit WORKDIR")
 
 
 if __name__ == "__main__":

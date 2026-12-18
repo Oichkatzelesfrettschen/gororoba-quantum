@@ -1,14 +1,24 @@
 # Remote-template field selection
 
 [The remote-template design](remote-template-calibration.md) fixes the
-selection rules. This record freezes the computation choices the design
-leaves open, at commit 1d18102d2, before the first Gaia query on a new CCD,
-and then records the candidate table and its score.
+selection rules. The computation choices it leaves open were frozen at
+commit 1d18102d2, before the first Gaia query on a new CCD; the candidate
+table, its score and the decision follow.
+
+**Decision: the calibration withholds at selection.** The design requires
+four fields passing both gates in each sector, and "a failed or missing
+gate withholds the method". Sector 93 yields three eligible fields, so its
+gates cannot run and the method cannot qualify, whatever the 16 fields of
+the other sectors would show. Predictions 1 to 4 name all 20 fields or
+every sector and stay undischarged. Photometry on the 16 fields would
+measure the gates descriptively and qualify nothing.
 
 ## Computation
 
 [remote_field_selection.py](remote_field_selection.py) runs in three steps,
-each from one working directory that keeps every raw response:
+and an audit, each from one working directory that keeps every raw
+response beside an atomic receipt of its query digest, response digest and
+UTC time:
 
 1. `headers` reads the first 20160 bytes of the 20 camera 1 frames at the
    cadence of each retained target frame in [the frame record](gaia-frames.tsv),
@@ -19,13 +29,18 @@ each from one working directory that keeps every raw response:
 2. `validate` compares the density count below with the retained
    projection counts of [the grid record](gaia-fields.tsv).
 3. `select` runs the ranking of the design and prints the candidate table.
+   It refuses to start until `validate` has passed on the same selector
+   and grid record.
+4. `audit` names the exclusion behind every sky overlap and replays the
+   walk with the hulls of withheld sectors removed.
 
 **Density count.** The design keeps the predecessor's quantity, the number
 of Gaia DR3 sources with G from 10 to 18 whose catalog positions fall
 inside the half-open square through the frame WCS. The predecessor
 computed it by projecting every row of a cone; this record computes it as
 one ADQL `COUNT` over a sky polygon with eight vertices per square edge,
-traced through the same WCS. Reference and candidates use the polygon
+traced through the same WCS (a straight-segment polygon in place of the
+WCS edge, so the two can differ by a star on the boundary). Reference and candidates use the polygon
 count alike. The change saves about 1800 full row downloads.
 
 **Validation, before any candidate query.** The polygon count runs on the
@@ -35,6 +50,8 @@ the largest relative difference from the recorded count is at most 0.005.
 Prediction: at most 0.001, since a 17-pixel polygon segment departs from
 the WCS edge by far less than a pixel. A failure returns the selection to
 the predecessor's cone rows and `detector_count`, with no other change.
+All 27 squares lie on the target CCDs; agreement on the other CCDs rests on
+the same code path, not on a measurement there.
 
 **Exclusions.** Every exclusion is a convex hull on the predecessor's common
 tangent plane: the 551 projections and 20 prior tiles of the grid record in
@@ -45,7 +62,10 @@ stops the run.
 
 **Registration ceilings.** A G at most 14 cone, 0.1 degree wider than the
 square's farthest corner, supplies the stars; its `COUNT` must equal its
-rows. `registration_counts` runs on positions propagated to the frame
+rows. The margin, about 17 pixels at 21 arcseconds per pixel, covers the
+4-pixel neighbor search and the motion of any star slower than about 26
+arcseconds per year over the 10.4 years from J2016 to sector 104.
+`registration_counts` runs on positions propagated to the frame
 epoch, with the physical edge (`edge = 3.5`, coordinates 3.5 through width
 minus 4.5). The same computation on the five target squares gives a
 consistency check against the physical-edge check ceilings of
@@ -60,6 +80,14 @@ candidate in order: sky overlap, a bracketing crop pair from
 first four fields that pass are selected. A second walk without the ceiling
 runs on its own exclusion set and records its decisions beside the first.
 The archive sees at most four concurrent queries (`GOROROBA_WORKERS=4`).
+
+Three readings of the design hold in the code as frozen. Crops come from
+every clear, illuminated square of the field's CCD, inside or outside the
+density window. The balance rule applies to the sector medians, so a single
+field may sit outside a factor of two (sector 66 field 4/765/721 has a
+G 10 to 14 ratio of 0.470) while its sector passes. The rank column numbers
+the whole density window, and the bracket test runs in walk order, which
+selects the same fields as filtering on the bracket before ranking.
 
 ## Outcome
 
@@ -115,7 +143,7 @@ The 16 selected fields, as CCD/column/row with their crop pairs:
 
 **Prediction 0 holds**, at its threshold: four of five sectors yield four
 eligible fields that pass the density balance. Sector 104 passes the
-median density floor of 0.75 by 0.005.
+median density floor of 0.75 by 0.0046 (123/163 = 0.754601).
 
 **Sector 93 withholds.** Its walk exhausts all 249 window squares: 166
 overlap an exclusion, 62 fail the ceiling, 18 lack a bracketing pair and
@@ -123,50 +151,62 @@ overlap an exclusion, 62 fail the ceiling, 18 lack a bracketing pair and
 562 at G 10 to 14), so squares near its density hold few isolated bright
 stars; the three that pass sit at density ratios 0.79, 0.67 and 0.61.
 Overlaps run 1, 2, 12, 166 and 81 in sectors 12, 39, 66, 93 and 104.
-A pass over the sector 93 overlap squares against each exclusion source
-(measured, same hulls) finds other sectors' sky in 164 of 166: retained
+[The overlap census](remote-field-overlaps.tsv) names, for every overlap
+square, each source whose hull met it at its turn. In sector 93 other
+sectors' sky accounts for 164 of 166: retained
 projections of sector 12 alone (47), of sectors 12 and 39 (31), of sector
 104 (39) and of sector 39 (1), and the fields and crops selected earlier
 in sectors 12, 39 and 66 (46); two hit sector 93's own picks. Sector 93
 revisits sky the other four sectors already spent, and the retained grids
-exclude it whatever the sector order.
+exclude it whatever the sector order. [The replay](remote-field-replay.tsv)
+removes the hulls of sector 93's three withheld picks before sector 104
+and selects the same four sector 104 fields with the same verdict.
 
 **Ceiling bias, measured.** The ceiling selects fields with fewer bright
 stars than the target: the median G 10 to 14 ratio runs from 0.59 to 0.85
 in the four selected sectors, inside the frozen factor of two. The walk
 without the ceiling shares 2, 3, 3 and 3 of its four fields with the
-ceiling walk in sectors 12, 39, 66 and 104; the target-like squares it
-adds fail the ceiling, as the target squares themselves do.
+ceiling walk in sectors 12, 39, 66 and 104. Of the five fields it adds,
+four fail the ceiling (sector 12 ranks 1 and 4, sector 39 rank 6, sector 66
+rank 1), as the target squares themselves do; the fifth (sector 104 rank
+100) falls below the cut of the ceiling walk and has no ceiling count.
 
-**Scope of the later predictions.** Predictions 1 to 4 name all 20 fields
-or every sector. Sector 93 carries no measurement, so they are scored on
-the 16 fields of four sectors; that narrowing is recorded here and
-changes no threshold.
+**Replay.** After review, the selector gained the receipts, the validation
+gate, the audit, a check that the archive honors the header byte range,
+masked-cell, pole and right-ascension guards, and process-pool hull
+construction. From the retained responses, with no new query, it
+reproduces the frame, validation, summary and candidate tables byte for
+byte.
 
 ## Prior work
 
 The design rests on a smooth PSF across a CCD. Four published pipelines
-assume or measure that, each with its own interpolation (documented; the
+assume or measure that, three by interpolation and TGLC by independent
+fits per cutout (documented; the
 preprints are in gororoba-documents-private and -public under
 `physics/astrophysics-and-cosmology/`):
 
 | Work | PSF model across the detector | Bearing on the design |
 |---|---|---|
 | Han and Brandt 2023, TGLC (arXiv:2301.03704v1, sha256 b0d9d1769e969f667bae5dab8010253d59d4ee44bd83a37521a0a65fe4bc576d) | one ePSF per 150 by 150 pixel cutout, 14 by 14 per CCD; Figure 5 shows the ePSF narrowing gradually toward the camera boresight corner | the vendored star model; supports a smooth gradient, qualitatively, in sector 1 |
-| Nardiello et al. 2019, PATHOS I (arXiv:1910.03592v1, sha256 a4721f8662e465078b07f64759e1e2fdf6ba07ce1677c04958d1b9a8d3e8c19c) | 9 by 9 regions per TESS image, an empirical PSF in each from bright isolated stars, bilinear interpolation of the four nearest | a TESS precedent for a PSF taken from stars about 228 pixels away |
+| Nardiello et al. 2019, PATHOS I (arXiv:1910.03592v1, sha256 a4721f8662e465078b07f64759e1e2fdf6ba07ce1677c04958d1b9a8d3e8c19c) | 9 by 9 regions per TESS image, an empirical PSF in each from bright isolated stars, bilinear interpolation of the four nearest | a TESS precedent for a PSF taken from stars at a grid pitch near 228 pixels (2048/9) |
 | Bryson et al. 2010, Kepler PRF (arXiv:1001.0331v2, sha256 db3ccfa7cb092a6aa8ad8a6212f4929adab1f8f7af456c289629e6f3f4ebabf6) | five PRFs per output channel, at the corners and the center, linear interpolation on triangles | linear interpolation over hundreds of pixels in a flight pipeline |
 | Anderson and King 2000 (arXiv:astro-ph/0006325v1, sha256 2476a2db69441ec4086441596d2dbc8970ac4ddc434e712fcd9c69fc531ea775) | ePSF tabulated four times per pixel; nine sections per chip for spatial variation | origin of the ePSF the star model uses |
 
 QLP adopted TGLC photometry from sector 94 (Petitpas et al. 2026,
-arXiv:2603.22236v1, CC-BY-4.0, in gororoba-documents-public), so sector
+arXiv:2603.22236v1, sha256 b0e41fabee52686733ea3a3149d2f92d80d022d01df3559a283d8c6f6c7924af,
+CC-BY-4.0, in gororoba-documents-public), so sector
 104 light curves on MAST already rest on per-section ePSFs.
 
-The bracketing pair is a two-point linear interpolation along one axis,
-a special case of the PATHOS and Kepler schemes. Its contribution is the
-calibration protocol around it: the response identity, the two gates and
-the injection-only reference. A linear term cancels in the pair mean;
-curvature does not. A PSF width that varies with the square of the
-distance from the boresight leaves a residual proportional to v squared,
-which the field gate measures and the crop gate cannot. None of these
-works reports a cross-response between remote and local templates, so
-predictions 1 and 2 remain unmeasured.
+The design interpolates nothing: it injects the lower crop alone and reads
+the pair as a diagnostic. For an ePSF width a + b x + c x squared along
+the pair axis, centered on the field, the lower crop departs from the
+field by c v squared minus b v, the pair mean by c v squared, and the two
+crops differ by 2 b v. The crop gate therefore sees the linear term across
+2v; the field gate sees the whole lower-crop departure, linear term
+included, as a kernel cross-response that detects a mismatch without
+naming its cause. PATHOS and the Kepler pipeline interpolate between
+remote PSFs; the contribution here is the calibration protocol, the
+response identity, the two gates and the injection-only reference. None of
+the four works reports a cross-response between remote and local
+templates, so predictions 1 and 2 remain unmeasured.
