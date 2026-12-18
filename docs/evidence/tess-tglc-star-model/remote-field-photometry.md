@@ -93,8 +93,12 @@ The forecast assumes that the PRF column reference equals the FFI column
 less 44, the reading of the MAST README; the node files label their
 columns RAWX, the node grid spans columns 45 to 2092 as the FFI science
 columns do, and the exporter `export_mat2fits.m` copies SPOC's
-`ccdColumn` without stating its origin, so the reading stays open and
-is settled before the first crop fetch. It assumes that the
+`ccdColumn` without stating its origin, so the source leaves the reading
+open. The `fields` command takes the offset as an argument, and the
+forecast at offset 0 ([offset-0 table](remote-field-prf-fields-offset0.tsv),
+computed 2026-12-18 on the owner's word, before any crop pixel) moves no
+cross-response by more than 0.0051 and flips 0 of the 32 gate
+verdicts, so predictions 5 and 6 stand under either reading. It assumes that the
 commissioning PRF describes sectors 12 to
 104, that bilinear interpolation between nodes 512 pixels apart holds to
 the 1 to 5 percent MAST states, and that a star at a pixel center stands

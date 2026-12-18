@@ -1,11 +1,13 @@
 """Forecast the remote-template gates from the SPOC pixel response function models, before any flux is read.
 
-Usage: prf_gate_forecast.py fetch|forecast|fields WORKDIR
+Usage: prf_gate_forecast.py fetch|forecast WORKDIR | fields WORKDIR [COLUMN_OFFSET]
 fetch downloads the camera 1 PRF images valid from sector 4 (a 5 by 5 grid per CCD, about 512 pixels apart);
 forecast samples each image at pixel centers (star at phase 0), crops the 11 by 11 aperture, and prints the
 cross-response between every pair of adjacent grid nodes in both directions on the full aperture; fields
 interpolates the node images bilinearly at the center of each selected field and of its two crops
 (remote-field-candidates.tsv) and prints the crop-gate and field-gate cross-responses on the full aperture.
+COLUMN_OFFSET is the FFI column less the PRF column reference, 44 by default (the MAST README reading); 0 takes
+the RAWX labels of the node files at face value.
 """
 
 import csv
@@ -108,10 +110,10 @@ def bracket(nodes, value):
     return i, t
 
 
-def kernel_at(images, ffi_column, ffi_row):
+def kernel_at(images, ffi_column, ffi_row, column_offset):
     """Unit-sum 11 by 11 kernel of a star at a pixel center, bilinear between the four nearest nodes."""
     i, s = bracket(NODE_ROWS, ffi_row)
-    j, t = bracket(NODE_COLUMNS, ffi_column - FFI_COLUMN_OFFSET)
+    j, t = bracket(NODE_COLUMNS, ffi_column - column_offset)
     image = (
         (1 - s) * (1 - t) * images[ROWS[i], COLUMNS[j]]
         + (1 - s) * t * images[ROWS[i], COLUMNS[j + 1]]
@@ -139,7 +141,7 @@ def center(left, bottom, width):
 
 
 def fields_ccd(item):
-    folder, ccd, rows = item
+    folder, ccd, rows, offset = item
     images = node_images(folder, ccd)
     mask = np.ones((APERTURE, APERTURE), bool)
     out = []
@@ -147,9 +149,9 @@ def fields_ccd(item):
         width = int(r["width"])
         low = [int(v) for v in r["crop_low"].split("/")]
         high = [int(v) for v in r["crop_high"].split("/")]
-        k_field = kernel_at(images, *center(int(r["left"]), int(r["bottom"]), width))
-        k_low = kernel_at(images, *center(low[0], low[1], width))
-        k_high = kernel_at(images, *center(high[0], high[1], width))
+        k_field = kernel_at(images, *center(int(r["left"]), int(r["bottom"]), width), offset)
+        k_low = kernel_at(images, *center(low[0], low[1], width), offset)
+        k_high = kernel_at(images, *center(high[0], high[1], width), offset)
         stack = (k_low[None], k_high[None], k_field[None])
         crop_ab = cross_responses(stack[0], stack[1], mask)[0]
         crop_ba = cross_responses(stack[1], stack[0], mask)[0]
@@ -184,6 +186,8 @@ def forecast_ccd(item):
 
 
 def main():
+    if len(sys.argv) not in (3, 4) or (len(sys.argv) == 4 and sys.argv[1] != "fields"):
+        raise SystemExit("usage: prf_gate_forecast.py fetch|forecast WORKDIR | fields WORKDIR [COLUMN_OFFSET]")
     command, folder = sys.argv[1], Path(sys.argv[2])
     if command == "fetch":
         print("path", "sha256", sep="\t")
@@ -196,8 +200,9 @@ def main():
             for row in rows:
                 print(*row, sep="\t")
     elif command == "fields":
+        offset = int(sys.argv[3]) if len(sys.argv) == 4 else FFI_COLUMN_OFFSET
         rows = selected_fields()
-        groups = [(folder, c, [r for r in rows if int(r["ccd"]) == c]) for c in (1, 2, 3, 4)]
+        groups = [(folder, c, [r for r in rows if int(r["ccd"]) == c], offset) for c in (1, 2, 3, 4)]
         print(
             "sector",
             "field",
@@ -215,7 +220,7 @@ def main():
             for row in sorted(out, key=lambda x: (int(x[0]), x[1])):
                 print(*row, sep="\t")
     else:
-        raise SystemExit("usage: prf_gate_forecast.py fetch|forecast|fields WORKDIR")
+        raise SystemExit("usage: prf_gate_forecast.py fetch|forecast WORKDIR | fields WORKDIR [COLUMN_OFFSET]")
 
 
 if __name__ == "__main__":
