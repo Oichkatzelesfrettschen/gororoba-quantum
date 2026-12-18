@@ -74,8 +74,32 @@ plan and rejects a crop moved by two pixels
 absorbs that pixel, and `read_field` places the crop at its planned
 origin (`crop_origin`) in place of the mosaic center. `fetch`
 downloaded one retained sector 12 tile again in 18 s, with flux and
-times equal to the retained archive. The Gaia cone of each crop and the
-stage 3 and 4 runners follow before their stages start.
+times equal to the retained archive. `field_stage` runs stage 3: the field's star fit, Gaia registration on
+the hash split, the translated track, per-bin B1 masks from the
+common-support fit's own admission rule, the field gate, the template
+term and both null directions. Its `field-shakedown` on the spent
+sector 12 target crop, with the crop's own grids standing in for the
+lower crop ([stage 3 table](remote-field-stage3-shakedown.tsv), 284 s):
+
+- The field gate as written requires admitted B1 support in every bin,
+  and only 98 of 149 bins have it, because bins within 1.5 days of an
+  orbit edge lack background samples on one side. The literal gate
+  therefore fails every field, own grids included.
+- Over the 98 admitted bins the gate calibrates: own grids pass at
+  1.000000 in both directions and grids moved one pixel fail at 0.609
+  and 0.611. The template term reads 0.99996 and 0.6086.
+- Registration fails on this crop (too few training, check and quadrant
+  stars), as the [retained support table](gaia-support.tsv) records for
+  the sector 12 target; the selected fields met the registration
+  ceiling at selection.
+- The forward null keeps 8 offset pairs, short of the 20 required; the
+  reverse keeps 24 and scores -0.79. The target crop carries ED138, so
+  neither is a null.
+
+The gate's bin set is a defect of the frozen rule, found before any
+field pixel. The runner reports both the literal gate and the gate over
+admitted bins, and the owner chooses which scores prediction 6. The
+Gaia cone of each crop and the stage 4 runner follow.
 
 ## Forecast from the mission PRF models
 

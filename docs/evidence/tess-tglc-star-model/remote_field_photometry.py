@@ -1,6 +1,7 @@
 """Stage runners of the remote-template field photometry (remote-field-photometry.md).
 
-Usage: remote_field_photometry.py shakedown SECTOR | tiles-check SECTOR FRAMES | plan FRAMES | fetch PLAN OUT [ROWS]
+Usage: remote_field_photometry.py shakedown SECTOR | field-shakedown SECTOR | tiles-check SECTOR FRAMES
+       | plan FRAMES | fetch PLAN OUT [ROWS]
 shakedown and tiles-check run in a retained raw sector directory of tess-paired-inputs.tsv and read no pixel of a
 selected field or crop. shakedown fits the frozen star model per three-hour bin on the spent target crop, times the
 fit and the peak resident memory of its largest process, and calibrates the crop gate: the bin grids against
@@ -9,6 +10,8 @@ plans the four tiles of the retained target crop from its frame header (FRAMES i
 remote_field_selection.py) and requires each retained tile corner within one pixel of its plan, and a crop moved by
 two pixels to fail. plan prints the four TESScut tiles of each crop of the 16 selected fields; fetch downloads the
 rows of a committed plan (ROWS, a comma list of row numbers, limits it) and checks each tile's detector and corner.
+field-shakedown runs stage 3 on the spent target crop as its own field: with the crop's own grids as the lower crop
+the field gate must pass, and with those grids moved one pixel it must fail.
 """
 
 import csv
@@ -33,10 +36,20 @@ from paired_fields import read_source
 from prf_gate_forecast import selected_fields
 from remote_field_selection import read_frame
 
+from tess.calibration import background, contrast, measure
 from tess.effective_psf import get_psf
+from tess.gaia_calibration import forward_normal, register_gaia
 from tess.paired import tile_corner
-from tess.remote_template import EPSF_FACTOR, EPSF_OVER_SIZE, EPSF_SIZE, StabilityResult, epsf_patches, stability
-from tess.star_subtract import fit_cube
+from tess.remote_template import (
+    EPSF_FACTOR,
+    EPSF_OVER_SIZE,
+    EPSF_SIZE,
+    StabilityResult,
+    cross_responses,
+    epsf_patches,
+    stability,
+)
+from tess.star_subtract import fit_cube, subtract_star_model
 
 FULL_APERTURE = np.ones((EPSF_SIZE, EPSF_SIZE), bool)
 TILE = 84
@@ -88,6 +101,127 @@ def crop_gate(grids_a, grids_b, phases) -> StabilityResult:
     kernels_a, _ = epsf_patches(grids_a, phases, floor=False)
     kernels_b, _ = epsf_patches(grids_b, phases, floor=False)
     return stability(kernels_a, kernels_b, FULL_APERTURE)
+
+
+def b1_masks(cube, times, track):
+    """Per-bin pixels the common-support fit admits at the rounded track position: finite background-subtracted
+    value and positive finite noise scale, outside radius three of the track at the background times."""
+    masks = np.zeros((len(times), EPSF_SIZE, EPSF_SIZE), bool)
+    for index, (u, v) in enumerate(track):
+        x, y = round(u), round(v)
+        if 5 <= x < cube.shape[2] - 5 and 5 <= y < cube.shape[1] - 5:
+            patch, noise = background(cube, times, track, index, x, y)
+            masks[index] = np.isfinite(patch) & np.isfinite(noise) & (noise > 0)
+    return masks
+
+
+def field_stage(src, sector, track, lower_grids):
+    """Stage 3 on one field: star fit, Gaia registration, field gate, template term and both null directions."""
+    matrix, _, over, *_ = get_psf(src, factor=EPSF_FACTOR, psf_size=EPSF_SIZE, edge_compression=1e-4)
+    params = fit_cube(matrix, src, over, power=1.4, reject_flagged=True)
+    residual, failed = subtract_star_model(src.flux, matrix, params, src.size)
+    if failed.any():
+        raise ValueError("rank failure in accepted bin")
+    grids = params[:, : over * over].reshape(-1, over, over)
+    g = src.gaia
+    registration = register_gaia(
+        src.flux,
+        src.pixel_mask,
+        np.c_[g[f"sector_{sector}_x"], g[f"sector_{sector}_y"]],
+        np.asarray(g["phot_g_mean_mag"], float),
+        np.isfinite(np.asarray(g["pmra"], float)) & np.isfinite(np.asarray(g["pmdec"], float)),
+        [str(d).split()[-1] for d in g["DESIGNATION"]],
+        track,
+        track[::-1],
+    )
+    shifted = track + (registration.translation if np.isfinite(registration.translation).all() else 0.0)
+    phases = bin_phases(shifted)
+    normal = forward_normal(shifted)
+    masks = b1_masks(np.where(src.pixel_mask, np.nan, residual), np.asarray(src.time, float), shifted)
+    field_kernels, _ = epsf_patches(grids, phases, floor=False)
+    lower_kernels, _ = epsf_patches(lower_grids, phases, floor=False)
+    injected_kernels, injected_valid = epsf_patches(lower_grids, phases, floor=True)
+    gate = stability(field_kernels, lower_kernels, masks)
+    usable = np.isfinite(field_kernels).all((1, 2)) & injected_valid
+    template = cross_responses(field_kernels[usable], injected_kernels[usable], masks[usable])
+    admitted = np.zeros(len(masks), bool)
+    admitted[usable] = np.isfinite(template)
+    admitted_gate = stability(field_kernels[admitted], lower_kernels[admitted], masks[admitted])
+    nulls, support = {}, {}
+    for direction, path in (("forward", shifted), ("reverse", shifted[::-1])):
+        fits_ = measure(np.asarray(src.time, float), residual, src.pixel_mask, params, path, normal)
+        c = contrast(fits_.amplitude, fits_.variance)
+        nulls[direction], support[direction] = c["scores"], int(c["keep"].sum())
+    return dict(
+        grids=grids,
+        registration=registration,
+        gate=gate,
+        admitted_gate=admitted_gate,
+        admitted_bins=int(admitted.sum()),
+        support=support,
+        template=float(np.nanmedian(template)),
+        template_finite=int(np.isfinite(template).sum()),
+        nulls=nulls,
+    )
+
+
+def field_shakedown(n):
+    """Stage 3 on the spent target crop, with its own grids as the lower crop and the same grids moved one pixel."""
+    source = read_source(n, 140)
+    if source is None:
+        raise ValueError("sector excluded")
+    src, times, pos = source
+    window = (times >= src.time.min() - 0.05) & (times <= src.time.max() + 0.05)
+    track = track_at(np.asarray(src.time, float), times[window], src.wcs.all_world2pix(pos[window], 0))
+    start = time.perf_counter()
+    matrix, _, over, *_ = get_psf(src, factor=EPSF_FACTOR, psf_size=EPSF_SIZE, edge_compression=1e-4)
+    own = fit_cube(matrix, src, over, power=1.4, reject_flagged=True)[:, : over * over].reshape(-1, over, over)
+    print(
+        "lower",
+        "passed",
+        "median_ab",
+        "median_ba",
+        "admitted_bins",
+        "admitted_passed",
+        "admitted_ab",
+        "admitted_ba",
+        "template",
+        "registered",
+        "reasons",
+        "translation",
+        "forward_B1",
+        "reverse_B1",
+        "forward_pairs",
+        "reverse_pairs",
+        "seconds",
+        sep="\t",
+    )
+    results = []
+    for name, lower in (("own_grids", own), ("moved_one_pixel", np.roll(own, EPSF_FACTOR, axis=2))):
+        out = field_stage(src, n, track, lower)
+        r = out["registration"]
+        results.append(out["admitted_gate"].passed)
+        a = out["admitted_gate"]
+        print(
+            name,
+            out["gate"].passed,
+            *(f"{m:.6f}" for m in out["gate"].medians),
+            out["admitted_bins"],
+            a.passed,
+            *(f"{m:.6f}" for m in a.medians),
+            f"{out['template']:.6f}",
+            r.passed,
+            ",".join(r.failure_reasons) or "-",
+            "/".join(f"{v:.3f}" for v in r.translation),
+            f"{out['nulls']['forward'][3]:.5f}",
+            f"{out['nulls']['reverse'][3]:.5f}",
+            out["support"]["forward"],
+            out["support"]["reverse"],
+            f"{time.perf_counter() - start:.0f}",
+            sep="\t",
+        )
+    if results != [True, False]:
+        raise SystemExit("field gate calibration failed")
 
 
 def shakedown(n):
@@ -206,6 +340,8 @@ def main():
     command = sys.argv[1] if len(sys.argv) > 1 else ""
     if command == "shakedown" and len(sys.argv) == 3:
         shakedown(int(sys.argv[2]))
+    elif command == "field-shakedown" and len(sys.argv) == 3:
+        field_shakedown(int(sys.argv[2]))
     elif command == "tiles-check" and len(sys.argv) == 4:
         tiles_check(int(sys.argv[2]), Path(sys.argv[3]))
     elif command == "plan" and len(sys.argv) == 3:
@@ -216,7 +352,7 @@ def main():
     else:
         raise SystemExit(
             "usage: remote_field_photometry.py shakedown SECTOR | tiles-check SECTOR FRAMES | plan FRAMES"
-            " | fetch PLAN OUT [ROWS]"
+            " | fetch PLAN OUT [ROWS] | field-shakedown SECTOR"
         )
 
 
