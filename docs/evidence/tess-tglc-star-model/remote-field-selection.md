@@ -2,8 +2,8 @@
 
 [The remote-template design](remote-template-calibration.md) fixes the
 selection rules. This record freezes the computation choices the design
-leaves open, before the first Gaia query on a new CCD. The candidate table,
-its queries and the scores follow in this record once they exist.
+leaves open, at commit 1d18102d2, before the first Gaia query on a new CCD,
+and then records the candidate table and its score.
 
 ## Computation
 
@@ -60,6 +60,88 @@ candidate in order: sky overlap, a bracketing crop pair from
 first four fields that pass are selected. A second walk without the ceiling
 runs on its own exclusion set and records its decisions beside the first.
 The archive sees at most four concurrent queries (`GOROROBA_WORKERS=4`).
+
+## Outcome
+
+Measured on 2026-12-18 UTC at commit 1d18102d2 (the freeze), Gaia DR3
+through the ESA synchronous TAP service, on the compute workstation with
+Python 3.14.7 and four archive workers. No light curve or pixel flux was
+read. The tables in this directory carry every number below:
+[frames](remote-field-frames.tsv) (20 header digests),
+[validation](remote-field-validation.tsv), [summary](remote-field-summary.tsv),
+[candidates](remote-field-candidates.tsv) (1013 ranked squares with both
+walks' decisions) and [queries](remote-field-queries.tsv) (2033 queries with
+UTC time and the SHA-256 of the ADQL and of the response). The ADQL text
+follows from the script and the frame headers; the raw responses, 41 MB,
+are retained outside the repository under the digest of their archive,
+450e3c149c1990db678457a1e82485528404885d506cee0de2383528e3b2ee81.
+
+**Validation.** The largest relative difference over the 27 spent squares
+is 0.000050: three squares differ by one star, the rest agree exactly. The
+prediction (at most 0.001) holds and the polygon count stands.
+
+**Ceiling consistency.** The five target squares reproduce the physical
+edge ceilings of [registration support](registration-support.md) exactly:
+training 16, 31, 29, 22, 43 and check 20, 28, 29, 15, 25.
+
+| Sector | Window | Selected | Without ceiling | Median density ratio | Median G 10 to 14 ratio | Verdict |
+|---|---:|---:|---:|---:|---:|---|
+| 12 | 132 | 4 | 4 | 0.978 | 0.590 | selected |
+| 39 | 212 | 4 | 4 | 0.967 | 0.715 | selected |
+| 66 | 274 | 4 | 4 | 1.000 | 0.846 | selected |
+| 93 | 249 | 3 | 4 | 0.671 | 0.605 | withheld, incomplete |
+| 104 | 146 | 4 | 4 | 0.755 | 0.773 | selected |
+
+The 16 selected fields, as CCD/column/row with their crop pairs:
+
+| Sector | Field | Low crop | High crop | Train | Check | Check per quadrant |
+|---|---|---|---|---:|---:|---|
+| 12 | 3/45/1441 | 45/1261 | 45/1621 | 38 | 36 | 9, 11, 10, 6 |
+| 12 | 3/765/541 | 585/541 | 945/541 | 53 | 55 | 15, 10, 11, 19 |
+| 12 | 3/405/181 | 225/181 | 585/181 | 44 | 50 | 11, 10, 16, 13 |
+| 12 | 3/1665/1801 | 1485/1801 | 1845/1801 | 32 | 37 | 6, 8, 13, 10 |
+| 39 | 4/585/1621 | 405/1621 | 765/1621 | 41 | 48 | 10, 11, 15, 12 |
+| 39 | 1/945/1261 | 765/1261 | 1125/1261 | 42 | 43 | 16, 8, 13, 6 |
+| 39 | 4/405/1261 | 225/1261 | 585/1261 | 41 | 54 | 13, 12, 11, 18 |
+| 39 | 4/45/1261 | 45/1081 | 45/1441 | 56 | 41 | 9, 11, 12, 9 |
+| 66 | 4/765/721 | 765/541 | 765/901 | 53 | 66 | 16, 13, 21, 16 |
+| 66 | 1/1305/1 | 1125/1 | 1485/1 | 30 | 34 | 9, 8, 8, 9 |
+| 66 | 1/45/901 | 45/721 | 45/1081 | 36 | 35 | 10, 10, 8, 7 |
+| 66 | 4/1485/1 | 1305/1 | 1665/1 | 44 | 39 | 12, 10, 5, 12 |
+| 104 | 4/1665/1801 | 1485/1801 | 1845/1801 | 39 | 53 | 18, 11, 9, 15 |
+| 104 | 1/225/1801 | 45/1801 | 405/1801 | 44 | 41 | 9, 11, 7, 14 |
+| 104 | 1/225/1621 | 45/1621 | 405/1621 | 48 | 56 | 11, 16, 11, 18 |
+| 104 | 1/585/1621 | 585/1441 | 585/1801 | 46 | 44 | 6, 13, 9, 16 |
+
+**Prediction 0 holds**, at its threshold: four of five sectors yield four
+eligible fields that pass the density balance. Sector 104 passes the
+median density floor of 0.75 by 0.005.
+
+**Sector 93 withholds.** Its walk exhausts all 249 window squares: 166
+overlap an exclusion, 62 fail the ceiling, 18 lack a bracketing pair and
+3 pass. Its target square is the sparsest (12976 sources at G 10 to 18,
+562 at G 10 to 14), so squares near its density hold few isolated bright
+stars; the three that pass sit at density ratios 0.79, 0.67 and 0.61.
+Overlaps run 1, 2, 12, 166 and 81 in sectors 12, 39, 66, 93 and 104.
+A pass over the sector 93 overlap squares against each exclusion source
+(measured, same hulls) finds other sectors' sky in 164 of 166: retained
+projections of sector 12 alone (47), of sectors 12 and 39 (31), of sector
+104 (39) and of sector 39 (1), and the fields and crops selected earlier
+in sectors 12, 39 and 66 (46); two hit sector 93's own picks. Sector 93
+revisits sky the other four sectors already spent, and the retained grids
+exclude it whatever the sector order.
+
+**Ceiling bias, measured.** The ceiling selects fields with fewer bright
+stars than the target: the median G 10 to 14 ratio runs from 0.59 to 0.85
+in the four selected sectors, inside the frozen factor of two. The walk
+without the ceiling shares 2, 3, 3 and 3 of its four fields with the
+ceiling walk in sectors 12, 39, 66 and 104; the target-like squares it
+adds fail the ceiling, as the target squares themselves do.
+
+**Scope of the later predictions.** Predictions 1 to 4 name all 20 fields
+or every sector. Sector 93 carries no measurement, so they are scored on
+the 16 fields of four sectors; that narrowing is recorded here and
+changes no threshold.
 
 ## Prior work
 
