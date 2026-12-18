@@ -99,7 +99,19 @@ lower crop ([stage 3 table](remote-field-stage3-shakedown.tsv), 284 s):
 The gate's bin set is a defect of the frozen rule, found before any
 field pixel. The runner reports both the literal gate and the gate over
 admitted bins, and the owner chooses which scores prediction 6. The
-Gaia cone of each crop and the stage 4 runner follow.
+tile plan now holds the field squares as well (192 tiles, role `low`,
+`high` or `field`), since stage 3 reads the field's own tiles.
+
+`catalogs` queries the Gaia DR3 cone of 0.67 degrees about each square
+and its row count. The synchronous ESA service truncates a large
+response without an error: one request for the sector 12 target cone
+returned 517,027 of 668,392 rows, and one quadrant returned 106,497 to
+114,689 of 156,517 rows on three requests. The runner therefore checks
+every RA/Dec box against its own count and splits a short box into
+four, to depth three. `catalog-check` repeats the retained target cone
+this way and reproduces it exactly: 668,392 rows with the same
+designations, in 272 s over five row requests. The stage 4 runner
+follows.
 
 ## Forecast from the mission PRF models
 

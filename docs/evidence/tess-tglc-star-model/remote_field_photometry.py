@@ -1,7 +1,7 @@
 """Stage runners of the remote-template field photometry (remote-field-photometry.md).
 
 Usage: remote_field_photometry.py shakedown SECTOR | field-shakedown SECTOR | tiles-check SECTOR FRAMES
-       | plan FRAMES | fetch PLAN OUT [ROWS]
+       | plan FRAMES | fetch PLAN OUT [ROWS] | catalogs FRAMES OUT ROLES | catalog-check OUT
 shakedown and tiles-check run in a retained raw sector directory of tess-paired-inputs.tsv and read no pixel of a
 selected field or crop. shakedown fits the frozen star model per three-hour bin on the spent target crop, times the
 fit and the peak resident memory of its largest process, and calibrates the crop gate: the bin grids against
@@ -10,8 +10,10 @@ plans the four tiles of the retained target crop from its frame header (FRAMES i
 remote_field_selection.py) and requires each retained tile corner within one pixel of its plan, and a crop moved by
 two pixels to fail. plan prints the four TESScut tiles of each crop of the 16 selected fields; fetch downloads the
 rows of a committed plan (ROWS, a comma list of row numbers, limits it) and checks each tile's detector and corner.
-field-shakedown runs stage 3 on the spent target crop as its own field: with the crop's own grids as the lower crop
-the field gate must pass, and with those grids moved one pixel it must fail.
+catalogs queries the Gaia DR3 cone (0.67 degrees) and its row count for each square whose role (low, high or
+field) ROLES lists; catalog-check repeats the retained target cone of a raw sector directory and requires the same
+count and designations. field-shakedown runs stage 3 on the spent target crop as its own field: with the crop's
+own grids as the lower crop the field gate must pass, and with those grids moved one pixel it must fail.
 """
 
 import csv
@@ -34,7 +36,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "gororoba_quantum")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from paired_fields import read_source
 from prf_gate_forecast import selected_fields
-from remote_field_selection import read_frame
+from remote_field_selection import read_frame, tap
 
 from tess.calibration import background, contrast, measure
 from tess.effective_psf import get_psf
@@ -58,7 +60,56 @@ MARGIN = 3
 # on the retained tiles of sectors 12, 66 and 104).
 CENTER_FROM_CORNER = 40.5
 TESSCUT = "https://mast.stsci.edu/tesscut/api/v0.1/astrocut"
-PLAN_FIELDS = ("sector", "ccd", "field", "crop", "tile", "column", "row", "ra", "dec")
+PLAN_FIELDS = ("sector", "ccd", "field", "role", "crop", "tile", "column", "row", "ra", "dec")
+CONE_DEG = 0.67
+CATALOG_COLUMNS = "designation,ra,dec,pmra,pmdec,phot_g_mean_mag,phot_bp_mean_mag,phot_rp_mean_mag"
+
+
+def cone_where(ra, dec):
+    return f"WHERE 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',{ra:.9f},{dec:.9f},{CONE_DEG}))"
+
+
+def box_rows(out, name, where, box, depth=0):
+    """Rows of the cone inside one RA/Dec box, each checked against the box's own count. The synchronous service
+    truncates a large response without an error (2026-12-18: a whole cone returned 517,027 of 668,392 rows, one
+    quadrant 106,497 to 114,689 of 156,517 on three requests), so a short box splits into four, to depth three."""
+    ra0, ra1, dec0, dec1 = box
+    clause = f"{where} AND ra >= {ra0:.9f} AND ra < {ra1:.9f} AND dec >= {dec0:.9f} AND dec < {dec1:.9f}"
+    tap((out, f"{name}-count", f"SELECT COUNT(*) AS count_all FROM gaiadr3.gaia_source {clause}"))
+    expected = int((out / "queries" / f"{name}-count.csv").read_text().splitlines()[1])
+    tap((out, name, f"SELECT {CATALOG_COLUMNS} FROM gaiadr3.gaia_source {clause}"))
+    text = (out / "queries" / f"{name}.csv").read_text().splitlines()
+    if text[0] != CATALOG_COLUMNS:
+        raise ValueError(f"unexpected header in {name}")
+    if len(text) - 1 == expected:
+        return text[1:]
+    if depth == 3:
+        raise ValueError(f"box {name} stays short of its count {expected}")
+    ram, decm = (ra0 + ra1) / 2, (dec0 + dec1) / 2
+    rows = []
+    for k, sub in enumerate(
+        ((ra0, ram, dec0, decm), (ra0, ram, decm, dec1), (ram, ra1, dec0, decm), (ram, ra1, decm, dec1))
+    ):
+        rows += box_rows(out, f"{name}{k}", where, sub, depth + 1)
+    return rows
+
+
+def assemble_cone(out, name, ra, dec):
+    """Join the cone's boxes into OUT/NAME-full.csv and require its rows to equal the whole cone's count."""
+    where = cone_where(ra, dec)
+    tap((out, f"{name}-count", f"SELECT COUNT(*) AS count_all FROM gaiadr3.gaia_source {where}"))
+    count = int((out / "queries" / f"{name}-count.csv").read_text().splitlines()[1])
+    span = CONE_DEG / np.cos(np.deg2rad(min(abs(dec) + CONE_DEG, 89.0))) + 0.01
+    if ra - span < 0 or ra + span >= 360 or abs(dec) + CONE_DEG >= 89:
+        raise ValueError("cone crosses the right-ascension origin or a pole")
+    rows = box_rows(out, f"{name}-box", where, (ra - span, ra + span, dec - CONE_DEG - 0.01, dec + CONE_DEG + 0.01))
+    if len(rows) != count or len(set(rows)) != count:
+        raise ValueError(f"cone {name} returned {len(rows)} rows for a count of {count}")
+    path = out / f"{name}-full.csv"
+    partial = path.with_suffix(".partial")
+    partial.write_text("\n".join([CATALOG_COLUMNS, *rows]) + "\n")
+    os.replace(partial, path)
+    return count, hashlib.sha256(path.read_bytes()).hexdigest(), None
 
 
 def tile_corners(left, bottom, width):
@@ -297,11 +348,45 @@ def plan(frames):
         s, ccd, width = int(r["sector"]), int(r["ccd"]), int(r["width"])
         wcs, _ = read_frame(frames, s, ccd)
         field = f"{ccd}/{r['left']}/{r['bottom']}"
-        for crop in (r["crop_low"], r["crop_high"]):
+        squares = (("low", r["crop_low"]), ("high", r["crop_high"]), ("field", f"{r['left']}/{r['bottom']}"))
+        for role, crop in squares:
             left, bottom = (int(v) for v in crop.split("/"))
             corners = tile_corners(left, bottom, width)
             for i, ((column, row), (ra, dec)) in enumerate(zip(corners, tile_centers(wcs, corners), strict=True)):
-                print(s, ccd, field, crop, i, column, row, f"{ra:.6f}", f"{dec:.6f}", sep="\t")
+                print(s, ccd, field, role, crop, i, column, row, f"{ra:.6f}", f"{dec:.6f}", sep="\t")
+
+
+def catalogs(frames, out, roles):
+    """Gaia cone and count of each planned square whose role is listed, centered on the square under its frame
+    WCS; responses and receipts land under OUT/queries by the selector's receipt rule."""
+    print("sector", "ccd", "role", "square", "count", "catalog_sha256", sep="\t")
+    for r in selected_fields():
+        s, ccd, width = int(r["sector"]), int(r["ccd"]), int(r["width"])
+        wcs, _ = read_frame(frames, s, ccd)
+        squares = (("low", r["crop_low"]), ("high", r["crop_high"]), ("field", f"{r['left']}/{r['bottom']}"))
+        for role, square in squares:
+            if role not in roles:
+                continue
+            left, bottom = (int(v) for v in square.split("/"))
+            ((ra, dec),) = wcs.all_pix2world([[left - 1 + (width - 1) / 2, bottom - 1 + (width - 1) / 2]], 0)
+            count, sha, _ = assemble_cone(out, f"s{s:04}-{ccd}-{left}-{bottom}", ra, dec)
+            print(s, ccd, role, square, count, sha, sep="\t")
+
+
+def catalog_check(out):
+    """Repeat the retained target cone of a raw sector directory and compare count and designations."""
+    a, b, _, _ = json.loads(Path("coords.json").read_text())
+    (out / "queries").mkdir(parents=True, exist_ok=True)
+    count, _, _ = assemble_cone(out, "check", a, b)
+    retained = int(Path("count.csv").read_text().splitlines()[1])
+    with (out / "check-full.csv").open() as f:
+        fresh = {row["designation"] for row in csv.DictReader(f)}
+    catalog = next(p for p in (Path("full.csv"), Path("gaia.csv")) if p.exists())
+    with catalog.open() as f:
+        kept = {row["designation"] for row in csv.DictReader(f)}
+    print("count", count, "retained", retained, "rows", len(fresh), "same_designations", fresh == kept, sep="\t")
+    if count != retained or fresh != kept:
+        raise SystemExit("cone does not reproduce the retained catalog")
 
 
 def fetch(plan_path, out, rows=None):
@@ -344,6 +429,11 @@ def main():
         field_shakedown(int(sys.argv[2]))
     elif command == "tiles-check" and len(sys.argv) == 4:
         tiles_check(int(sys.argv[2]), Path(sys.argv[3]))
+    elif command == "catalogs" and len(sys.argv) == 5:
+        (Path(sys.argv[3]) / "queries").mkdir(parents=True, exist_ok=True)
+        catalogs(Path(sys.argv[2]), Path(sys.argv[3]), set(sys.argv[4].split(",")))
+    elif command == "catalog-check" and len(sys.argv) == 3:
+        catalog_check(Path(sys.argv[2]))
     elif command == "plan" and len(sys.argv) == 3:
         plan(Path(sys.argv[2]))
     elif command == "fetch" and len(sys.argv) in (4, 5):
@@ -352,7 +442,7 @@ def main():
     else:
         raise SystemExit(
             "usage: remote_field_photometry.py shakedown SECTOR | tiles-check SECTOR FRAMES | plan FRAMES"
-            " | fetch PLAN OUT [ROWS] | field-shakedown SECTOR"
+            " | fetch PLAN OUT [ROWS] | field-shakedown SECTOR | catalogs FRAMES OUT ROLES | catalog-check OUT"
         )
 
 
