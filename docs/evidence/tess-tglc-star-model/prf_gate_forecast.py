@@ -7,6 +7,7 @@ cross-response between every pair of adjacent grid nodes in both directions on t
 """
 
 import hashlib
+import os
 import re
 import sys
 import urllib.request
@@ -25,6 +26,7 @@ COLUMNS = ("0045", "0557", "1069", "1580", "2092")
 SAMPLES = 9
 CENTER = 58
 APERTURE = 11
+FILES = Path(__file__).with_name("remote-field-prf-files.tsv")
 
 
 def fetch_ccd(item):
@@ -40,8 +42,32 @@ def fetch_ccd(item):
         path = directory / name
         if not path.is_file():
             with urllib.request.urlopen(f"{BASE}cam1_ccd{ccd}/{name}", timeout=60) as response:
-                path.write_bytes(response.read())
+                partial = path.with_name(path.name + ".partial")
+                partial.write_bytes(response.read())
+                os.replace(partial, path)
     return [(f"cam1_ccd{ccd}/{name}", hashlib.sha256((directory / name).read_bytes()).hexdigest()) for name in names]
+
+
+def committed_digests():
+    """PRF file digests of the committed table, keyed by relative path; empty before the first fetch."""
+    if not FILES.is_file():
+        return {}
+    with FILES.open() as stream:
+        return dict(line.rstrip("\n").split("\t") for line in list(stream)[1:])
+
+
+def read_node(folder, path):
+    """One PRF image, checked against the committed digest and its header's sampling and center pixel."""
+    expected = committed_digests().get(str(path.relative_to(folder)))
+    if expected is not None and hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+        raise ValueError("PRF file differs from the committed table")
+    with fits.open(path) as hdul:
+        header, image = hdul[0].header, hdul[0].data.astype(float)
+    if (header["NSAMP"], header["CRPIX1P"], header["CRPIX2P"]) != (SAMPLES, CENTER + 1, CENTER + 1):
+        raise ValueError("unexpected PRF sampling")
+    if image.shape != (13 * SAMPLES, 13 * SAMPLES):
+        raise ValueError("unexpected PRF image shape")
+    return image
 
 
 def kernels(folder, ccd):
@@ -51,9 +77,7 @@ def kernels(folder, ccd):
     for row in ROWS:
         for column in COLUMNS:
             (path,) = (folder / f"cam1_ccd{ccd}").glob(f"*-prf-1-{ccd}-row{row}-col{column}.fits")
-            image = fits.getdata(path, 0).astype(float)
-            if image.shape != (13 * SAMPLES, 13 * SAMPLES):
-                raise ValueError("unexpected PRF image shape")
+            image = read_node(folder, path)
             kernel = image[np.ix_(taps, taps)]
             out[row, column] = kernel / kernel.sum()
     return out

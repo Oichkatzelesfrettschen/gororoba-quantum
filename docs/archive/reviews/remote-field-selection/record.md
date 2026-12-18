@@ -1,7 +1,7 @@
 # Review: remote-template field selection
 
 Change: the frozen field-selection computation for the ED138 remote-template calibration, its run and its outcome
-(`docs/evidence/tess-tglc-star-model/remote-field-selection.md`, `remote_field_selection.py` and seven tables).
+(`docs/evidence/tess-tglc-star-model/remote-field-selection.md`, `remote_field_selection.py` and ten tables).
 Tier T3 by `workspace/review_tier.py` (over 300 lines, data tables). Reviewed head 34cc0bd1e. Readers on one brief:
 `codex` gpt-6.2-sol at high effort as reviewer and `agy` gemini-4-neon-high as adversarial reviewer; the Advisor
 reads last.
@@ -30,12 +30,29 @@ reads last.
 | The sector 93 withhold was called order-independent although 46 overlaps come from earlier sectors' picks | codex | Survives. Fixed: the record separates the 118 order-independent overlaps from the 46 that follow the frozen order. |
 | The record decided that photometry qualifies nothing | Advisor | Survives. Fixed: the record states both consequences, the unattainable five-sector qualification and the 16 fields' remaining power to refute, and leaves the photometry decision to the owner. |
 | Mission PRF models were missing from the prior-work search | Advisor | Survives. Fixed: the SPOC models enter an exploratory gate forecast (`prf_gate_forecast.py`). |
+| `except urllib.error.URLError, TimeoutError:` is Python 2 syntax, so the selector cannot import | Savant | Refuted: Python 3.14 accepts an unparenthesized exception list without `as` (PEP 758), and the repository pins 3.14.7; `py_compile` under 3.14.7 and the cache replay pass. |
+| PRF sampling of 9 per pixel is hardcoded | Savant | Survives. Fixed: each node file is read with its header's `NSAMP` (9) and `CRPIX1P`, `CRPIX2P` (59) asserted. |
+| The field-gate forecast uses the full aperture, while the design's field gate uses the B1 mask | Savant | Survives. Fixed: the record names it among the forecast's assumptions. |
+| The two-star ceiling difference report has no code path | Savant | Boundary. The selector writes the target counts to the summary, and the record reads the comparison from it (exact agreement). |
+| Header fetch writes non-atomically and a cached header is reused unchecked; the validation marker omits the frame tables | Savant | Survives. Fixed: headers land by atomic rename, every header read is checked against the committed frame table, and the marker covers `gaia-frames.tsv` and `remote-field-frames.tsv`. |
+| PRF downloads write non-atomically and are not checked against the committed file table | Savant | Survives. Fixed: atomic rename and a digest check against `remote-field-prf-files.tsv` on every read. |
+| Bracket-before-ranking equivalence is asserted, not shown | Savant | Survives. Fixed: the record states the reason, that the walk applies the crop exclusions in either reading. |
+| A malformed receipt raises; an empty bright cone raises; the validation fallback has no code path | Savant | Boundary. Each fails closed; validation passed, so the fallback never ran. |
+| "The 16 selected fields" beside 19 selected squares in the summary; "seven tables" | Savant | The first is a Boundary (sector 93's three are withheld and listed in the census); the count reads ten tables. |
 
 Validation after the fixes, on the compute workstation with Python 3.14.7: `ci/pinned_tool.py` ruff check, format and
 mypy exit 0; a replay of `headers`, `validate` and `select` from the retained responses reproduces the frame,
 validation, summary and candidate tables byte for byte and issues no new query; `audit` issues none either. Known-bad checks with the network patched to raise: `select` without a
 validation marker refuses ("run validate on these inputs first"); a response with one flipped byte and a response with
 neither receipt nor ledger row each reach the network; an intact receipted response is reused without it.
+
+After the Savant fixes, on Python 3.14.7: ruff check, format and mypy exit 0 on both scripts; `py_compile` passes; a
+replay from the retained responses reproduces the frame, validation, summary and candidate tables and the PRF pair
+table byte for byte with no new query; a header with one flipped byte stops `headers` ("frame header differs from the
+committed frame table"), and a PRF file with one flipped byte stops `forecast` ("PRF file differs from the committed
+table").
+
+opencode Savant (`opencode-go/subq-savant-1.4-free#high`) read head c84882cf0 on the owner's request. The owner omitted the hosted Codex round on 2026-12-18 because of usage.
 
 Advisor, read last on 0aec2d514, held the hosted round for four items, each fixed in the following commit: the decision
 paragraph's verdict on photometry, the two codex rows without a disposition (density table, order dependence), known-bad
