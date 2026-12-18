@@ -1,0 +1,33 @@
+# Review record: remote-field photometry runners (gororoba-quantum PR 1308)
+
+Tier T3 (spend-free, hard numerics, over 300 changed lines). Reviewed head 016452925 on one brief, kept with the raw
+reports in the ignored local review directory because it names local paths. Readers: `agy` gemini-4-neon-low through
+the adversarial run script (exit 0, tree unchanged) and `opencode-go/subq-savant-1.4-free` through
+`workspace/opencode-redteam.sh` (verdict ok). Savant read the tree while the agy fixes landed and could run no shell
+command; its line numbers refer to 23e2146e2.
+
+| Finding | Readers | Disposition |
+|---|---|---|
+| The stage 4 table holds start-up lines and no result row | agy, Savant | Survives. Fixed in 23e2146e2: both shakedown tables hold the header and rows only. |
+| "284 s" and "128 tiles" disagree with the tables | agy, Savant | Survives. Fixed: wall time and the table's cumulative seconds are named apart; the plan reads 128 crop tiles and 192 with field squares. |
+| Tiles planned at row -2 cannot be fetched | agy | Refuted by measurement: TESScut returns an 84 by 84 cutout at row -3, within the one-pixel allowance, NaN on rows -3 to 0 and finite on row 1 in every accepted exposure. The same request exposed a two-member zip (camera 2 CCD 4 beside the planned cutout); `fetch` and `read_field` now select the planned CCD's member (23e2146e2, test with a neighbor member). |
+| A mosaic step of 83 or 84 pixels opens a gap | agy | Survives. Fixed in 23e2146e2: `tile_corners` refuses a step above 82. |
+| Lower-crop grids are indexed by the field's bin ordinal | agy | Survives. Fixed in 23e2146e2: each exposure takes the lower-crop bin with its three-hour label; a missing bin stops the copy. |
+| The admitted gate drops bins with nonfinite kernels | agy | Survives. Fixed in 23e2146e2: admitted means B1 support, and a nonfinite kernel there fails `stability`. |
+| No minimum admitted-bin count | agy | Survives. Fixed: fewer than 50 admitted bins fail the gate, checked before `stability`; the count rests on the owner's gate decision, still open. |
+| The admitted definition changed after the measured run | Savant | Refuted by measurement: the rerun under the new definition (1d167ae5a) gives 98 bins, 1.000000 own and 0.608732 moved. |
+| Stage 4 fits the copies before intersecting their pixels | Savant | Survives. Fixed in 1d167ae5a through `paired_fit`; values unchanged to five decimals on the spent crop. |
+| The injection-only reference uses the original grids | Savant | Refuted: the design fits the difference "through the unchanged B1 pipeline with the original masks and weights" (remote-template-calibration.md). |
+| Bin labels from bin means may miss exposures | Savant | Survives as a guard: the hook requires one label per field bin and each label among the exposure labels. |
+| Serial per-bin loops in `b1_masks` and the injection-only fit | Savant | Survives. Fixed in 1d167ae5a: both run through `parallel.ordered_map`. |
+| The injected kernel uses the offset track's phase | Savant | Boundary. The injected source lies on the offset track, so its phase is the physical one; the record now states it. |
+| The replay keeps the original pixel mask | Savant | Boundary. The mask changes only through saturation at 80000 counts, far above the injected 0.5 to 2 e/s. |
+| `tiles-check` tests relative spacing | Savant | Boundary. Absolute placement rests on `tile_corner`, confirmed by sky beginning at column 45 on a tile planned at column 20. |
+| `crop_origin` accepts non-integers | agy | Survives. Fixed in 23e2146e2 with a test. |
+| Stage 4 measures all 85 tracks to use three | agy | Fixed by replacement: the paired fit reads the three tracks alone. |
+| Exposure and bin normals may differ; out-of-cone rows could replace missing ones; cached tiles are unverified | agy, Savant | Boundary, each a hypothesis: the injection takes its normal from the exposure track by contract, `CONTAINS` bounds every row to the cone, and `fetch` prints each tile's sha256 for the stage 1 record. |
+| Literal against admitted field gate | agy, Savant | Owner decision. Both readers find that the text requires every bin and that edge bins never have support; the runner reports both gates. |
+
+Validation on the compute workstation, Python 3.14.7 with the pinned requirements: `ci/pinned_tool.py` ruff check,
+format and mypy exit 0 on the runner and `field_reader.py`; pytest `tests/test_tess_paired.py`, 13 passed; the
+stage 3, stage 4 and catalog shakedowns reproduce the values the record cites.
