@@ -52,6 +52,21 @@ gate fails still reads its pixels in stage 3.
 null contrasts are fixed lists. A stage that needs a random draw first
 takes it from a QRNG file under the repository's seed rule.
 
+## Runner shakedown
+
+[remote_field_photometry.py](remote_field_photometry.py) holds the stage
+1 and 2 functions: `fit_grids` (per-bin ePSF grids of the frozen star
+model), `track_at` and `bin_phases` (bin phase of a track), and
+`crop_gate`. Its `shakedown` command runs them on the spent sector 12
+target crop, read from the retained raw inputs, and reads no pixel of a
+selected field or crop ([shakedown table](remote-field-shakedown.tsv)):
+149 bins, all usable, fit in 87 s with a peak resident memory of 909 MB
+on the compute workstation (Python 3.14.7, eight workers). The gate
+calibrates: the grids against themselves pass with both medians 1, and
+against the same grids moved one pixel they fail at 0.610. The fetch of
+the crop tiles and catalogs and the stage 3 and 4 runners follow before
+their stages start.
+
 ## Forecast from the mission PRF models
 
 [prf_gate_forecast.py](prf_gate_forecast.py) `fields` interpolates the
