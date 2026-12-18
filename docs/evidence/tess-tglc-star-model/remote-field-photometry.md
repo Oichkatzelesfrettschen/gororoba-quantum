@@ -216,7 +216,13 @@ about 1 GB (the 12 tiles of sector 104 took 18 GB), so the 128 crop
 tiles need about 190 GB and the full plan about 290 GB. The first stage
 1 run filled the shared workstation volume after 121 crop tiles
 (2026-12-18T22:33Z); `fetch` now stops while the volume has less than
-100 GiB free. Two paths stay unexercised: a passing registration
+100 GiB free.
+
+`crops WORKDIR RAW_ROOT [FIELDS]` runs stage 2 alone: both crop fits and
+the crop gate for every selected field, before any field tile exists.
+It skips a sector that has no retained raw directory and records the
+reason (sector 39). On the end-to-end sector 104 inputs it reproduces the
+recorded crop gate, False at 0.910316/1.079851, in 363 s. Two paths stay unexercised: a passing registration
 with its translation, and sector 39. Sector 39 blocks stages 2 to 4 for
 its four fields: its retained target crop is a 146-pixel cutout in its
 own layout, so `target_path` has no 140-pixel crop for it, and the

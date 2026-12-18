@@ -419,13 +419,9 @@ def target_path(raw, n):
     return times[window], src.wcs.all_world2pix(pos[window], 0)
 
 
-def run_field(workdir, raw, sector, ccd, square, levels, rows=None):
-    """Stages 2 to 4 of one selected field: crop fits and crop gate, field stage, and the injected copies."""
-    (row,) = [
-        r
-        for r in chosen_fields(rows)
-        if (int(r["sector"]), int(r["ccd"]), f"{r['left']}/{r['bottom']}") == (sector, ccd, square)
-    ]
+def crop_stage(workdir, raw, row):
+    """Stage 2 of one selected field: both crop fits and the crop gate, read before any field flux."""
+    sector, ccd, square = int(row["sector"]), int(row["ccd"]), f"{row['left']}/{row['bottom']}"
     width = int(row["width"])
     eph_times, eph_xy = target_path(raw, sector)
     squares = {role: row[key] for role, key in (("low", "crop_low"), ("high", "crop_high"))} | {"field": square}
@@ -443,6 +439,40 @@ def run_field(workdir, raw, sector, ccd, square, levels, rows=None):
     # The verdict is fixed here, before field flux; a failed gate fails the field, whose nulls are still measured
     # as the design requires on every unmodified field.
     print("crop_gate", sector, ccd, square, gate.passed, *(f"{v:.6f}" for v in gate.medians), sep="\t", flush=True)
+    return {"eph": (eph_times, eph_xy), "low": low, "high": high, "low_grids": low_grids, "gate": gate}
+
+
+def crops(workdir, raw_root, rows=None):
+    """Stage 2 over every selected field whose sector has a retained raw directory for the target path."""
+    for row in chosen_fields(rows):
+        raw = raw_root / str(int(row["sector"]))
+        if not raw.is_dir():
+            print(
+                "crop_gate",
+                row["sector"],
+                row["ccd"],
+                f"{row['left']}/{row['bottom']}",
+                "skip",
+                "no_retained_target_crop",
+                sep="\t",
+                flush=True,
+            )
+            continue
+        crop_stage(workdir, raw, row)
+
+
+def run_field(workdir, raw, sector, ccd, square, levels, rows=None):
+    """Stages 2 to 4 of one selected field: crop fits and crop gate, field stage, and the injected copies."""
+    (row,) = [
+        r
+        for r in chosen_fields(rows)
+        if (int(r["sector"]), int(r["ccd"]), f"{r['left']}/{r['bottom']}") == (sector, ccd, square)
+    ]
+    width = int(row["width"])
+    crop = crop_stage(workdir, raw, row)
+    eph_times, eph_xy = crop["eph"]
+    low, high, low_grids = crop["low"], crop["high"], crop["low_grids"]
+    low_times = np.asarray(low.time, float)
     field = square_source(workdir, sector, ccd, square, width)
     ids = {role: set(np.asarray(s.gaia["DESIGNATION"]).astype(str)) for role, s in (("low", low), ("high", high))}
     shared = {role: len(ids[role] & set(np.asarray(field.gaia["DESIGNATION"]).astype(str))) for role in ids}
@@ -829,6 +859,8 @@ def main():
             [float(v) for v in sys.argv[7].split(",")],
             sys.argv[8] if len(sys.argv) == 9 else None,
         )
+    elif command == "crops" and len(sys.argv) in (4, 5):
+        crops(Path(sys.argv[2]), Path(sys.argv[3]), (sys.argv[4:] or [None])[0])
     elif command == "field-shakedown" and len(sys.argv) == 3:
         field_shakedown(int(sys.argv[2]))
     elif command == "tiles-check" and len(sys.argv) == 4:
@@ -848,7 +880,7 @@ def main():
             "usage: remote_field_photometry.py shakedown SECTOR | tiles-check SECTOR FRAMES | plan FRAMES [FIELDS]"
             " | fetch PLAN OUT [ROWS] | field-shakedown SECTOR | catalogs FRAMES OUT ROLES [FIELDS] | catalog-check OUT"
             " | injection-shakedown SECTOR OFFSET FLUX | driver-shakedown SECTOR WORKDIR"
-            " | field WORKDIR RAW SECTOR CCD LEFT/BOTTOM LEVELS [FIELDS]"
+            " | field WORKDIR RAW SECTOR CCD LEFT/BOTTOM LEVELS [FIELDS] | crops WORKDIR RAW_ROOT [FIELDS]"
         )
 
 
