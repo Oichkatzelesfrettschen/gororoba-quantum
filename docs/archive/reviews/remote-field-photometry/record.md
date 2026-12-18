@@ -1,6 +1,6 @@
 # Review record: remote-field photometry runners (gororoba-quantum PR 1308)
 
-Tier T3 (spend-free, hard numerics, over 300 changed lines). Reviewed head 016452925 on one brief, and the repairs through cd4d77b10 on a delta brief, kept with the raw
+Tier T3 (spend-free, hard numerics, over 300 changed lines). Reviewed head 016452925 on one brief, and the repairs through cd4d77b10 on a delta brief read by `agy` (exit 0), kept with the raw
 reports in the ignored local review directory because it names local paths. Readers: `agy` gemini-4-neon-low through
 the adversarial run script (exit 0, tree unchanged) and `opencode-go/subq-savant-1.4-free` through
 `workspace/opencode-redteam.sh` (verdict ok). Savant read the tree while the agy fixes landed and could run no shell
@@ -31,6 +31,11 @@ command; its line numbers refer to 23e2146e2.
 | The hook runs after the flux-median check and the saturation mask follows the injected flux | Savant | Boundary. The median check reads the original cube by design; saturation needs 80000 counts. |
 | Claim 7 rests on the cadence key alone | Savant | Survives. The record now names the bin-label join across crops and the tile row within one field. |
 | A debug print in `injection_stage` | Advisor | Survives. Removed in cd4d77b10. |
+| Delta read (agy Neon low on 016452925..cd4d77b10): the crop gate filters nonfinite lower-crop bins | agy | Survives. Fixed in d0b7a24b4: the crop gate reads every bin, and a nonfinite kernel fails it. |
+| Delta read: field flux opens before the crop gate; pixel and source-ID intersections unchecked | agy | Survives. Fixed in d0b7a24b4: the field reads after a passing crop gate; square overlap and shared designations each stop the run. |
+| Delta read: `align_grids` matches within 45 minutes and can cross a window | agy | Survives. Fixed in d0b7a24b4: crops on one CCD share accepted exposures, so bins join on equal mean times (1e-9 day); the driver shakedown passes again. |
+| Delta read: `driver_shakedown` and `tiles_check` read the first zip member | agy | Survives. Fixed in d0b7a24b4 through `tile_member`; tiles-check exits 0. |
+| Delta read: the stage 3 wall time is stale after the third row | agy | Survives. Fixed: 378 s for three rows. |
 | Literal against admitted field gate | agy, Savant | Owner decision. Both readers find that the text requires every bin and that edge bins never have support; the runner reports both gates. |
 
 Validation on the compute workstation, Python 3.14.7 with the pinned requirements: `ci/pinned_tool.py` ruff check,
