@@ -5,13 +5,15 @@ selection rules. The computation choices it leaves open were frozen at
 commit 1d18102d2, before the first Gaia query on a new CCD; the candidate
 table, its score and the decision follow.
 
-**Decision: the calibration withholds at selection.** The design requires
-four fields passing both gates in each sector, and "a failed or missing
-gate withholds the method". Sector 93 yields three eligible fields, so its
-gates cannot run and the method cannot qualify, whatever the 16 fields of
-the other sectors would show. Predictions 1 to 4 name all 20 fields or
-every sector and stay undischarged. Photometry on the 16 fields would
-measure the gates descriptively and qualify nothing.
+**Consequences for the decision.** The design requires four fields
+passing both gates in each sector, and "a failed or missing gate
+withholds the method". Sector 93 yields three eligible fields, so its
+gates are missing and five-sector qualification is unattainable under the
+frozen design. The 16 fields keep their power to refute: a failed gate
+or template term in any of them refutes predictions 1, 2 or 4 as stated,
+while a pass in all of them leaves the five-sector predicates unmet.
+Whether to spend the photometry stage on that refutation test is the
+owner's decision.
 
 ## Computation
 
@@ -91,7 +93,9 @@ selects the same fields as filtering on the bracket before ranking.
 
 ## Outcome
 
-Measured on 2026-12-18 UTC at commit 1d18102d2 (the freeze), Gaia DR3
+Measured on 2026-12-18 UTC with the selector of commit 1d18102d2 (the
+freeze; `headers` and `validate` ran from a main checkout holding the
+selector's frozen bytes, sha256 ecff3d0909c4249f331dcc7d1d69c0939185e7ef99a47273323ee84f52cbf3f7), Gaia DR3
 through the ESA synchronous TAP service, on the compute workstation with
 Python 3.14.7 and four archive workers. No light curve or pixel flux was
 read. The tables in this directory carry every number below:
@@ -100,9 +104,11 @@ read. The tables in this directory carry every number below:
 [candidates](remote-field-candidates.tsv) (1013 ranked squares with both
 walks' decisions) and [queries](remote-field-queries.tsv) (2033 queries with
 UTC time and the SHA-256 of the ADQL and of the response). The ADQL text
-follows from the script and the frame headers; the raw responses, 41 MB,
-are retained outside the repository under the digest of their archive,
-450e3c149c1990db678457a1e82485528404885d506cee0de2383528e3b2ee81.
+follows from the script and the frame headers. The raw responses, 41 MB,
+sit in one 7.9 MB archive (sha256
+450e3c149c1990db678457a1e82485528404885d506cee0de2383528e3b2ee81) outside
+the repository; Gaia DR3 is a fixed release, so a rerun of the recorded
+queries regenerates them, and the response digests verify the rerun.
 
 **Validation.** The largest relative difference over the 27 spent squares
 is 0.000050: three squares differ by one star, the rest agree exactly. The
@@ -150,6 +156,8 @@ overlap an exclusion, 62 fail the ceiling, 18 lack a bracketing pair and
 3 pass. Its target square is the sparsest (12976 sources at G 10 to 18,
 562 at G 10 to 14), so squares near its density hold few isolated bright
 stars; the three that pass sit at density ratios 0.79, 0.67 and 0.61.
+[The density table](remote-field-density.tsv) holds the count of every
+one of the 1815 new squares, inside and outside the windows.
 Overlaps run 1, 2, 12, 166 and 81 in sectors 12, 39, 66, 93 and 104.
 [The overlap census](remote-field-overlaps.tsv) names, for every overlap
 square, each source whose hull met it at its turn. In sector 93 other
@@ -157,8 +165,10 @@ sectors' sky accounts for 164 of 166: retained
 projections of sector 12 alone (47), of sectors 12 and 39 (31), of sector
 104 (39) and of sector 39 (1), and the fields and crops selected earlier
 in sectors 12, 39 and 66 (46); two hit sector 93's own picks. Sector 93
-revisits sky the other four sectors already spent, and the retained grids
-exclude it whatever the sector order. [The replay](remote-field-replay.tsv)
+revisits sky the other four sectors already spent. The 118 overlaps with
+retained grids hold in any sector order; the 46 with earlier sectors'
+picks follow from the frozen order 12, 39, 66, 93, 104, so with three
+fields found, the withhold depends on that order. [The replay](remote-field-replay.tsv)
 removes the hulls of sector 93's three withheld picks before sector 104
 and selects the same four sector 104 fields with the same verdict.
 
@@ -177,6 +187,38 @@ masked-cell, pole and right-ascension guards, and process-pool hull
 construction. From the retained responses, with no new query, it
 reproduces the frame, validation, summary and candidate tables byte for
 byte.
+
+## Gate forecast from the mission PRF models
+
+Exploratory, computed after the selection and before any flux read.
+[prf_gate_forecast.py](prf_gate_forecast.py) reads the SPOC pixel response
+function models valid from sector 4 ([files](remote-field-prf-files.tsv)):
+a 5 by 5 grid per CCD with nodes about 512 pixels apart, fit to
+micro-dithered commissioning data of 2018 July. The MAST README states
+that bilinear interpolation between nodes is accurate to 1 to 5 percent.
+Each node image, sampled for a star at a pixel center and cropped to 11 by
+11, enters `cross_responses` against its row and column neighbors in both
+directions ([pairs](remote-field-prf-forecast.tsv), 160 on the four
+camera 1 CCDs).
+
+| Quantity | Value |
+|---|---:|
+| Cross-response range, single direction | 0.857 to 1.148 |
+| Worse direction's departure from 1: 10th, 50th, 90th percentile | 0.008, 0.042, 0.103 |
+| Pairs inside [0.95, 1.05] both ways at 512 pixels | 0.556 |
+| Same, departure scaled linearly to 360 pixels (crop gate, crops 2v apart) | 0.719 |
+| Same, scaled linearly to 180 pixels (field gate, v = 180 for all 16 fields) | 0.988 |
+
+Every selected field has v = 180, so its crops sit 360 pixels apart. Under
+the linear scaling, about 28 percent of crop gates would fail, and the
+chance that all 16 pass is about 0.72 to the 16th, under one percent, if
+fields fail independently. Prediction 1 is therefore forecast to fail at
+the crop gate, while the field gate, which spans half the distance, is
+forecast to pass in nearly every field. The forecast rests on three
+assumptions a measurement could break: the commissioning models describe
+the PSF of sectors 12 to 104; the departure grows linearly with separation;
+and a star at a pixel center represents the bin-mean phase. It scores no
+prediction and changes no rule.
 
 ## Prior work
 

@@ -26,7 +26,19 @@ reads last.
 | Cone margin does not bound proper motion | codex | Survives. Fixed in the record: the 17-pixel margin covers the 4-pixel search and any star slower than about 26 arcseconds per year over 10.4 years. |
 | Self-reference, rounding of the 104 margin, missing sha256 of the QLP notes, approximate PATHOS pitch | agy, codex | Survives. Fixed. |
 | Polygon and WCS edges differ on boundary stars | codex | Boundary. Stated in the record; the measured worst case is one star in 19886. |
+| The committed tables cannot reconstruct the window cut: 802 out-of-window counts live only in the raw responses | codex | Survives. Fixed: `remote-field-density.tsv` lists all 1815 counts. |
+| The sector 93 withhold was called order-independent although 46 overlaps come from earlier sectors' picks | codex | Survives. Fixed: the record separates the 118 order-independent overlaps from the 46 that follow the frozen order. |
+| The record decided that photometry qualifies nothing | Advisor | Survives. Fixed: the record states both consequences, the unattainable five-sector qualification and the 16 fields' remaining power to refute, and leaves the photometry decision to the owner. |
+| Mission PRF models were missing from the prior-work search | Advisor | Survives. Fixed: the SPOC models enter an exploratory gate forecast (`prf_gate_forecast.py`). |
 
 Validation after the fixes, on the compute workstation with Python 3.14.7: `ci/pinned_tool.py` ruff check, format and
 mypy exit 0; a replay of `headers`, `validate` and `select` from the retained responses reproduces the frame,
-validation, summary and candidate tables byte for byte and issues no new query; `audit` issues none either.
+validation, summary and candidate tables byte for byte and issues no new query; `audit` issues none either. Known-bad checks with the network patched to raise: `select` without a
+validation marker refuses ("run validate on these inputs first"); a response with one flipped byte and a response with
+neither receipt nor ledger row each reach the network; an intact receipted response is reused without it.
+
+Advisor, read last on 0aec2d514, held the hosted round for four items, each fixed in the following commit: the decision
+paragraph's verdict on photometry, the two codex rows without a disposition (density table, order dependence), known-bad
+checks for the receipts and the validation gate, and the stale pull-request body. It also named the mission PRF models
+as unsearched prior work and the ceiling margins of two sector 66 fields (train 30 at 1/1305/1, a quadrant of 5 at
+4/1485/1) as zero-margin evidence for the owner's photometry decision.
