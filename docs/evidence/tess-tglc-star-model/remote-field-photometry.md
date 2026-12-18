@@ -91,8 +91,8 @@ the hash split, the translated track, per-bin B1 masks from the
 common-support fit's own admission rule, the field gate, the template
 term and both null directions. Its `field-shakedown` on the spent
 sector 12 target crop, with the crop's own grids standing in for the
-lower crop ([stage 3 table](remote-field-stage3-shakedown.tsv); 285 s
-wall time, with the table's seconds column counted from the start):
+lower crop ([stage 3 table](remote-field-stage3-shakedown.tsv); 378 s
+wall time for its three rows, with the table's seconds column counted from the start):
 
 - The field gate as written requires admitted B1 support in every bin,
   and only 98 of 149 bins have it, because bins within 1.5 days of an
@@ -170,11 +170,13 @@ bins. The design's 15 copies per field take about 45 minutes, so the 16
 fields take about 12 hours of stage 4.
 
 `run_field` drives stages 2 to 4 of one selected field from the
-fetched tiles (`WORKDIR/tiles`) and cones (`WORKDIR/cones`): both
-crop fits and the crop gate, the field stage on the target's own
-detector path, and five offsets at each requested level. Crop grids
-join the field's bins by bin time within a quarter of a bin, and a
-missing bin stops the run. Its `driver-shakedown` on the spent sector
+fetched tiles (`WORKDIR/tiles`) and cones (`WORKDIR/cones`): the pixel
+disjointness of field and crops, both crop fits and the crop gate over
+every bin before any field flux, the contributing-source intersection,
+the field stage on the target's own detector path, and five offsets at
+each requested level. Crops on one CCD share their accepted exposures,
+so crop grids join the field's bins on equal bin times, and a missing
+bin stops the run. Its `driver-shakedown` on the spent sector
 12 crop ([driver table](remote-field-driver-shakedown.tsv)) gives grids
 identical to the retained reader's through the planned layout, refuses
 a lower crop with one bin dropped and ignores one extra bin. Three

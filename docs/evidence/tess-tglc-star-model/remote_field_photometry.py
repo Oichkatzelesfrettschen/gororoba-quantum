@@ -47,7 +47,7 @@ from scipy.ndimage import map_coordinates
 import parallel
 from tess.calibration import background, contrast, fit_patch, measure
 from tess.effective_psf import get_psf
-from tess.field_reader import bin_edges, read_field
+from tess.field_reader import bin_edges, read_field, tile_member
 from tess.gaia_calibration import forward_normal, register_gaia
 from tess.paired import tile_corner
 from tess.recovery import paired_fit, response
@@ -352,15 +352,15 @@ def _only_bin(item, *, difference, original, times, params, tracks):
 
 
 def align_grids(times, other_times, grids):
-    """Grids of another crop at each bin of this one, matched by bin time within a quarter of the three-hour bin;
-    a bin without its match stops the run."""
+    """Grids of another crop at each bin of this one. Crops on one CCD share their accepted exposures, so a bin's
+    mean time repeats exactly; a bin without its exact match stops the run."""
     other = np.asarray(other_times, float)
     times = np.asarray(times, float)
     if len(other) < 2 or not (np.diff(other) > 0).all():
         raise ValueError("invalid crop clock")
     j = np.clip(np.searchsorted(other, times), 1, len(other) - 1)
     j = np.where(np.abs(other[j - 1] - times) <= np.abs(other[j] - times), j - 1, j)
-    if (np.abs(other[j] - times) >= 1 / 32).any() or len(np.unique(j)) != len(times):
+    if (np.abs(other[j] - times) > 1e-9).any() or len(np.unique(j)) != len(times):
         raise ValueError("lower crop lacks a field bin")
     return grids[j]
 
@@ -418,16 +418,27 @@ def run_field(workdir, raw, sector, ccd, square, levels):
     ]
     width = int(row["width"])
     eph_times, eph_xy = target_path(raw, sector)
+    squares = {role: row[key] for role, key in (("low", "crop_low"), ("high", "crop_high"))} | {"field": square}
+    corners = {role: np.array([int(v) for v in s.split("/")]) for role, s in squares.items()}
+    for role in ("low", "high"):
+        if (np.abs(corners[role] - corners["field"]) < width).all():
+            raise ValueError(f"{role} crop shares pixels with the field")
     low = square_source(workdir, sector, ccd, row["crop_low"], width)
     high = square_source(workdir, sector, ccd, row["crop_high"], width)
-    field = square_source(workdir, sector, ccd, square, width)
     low_grids, high_grids = fit_grids(low), fit_grids(high)
     low_times = np.asarray(low.time, float)
     phases = bin_phases(track_at(low_times, eph_times, eph_xy))
-    usable = np.isfinite(low_grids).all((1, 2))
-    high_on_low = align_grids(low_times[usable], np.asarray(high.time, float), high_grids)
-    gate = crop_gate(low_grids[usable], high_on_low, phases[usable])
+    # The crop gate reads every bin before any field flux; a nonfinite kernel in either crop fails it.
+    gate = crop_gate(low_grids, align_grids(low_times, np.asarray(high.time, float), high_grids), phases)
     print("crop_gate", sector, ccd, square, gate.passed, *(f"{v:.6f}" for v in gate.medians), sep="\t", flush=True)
+    if not gate.passed:
+        return
+    field = square_source(workdir, sector, ccd, square, width)
+    ids = {role: set(np.asarray(s.gaia["DESIGNATION"]).astype(str)) for role, s in (("low", low), ("high", high))}
+    shared = {role: len(ids[role] & set(np.asarray(field.gaia["DESIGNATION"]).astype(str))) for role in ids}
+    print("shared_sources", shared["low"], shared["high"], sep="\t", flush=True)
+    if any(shared.values()):
+        raise ValueError("a crop shares contributing sources with the field")
     times = np.asarray(field.time, float)
     track = track_at(times, eph_times, eph_xy)
     stage = field_stage(field, sector, track, align_grids(times, low_times, low_grids))
@@ -475,7 +486,8 @@ def driver_shakedown(n, workdir):
     _, _, cam, ccd = json.loads(Path("coords.json").read_text())
     origin = []
     for i in range(4):
-        with zipfile.ZipFile(f"tile{i}.zip") as z, fits.open(z.open(z.namelist()[0])) as h:
+        member = tile_member(Path(f"tile{i}.zip"), n, cam, ccd)
+        with zipfile.ZipFile(f"tile{i}.zip") as z, fits.open(z.open(member)) as h:
             origin.append(tile_corner(h[1].header))
     low = np.min(origin, axis=0)
     span = np.max(origin, axis=0) + TILE - low
@@ -658,10 +670,12 @@ def shakedown(n):
         raise SystemExit("crop gate calibration failed")
 
 
-def retained_corners():
+def retained_corners(n):
+    _, _, cam, ccd = json.loads(Path("coords.json").read_text())
     corners = []
     for i in range(4):
-        with zipfile.ZipFile(f"tile{i}.zip") as z, fits.open(z.open(z.namelist()[0])) as h:
+        member = tile_member(Path(f"tile{i}.zip"), n, cam, ccd)
+        with zipfile.ZipFile(f"tile{i}.zip") as z, fits.open(z.open(member)) as h:
             corners.append(tuple(int(v) for v in tile_corner(h[1].header)))
     return corners
 
@@ -669,7 +683,7 @@ def retained_corners():
 def tiles_check(n, frames):
     """Plan the retained target crop's tiles and compare them with the retained corners."""
     _, _, _, ccd = json.loads(Path("coords.json").read_text())
-    corners = retained_corners()
+    corners = retained_corners(n)
     low = np.min(corners, axis=0)
     span = np.max(corners, axis=0) + TILE - low
     width = 140
