@@ -23,6 +23,19 @@ def reduce_bin(item):
     return times.mean(), images.mean(0), (images >= 80000).any(0)
 
 
+def tile_member(archive, n, cam, ccd):
+    """Name of the one member of a TESScut zip from sector N, camera CAM and CCD CCD. A cutout that crosses a CCD
+    edge arrives with one member per CCD it touches."""
+    names = []
+    with zipfile.ZipFile(archive) as z:
+        for name in z.namelist():
+            with fits.open(z.open(name)) as h:
+                if [h[0].header.get(k) for k in ("SECTOR", "CAMERA", "CCD")] == [n, cam, ccd]:
+                    names.append(name)
+    require(len(names) == 1, "invalid data or fit support")
+    return names[0]
+
+
 def bin_edges(t, ok):
     """Three-hour bin label of each exposure, counted from the first accepted one."""
     return np.floor((t - t[ok][0]) * 8)
@@ -38,11 +51,9 @@ def read_field(archives, n, cam, ccd, *, size=140, row_offset=None, crop_origin=
     require(type(size) is int and 11 <= size <= 168, "invalid crop size")
     require(len(archives) == 4, "expected four tiles")
     origin = []
-    for archive in archives:
-        with zipfile.ZipFile(archive) as z, fits.open(z.open(z.namelist()[0])) as h:
-            require(
-                [h[0].header[k] for k in ("SECTOR", "CAMERA", "CCD")] == [n, cam, ccd], "invalid data or fit support"
-            )
+    members = [tile_member(archive, n, cam, ccd) for archive in archives]
+    for archive, member in zip(archives, members, strict=True):
+        with zipfile.ZipFile(archive) as z, fits.open(z.open(member)) as h:
             origin.append(tile_corner(h[1].header))
     offsets = np.array(origin) - np.min(origin, axis=0)
     width, height = offsets.max(0) + 84
@@ -51,7 +62,8 @@ def read_field(archives, n, cam, ccd, *, size=140, row_offset=None, crop_origin=
     x0, y0 = (width - size) // 2, (height - size) // 2
     require(row_offset is None or crop_origin is None, "row offset and crop origin are exclusive")
     if crop_origin is not None:
-        cx, cy = (int(v) for v in crop_origin)
+        require(all(type(v) is int for v in crop_origin) and len(crop_origin) == 2, "invalid crop origin")
+        cx, cy = crop_origin
         x0, y0 = cx - int(np.min(origin, axis=0)[0]), cy - int(np.min(origin, axis=0)[1])
         require(0 <= x0 <= width - size and 0 <= y0 <= height - size, "crop origin outside the tiles")
     if row_offset is not None:
@@ -63,7 +75,7 @@ def read_field(archives, n, cam, ccd, *, size=140, row_offset=None, crop_origin=
         return None
     cover = np.zeros((height, width), bool)
     for j, (x, y) in enumerate(offsets):
-        with zipfile.ZipFile(archives[j]) as z, fits.open(z.open(z.namelist()[0])) as h:
+        with zipfile.ZipFile(archives[j]) as z, fits.open(z.open(members[j])) as h:
             d = h[1].data
             if j == 0:
                 w = WCS(h[2].header)

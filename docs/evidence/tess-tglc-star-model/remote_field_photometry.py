@@ -20,6 +20,7 @@ crop and prints the measured response, its controls and the injection-only respo
 
 import copy
 import csv
+import dataclasses
 import hashlib
 import json
 import os
@@ -69,6 +70,7 @@ CENTER_FROM_CORNER = 40.5
 TESSCUT = "https://mast.stsci.edu/tesscut/api/v0.1/astrocut"
 PLAN_FIELDS = ("sector", "ccd", "field", "role", "crop", "tile", "column", "row", "ra", "dec")
 CONE_DEG = 0.67
+MIN_ADMITTED_BINS = 50
 CATALOG_COLUMNS = "designation,ra,dec,pmra,pmdec,phot_g_mean_mag,phot_bp_mean_mag,phot_rp_mean_mag"
 
 
@@ -123,7 +125,8 @@ def tile_corners(left, bottom, width):
     """One-based corners of the four tiles whose mosaic holds the crop with a margin on every side, in the order
     (low, low), (low, high), (high, low), (high, high) of (column, row)."""
     step = width + 2 * MARGIN - TILE
-    if not 0 < step <= TILE:
+    # Opposite one-pixel displacements of adjacent tiles open a gap unless they overlap by two pixels.
+    if not 0 < step <= TILE - 2:
         raise ValueError("crop width outside the four-tile mosaic")
     return [(left - MARGIN + dx, bottom - MARGIN + dy) for dx in (0, step) for dy in (0, step)]
 
@@ -202,9 +205,13 @@ def field_stage(src, sector, track, lower_grids):
     gate = stability(field_kernels, lower_kernels, masks)
     usable = np.isfinite(field_kernels).all((1, 2)) & injected_valid
     template = cross_responses(field_kernels[usable], injected_kernels[usable], masks[usable])
-    admitted = np.zeros(len(masks), bool)
-    admitted[usable] = np.isfinite(template)
+    # Bins with B1 support; a nonfinite kernel among them fails stability as the design requires.
+    admitted = masks.any((1, 2))
     admitted_gate = stability(field_kernels[admitted], lower_kernels[admitted], masks[admitted])
+    if admitted.sum() < MIN_ADMITTED_BINS:
+        admitted_gate = dataclasses.replace(
+            admitted_gate, passed=False, failure_reasons=(*admitted_gate.failure_reasons, "too_few_admitted_bins")
+        )
     nulls, support = {}, {}
     for direction, path in (("forward", shifted), ("reverse", shifted[::-1])):
         fits_ = measure(np.asarray(src.time, float), residual, src.pixel_mask, params, path, normal)
@@ -223,13 +230,15 @@ def field_stage(src, sector, track, lower_grids):
     )
 
 
-def injection_stage(read, eph_times, eph_xy, translation, lower_grids, base, offset, flux):
+def injection_stage(read, eph_times, eph_xy, translation, lower_times, lower_grids, base, offset, flux):
     """Stage 4 for one injected copy.
 
     read(inject) rereads the field's exposures through read_field's hook; base is the stage 3 fit of the
-    unmodified field (src, matrix, params, residual). The lower-crop grid of each exposure's bin is sampled at the
-    exposure's own phase. Returns the measured B1 response at the track and at -8 and +8 pixels per unit flux, the
-    leakage, and the injection-only response: binned injected-minus-original images fitted with the original grids.
+    unmodified field (src, matrix, params, residual). Each exposure takes the grid of the lower-crop bin with its
+    three-hour label, both crops' bin times labeled from the field's first accepted exposure, and samples it at its
+    own phase; exposures of bins the field dropped stay unchanged. Returns the measured B1 response at the track
+    and at -8 and +8 pixels per unit flux, the leakage, and the injection-only response: binned
+    injected-minus-original images fitted with the original grids.
     """
     src, matrix, params, residual = base
     times = np.asarray(src.time, float)
@@ -238,24 +247,31 @@ def injection_stage(read, eph_times, eph_xy, translation, lower_grids, base, off
     path = track + offset * normal
 
     def inject(cube, t, cadences, ok):
-        labels = np.unique(bin_edges(t, ok)[ok])
-        index = np.searchsorted(labels, bin_edges(t, ok)[ok])
-        images = cube[ok].astype(float)
+        start = t[ok][0]
+        field_labels = np.floor((times - start) * 8)
+        lower_labels = np.floor((np.asarray(lower_times, float) - start) * 8)
+        if not np.isin(field_labels, lower_labels).all():
+            raise ValueError("lower crop lacks a field bin")
+        use = ok & np.isin(bin_edges(t, ok), field_labels)
+        index = np.searchsorted(lower_labels, bin_edges(t, ok)[use])
+        images = cube[use].astype(float)
+        rows = np.flatnonzero(use).astype(np.int64)
         result = inject_remote_template(
             images,
             ~np.isfinite(images),
-            track_at(t[ok], eph_times, eph_xy) + translation,
+            track_at(t[use], eph_times, eph_xy) + translation,
             offset,
             flux,
             lower_grids[index],
-            # TESScut sets CADENCENO to 0 on every sector 12 exposure, so the row index of the tile cube names them.
-            cadences=np.flatnonzero(ok).astype(np.int64),
-            grid_cadences=np.flatnonzero(ok).astype(np.int64),
+            # TESScut sets CADENCENO to 0 on every sector 12 exposure; the tile row names each exposure, and the
+            # cross-crop join is the bin-label match above.
+            cadences=rows,
+            grid_cadences=rows,
         )
         if not result.valid or result.images is None:
             raise ValueError("injection rejected: " + ",".join(result.failure_reasons))
         out = cube.copy()
-        out[ok] = result.images
+        out[use] = result.images
         return out
 
     data = read(inject)
@@ -332,7 +348,15 @@ def injection_shakedown(n, offset, flux):
         return data
 
     measured, leak, only = injection_stage(
-        read, eph_times, eph_xy, np.zeros(2), grids, (src, matrix, params, residual), offset, flux
+        read,
+        eph_times,
+        eph_xy,
+        np.zeros(2),
+        np.asarray(src.time, float),
+        grids,
+        (src, matrix, params, residual),
+        offset,
+        flux,
     )
     print("offset", "flux", "response", "minus8", "plus8", "leakage", "injection_only", "ratio", "seconds", sep="\t")
     print(
@@ -538,10 +562,12 @@ def fetch(plan_path, out, rows=None):
             partial.write_bytes(data)
             os.replace(partial, path)
         with zipfile.ZipFile(path) as z:
-            (name,) = z.namelist()
-            if not re.fullmatch(rf"tess-s{int(r['sector']):04}-1-{r['ccd']}_.*_84x84_astrocut\.fits", name):
-                raise ValueError(f"unexpected tile {name}")
-            with fits.open(z.open(name)) as h:
+            # A cutout that crosses a CCD edge holds one member per CCD it touches.
+            pattern = rf"tess-s{int(r['sector']):04}-1-{r['ccd']}_.*_84x84_astrocut\.fits"
+            names = [name for name in z.namelist() if re.fullmatch(pattern, name)]
+            if len(names) != 1:
+                raise ValueError(f"tile members {z.namelist()} hold no single CCD {r['ccd']} cutout")
+            with fits.open(z.open(names[0])) as h:
                 corner = tile_corner(h[1].header)
         if max(abs(corner[0] - int(r["column"])), abs(corner[1] - int(r["row"]))) > 1:
             raise ValueError(f"tile corner {corner} beyond one pixel of its plan")

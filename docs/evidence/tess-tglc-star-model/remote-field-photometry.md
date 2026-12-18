@@ -65,7 +65,8 @@ selected field or crop ([shakedown table](remote-field-shakedown.tsv)):
 resident; the eight-worker total is unmeasured. The gate
 calibrates: the grids against themselves pass with both medians 1, and
 against the same grids moved one pixel they fail at 0.610. Each crop's four tiles are planned from its committed frame header
-([tile plan](remote-field-tiles.tsv), 128 tiles): corners on a mosaic
+([tile plan](remote-field-tiles.tsv), 128 crop tiles, 192 with the
+field squares added below): corners on a mosaic
 three pixels wider than the crop on every side, each requested at its
 corner plus 40.5 pixels. On the retained target tiles of sectors 12, 66
 and 104, `tiles-check` finds every tile corner within one pixel of its
@@ -74,18 +75,32 @@ plan and rejects a crop moved by two pixels
 absorbs that pixel, and `read_field` places the crop at its planned
 origin (`crop_origin`) in place of the mosaic center. `fetch`
 downloaded one retained sector 12 tile again in 18 s, with flux and
-times equal to the retained archive. `field_stage` runs stage 3: the field's star fit, Gaia registration on
+times equal to the retained archive. A mosaic step above 82 pixels
+would let opposite one-pixel displacements open a gap, and
+`tile_corners` refuses it; crop widths of 108 and 140 pixels step 30
+and 62. Six squares of sector 66 sit on detector row 1. Their tiles
+are planned at row -2; TESScut returns one at row -3, within the
+allowance, padded with NaN on rows -3 to 0, while row 1 holds data in
+every accepted exposure. That request also returned a second cutout,
+from camera 2 CCD 4, in the same zip, so `fetch` and `read_field`
+select the member of the planned CCD and refuse a zip without exactly
+one. On a tile planned at column 20, sky begins at column 45 (array
+index 25), which confirms the one-based convention of `tile_corner`.
+`field_stage` runs stage 3: the field's star fit, Gaia registration on
 the hash split, the translated track, per-bin B1 masks from the
 common-support fit's own admission rule, the field gate, the template
 term and both null directions. Its `field-shakedown` on the spent
 sector 12 target crop, with the crop's own grids standing in for the
-lower crop ([stage 3 table](remote-field-stage3-shakedown.tsv), 284 s):
+lower crop ([stage 3 table](remote-field-stage3-shakedown.tsv); 284 s
+wall time, with the table's seconds column counted from the start):
 
 - The field gate as written requires admitted B1 support in every bin,
   and only 98 of 149 bins have it, because bins within 1.5 days of an
   orbit edge lack background samples on one side. The literal gate
   therefore fails every field, own grids included.
-- Over the 98 admitted bins the gate calibrates: own grids pass at
+- Over the 98 admitted bins the gate calibrates (admitted means B1
+  support; a nonfinite kernel there still fails the gate, and fewer than
+  50 admitted bins fail it): own grids pass at
   1.000000 in both directions and grids moved one pixel fail at 0.609
   and 0.611. The template term reads 0.99996 and 0.6086.
 - Registration fails on this crop (too few training, check and quadrant
@@ -122,16 +137,19 @@ noise scale, since the difference holds no sky noise of its own. Two
 findings shaped it:
 
 - TESScut sets `CADENCENO` to 0 on every sector 12 exposure, so the
-  design's cadence-number join is undefined for this product. The runner
-  joins on the exposure's row index in the tile cube, which names each
-  exposure uniquely, since images and grids come from that one cube.
+  design's cadence-number join is undefined for this product. Each
+  exposure takes the lower-crop grid of the bin with its three-hour
+  label, both crops' bin times labeled from the field's first accepted
+  exposure; a field bin without a lower-crop bin stops the copy, and
+  the tile row names each exposure inside the field.
 - Fitting the difference cube with its own noise admits no pixel; the
   design's "original masks and weights" settles the choice.
 
 On the spent sector 12 crop with its own grids, one injection at +24
 pixels and 2 electrons/s ([stage 4 table](remote-field-stage4-shakedown.tsv))
 returns a measured response of 0.989, leakage 0.0013, an injection-only
-response of 0.994 and their ratio 0.995, in 179 s per copy on 98 common
+response of 0.994 and their ratio 0.995, in 171 s from star fit to
+response (179 s wall time) per copy on 98 common
 bins. The design's 15 copies per field take about 45 minutes, so the 16
 fields take about 12 hours of stage 4.
 
