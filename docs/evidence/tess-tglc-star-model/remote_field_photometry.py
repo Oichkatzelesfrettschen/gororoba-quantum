@@ -35,6 +35,7 @@ from pathlib import Path
 
 import numpy as np
 from astropy.io import fits
+from astropy.table import Table
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "gororoba_quantum"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -60,6 +61,7 @@ from tess.remote_template import (
     inject_remote_template,
     stability,
 )
+from tess.star_source import source_from_arrays
 from tess.star_subtract import fit_cube, subtract_star_model
 
 FULL_APERTURE = np.ones((EPSF_SIZE, EPSF_SIZE), bool)
@@ -72,6 +74,7 @@ TESSCUT = "https://mast.stsci.edu/tesscut/api/v0.1/astrocut"
 PLAN_FIELDS = ("sector", "ccd", "field", "role", "crop", "tile", "column", "row", "ra", "dec")
 CONE_DEG = 0.67
 MIN_ADMITTED_BINS = 50
+THINNED_BIN = 37
 CATALOG_COLUMNS = "designation,ra,dec,pmra,pmdec,phot_g_mean_mag,phot_bp_mean_mag,phot_rp_mean_mag"
 
 
@@ -209,19 +212,22 @@ def field_stage(src, sector, track, lower_grids):
     gate = stability(field_kernels, lower_kernels, masks)
     usable = np.isfinite(field_kernels).all((1, 2)) & injected_valid
     template = cross_responses(field_kernels[usable], injected_kernels[usable], masks[usable])
-    # Bins with B1 support; a nonfinite kernel among them fails stability as the design requires.
-    admitted = masks.any((1, 2))
+    nulls, support, fits = {}, {}, {}
+    for direction, path in (("forward", shifted), ("reverse", shifted[::-1])):
+        fits[direction] = measure(np.asarray(src.time, float), residual, src.pixel_mask, params, path, normal)
+        c = contrast(fits[direction].amplitude, fits[direction].variance)
+        nulls[direction], support[direction] = c["scores"], int(c["keep"].sum())
+    # Bins the B1 fit admits on the center track; a nonfinite lower-crop kernel among them fails stability.
+    admitted = np.isfinite(fits["forward"].amplitude[0, :, 1])
     if admitted.sum() < MIN_ADMITTED_BINS:
         nan = (float("nan"), float("nan"))
         admitted_gate = StabilityResult(False, ("too_few_admitted_bins",), nan, nan, nan, int(admitted.sum()))
     else:
         admitted_gate = stability(field_kernels[admitted], lower_kernels[admitted], masks[admitted])
-    nulls, support = {}, {}
-    for direction, path in (("forward", shifted), ("reverse", shifted[::-1])):
-        fits_ = measure(np.asarray(src.time, float), residual, src.pixel_mask, params, path, normal)
-        c = contrast(fits_.amplitude, fits_.variance)
-        nulls[direction], support[direction] = c["scores"], int(c["keep"].sum())
     return dict(
+        matrix=matrix,
+        params=params,
+        residual=residual,
         grids=grids,
         registration=registration,
         gate=gate,
@@ -297,15 +303,6 @@ def injection_stage(read, eph_times, eph_xy, translation, lower_times, lower_gri
     paired = np.array(parallel.ordered_map(run, items)).reshape(3, len(times), 3)
     b1_before, b1_after = paired[:, :, 0].T, paired[:, :, 1].T
     variance = paired[0, :, 2]
-    print(
-        "finite bins (center, -8, +8): before",
-        np.isfinite(b1_before).sum(0).tolist(),
-        "after",
-        np.isfinite(b1_after).sum(0).tolist(),
-        "variance",
-        int(np.isfinite(variance).sum()),
-        file=sys.stderr,
-    )
     measured, leak, _, _ = response(b1_before, b1_after, variance, flux)
     difference = np.where(src.pixel_mask, np.nan, data["flux"] - src.flux)
     original = np.where(src.pixel_mask, np.nan, residual)
@@ -352,6 +349,165 @@ def _only_bin(item, *, difference, original, times, params, tracks):
     patch, _ = background(difference, times, tracks[k], index, x, y)
     fit = fit_patch(_kernels(grids, np.median(grids, axis=0), index, u, v), patch, noise, np.ones(noise.shape, bool))
     return np.nan if fit is None else fit[0][1]
+
+
+def align_grids(times, other_times, grids):
+    """Grids of another crop at each bin of this one, matched by bin time within a quarter of the three-hour bin;
+    a bin without its match stops the run."""
+    other = np.asarray(other_times, float)
+    times = np.asarray(times, float)
+    if len(other) < 2 or not (np.diff(other) > 0).all():
+        raise ValueError("invalid crop clock")
+    j = np.clip(np.searchsorted(other, times), 1, len(other) - 1)
+    j = np.where(np.abs(other[j - 1] - times) <= np.abs(other[j] - times), j - 1, j)
+    if (np.abs(other[j] - times) >= 1 / 32).any() or len(np.unique(j)) != len(times):
+        raise ValueError("lower crop lacks a field bin")
+    return grids[j]
+
+
+def square_source(workdir, sector, ccd, square, width, camera=1):
+    """Star-model source of one planned square from its fetched tiles (WORKDIR/tiles) and its Gaia cone
+    (WORKDIR/cones), placed at its planned one-based origin."""
+    left, bottom = (int(v) for v in square.split("/"))
+    folder = workdir / "tiles" / str(sector) / f"{ccd}-{left}-{bottom}"
+    field = read_field(
+        [folder / f"tile{i}.zip" for i in range(4)], sector, camera, ccd, size=width, crop_origin=(left, bottom)
+    )
+    if field is None:
+        raise ValueError(f"square {square} leaves the science pixels")
+    data, wcs = field
+    name = f"s{sector:04}-{ccd}-{left}-{bottom}"
+    count = int((workdir / "cones" / "queries" / f"{name}-count.csv").read_text().splitlines()[1])
+    catalog = Table.read(workdir / "cones" / f"{name}-full.csv", format="ascii.csv")
+    catalog.rename_column("designation", "DESIGNATION")
+    if not len(catalog) == count == len(set(catalog["DESIGNATION"])):
+        raise ValueError(f"cone {name} disagrees with its count")
+    return built_source(catalog, data, wcs, sector)
+
+
+def built_source(catalog, data, wcs, sector):
+    src = source_from_arrays(catalog, data["flux"], data["time"], np.zeros(len(data["time"]), int), wcs, sector)
+    src.pixel_mask = data["mask"]
+    if not np.isfinite(src.gaia["tess_flux_ratio"]).all():
+        raise ValueError("nonfinite model flux ratio")
+    return src
+
+
+def target_path(raw, n):
+    """Ephemeris times and the uncorrected detector path of the target in its own 140-pixel crop, read from the
+    retained raw sector directory; a field takes this path in its own pixels."""
+    here = Path.cwd()
+    os.chdir(raw)
+    try:
+        source = read_source(n, 140)
+    finally:
+        os.chdir(here)
+    if source is None:
+        raise ValueError("sector excluded")
+    src, times, pos = source
+    window = (times >= src.time.min() - 0.2) & (times <= src.time.max() + 0.2)
+    return times[window], src.wcs.all_world2pix(pos[window], 0)
+
+
+def run_field(workdir, raw, sector, ccd, square, levels):
+    """Stages 2 to 4 of one selected field: crop fits and crop gate, field stage, and the injected copies."""
+    (row,) = [
+        r
+        for r in selected_fields()
+        if (int(r["sector"]), int(r["ccd"]), f"{r['left']}/{r['bottom']}") == (sector, ccd, square)
+    ]
+    width = int(row["width"])
+    eph_times, eph_xy = target_path(raw, sector)
+    low = square_source(workdir, sector, ccd, row["crop_low"], width)
+    high = square_source(workdir, sector, ccd, row["crop_high"], width)
+    field = square_source(workdir, sector, ccd, square, width)
+    low_grids, high_grids = fit_grids(low), fit_grids(high)
+    low_times = np.asarray(low.time, float)
+    phases = bin_phases(track_at(low_times, eph_times, eph_xy))
+    usable = np.isfinite(low_grids).all((1, 2))
+    high_on_low = align_grids(low_times[usable], np.asarray(high.time, float), high_grids)
+    gate = crop_gate(low_grids[usable], high_on_low, phases[usable])
+    print("crop_gate", sector, ccd, square, gate.passed, *(f"{v:.6f}" for v in gate.medians), sep="\t", flush=True)
+    times = np.asarray(field.time, float)
+    track = track_at(times, eph_times, eph_xy)
+    stage = field_stage(field, sector, track, align_grids(times, low_times, low_grids))
+    translation = stage["registration"].translation
+    translation = translation if np.isfinite(translation).all() else np.zeros(2)
+    print(
+        "field_stage",
+        stage["gate"].passed,
+        stage["admitted_bins"],
+        stage["admitted_gate"].passed,
+        *(f"{v:.6f}" for v in stage["admitted_gate"].medians),
+        f"{stage['template']:.6f}",
+        stage["registration"].passed,
+        *(f"{float(np.asarray(stage['nulls'][d])[3]):.5f}" for d in ("forward", "reverse")),
+        sep="\t",
+        flush=True,
+    )
+    left, bottom = (int(v) for v in square.split("/"))
+    folder = workdir / "tiles" / str(sector) / f"{ccd}-{left}-{bottom}"
+
+    def read(inject):
+        data, _ = read_field(
+            [folder / f"tile{i}.zip" for i in range(4)],
+            sector,
+            1,
+            ccd,
+            size=width,
+            crop_origin=(left, bottom),
+            inject=inject,
+        )
+        return data
+
+    base = (field, stage["matrix"], stage["params"], stage["residual"])
+    for flux in levels:
+        for offset in (-24.0, -12.0, 0.0, 12.0, 24.0):
+            measured, leak, only = injection_stage(
+                read, eph_times, eph_xy, translation, low_times, low_grids, base, offset, flux
+            )
+            print("injection", offset, flux, *(f"{v:.5f}" for v in (*measured, leak, only[0])), sep="\t", flush=True)
+
+
+def driver_shakedown(n, workdir):
+    """The spent target crop through the driver's layout must give the grids of the retained reader, and the bin
+    alignment must refuse a missing bin and ignore an extra one."""
+    _, _, cam, ccd = json.loads(Path("coords.json").read_text())
+    origin = []
+    for i in range(4):
+        with zipfile.ZipFile(f"tile{i}.zip") as z, fits.open(z.open(z.namelist()[0])) as h:
+            origin.append(tile_corner(h[1].header))
+    low = np.min(origin, axis=0)
+    span = np.max(origin, axis=0) + TILE - low
+    left, bottom = (int(v) for v in low + (span - 140) // 2)
+    folder = workdir / "tiles" / str(n) / f"{ccd}-{left}-{bottom}"
+    folder.mkdir(parents=True, exist_ok=True)
+    (workdir / "cones" / "queries").mkdir(parents=True, exist_ok=True)
+    name = f"s{n:04}-{ccd}-{left}-{bottom}"
+    for i in range(4):
+        (folder / f"tile{i}.zip").write_bytes(Path(f"tile{i}.zip").read_bytes())
+    (workdir / "cones" / "queries" / f"{name}-count.csv").write_bytes(Path("count.csv").read_bytes())
+    (workdir / "cones" / f"{name}-full.csv").write_bytes(
+        next(p for p in (Path("full.csv"), Path("gaia.csv")) if p.exists()).read_bytes()
+    )
+    source = read_source(n, 140)
+    if source is None:
+        raise ValueError("sector excluded")
+    retained = fit_grids(source[0])
+    planned_src = square_source(workdir, n, ccd, f"{left}/{bottom}", 140, cam)
+    planned = fit_grids(planned_src)
+    times = np.asarray(planned_src.time, float)
+    same = np.array_equal(retained, planned, equal_nan=True)
+    extra = align_grids(times, np.r_[times[0] - 0.125, times], np.concatenate([planned[:1] * np.nan, planned]))
+    try:
+        align_grids(times, np.delete(times, 10), np.delete(planned, 10, axis=0))
+        dropped = "accepted"
+    except ValueError:
+        dropped = "refused"
+    print("origin", "grids_equal", "extra_bin_equal", "dropped_bin", sep="\t")
+    print(f"{left}/{bottom}", same, np.array_equal(extra, planned, equal_nan=True), dropped, sep="\t")
+    if not same or dropped != "refused" or not np.array_equal(extra, planned, equal_nan=True):
+        raise SystemExit("driver shakedown failed")
 
 
 def injection_shakedown(n, offset, flux):
@@ -427,9 +583,21 @@ def field_shakedown(n):
         "seconds",
         sep="\t",
     )
-    results = []
-    for name, lower in (("own_grids", own), ("moved_one_pixel", np.roll(own, EPSF_FACTOR, axis=2))):
-        out = field_stage(src, n, track, lower)
+    # A bin the B1 fit drops (an 11 by 7 block masked at the track leaves 44 of the 60 pixels it needs) leaves the
+    # admitted set and the gate's verdict alike.
+    thinned = copy.copy(src)
+    thinned.pixel_mask = np.array(src.pixel_mask, copy=True)
+    x, y = (round(v) for v in track[THINNED_BIN])
+    thinned.pixel_mask[THINNED_BIN, y - 5 : y + 2, x - 5 : x + 6] = True
+    results, admitted = [], []
+    cases = (
+        ("own_grids", src, own),
+        ("moved_one_pixel", src, np.roll(own, EPSF_FACTOR, axis=2)),
+        ("thinned_bin", thinned, own),
+    )
+    for name, case, lower in cases:
+        out = field_stage(case, n, track, lower)
+        admitted.append(out["admitted_bins"])
         r = out["registration"]
         results.append(out["admitted_gate"].passed)
         a = out["admitted_gate"]
@@ -451,7 +619,7 @@ def field_shakedown(n):
             f"{time.perf_counter() - start:.0f}",
             sep="\t",
         )
-    if results != [True, False]:
+    if results != [True, False, True] or admitted[2] != admitted[0] - 1:
         raise SystemExit("field gate calibration failed")
 
 
@@ -609,6 +777,17 @@ def main():
         shakedown(int(sys.argv[2]))
     elif command == "injection-shakedown" and len(sys.argv) == 5:
         injection_shakedown(int(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4]))
+    elif command == "driver-shakedown" and len(sys.argv) == 4:
+        driver_shakedown(int(sys.argv[2]), Path(sys.argv[3]))
+    elif command == "field" and len(sys.argv) == 8:
+        run_field(
+            Path(sys.argv[2]),
+            Path(sys.argv[3]),
+            int(sys.argv[4]),
+            int(sys.argv[5]),
+            sys.argv[6],
+            [float(v) for v in sys.argv[7].split(",")],
+        )
     elif command == "field-shakedown" and len(sys.argv) == 3:
         field_shakedown(int(sys.argv[2]))
     elif command == "tiles-check" and len(sys.argv) == 4:

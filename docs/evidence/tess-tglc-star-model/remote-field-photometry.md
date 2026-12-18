@@ -98,11 +98,17 @@ wall time, with the table's seconds column counted from the start):
   and only 98 of 149 bins have it, because bins within 1.5 days of an
   orbit edge lack background samples on one side. The literal gate
   therefore fails every field, own grids included.
-- Over the 98 admitted bins the gate calibrates (admitted means B1
-  support; a nonfinite kernel there still fails the gate, and fewer than
-  50 admitted bins fail it): own grids pass at
+- Over the 98 admitted bins the gate calibrates. An admitted bin is one
+  the B1 fit itself admits on the center track (at least 60 valid
+  pixels, half the template energy, finite kernels and noise); a
+  nonfinite lower-crop kernel there still fails the gate, and fewer
+  than 50 admitted bins fail it: own grids pass at
   1.000000 in both directions and grids moved one pixel fail at 0.609
   and 0.611. The template term reads 0.99996 and 0.6086.
+- A bin the fit drops leaves the gate's verdict alone: masking an 11 by
+  7 block at the track in bin 37 leaves 97 admitted bins, and own grids
+  still pass at 1.000000, where B1 support alone would have kept the
+  bin and failed the field.
 - Registration fails on this crop (too few training, check and quadrant
   stars), as the [retained support table](gaia-support.tsv) records for
   the sector 12 target; the selected fields met the registration
@@ -112,7 +118,9 @@ wall time, with the table's seconds column counted from the start):
   neither is a null.
 
 The gate's bin set is a defect of the frozen rule, found before any
-field pixel. The runner reports both the literal gate and the gate over
+field pixel. The admitted-bin rule above and its 50-bin minimum are
+fixed here, before any field pixel is read, as the revision the owner
+may adopt. The runner reports both the literal gate and the gate over
 admitted bins, and the owner chooses which scores prediction 6. The
 tile plan now holds the field squares as well (192 tiles, role `low`,
 `high` or `field`), since stage 3 reads the field's own tiles.
@@ -160,6 +168,20 @@ response of 0.994 and their ratio 0.995, in 170 s from star fit to
 response (180 s wall time) per copy on 98 common
 bins. The design's 15 copies per field take about 45 minutes, so the 16
 fields take about 12 hours of stage 4.
+
+`run_field` drives stages 2 to 4 of one selected field from the
+fetched tiles (`WORKDIR/tiles`) and cones (`WORKDIR/cones`): both
+crop fits and the crop gate, the field stage on the target's own
+detector path, and five offsets at each requested level. Crop grids
+join the field's bins by bin time within a quarter of a bin, and a
+missing bin stops the run. Its `driver-shakedown` on the spent sector
+12 crop ([driver table](remote-field-driver-shakedown.tsv)) gives grids
+identical to the retained reader's through the planned layout, refuses
+a lower crop with one bin dropped and ignores one extra bin. Three
+paths stay unexercised on spent data: the registered translation
+(sector 12 does not register), a lower crop from another square, and
+sector 39, whose retained target crop is a 146-pixel cutout in its own
+layout, so `target_path` has no 140-pixel crop for it.
 
 ## Forecast from the mission PRF models
 
