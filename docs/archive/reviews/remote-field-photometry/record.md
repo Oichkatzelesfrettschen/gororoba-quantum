@@ -41,8 +41,10 @@ command; its line numbers refer to 23e2146e2.
 | A failed registration still applied its translation | Advisor | Survives. Fixed in 5def7460c: a failed registration shifts nothing and withholds acceptance; the sector 12 shakedown moves to 0.6089/0.6096 and a reverse null of -0.97. |
 | A failed crop gate ended the run before the nulls | (found in the end-to-end run) | Survives. Fixed in 5def7460c: the verdict prints before field flux and the nulls are still measured. |
 | Repairs in d0b7a24b4 after the delta read | Advisor | Read by the Advisor: no defect beyond the cone check above. |
-| Literal against admitted field gate | agy, Savant | Owner decision. Both readers find that the text requires every bin and that edge bins never have support; the runner reports both gates. |
+| Literal against admitted field gate | agy, Savant | Owner decision, 2026-12-18: the gate over the bins the B1 fit admits (cd4d77b10, at least 50) scores the field gate and prediction 6, with the literal gate reported beside it. Both readers found that the text requires every bin and that edge bins never have support. |
 
 Validation on the compute workstation, Python 3.14.7 with the pinned requirements: `ci/pinned_tool.py` ruff check,
 format and mypy exit 0 on the runner and `field_reader.py`; pytest `tests/test_tess_paired.py`, 13 passed; the
 stage 3, stage 4 and catalog shakedowns reproduce the values the record cites.
+
+Further readers: offered through the question tool after the pair, the delta read and the Advisor; the owner declined them on 2026-12-18.

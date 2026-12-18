@@ -121,10 +121,11 @@ wall time for its three rows, with the table's seconds column counted from the s
   neither is a null.
 
 The gate's bin set is a defect of the frozen rule, found before any
-field pixel. The admitted-bin rule above and its 50-bin minimum are
-fixed here, before any field pixel is read, as the revision the owner
-may adopt. The runner reports both the literal gate and the gate over
-admitted bins, and the owner chooses which scores prediction 6. The
+field pixel. The admitted-bin rule above and its 50-bin minimum were
+fixed in cd4d77b10, before any field pixel was read. Owner decision of
+2026-12-18: the gate over admitted bins scores the field gate and
+prediction 6, and the literal gate is reported beside it. The runner reports both the literal gate and the gate over
+admitted bins. The
 tile plan now holds the field squares as well (192 tiles, role `low`,
 `high` or `field`), since stage 3 reads the field's own tiles.
 
