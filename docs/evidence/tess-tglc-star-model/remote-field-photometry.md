@@ -1,0 +1,94 @@
+# Remote-template field photometry
+
+[The field selection](remote-field-selection.md) fixes 16 fields with
+bracketing crops in sectors 12, 39, 66 and 104. Sector 93 yields three,
+so five-sector qualification under [the design](remote-template-calibration.md)
+is unattainable. The owner chose on 2026-12-18 to run the photometry on
+the 16 fields as a refutation test of predictions 1, 2 and 4 and of the
+mission PRF forecast. These rules freeze before any pixel of a field or
+crop is read; every rule the design and [its predecessor](ed138-calibration.md)
+state stays in force where this record is silent.
+
+## Stages
+
+Each stage commits its tables before the next stage reads new pixels.
+
+1. **Crops.** For each of the 32 crops, four TESScut tiles cover the crop
+   square and no pixel of its field; `read_field` bins them into
+   three-hour bins with the predecessor's quality, saturation and
+   persistent-zero rules. A Gaia DR3 cone for the crop with a matching
+   `COUNT` supplies the catalog. `fit_cube` fits the frozen star model
+   per bin on the exposure WCS, and the per-bin ePSF grids are retained.
+   The field's catalog, read without its pixels, gives the source-ID
+   intersection with each crop; it and the pixel intersection must be
+   empty.
+2. **Crop gate.** `stability` compares the lower and upper crop kernels
+   per bin on the full 11 by 11 aperture, each sampled by `epsf_patches`
+   at the bin-mean phase of the field's center track. The crop-gate
+   table commits before any field tile is fetched.
+3. **Field.** The field's tiles, star fit, B1 masks, field gate and
+   template term follow the design, before any track is scored.
+4. **Calibration.** Null contrasts on the unmodified fields, injections
+   with `inject_remote_template` at the design's offsets and levels, the
+   injection-only reference and the measured response, as the design and
+   predecessor state.
+
+**Track on a non-target CCD.** The center track of a field is the
+predecessor's synthetic detector track: the target sector's uncorrected
+detector path of ED138, translated by the field origin minus the target
+crop origin in (column, row), with only the field's own registration
+shift applied. It exists for the phase of the gates and the injections,
+not as a sky ephemeris.
+
+**Bin-mean phase.** The mean over a bin's accepted exposures of the
+center track's position, reduced to its fractional pixel part.
+
+**Failure rule.** No field is replaced, and every field runs through all
+four stages whatever its gates show, since the method is already
+withheld and each measured gate scores a prediction. A field whose crop
+gate fails still reads its pixels in stage 3.
+
+**Seeds.** The design draws nothing at random: offsets, levels, arms and
+null contrasts are fixed lists. A stage that needs a random draw first
+takes it from a QRNG file under the repository's seed rule.
+
+## Forecast from the mission PRF models
+
+[prf_gate_forecast.py](prf_gate_forecast.py) `fields` interpolates the
+SPOC sector-4 PRF node images bilinearly at the center of each field and
+of its two crops (PRF columns 44 less than FFI columns, nodes clamped at
+the grid edge), samples a star at a pixel center, and evaluates
+`cross_responses` on the full aperture
+([forecast table](remote-field-prf-fields.tsv)).
+
+| Gate | Pass | Fail | Failing fields |
+|---|---:|---:|---|
+| Crop | 12 | 4 | sector 39: 1/945/1261, 4/45/1261, 4/585/1621; sector 66: 4/765/721 |
+| Field (full aperture) | 16 | 0 | none |
+
+**Prediction 5 (crop gate).** Between 7 and 14 of the 16 crop gates
+pass, and both clear forecast failures fail: sector 39 4/45/1261 (0.032
+outside the band) and 4/585/1621 (0.016 outside). A pass count outside
+7 to 14, or a pass by either clear failure, refutes the PRF forecast at
+the 360-pixel crop separation.
+**Prediction 6 (field gate).** At most two field gates fail. Three or
+more refute the forecast at the 180-pixel field-to-crop separation.
+
+The forecast assumes that the commissioning PRF describes sectors 12 to
+104, that bilinear interpolation between nodes 512 pixels apart holds to
+the 1 to 5 percent MAST states, and that a star at a pixel center stands
+for the bin-mean phase. Seven fields sit within 0.015 of a band edge,
+the interval prediction 5 allows for: two forecast failures (sector 39
+1/945/1261, sector 66 4/765/721) and five forecast passes (sector 12
+3/1665/1801, sector 39 4/405/1261, sector 104 1/225/1621, 1/225/1801 and
+4/1665/1801). By prediction 1 itself, any crop
+gate failure in a sector refutes slow ePSF variation at the 180-pixel
+scale for that sector; the forecast places three such failures in
+sector 39.
+
+## Scoring
+
+Predictions 1, 2 and 4 of the design score on the 16 fields, sector by
+sector, with sector 93 recorded as missing. Prediction 3 needs all five
+sectors and stays undischarged. Predictions 5 and 6 score on the
+measured gates.
