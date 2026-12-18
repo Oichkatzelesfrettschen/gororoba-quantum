@@ -20,7 +20,6 @@ crop and prints the measured response, its controls and the injection-only respo
 
 import copy
 import csv
-import dataclasses
 import hashlib
 import json
 import os
@@ -31,6 +30,7 @@ import time
 import urllib.parse
 import urllib.request
 import zipfile
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -43,12 +43,13 @@ from prf_gate_forecast import selected_fields
 from remote_field_selection import read_frame, tap
 from scipy.ndimage import map_coordinates
 
+import parallel
 from tess.calibration import background, contrast, fit_patch, measure
 from tess.effective_psf import get_psf
 from tess.field_reader import bin_edges, read_field
 from tess.gaia_calibration import forward_normal, register_gaia
 from tess.paired import tile_corner
-from tess.recovery import response
+from tess.recovery import paired_fit, response
 from tess.remote_template import (
     EPSF_FACTOR,
     EPSF_OVER_SIZE,
@@ -164,16 +165,19 @@ def crop_gate(grids_a, grids_b, phases) -> StabilityResult:
     return stability(kernels_a, kernels_b, FULL_APERTURE)
 
 
+def _b1_mask(index, *, cube, times, track):
+    x, y = round(track[index][0]), round(track[index][1])
+    if not (5 <= x < cube.shape[2] - 5 and 5 <= y < cube.shape[1] - 5):
+        return np.zeros((EPSF_SIZE, EPSF_SIZE), bool)
+    patch, noise = background(cube, times, track, index, x, y)
+    return np.isfinite(patch) & np.isfinite(noise) & (noise > 0)
+
+
 def b1_masks(cube, times, track):
     """Per-bin pixels the common-support fit admits at the rounded track position: finite background-subtracted
     value and positive finite noise scale, outside radius three of the track at the background times."""
-    masks = np.zeros((len(times), EPSF_SIZE, EPSF_SIZE), bool)
-    for index, (u, v) in enumerate(track):
-        x, y = round(u), round(v)
-        if 5 <= x < cube.shape[2] - 5 and 5 <= y < cube.shape[1] - 5:
-            patch, noise = background(cube, times, track, index, x, y)
-            masks[index] = np.isfinite(patch) & np.isfinite(noise) & (noise > 0)
-    return masks
+    run = partial(_b1_mask, cube=cube, times=times, track=track)
+    return np.array(parallel.ordered_map(run, range(len(times))))
 
 
 def field_stage(src, sector, track, lower_grids):
@@ -207,11 +211,11 @@ def field_stage(src, sector, track, lower_grids):
     template = cross_responses(field_kernels[usable], injected_kernels[usable], masks[usable])
     # Bins with B1 support; a nonfinite kernel among them fails stability as the design requires.
     admitted = masks.any((1, 2))
-    admitted_gate = stability(field_kernels[admitted], lower_kernels[admitted], masks[admitted])
     if admitted.sum() < MIN_ADMITTED_BINS:
-        admitted_gate = dataclasses.replace(
-            admitted_gate, passed=False, failure_reasons=(*admitted_gate.failure_reasons, "too_few_admitted_bins")
-        )
+        nan = (float("nan"), float("nan"))
+        admitted_gate = StabilityResult(False, ("too_few_admitted_bins",), nan, nan, nan, int(admitted.sum()))
+    else:
+        admitted_gate = stability(field_kernels[admitted], lower_kernels[admitted], masks[admitted])
     nulls, support = {}, {}
     for direction, path in (("forward", shifted), ("reverse", shifted[::-1])):
         fits_ = measure(np.asarray(src.time, float), residual, src.pixel_mask, params, path, normal)
@@ -252,6 +256,8 @@ def injection_stage(read, eph_times, eph_xy, translation, lower_times, lower_gri
         lower_labels = np.floor((np.asarray(lower_times, float) - start) * 8)
         if not np.isin(field_labels, lower_labels).all():
             raise ValueError("lower crop lacks a field bin")
+        if len(np.unique(field_labels)) != len(times) or not np.isin(field_labels, bin_edges(t, ok)[ok]).all():
+            raise ValueError("field bin times do not reproduce their exposure labels")
         use = ok & np.isin(bin_edges(t, ok), field_labels)
         index = np.searchsorted(lower_labels, bin_edges(t, ok)[use])
         images = cube[use].astype(float)
@@ -281,11 +287,16 @@ def injection_stage(read, eph_times, eph_xy, translation, lower_times, lower_gri
     new_residual, failed = subtract_star_model(data["flux"], matrix, new_params, src.size)
     if failed.any():
         raise ValueError("rank failure in injected bin")
-    pick = [0, 1, 43]
-    before = measure(times, residual, src.pixel_mask, params, path, normal)
-    after = measure(times, new_residual, src.pixel_mask, new_params, path, normal)
-    variance = before.variance[0, :, 1]
-    b1_before, b1_after = before.amplitude[pick, :, 1].T, after.amplitude[pick, :, 1].T
+    tracks = np.stack([path + d * normal for d in (0, -8, 8)])
+    cubes = np.stack([np.where(src.pixel_mask, np.nan, residual), np.where(src.pixel_mask, np.nan, new_residual)])
+    grid_pair = np.stack([params[:, : EPSF_OVER_SIZE**2], new_params[:, : EPSF_OVER_SIZE**2]]).reshape(
+        2, len(times), EPSF_OVER_SIZE, EPSF_OVER_SIZE
+    )
+    run = partial(_paired_bin, cubes=cubes, times=times, grids=grid_pair, tracks=tracks)
+    items = [(k, index) for k in range(3) for index in range(len(times))]
+    paired = np.array(parallel.ordered_map(run, items)).reshape(3, len(times), 3)
+    b1_before, b1_after = paired[:, :, 0].T, paired[:, :, 1].T
+    variance = paired[0, :, 2]
     print(
         "finite bins (center, -8, +8): before",
         np.isfinite(b1_before).sum(0).tolist(),
@@ -298,32 +309,49 @@ def injection_stage(read, eph_times, eph_xy, translation, lower_times, lower_gri
     measured, leak, _, _ = response(b1_before, b1_after, variance, flux)
     difference = np.where(src.pixel_mask, np.nan, data["flux"] - src.flux)
     original = np.where(src.pixel_mask, np.nan, residual)
-    only_amplitude = np.column_stack(
-        [injection_only(times, difference, original, params, path + d * normal) for d in (0, -8, 8)]
-    )
+    run_only = partial(_only_bin, difference=difference, original=original, times=times, params=params, tracks=tracks)
+    only_amplitude = np.array(parallel.ordered_map(run_only, items)).reshape(3, len(times)).T
     only, _, _, _ = response(np.zeros_like(b1_before), only_amplitude, variance, flux)
     return measured, leak, only
 
 
-def injection_only(times, difference, original, params, track):
-    """B1 amplitude of the binned injected-minus-original images along a track, with the original pixel admission
-    and noise scale: the difference holds no sky noise, so its own scale would admit no pixel."""
-    grids = params[:, : EPSF_OVER_SIZE**2].reshape(-1, EPSF_OVER_SIZE, EPSF_OVER_SIZE)
-    median = np.median(grids, axis=0)
+def _kernels(grids, median, index, u, v):
     yy, xx = np.indices((EPSF_SIZE, EPSF_SIZE))
-    out = np.full(len(times), np.nan)
-    for index, (u, v) in enumerate(track):
-        x, y = round(u), round(v)
-        if not (5 <= x < original.shape[2] - 5 and 5 <= y < original.shape[1] - 5):
-            continue
-        _, noise = background(original, times, track, index, x, y)
-        patch, _ = background(difference, times, track, index, x, y)
-        coords = [11 + 2 * (yy + y - 5 - v), 11 + 2 * (xx + x - 5 - u)]
-        kernels = np.stack([map_coordinates(g, coords, order=1) for g in (median, grids[index])])
-        fit = fit_patch(kernels, patch, noise, np.ones((EPSF_SIZE, EPSF_SIZE), bool))
-        if fit is not None:
-            out[index] = fit[0][1]
-    return out
+    x, y = round(u), round(v)
+    coords = [11 + 2 * (yy + y - 5 - v), 11 + 2 * (xx + x - 5 - u)]
+    return np.stack([map_coordinates(g, coords, order=1) for g in (median, grids[index])])
+
+
+def _paired_bin(item, *, cubes, times, grids, tracks):
+    """B1 of the original and injected copies at one bin and track, fitted on their common valid pixels, and the
+    original's B1 variance."""
+    k, index = item
+    u, v = tracks[k][index]
+    x, y = round(u), round(v)
+    if not (5 <= x < cubes.shape[3] - 5 and 5 <= y < cubes.shape[2] - 5):
+        return np.nan, np.nan, np.nan
+    pairs = [background(cube, times, tracks[k], index, x, y) for cube in cubes]
+    patches, noise = np.stack([p for p, _ in pairs]), np.stack([n for _, n in pairs])
+    kernels = np.stack([_kernels(g, np.median(g, axis=0), index, u, v) for g in grids])
+    before, after = paired_fit(kernels, patches, noise)
+    if before is None or after is None:
+        return np.nan, np.nan, np.nan
+    return before[0][1], after[0][1], before[2][1]
+
+
+def _only_bin(item, *, difference, original, times, params, tracks):
+    """B1 of the binned injected-minus-original images at one bin and track, with the original pixel admission and
+    noise scale: the difference holds no sky noise, so its own scale would admit no pixel."""
+    k, index = item
+    u, v = tracks[k][index]
+    x, y = round(u), round(v)
+    if not (5 <= x < original.shape[2] - 5 and 5 <= y < original.shape[1] - 5):
+        return np.nan
+    grids = params[:, : EPSF_OVER_SIZE**2].reshape(-1, EPSF_OVER_SIZE, EPSF_OVER_SIZE)
+    _, noise = background(original, times, tracks[k], index, x, y)
+    patch, _ = background(difference, times, tracks[k], index, x, y)
+    fit = fit_patch(_kernels(grids, np.median(grids, axis=0), index, u, v), patch, noise, np.ones(noise.shape, bool))
+    return np.nan if fit is None else fit[0][1]
 
 
 def injection_shakedown(n, offset, flux):

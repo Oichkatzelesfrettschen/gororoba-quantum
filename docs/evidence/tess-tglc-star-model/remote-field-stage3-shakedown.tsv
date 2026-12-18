@@ -1,3 +1,3 @@
 lower	passed	median_ab	median_ba	admitted_bins	admitted_passed	admitted_ab	admitted_ba	template	registered	reasons	translation	forward_B1	reverse_B1	forward_pairs	reverse_pairs	seconds
 own_grids	False	nan	nan	98	True	1.000000	1.000000	0.999959	False	insufficient_train_stars,insufficient_check_stars,insufficient_quadrant_coverage	0.074/0.034	nan	-0.79012	8	24	182
-moved_one_pixel	False	nan	nan	98	False	0.608732	0.610708	0.608605	False	insufficient_train_stars,insufficient_check_stars,insufficient_quadrant_coverage	0.074/0.034	nan	-0.79012	8	24	275
+moved_one_pixel	False	nan	nan	98	False	0.608732	0.610708	0.608605	False	insufficient_train_stars,insufficient_check_stars,insufficient_quadrant_coverage	0.074/0.034	nan	-0.79012	8	24	276

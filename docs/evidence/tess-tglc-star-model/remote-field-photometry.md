@@ -91,7 +91,7 @@ the hash split, the translated track, per-bin B1 masks from the
 common-support fit's own admission rule, the field gate, the template
 term and both null directions. Its `field-shakedown` on the spent
 sector 12 target crop, with the crop's own grids standing in for the
-lower crop ([stage 3 table](remote-field-stage3-shakedown.tsv); 284 s
+lower crop ([stage 3 table](remote-field-stage3-shakedown.tsv); 285 s
 wall time, with the table's seconds column counted from the start):
 
 - The field gate as written requires admitted B1 support in every bin,
@@ -125,7 +125,8 @@ returned 517,027 of 668,392 rows, and one quadrant returned 106,497 to
 every RA/Dec box against its own count and splits a short box into
 four, to depth three. `catalog-check` repeats the retained target cone
 this way and reproduces it exactly: 668,392 rows with the same
-designations, in 272 s over five row requests.
+designations, in 272 s over five row requests
+([check table](remote-field-catalog-check.tsv)).
 
 `injection_stage` runs stage 4 for one copy. `read_field` takes an
 exposure hook (`inject`) that adds the lower-crop kernel, sampled at
@@ -144,12 +145,19 @@ findings shaped it:
   the tile row names each exposure inside the field.
 - Fitting the difference cube with its own noise admits no pixel; the
   design's "original masks and weights" settles the choice.
+- The original and injected copies are fitted on their common valid
+  pixels at each bin and track (`paired_fit`), as the design requires
+  before fitting; on this crop the values equal those of separate fits
+  to five decimals, since the injection changes no pixel's finiteness.
+- The injected kernel is sampled at the phase of the offset track, where
+  the injected source lies; the gates sample the bin-mean phase of the
+  track that the field kernel describes.
 
 On the spent sector 12 crop with its own grids, one injection at +24
 pixels and 2 electrons/s ([stage 4 table](remote-field-stage4-shakedown.tsv))
 returns a measured response of 0.989, leakage 0.0013, an injection-only
-response of 0.994 and their ratio 0.995, in 171 s from star fit to
-response (179 s wall time) per copy on 98 common
+response of 0.994 and their ratio 0.995, in 170 s from star fit to
+response (180 s wall time) per copy on 98 common
 bins. The design's 15 copies per field take about 45 minutes, so the 16
 fields take about 12 hours of stage 4.
 
