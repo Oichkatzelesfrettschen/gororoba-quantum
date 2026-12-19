@@ -154,3 +154,5 @@ On the compute workstation, from this directory, with the remote-epsf environmen
     flux_sensitivity.py OUT CONTROLS
     ed138_stack_diagnostic.py N OUT      (from a retained ED138 sector)
     tess_footprint_census.py OUT "2026 ED138" "2010 WD81" "2026 XZ5" "2025 LK15"
+
+The review dispositions for this record live in [the review record](../../archive/reviews/tno2-forced-recovery/record.md).
