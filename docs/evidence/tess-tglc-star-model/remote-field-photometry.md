@@ -515,13 +515,46 @@ and 2 electrons/s. So the rejection follows from the original field's B1
 variance along the offset track, not from the injected flux. At 12 3
 45/1441 and -24 pixels, one bin's variance is 0.974 against a median of
 109.6, and the inverse-variance weights leave 8.62 effective bins of
-98. Read from the code, `contrast` in
+98. `contrast` in
 [calibration.py](../../../gororoba_quantum/tess/calibration.py) returns
 `nan` scores when fewer than 20 offset pairs survive its effective-size
-and 50-bin rules. The runner does not print the surviving-pair count, so
-that cause of the missing nulls is inferred, not measured. All three
-missing-null fields also hold rejected copies. Open check: print the
-per-bin B1 variance and surviving pair count along one rejected track.
+and 50-bin rules. All three missing-null fields also hold rejected
+copies.
+
+**The weights concentrate on the edges of the admitted window.** An
+exploratory replay of 12 3 45/1441 at 0.5 electrons/s
+([remote_field_edge_variance.py](remote_field_edge_variance.py) `replay`,
+run 2026-12-19 15:13 to 15:28 UTC on the stored tiles) records the
+following ([replay log](remote-field-edge-replay.tsv), sha256
+b8b20a9a...6ac3):
+
+- The replay reproduces the field's retained rows exactly: the field
+  stage, both rejected copies and the three kept copies.
+- The forward null keeps 15 offset pairs and the reverse 28. That
+  measures the cause of the missing forward null: 15 is below the 20
+  required.
+- In every copy, the bin with the smallest center variance is a first
+  or last bin of a run of admitted bins:
+  - bin 133 (time 1650.94), the last bin before the end-of-orbit
+    exclusion, at -24, -12 and +24 pixels;
+  - bin 95 (1646.19), the first after the mid-sector gap, at +12;
+  - bin 96, next to bin 95, at 0.
+- Along the -12 pixel track the variance falls from 10.7 to 1.25 over
+  the last eight admitted bins, against a median of 21.1.
+
+`pairs` ([pair table](remote-field-edge-pairs.tsv), sha256
+5c7ed9e0...87d1) reads the forward null's weights. Of 84 pair sides, 30
+fall below 30 effective bins. In 25 of those 30, the heaviest bin is a
+first or last bin of an admitted run (22 at bin 133, 3 at bin 95). The
+other five are next to an edge (four at bin 96, one at bin 132).
+
+The B1 center variance therefore shrinks toward the edges of the
+admitted window, where the background samples lie on one side. The
+inverse-variance weights then let one edge bin dominate. A one-sided
+background estimate should be noisier, not quieter, so this reads as an
+underestimated variance, not a real gain in precision. That reading is
+an inference. The measured evidence covers this one field. Next check:
+replay one sector 66 field that has rejected copies (66 4 1485/1).
 
 **Exploratory, after the fact: the template term predicts the response.**
 Across the 16 fields, the median injection-only response falls below the

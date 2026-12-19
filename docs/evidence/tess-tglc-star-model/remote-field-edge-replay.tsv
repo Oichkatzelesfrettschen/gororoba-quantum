@@ -1,0 +1,25 @@
+trajectory [21.99100157 70.5303633 ] [96.42162615 74.21645762]
+catalog 668392
+stars 346227
+crop_gate	12	3	45/1441	False	1.151691	0.859005
+shared_sources	0	0
+contrast	0	kept_pairs	15	count_min	98	eff_min_primary	15.119161088782297
+contrast	5	kept_pairs	28	count_min	98	eff_min_primary	21.783179502602575
+support	15	28
+registration	True	-
+field_stage	False	98	True	0.999565	0.998119	0.999492	True	nan	0.06864
+resp	0	min_bin	133	time	1650.9436	lowest5	0.9742 3.895 10.4 11.66 11.87	median	109.6
+injection_gate_failed	-24.0	0.5	effective bins	98	8.62	0.9742/109.6
+resp	1	min_bin	133	time	1650.9436	lowest5	1.251 1.418 1.581 1.883 2.83	median	21.12
+injection_gate_failed	-12.0	0.5	effective bins	98	29.51	1.251/21.12
+resp	2	min_bin	96	time	1646.3166	lowest5	1.804 2.065 2.202 2.252 2.337	median	17.85
+resp	3	min_bin	96	time	1646.3166	lowest5	1.804 2.065 2.202 2.252 2.337	median	17.85
+injection	0.0	0.5	0.99080	-0.00112	-0.00059	0.00112	0.99272
+resp	4	min_bin	95	time	1646.1936	lowest5	1.774 2.061 2.756 3.442 3.527	median	11.05
+resp	5	min_bin	95	time	1646.1936	lowest5	1.774 2.061 2.756 3.442 3.527	median	11.05
+injection	12.0	0.5	0.99177	-0.00089	-0.00074	0.00089	0.99264
+resp	6	min_bin	133	time	1650.9436	lowest5	1.434 2.1 2.198 3.223 3.447	median	19.09
+resp	7	min_bin	133	time	1650.9436	lowest5	1.434 2.1 2.198 3.223 3.447	median	19.09
+injection	24.0	0.5	0.99050	-0.00107	0.00013	0.00107	0.99283
+DIAG-DONE
+DIAG-EXIT=0
