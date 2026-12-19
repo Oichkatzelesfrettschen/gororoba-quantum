@@ -1,7 +1,7 @@
 # TESS TNO-2 forced recovery along the orbit of 2010 WD81
 
 Han et al. 2026 (arXiv:2611.18452v1, Table 2) report TESS TNO-2 at S/N 10.3, 10.6 and 9.5 in sectors 19, 59 and 73.
-The record below identifies the object with a designated minor planet, measures its path in the TESS frames with
+The record identifies the object with a designated minor planet, measures its path in the TESS frames with
 the matched-cleaner estimator of paired_fields.py, and scores the outcome against PREDICTIONS-tno2-forced.md,
 whose first version (sha256 f79fa760dac535012ef6ac560e7779c635b541f2ce7c98ee32f373e9b2d806b2, commit 58d7c016f)
 precedes every pixel fetch. The owner authorized the forced recovery by the known orbit on 2026-12-19; the blind
@@ -70,22 +70,28 @@ seen for sector 19 and ED138 sector 104; sector 73 was its blind row.
 
 G1 holds on 15 of 16 counts from the geometry alone; the sector 39 complete count differs by 8 bins, and the pixel
 mask (2520 bleed pixels in that field) accounts for all 8. G2 holds. The deficit of F1 and the zero complete bins of
-ED138 sector 104 follow from the slow rate, with the image playing no part. The geometry explains F1 only: ED138
+ED138 sector 104 follow from the slow rate and the track angle; the pixel mask adds only the 8 bins of sector 39. The geometry explains F1 only: ED138
 sector 93 keeps 118 complete bins and still scores -0.74.
 
-Near opposition the parallactic rate is about 3550 / Delta arcsec per day for a distance Delta in au, or 169 /
-Delta pixels per day at 21 arcsec per pixel, so r = 2.67 corresponds to about 63 au (inference; the elongation of
-each sector lowers the rate, as the measured 2.65 at Delta 56.9 shows). The complete-support projection therefore
-loses objects beyond roughly 60 au, the regime the blind search targets.
+support_geometry.py omits the energy rule of patch_amplitude (a partial patch whose centered template keeps less
+than half the full energy returns NaN), so its partial count bounds the estimator's from above; on these eight
+fields the two agree.
+
+At opposition a body on a circular orbit at heliocentric distance R moves retrograde at 3548 (1 - R^-1/2) / Delta
+arcsec per day, Delta = R - 1 in au, which is 169 (1 - R^-1/2) / Delta pixels per day at 21 arcsec per pixel. The
+row-aligned limit r = 2.67 falls at Delta near 55 au (inference; 2010 WD81 at Delta 56.9 gives 2.58 by the formula
+and 2.65 measured, off opposition and on an eccentric orbit). The complete-support projection therefore loses
+objects beyond roughly 55 au, the regime the blind search targets.
 
 ## Flux sensitivity (P1)
 
 The star model weights each Gaia star's ePSF by tess_flux_ratio, its TESS flux over that of the brightest in-frame
 star (star_source.py), and the matched cleaner fits the median fitted ePSF, so a track amplitude of 1 equals that
 star. A source of TESS magnitude T has amplitude 10^(-0.4 (T - T_min)), and the paired contrast shifts every
-target-minus-offset mean by that amplitude, so its expected score is the amplitude over 1.4826 times the MAD of the
-84 partial-support forward offset means. flux_sensitivity.py takes V from Horizons (observer TESS) at the median
-bin time and T = V - 0.6, with 0.4 and 0.8 as the color bounds (flux-sensitivity.tsv).
+target-minus-offset mean by that amplitude, so its expected score is the amplitude over 1.4826 times the MAD of the partial-support forward offset means (84 offsets; 69 in ED138 sector 93). flux_sensitivity.py takes V from Horizons (observer TESS) at the median
+bin time and T = V - 0.6, with 0.4 and 0.8 as the color bounds (flux-sensitivity.tsv). The P1 addendum states the
+amplitude as 0.81 e-/s; the retained offset means (about 6e-5) showed before the computation that the amplitude unit
+is the flux ratio, so flux_sensitivity.py applies the addendum's formula and decision rule in that unit.
 
 | Field | V | Expected score (T = V - 0.6) | Range | Measured partial forward / reverse | Published S/N |
 |---|---:|---:|---:|---:|---:|
@@ -121,8 +127,9 @@ D1 fails: neither control peaks within 1 pixel. D2 fails, and D3 holds in 66, 93
 whose paired contrast also fails its reversal. Every peak sits on a track-aligned streak present in the forward and
 reversed stacks alike: static-star residuals smear along the track in a comoving stack. The diagnostic fails on its
 known-good controls, so D2 carries no information on sectors 93 and 104, and the 5-pixel offset of sector 66 reads as
-streak structure, with no bearing on the path, clock or WCS. The TNO-2 stacks share the confound (row-aligned tracks;
-peaks at (4, -2), (9, -10) and (8, 10)).
+streak structure, with no bearing on the path, clock or WCS. The TNO-2 stacks of tno2_forced_recovery.py average the
+star-subtracted residual without the temporal cleaner, so their peaks at (4, -2), (9, -10) and (8, 10) carry the
+static-residual streaks in full and compare with neither the ED138 stacks nor the predicted position.
 
 ## Open items
 

@@ -228,7 +228,8 @@ def source(out, n):
 
 
 def stack(residual, mask, xy):
-    """Mean cleaned residual in a box about each bin's predicted position, with its peak offset (exploratory)."""
+    """Mean star-subtracted residual, without the temporal cleaner, in a box about each bin's predicted position,
+    with its peak offset (exploratory)."""
     a = residual.astype(float)
     a[mask] = np.nan
     side = 2 * STACK_HALF + 1
