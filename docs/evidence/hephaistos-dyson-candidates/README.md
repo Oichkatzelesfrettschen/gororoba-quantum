@@ -1,0 +1,113 @@
+# Project Hephaistos Dyson-sphere candidates: contaminant ledger and TESS limits
+
+Tag convention: [P] marks a paper statement, [M] a measurement made here, [I] repository interpretation.
+
+## Question
+
+Project Hephaistos named ten M dwarfs (A to J) whose WISE W3 and W4 fluxes exceed a stellar photosphere. Does
+anything in the archive or in TESS still leave room for a circumstellar origin, and which background object
+explains each excess? The trigger was a news item of 2026-12-17 on the MNRAS version of Ren et al. 2026. That item
+presents D, E, F and I as uncontaminated. It omits the JWST result for D and E.
+
+## Sources
+
+| Key | Paper | Read |
+|---|---|---|
+| Suazo2024 | Project Hephaistos II, MNRAS 531, 695-707, doi 10.1093/mnras/stae1186 | Crossref record only |
+| Ren2024 | arXiv:2405.14921v1, radio counterparts of A, B and G | Abstract |
+| Blain2024 | arXiv:2409.11447v1, WISE galaxy confusion | Abstract |
+| Ren2025 | MNRAS 538, L56-L61, doi 10.1093/mnrasl/slaf006 (arXiv:2501.05152v4), e-MERLIN and EVN imaging of G | Abstract |
+| Ren2026 | MNRAS 554, doi 10.1093/mnras/stag1558 (arXiv:2607.03619v7) | v7 Tables 1, 4-6, 10 and 12; v1 Sections 3-6. v7 corrects the AllWISE epochs of A to F |
+| Zackrisson2026 | Project Hephaistos IV, arXiv:2607.09460v1, JWST GO 7199 MIRI imaging and spectroscopy of D and E | Sections 2-5 via a fetch tool's account |
+| Korn2026 | Project Hephaistos III, arXiv:2607.25701v1, photometry, ALFOSC spectra, TESS | Tables 1, 3 and 4, Discussion |
+
+Crossref resolves both MNRAS DOIs to the cited titles and lists no retraction or correction notice (2026-12-17).
+
+## Candidate ledger
+
+[candidates.tsv](candidates.tsv) holds one row per candidate: Gaia DR3 and TIC identifiers, Tmag, the distance as
+1/parallax, the dust temperature and covering factor of the Suazo2024 fit as tabulated in Korn2026, the Ren2026 v7
+class, the named interloper and the status.
+
+- [P] Ren2026 v7 classes: B and C strong; A suggestive; H and J ambiguous; D, E, F and I weak; G excluded as the
+  VLBI-confirmed AGN of Ren2025.
+- [P] Zackrisson2026: the MIRI fluxes of D and E themselves match a stellar atmosphere. Each excess comes from a
+  galaxy about 1 arcsec away. D's is a point-dominated Hot DOG at z = 0.922 +- 0.002 (Spoon class 2A). E's is a
+  clumpy starburst at z = 0.4104 +- 0.0003 (class 1C). A W4 offset of +1.25 +- 0.31 mag for E stays unexplained.
+- [P] Korn2026: the five ALFOSC spectra (A, D, H, I, J) show no youth; only I has H-alpha emission, EW about
+  -2.8 A, read as activity. The authors now take red background galaxies as the leading explanation for all ten.
+- [I] Status: six candidates (B, C, D, E, G and, through its flat radio source, A) have a named or resolved
+  background object; H and J have catalogued galaxies within about 3 arcsec of the W3 centroid; F and I have none.
+
+## Sensitivity of the WISE centroid test
+
+[M] For a Rayleigh control scale sigma_R, a centroid offset reaches a one-sided 3 sigma survival probability at
+r = sigma_R sqrt(-2 ln p), p = 1.35e-3, so r = 3.635 sigma_R. With the v7 Table 10 scales
+([rayleigh-blind-radius.tsv](rayleigh-blind-radius.tsv), `python hephaistos_tess.py rayleigh`):
+
+| Band | r_3sigma range over A-J (arcsec) |
+|---|---|
+| W1, W2 | 0.58 to 2.04 |
+| W3 | 5.42 to 12.87 |
+| W4 | 8.54 to 12.00 |
+
+A W3 centroid shifted by a full 1 arcsec scores between -1.76 and -0.84 sigma. [I] The W3/W4 test cannot flag the
+~1 arcsec blends that JWST found behind D and E: D and E passed it as weak, as F and I do. A red galaxy faint in
+W1/W2 leaves the sensitive bands untouched. The weak class of F and I is therefore no evidence against a
+background galaxy within a few arcsec. This is the same failure mode the ED138 pilot records: a null test without
+an injected-signal calibration supports no exclusion ([pilot verdict](../tess-tglc-star-model/pilot-verdict.md)).
+
+## TESS variability of F and I
+
+Korn2026 built eleanor light curves and found no significant periodicity. TESScut now returns sectors 98 and
+106-109 for F and sector 72 for I, after that analysis.
+
+Method ([hephaistos_tess.py](hephaistos_tess.py), `fetch` then `measure`; inputs by sha256 in
+[tess-inputs.tsv](tess-inputs.tsv)):
+
+1. 11 x 11 TESScut cutouts. `tess.astrometry.propagate_catalog_positions` places the Gaia DR3 position at each
+   sector's median epoch, the propagation that Ren2026 applies to the AllWISE epoch.
+2. QUALITY = 0 cadences; a 3 x 3 aperture on the star; per-cadence background from the median of pixels more than
+   3 px from the star outside the control apertures.
+3. Up to eight 3 x 3 control apertures 4 px from the star on the same cadences. Each target statistic is read
+   against them, as the paired ED138 controls read a track against offset paths.
+4. 2 h medians. Residual rms after a 13-bin running median; excess rms over the median of the controls fainter
+   than the target; the most negative 6 h running mean in residual sigma; Lomb-Scargle from 0.1 to 13 d with the
+   Baluev false-alarm probability; flare pairs, two consecutive cadences above 5 sigma.
+
+[M] Results ([tess-variability.tsv](tess-variability.tsv)):
+
+- F: 2 h fractional rms 0.46 to 0.89 percent; excess over the controls at most 0.71 percent (sector 109).
+  Lomb-Scargle peaks at 4.82 and 7.33 d (sectors 106, 107), 7.22 d (sector 5, false-alarm probability 0.65),
+  12.38 d, and at the 13 d edge in sectors 98, 108 and 109. No period repeats across the consecutive sectors
+  106-109. Every target peak lies below the strongest control peak of its sector except sector 98's, 0.314
+  against 0.312, both at the 13 d edge.
+- I: 2 h fractional rms 1.11 to 3.21 percent; excess at most 1.43 percent (sector 46), where the target's 13 d edge
+  power, 0.239, exceeds the control maximum, 0.168: an unresolved low-frequency trend, not a period. The six flare
+  pairs of sector 45 fall at TJD 2539.198-2539.268, when the background reaches about 600 e/s and one control
+  aperture rises with the target: scattered light, not a flare.
+- Dips: in every sector the deepest 6 h target excursion is shallower than the deepest control excursion. A 6 h
+  dip deeper than the worst control excursion is excluded at 3.0 percent (F, sector 108) and 2.6 percent (I,
+  sector 35); scattered light raises that limit above 10 percent in nine of the twelve sectors.
+
+[I] TESS adds no sign of youth, rotation, flaring or occultation for F or I. It cannot address a background
+galaxy: one TESS pixel is 21 arcsec, and an optical counterpart like G's (r = 24.2 AB) is below 0.1 percent of a
+G = 16 star in the TESS band.
+
+## Falsifiers and next measurement
+
+- A background galaxy within a few arcsec of F or I predicts a second MIRI source and a galaxy spectrum, as for D
+  and E. A stellar-position source with a smooth 100-180 K continuum and no PAH or fine-structure lines would
+  survive. I is not in GO 7199 (Ren2026 v1, Section 5.1.4); the news item states the same for F.
+- Deep z and Ks imaging (Legacy DR10 depth, VISTA, UKIRT) at the W3 centroid positions of Ren2026 Table 6 tests H
+  and J; their catalogued galaxies sit about 3 arcsec from that centroid.
+- Chance alignment: Zackrisson2026 estimate 6 WISE-unresolved galaxies within 1 arcsec and 60 within 3.25
+  arcsec among 5e6 stars, so ten blended M dwarfs need no new population.
+
+## Limits
+
+- Ren2026, Zackrisson2026 and Korn2026 were read through a fetch tool's account of their HTML, not their PDFs.
+  Numbers carried here should be checked against the PDFs before reuse.
+- The control apertures sample sky and faint stars, not stars of the target's brightness, so the excess-rms values
+  bound intrinsic variability only to the extent that the noise floor scales with sky.
+- TESScut returned an additional entry labelled sector 1751 for I and J; it was not fetched.
