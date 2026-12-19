@@ -63,7 +63,7 @@ Both readers recount claims 1, 2, 4, 5 and 7 and find every count and median as 
 | "In every copy ... first or last bin" while bin 96 is next to an edge | agy, Savant | Survives. Fixed: "or the bin next to one". |
 | Robust scatter centers on the subset median; RMS does not | agy | Survives. Fixed: the column definition states it. |
 | The first replay log cannot come from the committed script | agy, Savant | Survives. Fixed: the text names the earlier form (sha256 c30dc9e2...cc15), its extra columns and its call numbering; the second replay ran the committed form. |
-| The scatter test cannot separate an understated variance from bias or a median artifact | agy, Savant | Survives. Fixed by the readers' tests, each predicted first: raw spread in track units is 1.3 and 1.8 times the interior at edges with signed shifts -0.01 and -0.24, so the stated variance understates edge deviation about 6 and 11 times; the cross-track variance test is dominated by shared structure and is recorded as not isolating edges. |
+| The scatter test cannot separate an understated variance from bias or a median artifact | agy, Savant | Survives. Fixed by the readers' tests, each predicted first: `scatter` prints the raw spread in track units, the signed median for run starts and ends apart, and the edge-over-interior understatement (6.81, 12.32 and 3.95 on the three replays); the cross-track variance ratio mixes the spread of stated variances with shared structure and is not read as calibration. |
 | `scatter` uses the offset track's variance while the weights use the center plus offset variance | Savant | Boundary. `pairs` reads the actual pair weights for the heaviest-bin claim; `scatter` describes the per-track stated variance, and the text keeps the two apart. |
 | A `nan` null is missing data, not a failed gate | Savant | Survives. Fixed: the predecessor's "Missing data withhold judgment" governs the three nulls; prediction 3 is refuted by the 18 copies that fail the 30-effective-bin requirement. |
 | Prediction 6 holds only under the owner's admitted-bin rule | Savant | Survives. Fixed: the bullet states the rule and the literal-gate refutation. |
@@ -84,3 +84,17 @@ Conjectures recorded, each a hypothesis with its cheapest test:
   only the push below 30.
 - **CCD 4 crop failures (agy, Savant).** Three of four crop-gate failures lie on CCD 4, which holds 6 of 16 fields
   (Fisher p about 0.07 by hand). Falsifier: a crop failure on CCD 1 to 3 beside a passing CCD 4 field.
+
+Advisor, last, on the reconciliation:
+
+| Finding | Disposition |
+|---|---|
+| Prediction 3 classified the missing nulls and the rejected copies by different rules | Survives. Fixed: the predecessor's injection gate counts usable tracks per sector and level (18 of 20 required); sectors 12 and 66 keep 17 at every level, a failed gate, while the three missing nulls withhold judgment. |
+| "Without bias" pooled run starts and ends | Survives. Fixed: `scatter` splits them; the text gives both shifts per field. |
+| "About 6 and 11 times" were edge-only ratios | Survives. Fixed: the tool prints the edge-over-interior ratio (6.81, 12.32). |
+| The cross-track ratio's cause was untested | Survives. Fixed: the text names both candidate causes and reads the ratio as neither calibration nor evidence. |
+| Test universality on a field with no rejection before releasing tiles | Survives. Run: 104 1 225/1801 keeps all 42 pairs, edge variance 0.685 of the track median, understatement 3.95; the below-0.5 prediction fails and the universality falsifier is not met. |
+
+The hosted Codex round is omitted under the owner's ruling of 2026-12-18 (usage spent until 2026-12-21); PR 1308
+stays a draft until the owner's word.
+

@@ -8,7 +8,9 @@ prints the effective size of the primary weights and the bin with the largest we
 bin is the first or last bin of a run of common bins. scatter compares, over the forward null's 84 offset tracks and
 for each fit (0 the median template, whose variance sets the null weights; 1 the bin template), each bin's amplitude
 less its track median, in units of its stated standard deviation and in units of the track's median standard
-deviation, for bins within one bin of a run edge against the other bins. It then divides, at each bin, the variance
+deviation, for bins within one bin of a run edge against the other bins, and for run starts and run ends apart.
+The ratio of squared raw spread to median stated variance, at edges over inside, measures how far the stated
+variance understates the edge deviation. It then divides, at each bin, the variance
 of the offset amplitudes across tracks by the median stated variance there.
 """
 
@@ -100,14 +102,17 @@ def scatter(out):
         calibration_fit(d, fit)
 
 
-def edge_mask(index):
-    near = {j for e in run_edges(index) for j in (e - 1, e, e + 1)}
+def edge_mask(index, which="both"):
+    breaks = np.diff(index) > 1
+    starts, ends = index[np.r_[True, breaks]], index[np.r_[breaks, True]]
+    chosen = {"both": np.r_[starts, ends], "start": starts, "end": ends}[which]
+    near = {j for e in chosen.tolist() for j in (e - 1, e, e + 1)}
     return np.isin(index, list(near))
 
 
 def scatter_fit(d, fit):
     amplitude, variance = d["contrast0_amplitude"][1:, :, fit], d["contrast0_variance"][1:, :, fit]
-    z, ratio, at_edge, raw = [], [], [], []
+    z, ratio, at_edge, raw, at_start, at_end = [], [], [], [], [], []
     for a, v in zip(amplitude, variance, strict=True):
         index = np.flatnonzero(np.isfinite(a) & np.isfinite(v) & (v > 0))
         if index.size < 50:
@@ -117,14 +122,20 @@ def scatter_fit(d, fit):
         raw.append(deviation / np.sqrt(np.median(v[index])))
         ratio.append(v[index] / np.median(v[index]))
         at_edge.append(edge_mask(index))
-    z, ratio, at_edge, raw = (np.concatenate(x) for x in (z, ratio, at_edge, raw))
-    for label, mask in (("edge", at_edge), ("interior", ~at_edge)):
+        at_start.append(edge_mask(index, "start"))
+        at_end.append(edge_mask(index, "end"))
+    z, ratio, at_edge, raw, at_start, at_end = (np.concatenate(x) for x in (z, ratio, at_edge, raw, at_start, at_end))
+    understatement = {}
+    for label, mask in (("edge", at_edge), ("interior", ~at_edge), ("run_start", at_start), ("run_end", at_end)):
         x, r = z[mask], raw[mask]
         robust = 1.4826 * np.median(abs(x - np.median(x)))
         spread = 1.4826 * np.median(abs(r - np.median(r)))
         rms = np.sqrt(np.mean(x**2))
         row = (f"{rms:.3f}", f"{robust:.3f}", f"{np.median(ratio[mask]):.3f}", f"{spread:.3f}", f"{np.median(r):.3f}")
         print(fit, label, x.size, *row, sep="\t")
+        understatement[label] = spread**2 / np.median(ratio[mask])
+    edge_over_interior = understatement["edge"] / understatement["interior"]
+    print(fit, "understatement_edge_over_interior", f"{edge_over_interior:.2f}", sep="\t")
 
 
 def calibration_fit(d, fit):
