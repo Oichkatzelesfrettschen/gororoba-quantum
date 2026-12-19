@@ -46,6 +46,7 @@ from cd_core import cd_sign  # noqa: E402
 
 Table = tuple[tuple[int, ...], ...]
 
+SCHEMA = "a5-nilpotent-idempotent-counts/2"
 CASES = ((2, 3), (2, 5), (2, 7), (3, 3), (3, 5), (3, 7), (4, 3))
 CONTROLS = ((2, 3, True), (3, 3, True), (1, 3, False), (1, 5, False))
 CONTROL_COUNTS = {
@@ -76,7 +77,8 @@ PARAMETER_CASES: tuple[tuple[int, int, tuple[int, ...]], ...] = (
 PARAMETER_CONTROLS: tuple[tuple[int, int, tuple[int, ...]], ...] = ((1, 3, (1,)),)
 PARAMETER_CONTROL_COUNTS = {(1, 3, (1,)): {"nil2": 1, "idempotents": 2}}
 DECLARED_MAP_LEVELS = (1, 2, 3, 4, 5)
-GENERIC_SEED = 20261219
+# ANU QRNG draw docs/evidence/anu_qrng/draw-2026-12-19T195420Z.json, index 0.
+GENERIC_SEED = 23436
 GENERIC_TABLES = 4
 GENERIC_CASES = ((2, 3), (3, 3), (3, 5))
 TWO_TERM_DIMENSIONS = (16, 32)
@@ -352,7 +354,7 @@ def two_term_kernels(dim: int) -> dict[str, Any]:
 
 def compute() -> dict[str, Any]:
     return {
-        "schema": "a5-nilpotent-idempotent-counts/2",
+        "schema": SCHEMA,
         "cases": [run_case(n, p, False) for n, p in CASES],
         "controls": [run_case(n, p, flip) for n, p, flip in CONTROLS],
         "declared_map": declared_map(),
@@ -374,7 +376,11 @@ def require_counts(r: dict[str, Any], label: str) -> None:
 
 
 def validate(result: dict[str, Any]) -> None:
+    require(result["schema"] == SCHEMA, f"schema {result['schema']!r}")
     require([(r["n"], r["p"]) for r in result["cases"]] == list(CASES), "case list")
+    require([(r["n"], r["p"], r["flip"]) for r in result["controls"]] == list(CONTROLS), "control list")
+    controls = [(r["n"], r["p"], tuple(r["gammas"])) for r in result["parameter_controls"]]
+    require(controls == list(PARAMETER_CONTROLS), "parameter control list")
     for r in result["cases"]:
         require_counts(r, f"A_{r['n']} over F_{r['p']}")
         # A5-649: (D - 2)(D - 4)(D + 6)/2 ordered basis triples have a nonzero associator for every D >= 4.
@@ -391,10 +397,9 @@ def validate(result: dict[str, Any]) -> None:
             require(r["identity_failures"] > 0, f"control {(r['n'], r['p'])}: the identity survives a flipped sign")
         else:
             require(r["identity_failures"] == 0, f"control {(r['n'], r['p'])}: identity")
-    by_p = {(r["n"], r["p"]): r for r in result["controls"]}
-    require(
-        by_p[(1, 3)]["idempotents"] != by_p[(1, 3)]["formula_idempotents"], "n = 1 lies inside the idempotent formula"
-    )
+    by_key = {(r["n"], r["p"], r["flip"]): r for r in result["controls"]}
+    n1 = by_key[(1, 3, False)]
+    require(n1["idempotents"] != n1["formula_idempotents"], "n = 1 lies inside the idempotent formula")
     require(result["declared_map"]["mismatches"] == 0, f"declared map: {result['declared_map']}")
     params = [(r["n"], r["p"], tuple(r["gammas"])) for r in result["parameters"]]
     require(params == list(PARAMETER_CASES), "parameter case list")
@@ -404,7 +409,8 @@ def validate(result: dict[str, Any]) -> None:
         key = (r["n"], r["p"], tuple(r["gammas"]))
         expected = PARAMETER_CONTROL_COUNTS[key]
         require({k: r[k] for k in expected} == expected, f"parameter control {key}")
-        require(r["idempotents"] != by_p[(r["n"], r["p"])]["idempotents"], f"parameter control {key}: no change")
+        unchanged = r["idempotents"] == by_key[(r["n"], r["p"], False)]["idempotents"]
+        require(not unchanged, f"parameter control {key}: no change")
     require(result["generic_seed"] == GENERIC_SEED, "generic seed")
     require(len(result["generic"]) == GENERIC_TABLES * len(GENERIC_CASES), "generic table count")
     for r in result["generic"]:
@@ -415,6 +421,10 @@ def validate(result: dict[str, Any]) -> None:
     require([r["dim"] for r in result["two_term_kernels"]] == list(TWO_TERM_DIMENSIONS), "two-term dimensions")
     for r in result["two_term_kernels"]:
         label = f"two-term kernels at D = {r['dim']}"
+        dim = r["dim"]
+        require(r["elements"] == (dim - 1) * (dim - 2), f"{label}: {r['elements']} elements")
+        require(sum(r["nu_histogram"].values()) == r["elements"], f"{label}: histogram total")
+        require(r["f2_kernel_dimension"] == dim // 2, f"{label}: F_2 kernel dimension")
         require(r["gram_failures"] == 0, f"{label}: Gram spectrum outside {{0, 2, 4}}")
         require(r["sign_dependent_pairs"] == 0, f"{label}: kernel dimension depends on the relative sign")
         require(not any(r["odd_prime_rank_mismatches"].values()), f"{label}: {r['odd_prime_rank_mismatches']}")

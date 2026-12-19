@@ -1905,6 +1905,13 @@
    "value": 15759,
    "record": "docs/evidence/anu_qrng/draw-2026-12-10T023335Z.json",
    "index": 3
+  },
+  {
+   "path": "scripts/a5_nilpotent_idempotent_counts.py",
+   "name": "GENERIC_SEED",
+   "value": 23436,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-19T195420Z.json",
+   "index": 0
   }
  ],
  "runtime": [

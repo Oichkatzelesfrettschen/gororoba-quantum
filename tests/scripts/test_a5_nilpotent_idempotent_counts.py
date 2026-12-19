@@ -33,13 +33,17 @@ def test_the_complex_numbers_over_f3_lie_outside_the_idempotent_formula() -> Non
     require(row["idempotents"] == 0 and row["formula_idempotents"] == 2)
 
 
-def test_validate_rejects_one_changed_count(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(record, "CASES", ((2, 3),))
-    result = {"cases": [record.run_case(2, 3, False)], "controls": [record.run_case(1, 3, False)]}
-    record.require_counts(result["cases"][0], "A_2 over F_3")
-    result["cases"][0]["nil2"] += 1
+def test_count_check_rejects_one_changed_count() -> None:
+    row = record.run_case(2, 3, False)
+    record.require_counts(row, "A_2 over F_3")
+    row["nil2"] += 1
     with pytest.raises(RuntimeError, match="nilpotent count"):
-        record.validate(result)
+        record.require_counts(row, "A_2 over F_3")
+
+
+def test_validate_rejects_another_schema() -> None:
+    with pytest.raises(RuntimeError, match="schema"):
+        record.validate({"schema": "a5-nilpotent-idempotent-counts/1"})
 
 
 def test_parameterized_doubling_equals_cd_core_at_all_minus_one() -> None:
