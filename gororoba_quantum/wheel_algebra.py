@@ -51,9 +51,10 @@ every right side:
   its reciprocal, which reaches every row below it and, through back
   substitution, every component.
 
-Nonzero leading minors are weaker than invertibility: with right side
-[1, 1], the indefinite [[1, 2], [2, 1]] returns the finite [1/3, 1/3], and
-the invertible [[0, 1], [1, 0]] returns bottom in both components (as it
+Nonzero leading minors are stronger than invertibility (D_n = det) and
+weaker than positive definiteness: with right side [1, 1], the indefinite
+[[1, 2], [2, 1]] returns the finite [1/3, 1/3], and the invertible
+[[0, 1], [1, 0]], whose D_1 is 0, returns bottom in both components (as it
 does for every right side).
 
 On a symmetric positive semidefinite matrix G (a Gram or normal-equations
@@ -305,6 +306,11 @@ def solve(matrix: Sequence[Sequence[Fraction | int]], rhs: Sequence[Fraction | i
     return x
 
 
+def solve_system(system: tuple[Sequence[Sequence[Fraction | int]], Sequence[Fraction | int]]) -> list[Wheel]:
+    """``solve`` on one (matrix, right side) pair, the item form parallel.ordered_map takes."""
+    return solve(*system)
+
+
 def fraction_solve(matrix: Sequence[Sequence[Fraction | int]], rhs: Sequence[Fraction | int]) -> list[Fraction]:
     """Gaussian elimination over Q in natural pivot order; raises ZeroDivisionError on a zero pivot."""
     n = len(rhs)
@@ -467,11 +473,14 @@ def self_test() -> int:
     require(bool(rejected), "the axioms accept a wheel with bottom collapsed to zero")
     print(f"bottom collapsed to zero breaks {len(rejected)} axioms: {rejected}")
 
+    plans = []
     for trial in range(GRAM_TRIALS):
         cols = 2 + trial % 4
-        dependent = None if trial % 2 == 0 else 1 + (trial // 2) % (cols - 1)
-        gram, rhs = gram_system(rng, 6, cols, dependent)
-        wheel = solve(gram, rhs)
+        plans.append((cols, None if trial % 2 == 0 else 1 + (trial // 2) % (cols - 1)))
+    # Every system is drawn from the shared generator in trial order before any is solved.
+    systems = [gram_system(rng, 6, cols, dependent) for cols, dependent in plans]
+    solved = parallel.ordered_map(solve_system, systems)
+    for (_cols, dependent), (gram, rhs), wheel in zip(plans, systems, solved, strict=True):
         if dependent is not None:
             require(all(w.bottom for w in wheel), f"singular Gram system {gram}: {wheel}")
         else:
