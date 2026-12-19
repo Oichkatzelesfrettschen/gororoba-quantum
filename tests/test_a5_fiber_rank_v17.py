@@ -16,6 +16,7 @@ import pytest
 
 ENGINE_DIR = Path(__file__).parents[1] / "docs/evidence/a5-exceptional-fibers/replay/engine"
 PRIME = 32009
+BATCH_SEED = 37542
 
 
 def _check(condition: bool) -> None:
@@ -83,7 +84,7 @@ def test_batched_echelon_has_the_row_space_and_pivots_of_compact(
     _load(17)
     batched = importlib.import_module("modular_echelon_batched")
     compact = importlib.import_module("modular_echelon_compact")
-    rng = np.random.default_rng(7)
+    rng = np.random.default_rng(BATCH_SEED)
     base = rng.integers(0, PRIME, size=(9, 40))
     x = (rng.integers(0, PRIME, size=(30, 9)) @ base) % PRIME
     x = np.vstack([x, rng.integers(0, PRIME, size=(3, 40))])
