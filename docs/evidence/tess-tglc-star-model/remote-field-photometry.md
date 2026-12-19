@@ -222,7 +222,17 @@ tiles need about 190 GB and the full plan about 290 GB. The first stage
 the crop gate for every selected field, before any field tile exists.
 It skips a sector that has no retained raw directory and records the
 reason (sector 39). On the end-to-end sector 104 inputs it reproduces the
-recorded crop gate, False at 0.910316/1.079851, in 363 s. Two paths stay unexercised: a passing registration
+recorded crop gate, False at 0.910316/1.079851, in 363 s.
+
+Stage 2 on the selected fields (runner sha256 8e122f96, 2026-12-19
+00:32 to 01:26 UTC on the workstation) wrote
+`remote-field-crop-gates.tsv` (sha256 146bb209...0f39). Nine of the
+twelve runnable crop gates pass and three fail, one in each sector:
+12 3 45/1441 (1.151691/0.859005), 66 4 765/721 (1.043044/0.946695) and
+104 4 1665/1801 (0.945362/1.042491). The four sector 39 fields are
+skipped for want of a retained target crop. Stages 3 and 4 measure all
+twelve fields, including those with failed gates. A failed gate fails
+its field for prediction 6, and the nulls are still measured. Two paths stay unexercised: a passing registration
 with its translation, and sector 39. Sector 39 blocks stages 2 to 4 for
 its four fields: its retained target crop is a 146-pixel cutout in its
 own layout, so `target_path` has no 140-pixel crop for it, and the
