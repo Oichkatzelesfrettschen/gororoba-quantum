@@ -377,8 +377,12 @@ def validate(result: dict[str, Any]) -> None:
     require([(r["n"], r["p"]) for r in result["cases"]] == list(CASES), "case list")
     for r in result["cases"]:
         require_counts(r, f"A_{r['n']} over F_{r['p']}")
-        associative = r["basis_associator_failures"] == 0
-        require(associative == (r["n"] <= 2), f"A_{r['n']}: associativity {r['basis_associator_failures']}")
+        # A5-649: (D - 2)(D - 4)(D + 6)/2 ordered basis triples have a nonzero associator for every D >= 4.
+        d = r["dim"]
+        require(
+            r["basis_associator_failures"] == (d - 2) * (d - 4) * (d + 6) // 2,
+            f"A_{r['n']}: {r['basis_associator_failures']} basis associators",
+        )
     for r in result["controls"]:
         expected = CONTROL_COUNTS[(r["n"], r["p"], r["flip"])]
         got = {k: r[k] for k in expected}
