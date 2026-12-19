@@ -21,7 +21,7 @@ tess_footprint_census.py projects daily Horizons positions from TESS (2018-07-18
 0.9.5.post1 and TESS_orbit_times.csv for sectors 1 to 113 and keeps the days on science pixels
 (tess-footprint-census.tsv). It reproduces the sector lists of Han et al. for all four objects, the ED138 control
 included, and finds no further science-pixel sector. Sector 86 places 2010 WD81 on CCD 4 only from 2024-12-11 to
-2024-12-18 at physical columns 2102 to 2126, beyond science column 2092, so F4 holds without a pixel fetch.
+2024-12-18 at physical columns 2102 to 2126, beyond science column 2092, so F4 holds without a science-square fetch (only the 12-pixel probe cutout).
 
 ## Why an earlier TESS search missed TNO-2
 
@@ -50,10 +50,9 @@ matched_patch blanks a radius-3 pixel disk about the path at each background bin
 pixel of the 11-pixel patch to keep a finite background on both sides. A pixel at along-track distance d ahead of
 the source loses every later background bin when |d - r dt| <= 3 for all dt in [1.5, 3], which holds for
 3r - 3 <= d <= 1.5r + 3, where r is the rate in pixels per day. The patch reaches d = L(theta) = 5 / max(|cos theta|,
-|sin theta|) along a track at angle theta, so the complete patch fails at every bin once 3r - 3 <= L(theta): below
-r = 2.67 pixels per day on a row-aligned track and below 3.12 on the 38-degree track of ED138 sector 104.
+|sin theta|) along a track at angle theta, so the complete patch fails at every bin once 3r - 3 <= L(theta): below r = 2.67 pixels per day on a row-aligned track and below 3.12 on the 38-degree track of ED138 sector 104. The condition is sufficient: pixels off the track line, out to the corner reach 5 (|cos theta| + |sin theta|), can also lose every background, and support_geometry.py evaluates the exact lattice condition.
 
-support_geometry.py applies the rule to the bin times and the projected path alone (support-geometry.tsv). The G1
+support_geometry.py applies the rule to the bin times and the projected path alone (support-geometry.tsv; its measured columns come from refit-contrasts.tsv and tno2-forced-scores.tsv). The G1
 and G2 addendum was written after the sector 19 and 59 scores and before the count, so G2 restates outcomes already
 seen for sector 19 and ED138 sector 104; sector 73 was its blind row.
 
@@ -105,9 +104,7 @@ is the flux ratio, so flux_sensitivity.py applies the addendum's formula and dec
 | TNO-2 73 | 21.15 | 1.12 | 0.93 to 1.35 | 2.42 / -1.05 | 9.5 |
 
 The calibration rule of P1 holds: the measured partial scores of ED138 sectors 39 and 66 are 1.80 and 1.74 times the
-expectation, inside the factor of two. P1 holds: the expected TNO-2 score lies below 3 in all three sectors, and
-below 3 after the 1.75 calibration factor as well (2.9, 1.4 and 2.0). The F2 band, set from the published S/N,
-lay beyond the reach of this estimator, and the measured TNO-2 scores agree with the expected depth. The published
+expectation, inside the factor of two. P1 holds: the expected TNO-2 score lies below 3 in all three sectors. Scaled by the calibration ratios (1.74 to 1.80) the expectations become 2.9 to 3.0, 1.4 and 2.0, so sector 19 reaches the threshold. Inference: the F2 band, set from the published S/N, lay beyond the reach of this estimator. The measured TNO-2 scores lie within 1.3 score units of the expected depth, sector 73 the farthest (2.42 against 1.12). The published
 S/N exceeds the expected score of this estimator by 2.1 (ED138 39) to 13 (TNO-2 59).
 
 ## Path-stack diagnostic (D1 to D3)
@@ -124,8 +121,7 @@ numeric path is unchanged; sectors 12 and 93 ran after it.
 | 104 | (1, 10) | 6.9 | 3.58 | -0.18 |
 
 D1 fails: neither control peaks within 1 pixel. D2 fails, and D3 holds in 66, 93 and 104 and fails in 12, the sector
-whose paired contrast also fails its reversal. Every peak sits on a track-aligned streak present in the forward and
-reversed stacks alike: static-star residuals smear along the track in a comoving stack. The diagnostic fails on its
+whose paired contrast also fails its reversal. In the row-aligned sectors 12, 66 and 93 the peaks sit on streaks along the track present in the forward and reversed stacks alike (visual reading of the stack images): static-star residuals smear along the track in a comoving stack. The sector 104 peak at (1, 10) lies off its -38-degree track. The diagnostic fails on its
 known-good controls, so D2 carries no information on sectors 93 and 104, and the 5-pixel offset of sector 66 reads as
 streak structure, with no bearing on the path, clock or WCS. The TNO-2 stacks of tno2_forced_recovery.py average the
 star-subtracted residual without the temporal cleaner, so their peaks at (4, -2), (9, -10) and (8, 10) carry the
@@ -136,6 +132,13 @@ static-residual streaks in full and compare with neither the ED138 stacks nor th
 - Sensitivity gap: the offset-scatter noise of this estimator sits 2 to 13 times above the noise implied by the
   published S/N. Hypothesis: star-subtraction residual structure (the streaks above) dominates the offset scatter.
   Falsifier: the propagated per-bin photometric error of the same fields reaches the offset MAD.
+- Flux scale (derived): at 15,000 e-/s for T = 10 the expected TNO-2 amplitudes are 0.81, 0.88 and 0.90 e-/s against
+  0.81, 0.88 and 1.02 in Han et al. Table 2, so the gap sits in the score's noise unit, with the flux scale agreeing.
+- Conjectures for the gap, each with its cheapest test: equal weighting over patches of 60 to 121 pixels inflates
+  the MAD (reweight the retained offset means by paired bins); the offset MAD measures smooth spatial structure
+  across offsets (compare the MAD of adjacent differences with the level MAD); a common mode at the target position
+  (score displaced blank tracks); and the published number is an inverse-variance statistic on TICA images (an
+  inverse-variance path S/N on the same residual cube).
 - Rate-scaled background window (proposal): a window starting at (L(theta) + 3) / r days restores complete support
   for slow tracks. It needs its own forecast and fresh sectors (2026 XZ5 in 19, 60 and 73; 2025 LK15 in 13, 67 and
   105), since sectors 19, 59 and 73 are spent on 2010 WD81.
