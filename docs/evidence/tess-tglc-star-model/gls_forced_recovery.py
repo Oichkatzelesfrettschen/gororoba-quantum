@@ -1,0 +1,145 @@
+"""GLS-Walsh forced photometry along a known orbit, scored against offset and reversed tracks.
+
+Subcommands, run on the compute workstation from the repository's Python environment:
+  tno2 OUT SECTOR          2010 WD81 in OUT/SECTOR (the tno2_forced_recovery.py layout) -> OUT/SECTOR/gls.npz, gls.tsv
+  ed138 CONTROLS SECTOR    the ED138 control in CONTROLS/SECTOR (sector 39 from CONTROLS/../raw) -> same files there
+  combine OUT S1,S2,...    concatenate the sectors' bins per track -> OUT/gls-combined.tsv
+PREDICTIONS-gls-walsh.md holds the forecast, committed before any run.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+from functools import partial
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parents[2] / "gororoba_quantum"))
+
+import parallel  # noqa: E402
+from tess.dyadic_calibration import ivw_matched_amplitude, walsh_hadamard_null_calibration  # noqa: E402
+from tess.effective_psf import get_psf  # noqa: E402
+from tess.gls_photometry import gls_track_stack  # noqa: E402
+from tess.star_subtract import fit_cube, subtract_star_model  # noqa: E402
+
+OFFSETS = np.r_[0.0, np.linspace(-48, -8, 42), np.linspace(8, 48, 42)]
+HEADER = "track\toffset\tamplitude\tstandard_error\tsnr\tbins\twalsh_snr_high\n"
+
+
+def residual(src):
+    matrix, _, over, *_ = get_psf(src, factor=2, psf_size=11, edge_compression=1e-4)
+    params = fit_cube(matrix, src, over, power=1.4, reject_flagged=True)
+    res, failed = subtract_star_model(src.flux, matrix, params, src.size)
+    if failed.any() or not (np.isfinite(params).all() and np.isfinite(res).all()):
+        raise ValueError("star model failed")
+    a = res.astype(float)
+    a[src.pixel_mask] = np.nan
+    return a, np.nanmedian(params[:, :529], axis=0).reshape(23, 23)
+
+
+def _stack(curve, a, t, grid):
+    try:
+        result = gls_track_stack(a, t, curve, grid)
+    except ValueError:
+        return np.full(len(t), np.nan), np.full(len(t), np.nan)
+    return result.amplitudes, result.variances
+
+
+def summary(amplitudes, variances):
+    try:
+        ivw = ivw_matched_amplitude(amplitudes, variances)
+    except ValueError:
+        return [np.nan] * 5
+    try:
+        walsh = walsh_hadamard_null_calibration(amplitudes, variances).snr_high_sequency
+    except ValueError:
+        walsh = np.nan
+    return [ivw.amplitude, ivw.standard_error, ivw.snr, ivw.n_valid, walsh]
+
+
+def measure(src, times, pos, folder):
+    t = src.time
+    a, grid = residual(src)
+    xy = src.wcs.all_world2pix(np.stack([np.interp(t, times, c) for c in pos.T], 1), 0)
+    rev = src.wcs.all_world2pix(np.stack([np.interp(t[0] + t[-1] - t, times, c) for c in pos.T], 1), 0)
+    along = xy[-1] - xy[0]
+    normal = np.array([-along[1], along[0]]) / np.linalg.norm(along)
+    curves = [xy + o * normal for o in OFFSETS] + [rev]
+    stacks = parallel.ordered_map(partial(_stack, a=a, t=t, grid=grid), curves)
+    amps = np.stack([s[0] for s in stacks])
+    variances = np.stack([s[1] for s in stacks])
+    np.savez_compressed(folder / "gls.npz", amplitudes=amps, variances=variances, time=t)
+    write_table(folder / "gls.tsv", amps, variances)
+
+
+def write_table(path, amps, variances):
+    tags = ["forward"] * len(OFFSETS) + ["reverse"]
+    offsets = [*OFFSETS, 0.0]
+    lines = [HEADER]
+    for tag, offset, am, va in zip(tags, offsets, amps, variances, strict=True):
+        lines.append("\t".join(str(v) for v in [tag, offset, *summary(am, va)]) + "\n")
+    partial_file = path.with_suffix(".partial")
+    partial_file.write_text("".join(lines))
+    partial_file.replace(path)
+    print("".join(lines[:2] + lines[-1:]), end="")
+
+
+def tno2(out, n):
+    import tno2_forced_recovery as tf
+
+    src = tf.source(out, n)
+    if src is None:
+        raise SystemExit(f"sector {n}: square leaves the science pixels")
+    times, pos = tf.ephemeris(out / str(n) / "ephem.json")
+    measure(src, times, pos, out / str(n))
+
+
+def ed138(controls, n):
+    from paired_fields import ephemeris, read_source
+
+    here = Path.cwd()
+    if n == 39:
+        from sector39 import load_source
+
+        os.chdir(controls.parent)
+        try:
+            src = load_source()
+            times, pos = ephemeris(n)
+        finally:
+            os.chdir(here)
+    else:
+        os.chdir(controls / str(n))
+        try:
+            loaded = read_source(n, 140)
+        finally:
+            os.chdir(here)
+        if loaded is None:
+            raise SystemExit(f"sector {n}: square leaves the science pixels")
+        src, times, pos = loaded
+    (controls / str(n)).mkdir(exist_ok=True)
+    measure(src, times, pos, controls / str(n))
+
+
+def combine(out, sectors):
+    loaded = [np.load(out / str(n) / "gls.npz") for n in sectors]
+    amps = np.concatenate([d["amplitudes"] for d in loaded], axis=1)
+    variances = np.concatenate([d["variances"] for d in loaded], axis=1)
+    write_table(out / "gls-combined.tsv", amps, variances)
+
+
+def main():
+    command, *args = sys.argv[1:] or [""]
+    if command in ("tno2", "ed138") and len(args) == 2:
+        (tno2 if command == "tno2" else ed138)(Path(args[0]).resolve(), int(args[1]))
+    elif command == "combine" and len(args) == 2:
+        combine(Path(args[0]).resolve(), [int(v) for v in args[1].split(",")])
+    else:
+        raise SystemExit("usage: gls_forced_recovery.py tno2 OUT SECTOR | ed138 CONTROLS SECTOR | combine OUT S1,S2")
+
+
+if __name__ == "__main__":
+    main()
