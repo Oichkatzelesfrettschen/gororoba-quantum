@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from functools import partial
 
 import numpy as np
 
@@ -60,22 +59,23 @@ class WalshCalibrationResult:
     drift_ratio: float
 
 
-def _blanked_pixels(rate, theta, t_min, t_max, radius, half_width):
-    """Count the patch pixels blanked at every lag of one background side."""
-    count = 0
-    cos_t, sin_t = math.cos(theta), math.sin(theta)
-    for dx in range(-half_width, half_width + 1):
-        for dy in range(-half_width, half_width + 1):
-            along = dx * cos_t + dy * sin_t
-            cross = -dx * sin_t + dy * cos_t
-            for side in (1.0, -1.0):
-                # The squared distance to the displaced disk centre is convex in the lag,
-                # so blanking at both window ends blanks every lag between them.
-                ends = [(along - side * rate * lag) ** 2 + cross**2 for lag in (t_min, t_max)]
-                if max(ends) <= radius**2:
-                    count += 1
-                    break
-    return count
+def _patch_offsets(theta, radius, half_width):
+    """Along-track offsets on both background sides and cross-track squared offsets of the patch pixels."""
+    grid = np.arange(-half_width, half_width + 1, dtype=np.float64)
+    dy, dx = np.meshgrid(grid, grid, indexing="ij")
+    along = (dx * math.cos(theta) + dy * math.sin(theta)).ravel()
+    cross2 = ((-dx * math.sin(theta) + dy * math.cos(theta)) ** 2).ravel()
+    # Side -1 mirrors the lag, which mirrors the along-track offset.
+    return np.stack([along, -along]), np.broadcast_to(cross2, (2, cross2.size)), radius**2
+
+
+def _blanked(rate, t_min, t_max, offsets):
+    """Pixels blanked at every lag of one background side, any side, as a boolean per pixel."""
+    along, cross2, r2 = offsets
+    # The squared distance to the displaced disk centre is convex in the lag,
+    # so blanking at both window ends blanks every lag between them.
+    ends = np.maximum((along - rate * t_min) ** 2, (along - rate * t_max) ** 2) + cross2
+    return np.any(ends <= r2, axis=0)
 
 
 def self_exclusion_band(
@@ -110,24 +110,14 @@ def self_exclusion_band(
         raise ValueError("patch_half_width_px must be a nonnegative integer")
     if not math.isfinite(track_angle_deg):
         raise ValueError("track_angle_deg must be finite")
-    theta = math.radians(track_angle_deg)
-    blanked = partial(
-        _blanked_pixels,
-        rate_px_per_day,
-        theta,
-        t_min_days,
-        radius=exclusion_radius_px,
-        half_width=patch_half_width_px,
-    )
-    count = blanked(t_max_days)
-    low, high = t_min_days, t_min_days + (math.sqrt(2.0) * patch_half_width_px + exclusion_radius_px) / rate_px_per_day
-    if blanked(math.nextafter(low, math.inf)) == 0:
-        threshold = t_min_days
-    else:
-        for _ in range(80):
-            mid = 0.5 * (low + high)
-            low, high = (mid, high) if blanked(mid) else (low, mid)
-        threshold = high
+    offsets = _patch_offsets(math.radians(track_angle_deg), exclusion_radius_px, patch_half_width_px)
+    count = int(np.sum(_blanked(rate_px_per_day, t_min_days, t_max_days, offsets)))
+    # A pixel inside the disk at t_min stays inside until r * t_max passes along + sqrt(R^2 - cross^2),
+    # so the largest such crossing over the pixels and sides is the infimum.
+    along, cross2, r2 = offsets
+    inside = (along - rate_px_per_day * t_min_days) ** 2 + cross2 <= r2
+    exits = (along[inside] + np.sqrt(np.maximum(0.0, r2 - cross2[inside]))) / rate_px_per_day
+    threshold = max(t_min_days, float(np.max(exits))) if exits.size else t_min_days
     return SelfExclusionBand(
         rate_px_per_day=float(rate_px_per_day),
         t_min_days=float(t_min_days),

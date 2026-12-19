@@ -1,4 +1,4 @@
-"""Deterministic, seed-free tests for 2D TESS self-exclusion geometry,
+"""Deterministic, seed-free tests for the self-exclusion band on measured fields,
 Gauss-Markov GLS patch photometry, and multi-sector IVW + Walsh-Hadamard stacking.
 """
 
@@ -10,11 +10,11 @@ from pathlib import Path
 import numpy as np
 from scipy.ndimage import map_coordinates
 
+from tess.dyadic_calibration import self_exclusion_band
 from tess.gls_photometry import (
     gls_patch_amplitude,
     gls_track_stack,
     multisector_ivw_combine,
-    self_exclusion_band_2d,
 )
 from tess.path_photometry import matched_patch, patch_amplitude
 
@@ -98,7 +98,7 @@ class TestTessGLSPhotometry(unittest.TestCase):
             measured_complete = int(row[8])
             rate = float(row[6])
             angle = float(row[7])
-            band = self_exclusion_band_2d(rate, angle)
+            band = self_exclusion_band(rate, track_angle_deg=angle)
 
             # Every field with 0 measured complete bins (ed138-104 diagonal -38.3 deg and tno2-19)
             # must be flagged as killing complete support by the 2D lattice theorem.
@@ -110,7 +110,7 @@ class TestTessGLSPhotometry(unittest.TestCase):
                 self.assertFalse(band.kills_complete_support, msg=f"{field} should clear at median rate")
 
             # Widening t_max above min_t_max_to_clear_days restores complete support for every field.
-            repaired = self_exclusion_band_2d(rate, angle, t_max_days=band.min_t_max_to_clear_days + 0.10)
+            repaired = self_exclusion_band(rate, track_angle_deg=angle, t_max_days=band.min_t_max_to_clear_days + 0.10)
             self.assertFalse(repaired.kills_complete_support, msg=f"{field} should clear after widening t_max")
 
     def test_gls_patch_suppresses_bright_perimeter_star_residuals(self) -> None:

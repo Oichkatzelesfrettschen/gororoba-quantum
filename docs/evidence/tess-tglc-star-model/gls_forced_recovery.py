@@ -4,6 +4,7 @@ Subcommands, run on the compute workstation from the repository's Python environ
   tno2 OUT SECTOR          2010 WD81 in OUT/SECTOR (the tno2_forced_recovery.py layout) -> OUT/SECTOR/gls.npz, gls.tsv
   ed138 CONTROLS SECTOR    the ED138 control in CONTROLS/SECTOR (sector 39 from CONTROLS/../raw) -> same files there
   combine OUT S1,S2,...    concatenate the sectors' bins per track -> OUT/gls-combined.tsv
+  score TSV...             calibrated scores of each table against its 84 offset tracks, with its NaN track count
 PREDICTIONS-gls-walsh.md holds the forecast, committed before any run.
 """
 
@@ -131,14 +132,58 @@ def combine(out, sectors):
     write_table(out / "gls-combined.tsv", amps, variances)
 
 
+def calibrated(table):
+    """Score the forward and reversed tracks of one table against its 84 offset tracks.
+
+    The score is (S/N - median of the offset S/N) / (1.4826 MAD of the offset S/N), for the IVW S/N and for the
+    Walsh high-sequency S/N; an offset track with a NaN S/N leaves the null and is counted.
+    """
+    rows = [line.split("\t") for line in Path(table).read_text().splitlines()[1:]]
+    forward = [r for r in rows if r[0] == "forward" and float(r[1]) == 0.0]
+    offsets = [r for r in rows if r[0] == "forward" and float(r[1]) != 0.0]
+    reverse = [r for r in rows if r[0] == "reverse"]
+    if len(forward) != 1 or len(reverse) != 1 or len(offsets) != len(OFFSETS) - 1:
+        raise ValueError(f"{table}: expected one forward, one reverse and {len(OFFSETS) - 1} offset rows")
+    result = {"nan_tracks": sum(not np.isfinite(float(r[4])) for r in rows)}
+    for column, name in ((4, "ivw"), (6, "walsh")):
+        null = np.array([float(r[column]) for r in offsets])
+        null = null[np.isfinite(null)]
+        centre = float(np.median(null))
+        scale = 1.4826 * float(np.median(np.abs(null - centre)))
+        result[f"{name}_null_scatter"] = scale
+        result[f"{name}_forward"] = (float(forward[0][column]) - centre) / scale
+        result[f"{name}_reverse"] = (float(reverse[0][column]) - centre) / scale
+    return result
+
+
+def score(tables):
+    keys = [
+        "nan_tracks",
+        "ivw_null_scatter",
+        "ivw_forward",
+        "ivw_reverse",
+        "walsh_null_scatter",
+        "walsh_forward",
+        "walsh_reverse",
+    ]
+    print("\t".join(["table", *keys]))
+    for table in tables:
+        result = calibrated(table)
+        print("\t".join([table, *(f"{result[k]:.3f}" if k != "nan_tracks" else str(result[k]) for k in keys)]))
+
+
 def main():
     command, *args = sys.argv[1:] or [""]
     if command in ("tno2", "ed138") and len(args) == 2:
         (tno2 if command == "tno2" else ed138)(Path(args[0]).resolve(), int(args[1]))
     elif command == "combine" and len(args) == 2:
         combine(Path(args[0]).resolve(), [int(v) for v in args[1].split(",")])
+    elif command == "score" and args:
+        score(args)
     else:
-        raise SystemExit("usage: gls_forced_recovery.py tno2 OUT SECTOR | ed138 CONTROLS SECTOR | combine OUT S1,S2")
+        raise SystemExit(
+            "usage: gls_forced_recovery.py tno2 OUT SECTOR | ed138 CONTROLS SECTOR | combine OUT S1,S2 | score TSV..."
+        )
 
 
 if __name__ == "__main__":

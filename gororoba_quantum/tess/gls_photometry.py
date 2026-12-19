@@ -1,5 +1,4 @@
-"""2D angle-dependent TESS self-exclusion geometry, Gauss-Markov GLS patch photometry,
-and multi-sector inverse-variance Walsh-Hadamard track stacking.
+"""Gauss-Markov GLS patch photometry and multi-sector inverse-variance Walsh-Hadamard track stacking.
 
 Builds on `tess.path_photometry` (matched exclusion tubes), `tess.dyadic_calibration`
 (IVW + Gray-decoded Walsh-Hadamard temporal null calibration), and the measured TNO-2
@@ -22,22 +21,6 @@ from tess.dyadic_calibration import (
     ivw_matched_amplitude,
     walsh_hadamard_null_calibration,
 )
-
-
-@dataclass(frozen=True)
-class SelfExclusionBand2D:
-    """Exact 2D lattice self-exclusion geometry on a square patch [-w, w]^2."""
-
-    rate_px_per_day: float
-    angle_deg: float
-    t_min_days: float
-    t_max_days: float
-    exclusion_radius_px: float
-    patch_half_width_px: int
-    corner_reach_px: float
-    blanked_pixels: int
-    kills_complete_support: bool
-    min_t_max_to_clear_days: float
 
 
 @dataclass(frozen=True)
@@ -69,72 +52,6 @@ class MultiSectorResult:
     total_bins: int
     ivw: IVWResult
     walsh: WalshCalibrationResult
-
-
-def self_exclusion_band_2d(
-    rate_px_per_day: float,
-    angle_deg: float,
-    *,
-    t_min_days: float = 1.5,
-    t_max_days: float = 3.0,
-    exclusion_radius_px: float = 3.0,
-    patch_half_width_px: int = 5,
-) -> SelfExclusionBand2D:
-    """Evaluate exact 2D integer-lattice self-exclusion on [-w, w]^2 at track angle `angle_deg`.
-
-    A pixel `(dx, dy)` in `[-w, w]^2` with along-track coordinate `d = dx*cos(theta) + dy*sin(theta)`
-    and cross-track coordinate `c = -dx*sin(theta) + dy*cos(theta)` is masked in every forward
-    background bin `dt in [t_min, t_max]` iff `max((d - r*t_min)^2, (d - r*t_max)^2) + c^2 <= R^2`.
-    Diagonal tracks (`|theta| ~ 45 deg`) extend the patch corner reach from `w` to `w * sqrt(2)`,
-    explaining complete-support collapse on diagonal tracks such as ED138 sector 104 (`-38.3 deg`).
-    """
-    if not (math.isfinite(rate_px_per_day) and rate_px_per_day > 0):
-        raise ValueError("rate_px_per_day must be finite and positive")
-    if not math.isfinite(angle_deg):
-        raise ValueError("angle_deg must be finite")
-    if not (math.isfinite(t_min_days) and math.isfinite(t_max_days) and 0 < t_min_days < t_max_days):
-        raise ValueError("require 0 < t_min_days < t_max_days")
-    if not (math.isfinite(exclusion_radius_px) and exclusion_radius_px > 0):
-        raise ValueError("exclusion_radius_px must be finite and positive")
-    if type(patch_half_width_px) is not int or patch_half_width_px < 0:
-        raise ValueError("patch_half_width_px must be a nonnegative integer")
-
-    rad = math.radians(angle_deg)
-    cos_t = math.cos(rad)
-    sin_t = math.sin(rad)
-    grid = np.arange(-patch_half_width_px, patch_half_width_px + 1, dtype=np.float64)
-    yy, xx = np.meshgrid(grid, grid, indexing="ij")
-    d = xx * cos_t + yy * sin_t
-    c2 = (-xx * sin_t + yy * cos_t) ** 2
-    r2 = exclusion_radius_px**2
-
-    # Forward lag side [t_min, t_max]: pixel is blanked iff both endpoints lie in the disk.
-    in_min = (d - rate_px_per_day * t_min_days) ** 2 + c2 <= r2
-    in_max = (d - rate_px_per_day * t_max_days) ** 2 + c2 <= r2
-    blanked = in_min & in_max
-    blanked_count = int(np.sum(blanked))
-
-    # Minimum t_max needed so NO pixel in [-w, w]^2 satisfies in_min & in_max:
-    # For each pixel already inside the t_min disk, it clears once d + sqrt(R^2 - c^2) < r * t_max.
-    if np.any(in_min):
-        clear_d = d[in_min] + np.sqrt(np.maximum(0.0, r2 - c2[in_min]))
-        min_t_max = float(np.max(clear_d) / rate_px_per_day)
-    else:
-        min_t_max = float(t_min_days)
-
-    corner_reach = float(patch_half_width_px * (abs(cos_t) + abs(sin_t)))
-    return SelfExclusionBand2D(
-        rate_px_per_day=float(rate_px_per_day),
-        angle_deg=float(angle_deg),
-        t_min_days=float(t_min_days),
-        t_max_days=float(t_max_days),
-        exclusion_radius_px=float(exclusion_radius_px),
-        patch_half_width_px=patch_half_width_px,
-        corner_reach_px=corner_reach,
-        blanked_pixels=blanked_count,
-        kills_complete_support=blanked_count > 0,
-        min_t_max_to_clear_days=min_t_max,
-    )
 
 
 def gls_patch_amplitude(

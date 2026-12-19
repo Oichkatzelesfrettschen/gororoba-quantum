@@ -69,6 +69,33 @@ class TestDyadicDetector(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "wheel bottom stratum"):
             dyadic_octave_matched_filter(linear_drift, template, vanishing_moments=2)
 
+    def test_degenerate_guard_is_invariant_under_units_and_offsets(self) -> None:
+        # The rounding floor scales with the data: the transit fixture keeps its S/N and its active
+        # octaves from 1e-12 to 1e8, and a noiseless drift at a realistic flux offset stays degenerate.
+        n = 512
+        t = np.arange(n, dtype=np.float64)
+        background = np.zeros(n, dtype=np.float64)
+        for k in range(1, 17):
+            background += (12.0 / float(k)) * np.sin(2.0 * np.pi * k * t / n + 0.7 * k * k)
+        background += 0.08 * np.cos(2.0 * np.pi * 137.0 * t / n) + 0.08 * np.sin(2.0 * np.pi * 211.0 * t / n)
+        template = np.zeros(n, dtype=np.float64)
+        template[240:246] = -1.0
+        sig = background + 1.2 * template
+        unit = dyadic_octave_matched_filter(sig, template)
+        for scale in (1e-12, 1e8):
+            scaled = dyadic_octave_matched_filter(scale * sig, template)
+            self.assertEqual(scaled.active_octaves, unit.active_octaves)
+            self.assertAlmostEqual(scaled.nominal_snr, unit.nominal_snr, places=6)
+            self.assertAlmostEqual(scaled.empirical_snr, unit.empirical_snr, places=6)
+
+        n = 1024
+        t = np.arange(n, dtype=np.float64)
+        dip = np.zeros(n, dtype=np.float64)
+        dip[500:506] = -1.0
+        drift = 1e5 + 0.3337 * t + 0.5 * dip
+        with self.assertRaisesRegex(ValueError, "wheel bottom stratum"):
+            dyadic_octave_matched_filter(drift, dip)
+
     def test_dyadic_filter_beats_raw_matched_filter_on_tess_transit_in_red_noise(self) -> None:
         n = 512
         t = np.arange(n, dtype=np.float64)

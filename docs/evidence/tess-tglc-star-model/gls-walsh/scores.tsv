@@ -1,0 +1,7 @@
+table	nan_tracks	ivw_null_scatter	ivw_forward	ivw_reverse	walsh_null_scatter	walsh_forward	walsh_reverse
+gls-walsh/ed138-39.tsv	0	3.143	10.076	-1.204	3.657	7.590	-1.091
+gls-walsh/ed138-66.tsv	0	5.186	8.631	0.579	4.998	6.480	0.471
+gls-walsh/tno2-19.tsv	0	3.916	5.171	0.037	3.171	4.897	-0.009
+gls-walsh/tno2-59.tsv	0	12.328	2.489	0.890	2.249	4.740	1.027
+gls-walsh/tno2-73.tsv	0	4.195	3.358	-0.485	3.529	1.597	-0.628
+gls-walsh/tno2-combined.tsv	0	12.535	2.679	0.867	4.754	4.941	1.000
