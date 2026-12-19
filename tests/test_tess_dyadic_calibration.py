@@ -1,19 +1,12 @@
-"""Deterministic tests for TESS self-exclusion geometry, Walsh-Hadamard temporal calibration,
-and exact 2^n Cayley-Dickson bentness and associator scaling laws.
-"""
+"""Deterministic tests for TESS self-exclusion geometry and the Walsh-Hadamard sign-flip diagnostic."""
 
 from __future__ import annotations
 
 import unittest
-from fractions import Fraction
 
 import numpy as np
 
-from cd_core import cd_sign
-from coherent_cd_sign import associator_return
 from tess.dyadic_calibration import (
-    cd_sign_bent_and_associator_profile,
-    cd_sign_table_2d_walsh_spectrum,
     ivw_matched_amplitude,
     self_exclusion_band,
     walsh_hadamard_null_calibration,
@@ -64,51 +57,21 @@ class TestTessDyadicCalibration(unittest.TestCase):
         self.assertLess(abs(wh_null.snr_high_sequency), 1.0)
         self.assertGreater(wh_null.drift_ratio, 1.0)
 
-    def test_cd_sign_table_is_bent_and_matches_cariow_row_sum_law(self) -> None:
-        for bits in (1, 2, 3, 4, 5):
-            dim = 1 << bits
-            w2, row_l1 = cd_sign_table_2d_walsh_spectrum(bits)
-            np.testing.assert_allclose(np.abs(w2), float(dim), atol=1e-9)
-            if bits >= 2:
-                profile = cd_sign_bent_and_associator_profile(bits)
-                self.assertEqual(row_l1, 3 * dim - 4)
-                self.assertEqual((dim * dim - row_l1) // 2, profile.cariow_row_twist_mismatches)
+    def test_track_angle_extends_the_patch_reach(self) -> None:
+        row_aligned = self_exclusion_band(2.777)
+        diagonal = self_exclusion_band(2.777, track_angle_deg=-38.3)
+        self.assertFalse(row_aligned.kills_complete_support)
+        self.assertTrue(diagonal.kills_complete_support)
+        self.assertAlmostEqual(diagonal.patch_reach_px, 5.0 / np.cos(np.radians(38.3)))
+        self.assertTrue(self_exclusion_band(2.649, track_angle_deg=-179.4).kills_complete_support)
+        fast = self_exclusion_band(10.0)
+        self.assertGreaterEqual(fast.min_t_max_to_clear_days, fast.t_min_days)
+        at_bound = self_exclusion_band(2.20, t_max_days=self_exclusion_band(2.20).min_t_max_to_clear_days)
+        self.assertTrue(at_bound.kills_complete_support)
 
-    def test_cd_associator_closed_form_matches_exhaustive_and_qiskit_circuit(self) -> None:
-        for bits in (2, 3, 4):
-            dim = 1 << bits
-            assoc_count = 0
-            for p in range(dim):
-                for q in range(dim):
-                    spq = cd_sign(dim, p, q)
-                    pq = p ^ q
-                    for r in range(dim):
-                        lhs = spq * cd_sign(dim, pq, r)
-                        rhs = cd_sign(dim, q, r) * cd_sign(dim, p, q ^ r)
-                        if lhs == rhs:
-                            assoc_count += 1
-            profile = cd_sign_bent_and_associator_profile(bits)
-            self.assertEqual(Fraction(assoc_count, dim**3), profile.associator_fraction)
-
-        from qiskit.quantum_info import Statevector
-
-        qc = associator_return(3, measure=False)
-        sv = Statevector.from_instruction(qc)
-        p0_qiskit = float(abs(sv.data[0]) ** 2)
-        profile3 = cd_sign_bent_and_associator_profile(3)
-        self.assertAlmostEqual(p0_qiskit, float(profile3.return_probability), places=12)
-
-    def test_cd_high_dimensional_horizon_and_cariow_values(self) -> None:
-        self.assertEqual(cd_sign_bent_and_associator_profile(4).cariow_multiplications, 122)
-        self.assertEqual(cd_sign_bent_and_associator_profile(5).cariow_multiplications, 498)
-        self.assertGreater(cd_sign_bent_and_associator_profile(9).visibility_ratio, 1)
-        self.assertLess(cd_sign_bent_and_associator_profile(10).visibility_ratio, 1)
-
-        p14 = cd_sign_bent_and_associator_profile(14)
-        p15 = cd_sign_bent_and_associator_profile(15)
-        p16 = cd_sign_bent_and_associator_profile(16)
-        self.assertEqual(p14.dim, 16384)
-        self.assertEqual(p15.dim, 32768)
-        self.assertEqual(p16.dim, 65536)
-        self.assertEqual(p14.associator_mean, Fraction(7 * (1 << 12) - 3, 1 << 38))
-        self.assertEqual(p15.cariow_multiplications, (32768 * 32768 - 32768 + 4) // 2)
+    def test_constant_bias_reads_as_signal(self) -> None:
+        n = 64
+        idx = np.arange(n, dtype=np.float64)
+        noise = 0.3 * np.cos(2.0 * np.pi * 29.0 * idx / n) + 0.2 * np.sin(2.0 * np.pi * 23.0 * idx / n)
+        biased = walsh_hadamard_null_calibration(0.5 + noise - np.mean(noise), np.ones(n))
+        self.assertGreater(biased.snr_high_sequency, 8.0)

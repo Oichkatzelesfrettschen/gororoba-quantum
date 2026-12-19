@@ -1,22 +1,17 @@
-"""Closed-form TESS self-exclusion geometry, Walsh-Hadamard temporal null calibration,
-and exact 2^n-dimensional Cayley-Dickson bentness and associator scaling laws.
+"""TESS self-exclusion geometry and Walsh-Hadamard sign-flip diagnostics for track photometry.
 
-Every quantity here is deterministic and seed-free. The module connects:
-- TESS moving-object forced photometry (`path_photometry.matched_patch`),
-- exact 2^n Walsh-Hadamard temporal sign controls on target-track bin weights, and
-- exact closed-form Cayley-Dickson invariants for `coherent_cd_sign.associator_return`
-  and `cd_kernel` twisted-dyadic schedules across arbitrary dimensions 2^n.
+Every quantity here is deterministic and seed-free. `self_exclusion_band` gives the along-track band that
+`path_photometry.matched_patch` blanks in every one-sided background bin; `walsh_hadamard_null_calibration`
+compares a track's inverse-variance sum with its own orthogonal sign flips, a variance diagnostic that calibrates
+no bias (see its docstring).
 """
 
 from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from fractions import Fraction
 
 import numpy as np
-
-from cd_core import cd_sign
 
 MAD_TO_SIGMA = 1.4826
 
@@ -30,6 +25,8 @@ class SelfExclusionBand:
     t_max_days: float
     exclusion_radius_px: float
     patch_half_width_px: int
+    track_angle_deg: float
+    patch_reach_px: float
     critical_rate_px_per_day: float
     band_low_px: float
     band_high_px: float
@@ -62,22 +59,6 @@ class WalshCalibrationResult:
     drift_ratio: float
 
 
-@dataclass(frozen=True)
-class CDAlgebraProfile:
-    """Exact rational structural invariants of the 2^bits Cayley-Dickson algebra."""
-
-    bits: int
-    dim: int
-    linear_twist_mismatches: int
-    cariow_row_twist_mismatches: int
-    cariow_multiplications: int
-    associator_mean: Fraction
-    associator_fraction: Fraction
-    return_probability: Fraction
-    uniform_floor: Fraction
-    visibility_ratio: Fraction
-
-
 def self_exclusion_band(
     rate_px_per_day: float,
     *,
@@ -85,6 +66,7 @@ def self_exclusion_band(
     t_max_days: float = 3.0,
     exclusion_radius_px: float = 3.0,
     patch_half_width_px: int = 5,
+    track_angle_deg: float = 0.0,
 ) -> SelfExclusionBand:
     """Compute the along-track pixel band masked in every one-sided background bin.
 
@@ -102,23 +84,27 @@ def self_exclusion_band(
         raise ValueError("exclusion_radius_px must be finite and positive")
     if type(patch_half_width_px) is not int or patch_half_width_px < 0:
         raise ValueError("patch_half_width_px must be a nonnegative integer")
+    if not math.isfinite(track_angle_deg):
+        raise ValueError("track_angle_deg must be finite")
+    theta = math.radians(track_angle_deg)
+    reach = patch_half_width_px / max(abs(math.cos(theta)), abs(math.sin(theta)))
 
     r_crit = 2.0 * exclusion_radius_px / (t_max_days - t_min_days)
     band_low = rate_px_per_day * t_max_days - exclusion_radius_px
     band_high = rate_px_per_day * t_min_days + exclusion_radius_px
     band_nonempty = band_low <= band_high
-    kills_complete = band_nonempty and not (band_high < -patch_half_width_px or band_low > patch_half_width_px)
-    # Clearing complete support requires either band_low > band_high (t_max > t_min + 2R/r)
-    # or band_low > patch_half_width_px (t_max > (patch_half_width_px + R)/r).
+    kills_complete = band_nonempty and not (band_high < -reach or band_low > reach)
     t_max_empty = t_min_days + 2.0 * exclusion_radius_px / rate_px_per_day
-    t_max_outside = (patch_half_width_px + exclusion_radius_px) / rate_px_per_day
-    min_t_max = min(t_max_empty, t_max_outside)
+    t_max_outside = (reach + exclusion_radius_px) / rate_px_per_day
+    min_t_max = max(t_min_days, min(t_max_empty, t_max_outside))
     return SelfExclusionBand(
         rate_px_per_day=float(rate_px_per_day),
         t_min_days=float(t_min_days),
         t_max_days=float(t_max_days),
         exclusion_radius_px=float(exclusion_radius_px),
         patch_half_width_px=patch_half_width_px,
+        track_angle_deg=float(track_angle_deg),
+        patch_reach_px=float(reach),
         critical_rate_px_per_day=float(r_crit),
         band_low_px=float(band_low),
         band_high_px=float(band_high),
@@ -199,6 +185,13 @@ def walsh_hadamard_null_calibration(
     exact Walsh sequency (zero-crossing count): high-sequency modes (`sequency >= N // 2`)
     suppress low-frequency scattered-light drift while low-sequency modes
     (`1 <= sequency < N // 2`) capture it.
+
+    Scope: the controls measure the scatter of an unbiased sum of independent bins. A constant residual b along the
+    track (crowding or star-subtraction bias) enters `W[0]` as b * sum(w) and, under uniform weights, cancels in
+    every control, so it reads as signal; background bins shared between neighbouring time bins correlate the
+    amplitudes, which the high-sequency controls under-weight. A detection claim therefore also needs spatial offset
+    and time-reversed track controls (`paired.paired_contrast`). Unequal weights and zero padding leak a constant
+    signal into the controls, which inflates their scatter.
     """
     amps = np.asarray(amplitudes, dtype=np.float64)
     var = np.asarray(variances, dtype=np.float64)
@@ -226,7 +219,7 @@ def walsh_hadamard_null_calibration(
     full_mad = float(MAD_TO_SIGMA * np.median(np.abs(ctrl_all - np.median(ctrl_all))))
     high_mad = float(MAD_TO_SIGMA * np.median(np.abs(ctrl_high - np.median(ctrl_high))))
     low_mad = float(MAD_TO_SIGMA * np.median(np.abs(ctrl_low - np.median(ctrl_low))))
-    if not (full_mad > 0 and high_mad > 0):
+    if not (full_mad > 0 and high_mad > 0 and math.isfinite(low_mad)):
         raise ValueError("degenerate Walsh-Hadamard control distribution")
 
     return WalshCalibrationResult(
@@ -239,52 +232,3 @@ def walsh_hadamard_null_calibration(
         snr_high_sequency=dc_sum / high_mad,
         drift_ratio=low_mad / high_mad,
     )
-
-
-def cd_sign_bent_and_associator_profile(bits: int) -> CDAlgebraProfile:
-    """Return exact closed-form Cayley-Dickson invariants at dimension 2**bits (bits >= 2).
-
-    - Bentness of `S_n[k, p] = s(p, k ^ p)` fixes every linear triple-twist mismatch count
-      at `D * (D - 1) // 2`.
-    - Row sums `(2 - D)` for `k = 0` and `+2` for `k != 0` fix the optimal row-only twist
-      (Cariow schedule) at `(D^2 - 3D + 4) // 2` mismatches and `(D^2 - D + 4) // 2`
-      general multiplications.
-    - The mean basis associator sign is `(7 * 2^(n-2) - 3) / 2^(3n-4)`, whose square is
-      the exact all-zero return probability of `coherent_cd_sign.associator_return(bits)`.
-    """
-    if type(bits) is not int or bits < 2:
-        raise ValueError("bits must be an integer >= 2")
-    dim = 1 << bits
-    linear_mismatches = (dim * (dim - 1)) // 2
-    cariow_mismatches = (dim * dim - 3 * dim + 4) // 2
-    cariow_muls = dim + cariow_mismatches
-    assoc_mean = Fraction(7 * (1 << (bits - 2)) - 3, 1 << (3 * bits - 4))
-    assoc_frac = (assoc_mean + 1) / 2
-    ret_prob = assoc_mean * assoc_mean
-    uniform_floor = Fraction(1, 1 << (3 * bits))
-    return CDAlgebraProfile(
-        bits=bits,
-        dim=dim,
-        linear_twist_mismatches=linear_mismatches,
-        cariow_row_twist_mismatches=cariow_mismatches,
-        cariow_multiplications=cariow_muls,
-        associator_mean=assoc_mean,
-        associator_fraction=assoc_frac,
-        return_probability=ret_prob,
-        uniform_floor=uniform_floor,
-        visibility_ratio=ret_prob / uniform_floor,
-    )
-
-
-def cd_sign_table_2d_walsh_spectrum(bits: int) -> tuple[np.ndarray, int]:
-    """Compute the 2D Walsh-Hadamard transform and row-sum L1 norm of S_n[k, p] = s(p, k^p)."""
-    if type(bits) is not int or not (1 <= bits <= 8):
-        raise ValueError("bits must be an integer in 1..8 for dense 2D spectrum verification")
-    dim = 1 << bits
-    table = np.empty((dim, dim), dtype=np.float64)
-    for k in range(dim):
-        for p in range(dim):
-            table[k, p] = float(cd_sign(dim, p, k ^ p))
-    row_l1 = int(round(float(np.sum(np.abs(np.sum(table, axis=1))))))
-    w2 = np.apply_along_axis(fwht_1d, 1, np.apply_along_axis(fwht_1d, 0, table))
-    return w2, row_l1
