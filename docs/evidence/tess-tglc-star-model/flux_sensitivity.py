@@ -40,6 +40,8 @@ def visual_magnitude(designation, jd):
     }
     with urllib.request.urlopen(HORIZONS + "?" + urllib.parse.urlencode(query), timeout=60) as reply:
         result = json.load(reply)["result"]
+    if f"({designation})" not in result or "$SOE" not in result:
+        raise ValueError(f"Horizons returned no ephemeris for {designation}")
     row = result.split("$$SOE")[1].split("$$EOE")[0].strip().splitlines()[0].split(",")
     return float(row[-3])
 
@@ -54,6 +56,8 @@ def tno2_field(out, n):
     import tno2_forced_recovery as tf
 
     src = tf.source(out, n)
+    if src is None:
+        raise SystemExit(f"sector {n}: square leaves the science pixels")
     rows = [
         line.split("\t")
         for line in (out / str(n) / "offsets.tsv").read_text().splitlines()[1:]
@@ -65,13 +69,17 @@ def tno2_field(out, n):
 def ed138_field(controls, n):
     from paired_fields import read_source
 
+    here = Path.cwd()
     os.chdir(controls.parent if n == 39 else controls / str(n))
-    if n == 39:
-        from sector39 import load_source
+    try:
+        if n == 39:
+            from sector39 import load_source
 
-        src = load_source()
-    else:
-        src, _, _ = read_source(n, 108 if n == 93 else 140)
+            src = load_source()
+        else:
+            src, _, _ = read_source(n, 108 if n == 93 else 140)
+    finally:
+        os.chdir(here)
     rows = [
         line.split("\t")
         for line in (HERE / "refit-contrasts.tsv").read_text().splitlines()[1:]
@@ -81,11 +89,15 @@ def ed138_field(controls, n):
 
 
 def main():
+    if len(sys.argv) != 3:
+        raise SystemExit("usage: flux_sensitivity.py TNO2_OUT ED138_CONTROLS")
     out, controls = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
     print("designation\tsector\tV\tT_min\toffsets\tMAD_scale\tamplitude\texpected_score\tscore_low\tscore_high")
     for designation, n in FIELDS:
         t_min, t, rows = tno2_field(out, n) if designation == "2010 WD81" else ed138_field(controls, n)
         scale, count = offset_scale(rows)
+        if not (scale > 0):
+            raise ValueError(f"{designation} sector {n}: degenerate offset scatter")
         v = visual_magnitude(designation, float(np.median(t)) + 2457000)
         score = [10 ** (-0.4 * (v - c - t_min)) / scale for c in COLOR]
         amplitude = score[0] * scale

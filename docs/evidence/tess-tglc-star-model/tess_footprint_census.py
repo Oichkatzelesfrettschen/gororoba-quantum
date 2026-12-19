@@ -101,7 +101,9 @@ def census(out, designations):
             lines.append(
                 f"{designation}\t{s}\t{c}\t{d}\t{days[min(ks)]:%Y-%m-%d}\t{days[max(ks)]:%Y-%m-%d}\t{len(ks)}\t{v:.2f}"
             )
-    (out / "census.tsv").write_text("\n".join(lines) + "\n")
+    partial = out / "census.tsv.partial"
+    partial.write_text("\n".join(lines) + "\n")
+    partial.replace(out / "census.tsv")
     print("\n".join(lines))
 
 

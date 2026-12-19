@@ -140,6 +140,9 @@ def plan(out):
         if n in WINDOWS:
             first, last = (Time(v, scale="utc").tdb.jd - 2457000 for v in WINDOWS[n])
             pos = pos[(times >= first) & (times <= last)]
+        if not len(pos):
+            print(n, "probe", "window holds no ephemeris row", sep="\t")
+            continue
         probe = out / str(n) / "probe.zip"
         mid = pos[len(pos) // 2]
         if not probe.exists():
@@ -228,7 +231,8 @@ def source(out, n):
 
 
 def stack(residual, mask, xy):
-    """Mean cleaned residual in a box about each bin's predicted position, with its peak offset (exploratory)."""
+    """Mean star-subtracted residual, without the temporal cleaner, in a box about each bin's predicted position,
+    with its peak offset (exploratory)."""
     a = residual.astype(float)
     a[mask] = np.nan
     side = 2 * STACK_HALF + 1

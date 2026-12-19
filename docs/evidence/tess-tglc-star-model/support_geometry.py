@@ -6,10 +6,10 @@ Usage:
 
 matched_patch (gororoba_quantum/tess/path_photometry.py) blanks a radius-3 disk about the path at every background
 bin 1.5 to 3 days away and needs, for each pixel of the 11-pixel patch, a finite background on both sides. On an
-all-finite image with no pixel mask the same rule depends only on the bin times and the projected path; this
-script applies it there and prints, for the forward target track, the bins inside the square, the complete-support
-bins, the partial-support bins (at least 60 valid pixels), the same two counts with the pixel mask applied, the median
-rate in pixels per day and the track angle.
+all-finite image with no pixel mask the same rule depends only on the bin times and the projected path;
+support_geometry.py applies it there and prints, for the forward target track, the bins inside the square, the
+complete-support bins, the partial-support bins (at least 60 valid pixels), the same two counts with the pixel mask
+applied, the median rate in pixels per day and the track angle.
 """
 
 import os
@@ -65,9 +65,11 @@ def ed138(n):
 
         here = Path.cwd()
         os.chdir(here.parent.parent)
-        src = load_source()
-        times, pos = ephemeris(n)
-        os.chdir(here)
+        try:
+            src = load_source()
+            times, pos = ephemeris(n)
+        finally:
+            os.chdir(here)
         t, w, size, mask = src.time, src.wcs, src.flux.shape[1], src.pixel_mask
     else:
         size = 108 if n == 93 else 140
@@ -93,6 +95,8 @@ def tno2(out, n):
 
 
 if __name__ == "__main__":
+    if not (sys.argv[1:2] == ["ed138"] and len(sys.argv) == 3 or sys.argv[1:2] == ["tno2"] and len(sys.argv) == 4):
+        raise SystemExit("usage: support_geometry.py ed138 SECTOR | support_geometry.py tno2 OUT SECTOR")
     print("field\tbins_inside\tcomplete\tpartial\tmasked_complete\tmasked_partial\trate_px_per_day\tangle_deg")
     if sys.argv[1] == "ed138":
         ed138(int(sys.argv[2]))

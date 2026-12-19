@@ -9,7 +9,7 @@ For SECTOR it rebuilds the binned field, the Gaia star model and the residual as
 away on both sides, stacks a 21-pixel box about the forward path and about the time-reversed path, and reports
 the forward peak, its offset from the predicted position, its ratio to the robust scatter of the stack outside
 a radius of 4 pixels, the reversed-path peak, and the share of path bins whose 11-pixel patch the pixel mask
-leaves whole. OUT receives stack.npz and summary.tsv.
+leaves whole. OUT receives stack-SECTOR.npz and summary-SECTOR.tsv.
 """
 
 import sys
@@ -51,6 +51,8 @@ def path_stack(clean, xy):
         i, j = round(u), round(v)
         if HALF <= i < clean.shape[2] - HALF and HALF <= j < clean.shape[1] - HALF:
             boxes.append(frame[j - HALF : j + HALF + 1, i - HALF : i + HALF + 1])
+    if not boxes:
+        raise ValueError("path leaves the square in every bin")
     with warnings.catch_warnings():
         warnings.filterwarnings("ignore", message="Mean of empty slice")
         return np.nanmean(np.array(boxes), axis=0), len(boxes)
@@ -60,7 +62,9 @@ def peak(image):
     yy, xx = np.indices(image.shape) - HALF
     outer = image[(xx**2 + yy**2) > 16]
     outer = outer[np.isfinite(outer)]
-    scatter = 1.4826 * np.median(abs(outer - np.median(outer)))
+    scatter = 1.4826 * np.median(abs(outer - np.median(outer))) if outer.size else np.nan
+    if not (scatter > 0) or not np.isfinite(image).any():
+        raise ValueError("stack has no finite scatter outside radius 4")
     k = np.unravel_index(np.nanargmax(image), image.shape)
     return int(k[1]) - HALF, int(k[0]) - HALF, float(image[k] / scatter), float(image[HALF, HALF] / scatter)
 
@@ -75,6 +79,8 @@ def whole_patches(mask, xy):
 
 
 def main():
+    if len(sys.argv) != 3:
+        raise SystemExit("usage: ed138_stack_diagnostic.py SECTOR OUT")
     sector, out = int(sys.argv[1]), Path(sys.argv[2])
     size = 108 if sector == 93 else 140
     source = read_source(sector, size)
@@ -109,4 +115,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
