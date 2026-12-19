@@ -553,8 +553,54 @@ admitted window, where the background samples lie on one side. The
 inverse-variance weights then let one edge bin dominate. A one-sided
 background estimate should be noisier, not quieter, so this reads as an
 underestimated variance, not a real gain in precision. That reading is
-an inference. The measured evidence covers this one field. Next check:
-replay one sector 66 field that has rejected copies (66 4 1485/1).
+an inference.
+
+A second replay, of 66 4 1485/1 (15:29 to 15:48 UTC, with the committed
+`replay`), tests the edge reading in another sector. Its prediction was
+written on the workstation before launch:
+[replay log](remote-field-edge-replay-66-4-1485-1.tsv) (sha256 f7f8d0c2...e5ab),
+[pair table](remote-field-edge-pairs-66-4-1485-1.tsv) (sha256 970d2992...9981).
+
+- Its five rows at 0.5 electrons/s equal the retained ones.
+- The forward null keeps 5 offset pairs and the reverse 23.
+- Both rejected copies, at 0 and +12 pixels, take their smallest variance
+  at bin 14, the first admitted bin of the orbit (0.506 and 0.530 against
+  medians of 14.75 and 24.35).
+- Of 84 forward pair sides, 47 fall below 30 effective bins:
+  - 35 have their heaviest bin at bin 14;
+  - 8 within one bin of an edge (bins 15, 56 and 150);
+  - 4 three bins before the run's end (bin 148).
+- The prediction's falsifier is met once, by a kept copy. At -24 pixels
+  the smallest variance falls on bin 121, inside the run from 87 to 151,
+  at 1.006 against a median of 7.68. The edge reading therefore covers
+  the rejections and the failing null pairs, not the minimum of every
+  copy.
+
+`scatter` then tests the reading on both replays
+([12 3 45/1441](remote-field-edge-scatter.tsv),
+[66 4 1485/1](remote-field-edge-scatter-66-4-1485-1.tsv)). It covers the
+forward null's 84 offset tracks and the bins within one bin of a run
+edge. The prediction was appended on the workstation before the run:
+an underestimated variance shows a larger scatter at edge bins, and
+equal scatter refutes it.
+
+| Field | Bins | Robust scatter | RMS | Median variance over track median |
+|---|---|---:|---:|---:|
+| 12 3 45/1441 | edge (672) | 2.894 | 3.401 | 0.283 |
+| 12 3 45/1441 | interior (7560) | 0.796 | 1.457 | 1.113 |
+| 66 4 1485/1 | edge (752) | 2.975 | 4.026 | 0.288 |
+| 66 4 1485/1 | interior (8267) | 0.903 | 1.390 | 1.081 |
+
+The scatter is each amplitude's distance from its track median, in
+units of its stated standard deviation. At edge bins the stated variance
+is about 0.28 of the track median, yet the amplitudes lie 2.9 to 3.0
+stated standard deviations from that median, against 0.8 to 0.9 inside
+the runs. The B1 center variance understates the deviation of the edge
+bins in both fields. This test does not separate extra noise from a
+background bias at the edges. Either way, the inverse-variance weights
+give the most weight to the least reliable bins. A repair belongs to a
+successor design with its own prediction. This record keeps the frozen
+rules.
 
 **Exploratory, after the fact: the template term predicts the response.**
 Across the 16 fields, the median injection-only response falls below the

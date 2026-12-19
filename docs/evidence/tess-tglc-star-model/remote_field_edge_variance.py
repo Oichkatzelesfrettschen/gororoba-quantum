@@ -1,11 +1,13 @@
 """Edge-bin weights of the B1 null and injection gates on one remote field (remote-field-photometry.md).
 
-Usage: remote_field_edge_variance.py replay WORKDIR RAW SECTOR CCD SQUARE OUT | pairs OUT
+Usage: remote_field_edge_variance.py replay WORKDIR RAW SECTOR CCD SQUARE OUT | pairs OUT | scatter OUT
 replay runs run_field at 0.5 electrons/s with spies on contrast, field_stage and response. It prints the surviving
 offset pairs of both null directions and, for each injected copy, the bin with the smallest center variance. It
 saves the arrays to OUT/diag.npz. pairs reads that file and, for each side of each offset pair of the forward null,
 prints the effective size of the primary weights and the bin with the largest weight. It also prints whether that
-bin is the first or last bin of a run of common bins.
+bin is the first or last bin of a run of common bins. scatter compares, over the forward null's 84 offset tracks,
+each bin's B1 amplitude less its track median in units of the stated center standard deviation, for bins within one
+bin of a run edge against the other bins.
 """
 
 import sys
@@ -84,10 +86,33 @@ def pairs(out):
             print(side, pair, int(c.sum()), f"{1 / (w @ w):.2f}", top, f"{w[top]:.4f}", edge, sep="\t")
 
 
+def scatter(out):
+    d = np.load(Path(out) / "diag.npz")
+    amplitude, variance = d["contrast0_amplitude"][1:, :, 0], d["contrast0_variance"][1:, :, 0]
+    z, ratio, at_edge = [], [], []
+    for a, v in zip(amplitude, variance, strict=True):
+        index = np.flatnonzero(np.isfinite(a) & np.isfinite(v) & (v > 0))
+        if index.size < 50:
+            continue
+        near = {j for e in run_edges(index) for j in (e - 1, e, e + 1)}
+        z.append((a[index] - np.median(a[index])) / np.sqrt(v[index]))
+        ratio.append(v[index] / np.median(v[index]))
+        at_edge.append(np.isin(index, list(near)))
+    z, ratio, at_edge = np.concatenate(z), np.concatenate(ratio), np.concatenate(at_edge)
+    print("bins", "count", "rms_z", "robust_z", "median_variance_ratio", sep="\t")
+    for label, mask in (("edge", at_edge), ("interior", ~at_edge)):
+        x = z[mask]
+        robust = 1.4826 * np.median(abs(x - np.median(x)))
+        rms = np.sqrt(np.mean(x**2))
+        print(label, x.size, f"{rms:.3f}", f"{robust:.3f}", f"{np.median(ratio[mask]):.3f}", sep="\t")
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["replay"] and len(sys.argv) == 8:
         replay(*sys.argv[2:])
     elif sys.argv[1:2] == ["pairs"] and len(sys.argv) == 3:
         pairs(sys.argv[2])
+    elif sys.argv[1:2] == ["scatter"] and len(sys.argv) == 3:
+        scatter(sys.argv[2])
     else:
         raise SystemExit(__doc__)
