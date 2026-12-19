@@ -2,10 +2,9 @@
 
 `cd_core.cd_sign` is the specification. Status of each law, by evidence class:
 - Row sums 2 - D (k = 0) and +2 (k != 0): proved for every n by the anticommutation of distinct imaginary units.
-- Associator mean (28 D - 48) / D^3 = (7 * 2^(n-2) - 3) / 2^(3n-4): proved for every n (gororoba-quantum A5-649,
+- Associator mean (28 D - 48) / D^3 = (7 * 2^(n-2) - 3) / 2^(3n-4): proved for every n >= 2 (gororoba-quantum A5-649,
   docs/notes/topics/cd_associator_defect_census.md; gororoba-math `Tower.card_assocPhase_true`).
-- Bentness |W2(S_n)| = 2^n: computed exhaustively to n = 7 by the tests; its proof for every n is open
-  (gororoba-math PROOF-284).
+- Bentness |W2(S_n)| = 2^n: computed exhaustively to n = 7 by the tests; its proof for every n is open.
 - Cariow multiplication count (D^2 - D + 4) / 2: the row-twist count; a schedule attaining it is built only at D = 16.
 """
 

@@ -121,7 +121,7 @@ def self_exclusion_band(
     )
     count = blanked(t_max_days)
     low, high = t_min_days, t_min_days + (math.sqrt(2.0) * patch_half_width_px + exclusion_radius_px) / rate_px_per_day
-    if blanked(low * (1 + 1e-12)) == 0:
+    if blanked(math.nextafter(low, math.inf)) == 0:
         threshold = t_min_days
     else:
         for _ in range(80):

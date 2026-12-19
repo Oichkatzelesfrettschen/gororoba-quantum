@@ -28,7 +28,7 @@ is omitted (owner, 2026-12-18; Codex usage spent until 2026-12-21). Fixes land i
 | 5. Sequency partition correct | holds |
 | 6. "Every linear twist at D(D-1)/2" is false | survives: distances (D^2 -+ D)/2, minimum D(D-1)/2 |
 | 7. The associator mean is already proved (A5-649) | survives: cited with the Lean census theorem |
-| 8. Bentness computed only to n = 6 | survives: the test reaches n = 7; the proof is PROOF-284 |
+| 8. Bentness computed only to n = 6 | survives: the test reaches n = 7; the proof for every n is open in gororoba-math |
 | 9. Cariow count proved only at D = 16 | survives: docstring states it |
 | 10. visibility_ratio is a probability ratio | survives: annotated |
 | fwht_1d and _walsh_sequencies untested | survives: checked against the Hadamard matrix and its sign-change counts |
@@ -45,3 +45,12 @@ is omitted (owner, 2026-12-18; Codex usage spent until 2026-12-21). Fixes land i
 | The predicate never met matched_patch | survives: the synthetic-track test, agreement on all five cases |
 | The discrete-lag sentence is reversed; the pixel-centred limit is unstated | survives: docstring corrected |
 | Undisposed Savant items, unread repair commit, stale PR body, missing inbound link | survives: dispositions above, an agy pass on the repair diff, the body rewritten, an index row in docs/archive/reviews/README.md |
+
+## agy on the repair diff (gemini-4-neon-low)
+
+| Finding | Disposition |
+|---|---|
+| The predicate matches matched_patch; the threshold is an infimum | holds (proved by the reader) |
+| A pool id names the open proof in a tracked file | survives: removed from cd_scaling.py and the record |
+| The associator law lacks its n >= 2 domain | survives: stated |
+| The t_min early exit tolerates 1e-12 | survives: the check uses the next float above t_min |
