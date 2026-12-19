@@ -119,13 +119,13 @@ numeric path is unchanged; sectors 12 and 93 ran after it.
 D1 fails: neither control peaks within 1 pixel. D2 fails, and D3 holds in 66, 93 and 104 and fails in 12, the sector
 whose paired contrast also fails its reversal. In the row-aligned sectors 12, 66 and 93 the peaks sit on streaks along the track present in the forward and reversed stacks alike (visual reading of the stack images): static-star residuals smear along the track in a comoving stack. The sector 104 peak at (1, 10) lies off its -38-degree track. The diagnostic fails on its
 known-good controls, so D2 carries no information on sectors 93 and 104, and the 5-pixel offset of sector 66 reads as
-streak structure, with no bearing on the path, clock or WCS. The TNO-2 stacks of tno2_forced_recovery.py average the
+streak structure (inference from the stack images), with no bearing on the path, clock or WCS. The TNO-2 stacks of tno2_forced_recovery.py average the
 star-subtracted residual without the temporal cleaner, so their peaks at (4, -2), (9, -10) and (8, 10) carry the
 static-residual streaks in full and compare with neither the ED138 stacks nor the predicted position.
 
 ## Open items
 
-- Sensitivity gap: the published on-orbit S/N exceeds the expected score of this estimator 6.2, 13 and 8.5 times in TNO-2 sectors 19, 59 and 73 (3.5, 7.5 and 4.8 at the ED138 calibration ratio 1.77), and exceeds the measured partial forward score of ED138 1.15 times in sector 39 and 2.8 times in sector 66. Hypothesis: star-subtraction residual structure (the streaks above) dominates the offset scatter.
+- Sensitivity gap: the published on-orbit S/N exceeds the expected score of this estimator 6.2, 13 and 8.5 times in TNO-2 sectors 19, 59 and 73 (3.5, 7.5 and 4.8 at the ED138 calibration ratio 1.77), and exceeds the measured partial forward score of ED138 1.15 times in sector 39 and 2.8 times in sector 66. Hypothesis: star-subtraction residual structure (the comoving-stack streaks of D1 to D3) dominates the offset scatter.
   Falsifier: the propagated per-bin photometric error of the same fields reaches the offset MAD.
 - Flux scale (derived): at 15,000 e-/s for T = 10 the expected TNO-2 amplitudes are 0.81, 0.88 and 0.90 e-/s against
   the measured 0.81, 0.88 and 1.02 of Han et al. Table 2. On ED138 the estimator recovers 1.74 to 1.80 times the
@@ -152,4 +152,4 @@ On the compute workstation, from this directory, with the remote-epsf environmen
     ed138_stack_diagnostic.py N OUT      (from a retained ED138 sector)
     tess_footprint_census.py OUT "2026 ED138" "2010 WD81" "2026 XZ5" "2025 LK15"
 
-The review dispositions for this record live in [the review record](../../archive/reviews/tno2-forced-recovery/record.md).
+The reader findings on the TNO-2 forced recovery and their dispositions live in [the review record](../../archive/reviews/tno2-forced-recovery/record.md).

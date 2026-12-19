@@ -2,8 +2,7 @@
 
 Tier T3 (workspace/review_tier.py: over 300 lines). Readers on head 21958f72a, one brief
 (docs/local/briefs/tno2-forced-recovery.md, ignored): agy on gemini-4-neon-low and opencode-go/subq-savant-1.4-free,
-then the Advisor, whose findings close the table; a short agy pass reads the repair diff from 21958f72a. The hosted Codex round is omitted (owner, 2026-12-18; Codex usage spent until 2026-12-21). Fixes land
-in 3a6ffb562 and the commit that adds this record.
+then the Advisor, whose findings close the table; a short agy pass reads the repair diff from 21958f72a. The hosted Codex round is omitted (owner, 2026-12-18; Codex usage spent until 2026-12-21). Fixes land in 3a6ffb562, de239afa5 and 9ed1f0c7e, and an agy pass on gemini-4-neon-low reads the repair diff 21958f72a..9ed1f0c7e.
 
 ## agy (gemini-4-neon-low)
 
@@ -42,3 +41,13 @@ in 3a6ffb562 and the commit that adds this record.
 | tno2-forced-inputs.tsv lacks a final newline | survives: fixed |
 | 3550 / Delta right to 0.05 percent | superseded by the agy finding on orbital motion |
 | Flux scale agrees with Han within 12 percent in e-/s; conjectures C1 to C4 for the gap | survives: recorded under the open items with their cheapest tests |
+
+## agy on the repair diff (gemini-4-neon-low)
+
+| Finding | Disposition |
+|---|---|
+| Rate, eccentric correction (2.61) and gap ratios recompute from the tables | holds (computed by the reader) |
+| Added guards change no committed output | holds |
+| Stale commit list and self-reference in the review record | survives: the commit list names de239afa5 and 9ed1f0c7e |
+| Self-references in the results record (the streaks above, this record) | survives: rewritten |
+| Sector 66 streak reading stated flat | survives: labeled an inference from the stack images |
