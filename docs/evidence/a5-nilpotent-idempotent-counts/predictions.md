@@ -16,3 +16,14 @@ Items marked "replay" repeat an exploratory computation already seen; the others
 | Q9 | D = 16 kernel dimensions | 126 elements with kernel 0 and 84 with kernel 4 (replay) | another histogram |
 
 No number is predicted for the D = 32 kernel histogram; it is exploratory.
+
+## Addendum after the agy review of d4cb9da60
+
+The generic-table seed 20261219 was a date literal, which the repository's seed rule forbids. It is replaced by 23436,
+index 0 of the ANU QRNG draw `docs/evidence/anu_qrng/draw-2026-12-19T195420Z.json`, which redraws all twelve
+generic tables. Recorded before the rerun:
+
+| Id | Input | Prediction | Counts against |
+|---|---|---|---|
+| Q5' | the 12 generic tables at seed 23436 | identity failures 0 and the cd_core counts at every table; every n = 3 table fails associativity on some basis triple; associator counts not predicted | any identity failure or count change, or an associative n = 3 table |
+| Q10 | every other row of the record | byte-identical to the run at d4cb9da60 | any other change in `result.json` |
