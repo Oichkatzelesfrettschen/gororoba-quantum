@@ -256,6 +256,39 @@ its four fields: its retained target crop is a 146-pixel cutout in its
 own layout, so `target_path` has no 140-pixel crop for it, and the
 offset between the two frames is unverified.
 
+## Stage 3 and 4 runner repair (2026-12-19)
+
+The first stage 3 and 4 runner (sha256 82a188db) stopped two fields at
+an injected copy that the predecessor's `response` rejects for fewer
+than 30 effective bins:
+
+- sector 12 3 45/1441 at its first copy (-24 px, 0.5 e/s);
+- sector 12 3 765/541 at 0 px, 0.5 e/s, after two recorded copies.
+
+`run_field` let that rejection end the field, so every later copy went
+unmeasured. The design counts the predecessor's injection gates as gates
+("a failed or missing gate withholds the method"). The runner now
+records a rejected copy as `injection_gate_failed` and goes on to the
+next one. The line carries:
+
+- offset and level;
+- the reason;
+- the kept and effective bin counts;
+- the minimum and median center variance.
+
+A rejection by the injection-only response, by the template injector or
+by a rank failure is recorded the same way. Structural errors (a bin
+join or exposure-label mismatch) still stop the field. Fields already
+measured keep their runner digest, and each field's digest is logged
+beside its exit.
+
+Field tiles were fetched from 00:48 UTC, before the crop-gate table was
+committed at 989186d6a (stage 2 ended 01:26 UTC). The tiles stayed
+unread until stage 3, and every crop verdict comes from the crops alone.
+This is a procedural deviation from "the crop-gate table commits before
+any field tile is fetched". The sector 39 crop gates commit before any
+sector 39 field flux is read.
+
 ## Sector 39 target path (owner, 2026-12-19)
 
 Sector 39 has no retained 140-pixel target crop, so `target_path`

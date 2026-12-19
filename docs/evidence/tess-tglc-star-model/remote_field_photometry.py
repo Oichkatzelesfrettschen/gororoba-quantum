@@ -42,11 +42,12 @@ from astropy.table import Table
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "gororoba_quantum"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import parallel
 from paired_fields import ephemeris, read_source
 from prf_gate_forecast import selected_fields
 from remote_field_selection import read_frame, tap
 from scipy.ndimage import map_coordinates
+
+import parallel
 from tess.calibration import background, contrast, fit_patch, measure
 from tess.effective_psf import get_psf
 from tess.field_reader import bin_edges, read_field, tile_member
@@ -255,6 +256,20 @@ def field_stage(src, sector, track, lower_grids):
     )
 
 
+def effective_bins(before, after, center_variance):
+    """Bins and effective bin count of the inverse-variance weights that recovery.response applies."""
+    keep = np.isfinite([before, after]).all(axis=(0, 2)) & np.isfinite(center_variance) & (center_variance > 0)
+    if not keep.any():
+        return 0, 0.0
+    weights = center_variance[keep].min() / center_variance[keep]
+    weights /= weights.sum()
+    return int(keep.sum()), float(1 / (weights @ weights))
+
+
+class InjectionGateFailure(ValueError):
+    """An injected copy that fails a predecessor injection gate; the design records it as a failed gate."""
+
+
 def injection_stage(read, eph_times, eph_xy, translation, lower_times, lower_grids, base, offset, flux):
     """Stage 4 for one injected copy.
 
@@ -296,7 +311,7 @@ def injection_stage(read, eph_times, eph_xy, translation, lower_times, lower_gri
             grid_cadences=rows,
         )
         if not result.valid or result.images is None:
-            raise ValueError("injection rejected: " + ",".join(result.failure_reasons))
+            raise InjectionGateFailure("injection rejected: " + ",".join(result.failure_reasons))
         out = cube.copy()
         out[use] = result.images
         return out
@@ -307,7 +322,7 @@ def injection_stage(read, eph_times, eph_xy, translation, lower_times, lower_gri
     new_params = fit_cube(matrix, injected, EPSF_OVER_SIZE, power=1.4, reject_flagged=True)
     new_residual, failed = subtract_star_model(data["flux"], matrix, new_params, src.size)
     if failed.any():
-        raise ValueError("rank failure in injected bin")
+        raise InjectionGateFailure("rank failure in injected bin")
     tracks = np.stack([path + d * normal for d in (0, -8, 8)])
     cubes = np.stack([np.where(src.pixel_mask, np.nan, residual), np.where(src.pixel_mask, np.nan, new_residual)])
     grid_pair = np.stack([params[:, : EPSF_OVER_SIZE**2], new_params[:, : EPSF_OVER_SIZE**2]]).reshape(
@@ -318,12 +333,21 @@ def injection_stage(read, eph_times, eph_xy, translation, lower_times, lower_gri
     paired = np.array(parallel.ordered_map(run, items)).reshape(3, len(times), 3)
     b1_before, b1_after = paired[:, :, 0].T, paired[:, :, 1].T
     variance = paired[0, :, 2]
-    measured, leak, _, _ = response(b1_before, b1_after, variance, flux)
+    try:
+        measured, leak, _, _ = response(b1_before, b1_after, variance, flux)
+    except ValueError as error:
+        kept, effective = effective_bins(b1_before, b1_after, variance)
+        finite = variance[np.isfinite(variance) & (variance > 0)]
+        spread = f"{finite.min():.4g}/{np.median(finite):.4g}" if finite.size else "-"
+        raise InjectionGateFailure(f"{error}\t{kept}\t{effective:.2f}\t{spread}") from error
     difference = np.where(src.pixel_mask, np.nan, data["flux"] - src.flux)
     original = np.where(src.pixel_mask, np.nan, residual)
     run_only = partial(_only_bin, difference=difference, original=original, times=times, params=params, tracks=tracks)
     only_amplitude = np.array(parallel.ordered_map(run_only, items)).reshape(3, len(times)).T
-    only, _, _, _ = response(np.zeros_like(b1_before), only_amplitude, variance, flux)
+    try:
+        only, _, _, _ = response(np.zeros_like(b1_before), only_amplitude, variance, flux)
+    except ValueError as error:
+        raise InjectionGateFailure(f"injection-only {error}") from error
     return measured, leak, only
 
 
@@ -637,9 +661,14 @@ def run_field(workdir, raw, sector, ccd, square, levels, rows=None):
     base = (field, stage["matrix"], stage["params"], stage["residual"])
     for flux in levels:
         for offset in (-24.0, -12.0, 0.0, 12.0, 24.0):
-            measured, leak, only = injection_stage(
-                read, eph_times, eph_xy, translation, low_times, low_grids, base, offset, flux
-            )
+            # The design withholds the method on a failed injection gate and still records every other copy.
+            try:
+                measured, leak, only = injection_stage(
+                    read, eph_times, eph_xy, translation, low_times, low_grids, base, offset, flux
+                )
+            except InjectionGateFailure as failure:
+                print("injection_gate_failed", offset, flux, failure, sep="\t", flush=True)
+                continue
             print("injection", offset, flux, *(f"{v:.5f}" for v in (*measured, leak, only[0])), sep="\t", flush=True)
 
 
