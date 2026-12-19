@@ -1,0 +1,73 @@
+# Predictions: forced-path recovery of TESS TNO-2 (2010 WD81) in TESS sectors 19, 59, 73 and 86
+
+Status: written 2026-12-19 before any TESS pixel data of this object is fetched. The JPL Horizons
+and TESScut sector-list queries below precede it; they read positions and footprints, never pixels.
+
+## Identification
+
+Han et al. (arXiv:2611.18452v1, Table 1) name TESS TNO-2 with a = 62.645 au, e = 0.45106,
+i = 16.40040 deg, q = 34.388 au, H_V = 3.6, Pan-STARRS1 nights from 2010 Nov 17. The JPL
+Small-Body Database holds 2010 WD81 (orbit solution 2026-12-10, 29 observations 2010 to 2023,
+H 3.62, a 63.1 au, e 0.4507, i 16.395 deg, q 34.66 au). Horizons from TESS (500@-95) puts 2010
+WD81 at r / Delta = 57.81 / 56.86 au (2019-12-10), 56.66 / 55.72 au (2022-12-10) and 56.27 /
+55.32 au (2023-12-21), against Han et al. Table 2 values of 57.8 / 56.9, 56.7 / 55.7 and
+56.3 / 55.3 au, at declination +38.9 deg. TESScut places those positions on camera 1 CCD 4,
+camera 1 CCD 4 and camera 1 CCD 3, the camera and CCD of each sector in Table 2. The Horizons
+3-sigma position uncertainty in 2019 is 2.4 by 0.7 arcsec, against a 21 arcsec pixel.
+
+TESScut also lists sector 86 camera 1 CCD 4 at these positions. Horizons with TESScut puts the
+object on that CCD from 2024-12-11 to 2024-12-18 (with 2024-12-16 outside), seven of the 27 days of
+sector 86. Han et al. list no sector 86 detection of TESS TNO-2.
+
+## Inputs
+
+- Orbit: JPL Horizons, target `DES=2010 WD81;`, observer TESS (500@-95), hourly ICRF positions
+  over each sector.
+- Images: four MAST TESScut 84-pixel tiles per sector, assembled into a 140-pixel square centered
+  on the path midpoint (`gororoba_quantum/tess/field_reader.read_field`, three-hour bins).
+- Star model: Gaia DR3 cone of 0.67 deg about the square's center, TGLC ePSF fit
+  (`get_psf`, `fit_cube`, `subtract_star_model`), as `paired_fields.py` runs it.
+- Photometry and statistic: `track_amplitudes` with the matched time-symmetric cleaner and
+  `paired_contrast` over 84 offset tracks 8 to 48 pixels to each side, as `paired_fields.py`
+  scores ED138; complete support first, partial support (at least 60 pixels and half the template
+  energy) as the second arm. A sector counts as recovered when its forward score exceeds 3 and its
+  time-reversed score lies within (-3, 3).
+
+## Baseline
+
+- Han et al. Table 2, local S/N (blind) and S/N on the orbit: sector 19 10.1 and 10.3; sector 59
+  9.7 and 10.6; sector 73 8.8 and 9.5; flux 0.81, 0.88 and 1.02 e-/s.
+- The same estimator on ED138 (support-refit.md, complete support) gives forward over published
+  ratios 1.40 (sector 12), 0.69 (sector 39) and 0.58 (sector 66); sectors 93 and 104 lose the
+  comparison to support geometry (edge rows, missing background support), and sector 12 fails the
+  reversal.
+
+## Predictions
+
+- F1 (support): sectors 19, 59 and 73 each keep at least 50 paired bins on at least 40 offsets
+  under complete support.
+- F2 (forward): each of sectors 19, 59 and 73 gives a forward score in [0.5, 1.5] times the Han
+  S/N on the orbit: [5.2, 15.5], [5.3, 15.9] and [4.8, 14.3]; all three exceed 3.
+- F3 (reversal): the time-reversed score lies within (-3, 3) in each of sectors 19, 59 and 73.
+- F4 (sector 86): the seven-day window on the CCD edge leaves the square outside the science
+  pixels or short of support, and the sector scores unavailable.
+
+## Counts against
+
+- F2 below 0.5 times the baseline in a sector that passes F1: a pipeline deficit at TNO-2's
+  brightness and crowding (5 deg from the Galactic plane); it is localized before any blind run.
+- F3 failure: the offset ensemble does not calibrate that sector, as for ED138 in sector 12, and
+  its forward score supports no detection.
+- F4 failure in the other direction (a sector 86 forward score above 3 with a reversed score within
+  (-3, 3)) is an exploratory TESS detection outside Han et al.'s list and needs its own
+  confirmation on fresh controls.
+
+## Exploratory, outside the predictions
+
+A residual stack along the forward path (mean of the cleaned residual in a 21-pixel box about each
+bin's predicted position) reports the peak offset from the predicted position in each sector.
+
+## Budget
+
+Twelve tiles for sectors 19, 59 and 73 and four for sector 86, each under 2 GB, on the compute
+workstation; the run stops below 100 GiB free.
