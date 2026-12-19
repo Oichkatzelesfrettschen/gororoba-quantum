@@ -51,9 +51,10 @@ every right side:
   its reciprocal, which reaches every row below it and, through back
   substitution, every component.
 
-Nonzero leading minors are weaker than invertibility: the indefinite
-[[1, 2], [2, 1]] returns the finite [1/3, 1/3], and the invertible
-[[0, 1], [1, 0]] returns bottom in both components.
+Nonzero leading minors are weaker than invertibility: with right side
+[1, 1], the indefinite [[1, 2], [2, 1]] returns the finite [1/3, 1/3], and
+the invertible [[0, 1], [1, 0]] returns bottom in both components (as it
+does for every right side).
 
 On a symmetric positive semidefinite matrix G (a Gram or normal-equations
 matrix) every leading minor is nonzero exactly when G is positive definite
