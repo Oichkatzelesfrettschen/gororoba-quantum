@@ -250,7 +250,25 @@ and 104, each by one failed crop gate: slow ePSF variation at the
 Prediction 5's count clause holds whatever sector 39 gives: 9 passes
 among 12 runnable gates leave between 9 and 13 of 16, inside 7 to 14.
 Its clear-failure clause (sector 39 4/45/1261 and 4/585/1621 fail) and
-sector 39's entry under prediction 1 wait on a sector 39 target path. Two paths stay unexercised: a passing registration
+sector 39's entry under prediction 1 waited on a sector 39 target path.
+
+Sector 39's stage 2 ran on the frame path (below), runner sha256
+79feb3e2, from 04:24 to 04:42 UTC on 2026-12-19, before any sector 39
+field flux. It wrote [remote-field-crop-gates-39.tsv](remote-field-crop-gates-39.tsv)
+(sha256 273e5bf3...15a2):
+
+| Field | Gate | Medians | PRF forecast |
+|---|---|---|---|
+| 4 585/1621 | fail | 0.856615 / 1.160337 | clear failure |
+| 1 945/1261 | pass | 1.031287 / 0.964592 | failure within 0.015 of the band |
+| 4 405/1261 | pass | 0.955090 / 1.044673 | pass within 0.015 of the band |
+| 4 45/1261 | pass | 1.024760 / 0.972014 | clear failure |
+
+- **Prediction 5: refuted.** 12 of 16 crop gates pass, inside 7 to 14.
+  But the clear forecast failure 4/45/1261 passes, which refutes the
+  PRF forecast at the 360-pixel crop separation.
+- **Prediction 1: refuted in every sector.** Sector 39 fails one crop
+  gate (4/585/1621), as sectors 12, 66 and 104 each do. Two paths stay unexercised: a passing registration
 with its translation, and sector 39. Sector 39 blocks stages 2 to 4 for
 its four fields: its retained target crop is a 146-pixel cutout in its
 own layout, so `target_path` has no 140-pixel crop for it, and the
