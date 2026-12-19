@@ -290,6 +290,29 @@ or field pixel is read.
   `read_source` requires (5 < x, y < 134) over the field bins.
   Otherwise sector 39 is unscored.
 
+The calibration ran on 2026-12-19 from 03:27 to 03:30 UTC on the
+workstation. It wrote [remote-field-path-check.tsv](remote-field-path-check.tsv)
+(sha256 39e2e50e...3819) and passed in all three sectors:
+
+| Sector | CCD | Points | Largest difference (px) | Mean offset x, y (px) |
+|---|---:|---:|---:|---:|
+| 12 | 2 | 559 | 0.1038 | -0.0672, -0.0691 |
+| 66 | 2 | 579 | 0.0519 | -0.0145, 0.0424 |
+| 104 | 3 | 634 | 0.0766 | 0.0035, 0.0616 |
+
+The frame header's WCS therefore places the path within a tenth of a
+pixel of the cutout's own WCS, given the same crop origin.
+
+- **Ephemeris.** The sector 39 Horizons table (2,929 hourly rows,
+  sha256 bf8d08d6...ceef) names target (2026 ED138) and center TESS (-95).
+- **Frame header.** It matches the committed frame table (bb9f8f66...bf66).
+- **Support.** Over the sector window (TJD 2360.5 to 2389.5) the path
+  spans x 25.45 to 116.05 and y 69.96 to 73.62, inside the support
+  margin.
+
+Sector 39's stages 2 to 4 run after the twelve other fields, on this
+runner.
+
 One residual risk remains. The crop origin of sector 39 rests on the
 committed constants of `sector39.py`, since its tiles are gone. An
 error of a few pixels moves the track within each field by that amount

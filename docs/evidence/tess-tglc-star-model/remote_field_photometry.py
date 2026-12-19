@@ -42,12 +42,11 @@ from astropy.table import Table
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "gororoba_quantum"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from paired_fields import read_source
+import parallel
+from paired_fields import ephemeris, read_source
 from prf_gate_forecast import selected_fields
 from remote_field_selection import read_frame, tap
 from scipy.ndimage import map_coordinates
-
-import parallel
 from tess.calibration import background, contrast, fit_patch, measure
 from tess.effective_psf import get_psf
 from tess.field_reader import bin_edges, read_field, tile_member
@@ -81,6 +80,13 @@ MIN_FREE_BYTES = 100 << 30
 # A TESScut request waits on the server cutting the sector's whole cube, not on the link; eight requests in flight
 # keep the link busy while each waits. ESA's synchronous TAP answers four cones at once.
 FETCH_WORKERS = 8
+# Sector 39 keeps no 140-pixel target crop; its path comes from a frame header (remote-field-photometry.md, "Sector 39
+# target path"): target CCD 2, the crop's first pixel at physical (1262, 1494), the crop sector39.py cuts.
+FRAME_PATH_CROPS = {39: (2, (1262, 1494))}
+FRAME_PATH_SPANS = {39: ("2021-04-01", "2021-08-01")}
+HORIZONS = "https://ssd.jpl.nasa.gov/api/horizons.api"
+CALIBRATION_SECTORS = (12, 66, 104)
+PATH_BOUND = 1.0
 CONE_WORKERS = 4
 THINNED_BIN = 37
 CATALOG_COLUMNS = "designation,ra,dec,pmra,pmdec,phot_g_mean_mag,phot_bp_mean_mag,phot_rp_mean_mag"
@@ -408,9 +414,34 @@ def built_source(catalog, data, wcs, sector):
     return src
 
 
+def read_horizons(path):
+    """Times (TDB less 2457000) and ICRF positions of a sexagesimal Horizons table, as paired_fields.ephemeris reads
+    sectors 12 to 104."""
+    here = Path.cwd()
+    os.chdir(Path(path).parent)
+    try:
+        # Any sector other than 39 selects the sexagesimal branch; the file is read from the working directory.
+        return ephemeris(0)
+    finally:
+        os.chdir(here)
+
+
+def frame_path(frames, sector, ccd, first, ephem):
+    """Ephemeris times and the path in a 140-pixel crop whose first pixel is the one-based physical FIRST, projected
+    through the frame header's WCS."""
+    wcs, _ = read_frame(frames, sector, ccd)
+    times, pos = read_horizons(ephem)
+    return times, wcs.all_world2pix(pos, 0) - (np.asarray(first, float) - 1)
+
+
 def target_path(raw, n):
     """Ephemeris times and the uncorrected detector path of the target in its own 140-pixel crop, read from the
-    retained raw sector directory; a field takes this path in its own pixels."""
+    retained raw sector directory; a field takes this path in its own pixels. A sector of FRAME_PATH_CROPS has no
+    retained crop: RAW holds its Horizons table (ephem.json) and frame header (frames/), and the frame path
+    stands in."""
+    if n in FRAME_PATH_CROPS:
+        ccd, first = FRAME_PATH_CROPS[n]
+        return frame_path(raw, n, ccd, first, raw / "ephem.json")
     here = Path.cwd()
     os.chdir(raw)
     try:
@@ -422,6 +453,89 @@ def target_path(raw, n):
     src, times, pos = source
     window = (times >= src.time.min() - 0.2) & (times <= src.time.max() + 0.2)
     return times[window], src.wcs.all_world2pix(pos[window], 0)
+
+
+def retained_crop_first(raw):
+    """One-based physical first pixel of the centered 140-pixel crop read_field cuts from the retained tiles."""
+    _, _, camera, ccd = json.loads((raw / "coords.json").read_text())
+    n = int(raw.name)
+    corners = []
+    for i in range(4):
+        archive = raw / f"tile{i}.zip"
+        with zipfile.ZipFile(archive) as z, fits.open(z.open(tile_member(archive, n, camera, ccd))) as h:
+            corners.append(tile_corner(h[1].header))
+    low = np.min(corners, axis=0)
+    width, height = np.max(np.array(corners) - low, axis=0) + 84
+    return ccd, (int(low[0] + (width - 140) // 2), int(low[1] + (height - 140) // 2))
+
+
+def path_check(frames, raw_root):
+    """Calibrate the frame path on the retained target crops: each sector's frame path against target_path."""
+    print("sector", "ccd", "first", "points", "max_abs_px", "mean_dx", "mean_dy", "sd_dx", "sd_dy", "pass", sep="\t")
+    passed = True
+    for n in CALIBRATION_SECTORS:
+        raw = raw_root / str(n)
+        times, xy = target_path(raw, n)
+        ccd, first = retained_crop_first(raw)
+        here = Path.cwd()
+        os.chdir(raw)
+        try:
+            reference_times, reference_pos = ephemeris(n)
+        finally:
+            os.chdir(here)
+        frame_times, frame_xy = frame_path(frames, n, ccd, first, raw / "ephem.json")
+        if not (np.array_equal(frame_times, reference_times) and len(frame_times) == len(reference_pos)):
+            raise ValueError("read_horizons differs from paired_fields.ephemeris")
+        window = (frame_times >= times[0]) & (frame_times <= times[-1])
+        if not np.array_equal(frame_times[window], times):
+            raise ValueError("frame path times differ from the target window")
+        d = frame_xy[window] - xy
+        worst = float(np.abs(d).max())
+        passed &= worst <= PATH_BOUND
+        mean, sd = d.mean(0), d.std(0)
+        print(
+            n,
+            ccd,
+            f"{first[0]}/{first[1]}",
+            len(d),
+            f"{worst:.4f}",
+            *(f"{v:.4f}" for v in (*mean, *sd)),
+            worst <= PATH_BOUND,
+            sep="\t",
+            flush=True,
+        )
+    print("path_check", passed, sep="\t")
+    return passed
+
+
+def horizons(sector, out):
+    """Fetch the hourly Horizons table of a FRAME_PATH_CROPS sector in the retained tables' query form."""
+    start, stop = FRAME_PATH_SPANS[sector]
+    query = urllib.parse.urlencode(
+        {
+            "format": "json",
+            "COMMAND": "'DES=2026 ED138;'",
+            "OBJ_DATA": "NO",
+            "MAKE_EPHEM": "YES",
+            "EPHEM_TYPE": "OBSERVER",
+            "CENTER": "'500@-95'",
+            "START_TIME": f"'{start}'",
+            "STOP_TIME": f"'{stop}'",
+            "STEP_SIZE": "'60 min'",
+            "QUANTITIES": "'1,2'",
+            "CSV_FORMAT": "YES",
+        }
+    )
+    with urllib.request.urlopen(f"{HORIZONS}?{query}", timeout=300) as response:  # noqa: S310
+        body = response.read()
+    result = json.loads(body)["result"]
+    if "Target body name: (2026 ED138)" not in result or "Center body name: TESS (spacecraft) (-95)" not in result:
+        raise ValueError("Horizons answered for another target or center")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    partial = out.with_suffix(".partial")
+    partial.write_bytes(body)
+    os.replace(partial, out)
+    print(sector, out, hashlib.sha256(body).hexdigest(), sep="\t")
 
 
 def crop_stage(workdir, raw, row):
@@ -438,7 +552,10 @@ def crop_stage(workdir, raw, row):
     high = square_source(workdir, sector, ccd, row["crop_high"], width)
     low_grids, high_grids = fit_grids(low), fit_grids(high)
     low_times = np.asarray(low.time, float)
-    phases = bin_phases(track_at(low_times, eph_times, eph_xy))
+    track = track_at(low_times, eph_times, eph_xy)
+    if sector in FRAME_PATH_CROPS and not ((track > 5) & (track < 134)).all():
+        raise ValueError("frame path leaves the crop margin read_source requires")
+    phases = bin_phases(track)
     # The crop gate reads every bin before any field flux; a nonfinite kernel in either crop fails it.
     gate = crop_gate(low_grids, align_grids(low_times, np.asarray(high.time, float), high_grids), phases)
     # The verdict is fixed here, before field flux; a failed gate fails the field, whose nulls are still measured
@@ -893,6 +1010,10 @@ def main():
         catalog_check(Path(sys.argv[2]))
     elif command == "plan" and len(sys.argv) in (3, 4):
         plan(Path(sys.argv[2]), (sys.argv[3:] or [None])[0])
+    elif command == "path-check" and len(sys.argv) == 4:
+        raise SystemExit(0 if path_check(Path(sys.argv[2]), Path(sys.argv[3])) else 1)
+    elif command == "horizons" and len(sys.argv) == 4:
+        horizons(int(sys.argv[2]), Path(sys.argv[3]))
     elif command == "fetch" and len(sys.argv) in (4, 5):
         rows = {int(v) for v in sys.argv[4].split(",")} if len(sys.argv) == 5 else None
         fetch(Path(sys.argv[2]), Path(sys.argv[3]), rows)
@@ -902,6 +1023,7 @@ def main():
             " | fetch PLAN OUT [ROWS] | field-shakedown SECTOR | catalogs FRAMES OUT ROLES [FIELDS] | catalog-check OUT"
             " | injection-shakedown SECTOR OFFSET FLUX | driver-shakedown SECTOR WORKDIR"
             " | field WORKDIR RAW SECTOR CCD LEFT/BOTTOM LEVELS [FIELDS] | crops WORKDIR RAW_ROOT [FIELDS]"
+            " | path-check FRAMES RAW_ROOT | horizons SECTOR OUT"
         )
 
 
