@@ -256,6 +256,45 @@ its four fields: its retained target crop is a 146-pixel cutout in its
 own layout, so `target_path` has no 140-pixel crop for it, and the
 offset between the two frames is unverified.
 
+## Sector 39 target path (owner, 2026-12-19)
+
+Sector 39 has no retained 140-pixel target crop, so `target_path`
+cannot run there. On the owner's answer of 2026-12-19 (question tool),
+sector 39 takes a frame path. Its rule and falsifier are recorded here,
+before the sector 39 ephemeris is fetched and before any sector 39 crop
+or field pixel is read.
+
+- **Ephemeris.** JPL Horizons, observer 500@-95, hourly from 2021-04-01
+  to 2021-08-01, quantities 1 and 2, CSV, sexagesimal ICRF. It is
+  converted as `paired_fields.ephemeris` converts sectors 12 to 104.
+- **Projection.** The ICRF positions pass through the WCS of the
+  committed sector 39 camera 1 CCD 2 frame header (`read_frame`, which
+  checks its digest). That gives zero-based image pixels.
+- **Crop.** The crop's first pixel is physical (1262, 1494). That is the
+  mosaic corner (1259, 1491) of [sector39.py](sector39.py) plus the
+  centering offset (146 - 140) // 2 = 3 that `read_field` applies, the
+  same 140-pixel crop that `sector39.py` cuts. The crop-relative path is
+  the image path less (1261, 1493).
+- **Calibration, before sector 39.** The same projection runs on
+  sectors 12, 66 and 104. Each uses its own frame header, its retained
+  `ephem.json`, and the crop origin that `read_field` derives from its
+  retained tile headers. Each result is compared with `target_path`
+  over the target window.
+  - Prediction: the largest column or row difference is at most 1.0
+    pixel in each of the three sectors.
+  - Falsifier: any sector above 1.0 pixel leaves sector 39 unscored,
+    and its four fields are recorded as not measured.
+  - The mean offset and the spread print beside the verdict as
+    diagnostics only.
+- **Support.** The sector 39 path must stay inside the crop margin that
+  `read_source` requires (5 < x, y < 134) over the field bins.
+  Otherwise sector 39 is unscored.
+
+One residual risk remains. The crop origin of sector 39 rests on the
+committed constants of `sector39.py`, since its tiles are gone. An
+error of a few pixels moves the track within each field by that amount
+and leaves the gates and the injection-relative measurements defined.
+
 ## Forecast from the mission PRF models
 
 [prf_gate_forecast.py](prf_gate_forecast.py) `fields` interpolates the
