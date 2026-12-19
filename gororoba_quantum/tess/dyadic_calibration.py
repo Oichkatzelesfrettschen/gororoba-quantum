@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from functools import partial
 
 import numpy as np
 
@@ -26,7 +27,7 @@ class SelfExclusionBand:
     exclusion_radius_px: float
     patch_half_width_px: int
     track_angle_deg: float
-    patch_reach_px: float
+    blanked_pixels: int
     critical_rate_px_per_day: float
     band_low_px: float
     band_high_px: float
@@ -59,6 +60,24 @@ class WalshCalibrationResult:
     drift_ratio: float
 
 
+def _blanked_pixels(rate, theta, t_min, t_max, radius, half_width):
+    """Count the patch pixels blanked at every lag of one background side."""
+    count = 0
+    cos_t, sin_t = math.cos(theta), math.sin(theta)
+    for dx in range(-half_width, half_width + 1):
+        for dy in range(-half_width, half_width + 1):
+            along = dx * cos_t + dy * sin_t
+            cross = -dx * sin_t + dy * cos_t
+            for side in (1.0, -1.0):
+                # The squared distance to the displaced disk centre is convex in the lag,
+                # so blanking at both window ends blanks every lag between them.
+                ends = [(along - side * rate * lag) ** 2 + cross**2 for lag in (t_min, t_max)]
+                if max(ends) <= radius**2:
+                    count += 1
+                    break
+    return count
+
+
 def self_exclusion_band(
     rate_px_per_day: float,
     *,
@@ -68,13 +87,18 @@ def self_exclusion_band(
     patch_half_width_px: int = 5,
     track_angle_deg: float = 0.0,
 ) -> SelfExclusionBand:
-    """Compute the along-track pixel band masked in every one-sided background bin.
+    """Compute the self-exclusion geometry of `path_photometry.matched_patch` for a track.
 
-    In `path_photometry.matched_patch`, a pixel at along-track offset `d` (cross-track 0)
-    lies inside the exclusion disk of radius `R` at every lag `dt` in `[t_min, t_max]`
-    whenever `r * t_max - R <= d <= r * t_min + R`. That interval is nonempty whenever
-    `r <= 2 * R / (t_max - t_min)`, and kills complete support when it intersects
-    `[-patch_half_width_px, patch_half_width_px]`.
+    A patch pixel loses one background side when the exclusion disk of radius R, centred on the moving object
+    displaced by r * dt along the track, covers it at every lag dt in [t_min, t_max]; the complete patch then fails.
+    `blanked_pixels` counts such pixels of the (2w + 1)^2 square exactly, from their along- and cross-track
+    offsets at the track angle. The on-axis band [r * t_max - R, r * t_min + R] (`band_low_px`, `band_high_px`)
+    is nonempty whenever r <= 2R / (t_max - t_min). `min_t_max_to_clear_days` is the infimum of the t_max values
+    that clear every pixel (each t_max strictly above it clears; the blanked set shrinks as t_max grows), never below
+    t_min. Sampled lags that include both window ends blank the same pixels as the continuous window (the squared
+    distance is convex in the lag), and sampled lags that miss an end blank at least as many. The predicate places
+    the object on a pixel centre: `kills_complete_support` False means the pixel-centred bin keeps its complete patch,
+    while bins at other sub-pixel phases can still lose it.
     """
     if not (math.isfinite(rate_px_per_day) and rate_px_per_day > 0):
         raise ValueError("rate_px_per_day must be finite and positive")
@@ -87,16 +111,23 @@ def self_exclusion_band(
     if not math.isfinite(track_angle_deg):
         raise ValueError("track_angle_deg must be finite")
     theta = math.radians(track_angle_deg)
-    reach = patch_half_width_px / max(abs(math.cos(theta)), abs(math.sin(theta)))
-
-    r_crit = 2.0 * exclusion_radius_px / (t_max_days - t_min_days)
-    band_low = rate_px_per_day * t_max_days - exclusion_radius_px
-    band_high = rate_px_per_day * t_min_days + exclusion_radius_px
-    band_nonempty = band_low <= band_high
-    kills_complete = band_nonempty and not (band_high < -reach or band_low > reach)
-    t_max_empty = t_min_days + 2.0 * exclusion_radius_px / rate_px_per_day
-    t_max_outside = (reach + exclusion_radius_px) / rate_px_per_day
-    min_t_max = max(t_min_days, min(t_max_empty, t_max_outside))
+    blanked = partial(
+        _blanked_pixels,
+        rate_px_per_day,
+        theta,
+        t_min_days,
+        radius=exclusion_radius_px,
+        half_width=patch_half_width_px,
+    )
+    count = blanked(t_max_days)
+    low, high = t_min_days, t_min_days + (math.sqrt(2.0) * patch_half_width_px + exclusion_radius_px) / rate_px_per_day
+    if blanked(math.nextafter(low, math.inf)) == 0:
+        threshold = t_min_days
+    else:
+        for _ in range(80):
+            mid = 0.5 * (low + high)
+            low, high = (mid, high) if blanked(mid) else (low, mid)
+        threshold = high
     return SelfExclusionBand(
         rate_px_per_day=float(rate_px_per_day),
         t_min_days=float(t_min_days),
@@ -104,13 +135,13 @@ def self_exclusion_band(
         exclusion_radius_px=float(exclusion_radius_px),
         patch_half_width_px=patch_half_width_px,
         track_angle_deg=float(track_angle_deg),
-        patch_reach_px=float(reach),
-        critical_rate_px_per_day=float(r_crit),
-        band_low_px=float(band_low),
-        band_high_px=float(band_high),
-        band_nonempty=bool(band_nonempty),
-        kills_complete_support=bool(kills_complete),
-        min_t_max_to_clear_days=float(min_t_max),
+        blanked_pixels=count,
+        critical_rate_px_per_day=float(2.0 * exclusion_radius_px / (t_max_days - t_min_days)),
+        band_low_px=float(rate_px_per_day * t_max_days - exclusion_radius_px),
+        band_high_px=float(rate_px_per_day * t_min_days + exclusion_radius_px),
+        band_nonempty=bool(rate_px_per_day * (t_max_days - t_min_days) <= 2.0 * exclusion_radius_px),
+        kills_complete_support=count > 0,
+        min_t_max_to_clear_days=float(threshold),
     )
 
 
@@ -179,12 +210,12 @@ def walsh_hadamard_null_calibration(
 ) -> WalshCalibrationResult:
     """Calibrate a target track's IVW sum against its own 2^n Walsh-Hadamard sign flips.
 
-    Valid bins are zero-padded to the next power of two (at least 16) in time order so that
-    `W[0]` equals the exact IVW numerator `sum(w_i * a_i)` and `W[1:]` spans orthogonal
-    dyadic sign flips on the same target-track variance profile. Modes are partitioned by
-    exact Walsh sequency (zero-crossing count): high-sequency modes (`sequency >= N // 2`)
-    suppress low-frequency scattered-light drift while low-sequency modes
-    (`1 <= sequency < N // 2`) capture it.
+    Valid bins are zero-padded to the next power of two (at least 16) in bin order, so `W[0]` equals the IVW
+    numerator `sum(w_i * a_i)` and `W[1:]` are the Hadamard sign flips of the padded sequence. Each control has the
+    variance of `W[0]` for independent bins; restricted to the valid span the flips are orthogonal only when the valid
+    count is a power of two. Invalid bins are dropped, so sequency counts sign changes over bin order, and a time
+    gap is compressed. High-sequency modes (`sequency >= N // 2`) are read as the drift-free scatter and
+    low-sequency modes (`1 <= sequency < N // 2`) as the drift-carrying one.
 
     Scope: the controls measure the scatter of an unbiased sum of independent bins. A constant residual b along the
     track (crowding or star-subtraction bias) enters `W[0]` as b * sum(w) and, under uniform weights, cancels in
