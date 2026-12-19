@@ -56,6 +56,8 @@ def tno2_field(out, n):
     import tno2_forced_recovery as tf
 
     src = tf.source(out, n)
+    if src is None:
+        raise SystemExit(f"sector {n}: square leaves the science pixels")
     rows = [
         line.split("\t")
         for line in (out / str(n) / "offsets.tsv").read_text().splitlines()[1:]
@@ -87,6 +89,8 @@ def ed138_field(controls, n):
 
 
 def main():
+    if len(sys.argv) != 3:
+        raise SystemExit("usage: flux_sensitivity.py TNO2_OUT ED138_CONTROLS")
     out, controls = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
     print("designation\tsector\tV\tT_min\toffsets\tMAD_scale\tamplitude\texpected_score\tscore_low\tscore_high")
     for designation, n in FIELDS:

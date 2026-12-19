@@ -51,6 +51,8 @@ def path_stack(clean, xy):
         i, j = round(u), round(v)
         if HALF <= i < clean.shape[2] - HALF and HALF <= j < clean.shape[1] - HALF:
             boxes.append(frame[j - HALF : j + HALF + 1, i - HALF : i + HALF + 1])
+    if not boxes:
+        raise ValueError("path leaves the square in every bin")
     with warnings.catch_warnings():
         warnings.filterwarnings("ignore", message="Mean of empty slice")
         return np.nanmean(np.array(boxes), axis=0), len(boxes)
@@ -77,6 +79,8 @@ def whole_patches(mask, xy):
 
 
 def main():
+    if len(sys.argv) != 3:
+        raise SystemExit("usage: ed138_stack_diagnostic.py SECTOR OUT")
     sector, out = int(sys.argv[1]), Path(sys.argv[2])
     size = 108 if sector == 93 else 140
     source = read_source(sector, size)

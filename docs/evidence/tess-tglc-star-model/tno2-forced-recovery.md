@@ -21,13 +21,11 @@ tess_footprint_census.py projects daily Horizons positions from TESS (2018-07-18
 0.9.5.post1 and TESS_orbit_times.csv for sectors 1 to 113 and keeps the days on science pixels
 (tess-footprint-census.tsv). It reproduces the sector lists of Han et al. for all four objects, the ED138 control
 included, and finds no further science-pixel sector. Sector 86 places 2010 WD81 on CCD 4 only from 2024-12-11 to
-2024-12-18 at physical columns 2102 to 2126, beyond science column 2092, so F4 holds without a science-square fetch (only the 12-pixel probe cutout).
+2024-12-18 (whole days; the code bound is 2024-12-19 00:00 UTC) at physical columns 2102 to 2126, beyond science column 2092, so F4 holds without a science-square fetch (only the 12-pixel probe cutout). tno2-identification.tsv lists the Horizons and Table 2 distances.
 
 ## Why an earlier TESS search missed TNO-2
 
-Rice and Laughlin (arXiv:2010.13791v4) shifted and stacked TESS sectors 18 and 19 for objects at 70 to 800 au. Their
-sector 19 window spans 5 to 58 pixels of motion over about 23 days and recovers objects reliably only to V 21. The
-path of 2010 WD81 spans 72.8 pixels over sector 19 (about 67 pixels per 23 days) at V 21.27, outside both limits.
+Rice and Laughlin (arXiv:2010.13791v4) shifted and stacked TESS sectors 18 and 19 for objects at 70 to 800 au. Their search covered every sector 19 FFI, camera 1 CCD 4 included (their section 4.3.1 discards only the Polaris-affected frames of camera 3 CCD 3). Its sector 19 window spans 5 to 58 pixels of motion over about 23 days, matched to circular orbits at 70 to 800 au, and recovers objects reliably only to V 21. The path of 2010 WD81 at 57 au spans 72.8 pixels over sector 19 (about 67 pixels per 23 days) at V 21.27, outside both the rate and the magnitude limits.
 
 ## Forced recovery (F1 to F4)
 
@@ -67,8 +65,7 @@ seen for sector 19 and ED138 sector 104; sector 73 was its blind row.
 | TNO-2 59 | 2.736 | 179.6 | 19 / 175 | 19 / 175 | 19 / 175 |
 | TNO-2 73 | 2.728 | -179.6 | 12 / 112 | 12 / 112 | 12 / 112 |
 
-G1 holds on 15 of 16 counts from the geometry alone; the sector 39 complete count differs by 8 bins, and the pixel
-mask (2520 bleed pixels in that field) accounts for all 8. G2 holds. The deficit of F1 and the zero complete bins of
+G1 as registered covers the complete counts of seven named fields: six match from the geometry alone, and ED138 sector 39 differs by 8 bins. Post hoc, the pixel mask (2520 bleed pixels in that field) accounts for all 8, and with the mask the complete and partial counts of all eight fields match (16 of 16). G2 holds. The deficit of F1 and the zero complete bins of
 ED138 sector 104 follow from the slow rate and the track angle; the pixel mask adds only the 8 bins of sector 39. The geometry explains F1 only: ED138
 sector 93 keeps 118 complete bins and still scores -0.74.
 
@@ -78,8 +75,7 @@ fields the two agree.
 
 At opposition a body on a circular orbit at heliocentric distance R moves retrograde at 3548 (1 - R^-1/2) / Delta
 arcsec per day, Delta = R - 1 in au, which is 169 (1 - R^-1/2) / Delta pixels per day at 21 arcsec per pixel. The
-row-aligned limit r = 2.67 falls at Delta near 55 au (inference; 2010 WD81 at Delta 56.9 gives 2.58 by the formula
-and 2.65 measured, off opposition and on an eccentric orbit). The complete-support projection therefore loses
+row-aligned limit r = 2.67 falls at Delta near 55 au (inference). 2010 WD81 at Delta 56.9 gives 2.58 by the formula and 2.65 measured; sector 19 straddles its opposition (RA 79 deg against solar RA 259 deg near December 10), and on its eccentric orbit the tangential speed at r 57.8 au is 0.93 of circular (a(1 - e^2) = 50.3 au), which raises the computed rate to 2.61; the remaining 1.5 percent lies within the plate-scale variation across the camera (inference). The complete-support projection therefore loses
 objects beyond roughly 55 au, the regime the blind search targets.
 
 ## Flux sensitivity (P1)
@@ -129,11 +125,12 @@ static-residual streaks in full and compare with neither the ED138 stacks nor th
 
 ## Open items
 
-- Sensitivity gap: the offset-scatter noise of this estimator sits 2 to 13 times above the noise implied by the
-  published S/N. Hypothesis: star-subtraction residual structure (the streaks above) dominates the offset scatter.
+- Sensitivity gap: the published on-orbit S/N exceeds the expected score of this estimator 6.2, 13 and 8.5 times in TNO-2 sectors 19, 59 and 73 (3.5, 7.5 and 4.8 at the ED138 calibration ratio 1.77), and exceeds the measured partial forward score of ED138 1.15 times in sector 39 and 2.8 times in sector 66. Hypothesis: star-subtraction residual structure (the streaks above) dominates the offset scatter.
   Falsifier: the propagated per-bin photometric error of the same fields reaches the offset MAD.
 - Flux scale (derived): at 15,000 e-/s for T = 10 the expected TNO-2 amplitudes are 0.81, 0.88 and 0.90 e-/s against
-  0.81, 0.88 and 1.02 in Han et al. Table 2, so the gap sits in the score's noise unit, with the flux scale agreeing.
+  the measured 0.81, 0.88 and 1.02 of Han et al. Table 2. On ED138 the estimator recovers 1.74 to 1.80 times the
+  V-derived amplitude in its own unit, so its template normalization carries an unexplained factor near 1.75; the
+  check that separates it is the median ePSF kernel sum in e-/s against 15,000 x 10^(-0.4 (T_min - 10)) per field.
 - Conjectures for the gap, each with its cheapest test: equal weighting over patches of 60 to 121 pixels inflates
   the MAD (reweight the retained offset means by paired bins); the offset MAD measures smooth spatial structure
   across offsets (compare the MAD of adjacent differences with the level MAD); a common mode at the target position
