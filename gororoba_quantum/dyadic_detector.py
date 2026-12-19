@@ -140,9 +140,8 @@ def dyadic_octave_matched_filter(
     `empirical_snr` calibrates the combined multi-octave numerator directly against circularly
     shifted evaluations of the same combined statistic across the signal, absorbing cross-octave
     correlations and non-tight frame scaling without assuming independent octaves.
-    `nominal_snr` assumes independent white octaves; on white noise its spread is below one
-    (measured standard deviation 0.73 over 400 trials, against 1.06 for `empirical_snr`), so
-    the nominal error overstates the noise there.
+    `nominal_snr` assumes independent white octaves, which the overcomplete octaves are not, so
+    its spread under the null can differ from one; `empirical_snr` is the calibrated statistic.
     """
     sig = np.asarray(signal, dtype=np.float64)
     tmpl = np.asarray(template, dtype=np.float64)

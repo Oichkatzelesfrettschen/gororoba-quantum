@@ -136,6 +136,11 @@ class TestTessGLSPhotometry(unittest.TestCase):
         self.assertLess(abs(gls_fit.amplitude - 0.81), 0.01)
         self.assertGreater(abs(unweighted_amp - 0.81), 10.0 * abs(gls_fit.amplitude - 0.81))
 
+        # The variance is the amplitude entry of the inverse normal matrix of (intercept, amplitude).
+        design = np.column_stack([np.ones(121), kernel.ravel()])
+        normal = design.T @ (design / pixel_var.ravel()[:, None])
+        self.assertAlmostEqual(gls_fit.variance, float(np.linalg.inv(normal)[1, 1]), delta=1e-12 * gls_fit.variance)
+
     def test_gls_track_stack_beats_unweighted_and_calibrates_null(self) -> None:
         cube_sig, t, path, grid = _make_crowded_cube(rate_px_per_day=1.2, signal_flux=0.81)
         cube_null, _, _, _ = _make_crowded_cube(rate_px_per_day=1.2, signal_flux=0.0)

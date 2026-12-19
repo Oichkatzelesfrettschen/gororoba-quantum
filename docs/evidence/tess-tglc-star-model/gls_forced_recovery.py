@@ -123,7 +123,12 @@ def ed138(controls, n):
 
 
 def combine(out, sectors):
+    if len(set(sectors)) != len(sectors):
+        raise SystemExit("combine: a sector repeats")
     loaded = [np.load(out / str(n) / "gls.npz") for n in sectors]
+    times = np.concatenate([d["time"] for d in loaded])
+    if not np.all(np.diff(times) > 0):
+        raise SystemExit("combine: sectors must be listed in time order; the Walsh statistic reads bin order")
     amps = np.concatenate([d["amplitudes"] for d in loaded], axis=1)
     variances = np.concatenate([d["variances"] for d in loaded], axis=1)
     write_table(out / "gls-combined.tsv", amps, variances)

@@ -128,9 +128,12 @@ def gls_matched_patch(
     t_max_days: float = 5.0,
     exclusion_radius_px: float = 3.0,
     allow_partial: bool = True,
-    variance_floor: float = 1e-12,
+    variance_floor: float = 1e-6,
 ) -> tuple[np.ndarray, np.ndarray] | None:
     """Subtract a local temporal median and estimate per-pixel robust temporal variance.
+
+    A pixel variance never falls below `variance_floor` times the median positive variance of the patch, a floor
+    that scales with the data; a patch with no positive variance carries no weight information and returns None.
 
     Widening `t_max_days` from 3.0 to 5.0 clears the 2D self-exclusion band for TNO-2
     and ED138 speeds while providing enough background samples per pixel to estimate
@@ -160,7 +163,10 @@ def gls_matched_patch(
     med = np.nanmedian(bg_valid, axis=0)
     mad = MAD_TO_SIGMA * np.nanmedian(np.abs(bg_valid - med[None, :]), axis=0)
     patch[valid] = data[valid] - med
-    pixel_var[valid] = np.maximum(mad * mad, variance_floor)
+    positive = mad[mad > 0]
+    if positive.size == 0:
+        return None
+    pixel_var[valid] = np.maximum(mad * mad, variance_floor * float(np.median(positive * positive)))
     return patch, pixel_var
 
 
@@ -174,7 +180,7 @@ def gls_track_amplitudes(
     t_max_days: float = 5.0,
     exclusion_radius_px: float = 3.0,
     allow_partial: bool = True,
-    variance_floor: float = 1e-12,
+    variance_floor: float = 1e-6,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Measure the per-bin GLS amplitude and its variance along a detector path; NaN marks a bin without support."""
     if a.ndim != 3 or len(t) != a.shape[0] or path.shape != (len(t), 2):
@@ -228,7 +234,7 @@ def gls_track_stack(
     t_max_days: float = 5.0,
     exclusion_radius_px: float = 3.0,
     allow_partial: bool = True,
-    variance_floor: float = 1e-12,
+    variance_floor: float = 1e-6,
 ) -> SectorStackResult:
     """Measure per-bin GLS amplitudes along a detector path and apply IVW + Walsh calibration."""
     amps, variances = gls_track_amplitudes(

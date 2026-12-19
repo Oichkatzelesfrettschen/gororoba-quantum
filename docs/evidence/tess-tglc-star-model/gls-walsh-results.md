@@ -28,12 +28,13 @@ scatter (1.4826 MAD) of the 84 offset S/N and the calibrated forward and reverse
 
 PREDICTIONS-gls-walsh.md defines both statistics and states G-W3 and G-W4 for "the calibrated forward score"
 without naming one; the table reads them on the IVW score, the first statistic the predictions define. The Walsh
-column gives the same verdicts: G-W3 holds (7.59 and 6.48, reverses -1.09 and 0.47) and G-W4 fails in sectors 19
-and 59 and in the combination (4.90, 4.74 and 4.94, reverses inside (-3, 3)), while sector 73 scores 1.60.
+column gives the same overall verdicts with a different sector pattern: G-W3 holds (7.59 and 6.48, reverses -1.09
+and 0.47), and G-W4 fails in sectors 19 and 59 and in the combination (4.90, 4.74 and 4.94, reverses inside
+(-3, 3)), while sector 73 scores 1.60.
 
 | Prediction | Outcome |
 |---|---|
-| G-W1: offset IVW scatter above 2 in every field | holds: 3.1 to 12.3; the per-pixel variance understates the noise of the offset tracks by these factors |
+| G-W1: offset IVW scatter above 2 in every field | holds: 3.1 to 12.3; the IVW standard errors understate the scatter of the offset tracks by these factors (hypothesis: spatially correlated residual and shared background bins, which per-pixel variances omit) |
 | G-W2: offset Walsh scatter above 1.5 in every field | holds: 2.2 to 5.0 |
 | G-W3: ED138 calibrated forward above 3, reverse within (-3, 3), sectors 39 and 66 | holds: 10.08 and 8.63, reverses -1.20 and 0.58 |
 | G-W4: 2010 WD81 calibrated forward below 3 in every sector and the combination | refuted: sector 19 scores 5.17 and sector 73 scores 3.36, each with its reverse inside (-3, 3); sector 59 (2.49) and the combination (2.68) stay below 3 |
@@ -47,9 +48,9 @@ window, scored both ways, separates the two.
 
 ## The combination
 
-The concatenated combination weights each bin by its inverse variance. Sector 59 carries amplitudes and standard
-errors about 13 times smaller than sectors 19 and 73 (forward standard errors 8.3e-8, 1.04e-6 and 7.9e-7), so it
-holds about 98 percent of the weight, and the combination scores 2.68, close to sector 59 alone. Its variance model
+The concatenated combination weights each bin by its inverse variance. Sector 59 carries forward standard errors 12.5
+and 9.6 times smaller than sectors 19 and 73 (8.3e-8, 1.04e-6 and 7.9e-7) and amplitudes 13.7 and 7.0 times
+smaller, so it holds 98 percent of the weight, and the combination scores 2.68, close to sector 59 alone. Its variance model
 also understates its offset scatter most (12.3 times, against 3.9 and 4.2). Hypothesis: the amplitude scale of
 sector 59 differs from the other two through the flux normalization of its frames or of its ePSF grid; the median
 ePSF kernel sum and the flux unit of each sector's cube separate the candidates. A combination of per-sector calibrated scores,

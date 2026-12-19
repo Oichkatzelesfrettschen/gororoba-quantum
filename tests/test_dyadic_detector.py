@@ -168,3 +168,18 @@ class TestDyadicDetector(unittest.TestCase):
         self.assertNotEqual(raw_mixed.peak_index, 149)
         self.assertEqual(std_mixed.peak_index, 149)
         self.assertGreater(std_mixed.peak_pvi, 5.0)
+
+    def test_multichannel_pvi_is_invariant_under_channel_units(self) -> None:
+        n = 300
+        cube = np.column_stack(
+            [
+                _deterministic_red_noise(n),
+                np.roll(_deterministic_red_noise(n), 19),
+                np.roll(_deterministic_red_noise(n), 53),
+            ]
+        )
+        cube[150:, 2] += 5.0
+        unit = dyadic_multichannel_pvi(cube, scale_power=0)
+        scaled = dyadic_multichannel_pvi(cube * np.array([1e-9, 1.0, 1e7]), scale_power=0)
+        self.assertEqual(scaled.peak_index, unit.peak_index)
+        np.testing.assert_allclose(scaled.pvi, unit.pvi, rtol=1e-9)
