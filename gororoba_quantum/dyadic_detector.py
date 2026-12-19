@@ -1,0 +1,229 @@
+"""Overcomplete dyadic Haar octave-whitened matched filter and multichannel PVI detector.
+
+Unifies scale-by-scale dyadic signal detection across non-stationary colored noise regimes:
+- TESS/Kepler exoplanet transit and moving-object pulse detection in 1/f stellar/scattered-light
+  drift (Jenkins 2002, ApJ 575, 493; doi:10.1086/341136);
+- heliospheric and solar magnetic-field current-sheet / boundary detection via dyadic Partial
+  Variance of Increments (PVI) in f^(-5/3) MHD turbulence (Greco et al. 2008, GRL 35, L19111;
+  doi:10.1029/2008GL035454);
+- localized damped-oscillation / ringdown echo detection in smooth radial or temporal drift.
+
+All routines are deterministic, seed-free, O(N log N) via prefix sums, and invariant to
+additive constant offsets.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+
+import numpy as np
+
+from tess.dyadic_calibration import MAD_TO_SIGMA
+
+
+@dataclass(frozen=True)
+class OctaveBandSummary:
+    """Per-octave dyadic Haar whitening summary at scale tau = 2**scale_power."""
+
+    scale_power: int
+    lag_samples: int
+    sigma: float
+    inner_product: float
+    template_energy: float
+    octave_snr: float
+
+
+@dataclass(frozen=True)
+class DyadicMatchedFilterResult:
+    """Combined overcomplete dyadic octave-whitened matched filter result."""
+
+    amplitude: float
+    standard_error: float
+    snr: float
+    octaves: tuple[OctaveBandSummary, ...]
+
+
+@dataclass(frozen=True)
+class MultichannelPVIResult:
+    """Dyadic Partial Variance of Increments (PVI) across multichannel vector series."""
+
+    scale_power: int
+    lag_samples: int
+    pvi: np.ndarray
+    robust_scale: float
+    peak_index: int
+    peak_pvi: float
+
+
+def undecimated_haar_detail(signal: np.ndarray, scale_power: int) -> np.ndarray:
+    """Compute shift-invariant (a trous) dyadic Haar detail coefficients at lag 2**scale_power.
+
+    For `tau = 2**scale_power`, returns:
+        W_j[x](t) = (sum_{m=0}^{tau-1} x[t+m] - sum_{m=tau}^{2*tau-1} x[t+m]) / sqrt(2 * tau)
+    for `0 <= t <= len(x) - 2*tau`, in O(N) time via cumulative sums.
+    """
+    return undecimated_dyadic_detail(signal, scale_power, vanishing_moments=1)
+
+
+def undecimated_dyadic_detail(
+    signal: np.ndarray,
+    scale_power: int,
+    *,
+    vanishing_moments: int = 2,
+) -> np.ndarray:
+    """Compute shift-invariant dyadic detail coefficients with 1 (Haar) or 2 (symmetric) vanishing moments.
+
+    - `vanishing_moments=1` (Haar, `[+1, -1] / sqrt(2*tau)`): annihilates constant offsets;
+      matched to sharp step discontinuities (heliospheric current sheets).
+    - `vanishing_moments=2` (symmetric 3-block `[-1, +2, -1] / sqrt(6*tau)`): annihilates both
+      constant offsets and linear slopes identically; suppresses smooth 1/f stellar or metric
+      drift by O((omega*tau)^2) for transit dips and ringdown echoes.
+    """
+    arr = np.asarray(signal, dtype=np.float64)
+    if arr.ndim != 1 or not np.isfinite(arr).all():
+        raise ValueError("signal must be a finite 1D array")
+    if type(scale_power) is not int or scale_power < 0:
+        raise ValueError("scale_power must be a nonnegative integer")
+    if vanishing_moments not in (1, 2):
+        raise ValueError("vanishing_moments must be 1 or 2")
+    tau = 1 << scale_power
+    span = (vanishing_moments + 1) * tau
+    if arr.size < span:
+        raise ValueError(f"signal length {arr.size} is shorter than span={span}")
+
+    csum = np.empty(arr.size + 1, dtype=np.float64)
+    csum[0] = 0.0
+    np.cumsum(arr, out=csum[1:])
+    n_out = arr.size - span + 1
+    b0 = csum[tau : tau + n_out] - csum[:n_out]
+    b1 = csum[2 * tau : 2 * tau + n_out] - csum[tau : tau + n_out]
+    if vanishing_moments == 1:
+        return (b0 - b1) / math.sqrt(float(2 * tau))
+    b2 = csum[3 * tau : 3 * tau + n_out] - csum[2 * tau : 2 * tau + n_out]
+    return (2.0 * b1 - b0 - b2) / math.sqrt(float(6 * tau))
+
+
+def dyadic_octave_matched_filter(
+    signal: np.ndarray,
+    template: np.ndarray,
+    *,
+    max_scale_power: int | None = None,
+    vanishing_moments: int = 2,
+    variance_floor: float = 1e-12,
+) -> DyadicMatchedFilterResult:
+    """Apply an overcomplete dyadic octave-whitened matched filter.
+
+    Each dyadic octave `j = 0, ..., J-1` estimates its own robust noise scale
+    `sigma_j = max(1.4826 * MAD(W_j[signal]), sqrt(variance_floor))`, whitening
+    power-law colored noise f^(-alpha) across octaves without matrix inversion.
+    Defaults to `vanishing_moments=2` so linear background slopes vanish identically.
+    """
+    sig = np.asarray(signal, dtype=np.float64)
+    tmpl = np.asarray(template, dtype=np.float64)
+    if sig.ndim != 1 or tmpl.shape != sig.shape:
+        raise ValueError("signal and template must be 1D arrays of equal length")
+    if not (np.isfinite(sig).all() and np.isfinite(tmpl).all()):
+        raise ValueError("signal and template must be finite")
+    if vanishing_moments not in (1, 2):
+        raise ValueError("vanishing_moments must be 1 or 2")
+    min_len = 2 * (vanishing_moments + 1)
+    if sig.size < min_len:
+        raise ValueError(f"signal length must be at least {min_len}")
+    if not (math.isfinite(variance_floor) and variance_floor > 0):
+        raise ValueError("variance_floor must be finite and positive")
+
+    block_mult = vanishing_moments + 1
+    max_possible = (sig.size // block_mult).bit_length() - 1
+    if max_scale_power is None:
+        # Leave at least 8 samples in the coarsest octave for a stable MAD estimate.
+        j_max = max(0, (sig.size // (8 * block_mult)).bit_length() - 1)
+    else:
+        if type(max_scale_power) is not int or not (0 <= max_scale_power <= max_possible):
+            raise ValueError(f"max_scale_power must be in 0..{max_possible}")
+        j_max = max_scale_power
+
+    sigma_floor = math.sqrt(variance_floor)
+    weighted_num = 0.0
+    weighted_den = 0.0
+    octaves: list[OctaveBandSummary] = []
+
+    for j in range(j_max + 1):
+        w_sig = undecimated_dyadic_detail(sig, j, vanishing_moments=vanishing_moments)
+        w_tmpl = undecimated_dyadic_detail(tmpl, j, vanishing_moments=vanishing_moments)
+        med = float(np.median(w_sig))
+        mad_sigma = float(MAD_TO_SIGMA * np.median(np.abs(w_sig - med)))
+        sigma = max(mad_sigma, sigma_floor)
+        inv_var = 1.0 / (sigma * sigma)
+        inner = float(np.dot(w_sig, w_tmpl))
+        energy = float(np.dot(w_tmpl, w_tmpl))
+        dof_weight = inv_var / float(block_mult << j)
+        weighted_num += dof_weight * inner
+        weighted_den += dof_weight * energy
+        oct_snr = (inner / (sigma * math.sqrt(energy))) if energy > 0 else 0.0
+        octaves.append(
+            OctaveBandSummary(
+                scale_power=j,
+                lag_samples=1 << j,
+                sigma=sigma,
+                inner_product=inner,
+                template_energy=energy,
+                octave_snr=float(oct_snr),
+            )
+        )
+
+    if weighted_den <= 0:
+        raise ValueError("template has zero energy across all dyadic octaves")
+
+    amplitude = weighted_num / weighted_den
+    se = 1.0 / math.sqrt(weighted_den)
+    return DyadicMatchedFilterResult(
+        amplitude=float(amplitude),
+        standard_error=float(se),
+        snr=float(amplitude / se),
+        octaves=tuple(octaves),
+    )
+
+
+def dyadic_multichannel_pvi(
+    channels: np.ndarray,
+    scale_power: int = 0,
+    *,
+    variance_floor: float = 1e-12,
+) -> MultichannelPVIResult:
+    """Compute robust dyadic Partial Variance of Increments (PVI) on a multichannel series.
+
+    For `channels` of shape `(N, C)` (for example `(Bx, By, Bz)` or the 12 dynamic channels
+    of `HELIOSPHERE_DYNAMIC_CHANNEL_NAMES`) and dyadic lag `tau = 2**scale_power`:
+        delta[t] = channels[t + tau] - channels[t]
+        norm[t]  = ||delta[t]||_2
+        PVI[t]   = norm[t] / robust_scale
+    where `robust_scale` uses the median increment norm so isolated current sheets or
+    boundary crossings do not inflate the background normalization.
+    """
+    arr = np.asarray(channels, dtype=np.float64)
+    if arr.ndim != 2 or arr.shape[1] < 1 or not np.isfinite(arr).all():
+        raise ValueError("channels must be a finite 2D array of shape (N, C)")
+    if type(scale_power) is not int or scale_power < 0:
+        raise ValueError("scale_power must be a nonnegative integer")
+    tau = 1 << scale_power
+    if arr.shape[0] <= tau:
+        raise ValueError(f"series length {arr.shape[0]} must exceed lag tau={tau}")
+    if not (math.isfinite(variance_floor) and variance_floor > 0):
+        raise ValueError("variance_floor must be finite and positive")
+
+    increments = arr[tau:] - arr[:-tau]
+    norms = np.linalg.norm(increments, axis=1)
+    med_norm = float(np.median(norms))
+    mad_norm = float(MAD_TO_SIGMA * np.median(np.abs(norms - med_norm)))
+    robust_scale = max(med_norm, mad_norm, math.sqrt(variance_floor))
+    pvi = norms / robust_scale
+    peak_idx = int(np.argmax(pvi))
+    return MultichannelPVIResult(
+        scale_power=scale_power,
+        lag_samples=tau,
+        pvi=pvi,
+        robust_scale=robust_scale,
+        peak_index=peak_idx,
+        peak_pvi=float(pvi[peak_idx]),
+    )
