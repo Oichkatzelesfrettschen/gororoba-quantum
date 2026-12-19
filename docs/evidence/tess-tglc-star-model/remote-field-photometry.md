@@ -312,6 +312,9 @@ sha256 checked against the host copy. The lines are, in order:
 
 Stages 3 and 4 ran from 02:23 to 14:58 UTC on 2026-12-19 and ended with
 `STAGE34-EXIT=0`; every field reached its last copy.
+[remote-field-tile-digests.tsv](remote-field-tile-digests.tsv) holds the
+sha256 of each of the 192 fetched tiles, so a fetch after the tiles are
+released can be checked byte for byte.
 
 ## Stage 3 and 4 runner repair (2026-12-19)
 
