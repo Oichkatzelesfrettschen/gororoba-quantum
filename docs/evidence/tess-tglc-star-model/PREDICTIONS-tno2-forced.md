@@ -86,3 +86,19 @@ time-reversed paths in sectors 12, 66, 93 and 104 (sector 93 on the 108-pixel sq
 
 Counts against: a forward peak offset by more than 2 pixels in sector 93 or 104 places the deficit in the path,
 clock or WCS; a peak below 5 times the scatter there places it in the photometry itself (star model or cleaning).
+
+## Addendum: complete-support geometry (written 2026-12-19 after the sector 19 and 59 TNO-2 scores, before the count)
+
+`path_photometry.matched_patch` sets to NaN, at each background bin 1.5 to 3 days from the current bin, a disk of
+radius 3 pixels about the path position at that bin, and a pixel of the 11-pixel patch needs a finite background
+on both sides. For a rate r (pixels per day) along a straight track, the pixels at along-track distance d with
+3r - 3 <= d <= 1.5r + 3 fall inside the disk at every later background bin. The complete-patch rule therefore
+fails whenever that band reaches the patch, independent of the image.
+
+- G1: a count of complete-support target bins computed from the bin times and the projected path alone, with
+  the pixel mask ignored, equals the measured count wherever the mask leaves every patch whole (ED138 sectors 12,
+  39, 66 and 104; TNO-2 sectors 19, 59 and 73), within the bins at the square's edge.
+- G2: the geometry count is zero in ED138 sector 104 and TNO-2 sector 19.
+
+Counts against: a geometry count of zero where the measured count is positive, or a geometry count far above the
+measured count where the mask leaves every patch whole, refutes the band as the cause.

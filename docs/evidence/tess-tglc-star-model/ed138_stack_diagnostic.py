@@ -13,6 +13,7 @@ leaves whole. OUT receives stack.npz and summary.tsv.
 """
 
 import sys
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -37,7 +38,10 @@ def cleaned(t, residual, mask):
         near = (abs(dt) >= 1.5) & (abs(dt) <= 3)
         if not ((near & (dt < 0)).any() and (near & (dt > 0)).any()):
             continue
-        out[j] = a[j] - np.nanmedian(a[near], axis=0)
+        with warnings.catch_warnings():
+            # A pixel masked in every neighboring bin has no background; it stays NaN.
+            warnings.filterwarnings("ignore", message="All-NaN slice encountered")
+            out[j] = a[j] - np.nanmedian(a[near], axis=0)
     return out
 
 
@@ -47,7 +51,9 @@ def path_stack(clean, xy):
         i, j = round(u), round(v)
         if HALF <= i < clean.shape[2] - HALF and HALF <= j < clean.shape[1] - HALF:
             boxes.append(frame[j - HALF : j + HALF + 1, i - HALF : i + HALF + 1])
-    return np.nanmean(np.array(boxes), axis=0), len(boxes)
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", message="Mean of empty slice")
+        return np.nanmean(np.array(boxes), axis=0), len(boxes)
 
 
 def peak(image):
@@ -103,3 +109,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
