@@ -274,6 +274,29 @@ its four fields: its retained target crop is a 146-pixel cutout in its
 own layout, so `target_path` has no 140-pixel crop for it, and the
 offset between the two frames is unverified.
 
+## Field tables
+
+Each finished field's runner output lands here byte for byte, with its
+sha256 checked against the host copy. The lines are, in order:
+
+1. `crop_gate`, then `shared_sources` and `registration`.
+2. `field_stage`, with these columns:
+   - the literal gate;
+   - the admitted bins;
+   - the admitted-bin gate and its two medians;
+   - the template term;
+   - registration;
+   - the forward and reverse null contrasts.
+3. One `injection` or `injection_gate_failed` line per offset and
+   level. An `injection` line holds the measured response at the track,
+   at -8 and at +8 px, then the leakage and the injection-only response.
+
+| Field | Runner | Table | sha256 |
+|---|---|---|---|
+| 12 3 405/181 | 82a188db | [remote-field-12-3-405-181.tsv](remote-field-12-3-405-181.tsv) | 40738f57...79c2 |
+
+The remaining fields are scored together once stage 4 ends.
+
 ## Stage 3 and 4 runner repair (2026-12-19)
 
 The first stage 3 and 4 runner (sha256 82a188db) stopped two fields at
