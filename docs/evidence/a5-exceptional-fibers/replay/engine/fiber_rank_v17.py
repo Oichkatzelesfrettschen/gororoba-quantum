@@ -105,9 +105,9 @@ Input boundary: every polynomial must match the expanded signed-monomial grammar
 between factors, `^` before exponents, variable names from the ring line); any other string stops the run. Singular's
 `write` emits that form only with `short=0` set in the current ring, which the quotient export sets before each write.
 
-Usage: fiber_rank_v17.py HEADER D N [--no-split] [--direct] [--quotient] [--chunk ROWS] [--reduce-batch ROWS] [--export-dir DIR]
-    [--export-chunks C] [--adopt-export] [--export-only] [--max-gb G] [--k2-receipt RECEIPT] [--checks C]
-    [--echelon flint|compact|gpu] [--stream-products]
+Usage: fiber_rank_v17.py HEADER D N [--no-split] [--direct] [--quotient] [--chunk ROWS] [--reduce-batch ROWS]
+    [--export-dir DIR] [--export-chunks C] [--adopt-export] [--export-only] [--max-gb G]
+    [--k2-receipt RECEIPT] [--checks C] [--echelon flint|compact|gpu] [--stream-products]
 HEADER is a Singular file with lines `ring r=P,(vars),dp;`, `ideal J=...;` and `ideal G=...;`.
 Prints one JSON object.
 """
@@ -1586,7 +1586,9 @@ def quotient_rank(a: argparse.Namespace, p: int, names: list[str], gens: list[np
     t0 = time.time()
     batched = a.echelon == "compact"
     W: dict[int, CompactEchelon] = {
-        b: BatchedEchelon(len(cols[b]), p, "compact", a.reduce_batch) if batched else CompactEchelon(len(cols[b]), p, a.echelon)
+        b: BatchedEchelon(len(cols[b]), p, "compact", a.reduce_batch)
+        if batched
+        else CompactEchelon(len(cols[b]), p, a.echelon)
         for b in blocks
     }
     buf = BatchBuffer(W, p, a.reduce_batch if batched else a.chunk, a.chunk)
@@ -1770,7 +1772,9 @@ def main() -> None:
     if (a.stream_products or a.echelon in ("compact", "gpu")) and p >= PMAX:
         raise SystemExit(f"--stream-products and --echelon compact|gpu need an odd prime below {PMAX}, not {p}")
     if a.d < 0 or a.N < 1 or a.chunk < 1 or a.reduce_batch < 1 or a.export_chunks < 1 or a.operator_cache_gb < 0:
-        raise SystemExit("need d >= 0, N >= 1, --chunk >= 1, --reduce-batch >= 1, --export-chunks >= 1 and --operator-cache-gb >= 0")
+        raise SystemExit(
+            "need d >= 0, N >= 1, --chunk >= 1, --reduce-batch >= 1, --export-chunks >= 1 and --operator-cache-gb >= 0"
+        )
     if (a.export_dir or a.adopt_export or a.export_chunks > 1 or a.export_only) and not a.quotient:
         raise SystemExit("--export-dir, --export-chunks, --adopt-export and --export-only need --quotient")
     if a.k2_receipt and not a.quotient:
