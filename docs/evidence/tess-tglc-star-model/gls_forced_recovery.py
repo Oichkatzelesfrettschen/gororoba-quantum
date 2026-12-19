@@ -156,6 +156,9 @@ def calibrated(table):
         result[f"{name}_null_scatter"] = scale
         result[f"{name}_forward"] = (float(forward[0][column]) - centre) / scale
         result[f"{name}_reverse"] = (float(reverse[0][column]) - centre) / scale
+        # The tail of the null: the largest offset score and how many offsets reach the forward S/N.
+        result[f"{name}_offset_max"] = (float(np.max(null)) - centre) / scale
+        result[f"{name}_offsets_at_or_above"] = int(np.sum(null >= float(forward[0][column])))
     return result
 
 
@@ -165,14 +168,18 @@ def score(tables):
         "ivw_null_scatter",
         "ivw_forward",
         "ivw_reverse",
+        "ivw_offset_max",
+        "ivw_offsets_at_or_above",
         "walsh_null_scatter",
         "walsh_forward",
         "walsh_reverse",
+        "walsh_offset_max",
+        "walsh_offsets_at_or_above",
     ]
     print("\t".join(["table", *keys]))
     for table in tables:
         result = calibrated(table)
-        print("\t".join([table, *(f"{result[k]:.3f}" if k != "nan_tracks" else str(result[k]) for k in keys)]))
+        print("\t".join([table, *(str(result[k]) if isinstance(result[k], int) else f"{result[k]:.3f}" for k in keys)]))
 
 
 def main():

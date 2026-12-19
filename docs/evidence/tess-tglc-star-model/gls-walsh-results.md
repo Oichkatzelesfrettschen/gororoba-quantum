@@ -46,14 +46,38 @@ Hypothesis: the wider 1.5 to 5.0 day background window restores background suppo
 limit of 2.67 pixels per day, and the inverse-variance patch weights add the rest; a GLS run with the 1.5 to 3.0 day
 window, scored both ways, separates the two.
 
+## The tail of the offset null
+
+The calibrated score divides by a MAD scale, which a heavy tail of the offset null leaves small. The largest offset
+score of each field and the number of offset tracks whose S/N reaches the forward S/N (columns `*_offset_max` and
+`*_offsets_at_or_above` of scores.tsv) read that tail directly:
+
+| Field | IVW forward | largest IVW offset | offsets at or above | Walsh forward | largest Walsh offset | offsets at or above |
+|---|---:|---:|---:|---:|---:|---:|
+| ED138 39 | 10.08 | 3.98 | 0 | 7.59 | 4.02 | 0 |
+| ED138 66 | 8.63 | 3.21 | 0 | 6.48 | 3.03 | 0 |
+| 2010 WD81 19 | 5.17 | 6.51 | 1 | 4.90 | 3.05 | 0 |
+| 2010 WD81 59 | 2.49 | 2.74 | 1 | 4.74 | 8.28 | 3 |
+| 2010 WD81 73 | 3.36 | 3.38 | 1 | 1.60 | 3.57 | 5 |
+| 2010 WD81 combined | 2.68 | 2.68 | 1 | 4.94 | 3.48 | 0 |
+
+ED138 tops all 84 offsets on both statistics in both sectors. 2010 WD81 tops them only on the Walsh statistic in
+sector 19 and in the combination, a rank of 1 in 85 (a one-sided rank p-value of 1/85 each, before any correction for
+the two statistics and four tables); on the IVW statistic an offset track reaches or passes it in every table, and in
+sector 19 one offset scores 6.51 against the forward 5.17. The refutation of G-W4 holds by its pre-registered
+threshold, and the rank reading shows that threshold, set on a MAD scale, overstates the evidence: in these spent
+sectors the GLS pipeline separates 2010 WD81 from its offset null only on the Walsh statistic, at the rank limit
+of 84 offsets.
+
 ## The combination
 
 The concatenated combination weights each bin by its inverse variance. Sector 59 carries forward standard errors 12.5
 and 9.6 times smaller than sectors 19 and 73 (8.3e-8, 1.04e-6 and 7.9e-7) and amplitudes 13.7 and 7.0 times
 smaller, so it holds 98 percent of the weight, and the combination scores 2.68, close to sector 59 alone. Its variance model
 also understates its offset scatter most (12.3 times, against 3.9 and 4.2). Hypothesis: the amplitude scale of
-sector 59 differs from the other two through the flux normalization of its frames or of its ePSF grid; the median
-ePSF kernel sum and the flux unit of each sector's cube separate the candidates. A combination of per-sector calibrated scores,
+sector 59 differs from the other two through the flux normalization of its frames or of its ePSF grid, so the
+concatenated combination may mix units; the median ePSF kernel sum and the flux unit of each sector's cube, neither
+measured yet, separate the candidates. A combination of per-sector calibrated scores,
 (5.17 + 2.49 + 3.36) / sqrt(3) = 6.36, is a post hoc proposal from these same numbers (hypothesis): it needs a
 prediction and fields outside these three sectors before it carries weight, and the ED138 sectors 12, 93 and 104
 are the available controls.
