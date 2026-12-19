@@ -8,9 +8,11 @@ matched_patch (gororoba_quantum/tess/path_photometry.py) blanks a radius-3 disk 
 bin 1.5 to 3 days away and needs, for each pixel of the 11-pixel patch, a finite background on both sides. On an
 all-finite image with no pixel mask the same rule depends only on the bin times and the projected path; this
 script applies it there and prints, for the forward target track, the bins inside the square, the complete-support
-bins, the partial-support bins (at least 60 valid pixels), the median rate in pixels per day and the track angle.
+bins, the partial-support bins (at least 60 valid pixels), the same two counts with the pixel mask applied, the median
+rate in pixels per day and the track angle.
 """
 
+import os
 import sys
 from pathlib import Path
 
@@ -20,7 +22,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 
-def valid_counts(t, path, size):
+def valid_counts(t, path, size, mask=None):
     yy, xx = np.indices((11, 11))
     complete = partial = inside = 0
     for index, (u, v) in enumerate(path):
@@ -35,33 +37,48 @@ def valid_counts(t, path, size):
             continue
         pos = path[use]
         blank = (xx + i - 5 - pos[:, 0, None, None]) ** 2 + (yy + j - 5 - pos[:, 1, None, None]) ** 2 <= 9
-        ok = (~blank[left]).any(0) & (~blank[~left]).any(0)
+        ok = np.ones((11, 11), bool)
+        if mask is not None:
+            blank |= mask[use, j - 5 : j + 6, i - 5 : i + 6]
+            ok = ~mask[index, j - 5 : j + 6, i - 5 : i + 6]
+        ok &= (~blank[left]).any(0) & (~blank[~left]).any(0)
         complete += bool(ok.all())
         partial += bool(ok.sum() >= 60)
     return inside, complete, partial
 
 
-def report(label, t, path, size):
+def report(label, t, path, size, mask):
     inside, complete, partial = valid_counts(t, path, size)
+    _, masked_complete, masked_partial = valid_counts(t, path, size, np.broadcast_to(mask, (len(t), size, size)))
     step = np.diff(path, axis=0) / np.diff(t)[:, None]
     rate = float(np.median(np.hypot(step[:, 0], step[:, 1])))
     along = path[-1] - path[0]
     angle = float(np.degrees(np.arctan2(along[1], along[0])))
-    print(label, inside, complete, partial, round(rate, 3), round(angle, 1), sep="\t")
+    print(label, inside, complete, partial, masked_complete, masked_partial, round(rate, 3), round(angle, 1), sep="\t")
 
 
 def ed138(n):
     from paired_fields import ephemeris, prepare
 
-    size = 108 if n == 93 else 140
-    field = prepare(n, size)
-    if field is None:
-        raise SystemExit(f"{n} excluded")
-    data, w = field
-    times, pos = ephemeris(n)
-    t = data["time"]
+    if n == 39:
+        from sector39 import load_source
+
+        here = Path.cwd()
+        os.chdir(here.parent.parent)
+        src = load_source()
+        times, pos = ephemeris(n)
+        os.chdir(here)
+        t, w, size, mask = src.time, src.wcs, src.flux.shape[1], src.pixel_mask
+    else:
+        size = 108 if n == 93 else 140
+        field = prepare(n, size)
+        if field is None:
+            raise SystemExit(f"{n} excluded")
+        data, w = field
+        t, mask = data["time"], data["mask"]
+        times, pos = ephemeris(n)
     path = w.all_world2pix(np.stack([np.interp(t, times, c) for c in pos.T], 1), 0)
-    report(f"ed138-{n}", t, path, size)
+    report(f"ed138-{n}", t, path, size, mask)
 
 
 def tno2(out, n):
@@ -72,11 +89,11 @@ def tno2(out, n):
         raise SystemExit(f"{n} excluded")
     times, pos = tf.ephemeris(out / str(n) / "ephem.json")
     path = src.wcs.all_world2pix(np.stack([np.interp(src.time, times, c) for c in pos.T], 1), 0)
-    report(f"tno2-{n}", src.time, path, tf.SIZE)
+    report(f"tno2-{n}", src.time, path, tf.SIZE, src.pixel_mask)
 
 
 if __name__ == "__main__":
-    print("field\tbins_inside\tcomplete\tpartial\trate_px_per_day\tangle_deg")
+    print("field\tbins_inside\tcomplete\tpartial\tmasked_complete\tmasked_partial\trate_px_per_day\tangle_deg")
     if sys.argv[1] == "ed138":
         ed138(int(sys.argv[2]))
     else:
