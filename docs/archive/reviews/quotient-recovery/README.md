@@ -24,8 +24,11 @@ Readers, per the owner's ruling of 2026-12-18 (codex is out of usage until 2026-
 
 ## Conjectures
 
-- Rank splitting of the full A5 control (agy): the control observation splits into the scalar and sector ranks the note computes, at every level.
-- Rank constancy on `H_5` fibers (Muse): the Gram rank is constant on each fiber of the observation.
+The two readers posit opposite outcomes for the same test, so one exact rank computation separates them.
+
+- agy: in `A_5` some zero divisor `x` with nonzero `V` and `W_0 = span(e_8, e_24)` components and `x_0 = x_16 = 0` has an `H_5`-fiber partner `y` (negating `W_0`, fixing `V`) with `rank L_x < 32` and `rank L_y = 32`. Falsifier: `det L_x` on `V + W_0` invariant under the reflection of `(e_8, e_24)`.
+- Muse: `rank L_x` is constant on every full `H_5` sector-sign fiber. Falsifier: one integer `x` and sector sign flip `y` with `rank L_x ≠ rank L_y`.
+- Cheapest test, from both: flip the `W_0` signs of sampled integer zero divisors and compare exact FLINT ranks through `left_mult_matrix_exact`; one rank change refutes Muse's conjecture and one rank-32 partner settles agy's. The audit pair `e1+e2+e9±e10` (ranks 16 and 12) is a lead, conditional on `e10` forming a sector of its own in that support.
 
 ## Measured
 
