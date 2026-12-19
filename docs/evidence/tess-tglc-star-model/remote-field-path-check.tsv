@@ -1,0 +1,5 @@
+sector	ccd	first	points	max_abs_px	mean_dx	mean_dy	sd_dx	sd_dy	pass
+12	2	1844/1365	559	0.1038	-0.0672	-0.0691	0.0271	0.0174	True
+66	2	617/1858	579	0.0519	-0.0145	0.0424	0.0175	0.0060	True
+104	3	1299/1394	634	0.0766	0.0035	0.0616	0.0145	0.0075	True
+path_check	True

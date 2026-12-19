@@ -1,0 +1,22 @@
+trajectory [21.99100157 70.5303633 ] [96.42162615 74.21645762]
+catalog 668392
+stars 346227
+crop_gate	12	3	45/1441	False	1.151691	0.859005
+shared_sources	0	0
+registration	True	-
+field_stage	False	98	True	0.999565	0.998119	0.999492	True	nan	0.06864
+injection_gate_failed	-24.0	0.5	effective bins	98	8.62	0.9742/109.6
+injection_gate_failed	-12.0	0.5	effective bins	98	29.51	1.251/21.12
+injection	0.0	0.5	0.99080	-0.00112	-0.00059	0.00112	0.99272
+injection	12.0	0.5	0.99177	-0.00089	-0.00074	0.00089	0.99264
+injection	24.0	0.5	0.99050	-0.00107	0.00013	0.00107	0.99283
+injection_gate_failed	-24.0	1.0	effective bins	98	8.62	0.9742/109.6
+injection_gate_failed	-12.0	1.0	effective bins	98	29.51	1.251/21.12
+injection	0.0	1.0	0.99033	-0.00114	-0.00059	0.00114	0.99271
+injection	12.0	1.0	0.99177	-0.00091	-0.00074	0.00091	0.99267
+injection	24.0	1.0	0.99070	-0.00102	0.00454	0.00454	0.99284
+injection_gate_failed	-24.0	2.0	effective bins	98	8.62	0.9742/109.6
+injection_gate_failed	-12.0	2.0	effective bins	98	29.51	1.251/21.12
+injection	0.0	2.0	0.98858	-0.00360	0.00532	0.00532	0.99272
+injection	12.0	2.0	0.99177	-0.00090	-0.00074	0.00090	0.99268
+injection	24.0	2.0	0.99065	-0.00105	0.00234	0.00234	0.99288

@@ -1,0 +1,16 @@
+fit	bins	count	rms_z	robust_z	median_variance_ratio	raw_spread	signed_median
+0	edge	1008	3.046	2.278	0.685	1.872	0.024
+0	interior	10500	2.000	1.113	1.029	1.155	0.000
+0	run_start	504	3.151	2.325	0.855	2.149	-0.003
+0	run_end	504	2.936	2.221	0.557	1.589	0.091
+0	understatement_edge_over_interior	3.95
+1	edge	1008	3.049	2.300	0.687	1.838	0.034
+1	interior	10500	2.002	1.115	1.028	1.149	0.000
+1	run_start	504	3.160	2.324	0.859	2.161	-0.021
+1	run_end	504	2.934	2.228	0.551	1.568	0.088
+1	understatement_edge_over_interior	3.83
+fit	bins	count	median_empirical_over_stated
+0	edge	12	100.833
+0	interior	125	19.744
+1	edge	12	102.750
+1	interior	125	19.740

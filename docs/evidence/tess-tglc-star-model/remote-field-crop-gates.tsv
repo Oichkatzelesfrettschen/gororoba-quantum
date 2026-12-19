@@ -1,0 +1,16 @@
+crop_gate	12	3	45/1441	False	1.151691	0.859005
+crop_gate	12	3	765/541	True	1.031357	0.966665
+crop_gate	12	3	405/181	True	0.992618	1.002566
+crop_gate	12	3	1665/1801	True	1.046589	0.951019
+crop_gate	39	4	585/1621	skip	no_retained_target_crop
+crop_gate	39	1	945/1261	skip	no_retained_target_crop
+crop_gate	39	4	405/1261	skip	no_retained_target_crop
+crop_gate	39	4	45/1261	skip	no_retained_target_crop
+crop_gate	66	4	765/721	False	1.043044	0.946695
+crop_gate	66	1	1305/1	True	0.998061	0.998001
+crop_gate	66	1	45/901	True	0.997896	0.994044
+crop_gate	66	4	1485/1	True	1.006298	0.990784
+crop_gate	104	4	1665/1801	False	0.945362	1.042491
+crop_gate	104	1	225/1801	True	1.018192	0.972171
+crop_gate	104	1	225/1621	True	1.020903	0.969474
+crop_gate	104	1	585/1621	True	1.019197	0.978176
