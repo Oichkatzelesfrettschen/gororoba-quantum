@@ -24,7 +24,7 @@ sys.path.insert(0, str(HERE.parents[2] / "gororoba_quantum"))
 import parallel  # noqa: E402
 from tess.dyadic_calibration import ivw_matched_amplitude, walsh_hadamard_null_calibration  # noqa: E402
 from tess.effective_psf import get_psf  # noqa: E402
-from tess.gls_photometry import gls_track_stack  # noqa: E402
+from tess.gls_photometry import gls_track_amplitudes  # noqa: E402
 from tess.star_subtract import fit_cube, subtract_star_model  # noqa: E402
 
 OFFSETS = np.r_[0.0, np.linspace(-48, -8, 42), np.linspace(8, 48, 42)]
@@ -43,11 +43,8 @@ def residual(src):
 
 
 def _stack(curve, a, t, grid):
-    try:
-        result = gls_track_stack(a, t, curve, grid)
-    except ValueError:
-        return np.full(len(t), np.nan), np.full(len(t), np.nan)
-    return result.amplitudes, result.variances
+    # The per-bin amplitudes survive a track too sparse for one statistic; summary() reports each statistic alone.
+    return gls_track_amplitudes(a, t, curve, grid)
 
 
 def summary(amplitudes, variances):
@@ -136,7 +133,8 @@ def calibrated(table):
     """Score the forward and reversed tracks of one table against its 84 offset tracks.
 
     The score is (S/N - median of the offset S/N) / (1.4826 MAD of the offset S/N), for the IVW S/N and for the
-    Walsh high-sequency S/N; an offset track with a NaN S/N leaves the null and is counted.
+    Walsh high-sequency S/N; an offset track with a NaN S/N leaves that null, and a track with a NaN in either
+    statistic is counted.
     """
     rows = [line.split("\t") for line in Path(table).read_text().splitlines()[1:]]
     forward = [r for r in rows if r[0] == "forward" and float(r[1]) == 0.0]
@@ -144,7 +142,7 @@ def calibrated(table):
     reverse = [r for r in rows if r[0] == "reverse"]
     if len(forward) != 1 or len(reverse) != 1 or len(offsets) != len(OFFSETS) - 1:
         raise ValueError(f"{table}: expected one forward, one reverse and {len(OFFSETS) - 1} offset rows")
-    result = {"nan_tracks": sum(not np.isfinite(float(r[4])) for r in rows)}
+    result = {"nan_tracks": sum(not (np.isfinite(float(r[4])) and np.isfinite(float(r[6]))) for r in rows)}
     for column, name in ((4, "ivw"), (6, "walsh")):
         null = np.array([float(r[column]) for r in offsets])
         null = null[np.isfinite(null)]

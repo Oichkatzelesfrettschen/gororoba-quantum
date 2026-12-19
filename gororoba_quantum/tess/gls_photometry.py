@@ -164,7 +164,7 @@ def gls_matched_patch(
     return patch, pixel_var
 
 
-def gls_track_stack(
+def gls_track_amplitudes(
     a: np.ndarray,
     t: np.ndarray,
     path: np.ndarray,
@@ -175,10 +175,14 @@ def gls_track_stack(
     exclusion_radius_px: float = 3.0,
     allow_partial: bool = True,
     variance_floor: float = 1e-12,
-) -> SectorStackResult:
-    """Measure per-bin GLS amplitudes along a detector path and apply IVW + Walsh calibration."""
+) -> tuple[np.ndarray, np.ndarray]:
+    """Measure the per-bin GLS amplitude and its variance along a detector path; NaN marks a bin without support."""
     if a.ndim != 3 or len(t) != a.shape[0] or path.shape != (len(t), 2):
         raise ValueError("inconsistent cube, time, or path geometry")
+    if not (np.isfinite(t).all() and np.all(np.diff(t) > 0)):
+        raise ValueError("bin times must be finite and strictly increasing; the Walsh order is the time order")
+    if not np.isfinite(path).all():
+        raise ValueError("path must be finite")
     if kernel_grid.shape != (23, 23) or not np.isfinite(kernel_grid).all():
         raise ValueError("kernel_grid must be a finite 23x23 ePSF grid")
 
@@ -211,7 +215,33 @@ def gls_track_stack(
         if fit is not None:
             amps[index] = fit.amplitude
             variances[index] = fit.variance
+    return amps, variances
 
+
+def gls_track_stack(
+    a: np.ndarray,
+    t: np.ndarray,
+    path: np.ndarray,
+    kernel_grid: np.ndarray,
+    *,
+    t_min_days: float = 1.5,
+    t_max_days: float = 5.0,
+    exclusion_radius_px: float = 3.0,
+    allow_partial: bool = True,
+    variance_floor: float = 1e-12,
+) -> SectorStackResult:
+    """Measure per-bin GLS amplitudes along a detector path and apply IVW + Walsh calibration."""
+    amps, variances = gls_track_amplitudes(
+        a,
+        t,
+        path,
+        kernel_grid,
+        t_min_days=t_min_days,
+        t_max_days=t_max_days,
+        exclusion_radius_px=exclusion_radius_px,
+        allow_partial=allow_partial,
+        variance_floor=variance_floor,
+    )
     ivw = ivw_matched_amplitude(amps, variances)
     walsh = walsh_hadamard_null_calibration(amps, variances)
     return SectorStackResult(amplitudes=amps, variances=variances, ivw=ivw, walsh=walsh)

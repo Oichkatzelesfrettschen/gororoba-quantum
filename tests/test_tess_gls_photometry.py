@@ -13,6 +13,7 @@ from scipy.ndimage import map_coordinates
 from tess.dyadic_calibration import self_exclusion_band
 from tess.gls_photometry import (
     gls_patch_amplitude,
+    gls_track_amplitudes,
     gls_track_stack,
     multisector_ivw_combine,
 )
@@ -176,3 +177,10 @@ class TestTessGLSPhotometry(unittest.TestCase):
         # Exact inverse-variance scaling across 3 equal-depth sectors yields sqrt(3) gain.
         self.assertAlmostEqual(combined.ivw.snr / mean_single_snr, np.sqrt(3.0), delta=0.10)
         self.assertGreater(combined.walsh.snr_high_sequency, 15.0)
+
+    def test_track_amplitudes_require_time_order(self) -> None:
+        t = np.array([0.0, 0.5, 0.25, 1.0])
+        cube = np.zeros((4, 21, 21))
+        path = np.full((4, 2), 10.0)
+        with self.assertRaisesRegex(ValueError, "strictly increasing"):
+            gls_track_amplitudes(cube, t, path, np.ones((23, 23)))

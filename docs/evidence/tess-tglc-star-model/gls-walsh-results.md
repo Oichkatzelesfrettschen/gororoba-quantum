@@ -26,6 +26,11 @@ scatter (1.4826 MAD) of the 84 offset S/N and the calibrated forward and reverse
 
 ## Outcomes
 
+PREDICTIONS-gls-walsh.md defines both statistics and states G-W3 and G-W4 for "the calibrated forward score"
+without naming one; the table reads them on the IVW score, the first statistic the predictions define. The Walsh
+column gives the same verdicts: G-W3 holds (7.59 and 6.48, reverses -1.09 and 0.47) and G-W4 fails in sectors 19
+and 59 and in the combination (4.90, 4.74 and 4.94, reverses inside (-3, 3)), while sector 73 scores 1.60.
+
 | Prediction | Outcome |
 |---|---|
 | G-W1: offset IVW scatter above 2 in every field | holds: 3.1 to 12.3; the per-pixel variance understates the noise of the offset tracks by these factors |
@@ -42,9 +47,12 @@ window, scored both ways, separates the two.
 
 ## The combination
 
-The concatenated combination weights each bin by its per-pixel variance, and that variance understates the offset
-scatter by 3.9, 12.3 and 4.2 times in sectors 19, 59 and 73. Sector 59 therefore dominates the weights, and the
-combination scores 2.68, close to sector 59 alone. A combination of per-sector calibrated scores,
+The concatenated combination weights each bin by its inverse variance. Sector 59 carries amplitudes and standard
+errors about 13 times smaller than sectors 19 and 73 (forward standard errors 8.3e-8, 1.04e-6 and 7.9e-7), so it
+holds about 98 percent of the weight, and the combination scores 2.68, close to sector 59 alone. Its variance model
+also understates its offset scatter most (12.3 times, against 3.9 and 4.2). Hypothesis: the amplitude scale of
+sector 59 differs from the other two through the flux normalization of its frames or of its ePSF grid; the median
+ePSF kernel sum and the flux unit of each sector's cube separate the candidates. A combination of per-sector calibrated scores,
 (5.17 + 2.49 + 3.36) / sqrt(3) = 6.36, is a post hoc proposal from these same numbers (hypothesis): it needs a
 prediction and fields outside these three sectors before it carries weight, and the ED138 sectors 12, 93 and 104
 are the available controls.
