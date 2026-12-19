@@ -7,10 +7,13 @@ import unittest
 import numpy as np
 
 from tess.dyadic_calibration import (
+    _walsh_sequencies,
+    fwht_1d,
     ivw_matched_amplitude,
     self_exclusion_band,
     walsh_hadamard_null_calibration,
 )
+from tess.path_photometry import matched_patch
 
 
 class TestTessDyadicCalibration(unittest.TestCase):
@@ -67,6 +70,22 @@ class TestTessDyadicCalibration(unittest.TestCase):
         self.assertTrue(self_exclusion_band(2.649, track_angle_deg=-179.4).kills_complete_support)
         self.assertFalse(self_exclusion_band(5.70).kills_complete_support)
 
+    def test_band_matches_matched_patch_on_a_synthetic_track(self) -> None:
+        # Three-hour bins over twelve days; lags 1.5 and 3.0 days fall on bins, so the sampled
+        # window ends coincide with the continuous ones and the two verdicts must agree.
+        t = np.arange(96) * 0.125
+        index = 48
+        cube = np.ones((len(t), 81, 81))
+        cases = {(3.1, 35.0): True, (2.777, -38.3): True, (2.649, 180.0): True, (5.7, 0.0): False, (2.736, 179.6): None}
+        for (rate, angle), expected in cases.items():
+            step = rate * np.array([np.cos(np.radians(angle)), np.sin(np.radians(angle))])
+            path = 40.0 + (t - t[index])[:, None] * step[None, :]
+            killed = matched_patch(cube.copy(), t, index, path, 40, 40) is None
+            band = self_exclusion_band(rate, track_angle_deg=angle)
+            self.assertEqual(killed, band.kills_complete_support, (rate, angle))
+            if expected is not None:
+                self.assertEqual(killed, expected, (rate, angle))
+
     def test_clearing_threshold_is_an_infimum(self) -> None:
         for rate, angle in ((2.20, 0.0), (3.1, 35.0), (2.777, -38.3)):
             threshold = self_exclusion_band(rate, track_angle_deg=angle).min_t_max_to_clear_days
@@ -84,3 +103,12 @@ class TestTessDyadicCalibration(unittest.TestCase):
         noise = 0.3 * np.cos(2.0 * np.pi * 29.0 * idx / n) + 0.2 * np.sin(2.0 * np.pi * 23.0 * idx / n)
         biased = walsh_hadamard_null_calibration(0.5 + noise - np.mean(noise), np.ones(n))
         self.assertGreater(biased.snr_high_sequency, 8.0)
+
+    def test_fwht_and_sequency_match_the_hadamard_matrix(self) -> None:
+        hadamard = np.ones((1, 1))
+        for _ in range(4):
+            hadamard = np.block([[hadamard, hadamard], [hadamard, -hadamard]])
+        x = np.cos(np.arange(16) * 0.7) + 0.1 * np.arange(16)
+        np.testing.assert_allclose(fwht_1d(x), hadamard @ x, atol=1e-12)
+        changes = np.sum(hadamard[:, 1:] != hadamard[:, :-1], axis=1)
+        np.testing.assert_array_equal(_walsh_sequencies(16), changes)

@@ -2,7 +2,7 @@
 
 Tier T2. Readers on one brief (docs/local/briefs/tno2-dyadic-calibration.md, ignored): agy on gemini-4-neon-low read
 head 8c3f6e84f; opencode-go/subq-savant-1.4-free read head c78a6beec; the Advisor read last. The hosted Codex round
-is omitted (owner, 2026-12-18; Codex usage spent until 2026-12-21). Fixes land in c78a6beec and 4eeb3c7aa.
+is omitted (owner, 2026-12-18; Codex usage spent until 2026-12-21). Fixes land in c78a6beec, 4eeb3c7aa and the commit that adds the matched_patch agreement test; a short agy pass reads c78a6beec..HEAD.
 
 ## agy (gemini-4-neon-low)
 
@@ -31,4 +31,17 @@ is omitted (owner, 2026-12-18; Codex usage spent until 2026-12-21). Fixes land i
 | 8. Bentness computed only to n = 6 | survives: the test reaches n = 7; the proof is PROOF-284 |
 | 9. Cariow count proved only at D = 16 | survives: docstring states it |
 | 10. visibility_ratio is a probability ratio | survives: annotated |
+| fwht_1d and _walsh_sequencies untested | survives: checked against the Hadamard matrix and its sign-change counts |
+| linear_twist_mismatches untested; row-sum test tautological | survives: the distance multiset follows from the spectrum, and row sums come from cd_sign directly |
+| The Statevector test duplicates tests/gororoba_quantum/test_coherent_algebra_probes.py | survives: removed here |
+| No test calls matched_patch | survives: a synthetic track compares the predicate with matched_patch on five rates and angles |
+| The correlated-background case is untested | boundary: the docstring states it; the paired offset and reversed controls of PR 1311 measure it on data |
 | Serial loops, duplicated window constants, separate PRs | boundary: the loops are O(N log N) bit operations and a 128 x 128 table; the window constants mirror path_photometry.py defaults; the PR scope follows the owner's handoff |
+
+## Advisor
+
+| Finding | Disposition |
+|---|---|
+| The predicate never met matched_patch | survives: the synthetic-track test, agreement on all five cases |
+| The discrete-lag sentence is reversed; the pixel-centred limit is unstated | survives: docstring corrected |
+| Undisposed Savant items, unread repair commit, stale PR body, missing inbound link | survives: dispositions above, an agy pass on the repair diff, the body rewritten, an index row in docs/archive/reviews/README.md |

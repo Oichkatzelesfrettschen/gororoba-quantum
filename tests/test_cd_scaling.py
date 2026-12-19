@@ -9,7 +9,6 @@ import numpy as np
 
 from cd_core import cd_sign
 from cd_scaling import cd_sign_bent_and_associator_profile, cd_sign_table_2d_walsh_spectrum
-from coherent_cd_sign import associator_return
 
 
 def _associator_agreements(bits: int) -> int:
@@ -22,27 +21,28 @@ def _associator_agreements(bits: int) -> int:
 
 
 class TestCdScaling(unittest.TestCase):
-    def test_sign_table_is_bent_and_matches_cariow_row_sum_law(self) -> None:
+    def test_sign_table_is_bent_with_its_row_sums(self) -> None:
         for bits in range(1, 8):
             dim = 1 << bits
             w2, row_l1 = cd_sign_table_2d_walsh_spectrum(bits)
             np.testing.assert_allclose(np.abs(w2), float(dim), atol=1e-9)
-            if bits >= 2:
-                profile = cd_sign_bent_and_associator_profile(bits)
-                self.assertEqual(row_l1, 3 * dim - 4)
-                self.assertEqual((dim * dim - row_l1) // 2, profile.cariow_row_twist_mismatches)
+            rows = [sum(cd_sign(dim, p, k ^ p) for p in range(dim)) for k in range(dim)]
+            self.assertEqual(rows, [2 - dim] + [2] * (dim - 1))
+            self.assertEqual(row_l1, sum(abs(v) for v in rows))
+
+    def test_linear_twist_distances_follow_from_bentness(self) -> None:
+        for bits in range(2, 5):
+            dim = 1 << bits
+            w2, _ = cd_sign_table_2d_walsh_spectrum(bits)
+            distances = np.rint((dim * dim - w2) / 2).astype(int)
+            profile = cd_sign_bent_and_associator_profile(bits)
+            self.assertEqual(int(distances.min()), profile.linear_twist_mismatches)
+            self.assertEqual(int(np.sum(distances == profile.linear_twist_mismatches)), dim * (dim + 1) // 2)
 
     def test_associator_closed_form_matches_exhaustive_count(self) -> None:
         for bits in range(2, 7):
             profile = cd_sign_bent_and_associator_profile(bits)
             self.assertEqual(Fraction(_associator_agreements(bits), 1 << (3 * bits)), profile.associator_fraction)
-
-    def test_associator_return_probability_matches_statevector(self) -> None:
-        from qiskit.quantum_info import Statevector
-
-        sv = Statevector.from_instruction(associator_return(3, measure=False))
-        profile = cd_sign_bent_and_associator_profile(3)
-        self.assertAlmostEqual(float(abs(sv.data[0]) ** 2), float(profile.return_probability), places=12)
 
     def test_cariow_values_and_visibility_horizon(self) -> None:
         self.assertEqual(cd_sign_bent_and_associator_profile(4).cariow_multiplications, 122)

@@ -95,7 +95,10 @@ def self_exclusion_band(
     offsets at the track angle. The on-axis band [r * t_max - R, r * t_min + R] (`band_low_px`, `band_high_px`)
     is nonempty whenever r <= 2R / (t_max - t_min). `min_t_max_to_clear_days` is the infimum of the t_max values
     that clear every pixel (each t_max strictly above it clears; the blanked set shrinks as t_max grows), never below
-    t_min. The lag is continuous here; the discrete bin times of a sector can only blank fewer pixels.
+    t_min. Sampled lags that include both window ends blank the same pixels as the continuous window (the squared
+    distance is convex in the lag), and sampled lags that miss an end blank at least as many. The predicate places
+    the object on a pixel centre: `kills_complete_support` False means the pixel-centred bin keeps its complete patch,
+    while bins at other sub-pixel phases can still lose it.
     """
     if not (math.isfinite(rate_px_per_day) and rate_px_per_day > 0):
         raise ValueError("rate_px_per_day must be finite and positive")
