@@ -102,12 +102,13 @@ n-fold Pfister form <<-g_1, ..., -g_n>>.
    at exactly one point, an idempotent by the identity, and an isotropic line inside Re(x) = 0 is a line of
    square-zero elements. As integers the two count formulas sum to the right side for every q and k; the content is
    the bijection. At n = 2, q = 3: 12 + 4 = 16.
-7. **Generic sign tables.** Four tables per level, drawn from seed 20261219 with e_0 = 1, e_i^2 = -1 and
-   s(i, j) = -s(j, i) for distinct imaginary indices and nothing else imposed, give 0 identity failures and the same
-   counts at n = 2 over F_3 and n = 3 over F_3 and F_5. The four n = 3 tables fail associativity on 140, 136, 140
-   and 112 of the 512 ordered basis triples (the cd_core octonions on 168); at n = 2 three tables fail on 12 of 64
-   triples and one is associative. Mechanism: v^2 = sum_i v_i^2 e_i^2 + sum_(i<j) v_i v_j (e_i e_j + e_j e_i) = -N(v), so
-   the identity needs only those three properties of the table.
+7. **Generic sign tables.** Four tables per level, drawn from seed 23436 (ANU QRNG draw
+   `docs/evidence/anu_qrng/draw-2026-12-19T195420Z.json`, index 0) with e_0 = 1, e_i^2 = -1 and s(i, j) = -s(j, i)
+   for distinct imaginary indices and nothing else imposed, give 0 identity failures and the same counts at n = 2
+   over F_3 and n = 3 over F_3 and F_5. The four n = 3 tables fail associativity on 156, 136, 136 and 144 of the 512
+   ordered basis triples (the cd_core octonions on 168); at n = 2 two tables fail on 12 of 64 triples and two are
+   associative. Mechanism: v^2 = sum_i v_i^2 e_i^2 + sum_(i<j) v_i v_j (e_i e_j + e_j e_i) = -N(v), so the identity
+   needs only those three properties of the table.
 8. **Mutation, read with 7.** The negated entry s(1, 2) of A_2 makes e_1 e_2 = e_2 e_1 = -e_3 and adds the cross term
    -2 v_1 v_2 e_3, nonzero exactly when v_1 v_2 != 0: 3 * 3 * 2 * 2 = 36 of the 81 elements of A_2 over F_3. The
    mutant also fails associativity on 10 of the 64 basis triples, so the mutation alone separates neither property;
@@ -117,9 +118,11 @@ n-fold Pfister form <<-g_1, ..., -g_n>>.
 ## Two-term kernels over fields of odd characteristic (A5-764)
 
 For a = e_i + s e_j with 0 < i < j < D and s = +1 or -1, the pairing k <-> k' = k ^ i ^ j has no fixed points, and
-L_a maps span(e_k, e_k') onto span(e_(i^k), e_(j^k)) by a 2 x 2 block of entries +-1 with determinant
-+-(s(i, k) s(i, k') - s(j, k) s(j, k')), a four-sign product condition; the relative sign s changes only the sign of
-the determinant ([annihilator_strata.py](../../../gororoba_quantum/annihilator_strata.py) certifies the blocks).
+L_a maps span(e_k, e_k') onto span(e_(i^k), e_(j^k)) by the 2 x 2 block [[s(i, k), s s(j, k')], [s s(j, k), s(i, k')]]
+of entries +-1, with determinant s(i, k) s(i, k') - s(j, k) s(j, k'). The relative sign s enters both off-diagonal
+entries and cancels (s^2 = 1), so the determinant does not depend on it. The block is singular exactly when the
+four-sign product s(i, k) s(i, k') s(j, k) s(j, k') equals +1
+([annihilator_strata.py](../../../gororoba_quantum/annihilator_strata.py) certifies the blocks).
 
 9. **Gram spectrum.** A block of determinant +-2 has orthogonal columns of squared length 2; a block of determinant 0
    has parallel columns and Gram eigenvalues 0 and 4. So L_a^T L_a has spectrum {0^ν, 2^(D - 2ν), 4^ν}. The record
@@ -134,12 +137,15 @@ the determinant ([annihilator_strata.py](../../../gororoba_quantum/annihilator_s
     at D = 32 (930 elements, exploratory, no number predicted), ν = 0, 4, 8 and 12 at 342, 168, 168 and 252
     elements. Every count is even, as statement 10 requires.
 
-Two mechanisms produce annihilation, and the norm form, not the field, decides which appear. Norm isotropy
+Over fields of characteristic other than 2, two mechanisms produce annihilation, and the norm form decides which
+appear; the field enters through the norm forms it admits (over F_q every form of dimension 3 or more is isotropic,
+so norm isotropy is forced from n = 2 on). Norm isotropy
 (N(x) = 0, so x conj(x) = 0) is quadratic in x; it gives the square-zero elements and idempotents above over F_q for
 n >= 2 and appears over R in the split Cayley-Dickson algebras, and only a definite norm excludes it. Sign-table block
 degeneracy needs only characteristic other than 2, starts at dimension 16 and gives anisotropic zero divisors, since
-N(e_i +- e_j) = 2. Over F_p from dimension 16 on both occur, on disjoint sets; over R with the definite norm only the
-second occurs. The equation ab = 0 is bilinear in the two elements; the four-sign condition is a condition on the table.
+N(e_i +- e_j) = 2. Over F_p from dimension 16 on both occur. The two-term zero divisors (N = 2) and the square-zero
+elements (N = 0) are disjoint; whether other isotropic elements also carry enlarged sign-table kernels lies outside
+this record. Over R with the definite norm only the second mechanism occurs. The equation ab = 0 is bilinear in the two elements; the four-sign condition is a condition on the table.
 
 ## Controls
 
