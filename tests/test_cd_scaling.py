@@ -23,7 +23,7 @@ def _associator_agreements(bits: int) -> int:
 
 class TestCdScaling(unittest.TestCase):
     def test_sign_table_is_bent_and_matches_cariow_row_sum_law(self) -> None:
-        for bits in range(1, 7):
+        for bits in range(1, 8):
             dim = 1 << bits
             w2, row_l1 = cd_sign_table_2d_walsh_spectrum(bits)
             np.testing.assert_allclose(np.abs(w2), float(dim), atol=1e-9)

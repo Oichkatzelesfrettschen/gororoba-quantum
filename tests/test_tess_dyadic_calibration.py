@@ -57,17 +57,26 @@ class TestTessDyadicCalibration(unittest.TestCase):
         self.assertLess(abs(wh_null.snr_high_sequency), 1.0)
         self.assertGreater(wh_null.drift_ratio, 1.0)
 
-    def test_track_angle_extends_the_patch_reach(self) -> None:
-        row_aligned = self_exclusion_band(2.777)
-        diagonal = self_exclusion_band(2.777, track_angle_deg=-38.3)
-        self.assertFalse(row_aligned.kills_complete_support)
-        self.assertTrue(diagonal.kills_complete_support)
-        self.assertAlmostEqual(diagonal.patch_reach_px, 5.0 / np.cos(np.radians(38.3)))
+    def test_off_line_pixels_and_track_angle(self) -> None:
+        # A corner pixel off the track line loses its background at r = 3.1 px/day and 35 deg,
+        # although the on-axis band [6.3, 7.65] clears the on-line reach 5 / cos(35 deg) = 6.10.
+        corner = self_exclusion_band(3.1, track_angle_deg=35.0)
+        self.assertGreater(corner.band_low_px, 5.0 / np.cos(np.radians(35.0)))
+        self.assertTrue(corner.kills_complete_support)
+        self.assertTrue(self_exclusion_band(2.777, track_angle_deg=-38.3).kills_complete_support)
         self.assertTrue(self_exclusion_band(2.649, track_angle_deg=-179.4).kills_complete_support)
+        self.assertFalse(self_exclusion_band(5.70).kills_complete_support)
+
+    def test_clearing_threshold_is_an_infimum(self) -> None:
+        for rate, angle in ((2.20, 0.0), (3.1, 35.0), (2.777, -38.3)):
+            threshold = self_exclusion_band(rate, track_angle_deg=angle).min_t_max_to_clear_days
+            below = self_exclusion_band(rate, track_angle_deg=angle, t_max_days=threshold - 1e-6)
+            above = self_exclusion_band(rate, track_angle_deg=angle, t_max_days=threshold + 1e-6)
+            self.assertTrue(below.kills_complete_support)
+            self.assertFalse(above.kills_complete_support)
         fast = self_exclusion_band(10.0)
-        self.assertGreaterEqual(fast.min_t_max_to_clear_days, fast.t_min_days)
-        at_bound = self_exclusion_band(2.20, t_max_days=self_exclusion_band(2.20).min_t_max_to_clear_days)
-        self.assertTrue(at_bound.kills_complete_support)
+        self.assertEqual(fast.min_t_max_to_clear_days, fast.t_min_days)
+        self.assertFalse(self_exclusion_band(10.0, t_max_days=1.6).kills_complete_support)
 
     def test_constant_bias_reads_as_signal(self) -> None:
         n = 64

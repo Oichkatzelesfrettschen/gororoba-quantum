@@ -1,7 +1,12 @@
 """Closed-form invariants of the sign table of the 2^n-dimensional Cayley-Dickson algebra.
 
-`cd_core.cd_sign` is the specification. The closed forms below hold exhaustively for the dimensions the tests
-enumerate (bentness to 2^6, the associator mean to 2^6); their proofs for every n are open work in gororoba-math.
+`cd_core.cd_sign` is the specification. Status of each law, by evidence class:
+- Row sums 2 - D (k = 0) and +2 (k != 0): proved for every n by the anticommutation of distinct imaginary units.
+- Associator mean (28 D - 48) / D^3 = (7 * 2^(n-2) - 3) / 2^(3n-4): proved for every n (gororoba-quantum A5-649,
+  docs/notes/topics/cd_associator_defect_census.md; gororoba-math `Tower.card_assocPhase_true`).
+- Bentness |W2(S_n)| = 2^n: computed exhaustively to n = 7 by the tests; its proof for every n is open
+  (gororoba-math PROOF-284).
+- Cariow multiplication count (D^2 - D + 4) / 2: the row-twist count; a schedule attaining it is built only at D = 16.
 """
 
 from __future__ import annotations
@@ -33,8 +38,8 @@ class CDAlgebraProfile:
 def cd_sign_bent_and_associator_profile(bits: int) -> CDAlgebraProfile:
     """Return exact closed-form Cayley-Dickson invariants at dimension 2**bits (bits >= 2).
 
-    - Bentness of `S_n[k, p] = s(p, k ^ p)` fixes every linear triple-twist mismatch count
-      at `D * (D - 1) // 2`.
+    - Bentness of `S_n[k, p] = s(p, k ^ p)` puts the Hamming distance of S_n to every affine sign mask at
+      (D^2 -+ D) / 2, so the minimum over linear twists is `D * (D - 1) // 2`.
     - Row sums `(2 - D)` for `k = 0` and `+2` for `k != 0` fix the optimal row-only twist
       (Cariow schedule) at `(D^2 - 3D + 4) // 2` mismatches and `(D^2 - D + 4) // 2`
       general multiplications.
@@ -61,7 +66,7 @@ def cd_sign_bent_and_associator_profile(bits: int) -> CDAlgebraProfile:
         associator_fraction=assoc_frac,
         return_probability=ret_prob,
         uniform_floor=uniform_floor,
-        visibility_ratio=ret_prob / uniform_floor,
+        visibility_ratio=ret_prob / uniform_floor,  # return probability over the uniform 2^(-3n)
     )
 
 
