@@ -102,3 +102,24 @@ fails whenever that band reaches the patch, independent of the image.
 
 Counts against: a geometry count of zero where the measured count is positive, or a geometry count far above the
 measured count where the mask leaves every patch whole, refutes the band as the cause.
+
+## Addendum: flux sensitivity on partial support (written 2026-12-19 after the forced-recovery scores, before the computation)
+
+The scored forced recovery fails F1 (0, 19 and 12 complete target bins in sectors 19, 59 and 73) and F2 (partial
+forward scores 1.42, 1.16 and 2.42); F3 holds on partial support only. The geometry check accounts for F1 and leaves
+F2 open, since ED138 sector 93 kept 118 complete bins and still scored -0.74.
+
+The paired contrast is linear in the target amplitude: a source of flux A on the forward track adds c·A to every
+target-minus-offset mean, where c is the recovered coefficient (0.997 to 1.000 on partial support in the sector 93
+injection of support-refit.md), and leaves the offset scatter unchanged. The expected score of TNO-2 is therefore
+S = c·A / (1.4826·MAD), with MAD the median absolute deviation of the 84 partial-support forward offset means in
+offsets.tsv. A uses V 21.27 from Horizons, T = V - 0.6 (0.4 to 0.8 for solar to red colors), and 15,000 e-/s at
+T = 10, so A = 0.81 e-/s (0.68 to 0.98).
+
+- P1: S < 3 in at least two of the three sectors, on the evidence of the ED138 partial ratios (0.87, 0.36, 0.05 and
+  0.08 of the published S/N in sectors 39, 66, 93 and 104).
+- Reading: S >= 5 in every sector means the estimator had the depth and the non-recovery counts against the path,
+  the identification or the flux scale; S < 3 means the F2 band lay beyond this estimator's reach; between the two
+  the outcome is undecided.
+- Calibration of the scale: the same formula applied to ED138 sectors 39 and 66 with that object's Horizons V must
+  land within a factor of two of their measured partial scores (4.42 and 5.29) before the TNO-2 number counts.
