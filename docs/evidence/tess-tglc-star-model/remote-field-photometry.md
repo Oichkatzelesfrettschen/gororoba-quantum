@@ -218,6 +218,13 @@ tiles need about 190 GB and the full plan about 290 GB. The first stage
 (2026-12-18T22:33Z); `fetch` now stops while the volume has less than
 100 GiB free.
 
+`fetch` keeps eight TESScut requests in flight and streams each tile to
+disk, and `catalogs` runs four Gaia cones at once; both print their
+rows in plan order. On 2026-12-19 at 01:54 UTC the workstation received
+40 MB/s across eight requests, about 5 MB/s each: MAST serves a cutout
+at a per-request rate well under the 1 Gb/s link, so concurrent
+requests are what raise the total.
+
 `crops WORKDIR RAW_ROOT [FIELDS]` runs stage 2 alone: both crop fits and
 the crop gate for every selected field, before any field tile exists.
 It skips a sector that has no retained raw directory and records the

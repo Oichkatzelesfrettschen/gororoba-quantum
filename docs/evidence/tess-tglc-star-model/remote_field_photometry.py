@@ -31,6 +31,7 @@ import time
 import urllib.parse
 import urllib.request
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from pathlib import Path
 
@@ -77,6 +78,10 @@ PLAN_FIELDS = ("sector", "ccd", "field", "role", "crop", "tile", "column", "row"
 CONE_DEG = 0.67
 MIN_ADMITTED_BINS = 50
 MIN_FREE_BYTES = 100 << 30
+# A TESScut request waits on the server cutting the sector's whole cube, not on the link; eight requests in flight
+# keep the link busy while each waits. ESA's synchronous TAP answers four cones at once.
+FETCH_WORKERS = 8
+CONE_WORKERS = 4
 THINNED_BIN = 37
 CATALOG_COLUMNS = "designation,ra,dec,pmra,pmdec,phot_g_mean_mag,phot_bp_mean_mag,phot_rp_mean_mag"
 
@@ -773,7 +778,7 @@ def plan(frames, rows=None):
 def catalogs(frames, out, roles, rows=None):
     """Gaia cone and count of each planned square whose role is listed, centered on the square under its frame
     WCS; responses and receipts land under OUT/queries by the selector's receipt rule."""
-    print("sector", "ccd", "role", "square", "count", "catalog_sha256", sep="\t")
+    cones = []
     for r in chosen_fields(rows):
         s, ccd, width = int(r["sector"]), int(r["ccd"]), int(r["width"])
         wcs, _ = read_frame(frames, s, ccd)
@@ -783,8 +788,17 @@ def catalogs(frames, out, roles, rows=None):
                 continue
             left, bottom = (int(v) for v in square.split("/"))
             ((ra, dec),) = wcs.all_pix2world([[left - 1 + (width - 1) / 2, bottom - 1 + (width - 1) / 2]], 0)
-            count, sha, _ = assemble_cone(out, f"s{s:04}-{ccd}-{left}-{bottom}", ra, dec)
-            print(s, ccd, role, square, count, sha, sep="\t")
+            cones.append((s, ccd, role, square, f"s{s:04}-{ccd}-{left}-{bottom}", ra, dec))
+
+    def one(cone):
+        s, ccd, role, square, name, ra, dec = cone
+        count, sha, _ = assemble_cone(out, name, ra, dec)
+        return s, ccd, role, square, count, sha
+
+    print("sector", "ccd", "role", "square", "count", "catalog_sha256", sep="\t", flush=True)
+    with ThreadPoolExecutor(CONE_WORKERS) as pool:
+        for line in pool.map(one, cones):
+            print(*line, sep="\t", flush=True)
 
 
 def catalog_check(out):
@@ -803,42 +817,49 @@ def catalog_check(out):
         raise SystemExit("cone does not reproduce the retained catalog")
 
 
+def _fetch_tile(job):
+    """Download one planned tile unless it is present, check its CCD member and corner, and return its row."""
+    r, out = job
+    query = urllib.parse.urlencode(
+        {"ra": r["ra"], "dec": r["dec"], "x": TILE, "y": TILE, "units": "px", "sector": r["sector"]}
+    )
+    folder = out / r["sector"] / f"{r['ccd']}-{r['crop'].replace('/', '-')}"
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"tile{r['tile']}.zip"
+    if not path.exists():
+        # A tile holds every exposure of the sector, about 1 GB (12 tiles of sector 104 took 18 GB); the volume
+        # is shared, so a download stops while the free space is under the floor.
+        if shutil.disk_usage(folder).free < MIN_FREE_BYTES:
+            raise SystemExit(f"free space under {MIN_FREE_BYTES >> 30} GiB at {folder}; tile {path} not fetched")
+        partial = path.with_suffix(".partial")
+        # Streamed to disk: eight tiles held in memory would take about 13 GB.
+        with urllib.request.urlopen(f"{TESSCUT}?{query}", timeout=900) as response, open(partial, "wb") as f:  # noqa: S310
+            shutil.copyfileobj(response, f, 1 << 24)
+        os.replace(partial, path)
+    with zipfile.ZipFile(path) as z:
+        # A cutout that crosses a CCD edge holds one member per CCD it touches.
+        pattern = rf"tess-s{int(r['sector']):04}-1-{r['ccd']}_.*_84x84_astrocut\.fits"
+        names = [name for name in z.namelist() if re.fullmatch(pattern, name)]
+        if len(names) != 1:
+            raise ValueError(f"tile members {z.namelist()} hold no single CCD {r['ccd']} cutout")
+        with fits.open(z.open(names[0])) as h:
+            corner = tile_corner(h[1].header)
+    if max(abs(corner[0] - int(r["column"])), abs(corner[1] - int(r["row"]))) > 1:
+        raise ValueError(f"tile corner {corner} beyond one pixel of its plan")
+    sha = hashlib.sha256(path.read_bytes()).hexdigest()
+    return r["sector"], f"{r['ccd']}/{r['crop']}", r["tile"], *corner, sha
+
+
 def fetch(plan_path, out, rows=None):
-    """Download the planned tiles; each lands as OUT/SECTOR/CCD-LEFT-BOTTOM/tileI.zip with its sha256 printed."""
+    """Download the planned tiles; each lands as OUT/SECTOR/CCD-LEFT-BOTTOM/tileI.zip with its sha256 printed in
+    plan order."""
     with open(plan_path) as f:
         items = list(csv.DictReader(f, delimiter="\t"))
-    print("sector", "crop", "tile", "column", "row", "sha256", sep="\t")
-    for k, r in enumerate(items, 1):
-        if rows is not None and k not in rows:
-            continue
-        query = urllib.parse.urlencode(
-            {"ra": r["ra"], "dec": r["dec"], "x": TILE, "y": TILE, "units": "px", "sector": r["sector"]}
-        )
-        folder = out / r["sector"] / f"{r['ccd']}-{r['crop'].replace('/', '-')}"
-        folder.mkdir(parents=True, exist_ok=True)
-        path = folder / f"tile{r['tile']}.zip"
-        if not path.exists():
-            # A tile holds every exposure of the sector, about 1 GB (12 tiles of sector 104 took 18 GB); the volume
-            # is shared, so a download stops while the free space is under the floor.
-            if shutil.disk_usage(folder).free < MIN_FREE_BYTES:
-                raise SystemExit(f"free space under {MIN_FREE_BYTES >> 30} GiB at {folder}; tile {path} not fetched")
-            with urllib.request.urlopen(f"{TESSCUT}?{query}", timeout=600) as response:  # noqa: S310
-                data = response.read()
-            partial = path.with_suffix(".partial")
-            partial.write_bytes(data)
-            os.replace(partial, path)
-        with zipfile.ZipFile(path) as z:
-            # A cutout that crosses a CCD edge holds one member per CCD it touches.
-            pattern = rf"tess-s{int(r['sector']):04}-1-{r['ccd']}_.*_84x84_astrocut\.fits"
-            names = [name for name in z.namelist() if re.fullmatch(pattern, name)]
-            if len(names) != 1:
-                raise ValueError(f"tile members {z.namelist()} hold no single CCD {r['ccd']} cutout")
-            with fits.open(z.open(names[0])) as h:
-                corner = tile_corner(h[1].header)
-        if max(abs(corner[0] - int(r["column"])), abs(corner[1] - int(r["row"]))) > 1:
-            raise ValueError(f"tile corner {corner} beyond one pixel of its plan")
-        sha = hashlib.sha256(path.read_bytes()).hexdigest()
-        print(r["sector"], f"{r['ccd']}/{r['crop']}", r["tile"], *corner, sha, sep="\t")
+    jobs = [(r, out) for k, r in enumerate(items, 1) if rows is None or k in rows]
+    print("sector", "crop", "tile", "column", "row", "sha256", sep="\t", flush=True)
+    with ThreadPoolExecutor(FETCH_WORKERS) as pool:
+        for line in pool.map(_fetch_tile, jobs):
+            print(*line, sep="\t", flush=True)
 
 
 def main():
