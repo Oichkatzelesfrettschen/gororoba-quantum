@@ -48,3 +48,39 @@ format and mypy exit 0 on the runner and `field_reader.py`; pytest `tests/test_t
 stage 3, stage 4 and catalog shakedowns reproduce the values the record cites.
 
 Further readers: offered through the question tool after the pair, the delta read and the Advisor; the owner declined them on 2026-12-18.
+
+## Results round (2026-12-19)
+
+Reviewed head 089d58dc6 (delta from a8e282f0f: the 16 field tables, the scoring, the edge-variance replays) on one
+brief, kept with the raw reports in the ignored local review directory. Readers: `agy` gemini-4-neon-low through the
+adversarial run script (exit 0, tree unchanged) and `opencode-go/subq-savant-1.4-free` through
+`workspace/opencode-redteam.sh` (verdict ok; its shell ran only `ls`, `pwd` and `git`, so it recomputed by hand).
+Both readers recount claims 1, 2, 4, 5 and 7 and find every count and median as recorded.
+
+| Finding | Readers | Disposition |
+|---|---|---|
+| `scatter` reads fit index 0, the median-template fit, labeled B1 | agy | Survives. Fixed: the text names the median-template fit (null weights) and the bin-template fit (injection gate); `scatter` reports both, which agree within 0.06. |
+| "In every copy ... first or last bin" while bin 96 is next to an edge | agy, Savant | Survives. Fixed: "or the bin next to one". |
+| Robust scatter centers on the subset median; RMS does not | agy | Survives. Fixed: the column definition states it. |
+| The first replay log cannot come from the committed script | agy, Savant | Survives. Fixed: the text names the earlier form (sha256 c30dc9e2...cc15), its extra columns and its call numbering; the second replay ran the committed form. |
+| The scatter test cannot separate an understated variance from bias or a median artifact | agy, Savant | Survives. Fixed by the readers' tests, each predicted first: raw spread in track units is 1.3 and 1.8 times the interior at edges with signed shifts -0.01 and -0.24, so the stated variance understates edge deviation about 6 and 11 times; the cross-track variance test is dominated by shared structure and is recorded as not isolating edges. |
+| `scatter` uses the offset track's variance while the weights use the center plus offset variance | Savant | Boundary. `pairs` reads the actual pair weights for the heaviest-bin claim; `scatter` describes the per-track stated variance, and the text keeps the two apart. |
+| A `nan` null is missing data, not a failed gate | Savant | Survives. Fixed: the predecessor's "Missing data withhold judgment" governs the three nulls; prediction 3 is refuted by the 18 copies that fail the 30-effective-bin requirement. |
+| Prediction 6 holds only under the owner's admitted-bin rule | Savant | Survives. Fixed: the bullet states the rule and the literal-gate refutation. |
+| Predictions 2 and 4 read "holds" while the design says every sector | Savant | Survives. Fixed: sector 93 is named unscored. |
+| The template forecast shares inputs with the injection-only response | Savant | Boundary. Already labeled exploratory and after the fact, with near-equality expected by the decomposition. |
+| Only `scores[3]` is checked as the null | Savant | Refuted: B1 is the primary arm ("B1 alone governs recovery", ed138-calibration.md). |
+| `replay` leaves its spies installed and the output folder uncreated | agy, Savant | Survives. Fixed: the spies are restored in `finally` and the folder is created. Degenerate inputs (an all-invalid track) raise, which an exploratory tool may do. |
+| `pairs` reimplements the weights of `contrast`; pooled bins are correlated | Savant | Boundary. `pairs` reproduces the kept-pair count (15 of 42 pairs, 30 failing sides); the scatter table claims no significance. |
+
+Conjectures recorded, each a hypothesis with its cheapest test:
+
+- **Admitted window size (Savant).** Rejected copies and missing nulls occur only in sectors 12 and 66, with 98 and 109
+  admitted bins, against 139 and 137 in sectors 39 and 104: fewer bins give each edge bin a larger weight share.
+  Falsifier: a rejection in sector 39 or 104, or a field with an edge-variance ratio below 0.03 that keeps every copy.
+  Test: print the minimum and median variance for kept copies too.
+- **Density (agy).** The same four fields lie in the two densest sectors. Falsifier: `scatter` on a sector 39 or 104
+  field shows the same 0.28 edge ratio without a rejection, which would make the edge effect universal and density
+  only the push below 30.
+- **CCD 4 crop failures (agy, Savant).** Three of four crop-gate failures lie on CCD 4, which holds 6 of 16 fields
+  (Fisher p about 0.07 by hand). Falsifier: a crop failure on CCD 1 to 3 beside a passing CCD 4 field.

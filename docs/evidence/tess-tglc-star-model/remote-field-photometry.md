@@ -481,7 +481,8 @@ and 66 also fail registration, null or copy gates; sector 104 fails only
 the crop gate of 4 1665/1801. Sector 93 is missing, with three eligible
 fields.
 
-- **Prediction 2: holds in sectors 12, 39, 66 and 104.** Every sector
+- **Prediction 2: holds in sectors 12, 39, 66 and 104; sector 93 is
+  unscored.** Every sector
   median lies in [0.95, 1.05]. Two fields lie outside the band: 12 3
   405/181 at 1.0959 and 39 4 585/1621 at 1.1099. In every field the
   template term equals the forward median of the field gate to within
@@ -491,17 +492,23 @@ fields.
 - **Prediction 3: refuted by measurement in sectors 12 and 66.** The
   sentence above, that prediction 3 needs all five sectors, assumed it
   could only be discharged. The design states that any failed gate
-  refutes the joint prediction, and two kinds of B1 gate fail:
-  - The B1 null is missing (`nan`) in the forward direction of 12 3
-    45/1441, 12 3 765/541 and 66 4 1485/1. Every finite null lies below
-    three in absolute value; the largest is 1.888.
-  - 18 of 240 injected copies fail the effective-size gate, all in 12 3
-    45/1441, 12 3 765/541, 66 1 45/901 and 66 4 1485/1.
-- **Prediction 4: holds in sectors 12, 39, 66 and 104.** The pooled
+  refutes the joint prediction. 18 of 240 injected copies fail the
+  injection gate's requirement of 30 effective bins, all in 12 3
+  45/1441, 12 3 765/541, 66 1 45/901 and 66 4 1485/1. The B1 null is
+  also missing (`nan`) in the forward direction of 12 3 45/1441, 12 3
+  765/541 and 66 4 1485/1. Under the predecessor's rule ("Missing data
+  withhold judgment", [ed138-calibration.md](ed138-calibration.md)) those
+  three nulls withhold judgment and do not refute; they still withhold
+  the method. Every finite B1 null lies below three in absolute value;
+  the largest is 1.888.
+- **Prediction 4: holds in sectors 12, 39, 66 and 104; sector 93 is
+  unscored.** The pooled
   sector medians run from 0.9948 to 0.9970, the field medians from
   0.9910 to 0.9989, and the lowest single copy reads 0.9753. The
   prediction rests on the 222 copies the gates kept.
-- **Prediction 6: holds, at its limit.** Over admitted bins, 2 of 16
+- **Prediction 6: holds, at its limit, under the owner's admitted-bin
+  rule of 2026-12-18.** Under the literal gate all 16 fail and the
+  prediction is refuted. Over admitted bins, 2 of 16
   field gates fail: 12 3 405/181 (1.096294 / 0.909869) and 39 4 585/1621
   (1.109893 / 0.898941). A third failure would have refuted it. The PRF
   forecast placed every field gate inside the band.
@@ -511,8 +518,10 @@ fields.
 
 **Rejected copies come from the unmodified field.** Each rejected
 offset repeats its kept count, effective size and variance at 0.5, 1
-and 2 electrons/s. So the rejection follows from the original field's B1
-variance along the offset track, not from the injected flux. At 12 3
+and 2 electrons/s. The gate's variance is the bin-template fit's center
+variance of the unmodified cube (`_paired_bin` returns the original's
+variance), so the rejection follows from the original field, not from
+the injected flux. At 12 3
 45/1441 and -24 pixels, one bin's variance is 0.974 against a median of
 109.6, and the inverse-variance weights leave 8.62 effective bins of
 98. `contrast` in
@@ -526,7 +535,10 @@ exploratory replay of 12 3 45/1441 at 0.5 electrons/s
 ([remote_field_edge_variance.py](remote_field_edge_variance.py) `replay`,
 run 2026-12-19 15:13 to 15:28 UTC on the stored tiles) records the
 following ([replay log](remote-field-edge-replay.tsv), sha256
-b8b20a9a...6ac3):
+b8b20a9a...6ac3). This replay ran an earlier form of the script (sha256
+c30dc9e2...cc15) with the same spies. That form also printed the
+smallest pair count and effective size of each null, and it numbered
+the two null calls 0 and 5.
 
 - The replay reproduces the field's retained rows exactly: the field
   stage, both rejected copies and the three kept copies.
@@ -534,7 +546,7 @@ b8b20a9a...6ac3):
   measures the cause of the missing forward null: 15 is below the 20
   required.
 - In every copy, the bin with the smallest center variance is a first
-  or last bin of a run of admitted bins:
+  or last bin of a run of admitted bins, or the bin next to one:
   - bin 133 (time 1650.94), the last bin before the end-of-orbit
     exclusion, at -24, -12 and +24 pixels;
   - bin 95 (1646.19), the first after the mid-sector gap, at +12;
@@ -548,8 +560,9 @@ fall below 30 effective bins. In 25 of those 30, the heaviest bin is a
 first or last bin of an admitted run (22 at bin 133, 3 at bin 95). The
 other five are next to an edge (four at bin 96, one at bin 132).
 
-The B1 center variance therefore shrinks toward the edges of the
-admitted window, where the background samples lie on one side. The
+The null weights use the median-template fit's variance and the
+injection gate uses the bin-template fit's. Both shrink toward the edges
+of the admitted window, where the background samples lie on one side. The
 inverse-variance weights then let one edge bin dominate. A one-sided
 background estimate should be noisier, not quieter, so this reads as an
 underestimated variance, not a real gain in precision. That reading is
@@ -579,28 +592,49 @@ written on the workstation before launch:
 `scatter` then tests the reading on both replays
 ([12 3 45/1441](remote-field-edge-scatter.tsv),
 [66 4 1485/1](remote-field-edge-scatter-66-4-1485-1.tsv)). It covers the
-forward null's 84 offset tracks and the bins within one bin of a run
-edge. The prediction was appended on the workstation before the run:
-an underestimated variance shows a larger scatter at edge bins, and
-equal scatter refutes it.
+forward null's 84 offset tracks and both fits. Edge bins are those within
+one bin of a run edge. Each prediction was appended on the workstation
+before its run. An underestimated variance shows a larger deviation at
+edge bins than the stated variance allows; equal deviation refutes it.
 
-| Field | Bins | Robust scatter | RMS | Median variance over track median |
-|---|---|---:|---:|---:|
-| 12 3 45/1441 | edge (672) | 2.894 | 3.401 | 0.283 |
-| 12 3 45/1441 | interior (7560) | 0.796 | 1.457 | 1.113 |
-| 66 4 1485/1 | edge (752) | 2.975 | 4.026 | 0.288 |
-| 66 4 1485/1 | interior (8267) | 0.903 | 1.390 | 1.081 |
+| Field | Fit | Bins | Stated deviations (robust) | Variance over track median | Raw spread | Signed median |
+|---|---|---|---:|---:|---:|---:|
+| 12 3 45/1441 | median template | edge (672) | 2.894 | 0.283 | 1.306 | -0.009 |
+| 12 3 45/1441 | median template | interior (7560) | 0.796 | 1.113 | 0.992 | 0.001 |
+| 66 4 1485/1 | median template | edge (752) | 2.975 | 0.288 | 1.788 | -0.237 |
+| 66 4 1485/1 | median template | interior (8267) | 0.903 | 1.081 | 0.987 | 0.007 |
 
-The scatter is each amplitude's distance from its track median, in
-units of its stated standard deviation. At edge bins the stated variance
-is about 0.28 of the track median, yet the amplitudes lie 2.9 to 3.0
-stated standard deviations from that median, against 0.8 to 0.9 inside
-the runs. The B1 center variance understates the deviation of the edge
-bins in both fields. This test does not separate extra noise from a
-background bias at the edges. Either way, the inverse-variance weights
-give the most weight to the least reliable bins. A repair belongs to a
-successor design with its own prediction. This record keeps the frozen
-rules.
+Column definitions:
+
+- **Stated deviations:** an amplitude's distance from its track median
+  in units of its own stated standard deviation (1.4826 times the median
+  absolute deviation about the subset median).
+- **Raw spread and signed median:** the same distances in units of the
+  track's median standard deviation, so they do not depend on the stated
+  variance of the bin.
+
+The bin-template fit agrees with the median-template fit within 0.06 in
+every cell.
+
+At edge bins the stated standard deviation is about 0.53 of the track's
+median. The amplitudes there spread 1.3 times (12 3 45/1441) and 1.8
+times (66 4 1485/1) as widely as inside the runs. Relative to the
+interior, the stated variance at the edges therefore understates the
+deviation by about 6 and 11 times. The signed shift is -0.01 track
+standard deviations in 12 3 45/1441 and -0.24 in 66 4 1485/1. The first
+field shows extra scatter without bias; the second adds a modest bias.
+In both, the inverse-variance weights give the most weight to the bins
+whose stated variance is least reliable.
+
+A third test divides, at each bin, the variance of the offset amplitudes
+across tracks by the median stated variance there. It returns 28 and 9
+inside the runs and 36 and 20 at the edges. Structure shared across bins
+dominates this ratio (crowded-field residuals at different positions,
+not noise), so it does not isolate the edges.
+
+Two fields measured; the other two fields with rejected copies are
+untested. A repair belongs to a successor design with its own
+prediction. This record keeps the frozen rules.
 
 **Exploratory, after the fact: the template term predicts the response.**
 Across the 16 fields, the median injection-only response falls below the

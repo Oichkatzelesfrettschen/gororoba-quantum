@@ -5,9 +5,11 @@ replay runs run_field at 0.5 electrons/s with spies on contrast, field_stage and
 offset pairs of both null directions and, for each injected copy, the bin with the smallest center variance. It
 saves the arrays to OUT/diag.npz. pairs reads that file and, for each side of each offset pair of the forward null,
 prints the effective size of the primary weights and the bin with the largest weight. It also prints whether that
-bin is the first or last bin of a run of common bins. scatter compares, over the forward null's 84 offset tracks,
-each bin's B1 amplitude less its track median in units of the stated center standard deviation, for bins within one
-bin of a run edge against the other bins.
+bin is the first or last bin of a run of common bins. scatter compares, over the forward null's 84 offset tracks and
+for each fit (0 the median template, whose variance sets the null weights; 1 the bin template), each bin's amplitude
+less its track median, in units of its stated standard deviation and in units of the track's median standard
+deviation, for bins within one bin of a run edge against the other bins. It then divides, at each bin, the variance
+of the offset amplitudes across tracks by the median stated variance there.
 """
 
 import sys
@@ -56,9 +58,11 @@ ORIGINAL = {"contrast": rfp.contrast, "field_stage": rfp.field_stage, "response"
 
 def replay(workdir, raw, sector, ccd, square, out):
     rfp.contrast, rfp.field_stage, rfp.response = contrast_spy, field_stage_spy, response_spy
+    Path(out).mkdir(parents=True, exist_ok=True)
     try:
         rfp.run_field(Path(workdir), Path(raw), int(sector), int(ccd), square, [0.5])
     finally:
+        rfp.contrast, rfp.field_stage, rfp.response = (ORIGINAL[k] for k in ("contrast", "field_stage", "response"))
         np.savez(Path(out) / "diag.npz", **store)
 
 
@@ -88,23 +92,55 @@ def pairs(out):
 
 def scatter(out):
     d = np.load(Path(out) / "diag.npz")
-    amplitude, variance = d["contrast0_amplitude"][1:, :, 0], d["contrast0_variance"][1:, :, 0]
-    z, ratio, at_edge = [], [], []
+    print("fit", "bins", "count", "rms_z", "robust_z", "median_variance_ratio", "raw_spread", "signed_median", sep="\t")
+    for fit in (0, 1):
+        scatter_fit(d, fit)
+    print("fit", "bins", "count", "median_empirical_over_stated", sep="\t")
+    for fit in (0, 1):
+        calibration_fit(d, fit)
+
+
+def edge_mask(index):
+    near = {j for e in run_edges(index) for j in (e - 1, e, e + 1)}
+    return np.isin(index, list(near))
+
+
+def scatter_fit(d, fit):
+    amplitude, variance = d["contrast0_amplitude"][1:, :, fit], d["contrast0_variance"][1:, :, fit]
+    z, ratio, at_edge, raw = [], [], [], []
     for a, v in zip(amplitude, variance, strict=True):
         index = np.flatnonzero(np.isfinite(a) & np.isfinite(v) & (v > 0))
         if index.size < 50:
             continue
-        near = {j for e in run_edges(index) for j in (e - 1, e, e + 1)}
-        z.append((a[index] - np.median(a[index])) / np.sqrt(v[index]))
+        deviation = a[index] - np.median(a[index])
+        z.append(deviation / np.sqrt(v[index]))
+        raw.append(deviation / np.sqrt(np.median(v[index])))
         ratio.append(v[index] / np.median(v[index]))
-        at_edge.append(np.isin(index, list(near)))
-    z, ratio, at_edge = np.concatenate(z), np.concatenate(ratio), np.concatenate(at_edge)
-    print("bins", "count", "rms_z", "robust_z", "median_variance_ratio", sep="\t")
+        at_edge.append(edge_mask(index))
+    z, ratio, at_edge, raw = (np.concatenate(x) for x in (z, ratio, at_edge, raw))
     for label, mask in (("edge", at_edge), ("interior", ~at_edge)):
-        x = z[mask]
+        x, r = z[mask], raw[mask]
         robust = 1.4826 * np.median(abs(x - np.median(x)))
+        spread = 1.4826 * np.median(abs(r - np.median(r)))
         rms = np.sqrt(np.mean(x**2))
-        print(label, x.size, f"{rms:.3f}", f"{robust:.3f}", f"{np.median(ratio[mask]):.3f}", sep="\t")
+        row = (f"{rms:.3f}", f"{robust:.3f}", f"{np.median(ratio[mask]):.3f}", f"{spread:.3f}", f"{np.median(r):.3f}")
+        print(fit, label, x.size, *row, sep="\t")
+
+
+def calibration_fit(d, fit):
+    amplitude, variance = d["contrast0_amplitude"][1:, :, fit], d["contrast0_variance"][1:, :, fit]
+    ok = np.isfinite(amplitude) & np.isfinite(variance) & (variance > 0)
+    tracks = ok.sum(1) >= 50
+    a = np.where(ok, amplitude - np.nanmedian(np.where(ok, amplitude, np.nan), axis=1, keepdims=True), np.nan)[tracks]
+    v = np.where(ok, variance, np.nan)[tracks]
+    counts = np.isfinite(a).sum(0)
+    usable = np.flatnonzero(counts >= 20)
+    empirical = np.nanvar(a[:, usable], axis=0, ddof=1)
+    stated = np.nanmedian(v[:, usable], axis=0)
+    ratio = empirical / stated
+    edge = edge_mask(usable)
+    for label, mask in (("edge", edge), ("interior", ~edge)):
+        print(fit, label, int(mask.sum()), f"{np.median(ratio[mask]):.3f}", sep="\t")
 
 
 if __name__ == "__main__":
