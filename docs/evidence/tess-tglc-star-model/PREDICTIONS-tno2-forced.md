@@ -71,3 +71,18 @@ bin's predicted position) reports the peak offset from the predicted position in
 
 Twelve tiles for sectors 19, 59 and 73 and four for sector 86, each under 2 GB, on the compute
 workstation; the run stops below 100 GiB free.
+
+## Addendum: ED138 path-stack diagnostic (written 2026-12-19, before its first run)
+
+`ed138_stack_diagnostic.py` stacks the cleaned residual of the retained ED138 inputs along the forward and
+time-reversed paths in sectors 12, 66, 93 and 104 (sector 93 on the 108-pixel square with row offset 4).
+
+- D1 (controls): in sectors 12 and 66 the forward stack peaks within 1 pixel of the predicted position, with a
+  peak at least 5 times the stack's robust scatter outside 4 pixels.
+- D2 (deficit sectors): in sectors 93 and 104 the forward stack also peaks within 1 pixel, at least 5 times the
+  scatter (ED138 at V 19.6, published S/N 20.0 and 20.7), which places the deficit of support-refit.md in the
+  estimator's support rules and masks, not in the path, clock or WCS.
+- D3 (reversal): every reversed-path stack stays below 5 times the scatter at its center.
+
+Counts against: a forward peak offset by more than 2 pixels in sector 93 or 104 places the deficit in the path,
+clock or WCS; a peak below 5 times the scatter there places it in the photometry itself (star model or cleaning).
