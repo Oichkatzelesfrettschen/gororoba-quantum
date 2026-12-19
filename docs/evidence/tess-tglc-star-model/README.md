@@ -449,6 +449,8 @@ describes the boundary tests and the limits of the comparison.
 [Remote-template calibration](remote-template-calibration.md) replaces isolated-star injection templates with remote-crop ePSFs for crowded fields.
 [Remote-template field selection](remote-field-selection.md) freezes the selection computation and records its outcome. [Remote-template field photometry](remote-field-photometry.md) freezes the photometry stages and the per-field PRF forecast.
 
+[TESS TNO-2 forced recovery](tno2-forced-recovery.md) identifies TNO-2 as 2010 WD81, scores its forced recovery along the JPL orbit, and derives the complete-support rate limit and the flux depth of the matched cleaner.
+
 The [registration census](registration-support.md) gives the check-star
 ceilings for all five fields. The [review](../../archive/reviews/tess-calibration/record.md)
 separates the replay from the prospective calibration.
