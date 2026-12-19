@@ -12,9 +12,10 @@ The predictions for the schema 2 sections were committed before their first run 
 ## Proof of the characterization (every n, every odd p)
 
 In every Cayley-Dickson algebra over a field of characteristic other than 2, each element x = x_0 + v (x_0 real, v pure
-imaginary, v^2 = -N(v) 1) satisfies x^2 = 2 Re(x) x - N(x) 1, with N(x) = x_0^2 + N(v) the sum of the squared
-coordinates: x^2 = x_0^2 + 2 x_0 v + v^2 = 2 x_0 (x_0 + v) - (x_0^2 + N(v)). The script checks this identity at every
-element it enumerates, with the product computed from the sign table.
+imaginary, v^2 = -N(v) 1) satisfies x^2 = 2 Re(x) x - N(x) 1, with N(x) = x_0^2 + N(v), for the cd_core product the
+sum of the squared coordinates (the parameterized doubling below weights the square of coordinate k by N(e_k), a
+signed product of parameters): x^2 = x_0^2 + 2 x_0 v + v^2 = 2 x_0 (x_0 + v) - (x_0^2 + N(v)). The script checks
+this identity at every element it enumerates, with the product computed from the sign table.
 
 - **Square zero.** Let x != 0 with x^2 = 0. A scalar c has c^2 != 0 unless c = 0, so x is not a scalar, and 1 and x
   are linearly independent. Then 2 Re(x) x = N(x) 1 forces Re(x) = 0 and N(x) = 0. Conversely Re(x) = 0 and N(x) = 0
@@ -86,21 +87,22 @@ SHA-256 `4de3fba980551ed3ef3c023561037ec439d15cdf04ed6b6ccf7615efcc3d64b7`.
 
 The doubling (a, b)(c, d) = (ac + g conj(d) b, da + b conj(c)) with parameters (g_1, ..., g_n), first doubling first,
 gives the cd_core product at every g_i = -1: the record compares the two on every basis pair of levels 1 to 5
-(0 mismatches). Its norm is the diagonal form sum_k N(e_k) x_k^2 with N(e_k) = -(coefficient of e_0 in e_k e_k), the
-n-fold Pfister form <<-g_1, ..., -g_n>>.
+(0 mismatches). Its norm is the diagonal form sum_k N(e_k) x_k^2 with N(e_0) = 1 and, for k >= 1,
+N(e_k) = -(coefficient of e_0 in e_k e_k): the tensor product <1, -g_1> ⊗ ... ⊗ <1, -g_n>, the n-fold Pfister
+form <<g_1, ..., g_n>> in the convention <<a>> = <1, -a>.
 
 5. **Parameters.** At 15 parameter vectors, (1, -1), (g, g) and (g, 1) for n = 2 over F_3, F_5, F_7 and (1, 1, 1),
    (g, g, g) and (g, 1, -1) for n = 3 over F_3, F_5, with g a nonsquare, the identity holds at every element and the
    square-zero and idempotent counts equal the formulas of statements 2 and 4. Mechanism: for n >= 2 each -g_i appears
    2^(n-1) times on the diagonal, so the discriminant is a square and the character term of the count is χ(1/4) = +1
-   for every parameter vector; equivalently, every n-fold Pfister form over F_q with n >= 2 is hyperbolic, since every
-   form of dimension 3 or more over a finite field is isotropic. At n = 1 the discriminant is -g_1: parameter -1
-   over F_3 gives 0 idempotents other than 0 and 1, parameter 1 gives 2 (control below).
+   for every parameter vector. Separately, every n-fold Pfister form over F_q with n >= 2 is hyperbolic, since every
+   form of dimension 3 or more over a finite field is isotropic; statement 6 uses that. At n = 1 the discriminant
+   is -g_1: parameter -1 over F_3 gives 0 idempotents other than 0 and 1, parameter 1 gives 2 (control below).
 6. **Isotropic lines.** Every case and parameter row satisfies
-   idempotents + (square-zero - 1)/(q - 1) = (q^k - 1)(q^(k-1) + 1)/(q - 1), k = 2^(n-1), the number of isotropic
-   lines of a hyperbolic form of dimension 2k. Mechanism: an isotropic line with Re(x) != 0 meets the slice Re(x) = 1/2
-   at exactly one point, an idempotent by the identity, and an isotropic line inside Re(x) = 0 is a line of
-   square-zero elements. As integers the two count formulas sum to the right side for every q and k; the content is
+   idempotents + (square-zero - 1)/(q - 1) = (q^h - 1)(q^(h-1) + 1)/(q - 1), h = 2^(n-1) (h, not the k = h - 1 of
+   the point count above), the number of isotropic lines of a hyperbolic form of dimension 2h. Mechanism: an
+   isotropic line with Re(x) != 0 meets the slice Re(x) = 1/2 at exactly one point, an idempotent by the identity, and an isotropic line inside Re(x) = 0 is a line of
+   square-zero elements. As integers the two count formulas sum to the right side for every q and h; the content is
    the bijection. At n = 2, q = 3: 12 + 4 = 16.
 7. **Generic sign tables.** Four tables per level, drawn from seed 23436 (ANU QRNG draw
    `docs/evidence/anu_qrng/draw-2026-12-19T195420Z.json`, index 0) with e_0 = 1, e_i^2 = -1 and s(i, j) = -s(j, i)
@@ -134,8 +136,11 @@ four-sign product s(i, k) s(i, k') s(j, k) s(j, k') equals +1
     The two-term zero divisors of the real algebra therefore exist in A_4(F_p) and above with the same kernel
     dimensions. Modulo 2 every block becomes the all-ones block of rank 1, and every L_a has rank D / 2.
 12. **Census.** At D = 16, ν = 4 at 84 elements (42 index pairs, each with both signs) and ν = 0 at the other 126;
-    at D = 32 (930 elements, exploratory, no number predicted), ν = 0, 4, 8 and 12 at 342, 168, 168 and 252
-    elements. Every count is even, as statement 10 requires.
+    at D = 32 (930 elements), ν = 0, 4, 8 and 12 at 342, 168, 168 and 252 elements. Every count is even, as
+    statement 10 requires. Both histograms agree with the census that
+    [annihilator_strata.py](../../../gororoba_quantum/annihilator_strata.py) asserts under gate `core-043`, which counts
+    kernels block by block where this record takes ranks over Q and five finite fields; predictions.md left the
+    D = 32 numbers unpredicted because that census was not consulted before the run.
 
 Over fields of characteristic other than 2, two mechanisms produce annihilation, and the norm form decides which
 appear; the field enters through the norm forms it admits (over F_q every form of dimension 3 or more is isotropic,

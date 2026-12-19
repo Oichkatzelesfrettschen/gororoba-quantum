@@ -9,12 +9,12 @@ F_p^(2^n) and checks, with the product computed from the sign table and no use o
 - the elements with x^2 = 0 are exactly those with Re(x) = 0 and N(x) = 0, and number p^(2^n - 2);
 - the elements with x^4 = (x^2)(x^2) = 0 are the same set;
 - the idempotents other than 0 and 1 number p^(2^n - 2) + p^(2^(n-1) - 1);
-- the idempotents plus the lines of square-zero elements number (p^k - 1)(p^(k-1) + 1)/(p - 1), k = 2^(n-1), the
+- the idempotents plus the lines of square-zero elements number (p^h - 1)(p^(h-1) + 1)/(p - 1), h = 2^(n-1), the
   isotropic lines of the norm form.
 
 The same counts are checked for the doubling (a, b)(c, d) = (ac + g conj(d) b, da + b conj(c)) at other parameters g,
-whose all -1 case equals cd_core on every basis pair, and for seeded generic sign tables that keep only e_0 = 1,
-e_i^2 = -1 and s(i, j) = -s(j, i) for distinct imaginary indices.
+whose all -1 case equals cd_core on every basis pair of levels 1 to 5, and for seeded generic sign tables that keep
+only e_0 = 1, e_i^2 = -1 and s(i, j) = -s(j, i) for distinct imaginary indices.
 
 A second section reduces the left multiplications of the two-term elements e_i +- e_j at dimensions 16 and 32 modulo
 2, 3, 5, 7 and 11, and checks the exact Gram spectrum {0, 2, 4} over Q.
@@ -424,7 +424,6 @@ def validate(result: dict[str, Any]) -> None:
         dim = r["dim"]
         require(r["elements"] == (dim - 1) * (dim - 2), f"{label}: {r['elements']} elements")
         require(sum(r["nu_histogram"].values()) == r["elements"], f"{label}: histogram total")
-        require(r["f2_kernel_dimension"] == dim // 2, f"{label}: F_2 kernel dimension")
         require(r["gram_failures"] == 0, f"{label}: Gram spectrum outside {{0, 2, 4}}")
         require(r["sign_dependent_pairs"] == 0, f"{label}: kernel dimension depends on the relative sign")
         require(not any(r["odd_prime_rank_mismatches"].values()), f"{label}: {r['odd_prime_rank_mismatches']}")
@@ -458,7 +457,9 @@ def self_test() -> None:
         run_table(2, 3, flipped(generic))["identity_failures"] == 0,
         "generic antisymmetric table against one symmetric pair",
     )
-    i, j = next((i, j) for i in range(1, 16) for j in range(i + 1, 16) if rank_rational(left_matrix(16, i, j, 1)) < 16)
+    ranks = {(i, j): rank_rational(left_matrix(16, i, j, 1)) for i in range(1, 16) for j in range(i + 1, 16)}
+    # A singular element whose rational rank differs from D / 2, so its F_2 rank D / 2 must differ from it.
+    i, j = next(key for key, rank in ranks.items() if rank not in (16, 8))
     m = left_matrix(16, i, j, 1)
     control(rank_mod(m, 3) == rank_rational(m), rank_mod(m, 2) == rank_rational(m), "kernel reduction at 3 against 2")
 

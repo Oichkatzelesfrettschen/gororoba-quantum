@@ -87,3 +87,16 @@ def test_rank_helpers_agree_on_a_known_singular_block() -> None:
     m = [[1, 1], [1, 1]]
     require((record.rank_rational(m), record.rank_mod(m, 3), record.rank_mod([[1, 1], [-1, 1]], 2)) == (1, 1, 1))
     require(record.rank_mod([[1, 1], [-1, 1]], 3) == 2)
+
+
+def test_parameters_enter_in_doubling_order() -> None:
+    # e_1^2 = g_1, e_2^2 = g_2 and e_3^2 = -g_1 g_2 for (a, b)(c, d) = (ac + g conj(d) b, da + b conj(c)).
+    table = record.parameter_table(2, (2, 5))
+    require((table[1][1], table[2][2], table[3][3]) == (2, 5, -10))
+    require(record.parameter_table(2, (1, -1)) != record.parameter_table(2, (-1, 1)))
+
+
+def test_gram_check_rejects_a_matrix_outside_the_spectrum() -> None:
+    require(not record.gram_spectrum_holds([[1, 0], [0, 1]]))
+    require(not record.gram_spectrum_holds([[1, 1], [0, 1]]))
+    require(record.gram_spectrum_holds(record.left_matrix(16, 1, 2, 1)))
