@@ -270,7 +270,7 @@ def dyadic_multichannel_pvi(
     For `channels` of shape `(N, C)` and dyadic lag `tau = 2**scale_power`, `increments[t]`
     equals `channels[t + tau] - channels[t]`. When `standardize_channels=True` (default),
     each channel's increments are scaled by their own robust MAD so mixed-unit feature cubes
-    (such as temperature, velocity, and magnetic field in `HELIOSPHERE_DYNAMIC_CHANNEL_NAMES`)
+    (such as temperature, velocity and magnetic field of a solar-wind series)
     contribute on equal footing; constant/zero-variance channels are dropped from the norm.
     Set `standardize_channels=False` for same-unit Euclidean vector fields such as `(Bx, By, Bz)`.
     A channel counts as constant when its increment MAD falls at or below the rounding floor
