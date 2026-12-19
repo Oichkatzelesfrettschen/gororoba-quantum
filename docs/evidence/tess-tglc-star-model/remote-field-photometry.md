@@ -293,9 +293,25 @@ sha256 checked against the host copy. The lines are, in order:
 
 | Field | Runner | Table | sha256 |
 |---|---|---|---|
+| 12 3 45/1441 | 79feb3e2 | [remote-field-12-3-45-1441.tsv](remote-field-12-3-45-1441.tsv) | a042607c...16cb |
 | 12 3 405/181 | 82a188db | [remote-field-12-3-405-181.tsv](remote-field-12-3-405-181.tsv) | 40738f57...79c2 |
+| 12 3 765/541 | 79feb3e2 | [remote-field-12-3-765-541.tsv](remote-field-12-3-765-541.tsv) | 194610ed...fe5a |
+| 12 3 1665/1801 | 79feb3e2 | [remote-field-12-3-1665-1801.tsv](remote-field-12-3-1665-1801.tsv) | eacaec66...151c |
+| 39 1 945/1261 | 79feb3e2 | [remote-field-39-1-945-1261.tsv](remote-field-39-1-945-1261.tsv) | a27881c6...38d8 |
+| 39 4 45/1261 | 79feb3e2 | [remote-field-39-4-45-1261.tsv](remote-field-39-4-45-1261.tsv) | 0fe594ea...f132 |
+| 39 4 405/1261 | 79feb3e2 | [remote-field-39-4-405-1261.tsv](remote-field-39-4-405-1261.tsv) | c2375cb5...5f74 |
+| 39 4 585/1621 | 79feb3e2 | [remote-field-39-4-585-1621.tsv](remote-field-39-4-585-1621.tsv) | e47dbfe4...6aa3 |
+| 66 1 45/901 | 79feb3e2 | [remote-field-66-1-45-901.tsv](remote-field-66-1-45-901.tsv) | 991c1356...9bd6 |
+| 66 1 1305/1 | 79feb3e2 | [remote-field-66-1-1305-1.tsv](remote-field-66-1-1305-1.tsv) | e445404f...aff1 |
+| 66 4 765/721 | 79feb3e2 | [remote-field-66-4-765-721.tsv](remote-field-66-4-765-721.tsv) | aca4ee71...64e9 |
+| 66 4 1485/1 | 79feb3e2 | [remote-field-66-4-1485-1.tsv](remote-field-66-4-1485-1.tsv) | e6b5e9c0...6a28 |
+| 104 1 225/1621 | 79feb3e2 | [remote-field-104-1-225-1621.tsv](remote-field-104-1-225-1621.tsv) | 5285386b...6f89 |
+| 104 1 225/1801 | 79feb3e2 | [remote-field-104-1-225-1801.tsv](remote-field-104-1-225-1801.tsv) | 5edeb25e...c624 |
+| 104 1 585/1621 | 79feb3e2 | [remote-field-104-1-585-1621.tsv](remote-field-104-1-585-1621.tsv) | f0ea1dad...ea57 |
+| 104 4 1665/1801 | 79feb3e2 | [remote-field-104-4-1665-1801.tsv](remote-field-104-4-1665-1801.tsv) | 939da959...8c13 |
 
-The remaining fields are scored together once stage 4 ends.
+Stages 3 and 4 ran from 02:23 to 14:58 UTC on 2026-12-19 and ended with
+`STAGE34-EXIT=0`; every field reached its last copy.
 
 ## Stage 3 and 4 runner repair (2026-12-19)
 
@@ -442,3 +458,80 @@ Predictions 1, 2 and 4 of the design score on the 16 fields, sector by
 sector, with sector 93 recorded as missing. Prediction 3 needs all five
 sectors and stays undischarged. Predictions 5 and 6 score on the
 measured gates.
+
+### Results (2026-12-19)
+
+All 16 fields ran through stages 3 and 4. A field passes when its crop
+gate and its field gate over admitted bins both pass. The literal field
+gate fails on all 16 fields: orbit-edge bins have no admitted B1 support,
+as the stage 3 shakedown found. The ratio column is the measured response
+divided by the injection-only response, pooled over every injected copy
+the gates kept in the sector.
+
+| Sector | Fields through both gates | Field-gate failures | Median template term | Median ratio | Registration failures | Missing B1 nulls | Rejected copies |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 12 | 2 of 4 | 1 | 0.9981 | 0.9970 | 1 | 2 | 9 of 60 |
+| 39 | 3 of 4 | 1 | 1.0092 | 0.9965 | 1 | 0 | 0 of 60 |
+| 66 | 3 of 4 | 0 | 0.9686 | 0.9966 | 1 | 1 | 9 of 60 |
+| 104 | 3 of 4 | 0 | 0.9889 | 0.9948 | 0 | 0 | 0 of 60 |
+
+The design requires four fields passing both gates in each sector, so
+the method stays withheld in all four sectors measured. Sectors 12, 39
+and 66 also fail registration, null or copy gates; sector 104 fails only
+the crop gate of 4 1665/1801. Sector 93 is missing, with three eligible
+fields.
+
+- **Prediction 2: holds in sectors 12, 39, 66 and 104.** Every sector
+  median lies in [0.95, 1.05]. Two fields lie outside the band: 12 3
+  405/181 at 1.0959 and 39 4 585/1621 at 1.1099. In every field the
+  template term equals the forward median of the field gate to within
+  0.0023, since both compare the field kernel with the lower-crop
+  kernel on the B1 masks. Predictions 2 and 6 therefore rest on one
+  measurement.
+- **Prediction 3: refuted by measurement in sectors 12 and 66.** The
+  sentence above, that prediction 3 needs all five sectors, assumed it
+  could only be discharged. The design states that any failed gate
+  refutes the joint prediction, and two kinds of B1 gate fail:
+  - The B1 null is missing (`nan`) in the forward direction of 12 3
+    45/1441, 12 3 765/541 and 66 4 1485/1. Every finite null lies below
+    three in absolute value; the largest is 1.888.
+  - 18 of 240 injected copies fail the effective-size gate, all in 12 3
+    45/1441, 12 3 765/541, 66 1 45/901 and 66 4 1485/1.
+- **Prediction 4: holds in sectors 12, 39, 66 and 104.** The pooled
+  sector medians run from 0.9948 to 0.9970, the field medians from
+  0.9910 to 0.9989, and the lowest single copy reads 0.9753. The
+  prediction rests on the 222 copies the gates kept.
+- **Prediction 6: holds, at its limit.** Over admitted bins, 2 of 16
+  field gates fail: 12 3 405/181 (1.096294 / 0.909869) and 39 4 585/1621
+  (1.109893 / 0.898941). A third failure would have refuted it. The PRF
+  forecast placed every field gate inside the band.
+- **Registration** fails on 12 3 1665/1801 and 39 1 945/1261 (too few
+  quadrant stars) and on 66 1 1305/1 (too few training stars). The
+  driver shakedown expected this for a field near the 30-star ceiling.
+
+**Rejected copies come from the unmodified field.** Each rejected
+offset repeats its kept count, effective size and variance at 0.5, 1
+and 2 electrons/s. So the rejection follows from the original field's B1
+variance along the offset track, not from the injected flux. At 12 3
+45/1441 and -24 pixels, one bin's variance is 0.974 against a median of
+109.6, and the inverse-variance weights leave 8.62 effective bins of
+98. Read from the code, `contrast` in
+[calibration.py](../../../gororoba_quantum/tess/calibration.py) returns
+`nan` scores when fewer than 20 offset pairs survive its effective-size
+and 50-bin rules. The runner does not print the surviving-pair count, so
+that cause of the missing nulls is inferred, not measured. All three
+missing-null fields also hold rejected copies. Open check: print the
+per-bin B1 variance and surviving pair count along one rejected track.
+
+**Exploratory, after the fact: the template term predicts the response.**
+Across the 16 fields, the median injection-only response falls below the
+template term by 0.0030 to 0.0146 (median 0.0070), with correlation
+0.996. The design's decomposition expects near equality, since the
+injection-only response adds only intrabin motion and binning to the
+template term. The measured offset bounds that loss at 1.5 percent. The
+measured response loses a further 0.1 to 0.9 percent (field medians).
+The median measured response lies below the template term by 0.0063 to
+0.0249, so a field's template term, computed before any flux is
+injected, forecasts its response bias to within 3 percent. In the two
+fields that fail the field gate, the injection-only response reads
+1.0813 and 1.0993.
