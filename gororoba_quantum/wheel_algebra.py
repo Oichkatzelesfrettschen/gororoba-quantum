@@ -36,16 +36,59 @@ fails at x = infinity (infinity + infinity = bottom); the report's x - x =
 0x^2 (p. 5) holds instead.
 
 ``solve`` runs Gaussian elimination in natural pivot order over wheel
-elements with no zero test anywhere. On a symmetric positive semidefinite
-matrix with a right side in its column space (a Gram or normal-equations
-system), every component is finite if and only if the matrix is positive
-definite, and every component is bottom otherwise: the first zero pivot has
-a zero row in the Schur complement, so the rows below it multiply 0 by its
-reciprocal /0 and become bottom, and bottom absorbs every later operation
-by (8) and (11). Outside that class a bottom or infinite component carries
-no consistency or kernel information: solve([[0, -1], [0, -1]], [-1, 0]) is
-inconsistent and returns bottom, and solve([[1, 1], [1, 1]], [1, 2]) is
-inconsistent and returns infinity.
+elements with no zero test inside the loop; the canonical form in
+``Wheel.__init__`` holds the only test. Two facts fix its output. The
+non-finite elements (x, 0) absorb addition and multiplication, because a sum
+and a product both take the second coordinate y y'; and the involution
+leaves the finite elements only at 0, where /0 = infinity. The natural pivot
+k is D_k / D_(k-1), the ratio of consecutive leading principal minors, while
+the earlier pivots are nonzero. So, for every square rational matrix and
+every right side:
+
+- every component is finite exactly when every leading principal minor is
+  nonzero, and the components then equal the unique solution over Q;
+- otherwise no component is finite: the first zero pivot puts infinity into
+  its reciprocal, which reaches every row below it and, through back
+  substitution, every component.
+
+Nonzero leading minors are weaker than invertibility: the indefinite
+[[1, 2], [2, 1]] returns the finite [1/3, 1/3], and the invertible
+[[0, 1], [1, 0]] returns bottom in both components.
+
+On a symmetric positive semidefinite matrix G (a Gram or normal-equations
+matrix) every leading minor is nonzero exactly when G is positive definite
+(Sylvester's criterion), and the non-finite case splits on the index k of
+the first zero pivot. The Schur complement that holds that pivot is positive
+semidefinite, so |s_kj|^2 <= s_kk s_jj makes its row and column zero
+already.
+
+- k < n - 1: each row below multiplies its zero entry by /0, so its
+  elimination factor is 0 * infinity = bottom, and bottom absorbs every
+  later operation by (8) and (11) (p. 24: a term that contains 0/0 equals
+  0/0). Every component is bottom, whatever the right side.
+- k = n - 1: no row lies below, and the last component is b'_(n-1) * /0 for
+  the reduced right side b'. With b in the column space of G, b'_(n-1) = 0,
+  the component is bottom, and bottom reaches every component. With b
+  outside it, b'_(n-1) != 0, the last component is infinity and each other
+  component is infinity or bottom: solve([[1, 0], [0, 0]], [1, 1]) returns
+  [bottom, infinity].
+
+On a consistent positive semidefinite system, then, all finite means
+positive definite and all bottom means singular; bottom never certifies
+consistency, and infinity appears only from an inconsistent right side whose
+last pivot is the only zero one. Outside consistent positive semidefinite
+systems a bottom or infinite component carries no consistency or kernel
+information: solve([[0, -1], [0, -1]], [-1, 0]) is inconsistent and returns
+bottom, and solve([[1, 1], [1, 1]], [1, 2]) is inconsistent and returns
+infinity.
+
+The verdict reads exact rationals, so a column relation that holds only
+before rounding is invisible to it. Fraction(0.1) + Fraction(0.2) differs
+from Fraction(0.1 + 0.2): the self-test's float columns c3 = c1 + c2 give a
+nonsingular exact Gram matrix and a finite solve, as does a copied column
+with 1e-12 added, while an exactly copied or exactly zero column gives
+bottom. Near-collinearity is a conditioning question, which exact
+singularity does not answer.
 
 ``--self-test`` checks every axiom over every triple of a pool holding 0, 1,
 -1, infinity, bottom and nonzero rationals, plus seeded random triples, as
@@ -53,8 +96,12 @@ inconsistent and returns infinity.
 through parallel.ordered_map; the non-field facts above; a mutated wheel
 that maps bottom to zero, which the axioms must reject; ``solve`` against
 Fraction elimination on positive definite Gram systems and its all-bottom
-result on singular consistent Gram systems; and the two inconsistent
-examples above as the documented limitation.
+result on singular consistent Gram systems; the two inconsistent examples
+above as the documented limitation; every kind statement above, against
+exact minors and ranks computed without the wheel, on every 2 x 2 matrix
+and every symmetric 3 x 3 matrix with entries in {-1, 0, 1}, and every
+distinct Gram matrix of a 3 x 3 matrix with those entries, each with every
+right side in {-1, 0, 1}^n; and the fixtures named above.
 """
 
 from __future__ import annotations
@@ -274,6 +321,97 @@ def fraction_solve(matrix: Sequence[Sequence[Fraction | int]], rhs: Sequence[Fra
     return x
 
 
+def determinant(matrix: Sequence[Sequence[Fraction | int]]) -> Fraction:
+    """Exact determinant over Q by elimination with row exchanges."""
+    m = [[Fraction(v) for v in row] for row in matrix]
+    n, result = len(m), ONE_Q
+    for c in range(n):
+        p = next((r for r in range(c, n) if m[r][c]), None)
+        if p is None:
+            return ZERO_Q
+        if p != c:
+            m[c], m[p] = m[p], m[c]
+            result = -result
+        result *= m[c][c]
+        for r in range(c + 1, n):
+            factor = m[r][c] / m[c][c]
+            m[r] = [a - factor * b for a, b in zip(m[r], m[c], strict=True)]
+    return result
+
+
+def rank(matrix: Sequence[Sequence[Fraction | int]]) -> int:
+    """Exact rank over Q by reduced row elimination."""
+    m = [[Fraction(v) for v in row] for row in matrix]
+    r = 0
+    for c in range(len(m[0]) if m else 0):
+        p = next((i for i in range(r, len(m)) if m[i][c]), None)
+        if p is None:
+            continue
+        m[r], m[p] = m[p], m[r]
+        for i in range(len(m)):
+            if i != r and m[i][c]:
+                factor = m[i][c] / m[r][c]
+                m[i] = [a - factor * b for a, b in zip(m[i], m[r], strict=True)]
+        r += 1
+    return r
+
+
+Matrix = tuple[tuple[int, ...], ...]
+
+
+def kind_theorem_failures(matrix: Matrix) -> list[tuple[tuple[int, ...], str]]:
+    """Each right side over {-1, 0, 1} on which ``solve`` breaks a kind statement of the module docstring.
+
+    The expectation reads exact minors and ranks and never the wheel: leading principal minors decide
+    finiteness, every principal minor decides positive semidefiniteness, the first vanishing leading minor
+    gives the first zero pivot, and rank([G | b]) = rank(G) decides consistency. The minors and rank(G) are
+    computed once per matrix.
+    """
+    n = len(matrix)
+    leading = [determinant([row[:k] for row in matrix[:k]]) for k in range(1, n + 1)]
+    symmetric = all(matrix[i][j] == matrix[j][i] for i in range(n) for j in range(n))
+    psd = symmetric and all(
+        determinant([[matrix[i][j] for j in subset] for i in subset]) >= 0
+        for size in range(1, n + 1)
+        for subset in itertools.combinations(range(n), size)
+    )
+    first_zero = next((k for k, minor in enumerate(leading) if not minor), None)
+    matrix_rank = rank(matrix)
+    failures = []
+    for rhs in itertools.product((-1, 0, 1), repeat=n):
+        result = solve(matrix, rhs)
+        kinds = [w.kind() for w in result]
+        why = None
+        if first_zero is None:
+            if kinds != ["finite"] * n or [w.value() for w in result] != fraction_solve(matrix, rhs):
+                why = "nonzero leading minors without the exact solution"
+        elif "finite" in kinds:
+            why = "a finite component beside a zero leading minor"
+        elif psd:
+            consistent = rank([[*row, value] for row, value in zip(matrix, rhs, strict=True)]) == matrix_rank
+            if consistent or first_zero < n - 1:
+                if kinds != ["bottom"] * n:
+                    why = "a positive semidefinite system that is not all bottom"
+            elif kinds[-1] != "infinity":
+                why = "an inconsistent last-pivot system without infinity last"
+        if why:
+            failures.append((rhs, why))
+    return failures
+
+
+def kind_theorem_matrices() -> list[Matrix]:
+    """Every 2 x 2 and symmetric 3 x 3 matrix over {-1, 0, 1} and every distinct Gram matrix of a 3 x 3 one."""
+    entries = (-1, 0, 1)
+    matrices: list[Matrix] = [((a, b), (c, d)) for a, b, c, d in itertools.product(entries, repeat=4)]
+    for a, b, c, d, e, f in itertools.product(entries, repeat=6):
+        matrices.append(((a, b, c), (b, d, e), (c, e, f)))
+    grams = set()
+    for flat in itertools.product(entries, repeat=9):
+        rows = (flat[0:3], flat[3:6], flat[6:9])
+        grams.add(tuple(tuple(sum(r[i] * r[j] for r in rows) for j in range(3)) for i in range(3)))
+    return matrices + sorted(grams)
+
+
 def require(condition: bool, message: str) -> None:
     if not condition:
         raise SystemExit(message)
@@ -353,6 +491,33 @@ def self_test() -> int:
     else:
         raise SystemExit("Fraction elimination accepted a zero pivot")
     print("documented limitation: two inconsistent systems return bottom and infinity")
+
+    def kinds_of(matrix: Sequence[Sequence[Fraction | int]], rhs: Sequence[Fraction | int]) -> list[str]:
+        return [w.kind() for w in solve(matrix, rhs)]
+
+    indefinite = solve([[1, 2], [2, 1]], [1, 1])
+    require(indefinite == [Wheel(Fraction(1, 3))] * 2, f"indefinite example: {indefinite}")
+    require(kinds_of([[0, 1], [1, 0]], [1, 1]) == ["bottom", "bottom"], "invertible zero-pivot example")
+    require(kinds_of([[1, 0], [0, 0]], [1, 1]) == ["bottom", "infinity"], "inconsistent last-pivot example")
+    matrices = kind_theorem_matrices()
+    broken = [(m, f) for m, f in zip(matrices, parallel.ordered_map(kind_theorem_failures, matrices), strict=True) if f]
+    require(not broken, f"kind statements fail: {broken[:3]}")
+    systems = sum(3 ** len(m) for m in matrices)
+    print(f"kind statements hold on {systems} systems: {len(matrices)} matrices, every right side over {{-1, 0, 1}}")
+
+    def gram_kinds(columns: list[list[float]]) -> list[str]:
+        exact = [[Fraction(v) for v in column] for column in columns]
+        gram = [[sum(a * b for a, b in zip(ci, cj, strict=True)) for cj in exact] for ci in exact]
+        y = [Fraction(1), Fraction(-2), Fraction(1, 2)]
+        return kinds_of(gram, [sum(a * b for a, b in zip(ci, y, strict=True)) for ci in exact])
+
+    c1, c2 = [0.1, 0.7, 1.3], [0.2, 0.11, 2.9]
+    c3 = [a + b for a, b in zip(c1, c2, strict=True)]
+    require(any(Fraction(a) + Fraction(b) != Fraction(c) for a, b, c in zip(c1, c2, c3, strict=True)), "no rounding")
+    require(gram_kinds([c1, c2, c3]) == ["finite"] * 3, "a rounded column relation reads singular")
+    require(gram_kinds([c1, [v + 1e-12 for v in c1]]) == ["finite"] * 2, "a perturbed copy reads singular")
+    require(gram_kinds([c1, c1]) == ["bottom"] * 2 and gram_kinds([c1, [0.0] * 3]) == ["bottom"] * 2, "exact copy")
+    print("exact rationals: a rounded relation or a perturbed copy reads finite, an exact copy or zero column bottom")
     print("self-test passed")
     return 0
 
