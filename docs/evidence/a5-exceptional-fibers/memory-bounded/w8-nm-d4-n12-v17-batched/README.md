@@ -16,4 +16,4 @@ Ranks: r_12 = 1,644, per-block rank_W 2772/2729/2757/2757 and r_N 425/415/402/40
 
 v17 closure stages (seconds, summed over blocks): 4 workers / 2 threads: reduce 28, rref 46.8, rebuild 4.8; 1 worker / 8 threads: reduce 16.4, rref 47.2, rebuild 4.4; 176 batches, 43079 residual rows.
 
-Prediction (closure at most 60 s at batch 2048, 8 threads, 1 worker): not met, 84.3 s. Ranks matched. The 8-thread v17 closure is 11 percent below the 8-thread v16 closure. `rref_flint` on the residual takes 47 s of the 84 s. The 4-worker / 2-thread v16 closure of this rerun (103.9 s) is below the retained 175.4 s; the retained figure came from an earlier host state.
+Prediction (closure at most 60 s at batch 2048, 8 threads, 1 worker): not met, 84.3 s. Ranks matched. The 8-thread v17 closure is 11 percent below the 8-thread v16 closure. `rref_flint` on the residual takes 47 s of the 84 s. The 4-worker / 2-thread v16 closure of this rerun (103.9 s) is below the retained 175.4 s; the cause of the difference is unmeasured.
