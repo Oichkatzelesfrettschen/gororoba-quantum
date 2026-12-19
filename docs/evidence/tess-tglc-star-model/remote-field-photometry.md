@@ -238,8 +238,19 @@ twelve runnable crop gates pass and three fail, one in each sector:
 12 3 45/1441 (1.151691/0.859005), 66 4 765/721 (1.043044/0.946695) and
 104 4 1665/1801 (0.945362/1.042491). The four sector 39 fields are
 skipped for want of a retained target crop. Stages 3 and 4 measure all
-twelve fields, including those with failed gates. A failed gate fails
-its field for prediction 6, and the nulls are still measured. Two paths stay unexercised: a passing registration
+twelve fields, including those with failed crop gates. A failed crop
+gate withholds acceptance of its field, whose nulls are still measured;
+prediction 6 counts the field gates, which stage 3 measures on every
+field.
+
+Stage 2 settles two scores before any field flux. Design prediction 1
+(every field passes both remote gates) is refuted for sectors 12, 66
+and 104, each by one failed crop gate: slow ePSF variation at the
+180-pixel scale does not hold across camera 1 in those sectors.
+Prediction 5's count clause holds whatever sector 39 gives: 9 passes
+among 12 runnable gates leave between 9 and 13 of 16, inside 7 to 14.
+Its clear-failure clause (sector 39 4/45/1261 and 4/585/1621 fail) and
+sector 39's entry under prediction 1 wait on a sector 39 target path. Two paths stay unexercised: a passing registration
 with its translation, and sector 39. Sector 39 blocks stages 2 to 4 for
 its four fields: its retained target crop is a 146-pixel cutout in its
 own layout, so `target_path` has no 140-pixel crop for it, and the
