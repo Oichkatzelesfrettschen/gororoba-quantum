@@ -101,8 +101,8 @@ form <<g_1, ..., g_n>> in the convention <<a>> = <1, -a>.
 6. **Isotropic lines.** Every case and parameter row satisfies
    idempotents + (square-zero - 1)/(q - 1) = (q^h - 1)(q^(h-1) + 1)/(q - 1), h = 2^(n-1) (h, not the k = h - 1 of
    the point count above), the number of isotropic lines of a hyperbolic form of dimension 2h. Mechanism: an
-   isotropic line with Re(x) != 0 meets the slice Re(x) = 1/2 at exactly one point, an idempotent by the identity, and an isotropic line inside Re(x) = 0 is a line of
-   square-zero elements. As integers the two count formulas sum to the right side for every q and h; the content is
+   isotropic line with Re(x) != 0 meets the slice Re(x) = 1/2 at exactly one point, an idempotent by the identity,
+   and an isotropic line inside Re(x) = 0 is a line of square-zero elements. As integers the two count formulas sum to the right side for every q and h; the content is
    the bijection. At n = 2, q = 3: 12 + 4 = 16.
 7. **Generic sign tables.** Four tables per level, drawn from seed 23436 (ANU QRNG draw
    `docs/evidence/anu_qrng/draw-2026-12-19T195420Z.json`, index 0) with e_0 = 1, e_i^2 = -1 and s(i, j) = -s(j, i)
