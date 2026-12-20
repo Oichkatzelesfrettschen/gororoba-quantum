@@ -364,19 +364,22 @@ class GpuStack:
                         y0, y1, x0, x1 = max(0, -ry), min(hp, hp - ry), max(0, -rx), min(wp, wp - rx)
                         stack[index, :, y0:y1, x0:x1] += self.data[:, t, y0 + ry : y1 + ry, x0 + rx : x1 + rx]
                 partials.append(stack)
-            arange_h = torch.arange(h, device="cuda")
-            arange_w = torch.arange(w, device="cuda")
-            images = torch.arange(4, device="cuda")[None, :, None, None]
+            # A window's flat index in a run's (pattern, row, column) partials is its pattern's base plus its anchor
+            # plus the fixed offsets of a height x width block in rows of padded width.
+            offsets = (torch.arange(h, device="cuda")[:, None] * wp + torch.arange(w, device="cuda")[None]).reshape(-1)
+            flats = [stack.permute(1, 0, 2, 3).reshape(4, -1) for stack in partials]
             for first in range(0, len(chunk), batch):
                 rows = chunk[first : first + batch]
-                acc = torch.zeros((len(rows), 2, 4, h, w), dtype=torch.float32, device="cuda")
-                for (a, _), (_, inverse), stack in zip(runs, keys, partials, strict=True):
-                    which = torch.from_numpy(inverse[first : first + batch].reshape(-1)).to("cuda")
-                    ys = torch.from_numpy(p + rows[:, a, 1]).to("cuda")[:, None] + arange_h
-                    xs = torch.from_numpy(p + rows[:, a, 0]).to("cuda")[:, None] + arange_w
-                    acc[:, 0 if a < self.split else 1] += stack[
-                        which[:, None, None, None], images, ys[:, None, :, None], xs[:, None, None, :]
-                    ]
+                acc = torch.zeros((2, 4, len(rows), h * w), dtype=torch.float32, device="cuda")
+                for (a, _), (_, inverse), flat in zip(runs, keys, flats, strict=True):
+                    start_index = (
+                        inverse[first : first + batch].reshape(-1) * hp * wp
+                        + (p + rows[:, a, 1]) * wp
+                        + (p + rows[:, a, 0])
+                    )
+                    index = torch.from_numpy(start_index).to("cuda", non_blocking=True)[:, None] + offsets
+                    acc[0 if a < self.split else 1] += flat[:, index]
+                acc = acc.reshape(2, 4, len(rows), h, w).permute(2, 0, 1, 3, 4)
                 yield acc
             start += len(chunk)
 
