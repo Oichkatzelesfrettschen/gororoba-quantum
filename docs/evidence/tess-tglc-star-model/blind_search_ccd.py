@@ -157,6 +157,7 @@ def gpu_residual(src, batch=16):
     singular values of R, those of W A, against the cutoff max(m, n) eps that _fit_linear_model gives gelsy.
     """
     import torch
+
     from tess.effective_psf import _low_flux_threshold, _source_pixel_mask, get_psf
 
     matrix, _, over, *_ = get_psf(src, factor=2, psf_size=11, edge_compression=1e-4)
@@ -224,8 +225,10 @@ def gcompare_cmd(binned, out, ks):
         seconds = time.time() - start
         kept = np.load(Path(out) / "tiles" / f"t{k:03}.npz")
         ref = kept["residual"].astype(float)
-        sigma = 1.4826 * np.nanmedian(np.abs(ref - np.nanmedian(ref, 0)), 0)
-        diff = np.abs(a.astype(np.float32) - ref) / sigma
+        live = np.isfinite(ref).any(0)
+        ref_live = ref[:, live]
+        sigma = 1.4826 * np.nanmedian(np.abs(ref_live - np.nanmedian(ref_live, 0)), 0)
+        diff = np.abs(a.astype(np.float32)[:, live] - ref_live) / sigma
         same_mask = bool(np.array_equal(np.isnan(a), np.isnan(ref)))
         print(
             k,
