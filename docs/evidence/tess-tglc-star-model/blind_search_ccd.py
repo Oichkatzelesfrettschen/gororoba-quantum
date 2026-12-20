@@ -418,7 +418,7 @@ def search_core(binned, out, mode, i, j):
     gpu = GpuStack(u, f, w, support, split, pad)
     torch = gpu.torch
     kappa = huber_kappa()
-    height, width = f.shape
+    height, width = f.shape[1:]
     best_r = torch.full((height, width), -np.inf, device="cuda")
     best_p = torch.full((height, width), -np.inf, device="cuda")
     trial_r = torch.full((height, width), -1, dtype=torch.int64, device="cuda")
