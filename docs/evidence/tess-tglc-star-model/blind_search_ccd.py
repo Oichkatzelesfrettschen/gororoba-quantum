@@ -326,8 +326,9 @@ class GpuStack:
             acc[0 if t < self.split else 1] += self.data[:, t, y : y + h, x : x + w]
         return acc
 
-    def stacks(self, shifts, group=5, budget_bytes=6e9):
-        """stack(dx, dy) of every (count, 2) column-row shift array in shifts, in order, from shared partial sums.
+    def stacks(self, shifts, group=5, budget_bytes=6e9, batch=64):
+        """stack(dx, dy) of every (count, 2) column-row shift array in shifts, in order and in batches of at most batch
+        tracks along a new leading axis, from shared partial sums.
 
         Bins split into runs of at most group bins inside one orbit. A run's partial sum at padded position (Y, X) is
         sum over its bins t of the image at (Y + dy[t] - dy[a], X + dx[t] - dx[a]), a the run's first bin, so tracks
@@ -363,11 +364,19 @@ class GpuStack:
                         y0, y1, x0, x1 = max(0, -ry), min(hp, hp - ry), max(0, -rx), min(wp, wp - rx)
                         stack[index, :, y0:y1, x0:x1] += self.data[:, t, y0 + ry : y1 + ry, x0 + rx : x1 + rx]
                 partials.append(stack)
-            for row, track in enumerate(chunk):
-                acc = torch.zeros((2, 4, h, w), dtype=torch.float32, device="cuda")
+            arange_h = torch.arange(h, device="cuda")
+            arange_w = torch.arange(w, device="cuda")
+            images = torch.arange(4, device="cuda")[None, :, None, None]
+            for first in range(0, len(chunk), batch):
+                rows = chunk[first : first + batch]
+                acc = torch.zeros((len(rows), 2, 4, h, w), dtype=torch.float32, device="cuda")
                 for (a, _), (_, inverse), stack in zip(runs, keys, partials, strict=True):
-                    y, x = p + int(track[a, 1]), p + int(track[a, 0])
-                    acc[0 if a < self.split else 1] += stack[int(inverse[row]), :, y : y + h, x : x + w]
+                    which = torch.from_numpy(inverse[first : first + batch].reshape(-1)).to("cuda")
+                    ys = torch.from_numpy(p + rows[:, a, 1]).to("cuda")[:, None] + arange_h
+                    xs = torch.from_numpy(p + rows[:, a, 0]).to("cuda")[:, None] + arange_w
+                    acc[:, 0 if a < self.split else 1] += stack[
+                        which[:, None, None, None], images, ys[:, None, :, None], xs[:, None, None, :]
+                    ]
                 yield acc
             start += len(chunk)
 
@@ -387,8 +396,9 @@ def gpucheck():
         np.stack([dx - (k % 3) * (np.arange(count) > 20), dy - (k % 2) * (np.arange(count) % 7 == 0)], 1)
         for k in range(6)
     ]
-    for track, grouped in zip(tracks, stacker.stacks(tracks, group=4, budget_bytes=3e7), strict=True):
-        grouped = grouped.cpu().numpy()
+    batches = stacker.stacks(tracks, group=4, budget_bytes=3e7, batch=4)
+    grouped_all = [g for chunk in batches for g in chunk.cpu().numpy()]
+    for track, grouped in zip(tracks, grouped_all, strict=True):
         direct = stacker.stack(track[:, 0], track[:, 1]).cpu().numpy()
         worst = max(worst, float(np.max(np.abs(grouped - direct))))
         total = grouped.sum(0)
@@ -561,23 +571,30 @@ def search_core(binned, out, mode, i, j):
     robust_at_p = torch.full((height, width), np.nan, device="cuda")
     orbit_r = torch.full((2, height, width), np.nan, device="cuda")
     share_r = torch.full((height, width), np.nan, device="cuda")
-    for index, acc in enumerate(gpu.stacks([shifts for *_, shifts in trials])):
-        total = acc.sum(0)
-        ok = (total[3] >= s19.MIN_COVERAGE * len(times)) & (total[2] > 0)
-        root = torch.sqrt(torch.where(ok, total[2], torch.ones_like(total[2])))
-        robust = torch.where(ok, total[0] / (np.sqrt(kappa) * root), -torch.inf)
-        plain = torch.where(ok, total[1] / root, -torch.inf)
-        better = robust > best_r
-        best_r = torch.where(better, robust, best_r)
-        trial_r = torch.where(better, index, trial_r)
-        plain_at_r = torch.where(better, plain, plain_at_r)
-        orbit_w = torch.clamp(acc[:, 2], min=1e-30)
-        orbit_r = torch.where(better[None], acc[:, 0] / (np.sqrt(kappa) * torch.sqrt(orbit_w)), orbit_r)
-        share_r = torch.where(better, acc[0, 2] / torch.clamp(total[2], min=1e-30), share_r)
-        better = plain > best_p
-        best_p = torch.where(better, plain, best_p)
-        trial_p = torch.where(better, index, trial_p)
-        robust_at_p = torch.where(better, robust, robust_at_p)
+    base = 0
+    for acc in gpu.stacks([shifts for *_, shifts in trials]):
+        total = acc.sum(1)
+        ok = (total[:, 3] >= s19.MIN_COVERAGE * len(times)) & (total[:, 2] > 0)
+        root = torch.sqrt(torch.where(ok, total[:, 2], torch.ones_like(total[:, 2])))
+        robust = torch.where(ok, total[:, 0] / (np.sqrt(kappa) * root), -torch.inf)
+        plain = torch.where(ok, total[:, 1] / root, -torch.inf)
+        # torch.max over the batch returns the first maximal track, the one a sequential strict update keeps.
+        top, at = robust.max(0)
+        better = top > best_r
+        pick = at[None, None].expand(1, 2, height, width)
+        best_r = torch.where(better, top, best_r)
+        trial_r = torch.where(better, base + at, trial_r)
+        plain_at_r = torch.where(better, plain.gather(0, at[None])[0], plain_at_r)
+        orbit_all = acc[:, :, 0] / (np.sqrt(kappa) * torch.sqrt(torch.clamp(acc[:, :, 2], min=1e-30)))
+        orbit_r = torch.where(better[None], orbit_all.gather(0, pick)[0], orbit_r)
+        share_all = acc[:, 0, 2] / torch.clamp(total[:, 2], min=1e-30)
+        share_r = torch.where(better, share_all.gather(0, at[None])[0], share_r)
+        top, at = plain.max(0)
+        better = top > best_p
+        best_p = torch.where(better, top, best_p)
+        trial_p = torch.where(better, base + at, trial_p)
+        robust_at_p = torch.where(better, robust.gather(0, at[None])[0], robust_at_p)
+        base += len(acc)
     maps = {
         name: tensor.cpu().numpy()[cy0 - sy0 : cy0 - sy0 + CORE, cx0 - sx0 : cx0 - sx0 + CORE]
         for name, tensor in (
