@@ -22,6 +22,9 @@ from tess.dyadic_calibration import (
     walsh_hadamard_null_calibration,
 )
 
+# Huber tuning constant: 95 percent asymptotic efficiency at a Gaussian (Huber 1964).
+HUBER_C = 1.345
+
 
 @dataclass(frozen=True)
 class GLSPatchResult:
@@ -275,3 +278,62 @@ def multisector_ivw_combine(sectors: Sequence[SectorStackResult]) -> MultiSector
         ivw=ivw,
         walsh=walsh,
     )
+
+
+def _weighted_median(values: np.ndarray, weights: np.ndarray) -> float:
+    order = np.argsort(values, kind="stable")
+    cumulative = np.cumsum(weights[order])
+    return float(values[order][np.searchsorted(cumulative, 0.5 * cumulative[-1])])
+
+
+def huber_track_amplitude(
+    amplitudes: np.ndarray,
+    variances: np.ndarray,
+    *,
+    c: float = HUBER_C,
+    max_iter: int = 200,
+    tol: float = 1e-12,
+) -> IVWResult:
+    """Huber M-estimate of a track's constant amplitude from per-bin amplitudes and formal variances.
+
+    The estimate mu solves sum_t psi(z_t / s) / sqrt(v_t) = 0 with z_t = (a_t - mu) / sqrt(v_t) and
+    psi(x) = clip(x, -c, c), by iteratively reweighted least squares from the inverse-variance weighted median. The
+    scale s is 1.4826 times the median absolute z about that start and stays fixed, so the iteration solves a convex
+    problem. The standard error is the sandwich s * sqrt(sum psi^2 / v) / sum(psi' / v). For Gaussian bins with
+    formal variances, mu tends to the inverse-variance mean with about 1.05 times its variance; a bin far outside
+    the bulk enters with weight c / |z / s| in place of 1.
+    """
+    a = np.asarray(amplitudes, dtype=np.float64)
+    v = np.asarray(variances, dtype=np.float64)
+    if a.ndim != 1 or a.shape != v.shape:
+        raise ValueError("amplitudes and variances must be one-dimensional arrays of equal length")
+    if not (math.isfinite(c) and c > 0):
+        raise ValueError("the Huber constant must be finite and positive")
+    ok = np.isfinite(a) & np.isfinite(v) & (v > 0)
+    n = int(ok.sum())
+    if n < 3:
+        raise ValueError("a robust amplitude needs at least three bins with finite positive variance")
+    a, v = a[ok], v[ok]
+    sd = np.sqrt(v)
+    mu = _weighted_median(a, 1.0 / v)
+    scale = MAD_TO_SIGMA * float(np.median(np.abs((a - mu) / sd)))
+    if not (math.isfinite(scale) and scale > 0):
+        raise ValueError("the normalized residuals have no spread to scale the Huber function")
+    step_floor = tol * scale * float(np.min(sd))
+    for _ in range(max_iter):
+        x = np.abs(a - mu) / (sd * scale)
+        weight = np.minimum(1.0, c / np.maximum(x, np.finfo(np.float64).tiny)) / v
+        updated = float(np.sum(weight * a) / np.sum(weight))
+        converged = abs(updated - mu) <= step_floor
+        mu = updated
+        if converged:
+            break
+    else:
+        raise RuntimeError("the Huber iteration did not converge")
+    x = (a - mu) / (sd * scale)
+    psi = np.clip(x, -c, c)
+    slope = float(np.sum((np.abs(x) < c) / v))
+    if not slope > 0:
+        raise ValueError("every bin lies outside the Huber core; the standard error is undefined")
+    standard_error = scale * math.sqrt(float(np.sum(psi**2 / v))) / slope
+    return IVWResult(amplitude=mu, standard_error=standard_error, snr=mu / standard_error, n_valid=n)

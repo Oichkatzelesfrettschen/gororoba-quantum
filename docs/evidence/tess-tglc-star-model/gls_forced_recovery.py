@@ -14,6 +14,7 @@ Subcommands, run on the compute workstation from the repository's Python environ
                            each with its variance over the track median
   gapvar NPZ LO HI         median bin variance over the track median in [LO, HI] days from mid-sector, forward
                            beside the offset quartiles
+  robust NPZ...            calibrated IVW and Huber scores of each field from the same bins
   fluxscale OUT SECTOR     cadence count and spacing, ePSF grid sum, median cube flux and forward amplitude x grid sum
 PREDICTIONS-gls-walsh.md holds the forecast, committed before any run. The track map holds every worker's copy of the
 residual cube: sector 59 and 73 runs at 32 workers reached the 16 GiB cap of a5-run, and GOROROBA_WORKERS=12 fits.
@@ -36,7 +37,7 @@ sys.path.insert(0, str(HERE.parents[2] / "gororoba_quantum"))
 import parallel  # noqa: E402
 from tess.dyadic_calibration import ivw_matched_amplitude, walsh_hadamard_null_calibration  # noqa: E402
 from tess.effective_psf import get_psf  # noqa: E402
-from tess.gls_photometry import gls_track_amplitudes  # noqa: E402
+from tess.gls_photometry import gls_track_amplitudes, huber_track_amplitude  # noqa: E402
 from tess.star_subtract import fit_cube, subtract_star_model  # noqa: E402
 
 OFFSETS = np.r_[0.0, np.linspace(-48, -8, 42), np.linspace(8, 48, 42)]
@@ -298,6 +299,45 @@ def gapvar(npz, lo, hi):
     print(f"{npz}\t{lo:+.3f}\t{hi:+.3f}\t{int(inside.sum())}\t{ratios[0]:.4f}\t{q25:.4f}\t{q50:.4f}\t{q75:.4f}")
 
 
+def _snr(estimator, amplitudes, variances):
+    try:
+        return estimator(amplitudes, variances).snr
+    except ValueError:
+        return np.nan
+
+
+def robust(npzs):
+    """Score each field's tracks with the inverse-variance mean and the Huber M-estimate from the same bins.
+
+    For each estimator the calibrated score is (S/N - median of the 84 offset S/N) / (1.4826 MAD of the offset S/N),
+    as calibrated() computes for a table; at_or_above counts the offsets whose S/N reaches the forward's.
+    """
+    columns = ["null_scatter", "forward", "reverse", "offset_max", "at_or_above"]
+    print("\t".join(["npz", *(f"{e}_{c}" for e in ("ivw", "huber") for c in columns)]))
+    for npz in npzs:
+        loaded = np.load(npz)
+        amps, variances = loaded["amplitudes"], loaded["variances"]
+        if amps.shape[0] != len(OFFSETS) + 1:
+            raise ValueError(f"{npz}: expected {len(OFFSETS) + 1} tracks")
+        cells = []
+        for estimator in (ivw_matched_amplitude, huber_track_amplitude):
+            snr = np.array([_snr(estimator, a, v) for a, v in zip(amps, variances, strict=True)])
+            null = snr[1 : len(OFFSETS)]
+            null = null[np.isfinite(null)]
+            centre = float(np.median(null))
+            scale = 1.4826 * float(np.median(np.abs(null - centre)))
+            if not (np.isfinite(scale) and scale > 0):
+                raise ValueError(f"{npz}: the offset S/N has no spread to calibrate against")
+            cells += [
+                f"{scale:.3f}",
+                f"{(snr[0] - centre) / scale:.3f}",
+                f"{(snr[-1] - centre) / scale:.3f}",
+                f"{(float(np.max(null)) - centre) / scale:.3f}",
+                str(int(np.sum(null >= snr[0]))),
+            ]
+        print("\t".join([npz, *cells]))
+
+
 def main():
     command, *args = sys.argv[1:] or [""]
     if command in ("tno2", "ed138") and len(args) in (2, 3):
@@ -316,13 +356,15 @@ def main():
         gapvar(args[0], float(args[1]), float(args[2]))
     elif command == "contrib" and len(args) == 2:
         contrib(args[0], int(args[1]))
+    elif command == "robust" and args:
+        robust(args)
     elif command == "fluxscale" and len(args) == 2:
         fluxscale(Path(args[0]).resolve(), int(args[1]))
     else:
         raise SystemExit(
             "usage: gls_forced_recovery.py tno2 OUT SECTOR [T_MAX] | ed138 CONTROLS SECTOR [T_MAX]"
             " | combine OUT S1,S2 | score TSV... | nulltrend TSV... | drift OUT S1,S2 | contrib NPZ TRACK"
-            " | gapvar NPZ LO HI | fluxscale OUT SECTOR"
+            " | gapvar NPZ LO HI | robust NPZ... | fluxscale OUT SECTOR"
         )
 
 

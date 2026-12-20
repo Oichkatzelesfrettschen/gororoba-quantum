@@ -4,11 +4,13 @@ Gauss-Markov GLS patch photometry, and multi-sector IVW + Walsh-Hadamard stackin
 
 from __future__ import annotations
 
+import math
 import unittest
 from pathlib import Path
 
 import numpy as np
 from scipy.ndimage import map_coordinates
+from scipy.stats import norm
 
 from tess.dyadic_calibration import self_exclusion_band
 from tess.gls_photometry import (
@@ -16,6 +18,7 @@ from tess.gls_photometry import (
     gls_patch_amplitude,
     gls_track_amplitudes,
     gls_track_stack,
+    huber_track_amplitude,
     multisector_ivw_combine,
 )
 from tess.path_photometry import matched_patch, patch_amplitude
@@ -203,3 +206,54 @@ class TestTessGLSPhotometry(unittest.TestCase):
         for floor in (0.0, -1.0, float("nan")):
             with self.assertRaises(ValueError):
                 gls_matched_patch(cube, t, len(path) // 2, path, round(float(u)), round(float(v)), variance_floor=floor)
+
+
+def _gaussian_bins(n: int = 401, sigma: float = 1.0) -> np.ndarray:
+    """Seed-free Gaussian sample: the n quantiles at (k + 1/2)/n under a fixed coprime permutation."""
+    quantiles = norm.ppf((np.arange(n) + 0.5) / n) * sigma
+    return quantiles[(np.arange(n) * 7919) % n]
+
+
+class TestHuberTrackAmplitude(unittest.TestCase):
+    def test_gaussian_bins_match_the_ivw_mean(self) -> None:
+        noise = _gaussian_bins()
+        variances = np.full(noise.size, 4.0)
+        amplitudes = 3.0 + 2.0 * noise
+        huber = huber_track_amplitude(amplitudes, variances)
+        ivw_error = math.sqrt(4.0 / noise.size)
+        self.assertAlmostEqual(huber.amplitude, 3.0, delta=0.05 * ivw_error)
+        self.assertGreater(huber.standard_error, ivw_error)
+        self.assertLess(huber.standard_error, 1.1 * ivw_error)
+        self.assertEqual(huber.n_valid, noise.size)
+
+    def test_one_contaminated_bin_moves_huber_less_than_ivw(self) -> None:
+        noise = _gaussian_bins()
+        variances = np.ones(noise.size)
+        amplitudes = noise.copy()
+        amplitudes[17] = 400.0
+        ivw = float(np.mean(amplitudes))
+        huber = huber_track_amplitude(amplitudes, variances)
+        self.assertGreater(ivw, 0.9)
+        self.assertLess(abs(huber.amplitude), 0.02)
+
+    def test_shift_equivariance(self) -> None:
+        noise = _gaussian_bins(101)
+        variances = 1.0 + (np.arange(101) % 5) / 4.0
+        base = huber_track_amplitude(noise, variances)
+        shifted = huber_track_amplitude(noise + 7.5, variances)
+        self.assertAlmostEqual(shifted.amplitude, base.amplitude + 7.5, places=9)
+        self.assertAlmostEqual(shifted.standard_error, base.standard_error, places=9)
+
+    def test_invalid_bins_are_dropped_and_too_few_raise(self) -> None:
+        noise = _gaussian_bins(51)
+        amplitudes = noise.copy()
+        variances = np.ones(51)
+        amplitudes[3] = np.nan
+        variances[4] = 0.0
+        self.assertEqual(huber_track_amplitude(amplitudes, variances).n_valid, 49)
+        with self.assertRaises(ValueError):
+            huber_track_amplitude(np.array([1.0, np.nan, 2.0]), np.ones(3))
+        with self.assertRaises(ValueError):
+            huber_track_amplitude(noise, np.ones(51), c=0.0)
+        with self.assertRaises(ValueError):
+            huber_track_amplitude(np.ones(10), np.ones(10))
