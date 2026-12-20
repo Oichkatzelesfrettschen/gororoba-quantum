@@ -1,4 +1,4 @@
-# Prediction: a minimum background-sample rule and a sized variance floor (MATH-411)
+# Prediction: a minimum background-sample rule and a sized variance floor
 
 Committed before any run of the rule.
 

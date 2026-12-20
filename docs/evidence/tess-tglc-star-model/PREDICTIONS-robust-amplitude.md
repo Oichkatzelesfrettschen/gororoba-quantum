@@ -24,7 +24,7 @@ Spent fields (ED138 sectors 39 and 66, 2010 WD81 sectors 19, 59 and 73, the 5.0 
 - RB-2: ED138 calibrated forward scores in sectors 39 and 66 stay above 3 and at or above 0.9 times their IVW values
   (10.08 and 8.63), with reverses inside (-3, 3).
 - RB-3: the 2010 WD81 calibrated forward scores of sectors 19 and 73 rise above their IVW values (5.17 and 3.36) with
-  reverses inside (-3, 3). Sector 59 is stated without a direction, since its null is biased (MATH-412).
+  reverses inside (-3, 3). Sector 59 is stated without a direction, since its null is biased (detector-falsification.md, "Offset null of sector 59").
 - RB-4: at the 3.0 day window (`gls-tmax3.npz`), the ED138 sector 66 reverse score falls inside (-3, 3)
   (IVW: 4.06).
 

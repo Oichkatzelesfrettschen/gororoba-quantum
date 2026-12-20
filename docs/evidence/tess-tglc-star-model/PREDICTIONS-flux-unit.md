@@ -1,4 +1,4 @@
-# Prediction: a flux unit shared by the 2010 WD81 sectors (MATH-414)
+# Prediction: a flux unit shared by the 2010 WD81 sectors
 
 Committed before any run of the normalized kernel.
 
