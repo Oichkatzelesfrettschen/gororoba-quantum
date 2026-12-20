@@ -21,7 +21,8 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[2] / "gororoba_quantum"))
 
 import remote_field_photometry as rfp  # noqa: E402
-from tess.ffi_field import bin_frames, square  # noqa: E402
+
+from tess.ffi_field import bin_frames, frame_wcs, square  # noqa: E402
 from tess.field_reader import read_field  # noqa: E402
 
 SECTOR = 19
@@ -83,9 +84,8 @@ def tiles_cmd(binned, out):
     (c0, c1), (r0, r1) = record["columns"], record["rows"]
     lefts = np.rint(np.linspace(c0, c1 - TILE + 1, TILES_PER_SIDE)).astype(int)
     bottoms = np.rint(np.linspace(r0, r1 - TILE + 1, TILES_PER_SIDE)).astype(int)
-    from tess.ffi_field import _wcs
 
-    wcs = _wcs(fits.Header.fromstring((Path(binned) / "wcs.txt").read_text()))
+    wcs = frame_wcs(fits.Header.fromstring((Path(binned) / "wcs.txt").read_text()))
     tiles = []
     for bottom in bottoms:
         for left in lefts:

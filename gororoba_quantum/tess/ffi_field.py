@@ -29,7 +29,7 @@ SATURATION = 80000.0
 BLEED_HALF = 7
 
 
-def _wcs(header: fits.Header) -> WCS:
+def frame_wcs(header: fits.Header) -> WCS:
     # A frame header carries DATE-OBS without MJD-OBS; astropy fills MJD-OBS ("datfix") and warns, which changes no
     # celestial coordinate.
     with warnings.catch_warnings():
@@ -85,7 +85,7 @@ def bin_frames(
     accepted = np.flatnonzero(ok)
     reference = paths[int(accepted[np.argmin(np.abs(t[accepted] - np.median(t[accepted])))])]
     with fits.open(reference, memmap=True) as h:
-        (out / "wcs.txt").write_text(_wcs(h[1].header).to_header_string(relax=True))
+        (out / "wcs.txt").write_text(frame_wcs(h[1].header).to_header_string(relax=True))
     np.save(out / "time.npy", times)
     record = {
         "frames": len(paths),
@@ -119,7 +119,7 @@ def square(binned: Path, left: int, bottom: int, size: int) -> tuple[dict[str, n
     mask = grown[:, y0 - lo : y0 - lo + size]
     require(np.isfinite(flux).all() and not np.all(flux == 0, axis=0).any(), "invalid detector support")
     require(np.nanmedian(flux) > 0, "nonpositive flux median")
-    wcs = _wcs(fits.Header.fromstring((binned / "wcs.txt").read_text()))
+    wcs = frame_wcs(fits.Header.fromstring((binned / "wcs.txt").read_text()))
     # The stored WCS is that of the whole frame, whose zero-based pixel (LEFT - 1, BOTTOM - 1) is the crop's first.
     cropped = wcs.slice((slice(bottom - 1, bottom - 1 + size), slice(left - 1, left - 1 + size)))
     return {"time": np.load(binned / "time.npy"), "flux": flux, "mask": mask}, cropped
