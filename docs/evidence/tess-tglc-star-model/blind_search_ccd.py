@@ -357,6 +357,7 @@ class GpuStack:
         p = self.pad
         hp, wp = self.height + 2 * p, self.width + 2 * p
         start, block = 0, 4096
+        self.buffer = None
         while start < len(everything):
             chunk = everything[start : start + block]
             keys = [
@@ -380,7 +381,8 @@ class GpuStack:
                 first += size
             self.buffer = buffer
             yield start, chunk, keys, partials
-            del buffer, partials
+            # The caller drops its references before the next chunk, so one buffer lives at a time.
+            del buffer, partials, stack
             self.buffer = None
             start += len(chunk)
 
@@ -405,12 +407,13 @@ class GpuStack:
         if np.max(np.abs(everything)) > p:
             raise ValueError("shift beyond the padding")
         for _, chunk, keys, partials in self.partial_chunks(everything, runs, budget_bytes):
+            flats = [stack.permute(1, 0, 2, 3).reshape(4, -1) for stack in partials]
+            del partials
             # A window's flat index in a run's (pattern, row, column) partials is its pattern's base plus its anchor
             # plus the fixed offsets of a height x width block in rows of padded width.
             offsets = (torch.arange(oh, device="cuda")[:, None] * wp + torch.arange(ow, device="cuda")[None]).reshape(
                 -1
             )
-            flats = [stack.permute(1, 0, 2, 3).reshape(4, -1) for stack in partials]
             for first in range(0, len(chunk), batch):
                 rows = chunk[first : first + batch]
                 acc = torch.zeros((2, 4, len(rows), oh * ow), dtype=torch.float32, device="cuda")
@@ -424,6 +427,7 @@ class GpuStack:
                     acc[0 if a < self.split else 1] += flat[:, index]
                 acc = acc.reshape(2, 4, len(rows), oh, ow).permute(2, 0, 1, 3, 4)
                 yield acc
+            del flats
 
 
 def _triton_kernel():
@@ -549,7 +553,8 @@ def fused_search(gpu, shifts, window, kappa, min_cover, group=5, budget_bytes=6e
         "robust_at_p": torch.full((oh, ow), np.nan, device="cuda"),
     }
     plane = hp * wp
-    for start, chunk, keys, _ in gpu.partial_chunks(everything, runs, budget_bytes):
+    for start, chunk, keys, partials in gpu.partial_chunks(everything, runs, budget_bytes):
+        del partials
         run_first = np.cumsum([0] + [len(k[0]) for k in keys])[:-1]
         bases = np.stack(
             [
