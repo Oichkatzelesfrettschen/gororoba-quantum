@@ -70,3 +70,18 @@ Horizons track at row offsets of 12 to 36 pixels before the background step, and
 | Sub-pixel track kernels | signal | to be written before use | the median recovered amplitude of copies rises by under 5 percent |
 | Ephemeris-offset forced scan for RW137 | signal | exploratory | the best offset score stays under 8 |
 | Fast-mover search (asteroids, comets, Centaurs) | scope | to be written before any run | its own reversed null and injections |
+
+## Prior work transferred from the field-meter detector
+
+The associator record of gororoba-infrastructure (`docs/evidence/associator-detector-null-2026-11.md`) tested a
+32-dimensional Cayley-Dickson associator on magnetometer records (INTERMAGNET Chambon-la-Foret 2014 and ACE MFI) and
+found that a product of two window differences reproduces its signal (rank correlation 0.965 to 0.984) at 1/64 of the
+multiplies; its decisive null was a phase-randomized surrogate that keeps every power spectrum. Two consequences carry
+over to the track score:
+
+- The track score is linear in the bins, so its null is set by the second-order structure of the residual (the
+  temporal and spatial covariance measured above); an algebraic embedding of the bins adds no term a covariance model
+  lacks. The operative decomposition is the covariance's own eigenbasis, the temporal singular vectors of variant V2k.
+- A phase-randomized surrogate of each core's residual cube, keeping each pixel's power spectrum, separates the two
+  readings of the wide null: a surrogate as wide as the data means a Gaussian correlated background (whitening
+  removes it); a surrogate narrower than the data means localized artifacts (masks remove them).
