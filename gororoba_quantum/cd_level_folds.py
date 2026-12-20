@@ -9,7 +9,7 @@ both halves are pure, orthogonal and of equal nonzero norm, and nullity 0 otherw
 Proposition 12.1). The theorems are gororoba-math
 `lean/GororobaMath/CayleyDickson/SedenionCriterion.lean`, sha256
 a3a245b1956a6a19eddb318e13c7b525fbf22d6ffcdd713785968f636204282a, at commit
-74819e74a544f39af062bc52e9222047ff46138d. The criterion reads 16 coordinates in place
+1865b8848fdbecf84a53530855b9d9e3ea20b9f1. The criterion reads 16 coordinates in place
 of an exact rank of the 16 x 16 matrix L_x. The theorems need nonnegative squares. Over
 the complex numbers the algebras of dimension 2 to 8 split and carry zero divisors; over
 a finite field of odd order the algebras of dimension 4 and 8 always split, and the
