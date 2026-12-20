@@ -10,7 +10,7 @@ de Marrais hierarchy has yet improved a detector score".
 |---|---|---|---|
 | Sign tables of the 2^n-dimensional algebras, n = 1 to 8 (complex numbers to the 256-ions) | sign-flip family | exhaustive finite check: each table T satisfies T T^T = T^T T = 2^n I for n = 1 to 8 (workstation, `cd_core.cd_sign`); the test `TestSignFlipFamilies` keeps n = 1 to 6 | reduces to the Walsh family: every column-orthogonal +-1 family gives the sign-flip null one mean square |
 | Bentness of the sign table (gororoba-math `Tower.signWalsh_sq`) | sign-flip family | derivation below | adds no calibration information |
-| Dyadic doubling as a tree shift-and-stack | track family | cost model below; stage 1 timing decides | open: applies to the linear residual of each distance trial, not to the curved reflex track |
+| Dyadic doubling as a tree shift-and-stack | track family | cost model and stage 1 timing below | not built: the brute-force stack takes about 4 minutes a search, below the cost of validating a tree |
 | Box kites, sand mandalas, kite-chain middens (`demarrais_structures.py`, to 8192 dimensions), A_5 fibers | none found | search for a map into the three entry points | no mechanism; recorded as a negative |
 
 ## Sign-flip families share one null
@@ -44,8 +44,8 @@ held-out field better than Walsh, scored by the absolute calibrated reverse scor
 A tree shift-and-stack (the Brady and fast discrete Radon recursion) sums N frames along every linear track in
 O(N log N) per pixel by doubling: two half-length stacks combine into one at each level, the same recursion as the
 Cayley-Dickson doubling and the fast Walsh transform. The recursion holds for straight tracks only. The track of a
-distant body seen from TESS bends by the reflex parallax, about 4.7 pixels over a sector at 57 au, so the tree cannot
-stack the full track. For each trial distance the stage 1 search subtracts the reflex path first; hypothesis: the
+distant body seen from TESS bends by the reflex parallax, 1.24 pixels of largest departure from its chord over the
+sector 19 bins at 57 au (measured by the stage 1 timing unit), so the tree cannot stack the full track. For each trial distance the stage 1 search subtracts the reflex path first; hypothesis: the
 remaining intrinsic motion is linear to within 0.1 pixel over a sector, which would make a tree over it exact; the
 departure from linearity is unmeasured. The tree pays only when the
 brute-force stack dominates the run time. The stage 1 search stacks each distinct integer track once (brute force with
@@ -53,6 +53,12 @@ duplicate tracks removed), and its measured time decides whether the tree is wor
 
 Falsifier for building it: stage 1 search time below one hour for the 140 pixel square, which scales to below about
 10 hours for the full CCD; a tree then saves less than the cost of validating it against the brute force.
+
+Measured (sector 19, 190 bins of 140 by 140 pixels, one core of the compute workstation): 4,001, 593 and 109 velocity
+trials at 30, 57 and 100 au took 58.4, 9.2 and 1.7 seconds, about 15 milliseconds a trial, with every trial a distinct
+integer track. The count scales as Delta^-3, so the 14-distance grid holds about 15,000 trials and one search takes
+about 4 minutes. The falsifier holds: the tree is not built, and the doubling recursion enters the detector only as
+the fast Walsh transform it already uses.
 
 ## Box kites, sand mandalas and A_5
 
