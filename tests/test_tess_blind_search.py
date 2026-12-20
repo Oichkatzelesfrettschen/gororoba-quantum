@@ -131,6 +131,20 @@ class TestCleaning(unittest.TestCase):
         with self.assertRaises(ValueError):
             clean_cube(np.zeros((3, 2, 2)), np.array([0.0, 2.0, 1.0]))
 
+    def test_side_sample_rule_drops_a_bin_beside_a_gap(self) -> None:
+        # Bins every 0.125 d with a gap from 3.375 to 6.5 d: the 1.5 to 5.0 d window before the bin at 8.125 d holds
+        # the bins from 3.125 to 3.25 d and from 6.5 to 6.625 d, four samples.
+        t = np.r_[np.arange(0, 28), np.arange(52, 100)] * 0.125
+        cube = np.ones((len(t), 3, 3)) + 0.01 * np.sin(np.arange(len(t)))[:, None, None]
+        index = int(np.flatnonzero(np.isclose(t, 8.125))[0])
+        left = ((t[index] - t >= 1.5) & (t[index] - t <= 5.0)).sum()
+        kept, _ = clean_cube(cube, t, min_side_samples=int(left))
+        dropped, _ = clean_cube(cube, t, min_side_samples=int(left) + 1)
+        self.assertTrue(np.isfinite(kept[index]).all())
+        self.assertTrue(np.isnan(dropped[index]).all())
+        with self.assertRaises(ValueError):
+            clean_cube(cube, t, min_side_samples=0)
+
 
 class TestGeometry(unittest.TestCase):
     def test_velocity_grid_stays_inside_the_escape_disk(self) -> None:
