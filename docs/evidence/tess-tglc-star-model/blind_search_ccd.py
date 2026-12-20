@@ -23,6 +23,7 @@ existed. TESS vectors come from blind_search_s19.py vectors OUT 19.
 
 from __future__ import annotations
 
+import os
 import sys
 import time
 from pathlib import Path
@@ -422,6 +423,8 @@ class GpuStack:
 
 
 def _triton_kernel():
+    # Triton 3.9 warns unless the multiply-add contraction is chosen; contraction off keeps the batched route's rounding.
+    os.environ.setdefault("TRITON_DEFAULT_FP_FUSION", "0")
     import triton
     import triton.language as tl
 
@@ -675,7 +678,8 @@ def gpucheck():
                 raise SystemExit("the fused kernel picks other tracks")
         else:
             same = np.isfinite(a) == np.isfinite(b)
-            gap = float(np.max(np.abs(np.where(np.isfinite(a) & np.isfinite(b), a - b, 0.0))))
+            both = np.isfinite(a) & np.isfinite(b)
+            gap = float(np.max(np.abs(a[both] - b[both]), initial=0.0))
             print(f"fused {name}: largest difference {gap:.3e}")
             if not same.all() or gap > 1e-4:
                 raise SystemExit("the fused kernel disagrees with the batched route")
