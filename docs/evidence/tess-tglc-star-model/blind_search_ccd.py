@@ -10,6 +10,7 @@ Subcommands, run on the compute workstation from the repository's Python environ
   gcompare BINNED OUT K...        the GPU cube of tile K against its retained CPU cube
   mosaic BINNED OUT               the full-CCD residual cube, each pixel from the tile whose centre is nearest
                                   -> OUT/mosaic.npy, OUT/grids.npy
+  admit BINNED OUT EVIDENCE       R, candidates, vetting, identification and the scored predictions
   gpucheck                        the GPU stack against shift_sum on a random cube
   gcleancheck BINNED OUT I J      the GPU window medians against clean_cube on core I, J
   search BINNED OUT MODE [I J]    MODE forward, reverse or inject: the core squares (all 64, or core I, J) searched on
@@ -651,6 +652,131 @@ def search_cmd(binned, out, mode, cores):
         print(f"core {i},{j}\t{count} distinct tracks\t{time.time() - start:.0f} s", flush=True)
 
 
+KNOWN = HERE / "blind-s19-ccd" / "known-bodies.tsv"
+WD81_SCORE = 13.72
+WD81_V = 21.271
+FAINT = ("(2000 YD2)", "(1998 WS31)", "(2004 TE282)", "(2004 TX357)")
+KA1 = ("84922 (2003 VS2)", "19521 Chaos (1998 WH24)", "(2010 WD81)")
+KA2 = ("(2018 RW137)", "143991 (2003 YO179)")
+
+
+def _peaks(out, mode):
+    rows = []
+    folder = Path(out) / f"search-{mode}"
+    paths = sorted(folder.glob("core-*.tsv"))
+    if len(paths) != 64:
+        raise SystemExit(f"{folder}: {len(paths)} of 64 cores")
+    header = None
+    for path in paths:
+        lines = path.read_text().splitlines()
+        header = header or lines[0]
+        if lines[0] != header:
+            raise ValueError(f"{path} has another header")
+        rows += [dict(zip(header.split("\t"), line.split("\t"), strict=True)) for line in lines[1:]]
+    return header, rows
+
+
+def admit_cmd(binned, out, evidence):
+    """Admission, vetting, identification and the scored predictions of PREDICTIONS-blind-s19-ccd.md."""
+    import gzip
+    import math
+
+    evidence = Path(evidence)
+    evidence.mkdir(parents=True, exist_ok=True)
+    peaks = {}
+    for mode in ("forward", "reverse", "inject"):
+        header, rows = _peaks(out, mode)
+        peaks[mode] = [r for r in rows if r["statistic"] == "robust"]
+        with gzip.open(evidence / f"peaks-{mode}.tsv.gz", "wt", compresslevel=9) as handle:
+            handle.write(header + "\n" + "".join("\t".join(r.values()) + "\n" for r in rows))
+    reverse = np.sort([float(r["value"]) for r in peaks["reverse"]])[::-1]
+    threshold = float(reverse[0])
+    base, scale = float(reverse[49]), float(np.mean(reverse[:50] - reverse[49]))
+    known = [
+        dict(zip(KNOWN.read_text().splitlines()[0].split("\t"), line.split("\t"), strict=True))
+        for line in KNOWN.read_text().splitlines()[1:]
+    ]
+
+    def nearest(row):
+        best = min(
+            known,
+            key=lambda k: math.hypot(float(k["column"]) - float(row["column"]), float(k["row"]) - float(row["row"])),
+        )
+        return best["name"], math.hypot(
+            float(best["column"]) - float(row["column"]), float(best["row"]) - float(row["row"])
+        )
+
+    lines = [
+        "core\tcolumn\trow\tscore\tplain\tdelta_au\tv_east_au_day\tv_north_au_day\treversed_above\t"
+        "tail_expected\torbit1\torbit2\torbit1_needed\torbit2_needed\tvetted\tnearest_known\t"
+        "nearest_px\tidentification\tV_from_WD81_scale\n"
+    ]
+    for row in sorted(peaks["forward"], key=lambda r: -float(r["value"])):
+        value = float(row["value"])
+        if value <= threshold:
+            break
+        share = float(row["share1"])
+        need = [max(2.0, 0.5 * value * math.sqrt(s)) for s in (share, 1.0 - share)]
+        vetted = float(row["orbit1"]) >= need[0] and float(row["orbit2"]) >= need[1]
+        name, distance = nearest(row)
+        ident = f"recovery of {name}" if distance <= 2.0 else "new candidate"
+        lines.append(
+            f"{row['core']}\t{row['column']}\t{row['row']}\t{value:.3f}\t{row['other']}\t{row['delta_au']}\t"
+            f"{row['v_east_au_day']}\t{row['v_north_au_day']}\t{int(np.sum(reverse > value))}\t"
+            f"{50 * math.exp(-(value - base) / scale):.3g}\t{row['orbit1']}\t{row['orbit2']}\t{need[0]:.3f}\t"
+            f"{need[1]:.3f}\t{vetted}\t{name}\t{distance:.2f}\t{ident}\t"
+            f"{WD81_V - 2.5 * math.log10(value / WD81_SCORE):.2f}\n"
+        )
+    (evidence / "admission.tsv").write_text("".join(lines))
+
+    def near(mode, column, row):
+        found = [r for r in peaks[mode] if math.hypot(float(r["column"]) - column, float(r["row"]) - row) <= 2.0]
+        return max(found, key=lambda r: float(r["value"])) if found else None
+
+    body_lines = [
+        "name\tV\tcolumn\trow\tpredicted_score\tpeak_score\tpeak_rank_in_core\tpeak_plain\t"
+        "peak_delta_au\tabove_R\tratio_to_predicted\n"
+    ]
+    verdict = {}
+    for body in known:
+        if body["on_science_pixels"] != "true":
+            continue
+        hit = near("forward", float(body["column"]), float(body["row"]))
+        score = float(hit["value"]) if hit else float("nan")
+        verdict[body["name"]] = (hit, score)
+        body_lines.append(
+            f"{body['name']}\t{body['V']}\t{body['column']}\t{body['row']}\t{body['predicted_score']}\t"
+            f"{score:.3f}\t{hit['rank'] if hit else '-'}\t{hit['other'] if hit else '-'}\t"
+            f"{hit['delta_au'] if hit else '-'}\t{bool(hit) and score > threshold}\t"
+            f"{score / float(body['predicted_score']):.3f}\n"
+        )
+    (evidence / "known-bodies-recovered.tsv").write_text("".join(body_lines))
+
+    import json
+
+    record = json.loads((Path(binned) / "bins.json").read_text())
+    c0, r0 = record["columns"][0], record["rows"][0]
+    inj_lines = ["column\trow\tfactor\tdelta_au\tpeak_score\trecovered\n"]
+    tally = {}
+    for column, row, factor, delta in injections(c0, r0):
+        hit = near("inject", column, row)
+        score = float(hit["value"]) if hit else float("nan")
+        recovered = bool(hit) and score > threshold
+        tally.setdefault(factor, []).append(recovered)
+        inj_lines.append(f"{column}\t{row}\t{factor}\t{delta}\t{score:.3f}\t{recovered}\n")
+    (evidence / "injections.tsv").write_text("".join(inj_lines))
+
+    candidates = len(lines) - 1
+    print(f"R = {threshold:.3f} (largest reversed robust peak); NU-1 (10 <= R <= 16): {10 <= threshold <= 16}")
+    print(f"reversed tail: top 50 from {base:.3f}, exponential scale {scale:.3f}")
+    print(f"forward robust peaks above R: {candidates}")
+    print("KA-1:", {n: (round(verdict[n][1], 2), verdict[n][1] > threshold) for n in KA1})
+    print("KA-2:", {n: verdict[n][0]["rank"] if verdict[n][0] else None for n in KA2})
+    print("KA-4:", {n: bool(verdict[n][0]) and verdict[n][1] > threshold for n in FAINT})
+    for factor in sorted(tally):
+        print(f"IN-1 factor {factor}: {sum(tally[factor])} of {len(tally[factor])} recovered")
+
+
 def main():
     command, *args = sys.argv[1:] or ["-"]
     if command == "bin" and len(args) == 2:
@@ -669,6 +795,8 @@ def main():
         gcompare_cmd(args[0], args[1], [int(k) for k in args[2:]])
     elif command == "mosaic" and len(args) == 2:
         mosaic_cmd(*args)
+    elif command == "admit" and len(args) == 3:
+        admit_cmd(*args)
     elif command == "gpucheck" and not args:
         gpucheck()
     elif command == "gcleancheck" and len(args) == 4:
