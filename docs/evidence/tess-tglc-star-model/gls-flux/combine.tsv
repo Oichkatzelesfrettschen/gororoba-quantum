@@ -1,0 +1,9 @@
+estimator	sector_npz	amplitude	error	z
+ivw	19/gls-flux.npz	0.959283	0.186258	5.150
+ivw	59/gls-flux.npz	1.83169	0.73681	2.486
+ivw	73/gls-flux.npz	0.937083	0.278235	3.368
+# ivw: combined amplitude 0.989574 +- 0.151473, score 6.533, sqrt(sum z^2) 6.637, ratio 0.984, chi2 1.368 on 2 dof
+huber	19/gls-flux.npz	1.00403	0.102804	9.766
+huber	59/gls-flux.npz	1.10971	0.184238	6.023
+huber	73/gls-flux.npz	1.01541	0.188911	5.375
+# huber: combined amplitude 1.02659 +- 0.0810839, score 12.661, sqrt(sum z^2) 12.671, ratio 0.999, chi2 0.255 on 2 dof

@@ -1,0 +1,35 @@
+# 19/gls-gap.npz track 0: S/N 19.733 over 160 bins; largest gap -0.661 to +0.922 d from mid-sector
+t_minus_mid	share	variance_over_median	bin_snr
+-1.359	0.583	0.5011	5.75
++4.641	0.517	0.3117	4.02
+-9.484	0.470	0.3776	4.02
+-9.984	0.448	0.3723	3.80
++4.516	0.419	0.2308	2.80
+# 73/gls-gap.npz track 0: S/N 13.259 over 102 bins; largest gap +0.577 to +7.016 d from mid-sector
+t_minus_mid	share	variance_over_median	bin_snr
++9.758	0.741	0.1355	3.45
++9.008	0.601	0.0982	2.38
++9.133	0.593	0.1819	3.20
++9.383	0.508	0.3093	3.57
+-9.244	0.451	0.9976	5.70
+# 19/gls-gap-tmax3.npz track 0: S/N 20.330 over 148 bins; largest gap -0.661 to +0.922 d from mid-sector
+t_minus_mid	share	variance_over_median	bin_snr
+-1.484	0.662	0.7077	7.08
++3.391	0.584	0.2905	4.00
++5.016	0.570	0.3728	4.42
+-1.359	0.537	0.8475	6.28
++3.266	0.454	0.3115	3.22
+# 73/gls-gap-tmax3.npz track 0: S/N 18.423 over 101 bins; largest gap +0.577 to +7.016 d from mid-sector
+t_minus_mid	share	variance_over_median	bin_snr
++9.008	0.940	0.0797	3.05
++9.133	0.933	0.1592	4.28
+-3.494	0.834	0.3037	5.29
+-4.744	0.616	0.3276	4.06
+-4.619	0.607	0.3436	4.09
+# 66/gls-gap-tmax3.npz track 85: S/N 4.556 over 106 bins; largest gap -2.855 to +0.077 d from mid-sector
+t_minus_mid	share	variance_over_median	bin_snr
++5.152	0.923	0.1461	3.95
+-8.348	0.417	0.3069	2.59
+-8.473	0.310	0.2906	1.87
++7.652	0.308	0.8605	3.20
+-4.848	0.281	4.0119	6.30

@@ -61,6 +61,8 @@ whose three records the directory [`w8-n16-acceptance/`](w8-n16-acceptance/) ret
 ([`w8-nm-d5-n16-p32009.json`](w8-n16-acceptance/w8-nm-d5-n16-p32009.json)), its stderr
 ([`.err`](w8-n16-acceptance/w8-nm-d5-n16-p32009.err)) and the runner's resource file
 ([`.resources.json`](w8-n16-acceptance/w8-nm-d5-n16-p32009.resources.json)); the summary lists their sha256.
+[`w8-nm-d5-n16-v17/`](w8-nm-d5-n16-v17/README.md) reruns that case with engine v17 (batched reduce, blocked residual
+echelon): every rank equal, closure 1,944 s against 5,579 s, peak 4.9 GiB.
 [`acceptance_summary.py`](acceptance_summary.py) regenerates the summary from those three records and the retained v11
 comparator; `--check` compares the tracked file with a fresh one and verifies all six computation/input files against
 the immutable [launch-input manifest](w8-n16-launch-inputs.json). The manifest copies the prelaunch case's digests

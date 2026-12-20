@@ -1,10 +1,12 @@
 """GLS-Walsh forced photometry along a known orbit, scored against offset and reversed tracks.
 
 Subcommands, run on the compute workstation from the repository's Python environment:
-  tno2 OUT SECTOR          2010 WD81 in OUT/SECTOR (the tno2_forced_recovery.py layout) -> OUT/SECTOR/gls.npz, gls.tsv
-  ed138 CONTROLS SECTOR    the ED138 control in CONTROLS/SECTOR (sector 39 from CONTROLS/../raw) -> same files there
-                           (either takes an optional T_MAX in days, which writes gls-tmaxT.npz and .tsv;
-                           combine, drift and fluxscale read the 5.0 day gls.npz)
+  tno2 OUT SECTOR T_MAX STEM
+                           2010 WD81 in OUT/SECTOR (the tno2_forced_recovery.py layout) -> OUT/SECTOR/STEM.npz and
+                           .tsv at 5.0 day lags, STEM-tmaxT.npz otherwise; an existing STEM.npz stops the run
+  ed138 CONTROLS SECTOR T_MAX STEM
+                           the ED138 control in CONTROLS/SECTOR (sector 39 from CONTROLS/../raw) -> same files there
+                           (combine, drift and fluxscale read the retained 5.0 day gls.npz of the unnormalized kernel)
   combine OUT S1,S2,...    concatenate the sectors' bins per track -> OUT/gls-combined.tsv
   score TSV...             calibrated scores of each table against its 84 offset tracks, with its NaN track count
   nulltrend TSV...         per table and statistic, the Spearman correlation of offset S/N with |offset| and the
@@ -14,7 +16,11 @@ Subcommands, run on the compute workstation from the repository's Python environ
                            each with its variance over the track median
   gapvar NPZ LO HI         median bin variance over the track median in [LO, HI] days from mid-sector, forward
                            beside the offset quartiles
+  robust NPZ...            calibrated IVW and Huber scores of each field from the same bins
   fluxscale OUT SECTOR     cadence count and spacing, ePSF grid sum, median cube flux and forward amplitude x grid sum
+  fluxcombine NPZ...       offset-corrected inverse-variance combination of the sectors' forward amplitudes
+  clipfrac NPZ...          fraction of bins beyond the Huber constant, forward and over the offset tracks
+  nullcentre NPZ...        median offset-track S/N under IVW and Huber
 PREDICTIONS-gls-walsh.md holds the forecast, committed before any run. The track map holds every worker's copy of the
 residual cube: sector 59 and 73 runs at 32 workers reached the 16 GiB cap of a5-run, and GOROROBA_WORKERS=12 fits.
 """
@@ -36,7 +42,7 @@ sys.path.insert(0, str(HERE.parents[2] / "gororoba_quantum"))
 import parallel  # noqa: E402
 from tess.dyadic_calibration import ivw_matched_amplitude, walsh_hadamard_null_calibration  # noqa: E402
 from tess.effective_psf import get_psf  # noqa: E402
-from tess.gls_photometry import gls_track_amplitudes  # noqa: E402
+from tess.gls_photometry import HUBER_C, gls_track_amplitudes, huber_track_amplitude  # noqa: E402
 from tess.star_subtract import fit_cube, subtract_star_model  # noqa: E402
 
 OFFSETS = np.r_[0.0, np.linspace(-48, -8, 42), np.linspace(8, 48, 42)]
@@ -73,7 +79,11 @@ def summary(amplitudes, variances):
     return [ivw.amplitude, ivw.standard_error, ivw.snr, ivw.n_valid, walsh]
 
 
-def measure(src, times, pos, folder, t_max=T_MAX):
+def measure(src, times, pos, folder, t_max, stem):
+    # A record cites each retained table by its stem and the commit that wrote it, so no run replaces one.
+    stem = stem if t_max == T_MAX else f"{stem}-tmax{t_max:g}"
+    if (folder / f"{stem}.npz").exists() or (folder / f"{stem}.tsv").exists():
+        raise SystemExit(f"{folder / stem} exists; name a new stem")
     t = src.time
     a, grid = residual(src)
     xy = src.wcs.all_world2pix(np.stack([np.interp(t, times, c) for c in pos.T], 1), 0)
@@ -84,7 +94,6 @@ def measure(src, times, pos, folder, t_max=T_MAX):
     stacks = parallel.ordered_map(partial(_stack, a=a, t=t, grid=grid, t_max=t_max), curves)
     amps = np.stack([s[0] for s in stacks])
     variances = np.stack([s[1] for s in stacks])
-    stem = "gls" if t_max == T_MAX else f"gls-tmax{t_max:g}"
     np.savez_compressed(folder / f"{stem}.npz", amplitudes=amps, variances=variances, time=t)
     write_table(folder / f"{stem}.tsv", amps, variances)
 
@@ -101,17 +110,17 @@ def write_table(path, amps, variances):
     print("".join(lines[:2] + lines[-1:]), end="")
 
 
-def tno2(out, n, t_max=T_MAX):
+def tno2(out, n, t_max, stem):
     import tno2_forced_recovery as tf
 
     src = tf.source(out, n)
     if src is None:
         raise SystemExit(f"sector {n}: square leaves the science pixels")
     times, pos = tf.ephemeris(out / str(n) / "ephem.json")
-    measure(src, times, pos, out / str(n), t_max)
+    measure(src, times, pos, out / str(n), t_max, stem)
 
 
-def ed138(controls, n, t_max=T_MAX):
+def ed138(controls, n, t_max, stem):
     from paired_fields import ephemeris, read_source
 
     here = Path.cwd()
@@ -134,7 +143,7 @@ def ed138(controls, n, t_max=T_MAX):
             raise SystemExit(f"sector {n}: square leaves the science pixels")
         src, times, pos = loaded
     (controls / str(n)).mkdir(exist_ok=True)
-    measure(src, times, pos, controls / str(n), t_max)
+    measure(src, times, pos, controls / str(n), t_max, stem)
 
 
 def combine(out, sectors):
@@ -298,11 +307,119 @@ def gapvar(npz, lo, hi):
     print(f"{npz}\t{lo:+.3f}\t{hi:+.3f}\t{int(inside.sum())}\t{ratios[0]:.4f}\t{q25:.4f}\t{q50:.4f}\t{q75:.4f}")
 
 
+def _snr(estimator, amplitudes, variances):
+    try:
+        return estimator(amplitudes, variances).snr
+    except ValueError:
+        return np.nan
+
+
+def robust(npzs):
+    """Score each field's tracks with the inverse-variance mean and the Huber M-estimate from the same bins.
+
+    For each estimator the calibrated score is (S/N - median of the 84 offset S/N) / (1.4826 MAD of the offset S/N),
+    as calibrated() computes for a table; at_or_above counts the offsets whose S/N reaches the forward's.
+    """
+    columns = ["null_scatter", "forward", "reverse", "offset_max", "at_or_above"]
+    print("\t".join(["npz", *(f"{e}_{c}" for e in ("ivw", "huber") for c in columns)]))
+    for npz in npzs:
+        loaded = np.load(npz)
+        amps, variances = loaded["amplitudes"], loaded["variances"]
+        if amps.shape[0] != len(OFFSETS) + 1:
+            raise ValueError(f"{npz}: expected {len(OFFSETS) + 1} tracks")
+        cells = []
+        for estimator in (ivw_matched_amplitude, huber_track_amplitude):
+            snr = np.array([_snr(estimator, a, v) for a, v in zip(amps, variances, strict=True)])
+            null = snr[1 : len(OFFSETS)]
+            null = null[np.isfinite(null)]
+            centre = float(np.median(null))
+            scale = 1.4826 * float(np.median(np.abs(null - centre)))
+            if not (np.isfinite(scale) and scale > 0):
+                raise ValueError(f"{npz}: the offset S/N has no spread to calibrate against")
+            cells += [
+                f"{scale:.3f}",
+                f"{(snr[0] - centre) / scale:.3f}",
+                f"{(snr[-1] - centre) / scale:.3f}",
+                f"{(float(np.max(null)) - centre) / scale:.3f}",
+                str(int(np.sum(null >= snr[0]))),
+            ]
+        print("\t".join([npz, *cells]))
+
+
+def nullcentre(npzs):
+    """Median of the 84 offset-track S/N of each field under the inverse-variance mean and the Huber M-estimate."""
+    print("npz\tivw_offset_median\thuber_offset_median")
+    for npz in npzs:
+        loaded = np.load(npz)
+        amps, variances = loaded["amplitudes"], loaded["variances"]
+        cells = []
+        for estimator in (ivw_matched_amplitude, huber_track_amplitude):
+            snr = np.array([_snr(estimator, amps[k], variances[k]) for k in range(1, len(OFFSETS))])
+            cells.append(f"{float(np.median(snr[np.isfinite(snr)])):.2f}")
+        print("\t".join([npz, *cells]))
+
+
+def clipfrac(npzs):
+    """Fraction of bins beyond the Huber constant on the forward track and over the 84 offset tracks of each field."""
+
+    def fraction(a, v):
+        ok = np.isfinite(a) & np.isfinite(v) & (v > 0)
+        a, v = a[ok], v[ok]
+        fit = huber_track_amplitude(a, v)
+        r = (a - fit.amplitude) / np.sqrt(v)
+        x = r / (1.4826 * np.median(np.abs(r - np.median(r))))
+        return float(np.mean(np.abs(x) > HUBER_C))
+
+    print("npz\tforward\toffset_median\toffset_q90")
+    for npz in npzs:
+        loaded = np.load(npz)
+        amps, variances = loaded["amplitudes"], loaded["variances"]
+        offsets = [fraction(amps[k], variances[k]) for k in range(1, len(OFFSETS))]
+        forward = fraction(amps[0], variances[0])
+        print(f"{npz}\t{forward:.3f}\t{np.median(offsets):.3f}\t{np.quantile(offsets, 0.9):.3f}")
+
+
+def fluxcombine(npzs):
+    """Inverse-variance combination of per-sector forward amplitudes, each corrected by its offset-track null.
+
+    Per sector and estimator, with S/N = amplitude / SE, offset median m and offset scatter s, the corrected amplitude
+    is amplitude - m SE with error s SE, and its calibrated score z is the sector's calibrated forward score. Equal
+    true amplitudes give a combined score of sqrt(sum z^2) and a chi-square of about 2 on 2 degrees of freedom.
+    """
+    print("estimator\tsector_npz\tamplitude\terror\tz")
+    for name, estimator in (("ivw", ivw_matched_amplitude), ("huber", huber_track_amplitude)):
+        corrected, errors = [], []
+        for npz in npzs:
+            data = np.load(npz)
+            a, v = data["amplitudes"], data["variances"]
+            if a.shape[0] != len(OFFSETS) + 1:
+                raise ValueError(f"{npz}: expected {len(OFFSETS) + 1} tracks")
+            offsets = np.array([_snr(estimator, a[k], v[k]) for k in range(1, len(OFFSETS))])
+            offsets = offsets[np.isfinite(offsets)]
+            median = float(np.median(offsets))
+            scatter = 1.4826 * float(np.median(np.abs(offsets - median)))
+            if not (np.isfinite(scatter) and scatter > 0):
+                raise ValueError(f"{npz}: the offset S/N has no spread to calibrate against")
+            forward = estimator(a[0], v[0])
+            corrected.append(forward.amplitude - median * forward.standard_error)
+            errors.append(scatter * forward.standard_error)
+            print(f"{name}\t{npz}\t{corrected[-1]:.6g}\t{errors[-1]:.6g}\t{corrected[-1] / errors[-1]:.3f}")
+        amp, err = np.array(corrected), np.array(errors)
+        weights = 1.0 / err**2
+        mean = float(np.sum(weights * amp) / np.sum(weights))
+        combined = mean * float(np.sqrt(np.sum(weights)))
+        quadrature = float(np.sqrt(np.sum((amp / err) ** 2)))
+        chi2 = float(np.sum(weights * (amp - mean) ** 2))
+        print(
+            f"# {name}: combined amplitude {mean:.6g} +- {1 / np.sqrt(np.sum(weights)):.6g}, score {combined:.3f}, "
+            f"sqrt(sum z^2) {quadrature:.3f}, ratio {combined / quadrature:.3f}, chi2 {chi2:.3f} on {len(amp) - 1} dof"
+        )
+
+
 def main():
     command, *args = sys.argv[1:] or [""]
-    if command in ("tno2", "ed138") and len(args) in (2, 3):
-        t_max = float(args[2]) if len(args) == 3 else T_MAX
-        (tno2 if command == "tno2" else ed138)(Path(args[0]).resolve(), int(args[1]), t_max)
+    if command in ("tno2", "ed138") and len(args) == 4:
+        (tno2 if command == "tno2" else ed138)(Path(args[0]).resolve(), int(args[1]), float(args[2]), args[3])
     elif command == "combine" and len(args) == 2:
         combine(Path(args[0]).resolve(), [int(v) for v in args[1].split(",")])
     elif command == "score" and args:
@@ -316,13 +433,22 @@ def main():
         gapvar(args[0], float(args[1]), float(args[2]))
     elif command == "contrib" and len(args) == 2:
         contrib(args[0], int(args[1]))
+    elif command == "robust" and args:
+        robust(args)
+    elif command == "nullcentre" and args:
+        nullcentre(args)
+    elif command == "clipfrac" and args:
+        clipfrac(args)
+    elif command == "fluxcombine" and len(args) >= 2:
+        fluxcombine(args)
     elif command == "fluxscale" and len(args) == 2:
         fluxscale(Path(args[0]).resolve(), int(args[1]))
     else:
         raise SystemExit(
-            "usage: gls_forced_recovery.py tno2 OUT SECTOR [T_MAX] | ed138 CONTROLS SECTOR [T_MAX]"
+            "usage: gls_forced_recovery.py tno2 OUT SECTOR T_MAX STEM | ed138 CONTROLS SECTOR T_MAX STEM"
             " | combine OUT S1,S2 | score TSV... | nulltrend TSV... | drift OUT S1,S2 | contrib NPZ TRACK"
-            " | gapvar NPZ LO HI | fluxscale OUT SECTOR"
+            " | gapvar NPZ LO HI | robust NPZ... | fluxscale OUT SECTOR | fluxcombine NPZ... | clipfrac NPZ..."
+            " | nullcentre NPZ..."
         )
 
 

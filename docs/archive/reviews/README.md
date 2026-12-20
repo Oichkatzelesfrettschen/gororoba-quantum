@@ -16,6 +16,7 @@ repository-relative; a branch name stands for its worktree.
 | [GLS background-window ablation](gls-window-ablation/record.md) | 3.0 day lags, gap-edge variance |
 | [v17 blocked residual echelon](v17-blocked-residual-echelon/record.md) | Exact float64 budget, row-space equality and the modular-GEMM benchmark |
 | [cd_scaling bentness citation](cd-scaling-bentness-citation/record.md) | Lean proof of the sign-table Walsh square law |
+| [TESS detector falsification](tess-detector-falsification/record.md) | Huber detector, unit-flux GLS, gap rule and the sector 19 blind search |
 | [Remote-crop ePSF templates](remote-epsf-template/record.md) | Bracketing crops, the field gate, binned injection reference and density bias |
 | [ED138 registration](tess-calibration/record.md) | Five catalog ceilings and the support tests |
 | [Gram phase pairs](gram-phase-pairs/record.md) | Selector symmetry, hidden phase and equal-cost replay |
@@ -440,5 +441,7 @@ The [Riccati outer-tail review](cataldo-outer-tail-riccati/record.md) (pull requ
 The [engineering budget record review](cataldo-engineering-budget-record/README.md) (pull request 1235) records the standing pair at high, the Advisor and one hosted Codex round on the exact record of the omega = 3 engineering budget: every written form tied to its definition, the general-omega domains solved for omega, F(3) and A(3) certified by their antiderivatives.
 
 The [omega-factor review](cataldo-engineering-budget-omega-factors/README.md) (pull request 1239) records the standing pair at high and a second adversarial pass on the repair of the proper-volume and affine factors at general omega: one antiderivative serving the certificate and the closed form of F, the exponent of A tied to the lapse for symbolic omega, the product floor 1/2 + 1/(2 omega), and a float integral of the source metric at seven omega; a third pass covers the growth-times record of the two omega = 3 closures: one real growing eigenvalue per spectrum, an integer rounding rule and the plan receipts.
+
+The [v17 N=16 acceptance review](v17-n16-acceptance/record.md) (pull request 1318) records agy and the free opencode reader on the N=16 acceptance of the v17 closure, whose predictions held: the same ranks as v14 at 0.35 of the predicted closure time.
 
 The [Kaggle T4 modgemm review](kaggle-modgemm-t4/record.md) (pull request 1319) records agy and the Advisor on the driver and case before the push, and agy with the free opencode reader on the outcome: six fixed pre-run findings, one refuted, and no outcome finding against the exact mod-p GEMM backends on the T4.

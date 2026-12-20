@@ -455,6 +455,18 @@ describes the boundary tests and the limits of the comparison.
 
 [GLS window ablation](gls-window-results.md) reruns the GLS photometry with 1.5 to 3.0 day background lags against PREDICTIONS-gls-window.md: 2010 WD81 stays above 3 in sectors 19 and 73 (4.51 and 4.49), which the prediction reads as the weights carrying the gain, while low-variance bins at the edge of an orbit gap carry the ED138 sector 66 reverse (4.06) and part of the sector 73 forward score (exploratory, spent sectors).
 
+[Detector falsification](detector-falsification.md) tests the claim that the moving-object detector is optimized: the sensitivity and the Gaussian noise model are refuted by measurement, the common-mode remedy by derivation, and its outcome section scores each resolution.
+
+[Robust amplitude](gls-robust-results.md) scores the Huber M-estimate against PREDICTIONS-robust-amplitude.md: offset scatter falls to 1.3 to 2.6 times the formal error, 2010 WD81 rises to 9.89, 5.89 and 5.42, and held-out ED138 sector 104 favors IVW (RB-5b fails).
+
+[Flux unit](gls-flux-results.md) scores the unit-response kernel against PREDICTIONS-flux-unit.md: the three sectors agree on one flux (chi-square 0.26); the combined 12.66 restates spent per-sector scores.
+
+[Gap variance](gls-gap-results.md) scores the four-sample rule and the 0.1 floor against PREDICTIONS-gap-variance.md: the ED138 gap bin leaves its track, and small-sample variances do not explain the understated formal error (GV-3 fails).
+
+[Sector 19 blind search, stage 1](blind-s19-results.md) scores the frozen robust shift-and-stack against PREDICTIONS-blind-s19.md: 2010 WD81 ranks first among 771 forward peaks at 0.22 px from its JPL track, injections at 2x are recovered 16 of 16 times, and no other peak clears the reversed null.
+
+[Cayley-Dickson bridges](cd-bridge-results.md) records each Cayley-Dickson structure as a detector input: the sign tables reduce to the Walsh family, the tree stack is not worth building, and box kites, sand mandalas and A_5 have no entry point.
+
 The [registration census](registration-support.md) gives the check-star
 ceilings for all five fields. The [review](../../archive/reviews/tess-calibration/record.md)
 separates the replay from the prospective calibration.

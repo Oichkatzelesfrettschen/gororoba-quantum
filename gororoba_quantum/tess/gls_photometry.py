@@ -22,6 +22,15 @@ from tess.dyadic_calibration import (
     walsh_hadamard_null_calibration,
 )
 
+# Huber tuning constant: 95 percent asymptotic efficiency at a Gaussian (Huber 1964).
+HUBER_C = 1.345
+# Background samples a pixel needs on each side of a bin. (1.4826 MAD)^2 / sigma^2 of n Gaussian samples has a first
+# percentile of 0.0002 at n = 2 and 0.035 at n = 8, so a one-sided gap otherwise hands a pixel an unearned weight.
+MIN_SIDE_SAMPLES = 4
+# Relative variance floor: the 5th percentile of (1.4826 MAD)^2 / sigma^2 at n = 8 is 0.10, so the floor caps one
+# pixel's weight at ten times the patch median pixel's and rarely binds on a pixel of typical variance.
+VARIANCE_FLOOR = 0.1
+
 
 @dataclass(frozen=True)
 class GLSPatchResult:
@@ -128,12 +137,15 @@ def gls_matched_patch(
     t_max_days: float = 5.0,
     exclusion_radius_px: float = 3.0,
     allow_partial: bool = True,
-    variance_floor: float = 1e-6,
+    variance_floor: float = VARIANCE_FLOOR,
+    min_side_samples: int = MIN_SIDE_SAMPLES,
 ) -> tuple[np.ndarray, np.ndarray] | None:
     """Subtract a local temporal median and estimate per-pixel robust temporal variance.
 
-    A pixel variance never falls below `variance_floor` times the median positive variance of the patch, a floor
-    that scales with the data; a patch with no positive variance carries no weight information and returns None.
+    A pixel needs `min_side_samples` finite background samples before and after the bin, outside the exclusion
+    radius of the path. A pixel variance never falls below `variance_floor` times the median positive variance of
+    the patch, a floor that scales with the data; a patch with no positive variance carries no weight information and
+    returns None.
 
     Widening `t_max_days` from 3.0 to 5.0 clears the 2D self-exclusion band for TNO-2
     and ED138 speeds while providing enough background samples per pixel to estimate
@@ -141,6 +153,8 @@ def gls_matched_patch(
     """
     if not (np.isfinite(variance_floor) and variance_floor > 0):
         raise ValueError(f"variance_floor must be finite and positive, got {variance_floor!r}")
+    if min_side_samples < 1:
+        raise ValueError(f"min_side_samples must be at least 1, got {min_side_samples!r}")
     dtimes = t - t[index]
     use = (np.abs(dtimes) >= t_min_days) & (np.abs(dtimes) <= t_max_days)
     left = dtimes[use] < 0
@@ -155,7 +169,9 @@ def gls_matched_patch(
     around[blank] = np.nan
 
     data = np.asarray(a[index, j - 5 : j + 6, i - 5 : i + 6], dtype=np.float64)
-    valid = np.isfinite(data) & np.isfinite(around[left]).any(0) & np.isfinite(around[~left]).any(0)
+    left_count = np.isfinite(around[left]).sum(axis=0)
+    right_count = np.isfinite(around[~left]).sum(axis=0)
+    valid = np.isfinite(data) & (left_count >= min_side_samples) & (right_count >= min_side_samples)
     if not valid.all() and (not allow_partial or int(np.sum(valid)) < 60):
         return None
 
@@ -182,9 +198,14 @@ def gls_track_amplitudes(
     t_max_days: float = 5.0,
     exclusion_radius_px: float = 3.0,
     allow_partial: bool = True,
-    variance_floor: float = 1e-6,
+    variance_floor: float = VARIANCE_FLOOR,
+    min_side_samples: int = MIN_SIDE_SAMPLES,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Measure the per-bin GLS amplitude and its variance along a detector path; NaN marks a bin without support."""
+    """Measure the per-bin GLS amplitude and its variance along a detector path; NaN marks a bin without support.
+
+    Each bin's kernel is the ePSF grid sampled at the bin's subpixel position and scaled to sum to one, so the
+    amplitude is a flux in the cube's unit and amplitudes of different sectors share that unit.
+    """
     if a.ndim != 3 or len(t) != a.shape[0] or path.shape != (len(t), 2):
         raise ValueError("inconsistent cube, time, or path geometry")
     if not (np.isfinite(t).all() and np.all(np.diff(t) > 0)):
@@ -214,12 +235,18 @@ def gls_track_amplitudes(
             exclusion_radius_px=exclusion_radius_px,
             allow_partial=allow_partial,
             variance_floor=variance_floor,
+            min_side_samples=min_side_samples,
         )
         if cleaned is None:
             continue
         patch, pixel_var = cleaned
         kernel = map_coordinates(kernel_grid, [11 + 2 * (yy + j - 5 - v), 11 + 2 * (xx + i - 5 - u)], order=1)
-        fit = gls_patch_amplitude(kernel, patch, pixel_var)
+        # The sampled response sums to one, so the amplitude is the source's flux inside the 11x11 footprint in the
+        # cube's unit, whatever the normalization of the ePSF grid.
+        response = float(kernel.sum())
+        if not response > 0:
+            continue
+        fit = gls_patch_amplitude(kernel / response, patch, pixel_var)
         if fit is not None:
             amps[index] = fit.amplitude
             variances[index] = fit.variance
@@ -236,7 +263,8 @@ def gls_track_stack(
     t_max_days: float = 5.0,
     exclusion_radius_px: float = 3.0,
     allow_partial: bool = True,
-    variance_floor: float = 1e-6,
+    variance_floor: float = VARIANCE_FLOOR,
+    min_side_samples: int = MIN_SIDE_SAMPLES,
 ) -> SectorStackResult:
     """Measure per-bin GLS amplitudes along a detector path and apply IVW + Walsh calibration."""
     amps, variances = gls_track_amplitudes(
@@ -249,6 +277,7 @@ def gls_track_stack(
         exclusion_radius_px=exclusion_radius_px,
         allow_partial=allow_partial,
         variance_floor=variance_floor,
+        min_side_samples=min_side_samples,
     )
     ivw = ivw_matched_amplitude(amps, variances)
     walsh = walsh_hadamard_null_calibration(amps, variances)
@@ -275,3 +304,62 @@ def multisector_ivw_combine(sectors: Sequence[SectorStackResult]) -> MultiSector
         ivw=ivw,
         walsh=walsh,
     )
+
+
+def _weighted_median(values: np.ndarray, weights: np.ndarray) -> float:
+    order = np.argsort(values, kind="stable")
+    cumulative = np.cumsum(weights[order])
+    return float(values[order][np.searchsorted(cumulative, 0.5 * cumulative[-1])])
+
+
+def huber_track_amplitude(
+    amplitudes: np.ndarray,
+    variances: np.ndarray,
+    *,
+    c: float = HUBER_C,
+    max_iter: int = 200,
+    tol: float = 1e-12,
+) -> IVWResult:
+    """Huber M-estimate of a track's constant amplitude from per-bin amplitudes and formal variances.
+
+    The estimate mu solves sum_t psi(z_t / s) / sqrt(v_t) = 0 with z_t = (a_t - mu) / sqrt(v_t) and
+    psi(x) = clip(x, -c, c), by iteratively reweighted least squares from the inverse-variance weighted median. The
+    scale s is 1.4826 times the median absolute z about that start and stays fixed, so the iteration solves a convex
+    problem. The standard error is the sandwich s * sqrt(sum psi^2 / v) / sum(psi' / v). For Gaussian bins with
+    formal variances, mu tends to the inverse-variance mean with about 1.05 times its variance; a bin far outside
+    the bulk enters with weight c / |z / s| in place of 1.
+    """
+    a = np.asarray(amplitudes, dtype=np.float64)
+    v = np.asarray(variances, dtype=np.float64)
+    if a.ndim != 1 or a.shape != v.shape:
+        raise ValueError("amplitudes and variances must be one-dimensional arrays of equal length")
+    if not (math.isfinite(c) and c > 0):
+        raise ValueError("the Huber constant must be finite and positive")
+    ok = np.isfinite(a) & np.isfinite(v) & (v > 0)
+    n = int(ok.sum())
+    if n < 3:
+        raise ValueError("a robust amplitude needs at least three bins with finite positive variance")
+    a, v = a[ok], v[ok]
+    sd = np.sqrt(v)
+    mu = _weighted_median(a, 1.0 / v)
+    scale = MAD_TO_SIGMA * float(np.median(np.abs((a - mu) / sd)))
+    if not (math.isfinite(scale) and scale > 0):
+        raise ValueError("the normalized residuals have no spread to scale the Huber function")
+    step_floor = tol * scale * float(np.min(sd))
+    for _ in range(max_iter):
+        x = np.abs(a - mu) / (sd * scale)
+        weight = np.minimum(1.0, c / np.maximum(x, np.finfo(np.float64).tiny)) / v
+        updated = float(np.sum(weight * a) / np.sum(weight))
+        converged = abs(updated - mu) <= step_floor
+        mu = updated
+        if converged:
+            break
+    else:
+        raise RuntimeError("the Huber iteration did not converge")
+    x = (a - mu) / (sd * scale)
+    psi = np.clip(x, -c, c)
+    slope = float(np.sum((np.abs(x) < c) / v))
+    if not slope > 0:
+        raise ValueError("every bin lies outside the Huber core; the standard error is undefined")
+    standard_error = scale * math.sqrt(float(np.sum(psi**2 / v))) / slope
+    return IVWResult(amplitude=mu, standard_error=standard_error, snr=mu / standard_error, n_valid=n)

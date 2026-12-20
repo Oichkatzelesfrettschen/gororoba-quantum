@@ -4,11 +4,13 @@ Gauss-Markov GLS patch photometry, and multi-sector IVW + Walsh-Hadamard stackin
 
 from __future__ import annotations
 
+import math
 import unittest
 from pathlib import Path
 
 import numpy as np
 from scipy.ndimage import map_coordinates
+from scipy.stats import norm
 
 from tess.dyadic_calibration import self_exclusion_band
 from tess.gls_photometry import (
@@ -16,6 +18,7 @@ from tess.gls_photometry import (
     gls_patch_amplitude,
     gls_track_amplitudes,
     gls_track_stack,
+    huber_track_amplitude,
     multisector_ivw_combine,
 )
 from tess.path_photometry import matched_patch, patch_amplitude
@@ -190,6 +193,58 @@ class TestTessGLSPhotometry(unittest.TestCase):
         self.assertAlmostEqual(combined.ivw.snr / mean_single_snr, np.sqrt(3.0), delta=0.10)
         self.assertGreater(combined.walsh.snr_high_sequency, 15.0)
 
+    def test_track_amplitudes_carry_a_flux_unit_independent_of_grid_scale(self) -> None:
+        cube, t, path, grid = _make_crowded_cube(rate_px_per_day=1.2, signal_flux=0.81)
+        unit_amps, unit_vars = gls_track_amplitudes(cube, t, path, grid)
+        scaled_amps, scaled_vars = gls_track_amplitudes(cube, t, path, 1.0e5 * grid)
+        valid = np.isfinite(unit_amps)
+        self.assertGreater(int(valid.sum()), 40)
+        np.testing.assert_allclose(scaled_amps[valid], unit_amps[valid], rtol=1e-9)
+        np.testing.assert_allclose(scaled_vars[valid], unit_vars[valid], rtol=1e-9)
+
+    def test_matched_patch_requires_background_samples_on_each_side(self) -> None:
+        # Bins every 0.125 d with a gap from 3.375 to 6.5 d: the window 1.5 to 3.0 d before the bin at 8.125 d holds
+        # only the bins at 6.5 and 6.625 d.
+        t = np.r_[np.arange(0, 28), np.arange(52, 100)] * 0.125
+        count, size = len(t), 21
+        noise = norm.ppf((np.arange(count * size * size) + 0.5) / (count * size * size))
+        cube = noise[(np.arange(count * size * size) * 7919) % noise.size].reshape(count, size, size)
+        index = int(np.flatnonzero(np.isclose(t, 8.125))[0])
+        path = np.full((count, 2), 10.0)
+
+        def patch(min_side_samples: int) -> object:
+            return gls_matched_patch(
+                cube,
+                t,
+                index,
+                path,
+                10,
+                10,
+                t_min_days=1.5,
+                t_max_days=3.0,
+                exclusion_radius_px=0.0,
+                min_side_samples=min_side_samples,
+            )
+
+        self.assertIsNone(patch(4))
+        self.assertIsNotNone(patch(1))
+        with self.assertRaises(ValueError):
+            patch(0)
+
+    def test_variance_floor_caps_a_quiet_pixel_weight(self) -> None:
+        t = np.arange(80) * 0.125
+        count, size = len(t), 21
+        noise = norm.ppf((np.arange(count * size * size) + 0.5) / (count * size * size))
+        cube = noise[(np.arange(count * size * size) * 7919) % noise.size].reshape(count, size, size)
+        cube[:, 12, 12] *= 1e-3
+        path = np.full((count, 2), 10.0)
+        cleaned = gls_matched_patch(cube, t, 40, path, 10, 10, exclusion_radius_px=0.0)
+        if cleaned is None:
+            self.fail("the patch has background support on both sides")
+        _, pixel_var = cleaned
+        # The path pixel at the patch centre has no background samples and stays NaN.
+        self.assertAlmostEqual(float(pixel_var[7, 7] / np.nanmedian(pixel_var)), 0.1, delta=0.02)
+
     def test_track_amplitudes_require_time_order(self) -> None:
         t = np.array([0.0, 0.5, 0.25, 1.0])
         cube = np.zeros((4, 21, 21))
@@ -203,3 +258,54 @@ class TestTessGLSPhotometry(unittest.TestCase):
         for floor in (0.0, -1.0, float("nan")):
             with self.assertRaises(ValueError):
                 gls_matched_patch(cube, t, len(path) // 2, path, round(float(u)), round(float(v)), variance_floor=floor)
+
+
+def _gaussian_bins(n: int = 401, sigma: float = 1.0) -> np.ndarray:
+    """Seed-free Gaussian sample: the n quantiles at (k + 1/2)/n under a fixed coprime permutation."""
+    quantiles = norm.ppf((np.arange(n) + 0.5) / n) * sigma
+    return quantiles[(np.arange(n) * 7919) % n]
+
+
+class TestHuberTrackAmplitude(unittest.TestCase):
+    def test_gaussian_bins_match_the_ivw_mean(self) -> None:
+        noise = _gaussian_bins()
+        variances = np.full(noise.size, 4.0)
+        amplitudes = 3.0 + 2.0 * noise
+        huber = huber_track_amplitude(amplitudes, variances)
+        ivw_error = math.sqrt(4.0 / noise.size)
+        self.assertAlmostEqual(huber.amplitude, 3.0, delta=0.05 * ivw_error)
+        self.assertGreater(huber.standard_error, ivw_error)
+        self.assertLess(huber.standard_error, 1.1 * ivw_error)
+        self.assertEqual(huber.n_valid, noise.size)
+
+    def test_one_contaminated_bin_moves_huber_less_than_ivw(self) -> None:
+        noise = _gaussian_bins()
+        variances = np.ones(noise.size)
+        amplitudes = noise.copy()
+        amplitudes[17] = 400.0
+        ivw = float(np.mean(amplitudes))
+        huber = huber_track_amplitude(amplitudes, variances)
+        self.assertGreater(ivw, 0.9)
+        self.assertLess(abs(huber.amplitude), 0.02)
+
+    def test_shift_equivariance(self) -> None:
+        noise = _gaussian_bins(101)
+        variances = 1.0 + (np.arange(101) % 5) / 4.0
+        base = huber_track_amplitude(noise, variances)
+        shifted = huber_track_amplitude(noise + 7.5, variances)
+        self.assertAlmostEqual(shifted.amplitude, base.amplitude + 7.5, places=9)
+        self.assertAlmostEqual(shifted.standard_error, base.standard_error, places=9)
+
+    def test_invalid_bins_are_dropped_and_too_few_raise(self) -> None:
+        noise = _gaussian_bins(51)
+        amplitudes = noise.copy()
+        variances = np.ones(51)
+        amplitudes[3] = np.nan
+        variances[4] = 0.0
+        self.assertEqual(huber_track_amplitude(amplitudes, variances).n_valid, 49)
+        with self.assertRaises(ValueError):
+            huber_track_amplitude(np.array([1.0, np.nan, 2.0]), np.ones(3))
+        with self.assertRaises(ValueError):
+            huber_track_amplitude(noise, np.ones(51), c=0.0)
+        with self.assertRaises(ValueError):
+            huber_track_amplitude(np.ones(10), np.ones(10))
