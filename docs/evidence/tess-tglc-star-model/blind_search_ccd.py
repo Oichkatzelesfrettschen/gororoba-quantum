@@ -72,6 +72,7 @@ INJECT_DISTANCES = (35.0, 50.0, 70.0, 90.0)
 # injected source takes its flux in e/s from the unit-sum kernel. 2010 WD81 measured 1.19 to 1.67 e/s on its own track
 # (injected copies of 0.025 to 0.035 of 2.0437e-5 grid units in a tile of kernel sum 2.334e6 score as it does).
 WD81_FLUX = 1.43
+ENGINE = "fused"
 FLUX_OFFSETS = ((40, 128, 2.0), (128, 40, 1.0), (216, 128, 1.0), (128, 216, 0.5))
 FLUX_DISTANCES = (40.0, 60.0, 80.0, 33.0)
 
@@ -337,6 +338,47 @@ class GpuStack:
             acc[0 if t < self.split else 1] += self.data[:, t, y : y + h, x : x + w]
         return acc
 
+    def runs(self, group=5):
+        """Runs of at most group consecutive bins, none crossing the orbit split, as (first, end) pairs."""
+        return [
+            (a, min(a + group, end))
+            for begin, end in ((0, self.split), (self.split, self.count))
+            for a in range(begin, end, group)
+        ]
+
+    def partial_chunks(self, everything, runs, budget_bytes):
+        """(start, chunk, keys, partials) per chunk of tracks whose run partial sums fit in budget_bytes."""
+        torch = self.torch
+        p = self.pad
+        hp, wp = self.height + 2 * p, self.width + 2 * p
+        start, block = 0, 4096
+        while start < len(everything):
+            chunk = everything[start : start + block]
+            keys = [
+                np.unique((chunk[:, a:e] - chunk[:, a : a + 1]).reshape(len(chunk), -1), axis=0, return_inverse=True)
+                for a, e in runs
+            ]
+            if sum(len(k[0]) for k in keys) * 4 * hp * wp * 4 > budget_bytes and block > 1:
+                block //= 2
+                continue
+            # One buffer of (pattern, image, row, column) holds every run's partials; each run takes a view.
+            counts = [len(k[0]) for k in keys]
+            buffer = torch.zeros((sum(counts), 4, hp, wp), dtype=torch.float32, device="cuda")
+            partials, first = [], 0
+            for (a, e), (patterns, _), size in zip(runs, keys, counts, strict=True):
+                stack = buffer[first : first + size]
+                for index, pattern in enumerate(patterns.reshape(size, e - a, 2)):
+                    for t, (rx, ry) in zip(range(a, e), pattern, strict=True):
+                        y0, y1, x0, x1 = max(0, -ry), min(hp, hp - ry), max(0, -rx), min(wp, wp - rx)
+                        stack[index, :, y0:y1, x0:x1] += self.data[:, t, y0 + ry : y1 + ry, x0 + rx : x1 + rx]
+                partials.append(stack)
+                first += size
+            self.buffer = buffer
+            yield start, chunk, keys, partials
+            del buffer, partials
+            self.buffer = None
+            start += len(chunk)
+
     def stacks(self, shifts, group=5, budget_bytes=6e9, batch=64, window=None):
         """stack(dx, dy) of every (count, 2) column-row shift array in shifts, in order and in batches of at most batch
         tracks along a new leading axis, from shared partial sums.
@@ -353,32 +395,11 @@ class GpuStack:
         if not (0 <= wy0 < wy1 <= h and 0 <= wx0 < wx1 <= w):
             raise ValueError("window outside the image")
         oh, ow = wy1 - wy0, wx1 - wx0
-        runs = [
-            (a, min(a + group, end))
-            for begin, end in ((0, self.split), (self.split, self.count))
-            for a in range(begin, end, group)
-        ]
+        runs = self.runs(group)
         everything = np.stack(shifts)
         if np.max(np.abs(everything)) > p:
             raise ValueError("shift beyond the padding")
-        start, block = 0, 4096
-        while start < len(everything):
-            chunk = everything[start : start + block]
-            keys = [
-                np.unique((chunk[:, a:e] - chunk[:, a : a + 1]).reshape(len(chunk), -1), axis=0, return_inverse=True)
-                for a, e in runs
-            ]
-            if sum(len(k[0]) for k in keys) * 4 * hp * wp * 4 > budget_bytes and block > 1:
-                block //= 2
-                continue
-            partials = []
-            for (a, e), (patterns, _) in zip(runs, keys, strict=True):
-                stack = torch.zeros((len(patterns), 4, hp, wp), dtype=torch.float32, device="cuda")
-                for index, pattern in enumerate(patterns.reshape(len(patterns), e - a, 2)):
-                    for t, (rx, ry) in zip(range(a, e), pattern, strict=True):
-                        y0, y1, x0, x1 = max(0, -ry), min(hp, hp - ry), max(0, -rx), min(wp, wp - rx)
-                        stack[index, :, y0:y1, x0:x1] += self.data[:, t, y0 + ry : y1 + ry, x0 + rx : x1 + rx]
-                partials.append(stack)
+        for _, chunk, keys, partials in self.partial_chunks(everything, runs, budget_bytes):
             # A window's flat index in a run's (pattern, row, column) partials is its pattern's base plus its anchor
             # plus the fixed offsets of a height x width block in rows of padded width.
             offsets = (torch.arange(oh, device="cuda")[:, None] * wp + torch.arange(ow, device="cuda")[None]).reshape(
@@ -398,7 +419,210 @@ class GpuStack:
                     acc[0 if a < self.split else 1] += flat[:, index]
                 acc = acc.reshape(2, 4, len(rows), oh, ow).permute(2, 0, 1, 3, 4)
                 yield acc
-            start += len(chunk)
+
+
+def _triton_kernel():
+    import triton
+    import triton.language as tl
+
+    @triton.jit
+    def best_tracks(
+        buffer,
+        plane,
+        bases,
+        n_tracks,
+        n_runs,
+        n_first_orbit,
+        wp,
+        ow,
+        min_cover,
+        inv_sqrt_kappa,
+        track_offset,
+        best_r,
+        trial_r,
+        plain_r,
+        orbit1_r,
+        orbit2_r,
+        share_r,
+        best_p,
+        trial_p,
+        robust_p,
+        BLOCK: tl.constexpr,
+    ):
+        row = tl.program_id(0)
+        xs = tl.program_id(1) * BLOCK + tl.arange(0, BLOCK)
+        live = xs < ow
+        pixel = (row * wp + xs).to(tl.int64)
+        out = row * ow + xs
+        br = tl.load(best_r + out, mask=live, other=float("-inf"))
+        tr = tl.load(trial_r + out, mask=live, other=-1)
+        pr = tl.load(plain_r + out, mask=live, other=0.0)
+        o1 = tl.load(orbit1_r + out, mask=live, other=0.0)
+        o2 = tl.load(orbit2_r + out, mask=live, other=0.0)
+        sh = tl.load(share_r + out, mask=live, other=0.0)
+        bp = tl.load(best_p + out, mask=live, other=float("-inf"))
+        tp = tl.load(trial_p + out, mask=live, other=-1)
+        rp = tl.load(robust_p + out, mask=live, other=0.0)
+        for n in range(n_tracks):
+            u1 = tl.zeros((BLOCK,), tl.float32)
+            f1 = tl.zeros((BLOCK,), tl.float32)
+            w1 = tl.zeros((BLOCK,), tl.float32)
+            s1 = tl.zeros((BLOCK,), tl.float32)
+            u2 = tl.zeros((BLOCK,), tl.float32)
+            f2 = tl.zeros((BLOCK,), tl.float32)
+            w2 = tl.zeros((BLOCK,), tl.float32)
+            s2 = tl.zeros((BLOCK,), tl.float32)
+            for r in range(n_first_orbit):
+                at = tl.load(bases + n * n_runs + r) + pixel
+                u1 += tl.load(buffer + at, mask=live, other=0.0)
+                f1 += tl.load(buffer + at + plane, mask=live, other=0.0)
+                w1 += tl.load(buffer + at + 2 * plane, mask=live, other=0.0)
+                s1 += tl.load(buffer + at + 3 * plane, mask=live, other=0.0)
+            for r in range(n_first_orbit, n_runs):
+                at = tl.load(bases + n * n_runs + r) + pixel
+                u2 += tl.load(buffer + at, mask=live, other=0.0)
+                f2 += tl.load(buffer + at + plane, mask=live, other=0.0)
+                w2 += tl.load(buffer + at + 2 * plane, mask=live, other=0.0)
+                s2 += tl.load(buffer + at + 3 * plane, mask=live, other=0.0)
+            tw = w1 + w2
+            ok = ((s1 + s2) >= min_cover) & (tw > 0)
+            root = tl.sqrt(tl.where(ok, tw, 1.0))
+            robust = tl.where(ok, (u1 + u2) * inv_sqrt_kappa / root, float("-inf"))
+            plain = tl.where(ok, (f1 + f2) / root, float("-inf"))
+            better = robust > br
+            br = tl.where(better, robust, br)
+            tr = tl.where(better, n + track_offset, tr)
+            pr = tl.where(better, plain, pr)
+            o1 = tl.where(better, u1 * inv_sqrt_kappa / tl.sqrt(tl.maximum(w1, 1e-30)), o1)
+            o2 = tl.where(better, u2 * inv_sqrt_kappa / tl.sqrt(tl.maximum(w2, 1e-30)), o2)
+            sh = tl.where(better, w1 / tl.maximum(tw, 1e-30), sh)
+            better = plain > bp
+            bp = tl.where(better, plain, bp)
+            tp = tl.where(better, n + track_offset, tp)
+            rp = tl.where(better, robust, rp)
+        tl.store(best_r + out, br, mask=live)
+        tl.store(trial_r + out, tr, mask=live)
+        tl.store(plain_r + out, pr, mask=live)
+        tl.store(orbit1_r + out, o1, mask=live)
+        tl.store(orbit2_r + out, o2, mask=live)
+        tl.store(share_r + out, sh, mask=live)
+        tl.store(best_p + out, bp, mask=live)
+        tl.store(trial_p + out, tp, mask=live)
+        tl.store(robust_p + out, rp, mask=live)
+
+    return best_tracks
+
+
+def fused_search(gpu, shifts, window, kappa, min_cover, group=5, budget_bytes=6e9, block=128):
+    """Per output pixel, the first track of largest robust score and of largest plain score, in one Triton kernel.
+
+    Each program holds a row segment of output pixels and walks every track and run, adding the four partial images
+    in registers; the strict comparisons keep the first maximal track, as the sequential update does.
+    """
+    torch = gpu.torch
+    kernel = _triton_kernel()
+    p = gpu.pad
+    hp, wp = gpu.height + 2 * p, gpu.width + 2 * p
+    wy0, wy1, wx0, wx1 = window
+    oh, ow = wy1 - wy0, wx1 - wx0
+    runs = gpu.runs(group)
+    first_orbit = sum(1 for a, _ in runs if a < gpu.split)
+    everything = np.stack(shifts)
+    if np.max(np.abs(everything)) > p:
+        raise ValueError("shift beyond the padding")
+    state = {
+        "robust": torch.full((oh, ow), -np.inf, device="cuda"),
+        "trial_r": torch.full((oh, ow), -1, dtype=torch.int32, device="cuda"),
+        "plain_at_r": torch.full((oh, ow), np.nan, device="cuda"),
+        "orbit1": torch.full((oh, ow), np.nan, device="cuda"),
+        "orbit2": torch.full((oh, ow), np.nan, device="cuda"),
+        "share_r": torch.full((oh, ow), np.nan, device="cuda"),
+        "plain": torch.full((oh, ow), -np.inf, device="cuda"),
+        "trial_p": torch.full((oh, ow), -1, dtype=torch.int32, device="cuda"),
+        "robust_at_p": torch.full((oh, ow), np.nan, device="cuda"),
+    }
+    plane = hp * wp
+    for start, chunk, keys, _ in gpu.partial_chunks(everything, runs, budget_bytes):
+        run_first = np.cumsum([0] + [len(k[0]) for k in keys])[:-1]
+        bases = np.stack(
+            [
+                (run_first[r] + keys[r][1].reshape(-1)) * 4 * plane
+                + (p + wy0 + chunk[:, a, 1]) * wp
+                + (p + wx0 + chunk[:, a, 0])
+                for r, (a, _) in enumerate(runs)
+            ],
+            axis=1,
+        ).astype(np.int64)
+        kernel[(oh, triton_cdiv(ow, block))](
+            gpu.buffer,
+            plane,
+            torch.from_numpy(np.ascontiguousarray(bases)).to("cuda"),
+            len(chunk),
+            len(runs),
+            first_orbit,
+            wp,
+            ow,
+            float(min_cover),
+            float(1.0 / np.sqrt(kappa)),
+            start,
+            *state.values(),
+            BLOCK=block,
+        )
+    return {name: tensor.cpu().numpy() for name, tensor in state.items()}
+
+
+def torch_search(gpu, shifts, window, kappa, min_cover):
+    """The maps of fused_search from batched PyTorch gathers, the route fused_search is checked against."""
+    torch = gpu.torch
+    height, width = window[1] - window[0], window[3] - window[2]
+    best_r = torch.full((height, width), -np.inf, device="cuda")
+    best_p = torch.full((height, width), -np.inf, device="cuda")
+    trial_r = torch.full((height, width), -1, dtype=torch.int64, device="cuda")
+    trial_p = torch.full((height, width), -1, dtype=torch.int64, device="cuda")
+    plain_at_r = torch.full((height, width), np.nan, device="cuda")
+    robust_at_p = torch.full((height, width), np.nan, device="cuda")
+    orbit_r = torch.full((2, height, width), np.nan, device="cuda")
+    share_r = torch.full((height, width), np.nan, device="cuda")
+    base = 0
+    for acc in gpu.stacks(shifts, window=window):
+        total = acc.sum(1)
+        ok = (total[:, 3] >= min_cover) & (total[:, 2] > 0)
+        root = torch.sqrt(torch.where(ok, total[:, 2], torch.ones_like(total[:, 2])))
+        robust = torch.where(ok, total[:, 0] / (np.sqrt(kappa) * root), -torch.inf)
+        plain = torch.where(ok, total[:, 1] / root, -torch.inf)
+        # torch.max over the batch returns the first maximal track, the one a sequential strict update keeps.
+        top, at = robust.max(0)
+        better = top > best_r
+        pick = at[None, None].expand(1, 2, height, width)
+        best_r = torch.where(better, top, best_r)
+        trial_r = torch.where(better, base + at, trial_r)
+        plain_at_r = torch.where(better, plain.gather(0, at[None])[0], plain_at_r)
+        orbit_all = acc[:, :, 0] / (np.sqrt(kappa) * torch.sqrt(torch.clamp(acc[:, :, 2], min=1e-30)))
+        orbit_r = torch.where(better[None], orbit_all.gather(0, pick)[0], orbit_r)
+        share_all = acc[:, 0, 2] / torch.clamp(total[:, 2], min=1e-30)
+        share_r = torch.where(better, share_all.gather(0, at[None])[0], share_r)
+        top, at = plain.max(0)
+        better = top > best_p
+        best_p = torch.where(better, top, best_p)
+        trial_p = torch.where(better, base + at, trial_p)
+        robust_at_p = torch.where(better, robust.gather(0, at[None])[0], robust_at_p)
+        base += len(acc)
+    named = (
+        ("robust", best_r),
+        ("trial_r", trial_r),
+        ("plain_at_r", plain_at_r),
+        ("orbit1", orbit_r[0]),
+        ("orbit2", orbit_r[1]),
+        ("share_r", share_r),
+        ("plain", best_p),
+        ("trial_p", trial_p),
+        ("robust_at_p", robust_at_p),
+    )
+    return {name: tensor.cpu().numpy() for name, tensor in named}
+
+
+def triton_cdiv(a, b):
+    return -(-a // b)
 
 
 def gpucheck():
@@ -432,6 +656,29 @@ def gpucheck():
     print(f"largest difference {worst:.3e} on sums of {count} terms in [-1, 1]")
     if worst > 1e-4:
         raise SystemExit("the GPU stack disagrees with shift_sum")
+    # The fused kernel against the batched route, on positive weights and a support mask that drops some trials.
+    weights = 1.5 + np.sin(0.11 * grid)
+    support = (np.sin(0.05 * grid + 1.0) > -0.6).astype(np.float64)
+    scorer = GpuStack(images[0], images[1], weights, support, split=17, pad=10)
+    many = [
+        np.stack([dx + (k % 5) - 2 - (k % 3) * (np.arange(count) > 25), dy + (k // 5) % 3 - 1], 1) for k in range(40)
+    ]
+    window = (5, 55, 3, 67)
+    fused = fused_search(scorer, many, window, 1.3, 0.8 * count, group=4, budget_bytes=2e7)
+    batched = torch_search(scorer, many, window, 1.3, 0.8 * count)
+    for name in fused:
+        a, b = fused[name], batched[name]
+        if name.startswith("trial"):
+            mismatch = int(np.sum(a != b))
+            print(f"fused {name}: {mismatch} of {a.size} track indices differ")
+            if mismatch:
+                raise SystemExit("the fused kernel picks other tracks")
+        else:
+            same = np.isfinite(a) == np.isfinite(b)
+            gap = float(np.max(np.abs(np.where(np.isfinite(a) & np.isfinite(b), a - b, 0.0))))
+            print(f"fused {name}: largest difference {gap:.3e}")
+            if not same.all() or gap > 1e-4:
+                raise SystemExit("the fused kernel disagrees with the batched route")
 
 
 def _gpu_nanmedian(x):
@@ -601,55 +848,10 @@ def search_core(binned, out, mode, i, j):
                 trials.append((float(delta), v, shifts))
     pad = int(max(np.max(np.abs(s[2])) for s in trials)) + 1
     gpu = GpuStack(u, f, w, support, split, pad)
-    torch = gpu.torch
-    kappa = huber_kappa()
     window = (cy0 - sy0, cy0 - sy0 + CORE, cx0 - sx0, cx0 - sx0 + CORE)
-    height, width = CORE, CORE
-    best_r = torch.full((height, width), -np.inf, device="cuda")
-    best_p = torch.full((height, width), -np.inf, device="cuda")
-    trial_r = torch.full((height, width), -1, dtype=torch.int64, device="cuda")
-    trial_p = torch.full((height, width), -1, dtype=torch.int64, device="cuda")
-    plain_at_r = torch.full((height, width), np.nan, device="cuda")
-    robust_at_p = torch.full((height, width), np.nan, device="cuda")
-    orbit_r = torch.full((2, height, width), np.nan, device="cuda")
-    share_r = torch.full((height, width), np.nan, device="cuda")
-    base = 0
-    for acc in gpu.stacks([shifts for *_, shifts in trials], window=window):
-        total = acc.sum(1)
-        ok = (total[:, 3] >= s19.MIN_COVERAGE * len(times)) & (total[:, 2] > 0)
-        root = torch.sqrt(torch.where(ok, total[:, 2], torch.ones_like(total[:, 2])))
-        robust = torch.where(ok, total[:, 0] / (np.sqrt(kappa) * root), -torch.inf)
-        plain = torch.where(ok, total[:, 1] / root, -torch.inf)
-        # torch.max over the batch returns the first maximal track, the one a sequential strict update keeps.
-        top, at = robust.max(0)
-        better = top > best_r
-        pick = at[None, None].expand(1, 2, height, width)
-        best_r = torch.where(better, top, best_r)
-        trial_r = torch.where(better, base + at, trial_r)
-        plain_at_r = torch.where(better, plain.gather(0, at[None])[0], plain_at_r)
-        orbit_all = acc[:, :, 0] / (np.sqrt(kappa) * torch.sqrt(torch.clamp(acc[:, :, 2], min=1e-30)))
-        orbit_r = torch.where(better[None], orbit_all.gather(0, pick)[0], orbit_r)
-        share_all = acc[:, 0, 2] / torch.clamp(total[:, 2], min=1e-30)
-        share_r = torch.where(better, share_all.gather(0, at[None])[0], share_r)
-        top, at = plain.max(0)
-        better = top > best_p
-        best_p = torch.where(better, top, best_p)
-        trial_p = torch.where(better, base + at, trial_p)
-        robust_at_p = torch.where(better, robust.gather(0, at[None])[0], robust_at_p)
-        base += len(acc)
-    maps = {
-        name: tensor.cpu().numpy()
-        for name, tensor in (
-            ("robust", best_r),
-            ("plain", best_p),
-            ("trial_r", trial_r),
-            ("trial_p", trial_p),
-            ("plain_at_r", plain_at_r),
-            ("robust_at_p", robust_at_p),
-            ("share_r", share_r),
-        )
-    }
-    orbits = orbit_r.cpu().numpy()
+    engine = fused_search if ENGINE == "fused" else torch_search
+    maps = engine(gpu, [shifts for *_, shifts in trials], window, huber_kappa(), s19.MIN_COVERAGE * len(times))
+    orbits = np.stack([maps["orbit1"], maps["orbit2"]])
     east, north = s19._tangent(n0)
     lines = [
         "core\trank\tstatistic\tvalue\tcolumn\trow\tdelta_au\tv_east_au_day\tv_north_au_day\tother\t"
