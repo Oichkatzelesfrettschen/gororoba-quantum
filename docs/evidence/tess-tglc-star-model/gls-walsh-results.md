@@ -68,7 +68,7 @@ one-sided p-value of 1/85 only for exchangeable tracks, and these two cells were
 tables), which bounds the smaller p-value at 8/85, about 0.09, before any allowance for the shared bins. The 84 offsets also
 sample one curve at 40/41 px spacing inside an 11 px patch; offsets at least 11 px apart number about eight, which
 bounds a rank-1 p-value near 1/9 per cell. The offset
-tracks show no S/N trend with distance from the path (Spearman rank correlation within (-0.14, 0.19) in every table,
+tracks show no S/N trend with distance from the path (Spearman rank correlation between -0.14 and 0.19 in every table,
 `gls-walsh/null-trend.tsv`),
 which leaves exchangeability open rather than shown. The refutation of G-W4 holds by its pre-registered threshold;
 the rank readings do not separate 2010 WD81 from its offset null in these spent sectors.

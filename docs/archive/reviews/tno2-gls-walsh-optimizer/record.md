@@ -98,7 +98,7 @@ DeepSeek did not run: the OpenCode Zen free limit refused both at 00:56 and 01:1
 ### Exchangeability and the sector 59 null (measured from the committed tables)
 
 `gls_forced_recovery.py nulltrend` writes `gls-walsh/null-trend.tsv`. The raw offset S/N shows no trend with distance
-from the track: the Spearman rank correlation of S/N with |offset| lies within (-0.14, 0.19) for both statistics in all
+from the track: the Spearman rank correlation of S/N with |offset| lies between -0.14 and 0.19 for both statistics in all
 six tables. The sector 59 offsets are biased: their raw IVW S/N has median -11.5 within 16 px of the track and -12.6
 beyond 32 px, against medians between -1.6 and 0.1 in the other four fields; the Walsh medians are -2.7 and -3.1. A residual that is constant along each track enters the IVW sum and
 cancels in the Walsh controls under uniform weights (`walsh_hadamard_null_calibration` docstring), which matches the
@@ -138,4 +138,27 @@ Result (workstation, unit a5-gls-fluxscale3, 2026-12-20 01:41 UTC; `gls-walsh/fl
 3.49; median science-pixel flux 235, 239 and 241; 190, 201 and 156 bins of 0.125 d. The prediction holds on all three
 counts: the combination row is void, and the per-sector scores stand. The grid normalization explains the amplitude
 scale and leaves the sector 59 offset scatter and bias, which are unit-free, open.
+
+## agy repair pass (gemini-4-neon-low, diff ac96bb528..babbc8381)
+
+| Finding | Disposition |
+|---|---|
+| Claims 1 to 3 and 5 to 7 (combine guard, score-scale guard, detector docstring, unit chain of the void combination, rank bounds, prediction order) | hold (proved by the reader) |
+| `nulltrend` breaks the 42 pairs of tied |offset| by array order, which is not Spearman's coefficient | survives: ties take their average rank (`scipy.stats.rankdata`); the regenerated table moves no value by more than 0.002 |
+
+## Advisor
+
+| Round | Item | Disposition |
+|---|---|---|
+| 1 | A replay prediction precedes the replay result | done: c99bd8984 before the result |
+| 1 | The variance floor's sample-count boundary | survives: one finite sample per side, stated; a minimum-sample rule is open |
+| 1 | The repair diff 8423523d9..ca7718680 needs a reader | done: the first agy repair pass |
+| 1 | The tail of the offset null | done: the tail columns and section (ca7718680) |
+| 1 | The kernel-sum caveat of the combination | superseded: the flux-scale check measured it, and the combination is void |
+| 1 | The detector docstring names a constant of another module | survives: dd1bd9ac4 |
+| 2 | Null-trend and drift numbers came from unretained snippets | survives: `nulltrend` and `drift` write `gls-walsh/null-trend.tsv` and `drift-ratio.tsv`, which the records quote |
+| 2 | The flux-scale check is named in three records and unrun | done: prediction 638f650c7, result babbc8381 |
+| 2 | The worker cap is undocumented | survives: the driver docstring states it |
+| 2 | The repair diff needs one short read | done: the agy pass above |
+| 2 | Draft checks may be absent | refuted: `pr.yml` runs on `pull_request` for drafts; the absence was a cancelled run between pushes |
 

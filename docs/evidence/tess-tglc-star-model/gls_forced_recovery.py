@@ -21,6 +21,7 @@ from functools import partial
 from pathlib import Path
 
 import numpy as np
+from scipy.stats import rankdata
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -198,7 +199,8 @@ def nulltrend(tables):
         for column, name in ((4, "ivw"), (6, "walsh")):
             snr = np.array([float(r[column]) for r in offsets])
             keep = np.isfinite(snr)
-            ranks = [np.argsort(np.argsort(v[keep])).astype(float) for v in (distance, snr)]
+            # Each |offset| occurs twice, so ties take their average rank, as Spearman's coefficient requires.
+            ranks = [rankdata(v[keep]) for v in (distance, snr)]
             rho = float(np.corrcoef(*ranks)[0, 1])
             near = float(np.median(snr[keep & (distance <= 16)]))
             far = float(np.median(snr[keep & (distance > 32)]))
