@@ -369,9 +369,16 @@ class GpuStack:
             if sum(len(k[0]) for k in keys) * 4 * hp * wp * 4 > budget_bytes and block > 1:
                 block //= 2
                 continue
-            # One buffer of (pattern, image, row, column) holds every run's partials; each run takes a view.
+            # One buffer of (pattern, image, row, column) holds every run's partials; each run takes a view. Chunks
+            # differ in size, so the buffer is a view of one pool of budget_bytes: fresh tensors of new sizes each
+            # leave a cached block behind (6.3 GiB allocated reserved 44 GiB on one core).
             counts = [len(k[0]) for k in keys]
-            buffer = torch.zeros((sum(counts), 4, hp, wp), dtype=torch.float32, device="cuda")
+            elements = sum(counts) * 4 * hp * wp
+            if getattr(self, "pool", None) is None or self.pool.numel() < elements:
+                self.pool = None
+                self.pool = torch.empty(max(elements, int(budget_bytes // 4)), dtype=torch.float32, device="cuda")
+            buffer = self.pool[:elements].view(sum(counts), 4, hp, wp)
+            buffer.zero_()
             partials, first = [], 0
             for (a, e), (patterns, _), size in zip(runs, keys, counts, strict=True):
                 stack = buffer[first : first + size]
