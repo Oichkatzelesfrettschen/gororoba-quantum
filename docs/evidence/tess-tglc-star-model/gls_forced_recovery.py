@@ -85,7 +85,8 @@ def measure(src, times, pos, folder, t_max=T_MAX):
     stacks = parallel.ordered_map(partial(_stack, a=a, t=t, grid=grid, t_max=t_max), curves)
     amps = np.stack([s[0] for s in stacks])
     variances = np.stack([s[1] for s in stacks])
-    stem = "gls" if t_max == T_MAX else f"gls-tmax{t_max:g}"
+    # gls.npz and gls-tmax*.npz hold amplitudes of the unnormalized kernel; the flux-unit runs keep their own stem.
+    stem = "gls-flux" if t_max == T_MAX else f"gls-flux-tmax{t_max:g}"
     np.savez_compressed(folder / f"{stem}.npz", amplitudes=amps, variances=variances, time=t)
     write_table(folder / f"{stem}.tsv", amps, variances)
 
@@ -338,6 +339,43 @@ def robust(npzs):
         print("\t".join([npz, *cells]))
 
 
+def fluxcombine(npzs):
+    """Inverse-variance combination of per-sector forward amplitudes, each corrected by its offset-track null.
+
+    Per sector and estimator, with S/N = amplitude / SE, offset median m and offset scatter s, the corrected amplitude
+    is amplitude - m SE with error s SE, and its calibrated score z is the sector's calibrated forward score. Equal
+    true amplitudes give a combined score of sqrt(sum z^2) and a chi-square of about 2 on 2 degrees of freedom.
+    """
+    print("estimator\tsector_npz\tamplitude\terror\tz")
+    for name, estimator in (("ivw", ivw_matched_amplitude), ("huber", huber_track_amplitude)):
+        corrected, errors = [], []
+        for npz in npzs:
+            data = np.load(npz)
+            a, v = data["amplitudes"], data["variances"]
+            if a.shape[0] != len(OFFSETS) + 1:
+                raise ValueError(f"{npz}: expected {len(OFFSETS) + 1} tracks")
+            offsets = np.array([_snr(estimator, a[k], v[k]) for k in range(1, len(OFFSETS))])
+            offsets = offsets[np.isfinite(offsets)]
+            median = float(np.median(offsets))
+            scatter = 1.4826 * float(np.median(np.abs(offsets - median)))
+            if not (np.isfinite(scatter) and scatter > 0):
+                raise ValueError(f"{npz}: the offset S/N has no spread to calibrate against")
+            forward = estimator(a[0], v[0])
+            corrected.append(forward.amplitude - median * forward.standard_error)
+            errors.append(scatter * forward.standard_error)
+            print(f"{name}\t{npz}\t{corrected[-1]:.6g}\t{errors[-1]:.6g}\t{corrected[-1] / errors[-1]:.3f}")
+        amp, err = np.array(corrected), np.array(errors)
+        weights = 1.0 / err**2
+        mean = float(np.sum(weights * amp) / np.sum(weights))
+        combined = mean * float(np.sqrt(np.sum(weights)))
+        quadrature = float(np.sqrt(np.sum((amp / err) ** 2)))
+        chi2 = float(np.sum(weights * (amp - mean) ** 2))
+        print(
+            f"# {name}: combined amplitude {mean:.6g} +- {1 / np.sqrt(np.sum(weights)):.6g}, score {combined:.3f}, "
+            f"sqrt(sum z^2) {quadrature:.3f}, ratio {combined / quadrature:.3f}, chi2 {chi2:.3f} on {len(amp) - 1} dof"
+        )
+
+
 def main():
     command, *args = sys.argv[1:] or [""]
     if command in ("tno2", "ed138") and len(args) in (2, 3):
@@ -358,13 +396,15 @@ def main():
         contrib(args[0], int(args[1]))
     elif command == "robust" and args:
         robust(args)
+    elif command == "fluxcombine" and len(args) >= 2:
+        fluxcombine(args)
     elif command == "fluxscale" and len(args) == 2:
         fluxscale(Path(args[0]).resolve(), int(args[1]))
     else:
         raise SystemExit(
             "usage: gls_forced_recovery.py tno2 OUT SECTOR [T_MAX] | ed138 CONTROLS SECTOR [T_MAX]"
             " | combine OUT S1,S2 | score TSV... | nulltrend TSV... | drift OUT S1,S2 | contrib NPZ TRACK"
-            " | gapvar NPZ LO HI | robust NPZ... | fluxscale OUT SECTOR"
+            " | gapvar NPZ LO HI | robust NPZ... | fluxscale OUT SECTOR | fluxcombine NPZ..."
         )
 
 

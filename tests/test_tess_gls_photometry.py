@@ -193,6 +193,15 @@ class TestTessGLSPhotometry(unittest.TestCase):
         self.assertAlmostEqual(combined.ivw.snr / mean_single_snr, np.sqrt(3.0), delta=0.10)
         self.assertGreater(combined.walsh.snr_high_sequency, 15.0)
 
+    def test_track_amplitudes_carry_a_flux_unit_independent_of_grid_scale(self) -> None:
+        cube, t, path, grid = _make_crowded_cube(rate_px_per_day=1.2, signal_flux=0.81)
+        unit_amps, unit_vars = gls_track_amplitudes(cube, t, path, grid)
+        scaled_amps, scaled_vars = gls_track_amplitudes(cube, t, path, 1.0e5 * grid)
+        valid = np.isfinite(unit_amps)
+        self.assertGreater(int(valid.sum()), 40)
+        np.testing.assert_allclose(scaled_amps[valid], unit_amps[valid], rtol=1e-9)
+        np.testing.assert_allclose(scaled_vars[valid], unit_vars[valid], rtol=1e-9)
+
     def test_track_amplitudes_require_time_order(self) -> None:
         t = np.array([0.0, 0.5, 0.25, 1.0])
         cube = np.zeros((4, 21, 21))

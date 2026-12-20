@@ -187,7 +187,11 @@ def gls_track_amplitudes(
     allow_partial: bool = True,
     variance_floor: float = 1e-6,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Measure the per-bin GLS amplitude and its variance along a detector path; NaN marks a bin without support."""
+    """Measure the per-bin GLS amplitude and its variance along a detector path; NaN marks a bin without support.
+
+    Each bin's kernel is the ePSF grid sampled at the bin's subpixel position and scaled to sum to one, so the
+    amplitude is a flux in the cube's unit and amplitudes of different sectors share that unit.
+    """
     if a.ndim != 3 or len(t) != a.shape[0] or path.shape != (len(t), 2):
         raise ValueError("inconsistent cube, time, or path geometry")
     if not (np.isfinite(t).all() and np.all(np.diff(t) > 0)):
@@ -222,7 +226,12 @@ def gls_track_amplitudes(
             continue
         patch, pixel_var = cleaned
         kernel = map_coordinates(kernel_grid, [11 + 2 * (yy + j - 5 - v), 11 + 2 * (xx + i - 5 - u)], order=1)
-        fit = gls_patch_amplitude(kernel, patch, pixel_var)
+        # The sampled response sums to one, so the amplitude is the source's flux inside the 11x11 footprint in the
+        # cube's unit, whatever the normalization of the ePSF grid.
+        response = float(kernel.sum())
+        if not response > 0:
+            continue
+        fit = gls_patch_amplitude(kernel / response, patch, pixel_var)
         if fit is not None:
             amps[index] = fit.amplitude
             variances[index] = fit.variance
