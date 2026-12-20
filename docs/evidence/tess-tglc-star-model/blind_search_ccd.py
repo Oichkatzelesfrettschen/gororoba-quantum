@@ -337,18 +337,22 @@ class GpuStack:
             acc[0 if t < self.split else 1] += self.data[:, t, y : y + h, x : x + w]
         return acc
 
-    def stacks(self, shifts, group=5, budget_bytes=6e9, batch=64):
+    def stacks(self, shifts, group=5, budget_bytes=6e9, batch=64, window=None):
         """stack(dx, dy) of every (count, 2) column-row shift array in shifts, in order and in batches of at most batch
         tracks along a new leading axis, from shared partial sums.
 
         Bins split into runs of at most group bins inside one orbit. A run's partial sum at padded position (Y, X) is
         sum over its bins t of the image at (Y + dy[t] - dy[a], X + dx[t] - dx[a]), a the run's first bin, so tracks
         with one relative pattern on a run share it, and a track's stack is the sum over runs of the partial at
-        (y + dy[a], x + dx[a]).
+        (y + dy[a], x + dx[a]). window = (y0, y1, x0, x1) returns the stacks of that block of output pixels only.
         """
         torch = self.torch
         h, w, p = self.height, self.width, self.pad
         hp, wp = h + 2 * p, w + 2 * p
+        wy0, wy1, wx0, wx1 = window if window is not None else (0, h, 0, w)
+        if not (0 <= wy0 < wy1 <= h and 0 <= wx0 < wx1 <= w):
+            raise ValueError("window outside the image")
+        oh, ow = wy1 - wy0, wx1 - wx0
         runs = [
             (a, min(a + group, end))
             for begin, end in ((0, self.split), (self.split, self.count))
@@ -377,20 +381,22 @@ class GpuStack:
                 partials.append(stack)
             # A window's flat index in a run's (pattern, row, column) partials is its pattern's base plus its anchor
             # plus the fixed offsets of a height x width block in rows of padded width.
-            offsets = (torch.arange(h, device="cuda")[:, None] * wp + torch.arange(w, device="cuda")[None]).reshape(-1)
+            offsets = (torch.arange(oh, device="cuda")[:, None] * wp + torch.arange(ow, device="cuda")[None]).reshape(
+                -1
+            )
             flats = [stack.permute(1, 0, 2, 3).reshape(4, -1) for stack in partials]
             for first in range(0, len(chunk), batch):
                 rows = chunk[first : first + batch]
-                acc = torch.zeros((2, 4, len(rows), h * w), dtype=torch.float32, device="cuda")
+                acc = torch.zeros((2, 4, len(rows), oh * ow), dtype=torch.float32, device="cuda")
                 for (a, _), (_, inverse), flat in zip(runs, keys, flats, strict=True):
                     start_index = (
                         inverse[first : first + batch].reshape(-1) * hp * wp
-                        + (p + rows[:, a, 1]) * wp
-                        + (p + rows[:, a, 0])
+                        + (p + wy0 + rows[:, a, 1]) * wp
+                        + (p + wx0 + rows[:, a, 0])
                     )
                     index = torch.from_numpy(start_index).to("cuda", non_blocking=True)[:, None] + offsets
                     acc[0 if a < self.split else 1] += flat[:, index]
-                acc = acc.reshape(2, 4, len(rows), h, w).permute(2, 0, 1, 3, 4)
+                acc = acc.reshape(2, 4, len(rows), oh, ow).permute(2, 0, 1, 3, 4)
                 yield acc
             start += len(chunk)
 
@@ -420,6 +426,9 @@ def gpucheck():
             worst,
             max(float(np.max(np.abs(total[k] - shift_sum(images[k], track[:, 0], track[:, 1])))) for k in range(4)),
         )
+    windowed = [g for chunk in stacker.stacks(tracks, group=4, batch=4, window=(7, 50, 11, 64)) for g in chunk.cpu()]
+    for grouped, sub in zip(grouped_all, windowed, strict=True):
+        worst = max(worst, float(np.max(np.abs(grouped[:, :, 7:50, 11:64] - sub.numpy()))))
     print(f"largest difference {worst:.3e} on sums of {count} terms in [-1, 1]")
     if worst > 1e-4:
         raise SystemExit("the GPU stack disagrees with shift_sum")
@@ -594,7 +603,8 @@ def search_core(binned, out, mode, i, j):
     gpu = GpuStack(u, f, w, support, split, pad)
     torch = gpu.torch
     kappa = huber_kappa()
-    height, width = f.shape[1:]
+    window = (cy0 - sy0, cy0 - sy0 + CORE, cx0 - sx0, cx0 - sx0 + CORE)
+    height, width = CORE, CORE
     best_r = torch.full((height, width), -np.inf, device="cuda")
     best_p = torch.full((height, width), -np.inf, device="cuda")
     trial_r = torch.full((height, width), -1, dtype=torch.int64, device="cuda")
@@ -604,7 +614,7 @@ def search_core(binned, out, mode, i, j):
     orbit_r = torch.full((2, height, width), np.nan, device="cuda")
     share_r = torch.full((height, width), np.nan, device="cuda")
     base = 0
-    for acc in gpu.stacks([shifts for *_, shifts in trials]):
+    for acc in gpu.stacks([shifts for *_, shifts in trials], window=window):
         total = acc.sum(1)
         ok = (total[:, 3] >= s19.MIN_COVERAGE * len(times)) & (total[:, 2] > 0)
         root = torch.sqrt(torch.where(ok, total[:, 2], torch.ones_like(total[:, 2])))
@@ -628,7 +638,7 @@ def search_core(binned, out, mode, i, j):
         robust_at_p = torch.where(better, robust.gather(0, at[None])[0], robust_at_p)
         base += len(acc)
     maps = {
-        name: tensor.cpu().numpy()[cy0 - sy0 : cy0 - sy0 + CORE, cx0 - sx0 : cx0 - sx0 + CORE]
+        name: tensor.cpu().numpy()
         for name, tensor in (
             ("robust", best_r),
             ("plain", best_p),
@@ -639,7 +649,7 @@ def search_core(binned, out, mode, i, j):
             ("share_r", share_r),
         )
     }
-    orbits = orbit_r.cpu().numpy()[:, cy0 - sy0 : cy0 - sy0 + CORE, cx0 - sx0 : cx0 - sx0 + CORE]
+    orbits = orbit_r.cpu().numpy()
     east, north = s19._tangent(n0)
     lines = [
         "core\trank\tstatistic\tvalue\tcolumn\trow\tdelta_au\tv_east_au_day\tv_north_au_day\tother\t"
@@ -677,7 +687,11 @@ def search_cmd(binned, out, mode, cores):
             continue
         start = time.time()
         count = search_core(binned, out, mode, i, j)
-        print(f"core {i},{j}\t{count} distinct tracks\t{time.time() - start:.0f} s", flush=True)
+        reserved = __import__("torch").cuda.max_memory_reserved() / 2**30
+        print(
+            f"core {i},{j}\t{count} distinct tracks\t{time.time() - start:.0f} s\t{reserved:.1f} GiB reserved",
+            flush=True,
+        )
 
 
 KNOWN = HERE / "blind-s19-ccd" / "known-bodies.tsv"
