@@ -451,7 +451,7 @@ describes the boundary tests and the limits of the comparison.
 
 [TESS TNO-2 forced recovery](tno2-forced-recovery.md) identifies TNO-2 as 2010 WD81, scores its forced recovery along the JPL orbit, and derives the complete-support rate limit and the flux depth of the matched cleaner.
 
-[GLS-Walsh scores](gls-walsh-results.md) score the GLS patch photometry of 2010 WD81 and ED138 against PREDICTIONS-gls-walsh.md: the IVW standard errors understate the offset scatter by 3 to 12 times, ED138 calibrates, and 2010 WD81 reaches calibrated 5.17 and 3.36 in sectors 19 and 73 while topping all 84 offset tracks only on the Walsh statistic in sector 19 and the combination (exploratory, spent sectors).
+[GLS-Walsh scores](gls-walsh-results.md) score the GLS patch photometry of 2010 WD81 and ED138 against PREDICTIONS-gls-walsh.md: the IVW standard errors understate the offset scatter by 3 to 12 times, ED138 calibrates, and 2010 WD81 reaches calibrated 5.17 and 3.36 in sectors 19 and 73 and its rank readings against the 84 offset tracks bound no p-value below 8/85 over the 8 looks (exploratory, spent sectors).
 
 The [registration census](registration-support.md) gives the check-star
 ceilings for all five fields. The [review](../../archive/reviews/tess-calibration/record.md)

@@ -256,9 +256,15 @@ def gls_track_stack(
 
 
 def multisector_ivw_combine(sectors: Sequence[SectorStackResult]) -> MultiSectorResult:
-    """Combine multiple sectors coherently via inverse-variance weighting and Walsh calibration."""
+    """Combine multiple sectors coherently via inverse-variance weighting and Walsh calibration.
+
+    The caller passes distinct sectors in time order: the Walsh statistic reads bin order, and a sector result
+    carries no times to check it against. The same result passed twice is refused.
+    """
     if not sectors:
         raise ValueError("sectors must be nonempty")
+    if len({id(s) for s in sectors}) != len(sectors):
+        raise ValueError("a sector result repeats")
     all_amps = np.concatenate([s.amplitudes for s in sectors])
     all_vars = np.concatenate([s.variances for s in sectors])
     ivw = ivw_matched_amplitude(all_amps, all_vars)

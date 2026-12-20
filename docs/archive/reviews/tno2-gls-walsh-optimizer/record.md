@@ -64,5 +64,42 @@ tables entry for entry, a maximum relative change of 0 in each. The four fixed f
 did not move either, so neither the old absolute floor nor the relative floor binds a pixel in these fields, and the
 sector 59 weight paragraph of the results record stands.
 
-The relative floor bounds a pixel's weight at 1e6 times the patch's median weight; a pixel with two background
-samples per side can still reach that bound. A minimum-sample rule is open work (boundary of Savant 4).
+The relative floor bounds a pixel's weight at 1e6 times the patch's median weight; a pixel with one finite
+background sample on each side, the least that `gls_matched_patch` admits, can still reach that bound. A minimum-sample rule is open work (boundary of Savant 4).
+
+## Further readers (owner, 2026-12-19: vibe, grok, a free Nemotron, free Muse and free DeepSeek, as available)
+
+One brief (docs/local/reviews/tno2-gls-walsh-optimizer/final/brief.md, ignored) at head ac96bb528. vibe ran
+`zai-glm-5-3-flash-vibe-free` interactively in tmux in the review sandbox; grok ran through `workspace/grok-review.sh`;
+opencode ran `opencode/nemotron-3.5-lightning-free` after `opencode/nemotron-3.5-super-vl-free` refused. Muse and
+DeepSeek did not run: the OpenCode Zen free limit refused both at 00:56 and 01:10 UTC on 2026-12-20.
+
+| Reader | Finding | Disposition |
+|---|---|---|
+| Nemotron | Claims 1 to 7 hold | holds |
+| Nemotron | The calibrated forward scores are about 1.32, 0.20 and 0.80, so G-W4 holds | refuted: the `ivw_forward` column of scores.tsv is already the calibrated score (5.17, 2.49, 3.36); the reader's values occur nowhere in the tree |
+| vibe | Claims 1, 2, 5, 6 hold; 7 is consistent | holds |
+| vibe | F1: `multisector_ivw_combine` carries none of the driver's guards | survives: it refuses a repeated result and states its order contract, since a result carries no times; tested |
+| vibe | F2: the replay section still says two samples per side | survives: the earlier repair missed a line-wrapped sentence; restated |
+| vibe | F3: `calibrated()` divides by an unchecked MAD scale | survives: a scale that is not finite and positive raises |
+| vibe | F4: offset invariance holds in exact arithmetic; stored inputs at offset O carry rounding noise near eps * O | survives: the docstring states the scope (degenerate only while O stays below about N times the variation) |
+| vibe | F5: the replay premise compares a per-bin variance with a per-pixel floor | survives as a note: the prediction was conservative; the per-pixel variances sit above the per-bin ones, so the old floor was further from binding than the premise said |
+| vibe | F6: `kills_complete_support=False` is one-directional | boundary: the `self_exclusion_band` docstring states that sampled lags blank at least as many pixels |
+| vibe | The 1/85 rank reading fails: offsets are not independent draws, two cells were selected from 8 looks, and the combination reuses sector 19's 165 bins | survives: the results record states the corrected bound (at most 8/85, about 0.09, over 8 looks) and the shared bins, and withdraws the separation reading |
+| vibe | Proposed test: score each offset as the forward and count rank 1 | refuted as a test: within one table exactly one of 85 tracks holds rank 1, so the frequency is 1/85 by construction; exchangeability is the open question, read below |
+| vibe | Conjecture: sector 59's offset null carries a smooth low-sequency residual that the IVW S/N reads and the high-sequency Walsh S/N rejects | open, tested below |
+
+### Exchangeability and the sector 59 null (measured from the committed tables)
+
+The raw offset S/N shows no trend with distance from the track: Spearman rank correlation of S/N with |offset| lies
+within (-0.14, 0.19) for both statistics in all six tables. The sector 59 offsets are biased: their raw IVW S/N has
+median -10.6 within 16 px of the track and -11.0 beyond 32 px, against medians between -1.5 and 0.6 in the other four
+fields; the Walsh medians are -2.7 and -3.1. A residual that is constant along each track enters the IVW sum and
+cancels in the Walsh controls under uniform weights (`walsh_hadamard_null_calibration` docstring), which matches the
+pattern.
+
+Prediction for the decisive test, written before it runs: `drift_ratio` (low-sequency over high-sequency control
+scatter) per offset track, from the retained per-bin amplitudes of sectors 19, 59 and 73, has a median above 2 in
+sector 59 and below 1.5 in sectors 19 and 73. Against: comparable medians across the three sectors, which returns the
+cause to the flux-normalization hypothesis of the results record.
+

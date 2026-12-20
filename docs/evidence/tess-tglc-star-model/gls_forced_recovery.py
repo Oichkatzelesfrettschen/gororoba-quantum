@@ -153,6 +153,8 @@ def calibrated(table):
         null = null[np.isfinite(null)]
         centre = float(np.median(null))
         scale = 1.4826 * float(np.median(np.abs(null - centre)))
+        if not (np.isfinite(scale) and scale > 0):
+            raise ValueError(f"{table}: the offset {name} S/N has no spread to calibrate against")
         result[f"{name}_null_scatter"] = scale
         result[f"{name}_forward"] = (float(forward[0][column]) - centre) / scale
         result[f"{name}_reverse"] = (float(reverse[0][column]) - centre) / scale

@@ -130,7 +130,9 @@ def dyadic_octave_matched_filter(
     """Apply an overcomplete dyadic octave-whitened matched filter with combined-null calibration.
 
     The signal is centred on its median first; both filters annihilate constants, so the
-    result is unchanged in exact arithmetic and a large offset leaves no rounding residue.
+    result is unchanged in exact arithmetic. The stored input at an offset O already carries
+    rounding noise near eps * O, so a noiseless signal reads degenerate only while O stays below
+    about N times its variation; past that the filter scales rounding noise.
     Octaves whose robust noise scale `1.4826 * MAD(W_j[signal])` falls at or below the
     rounding floor `degenerate_rtol * eps * N * max|signal - median(signal)|` (the wheel
     bottom `0/0` stratum: noiseless polynomial drift or constant-filled gaps) are flagged

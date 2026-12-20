@@ -170,6 +170,12 @@ class TestTessGLSPhotometry(unittest.TestCase):
         self.assertGreater(gls_sig.walsh.snr_high_sequency, 10.0)
         self.assertLess(abs(gls_null.walsh.snr_high_sequency), 3.0)
 
+    def test_multisector_combine_refuses_a_repeated_sector(self) -> None:
+        cube, t, path, grid = _make_crowded_cube(rate_px_per_day=1.2, signal_flux=0.81)
+        sector = gls_track_stack(cube, t, path, grid, t_min_days=1.5, t_max_days=5.0)
+        with self.assertRaises(ValueError):
+            multisector_ivw_combine([sector, sector])
+
     def test_multisector_ivw_combine_scales_by_sqrt_sectors(self) -> None:
         sectors = []
         for phase in (0.0, 1.1, 2.3):

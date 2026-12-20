@@ -62,12 +62,18 @@ score of each field and the number of offset tracks whose S/N reaches the forwar
 | 2010 WD81 combined | 2.68 | 2.68 | 1 | 4.94 | 3.48 | 0 |
 
 ED138 tops all 84 offsets on both statistics in both sectors. 2010 WD81 tops them only on the Walsh statistic in
-sector 19 and in the combination, a rank of 1 in 85 (a one-sided rank p-value of 1/85 each, before any correction for
-the two statistics and four tables); on the IVW statistic an offset track reaches or passes it in every table, and in
-sector 19 one offset scores 6.51 against the forward 5.17. The refutation of G-W4 holds by its pre-registered
-threshold, and the rank reading shows that threshold, set on a MAD scale, overstates the evidence: in these spent
-sectors the GLS pipeline separates 2010 WD81 from its offset null only on the Walsh statistic, at the rank limit
-of 84 offsets.
+sector 19 and in the combination, which reuses sector 19's 165 bins; on the IVW statistic an offset track reaches or
+passes it in every table, and in sector 19 one offset scores 6.51 against the forward 5.17. A rank of 1 in 85 is a
+one-sided p-value of 1/85 only for exchangeable tracks, and these two cells were read from 8 (two statistics, four
+tables), which bounds the smaller p-value at 8/85, about 0.09, before any allowance for the shared bins. The offset
+tracks show no S/N trend with distance from the path (Spearman rank correlation within (-0.14, 0.19) in every table),
+which leaves exchangeability open rather than shown. The refutation of G-W4 holds by its pre-registered threshold;
+the rank readings do not separate 2010 WD81 from its offset null in these spent sectors.
+
+The sector 59 offset null is biased: its offset tracks' raw IVW S/N has median about -11 near and far from the path,
+against medians between -1.5 and 0.6 elsewhere, and the Walsh medians are about -3. Hypothesis: a residual that is
+constant along each track, which the IVW sum reads and the high-sequency Walsh controls cancel; the review record
+(docs/archive/reviews/tno2-gls-walsh-optimizer/record.md) holds its test.
 
 ## The combination
 
