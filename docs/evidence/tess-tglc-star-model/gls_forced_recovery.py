@@ -9,6 +9,7 @@ Subcommands, run on the compute workstation from the repository's Python environ
   nulltrend TSV...         per table and statistic, the Spearman correlation of offset S/N with |offset| and the
                            median offset S/N within 16 px and beyond 32 px
   drift OUT S1,S2,...      quartiles of the Walsh drift ratio over each sector's 84 offset tracks, and the forward's
+  contrib NPZ TRACK        one track's S/N, its five largest per-bin shares and their variances over the track median
   fluxscale OUT SECTOR     cadence count and spacing, ePSF grid sum, median cube flux and forward amplitude x grid sum
 PREDICTIONS-gls-walsh.md holds the forecast, committed before any run. The track map holds every worker's copy of the
 residual cube: sector 59 and 73 runs at 32 workers reached the 16 GiB cap of a5-run, and GOROROBA_WORKERS=12 fits.
@@ -248,6 +249,26 @@ def fluxscale(out, n):
     )
 
 
+def contrib(npz, track):
+    """Print one track's IVW S/N, its largest per-bin shares and the bin variances relative to the track median."""
+    loaded = np.load(npz)
+    amps, variances, t = loaded["amplitudes"][track], loaded["variances"][track], loaded["time"]
+    ok = np.isfinite(amps) & np.isfinite(variances) & (variances > 0)
+    weights = np.where(ok, 1.0 / np.where(ok, variances, 1.0), 0.0)
+    share = np.where(ok, weights * np.nan_to_num(amps), 0.0) / np.sqrt(weights.sum())
+    mid = 0.5 * (t[0] + t[-1])
+    gap = int(np.argmax(np.diff(t)))
+    median_variance = float(np.median(variances[ok]))
+    print(
+        f"# {npz} track {track}: S/N {share.sum():.3f} over {int(ok.sum())} bins; largest gap {t[gap] - mid:+.3f} to "
+        f"{t[gap + 1] - mid:+.3f} d from mid-sector"
+    )
+    print("t_minus_mid\tshare\tvariance_over_median\tbin_snr")
+    for i in np.argsort(-share)[:5]:
+        ratio = variances[i] / median_variance
+        print(f"{t[i] - mid:+.3f}\t{share[i]:.3f}\t{ratio:.4f}\t{amps[i] / np.sqrt(variances[i]):.2f}")
+
+
 def main():
     command, *args = sys.argv[1:] or [""]
     if command in ("tno2", "ed138") and len(args) in (2, 3):
@@ -261,12 +282,15 @@ def main():
         nulltrend(args)
     elif command == "drift" and len(args) == 2:
         drift(Path(args[0]).resolve(), [int(v) for v in args[1].split(",")])
+    elif command == "contrib" and len(args) == 2:
+        contrib(args[0], int(args[1]))
     elif command == "fluxscale" and len(args) == 2:
         fluxscale(Path(args[0]).resolve(), int(args[1]))
     else:
         raise SystemExit(
             "usage: gls_forced_recovery.py tno2 OUT SECTOR [T_MAX] | ed138 CONTROLS SECTOR [T_MAX]"
-            " | combine OUT S1,S2 | score TSV... | nulltrend TSV... | drift OUT S1,S2 | fluxscale OUT SECTOR"
+            " | combine OUT S1,S2 | score TSV... | nulltrend TSV... | drift OUT S1,S2 | contrib NPZ TRACK"
+            " | fluxscale OUT SECTOR"
         )
 
 
