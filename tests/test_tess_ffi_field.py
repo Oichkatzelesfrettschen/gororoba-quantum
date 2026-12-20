@@ -48,7 +48,7 @@ def _frames(folder: Path, images: list[np.ndarray], times: list[float], quality:
 
 class TestBinFrames(unittest.TestCase):
     def test_bins_average_accepted_frames_and_crops_keep_the_frame_wcs(self) -> None:
-        times = [0.0, 0.05, 0.1, 0.4, 0.45, 0.5]
+        times = [0.0, 0.05, 0.1, 0.40, 0.42, 0.44]
         quality = [0, 0, 2048, 0, 0, 0]
         images = [np.full(SHAPE, 100.0 + 10 * k) for k in range(6)]
         images[2][:] = 1.0e6
@@ -58,7 +58,7 @@ class TestBinFrames(unittest.TestCase):
             record = bin_frames(paths[::-1], folder / "binned", columns=COLUMNS, rows=ROWS)
             self.assertEqual((record["bins"], record["accepted"]), (2, 5))
             field, wcs = square(folder / "binned", 9, 3, 12)
-        np.testing.assert_allclose(field["time"], [0.025, 0.45])
+        np.testing.assert_allclose(field["time"], [0.025, 0.42])
         np.testing.assert_allclose(field["flux"][:, 0, 0], [105.0, 140.0])
         self.assertEqual(field["flux"].shape, (2, 12, 12))
         full = _wcs()
