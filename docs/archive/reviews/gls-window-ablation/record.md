@@ -33,3 +33,10 @@ tree; the Advisor reads last. The hosted Codex round is omitted (owner, 2026-12-
 | The minimum-sample rule, the variance floor and a gap-aware variance | carried to a ledger row, outside this PR |
 | T3 offers further readers, and the merge is the owner's | asked through the question tool |
 
+## agy repair pass (gemini-4-neon-low, diff 2e7d7b66f..01361a358)
+
+| Finding | Disposition |
+|---|---|
+| Claims 1 to 4 (`contrib` and `gapvar` match their docstrings; every quoted number matches its table; the gap geometry; the sector 73 reading) | hold (proved by the reader) |
+| The usage string omits `gapvar` | survives: added |
+

@@ -322,7 +322,7 @@ def main():
         raise SystemExit(
             "usage: gls_forced_recovery.py tno2 OUT SECTOR [T_MAX] | ed138 CONTROLS SECTOR [T_MAX]"
             " | combine OUT S1,S2 | score TSV... | nulltrend TSV... | drift OUT S1,S2 | contrib NPZ TRACK"
-            " | fluxscale OUT SECTOR"
+            " | gapvar NPZ LO HI | fluxscale OUT SECTOR"
         )
 
 
