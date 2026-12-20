@@ -423,7 +423,7 @@ class GpuStack:
 
 
 def _triton_kernel():
-    # Triton 3.9 warns unless the multiply-add contraction is chosen; contraction off keeps the batched route's rounding.
+    # Triton 3.9 warns unless multiply-add contraction is chosen; contraction off keeps the batched route's rounding.
     os.environ.setdefault("TRITON_DEFAULT_FP_FUSION", "0")
     import triton
     import triton.language as tl
