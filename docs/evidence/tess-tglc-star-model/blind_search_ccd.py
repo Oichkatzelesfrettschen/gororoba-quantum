@@ -644,6 +644,8 @@ def search_cmd(binned, out, mode, cores):
     if mode not in ("forward", "reverse", "inject"):
         raise SystemExit("MODE is forward, reverse or inject")
     for i, j in cores:
+        if (Path(out) / f"search-{mode}" / f"core-{i}-{j}.tsv").exists():
+            continue
         start = time.time()
         count = search_core(binned, out, mode, i, j)
         print(f"core {i},{j}\t{count} distinct tracks\t{time.time() - start:.0f} s", flush=True)
