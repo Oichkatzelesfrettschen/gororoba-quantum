@@ -50,9 +50,9 @@ per core when cached GPU buffers filled the 16 GB card; one process per core res
 
 ## Candidates
 
-Two forward robust peaks clear R, and both are catalogued bodies: 84922 (2003 VS2) at 0.3 px and 2010 WD81 at 0.4 px
-from their Horizons positions at t0. Both pass the orbit split (VS2 12.52 and 13.11 against 4.53 and 4.53 needed;
-WD81 9.50 and 11.21 against 5.25 and 5.12). The highest uncatalogued forward peak, 13.092 in core 6,5, lies below R,
+Two forward robust peaks clear R, and both are catalogued bodies: 84922 (2003 VS2) at 0.3 px and 2010 WD81 at 0.25 px
+from their Horizons positions at t0. Both pass the orbit split (VS2 12.52 and 13.11 against 6.41 and 6.40 needed;
+WD81 9.50 and 11.21 against 5.25 and 5.09; `blind-s19-ccd/admission.tsv`). The highest uncatalogued forward peak, 13.092 in core 6,5, lies below R,
 and the reversed pass reaches 12.9 to 13.3 in four cores, so the forward and reversed tails agree. The search finds no
 new object on the CCD.
 
@@ -62,15 +62,19 @@ new object on the CCD.
   c sum sqrt(W_t) / sqrt(kappa sum W_t), about 18 to 19 for 159 supported bins with the stage 2 variance floor.
   Injected copies of 2010 WD81 between 0.07 and 2 times the constant score 17.2 to 19.1 on WD81's own track, so S,
   linear in flux, overstates every body brighter than WD81: VS2 (S = 61.7) scores 18.12, at the ceiling. Stage 1's
-  floor of 1e-6 let a few bins dominate sum W, which lowers the same ceiling to about 14.5 (its 2x injections scored
-  12.5 to 14.5).
+  2x injections scored 12.5 to 14.5 only on its edge-clipped 30 au tracks and 11.1 to 16.8 at 45 to 80 au
+  (`blind-s19/injections.tsv`), so stage 1 shows no lower ceiling.
 - **The amplitude constant is a fraction of a cone's brightest star.** `tess.star_source` sets `tess_flux_ratio` to
   flux over the frame's largest flux, so every ePSF grid carries the flux of its tile's brightest star; centre-kernel
   sums run from 6.4e4 to 9.3e6 over the 225 tiles. The constant 2.0437e-5 was measured in the TNO-2 cone, so IN-1
   injected a different flux in every tile. On 2010 WD81's own track, copies at 0.025 to 0.035 of the constant score
   14.4 to 14.6 as the body does (14.61), which puts WD81 at 1.19 to 1.67 e/s (the TESS zero point gives about 0.95 e/s
-  at V = 21.3); IN-1's 1x tracks carried about 30 to 40 times that flux in WD81's tile. Stage 1's BS-3 used the same
-  constant, so its completeness rows measure sources of a flux set by another cone, not multiples of WD81.
+  at V = 21.3); IN-1's 1x tracks carried about 30 to 40 times that flux in WD81's tile. Stage 1 searched the TNO-2
+  cone itself, where the constant was measured, so its BS-3 rows inject multiples of 0.93 e/s, WD81's own flux there
+  (`gls-walsh/flux-scale.tsv`, `gls-flux-results.md`), and stand. In the stage 2 cube WD81's median per-bin amplitude
+  on its own track is 0.91 e/s (measured with `diag_ladder`, the copy ladder of `detection-budget.md`), beside Han's
+  0.81 +- 0.08 e/s, so 1.43 e/s is about 1.57 times WD81's photometric flux. WD81 scores above copies of its own flux
+  in both stages (stage 1's 1x copies 7.1 to 12.8 against 13.72), as a body chosen because it was detected should.
 - **The two missed bodies are faint on their real tracks.** Forced scores along the Horizons tracks of 2018 RW137 and
   143991 (an independent ephemeris, scored before any comparison with the peak lists) are 4.99 and 3.07, against 14.61
   for WD81 on its own track; the plain stacks along them read -48 and -1741, the signature of over-subtracted star
@@ -114,4 +118,5 @@ The search covers bound bodies from 30 to 103.6 au with no tangential speed beyo
 null holds only there (`reversal_null_guard`). Main-belt asteroids, Centaurs inside 30 au and comets move faster than
 any trial track and need their own velocity grid, trailed kernels, null and prediction record. Rice and Laughlin
 (2020, arXiv 2010.13791) searched sectors 18 and 19 at 70 to 800 au, list no candidate on camera 1 of sector 19 and
-report reduced recovery there; stage 2 agrees with no new object down to the completeness in the verdict table.
+report reduced recovery there; over the shared 70 to 103.6 au, stage 2 agrees with no new object down to the
+completeness in the verdict table, and 103.6 to 800 au lies outside the stage 2 grid.
