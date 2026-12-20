@@ -71,9 +71,11 @@ which leaves exchangeability open rather than shown. The refutation of G-W4 hold
 the rank readings do not separate 2010 WD81 from its offset null in these spent sectors.
 
 The sector 59 offset null is biased: its offset tracks' raw IVW S/N has median about -11 near and far from the path,
-against medians between -1.5 and 0.6 elsewhere, and the Walsh medians are about -3. Hypothesis: a residual that is
-constant along each track, which the IVW sum reads and the high-sequency Walsh controls cancel; the review record
-(docs/archive/reviews/tno2-gls-walsh-optimizer/record.md) holds its test.
+against medians between -1.5 and 0.6 elsewhere, and the Walsh medians are about -3. A low-sequency drift does not explain
+it: the offset tracks' Walsh drift ratio is lowest in sector 59 (median 1.42, against 1.78 and 1.67). Hypothesis: a
+residual constant along each track, which enters the IVW sum and cancels in every Walsh control; the median residual
+flux in each sector's background annulus is its test (review record,
+docs/archive/reviews/tno2-gls-walsh-optimizer/record.md).
 
 ## The combination
 

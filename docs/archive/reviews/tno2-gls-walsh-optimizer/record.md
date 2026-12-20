@@ -103,3 +103,13 @@ scatter) per offset track, from the retained per-bin amplitudes of sectors 19, 5
 sector 59 and below 1.5 in sectors 19 and 73. Against: comparable medians across the three sectors, which returns the
 cause to the flux-normalization hypothesis of the results record.
 
+Result (workstation, code at 93396d9b6 on the retained per-bin amplitudes, 2026-12-20 01:18 UTC): the offset tracks'
+`drift_ratio` has median 1.78 (quartiles 1.38 and 2.86) in sector 19, 1.42 (1.12 and 1.75) in sector 59 and 1.67
+(1.42 and 2.12) in sector 73. The prediction fails: sector 59 has the lowest median, so no low-sequency drift
+concentrates there, and the conjecture as stated is refuted. Read after the result: a residual exactly constant along a
+track enters `W[0]` alone and cancels in every control, low and high, so `drift_ratio` cannot see it, and the test
+refutes a drifting residual only. A constant negative residual along the sector 59 tracks stays a hypothesis that fits
+the sign pattern (IVW offset median about -11, Walsh about -3, their ratio near the factor by which the IVW standard
+errors understate the scatter); the median residual flux in each sector's background annulus separates it from the
+flux-normalization hypothesis.
+
