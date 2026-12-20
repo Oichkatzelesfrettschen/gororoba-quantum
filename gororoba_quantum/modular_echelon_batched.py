@@ -24,13 +24,13 @@ from modular_echelon_compact import COMPACT_COLS, COMPACT_INNER, CompactEchelon,
 
 DEFAULT_REDUCE_BATCH = 2048
 # Columns per elimination panel of `rref_blocked`; the panel width is the inner dimension of its float64 products.
-RREF_PANEL = 128
+RREF_PANEL = 256
 ResidualRref = Literal["blocked", "flint"]
 _RELEASED = np.zeros((0, 0), dtype=np.uint16)
 # Per entry of a residual matrix, the larger of the two backends. flint: the int64 copy (8), the Python list of int
 # objects (8 + 28), the entries() list of the reduced matrix (8 + 28) and its int64 array (8); rounded up to 96.
-# `rref_blocked` holds the int64 input (8), its float64 working copy (8), the gathered non-pivot rows and their product
-# (16) and the int64 output (8), 40 in all.
+# `rref_blocked` holds the int64 input (8), its float64 working copy (8), one product temporary (8) and the int64
+# output (8), 32 in all.
 RREF_BYTES_PER_ENTRY = 96
 
 
@@ -74,17 +74,23 @@ def rref_blocked(a: np.ndarray, p: int, panel: int = RREF_PANEL) -> tuple[np.nda
 
     Columns go in panels of `panel`. A scalar elimination on an int64 copy of the panel, restricted to the rows that
     hold no pivot yet, chooses the panel's pivot rows R and columns C. The pivot block B = A[R, C] is invertible, since
-    that elimination makes it unit triangular in pivot order by row operations within R. Two float64 products then
-    apply the panel to the whole matrix: A[R] <- B^-1 A[R], and A[o] <- A[o] - A[o, C] A[R] for every other row o.
-    Each product has inner dimension at most `panel`, inside the exact range of `modular_matmul_exact_bound`. The
-    rows that hold no pivot are zero in every column before the next panel, so the pivot columns are the column rank
-    profile, and the result is the unique reduced row echelon form."""
+    that elimination makes it unit triangular in pivot order by row operations within R. One float64 product then
+    applies the panel to every row, on the columns from the panel onward (rows without a pivot are zero to the left):
+    A[:, j:] -= A[:, C] (B^-1 A[R, j:]), and the rows R take B^-1 A[R, j:]. The rows that hold no pivot are zero mod
+    p in every column before the next panel, so the pivot columns are the column rank profile and the result is the
+    unique reduced row echelon form.
+
+    Entries are reduced lazily. Each product has inner dimension at most `panel` with both factors reduced below p, so
+    one panel moves an entry by at most panel (p - 1)^2; the matrix is reduced in full before the accumulated bound
+    could pass 2^53, and a column slice is reduced before it is read as a panel or a multiplier."""
     if not modular_matmul_exact_bound(panel, p):
         raise ValueError(f"panel {panel} leaves the exact float64 range at p = {p}")
     m, n = a.shape
     if m == 0 or n == 0:
         return np.zeros((0, n), dtype=np.int64), np.zeros(0, dtype=np.int64)
     work = np.mod(a, p).astype(np.float64)
+    budget = (2**53 - p) // (panel * (p - 1) ** 2)
+    pending = 0
     pivoted = np.zeros(m, dtype=bool)
     pivot_rows: list[int] = []
     pivot_cols: list[int] = []
@@ -92,6 +98,7 @@ def rref_blocked(a: np.ndarray, p: int, panel: int = RREF_PANEL) -> tuple[np.nda
     while j < n and not pivoted.all():
         j1 = min(j + panel, n)
         rest = np.flatnonzero(~pivoted)
+        np.mod(work[:, j:j1], p, out=work[:, j:j1])
         part = work[rest, j:j1].astype(np.int64)
         used = np.zeros(len(rest), dtype=bool)
         rows_here: list[int] = []
@@ -115,22 +122,24 @@ def rref_blocked(a: np.ndarray, p: int, panel: int = RREF_PANEL) -> tuple[np.nda
             R = rest[np.array(rows_here)]
             C = np.array(cols_here, dtype=np.int64)
             inv = _inverse_mod(work[np.ix_(R, C)].astype(np.int64), p).astype(np.float64)
-            new = np.mod(inv @ work[R], p)
-            others = np.ones(m, dtype=bool)
-            others[R] = False
-            if others.any():
-                work[others] = np.mod(work[others] - work[np.ix_(others, C)] @ new, p)
-            work[R] = new
+            new = np.mod(inv @ np.mod(work[R, j:], p), p)
+            mult = work[:, C].copy()
+            if pending >= budget:
+                np.mod(work, p, out=work)
+                pending = 0
+            work[:, j:] -= mult @ new
+            pending += 1
+            work[R, :j] = 0.0
+            work[R, j:] = new
             pivoted[R] = True
             pivot_rows.extend(R.tolist())
             pivot_cols.extend(cols_here)
-            if not work[~pivoted].any():
-                break
         j = j1
     if not pivot_cols:
         return np.zeros((0, n), dtype=np.int64), np.zeros(0, dtype=np.int64)
     order = np.argsort(pivot_cols)
-    return work[np.array(pivot_rows)[order]].astype(np.int64), np.array(pivot_cols, dtype=np.int64)[order]
+    rows = np.mod(work[np.array(pivot_rows)[order]], p).astype(np.int64)
+    return rows, np.array(pivot_cols, dtype=np.int64)[order]
 
 
 class BatchedEchelon(CompactEchelon):

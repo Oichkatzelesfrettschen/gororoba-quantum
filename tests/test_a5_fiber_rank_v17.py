@@ -116,7 +116,7 @@ def test_skipping_the_residual_rref_breaks_the_ranks(tmp_path: Path, monkeypatch
     _check(_ranks(old) != _ranks(mutant))
 
 
-@pytest.mark.parametrize("panel", [1, 7, 128])
+@pytest.mark.parametrize("panel", [1, 7, 128, 256])
 def test_blocked_rref_equals_flint(panel: int) -> None:
     _load(17)
     batched = importlib.import_module("modular_echelon_batched")
@@ -138,6 +138,20 @@ def test_blocked_rref_equals_flint(panel: int) -> None:
         got, got_piv = batched.rref_blocked(a, PRIME, panel)
         _check(got.shape == want.shape and bool(np.array_equal(got, want)))
         _check(bool(np.array_equal(got_piv, want_piv)))
+
+
+def test_blocked_rref_reduces_before_the_float64_range_ends() -> None:
+    """At p = 2^26 - 5 one unit panel may move an entry by (p - 1)^2 ~ 2^52, so the lazy reduction runs every two
+    panels; a missed full reduction leaves the exact range and breaks the equality with FLINT."""
+    _load(17)
+    batched = importlib.import_module("modular_echelon_batched")
+    echelon = importlib.import_module("modular_echelon")
+    p = 67108859
+    rng = np.random.default_rng(RREF_SEED)
+    a = rng.integers(0, p, size=(30, 20)) @ rng.integers(0, 2, size=(20, 45))
+    want, want_piv = echelon.rref_flint(np.mod(a, p), p)
+    got, got_piv = batched.rref_blocked(np.mod(a, p), p, 1)
+    _check(bool(np.array_equal(got, want)) and bool(np.array_equal(got_piv, want_piv)))
 
 
 def test_blocked_rref_refuses_an_inexact_panel() -> None:
