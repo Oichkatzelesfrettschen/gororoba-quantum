@@ -48,10 +48,13 @@ percent in sector 19 and 56 to 62 percent in sectors 59 and 73, against 26 to 51
 
 RB-5b fails in sector 104, where IVW scores 15.62 and Huber 13.17 (0.84 of IVW). At a Gaussian the Huber estimate
 at c = 1.345 has 95 percent efficiency, which raises its standard error by sqrt(1 / 0.95) = 1.026, so efficiency
-alone explains under 3 of the 16 percent. Hypothesis, unmeasured: a strong source clips many of its own bins, since
-the Huber scale comes from all bins of the track and a bright track's signal-bearing bins sit beyond c; the check is
-the fraction of sector 104's forward bins with |x| > c against the offset tracks'. The claim that survives is
-narrower: Huber dominates where the per-bin residuals are heavy-tailed (all eight spent runs and sector 12), and
+alone explains under 3 of the 16 percent. A tested and refuted hypothesis: a bright source clips its own bins. The
+fraction of bins with |x| > c on the forward track is 0.207 in sector 104 against an offset median of 0.226 (90th
+percentile 0.262), and 0.122, 0.224 and 0.246 in sectors 12, 39 and 66 against offset medians of 0.244, 0.238 and
+0.236 (`/tmp/clip.py`-style read of the retained `gls.npz`, run 2026-12-20 on the compute workstation). The loss
+therefore sits in the calibration step: sector 104's IVW offset scatter (4.63) shrinks under Huber by a smaller
+factor (to 2.56) than its forward S/N does. Which bins drive that remains open; the next check is the per-bin share
+of the forward S/N under each estimator. The claim that survives is narrower: Huber dominates where the per-bin residuals are heavy-tailed (all eight spent runs and sector 12), and
 loses up to 16 percent where they are not. A per-field choice between the estimators would need its own prediction,
 since selecting the larger score after the fact inflates it.
 
