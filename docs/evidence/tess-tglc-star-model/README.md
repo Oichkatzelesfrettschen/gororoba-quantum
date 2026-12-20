@@ -453,6 +453,8 @@ describes the boundary tests and the limits of the comparison.
 
 [GLS-Walsh scores](gls-walsh-results.md) score the GLS patch photometry of 2010 WD81 and ED138 against PREDICTIONS-gls-walsh.md: the IVW standard errors understate the offset scatter by 3 to 13 times, ED138 calibrates, and 2010 WD81 reaches calibrated 5.17 and 3.36 in sectors 19 and 73, the three-sector combination is void (unnormalized ePSF grids mix amplitude units), and its rank readings against the 84 offset tracks bound no p-value below 8/85 over the 8 looks (exploratory, spent sectors).
 
+[GLS window ablation](gls-window-results.md) reruns the GLS photometry with 1.5 to 3.0 day background lags against PREDICTIONS-gls-window.md: 2010 WD81 stays above 3 in sectors 19 and 73 (4.51 and 4.49), which the prediction reads as the weights carrying the gain, while low-variance bins at the edge of an orbit gap carry the ED138 sector 66 reverse (4.06) and part of the sector 73 forward score (exploratory, spent sectors).
+
 The [registration census](registration-support.md) gives the check-star
 ceilings for all five fields. The [review](../../archive/reviews/tess-calibration/record.md)
 separates the replay from the prospective calibration.

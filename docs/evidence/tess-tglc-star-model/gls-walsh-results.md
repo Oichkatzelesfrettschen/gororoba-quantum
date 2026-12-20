@@ -44,7 +44,9 @@ same sectors, from `paired_contrast` over the same 84 offset tracks. The GLS cal
 statistic over those tracks, so the two rank the pipelines on one null and leave the size of the gain unmeasured.
 Hypothesis: the wider 1.5 to 5.0 day background window restores background support below the complete-support rate
 limit of 2.67 pixels per day, and the inverse-variance patch weights add the rest; a GLS run with the 1.5 to 3.0 day
-window, scored both ways, separates the two.
+window, scored both ways, separates the two ([PREDICTIONS-gls-window.md](PREDICTIONS-gls-window.md)); the
+[window ablation](gls-window-results.md) keeps both sectors above 3 at the narrower window and finds gap-edge bins
+inside the sector 73 score.
 
 ## The tail of the offset null
 
