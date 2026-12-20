@@ -382,7 +382,8 @@ def gpucheck():
     worst = max(float(np.max(np.abs(acc[k] - shift_sum(images[k], dx, dy)))) for k in range(4))
     # Tracks that share some run patterns and differ in others, through blocks small enough to split the list.
     tracks = [
-        np.stack([dx + k * (np.arange(count) > 20), dy - (k % 3) * (np.arange(count) % 7 == 0)], 1) for k in range(6)
+        np.stack([dx - (k % 3) * (np.arange(count) > 20), dy - (k % 2) * (np.arange(count) % 7 == 0)], 1)
+        for k in range(6)
     ]
     for track, grouped in zip(tracks, stacker.stacks(tracks, group=4, budget_bytes=3e7), strict=True):
         grouped = grouped.cpu().numpy()
