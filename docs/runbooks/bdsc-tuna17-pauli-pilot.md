@@ -90,7 +90,9 @@ approved ([AGENTS.md](../../AGENTS.md#hardware-services)).
    [usage.md](../notes/quantum_inspire/usage.md#pause-escalation)), copies the batch to
    `results/quantum_inspire/runs/<UTC stamp>-bdsc_pauli_tuna_17-batch-NN/` with
    one stamp for the series, writes `series-gate.json` and submits through
-   `qi_platform.submit`. A refused stop ends the series; a directory holding
+   `qi_platform_leased.submit`, which takes the account's submit lease before it reads the queue
+   ([usage.md](../notes/quantum_inspire/usage.md#submit-lease); `QI_SUBMIT_LEASE_COMMAND` names the
+   lease command, and a missing lease refuses the batch before any write to the service). A refused stop ends the series; a directory holding
    `submission.json` or `submission-state.json` is never resubmitted.
    `"$QI_PYTHON" scripts/qi_series_watch.py bdsc_pauli_tuna_17` prints each
    job's queue wait and run time and each collected batch's execution times,
