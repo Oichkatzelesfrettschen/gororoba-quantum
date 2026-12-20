@@ -33,6 +33,20 @@ pixels, where the plain statistic also reads 34 to 80; the band appears with eit
 residual (a star-subtraction or detector feature), not a moving source. The reversed maximum the rule compares against
 lies in that band. Outside it, the highest forward peaks are 8.79 at (58, 52) and 8.38 at (74, 69).
 
+## Conditions of the null
+
+The reversed search is a null only where TESS's velocity perpendicular to the line of sight, u, is large against the
+escape speeds of the grid. A body at distance D with tangential velocity V appears in the reversed bins as a trial at
+distance D' = k D with velocity near (1 + k) u - k V, so |u| at least twice the largest escape speed of the grid puts
+every such trial outside its escape disk. `reversal_null_guard` (added after the review, raising only where the
+condition fails) measures |u| = 1.622e-2 au/day (28.1 km/s) at t0 for this field against a bound of 8.739e-3
+au/day (twice the escape speed at 31 au). The condition fails near quadrature, which camera 1 fields, pointed near
+opposition, do not reach; the guard refuses such a field.
+
+The grid takes the heliocentric distance as D + 1 au. For this field the true distances at 30, 58.46 and 100 au are
+30.947, 59.409 and 100.946 au, so the escape disks are 0.09 percent too small, which moves no trial at the grid's
+spacing.
+
 ## Deviations from the prediction record
 
 - The record states a reflex curvature of about 4.7 pixels at 57 au over 27 days. The timing unit measured 1.24 pixels
@@ -51,6 +65,10 @@ The plain matched-filter stack over the same bins loses it below 200 peaks drive
 falsified noise model of [detector-falsification.md](detector-falsification.md) seen in a search. Completeness sits
 between half and the full 2010 WD81 amplitude: 0 of 16 at 0.5x, 10 of 16 at 1x, 16 of 16 at 2x, at a null threshold
 that a static residual band sets.
+
+The 1x recoveries fall with the injected row: 4 of 4 at y = 119.5, 3 of 4 at 94.5, 2 of 4 at 44.5 and 1 of 4 at
+19.5. Hypothesis (from the review): the lower rows sit in higher local noise; the check is the summed weight
+sum_t W_t along the sixteen injected tracks against their recovery.
 
 Stage 2 (BS-4, BS-5) runs the same frozen detector over the full camera 1 CCD 4. The 1,155 calibrated FFIs (41.06 GB)
 are on the compute workstation; the star-subtracted cube for the full CCD is the next build.
