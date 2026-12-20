@@ -324,6 +324,51 @@ class GpuStack:
             acc[0 if t < self.split else 1] += self.data[:, t, y : y + h, x : x + w]
         return acc
 
+    def stacks(self, shifts, group=5, budget_bytes=6e9):
+        """stack(dx, dy) of every (count, 2) column-row shift array in shifts, in order, from shared partial sums.
+
+        Bins split into runs of at most group bins inside one orbit. A run's partial sum at padded position (Y, X) is
+        sum over its bins t of the image at (Y + dy[t] - dy[a], X + dx[t] - dx[a]), a the run's first bin, so tracks
+        with one relative pattern on a run share it, and a track's stack is the sum over runs of the partial at
+        (y + dy[a], x + dx[a]).
+        """
+        torch = self.torch
+        h, w, p = self.height, self.width, self.pad
+        hp, wp = h + 2 * p, w + 2 * p
+        runs = [
+            (a, min(a + group, end))
+            for begin, end in ((0, self.split), (self.split, self.count))
+            for a in range(begin, end, group)
+        ]
+        everything = np.stack(shifts)
+        if np.max(np.abs(everything)) > p:
+            raise ValueError("shift beyond the padding")
+        start, block = 0, 4096
+        while start < len(everything):
+            chunk = everything[start : start + block]
+            keys = [
+                np.unique((chunk[:, a:e] - chunk[:, a : a + 1]).reshape(len(chunk), -1), axis=0, return_inverse=True)
+                for a, e in runs
+            ]
+            if sum(len(k[0]) for k in keys) * 4 * hp * wp * 4 > budget_bytes and block > 1:
+                block //= 2
+                continue
+            partials = []
+            for (a, e), (patterns, _) in zip(runs, keys, strict=True):
+                stack = torch.zeros((len(patterns), 4, hp, wp), dtype=torch.float32, device="cuda")
+                for index, pattern in enumerate(patterns.reshape(len(patterns), e - a, 2)):
+                    for t, (rx, ry) in zip(range(a, e), pattern, strict=True):
+                        y0, y1, x0, x1 = max(0, -ry), min(hp, hp - ry), max(0, -rx), min(wp, wp - rx)
+                        stack[index, :, y0:y1, x0:x1] += self.data[:, t, y0 + ry : y1 + ry, x0 + rx : x1 + rx]
+                partials.append(stack)
+            for row, track in enumerate(chunk):
+                acc = torch.zeros((2, 4, h, w), dtype=torch.float32, device="cuda")
+                for (a, _), (_, inverse), stack in zip(runs, keys, partials, strict=True):
+                    y, x = p + int(track[a, 1]), p + int(track[a, 0])
+                    acc[0 if a < self.split else 1] += stack[int(inverse[row]), :, y : y + h, x : x + w]
+                yield acc
+            start += len(chunk)
+
 
 def gpucheck():
     # A deterministic cube from a sine table: the check compares two summations of the same numbers.
@@ -332,8 +377,22 @@ def gpucheck():
     images = [np.sin(0.37 * grid + k) for k in range(4)]
     dx = np.rint(8 * np.sin(np.arange(count) * 0.3)).astype(int)
     dy = np.rint(5 * np.cos(np.arange(count) * 0.2)).astype(int)
-    acc = GpuStack(*images, split=17, pad=10).stack(dx, dy).sum(0).cpu().numpy()
+    stacker = GpuStack(*images, split=17, pad=10)
+    acc = stacker.stack(dx, dy).sum(0).cpu().numpy()
     worst = max(float(np.max(np.abs(acc[k] - shift_sum(images[k], dx, dy)))) for k in range(4))
+    # Tracks that share some run patterns and differ in others, through blocks small enough to split the list.
+    tracks = [
+        np.stack([dx + k * (np.arange(count) > 20), dy - (k % 3) * (np.arange(count) % 7 == 0)], 1) for k in range(6)
+    ]
+    for track, grouped in zip(tracks, stacker.stacks(tracks, group=4, budget_bytes=3e7), strict=True):
+        grouped = grouped.cpu().numpy()
+        direct = stacker.stack(track[:, 0], track[:, 1]).cpu().numpy()
+        worst = max(worst, float(np.max(np.abs(grouped - direct))))
+        total = grouped.sum(0)
+        worst = max(
+            worst,
+            max(float(np.max(np.abs(total[k] - shift_sum(images[k], track[:, 0], track[:, 1])))) for k in range(4)),
+        )
     print(f"largest difference {worst:.3e} on sums of {count} terms in [-1, 1]")
     if worst > 1e-4:
         raise SystemExit("the GPU stack disagrees with shift_sum")
@@ -427,8 +486,7 @@ def search_core(binned, out, mode, i, j):
     robust_at_p = torch.full((height, width), np.nan, device="cuda")
     orbit_r = torch.full((2, height, width), np.nan, device="cuda")
     share_r = torch.full((height, width), np.nan, device="cuda")
-    for index, (_, _, shifts) in enumerate(trials):
-        acc = gpu.stack(shifts[:, 0], shifts[:, 1])
+    for index, acc in enumerate(gpu.stacks([shifts for *_, shifts in trials])):
         total = acc.sum(0)
         ok = (total[3] >= s19.MIN_COVERAGE * len(times)) & (total[2] > 0)
         root = torch.sqrt(torch.where(ok, total[2], torch.ones_like(total[2])))
