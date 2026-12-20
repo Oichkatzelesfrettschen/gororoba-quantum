@@ -31,3 +31,7 @@ Prediction:
 - the closure is at most 65 s.
 
 Counts against it: any rank that differs; an rref stage above 30 s.
+
+## Outcome of the revised prediction (engine at b46c331f3)
+
+Held. Ranks are identical (r_12 = 1,644; rank_W 2772/2729/2757/2757; r_N 425/415/402/402). The rref stage took 18.1 s against 55.5 s for the flint control in the same session, and the closure 57.6 s against 96.5 s (`blocked-b8t1w.json`, `flint-b8t1w.json`). Scope peaks were 1.09 GiB against 1.35 GiB (`a5-run-peaks.jsonl`). One run each, with a GPU benchmark of another task sharing the host (load average near 7).
