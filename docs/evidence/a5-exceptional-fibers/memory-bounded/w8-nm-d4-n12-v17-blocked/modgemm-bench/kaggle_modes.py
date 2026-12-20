@@ -32,7 +32,9 @@ def main() -> int:
     qrng_seeds.add_seed_argument(ap, "--seed", required=True)
     ap.add_argument("--threads", type=int, default=os.cpu_count() or 1)
     ap.add_argument("--mode-timeout", type=int, default=2400, help="seconds allowed to each mode")
-    ap.add_argument("--budget", type=int, default=5400, help="seconds for all modes; the kernel's --timeout also covers its setup")
+    ap.add_argument(
+        "--budget", type=int, default=5400, help="seconds for all modes; the kernel's --timeout also covers its setup"
+    )
     args = ap.parse_args()
     seed = qrng_seeds.spellings([args.seed], [args.seed_source])[0]
     out = HERE / "kaggle-t4"
