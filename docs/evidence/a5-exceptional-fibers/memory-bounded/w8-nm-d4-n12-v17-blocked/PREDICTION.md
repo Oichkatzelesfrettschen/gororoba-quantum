@@ -17,7 +17,7 @@ Counts against it: any rank that differs; an rref stage above 15 s; a closure ab
 
 ## Outcome of the first prediction (engine at d670a3b88)
 
-Failed. The ranks were identical, but the rref stage took 55.8 s with `--residual-rref blocked` against 49.8 s for the flint control (`v1-blocked-b8t1w.json`, `v1-flint-b8t1w.json`), and the closure took 95.9 s against 89.7 s. The profile behind the prediction used random rank-k matrices, whose pivots all fall in the first k columns, so the first version stopped after one panel. A capture of every real residual (`v1-residual-calls.jsonl`, 73 calls, all equal to flint) shows pivots spread across about 3,700 columns. The time sits in a few calls: 2,048 x 5,152 at rank 1,395 (5.2 s flint, 8.4 s blocked) and 1,643 x 3,744 at rank 212. The first version rewrote the whole matrix through gathered copies and a full modulo on every panel.
+Failed. The ranks were identical, but the rref stage took 55.8 s with `--residual-rref blocked` against 49.8 s for the flint control (`v1-blocked-b8t1w.json`, `v1-flint-b8t1w.json`), and the closure took 95.9 s against 89.7 s. The profile behind the prediction used random rank-k matrices, whose pivots all fall in the first k columns, so the first version stopped after one panel. A capture of every real residual (`v1-residual-calls.jsonl`, 92 calls, all equal to flint) shows pivots spread across about 3,700 columns. The time sits in a few calls: 2,048 x 5,152 at rank 1,395 (5.2 s flint, 8.4 s blocked) and 1,643 x 3,744 at rank 212. The first version rewrote the whole matrix through gathered copies and a full modulo on every panel.
 
 ## Revised prediction (recorded 2026-12-20, before the second timed run; engine with the column-restricted, lazily reduced rref_blocked, panel 256)
 

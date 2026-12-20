@@ -1,12 +1,11 @@
 # Prior work: exact modular products and echelon forms on CPU and GPU
 
-A literature survey for the v17 closure engine (p = 32009), written by a research agent on 2026-12-20 and kept as it
-returned. Parent checks of 2026-12-20:
+A literature survey for the v17 closure engine (p = 32009), written by a research agent on 2026-12-20. The parent
+removed the agent's verbatim quotes, since it opened none of the quoted pages, and kept the rest as returned. Parent
+checks of 2026-12-20:
 - the base-128 digit split, exhaustively over all 32,009 centered residues: |h| <= 126, |l| <= 127, |h+l| <= 126;
 - the int32 bounds that follow: K <= 135,266 for the HH and S planes and K <= 133,144 for the LL plane;
 - every cited identifier: the 36 DOIs resolve exactly in OpenAlex, and the 28 arXiv records exist with the cited authors.
-
-The agent's verbatim quotes are removed, since the parent opened none of the quoted pages.
 
 Every reading of a work's content and every throughput figure is the agent's, unchecked by the parent. The GPU
 ranks are peak-derived; nothing in this file was measured.
@@ -135,7 +134,7 @@ Check: 76 x 2.505 GHz x 2048 = 389.9 TOPS reproduces the AD103 row. The 686 AI T
 8. Probe tensor-core exactness on Ada only if the fp16 path is adopted (max-limb patterns at K = 1,040 positional or 1,521 free weight, 2,118 plain). Falsifier: any mismatch. Not recommended: CRT/Ozaki II (5-6 GEMMs), fp8/int4 (3.5 to 7 int8-equivalents at the Toom form, minimum not searched), CPU fp32 Karatsuba (1.5 DGEMM).
 
 ## 6. Evidence classes and gaps
-Paper and vendor statements: sections 1, 3 (quoted). Derived (REPL arithmetic, not run on hardware): sections 0, 2, 3 cells marked, tile times (fp64 27.7 ms on the laptop GPU). Verified in the REPL by exhaustive enumeration over all 32,009 residues and a BigInt reference: the base-128 ceil-digit split (limb ranges), the radius-105 cover, and the Karatsuba composition with its extreme-limb case; int8 IMMA exactness itself rests on integer arithmetic and was not run on hardware. Novelty: the Karatsuba channel with a free tuple per residue class is the "form of rank 2l-1" of Mazumder26, which cites Kouya26 (section 4.3) for a multiple-precision INT8 scheme that already takes it at two limbs with balanced digits (m <= 16191, CPU). The extension to redundant digits at p = 32009 and its use in GEMM or PLUQ was not found in the text read (Mazumder26 and Kouya26 PDFs grepped, not read in full). 2026 papers post-date my training data and were read through arXiv and OpenAlex records and PDFs. Not measured: any GPU throughput, utilization or tensor-core exactness on Ada, Turing or Pascal; each needs one a5-run GPU test under a workstation lease.
+Paper and vendor statements: sections 1, 3 (quotes removed by the parent). Derived (REPL arithmetic, not run on hardware): sections 0, 2, 3 cells marked, tile times (fp64 27.7 ms on the laptop GPU). Verified in the REPL by exhaustive enumeration over all 32,009 residues and a BigInt reference: the base-128 ceil-digit split (limb ranges), the radius-105 cover, and the Karatsuba composition with its extreme-limb case; int8 IMMA exactness itself rests on integer arithmetic and was not run on hardware. Novelty: the Karatsuba channel with a free tuple per residue class is the "form of rank 2l-1" of Mazumder26, which cites Kouya26 (section 4.3) for a multiple-precision INT8 scheme that already takes it at two limbs with balanced digits (m <= 16191, CPU). The extension to redundant digits at p = 32009 and its use in GEMM or PLUQ was not found in the text read (Mazumder26 and Kouya26 PDFs grepped, not read in full). 2026 papers post-date my training data and were read through arXiv and OpenAlex records and PDFs. Not measured: any GPU throughput, utilization or tensor-core exactness on Ada, Turing or Pascal; each needs one a5-run GPU test under a workstation lease.
 
 ## 7. Unopened (no weight)
 Ozaki, Ogita, Oishi, Numer. Algorithms 59 (2012), doi 10.1007/s11075-011-9478-1 (Springer redirect, no OpenAlex abstract; known only through OOY24); Mukunoki, Ozaki, Ogita, Imamura, ISC 2020, doi 10.1007/978-3-030-50743-5_12 (PMC and Springer blocked); Dumas, Gautier, Pernet, Euro-Par 2014, doi 10.1007/978-3-319-09873-9_42; Dumas, Pernet, Sultan, J. Symb. Comput. 2017, doi 10.1016/j.jsc.2016.11.011; Zamarashkin and Zheltkov GPU block Lanczos over prime fields (2017, 2018; titles only); Jhurani and Mullowney, J. Parallel Distrib. Comput. 2015, doi 10.1016/j.jpdc.2014.09.003; K3-surface GPU paper arXiv 2502.12428 (cites BGLM23; summary has no GPU linear algebra detail); Bae et al., Fast Homomorphic Linear Algebra with BLAS, J. Cryptology 2026, doi 10.1007/s00145-026-09580-x (no abstract). Dumas, Gautier, Pernet, LinBox founding scope allocation, parallel building blocks, and separate compilation, Lecture Notes in Computer Science 2010, doi 10.1007/978-3-642-15582-6_16 (no abstract).
