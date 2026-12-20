@@ -24,6 +24,12 @@ from tess.dyadic_calibration import (
 
 # Huber tuning constant: 95 percent asymptotic efficiency at a Gaussian (Huber 1964).
 HUBER_C = 1.345
+# Background samples a pixel needs on each side of a bin. (1.4826 MAD)^2 / sigma^2 of n Gaussian samples has a first
+# percentile of 0.0002 at n = 2 and 0.035 at n = 8, so a one-sided gap otherwise hands a pixel an unearned weight.
+MIN_SIDE_SAMPLES = 4
+# Relative variance floor: the 5th percentile of (1.4826 MAD)^2 / sigma^2 at n = 8 is 0.10, so the floor caps one
+# pixel's weight at ten times the patch median pixel's and rarely binds on a pixel of typical variance.
+VARIANCE_FLOOR = 0.1
 
 
 @dataclass(frozen=True)
@@ -131,12 +137,15 @@ def gls_matched_patch(
     t_max_days: float = 5.0,
     exclusion_radius_px: float = 3.0,
     allow_partial: bool = True,
-    variance_floor: float = 1e-6,
+    variance_floor: float = VARIANCE_FLOOR,
+    min_side_samples: int = MIN_SIDE_SAMPLES,
 ) -> tuple[np.ndarray, np.ndarray] | None:
     """Subtract a local temporal median and estimate per-pixel robust temporal variance.
 
-    A pixel variance never falls below `variance_floor` times the median positive variance of the patch, a floor
-    that scales with the data; a patch with no positive variance carries no weight information and returns None.
+    A pixel needs `min_side_samples` finite background samples before and after the bin, outside the exclusion
+    radius of the path. A pixel variance never falls below `variance_floor` times the median positive variance of
+    the patch, a floor that scales with the data; a patch with no positive variance carries no weight information and
+    returns None.
 
     Widening `t_max_days` from 3.0 to 5.0 clears the 2D self-exclusion band for TNO-2
     and ED138 speeds while providing enough background samples per pixel to estimate
@@ -144,6 +153,8 @@ def gls_matched_patch(
     """
     if not (np.isfinite(variance_floor) and variance_floor > 0):
         raise ValueError(f"variance_floor must be finite and positive, got {variance_floor!r}")
+    if min_side_samples < 1:
+        raise ValueError(f"min_side_samples must be at least 1, got {min_side_samples!r}")
     dtimes = t - t[index]
     use = (np.abs(dtimes) >= t_min_days) & (np.abs(dtimes) <= t_max_days)
     left = dtimes[use] < 0
@@ -158,7 +169,9 @@ def gls_matched_patch(
     around[blank] = np.nan
 
     data = np.asarray(a[index, j - 5 : j + 6, i - 5 : i + 6], dtype=np.float64)
-    valid = np.isfinite(data) & np.isfinite(around[left]).any(0) & np.isfinite(around[~left]).any(0)
+    left_count = np.isfinite(around[left]).sum(axis=0)
+    right_count = np.isfinite(around[~left]).sum(axis=0)
+    valid = np.isfinite(data) & (left_count >= min_side_samples) & (right_count >= min_side_samples)
     if not valid.all() and (not allow_partial or int(np.sum(valid)) < 60):
         return None
 
@@ -185,7 +198,8 @@ def gls_track_amplitudes(
     t_max_days: float = 5.0,
     exclusion_radius_px: float = 3.0,
     allow_partial: bool = True,
-    variance_floor: float = 1e-6,
+    variance_floor: float = VARIANCE_FLOOR,
+    min_side_samples: int = MIN_SIDE_SAMPLES,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Measure the per-bin GLS amplitude and its variance along a detector path; NaN marks a bin without support.
 
@@ -221,6 +235,7 @@ def gls_track_amplitudes(
             exclusion_radius_px=exclusion_radius_px,
             allow_partial=allow_partial,
             variance_floor=variance_floor,
+            min_side_samples=min_side_samples,
         )
         if cleaned is None:
             continue
@@ -248,7 +263,8 @@ def gls_track_stack(
     t_max_days: float = 5.0,
     exclusion_radius_px: float = 3.0,
     allow_partial: bool = True,
-    variance_floor: float = 1e-6,
+    variance_floor: float = VARIANCE_FLOOR,
+    min_side_samples: int = MIN_SIDE_SAMPLES,
 ) -> SectorStackResult:
     """Measure per-bin GLS amplitudes along a detector path and apply IVW + Walsh calibration."""
     amps, variances = gls_track_amplitudes(
@@ -261,6 +277,7 @@ def gls_track_stack(
         exclusion_radius_px=exclusion_radius_px,
         allow_partial=allow_partial,
         variance_floor=variance_floor,
+        min_side_samples=min_side_samples,
     )
     ivw = ivw_matched_amplitude(amps, variances)
     walsh = walsh_hadamard_null_calibration(amps, variances)

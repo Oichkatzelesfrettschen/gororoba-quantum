@@ -202,6 +202,34 @@ class TestTessGLSPhotometry(unittest.TestCase):
         np.testing.assert_allclose(scaled_amps[valid], unit_amps[valid], rtol=1e-9)
         np.testing.assert_allclose(scaled_vars[valid], unit_vars[valid], rtol=1e-9)
 
+    def test_matched_patch_requires_background_samples_on_each_side(self) -> None:
+        # Bins every 0.125 d with a gap from 3.375 to 6.5 d: the window 1.5 to 3.0 d before the bin at 8.125 d holds
+        # only the bins at 6.5 and 6.625 d.
+        t = np.r_[np.arange(0, 28), np.arange(52, 100)] * 0.125
+        count, size = len(t), 21
+        noise = norm.ppf((np.arange(count * size * size) + 0.5) / (count * size * size))
+        cube = noise[(np.arange(count * size * size) * 7919) % noise.size].reshape(count, size, size)
+        index = int(np.flatnonzero(np.isclose(t, 8.125))[0])
+        path = np.full((count, 2), 10.0)
+        kwargs = {"t_min_days": 1.5, "t_max_days": 3.0, "exclusion_radius_px": 0.0}
+        self.assertIsNone(gls_matched_patch(cube, t, index, path, 10, 10, **kwargs))
+        self.assertIsNotNone(gls_matched_patch(cube, t, index, path, 10, 10, min_side_samples=1, **kwargs))
+        with self.assertRaises(ValueError):
+            gls_matched_patch(cube, t, index, path, 10, 10, min_side_samples=0, **kwargs)
+
+    def test_variance_floor_caps_a_quiet_pixel_weight(self) -> None:
+        t = np.arange(80) * 0.125
+        count, size = len(t), 21
+        noise = norm.ppf((np.arange(count * size * size) + 0.5) / (count * size * size))
+        cube = noise[(np.arange(count * size * size) * 7919) % noise.size].reshape(count, size, size)
+        cube[:, 12, 12] *= 1e-3
+        path = np.full((count, 2), 10.0)
+        cleaned = gls_matched_patch(cube, t, 40, path, 10, 10, exclusion_radius_px=0.0)
+        if cleaned is None:
+            self.fail("the patch has background support on both sides")
+        _, pixel_var = cleaned
+        self.assertAlmostEqual(float(pixel_var[7, 7] / np.median(pixel_var)), 0.1, delta=0.02)
+
     def test_track_amplitudes_require_time_order(self) -> None:
         t = np.array([0.0, 0.5, 0.25, 1.0])
         cube = np.zeros((4, 21, 21))

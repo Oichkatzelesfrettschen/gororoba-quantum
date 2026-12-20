@@ -74,7 +74,7 @@ def summary(amplitudes, variances):
     return [ivw.amplitude, ivw.standard_error, ivw.snr, ivw.n_valid, walsh]
 
 
-def measure(src, times, pos, folder, t_max=T_MAX):
+def measure(src, times, pos, folder, t_max=T_MAX, stem="gls-flux"):
     t = src.time
     a, grid = residual(src)
     xy = src.wcs.all_world2pix(np.stack([np.interp(t, times, c) for c in pos.T], 1), 0)
@@ -85,8 +85,8 @@ def measure(src, times, pos, folder, t_max=T_MAX):
     stacks = parallel.ordered_map(partial(_stack, a=a, t=t, grid=grid, t_max=t_max), curves)
     amps = np.stack([s[0] for s in stacks])
     variances = np.stack([s[1] for s in stacks])
-    # gls.npz and gls-tmax*.npz hold amplitudes of the unnormalized kernel; the flux-unit runs keep their own stem.
-    stem = "gls-flux" if t_max == T_MAX else f"gls-flux-tmax{t_max:g}"
+    # gls.npz and gls-tmax*.npz hold amplitudes of the unnormalized kernel; later runs name their own stem.
+    stem = stem if t_max == T_MAX else f"{stem}-tmax{t_max:g}"
     np.savez_compressed(folder / f"{stem}.npz", amplitudes=amps, variances=variances, time=t)
     write_table(folder / f"{stem}.tsv", amps, variances)
 
@@ -103,17 +103,17 @@ def write_table(path, amps, variances):
     print("".join(lines[:2] + lines[-1:]), end="")
 
 
-def tno2(out, n, t_max=T_MAX):
+def tno2(out, n, t_max=T_MAX, stem="gls-flux"):
     import tno2_forced_recovery as tf
 
     src = tf.source(out, n)
     if src is None:
         raise SystemExit(f"sector {n}: square leaves the science pixels")
     times, pos = tf.ephemeris(out / str(n) / "ephem.json")
-    measure(src, times, pos, out / str(n), t_max)
+    measure(src, times, pos, out / str(n), t_max, stem)
 
 
-def ed138(controls, n, t_max=T_MAX):
+def ed138(controls, n, t_max=T_MAX, stem="gls-flux"):
     from paired_fields import ephemeris, read_source
 
     here = Path.cwd()
@@ -136,7 +136,7 @@ def ed138(controls, n, t_max=T_MAX):
             raise SystemExit(f"sector {n}: square leaves the science pixels")
         src, times, pos = loaded
     (controls / str(n)).mkdir(exist_ok=True)
-    measure(src, times, pos, controls / str(n), t_max)
+    measure(src, times, pos, controls / str(n), t_max, stem)
 
 
 def combine(out, sectors):
@@ -378,9 +378,10 @@ def fluxcombine(npzs):
 
 def main():
     command, *args = sys.argv[1:] or [""]
-    if command in ("tno2", "ed138") and len(args) in (2, 3):
-        t_max = float(args[2]) if len(args) == 3 else T_MAX
-        (tno2 if command == "tno2" else ed138)(Path(args[0]).resolve(), int(args[1]), t_max)
+    if command in ("tno2", "ed138") and len(args) in (2, 3, 4):
+        t_max = float(args[2]) if len(args) >= 3 else T_MAX
+        stem = args[3] if len(args) == 4 else "gls-flux"
+        (tno2 if command == "tno2" else ed138)(Path(args[0]).resolve(), int(args[1]), t_max, stem)
     elif command == "combine" and len(args) == 2:
         combine(Path(args[0]).resolve(), [int(v) for v in args[1].split(",")])
     elif command == "score" and args:
@@ -402,7 +403,7 @@ def main():
         fluxscale(Path(args[0]).resolve(), int(args[1]))
     else:
         raise SystemExit(
-            "usage: gls_forced_recovery.py tno2 OUT SECTOR [T_MAX] | ed138 CONTROLS SECTOR [T_MAX]"
+            "usage: gls_forced_recovery.py tno2 OUT SECTOR [T_MAX [STEM]] | ed138 CONTROLS SECTOR [T_MAX [STEM]]"
             " | combine OUT S1,S2 | score TSV... | nulltrend TSV... | drift OUT S1,S2 | contrib NPZ TRACK"
             " | gapvar NPZ LO HI | robust NPZ... | fluxscale OUT SECTOR | fluxcombine NPZ..."
         )
