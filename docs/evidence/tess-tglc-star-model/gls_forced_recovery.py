@@ -3,6 +3,7 @@
 Subcommands, run on the compute workstation from the repository's Python environment:
   tno2 OUT SECTOR          2010 WD81 in OUT/SECTOR (the tno2_forced_recovery.py layout) -> OUT/SECTOR/gls.npz, gls.tsv
   ed138 CONTROLS SECTOR    the ED138 control in CONTROLS/SECTOR (sector 39 from CONTROLS/../raw) -> same files there
+                           (either takes an optional T_MAX in days, which writes gls-tmaxT.npz and .tsv)
   combine OUT S1,S2,...    concatenate the sectors' bins per track -> OUT/gls-combined.tsv
   score TSV...             calibrated scores of each table against its 84 offset tracks, with its NaN track count
   nulltrend TSV...         per table and statistic, the Spearman correlation of offset S/N with |offset| and the
@@ -34,6 +35,8 @@ from tess.gls_photometry import gls_track_amplitudes  # noqa: E402
 from tess.star_subtract import fit_cube, subtract_star_model  # noqa: E402
 
 OFFSETS = np.r_[0.0, np.linspace(-48, -8, 42), np.linspace(8, 48, 42)]
+# The background lags reach from 1.5 days to T_MAX days; a run at another T_MAX writes gls-tmaxT.npz and .tsv.
+T_MAX = 5.0
 HEADER = "track\toffset\tamplitude\tstandard_error\tsnr\tbins\twalsh_snr_high\n"
 
 
@@ -48,9 +51,9 @@ def residual(src):
     return a, np.nanmedian(params[:, :529], axis=0).reshape(23, 23)
 
 
-def _stack(curve, a, t, grid):
+def _stack(curve, a, t, grid, t_max):
     # The per-bin amplitudes survive a track too sparse for one statistic; summary() reports each statistic alone.
-    return gls_track_amplitudes(a, t, curve, grid)
+    return gls_track_amplitudes(a, t, curve, grid, t_max_days=t_max)
 
 
 def summary(amplitudes, variances):
@@ -65,7 +68,7 @@ def summary(amplitudes, variances):
     return [ivw.amplitude, ivw.standard_error, ivw.snr, ivw.n_valid, walsh]
 
 
-def measure(src, times, pos, folder):
+def measure(src, times, pos, folder, t_max=T_MAX):
     t = src.time
     a, grid = residual(src)
     xy = src.wcs.all_world2pix(np.stack([np.interp(t, times, c) for c in pos.T], 1), 0)
@@ -73,11 +76,12 @@ def measure(src, times, pos, folder):
     along = xy[-1] - xy[0]
     normal = np.array([-along[1], along[0]]) / np.linalg.norm(along)
     curves = [xy + o * normal for o in OFFSETS] + [rev]
-    stacks = parallel.ordered_map(partial(_stack, a=a, t=t, grid=grid), curves)
+    stacks = parallel.ordered_map(partial(_stack, a=a, t=t, grid=grid, t_max=t_max), curves)
     amps = np.stack([s[0] for s in stacks])
     variances = np.stack([s[1] for s in stacks])
-    np.savez_compressed(folder / "gls.npz", amplitudes=amps, variances=variances, time=t)
-    write_table(folder / "gls.tsv", amps, variances)
+    stem = "gls" if t_max == T_MAX else f"gls-tmax{t_max:g}"
+    np.savez_compressed(folder / f"{stem}.npz", amplitudes=amps, variances=variances, time=t)
+    write_table(folder / f"{stem}.tsv", amps, variances)
 
 
 def write_table(path, amps, variances):
@@ -92,17 +96,17 @@ def write_table(path, amps, variances):
     print("".join(lines[:2] + lines[-1:]), end="")
 
 
-def tno2(out, n):
+def tno2(out, n, t_max=T_MAX):
     import tno2_forced_recovery as tf
 
     src = tf.source(out, n)
     if src is None:
         raise SystemExit(f"sector {n}: square leaves the science pixels")
     times, pos = tf.ephemeris(out / str(n) / "ephem.json")
-    measure(src, times, pos, out / str(n))
+    measure(src, times, pos, out / str(n), t_max)
 
 
-def ed138(controls, n):
+def ed138(controls, n, t_max=T_MAX):
     from paired_fields import ephemeris, read_source
 
     here = Path.cwd()
@@ -125,7 +129,7 @@ def ed138(controls, n):
             raise SystemExit(f"sector {n}: square leaves the science pixels")
         src, times, pos = loaded
     (controls / str(n)).mkdir(exist_ok=True)
-    measure(src, times, pos, controls / str(n))
+    measure(src, times, pos, controls / str(n), t_max)
 
 
 def combine(out, sectors):
@@ -246,8 +250,9 @@ def fluxscale(out, n):
 
 def main():
     command, *args = sys.argv[1:] or [""]
-    if command in ("tno2", "ed138") and len(args) == 2:
-        (tno2 if command == "tno2" else ed138)(Path(args[0]).resolve(), int(args[1]))
+    if command in ("tno2", "ed138") and len(args) in (2, 3):
+        t_max = float(args[2]) if len(args) == 3 else T_MAX
+        (tno2 if command == "tno2" else ed138)(Path(args[0]).resolve(), int(args[1]), t_max)
     elif command == "combine" and len(args) == 2:
         combine(Path(args[0]).resolve(), [int(v) for v in args[1].split(",")])
     elif command == "score" and args:
@@ -260,8 +265,8 @@ def main():
         fluxscale(Path(args[0]).resolve(), int(args[1]))
     else:
         raise SystemExit(
-            "usage: gls_forced_recovery.py tno2 OUT SECTOR | ed138 CONTROLS SECTOR | combine OUT S1,S2 | score TSV..."
-            " | nulltrend TSV... | drift OUT S1,S2 | fluxscale OUT SECTOR"
+            "usage: gls_forced_recovery.py tno2 OUT SECTOR [T_MAX] | ed138 CONTROLS SECTOR [T_MAX]"
+            " | combine OUT S1,S2 | score TSV... | nulltrend TSV... | drift OUT S1,S2 | fluxscale OUT SECTOR"
         )
 
 
