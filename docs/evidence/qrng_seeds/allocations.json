@@ -1923,9 +1923,9 @@
   {
    "path": "tests/test_tess_blind_search.py",
    "name": "NULL_SEED",
-   "value": 46667,
-   "record": "docs/evidence/anu_qrng/draw-2026-10-18T083548Z.json",
-   "index": 0
+   "value": 39703,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-20T224850Z.json",
+   "index": 2
   },
   {
    "path": "docs/evidence/tess-tglc-star-model/blind_search_ccd.py",

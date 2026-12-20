@@ -23,8 +23,8 @@ from tess.blind_search import (
     velocity_grid,
 )
 
-# ANU QRNG docs/evidence/anu_qrng/draw-2026-10-18T083548Z.json, index 0.
-NULL_SEED = 46667
+# ANU QRNG docs/evidence/anu_qrng/draw-2026-12-20T224850Z.json, index 2.
+NULL_SEED = 39703
 
 
 def _gaussian_field(shape: tuple[int, ...], stride: int = 7919) -> np.ndarray:
