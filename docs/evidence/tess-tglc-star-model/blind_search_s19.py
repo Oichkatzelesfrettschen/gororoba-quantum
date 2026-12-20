@@ -7,6 +7,8 @@ Subcommands, run on the compute workstation from the repository's Python environ
   search OUT SECTOR MODE          MODE forward, reverse, or inject:FACTOR:DISTANCE_AU -> OUT/SECTOR/blind-MODE.tsv
   admit OUT SECTOR                rank of the 2010 WD81 JPL track among the forward peaks of the robust and the plain
                                   search, beside the largest reversed peak of each
+  injscore OUT SECTOR MODE...     recovery of each injected track (MODE inject:FACTOR:DISTANCE_AU) against the
+                                  largest reversed robust peak
 
 PREDICTIONS-blind-s19.md holds the grid, statistic, null and predictions, committed before this file existed. The
 JPL table of 2010 WD81 (OUT/SECTOR/ephem.json) enters only admit, after the peaks exist.
@@ -302,6 +304,51 @@ def admit(out, n):
         )
 
 
+def injscore(out, n, modes):
+    """Recovery of each injected track: the nearest robust forward peak within 2 pixels of its position at t0, its value
+    against the largest reversed peak, and its rate error against the injected track's rate."""
+    loaded = np.load(out / str(n) / "residual.npz")
+    times = loaded["time"]
+    t0 = 0.5 * (times[0] + times[-1])
+    wcs, centre, n0 = _field(out, n, times)
+    tess = tess_positions(out, n, times)
+    tess0 = tess_positions(out, n, np.array([t0]))[0]
+    near = np.array([t0 - 0.5, t0 + 0.5])
+    tess_near = tess_positions(out, n, near)
+    east, north = _tangent(n0)
+    lines = (out / str(n) / "blind-reverse.tsv").read_text().splitlines()[1:]
+    reversed_max = max(float(r.split("\t")[2]) for r in lines if r.split("\t")[1] == "robust")
+    print(f"# reversed robust maximum {reversed_max:.3f}")
+    print(
+        "mode\toffset_px\tinjected_x\tinjected_y\tpeak_rank\tpeak_value\tposition_error_px\trate_error_px_day\trecovered"
+    )
+    for mode in modes:
+        _, factor, distance = mode.split(":")
+        delta = float(distance)
+        base = track_pixels(wcs, apparent_radec(times, tess, t0, tess0, n0, delta, np.zeros(3)))
+        motion = base[-1] - base[0]
+        normal = np.array([-motion[1], motion[0]]) / np.linalg.norm(motion)
+        rate = _rate(wcs, near, tess_near, t0, tess0, n0, delta, np.zeros(3))
+        rows = (out / str(n) / f"blind-{mode.replace(':', '-')}.tsv").read_text().splitlines()[1:]
+        peaks = [r.split("\t") for r in rows if r.split("\t")[1] == "robust"]
+        for k in (-2, -1, 1, 2):
+            target = centre + k * INJECT_STEP_PX * normal
+            hits = [(float(np.hypot(float(p[3]) - target[0], float(p[4]) - target[1])), p) for p in peaks]
+            hits = [h for h in hits if h[0] <= 2.0]
+            if not hits:
+                print(f"{mode}\t{k * INJECT_STEP_PX:+.0f}\t{target[0]:.2f}\t{target[1]:.2f}\tnone\t-\t-\t-\tno")
+                continue
+            error, p = min(hits, key=lambda h: int(h[1][0]))
+            v = float(p[6]) * east + float(p[7]) * north
+            found = _rate(wcs, near, tess_near, t0, tess0, n0, float(p[5]), v)
+            rate_error = float(np.hypot(*(found - rate)))
+            recovered = "yes" if float(p[2]) > reversed_max else "no"
+            print(
+                f"{mode}\t{k * INJECT_STEP_PX:+.0f}\t{target[0]:.2f}\t{target[1]:.2f}\t{p[0]}\t{float(p[2]):.3f}\t"
+                f"{error:.2f}\t{rate_error:.3f}\t{recovered}"
+            )
+
+
 def _tangent(n0):
     from tess.blind_search import tangent_basis
 
@@ -318,10 +365,12 @@ def main():
         search(Path(args[0]).resolve(), int(args[1]), args[2])
     elif command == "admit" and len(args) == 2:
         admit(Path(args[0]).resolve(), int(args[1]))
+    elif command == "injscore" and len(args) >= 3:
+        injscore(Path(args[0]).resolve(), int(args[1]), args[2:])
     else:
         raise SystemExit(
             "usage: blind_search_s19.py vectors OUT SECTOR | residual OUT SECTOR | search OUT SECTOR MODE"
-            " | admit OUT SECTOR"
+            " | admit OUT SECTOR | injscore OUT SECTOR MODE..."
         )
 
 
