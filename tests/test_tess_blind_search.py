@@ -167,6 +167,20 @@ class TestGeometry(unittest.TestCase):
         self.assertLess(grid[-2], 100.0)
 
 
+class TestNullSpread(unittest.TestCase):
+    def test_robust_stack_has_unit_spread_on_gaussian_bins(self) -> None:
+        n, size = 48, 60
+        residual = _gaussian_field((n, size, size))
+        variance = np.ones_like(residual)
+        f, w = matched_filter(residual, variance, _kernel())
+        u = score_images(f, w)
+        zeros = np.zeros(n, dtype=int)
+        stacked = shift_sum(u, zeros, zeros) / np.sqrt(huber_kappa() * shift_sum(w, zeros, zeros))
+        interior = stacked[8:-8, 8:-8]
+        self.assertLess(abs(float(np.mean(interior))), 0.1)
+        self.assertAlmostEqual(float(np.std(interior)), 1.0, delta=0.1)
+
+
 class TestPeaks(unittest.TestCase):
     def test_merges_nearby_maxima_and_orders_by_value(self) -> None:
         values = np.zeros((20, 20))

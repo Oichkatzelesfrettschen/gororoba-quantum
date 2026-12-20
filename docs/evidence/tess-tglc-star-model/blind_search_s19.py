@@ -36,6 +36,7 @@ from tess.blind_search import (  # noqa: E402
     centre_kernel,
     clean_cube,
     distance_grid,
+    escape_speed_au_day,
     huber_kappa,
     local_peaks,
     matched_filter,
@@ -174,6 +175,25 @@ class Trials:
         }
 
 
+def reversal_null_guard(out, n, times, t0, n0):
+    """Refuse a field where the time-reversed search could stack a bound orbit.
+
+    Reversed bins show a body at distance D with tangential velocity V as a trial at distance D' = k D with velocity
+    near (1 + k) u - k V, where u is TESS's velocity perpendicular to the line of sight. When |u| is at least twice the
+    largest escape speed of the grid, that trial speed is at least (2 + k) times it, outside every escape disk.
+    """
+    near = tess_positions(out, n, np.array([t0 - 0.5, t0 + 0.5]))
+    velocity = near[1] - near[0]
+    perpendicular = velocity - (velocity @ n0) * n0
+    speed = float(np.linalg.norm(perpendicular))
+    limit = 2.0 * escape_speed_au_day(float(distance_grid()[0]) + 1.0)
+    if speed < limit:
+        raise SystemExit(
+            f"sector {n}: TESS tangential speed {speed:.3e} au/day is below {limit:.3e}; reversal is no null"
+        )
+    print(f"# reversal null: TESS tangential speed {speed:.3e} au/day, guard {limit:.3e}")
+
+
 def inject(cube, grid, times, positions, amplitude):
     """Add amplitude times the ePSF at each bin's subpixel position of each injected track."""
     yy, xx = np.indices((11, 11))
@@ -196,6 +216,7 @@ def search(out, n, mode):
     ra, dec = np.radians(radec0)
     n0 = np.array([np.cos(dec) * np.cos(ra), np.cos(dec) * np.sin(ra), np.sin(dec)])
     t0 = 0.5 * (times[0] + times[-1])
+    reversal_null_guard(out, n, times, t0, n0)
     if mode == "reverse":
         times, cube = 2.0 * t0 - times[::-1], cube[::-1].copy()
     tess = tess_positions(out, n, times)
