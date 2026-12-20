@@ -76,12 +76,21 @@ INJECT_DISTANCES = (35.0, 50.0, 70.0, 90.0)
 # injected source takes its flux in e/s from the unit-sum kernel. 2010 WD81 measured 1.19 to 1.67 e/s on its own track
 # (injected copies of 0.025 to 0.035 of 2.0437e-5 grid units in a tile of kernel sum 2.334e6 score as it does).
 WD81_FLUX = 1.43
+# Seeds from the ANU QRNG draw docs/evidence/anu_qrng/draw-2026-12-20T224850Z.json, indices 0 and 1:
+# the empirical null's trial-track sample and the white-noise cube of gpucheck.
+NULL_TRACK_SEED = 31426
+NOISE_SEED = 47287
+# The empirical null of a pixel needs this many supported trial-track scores pooled in its box; fewer leave it NaN.
+NULL_MIN_SAMPLES = 64
 ENGINE = "fused"
 # The stage 3 background variant, selected by PREDICTIONS-decorrelated-background.md and PREDICTIONS-han-background.md
 # (the only variant with a fixed-trial width of at most 1.5 and the largest injected significance).
 BACKGROUND3 = "V2k30"
 FLUX_OFFSETS = ((40, 128, 2.0), (128, 40, 1.0), (216, 128, 1.0), (128, 216, 0.5))
 FLUX_DISTANCES = (40.0, 60.0, 80.0, 33.0)
+# The flux grid crosses every factor with every distance: offset m of core c takes GRID_DISTANCES[(m + c) % 4], so each
+# factor meets each distance in 16 cores (FLUX_DISTANCES[k % 4] ties each factor to one distance).
+GRID_DISTANCES = (33.0, 45.0, 60.0, 80.0)
 
 
 def bin_cmd(ffi_dir, binned):
@@ -441,7 +450,11 @@ class GpuStack:
 
 def _triton_kernel():
     # Triton 3.9 warns unless multiply-add contraction is chosen; contraction off keeps the batched route's rounding.
-    os.environ.setdefault("TRITON_DEFAULT_FP_FUSION", "0")
+    # Triton reads the flag when it loads; a module loaded earlier with fusion on would make the kernel round
+    # differently from the batched torch route.
+    if "triton" in sys.modules and os.environ.get("TRITON_DEFAULT_FP_FUSION") != "0":
+        raise RuntimeError("triton was imported before TRITON_DEFAULT_FP_FUSION=0 was set")
+    os.environ["TRITON_DEFAULT_FP_FUSION"] = "0"
     import triton
     import triton.language as tl
 
@@ -544,6 +557,11 @@ def fused_search(gpu, shifts, window, kappa, min_cover, group=5, budget_bytes=6e
     p = gpu.pad
     hp, wp = gpu.height + 2 * p, gpu.width + 2 * p
     wy0, wy1, wx0, wx1 = window
+    if not (0 <= wy0 < wy1 <= gpu.height and 0 <= wx0 < wx1 <= gpu.width):
+        raise ValueError("window lies outside the image")
+    # The kernel offsets planes by int32 multiples of hp * wp.
+    if 4 * hp * wp >= 2**31:
+        raise ValueError("the padded image is too large for int32 plane offsets")
     oh, ow = wy1 - wy0, wx1 - wx0
     runs = gpu.runs(group)
     first_orbit = sum(1 for a, _ in runs if a < gpu.split)
@@ -642,7 +660,7 @@ def torch_search(gpu, shifts, window, kappa, min_cover):
     return {name: tensor.cpu().numpy() for name, tensor in named}
 
 
-def empirical_null(gpu, shifts, window, kappa, min_cover, count=24, radius=50, seed=0):
+def empirical_null(gpu, shifts, window, kappa, min_cover, count=24, radius=50, seed=NULL_TRACK_SEED):
     """Per output pixel, the mean and standard deviation of the robust score of count trial tracks drawn from shifts,
     pooled over the pixels within radius along each axis, as maps over the window.
 
@@ -668,10 +686,14 @@ def empirical_null(gpu, shifts, window, kappa, min_cover, count=24, radius=50, s
         square += (robust * robust).cpu().numpy()
         weight += ok.cpu().numpy()
     size = 2 * radius + 1
-    n = uniform_filter(weight, size, mode="nearest")
-    mean = uniform_filter(total, size, mode="nearest") / np.maximum(n, 1e-12)
-    second = uniform_filter(square, size, mode="nearest") / np.maximum(n, 1e-12)
-    return mean, np.sqrt(np.maximum(second - mean * mean, 1e-12))
+    # uniform_filter returns box means; times the box area they are pooled sample counts and sums.
+    area = float(size * size)
+    count_pooled = uniform_filter(weight, size, mode="nearest") * area
+    live = count_pooled >= NULL_MIN_SAMPLES
+    mean = np.where(live, uniform_filter(total, size, mode="nearest") * area / np.maximum(count_pooled, 1.0), np.nan)
+    second = np.where(live, uniform_filter(square, size, mode="nearest") * area / np.maximum(count_pooled, 1.0), np.nan)
+    variance = second - mean * mean
+    return mean, np.where(live & (variance > 0), np.sqrt(np.abs(variance)), np.nan)
 
 
 def triton_cdiv(a, b):
@@ -719,12 +741,25 @@ def gpucheck():
     window = (5, 55, 3, 67)
     fused = fused_search(scorer, many, window, 1.3, 0.8 * count, group=4, budget_bytes=2e7)
     batched = torch_search(scorer, many, window, 1.3, 0.8 * count)
-    noise = np.random.default_rng(7).standard_normal((count, height, width))
+    noise = np.random.default_rng(NOISE_SEED).standard_normal((count, height, width))
     white = GpuStack(noise, noise, np.ones_like(noise), np.ones_like(noise), split=17, pad=14)
     mean, scale = empirical_null(white, many, (14, 46, 14, 56), 1.0, 0.8 * count, count=40, radius=10)
     print(f"empirical null on unit white noise: mean {np.median(mean):+.3f}, scale {np.median(scale):.3f}")
     if abs(np.median(mean)) > 0.15 or abs(np.median(scale) - 1.0) > 0.1:
         raise SystemExit("the empirical null misreads unit white noise")
+    sparse, _ = empirical_null(white, many, (14, 46, 14, 56), 1.0, 2.0 * count, count=40, radius=10)
+    if np.isfinite(sparse).any():
+        raise SystemExit("the empirical null reports a scale where no trial track has support")
+    try:
+        fused_search(scorer, many, (5, height + 1, 3, 67), 1.3, 0.8 * count)
+    except ValueError:
+        print("fused window beyond the image: refused")
+    else:
+        raise SystemExit("the fused kernel read a window beyond the image")
+    crossed = __import__("collections").Counter((f, d) for *_, f, d in grid_injections(0, 0))
+    print("flux grid cells (factor, au): tracks", dict(sorted(crossed.items())))
+    if sorted(set(crossed.values())) != [16, 32] or len(crossed) != 12:
+        raise SystemExit("the flux grid does not cross every factor with every distance")
     for name in fused:
         a, b = fused[name], batched[name]
         if name.startswith("trial"):
@@ -911,6 +946,16 @@ def flux_injections(c0, r0):
     return out
 
 
+def grid_injections(c0, r0):
+    """Raw detector column and row at t0, flux factor of 2010 WD81 and distance of every flux-grid track."""
+    out = []
+    for j in range(8):
+        for i in range(8):
+            for m, (ox, oy, factor) in enumerate(FLUX_OFFSETS):
+                out.append((i * CORE + ox + c0, j * CORE + oy + r0, factor, GRID_DISTANCES[(m + 8 * j + i) % 4]))
+    return out
+
+
 def _unit(ra_deg, dec_deg):
     ra, dec = np.radians(ra_deg), np.radians(dec_deg)
     return np.array([np.cos(dec) * np.cos(ra), np.cos(dec) * np.sin(ra), np.sin(dec)])
@@ -939,9 +984,9 @@ def search_core(binned, out, mode, i, j, detector="stage2"):
     grid = np.load(Path(out) / "grids.npy")[nearest["k"]]
     tess = s19.tess_positions(Path(out), SECTOR, times)
     tess0 = s19.tess_positions(Path(out), SECTOR, np.array([t0]))[0]
-    if mode == "flux":
+    if mode in ("flux", "grid"):
         per_flux = 1.0 / float(centre_kernel(grid).sum())
-        for col, row, factor, delta in flux_injections(c0, r0):
+        for col, row, factor, delta in (flux_injections if mode == "flux" else grid_injections)(c0, r0):
             pixel = np.array([col - c0 - sx0, row - r0 - sy0], dtype=float)
             n_inj = _unit(*wcs.all_pix2world(pixel[None, :], 0)[0])
             track = s19.track_pixels(wcs, apparent_radec(times, tess, t0, tess0, n_inj, delta, np.zeros(3)))
@@ -1021,8 +1066,8 @@ def search_core(binned, out, mode, i, j, detector="stage2"):
 
 
 def search_cmd(binned, out, mode, cores, detector="stage2"):
-    if mode not in ("forward", "reverse", "inject", "flux"):
-        raise SystemExit("MODE is forward, reverse, inject or flux")
+    if mode not in ("forward", "reverse", "inject", "flux", "grid"):
+        raise SystemExit("MODE is forward, reverse, inject, flux or grid")
     prefix = "search3" if detector == "stage3" else "search"
     for i, j in cores:
         if (Path(out) / f"{prefix}-{mode}" / f"core-{i}-{j}.tsv").exists():
@@ -1111,12 +1156,14 @@ def admit_cmd(binned, out, evidence, detector="stage2"):
         vetted = float(row["orbit1"]) >= need[0] and float(row["orbit2"]) >= need[1]
         name, distance = nearest(row)
         ident = "unvetted" if not vetted else f"recovery of {name}" if distance <= 2.0 else "new candidate"
+        # The magnitude scale is the stage 1 robust score of WD81; the stage 3 statistic is on another scale.
+        magnitude = WD81_V - 2.5 * math.log10(value / WD81_SCORE) if detector != "stage3" and value > 0 else math.nan
         lines.append(
             f"{row['core']}\t{row['column']}\t{row['row']}\t{value:.3f}\t{row['other']}\t{row['delta_au']}\t"
             f"{row['v_east_au_day']}\t{row['v_north_au_day']}\t{int(np.sum(reverse > value))}\t"
             f"{50 * math.exp(-(value - base) / scale):.3g}\t{row['orbit1']}\t{row['orbit2']}\t{need[0]:.3f}\t"
             f"{need[1]:.3f}\t{vetted}\t{name}\t{distance:.2f}\t{ident}\t"
-            f"{WD81_V - 2.5 * math.log10(value / WD81_SCORE):.2f}\n"
+            f"{magnitude:.2f}\n"
         )
     (evidence / "admission.tsv").write_text("".join(lines))
 
