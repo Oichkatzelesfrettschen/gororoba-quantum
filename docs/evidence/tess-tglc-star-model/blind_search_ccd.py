@@ -649,14 +649,17 @@ def empirical_null(gpu, shifts, window, kappa, min_cover, count=24, radius=50, s
     total = np.zeros((window[1] - window[0], window[3] - window[2]))
     square = np.zeros_like(total)
     weight = np.zeros_like(total)
-    for acc in gpu.stacks([shifts[k] for k in sorted(picks)], window=window, batch=8):
-        summed = acc.sum(1)
-        ok = (summed[:, 3] >= min_cover) & (summed[:, 2] > 0)
-        root = gpu.torch.sqrt(gpu.torch.clamp(summed[:, 2], min=1e-30))
-        robust = gpu.torch.where(ok, summed[:, 0] / (np.sqrt(kappa) * root), gpu.torch.zeros_like(root))
-        total += robust.sum(0).cpu().numpy()
-        square += (robust * robust).sum(0).cpu().numpy()
-        weight += ok.sum(0).cpu().numpy()
+    # A direct stack per track: count tracks need no shared partial sums, and the partial-sum buffer of
+    # GpuStack.stacks would hold gigabytes for them.
+    y0, y1, x0, x1 = window
+    for k in sorted(picks):
+        summed = gpu.stack(shifts[k][:, 0], shifts[k][:, 1]).sum(0)[:, y0:y1, x0:x1]
+        ok = (summed[3] >= min_cover) & (summed[2] > 0)
+        root = gpu.torch.sqrt(gpu.torch.clamp(summed[2], min=1e-30))
+        robust = gpu.torch.where(ok, summed[0] / (np.sqrt(kappa) * root), gpu.torch.zeros_like(root))
+        total += robust.cpu().numpy()
+        square += (robust * robust).cpu().numpy()
+        weight += ok.cpu().numpy()
     size = 2 * radius + 1
     n = uniform_filter(weight, size, mode="nearest")
     mean = uniform_filter(total, size, mode="nearest") / np.maximum(n, 1e-12)
