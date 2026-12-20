@@ -139,9 +139,11 @@ def dyadic_octave_matched_filter(
     `degenerate=True` and excluded from the combined sum. The floor scales with the data,
     so the decision is invariant under a change of units.
 
-    `empirical_snr` calibrates the combined multi-octave numerator directly against circularly
-    shifted evaluations of the same combined statistic across the signal, absorbing cross-octave
-    correlations and non-tight frame scaling without assuming independent octaves.
+    `empirical_snr` calibrates the combined multi-octave numerator against the weighted sum over
+    active octaves of the circular cross-correlations of each octave's zero-padded signal and
+    template details, one value per shift; it absorbs cross-octave correlation and non-tight frame
+    scaling without assuming independent octaves, and it circularly shifts the detail coefficients
+    rather than recomputing them on a shifted signal.
     `nominal_snr` assumes independent white octaves, which the overcomplete octaves are not, so
     its spread under the null can differ from one; `empirical_snr` is the calibrated statistic.
     """

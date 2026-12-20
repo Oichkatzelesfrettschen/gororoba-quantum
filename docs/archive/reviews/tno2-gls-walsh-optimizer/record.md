@@ -87,6 +87,12 @@ DeepSeek did not run: the OpenCode Zen free limit refused both at 00:56 and 01:1
 | vibe | F6: `kills_complete_support=False` is one-directional | boundary: the `self_exclusion_band` docstring states that sampled lags blank at least as many pixels |
 | vibe | The 1/85 rank reading fails: offsets are not independent draws, two cells were selected from 8 looks, and the combination reuses sector 19's 165 bins | survives: the results record states the corrected bound (at most 8/85, about 0.09, over 8 looks) and the shared bins, and withdraws the separation reading |
 | vibe | Proposed test: score each offset as the forward and count rank 1 | refuted as a test: within one table exactly one of 85 tracks holds rank 1, so the frequency is 1/85 by construction; exchangeability is the open question, read below |
+| grok | Claims 1, 2, 4, 5, 6 hold; claim 3 fails for `multisector_ivw_combine` | survives, as vibe F1 |
+| grok | The `empirical_snr` docstring describes recomputing details on a shifted signal; the code shifts the detail coefficients | survives: the docstring states the mechanism |
+| grok | G-W1's range "3.1 to 12.3" omits the combined 12.535 | survives: 3.1 to 12.5, and 3 to 13 in the README |
+| grok | The 84 offsets sample one curve at 40/41 px spacing inside an 11 px patch | survives: the results record bounds a rank-1 p-value near 1/9 per cell |
+| grok | Proposed test: recount on an 11 px grid | refuted as a test: a subset of offsets cannot exceed the forward track more often than the full set, which reads zero |
+| grok | Conjecture: the three sectors do not share a flux unit, and the combination's Walsh rank belongs to the join | open: the flux-scale check (median ePSF kernel sum and cube flux unit per sector) tests it; the scratch data stays for it (owner, 2026-12-19) |
 | vibe | Conjecture: sector 59's offset null carries a smooth low-sequency residual that the IVW S/N reads and the high-sequency Walsh S/N rejects | open, tested below |
 
 ### Exchangeability and the sector 59 null (measured from the committed tables)
