@@ -6,6 +6,10 @@ Tier T3 (`workspace/review_tier.py`: 28 files, 2,603 lines, numerics). Reviewed 
 hy4-flash and mimo-v2.6-flash refused with provider.free-limit or no-route and nemotron-3.5-lightning answered (6,323
 characters). Raw reports stay in docs/local/reviews/tess-detector-falsification/.
 
+A repair pass by agy on gemini-4-neon-low (5f6b1f198..96b05d3a7, report agy-neon-low-repair.md) justified the five
+repair claims and noted three limits: the guard is a sufficient condition for the grid's distances, its `times`
+argument was unused, and the overwrite check ran after the stack. All three are fixed in the commit after 96b05d3a7.
+
 ## Dispositions
 
 | # | Reader | Finding | Disposition |

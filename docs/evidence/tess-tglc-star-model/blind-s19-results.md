@@ -39,7 +39,8 @@ lies in that band. Outside it, the highest forward peaks are 8.79 at (58, 52) an
 The reversed search is a null only where TESS's velocity perpendicular to the line of sight, u, is large against the
 escape speeds of the grid. A body at distance D with tangential velocity V appears in the reversed bins as a trial at
 distance D' = k D with velocity near (1 + k) u - k V, so |u| at least twice the largest escape speed of the grid puts
-every such trial outside its escape disk. `reversal_null_guard` (added after the review, raising only where the
+every such trial outside its escape disk; the condition is sufficient, not necessary, and covers the grid's distances
+of 30 au and beyond. `reversal_null_guard` (added after the review, raising only where the
 condition fails) measures |u| = 1.622e-2 au/day (28.1 km/s) at t0 for this field against a bound of 8.739e-3
 au/day (twice the escape speed at 31 au). The condition fails near quadrature, which camera 1 fields, pointed near
 opposition, do not reach; the guard refuses such a field.

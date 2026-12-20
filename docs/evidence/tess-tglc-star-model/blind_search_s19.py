@@ -175,12 +175,13 @@ class Trials:
         }
 
 
-def reversal_null_guard(out, n, times, t0, n0):
-    """Refuse a field where the time-reversed search could stack a bound orbit.
+def reversal_null_guard(out, n, t0, n0):
+    """Refuse a field where the time-reversed search could stack a bound orbit of the distance grid.
 
     Reversed bins show a body at distance D with tangential velocity V as a trial at distance D' = k D with velocity
     near (1 + k) u - k V, where u is TESS's velocity perpendicular to the line of sight. When |u| is at least twice the
-    largest escape speed of the grid, that trial speed is at least (2 + k) times it, outside every escape disk.
+    largest escape speed of the grid, that trial speed is at least (2 + k) times it, outside every escape disk. The
+    condition is sufficient, not necessary, and covers bodies at the grid's distances (30 au and beyond) only.
     """
     near = tess_positions(out, n, np.array([t0 - 0.5, t0 + 0.5]))
     velocity = near[1] - near[0]
@@ -216,7 +217,7 @@ def search(out, n, mode):
     ra, dec = np.radians(radec0)
     n0 = np.array([np.cos(dec) * np.cos(ra), np.cos(dec) * np.sin(ra), np.sin(dec)])
     t0 = 0.5 * (times[0] + times[-1])
-    reversal_null_guard(out, n, times, t0, n0)
+    reversal_null_guard(out, n, t0, n0)
     if mode == "reverse":
         times, cube = 2.0 * t0 - times[::-1], cube[::-1].copy()
     tess = tess_positions(out, n, times)

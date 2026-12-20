@@ -80,6 +80,10 @@ def summary(amplitudes, variances):
 
 
 def measure(src, times, pos, folder, t_max, stem):
+    # A record cites each retained table by its stem and the commit that wrote it, so no run replaces one.
+    stem = stem if t_max == T_MAX else f"{stem}-tmax{t_max:g}"
+    if (folder / f"{stem}.npz").exists() or (folder / f"{stem}.tsv").exists():
+        raise SystemExit(f"{folder / stem} exists; name a new stem")
     t = src.time
     a, grid = residual(src)
     xy = src.wcs.all_world2pix(np.stack([np.interp(t, times, c) for c in pos.T], 1), 0)
@@ -90,11 +94,6 @@ def measure(src, times, pos, folder, t_max, stem):
     stacks = parallel.ordered_map(partial(_stack, a=a, t=t, grid=grid, t_max=t_max), curves)
     amps = np.stack([s[0] for s in stacks])
     variances = np.stack([s[1] for s in stacks])
-    # gls.npz and gls-tmax*.npz hold amplitudes of the unnormalized kernel; later runs name their own stem, and no run
-    # replaces a retained table, since a record cites each by its stem and the commit that wrote it.
-    stem = stem if t_max == T_MAX else f"{stem}-tmax{t_max:g}"
-    if (folder / f"{stem}.npz").exists():
-        raise SystemExit(f"{folder / stem}.npz exists; name a new stem")
     np.savez_compressed(folder / f"{stem}.npz", amplitudes=amps, variances=variances, time=t)
     write_table(folder / f"{stem}.tsv", amps, variances)
 
