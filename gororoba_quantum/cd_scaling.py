@@ -4,7 +4,9 @@
 - Row sums 2 - D (k = 0) and +2 (k != 0): proved for every n by the anticommutation of distinct imaginary units.
 - Associator mean (28 D - 48) / D^3 = (7 * 2^(n-2) - 3) / 2^(3n-4): proved for every n >= 2 (gororoba-quantum A5-649,
   docs/notes/topics/cd_associator_defect_census.md; gororoba-math `Tower.card_assocPhase_true`).
-- Bentness |W2(S_n)| = 2^n: computed exhaustively to n = 7 by the tests; its proof for every n is open.
+- Bentness |W2(S_n)| = 2^n: computed exhaustively to n = 7 by the tests; proved for every n by gororoba-math
+  `Tower.signWalsh_sq` (lean/GororobaMath/CayleyDickson/SignBent.lean, sha256
+  4227ae9d3cf27aea055b07c1b85665bec05663d6a98fc29b9ce305039ca524d7, commit 1865b8848).
 - Cariow multiplication count (D^2 - D + 4) / 2: the row-twist count; a schedule attaining it is built only at D = 16.
 """
 
