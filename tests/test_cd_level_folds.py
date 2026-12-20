@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from fractions import Fraction
 from itertools import combinations, product
+from typing import Any
 
 import pytest
 
@@ -46,17 +47,19 @@ CONSTRUCTED = [
 
 
 def test_folded_nullity_equals_the_exact_rank_at_sixteen() -> None:
-    corpus = support_two(16) + pure_pairs() + CONSTRUCTED
+    two = support_two(16)
+    corpus = [*two, *pure_pairs(), *CONSTRUCTED, (0,) * 16]
     pairs = ordered_map(folds.nullity_pair, corpus)
     require(all(folded == generic for folded, generic in pairs))
-    require(sum(folded == 4 for folded, _ in pairs[: len(support_two(16))]) == 84)
-    require(all(folds.left_nullity_folded(vector) == 4 for vector in CONSTRUCTED))
-    require(any(folded == 0 for folded, _ in pairs[len(support_two(16)) :]))
+    require(sum(folded == 4 for folded, _ in pairs[: len(two)]) == 84)
+    require(all(folded == 4 for folded, _ in pairs[-1 - len(CONSTRUCTED) : -1]))
+    require(any(folded == 0 for folded, _ in pairs[len(two) :]))
+    require(pairs[-1] == (16, 16))
 
 
 @pytest.mark.parametrize("dim", [1, 2, 4, 8])
 def test_folded_nullity_equals_the_exact_rank_below_sixteen(dim: int) -> None:
-    corpus = [(1,) * dim, *support_two(dim, (1, 2))] if dim > 1 else [(1,), (-2,)]
+    corpus = [(0,) * dim, (1,) * dim, *support_two(dim, (1, 2))] if dim > 1 else [(0,), (1,), (-2,)]
     pairs = ordered_map(folds.nullity_pair, corpus)
     require(all(folded == generic for folded, generic in pairs))
 
@@ -77,5 +80,8 @@ def test_other_dimensions_and_inexact_scalars_are_refused() -> None:
         folds.left_nullity_folded([0] * 32)
     with pytest.raises(ValueError, match="int or Fraction"):
         folds.left_nullity_folded([True] + [0] * 15)
+    inexact: list[Any] = [0.5, *[0] * 15]
     with pytest.raises(ValueError, match="int or Fraction"):
-        folds.left_nullity_folded([0.5] + [0] * 15)
+        folds.left_nullity_folded(inexact)
+    with pytest.raises(ValueError, match="sixteen"):
+        folds.orthogonality_mutant([0] * 8)

@@ -10,9 +10,11 @@ Proposition 12.1). The theorems are gororoba-math
 `lean/GororobaMath/CayleyDickson/SedenionCriterion.lean`, sha256
 a3a245b1956a6a19eddb318e13c7b525fbf22d6ffcdd713785968f636204282a, at commit
 74819e74a544f39af062bc52e9222047ff46138d. The criterion reads 16 coordinates in place
-of an exact rank of the 16 x 16 matrix L_x. Both theorems need nonnegative squares:
-over the complex numbers or a finite field the algebras of dimension 2 to 8 split and
-carry zero divisors, so these functions take rational operands only.
+of an exact rank of the 16 x 16 matrix L_x. The theorems need nonnegative squares. Over
+the complex numbers the algebras of dimension 2 to 8 split and carry zero divisors; over
+a finite field of odd order the algebras of dimension 4 and 8 always split, and the
+dimension-2 algebra splits when -1 is a square. These functions take rational operands
+only.
 """
 
 from __future__ import annotations
@@ -79,6 +81,8 @@ def left_nullity_generic(vector: Sequence[ExactScalar]) -> int:
 def orthogonality_mutant(vector: Sequence[ExactScalar]) -> int:
     """The criterion without its orthogonality condition; a known-bad control for the tests."""
     values = _rational(vector)
+    if len(values) != 16:
+        raise ValueError("the mutant covers sixteen coordinates only")
     a, b = values[:8], values[8:]
     norm_a = sum(x * x for x in a)
     return 4 if a[0] == 0 and b[0] == 0 and norm_a == sum(y * y for y in b) and norm_a else 0
