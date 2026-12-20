@@ -1,0 +1,277 @@
+"""Gauss-Markov GLS patch photometry and multi-sector inverse-variance Walsh-Hadamard track stacking.
+
+Builds on `tess.path_photometry` (matched exclusion tubes), `tess.dyadic_calibration`
+(IVW + Gray-decoded Walsh-Hadamard temporal null calibration), and the measured TNO-2
+and ED138 support-geometry tables in `docs/evidence/tess-tglc-star-model/`.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+import numpy as np
+from scipy.ndimage import map_coordinates
+
+from tess.dyadic_calibration import (
+    MAD_TO_SIGMA,
+    IVWResult,
+    WalshCalibrationResult,
+    ivw_matched_amplitude,
+    walsh_hadamard_null_calibration,
+)
+
+
+@dataclass(frozen=True)
+class GLSPatchResult:
+    """Generalized least-squares (intercept, amplitude) fit on one 11x11 patch."""
+
+    amplitude: float
+    intercept: float
+    variance: float
+    n_valid: int
+    energy_fraction: float
+
+
+@dataclass(frozen=True)
+class SectorStackResult:
+    """Single-sector GLS track amplitudes, IVW summary, and Walsh-Hadamard calibration."""
+
+    amplitudes: np.ndarray
+    variances: np.ndarray
+    ivw: IVWResult
+    walsh: WalshCalibrationResult
+
+
+@dataclass(frozen=True)
+class MultiSectorResult:
+    """Coherent inverse-variance combination across multiple TESS sectors."""
+
+    n_sectors: int
+    total_bins: int
+    ivw: IVWResult
+    walsh: WalshCalibrationResult
+
+
+def gls_patch_amplitude(
+    kernel: np.ndarray,
+    patch: np.ndarray,
+    pixel_variance: np.ndarray,
+    *,
+    min_pixels: int = 60,
+    min_energy_fraction: float = 0.5,
+) -> GLSPatchResult | None:
+    """Fit intercept + ePSF amplitude by exact 2x2 inverse-variance GLS.
+
+    Automatically suppresses high-variance pixels (such as imperfectly subtracted bright
+    Galactic-plane star wings on the 11x11 perimeter) while returning the exact analytic
+    estimator variance `Var(A_hat) = S_w / det(M)`.
+    """
+    k_arr = np.asarray(kernel, dtype=np.float64)
+    p_arr = np.asarray(patch, dtype=np.float64)
+    v_arr = np.asarray(pixel_variance, dtype=np.float64)
+    if k_arr.shape != p_arr.shape or v_arr.shape != p_arr.shape:
+        raise ValueError("kernel, patch, and pixel_variance must share identical shape")
+    full_centered = k_arr - float(np.mean(k_arr))
+    full_energy = float(np.sum(full_centered**2))
+    if not math.isfinite(full_energy) or full_energy <= 0:
+        raise ValueError("degenerate ePSF")
+
+    valid = np.isfinite(p_arr) & np.isfinite(v_arr) & (v_arr > 0) & np.isfinite(k_arr)
+    n_valid = int(np.sum(valid))
+    if n_valid < min_pixels:
+        return None
+
+    k_v = k_arr[valid]
+    k_centered = k_v - float(np.mean(k_v))
+    energy_frac = float(np.sum(k_centered**2) / full_energy)
+    if energy_frac < min_energy_fraction:
+        return None
+
+    y_v = p_arr[valid]
+    w_v = 1.0 / v_arr[valid]
+    s_w = float(np.sum(w_v))
+    s_wk = float(np.sum(w_v * k_v))
+    s_wkk = float(np.sum(w_v * k_v * k_v))
+    s_wy = float(np.sum(w_v * y_v))
+    s_wky = float(np.sum(w_v * k_v * y_v))
+
+    det = s_w * s_wkk - s_wk * s_wk
+    if not math.isfinite(det) or det <= 0:
+        return None
+
+    amplitude = (s_w * s_wky - s_wk * s_wy) / det
+    intercept = (s_wkk * s_wy - s_wk * s_wky) / det
+    variance = s_w / det
+    if not (math.isfinite(amplitude) and math.isfinite(intercept) and math.isfinite(variance) and variance > 0):
+        return None
+
+    return GLSPatchResult(
+        amplitude=float(amplitude),
+        intercept=float(intercept),
+        variance=float(variance),
+        n_valid=n_valid,
+        energy_fraction=energy_frac,
+    )
+
+
+def gls_matched_patch(
+    a: np.ndarray,
+    t: np.ndarray,
+    index: int,
+    path: np.ndarray,
+    i: int,
+    j: int,
+    *,
+    t_min_days: float = 1.5,
+    t_max_days: float = 5.0,
+    exclusion_radius_px: float = 3.0,
+    allow_partial: bool = True,
+    variance_floor: float = 1e-6,
+) -> tuple[np.ndarray, np.ndarray] | None:
+    """Subtract a local temporal median and estimate per-pixel robust temporal variance.
+
+    A pixel variance never falls below `variance_floor` times the median positive variance of the patch, a floor
+    that scales with the data; a patch with no positive variance carries no weight information and returns None.
+
+    Widening `t_max_days` from 3.0 to 5.0 clears the 2D self-exclusion band for TNO-2
+    and ED138 speeds while providing enough background samples per pixel to estimate
+    robust temporal variance `(1.4826 * MAD)^2` for GLS down-weighting of crowding residuals.
+    """
+    if not (np.isfinite(variance_floor) and variance_floor > 0):
+        raise ValueError(f"variance_floor must be finite and positive, got {variance_floor!r}")
+    dtimes = t - t[index]
+    use = (np.abs(dtimes) >= t_min_days) & (np.abs(dtimes) <= t_max_days)
+    left = dtimes[use] < 0
+    if not left.any() or left.all():
+        return None
+
+    yy, xx = np.indices((11, 11))
+    positions = path[use]
+    around = np.array(a[use, j - 5 : j + 6, i - 5 : i + 6], dtype=np.float64, copy=True)
+    r2 = exclusion_radius_px**2
+    blank = (xx + i - 5 - positions[:, 0, None, None]) ** 2 + (yy + j - 5 - positions[:, 1, None, None]) ** 2 <= r2
+    around[blank] = np.nan
+
+    data = np.asarray(a[index, j - 5 : j + 6, i - 5 : i + 6], dtype=np.float64)
+    valid = np.isfinite(data) & np.isfinite(around[left]).any(0) & np.isfinite(around[~left]).any(0)
+    if not valid.all() and (not allow_partial or int(np.sum(valid)) < 60):
+        return None
+
+    patch = np.full(data.shape, np.nan, dtype=np.float64)
+    pixel_var = np.full(data.shape, np.nan, dtype=np.float64)
+    bg_valid = around[:, valid]
+    med = np.nanmedian(bg_valid, axis=0)
+    mad = MAD_TO_SIGMA * np.nanmedian(np.abs(bg_valid - med[None, :]), axis=0)
+    patch[valid] = data[valid] - med
+    positive = mad[mad > 0]
+    if positive.size == 0:
+        return None
+    pixel_var[valid] = np.maximum(mad * mad, variance_floor * float(np.median(positive * positive)))
+    return patch, pixel_var
+
+
+def gls_track_amplitudes(
+    a: np.ndarray,
+    t: np.ndarray,
+    path: np.ndarray,
+    kernel_grid: np.ndarray,
+    *,
+    t_min_days: float = 1.5,
+    t_max_days: float = 5.0,
+    exclusion_radius_px: float = 3.0,
+    allow_partial: bool = True,
+    variance_floor: float = 1e-6,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Measure the per-bin GLS amplitude and its variance along a detector path; NaN marks a bin without support."""
+    if a.ndim != 3 or len(t) != a.shape[0] or path.shape != (len(t), 2):
+        raise ValueError("inconsistent cube, time, or path geometry")
+    if not (np.isfinite(t).all() and np.all(np.diff(t) > 0)):
+        raise ValueError("bin times must be finite and strictly increasing; the Walsh order is the time order")
+    if not np.isfinite(path).all():
+        raise ValueError("path must be finite")
+    if kernel_grid.shape != (23, 23) or not np.isfinite(kernel_grid).all():
+        raise ValueError("kernel_grid must be a finite 23x23 ePSF grid")
+
+    amps = np.full(len(t), np.nan, dtype=np.float64)
+    variances = np.full(len(t), np.nan, dtype=np.float64)
+    yy, xx = np.indices((11, 11))
+
+    for index, (u, v) in enumerate(path):
+        i, j = round(float(u)), round(float(v))
+        if not (5 <= i < a.shape[2] - 5 and 5 <= j < a.shape[1] - 5):
+            continue
+        cleaned = gls_matched_patch(
+            a,
+            t,
+            index,
+            path,
+            i,
+            j,
+            t_min_days=t_min_days,
+            t_max_days=t_max_days,
+            exclusion_radius_px=exclusion_radius_px,
+            allow_partial=allow_partial,
+            variance_floor=variance_floor,
+        )
+        if cleaned is None:
+            continue
+        patch, pixel_var = cleaned
+        kernel = map_coordinates(kernel_grid, [11 + 2 * (yy + j - 5 - v), 11 + 2 * (xx + i - 5 - u)], order=1)
+        fit = gls_patch_amplitude(kernel, patch, pixel_var)
+        if fit is not None:
+            amps[index] = fit.amplitude
+            variances[index] = fit.variance
+    return amps, variances
+
+
+def gls_track_stack(
+    a: np.ndarray,
+    t: np.ndarray,
+    path: np.ndarray,
+    kernel_grid: np.ndarray,
+    *,
+    t_min_days: float = 1.5,
+    t_max_days: float = 5.0,
+    exclusion_radius_px: float = 3.0,
+    allow_partial: bool = True,
+    variance_floor: float = 1e-6,
+) -> SectorStackResult:
+    """Measure per-bin GLS amplitudes along a detector path and apply IVW + Walsh calibration."""
+    amps, variances = gls_track_amplitudes(
+        a,
+        t,
+        path,
+        kernel_grid,
+        t_min_days=t_min_days,
+        t_max_days=t_max_days,
+        exclusion_radius_px=exclusion_radius_px,
+        allow_partial=allow_partial,
+        variance_floor=variance_floor,
+    )
+    ivw = ivw_matched_amplitude(amps, variances)
+    walsh = walsh_hadamard_null_calibration(amps, variances)
+    return SectorStackResult(amplitudes=amps, variances=variances, ivw=ivw, walsh=walsh)
+
+
+def multisector_ivw_combine(sectors: Sequence[SectorStackResult]) -> MultiSectorResult:
+    """Combine multiple sectors coherently via inverse-variance weighting and Walsh calibration.
+
+    The caller passes distinct sectors in time order: the Walsh statistic reads bin order, and a sector result
+    carries no times to check it against. The same result passed twice is refused.
+    """
+    if not sectors:
+        raise ValueError("sectors must be nonempty")
+    if len({id(s) for s in sectors}) != len(sectors):
+        raise ValueError("a sector result repeats")
+    all_amps = np.concatenate([s.amplitudes for s in sectors])
+    all_vars = np.concatenate([s.variances for s in sectors])
+    ivw = ivw_matched_amplitude(all_amps, all_vars)
+    walsh = walsh_hadamard_null_calibration(all_amps, all_vars)
+    return MultiSectorResult(
+        n_sectors=len(sectors),
+        total_bins=ivw.n_valid,
+        ivw=ivw,
+        walsh=walsh,
+    )

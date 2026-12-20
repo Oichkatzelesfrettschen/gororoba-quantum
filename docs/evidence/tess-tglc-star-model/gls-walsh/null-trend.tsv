@@ -1,0 +1,13 @@
+table	statistic	spearman_abs_offset	median_within_16px	median_beyond_32px
+gls-walsh/ed138-39.tsv	ivw	0.103	-1.031	-0.961
+gls-walsh/ed138-39.tsv	walsh	0.113	-0.515	-1.079
+gls-walsh/ed138-66.tsv	ivw	0.185	-0.154	0.044
+gls-walsh/ed138-66.tsv	walsh	0.157	-0.112	-0.017
+gls-walsh/tno2-19.tsv	ivw	-0.118	-0.742	-1.528
+gls-walsh/tno2-19.tsv	walsh	-0.140	-0.187	-1.191
+gls-walsh/tno2-59.tsv	ivw	-0.010	-11.489	-12.552
+gls-walsh/tno2-59.tsv	walsh	-0.088	-2.691	-3.094
+gls-walsh/tno2-73.tsv	ivw	-0.016	-0.235	-0.966
+gls-walsh/tno2-73.tsv	walsh	-0.008	-0.208	-0.822
+gls-walsh/tno2-combined.tsv	ivw	-0.024	-11.802	-13.377
+gls-walsh/tno2-combined.tsv	walsh	0.133	-7.257	-4.821
