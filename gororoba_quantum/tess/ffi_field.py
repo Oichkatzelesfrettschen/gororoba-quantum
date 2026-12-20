@@ -9,12 +9,13 @@ shares one set of bins; square returns the field dictionary and the WCS that rea
 from __future__ import annotations
 
 import json
+import warnings
 from collections.abc import Sequence
 from pathlib import Path
 
 import numpy as np
 from astropy.io import fits
-from astropy.wcs import WCS
+from astropy.wcs import WCS, FITSFixedWarning
 from scipy.ndimage import binary_dilation
 
 from .field_reader import bin_edges, require
@@ -26,6 +27,14 @@ SCIENCE_ROWS = (1, 2048)
 # along columns).
 SATURATION = 80000.0
 BLEED_HALF = 7
+
+
+def _wcs(header: fits.Header) -> WCS:
+    # A frame header carries DATE-OBS without MJD-OBS; astropy fills MJD-OBS ("datfix") and warns, which changes no
+    # celestial coordinate.
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", FITSFixedWarning)
+        return WCS(header)
 
 
 def frame_record(path: str | Path) -> tuple[float, int]:
@@ -76,7 +85,7 @@ def bin_frames(
     accepted = np.flatnonzero(ok)
     reference = paths[int(accepted[np.argmin(np.abs(t[accepted] - np.median(t[accepted])))])]
     with fits.open(reference, memmap=True) as h:
-        (out / "wcs.txt").write_text(WCS(h[1].header).to_header_string(relax=True))
+        (out / "wcs.txt").write_text(_wcs(h[1].header).to_header_string(relax=True))
     np.save(out / "time.npy", times)
     record = {
         "frames": len(paths),
@@ -110,7 +119,7 @@ def square(binned: Path, left: int, bottom: int, size: int) -> tuple[dict[str, n
     mask = grown[:, y0 - lo : y0 - lo + size]
     require(np.isfinite(flux).all() and not np.all(flux == 0, axis=0).any(), "invalid detector support")
     require(np.nanmedian(flux) > 0, "nonpositive flux median")
-    wcs = WCS(fits.Header.fromstring((binned / "wcs.txt").read_text()))
+    wcs = _wcs(fits.Header.fromstring((binned / "wcs.txt").read_text()))
     # The stored WCS is that of the whole frame, whose zero-based pixel (LEFT - 1, BOTTOM - 1) is the crop's first.
     cropped = wcs.slice((slice(bottom - 1, bottom - 1 + size), slice(left - 1, left - 1 + size)))
     return {"time": np.load(binned / "time.npy"), "flux": flux, "mask": mask}, cropped
