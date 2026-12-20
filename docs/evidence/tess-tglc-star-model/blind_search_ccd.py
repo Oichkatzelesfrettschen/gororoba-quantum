@@ -624,6 +624,35 @@ def torch_search(gpu, shifts, window, kappa, min_cover):
     return {name: tensor.cpu().numpy() for name, tensor in named}
 
 
+def empirical_null(gpu, shifts, window, kappa, min_cover, count=24, radius=50, seed=0):
+    """Per output pixel, the mean and standard deviation of the robust score of count trial tracks drawn from shifts,
+    pooled over the pixels within radius along each axis, as maps over the window.
+
+    The analytic normalization of the robust score assumes independent bins; scores of fixed tracks measure the scale
+    that the residual's temporal and spatial correlation sets, pixel by pixel.
+    """
+    from scipy.ndimage import uniform_filter
+
+    rng = np.random.default_rng(seed)
+    picks = rng.choice(len(shifts), size=min(count, len(shifts)), replace=False)
+    total = np.zeros((window[1] - window[0], window[3] - window[2]))
+    square = np.zeros_like(total)
+    weight = np.zeros_like(total)
+    for acc in gpu.stacks([shifts[k] for k in sorted(picks)], window=window, batch=8):
+        summed = acc.sum(1)
+        ok = (summed[:, 3] >= min_cover) & (summed[:, 2] > 0)
+        root = gpu.torch.sqrt(gpu.torch.clamp(summed[:, 2], min=1e-30))
+        robust = gpu.torch.where(ok, summed[:, 0] / (np.sqrt(kappa) * root), gpu.torch.zeros_like(root))
+        total += robust.sum(0).cpu().numpy()
+        square += (robust * robust).sum(0).cpu().numpy()
+        weight += ok.sum(0).cpu().numpy()
+    size = 2 * radius + 1
+    n = uniform_filter(weight, size, mode="nearest")
+    mean = uniform_filter(total, size, mode="nearest") / np.maximum(n, 1e-12)
+    second = uniform_filter(square, size, mode="nearest") / np.maximum(n, 1e-12)
+    return mean, np.sqrt(np.maximum(second - mean * mean, 1e-12))
+
+
 def triton_cdiv(a, b):
     return -(-a // b)
 
@@ -669,6 +698,12 @@ def gpucheck():
     window = (5, 55, 3, 67)
     fused = fused_search(scorer, many, window, 1.3, 0.8 * count, group=4, budget_bytes=2e7)
     batched = torch_search(scorer, many, window, 1.3, 0.8 * count)
+    noise = np.random.default_rng(7).standard_normal((count, height, width))
+    white = GpuStack(noise, noise, np.ones_like(noise), np.ones_like(noise), split=17, pad=14)
+    mean, scale = empirical_null(white, many, (14, 46, 14, 56), 1.0, 0.8 * count, count=40, radius=10)
+    print(f"empirical null on unit white noise: mean {np.median(mean):+.3f}, scale {np.median(scale):.3f}")
+    if abs(np.median(mean)) > 0.15 or abs(np.median(scale) - 1.0) > 0.1:
+        raise SystemExit("the empirical null misreads unit white noise")
     for name in fused:
         a, b = fused[name], batched[name]
         if name.startswith("trial"):
