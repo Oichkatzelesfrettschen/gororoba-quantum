@@ -659,7 +659,7 @@ def gpucheck():
     # The fused kernel against the batched route, on positive weights and a support mask that drops some trials.
     weights = 1.5 + np.sin(0.11 * grid)
     support = (np.sin(0.05 * grid + 1.0) > -0.6).astype(np.float64)
-    scorer = GpuStack(images[0], images[1], weights, support, split=17, pad=10)
+    scorer = GpuStack(images[0], images[1], weights, support, split=17, pad=14)
     many = [
         np.stack([dx + (k % 5) - 2 - (k % 3) * (np.arange(count) > 25), dy + (k // 5) % 3 - 1], 1) for k in range(40)
     ]
