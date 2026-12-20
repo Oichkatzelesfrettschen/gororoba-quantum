@@ -16,6 +16,7 @@ repository-relative; a branch name stands for its worktree.
 | [GLS background-window ablation](gls-window-ablation/record.md) | 3.0 day lags, gap-edge variance |
 | [v17 blocked residual echelon](v17-blocked-residual-echelon/record.md) | Exact float64 budget, row-space equality and the modular-GEMM benchmark |
 | [cd_scaling bentness citation](cd-scaling-bentness-citation/record.md) | Lean proof of the sign-table Walsh square law |
+| [TESS detector falsification](tess-detector-falsification/record.md) | Huber detector, unit-flux GLS, gap rule and the sector 19 blind search |
 | [Remote-crop ePSF templates](remote-epsf-template/record.md) | Bracketing crops, the field gate, binned injection reference and density bias |
 | [ED138 registration](tess-calibration/record.md) | Five catalog ceilings and the support tests |
 | [Gram phase pairs](gram-phase-pairs/record.md) | Selector symmetry, hidden phase and equal-cost replay |

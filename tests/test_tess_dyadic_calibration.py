@@ -6,6 +6,7 @@ import unittest
 
 import numpy as np
 
+from cd_core import cd_sign
 from tess.dyadic_calibration import (
     _walsh_sequencies,
     fwht_1d,
@@ -112,3 +113,33 @@ class TestTessDyadicCalibration(unittest.TestCase):
         np.testing.assert_allclose(fwht_1d(x), hadamard @ x, atol=1e-12)
         changes = np.sum(hadamard[:, 1:] != hadamard[:, :-1], axis=1)
         np.testing.assert_array_equal(_walsh_sequencies(16), changes)
+
+
+def _sylvester(order: int) -> np.ndarray:
+    hadamard = np.ones((1, 1))
+    while hadamard.shape[0] < order:
+        hadamard = np.block([[hadamard, hadamard], [hadamard, -hadamard]])
+    return hadamard
+
+
+class TestSignFlipFamilies(unittest.TestCase):
+    """Any column-orthogonal +-1 family gives the sign-flip null one mean square, sum w^2 a^2 / sum w."""
+
+    def test_cayley_dickson_sign_tables_are_hadamard(self) -> None:
+        for exponent in range(1, 7):
+            dim = 2**exponent
+            table = np.array([[cd_sign(dim, p, q) for q in range(dim)] for p in range(dim)], dtype=np.int64)
+            np.testing.assert_array_equal(table @ table.T, dim * np.eye(dim, dtype=np.int64))
+            np.testing.assert_array_equal(table.T @ table, dim * np.eye(dim, dtype=np.int64))
+
+    def test_families_share_the_mean_square_null(self) -> None:
+        bins, order = 45, 64
+        t = np.arange(bins)
+        amplitudes = np.sin(0.7 * t) + 0.01 * t
+        weights = 1.0 + 0.5 * np.cos(0.3 * t) ** 2
+        cd_table = np.array([[cd_sign(order, p, q) for q in range(order)] for p in range(order)], dtype=float)
+        expected = float(np.sum(weights**2 * amplitudes**2) / np.sum(weights))
+        for family in (_sylvester(order), cd_table):
+            rows = family[:, :bins]
+            flipped = rows @ (weights * amplitudes) / np.sqrt(np.sum(weights))
+            self.assertAlmostEqual(float(np.mean(flipped**2)), expected, places=10)
