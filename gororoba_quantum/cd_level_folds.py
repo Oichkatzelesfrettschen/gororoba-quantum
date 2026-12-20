@@ -1,14 +1,17 @@
 """Nullity of left multiplication through the Cayley-Dickson zero-divisor criterion.
 
 Over an ordered field the levels up to 3 have no left zero divisors (Lean
-`CayleyDickson.Tower.eq_zero_of_mul_eq_zero_of_le_three` in gororoba-math), so a
-nonzero operand of dimension 1 to 8 has nullity 0. A nonzero sedenion (a, b) has
-nullity 4 exactly when both halves are pure, orthogonal and of equal nonzero
-norm, and nullity 0 otherwise (Lean
-`CayleyDickson.Tower.finrank_ker_mulLeft_mk_eq_four_iff`, Biss-Dugger-Isaksen
-Proposition 12.1). The criterion reads 16 coordinates in place of an exact rank
-of the 16 x 16 matrix L_x. Both theorems need nonnegative squares: over the
-complex numbers or a finite field the algebras of dimension 2 to 8 split and
+`CayleyDickson.Tower.eq_zero_of_mul_eq_zero_of_le_three`), so a nonzero operand of
+dimension 1 to 8 has nullity 0. A nonzero sedenion (a, b) has nullity 4 exactly when
+both halves are pure, orthogonal and of equal nonzero norm, and nullity 0 otherwise
+(Lean `CayleyDickson.Tower.finrank_ker_mulLeft_mk_eq_four_iff` and
+`CayleyDickson.Tower.finrank_ker_mulLeft_mk_eq_zero_or_four`, Biss-Dugger-Isaksen
+Proposition 12.1). The theorems are gororoba-math
+`lean/GororobaMath/CayleyDickson/SedenionCriterion.lean`, sha256
+a3a245b1956a6a19eddb318e13c7b525fbf22d6ffcdd713785968f636204282a, at commit
+74819e74a544f39af062bc52e9222047ff46138d. The criterion reads 16 coordinates in place
+of an exact rank of the 16 x 16 matrix L_x. Both theorems need nonnegative squares:
+over the complex numbers or a finite field the algebras of dimension 2 to 8 split and
 carry zero divisors, so these functions take rational operands only.
 """
 
@@ -26,6 +29,9 @@ def _rational(vector: Sequence[ExactScalar]) -> list[Fraction]:
     dim = len(vector)
     if dim not in FOLDED_DIMENSIONS:
         raise ValueError(f"dimension {dim} lies outside levels 0 to 4")
+    for index, value in enumerate(vector):
+        if isinstance(value, bool) or not isinstance(value, int | Fraction):
+            raise ValueError(f"coordinate {index} must be int or Fraction, got {value!r}")
     return [Fraction(value) for value in vector]
 
 
@@ -68,6 +74,19 @@ def left_nullity_generic(vector: Sequence[ExactScalar]) -> int:
                     row[k] -= factor * lead[k]
         rank += 1
     return dim - rank
+
+
+def orthogonality_mutant(vector: Sequence[ExactScalar]) -> int:
+    """The criterion without its orthogonality condition; a known-bad control for the tests."""
+    values = _rational(vector)
+    a, b = values[:8], values[8:]
+    norm_a = sum(x * x for x in a)
+    return 4 if a[0] == 0 and b[0] == 0 and norm_a == sum(y * y for y in b) and norm_a else 0
+
+
+def mutant_pair(vector: Sequence[ExactScalar]) -> tuple[int, int]:
+    """(mutant, generic) nullity of one sedenion, for a pooled comparison."""
+    return orthogonality_mutant(vector), left_nullity_generic(vector)
 
 
 def nullity_pair(vector: Sequence[ExactScalar]) -> tuple[int, int]:
