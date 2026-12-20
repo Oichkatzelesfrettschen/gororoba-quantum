@@ -1,0 +1,58 @@
+[
+ {
+  "name": "env",
+  "mode": [
+   "--mode",
+   "env"
+  ],
+  "exit": 0,
+  "seconds": 39.6
+ },
+ {
+  "name": "ref",
+  "mode": [
+   "--mode",
+   "ref"
+  ],
+  "exit": 0,
+  "seconds": 2.1
+ },
+ {
+  "name": "cpu",
+  "mode": [
+   "--mode",
+   "cpu",
+   "--threads",
+   "4"
+  ],
+  "exit": 0,
+  "seconds": 4.7
+ },
+ {
+  "name": "gpu",
+  "mode": [
+   "--mode",
+   "gpu"
+  ],
+  "exit": 0,
+  "seconds": 49.6
+ },
+ {
+  "name": "cupy",
+  "mode": [
+   "--mode",
+   "cupy"
+  ],
+  "exit": 0,
+  "seconds": 13.9
+ },
+ {
+  "name": "merge",
+  "mode": [
+   "--mode",
+   "merge"
+  ],
+  "exit": 0,
+  "seconds": 0.3
+ }
+]
