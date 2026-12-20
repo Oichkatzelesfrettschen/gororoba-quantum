@@ -11,6 +11,9 @@ repository-relative; a branch name stands for its worktree.
 | [ED138 field selection](field-selection/record.md) | Detector coverage, empirical templates and historical forecast recovery |
 | [Gaia calibration](gaia-calibration/record.md) | Registration, isolation and the reference-frame veto |
 | [Remote-template field selection](remote-field-selection/record.md) | Selection decision, receipts, audit and replay |
+| [Self-exclusion and Walsh diagnostic](tno2-dyadic-calibration/record.md) | Pixel predicate, Walsh scope, CD law statuses |
+| [GLS-Walsh photometry and dyadic detector](tno2-gls-walsh-optimizer/record.md) | GLS fit, unit-free guard, 2010 WD81 scores |
+| [GLS background-window ablation](gls-window-ablation/record.md) | 3.0 day lags, gap-edge variance |
 | [Remote-crop ePSF templates](remote-epsf-template/record.md) | Bracketing crops, the field gate, binned injection reference and density bias |
 | [ED138 registration](tess-calibration/record.md) | Five catalog ceilings and the support tests |
 | [Gram phase pairs](gram-phase-pairs/record.md) | Selector symmetry, hidden phase and equal-cost replay |
@@ -258,6 +261,7 @@ repository-relative; a branch name stands for its worktree.
 | [cataldo-outer-potential-exact/README.md](cataldo-outer-potential-exact/README.md) | Local pair and Advisor on the exact outer potential and the Olver-Langer tail bound: exact-rational domain endpoints, upward rounding of published bounds, a left-edge split that tiles the exact rectangle, run 5; Robin-start and Whittaker records folded in; three local rounds and the Advisor |
 | [cataldo-threshold-wronskian/record.md](cataldo-threshold-wronskian/record.md) | codex gpt-6.2-sol high and agy Neon high, an agy Neon medium confirmation, then the Advisor, on the zero-energy Wronskian enclosure of the neutral stiffness C* (PR 1225): outward tails and records, real exclusion on [16/5, 10], real-side continuity |
 | [cataldo-kappa-uniform-stop/record.md](cataldo-kappa-uniform-stop/record.md) | codex gpt-6.2-sol high and agy Neon high, then the Advisor, on the stop report of the outer data uniform in kappa: obstructions of the remainder bound and the far side of C*, a finer kernel sample and its k = 0 limit |
+| [wheel-elimination-kinds/README.md](wheel-elimination-kinds/README.md) | agy Neon low and opencode subq-savant-1.4-free (T2 pair), then the grok session counsel, on the elimination kind theorem of `wheel_algebra.solve`: the leading-minor dichotomy, the positive semidefinite split on the first zero pivot, and the exact-rational boundary |
 
 The [Tuna projector campaign review](tuna-projector-campaign-review.md) and its
 [model provenance](tuna-projector-campaign-review.json) separate QX conformance, bounded hardware qualification and causal successors.

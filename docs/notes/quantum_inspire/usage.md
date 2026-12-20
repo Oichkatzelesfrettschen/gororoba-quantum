@@ -395,8 +395,15 @@ bytes of `qi_platform.py` that retained records pin:
 
 Limits. The lease orders only submissions made through this route. `qi_platform.py submit`,
 `qi_platform_submission_deadline.submit`, the MCP tool `qi_submit_case`, the provider's web client and any other
-client of the account enqueue outside it, so the falsifier of issue 893 stays open for those, and no caller in this
-repository uses the route yet. The service accepts no fencing token, so the deadline is a client-side check: a
+client of the account enqueue outside it, so the falsifier of issue 893 stays open for those. The callers of the route are
+`qi_replicated_series_run.sh`, `qi_bdsc_pauli_cases.py --submit-next`, `hypercomplex_campaign.py --execute` and the successor
+gates `qi_pathion_coset_block_series_leased.py` and `qi_pathion_coset_coin_series_leased.py`. Still outside it: the pinned gates
+`qi_pathion_coset_block_series.py` and `qi_pathion_coset_coin_series.py` (retained Kaggle submission records bind their bytes, so
+the successors carry the change), `qi_tuna_destination_sequential_run.py` (the frozen destination campaign and its retained
+records bind its bytes, so a leased executor needs a new frozen campaign), `qi_tuna_destination_one_run.py`, `qi_platform_wave.py`,
+`qi_mcp_server.py`, `qi_pathion_one_cz_null_submit.sh` (it runs `qi_platform.py submit` and then `collect`) and
+`qi_tuna17_interleaved_cases.py --submit` (it drives the `qi_platform.py` command line). A refusal of the lease before any write to the service reaches a campaign runner as any pre-dispatch refusal; the
+hypercomplex campaign retains it as `preflight-refusal.json`. The service accepts no fencing token, so the deadline is a client-side check: a
 process suspended between the check and the send of one request, or a request in flight for longer than the 150 s
 margin, can write after the grantor freed the lease. Whether another device's unfiltered list read shows an enqueued batch as soon
 as this route's id-filtered read does is unmeasured. Evidence class: `tests/scripts/test_qi_platform_leased.py` exercises the route against a

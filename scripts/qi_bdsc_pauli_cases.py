@@ -63,7 +63,7 @@ is null beside a true `amplitude_exact` or `chi2_exact` flag. --replay reads a r
 bare token Infinity is not RFC 8259 JSON, as that v4 form. --references RUN_DIR... reports the assignment
 references, the batch-00 stop test, the bracket drift and the neighbor-conditioned assignment of the
 batches loaded so far, and exits 1 when a stop fired. --submit-next SERIES_DIR copies the next batch
-of a case series into its run directory and submits it through qi_platform.submit only after every
+of a case series into its run directory and submits it through qi_platform_leased.submit only after every
 preregistered stop of the batches before it is clear, every one is collected with full shot lists,
 the QX twin's control verdict passes (Tuna-17), and the live backend's topology, gate set and compiler
 configuration match the digests in the cases; --dry prints the receipt and sends nothing.
@@ -86,7 +86,7 @@ import json
 import math
 import sys
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -794,7 +794,7 @@ def series_cost(schedule: list[list[tuple[str, str]]], shots: int, hardware: boo
     """Execution by the Tuna-17 timing fit and the wall-time ceiling of the approved budget.
 
     The ceiling takes the top step of HARDWARE_PAUSE_LADDER between hardware batches, so a series paced at
-    any lower step finishes inside it and the manifests stay the same whichever step qi_platform.submit
+    any lower step finishes inside it and the manifests stay the same whichever step qi_platform_leased.submit
     applies; the emulator takes no pause.
     """
     jobs = sum(len(batch) for batch in schedule)
@@ -1925,6 +1925,7 @@ def submit_series_batch(
     import datetime
 
     import qi_platform
+    import qi_platform_leased
 
     names = [row["batch"] for row in json.loads((series_dir / "cases.json").read_text(encoding="utf-8"))["batches"]]
     first = json.loads((series_dir / names[0] / "cases.json").read_text(encoding="utf-8"))
@@ -2019,7 +2020,7 @@ def submit_series_batch(
     try:
         shutil.copytree(series_dir / batch, run_dir)
         (run_dir / "series-gate.json").write_text(json.dumps(receipt, indent=1) + "\n", encoding="utf-8")
-        record = qi_platform.submit(run_dir, first["backend_type_id"], approval)
+        record = qi_platform_leased.submit(run_dir, first["backend_type_id"], approval)
     except BaseException:
         # A staging failure, a refusal or a transport failure before the checkpoint leaves nothing on the
         # service; the copy goes so the next call does not read an unsent batch as submitted.
@@ -2145,12 +2146,15 @@ def series_gate_self_test(
     """--submit-next refuses each preregistered stop and an out-of-order or uncollected series, offline.
 
     qi_platform.Client is replaced by the retained catalogue record, and every call uses dry=True, so the
-    test sends nothing and writes only under a temporary directory.
+    test sends nothing and writes only under a temporary directory. The submission stubs replace
+    qi_platform_leased.submit, the only route --submit-next sends through, and qi_platform.submit refuses.
     """
+    import contextlib
     import shutil
     import tempfile
 
     import qi_platform
+    import qi_platform_leased
 
     backend = catalogue_check()[0]
 
@@ -2229,6 +2233,33 @@ def series_gate_self_test(
                 refused(lambda: submit_next(series, runs, "synthetic", control, False), "another --submit-next")
             finally:
                 os.close(holder)
+            # The batch reaches the service through qi_platform_leased.submit alone, whose one call names the run
+            # directory, the backend type and the approval; qi_platform.submit, which holds no submit lease, refuses.
+            sent: list[tuple[str, int, str]] = []
+
+            def leased_submit(run_dir: Path, backend_type_id: int, approval: str, **_: Any) -> dict[str, Any]:
+                sent.append((run_dir.name, backend_type_id, approval))
+                return {"batch_job": 1, "jobs": []}
+
+            def bypass(*_: Any, **__: Any) -> dict[str, Any]:
+                raise AssertionError("--submit-next reached qi_platform.submit, outside the submit lease")
+
+            @contextlib.contextmanager
+            def stubbed(stub: Callable[..., Any]) -> Iterator[None]:
+                saved = qi_platform_leased.submit, qi_platform.submit, qi_platform.hardware_pause_left
+                qi_platform_leased.submit, qi_platform.submit = stub, bypass
+                qi_platform.hardware_pause_left = lambda _: 0  # type: ignore[assignment]
+                try:
+                    yield
+                finally:
+                    qi_platform_leased.submit, qi_platform.submit, qi_platform.hardware_pause_left = saved
+
+            with stubbed(leased_submit):
+                submit_next(series, runs, "synthetic", control, False)
+            backend_type_id = json.loads(files["batch-00/cases.json"])["backend_type_id"]
+            if sent != [(receipt_dir.name, backend_type_id, "synthetic")]:
+                raise AssertionError(f"the submission was not one leased call: {sent}")
+            shutil.rmtree(receipt_dir)
             # An interrupted copy or a transport failure before the checkpoint removes the copied batch; a
             # failure after the checkpoint keeps the copy.
             for failure in ("staging", "submit", "checkpoint"):
@@ -2242,19 +2273,17 @@ def series_gate_self_test(
                     copy(src, dst)
                     raise OSError("synthetic interrupted copy")
 
-                saved_submit, saved_pause = qi_platform.submit, qi_platform.hardware_pause_left
                 saved_copy = shutil.copytree
-                qi_platform.submit, qi_platform.hardware_pause_left = failing_submit, lambda _: 0  # type: ignore[assignment]
                 if failure == "staging":
                     shutil.copytree = failing_copy  # type: ignore[assignment]
                 try:
-                    submit_next(series, runs, "synthetic", control, False)
+                    with stubbed(failing_submit):
+                        submit_next(series, runs, "synthetic", control, False)
                 except OSError:
                     pass
                 else:
                     raise AssertionError("a failing submit returned")
                 finally:
-                    qi_platform.submit, qi_platform.hardware_pause_left = saved_submit, saved_pause
                     shutil.copytree = saved_copy
                 if receipt_dir.exists() != (failure == "checkpoint"):
                     raise AssertionError(f"a {failure} failure left exists={receipt_dir.exists()}")
