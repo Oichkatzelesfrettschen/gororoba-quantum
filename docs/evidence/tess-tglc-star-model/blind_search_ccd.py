@@ -183,12 +183,13 @@ def gpu_residual(src, batch=16):
     for start in range(0, len(accepted), batch):
         w = torch.from_numpy(np.nan_to_num(weights[start : start + batch])).to("cuda")
         b = torch.from_numpy(values[start : start + batch]).to("cuda")
-        q, r = torch.linalg.qr(a_gpu[None] * w[:, :, None])
-        x = torch.linalg.solve_triangular(r, (q.transpose(1, 2) @ (b * w)[:, :, None]), upper=True)[:, :, 0]
-        s = torch.linalg.svdvals(r)
-        rows = (w > 0).sum(1).double()
-        full = (s[:, -1] > s[:, 0] * torch.clamp(rows, min=n) * eps) & (rows >= n)
-        x = torch.where(full[:, None] & torch.isfinite(x).all(1, keepdim=True), x, torch.nan).cpu().numpy()
+        # The R factor of [W A | W b] holds R of W A and, in its last column, Q^T W b.
+        r = torch.linalg.qr(torch.cat([a_gpu[None] * w[:, :, None], (b * w)[:, :, None]], 2), mode="r")[1]
+        x = torch.linalg.solve_triangular(r[:, :n, :n], r[:, :n, n:], upper=True)[:, :, 0].cpu().numpy()
+        s = np.linalg.svd(r[:, :n, :n].cpu().numpy(), compute_uv=False)
+        rows = (weights[start : start + batch] > 0).sum(1)
+        full = (s[:, -1] > s[:, 0] * np.maximum(rows, n) * eps) & (rows >= n) & np.isfinite(x).all(1)
+        x[~full] = np.nan
         x[~np.isfinite(weights[start : start + batch]).all(1)] = np.nan
         params[accepted[start : start + batch]] = x
     fitted = np.isfinite(params).all(1)
