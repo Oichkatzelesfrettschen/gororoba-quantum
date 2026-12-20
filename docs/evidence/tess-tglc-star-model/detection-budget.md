@@ -89,3 +89,33 @@ over to the track score:
 - A phase-randomized surrogate of each core's residual cube, keeping each pixel's power spectrum, separates the two
   readings of the wide null: a surrogate as wide as the data means a Gaussian correlated background (whitening
   removes it); a surrogate narrower than the data means localized artifacts (masks remove them).
+
+## Prior work on the same data: Han et al. (2026)
+
+Han, Audenaert, Shporer, Muthukrishna and Ricker (arXiv 2611.18452v1, CC BY 4.0) search 572 TESS CCD fields with the
+same star model (TGLC) and 3 hr bins and recover 314 known TNOs and Centaurs, 50 percent at V = 21.6. Their Table 2
+lists TESS TNO-2, which this repository identifies as 2010 WD81, in sector 19 camera 1 CCD 4: found blind, local S/N
+10.1, S/N on the orbit 10.3, flux 0.81 +- 0.08 e/s at r = 57.8 au.
+
+| Term | This search (stage 2) | Han et al. (Section 2) |
+|---|---|---|
+| Star model, binning | TGLC per 140 px tile, 3 hr bins | TGLC, 3 hr bins |
+| Temporal background | median of bins 1.5 to 5 days away | median of bins 1.5 to 3 days away ("donut") |
+| Spatial background | none | spatial high-pass filtering and column-median subtraction |
+| Scattered light | variance weights | bins dominated by scattered light discarded |
+| Kernel | the tile's ePSF centre kernel | Gaussian, sigma 0.8 pixel |
+| Normalization | analytic (independent bins) | scatter of random paths in the field, then within 50 px |
+| Threshold | the largest time-reversed peak (R = 13.31) | S/N 7 on the empirical scale; time-reversed control |
+| Vetting | orbit split | six 4-day segments with consistent flux; cross-sector orbit links |
+| Speed | 76 to 148 s per 256 px core on an RTX 4090 Laptop | 90 s per CCD and sector on an NVIDIA H200 |
+
+Two consequences, both measured or exact here:
+
+- **The empirical normalization is the missing term.** The analytic normalization assumes independent bins; the null
+  is 2.2 to 2.5 wide, so stage 2's score of 14.62 for WD81 is about (14.62 - 1.0) / 2.3 = 5.9 on an empirical scale,
+  against Han's 10.1 on the same body and data. The gap of about 1.7 in S/N is the target of the background
+  variants ([PREDICTIONS-han-background.md](PREDICTIONS-han-background.md)).
+- **The flux scale of IN-2 rests on a flat stretch of the score curve.** Stage 2 set WD81_FLUX = 1.43 e/s by matching
+  injected scores, which run 14.4 to 14.6 from 0.025 to 0.05 times the old constant, so the match constrains the flux
+  weakly. Han's photometry gives 0.81 +- 0.08 e/s and the TESS zero point about 0.95 e/s; IN-2's multiples of WD81 are
+  therefore multiples of 1.43 e/s, about 1.5 to 1.8 times WD81's measured flux.
