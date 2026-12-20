@@ -14,7 +14,9 @@ Written 2026-12-20, before the push; the commit that adds this file precedes the
   `--timeout 7200`. Free tier under the standing approval for Kaggle sessions below 12 hours and the owner's
   2026-12-20 approval of short, non-overlapping Kaggle items; the account showed 0.0 of 30 GPU hours used and no
   running kernel before the push.
-- **Cost.** Expected 30 to 60 minutes of one GPU session, at most 2 hours by the timeout; no credits.
+- **Cost.** Expected 30 to 60 minutes of one GPU session, at most 2 hours by the timeout; no credits. The driver
+  gives all modes 5,400 s (`--budget`), leaving the rest of the 7,200 s timeout to the kernel's setup, and writes
+  `modes.json` after every mode.
 - **What leaves the machine.** The bench, this driver, `modular_echelon.py`, `qrng_seeds.py` and the QRNG adapter
   scripts it imports, and the kernel files `kaggle_run.py` always bundles: public repository code, no data.
 
