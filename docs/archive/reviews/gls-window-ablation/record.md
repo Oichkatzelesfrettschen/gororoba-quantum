@@ -22,3 +22,14 @@ tree; the Advisor reads last. The hosted Codex round is omitted (owner, 2026-12-
 | agy | Skeptic: sector 19 has an offset track above it at both windows | survives: stated (5.80 against 4.51, 6.51 against 5.17) |
 | agy | Conjecture: the pooled MAD collapses when one side holds far fewer samples; falsifier: variance ratio against min(n_left, n_right) over offset tracks | open: per-pixel counts are not retained; carried to the minimum-sample work |
 | Savant | Conjecture: every gap between 1.5 and 5 days leaves a run of single-sided bins with sub-median variances | open, as above |
+
+## Advisor
+
+| Item | Disposition |
+|---|---|
+| The repair diff 2e7d7b66f..HEAD (new `contrib` rows, rewritten gap-edge section) needs a reader | done: the agy pass below |
+| The PR body describes the old `contrib` and an unqualified GW-3 | survives: body rewritten |
+| Do the offset tracks share the sector 73 gap-edge variances? | measured: `gapvar` writes `gls-window/gap-variance.tsv`; they do in part (offset median 0.42 and 0.35), and the forward sits below their lower quartile, so the text now says the score concentrates on bins whose variance is low for every track and lowest for the forward |
+| The minimum-sample rule, the variance floor and a gap-aware variance | carried to a ledger row, outside this PR |
+| T3 offers further readers, and the merge is the owner's | asked through the question tool |
+

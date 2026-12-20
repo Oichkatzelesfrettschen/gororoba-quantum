@@ -42,8 +42,11 @@ of weights and null alone. The 2010 WD81 forward tracks split on the gap-edge de
 days, the largest single-bin share is 0.62 of 21.3 at 3.0 days and 0.56 of 19.7 at 5.0 days. In sector 73 the
 largest shares cluster 1.6 to 2.7 days after the end of its 6.4 day gap, in bins whose variance is 0.04 to 0.24
 times the median, at both windows: four of the five largest shares at 3.0 days (3.99 of 18.7) and all five at 5.0
-days (3.80 of 13.1). The sector 73 scores of 3.36 and 4.49 therefore rest in part on gap-edge weights (hypothesis:
-underestimated variance, not flux). Sector 19 is the one 2010 WD81 field whose score these diagnostics do not trace
+days (3.80 of 13.1). The offset tracks share low variances in that stretch (`gls-window/gap-variance.tsv`, from `gapvar`: median
+0.42 and 0.35 of each track's median at 3.0 and 5.0 days, over +8.5 to +9.8 days), so the calibrated null carries
+part of the gap-edge weighting; the forward's 0.25 and 0.15 sit below the offsets' lower quartile (0.29 and 0.25).
+The sector 73 scores of 3.36 and 4.49 thus concentrate on a few gap-edge bins whose variance is low for every track
+and lowest for the forward (hypothesis: underestimated variance, not flux). Sector 19 is the one 2010 WD81 field whose score these diagnostics do not trace
 to gap-edge bins, and one of its 84 offset tracks still scores above it at both windows (IVW offset maximum 5.80
 against 4.51, and 6.51 against 5.17). A minimum-sample rule, a gap-aware variance, and the size of the 1e-6 variance
 floor each need their own prediction.

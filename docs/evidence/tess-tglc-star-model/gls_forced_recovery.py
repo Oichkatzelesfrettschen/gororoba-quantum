@@ -12,6 +12,8 @@ Subcommands, run on the compute workstation from the repository's Python environ
   drift OUT S1,S2,...      quartiles of the Walsh drift ratio over each sector's 84 offset tracks, and the forward's
   contrib NPZ TRACK        one track's S/N, its five largest per-bin shares and the bins within 0.5 d of mid-sector,
                            each with its variance over the track median
+  gapvar NPZ LO HI         median bin variance over the track median in [LO, HI] days from mid-sector, forward
+                           beside the offset quartiles
   fluxscale OUT SECTOR     cadence count and spacing, ePSF grid sum, median cube flux and forward amplitude x grid sum
 PREDICTIONS-gls-walsh.md holds the forecast, committed before any run. The track map holds every worker's copy of the
 residual cube: sector 59 and 73 runs at 32 workers reached the 16 GiB cap of a5-run, and GOROROBA_WORKERS=12 fits.
@@ -276,6 +278,26 @@ def contrib(npz, track):
         print(f"{t[i] - mid:+.3f}\t{share[i]:.3f}\t{ratio:.4f}\t{amps[i] / np.sqrt(variances[i]):.2f}")
 
 
+def gapvar(npz, lo, hi):
+    """Compare the bin variances of the forward track with the offset tracks inside one stretch of time.
+
+    For each track the statistic is the median, over its bins whose time from mid-sector lies in [lo, hi] days, of the
+    bin variance over that track's median bin variance; the forward value is printed beside the quartiles over the
+    offset tracks.
+    """
+    loaded = np.load(npz)
+    variances, t = loaded["variances"], loaded["time"]
+    mid = 0.5 * (t[0] + t[-1])
+    inside = (t - mid >= lo) & (t - mid <= hi)
+    ratios = []
+    for row in variances[: len(OFFSETS)]:
+        ok = np.isfinite(row) & (row > 0)
+        ratios.append(float(np.median(row[ok & inside] / np.median(row[ok]))) if (ok & inside).any() else np.nan)
+    offsets = np.array(ratios[1:])
+    q25, q50, q75 = np.nanquantile(offsets, [0.25, 0.5, 0.75])
+    print(f"{npz}\t{lo:+.3f}\t{hi:+.3f}\t{int(inside.sum())}\t{ratios[0]:.4f}\t{q25:.4f}\t{q50:.4f}\t{q75:.4f}")
+
+
 def main():
     command, *args = sys.argv[1:] or [""]
     if command in ("tno2", "ed138") and len(args) in (2, 3):
@@ -289,6 +311,9 @@ def main():
         nulltrend(args)
     elif command == "drift" and len(args) == 2:
         drift(Path(args[0]).resolve(), [int(v) for v in args[1].split(",")])
+    elif command == "gapvar" and len(args) == 3:
+        print("npz\tfrom_mid_days\tto_mid_days\tbins\tforward_ratio\toffset_q25\toffset_median\toffset_q75")
+        gapvar(args[0], float(args[1]), float(args[2]))
     elif command == "contrib" and len(args) == 2:
         contrib(args[0], int(args[1]))
     elif command == "fluxscale" and len(args) == 2:
