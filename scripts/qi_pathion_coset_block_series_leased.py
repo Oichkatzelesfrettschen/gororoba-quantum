@@ -64,16 +64,15 @@ def submit_gated_batch(
             except BlockingIOError:
                 raise SystemExit(f"another --submit-next holds {series_dir.name}") from None
         hardware = series_dir.name == hardware_series
-        # The gate builds its own client only after its local refusals pass, as the pinned gate does, so a refused or
-        # dry call reads no token here.
+        if hardware and client is None:
+            import qi_platform
+
+            client = qi_platform.Client()
         run_dir, receipt = gate(series_dir, runs, approval, control, True, client)
         if dry:
             return run_dir, receipt
         import qi_platform
         import qi_platform_leased
-
-        if hardware and client is None:
-            client = qi_platform.Client()
 
         batch = receipt["batch"]
         first = json.loads((series_dir / batch / "cases.json").read_text(encoding="utf-8"))
