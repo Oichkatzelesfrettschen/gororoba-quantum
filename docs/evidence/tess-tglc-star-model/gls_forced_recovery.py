@@ -5,7 +5,12 @@ Subcommands, run on the compute workstation from the repository's Python environ
   ed138 CONTROLS SECTOR    the ED138 control in CONTROLS/SECTOR (sector 39 from CONTROLS/../raw) -> same files there
   combine OUT S1,S2,...    concatenate the sectors' bins per track -> OUT/gls-combined.tsv
   score TSV...             calibrated scores of each table against its 84 offset tracks, with its NaN track count
-PREDICTIONS-gls-walsh.md holds the forecast, committed before any run.
+  nulltrend TSV...         per table and statistic, the Spearman correlation of offset S/N with |offset| and the
+                           median offset S/N within 16 px and beyond 32 px
+  drift OUT S1,S2,...      quartiles of the Walsh drift ratio over each sector's 84 offset tracks, and the forward's
+  fluxscale OUT SECTOR     cadence count and spacing, ePSF grid sum, median cube flux and forward amplitude x grid sum
+PREDICTIONS-gls-walsh.md holds the forecast, committed before any run. The track map holds every worker's copy of the
+residual cube: sector 59 and 73 runs at 32 workers reached the 16 GiB cap of a5-run, and GOROROBA_WORKERS=12 fits.
 """
 
 from __future__ import annotations
@@ -184,6 +189,59 @@ def score(tables):
         print("\t".join([table, *(str(result[k]) if isinstance(result[k], int) else f"{result[k]:.3f}" for k in keys)]))
 
 
+def nulltrend(tables):
+    print("table\tstatistic\tspearman_abs_offset\tmedian_within_16px\tmedian_beyond_32px")
+    for table in tables:
+        rows = [line.split("\t") for line in Path(table).read_text().splitlines()[1:]]
+        offsets = [r for r in rows if r[0] == "forward" and float(r[1]) != 0.0]
+        distance = np.array([abs(float(r[1])) for r in offsets])
+        for column, name in ((4, "ivw"), (6, "walsh")):
+            snr = np.array([float(r[column]) for r in offsets])
+            keep = np.isfinite(snr)
+            ranks = [np.argsort(np.argsort(v[keep])).astype(float) for v in (distance, snr)]
+            rho = float(np.corrcoef(*ranks)[0, 1])
+            near = float(np.median(snr[keep & (distance <= 16)]))
+            far = float(np.median(snr[keep & (distance > 32)]))
+            print(f"{table}\t{name}\t{rho:.3f}\t{near:.3f}\t{far:.3f}")
+
+
+def drift(out, sectors):
+    print("sector\toffsets\tdrift_q25\tdrift_median\tdrift_q75\tforward_drift")
+    for n in sectors:
+        loaded = np.load(out / str(n) / "gls.npz")
+        amps, variances = loaded["amplitudes"], loaded["variances"]
+        ratios = []
+        for i in range(1, len(OFFSETS)):
+            try:
+                ratios.append(walsh_hadamard_null_calibration(amps[i], variances[i]).drift_ratio)
+            except ValueError:
+                continue
+        forward = walsh_hadamard_null_calibration(amps[0], variances[0]).drift_ratio
+        q25, q50, q75 = np.quantile(ratios, [0.25, 0.5, 0.75])
+        print(f"{n}\t{len(ratios)}\t{q25:.3f}\t{q50:.3f}\t{q75:.3f}\t{forward:.3f}")
+
+
+def fluxscale(out, n):
+    import tno2_forced_recovery as tf
+
+    src = tf.source(out, n)
+    if src is None:
+        raise SystemExit(f"sector {n}: square leaves the science pixels")
+    _, grid = residual(src)
+    science = np.array(src.flux, dtype=float)
+    science[np.broadcast_to(np.asarray(src.pixel_mask, dtype=bool), science.shape)] = np.nan
+    loaded = np.load(out / str(n) / "gls.npz")
+    ivw = ivw_matched_amplitude(loaded["amplitudes"][0], loaded["variances"][0])
+    print(
+        "sector\tcadences\tcadence_days\tgrid_sum\tgrid_max\tmedian_cube_flux\tforward_amplitude\tamplitude_x_grid_sum"
+    )
+    print(
+        f"{n}\t{len(src.time)}\t{float(np.median(np.diff(src.time))):.6f}\t{float(grid.sum()):.6g}\t"
+        f"{float(grid.max()):.6g}\t{float(np.nanmedian(science)):.6g}\t{ivw.amplitude:.6g}\t"
+        f"{ivw.amplitude * float(grid.sum()):.6g}"
+    )
+
+
 def main():
     command, *args = sys.argv[1:] or [""]
     if command in ("tno2", "ed138") and len(args) == 2:
@@ -192,9 +250,16 @@ def main():
         combine(Path(args[0]).resolve(), [int(v) for v in args[1].split(",")])
     elif command == "score" and args:
         score(args)
+    elif command == "nulltrend" and args:
+        nulltrend(args)
+    elif command == "drift" and len(args) == 2:
+        drift(Path(args[0]).resolve(), [int(v) for v in args[1].split(",")])
+    elif command == "fluxscale" and len(args) == 2:
+        fluxscale(Path(args[0]).resolve(), int(args[1]))
     else:
         raise SystemExit(
             "usage: gls_forced_recovery.py tno2 OUT SECTOR | ed138 CONTROLS SECTOR | combine OUT S1,S2 | score TSV..."
+            " | nulltrend TSV... | drift OUT S1,S2 | fluxscale OUT SECTOR"
         )
 
 

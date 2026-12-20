@@ -68,13 +68,15 @@ one-sided p-value of 1/85 only for exchangeable tracks, and these two cells were
 tables), which bounds the smaller p-value at 8/85, about 0.09, before any allowance for the shared bins. The 84 offsets also
 sample one curve at 40/41 px spacing inside an 11 px patch; offsets at least 11 px apart number about eight, which
 bounds a rank-1 p-value near 1/9 per cell. The offset
-tracks show no S/N trend with distance from the path (Spearman rank correlation within (-0.14, 0.19) in every table),
+tracks show no S/N trend with distance from the path (Spearman rank correlation within (-0.14, 0.19) in every table,
+`gls-walsh/null-trend.tsv`),
 which leaves exchangeability open rather than shown. The refutation of G-W4 holds by its pre-registered threshold;
 the rank readings do not separate 2010 WD81 from its offset null in these spent sectors.
 
-The sector 59 offset null is biased: its offset tracks' raw IVW S/N has median about -11 near and far from the path,
-against medians between -1.5 and 0.6 elsewhere, and the Walsh medians are about -3. A low-sequency drift does not explain
-it: the offset tracks' Walsh drift ratio is lowest in sector 59 (median 1.42, against 1.78 and 1.67). Hypothesis: a
+The sector 59 offset null is biased: its offset tracks' raw IVW S/N has median -11.5 within 16 px of the path and
+-12.6 beyond 32 px, against medians between -1.6 and 0.1 elsewhere, and the Walsh medians are -2.7 and -3.1. A low-sequency drift does not explain
+it: the offset tracks' Walsh drift ratio is lowest in sector 59 (median 1.42, against 1.78 and 1.67;
+`gls-walsh/drift-ratio.tsv`). Hypothesis: a
 residual constant along each track, which enters the IVW sum and cancels in every Walsh control; the median residual
 flux in each sector's background annulus is its test (review record,
 docs/archive/reviews/tno2-gls-walsh-optimizer/record.md).

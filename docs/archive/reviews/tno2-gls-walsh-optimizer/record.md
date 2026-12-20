@@ -97,10 +97,10 @@ DeepSeek did not run: the OpenCode Zen free limit refused both at 00:56 and 01:1
 
 ### Exchangeability and the sector 59 null (measured from the committed tables)
 
-The raw offset S/N shows no trend with distance from the track: Spearman rank correlation of S/N with |offset| lies
-within (-0.14, 0.19) for both statistics in all six tables. The sector 59 offsets are biased: their raw IVW S/N has
-median -10.6 within 16 px of the track and -11.0 beyond 32 px, against medians between -1.5 and 0.6 in the other four
-fields; the Walsh medians are -2.7 and -3.1. A residual that is constant along each track enters the IVW sum and
+`gls_forced_recovery.py nulltrend` writes `gls-walsh/null-trend.tsv`. The raw offset S/N shows no trend with distance
+from the track: the Spearman rank correlation of S/N with |offset| lies within (-0.14, 0.19) for both statistics in all
+six tables. The sector 59 offsets are biased: their raw IVW S/N has median -11.5 within 16 px of the track and -12.6
+beyond 32 px, against medians between -1.6 and 0.1 in the other four fields; the Walsh medians are -2.7 and -3.1. A residual that is constant along each track enters the IVW sum and
 cancels in the Walsh controls under uniform weights (`walsh_hadamard_null_calibration` docstring), which matches the
 pattern.
 
@@ -109,8 +109,8 @@ scatter) per offset track, from the retained per-bin amplitudes of sectors 19, 5
 sector 59 and below 1.5 in sectors 19 and 73. Against: comparable medians across the three sectors, which returns the
 cause to the flux-normalization hypothesis of the results record.
 
-Result (workstation, code at 93396d9b6 on the retained per-bin amplitudes, 2026-12-20 01:18 UTC): the offset tracks'
-`drift_ratio` has median 1.78 (quartiles 1.38 and 2.86) in sector 19, 1.42 (1.12 and 1.75) in sector 59 and 1.67
+Result (workstation, on the retained per-bin amplitudes, 2026-12-20 01:18 UTC; `gls_forced_recovery.py drift` writes
+the same values to `gls-walsh/drift-ratio.tsv`): the offset tracks' `drift_ratio` has median 1.78 (quartiles 1.38 and 2.86) in sector 19, 1.42 (1.12 and 1.75) in sector 59 and 1.67
 (1.42 and 2.12) in sector 73. The prediction fails: sector 59 has the lowest median, so no low-sequency drift
 concentrates there, and the conjecture as stated is refuted. Read after the result: a residual exactly constant along a
 track enters `W[0]` alone and cancels in every control, low and high, so `drift_ratio` cannot see it, and the test
@@ -118,4 +118,18 @@ refutes a drifting residual only. A constant negative residual along the sector 
 the sign pattern (IVW offset median about -11, Walsh about -3, their ratio near the factor by which the IVW standard
 errors understate the scatter); the median residual flux in each sector's background annulus separates it from the
 flux-normalization hypothesis.
+
+### Flux-scale check of sector 59 (prediction, written before the run)
+
+`gls_forced_recovery.py fluxscale` re-fits the star model of each sector (19, 59, 73) and prints its cadence count
+and spacing, the sum and peak of the median 23x23 ePSF grid, the median science-pixel flux of the cube, and the
+forward IVW amplitude times the grid sum. `gls_track_amplitudes` samples that grid as the kernel without
+normalizing it, so the amplitude scales inversely with the grid.
+
+Prediction: the grid sum of sector 59 exceeds that of sector 19 by a factor in (6.8, 27) and that of sector 73 by a
+factor in (3.5, 14), the amplitude ratios 13.7 and 7.0 each within a factor 2, and the forward amplitude times the
+grid sum agrees across the three sectors within a factor 2. Then the sectors do not share an amplitude unit, the
+concatenated combination row is void, and renormalization waits for a later change. Against: grid sums within a
+factor 1.5 of each other, which moves the cause to the cube flux (median science-pixel flux and cadence) printed
+beside them.
 
