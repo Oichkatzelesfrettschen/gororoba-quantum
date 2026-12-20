@@ -175,9 +175,12 @@ def gpu_residual(src, batch=16):
             weights[row] = np.nan
             continue
         drop |= flux < _low_flux_threshold(flux, ~drop)
-        keep = ~drop & np.isfinite(flux)
-        scaler = np.abs(flux[keep]) ** flux.dtype.type(1.4) if np.issubdtype(flux.dtype, np.floating) else None
-        weights[row, :npix][keep] = 1.0 / np.asarray(scaler, dtype=np.float64)
+        power = flux.dtype.type(1.4) if np.issubdtype(flux.dtype, np.floating) else 1.4
+        with np.errstate(divide="ignore"):
+            weight = 1.0 / np.asarray(np.abs(flux) ** power, dtype=np.float64)
+        # _fit_linear_model drops a row whose scaled value or matrix entries are not finite; a zero weight drops it.
+        keep = ~drop & np.isfinite(flux) & np.isfinite(weight)
+        weights[row, :npix][keep] = weight[keep]
         values[row, :npix][keep] = flux[keep]
         weights[row, npix:] = 1.0
     a_gpu = torch.from_numpy(matrix).to("cuda")
@@ -719,7 +722,7 @@ def admit_cmd(binned, out, evidence):
         need = [max(2.0, 0.5 * value * math.sqrt(s)) for s in (share, 1.0 - share)]
         vetted = float(row["orbit1"]) >= need[0] and float(row["orbit2"]) >= need[1]
         name, distance = nearest(row)
-        ident = f"recovery of {name}" if distance <= 2.0 else "new candidate"
+        ident = "unvetted" if not vetted else f"recovery of {name}" if distance <= 2.0 else "new candidate"
         lines.append(
             f"{row['core']}\t{row['column']}\t{row['row']}\t{value:.3f}\t{row['other']}\t{row['delta_au']}\t"
             f"{row['v_east_au_day']}\t{row['v_north_au_day']}\t{int(np.sum(reverse > value))}\t"
@@ -772,6 +775,8 @@ def admit_cmd(binned, out, evidence):
     print(f"forward robust peaks above R: {candidates}")
     print("KA-1:", {n: (round(verdict[n][1], 2), verdict[n][1] > threshold) for n in KA1})
     print("KA-2:", {n: verdict[n][0]["rank"] if verdict[n][0] else None for n in KA2})
+    ratios = {b["name"]: verdict[b["name"]][1] / float(b["predicted_score"]) for b in known if b["name"] in verdict}
+    print("KA-3 (score / S within 0.5 to 2):", {n: round(r, 3) for n, r in ratios.items() if np.isfinite(r)})
     print("KA-4:", {n: bool(verdict[n][0]) and verdict[n][1] > threshold for n in FAINT})
     for factor in sorted(tally):
         print(f"IN-1 factor {factor}: {sum(tally[factor])} of {len(tally[factor])} recovered")
