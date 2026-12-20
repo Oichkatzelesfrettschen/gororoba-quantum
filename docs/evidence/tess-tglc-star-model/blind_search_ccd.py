@@ -11,6 +11,7 @@ Subcommands, run on the compute workstation from the repository's Python environ
   mosaic BINNED OUT               the full-CCD residual cube, each pixel from the tile whose centre is nearest
                                   -> OUT/mosaic.npy, OUT/grids.npy
   gpucheck                        the GPU stack against shift_sum on a random cube
+  gcleancheck BINNED OUT I J      the GPU window medians against clean_cube on core I, J
   search BINNED OUT MODE [I J]    MODE forward, reverse or inject: the core squares (all 64, or core I, J) searched on
                                   the GPU -> OUT/search-MODE/core-I-J.tsv and .npz
 
@@ -34,6 +35,7 @@ import blind_search_s19 as s19  # noqa: E402
 import remote_field_photometry as rfp  # noqa: E402
 
 from tess.blind_search import (  # noqa: E402
+    MAD_TO_SIGMA,
     apparent_radec,
     centre_kernel,
     clean_cube,
@@ -399,6 +401,78 @@ def gpucheck():
         raise SystemExit("the GPU stack disagrees with shift_sum")
 
 
+def _gpu_nanmedian(x):
+    """numpy.nanmedian over axis 0: the mean of the two middle finite-or-infinite samples, NaN for no sample."""
+    torch = __import__("torch")
+    ordered = torch.sort(x, 0).values
+    count = (~torch.isnan(x)).sum(0, keepdim=True)
+    low = torch.gather(ordered, 0, torch.clamp((count - 1) // 2, min=0))
+    high = torch.gather(ordered, 0, torch.clamp(count // 2, min=0))
+    return torch.where(count > 0, (low + high) / 2, torch.nan)[0]
+
+
+def gpu_clean_cube(a, t, *, t_min_days=1.5, t_max_days=5.0, variance_floor=1e-6, min_side_samples=1):
+    """tess.blind_search.clean_cube with its window medians on the GPU; torch.sort puts NaN after every number."""
+    import torch
+
+    if a.ndim != 3 or len(t) != a.shape[0] or not (np.isfinite(t).all() and np.all(np.diff(t) > 0)):
+        raise ValueError("inconsistent cube and time geometry")
+    if min_side_samples < 1 or not variance_floor > 0:
+        raise ValueError("invalid window rule")
+    cube = torch.from_numpy(np.asarray(a, dtype=np.float64)).to("cuda")
+    finite = torch.isfinite(cube)
+    residual = np.full(a.shape, np.nan, dtype=np.float64)
+    variance = np.full(a.shape, np.nan, dtype=np.float64)
+    for index in range(len(t)):
+        lag = t - t[index]
+        window = (np.abs(lag) >= t_min_days) & (np.abs(lag) <= t_max_days)
+        left, right = window & (lag < 0), window & (lag > 0)
+        if left.sum() < min_side_samples or right.sum() < min_side_samples:
+            continue
+        support = (
+            finite[index]
+            & (finite[torch.from_numpy(left).to("cuda")].sum(0) >= min_side_samples)
+            & (finite[torch.from_numpy(right).to("cuda")].sum(0) >= min_side_samples)
+        )
+        if not bool(support.any()):
+            continue
+        samples = cube[torch.from_numpy(window).to("cuda")]
+        background = _gpu_nanmedian(samples)
+        mad = MAD_TO_SIGMA * _gpu_nanmedian(torch.abs(samples - background))
+        support_np, mad_np = support.cpu().numpy(), mad.cpu().numpy()
+        positive = mad_np[support_np & (mad_np > 0)]
+        if positive.size == 0:
+            continue
+        floor = variance_floor * float(np.median(positive * positive))
+        residual[index][support_np] = (cube[index] - background).cpu().numpy()[support_np]
+        variance[index][support_np] = np.maximum(mad_np[support_np] ** 2, floor)
+    return residual, variance
+
+
+def _core_cube(binned, out, i, j):
+    import json
+
+    record = json.loads((Path(binned) / "bins.json").read_text())
+    (c0, c1), (r0, r1) = record["columns"], record["rows"]
+    _, _, sx0, sx1, sy0, sy1 = core_geometry(i, j, c1 - c0 + 1, r1 - r0 + 1)
+    times = np.load(Path(binned) / "time.npy")
+    return np.array(np.load(Path(out) / "mosaic.npy", mmap_mode="r")[:, sy0:sy1, sx0:sx1], dtype=np.float64), times
+
+
+def gcleancheck(binned, out, i, j):
+    """gpu_clean_cube against clean_cube on one core's cube."""
+    cube, times = _core_cube(binned, out, i, j)
+    start = time.time()
+    gpu = gpu_clean_cube(cube, times, min_side_samples=MIN_SIDE_SAMPLES, variance_floor=VARIANCE_FLOOR)
+    middle = time.time()
+    cpu = clean_cube(cube, times, min_side_samples=MIN_SIDE_SAMPLES, variance_floor=VARIANCE_FLOOR)
+    for name, x, y in (("residual", gpu[0], cpu[0]), ("variance", gpu[1], cpu[1])):
+        same = np.array_equal(np.isnan(x), np.isnan(y))
+        live = ~np.isnan(y)
+        print(name, "NaN masks equal", same, "max |GPU - CPU|", float(np.max(np.abs(x[live] - y[live]))), sep="\t")
+    print(f"GPU {middle - start:.1f} s, CPU {time.time() - middle:.1f} s")
+
+
 def core_geometry(i, j, nx, ny):
     cx0, cy0 = i * CORE, j * CORE
     return (
@@ -460,7 +534,7 @@ def search_core(binned, out, mode, i, j):
         times, cube = 2.0 * t0 - times[::-1], cube[::-1].copy()
         tess = s19.tess_positions(Path(out), SECTOR, times)
     split = int(np.argmax(np.diff(times))) + 1
-    residual, variance = clean_cube(cube, times, min_side_samples=MIN_SIDE_SAMPLES, variance_floor=VARIANCE_FLOOR)
+    residual, variance = gpu_clean_cube(cube, times, min_side_samples=MIN_SIDE_SAMPLES, variance_floor=VARIANCE_FLOOR)
     f, w = matched_filter(residual, variance, centre_kernel(grid))
     u = score_images(f, w)
     support = (w > 0).astype(np.float64)
@@ -575,6 +649,8 @@ def main():
         mosaic_cmd(*args)
     elif command == "gpucheck" and not args:
         gpucheck()
+    elif command == "gcleancheck" and len(args) == 4:
+        gcleancheck(args[0], args[1], int(args[2]), int(args[3]))
     elif command == "search" and len(args) in (3, 5):
         cores = [(int(args[3]), int(args[4]))] if len(args) == 5 else [(i, j) for j in range(8) for i in range(8)]
         search_cmd(args[0], args[1], args[2], cores)
