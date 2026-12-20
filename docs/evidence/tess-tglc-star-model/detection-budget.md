@@ -44,9 +44,13 @@ Horizons track at row offsets of 12 to 36 pixels before the background step, and
 | 143991 (21.65) | 7,1 | 1.01 e/s | 3.07 | 5.28, 6.01 | 11.20, 11.64 | -2.03 to 0.14 | noise and background: plain stacks of -500 to -2100 on every row; copies at catalog flux score 5 to 6 |
 
 - Chaos is findable in principle and lies at the threshold; a narrower null finds it.
-- 2018 RW137's own flux is missing on its predicted track while the spot passes copies; the discriminating checks are
-  a forced score over track offsets of up to 3 pixels and rate offsets of up to 10 percent (an ephemeris offset), and
-  the Horizons 3-sigma uncertainty of its position (hypothesis: a poorly constrained orbit or a fainter V).
+- 2018 RW137's own flux is missing on its predicted track while the spot passes copies. **Measured:** a forced scan
+  over pixel offsets of -3 to 3 in both axes and rate scales of 0.90 to 1.10 (245 trials) peaks at the nominal track
+  itself (4.99 at offset 0, 0 and scale 1.00), and the same scan on six empty rows beside it peaks at 1.3 to 6.6, so
+  the ephemeris (MPC orbit, condition code 3, 47 observations, 2018 to 2026; Horizons gives no 3-sigma) places the
+  body within a pixel and its TESS-band flux is about 0.4 of the V-scaled value. Hypothesis: the V-to-TESS-band
+  conversion carries WD81's color, so a body bluer than WD81, or one whose catalog H is too bright, reads fainter;
+  a published color or a red-band magnitude for 2018 RW137 decides it.
 - 143991's core carries a large negative background on every row (hypothesis: a bright-star halo or the CCD edge at
   column 1990); copies at its catalog flux score only 5 to 6 there, so the miss is the spot's noise, not the search.
 - One 2x copy beside RW137 at row -24 returns -0.06 e/s: a localized loss (hypothesis: a masked or saturated star).
