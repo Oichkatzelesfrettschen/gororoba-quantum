@@ -29,15 +29,15 @@ scatter (1.4826 MAD) of the 84 offset S/N and the calibrated forward and reverse
 PREDICTIONS-gls-walsh.md defines both statistics and states G-W3 and G-W4 for "the calibrated forward score"
 without naming one; the table reads them on the IVW score, the first statistic the predictions define. The Walsh
 column gives the same overall verdicts with a different sector pattern: G-W3 holds (7.59 and 6.48, reverses -1.09
-and 0.47), and G-W4 fails in sectors 19 and 59 and in the combination (4.90, 4.74 and 4.94, reverses inside
-(-3, 3)), while sector 73 scores 1.60.
+and 0.47), and G-W4 fails in sectors 19 and 59 (4.90 and 4.74, reverses inside (-3, 3)), while sector 73 scores 1.60; the
+combination (4.94) is void.
 
 | Prediction | Outcome |
 |---|---|
 | G-W1: offset IVW scatter above 2 in every field | holds: 3.1 to 12.5; the IVW standard errors understate the scatter of the offset tracks by these factors (hypothesis: spatially correlated residual and shared background bins, which per-pixel variances omit) |
 | G-W2: offset Walsh scatter above 1.5 in every field | holds: 2.2 to 5.0 |
 | G-W3: ED138 calibrated forward above 3, reverse within (-3, 3), sectors 39 and 66 | holds: 10.08 and 8.63, reverses -1.20 and 0.58 |
-| G-W4: 2010 WD81 calibrated forward below 3 in every sector and the combination | refuted: sector 19 scores 5.17 and sector 73 scores 3.36, each with its reverse inside (-3, 3); sector 59 (2.49) and the combination (2.68) stay below 3 |
+| G-W4: 2010 WD81 calibrated forward below 3 in every sector and the combination | refuted: sector 19 scores 5.17 and sector 73 scores 3.36, each with its reverse inside (-3, 3); sector 59 (2.49) stays below 3; the combination (2.68) is void, its sectors mixing amplitude units |
 
 The matched cleaner of tno2-forced-recovery.md gave partial-support forward scores of 1.42, 1.16 and 2.42 in the
 same sectors, from `paired_contrast` over the same 84 offset tracks. The GLS calibrated score is a different
@@ -62,7 +62,7 @@ score of each field and the number of offset tracks whose S/N reaches the forwar
 | 2010 WD81 combined | 2.68 | 2.68 | 1 | 4.94 | 3.48 | 0 |
 
 ED138 tops all 84 offsets on both statistics in both sectors. 2010 WD81 tops them only on the Walsh statistic in
-sector 19 and in the combination, which reuses sector 19's 165 bins; on the IVW statistic an offset track reaches or
+sector 19 and in the void combination, which reuses sector 19's 165 bins; on the IVW statistic an offset track reaches or
 passes it in every table, and in sector 19 one offset scores 6.51 against the forward 5.17. A rank of 1 in 85 is a
 one-sided p-value of 1/85 only for exchangeable tracks, and these two cells were read from 8 (two statistics, four
 tables), which bounds the smaller p-value at 8/85, about 0.09, before any allowance for the shared bins. The 84 offsets also
@@ -83,13 +83,18 @@ docs/archive/reviews/tno2-gls-walsh-optimizer/record.md).
 
 ## The combination
 
-The concatenated combination weights each bin by its inverse variance. Sector 59 carries forward standard errors 12.5
-and 9.6 times smaller than sectors 19 and 73 (8.3e-8, 1.04e-6 and 7.9e-7) and amplitudes 13.7 and 7.0 times
-smaller, so it holds 98 percent of the weight, and the combination scores 2.68, close to sector 59 alone. Its variance model
-also understates its offset scatter most (12.3 times, against 3.9 and 4.2). Hypothesis: the amplitude scale of
-sector 59 differs from the other two through the flux normalization of its frames or of its ePSF grid, so the
-concatenated combination may mix units; the median ePSF kernel sum and the flux unit of each sector's cube, neither
-measured yet, separate the candidates. A combination of per-sector calibrated scores,
-(5.17 + 2.49 + 3.36) / sqrt(3) = 6.36, is a post hoc proposal from these same numbers (hypothesis): it needs a
-prediction and fields outside these three sectors before it carries weight, and the ED138 sectors 12, 93 and 104
-are the available controls.
+The concatenated combination is void: its three sectors do not share an amplitude unit. `gls_track_amplitudes`
+samples the fitted 23x23 ePSF grid as its kernel without normalizing it, and the grid of sector 59 sums to 15.8 and
+8.6 times the grids of sectors 19 and 73 (2.87e6, 1.82e5 and 3.35e5; `gls-walsh/flux-scale.tsv`, from
+`gls_forced_recovery.py fluxscale`). The forward amplitude times the grid sum agrees within 23 percent across the
+three sectors (3.72, 4.28 and 3.49), and the median science-pixel flux of the cubes agrees within 3 percent (235 to
+241), so the amplitude ratios of 13.7 and 7.0 come from the grid normalization, as predicted in the review record
+before the run. Inverse-variance weights scale with the square of that factor, which gave sector 59 its 98 percent of
+the weight; the combination's scores (IVW 2.68, Walsh 4.94) are reported in the tables only as computed and carry no
+verdict. A combination needs either a unit-normalized kernel or a combination of per-sector calibrated scores; the
+latter, (5.17 + 2.49 + 3.36) / sqrt(3) = 6.36, is a post hoc proposal from these same numbers (hypothesis) that needs
+a prediction and fields outside these three sectors, and the ED138 sectors 12, 93 and 104 are the available controls.
+
+Each per-sector S/N is unit-free, so the grid normalization leaves every per-sector score unchanged. The sector 59
+offset scatter (12.3 times its formal error, against 3.9 and 4.2) and its negative offset bias stay open (hypothesis:
+a residual constant along each track).

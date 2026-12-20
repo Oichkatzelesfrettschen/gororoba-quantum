@@ -133,3 +133,9 @@ concatenated combination row is void, and renormalization waits for a later chan
 factor 1.5 of each other, which moves the cause to the cube flux (median science-pixel flux and cadence) printed
 beside them.
 
+Result (workstation, unit a5-gls-fluxscale3, 2026-12-20 01:41 UTC; `gls-walsh/flux-scale.tsv`): grid sums 1.82e5,
+2.87e6 and 3.35e5 for sectors 19, 59 and 73, ratios 15.8 and 8.6; forward amplitude times grid sum 3.72, 4.28 and
+3.49; median science-pixel flux 235, 239 and 241; 190, 201 and 156 bins of 0.125 d. The prediction holds on all three
+counts: the combination row is void, and the per-sector scores stand. The grid normalization explains the amplitude
+scale and leaves the sector 59 offset scatter and bias, which are unit-free, open.
+
