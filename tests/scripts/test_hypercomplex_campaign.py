@@ -9,6 +9,20 @@ from hypercomplex_campaign import ROOT, analyze_batch, campaign_plan, execute, m
 from hypercomplex_cases import qi_cases, write_files
 
 
+@pytest.fixture(autouse=True)
+def _no_submission_reaches_the_provider(monkeypatch) -> None:
+    """Both submit routes refuse by default: qi_platform.submit holds no submit lease, and the leased route reaches
+    the provider unless a test replaces it."""
+    import qi_platform
+    import qi_platform_leased
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("a campaign test reached a submit route that no test replaced")
+
+    monkeypatch.setattr(qi_platform, "submit", refuse)
+    monkeypatch.setattr(qi_platform_leased, "submit", refuse)
+
+
 def test_plan_hashes_and_execution_approval(tmp_path) -> None:
     write_files(tmp_path, qi_cases(16384))
     plan = campaign_plan(tmp_path)
@@ -100,6 +114,7 @@ def test_pacing_wait_cannot_replace_approved_manifest(tmp_path, monkeypatch) -> 
 def test_campaign_passes_deadline_and_retains_preflight_refusal(tmp_path, monkeypatch) -> None:
     import hypercomplex_campaign
     import qi_platform
+    import qi_platform_leased
 
     write_files(tmp_path, qi_cases(16))
     approved = campaign_plan(tmp_path)["plan_sha256"]
@@ -112,7 +127,7 @@ def test_campaign_passes_deadline_and_retains_preflight_refusal(tmp_path, monkey
             raise RuntimeError("the submission must receive the campaign's absolute deadline")
         raise TimeoutError("execution deadline expired")
 
-    monkeypatch.setattr(qi_platform, "submit", expired)
+    monkeypatch.setattr(qi_platform_leased, "submit", expired)
     with pytest.raises(TimeoutError, match="deadline"):
         execute(tmp_path, "approved fixture", approved, 60)
     batch = sorted(tmp_path.glob("*/cases.json"))[0].parent
@@ -149,6 +164,7 @@ def test_measured_wave_requires_retained_shot_order(tmp_path, monkeypatch) -> No
 
 def test_execution_registers_explicit_nested_batch_container(tmp_path, monkeypatch) -> None:
     import qi_platform
+    import qi_platform_leased
 
     runs = tmp_path / "runs"
     campaign = runs / "order-acquisition"
@@ -161,7 +177,7 @@ def test_execution_registers_explicit_nested_batch_container(tmp_path, monkeypat
         qi_platform._write_json(args[0] / "submission-state.json", {"phase": "creating"}, exclusive=True)
         raise RuntimeError("stop before cloud")
 
-    monkeypatch.setattr(qi_platform, "submit", stop_before_cloud)
+    monkeypatch.setattr(qi_platform_leased, "submit", stop_before_cloud)
     with pytest.raises(RuntimeError, match="stop before cloud"):
         execute(campaign, "approved fixture", plan["plan_sha256"], 60)
     if len(qi_platform.run_directories(runs)) != 1:
@@ -175,6 +191,7 @@ def test_execution_registers_explicit_nested_batch_container(tmp_path, monkeypat
 
 def test_preflight_refusal_distinguishes_plans_from_acquisitions(tmp_path, monkeypatch) -> None:
     import qi_platform
+    import qi_platform_leased
 
     runs = tmp_path / "runs"
     campaign = runs / "order-acquisition"
@@ -186,7 +203,7 @@ def test_preflight_refusal_distinguishes_plans_from_acquisitions(tmp_path, monke
     def refuse_before_creation(*args, **kwargs):
         raise SystemExit("fixture admission refused")
 
-    monkeypatch.setattr(qi_platform, "submit", refuse_before_creation)
+    monkeypatch.setattr(qi_platform_leased, "submit", refuse_before_creation)
     with pytest.raises(SystemExit, match="admission refused"):
         execute(campaign, "approved fixture", plan["plan_sha256"], 60)
     if qi_platform.run_directories(runs):
@@ -200,6 +217,7 @@ def test_refusal_classification_observes_competing_creation_under_lock(tmp_path,
     from contextlib import contextmanager
 
     import qi_platform
+    import qi_platform_leased
 
     runs = tmp_path / "runs"
     campaign = runs / "order-acquisition"
@@ -220,7 +238,7 @@ def test_refusal_classification_observes_competing_creation_under_lock(tmp_path,
         raise SystemExit("fixture preflight refused")
 
     monkeypatch.setattr(qi_platform, "token_lock", competing_creation)
-    monkeypatch.setattr(qi_platform, "submit", refused)
+    monkeypatch.setattr(qi_platform_leased, "submit", refused)
     with pytest.raises(SystemExit, match="preflight refused"):
         execute(campaign, "approved fixture", plan["plan_sha256"], 60)
     if (first / "preflight-refusal.json").exists() or qi_platform.run_directories(runs) != [first]:
@@ -230,6 +248,7 @@ def test_refusal_classification_observes_competing_creation_under_lock(tmp_path,
 def test_campaign_collection_receives_original_absolute_deadline(tmp_path, monkeypatch) -> None:
     import hypercomplex_campaign
     import qi_platform
+    import qi_platform_leased
 
     write_files(tmp_path, qi_cases(16))
     approved = campaign_plan(tmp_path)["plan_sha256"]
@@ -246,7 +265,7 @@ def test_campaign_collection_receives_original_absolute_deadline(tmp_path, monke
             raise RuntimeError("collection lost the original absolute deadline")
         raise TimeoutError("deadline fixture stops before provider access")
 
-    monkeypatch.setattr(qi_platform, "submit", submitted)
+    monkeypatch.setattr(qi_platform_leased, "submit", submitted)
     monkeypatch.setattr(qi_platform, "collect", collected)
     with pytest.raises(TimeoutError, match="deadline fixture"):
         execute(tmp_path, "fixture approval", approved, 60)
@@ -254,6 +273,7 @@ def test_campaign_collection_receives_original_absolute_deadline(tmp_path, monke
 
 def test_pre_dispatch_checkpoint_is_a_refusal_and_uncertain_checkpoint_is_an_acquisition(tmp_path, monkeypatch) -> None:
     import qi_platform
+    import qi_platform_leased
 
     write_files(tmp_path, qi_cases(16))
     approved = campaign_plan(tmp_path)["plan_sha256"]
@@ -274,7 +294,7 @@ def test_pre_dispatch_checkpoint_is_a_refusal_and_uncertain_checkpoint_is_an_acq
         )
         raise qi_platform.RequestNotDispatched("deadline fixture")
 
-    monkeypatch.setattr(qi_platform, "submit", refused)
+    monkeypatch.setattr(qi_platform_leased, "submit", refused)
     with pytest.raises(qi_platform.RequestNotDispatched, match="deadline fixture"):
         execute(tmp_path, "fixture approval", approved, 60)
     first = sorted(tmp_path.glob("*/cases.json"))[0].parent
@@ -299,6 +319,7 @@ def test_pre_dispatch_checkpoint_is_a_refusal_and_uncertain_checkpoint_is_an_acq
 
 def test_unauthorized_first_request_remains_an_attempted_refusal(tmp_path, monkeypatch) -> None:
     import qi_platform
+    import qi_platform_leased
 
     write_files(tmp_path, qi_cases(16))
     approved = campaign_plan(tmp_path)["plan_sha256"]
@@ -322,7 +343,7 @@ def test_unauthorized_first_request_remains_an_attempted_refusal(tmp_path, monke
         )
         raise qi_platform.RequestRejectedBeforeRetry("POST", "/projects")
 
-    monkeypatch.setattr(qi_platform, "submit", rejected)
+    monkeypatch.setattr(qi_platform_leased, "submit", rejected)
     with pytest.raises(qi_platform.RequestRejectedBeforeRetry, match="401"):
         execute(tmp_path, "fixture approval", approved, 60)
     first = sorted(tmp_path.glob("*/cases.json"))[0].parent
