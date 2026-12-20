@@ -1919,6 +1919,13 @@
    "value": 60605,
    "record": "docs/evidence/outshift_qrng/draw-2026-10-27T154654Z.json",
    "index": 4
+  },
+  {
+   "path": "tests/test_tess_blind_search.py",
+   "name": "NULL_SEED",
+   "value": 46667,
+   "record": "docs/evidence/anu_qrng/draw-2026-10-18T083548Z.json",
+   "index": 0
   }
  ],
  "runtime": [

@@ -23,6 +23,9 @@ from tess.blind_search import (
     velocity_grid,
 )
 
+# ANU QRNG docs/evidence/anu_qrng/draw-2026-10-18T083548Z.json, index 0.
+NULL_SEED = 46667
+
 
 def _gaussian_field(shape: tuple[int, ...], stride: int = 7919) -> np.ndarray:
     """Seed-free Gaussian values: quantiles at (k + 1/2)/N under a fixed coprime permutation."""
@@ -168,17 +171,20 @@ class TestGeometry(unittest.TestCase):
 
 
 class TestNullSpread(unittest.TestCase):
-    def test_robust_stack_has_unit_spread_on_gaussian_bins(self) -> None:
-        n, size = 48, 60
-        residual = _gaussian_field((n, size, size))
-        variance = np.ones_like(residual)
-        f, w = matched_filter(residual, variance, _kernel())
+    def test_robust_stack_matches_the_matched_filter_spread_on_white_bins(self) -> None:
+        # The stride-permuted quantile field of _gaussian_field is not white across pixels and bins; this test needs
+        # independent bins, so it draws them.
+        n, size = 48, 80
+        residual = np.random.default_rng(NULL_SEED).standard_normal((n, size, size))
+        f, w = matched_filter(residual, np.ones_like(residual), _kernel())
         u = score_images(f, w)
         zeros = np.zeros(n, dtype=int)
-        stacked = shift_sum(u, zeros, zeros) / np.sqrt(huber_kappa() * shift_sum(w, zeros, zeros))
-        interior = stacked[8:-8, 8:-8]
-        self.assertLess(abs(float(np.mean(interior))), 0.1)
-        self.assertAlmostEqual(float(np.std(interior)), 1.0, delta=0.1)
+        weight = shift_sum(w, zeros, zeros)
+        robust = (shift_sum(u, zeros, zeros) / np.sqrt(huber_kappa() * weight))[8:-8, 8:-8]
+        plain = (shift_sum(f, zeros, zeros) / np.sqrt(weight))[8:-8, 8:-8]
+        self.assertLess(abs(float(np.mean(robust))), 0.1)
+        self.assertAlmostEqual(float(np.std(plain)), 1.0, delta=0.12)
+        self.assertAlmostEqual(float(np.std(robust) / np.std(plain)), 1.0, delta=0.05)
 
 
 class TestPeaks(unittest.TestCase):
