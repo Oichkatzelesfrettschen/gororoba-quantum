@@ -37,7 +37,7 @@ sys.path.insert(0, str(HERE.parents[2] / "gororoba_quantum"))
 import parallel  # noqa: E402
 from tess.dyadic_calibration import ivw_matched_amplitude, walsh_hadamard_null_calibration  # noqa: E402
 from tess.effective_psf import get_psf  # noqa: E402
-from tess.gls_photometry import gls_track_amplitudes, huber_track_amplitude  # noqa: E402
+from tess.gls_photometry import HUBER_C, gls_track_amplitudes, huber_track_amplitude  # noqa: E402
 from tess.star_subtract import fit_cube, subtract_star_model  # noqa: E402
 
 OFFSETS = np.r_[0.0, np.linspace(-48, -8, 42), np.linspace(8, 48, 42)]
@@ -339,6 +339,26 @@ def robust(npzs):
         print("\t".join([npz, *cells]))
 
 
+def clipfrac(npzs):
+    """Fraction of bins beyond the Huber constant on the forward track and over the 84 offset tracks of each field."""
+
+    def fraction(a, v):
+        ok = np.isfinite(a) & np.isfinite(v) & (v > 0)
+        a, v = a[ok], v[ok]
+        fit = huber_track_amplitude(a, v)
+        r = (a - fit.amplitude) / np.sqrt(v)
+        x = r / (1.4826 * np.median(np.abs(r - np.median(r))))
+        return float(np.mean(np.abs(x) > HUBER_C))
+
+    print("npz\tforward\toffset_median\toffset_q90")
+    for npz in npzs:
+        loaded = np.load(npz)
+        amps, variances = loaded["amplitudes"], loaded["variances"]
+        offsets = [fraction(amps[k], variances[k]) for k in range(1, len(OFFSETS))]
+        forward = fraction(amps[0], variances[0])
+        print(f"{npz}\t{forward:.3f}\t{np.median(offsets):.3f}\t{np.quantile(offsets, 0.9):.3f}")
+
+
 def fluxcombine(npzs):
     """Inverse-variance combination of per-sector forward amplitudes, each corrected by its offset-track null.
 
@@ -397,6 +417,8 @@ def main():
         contrib(args[0], int(args[1]))
     elif command == "robust" and args:
         robust(args)
+    elif command == "clipfrac" and args:
+        clipfrac(args)
     elif command == "fluxcombine" and len(args) >= 2:
         fluxcombine(args)
     elif command == "fluxscale" and len(args) == 2:
@@ -405,7 +427,7 @@ def main():
         raise SystemExit(
             "usage: gls_forced_recovery.py tno2 OUT SECTOR [T_MAX [STEM]] | ed138 CONTROLS SECTOR [T_MAX [STEM]]"
             " | combine OUT S1,S2 | score TSV... | nulltrend TSV... | drift OUT S1,S2 | contrib NPZ TRACK"
-            " | gapvar NPZ LO HI | robust NPZ... | fluxscale OUT SECTOR | fluxcombine NPZ..."
+            " | gapvar NPZ LO HI | robust NPZ... | fluxscale OUT SECTOR | fluxcombine NPZ... | clipfrac NPZ..."
         )
 
 

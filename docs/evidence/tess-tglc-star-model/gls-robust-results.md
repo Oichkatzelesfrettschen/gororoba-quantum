@@ -51,7 +51,7 @@ at c = 1.345 has 95 percent efficiency, which raises its standard error by sqrt(
 alone explains under 3 of the 16 percent. A tested and refuted hypothesis: a bright source clips its own bins. The
 fraction of bins with |x| > c on the forward track is 0.207 in sector 104 against an offset median of 0.226 (90th
 percentile 0.262), and 0.122, 0.224 and 0.246 in sectors 12, 39 and 66 against offset medians of 0.244, 0.238 and
-0.236 (`/tmp/clip.py`-style read of the retained `gls.npz`, run 2026-12-20 on the compute workstation). The loss
+0.236 (`gls_forced_recovery.py clipfrac` on the retained `gls.npz`). The loss
 therefore sits in the calibration step: sector 104's IVW offset scatter (4.63) shrinks under Huber by a smaller
 factor (to 2.56) than its forward S/N does. Which bins drive that remains open; the next check is the per-bin share
 of the forward S/N under each estimator. The claim that survives is narrower: Huber dominates where the per-bin residuals are heavy-tailed (all eight spent runs and sector 12), and
