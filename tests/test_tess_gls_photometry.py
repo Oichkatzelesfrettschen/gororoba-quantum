@@ -211,11 +211,25 @@ class TestTessGLSPhotometry(unittest.TestCase):
         cube = noise[(np.arange(count * size * size) * 7919) % noise.size].reshape(count, size, size)
         index = int(np.flatnonzero(np.isclose(t, 8.125))[0])
         path = np.full((count, 2), 10.0)
-        kwargs = {"t_min_days": 1.5, "t_max_days": 3.0, "exclusion_radius_px": 0.0}
-        self.assertIsNone(gls_matched_patch(cube, t, index, path, 10, 10, **kwargs))
-        self.assertIsNotNone(gls_matched_patch(cube, t, index, path, 10, 10, min_side_samples=1, **kwargs))
+
+        def patch(min_side_samples: int) -> object:
+            return gls_matched_patch(
+                cube,
+                t,
+                index,
+                path,
+                10,
+                10,
+                t_min_days=1.5,
+                t_max_days=3.0,
+                exclusion_radius_px=0.0,
+                min_side_samples=min_side_samples,
+            )
+
+        self.assertIsNone(patch(4))
+        self.assertIsNotNone(patch(1))
         with self.assertRaises(ValueError):
-            gls_matched_patch(cube, t, index, path, 10, 10, min_side_samples=0, **kwargs)
+            patch(0)
 
     def test_variance_floor_caps_a_quiet_pixel_weight(self) -> None:
         t = np.arange(80) * 0.125

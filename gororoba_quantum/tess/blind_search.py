@@ -120,7 +120,7 @@ def score_images(f: np.ndarray, w: np.ndarray, c: float = HUBER_C) -> np.ndarray
     return u
 
 
-def shift_sum(images: np.ndarray, dx: Sequence[int], dy: Sequence[int]) -> np.ndarray:
+def shift_sum(images: np.ndarray, dx: Sequence[int] | np.ndarray, dy: Sequence[int] | np.ndarray) -> np.ndarray:
     """S[y, x] = sum_t images[t, y + dy[t], x + dx[t]], each term zero where it leaves the frame."""
     n, ny, nx = images.shape
     if len(dx) != n or len(dy) != n:
