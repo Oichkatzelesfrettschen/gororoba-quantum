@@ -228,7 +228,8 @@ class TestTessGLSPhotometry(unittest.TestCase):
         if cleaned is None:
             self.fail("the patch has background support on both sides")
         _, pixel_var = cleaned
-        self.assertAlmostEqual(float(pixel_var[7, 7] / np.median(pixel_var)), 0.1, delta=0.02)
+        # The path pixel at the patch centre has no background samples and stays NaN.
+        self.assertAlmostEqual(float(pixel_var[7, 7] / np.nanmedian(pixel_var)), 0.1, delta=0.02)
 
     def test_track_amplitudes_require_time_order(self) -> None:
         t = np.array([0.0, 0.5, 0.25, 1.0])
