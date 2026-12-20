@@ -1912,6 +1912,13 @@
    "value": 37542,
    "record": "docs/evidence/outshift_qrng/draw-2026-10-27T154654Z.json",
    "index": 3
+  },
+  {
+   "path": "tests/test_a5_fiber_rank_v17.py",
+   "name": "RREF_SEED",
+   "value": 60605,
+   "record": "docs/evidence/outshift_qrng/draw-2026-10-27T154654Z.json",
+   "index": 4
   }
  ],
  "runtime": [

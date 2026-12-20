@@ -2,8 +2,11 @@
 
 Batched closure echelon (engine v17). The closure inserts candidate rows into the compact echelon bases through
 `modular_echelon_batched.BatchBuffer`: rows queue per block until --reduce-batch rows are pending, one tiled product per
-column panel reduces the whole batch against the basis, and the residual alone goes through rref_flint and one panel
-rebuild. The closure fixed point is unique, so the row space of every block equals v16's; representatives may differ.
+column panel reduces the whole batch against the basis, and the residual alone goes through one echelon step
+(--residual-rref: blocked float64 Gauss-Jordan by default, or FLINT's nmod_mat.rref) and one panel rebuild. Both give
+the unique reduced row echelon form; the blocked one avoids FLINT's per-entry Python conversion, which dominates a
+residual of a few hundred rows.
+The closure fixed point is unique, so the row space of every block equals v16's; representatives may differ.
 The ranks equal v16's and every other line of arithmetic is v16's.
 
 Structural zero rows (engine v16). In quotient mode the operator row of a generator g at the standard monomial B is
@@ -106,6 +109,7 @@ between factors, `^` before exponents, variable names from the ring line); any o
 `write` emits that form only with `short=0` set in the current ring, which the quotient export sets before each write.
 
 Usage: fiber_rank_v17.py HEADER D N [--no-split] [--direct] [--quotient] [--chunk ROWS] [--reduce-batch ROWS]
+    [--residual-rref blocked|flint]
     [--export-dir DIR] [--export-chunks C] [--adopt-export] [--export-only] [--max-gb G]
     [--k2-receipt RECEIPT] [--checks C] [--echelon flint|compact|gpu] [--stream-products]
 HEADER is a Singular file with lines `ring r=P,(vars),dp;`, `ideal J=...;` and `ideal G=...;`.
@@ -1586,7 +1590,7 @@ def quotient_rank(a: argparse.Namespace, p: int, names: list[str], gens: list[np
     t0 = time.time()
     batched = a.echelon == "compact"
     W: dict[int, CompactEchelon] = {
-        b: BatchedEchelon(len(cols[b]), p, "compact", a.reduce_batch)
+        b: BatchedEchelon(len(cols[b]), p, "compact", a.reduce_batch, a.residual_rref)
         if batched
         else CompactEchelon(len(cols[b]), p, a.echelon)
         for b in blocks
@@ -1663,6 +1667,7 @@ def quotient_rank(a: argparse.Namespace, p: int, names: list[str], gens: list[np
         "closure_rounds": rounds,
         "closure_tables": "dense" if dense_closure else "sparse",
         "reduce_batch": a.reduce_batch if batched else None,
+        "residual_rref": a.residual_rref if batched else None,
         "blas_threads": blas_threads(),
         "closure_stages": stages,
         "r_N": total,
@@ -1684,6 +1689,13 @@ def main() -> None:
         type=int,
         default=DEFAULT_REDUCE_BATCH,
         help="compact echelon: closure rows reduced against a basis by one tiled product and inserted per batch",
+    )
+    ap.add_argument(
+        "--residual-rref",
+        choices=("blocked", "flint"),
+        default="blocked",
+        help="compact echelon: reduced row echelon form of each batch residual by blocked float64 Gauss-Jordan or by "
+        "FLINT's nmod_mat.rref",
     )
     ap.add_argument(
         "--stream-products",

@@ -17,6 +17,7 @@ import pytest
 ENGINE_DIR = Path(__file__).parents[1] / "docs/evidence/a5-exceptional-fibers/replay/engine"
 PRIME = 32009
 BATCH_SEED = 37542
+RREF_SEED = 60605
 
 
 def _check(condition: bool) -> None:
@@ -113,3 +114,41 @@ def test_skipping_the_residual_rref_breaks_the_ranks(tmp_path: Path, monkeypatch
     except Exception:  # noqa: BLE001
         return
     _check(_ranks(old) != _ranks(mutant))
+
+
+@pytest.mark.parametrize("panel", [1, 7, 128])
+def test_blocked_rref_equals_flint(panel: int) -> None:
+    _load(17)
+    batched = importlib.import_module("modular_echelon_batched")
+    echelon = importlib.import_module("modular_echelon")
+    rng = np.random.default_rng(RREF_SEED)
+    cases = [
+        np.zeros((5, 9), dtype=np.int64),
+        rng.integers(0, PRIME, size=(1, 300)),
+        rng.integers(0, PRIME, size=(40, 30)),
+    ]
+    for rows, cols, rank in [(60, 301, 17), (90, 260, 90), (33, 129, 0)]:
+        left = rng.integers(0, PRIME, size=(rows, rank)).astype(np.float64)
+        right = rng.integers(0, PRIME, size=(rank, cols)).astype(np.float64)
+        cases.append(np.mod(left @ right, PRIME).astype(np.int64))
+    sparse = rng.integers(0, PRIME, size=(50, 200)) * (rng.random((50, 200)) < 0.03)
+    cases.append(sparse.astype(np.int64))
+    for a in cases:
+        want, want_piv = echelon.rref_flint(a, PRIME)
+        got, got_piv = batched.rref_blocked(a, PRIME, panel)
+        _check(got.shape == want.shape and bool(np.array_equal(got, want)))
+        _check(bool(np.array_equal(got_piv, want_piv)))
+
+
+def test_blocked_rref_refuses_an_inexact_panel() -> None:
+    _load(17)
+    batched = importlib.import_module("modular_echelon_batched")
+    with pytest.raises(ValueError):
+        batched.rref_blocked(np.ones((2, 2), dtype=np.int64), PRIME, 2**30)
+
+
+def test_flint_residual_keeps_the_ranks(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    blocked = _run(_load(17), tmp_path, monkeypatch, [*OPTIONS, "--reduce-batch", "16"])
+    flint_run = _run(_load(17), tmp_path, monkeypatch, [*OPTIONS, "--reduce-batch", "16", "--residual-rref", "flint"])
+    _check(_ranks(blocked) == _ranks(flint_run))
+    _check(blocked["residual_rref"] == "blocked" and flint_run["residual_rref"] == "flint")
