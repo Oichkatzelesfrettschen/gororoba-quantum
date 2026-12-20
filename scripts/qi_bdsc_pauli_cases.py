@@ -2247,7 +2247,7 @@ def series_gate_self_test(
             @contextlib.contextmanager
             def stubbed(stub: Callable[..., Any]) -> Iterator[None]:
                 saved = qi_platform_leased.submit, qi_platform.submit, qi_platform.hardware_pause_left
-                qi_platform_leased.submit, qi_platform.submit = stub, bypass  # type: ignore[assignment]
+                qi_platform_leased.submit, qi_platform.submit = stub, bypass
                 qi_platform.hardware_pause_left = lambda _: 0  # type: ignore[assignment]
                 try:
                     yield
