@@ -38,7 +38,8 @@ lies in that band. Outside it, the highest forward peaks are 8.79 at (58, 52) an
 - The record states a reflex curvature of about 4.7 pixels at 57 au over 27 days. The timing unit measured 1.24 pixels
   of largest departure from the chord over the sector 19 bins at 57 au. The 10 percent distance step therefore moves
   the curvature by about 0.12 pixel, so neighbouring distance trials are nearly degenerate, and the trial distance of a
-  peak locates the object only loosely (2010 WD81 peaks at 58.46 au, the grid point nearest its distance).
+  peak locates the object only loosely (2010 WD81 peaks at the 58.46 au trial; its heliocentric distance is 57.8 au,
+per MATH-355).
 - At 30 au the injected tracks at +-50 pixels leave the square for part of the sector; the 50 percent coverage rule of
   the driver keeps them, and they are scored like the others.
 
