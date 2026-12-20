@@ -339,6 +339,19 @@ def robust(npzs):
         print("\t".join([npz, *cells]))
 
 
+def nullcentre(npzs):
+    """Median of the 84 offset-track S/N of each field under the inverse-variance mean and the Huber M-estimate."""
+    print("npz\tivw_offset_median\thuber_offset_median")
+    for npz in npzs:
+        loaded = np.load(npz)
+        amps, variances = loaded["amplitudes"], loaded["variances"]
+        cells = []
+        for estimator in (ivw_matched_amplitude, huber_track_amplitude):
+            snr = np.array([_snr(estimator, amps[k], variances[k]) for k in range(1, len(OFFSETS))])
+            cells.append(f"{float(np.median(snr[np.isfinite(snr)])):.2f}")
+        print("\t".join([npz, *cells]))
+
+
 def clipfrac(npzs):
     """Fraction of bins beyond the Huber constant on the forward track and over the 84 offset tracks of each field."""
 
@@ -417,6 +430,8 @@ def main():
         contrib(args[0], int(args[1]))
     elif command == "robust" and args:
         robust(args)
+    elif command == "nullcentre" and args:
+        nullcentre(args)
     elif command == "clipfrac" and args:
         clipfrac(args)
     elif command == "fluxcombine" and len(args) >= 2:
@@ -428,6 +443,7 @@ def main():
             "usage: gls_forced_recovery.py tno2 OUT SECTOR [T_MAX [STEM]] | ed138 CONTROLS SECTOR [T_MAX [STEM]]"
             " | combine OUT S1,S2 | score TSV... | nulltrend TSV... | drift OUT S1,S2 | contrib NPZ TRACK"
             " | gapvar NPZ LO HI | robust NPZ... | fluxscale OUT SECTOR | fluxcombine NPZ... | clipfrac NPZ..."
+            " | nullcentre NPZ..."
         )
 
 

@@ -18,3 +18,19 @@ resolves it. Evidence classes: **measured** (a committed table), **derived** (al
 | Known-answer controls | measured: GLS scores exist for ED138 sectors 39 and 66 only | incomplete: sectors 12, 93 and 104 are unscored under GLS | MATH-413; the held-out arm of the robust prediction scores them |
 | Search over unknown orbits | measured: no blind-search pipeline runs the GLS detector; per-track GLS costs one patch fit per bin per track | absent | the sector 19 blind search row |
 | Cayley-Dickson structures as detector inputs | measured: the Walsh sign calibration calibrates no bias (its docstring) and its rank readings bound no p-value below 8/85 over 8 looks ([gls-walsh-results.md](gls-walsh-results.md)) | unsupported: no structure of the de Marrais hierarchy has yet improved a detector score | tested one candidate at a time, each against random sign flips of equal count on held-out fields |
+
+## Outcomes of the resolutions
+
+Each resolution ran against a prediction committed before its run. The verdicts above stand as recorded; this section
+gives what each resolution measured.
+
+| Component | Resolution and result | State |
+|---|---|---|
+| Noise model of the per-track estimator | Huber M-estimate ([gls-robust-results.md](gls-robust-results.md)): offset scatter falls from 2.4 to 12.3 to 1.3 to 2.6 times the formal error; 2010 WD81 rises to 9.89, 5.89 and 5.42 (96 to 98 percent of the published S/N in sector 19, 56 to 62 percent in sectors 59 and 73); RB-1 to RB-5a hold, RB-5b fails (held-out ED138 sector 104: IVW 15.62, Huber 13.17) | resolved where bins are heavy-tailed; Huber loses up to 16 percent on near-Gaussian bins, cause open |
+| Sensitivity on the known object | three-sector combination under a rule fixed before the run ([gls-flux-results.md](gls-flux-results.md)): calibrated 12.66 (Huber) and 6.53 (IVW) | the published per-sector S/N is matched in sector 19 and not in sectors 59 and 73 |
+| Bin variances at orbit gaps | four background samples per side and a 0.1 relative floor ([gls-gap-results.md](gls-gap-results.md)): the ED138 sector 66 gap bin leaves its track and the reverse falls from 4.06 to 2.22; GV-3 fails, so small-sample variances do not explain the understated formal error | resolved for the gap defect; the scatter belongs to the estimator row |
+| Flux unit across sectors | unit-response kernel ([gls-flux-results.md](gls-flux-results.md)): amplitudes 0.932, 1.071 and 0.872, chi-square 0.26 (Huber) against 104 before | resolved |
+| Offset null of sector 59 | exploratory (`gls_forced_recovery.py nullcentre` on the retained `gls.npz`): the Huber offset S/N median is -0.25 where IVW gives -12.71; a constant residual along each track would shift both estimates alike, since the Huber location estimate is shift-equivariant, so a minority of heavy-tailed bins carries the bias | the constant-residual hypothesis of MATH-412 is disfavored; a prediction-first test remains |
+| Known-answer controls | held-out ED138 sectors 12 and 104 calibrate at 6.68 and 13.17 (Huber) with reverses inside (-1, 1); sector 93's square leaves the science pixels | scored |
+| Search over unknown orbits | sector 19 blind search, stage 1 ([blind-s19-results.md](blind-s19-results.md)) | see that record |
+| Cayley-Dickson structures as detector inputs | [cd-bridge-results.md](cd-bridge-results.md): every sign table to 256 dimensions is Hadamard, so its sign-flip null equals the Walsh family's in mean square; the tree stack is not worth building at a measured 4 minutes a search; box kites, sand mandalas and A_5 have no entry point into the detector | negative, with falsifiers recorded |
