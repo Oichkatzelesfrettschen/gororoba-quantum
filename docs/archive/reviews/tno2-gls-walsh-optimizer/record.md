@@ -38,6 +38,14 @@ workstation; the Advisor reads last. The hosted Codex round is omitted (owner, 2
 | 7. An unretained measurement in a docstring | survives: numbers removed |
 | Claims 1 to 5 hold; claim 6 unverifiable without git | holds; agy verified the commit order |
 
+## agy repair pass (gemini-4-neon-low, diff 8423523d9..ca7718680)
+
+| Finding | Disposition |
+|---|---|
+| Claims 1 to 7 (relative floor, combine guard, time-order guard, GLS variance test, PVI invariance test, tail table, prediction order) | hold (proved by the reader) |
+| The record says two background samples per side; the code admits one per side | survives: restated |
+| `variance_floor` is not checked positive | survives: a non-finite or non-positive floor raises |
+
 ## Replay
 
 The retained tables in docs/evidence/tess-tglc-star-model/gls-walsh/ come from the driver at 4f21defa0, and the
@@ -49,6 +57,12 @@ change by less than 1e-6 relative, since their per-bin variances (SE^2 x bins ab
 and 73) sit far above the old absolute floor of 1e-12; the sector 59 rows can move, since its per-bin variance (about
 1.2e-12) sits at that floor's magnitude, and a move there means the old floor set sector 59's weights. Against: a
 change above 1e-6 relative in any of the four other fields. A G-W verdict changes only if a calibrated score crosses 3.
+
+Result (workstation, code at 93396d9b6, 2026-12-19 20:55 to 23:00 UTC; sectors 59 and 73 and the combination ran with
+`GOROROBA_WORKERS=12` after two cgroup OOM kills at the 16 GiB cap with 32 workers): all six tables equal the committed
+tables entry for entry, a maximum relative change of 0 in each. The four fixed fields match the prediction. Sector 59
+did not move either, so neither the old absolute floor nor the relative floor binds a pixel in these fields, and the
+sector 59 weight paragraph of the results record stands.
 
 The relative floor bounds a pixel's weight at 1e6 times the patch's median weight; a pixel with two background
 samples per side can still reach that bound. A minimum-sample rule is open work (boundary of Savant 4).

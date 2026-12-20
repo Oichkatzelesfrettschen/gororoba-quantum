@@ -139,6 +139,8 @@ def gls_matched_patch(
     and ED138 speeds while providing enough background samples per pixel to estimate
     robust temporal variance `(1.4826 * MAD)^2` for GLS down-weighting of crowding residuals.
     """
+    if not (np.isfinite(variance_floor) and variance_floor > 0):
+        raise ValueError(f"variance_floor must be finite and positive, got {variance_floor!r}")
     dtimes = t - t[index]
     use = (np.abs(dtimes) >= t_min_days) & (np.abs(dtimes) <= t_max_days)
     left = dtimes[use] < 0

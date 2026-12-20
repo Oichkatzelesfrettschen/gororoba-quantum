@@ -12,6 +12,7 @@ from scipy.ndimage import map_coordinates
 
 from tess.dyadic_calibration import self_exclusion_band
 from tess.gls_photometry import (
+    gls_matched_patch,
     gls_patch_amplitude,
     gls_track_amplitudes,
     gls_track_stack,
@@ -189,3 +190,10 @@ class TestTessGLSPhotometry(unittest.TestCase):
         path = np.full((4, 2), 10.0)
         with self.assertRaisesRegex(ValueError, "strictly increasing"):
             gls_track_amplitudes(cube, t, path, np.ones((23, 23)))
+
+    def test_matched_patch_rejects_non_positive_variance_floor(self) -> None:
+        cube, t, path, _ = _make_crowded_cube(rate_px_per_day=1.2, signal_flux=0.81)
+        u, v = path[len(path) // 2]
+        for floor in (0.0, -1.0, float("nan")):
+            with self.assertRaises(ValueError):
+                gls_matched_patch(cube, t, len(path) // 2, path, round(float(u)), round(float(v)), variance_floor=floor)
