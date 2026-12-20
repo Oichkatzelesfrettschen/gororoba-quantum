@@ -13,7 +13,8 @@ Subcommands, run on the compute workstation from the repository's Python environ
   admit BINNED OUT EVIDENCE       R, candidates, vetting, identification and the scored predictions
   gpucheck                        the GPU stack against shift_sum on a random cube
   gcleancheck BINNED OUT I J      the GPU window medians against clean_cube on core I, J
-  search BINNED OUT MODE [I J]    MODE forward, reverse or inject: the core squares (all 64, or core I, J) searched on
+  search BINNED OUT MODE [I J]    MODE forward, reverse, inject or flux (flux-calibrated injections): the core
+                                  squares (all 64, or core I, J) searched on
                                   the GPU -> OUT/search-MODE/core-I-J.tsv and .npz
 
 PREDICTIONS-blind-s19-ccd.md holds the detector, null, admission rule and predictions, committed before the mosaic
@@ -67,6 +68,12 @@ VARIANCE_FLOOR = 0.1
 PEAKS_PER_CORE = 200
 INJECT_OFFSETS = ((64, 64, 2.0), (192, 64, 1.0), (64, 192, 1.0), (192, 192, 0.5))
 INJECT_DISTANCES = (35.0, 50.0, 70.0, 90.0)
+# The ePSF grid of a tile is scaled by its brightest star (star_source tess_flux_ratio = flux / max flux), so an
+# injected source takes its flux in e/s from the unit-sum kernel. 2010 WD81 measured 1.19 to 1.67 e/s on its own track
+# (injected copies of 0.025 to 0.035 of 2.0437e-5 grid units in a tile of kernel sum 2.334e6 score as it does).
+WD81_FLUX = 1.43
+FLUX_OFFSETS = ((40, 128, 2.0), (128, 40, 1.0), (216, 128, 1.0), (128, 216, 0.5))
+FLUX_DISTANCES = (40.0, 60.0, 80.0, 33.0)
 
 
 def bin_cmd(ffi_dir, binned):
@@ -513,6 +520,17 @@ def injections(c0, r0):
     return out
 
 
+def flux_injections(c0, r0):
+    """Raw detector column and row at t0, flux factor of 2010 WD81 and distance of every flux-calibrated track."""
+    out = []
+    for j in range(8):
+        for i in range(8):
+            for m, (ox, oy, factor) in enumerate(FLUX_OFFSETS):
+                k = 4 * (8 * j + i) + m
+                out.append((i * CORE + ox + c0, j * CORE + oy + r0, factor, FLUX_DISTANCES[k % 4]))
+    return out
+
+
 def _unit(ra_deg, dec_deg):
     ra, dec = np.radians(ra_deg), np.radians(dec_deg)
     return np.array([np.cos(dec) * np.cos(ra), np.cos(dec) * np.sin(ra), np.sin(dec)])
@@ -541,6 +559,13 @@ def search_core(binned, out, mode, i, j):
     grid = np.load(Path(out) / "grids.npy")[nearest["k"]]
     tess = s19.tess_positions(Path(out), SECTOR, times)
     tess0 = s19.tess_positions(Path(out), SECTOR, np.array([t0]))[0]
+    if mode == "flux":
+        per_flux = 1.0 / float(centre_kernel(grid).sum())
+        for col, row, factor, delta in flux_injections(c0, r0):
+            pixel = np.array([col - c0 - sx0, row - r0 - sy0], dtype=float)
+            n_inj = _unit(*wcs.all_pix2world(pixel[None, :], 0)[0])
+            track = s19.track_pixels(wcs, apparent_radec(times, tess, t0, tess0, n_inj, delta, np.zeros(3)))
+            cube = s19.inject(cube, grid, times, [track], factor * WD81_FLUX * per_flux)
     if mode == "inject":
         for col, row, factor, delta in injections(c0, r0):
             pixel = np.array([col - c0 - sx0, row - r0 - sy0], dtype=float)
@@ -645,8 +670,8 @@ def search_core(binned, out, mode, i, j):
 
 
 def search_cmd(binned, out, mode, cores):
-    if mode not in ("forward", "reverse", "inject"):
-        raise SystemExit("MODE is forward, reverse or inject")
+    if mode not in ("forward", "reverse", "inject", "flux"):
+        raise SystemExit("MODE is forward, reverse, inject or flux")
     for i, j in cores:
         if (Path(out) / f"search-{mode}" / f"core-{i}-{j}.tsv").exists():
             continue
@@ -687,7 +712,8 @@ def admit_cmd(binned, out, evidence):
     evidence = Path(evidence)
     evidence.mkdir(parents=True, exist_ok=True)
     peaks = {}
-    for mode in ("forward", "reverse", "inject"):
+    modes = ["forward", "reverse", "inject"] + (["flux"] if (Path(out) / "search-flux").is_dir() else [])
+    for mode in modes:
         header, rows = _peaks(out, mode)
         peaks[mode] = [r for r in rows if r["statistic"] == "robust"]
         with gzip.open(evidence / f"peaks-{mode}.tsv.gz", "wt", compresslevel=9) as handle:
@@ -768,6 +794,16 @@ def admit_cmd(binned, out, evidence):
         tally.setdefault(factor, []).append(recovered)
         inj_lines.append(f"{column}\t{row}\t{factor}\t{delta}\t{score:.3f}\t{recovered}\n")
     (evidence / "injections.tsv").write_text("".join(inj_lines))
+    flux_tally = {}
+    if "flux" in peaks:
+        flux_lines = ["column\trow\tfactor_of_WD81_flux\tdelta_au\tpeak_score\trecovered\n"]
+        for column, row, factor, delta in flux_injections(c0, r0):
+            hit = near("flux", column, row)
+            score = float(hit["value"]) if hit else float("nan")
+            recovered = bool(hit) and score > threshold
+            flux_tally.setdefault(factor, []).append(recovered)
+            flux_lines.append(f"{column}\t{row}\t{factor}\t{delta}\t{score:.3f}\t{recovered}\n")
+        (evidence / "injections-flux.tsv").write_text("".join(flux_lines))
 
     candidates = len(lines) - 1
     print(f"R = {threshold:.3f} (largest reversed robust peak); NU-1 (10 <= R <= 16): {10 <= threshold <= 16}")
@@ -780,6 +816,10 @@ def admit_cmd(binned, out, evidence):
     print("KA-4:", {n: bool(verdict[n][0]) and verdict[n][1] > threshold for n in FAINT})
     for factor in sorted(tally):
         print(f"IN-1 factor {factor}: {sum(tally[factor])} of {len(tally[factor])} recovered")
+    for factor in sorted(flux_tally):
+        print(
+            f"IN-2 factor {factor} of the WD81 flux: {sum(flux_tally[factor])} of {len(flux_tally[factor])} recovered"
+        )
 
 
 def main():
