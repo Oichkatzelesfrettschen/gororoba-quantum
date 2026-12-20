@@ -30,3 +30,18 @@ A test written during the review failed first: the unit-spread test on the strid
 The same statistic on white bins reads 0.94, equal to the plain matched filter, so the field (whose neighbouring values
 follow a sawtooth) and not the statistic was at fault; the committed test draws white bins from ANU QRNG
 draw-2026-10-18T083548Z index 0.
+
+## Advisor (last reader)
+
+| # | Finding | Disposition |
+|---|---|---|
+| A1 | work-pool ids sit in tracked files of this repository | survives: removed from every file the branch adds; the three prediction files changed in titles and one reference phrase only (b28ccc9c3) |
+| A2 | the combined 12.66 is post hoc: the flux prediction computes sqrt(sum z^2) = 12.73 from spent per-sector scores | survives: the records call it a restatement and leave the combined-score condition open; sector 86, the unspent candidate, failed its TESScut request |
+| A3 | the cost scaling to the full CCD reads 10 hours where (2048 / 140)^2 x 4 minutes gives about 14 core-hours per direction | survives: cd-bridge-results.md restated, and the tree question reopened for the full CCD |
+| A4 | the default stem lets a replay overwrite retained `gls-flux` tables | survives: tno2 and ed138 require T_MAX and STEM and refuse an existing stem before computing |
+| A5 | "smallest change" claims more than the run shows: two changes shipped and only the sample rule is shown at work | survives: gls-gap-results.md states the floor's effect as unmeasured and names the separating rerun |
+| A6 | stale text: "unchanged since" the freeze, and a PR body at 38 tests | survives: the results name the guard added to `search()`; the PR body reads 109 tests and 83 contract tests at 9e69f366b |
+| A7 | the Hadamard property at every dimension is unsettled | survives as a hypothesis: `dot_add_mul_isum` in gororoba-math proves a skew Hadamard matrix built from the sign table, not the table's own row orthogonality |
+
+The Advisor also scoped stage 2: one track centre cannot serve 2048 pixels, and one reversed maximum over the whole CCD
+is set by its worst static artifact, so stage 2 starts from a successor prediction record.
