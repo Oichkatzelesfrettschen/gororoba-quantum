@@ -2,7 +2,8 @@
 
 Scored against [PREDICTIONS-blind-s19.md](PREDICTIONS-blind-s19.md), committed before any search code existed. The
 detector froze at 690f2d81e, the commit that first ran it (the library `gororoba_quantum/tess/blind_search.py` and
-the driver [blind_search_s19.py](blind_search_s19.py) of a43935938, unchanged since). Runs on the compute
+the driver [blind_search_s19.py](blind_search_s19.py) of a43935938; the review later added a guard to `search()`
+that raises where the reversed null fails and changes no statistic). Runs on the compute
 workstation, one core under a 2 GB cap: `residual` (287 s), `search forward` (251 s), `search reverse` (273 s), the
 twelve `search inject:FACTOR:DISTANCE` runs (456 to 529 s each), then `admit` and `injscore`, which postdate the
 freeze and only read peak lists. Tables: [blind-s19/forward.tsv](blind-s19/forward.tsv),
@@ -52,8 +53,7 @@ spacing.
 - The record states a reflex curvature of about 4.7 pixels at 57 au over 27 days. The timing unit measured 1.24 pixels
   of largest departure from the chord over the sector 19 bins at 57 au. The 10 percent distance step therefore moves
   the curvature by about 0.12 pixel, so neighbouring distance trials are nearly degenerate, and the trial distance of a
-  peak locates the object only loosely (2010 WD81 peaks at the 58.46 au trial; its heliocentric distance is 57.8 au,
-per MATH-355).
+  peak locates the object only loosely (2010 WD81 peaks at the 58.46 au trial).
 - At 30 au the injected tracks at +-50 pixels leave the square for part of the sector; the 50 percent coverage rule of
   the driver keeps them, and they are scored like the others.
 
@@ -70,8 +70,11 @@ The 1x recoveries fall with the injected row: 4 of 4 at y = 119.5, 3 of 4 at 94.
 19.5. Hypothesis (from the review): the lower rows sit in higher local noise; the check is the summed weight
 sum_t W_t along the sixteen injected tracks against their recovery.
 
-Stage 2 (BS-4, BS-5) runs the same frozen detector over the full camera 1 CCD 4. The 1,155 calibrated FFIs (41.06 GB)
-are on the compute workstation; the star-subtracted cube for the full CCD is the next build.
+Stage 1 covers 140 by 140 pixels, 0.5 percent of camera 1 CCD 4; it says nothing about the rest of the CCD. The
+full CCD does not fit this detector as written: one track offset computed at one field centre cannot serve 2048
+pixels, and one reversed maximum over the whole CCD would be set by its worst static artifact. Stage 2 therefore
+starts from a successor prediction record (per-square track centres, a per-square null, margins and the cleaner
+rule), written before its cube is built. The 1,155 calibrated FFIs (41.06 GB) are on the compute workstation.
 
 Evidence class: measured, scored against a committed prediction; the candidate statement is bounded by this square and
 this null.

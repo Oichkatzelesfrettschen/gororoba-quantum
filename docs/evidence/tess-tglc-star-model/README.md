@@ -459,7 +459,7 @@ describes the boundary tests and the limits of the comparison.
 
 [Robust amplitude](gls-robust-results.md) scores the Huber M-estimate against PREDICTIONS-robust-amplitude.md: offset scatter falls to 1.3 to 2.6 times the formal error, 2010 WD81 rises to 9.89, 5.89 and 5.42, and held-out ED138 sector 104 favors IVW (RB-5b fails).
 
-[Flux unit](gls-flux-results.md) scores the unit-response kernel against PREDICTIONS-flux-unit.md: the three sectors agree on one flux (chi-square 0.26), and 2010 WD81 combines to a calibrated 12.66 under a rule fixed before the run.
+[Flux unit](gls-flux-results.md) scores the unit-response kernel against PREDICTIONS-flux-unit.md: the three sectors agree on one flux (chi-square 0.26); the combined 12.66 restates spent per-sector scores.
 
 [Gap variance](gls-gap-results.md) scores the four-sample rule and the 0.1 floor against PREDICTIONS-gap-variance.md: the ED138 gap bin leaves its track, and small-sample variances do not explain the understated formal error (GV-3 fails).
 

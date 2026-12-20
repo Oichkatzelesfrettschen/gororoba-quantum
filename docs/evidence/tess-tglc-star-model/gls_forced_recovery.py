@@ -1,10 +1,12 @@
 """GLS-Walsh forced photometry along a known orbit, scored against offset and reversed tracks.
 
 Subcommands, run on the compute workstation from the repository's Python environment:
-  tno2 OUT SECTOR          2010 WD81 in OUT/SECTOR (the tno2_forced_recovery.py layout) -> OUT/SECTOR/gls.npz, gls.tsv
-  ed138 CONTROLS SECTOR    the ED138 control in CONTROLS/SECTOR (sector 39 from CONTROLS/../raw) -> same files there
-                           (either takes an optional T_MAX in days, which writes gls-tmaxT.npz and .tsv;
-                           combine, drift and fluxscale read the 5.0 day gls.npz)
+  tno2 OUT SECTOR T_MAX STEM
+                           2010 WD81 in OUT/SECTOR (the tno2_forced_recovery.py layout) -> OUT/SECTOR/STEM.npz and
+                           .tsv at 5.0 day lags, STEM-tmaxT.npz otherwise; an existing STEM.npz stops the run
+  ed138 CONTROLS SECTOR T_MAX STEM
+                           the ED138 control in CONTROLS/SECTOR (sector 39 from CONTROLS/../raw) -> same files there
+                           (combine, drift and fluxscale read the retained 5.0 day gls.npz of the unnormalized kernel)
   combine OUT S1,S2,...    concatenate the sectors' bins per track -> OUT/gls-combined.tsv
   score TSV...             calibrated scores of each table against its 84 offset tracks, with its NaN track count
   nulltrend TSV...         per table and statistic, the Spearman correlation of offset S/N with |offset| and the
@@ -16,6 +18,9 @@ Subcommands, run on the compute workstation from the repository's Python environ
                            beside the offset quartiles
   robust NPZ...            calibrated IVW and Huber scores of each field from the same bins
   fluxscale OUT SECTOR     cadence count and spacing, ePSF grid sum, median cube flux and forward amplitude x grid sum
+  fluxcombine NPZ...       offset-corrected inverse-variance combination of the sectors' forward amplitudes
+  clipfrac NPZ...          fraction of bins beyond the Huber constant, forward and over the offset tracks
+  nullcentre NPZ...        median offset-track S/N under IVW and Huber
 PREDICTIONS-gls-walsh.md holds the forecast, committed before any run. The track map holds every worker's copy of the
 residual cube: sector 59 and 73 runs at 32 workers reached the 16 GiB cap of a5-run, and GOROROBA_WORKERS=12 fits.
 """
@@ -74,7 +79,7 @@ def summary(amplitudes, variances):
     return [ivw.amplitude, ivw.standard_error, ivw.snr, ivw.n_valid, walsh]
 
 
-def measure(src, times, pos, folder, t_max=T_MAX, stem="gls-flux"):
+def measure(src, times, pos, folder, t_max, stem):
     t = src.time
     a, grid = residual(src)
     xy = src.wcs.all_world2pix(np.stack([np.interp(t, times, c) for c in pos.T], 1), 0)
@@ -85,8 +90,11 @@ def measure(src, times, pos, folder, t_max=T_MAX, stem="gls-flux"):
     stacks = parallel.ordered_map(partial(_stack, a=a, t=t, grid=grid, t_max=t_max), curves)
     amps = np.stack([s[0] for s in stacks])
     variances = np.stack([s[1] for s in stacks])
-    # gls.npz and gls-tmax*.npz hold amplitudes of the unnormalized kernel; later runs name their own stem.
+    # gls.npz and gls-tmax*.npz hold amplitudes of the unnormalized kernel; later runs name their own stem, and no run
+    # replaces a retained table, since a record cites each by its stem and the commit that wrote it.
     stem = stem if t_max == T_MAX else f"{stem}-tmax{t_max:g}"
+    if (folder / f"{stem}.npz").exists():
+        raise SystemExit(f"{folder / stem}.npz exists; name a new stem")
     np.savez_compressed(folder / f"{stem}.npz", amplitudes=amps, variances=variances, time=t)
     write_table(folder / f"{stem}.tsv", amps, variances)
 
@@ -103,7 +111,7 @@ def write_table(path, amps, variances):
     print("".join(lines[:2] + lines[-1:]), end="")
 
 
-def tno2(out, n, t_max=T_MAX, stem="gls-flux"):
+def tno2(out, n, t_max, stem):
     import tno2_forced_recovery as tf
 
     src = tf.source(out, n)
@@ -113,7 +121,7 @@ def tno2(out, n, t_max=T_MAX, stem="gls-flux"):
     measure(src, times, pos, out / str(n), t_max, stem)
 
 
-def ed138(controls, n, t_max=T_MAX, stem="gls-flux"):
+def ed138(controls, n, t_max, stem):
     from paired_fields import ephemeris, read_source
 
     here = Path.cwd()
@@ -411,10 +419,8 @@ def fluxcombine(npzs):
 
 def main():
     command, *args = sys.argv[1:] or [""]
-    if command in ("tno2", "ed138") and len(args) in (2, 3, 4):
-        t_max = float(args[2]) if len(args) >= 3 else T_MAX
-        stem = args[3] if len(args) == 4 else "gls-flux"
-        (tno2 if command == "tno2" else ed138)(Path(args[0]).resolve(), int(args[1]), t_max, stem)
+    if command in ("tno2", "ed138") and len(args) == 4:
+        (tno2 if command == "tno2" else ed138)(Path(args[0]).resolve(), int(args[1]), float(args[2]), args[3])
     elif command == "combine" and len(args) == 2:
         combine(Path(args[0]).resolve(), [int(v) for v in args[1].split(",")])
     elif command == "score" and args:
@@ -440,7 +446,7 @@ def main():
         fluxscale(Path(args[0]).resolve(), int(args[1]))
     else:
         raise SystemExit(
-            "usage: gls_forced_recovery.py tno2 OUT SECTOR [T_MAX [STEM]] | ed138 CONTROLS SECTOR [T_MAX [STEM]]"
+            "usage: gls_forced_recovery.py tno2 OUT SECTOR T_MAX STEM | ed138 CONTROLS SECTOR T_MAX STEM"
             " | combine OUT S1,S2 | score TSV... | nulltrend TSV... | drift OUT S1,S2 | contrib NPZ TRACK"
             " | gapvar NPZ LO HI | robust NPZ... | fluxscale OUT SECTOR | fluxcombine NPZ... | clipfrac NPZ..."
             " | nullcentre NPZ..."

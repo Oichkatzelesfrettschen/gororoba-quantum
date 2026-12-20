@@ -1,4 +1,4 @@
-# Results: a flux unit shared by the 2010 WD81 sectors (MATH-414)
+# Results: a flux unit shared by the 2010 WD81 sectors
 
 Scored against [PREDICTIONS-flux-unit.md](PREDICTIONS-flux-unit.md), committed with the change at d4284163d before any
 normalized run. Runs: `gls_forced_recovery.py tno2 OUT SECTOR` at d4284163d on the compute workstation for sectors
@@ -42,8 +42,11 @@ shows what the defect did: the same bins combined in grid units disagree with ch
 combined score falls to 0.67 and 0.60 of the quadrature sum.
 
 The combination rule (offset-corrected amplitude, error the offset scatter times the formal error, inverse-variance
-mean) was fixed in the prediction before any normalized amplitude existed, which meets the MATH-413 condition that the
-rule precede the 2010 WD81 combination. Under it 2010 WD81 stands at a calibrated 12.66 over sectors 19, 59 and 73
-with the Huber estimate and 6.53 with IVW.
+mean) was written before any normalized amplitude existed, but with the per-sector Huber and IVW scores of the same
+spent sectors in view: the prediction itself computes sqrt(sum z^2) = 12.73 and 6.65 from them. The combined scores
+12.66 (Huber) and 6.53 (IVW) therefore restate the spent per-sector scores and are no test of the rule. The run's
+result is the agreement of the three fluxes (chi-square 0.26 and 1.37 on 2 degrees of freedom). A test of the rule
+needs a sector no estimator has scored: sector 86, whose TESScut request answered "Missing sector information for
+input target" (the probe of tno2_forced_recovery.py), needs another fetch route first.
 
 Evidence class: measured on retained inputs, scored against a committed prediction.

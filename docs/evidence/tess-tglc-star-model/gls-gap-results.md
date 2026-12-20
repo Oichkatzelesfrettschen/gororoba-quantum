@@ -1,10 +1,10 @@
-# Results: a minimum background-sample rule and a sized variance floor (MATH-411)
+# Results: a minimum background-sample rule and a sized variance floor
 
 Scored against [PREDICTIONS-gap-variance.md](PREDICTIONS-gap-variance.md), committed with the rule at 995fce0e7 before
 any run of it. Runs: `gls_forced_recovery.py tno2|ed138 ... T_MAX gls-gap` at 995fce0e7 on the compute
 workstation (sector 19 and ED138 sector 39 under a 2 GB cap; the rest under the workstation lease), then `robust` and
 `contrib`. Tables: [gls-gap/robust.tsv](gls-gap/robust.tsv) and [gls-gap/contrib.txt](gls-gap/contrib.txt). The
-commit also carries the unit-response kernel of MATH-414, which moves calibrated scores by at most 0.134
+commit also carries the unit-response kernel of the flux-unit change, which moves calibrated scores by at most 0.134
 ([gls-flux-results.md](gls-flux-results.md)), so the comparison with the unnormalized baseline holds to that margin.
 
 ## Measurements (IVW calibrated scores; baseline in parentheses)
@@ -49,7 +49,9 @@ the bins keep variances of 0.08 to 0.18 of the track median. Hypothesis: the who
 floor relative to the patch's own median pixel cannot reach them; the check is the patch median pixel variance of the
 post-gap bins against the same quantity in the track's other bins.
 
-The rule stays: it is the smallest change that removes the measured gap defect without losing signal, and the
-remaining understatement belongs to the estimator.
+The rule stays: it removes the measured gap defect without losing signal, and the remaining understatement belongs to
+the estimator. Two changes shipped together, the four-sample rule and the 0.1 floor, and only the rule is shown at
+work (the gap bin leaves the track, 118 to 106 bins); the floor's separate effect is unmeasured, and a rerun with the
+floor at 1e-6 and the rule kept would separate them.
 
 Evidence class: measured on retained inputs, scored against a committed prediction.

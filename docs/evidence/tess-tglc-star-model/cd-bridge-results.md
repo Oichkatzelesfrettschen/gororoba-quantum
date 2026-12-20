@@ -10,7 +10,7 @@ de Marrais hierarchy has yet improved a detector score".
 |---|---|---|---|
 | Sign tables of the 2^n-dimensional algebras, n = 1 to 8 (complex numbers to the 256-ions) | sign-flip family | exhaustive finite check: each table T satisfies T T^T = T^T T = 2^n I for n = 1 to 8 (workstation, `cd_core.cd_sign`); the test `TestSignFlipFamilies` keeps n = 1 to 6 | reduces to the Walsh family: every column-orthogonal +-1 family gives the sign-flip null one mean square |
 | Bentness of the sign table (gororoba-math `Tower.signWalsh_sq`) | sign-flip family | derivation below | adds no calibration information |
-| Dyadic doubling as a tree shift-and-stack | track family | cost model and stage 1 timing below | not built: the brute-force stack takes about 4 minutes a search, below the cost of validating a tree |
+| Dyadic doubling as a tree shift-and-stack | track family | cost model and stage 1 timing below | not built for the square (4 minutes a search); open for the full CCD (about 14 core-hours a direction) |
 | Box kites, sand mandalas, kite-chain middens (`demarrais_structures.py`, to 8192 dimensions), A_5 fibers | none found | search for a map into the three entry points | no mechanism; recorded as a negative |
 
 ## Sign-flip families share one null
@@ -28,8 +28,10 @@ Walsh diagnostic uses to separate drift from white noise. A bent table's flat Wa
 every row, which is the opposite of the sequency separation the diagnostic needs. Bentness is therefore the wrong
 objective for drift suppression.
 
-The finite check fixes the Hadamard property to 256 dimensions; hypothesis: it holds at every dimension by induction
-on the doubling formula, which this record has not proved. Prior work: Ren and Zhao, "Hadamard transforms and analysis on Cayley-Dickson algebras",
+The finite check fixes the Hadamard property to 256 dimensions; hypothesis: it holds at every dimension, which this
+record has not proved. gororoba-math proves a neighbouring statement at every level, `dot_add_mul_isum` (I + R_s is a
+skew Hadamard matrix, restated in lean/Challenge/ImaginarySum.lean); its matrix has entries sign(a, a XOR c), a
+permutation of each row of the sign table, so it does not carry the sign table's own row orthogonality. Prior work: Ren and Zhao, "Hadamard transforms and analysis on Cayley-Dickson algebras",
 J. Math. Anal. Appl. (2024), doi 10.1016/j.jmaa.2024.128240, found by an OpenAlex title search and not read here.
 This record claims no novelty for the orthogonality.
 
@@ -51,14 +53,16 @@ departure from linearity is unmeasured. The tree pays only when the
 brute-force stack dominates the run time. The stage 1 search stacks each distinct integer track once (brute force with
 duplicate tracks removed), and its measured time decides whether the tree is worth building.
 
-Falsifier for building it: stage 1 search time below one hour for the 140 pixel square, which scales to below about
-10 hours for the full CCD; a tree then saves less than the cost of validating it against the brute force.
+Falsifier for building it: stage 1 search time below one hour for the 140 pixel square; a tree then saves less than
+the cost of validating it against the brute force on the square.
 
 Measured (sector 19, 190 bins of 140 by 140 pixels, one core of the compute workstation): 4,001, 593 and 109 velocity
 trials at 30, 57 and 100 au took 58.4, 9.2 and 1.7 seconds, about 15 milliseconds a trial, with every trial a distinct
 integer track. The count scales as Delta^-3, so the 14-distance grid holds about 15,000 trials and one search takes
-about 4 minutes. The falsifier holds: the tree is not built, and the doubling recursion enters the detector only as
-the fast Walsh transform it already uses.
+about 4 minutes. The falsifier holds for the square: the tree is not built there, and the doubling recursion enters
+the detector only as the fast Walsh transform it already uses. The full CCD holds (2048 / 140)^2 = 214 squares' worth
+of pixels, so the same brute force costs about 14 core-hours per search direction before margins and injections; that
+number, not the square's, decides whether stage 2 needs the tree.
 
 ## Box kites, sand mandalas and A_5
 
