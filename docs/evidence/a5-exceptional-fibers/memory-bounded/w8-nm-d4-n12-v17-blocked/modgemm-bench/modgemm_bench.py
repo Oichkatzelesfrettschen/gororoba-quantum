@@ -41,7 +41,7 @@ SHAPES = [
 ]
 SMOKE_SHAPES = [(96, 600, 104, "smoke a"), (245, 520, 130, "smoke b")]
 WORST_SHAPE = (45, 8192, 83)
-DEFAULT_MODULE = "~/worktrees/gororoba-quantum/a5-fiber-rank-v17-batched-echelon/gororoba_quantum/modular_echelon.py"
+DEFAULT_MODULE = str(Path(__file__).resolve().parents[6] / "gororoba_quantum" / "modular_echelon.py")
 
 # Every exact-accumulation bound is asserted here so a change of P or a block size fails loudly.
 assert KB_CPU * (P - 1) ** 2 < 2**53
