@@ -3,7 +3,9 @@
 p = 32009, 2026-12-20, through `a5-run --lease workstation` at 16 GB or below. A benchmark agent wrote the files. Its
 predictions (`predictions.txt`) are stamped 01:19:41Z (`predictions.stamp`), before the first timed run. Hardware:
 a 32-thread Ryzen 9 7945HX with OpenBLAS 0.3.34, and an RTX 4090 Laptop GPU under WSL, torch 2.15, CUDA 13.5.
-`modgemm_bench.py --seed 20261220` produced `results.txt`, `results.json` and `cases.jsonl`.
+`modgemm_bench.py --seed 20261220` produced `results.txt`, `results.json` and `cases.jsonl`. 20261220 is a hand-picked
+integer from before the script declared its flag through `qrng_seeds`; a rerun of these inputs passes `--seed
+repro:20261220`, and a new run takes a QRNG seed (`docs/notes/qrng/README.md`).
 
 Every backend reproduced the int64 reference on all four shapes, plus 8 worst-case inputs at the digit extremes.
 Seconds with resident data:

@@ -21,8 +21,12 @@ import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 sys.dont_write_bytecode = True
+# The bench runs from its own directory; qrng_seeds parses the seed flag (AGENTS.md, "Seeds").
+sys.path.insert(0, str(Path(__file__).resolve().parents[6] / "gororoba_quantum"))
+import qrng_seeds  # noqa: E402
 
 P = 32009
 W2 = 65536 % P
@@ -47,7 +51,7 @@ assert 8192 * (P - 1) ** 2 < 2**53
 
 def parse():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--seed", type=int, required=True)
+    qrng_seeds.add_seed_argument(ap, "--seed", required=True)
     ap.add_argument("--mode", required=True, choices=["ref", "env", "cpu", "gpu", "cupy", "merge"])
     ap.add_argument("--threads", type=int, default=1)
     ap.add_argument("--out", default="~/scratch/modgemm-bench")
