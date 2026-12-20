@@ -5,7 +5,7 @@ Inputs: w8-nm.sing (p = 32009), all products, `--quotient --stream-products --ec
 | Engine | --residual-rref | reduce s | rref s | rebuild s | closure s | total s | peak |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | d670a3b88 (first blocked version) | blocked | 18.0 | 55.8 | 4.8 | 95.9 | 196.2 | 1.13 GiB |
-| d670a3b88 | flint | 18.2 | 49.8 | 4.8 | 89.7 | 200.7 | 1.35 GiB |
+| d670a3b88 | flint | 18.2 | 49.8 | 4.8 | 89.7 | 200.7 | 1.32 GiB |
 | b46c331f3 (column-restricted, lazily reduced, panel 256) | blocked | 17.7 | 18.1 | 4.5 | 57.6 | 153.1 | 1.09 GiB |
 | b46c331f3 | flint | 17.6 | 55.5 | 4.9 | 96.5 | 203.9 | 1.35 GiB |
 
