@@ -11,6 +11,7 @@ Subcommands, run on the compute workstation from the repository's Python environ
   mosaic BINNED OUT               the full-CCD residual cube, each pixel from the tile whose centre is nearest
                                   -> OUT/mosaic.npy, OUT/grids.npy
   admit BINNED OUT EVIDENCE       R, candidates, vetting, identification and the scored predictions
+  admit3 BINNED OUT EVIDENCE      the same on the stage 3 passes and their normalized score
   gpucheck                        the GPU stack against shift_sum on a random cube
   gcleancheck BINNED OUT I J      the GPU window medians against clean_cube on core I, J
   search BINNED OUT MODE [I J]    MODE forward, reverse, inject or flux (flux-calibrated injections): the core
@@ -76,8 +77,9 @@ INJECT_DISTANCES = (35.0, 50.0, 70.0, 90.0)
 # (injected copies of 0.025 to 0.035 of 2.0437e-5 grid units in a tile of kernel sum 2.334e6 score as it does).
 WD81_FLUX = 1.43
 ENGINE = "fused"
-# The stage 3 background variant; set by the selection records before any stage 3 pass.
-BACKGROUND3 = None
+# The stage 3 background variant, selected by PREDICTIONS-decorrelated-background.md and PREDICTIONS-han-background.md
+# (the only variant with a fixed-trial width of at most 1.5 and the largest injected significance).
+BACKGROUND3 = "V2k30"
 FLUX_OFFSETS = ((40, 128, 2.0), (128, 40, 1.0), (216, 128, 1.0), (128, 216, 0.5))
 FLUX_DISTANCES = (40.0, 60.0, 80.0, 33.0)
 
@@ -1032,9 +1034,9 @@ KA1 = ("84922 (2003 VS2)", "19521 Chaos (1998 WH24)", "(2010 WD81)")
 KA2 = ("(2018 RW137)", "143991 (2003 YO179)")
 
 
-def _peaks(out, mode):
+def _peaks(out, mode, prefix="search"):
     rows = []
-    folder = Path(out) / f"search-{mode}"
+    folder = Path(out) / f"{prefix}-{mode}"
     paths = sorted(folder.glob("core-*.tsv"))
     if len(paths) != 64:
         raise SystemExit(f"{folder}: {len(paths)} of 64 cores")
@@ -1048,18 +1050,22 @@ def _peaks(out, mode):
     return header, rows
 
 
-def admit_cmd(binned, out, evidence):
-    """Admission, vetting, identification and the scored predictions of PREDICTIONS-blind-s19-ccd.md."""
+def admit_cmd(binned, out, evidence, detector="stage2"):
+    """Admission, vetting, identification and the scored predictions of PREDICTIONS-blind-s19-ccd.md, or with
+    detector stage3 of PREDICTIONS-blind-s19-ccd-stage3.md on the normalized score."""
     import gzip
     import math
 
     evidence = Path(evidence)
     evidence.mkdir(parents=True, exist_ok=True)
+    prefix, statistic = ("search3", "snr") if detector == "stage3" else ("search", "robust")
     peaks = {}
-    modes = ["forward", "reverse", "inject"] + (["flux"] if (Path(out) / "search-flux").is_dir() else [])
+    modes = [m for m in ("forward", "reverse", "inject", "flux") if (Path(out) / f"{prefix}-{m}").is_dir()]
+    if "forward" not in modes or "reverse" not in modes:
+        raise SystemExit(f"{out}: the forward and reversed {prefix} passes are both required")
     for mode in modes:
-        header, rows = _peaks(out, mode)
-        peaks[mode] = [r for r in rows if r["statistic"] == "robust"]
+        header, rows = _peaks(out, mode, prefix)
+        peaks[mode] = [r for r in rows if r["statistic"] == statistic]
         with gzip.open(evidence / f"peaks-{mode}.tsv.gz", "wt", compresslevel=9) as handle:
             handle.write(header + "\n" + "".join("\t".join(r.values()) + "\n" for r in rows))
     reverse = np.sort([float(r["value"]) for r in peaks["reverse"]])[::-1]
@@ -1089,7 +1095,9 @@ def admit_cmd(binned, out, evidence):
         if value <= threshold:
             break
         share = float(row["share1"])
-        need = [max(2.0, 0.5 * value * math.sqrt(s)) for s in (share, 1.0 - share)]
+        # The orbit scores are on the robust scale; a stage 3 row carries its robust score in "other".
+        robust_value = float(row["other"]) if detector == "stage3" else value
+        need = [max(2.0, 0.5 * robust_value * math.sqrt(s)) for s in (share, 1.0 - share)]
         vetted = float(row["orbit1"]) >= need[0] and float(row["orbit2"]) >= need[1]
         name, distance = nearest(row)
         ident = "unvetted" if not vetted else f"recovery of {name}" if distance <= 2.0 else "new candidate"
@@ -1131,7 +1139,7 @@ def admit_cmd(binned, out, evidence):
     c0, r0 = record["columns"][0], record["rows"][0]
     inj_lines = ["column\trow\tfactor\tdelta_au\tpeak_score\trecovered\n"]
     tally = {}
-    for column, row, factor, delta in injections(c0, r0):
+    for column, row, factor, delta in injections(c0, r0) if "inject" in peaks else ():
         hit = near("inject", column, row)
         score = float(hit["value"]) if hit else float("nan")
         recovered = bool(hit) and score > threshold
@@ -1150,7 +1158,7 @@ def admit_cmd(binned, out, evidence):
         (evidence / "injections-flux.tsv").write_text("".join(flux_lines))
 
     candidates = len(lines) - 1
-    print(f"R = {threshold:.3f} (largest reversed robust peak); NU-1 (10 <= R <= 16): {10 <= threshold <= 16}")
+    print(f"R = {threshold:.3f} (largest reversed {statistic} peak); NU-1 (10 <= R <= 16): {10 <= threshold <= 16}")
     print(f"reversed tail: top 50 from {base:.3f}, exponential scale {scale:.3f}")
     print(f"forward robust peaks above R: {candidates}")
     print("KA-1:", {n: (round(verdict[n][1], 2), verdict[n][1] > threshold) for n in KA1})
@@ -1186,6 +1194,8 @@ def main():
         mosaic_cmd(*args)
     elif command == "admit" and len(args) == 3:
         admit_cmd(*args)
+    elif command == "admit3" and len(args) == 3:
+        admit_cmd(*args, detector="stage3")
     elif command == "gpucheck" and not args:
         gpucheck()
     elif command == "gcleancheck" and len(args) == 4:
