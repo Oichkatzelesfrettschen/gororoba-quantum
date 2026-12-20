@@ -1,0 +1,4 @@
+# JPL 2010 WD81 at t0: pixel (69.84, 71.16), rate (-2.428, -0.023) px/day
+statistic	rank	value	offset_px	rate_error_px_day	delta_au	reversed_max	value_over_reversed_max
+robust	1	13.722	0.22	0.011	58.462	9.958	1.378
+plain	none	-	-	-	-	158.519	-
