@@ -16,6 +16,8 @@ Subcommands, run on the compute workstation from the repository's Python environ
   search BINNED OUT MODE [I J]    MODE forward, reverse, inject or flux (flux-calibrated injections): the core
                                   squares (all 64, or core I, J) searched on
                                   the GPU -> OUT/search-MODE/core-I-J.tsv and .npz
+  search3 BINNED OUT MODE [I J]   the same with the stage 3 detector (BACKGROUND3 and the empirical random-path null;
+                                  peaks on the normalized score) -> OUT/search3-MODE/
 
 PREDICTIONS-blind-s19-ccd.md holds the detector, null, admission rule and predictions, committed before the mosaic
 existed. TESS vectors come from blind_search_s19.py vectors OUT 19.
@@ -74,6 +76,8 @@ INJECT_DISTANCES = (35.0, 50.0, 70.0, 90.0)
 # (injected copies of 0.025 to 0.035 of 2.0437e-5 grid units in a tile of kernel sum 2.334e6 score as it does).
 WD81_FLUX = 1.43
 ENGINE = "fused"
+# The stage 3 background variant; set by the selection records before any stage 3 pass.
+BACKGROUND3 = None
 FLUX_OFFSETS = ((40, 128, 2.0), (128, 40, 1.0), (216, 128, 1.0), (128, 216, 0.5))
 FLUX_DISTANCES = (40.0, 60.0, 80.0, 33.0)
 
@@ -768,6 +772,70 @@ def gpu_clean_cube(a, t, *, t_min_days=1.5, t_max_days=5.0, variance_floor=1e-6,
     return residual, variance
 
 
+def pixel_variance(residual, floor=VARIANCE_FLOOR):
+    """(1.4826 MAD over bins)^2 per pixel, floored at floor times the median positive value; NaN where residual is."""
+    centre = np.nanmedian(residual, 0)
+    scale = MAD_TO_SIGMA * np.nanmedian(np.abs(residual - centre), 0)
+    variance = scale * scale
+    positive = variance[np.isfinite(variance) & (variance > 0)]
+    if positive.size == 0:
+        raise ValueError("no pixel has a positive variance")
+    variance = np.maximum(np.nan_to_num(variance, nan=np.inf), floor * float(np.median(positive)))
+    return np.where(np.isfinite(residual), variance[None], np.nan)
+
+
+def column_median_subtract(residual):
+    """Each bin's column median over rows subtracted, NaN kept."""
+    return residual - np.nanmedian(residual, axis=1, keepdims=True)
+
+
+def box_median_subtract(residual, half):
+    """Each bin's NaN-aware median over a (2 half + 1) square box subtracted, on the GPU, NaN kept."""
+    import torch
+
+    cube = torch.from_numpy(np.asarray(residual, dtype=np.float32)).to("cuda")
+    out = np.empty(residual.shape, dtype=np.float64)
+    size = 2 * half + 1
+    for t in range(cube.shape[0]):
+        padded = torch.nn.functional.pad(cube[t][None, None], (half, half, half, half), value=float("nan"))
+        patches = padded.unfold(2, size, 1).unfold(3, size, 1)[0, 0].reshape(cube.shape[1], cube.shape[2], -1)
+        out[t] = (cube[t] - torch.nanmedian(patches, -1).values).double().cpu().numpy()
+    return np.where(np.isfinite(residual), out, np.nan)
+
+
+def temporal_modes_subtract(residual, k):
+    """The projection of every pixel's series onto the top k temporal singular vectors of the square removed."""
+    import torch
+
+    filled = torch.from_numpy(np.nan_to_num(np.asarray(residual, dtype=np.float64))).to("cuda")
+    flat = filled.reshape(filled.shape[0], -1)
+    vectors = torch.linalg.svd(flat, full_matrices=False).U[:, :k]
+    flat = flat - vectors @ (vectors.T @ flat)
+    return np.where(np.isfinite(residual), flat.reshape(filled.shape).cpu().numpy(), np.nan)
+
+
+def stage3_background(cube, times, variant):
+    """The residual and variance of a selection variant (PREDICTIONS-decorrelated-background.md and
+    PREDICTIONS-han-background.md)."""
+    if variant == "V4":
+        residual, _ = clean_cube(
+            cube, times, t_max_days=3.0, min_side_samples=MIN_SIDE_SAMPLES, variance_floor=VARIANCE_FLOOR
+        )
+    else:
+        residual, _ = gpu_clean_cube(cube, times, min_side_samples=MIN_SIDE_SAMPLES, variance_floor=VARIANCE_FLOOR)
+    if variant in ("V4", "V4w"):
+        residual = box_median_subtract(column_median_subtract(residual), 7)
+    elif variant == "V1":
+        residual = box_median_subtract(residual, 15)
+    elif variant.startswith("V2k"):
+        residual = temporal_modes_subtract(residual, int(variant[3:]))
+    elif variant.startswith("V3k"):
+        residual = temporal_modes_subtract(box_median_subtract(residual, 15), int(variant[3:]))
+    elif variant != "V0v":
+        raise ValueError(f"unknown background variant {variant}")
+    return residual, pixel_variance(residual)
+
+
 def _core_cube(binned, out, i, j):
     import json
 
@@ -831,7 +899,7 @@ def _unit(ra_deg, dec_deg):
     return np.array([np.cos(dec) * np.cos(ra), np.cos(dec) * np.sin(ra), np.sin(dec)])
 
 
-def search_core(binned, out, mode, i, j):
+def search_core(binned, out, mode, i, j, detector="stage2"):
     import json
 
     from astropy.io import fits
@@ -871,7 +939,14 @@ def search_core(binned, out, mode, i, j):
         times, cube = 2.0 * t0 - times[::-1], cube[::-1].copy()
         tess = s19.tess_positions(Path(out), SECTOR, times)
     split = int(np.argmax(np.diff(times))) + 1
-    residual, variance = gpu_clean_cube(cube, times, min_side_samples=MIN_SIDE_SAMPLES, variance_floor=VARIANCE_FLOOR)
+    if detector == "stage3":
+        if BACKGROUND3 is None:
+            raise SystemExit("the stage 3 background is unset until its selection record decides it")
+        residual, variance = stage3_background(cube, times, BACKGROUND3)
+    else:
+        residual, variance = gpu_clean_cube(
+            cube, times, min_side_samples=MIN_SIDE_SAMPLES, variance_floor=VARIANCE_FLOOR
+        )
     f, w = matched_filter(residual, variance, centre_kernel(grid))
     u = score_images(f, w)
     support = (w > 0).astype(np.float64)
@@ -891,19 +966,27 @@ def search_core(binned, out, mode, i, j):
     engine = fused_search if ENGINE == "fused" else torch_search
     maps = engine(gpu, [shifts for *_, shifts in trials], window, huber_kappa(), s19.MIN_COVERAGE * len(times))
     orbits = np.stack([maps["orbit1"], maps["orbit2"]])
+    shift_list = [shifts for *_, shifts in trials]
+    if detector == "stage3":
+        null_mean, null_scale = empirical_null(gpu, shift_list, window, huber_kappa(), s19.MIN_COVERAGE * len(times))
+        maps["snr"] = (maps["robust"] - null_mean) / null_scale
+        maps["null_mean"], maps["null_scale"] = null_mean, null_scale
     east, north = s19._tangent(n0)
     lines = [
         "core\trank\tstatistic\tvalue\tcolumn\trow\tdelta_au\tv_east_au_day\tv_north_au_day\tother\t"
         "orbit1\torbit2\tshare1\n"
     ]
-    for statistic, key, other in (("robust", "trial_r", "plain_at_r"), ("plain", "trial_p", "robust_at_p")):
+    statistics = (("robust", "trial_r", "plain_at_r"), ("plain", "trial_p", "robust_at_p"))
+    if detector == "stage3":
+        statistics = (("snr", "trial_r", "robust"), *statistics)
+    for statistic, key, other in statistics:
         values = maps[statistic]
         peaks = local_peaks(values, np.isfinite(values))
         for rank, (value, x, y) in enumerate(peaks[:PEAKS_PER_CORE], start=1):
             delta, v, _ = trials[int(maps[key][y, x])]
             o1, o2, s1 = (
                 (orbits[0, y, x], orbits[1, y, x], maps["share_r"][y, x])
-                if statistic == "robust"
+                if statistic in ("robust", "snr")
                 else (np.nan, np.nan, np.nan)
             )
             lines.append(
@@ -911,7 +994,7 @@ def search_core(binned, out, mode, i, j):
                 f"{float(v @ east):.6e}\t{float(v @ north):.6e}\t{float(maps[other][y, x]):.4f}\t{o1:.4f}\t{o2:.4f}\t"
                 f"{s1:.4f}\n"
             )
-    folder = Path(out) / f"search-{mode}"
+    folder = Path(out) / (f"search3-{mode}" if detector == "stage3" else f"search-{mode}")
     folder.mkdir(exist_ok=True)
     (folder / f"core-{i}-{j}.tsv").write_text("".join(lines))
     np.savez_compressed(
@@ -920,14 +1003,15 @@ def search_core(binned, out, mode, i, j):
     return len(trials)
 
 
-def search_cmd(binned, out, mode, cores):
+def search_cmd(binned, out, mode, cores, detector="stage2"):
     if mode not in ("forward", "reverse", "inject", "flux"):
         raise SystemExit("MODE is forward, reverse, inject or flux")
+    prefix = "search3" if detector == "stage3" else "search"
     for i, j in cores:
-        if (Path(out) / f"search-{mode}" / f"core-{i}-{j}.tsv").exists():
+        if (Path(out) / f"{prefix}-{mode}" / f"core-{i}-{j}.tsv").exists():
             continue
         start = time.time()
-        count = search_core(binned, out, mode, i, j)
+        count = search_core(binned, out, mode, i, j, detector)
         reserved = __import__("torch").cuda.max_memory_reserved() / 2**30
         print(
             f"core {i},{j}\t{count} distinct tracks\t{time.time() - start:.0f} s\t{reserved:.1f} GiB reserved",
@@ -1101,9 +1185,9 @@ def main():
         gpucheck()
     elif command == "gcleancheck" and len(args) == 4:
         gcleancheck(args[0], args[1], int(args[2]), int(args[3]))
-    elif command == "search" and len(args) in (3, 5):
+    elif command in ("search", "search3") and len(args) in (3, 5):
         cores = [(int(args[3]), int(args[4]))] if len(args) == 5 else [(i, j) for j in range(8) for i in range(8)]
-        search_cmd(args[0], args[1], args[2], cores)
+        search_cmd(args[0], args[1], args[2], cores, "stage3" if command == "search3" else "stage2")
     else:
         raise SystemExit(__doc__)
 
