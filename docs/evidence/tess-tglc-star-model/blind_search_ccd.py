@@ -6,6 +6,8 @@ Subcommands, run on the compute workstation from the repository's Python environ
   tiles BINNED OUT                the grid of 140-pixel star-model tiles over the science pixels -> OUT/tiles.json
   cones OUT K...                  the Gaia DR3 cone of each tile K (remote_field_photometry.assemble_cone) -> OUT/cones/
   residual BINNED OUT K...        star-subtracted cube of each tile K (the stage 1 star model) -> OUT/tiles/tK.npz
+  gresidual BINNED OUT K...       the same cube with each frame's least squares solved on the GPU
+  gcompare BINNED OUT K...        the GPU cube of tile K against its retained CPU cube
   mosaic BINNED OUT               the full-CCD residual cube, each pixel from the tile whose centre is nearest
                                   -> OUT/mosaic.npy, OUT/grids.npy
   gpucheck                        the GPU stack against shift_sum on a random cube
@@ -147,8 +149,97 @@ def cones_cmd(out, ks):
         print(k, *result, f"{time.time() - start:.0f} s", sep="\t", flush=True)
 
 
-def residual_cmd(binned, out, ks):
+def gpu_residual(src, batch=16):
+    """gls_forced_recovery.residual with each frame's weighted least squares solved on the GPU.
+
+    fit_psf drops masked pixel rows and divides the kept rows by |flux|^power; a zero weight on a dropped row gives the
+    same minimizer, so every frame solves min |W (A x - b)| through a batched QR factor. The rank verdict compares the
+    singular values of R, those of W A, against the cutoff max(m, n) eps that _fit_linear_model gives gelsy.
+    """
+    import torch
+    from tess.effective_psf import _low_flux_threshold, _source_pixel_mask, get_psf
+
+    matrix, _, over, *_ = get_psf(src, factor=2, psf_size=11, edge_compression=1e-4)
+    count, npix, n = len(src.flux), src.size**2, matrix.shape[1]
+    accepted = np.flatnonzero(np.asarray(src.quality) == 0)
+    weights = np.zeros((len(accepted), matrix.shape[0]))
+    values = np.zeros((len(accepted), matrix.shape[0]))
+    for row, j in enumerate(accepted):
+        flux = src.flux[j].flatten()
+        drop = _source_pixel_mask(src, j, 80000.0, 1, None).flatten()
+        if not (~drop).any():
+            weights[row] = np.nan
+            continue
+        drop |= flux < _low_flux_threshold(flux, ~drop)
+        keep = ~drop & np.isfinite(flux)
+        scaler = np.abs(flux[keep]) ** flux.dtype.type(1.4) if np.issubdtype(flux.dtype, np.floating) else None
+        weights[row, :npix][keep] = 1.0 / np.asarray(scaler, dtype=np.float64)
+        values[row, :npix][keep] = flux[keep]
+        weights[row, npix:] = 1.0
+    a_gpu = torch.from_numpy(matrix).to("cuda")
+    params = np.full((count, n), np.nan)
+    eps = float(np.finfo(np.float64).eps)
+    for start in range(0, len(accepted), batch):
+        w = torch.from_numpy(np.nan_to_num(weights[start : start + batch])).to("cuda")
+        b = torch.from_numpy(values[start : start + batch]).to("cuda")
+        q, r = torch.linalg.qr(a_gpu[None] * w[:, :, None])
+        x = torch.linalg.solve_triangular(r, (q.transpose(1, 2) @ (b * w)[:, :, None]), upper=True)[:, :, 0]
+        s = torch.linalg.svdvals(r)
+        rows = (w > 0).sum(1).double()
+        full = (s[:, -1] > s[:, 0] * torch.clamp(rows, min=n) * eps) & (rows >= n)
+        x = torch.where(full[:, None] & torch.isfinite(x).all(1, keepdim=True), x, torch.nan).cpu().numpy()
+        x[~np.isfinite(weights[start : start + batch]).all(1)] = np.nan
+        params[accepted[start : start + batch]] = x
+    fitted = np.isfinite(params).all(1)
+    model = (a_gpu[:npix] @ torch.from_numpy(np.nan_to_num(params)).to("cuda").T).T.cpu().numpy()
+    res = np.full(src.flux.shape, np.nan, np.float32)
+    res[fitted] = (src.flux[fitted] - model[fitted].reshape(-1, src.size, src.size)).astype(np.float32)
+    if (~fitted).any() or not np.isfinite(res).all():
+        raise ValueError("star model failed")
+    a = res.astype(float)
+    a[src.pixel_mask] = np.nan
+    return a, np.nanmedian(params[:, :529], axis=0).reshape(23, 23)
+
+
+def _tile_source(binned, out, tile):
     from astropy.table import Table
+
+    field, wcs = square(Path(binned), tile["left"], tile["bottom"], TILE)
+    name = f"t{tile['k']:03}"
+    count = int((Path(out) / "cones" / "queries" / f"{name}-count.csv").read_text().splitlines()[1])
+    catalog = Table.read(Path(out) / "cones" / f"{name}-full.csv", format="ascii.csv")
+    catalog.rename_column("designation", "DESIGNATION")
+    if not len(catalog) == count == len(set(catalog["DESIGNATION"])):
+        raise ValueError("cone disagrees with its count")
+    return field, rfp.built_source(catalog, field, wcs, SECTOR), len(catalog)
+
+
+def gcompare_cmd(binned, out, ks):
+    """GPU residual of tile K against its retained CPU residual, in units of each pixel's robust scatter."""
+    tiles = _tiles(out)
+    for k in ks:
+        _, src, _ = _tile_source(binned, out, tiles[k])
+        start = time.time()
+        a, grid = gpu_residual(src)
+        seconds = time.time() - start
+        kept = np.load(Path(out) / "tiles" / f"t{k:03}.npz")
+        ref = kept["residual"].astype(float)
+        sigma = 1.4826 * np.nanmedian(np.abs(ref - np.nanmedian(ref, 0)), 0)
+        diff = np.abs(a.astype(np.float32) - ref) / sigma
+        same_mask = bool(np.array_equal(np.isnan(a), np.isnan(ref)))
+        print(
+            k,
+            f"{seconds:.1f} s",
+            f"masks equal {same_mask}",
+            f"max |GPU - CPU| / sigma {np.nanmax(diff):.3e}",
+            f"99.9% {np.nanquantile(diff, 0.999):.3e}",
+            f"grid max rel {np.max(np.abs(grid - kept['grid'])) / np.max(np.abs(kept['grid'])):.3e}",
+            sep="\t",
+            flush=True,
+        )
+
+
+def residual_cmd(binned, out, ks, gpu=False):
     from gls_forced_recovery import residual
 
     tiles = _tiles(out)
@@ -156,15 +247,9 @@ def residual_cmd(binned, out, ks):
     for k in ks:
         tile = tiles[k]
         start = time.time()
-        field, wcs = square(Path(binned), tile["left"], tile["bottom"], TILE)
         name = f"t{k:03}"
-        count = int((Path(out) / "cones" / "queries" / f"{name}-count.csv").read_text().splitlines()[1])
-        catalog = Table.read(Path(out) / "cones" / f"{name}-full.csv", format="ascii.csv")
-        catalog.rename_column("designation", "DESIGNATION")
-        if not len(catalog) == count == len(set(catalog["DESIGNATION"])):
-            raise ValueError("cone disagrees with its count")
-        src = rfp.built_source(catalog, field, wcs, SECTOR)
-        a, grid = residual(src)
+        field, src, stars = _tile_source(binned, out, tile)
+        a, grid = gpu_residual(src) if gpu else residual(src)
         np.savez(
             Path(out) / "tiles" / f"{name}.npz",
             residual=a.astype(np.float32),
@@ -173,7 +258,7 @@ def residual_cmd(binned, out, ks):
             left=tile["left"],
             bottom=tile["bottom"],
         )
-        print(k, len(catalog), f"{time.time() - start:.0f} s", sep="\t", flush=True)
+        print(k, stars, f"{time.time() - start:.0f} s", sep="\t", flush=True)
 
 
 def mosaic_cmd(binned, out):
@@ -419,6 +504,10 @@ def main():
         cones_cmd(args[0], [int(k) for k in args[1:]])
     elif command == "residual" and len(args) >= 3:
         residual_cmd(args[0], args[1], [int(k) for k in args[2:]])
+    elif command == "gresidual" and len(args) >= 3:
+        residual_cmd(args[0], args[1], [int(k) for k in args[2:]], gpu=True)
+    elif command == "gcompare" and len(args) >= 3:
+        gcompare_cmd(args[0], args[1], [int(k) for k in args[2:]])
     elif command == "mosaic" and len(args) == 2:
         mosaic_cmd(*args)
     elif command == "gpucheck" and not args:
