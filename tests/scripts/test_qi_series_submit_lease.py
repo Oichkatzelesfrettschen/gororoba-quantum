@@ -10,6 +10,7 @@ from __future__ import annotations
 import ast
 import datetime
 import json
+import shutil
 import sys
 import time
 import types
@@ -82,11 +83,26 @@ def routes(monkeypatch: pytest.MonkeyPatch) -> Routes:
     return seen
 
 
+def _series(tmp_path: Path, pinned: Any, name: str) -> Path:
+    """A private copy of a retained series case directory: the series lock a test takes is then its own, whatever
+    other test runs beside it."""
+    target = tmp_path / "cases" / name
+    if not target.exists():
+        shutil.copytree(pinned.CASES_ROOT / name, target)
+    return target
+
+
+def _runs(tmp_path: Path) -> Path:
+    runs = tmp_path / "runs"
+    runs.mkdir(exist_ok=True)
+    return runs
+
+
 def _control(tmp_path: Path, pinned: Any) -> Path:
-    """A passing QX control analysis bound to the retained QX case digests of the series, as check_control reads it."""
+    """A passing QX control analysis bound to the QX case digests of the series copy, as check_control reads it."""
     want = {
         batch.name: block_series.file_sha256(batch / "cases.json")
-        for batch in sorted((pinned.CASES_ROOT / pinned.QX_SERIES).glob("batch-*"))
+        for batch in sorted(_series(tmp_path, pinned, pinned.QX_SERIES).glob("batch-*"))
     }
     path = tmp_path / "control.json"
     path.write_text(
@@ -100,8 +116,8 @@ def _control(tmp_path: Path, pinned: Any) -> Path:
 def test_an_emulator_batch_is_submitted_through_the_lease_route(
     module: Any, pinned: Any, tmp_path: Path, routes: Routes
 ) -> None:
-    series_dir = pinned.CASES_ROOT / pinned.QX_SERIES
-    run_dir, receipt = module.submit_next(series_dir, tmp_path, "approval")
+    series_dir = _series(tmp_path, pinned, pinned.QX_SERIES)
+    run_dir, receipt = module.submit_next(series_dir, _runs(tmp_path), "approval")
     first = json.loads((series_dir / receipt["batch"] / "cases.json").read_text(encoding="utf-8"))
     if routes.sent != [
         {
@@ -125,10 +141,12 @@ def test_a_hardware_batch_waits_out_the_pause_and_then_takes_the_lease_route(
     pauses = iter((2, 0))
     monkeypatch.setattr(qi_platform, "hardware_pause_left", lambda client: next(pauses))
     monkeypatch.setattr(time, "sleep", lambda seconds: routes.events.append(f"sleep {seconds}"))
-    runs = tmp_path / "runs"
-    runs.mkdir()
     run_dir, receipt = module.submit_next(
-        pinned.CASES_ROOT / pinned.TUNA_SERIES, runs, "approval", _control(tmp_path, pinned), client=object()
+        _series(tmp_path, pinned, pinned.TUNA_SERIES),
+        _runs(tmp_path),
+        "approval",
+        _control(tmp_path, pinned),
+        client=object(),
     )
     if routes.events != ["sleep 3", "submit"]:
         raise AssertionError(f"the pause did not precede the leased submission: {routes.events}")
@@ -140,9 +158,11 @@ def test_a_hardware_batch_waits_out_the_pause_and_then_takes_the_lease_route(
 def test_a_dry_call_sends_nothing_and_leaves_no_run_directory(
     module: Any, pinned: Any, tmp_path: Path, routes: Routes
 ) -> None:
-    run_dir, receipt = module.submit_next(pinned.CASES_ROOT / pinned.QX_SERIES, tmp_path, "approval", dry=True)
-    if routes.sent or run_dir.exists() or receipt["batch"] != "batch-00" or list(tmp_path.iterdir()):
-        raise AssertionError(f"a dry call left {routes.sent} {sorted(tmp_path.iterdir())}")
+    runs = _runs(tmp_path)
+    series_dir = _series(tmp_path, pinned, pinned.QX_SERIES)
+    run_dir, receipt = module.submit_next(series_dir, runs, "approval", dry=True)
+    if routes.sent or run_dir.exists() or receipt["batch"] != "batch-00" or list(runs.iterdir()):
+        raise AssertionError(f"a dry call left {routes.sent} {sorted(runs.iterdir())}")
 
 
 @pytest.mark.parametrize("checkpoint", [False, True], ids=["before-checkpoint", "after-checkpoint"])
@@ -156,9 +176,10 @@ def test_a_refused_lease_removes_the_copy_unless_the_checkpoint_exists(
         raise SystemExit("no submit lease: fixture")
 
     monkeypatch.setattr(qi_platform_leased, "submit", refused)
+    runs = _runs(tmp_path)
     with pytest.raises(SystemExit, match="no submit lease"):
-        module.submit_next(pinned.CASES_ROOT / pinned.QX_SERIES, tmp_path, "approval")
-    kept = list(tmp_path.glob("*-batch-*"))
+        module.submit_next(_series(tmp_path, pinned, pinned.QX_SERIES), runs, "approval")
+    kept = list(runs.glob("*-batch-*"))
     if len(kept) != int(checkpoint):
         raise AssertionError(f"a refusal {'after' if checkpoint else 'before'} the checkpoint left {kept}")
 
@@ -178,7 +199,7 @@ class _Clock:
 def test_a_call_that_waited_for_another_submission_does_not_submit_the_batch_again(
     module: Any, pinned: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, routes: Routes
 ) -> None:
-    series_dir = pinned.CASES_ROOT / pinned.QX_SERIES
+    series_dir = _series(tmp_path, pinned, pinned.QX_SERIES)
     monkeypatch.setattr(pinned, "datetime", types.SimpleNamespace(datetime=_Clock, UTC=datetime.UTC))
     original = block_series.series_runs
     nested: list[BaseException | None] = []
@@ -194,7 +215,7 @@ def test_a_call_that_waited_for_another_submission_does_not_submit_the_batch_aga
         return snapshot
 
     monkeypatch.setattr(block_series, "series_runs", interleaved)
-    module.submit_next(series_dir, tmp_path, "approval")
+    module.submit_next(series_dir, _runs(tmp_path), "approval")
     if len(routes.sent) != 1 or len(nested) != 1:
         raise AssertionError(f"batch-00 was sent {len(routes.sent)} times; the other call ran {len(nested)} times")
     with pytest.raises(SystemExit, match="another --submit-next holds"):
@@ -206,18 +227,19 @@ def test_a_call_that_waited_for_another_submission_does_not_submit_the_batch_aga
 def test_the_command_line_prints_the_run_directory_and_the_dry_receipt(
     module: Any, pinned: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    series_dir = pinned.CASES_ROOT / pinned.QX_SERIES
+    series_dir = _series(tmp_path, pinned, pinned.QX_SERIES)
+    runs = _runs(tmp_path)
     monkeypatch.setattr(
-        sys, "argv", ["series", "--submit-next", str(series_dir), "--approval", "a", "--runs", str(tmp_path), "--dry"]
+        sys, "argv", ["series", "--submit-next", str(series_dir), "--approval", "a", "--runs", str(runs), "--dry"]
     )
     if module.main() != 0:
         raise AssertionError("a dry --submit-next exited nonzero")
     captured = capsys.readouterr()
     receipt = json.loads(captured.err)
     printed = Path(captured.out.splitlines()[-1])
-    if printed.parent != tmp_path or not printed.name.endswith(f"-{pinned.QX_SERIES}-{receipt['batch']}"):
+    if printed.parent != runs or not printed.name.endswith(f"-{pinned.QX_SERIES}-{receipt['batch']}"):
         raise AssertionError(f"the last stdout line is not the run directory: {captured.out!r}")
-    monkeypatch.setattr(sys, "argv", ["series", "--submit-next", str(series_dir), "--runs", str(tmp_path)])
+    monkeypatch.setattr(sys, "argv", ["series", "--submit-next", str(series_dir), "--runs", str(runs)])
     with pytest.raises(SystemExit):
         module.main()
 

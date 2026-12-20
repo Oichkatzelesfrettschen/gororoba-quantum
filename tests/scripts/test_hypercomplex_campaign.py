@@ -98,6 +98,7 @@ def test_pacing_wait_cannot_replace_approved_manifest(tmp_path, monkeypatch) -> 
 
     import hypercomplex_campaign
     import qi_platform
+    import qi_platform_leased
 
     write_files(tmp_path, qi_cases(16))
     approved = campaign_plan(tmp_path)["plan_sha256"]
@@ -106,6 +107,8 @@ def test_pacing_wait_cannot_replace_approved_manifest(tmp_path, monkeypatch) -> 
     monkeypatch.setattr(qi_platform, "Client", lambda: object())
     monkeypatch.setattr(qi_platform, "hardware_pause_left", lambda client: next(pauses))
     monkeypatch.setattr(qi_platform, "token_lock", lambda *args: nullcontext())
+    # The digest check of qi_platform._submit, which the leased route wraps, refuses before any client is built.
+    monkeypatch.setattr(qi_platform_leased, "submit", lambda *args, **kwargs: qi_platform._submit(*args, **kwargs))
     monkeypatch.setattr(hypercomplex_campaign.time, "sleep", lambda seconds: first.write_text(first.read_text() + " "))
     with pytest.raises(SystemExit, match="approved manifest"):
         execute(tmp_path, "approved fixture", approved, 60)
