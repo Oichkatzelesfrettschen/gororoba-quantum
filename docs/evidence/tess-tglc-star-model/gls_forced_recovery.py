@@ -3,13 +3,15 @@
 Subcommands, run on the compute workstation from the repository's Python environment:
   tno2 OUT SECTOR          2010 WD81 in OUT/SECTOR (the tno2_forced_recovery.py layout) -> OUT/SECTOR/gls.npz, gls.tsv
   ed138 CONTROLS SECTOR    the ED138 control in CONTROLS/SECTOR (sector 39 from CONTROLS/../raw) -> same files there
-                           (either takes an optional T_MAX in days, which writes gls-tmaxT.npz and .tsv)
+                           (either takes an optional T_MAX in days, which writes gls-tmaxT.npz and .tsv;
+                           combine, drift and fluxscale read the 5.0 day gls.npz)
   combine OUT S1,S2,...    concatenate the sectors' bins per track -> OUT/gls-combined.tsv
   score TSV...             calibrated scores of each table against its 84 offset tracks, with its NaN track count
   nulltrend TSV...         per table and statistic, the Spearman correlation of offset S/N with |offset| and the
                            median offset S/N within 16 px and beyond 32 px
   drift OUT S1,S2,...      quartiles of the Walsh drift ratio over each sector's 84 offset tracks, and the forward's
-  contrib NPZ TRACK        one track's S/N, its five largest per-bin shares and their variances over the track median
+  contrib NPZ TRACK        one track's S/N, its five largest per-bin shares and the bins within 0.5 d of mid-sector,
+                           each with its variance over the track median
   fluxscale OUT SECTOR     cadence count and spacing, ePSF grid sum, median cube flux and forward amplitude x grid sum
 PREDICTIONS-gls-walsh.md holds the forecast, committed before any run. The track map holds every worker's copy of the
 residual cube: sector 59 and 73 runs at 32 workers reached the 16 GiB cap of a5-run, and GOROROBA_WORKERS=12 fits.
@@ -250,7 +252,11 @@ def fluxscale(out, n):
 
 
 def contrib(npz, track):
-    """Print one track's IVW S/N, its largest per-bin shares and the bin variances relative to the track median."""
+    """Print one track's IVW S/N, its five largest per-bin shares, and the bins within 0.5 day of mid-sector.
+
+    Each line gives the bin time from mid-sector, its share of the S/N, its variance over the track median and its own
+    S/N; a bin listed twice is both a large share and near mid-sector.
+    """
     loaded = np.load(npz)
     amps, variances, t = loaded["amplitudes"][track], loaded["variances"][track], loaded["time"]
     ok = np.isfinite(amps) & np.isfinite(variances) & (variances > 0)
@@ -264,7 +270,8 @@ def contrib(npz, track):
         f"{t[gap + 1] - mid:+.3f} d from mid-sector"
     )
     print("t_minus_mid\tshare\tvariance_over_median\tbin_snr")
-    for i in np.argsort(-share)[:5]:
+    near = np.flatnonzero(ok & (np.abs(t - mid) < 0.5))
+    for i in [*np.argsort(-share)[:5], *near]:
         ratio = variances[i] / median_variance
         print(f"{t[i] - mid:+.3f}\t{share[i]:.3f}\t{ratio:.4f}\t{amps[i] / np.sqrt(variances[i]):.2f}")
 
