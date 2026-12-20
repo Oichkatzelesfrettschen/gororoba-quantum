@@ -150,8 +150,14 @@ def test_a_hardware_batch_waits_out_the_pause_and_then_takes_the_lease_route(
     )
     if routes.events != ["sleep 3", "submit"]:
         raise AssertionError(f"the pause did not precede the leased submission: {routes.events}")
+    manifest = _series(tmp_path, pinned, pinned.TUNA_SERIES) / "batch-00" / "cases.json"
+    tuna = json.loads(manifest.read_text(encoding="utf-8"))
     if [call["run_dir"] for call in routes.sent] != [run_dir] or receipt["control"]["file"] != "control.json":
         raise AssertionError(f"{routes.sent} {receipt}")
+    if routes.sent[0]["backend_type_id"] != tuna["backend_type_id"] or tuna["backend_type_id"] != 7:
+        raise AssertionError(
+            f"the hardware batch names backend type {routes.sent[0]['backend_type_id']}, not Tuna-17's 7"
+        )
 
 
 @pytest.mark.parametrize(("module", "pinned"), GATES)

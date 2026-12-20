@@ -280,11 +280,6 @@ another operand and the quarter-turn twin each cost another job for a question t
 4. `"$PYTHON" scripts/qi_pathion_coset_coin_cases.py --analyze results/quantum_inspire/runs/*-pathion_coset_coin_tuna_17-batch-* --out results/quantum_inspire/pathion_coset_coin_tuna_17_analysis.json`
    scores the decisions, per-template c(y), visibility, N_hat and selector contrast, the comparison with both IBM devices and the drift covariate; a partial series reports its batches and drift record only.
 
-The commands above record the run of 2026-11-07, which submitted through `qi_platform.submit`. Retained Kaggle submission records pin the bytes of `scripts/qi_pathion_coset_coin_series.py` and
-`scripts/qi_pathion_coset_block_series.py`, so a further submission of either series runs through the successor gate of the same name with the suffix `_leased`
-(`scripts/qi_pathion_coset_coin_series_leased.py`, `scripts/qi_pathion_coset_block_series_leased.py`). The successor keeps the gate, the arguments and `--sanity`, and sends through
-`qi_platform_leased.submit`, which takes the account's submit lease first ([usage.md](usage.md#submit-lease)).
-
 ## Not run and open
 
 - Run: the first series' QX control (`results/quantum_inspire/runs/2026-11-06T221242Z-pathion_coset_block_qx-batch-0{0..7}`, batch jobs 922207 to 922220, 2048 shots) and its
@@ -370,3 +365,10 @@ workers and the system interpreter, and the pinned interpreter was exercised und
 
 It runs as gate `core-pathion-one-cz-null-tuna-analysis-replay` of `ci/gates.json` (13.5 s wall and 12.0 CPU
 seconds with one worker; 5.6 s wall and 25.4 CPU seconds with the default pool; 370 MB peak). A QX control record keeps the schema-v2 analysis of the pinned producer.
+
+## Amendment of 2026-12-20: submission route
+
+The commands of "Command sequence after approval" record the run of 2026-11-07, which submitted through `qi_platform.submit`. Retained Kaggle submission records pin the bytes of
+`scripts/qi_pathion_coset_coin_series.py` and `scripts/qi_pathion_coset_block_series.py`, so a further submission of either series runs through the successor gate of the same name with the suffix `_leased`
+(`scripts/qi_pathion_coset_coin_series_leased.py`, `scripts/qi_pathion_coset_block_series_leased.py`). The successor keeps the gate, the arguments and `--sanity`, and sends through
+`qi_platform_leased.submit`, which takes the account's submit lease first ([usage.md](usage.md#submit-lease)).
