@@ -6,6 +6,14 @@ Subcommands, run on the compute workstation from the repository's Python environ
   tiles BINNED OUT                the grid of 140-pixel star-model tiles over the science pixels -> OUT/tiles.json
   cones OUT K...                  the Gaia DR3 cone of each tile K (remote_field_photometry.assemble_cone) -> OUT/cones/
   residual BINNED OUT K...        star-subtracted cube of each tile K (the stage 1 star model) -> OUT/tiles/tK.npz
+  mosaic BINNED OUT               the full-CCD residual cube, each pixel from the tile whose centre is nearest
+                                  -> OUT/mosaic.npy, OUT/grids.npy
+  gpucheck                        the GPU stack against shift_sum on a random cube
+  search BINNED OUT MODE [I J]    MODE forward, reverse or inject: the core squares (all 64, or core I, J) searched on
+                                  the GPU -> OUT/search-MODE/core-I-J.tsv and .npz
+
+PREDICTIONS-blind-s19-ccd.md holds the detector, null, admission rule and predictions, committed before the mosaic
+existed. TESS vectors come from blind_search_s19.py vectors OUT 19.
 """
 
 from __future__ import annotations
@@ -20,8 +28,21 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[2] / "gororoba_quantum"))
 
+import blind_search_s19 as s19  # noqa: E402
 import remote_field_photometry as rfp  # noqa: E402
 
+from tess.blind_search import (  # noqa: E402
+    apparent_radec,
+    centre_kernel,
+    clean_cube,
+    distance_grid,
+    huber_kappa,
+    local_peaks,
+    matched_filter,
+    score_images,
+    shift_sum,
+    velocity_grid,
+)
 from tess.ffi_field import bin_frames, frame_wcs, square  # noqa: E402
 from tess.field_reader import read_field  # noqa: E402
 
@@ -31,6 +52,16 @@ CCD = 4
 TILE = 140
 # Fifteen tiles a side cover the 2048 science columns and rows with overlaps of 3 to 4 pixels.
 TILES_PER_SIDE = 15
+CORE = 256
+# Reflex motion runs along columns: 2010 WD81 moves 73 columns and 2 rows over the sector, and a body at 30 au about
+# 143 columns, so a core needs 72 columns of track on either side and few rows.
+MARGIN_COLUMNS = 80
+MARGIN_ROWS = 24
+MIN_SIDE_SAMPLES = 4
+VARIANCE_FLOOR = 0.1
+PEAKS_PER_CORE = 200
+INJECT_OFFSETS = ((64, 64, 2.0), (192, 64, 1.0), (64, 192, 1.0), (192, 192, 0.5))
+INJECT_DISTANCES = (35.0, 50.0, 70.0, 90.0)
 
 
 def bin_cmd(ffi_dir, binned):
@@ -145,6 +176,237 @@ def residual_cmd(binned, out, ks):
         print(k, len(catalog), f"{time.time() - start:.0f} s", sep="\t", flush=True)
 
 
+def mosaic_cmd(binned, out):
+    import json
+
+    record = json.loads((Path(binned) / "bins.json").read_text())
+    (c0, c1), (r0, r1) = record["columns"], record["rows"]
+    nx, ny = c1 - c0 + 1, r1 - r0 + 1
+    times = np.load(Path(binned) / "time.npy")
+    tiles = _tiles(out)
+    lefts = sorted({t["left"] for t in tiles})
+    bottoms = sorted({t["bottom"] for t in tiles})
+    column_tile = np.argmin(np.abs(np.arange(nx)[:, None] - (np.array(lefts) - c0 + (TILE - 1) / 2)[None]), axis=1)
+    row_tile = np.argmin(np.abs(np.arange(ny)[:, None] - (np.array(bottoms) - r0 + (TILE - 1) / 2)[None]), axis=1)
+    mosaic = np.lib.format.open_memmap(Path(out) / "mosaic.npy", "w+", np.float32, (len(times), ny, nx))
+    grids = np.empty((len(tiles), 23, 23))
+    for tile in tiles:
+        loaded = np.load(Path(out) / "tiles" / f"t{tile['k']:03}.npz")
+        if not np.array_equal(loaded["time"], times):
+            raise ValueError(f"tile {tile['k']} has other bins")
+        columns = np.flatnonzero(column_tile == lefts.index(tile["left"]))
+        rows = np.flatnonzero(row_tile == bottoms.index(tile["bottom"]))
+        lx, ly = columns - (tile["left"] - c0), rows - (tile["bottom"] - r0)
+        if lx.min() < 0 or ly.min() < 0 or lx.max() >= TILE or ly.max() >= TILE:
+            raise ValueError(f"tile {tile['k']} does not cover its pixels")
+        mosaic[:, rows[0] : rows[-1] + 1, columns[0] : columns[-1] + 1] = loaded["residual"][
+            :, ly[0] : ly[-1] + 1, lx[0] : lx[-1] + 1
+        ]
+        grids[tile["k"]] = loaded["grid"]
+    mosaic.flush()
+    np.save(Path(out) / "grids.npy", grids)
+    print("mosaic", mosaic.shape, "finite fraction", float(np.isfinite(mosaic[len(times) // 2]).mean()))
+
+
+class GpuStack:
+    """Shift-and-add of the per-bin images u, f, w and support on the GPU, with the two TESS orbits summed apart.
+
+    stack(dx, dy)[o, a, y, x] = sum over bins t of orbit o of image a at (y + dy[t], x + dx[t]), zero outside the
+    frame, the sum shift_sum forms.
+    """
+
+    def __init__(self, u, f, w, support, split, pad):
+        import torch
+
+        self.torch = torch
+        count, height, width = f.shape
+        data = np.nan_to_num(np.stack([u, f, w, support]).astype(np.float32), nan=0.0, posinf=0.0, neginf=0.0)
+        self.data = torch.zeros((4, count, height + 2 * pad, width + 2 * pad), dtype=torch.float32, device="cuda")
+        self.data[:, :, pad : pad + height, pad : pad + width] = torch.from_numpy(data).to("cuda")
+        self.count, self.height, self.width, self.pad, self.split = count, height, width, pad, split
+
+    def stack(self, dx, dy):
+        if np.max(np.abs(dx)) > self.pad or np.max(np.abs(dy)) > self.pad:
+            raise ValueError("shift beyond the padding")
+        h, w, p = self.height, self.width, self.pad
+        acc = self.torch.zeros((2, 4, h, w), dtype=self.torch.float32, device="cuda")
+        for t in range(self.count):
+            y, x = p + int(dy[t]), p + int(dx[t])
+            acc[0 if t < self.split else 1] += self.data[:, t, y : y + h, x : x + w]
+        return acc
+
+
+def gpucheck():
+    # A deterministic cube from a sine table: the check compares two summations of the same numbers.
+    count, height, width = 40, 60, 70
+    grid = np.arange(count * height * width, dtype=np.float64).reshape(count, height, width)
+    images = [np.sin(0.37 * grid + k) for k in range(4)]
+    dx = np.rint(8 * np.sin(np.arange(count) * 0.3)).astype(int)
+    dy = np.rint(5 * np.cos(np.arange(count) * 0.2)).astype(int)
+    acc = GpuStack(*images, split=17, pad=10).stack(dx, dy).sum(0).cpu().numpy()
+    worst = max(float(np.max(np.abs(acc[k] - shift_sum(images[k], dx, dy)))) for k in range(4))
+    print(f"largest difference {worst:.3e} on sums of {count} terms in [-1, 1]")
+    if worst > 1e-4:
+        raise SystemExit("the GPU stack disagrees with shift_sum")
+
+
+def core_geometry(i, j, nx, ny):
+    cx0, cy0 = i * CORE, j * CORE
+    return (
+        cx0,
+        cy0,
+        max(0, cx0 - MARGIN_COLUMNS),
+        min(nx, cx0 + CORE + MARGIN_COLUMNS),
+        max(0, cy0 - MARGIN_ROWS),
+        min(ny, cy0 + CORE + MARGIN_ROWS),
+    )
+
+
+def injections(c0, r0):
+    """Raw detector column and row at t0, amplitude factor and distance of every injected track."""
+    out = []
+    for j in range(8):
+        for i in range(8):
+            for m, (ox, oy, factor) in enumerate(INJECT_OFFSETS):
+                k = 4 * (8 * j + i) + m
+                out.append((i * CORE + ox + c0, j * CORE + oy + r0, factor, INJECT_DISTANCES[k % 4]))
+    return out
+
+
+def _unit(ra_deg, dec_deg):
+    ra, dec = np.radians(ra_deg), np.radians(dec_deg)
+    return np.array([np.cos(dec) * np.cos(ra), np.cos(dec) * np.sin(ra), np.sin(dec)])
+
+
+def search_core(binned, out, mode, i, j):
+    import json
+
+    from astropy.io import fits
+
+    record = json.loads((Path(binned) / "bins.json").read_text())
+    (c0, c1), (r0, r1) = record["columns"], record["rows"]
+    nx, ny = c1 - c0 + 1, r1 - r0 + 1
+    cx0, cy0, sx0, sx1, sy0, sy1 = core_geometry(i, j, nx, ny)
+    times = np.load(Path(binned) / "time.npy")
+    cube = np.array(np.load(Path(out) / "mosaic.npy", mmap_mode="r")[:, sy0:sy1, sx0:sx1], dtype=np.float64)
+    frame = frame_wcs(fits.Header.fromstring((Path(binned) / "wcs.txt").read_text()))
+    wcs = frame.slice((slice(sy0 + r0 - 1, sy1 + r0 - 1), slice(sx0 + c0 - 1, sx1 + c0 - 1)))
+    centre = np.array([cx0 - sx0 + (CORE - 1) / 2, cy0 - sy0 + (CORE - 1) / 2])
+    n0 = _unit(*wcs.all_pix2world(centre[None, :], 0)[0])
+    t0 = 0.5 * (times[0] + times[-1])
+    s19.reversal_null_guard(Path(out), SECTOR, t0, n0)
+    tiles = _tiles(out)
+    core_raw = np.array([cx0 + c0 + (CORE - 1) / 2, cy0 + r0 + (CORE - 1) / 2])
+    nearest = min(tiles, key=lambda t: np.hypot(t["left"] + 69.5 - core_raw[0], t["bottom"] + 69.5 - core_raw[1]))
+    grid = np.load(Path(out) / "grids.npy")[nearest["k"]]
+    tess = s19.tess_positions(Path(out), SECTOR, times)
+    tess0 = s19.tess_positions(Path(out), SECTOR, np.array([t0]))[0]
+    if mode == "inject":
+        for col, row, factor, delta in injections(c0, r0):
+            pixel = np.array([col - c0 - sx0, row - r0 - sy0], dtype=float)
+            n_inj = _unit(*wcs.all_pix2world(pixel[None, :], 0)[0])
+            track = s19.track_pixels(wcs, apparent_radec(times, tess, t0, tess0, n_inj, delta, np.zeros(3)))
+            cube = s19.inject(cube, grid, times, [track], factor * s19.WD81_AMPLITUDE)
+    if mode == "reverse":
+        times, cube = 2.0 * t0 - times[::-1], cube[::-1].copy()
+        tess = s19.tess_positions(Path(out), SECTOR, times)
+    split = int(np.argmax(np.diff(times))) + 1
+    residual, variance = clean_cube(cube, times, min_side_samples=MIN_SIDE_SAMPLES, variance_floor=VARIANCE_FLOOR)
+    f, w = matched_filter(residual, variance, centre_kernel(grid))
+    u = score_images(f, w)
+    support = (w > 0).astype(np.float64)
+    span = float(times[-1] - times[0])
+    trials, seen = [], set()
+    for delta in distance_grid():
+        for v in velocity_grid(n0, delta, span):
+            pix = s19.track_pixels(wcs, apparent_radec(times, tess, t0, tess0, n0, delta, v))
+            shifts = np.rint(pix - centre).astype(int)
+            key = shifts.tobytes()
+            if key not in seen:
+                seen.add(key)
+                trials.append((float(delta), v, shifts))
+    pad = int(max(np.max(np.abs(s[2])) for s in trials)) + 1
+    gpu = GpuStack(u, f, w, support, split, pad)
+    torch = gpu.torch
+    kappa = huber_kappa()
+    height, width = f.shape
+    best_r = torch.full((height, width), -np.inf, device="cuda")
+    best_p = torch.full((height, width), -np.inf, device="cuda")
+    trial_r = torch.full((height, width), -1, dtype=torch.int64, device="cuda")
+    trial_p = torch.full((height, width), -1, dtype=torch.int64, device="cuda")
+    plain_at_r = torch.full((height, width), np.nan, device="cuda")
+    robust_at_p = torch.full((height, width), np.nan, device="cuda")
+    orbit_r = torch.full((2, height, width), np.nan, device="cuda")
+    share_r = torch.full((height, width), np.nan, device="cuda")
+    for index, (_, _, shifts) in enumerate(trials):
+        acc = gpu.stack(shifts[:, 0], shifts[:, 1])
+        total = acc.sum(0)
+        ok = (total[3] >= s19.MIN_COVERAGE * len(times)) & (total[2] > 0)
+        root = torch.sqrt(torch.where(ok, total[2], torch.ones_like(total[2])))
+        robust = torch.where(ok, total[0] / (np.sqrt(kappa) * root), -torch.inf)
+        plain = torch.where(ok, total[1] / root, -torch.inf)
+        better = robust > best_r
+        best_r = torch.where(better, robust, best_r)
+        trial_r = torch.where(better, index, trial_r)
+        plain_at_r = torch.where(better, plain, plain_at_r)
+        orbit_w = torch.clamp(acc[:, 2], min=1e-30)
+        orbit_r = torch.where(better[None], acc[:, 0] / (np.sqrt(kappa) * torch.sqrt(orbit_w)), orbit_r)
+        share_r = torch.where(better, acc[0, 2] / torch.clamp(total[2], min=1e-30), share_r)
+        better = plain > best_p
+        best_p = torch.where(better, plain, best_p)
+        trial_p = torch.where(better, index, trial_p)
+        robust_at_p = torch.where(better, robust, robust_at_p)
+    maps = {
+        name: tensor.cpu().numpy()[cy0 - sy0 : cy0 - sy0 + CORE, cx0 - sx0 : cx0 - sx0 + CORE]
+        for name, tensor in (
+            ("robust", best_r),
+            ("plain", best_p),
+            ("trial_r", trial_r),
+            ("trial_p", trial_p),
+            ("plain_at_r", plain_at_r),
+            ("robust_at_p", robust_at_p),
+            ("share_r", share_r),
+        )
+    }
+    orbits = orbit_r.cpu().numpy()[:, cy0 - sy0 : cy0 - sy0 + CORE, cx0 - sx0 : cx0 - sx0 + CORE]
+    east, north = s19._tangent(n0)
+    lines = [
+        "core\trank\tstatistic\tvalue\tcolumn\trow\tdelta_au\tv_east_au_day\tv_north_au_day\tother\t"
+        "orbit1\torbit2\tshare1\n"
+    ]
+    for statistic, key, other in (("robust", "trial_r", "plain_at_r"), ("plain", "trial_p", "robust_at_p")):
+        values = maps[statistic]
+        peaks = local_peaks(values, np.isfinite(values))
+        for rank, (value, x, y) in enumerate(peaks[:PEAKS_PER_CORE], start=1):
+            delta, v, _ = trials[int(maps[key][y, x])]
+            o1, o2, s1 = (
+                (orbits[0, y, x], orbits[1, y, x], maps["share_r"][y, x])
+                if statistic == "robust"
+                else (np.nan, np.nan, np.nan)
+            )
+            lines.append(
+                f"{i},{j}\t{rank}\t{statistic}\t{value:.4f}\t{x + cx0 + c0}\t{y + cy0 + r0}\t{delta:.3f}\t"
+                f"{float(v @ east):.6e}\t{float(v @ north):.6e}\t{float(maps[other][y, x]):.4f}\t{o1:.4f}\t{o2:.4f}\t"
+                f"{s1:.4f}\n"
+            )
+    folder = Path(out) / f"search-{mode}"
+    folder.mkdir(exist_ok=True)
+    (folder / f"core-{i}-{j}.tsv").write_text("".join(lines))
+    np.savez_compressed(
+        folder / f"core-{i}-{j}.npz", robust=maps["robust"].astype(np.float32), plain=maps["plain"].astype(np.float32)
+    )
+    return len(trials)
+
+
+def search_cmd(binned, out, mode, cores):
+    if mode not in ("forward", "reverse", "inject"):
+        raise SystemExit("MODE is forward, reverse or inject")
+    for i, j in cores:
+        start = time.time()
+        count = search_core(binned, out, mode, i, j)
+        print(f"core {i},{j}\t{count} distinct tracks\t{time.time() - start:.0f} s", flush=True)
+
+
 def main():
     command, *args = sys.argv[1:] or ["-"]
     if command == "bin" and len(args) == 2:
@@ -157,6 +419,13 @@ def main():
         cones_cmd(args[0], [int(k) for k in args[1:]])
     elif command == "residual" and len(args) >= 3:
         residual_cmd(args[0], args[1], [int(k) for k in args[2:]])
+    elif command == "mosaic" and len(args) == 2:
+        mosaic_cmd(*args)
+    elif command == "gpucheck" and not args:
+        gpucheck()
+    elif command == "search" and len(args) in (3, 5):
+        cores = [(int(args[3]), int(args[4]))] if len(args) == 5 else [(i, j) for j in range(8) for i in range(8)]
+        search_cmd(args[0], args[1], args[2], cores)
     else:
         raise SystemExit(__doc__)
 
