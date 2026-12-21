@@ -12,8 +12,9 @@ three. Records: `mem-*.json`, progress logs `mem-*.err`, scope peaks in `a5-run-
 
 - M1 held: every rank equals the retained records at both sizes.
 - M2 held: each closure VmHWM is below its corrected term.
-- M3 held at N = 12 gpu (0.91) and N = 16 gpu (0.75) and failed at N = 12 cpu (0.56): there the corrected term is an upper
-  bound only.
+- M3 failed at N = 12 cpu (0.56), where the corrected term is an upper bound only. At N = 12 gpu (0.91) and N = 16 gpu
+  (0.75) M3 stays undetermined: both ratios include the unexplained excess below, and without its 0.59e9 B they fall to
+  about 0.52 and 0.64. [PREDICTION-transfer.md](PREDICTION-transfer.md) (T5) tests the excess.
 
 Product-stage VmHWM of the main process: 620,728,320 B (N = 12 cpu), 625,725,440 B (N = 12 gpu) and 5,080,375,296 B
 (N = 16), against product terms of 917,632,704 B and 5,373,847,680 B. The N = 16 scope peak (5.23e9 B) sits beside the

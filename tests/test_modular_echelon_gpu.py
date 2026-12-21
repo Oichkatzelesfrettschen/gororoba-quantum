@@ -115,7 +115,7 @@ def test_gpu_batched_echelon_equals_host(ncols: int, batch: int) -> None:
     from modular_echelon_batched import BatchedEchelon
 
     p = 32009
-    rng = np.random.default_rng(SEEDS[2] + ncols)
+    rng = np.random.default_rng(SEEDS[2])
     host = BatchedEchelon(ncols, p, "compact", batch)
     dev = mg.GpuBatchedEchelon(ncols, p, batch)
     rank = 0

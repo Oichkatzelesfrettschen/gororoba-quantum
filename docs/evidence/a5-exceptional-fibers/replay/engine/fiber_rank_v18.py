@@ -183,6 +183,19 @@ def peak_rss_reset() -> None:
         pass
 
 
+def rss_split_bytes() -> dict[str, int]:
+    """Current RssAnon, RssFile and RssShmem of this process in bytes, from /proc/self/status."""
+    out: dict[str, int] = {}
+    try:
+        for line in Path("/proc/self/status").read_text().splitlines():
+            key = line.split(":")[0]
+            if key in ("RssAnon", "RssFile", "RssShmem"):
+                out[key] = int(line.split()[1]) * 1024
+    except OSError:
+        pass
+    return out
+
+
 def peak_rss_bytes() -> int | None:
     """This process's VmHWM in bytes since the last reset, or None without /proc."""
     try:
@@ -1677,6 +1690,7 @@ def quotient_rank(a: argparse.Namespace, p: int, names: list[str], gens: list[np
         )
     t_close = time.time() - t0
     stage_peak_rss["closure"] = peak_rss_bytes()
+    closure_rss_split = rss_split_bytes()
     stages = {
         "reduce": round(sum(getattr(w, "reduce_seconds", 0.0) for w in W.values()), 1),
         "rref": round(sum(getattr(w, "rref_seconds", 0.0) for w in W.values()), 1),
@@ -1724,6 +1738,7 @@ def quotient_rank(a: argparse.Namespace, p: int, names: list[str], gens: list[np
         "residual_rref": a.residual_rref if batched else None,
         "reduce_device": a.reduce_device if batched else None,
         "stage_peak_rss_bytes": stage_peak_rss,
+        "closure_end_rss_split_bytes": closure_rss_split,
         "reduce_upload_bytes": sum(getattr(W[b], "upload_bytes", 0) for b in blocks) if batched else None,
         "blas_threads": blas_threads(),
         "closure_stages": stages,

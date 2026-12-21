@@ -1,7 +1,8 @@
 # GPU closure products in engine v18
 
 Prediction: [PREDICTION.md](PREDICTION.md), committed at 6dab13da0 before any timed run. Runs 2026-12-21 on the compute
-workstation (RTX 4090 Laptop GPU, GPU venv of the prediction), engine sha256 prefix 92a67a8695e49247, each under
+workstation (RTX 4090 Laptop GPU, GPU venv of the prediction), engine sha256 prefix 92a67a8695e49247
+(fiber_rank_v18.py at 6dab13da0; later commits change its bytes), each under
 `a5-run --lease workstation` on an idle GPU; exit 0 for all four. `tests.txt` holds the device suite (30 passed),
 the `.json` files the records, the `.err` files the progress logs and `a5-run-ledger.jsonl` the scope peaks.
 
@@ -31,4 +32,6 @@ would remove most of that traffic; a profile of one N = 16 batch that separates 
 decides it. The residual echelon (313.2 s, host) is now the largest closure stage.
 
 Scope: one prime, one case per size, one run each. The N = 16 reference is v17's record on the same host in another
-venv, so its ratio mixes the engine change with the venv; the ranks are host-independent.
+venv, so its ratio mixes the engine change with the venv; the ranks are host-independent. The host-only stages bound
+the venv's share: singular 433.3 s against 462.9 s, products 603.3 s against 623.3 s and residual RREF 313.2 s against
+332.4 s, within 7 % of v17.

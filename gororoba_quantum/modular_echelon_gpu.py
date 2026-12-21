@@ -180,8 +180,10 @@ class GpuBatchedEchelon(BatchedEchelon):
         self._left: tuple[np.ndarray, Any] | None = None
 
     def _to_device(self, x: np.ndarray) -> Any:
-        self.upload_bytes += x.size * 4
-        return self.device.torch.from_numpy(np.ascontiguousarray(x, dtype=np.int32)).cuda()
+        """int32 device copy of a residue array; the uint16 operands travel as uint16 and widen on the device."""
+        x = np.ascontiguousarray(x)
+        self.upload_bytes += x.nbytes
+        return self.device.torch.from_numpy(x).cuda().to(self.device.torch.int32)
 
     def _subtract_compact_product(self, out: np.ndarray, a: np.ndarray, b: np.ndarray) -> None:
         """Set uint16 `out` to out - a @ b mod p on the device."""
@@ -194,7 +196,8 @@ class GpuBatchedEchelon(BatchedEchelon):
         cp = self.device.cp
         acc = self._to_device(out)
         self.device.mm(cp.from_dlpack(self._left[1]), cp.from_dlpack(self._to_device(b)), cp.from_dlpack(acc), 1)
-        out[...] = acc.cpu().numpy().astype(np.uint16)
+        # Residues below p <= 32,513 fit int16, so the download moves two bytes per entry.
+        out[...] = acc.to(self.device.torch.int16).cpu().numpy().view(np.uint16)
 
     def _insert_compact(self, x: np.ndarray) -> None:
         try:
