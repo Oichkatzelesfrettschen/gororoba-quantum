@@ -471,6 +471,8 @@ describes the boundary tests and the limits of the comparison.
 
 [Sector 19 blind search, stage 3](blind-s19-ccd-stage3-results.md) reruns the CCD with 30 temporal modes removed and an empirical random-path null (R3 = 7.013): the blind grid recovers Chaos, as a regression, beside VS2 and WD81 (WD81 at 10.77, Han et al.'s 10.1), the flux injections recover 100, 60 and 56 percent, a crossed flux-by-distance grid shows 1x completeness falling from 94 percent at 33 au to 44 percent at 80 au, and one uncatalogued peak at 7.078 stays a candidate below the discovery standard ([vetting probe](blind_s19_ccd_vet.py)).
 
+[Candidate follow-up](blind-s19-candidate-null-structure-results.md) tests the stage 3 candidate at raw (117, 1901): the reversed cube holds 19 peaks at or above 5 within 64 px of it against 28.7 expected (p = 0.98), so no static structure raises the neighbourhood ([prediction](PREDICTIONS-blind-s19-candidate-null-structure.md)), and [blind_s19_candidate_family.py](blind_s19_candidate_family.py) propagates its two-body orbit family to the later sectors that revisit its sky.
+
 [Detection budget](detection-budget.md) decomposes the robust track score into signal, ceiling, null width and threshold: per-pixel residuals keep a lag-one correlation of 0.6, which widens the null by 2.2 to 2.5, and Han et al. (2026) reach local S/N 10.1 on 2010 WD81 in the same CCD with a spatial background and an empirical normalization.
 
 The [registration census](registration-support.md) gives the check-star
