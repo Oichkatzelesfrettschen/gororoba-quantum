@@ -63,7 +63,10 @@ counts that exceed forward counts at the floor nodes. The same script writes tha
 robust statistic, since its R is the largest reversed robust peak, and stage 3 the snr statistic.
 
 - At R_s the reversed count is 1 in every CCD 3 shell by construction, because R_s is the largest reversed peak of
-  the shell; the inventory's falsifier cannot fire there, which is why the record moved the band below R_s.
+  the shell. Read literally, the inventory's falsifier fires: shell 1 holds 0 forward against 1 reversed under
+  V2k30, V4k3 and V4k10, as do V4 shell 4 and V4k3 shells 3 and 4. It carries no evidence there, since reversed
+  exceeds forward whenever no forward core reaches the largest reversed peak, which under exchangeable passes has
+  chance 64/128 = 0.5 (computed); the record moved the band below R_s for that reason.
 - Shell 1 forward peaks at or above R_1: 3 cores under V4 (5,0 twice at 1552, 85 and 1548, 86; 4,7; 0,1; margins
   0.09 to 0.15, listed in the [variants results](blind-s19-ccd3-variants-results.md#peaks-above-a-shell-threshold)),
   none under V2k30, V4k3 or V4k10, none in CCD 4 stage 2 (robust R = 13.309) and 1 in CCD 4 stage 3 against 1

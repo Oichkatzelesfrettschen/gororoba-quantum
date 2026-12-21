@@ -19,6 +19,8 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parents[2] / "gororoba_quantum"))
+import parallel  # noqa: E402
 
 EXCLUDE_PX = 5.0
 BAND = 1.0
@@ -37,15 +39,17 @@ def bodies(path: Path) -> np.ndarray:
 
 
 def keep(rows: list[dict[str, str]], known: np.ndarray, statistic: str = "snr") -> list[dict[str, str]]:
-    out = []
-    for r in rows:
-        if r["statistic"] != statistic:
-            continue
-        xy = np.array([float(r["column"]), float(r["row"])])
-        if len(known) and float(np.min(np.hypot(*(known - xy).T))) <= EXCLUDE_PX:
-            continue
-        out.append(r)
-    return out
+    chosen = [r for r in rows if r["statistic"] == statistic]
+    if not chosen or not len(known):
+        return chosen
+    xy = np.array([[float(r["column"]), float(r["row"])] for r in chosen], dtype=np.float64)
+    nearest = np.empty(len(xy))
+    for start in range(0, len(xy), 4096):
+        block = xy[start : start + 4096]
+        nearest[start : start + 4096] = np.hypot(
+            block[:, None, 0] - known[None, :, 0], block[:, None, 1] - known[None, :, 1]
+        ).min(axis=1)
+    return [r for r, gap in zip(chosen, nearest, strict=True) if gap > EXCLUDE_PX]
 
 
 def row(ccd: str, table: str, shell: int, band: float, f: int, v: int, tf: int, tv: int) -> str:
@@ -61,30 +65,57 @@ def z_of(excess: dict[int, tuple[int, int]]) -> float:
     return ratio(1) - float(np.mean([ratio(s) for s in (2, 3, 4)]))
 
 
+def ccd3_table(job: tuple[Path, str, np.ndarray, dict[str, float], float]) -> dict[int, tuple[int, int]]:
+    """Per shell of one CCD 3 peak table: the snr peaks at or above the shell's band after the catalogue cut, and the
+    cores whose smallest retained snr peak already reaches the band (the table's truncation count)."""
+    d, mode, known, thresholds, offset = job
+    table = read_tsv(d / f"peaks-shells-{mode}.tsv.gz")
+    out = {}
+    for shell in (1, 2, 3, 4):
+        band = thresholds[str(shell)] - offset
+        retained = [r for r in table if r["shell"] == str(shell)]
+        rows = keep(retained, known)
+        low: dict[str, float] = {}
+        for r in retained:
+            if r["statistic"] != "snr":
+                continue
+            low[r["core"]] = min(low.get(r["core"], math.inf), float(r["value"]))
+        out[shell] = (sum(float(r["value"]) >= band for r in rows), sum(v >= band for v in low.values()))
+    return out
+
+
 def ccd3(evidence: Path, lines: list[str], offset: float) -> None:
     known = bodies(evidence / "blind-s19-ccd3" / "known-bodies.tsv")
+    jobs = []
     for variant in VARIANTS:
         d = evidence / "blind-s19-ccd3" / variant
         thresholds = {r["shell"]: float(r["R_s"]) for r in read_tsv(d / "thresholds.tsv")}
+        jobs += [(d, mode, known, thresholds, offset) for mode in ("forward", "reverse")]
+    tables = parallel.ordered_map(ccd3_table, jobs, min_items=1)
+    for index, variant in enumerate(VARIANTS):
+        forward, reverse = tables[2 * index], tables[2 * index + 1]
+        thresholds = jobs[2 * index][3]
         counts: dict[int, tuple[int, int]] = {}
         for shell in (1, 2, 3, 4):
-            band = thresholds[str(shell)] - offset
-            got = []
-            for mode in ("forward", "reverse"):
-                retained = [r for r in read_tsv(d / f"peaks-shells-{mode}.tsv.gz") if r["shell"] == str(shell)]
-                rows = keep(retained, known)
-                got.append(sum(float(r["value"]) >= band for r in rows))
-                low: dict[str, float] = {}
-                for r in retained:
-                    if r["statistic"] != "snr":
-                        continue
-                    low[r["core"]] = min(low.get(r["core"], math.inf), float(r["value"]))
-                truncated = sum(v >= band for v in low.values())
-                got.append(truncated)
-            counts[shell] = (got[0], got[2])
+            counts[shell] = (forward[shell][0], reverse[shell][0])
             f, v = counts[shell]
-            lines.append(row("ccd3", variant, shell, band, f, v, got[1], got[3]))
+            band = thresholds[str(shell)] - offset
+            lines.append(row("ccd3", variant, shell, band, f, v, forward[shell][1], reverse[shell][1]))
         lines[-1] += f"{z_of(counts):.3f}"
+
+
+def ccd4_table(
+    job: tuple[Path, np.ndarray, str, float],
+) -> tuple[list[dict[str, str]], set[str]]:
+    """One CCD 4 peak table: the rows of the statistic past the catalogue cut, less the cores whose smallest retained
+    peak already reaches the band, and that set of truncated cores."""
+    path, known, statistic, band = job
+    all_rows = [r for r in read_tsv(path) if r["statistic"] == statistic]
+    low: dict[str, float] = {}
+    for r in all_rows:
+        low[r["core"]] = min(low.get(r["core"], math.inf), float(r["value"]))
+    truncated = {c for c, v in low.items() if v >= band}
+    return [r for r in keep(all_rows, known, statistic) if r["core"] not in truncated], truncated
 
 
 def ccd4(evidence: Path, lines: list[str], offset: float, stage: str, label: str) -> None:
@@ -98,15 +129,8 @@ def ccd4(evidence: Path, lines: list[str], offset: float, stage: str, label: str
     band = r_all - offset
     known = bodies(evidence / "blind-s19-ccd" / "known-bodies.tsv")
     counts: dict[int, tuple[int, int]] = {}
-    per_mode = {}
-    for mode in ("forward", "reverse"):
-        all_rows = [r for r in read_tsv(d / f"peaks-{mode}.tsv.gz") if r["statistic"] == statistic]
-        low: dict[str, float] = {}
-        for r in all_rows:
-            low[r["core"]] = min(low.get(r["core"], math.inf), float(r["value"]))
-        truncated = {c for c, v in low.items() if v >= band}
-        rows = [r for r in keep(all_rows, known, statistic) if r["core"] not in truncated]
-        per_mode[mode] = (rows, truncated)
+    jobs = [(d / f"peaks-{mode}.tsv.gz", known, statistic, band) for mode in ("forward", "reverse")]
+    per_mode = dict(zip(("forward", "reverse"), parallel.ordered_map(ccd4_table, jobs, min_items=1), strict=True))
     cut = per_mode["forward"][1] | per_mode["reverse"][1]
     for shell in (1, 2, 3, 4):
         got = []
