@@ -94,6 +94,14 @@ class DeviceArithmetic3(me.DeviceArithmetic):
 
     _instances: dict[int, me.DeviceArithmetic] = {}
 
+    @classmethod
+    def get(cls, p: int) -> DeviceArithmetic3:
+        """The shared three-plane instance for p."""
+        instance = super().get(p)
+        if not isinstance(instance, DeviceArithmetic3):
+            raise TypeError("the three-plane instance cache holds another class")
+        return instance
+
     def __init__(self, p: int, w: int = 256, tb: int = 256):
         check_three_plane_modulus(p)
         super().__init__(p, w, tb)
