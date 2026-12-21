@@ -1,0 +1,4 @@
+0,1 (185, 278) 30.0 au score 6.1405: sigma 5.5102, epsf_chi2 68.015, offset 1.414, null-like True
+4,7 (1081, 1945) 33.0 au score 6.1501: sigma 2.3248, epsf_chi2 12.116, offset 1.166, null-like True
+5,0 (1548, 86) 30.0 au score 6.1852: sigma 2.0220, epsf_chi2 3.270, offset 1.000, null-like True
+5,0 (1552, 85) 30.0 au score 6.1965: sigma 3.4675, epsf_chi2 6.395, offset 0.790, null-like True
