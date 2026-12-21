@@ -1,0 +1,131 @@
+"""Forward-minus-reversed snr peak counts per distance shell near the search floor (PREDICTIONS-floor-edge-audit.md).
+
+Usage: floor_edge_audit.py OUT.tsv
+
+Reads the retained peak tables of CCD 3 (four background variants, per-shell tables) and CCD 4 stage 3 (all-node
+tables), drops peaks within EXCLUDE_PX of a catalogued body's t0 pixel, counts snr peaks at or above B_s = R_s - 1 per
+shell in each direction, and writes one row per table and shell plus the control statistic Z of the record.
+"""
+
+from __future__ import annotations
+
+import csv
+import gzip
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+EXCLUDE_PX = 5.0
+BAND = 1.0
+VARIANTS = ("V4", "V2k30", "V4k3", "V4k10")
+
+
+def read_tsv(path: Path) -> list[dict[str, str]]:
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "rt") as handle:
+        return list(csv.DictReader(handle, delimiter="\t"))
+
+
+def bodies(path: Path) -> np.ndarray:
+    rows = read_tsv(path)
+    return np.array([[float(r["column"]), float(r["row"])] for r in rows], dtype=np.float64).reshape(-1, 2)
+
+
+def keep(rows: list[dict[str, str]], known: np.ndarray) -> list[dict[str, str]]:
+    out = []
+    for r in rows:
+        if r["statistic"] != "snr":
+            continue
+        xy = np.array([float(r["column"]), float(r["row"])])
+        if len(known) and float(np.min(np.hypot(*(known - xy).T))) <= EXCLUDE_PX:
+            continue
+        out.append(r)
+    return out
+
+
+def row(ccd: str, table: str, shell: int, band: float, f: int, v: int, tf: int, tv: int) -> str:
+    ratio = (f - v) / math.sqrt(f + v) if f + v else 0.0
+    return f"{ccd}\t{table}\t{shell}\t{band:.4f}\t{f}\t{v}\t{f - v}\t{ratio:.3f}\t{tf}\t{tv}\t"
+
+
+def z_of(excess: dict[int, tuple[int, int]]) -> float:
+    def ratio(s: int) -> float:
+        f, v = excess[s]
+        return (f - v) / math.sqrt(f + v) if f + v else 0.0
+
+    return ratio(1) - float(np.mean([ratio(s) for s in (2, 3, 4)]))
+
+
+def ccd3(evidence: Path, lines: list[str]) -> None:
+    known = bodies(evidence / "blind-s19-ccd3" / "known-bodies.tsv")
+    for variant in VARIANTS:
+        d = evidence / "blind-s19-ccd3" / variant
+        thresholds = {r["shell"]: float(r["R_s"]) for r in read_tsv(d / "thresholds.tsv")}
+        counts: dict[int, tuple[int, int]] = {}
+        for shell in (1, 2, 3, 4):
+            band = thresholds[str(shell)] - BAND
+            got = []
+            for mode in ("forward", "reverse"):
+                rows = [r for r in keep(read_tsv(d / f"peaks-shells-{mode}.tsv.gz"), known) if r["shell"] == str(shell)]
+                got.append(sum(float(r["value"]) >= band for r in rows))
+                low: dict[str, float] = {}
+                for r in rows:
+                    low[r["core"]] = min(low.get(r["core"], math.inf), float(r["value"]))
+                truncated = sum(v >= band for v in low.values())
+                got.append(truncated)
+            counts[shell] = (got[0], got[2])
+            f, v = counts[shell]
+            lines.append(row("ccd3", variant, shell, band, f, v, got[1], got[3]))
+        lines[-1] += f"{z_of(counts):.3f}"
+
+
+def ccd4(evidence: Path, lines: list[str]) -> None:
+    from blind_search_ccd import shell_of_distance
+
+    d = evidence / "blind-s19-ccd-stage3"
+    r_all = float((d / "admit-summary.txt").read_text().split("R = ", 1)[1].split()[0])
+    band = r_all - BAND
+    known = bodies(evidence / "blind-s19-ccd" / "known-bodies.tsv")
+    counts: dict[int, tuple[int, int]] = {}
+    per_mode = {}
+    for mode in ("forward", "reverse"):
+        all_rows = [r for r in read_tsv(d / f"peaks-{mode}.tsv.gz") if r["statistic"] == "snr"]
+        low: dict[str, float] = {}
+        for r in all_rows:
+            low[r["core"]] = min(low.get(r["core"], math.inf), float(r["value"]))
+        truncated = {c for c, v in low.items() if v >= band}
+        rows = [r for r in keep(all_rows, known) if r["core"] not in truncated]
+        per_mode[mode] = (rows, truncated)
+    cut = per_mode["forward"][1] | per_mode["reverse"][1]
+    for shell in (1, 2, 3, 4):
+        got = []
+        for mode in ("forward", "reverse"):
+            rows = [r for r in per_mode[mode][0] if r["core"] not in cut]
+            got.append(
+                sum(float(r["value"]) >= band and shell_of_distance(float(r["delta_au"])) + 1 == shell for r in rows)
+            )
+        counts[shell] = (got[0], got[1])
+        f, v = counts[shell]
+        lines.append(row("ccd4", "stage3", shell, band, f, v, len(cut), len(cut)))
+    lines[-1] += f"{z_of(counts):.3f}"
+
+
+def main(out: Path) -> None:
+    lines = [
+        "ccd\ttable\tshell\tband\tforward\treversed\texcess\texcess_over_sigma\ttruncated_forward\ttruncated_reversed\tZ"
+    ]
+    ccd3(HERE, lines)
+    ccd4(HERE, lines)
+    out.write_text("\n".join(lines) + "\n")
+    print("\n".join(lines))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        raise SystemExit(__doc__)
+    main(Path(sys.argv[1]))
