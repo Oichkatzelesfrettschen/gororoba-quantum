@@ -31,3 +31,12 @@ One round on 2a08c618c.
 | Finding | Disposition |
 |---|---|
 | P1: the new companion-test loop runs its chunks serially, against the CPU-loop rule | survives: `partner_ok` dispatches index chunks through `parallel.ordered_map`; workers memory-map the tracks from a temporary directory under the cutout root (3b8663f19), with a pool-versus-one-chunk test |
+
+## Post-Codex read
+
+agy on gemini-4-neon-low read 2a08c618c..b5c3c54ca (exit 0): claims 1 to 5 confirmed (pool equivalence, index-only
+items, the temporary directory under the cutout root, prose-only respell, 5 tests passing).
+
+| Finding | Disposition |
+|---|---|
+| `PartnerPoolTest` seeds `np.random.default_rng(7)`, which the seed-provenance gate rejects and the file's seed-free docstring contradicts | survives: a deterministic sine pattern replaces the draw; `ci/seed_provenance.py --check` passes |
