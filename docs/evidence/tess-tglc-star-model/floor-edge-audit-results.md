@@ -25,6 +25,16 @@ catalogued body; no core's 200-peak list reaches the band floor in any table, so
   control shells (V4k10: +2.33, +2.25, +0.45); V4 and V4k3 carry the test.
 - P1-3 holds: CCD 4 stage 3 gives Z = -0.61 with no truncated core.
 
+## The inventory's falsifier in the band
+
+The inventory names reversed counts above forward counts at the floor nodes as the sign that the reversed passes are
+no null there. In the band, shell 1 holds at least as many reversed as forward peaks in every table: E/sigma of
+-0.74 (V4), -0.58 (V2k30), -1.67 (V4k3), 0.00 (V4k10) and -0.30 (CCD 4 stage 3). Four of the five tables share the
+CCD 3 pixels and count as one line of evidence; the reversed maximum sits in each band by construction and supplies up
+to one of each excess; and every value lies within 1.7 sigma of zero by the record's own sigma, which overstates the
+precision of clustered peaks. The reversed passes therefore show no detectable surplus over the forward ones at the
+floor nodes, and no deficit either: the falsifier does not fire at the depth this test reaches.
+
 ## Reading
 
 Two properties of the statistic bound how far the numbers read as z-scores. The reversed maximum R_s always lies in
@@ -35,12 +45,16 @@ significance in either direction; the shell 1 values are negative, so neither pr
 
 
 The retained peaks show no population of partly stacking bodies just inside the 30 au floor at the band's depth, one
-unit of snr below each shell's threshold. The test is blind to a body whose best trial in shell 1 falls below that
-band, which includes most bodies well inside 20 au (inventory row L01); the 15 au floor run of inventory phase P2
+unit of snr below each shell's threshold. How much of a 20 to 30 au body the shell 1 trials stack is not measured here: the band has no injection-calibrated
+sensitivity, so the test bounds the excess the retained peaks show, not the population of bodies. The test is blind
+to a body whose best trial in shell 1 falls below that band, which includes most bodies well inside 20 au (inventory row L01); the 15 au floor run of inventory phase P2
 remains the direct test of that range. The V4k10 shells 2 and 3 show the largest single-shell excesses (2.3 and 2.25
 sigma), outside the record's test and with Z negative; they are a note for the phase P2 and P4 runs, not a finding.
 
-## The inventory's definition
+## The inventory's definition (exploratory)
+
+This section follows the counts above and was not part of the record: the stage 2 statistic and the exchangeable
+probability below were chosen after the first output, so it carries no verdict.
 
 The P1 row of the [search limits inventory](search-limits-inventory.md), committed before this run, counts peaks at
 or above each shell threshold rather than one unit below it, adds CCD 4 stage 2, and names as its falsifier reversed
