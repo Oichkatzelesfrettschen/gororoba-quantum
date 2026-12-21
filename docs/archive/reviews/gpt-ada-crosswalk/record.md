@@ -57,6 +57,7 @@ Advisor's review alone. Fixes land in 2bf3f61bc, 2059fb32c, db3623d0b and the co
 | Savant (delta) | The A_6 partition has no committed assertion | survives: `two_term_singularity` now requires the criterion at every level it runs, A_6 included, and checks that both moduli are prime |
 | Savant (delta) | The note still says "twelve starts" | survives: it says forty |
 | Savant (delta) | `RECORD_SEED` is referenced nowhere | boundary: a seed flag's default must be a reproduction seed that ci/reproduction_seeds.json already holds, and that ledger only shrinks, so the constant records the value the runs took and carries the allocation row |
+| Codex (hosted, 5bb987a69) | P1: the multi-start loop of `search` runs independent CPU-bound starts serially, against the root rule that maps them through parallel.py | survives: `run_start` holds one start and `search` maps the starts through `parallel.ordered_map` in input order; a rerun of dim 32, k 9 over 40 starts on QRNG index 732 returns the retained defects bit for bit |
 | Savant (delta) | The record names `workspace/review_tier.py` of the private infrastructure repository | boundary: the repository name and a tool path carry no address, host or credential, and earlier review records name the same script |
 
 Gate on the final head (compute workstation): the crosswalk tests pass under Python 3.13.18 with sympy 1.14.0, numpy
