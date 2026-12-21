@@ -9,7 +9,7 @@ subspace. It minimizes the defect
 with L-BFGS-B and an analytic gradient. F = 0 exactly on such a family. A start whose generator count exceeds what
 A_n admits settles at F = mu, the cost of one generator collapsing to zero (g_kk = 0 and every term with that generator
 vanishes). Start s draws its initial point from numpy's default generator seeded with the entropy list
-[seed, dim, k, s], where --seed is a QRNG value taken through qrng_seeds.add_seed_argument. RECORD_DRAW names the
+[seed, dim, k, s], where --seed is a QRNG value taken through qrng_seeds.add_seed_argument. RECORD_SEED is the
 value the runs of docs/evidence/gpt-ada-crosswalk/results.md took.
 
 Usage:
@@ -36,7 +36,9 @@ import qrng_seeds  # noqa: E402
 from cd_core import cd_sign  # noqa: E402
 
 Array: TypeAlias = NDArray[np.float64]
-RECORD_DRAW = "qrng:docs/evidence/anu_qrng/draw-2026-12-16T055945Z.json#732"
+# The value the runs of docs/evidence/gpt-ada-crosswalk/results.md took as
+# qrng:docs/evidence/anu_qrng/draw-2026-12-16T055945Z.json#732.
+RECORD_SEED = 5755
 
 
 def basis_left_multiplications(dim: int) -> Array:

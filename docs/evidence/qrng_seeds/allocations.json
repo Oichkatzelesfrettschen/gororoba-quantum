@@ -1947,6 +1947,20 @@
    "value": 50013,
    "record": "docs/evidence/anu_qrng/draw-2026-12-21T032937Z.json",
    "index": 0
+  },
+  {
+   "path": "tests/scripts/test_gpt_ada_general_subspace_search.py",
+   "name": "SEED",
+   "value": 17622,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-16T055945Z.json",
+   "index": 731
+  },
+  {
+   "path": "scripts/gpt_ada_general_subspace_search.py",
+   "name": "RECORD_SEED",
+   "value": 5755,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-16T055945Z.json",
+   "index": 732
   }
  ],
  "runtime": [
@@ -3852,20 +3866,6 @@
    "record": "docs/evidence/anu_qrng/draw-2026-11-27T222523Z.json",
    "index": 32,
    "reason": "second confirmation transpiler seed of the layout search"
-  },
-  {
-   "path": "tests/scripts/test_gpt_ada_general_subspace_search.py",
-   "value": 17622,
-   "record": "docs/evidence/anu_qrng/draw-2026-12-16T055945Z.json",
-   "index": 731,
-   "reason": "TEST_DRAW names the value as a qrng reference that qrng_seeds.resolve reads at run time, which the scan does not key"
-  },
-  {
-   "path": "scripts/gpt_ada_general_subspace_search.py",
-   "value": 5755,
-   "record": "docs/evidence/anu_qrng/draw-2026-12-16T055945Z.json",
-   "index": 732,
-   "reason": "RECORD_DRAW names the value the search runs of docs/evidence/gpt-ada-crosswalk/results.md took through --seed, as a qrng reference the scan does not key"
   }
  ],
  "owned": [
