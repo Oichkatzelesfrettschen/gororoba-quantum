@@ -1,7 +1,9 @@
 # uint16 transfers, paired on one host: outcome
 
 Scored against [PREDICTION-paired.md](PREDICTION-paired.md), committed (a29ce5cf1) before the runs. Records:
-`paired/paired-N-ARM.json` and `.err` for N = 1 to 8, and `paired/order.txt` with each run's start and end (UTC).
+`paired/paired-N-ARM.json` and `.err` for N = 1 to 8, and `paired/order.txt` with each run's start and end (UTC). Arm B ran from a29ce5cf1, whose engine and
+`modular_echelon_gpu.py` equal those of b970b0f3c, the commit the prediction names (`git diff --quiet b970b0f3c
+a29ce5cf1` on both files exits 0).
 
 | Run | Arm | reduce + rebuild (s) | rref, control (s) | products (s) | upload (B) |
 |---|---|---|---|---|---|

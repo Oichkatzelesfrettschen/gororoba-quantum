@@ -18,13 +18,15 @@ The run carries a confound the prediction did not anticipate: stages the change 
 against both retained N = 16 gpu records (`n16-gpu`, `mem-n16-gpu`): singular 470.2 s against 433.3 and 427.7,
 products 760.6 s against 603.3 and 601.6, and the host residual echelon (rref) 336.2 s against 313.2 and 316.1. The
 two stages the change does touch fell: reduce 150.0 s against 161.9 and 163.6, rebuild 77.0 s against 85.6 and 89.3.
-The workstation ledger holds four runs of other subjects that started between 17:49Z and 18:00Z, inside this run's
-window (17:36Z to 18:09Z), and a process of another job held one core at 99.9 percent from about 17:53Z. The verdict
-stands as written; whether the transfer change shortens the closure on an unloaded host is undetermined by these
-records, and the paired test of [PREDICTION-paired.md](PREDICTION-paired.md) is the next discriminating check.
+The workstation ledger holds six runs of other subjects that started between 17:41:55Z and 18:00:21Z, inside this
+run's window (17:36Z to 18:09Z; the first overlaps the singular stage), and a process of another job held one core at
+99.9 percent from about 17:53Z. That load is the leading hypothesis for the slowdown, not an established cause. The
+verdict stands as written; whether the transfer change shortens the closure on an unloaded host is undetermined by
+these records, and the paired test of [PREDICTION-paired.md](PREDICTION-paired.md) is the next discriminating check.
 
 N = 12 shows the same pattern at small scale: reduce 12.8 s against 13.7 and 14.0, rebuild 2.8 s against 3.5 and 3.6,
-while products rose to 52.1 s from 48.5 and 47.9.
+while products rose to 52.1 s from 48.5 and 47.9. No ledger row of another subject overlaps the N = 12 runs (17:31Z to
+17:36Z), so the cause of that 7 to 9 percent slowdown is unidentified.
 
 T5. The RssFile difference falls 32.6e6 B short of the threshold, so T5 is refuted. The prediction's alternative, an
 excess left in anonymous memory, does not follow either: at the closure end the gpu run exceeds the cpu run by

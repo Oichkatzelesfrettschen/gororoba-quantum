@@ -19,7 +19,7 @@ Dispositions:
    kept so the retained records' preflight values reproduce; the term itself is unchanged for that reason.
 4. agy: the batched-echelon equivalence ran only at p = 32009 and never on an empty insert. Survives: one of its two
    cases now runs at 32507, the largest admitted prime, and both insert an empty block; the device suite passes
-   (30 passed, RTX 4070 Ti). The modulus rejection it also named is already covered by `test_modulus_guard`
+   (30 passed, RTX 4070 Ti; `review-tests.txt` in the evidence directory). The modulus rejection it also named is already covered by `test_modulus_guard`
    (32531, 32749, 2, 9); the flint residual is boundary, since the engine's GPU route runs the blocked residual.
 5. opencode: claim 4 falsified because P3, T3, T5 and the paired control failed. Refuted: the claim is that each
    README verdict matches its prediction and records, and each of those failures is scored as failed.
@@ -30,3 +30,9 @@ agy's two conjectures (the host residual echelon as the N = 16 bottleneck; synch
 reduce and rebuild) stay open as hypotheses with their cheapest tests in agy's report.
 
 Further readers: the owner chose none (2026-12-21), on head 1df125a4a.
+
+Advisor (last reader, head 92f554694): no code defect. Four record items, all fixed: no README or record cites the
+engine or test digest that the comment edit changed (git grep of both sha256 values at 59bb52f39 finds none); the
+load attribution of README-transfer.md now covers the whole ledger window and is stated as a hypothesis, with the N = 12
+products slowdown unexplained; README-paired.md states that arm B's code equals that of the commit its prediction
+names; the suite output at the changed test is retained.
