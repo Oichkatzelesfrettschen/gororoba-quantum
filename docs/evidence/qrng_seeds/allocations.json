@@ -1947,6 +1947,27 @@
    "value": 50013,
    "record": "docs/evidence/anu_qrng/draw-2026-12-21T032937Z.json",
    "index": 0
+  },
+  {
+   "path": "tests/test_modular_echelon_gpu.py",
+   "name": "SEEDS",
+   "value": 32100,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-20T224850Z.json",
+   "index": 3
+  },
+  {
+   "path": "tests/test_modular_echelon_gpu.py",
+   "name": "SEEDS",
+   "value": 20981,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-20T224850Z.json",
+   "index": 4
+  },
+  {
+   "path": "scripts/bench_three_plane_product.py",
+   "name": "BENCH_SEED",
+   "value": 6189,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-20T224850Z.json",
+   "index": 5
   }
  ],
  "runtime": [
