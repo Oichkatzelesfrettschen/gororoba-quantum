@@ -129,5 +129,5 @@ def test_gpu_batched_echelon_equals_host(ncols: int, batch: int) -> None:
         _check(bool(np.array_equal(host.reduce(probe), dev.reduce(probe))))
         rank = len(host.piv)
     _check(bool(np.array_equal(host.rows(None), dev.rows(None))))
-    _check(rank == min(ncols, 1600))  # inserted ranks 150 + 500 + 900 + 50
+    _check(rank == min(ncols, 1000))  # each insert has rank min(rows, k): 150 + 500 + 300 + 50
     _check(dev.upload_bytes > 0)
