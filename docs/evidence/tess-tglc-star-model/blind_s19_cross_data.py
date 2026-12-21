@@ -703,7 +703,8 @@ def anchor_features(xy, anchors):
 def neighbour_ok(xy, masks, anchors, depth=10, partner=None):
     """True for each member whose track lies within NEIGHBOUR_PX of another member's at every bin of its own mask.
 
-    PARTNER[i] names the member built to sit beside member i; it is tested first, on the bins of i's own mask. The
+    PARTNER[i] names the member built to sit beside member i, never i itself; it is tested first, on the bins of i's
+    own mask. The
     anchor search then runs for the members that test leaves open. The search compares every anchor bin, masked or not,
     and a member that leaves the cutout can drift past NEIGHBOUR_PX at an unmasked anchor bin while it stays within
     it on every masked bin, so the search alone misses its partner.
@@ -715,7 +716,8 @@ def neighbour_ok(xy, masks, anchors, depth=10, partner=None):
     if partner is not None:
         for start in range(0, count, 100000):
             own = np.arange(start, min(start + 100000, count))
-            ok[own] = worst_gap(xy, masks, own, partner[own]) <= NEIGHBOUR_PX
+            mate = partner[own]
+            ok[own] = (mate != own) & (worst_gap(xy, masks, own, mate) <= NEIGHBOUR_PX)
     rest = np.flatnonzero(~ok)
     if len(rest) == 0:
         return ok

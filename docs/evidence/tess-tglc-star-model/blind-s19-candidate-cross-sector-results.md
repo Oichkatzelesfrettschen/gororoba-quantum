@@ -163,12 +163,15 @@ power point). The test barely moves the candidate's odds.
 The build's check reported 57 of 1,938,422 members without a neighbour within 1 px (the `failing` entries of the
 `provenance.json` files here, kept as written). Each of the 57 has its companion within 0.762 to 0.777 px at every bin
 the member's mask covers ([failing-members-masked-gaps.tsv](blind-s19-candidate/cross-sector/failing-members-masked-gaps.tsv)),
-so the rule holds for all members: measured from the stored pixels and from raw tracks recomputed for the 210,475 members
-whose companion has a bin stored as NaN, the largest companion gap is 0.897 px.
+so the rule holds for all members: measured on the workstation from the stored pixels and from raw tracks recomputed
+for the 210,475 members whose companion has a bin stored as NaN, the largest companion gap is 0.897 px.
 
 The check searched a k-d tree over four anchor bins per cutout without the mask. The 57 are corner members of the
-parameter cube (distance 31.50 to 31.57 au, radial fraction -0.996 to -0.981 of the bound, east offset +0.44 to +0.50 step) that
-lie about 494 px off the sector 73 CCD 3 cutout at its first bin; there the companion gap is 1.001 to 1.045 px, past the
+parameter cube (distance 31.50 to 31.57 au, radial fraction -0.996 to -0.981 of the bound, east offset +0.44 to +0.50
+step, read from family.npz on the workstation; the table holds the gaps alone) that lie 494 to 504 px off the sector 73
+CCD 3 cutout at its first bin; there the companion gap is 1.001 to 1.045 px, past the
 1.0 px search radius, so the search returned no candidate. `neighbour_ok` now tests the companion first on the member's
 masked bins and searches only for the members that test leaves open
-(tests/test_tess_blind_s19_cross_data.py). The stored family is unchanged.
+(tests/test_tess_blind_s19_cross_data.py: the partner tests fail on the old check, which lacks the argument, and the
+search-alone test records the old behavior). The stored family is unchanged; a rebuild would rewrite the provenance
+counts.

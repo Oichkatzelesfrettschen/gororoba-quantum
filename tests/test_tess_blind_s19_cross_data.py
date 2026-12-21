@@ -50,6 +50,11 @@ class NeighbourRuleTest(unittest.TestCase):
         anchors = [np.array([0, 5, 11])]
         self.assertFalse(cd.neighbour_ok(xy, masks, anchors, partner=partner).any())
 
+    def test_a_member_is_never_its_own_partner(self):
+        xy, masks, _ = tracks_with_partners()
+        anchors = [np.array([0, 5, 11])]
+        self.assertFalse(cd.neighbour_ok(xy, masks, anchors, partner=np.arange(4)).any())
+
 
 if __name__ == "__main__":
     unittest.main()
