@@ -452,3 +452,5 @@ The [omega-factor review](cataldo-engineering-budget-omega-factors/README.md) (p
 The [v17 N=16 acceptance review](v17-n16-acceptance/record.md) (pull request 1318) records agy and the free opencode reader on the N=16 acceptance of the v17 closure, whose predictions held: the same ranks as v14 at 0.35 of the predicted closure time.
 
 The [Kaggle T4 modgemm review](kaggle-modgemm-t4/record.md) (pull request 1319) records agy and the Advisor on the driver and case before the push, and agy with the free opencode reader on the outcome: six fixed pre-run findings, one refuted, and no outcome finding against the exact mod-p GEMM backends on the T4.
+
+The [floor-edge audit review](floor-edge-audit/reconciliation.md) (pull request 1338) records agy and the free opencode reader on the forward-minus-reversed peak counts at the 30 au floor: both confirmed the record's order and the recomputed counts, and agy's five findings (variant power, the reversed-maximum offset, peak clustering and two truncation-counter defects that change no count) are resolved in the results and the script.

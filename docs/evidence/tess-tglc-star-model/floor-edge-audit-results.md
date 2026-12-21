@@ -20,10 +20,19 @@ catalogued body; no core's 200-peak list reaches the band floor in any table, so
 ## Verdicts
 
 - P1-1 holds: Z = -0.60 on CCD 3 V4, below 3. Shell 1 holds fewer forward than reversed peaks in the band.
-- P1-2 holds: the other three variants give Z of the same sign (-0.07, -1.34, -1.68).
+- P1-2 holds: the other three variants give Z of the same sign (-0.07, -1.34, -1.68). The agreement carries little
+  under V2k30 and V4k10, whose deeper thresholds leave 1 to 3 shell 1 peaks in the band, so their Z comes from the
+  control shells (V4k10: +2.33, +2.25, +0.45); V4 and V4k3 carry the test.
 - P1-3 holds: CCD 4 stage 3 gives Z = -0.61 with no truncated core.
 
 ## Reading
+
+Two properties of the statistic bound how far the numbers read as z-scores. The reversed maximum R_s always lies in
+the band, so V_s holds that peak by construction and E_s carries an offset of up to -1, which matters only in shells
+of a few peaks. And sqrt(F_s + V_s) treats peaks as independent, while one source can raise several (core 5,0 holds
+two V4 shell 1 peaks 4 px apart), so the true spread of E_s is wider and E_s/sigma_s and Z overstate their own
+significance in either direction; the shell 1 values are negative, so neither property moves a verdict.
+
 
 The retained peaks show no population of partly stacking bodies just inside the 30 au floor at the band's depth, one
 unit of snr below each shell's threshold. The test is blind to a body whose best trial in shell 1 falls below that

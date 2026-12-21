@@ -71,10 +71,13 @@ def ccd3(evidence: Path, lines: list[str], offset: float) -> None:
             band = thresholds[str(shell)] - offset
             got = []
             for mode in ("forward", "reverse"):
-                rows = [r for r in keep(read_tsv(d / f"peaks-shells-{mode}.tsv.gz"), known) if r["shell"] == str(shell)]
+                retained = [r for r in read_tsv(d / f"peaks-shells-{mode}.tsv.gz") if r["shell"] == str(shell)]
+                rows = keep(retained, known)
                 got.append(sum(float(r["value"]) >= band for r in rows))
                 low: dict[str, float] = {}
-                for r in rows:
+                for r in retained:
+                    if r["statistic"] != "snr":
+                        continue
                     low[r["core"]] = min(low.get(r["core"], math.inf), float(r["value"]))
                 truncated = sum(v >= band for v in low.values())
                 got.append(truncated)
@@ -114,7 +117,7 @@ def ccd4(evidence: Path, lines: list[str], offset: float, stage: str, label: str
             )
         counts[shell] = (got[0], got[1])
         f, v = counts[shell]
-        lines.append(row("ccd4", label, shell, band, f, v, len(cut), len(cut)))
+        lines.append(row("ccd4", label, shell, band, f, v, len(per_mode["forward"][1]), len(per_mode["reverse"][1])))
     lines[-1] += f"{z_of(counts):.3f}"
 
 
