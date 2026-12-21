@@ -41,7 +41,9 @@ The null scale differs between cores by more than any draw moves it: 1.26 to 1.3
 directions, 1.40 to 1.48 at cores 0,4 and 6,5. Pooling 24 tracks over 101 x 101 pixels already averages most of the
 sampling noise, so the robust score, which assumes independent bins, overstates the significance of a peak in a core
 with more correlated residual (cores 0,4 and 6,5) and understates it in a quieter one. Core 5,7's reversed cube also
-carries the lower scale, so the quieter residual belongs to the pixels, not to the forward data. The check settles the
+carries the lower scale (1.26 at (1557, 1995), 124 px from the peak), which suggests the quieter residual is a property
+of the core's pixels rather than of the forward cube; one reversed point does not settle it, and a scale map over the
+core's 64 windows would. The check settles the
 calibration of the statistic that selected the peak; it says nothing about whether a body made it, which remains the
 question of the sector 59 and 73 stacks. The limit the record names stands: the other 59 reversed cores were not
 recomputed, and their maxima could shift within the 1.2 to 1.8 percent the draws show.

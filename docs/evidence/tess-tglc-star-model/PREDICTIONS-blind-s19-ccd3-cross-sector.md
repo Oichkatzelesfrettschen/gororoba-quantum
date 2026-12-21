@@ -58,6 +58,13 @@ its threshold. A body that bright sits near the single-sector threshold of a lat
   (1 + the count of null maxima at or above the observed one) / 1,001. The offsets take a new seed from the QRNG
   ledger at launch, named in the results. A diagnostic, not a gate: the distribution of null maxima from offsets of 8
   to 24 px against that from offsets beyond 40 px, which shows whether nearby noise differs from distant noise.
+- Null exclusion: a rigid move can carry a body on the family in both sectors, through a member m' whose moved track
+  lands on member m's true track in sector 59 while the independent sector 73 offset does the same for the same m'.
+  The family's density makes that likely (several members within 1.5 px of any point of the sector 59 footprint, each
+  then needing one of about 16,000 sector 73 offsets: about 4e-4 each), and each such realization caps the joint p
+  near the fraction of them, above 0.001. An offset pair is therefore rejected and redrawn, before any score is read,
+  when some member moved by it stays within 2 px of some unmoved member's track at every covered bin in both sectors;
+  the check uses the family geometry alone, and the results report the rejected fraction.
 - Power: injections one at a time, each into its own copy of both cubes, of 0.45, 0.68 and 0.91 e/s along 16 members
   spread evenly over the family, each scored like the data against its own copies' null.
 
@@ -65,6 +72,9 @@ its threshold. A body that bright sits near the single-sector threshold of a lat
 
 - J-1 (power): at 0.68 e/s at least 12 of 16 injections reach a joint p at or below 0.01. Against it: fewer, which
   makes the test a bound only, stated through the recovery curve over the three fluxes.
+- J-3 (power at discovery): at 0.91 e/s at least 12 of 16 injections reach a joint p at or below 0.001. Against it:
+  fewer, which means the discovery standard below cannot be met by a body at or below 0.91 e/s, stated with the
+  recovery curve; a null-exclusion fraction above 1 percent is reported beside it.
 - J-2 (the peak): the observed joint p exceeds 0.01. This is the noise prediction: a peak 0.49 above R in one core of
   64, with in-sector checks that cannot separate it from a noise maximum, is more likely noise than a body.
 - Against J-2, and the discovery standard: a joint p at or below 0.001 with S59 and S73 each positive and each at or
@@ -79,8 +89,16 @@ its threshold. A body that bright sits near the single-sector threshold of a lat
 
 ## Limits
 
-The family spans the sector 19 fit's distance shell and grid step; a body outside them (an eccentric orbit faster
-than the bound limit allows, or a distance outside 34.65 to 38.115 au) is not tested. The null keeps each sector's
+The family's distance band (34.65 to 38.115 au, half a grid step around the 36.3 au shell) and its speed cut (the
+local escape speed) are limits of the sector 19 search grid, not constraints the data or physics set. A census at
+6f22026fd (`--speed=2 --distances=15,...,80`, with each distance's tangential velocity scaled to keep the t0 sky
+rate; [family-census-wide.tsv](blind-s19-ccd3/cross-sector/family-census-wide.tsv), sha256 prefix 1f2e1a1e4c84ff9b,
+[family-samples-wide.tsv](blind-s19-ccd3/cross-sector/family-samples-wide.tsv), dd9f16a4b1471e4f) measures how little the
+25-day arc constrains distance: the central track at 30 au departs from the 36.3 au track by at most 0.67 px over
+the arc, at 55 au by 1.09 px, at 25 au by 1.45 px and at 15 au by 4.57 px. A body on the sector 19 track at 25 to 55
+au, bound or not, spreads in sector 59 over CCD 4 columns 46 to 2091 and CCD 3 columns 916 to 2040, and in sector 73
+over most of CCDs 3 and 4. This record tests the narrow band only, so its J-2 outcome bounds a body in that band and
+says nothing about one elsewhere on the arc; a free-distance test needs its own record, trial factor and fetch. The null keeps each sector's
 spatial noise at other positions in the same cutout, so a defect fixed to the true position (a column, a star) would
 raise J in data and null alike only where it lies.
 
