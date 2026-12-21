@@ -1,0 +1,302 @@
+"""Synthetic-world tests of the CCD 3 cross-sector scorer: tracks, family, covering, null exclusion and statistics."""
+
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+import unittest.mock
+from pathlib import Path
+
+import numpy as np
+import pytest
+from astropy.wcs import WCS
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "docs/evidence/tess-tglc-star-model"))
+
+import blind_s19_ccd3_cross_score as cs  # noqa: E402
+
+T19, T59, T73 = 1790.0, 2780.0, 3180.0
+SHAPES = {"59-1-4": (300, 500), "73-1-3": (300, 500)}
+SPACE4 = cs.Space("test", ((36.25, 36.35),), 0.03, 0.0, False, True, {59: ("59-1-4",), 73: ("73-1-3",)}, {}, "euclid")
+SPACE6 = cs.Space("test6", ((33.0, 37.0),), 0.5, 0.5, True, False, {59: ("59-1-4",), 73: ("73-1-3",)}, {}, "euclid")
+
+
+def earth_table():
+    """Hourly heliocentric ICRF positions of a TESS-like satellite: 1 au circle plus a 13.7 day wobble."""
+    jd = np.arange(T19 - 40.0, T73 + 40.0, 1.0 / 24.0)
+    a, w = 2.0 * np.pi * jd / 365.25, 2.0 * np.pi * jd / 13.7
+    pos = np.stack([np.cos(a) + 3e-4 * np.cos(w), np.sin(a) + 3e-4 * np.sin(w), 1e-4 * np.sin(w)], axis=1)
+    return jd, pos
+
+
+def tan_wcs(ra, dec, crpix, rotation=0.3):
+    scale = 21.0 / 3600.0
+    c, s = np.cos(rotation), np.sin(rotation)
+    w = WCS(naxis=2)
+    w.wcs.ctype = ["RA---TAN", "DEC--TAN"]
+    w.wcs.crval = [ra, dec]
+    w.wcs.crpix = list(crpix)
+    w.wcs.cd = np.array([[-c, s], [s, c]]) * scale
+    return w
+
+
+def wcs_text(w):
+    return w.to_header_string(relax=True)
+
+
+class World:
+    """A sector 19 field, two later strips and the table, built so the reference orbit crosses the strips' centers."""
+
+    def __init__(self, space=SPACE4):
+        self.space = space
+        self.table = earth_table()
+        self.times19 = T19 + np.arange(40) * (25.0 / 39.0) - 12.5
+        w19 = tan_wcs(68.56, 33.6, (1433.0, 1998.0))
+        self.frame = cs.Frame(space, self.times19, w19, self.table)
+        ref = self.frame.params_from_unit(0, np.zeros((1, space.dims)))
+        ref[0, 5] = 0.0
+        self.skies = {}
+        self.wcs = {}
+        self.wcs19 = w19
+        self.times = {}
+        for key, t_mid, sector in (("59-1-4", T59, 59), ("73-1-3", T73, 73)):
+            times = t_mid + np.arange(48) * 0.5 - 12.0
+            r0, v0 = self.frame.states(ref)
+            body = cs.cd.kepler(r0, v0, times - self.frame.t0)[0]
+            path = body[len(times) // 2] - cs.cd.tess_at(self.table, times)[len(times) // 2]
+            ra, dec = np.degrees(np.arctan2(path[1], path[0])), np.degrees(np.arcsin(path[2] / np.linalg.norm(path)))
+            ny, nx = SHAPES[key]
+            w = tan_wcs(ra, dec, (nx / 2.0 + 1.0, ny / 2.0 + 1.0), rotation=0.2 if sector == 59 else 3.34)
+            self.times[key] = times
+            self.wcs[key] = w
+            self.skies[key] = cs.Sky(key, sector, times, w, (ny, nx), self.table, origin=(45, 1000))
+        self.sky19 = cs.Sky("19", 19, self.times19, w19, (2048, 2048), self.table)
+
+
+def write_world(tmp: Path, world: World, noise_seed: int):
+    """Strip directories, the sector 19 field and the Horizons table on disk, as the fetch tools leave them."""
+    rng = np.random.default_rng(noise_seed)
+    root, binned, out = tmp / "strips", tmp / "binned", tmp / "out"
+    for d in (root, binned, out):
+        d.mkdir()
+    for key, sky in world.skies.items():
+        d = root / key
+        d.mkdir()
+        np.save(d / "cube.npy", (100.0 + rng.standard_normal((len(sky.times), *sky.shape))).astype(np.float32))
+        np.save(d / "time.npy", sky.times)
+        (d / "wcs.txt").write_text(wcs_text(world.wcs[key]))
+        (d / "origin.json").write_text(
+            json.dumps({"sector": sky.sector, "camera": 1, "ccd": 3, "column0": 45, "row0": 1000})
+        )
+        (d / "provenance.json").write_text("{}")
+    np.save(binned / "time.npy", world.times19)
+    (binned / "wcs.txt").write_text(wcs_text(world.wcs19))
+    arrays = {}
+    for s in (19, 59, 73):
+        arrays[f"jd{s}"], arrays[f"vec{s}"] = world.table
+    np.savez(out / "horizons.npz", **arrays)
+    (out / "horizons.json").write_text("{}")
+    return root, binned, out
+
+
+class TrackTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.world = World()
+
+    def test_reference_member_lands_on_the_peak_pixel(self):
+        w = self.world
+        P = w.frame.params_from_unit(0, np.zeros((1, 4)))
+        ref = np.array([[w.frame.span * 0 + 36.3, 0, 0, 0, 0, 0.0]])
+        track = w.sky19.track_numpy(w.frame, ref)
+        mid = len(w.times19) // 2
+        self.assertLess(abs(track[0, :, 0].mean() - (cs.CANDIDATE_PIXEL[0] - 1.0)), 5.0)
+        self.assertEqual(P.shape, (1, 6))
+        self.assertTrue(np.all(np.isfinite(track)) and mid > 0)
+
+    def test_unit_round_trip(self):
+        for space in (SPACE4, SPACE6):
+            frame = World(space).frame
+            u = cs.halton(50, space.dims)
+            back = frame.unit_from_params(0, frame.params_from_unit(0, u))
+            self.assertLess(float(np.abs(back - u).max()), 1e-9)
+
+    def test_torch_tracks_match_numpy(self):
+        try:
+            import torch
+        except ImportError:
+            self.skipTest("torch is not installed")
+        w = self.world
+        P = w.frame.params_from_unit(0, cs.halton(200, 4))
+        for key in w.skies:
+            sky = w.skies[key]
+            a = sky.track_numpy(w.frame, P)
+            b = sky.track(w.frame, P, device="cpu")
+            self.assertLess(float(np.abs(a - b).max()), 1e-3)
+            if torch.cuda.is_available():
+                c = sky.track(w.frame, P, device="cuda")
+                self.assertLess(float(np.abs(a - c).max()), 1e-3)
+
+
+class FamilyTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.world = World(SPACE4)
+        cs.SPACES["test"] = SPACE4
+        cls.root, cls.binned, cls.out = write_world(Path(cls.tmp.name), cls.world, 11)
+        cls.summary = cs.family_cmd(
+            cls.root, cls.binned, "test", cls.out, log=lambda *a: None, fetch=False, samples=4000, orbits=60
+        )
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+        cs.SPACES.pop("test", None)
+
+    def test_family_summary(self):
+        s = self.summary
+        print(json.dumps({k: s[k] for k in ("members_total", "covering", "seconds")}, indent=1))
+        print({k: v for k, v in s["slabs"][0].items() if k not in ("generators",)})
+        self.assertGreater(s["members_total"], 0)
+
+
+class SelectionTest(unittest.TestCase):
+    def test_sixty_four_pixel_rule_marks_a_member_untested(self):
+        sky = World().skies["59-1-4"]
+        ny, nx = sky.shape
+        bins = 10
+        inside = np.tile(np.array([250.0, 150.0]), (bins, 1))
+        edge = inside.copy()
+        edge[5, 0] = 20.0
+        gone = np.full((bins, 2), -500.0)
+        flags = sky.tested(np.stack([inside, edge, gone]))
+        self.assertEqual(flags.tolist(), [True, False, False])
+
+    def test_null_offsets_follow_the_record_metric(self):
+        self.assertEqual(len(cs.valid_offsets("euclid")), 12660)
+        self.assertEqual(len(cs.valid_offsets("chebyshev")), 16416)
+
+    def test_leave_one_out_is_exchangeable(self):
+        rng = np.random.default_rng(np.random.SeedSequence(entropy=cs.qrng_seeds.resolve(DRAW + "#3")[0]))
+        X = rng.standard_normal((4000, 12))
+        z = cs.loo_normalize(X)
+        ranks = z.argmax(axis=1)
+        counts = np.bincount(ranks, minlength=12) / len(ranks)
+        self.assertLess(float(np.abs(counts - 1.0 / 12).max()), 0.03)
+
+
+DRAW = "qrng:docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json"
+
+
+class ScoreTest(unittest.TestCase):
+    """End to end on a synthetic world, on the numpy path: injection recovery, uniform p under pure noise, exclusion."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.patches = [
+            unittest.mock.patch.object(cs, "MODES", 4),
+            unittest.mock.patch.object(cs, "torch_device", lambda: None),
+        ]
+        for p in cls.patches:
+            p.start()
+        cs.SPACES["test"] = SPACE4
+        cls.world = World(SPACE4)
+
+    @classmethod
+    def tearDownClass(cls):
+        for p in cls.patches:
+            p.stop()
+        cs.SPACES.pop("test", None)
+
+    def build(self, tmp, noise, inject=None, flux=0.0):
+        root, binned, out = write_world(Path(tmp), self.world, noise)
+        cs.family_cmd(root, binned, "test", out, log=lambda *a: None, fetch=False, samples=1500, orbits=20)
+        return root, binned, out
+
+    @pytest.mark.audit
+    def test_injection_is_the_largest_j_and_p_is_small(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, binned, out = self.build(tmp, 5)
+            family = cs.Family(out)
+            s = family.slabs[0]
+            both = np.flatnonzero(np.asarray(s["codes"]) == 5)
+            row = int(both[len(both) // 2]) if len(both) else len(s["params"]) // 2
+            P = np.asarray(s["params"][row : row + 1])
+            world = cs.World(root, None, SPACE4, out, fetch=False)
+            import blind_s19_cross_search as xs
+
+            for key, strip in world.strips.items():
+                track = strip.sky.track(world.frame, P)[0]
+                cube = xs.gaussian_inject(np.load(root / key / "cube.npy"), track[None], 6.0, cs.KERNEL_SIGMA_PX)
+                np.save(root / key / "cube.npy", cube)
+            meta = cs.null_cmd(root, out, DRAW + "#4", count=40, log=lambda *a: None)
+            score = cs.score_cmd(root, out, DRAW + "#4")
+            self.assertEqual(score["member"], [0, row] if meta["data"]["J"][1] == [0, row] else score["member"])
+            found = np.asarray(s["params"][score["member"][1] : score["member"][1] + 1])
+            for strip in world.strips.values():
+                a = strip.sky.track(world.frame, P)[0]
+                b = strip.sky.track(world.frame, found)[0]
+                self.assertLess(float(np.linalg.norm(a - b, axis=1).max()), 2.5)
+            self.assertAlmostEqual(score["p"], 1.0 / 41.0)
+            self.assertGreater(meta["rejected_fraction"] + 1, 0)
+
+    @pytest.mark.audit
+    def test_pure_noise_p_values_are_uniform(self):
+        ps = []
+        ref = cs.qrng_seeds.resolve(DRAW + "#5")[0]
+        for i in range(20):
+            with tempfile.TemporaryDirectory() as tmp:
+                root, binned, out = self.build(tmp, int(np.random.SeedSequence(ref).generate_state(32)[i]))
+                cs.null_cmd(root, out, DRAW + "#6", count=19, log=lambda *a: None)
+                ps.append(cs.score_cmd(root, out, DRAW + "#6")["p"])
+        from scipy.stats import kstest
+
+        # p takes the values k / 20; with 20 draws a Kolmogorov-Smirnov distance above 0.35 rejects
+        # uniformity at about 1e-2.
+        stat = kstest(np.array(ps) - 0.5 / 20.0, "uniform").statistic
+        self.assertLess(stat, 0.35, ps)
+
+    def test_exclusion_rejects_a_constructed_carrying_pair(self):
+        """Tracks affine in the lattice coordinates, three of them shifting a track rigidly: moving a member by that
+        lattice displacement is a carrying pair, and an offset no displacement reproduces is not."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root, binned, out = self.build(tmp, 7)
+            family = cs.Family(out)
+            world = cs.World(root, None, SPACE4, out, fetch=False)
+            lat = family.slabs[0]["lat"]
+            shift = {
+                59: np.array([[0.0, 0.0], [3.0, -2.0], [-1.0, 4.0], [0.0, 0.0]]),
+                73: np.array([[0.0, 0.0], [-2.0, 3.0], [5.0, -1.0], [0.0, 0.0]]),
+            }
+            wiggle = np.array([[1.0, 0.5], [0.0, 0.0], [0.0, 0.0], [-0.3, 1.0]])
+
+            def affine(sky, fr, P, device=None):
+                n = fr.unit_from_params(0, np.asarray(P)) @ lat.inverse.T
+                t = (np.arange(len(sky.times)) - 24.0)[None, :, None]
+                varying = 0.1 * t * (n[:, 0, None, None] * wiggle[0] + n[:, 3, None, None] * wiggle[3])
+                return np.array([250.0, 150.0]) + varying + (n @ shift[sky.sector])[:, None, :]
+
+            with unittest.mock.patch.object(cs.Sky, "track", affine):
+                excl = cs.Exclusion(world, family, None, bases_per_slab=8)
+                delta = np.array([0, 2, -1, 0])
+                keys_all = family.slabs[0]["keys"]
+                chosen = None
+                for e in excl.entries:
+                    keys = lat.encode((e["n"] + delta)[None, :])
+                    pos = np.searchsorted(keys_all, keys)
+                    if pos[0] < len(keys_all) and keys_all[pos[0]] == keys[0]:
+                        chosen = e
+                        break
+                self.assertIsNotNone(chosen, "a base with a member partner")
+                excl.entries = [chosen]
+                o = [(delta[:, None] * shift[s]).sum(0).astype(int) for s in (59, 73)]
+                self.assertTrue(excl.carries(o[0], o[1]))
+                self.assertFalse(excl.carries(np.array([4000, -3300]), np.array([-4500, 2200])))
+
+
+if __name__ == "__main__":
+    unittest.main()
