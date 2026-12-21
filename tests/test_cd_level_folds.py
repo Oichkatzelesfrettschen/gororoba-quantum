@@ -85,3 +85,41 @@ def test_other_dimensions_and_inexact_scalars_are_refused() -> None:
         folds.left_nullity_folded(inexact)
     with pytest.raises(ValueError, match="sixteen"):
         folds.orthogonality_mutant([0] * 8)
+
+
+SPLIT_FIELDS = [(3, 1, 1), (5, 1, 1), (3, 4, 33), (3, 8, 2241), (5, 2, 9), (5, 4, 145), (7, 2, 1)]
+
+
+@pytest.mark.parametrize(("modulus", "dim", "null_count"), SPLIT_FIELDS)
+def test_mod_p_fold_equals_the_exact_rank_on_every_vector(modulus: int, dim: int, null_count: int) -> None:
+    corpus = [(vector, modulus) for vector in product(range(modulus), repeat=dim)]
+    pairs = ordered_map(folds.nullity_pair_mod_p, corpus)
+    require(all(folded == generic for folded, generic in pairs))
+    null = sum(sum(x * x for x in vector) % modulus == 0 for vector, _ in corpus)
+    require(null == null_count)
+    for (vector, _), (folded, _) in zip(corpus[1:], pairs[1:], strict=True):
+        require(folded == (dim // 2 if sum(x * x for x in vector) % modulus == 0 else 0))
+    require(pairs[0] == (dim, dim))
+
+
+def test_mod_p_mutant_disagrees_with_the_rank_on_the_null_cone() -> None:
+    corpus = [(vector, 3) for vector in product(range(3), repeat=4)]
+    pairs = ordered_map(folds.mutant_pair_mod_p, corpus)
+    require(any(mutant != generic for mutant, generic in pairs))
+
+
+def test_mod_p_refuses_other_moduli_dimensions_and_scalars() -> None:
+    bad_moduli: list[Any] = [2, 9, 1, 0, -3, True, 3.0, 561, 3215031751, (1 << 32) + 1, (1 << 64) + 13]
+    for modulus in bad_moduli:
+        with pytest.raises(ValueError, match="odd prime"):
+            folds.left_nullity_folded_mod_p([1, 0], modulus)
+    for prime in (3, 37, 41, (1 << 31) - 1, (1 << 61) - 1, (1 << 64) - 59):
+        require(folds.left_nullity_folded_mod_p([1, 0], prime) == 0)
+    with pytest.raises(ValueError, match="levels 0 to 3"):
+        folds.left_nullity_folded_mod_p([0] * 16, 3)
+    with pytest.raises(ValueError, match="must be int"):
+        folds.left_nullity_folded_mod_p([True, 0], 3)
+    for scalar in (Fraction(1, 2), 0.5):
+        inexact: list[Any] = [scalar, 0]
+        with pytest.raises(ValueError, match="must be int"):
+            folds.left_nullity_folded_mod_p(inexact, 3)

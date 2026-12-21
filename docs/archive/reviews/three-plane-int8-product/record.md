@@ -31,3 +31,7 @@ mechanism sentence.
 Owner, 2026-12-21 (question tool): no further reader. The Advisor, last, found nothing blocking: proceed to the hosted
 Codex round, and the owner decides the merge. The stacked phase-two pull request retargets to main by hand after this
 one merges.
+
+Hosted Codex round (one, on 7b6407050): one finding. The tests fed their generators the allocated seeds plus offsets
+(`SEEDS[0] + k`, `SEEDS[1] + p`), values no draw allocates. Survives: each generator now takes its allocated value
+itself, 906a2faef; the device suite passes at that head (28 passed on an RTX 4070 Ti).

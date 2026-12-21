@@ -1942,6 +1942,13 @@
    "index": 1
   },
   {
+   "path": "docs/evidence/tess-tglc-star-model/blind_search_ccd.py",
+   "name": "CCD3_NULL_TRACK_SEED",
+   "value": 50013,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-21T032937Z.json",
+   "index": 0
+  },
+  {
    "path": "tests/test_modular_echelon_gpu.py",
    "name": "SEEDS",
    "value": 32100,

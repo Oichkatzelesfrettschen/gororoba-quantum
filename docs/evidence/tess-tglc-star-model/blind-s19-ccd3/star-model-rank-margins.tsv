@@ -1,0 +1,226 @@
+tile	rank_margin_min	frames_under	frames	solved_on
+0	4.68e+05	0	189	build host
+1	1.14e+05	0	189	build host
+2	3.87e+05	0	189	build host
+3	6.05e+05	0	189	build host
+4	7.27e+04	0	189	build host
+5	5.39e+05	0	189	build host
+6	2.21e+05	0	189	build host
+7	1.57e+05	0	189	build host
+8	6.65e+04	0	189	build host
+9	1.08e+05	0	189	build host
+10	4.38e+04	0	189	build host
+11	4.04e+05	0	189	build host
+12	8.52e+05	0	189	build host
+13	9.17e+05	0	189	build host
+14	8.97e+05	0	189	build host
+15	2.12e+05	0	189	build host
+16	1.09e+06	0	189	build host
+17	2.81e+05	0	189	build host
+18	4.06e+04	0	189	build host
+19	4.96e+05	0	189	build host
+20	3.65e+05	0	189	build host
+21	7.33e+04	0	189	build host
+22	4.93e+05	0	189	build host
+23	2.27e+05	0	189	build host
+24	9.18e+05	0	189	build host
+25	1.64e+05	0	189	build host
+26	1.34e+06	0	189	build host
+27	5.68e+05	0	189	build host
+28	4.78e+05	0	189	build host
+29	2.01e+05	0	189	build host
+30	4.47e+04	0	189	build host
+31	6.49e+05	0	189	build host
+32	5.52e+05	0	189	build host
+33	2.37e+05	0	189	build host
+34	1.37e+06	0	189	build host
+35	5.34e+05	0	189	build host
+36	1.22e+05	0	189	build host
+37	6.62e+05	0	189	build host
+38	1.18e+05	0	189	build host
+39	6.28e+05	0	189	build host
+40	9.55e+05	0	189	build host
+41	2.67e+05	0	189	build host
+42	2.67e+05	0	189	build host
+43	7.71e+05	0	189	build host
+44	5.27e+04	0	189	build host
+45	9.71e+04	0	189	build host
+46	1e+05	0	189	build host
+47	3.36e+05	0	189	build host
+48	3.16e+05	0	189	build host
+49	8.21e+04	0	189	build host
+50	9.5e+04	0	189	build host
+51	4.7e+05	0	189	build host
+52	3.28e+05	0	189	build host
+53	1.02e+06	0	189	build host
+54	1.14e+06	0	189	build host
+55	2.45e+04	0	189	build host
+56	8.42e+04	0	189	build host
+57	6.05e+05	0	189	build host
+58	3.32e+05	0	189	build host
+59	4.96e+05	0	189	build host
+60	9.5e+05	0	189	build host
+61	5.65e+05	0	189	build host
+62	9.21e+04	0	189	build host
+63	4.26e+05	0	189	build host
+64	2.28e+04	0	189	build host
+65	4.31e+05	0	189	build host
+66	8.53e+04	0	189	build host
+67	4.2e+05	0	189	build host
+68	3.82e+05	0	189	build host
+69	1.08e+06	0	189	build host
+70	2.57e+04	0	189	build host
+71	1.1e+05	0	189	build host
+72	2.27e+05	0	189	build host
+73	6.26e+05	0	189	build host
+74	5.12e+05	0	189	build host
+75	4.12e+05	0	189	build host
+76	8.31e+04	0	189	build host
+77	9.11e+04	0	189	build host
+78	2.4e+04	0	189	build host
+79	6.56e+05	0	189	build host
+80	8.68e+05	0	189	build host
+81	1.29e+05	0	189	build host
+82	1.93e+05	0	189	build host
+83	1.77e+05	0	189	build host
+84	1.01e+05	0	189	build host
+85	3.01e+04	0	189	build host
+86	7.47e+04	0	189	build host
+87	1.32e+05	0	189	build host
+88	1.81e+03	0	189	build host
+89	4.38e+05	0	189	build host
+90	1.3e+05	0	189	build host
+91	3.9e+04	0	189	build host
+92	1e+05	0	189	build host
+93	8.92e+04	0	189	build host
+94	1.09e+06	0	189	build host
+95	3.28e+05	0	189	build host
+96	1.32e+05	0	189	build host
+97	5.92e+05	0	189	build host
+98	5.94e+05	0	189	build host
+99	1.15e+05	0	189	build host
+100	3.15e+04	0	189	build host
+101	3.39e+05	0	189	build host
+102	3.99e+05	0	189	build host
+103	2.29e+05	0	189	build host
+104	1.01e+06	0	189	build host
+105	3.24e+05	0	189	build host
+106	3.95e+04	0	189	build host
+107	4.42e+05	0	189	build host
+108	3.37e+05	0	189	build host
+109	3.2e+05	0	189	build host
+110	2.43e+05	0	189	build host
+111	3.06e+05	0	189	build host
+112	3.62e+05	0	189	workstation, re-solved
+113	1.16e+06	0	189	build host
+114	1.26e+05	0	189	build host
+115	4.82e+05	0	189	build host
+116	4.92e+05	0	189	build host
+117	3.56e+05	0	189	build host
+118	1.93e+05	0	189	build host
+119	3.74e+05	0	189	build host
+120	1.86e+05	0	189	workstation
+121	2.39e+04	0	189	workstation
+122	3.87e+05	0	189	workstation
+123	3.36e+05	0	189	workstation
+124	6.17e+04	0	189	workstation
+125	2.36e+05	0	189	workstation
+126	2.07e+05	0	189	workstation
+127	4.16e+05	0	189	workstation
+128	5.45e+05	0	189	workstation
+129	1.59e+05	0	189	workstation
+130	3.32e+05	0	189	workstation
+131	1.65e+05	0	189	workstation
+132	4.95e+05	0	189	workstation
+133	6.29e+05	0	189	workstation
+134	1.55e+05	0	189	workstation
+135	6.27e+05	0	189	workstation
+136	5.89e+05	0	189	workstation
+137	3.03e+05	0	189	workstation
+138	1.92e+04	0	189	workstation
+139	1.78e+04	0	189	workstation
+140	4.58e+04	0	189	workstation
+141	1.79e+05	0	189	workstation
+142	5.6e+05	0	189	workstation
+143	5.14e+05	0	189	workstation
+144	7.92e+05	0	189	workstation
+145	4.14e+05	0	189	workstation
+146	1.81e+05	0	189	workstation
+147	1.22e+05	0	189	workstation
+148	7.92e+04	0	189	workstation
+149	4.76e+05	0	189	workstation
+150	4.1e+05	0	189	workstation
+151	3e+05	0	189	workstation
+152	3.01e+05	0	189	workstation
+153	6.67e+05	0	189	workstation
+154	2.43e+05	0	189	workstation
+155	9.9e+04	0	189	workstation
+156	2.15e+05	0	189	workstation
+157	2.28e+05	0	189	workstation
+158	2.41e+05	0	189	workstation
+159	3.91e+05	0	189	workstation
+160	1.86e+05	0	189	workstation
+161	1.51e+05	0	189	workstation
+162	1.03e+04	0	189	workstation
+163	2.92e+05	0	189	workstation
+164	3.33e+05	0	189	workstation
+165	2.42e+05	0	189	workstation
+166	2.91e+05	0	189	workstation
+167	2.24e+05	0	189	workstation
+168	3.28e+05	0	189	workstation
+169	1.83e+05	0	189	workstation
+170	1.22e+05	0	189	workstation
+171	5.41e+04	0	189	workstation
+172	4.42e+04	0	189	workstation
+173	6.22e+04	0	189	workstation
+174	5.32e+05	0	189	workstation
+175	1.83e+05	0	189	workstation
+176	1.64e+05	0	189	workstation
+177	1.09e+04	0	189	workstation
+178	2.86e+05	0	189	workstation
+179	5.18e+04	0	189	workstation
+180	1.9e+06	0	189	workstation
+181	6.55e+04	0	189	workstation
+182	2.47e+05	0	189	workstation
+183	3.12e+05	0	189	workstation
+184	4.01e+04	0	189	workstation
+185	3.91e+05	0	189	workstation
+186	2.7e+05	0	189	workstation
+187	3.36e+05	0	189	workstation
+188	1.11e+05	0	189	workstation
+189	6.39e+05	0	189	workstation
+190	5.62e+04	0	189	workstation
+191	1.16e+05	0	189	workstation
+192	9.06e+04	0	189	workstation
+193	3.17e+05	0	189	workstation
+194	5.04e+05	0	189	workstation
+195	1.32e+05	0	189	workstation
+196	4.67e+04	0	189	workstation
+197	4.48e+05	0	189	workstation
+198	4.97e+04	0	189	workstation
+199	1.45e+05	0	189	workstation
+200	2.2e+05	0	189	workstation
+201	4.84e+05	0	189	workstation
+202	1.31e+05	0	189	workstation
+203	2.46e+05	0	189	workstation
+204	2.43e+05	0	189	workstation
+205	1.63e+05	0	189	workstation
+206	3.43e+05	0	189	workstation
+207	1.82e+05	0	189	workstation
+208	2.84e+05	0	189	workstation
+209	5.08e+04	0	189	workstation
+210	4.35e+05	0	189	workstation
+211	3.05e+04	0	189	workstation
+212	3.21e+04	0	189	workstation
+213	1.84e+05	0	189	workstation
+214	6.52e+05	0	189	workstation
+215	1.15e+05	0	189	workstation
+216	2.11e+05	0	189	workstation
+217	1.37e+05	0	189	workstation
+218	1.27e+06	0	189	workstation
+219	4.37e+05	0	189	workstation
+220	8.45e+04	0	189	workstation
+221	7.09e+05	0	189	workstation
+222	3.21e+05	0	189	workstation
+223	2.77e+05	0	189	workstation
+224	5.58e+04	0	189	workstation
