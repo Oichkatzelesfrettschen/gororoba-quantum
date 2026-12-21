@@ -58,7 +58,8 @@ CANDIDATES = {
     "ccd4-0,7": ((117.0, 1901.0), 33.0, (3.498489e-03, 1.345573e-04), (31.5, 33.0, 34.65)),
     "ccd3-5,7": ((1433.0, 1998.0), 36.3, (3.846817e-03, 2.959090e-04), (34.65, 36.3, 38.115)),
 }
-CANDIDATE, DELTA_AU, (V_EAST, V_NORTH), DISTANCES = CANDIDATES["ccd4-0,7"]
+CANDIDATE, DELTA_AU, (V_EAST, V_NORTH), _DEFAULT_DISTANCES = CANDIDATES["ccd4-0,7"]
+DISTANCES: tuple[float, ...] = _DEFAULT_DISTANCES
 OFFSETS = (-0.5, 0.0, 0.5)
 RADIAL_STEPS = 9
 SPEED = 1.0
@@ -249,7 +250,8 @@ if __name__ == "__main__":
     if "--candidate" in flags:
         if flags["--candidate"] not in CANDIDATES:
             raise SystemExit(__doc__)
-        CANDIDATE, DELTA_AU, (V_EAST, V_NORTH), DISTANCES = CANDIDATES[flags["--candidate"]]
+        CANDIDATE, DELTA_AU, (V_EAST, V_NORTH), _DEFAULT_DISTANCES = CANDIDATES[flags["--candidate"]]
+        DISTANCES = _DEFAULT_DISTANCES
     if "--speed" in flags:
         SPEED = float(flags["--speed"])
     if "--distances" in flags:
