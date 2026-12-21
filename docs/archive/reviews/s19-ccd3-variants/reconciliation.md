@@ -30,7 +30,23 @@ committed files and did not decompress the `.gz` peak files; agy parsed every ou
 - Both readers name the same cheapest decisive test of core 5,7: a four-segment refit of the stamp on the retained V4
   cube, with the off-track and fixed-pixel controls agy adds. It is the record's next check.
 
+## Advisor round
+
+- The discovery standard is a peak above its shell threshold, which `admit3` does not list: the record now tables
+  every uncatalogued forward shell exceedance (2 to 4 per variant, about the 64/65 per shell that chance gives) and
+  names core 5,7 as the only one that recurs across backgrounds.
+- V-1's registered falsifier (V2k30 only) is not met, 6.52 against 8.23; the table carries it as its own row.
+- Core 5,7's tangential speed is 0.97 of the grid's escape bound (eccentricity at least 0.88 if bound); rank-1 maxima
+  show no strong clustering at that edge (6 to 14 of 64 against about 6 uniform). The CCD 4 candidate shares the core
+  row and an eastward velocity. An arc-long known-object query joins the next checks.
+- The method note now states what was measured (V2k30 and V4k3 stalled at 8 workers, V4k10 did not) and labels the
+  allocator cause a hypothesis.
+- The rank-margin paragraph now cites `blind-s19-ccd3/star-model-rank-margins.tsv` (225 tiles) and compares tile 112
+  with the retained tile.
+- The committed probe accepts the four retained admission folders (`check_field`, then `tasks()`: 256 grid7 items and
+  64 reversed maxima each).
+
 ## Validation
 
 - `python3 -m pytest tests/test_tess_blind_s19_ccd3_shape.py tests/test_tess_blind_search_ccd.py`: 26 passed.
-- `ruff format`, `ruff check`, `mypy` through `ci/pinned_tool.py`: pass.
+- `ruff format`, `ruff check`, `mypy` through `ci/pinned_tool.py` on every touched Python file, both test files included: pass.

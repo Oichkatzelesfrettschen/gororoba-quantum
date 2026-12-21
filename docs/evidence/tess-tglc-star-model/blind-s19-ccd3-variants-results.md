@@ -16,14 +16,16 @@ V2k30 is replaced. Every challenger clears the selection rule: over the 192 trac
 challengers; V4 and V4k3 differ by one track, inside binomial scatter, so these data choose the V4 family and do not
 separate V4 from V4k3. Temporal modes carry the completeness fall with distance that stage 3 showed on CCD 4, at least in
 part: within the V4 family, which differs only in its mode count, an 80 au copy keeps the forced amplitude of a 33 au
-copy without modes and loses 16 percent with 10. One uncatalogued peak, core 5,7, is
-the top forward peak of its core under all four backgrounds and stays a candidate below the discovery standard.
+copy without modes and loses 16 percent with 10. Under the registered discovery standard, a forward peak above its shell threshold, each
+variant lists 2 to 4 uncatalogued positions, about the one per shell that chance gives; core 5,7 alone recurs across
+backgrounds, and it stays a candidate below the discovery standard.
 
 ## Predictions
 
 | Prediction | Measured | Verdict |
 |---|---|---|
 | V-1: R_S4 at least 0.5 below R_S1 for every variant | V2k30 6.52 against 8.23; V4k10 7.53 against 8.21; V4 7.17 against 6.05; V4k3 7.83 against 6.52 | misses: under V4 and V4k3 the far shell holds the highest reversed maximum |
+| V-1 falsifier: R_S4 within 0.5 of R_S1 for V2k30 | 6.52 against 8.23 | not met: the CCD 4 fall with distance recurs on CCD 3 under V2k30 |
 | V-2: V4k3 or V4k10 recovers more factor-1 tracks at 80 au than V2k30 | V4k3 16, V4k10 16, V2k30 6 of 16 | holds |
 | V-3: the 80 au over 33 au forced-amplitude ratio at least 0.1 higher under V4 than V2k30 | V4 1.016, V2k30 0.480 | holds; the mechanism reading is narrower (Forced amplitudes) |
 | V-4: under V2k30, shell thresholds recover at least 3 more 80 au factor-1 tracks than R | 6 against 1 | holds |
@@ -101,6 +103,24 @@ stacking stationary structure along slow tracks, predicts wider nulls at larger 
 correlation of null width with trial distance gives Spearman ρ of 0.15, -0.09, -0.26 and 0.13 (V2k30, V4, V4k3,
 V4k10), so the data do not show that rise.
 
+## Peaks above a shell threshold
+
+The prediction record's discovery standard is a forward peak above the threshold of its own shell, while `admit3`
+lists the peaks above the single R. Every forward shell row above its R_s (`peaks-shells-forward.tsv.gz` against
+`thresholds.tsv`), by core, with the catalogued body 470443 (2007 XV50) left out:
+
+| Variant | Uncatalogued cores (shell, margin over R_s) |
+|---|---|
+| V2k30 | 0,5 (S4, 3.00), 5,7 (S2, 0.06) |
+| V4 | 5,7 (S2, 1.15), 5,0 (S1, 0.15), 4,7 (S1, 0.10), 0,1 (S1, 0.09) |
+| V4k3 | 5,7 (S2, 0.76), 0,5 at 285, 1504 (S2, 0.21), 1,2 (S2, 0.11), 7,3 (S2, 0.05) |
+| V4k10 | 1,5 (S4, 1.18), 5,1 (S3, 0.27), 1,2 at 430, 646 (S3, 0.23) |
+
+Each R_s is the largest of 64 reversed per-core shell maxima, so under exchangeable forward and reversed passes about
+64/65 forward maxima per shell clear it by chance, about 4 per variant; the counts match that. The four variants share
+the data, so a recurrence across them is correlated evidence rather than four trials. Core 5,7 is the only
+uncatalogued position above its shell threshold under more than one background.
+
 ## Peaks above R
 
 | Variant | Core | Column, row | Distance | Score | Tail expected | Width (px) | Identification |
@@ -123,26 +143,37 @@ V4k10 (by 0.77). Both orbit halves carry it (vetted under V2k30 and V4). Its ePS
 the probe's convention) is 0.94 under V4; the same ratio, `sigma` over `epsf_sigma` of `V4/shape/stamps.tsv`, has a
 median of 1.17 over the recovered grid7 rows (2 of 253 at or below 0.94) and 2.6 over the null rows (1 of 64). A moving point source injected with
 the PRF reads wider than this stamp, so the width argues against a body as much as for one (inference from one stamp).
+Its tangential speed, 3.86e-3 au/day, is 0.97 of the escape speed at 37.3 au that bounds the trial grid, the grid's
+outer ring; a bound body moves that fast only near perihelion of an orbit with eccentricity of at least 0.88 (speed over
+escape speed is the square root of (1 + e)/2 there). The rank-1 maxima show no strong clustering at that edge: 6 to 12
+of 64 reversed and 8 to 14 of 64 forward maxima per variant lie at or beyond 0.95 of escape, against about 6 for a
+uniform spread over the disk, and core row 7 holds 0 to 4 of its 8 reversed maxima there. The stage 3 candidate at
+core 0,7 of CCD 4 shares the core row and an eastward velocity (0.84 of escape at 33 au).
 The segment test of [blind_s19_ccd_vet.py](blind_s19_ccd_vet.py) and a second sector decide it; neither has run.
 
 ## Star model
 
-Every tile-bin of the 225 GPU star-model tiles clears the rank verdict's limit: the logged minimum margin is 1.8e3 on
-the build-host tiles and 1.0e4 on the workstation tiles. Tile 112 was solved before the margin log existed; re-solved,
-it logs 3.6e5 with no frame under the limit, and its residual agrees with the mosaic's to one float32 unit in the last
-place (4.9e-4 e/s on values up to 7,205).
+Every tile-bin of the 225 GPU star-model tiles clears the rank verdict's limit
+([star-model-rank-margins.tsv](blind-s19-ccd3/star-model-rank-margins.tsv), one row per tile from the residual logs):
+the minimum margin is 1.8e3 on the build-host tiles and 1.0e4 on the workstation tiles. Tile 112 was solved before the
+margin log existed; re-solved, it logs 3.6e5 with no frame under the limit, and its residual agrees with the retained
+tile's to one float32 unit in the last place (4.9e-4 e/s on values up to 7,205).
 
 ## Method notes
 
 - The V4 reverse pass first stopped on a column with no finite row in `column_median_subtract`; 453611dec returns NaN
   for such a column, with a regression test (`ColumnMedianTests`), and the three V4 variants ran after it.
-- The shape step opens a CUDA context per worker for the V2k and V4k backgrounds; 8 workers filled the 16 GB card and
-  stalled, so those variants ran with 2 workers (V2k30 318 s, V4k3 2124 s) and V4 and V4k10 with 8.
+- The shape step opens a CUDA context per worker for the V2k and V4k backgrounds (window medians, temporal modes). With
+  8 workers V2k30 and V4k3 filled the 16 GB card and passed an hour without finishing, while V4k10 finished in 975 s;
+  rerun with 2 workers, V2k30 took 318 s and V4k3 2124 s, and V4 ran with 8 in 969 s. Hypothesis: each process's cached
+  allocator memory decides whether the card fills. The stamps do not depend on the worker count.
 
 ## Next checks
 
-- Core 5,7: the segment test on CCD 3, then the orbit family and sector coverage of the 0,7 candidate's
-  [cross-sector record](blind-s19-candidate-cross-sector-results.md), each with its prediction written first.
+- Core 5,7: an arc-long known-object query (JPL sb_ident over the sector, as for the CCD 4 candidate), the segment
+  test on CCD 3 with off-track and fixed-pixel controls, then the orbit family and sector coverage of the 0,7
+  candidate's [cross-sector record](blind-s19-candidate-cross-sector-results.md), each with its prediction written
+  first.
 - A shape cut calibrated on V4's own reversed maxima and grid injections, tested on another CCD.
 - A V2k0 pass (V2k30's 5-day window with no temporal modes) with the shape probe, which splits V2k30's 0.480 between
   its modes and its window.
