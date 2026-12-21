@@ -123,3 +123,34 @@ def test_mod_p_refuses_other_moduli_dimensions_and_scalars() -> None:
         inexact: list[Any] = [scalar, 0]
         with pytest.raises(ValueError, match="must be int"):
             folds.left_nullity_folded_mod_p(inexact, 3)
+
+
+@pytest.mark.parametrize(("modulus", "dim"), [(modulus, dim) for modulus, dim, _ in SPLIT_FIELDS])
+def test_checked_modulus_agrees_with_the_int_modulus(modulus: int, dim: int) -> None:
+    vectors = list(product(range(modulus), repeat=dim))
+    checked = ordered_map(folds.nullity_pair_mod_p, [(vector, folds.OddPrime(modulus)) for vector in vectors])
+    unchecked = ordered_map(folds.nullity_pair_mod_p, [(vector, modulus) for vector in vectors])
+    require(checked == unchecked)
+
+
+def test_checked_modulus_skips_the_primality_test(monkeypatch: pytest.MonkeyPatch) -> None:
+    prime = (1 << 61) - 1
+    checked = folds.OddPrime(prime)
+
+    def refuse(_: int) -> bool:
+        raise AssertionError("primality test ran on a checked modulus")
+
+    monkeypatch.setattr(folds, "_is_prime", refuse)
+    require(folds.left_nullity_folded_mod_p([1, 0], checked) == 0)
+    require(folds.left_nullity_generic_mod_p([1, 0], checked) == 0)
+    require(folds.null_cone_mutant_mod_p([1, 0], checked) == 0)
+    with pytest.raises(AssertionError, match="checked modulus"):
+        folds.left_nullity_folded_mod_p([1, 0], prime)
+
+
+def test_checked_modulus_refuses_what_the_int_modulus_refuses() -> None:
+    bad_moduli: list[Any] = [2, 9, 1, 0, -3, True, 3.0, 561, 3215031751, (1 << 32) + 1, (1 << 64) + 13]
+    for modulus in bad_moduli:
+        with pytest.raises(ValueError, match="odd prime"):
+            folds.OddPrime(modulus)
+    require(folds.OddPrime((1 << 64) - 59).value == (1 << 64) - 59)

@@ -79,7 +79,11 @@ Matrix = list[list[int]]
 
 
 def is_prime(n: int) -> bool:
-    """Deterministic Miller-Rabin; the first twelve prime bases decide every n below 3.3e24."""
+    """Deterministic Miller-Rabin; the first twelve prime bases decide every n below 3.18e23.
+
+    318665857834031151167461 is a strong pseudoprime to all twelve (Sorenson and Webster,
+    Math. Comp. 86 (2017), doi 10.1090/mcom/3134); PRIME_CEILING keeps the moduli far below it.
+    """
     if n < 2:
         return False
     for p in MILLER_RABIN_BASES:

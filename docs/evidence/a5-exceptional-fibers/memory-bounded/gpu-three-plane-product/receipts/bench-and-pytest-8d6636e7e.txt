@@ -1,0 +1,8 @@
+8d6636e7e modular-echelon: type the three-plane instance getter
+clocks.current.sm [MHz], clocks.max.sm [MHz], temperature.gpu, power.draw [W]
+1950 MHz, 3105 MHz, 54.60, 40.24 W
+{"device": "NVIDIA GeForce RTX 4090 Laptop GPU", "torch": "2.14.1+cu130", "python": "3.13.18", "p": 32507, "n": 8192, "reps": 5, "seed": 6189, "seed_source": "default", "equal_to_four_product": true, "four_s": 0.14851, "three_s": 0.108, "ratio": 1.3751}
+{"device": "NVIDIA GeForce RTX 4090 Laptop GPU", "torch": "2.14.1+cu130", "python": "3.13.18", "p": 32507, "n": 8192, "reps": 5, "seed": 6189, "seed_source": "default", "equal_to_four_product": true, "four_s": 0.14316, "three_s": 0.10607, "ratio": 1.3497}
+{"device": "NVIDIA GeForce RTX 4090 Laptop GPU", "torch": "2.14.1+cu130", "python": "3.13.18", "p": 32507, "n": 8192, "reps": 5, "seed": 6189, "seed_source": "default", "equal_to_four_product": true, "four_s": 0.15031, "three_s": 0.11229, "ratio": 1.3386}
+....................................................                     [100%]
+52 passed in 6.57s
