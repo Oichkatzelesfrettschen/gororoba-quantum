@@ -5,7 +5,8 @@ Shape step, V-3 and V-5).
 Usage (from this directory): python blind_s19_ccd3_shape.py BINNED OUT DEST [--variant V] [--limit=N], where BINNED and
 OUT are the CCD 3 binned and stage 2 trees of blind_search_ccd.py, V is the stage 3 background (V2k30 by default) whose
 admission folder blind-s19-ccd3/V/ names the tracks, and DEST receives stamps.tsv and summary.txt. --limit=N runs the
-first N core tasks only, for timing; it writes nothing a record cites.
+first N tasks of the work list (admitted peaks, then grid7 cores, then reversed maxima), for timing; it writes nothing a
+record cites.
 
 Each track gives one 9 by 9 stamp, made and fitted by the functions of blind_s19_shape.py: every grid7 injection
 (stamped on its injected track rounded to whole pixels, in the forward cube that carries every grid7 injection, as
@@ -126,18 +127,20 @@ def tasks(binned: Path, out: Path, variant: str, admitted: Path) -> list[Task]:
     record = json.loads((binned / "bins.json").read_text())
     c0, r0 = record["columns"][0], record["rows"][0]
     known = {(c, r, float(f), float(d)) for c, r, f, d in b.grid7_injections(c0, r0)}
+    seen: list[tuple[int, int, float, float]] = []
     by_core: dict[tuple[int, int], list[tuple[Any, ...]]] = {}
     for line in (admitted / "injections-grid7.tsv").read_text().splitlines()[1:]:
         column, row, factor, delta, _shell, peak_shell, _peak, recovered_shell, _single = line.split("\t")
         key = (int(column), int(row), float(factor), float(delta))
         if key not in known:
             raise SystemExit(f"grid7 row {key} matches no grid7 injection")
+        seen.append(key)
         core = ((key[0] - c0) // b.CORE, (key[1] - r0) // b.CORE)
         by_core.setdefault(core, []).append(
             ("injection", key[0], key[1], key[3], 0.0, 0.0, float(peak_shell), key[2], recovered_shell == "True")
         )
-    if sum(len(v) for v in by_core.values()) != len(known):
-        raise SystemExit(f"{sum(len(v) for v in by_core.values())} grid7 rows, expected {len(known)}")
+    if len(seen) != len(set(seen)) or set(seen) != known:
+        raise SystemExit(f"{len(seen)} grid7 rows, {len(set(seen))} distinct, expected each of {len(known)} once")
     reverse: dict[tuple[int, int], tuple[Any, ...]] = {}
     with gzip.open(admitted / "peaks-reverse.tsv.gz", "rt") as handle:
         for line in handle.read().splitlines()[1:]:
@@ -209,6 +212,8 @@ def main() -> None:
         raise SystemExit(__doc__)
     b.check_variant(variant)
     binned, out, dest = (Path(a) for a in args)
+    b.set_ccd(3)
+    b.check_field(binned)
     work = tasks(binned, out, variant, HERE / "blind-s19-ccd3" / variant)
     if limit is not None:
         work = work[:limit]
