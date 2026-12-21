@@ -1,0 +1,36 @@
+# Review reconciliation: the stage 3 candidate in sectors 59 and 73 (pull requests 1323 and 1324)
+
+The brief is [brief.md](brief.md). Both readers read heads ec4ae0081 (1323) and 0e65c6d44 (1324): agy on
+gemini-4-neon-low and opencode on muse-ember-1.1-free (high variant). Muse's sandbox refused shell and git, so its claims
+5, 6 and the fast-mover half of 7 rest on agy alone.
+
+| Finding | Source | Disposition |
+|---|---|---|
+| p73 at or below 0.001 is unreachable for a peak with two or more sector 73 members (floor k/1001) and for CCD 3 (floor 1/993 with 992 finite null tracks) | agy 1, Muse 1 | Survives as a defect of the registered design. The verdict stands, since the smallest single-track p is 0.040 and no null size brings it under 0.001; the results record now states the floors and that X-2 could fail on one peak at most. |
+| Peak 2 counts member 663672 twice in the Bonferroni factor | agy 2, Muse 7b | Fixed in cb0a2b823 (`sector73_members`, with a test that fails before); peak 2 has 14 members and p73 0.951. |
+| Peaks 3 and 4 use a nearest-member fallback the prediction does not admit | Muse 2 | Survives; the record labels both as fallbacks outside the registered rule. |
+| "X-2 holds" reads as a passed test where peak 1 had no coverage | Muse 3 | Survives; the verdict paragraph and the X-2 section are rewritten. |
+| Sixteen simultaneous injections with the null recomputed on the same cube, and the 5 x 5 search patch, bias recovery in opposite directions; X-1 fails by one injection | Muse 4 | Survives as residual risk; the record names injections one at a time as the check. |
+| Two binomial points make the bound an interval | Muse 5 | Survives; the record adds the 95 percent span of 11 of 16. |
+| Dropping empty bins also changes the coverage count and makes bins across the gap neighbours | agy 3, Muse 6 | Survives; the record states both effects and the sector 19 trial and threshold change. The brief's claim 3 overstated it. |
+| `rank_p_value` of a NaN score prints the floor | Muse 7a | Fixed in cb0a2b823 (NaN in, NaN out, with a test). |
+| The 0.096 px frame check has no retained counterpart | Muse 7c | Refuted as a claim of the record: the number matches a column of the null-structure table, not a frame check; the sentence is removed. |
+| Claim 5, the refactor in ec4ae0081 changes no follow-up output | agy (code reading) | Confirmed by measurement: the follow-up rerun with the refactored scorer was byte-identical to the first pass. |
+| Claims 1, 4, 6, 7: numbers match their TSVs, bound arithmetic, margins and seed indices | agy, Muse | No findings. |
+
+## Conjectures
+
+- Forward and reversed tails (Muse): the forward score exceeds the reversed one at all 50 ranks of sector 59, median
+  0.137, and the reversed peaks lean on the original orbit 1 (agy's orbit asymmetry, measured as a median orbit
+  difference of 0.82 against 0.15). Recorded as a hypothesis in the results record, with a frame-permutation or paired
+  pass as the test.
+- A masked sector 19 rerun (agy) separates null contamination from kernel and background differences in the 3.98
+  sector 19 score; open.
+- Sector 73 follow-up power (Muse): measured with `inject73`; at 0.72 e/s 4 of 16 tracks reach the floor on CCD 4 and
+  2 of 16 on CCD 3.
+
+## Validation
+
+- `python3 -m pytest tests/test_tess_blind_s19_cross_search.py`: 21 passed; the two new tests fail on ec4ae0081.
+- `ruff format`, `ruff check`, `mypy` through `ci/pinned_tool.py`: pass.
+- The family rebuild on the compute workstation is byte-identical in all four cutout directories.
