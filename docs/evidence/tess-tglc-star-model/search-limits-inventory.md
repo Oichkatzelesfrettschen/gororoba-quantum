@@ -69,7 +69,7 @@ Counts are the on-science catalogued bodies of CCD 3 and CCD 4 together (a body 
 
 ### Method
 
-The census is exploratory: it describes the retained catalog answers, tests no claim, and has no prediction record. The script [known_bodies_by_limit.py](search-limits/known_bodies_by_limit.py) runs offline in about 40 s on 4 threads.
+The census is exploratory: it describes the retained catalog answers, tests no claim, and has no prediction record. The script [known_bodies_by_limit.py](search-limits/known_bodies_by_limit.py) runs offline in about 1 minute on 4 threads.
 
 - **Bodies.** All unique rows of the retained sb_ident answers of CCD 4 (blind-s19-ccd/sb-ident.json.gz, 11,504 rows, 9,289 unique) and CCD 3 (blind-s19-ccd3/sb-ident.json.gz, 10,860 rows, 8,907 unique), plus the two comets of the kind c answers. The twelve arcsec/h cut of known-bodies.tsv (L20) does not apply: all rows enter.
 - **Elements.** The sb_ident service answers orbital elements instead of positions when asked with `req-elem true`, same boxes, epoch and magnitude limit. The script fetched them once (search-limits/sb-ident-elements-ccd3.json.gz and -ccd4.json.gz, comets in sb-ident-comets.json.gz) and joins them to the retained rows by name. The live catalog answers 1 or 2 more rows in one box per CCD than the retained answers (CCD 3 box 1: 3,586 against 3,585; CCD 4 box 3: 2,210 against 2,208); the join by name keeps the retained rows and every retained name found its elements.
