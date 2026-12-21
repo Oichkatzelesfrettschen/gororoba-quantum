@@ -204,3 +204,30 @@ class ChunkedTrialsTest(unittest.TestCase):
             self.assertEqual(len(shifts), len(old_shifts))
             for new, old in zip(shifts, old_shifts, strict=True):
                 np.testing.assert_array_equal(new, old)
+
+
+class LoadDirTest(unittest.TestCase):
+    """Empty bins of the cutout grid leave the cube, the times and the tracks, so the orbit split finds the gap."""
+
+    def test_all_nan_bins_are_dropped_and_the_split_lands_on_the_gap(self):
+        import tempfile
+
+        times = np.arange(20, dtype=np.float64) * 0.125 + 1000.0
+        cube = np.ones((20, 6, 7), dtype=np.float32)
+        cube[8:11] = np.nan
+        cube[3, 2, 2] = np.nan
+        pixels = np.stack([np.stack([np.full(20, 3.0), np.arange(20, dtype=np.float64)], axis=1)] * 2).astype(
+            np.float32
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            np.save(d / "cube.npy", cube)
+            np.save(d / "time.npy", times)
+            (d / "origin.json").write_text(json.dumps({"sector": 59, "camera": 1, "ccd": 4, "column0": 0, "row0": 0}))
+            np.savez(d / "family.npz", params=np.zeros((2, 4)), pixels=pixels)
+            data = cs.load_dir(d)
+        self.assertEqual(data["cube"].shape[0], 17)
+        self.assertEqual(len(data["times"]), 17)
+        self.assertEqual(data["pixels"].shape, (2, 17, 2))
+        self.assertEqual(int(np.argmax(np.diff(data["times"]))) + 1, 8)
+        np.testing.assert_array_equal(data["pixels"][0, 8:, 1], np.arange(11, 20, dtype=np.float32))

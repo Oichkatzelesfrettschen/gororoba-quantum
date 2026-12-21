@@ -57,14 +57,18 @@ def gaussian_kernel(sigma: float = SIGMA_PX, half: int = KERNEL_HALF) -> np.ndar
 def load_dir(directory: Path) -> dict:
     d = Path(directory)
     family = np.load(d / "family.npz")
+    cube = np.load(d / "cube.npy")
+    # The cutout grid keeps empty 3 h bins (the orbit gap) as NaN images; the stage 3 orbit split is the largest step
+    # of the bin times, so those bins leave the cube, the times and the tracks together.
+    keep = np.isfinite(cube).any(axis=(1, 2))
     return {
         "dir": d,
-        "cube": np.load(d / "cube.npy"),
-        "times": np.load(d / "time.npy").astype(np.float64),
+        "cube": cube[keep],
+        "times": np.load(d / "time.npy").astype(np.float64)[keep],
         "origin": json.loads((d / "origin.json").read_text()),
         "params": np.asarray(family["params"], dtype=np.float64),
         # float32 as stored: a float64 copy of 1.9 million members' tracks is 6 GB, and every use upcasts per chunk.
-        "pixels": np.asarray(family["pixels"]),
+        "pixels": np.asarray(family["pixels"])[:, keep],
     }
 
 
