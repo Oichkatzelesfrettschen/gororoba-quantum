@@ -56,5 +56,16 @@ class NeighbourRuleTest(unittest.TestCase):
         self.assertFalse(cd.neighbour_ok(xy, masks, anchors, partner=np.arange(4)).any())
 
 
+class PartnerPoolTest(unittest.TestCase):
+    def test_chunked_partner_test_matches_one_chunk(self) -> None:
+        rng = np.random.default_rng(7)
+        xy = [rng.normal(0.0, 0.3, size=(9, 5, 2)).astype(np.float32) for _ in range(2)]
+        masks = [np.ones((9, 5), bool) for _ in range(2)]
+        partner = np.array([1, 0, 3, 2, 5, 4, 7, 6, 8])
+        whole = cd.partner_ok(xy, masks, partner, chunk=9)
+        np.testing.assert_array_equal(cd.partner_ok(xy, masks, partner, chunk=2), whole)
+        self.assertFalse(whole[8])
+
+
 if __name__ == "__main__":
     unittest.main()

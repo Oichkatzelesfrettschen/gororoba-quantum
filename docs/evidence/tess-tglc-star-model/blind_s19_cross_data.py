@@ -26,6 +26,7 @@ import json
 import math
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.parse
 import urllib.request
@@ -700,7 +701,38 @@ def anchor_features(xy, anchors):
     )
 
 
-def neighbour_ok(xy, masks, anchors, depth=10, partner=None):
+def _partner_gap(item):
+    """Partner test of members START to STOP, reading the tracks, masks and partners from the memory-mapped files."""
+    paths, partner_path, start, stop = item
+    tracks = [np.load(t, mmap_mode="r") for t, _ in paths]
+    masks = [np.load(m, mmap_mode="r") for _, m in paths]
+    own = np.arange(start, stop)
+    mate = np.asarray(np.load(partner_path, mmap_mode="r")[start:stop])
+    return (mate != own) & (worst_gap(tracks, masks, own, mate) <= NEIGHBOUR_PX)
+
+
+def partner_ok(xy, masks, partner, workdir=None, chunk=100000):
+    """True for each member whose PARTNER lies within NEIGHBOUR_PX at every bin of the member's mask, never itself.
+
+    The chunks run over the process pool; each worker memory-maps the tracks, masks and partners from .npy files in a
+    temporary directory under WORKDIR, so no chunk carries a copy of the track arrays.
+    """
+    count = len(xy[0])
+    with tempfile.TemporaryDirectory(prefix="partner-", dir=workdir) as folder:
+        paths = []
+        for k, (track, mask) in enumerate(zip(xy, masks, strict=True)):
+            track_path, mask_path = Path(folder) / f"xy{k}.npy", Path(folder) / f"mask{k}.npy"
+            np.save(track_path, track)
+            np.save(mask_path, mask)
+            paths.append((str(track_path), str(mask_path)))
+        partner_path = Path(folder) / "partner.npy"
+        np.save(partner_path, np.asarray(partner))
+        items = [(paths, str(partner_path), s, min(s + chunk, count)) for s in range(0, count, chunk)]
+        parts = parallel.ordered_map(_partner_gap, items, min_items=1)
+    return np.concatenate(parts) if parts else np.zeros(0, bool)
+
+
+def neighbour_ok(xy, masks, anchors, depth=10, partner=None, workdir=None):
     """True for each member whose track lies within NEIGHBOUR_PX of another member's at every bin of its own mask.
 
     PARTNER[i] names the member built to sit beside member i, never i itself; it is tested first, on the bins of i's
@@ -712,12 +744,7 @@ def neighbour_ok(xy, masks, anchors, depth=10, partner=None):
     from scipy.spatial import cKDTree
 
     count = len(xy[0])
-    ok = np.zeros(count, bool)
-    if partner is not None:
-        for start in range(0, count, 100000):
-            own = np.arange(start, min(start + 100000, count))
-            mate = partner[own]
-            ok[own] = (mate != own) & (worst_gap(xy, masks, own, mate) <= NEIGHBOUR_PX)
+    ok = partner_ok(xy, masks, partner, workdir) if partner is not None else np.zeros(count, bool)
     rest = np.flatnonzero(~ok)
     if len(rest) == 0:
         return ok
@@ -828,7 +855,7 @@ def build_family(root, binned, log):
     masks = [np.concatenate([m, m]) for m in masks]
     half = len(members) // 2
     partner = np.concatenate([np.arange(half, 2 * half), np.arange(half)])
-    ok = neighbour_ok(xy, masks, anchors, partner=partner)
+    ok = neighbour_ok(xy, masks, anchors, partner=partner, workdir=root)
     rounds = [{"members": int(len(members)), "failing": int((~ok).sum())}]
     log(rounds[-1])
     covering = covering_quantiles(frame, later, xy, anchors)
