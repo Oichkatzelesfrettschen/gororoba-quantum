@@ -28,17 +28,18 @@ every signed two-term sedenion zero-divisor row of `cd_core`.
 ## P7. General subspaces of A_6: confirmed, with one deviation
 
 The prediction named 40 starts per case; the run used 12 per case (deviation, recorded here). L-BFGS-B minimizes the
-defect F of `scripts/gpt_ada_general_subspace_search.py` (its docstring defines F and the seeds 1000 dim + 10 k + s)
-with an analytic gradient (directional check 16806.95963477774 against 16806.95963200942). A first run from a scratch
-copy of the same defect gave the same pattern (best 1.5e-28, 1.0, 1.1e-27, 1.0); the table is the replay with the
-committed script:
+defect F of `scripts/gpt_ada_general_subspace_search.py` (its docstring defines F) with an analytic gradient
+(directional check -293.5461748165835 against -293.546174552757). Start s of each case draws from numpy's generator
+seeded [seed, dim, k, s] with seed = qrng:docs/evidence/anu_qrng/draw-2026-12-16T055945Z.json#732 (5755). Two earlier
+runs of the same defect with arithmetic seeds gave the same pattern and are superseded. The run records are in
+[p7-search/](p7-search/d64k11.json):
 
 | algebra | k imaginary generators | best F over 12 starts | worst F |
 |---|---|---|---|
-| A_5 | 9 | 8.4e-29 | 6.7e-28 |
-| A_5 | 10 | 0.9999999999999998 | 1.000000000000014 |
-| A_6 | 10 | 5.6e-28 | 1.9e-27 |
-| A_6 | 11 | 1.0 | 1.000000000000027 |
+| A_5 | 9 | 8.9e-29 | 4.4e-28 |
+| A_5 | 10 | 1.0000000000000002 | 1.0000000000000053 |
+| A_6 | 10 | 7.5e-28 | 2.6e-27 |
+| A_6 | 11 | 1.0 | 1.0000000000000298 |
 
 A floor of 1 is the cost of one generator collapsing to zero: its Gram diagonal contributes (0 - 1)^2 = 1, and every
 Clifford term containing it vanishes, since that term carries 2 g_ij I with g_ij = 0. The numerical evidence and the

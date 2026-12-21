@@ -86,8 +86,9 @@ def chain(level: int) -> list[int]:
     return list(range(1, min(2**level, 8))) + [2**k for k in range(3, level)]
 
 
-def exact_vector(dim: int, seed: int) -> list[Fraction]:
-    return [Fraction((seed * 7919 + 104729 * k) % 23 - 11, 1 + (seed + k) % 5) for k in range(dim)]
+def exact_vector(dim: int, label: int) -> list[Fraction]:
+    """A fixed rational vector indexed by label, from a modular formula; no generator is involved."""
+    return [Fraction((label * 7919 + 104729 * k) % 23 - 11, 1 + (label + k) % 5) for k in range(dim)]
 
 
 def norm_squared(vector: tuple[Fraction, ...] | list[Fraction]) -> Fraction:
@@ -107,13 +108,13 @@ def level_report(level: int) -> dict[str, int | bool]:
     size, count = maximum_cliques(adjacency)
     span = chain(level)
     residuals = []
-    for seed in range(4):
-        coefficients = exact_vector(len(span) + 1, seed)
+    for label in range(4):
+        coefficients = exact_vector(len(span) + 1, label)
         a_vec = [Fraction(0)] * dim
         a_vec[0] = coefficients[0]
         for value, index in zip(coefficients[1:], span, strict=True):
             a_vec[index] = value
-        x_vec = exact_vector(dim, seed + 100)
+        x_vec = exact_vector(dim, label + 100)
         residuals.append(norm_squared(cd_multiply_exact(dim, a_vec, x_vec)) - norm_squared(a_vec) * norm_squared(x_vec))
     # L(e_i) e_q = s(i, q) e_(i^q), so L(e_i)^2 = -I and L(e_i)^T = -L(e_i) both read s(i, q) s(i, i^q) = -1.
     units_are_complex_structures = all(
