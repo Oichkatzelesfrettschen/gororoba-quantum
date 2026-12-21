@@ -96,3 +96,26 @@ Committed after the strip fetch began and before any score, injection or null is
 - Size check: one null realization over the scored family is timed before the full null. If 1,000 realizations need
   more than 24 GPU-hours on the build host and the workstation together, the null uses the largest count N that fits;
   p is then reported to 1/(N + 1), and the discovery standard at 0.001 is unreachable when N is below 999.
+
+## Amendments before any score: parameter space
+
+Committed before any score, from an exploratory size check (Halton samples of the parameter space, sector 19 tracks
+at the binned times, later-sector tracks every 3 hours over each sector's span, angular offsets read at 21 arcsec per
+pixel; TESS positions from the daily Horizons table of the wide census, sha256 a964fe79).
+
+- The family as first written (position fixed at the peak pixel at t0, tangential offsets within half a step) admits
+  only 25 to 60 au under the sector 19 rule: its narrow offsets, not the arc, cut both ends. The family therefore
+  takes six parameters: distance 15 to 300 au (logarithmic), tangential offsets within 3 steps on each axis (one
+  step is 21 arcsec over the 24.98-day span at the member's distance), position offsets at t0 within 1 pixel on each
+  axis, and radial velocity up to twice the escape speed. The sector 19 rule alone decides admission.
+- Measured on 40,000 samples: no member below 20 au passes the rule (the best reaches 1.38 px at 15 to 20 au), so the
+  arc's curvature excludes those distances for this peak at the rule's 1 pixel; admission runs from 20 au to about
+  150 au and thins beyond 55 au (fractions of samples admitted: 0.006, 0.037, 0.062, 0.067, 0.041, 0.018 and 0.004 in
+  the slabs 20-25, 25-30, 30-36.3, 36.3-45, 45-55, 55-80 and 80-120 au; none of 20,000 samples beyond 120 au).
+- A lattice with 0.7 pixel steps along the principal directions of the later-sector response holds about
+  2.3 x 10^8 admitted members (8.5 x 10^7 of them at 30 to 36.3 au). The builder recomputes this count; the covering
+  requirement above sets the final density.
+- Scoring runs over member chunks: each chunk's tracks are computed once and scored at the data's offset and at every
+  null offset, keeping each realization's running maximum, so the null costs one pass over the family.
+- The strips were chosen from the first family. A wider member whose later-sector track leaves a strip is untested in
+  that sector under the scoring rule above, and the results count those members by distance slab.
