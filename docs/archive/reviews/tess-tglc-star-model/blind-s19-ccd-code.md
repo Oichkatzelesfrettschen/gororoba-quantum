@@ -42,7 +42,7 @@ brief directory. Each finding was checked against the source before its disposit
 | Claim 4: the stage 2 star fit runs QR and an SVD rank test, not gelsy, and bright or masked tiles can close the margin | survives as an open check: all 225 tiles completed, so no tile-bin failed the test, and the minimum margin over the 42,750 tile-bins is unlogged |
 | Claim 5: the ceiling bound and VS2's clipping | sound; no change |
 | Claim 6: NaN batches in torch_search, an unchecked fused window, int32 plane offsets, a late `TRITON_DEFAULT_FP_FUSION` | window and fusion flag fixed in bb5c2e52f, with gpucheck cases; int32 refuted for these sizes (padded planes under 5e6) and now refused above 2^31; NaN batches and int32 track indices are boundary (the fused route skips NaN; indices stay under 16,000) |
-| Claim 6: equality untested on edge cores | survives as an open check: compare fused and stage 2 TSVs on cores 0,0 and 7,7 |
+| Claim 6: equality untested on edge cores | refuted by measurement: on cores 0,0 and 7,7 the fused route reproduces stage 2's 400 peak rows each, positions, distances and velocities identical, values within 1e-4 (the printed precision) |
 | Claim 7: V3 ran at k = 10 where the record fixes the k V2 selects (30) | survives: a deviation from PREDICTIONS-decorrelated-background.md; V3k30 is untested |
 | Claim 7: stage 3 adds the empirical null after selection, which the selection's s gate did not see; V4 keeps 2.1 times V2k30's signal | survives as a disclosed deviation (the stage 3 record names the null before its run); V4 and V4 with few modes under the empirical null is the successor test |
 | Claim 7: the empirical null floors its variance at 1e-12 | survives; fixed in bb5c2e52f (NaN below 64 pooled samples or at zero variance). Self-contamination by real bodies stays boundary: 24 tracks over a 101 px box, Huber-clipped |
@@ -55,3 +55,11 @@ brief directory. Each finding was checked against the source before its disposit
 | The two papers have no docs/SOURCES.json entry | boundary: SOURCES.json lists the library's note files; the papers' bytes and transcriptions are in the public documents repository |
 | TNO-2: bodies beyond about 55 au linger within 3 px across the 1.5 to 5 day window and self-subtract | boundary: injected copies share the loss, so completeness includes it; a path-exclusion mask is a successor test |
 | Proposals: per-core thresholds fail, V4 with few modes is the strongest upgrade, star-model changes help only near bright stars and seams, fast movers need 30 min cadence or wider margins | recorded as successor work with their cheapest tests |
+
+## Free reader: opencode
+
+The brief (`docs/local/briefs/blind-s19-ccd-opencode.md`, ignored) hands six claims about the pooled buffer, the fused
+kernel, the empirical null's support guard, the V2k30 background, the crossed grid and `admit3` at e90f580b7 to the
+free OpenCode rows through `workspace/opencode-redteam.sh` (gororoba-infrastructure). Seven Zen free rows refused with
+the free limit or a missing variant; `opencode/nemotron-3.5-lightning-free` answered (9,450 characters) and marks all
+six claims as holding, each with the lines it read. It raises no finding, so no disposition is due.
