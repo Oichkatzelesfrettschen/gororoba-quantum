@@ -1,0 +1,3 @@
+core	column	row	score	plain	delta_au	v_east_au_day	v_north_au_day	reversed_above	tail_expected	orbit1	orbit2	orbit1_needed	orbit2_needed	vetted	nearest_known	nearest_px	identification	V_from_WD81_scale
+2,2	730	712	18.122	58.8015	43.923	-1.790957e-04	-5.372871e-04	0	1.14e-05	12.5192	13.1088	6.410	6.404	True	84922 (2003 VS2)	0.33	recovery of 84922 (2003 VS2)	20.97
+1,6	431	1735	14.624	7.2375	53.147	3.250587e-03	3.997041e-21	0	0.0457	9.5034	11.2065	5.249	5.091	True	(2010 WD81)	0.25	recovery of (2010 WD81)	21.20

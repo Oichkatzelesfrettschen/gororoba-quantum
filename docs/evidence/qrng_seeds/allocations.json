@@ -1923,9 +1923,23 @@
   {
    "path": "tests/test_tess_blind_search.py",
    "name": "NULL_SEED",
-   "value": 46667,
-   "record": "docs/evidence/anu_qrng/draw-2026-10-18T083548Z.json",
+   "value": 39703,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-20T224850Z.json",
+   "index": 2
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind_search_ccd.py",
+   "name": "NULL_TRACK_SEED",
+   "value": 31426,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-20T224850Z.json",
    "index": 0
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind_search_ccd.py",
+   "name": "NOISE_SEED",
+   "value": 47287,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-20T224850Z.json",
+   "index": 1
   }
  ],
  "runtime": [

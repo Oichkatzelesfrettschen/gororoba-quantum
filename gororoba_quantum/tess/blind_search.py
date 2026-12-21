@@ -41,10 +41,12 @@ def clean_cube(
     t_min_days: float = 1.5,
     t_max_days: float = 5.0,
     variance_floor: float = 1e-6,
+    min_side_samples: int = 1,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Per-bin, per-pixel background subtraction and robust variance from bins t_min to t_max days away.
 
-    A pixel of a bin has support when it is finite and the window holds a finite sample of it on each side; the
+    A pixel of a bin has support when it is finite and the window holds min_side_samples finite samples of it on each
+    side; the
     background is the median of the window's samples and the variance (1.4826 MAD)^2, floored at variance_floor times
     the median positive variance of the bin's frame. A pixel without support is NaN in both outputs.
     """
@@ -54,16 +56,22 @@ def clean_cube(
         raise ValueError("bin times must be finite and strictly increasing")
     if not (math.isfinite(variance_floor) and variance_floor > 0):
         raise ValueError("variance_floor must be finite and positive")
+    if min_side_samples < 1:
+        raise ValueError("min_side_samples must be at least 1")
     residual = np.full(a.shape, np.nan, dtype=np.float64)
     variance = np.full(a.shape, np.nan, dtype=np.float64)
     for index in range(len(t)):
         lag = t - t[index]
         window = (np.abs(lag) >= t_min_days) & (np.abs(lag) <= t_max_days)
         left, right = window & (lag < 0), window & (lag > 0)
-        if not (left.any() and right.any()):
+        if left.sum() < min_side_samples or right.sum() < min_side_samples:
             continue
         samples = np.asarray(a[window], dtype=np.float64)
-        support = np.isfinite(a[index]) & np.isfinite(a[left]).any(axis=0) & np.isfinite(a[right]).any(axis=0)
+        support = (
+            np.isfinite(a[index])
+            & (np.isfinite(a[left]).sum(axis=0) >= min_side_samples)
+            & (np.isfinite(a[right]).sum(axis=0) >= min_side_samples)
+        )
         if not support.any():
             continue
         with warnings.catch_warnings():
