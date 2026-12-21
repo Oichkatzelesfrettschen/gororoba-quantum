@@ -1940,6 +1940,13 @@
    "value": 47287,
    "record": "docs/evidence/anu_qrng/draw-2026-12-20T224850Z.json",
    "index": 1
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind_search_ccd.py",
+   "name": "CCD3_NULL_TRACK_SEED",
+   "value": 50013,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-21T032937Z.json",
+   "index": 0
   }
  ],
  "runtime": [
