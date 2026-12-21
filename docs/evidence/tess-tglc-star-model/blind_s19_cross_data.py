@@ -11,7 +11,7 @@ KEY is SECTOR-CAMERA-CCD: 59-1-4, 73-1-4, 73-1-3 (TESScut) or 19-1-4 (the sector
 ROOT/../s19-ccd14/ffi). Each cutout box is the family's extent in blind-s19-candidate/family-samples.tsv plus a 32 pixel
 margin on every side (none for 19-1-4), clipped to the science area (columns 45 to 2092, rows 1 to 2048, one-based).
 cube.npy holds the three-hour means of the QUALITY 0 frames (bins counted from the first accepted frame, as
-tess.ffi_field.bin_frames does), time.npy the nominal bin centres in BTJD, and origin.json the one-based CCD column and
+tess.ffi_field.bin_frames does), time.npy the nominal bin centers in BTJD, and origin.json the one-based CCD column and
 row of cutout pixel (0, 0). A TESScut cutout is 84 pixels square at most per request; the tiles overlap by 6 pixels
 and are stitched by the corner each tile's header records, and the cutout WCS is one TAN-SIP fit to the tiles' own WCS.
 family.npz holds params (members, 4) = (distance au, offset east, offset north in grid steps, radial velocity au/day)
@@ -630,7 +630,7 @@ UNIT_CHECK = np.array(
 def generators(frame, skies):
     """Lattice generators in the unit cube: the principal directions of the tracks' response to the four parameters,
     each stepped so that the linearized track moves at most LATTICE_SAFETY pixels at every bin, at every one of 17
-    base points (the centre and the cube's half-width corners)."""
+    base points (the center and the cube's half-width corners)."""
     h = 0.01
     signs = np.array(np.meshgrid(*[[-0.5, 0.5]] * 4, indexing="ij")).reshape(4, -1).T
     bases = np.vstack([UNIT_CHECK, signs])
@@ -647,8 +647,8 @@ def generators(frame, skies):
     flat = flat.reshape(len(bases), 4, 2, *flat.shape[1:])
     jac = (flat[:, :, 1] - flat[:, :, 0]) / (2.0 * h)
     jac = np.moveaxis(jac, 1, -1)
-    centre = jac[0].reshape(-1, 4)
-    _, sing, vt = np.linalg.svd(centre, full_matrices=False)
+    center = jac[0].reshape(-1, 4)
+    _, sing, vt = np.linalg.svd(center, full_matrices=False)
     steps = np.empty(4)
     for k in range(4):
         response = np.einsum("pbxk,k->pbx", jac, vt[k])

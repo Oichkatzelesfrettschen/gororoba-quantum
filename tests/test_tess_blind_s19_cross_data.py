@@ -1,4 +1,4 @@
-"""Seed-free test of the cross-sector family's neighbour rule: a partner within the radius on the masked bins counts."""
+"""Seed-free test of the cross-sector family's neighbor rule: a partner within the radius on the masked bins counts."""
 
 from __future__ import annotations
 
