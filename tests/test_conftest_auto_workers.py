@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import sys
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -11,7 +12,12 @@ _SPEC = importlib.util.spec_from_file_location("conftest_under_test", Path(__fil
 if _SPEC is None or _SPEC.loader is None:
     raise ImportError("tests/conftest.py is not loadable")
 conftest = importlib.util.module_from_spec(_SPEC)
-_SPEC.loader.exec_module(conftest)
+# conftest.py inserts three sys.path entries at module scope; a second execution keeps them out of this process.
+_PATH = list(sys.path)
+try:
+    _SPEC.loader.exec_module(conftest)
+finally:
+    sys.path[:] = _PATH
 
 
 class AutoWorkersTest(unittest.TestCase):
