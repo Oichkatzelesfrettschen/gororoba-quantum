@@ -3,6 +3,8 @@
 Usage:
   blind_s19_cross_data.py fetch ROOT KEY      write ROOT/KEY/{cube.npy,time.npy,wcs.txt,origin.json,provenance.json}
   blind_s19_cross_data.py family ROOT BINNED  write ROOT/KEY/family.npz for every KEY, from the cutouts of fetch
+  blind_s19_cross_data.py rerun ROOT BINNED   rebuild the family beside family.npz and compare the bytes
+  blind_s19_cross_data.py trial ROOT BINNED N build a family of about N members and print its density, writing nothing
   blind_s19_cross_data.py check ROOT BINNED   verify the interface files, the density and the sector 19 frame check
 
 KEY is SECTOR-CAMERA-CCD: 59-1-4, 73-1-4, 73-1-3 (TESScut) or 19-1-4 (the sector 19 calibrated frames in
@@ -234,6 +236,26 @@ def fit_cutout_wcs(tile_metas, col0, row0, ncols, nrows):
     return fitted, residual
 
 
+def stitch(root, key, items, metas, origin, size):
+    """The cutout cube and coverage mask assembled from the tiles' bin means, placed by their recorded corners."""
+    (c0, r0), (ncols, nrows) = origin, size
+    cubes, covered, bins = None, np.zeros((nrows, ncols), bool), None
+    for item, meta in zip(items, metas, strict=True):
+        mean = np.load(root / "_tiles" / key / f"c{item[4]}r{item[5]}.npz")["mean"]
+        if cubes is None:
+            bins = mean.shape[0]
+            cubes = np.full((bins, nrows, ncols), np.nan, np.float32)
+        elif mean.shape[0] != bins:
+            raise ValueError("tiles disagree on the bin count")
+        cx, cy = meta["corner"][0] - c0, meta["corner"][1] - r0
+        x0, x1 = max(cx, 0), min(cx + mean.shape[2], ncols)
+        y0, y1 = max(cy, 0), min(cy + mean.shape[1], nrows)
+        if x1 > x0 and y1 > y0:
+            cubes[:, y0:y1, x0:x1] = mean[:, y0 - cy : y1 - cy, x0 - cx : x1 - cx]
+            covered[y0:y1, x0:x1] = True
+    return cubes, covered
+
+
 def fetch_cmd(root, key):
     sector, camera, ccd, (c0, c1), (r0, r1) = target_box(key)
     out = root / key
@@ -249,26 +271,24 @@ def fetch_cmd(root, key):
     metas = list(parallel.ordered_map(fetch_tile, items, min_items=1))
     ncols, nrows = c1 - c0 + 1, r1 - r0 + 1
     first = metas[0]
-    if any(m["t_first"] != first["t_first"] for m in metas):
-        raise ValueError("tiles disagree on the first accepted frame")
-    cubes, covered = None, np.zeros((nrows, ncols), bool)
-    bins = None
-    for meta in metas:
-        stem = root / "_tiles" / key / f"c{meta['corner'][0]}r{meta['corner'][1]}"
-        z = np.load(stem.with_suffix(".npz"))
-        mean = z["mean"]
-        if cubes is None:
-            bins = mean.shape[0]
-            cubes = np.full((bins, nrows, ncols), np.nan, np.float32)
-        elif mean.shape[0] != bins:
-            raise ValueError("tiles disagree on the bin count")
-        cx, cy = meta["corner"][0] - c0, meta["corner"][1] - r0
-        x0, x1 = max(cx, 0), min(cx + mean.shape[2], ncols)
-        y0, y1 = max(cy, 0), min(cy + mean.shape[1], nrows)
-        cubes[:, y0:y1, x0:x1] = mean[:, y0 - cy : y1 - cy, x0 - cx : x1 - cx]
-        covered[y0:y1, x0:x1] = True
+    for _ in range(3):
+        if any(m["t_first"] != first["t_first"] for m in metas):
+            raise ValueError("tiles disagree on the first accepted frame")
+        cubes, covered = stitch(root, key, items, metas, (c0, r0), (ncols, nrows))
+        if covered.all():
+            break
+        # A tile's corner lands within a pixel of the requested one; request tiles over the bounding box of the gap.
+        gap_y, gap_x = np.nonzero(~covered)
+        more = [
+            (root, key, *pixel_center_sky(sector, camera, ccd, col + TILE // 2, row + TILE // 2), col, row)
+            for col in tile_starts(max(int(gap_x.min()) + c0 - 3, 1), int(gap_x.max()) + c0 + 3)
+            for row in tile_starts(max(int(gap_y.min()) + r0 - 3, 1), int(gap_y.max()) + r0 + 3)
+        ]
+        items = items + more
+        metas = metas + list(parallel.ordered_map(fetch_tile, more, min_items=1))
     if not covered.all():
         raise ValueError(f"{int((~covered).sum())} cutout pixels are outside every tile")
+    bins = cubes.shape[0]
     fitted, residual = fit_cutout_wcs(metas, c0, r0, ncols, nrows)
     times = first["t_first"] + (np.arange(bins) + 0.5) / BINS_PER_DAY
     write_cutout(out, cubes, times, fitted, (c0, r0), sector, camera, ccd)
@@ -383,6 +403,8 @@ VR_MARGIN = 1.0 - 1e-6
 NEIGHBOUR_PX = 1.0
 LATTICE_SAFETY = 0.7
 CHUNK = 20000
+MEMBER_TARGET = 1_500_000
+COMPANION_PX = 0.9
 
 
 def load_wcs(directory):
@@ -470,7 +492,7 @@ def stumpff(z):
     s = np.zeros_like(z)
     term_c = np.ones_like(z) / 2.0
     term_s = np.ones_like(z) / 6.0
-    for k in range(14):
+    for k in range(8):
         c += term_c
         s += term_s
         term_c = -term_c * z / ((2 * k + 3) * (2 * k + 4))
@@ -486,7 +508,7 @@ def kepler(r0, v0, dt):
     sigma = np.sum(r0 * v0, axis=1)[:, None] / sm
     target = sm * dt[None, :]
     chi = target / r0n
-    for _ in range(14):
+    for _ in range(5):
         z = alpha * chi * chi
         c, s = stumpff(z)
         f = sigma * chi * chi * c + (1.0 - alpha * r0n) * chi**3 * s + r0n * chi - target
@@ -507,11 +529,11 @@ def kepler(r0, v0, dt):
 class Frame:
     """The sector 19 anchor of the family: t0, the unit line of sight n0, its tangent basis, TESS at t0, the span."""
 
-    def __init__(self, binned, wcs19, table19):
+    def __init__(self, binned, wcs19, origin19, table19):
         times = np.load(binned / "time.npy")
         self.t0 = 0.5 * float(times[0] + times[-1])
         self.span = float(times[-1] - times[0])
-        ra0, dec0 = wcs19.all_pix2world([[CANDIDATE[0] - 1.0, CANDIDATE[1] - 1.0]], 0)[0]
+        ra0, dec0 = wcs19.all_pix2world([[CANDIDATE[0] - origin19[0], CANDIDATE[1] - origin19[1]]], 0)[0]
         ra, dec = np.radians(ra0), np.radians(dec0)
         self.n0 = np.array([np.cos(dec) * np.cos(ra), np.cos(dec) * np.sin(ra), np.sin(dec)])
         east = np.cross([0.0, 0.0, 1.0], self.n0)
@@ -593,7 +615,8 @@ def setup(root, binned):
         times = np.concatenate([np.load(root / k / "time.npy") for k in keys])
         jd, vec, record = horizons_table(cache, f"tess-s{sector}", float(times.min()) - 1.0, float(times.max()) + 1.0)
         tables[sector], records[sector] = (jd, vec), record
-    frame = Frame(binned, load_wcs(root / "19-1-4"), tables[19])
+    origin19 = json.loads((root / "19-1-4" / "origin.json").read_text())
+    frame = Frame(binned, load_wcs(root / "19-1-4"), (origin19["column0"], origin19["row0"]), tables[19])
     skies = {k: Sky(root, k, tables[int(k.split("-")[0])]) for k in ALL_KEYS}
     return frame, skies, records
 
@@ -632,16 +655,6 @@ def generators(frame, skies):
     return vt.T * steps[None, :], sing, steps
 
 
-def lattice(gen, start, limit=60_000_000):
-    """Points of start + gen @ n (integer n) inside the unit cube, in chunks; the count first (None if over LIMIT)."""
-    inverse = np.linalg.inv(gen)
-    corners = np.array(np.meshgrid(*[[-1.0, 1.0]] * 4, indexing="ij")).reshape(4, -1).T - start
-    n_all = corners @ inverse.T
-    lo, hi = np.floor(n_all.min(0)).astype(np.int64), np.ceil(n_all.max(0)).astype(np.int64)
-    total = int(np.prod(hi - lo + 1))
-    return lo, hi, total
-
-
 def lattice_points(gen, start):
     """Points start + gen @ n (integer n) inside the unit cube [-1, 1]^4, in a fixed order."""
     inverse = np.linalg.inv(gen)
@@ -658,41 +671,91 @@ def lattice_points(gen, start):
     return np.vstack(kept), lo, hi
 
 
-def retained_mask(skies, xy):
-    """Members with a bin on (or within 1.5 pixels of) a later-sector cutout, and the joint on-cutout bin mask."""
+def retained_masks(skies, xy):
+    """Per later-sector cutout, the bins on or within 1.5 pixels of the cutout, and members with any such bin."""
     masks = []
     for sky, track in zip(skies, xy, strict=True):
         ny, nx = sky.shape
-        near = (
+        masks.append(
             (track[..., 0] >= -1.5)
             & (track[..., 0] <= nx - 0.5)
             & (track[..., 1] >= -1.5)
             & (track[..., 1] <= ny - 0.5)
         )
-        masks.append(near)
-    joint = np.concatenate(masks, axis=1)
-    return joint.any(axis=1), joint
+    return masks, np.any([m.any(axis=1) for m in masks], axis=0)
 
 
-def neighbour_ok(xy, mask, anchors, depth=10):
+def worst_gap(xy, masks, own, other):
+    """Largest per-bin pixel distance, over the bins in MASKS of member OWN, to member OTHER (arrays of indices)."""
+    worst = np.zeros(len(own))
+    for track, mask in zip(xy, masks, strict=True):
+        gap = np.linalg.norm(track[other] - track[own], axis=2)
+        worst = np.maximum(worst, np.max(np.where(mask[own], gap, 0.0), axis=1))
+    return worst
+
+
+def anchor_features(xy, anchors):
+    return np.concatenate([t[:, a, :].reshape(len(t), -1) for t, a in zip(xy, anchors, strict=True)], axis=1).astype(
+        np.float64
+    )
+
+
+def neighbour_ok(xy, masks, anchors, depth=10):
     """True for each member whose track lies within NEIGHBOUR_PX of another member's at every bin of its own mask."""
     from scipy.spatial import cKDTree
 
-    joint = np.concatenate(xy, axis=1)
-    feature = joint[:, anchors, :].reshape(len(joint), -1).astype(np.float64)
+    feature = anchor_features(xy, anchors)
+    count = len(feature)
     tree = cKDTree(feature)
-    ok = np.zeros(len(joint), bool)
-    for start in range(0, len(joint), 50000):
-        block = slice(start, min(start + 50000, len(joint)))
-        _, index = tree.query(feature[block], k=depth + 1, p=np.inf, distance_upper_bound=NEIGHBOUR_PX + 1e-9)
-        own = np.arange(block.start, block.stop)
+    ok = np.zeros(count, bool)
+    for start in range(0, count, 50000):
+        stop = min(start + 50000, count)
+        _, index = tree.query(feature[start:stop], k=depth + 1, p=np.inf, distance_upper_bound=NEIGHBOUR_PX + 1e-9)
+        own = np.arange(start, stop)
         for column in range(index.shape[1]):
             other = index[:, column]
-            real = (other < len(joint)) & (other != own)
-            idx = np.where(real, other, 0)
-            gap = np.linalg.norm(joint[idx] - joint[block], axis=2)
-            ok[block] |= real & ~np.any((gap > NEIGHBOUR_PX) & mask[block], axis=1)
+            real = (other < count) & (other != own)
+            pick = np.flatnonzero(real)
+            if len(pick):
+                ok[own[pick]] |= worst_gap(xy, masks, own[pick], other[pick]) <= NEIGHBOUR_PX
     return ok
+
+
+def covering_quantiles(frame, later, xy, anchors):
+    """Distance, in the worst bin, from deterministic test orbits (a Halton sequence in the unit cube) to the nearest
+    member: the covering radius that the stored family achieves, in pixels."""
+    from scipy.spatial import cKDTree
+
+    primes = (2, 3, 5, 7)
+    count = 3000
+    halton = np.empty((count, 4))
+    for d, p in enumerate(primes):
+        for i in range(count):
+            f, r, n = 1.0, 0.0, i + 1
+            while n:
+                f /= p
+                r += f * (n % p)
+                n //= p
+            halton[i, d] = 2.0 * r - 1.0
+    test = tracks(frame, later, frame.params_from_unit(halton))
+    tree = cKDTree(anchor_features(xy, anchors))
+    _, near = tree.query(anchor_features(test, anchors), k=40)
+    best = np.full(count, np.inf)
+    for column in range(near.shape[1]):
+        worst = np.zeros(count)
+        for sky, t, member_track in zip(later, test, xy, strict=True):
+            gap = np.linalg.norm(member_track[near[:, column]] - t, axis=2)
+            worst = np.maximum(worst, np.max(np.where(sky.on_cutout(t), gap, 0.0), axis=1))
+        best = np.minimum(best, worst)
+    return {
+        "test_orbits": count,
+        "fraction_within_1px": float(np.mean(best <= 1.0)),
+        "fraction_within_2px": float(np.mean(best <= 2.0)),
+        "fraction_within_4px": float(np.mean(best <= 4.0)),
+        "median_px": float(np.median(best)),
+        "p90_px": float(np.quantile(best, 0.9)),
+        "max_px": float(np.max(best)),
+    }
 
 
 def build_family(root, binned, log):
@@ -700,37 +763,70 @@ def build_family(root, binned, log):
     later = [skies[k] for k in LATER]
     gen, sing, steps = generators(frame, skies)
     log("singular values", sing, "unit steps", steps)
+    # The fine direction (the weakest response) keeps the 1 pixel step; the others coarsen by one factor, chosen so
+    # that the cube holds about MEMBER_TARGET points: the full 1 pixel lattice would hold full_count.
+    full_count = 2.0**4 / abs(float(np.linalg.det(gen)))
+    coarsen = max(1.0, (full_count / (0.65 * MEMBER_TARGET)) ** (1.0 / 3.0))
+    gen = gen * np.array([coarsen, coarsen, coarsen, 1.0])[None, :]
     members, lo, hi = lattice_points(gen, UNIT_CHECK[0])
-    log("lattice", len(members), "box", lo, hi)
-    bins59, bins73 = len(skies["59-1-4"].times), len(skies["73-1-4"].times)
-    anchors = np.unique(
-        np.concatenate([np.linspace(0, bins59 - 1, 4).astype(int), bins59 + np.linspace(0, bins73 - 1, 4).astype(int)])
-    )
-    rounds = []
-    for round_number in range(6):
-        params = frame.params_from_unit(members)
-        xy = tracks(frame, later, params)
-        keep, mask = retained_mask(later, xy)
-        members = members[keep]
-        xy = [t[keep] for t in xy]
-        mask = mask[keep]
-        ok = neighbour_ok(xy, mask, anchors)
-        rounds.append({"round": round_number, "members": int(len(members)), "failing": int((~ok).sum())})
-        log(rounds[-1])
-        if ok.all() or round_number == 5:
+    log("full lattice estimate", full_count, "coarsen", coarsen, "lattice", len(members), "box", lo, hi)
+    counts = [len(skies[k].times) for k in LATER]
+    anchors = [np.unique(np.linspace(0, c - 1, 4).astype(int)) for c in counts]
+    started = time.time()
+    xy = tracks(frame, later, frame.params_from_unit(members))
+    masks, keep = retained_masks(later, xy)
+    members, xy, masks = members[keep], [t[keep] for t in xy], [m[keep] for m in masks]
+    log("lattice tracks", len(members), round(time.time() - started, 1), "s")
+    # Every lattice member gets a companion displaced along the fine direction by the largest step that keeps its
+    # track within COMPANION_PX of the member's at every bin, measured on the tracks and not assumed linear.
+    fine = gen[:, 3]
+    sign = np.where(np.all(np.abs(members + 0.5 * fine[None, :]) <= 1.0, axis=1), 1.0, -1.0)
+    scale = np.full(len(members), 0.5)
+    companion = np.empty_like(members)
+    comp_xy = [np.empty_like(t) for t in xy]
+    pending = np.arange(len(members))
+    for attempt in range(5):
+        trial = np.clip(members[pending] + (sign * scale)[pending, None] * fine[None, :], -1.0, 1.0)
+        companion[pending] = trial
+        trial_xy = tracks(frame, later, frame.params_from_unit(trial))
+        gap = np.zeros(len(pending))
+        for k, t in enumerate(trial_xy):
+            comp_xy[k][pending] = t
+            diff = np.linalg.norm(t - xy[k][pending], axis=2)
+            gap = np.maximum(gap, np.max(np.where(masks[k][pending], diff, 0.0), axis=1))
+        short = (gap > COMPANION_PX) | (gap < 0.05)
+        log(
+            "companion pass",
+            attempt,
+            "pending",
+            len(pending),
+            "outside",
+            int(short.sum()),
+            round(time.time() - started, 1),
+        )
+        if not short.any():
             break
-        bad = members[~ok]
-        extra = []
-        for k in range(4):
-            for s in (-1.0, 1.0):
-                extra.append(np.clip(bad + s * gen[:, k][None, :], -1.0, 1.0))
-        extra = np.unique(np.round(np.vstack(extra), 12), axis=0)
-        known = {tuple(np.round(m, 12)) for m in members}
-        extra = np.array([e for e in extra if tuple(e) not in known])
-        if len(extra) == 0:
-            break
-        members = np.vstack([members, extra])
-    return frame, skies, records, members, ok, rounds, {"singular_values": sing.tolist(), "unit_steps": steps.tolist()}
+        shrink = np.where(gap > 0, 0.7 * COMPANION_PX / np.maximum(gap, 1e-12), 4.0)
+        scale[pending[short]] *= np.clip(shrink[short], 0.1, 4.0)
+        pending = pending[short]
+    members = np.vstack([members, companion])
+    xy = [np.concatenate([a, b]) for a, b in zip(xy, comp_xy, strict=True)]
+    masks = [np.concatenate([m, m]) for m in masks]
+    ok = neighbour_ok(xy, masks, anchors)
+    rounds = [{"members": int(len(members)), "failing": int((~ok).sum())}]
+    log(rounds[-1])
+    covering = covering_quantiles(frame, later, xy, anchors)
+    log("covering", covering)
+    geometry = {
+        "singular_values": sing.tolist(),
+        "unit_steps": steps.tolist(),
+        "coarsen": coarsen,
+        "full_one_pixel_lattice_members": full_count,
+        "generators": gen.tolist(),
+        "start": UNIT_CHECK[0].tolist(),
+        "covering": covering,
+    }
+    return frame, skies, records, members, xy, ok, rounds, geometry
 
 
 def save_npz(path, **arrays):
@@ -745,47 +841,59 @@ def save_npz(path, **arrays):
 
 def family_cmd(root, binned, out_name="family.npz"):
     started = time.time()
-    messages = []
 
     def log(*args):
-        text = " ".join(str(a) for a in args)
-        messages.append(text)
-        print(text, flush=True)
+        print(*args, flush=True)
 
-    frame, skies, records, members, ok, rounds, geometry = build_family(root, binned, log)
+    frame, skies, records, members, xy, ok, rounds, geometry = build_family(root, binned, log)
     params = frame.params_from_unit(members)
-    stats = {}
+    tracks_by_key = dict(zip(LATER, xy, strict=True))
+    (tracks_by_key["19-1-4"],) = tracks(frame, [skies["19-1-4"]], params)
+    stats, digests = {}, {}
     for key in ALL_KEYS:
         sky = skies[key]
-        (xy,) = tracks(frame, [sky], params)
-        on = sky.on_cutout(xy)
+        track = tracks_by_key[key]
+        on = sky.on_cutout(track)
         present = on.any(axis=1)
-        pixels = np.where(on[..., None], xy, np.float32(np.nan)).astype(np.float32)
-        save_npz(
-            root / key / out_name,
-            params=params[present],
-            pixels=pixels[present],
-            member=np.flatnonzero(present).astype(np.int64),
-        )
-        stats[key] = {"members": int(present.sum()), "bins": len(sky.times)}
-    for key in ALL_KEYS:
-        update_provenance(
-            root / key,
-            {
-                "horizons": {str(s): r for s, r in records.items()},
-                "family": {
-                    "t0_btjd": frame.t0,
-                    "span_days": frame.span,
-                    "master_members": int(len(members)),
-                    "members_passing_neighbour_rule": int(ok.sum()),
-                    "neighbour_px": NEIGHBOUR_PX,
-                    "rounds": rounds,
-                    "per_directory": stats,
-                    **geometry,
-                    "seconds": round(time.time() - started, 1),
+        pixels = np.where(on[..., None], track, np.float32(np.nan)).astype(np.float32)
+        path = root / key / out_name
+        save_npz(path, params=params[present], pixels=pixels[present], member=np.flatnonzero(present).astype(np.int64))
+        digests[key] = sha256_file(path)
+        stats[key] = {"members": int(present.sum()), "bins": len(sky.times), "bytes": path.stat().st_size}
+        del pixels
+    if out_name == "family.npz":
+        for key in ALL_KEYS:
+            update_provenance(
+                root / key,
+                {
+                    "horizons": {str(s): r for s, r in records.items()},
+                    "family": {
+                        "t0_btjd": frame.t0,
+                        "span_days": frame.span,
+                        "master_members": int(len(members)),
+                        "members_passing_neighbour_rule": int(ok.sum()),
+                        "neighbour_px": NEIGHBOUR_PX,
+                        "rounds": rounds,
+                        "per_directory": stats,
+                        "sha256": digests,
+                        **geometry,
+                        "seconds": round(time.time() - started, 1),
+                    },
                 },
-            },
-        )
+            )
+    return digests
+
+
+def rerun_cmd(root, binned):
+    """Rebuild the family into family-rerun.npz and compare each file with family.npz byte for byte."""
+    digests = family_cmd(root, binned, "family-rerun.npz")
+    same = {}
+    for key in ALL_KEYS:
+        rerun = root / key / "family-rerun.npz"
+        same[key] = sha256_file(root / key / "family.npz") == digests[key]
+        trash(rerun)
+    update_provenance(root / "19-1-4", {"family_rerun_identical": same})
+    print("rerun identical", same)
 
 
 def check_cmd(root, binned):
@@ -858,6 +966,13 @@ if __name__ == "__main__":
         fetch_cmd(base, sys.argv[3])
     elif command == "family" and len(sys.argv) == 4:
         family_cmd(base, Path(sys.argv[3]))
+    elif command == "trial" and len(sys.argv) == 5:
+        MEMBER_TARGET = int(sys.argv[4])
+        started = time.time()
+        built = build_family(base, Path(sys.argv[3]), print)
+        print("members", len(built[3]), "passing", int(built[5].sum()), "seconds", round(time.time() - started, 1))
+    elif command == "rerun" and len(sys.argv) == 4:
+        rerun_cmd(base, Path(sys.argv[3]))
     elif command == "check" and len(sys.argv) == 4:
         check_cmd(base, Path(sys.argv[3]))
     else:
