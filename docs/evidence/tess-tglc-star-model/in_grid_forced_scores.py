@@ -12,8 +12,9 @@ nearest-trial and exact-track scores of the 27 in-grid bodies on science pixels 
 at NULL_POSITIONS random positions.
 
 A body's track is its two-body position from the JPL elements (known_bodies_by_limit.kepler_state) seen from TESS
-(the vectors the search reads), mapped through the WCS of the core that holds its t0 pixel. Its shift pattern is the
-rounded displacement from the t0 position. The nearest trial is the trial of that core's lattice, built as
+(the vectors the search reads), mapped through the WCS of its core. Its shift pattern is the rounded displacement from
+its t0 position; its t0 pixel is the Horizons pixel of the census row (column, row), since the two-body position lies
+2 to 3 px from it and the displacement is the part the elements fix. The nearest trial is the trial of that core's lattice, built as
 blind_search_ccd.search_core builds it, with the smallest largest miss between the trial's displacement and the body's
 displacement. A score is the stage 3 snr of blind_search_ccd.search_core: the summed Huber score images over the
 summed weights, normalized per pixel by the empirical null of 24 trial tracks; a body's score is the largest over the
@@ -484,7 +485,7 @@ def score_ccd(
     wcs = mosaic_wcs(info)
     for b in bodies:
         position = s19.track_pixels(wcs, body_radec(np.asarray([b["elements"]]), np.array([t0]), tess0[None, :])[0])[0]
-        b["core"] = core_of(position[0], position[1], nx, ny)
+        b["core"] = core_of(b["column"] - info["c0"], b["row"] - info["r0"], nx, ny)
         b["horizons_offset_px"] = float(
             math.hypot(position[0] + info["c0"] - b["column"], position[1] + info["r0"] - b["row"])
         )
@@ -542,8 +543,8 @@ def score_ccd(
         built_core = built[(i, j)]
         scorer = CoreScorer(workdir, i, j, cfg["variant"], null_seed, built_core["shifts"], extra)
         for b in here:
-            x = int(np.rint(b["t0_core"][0])) - scorer.window[2]
-            y = int(np.rint(b["t0_core"][1])) - scorer.window[0]
+            x = int(np.rint(b["column"] - info["c0"])) - i * size
+            y = int(np.rint(b["row"] - info["r0"])) - j * size
             nearest_shifts = built_core["shifts"][b["nearest_index"]].astype(np.int64)
             z = scorer.map(nearest_shifts)
             b["forced_nearest"] = float(window_max(z, np.array([x]), np.array([y]))[0])
