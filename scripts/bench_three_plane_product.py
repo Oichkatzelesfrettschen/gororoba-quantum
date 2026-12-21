@@ -9,8 +9,9 @@ import time
 
 import numpy as np
 import torch
-from gororoba_quantum import modular_echelon as me
-from gororoba_quantum import modular_echelon_gpu as mg
+
+import modular_echelon as me
+import modular_echelon_gpu as mg
 
 
 def best_of(fn, reps: int) -> float:

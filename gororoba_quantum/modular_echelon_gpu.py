@@ -19,7 +19,8 @@ from __future__ import annotations
 from typing import Any
 
 import numpy as np
-from gororoba_quantum import modular_echelon as me
+
+import modular_echelon as me
 
 KMAX3 = 65536
 THREE_PLANE_PMAX = 32513
