@@ -15,8 +15,8 @@ A body's track is its two-body position from the JPL elements (known_bodies_by_l
 (the vectors the search reads), mapped through the WCS of its core. Its shift pattern is the rounded displacement from
 its t0 position; its t0 pixel is the Horizons pixel of the census row (column, row), since the two-body position lies
 2 to 3 px from it and the displacement is the part the elements fix. The nearest trial is the trial of that core's
-lattice, built as blind_search_ccd.search_core builds it, with the smallest largest miss between the trial's displacement and the body's
-displacement. A score is the stage 3 snr of blind_search_ccd.search_core: the summed Huber score images over the
+lattice, built as blind_search_ccd.search_core builds it, with the smallest largest miss between the trial's
+displacement and the body's displacement. A score is the stage 3 snr of blind_search_ccd.search_core: the summed Huber score images over the
 summed weights, normalized per pixel by the empirical null of 24 trial tracks; a body's score is the largest over the
 3 x 3 pixels about its t0 pixel within the core window, a replayed peak the value at its retained pixel.
 A null position is admitted when the pattern placed there stays at least EXCLUDE_PX from the track of every slow-table
