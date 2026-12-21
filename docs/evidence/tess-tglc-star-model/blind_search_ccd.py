@@ -1,4 +1,9 @@
-"""Sector 19 blind search, stage 2: the whole camera 1 CCD 4 from its calibrated full-frame images.
+"""Sector 19 blind search, stage 2: the whole camera 1 CCD (4 by default) from its calibrated full-frame images.
+
+Options, anywhere after the command: --ccd N selects CCD 1 to 4 for every command (bin writes BINNED/field.json, and
+every command that reads BINNED refuses a directory of another CCD); --variant V selects the stage 3 background of
+search3 and admit3 (BACKGROUND3 by default; V4kN is V4 less N temporal modes; another variant keeps its passes in
+OUT/search3-V-MODE); --gpu makes residual solve on the GPU, as gresidual does.
 
 Subcommands, run on the compute workstation from the repository's Python environment:
   bin FFI_DIR BINNED              three-hour means of the QUALITY 0 frames of the CCD -> BINNED/ (tess.ffi_field)
@@ -18,7 +23,9 @@ Subcommands, run on the compute workstation from the repository's Python environ
                                   squares (all 64, or core I, J) searched on
                                   the GPU -> OUT/search-MODE/core-I-J.tsv and .npz
   search3 BINNED OUT MODE [I J]   the same with the stage 3 detector (BACKGROUND3 and the empirical random-path null;
-                                  peaks on the normalized score) -> OUT/search3-MODE/
+                                  peaks on the normalized score) -> OUT/search3-MODE/, with the best peaks of each
+                                  of the four distance shells in OUT/search3-MODE/shells-core-I-J.tsv; MODE grid7 is
+                                  the flux grid of factors 1, 1.5, 2 and 3 of GRID7_UNIT_FLUX at 33 to 80 au
 
 PREDICTIONS-blind-s19-ccd.md holds the detector, null, admission rule and predictions, committed before the mosaic
 existed. TESS vectors come from blind_search_s19.py vectors OUT 19.
@@ -27,6 +34,7 @@ existed. TESS vectors come from blind_search_s19.py vectors OUT 19.
 from __future__ import annotations
 
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -91,12 +99,58 @@ FLUX_DISTANCES = (40.0, 60.0, 80.0, 33.0)
 # The flux grid crosses every factor with every distance: offset m of core c takes GRID_DISTANCES[(m + c) % 4], so each
 # factor meets each distance in 16 cores (FLUX_DISTANCES[k % 4] ties each factor to one distance).
 GRID_DISTANCES = (33.0, 45.0, 60.0, 80.0)
+# The grid7 flux unit in e/s: the median amplitude of the one catalogued body on its own track in the CCD 4 cube
+# (PREDICTIONS-blind-s19-ccd3-variants.md, Flux grid), the unit of GRID7_FACTORS.
+GRID7_UNIT_FLUX = 0.91
+GRID7_FACTORS = (1.0, 1.5, 2.0, 3.0)
+GRID7_DISTANCES = (33.0, 45.0, 60.0, 80.0)
+# The track grid's 14 distances fall into four shells of consecutive distance indices, each with its own threshold.
+SHELLS = 4
+SHELL_FIRST = (0, 2, 6, 10)
+# The stage 3 background variants: V0v, V1, V4 and V4w, and V2kN, V3kN and V4kN with N >= 1 temporal modes removed.
+VARIANTS = re.compile(r"V0v|V1|V4w?|V[234]k[1-9][0-9]*")
+SEARCH3 = "search3"
+MODES = ("forward", "reverse", "inject", "flux", "grid", "grid7")
+
+
+def set_ccd(value):
+    """Select the CCD every command works on: an integer 1 to 4 (CCD 4 is the default)."""
+    global CCD
+    if str(value) not in ("1", "2", "3", "4"):
+        raise SystemExit(f"--ccd takes 1, 2, 3 or 4, not {value!r}")
+    CCD = int(value)
+
+
+def _field_record(binned):
+    return Path(binned) / "field.json"
+
+
+def check_field(binned):
+    """Refuse a binned directory that belongs to another CCD than the selected one.
+
+    bin writes field.json; a CCD 4 directory binned before it existed has none and counts as CCD 4.
+    """
+    import json
+
+    path = _field_record(binned)
+    if not path.exists():
+        if CCD != 4:
+            raise SystemExit(f"{binned}: no field.json, so the directory is not known to hold CCD {CCD}")
+        return
+    held = json.loads(path.read_text())
+    if (held["sector"], held["camera"], held["ccd"]) != (SECTOR, CAMERA, CCD):
+        raise SystemExit(
+            f"{binned} holds sector {held['sector']} camera {held['camera']} CCD {held['ccd']}, not CCD {CCD}"
+        )
 
 
 def bin_cmd(ffi_dir, binned):
+    import json
+
     paths = sorted(Path(ffi_dir).glob(f"tess*-s{SECTOR:04}-{CAMERA}-{CCD}-*_ffic.fits"))
     start = time.time()
     record = bin_frames(paths, Path(binned))
+    _field_record(binned).write_text(json.dumps({"sector": SECTOR, "camera": CAMERA, "ccd": CCD}) + "\n")
     print(record, f"{time.time() - start:.0f} s", sep="\t")
 
 
@@ -140,6 +194,7 @@ def tiles_cmd(binned, out):
 
     from astropy.io import fits
 
+    check_field(binned)
     record = json.loads((Path(binned) / "bins.json").read_text())
     (c0, c1), (r0, r1) = record["columns"], record["rows"]
     lefts = np.rint(np.linspace(c0, c1 - TILE + 1, TILES_PER_SIDE)).astype(int)
@@ -176,12 +231,21 @@ def cones_cmd(out, ks):
         print(k, *result, f"{time.time() - start:.0f} s", sep="\t", flush=True)
 
 
-def gpu_residual(src, batch=16):
+def rank_margin(s, rows, n):
+    """Smallest over largest singular value of each frame's R factor, in units of the rank cutoff max(rows, n) eps:
+    the rank verdict holds above 1."""
+    return s[:, -1] / (s[:, 0] * np.maximum(rows, n) * float(np.finfo(np.float64).eps))
+
+
+def gpu_residual(src, batch=16, report=None):
     """gls_forced_recovery.residual with each frame's weighted least squares solved on the GPU.
 
     fit_psf drops masked pixel rows and divides the kept rows by |flux|^power; a zero weight on a dropped row gives the
     same minimizer, so every frame solves min |W (A x - b)| through a batched QR factor. The rank verdict compares the
     singular values of R, those of W A, against the cutoff max(m, n) eps that _fit_linear_model gives gelsy.
+
+    A dict passed as report receives rank_margin_min and rank_under (frames at or under the cutoff) over the frames
+    that carry a margin (finite weights and at least n rows), and frames, their count.
     """
     import torch
 
@@ -210,6 +274,7 @@ def gpu_residual(src, batch=16):
     a_gpu = torch.from_numpy(matrix).to("cuda")
     params = np.full((count, n), np.nan)
     eps = float(np.finfo(np.float64).eps)
+    margins = []
     for start in range(0, len(accepted), batch):
         w = torch.from_numpy(np.nan_to_num(weights[start : start + batch])).to("cuda")
         b = torch.from_numpy(values[start : start + batch]).to("cuda")
@@ -219,15 +284,28 @@ def gpu_residual(src, batch=16):
         s = np.linalg.svd(r[:, :n, :n].cpu().numpy(), compute_uv=False)
         rows = (weights[start : start + batch] > 0).sum(1)
         full = (s[:, -1] > s[:, 0] * np.maximum(rows, n) * eps) & (rows >= n) & np.isfinite(x).all(1)
+        carries = np.isfinite(weights[start : start + batch]).all(1) & (rows >= n)
+        margins.append(rank_margin(s, rows, n)[carries])
         x[~full] = np.nan
         x[~np.isfinite(weights[start : start + batch]).all(1)] = np.nan
         params[accepted[start : start + batch]] = x
     fitted = np.isfinite(params).all(1)
+    margin = np.concatenate(margins) if margins else np.zeros(0)
+    summary = {
+        "rank_margin_min": float(margin.min()) if margin.size else float("nan"),
+        "rank_under": int(np.sum(margin <= 1.0)),
+        "frames": int(margin.size),
+    }
+    if report is not None:
+        report.update(summary)
     model = (a_gpu[:npix] @ torch.from_numpy(np.nan_to_num(params)).to("cuda").T).T.cpu().numpy()
     res = np.full(src.flux.shape, np.nan, np.float32)
     res[fitted] = (src.flux[fitted] - model[fitted].reshape(-1, src.size, src.size)).astype(np.float32)
     if (~fitted).any() or not np.isfinite(res).all():
-        raise ValueError("star model failed")
+        raise ValueError(
+            f"star model failed; rank margin minimum {summary['rank_margin_min']:.3g}, "
+            f"{summary['rank_under']} of {summary['frames']} tile-bins at or under the cutoff"
+        )
     a = res.astype(float)
     a[src.pixel_mask] = np.nan
     return a, np.nanmedian(params[:, :529], axis=0).reshape(23, 23)
@@ -248,6 +326,7 @@ def _tile_source(binned, out, tile):
 
 def gcompare_cmd(binned, out, ks):
     """GPU residual of tile K against its retained CPU residual, in units of each pixel's robust scatter."""
+    check_field(binned)
     tiles = _tiles(out)
     for k in ks:
         _, src, _ = _tile_source(binned, out, tiles[k])
@@ -276,6 +355,7 @@ def gcompare_cmd(binned, out, ks):
 def residual_cmd(binned, out, ks, gpu=False):
     from gls_forced_recovery import residual
 
+    check_field(binned)
     tiles = _tiles(out)
     (Path(out) / "tiles").mkdir(parents=True, exist_ok=True)
     for k in ks:
@@ -283,7 +363,8 @@ def residual_cmd(binned, out, ks, gpu=False):
         start = time.time()
         name = f"t{k:03}"
         field, src, stars = _tile_source(binned, out, tile)
-        a, grid = gpu_residual(src) if gpu else residual(src)
+        report = {}
+        a, grid = gpu_residual(src, report=report) if gpu else residual(src)
         np.savez(
             Path(out) / "tiles" / f"{name}.npz",
             residual=a.astype(np.float32),
@@ -292,12 +373,18 @@ def residual_cmd(binned, out, ks, gpu=False):
             left=tile["left"],
             bottom=tile["bottom"],
         )
-        print(k, stars, f"{time.time() - start:.0f} s", sep="\t", flush=True)
+        margin = (
+            [f"rank margin min {report['rank_margin_min']:.3g}", f"{report['rank_under']} of {report['frames']} under"]
+            if gpu
+            else []
+        )
+        print(k, stars, f"{time.time() - start:.0f} s", *margin, sep="\t", flush=True)
 
 
 def mosaic_cmd(binned, out):
     import json
 
+    check_field(binned)
     record = json.loads((Path(binned) / "bins.json").read_text())
     (c0, c1), (r0, r1) = record["columns"], record["rows"]
     nx, ny = c1 - c0 + 1, r1 - r0 + 1
@@ -480,6 +567,13 @@ def _triton_kernel():
         best_p,
         trial_p,
         robust_p,
+        shell_of,
+        shell_plane,
+        shell_r,
+        shell_t,
+        shell_o1,
+        shell_o2,
+        shell_sh,
         BLOCK: tl.constexpr,
     ):
         row = tl.program_id(0)
@@ -496,6 +590,26 @@ def _triton_kernel():
         bp = tl.load(best_p + out, mask=live, other=float("-inf"))
         tp = tl.load(trial_p + out, mask=live, other=-1)
         rp = tl.load(robust_p + out, mask=live, other=0.0)
+        sb0 = tl.load(shell_r + 0 * shell_plane + out, mask=live, other=float("-inf"))
+        st0 = tl.load(shell_t + 0 * shell_plane + out, mask=live, other=-1)
+        so1_0 = tl.load(shell_o1 + 0 * shell_plane + out, mask=live, other=0.0)
+        so2_0 = tl.load(shell_o2 + 0 * shell_plane + out, mask=live, other=0.0)
+        ssh0 = tl.load(shell_sh + 0 * shell_plane + out, mask=live, other=0.0)
+        sb1 = tl.load(shell_r + 1 * shell_plane + out, mask=live, other=float("-inf"))
+        st1 = tl.load(shell_t + 1 * shell_plane + out, mask=live, other=-1)
+        so1_1 = tl.load(shell_o1 + 1 * shell_plane + out, mask=live, other=0.0)
+        so2_1 = tl.load(shell_o2 + 1 * shell_plane + out, mask=live, other=0.0)
+        ssh1 = tl.load(shell_sh + 1 * shell_plane + out, mask=live, other=0.0)
+        sb2 = tl.load(shell_r + 2 * shell_plane + out, mask=live, other=float("-inf"))
+        st2 = tl.load(shell_t + 2 * shell_plane + out, mask=live, other=-1)
+        so1_2 = tl.load(shell_o1 + 2 * shell_plane + out, mask=live, other=0.0)
+        so2_2 = tl.load(shell_o2 + 2 * shell_plane + out, mask=live, other=0.0)
+        ssh2 = tl.load(shell_sh + 2 * shell_plane + out, mask=live, other=0.0)
+        sb3 = tl.load(shell_r + 3 * shell_plane + out, mask=live, other=float("-inf"))
+        st3 = tl.load(shell_t + 3 * shell_plane + out, mask=live, other=-1)
+        so1_3 = tl.load(shell_o1 + 3 * shell_plane + out, mask=live, other=0.0)
+        so2_3 = tl.load(shell_o2 + 3 * shell_plane + out, mask=live, other=0.0)
+        ssh3 = tl.load(shell_sh + 3 * shell_plane + out, mask=live, other=0.0)
         for n in range(n_tracks):
             u1 = tl.zeros((BLOCK,), tl.float32)
             f1 = tl.zeros((BLOCK,), tl.float32)
@@ -522,13 +636,41 @@ def _triton_kernel():
             root = tl.sqrt(tl.where(ok, tw, 1.0))
             robust = tl.where(ok, (u1 + u2) * inv_sqrt_kappa / root, float("-inf"))
             plain = tl.where(ok, (f1 + f2) / root, float("-inf"))
+            o1v = u1 * inv_sqrt_kappa / tl.sqrt(tl.maximum(w1, 1e-30))
+            o2v = u2 * inv_sqrt_kappa / tl.sqrt(tl.maximum(w2, 1e-30))
+            shv = w1 / tl.maximum(tw, 1e-30)
+            sid = tl.load(shell_of + n + track_offset)
+            hit = (robust > sb0) & (sid == 0)
+            sb0 = tl.where(hit, robust, sb0)
+            st0 = tl.where(hit, n + track_offset, st0)
+            so1_0 = tl.where(hit, o1v, so1_0)
+            so2_0 = tl.where(hit, o2v, so2_0)
+            ssh0 = tl.where(hit, shv, ssh0)
+            hit = (robust > sb1) & (sid == 1)
+            sb1 = tl.where(hit, robust, sb1)
+            st1 = tl.where(hit, n + track_offset, st1)
+            so1_1 = tl.where(hit, o1v, so1_1)
+            so2_1 = tl.where(hit, o2v, so2_1)
+            ssh1 = tl.where(hit, shv, ssh1)
+            hit = (robust > sb2) & (sid == 2)
+            sb2 = tl.where(hit, robust, sb2)
+            st2 = tl.where(hit, n + track_offset, st2)
+            so1_2 = tl.where(hit, o1v, so1_2)
+            so2_2 = tl.where(hit, o2v, so2_2)
+            ssh2 = tl.where(hit, shv, ssh2)
+            hit = (robust > sb3) & (sid == 3)
+            sb3 = tl.where(hit, robust, sb3)
+            st3 = tl.where(hit, n + track_offset, st3)
+            so1_3 = tl.where(hit, o1v, so1_3)
+            so2_3 = tl.where(hit, o2v, so2_3)
+            ssh3 = tl.where(hit, shv, ssh3)
             better = robust > br
             br = tl.where(better, robust, br)
             tr = tl.where(better, n + track_offset, tr)
             pr = tl.where(better, plain, pr)
-            o1 = tl.where(better, u1 * inv_sqrt_kappa / tl.sqrt(tl.maximum(w1, 1e-30)), o1)
-            o2 = tl.where(better, u2 * inv_sqrt_kappa / tl.sqrt(tl.maximum(w2, 1e-30)), o2)
-            sh = tl.where(better, w1 / tl.maximum(tw, 1e-30), sh)
+            o1 = tl.where(better, o1v, o1)
+            o2 = tl.where(better, o2v, o2)
+            sh = tl.where(better, shv, sh)
             better = plain > bp
             bp = tl.where(better, plain, bp)
             tp = tl.where(better, n + track_offset, tp)
@@ -542,12 +684,49 @@ def _triton_kernel():
         tl.store(best_p + out, bp, mask=live)
         tl.store(trial_p + out, tp, mask=live)
         tl.store(robust_p + out, rp, mask=live)
+        tl.store(shell_r + 0 * shell_plane + out, sb0, mask=live)
+        tl.store(shell_t + 0 * shell_plane + out, st0, mask=live)
+        tl.store(shell_o1 + 0 * shell_plane + out, so1_0, mask=live)
+        tl.store(shell_o2 + 0 * shell_plane + out, so2_0, mask=live)
+        tl.store(shell_sh + 0 * shell_plane + out, ssh0, mask=live)
+        tl.store(shell_r + 1 * shell_plane + out, sb1, mask=live)
+        tl.store(shell_t + 1 * shell_plane + out, st1, mask=live)
+        tl.store(shell_o1 + 1 * shell_plane + out, so1_1, mask=live)
+        tl.store(shell_o2 + 1 * shell_plane + out, so2_1, mask=live)
+        tl.store(shell_sh + 1 * shell_plane + out, ssh1, mask=live)
+        tl.store(shell_r + 2 * shell_plane + out, sb2, mask=live)
+        tl.store(shell_t + 2 * shell_plane + out, st2, mask=live)
+        tl.store(shell_o1 + 2 * shell_plane + out, so1_2, mask=live)
+        tl.store(shell_o2 + 2 * shell_plane + out, so2_2, mask=live)
+        tl.store(shell_sh + 2 * shell_plane + out, ssh2, mask=live)
+        tl.store(shell_r + 3 * shell_plane + out, sb3, mask=live)
+        tl.store(shell_t + 3 * shell_plane + out, st3, mask=live)
+        tl.store(shell_o1 + 3 * shell_plane + out, so1_3, mask=live)
+        tl.store(shell_o2 + 3 * shell_plane + out, so2_3, mask=live)
+        tl.store(shell_sh + 3 * shell_plane + out, ssh3, mask=live)
 
     return best_tracks
 
 
-def fused_search(gpu, shifts, window, kappa, min_cover, group=5, budget_bytes=6e9, block=128):
+def shell_edges():
+    """Distances that separate the shells: the geometric midpoints between the last distance of a shell and the first
+    of the next."""
+    grid = distance_grid()
+    return np.array([np.sqrt(grid[a - 1] * grid[a]) for a in SHELL_FIRST[1:]])
+
+
+def shell_of_distance(delta):
+    """Shell index 0 to 3 of a distance in au."""
+    return int(np.searchsorted(shell_edges(), delta))
+
+
+def fused_search(gpu, shifts, window, kappa, min_cover, group=5, budget_bytes=6e9, block=128, shell_of=None):
     """Per output pixel, the first track of largest robust score and of largest plain score, in one Triton kernel.
+
+    shell_of gives each track's shell, 0 to SHELLS - 1 (every track in shell 0 when omitted); the kernel also keeps,
+    per shell, the first track of largest robust score with its two orbit scores and its orbit share, as the arrays
+    shell_robust, shell_trial, shell_orbit1, shell_orbit2 and shell_share of leading axis SHELLS. The normalized score
+    of a pixel is an increasing function of its robust score, so the best normalized score of a shell is that track.
 
     Each program holds a row segment of output pixels and walks every track and run, adding the four partial images
     in registers; the strict comparisons keep the first maximal track, as the sequential update does.
@@ -568,6 +747,16 @@ def fused_search(gpu, shifts, window, kappa, min_cover, group=5, budget_bytes=6e
     everything = np.stack(shifts)
     if np.max(np.abs(everything)) > p:
         raise ValueError("shift beyond the padding")
+    shell_ids = np.zeros(len(shifts), dtype=np.int32) if shell_of is None else np.asarray(shell_of, dtype=np.int32)
+    if shell_ids.shape != (len(shifts),) or shell_ids.min() < 0 or shell_ids.max() >= SHELLS:
+        raise ValueError("shell_of needs one shell index 0 to 3 per track")
+    shell_state = {
+        "shell_robust": torch.full((SHELLS, oh, ow), -np.inf, device="cuda"),
+        "shell_trial": torch.full((SHELLS, oh, ow), -1, dtype=torch.int32, device="cuda"),
+        "shell_orbit1": torch.full((SHELLS, oh, ow), np.nan, device="cuda"),
+        "shell_orbit2": torch.full((SHELLS, oh, ow), np.nan, device="cuda"),
+        "shell_share": torch.full((SHELLS, oh, ow), np.nan, device="cuda"),
+    }
     state = {
         "robust": torch.full((oh, ow), -np.inf, device="cuda"),
         "trial_r": torch.full((oh, ow), -1, dtype=torch.int32, device="cuda"),
@@ -605,15 +794,26 @@ def fused_search(gpu, shifts, window, kappa, min_cover, group=5, budget_bytes=6e
             float(1.0 / np.sqrt(kappa)),
             start,
             *state.values(),
+            torch.from_numpy(shell_ids).to("cuda"),
+            oh * ow,
+            *shell_state.values(),
             BLOCK=block,
         )
-    return {name: tensor.cpu().numpy() for name, tensor in state.items()}
+    return {name: tensor.cpu().numpy() for name, tensor in {**state, **shell_state}.items()}
 
 
-def torch_search(gpu, shifts, window, kappa, min_cover):
+def torch_search(gpu, shifts, window, kappa, min_cover, shell_of=None):
     """The maps of fused_search from batched PyTorch gathers, the route fused_search is checked against."""
     torch = gpu.torch
     height, width = window[1] - window[0], window[3] - window[2]
+    shell_ids = np.zeros(len(shifts), dtype=np.int64) if shell_of is None else np.asarray(shell_of, dtype=np.int64)
+    if shell_ids.shape != (len(shifts),) or shell_ids.min() < 0 or shell_ids.max() >= SHELLS:
+        raise ValueError("shell_of needs one shell index 0 to 3 per track")
+    shell_ids = torch.from_numpy(shell_ids).to("cuda")
+    shell_best = torch.full((SHELLS, height, width), -np.inf, device="cuda")
+    shell_trial = torch.full((SHELLS, height, width), -1, dtype=torch.int64, device="cuda")
+    shell_orbit = torch.full((SHELLS, 2, height, width), np.nan, device="cuda")
+    shell_share = torch.full((SHELLS, height, width), np.nan, device="cuda")
     best_r = torch.full((height, width), -np.inf, device="cuda")
     best_p = torch.full((height, width), -np.inf, device="cuda")
     trial_r = torch.full((height, width), -1, dtype=torch.int64, device="cuda")
@@ -640,6 +840,16 @@ def torch_search(gpu, shifts, window, kappa, min_cover):
         orbit_r = torch.where(better[None], orbit_all.gather(0, pick)[0], orbit_r)
         share_all = acc[:, 0, 2] / torch.clamp(total[:, 2], min=1e-30)
         share_r = torch.where(better, share_all.gather(0, at[None])[0], share_r)
+        member = shell_ids[base : base + len(acc)]
+        for shell in range(SHELLS):
+            inside = torch.where((member == shell)[:, None, None], robust, torch.full_like(robust, -torch.inf))
+            top_s, at_s = inside.max(0)
+            hit = top_s > shell_best[shell]
+            shell_best[shell] = torch.where(hit, top_s, shell_best[shell])
+            shell_trial[shell] = torch.where(hit, base + at_s, shell_trial[shell])
+            pick_s = at_s[None, None].expand(1, 2, height, width)
+            shell_orbit[shell] = torch.where(hit[None], orbit_all.gather(0, pick_s)[0], shell_orbit[shell])
+            shell_share[shell] = torch.where(hit, share_all.gather(0, at_s[None])[0], shell_share[shell])
         top, at = plain.max(0)
         better = top > best_p
         best_p = torch.where(better, top, best_p)
@@ -656,6 +866,11 @@ def torch_search(gpu, shifts, window, kappa, min_cover):
         ("plain", best_p),
         ("trial_p", trial_p),
         ("robust_at_p", robust_at_p),
+        ("shell_robust", shell_best),
+        ("shell_trial", shell_trial),
+        ("shell_orbit1", shell_orbit[:, 0]),
+        ("shell_orbit2", shell_orbit[:, 1]),
+        ("shell_share", shell_share),
     )
     return {name: tensor.cpu().numpy() for name, tensor in named}
 
@@ -739,8 +954,9 @@ def gpucheck():
         np.stack([dx + (k % 5) - 2 - (k % 3) * (np.arange(count) > 25), dy + (k // 5) % 3 - 1], 1) for k in range(40)
     ]
     window = (5, 55, 3, 67)
-    fused = fused_search(scorer, many, window, 1.3, 0.8 * count, group=4, budget_bytes=2e7)
-    batched = torch_search(scorer, many, window, 1.3, 0.8 * count)
+    shells = np.arange(len(many)) * SHELLS // len(many)
+    fused = fused_search(scorer, many, window, 1.3, 0.8 * count, group=4, budget_bytes=2e7, shell_of=shells)
+    batched = torch_search(scorer, many, window, 1.3, 0.8 * count, shell_of=shells)
     noise = np.random.default_rng(NOISE_SEED).standard_normal((count, height, width))
     white = GpuStack(noise, noise, np.ones_like(noise), np.ones_like(noise), split=17, pad=14)
     mean, scale = empirical_null(white, many, (14, 46, 14, 56), 1.0, 0.8 * count, count=40, radius=10)
@@ -760,6 +976,9 @@ def gpucheck():
     print("flux grid cells (factor, au): tracks", dict(sorted(crossed.items())))
     if sorted(set(crossed.values())) != [16, 32] or len(crossed) != 12:
         raise SystemExit("the flux grid does not cross every factor with every distance")
+    crossed7 = __import__("collections").Counter((f, d) for *_, f, d in grid7_injections(0, 0))
+    if sorted(set(crossed7.values())) != [16] or len(crossed7) != len(GRID7_FACTORS) * len(GRID7_DISTANCES):
+        raise SystemExit("the grid7 flux grid does not hold 16 tracks in each factor and distance cell")
     for name in fused:
         a, b = fused[name], batched[name]
         if name.startswith("trial"):
@@ -866,10 +1085,18 @@ def temporal_modes_subtract(residual, k):
     return np.where(np.isfinite(residual), flat.reshape(filled.shape).cpu().numpy(), np.nan)
 
 
+def check_variant(variant):
+    """The variant name, or ValueError when stage3_background has no such background."""
+    if not VARIANTS.fullmatch(variant):
+        raise ValueError(f"unknown background variant {variant}")
+    return variant
+
+
 def stage3_background(cube, times, variant):
     """The residual and variance of a selection variant (PREDICTIONS-decorrelated-background.md and
-    PREDICTIONS-han-background.md)."""
-    if variant == "V4":
+    PREDICTIONS-han-background.md); V4kN is V4 less its top N temporal modes."""
+    check_variant(variant)
+    if variant == "V4" or variant.startswith("V4k"):
         residual, _ = clean_cube(
             cube, times, t_max_days=3.0, min_side_samples=MIN_SIDE_SAMPLES, variance_floor=VARIANCE_FLOOR
         )
@@ -879,6 +1106,8 @@ def stage3_background(cube, times, variant):
         residual = box_median_subtract(column_median_subtract(residual), 7)
     elif variant == "V1":
         residual = box_median_subtract(residual, 15)
+    elif variant.startswith("V4k"):
+        residual = temporal_modes_subtract(box_median_subtract(column_median_subtract(residual), 7), int(variant[3:]))
     elif variant.startswith("V2k"):
         residual = temporal_modes_subtract(residual, int(variant[3:]))
     elif variant.startswith("V3k"):
@@ -956,16 +1185,54 @@ def grid_injections(c0, r0):
     return out
 
 
+def grid7_injections(c0, r0):
+    """Raw detector column and row at t0, factor of GRID7_UNIT_FLUX and distance of every grid7 track.
+
+    Core c = 8 j + i takes FLUX_OFFSETS position m at distance GRID7_DISTANCES[(m + c) % 4], as grid_injections, and
+    factor GRID7_FACTORS[(m + c // 4) % 4]; each (factor, distance) cell then holds 16 tracks and no factor sits at
+    one position.
+    """
+    out = []
+    for j in range(8):
+        for i in range(8):
+            core = 8 * j + i
+            for m, (ox, oy, _) in enumerate(FLUX_OFFSETS):
+                out.append(
+                    (
+                        i * CORE + ox + c0,
+                        j * CORE + oy + r0,
+                        GRID7_FACTORS[(m + core // 4) % 4],
+                        GRID7_DISTANCES[(m + core) % 4],
+                    )
+                )
+    return out
+
+
 def _unit(ra_deg, dec_deg):
     ra, dec = np.radians(ra_deg), np.radians(dec_deg)
     return np.array([np.cos(dec) * np.cos(ra), np.cos(dec) * np.sin(ra), np.sin(dec)])
 
 
-def search_core(binned, out, mode, i, j, detector="stage2"):
+def search_prefix(detector="stage2", variant=None):
+    """search for stage 2; search3 for stage 3 on BACKGROUND3; search3-VARIANT otherwise."""
+    if detector != "stage3":
+        return "search"
+    variant = check_variant(variant or BACKGROUND3)
+    return SEARCH3 if variant == BACKGROUND3 else f"{SEARCH3}-{variant}"
+
+
+def search_folder(out, mode, detector="stage2", variant=None):
+    """OUT/PREFIX-MODE of search_prefix."""
+    return Path(out) / f"search-{mode}"
+    return Path(out) / f"{search_prefix(detector, variant)}-{mode}"
+
+
+def search_core(binned, out, mode, i, j, detector="stage2", variant=None):
     import json
 
     from astropy.io import fits
 
+    check_field(binned)
     record = json.loads((Path(binned) / "bins.json").read_text())
     (c0, c1), (r0, r1) = record["columns"], record["rows"]
     nx, ny = c1 - c0 + 1, r1 - r0 + 1
@@ -984,13 +1251,15 @@ def search_core(binned, out, mode, i, j, detector="stage2"):
     grid = np.load(Path(out) / "grids.npy")[nearest["k"]]
     tess = s19.tess_positions(Path(out), SECTOR, times)
     tess0 = s19.tess_positions(Path(out), SECTOR, np.array([t0]))[0]
-    if mode in ("flux", "grid"):
+    if mode in ("flux", "grid", "grid7"):
         per_flux = 1.0 / float(centre_kernel(grid).sum())
-        for col, row, factor, delta in (flux_injections if mode == "flux" else grid_injections)(c0, r0):
+        unit = GRID7_UNIT_FLUX if mode == "grid7" else WD81_FLUX
+        place = {"flux": flux_injections, "grid": grid_injections, "grid7": grid7_injections}[mode]
+        for col, row, factor, delta in place(c0, r0):
             pixel = np.array([col - c0 - sx0, row - r0 - sy0], dtype=float)
             n_inj = _unit(*wcs.all_pix2world(pixel[None, :], 0)[0])
             track = s19.track_pixels(wcs, apparent_radec(times, tess, t0, tess0, n_inj, delta, np.zeros(3)))
-            cube = s19.inject(cube, grid, times, [track], factor * WD81_FLUX * per_flux)
+            cube = s19.inject(cube, grid, times, [track], factor * unit * per_flux)
     if mode == "inject":
         for col, row, factor, delta in injections(c0, r0):
             pixel = np.array([col - c0 - sx0, row - r0 - sy0], dtype=float)
@@ -1002,9 +1271,9 @@ def search_core(binned, out, mode, i, j, detector="stage2"):
         tess = s19.tess_positions(Path(out), SECTOR, times)
     split = int(np.argmax(np.diff(times))) + 1
     if detector == "stage3":
-        if BACKGROUND3 is None:
+        if variant is None and BACKGROUND3 is None:
             raise SystemExit("the stage 3 background is unset until its selection record decides it")
-        residual, variance = stage3_background(cube, times, BACKGROUND3)
+        residual, variance = stage3_background(cube, times, variant or BACKGROUND3)
     else:
         residual, variance = gpu_clean_cube(
             cube, times, min_side_samples=MIN_SIDE_SAMPLES, variance_floor=VARIANCE_FLOOR
@@ -1026,7 +1295,10 @@ def search_core(binned, out, mode, i, j, detector="stage2"):
     gpu = GpuStack(u, f, w, support, split, pad)
     window = (cy0 - sy0, cy0 - sy0 + CORE, cx0 - sx0, cx0 - sx0 + CORE)
     engine = fused_search if ENGINE == "fused" else torch_search
-    maps = engine(gpu, [shifts for *_, shifts in trials], window, huber_kappa(), s19.MIN_COVERAGE * len(times))
+    shells = [shell_of_distance(delta) for delta, *_ in trials]
+    maps = engine(
+        gpu, [shifts for *_, shifts in trials], window, huber_kappa(), s19.MIN_COVERAGE * len(times), shell_of=shells
+    )
     orbits = np.stack([maps["orbit1"], maps["orbit2"]])
     shift_list = [shifts for *_, shifts in trials]
     if detector == "stage3":
@@ -1056,8 +1328,23 @@ def search_core(binned, out, mode, i, j, detector="stage2"):
                 f"{float(v @ east):.6e}\t{float(v @ north):.6e}\t{float(maps[other][y, x]):.4f}\t{o1:.4f}\t{o2:.4f}\t"
                 f"{s1:.4f}\n"
             )
-    folder = Path(out) / (f"search3-{mode}" if detector == "stage3" else f"search-{mode}")
+    folder = search_folder(out, mode, detector, variant)
     folder.mkdir(exist_ok=True)
+    if detector == "stage3":
+        # The overall rows stay in core-I-J.tsv as written before shells existed; the shell rows follow in
+        # shells-core-I-J.tsv with a trailing shell column (1 to 4), written first so a core file implies both.
+        shell_lines = [lines[0].rstrip("\n") + "\tshell\n"]
+        for shell in range(SHELLS):
+            values = (maps["shell_robust"][shell] - null_mean) / null_scale
+            for rank, (value, x, y) in enumerate(local_peaks(values, np.isfinite(values))[:PEAKS_PER_CORE], start=1):
+                delta, v, _ = trials[int(maps["shell_trial"][shell][y, x])]
+                shell_lines.append(
+                    f"{i},{j}\t{rank}\tsnr\t{value:.4f}\t{x + cx0 + c0}\t{y + cy0 + r0}\t{delta:.3f}\t"
+                    f"{float(v @ east):.6e}\t{float(v @ north):.6e}\t{float(maps['shell_robust'][shell][y, x]):.4f}\t"
+                    f"{maps['shell_orbit1'][shell][y, x]:.4f}\t{maps['shell_orbit2'][shell][y, x]:.4f}\t"
+                    f"{maps['shell_share'][shell][y, x]:.4f}\t{shell + 1}\n"
+                )
+        (folder / f"shells-core-{i}-{j}.tsv").write_text("".join(shell_lines))
     (folder / f"core-{i}-{j}.tsv").write_text("".join(lines))
     np.savez_compressed(
         folder / f"core-{i}-{j}.npz", robust=maps["robust"].astype(np.float32), plain=maps["plain"].astype(np.float32)
@@ -1065,15 +1352,14 @@ def search_core(binned, out, mode, i, j, detector="stage2"):
     return len(trials)
 
 
-def search_cmd(binned, out, mode, cores, detector="stage2"):
-    if mode not in ("forward", "reverse", "inject", "flux", "grid"):
-        raise SystemExit("MODE is forward, reverse, inject, flux or grid")
-    prefix = "search3" if detector == "stage3" else "search"
+def search_cmd(binned, out, mode, cores, detector="stage2", variant=None):
+    if mode not in MODES:
+        raise SystemExit("MODE is forward, reverse, inject, flux, grid or grid7")
     for i, j in cores:
-        if (Path(out) / f"{prefix}-{mode}" / f"core-{i}-{j}.tsv").exists():
+        if (search_folder(out, mode, detector, variant) / f"core-{i}-{j}.tsv").exists():
             continue
         start = time.time()
-        count = search_core(binned, out, mode, i, j, detector)
+        count = search_core(binned, out, mode, i, j, detector, variant)
         reserved = __import__("torch").cuda.max_memory_reserved() / 2**30
         print(
             f"core {i},{j}\t{count} distinct tracks\t{time.time() - start:.0f} s\t{reserved:.1f} GiB reserved",
@@ -1089,10 +1375,28 @@ KA1 = ("84922 (2003 VS2)", "19521 Chaos (1998 WH24)", "(2010 WD81)")
 KA2 = ("(2018 RW137)", "143991 (2003 YO179)")
 
 
-def _peaks(out, mode, prefix="search"):
+def known_path():
+    """The catalogued bodies of the selected CCD: the retained CCD 4 table, or blind-s19-ccdN/known-bodies.tsv."""
+    return KNOWN if CCD == 4 else HERE / f"blind-s19-ccd{CCD}" / "known-bodies.tsv"
+
+
+def shell_maxima(rows):
+    """Largest value of each shell (index 0 to 3) among the shell rows; -inf for a shell without a row."""
+    best = [-np.inf] * SHELLS
+    for r in rows:
+        shell = int(r["shell"]) - 1
+        best[shell] = max(best[shell], float(r["value"]))
+    return best
+
+
+def _peaks(out, mode, prefix="search", pattern="core-*.tsv"):
+    """(header, rows) of the 64 core files of OUT/PREFIX-MODE matching pattern; None when pattern is the shell files
+    and the folder holds none."""
     rows = []
     folder = Path(out) / f"{prefix}-{mode}"
-    paths = sorted(folder.glob("core-*.tsv"))
+    paths = sorted(folder.glob(pattern))
+    if not paths and pattern != "core-*.tsv":
+        return None
     if len(paths) != 64:
         raise SystemExit(f"{folder}: {len(paths)} of 64 cores")
     header = None
@@ -1105,17 +1409,23 @@ def _peaks(out, mode, prefix="search"):
     return header, rows
 
 
-def admit_cmd(binned, out, evidence, detector="stage2"):
+def admit_cmd(binned, out, evidence, detector="stage2", variant=None):
     """Admission, vetting, identification and the scored predictions of PREDICTIONS-blind-s19-ccd.md, or with
-    detector stage3 of PREDICTIONS-blind-s19-ccd-stage3.md on the normalized score."""
+    detector stage3 of PREDICTIONS-blind-s19-ccd-stage3.md on the normalized score.
+
+    A stage 3 pass that carries shell rows also yields the shell thresholds R_s, the largest reversed shell maximum, and
+    the single R, their largest; a grid7 track counts as recovered under the threshold of the shell that holds its
+    distance and, beside it, under R.
+    """
     import gzip
     import math
 
+    check_field(binned)
     evidence = Path(evidence)
     evidence.mkdir(parents=True, exist_ok=True)
-    prefix, statistic = ("search3", "snr") if detector == "stage3" else ("search", "robust")
+    prefix, statistic = (search_prefix(detector, variant), "snr") if detector == "stage3" else ("search", "robust")
     peaks = {}
-    modes = [m for m in ("forward", "reverse", "inject", "flux", "grid") if (Path(out) / f"{prefix}-{m}").is_dir()]
+    modes = [m for m in MODES if (Path(out) / f"{prefix}-{m}").is_dir()]
     if "forward" not in modes or "reverse" not in modes:
         raise SystemExit(f"{out}: the forward and reversed {prefix} passes are both required")
     for mode in modes:
@@ -1123,13 +1433,31 @@ def admit_cmd(binned, out, evidence, detector="stage2"):
         peaks[mode] = [r for r in rows if r["statistic"] == statistic]
         with gzip.open(evidence / f"peaks-{mode}.tsv.gz", "wt", compresslevel=9) as handle:
             handle.write(header + "\n" + "".join("\t".join(r.values()) + "\n" for r in rows))
+    shell_rows = {}
+    if detector == "stage3":
+        for mode in modes:
+            found = _peaks(out, mode, prefix, "shells-core-*.tsv")
+            if found is None:
+                continue
+            header, rows = found
+            shell_rows[mode] = rows
+            with gzip.open(evidence / f"peaks-shells-{mode}.tsv.gz", "wt", compresslevel=9) as handle:
+                handle.write(header + "\n" + "".join("\t".join(r.values()) + "\n" for r in rows))
     reverse = np.sort([float(r["value"]) for r in peaks["reverse"]])[::-1]
     threshold = float(reverse[0])
+    shell_limit = None
+    if "reverse" in shell_rows and "forward" in shell_rows:
+        shell_limit = shell_maxima(shell_rows["reverse"])
+        if abs(max(shell_limit) - threshold) > 5e-5:
+            raise SystemExit(f"the largest shell threshold {max(shell_limit):.4f} differs from R {threshold:.4f}")
+        (evidence / "thresholds.tsv").write_text(
+            "shell\tR_s\n"
+            + "".join(f"{s + 1}\t{v:.4f}\n" for s, v in enumerate(shell_limit))
+            + f"all\t{threshold:.4f}\n"
+        )
     base, scale = float(reverse[49]), float(np.mean(reverse[:50] - reverse[49]))
-    known = [
-        dict(zip(KNOWN.read_text().splitlines()[0].split("\t"), line.split("\t"), strict=True))
-        for line in KNOWN.read_text().splitlines()[1:]
-    ]
+    table = known_path().read_text().splitlines()
+    known = [dict(zip(table[0].split("\t"), line.split("\t"), strict=True)) for line in table[1:]]
 
     def nearest(row):
         best = min(
@@ -1167,9 +1495,12 @@ def admit_cmd(binned, out, evidence, detector="stage2"):
         )
     (evidence / "admission.tsv").write_text("".join(lines))
 
-    def near(mode, column, row):
-        found = [r for r in peaks[mode] if math.hypot(float(r["column"]) - column, float(r["row"]) - row) <= 2.0]
+    def near_in(rows, column, row):
+        found = [r for r in rows if math.hypot(float(r["column"]) - column, float(r["row"]) - row) <= 2.0]
         return max(found, key=lambda r: float(r["value"])) if found else None
+
+    def near(mode, column, row):
+        return near_in(peaks[mode], column, row)
 
     body_lines = [
         "name\tV\tcolumn\trow\tpredicted_score\tpeak_score\tpeak_rank_in_core\tpeak_plain\t"
@@ -1224,15 +1555,40 @@ def admit_cmd(binned, out, evidence, detector="stage2"):
             grid_lines.append(f"{column}\t{row}\t{factor}\t{delta}\t{score:.3f}\t{recovered}\n")
         (evidence / "injections-grid.tsv").write_text("".join(grid_lines))
 
+    grid7_tally = {}
+    if "grid7" in peaks:
+        grid7_lines = [
+            "column\trow\tfactor_of_0.91_e_s\tdelta_au\tshell\tpeak_score_shell\tpeak_score\t"
+            "recovered_shell\trecovered_single\n"
+        ]
+        for column, row, factor, delta in grid7_injections(c0, r0):
+            shell = shell_of_distance(delta)
+            hit = near("grid7", column, row)
+            score = float(hit["value"]) if hit else float("nan")
+            single = bool(hit) and score > threshold
+            if shell_limit is not None and "grid7" in shell_rows:
+                own = [r for r in shell_rows["grid7"] if int(r["shell"]) == shell + 1]
+                hit_shell = near_in(own, column, row)
+                score_shell = float(hit_shell["value"]) if hit_shell else float("nan")
+                by_shell = bool(hit_shell) and score_shell > shell_limit[shell]
+            else:
+                score_shell, by_shell = float("nan"), None
+            grid7_tally.setdefault((factor, delta), []).append((by_shell, single))
+            grid7_lines.append(
+                f"{column}\t{row}\t{factor}\t{delta}\t{shell + 1}\t{score_shell:.3f}\t{score:.3f}\t"
+                f"{by_shell}\t{single}\n"
+            )
+        (evidence / "injections-grid7.tsv").write_text("".join(grid7_lines))
+
     candidates = len(lines) - 1
     print(f"R = {threshold:.3f} (largest reversed {statistic} peak); NU-1 (10 <= R <= 16): {10 <= threshold <= 16}")
     print(f"reversed tail: top 50 from {base:.3f}, exponential scale {scale:.3f}")
     print(f"forward robust peaks above R: {candidates}")
-    print("KA-1:", {n: (round(verdict[n][1], 2), verdict[n][1] > threshold) for n in KA1})
-    print("KA-2:", {n: verdict[n][0]["rank"] if verdict[n][0] else None for n in KA2})
+    print("KA-1:", {n: (round(verdict[n][1], 2), verdict[n][1] > threshold) for n in KA1 if n in verdict})
+    print("KA-2:", {n: verdict[n][0]["rank"] if verdict[n][0] else None for n in KA2 if n in verdict})
     ratios = {b["name"]: verdict[b["name"]][1] / float(b["predicted_score"]) for b in known if b["name"] in verdict}
     print("KA-3 (score / S within 0.5 to 2):", {n: round(r, 3) for n, r in ratios.items() if np.isfinite(r)})
-    print("KA-4:", {n: bool(verdict[n][0]) and verdict[n][1] > threshold for n in FAINT})
+    print("KA-4:", {n: bool(verdict[n][0]) and verdict[n][1] > threshold for n in FAINT if n in verdict})
     for factor in sorted(tally):
         print(f"IN-1 factor {factor}: {sum(tally[factor])} of {len(tally[factor])} recovered")
     for factor in sorted(flux_tally):
@@ -1242,10 +1598,56 @@ def admit_cmd(binned, out, evidence, detector="stage2"):
     for factor, delta in sorted(grid_tally):
         cell = grid_tally[(factor, delta)]
         print(f"grid factor {factor} at {delta} au: {sum(cell)} of {len(cell)} recovered")
+    if shell_limit is not None:
+        print(
+            "shell thresholds R_s:",
+            ", ".join(f"S{s + 1} {v:.3f}" for s, v in enumerate(shell_limit)),
+            f"; R {threshold:.3f}",
+        )
+    for factor, delta in sorted(grid7_tally):
+        cell = grid7_tally[(factor, delta)]
+        by_shell = "-" if cell[0][0] is None else f"{sum(c[0] for c in cell)}"
+        print(
+            f"grid7 factor {factor} at {delta} au (shell S{shell_of_distance(delta) + 1}): "
+            f"{by_shell} of {len(cell)} by shell threshold, {sum(c[1] for c in cell)} by R"
+        )
+    if grid7_tally:
+        low = [c for (factor, _), cells in grid7_tally.items() if factor <= 2.0 for c in cells]
+        shell_count = "-" if low[0][0] is None else f"{sum(c[0] for c in low)}"
+        print(
+            f"grid7 factors 1, 1.5 and 2: {shell_count} of {len(low)} by shell thresholds, "
+            f"{sum(c[1] for c in low)} by R"
+        )
+
+
+def take_option(args, name, flag=False):
+    """(value, rest) of the option NAME in args: the word after it, or True for a flag; None when it is absent."""
+    if name not in args:
+        return None, args
+    at = args.index(name)
+    if flag:
+        return True, args[:at] + args[at + 1 :]
+    if at + 1 >= len(args):
+        raise SystemExit(f"{name} needs a value")
+    return args[at + 1], args[:at] + args[at + 2 :]
 
 
 def main():
     command, *args = sys.argv[1:] or ["-"]
+    ccd, args = take_option(args, "--ccd")
+    variant, args = take_option(args, "--variant")
+    gpu, args = take_option(args, "--gpu", flag=True)
+    if ccd is not None:
+        set_ccd(ccd)
+    if variant is not None:
+        if command not in ("search3", "admit3"):
+            raise SystemExit("--variant applies to search3 and admit3")
+        try:
+            check_variant(variant)
+        except ValueError as error:
+            raise SystemExit(str(error)) from None
+    if gpu and command != "residual":
+        raise SystemExit("--gpu applies to residual")
     if command == "bin" and len(args) == 2:
         bin_cmd(*args)
     elif command == "compare" and len(args) == 2:
@@ -1255,7 +1657,7 @@ def main():
     elif command == "cones" and len(args) >= 2:
         cones_cmd(args[0], [int(k) for k in args[1:]])
     elif command == "residual" and len(args) >= 3:
-        residual_cmd(args[0], args[1], [int(k) for k in args[2:]])
+        residual_cmd(args[0], args[1], [int(k) for k in args[2:]], gpu=bool(gpu))
     elif command == "gresidual" and len(args) >= 3:
         residual_cmd(args[0], args[1], [int(k) for k in args[2:]], gpu=True)
     elif command == "gcompare" and len(args) >= 3:
@@ -1265,14 +1667,14 @@ def main():
     elif command == "admit" and len(args) == 3:
         admit_cmd(*args)
     elif command == "admit3" and len(args) == 3:
-        admit_cmd(*args, detector="stage3")
+        admit_cmd(*args, detector="stage3", variant=variant)
     elif command == "gpucheck" and not args:
         gpucheck()
     elif command == "gcleancheck" and len(args) == 4:
         gcleancheck(args[0], args[1], int(args[2]), int(args[3]))
     elif command in ("search", "search3") and len(args) in (3, 5):
         cores = [(int(args[3]), int(args[4]))] if len(args) == 5 else [(i, j) for j in range(8) for i in range(8)]
-        search_cmd(args[0], args[1], args[2], cores, "stage3" if command == "search3" else "stage2")
+        search_cmd(args[0], args[1], args[2], cores, "stage3" if command == "search3" else "stage2", variant)
     else:
         raise SystemExit(__doc__)
 
