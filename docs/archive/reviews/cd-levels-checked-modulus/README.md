@@ -10,6 +10,7 @@ Reviewed head: a3dc22c3e.
 | 2 | No `% modulus` or `pow(..., modulus)` remains on the OddPrime path | agy | survives: confirmed |
 | 3 | The int path keeps its results and refusals | agy | survives: confirmed |
 | 4 | The monkeypatch test fails if the checked path calls `_is_prime`, and its last call shows the patch took effect | agy | survives: confirmed |
-| 5 | A module-level frozen dataclass pickles across `ordered_map` workers | agy | survives: confirmed |
+| 5 | A module-level frozen dataclass pickles across `ordered_map` workers | agy | decided by the hosted pytest run of `test_checked_modulus_agrees_with_the_int_modulus` |
+| 6 | The PR body named `dataclasses.replace` as a bypass, though it runs `__post_init__`; the unchecked routes are `object.__setattr__`, unpickling and `copy` | Advisor | fixed in the PR body |
 
-Findings: 5. Survives 5, with no defect found.
+Findings: 6. Survives 4, decided by the hosted run 1, fixed 1. The Advisor read last and found no defect in the code.
