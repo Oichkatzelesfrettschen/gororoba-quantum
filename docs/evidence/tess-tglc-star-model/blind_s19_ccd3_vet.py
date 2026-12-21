@@ -361,10 +361,10 @@ def angular_arcsec(ra1: float, dec1: float, ra2: float, dec2: float) -> float:
 def horizons_command(name: str) -> tuple[str, str]:
     """The Horizons COMMAND of an sb_ident name and the text its target line must contain.
 
-    sb_ident names a numbered asteroid "833016 (2010 GV78)", an unnumbered one "(2023 QM43)", a periodic comet
-    "29P/Schwassmann-Wachmann 1" and another comet "C/2019 L3 (ATLAS)"; any other form raises.
+    sb_ident names a numbered asteroid "833016 (2010 GV78)" or "433 Eros (A898 PA)", an unnumbered one "(2023 QM43)",
+    a periodic comet "29P/Schwassmann-Wachmann 1" and another comet "C/2019 L3 (ATLAS)"; any other form raises.
     """
-    if m := re.fullmatch(r"(\d+) \(([^()]+)\)", name):
+    if m := re.fullmatch(r"(\d+)(?: [^()]+)? \(([^()]+)\)", name):
         return f"{m.group(1)};", m.group(1)
     if m := re.fullmatch(r"\((\d{4} [A-Z]{2}\d*)\)", name):
         return f"DES={m.group(1)};", m.group(1)
@@ -407,8 +407,9 @@ def horizons_radec(answer: dict[str, Any], expect: str) -> list[tuple[float, flo
     rows = text[text.index("$$SOE") + 5 : text.index("$$EOE")].strip().splitlines()
     out = []
     for row in rows:
-        cells = [c.strip() for c in row.split(",") if c.strip()]
-        out.append((float(cells[1]), float(cells[2])))
+        # QUANTITIES 1 in CSV: date, solar-presence flag, lunar-presence flag, RA, Dec.
+        cells = [c.strip() for c in row.split(",")]
+        out.append((float(cells[3]), float(cells[4])))
     return out
 
 

@@ -13,7 +13,10 @@ GPU, numpy 2.5.5, scipy 1.18.1, astropy 8.0.3, torch 2.15.0, the binned sector 1
 in-sector vetting record names; output [null-scale.tsv](blind-s19-ccd3/null-scale/null-scale.tsv) (sha256 prefix
 0613d0f6d89f51e5). Seeds: indices 11 to 15 of
 [draw-2026-12-21T032937Z.json](../anu_qrng/draw-2026-12-21T032937Z.json) for the five 24-track draws (17723, 1444,
-50745, 30137, 26819) and index 11 again for the 200-track draw.
+50745, 30137, 26819) and index 11 again for the 200-track draw. The record declared that reuse before the run, and it
+breaks the repository's rule that each drawn value is used once: the 200-track draw and draw11 share a seed and are
+not independent. NS-1 compares the 200-track scale with the registered draw (seed 50013), so no verdict depends on
+their independence; later draws take unspent values.
 
 ## Checks
 
@@ -23,7 +26,7 @@ in-sector vetting record names; output [null-scale.tsv](blind-s19-ccd3/null-scal
 | 5,7 reverse (1557, 1995) | 1.267 | 1.258 (1.2%) | 0.998 | 5.879, 5.856 to 6.010, 5.895 |
 | 0,4 reverse (196, 1158) | 1.460 | 1.457 (1.6%) | 1.000 | 7.167, 7.060 to 7.334, 7.170 |
 | 6,5 reverse (1758, 1428) | 1.407 | 1.403 (1.7%) | 1.000 | 6.912, 6.813 to 7.095, 6.911 |
-| 5,2 reverse (1496, 640) | 1.344 | 1.349 (1.8%) | 1.006 | 6.718, 6.568 to 6.866, 6.680 |
+| 5,2 reverse (1496, 640) | 1.344 | 1.348 (1.8%) | 1.006 | 6.718, 6.568 to 6.866, 6.680 |
 
 - NS-0 holds: the registered draw reproduces every point's registered snr to the fourth decimal.
 - NS-1 holds: at the forward peak the fresh 24-track scales have a coefficient of variation of 1.3 percent (limit 5),

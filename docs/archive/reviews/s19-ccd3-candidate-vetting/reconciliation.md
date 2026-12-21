@@ -18,3 +18,19 @@ the tree changed under it.
 Course points from the session's own check, before the rerun: the Horizons command parser now fails on a name it does
 not recognize and checks the target line of each answer; the sb_ident answers are written before the Horizons step;
 the per-bin table keeps BTJD to 1e-6 day (six significant figures held it to about four minutes).
+
+## Round two
+
+The second round read the fix diff f51ba972d..65b89ec1e on [brief2.md](brief2.md): agy on gemini-4-neon-low (exit 0,
+claims 1, 2, 3, 5 and 6 confirmed) and the NVIDIA route on a copy carrying the null-scale and cross-sector records
+inline (nemotron-3.5-super-vl-120b; claims 2 to 4 checkable there, confirmed).
+
+| Finding | Reader | Disposition |
+|---|---|---|
+| The cross-sector discovery standard leaves "point-like" unquantified, and the dense family's density unstated | agy | survives: the record adopts the CCD 4 shape rule (fitted width inside the central 95 percent of recovered injections' widths) and the lattice rule of the cross-sector tool, amended before any fetch |
+| A 32 px margin leaves about 4,000 valid offsets per sector for 1,000 realizations | agy | survives: the margin is 64 px (about 16,000 valid offsets) and offsets are drawn without replacement within each sector |
+| Mean scale of 5,2 reverse printed 1.349, the TSV gives 1.34848 | agy | survives: 1.348 |
+| Horizons CSV parsing drops blank columns, so a presence flag would shift RA | agy | survives: fixed columns 3 and 4; the test row now carries both flags, and the offline replay reproduces crossings.tsv |
+| A named numbered asteroid ("433 Eros (A898 PA)") fails the name parser | agy | survives: the pattern admits a name before the designation, with a test |
+| The 200-track draw reuses QRNG index 11 | agy | survives as a stated deviation: the record declared it, it breaks the one-use rule, and no verdict depends on independence of draw11 and the 200-track draw; the results say so |
+| A small-jitter null (3 to 5 px) would calibrate the family maximum better | NVIDIA | refuted: offsets of 3 to 5 px put the moved tracks inside a real body's PSF (kernel sigma 0.8 px), so the null would absorb the signal it is meant to exclude; the rigid offset keeps the pixels members share. The record adds a near-against-far diagnostic of the null maxima |
