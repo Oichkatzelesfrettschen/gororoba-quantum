@@ -1,0 +1,243 @@
+"""Exact checks behind docs/notes/topics/gpt-ada-physics-crosswalk.md.
+
+Each function computes one tagged number or identity of the note and raises when it fails:
+
+- the largest span of e_0 and pairwise anticommuting imaginary basis units of A_n, against the Hurwitz-Radon number
+  rho(2^n) and the closed form n + 5 for n >= 3, with exact norm residuals on the chain span e_0..e_7, e_8, e_16, ...;
+- the Kitaev-Wen register count of the Craig construction (64 Majorana components, eleven anticommuting generators);
+- the two three-term balances of the De Luca-Silverstein-Torroba volume potential (the tier-one perfect square and the
+  tier-two window 1/4 < A C / B^2 < 49/192) and the radial exponents implied by its scaling ansatz;
+- the n = 3 Stasheff relation, which with m_1 = 0 forces an associative m_2, against the octonion associator;
+- the conserved barycenter and the disagreement decay of the two-state FoldMerge update.
+
+Cayley-Dickson products come from gororoba_quantum/cd_core.py in exact arithmetic, so every count is fixed by its
+basis and sign convention. No value is drawn at random.
+
+Usage:
+    "$PYTHON" scripts/gpt_ada_crosswalk_checks.py [--max-level 7] [--out FILE]
+"""
+
+from __future__ import annotations
+
+import argparse
+import itertools
+import json
+import sys
+from fractions import Fraction
+from pathlib import Path
+
+import sympy as sp
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "gororoba_quantum"))
+from cd_core import cd_multiply_exact, cd_sign  # noqa: E402
+from parallel import ordered_map  # noqa: E402
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise AssertionError(message)
+
+
+def hurwitz_radon(m: int) -> int:
+    """rho(m) = 8a + 2^b for m = 2^(4a + b) times an odd number, 0 <= b <= 3."""
+    require(m > 0, "rho takes a positive integer")
+    a, b = divmod((m & -m).bit_length() - 1, 4)
+    return 8 * a + 2**b
+
+
+def anticommute(dim: int, i: int, j: int) -> bool:
+    """L_{e_i} L_{e_j} + L_{e_j} L_{e_i} = 0 on every basis vector of A_n (dim = 2^n)."""
+    return all(
+        cd_sign(dim, i, j ^ q) * cd_sign(dim, j, q) + cd_sign(dim, j, i ^ q) * cd_sign(dim, i, q) == 0
+        for q in range(dim)
+    )
+
+
+def maximum_cliques(adjacency: list[int]) -> tuple[int, int]:
+    """Size and number of maximum cliques of a graph given by neighbor bitmasks (Bron-Kerbosch with pivot)."""
+    best = [0, 0]
+
+    def extend(chosen: int, size: int, candidates: int, excluded: int) -> None:
+        if not candidates and not excluded:
+            if size > best[0]:
+                best[0], best[1] = size, 1
+            elif size == best[0]:
+                best[1] += 1
+            return
+        if size + candidates.bit_count() < best[0]:
+            return
+        pivot = ((candidates | excluded) & -(candidates | excluded)).bit_length() - 1
+        pending = candidates & ~adjacency[pivot]
+        while pending:
+            bit = pending & -pending
+            vertex = bit.bit_length() - 1
+            extend(chosen | bit, size + 1, candidates & adjacency[vertex], excluded & adjacency[vertex])
+            candidates &= ~bit
+            excluded |= bit
+            pending &= ~bit
+
+    extend(0, 0, (1 << len(adjacency)) - 1, 0)
+    return best[0], best[1]
+
+
+def chain(level: int) -> list[int]:
+    """Imaginary units e_1..e_7 (or fewer below the octonions) and the doubling units e_8, e_16, ... of A_level."""
+    return list(range(1, min(2**level, 8))) + [2**k for k in range(3, level)]
+
+
+def exact_vector(dim: int, seed: int) -> list[Fraction]:
+    return [Fraction((seed * 7919 + 104729 * k) % 23 - 11, 1 + (seed + k) % 5) for k in range(dim)]
+
+
+def norm_squared(vector: tuple[Fraction, ...] | list[Fraction]) -> Fraction:
+    return sum((x * x for x in vector), Fraction(0))
+
+
+def level_report(level: int) -> dict[str, int | bool]:
+    dim = 2**level
+    units = list(range(1, dim))
+    adjacency = [0] * len(units)
+    pairs = 0
+    for a, b in itertools.combinations(range(len(units)), 2):
+        if anticommute(dim, units[a], units[b]):
+            adjacency[a] |= 1 << b
+            adjacency[b] |= 1 << a
+            pairs += 1
+    size, count = maximum_cliques(adjacency)
+    span = chain(level)
+    residuals = []
+    for seed in range(4):
+        coefficients = exact_vector(len(span) + 1, seed)
+        a_vec = [Fraction(0)] * dim
+        a_vec[0] = coefficients[0]
+        for value, index in zip(coefficients[1:], span, strict=True):
+            a_vec[index] = value
+        x_vec = exact_vector(dim, seed + 100)
+        residuals.append(norm_squared(cd_multiply_exact(dim, a_vec, x_vec)) - norm_squared(a_vec) * norm_squared(x_vec))
+    generic = exact_vector(dim, 999)
+    other = exact_vector(dim, 1000)
+    product_norm = norm_squared(cd_multiply_exact(dim, generic, other))
+    generic_residual = product_norm - norm_squared(generic) * norm_squared(other)
+    return {
+        "level": level,
+        "dim": dim,
+        "rho": hurwitz_radon(dim),
+        "anticommuting_pairs": pairs,
+        "max_span": size + 1,
+        "maximal_spans": count,
+        "chain_is_anticommuting": all(anticommute(dim, x, y) for x, y in itertools.combinations(span, 2)),
+        "chain_residuals_zero": all(r == 0 for r in residuals),
+        "generic_residual_zero": generic_residual == 0,
+    }
+
+
+def hurwitz_radon_table(max_level: int) -> list[dict[str, int | bool]]:
+    rows: list[dict[str, int | bool]] = ordered_map(level_report, list(range(2, max_level + 1)), min_items=2)
+    for row in rows:
+        level = int(row["level"])
+        expected = 2**level if level <= 3 else level + 5
+        require(row["max_span"] == expected, f"A_{level} basis span {row['max_span']} against {expected}")
+        require(int(row["max_span"]) <= int(row["rho"]), f"A_{level} exceeds Hurwitz-Radon")
+        require(row["chain_is_anticommuting"] is True and row["chain_residuals_zero"] is True, f"A_{level} chain")
+        require(row["generic_residual_zero"] is (level <= 3), f"A_{level} generic residual")
+        require(row["maximal_spans"] == (1 if level <= 3 else 2 ** (level - 3)), f"A_{level} span count")
+    return rows
+
+
+def craig_register() -> dict[str, int]:
+    flavors = 1 + 10 + 5  # SU(5) singlet, antisymmetric tensor and fundamental components of R'
+    spin = 2  # a right-handed Weyl field, spinor indices contracted by i sigma_2
+    majorana = 2 * flavors * spin
+    generators = 10 + 1  # ten Clifford pairing matrices and the particle-hole sign tau_z
+    require(majorana == 64 and hurwitz_radon(majorana) - 1 == generators, "register saturates rho(64) - 1")
+    require(hurwitz_radon(32) - 1 == 9, "a 32-component register carries nine")
+    return {"majorana": majorana, "generators": generators, "rho_64": hurwitz_radon(64), "cd_span_a6": 6 + 5}
+
+
+def dst_balances() -> dict[str, str]:
+    rho, a, b, c = sp.symbols("rho A B C", positive=True)
+    potential = a * rho**-18 - b * rho**-21 + c * rho**-24
+    stationary = sp.factor(sp.diff(potential, rho) * rho**25)
+    require(sp.expand(stationary + (18 * a * rho**6 - 21 * b * rho**3 + 24 * c)) == 0, "stationary condition")
+    window_low = sp.Rational(1, 4)  # zero-energy minimum: discriminant of A - B x + C x^2
+    window_high = sp.Rational(21**2, 4 * 18 * 24)  # radial minimum and maximum merge
+    require(window_high == sp.Rational(49, 192), "upper window endpoint")
+    require((window_high - window_low) / window_low == sp.Rational(1, 48), "relative window width")
+    # The general law for exponents p < q < r: 1/4 < A C / B^2 < q^2 / (4 p r).
+    p, q, r = sp.symbols("p q r", positive=True)
+    width = sp.simplify((q**2 / (4 * p * r) - sp.Rational(1, 4)) / sp.Rational(1, 4))
+    require(sp.simplify(width.subs({p: 18, q: 21, r: 24}) - sp.Rational(1, 48)) == 0, "general width")
+    # Tier one: curvature, OM5 tension and OM5-sourced flux complete a square.
+    length, first, second = sp.symbols("L A_1 B_1", positive=True)
+    tier_one = first / length**9 - 2 * sp.sqrt(first * second) / length**12 + second / length**15
+    square = (sp.sqrt(first) / length - sp.sqrt(second) / length**4) ** 2 / length**7
+    require(sp.simplify(tier_one - square) == 0, "tier-one square")
+    # Radial exponents from (X, Y) ~ rho^(5/2), (U, V, F, W, Z) ~ rho, exp(-sigma) ~ rho^-10.
+    long_, short = sp.Rational(5, 2), 1
+    weyl = -10
+    exponents = {
+        "flux_r3": weyl - 2 * (2 * long_ + 2 * short),
+        "flux_r1": weyl - 2 * (long_ + 3 * short),
+        "casimir": weyl - 11 * short,
+        "wall_flux": weyl - (short + 2 * (long_ + short)),
+    }
+    require(exponents == {"flux_r3": -24, "flux_r1": -21, "casimir": -21, "wall_flux": -18}, f"exponents {exponents}")
+    return {
+        "window": f"{window_low} < AC/B^2 < {window_high}",
+        "relative_width": "1/48",
+        **{k: str(v) for k, v in exponents.items()},
+    }
+
+
+def stasheff_octonion() -> dict[str, object]:
+    """With m_1 = 0 the n = 3 Stasheff relation reads m_2(m_2 x 1) = m_2(1 x m_2): m_2 must associate."""
+    dim = 8
+    e = [[Fraction(int(i == k)) for k in range(dim)] for i in range(dim)]
+    left = cd_multiply_exact(dim, cd_multiply_exact(dim, e[1], e[2]), e[4])
+    right = cd_multiply_exact(dim, e[1], cd_multiply_exact(dim, e[2], e[4]))
+    associator = [l_ - r_ for l_, r_ in zip(left, right, strict=True)]
+    require(any(associator), "octonion basis triple (1, 2, 4) associates")
+    return {"triple": [1, 2, 4], "associator_nonzero": True, "a_infinity_with_m1_zero": False}
+
+
+def foldmerge_two_state() -> dict[str, str]:
+    alpha, beta = Fraction(1, 3), Fraction(1, 5)
+    u, v = Fraction(7), Fraction(-2)
+    invariant = beta * u + alpha * v
+    d0 = u - v
+    for step in range(1, 9):
+        u, v = (1 - alpha) * u + alpha * v, beta * u + (1 - beta) * v
+        require(beta * u + alpha * v == invariant, "barycenter")
+        require(u - v == (1 - alpha - beta) ** step * d0, "disagreement decay")
+    # beta u + alpha v is the left Perron eigenvector of the stochastic matrix [[1 - alpha, alpha], [beta, 1 - beta]].
+    matrix = sp.Matrix([[1 - sp.Rational(1, 3), sp.Rational(1, 3)], [sp.Rational(1, 5), 1 - sp.Rational(1, 5)]])
+    left = sp.Matrix([[sp.Rational(1, 5), sp.Rational(1, 3)]])
+    require(left * matrix == left, "left Perron vector")
+    return {"invariant": str(invariant), "limit": str(invariant / (alpha + beta))}
+
+
+def run(max_level: int) -> dict[str, object]:
+    return {
+        "hurwitz_radon": hurwitz_radon_table(max_level),
+        "craig_register": craig_register(),
+        "dst_balances": dst_balances(),
+        "stasheff_octonion": stasheff_octonion(),
+        "foldmerge_two_state": foldmerge_two_state(),
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--max-level", type=int, default=7)
+    parser.add_argument("--out", type=Path)
+    args = parser.parse_args(argv)
+    result = json.dumps(run(args.max_level), indent=1, sort_keys=True)
+    if args.out:
+        args.out.write_text(result + "\n", encoding="utf-8")
+    print(result)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
