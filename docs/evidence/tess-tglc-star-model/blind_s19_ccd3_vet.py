@@ -301,9 +301,9 @@ def score(binned: Path, out: Path, dest: Path, limit: int | None) -> None:
         )
         (dest / "track.tsv").write_text(track)
         head = "bin\tbtjd\tcolumn\trow\tra_deg\tdec_deg\tu\tweight\tbin_score\tstationary_score\n"
-        (dest / "track-bins.tsv").write_text(
-            head + "".join("\t".join(fmt(v) for v in r) + "\n" for r in controls["bins"])
-        )
+        cells = ("{}", "{:.6f}", "{}", "{}", "{:.6f}", "{:.6f}", "{:.6g}", "{:.6g}", "{:.6g}", "{:.6g}")
+        body = "".join("\t".join(c.format(v) for c, v in zip(cells, r, strict=True)) + "\n" for r in controls["bins"])
+        (dest / "track-bins.tsv").write_text(head + body)
     (dest / "summary.txt").write_text(summarize(rows, controls))
 
 
