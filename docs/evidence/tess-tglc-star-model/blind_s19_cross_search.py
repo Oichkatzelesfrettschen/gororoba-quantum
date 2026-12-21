@@ -7,6 +7,9 @@ followup DIR59 DIR73 SEED_FILE INDEX
                       forced scores of the sector 59 peaks' family members along their sector 73 tracks and the
                       single-track p-value against random family-shaped tracks of the sector 73 cube.
 inject DIR FLUX N     N injections of FLUX e/s along family tracks into a copy of the cube, scored like search.
+inject73 DIR73 SEED_FILE INDEX FLUX N
+                      N injections of FLUX e/s along family tracks into a copy of a sector 73 cube, each scored like
+                      the follow-up against the same random-track null; the power of the follow-up.
 
 A cutout directory holds cube.npy (bins, ny, nx), time.npy, origin.json and family.npz (params, pixels); pixels are
 0-based cutout (x, y) per member and bin. A trial is the distinct integer shift sequence of a member track about the
@@ -319,21 +322,18 @@ def _read_peaks(path: Path) -> list[dict]:
     return [dict(zip(head, r.split("\t"), strict=True)) for r in rows[1:]]
 
 
-def followup_cmd(dir59: Path, dir73: Path, seed_file: Path, index: int) -> None:
+def _forced_scorer(d73: dict, cube: np.ndarray):
+    """(forced, usable): forced(m, ox, oy) is the normalized robust score of member m's sector 73 track in cube,
+    midpoint at its reference pixel plus the offset, the largest over the 3 x 3 pixels about it; usable masks the
+    members with a finite track on every bin."""
     ccd = _ccd()
     import blind_search_s19 as s19
 
     from tess.blind_search import huber_kappa, matched_filter, score_images
 
-    seed = int(json.loads(Path(seed_file).read_text())["values"][index])
-    d59, d73 = load_dir(dir59), load_dir(dir73)
-    r59 = _read_threshold(dir59)
-    peaks = _read_peaks(Path(dir59) / "peaks-forward.tsv")
-    chosen = [p for k, p in enumerate(peaks) if float(p["score"]) > r59 or k < FOLLOW_TOP]
     times73 = d73["times"]
-    t0_59 = 0.5 * (d59["times"][0] + d59["times"][-1])
     t0_73 = 0.5 * (times73[0] + times73[-1])
-    cube = np.asarray(d73["cube"], dtype=np.float64)
+    cube = np.asarray(cube, dtype=np.float64)
     residual, variance = ccd.stage3_background(cube, times73, ccd.BACKGROUND3)
     f, w = matched_filter(residual, variance, gaussian_kernel())
     u = score_images(f, w)
@@ -363,6 +363,18 @@ def followup_cmd(dir59: Path, dir73: Path, seed_file: Path, index: int) -> None:
         z = np.where(ok.cpu().numpy() & np.isfinite(z), z, -np.inf)
         best = float(z.max())
         return best if np.isfinite(best) else float("nan")
+
+    return forced, usable
+
+
+def followup_cmd(dir59: Path, dir73: Path, seed_file: Path, index: int) -> None:
+    seed = int(json.loads(Path(seed_file).read_text())["values"][index])
+    d59, d73 = load_dir(dir59), load_dir(dir73)
+    r59 = _read_threshold(dir59)
+    peaks = _read_peaks(Path(dir59) / "peaks-forward.tsv")
+    chosen = [p for k, p in enumerate(peaks) if float(p["score"]) > r59 or k < FOLLOW_TOP]
+    t0_59 = 0.5 * (d59["times"][0] + d59["times"][-1])
+    forced, usable = _forced_scorer(d73, d73["cube"])
 
     valid73 = np.nonzero(usable)[0]
     draws = random_track_draws(seed, valid73)
@@ -415,6 +427,29 @@ def inject_cmd(directory: Path, flux: float, count: int) -> None:
     print(f"flux {flux:g} e/s: {hits} of {len(picks)} above R={r_value:.4f}")
 
 
+def inject73_cmd(dir73: Path, seed_file: Path, index: int, flux: float, count: int) -> None:
+    """Power of the sector 73 follow-up: flux e/s along count evenly spaced members' tracks, each scored by the
+    follow-up's forced score against the same 1,000 random-track null (the follow-up's seed index names that null)."""
+    seed = int(json.loads(Path(seed_file).read_text())["values"][index])
+    d73 = load_dir(dir73)
+    usable = np.isfinite(d73["pixels"]).all(axis=(1, 2))
+    ok = np.nonzero(usable)[0]
+    picks = ok[np.linspace(0, len(ok) - 1, count).round().astype(int)]
+    cube = gaussian_inject(d73["cube"], d73["pixels"][picks], flux)
+    forced, _ = _forced_scorer(d73, cube)
+    null_scores = np.array([forced(m, ox, oy) for m, ox, oy in random_track_draws(seed, ok)])
+    floor = 1.0 / (1 + np.isfinite(null_scores).sum())
+    lines = ["member\tscore73\tp_single\tabove_every_null\n"]
+    top = 0
+    for m in picks:
+        s = forced(int(m), 0.0, 0.0)
+        p = rank_p_value(s, null_scores) if np.isfinite(s) else 1.0
+        top += p <= floor
+        lines.append(f"{m}\t{s:.4f}\t{p:.6f}\t{int(p <= floor)}\n")
+    (Path(dir73) / f"injections73-{flux:g}-index{index}.tsv").write_text("".join(lines))
+    print(f"flux {flux:g} e/s: {top} of {len(picks)} above every null track (p_single {floor:.6f})")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -429,11 +464,19 @@ def main() -> None:
     i.add_argument("dir", type=Path)
     i.add_argument("flux", type=float)
     i.add_argument("count", type=int)
+    j = sub.add_parser("inject73")
+    j.add_argument("dir73", type=Path)
+    j.add_argument("seed_file", type=Path)
+    j.add_argument("index", type=int)
+    j.add_argument("flux", type=float)
+    j.add_argument("count", type=int)
     a = parser.parse_args()
     if a.cmd == "search":
         search_cmd(a.dir)
     elif a.cmd == "followup":
         followup_cmd(a.dir59, a.dir73, a.seed_file, a.index)
+    elif a.cmd == "inject73":
+        inject73_cmd(a.dir73, a.seed_file, a.index, a.flux, a.count)
     else:
         inject_cmd(a.dir, a.flux, a.count)
 
