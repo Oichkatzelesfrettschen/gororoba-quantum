@@ -4,7 +4,7 @@ Record: [PREDICTIONS-floor-edge-audit.md](PREDICTIONS-floor-edge-audit.md), comm
 was read. Run: [floor_edge_audit.py](floor_edge_audit.py) on the retained tables at 4660bfff9 of main (the tables are
 unchanged since their own records), output
 [floor-edge-audit/counts.tsv](floor-edge-audit/counts.tsv) (sha256 prefix 65fad1e1beb3386e, byte-identical on a
-rerun). Exploratory in no step: every rule is the record's.
+rerun). Every rule of the table below is the record's.
 
 | Table | Shell 1 F, V (E/sigma) | Shell 2 | Shell 3 | Shell 4 | Z |
 |---|---|---|---|---|---|
@@ -30,3 +30,24 @@ unit of snr below each shell's threshold. The test is blind to a body whose best
 band, which includes most bodies well inside 20 au (inventory row L01); the 15 au floor run of inventory phase P2
 remains the direct test of that range. The V4k10 shells 2 and 3 show the largest single-shell excesses (2.3 and 2.25
 sigma), outside the record's test and with Z negative; they are a note for the phase P2 and P4 runs, not a finding.
+
+## The inventory's definition
+
+The P1 row of the [search limits inventory](search-limits-inventory.md), committed before this run, counts peaks at
+or above each shell threshold rather than one unit below it, adds CCD 4 stage 2, and names as its falsifier reversed
+counts that exceed forward counts at the floor nodes. The same script writes that count to
+[floor-edge-audit/counts-at-threshold.tsv](floor-edge-audit/counts-at-threshold.tsv); CCD 4 stage 2 compares the
+robust statistic, since its R is the largest reversed robust peak, and stage 3 the snr statistic.
+
+- At R_s the reversed count is 1 in every CCD 3 shell by construction, because R_s is the largest reversed peak of
+  the shell; the inventory's falsifier cannot fire there, which is why the record moved the band below R_s.
+- Shell 1 forward peaks at or above R_1: 3 cores under V4 (5,0 twice at 1552, 85 and 1548, 86; 4,7; 0,1; margins
+  0.09 to 0.15, listed in the [variants results](blind-s19-ccd3-variants-results.md#peaks-above-a-shell-threshold)),
+  none under V2k30, V4k3 or V4k10, none in CCD 4 stage 2 (robust R = 13.309) and 1 in CCD 4 stage 3 against 1
+  reversed.
+- Under exchangeable forward and reversed passes, the chance that at least 3 of 64 forward per-core maxima exceed the
+  largest of the 64 reversed ones is (64 x 63 x 62) / (128 x 127 x 126) = 0.12 (computed), so three V4 cores are no
+  excess; across the four correlated variants shell 1 holds 3 cores against about 4 expected (one per variant).
+- The inventory's acceptance sends each excess peak to vetting; no excess survives at threshold, and the three V4
+  cores have no stamp vetting yet, which stays an open item of phase P1 beside the forced scores of the 27 in-grid
+  catalogued bodies.
