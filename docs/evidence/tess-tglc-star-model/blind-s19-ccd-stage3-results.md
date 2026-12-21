@@ -8,8 +8,9 @@ commit 333e93a1e over the 64 cores. Evidence: [blind-s19-ccd-stage3/](blind-s19-
 
 ## Result
 
-Stage 3 finds 19521 Chaos blind, which stage 2 missed, and finds no new object at the discovery standard the prediction
-record sets. One uncatalogued peak clears the threshold by 0.065 and stays a candidate below that standard (below).
+Stage 3 recovers 19521 Chaos on the blind trial grid, which stage 2 missed; this counts as a regression, not a blind
+find, since the detector was chosen after stage 2's 12.69 miss was seen (S3-3). It finds no new object at the discovery
+standard the prediction record sets. One uncatalogued peak clears the threshold by 0.065 and stays a candidate below that standard (below).
 
 ## Predictions
 
@@ -45,9 +46,12 @@ flux (0.91 e/s measured on its own track in this cube).
 | 0.5x | 9/16 | 3/16 | 1/16 | 1/16 |
 
 Median normalized score at 2x falls from 18.2 (33 au) to 11.5 (80 au). The stage 2 flux pass, which shares the window
-median but has no temporal modes, recovers 1x at 60 au 38/64 and at 80 au 31/64; stage 3 recovers 49/64 and 28/64. The
-30 temporal modes therefore buy completeness at 60 au and nearer and give a little back at 80 au: a slow track stays on
-a pixel for more bins, and a temporal mode absorbs it.
+median but has no temporal modes, recovers 1x at 60 au 38/64 and at 80 au 31/64; stage 3 recovers 49/64 and 28/64.
+Stage 3 gains at 60 au; at 80 au the change, 31 to 28 of 64, lies inside binomial scatter (about 4 tracks). Two
+mechanisms predict the fall with distance, and these data do not separate them (hypothesis): a slow track stays on a
+pixel for more bins, so a temporal mode absorbs more of it; and beyond about 55 au a body lingers within 3 px across
+the 1.5 to 5 day window, so the window median subtracts part of it (`tno2-forced-recovery.md`), in both stages. The
+amplitude a copy at 80 au returns under the stage 2 and stage 3 backgrounds separates the two.
 
 ## Candidate
 
@@ -56,7 +60,9 @@ a pixel for more bins, and a temporal mode absorbs it.
 | 0,7 | 117, 1901 | 33 au | 3.498e-3, 1.35e-4 | 7.078 | 6.44 | 4.12, 4.96 against 2.20, 2.35 | 0.35 |
 
 The nearest catalogued body is 157 px away. The peak passes the orbit split and the segment test, and both null
-controls pass the segment test as well. Three facts keep it below a discovery:
+controls pass the segment test as well. It sits in the corner core, 72 px from the left edge of the science area,
+beside the one 2x grid miss (core 0,3, column 85); in stage 2 the same pixel ranks 74th in core 0,7 at a robust 8.00
+(36.3 au), and that core's three strongest stage 2 peaks lie within 60 px of it. Three facts keep it below a discovery:
 
 - With R3 the largest of 64 reversed maxima, a forward null peak clears it with probability about one half.
 - 50 of the 64 reversed per-core maxima lie at 30 or 33 au, where the trial grid is densest (the track count grows
@@ -82,7 +88,9 @@ A predicted position in sectors 59 or 73 needs an orbit that one 25-day arc does
 ## Deviations from the records
 
 - The empirical null draws its 24 tracks with ANU QRNG seed 31426 (`NULL_TRACK_SEED`), not the seed 0 the record
-  names, and leaves a pixel NaN below 64 pooled samples; both changed before any pass ran (bb5c2e52f).
+  names, and leaves a pixel NaN below 64 pooled samples (bb5c2e52f). Two earlier seed-0 passes ran and were stopped:
+  4 cores before the pooled buffer, and about 30 reversed cores at c2f62cbd6. Their outputs went to the trash unread,
+  and only their timing and memory log lines were read.
 - The grid pass and the vetting run postdate the stage 3 record and carry their own records, committed before they ran.
 - `admit3` prints stage 2's NU-1 and KA-3 lines, which belong to the stage 2 record; stage 3 scores S3-1 to S3-5 here.
 
