@@ -104,6 +104,7 @@ def fetch(ccd, cache, ceiling):
 
 # The trial grid and the sector, read from the code they live in.
 sys.path.insert(0, str(HERE.parents[3] / "gororoba_quantum"))
+import parallel  # noqa: E402
 from tess.blind_search import AU_KM, GM_SUN_KM3_S2, distance_grid  # noqa: E402
 
 GM = GM_SUN_KM3_S2 * 86400.0**2 / AU_KM**3
@@ -398,14 +399,19 @@ def offsets_px(vec, n0, east, north):
     return np.stack([xi, eta], -1) * (ARCSEC_PER_RAD / PIXEL_ARCSEC)
 
 
+LAWSON_STEPS = 30
+
+
 def node_matches(true_px, frame, tau, shift, delta):
     """Best straight-line trial of distance delta (one value or one per body) for each body: speed and largest miss.
 
     The trial is the search's model (blind_search.apparent_radec): a body at delta along n0 at t0, moving with a
     constant tangential heliocentric velocity v, seen from the Earth's heliocentric path (shift is its displacement
     from t0).
-    v minimizes the squared pixel misses by Gauss-Newton, so the miss is the best any lattice velocity could do before
-    the lattice's own spacing.
+    v first minimizes the squared pixel misses by Gauss-Newton; Lawson's reweighting (each bin's weight multiplied by
+    its miss, then normalized) then moves v toward the smallest largest miss, which the census compares with the
+    match cut. The miss returned is the smallest largest miss among the velocities visited, with that velocity's speed,
+    so it bounds from above what any lattice velocity could do before the lattice's own spacing.
     """
     n0, east, north = frame
     tau_c = tau[None, :, None]
@@ -415,16 +421,39 @@ def node_matches(true_px, frame, tau, shift, delta):
         velocity = v[:, 0, None] * east + v[:, 1, None] * north
         return offsets_px(delta * n0[:, None, :] + tau_c * velocity[:, None, :] - shift[None, :, :], n0, east, north)
 
-    v = np.zeros((len(n0), 2))
-    step = 1e-5
-    for _ in range(4):
-        base = true_px - model(v)
-        jac = [(model(v + step * np.eye(2)[k]) - model(v)) / step for k in range(2)]
-        ata = np.array([[np.sum(jac[j] * jac[k], axis=(1, 2)) for k in range(2)] for j in range(2)]).transpose(2, 0, 1)
-        atb = np.stack([np.sum(jac[j] * base, axis=(1, 2)) for j in range(2)], -1)
-        v = v + np.linalg.solve(ata + 1e-30 * np.eye(2), atb[..., None])[..., 0]
-    miss = np.linalg.norm(true_px - model(v), axis=-1).max(axis=1)
-    return np.linalg.norm(v, axis=1), miss
+    def solve(v, weight, steps):
+        step = 1e-5
+        for _ in range(steps):
+            at_v = model(v)
+            base = true_px - at_v
+            jac = [(model(v + step * np.eye(2)[k]) - at_v) / step for k in range(2)]
+            w = weight[..., None]
+            ata = np.array([[np.sum(w * jac[j] * jac[k], axis=(1, 2)) for k in range(2)] for j in range(2)])
+            atb = np.stack([np.sum(w * jac[j] * base, axis=(1, 2)) for j in range(2)], -1)
+            v = v + np.linalg.solve(ata.transpose(2, 0, 1) + 1e-30 * np.eye(2), atb[..., None])[..., 0]
+        return v
+
+    def largest(v):
+        return np.linalg.norm(true_px - model(v), axis=-1).max(axis=1)
+
+    weight = np.ones(true_px.shape[:2])
+    v = solve(np.zeros((len(n0), 2)), weight, 4)
+    best_v, best = v.copy(), largest(v)
+    for _ in range(LAWSON_STEPS):
+        weight = weight * np.nan_to_num(np.linalg.norm(true_px - model(v), axis=-1))
+        total = weight.sum(axis=1, keepdims=True)
+        weight = weight / np.where(total > 0, total, 1.0)
+        v = solve(v, weight, 2)
+        miss = largest(v)
+        better = miss < best
+        best_v[better], best[better] = v[better], miss[better]
+    return np.linalg.norm(best_v, axis=1), best
+
+
+def node_fit(job):
+    """node_matches of one distance node, for parallel.ordered_map."""
+    true_px, frame, tau, shift, node = job
+    return node_matches(true_px, frame, tau, shift, node)
 
 
 def census_ccd(ccd, report):
@@ -507,8 +536,11 @@ def census_ccd(ccd, report):
     miss_own = np.nan_to_num(miss_own, nan=np.inf)
     miss = np.empty((len(pick), len(NODES)))
     speed_ok = np.empty((len(pick), len(NODES)), dtype=bool)
-    for k, node in enumerate(NODES):
-        speed, miss[:, k] = node_matches(true_px, (n0, east, north), tau, shift, float(node))
+    jobs = [(true_px, (n0, east, north), tau, shift, float(node)) for node in NODES]
+    for k, (node, (speed, node_miss)) in enumerate(
+        zip(NODES, parallel.ordered_map(node_fit, jobs, min_items=1), strict=True)
+    ):
+        miss[:, k] = node_miss
         speed_ok[:, k] = speed <= math.sqrt(2.0 * GM / (float(node) + 1.0))
     any_best = miss.argmin(axis=1)
     in_disk = np.where(speed_ok, miss, np.inf)
@@ -709,7 +741,7 @@ def grid_cost():
                 "nodes": len(nodes),
                 "lattice_points": points,
                 "ratio_to_stage_grid": 0.0,
-                "reversal_guard_ok": 2.0 * math.sqrt(2.0 * GM / (low + 1.0)) <= K_GAUSS,
+                "reversal_guard_ok": 2.0 * factor * math.sqrt(2.0 * GM / (low + 1.0)) <= K_GAUSS,
             }
         )
     for row in rows:
