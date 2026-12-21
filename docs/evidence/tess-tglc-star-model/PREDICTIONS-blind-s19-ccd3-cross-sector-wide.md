@@ -181,3 +181,28 @@ accepted full frames read by astropy, equals the strip's bin exactly, and each s
 header within 0.036 and 0.038 px across the whole width. The four strip cubes have sha256
 d9fbfa309fc5a04b... (59-1-3), 2b3b2ed981b7fab8... (59-1-4), 85ce82ee62ae292d... (73-1-3) and 4cb248a9b89be50f...
 (73-1-4); their full digests and shapes are in the scorer's provenance.
+
+## Amendments before any score: family size
+
+Committed before any score, injection or null, from score-free measurements on the workstation at
+`blind_s19_ccd3_cross_score.py` commit 72d70143b (Halton volume estimates of 400,000 points per slab; the enumerator
+matched the estimate to 1.0005 on a slice of 4.34 million members with unique, sorted keys).
+
+- Size: about 1.0e11 admitted members, of which about 3.3e10 are scorable in both sectors, nearly all at 25 to 45 au.
+  The 15 to 20 au slab admits none, and every member of the 80 to 120 and 120 to 300 au slabs exceeds twice the escape
+  speed, so those slabs leave the family.
+- Cost: the gather scorer takes 1.7e-6 s per member per realization (random images on the GPU, real geometry), so
+  1,000 realizations of the two-sector members take about 5.7e7 s.
+- Route (the owner's standing instruction for the afternoon of 2026-12-21: take the recommended option): the lattice
+  and the covering rule stay, and the wide record scores only through a pattern-stack scorer. Each sector's distinct
+  integer-shift patterns are stacked once over the strip, and a member's score, and each null offset's, is read at its
+  t0 pixel, so a track's per-bin pixels become the rounded t0 pixel plus the rounded shift in place of the rounded
+  position, at most 1 px apart in any bin, the stage 3 construction. Before any wide score, the pattern scorer's
+  largest difference from the gather scorer on a sampled subset, its timing and its projected wall time for 1,000
+  realizations are recorded here.
+- Stop condition: a projected wall time above 7 days on the GPUs available to the session returns the wide record to
+  the owner before any score.
+- Choices the record left open, as the scorer implements them: null offsets by the Euclidean metric (12,660 offsets
+  from 8 to 64 px); the sector 95th null percentile of S taken at each realization's J maximum; the injection J taken
+  over the members near the injected track; the null-offset exclusion tested on 32 sampled base members per slab, so its
+  rejected fraction is a lower bound.

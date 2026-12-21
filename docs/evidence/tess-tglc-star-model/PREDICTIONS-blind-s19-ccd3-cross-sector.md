@@ -123,3 +123,19 @@ deviation of the same member's scores over the other 1,000 realizations (leave o
 above normalized the data out of sample and each null realization in sample, which shrinks the null's tails and
 favors the data. The outcome classes of the wide record's review amendment apply here with J-2, J-3 and the
 discovery standard in place of W-2, W-3 and the same standard.
+
+## Amendments before any score: family size
+
+Committed before any score, injection or null, from score-free measurements on the workstation at
+`blind_s19_ccd3_cross_score.py` commit 72d70143b.
+
+- Size: about 8.0e7 members by Halton volume (admitted fraction 0.533 of its one slab), every member scorable in both
+  sectors; the enumerator emits about 58,000 members per second, about 23 minutes for the family.
+- Cost: at 1.7e-6 s per member per realization, 1,000 realizations take about 1.4e5 s (38 h) on one GPU. The family
+  runs as registered. Realizations may split across GPU hosts; each member's leave-one-out mean and standard
+  deviation then come from per-shard sums of the score and its square, which differ from a single pass only in
+  floating-point summation order.
+- Choices the record left open, as the scorer implements them: null offsets by the Chebyshev metric (16,416 offsets
+  from 8 to 64 px); the sector 95th null percentile of S taken at each realization's J maximum; the injection J taken
+  over the members near the injected track; the null-offset exclusion tested on 32 sampled base members per slab, so its
+  rejected fraction is a lower bound.
