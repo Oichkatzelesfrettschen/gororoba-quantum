@@ -1095,24 +1095,31 @@ class Scorer:
         self.nb, (self.ny, self.nx) = len(sky.times), sky.shape
         self.min_cover = MIN_COVERAGE * self.nb
         if device is None:
-            self.uw = uw
+            self.uw = np.concatenate([uw, np.zeros((1, uw.shape[1]), uw.dtype)])
         else:
             import torch
 
             self.torch = torch
-            self.uw = torch.as_tensor(uw, device=device)
+            self.uw = torch.cat(
+                [torch.as_tensor(uw, device=device), torch.zeros_like(torch.as_tensor(uw[:1], device=device))]
+            )
+        self.pad = len(self.uw) - 1
 
-    def base(self, track):
-        """Flat image index (members, bins) of the rounded track, clamped into the stack."""
-        x = np.clip(np.rint(track[..., 0]), 0, self.nx - 1).astype(np.int64)
-        y = np.clip(np.rint(track[..., 1]), 0, self.ny - 1).astype(np.int64)
+    def base(self, track, cover=None):
+        """Flat image index (members, bins) of the rounded track; a bin off the strip (Sky.on_strip, computed from the
+        track when cover is not given) points at the zero entry that follows the images and reads nothing. A covered bin
+        of a tested member lies at least STRIP_MARGIN px inside, so a shift of at most NULL_MAX_PX px stays on its own
+        row and bin."""
+        cover = self.sky.on_strip(track) if cover is None else cover
+        x = np.rint(np.where(cover, track[..., 0], 0.0)).astype(np.int64)
+        y = np.rint(np.where(cover, track[..., 1], 0.0)).astype(np.int64)
         flat = np.arange(self.nb, dtype=np.int64)[None, :] * (self.ny * self.nx) + y * self.nx + x
+        flat = np.where(cover, flat, self.pad)
         return flat if self.device is None else self.torch.as_tensor(flat, device=self.device)
 
     def scores(self, base, shifts):
         """Robust scores (members, len(shifts)) float32 of the track at each integer shift (dx, dy); NaN without
         coverage."""
-        top = len(self.uw) - 1
         if self.device is None:
             sums = np.empty((3, len(base), len(shifts)), self.uw.dtype)
         else:
@@ -1120,9 +1127,9 @@ class Scorer:
         for j, (dx, dy) in enumerate(shifts):
             off = int(dy) * self.nx + int(dx)
             if self.device is None:
-                g = self.uw[np.clip(base + off, 0, top)]
+                g = self.uw[np.where(base == self.pad, self.pad, base + off)]
             else:
-                g = self.uw[(base + off).clamp(0, top)]
+                g = self.uw[self.torch.where(base == self.pad, self.pad, base + off)]
             sums[0, :, j], sums[1, :, j], sums[2, :, j] = g[..., 0].sum(1), g[..., 1].sum(1), (g[..., 1] > 0).sum(1)
         if self.device is not None:
             sums = sums.cpu().numpy()

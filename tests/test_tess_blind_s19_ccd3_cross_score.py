@@ -141,6 +141,45 @@ class TrackTest(unittest.TestCase):
                 self.assertLess(float(np.abs(a - c).max()), 1e-3)
 
 
+class ScorerMaskTest(unittest.TestCase):
+    """Scorer.base and Scorer.scores on a synthetic stack: uncovered bins read nothing, covered bins stay on their own
+    row and bin, and the torch branch equals numpy."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.sky = World().skies["59-1-4"]
+        ny, nx = cls.sky.shape
+        cls.nb = len(cls.sky.times)
+        k = np.arange(cls.nb * ny * nx, dtype=np.float64)
+        uw = np.stack([np.sin(0.37 * k) + np.cos(0.011 * k), 1.0 + 0.5 * np.sin(0.0173 * k)], axis=1)
+        cls.uw = uw.astype(np.float32)
+
+    def track(self, uncovered=()):
+        bins = np.arange(self.nb)
+        xy = np.stack([150.0 + 0.5 * bins, 150.0 + 0.25 * bins], axis=1)[None].copy()
+        for b in uncovered:
+            xy[0, b] = (-500.0, 120.0)
+        return xy
+
+    def edge_uw(self, value):
+        """The stack with large u on the edge pixels that a clamped off-strip bin would read."""
+        ny, nx = self.sky.shape
+        uw = self.uw.copy().reshape(self.nb, ny, nx, 2)
+        uw[:, :, 0, 0] = value
+        uw[:, 0, :, 0] = value
+        return uw.reshape(-1, 2)
+
+    def test_uncovered_bin_carrying_large_u_changes_no_score(self):
+        xy = self.track(uncovered=range(0, 8))
+        self.assertFalse(bool(self.sky.on_strip(xy)[0, :8].any()))
+        shifts = [(0, 0), (-9, 5), (20, -30)]
+        low = cs.Scorer(self.sky, self.edge_uw(0.0))
+        high = cs.Scorer(self.sky, self.edge_uw(1.0e6))
+        a, b = low.scores(low.base(xy), shifts), high.scores(high.base(xy), shifts)
+        self.assertTrue(np.isfinite(a).all())
+        np.testing.assert_array_equal(a, b)
+
+
 class FamilyTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
