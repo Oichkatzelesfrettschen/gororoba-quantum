@@ -37,6 +37,7 @@ RANDOM_OFFSET_PX = 24
 RANDOM_EXCLUDE_PX = 3
 FORCED_HALF = 1
 INJECT_RADIUS_PX = 2
+CHUNK_MEMBERS = 65536
 
 
 def _ccd():
@@ -62,16 +63,28 @@ def load_dir(directory: Path) -> dict:
         "times": np.load(d / "time.npy").astype(np.float64),
         "origin": json.loads((d / "origin.json").read_text()),
         "params": np.asarray(family["params"], dtype=np.float64),
-        "pixels": np.asarray(family["pixels"], dtype=np.float64),
+        # float32 as stored: a float64 copy of 1.9 million members' tracks is 6 GB, and every use upcasts per chunk.
+        "pixels": np.asarray(family["pixels"]),
     }
 
 
 def interpolate_tracks(pixels: np.ndarray, times: np.ndarray, at: np.ndarray) -> np.ndarray:
-    """Each member's (x, y) track linearly interpolated from the bin times to the times at; (members, len(at), 2)."""
-    out = np.empty((pixels.shape[0], len(at), 2))
-    for m in range(pixels.shape[0]):
-        for axis in range(2):
-            out[m, :, axis] = np.interp(at, times, pixels[m, :, axis])
+    """Each member's (x, y) track linearly interpolated from the bin times to the times at; (members, len(at), 2).
+
+    np.interp's arithmetic, vectorized over members: slope (fp[j+1] - fp[j]) / (xp[j+1] - xp[j]) times (x - xp[j]) plus
+    fp[j] on xp[j] <= x < xp[j+1], fp[j] where x equals xp[j], and the end values outside or at the ends."""
+    xp = np.asarray(times, dtype=np.float64)
+    x = np.asarray(at, dtype=np.float64)
+    fp = np.asarray(pixels, dtype=np.float64)
+    if len(xp) == 1:
+        return np.repeat(fp[:, :1, :], len(x), axis=1)
+    j = np.clip(np.searchsorted(xp, x, side="right") - 1, 0, len(xp) - 2)
+    lo = fp[:, j, :]
+    out = (fp[:, j + 1, :] - lo) / (xp[j + 1] - xp[j])[None, :, None] * (x - xp[j])[None, :, None] + lo
+    exact = x == xp[j]
+    out[:, exact, :] = lo[:, exact, :]
+    out[:, x <= xp[0], :] = fp[:, :1, :]
+    out[:, x >= xp[-1], :] = fp[:, -1:, :]
     return out
 
 
@@ -83,23 +96,37 @@ def build_trials(pixels: np.ndarray, times: np.ndarray, at: np.ndarray, t0: floa
     first-seen order, members_of the member indices of each trial, reference (members, 2) the position at t0, and
     usable the boolean mask of members with a finite track on every bin (the others are dropped).
     """
-    usable = np.isfinite(pixels).all(axis=(1, 2))
-    tracks = np.full((pixels.shape[0], len(at), 2), np.nan)
-    reference = np.full((pixels.shape[0], 2), np.nan)
-    if usable.any():
-        tracks[usable] = interpolate_tracks(pixels[usable], times, at)
-        reference[usable] = interpolate_tracks(pixels[usable], times, np.array([t0]))[:, 0, :]
-    seen: dict[bytes, int] = {}
-    shifts: list[np.ndarray] = []
-    members_of: list[list[int]] = []
-    for m in np.nonzero(usable)[0]:
-        s = np.rint(tracks[m] - reference[m][None, :]).astype(np.int64)
-        key = s.tobytes()
-        if key not in seen:
-            seen[key] = len(shifts)
-            shifts.append(s)
-            members_of.append([])
-        members_of[seen[key]].append(int(m))
+    count = pixels.shape[0]
+    usable = np.zeros(count, dtype=bool)
+    reference = np.full((count, 2), np.nan)
+    rows = []
+    # Members go through in chunks, and only their rounded shifts are kept (int16), so memory stays near the stored
+    # float32 tracks for a family of millions.
+    for a in range(0, count, CHUNK_MEMBERS):
+        part = pixels[a : a + CHUNK_MEMBERS]
+        ok = np.isfinite(part).all(axis=(1, 2))
+        usable[a : a + len(part)] = ok
+        if not ok.any():
+            continue
+        p = part[ok]
+        ref = interpolate_tracks(p, times, np.array([t0]))[:, 0, :]
+        reference[a + np.nonzero(ok)[0]] = ref
+        s = np.rint(interpolate_tracks(p, times, at) - ref[:, None, :])
+        if np.abs(s).max() > np.iinfo(np.int16).max:
+            raise ValueError("a member's shift exceeds the int16 range")
+        rows.append(s.astype(np.int16).reshape(len(p), -1))
+    if not rows:
+        return [], [], reference, usable
+    members = np.nonzero(usable)[0]
+    unique, first, inverse = np.unique(np.concatenate(rows), axis=0, return_index=True, return_inverse=True)
+    order = np.argsort(first, kind="stable")
+    rank = np.empty_like(order)
+    rank[order] = np.arange(len(order))
+    trial_of = rank[np.asarray(inverse).ravel()]
+    shifts = [unique[k].reshape(len(at), 2).astype(np.int64) for k in order]
+    grouped = members[np.argsort(trial_of, kind="stable")]
+    bounds = np.cumsum(np.bincount(trial_of, minlength=len(order)))[:-1]
+    members_of = [g.tolist() for g in np.split(grouped, bounds)]
     return shifts, members_of, reference, usable
 
 

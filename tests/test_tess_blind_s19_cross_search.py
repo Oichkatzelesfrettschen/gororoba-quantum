@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sys
 import unittest
+import unittest.mock
 from pathlib import Path
 
 import numpy as np
@@ -147,3 +148,59 @@ class KernelAndInjectionTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def _old_interp(pixels: np.ndarray, times: np.ndarray, at: np.ndarray) -> np.ndarray:
+    out = np.empty((pixels.shape[0], len(at), 2))
+    for m in range(pixels.shape[0]):
+        for axis in range(2):
+            out[m, :, axis] = np.interp(at, times, np.asarray(pixels[m, :, axis], dtype=np.float64))
+    return out
+
+
+def _old_trials(pixels: np.ndarray, times: np.ndarray, at: np.ndarray, t0: float):
+    usable = np.isfinite(pixels).all(axis=(1, 2))
+    seen: dict[bytes, int] = {}
+    shifts: list[np.ndarray] = []
+    members_of: list[list[int]] = []
+    for m in np.nonzero(usable)[0]:
+        ref = _old_interp(pixels[m : m + 1], times, np.array([t0]))[0, 0]
+        s = np.rint(_old_interp(pixels[m : m + 1], times, at)[0] - ref[None, :]).astype(np.int64)
+        key = s.tobytes()
+        if key not in seen:
+            seen[key] = len(shifts)
+            shifts.append(s)
+            members_of.append([])
+        members_of[seen[key]].append(int(m))
+    return shifts, members_of
+
+
+class ChunkedTrialsTest(unittest.TestCase):
+    """The chunked, vectorized trial construction reproduces the per-member np.interp loop it replaced."""
+
+    def family(self) -> np.ndarray:
+        grid = np.linspace(-3.0, 3.0, 9)
+        tracks = [line(60.0 + 0.37 * a, 30.0 - 0.21 * b, a, b) for a in grid for b in grid]
+        pixels = np.stack(tracks).astype(np.float32)
+        pixels[5, 3, 0] = np.nan
+        return pixels
+
+    def test_interpolation_equals_np_interp_bit_for_bit(self):
+        pixels = self.family()[:40]
+        pixels = pixels[np.isfinite(pixels).all(axis=(1, 2))]
+        reversed_times = 2.0 * T0 - TIMES[::-1] + 0.01
+        for at in (TIMES, reversed_times, np.array([TIMES[0] - 1.0, TIMES[0], T0, TIMES[-1], TIMES[-1] + 1.0])):
+            np.testing.assert_array_equal(cs.interpolate_tracks(pixels, TIMES, at), _old_interp(pixels, TIMES, at))
+
+    def test_trials_and_members_match_the_first_seen_loop(self):
+        pixels = self.family()
+        reversed_times = 2.0 * T0 - TIMES[::-1] + 0.01
+        for at in (TIMES, reversed_times):
+            with unittest.mock.patch.object(cs, "CHUNK_MEMBERS", 7):
+                shifts, members_of, _, usable = cs.build_trials(pixels, TIMES, at, T0)
+            old_shifts, old_members = _old_trials(pixels, TIMES, at, T0)
+            self.assertFalse(usable[5])
+            self.assertEqual(members_of, old_members)
+            self.assertEqual(len(shifts), len(old_shifts))
+            for new, old in zip(shifts, old_shifts, strict=True):
+                np.testing.assert_array_equal(new, old)
