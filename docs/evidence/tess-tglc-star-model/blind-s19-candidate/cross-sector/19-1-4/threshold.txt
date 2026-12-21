@@ -1,0 +1,6 @@
+R	3.2707
+forward_max	3.9831
+trials	113690
+members_usable	1938422
+members_total	1938422
+wall_seconds	213.0

@@ -1,0 +1,138 @@
+{
+ "59-1-4": {
+  "cube": [
+   212,
+   138,
+   519
+  ],
+  "bins": 212,
+  "members": 1938422,
+  "pixels": [
+   1938422,
+   212,
+   2
+  ],
+  "origin": {
+   "sector": 59,
+   "camera": 1,
+   "ccd": 4,
+   "column0": 1208,
+   "row0": 1490
+  },
+  "files": [
+   "cube.npy",
+   "family.npz",
+   "origin.json",
+   "provenance.json",
+   "time.npy",
+   "wcs.txt"
+  ]
+ },
+ "73-1-4": {
+  "cube": [
+   215,
+   171,
+   357
+  ],
+  "bins": 215,
+  "members": 1290942,
+  "pixels": [
+   1290942,
+   215,
+   2
+  ],
+  "origin": {
+   "sector": 73,
+   "camera": 1,
+   "ccd": 4,
+   "column0": 45,
+   "row0": 1418
+  },
+  "files": [
+   "cube.npy",
+   "family.npz",
+   "origin.json",
+   "provenance.json",
+   "time.npy",
+   "wcs.txt"
+  ]
+ },
+ "73-1-3": {
+  "cube": [
+   215,
+   142,
+   183
+  ],
+  "bins": 215,
+  "members": 558391,
+  "pixels": [
+   558391,
+   215,
+   2
+  ],
+  "origin": {
+   "sector": 73,
+   "camera": 1,
+   "ccd": 3,
+   "column0": 1910,
+   "row0": 1466
+  },
+  "files": [
+   "cube.npy",
+   "family.npz",
+   "origin.json",
+   "provenance.json",
+   "time.npy",
+   "wcs.txt"
+  ]
+ },
+ "19-1-4": {
+  "cube": [
+   201,
+   256,
+   257
+  ],
+  "bins": 201,
+  "members": 1938422,
+  "pixels": [
+   1938422,
+   201,
+   2
+  ],
+  "origin": {
+   "sector": 19,
+   "camera": 1,
+   "ccd": 4,
+   "column0": 45,
+   "row0": 1793
+  },
+  "files": [
+   "cube.npy",
+   "family.npz",
+   "origin.json",
+   "provenance.json",
+   "time.npy",
+   "wcs.txt"
+  ]
+ },
+ "frame_check": {
+  "member_params": [
+   33,
+   0,
+   0,
+   0
+  ],
+  "bin": 100,
+  "time": 1828.6619390113965,
+  "distance_px": 0.0958261477672112,
+  "pixel": [
+   71.9041748046875,
+   107.99957275390625
+  ],
+  "expected": [
+   72,
+   108
+  ]
+ },
+ "propagator_and_wcs_vs_solve_ivp_astropy_px": 0.000031987965384561595
+}
