@@ -222,7 +222,7 @@ def sagittas(r_au, name):
 
 def table_rows():
     rows = []
-    to_px_per_hour = 24.0 * ARCSEC_PER_RAD / PIXEL_ARCSEC
+    to_px_per_hour = ARCSEC_PER_RAD / PIXEL_ARCSEC / 24.0
     for r_au in RADII_AU:
         for name in GEOMETRIES:
             delta, rate_min, rate_max = rates(r_au, name)
@@ -238,8 +238,8 @@ def table_rows():
                             cadence,
                             sigma,
                             delta,
-                            rate_min * to_px_per_hour * PIXEL_ARCSEC / 24.0,
-                            rate_max * to_px_per_hour * PIXEL_ARCSEC / 24.0,
+                            rate_min * to_px_per_hour * PIXEL_ARCSEC,
+                            rate_max * to_px_per_hour * PIXEL_ARCSEC,
                             lo_px,
                             hi_px,
                             point_fraction(lo_px, sigma),
