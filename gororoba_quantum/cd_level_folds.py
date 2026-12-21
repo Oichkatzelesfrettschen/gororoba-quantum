@@ -11,17 +11,28 @@ The criterion reads 16 coordinates in place of an exact rank of the 16 x 16 matr
 The theorems need nonnegative squares. Over the complex numbers the algebras of dimension
 2 to 8 split and carry zero divisors; over a finite field of odd order the algebras of
 dimension 4 and 8 always split, and the dimension-2 algebra splits when -1 is a square.
-These functions take rational operands only.
+The rational functions take rational operands only.
+
+Over the prime field F_p, p odd, the levels 0 to 3 fold to three cases: the zero operand
+has nullity equal to its dimension, a nonzero operand of norm sum(x_i^2) = 0 has nullity
+half its dimension (Lean `CayleyDickson.Tower.two_mul_finrank_ker_mulLeft_of_dot_self_eq_zero`
+in gororoba-math `lean/GororobaMath/CayleyDickson/SplitNullCone.lean`), and an operand of
+nonzero norm has nullity 0, since `normInv x * (x * y) = y` (Lean
+`CayleyDickson.Tower.normInv_mul_mul_of_le_three` in
+`lean/GororobaMath/CayleyDickson/AlternativeIdentities.lean`). The mod-p functions take
+integer operands, read as residues.
 """
 
 from __future__ import annotations
 
 from collections.abc import Sequence
 from fractions import Fraction
+from math import isqrt
 
 from cd_core import ExactScalar, left_mult_matrix_exact
 
 FOLDED_DIMENSIONS = frozenset({1, 2, 4, 8, 16})
+SPLIT_DIMENSIONS = frozenset({1, 2, 4, 8})
 
 
 def _rational(vector: Sequence[ExactScalar]) -> list[Fraction]:
@@ -93,3 +104,76 @@ def mutant_pair(vector: Sequence[ExactScalar]) -> tuple[int, int]:
 def nullity_pair(vector: Sequence[ExactScalar]) -> tuple[int, int]:
     """(folded, generic) nullity of one operand, for a pooled comparison."""
     return left_nullity_folded(vector), left_nullity_generic(vector)
+
+
+def _odd_prime(modulus: int) -> int:
+    if (
+        isinstance(modulus, bool)
+        or not isinstance(modulus, int)
+        or modulus < 3
+        or any(modulus % divisor == 0 for divisor in range(2, isqrt(modulus) + 1))
+    ):
+        raise ValueError(f"modulus {modulus!r} must be an odd prime")
+    return modulus
+
+
+def _residues(vector: Sequence[int], modulus: int) -> list[int]:
+    prime = _odd_prime(modulus)
+    dim = len(vector)
+    if dim not in SPLIT_DIMENSIONS:
+        raise ValueError(f"dimension {dim} lies outside levels 0 to 3")
+    for index, value in enumerate(vector):
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise ValueError(f"coordinate {index} must be int, got {value!r}")
+    return [value % prime for value in vector]
+
+
+def left_nullity_folded_mod_p(vector: Sequence[int], modulus: int) -> int:
+    """Nullity of L_x over F_p at levels 0 to 3: the dimension at 0, half of it on the null cone, else 0."""
+    values = _residues(vector, modulus)
+    dim = len(values)
+    if not any(values):
+        return dim
+    if sum(x * x for x in values) % modulus:
+        return 0
+    return dim // 2
+
+
+def left_nullity_generic_mod_p(vector: Sequence[int], modulus: int) -> int:
+    """Nullity of L_x by Gaussian elimination over F_p; the control of the mod-p fold."""
+    values = _residues(vector, modulus)
+    dim = len(values)
+    rows = [[int(entry) % modulus for entry in row] for row in left_mult_matrix_exact(dim, values)]
+    rank = 0
+    for column in range(dim):
+        pivot = next((row for row in range(rank, dim) if rows[row][column]), None)
+        if pivot is None:
+            continue
+        rows[rank], rows[pivot] = rows[pivot], rows[rank]
+        lead = rows[rank]
+        inverse = pow(lead[column], -1, modulus)
+        for row in rows[rank + 1 :]:
+            factor = row[column] * inverse % modulus
+            if factor:
+                for k in range(column, dim):
+                    row[k] = (row[k] - factor * lead[k]) % modulus
+        rank += 1
+    return dim - rank
+
+
+def null_cone_mutant_mod_p(vector: Sequence[int], modulus: int) -> int:
+    """The mod-p fold with the null cone read as invertible; a known-bad control for the tests."""
+    values = _residues(vector, modulus)
+    return len(values) if not any(values) else 0
+
+
+def nullity_pair_mod_p(item: tuple[Sequence[int], int]) -> tuple[int, int]:
+    """(folded, generic) nullity of one operand over F_p, for a pooled comparison."""
+    vector, modulus = item
+    return left_nullity_folded_mod_p(vector, modulus), left_nullity_generic_mod_p(vector, modulus)
+
+
+def mutant_pair_mod_p(item: tuple[Sequence[int], int]) -> tuple[int, int]:
+    """(mutant, generic) nullity of one operand over F_p, for a pooled comparison."""
+    vector, modulus = item
+    return null_cone_mutant_mod_p(vector, modulus), left_nullity_generic_mod_p(vector, modulus)
