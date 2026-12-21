@@ -1121,15 +1121,195 @@ class Scorer:
             off = int(dy) * self.nx + int(dx)
             if self.device is None:
                 g = self.uw[np.clip(base + off, 0, top)]
-                sums[0, :, j], sums[1, :, j], sums[2, :, j] = g[..., 0].sum(1), g[..., 1].sum(1), (g[..., 1] > 0).sum(1)
             else:
                 g = self.uw[(base + off).clamp(0, top)]
-                sums[0, :, j], sums[1, :, j], sums[2, :, j] = g[..., 0].sum(1), g[..., 1].sum(1), (g[..., 1] > 0).sum(1)
+            sums[0, :, j], sums[1, :, j], sums[2, :, j] = g[..., 0].sum(1), g[..., 1].sum(1), (g[..., 1] > 0).sum(1)
         if self.device is not None:
             sums = sums.cpu().numpy()
         su, sw, cnt = sums
         ok = (cnt >= self.min_cover) & (sw > 0)
         return np.where(ok, su / (math.sqrt(self.kappa) * np.sqrt(np.where(ok, sw, 1.0))), np.nan).astype(np.float32)
+
+
+def build_scorers(world: World, device, modes=None, log=print, cubes=None):
+    scorers = {}
+    for key, strip in world.strips.items():
+        started = time.time()
+        cube = strip.cube() if cubes is None or key not in cubes else cubes[key]
+        scorers[key] = Scorer(strip.sky, strip_images(cube, strip.sky.times, modes, device), device)
+        log(f"images {key}: {time.time() - started:.0f} s")
+    return scorers
+
+
+def valid_offsets(metric: str):
+    a = np.arange(-NULL_MAX_PX, NULL_MAX_PX + 1)
+    X, Y = np.meshgrid(a, a, indexing="ij")
+    r = np.hypot(X, Y) if metric == "euclid" else np.maximum(abs(X), abs(Y))
+    keep = (r >= NULL_MIN_PX) & (r <= NULL_MAX_PX)
+    return np.stack([X[keep], Y[keep]], axis=1).astype(np.int64)
+
+
+def draw_offsets(space: Space, count: int, rng, carries=None):
+    """count rigid offset pairs (dx59, dy59, dx73, dy73): each sector's offsets drawn without replacement from the valid
+    ones, a pair that carries a moved member onto an unmoved member's track redrawn. Returns (offsets, rejected)."""
+    pool = valid_offsets(space.metric)
+    order = {s: rng.permutation(len(pool)) for s in (59, 73)}
+    taken, rejected = 0, 0
+    out: list = []
+    while len(out) < count:
+        if taken >= len(pool):
+            raise ValueError("the valid offsets are exhausted")
+        o59, o73 = pool[order[59][taken]], pool[order[73][taken]]
+        taken += 1
+        if carries is not None and carries(o59, o73):
+            rejected += 1
+            continue
+        out.append(np.concatenate([o59, o73]))
+    return np.array(out), rejected
+
+
+class Family:
+    """A family directory: per-slab parameters, keys and strip codes (memory-mapped), and its lattices."""
+
+    def __init__(self, directory: Path):
+        self.dir = Path(directory)
+        self.info = json.loads((self.dir / "family.json").read_text())
+        self.slabs = []
+        for i, s in enumerate(self.info["slabs"]):
+            if not s["members"]:
+                continue
+            stem = self.dir / f"slab-{i:02d}"
+            self.slabs.append(
+                {
+                    "slab": i,
+                    "lat": Lattice(np.array(s["generators"]), s["lattice_lo"], s["lattice_box"]),
+                    "params": np.load(f"{stem}.params.npy", mmap_mode="r"),
+                    "keys": np.load(f"{stem}.keys.npy", mmap_mode="r"),
+                    "codes": np.load(f"{stem}.strips.npy", mmap_mode="r"),
+                }
+            )
+
+    def chunks(self, size=CHUNK):
+        for s in self.slabs:
+            for a in range(0, len(s["params"]), size):
+                yield s, a, min(a + size, len(s["params"]))
+
+
+class Exclusion:
+    """The null exclusion: can a rigid offset pair move some member onto an unmoved member's track in both sectors.
+
+    For each base member (evenly spaced tested-in-both members of every slab) the linear response of its tracks to a
+    step along each lattice axis gives the lattice displacement that best reproduces the pair; the floor and ceiling
+    lattice points about it (one more cell on each side for four parameters) are the candidate partners, kept when they
+    are members, and the claim is checked on real tracks: every covered bin of both sectors within EXCLUDE_PX of the
+    moved track. This is a bounded search, not an exhaustive one: a moved member that no sampled base reaches, or a
+    partner outside the candidate cells (the least-squares displacement is poorly conditioned along weakly responding
+    directions), escapes the check, so the rejected fraction is a lower bound."""
+
+    def __init__(self, world: World, family: Family, device, bases_per_slab=32):
+        self.world, self.device = world, device
+        self.entries = []
+        for s in family.slabs:
+            codes = unpack_codes(np.asarray(s["codes"]))
+            rows = np.flatnonzero((codes[59] > 0) & (codes[73] > 0))
+            if not len(rows):
+                continue
+            pick = rows[np.linspace(0, len(rows) - 1, min(bases_per_slab, len(rows))).round().astype(int)]
+            for r in pick:
+                n = s["lat"].decode(np.array([s["keys"][r]]))[0]
+                entry = self.entry(s, n, {k: int(v[r]) for k, v in codes.items()})
+                if entry is not None:
+                    self.entries.append(entry)
+
+    def entry(self, s, n, codes):
+        world, frame, lat = self.world, self.world.frame, s["lat"]
+        dims = len(n)
+        steps = np.vstack([np.zeros((1, dims), np.int64), np.eye(dims, dtype=np.int64), -np.eye(dims, dtype=np.int64)])
+        # One lattice cell along a capped axis can span the whole cube, so the probes may leave it: the derivative is
+        # taken
+        # on the extrapolated parameters.
+        probes = frame.params_from_unit(s["slab"], lat.unit(n[None, :] + steps))
+        if not np.isfinite(probes).all():
+            return None
+        tracks, jac = {}, []
+        for sector in (59, 73):
+            sky = world.skies[world.space.strips[sector][codes[sector] - 1]]
+            t = sky.track(frame, probes, self.device)
+            tracks[sector] = (sky, t[0])
+            jac.append(((t[1 : 1 + dims] - t[1 + dims :]) / 2.0).reshape(dims, -1).T)
+        return {"slab": s, "n": n, "tracks": tracks, "A": jac}
+
+    def carries(self, o59, o73) -> bool:
+        frame = self.world.frame
+        for e in self.entries:
+            dims = len(e["n"])
+            offsets = {59: np.asarray(o59, np.float64), 73: np.asarray(o73, np.float64)}
+            A = np.vstack(e["A"])
+            b = np.concatenate([np.tile(offsets[s], len(e["A"][i]) // 2) for i, s in enumerate((59, 73))])
+            dn = np.linalg.lstsq(A, b, rcond=None)[0]
+            reach = 2 if dims <= 4 else 1
+            combos = (
+                np.array(np.meshgrid(*[list(range(1 - reach, reach + 1))] * dims, indexing="ij")).reshape(dims, -1).T
+            )
+            part = e["n"][None, :] + np.floor(dn)[None, :].astype(np.int64) + combos
+            lat, K = e["slab"]["lat"], e["slab"]["keys"]
+            part = part[lat.inside(part)]
+            if not len(part):
+                continue
+            keys = lat.encode(part)
+            pos = np.minimum(np.searchsorted(K, keys), len(K) - 1)
+            pos = pos[K[pos] == keys]
+            if not len(pos):
+                continue
+            P = np.asarray(e["slab"]["params"][pos])
+            good = np.ones(len(pos), bool)
+            for sector, (sky, base) in e["tracks"].items():
+                gap = np.linalg.norm(sky.track(frame, P, self.device) - (base + offsets[sector])[None], axis=2)
+                good &= np.max(np.where(sky.on_strip(base[None])[0][None], gap, 0.0), axis=1) <= EXCLUDE_PX
+            if good.any():
+                return True
+        return False
+
+
+# ---- statistics ---------------------------------------------------------------------------------------------------
+
+
+def loo_normalize(X):
+    """X (members, columns) scores of one sector, NaN where untested: every column standardized by the mean and standard
+    deviation of the same member's other columns (leave one out). NaN where the member has fewer than
+    STAT_MIN_SAMPLES samples."""
+    valid = np.isfinite(X)
+    N = valid.sum(axis=1).astype(np.float64)
+    mean = np.where(N > 0, np.nansum(X, axis=1, dtype=np.float64) / np.maximum(N, 1), np.nan)
+    c = np.where(valid, X - mean[:, None], 0.0)
+    Q = (c * c).sum(axis=1)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        var_loo = (Q[:, None] - c * c * (N / (N - 1))[:, None]) / (N - 2)[:, None]
+        return np.where(
+            valid & (var_loo > 1e-12) & (N >= STAT_MIN_SAMPLES)[:, None],
+            c * (N / (N - 1))[:, None] / np.sqrt(var_loo),
+            np.nan,
+        )
+
+
+def joint(z59, z73):
+    """J = (S59 + S73) / sqrt(2) where both sectors score, else NaN (members scorable in one sector are not in J)."""
+    return np.where(
+        np.isfinite(z59) & np.isfinite(z73), (np.nan_to_num(z59) + np.nan_to_num(z73)) / math.sqrt(2.0), np.nan
+    )
+
+
+def single(z59, z73):
+    """The secondary statistics: S59 of members scorable in sector 59 only, S73 of those in sector 73 only."""
+    return np.where(np.isfinite(z73), np.nan, z59), np.where(np.isfinite(z59), np.nan, z73)
+
+
+def nanmax_cols(J):
+    """Largest finite value of each column and its row (NaN and -1 for an empty column)."""
+    filled = np.where(np.isfinite(J), J, -np.inf)
+    row = filled.argmax(axis=0)
+    best = filled[row, np.arange(J.shape[1])]
+    return np.where(np.isfinite(best), best, np.nan), np.where(np.isfinite(best), row, -1)
 
 
 def sector_scores(world: World, scorers, P, packed, shifts59, shifts73, tracks=None):
