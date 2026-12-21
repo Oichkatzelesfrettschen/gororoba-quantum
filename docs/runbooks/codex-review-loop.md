@@ -4,16 +4,35 @@ Hosted review runs in a fixed order, each stage at most once per PR: Codex,
 then the owner (AGENTS.md, "Reviews and merges"). No Copilot review is
 requested, assigned or watched on any PR (owner, 2026-11-17).
 
+The review scripts live in `workspace/` of the private gororoba-infrastructure
+repository, and every `workspace/` path below names a file there. Each script
+reads the repository from the `origin` of the current directory, so run it from
+this repository's checkout or worktree, with `INFRA` set to the
+gororoba-infrastructure checkout:
+
+```sh
+"${PYTHON:-python3}" "$INFRA/workspace/codex_usage.py" && gh pr ready PR
+sh "$INFRA/workspace/codex_review_request.sh" PR
+sh "$INFRA/workspace/codex_review_wait.sh" PR 3600 LOG
+```
+
+`codex_usage.py` runs before `gh pr ready`, because the Codex app can start a
+round when a draft turns ready. It exits 0 when more than 25% of the shared
+Codex usage remains, 3 at or below that, and 4 when the reading is unknown. On 3
+or 4 the PR stays a draft, and the owner decides how it proceeds.
+
 Codex, the chatgpt-codex-connector app, reviews only on request: an issue
 comment `@Codex review` asks for a review of the current head; the mention
 carries the capital C by the owner's ruling of 2026-11-15
 ([codex-review-stalls.md](codex-review-stalls.md) holds the measurements).
 The operator
 requests one when the PR is a merge candidate, through
-`scripts/codex_review_request.sh PR`: it refuses a request when the PR's own
+`workspace/codex_review_request.sh PR`: it refuses a request when the PR's own
 diff (`git patch-id --verbatim` of merge-base..head against current main,
 without context lines) equals the last reviewed head's, so a merge of main
-earns none, and when a round was already requested. When the Codex app reports exhausted code-review
+earns none, when a round was already requested, and when `codex_usage.py` exits
+3 or 4. On an unknown reading (exit 4) the owner's word admits the request
+through `CODEX_REVIEW_UNKNOWN_USAGE=proceed`. When the Codex app reports exhausted code-review
 quota, the owner decides how the PR proceeds. A round that never completes
 follows [codex-review-stalls.md](codex-review-stalls.md).
 
@@ -26,24 +45,27 @@ follows [codex-review-stalls.md](codex-review-stalls.md).
   Review: Didn't find any major issues" with a reviewed commit matching the PR
   head, or adds an app-owned `+1` reaction after the completed summary update
   for the current head. A prior reaction cannot qualify a later review round.
-- *Status tool.* `scripts/codex_review_status.sh PR...` prints each PR's head,
+- *Status tool.* `workspace/codex_review_status.sh PR...` prints each PR's head,
   summary head, review state, and head-bound clean signal, then every unresolved
   thread with its root comment id and full body. It accepts comments and
   reactions only from the stable app and bot identities, requires the clean
   comment to follow the current review request and the reaction to occur
   strictly after the completed summary update. It paginates every issue,
   reaction, thread, and thread-comment connection, then re-reads the head and
-  PR update marker, and summary to reject a changing snapshot.
+  PR update marker, and summary to reject a changing snapshot. While the newest
+  request is unanswered the verdict stays `pending`, and threads of the earlier
+  round print below it. A usage-limit reply of the bot newer than that request
+  reads `verdict=quota-limit`.
 
 ## One round, per PR
 
 1. Wait until the Codex review completes: its summary stops reading
-   Running. `scripts/codex_review_wait.sh PR DEADLINE LOG` waits on the
+   Running. `workspace/codex_review_wait.sh PR DEADLINE LOG` waits on the
    review and the checks and repeats a request once when a round shows no
    result after 600 s, since up to one request in seven gets no result from the
    service ([codex-review-stalls.md](codex-review-stalls.md)).
    Then read every unresolved thread
-   in full from `codex_review_status.sh` or the GraphQL thread connection.
+   in full from `workspace/codex_review_status.sh` or the GraphQL thread connection.
    Threads can arrive between rounds and attach to the newest commit, so the
    open-thread list,
    not memory of the last round, is the work queue.
@@ -64,14 +86,14 @@ follows [codex-review-stalls.md](codex-review-stalls.md).
    - `Fixed in <commit>`
    - `Refuted:` followed by the refuting source line
    - `Boundary:` followed by the documented limit and the follow-up issue
-5. Run `scripts/resolve_answered_threads.sh PR`. It resolves only threads
+5. Run `workspace/resolve_answered_threads.sh PR`. It resolves only threads
    carrying a reply from the authenticated operator that begins with one of
    those markers, and lists every other open thread as unanswered. A comment
    such as "will fix" or a question resolves nothing. Never resolve a thread
    whose finding has not been read and answered.
 6. The Codex round ends when every thread is answered and resolved; a round
    that produced no thread ends at once. The push that fixed its findings
-   earns no second Codex request: `scripts/codex_review_request.sh PR`
+   earns no second Codex request: `workspace/codex_review_request.sh PR`
    refuses one and names the owner.
 7. Report to the owner: the head, the checks, each reviewer's findings and
    their dispositions, and anything left open. The owner decides the merge
@@ -102,7 +124,7 @@ A PR merges after this sequence:
 2. Codex reviews the head once; every thread is fixed, refuted or
    bounded and resolved (One round
    above). A merge of main or a regenerated view earns no request:
-   `scripts/codex_review_wait.sh PR DEADLINE LOG 600 REVIEWED_HEAD` names
+   `workspace/codex_review_wait.sh PR DEADLINE LOG 600 REVIEWED_HEAD` names
    the head that round reviewed, accepts its verdict, waits on the current
    head's checks and requests nothing (the plain form treats a new head as an
    unreviewed round and re-requests after the stall interval).
@@ -111,7 +133,7 @@ A PR merges after this sequence:
 4. GitHub reports mergeable_state clean. While a PR's mergeable_state is
    `dirty`, GitHub starts no new `pull_request`-triggered run (a
    `workflow_dispatch` run still can), so a wait loop exits on `dirty`
-   (`scripts/codex_review_wait.sh` exit 4), merges main, and waits again
+   (`workspace/codex_review_wait.sh` exit 4), merges main, and waits again
    rather than polling for checks that never start.
 5. The owner, consulted with the report of step 8 above, says to merge.
 

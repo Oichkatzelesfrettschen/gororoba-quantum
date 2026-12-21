@@ -14,18 +14,25 @@ request showed Running for 82 minutes, and the `@Codex review` that followed
 on the next head was picked up within 13 seconds and showed Running for 82
 minutes more with no result, so the capital letter alone did not complete
 that round.
-`scripts/codex_review_wait.sh` applies that remedy: it waits for the round and
+`workspace/codex_review_wait.sh` in the private gororoba-infrastructure
+repository applies that remedy: it waits for the round and
 the head's check runs, sends one repeated request when a round shows no result
-600 seconds after it started, and stops with exit 5 when the repeated request
-also stalls, which leaves the next step to the owner.
+600 seconds after it started and the usage gate admits it, and stops with
+exit 5 when the repeated request also stalls, which leaves the next step to the owner.
 
 ```sh
-sh scripts/codex_review_wait.sh PR 3600 LOG
+sh "$INFRA/workspace/codex_review_wait.sh" PR 3600 LOG
 ```
 
+`INFRA` names the gororoba-infrastructure checkout, and the script runs from
+this repository's checkout ([codex-review-loop.md](codex-review-loop.md)).
 The script exits 0 when the review of the head and every check run on it have
 completed, 2 at the deadline, 3 after five consecutive poll failures, 4 when
-the pull request conflicts with its base and 5 on a second stall. A conflicting
+the pull request conflicts with its base, 5 on a second stall, 6 when the bot
+replies that its usage limit is reached and 7 when the usage gate refuses the
+repeated request. After 6 or 7 it posts no further request, and the owner decides
+how the pull request proceeds. A failed check prints one
+`check failed: NAME CONCLUSION` line at the first poll that sees it. A conflicting
 pull request gets no merge commit and no check runs from GitHub, so it waits
 on a merge of the base, which the operator pushes, rather than on a review.
 
