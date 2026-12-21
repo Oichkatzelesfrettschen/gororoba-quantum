@@ -7,18 +7,18 @@ PREDICTIONS-blind-s19-ccd3-cross-sector-wide.md (wide), each with its amendments
   family ROOT BINNED19 --record=narrow|wide OUT
       build the family (parameters only, float64) under OUT, with the sector 19 admission, the lattice rule, the
       covering quantiles and the tested-strip classes of every member; writes OUT/family.json
-  null-timing ROOT FAMILY SEED
+  null-timing ROOT FAMILY --seed=SEED
       score the family at one null realization and print the seconds and the projected seconds for 1,000
-  null ROOT FAMILY SEED [--count=N]
+  null ROOT FAMILY --seed=SEED [--count=N]
       N null realizations (1,000): offsets, per-member normalization statistics and the maximum J of each realization
-  inject ROOT FAMILY SEED FLUX N
+  inject ROOT FAMILY --seed=SEED FLUX N
       N off-lattice test orbits carrying FLUX e/s, each in its own copy of the strips, scored like the data
-  score ROOT FAMILY SEED
+  score ROOT FAMILY --seed=SEED
       the observed J of every member and its p-value against the null of SEED
 
 ROOT holds one directory per strip (59-1-3, 59-1-4, 73-1-3, 73-1-4) with cube.npy (bins, ny, nx), time.npy (BTJD bin
 centers), origin.json (one-based CCD column0 and row0 of strip pixel (0, 0)), wcs.txt and provenance.json.
-BINNED19 is the binned sector 19 CCD 3 field (time.npy, wcs.txt). SEED is qrng:<draw>#<index>.
+BINNED19 is the binned sector 19 CCD 3 field (time.npy, wcs.txt). SEED is qrng:<draw>#<index> (never a default).
 
 Family. Six parameters (distance d au, tangential offsets a and b in grid steps, position offsets px and py in pixels at
 t0, radial velocity vr au/day) fix a heliocentric two-body orbit through TESS at t0 plus d along the line of sight of
@@ -555,6 +555,8 @@ class World:
             times19, weighted = z["times"], z["weighted"]
             wcs19, bins19 = cd.load_wcs(out / "field19"), len(times19)
         else:
+            if binned is None:
+                raise ValueError("BINNED19 is required without a saved field")
             times19, wcs19, bins19 = field19(binned)
             weighted = None
         probe = {}
@@ -566,6 +568,8 @@ class World:
         self.frame = Frame(space, times19, wcs19, self.tables[19])
         full19 = Sky("19", 19, times19, wcs19, (2048, 2048), self.tables[19])
         if weighted is None:
+            if binned is None:
+                raise ValueError("BINNED19 is required without a saved field")
             weighted = weighted_bins19(binned, self.frame, full19)
             (out / "field19").mkdir(exist_ok=True)
             (out / "field19" / "wcs.txt").write_text((binned / "wcs.txt").read_text())
@@ -695,7 +699,8 @@ def enumerate_slab(frame: Frame, slab: int, lat: Lattice, sky19: Sky, ref, devic
 def admitted_halton(frame: Frame, sky19: Sky, ref, count, device, start=0, batch=1 << 14):
     """The first count Halton points of the whole parameter space whose sector 19 track is admitted (params, count
     drawn)."""
-    out, drawn, index = [], 0, start
+    out: list[np.ndarray] = []
+    drawn, index = 0, start
     while sum(len(o) for o in out) < count:
         P = frame.params_global(halton(batch, frame.space.dims, index))
         index += batch
@@ -798,13 +803,13 @@ def covering_slab(world: World, lat: Lattice, P, K, orbits, device, group=64):
     distance)}."""
     frame = world.frame
     u = frame.unit_from_params(frame.slab_of(orbits[0, 0]), orbits)
-    out = {key: [] for key in world.skies}
+    out: dict[str, list] = {key: [] for key in world.skies}
     for a in range(0, len(orbits), group):
         sub = orbits[a : a + group]
         pos, found = neighbor_candidates(lat, u[a : a + group], K)
         orb, col = np.nonzero(found)
         tr = all_tracks(world, sub, device)
-        cand = all_tracks(world, P[pos[orb, col]], device) if len(orb) else None
+        cand = all_tracks(world, P[pos[orb, col]], device) if len(orb) else {}
         for key, sky in world.skies.items():
             cover = sky.on_strip(tr[key])
             best = np.full(len(sub), np.inf)
@@ -936,7 +941,7 @@ def family_cmd(
     test, drawn = admitted_halton(frame, sky19, ref, orbits, device)
     np.save(out / "test-orbits.npy", test)
     slab_of = frame.slab_of(test[:, 0])
-    best = {k: [] for k in world.skies}
+    best: dict[str, list] = {k: [] for k in world.skies}
     for slab, info in enumerate(slabs):
         sel = np.flatnonzero(slab_of == slab)
         if not len(sel) or not info["members"]:
@@ -1095,7 +1100,8 @@ def draw_offsets(space: Space, count: int, rng, carries=None):
     ones, a pair that carries a moved member onto an unmoved member's track redrawn. Returns (offsets, rejected)."""
     pool = valid_offsets(space.metric)
     order = {s: rng.permutation(len(pool)) for s in (59, 73)}
-    taken, rejected, out = 0, 0, []
+    taken, rejected = 0, 0
+    out: list = []
     while len(out) < count:
         if taken >= len(pool):
             raise ValueError("the valid offsets are exhausted")
@@ -1443,7 +1449,7 @@ def data_row(out: Path, slab: int, row: int):
 
 def shape_interval(famdir: Path, record: str, tag: str):
     """Central 95 percent of the stamp widths of the recovered power injections, per sector."""
-    widths = {59: [], 73: []}
+    widths: dict[int, list] = {59: [], 73: []}
     for flux, level in POWER.get(record, ()):
         path = famdir / f"injections-{flux:g}-{tag}.tsv"
         if not path.exists():
@@ -1597,26 +1603,26 @@ def main(argv=None):
         p = sub.add_parser(name)
         p.add_argument("root", type=Path)
         p.add_argument("family", type=Path)
-        p.add_argument("seed")
+        qrng_seeds.add_seed_argument(p, "--seed", required=True, help="qrng:<draw>#<index>")
         if name == "null":
             p.add_argument("--count", type=int, default=1000)
     i = sub.add_parser("inject")
     i.add_argument("root", type=Path)
     i.add_argument("family", type=Path)
-    i.add_argument("seed")
+    qrng_seeds.add_seed_argument(i, "--seed", required=True, help="qrng:<draw>#<index>")
     i.add_argument("flux", type=float)
     i.add_argument("n", type=int)
     a = parser.parse_args(argv)
     if a.cmd == "family":
         family_cmd(a.root, a.binned, a.record, a.out)
     elif a.cmd == "null-timing":
-        null_timing_cmd(a.root, a.family, a.seed)
+        null_timing_cmd(a.root, a.family, a.seed_source)
     elif a.cmd == "null":
-        null_cmd(a.root, a.family, a.seed, a.count)
+        null_cmd(a.root, a.family, a.seed_source, a.count)
     elif a.cmd == "score":
-        print(json.dumps(score_cmd(a.root, a.family, a.seed), indent=1, sort_keys=True))
+        print(json.dumps(score_cmd(a.root, a.family, a.seed_source), indent=1, sort_keys=True))
     else:
-        inject_cmd(a.root, a.family, a.seed, a.flux, a.n)
+        inject_cmd(a.root, a.family, a.seed_source, a.flux, a.n)
 
 
 if __name__ == "__main__":
