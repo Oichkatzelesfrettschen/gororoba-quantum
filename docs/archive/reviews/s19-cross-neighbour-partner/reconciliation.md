@@ -23,3 +23,11 @@ attempts on the PR 1332 brief ended on free limits or missing variants.
 | "fails without the guard" was stated without a run | survives: the test was run against the module at 827e8ed1a and fails there (one failure); the row cites it (34b82a7a7) |
 | The PR body still said the local reviewer tier had not run | survives: body rewritten with the review route and the rebuild as the owner's call |
 | Rebuild-or-keep for the recorded 57 | boundary: the owner chose to keep the recorded counts with the correction note, then one hosted Codex round and merge |
+
+## Hosted Codex round
+
+One round on 2a08c618c.
+
+| Finding | Disposition |
+|---|---|
+| P1: the new companion-test loop runs its chunks serially, against the CPU-loop rule | survives: `partner_ok` dispatches index chunks through `parallel.ordered_map`; workers memory-map the tracks from a temporary directory under the cutout root (3b8663f19), with a pool-versus-one-chunk test |
