@@ -167,7 +167,7 @@ so the rule holds for all members: measured from the stored pixels and from raw 
 whose companion has a bin stored as NaN, the largest companion gap is 0.897 px.
 
 The check searched a k-d tree over four anchor bins per cutout without the mask. The 57 are corner members of the
-parameter cube (distance within 0.003 of the 31.5 au edge, radial fraction below -0.98, east offset above 0.88) that
+parameter cube (distance 31.50 to 31.57 au, radial fraction -0.996 to -0.981 of the bound, east offset +0.44 to +0.50 step) that
 lie about 494 px off the sector 73 CCD 3 cutout at its first bin; there the companion gap is 1.001 to 1.045 px, past the
 1.0 px search radius, so the search returned no candidate. `neighbour_ok` now tests the companion first on the member's
 masked bins and searches only for the members that test leaves open
