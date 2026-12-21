@@ -480,3 +480,5 @@ separates the replay from the prospective calibration.
 The [historical control verdict](pilot-verdict.md) scores the recovered
 forecasts against the retained pilot report. The [field selection review](../../archive/reviews/field-selection/record.md)
 separates the null and injection checks from the recovery decision.
+
+[Fast-mover trailing table](fast-movers/trailing-table.tsv) ([probe](fast_mover_trailing.py)) tabulates, for 2 to 30 au at opposition and quadrature, the apparent rate, trail length in pixels per 30 min and 3 h cadence, the S/N a point or trail-matched kernel keeps, and the 25-day track curvature; [PREDICTIONS-fast-movers-s19.md](PREDICTIONS-fast-movers-s19.md) drafts a fast-mover search of sector 19 camera 1 CCD 4 from it (proposed targets, no search run): beyond 15 au a 3 h bin keeps at least 0.88 of the S/N, and the 80-column margin is the binding limit.
