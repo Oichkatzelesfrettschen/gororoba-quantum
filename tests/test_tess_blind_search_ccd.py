@@ -77,7 +77,9 @@ class ShellTests(unittest.TestCase):
         best = fused["shell_robust"]
         np.testing.assert_array_equal(fused["robust"], best.max(0))
         winner = best.argmax(0)
-        for y, x in [(0, 0), (10, 20), (30, 40), (49, 63)]:
+        live = np.argwhere(np.isfinite(fused["robust"]))
+        self.assertGreater(len(live), 100)
+        for y, x in live[:: len(live) // 7]:
             self.assertEqual(fused["trial_r"][y, x], fused["shell_trial"][winner[y, x], y, x])
             self.assertEqual(shells[fused["trial_r"][y, x]], winner[y, x])
         self.assertGreater(int(np.sum(np.isfinite(best).any((1, 2)))), 1)
