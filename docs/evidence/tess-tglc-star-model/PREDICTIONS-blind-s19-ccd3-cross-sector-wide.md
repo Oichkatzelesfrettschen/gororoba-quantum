@@ -72,3 +72,27 @@ strips, at 0.45, 0.68, 0.91 and 1.36 e/s along 16 members spread evenly over the
 Distances below 15 or above 80 au, speeds above twice escape (hyperbolic excess above about 12 km/s at 36 au,
 interstellar speeds among them), tangential rates more than half a grid step from the peak's, and tracks outside the
 strips stay untested. Sectors 47, 60, 72 and 86, which the wide census also reaches, are left for a later record.
+
+## Amendments before any score
+
+Committed after the strip fetch began and before any score, injection or null is computed.
+
+- Calibration: the registered bins 100 to 103 fall in sector 59's orbit gap and hold no accepted frame in either cube,
+  so that comparison was empty. Bins 20 to 23 replace them: the strip reader equals the retained TESScut cube bit for
+  bit over 71,622 pixels (largest difference 0.0, identical finite pattern), with the same 11,142 frames, 10,623
+  accepted, 212 bins and first-bin time. After the fetch, each strip's overlap with the three retained TESScut cubes
+  (sector 59 CCD 4, sector 73 CCDs 3 and 4) is compared for values, bin times, WCS pixel positions and accepted
+  counts (8,152 for sector 73), and the results report every difference.
+- Scored members: the strips reach the science area's column edges, so a rigid offset can move a track off the data.
+  A member is scored in a sector only where every covered bin of its track lies at least 64 px inside the strip;
+  elsewhere that sector is untested for the member, and the results count the members tested in both sectors, in one,
+  and in neither. Offsets stay within 64 px (about 12,700 integer offsets from 8 to 64 px), so a moved scored track
+  keeps its coverage.
+- Density: set by a covering requirement, not a member budget. On 3,000 Halton test orbits drawn in the admitted
+  parameter space, the worst-bin distance to the nearest member has a median at or below 1 px and a 90th percentile at
+  or below 1.5 px in each strip. A family that cannot meet it on the available hardware is reported with its achieved
+  covering, and the test then counts as a bound.
+- Injections: drawn from those off-lattice test orbits, not from members, so the recovery includes the covering loss.
+- Size check: one null realization over the scored family is timed before the full null. If 1,000 realizations need
+  more than 24 GPU-hours on the build host and the workstation together, the null uses the largest count N that fits;
+  p is then reported to 1/(N + 1), and the discovery standard at 0.001 is unreachable when N is below 999.
