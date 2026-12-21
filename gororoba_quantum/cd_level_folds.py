@@ -20,12 +20,14 @@ in gororoba-math `lean/GororobaMath/CayleyDickson/SplitNullCone.lean`), and an o
 nonzero norm has nullity 0, since `normInv x * (x * y) = y` (Lean
 `CayleyDickson.Tower.normInv_mul_mul_of_le_three` in
 `lean/GororobaMath/CayleyDickson/AlternativeIdentities.lean`). The mod-p functions take
-integer operands, read as residues.
+integer operands, read as residues, and a modulus given as an int or as an `OddPrime`,
+which runs the primality test once for a batch over one field.
 """
 
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from fractions import Fraction
 
 from cd_core import ExactScalar, left_mult_matrix_exact
@@ -142,36 +144,46 @@ def _odd_prime(modulus: int) -> int:
     return modulus
 
 
-def _residues(vector: Sequence[int], modulus: int) -> list[int]:
-    prime = _odd_prime(modulus)
+@dataclass(frozen=True)
+class OddPrime:
+    """An odd prime below 2**64, tested once at construction; the mod-p functions skip the test for it."""
+
+    value: int
+
+    def __post_init__(self) -> None:
+        _odd_prime(self.value)
+
+
+def _residues(vector: Sequence[int], modulus: int | OddPrime) -> tuple[list[int], int]:
+    prime = modulus.value if isinstance(modulus, OddPrime) else _odd_prime(modulus)
     dim = len(vector)
     if dim not in SPLIT_DIMENSIONS:
         raise ValueError(f"dimension {dim} lies outside levels 0 to 3")
     for index, value in enumerate(vector):
         if isinstance(value, bool) or not isinstance(value, int):
             raise ValueError(f"coordinate {index} must be int, got {value!r}")
-    return [value % prime for value in vector]
+    return [value % prime for value in vector], prime
 
 
-def left_nullity_folded_mod_p(vector: Sequence[int], modulus: int) -> int:
+def left_nullity_folded_mod_p(vector: Sequence[int], modulus: int | OddPrime) -> int:
     """Nullity of L_x over F_p at levels 0 to 3: the dimension at 0, half of it on the null cone, else 0."""
-    values = _residues(vector, modulus)
+    values, prime = _residues(vector, modulus)
     dim = len(values)
     if not any(values):
         return dim
-    if sum(x * x for x in values) % modulus:
+    if sum(x * x for x in values) % prime:
         return 0
     return dim // 2
 
 
-def left_nullity_generic_mod_p(vector: Sequence[int], modulus: int) -> int:
+def left_nullity_generic_mod_p(vector: Sequence[int], modulus: int | OddPrime) -> int:
     """Nullity of L_x by Gaussian elimination over F_p; the control of the mod-p fold."""
-    values = _residues(vector, modulus)
+    values, prime = _residues(vector, modulus)
     dim = len(values)
     matrix = left_mult_matrix_exact(dim, values)
     if any(entry.denominator != 1 for row in matrix for entry in row):
         raise ValueError("left multiplication of integer residues gave a non-integral entry")
-    rows = [[entry.numerator % modulus for entry in row] for row in matrix]
+    rows = [[entry.numerator % prime for entry in row] for row in matrix]
     rank = 0
     for column in range(dim):
         pivot = next((row for row in range(rank, dim) if rows[row][column]), None)
@@ -179,29 +191,29 @@ def left_nullity_generic_mod_p(vector: Sequence[int], modulus: int) -> int:
             continue
         rows[rank], rows[pivot] = rows[pivot], rows[rank]
         lead = rows[rank]
-        inverse = pow(lead[column], -1, modulus)
+        inverse = pow(lead[column], -1, prime)
         for row in rows[rank + 1 :]:
-            factor = row[column] * inverse % modulus
+            factor = row[column] * inverse % prime
             if factor:
                 for k in range(column, dim):
-                    row[k] = (row[k] - factor * lead[k]) % modulus
+                    row[k] = (row[k] - factor * lead[k]) % prime
         rank += 1
     return dim - rank
 
 
-def null_cone_mutant_mod_p(vector: Sequence[int], modulus: int) -> int:
+def null_cone_mutant_mod_p(vector: Sequence[int], modulus: int | OddPrime) -> int:
     """The mod-p fold with the null cone read as invertible; a known-bad control for the tests."""
-    values = _residues(vector, modulus)
+    values, _ = _residues(vector, modulus)
     return len(values) if not any(values) else 0
 
 
-def nullity_pair_mod_p(item: tuple[Sequence[int], int]) -> tuple[int, int]:
+def nullity_pair_mod_p(item: tuple[Sequence[int], int | OddPrime]) -> tuple[int, int]:
     """(folded, generic) nullity of one operand over F_p, for a pooled comparison."""
     vector, modulus = item
     return left_nullity_folded_mod_p(vector, modulus), left_nullity_generic_mod_p(vector, modulus)
 
 
-def mutant_pair_mod_p(item: tuple[Sequence[int], int]) -> tuple[int, int]:
+def mutant_pair_mod_p(item: tuple[Sequence[int], int | OddPrime]) -> tuple[int, int]:
     """(mutant, generic) nullity of one operand over F_p, for a pooled comparison."""
     vector, modulus = item
     return null_cone_mutant_mod_p(vector, modulus), left_nullity_generic_mod_p(vector, modulus)
