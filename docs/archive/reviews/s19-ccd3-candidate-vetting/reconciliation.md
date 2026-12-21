@@ -34,3 +34,15 @@ inline (nemotron-3.5-super-vl-120b; claims 2 to 4 checkable there, confirmed).
 | A named numbered asteroid ("433 Eros (A898 PA)") fails the name parser | agy | survives: the pattern admits a name before the designation, with a test |
 | The 200-track draw reuses QRNG index 11 | agy | survives as a stated deviation: the record declared it, it breaks the one-use rule, and no verdict depends on independence of draw11 and the 200-track draw; the results say so |
 | A small-jitter null (3 to 5 px) would calibrate the family maximum better | NVIDIA | refuted: offsets of 3 to 5 px put the moved tracks inside a real body's PSF (kernel sigma 0.8 px), so the null would absorb the signal it is meant to exclude; the rigid offset keeps the pixels members share. The record adds a near-against-far diagnostic of the null maxima |
+
+## Advisor
+
+The Advisor read both rounds and the fixes at 3ebcda60d.
+
+| Finding | Disposition |
+|---|---|
+| A rigid family offset can carry the body in both sectors through another member, which caps the joint p above 0.001; J-1 measures power only at 0.01 | survives: offset pairs that put a moved member within 2 px of an unmoved member's track at every covered bin in both sectors are redrawn, from the family geometry alone, and J-3 registers power at 0.001 (b5ad0fad7) |
+| The record's Limits sentence, which the owner quoted as artificial, still read as physics | survives: a census over 15 to 80 au at up to twice the escape speed (6f22026fd) measures the arc's distance freedom, and the Limits now name the band and the speed cut as grid limits with the measured deviations; the owner chose one wide fetch serving the narrow test and a separately registered free-distance test |
+| CI unread on the final heads, PR bodies stale | survives: bodies rewritten; checks read before the merge |
+| The T3 reader offer was owed | survives: asked through the question tool; the owner chose one hosted Codex round, then merge |
+| "The quieter residual belongs to the pixels" outruns one reversed point 124 px away | survives: softened, with the scale map over the core's windows named as the check that would settle it |
