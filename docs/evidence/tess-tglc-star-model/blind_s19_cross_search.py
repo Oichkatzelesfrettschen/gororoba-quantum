@@ -3,13 +3,17 @@
 
 search DIR            family trials over the dilated midpoint pixels of one cutout directory, forward and time
                       reversed; writes peaks-forward.tsv, peaks-reverse.tsv and threshold.txt.
-followup DIR59 DIR73 SEED_FILE INDEX
+followup DIR59 DIR73 SEED
                       forced scores of the sector 59 peaks' family members along their sector 73 tracks and the
                       single-track p-value against random family-shaped tracks of the sector 73 cube.
 inject DIR FLUX N     N injections of FLUX e/s along family tracks into a copy of the cube, scored like search.
-inject73 DIR73 SEED_FILE INDEX FLUX N
+inject73 DIR73 SEED FLUX N
                       N injections of FLUX e/s along family tracks into a copy of a sector 73 cube, each scored like
                       the follow-up against the same random-track null; the power of the follow-up.
+trials DIR            distinct trial counts and searched pixels of the forward and time-reversed passes (CPU only).
+
+SEED is qrng:<draw>#<index> (or repro:<integer> for a retained run) and seeds the random-track null; the output names
+carry the draw index.
 
 A cutout directory holds cube.npy (bins, ny, nx), time.npy, origin.json and family.npz (params, pixels); pixels are
 0-based cutout (x, y) per member and bin. A trial is the distinct integer shift sequence of a member track about the
@@ -28,6 +32,9 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(1, str(HERE.parents[2] / "gororoba_quantum"))
+
+import qrng_seeds  # noqa: E402
 
 SIGMA_PX = 0.8
 KERNEL_HALF = 5
@@ -376,8 +383,14 @@ def _forced_scorer(d73: dict, cube: np.ndarray):
     return forced, usable
 
 
-def followup_cmd(dir59: Path, dir73: Path, seed_file: Path, index: int) -> None:
-    seed = int(json.loads(Path(seed_file).read_text())["values"][index])
+def seed_tag(seed: int, source: str) -> str:
+    """The output-name tag of a null seed: index N of a qrng draw, or the integer of a repro seed."""
+    if source.startswith("qrng:"):
+        return f"index{qrng_seeds.resolve(source)[2]}"
+    return f"seed{seed}"
+
+
+def followup_cmd(dir59: Path, dir73: Path, seed: int, source: str) -> None:
     d59, d73 = load_dir(dir59), load_dir(dir73)
     r59 = _read_threshold(dir59)
     peaks = _read_peaks(Path(dir59) / "peaks-forward.tsv")
@@ -390,9 +403,7 @@ def followup_cmd(dir59: Path, dir73: Path, seed_file: Path, index: int) -> None:
     null_scores = np.array([forced(m, ox, oy) for m, ox, oy in draws])
     match = match_members(d59["params"], d73["params"])
     lines = ["peak_rank\tscore59\tx59\ty59\tmember\tfallback\tscore73\tp_single\tmembers\tp73\n"]
-    print(
-        f"seed {seed_file}#{index} = {seed}; null tracks {np.isfinite(null_scores).sum()} finite of {len(null_scores)}"
-    )
+    print(f"seed {source} = {seed}; null tracks {np.isfinite(null_scores).sum()} finite of {len(null_scores)}")
     for p in chosen:
         best, peak_xy = int(p["best_member"]), (int(p["x"]), int(p["y"]))
         near, fallback = members_near_peak(d59["pixels"], d59["times"], t0_59, peak_xy, best)
@@ -406,8 +417,9 @@ def followup_cmd(dir59: Path, dir73: Path, seed_file: Path, index: int) -> None:
                 f"{rank_p_value(s, null_scores):.6f}\t{len(ps)}\t{p_all:.6f}\n"
             )
         print(f"peak {p['rank']} score59={p['score']} members={len(m73)} fallback={fallback} p73={p_all:.6f}")
-    (Path(dir73) / f"followup-index{index}.tsv").write_text("".join(lines))
-    (Path(dir73) / f"followup-index{index}.seed").write_text(f"{seed_file}#{index}\t{seed}\n")
+    tag = seed_tag(seed, source)
+    (Path(dir73) / f"followup-{tag}.tsv").write_text("".join(lines))
+    (Path(dir73) / f"followup-{tag}.seed").write_text(f"{source}\t{seed}\n")
 
 
 def inject_cmd(directory: Path, flux: float, count: int) -> None:
@@ -436,17 +448,16 @@ def inject_cmd(directory: Path, flux: float, count: int) -> None:
     print(f"flux {flux:g} e/s: {hits} of {len(picks)} above R={r_value:.4f}")
 
 
-def inject73_cmd(dir73: Path, seed_file: Path, index: int, flux: float, count: int) -> None:
+def inject73_cmd(dir73: Path, seed: int, source: str, flux: float, count: int) -> None:
     """Power of the sector 73 follow-up: flux e/s along count evenly spaced members' tracks, each scored by the
-    follow-up's forced score against the same 1,000 random-track null (the follow-up's seed index names that null)."""
-    seed = int(json.loads(Path(seed_file).read_text())["values"][index])
+    follow-up's forced score against the same 1,000 random-track null: the follow-up's seed and usable members give
+    the same draws). Flux 0 measures how often an uninjected track reaches the floor."""
     d73 = load_dir(dir73)
-    usable = np.isfinite(d73["pixels"]).all(axis=(1, 2))
-    ok = np.nonzero(usable)[0]
-    picks = ok[np.linspace(0, len(ok) - 1, count).round().astype(int)]
-    cube = gaussian_inject(d73["cube"], d73["pixels"][picks], flux)
-    forced, _ = _forced_scorer(d73, cube)
-    null_scores = np.array([forced(m, ox, oy) for m, ox, oy in random_track_draws(seed, ok)])
+    finite = np.nonzero(np.isfinite(d73["pixels"]).all(axis=(1, 2)))[0]
+    picks = finite[np.linspace(0, len(finite) - 1, count).round().astype(int)]
+    cube = gaussian_inject(d73["cube"], d73["pixels"][picks], flux) if flux else d73["cube"]
+    forced, usable = _forced_scorer(d73, cube)
+    null_scores = np.array([forced(m, ox, oy) for m, ox, oy in random_track_draws(seed, np.nonzero(usable)[0])])
     floor = 1.0 / (1 + np.isfinite(null_scores).sum())
     lines = ["member\tscore73\tp_single\tabove_every_null\n"]
     top = 0
@@ -455,8 +466,22 @@ def inject73_cmd(dir73: Path, seed_file: Path, index: int, flux: float, count: i
         p = rank_p_value(s, null_scores) if np.isfinite(s) else 1.0
         top += p <= floor
         lines.append(f"{m}\t{s:.4f}\t{p:.6f}\t{int(p <= floor)}\n")
-    (Path(dir73) / f"injections73-{flux:g}-index{index}.tsv").write_text("".join(lines))
+    (Path(dir73) / f"injections73-{flux:g}-{seed_tag(seed, source)}.tsv").write_text("".join(lines))
     print(f"flux {flux:g} e/s: {top} of {len(picks)} above every null track (p_single {floor:.6f})")
+
+
+def trials_cmd(directory: Path) -> None:
+    """Distinct trial counts and searched pixels of the forward and time-reversed passes, into trials.txt."""
+    data = load_dir(directory)
+    times = data["times"]
+    t0 = 0.5 * (times[0] + times[-1])
+    lines = ["pass\ttrials\tpixels\tmembers_usable\n"]
+    for name, at in (("forward", times), ("reverse", 2.0 * t0 - times[::-1])):
+        shifts, _, reference, usable = build_trials(data["pixels"], times, at, t0)
+        mask, _ = search_mask(reference, usable, data["cube"].shape[1:])
+        lines.append(f"{name}\t{len(shifts)}\t{int(mask.sum())}\t{int(usable.sum())}\n")
+    (Path(directory) / "trials.txt").write_text("".join(lines))
+    print("".join(lines), end="")
 
 
 def main() -> None:
@@ -467,25 +492,27 @@ def main() -> None:
     f = sub.add_parser("followup")
     f.add_argument("dir59", type=Path)
     f.add_argument("dir73", type=Path)
-    f.add_argument("seed_file", type=Path)
-    f.add_argument("index", type=int)
+    qrng_seeds.add_seed_argument(f, "seed", help="qrng:<draw>#<index> of the random-track null")
     i = sub.add_parser("inject")
     i.add_argument("dir", type=Path)
     i.add_argument("flux", type=float)
     i.add_argument("count", type=int)
     j = sub.add_parser("inject73")
     j.add_argument("dir73", type=Path)
-    j.add_argument("seed_file", type=Path)
-    j.add_argument("index", type=int)
+    qrng_seeds.add_seed_argument(j, "seed", help="qrng:<draw>#<index> of the follow-up's random-track null")
     j.add_argument("flux", type=float)
     j.add_argument("count", type=int)
+    k = sub.add_parser("trials")
+    k.add_argument("dir", type=Path)
     a = parser.parse_args()
     if a.cmd == "search":
         search_cmd(a.dir)
     elif a.cmd == "followup":
-        followup_cmd(a.dir59, a.dir73, a.seed_file, a.index)
+        followup_cmd(a.dir59, a.dir73, a.seed, a.seed_source)
     elif a.cmd == "inject73":
-        inject73_cmd(a.dir73, a.seed_file, a.index, a.flux, a.count)
+        inject73_cmd(a.dir73, a.seed, a.seed_source, a.flux, a.count)
+    elif a.cmd == "trials":
+        trials_cmd(a.dir)
     else:
         inject_cmd(a.dir, a.flux, a.count)
 
