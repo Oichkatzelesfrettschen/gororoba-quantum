@@ -25,6 +25,7 @@ import json
 import sys
 from fractions import Fraction
 from pathlib import Path
+from typing import TypedDict
 
 import numpy as np
 import sympy as sp
@@ -296,7 +297,13 @@ def dst_balances() -> dict[str, str]:
     }
 
 
-def stasheff_octonion() -> dict[str, object]:
+class OctonionAssociator(TypedDict):
+    triple: list[int]
+    associator: list[str]
+    m2_associative: bool
+
+
+def stasheff_octonion() -> OctonionAssociator:
     """With m_1 = 0 every m_3 term of the n = 3 Stasheff relation carries m_1, so the relation reads
     m_2(m_2 x 1) = m_2(1 x m_2) up to sign; the check computes the octonion associator that relation forbids."""
     dim = 8
