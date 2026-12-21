@@ -1,6 +1,10 @@
 """Orbit family of the stage 3 sector 19 candidate and the TESS sectors that could hold it on science pixels.
 
-Usage: blind_s19_candidate_family.py BINNED STAGE2 OUT
+Usage: blind_s19_candidate_family.py BINNED STAGE2 OUT [--candidate=NAME]
+
+NAME selects a row of CANDIDATES: ccd4-0,7 (the default, described below) or ccd3-5,7, the CCD 3 core 5,7 peak of
+blind-s19-ccd3/V4/peaks-forward.tsv.gz at raw column 1433, row 1998, 36.3 au, with distances of 34.65, 36.3 and
+38.115 au (half a grid step on each side, as for the CCD 4 candidate). BINNED is then the binned CCD 3 field.
 
 The candidate of blind-s19-ccd-stage3/admission.tsv sits at raw column 117, row 1901 of sector 19 camera 1 CCD 4 at
 t0, the midpoint of the binned times, 33 au from TESS, with tangential heliocentric ICRF velocity (east, north)
@@ -45,10 +49,12 @@ import parallel  # noqa: E402
 HORIZONS = "https://ssd.jpl.nasa.gov/api/horizons.api"
 ORBIT_TIMES = "https://tess.mit.edu/public/files/TESS_orbit_times.csv"
 SPAN = ("2018-07-18", "2027-02-10")
-CANDIDATE = (117.0, 1901.0)
-DELTA_AU = 33.0
-V_EAST, V_NORTH = 3.498489e-03, 1.345573e-04
-DISTANCES = (31.5, 33.0, 34.65)
+# name: (raw column, row), distance au, (east, north) tangential velocity au/day, family distances au
+CANDIDATES = {
+    "ccd4-0,7": ((117.0, 1901.0), 33.0, (3.498489e-03, 1.345573e-04), (31.5, 33.0, 34.65)),
+    "ccd3-5,7": ((1433.0, 1998.0), 36.3, (3.846817e-03, 2.959090e-04), (34.65, 36.3, 38.115)),
+}
+CANDIDATE, DELTA_AU, (V_EAST, V_NORTH), DISTANCES = CANDIDATES["ccd4-0,7"]
 OFFSETS = (-0.5, 0.0, 0.5)
 RADIAL_STEPS = 9
 SECTOR_SAMPLES = 5
@@ -231,6 +237,10 @@ def main(binned, stage2, out):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 4:
+    args = [a for a in sys.argv[1:] if not a.startswith("--candidate=")]
+    chosen = [a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--candidate=")]
+    if len(args) != 3 or len(chosen) > 1 or (chosen and chosen[0] not in CANDIDATES):
         raise SystemExit(__doc__)
-    main(Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]))
+    if chosen:
+        CANDIDATE, DELTA_AU, (V_EAST, V_NORTH), DISTANCES = CANDIDATES[chosen[0]]
+    main(Path(args[0]), Path(args[1]), Path(args[2]))
