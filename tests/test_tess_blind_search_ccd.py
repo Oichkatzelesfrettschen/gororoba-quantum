@@ -278,10 +278,6 @@ class AdmitShellTests(unittest.TestCase):
         self.assertIn("grid7 factors 1, 1.5 and 2: - of 192 by shell thresholds, 48 by R", text)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class PixelVarianceTests(unittest.TestCase):
     def test_a_pixel_nan_in_every_bin_stays_nan_without_a_warning(self) -> None:
         rng = np.random.default_rng(b.NOISE_SEED)
@@ -317,3 +313,7 @@ class ColumnMedianTests(unittest.TestCase):
         expected = finite - np.nanmedian(finite, axis=1, keepdims=True)
         keep = np.isfinite(residual)
         np.testing.assert_array_equal(out[keep], expected[keep])
+
+
+if __name__ == "__main__":
+    unittest.main()
