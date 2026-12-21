@@ -1,0 +1,7 @@
+null maxima consistent: 59 of 64
+recovered injections consistent: 253 of 253; with peak score 6 to 9: 12 of 12
+forward peak 5,7 (1433, 1998): robust 10.001, segments +5.97 +3.76 +3.62 +3.58 +5.55 +1.31, 6/6, share 0.251, consistent True
+forward peak 7,2 (1988, 713): robust 11.591, segments +5.19 +5.82 +3.60 +2.76 +7.35 +3.63, 6/6, share 0.259, consistent True
+largest off-track robust score (8 origins at 10 px): 1.091
+track bins with weight: 145; per-bin score median 0.995, largest 1.596, above 2: 0; largest stationary score over them 1.990 (exploratory; VF-1 reads the six midpoints)
+largest stationary score at segment midpoints: 0.819; core 99th percentile 2.077

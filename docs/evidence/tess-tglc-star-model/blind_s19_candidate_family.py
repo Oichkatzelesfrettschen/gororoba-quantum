@@ -1,6 +1,16 @@
 """Orbit family of the stage 3 sector 19 candidate and the TESS sectors that could hold it on science pixels.
 
-Usage: blind_s19_candidate_family.py BINNED STAGE2 OUT
+Usage: blind_s19_candidate_family.py BINNED STAGE2 OUT [--candidate=NAME]
+
+--speed=F admits members up to F times the local escape speed (F above 1 admits unbound orbits; the default keeps
+them bound) and --distances=A,B,C replaces the candidate's family distances; both widen the census beyond the bound
+and shell limits of the sector 19 fit. With --distances the tangential velocity at each distance d is d * mu plus the
+tangential velocity of TESS, where mu is the candidate's angular rate relative to TESS at t0, so every distance
+reproduces the observed sky rate; the default keeps one heliocentric velocity, valid only within half a grid step.
+
+NAME selects a row of CANDIDATES: ccd4-0,7 (the default, described below) or ccd3-5,7, the CCD 3 core 5,7 peak of
+blind-s19-ccd3/V4/peaks-forward.tsv.gz at raw column 1433, row 1998, 36.3 au, with distances of 34.65, 36.3 and
+38.115 au (half a grid step on each side, as for the CCD 4 candidate). BINNED is then the binned CCD 3 field.
 
 The candidate of blind-s19-ccd-stage3/admission.tsv sits at raw column 117, row 1901 of sector 19 camera 1 CCD 4 at
 t0, the midpoint of the binned times, 33 au from TESS, with tangential heliocentric ICRF velocity (east, north)
@@ -45,12 +55,17 @@ import parallel  # noqa: E402
 HORIZONS = "https://ssd.jpl.nasa.gov/api/horizons.api"
 ORBIT_TIMES = "https://tess.mit.edu/public/files/TESS_orbit_times.csv"
 SPAN = ("2018-07-18", "2027-02-10")
-CANDIDATE = (117.0, 1901.0)
-DELTA_AU = 33.0
-V_EAST, V_NORTH = 3.498489e-03, 1.345573e-04
-DISTANCES = (31.5, 33.0, 34.65)
+# name: (raw column, row), distance au, (east, north) tangential velocity au/day, family distances au
+CANDIDATES = {
+    "ccd4-0,7": ((117.0, 1901.0), 33.0, (3.498489e-03, 1.345573e-04), (31.5, 33.0, 34.65)),
+    "ccd3-5,7": ((1433.0, 1998.0), 36.3, (3.846817e-03, 2.959090e-04), (34.65, 36.3, 38.115)),
+}
+CANDIDATE, DELTA_AU, (V_EAST, V_NORTH), _DEFAULT_DISTANCES = CANDIDATES["ccd4-0,7"]
+DISTANCES: tuple[float, ...] = _DEFAULT_DISTANCES
 OFFSETS = (-0.5, 0.0, 0.5)
 RADIAL_STEPS = 9
+SPEED = 1.0
+SCALE_RATE = False
 SECTOR_SAMPLES = 5
 GM_SUN = 2.9591220828559115e-04
 ARCSEC_PER_RAD = 180.0 * 3600.0 / math.pi
@@ -181,15 +196,21 @@ def main(binned, stage2, out):
     keep = np.array(sorted(picks))
     days = jd[keep]
     dates = [day_dates[k] for k in keep]
+    tess_v = np.array([np.interp(t0, jd, np.gradient(tess[:, k], jd)) for k in range(3)])
+    tess_east, tess_north = float(tess_v @ east), float(tess_v @ north)
     members = []
     for delta in DISTANCES:
+        v_east, v_north = V_EAST, V_NORTH
+        if SCALE_RATE:
+            v_east = tess_east + (V_EAST - tess_east) * delta / DELTA_AU
+            v_north = tess_north + (V_NORTH - tess_north) * delta / DELTA_AU
         r0 = tess0 + delta * n0
         step = (PIXEL_ARCSEC / ARCSEC_PER_RAD) * delta / span
         v_esc = math.sqrt(2.0 * GM_SUN / float(np.linalg.norm(r0)))
         for a in OFFSETS:
             for b in OFFSETS:
-                vt = (V_EAST + a * step) * east + (V_NORTH + b * step) * north
-                room = v_esc * v_esc - float(vt @ vt)
+                vt = (v_east + a * step) * east + (v_north + b * step) * north
+                room = (SPEED * v_esc) ** 2 - float(vt @ vt)
                 if room <= 0:
                     continue
                 for vr in np.linspace(-1.0, 1.0, RADIAL_STEPS) * math.sqrt(room) * (1.0 - 1e-6):
@@ -231,6 +252,18 @@ def main(binned, stage2, out):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 4:
+    flags = {a.split("=", 1)[0]: a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--") and "=" in a}
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if len(args) != 3 or set(flags) - {"--candidate", "--speed", "--distances"}:
         raise SystemExit(__doc__)
-    main(Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]))
+    if "--candidate" in flags:
+        if flags["--candidate"] not in CANDIDATES:
+            raise SystemExit(__doc__)
+        CANDIDATE, DELTA_AU, (V_EAST, V_NORTH), _DEFAULT_DISTANCES = CANDIDATES[flags["--candidate"]]
+        DISTANCES = _DEFAULT_DISTANCES
+    if "--speed" in flags:
+        SPEED = float(flags["--speed"])
+    if "--distances" in flags:
+        DISTANCES = tuple(float(v) for v in flags["--distances"].split(","))
+        SCALE_RATE = True
+    main(Path(args[0]), Path(args[1]), Path(args[2]))
