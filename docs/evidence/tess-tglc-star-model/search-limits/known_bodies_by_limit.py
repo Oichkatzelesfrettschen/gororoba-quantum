@@ -1,6 +1,7 @@
 """Census of the catalogued bodies of the retained sector 19 camera 1 sb_ident answers against the trial grid.
 
   known_bodies_by_limit.py fetch CCD CACHE [--max-requests N]
+  known_bodies_by_limit.py fetch-comets CACHE
   known_bodies_by_limit.py census
 
 fetch repeats the four sb_ident boxes of a CCD's retained answer (blind-s19-ccd/sb-ident.json.gz for CCD 4,
@@ -8,6 +9,8 @@ blind-s19-ccd3/sb-ident.json.gz for CCD 3) with the same centres, half-widths, o
 and with req-elem true, which makes the service answer orbital elements in place of positions. CACHE receives one
 file per box, and the fourth box assembles search-limits/sb-ident-elements-ccdN.json.gz. The requests are the
 read-only JPL Small-Body Identification API, one per second at most; a box answers in about four minutes.
+fetch-comets repeats the eight boxes for comets (sb-kind c), which the retained answers lack, once for positions and
+once for elements, and assembles search-limits/sb-ident-comets.json.gz.
 census reads those files and the retained tables and writes the TSV files beside this script; it runs offline.
 """
 
@@ -30,15 +33,47 @@ SB_IDENT = "https://ssd-api.jpl.nasa.gov/sb_ident.api"
 PACE_S = 1.0
 RETAINED = {3: EVIDENCE / "blind-s19-ccd3" / "sb-ident.json.gz", 4: EVIDENCE / "blind-s19-ccd" / "sb-ident.json.gz"}
 ELEMENTS = {3: HERE / "sb-ident-elements-ccd3.json.gz", 4: HERE / "sb-ident-elements-ccd4.json.gz"}
+COMETS = HERE / "sb-ident-comets.json.gz"
 BOX_KEYS = ("obs-time", "fov-ra-center", "fov-dec-center", "fov-ra-hwidth", "fov-dec-hwidth", "vmag-lim")
 
 
-def box_url(summary):
-    """The retained box query of SUMMARY with req-elem true."""
-    params = {"sb-kind": "a", "mpc-code": summary["mpc-code"]}
+def box_url(summary, kind="a", elements=True):
+    """The retained box query of SUMMARY for the body kind a or c, answering elements or positions."""
+    params = {"sb-kind": kind, "mpc-code": summary["mpc-code"]}
     params.update({k: summary[k] for k in BOX_KEYS})
-    params.update({"two-pass": "true", "suppress-first-pass": "true", "req-elem": "true"})
+    params.update({"two-pass": "true", "suppress-first-pass": "true", "req-elem": "true" if elements else "false"})
     return SB_IDENT + "?" + urllib.parse.urlencode(params)
+
+
+def request(url):
+    """The body of one read-only sb_ident request."""
+    req = urllib.request.Request(url, headers={"User-Agent": "tess-known-bodies/1"})
+    with urllib.request.urlopen(req, timeout=900) as response:  # noqa: S310
+        return response.read()
+
+
+def fetch_comets(cache):
+    """Request the comet answers of the eight boxes (positions, then elements) not yet in CACHE; assemble the bundle."""
+    cache.mkdir(parents=True, exist_ok=True)
+    entries, sent = [], 0
+    for ccd in (3, 4):
+        with gzip.open(RETAINED[ccd], "rt") as f:
+            retained = json.load(f)
+        for index, answer in enumerate(retained):
+            entry = {"ccd": ccd, "box": index}
+            for key, elements in (("positions", False), ("elements", True)):
+                path = cache / f"comets-ccd{ccd}-box{index}-{key}.json"
+                if not path.exists():
+                    if sent:
+                        time.sleep(PACE_S)
+                    path.write_bytes(request(box_url(answer["summary"], "c", elements)))
+                    sent += 1
+                entry[key] = json.loads(path.read_text())
+            entries.append(entry)
+    with gzip.open(COMETS, "wt", compresslevel=9) as f:
+        json.dump(entries, f, separators=(",", ":"))
+    rows = sum(len(e["positions"].get("data_second_pass", [])) for e in entries)
+    print(f"wrote {COMETS.name}: {len(entries)} boxes, {rows} comet rows, {sent} requests")
 
 
 def fetch(ccd, cache, ceiling):
@@ -56,9 +91,7 @@ def fetch(ccd, cache, ceiling):
             return
         if sent:
             time.sleep(PACE_S)
-        request = urllib.request.Request(box_url(answer["summary"]), headers={"User-Agent": "tess-known-bodies/1"})
-        with urllib.request.urlopen(request, timeout=900) as response:  # noqa: S310
-            body = response.read()
+        body = request(box_url(answer["summary"]))
         sent += 1
         got = json.loads(body)
         path.write_bytes(body)
@@ -131,8 +164,9 @@ def dms(text):
 
 
 def number(text):
+    """The float of TEXT; a comet magnitude carries a trailing N (nuclear) or T (total) flag."""
     try:
-        return float(text)
+        return float(text.rstrip("NT"))
     except TypeError, ValueError:
         return math.nan
 
@@ -263,10 +297,20 @@ def load_bodies(ccd):
         answers = json.load(f)
     with gzip.open(ELEMENTS[ccd], "rt") as f:
         elements = json.load(f)
+    pairs = [
+        (answer["data_second_pass"], element["elem_second_pass"], "a")
+        for answer, element in zip(answers, elements, strict=True)
+    ]
+    with gzip.open(COMETS, "rt") as f:
+        pairs += [
+            (e["positions"].get("data_second_pass", []), e["elements"].get("elem_second_pass", []), "c")
+            for e in json.load(f)
+            if e["ccd"] == ccd
+        ]
     bodies = {}
-    for answer, element in zip(answers, elements, strict=True):
-        by_name = {row[0]: row for row in element["elem_second_pass"]}
-        for row in answer["data_second_pass"]:
+    for data, element, kind in pairs:
+        by_name = {row[0]: row for row in element}
+        for row in data:
             if row[0] in bodies:
                 continue
             elem = by_name.get(row[0], [row[0]] + [""] * 9)
@@ -274,6 +318,7 @@ def load_bodies(ccd):
             a = q / (1.0 - e) if e < 1.0 else math.nan
             bodies[row[0]] = {
                 "name": row[0],
+                "kind": kind,
                 "ra": hms(row[1]),
                 "dec": dms(row[2]),
                 "V": number(row[6]),
@@ -382,7 +427,7 @@ def census_ccd(ccd, report):
     pixel_map = PixelMap(known)
     elements = np.array([[b["e"], b["q"], b["tp"], b["node"], b["peri"], b["incl"]] for b in bodies])
     for b in bodies:
-        b["class"] = classify(b["a"], b["e"], b["q"])
+        b["class"] = "COM" if b["kind"] == "c" else classify(b["a"], b["e"], b["q"])
     dt_hours = (T0_JD - OBS_JD) * 24.0
     ra_t0 = np.array([b["ra"] + b["rate_ra"] / math.cos(math.radians(b["dec"])) * dt_hours / 3600.0 for b in bodies])
     dec_t0 = np.array([b["dec"] + b["rate_dec"] * dt_hours / 3600.0 for b in bodies])
@@ -444,7 +489,8 @@ def census_ccd(ccd, report):
         f"median {np.median(rel):.4f}, largest {max(rel):.4f} (relative)"
     )
     # Track match against every node, for the bodies the table or the CCD holds.
-    pick = np.flatnonzero((on_science | in_slow) & np.isfinite(delta))
+    is_comet = np.array([b["kind"] == "c" for b in bodies])
+    pick = np.flatnonzero((on_science | in_slow | is_comet) & np.isfinite(delta))
     tau = np.linspace(-SPAN_DAYS / 2.0, SPAN_DAYS / 2.0, BINS)
     earth = earth_heliocentric(T0_JD + tau)
     shift = earth - earth0
@@ -537,7 +583,7 @@ def census_ccd(ccd, report):
         cell["on_science_v_le_22"] += int(on_science[k] and b["V"] <= FLUX_V)
         cell["slow_table"] += int(in_slow[k])
     for r in rows:
-        if not r["on_science"] and not r["slow_table"]:
+        if not (r["on_science"] or r["slow_table"] or r["class"] == "COM"):
             continue
         cell = counts[r["class"]]
         if r["on_science"]:
@@ -627,7 +673,9 @@ def census():
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    if len(args) >= 3 and args[0] == "fetch" and args[1] in ("3", "4"):
+    if len(args) == 2 and args[0] == "fetch-comets":
+        fetch_comets(Path(args[1]))
+    elif len(args) >= 3 and args[0] == "fetch" and args[1] in ("3", "4"):
         ceiling = int(args[args.index("--max-requests") + 1]) if "--max-requests" in args else 4
         fetch(int(args[1]), Path(args[2]), ceiling)
     elif args == ["census"]:
