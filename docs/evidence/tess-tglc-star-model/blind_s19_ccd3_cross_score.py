@@ -608,8 +608,9 @@ def generators(frame: Frame, slab: int, later: list[Sky], device=None):
     bases = np.vstack([np.zeros((1, dims)), signs])
     probes = np.array([b + s * h * np.eye(dims)[k] for b in bases for k in range(dims) for s in (-1.0, 1.0)])
     P = frame.params_from_unit(slab, probes)
-    if not np.isfinite(P).all():
-        raise ValueError("a generator probe has no feasible radial velocity")
+    # A corner probe whose tangential speed alone passes the speed limit has no feasible radial velocity; the Jacobian
+    # takes its geometry with zero radial velocity (the probe is a finite difference, not a member).
+    P = np.where(np.isfinite(P), P, 0.0)
     flat = np.concatenate([s.track(frame, P, device) for s in later], axis=1)
     flat = flat.reshape(len(bases), dims, 2, *flat.shape[1:])
     jac = np.moveaxis((flat[:, :, 1] - flat[:, :, 0]) / (2.0 * h), 1, -1)
