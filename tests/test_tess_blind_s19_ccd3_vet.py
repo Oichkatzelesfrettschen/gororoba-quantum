@@ -57,5 +57,25 @@ class SexagesimalTest(unittest.TestCase):
         self.assertEqual(vet.sexagesimal(-5 / 60, True), "-00-05-00.0")
 
 
+class HorizonsTest(unittest.TestCase):
+    def test_command_of_sb_ident_names(self) -> None:
+        self.assertEqual(vet.horizons_command("833016 (2010 GV78)"), ("833016;", "833016"))
+        self.assertEqual(vet.horizons_command("(2023 QM43)"), ("DES=2023 QM43;", "2023 QM43"))
+        self.assertEqual(vet.horizons_command("C/2019 L3 (ATLAS)"), ("DES=C/2019 L3;CAP;", "C/2019 L3"))
+        self.assertEqual(vet.horizons_command("29P/Schwassmann-Wachmann 1"), ("DES=29P;CAP;", "29P"))
+        with self.assertRaises(ValueError):
+            vet.horizons_command("2010 GV78")
+
+    def test_radec_rows_in_order(self) -> None:
+        text = (
+            "Target body name: 833016 (2010 GV78)\n$$SOE\n"
+            " 2019-Nov-28 12:45, , ,70.41151,39.71493,\n 2019-Nov-28 13:45, , ,70.40079,39.71693,\n$$EOE\n"
+        )
+        rows = [(70.41151, 39.71493), (70.40079, 39.71693)]
+        self.assertEqual(vet.horizons_radec({"result": text}, "833016"), rows)
+        with self.assertRaises(SystemExit):
+            vet.horizons_radec({"result": text}, "2010 KX84")
+
+
 if __name__ == "__main__":
     unittest.main()

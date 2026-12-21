@@ -10,14 +10,18 @@ grid7 injection, the rank-1 reversed snr peak of each core) and writes segments.
 the six segment scores of the rule of PREDICTIONS-blind-s19-ccd-stage3-vetting.md, three per TESS orbit, from the score
 images that search_core builds. For the forward peak at core 5,7 it also writes controls.tsv (the same quantities on
 eight tracks of the same velocity whose origins sit 10 px away, and the stationary-pixel score at the six segment
-midpoint pixels with the 99th percentile of that score over the core) and track.tsv (BTJD, RA and Dec of the track at
-the first bin, the six segment midpoint bins and the last bin). --limit=N runs the first N tasks, for timing; it writes
-nothing a record cites.
+midpoint pixels with the 99th percentile of that score over the core), track.tsv (BTJD, RA and Dec of the track at
+the first bin, the six segment midpoint bins and the last bin) and track-bins.tsv (every bin: BTJD, one-based pixel,
+RA and Dec, the score u, the weight W, the per-bin score u / sqrt(kappa W) and the stationary score at that pixel).
+--limit=N runs the first N tasks, for timing; it writes nothing a record cites.
 
-known asks JPL sb_ident (geocentric, every rate, V to 24, half-widths of 0.25 degree) at each epoch of track.tsv and
-writes known.tsv: every body returned, its separation from the track at that epoch and its rate over the track's rate,
-and sb-ident.json.gz with the answers. --sb-ident reads the answers from a file in place of the network. The probe takes
-no random input.
+known asks JPL sb_ident (geocentric, asteroids and comets, every rate, V to 24, half-widths of 0.25 degree) at each
+epoch of track.tsv and writes known.tsv: every body returned, its separation from the track at that epoch and its rate
+over the track's rate, and sb-ident.json.gz with the answers. Each body within 120 arcsec of the track at an epoch
+gets JPL Horizons positions seen from TESS (500@-95) at the bins of track-bins.tsv within one day of that epoch, and
+crossings.tsv records each such bin: the separation from the track in pixels and whether the bin carries weight at the
+track pixel; horizons.json.gz holds the answers. --sb-ident reads the sb_ident and Horizons answers from files in place
+of the network (the Horizons file beside it, horizons.json.gz). The probe takes no random input.
 """
 
 from __future__ import annotations
@@ -49,6 +53,9 @@ OFFSETS = tuple(
     (dx, dy) for dx in (-OFFSET_PX, 0, OFFSET_PX) for dy in (-OFFSET_PX, 0, OFFSET_PX) if (dx, dy) != (0, 0)
 )
 HALF_WIDTH_DEG = 0.25
+KINDS = ("a", "c")
+NEAR_ARCSEC = 120.0
+HORIZONS = "https://ssd.jpl.nasa.gov/api/horizons.api"
 HEADER = (
     "group\tcore\tcube\tcolumn\trow\tdistance_au\tpeak_score\tfactor\trecovered_shell\trobust\t"
     + "\t".join(f"segment{k}" for k in range(1, 7))
@@ -170,7 +177,7 @@ def run_task(task: Task) -> tuple[list[tuple[Any, ...]], dict[str, Any] | None, 
             )
         )
         if kind == "forward" and (i, j, col, row) == TARGET:
-            controls = {"offsets": [], "stationary": [], "p99": float("nan"), "track": []}
+            controls = {"offsets": [], "stationary": [], "p99": float("nan"), "track": [], "bins": []}
             for dx, dy in OFFSETS:
                 r_off, s_off = segment_scores(u, w, xs + dx, ys + dy, ranges, kappa)
                 controls["offsets"].append((dx, dy, r_off, *s_off, *verdict(s_off)))
@@ -188,6 +195,28 @@ def run_task(task: Task) -> tuple[list[tuple[Any, ...]], dict[str, Any] | None, 
             controls["track"] = [
                 (float(times[t]), float(ra), float(dec)) for t, (ra, dec) in zip(epochs, sky, strict=True)
             ]
+            every = wcs.all_pix2world(local, 0)
+            controls["bins"] = []
+            for t in range(len(times)):
+                x, y = int(xs[t]), int(ys[t])
+                inside = 0 <= x < still.shape[1] and 0 <= y < still.shape[0]
+                uu = float(u[t, y, x]) if inside else np.nan
+                ww = float(w[t, y, x]) if inside else np.nan
+                per = uu / math.sqrt(kappa * ww) if inside and ww > 0 else np.nan
+                controls["bins"].append(
+                    (
+                        t,
+                        float(times[t]),
+                        x + sx0 + c0,
+                        y + sy0 + r0,
+                        float(every[t, 0]),
+                        float(every[t, 1]),
+                        uu,
+                        ww,
+                        per,
+                        float(still[y, x]) if inside else np.nan,
+                    )
+                )
     return rows, controls, time.time() - started, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
 
 
@@ -224,6 +253,14 @@ def summarize(rows: list[tuple[Any, ...]], controls: dict[str, Any]) -> str:
     if controls:
         best = max(o[2] for o in controls["offsets"])
         lines.append(f"largest off-track robust score (8 origins at {OFFSET_PX} px): {best:.3f}")
+        weighted = [r for r in controls["bins"] if math.isfinite(r[8])]
+        per = np.array([r[8] for r in weighted])
+        every_still = float(np.nanmax([r[9] for r in weighted]))
+        lines.append(
+            f"track bins with weight: {len(weighted)}; per-bin score median {np.median(per):.3f},"
+            f" largest {per.max():.3f}, above 2: {int(np.sum(per > 2))};"
+            f" largest stationary score over them {every_still:.3f} (exploratory; VF-1 reads the six midpoints)"
+        )
         still = max(s[3] for s in controls["stationary"])
         lines.append(
             f"largest stationary score at segment midpoints: {still:.3f}; core 99th percentile {controls['p99']:.3f}"
@@ -263,14 +300,18 @@ def score(binned: Path, out: Path, dest: Path, limit: int | None) -> None:
             f"{t:.6f}\t{ra:.6f}\t{dec:.6f}\n" for t, ra, dec in controls["track"]
         )
         (dest / "track.tsv").write_text(track)
+        head = "bin\tbtjd\tcolumn\trow\tra_deg\tdec_deg\tu\tweight\tbin_score\tstationary_score\n"
+        (dest / "track-bins.tsv").write_text(
+            head + "".join("\t".join(fmt(v) for v in r) + "\n" for r in controls["bins"])
+        )
     (dest / "summary.txt").write_text(summarize(rows, controls))
 
 
-def sb_query(btjd: float, ra: float, dec: float) -> str:
+def sb_query(btjd: float, ra: float, dec: float, kind: str) -> str:
     when = Time(btjd + 2457000.0, format="jd", scale="tdb").utc.strftime("%Y-%m-%d %H:%M:%S")
     return "https://ssd-api.jpl.nasa.gov/sb_ident.api?" + urllib.parse.urlencode(
         {
-            "sb-kind": "a",
+            "sb-kind": kind,
             "mpc-code": "500",
             "obs-time": when,
             "fov-ra-center": sexagesimal(ra / 15.0, False),
@@ -301,67 +342,167 @@ def parse_sexagesimal(text: str, hours: bool) -> float:
     return value * 15.0 if hours else value
 
 
+def fetch_json(url: str) -> Any:
+    import urllib.request
+
+    req = urllib.request.Request(url, headers={"User-Agent": "tess-known-bodies/1"})
+    with urllib.request.urlopen(req, timeout=600) as response:
+        body = json.loads(response.read())
+    time.sleep(1.0)
+    return body
+
+
+def angular_arcsec(ra1: float, dec1: float, ra2: float, dec2: float) -> float:
+    a, b = math.radians(dec1), math.radians(dec2)
+    cosine = math.sin(a) * math.sin(b) + math.cos(a) * math.cos(b) * math.cos(math.radians(ra1 - ra2))
+    return math.degrees(math.acos(min(1.0, cosine))) * 3600.0
+
+
+def horizons_command(name: str) -> tuple[str, str]:
+    """The Horizons COMMAND of an sb_ident name and the text its target line must contain.
+
+    sb_ident names a numbered asteroid "833016 (2010 GV78)", an unnumbered one "(2023 QM43)", a periodic comet
+    "29P/Schwassmann-Wachmann 1" and another comet "C/2019 L3 (ATLAS)"; any other form raises.
+    """
+    if m := re.fullmatch(r"(\d+) \(([^()]+)\)", name):
+        return f"{m.group(1)};", m.group(1)
+    if m := re.fullmatch(r"\((\d{4} [A-Z]{2}\d*)\)", name):
+        return f"DES={m.group(1)};", m.group(1)
+    if m := re.match(r"(\d+P)/", name):
+        return f"DES={m.group(1)};CAP;", m.group(1)
+    if m := re.match(r"([CPDXI]/\d{4} [A-Z]{1,2}\d*)", name):
+        return f"DES={m.group(1)};CAP;", m.group(1)
+    raise ValueError(f"unrecognized sb_ident name {name!r}")
+
+
+def horizons_query(command: str, btjds: list[float]) -> str:
+    return (
+        HORIZONS
+        + "?"
+        + urllib.parse.urlencode(
+            {
+                "format": "json",
+                "COMMAND": f"'{command}'",
+                "OBJ_DATA": "NO",
+                "MAKE_EPHEM": "YES",
+                "EPHEM_TYPE": "OBSERVER",
+                "CENTER": "'500@-95'",
+                "TLIST": " ".join(f"'{2457000.0 + t:.6f}'" for t in btjds),
+                "TLIST_TYPE": "JD",
+                "TIME_TYPE": "TT",
+                "QUANTITIES": "'1'",
+                "ANG_FORMAT": "DEG",
+                "EXTRA_PREC": "YES",
+                "CSV_FORMAT": "YES",
+            }
+        )
+    )
+
+
+def horizons_radec(answer: dict[str, Any], expect: str) -> list[tuple[float, float]]:
+    text = answer["result"]
+    target = next((line for line in text.splitlines() if line.startswith("Target body name:")), "")
+    if expect not in target:
+        raise SystemExit(f"Horizons answered for {target!r}, not {expect}")
+    rows = text[text.index("$$SOE") + 5 : text.index("$$EOE")].strip().splitlines()
+    out = []
+    for row in rows:
+        cells = [c.strip() for c in row.split(",") if c.strip()]
+        out.append((float(cells[1]), float(cells[2])))
+    return out
+
+
 def known(dest: Path, answers_file: Path | None) -> None:
     track = [tuple(float(v) for v in line.split("\t")) for line in (dest / "track.tsv").read_text().splitlines()[1:]]
+    head, *body = (dest / "track-bins.tsv").read_text().splitlines()
+    col = {name: k for k, name in enumerate(head.split("\t"))}
+    bins = [line.split("\t") for line in body]
     if answers_file is not None:
         with gzip.open(answers_file, "rt") as handle:
             answers = json.load(handle)
+        with gzip.open(answers_file.parent / "horizons.json.gz", "rt") as handle:
+            ephemerides = json.load(handle)
     else:
-        import urllib.request
-
-        answers = []
-        for btjd, ra, dec in track:
-            req = urllib.request.Request(sb_query(btjd, ra, dec), headers={"User-Agent": "tess-known-bodies/1"})
-            with urllib.request.urlopen(req, timeout=600) as response:
-                answers.append(json.loads(response.read()))
-            time.sleep(1.0)
-        with gzip.open(dest / "sb-ident.json.gz", "wt") as handle:
-            json.dump(answers, handle)
-    if len(answers) != len(track):
-        raise SystemExit(f"{len(answers)} answers for {len(track)} epochs")
+        answers = [
+            {"epoch": k, "kind": kind, "answer": fetch_json(sb_query(btjd, ra, dec, kind))}
+            for k, (btjd, ra, dec) in enumerate(track)
+            for kind in KINDS
+        ]
+        ephemerides = {}
+    if sorted((a["epoch"], a["kind"]) for a in answers) != sorted((k, c) for k in range(len(track)) for c in KINDS):
+        raise SystemExit("sb_ident answers do not cover every epoch and kind")
     rate = []
     for k in range(len(track)):
         a, c = (k, k + 1) if k + 1 < len(track) else (k - 1, k)
         dt_h = (track[c][0] - track[a][0]) * 24.0
         dra = (track[c][1] - track[a][1]) * math.cos(math.radians(track[a][2])) * 3600.0
         rate.append(math.hypot(dra, (track[c][2] - track[a][2]) * 3600.0) / dt_h)
-    lines = ["epoch\tbtjd\tname\tseparation_arcsec\tV\trate_arcsec_h\trate_over_track"]
-    for k, ((btjd, ra, dec), answer) in enumerate(zip(track, answers, strict=True)):
+    lines = ["epoch\tbtjd\tkind\tname\tseparation_arcsec\tmagnitude\trate_arcsec_h\trate_over_track"]
+    near: list[tuple[int, str]] = []
+    for item in sorted(answers, key=lambda a: (a["epoch"], a["kind"])):
+        k, kind, answer = item["epoch"], item["kind"], item["answer"]
+        btjd, ra, dec = track[k]
         fields = answer.get("fields_second", [])
-        for body in answer.get("data_second_pass", []):
-            entry = dict(zip(fields, body, strict=False))
+        for entry in (dict(zip(fields, row, strict=False)) for row in answer.get("data_second_pass", [])):
             b_ra = parse_sexagesimal(entry["Astrometric RA (hh:mm:ss)"], True)
             b_dec = parse_sexagesimal(entry["Astrometric Dec (dd mm'ss\")"], False)
-            sep = (
-                math.degrees(
-                    math.acos(
-                        min(
-                            1.0,
-                            math.sin(math.radians(dec)) * math.sin(math.radians(b_dec))
-                            + math.cos(math.radians(dec))
-                            * math.cos(math.radians(b_dec))
-                            * math.cos(math.radians(ra - b_ra)),
-                        )
-                    )
-                )
-                * 3600.0
-            )
+            sep = angular_arcsec(ra, dec, b_ra, b_dec)
             body_rate = math.hypot(float(entry['RA rate ("/h)']), float(entry['Dec rate ("/h)']))
+            magnitude = next((str(v) for key, v in entry.items() if "magnitude" in key.lower()), "-")
+            name = str(entry[fields[0]])
             lines.append(
                 "\t".join(
                     (
                         str(k),
                         f"{btjd:.6f}",
-                        entry[fields[0]],
+                        kind,
+                        name,
                         f"{sep:.1f}",
-                        str(entry.get("Visual magnitude (V)", "-")),
+                        magnitude,
                         f"{body_rate:.3f}",
                         f"{body_rate / rate[k]:.3f}",
                     )
                 )
             )
+            if sep <= NEAR_ARCSEC:
+                near.append((k, name))
     (dest / "known.tsv").write_text("\n".join(lines) + "\n")
-    print(f"{len(lines) - 1} bodies over {len(track)} epochs; track rate {min(rate):.3f} to {max(rate):.3f} arcsec/h")
+    if answers_file is None:
+        with gzip.open(dest / "sb-ident.json.gz", "wt") as handle:
+            json.dump(answers, handle)
+    crossing = ["name\tepoch\tbin\tbtjd\tseparation_px\tweight\tbin_score"]
+    for k, name in near:
+        picks = [b for b in bins if abs(float(b[col["btjd"]]) - track[k][0]) <= 1.0]
+        key = f"{name}|{k}"
+        if key not in ephemerides:
+            if answers_file is not None:
+                raise SystemExit(f"no Horizons answer for {key}")
+            command = horizons_command(name)[0]
+            ephemerides[key] = fetch_json(horizons_query(command, [float(b[col["btjd"]]) for b in picks]))
+        expect = horizons_command(name)[1]
+        for b, (h_ra, h_dec) in zip(picks, horizons_radec(ephemerides[key], expect), strict=True):
+            sep_px = angular_arcsec(float(b[col["ra_deg"]]), float(b[col["dec_deg"]]), h_ra, h_dec) / 21.0
+            crossing.append(
+                "\t".join(
+                    (
+                        name,
+                        str(k),
+                        b[col["bin"]],
+                        b[col["btjd"]],
+                        f"{sep_px:.2f}",
+                        b[col["weight"]],
+                        b[col["bin_score"]],
+                    )
+                )
+            )
+    (dest / "crossings.tsv").write_text("\n".join(crossing) + "\n")
+    if answers_file is None:
+        with gzip.open(dest / "horizons.json.gz", "wt") as handle:
+            json.dump(ephemerides, handle)
+    print(
+        f"{len(lines) - 1} bodies over {len(track)} epochs and {len(KINDS)} kinds; {len(near)} within {NEAR_ARCSEC:g}"
+        f" arcsec; track rate {min(rate):.3f} to {max(rate):.3f} arcsec/h"
+    )
 
 
 def main() -> None:
