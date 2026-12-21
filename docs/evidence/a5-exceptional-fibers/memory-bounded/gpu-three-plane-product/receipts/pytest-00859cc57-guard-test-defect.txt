@@ -1,0 +1,25 @@
+....F...........................................                         [100%]
+=================================== FAILURES ===================================
+______________________________ test_modulus_guard ______________________________
+
+    def test_modulus_guard() -> None:
+>       mg.check_three_plane_modulus(mg.THREE_PLANE_PMAX)
+
+tests/test_modular_echelon_gpu.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gororoba_quantum/modular_echelon_gpu.py:74: in check_three_plane_modulus
+    me.check_modulus(p)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+p = 32513
+
+    def check_modulus(p: int) -> None:
+        """Raise unless p is an odd prime below 2^15, the range the int32 device arithmetic and the Fermat inverse need."""
+        if not is_odd_prime(p) or p >= PMAX:
+>           raise ValueError(f"modulus {p} is not an odd prime below {PMAX}")
+E           ValueError: modulus 32513 is not an odd prime below 32768
+
+gororoba_quantum/modular_echelon.py:221: ValueError
+=========================== short test summary info ============================
+FAILED tests/test_modular_echelon_gpu.py::test_modulus_guard - ValueError: mo...
+1 failed, 47 passed in 77.35s (0:01:17)
