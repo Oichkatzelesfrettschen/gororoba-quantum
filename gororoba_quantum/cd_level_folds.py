@@ -6,15 +6,12 @@ dimension 1 to 8 has nullity 0. A nonzero sedenion (a, b) has nullity 4 exactly 
 both halves are pure, orthogonal and of equal nonzero norm, and nullity 0 otherwise
 (Lean `CayleyDickson.Tower.finrank_ker_mulLeft_mk_eq_four_iff` and
 `CayleyDickson.Tower.finrank_ker_mulLeft_mk_eq_zero_or_four`, Biss-Dugger-Isaksen
-Proposition 12.1). The theorems are gororoba-math
-`lean/GororobaMath/CayleyDickson/SedenionCriterion.lean`, sha256
-a3a245b1956a6a19eddb318e13c7b525fbf22d6ffcdd713785968f636204282a, at commit
-1865b8848fdbecf84a53530855b9d9e3ea20b9f1. The criterion reads 16 coordinates in place
-of an exact rank of the 16 x 16 matrix L_x. The theorems need nonnegative squares. Over
-the complex numbers the algebras of dimension 2 to 8 split and carry zero divisors; over
-a finite field of odd order the algebras of dimension 4 and 8 always split, and the
-dimension-2 algebra splits when -1 is a square. These functions take rational operands
-only.
+Proposition 12.1), in gororoba-math `lean/GororobaMath/CayleyDickson/SedenionCriterion.lean`.
+The criterion reads 16 coordinates in place of an exact rank of the 16 x 16 matrix L_x.
+The theorems need nonnegative squares. Over the complex numbers the algebras of dimension
+2 to 8 split and carry zero divisors; over a finite field of odd order the algebras of
+dimension 4 and 8 always split, and the dimension-2 algebra splits when -1 is a square.
+These functions take rational operands only.
 """
 
 from __future__ import annotations
