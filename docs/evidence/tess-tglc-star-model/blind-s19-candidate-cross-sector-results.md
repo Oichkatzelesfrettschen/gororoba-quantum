@@ -130,7 +130,9 @@ With no injection the same 32 tracks give one p at or below 0.01, near the 0.32 
 ([73-1-4](blind-s19-candidate/cross-sector/73-1-4/injections73-0-index1.tsv),
 [73-1-3](blind-s19-candidate/cross-sector/73-1-3/injections73-0-index10.tsv)). The two 73-1-3 members that reach the
 floor at both fluxes, 249544 and 265908, score p 0.34 and 0.21 without injection, so the injected flux, not a source
-already on those tracks, carries their floor hits. A body at 0.72 e/s reaches the registered standard on one sector 73 track a quarter of the time on CCD 4 and never on
+already on those tracks, carries their floor hits. That one uninjected hit, member 549036 on 73-1-3 at p 0.009, also
+counts in the 73-1-3 "p at or below 0.01" column at 0.36 and 0.72 e/s (p 0.005 and 0.004 there), so those counts hold
+one pre-existing hit. A body at 0.72 e/s reaches the registered standard on one sector 73 track a quarter of the time on CCD 4 and never on
 CCD 3; at the candidate's 0.5 to 0.65 e/s the follow-up confirms less often still. The sector 73 cutouts therefore test
 the candidate weakly whatever the sector 59 step finds.
 
