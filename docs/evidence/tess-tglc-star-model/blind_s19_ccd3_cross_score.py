@@ -663,37 +663,75 @@ def prefilter_model(frame: Frame, slab: int, sky19: Sky, ref, device=None, h=0.0
     return bins, (t[0] - ref[bins]).reshape(-1), response
 
 
-def enumerate_slab(frame: Frame, slab: int, lat: Lattice, sky19: Sky, ref, device, log, block=1 << 22, scorable=None):
-    """Admitted lattice points of the slab: (params, keys, cube_points, prefilter_passes)."""
+def enumerate_slab(frame: Frame, slab: int, lat: Lattice, sky19: Sky, ref, device, log, chunk=1 << 18, scorable=None):
+    """Admitted lattice points of the slab: (params, keys, cube_points, prefilter_passes).
+
+    The lattice box holds far more points than the sector 19 constraint leaves, so boxes of lattice cells are halved
+    along their most influential axis until single cells remain, and a box is dropped when the affine sector 19 model
+    (center value minus the Lipschitz bound of the box, per bin) already exceeds the admission radius or the box lies
+    outside the unit cube. Single cells pass the exact admission test."""
     bins, offset, response = prefilter_model(frame, slab, sky19, ref, device)
+    dims = frame.space.dims
     radius = ADMIT_PX + PREFILTER_SLACK_PX
+    gen = lat.gen
+    resp = (gen.T @ response).reshape(dims, len(bins), 2)
+    weight = np.linalg.norm(resp, axis=2).max(axis=1) + 20.0 * np.abs(gen).max(axis=0)
     params, keys, cube_points, passes = [], [], 0, 0
-    started = time.time()
-    for first in range(0, lat.total, block):
-        k = np.arange(first, min(first + block, lat.total), dtype=np.int64)
-        u = lat.unit(lat.decode(k))
-        k, u = k[(np.abs(u) <= 1.0 + 1e-12).all(axis=1)], u[(np.abs(u) <= 1.0 + 1e-12).all(axis=1)]
-        cube_points += len(k)
-        if not len(k):
+    started, rounds = time.time(), 0
+    stack = [(lat.lo.copy()[None, :], lat.size.copy()[None, :])]
+    while stack:
+        lo, ext = stack.pop()
+        if len(lo) > chunk:
+            stack.append((lo[chunk:], ext[chunk:]))
+            lo, ext = lo[:chunk], ext[:chunk]
+        half = (ext - 1) / 2.0
+        center = lo + half
+        u = center @ gen.T
+        bound_u = half @ np.abs(gen).T
+        keep = ((np.abs(u) - bound_u) <= 1.0 + 1e-12).all(axis=1)
+        d = (center @ resp.reshape(dims, -1)).reshape(len(lo), len(bins), 2) + offset.reshape(1, len(bins), 2)
+        dev = np.sqrt(((half @ np.abs(resp).reshape(dims, -1)).reshape(len(lo), len(bins), 2) ** 2).sum(axis=2))
+        keep &= ((np.linalg.norm(d, axis=2) - dev) <= radius).all(axis=1)
+        lo, ext = lo[keep], ext[keep]
+        if not len(lo):
             continue
-        d = (u @ response + offset[None, :]).reshape(len(u), len(bins), 2)
-        near = np.linalg.norm(d, axis=2).max(axis=1) <= radius
-        k, u = k[near], u[near]
-        passes += len(k)
-        P = frame.params_from_unit(slab, u)
-        ok = admit(frame, sky19, ref, P, device)
-        if scorable is not None and ok.any():
-            ok[np.flatnonzero(ok)[~scorable(P[ok])]] = False
-        params.append(P[ok])
-        keys.append(k[ok])
-        if (first // block) % 64 == 0:
+        single = (ext == 1).all(axis=1)
+        if single.any():
+            n = lo[single]
+            cube_points += len(n)
+            uu = lat.unit(n)
+            inside = (np.abs(uu) <= 1.0 + 1e-12).all(axis=1)
+            n, uu = n[inside], uu[inside]
+            passes += len(n)
+            if len(n):
+                P = frame.params_from_unit(slab, uu)
+                ok = admit(frame, sky19, ref, P, device)
+                if scorable is not None and ok.any():
+                    ok[np.flatnonzero(ok)[~scorable(P[ok])]] = False
+                params.append(P[ok])
+                keys.append(lat.encode(n[ok]))
+        lo, ext = lo[~single], ext[~single]
+        if len(lo):
+            axis = np.argmax(np.where(ext > 1, ext * weight[None, :], -1.0), axis=1)
+            rows = np.arange(len(lo))
+            cut = ext[rows, axis] // 2
+            low_ext, high_ext = ext.copy(), ext.copy()
+            low_ext[rows, axis] = cut
+            high_ext[rows, axis] = ext[rows, axis] - cut
+            high_lo = lo.copy()
+            high_lo[rows, axis] += cut
+            stack.append((np.concatenate([lo, high_lo]), np.concatenate([low_ext, high_ext])))
+        rounds += 1
+        if rounds % 200 == 0:
             admitted = sum(len(x) for x in keys)
             log(
-                f"slab {slab}: {first}/{lat.total} box points, {cube_points} in the cube, {admitted} admitted, "
+                f"slab {slab}: {len(stack)} box groups, {cube_points} cells in the cube, {admitted} admitted, "
                 f"{time.time() - started:.0f} s"
             )
     P = np.concatenate(params) if params else np.zeros((0, 6))
-    return P, (np.concatenate(keys) if keys else np.zeros(0, np.int64)), cube_points, passes
+    all_keys = np.concatenate(keys) if keys else np.zeros(0, np.int64)
+    order = np.argsort(all_keys)
+    return P[order], all_keys[order], cube_points, passes
 
 
 def admitted_halton(frame: Frame, sky19: Sky, ref, count, device, start=0, batch=1 << 14):
