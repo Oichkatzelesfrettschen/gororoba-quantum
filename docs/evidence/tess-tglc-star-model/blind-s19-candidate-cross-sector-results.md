@@ -11,8 +11,8 @@ null size would change the outcome.
 ## Runs
 
 - Data: [blind_s19_cross_data.py](blind_s19_cross_data.py) at 10fbe8c8f fetched the TESScut cutouts and built the dense
-  family: 1,938,422 members, of which 1,938,365 hold the 1 px neighbour rule (57 fail), 1,290,942 reach the sector 73
-  CCD 4 cutout and 558,391 the CCD 3 cutout. The probe's covering test of 3,000 orbits drawn from the family's envelope
+  family: 1,938,422 members, each holding the 1 px neighbour rule (the build reported 57 failing; they are a search
+  artifact, see "Neighbour rule correction"), 1,290,942 reach the sector 73 CCD 4 cutout and 558,391 the CCD 3 cutout. The probe's covering test of 3,000 orbits drawn from the family's envelope
   gives a nearest-member distance within 1 px for 58 percent, within 2 px for 99.7 percent, and at most 2.49 px (median
   0.92 px), so the trial set samples the family at about the kernel width.
 - Search: [blind_s19_cross_search.py](blind_s19_cross_search.py) at 7ac78a766 on the compute workstation's GPU.
@@ -157,3 +157,21 @@ power point). The test barely moves the candidate's odds.
 - A calibrated sector 59 null: the frame-permutation or paired test of the tails above, before any threshold built on
   time reversal is reused here.
 - Injections one at a time into sector 59 settle whether X-1 fails by one injection or by more.
+
+## Neighbour rule correction
+
+The build's check reported 57 of 1,938,422 members without a neighbour within 1 px (the `failing` entries of the
+`provenance.json` files here, kept as written). Each of the 57 has its companion within 0.762 to 0.777 px at every bin
+the member's mask covers ([failing-members-masked-gaps.tsv](blind-s19-candidate/cross-sector/failing-members-masked-gaps.tsv)),
+so the rule holds for all members: measured on the workstation from the stored pixels and from raw tracks recomputed
+for the 210,475 members whose companion has a bin stored as NaN, the largest companion gap is 0.897 px.
+
+The check searched a k-d tree over four anchor bins per cutout without the mask. The 57 are corner members of the
+parameter cube (distance 31.50 to 31.57 au, radial fraction -0.996 to -0.981 of the bound, east offset +0.44 to +0.50
+step, read from family.npz on the workstation; the table holds the gaps alone) that lie 494 to 504 px off the sector 73
+CCD 3 cutout at its first bin; there the companion gap is 1.001 to 1.045 px, past the
+1.0 px search radius, so the search returned no candidate. `neighbour_ok` now tests the companion first on the member's
+masked bins and searches only for the members that test leaves open
+(tests/test_tess_blind_s19_cross_data.py: the partner tests fail on the old check, which lacks the argument, and the
+search-alone test records the old behavior). The stored family is unchanged; a rebuild would rewrite the provenance
+counts.
