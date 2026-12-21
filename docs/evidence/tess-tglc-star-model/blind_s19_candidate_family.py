@@ -2,6 +2,10 @@
 
 Usage: blind_s19_candidate_family.py BINNED STAGE2 OUT [--candidate=NAME]
 
+--speed=F admits members up to F times the local escape speed (F above 1 admits unbound orbits; the default keeps
+them bound) and --distances=A,B,C replaces the candidate's family distances; both widen the census beyond the bound
+and shell limits of the sector 19 fit.
+
 NAME selects a row of CANDIDATES: ccd4-0,7 (the default, described below) or ccd3-5,7, the CCD 3 core 5,7 peak of
 blind-s19-ccd3/V4/peaks-forward.tsv.gz at raw column 1433, row 1998, 36.3 au, with distances of 34.65, 36.3 and
 38.115 au (half a grid step on each side, as for the CCD 4 candidate). BINNED is then the binned CCD 3 field.
@@ -57,6 +61,7 @@ CANDIDATES = {
 CANDIDATE, DELTA_AU, (V_EAST, V_NORTH), DISTANCES = CANDIDATES["ccd4-0,7"]
 OFFSETS = (-0.5, 0.0, 0.5)
 RADIAL_STEPS = 9
+SPEED = 1.0
 SECTOR_SAMPLES = 5
 GM_SUN = 2.9591220828559115e-04
 ARCSEC_PER_RAD = 180.0 * 3600.0 / math.pi
@@ -195,7 +200,7 @@ def main(binned, stage2, out):
         for a in OFFSETS:
             for b in OFFSETS:
                 vt = (V_EAST + a * step) * east + (V_NORTH + b * step) * north
-                room = v_esc * v_esc - float(vt @ vt)
+                room = (SPEED * v_esc) ** 2 - float(vt @ vt)
                 if room <= 0:
                     continue
                 for vr in np.linspace(-1.0, 1.0, RADIAL_STEPS) * math.sqrt(room) * (1.0 - 1e-6):
@@ -237,10 +242,16 @@ def main(binned, stage2, out):
 
 
 if __name__ == "__main__":
-    args = [a for a in sys.argv[1:] if not a.startswith("--candidate=")]
-    chosen = [a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--candidate=")]
-    if len(args) != 3 or len(chosen) > 1 or (chosen and chosen[0] not in CANDIDATES):
+    flags = {a.split("=", 1)[0]: a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--") and "=" in a}
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if len(args) != 3 or set(flags) - {"--candidate", "--speed", "--distances"}:
         raise SystemExit(__doc__)
-    if chosen:
-        CANDIDATE, DELTA_AU, (V_EAST, V_NORTH), DISTANCES = CANDIDATES[chosen[0]]
+    if "--candidate" in flags:
+        if flags["--candidate"] not in CANDIDATES:
+            raise SystemExit(__doc__)
+        CANDIDATE, DELTA_AU, (V_EAST, V_NORTH), DISTANCES = CANDIDATES[flags["--candidate"]]
+    if "--speed" in flags:
+        SPEED = float(flags["--speed"])
+    if "--distances" in flags:
+        DISTANCES = tuple(float(v) for v in flags["--distances"].split(","))
     main(Path(args[0]), Path(args[1]), Path(args[2]))
