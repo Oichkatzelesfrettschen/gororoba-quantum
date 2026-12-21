@@ -123,7 +123,7 @@ FIELD_RA_DEG, FIELD_DEC_DEG = 79.8, 31.8
 SCIENCE_COLUMNS = (45, 2092)
 SCIENCE_ROWS = (1, 2048)
 FLUX_V = 22.0
-FLUX_FLOOR_SCORE = 7.0  # the lowest retained reversed threshold, R3 = 7.013 of the CCD 4 stage 3 record
+FLUX_FLOOR_SCORE = 7.0  # the lowest retained overall threshold, R3 = 7.013 of the CCD 4 stage 3 record
 NODES = distance_grid()
 STEP = 1.1
 KNOWN = {3: EVIDENCE / "blind-s19-ccd3" / "known-bodies.tsv", 4: EVIDENCE / "blind-s19-ccd" / "known-bodies.tsv"}
@@ -149,7 +149,7 @@ BODY_COLUMNS = (
 ).split()
 COUNT_COLUMNS = (
     "ccd class in_boxes on_science on_science_v_le_22 slow_table inside_grid outside_below_floor outside_above_ceiling "
-    "outside_bound_cut outside_track_model scored recovered"
+    "outside_bound_cut outside_track_model outside_node_spacing no_elements scored recovered"
 ).split()
 RATE_COLUMNS = (
     "delta_au nearest_node_au reflex_arcsec_h px_per_bin hours_per_pixel px_at_lag_1.5d px_at_lag_3d px_at_lag_5d "
@@ -588,6 +588,7 @@ def census_ccd(ccd, report):
         cell["on_science"] += int(on_science[k])
         cell["on_science_v_le_22"] += int(on_science[k] and b["V"] <= FLUX_V)
         cell["slow_table"] += int(in_slow[k])
+        cell["no_elements"] += int(on_science[k] and not np.isfinite(delta[k]))
     for r in rows:
         cell = counts[r["class"]]
         if r["on_science"]:
@@ -596,6 +597,7 @@ def census_ccd(ccd, report):
             cell["outside_above_ceiling"] += int(r["limit"] == "above_ceiling")
             cell["outside_bound_cut"] += int(r["limit"] == "bound_cut")
             cell["outside_track_model"] += int(r["limit"] == "track_model")
+            cell["outside_node_spacing"] += int(r["limit"] == "node_spacing")
             cell["scored"] += int(r["scored"])
             cell["recovered"] += int(r["outcome"] == "recovered")
     return rows, counts, {"slow": known, "pixel_map": pixel_map}
