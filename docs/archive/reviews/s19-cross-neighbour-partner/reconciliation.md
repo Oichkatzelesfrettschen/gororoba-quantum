@@ -15,3 +15,11 @@ attempts on the PR 1332 brief ended on free limits or missing variants.
 | The anchor-search fallback can mark a member True on unmasked anchor bins | NVIDIA | refuted: the tree only proposes candidates; `ok[own[pick]] \|= worst_gap(...)` then checks the gap on every bin of the member's mask |
 | provenance.json still says 57 failing | NVIDIA | boundary: the record keeps the build's output as written and names the rebuild that would rewrite it; whether to rebuild (about 45 minutes under the workstation lease) is an owner decision |
 | The 1 px masked-bin rule is a pairwise criterion, not a covering criterion (58 percent of envelope orbits within 1 px) | agy, NVIDIA | boundary: the record already states the covering result; the density question belongs to the joint-stack design of a later search |
+
+## Advisor
+
+| Finding | Disposition |
+|---|---|
+| "fails without the guard" was stated without a run | survives: the test was run against the module at 827e8ed1a and fails there (one failure); the row cites it (34b82a7a7) |
+| The PR body still said the local reviewer tier had not run | survives: body rewritten with the review route and the rebuild as the owner's call |
+| Rebuild-or-keep for the recorded 57 | boundary: the owner chose to keep the recorded counts with the correction note, then one hosted Codex round and merge |
