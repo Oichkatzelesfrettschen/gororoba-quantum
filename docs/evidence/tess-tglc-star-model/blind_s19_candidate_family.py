@@ -17,7 +17,7 @@ candidate pixel in sector 19, which checks the frames.
 
 OUT receives the Horizons table, the orbit-times table and family-census.tsv: sector, camera, CCD, members with at
 least one science day, the total of members, and the range of columns and rows the members cover at the sector's
-midpoint day.
+midpoint day, and family-samples.tsv: each member's one-based pixel on each sampled science day.
 """
 
 import csv
@@ -217,6 +217,13 @@ def main(binned, stage2, out):
         xy = np.array(cell["xy"]) if cell["xy"] else np.full((1, 2), np.nan)
         box = (np.nanmin(xy[:, 0]), np.nanmax(xy[:, 0]), np.nanmin(xy[:, 1]), np.nanmax(xy[:, 1]))
         lines.append(f"{s}\t{c}\t{d}\t{len(cell['members'])}\t{len(members)}\t" + "\t".join(f"{v:.0f}" for v in box))
+    samples = ["member\tdelta_au\toffset_east\toffset_north\tv_radial_au_day\tsector\tcamera\tccd\tdate\tcolumn\trow"]
+    for m, i, s, c, d, x, y in found:
+        if s in spans and spans[s][0] <= dates[i] <= spans[s][1] and 45 <= x + 1 <= 2092 and 1 <= y + 1 <= 2048:
+            delta, a, b, vr, _, _ = members[m]
+            stamp = dates[i].strftime("%Y-%m-%dT%H:%M:%S")
+            samples.append(f"{m}\t{delta}\t{a}\t{b}\t{vr:.6e}\t{s}\t{c}\t{d}\t{stamp}\t{x + 1:.2f}\t{y + 1:.2f}")
+    (out / "family-samples.tsv").write_text("\n".join(samples) + "\n")
     partial = out / "family-census.tsv.partial"
     partial.write_text("\n".join(lines) + "\n")
     partial.replace(out / "family-census.tsv")
