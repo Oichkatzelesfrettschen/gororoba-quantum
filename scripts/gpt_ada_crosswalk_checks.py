@@ -200,6 +200,7 @@ def two_term_singularity(level: int) -> dict[str, int]:
     """Exact singularity of L(e_i + s e_j) for every imaginary basis pair and sign. Each column of that matrix has two
     entries +-1, so Hadamard bounds |det| by 2^(dim/2) < 2147483647 * 2147483629: a determinant zero modulo both
     primes is zero over the integers, and one nonzero residue proves it nonzero."""
+    require(all(sp.isprime(prime) for prime in PRIMES), "moduli are prime")
     dim = 2**level
     lefts = [integer_left(dim, unit) for unit in range(dim)]
     counts = {"anticommuting_invertible": 0, "anticommuting_singular": 0, "other_invertible": 0, "other_singular": 0}
@@ -209,6 +210,7 @@ def two_term_singularity(level: int) -> dict[str, int]:
             singular = all(det_mod(lefts[i] + sign * lefts[j], prime) == 0 for prime in PRIMES)
             key = ("anticommuting_" if anticommuting else "other_") + ("singular" if singular else "invertible")
             counts[key] += 1
+    require(counts["anticommuting_singular"] == 0 and counts["other_invertible"] == 0, f"A_{level} criterion {counts}")
     return counts
 
 

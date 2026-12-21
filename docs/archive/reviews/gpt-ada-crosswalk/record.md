@@ -6,7 +6,9 @@ lines at the reviewed head). Readers on one brief (`docs/local/briefs/gpt-ada-cr
 `workspace/opencode-redteam.sh` on a public brief, opencode/muse-ember-1.1-free#high (Muse) and
 opencode-go/subq-savant-1.4-free#high (Savant), both at USD 0. Muse's harness refused reads outside the worktree, so it
 took the workspace rules from the repository guide; Savant's harness refused its shell, so it read files and checked
-arithmetic by hand. The Advisor read last, on the record and head 90a0798f9. The readers saw 0bc992b6b only: the search script, the QRNG
+arithmetic by hand. The Advisor read last, on the record and head 90a0798f9. On the owner's choice of one free opencode reader for the
+post-review delta (0bc992b6b..fb27367db), hy4-flash, DeepSeek and Muse refused with the Zen free-usage limit, and
+opencode-go/subq-savant-1.4-free#high answered at USD 0. The readers saw 0bc992b6b only: the search script, the QRNG
 rows, the six-step proof, the exact singularity check and the A_7 volume element came after their reads and carry the
 Advisor's review alone. Fixes land in 2bf3f61bc, 2059fb32c, db3623d0b and the commit after the Advisor.
 
@@ -50,7 +52,12 @@ Advisor's review alone. Fixes land in 2bf3f61bc, 2059fb32c, db3623d0b and the co
 | Advisor | The note still names the manuscripts path and quotes conversation text | survives: the path is gone and the quoted phrase is paraphrased |
 | Advisor | P7 ran 12 starts, not the 40 predicted | survives: the committed runs use 40 starts per case, and the deviation is gone |
 | Advisor | The tier was inferred, not read | survives: `workspace/review_tier.py --pins` prints T3 on the workstation (its infrastructure checkout could not fetch, so it read the last fetched main) |
-| Advisor | The documents filing skipped lint, verify, authors' LaTeX and the fetch-ledger rows | carried to the documents and infrastructure records (see the pull-request body) |
+| Advisor | The documents filing skipped lint, verify, authors' LaTeX and the fetch-ledger rows | survives in part: the fetch-ledger rows landed in gororoba-infrastructure; neither transcription holds a display block, so the lint has no input; the verify gate, the Marker rebuild with the authors' LaTeX and a page-image spot check stay open in the documents work record |
+| Savant (delta) | Claims 1 to 6 of the delta brief hold: the six-step proof, the volume element, the modular determinants, the witness, the seed rows and the record wording | holds; Savant's harness refused its shell, so the read is static, with the arithmetic done by hand |
+| Savant (delta) | The A_6 partition has no committed assertion | survives: `two_term_singularity` now requires the criterion at every level it runs, A_6 included, and checks that both moduli are prime |
+| Savant (delta) | The note still says "twelve starts" | survives: it says forty |
+| Savant (delta) | `RECORD_SEED` is referenced nowhere | boundary: a seed flag's default must be a reproduction seed that ci/reproduction_seeds.json already holds, and that ledger only shrinks, so the constant records the value the runs took and carries the allocation row |
+| Savant (delta) | The record names `workspace/review_tier.py` of the private infrastructure repository | boundary: the repository name and a tool path carry no address, host or credential, and earlier review records name the same script |
 
 Gate on the final head (compute workstation): the crosswalk tests pass under Python 3.13.18 with sympy 1.14.0, numpy
 2.5.5 and scipy 1.18.1; ruff format, ruff check and mypy pass; the seed ledger passes under Python 3.14.10.

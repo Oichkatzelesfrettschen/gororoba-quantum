@@ -115,7 +115,7 @@ conj(a)(a x) = (conj(a) a) x, the alternative law. The largest linear subspace o
   Theorem 3.3; doubling convention matched to cd_core in [the paper note](../papers/math-0404395.md)), with the
   rank-one lemma for 2 x m matrix spaces, giving V_(n+1) = max(V_n, 2) + 1 for the maximum V_n of a linear space of
   pure alternatives, from V_3 = 7. [T]
-  At A_6 a gradient search for eleven anticommuting imaginary generators stays at defect 1 from twelve starts while ten
+  At A_6 a gradient search for eleven anticommuting imaginary generators stays at defect 1 from forty starts while ten
   reach 1e-27, and the same search at A_5 attains nine and fails at ten. [N]
 
 Consequences.
