@@ -46,3 +46,12 @@ The Advisor read both rounds and the fixes at 3ebcda60d.
 | CI unread on the final heads, PR bodies stale | survives: bodies rewritten; checks read before the merge |
 | The T3 reader offer was owed | survives: asked through the question tool; the owner chose one hosted Codex round, then merge |
 | "The quieter residual belongs to the pixels" outruns one reversed point 124 px away | survives: softened, with the scale map over the core's windows named as the check that would settle it |
+
+## Hosted Codex round
+
+One round on ac32c6948 (requested through `scripts/codex_review_request.sh`).
+
+| Finding | Disposition |
+|---|---|
+| P1: the 200-track draw reuses QRNG index 11; the one-use rule has no exception | survives: index 0 of draw-2026-12-21T200802Z.json; the probe reran, every other row is byte-identical, NS-1 and NS-2 hold (d5e2f0061) |
+| CI: the seed-provenance gate rejects the probe's `seed=0` default; the null-scale test leaves blind_search_ccd on CCD 3 and fails a later test in the same process | survives: the default is None and the test restores the CCD it found (d5e2f0061); tests/ci/test_seed_provenance.py and the three TESS test files pass together |
