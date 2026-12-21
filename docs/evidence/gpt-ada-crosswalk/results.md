@@ -139,3 +139,14 @@ ChatGPT export, 846 conversations with a keyword hit; the Codex task files, the 
 rendering were not searched. "Recurring" means a paragraph whose normalized text occurs in three or more
 conversations; the prediction said "recur verbatim" with no threshold, and the threshold was set before the counts were
 read. The counting scripts stay with the private export, so the counts are a record the public tree cannot replay.
+
+Extension (exploratory, 2026-12-21, no prediction recorded before it ran): the rest of the export. The 42 Codex task
+files hold 6 hits, all identifiers (a `Genesis.FoldMerge` module name) or uses in passing. The library list holds 26
+hits, all names of uploaded files. The non-current branches hold 1,673 hits in 135 conversations, 10 of them outside the
+first sample; 800 of the hits repeat text of the sampled current branch. Each of the 46,010 hits of the HTML rendering
+decodes to a JSON string that the conversation files hold. Two passes with different chunk overlaps were needed:
+11 fold-merge hits failed to decode in the first and 7 surreal hits in the second, and each hit decodes in one of them.
+The new claim classes, five rows in the crosswalk note, follow the P6 content
+prediction. One survives: an uploaded surreal Cayley-Dickson audit whose two sedenion zero-divisor pairs vanish in
+`surreal_sedenion_zero_divisors`. One fails by cardinality: a separable Hilbert space cannot hold an injective image
+of No. The other three are standard formulas quoted, or undefined terms.

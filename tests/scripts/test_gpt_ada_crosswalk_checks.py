@@ -70,3 +70,9 @@ def test_octonion_product_has_a_nonzero_associator() -> None:
 def test_foldmerge_invariant() -> None:
     if checks.foldmerge_two_state()["limit"] != "11/8":
         raise AssertionError("two-state limit")
+
+
+def test_surreal_sedenion_pairs_are_zero_divisors() -> None:
+    result = checks.surreal_sedenion_zero_divisors()
+    if len(result) != 2 or not all(result.values()):
+        raise AssertionError(f"zero-divisor pairs {result}")

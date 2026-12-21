@@ -335,6 +335,26 @@ def foldmerge_two_state() -> dict[str, str]:
     return {"invariant": str(invariant), "limit": str(invariant / (alpha + beta))}
 
 
+def surreal_sedenion_zero_divisors() -> dict[str, bool]:
+    """The structure constants of A_4 are integers, so an exact product over Q settles each identity over every field of
+    characteristic 0, the surreal field No included; both pairs come from the uploaded surreal Cayley-Dickson audit."""
+    dim = 16
+
+    def two_term(i: int, j: int, sign: int) -> list[Fraction]:
+        vector = [Fraction(0)] * dim
+        vector[i], vector[j] = Fraction(1), Fraction(sign)
+        return vector
+
+    pairs = {
+        "(e_1 + e_10)(e_5 + e_14)": ((1, 10, 1), (5, 14, 1)),
+        "(e_3 + e_10)(e_6 - e_15)": ((3, 10, 1), (6, 15, -1)),
+    }
+    return {
+        name: not any(cd_multiply_exact(dim, two_term(*left), two_term(*right)))
+        for name, (left, right) in pairs.items()
+    }
+
+
 def run(max_level: int) -> dict[str, object]:
     table = hurwitz_radon_table(max_level)
     spans = {int(row["level"]): int(row["max_span"]) for row in table}
@@ -347,6 +367,7 @@ def run(max_level: int) -> dict[str, object]:
         "dst_balances": dst_balances(),
         "stasheff_octonion": stasheff_octonion(),
         "foldmerge_two_state": foldmerge_two_state(),
+        "surreal_sedenion_zero_divisors": surreal_sedenion_zero_divisors(),
     }
 
 
