@@ -185,7 +185,9 @@ def run_task(task: Task) -> tuple[list[tuple[Any, ...]], dict[str, Any] | None, 
             local = pix - centre + np.array([col - c0 - sx0, row - r0 - sy0], dtype=float)
             epochs = [0, *mids, len(times) - 1]
             sky = wcs.all_pix2world(local[epochs], 0)
-            controls["track"] = [(float(times[t]), float(ra), float(dec)) for t, (ra, dec) in zip(epochs, sky, strict=True)]
+            controls["track"] = [
+                (float(times[t]), float(ra), float(dec)) for t, (ra, dec) in zip(epochs, sky, strict=True)
+            ]
     return rows, controls, time.time() - started, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
 
 
