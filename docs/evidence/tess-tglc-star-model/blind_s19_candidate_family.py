@@ -9,8 +9,8 @@ distance) and the distance to its shell (30 and 36.3 au neighbour 33 au on the 1
 velocity free inside the escape speed. Each family member combines a distance (31.5, 33.0, 34.65 au), a tangential
 offset of -1/2, 0 or +1/2 step on each axis and a radial velocity on an even grid inside the bound limit, and
 propagates as a heliocentric two-body orbit. A daily JPL Horizons vector table of TESS (500@10, ICRF) gives each
-day's line of sight, tess-point maps it onto each sector's pointing, and a day counts for a sector inside that
-sector's span in the TESS orbit-times table and on the science area (columns 45 to 2092, rows 1 to 2048, one-based),
+line of sight on five days of each sector (its start, quarters and end), tess-point maps it onto each sector's
+pointing in one worker per member, and a day counts for a sector inside that sector's span in the TESS orbit-times table and on the science area (columns 45 to 2092, rows 1 to 2048, one-based),
 as in tess_footprint_census.py. The member at 33 au with zero offsets and zero radial velocity must land on the
 candidate pixel in sector 19, which checks the frames.
 
@@ -38,6 +38,9 @@ from astropy.wcs import WCS, FITSFixedWarning
 from scipy.integrate import solve_ivp
 from tess_stars2px import tess_stars2px_function_entry
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "gororoba_quantum"))
+import parallel  # noqa: E402
+
 HORIZONS = "https://ssd.jpl.nasa.gov/api/horizons.api"
 ORBIT_TIMES = "https://tess.mit.edu/public/files/TESS_orbit_times.csv"
 SPAN = ("2018-07-18", "2027-02-10")
@@ -47,6 +50,7 @@ V_EAST, V_NORTH = 3.498489e-03, 1.345573e-04
 DISTANCES = (31.5, 33.0, 34.65)
 OFFSETS = (-0.5, 0.0, 0.5)
 RADIAL_STEPS = 9
+SECTOR_SAMPLES = 5
 GM_SUN = 2.9591220828559115e-04
 ARCSEC_PER_RAD = 180.0 * 3600.0 / math.pi
 PIXEL_ARCSEC = 21.0
@@ -136,6 +140,19 @@ def propagate(t0, r0, v0, days):
     return path
 
 
+def _member_pixels(item):
+    """One member's (member, sample, sector, camera, ccd, column, row) rows from tess-point."""
+    m, t0, r0, v0, days, tess = item
+    p = propagate(t0, r0, v0, days) - tess
+    ra = np.degrees(np.arctan2(p[:, 1], p[:, 0])) % 360.0
+    dec = np.degrees(np.arcsin(p[:, 2] / np.linalg.norm(p, axis=1)))
+    star, _, _, sector, camera, ccd, column, row = tess_stars2px_function_entry(np.arange(len(days)), ra, dec)[:8]
+    return [
+        (m, int(i), int(s), int(c), int(d), float(x), float(y))
+        for i, s, c, d, x, y in zip(star, sector, camera, ccd, column, row, strict=True)
+    ]
+
+
 def main(binned, stage2, out):
     out.mkdir(parents=True, exist_ok=True)
     with warnings.catch_warnings():
@@ -153,9 +170,16 @@ def main(binned, stage2, out):
     print("tess_vectors", tess_sha, "orbit_times", orbit_sha, sep="\t", file=sys.stderr)
     base = Time("2000-01-01T12:00:00", scale="tdb")
     day_dates = [base.datetime + timedelta(days=float(d) + 2457000.0 - 2451545.0) for d in jd]
-    in_span = np.array([any(a <= d <= b for a, b in spans.values()) for d in day_dates])
-    days = jd[in_span]
-    dates = [d for d, keep in zip(day_dates, in_span, strict=True) if keep]
+    # Five daily samples per sector (start, quarter, middle, three quarters, end) carry the census: whether a member
+    # lands on the science area, and its box near the sector midpoint.
+    picks = set()
+    for a, b in spans.values():
+        for q in np.linspace(0.0, 1.0, SECTOR_SAMPLES):
+            target = a + (b - a) * q
+            picks.add(int(np.argmin([abs((d - target).total_seconds()) for d in day_dates])))
+    keep = np.array(sorted(picks))
+    days = jd[keep]
+    dates = [day_dates[k] for k in keep]
     members = []
     for delta in DISTANCES:
         r0 = tess0 + delta * n0
@@ -169,21 +193,12 @@ def main(binned, stage2, out):
                     continue
                 for vr in np.linspace(-1.0, 1.0, RADIAL_STEPS) * math.sqrt(room) * (1.0 - 1e-6):
                     members.append((delta, a, b, float(vr), r0, vt + vr * n0))
-    print("members", len(members), sep="\t", file=sys.stderr)
-    sky_all, ids_all = [], []
-    for m, (_, _, _, _, r0, v0) in enumerate(members):
-        p = propagate(t0, r0, v0, days) - tess[in_span]
-        ra = np.degrees(np.arctan2(p[:, 1], p[:, 0])) % 360.0
-        dec = np.degrees(np.arcsin(p[:, 2] / np.linalg.norm(p, axis=1)))
-        sky_all.append(np.stack([ra, dec], axis=1))
-        ids_all.append(m * 100000 + np.arange(len(days)))
-    sky, ids = np.concatenate(sky_all), np.concatenate(ids_all)
-    found = tess_stars2px_function_entry(ids, sky[:, 0], sky[:, 1])
-    star, _, _, sector, camera, ccd, column, row = found[:8]
+    print("members", len(members), "days", len(days), sep="\t", file=sys.stderr)
+    items = [(m, t0, r0, v0, days, tess[keep]) for m, (_, _, _, _, r0, v0) in enumerate(members)]
+    found = [row for rows in parallel.ordered_map(_member_pixels, items) for row in rows]
     hits, check = {}, []
     mid = {s: a + (b - a) / 2 for s, (a, b) in spans.items()}
-    for k, s, c, d, x, y in zip(star, sector, camera, ccd, column, row, strict=True):
-        m, i = divmod(int(k), 100000)
+    for m, i, s, c, d, x, y in found:
         if s not in spans or not (spans[s][0] <= dates[i] <= spans[s][1]):
             continue
         if not (45 <= x + 1 <= 2092 and 1 <= y + 1 <= 2048):
