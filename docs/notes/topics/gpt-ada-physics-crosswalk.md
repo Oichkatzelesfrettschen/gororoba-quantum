@@ -50,7 +50,9 @@ Window. With x = rho^-3 the stationary points solve 6A - 7Bx + 8Cx^2 = 0, and V 
 positive local minimum exists exactly for 1/4 < A C / B^2 < 49/192 [P][E]: the lower end is the double root of the
 value, the upper end the double root of the stationary quadratic. For equally spaced exponents p < q < r = 2q - p the
 same two discriminants give 1/4 < A C / B^2 < q^2/(4 p r), a relative width (q - p)^2/(p r), here 9/432 = 1/48 [E].
-Unequal spacing leaves no quadratic and no window in A C / B^2 alone. The narrowness is structural: an exponent gap
+Unequal spacing leaves no window in A C / B^2 alone: rho -> lambda rho multiplies A C / B^2 by lambda^(2q - p - r), so a
+positive minimum at one ratio recurs at every ratio (witness: p, q, r = 1, 3, 4 and (A, B, C) = (10, 1000, 4500), ratio
+9/200, positive local minimum near rho = 7.29) [E]. The narrowness is structural: an exponent gap
 small against the exponents puts q^2/(p r) close to 1. The paper reports Lambda/M_4^2 of about 7e-35 at its flux choice
 (N = 4, g_eff = 79966) [P]; the numerical value of A C / B^2 there is not recomputed here (ds-frontier
 `python reproduce.py --paper main.tex`, not run, recorded in the results).
@@ -91,8 +93,8 @@ real space that carries a uniform gap over the whole ten-dimensional orientation
 ## Contact with the Cayley-Dickson tower: norm-multiplicative subspaces
 
 Result [E][N][T]. Left multiplication by a in A_n satisfies |a x| = |a| |x| for every x exactly when a is
-alternative: L(conj a) = L(a)^T in every A_n (the script checks L(e_i)^T = -L(e_i) and L(e_i)^2 = -I on every basis
-unit, and L is linear in a), so |a x|^2 = <x, conj(a)(a x)>, which equals |a|^2 |x|^2 for all x exactly when
+alternative: L(conj a) = L(a)^T in every A_n, because each basis unit is alternative, e_i(e_i x) = -x, which by
+linearity is the statement (the script checks L(e_i)^T = -L(e_i) and L(e_i)^2 = -I on every basis unit through A_8), so |a x|^2 = <x, conj(a)(a x)>, which equals |a|^2 |x|^2 for all x exactly when
 conj(a)(a x) = (conj(a) a) x, the alternative law. The largest linear subspace of such elements has dimension 2^n for n <= 3 and n + 5 for n >= 3:
 
 | n | dim A_n | rho(2^n) | largest norm-multiplicative subspace | basis spans attaining it |
@@ -102,10 +104,10 @@ conj(a)(a x) = (conj(a) a) x, the alternative law. The largest linear subspace o
 | 5 | 32 | 10 | 10 | 4 |
 | 6 | 64 | 12 | 11 | 8 |
 | 7 | 128 | 16 | 12 | 16 |
+| 8 | 256 | 17 | 13 | 32 |
 
-- Construction: e_0..e_7 together with e_8, e_16, ..., e_(2^(n-1)); exact norm residuals vanish on four rational operands
-  per level,
-  and the imaginary units of the span pairwise anticommute as left multiplications. [E]
+- Construction: e_0..e_7 together with e_8, e_16, ..., e_(2^(n-1)); exact norm residuals vanish on four rational
+  operands per level, and the imaginary units of the span pairwise anticommute as left multiplications. [E]
 - Upper bound for basis spans: an exhaustive maximum-clique search over anticommuting imaginary basis units. [E]
 - Upper bound for every linear subspace: the proof in
   [results.md](../../evidence/gpt-ada-crosswalk/results.md#p7-general-subspaces-of-a_6-confirmed-with-one-deviation)
@@ -122,17 +124,21 @@ Consequences.
   structures on R^32 through left multiplication by the imaginary units of its ten-dimensional norm-multiplicative
   subspace; since Cl(0,9) is isomorphic to M_16(C), R^32 = C^16 is its irreducible module, so the family is the maximal
   uniform-gap family of a 32-Majorana register.
-- Craig's register needs eleven on R^64; A_6 left multiplication carries ten, one short. A_7 carries eleven on R^128,
-  and since Cl(0,11) is isomorphic to M_16(H) + M_16(H), R^128 splits into two 64-dimensional invariant subspaces, so
-  the eleven-generator family on R^64 appears only as a restriction of A_7 left multiplication to such a subspace,
-  which no Cayley-Dickson product singles out [T]. The pairing matrices are Clifford, not Cayley-Dickson.
+- Craig's register needs eleven on R^64; A_6 left multiplication carries ten, one short. A_7 carries eleven on R^128
+  through its chain units e_1..e_7, e_8, e_16, e_32, e_64, and their volume element omega = L_1 ... L_11 satisfies
+  omega^2 = I, commutes with every chain unit and has trace 0 [E]. Its +1 and -1 eigenspaces are two 64-dimensional
+  subspaces fixed by the chain, so A_7 left multiplication, restricted to either half, carries the full eleven-generator
+  Kitaev-Wen family on R^64, and the volume element of the product itself selects that half. In
+  Cayley-Dickson terms, Craig's register is half of A_7 and is not A_6.
 - At A_4 the span O + R e_8 gives eight anticommuting left multiplications on R^16, a Cl(0,8) action from the sedenion
   product itself. The persona-corpus note builds Cl(8) by doubling octonion left multiplication and records its failure
   on the 42 sedenion zero-divisor index pairs ([persona-corpus note](persona-corpus-verified-results.md)). Those 42 pairs
   are exactly the 105 - 63 index pairs whose left multiplications fail to anticommute [E]. The identity
-  L(e_i + s e_j)^2 = -2 I + s {L_i, L_j} shows that such a pair gives non-alternative two-term elements; that each is a
-  zero divisor is the computed set equality at A_4, and at A_5 the 342 = 2 x 171 alternative two-term elements equal
-  the full-rank ones ([paper note](../papers/math-0404395.md), a finite observation) [R].
+  L(e_i + s e_j)^2 = -2 I + s {L_i, L_j} shows that such a pair gives non-alternative two-term elements. Exact
+  determinants (modulo two primes, under the Hadamard bound 2^(dim/2)) show more: at A_4, A_5 and A_6, L(e_i + s e_j) is
+  singular for both signs exactly when e_i and e_j fail to anticommute (84, 588 and 3036 singular elements; 126, 342 and
+  870 invertible ones) [E]. The A_5 count agrees with the alternative two-term census of the
+  [paper note](../papers/math-0404395.md).
 - The deficit rho(2^n) - (n + 5) = 4a + 2^b - b - 5 for n = 4a + b is 0, 0, 0, 1, 4 for n = 3..7 and positive from
   n = 6 on: the zero-divisor geometry of the tower and the Clifford count separate from A_6.
 
@@ -151,8 +157,8 @@ recur in three or more conversations, 25, 150 and 120 conversations keep an assi
 notation for the three keywords. The words became working vocabulary across unrelated software threads, so the
 substantive content concentrates in about a dozen threads, those with the most assistant paragraphs carrying
 notation, read below by their defining passages (thread titles stay private; dates give the month of the thread). Earlier distillations of the
-same threads sit in gororoba-documents-private `user_documentation/manuscripts/` (the Tulip, Surreal Quantum Kernel,
-FoldMerge poster and surreal-noncommutative manuscripts). Conversation text stays private.
+same threads sit as manuscripts in gororoba-documents-private (Tulip, Surreal Quantum Kernel, the FoldMerge poster and
+the surreal-noncommutative notes). Conversation text stays private; the table paraphrases each claim.
 
 | Claim class (threads) | Verdict | Reason |
 |---|---|---|
@@ -161,7 +167,7 @@ FoldMerge poster and surreal-noncommutative manuscripts). Conversation text stay
 | FoldMerge recursion F(K_n) = K_(n-1) + sum f_i K_(n-i), sum f_i = 1 (2025-02) | elementary | a convex averaging recursion; its fixed points are constant sequences |
 | FoldMerge operator as a product of 26 + 28 + 10 kernels, stable by Banach's fixed-point theorem (2025-02) | unsupported | the kernels and the contraction constant are never defined |
 | FoldMerge poster: conserved barycenter beta u + alpha v and decay (1 - alpha - beta)^n of disagreement | survives, elementary [E] | the left Perron vector of a two-state stochastic matrix; both coordinates tend to (beta u_0 + alpha v_0)/(alpha + beta) |
-| FoldMerge kernel as homotopy transfer of an A-infinity structure from the sedenions to the octonions; m_3 = epsilon((ab)c - a(bc)) "retains weak associativity" (2025-02; gororoba-open registry narrative row) | fails [E] | with m_1 = 0 the n = 3 Stasheff relation forces m_2 to associate, and the octonion triple (e_1, e_2, e_4) does not; a zero-differential contraction would need i p = id on a 16-dimensional space through an 8-dimensional one |
+| FoldMerge kernel as homotopy transfer of an A-infinity structure from the sedenions to the octonions; m_3 = epsilon((ab)c - a(bc)) keeps a weak form of associativity (2025-02; gororoba-open registry narrative row) | fails [E] | with m_1 = 0 the n = 3 Stasheff relation forces m_2 to associate, and the octonion triple (e_1, e_2, e_4) does not; a zero-differential contraction would need i p = id on a 16-dimensional space through an 8-dimensional one |
 | dim(A_n) = sum (-1)^i rank K_i(A_n) and dim(A_n) = -dim(A_(n-1)) by Bott periodicity (same thread) | fails | dim A_n = 2^n > 0; K-theory is not defined for the nonassociative A_n by that formula |
 | Surreal algebras S(alpha) for fractional or negative alpha by inverse Cayley-Dickson recursion (2025-03) | unsupported | Cayley-Dickson halving exists only at dimensions 2^n; no product is defined at other alpha |
 | Hurwitz's theorem under a surreal extension (2025-02) | settled [R] | the surreal transfer audit of the work ledger: first-order laws of A_n over a real-closed field such as No add nothing beyond scalar extension; the valued (Hahn, Levi-Civita) tower is gororoba-math PR 161 |
@@ -177,5 +183,5 @@ FoldMerge poster and surreal-noncommutative manuscripts). Conversation text stay
 - The gororoba-open registry narrative row of the FoldMerge transfer, to be marked refuted through its mutation
   workflow.
 - The display-math lint and the fidelity gate of the two filed transcriptions.
-- Conjectures from review: the count 2^(n-3) of maximal basis spans at n = 8 (`--max-level 8`), and the equality of
-  non-anticommuting index pairs with two-term zero-divisor pairs at A_6 (1518 pairs, exact ranks).
+- Conjecture from review, checked through n = 8: the 2^(n-3) maximal basis spans for every n >= 3, and the two-term
+  singularity criterion beyond A_6. Both want a proof by the doubling recursion.

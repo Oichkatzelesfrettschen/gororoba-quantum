@@ -26,6 +26,7 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
+import numpy as np
 import sympy as sp
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -165,6 +166,71 @@ def sedenion_pair_coincidence() -> dict[str, int | bool]:
     return {"non_anticommuting": len(failing), "equal_to_zero_divisor_pairs": True}
 
 
+def integer_left(dim: int, unit: int) -> np.ndarray:
+    matrix = np.zeros((dim, dim), dtype=np.int64)
+    for q in range(dim):
+        matrix[unit ^ q, q] = cd_sign(dim, unit, q)
+    return matrix
+
+
+PRIMES = (2147483647, 2147483629)
+
+
+def det_mod(matrix: np.ndarray, prime: int) -> int:
+    """Determinant modulo a prime below 2^31 by Gaussian elimination in int64 (products stay below 2^62)."""
+    work = matrix % prime
+    size = work.shape[0]
+    det = 1
+    for col in range(size):
+        rows = np.nonzero(work[col:, col])[0]
+        if rows.size == 0:
+            return 0
+        pivot = col + int(rows[0])
+        if pivot != col:
+            work[[col, pivot]] = work[[pivot, col]]
+            det = -det
+        det = det * int(work[col, col]) % prime
+        inverse = pow(int(work[col, col]), prime - 2, prime)
+        factors = work[col + 1 :, col] * inverse % prime
+        work[col + 1 :] = (work[col + 1 :] - factors[:, None] * work[col]) % prime
+    return det % prime
+
+
+def two_term_singularity(level: int) -> dict[str, int]:
+    """Exact singularity of L(e_i + s e_j) for every imaginary basis pair and sign. Each column of that matrix has two
+    entries +-1, so Hadamard bounds |det| by 2^(dim/2) < 2147483647 * 2147483629: a determinant zero modulo both
+    primes is zero over the integers, and one nonzero residue proves it nonzero."""
+    dim = 2**level
+    lefts = [integer_left(dim, unit) for unit in range(dim)]
+    counts = {"anticommuting_invertible": 0, "anticommuting_singular": 0, "other_invertible": 0, "other_singular": 0}
+    for i, j in itertools.combinations(range(1, dim), 2):
+        anticommuting = not (lefts[i] @ lefts[j] + lefts[j] @ lefts[i]).any()
+        for sign in (1, -1):
+            singular = all(det_mod(lefts[i] + sign * lefts[j], prime) == 0 for prime in PRIMES)
+            key = ("anticommuting_" if anticommuting else "other_") + ("singular" if singular else "invertible")
+            counts[key] += 1
+    return counts
+
+
+def chain_volume_element() -> dict[str, int | bool]:
+    """omega = L_1 ... L_11 over the A_7 chain e_1..e_7, e_8, e_16, e_32, e_64: omega^2 = I and omega commutes with
+    each chain unit, so its +1 and -1 eigenspaces carry the eleven anticommuting complex structures; trace 0 makes
+    both 64-dimensional."""
+    dim = 128
+    chain = [1, 2, 3, 4, 5, 6, 7, 8, 16, 32, 64]
+    lefts = [integer_left(dim, unit) for unit in chain]
+    identity = np.eye(dim, dtype=np.int64)
+    for a, b in itertools.combinations(range(len(lefts)), 2):
+        require(not (lefts[a] @ lefts[b] + lefts[b] @ lefts[a]).any(), "chain anticommutes")
+    omega = identity
+    for left in lefts:
+        omega = omega @ left
+    require(bool((omega @ omega == identity).all()), "omega squares to the identity")
+    require(all(bool((omega @ left == left @ omega).all()) for left in lefts), "omega is central in the chain")
+    trace = int(np.trace(omega))
+    return {"trace": trace, "plus_eigenspace": (dim + trace) // 2, "minus_eigenspace": (dim - trace) // 2}
+
+
 def craig_register(span_a6: int) -> dict[str, int]:
     flavors = 1 + 10 + 5  # SU(5) singlet, antisymmetric tensor and fundamental components of R'
     spin = 2  # a right-handed Weyl field, spinor indices contracted by i sigma_2
@@ -199,6 +265,13 @@ def dst_balances() -> dict[str, str]:
     width = sp.factor((upper - sp.Rational(1, 4)) / sp.Rational(1, 4))
     require(sp.simplify(width - (q - p) ** 2 / (p * r)) == 0, "general width")
     require(width.subs({p: 18, q: 21}) == sp.Rational(1, 48), "width at 18, 21, 24")
+    # Unequal spacing: rho -> lambda rho multiplies A C / B^2 by lambda^(2q - p - r), so a positive minimum at one
+    # ratio occurs at every ratio. Witness: p, q, r = 1, 3, 4 and (A, B, C) = (10, 1000, 4500), A C / B^2 = 9/200.
+    witness = 10 / rho - 1000 / rho**3 + 4500 / rho**4
+    roots = sp.real_roots(sp.Poly(sp.numer(sp.together(sp.diff(witness, rho))), rho))
+    minima = [root for root in roots if root > 0 and sp.diff(witness, rho, 2).subs(rho, root).evalf(30) > 0]
+    require(len(minima) == 1 and witness.subs(rho, minima[0]).evalf(30) > 0, "unequal-spacing witness")
+    require(sp.Rational(10 * 4500, 1000**2) < sp.Rational(1, 4), "witness ratio below the equal-spacing window")
     # Tier one: curvature, OM5 tension and OM5-sourced flux complete a square.
     length, first, second = sp.symbols("L A_1 B_1", positive=True)
     tier_one = first / length**9 - 2 * sp.sqrt(first * second) / length**12 + second / length**15
@@ -259,6 +332,8 @@ def run(max_level: int) -> dict[str, object]:
     return {
         "hurwitz_radon": table,
         "sedenion_pair_coincidence": sedenion_pair_coincidence(),
+        "two_term_singularity": {f"A_{level}": two_term_singularity(level) for level in (4, 5, 6)},
+        "chain_volume_element": chain_volume_element(),
         "craig_register": craig_register(spans[6] if 6 in spans else int(level_report(6)["max_span"])),
         "dst_balances": dst_balances(),
         "stasheff_octonion": stasheff_octonion(),

@@ -32,6 +32,21 @@ def test_non_anticommuting_pairs_are_the_zero_divisor_pairs() -> None:
         raise AssertionError("pair sets differ")
 
 
+def test_two_term_singularity_matches_anticommutation() -> None:
+    counts = {level: checks.two_term_singularity(level) for level in (4, 5)}
+    expected = {
+        4: {"anticommuting_invertible": 126, "anticommuting_singular": 0, "other_invertible": 0, "other_singular": 84},
+        5: {"anticommuting_invertible": 342, "anticommuting_singular": 0, "other_invertible": 0, "other_singular": 588},
+    }
+    if counts != expected:
+        raise AssertionError(f"two-term counts {counts}")
+
+
+def test_a7_chain_volume_element_halves_the_space() -> None:
+    if checks.chain_volume_element() != {"trace": 0, "plus_eigenspace": 64, "minus_eigenspace": 64}:
+        raise AssertionError("volume element")
+
+
 def test_craig_register_exceeds_a6_left_multiplication() -> None:
     result = checks.craig_register(11)
     if result["generators"] != 11 or result["cd_span_a6"] != 11:

@@ -18,28 +18,33 @@ numpy 2.5.5, scipy 1.18.1, OMP and OpenBLAS threads 1); the exact script to leve
 | 5 | 32 | 10 | 171 | 10 | 4 |
 | 6 | 64 | 12 | 435 | 11 | 8 |
 | 7 | 128 | 16 | 1059 | 12 | 16 |
+| 8 | 256 | 17 | 2499 | 13 | 32 |
 
-Every imaginary basis unit satisfies L(e_i)^2 = -I and L(e_i)^T = -L(e_i) through level 7. The chain span e_0..e_7,
+Level 8 comes from `--max-level 8` (exit 0), an exploratory extension past the prediction. Every imaginary basis unit
+satisfies L(e_i)^2 = -I and L(e_i)^T = -L(e_i) through level 8. The chain span e_0..e_7,
 e_8, e_16, ... gives zero exact norm residuals on four rational operands at every level; a generic rational operand
 gives a nonzero residual from n = 4 on and zero at n = 2, 3 (the control). At n = 4 the 63 anticommuting pairs and the
 42 remaining index pairs (105 in all) agree with the persona-corpus note, and the 42 equal, as a set, the index pairs of
-every signed two-term sedenion zero-divisor row of `cd_core`.
+every signed two-term sedenion zero-divisor row of `cd_core`. Exact determinants of L(e_i + s e_j), taken modulo
+2147483647 and 2147483629 under the Hadamard bound 2^(dim/2), extend the coincidence: at A_4, A_5 and A_6 the element is
+singular for both signs exactly when the pair fails to anticommute (84, 588, 3036 singular; 126, 342, 870 invertible).
+An independent exact rank count with python-flint 0.9.0 at A_6 gave the same partition.
 
 ## P7. General subspaces of A_6: confirmed, with one deviation
 
-The prediction named 40 starts per case; the run used 12 per case (deviation, recorded here). L-BFGS-B minimizes the
+The prediction named 40 starts per case, and the run uses 40. L-BFGS-B minimizes the
 defect F of `scripts/gpt_ada_general_subspace_search.py` (its docstring defines F) with an analytic gradient
 (directional check -293.5461748165835 against -293.546174552757). Start s of each case draws from numpy's generator
-seeded [seed, dim, k, s] with seed = qrng:docs/evidence/anu_qrng/draw-2026-12-16T055945Z.json#732 (5755). Two earlier
-runs of the same defect with arithmetic seeds gave the same pattern and are superseded. The run records are in
+seeded [seed, dim, k, s] with seed = qrng:docs/evidence/anu_qrng/draw-2026-12-16T055945Z.json#732 (5755). Three earlier
+runs of 12 starts (two with arithmetic seeds, one with this seed) gave the same pattern and are superseded. The run records are in
 [p7-search/](p7-search/d64k11.json):
 
-| algebra | k imaginary generators | best F over 12 starts | worst F |
-|---|---|---|---|
-| A_5 | 9 | 8.9e-29 | 4.4e-28 |
-| A_5 | 10 | 1.0000000000000002 | 1.0000000000000053 |
-| A_6 | 10 | 7.5e-28 | 2.6e-27 |
-| A_6 | 11 | 1.0 | 1.0000000000000298 |
+| algebra | k imaginary generators | best F over 40 starts | worst F | starts below 1e-20 |
+|---|---|---|---|---|
+| A_5 | 9 | 7.0e-29 | 4.4e-28 | 40 |
+| A_5 | 10 | 1.0 | 1.000000000000024 | 0 |
+| A_6 | 10 | 5.9e-28 | 5.1e-27 | 40 |
+| A_6 | 11 | 0.9999999999999999 | 1.0000000000000335 | 0 |
 
 A floor of 1 is the cost of one generator collapsing to zero: its Gram diagonal contributes (0 - 1)^2 = 1, and every
 Clifford term containing it vanishes, since that term carries 2 g_ij I with g_ij = 0. The numerical evidence and the
@@ -47,8 +52,9 @@ proof below agree: no 12-dimensional norm-multiplicative subspace exists in A_6.
 
 Proof (inference from published results, written here; formal port owed).
 
-1. Norm-multiplicative means alternative. L(conj a) = L(a)^T in every A_n: L(e_0) = I, and the exact check gives
-   L(e_i)^T = -L(e_i) for every imaginary basis unit, so the identity holds by linearity. Then
+1. Norm-multiplicative means alternative. L(conj a) = L(a)^T in every A_n: L(e_0) = I, and for an imaginary basis unit
+   L(e_i)^T = -L(e_i) is the statement e_i(e_i x) = -x, the alternativity of the canonical basis units of every
+   Cayley-Dickson algebra (checked exactly through A_8 here); the identity follows by linearity. Then
    |a x|^2 = <x, L(a)^T L(a) x> = <x, conj(a)(a x)>, which equals |a|^2 |x|^2 for all x exactly when
    conj(a)(a x) = (conj(a) a) x for all x; with conj(a) = 2 Re(a) - a this is (a, a, x) = 0.
 2. Reduction to pure elements. A norm-multiplicative subspace of dimension d meets the pure elements in dimension at
@@ -79,6 +85,9 @@ The register R' carries sixteen SU(5) components (1, 10 and 5) of a right-handed
 pairing contracts with J = i sigma_2: 16 x 2 complex modes, 64 Majorana components. The paper states that the ten
 Hermitian pairing matrices on R' anticommute with tau_z and satisfy the Clifford relations: eleven generators, which is
 rho(64) - 1, the maximum. Source: the transcription in gororoba-documents-private (digests in the crosswalk note).
+A_6 left multiplication carries ten such generators. The A_7 chain carries eleven on R^128, and its volume element
+omega = L_1 ... L_11 squares to I, commutes with the chain and has trace 0, so each of its two 64-dimensional
+eigenspaces carries the eleven-generator family: the register is a half of A_7.
 
 ## P3. Three-term volume potential: confirmed by the paper itself; coefficient replay not run
 
@@ -87,8 +96,11 @@ same window as its eq. (minimum-abcwindow). Both ends are open: at B^2/(A C) = 1
 double root and no minimum, so the prediction's half-open interval [192/49, 4) closes one end wrongly. The relative
 width is 1/48 measured from the lower end of A C / B^2; the prediction's 1/49 measures the same interval of
 B^2/(A C) from its upper end. For equally spaced exponents p < q < r = 2q - p the upper endpoint is q^2/(4 p r) and the
-relative width (q - p)^2/(p r). Unequal spacing gives no window in A C / B^2 alone: in review, p, q, r = 1, 3, 4 with
-A = B = 1 and C = 0.1 gives a positive local minimum at A C / B^2 = 0.1.
+relative width (q - p)^2/(p r). Unequal spacing gives no window in A C / B^2 alone: rho -> lambda rho multiplies
+A C / B^2 by lambda^(2q - p - r), so a positive minimum at one ratio recurs at every ratio. The script's witness is
+p, q, r = 1, 3, 4 with (A, B, C) = (10, 1000, 4500), ratio 9/200, whose single positive local minimum (near
+rho = 7.29) has a positive value. A reviewer's witness (A = B = 1, C = 0.1) gives a negative minimum (about -98) and
+does not show the point.
 
 The tier-one potential A/L^9 - 2 sqrt(A B)/L^12 + B/L^15 equals the square L^-7 (sqrt(A)/L - sqrt(B)/L^4)^2, the
 zero-energy endpoint of its own window. The radial exponents follow from the scaling ansatz: flux r_3 (two long

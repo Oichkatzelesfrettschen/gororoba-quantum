@@ -6,7 +6,9 @@ lines at the reviewed head). Readers on one brief (`docs/local/briefs/gpt-ada-cr
 `workspace/opencode-redteam.sh` on a public brief, opencode/muse-ember-1.1-free#high (Muse) and
 opencode-go/subq-savant-1.4-free#high (Savant), both at USD 0. Muse's harness refused reads outside the worktree, so it
 took the workspace rules from the repository guide; Savant's harness refused its shell, so it read files and checked
-arithmetic by hand. The Advisor reads last. Fixes land in 2bf3f61bc, 2059fb32c and db3623d0b.
+arithmetic by hand. The Advisor read last, on the record and head 90a0798f9. The readers saw 0bc992b6b only: the search script, the QRNG
+rows, the six-step proof, the exact singularity check and the A_7 volume element came after their reads and carry the
+Advisor's review alone. Fixes land in 2bf3f61bc, 2059fb32c, db3623d0b and the commit after the Advisor.
 
 | Reader | Finding | Disposition |
 |---|---|---|
@@ -14,12 +16,13 @@ arithmetic by hand. The Advisor reads last. Fixes land in 2bf3f61bc, 2059fb32c a
 | agy, Muse, Savant | Home-relative export paths in the note | survives: the note names the owner's 2026-10-27 ChatGPT export without paths |
 | Muse | Thread titles of private conversations in the verdict table | survives: titles removed, months kept |
 | Muse | Private-repository file paths and sha256 fragments | survives in part: the full sha256 replaces the fragments and the paths go; the repository name stays, the form the documents repositories admit |
-| agy, Muse, Savant | The window law q^2/(4pr) is false for unequal exponent spacing (Savant: p, q, r = 1, 3, 4, A = B = 1, C = 0.1 has a positive minimum at A C / B^2 = 0.1) | survives: note, results and script state and check it for r = 2q - p only, the script deriving the stationary quadratic and its discriminant symbolically |
+| agy, Muse, Savant | The window law q^2/(4pr) is false for unequal exponent spacing | survives: note, results and script state and check it for r = 2q - p only, the script deriving the stationary quadratic and its discriminant symbolically |
+| Savant | Witness p, q, r = 1, 3, 4, A = B = 1, C = 0.1 has a positive minimum at A C / B^2 = 0.1 | refuted as a witness (Advisor): that minimum has V about -98; the conclusion survives by the scaling rho -> lambda rho, and the script checks the witness (10, 1000, 4500) at ratio 9/200 |
 | Muse | The script labels the window endpoints by comment and does not derive the minimum | survives: the general block derives the stationary quadratic and solves its discriminant for the upper end |
 | agy, Muse | The n + 5 proof omits the adjoint identity, the projection that isolates e_(2^n), the rank-one lemma's proof and the base case | survives: results.md carries a six-step proof; the script checks L(e_i)^T = -L(e_i) and L(e_i)^2 = -I on every basis unit through A_7 |
 | Savant | The rank-one dichotomy is false: span{E11, E22} shares no column or row | refuted: E11 + E22 has rank two, so that span is no rank-at-most-one space; the proof's step 5 gives the two-line argument |
 | Muse | Moreno's doubling convention is applied to cd_core coordinates without a citation | survives: the note and results cite the convention match in docs/notes/papers/math-0404395.md |
-| Muse, Savant | "No Cayley-Dickson algebra reaches the Kitaev-Wen family" is false: A_7 carries eleven on R^128 | survives: the note states that Cl(0,11) = M_16(H) + M_16(H) splits R^128 into two 64-dimensional invariant subspaces, so the family appears only as a restriction that no Cayley-Dickson product singles out |
+| Muse, Savant | "No Cayley-Dickson algebra reaches the Kitaev-Wen family" is false: A_7 carries eleven on R^128 | survives, stronger than stated: the chain volume element omega = L_1 ... L_11 squares to I, commutes with the chain and has trace 0 (Advisor's test, computed), so its eigenspaces are two 64-dimensional halves each carrying the eleven-generator family; the note says the register is half of A_7 |
 | Savant | "Equals rho(2^n) exactly at n = 3, 4, 5" contradicts n = 2 | survives: every statement reads "among n >= 3", and n <= 3 holds trivially |
 | Muse | "Irreducible Cl(0,9) module" is asserted | survives: the note cites Cl(0,9) = M_16(C), whose irreducible module is C^16 = R^32 |
 | Muse | The script never checks L(e_i)^2 = -I | survives: `units_are_complex_structures` in every level row |
@@ -37,11 +40,17 @@ arithmetic by hand. The Advisor reads last. Fixes land in 2bf3f61bc, 2059fb32c a
 | Muse | The archive counts, the notation filter and "densest threads" have no retained script or definition | boundary: the counting scripts read the private export and stay with it; the records define the recurrence threshold and "densest" and mark the counts as unreplayable from the public tree |
 | Muse | The E8 trace record does not say how it was run | survives: the note says the cross-check ran from a clone on 2026-12-21 and the Lean build did not |
 | agy | Conjecture: maximal basis spans double by placing a span in either half | open: the count 2^(n-3) at n = 8 is an open item |
-| agy | Conjecture: the non-anticommuting pairs exceed the zero-divisor pairs from A_5 on | refuted at A_5 by record: the paper note finds the 342 alternative two-term elements equal to the full-rank ones, so every non-anticommuting pair gives zero divisors there; A_6 is an open item |
-| Muse, Savant | Conjecture: the coincidence holds at A_5 and A_6 | holds at A_5 by the same record; open at A_6 (1518 pairs, exact ranks) |
+| agy | Conjecture: the non-anticommuting pairs exceed the zero-divisor pairs from A_5 on | refuted through A_6: exact determinants make L(e_i + s e_j) singular for both signs exactly at the non-anticommuting pairs (588 at A_5, 3036 at A_6), confirmed at A_6 by an independent flint rank count |
+| Muse, Savant | Conjecture: the coincidence holds at A_5 and A_6 | holds through A_6 (computed, as above) |
+| agy | Conjecture: 2^(n-3) maximal basis spans | holds at n = 8 (span 13, 32 spans, `--max-level 8`); a proof stays open |
 | Savant | The deficit is positive from n = 6 on | holds: 4a + 2^b - b - 5 for n = 4a + b, as the note states |
 
-Gate on the final head (compute workstation, Python 3.13.18): the ten tests of the two crosswalk test files pass;
-ruff format, ruff check and mypy pass; `tests/ci/test_seed_provenance.py` outside its audit marker fails the same two
-literal-scan shards on this branch as on origin/main, where the 3.13 interpreter cannot parse two unrelated scripts
-written for 3.14; the reserved and allocation rows validate.
+| Advisor | Proof step 1 rests on a finite check for "every A_n" | survives: step 1 cites the alternativity of the canonical basis units, with the check as its finite instance |
+| Advisor | The seed gate was read under Python 3.13, whose parse failures could hide the new files | survives: under Python 3.14 `check_tree` passes all eight shards and `check_tree_once` passes, read without pytest |
+| Advisor | The note still names the manuscripts path and quotes conversation text | survives: the path is gone and the quoted phrase is paraphrased |
+| Advisor | P7 ran 12 starts, not the 40 predicted | survives: the committed runs use 40 starts per case, and the deviation is gone |
+| Advisor | The tier was inferred, not read | survives: `workspace/review_tier.py --pins` prints T3 on the workstation (its infrastructure checkout could not fetch, so it read the last fetched main) |
+| Advisor | The documents filing skipped lint, verify, authors' LaTeX and the fetch-ledger rows | carried to the documents and infrastructure records (see the pull-request body) |
+
+Gate on the final head (compute workstation): the crosswalk tests pass under Python 3.13.18 with sympy 1.14.0, numpy
+2.5.5 and scipy 1.18.1; ruff format, ruff check and mypy pass; the seed ledger passes under Python 3.14.10.
