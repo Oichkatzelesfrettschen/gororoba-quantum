@@ -68,3 +68,15 @@ Committed after a review of the record and before any forced score, null draw or
   that body, neither holding nor falsifying.
 - (2018 RW137) has a retained stage 3 peak of 5.470 (rank 27 in its core), so its scores replay a value the search
   already holds.
+
+## Shell 1 stamps
+
+Committed before the stamps run. The floor-edge audit found 3 uncatalogued V4 shell 1 cores at or above R_1 (5,0 with
+two rows, 4,7 and 0,1; margins 0.09 to 0.15), no excess under exchangeable passes. [blind_s19_ccd3_shell_stamps.py](blind_s19_ccd3_shell_stamps.py)
+stamps each row on its trial track in the forward cube with the shape step of the variant passes.
+
+- ST-1: every row is null-like (sigma above 0.69 px), as 63 of the 64 reversed per-core maxima are (98.4 percent,
+  blind-s19-ccd3 shape probe under V4), against 72.7 percent of recovered injections. Falsifier: a row with sigma at
+  or below 0.69 px and a centroid offset under 1 px, which sends that peak to orbit vetting as a candidate; one such
+  row among four is also the chance a reversed maximum has of being point-like (about 0.06), so it alone does not
+  establish a source.
