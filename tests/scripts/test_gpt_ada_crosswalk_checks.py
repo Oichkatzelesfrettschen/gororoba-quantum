@@ -19,6 +19,11 @@ def test_basis_spans_attain_rho_through_a5_and_fall_short_at_a6() -> None:
         raise AssertionError("sedenion anticommuting pairs")
 
 
+def test_non_anticommuting_pairs_are_the_zero_divisor_pairs() -> None:
+    if checks.sedenion_pair_coincidence()["equal_to_zero_divisor_pairs"] is not True:
+        raise AssertionError("pair sets differ")
+
+
 def test_craig_register_saturates_rho_64() -> None:
     if checks.craig_register()["generators"] != 11:
         raise AssertionError("eleven generators")

@@ -30,7 +30,7 @@ import sympy as sp
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
-from cd_core import cd_multiply_exact, cd_sign  # noqa: E402
+from cd_core import cd_multiply_exact, cd_sign, sedenion_zero_divisors  # noqa: E402
 from parallel import ordered_map  # noqa: E402
 
 
@@ -145,6 +145,16 @@ def hurwitz_radon_table(max_level: int) -> list[dict[str, int | bool]]:
     return rows
 
 
+def sedenion_pair_coincidence() -> dict[str, int | bool]:
+    """L(e_i + s e_j)^2 = -2 I + s {L_i, L_j}: a non-anticommuting pair is a non-alternative two-term element; at A_4
+    these pairs are the index pairs of the two-term zero divisors."""
+    pairs = list(itertools.combinations(range(1, 16), 2))
+    failing = {pair for pair, ok in zip(pairs, [anticommute(16, i, j) for i, j in pairs], strict=True) if not ok}
+    divisors = {tuple(sorted(side)) for row in sedenion_zero_divisors() for side in row[:2]}
+    require(len(failing) == 42 and failing == divisors, "non-anticommuting pairs against zero-divisor pairs")
+    return {"non_anticommuting": len(failing), "equal_to_zero_divisor_pairs": True}
+
+
 def craig_register() -> dict[str, int]:
     flavors = 1 + 10 + 5  # SU(5) singlet, antisymmetric tensor and fundamental components of R'
     spin = 2  # a right-handed Weyl field, spinor indices contracted by i sigma_2
@@ -220,6 +230,7 @@ def foldmerge_two_state() -> dict[str, str]:
 def run(max_level: int) -> dict[str, object]:
     return {
         "hurwitz_radon": hurwitz_radon_table(max_level),
+        "sedenion_pair_coincidence": sedenion_pair_coincidence(),
         "craig_register": craig_register(),
         "dst_balances": dst_balances(),
         "stasheff_octonion": stasheff_octonion(),
