@@ -13,6 +13,10 @@ import torch
 
 import modular_echelon as me
 import modular_echelon_gpu as mg
+import qrng_seeds
+
+# ANU QRNG draw-2026-12-20T224850Z, index 5.
+BENCH_SEED = 6189
 
 
 def best_of(fn: Callable[[], object], reps: int) -> float:
@@ -33,8 +37,9 @@ def main() -> None:
     ap.add_argument("--p", type=int, default=32507)
     ap.add_argument("--n", type=int, default=8192)
     ap.add_argument("--reps", type=int, default=5)
-    ap.add_argument("--seed", type=int, default=48017)
+    qrng_seeds.add_seed_argument(ap, "--seed", default=BENCH_SEED, help="operand seed, qrng:<draw>#<index>")
     args = ap.parse_args()
+    mg.check_three_plane_modulus(args.p)
     rng = np.random.default_rng(args.seed)
     x = torch.as_tensor(rng.integers(0, args.p, (args.n, args.n), dtype=np.int32), device="cuda")
     y = torch.as_tensor(rng.integers(0, args.p, (args.n, args.n), dtype=np.int32), device="cuda")
@@ -51,7 +56,9 @@ def main() -> None:
                 "p": args.p,
                 "n": args.n,
                 "reps": args.reps,
-                "equal": equal,
+                "seed": args.seed,
+                "seed_source": args.seed_source,
+                "equal_to_four_product": equal,
                 "four_s": round(t4, 5),
                 "three_s": round(t3, 5),
                 "ratio": round(t4 / t3, 4),
