@@ -138,6 +138,9 @@ OUT_BODIES = HERE / "known-bodies-by-limit.tsv"
 OUT_COUNTS = HERE / "known-bodies-by-limit-counts.tsv"
 OUT_RATES = HERE / "rates-by-distance.tsv"
 OUT_COST = HERE / "grid-cost.tsv"
+OUT_OWN = HERE / "own-distance-fit.tsv"
+OWN_COLUMNS = "delta_low_au delta_high_au bodies fit_within_match median_rate_arcsec_h".split()
+OWN_EDGES = (0.0, 0.6, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 6.0, 10.0, 30.0, math.inf)
 COST_COLUMNS = "floor_au ceiling_au disk_factor nodes lattice_points ratio_to_stage_grid reversal_guard_ok".split()
 BODY_COLUMNS = (
     "ccd name class a_au e q_au incl_deg V rate_arcsec_h pa_deg column row on_science slow_table delta_au r_au "
@@ -493,8 +496,7 @@ def census_ccd(ccd, report):
         f"median {np.median(rel):.4f}, largest {max(rel):.4f} (relative)"
     )
     # Track match against every node, for the bodies the table or the CCD holds.
-    is_comet = np.array([b["kind"] == "c" for b in bodies])
-    pick = np.flatnonzero((on_science | in_slow | is_comet) & np.isfinite(delta))
+    pick = np.flatnonzero(np.isfinite(delta))
     tau = np.linspace(-SPAN_DAYS / 2.0, SPAN_DAYS / 2.0, BINS)
     earth = earth_heliocentric(T0_JD + tau)
     shift = earth - earth0
@@ -587,8 +589,6 @@ def census_ccd(ccd, report):
         cell["on_science_v_le_22"] += int(on_science[k] and b["V"] <= FLUX_V)
         cell["slow_table"] += int(in_slow[k])
     for r in rows:
-        if not (r["on_science"] or r["slow_table"] or r["class"] == "COM"):
-            continue
         cell = counts[r["class"]]
         if r["on_science"]:
             cell["inside_grid"] += int(r["inside_grid"])
@@ -672,6 +672,23 @@ def rates_table():
     return out
 
 
+def own_distance_fit(rows):
+    """Bodies on the science pixels by distance, and how many fit a straight track at their own distance."""
+    out = []
+    for low, high in zip(OWN_EDGES, OWN_EDGES[1:], strict=False):
+        sel = [r for r in rows if r["on_science"] and low <= r["delta_au"] < high]
+        out.append(
+            {
+                "delta_low_au": low,
+                "delta_high_au": high,
+                "bodies": len(sel),
+                "fit_within_match": sum(r["mismatch_own_delta_px"] <= MATCH_PX for r in sel),
+                "median_rate_arcsec_h": float(np.median([r["rate_arcsec_h"] for r in sel])) if sel else math.nan,
+            }
+        )
+    return out
+
+
 def grid_cost():
     """Velocity-lattice points per core of grids with another floor, ceiling or escape-disk radius than stage 3's."""
     cases = [(30.0, 100.0, 1.0)]
@@ -706,7 +723,7 @@ def fmt(value):
             return "nan"
         if math.isinf(value):
             return "inf" if value > 0 else "-inf"
-        return f"{value:.4g}" if abs(value) < 1e-3 else f"{value:.4f}".rstrip("0").rstrip(".")
+        return f"{value:.6g}"
     return str(value)
 
 
@@ -731,7 +748,11 @@ def census():
     write_tsv(OUT_COUNTS, COUNT_COLUMNS, count_rows)
     write_tsv(OUT_RATES, RATE_COLUMNS, rates_table())
     write_tsv(OUT_COST, COST_COLUMNS, grid_cost())
-    print(f"wrote {OUT_BODIES.name} ({len(all_rows)} rows), {OUT_COUNTS.name}, {OUT_RATES.name}, {OUT_COST.name}")
+    write_tsv(OUT_OWN, OWN_COLUMNS, own_distance_fit(all_rows))
+    print(
+        f"wrote {OUT_BODIES.name} ({len(all_rows)} rows), {OUT_COUNTS.name}, {OUT_RATES.name}, {OUT_COST.name}, "
+        f"{OUT_OWN.name}"
+    )
 
 
 if __name__ == "__main__":
