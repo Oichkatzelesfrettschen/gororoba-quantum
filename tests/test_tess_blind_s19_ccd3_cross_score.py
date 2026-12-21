@@ -179,6 +179,105 @@ class ScorerMaskTest(unittest.TestCase):
         self.assertTrue(np.isfinite(a).all())
         np.testing.assert_array_equal(a, b)
 
+    def test_covered_bins_at_the_margin_stay_on_their_row_and_bin(self):
+        ny, nx = self.sky.shape
+        xy = np.stack([np.full(self.nb, float(cs.STRIP_MARGIN)), np.full(self.nb, float(ny - 1 - cs.STRIP_MARGIN))], 1)
+        for dx, dy in ((-cs.NULL_MAX_PX, cs.NULL_MAX_PX), (cs.NULL_MAX_PX, -cs.NULL_MAX_PX)):
+            x, y = xy[:, 0] + dx, xy[:, 1] + dy
+            self.assertTrue(bool(((x >= 0) & (x <= nx - 1) & (y >= 0) & (y <= ny - 1)).all()))
+
+    def test_scores_without_coverage_are_nan(self):
+        xy = self.track(uncovered=range(0, self.nb // 2 + 1))
+        sc = cs.Scorer(self.sky, self.uw)
+        self.assertEqual(int(self.sky.on_strip(xy).sum()), self.nb - self.nb // 2 - 1)
+        self.assertTrue(np.isnan(sc.scores(sc.base(xy), [(0, 0), (5, 5)])).all())
+        full = self.track()
+        self.assertTrue(np.isfinite(sc.scores(sc.base(full), [(0, 0)])).all())
+
+    def test_torch_scores_equal_numpy(self):
+        try:
+            import torch  # noqa: F401
+        except ImportError:
+            self.skipTest("torch is not installed")
+        xy = np.concatenate([self.track(), self.track(uncovered=(0, 1, 2))])
+        shifts = [(0, 0), (7, -3), (-12, 9)]
+        a = cs.Scorer(self.sky, self.edge_uw(50.0))
+        b = cs.Scorer(self.sky, self.edge_uw(50.0), device="cpu")
+        np.testing.assert_allclose(b.scores(b.base(xy), shifts), a.scores(a.base(xy), shifts), atol=1e-6, rtol=1e-6)
+
+
+class StatisticsTest(unittest.TestCase):
+    def test_joint_admits_only_members_finite_in_both_sectors_and_scales(self):
+        z59 = np.array([2.0, np.nan, 3.0, np.nan])
+        z73 = np.array([4.0, 5.0, np.nan, np.nan])
+        j = cs.joint(z59, z73)
+        np.testing.assert_allclose(j[0], 6.0 / np.sqrt(2.0))
+        self.assertTrue(np.isnan(j[1:]).all())
+
+    def test_single_returns_the_one_sector_members(self):
+        z59 = np.array([2.0, np.nan, 3.0, np.nan])
+        z73 = np.array([4.0, 5.0, np.nan, np.nan])
+        s59, s73 = cs.single(z59, z73)
+        np.testing.assert_array_equal(s59, [np.nan, np.nan, 3.0, np.nan])
+        np.testing.assert_array_equal(s73, [np.nan, 5.0, np.nan, np.nan])
+
+    def test_p_value_counts_the_finite_realizations(self):
+        maxima = np.array([1.0, np.nan, 3.0, np.nan, 0.5])
+        self.assertAlmostEqual(cs.p_value(2.0, maxima), 2.0 / 4.0)
+        self.assertAlmostEqual(cs.p_value(9.0, maxima), 1.0 / 4.0)
+
+    def test_parse_seed_refuses_a_literal_and_a_non_qrng_string(self):
+        for text in ("12345", "seed:1", "draw-2026-12-21T200802Z.json#3", ""):
+            with self.assertRaises(SystemExit):
+                cs.parse_seed(text)
+        value, spelled, tag = cs.parse_seed(DRAW + "#3")
+        self.assertEqual(spelled, DRAW + "#3")
+        self.assertTrue(tag.endswith("-3"))
+
+
+class InfeasibleTest(unittest.TestCase):
+    def tangential_row(self, frame, factor):
+        """A parameter row whose eastward speed is factor times the escape speed at its radius (north speed kept)."""
+        P = frame.params_from_unit(0, np.zeros((1, frame.space.dims)))
+        P[0, 5] = 0.0
+        r = np.linalg.norm(frame.tess0 + P[0, 0] * frame.line_of_sight(P)[0])
+        ve, vn = frame.tangential(P)
+        target = np.sqrt(max((factor * np.sqrt(2.0 * cs.GM_SUN / r)) ** 2 - vn[0] ** 2, 0.0))
+        step = (cs.PIXEL_ARCSEC / cs.ARCSEC_PER_RAD) * P[0, 0] / frame.span
+        P[0, 1] += (target - ve[0]) / step
+        return P
+
+    def test_radial_limit_is_nan_above_the_speed_limit(self):
+        bound, wide = World(SPACE4).frame, World(SPACE6).frame
+        self.assertTrue(np.isfinite(wide.radial_limit(self.tangential_row(wide, 1.5))).all())
+        self.assertTrue(np.isnan(wide.radial_limit(self.tangential_row(wide, 2.5))).all())
+        self.assertTrue(np.isnan(bound.radial_limit(self.tangential_row(bound, 1.5))).all())
+        self.assertTrue(np.isfinite(bound.radial_limit(self.tangential_row(bound, 0.5))).all())
+
+    def test_a_slab_whose_members_are_all_infeasible_raises(self):
+        w = World(SPACE4)
+        later = [w.skies["59-1-4"], w.skies["73-1-3"]]
+        none = lambda self, slab, u: np.full((len(u), 6), np.nan)  # noqa: E731
+        with unittest.mock.patch.object(cs.Frame, "params_from_unit", none):
+            with self.assertRaises(cs.InfeasibleSlab):
+                cs.generators(w.frame, 0, later)
+
+    def test_family_command_skips_an_infeasible_slab(self):
+        w = World(SPACE4)
+        cs.SPACES["test"] = SPACE4
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                root, binned, out = write_world(Path(tmp), w, 5)
+                raiser = unittest.mock.Mock(side_effect=cs.InfeasibleSlab("all"))
+                with unittest.mock.patch.object(cs, "generators", raiser):
+                    summary = cs.family_cmd(
+                        root, binned, "test", out, log=lambda *a: None, fetch=False, samples=100, orbits=5
+                    )
+            self.assertEqual(summary["members_total"], 0)
+            self.assertTrue(summary["slabs"][0]["infeasible"])
+        finally:
+            cs.SPACES.pop("test", None)
+
 
 class FamilyTest(unittest.TestCase):
     @classmethod

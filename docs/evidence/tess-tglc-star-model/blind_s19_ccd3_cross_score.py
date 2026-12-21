@@ -32,8 +32,9 @@ Score. The V2k30 background, the Gaussian matched filter and the Huber score of 
 images u and w of a strip; a track scores sum(u) / (sqrt(kappa) sqrt(sum(w))) where the coverage holds. A member scores
 in a sector only where every covered bin of its track lies at least 64 px inside the strip. S is each member's score
 normalized by the mean and standard deviation of the same member's scores at the null offsets (leave-one-out for a null
-column, so the null maximum and the observed value share one distribution), J = (S59 + S73) / sqrt(2) with a
-single-sector member scoring J = S, and the statistic is the largest J over the family.
+column, so the null maximum and the observed value share one distribution), J = (S59 + S73) / sqrt(2) over
+the members tested in both sectors (a member tested in one sector reports S59 or S73 alone and stays out of J), and the
+statistic is the largest J over the family.
 """
 
 from __future__ import annotations
@@ -1538,6 +1539,7 @@ def score_cmd(root: Path, famdir: Path, ref: str):
     meta = json.loads((out / "meta.json").read_text())
     z = np.load(out / "maxima.npz")
     J, (slab, row) = meta["data"]["J"]
+    finite = int(np.count_nonzero(np.isfinite(z["J"])))
     p = p_value(J, z["J"])
     s59, s73 = (float(v) for v in data_row(out, slab, row)[1:3])
     pct = {s: float(np.nanquantile(z["at_max"][:, i], 0.95)) for i, s in enumerate((59, 73))}
@@ -1561,7 +1563,7 @@ def score_cmd(root: Path, famdir: Path, ref: str):
         and s59 >= pct[59]
         and s73 >= pct[73]
         and all(point_like.values())
-        and len(z["J"]) >= 999
+        and finite >= 999
     )
     outcome = "noise" if p > 0.01 else ("discovery" if standard else "follow-up target")
     secondary = {}
@@ -1570,7 +1572,7 @@ def score_cmd(root: Path, famdir: Path, ref: str):
         secondary[name] = {"value": v, "member": where, "p": p_value(v, z[name]) if np.isfinite(v) else None}
     result = {
         "seed": spelled,
-        "realizations": len(z["J"]),
+        "realizations": finite,
         "J": J,
         "p": p,
         "member": [slab, row],
