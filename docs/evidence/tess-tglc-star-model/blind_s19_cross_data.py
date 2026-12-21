@@ -700,18 +700,30 @@ def anchor_features(xy, anchors):
     )
 
 
-def neighbour_ok(xy, masks, anchors, depth=10):
-    """True for each member whose track lies within NEIGHBOUR_PX of another member's at every bin of its own mask."""
+def neighbour_ok(xy, masks, anchors, depth=10, partner=None):
+    """True for each member whose track lies within NEIGHBOUR_PX of another member's at every bin of its own mask.
+
+    PARTNER[i] names the member built to sit beside member i; it is tested first, on the bins of i's own mask. The
+    anchor search then runs for the members that test leaves open. The search compares every anchor bin, masked or not,
+    and a member that leaves the cutout can drift past NEIGHBOUR_PX at an unmasked anchor bin while it stays within
+    it on every masked bin, so the search alone misses its partner.
+    """
     from scipy.spatial import cKDTree
 
-    feature = anchor_features(xy, anchors)
-    count = len(feature)
-    tree = cKDTree(feature)
+    count = len(xy[0])
     ok = np.zeros(count, bool)
-    for start in range(0, count, 50000):
-        stop = min(start + 50000, count)
-        _, index = tree.query(feature[start:stop], k=depth + 1, p=np.inf, distance_upper_bound=NEIGHBOUR_PX + 1e-9)
-        own = np.arange(start, stop)
+    if partner is not None:
+        for start in range(0, count, 100000):
+            own = np.arange(start, min(start + 100000, count))
+            ok[own] = worst_gap(xy, masks, own, partner[own]) <= NEIGHBOUR_PX
+    rest = np.flatnonzero(~ok)
+    if len(rest) == 0:
+        return ok
+    feature = anchor_features(xy, anchors)
+    tree = cKDTree(feature)
+    for start in range(0, len(rest), 50000):
+        own = rest[start : start + 50000]
+        _, index = tree.query(feature[own], k=depth + 1, p=np.inf, distance_upper_bound=NEIGHBOUR_PX + 1e-9)
         for column in range(index.shape[1]):
             other = index[:, column]
             real = (other < count) & (other != own)
@@ -812,7 +824,9 @@ def build_family(root, binned, log):
     members = np.vstack([members, companion])
     xy = [np.concatenate([a, b]) for a, b in zip(xy, comp_xy, strict=True)]
     masks = [np.concatenate([m, m]) for m in masks]
-    ok = neighbour_ok(xy, masks, anchors)
+    half = len(members) // 2
+    partner = np.concatenate([np.arange(half, 2 * half), np.arange(half)])
+    ok = neighbour_ok(xy, masks, anchors, partner=partner)
     rounds = [{"members": int(len(members)), "failing": int((~ok).sum())}]
     log(rounds[-1])
     covering = covering_quantiles(frame, later, xy, anchors)
