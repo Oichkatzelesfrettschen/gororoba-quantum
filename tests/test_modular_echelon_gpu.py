@@ -64,7 +64,7 @@ def _device_product(p: int, x: np.ndarray, y: np.ndarray) -> np.ndarray:
 @pytest.mark.parametrize("p", PRIMES)
 @pytest.mark.parametrize("k", (1, 17, 65536, 70001))
 def test_product_random_and_extreme(p: int, k: int) -> None:
-    rng = np.random.default_rng(SEEDS[0] + k)
+    rng = np.random.default_rng(SEEDS[0])
     m, n = (3, 5) if k > 1000 else (37, 41)
     x = rng.integers(0, p, (m, k), dtype=np.int64)
     y = rng.integers(0, p, (k, n), dtype=np.int64)
@@ -93,7 +93,7 @@ def test_split_kernel_matches_digits_on_every_residue(p: int) -> None:
 def test_rref_matches_flint(p: int) -> None:
     import torch
 
-    rng = np.random.default_rng(SEEDS[1] + p)
+    rng = np.random.default_rng(SEEDS[1])
     d = mg.DeviceArithmetic3.get(p)
     for m, n, k in ((300, 700, 120), (1200, 900, 600), (64, 64, 64)):
         a = (rng.integers(0, p, (m, k), dtype=np.int64) @ rng.integers(0, p, (k, n), dtype=np.int64)) % p

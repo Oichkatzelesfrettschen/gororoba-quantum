@@ -28,5 +28,6 @@ After the fixes: 52 device tests pass, pinned ruff and mypy pass on the three fi
 widened the measured ratio to 1.262 to 1.375 with the GPU clock (README, "Replicates"), which corrected the README's
 mechanism sentence.
 
-Further readers through the question tool wait for the owner outside quiet hours; the Advisor and the hosted Codex
-round follow.
+Owner, 2026-12-21 (question tool): no further reader. The Advisor, last, found nothing blocking: proceed to the hosted
+Codex round, and the owner decides the merge. The stacked phase-two pull request retargets to main by hand after this
+one merges.
