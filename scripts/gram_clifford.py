@@ -1,0 +1,195 @@
+"""Exact signed Gram checks. Optional package maps use --libraries."""
+
+import argparse
+import itertools
+import sys
+from pathlib import Path
+
+import numpy as np
+import sympy as sp
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import a5_twist_moments as twist  # noqa: E402
+
+cd_core = twist.cd_core
+parallel = twist.parallel
+
+
+def check(ok, context):
+    if not ok:
+        raise ValueError(context)
+
+
+def hyper_row(job):
+    import hypercomplex
+
+    n, i = job
+    algebra = hypercomplex.cayley_dickson_algebra(n.bit_length() - 1)
+    basis = [algebra.e(j) for j in range(n)]
+    for j, b in enumerate(basis):
+        product = (basis[i] * b).coefficients()
+        sign = cd_core.cd_sign(n, i, j)
+        check(product == tuple(sign if k == i ^ j else 0 for k in range(n)), ("hypercomplex", n, i, j))
+    return n
+
+
+def left(n, i):
+    return np.eye(n, dtype=np.int64)[:, np.arange(n) ^ i] * [cd_core.cd_sign(n, i, j) for j in range(n)]
+
+
+def clifford(n):
+    """Map ordered blades to operator words. Generator action determines every product."""
+    from kingdon import Algebra
+
+    m = {4: 2, 8: 7, 16: 8}[n]
+    ga = Algebra(p=0, q=m)
+    blades = [ga.blades.e]
+    ops = [np.eye(n, dtype=np.int64)]
+    for i in range(1, m + 1):
+        g = ga.blades[f"e{i}"]
+        blades.extend([b * g for b in blades])
+        ops.extend([a @ left(n, i) for a in ops])
+    for i in range(1, m + 1):
+        for mask, b in enumerate(blades):
+            ((key, sign),) = (ga.blades[f"e{i}"] * b).items()
+            check(
+                key == mask ^ (1 << (i - 1)) and np.array_equal(left(n, i) @ ops[mask], sign * ops[key]),
+                ("kingdon", n, i, mask),
+            )
+    if n == 4:
+        for i, j in itertools.product(range(4), repeat=2):
+            check(list((blades[i] * blades[j]).items()) == [(i ^ j, cd_core.cd_sign(4, i, j))], ("quaternion", i, j))
+    return (n, m, m * len(ops))
+
+
+def packages():
+    print("Kingdon (dimension, generators, products)", parallel.ordered_map(clifford, [4, 8, 16], min_items=1))
+    rows = parallel.ordered_map(hyper_row, [(n, i) for n in (4, 8, 16, 32, 64) for i in range(n)])
+    print("hypercomplex basis products", sum(rows))
+
+
+def double(s, h):
+    def sign(i, j):
+        a, b = i % h, j % h
+        if i < h:
+            return s(a, b) if j < h else s(b, a)
+        if j < h:
+            return -s(a, b) if b else s(a, b)
+        return s(b, a) if b else -1
+
+    return sign
+
+
+def lines(s, h):
+    for i in range(h):
+        check(s(i, 0) == s(0, i) == 1, "line or doubling identity")
+        if i:
+            check(s(i, i) == -1, "line or doubling identity")
+        for j in range(1, h):
+            if i and i != j:
+                check(s(i, j) == -s(j, i) == s(j, i ^ j), "line or doubling identity")
+
+
+def ab(s, t, i, j):
+    if i == j:
+        return (0, 0)
+
+    def p(w):
+        return s(i, t) * s(j, t) * s(i, w) * s(i ^ t, w)
+
+    x, y = p(i ^ j), p(i ^ j ^ t)
+    return ((x + y) // 2, (y - x) // 2)
+
+
+# Every span of three binary labels embeds in F2^3. Its partially
+# prescribed line signs extend by arbitrary choices on remaining lines.
+triples = [(a, b, a ^ b) for a in range(1, 8) for b in range(a + 1, 8) if b < a ^ b]
+check(len(triples) == 7, "line or doubling identity")
+
+
+def local(signs):
+    table = {(i, j): 1 if not i * j else -1 for i in range(8) for j in range(8)}
+    for (a, b, c), v in zip(triples, signs, strict=True):
+        for i, j in ((a, b), (b, c), (c, a)):
+            table[i, j] = v
+            table[j, i] = -v
+
+    def s(i, j):
+        return table[i, j]
+
+    d = double(s, 8)
+    lines(s, 8)
+    lines(d, 16)
+    for i, j in itertools.product(range(1, 8), repeat=2):
+        check(ab(d, 8, i, j) == (0, int(i != j)), "line or doubling identity")
+    for u in range(1, 8):
+        reps = [i for i in range(1, 8) if i < i ^ u]
+        for z in (0, 1):
+            t = u + 8 * z
+            center = u if z else 8
+
+            def idx(i, r, u=u, z=z):
+                return i if not r else (i ^ u if z else i + 8)
+
+            for i, r in itertools.product(reps, range(2)):
+                a = idx(i, r)
+                check(ab(d, t, a, center) == ab(d, t, center, a) == (0, 1), "line or doubling identity")
+                for j, side in itertools.product(reps, range(2)):
+                    b = idx(j, side)
+                    X, Y = ab(s, u, i, j)[:: 1 - 2 * z]
+                    check(
+                        ab(d, t, a, b) == (X if r == side or z else -X, Y if r == side else int(i == j) - Y),
+                        "line or doubling identity",
+                    )
+
+
+def block(job):
+    n, t = job
+    reps = [i for i in range(1, n) if i < i ^ t]
+    indices = {pair: k for k, pair in enumerate(twist.pairs(n - 1))}
+    rows = []
+
+    def sign(i, j):
+        return cd_core.cd_sign(n, i, j)
+
+    for i in reps:
+        d = i ^ t
+        row = dict(twist.phi_row((n, i, d, False)))
+        values = [row.get(indices[j, j ^ t], 0) for j in reps]
+        rows.append(values)
+        first, second = left(n, i), left(n, d)
+        product = first @ second
+        check(np.array_equal(product.T, second @ first), "skew generators")
+        for j, value in zip(reps, values, strict=True):
+            if i == j:
+                check(value == -1, "pure diagonal")
+                continue
+            a, b = ab(sign, t, i, j)
+            gauge = sign(i, t) * sign(j, t)
+            p, q = int(product[j, j ^ t]), int(product[j ^ t, j])
+            check(value == 2 * gauge * a == -(p + q) and p - q == 2 * gauge * b, (n, t, i, j))
+    m = sp.Matrix(rows)
+    check(m.is_symmetric(), "symmetric block")
+    check(min((sp.eye(len(reps)) - m.T * m).charpoly().all_coeffs()) >= 0, ("gap", n, t))
+    if job == (64, 33):
+        x = sp.Symbol("x")
+        expected = (x - 19) ** 2 * (x - 3) ** 8 * (x + 1) ** 16 * (x + 21) * (x + 29) ** 2 * (x * x - 2 * x - 227)
+        check(m.charpoly(x).as_expr() == sp.expand(expected), "D64 spectrum")
+    return sum(abs(v) == 2 for row in rows for v in row)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--libraries", action="store_true", help="also check hypercomplex and kingdon")
+    args = parser.parse_args()
+    parallel.ordered_map(local, list(itertools.product((-1, 1), repeat=7)))
+    for n in (4, 8, 16, 32, 64):
+        count = sum(parallel.ordered_map(block, [(n, t) for t in range(1, n)]))
+        check(count == (n - 2) * (n - 4) * (n - 8) // 8, ("cancellation count", n))
+        print(n, "mixed entries of magnitude two", count)
+    if args.libraries:
+        packages()
+
+
+if __name__ == "__main__":
+    main()
