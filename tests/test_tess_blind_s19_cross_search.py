@@ -33,8 +33,8 @@ class BuildTrialsTest(unittest.TestCase):
         self.assertEqual(len(shifts), 2)
         self.assertEqual(members_of, [[0, 1], [2]])
         self.assertTrue(np.allclose(reference[0], [50.0, 40.0]))
-        # Midpoint bins carry no shift; the track spans (bins - 1) * 0.125 d at 2 px/d.
-        self.assertEqual(int(shifts[0][-1, 0] - shifts[0][0, 0]), round(2.0 * (TIMES[-1] - TIMES[0])))
+        # The end bins sit at rint(+1.375 px) and rint(-1.375 px) about the midpoint position.
+        self.assertEqual(int(shifts[0][-1, 0] - shifts[0][0, 0]), 2)
         self.assertEqual(shifts[0].shape, (BINS, 2))
 
     def test_off_cutout_member_dropped(self):
