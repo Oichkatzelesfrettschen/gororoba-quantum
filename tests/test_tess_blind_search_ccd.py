@@ -299,3 +299,21 @@ class PixelVarianceTests(unittest.TestCase):
         keep = np.isfinite(residual)
         keep[:, 1, 2] = False
         np.testing.assert_array_equal(variance[keep], reference[keep])
+
+
+class ColumnMedianTests(unittest.TestCase):
+    def test_a_column_nan_in_every_row_stays_nan_without_a_warning(self) -> None:
+        rng = np.random.default_rng(b.NOISE_SEED)
+        residual = rng.normal(0.0, 2.0, (6, 7, 5))
+        residual[2, :, 3] = np.nan
+        residual[4, 1, 0] = np.nan
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            out = b.column_median_subtract(residual)
+        self.assertTrue(np.isnan(out[2, :, 3]).all())
+        self.assertTrue(np.isnan(out[4, 1, 0]))
+        finite = residual.copy()
+        finite[2, :, 3] = 0.0
+        expected = finite - np.nanmedian(finite, axis=1, keepdims=True)
+        keep = np.isfinite(residual)
+        np.testing.assert_array_equal(out[keep], expected[keep])

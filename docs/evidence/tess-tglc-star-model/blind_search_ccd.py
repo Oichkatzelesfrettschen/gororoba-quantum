@@ -1064,7 +1064,13 @@ def pixel_variance(residual, floor=VARIANCE_FLOOR):
 
 def column_median_subtract(residual):
     """Each bin's column median over rows subtracted, NaN kept."""
-    return residual - np.nanmedian(residual, axis=1, keepdims=True)
+    # A column with no finite row in a bin (a saturation run) has no median; it keeps NaN, which nanmedian would warn
+    # about.
+    columns = np.swapaxes(residual, 1, 2)
+    some = np.isfinite(columns).any(2)
+    median = np.full(some.shape, np.nan, residual.dtype)
+    median[some] = np.nanmedian(columns[some], 1)
+    return residual - median[:, None, :]
 
 
 def box_median_subtract(residual, half):
