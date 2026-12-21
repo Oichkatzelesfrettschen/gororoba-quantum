@@ -1,4 +1,4 @@
-# Reconciliation: neighbour rule of the cross-sector orbit family (PR 1331)
+# Reconciliation: neighbor rule of the cross-sector orbit family (PR 1331)
 
 Reviewed head 827e8ed1a, tier T2 (`workspace/review_tier.py`: 166 changed lines in 4 files). Readers on the brief
 beside this file: agy on gemini-4-neon-low (exit 0), and the NVIDIA route (`opencode-redteam.sh` with
