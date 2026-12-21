@@ -1223,7 +1223,6 @@ def search_prefix(detector="stage2", variant=None):
 
 def search_folder(out, mode, detector="stage2", variant=None):
     """OUT/PREFIX-MODE of search_prefix."""
-    return Path(out) / f"search-{mode}"
     return Path(out) / f"{search_prefix(detector, variant)}-{mode}"
 
 
