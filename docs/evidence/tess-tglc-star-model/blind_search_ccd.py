@@ -90,7 +90,7 @@ NULL_TRACK_SEED = 31426
 NOISE_SEED = 47287
 # The CCD 3 passes take their empirical null from ANU QRNG draw docs/evidence/anu_qrng/draw-2026-12-21T032937Z.json,
 # index 0 (PREDICTIONS-blind-s19-ccd3-variants.md); CCD 4 keeps NULL_TRACK_SEED, which its retained passes used.
-NULL_TRACK_SEED_CCD3 = 50013
+CCD3_NULL_TRACK_SEED = 50013
 # The empirical null of a pixel needs this many supported trial-track scores pooled in its box; fewer leave it NaN.
 NULL_MIN_SAMPLES = 64
 ENGINE = "fused"
@@ -1310,7 +1310,7 @@ def search_core(binned, out, mode, i, j, detector="stage2", variant=None):
             window,
             huber_kappa(),
             s19.MIN_COVERAGE * len(times),
-            seed=NULL_TRACK_SEED_CCD3 if CCD == 3 else NULL_TRACK_SEED,
+            seed=CCD3_NULL_TRACK_SEED if CCD == 3 else NULL_TRACK_SEED,
         )
         maps["snr"] = (maps["robust"] - null_mean) / null_scale
         maps["null_mean"], maps["null_scale"] = null_mean, null_scale

@@ -1943,7 +1943,7 @@
   },
   {
    "path": "docs/evidence/tess-tglc-star-model/blind_search_ccd.py",
-   "name": "NULL_TRACK_SEED_CCD3",
+   "name": "CCD3_NULL_TRACK_SEED",
    "value": 50013,
    "record": "docs/evidence/anu_qrng/draw-2026-12-21T032937Z.json",
    "index": 0
