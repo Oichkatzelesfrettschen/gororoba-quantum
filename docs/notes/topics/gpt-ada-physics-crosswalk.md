@@ -167,7 +167,7 @@ the surreal-noncommutative notes). Conversation text stays private; the table pa
 | FoldMerge recursion F(K_n) = K_(n-1) + sum f_i K_(n-i), sum f_i = 1 (2025-02) | elementary | a convex averaging recursion; its fixed points are constant sequences |
 | FoldMerge operator as a product of 26 + 28 + 10 kernels, stable by Banach's fixed-point theorem (2025-02) | unsupported | the kernels and the contraction constant are never defined |
 | FoldMerge poster: conserved barycenter beta u + alpha v and decay (1 - alpha - beta)^n of disagreement | survives, elementary [E] | the left Perron vector of a two-state stochastic matrix; both coordinates tend to (beta u_0 + alpha v_0)/(alpha + beta) |
-| FoldMerge kernel as homotopy transfer of an A-infinity structure from the sedenions to the octonions; m_3 = epsilon((ab)c - a(bc)) keeps a weak form of associativity (2025-02; gororoba-open registry narrative row) | fails [E] | with m_1 = 0 the n = 3 Stasheff relation forces m_2 to associate, and the octonion triple (e_1, e_2, e_4) does not; a zero-differential contraction would need i p = id on a 16-dimensional space through an 8-dimensional one |
+| FoldMerge kernel as homotopy transfer of an A-infinity structure from the sedenions to the octonions; m_3 = epsilon((ab)c - a(bc)) keeps a weak form of associativity (2025-02; gororoba-open registry narrative row) | fails [E] | with m_1 = 0 the n = 3 Stasheff relation forces m_2 to associate, and the octonion triple (e_1, e_2, e_4) does not; a zero-differential contraction would need i p = id on a 16-dimensional space through an 8-dimensional one; gororoba-open claim C-611 records the same obstruction as Refuted, kernel-checked in gororoba-math `rocq/open/theories/MinimalUncurvedObstruction.v` (sha256 94da87caa2e0225db895125a8e1451f9455fb555637454b93e4eb2980165cf53, gororoba-math f96667e23) |
 | dim(A_n) = sum (-1)^i rank K_i(A_n) and dim(A_n) = -dim(A_(n-1)) by Bott periodicity (same thread) | fails | dim A_n = 2^n > 0; K-theory is not defined for the nonassociative A_n by that formula |
 | Surreal algebras S(alpha) for fractional or negative alpha by inverse Cayley-Dickson recursion (2025-03) | unsupported | Cayley-Dickson halving exists only at dimensions 2^n; no product is defined at other alpha |
 | Hurwitz's theorem under a surreal extension (2025-02) | settled [R] | the surreal transfer audit of the work ledger: first-order laws of A_n over a real-closed field such as No add nothing beyond scalar extension; the valued (Hahn, Levi-Civita) tower is gororoba-math PR 161 |
@@ -180,8 +180,6 @@ the surreal-noncommutative notes). Conversation text stays private; the table pa
 - The ds-frontier replay: `reproduce.py` against the arXiv source for the numerical A C / B^2 at the paper's flux
   choice, and the Lean build of `appendix-f`.
 - The archive search of the Codex task files, the shared-conversation list and the HTML rendering of the export.
-- The gororoba-open registry narrative row of the FoldMerge transfer, to be marked refuted through its mutation
-  workflow.
 - The display-math lint and the fidelity gate of the two filed transcriptions.
 - Conjecture from review, checked through n = 8: the 2^(n-3) maximal basis spans for every n >= 3, and the two-term
   singularity criterion beyond A_6. Both want a proof by the doubling recursion.
