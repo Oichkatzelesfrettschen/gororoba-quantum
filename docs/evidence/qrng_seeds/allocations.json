@@ -1949,6 +1949,20 @@
    "index": 0
   },
   {
+   "path": "tests/scripts/test_gpt_ada_general_subspace_search.py",
+   "name": "SEED",
+   "value": 17622,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-16T055945Z.json",
+   "index": 731
+  },
+  {
+   "path": "scripts/gpt_ada_general_subspace_search.py",
+   "name": "RECORD_SEED",
+   "value": 5755,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-16T055945Z.json",
+   "index": 732
+  },
+  {
    "path": "tests/test_modular_echelon_gpu.py",
    "name": "SEEDS",
    "value": 32100,
