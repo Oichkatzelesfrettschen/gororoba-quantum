@@ -32,6 +32,7 @@ from scipy.optimize import minimize
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
+import parallel  # noqa: E402
 import qrng_seeds  # noqa: E402
 from cd_core import cd_sign  # noqa: E402
 
@@ -92,20 +93,23 @@ def gradient_check(dim: int, k: int) -> tuple[float, float]:
     return numeric, float(function(point)[1] @ direction)
 
 
+def run_start(item: tuple[int, int, int, int, int]) -> float:
+    """Final defect of one start; its generator is seeded by [seed, dim, k, start], so starts share no state."""
+    dim, k, maxiter, seed, start = item
+    rng = np.random.default_rng([seed, dim, k, start])
+    result = minimize(
+        defect(dim, k),
+        rng.standard_normal(k * (dim - 1)),
+        jac=True,
+        method="L-BFGS-B",
+        options={"maxiter": maxiter, "gtol": 1e-14, "ftol": 1e-30},
+    )
+    return float(result.fun)
+
+
 def search(dim: int, k: int, starts: int, maxiter: int, seed: int) -> list[float]:
-    function = defect(dim, k)
-    values = []
-    for start in range(starts):
-        rng = np.random.default_rng([seed, dim, k, start])
-        result = minimize(
-            function,
-            rng.standard_normal(k * (dim - 1)),
-            jac=True,
-            method="L-BFGS-B",
-            options={"maxiter": maxiter, "gtol": 1e-14, "ftol": 1e-30},
-        )
-        values.append(float(result.fun))
-    return values
+    items = [(dim, k, maxiter, seed, start) for start in range(starts)]
+    return [float(value) for value in parallel.ordered_map(run_start, items)]
 
 
 def main(argv: list[str] | None = None) -> int:
