@@ -14,19 +14,20 @@ fix to `column_median_subtract` that V2k30 never calls. `admit3` and
 V2k30 is replaced. Every challenger clears the selection rule: over the 192 tracks of factors 1, 1.5 and 2, V4 recovers
 189, V4k3 188 and V4k10 184 under their shell thresholds, against V2k30's 166. The record sets no order among
 challengers; V4 and V4k3 differ by one track, inside binomial scatter, so these data choose the V4 family and do not
-separate V4 from V4k3. The completeness fall with distance that stage 3 showed on CCD 4 belongs to the temporal modes:
-without them the forced amplitude of an 80 au copy equals that of a 33 au copy. One uncatalogued peak, core 5,7, is
+separate V4 from V4k3. Temporal modes carry the completeness fall with distance that stage 3 showed on CCD 4, at least in
+part: within the V4 family, which differs only in its mode count, an 80 au copy keeps the forced amplitude of a 33 au
+copy without modes and loses 16 percent with 10. One uncatalogued peak, core 5,7, is
 the top forward peak of its core under all four backgrounds and stays a candidate below the discovery standard.
 
 ## Predictions
 
 | Prediction | Measured | Verdict |
 |---|---|---|
-| V-1: R_S4 at least 0.5 below R_S1 for every variant | V2k30 6.52 against 8.23; V4k10 7.53 against 8.21; V4 7.17 against 6.05; V4k3 7.83 against 6.53 | misses: under V4 and V4k3 the far shell holds the highest reversed maximum |
+| V-1: R_S4 at least 0.5 below R_S1 for every variant | V2k30 6.52 against 8.23; V4k10 7.53 against 8.21; V4 7.17 against 6.05; V4k3 7.83 against 6.52 | misses: under V4 and V4k3 the far shell holds the highest reversed maximum |
 | V-2: V4k3 or V4k10 recovers more factor-1 tracks at 80 au than V2k30 | V4k3 16, V4k10 16, V2k30 6 of 16 | holds |
-| V-3: the 80 au over 33 au forced-amplitude ratio at least 0.1 higher under V4 than V2k30 | V4 1.016, V2k30 0.480 | holds: the fall sits in the temporal modes |
+| V-3: the 80 au over 33 au forced-amplitude ratio at least 0.1 higher under V4 than V2k30 | V4 1.016, V2k30 0.480 | holds; the mechanism reading is narrower (Forced amplitudes) |
 | V-4: under V2k30, shell thresholds recover at least 3 more 80 au factor-1 tracks than R | 6 against 1 | holds |
-| V-5: 35 to 65 percent of reversed maxima and at most 15 percent of recovered tracks null-like, every variant | V2k30 22 and 0.4; V4 98 and 73; V4k3 98 and 63; V4k10 91 and 33 percent | misses for every variant |
+| V-5: 35 to 65 percent of reversed maxima and at most 15 percent of recovered tracks null-like, every variant | reversed maxima of 64: V2k30 14, V4 63, V4k3 63, V4k10 57 (one fit without a finite width); recovered tracks: 1 of 229, 184 of 253, 159 of 252, 82 of 248 | misses for every variant |
 | Selection: a challenger exceeds V2k30 by at least 10 of 192 | +23, +22, +18 | V2k30 replaced |
 
 ## Thresholds and completeness
@@ -64,8 +65,9 @@ the factor is of 0.91 e/s:
 
 Hypothesis for V-1: a slow track stays on a pixel for most of the sector, so it matches stationary residual structure,
 and only the temporal modes remove that structure; under V4 and V4k3 the far shell therefore carries the largest null
-peak, and the shell thresholds keep that shell's false alarms from setting the near shells' threshold. The per-shell
-gain of V-4 holds under V2k30, where S4 lies lowest.
+peak, and the shell thresholds keep that shell's false alarms from setting the near shells' threshold. Where the rank-1
+reversed maxima sit supports it: under V2k30, 52 of 64 lie at 30 or 33 au and 1 in S4; under V4, 36 of 64 lie in S4
+(the null rows of `shape/stamps.tsv`). The per-shell gain of V-4 holds under V2k30, where S4 lies lowest.
 
 ## Forced amplitudes
 
@@ -79,11 +81,13 @@ The median ePSF amplitude per unit factor of the 64 grid7 copies at each distanc
 | V4k10 | 10 | 2.19e-6 | 1.85e-6 | 0.844 |
 | V2k30 | 30 | 1.44e-6 | 6.92e-7 | 0.480 |
 
-Within the V4 family, which shares one window and one spatial filter, the ratio falls from 1.016 to 0.844 as the modes
-rise from 0 to 10, and V2k30's 30 modes on its own window give 0.480: a temporal mode absorbs a slow body more than a
-fast one, and the window median does not produce the fall at these distances. The
-stage 3 record's two mechanisms ([blind-s19-ccd-stage3-results.md](blind-s19-ccd-stage3-results.md), Crossed flux grid)
-are separated on this CCD.
+Within the V4 family, which shares one window (at most 3 days) and one spatial filter, the ratio falls from 1.016 to
+0.844 as the modes rise from 0 to 10, so a temporal mode absorbs a slow body more than a fast one, and V4's background without
+modes leaves an 80 au copy whole. V2k30 differs from V4 in its window (up to 5 days), its median implementation and its
+missing spatial filter as well as its 30 modes, so its 0.480 does not split between modes and window. Of the stage 3
+record's two mechanisms ([blind-s19-ccd-stage3-results.md](blind-s19-ccd-stage3-results.md), Crossed flux grid), these
+data establish the temporal modes and leave the 5-day window median open; a V2k0 pass (V2k30's window with no modes)
+separates them.
 
 ## Shape step
 
@@ -92,27 +96,32 @@ backgrounds widen recovered injections to a median of 0.66 to 0.73 px and revers
 under V2k30 on this CCD both sit at or below the median ePSF width of 0.65 px (0.52 and 0.56 px). The width still separates the two populations, and
 better under V4: the probability that a recovered injection is narrower than a reversed maximum is 0.95 (V4), 0.97
 (V4k3) and 0.92 (V4k10), against 0.60 (V2k30). A cut set on V4's own populations is a candidate rule for a later
-prediction record; this record admits or rejects nothing by shape.
+prediction record; this record admits or rejects nothing by shape. One reviewer's conjecture, that the V4 nulls widen by
+stacking stationary structure along slow tracks, predicts wider nulls at larger distance; an exploratory rank
+correlation of null width with trial distance gives Spearman ρ of 0.15, -0.09, -0.26 and 0.13 (V2k30, V4, V4k3,
+V4k10), so the data do not show that rise.
 
 ## Peaks above R
 
 | Variant | Core | Column, row | Distance | Score | Tail expected | Width (px) | Identification |
 |---|---|---|---|---|---|---|---|
 | V2k30, V4, V4k3 | 7,2 | 1988, 713 | 44 to 48 au | 7.86 to 9.00 | 0.001 to 0.08 | 0.56 | 470443 (2007 XV50), 0.37 px |
-| V2k30 | 0,5 | 274, 1364 | 78 and 104 au | 9.52, 8.47 | 0.0004, 0.018 | 1.19, 1.26 | null-like; under V2k30 only |
+| V2k30 | 0,5 | 274 and 278, 1364 | 78 and 104 au | 9.52, 8.47 | 0.0004, 0.018 | 1.19, 1.26 | marked null-like; under V2k30 only |
 | V2k30, V4 | 5,7 | 1433, 1998 | 36.3 au | 8.50, 7.66 | 0.016, 0.027 | 0.21, 0.49 | candidate; nearest catalogued body 279 px |
-| V4k10 | 1,5 | 478, 1462 | 85.6 au | 8.71 | 0.018 | 1.26 | null-like; under V4k10 only |
+| V4k10 | 1,5 | 478, 1462 | 85.6 au | 8.71 | 0.018 | 1.26 | marked null-like; under V4k10 only |
 
 The catalogued body 470443 (2007 XV50) is the top peak of its core under every background and clears R under three;
-under V4k10 it scores 7.615, below both R and its S2 threshold of 7.914 (`known-bodies-recovered.tsv`). The two peaks
-that appear under one background only are 1.2 to 1.3 px wide, against ePSF widths of 0.66 and 0.70 px, with an ePSF
-reduced chi-square of 10.5 and 15.6 for core 0,5 and 3.7 for core 1,5, which marks extended residual structure.
+under V4k10 it scores 7.615, below both R and its S2 threshold of 7.914 (`known-bodies-recovered.tsv`). The three stamps
+at cores 0,5 and 1,5, each position under one background only, are 1.2 to 1.3 px wide, against ePSF widths of 0.70 and
+0.66 px, with an ePSF reduced chi-square of 15.6 and 10.5 for core 0,5 (78 and 104 au) and 3.7 for core 1,5, which
+marks extended residual structure.
 
 Core 5,7 is the rank-1 forward peak of its core under all four backgrounds, at the same pixel and distance (8.50, 7.66,
-7.25, 7.15). It clears its S2 threshold under V2k30 (by 0.06), V4 (1.15) and V4k3 (0.76), and stays below it under
+7.25, 7.15; `peaks-forward.tsv.gz` of each variant, since V4k3 and V4k10 do not admit it). It clears its S2 threshold under V2k30 (by 0.06), V4 (1.15) and V4k3 (0.76), and stays below it under
 V4k10 (by 0.77). Both orbit halves carry it (vetted under V2k30 and V4). Its ePSF fit is acceptable (reduced chi-square
-1.23 and 1.41), but it is narrow: under V4 its width over its tile's ePSF width is 0.94, against a median of 1.17 for
-recovered injections (2 of 253 at or below) and 2.6 for reversed maxima (1 of 64). A moving point source injected with
+1.23 and 1.41), but it is narrow. Its width over the ePSF width of the tile nearest its core centre (the search's and
+the probe's convention) is 0.94 under V4; the same ratio, `sigma` over `epsf_sigma` of `V4/shape/stamps.tsv`, has a
+median of 1.17 over the recovered grid7 rows (2 of 253 at or below 0.94) and 2.6 over the null rows (1 of 64). A moving point source injected with
 the PRF reads wider than this stamp, so the width argues against a body as much as for one (inference from one stamp).
 The segment test of [blind_s19_ccd_vet.py](blind_s19_ccd_vet.py) and a second sector decide it; neither has run.
 
@@ -135,3 +144,5 @@ place (4.9e-4 e/s on values up to 7,205).
 - Core 5,7: the segment test on CCD 3, then the orbit family and sector coverage of the 0,7 candidate's
   [cross-sector record](blind-s19-candidate-cross-sector-results.md), each with its prediction written first.
 - A shape cut calibrated on V4's own reversed maxima and grid injections, tested on another CCD.
+- A V2k0 pass (V2k30's 5-day window with no temporal modes) with the shape probe, which splits V2k30's 0.480 between
+  its modes and its window.
