@@ -22,5 +22,6 @@ Result: the hosted `tests` check passes on d9756181c, so the prediction holds. B
 | 5 | `int(entry)` would truncate a non-integral Fraction | Savant | fixed in 6f372003b: a non-integral entry raises, and numerators are read |
 | 6 | `isinstance(..., int)` admits int subclasses, where cd_core uses `type(...) is int` for the dimension | Savant | boundary: the coordinate checks of cd_core and the rational fold use isinstance, and no rule asks for more |
 | 7 | Repair read of 6f372003b | agy | no defect |
+| 8 | Trial division in `_odd_prime` costs about 10^9 divisions at a 61-bit prime, while cd_kernel accepts any u64 prime | Advisor | fixed: deterministic Miller-Rabin over the twelve prime bases up to 37 (Sorenson and Webster, Math. Comp. 86 (2017), doi 10.1090/mcom/3134), moduli below 2**64 as in cd_kernel; 561, 3215031751 (a strong pseudoprime to 2, 3, 5, 7) and 2**32 + 1 refused, 2**61 - 1 and 2**64 - 59 accepted |
 
-Findings: 7. Survives 1, fixed 3, refuted 1, boundary 1, and the repair read clean.
+Findings: 8. Survives 1, fixed 4, refuted 1, boundary 1, and the repair read clean. The Advisor read last.
