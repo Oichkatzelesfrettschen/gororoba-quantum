@@ -36,9 +36,10 @@ amendments), and the results report the largest difference.
 
 ## Family
 
-- Members: heliocentric two-body orbits within 1 px of the peak pixel at t0 (column 1433, row 1998 of sector 19
+- Members: heliocentric two-body orbits within 1 px per axis of the peak pixel at t0 (column 1433, row 1998 of sector 19
   camera 1 CCD 3), over distances 15 to 300 au (logarithmic), tangential velocity within 3 grid steps per axis of the
-  peak's t0 sky rate at that distance, and radial velocity up to twice the local escape speed: six parameters.
+  peak's t0 sky rate at that distance, and radial velocity such that the total speed is at most twice the local escape speed (a member whose tangential
+  speed alone exceeds that is excluded): six parameters.
 - Admission, set by the sector 19 data: a member enters when its sector 19 track lies within 1 px of the peak's
   track (the 36.3 au grid trial at the peak's velocity) at every bin with weight in the stage 3 score. The admitted
   distance range is measured and reported, not chosen.
@@ -69,8 +70,9 @@ evenly over its distance range.
 - Against W-2: the discovery standard of the narrow record (p at or below 0.001, both sectors positive and above
   their 95th null percentiles, point-like by the injection-interval shape rule in both).
 - Between: p from 0.001 to 0.01 is a follow-up target.
-- Consistency: the narrow test's member set is a subset of this family; a narrow p at or below 0.01 with a wide p
-  above 0.01 is the trial factor, and both are reported.
+- Consistency: both p-values are reported. The narrow family is built separately and need not be a subset of this
+  one; a narrow p at or below 0.01 with a wide p above 0.01 reads as the trial factor only when the wide admission
+  rule admits the narrow maximizing member, which the results check and report.
 
 ## Limits
 
@@ -125,3 +127,47 @@ pixel; TESS positions from the daily Horizons table of the wide census, sha256 a
   null offset, keeping each realization's running maximum, so the null costs one pass over the family.
 - The strips were chosen from the first family. A wider member whose later-sector track leaves a strip is untested in
   that sector under the scoring rule above, and the results count those members by distance slab.
+
+## Amendments before any score: review
+
+Committed after the first adversarial read of the record (agy on gemini-4-neon-low) and before any score, injection
+or null; the reconciliation is in the review record of the pull request that lands the scorer.
+
+- Normalization: every realization, the data included, normalizes each member's sector score by the mean and
+  standard deviation of the same member's scores over the other 1,000 realizations (leave one out over 1,001). The
+  first wording normalized the data out of sample and each null realization in sample, which shrinks the null's
+  tails and favors the data.
+- Statistic: J and its maximum run over the members scorable in both sectors. Members scorable in one sector form a
+  secondary statistic, the largest S over them in that sector, with its own p from the same realizations; it yields
+  follow-up targets only and cannot meet the discovery standard. A rigid offset that carries a body in one sector is
+  not excluded; it can only raise null maxima, so it costs power, not validity.
+- Outcomes, exclusive and exhaustive: W-2 holds when p exceeds 0.01; a follow-up target is a p above 0.001 and at or
+  below 0.01, or a p at or below 0.001 that misses any condition of the discovery standard; the discovery standard
+  is a p at or below 0.001 with S59 and S73 each positive and each at or above its sector's 95th null percentile, and
+  point-like in both sectors. Against W-3: fewer than 12 of 16 recover at 1.36 e/s, and the discovery standard is
+  then out of reach for bodies at or below that flux. With fewer than 999 null realizations, W-3 and the discovery
+  standard are reported as unreachable.
+- Shape: `fit_gaussian` of [blind_s19_shape.py](blind_s19_shape.py) on the stacked track stamp of the maximizing
+  member in each sector; the interval is the central 95 percent of the widths of the recovered W-1 and W-3
+  injections in the same sector.
+- Density, in order: the 0.7 px lattice is the starting density, the lattice rule must hold, and the covering
+  requirement is the acceptance; a family that misses it is reported with its achieved covering and the test counts
+  as a bound.
+- Size check, corrected: the exploratory script kept samples whose tangential speed exceeds twice escape at zero
+  radial velocity instead of excluding them, admitted on every sector 19 bin (stricter than the weighted bins), and
+  read later-sector offsets on the t0 tangent basis; about 12,200 of its 40,000 samples lie beyond 120 au (the
+  sentence above that names 20,000 is wrong). The builder recomputes every count under this record's rules.
+- Reader checks after the fetch, before any score: the 59-1-4 strip equals the retained TESScut cube bit for bit over
+  its overlap (201 bins with data, 70,584 pixels per bin, the same finite pattern, 10,623 accepted frames in both;
+  the two WCS solutions within 0.04 px). Independently of TESScut, bin 68 of the 59-1-3 and 59-1-4 strips, rebuilt
+  from its 54 accepted full frames read by astropy, equals the strip's bin exactly, and each strip's WCS agrees with
+  that full-frame header within 0.081 px across the strip's whole width. The sector 73 strips take the same checks.
+- Null border: offsets move tracks up to 64 px into strip margins the data's scored tracks never enter, so an edge
+  artifact there raises null maxima (conservative).
+
+### Limits added
+
+Two-body heliocentric propagation without planetary perturbations; members whose sector 19 track departs more than
+1 px from the peak's; a covering requirement missed on the available hardware (the test is then a bound); members
+scorable in one sector only (follow-up targets at most); and, as in the narrow record, a stationary source at the
+true position, which the offsets do not sample.

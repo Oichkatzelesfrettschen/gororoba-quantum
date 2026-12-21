@@ -114,3 +114,12 @@ drew offsets with replacement. The second review round of PR 1332 found the 32 p
 offsets per sector and the shape criterion open to judgment after the data; the amendments above (64 px margin,
 offsets without replacement, the injection-interval shape rule, the lattice rule) were committed before any pixel of
 the two regions was fetched.
+
+## Amendments before any score: review
+
+Committed before any score, injection or null, after an adversarial read of the wide record found the same defect
+here: every realization, the data included, normalizes each member's sector score by the mean and standard
+deviation of the same member's scores over the other 1,000 realizations (leave one out over 1,001). The wording
+above normalized the data out of sample and each null realization in sample, which shrinks the null's tails and
+favors the data. The outcome classes of the wide record's review amendment apply here with J-2, J-3 and the
+discovery standard in place of W-2, W-3 and the same standard.
