@@ -36,7 +36,7 @@ The test therefore measures its own power by injection, and the decisive step jo
 - Data: TESScut cutouts of the sector 59 and 73 boxes above plus 32 pixels of margin, QUALITY 0 frames, binned to
   3 hours, background by the stage 3 window residual and 30 temporal modes (V2k30), matched filter with a Gaussian
   kernel of sigma 0.8 px (Han et al., arXiv 2611.18452, as in
-  [PREDICTIONS-fast-movers-s19.md](PREDICTIONS-fast-movers-s19.md)), Huber robust score, empirical random-path
+  [detection-budget.md](detection-budget.md)), Huber robust score, empirical random-path
   normalization, all as in `blind_search_ccd.py`.
 - Trials (sector 59): a family dense enough that neighbouring members' sector 59 tracks differ by at most 1 px at every
   bin; each trial is the member's integer shift sequence about its midpoint pixel, searched over the family's
