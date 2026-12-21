@@ -33,3 +33,20 @@ One round on 9d724e8f2; each finding was checked against the source before any c
 | The least-squares track fit does not minimize the largest miss the census compares with 1.5 px | survives: Codex's example reproduces (least squares 0.34 px/d, largest miss 1.56 px; minimax 0.40 px/d, 1.44 px); 30 Lawson steps keep the smallest largest miss visited; the rerun moves 509 bodies from the track-model column to the floor column (10,054 to 9,545 and 1,710 to 2,219), with 27 in the grid and 4 recovered unchanged |
 
 `tests/test_tess_known_bodies_by_limit.py` fails 2 of 3 on the code before the round (the minimax miss and the guard) and passes 3 of 3 after it.
+
+Convergence: a rerun at 100 Lawson steps in place of 30 leaves known-bodies-by-limit-counts.tsv, own-distance-fit.tsv
+and grid-cost.tsv byte-identical; in the per-body table no miss below 2 px moves by more than 0.01 px, and one
+off-science body, 656537 (2016 BK105), moves from 1.503 to 1.4996 px at its own distance and changes column, which
+no on-science count includes. The committed tables keep 30 steps.
+
+## Post-Codex read
+
+agy on gemini-4-neon-low read `9d724e8f2..169e0393a` (exit 0). It confirmed the velocity and miss pairing of
+`node_matches` (a NaN never replaces the kept best), the weighted normal equations and their unit-weight identity,
+the order and statelessness of the parallel map, the factored guard against the argument of `reversal_null_guard`,
+and the regression test, and it found values the census rerun had moved but the text still quoted:
+
+| Finding | Disposition |
+|---|---|
+| Row L05 keeps 10,054 and 37P/Forbes at 4.4 px | survives: 9,545 and 4.3 px |
+| Row L01 keeps the pre-fix misses of the 17.7, 16.0, 15.3 and 15.0 au bodies | survives: 1.04, 2.12, 2.27 and 2.05 px; the census paragraph's 523746 miss (2.05 px) and the floor paragraph's range (2.1 to 5.0 px) were corrected with them |
