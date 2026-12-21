@@ -180,6 +180,8 @@ the surreal-noncommutative notes). Conversation text stays private; the table pa
 - The ds-frontier replay: `reproduce.py` against the arXiv source for the numerical A C / B^2 at the paper's flux
   choice, and the Lean build of `appendix-f`.
 - The archive search of the Codex task files, the shared-conversation list and the HTML rendering of the export.
+- The FoldMerge candidate of the gororoba-open RPT-035 auto-scan: C-611 refutes the sedenion construction by the
+  same obstruction, and the transfer onto O itself has no claim row yet.
 - The display-math lint and the fidelity gate of the two filed transcriptions.
 - Conjecture from review, checked through n = 8: the 2^(n-3) maximal basis spans for every n >= 3, and the two-term
   singularity criterion beyond A_6. Both want a proof by the doubling recursion.
