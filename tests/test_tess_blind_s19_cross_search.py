@@ -93,6 +93,17 @@ class PValueTest(unittest.TestCase):
         self.assertEqual(cs.peak_p73([]), 1.0)
 
 
+class Sector73MembersTest(unittest.TestCase):
+    def test_a_shared_sector_73_member_counts_once(self) -> None:
+        match = np.array([4, 4, -1, 2, 7])
+        usable = np.zeros(8, dtype=bool)
+        usable[[2, 4]] = True
+        self.assertEqual(cs.sector73_members([0, 1, 2, 3, 4], match, usable), [4, 2])
+
+    def test_a_nan_score_has_no_p_value(self) -> None:
+        self.assertTrue(np.isnan(cs.rank_p_value(float("nan"), np.arange(10.0))))
+
+
 class MembersNearPeakTest(unittest.TestCase):
     def setUp(self):
         self.pixels = np.stack(

@@ -154,10 +154,19 @@ def search_mask(reference: np.ndarray, usable: np.ndarray, shape: tuple[int, int
 
 
 def rank_p_value(score: float, null_scores: np.ndarray) -> float:
-    """Single-track p-value (1 + #null >= score) / (1 + n) over the finite null scores; NaN null scores are dropped."""
+    """Single-track p-value (1 + #null >= score) / (1 + n) over the finite null scores; NaN null scores are dropped,
+    and a NaN score has no p-value (NaN)."""
+    if not np.isfinite(score):
+        return float("nan")
     null = np.asarray(null_scores, dtype=np.float64)
     null = null[np.isfinite(null)]
     return float((1 + np.count_nonzero(null >= score)) / (1 + len(null)))
+
+
+def sector73_members(near, match: np.ndarray, usable: np.ndarray) -> list[int]:
+    """The distinct usable sector 73 members matched by the sector 59 members near, in first-seen order; two sector 59
+    members can match one sector 73 member, whose track then counts once in the Bonferroni factor."""
+    return list(dict.fromkeys(int(match[m]) for m in near if match[m] >= 0 and usable[match[m]]))
 
 
 def peak_p73(p_members: list[float]) -> float:
@@ -387,7 +396,7 @@ def followup_cmd(dir59: Path, dir73: Path, seed_file: Path, index: int) -> None:
     for p in chosen:
         best, peak_xy = int(p["best_member"]), (int(p["x"]), int(p["y"]))
         near, fallback = members_near_peak(d59["pixels"], d59["times"], t0_59, peak_xy, best)
-        m73 = [int(match[m]) for m in near if match[m] >= 0 and usable[match[m]]]
+        m73 = sector73_members(near, match, usable)
         scores = [forced(m, 0.0, 0.0) for m in m73]
         ps = [rank_p_value(s, null_scores) for s in scores if np.isfinite(s)]
         p_all = peak_p73(ps)
