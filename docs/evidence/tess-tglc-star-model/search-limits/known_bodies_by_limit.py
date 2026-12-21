@@ -137,6 +137,8 @@ RECOVERED = {
 OUT_BODIES = HERE / "known-bodies-by-limit.tsv"
 OUT_COUNTS = HERE / "known-bodies-by-limit-counts.tsv"
 OUT_RATES = HERE / "rates-by-distance.tsv"
+OUT_COST = HERE / "grid-cost.tsv"
+COST_COLUMNS = "floor_au ceiling_au disk_factor nodes lattice_points ratio_to_stage_grid reversal_guard_ok".split()
 BODY_COLUMNS = (
     "ccd name class a_au e q_au incl_deg V rate_arcsec_h pa_deg column row on_science slow_table delta_au r_au "
     "v_tan_over_vesc node_au mismatch_px mismatch_in_disk_px mismatch_own_delta_px inside_grid limit scored "
@@ -599,10 +601,10 @@ def census_ccd(ccd, report):
     return rows, counts, {"slow": known, "pixel_map": pixel_map}
 
 
-def lattice_points(delta):
-    """Number of velocity_grid points of the trial distance delta (the integer lattice inside the escape disk)."""
+def lattice_points(delta, disk_factor=1.0):
+    """Number of velocity_grid points of the trial distance delta, the disk radius scaled by disk_factor."""
     step = PIXEL_ARCSEC / ARCSEC_PER_RAD * delta / SPAN_DAYS
-    reach = math.sqrt(2.0 * GM / (delta + 1.0)) / step
+    reach = disk_factor * math.sqrt(2.0 * GM / (delta + 1.0)) / step
     k = np.arange(-int(reach), int(reach) + 1)
     return int(np.sum(2.0 * np.floor(np.sqrt(reach * reach - k * k)) + 1.0))
 
@@ -670,6 +672,32 @@ def rates_table():
     return out
 
 
+def grid_cost():
+    """Velocity-lattice points per core of grids with another floor, ceiling or escape-disk radius than stage 3's."""
+    cases = [(30.0, 100.0, 1.0)]
+    cases += [(low, 100.0, 1.0) for low in (20.0, 15.0, 9.0, 7.0, 5.0, 2.0)]
+    cases += [(30.0, 300.0, 1.0)]
+    cases += [(30.0, 100.0, factor) for factor in (2.0, 3.44, 4.23)]
+    rows = []
+    for low, high, factor in cases:
+        nodes = distance_grid(low, high, STEP)
+        points = sum(lattice_points(float(d), factor) for d in nodes)
+        rows.append(
+            {
+                "floor_au": low,
+                "ceiling_au": float(nodes[-1]),
+                "disk_factor": factor,
+                "nodes": len(nodes),
+                "lattice_points": points,
+                "ratio_to_stage_grid": 0.0,
+                "reversal_guard_ok": 2.0 * math.sqrt(2.0 * GM / (low + 1.0)) <= K_GAUSS,
+            }
+        )
+    for row in rows:
+        row["ratio_to_stage_grid"] = row["lattice_points"] / rows[0]["lattice_points"]
+    return rows
+
+
 def fmt(value):
     if isinstance(value, bool):
         return "true" if value else "false"
@@ -702,7 +730,8 @@ def census():
     write_tsv(OUT_BODIES, BODY_COLUMNS, all_rows)
     write_tsv(OUT_COUNTS, COUNT_COLUMNS, count_rows)
     write_tsv(OUT_RATES, RATE_COLUMNS, rates_table())
-    print(f"wrote {OUT_BODIES.name} ({len(all_rows)} rows), {OUT_COUNTS.name}, {OUT_RATES.name}")
+    write_tsv(OUT_COST, COST_COLUMNS, grid_cost())
+    print(f"wrote {OUT_BODIES.name} ({len(all_rows)} rows), {OUT_COUNTS.name}, {OUT_RATES.name}, {OUT_COST.name}")
 
 
 if __name__ == "__main__":
