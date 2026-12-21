@@ -74,6 +74,9 @@ HEADER = (
     "sagitta_cadence_px_max",
     "sagitta_sector_px_max",
     "sagitta_sector_px_stationary",
+    "linear_residual_cadence_px_max",
+    "linear_residual_sector_px_max",
+    "linear_residual_sector_px_stationary",
 )
 
 
@@ -171,9 +174,16 @@ def rk4_track(position, velocities, span_days):
     return np.concatenate([run(-dt)[:0:-1], run(dt)], axis=0)
 
 
-def sagitta_px(bodies, e1, e2, span_days):
-    """Largest distance in pixels of the apparent track from its chord, for each body of bodies (steps, bodies, 3)."""
-    times = np.linspace(-span_days / 2.0, span_days / 2.0, bodies.shape[0])
+def track_deviations(bodies, e1, e2, span_days):
+    """Sagitta and linear-motion residual in pixels of the apparent track of each body (steps, bodies, 3).
+
+    The sagitta is the largest distance of the track from the chord between its ends, which is zero when the body
+    and Earth move in one plane (a track along the ecliptic). The linear residual is the largest distance between the
+    track and the position at the same time of uniform motion along that chord, the quantity a shift-and-stack along
+    straight tracks of constant speed leaves unmatched.
+    """
+    steps = bodies.shape[0]
+    times = np.linspace(-span_days / 2.0, span_days / 2.0, steps)
     direction = bodies - earth_position(times)[:, None, :]
     direction /= np.linalg.norm(direction, axis=-1, keepdims=True)
     cos = np.einsum("tbk,bk->tb", direction, direction[HALF_STEPS])
@@ -183,7 +193,9 @@ def sagitta_px(bodies, e1, e2, span_days):
     chord_x, chord_y = x[-1] - x[0], y[-1] - y[0]
     length = np.hypot(chord_x, chord_y)
     offset = np.abs((x - x[0]) * chord_y - (y - y[0]) * chord_x)
-    return offset.max(axis=0) / np.where(length > 0, length, 1.0)
+    fraction = np.linspace(0.0, 1.0, steps)[:, None]
+    residual = np.hypot(x - x[0] - fraction * chord_x, y - y[0] - fraction * chord_y)
+    return offset.max(axis=0) / np.where(length > 0, length, 1.0), residual.max(axis=0)
 
 
 def velocity_disk(escape, e1, e2):
@@ -203,20 +215,20 @@ def rates(r_au, name):
     return delta, max(0.0, c - escape) / delta, (c + escape) / delta
 
 
-def sagittas(r_au, name):
-    """Largest sagitta over the velocity disk for each cadence and the sector, and the stationary sector value."""
+def deviations(r_au, name):
+    """Largest sagitta and linear residual over the velocity disk for each span, and the zero-velocity sector values."""
     escape = escape_speed_au_day(r_au)
     spans = [m / 1440.0 for m in CADENCES_MIN] + [SECTOR_DAYS]
-    best = np.zeros(len(spans))
-    stationary = 0.0
+    best = np.zeros((2, len(spans)))
+    stationary = np.zeros(2)
     for side in (1, -1) if name == "quadrature" else (1,):
         position, _, e1, e2 = geometry(r_au, name, side)
         velocities = velocity_disk(escape, e1, e2)
         for k, days in enumerate(spans):
-            values = sagitta_px(rk4_track(position, velocities, days), e1, e2, days)
-            best[k] = max(best[k], values.max())
+            values = np.array(track_deviations(rk4_track(position, velocities, days), e1, e2, days))
+            best[:, k] = np.maximum(best[:, k], values.max(axis=1))
             if days == SECTOR_DAYS:
-                stationary = max(stationary, values[0])
+                stationary = np.maximum(stationary, values[:, 0])
     return best, stationary
 
 
@@ -226,7 +238,7 @@ def table_rows():
     for r_au in RADII_AU:
         for name in GEOMETRIES:
             delta, rate_min, rate_max = rates(r_au, name)
-            best, stationary = sagittas(r_au, name)
+            best, stationary = deviations(r_au, name)
             for k, cadence in enumerate(CADENCES_MIN):
                 lo_px = rate_min * to_px_per_hour * cadence / 60.0
                 hi_px = rate_max * to_px_per_hour * cadence / 60.0
@@ -246,9 +258,12 @@ def table_rows():
                             point_fraction(hi_px, sigma),
                             trailed_fraction(lo_px, sigma),
                             trailed_fraction(hi_px, sigma),
-                            best[k],
-                            best[2],
-                            stationary,
+                            best[0, k],
+                            best[0, 2],
+                            stationary[0],
+                            best[1, k],
+                            best[1, 2],
+                            stationary[1],
                         )
                     )
     return rows
