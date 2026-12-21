@@ -1,0 +1,442 @@
+#!/usr/bin/env python3
+"""Cross-sector family search of the stage 3 candidate (PREDICTIONS-blind-s19-candidate-cross-sector.md, Method).
+
+search DIR            family trials over the dilated midpoint pixels of one cutout directory, forward and time
+                      reversed; writes peaks-forward.tsv, peaks-reverse.tsv and threshold.txt.
+followup DIR59 DIR73 SEED_FILE INDEX
+                      forced scores of the sector 59 peaks' family members along their sector 73 tracks and the
+                      single-track p-value against random family-shaped tracks of the sector 73 cube.
+inject DIR FLUX N     N injections of FLUX e/s along family tracks into a copy of the cube, scored like search.
+
+A cutout directory holds cube.npy (bins, ny, nx), time.npy, origin.json and family.npz (params, pixels); pixels are
+0-based cutout (x, y) per member and bin. A trial is the distinct integer shift sequence of a member track about the
+track's position at the sector's mid time; the output pixel of a trial is the track's midpoint pixel.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+SIGMA_PX = 0.8
+KERNEL_HALF = 5
+DILATE_PX = 2
+TOP_PEAKS = 50
+FOLLOW_TOP = 3
+MEMBER_TOLERANCE_PX = 1.0
+RANDOM_TRACKS = 1000
+RANDOM_OFFSET_PX = 24
+RANDOM_EXCLUDE_PX = 3
+FORCED_HALF = 1
+INJECT_RADIUS_PX = 2
+CHUNK_MEMBERS = 65536
+
+
+def _ccd():
+    """The stage 3 machinery of blind_search_ccd.py, imported when a GPU route needs it."""
+    import blind_search_ccd as ccd
+
+    return ccd
+
+
+def gaussian_kernel(sigma: float = SIGMA_PX, half: int = KERNEL_HALF) -> np.ndarray:
+    """The (2 half + 1)^2 Gaussian matched-filter kernel of unit sum."""
+    axis = np.arange(-half, half + 1, dtype=np.float64)
+    k = np.exp(-(axis[None, :] ** 2 + axis[:, None] ** 2) / (2.0 * sigma * sigma))
+    return k / k.sum()
+
+
+def load_dir(directory: Path) -> dict:
+    d = Path(directory)
+    family = np.load(d / "family.npz")
+    cube = np.load(d / "cube.npy")
+    # The cutout grid keeps empty 3 h bins (the orbit gap) as NaN images; the stage 3 orbit split is the largest step
+    # of the bin times, so those bins leave the cube, the times and the tracks together.
+    keep = np.isfinite(cube).any(axis=(1, 2))
+    return {
+        "dir": d,
+        "cube": cube[keep],
+        "times": np.load(d / "time.npy").astype(np.float64)[keep],
+        "origin": json.loads((d / "origin.json").read_text()),
+        "params": np.asarray(family["params"], dtype=np.float64),
+        # float32 as stored: a float64 copy of 1.9 million members' tracks is 6 GB, and every use upcasts per chunk.
+        "pixels": np.asarray(family["pixels"])[:, keep],
+    }
+
+
+def interpolate_tracks(pixels: np.ndarray, times: np.ndarray, at: np.ndarray) -> np.ndarray:
+    """Each member's (x, y) track linearly interpolated from the bin times to the times at; (members, len(at), 2).
+
+    np.interp's arithmetic, vectorized over members: slope (fp[j+1] - fp[j]) / (xp[j+1] - xp[j]) times (x - xp[j]) plus
+    fp[j] on xp[j] <= x < xp[j+1], fp[j] where x equals xp[j], and the end values outside or at the ends."""
+    xp = np.asarray(times, dtype=np.float64)
+    x = np.asarray(at, dtype=np.float64)
+    fp = np.asarray(pixels, dtype=np.float64)
+    if len(xp) == 1:
+        return np.repeat(fp[:, :1, :], len(x), axis=1)
+    j = np.clip(np.searchsorted(xp, x, side="right") - 1, 0, len(xp) - 2)
+    lo = fp[:, j, :]
+    out = (fp[:, j + 1, :] - lo) / (xp[j + 1] - xp[j])[None, :, None] * (x - xp[j])[None, :, None] + lo
+    exact = x == xp[j]
+    out[:, exact, :] = lo[:, exact, :]
+    out[:, x <= xp[0], :] = fp[:, :1, :]
+    out[:, x >= xp[-1], :] = fp[:, -1:, :]
+    return out
+
+
+def build_trials(pixels: np.ndarray, times: np.ndarray, at: np.ndarray, t0: float):
+    """Distinct integer shift sequences of the members about their position at t0.
+
+    pixels (members, bins, 2) sit at times; the tracks are read at the times at (the bin times, or their time
+    reversal). Returns (shifts, members_of, reference, usable): shifts a list of (len(at), 2) int arrays (dx, dy) in
+    first-seen order, members_of the member indices of each trial, reference (members, 2) the position at t0, and
+    usable the boolean mask of members with a finite track on every bin (the others are dropped).
+    """
+    count = pixels.shape[0]
+    usable = np.zeros(count, dtype=bool)
+    reference = np.full((count, 2), np.nan)
+    rows = []
+    # Members go through in chunks, and only their rounded shifts are kept (int16), so memory stays near the stored
+    # float32 tracks for a family of millions.
+    for a in range(0, count, CHUNK_MEMBERS):
+        part = pixels[a : a + CHUNK_MEMBERS]
+        ok = np.isfinite(part).all(axis=(1, 2))
+        usable[a : a + len(part)] = ok
+        if not ok.any():
+            continue
+        p = part[ok]
+        ref = interpolate_tracks(p, times, np.array([t0]))[:, 0, :]
+        reference[a + np.nonzero(ok)[0]] = ref
+        s = np.rint(interpolate_tracks(p, times, at) - ref[:, None, :])
+        if np.abs(s).max() > np.iinfo(np.int16).max:
+            raise ValueError("a member's shift exceeds the int16 range")
+        rows.append(s.astype(np.int16).reshape(len(p), -1))
+    if not rows:
+        return [], [], reference, usable
+    members = np.nonzero(usable)[0]
+    unique, first, inverse = np.unique(np.concatenate(rows), axis=0, return_index=True, return_inverse=True)
+    order = np.argsort(first, kind="stable")
+    rank = np.empty_like(order)
+    rank[order] = np.arange(len(order))
+    trial_of = rank[np.asarray(inverse).ravel()]
+    shifts = [unique[k].reshape(len(at), 2).astype(np.int64) for k in order]
+    grouped = members[np.argsort(trial_of, kind="stable")]
+    bounds = np.cumsum(np.bincount(trial_of, minlength=len(order)))[:-1]
+    members_of = [g.tolist() for g in np.split(grouped, bounds)]
+    return shifts, members_of, reference, usable
+
+
+def search_mask(reference: np.ndarray, usable: np.ndarray, shape: tuple[int, int], dilate: int = DILATE_PX):
+    """Boolean (ny, nx) mask of the usable members' rounded midpoint pixels dilated by dilate px (square), and its
+    bounding window (y0, y1, x0, x1)."""
+    from scipy.ndimage import binary_dilation
+
+    mask = np.zeros(shape, dtype=bool)
+    pts = np.rint(reference[usable]).astype(int)
+    ok = (pts[:, 0] >= 0) & (pts[:, 0] < shape[1]) & (pts[:, 1] >= 0) & (pts[:, 1] < shape[0])
+    mask[pts[ok, 1], pts[ok, 0]] = True
+    mask = binary_dilation(mask, structure=np.ones((2 * dilate + 1, 2 * dilate + 1), dtype=bool))
+    ys, xs = np.nonzero(mask)
+    if len(ys) == 0:
+        raise ValueError("no usable member midpoint lies on the cutout")
+    return mask, (int(ys.min()), int(ys.max()) + 1, int(xs.min()), int(xs.max()) + 1)
+
+
+def rank_p_value(score: float, null_scores: np.ndarray) -> float:
+    """Single-track p-value (1 + #null >= score) / (1 + n) over the finite null scores; NaN null scores are dropped."""
+    null = np.asarray(null_scores, dtype=np.float64)
+    null = null[np.isfinite(null)]
+    return float((1 + np.count_nonzero(null >= score)) / (1 + len(null)))
+
+
+def peak_p73(p_members: list[float]) -> float:
+    """The smallest single-track p-value times the member count, capped at 1."""
+    if not p_members:
+        return 1.0
+    return float(min(1.0, min(p_members) * len(p_members)))
+
+
+def members_near_peak(
+    pixels: np.ndarray,
+    times: np.ndarray,
+    t0: float,
+    peak_xy: tuple[int, int],
+    best: int,
+    tol: float = MEMBER_TOLERANCE_PX,
+):
+    """Members whose track lies within tol px at every bin of the peak's track (the best trial's shift sequence placed
+    on the peak pixel). Returns (indices, fallback): fallback is True when none qualifies and the single nearest
+    member is returned instead."""
+    usable = np.isfinite(pixels).all(axis=(1, 2))
+    ref = interpolate_tracks(pixels[best : best + 1], times, np.array([t0]))[0, 0]
+    shifts = np.rint(pixels[best] - ref[None, :])
+    track = shifts + np.asarray(peak_xy, dtype=np.float64)[None, :]
+    dist = np.full(pixels.shape[0], np.inf)
+    dist[usable] = np.linalg.norm(pixels[usable] - track[None], axis=2).max(axis=1)
+    near = np.nonzero(dist <= tol)[0]
+    if len(near):
+        return [int(i) for i in near], False
+    return [int(np.argmin(dist))], True
+
+
+def match_members(params_a: np.ndarray, params_b: np.ndarray) -> np.ndarray:
+    """For each row of params_a the index of the equal row of params_b (-1 when absent)."""
+    index = {tuple(np.round(r, 9)): i for i, r in enumerate(params_b)}
+    return np.array([index.get(tuple(np.round(r, 9)), -1) for r in params_a], dtype=np.int64)
+
+
+def random_track_draws(seed: int, members: np.ndarray, count: int = RANDOM_TRACKS):
+    """count (member, dx, dy) draws: a random member and a midpoint offset uniform in the square of
+    RANDOM_OFFSET_PX px, outside the Chebyshev radius RANDOM_EXCLUDE_PX; the draw order is fixed by seed."""
+    rng = np.random.default_rng(seed)
+    out: list[tuple[int, float, float]] = []
+    while len(out) < count:
+        m = int(members[rng.integers(len(members))])
+        off = rng.uniform(-RANDOM_OFFSET_PX, RANDOM_OFFSET_PX, size=2)
+        if np.max(np.abs(off)) <= RANDOM_EXCLUDE_PX:
+            continue
+        out.append((m, float(off[0]), float(off[1])))
+    return out
+
+
+def gaussian_inject(cube: np.ndarray, tracks: np.ndarray, flux: float, sigma: float = SIGMA_PX) -> np.ndarray:
+    """A copy of cube with flux e/s of unit-sum Gaussian PSF added at each track's (x, y) per bin (NaN bins stay)."""
+    out = cube.copy()
+    ny, nx = out.shape[1:]
+    half = KERNEL_HALF
+    yy, xx = np.mgrid[-half : half + 1, -half : half + 1]
+    for track in tracks:
+        for t, (x, y) in enumerate(track):
+            i, j = int(np.rint(x)), int(np.rint(y))
+            if not (half <= i < nx - half and half <= j < ny - half):
+                continue
+            psf = np.exp(-((xx + i - x) ** 2 + (yy + j - y) ** 2) / (2.0 * sigma * sigma))
+            psf /= 2.0 * np.pi * sigma * sigma
+            patch = out[t, j - half : j + half + 1, i - half : i + half + 1]
+            patch += flux * psf
+    return out
+
+
+def _search_pass(data: dict, cube: np.ndarray, reverse: bool, verbose: bool = True) -> dict:
+    """Normalized score map of the family trials over the dilated midpoint pixels, forward or time reversed."""
+    ccd = _ccd()
+    from tess.blind_search import centre_kernel, huber_kappa, matched_filter, score_images  # noqa: F401
+
+    times = data["times"]
+    t0 = 0.5 * (times[0] + times[-1])
+    at = 2.0 * t0 - times[::-1] if reverse else times
+    cube_p = np.asarray(cube[::-1] if reverse else cube, dtype=np.float64)
+    shifts, members_of, reference, usable = build_trials(data["pixels"], times, at, t0)
+    mask, window = search_mask(reference, usable, cube_p.shape[1:])
+    residual, variance = ccd.stage3_background(cube_p, at, ccd.BACKGROUND3)
+    f, w = matched_filter(residual, variance, gaussian_kernel())
+    u = score_images(f, w)
+    support = (w > 0).astype(np.float64)
+    split = int(np.argmax(np.diff(at))) + 1
+    pad = int(max(np.max(np.abs(s)) for s in shifts)) + 1
+    gpu = ccd.GpuStack(u, f, w, support, split, pad)
+    kappa = huber_kappa()
+    import blind_search_s19 as s19
+
+    from tess.blind_search import MAD_TO_SIGMA  # noqa: F401
+
+    min_cover = s19.MIN_COVERAGE * len(at)
+    maps = ccd.fused_search(gpu, shifts, window, kappa, min_cover)
+    null_mean, null_scale = ccd.empirical_null(gpu, shifts, window, kappa, min_cover)
+    y0, y1, x0, x1 = window
+    shape = cube_p.shape[1:]
+    full = {}
+    for name in ("robust", "orbit1", "orbit2", "share_r"):
+        a = np.full(shape, np.nan)
+        a[y0:y1, x0:x1] = maps[name]
+        full[name] = a
+    trial = np.full(shape, -1, dtype=np.int64)
+    trial[y0:y1, x0:x1] = maps["trial_r"]
+    snr = np.full(shape, np.nan)
+    snr[y0:y1, x0:x1] = (maps["robust"] - null_mean) / null_scale
+    snr[~mask] = np.nan
+    full["snr"], full["trial"] = snr, trial
+    full.update(mask=mask, window=window, members_of=members_of, shifts=shifts, usable=usable, reference=reference)
+    return full
+
+
+def _write_peaks(path: Path, res: dict, origin: dict) -> list:
+    from tess.blind_search import local_peaks
+
+    snr = res["snr"]
+    peaks = local_peaks(snr, np.isfinite(snr))[:TOP_PEAKS]
+    lines = ["rank\tscore\tx\ty\tcolumn\trow\tbest_member\tmembers_in_trial\trobust\torbit1\torbit2\n"]
+    for rank, (v, x, y) in enumerate(peaks, start=1):
+        trial = int(res["trial"][y, x])
+        members = res["members_of"][trial]
+        lines.append(
+            f"{rank}\t{v:.4f}\t{x}\t{y}\t{x + origin['column0']}\t{y + origin['row0']}\t{members[0]}\t{len(members)}\t"
+            f"{res['robust'][y, x]:.4f}\t{res['orbit1'][y, x]:.4f}\t{res['orbit2'][y, x]:.4f}\n"
+        )
+    Path(path).write_text("".join(lines))
+    return peaks
+
+
+def search_cmd(directory: Path) -> None:
+    start = time.time()
+    data = load_dir(directory)
+    out = Path(directory)
+    fwd = _search_pass(data, data["cube"], reverse=False)
+    peaks_f = _write_peaks(out / "peaks-forward.tsv", fwd, data["origin"])
+    rev = _search_pass(data, data["cube"], reverse=True)
+    peaks_r = _write_peaks(out / "peaks-reverse.tsv", rev, data["origin"])
+    r_value = float(np.nanmax(rev["snr"]))
+    wall = time.time() - start
+    (out / "threshold.txt").write_text(
+        f"R\t{r_value:.4f}\nforward_max\t{float(np.nanmax(fwd['snr'])):.4f}\ntrials\t{len(fwd['shifts'])}\n"
+        f"members_usable\t{int(fwd['usable'].sum())}\nmembers_total\t{len(fwd['usable'])}\nwall_seconds\t{wall:.1f}\n"
+    )
+    print(
+        f"R={r_value:.4f} forward_top={peaks_f[0][0] if peaks_f else float('nan'):.4f} "
+        f"reverse_top={peaks_r[0][0] if peaks_r else float('nan'):.4f} trials={len(fwd['shifts'])} wall={wall:.1f}s"
+    )
+
+
+def _read_threshold(directory: Path) -> float:
+    for line in (Path(directory) / "threshold.txt").read_text().splitlines():
+        key, _, value = line.partition("\t")
+        if key == "R":
+            return float(value)
+    raise SystemExit("threshold.txt has no R line")
+
+
+def _read_peaks(path: Path) -> list[dict]:
+    rows = Path(path).read_text().splitlines()
+    head = rows[0].split("\t")
+    return [dict(zip(head, r.split("\t"), strict=True)) for r in rows[1:]]
+
+
+def followup_cmd(dir59: Path, dir73: Path, seed_file: Path, index: int) -> None:
+    ccd = _ccd()
+    import blind_search_s19 as s19
+
+    from tess.blind_search import huber_kappa, matched_filter, score_images
+
+    seed = int(json.loads(Path(seed_file).read_text())["values"][index])
+    d59, d73 = load_dir(dir59), load_dir(dir73)
+    r59 = _read_threshold(dir59)
+    peaks = _read_peaks(Path(dir59) / "peaks-forward.tsv")
+    chosen = [p for k, p in enumerate(peaks) if float(p["score"]) > r59 or k < FOLLOW_TOP]
+    times73 = d73["times"]
+    t0_59 = 0.5 * (d59["times"][0] + d59["times"][-1])
+    t0_73 = 0.5 * (times73[0] + times73[-1])
+    cube = np.asarray(d73["cube"], dtype=np.float64)
+    residual, variance = ccd.stage3_background(cube, times73, ccd.BACKGROUND3)
+    f, w = matched_filter(residual, variance, gaussian_kernel())
+    u = score_images(f, w)
+    shifts_list, _, reference, usable = build_trials(d73["pixels"], times73, times73, t0_73)
+    pad = int(max(np.max(np.abs(s)) for s in shifts_list)) + 1
+    split = int(np.argmax(np.diff(times73))) + 1
+    gpu = ccd.GpuStack(u, f, w, (w > 0).astype(np.float64), split, pad)
+    kappa = huber_kappa()
+    min_cover = s19.MIN_COVERAGE * len(times73)
+    ny, nx = cube.shape[1:]
+    window = (0, ny, 0, nx)
+    null_mean, null_scale = ccd.empirical_null(gpu, shifts_list, window, kappa, min_cover)
+
+    def forced(m: int, ox: float, oy: float) -> float:
+        # The normalized robust score of member m's sector 73 shifts, midpoint at its reference pixel plus the offset;
+        # the largest over the 3 x 3 pixels about it.
+        s = np.rint(d73["pixels"][m] - reference[m][None, :]).astype(np.int64)
+        cx, cy = int(np.rint(reference[m, 0] + ox)), int(np.rint(reference[m, 1] + oy))
+        if not (FORCED_HALF <= cx < nx - FORCED_HALF and FORCED_HALF <= cy < ny - FORCED_HALF):
+            return float("nan")
+        acc = gpu.stack(s[:, 0], s[:, 1]).sum(0)
+        ys, xs = slice(cy - FORCED_HALF, cy + FORCED_HALF + 1), slice(cx - FORCED_HALF, cx + FORCED_HALF + 1)
+        ok = (acc[3, ys, xs] >= min_cover) & (acc[2, ys, xs] > 0)
+        root = gpu.torch.sqrt(gpu.torch.clamp(acc[2, ys, xs], min=1e-30))
+        robust = (acc[0, ys, xs] / (np.sqrt(kappa) * root)).cpu().numpy()
+        z = (robust - null_mean[ys, xs]) / null_scale[ys, xs]
+        z = np.where(ok.cpu().numpy() & np.isfinite(z), z, -np.inf)
+        best = float(z.max())
+        return best if np.isfinite(best) else float("nan")
+
+    valid73 = np.nonzero(usable)[0]
+    draws = random_track_draws(seed, valid73)
+    null_scores = np.array([forced(m, ox, oy) for m, ox, oy in draws])
+    match = match_members(d59["params"], d73["params"])
+    lines = ["peak_rank\tscore59\tx59\ty59\tmember\tfallback\tscore73\tp_single\tmembers\tp73\n"]
+    print(
+        f"seed {seed_file}#{index} = {seed}; null tracks {np.isfinite(null_scores).sum()} finite of {len(null_scores)}"
+    )
+    for p in chosen:
+        best, peak_xy = int(p["best_member"]), (int(p["x"]), int(p["y"]))
+        near, fallback = members_near_peak(d59["pixels"], d59["times"], t0_59, peak_xy, best)
+        m73 = [int(match[m]) for m in near if match[m] >= 0 and usable[match[m]]]
+        scores = [forced(m, 0.0, 0.0) for m in m73]
+        ps = [rank_p_value(s, null_scores) for s in scores if np.isfinite(s)]
+        p_all = peak_p73(ps)
+        for m, s in zip(m73, scores, strict=True):
+            lines.append(
+                f"{p['rank']}\t{p['score']}\t{peak_xy[0]}\t{peak_xy[1]}\t{m}\t{int(fallback)}\t{s:.4f}\t"
+                f"{rank_p_value(s, null_scores):.6f}\t{len(ps)}\t{p_all:.6f}\n"
+            )
+        print(f"peak {p['rank']} score59={p['score']} members={len(m73)} fallback={fallback} p73={p_all:.6f}")
+    (Path(dir73) / f"followup-index{index}.tsv").write_text("".join(lines))
+    (Path(dir73) / f"followup-index{index}.seed").write_text(f"{seed_file}#{index}\t{seed}\n")
+
+
+def inject_cmd(directory: Path, flux: float, count: int) -> None:
+    data = load_dir(directory)
+    r_value = _read_threshold(directory)
+    times = data["times"]
+    t0 = 0.5 * (times[0] + times[-1])
+    _, _, reference, usable = build_trials(data["pixels"], times, times, t0)
+    ok = np.nonzero(usable)[0]
+    picks = ok[np.linspace(0, len(ok) - 1, count).round().astype(int)]
+    cube = gaussian_inject(data["cube"], data["pixels"][picks], flux)
+    res = _search_pass(data, cube, reverse=False)
+    lines = ["member\tx\ty\tsnr\trecovered\n"]
+    hits = 0
+    for m in picks:
+        cx, cy = int(np.rint(reference[m, 0])), int(np.rint(reference[m, 1]))
+        patch = res["snr"][
+            max(0, cy - INJECT_RADIUS_PX) : cy + INJECT_RADIUS_PX + 1,
+            max(0, cx - INJECT_RADIUS_PX) : cx + INJECT_RADIUS_PX + 1,
+        ]
+        best = float(np.nanmax(patch)) if np.isfinite(patch).any() else float("nan")
+        hit = bool(best > r_value)
+        hits += hit
+        lines.append(f"{m}\t{cx}\t{cy}\t{best:.4f}\t{int(hit)}\n")
+    (Path(directory) / f"injections-{flux:g}.tsv").write_text("".join(lines))
+    print(f"flux {flux:g} e/s: {hits} of {len(picks)} above R={r_value:.4f}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("search")
+    s.add_argument("dir", type=Path)
+    f = sub.add_parser("followup")
+    f.add_argument("dir59", type=Path)
+    f.add_argument("dir73", type=Path)
+    f.add_argument("seed_file", type=Path)
+    f.add_argument("index", type=int)
+    i = sub.add_parser("inject")
+    i.add_argument("dir", type=Path)
+    i.add_argument("flux", type=float)
+    i.add_argument("count", type=int)
+    a = parser.parse_args()
+    if a.cmd == "search":
+        search_cmd(a.dir)
+    elif a.cmd == "followup":
+        followup_cmd(a.dir59, a.dir73, a.seed_file, a.index)
+    else:
+        inject_cmd(a.dir, a.flux, a.count)
+
+
+if __name__ == "__main__":
+    main()
