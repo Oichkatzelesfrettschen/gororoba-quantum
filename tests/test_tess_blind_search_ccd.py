@@ -10,6 +10,7 @@ import os
 import sys
 import tempfile
 import unittest
+import warnings
 from collections import Counter
 from pathlib import Path
 from unittest import mock
@@ -279,3 +280,22 @@ class AdmitShellTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PixelVarianceTests(unittest.TestCase):
+    def test_a_pixel_nan_in_every_bin_stays_nan_without_a_warning(self) -> None:
+        rng = np.random.default_rng(b.NOISE_SEED)
+        residual = rng.normal(0.0, 2.0, (30, 4, 5)).astype(np.float32)
+        residual[:, 1, 2] = np.nan
+        residual[3, 0, 0] = np.nan
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            variance = b.pixel_variance(residual)
+        self.assertTrue(np.isnan(variance[:, 1, 2]).all())
+        self.assertTrue(np.isnan(variance[3, 0, 0]))
+        finite = residual.copy()
+        finite[:, 1, 2] = 0.0
+        reference = b.pixel_variance(finite)
+        keep = np.isfinite(residual)
+        keep[:, 1, 2] = False
+        np.testing.assert_array_equal(variance[keep], reference[keep])

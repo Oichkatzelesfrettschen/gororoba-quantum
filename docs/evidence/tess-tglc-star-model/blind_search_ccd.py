@@ -1048,8 +1048,12 @@ def gpu_clean_cube(a, t, *, t_min_days=1.5, t_max_days=5.0, variance_floor=1e-6,
 
 def pixel_variance(residual, floor=VARIANCE_FLOOR):
     """(1.4826 MAD over bins)^2 per pixel, floored at floor times the median positive value; NaN where residual is."""
-    centre = np.nanmedian(residual, 0)
-    scale = MAD_TO_SIGMA * np.nanmedian(np.abs(residual - centre), 0)
+    # A pixel saturated in every bin has no median; it keeps NaN, which nanmedian would warn about.
+    some = np.isfinite(residual).any(0)
+    centre = np.full(residual.shape[1:], np.nan, residual.dtype)
+    centre[some] = np.nanmedian(residual[:, some], 0)
+    scale = np.full(residual.shape[1:], np.nan, residual.dtype)
+    scale[some] = MAD_TO_SIGMA * np.nanmedian(np.abs(residual[:, some] - centre[some]), 0)
     variance = scale * scale
     positive = variance[np.isfinite(variance) & (variance > 0)]
     if positive.size == 0:
