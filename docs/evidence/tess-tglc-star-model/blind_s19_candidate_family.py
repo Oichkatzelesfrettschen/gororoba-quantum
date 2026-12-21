@@ -10,7 +10,8 @@ velocity free inside the escape speed. Each family member combines a distance (3
 offset of -1/2, 0 or +1/2 step on each axis and a radial velocity on an even grid inside the bound limit, and
 propagates as a heliocentric two-body orbit. A daily JPL Horizons vector table of TESS (500@10, ICRF) gives each
 line of sight on five days of each sector (its start, quarters and end), tess-point maps it onto each sector's
-pointing in one worker per member, and a day counts for a sector inside that sector's span in the TESS orbit-times table and on the science area (columns 45 to 2092, rows 1 to 2048, one-based),
+pointing in one worker per member, and a day counts for a sector inside that sector's span in the TESS
+orbit-times table and on the science area (columns 45 to 2092, rows 1 to 2048, one-based),
 as in tess_footprint_census.py. The member at 33 au with zero offsets and zero radial velocity must land on the
 candidate pixel in sector 19, which checks the frames.
 
