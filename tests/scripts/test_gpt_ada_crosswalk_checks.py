@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import gpt_ada_crosswalk_checks as checks
+import pytest
 
 
 def test_hurwitz_radon_numbers() -> None:
@@ -10,13 +11,20 @@ def test_hurwitz_radon_numbers() -> None:
         raise AssertionError("rho(2^k)")
 
 
-def test_basis_spans_attain_rho_through_a5_and_fall_short_at_a6() -> None:
-    rows = checks.hurwitz_radon_table(6)
+def test_basis_spans_attain_rho_through_a5_and_fall_short_from_a6() -> None:
+    rows = checks.hurwitz_radon_table(7)
     spans = {row["level"]: row["max_span"] for row in rows}
-    if spans != {2: 4, 3: 8, 4: 9, 5: 10, 6: 11}:
+    if spans != {2: 4, 3: 8, 4: 9, 5: 10, 6: 11, 7: 12}:
         raise AssertionError(f"basis spans {spans}")
     if {row["level"]: row["anticommuting_pairs"] for row in rows}[4] != 63:
         raise AssertionError("sedenion anticommuting pairs")
+    if not all(row["units_are_complex_structures"] for row in rows):
+        raise AssertionError("basis unit squares")
+
+
+def test_table_refuses_an_empty_range() -> None:
+    with pytest.raises(AssertionError):
+        checks.hurwitz_radon_table(1)
 
 
 def test_non_anticommuting_pairs_are_the_zero_divisor_pairs() -> None:
@@ -24,9 +32,12 @@ def test_non_anticommuting_pairs_are_the_zero_divisor_pairs() -> None:
         raise AssertionError("pair sets differ")
 
 
-def test_craig_register_saturates_rho_64() -> None:
-    if checks.craig_register()["generators"] != 11:
-        raise AssertionError("eleven generators")
+def test_craig_register_exceeds_a6_left_multiplication() -> None:
+    result = checks.craig_register(11)
+    if result["generators"] != 11 or result["cd_span_a6"] != 11:
+        raise AssertionError(f"register {result}")
+    with pytest.raises(AssertionError):
+        checks.craig_register(12)
 
 
 def test_dst_window_and_exponents() -> None:
@@ -35,9 +46,10 @@ def test_dst_window_and_exponents() -> None:
         raise AssertionError(f"balances {result}")
 
 
-def test_stasheff_relation_excludes_octonions() -> None:
-    if checks.stasheff_octonion()["a_infinity_with_m1_zero"] is not False:
-        raise AssertionError("octonion m_2 associates")
+def test_octonion_product_has_a_nonzero_associator() -> None:
+    result = checks.stasheff_octonion()
+    if result["m2_associative"] is not False or not any(value != "0" for value in result["associator"]):
+        raise AssertionError(f"octonion associator {result}")
 
 
 def test_foldmerge_invariant() -> None:

@@ -7,7 +7,7 @@ Each function computes one tagged number or identity of the note and raises when
 - the Kitaev-Wen register count of the Craig construction (64 Majorana components, eleven anticommuting generators);
 - the two three-term balances of the De Luca-Silverstein-Torroba volume potential (the tier-one perfect square and the
   tier-two window 1/4 < A C / B^2 < 49/192) and the radial exponents implied by its scaling ansatz;
-- the n = 3 Stasheff relation, which with m_1 = 0 forces an associative m_2, against the octonion associator;
+- the octonion associator that the n = 3 Stasheff relation with m_1 = 0 forbids;
 - the conserved barycenter and the disagreement decay of the two-state FoldMerge update.
 
 Cayley-Dickson products come from gororoba_quantum/cd_core.py in exact arithmetic, so every count is fixed by its
@@ -30,7 +30,7 @@ import sympy as sp
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
-from cd_core import cd_multiply_exact, cd_sign, sedenion_zero_divisors  # noqa: E402
+from cd_core import cd_multiply_exact, cd_sign, sedenion_zero_divisor_corpus  # noqa: E402
 from parallel import ordered_map  # noqa: E402
 
 
@@ -115,6 +115,10 @@ def level_report(level: int) -> dict[str, int | bool]:
             a_vec[index] = value
         x_vec = exact_vector(dim, seed + 100)
         residuals.append(norm_squared(cd_multiply_exact(dim, a_vec, x_vec)) - norm_squared(a_vec) * norm_squared(x_vec))
+    # L(e_i) e_q = s(i, q) e_(i^q), so L(e_i)^2 = -I and L(e_i)^T = -L(e_i) both read s(i, q) s(i, i^q) = -1.
+    units_are_complex_structures = all(
+        cd_sign(dim, i, q) * cd_sign(dim, i, i ^ q) == -1 for i in units for q in range(dim)
+    )
     generic = exact_vector(dim, 999)
     other = exact_vector(dim, 1000)
     product_norm = norm_squared(cd_multiply_exact(dim, generic, other))
@@ -126,6 +130,7 @@ def level_report(level: int) -> dict[str, int | bool]:
         "anticommuting_pairs": pairs,
         "max_span": size + 1,
         "maximal_spans": count,
+        "units_are_complex_structures": units_are_complex_structures,
         "chain_is_anticommuting": all(anticommute(dim, x, y) for x, y in itertools.combinations(span, 2)),
         "chain_residuals_zero": all(r == 0 for r in residuals),
         "generic_residual_zero": generic_residual == 0,
@@ -133,12 +138,14 @@ def level_report(level: int) -> dict[str, int | bool]:
 
 
 def hurwitz_radon_table(max_level: int) -> list[dict[str, int | bool]]:
+    require(max_level >= 2, "the table starts at A_2")
     rows: list[dict[str, int | bool]] = ordered_map(level_report, list(range(2, max_level + 1)), min_items=2)
     for row in rows:
         level = int(row["level"])
         expected = 2**level if level <= 3 else level + 5
         require(row["max_span"] == expected, f"A_{level} basis span {row['max_span']} against {expected}")
         require(int(row["max_span"]) <= int(row["rho"]), f"A_{level} exceeds Hurwitz-Radon")
+        require(row["units_are_complex_structures"] is True, f"A_{level} basis unit squares")
         require(row["chain_is_anticommuting"] is True and row["chain_residuals_zero"] is True, f"A_{level} chain")
         require(row["generic_residual_zero"] is (level <= 3), f"A_{level} generic residual")
         require(row["maximal_spans"] == (1 if level <= 3 else 2 ** (level - 3)), f"A_{level} span count")
@@ -146,23 +153,26 @@ def hurwitz_radon_table(max_level: int) -> list[dict[str, int | bool]]:
 
 
 def sedenion_pair_coincidence() -> dict[str, int | bool]:
-    """L(e_i + s e_j)^2 = -2 I + s {L_i, L_j}: a non-anticommuting pair is a non-alternative two-term element; at A_4
-    these pairs are the index pairs of the two-term zero divisors."""
+    """L(e_i + s e_j)^2 = -2 I + s {L_i, L_j}: a non-anticommuting pair gives a non-alternative two-term element. The
+    computed fact is the set equality at A_4 with the index pairs of every signed two-term zero-divisor row."""
     pairs = list(itertools.combinations(range(1, 16), 2))
     failing = {pair for pair, ok in zip(pairs, [anticommute(16, i, j) for i, j in pairs], strict=True) if not ok}
-    divisors = {tuple(sorted(side)) for row in sedenion_zero_divisors() for side in row[:2]}
+    divisors: set[tuple[int, int]] = set()
+    for i, j, _t, k, el, _s in sedenion_zero_divisor_corpus():
+        divisors |= {(i, j), (k, el)}
     require(len(failing) == 42 and failing == divisors, "non-anticommuting pairs against zero-divisor pairs")
     return {"non_anticommuting": len(failing), "equal_to_zero_divisor_pairs": True}
 
 
-def craig_register() -> dict[str, int]:
+def craig_register(span_a6: int) -> dict[str, int]:
     flavors = 1 + 10 + 5  # SU(5) singlet, antisymmetric tensor and fundamental components of R'
     spin = 2  # a right-handed Weyl field, spinor indices contracted by i sigma_2
     majorana = 2 * flavors * spin
     generators = 10 + 1  # ten Clifford pairing matrices and the particle-hole sign tau_z
     require(majorana == 64 and hurwitz_radon(majorana) - 1 == generators, "register saturates rho(64) - 1")
     require(hurwitz_radon(32) - 1 == 9, "a 32-component register carries nine")
-    return {"majorana": majorana, "generators": generators, "rho_64": hurwitz_radon(64), "cd_span_a6": 6 + 5}
+    require(span_a6 - 1 < generators, "A_6 left multiplication carries fewer than eleven")
+    return {"majorana": majorana, "generators": generators, "rho_64": hurwitz_radon(64), "cd_span_a6": span_a6}
 
 
 def dst_balances() -> dict[str, str]:
@@ -174,10 +184,20 @@ def dst_balances() -> dict[str, str]:
     window_high = sp.Rational(21**2, 4 * 18 * 24)  # radial minimum and maximum merge
     require(window_high == sp.Rational(49, 192), "upper window endpoint")
     require((window_high - window_low) / window_low == sp.Rational(1, 48), "relative window width")
-    # The general law for exponents p < q < r: 1/4 < A C / B^2 < q^2 / (4 p r).
-    p, q, r = sp.symbols("p q r", positive=True)
-    width = sp.simplify((q**2 / (4 * p * r) - sp.Rational(1, 4)) / sp.Rational(1, 4))
-    require(sp.simplify(width.subs({p: 18, q: 21, r: 24}) - sp.Rational(1, 48)) == 0, "general width")
+    # Equally spaced exponents p < q < r = 2q - p: with x = rho^-(q - p) the stationary condition is the quadratic
+    # p A - q B x + r C x^2 = 0 and V = rho^-p (A - B x + C x^2); real roots need A C / B^2 <= q^2 / (4 p r), and a
+    # positive value needs A C / B^2 > 1/4. Unequal spacing gives no quadratic and no window in A C / B^2 alone.
+    p, q, x = sp.symbols("p q x", positive=True)
+    r = 2 * q - p
+    general_potential = a * rho**-p - b * rho**-q + c * rho**-r
+    general = p * a - q * b * x + r * c * x**2
+    radial = rho * sp.diff(general_potential, rho) + rho**-p * general.subs(x, rho ** -(q - p))
+    require(sp.simplify(sp.powsimp(sp.expand(radial), force=True)) == 0, "general stationary quadratic")
+    upper = sp.solve(sp.Eq(sp.discriminant(general, x), 0), c)[0] * a / b**2
+    require(sp.simplify(upper - q**2 / (4 * p * r)) == 0, "general upper endpoint")
+    width = sp.factor((upper - sp.Rational(1, 4)) / sp.Rational(1, 4))
+    require(sp.simplify(width - (q - p) ** 2 / (p * r)) == 0, "general width")
+    require(width.subs({p: 18, q: 21}) == sp.Rational(1, 48), "width at 18, 21, 24")
     # Tier one: curvature, OM5 tension and OM5-sourced flux complete a square.
     length, first, second = sp.symbols("L A_1 B_1", positive=True)
     tier_one = first / length**9 - 2 * sp.sqrt(first * second) / length**12 + second / length**15
@@ -201,14 +221,18 @@ def dst_balances() -> dict[str, str]:
 
 
 def stasheff_octonion() -> dict[str, object]:
-    """With m_1 = 0 the n = 3 Stasheff relation reads m_2(m_2 x 1) = m_2(1 x m_2): m_2 must associate."""
+    """With m_1 = 0 every m_3 term of the n = 3 Stasheff relation carries m_1, so the relation reads
+    m_2(m_2 x 1) = m_2(1 x m_2) up to sign; the check computes the octonion associator that relation forbids."""
     dim = 8
     e = [[Fraction(int(i == k)) for k in range(dim)] for i in range(dim)]
     left = cd_multiply_exact(dim, cd_multiply_exact(dim, e[1], e[2]), e[4])
     right = cd_multiply_exact(dim, e[1], cd_multiply_exact(dim, e[2], e[4]))
     associator = [l_ - r_ for l_, r_ in zip(left, right, strict=True)]
-    require(any(associator), "octonion basis triple (1, 2, 4) associates")
-    return {"triple": [1, 2, 4], "associator_nonzero": True, "a_infinity_with_m1_zero": False}
+    return {
+        "triple": [1, 2, 4],
+        "associator": [str(value) for value in associator],
+        "m2_associative": not any(associator),
+    }
 
 
 def foldmerge_two_state() -> dict[str, str]:
@@ -224,14 +248,17 @@ def foldmerge_two_state() -> dict[str, str]:
     matrix = sp.Matrix([[1 - sp.Rational(1, 3), sp.Rational(1, 3)], [sp.Rational(1, 5), 1 - sp.Rational(1, 5)]])
     left = sp.Matrix([[sp.Rational(1, 5), sp.Rational(1, 3)]])
     require(left * matrix == left, "left Perron vector")
+    # Both coordinates tend to the normalized barycenter: u, v -> (beta u_0 + alpha v_0) / (alpha + beta).
     return {"invariant": str(invariant), "limit": str(invariant / (alpha + beta))}
 
 
 def run(max_level: int) -> dict[str, object]:
+    table = hurwitz_radon_table(max_level)
+    spans = {int(row["level"]): int(row["max_span"]) for row in table}
     return {
-        "hurwitz_radon": hurwitz_radon_table(max_level),
+        "hurwitz_radon": table,
         "sedenion_pair_coincidence": sedenion_pair_coincidence(),
-        "craig_register": craig_register(),
+        "craig_register": craig_register(spans[6] if 6 in spans else int(level_report(6)["max_span"])),
         "dst_balances": dst_balances(),
         "stasheff_octonion": stasheff_octonion(),
         "foldmerge_two_state": foldmerge_two_state(),

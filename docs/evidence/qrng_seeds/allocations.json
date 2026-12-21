@@ -3852,6 +3852,20 @@
    "record": "docs/evidence/anu_qrng/draw-2026-11-27T222523Z.json",
    "index": 32,
    "reason": "second confirmation transpiler seed of the layout search"
+  },
+  {
+   "path": "tests/scripts/test_gpt_ada_general_subspace_search.py",
+   "value": 17622,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-16T055945Z.json",
+   "index": 731,
+   "reason": "TEST_DRAW names the value as a qrng reference that qrng_seeds.resolve reads at run time, which the scan does not key"
+  },
+  {
+   "path": "docs/evidence/gpt-ada-crosswalk/results.md",
+   "value": 5755,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-16T055945Z.json",
+   "index": 732,
+   "reason": "the P7 search runs of the record take this value through the --seed flag of scripts/gpt_ada_general_subspace_search.py; the record lives outside results/"
   }
  ],
  "owned": [

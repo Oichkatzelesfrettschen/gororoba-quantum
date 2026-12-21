@@ -14,8 +14,8 @@ evidence, [R] settled by an existing record.
 
 | Work | Reading copy | Code |
 |---|---|---|
-| G. B. De Luca, E. Silverstein, G. Torroba, *A Frontier de Sitter model in M theory*, arXiv 2612.30255v1 (hep-th, 2026-12-18), 121 pp. | gororoba-documents-private `physics/quantum-gravity-and-holography/2612.30255v1.pdf`, sha256 83f6742c...a504164, with a text-layer transcription | github.com/gbdl/ds-frontier at 17e778f (MIT), Lean 4.35.0 and Mathlib 56a00585 in `appendix-f/` |
-| N. Craig, *Hamiltonian Formulation of Chiral Lattice Gauge Theories*, 224 pp. including the supplement, no arXiv record on 2026-12-21 | gororoba-documents-private `physics/field-theory/craig_2026_hamiltonian_formulation_chiral_lattice_gauge_theories.pdf`, sha256 edc1017d...df08caa, no license notice | none published |
+| G. B. De Luca, E. Silverstein, G. Torroba, *A Frontier de Sitter model in M theory*, arXiv 2612.30255v1 (hep-th, 2026-12-18), 121 pp. | gororoba-documents-private, sha256 83f6742cf4aef68ac63431adcd73976d569bea1dfd206e77ef86a6284a504164, with a text-layer transcription | github.com/gbdl/ds-frontier at 17e778f (MIT), Lean 4.35.0 and Mathlib 56a00585 in `appendix-f/` |
+| N. Craig, *Hamiltonian Formulation of Chiral Lattice Gauge Theories*, 224 pp. including the supplement, no arXiv record on 2026-12-21 | gororoba-documents-private, sha256 edc1017dc3439a2aac5f2e74d99513d01d2fcb70858bc2a075acf28f4df08caa, no license notice | none published |
 
 Neither paper is in the openai/math repository at its 2026-12-19 head (25d68c071), which holds mathematics manuscripts.
 
@@ -40,15 +40,18 @@ the Einstein-frame factor exp(-sigma) proportional to rho^-10, the reference pot
 
 The exponents follow from the scaling ansatz [E]: the flux threading both long directions scales as
 rho^(-10 - 2(5 + 2)) = rho^-24; the two fluxes threading one long direction, rho^(-10 - 2(5/2 + 3)) = rho^-21; the
-Casimir winding sum over the five short directions, sum |b_j|^-11, rho^(-10 - 11) = rho^-21; the wall magnetic flux
-and the remainder of the tier-one square, rho^-18. The spacing 3 between exponents is twice the excess 5/2 - 1 of a
+Casimir winding sum over the five short directions, sum |b_j|^-11 [P], rho^(-10 - 11) = rho^-21; the wall magnetic
+flux, rho^(-10 - (1 + 2(5/2 + 1))) = rho^-18, with the length assignment of the paper [P], and the remainder of the
+tier-one square, rho^-18. The spacing 3 between exponents is twice the excess 5/2 - 1 of a
 long length over a short one. A is the remainder of tier one plus the E8 wall magnetic energy, B is the Casimir
 density less two flux energies, C is the last flux.
 
-Window. With x = rho^-3 the stationary points solve 6A - 7Bx + 8Cx^2 = 0, and a positive local minimum exists exactly
-for 1/4 < A C / B^2 < 49/192 [P][E]. For exponents p < q < r the upper endpoint is q^2/(4 p r) and the relative width
-of the window is (q^2 - p r)/(p r), here 9/432 = 1/48 [E]. The narrowness is structural: equally spaced exponents
-put q^2/(p r) = 441/432 within 2.1 percent of 1. The paper reports Lambda/M_4^2 of about 7e-35 at its flux choice
+Window. With x = rho^-3 the stationary points solve 6A - 7Bx + 8Cx^2 = 0, and V = rho^-18 (A - Bx + Cx^2), so a
+positive local minimum exists exactly for 1/4 < A C / B^2 < 49/192 [P][E]: the lower end is the double root of the
+value, the upper end the double root of the stationary quadratic. For equally spaced exponents p < q < r = 2q - p the
+same two discriminants give 1/4 < A C / B^2 < q^2/(4 p r), a relative width (q - p)^2/(p r), here 9/432 = 1/48 [E].
+Unequal spacing leaves no quadratic and no window in A C / B^2 alone. The narrowness is structural: an exponent gap
+small against the exponents puts q^2/(p r) close to 1. The paper reports Lambda/M_4^2 of about 7e-35 at its flux choice
 (N = 4, g_eff = 79966) [P]; the numerical value of A C / B^2 there is not recomputed here (ds-frontier
 `python reproduce.py --paper main.tex`, not run, recorded in the results).
 
@@ -58,8 +61,9 @@ torus with antiperiodic fermions, a sourced quantity of the compact geometry. Th
 realizable source: the two notes share the Casimir sign and length scaling, not a mechanism.
 
 E8 wall. ds-frontier's Lean appendix proves the wall periods, a joint flux congruence and the Chern-Simons
-quantization of the bulk flux; its Python cross-check enumerates the 240 E8 roots and reports all 36 normalized trace
-entries equal, Tr248/30 = Tr27/3, on the six Cartan directions of SU(3)^3 in E6 [E, run 2026-12-21]. The physical
+quantization of the bulk flux; its Python cross-check `appendix-f/check_root_traces.py`, run from a clone of the
+repository on 2026-12-21, enumerates the 240 E8 roots and reports all 36 normalized trace entries equal,
+Tr248/30 = Tr27/3, on the six Cartan directions of SU(3)^3 in E6 [E]. The Lean build of the appendix was not run. The physical
 comparison in `compatible_wall` assumes the stated restriction laws [P]. gororoba-math's E8-bar is a germ-ideal stratum
 of the A_5 Rees scripts and its "root exchange" is the substitution i -> -i, so the shared name marks no shared object;
 this repository's Lie-E8 checks are the root splits of the
@@ -87,7 +91,9 @@ real space that carries a uniform gap over the whole ten-dimensional orientation
 ## Contact with the Cayley-Dickson tower: norm-multiplicative subspaces
 
 Result [E][N][T]. Left multiplication by a in A_n satisfies |a x| = |a| |x| for every x exactly when a is
-alternative. The largest linear subspace of such elements has dimension 2^n for n <= 3 and n + 5 for n >= 3:
+alternative: L(conj a) = L(a)^T in every A_n (the script checks L(e_i)^T = -L(e_i) and L(e_i)^2 = -I on every basis
+unit, and L is linear in a), so |a x|^2 = <x, conj(a)(a x)>, which equals |a|^2 |x|^2 for all x exactly when
+conj(a)(a x) = (conj(a) a) x, the alternative law. The largest linear subspace of such elements has dimension 2^n for n <= 3 and n + 5 for n >= 3:
 
 | n | dim A_n | rho(2^n) | largest norm-multiplicative subspace | basis spans attaining it |
 |---|---|---|---|---|
@@ -97,30 +103,38 @@ alternative. The largest linear subspace of such elements has dimension 2^n for 
 | 6 | 64 | 12 | 11 | 8 |
 | 7 | 128 | 16 | 12 | 16 |
 
-- Construction: e_0..e_7 together with e_8, e_16, ..., e_(2^(n-1)); exact norm residuals vanish on rational operands,
+- Construction: e_0..e_7 together with e_8, e_16, ..., e_(2^(n-1)); exact norm residuals vanish on four rational operands
+  per level,
   and the imaginary units of the span pairwise anticommute as left multiplications. [E]
 - Upper bound for basis spans: an exhaustive maximum-clique search over anticommuting imaginary basis units. [E]
-- Upper bound for every linear subspace: Moreno, *Alternative elements in the Cayley-Dickson algebras*
-  (arXiv math/0404395), Proposition 3.1 and Theorem 3.3, give the pure alternative elements of A_(n+1) as
-  (r a, t a) + s e_(2^n) with a pure alternative in A_n; a linear space of pairs with dependent halves is a space of
-  rank-one 2 x 2^n matrices, so the maximum V_n of pure alternatives obeys V_(n+1) = max(V_n, 2) + 1 from V_3 = 7. [T]
+- Upper bound for every linear subspace: the proof in
+  [results.md](../../evidence/gpt-ada-crosswalk/results.md#p7-general-subspaces-of-a_6-confirmed-with-one-deviation)
+  combines Moreno, *Alternative elements in the Cayley-Dickson algebras* (arXiv math/0404395, Proposition 3.1 and
+  Theorem 3.3; doubling convention matched to cd_core in [the paper note](../papers/math-0404395.md)), with the
+  rank-one lemma for 2 x m matrix spaces, giving V_(n+1) = max(V_n, 2) + 1 for the maximum V_n of a linear space of
+  pure alternatives, from V_3 = 7. [T]
   At A_6 a gradient search for eleven anticommuting imaginary generators stays at defect 1 from twelve starts while ten
   reach 1e-27, and the same search at A_5 attains nine and fails at ten. [N]
 
 Consequences.
-- The Hurwitz-Radon bound is attained inside Cayley-Dickson left multiplication exactly at A_3, A_4 and A_5. A_5 hosts
-  nine anticommuting complex structures on R^32 through left multiplication by imaginary units of its ten-dimensional
-  norm-multiplicative subspace, an irreducible Cl(0,9) module: the maximal uniform-gap family of a 32-Majorana register.
-- Craig's register needs eleven on R^64; A_6 left multiplication carries ten, one short, and no Cayley-Dickson algebra
-  reaches the Kitaev-Wen family through left multiplication. The pairing matrices are Clifford, not Cayley-Dickson.
+- Cayley-Dickson left multiplication attains the Hurwitz-Radon bound on the algebra's own space exactly for n <= 5
+  (trivially for n <= 3, where the whole algebra is norm-multiplicative). A_5 hosts nine anticommuting complex
+  structures on R^32 through left multiplication by the imaginary units of its ten-dimensional norm-multiplicative
+  subspace; since Cl(0,9) is isomorphic to M_16(C), R^32 = C^16 is its irreducible module, so the family is the maximal
+  uniform-gap family of a 32-Majorana register.
+- Craig's register needs eleven on R^64; A_6 left multiplication carries ten, one short. A_7 carries eleven on R^128,
+  and since Cl(0,11) is isomorphic to M_16(H) + M_16(H), R^128 splits into two 64-dimensional invariant subspaces, so
+  the eleven-generator family on R^64 appears only as a restriction of A_7 left multiplication to such a subspace,
+  which no Cayley-Dickson product singles out [T]. The pairing matrices are Clifford, not Cayley-Dickson.
 - At A_4 the span O + R e_8 gives eight anticommuting left multiplications on R^16, a Cl(0,8) action from the sedenion
   product itself. The persona-corpus note builds Cl(8) by doubling octonion left multiplication and records its failure
   on the 42 sedenion zero-divisor index pairs ([persona-corpus note](persona-corpus-verified-results.md)). Those 42 pairs
-  are exactly the 105 - 63 index pairs whose left multiplications fail to anticommute [E]: since
-  L(e_i + s e_j)^2 = -2 I + s {L_i, L_j}, a non-anticommuting pair is a non-alternative two-term element, and at A_4
-  every such element is a zero divisor.
-- The deficit rho(2^n) - (n + 5) is 0, 0, 0, 1, 4 for n = 3..7 and grows as 8a + 2^b - n - 5: the zero-divisor geometry of
-  the tower and the Clifford count separate from A_6 on.
+  are exactly the 105 - 63 index pairs whose left multiplications fail to anticommute [E]. The identity
+  L(e_i + s e_j)^2 = -2 I + s {L_i, L_j} shows that such a pair gives non-alternative two-term elements; that each is a
+  zero divisor is the computed set equality at A_4, and at A_5 the 342 = 2 x 171 alternative two-term elements equal
+  the full-rank ones ([paper note](../papers/math-0404395.md), a finite observation) [R].
+- The deficit rho(2^n) - (n + 5) = 4a + 2^b - b - 5 for n = 4a + b is 0, 0, 0, 1, 4 for n = 3..7 and positive from
+  n = 6 on: the zero-divisor geometry of the tower and the Clifford count separate from A_6.
 
 Novelty bound. The alternativity criterion and the recursive form of alternative elements are Moreno's; the dimension
 n + 5 of the largest linear subspace, its comparison with rho(2^n), and the count 2^(n-3) of maximal basis spans were
@@ -129,32 +143,39 @@ Clifford anticommuting and norm multiplicative (2026-12-21). They are elementary
 
 ## ChatGPT archive: tulip, fold-merge and surreal
 
-Sampling: the current-node branch of every conversation in `conversations-*.json` of the 2026-10-27 export
-(`~/chatgpt-backup`, extracted from `~/Documents/chatgpt-full-history.zip`), 846 conversations with a keyword hit; the
-`codex-*.json` files, `shared_conversations.json` and `chat.html` were not searched. After removing paragraphs that
+Sampling: the current-node branch of every conversation in the conversation files of the owner's ChatGPT data export
+of 2026-10-27, 846 conversations with a keyword hit; the Codex task files, the shared-conversation list and the HTML
+rendering of the export were not searched. The counting scripts and their output stay with the private export, so the
+counts are a record [R] that the public tree cannot replay. After removing paragraphs that
 recur in three or more conversations, 25, 150 and 120 conversations keep an assistant paragraph with mathematical
 notation for the three keywords. The words became working vocabulary across unrelated software threads, so the
-substantive content concentrates in a dozen threads, read below by their defining passages. Earlier distillations of the
+substantive content concentrates in about a dozen threads, those with the most assistant paragraphs carrying
+notation, read below by their defining passages (thread titles stay private; dates give the month of the thread). Earlier distillations of the
 same threads sit in gororoba-documents-private `user_documentation/manuscripts/` (the Tulip, Surreal Quantum Kernel,
 FoldMerge poster and surreal-noncommutative manuscripts). Conversation text stays private.
 
 | Claim class (threads) | Verdict | Reason |
 |---|---|---|
-| Tulip's theory: quantum corrections to the Einstein tensor vanish as hbar -> 0 ("Quantum Gravity Adventure", 2023-07; "Mathematical Summary of Tulip Theory", 2024-09) | no content beyond the correspondence principle | every quantization meets the limit; no action, regulator or observable is defined |
+| Tulip's theory: quantum corrections to the Einstein tensor vanish as hbar -> 0 (2023-07, 2024-09) | no content beyond the correspondence principle | every quantization meets the limit; no action, regulator or observable is defined |
 | Tulip's theory: finite quantum corrections to matter fields; Tree, Web, Fractal and Tulip of Thoughts in a quantum superposition | unsupported | no computation or definition to check |
-| FoldMerge recursion F(K_n) = K_(n-1) + sum f_i K_(n-i), sum f_i = 1 ("EXPANDED SUPERFORCE", 2025-02) | elementary | a convex averaging recursion; its fixed points are constant sequences |
-| FoldMerge operator as a product of 26 + 28 + 10 kernels, stable by Banach's fixed-point theorem ("UMSF Framework Review", 2025-02) | unsupported | the kernels and the contraction constant are never defined |
-| FoldMerge poster: conserved barycenter beta u + alpha v and decay (1 - alpha - beta)^n of disagreement | survives, elementary [E] | the left Perron vector of a two-state stochastic matrix |
-| FoldMerge kernel as homotopy transfer of an A-infinity structure from the sedenions to the octonions; m_3 = epsilon((ab)c - a(bc)) "retains weak associativity" ("Inverse Cayley-Dickson Framework", 2025-02; gororoba-open registry narrative row) | fails [E] | with m_1 = 0 the n = 3 Stasheff relation forces m_2 to associate, and the octonion triple (e_1, e_2, e_4) does not; a zero-differential contraction would need i p = id on a 16-dimensional space through an 8-dimensional one |
+| FoldMerge recursion F(K_n) = K_(n-1) + sum f_i K_(n-i), sum f_i = 1 (2025-02) | elementary | a convex averaging recursion; its fixed points are constant sequences |
+| FoldMerge operator as a product of 26 + 28 + 10 kernels, stable by Banach's fixed-point theorem (2025-02) | unsupported | the kernels and the contraction constant are never defined |
+| FoldMerge poster: conserved barycenter beta u + alpha v and decay (1 - alpha - beta)^n of disagreement | survives, elementary [E] | the left Perron vector of a two-state stochastic matrix; both coordinates tend to (beta u_0 + alpha v_0)/(alpha + beta) |
+| FoldMerge kernel as homotopy transfer of an A-infinity structure from the sedenions to the octonions; m_3 = epsilon((ab)c - a(bc)) "retains weak associativity" (2025-02; gororoba-open registry narrative row) | fails [E] | with m_1 = 0 the n = 3 Stasheff relation forces m_2 to associate, and the octonion triple (e_1, e_2, e_4) does not; a zero-differential contraction would need i p = id on a 16-dimensional space through an 8-dimensional one |
 | dim(A_n) = sum (-1)^i rank K_i(A_n) and dim(A_n) = -dim(A_(n-1)) by Bott periodicity (same thread) | fails | dim A_n = 2^n > 0; K-theory is not defined for the nonassociative A_n by that formula |
-| Surreal algebras S(alpha) for fractional or negative alpha by inverse Cayley-Dickson recursion ("Surreal Tensor Holography Framework", 2025-03) | unsupported | Cayley-Dickson halving exists only at dimensions 2^n; no product is defined at other alpha |
-| Hurwitz's theorem under a surreal extension ("Unified Algebraic Structures", 2025-02) | settled [R] | MATH-260: first-order laws of A_n over a real-closed field such as No add nothing beyond scalar extension; the valued (Hahn, Levi-Civita) tower is gororoba-math PR 161 |
-| Functorial embedding of surreal noncommutative algebras into E8 with F(A x B) not F(A) x F(B) ("Surreal Algebras Framework", 2025-03) | unsupported | no functor is defined |
+| Surreal algebras S(alpha) for fractional or negative alpha by inverse Cayley-Dickson recursion (2025-03) | unsupported | Cayley-Dickson halving exists only at dimensions 2^n; no product is defined at other alpha |
+| Hurwitz's theorem under a surreal extension (2025-02) | settled [R] | the surreal transfer audit of the work ledger: first-order laws of A_n over a real-closed field such as No add nothing beyond scalar extension; the valued (Hahn, Levi-Civita) tower is gororoba-math PR 161 |
+| Functorial embedding of surreal noncommutative algebras into E8 with F(A x B) not F(A) x F(B) (2025-03) | unsupported | no functor is defined |
 
 ## Open items
 
-Pool rows in gororoba-infrastructure `handoff/pool/`: MATH-421 (this crosswalk and its record), PROOF-289 (Lean
-statement of the norm-multiplicative subspace bound, beside PROOF-249), MATH-422 (ds-frontier coefficient replay),
-MATH-423 (archive search of `codex-*.json`, `shared_conversations.json` and `chat.html`), MATH-424 (the refuted
-FoldMerge transfer row of gororoba-open's registry through its mutation workflow), DOC-166 (transcription lint and
-verification of the two filed preprints).
+- A Lean statement and proof of the n + 5 bound for linear norm-multiplicative subspaces, beside the composition-algebra
+  and Hurwitz-Radon formalization in gororoba-math.
+- The ds-frontier replay: `reproduce.py` against the arXiv source for the numerical A C / B^2 at the paper's flux
+  choice, and the Lean build of `appendix-f`.
+- The archive search of the Codex task files, the shared-conversation list and the HTML rendering of the export.
+- The gororoba-open registry narrative row of the FoldMerge transfer, to be marked refuted through its mutation
+  workflow.
+- The display-math lint and the fidelity gate of the two filed transcriptions.
+- Conjectures from review: the count 2^(n-3) of maximal basis spans at n = 8 (`--max-level 8`), and the equality of
+  non-anticommuting index pairs with two-term zero-divisor pairs at A_6 (1518 pairs, exact ranks).

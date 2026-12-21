@@ -62,6 +62,6 @@ for m = 2^(4a+b) times odd, rho(m) = 8a + 2^b.
 
 - Prediction: after removing paragraphs that recur verbatim across conversations, fewer than 40 conversations keep
   assistant-side mathematics under the keywords tulip, fold-merge or surreal, and every surviving mathematical
-  claim either reduces to an existing record (MATH-260, the valued tower of gororoba-math PR 161, the FoldMerge
+  claim either reduces to an existing record (the surreal transfer audit of the work ledger, the valued tower of gororoba-math PR 161, the FoldMerge
   poster) or fails a check.
 - Against: a surviving checkable claim with no existing record.

@@ -1,10 +1,12 @@
 # Results: GPT-Ada physics preprints and archive keyword audit
 
 Each section answers one prediction of [predictions.md](predictions.md) (commit 11ecfd39f) or
-[predictions-general-subspace.md](predictions-general-subspace.md) (commit 9c26ef585), both recorded before the runs.
-The exact checks are `scripts/gpt_ada_crosswalk_checks.py` (output reproduced by its test
-`tests/scripts/test_gpt_ada_crosswalk_checks.py`). Runs: 2026-12-21 UTC on the compute workstation (WSL CachyOS, Python
-3.13.18, sympy 1.14.0, OMP and OpenBLAS threads 1); the full script to level 7 takes about 2 s.
+[predictions-general-subspace.md](predictions-general-subspace.md) (commit 9c26ef585), both recorded before the runs;
+a later commit replaced a work-ledger row identifier in predictions.md with its description and changed nothing else.
+The exact checks are `scripts/gpt_ada_crosswalk_checks.py`, whose test `tests/scripts/test_gpt_ada_crosswalk_checks.py`
+asserts the table below through level 7; the numerical search of P7 is `scripts/gpt_ada_general_subspace_search.py`,
+with its test on the sedenions. Runs: 2026-12-21 UTC on the compute workstation (Python 3.13.18, sympy 1.14.0,
+numpy 2.5.5, scipy 1.18.1, OMP and OpenBLAS threads 1); the exact script to level 7 takes about 2 s.
 
 ## P1. Norm-multiplicative basis spans: confirmed
 
@@ -17,72 +19,110 @@ The exact checks are `scripts/gpt_ada_crosswalk_checks.py` (output reproduced by
 | 6 | 64 | 12 | 435 | 11 | 8 |
 | 7 | 128 | 16 | 1059 | 12 | 16 |
 
-The chain span e_0..e_7, e_8, e_16, ... gives zero exact norm residuals on four rational operands at every level; a
-generic rational operand gives a nonzero residual from n = 4 on and zero at n = 2, 3 (the control). At n = 4 the
-63 anticommuting pairs and the 42 remaining index pairs (105 in all) agree with the persona-corpus note.
+Every imaginary basis unit satisfies L(e_i)^2 = -I and L(e_i)^T = -L(e_i) through level 7. The chain span e_0..e_7,
+e_8, e_16, ... gives zero exact norm residuals on four rational operands at every level; a generic rational operand
+gives a nonzero residual from n = 4 on and zero at n = 2, 3 (the control). At n = 4 the 63 anticommuting pairs and the
+42 remaining index pairs (105 in all) agree with the persona-corpus note, and the 42 equal, as a set, the index pairs of
+every signed two-term sedenion zero-divisor row of `cd_core`.
 
 ## P7. General subspaces of A_6: confirmed, with one deviation
 
-The prediction named 40 starts per case; the run used 12 per case (deviation, recorded here). L-BFGS-B on the defect F
-with an analytic gradient (directional check -16630.59942802647 against -16630.599428528025):
+The prediction named 40 starts per case; the run used 12 per case (deviation, recorded here). L-BFGS-B minimizes the
+defect F of `scripts/gpt_ada_general_subspace_search.py` (its docstring defines F and the seeds 1000 dim + 10 k + s)
+with an analytic gradient (directional check 16806.95963477774 against 16806.95963200942). A first run from a scratch
+copy of the same defect gave the same pattern (best 1.5e-28, 1.0, 1.1e-27, 1.0); the table is the replay with the
+committed script:
 
 | algebra | k imaginary generators | best F over 12 starts | worst F |
 |---|---|---|---|
-| A_5 | 9 | 1.5e-28 | 4.4e-28 |
-| A_5 | 10 | 1.0000000000000 | 1.0000000000000 |
-| A_6 | 10 | 1.1e-27 | 4.5e-27 |
-| A_6 | 11 | 1.0000000000000 | 1.0000000000000 |
+| A_5 | 9 | 8.4e-29 | 6.7e-28 |
+| A_5 | 10 | 0.9999999999999998 | 1.000000000000014 |
+| A_6 | 10 | 5.6e-28 | 1.9e-27 |
+| A_6 | 11 | 1.0 | 1.000000000000027 |
 
-A floor of exactly 1 is the cost of one generator collapsing to zero under the orthonormality penalty. The numerical
-evidence and the proof below agree: no 12-dimensional norm-multiplicative subspace exists in A_6.
+A floor of 1 is the cost of one generator collapsing to zero: its Gram diagonal contributes (0 - 1)^2 = 1, and every
+Clifford term containing it vanishes, since that term carries 2 g_ij I with g_ij = 0. The numerical evidence and the
+proof below agree: no 12-dimensional norm-multiplicative subspace exists in A_6.
 
-Proof (inference from published results, written here; formal port owed). An element a of A_n satisfies
-|a x| = |a| |x| for all x exactly when it is alternative, since L_conj(a) L_a = |a|^2 I is the identity
-conj(a)(a x) = (conj(a) a) x. Moreno, *Alternative elements in the Cayley-Dickson algebras* (arXiv math/0404395),
-Proposition 3.1 and Theorem 3.3: for n >= 3 a pure element of A_(n+1) is alternative exactly when its doubly pure part
-(r a, t a) has a alternative in A_n, the two halves linearly dependent, plus any multiple of the new unit e_(2^n). A
-linear space of pairs whose halves are always dependent is a linear space of 2 x 2^n matrices of rank at most one, so it
-shares a column space (dimension at most the pure-alternative maximum V_n of A_n) or a row space (dimension at most 2).
-Hence V_(n+1) = max(V_n, 2) + 1 with V_3 = 7, and the largest norm-multiplicative subspace has dimension n + 5 for
-n >= 3. It equals rho(2^n) exactly for n = 3, 4, 5.
+Proof (inference from published results, written here; formal port owed).
+
+1. Norm-multiplicative means alternative. L(conj a) = L(a)^T in every A_n: L(e_0) = I, and the exact check gives
+   L(e_i)^T = -L(e_i) for every imaginary basis unit, so the identity holds by linearity. Then
+   |a x|^2 = <x, L(a)^T L(a) x> = <x, conj(a)(a x)>, which equals |a|^2 |x|^2 for all x exactly when
+   conj(a)(a x) = (conj(a) a) x for all x; with conj(a) = 2 Re(a) - a this is (a, a, x) = 0.
+2. Reduction to pure elements. A norm-multiplicative subspace of dimension d meets the pure elements in dimension at
+   least d - 1, and adding e_0 to a linear space of pure alternatives keeps every element alternative. The maximum is
+   therefore V_n + 1, with V_n the largest dimension of a linear space of pure alternative elements of A_n.
+3. Base case. Every octonion is alternative, so V_3 = 7.
+4. Recursion. Moreno, *Alternative elements in the Cayley-Dickson algebras* (arXiv math/0404395, Proposition 3.1 and
+   Theorem 3.3; doubling convention matched to `cd_core` in
+   [the paper note](../../notes/papers/math-0404395.md)): for n >= 3 a pure element of A_(n+1) is alternative exactly
+   when it is (r a, t a) + s e_(2^n) with a pure alternative in A_n. Let U be a linear space of pure alternatives of
+   A_(n+1) and pi the projection that removes the e_(2^n) coordinate. The kernel of pi on U lies in R e_(2^n), so
+   dim U <= dim pi(U) + 1, and pi(U) is a linear space of pairs (r a, t a), that is of 2 x 2^n matrices (r, t)^T a^T of
+   rank at most one.
+5. Rank-one lemma. A linear space M of matrices of rank at most one has a common column or a common row. Two nonzero
+   elements u_1 v_1^T and u_2 v_2^T of M with u_1, u_2 independent and v_1, v_2 independent sum to a rank-two matrix,
+   so any two elements share a column or a row. If two elements X, Y have independent columns, they share a row v, and
+   every Z in M has row v, since otherwise its column would be parallel to both columns of X and Y. With a common
+   column (r, t) the rows a span a linear space of pure alternatives of A_n, of dimension at most V_n; with a common
+   row the columns span at most R^2. Hence dim pi(U) <= max(V_n, 2).
+6. Conclusion. V_(n+1) <= max(V_n, 2) + 1, and the chain e_1..e_7, e_8, ..., e_(2^n) attains it, so V_n = n + 4 and the
+   largest norm-multiplicative subspace has dimension n + 5 for n >= 3. With rho(2^n) = 8a + 2^b for n = 4a + b, the
+   deficit rho(2^n) - (n + 5) = 4a + 2^b - b - 5 vanishes exactly at n = 3, 4, 5 among n >= 3; for n <= 3 the whole
+   algebra is norm-multiplicative and its dimension equals rho(2^n).
 
 ## P2. Kitaev-Wen register of the Craig construction: confirmed
 
 The register R' carries sixteen SU(5) components (1, 10 and 5) of a right-handed Weyl field whose spinor indices the
 pairing contracts with J = i sigma_2: 16 x 2 complex modes, 64 Majorana components. The paper states that the ten
 Hermitian pairing matrices on R' anticommute with tau_z and satisfy the Clifford relations: eleven generators, which is
-rho(64) - 1, the maximum. Source: the transcription in gororoba-documents-private (paths in the crosswalk note).
+rho(64) - 1, the maximum. Source: the transcription in gororoba-documents-private (digests in the crosswalk note).
 
 ## P3. Three-term volume potential: confirmed by the paper itself; coefficient replay not run
 
 The symbolic window 1/4 < A C / B^2 < 49/192 (equivalently 192/49 < B^2/(A C) < 4) holds, and the paper states the
-same window as its eq. (minimum-abcwindow). The relative width is 1/48 in A C / B^2, and for exponents p < q < r the
-upper endpoint is q^2/(4 p r). The tier-one potential A/L^9 - 2 sqrt(A B)/L^12 + B/L^15 equals the square
-L^-7 (sqrt(A)/L - sqrt(B)/L^4)^2, the zero-energy endpoint of its own window. The radial exponents follow from the
-scaling ansatz: flux r_3 (two long directions) -24, flux r_1 and r_2 and the Casimir winding sum -21, wall flux -18.
+same window as its eq. (minimum-abcwindow). Both ends are open: at B^2/(A C) = 192/49 the stationary quadratic has a
+double root and no minimum, so the prediction's half-open interval [192/49, 4) closes one end wrongly. The relative
+width is 1/48 measured from the lower end of A C / B^2; the prediction's 1/49 measures the same interval of
+B^2/(A C) from its upper end. For equally spaced exponents p < q < r = 2q - p the upper endpoint is q^2/(4 p r) and the
+relative width (q - p)^2/(p r). Unequal spacing gives no window in A C / B^2 alone: in review, p, q, r = 1, 3, 4 with
+A = B = 1 and C = 0.1 gives a positive local minimum at A C / B^2 = 0.1.
+
+The tier-one potential A/L^9 - 2 sqrt(A B)/L^12 + B/L^15 equals the square L^-7 (sqrt(A)/L - sqrt(B)/L^4)^2, the
+zero-energy endpoint of its own window. The radial exponents follow from the scaling ansatz: flux r_3 (two long
+directions) -24, flux r_1 and r_2 and the Casimir winding sum -21, wall flux -18.
 
 Not run: the numerical value of A C / B^2 at the paper's flux choice through ds-frontier's `reproduce.py`; the
-session's permission layer refused the remote package install and run. The command is in the crosswalk note.
+session's permission layer refused the remote package install and run. It stays an open item of the crosswalk note.
 
 ## P4. E8: confirmed
 
-`appendix-f/check_root_traces.py` of ds-frontier (commit 17e778f) prints "All 36 normalized entries agree:
-Tr248/30 = Tr27/3." gororoba-math's E8-bar is a germ-ideal stratum of the A_5 Rees scripts and its root exchange is the
-substitution i -> -i (lean/GororobaMath/CayleyDickson/E8ConjugationIdeal.lean); the shared word is a name collision.
+`appendix-f/check_root_traces.py` of ds-frontier (commit 17e778f), run from a clone on the workstation, prints "All
+36 normalized entries agree: Tr248/30 = Tr27/3." gororoba-math's E8-bar is a germ-ideal stratum of the A_5 Rees
+scripts, and its root exchange is the substitution i -> -i (lean/GororobaMath/CayleyDickson/E8ConjugationIdeal.lean);
+the shared word is a name collision.
 
 ## P5. FoldMerge as homotopy transfer: confirmed
 
-With m_1 = 0 the n = 3 Stasheff relation reads m_2(m_2 x 1) = m_2(1 x m_2), so no m_3 rescues a nonassociative m_2;
-the octonion basis triple (e_1, e_2, e_4) has a nonzero associator. A contraction (p, i, h) with zero differential would
-also need i p = id on A_4, impossible in dimensions 16 and 8. The poster's barycenter beta u + alpha v is the left
-Perron vector of the two-state stochastic matrix (exact check: limit 11/8 at alpha = 1/3, beta = 1/5, u = 7, v = -2).
+With m_1 = 0 every m_3 term of the n = 3 Stasheff relation carries m_1, so the relation reads
+m_2(m_2 x 1) = m_2(1 x m_2) up to sign under any convention, and no m_3 rescues a nonassociative m_2 [T]; the octonion
+basis triple (e_1, e_2, e_4) has associator 2 e_7 [E]. A contraction (p, i, h) with zero differential would also need
+i p = id on A_4, impossible through dimension 8. The poster's barycenter beta u + alpha v is the left Perron vector of
+the two-state stochastic matrix, and both coordinates tend to (beta u_0 + alpha v_0)/(alpha + beta) (exact check: 11/8
+at alpha = 1/3, beta = 1/5, u = 7, v = -2).
 
 ## P6. Archive keyword audit: the count prediction fails; the content prediction holds
 
 After removing paragraphs that recur in three or more conversations, 25 (tulip), 150 (fold-merge) and 120 (surreal)
-conversations keep at least one assistant paragraph with mathematical notation, against the predicted fewer than 40. The
-mechanism: the three words became working vocabulary across unrelated threads (an 8087 floating-point thread carries
-383 assistant uses of "surreal"), so the notation filter admits software and shader threads. Every defining passage read
-from the densest threads reduces to an existing record or fails a check; the verdicts are in the crosswalk note.
-Sampling conditions: the current-node branch of each conversation in `conversations-*.json` of the 2026-10-27 export;
-`codex-*.json` and `shared_conversations.json` were not searched.
+conversations keep at least one assistant paragraph with mathematical notation, against the predicted fewer than 40.
+The mechanism: the three words became working vocabulary across unrelated threads (an 8087 floating-point thread
+carries 383 assistant uses of "surreal"), so the notation filter admits software and shader threads. Every defining
+passage read from the densest threads reduces to an existing record or fails a check; the verdicts are in the
+crosswalk note.
+
+Sampling conditions: the current-node branch of each conversation in the conversation files of the owner's 2026-10-27
+ChatGPT export, 846 conversations with a keyword hit; the Codex task files, the shared-conversation list and the HTML
+rendering were not searched. "Recurring" means a paragraph whose normalized text occurs in three or more
+conversations; the prediction said "recur verbatim" with no threshold, and the threshold was set before the counts were
+read. The counting scripts stay with the private export, so the counts are a record the public tree cannot replay.
