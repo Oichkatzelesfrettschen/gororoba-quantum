@@ -87,7 +87,7 @@ def test_other_dimensions_and_inexact_scalars_are_refused() -> None:
         folds.orthogonality_mutant([0] * 8)
 
 
-SPLIT_FIELDS = [(3, 4, 33), (3, 8, 2241), (5, 2, 9), (5, 4, 145), (7, 2, 1)]
+SPLIT_FIELDS = [(3, 1, 1), (5, 1, 1), (3, 4, 33), (3, 8, 2241), (5, 2, 9), (5, 4, 145), (7, 2, 1)]
 
 
 @pytest.mark.parametrize(("modulus", "dim", "null_count"), SPLIT_FIELDS)
@@ -97,7 +97,9 @@ def test_mod_p_fold_equals_the_exact_rank_on_every_vector(modulus: int, dim: int
     require(all(folded == generic for folded, generic in pairs))
     null = sum(sum(x * x for x in vector) % modulus == 0 for vector, _ in corpus)
     require(null == null_count)
-    require(sum(folded == dim // 2 for folded, _ in pairs[1:]) == (null_count - 1 if dim > 1 else 0))
+    for (vector, _), (folded, _) in zip(corpus[1:], pairs[1:], strict=True):
+        require(folded == (dim // 2 if sum(x * x for x in vector) % modulus == 0 else 0))
+    require(pairs[0] == (dim, dim))
 
 
 def test_mod_p_mutant_disagrees_with_the_rank_on_the_null_cone() -> None:
@@ -107,13 +109,15 @@ def test_mod_p_mutant_disagrees_with_the_rank_on_the_null_cone() -> None:
 
 
 def test_mod_p_refuses_other_moduli_dimensions_and_scalars() -> None:
-    for modulus in (2, 9, 1, -3):
+    bad_moduli: list[Any] = [2, 9, 1, 0, -3, True, 3.0]
+    for modulus in bad_moduli:
         with pytest.raises(ValueError, match="odd prime"):
             folds.left_nullity_folded_mod_p([1, 0], modulus)
     with pytest.raises(ValueError, match="levels 0 to 3"):
         folds.left_nullity_folded_mod_p([0] * 16, 3)
     with pytest.raises(ValueError, match="must be int"):
         folds.left_nullity_folded_mod_p([True, 0], 3)
-    inexact: list[Any] = [Fraction(1, 2), 0]
-    with pytest.raises(ValueError, match="must be int"):
-        folds.left_nullity_folded_mod_p(inexact, 3)
+    for scalar in (Fraction(1, 2), 0.5):
+        inexact: list[Any] = [scalar, 0]
+        with pytest.raises(ValueError, match="must be int"):
+            folds.left_nullity_folded_mod_p(inexact, 3)

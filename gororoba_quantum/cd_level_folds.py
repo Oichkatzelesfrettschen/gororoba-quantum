@@ -143,7 +143,10 @@ def left_nullity_generic_mod_p(vector: Sequence[int], modulus: int) -> int:
     """Nullity of L_x by Gaussian elimination over F_p; the control of the mod-p fold."""
     values = _residues(vector, modulus)
     dim = len(values)
-    rows = [[int(entry) % modulus for entry in row] for row in left_mult_matrix_exact(dim, values)]
+    matrix = left_mult_matrix_exact(dim, values)
+    if any(entry.denominator != 1 for row in matrix for entry in row):
+        raise ValueError("left multiplication of integer residues gave a non-integral entry")
+    rows = [[entry.numerator % modulus for entry in row] for row in matrix]
     rank = 0
     for column in range(dim):
         pivot = next((row for row in range(rank, dim) if rows[row][column]), None)
