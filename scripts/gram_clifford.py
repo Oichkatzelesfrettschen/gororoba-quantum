@@ -143,6 +143,34 @@ def local(signs):
                     )
 
 
+def check_partition(n, t, reps, sign):
+    """Check the native representative permutation and both channels before spectral tests."""
+    h = n // 2
+    u = t % h
+    if not u:
+        for i, j in itertools.product(reps, repeat=2):
+            check(ab(sign, t, i, j) == (0, int(i != j)), ("central", n, i, j))
+        return
+    high = t >= h
+    center = u if high else h
+    old = [i for i in range(1, h) if i < i ^ u]
+    pairs = [(i, i ^ u if high else h + i) for i in old]
+    check(sorted([center, *itertools.chain.from_iterable(pairs)]) == reps, ("partition", n, t))
+
+    def parent(i, j):
+        return cd_core.cd_sign(h, i, j)
+
+    for i in reps:
+        if i != center:
+            check(ab(sign, t, i, center) == ab(sign, t, center, i) == (0, 1), ("center", n, t, i))
+    for (i, r), (j, s) in itertools.product(pairs, repeat=2):
+        a, b = ab(parent, u, i, j)
+        x, y = (b, a) if high else (a, b)
+        cross = (x if high else -x, int(i == j) - y)
+        check(ab(sign, t, i, j) == ab(sign, t, r, s) == (x, y), ("same copy", n, t, i, j))
+        check(ab(sign, t, i, s) == ab(sign, t, r, j) == cross, ("cross copy", n, t, i, j))
+
+
 def block(job):
     n, t = job
     reps = [i for i in range(1, n) if i < i ^ t]
@@ -152,10 +180,14 @@ def block(job):
     def sign(i, j):
         return cd_core.cd_sign(n, i, j)
 
+    check_partition(n, t, reps, sign)
+    support = {indices[j, j ^ t] for j in reps}
     for i in reps:
         d = i ^ t
         row = dict(twist.phi_row((n, i, d, False)))
+        check(all(k in support or not v for k, v in row.items()), ("outside XOR", n, t, i))
         values = [row.get(indices[j, j ^ t], 0) for j in reps]
+        check(sum(map(abs, values)) <= n - 3, ("row bound", n, t, i))
         rows.append(values)
         first, second = left(n, i), left(n, d)
         product = first @ second

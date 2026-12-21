@@ -33,7 +33,7 @@ def test_certificate_rejects_lost_orientation(monkeypatch):
     monkeypatch.setattr(gram, "ab", lose)
     with pytest.raises(ValueError, match="doubling"):
         gram.local((1,) * 7)
-    with pytest.raises(ValueError, match="16, 11"):
+    with pytest.raises(ValueError, match="center|copy"):
         gram.block((16, 11))
 
 
@@ -41,3 +41,19 @@ def test_clifford_subset_and_failure():
     a, b, c = (gram.left(16, i) for i in (1, 8, 10))
     if np.any(a @ b + b @ a) or not np.any(a @ c + c @ a):
         raise AssertionError("restricted Clifford relations")
+
+
+def test_rejects_cross_block_leak(monkeypatch):
+    original = gram.twist.phi_row
+
+    def leak(job):
+        return [*original(job), (0, 1)]
+
+    monkeypatch.setattr(gram.twist, "phi_row", leak)
+    with pytest.raises(ValueError, match="outside XOR"):
+        gram.block((8, 1))
+
+
+def test_missing_representative():
+    with pytest.raises(ValueError, match="partition"):
+        gram.check_partition(16, 11, [1, 2, 3, 4, 5, 6], lambda i, j: gram.cd_core.cd_sign(16, i, j))
