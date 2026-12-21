@@ -1115,7 +1115,7 @@ def admit_cmd(binned, out, evidence, detector="stage2"):
     evidence.mkdir(parents=True, exist_ok=True)
     prefix, statistic = ("search3", "snr") if detector == "stage3" else ("search", "robust")
     peaks = {}
-    modes = [m for m in ("forward", "reverse", "inject", "flux") if (Path(out) / f"{prefix}-{m}").is_dir()]
+    modes = [m for m in ("forward", "reverse", "inject", "flux", "grid") if (Path(out) / f"{prefix}-{m}").is_dir()]
     if "forward" not in modes or "reverse" not in modes:
         raise SystemExit(f"{out}: the forward and reversed {prefix} passes are both required")
     for mode in modes:
@@ -1213,6 +1213,16 @@ def admit_cmd(binned, out, evidence, detector="stage2"):
             flux_tally.setdefault(factor, []).append(recovered)
             flux_lines.append(f"{column}\t{row}\t{factor}\t{delta}\t{score:.3f}\t{recovered}\n")
         (evidence / "injections-flux.tsv").write_text("".join(flux_lines))
+    grid_tally = {}
+    if "grid" in peaks:
+        grid_lines = ["column\trow\tfactor_of_WD81_flux\tdelta_au\tpeak_score\trecovered\n"]
+        for column, row, factor, delta in grid_injections(c0, r0):
+            hit = near("grid", column, row)
+            score = float(hit["value"]) if hit else float("nan")
+            recovered = bool(hit) and score > threshold
+            grid_tally.setdefault((factor, delta), []).append(recovered)
+            grid_lines.append(f"{column}\t{row}\t{factor}\t{delta}\t{score:.3f}\t{recovered}\n")
+        (evidence / "injections-grid.tsv").write_text("".join(grid_lines))
 
     candidates = len(lines) - 1
     print(f"R = {threshold:.3f} (largest reversed {statistic} peak); NU-1 (10 <= R <= 16): {10 <= threshold <= 16}")
@@ -1229,6 +1239,9 @@ def admit_cmd(binned, out, evidence, detector="stage2"):
         print(
             f"IN-2 factor {factor} of the WD81 flux: {sum(flux_tally[factor])} of {len(flux_tally[factor])} recovered"
         )
+    for factor, delta in sorted(grid_tally):
+        cell = grid_tally[(factor, delta)]
+        print(f"grid factor {factor} at {delta} au: {sum(cell)} of {len(cell)} recovered")
 
 
 def main():
