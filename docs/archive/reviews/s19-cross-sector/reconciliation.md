@@ -37,8 +37,10 @@ gemini-4-neon-low and opencode on muse-ember-1.1-free (high variant). Muse's san
   of 64); the sector 59 tail excess is local to the cutout search.
 - The bound now combines both steps: a real body passes them with probability at most about 0.14, so the odds factor is
   at least about 0.86.
-- Queued on the compute workstation: the follow-up rerun with the fixed count, `trials` on the sector 59 cutout, and
-  flux-0 controls of `inject73` (two CCD 3 members reach the floor at both fluxes).
+- Measured on the compute workstation after the round: the follow-up rerun with the fixed count gives 14 members and
+  p73 0.951, as derived; `trials` counts 212,656 forward and 212,648 reversed trials, so trial count does not explain the
+  sector 59 excess; the flux-0 controls of `inject73` give 1 of 32 tracks at p at or below 0.01, and the two CCD 3
+  members that reach the floor at both fluxes score p 0.34 and 0.21 without injection.
 
 ## Validation
 

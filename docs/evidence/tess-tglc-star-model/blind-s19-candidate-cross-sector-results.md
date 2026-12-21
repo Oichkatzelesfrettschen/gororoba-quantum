@@ -27,8 +27,8 @@ null size would change the outcome.
   injections, follow-ups, seeds, origin and provenance; [large-files.sha256](blind-s19-candidate/cross-sector/large-files.sha256)
   pins the cubes, times and family files that stay on the workstation.
 - Follow-up counting: two sector 59 members of peak 2 match one sector 73 member, which the first pass counted twice;
-  the follow-up now counts each sector 73 track once (14 distinct members, p73 0.951 instead of 1.0, derived from the
-  first-pass file; the rerun with the fixed count is queued on the compute workstation).
+  the follow-up now counts each sector 73 track once (14 distinct members, p73 0.951 instead of 1.0; the rerun at
+  cb0a2b823 changes only those two columns and drops the repeated row).
 - Frame check: the sector 19 member at 33 au with zero offsets maps to 0.096 px of its expected cutout pixel at bin 100,
   and the propagator and WCS agree with an independent solve_ivp and astropy path to 3.2e-5 px
   ([check.json](blind-s19-candidate/cross-sector/check.json)).
@@ -81,8 +81,9 @@ The full-CCD searches show no such shift. Under
 read, the forward per-core maximum exceeds the reversed one in 36 of 64 cores of CCD 4 stage 3 (median difference
 0.049, two-sided sign-test p 0.38) and in 27 of 64 cores of CCD 3 V2k30 (median -0.043, p 0.26): A-1 and A-2 hold, so
 stage 3's R3 carries no general reversal bias and the candidate's margin over it keeps its meaning. The excess is
-specific to the family search of the sector 59 cutout; its trial sets are counted by `blind_s19_cross_search.py
-trials`, queued.
+specific to the family search of the sector 59 cutout, and a difference in trial count does not produce it: the forward
+and reversed passes search 212,656 and 212,648 distinct trials over the same 16,586 pixels
+([trials.txt](blind-s19-candidate/cross-sector/59-1-4/trials.txt), `blind_s19_cross_search.py trials`).
 
 ## X-1: power
 
@@ -123,8 +124,13 @@ cube, the follow-up's own null;
 |---|---|---|---|---|
 | 0.72 | 4 of 16 | 8 of 16 | 2 of 16 | 5 of 16 |
 | 0.36 | 0 of 16 | 0 of 16 | 2 of 16 | 3 of 16 |
+| 0 | 0 of 16 | 0 of 16 | 0 of 16 | 1 of 16 |
 
-A body at 0.72 e/s reaches the registered standard on one sector 73 track a quarter of the time on CCD 4 and never on
+With no injection the same 32 tracks give one p at or below 0.01, near the 0.32 a uniform null expects
+([73-1-4](blind-s19-candidate/cross-sector/73-1-4/injections73-0-index1.tsv),
+[73-1-3](blind-s19-candidate/cross-sector/73-1-3/injections73-0-index10.tsv)). The two 73-1-3 members that reach the
+floor at both fluxes, 249544 and 265908, score p 0.34 and 0.21 without injection, so the injected flux, not a source
+already on those tracks, carries their floor hits. A body at 0.72 e/s reaches the registered standard on one sector 73 track a quarter of the time on CCD 4 and never on
 CCD 3; at the candidate's 0.5 to 0.65 e/s the follow-up confirms less often still. The sector 73 cutouts therefore test
 the candidate weakly whatever the sector 59 step finds.
 
