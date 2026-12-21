@@ -5,7 +5,7 @@
   known_bodies_by_limit.py census
 
 fetch repeats the four sb_ident boxes of a CCD's retained answer (blind-s19-ccd/sb-ident.json.gz for CCD 4,
-blind-s19-ccd3/sb-ident.json.gz for CCD 3) with the same centres, half-widths, observation time and magnitude limit
+blind-s19-ccd3/sb-ident.json.gz for CCD 3) with the same centers, half-widths, observation time and magnitude limit
 and with req-elem true, which makes the service answer orbital elements in place of positions. CACHE receives one
 file per box, and the fourth box assembles search-limits/sb-ident-elements-ccdN.json.gz. The requests are the
 read-only JPL Small-Body Identification API, one per second at most; a box answers in about four minutes.
@@ -117,7 +117,9 @@ SPAN_DAYS = 24.97
 BINS = 190
 BIN_HOURS = 3.0
 MATCH_PX = 1.5
-CORE_PX = 2.0
+PSF_CORE_PX = 2.0
+CORE_SIDE = 256
+FIELD_RA_DEG, FIELD_DEC_DEG = 79.8, 31.8
 SCIENCE_COLUMNS = (45, 2092)
 SCIENCE_ROWS = (1, 2048)
 FLUX_V = 22.0
@@ -146,8 +148,8 @@ COUNT_COLUMNS = (
 ).split()
 RATE_COLUMNS = (
     "delta_au nearest_node_au reflex_arcsec_h px_per_bin hours_per_pixel px_at_lag_1.5d px_at_lag_3d px_at_lag_5d "
-    "escape_intrinsic_arcsec_h grid_rate_min_arcsec_h grid_rate_max_arcsec_h window_5d_covered window_3d_covered "
-    "reversal_guard_ok_at_floor lattice_points"
+    "escape_intrinsic_arcsec_h grid_rate_min_arcsec_h grid_rate_max_arcsec_h window_5d_occupied window_3d_occupied "
+    "reversal_guard_ok_at_floor lattice_points core_corner_departure_px"
 ).split()
 
 
@@ -275,7 +277,7 @@ def kepler_state(elements, jd):
 
 
 def earth_heliocentric(jd):
-    """Heliocentric ICRS position (m, 3) in au of the Earth-Moon barycentre from astropy's builtin ephemeris."""
+    """Heliocentric ICRS position (m, 3) in au of the Earth-Moon barycenter from astropy's builtin ephemeris."""
     from astropy.coordinates import get_body_barycentric, solar_system_ephemeris
     from astropy.time import Time
 
@@ -354,7 +356,7 @@ class PixelMap:
     def __init__(self, rows):
         ra = np.array([float(r["ra_deg"]) for r in rows])
         dec = np.array([float(r["dec_deg"]) for r in rows])
-        self.centre = (float(ra.mean()), float(dec.mean()))
+        self.center = (float(ra.mean()), float(dec.mean()))
         self.target = np.array([[float(r["column"]), float(r["row"])] for r in rows])
         design = self._design(ra, dec)
         self.coef = np.linalg.lstsq(design, self.target, rcond=None)[0]
@@ -367,7 +369,7 @@ class PixelMap:
         self.leave_one_out = loo
 
     def _design(self, ra, dec):
-        xi, eta = gnomonic(ra, dec, *self.centre)
+        xi, eta = gnomonic(ra, dec, *self.center)
         xi, eta = xi / 3600.0, eta / 3600.0
         return np.stack([np.ones_like(xi), xi, eta, xi * xi, xi * eta, eta * eta], -1)
 
@@ -605,15 +607,46 @@ def lattice_points(delta):
     return int(np.sum(2.0 * np.floor(np.sqrt(reach * reach - k * k)) + 1.0))
 
 
+def core_corner_departures(deltas):
+    """Largest departure in pixels of a stationary body's true track at a core corner from the core's rigid shift.
+
+    The search builds one track per trial from the core's central line of sight n0 and shifts every pixel of the core
+    by it; a body at a corner sees the Earth's displacement along its own line of sight. The field direction is the
+    first retained CCD 4 box center.
+    """
+    tau = np.linspace(-SPAN_DAYS / 2.0, SPAN_DAYS / 2.0, BINS)
+    shift = earth_heliocentric(T0_JD + tau) - earth_heliocentric([T0_JD])[0]
+    ra, dec = math.radians(FIELD_RA_DEG), math.radians(FIELD_DEC_DEG)
+    n0, east, north = tangent_frame(
+        np.array([[math.cos(dec) * math.cos(ra), math.cos(dec) * math.sin(ra), math.sin(dec)]])
+    )
+    half = 0.5 * CORE_SIDE * PIXEL_ARCSEC / ARCSEC_PER_RAD
+    mid = BINS // 2
+    out = []
+    for delta in deltas:
+        central = offsets_px((delta * n0 - shift)[None], n0, east, north)[0]
+        worst = 0.0
+        for sx in (-half, half):
+            for sy in (-half, half):
+                corner = n0[0] + sx * east[0] + sy * north[0]
+                corner /= np.linalg.norm(corner)
+                true = offsets_px((delta * corner - shift)[None], n0, east, north)[0]
+                worst = max(worst, float(np.abs((true - true[mid]) - (central - central[mid])).max()))
+        out.append(worst)
+    return out
+
+
 def rates_table():
     """Apparent rates at opposition against distance: the Earth's reflex, the escape-speed intrinsic rate, and the
     share of the background window a body that moves this slowly occupies within CORE_PX pixels of a pixel."""
     out = []
-    for delta in (1, 2, 3, 5, 9, 15, 20, 30, 33, 40, 50, 60, 80, 100, 150, 200, 300, 500, 800, 1500):
+    deltas = (1, 2, 3, 5, 9, 15, 20, 30, 33, 40, 50, 60, 80, 100, 150, 200, 300, 500, 800, 1500)
+    departure = core_corner_departures(deltas)
+    for delta, corner in zip(deltas, departure, strict=True):
         reflex = K_GAUSS / delta * ARCSEC_PER_RAD / 24.0
         escape = math.sqrt(2.0 * GM / (delta + 1.0)) / delta * ARCSEC_PER_RAD / 24.0
         per_day = reflex * 24.0 / PIXEL_ARCSEC
-        lag_core = CORE_PX / per_day
+        lag_core = PSF_CORE_PX / per_day
         out.append(
             {
                 "delta_au": delta,
@@ -627,10 +660,11 @@ def rates_table():
                 "escape_intrinsic_arcsec_h": escape,
                 "grid_rate_min_arcsec_h": abs(reflex - escape),
                 "grid_rate_max_arcsec_h": reflex + escape,
-                "window_5d_covered": min(1.0, max(0.0, (lag_core - 1.5) / 3.5)),
-                "window_3d_covered": min(1.0, max(0.0, (lag_core - 1.5) / 1.5)),
+                "window_5d_occupied": min(1.0, max(0.0, (lag_core - 1.5) / 3.5)),
+                "window_3d_occupied": min(1.0, max(0.0, (lag_core - 1.5) / 1.5)),
                 "reversal_guard_ok_at_floor": 2.0 * math.sqrt(2.0 * GM / (delta + 1.0)) <= K_GAUSS,
                 "lattice_points": lattice_points(delta),
+                "core_corner_departure_px": corner,
             }
         )
     return out
