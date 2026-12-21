@@ -187,7 +187,8 @@ def summarize(rows: list[tuple[Any, ...]]) -> str:
     for delta in (33.0, 80.0):
         amp = values("injection", "epsf_amplitude", lambda r, d=delta: r[col["distance_au"]] == d)
         factor = values("injection", "factor", lambda r, d=delta: r[col["distance_au"]] == d)
-        per_unit[delta] = float(np.nanmedian(amp / factor))
+        ratio = (amp / factor)[np.isfinite(amp)]
+        per_unit[delta] = float(np.median(ratio)) if len(ratio) else float("nan")
         lines.append(
             f"median epsf_amplitude per unit factor at {delta:g} au: {per_unit[delta]:.6g} ({len(amp)} copies)"
         )
