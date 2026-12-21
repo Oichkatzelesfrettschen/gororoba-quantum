@@ -8,7 +8,8 @@ proceeds.
 
 ## Run
 
-[blind_s19_ccd3_null_scale.py](blind_s19_ccd3_null_scale.py) at d1b0079a3 (the record's commit) on the build host's
+[blind_s19_ccd3_null_scale.py](blind_s19_ccd3_null_scale.py) as committed at d5e2f0061 (the first run used d1b0079a3, the
+record's commit) on the build host's
 GPU, numpy 2.5.5, scipy 1.18.1, astropy 8.0.3, torch 2.15.0, the binned sector 19 CCD 3 inputs whose sha256 the
 in-sector vetting record names; output [null-scale.tsv](blind-s19-ccd3/null-scale/null-scale.tsv) (sha256 prefix
 746b7537cc5fffb6). Seeds: indices 11 to 15 of
