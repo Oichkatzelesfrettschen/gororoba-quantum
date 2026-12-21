@@ -176,7 +176,7 @@ RREF_BLOCKED_BYTES_PER_ENTRY = 32
 
 
 def peak_rss_reset() -> None:
-    """Reset this process's resident high-water mark (VmHWM) through /proc/self/clear_refs value 5 where Linux has it."""
+    """Reset this process's resident high-water mark (VmHWM) by writing 5 to /proc/self/clear_refs."""
     try:
         Path("/proc/self/clear_refs").write_text("5")
     except OSError:
