@@ -28,3 +28,5 @@ Dispositions:
 
 agy's two conjectures (the host residual echelon as the N = 16 bottleneck; synchronous pageable transfers limiting
 reduce and rebuild) stay open as hypotheses with their cheapest tests in agy's report.
+
+Further readers: the owner chose none (2026-12-21), on head 1df125a4a.
