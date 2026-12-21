@@ -1,6 +1,6 @@
 # Three-plane INT8 modular product on the GPU: prediction
 
-Recorded 2026-12-21T05:50:41Z, before any run, at gororoba-quantum main c97000202, for pool row MATH-416 (phase one: the product).
+Recorded 2026-12-21T05:50:41Z, before any run, at gororoba-quantum main c97000202, as the first phase of the GPU reduce route (the product).
 The owner chose a successor module (2026-12-21), so `modular_echelon.py` and `modular_echelon_compact.py` keep their
 pinned bytes and the new product lives in `gororoba_quantum/modular_echelon_gpu.py`.
 

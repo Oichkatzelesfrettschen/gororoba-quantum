@@ -1,7 +1,7 @@
 # Three-plane INT8 modular product on the GPU: outcome
 
-Prediction: [PREDICTION.md](PREDICTION.md), committed at c192e7d1b before any run. Run on 2026-12-21 at 618012f9d (the
-module at 1a869f383 with the sibling import of 00859cc57; 618012f9d changes only a test) on the compute workstation:
+Prediction: [PREDICTION.md](PREDICTION.md), committed at c192e7d1b before any run. Run on 2026-12-21: the benchmark at 00859cc57
+and the tests at 618012f9d, which changes only a test; raw outputs in [receipts/](receipts/) on the compute workstation:
 NVIDIA GeForce RTX 4090 Laptop GPU (16 GiB, driver 621.47), Python 3.13.18, torch 2.14.1+cu130, CuPy 14.2.0,
 python-flint 0.9.0, installed through uv from wheels.
 
@@ -19,7 +19,7 @@ Mechanism of the gain: the GEMM count falls from four to three (a 1.33 bound), a
 in place of two, so the measured 1.26 to 1.29 sits under the GEMM bound by the extra plane traffic.
 
 Scope: the product alone. Elimination inherits `DeviceArithmetic` unchanged, and the fiber-rank reduce route
-(`fiber_rank_v18.py`) is the next phase of MATH-416.
+(`fiber_rank_v18.py`) is the next phase of the route.
 
 Commands (workstation, worktree of this branch):
 

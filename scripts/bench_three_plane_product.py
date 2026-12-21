@@ -6,6 +6,7 @@ import argparse
 import json
 import platform
 import time
+from collections.abc import Callable
 
 import numpy as np
 import torch
@@ -14,7 +15,7 @@ import modular_echelon as me
 import modular_echelon_gpu as mg
 
 
-def best_of(fn, reps: int) -> float:
+def best_of(fn: Callable[[], object], reps: int) -> float:
     fn()
     torch.cuda.synchronize()
     times = []
