@@ -164,11 +164,35 @@ import parallel  # noqa: E402
 from modular_echelon import PMAX, modular_matmul_exact_bound  # noqa: E402
 from modular_echelon_batched import (  # noqa: E402
     DEFAULT_REDUCE_BATCH,
+    RREF_BYTES_PER_ENTRY,
     BatchBuffer,
     BatchedEchelon,
     batched_insert_bytes,
 )
-from modular_echelon_compact import CompactEchelon  # noqa: E402
+from modular_echelon_compact import COMPACT_COLS, CompactEchelon  # noqa: E402
+
+# rref_blocked holds the int64 input, its float64 working copy, one product temporary and the int64 output per entry.
+RREF_BLOCKED_BYTES_PER_ENTRY = 32
+
+
+def peak_rss_reset() -> None:
+    """Reset this process's resident high-water mark (VmHWM) through /proc/self/clear_refs value 5 where Linux has it."""
+    try:
+        Path("/proc/self/clear_refs").write_text("5")
+    except OSError:
+        pass
+
+
+def peak_rss_bytes() -> int | None:
+    """This process's VmHWM in bytes since the last reset, or None without /proc."""
+    try:
+        for line in Path("/proc/self/status").read_text().splitlines():
+            if line.startswith("VmHWM:"):
+                return int(line.split()[1]) * 1024
+    except OSError:
+        return None
+    return None
+
 
 ENGINE_SHA = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:16]
 
@@ -268,7 +292,8 @@ def compact_stage_peaks(terms: dict[str, int]) -> dict[str, int]:
         "closure": products
         + terms["compact_echelon_ceiling"]
         + terms["closure_chunk_temporaries"]
-        + terms.get("compact_insert_panels", 0),
+        + terms.get("compact_insert_panels", 0)
+        + terms.get("device_staging", 0),
     }
 
 
@@ -1479,8 +1504,17 @@ def quotient_rank(a: argparse.Namespace, p: int, names: list[str], gens: list[np
             "uint16_product_rows": 6 * rows * widest,
             "compact_echelon_ceiling": 2 * sum((int(size) ** 2) // 4 for size in sizes),
             "closure_chunk_temporaries": 3 * 8 * a.chunk * widest,
-            "compact_insert_panels": batched_insert_bytes(widest, a.reduce_batch, len(blocks)),
+            "compact_insert_panels": batched_insert_bytes(widest, a.reduce_batch, len(blocks))
+            - (
+                (RREF_BYTES_PER_ENTRY - RREF_BLOCKED_BYTES_PER_ENTRY) * a.reduce_batch * widest
+                if a.residual_rref == "blocked"
+                else 0
+            ),
         }
+        if a.reduce_device == "gpu":
+            # Host int32 staging of one device product: the left factor (batch x basis rows), and the right panel,
+            # the accumulator and its download (basis rows x COMPACT_COLS each).
+            terms["device_staging"] = 4 * a.reduce_batch * widest + 3 * 4 * widest * COMPACT_COLS
         if cache:
             terms["tiled_product_temporaries"] = tiled_product_bytes(a.chunk)
             terms["operator_build_temporaries"] = sparse_row_chunk_bytes(a.chunk, widest)
@@ -1522,6 +1556,7 @@ def quotient_rank(a: argparse.Namespace, p: int, names: list[str], gens: list[np
     for b in blocks:
         pos[cols[b]] = np.arange(len(cols[b]))
     t_p0 = time.time()
+    peak_rss_reset()
     lay = block_tables(tables, bidx, block_of, var_char, blocks)
     del tables
     gvecs = np.zeros((len(gpolys), D))
@@ -1589,6 +1624,8 @@ def quotient_rank(a: argparse.Namespace, p: int, names: list[str], gens: list[np
     C = {b: stack(built, rset.checks, b) for b in blocks} if rset else {}
     del built
     t_prod = time.time() - t_p0
+    stage_peak_rss = {"products": peak_rss_bytes()}
+    peak_rss_reset()
     dense_bytes = 8 * sum(m.shape[0] * m.shape[1] for mk in lay.Mb for m in mk.values())
     dense_closure = dense_bytes <= a.dense_tables_gb * 2**30
     mats: list[dict[int, np.ndarray | sp.csr_matrix]] = (
@@ -1639,6 +1676,7 @@ def quotient_rank(a: argparse.Namespace, p: int, names: list[str], gens: list[np
             flush=True,
         )
     t_close = time.time() - t0
+    stage_peak_rss["closure"] = peak_rss_bytes()
     stages = {
         "reduce": round(sum(getattr(w, "reduce_seconds", 0.0) for w in W.values()), 1),
         "rref": round(sum(getattr(w, "rref_seconds", 0.0) for w in W.values()), 1),
@@ -1685,6 +1723,7 @@ def quotient_rank(a: argparse.Namespace, p: int, names: list[str], gens: list[np
         "reduce_batch": a.reduce_batch if batched else None,
         "residual_rref": a.residual_rref if batched else None,
         "reduce_device": a.reduce_device if batched else None,
+        "stage_peak_rss_bytes": stage_peak_rss,
         "reduce_upload_bytes": sum(getattr(W[b], "upload_bytes", 0) for b in blocks) if batched else None,
         "blas_threads": blas_threads(),
         "closure_stages": stages,

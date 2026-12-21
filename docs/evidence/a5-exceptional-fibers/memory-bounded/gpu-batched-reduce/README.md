@@ -25,8 +25,8 @@ device).
   247.5 s.
 - P4 held: 4.89 GiB peak against 8 GiB.
 
-Mechanism of the shortfall (hypothesis): the reduce stage moved 282.8 GB to the device, 1.7 GB/s over its 161.9 s,
-because every batch uploads the whole basis panel set as int32 converted from uint16 on the host. Resident device panels
+Mechanism of the shortfall (hypothesis): the two device stages moved 282.8 GB to the device, 1.1 GB/s over their
+247.5 s, because every batch uploads the whole basis panel set as int32 converted from uint16 on the host. Resident device panels
 would remove most of that traffic; a profile of one N = 16 batch that separates conversion, transfer and product time
 decides it. The residual echelon (313.2 s, host) is now the largest closure stage.
 
