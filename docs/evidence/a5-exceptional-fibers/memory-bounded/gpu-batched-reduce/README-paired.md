@@ -1,7 +1,7 @@
 # uint16 transfers, paired on one host: outcome
 
 Scored against [PREDICTION-paired.md](PREDICTION-paired.md), committed (a29ce5cf1) before the runs. Records:
-`paired/paired-N-ARM.json` and `.err` for N = 1 to 8, and `paired/order.log` with each run's start and end (UTC).
+`paired/paired-N-ARM.json` and `.err` for N = 1 to 8, and `paired/order.txt` with each run's start and end (UTC).
 
 | Run | Arm | reduce + rebuild (s) | rref, control (s) | products (s) | upload (B) |
 |---|---|---|---|---|---|
@@ -22,8 +22,8 @@ Scored against [PREDICTION-paired.md](PREDICTION-paired.md), committed (a29ce5cf
 - Control failed: mean rref is 24.98 s (A) and 22.43 s (B), 11.4 percent apart, above the 10 percent the prediction
   set, so by its own rule the run is inconclusive.
 
-Cause of the drift (observed on the host): another session's six-process CPU job started at 18:25:07Z, between runs 3
-and 4, and the scheduler placed its workers on cores of the pinned set; rref rose from about 18 s to about 27 s and the
+Cause of the drift (observed on the host): another session's six-process CPU job started at 18:25:07Z, 77 s into run 4
+(which ran from 18:23:50Z to 18:26:49Z), and the scheduler placed its workers on cores of the pinned set; rref rose from about 18 s to about 27 s and the
 host products stage from about 52 s to 117 s. The order A B B A B A A B then put three A runs and two B runs in the
 loaded stretch, which raises A's mean rref. In the three pairs whose two runs saw the same load (rref within 1 s:
 runs 1-2, 5-6, 7-8) B is faster by 1.3 s, 3.3 s and 2.3 s; this is an observation, not a rescore. The next

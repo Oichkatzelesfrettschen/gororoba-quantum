@@ -110,11 +110,10 @@ def test_instances_are_per_class() -> None:
 
 
 @needs_gpu
-@pytest.mark.parametrize(("ncols", "batch"), ((2500, 64), (700, 300)))
-def test_gpu_batched_echelon_equals_host(ncols: int, batch: int) -> None:
+@pytest.mark.parametrize(("ncols", "batch", "p"), ((2500, 64, 32009), (700, 300, 32507)))
+def test_gpu_batched_echelon_equals_host(ncols: int, batch: int, p: int) -> None:
     from modular_echelon_batched import BatchedEchelon
 
-    p = 32009
     rng = np.random.default_rng(SEEDS[2])
     host = BatchedEchelon(ncols, p, "compact", batch)
     dev = mg.GpuBatchedEchelon(ncols, p, batch)
@@ -129,5 +128,7 @@ def test_gpu_batched_echelon_equals_host(ncols: int, batch: int) -> None:
         _check(bool(np.array_equal(host.reduce(probe), dev.reduce(probe))))
         rank = len(host.piv)
     _check(bool(np.array_equal(host.rows(None), dev.rows(None))))
+    empty = np.zeros((0, ncols), dtype=np.int64)
+    _check(bool(np.array_equal(host.insert(empty, 64), dev.insert(empty, 64))))
     _check(rank == min(ncols, 1000))  # each insert has rank min(rows, k): 150 + 500 + 300 + 50
     _check(dev.upload_bytes > 0)

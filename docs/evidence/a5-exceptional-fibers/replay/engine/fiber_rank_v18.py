@@ -1525,8 +1525,10 @@ def quotient_rank(a: argparse.Namespace, p: int, names: list[str], gens: list[np
             ),
         }
         if a.reduce_device == "gpu":
-            # Host int32 staging of one device product: the left factor (batch x basis rows), and the right panel,
-            # the accumulator and its download (basis rows x COMPACT_COLS each).
+            # Host staging of one device product: the left factor (batch x basis rows), and the right panel, the
+            # accumulator and its download (basis rows x COMPACT_COLS each). The transfers move two bytes per entry
+            # (uint16 up, int16 down); the term charges four, an upper bound kept so the retained records' preflight
+            # values reproduce.
             terms["device_staging"] = 4 * a.reduce_batch * widest + 3 * 4 * widest * COMPACT_COLS
         if cache:
             terms["tiled_product_temporaries"] = tiled_product_bytes(a.chunk)
