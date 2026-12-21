@@ -8,30 +8,33 @@ proceeds.
 
 ## Run
 
-[blind_s19_ccd3_null_scale.py](blind_s19_ccd3_null_scale.py) at d1b0079a3 (the record's commit) on the build host's
+[blind_s19_ccd3_null_scale.py](blind_s19_ccd3_null_scale.py) as committed at d5e2f0061 (the first run used d1b0079a3, the
+record's commit) on the build host's
 GPU, numpy 2.5.5, scipy 1.18.1, astropy 8.0.3, torch 2.15.0, the binned sector 19 CCD 3 inputs whose sha256 the
 in-sector vetting record names; output [null-scale.tsv](blind-s19-ccd3/null-scale/null-scale.tsv) (sha256 prefix
-0613d0f6d89f51e5). Seeds: indices 11 to 15 of
+746b7537cc5fffb6). Seeds: indices 11 to 15 of
 [draw-2026-12-21T032937Z.json](../anu_qrng/draw-2026-12-21T032937Z.json) for the five 24-track draws (17723, 1444,
-50745, 30137, 26819) and index 11 again for the 200-track draw. The record declared that reuse before the run, and it
-breaks the repository's rule that each drawn value is used once: the 200-track draw and draw11 share a seed and are
-not independent. NS-1 compares the 200-track scale with the registered draw (seed 50013), so no verdict depends on
-their independence; later draws take unspent values.
+50745, 30137, 26819) and index 0 of
+[draw-2026-12-21T200802Z.json](../anu_qrng/draw-2026-12-21T200802Z.json) (63111) for the 200-track draw. The record
+named index 11 again for the 200-track draw, which breaks the repository's rule that each drawn value is used once;
+the first run (null-scale.tsv sha256 prefix 0613d0f6d89f51e5) followed the record, and the hosted review of PR 1332
+asked for an unspent value. The rerun at the fresh seed reproduces every other row byte for byte and moves the
+200-track rows by at most 0.5 percent in scale; the table holds the rerun.
 
 ## Checks
 
 | Point | Registered scale | Fresh 24-track scales, mean (CV) | 200-track scale / registered | snr: registered, fresh range, 200 tracks |
 |---|---|---|---|---|
-| 5,7 forward (1433, 1998) | 1.308 | 1.298 (1.3%) | 0.994 | 7.657, 7.598 to 7.870, 7.706 |
-| 5,7 reverse (1557, 1995) | 1.267 | 1.258 (1.2%) | 0.998 | 5.879, 5.856 to 6.010, 5.895 |
-| 0,4 reverse (196, 1158) | 1.460 | 1.457 (1.6%) | 1.000 | 7.167, 7.060 to 7.334, 7.170 |
-| 6,5 reverse (1758, 1428) | 1.407 | 1.403 (1.7%) | 1.000 | 6.912, 6.813 to 7.095, 6.911 |
-| 5,2 reverse (1496, 640) | 1.344 | 1.348 (1.8%) | 1.006 | 6.718, 6.568 to 6.866, 6.680 |
+| 5,7 forward (1433, 1998) | 1.308 | 1.298 (1.3%) | 0.992 | 7.657, 7.598 to 7.870, 7.719 |
+| 5,7 reverse (1557, 1995) | 1.267 | 1.258 (1.2%) | 0.995 | 5.879, 5.856 to 6.010, 5.914 |
+| 0,4 reverse (196, 1158) | 1.460 | 1.457 (1.6%) | 1.000 | 7.167, 7.060 to 7.334, 7.163 |
+| 6,5 reverse (1758, 1428) | 1.407 | 1.403 (1.7%) | 0.996 | 6.912, 6.813 to 7.095, 6.944 |
+| 5,2 reverse (1496, 640) | 1.344 | 1.348 (1.8%) | 1.005 | 6.718, 6.568 to 6.866, 6.682 |
 
 - NS-0 holds: the registered draw reproduces every point's registered snr to the fourth decimal.
 - NS-1 holds: at the forward peak the fresh 24-track scales have a coefficient of variation of 1.3 percent (limit 5),
-  and the 200-track scale lies 0.6 percent below the registered one (limit 5).
-- NS-2 holds: under 200 tracks the forward peak's snr is 7.706, against 7.170, 6.911 and 6.680 at the reversed points.
+  and the 200-track scale lies 0.8 percent below the registered one (limit 5).
+- NS-2 holds: under 200 tracks the forward peak's snr is 7.719, against 7.163, 6.944 and 6.682 at the reversed points.
   The ordering also holds within every fresh 24-track draw: the forward peak's lowest snr (7.598) exceeds the highest
   reversed snr at core 0,4 (7.334).
 

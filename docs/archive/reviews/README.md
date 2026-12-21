@@ -16,6 +16,9 @@ repository-relative; a branch name stands for its worktree.
 | [GLS background-window ablation](gls-window-ablation/record.md) | 3.0 day lags, gap-edge variance |
 | [v17 blocked residual echelon](v17-blocked-residual-echelon/record.md) | Exact float64 budget, row-space equality and the modular-GEMM benchmark |
 | [cd_scaling bentness citation](cd-scaling-bentness-citation/record.md) | Lean proof of the sign-table Walsh square law |
+| [cd_level_folds mod-p split fold](cd-levels-split-fold/README.md) | Three-case nullity over F_p at levels 0 to 3, its tests and repairs |
+| [cd_level_folds checked modulus](cd-levels-checked-modulus/README.md) | OddPrime: the primality test once per field |
+| [stiefel_pfaffian_identity twelve-base bound](stiefel-miller-rabin-bound/README.md) | Miller-Rabin docstring bound and the refuted pseudoprime finding |
 | [TESS detector falsification](tess-detector-falsification/record.md) | Huber detector, unit-flux GLS, gap rule and the sector 19 blind search |
 | [Remote-crop ePSF templates](remote-epsf-template/record.md) | Bracketing crops, the field gate, binned injection reference and density bias |
 | [ED138 registration](tess-calibration/record.md) | Five catalog ceilings and the support tests |

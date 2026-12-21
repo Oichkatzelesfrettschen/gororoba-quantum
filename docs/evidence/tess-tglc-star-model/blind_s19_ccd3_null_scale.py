@@ -29,6 +29,7 @@ import qrng_seeds  # noqa: E402
 b = shape3.b
 VARIANT = "V4"
 LEDGER = "qrng:docs/evidence/anu_qrng/draw-2026-12-21T032937Z.json"
+FRESH = "qrng:docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json"
 # (core i, core j, cube, one-based raw column, row, registered robust, registered snr)
 POINTS = (
     (5, 7, "forward", 1433, 1998, 10.0007, 7.6567),
@@ -41,7 +42,7 @@ POINTS = (
 DRAWS = (
     ("registered", 24, None),
     *((f"draw{k}", 24, f"{LEDGER}#{k}") for k in range(11, 16)),
-    ("count200", 200, f"{LEDGER}#11"),
+    ("count200", 200, f"{FRESH}#0"),
 )
 HEADER = "core\tcube\tcolumn\trow\tdraw\tcount\tseed_ref\tseed\tnull_mean\tnull_scale\trobust\tsnr\n"
 
@@ -74,7 +75,7 @@ def evaluate(binned: Path, out: Path, point: tuple[Any, ...]) -> list[tuple[Any,
         shape = (window[1] - window[0], window[3] - window[2])
         return {"orbit1": np.zeros(shape), "orbit2": np.zeros(shape), "robust": np.zeros(shape)}
 
-    def nulls(gpu, shifts, window, kappa, min_cover, count=24, radius=50, seed=0):
+    def nulls(gpu, shifts, window, kappa, min_cover, count=24, radius=50, seed=None):
         if seed != b.CCD3_NULL_TRACK_SEED:
             raise SystemExit(f"search_core passed seed {seed}, not the CCD 3 seed")
         rows = []

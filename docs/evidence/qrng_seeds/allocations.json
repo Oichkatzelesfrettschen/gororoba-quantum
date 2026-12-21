@@ -1947,6 +1947,48 @@
    "value": 50013,
    "record": "docs/evidence/anu_qrng/draw-2026-12-21T032937Z.json",
    "index": 0
+  },
+  {
+   "path": "tests/scripts/test_gpt_ada_general_subspace_search.py",
+   "name": "SEED",
+   "value": 17622,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-16T055945Z.json",
+   "index": 731
+  },
+  {
+   "path": "scripts/gpt_ada_general_subspace_search.py",
+   "name": "RECORD_SEED",
+   "value": 5755,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-16T055945Z.json",
+   "index": 732
+  },
+  {
+   "path": "tests/test_modular_echelon_gpu.py",
+   "name": "SEEDS",
+   "value": 32100,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-20T224850Z.json",
+   "index": 3
+  },
+  {
+   "path": "tests/test_modular_echelon_gpu.py",
+   "name": "SEEDS",
+   "value": 20981,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-20T224850Z.json",
+   "index": 4
+  },
+  {
+   "path": "scripts/bench_three_plane_product.py",
+   "name": "BENCH_SEED",
+   "value": 6189,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-20T224850Z.json",
+   "index": 5
+  },
+  {
+   "path": "tests/test_modular_echelon_gpu.py",
+   "name": "SEEDS",
+   "value": 18670,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-20T224850Z.json",
+   "index": 6
   }
  ],
  "runtime": [
