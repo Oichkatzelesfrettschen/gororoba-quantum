@@ -1961,6 +1961,13 @@
    "value": 6189,
    "record": "docs/evidence/anu_qrng/draw-2026-12-20T224850Z.json",
    "index": 5
+  },
+  {
+   "path": "tests/test_modular_echelon_gpu.py",
+   "name": "SEEDS",
+   "value": 18670,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-20T224850Z.json",
+   "index": 6
   }
  ],
  "runtime": [

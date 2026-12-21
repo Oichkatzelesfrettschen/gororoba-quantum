@@ -3,6 +3,10 @@
 `DeviceArithmetic3` keeps the PLUQ factorization and the reduced echelon routines of
 `modular_echelon.DeviceArithmetic` and replaces its four-product modular GEMM with three INT8 tensor-core products.
 
+`GpuBatchedEchelon` is `modular_echelon_batched.BatchedEchelon` with its two products, the reduction of a batch
+against the basis panels and the rebuild of the panels after an insertion, on the device; the residual echelon step and
+the panel bookkeeping stay on the host, so both classes reach the same basis.
+
 Digits. A residue in [0, p) maps to its balanced value v, |v| <= (p - 1) / 2, and splits as v = 128 h + l: with
 q = floor(v / 128) and r = v - 128 q in [0, 128), the split takes h = q and l = r when q + r <= 127, and h = q + 1 and
 l = r - 128 otherwise. For |v| <= 16256, which holds for every p <= THREE_PLANE_PMAX = 32513, the digits h, l and
@@ -21,6 +25,7 @@ from typing import Any
 import numpy as np
 
 import modular_echelon as me
+from modular_echelon_batched import DEFAULT_REDUCE_BATCH, BatchedEchelon, ResidualRref
 
 KMAX3 = 65536
 THREE_PLANE_PMAX = 32513
@@ -154,3 +159,51 @@ class DeviceArithmetic3(me.DeviceArithmetic):
         for k0 in range(0, k, KMAX3):
             k1 = min(k, k0 + KMAX3)
             self._mm_chunk(x[:, k0:k1], y[k0:k1], d, mode if (mode != 0 or k0 == 0) else 2)
+
+
+class GpuBatchedEchelon(BatchedEchelon):
+    """`BatchedEchelon` (compact storage) whose `out - a @ b mod p` products run on the CUDA device."""
+
+    def __init__(
+        self,
+        ncols: int,
+        p: int,
+        reduce_batch: int = DEFAULT_REDUCE_BATCH,
+        residual: ResidualRref = "blocked",
+    ):
+        check_three_plane_modulus(p)
+        super().__init__(ncols, p, "compact", reduce_batch, residual)
+        self.device = DeviceArithmetic3.get(p)
+        self.upload_bytes = 0
+        # The left factor of one reduction or rebuild is the same array for every panel, so its device copy is kept
+        # until the insertion ends; the parent creates it fresh per call and never writes it afterwards.
+        self._left: tuple[np.ndarray, Any] | None = None
+
+    def _to_device(self, x: np.ndarray) -> Any:
+        self.upload_bytes += x.size * 4
+        return self.device.torch.from_numpy(np.ascontiguousarray(x, dtype=np.int32)).cuda()
+
+    def _subtract_compact_product(self, out: np.ndarray, a: np.ndarray, b: np.ndarray) -> None:
+        """Set uint16 `out` to out - a @ b mod p on the device."""
+        if a.shape[1] != b.shape[0] or out.shape != (a.shape[0], b.shape[1]):
+            raise ValueError("compact product shape mismatch")
+        if out.size == 0 or a.shape[1] == 0:
+            return
+        if self._left is None or self._left[0] is not a:
+            self._left = (a, self._to_device(a))
+        cp = self.device.cp
+        acc = self._to_device(out)
+        self.device.mm(cp.from_dlpack(self._left[1]), cp.from_dlpack(self._to_device(b)), cp.from_dlpack(acc), 1)
+        out[...] = acc.cpu().numpy().astype(np.uint16)
+
+    def _insert_compact(self, x: np.ndarray) -> None:
+        try:
+            super()._insert_compact(x)
+        finally:
+            self._left = None
+
+    def reduce(self, x: np.ndarray) -> np.ndarray:
+        try:
+            return super().reduce(x)
+        finally:
+            self._left = None
