@@ -8,7 +8,7 @@ attempts on the PR 1332 brief ended on free limits or missing variants.
 
 | Finding | Reader | Disposition |
 |---|---|---|
-| `neighbour_ok` accepts `partner[i] == i` as a zero-gap match | agy | survives: the partner test now requires `partner[i] != i`; `test_a_member_is_never_its_own_partner` fails without the guard and passes with it. `build_family` never builds a self partner, so the stored family and its counts are unaffected |
+| `neighbour_ok` accepts `partner[i] == i` as a zero-gap match | agy | survives: the partner test now requires `partner[i] != i`; `test_a_member_is_never_its_own_partner` passes with the guard and fails (one failure) when run against `blind_s19_cross_data.py` of 827e8ed1a, the head before the guard. `build_family` never builds a self partner, so the stored family and its counts are unaffected |
 | The search-alone test passes on origin/main | agy, NVIDIA | survives as wording: the two partner tests are the regression checks (they fail on the old check); the record now says the search-alone test records the old behavior |
 | "about 494 px" where the table gives 493.9 to 504.4 px; cube bounds and the 0.897 px maximum are not in the table | agy, NVIDIA | survives: the record gives 494 to 504 px and marks the cube bounds and the 0.897 px maximum as workstation measurements from family.npz |
 | Companion masks reuse the parent member's mask | agy | boundary: unchanged by this change and outside its scope; a pair's gap is the same at every bin whichever mask selects it, and the 1.5 px cutout border is the only place the two masks can differ. A rebuild, should the owner order one, is where a companion's own mask would enter |
