@@ -1,0 +1,20 @@
+# Reconciliation: in-sector vetting of the CCD 3 core 5,7 peak (PR 1332)
+
+Round one read head f51ba972d (tier T3: a hard-numerics record) on the brief beside this file. agy on
+gemini-4-neon-low wrote a complete report and exited 5 on branch tracking entries alone, which a concurrent worktree
+creation in the shared checkout wrote; the report's content is unaffected. The free OpenCode rows were spent: eight
+attempts (muse-ember, deepseek-v4.1-flash, flint, hy4-flash, mimo-v2.6-flash, nemotron-3.5-lightning, with and
+without the high variant) ended on free limits, a missing variant or a context overrun, and the run was stopped before
+the tree changed under it.
+
+| Finding | Disposition |
+|---|---|
+| VF-1 samples 6 of about 80 track pixels, so a stationary source between midpoints passes it | survives as wording and a new exploratory measure: `score` now writes the stationary score at every weighted track bin (largest 1.990 against the 2.077 percentile), the results say VF-1 samples six pixels, and VF-1 itself stays as registered |
+| The per-bin profile and the 2010 GV78 crossing rest on files the record did not retain | survives: [track-bins.tsv](../../../evidence/tess-tglc-star-model/blind-s19-ccd3/vetting/track-bins.tsv) holds the per-bin scores and [crossings.tsv](../../../evidence/tess-tglc-star-model/blind-s19-ccd3/vetting/crossings.tsv) with `horizons.json.gz` holds the Horizons check, which reproduces 1.12 px at bin 0 and 4.37 px at bin 1 |
+| "Only the sector 59 and 73 stacks can" separate a mover from a noise maximum overstates while the null scale is unchecked | survives: the null-scale check ran under [its own record](../../../evidence/tess-tglc-star-model/PREDICTIONS-blind-s19-ccd3-null-scale.md) and the results now cite it |
+| VK queries asteroids only | survives as a post-review addition: `known` queries comets too and returns none; VK-1 keeps its registered asteroid query |
+| Conjecture: snr and robust rank the peak differently because the core is quieter, or because 24 tracks underestimate its null scale | tested: the 24-track scale moves 1.3 percent across fresh draws and 0.6 percent at 200 tracks, and core 5,7 carries a scale of 1.26 to 1.31 against 1.40 to 1.48 at the cores that set R, so the quieter-core reading holds ([results](../../../evidence/tess-tglc-star-model/blind-s19-ccd3-null-scale-results.md)) |
+
+Course points from the session's own check, before the rerun: the Horizons command parser now fails on a name it does
+not recognize and checks the target line of each answer; the sb_ident answers are written before the Horizons step;
+the per-bin table keeps BTJD to 1e-6 day (six significant figures held it to about four minutes).
