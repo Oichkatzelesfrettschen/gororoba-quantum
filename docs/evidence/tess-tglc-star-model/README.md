@@ -475,6 +475,8 @@ describes the boundary tests and the limits of the comparison.
 
 [Cross-sector results](blind-s19-candidate-cross-sector-results.md) search the candidate's 1.9-million-member orbit family in sector 59 and follow the peaks into sector 73: no peak above R59 = 5.00 reaches p73 at or below 0.001 (X-2 holds), and 0.72 e/s injections clear R59 in 11 of 16 against the 12 X-1 requires, so the result bounds rather than tests the candidate; the [evidence](blind-s19-candidate/cross-sector/) holds the peaks, injections, follow-ups and digests.
 
+[Forward against reversed maxima](PREDICTIONS-forward-reverse-asymmetry.md) predicts, before reading the per-core values, that the forward and time-reversed per-core maxima of the CCD 4 stage 3 and CCD 3 V2k30 passes differ by chance: 24 to 40 of 64 cores with the forward maximum higher.
+
 [Detection budget](detection-budget.md) decomposes the robust track score into signal, ceiling, null width and threshold: per-pixel residuals keep a lag-one correlation of 0.6, which widens the null by 2.2 to 2.5, and Han et al. (2026) reach local S/N 10.1 on 2010 WD81 in the same CCD with a spatial background and an empirical normalization.
 
 The [registration census](registration-support.md) gives the check-star
