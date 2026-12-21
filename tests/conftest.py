@@ -6,7 +6,7 @@ three directories lead sys.path; no basename repeats across them.
 
 ``-n auto`` sizes the xdist pool by parallel.workers(): the affinity and cgroup
 quota bound, capped by GOROROBA_WORKERS, which ci/run_gates.py sets to the
-gate's allocation for a ``"workers": "all"`` gate. Each test process then runs
+gate's allocation for a ``"workers": "all"`` gate, and by AUTO_WORKER_CAP. Each test process then runs
 in one slot (GOROROBA_WORKERS=1), the environment of the ordinary gates the
 tests replace, so a test's own pools never multiply the outer allocation.
 """
@@ -53,8 +53,13 @@ def _platform_expectations() -> dict[str, tuple[frozenset[str], str]]:
 EXPECTED = _platform_expectations()
 
 
+# 32 workers on a 32-thread host slowed the two tglc fit_cube timing tests from 2 s to 32 s against a 10 s budget
+# through CPU contention alone; 8 workers keep a timing test's own cores free.
+AUTO_WORKER_CAP = 8
+
+
 def pytest_xdist_auto_num_workers(config: pytest.Config) -> int:
-    return parallel.workers()
+    return min(AUTO_WORKER_CAP, parallel.workers())
 
 
 @pytest.hookimpl(tryfirst=True)
