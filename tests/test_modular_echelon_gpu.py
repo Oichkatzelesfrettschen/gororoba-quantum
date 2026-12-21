@@ -34,8 +34,8 @@ def test_digits_fit_int8_and_rebuild_every_residue(p: int) -> None:
 
 
 def test_modulus_guard() -> None:
-    mg.check_three_plane_modulus(mg.THREE_PLANE_PMAX)
-    for bad in (32749, 2, 9):
+    mg.check_three_plane_modulus(32507)  # the largest prime at most THREE_PLANE_PMAX
+    for bad in (32531, 32749, 2, 9):  # 32531 is the smallest prime above it
         with pytest.raises(ValueError):
             mg.check_three_plane_modulus(bad)
 
