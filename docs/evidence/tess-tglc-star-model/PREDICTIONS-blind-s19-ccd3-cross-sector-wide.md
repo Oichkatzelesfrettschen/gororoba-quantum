@@ -30,30 +30,35 @@ extent plus 64 px of margin, clipped to the science area:
 
 The narrow record's boxes (sector 59 CCD 4 columns 423 to 746, rows 1595 to 1667; sector 73 CCD 3 columns 1165 to
 1568, rows 1556 to 1672, each plus 64 px) lie inside the 59-1-4 and 73-1-3 strips. Before the strips are read, the
-reader is calibrated against the retained TESScut cube of the CCD 4 candidate's sector 59 box: bins 100 to 103 must
-agree within 1e-3 e/s wherever both are finite, and the results report the largest difference.
+reader is calibrated against the retained TESScut cube of the CCD 4 candidate's sector 59 box: bins 20 to 23 must
+agree within 1e-3 e/s wherever both are finite (the bins first named, 100 to 103, fall in the orbit gap; see the
+amendments), and the results report the largest difference.
 
 ## Family
 
-- Members: heliocentric two-body orbits through the peak pixel at t0 (column 1433, row 1998 of sector 19 camera 1
-  CCD 3), over distances 15 to 80 au, tangential velocity within half a grid step of the peak's t0 sky rate at that
-  distance, and radial velocity up to twice the local escape speed.
+- Members: heliocentric two-body orbits within 1 px of the peak pixel at t0 (column 1433, row 1998 of sector 19
+  camera 1 CCD 3), over distances 15 to 300 au (logarithmic), tangential velocity within 3 grid steps per axis of the
+  peak's t0 sky rate at that distance, and radial velocity up to twice the local escape speed: six parameters.
 - Admission, set by the sector 19 data: a member enters when its sector 19 track lies within 1 px of the peak's
   track (the 36.3 au grid trial at the peak's velocity) at every bin with weight in the stage 3 score. The admitted
   distance range is measured and reported, not chosen.
-- Density: the lattice rule of the cross-sector tool, every member with another within 1 px at every bin its
-  coverage mask holds in each later-sector strip.
-- Coverage: members whose later-sector tracks leave the strips are counted and reported as untested.
+- Density: per distance slab, a lattice with steps of 0.7 px along the principal directions of the later-sector
+  response; the lattice rule of the cross-sector tool, every member with another within 1 px at every bin its
+  coverage mask holds in each later-sector strip; and the covering requirement of the amendments (median at or below
+  1 px, 90th percentile at or below 1.5 px over 3,000 test orbits per strip).
+- Coverage: a member scores in a sector only where every covered bin of its track lies at least 64 px inside the
+  strip; the others are counted by distance slab and reported as untested in that sector.
 
 ## Statistic, null and power
 
 As in the narrow record, with its null exclusion: per-member robust scores along each track under V2k30 (S59, S73,
 each normalized by the member's own null offsets), J = (S59 + S73) / sqrt(2), the maximum of J over the admitted
-family, 1,000 offset realizations drawn without replacement inside each strip with offset pairs that carry a moved
+family, 1,000 offset realizations of 8 to 64 px drawn without replacement in each sector with offset pairs that carry a moved
 member onto an unmoved member's track in both sectors redrawn, and p = (1 + count of null maxima at or above the
 observed) / 1,001. A member present in one sector only scores that sector alone, J = S, and enters the maximum. The
 offsets take a new seed from the QRNG ledger at launch. Injections one at a time, each into its own copy of both
-strips, at 0.45, 0.68, 0.91 and 1.36 e/s along 16 members spread evenly over the admitted family's distance range.
+strips, at 0.45, 0.68, 0.91 and 1.36 e/s along 16 off-lattice test orbits drawn in the admitted parameter space, spread
+evenly over its distance range.
 
 ## Predictions
 
@@ -69,9 +74,10 @@ strips, at 0.45, 0.68, 0.91 and 1.36 e/s along 16 members spread evenly over the
 
 ## Limits
 
-Distances below 15 or above 80 au, speeds above twice escape (hyperbolic excess above about 12 km/s at 36 au,
-interstellar speeds among them), tangential rates more than half a grid step from the peak's, and tracks outside the
-strips stay untested. Sectors 47, 60, 72 and 86, which the wide census also reaches, are left for a later record.
+Distances below 15 or above 300 au (the size check admits none below 20 au), speeds above twice escape (hyperbolic
+excess above about 12 km/s at 36 au, interstellar speeds among them), tangential rates more than 3 grid steps from
+the peak's, positions more than 1 px from the peak at t0, and members whose tracks do not keep 64 px inside a strip
+stay untested. Sectors 47, 60, 72 and 86, which the wide census also reaches, are left for a later record.
 
 ## Amendments before any score
 

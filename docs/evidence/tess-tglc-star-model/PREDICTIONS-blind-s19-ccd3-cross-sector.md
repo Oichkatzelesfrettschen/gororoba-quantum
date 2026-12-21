@@ -70,8 +70,8 @@ its threshold. A body that bright sits near the single-sector threshold of a lat
   near the fraction of them, above 0.001. An offset pair is therefore rejected and redrawn, before any score is read,
   when some member moved by it stays within 2 px of some unmoved member's track at every covered bin in both sectors;
   the check uses the family geometry alone, and the results report the rejected fraction.
-- Power: injections one at a time, each into its own copy of both cubes, of 0.45, 0.68 and 0.91 e/s along 16 members
-  spread evenly over the family, each scored like the data against its own copies' null.
+- Power: injections one at a time, each into its own copy of both cubes, of 0.45, 0.68 and 0.91 e/s along 16 off-lattice
+  test orbits spread evenly over the family's parameter space, each scored like the data against its own copies' null.
 
 ## Predictions
 
