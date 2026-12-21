@@ -469,6 +469,8 @@ describes the boundary tests and the limits of the comparison.
 
 [Sector 19 blind search, stage 2](blind-s19-ccd-results.md) scores the whole of camera 1 CCD 4 against PREDICTIONS-blind-s19-ccd.md and PREDICTIONS-blind-s19-ccd-flux.md: no new object; 2003 VS2 and 2010 WD81 clear the reversed null, Chaos sits below it, and the flux-calibrated injections recover 95, 54 and 0 percent at 2, 1 and 0.5 times 1.43 e/s.
 
+[Sector 19 blind search, stage 3](blind-s19-ccd-stage3-results.md) reruns the CCD with 30 temporal modes removed and an empirical random-path null (R3 = 7.013): Chaos is found blind beside VS2 and WD81 (WD81 at 10.77, Han et al.'s 10.1), the flux injections recover 100, 60 and 56 percent, a crossed flux-by-distance grid shows 1x completeness falling from 94 percent at 33 au to 44 percent at 80 au, and one uncatalogued peak at 7.078 stays a candidate below the discovery standard ([vetting probe](blind_s19_ccd_vet.py)).
+
 [Detection budget](detection-budget.md) decomposes the robust track score into signal, ceiling, null width and threshold: per-pixel residuals keep a lag-one correlation of 0.6, which widens the null by 2.2 to 2.5, and Han et al. (2026) reach local S/N 10.1 on 2010 WD81 in the same CCD with a spatial background and an empirical normalization.
 
 The [registration census](registration-support.md) gives the check-star

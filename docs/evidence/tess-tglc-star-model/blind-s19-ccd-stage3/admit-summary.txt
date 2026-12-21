@@ -1,0 +1,10 @@
+R = 7.013 (largest reversed snr peak); NU-1 (10 <= R <= 16): False
+reversed tail: top 50 from 6.076, exponential scale 0.202
+forward robust peaks above R: 5
+KA-1: {'84922 (2003 VS2)': (17.52, True), '19521 Chaos (1998 WH24)': (10.03, True), '(2010 WD81)': (10.77, True)}
+KA-2: {'(2018 RW137)': '27', '143991 (2003 YO179)': None}
+KA-3 (score / S within 0.5 to 2): {'(2010 WD81)': 0.786, '19521 Chaos (1998 WH24)': 0.478, '84922 (2003 VS2)': 0.284, '(2018 RW137)': 0.506}
+KA-4: {'(2000 YD2)': False, '(1998 WS31)': False, '(2004 TE282)': False, '(2004 TX357)': False}
+IN-2 factor 0.5 of the WD81 flux: 36 of 64 recovered
+IN-2 factor 1.0 of the WD81 flux: 77 of 128 recovered
+IN-2 factor 2.0 of the WD81 flux: 64 of 64 recovered
