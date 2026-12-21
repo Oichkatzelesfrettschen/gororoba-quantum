@@ -38,7 +38,7 @@ class DrawTest(unittest.TestCase):
         self.assertEqual([int(r.rsplit("#", 1)[1]) for r in refs], [11, 12, 13, 14, 15, 0])
         self.assertEqual(ns.qrng_seeds.resolve(refs[0])[0], 17723)
         self.assertEqual(ns.qrng_seeds.resolve(refs[-1])[0], 63111)
-        self.assertEqual(len({ns.qrng_seeds.resolve(r)[0] for r in refs}), len(refs))
+        self.assertEqual(len({ns.qrng_seeds.resolve(r)[1:] for r in refs}), len(refs))
 
     def test_counts(self) -> None:
         self.assertEqual([c for _, c, _ in ns.DRAWS], [24, 24, 24, 24, 24, 24, 200])

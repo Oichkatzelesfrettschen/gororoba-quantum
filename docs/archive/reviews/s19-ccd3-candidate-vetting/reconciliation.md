@@ -55,3 +55,12 @@ One round on ac32c6948 (requested through `scripts/codex_review_request.sh`).
 |---|---|
 | P1: the 200-track draw reuses QRNG index 11; the one-use rule has no exception | survives: index 0 of draw-2026-12-21T200802Z.json; the probe reran, every other row is byte-identical, NS-1 and NS-2 hold (d5e2f0061) |
 | CI: the seed-provenance gate rejects the probe's `seed=0` default; the null-scale test leaves blind_search_ccd on CCD 3 and fails a later test in the same process | survives: the default is None and the test restores the CCD it found (d5e2f0061); tests/ci/test_seed_provenance.py and the three TESS test files pass together |
+
+## Post-Codex read
+
+agy on gemini-4-neon-low read ac32c6948..2df961fb6 on [brief3.md](brief3.md) (exit 0): all five claims confirmed,
+including a single-process run of the null-scale, blind-search and seed-provenance tests (97 passed).
+
+| Finding | Disposition |
+|---|---|
+| The uniqueness assertion compares resolved seed values, which two ledger indices can share by chance; the rule is about distinct ledger entries | survives: the test compares (record, index) pairs |

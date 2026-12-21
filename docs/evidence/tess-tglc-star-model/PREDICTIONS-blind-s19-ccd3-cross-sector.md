@@ -36,14 +36,19 @@ its threshold. A body that bright sits near the single-sector threshold of a lat
 
 ## Method
 
-- Data: TESScut cutouts of the two boxes above plus 64 pixels of margin, QUALITY 0 frames, binned to 3 hours, with the
-  orbit gap's empty bins dropped, through [blind_s19_cross_data.py](blind_s19_cross_data.py) with a candidate
-  selector added in the same way as the family tool's and the neighbour check of PR 1331.
+- Data: the two boxes above plus 64 pixels of margin, QUALITY 0 frames, binned to 3 hours, with the orbit gap's empty
+  bins dropped, cropped from the full-width row strips of the wide record
+  ([PREDICTIONS-blind-s19-ccd3-cross-sector-wide.md](PREDICTIONS-blind-s19-ccd3-cross-sector-wide.md)), which the
+  calibrated-image reader `tess_ffi_strips.py` bins exactly as the TESScut path of
+  [blind_s19_cross_data.py](blind_s19_cross_data.py) does (bit-identical on a calibration box); the owner chose one
+  fetch for both tests (2026-12-21).
+- Injections, here and below: along off-lattice test orbits drawn in the family's parameter space, not along members,
+  so the recovery includes the family's covering loss.
 - Background and score: the stage 3 window residual with 30 temporal modes (V2k30), the matched filter and the Huber
   robust score of [blind_search_ccd.py](blind_search_ccd.py). V4's column and box medians need full CCD columns, which
   a cutout lacks; the sector 19 peak is the rank-1 forward peak of its core under V2k30 too (snr 8.50).
 - Trials: the dense family of the cross-sector tool, made for this peak by its lattice rule: every member has
-  another within 1 px at every bin its mask covers (the neighbour check of PR 1331), each member a track in both
+  another within 1 px at every bin its mask covers (the neighbor check of PR 1331), each member a track in both
   cutouts. The member count and the covering radius of 3,000 test orbits are measured and reported; neither is chosen
   after the data.
 - Statistic: for each member, the sector's robust score along its track, normalized by the mean and standard deviation
