@@ -1,0 +1,48 @@
+# Prediction record: forced scores of the in-grid catalogued bodies (P1, second half)
+
+Committed before any forced score is computed. Phase P1 of the [search limits inventory](search-limits-inventory.md)
+asks for forced scores of the 27 catalogued bodies that lie inside the trial grid; the
+[floor-edge audit](floor-edge-audit-results.md) holds its first half.
+
+## Inputs
+
+- Bodies: the rows of [known-bodies-by-limit.tsv](search-limits/known-bodies-by-limit.tsv) with `inside_grid` true and
+  `on_science` true, 15 on CCD 3 and 12 on CCD 4; 4 are recovered (470443 on CCD 3; (2010 WD81), 19521 Chaos and
+  84922 on CCD 4).
+- Data: the retained sector 19 camera 1 binned cubes on the workstation, CCD 3 under the V4 background and CCD 4 under
+  the stage 3 background, with the stage 3 matched filter and per-pixel empirical null of the search.
+- Tracks: the exact track is the body's pixel position at each bin from its JPL elements
+  ([sb-ident-elements-ccd3.json.gz](search-limits/sb-ident-elements-ccd3.json.gz) and the CCD 4 file) through the
+  Kepler propagation of [known_bodies_by_limit.py](search-limits/known_bodies_by_limit.py); the nearest trial is the
+  grid trial whose track has the smallest largest miss to the exact track (the census's `mismatch_px`, 0.008 to 0.13
+  px for these bodies).
+- Score: the stage 3 snr of a track, the per-pixel normalized stack at the track's t0 pixel, the largest over the 3 x 3
+  pixels about it.
+- Null: each body's exact shift pattern placed at 1,000 random t0 pixels on the same CCD's science area, each at least
+  10 px from every catalogued body's track, drawn with
+  `qrng:docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json#512` (CCD 3) and `#513` (CCD 4); a body's p is
+  (1 + number of null scores at or above its score) / 1,001.
+- Thresholds: R_s of the body's shell under CCD 3 V4 (6.047, 6.502, 6.615, 7.167); R = 7.013 on CCD 4 stage 3.
+
+## Predictions and falsifiers
+
+- FS-1, control: the nearest-trial score of each recovered body lies within 10 percent of its retained peak (470443
+  8.353 under V4; WD81 10.766, Chaos 10.030, 84922 17.518 in CCD 4 stage 3). Falsifier: any of the four outside, which
+  means the forced scorer does not reproduce the stage 3 statistic; every later prediction then stands untested.
+- FS-2, grid loss: the exact-track score and the nearest-trial score differ by at most 0.5 for every body, since the
+  misses lie below 0.13 px and the stack shifts by whole pixels. Falsifier: one body above 0.5, which makes the grid
+  spacing a limit inside the grid.
+- FS-3, consistency: every unrecovered body scores below its R at the nearest trial. Falsifier: one at or above R,
+  a loss between the stack and the retained peak tables that the inventory does not list.
+- FS-4, depth: the three unrecovered bodies with a predicted score of 7 or more (143991 9.7, (2018 RW137) 10.8, 757460
+  7.9; the stage 2 formula 13.72 x 10^(-0.4 (V - 21.271))) score 0.25 to 0.85 times the prediction at the exact track,
+  the range the four recovered bodies span (0.28 to 0.79), each at p at or below 0.01; of the bodies predicted at 2.5
+  or less, at most 3 reach p at or below 0.01. Falsifier: one of the three at p above 0.05, which points at its flux or
+  its track rather than the depth; or 4 or more faint bodies at p at or below 0.01, which puts the depth deeper than
+  the stage 2 formula states.
+
+## Reading
+
+FS-1 gates the rest. FS-2 and FS-3 test the search between the stack and the tables; FS-4 tests the flux scale that
+sets which catalogued bodies the search can see. Each body's row reports V, the predicted score, both forced scores,
+the difference, p, its R and the verdict of each prediction it enters.
