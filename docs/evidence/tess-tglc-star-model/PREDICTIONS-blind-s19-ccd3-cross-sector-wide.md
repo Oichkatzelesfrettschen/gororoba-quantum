@@ -171,3 +171,13 @@ Two-body heliocentric propagation without planetary perturbations; members whose
 1 px from the peak's; a covering requirement missed on the available hardware (the test is then a bound); members
 scorable in one sector only (follow-up targets at most); and, as in the narrow record, a stationary source at the
 true position, which the offsets do not sample.
+
+### Reader checks, sector 73 (before any score)
+
+The 73-1-3 and 73-1-4 strips equal the retained TESScut cubes bit for bit over their overlaps: 156 bins with data of
+215 in both (the empty bins are empty in TESScut too), 25,986 and 61,047 pixels per bin, the same finite pattern,
+8,152 accepted frames in both, the two WCS solutions within 0.039 and 0.038 px. Bin 61 of each, rebuilt from its 54
+accepted full frames read by astropy, equals the strip's bin exactly, and each strip's WCS agrees with the full-frame
+header within 0.036 and 0.038 px across the whole width. The four strip cubes have sha256
+d9fbfa309fc5a04b... (59-1-3), 2b3b2ed981b7fab8... (59-1-4), 85ce82ee62ae292d... (73-1-3) and 4cb248a9b89be50f...
+(73-1-4); their full digests and shapes are in the scorer's provenance.
