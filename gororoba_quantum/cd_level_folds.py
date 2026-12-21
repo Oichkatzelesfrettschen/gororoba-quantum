@@ -27,7 +27,6 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from fractions import Fraction
-from math import isqrt
 
 from cd_core import ExactScalar, left_mult_matrix_exact
 
@@ -106,14 +105,40 @@ def nullity_pair(vector: Sequence[ExactScalar]) -> tuple[int, int]:
     return left_nullity_folded(vector), left_nullity_generic(vector)
 
 
+# The twelve prime bases up to 37 decide primality below 3.1e23 (Sorenson and Webster,
+# Math. Comp. 86 (2017), doi 10.1090/mcom/3134); the moduli stop at 2**64, as in cd_kernel.
+_WITNESSES = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
+
+
+def _is_prime(n: int) -> bool:
+    for q in _WITNESSES:
+        if n % q == 0:
+            return n == q
+    d, s = n - 1, 0
+    while d % 2 == 0:
+        d //= 2
+        s += 1
+    for a in _WITNESSES:
+        x = pow(a, d, n)
+        if x in (1, n - 1):
+            continue
+        for _ in range(s - 1):
+            x = x * x % n
+            if x == n - 1:
+                break
+        else:
+            return False
+    return True
+
+
 def _odd_prime(modulus: int) -> int:
     if (
         isinstance(modulus, bool)
         or not isinstance(modulus, int)
-        or modulus < 3
-        or any(modulus % divisor == 0 for divisor in range(2, isqrt(modulus) + 1))
+        or not 3 <= modulus < 1 << 64
+        or not _is_prime(modulus)
     ):
-        raise ValueError(f"modulus {modulus!r} must be an odd prime")
+        raise ValueError(f"modulus {modulus!r} must be an odd prime below 2**64")
     return modulus
 
 

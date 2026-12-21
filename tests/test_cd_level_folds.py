@@ -109,10 +109,12 @@ def test_mod_p_mutant_disagrees_with_the_rank_on_the_null_cone() -> None:
 
 
 def test_mod_p_refuses_other_moduli_dimensions_and_scalars() -> None:
-    bad_moduli: list[Any] = [2, 9, 1, 0, -3, True, 3.0]
+    bad_moduli: list[Any] = [2, 9, 1, 0, -3, True, 3.0, 561, 3215031751, (1 << 32) + 1, (1 << 64) + 13]
     for modulus in bad_moduli:
         with pytest.raises(ValueError, match="odd prime"):
             folds.left_nullity_folded_mod_p([1, 0], modulus)
+    for prime in (3, 37, 41, (1 << 31) - 1, (1 << 61) - 1, (1 << 64) - 59):
+        require(folds.left_nullity_folded_mod_p([1, 0], prime) == 0)
     with pytest.raises(ValueError, match="levels 0 to 3"):
         folds.left_nullity_folded_mod_p([0] * 16, 3)
     with pytest.raises(ValueError, match="must be int"):
