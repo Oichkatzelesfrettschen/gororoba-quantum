@@ -27,8 +27,15 @@ null size would change the outcome.
   injections, follow-ups, seeds, origin and provenance; [large-files.sha256](blind-s19-candidate/cross-sector/large-files.sha256)
   pins the cubes, times and family files that stay on the workstation.
 - Follow-up counting: two sector 59 members of peak 2 match one sector 73 member, which the first pass counted twice;
-  the follow-up now counts each sector 73 track once (14 distinct members, p73 0.951 instead of 1.0).
-- Seeds: the sector 73 random-track nulls take indices 1 (73-1-4, value 39523) and 10 (73-1-3, value 45280) of
+  the follow-up now counts each sector 73 track once (14 distinct members, p73 0.951 instead of 1.0, derived from the
+  first-pass file; the rerun with the fixed count is queued on the compute workstation).
+- Frame check: the sector 19 member at 33 au with zero offsets maps to 0.096 px of its expected cutout pixel at bin 100,
+  and the propagator and WCS agree with an independent solve_ivp and astropy path to 3.2e-5 px
+  ([check.json](blind-s19-candidate/cross-sector/check.json)).
+- Seeds: the sector 73 random-track nulls take indices 1 (73-1-4, value 39523) and 10 (73-1-3, value 45280),
+  passed as `qrng:docs/evidence/anu_qrng/draw-2026-12-21T032937Z.json#1` and `#10`; `inject73` reuses each index
+  on purpose, since its power is measured against the follow-up's own null tracks (the same seed and usable members
+  give the same draws), of
   [draw-2026-12-21T032937Z.json](../anu_qrng/draw-2026-12-21T032937Z.json); index 0 seeds the CCD 3 null and indices 2
   to 9 the fast-mover permutations. The empirical random-path normalization of the search keeps stage 3's seed, as the
   record's method names it part of the detector.
@@ -68,6 +75,14 @@ time reversal is not an exchangeable null in this cutout, through structure conf
 the usual source), so R59 sits low and the four peaks above it are what that shift alone produces. A frame-permutation
 null, as the fast-mover record uses, or one paired forward and reversed pass that keeps every trial's score per pixel,
 separates a shifted null from a forward population.
+
+The full-CCD searches show no such shift. Under
+[PREDICTIONS-forward-reverse-asymmetry.md](PREDICTIONS-forward-reverse-asymmetry.md), committed before the values were
+read, the forward per-core maximum exceeds the reversed one in 36 of 64 cores of CCD 4 stage 3 (median difference
+0.049, two-sided sign-test p 0.38) and in 27 of 64 cores of CCD 3 V2k30 (median -0.043, p 0.26): A-1 and A-2 hold, so
+stage 3's R3 carries no general reversal bias and the candidate's margin over it keeps its meaning. The excess is
+specific to the family search of the sector 59 cutout; its trial sets are counted by `blind_s19_cross_search.py
+trials`, queued.
 
 ## X-1: power
 
@@ -115,14 +130,15 @@ the candidate weakly whatever the sector 59 step finds.
 
 ## Bound
 
-Between 0.36 and 0.72 e/s the recovery rises from 1 of 16 to 11 of 16; a straight line through the two points crosses
-one half near 0.61 e/s (two points, an interval rather than a fit; 11 of 16 alone spans about 0.41 to 0.89 at 95
-percent). Stage 3's grid injections put the candidate at
-about 0.5 to 0.65 e/s, where the same line gives a sector 59 recovery of about 0.3 to 0.57, before the Eddington
-correction (WD81's matched-copy flux runs 1.57 times its photometric flux) lowers it further. A real body at the
-candidate's flux would therefore have been missed in sector 59 at least 43 percent of the time, and a body found there still needed a
-sector 73 member on silicon to confirm, so the non-detection multiplies the odds that the candidate is real by a
-factor between about 0.43 and 1 (inference from two injection points).
+Between 0.36 and 0.72 e/s the sector 59 recovery rises from 1 of 16 to 11 of 16; a straight line through the two
+points crosses one half near 0.61 e/s (two points, an interval rather than a fit; 11 of 16 alone spans about 0.41 to
+0.89 at 95 percent). Stage 3's grid injections put the candidate at about 0.5 to 0.65 e/s, where the line gives a
+sector 59 recovery of about 0.3 to 0.57, before the Eddington correction (WD81's matched-copy flux runs 1.57 times its
+photometric flux) lowers it further. The observed event is that sector 59 produced peaks above R59 and sector 73
+confirmed none. A real body would pass both steps with probability at most about 0.57 x 0.25 = 0.14 (the sector 59
+recovery at 0.65 e/s times the CCD 4 follow-up power at 0.72 e/s, both upper ends), so the outcome multiplies the odds
+that the candidate is real by at least about 0.86 (inference from two sector 59 injection points and one sector 73
+power point). The test barely moves the candidate's odds.
 
 ## What would decide
 
