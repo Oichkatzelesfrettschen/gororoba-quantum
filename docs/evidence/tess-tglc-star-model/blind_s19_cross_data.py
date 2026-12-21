@@ -11,7 +11,7 @@ KEY is SECTOR-CAMERA-CCD: 59-1-4, 73-1-4, 73-1-3 (TESScut) or 19-1-4 (the sector
 ROOT/../s19-ccd14/ffi). Each cutout box is the family's extent in blind-s19-candidate/family-samples.tsv plus a 32 pixel
 margin on every side (none for 19-1-4), clipped to the science area (columns 45 to 2092, rows 1 to 2048, one-based).
 cube.npy holds the three-hour means of the QUALITY 0 frames (bins counted from the first accepted frame, as
-tess.ffi_field.bin_frames does), time.npy the nominal bin centres in BTJD, and origin.json the one-based CCD column and
+tess.ffi_field.bin_frames does), time.npy the nominal bin centers in BTJD, and origin.json the one-based CCD column and
 row of cutout pixel (0, 0). A TESScut cutout is 84 pixels square at most per request; the tiles overlap by 6 pixels
 and are stitched by the corner each tile's header records, and the cutout WCS is one TAN-SIP fit to the tiles' own WCS.
 family.npz holds params (members, 4) = (distance au, offset east, offset north in grid steps, radial velocity au/day)
@@ -26,6 +26,7 @@ import json
 import math
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.parse
 import urllib.request
@@ -629,7 +630,7 @@ UNIT_CHECK = np.array(
 def generators(frame, skies):
     """Lattice generators in the unit cube: the principal directions of the tracks' response to the four parameters,
     each stepped so that the linearized track moves at most LATTICE_SAFETY pixels at every bin, at every one of 17
-    base points (the centre and the cube's half-width corners)."""
+    base points (the center and the cube's half-width corners)."""
     h = 0.01
     signs = np.array(np.meshgrid(*[[-0.5, 0.5]] * 4, indexing="ij")).reshape(4, -1).T
     bases = np.vstack([UNIT_CHECK, signs])
@@ -646,8 +647,8 @@ def generators(frame, skies):
     flat = flat.reshape(len(bases), 4, 2, *flat.shape[1:])
     jac = (flat[:, :, 1] - flat[:, :, 0]) / (2.0 * h)
     jac = np.moveaxis(jac, 1, -1)
-    centre = jac[0].reshape(-1, 4)
-    _, sing, vt = np.linalg.svd(centre, full_matrices=False)
+    center = jac[0].reshape(-1, 4)
+    _, sing, vt = np.linalg.svd(center, full_matrices=False)
     steps = np.empty(4)
     for k in range(4):
         response = np.einsum("pbxk,k->pbx", jac, vt[k])
@@ -700,18 +701,58 @@ def anchor_features(xy, anchors):
     )
 
 
-def neighbour_ok(xy, masks, anchors, depth=10):
-    """True for each member whose track lies within NEIGHBOUR_PX of another member's at every bin of its own mask."""
+def _partner_gap(item):
+    """Partner test of members START to STOP, reading the tracks, masks and partners from the memory-mapped files."""
+    paths, partner_path, start, stop = item
+    tracks = [np.load(t, mmap_mode="r") for t, _ in paths]
+    masks = [np.load(m, mmap_mode="r") for _, m in paths]
+    own = np.arange(start, stop)
+    mate = np.asarray(np.load(partner_path, mmap_mode="r")[start:stop])
+    return (mate != own) & (worst_gap(tracks, masks, own, mate) <= NEIGHBOUR_PX)
+
+
+def partner_ok(xy, masks, partner, workdir=None, chunk=100000):
+    """True for each member whose PARTNER lies within NEIGHBOUR_PX at every bin of the member's mask, never itself.
+
+    The chunks run over the process pool; each worker memory-maps the tracks, masks and partners from .npy files in a
+    temporary directory under WORKDIR, so no chunk carries a copy of the track arrays.
+    """
+    count = len(xy[0])
+    with tempfile.TemporaryDirectory(prefix="partner-", dir=workdir) as folder:
+        paths = []
+        for k, (track, mask) in enumerate(zip(xy, masks, strict=True)):
+            track_path, mask_path = Path(folder) / f"xy{k}.npy", Path(folder) / f"mask{k}.npy"
+            np.save(track_path, track)
+            np.save(mask_path, mask)
+            paths.append((str(track_path), str(mask_path)))
+        partner_path = Path(folder) / "partner.npy"
+        np.save(partner_path, np.asarray(partner))
+        items = [(paths, str(partner_path), s, min(s + chunk, count)) for s in range(0, count, chunk)]
+        parts = parallel.ordered_map(_partner_gap, items, min_items=1)
+    return np.concatenate(parts) if parts else np.zeros(0, bool)
+
+
+def neighbour_ok(xy, masks, anchors, depth=10, partner=None, workdir=None):
+    """True for each member whose track lies within NEIGHBOUR_PX of another member's at every bin of its own mask.
+
+    PARTNER[i] names the member built to sit beside member i, never i itself; it is tested first, on the bins of i's
+    own mask. The
+    anchor search then runs for the members that test leaves open. The search compares every anchor bin, masked or not,
+    and a member that leaves the cutout can drift past NEIGHBOUR_PX at an unmasked anchor bin while it stays within
+    it on every masked bin, so the search alone misses its partner.
+    """
     from scipy.spatial import cKDTree
 
+    count = len(xy[0])
+    ok = partner_ok(xy, masks, partner, workdir) if partner is not None else np.zeros(count, bool)
+    rest = np.flatnonzero(~ok)
+    if len(rest) == 0:
+        return ok
     feature = anchor_features(xy, anchors)
-    count = len(feature)
     tree = cKDTree(feature)
-    ok = np.zeros(count, bool)
-    for start in range(0, count, 50000):
-        stop = min(start + 50000, count)
-        _, index = tree.query(feature[start:stop], k=depth + 1, p=np.inf, distance_upper_bound=NEIGHBOUR_PX + 1e-9)
-        own = np.arange(start, stop)
+    for start in range(0, len(rest), 50000):
+        own = rest[start : start + 50000]
+        _, index = tree.query(feature[own], k=depth + 1, p=np.inf, distance_upper_bound=NEIGHBOUR_PX + 1e-9)
         for column in range(index.shape[1]):
             other = index[:, column]
             real = (other < count) & (other != own)
@@ -812,7 +853,9 @@ def build_family(root, binned, log):
     members = np.vstack([members, companion])
     xy = [np.concatenate([a, b]) for a, b in zip(xy, comp_xy, strict=True)]
     masks = [np.concatenate([m, m]) for m in masks]
-    ok = neighbour_ok(xy, masks, anchors)
+    half = len(members) // 2
+    partner = np.concatenate([np.arange(half, 2 * half), np.arange(half)])
+    ok = neighbour_ok(xy, masks, anchors, partner=partner, workdir=root)
     rounds = [{"members": int(len(members)), "failing": int((~ok).sum())}]
     log(rounds[-1])
     covering = covering_quantiles(frame, later, xy, anchors)
