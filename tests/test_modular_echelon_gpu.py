@@ -12,8 +12,8 @@ import modular_echelon as me
 import modular_echelon_gpu as mg
 
 PRIMES = (3, 7, 251, 32507)
-# ANU QRNG draw-2026-12-20T224850Z, indices 3 and 4: the product family and the rref family.
-SEEDS = (32100, 20981)
+# ANU QRNG draw-2026-12-20T224850Z, indices 3, 4 and 6: the product, rref and batched-echelon families.
+SEEDS = (32100, 20981, 18670)
 
 needs_gpu = pytest.mark.skipif(not me.gpu_available(), reason="no CUDA device with torch and CuPy")
 
@@ -107,3 +107,28 @@ def test_rref_matches_flint(p: int) -> None:
 def test_instances_are_per_class() -> None:
     _check(type(mg.DeviceArithmetic3.get(251)) is mg.DeviceArithmetic3)
     _check(type(me.DeviceArithmetic.get(251)) is me.DeviceArithmetic)
+
+
+@needs_gpu
+@pytest.mark.parametrize(("ncols", "batch", "p"), ((2500, 64, 32009), (700, 300, 32507)))
+def test_gpu_batched_echelon_equals_host(ncols: int, batch: int, p: int) -> None:
+    from modular_echelon_batched import BatchedEchelon
+
+    rng = np.random.default_rng(SEEDS[2])
+    host = BatchedEchelon(ncols, p, "compact", batch)
+    dev = mg.GpuBatchedEchelon(ncols, p, batch)
+    rank = 0
+    for rows, k in ((400, 150), (900, 500), (300, 900), (200, 50)):
+        x = (rng.integers(0, p, (rows, k), dtype=np.int64) @ rng.integers(0, p, (k, ncols), dtype=np.int64)) % p
+        new_host = host.insert(x, 64)
+        new_dev = dev.insert(x, 64)
+        _check(bool(np.array_equal(new_host, new_dev)))
+        _check(bool(np.array_equal(host.piv, dev.piv)))
+        probe = rng.integers(0, p, (37, ncols), dtype=np.int64)
+        _check(bool(np.array_equal(host.reduce(probe), dev.reduce(probe))))
+        rank = len(host.piv)
+    _check(bool(np.array_equal(host.rows(None), dev.rows(None))))
+    empty = np.zeros((0, ncols), dtype=np.int64)
+    _check(bool(np.array_equal(host.insert(empty, 64), dev.insert(empty, 64))))
+    _check(rank == min(ncols, 1000))  # each insert has rank min(rows, k): 150 + 500 + 300 + 50
+    _check(dev.upload_bytes > 0)

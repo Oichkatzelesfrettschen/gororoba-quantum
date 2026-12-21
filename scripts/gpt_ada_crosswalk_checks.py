@@ -1,0 +1,366 @@
+"""Exact checks behind docs/notes/topics/gpt-ada-physics-crosswalk.md.
+
+Each function computes one tagged number or identity of the note and raises when it fails:
+
+- the largest span of e_0 and pairwise anticommuting imaginary basis units of A_n, against the Hurwitz-Radon number
+  rho(2^n) and the closed form n + 5 for n >= 3, with exact norm residuals on the chain span e_0..e_7, e_8, e_16, ...;
+- the Kitaev-Wen register count of the Craig construction (64 Majorana components, eleven anticommuting generators);
+- the two three-term balances of the De Luca-Silverstein-Torroba volume potential (the tier-one perfect square and the
+  tier-two window 1/4 < A C / B^2 < 49/192) and the radial exponents implied by its scaling ansatz;
+- the octonion associator that the n = 3 Stasheff relation with m_1 = 0 forbids;
+- the conserved barycenter and the disagreement decay of the two-state FoldMerge update.
+
+Cayley-Dickson products come from gororoba_quantum/cd_core.py in exact arithmetic, so every count is fixed by its
+basis and sign convention. No value is drawn at random.
+
+Usage:
+    "$PYTHON" scripts/gpt_ada_crosswalk_checks.py [--max-level 7] [--out FILE]
+"""
+
+from __future__ import annotations
+
+import argparse
+import itertools
+import json
+import sys
+from fractions import Fraction
+from pathlib import Path
+from typing import TypedDict
+
+import numpy as np
+import sympy as sp
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "gororoba_quantum"))
+from cd_core import cd_multiply_exact, cd_sign, sedenion_zero_divisor_corpus  # noqa: E402
+from parallel import ordered_map  # noqa: E402
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise AssertionError(message)
+
+
+def hurwitz_radon(m: int) -> int:
+    """rho(m) = 8a + 2^b for m = 2^(4a + b) times an odd number, 0 <= b <= 3."""
+    require(m > 0, "rho takes a positive integer")
+    a, b = divmod((m & -m).bit_length() - 1, 4)
+    return 8 * a + 2**b
+
+
+def anticommute(dim: int, i: int, j: int) -> bool:
+    """L_{e_i} L_{e_j} + L_{e_j} L_{e_i} = 0 on every basis vector of A_n (dim = 2^n)."""
+    return all(
+        cd_sign(dim, i, j ^ q) * cd_sign(dim, j, q) + cd_sign(dim, j, i ^ q) * cd_sign(dim, i, q) == 0
+        for q in range(dim)
+    )
+
+
+def maximum_cliques(adjacency: list[int]) -> tuple[int, int]:
+    """Size and number of maximum cliques of a graph given by neighbor bitmasks (Bron-Kerbosch with pivot)."""
+    best = [0, 0]
+
+    def extend(chosen: int, size: int, candidates: int, excluded: int) -> None:
+        if not candidates and not excluded:
+            if size > best[0]:
+                best[0], best[1] = size, 1
+            elif size == best[0]:
+                best[1] += 1
+            return
+        if size + candidates.bit_count() < best[0]:
+            return
+        pivot = ((candidates | excluded) & -(candidates | excluded)).bit_length() - 1
+        pending = candidates & ~adjacency[pivot]
+        while pending:
+            bit = pending & -pending
+            vertex = bit.bit_length() - 1
+            extend(chosen | bit, size + 1, candidates & adjacency[vertex], excluded & adjacency[vertex])
+            candidates &= ~bit
+            excluded |= bit
+            pending &= ~bit
+
+    extend(0, 0, (1 << len(adjacency)) - 1, 0)
+    return best[0], best[1]
+
+
+def chain(level: int) -> list[int]:
+    """Imaginary units e_1..e_7 (or fewer below the octonions) and the doubling units e_8, e_16, ... of A_level."""
+    return list(range(1, min(2**level, 8))) + [2**k for k in range(3, level)]
+
+
+def exact_vector(dim: int, label: int) -> list[Fraction]:
+    """A fixed rational vector indexed by label, from a modular formula; no generator is involved."""
+    return [Fraction((label * 7919 + 104729 * k) % 23 - 11, 1 + (label + k) % 5) for k in range(dim)]
+
+
+def norm_squared(vector: tuple[Fraction, ...] | list[Fraction]) -> Fraction:
+    return sum((x * x for x in vector), Fraction(0))
+
+
+def level_report(level: int) -> dict[str, int | bool]:
+    dim = 2**level
+    units = list(range(1, dim))
+    adjacency = [0] * len(units)
+    pairs = 0
+    for a, b in itertools.combinations(range(len(units)), 2):
+        if anticommute(dim, units[a], units[b]):
+            adjacency[a] |= 1 << b
+            adjacency[b] |= 1 << a
+            pairs += 1
+    size, count = maximum_cliques(adjacency)
+    span = chain(level)
+    residuals = []
+    for label in range(4):
+        coefficients = exact_vector(len(span) + 1, label)
+        a_vec = [Fraction(0)] * dim
+        a_vec[0] = coefficients[0]
+        for value, index in zip(coefficients[1:], span, strict=True):
+            a_vec[index] = value
+        x_vec = exact_vector(dim, label + 100)
+        residuals.append(norm_squared(cd_multiply_exact(dim, a_vec, x_vec)) - norm_squared(a_vec) * norm_squared(x_vec))
+    # L(e_i) e_q = s(i, q) e_(i^q), so L(e_i)^2 = -I and L(e_i)^T = -L(e_i) both read s(i, q) s(i, i^q) = -1.
+    units_are_complex_structures = all(
+        cd_sign(dim, i, q) * cd_sign(dim, i, i ^ q) == -1 for i in units for q in range(dim)
+    )
+    generic = exact_vector(dim, 999)
+    other = exact_vector(dim, 1000)
+    product_norm = norm_squared(cd_multiply_exact(dim, generic, other))
+    generic_residual = product_norm - norm_squared(generic) * norm_squared(other)
+    return {
+        "level": level,
+        "dim": dim,
+        "rho": hurwitz_radon(dim),
+        "anticommuting_pairs": pairs,
+        "max_span": size + 1,
+        "maximal_spans": count,
+        "units_are_complex_structures": units_are_complex_structures,
+        "chain_is_anticommuting": all(anticommute(dim, x, y) for x, y in itertools.combinations(span, 2)),
+        "chain_residuals_zero": all(r == 0 for r in residuals),
+        "generic_residual_zero": generic_residual == 0,
+    }
+
+
+def hurwitz_radon_table(max_level: int) -> list[dict[str, int | bool]]:
+    require(max_level >= 2, "the table starts at A_2")
+    rows: list[dict[str, int | bool]] = ordered_map(level_report, list(range(2, max_level + 1)), min_items=2)
+    for row in rows:
+        level = int(row["level"])
+        expected = 2**level if level <= 3 else level + 5
+        require(row["max_span"] == expected, f"A_{level} basis span {row['max_span']} against {expected}")
+        require(int(row["max_span"]) <= int(row["rho"]), f"A_{level} exceeds Hurwitz-Radon")
+        require(row["units_are_complex_structures"] is True, f"A_{level} basis unit squares")
+        require(row["chain_is_anticommuting"] is True and row["chain_residuals_zero"] is True, f"A_{level} chain")
+        require(row["generic_residual_zero"] is (level <= 3), f"A_{level} generic residual")
+        require(row["maximal_spans"] == (1 if level <= 3 else 2 ** (level - 3)), f"A_{level} span count")
+    return rows
+
+
+def sedenion_pair_coincidence() -> dict[str, int | bool]:
+    """L(e_i + s e_j)^2 = -2 I + s {L_i, L_j}: a non-anticommuting pair gives a non-alternative two-term element. The
+    computed fact is the set equality at A_4 with the index pairs of every signed two-term zero-divisor row."""
+    pairs = list(itertools.combinations(range(1, 16), 2))
+    failing = {pair for pair, ok in zip(pairs, [anticommute(16, i, j) for i, j in pairs], strict=True) if not ok}
+    divisors: set[tuple[int, int]] = set()
+    for i, j, _t, k, el, _s in sedenion_zero_divisor_corpus():
+        divisors |= {(i, j), (k, el)}
+    require(len(failing) == 42 and failing == divisors, "non-anticommuting pairs against zero-divisor pairs")
+    return {"non_anticommuting": len(failing), "equal_to_zero_divisor_pairs": True}
+
+
+def integer_left(dim: int, unit: int) -> np.ndarray:
+    matrix = np.zeros((dim, dim), dtype=np.int64)
+    for q in range(dim):
+        matrix[unit ^ q, q] = cd_sign(dim, unit, q)
+    return matrix
+
+
+PRIMES = (2147483647, 2147483629)
+
+
+def det_mod(matrix: np.ndarray, prime: int) -> int:
+    """Determinant modulo a prime below 2^31 by Gaussian elimination in int64 (products stay below 2^62)."""
+    work = matrix % prime
+    size = work.shape[0]
+    det = 1
+    for col in range(size):
+        rows = np.nonzero(work[col:, col])[0]
+        if rows.size == 0:
+            return 0
+        pivot = col + int(rows[0])
+        if pivot != col:
+            work[[col, pivot]] = work[[pivot, col]]
+            det = -det
+        det = det * int(work[col, col]) % prime
+        inverse = pow(int(work[col, col]), prime - 2, prime)
+        factors = work[col + 1 :, col] * inverse % prime
+        work[col + 1 :] = (work[col + 1 :] - factors[:, None] * work[col]) % prime
+    return det % prime
+
+
+def two_term_singularity(level: int) -> dict[str, int]:
+    """Exact singularity of L(e_i + s e_j) for every imaginary basis pair and sign. Each column of that matrix has two
+    entries +-1, so Hadamard bounds |det| by 2^(dim/2) < 2147483647 * 2147483629: a determinant zero modulo both
+    primes is zero over the integers, and one nonzero residue proves it nonzero."""
+    require(all(sp.isprime(prime) for prime in PRIMES), "moduli are prime")
+    dim = 2**level
+    lefts = [integer_left(dim, unit) for unit in range(dim)]
+    counts = {"anticommuting_invertible": 0, "anticommuting_singular": 0, "other_invertible": 0, "other_singular": 0}
+    for i, j in itertools.combinations(range(1, dim), 2):
+        anticommuting = not (lefts[i] @ lefts[j] + lefts[j] @ lefts[i]).any()
+        for sign in (1, -1):
+            singular = all(det_mod(lefts[i] + sign * lefts[j], prime) == 0 for prime in PRIMES)
+            key = ("anticommuting_" if anticommuting else "other_") + ("singular" if singular else "invertible")
+            counts[key] += 1
+    require(counts["anticommuting_singular"] == 0 and counts["other_invertible"] == 0, f"A_{level} criterion {counts}")
+    return counts
+
+
+def chain_volume_element() -> dict[str, int | bool]:
+    """omega = L_1 ... L_11 over the A_7 chain e_1..e_7, e_8, e_16, e_32, e_64: omega^2 = I and omega commutes with
+    each chain unit, so its +1 and -1 eigenspaces carry the eleven anticommuting complex structures; trace 0 makes
+    both 64-dimensional."""
+    dim = 128
+    chain = [1, 2, 3, 4, 5, 6, 7, 8, 16, 32, 64]
+    lefts = [integer_left(dim, unit) for unit in chain]
+    identity = np.eye(dim, dtype=np.int64)
+    for a, b in itertools.combinations(range(len(lefts)), 2):
+        require(not (lefts[a] @ lefts[b] + lefts[b] @ lefts[a]).any(), "chain anticommutes")
+    omega = identity
+    for left in lefts:
+        omega = omega @ left
+    require(bool((omega @ omega == identity).all()), "omega squares to the identity")
+    require(all(bool((omega @ left == left @ omega).all()) for left in lefts), "omega is central in the chain")
+    trace = int(np.trace(omega))
+    return {"trace": trace, "plus_eigenspace": (dim + trace) // 2, "minus_eigenspace": (dim - trace) // 2}
+
+
+def craig_register(span_a6: int) -> dict[str, int]:
+    flavors = 1 + 10 + 5  # SU(5) singlet, antisymmetric tensor and fundamental components of R'
+    spin = 2  # a right-handed Weyl field, spinor indices contracted by i sigma_2
+    majorana = 2 * flavors * spin
+    generators = 10 + 1  # ten Clifford pairing matrices and the particle-hole sign tau_z
+    require(majorana == 64 and hurwitz_radon(majorana) - 1 == generators, "register saturates rho(64) - 1")
+    require(hurwitz_radon(32) - 1 == 9, "a 32-component register carries nine")
+    require(span_a6 - 1 < generators, "A_6 left multiplication carries fewer than eleven")
+    return {"majorana": majorana, "generators": generators, "rho_64": hurwitz_radon(64), "cd_span_a6": span_a6}
+
+
+def dst_balances() -> dict[str, str]:
+    rho, a, b, c = sp.symbols("rho A B C", positive=True)
+    potential = a * rho**-18 - b * rho**-21 + c * rho**-24
+    stationary = sp.factor(sp.diff(potential, rho) * rho**25)
+    require(sp.expand(stationary + (18 * a * rho**6 - 21 * b * rho**3 + 24 * c)) == 0, "stationary condition")
+    window_low = sp.Rational(1, 4)  # zero-energy minimum: discriminant of A - B x + C x^2
+    window_high = sp.Rational(21**2, 4 * 18 * 24)  # radial minimum and maximum merge
+    require(window_high == sp.Rational(49, 192), "upper window endpoint")
+    require((window_high - window_low) / window_low == sp.Rational(1, 48), "relative window width")
+    # Equally spaced exponents p < q < r = 2q - p: with x = rho^-(q - p) the stationary condition is the quadratic
+    # p A - q B x + r C x^2 = 0 and V = rho^-p (A - B x + C x^2); real roots need A C / B^2 <= q^2 / (4 p r), and a
+    # positive value needs A C / B^2 > 1/4. Unequal spacing gives no quadratic and no window in A C / B^2 alone.
+    p, q, x = sp.symbols("p q x", positive=True)
+    r = 2 * q - p
+    general_potential = a * rho**-p - b * rho**-q + c * rho**-r
+    general = p * a - q * b * x + r * c * x**2
+    radial = rho * sp.diff(general_potential, rho) + rho**-p * general.subs(x, rho ** -(q - p))
+    require(sp.simplify(sp.powsimp(sp.expand(radial), force=True)) == 0, "general stationary quadratic")
+    upper = sp.solve(sp.Eq(sp.discriminant(general, x), 0), c)[0] * a / b**2
+    require(sp.simplify(upper - q**2 / (4 * p * r)) == 0, "general upper endpoint")
+    width = sp.factor((upper - sp.Rational(1, 4)) / sp.Rational(1, 4))
+    require(sp.simplify(width - (q - p) ** 2 / (p * r)) == 0, "general width")
+    require(width.subs({p: 18, q: 21}) == sp.Rational(1, 48), "width at 18, 21, 24")
+    # Unequal spacing: rho -> lambda rho multiplies A C / B^2 by lambda^(2q - p - r), so a positive minimum at one
+    # ratio occurs at every ratio. Witness: p, q, r = 1, 3, 4 and (A, B, C) = (10, 1000, 4500), A C / B^2 = 9/200.
+    witness = 10 / rho - 1000 / rho**3 + 4500 / rho**4
+    roots = sp.real_roots(sp.Poly(sp.numer(sp.together(sp.diff(witness, rho))), rho))
+    minima = [root for root in roots if root > 0 and sp.diff(witness, rho, 2).subs(rho, root).evalf(30) > 0]
+    require(len(minima) == 1 and witness.subs(rho, minima[0]).evalf(30) > 0, "unequal-spacing witness")
+    require(sp.Rational(10 * 4500, 1000**2) < sp.Rational(1, 4), "witness ratio below the equal-spacing window")
+    # Tier one: curvature, OM5 tension and OM5-sourced flux complete a square.
+    length, first, second = sp.symbols("L A_1 B_1", positive=True)
+    tier_one = first / length**9 - 2 * sp.sqrt(first * second) / length**12 + second / length**15
+    square = (sp.sqrt(first) / length - sp.sqrt(second) / length**4) ** 2 / length**7
+    require(sp.simplify(tier_one - square) == 0, "tier-one square")
+    # Radial exponents from (X, Y) ~ rho^(5/2), (U, V, F, W, Z) ~ rho, exp(-sigma) ~ rho^-10.
+    long_, short = sp.Rational(5, 2), 1
+    weyl = -10
+    exponents = {
+        "flux_r3": weyl - 2 * (2 * long_ + 2 * short),
+        "flux_r1": weyl - 2 * (long_ + 3 * short),
+        "casimir": weyl - 11 * short,
+        "wall_flux": weyl - (short + 2 * (long_ + short)),
+    }
+    require(exponents == {"flux_r3": -24, "flux_r1": -21, "casimir": -21, "wall_flux": -18}, f"exponents {exponents}")
+    return {
+        "window": f"{window_low} < AC/B^2 < {window_high}",
+        "relative_width": "1/48",
+        **{k: str(v) for k, v in exponents.items()},
+    }
+
+
+class OctonionAssociator(TypedDict):
+    triple: list[int]
+    associator: list[str]
+    m2_associative: bool
+
+
+def stasheff_octonion() -> OctonionAssociator:
+    """With m_1 = 0 every m_3 term of the n = 3 Stasheff relation carries m_1, so the relation reads
+    m_2(m_2 x 1) = m_2(1 x m_2) up to sign; the check computes the octonion associator that relation forbids."""
+    dim = 8
+    e = [[Fraction(int(i == k)) for k in range(dim)] for i in range(dim)]
+    left = cd_multiply_exact(dim, cd_multiply_exact(dim, e[1], e[2]), e[4])
+    right = cd_multiply_exact(dim, e[1], cd_multiply_exact(dim, e[2], e[4]))
+    associator = [l_ - r_ for l_, r_ in zip(left, right, strict=True)]
+    return {
+        "triple": [1, 2, 4],
+        "associator": [str(value) for value in associator],
+        "m2_associative": not any(associator),
+    }
+
+
+def foldmerge_two_state() -> dict[str, str]:
+    alpha, beta = Fraction(1, 3), Fraction(1, 5)
+    u, v = Fraction(7), Fraction(-2)
+    invariant = beta * u + alpha * v
+    d0 = u - v
+    for step in range(1, 9):
+        u, v = (1 - alpha) * u + alpha * v, beta * u + (1 - beta) * v
+        require(beta * u + alpha * v == invariant, "barycenter")
+        require(u - v == (1 - alpha - beta) ** step * d0, "disagreement decay")
+    # beta u + alpha v is the left Perron eigenvector of the stochastic matrix [[1 - alpha, alpha], [beta, 1 - beta]].
+    matrix = sp.Matrix([[1 - sp.Rational(1, 3), sp.Rational(1, 3)], [sp.Rational(1, 5), 1 - sp.Rational(1, 5)]])
+    left = sp.Matrix([[sp.Rational(1, 5), sp.Rational(1, 3)]])
+    require(left * matrix == left, "left Perron vector")
+    # Both coordinates tend to the normalized barycenter: u, v -> (beta u_0 + alpha v_0) / (alpha + beta).
+    return {"invariant": str(invariant), "limit": str(invariant / (alpha + beta))}
+
+
+def run(max_level: int) -> dict[str, object]:
+    table = hurwitz_radon_table(max_level)
+    spans = {int(row["level"]): int(row["max_span"]) for row in table}
+    return {
+        "hurwitz_radon": table,
+        "sedenion_pair_coincidence": sedenion_pair_coincidence(),
+        "two_term_singularity": {f"A_{level}": two_term_singularity(level) for level in (4, 5, 6)},
+        "chain_volume_element": chain_volume_element(),
+        "craig_register": craig_register(spans[6] if 6 in spans else int(level_report(6)["max_span"])),
+        "dst_balances": dst_balances(),
+        "stasheff_octonion": stasheff_octonion(),
+        "foldmerge_two_state": foldmerge_two_state(),
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--max-level", type=int, default=7)
+    parser.add_argument("--out", type=Path)
+    args = parser.parse_args(argv)
+    result = json.dumps(run(args.max_level), indent=1, sort_keys=True)
+    if args.out:
+        args.out.write_text(result + "\n", encoding="utf-8")
+    print(result)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

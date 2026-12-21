@@ -16,6 +16,9 @@ repository-relative; a branch name stands for its worktree.
 | [GLS background-window ablation](gls-window-ablation/record.md) | 3.0 day lags, gap-edge variance |
 | [v17 blocked residual echelon](v17-blocked-residual-echelon/record.md) | Exact float64 budget, row-space equality and the modular-GEMM benchmark |
 | [cd_scaling bentness citation](cd-scaling-bentness-citation/record.md) | Lean proof of the sign-table Walsh square law |
+| [cd_level_folds mod-p split fold](cd-levels-split-fold/README.md) | Three-case nullity over F_p at levels 0 to 3, its tests and repairs |
+| [cd_level_folds checked modulus](cd-levels-checked-modulus/README.md) | OddPrime: the primality test once per field |
+| [stiefel_pfaffian_identity twelve-base bound](stiefel-miller-rabin-bound/README.md) | Miller-Rabin docstring bound and the refuted pseudoprime finding |
 | [TESS detector falsification](tess-detector-falsification/record.md) | Huber detector, unit-flux GLS, gap rule and the sector 19 blind search |
 | [Remote-crop ePSF templates](remote-epsf-template/record.md) | Bracketing crops, the field gate, binned injection reference and density bias |
 | [ED138 registration](tess-calibration/record.md) | Five catalog ceilings and the support tests |
@@ -54,6 +57,7 @@ repository-relative; a branch name stands for its worktree.
 | [s19-cross-sector/reconciliation.md](s19-cross-sector/reconciliation.md) | agy Neon low and opencode Muse on the stage 3 candidate's sector 59 and 73 test and the fast-mover preparation (PRs 1323, 1324): unreachable p73 floor, duplicate member, forward-tail excess |
 | [s19-ccd3-variants/reconciliation.md](s19-ccd3-variants/reconciliation.md) | agy Neon low and opencode Muse on the CCD 3 background-variant results (PR 1325): V-3 mechanism narrowed to the V4 family, V-5 counts, the shape probe's row check |
 | [s19-cross-neighbour-partner/reconciliation.md](s19-cross-neighbour-partner/reconciliation.md) | agy Neon low and the NVIDIA route on the cross-sector neighbour rule (PR 1331): self-partner guard, cutout distance range, measurement provenance |
+| [s19-ccd3-candidate-vetting/reconciliation.md](s19-ccd3-candidate-vetting/reconciliation.md) | agy Neon low on the in-sector vetting of the CCD 3 core 5,7 peak (PR 1332): retained per-bin and crossing tables, comet query, the null-scale check |
 | [seed-provenance-range-loops/reconciliation.md](seed-provenance-range-loops/reconciliation.md) | codex daybreak-blue-latest medium and agy Neon medium red team, the Advisor twice and hosted Codex on the seed scan for range loops, comprehensions and maps (PR 1176, #1115): single-binding constants, fail-closed rebound bounds, zip truncation, constant-row checks |
 | [evidence-lint-contracts/reconciliation.md](evidence-lint-contracts/reconciliation.md) | codex daybreak-blue-latest medium and agy Neon medium red team, then the Advisor, on the standalone campaign contract and the evidence lint scope (PR 1182, #1122): the historical closure-window snapshot digest, review_checks.py left open |
 | [Continuation windings](cataldo-continuation-windings/README.md) | Lower-edge sampling, retained bracket integrity and phase checks |
