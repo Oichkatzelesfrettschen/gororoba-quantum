@@ -8,3 +8,15 @@ KA-4: {'(2000 YD2)': False, '(1998 WS31)': False, '(2004 TE282)': False, '(2004 
 IN-2 factor 0.5 of the WD81 flux: 36 of 64 recovered
 IN-2 factor 1.0 of the WD81 flux: 77 of 128 recovered
 IN-2 factor 2.0 of the WD81 flux: 64 of 64 recovered
+grid factor 0.5 at 33.0 au: 9 of 16 recovered
+grid factor 0.5 at 45.0 au: 3 of 16 recovered
+grid factor 0.5 at 60.0 au: 1 of 16 recovered
+grid factor 0.5 at 80.0 au: 1 of 16 recovered
+grid factor 1.0 at 33.0 au: 30 of 32 recovered
+grid factor 1.0 at 45.0 au: 30 of 32 recovered
+grid factor 1.0 at 60.0 au: 26 of 32 recovered
+grid factor 1.0 at 80.0 au: 14 of 32 recovered
+grid factor 2.0 at 33.0 au: 15 of 16 recovered
+grid factor 2.0 at 45.0 au: 16 of 16 recovered
+grid factor 2.0 at 60.0 au: 16 of 16 recovered
+grid factor 2.0 at 80.0 au: 16 of 16 recovered

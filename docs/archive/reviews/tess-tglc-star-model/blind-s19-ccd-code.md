@@ -63,3 +63,32 @@ kernel, the empirical null's support guard, the V2k30 background, the crossed gr
 free OpenCode rows through `workspace/opencode-redteam.sh` (gororoba-infrastructure). Seven Zen free rows refused with
 the free limit or a missing variant; `opencode/nemotron-3.5-lightning-free` answered (9,450 characters) and marks all
 six claims as holding, each with the lines it read. It raises no finding, so no disposition is due.
+
+The answering row cites a passing gpucheck run that it could not have run, since the brief limits readers to reading;
+its six readings of the source carry the result, and the gpucheck pass rests on the parent's run at 1935782d4 (below).
+
+## Last reader: the Advisor
+
+The Advisor read the whole round and the record at 74f591b22, with every finding above.
+
+| Finding | Disposition |
+|---|---|
+| The deviations line says both null changes came before any pass, yet two seed-0 passes ran and were stopped | survives; the results record now names both stopped passes (4 cores; about 30 reversed cores at c2f62cbd6) and states that only their timing and memory lines were read |
+| The crossed-grid verdicts rest on a scorer outside the committed code | survives; `admit3` scores the grid (1935782d4) and reproduces `injections-grid.tsv` byte for byte, with `admission.tsv`, `injections-flux.tsv` and `known-bodies-recovered.tsv`; `admit-summary.txt` is regenerated, its earlier lines unchanged and twelve grid lines added |
+| The pull request cites gpucheck white-noise figures from before the seed change | survives; gpucheck at 1935782d4 reads mean +0.049 and scale 0.991, fused against batched 0 of 3,200 index differences and value gaps of at most 1.8e-7; the body is updated |
+| The data do not carry the temporal-mode mechanism: 31 to 28 of 64 at 80 au lies inside binomial scatter, and the window median's self-subtraction predicts the same fall | survives; the results record states both mechanisms as a hypothesis and names the separating measurement (an 80 au copy's amplitude under the stage 2 and stage 3 backgrounds) |
+| "Chaos found blind" contradicts S3-3's regression label | survives; the results, README row and body say the blind grid recovers Chaos as a regression |
+| The stage 3 results, the vet probe and the record additions are unread by any reader | survives; the agy delta read below |
+| The candidate sits in a corner core 72 px from the edge, beside the one 2x miss | survives; the results record adds the position and the stage 2 reading of the same pixel (rank 74 in core 0,7, robust 8.00 at 36.3 au) |
+| The hosted checks on the head are unread | open until the checks finish; watched |
+
+## Delta read: agy on Neon low
+
+The brief (`docs/local/briefs/blind-s19-ccd-stage3-delta.md`, ignored) hands `e90f580b7..4045afdae` and five claims to
+`gemini-4-neon-low` (report `blind-s19-ccd-stage3-delta.agy.md`, ignored, 7,179 bytes): the numbers against the
+committed tables, the verdicts against the three prediction records, the grid scorer against the flux scorer, the vet
+probe against `search_core`, and the candidate paragraph. All five hold.
+
+| Finding | Disposition |
+|---|---|
+| `admit-summary.txt` lacks the grid lines the new scorer prints | survives; regenerated from `admit3` at 1935782d4 (Advisor row above) |
