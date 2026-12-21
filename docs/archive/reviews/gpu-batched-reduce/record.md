@@ -36,3 +36,6 @@ engine or test digest that the comment edit changed (git grep of both sha256 val
 load attribution of README-transfer.md now covers the whole ledger window and is stated as a hypothesis, with the N = 12
 products slowdown unexplained; README-paired.md states that arm B's code equals that of the commit its prediction
 names; the suite output at the changed test is retained.
+
+Hosted round: one Codex round through `scripts/codex_review_request.sh` on head 55a1aa363, with CI green on that
+head; it completed with no findings (`codex-review-state:v1`, status completed, has_any_findings false).
