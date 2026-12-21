@@ -46,3 +46,25 @@ asks for forced scores of the 27 catalogued bodies that lie inside the trial gri
 FS-1 gates the rest. FS-2 and FS-3 test the search between the stack and the tables; FS-4 tests the flux scale that
 sets which catalogued bodies the search can see. Each body's row reports V, the predicted score, both forced scores,
 the difference, p, its R and the verdict of each prediction it enters.
+
+## Amendments before any score
+
+Committed after a review of the record and before any forced score, null draw or real-data run.
+
+- Null exclusion: a random t0 pixel is admitted when the null track lies at least 10 px from the track of every body of
+  the slow tables ([blind-s19-ccd3/known-bodies.tsv](blind-s19-ccd3/known-bodies.tsv), 29 bodies, and
+  [blind-s19-ccd/known-bodies.tsv](blind-s19-ccd/known-bodies.tsv), 24) at every bin, the tables the search and the
+  floor-edge audit exclude. The full census is not the exclusion set, since its 5,808 on-science CCD 3 bodies, mostly
+  main-belt tracks hundreds of pixels long, would leave little or no admissible area. The results report the admitted
+  area.
+- FS-1, control, replaced: each recovered body's retained peak trial (its `delta_au`, `v_east_au_day` and
+  `v_north_au_day` in the peak table) force-scored at its retained pixel reproduces the table value to 0.01.
+  Falsifier: any of the four off by more than 0.01, which means the forced scorer does not reproduce the stage 3
+  statistic; every later prediction then stands untested. The nearest-trial score of each recovered body against its
+  retained peak is reported as a measurement, since the retained peak is the largest over trials and pixels and the
+  nearest trial is one fixed trial.
+- A body whose track lacks the search's minimum coverage is reported as untested and enters no count.
+- FS-4: one of the three bodies predicted at 7 or more with p above 0.01 and at or below 0.05 reads inconclusive for
+  that body, neither holding nor falsifying.
+- (2018 RW137) has a retained stage 3 peak of 5.470 (rank 27 in its core), so its scores replay a value the search
+  already holds.
