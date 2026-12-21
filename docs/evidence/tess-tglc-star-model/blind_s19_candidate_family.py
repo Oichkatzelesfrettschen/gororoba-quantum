@@ -4,7 +4,9 @@ Usage: blind_s19_candidate_family.py BINNED STAGE2 OUT [--candidate=NAME]
 
 --speed=F admits members up to F times the local escape speed (F above 1 admits unbound orbits; the default keeps
 them bound) and --distances=A,B,C replaces the candidate's family distances; both widen the census beyond the bound
-and shell limits of the sector 19 fit.
+and shell limits of the sector 19 fit. With --distances the tangential velocity at each distance d is d * mu plus the
+tangential velocity of TESS, where mu is the candidate's angular rate relative to TESS at t0, so every distance
+reproduces the observed sky rate; the default keeps one heliocentric velocity, valid only within half a grid step.
 
 NAME selects a row of CANDIDATES: ccd4-0,7 (the default, described below) or ccd3-5,7, the CCD 3 core 5,7 peak of
 blind-s19-ccd3/V4/peaks-forward.tsv.gz at raw column 1433, row 1998, 36.3 au, with distances of 34.65, 36.3 and
@@ -63,6 +65,7 @@ DISTANCES: tuple[float, ...] = _DEFAULT_DISTANCES
 OFFSETS = (-0.5, 0.0, 0.5)
 RADIAL_STEPS = 9
 SPEED = 1.0
+SCALE_RATE = False
 SECTOR_SAMPLES = 5
 GM_SUN = 2.9591220828559115e-04
 ARCSEC_PER_RAD = 180.0 * 3600.0 / math.pi
@@ -193,14 +196,20 @@ def main(binned, stage2, out):
     keep = np.array(sorted(picks))
     days = jd[keep]
     dates = [day_dates[k] for k in keep]
+    tess_v = np.array([np.interp(t0, jd, np.gradient(tess[:, k], jd)) for k in range(3)])
+    tess_east, tess_north = float(tess_v @ east), float(tess_v @ north)
     members = []
     for delta in DISTANCES:
+        v_east, v_north = V_EAST, V_NORTH
+        if SCALE_RATE:
+            v_east = tess_east + (V_EAST - tess_east) * delta / DELTA_AU
+            v_north = tess_north + (V_NORTH - tess_north) * delta / DELTA_AU
         r0 = tess0 + delta * n0
         step = (PIXEL_ARCSEC / ARCSEC_PER_RAD) * delta / span
         v_esc = math.sqrt(2.0 * GM_SUN / float(np.linalg.norm(r0)))
         for a in OFFSETS:
             for b in OFFSETS:
-                vt = (V_EAST + a * step) * east + (V_NORTH + b * step) * north
+                vt = (v_east + a * step) * east + (v_north + b * step) * north
                 room = (SPEED * v_esc) ** 2 - float(vt @ vt)
                 if room <= 0:
                     continue
@@ -256,4 +265,5 @@ if __name__ == "__main__":
         SPEED = float(flags["--speed"])
     if "--distances" in flags:
         DISTANCES = tuple(float(v) for v in flags["--distances"].split(","))
+        SCALE_RATE = True
     main(Path(args[0]), Path(args[1]), Path(args[2]))
