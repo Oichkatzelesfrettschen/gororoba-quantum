@@ -74,5 +74,5 @@ def test_foldmerge_invariant() -> None:
 
 def test_surreal_sedenion_pairs_are_zero_divisors() -> None:
     result = checks.surreal_sedenion_zero_divisors()
-    if len(result) != 2 or not all(result.values()):
+    if result != {"(e_1 + e_10)(e_5 + e_14)": True, "(e_3 + e_10)(e_6 - e_15)": True}:
         raise AssertionError(f"zero-divisor pairs {result}")
