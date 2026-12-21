@@ -21,6 +21,7 @@ import json
 import re
 import sys
 import time
+import urllib.parse
 import urllib.request
 import warnings
 from pathlib import Path
@@ -55,21 +56,44 @@ def read_range(url, start, end, attempts=5):
     raise AssertionError("unreachable")
 
 
-def list_keys(sector, camera, ccd):
-    """Archive keys of the calibrated images of one sector, camera and CCD, sorted."""
-    suffix = f"-s{sector:04}-{camera}-{ccd}-"
-    keys, token = [], None
+def list_page(prefix, delimiter, attempts=5):
+    """Keys and common prefixes under prefix, every page, each request retried with a growing pause."""
+    keys, prefixes, token = [], [], None
     while True:
-        query = f"list-type=2&prefix=tess/public/ffi/s{sector:04}/"
+        query = {"list-type": "2", "prefix": prefix}
+        if delimiter:
+            query["delimiter"] = "/"
         if token:
-            query += "&continuation-token=" + urllib.request.quote(token, safe="")
-        with urllib.request.urlopen(f"{BUCKET}/?{query}", timeout=120) as response:  # noqa: S310
-            text = response.read().decode()
-        keys += [k for k in re.findall(r"<Key>([^<]+)</Key>", text) if suffix in k and k.endswith("_ffic.fits")]
+            query["continuation-token"] = token
+        url = f"{BUCKET}/?{urllib.parse.urlencode(query)}"
+        for attempt in range(attempts):
+            try:
+                with urllib.request.urlopen(url, timeout=120) as response:  # noqa: S310
+                    text = response.read().decode()
+                break
+            except OSError:
+                if attempt == attempts - 1:
+                    raise
+                time.sleep(5 * (attempt + 1))
+        keys += re.findall(r"<Key>([^<]+)</Key>", text)
+        prefixes += re.findall(r"<Prefix>([^<]+)</Prefix>", text.split("</Prefix>", 1)[1] if delimiter else "")
         found = re.search(r"<NextContinuationToken>([^<]+)</NextContinuationToken>", text)
         if not found:
-            return sorted(keys)
+            return keys, prefixes
         token = found.group(1)
+
+
+def list_keys(sector, camera, ccd):
+    """Archive keys of the calibrated images of one sector, camera and CCD, sorted, listed one day at a time."""
+    root = f"tess/public/ffi/s{sector:04}/"
+    _, years = list_page(root, True)
+    days = [d for y in years for d in list_page(y, True)[1]]
+    suffix = f"-s{sector:04}-{camera}-{ccd}-"
+    keys = []
+    for day in days:
+        found, _ = list_page(f"{day}{camera}-{ccd}/", False)
+        keys += [k for k in found if suffix in k and k.endswith("_ffic.fits")]
+    return sorted(keys)
 
 
 def parse_headers(raw):
