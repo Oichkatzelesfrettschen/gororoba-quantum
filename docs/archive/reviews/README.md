@@ -19,6 +19,8 @@ repository-relative; a branch name stands for its worktree.
 | [cd_level_folds mod-p split fold](cd-levels-split-fold/README.md) | Three-case nullity over F_p at levels 0 to 3, its tests and repairs |
 | [cd_level_folds checked modulus](cd-levels-checked-modulus/README.md) | OddPrime: the primality test once per field |
 | [stiefel_pfaffian_identity twelve-base bound](stiefel-miller-rabin-bound/README.md) | Miller-Rabin docstring bound and the refuted pseudoprime finding |
+| [Codex review shared scripts](codex-review-shared-scripts/record.md) | The guide and runbooks run the scripts of gororoba-infrastructure |
+| [Guide skill name](guide-skill-name/record.md) | The guide names the skill that holds the CI lane rule |
 | [TESS detector falsification](tess-detector-falsification/record.md) | Huber detector, unit-flux GLS, gap rule and the sector 19 blind search |
 | [Remote-crop ePSF templates](remote-epsf-template/record.md) | Bracketing crops, the field gate, binned injection reference and density bias |
 | [ED138 registration](tess-calibration/record.md) | Five catalog ceilings and the support tests |
@@ -103,7 +105,7 @@ repository-relative; a branch name stands for its worktree.
 | [iso-induced-slice-map/README.md](iso-induced-slice-map/README.md) | codex, grok and agy Neon on the Iso induced slice map (PR 1102, A5-727): the verify hardening and the header conventions |
 | [a5-242-redesign/README.md](a5-242-redesign/README.md) | Five red-teamers (agy Neon high, grok 4.7 xhigh, codex daybreak-blue, opencode glm-5.3 and deepseek) on the A5-242 next step (pool row QPU-80): the rerun refuted for power; a post hoc bit-4 gap near -0.13 to -0.16 on two 149-CZ compiles that the matched decoupled-and-twirled kingston arm does not show (arms confounded by seed, schedule and twirl density); the candidate direct designs; and a consolidated antipattern table |
 | [gram-moment-kingston-claim/README.md](gram-moment-kingston-claim/README.md) | codex and grok on the ibm_kingston Gram-moment claim (PR 1117): the preregistered aggregates, the shot-pooled estimand, the producer commit and the void-band wording |
-| [a5-669-garnet-replication/README.md](a5-669-garnet-replication/README.md) | codex and grok on the IQM Garnet replication of A5-669 (PR 1112): layouts re-chosen on the new set, the s124 threshold stated but not digest-bound, the star centre, and the host-dependent byte check |
+| [a5-669-garnet-replication/README.md](a5-669-garnet-replication/README.md) | codex and grok on the IQM Garnet replication of A5-669 (PR 1112): layouts re-chosen on the new set, the s124 threshold stated but not digest-bound, the star center, and the host-dependent byte check |
 | [a5-successor-routing/README.md](a5-successor-routing/README.md) | agy Neon red team and the Advisor on routing the A_5 scalar-mutation successor case to Heron r2: routing refuted, tile ranking of the three backends, the case routed to IQM Garnet (owner, 2026-11-30) |
 | [a5-w8-special-fiber-subloci/README.md](a5-w8-special-fiber-subloci/README.md) | Hosted Codex review on the W8 special-fiber sub-loci certificate and H_03 minimal mutation test (PR 1090): synthetic in-memory fixtures for workflow tests and the full-grid fixed normalization C_grid = 20 beside the \|t\| <= 2 campaign normalization C = 10 |
 | [a5-evidence-real-checkout-paths/review-record.md](a5-evidence-real-checkout-paths/review-record.md) | Advisor, hosted Codex and an opencode red team on the a5 kernel generator and rank-locus probes re-pointed at the workspace checkout (PR 1061): the lint scope, the probe import path, the missed make_kernel.py, the restored vb manifest and the arc scripts moved to PR 1064 |
@@ -455,6 +457,7 @@ The [v17 N=16 acceptance review](v17-n16-acceptance/record.md) (pull request 131
 The [Kaggle T4 modgemm review](kaggle-modgemm-t4/record.md) (pull request 1319) records agy and the Advisor on the driver and case before the push, and agy with the free opencode reader on the outcome: six fixed pre-run findings, one refuted, and no outcome finding against the exact mod-p GEMM backends on the T4.
 
 The [floor-edge audit review](floor-edge-audit/reconciliation.md) (pull request 1338) records agy and the free opencode reader on the forward-minus-reversed peak counts at the 30 au floor: both confirmed the record's order and the recomputed counts, and agy's five findings (variant power, the reversed-maximum offset, peak clustering and two truncation-counter defects that change no count) are resolved in the results and the script.
+| [gpt-ada-archive-extension/record.md](gpt-ada-archive-extension/record.md) | agy Neon low and opencode Savant in two passes, then the Advisor, on the archive audit extension, the ds-frontier replay and the three-term ratio of the GPT-Ada crosswalk (PR 1339) |
 
 The [batched GPU reduce review](gpu-batched-reduce/record.md) (pull request 1329) records the review of `GpuBatchedEchelon` and `fiber_rank_v18.py`, whose ranks equal v17 at N = 12 and N = 16.
 
