@@ -33,10 +33,9 @@ credit plan that charged every job up to 2026-11-28. Under seconds a job with ma
 | Iterated job | 1 credit for 8 iterations (fringe job 685945a8, 83 s on sim:belenos); 1.003 credits for 32 iterations of 1500 samples (job b8e2ec0c, 221 s on qpu:belenos) | usage report after the fringe jobs; run record of b8e2ec0c |
 | Seconds charged | `duration_seconds` in the usage report (12 to 18 s per sim job, 13 s for a 10000-shot QPU job, about 10 s per iteration) | usage report |
 
-The job, not the shot, is the cost unit: a 10000-shot QPU job costs 1.01
-credits and a 347113-shot two-photon job 1.35. Everything that puts more
-configurations into one job (iterations, packing) divides the cost; nothing
-that adds shots changes it materially.
+Under the credit plan the job, not the shot, was the cost unit: a 10000-shot QPU
+job cost 1.01 credits and a 347113-shot two-photon job 1.35, so packing more
+configurations into one job divided the cost.
 [quandela-credit-optimization.md](../../runbooks/quandela-credit-optimization.md)
 holds the full billing rule, its per-job evidence and the job-shape timing.
 

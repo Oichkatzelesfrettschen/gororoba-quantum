@@ -11,10 +11,10 @@ by qpu:belenos and qpu:ascella ("The free plan in seconds"). The offer record da
 from 2026-11-30; that this account changed on that day is an inference. Seconds set how much a month holds. The credit tariff below still
 prices `plan` and explains every job up to 2026-11-28.
 
-The credit tariff starts at 1 credit per completed job
+The credit tariff, in force to 2026-11-28, starts at 1 credit per completed job
 plus 1e-6 per billed shot, the shots used capped at its largest iteration's
 `max_shots`, so a case's credits are set by its job count; packing settings
-into the iterations of a few jobs costs an order of magnitude less than one
+into the iterations of a few jobs cost an order of magnitude less than one
 job per setting. This runbook states the measured
 rule, the limits that bound packing, the pitfalls that change what a job
 does, and the arithmetic for planning a case. The price figures are the
@@ -70,7 +70,7 @@ carries `monthly_quota` 200 and a job example priced in credits.
 | sample | one returned outcome that passes the experiment's photon filter |
 | shot | one detection event of at least one photon; with one input photon and `min_detected_photons` 1, shots and samples nearly coincide |
 | `max_samples`, `max_shots` | the per-iteration stopping budgets; the job stops an iteration at whichever it reaches first |
-| credit | the account's billing unit; the Explorer allowance is shared by every platform |
+| credit | the account's billing unit to 2026-11-28; `plan` still prices a case in credits |
 
 ## The billing rule
 
@@ -264,8 +264,8 @@ counts from `start_time`):
   rather than a reference iteration.
 - **Shape rule.** Take k = floor(0.9 x 300 / t) iterations at the measured
   per-iteration time t of the shape, then raise the samples per iteration
-  while the time stays within the margin, since each further sample costs
-  2e-6 credits at h = 2 and almost no time. When the statistical error is
+  while the time stays within the margin, since a one-photon sample adds
+  only 26 us. When the statistical error is
   dominated by something samples do not reduce, such as per-seed compiled-mesh
   error ([strategy.md](../notes/quandela/strategy.md) section 7, "Per-seed
   mesh variance of a share"), spend the iterations on more compilation

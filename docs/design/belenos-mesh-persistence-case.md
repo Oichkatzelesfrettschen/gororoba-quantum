@@ -11,11 +11,12 @@ plan reads the result:
   moved between 75.5 and 90.3 % and transmittance between 4.27 and 5.99 %. The share errors recur with slopes 0.96 to 1.06 and
   correlations 0.975 to 0.995. Within one prepared state, where the seed and the preparation direction differ, the slopes are 0.98 to 1.08
   ([seed_recurrence.json](../evidence/quandela/seed_recurrence.json), exploratory: four seeds under four states on modes 0 and 12).
-- The replay of 2026-11-28 returned the two meshes of belenos_mesh job-16 byte for byte after the outage. Its circuit lights two
+- The [replay of 2026-11-28](belenos-job16-replay-case.md) returned the two meshes of belenos_mesh job-16 byte for byte after the outage. Its circuit lights two
   outputs, so it says nothing about their error.
 - Open: whether a mesh's error of October survives the outage of November and the worker update.
-- The review found two defects to repair before any successor: a bias of the first setting between 0.01 and 0.03 passes the drift gate and can
-  change the reading near its thresholds, and the case text describes a replay after one day.
+- The review found two defects to repair before any successor: a small bias of the first setting (up to about 0.01 on every
+  block, or 0.02 to 0.04 on one block) passes the drift gate and can change the reading near its thresholds, and the case text describes a
+  replay after one day.
 
 The sections below stay as written for the case of 2026-11-06.
 
