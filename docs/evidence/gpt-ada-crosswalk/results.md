@@ -175,8 +175,8 @@ basis triple (e_1, e_2, e_4) has associator 2 e_7 [E]. No other differential on 
 m_1 a derivation of the product. Ungraded, every derivation of O is skew, so m_1^2 = 0 gives m_1^T m_1 = 0 and m_1 = 0. A
 Z grading of O sits in degree 0, because the powers of a homogeneous element of nonzero degree would be nonzero in
 infinitely many degrees, so m_1 of degree 1 is 0. A nontrivial Z/2 grading comes from a Cayley-Dickson doubling
-(Elduque, *Composition algebras and their gradings*, 2009, Theorem 3.2; J. Algebra 207 (1998) 342), so on the division
-algebra O it is H + H e_4 up to automorphism [R]. The odd superderivations of that grading form the zero space
+(Elduque, *Composition algebras and their gradings*, 2009, Theorem 3.2), so on the division algebra O it is H + H e_4 up
+to automorphism [T]. The odd superderivations of that grading form the zero space
 (`octonion_differentials`, exact rank; the quaternions, as control, have a two-dimensional one) [E]. Hence no uncurved A-infinity structure on O, in these three conventions, has the octonion
 product as m_2 [T]. A contraction (p, i, h) with zero differential would also need
 i p = id on A_4, impossible through dimension 8. The poster's barycenter beta u + alpha v is the left Perron vector of
