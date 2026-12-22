@@ -4,8 +4,8 @@
 # Usage: qi_pathion_one_cz_null_submit.sh BACKEND_TYPE_ID SERIES_DIR RUNS_DIR STAMP APPROVAL
 #
 # Each batch is submitted by qi_platform_leased.py submit, which takes the account's submit lease on a hardware backend
-# type, and collected by qi_platform.py collect; a run without QI_SUBMIT_LEASE_COMMAND stops before any write. The
-# submit refuses while the account's last hardware job finished less than the pause ago and reports
+# type, and collected by qi_platform.py collect. Without QI_SUBMIT_LEASE_COMMAND a hardware batch is refused before any
+# write to the service and an emulator batch runs. The submit refuses while the account's last hardware job finished less than the pause ago and reports
 # "wait N more seconds"; this script sleeps that remainder plus one second and retries, at most ten refusals per batch,
 # and stops at the first refusal that names no remainder, the first failed collection or sanity check, and the tenth
 # refusal. One batch is submitted at a time and collected before the next, so at most one batch of the account is
@@ -27,7 +27,7 @@
 # directories stay as they are; the regenerated series runs under a new stamp.
 #
 # QI_PYTHON names the Quantum Inspire interpreter. QI_PLATFORM names a stand-in runner that both submits and collects
-# (tests); it replaces the leased route and the lease command check, so no run that reaches the service sets it.
+# (tests); it replaces the leased route, so no run that reaches the service sets it.
 # SANITY_COMMAND names the per-batch check that takes the run directory last (default: the case generator's --sanity
 # under PYTHON, the bracketed generator's for a series named pathion_one_cz_null_bracketed_*). QI_COLLECT_TIMEOUT sets
 # the seconds one collection waits for its batch (default 3600; a batch still queued at the timeout stops the script
@@ -48,10 +48,6 @@ if [ -n "${QI_PLATFORM:-}" ]; then
 	submit_script=$QI_PLATFORM
 	collect_script=$QI_PLATFORM
 else
-	[ -n "${QI_SUBMIT_LEASE_COMMAND:-}" ] || {
-		echo "QI_SUBMIT_LEASE_COMMAND names no submit lease command" >&2
-		exit 1
-	}
 	submit_script=scripts/qi_platform_leased.py
 	collect_script=scripts/qi_platform.py
 fi

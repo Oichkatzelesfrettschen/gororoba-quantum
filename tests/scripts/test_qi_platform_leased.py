@@ -4,6 +4,7 @@ series script and the interleaved series enter the same lease, each against the 
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import os
@@ -396,6 +397,36 @@ def wave_route(monkeypatch: pytest.MonkeyPatch, http: Http) -> Any:
     return lambda case_dir, type_id: qi_platform_wave.submit(case_dir, type_id, "fixture approval")
 
 
+class OfflineHttp(Http):
+    """A hardware backend type that reads offline, where qi_platform_wave._submit stops after its first read."""
+
+    def request(self, method: str, url: str, **options: Any) -> Response:
+        answer = super().request(method, url, **options)
+        answer.payload |= {"identifier": "fixture", "name": "fixture", "status": "offline"}
+        return answer
+
+
+def test_the_wave_routes_own_submit_builds_the_leased_client(
+    broker: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    source = b"version 3.0\nqubit[1] q\nbit[1] b\nb = measure q\n"
+    (tmp_path / "a.cq").write_bytes(source)
+    row = {"file": "a.cq", "sha256": hashlib.sha256(source).hexdigest()}
+    cases = {"backend": "fixture", "backend_type_id": 7, "nqubits": 1, "shots": 1, "circuits": [row]}
+    (tmp_path / "cases.json").write_text(json.dumps(cases), encoding="utf-8")
+    http = OfflineHttp()
+    route(monkeypatch, http, lambda *_, **__: None)
+
+    def unleased() -> None:
+        raise AssertionError("the submission built a client outside the lease")
+
+    monkeypatch.setattr(qi_platform, "Client", unleased)
+    with pytest.raises(SystemExit, match="is offline"):
+        qi_platform_wave.submit(tmp_path, 7, "fixture approval")
+    same(http.sent, [("GET", "/backend_types/7"), ("GET", "/backend_types/7")])
+    same(words(broker), TAKE_RELEASE)
+
+
 def mcp_route(monkeypatch: pytest.MonkeyPatch, http: Http) -> Any:
     """scripts/qi_mcp_server.py loaded with a stand-in mcp package; qi_submit_case is called as the client calls it."""
 
@@ -535,13 +566,23 @@ def series_script(tmp_path: Path, type_id: int) -> tuple[subprocess.CompletedPro
     return done, log
 
 
-def test_the_series_script_refuses_without_a_lease_command_before_any_call(
+def test_the_series_script_refuses_a_hardware_batch_without_a_lease_command_before_any_write(
     broker: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     no_command(monkeypatch)
     done, log = series_script(tmp_path, 7)
-    same((done.returncode != 0, "QI_SUBMIT_LEASE_COMMAND" in done.stderr), (True, True))
-    same((log.exists(), (tmp_path / "runs").exists()), (False, False))
+    same((done.returncode != 0, "names no lease command" in done.stderr), (True, True))
+    same(logged(log, "call"), [["qi_platform_leased.py", "submit"]])
+    same(logged(log, "request"), [["GET", "/backend_types/7"]])
+
+
+def test_the_series_script_runs_an_emulator_batch_without_a_lease_command(
+    broker: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    no_command(monkeypatch)
+    done, log = series_script(tmp_path, 1)
+    same((done.returncode, done.stderr), (0, ""))
+    same(logged(log, "call"), [["qi_platform_leased.py", "submit"], ["qi_platform.py", "collect"]])
 
 
 @pytest.mark.parametrize(("type_id", "taken"), [(7, TAKE_RELEASE), (1, [])], ids=["hardware", "emulator"])
