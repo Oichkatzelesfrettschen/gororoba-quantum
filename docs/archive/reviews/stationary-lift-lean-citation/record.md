@@ -1,11 +1,13 @@
 # Lean citation of the stationary lift (A5-757): review
 
 Row A5-757 and `docs/evidence/cd-lift-frames/README.md` cite `NewestLiftStationary.lean` of gororoba-math and credit
-Corollary 6.5 of arXiv 0905.2987v1. Tier T2 (`workspace/review_tier.py`: 33 changed lines, a findings ledger).
+Corollary 6.5 of arXiv 0905.2987v1. Tier T2 (`workspace/review_tier.py` with `--pins`: 33 changed lines, a findings ledger, no pinned bytes).
 
 Two readers read f78f7cc53 on one brief of five claims: `agy` on gemini-4-neon-low, and opencode on
 subq-savant-1.4-free at high effort. The second reader had no shell and no access to gororoba-math, so its verdicts on
-the digest and on the Lean statements read unverified.
+the digest and on the Lean statements read unverified. The first reader's wrapper reported a change of the shared
+repository configuration during the run; its state file shows the tracking entries of an unrelated branch alone, so the
+report stands. The brief is [brief.md](brief.md).
 
 | # | Finding | Raised by | Disposition |
 |---|---|---|---|
@@ -19,7 +21,8 @@ the digest and on the Lean statements read unverified.
 | 8 | The normalization of Corollary 6.5 is missing | Savant | Fixed: norms 1/√2 give `|α|² + |β|² = 1` and `|α × β| = 1/2` |
 | 9 | The run ids and the audit have no retained artifact in this repository | Savant | Boundary: the runs are read from the GitHub API; the digest is checked with `git show COMMIT:PATH \| sha256sum` in gororoba-math |
 
-Findings: 9. Fixed 5, boundary 4.
+Findings: 9. Fixed 5 in dc02199bb, boundary 4. The Advisor read dc02199bb and confirmed the nine dispositions; it asked
+for the pin scan, the state file and the ancestry of the cited commit, and each read came back clean.
 
 Checks on the resolved head: `python3 docs/evidence/a5-exceptional-fibers/ledger.py --check` and
 `python3 scripts/check_markdown_links.py` exit 0.
