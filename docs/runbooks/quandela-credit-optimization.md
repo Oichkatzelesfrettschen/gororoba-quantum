@@ -6,16 +6,60 @@ long each job shape takes on `qpu:belenos`. The end-to-end procedure for
 designing, reviewing and running a case is
 [strategy.md](../notes/quandela/strategy.md) section 1b.
 
-The planning tariff starts at 1 credit per completed job
+The free plan is metered in seconds, not credits: 600 QPU seconds a month, shared
+by qpu:belenos and qpu:ascella ("The free plan in seconds"). The offer record dates
+from 2026-11-30; that this account changed on that day is an inference. Seconds set how much a month holds. The credit tariff below still
+prices `plan` and explains every job up to 2026-11-28.
+
+The credit tariff, in force to 2026-11-28, starts at 1 credit per completed job
 plus 1e-6 per billed shot, the shots used capped at its largest iteration's
 `max_shots`, so a case's credits are set by its job count; packing settings
-into the iterations of a few jobs costs an order of magnitude less than one
+into the iterations of a few jobs cost an order of magnitude less than one
 job per setting. This runbook states the measured
 rule, the limits that bound packing, the pitfalls that change what a job
 does, and the arithmetic for planning a case. The price figures are the
 Explorer offer on this account; the live `qd_platforms` row and the portal
 stay the authority, and every written case restates them from
 `qd_platform.py plan`.
+
+## The free plan in seconds
+
+Documented, read 2026-12-22 from Quandela's public offer list and billing help
+([extract](../evidence/quandela/explorer-offer-2026-12-22.json)); the offer
+record dates from 2026-11-30:
+
+| Item | Value |
+|---|---|
+| Free QPU time | 600 s a calendar month, one balance for qpu:belenos and qpu:ascella |
+| Charge | the seconds a job runs; a job reserves time at launch and gets the unused part back, and a failed job gets all of it back |
+| Too little time left | the job cannot be created; the Explorer plan cannot buy time |
+| Unused time | does not carry over |
+| Simulators | consume no time |
+| Job limits | 300 s a job, 1 running, 1 queued, `job_priority` 0 |
+| Jobs or runs a month | no count of jobs or runs is stated; the record still carries `monthly_quota` 200 from the credit plan |
+
+What 600 s hold, with jobs = floor(600 / seconds). Durations are the `duration` of
+retained `results.json` files, except the row marked as an estimate:
+
+| Job shape | Seconds a job | Jobs a month | Source |
+|---|---:|---:|---|
+| A job at the 300 s limit | 300 | 2 | offer record |
+| qpu:belenos, 36 one-photon iterations | about 246 | 2 | estimate at 6.83 s an iteration ([BDSC case](bdsc-qualification-case.md)) |
+| qpu:belenos, 5 six-photon iterations | 213 to 245 | 2 | 97aaf094, 83074d81 and six more |
+| qpu:belenos, 24 one-photon iterations | 144 to 176 | 3 or 4 | a593971c, 8456bb3c and more |
+| qpu:belenos, 10 one-photon iterations | 64 | 9 | a3eb02eb |
+| qpu:belenos, one computation | 14 | 42 | aa4218f1, a5f0a8a4 |
+| qpu:ascella, 96 iterations | 288 to 289 | 2 | d54d0e9d, f27ad639 |
+| qpu:ascella, 72 iterations | 221 to 268 | 2 | fee9dd00, ffb03f3c |
+| qpu:ascella, 64 iterations | 186 to 194 | 3 | 6ef8e8db, 6400527c |
+
+The help text names no reserved amount. If a job reserves its full
+`max_duration`, a month's last job needs 300 s free even when it runs less
+(hypothesis; the next job that starts with less than 300 s left tests it). The
+help text also names no reset hour or zone, and the job token reads no balance:
+the month's use is the change in `duration_seconds` of `qd_usage` for the two
+QPUs since the month began. Conflict in the source: the same offer record still
+carries `monthly_quota` 200 and a job example priced in credits.
 
 ## Vocabulary
 
@@ -26,9 +70,11 @@ stay the authority, and every written case restates them from
 | sample | one returned outcome that passes the experiment's photon filter |
 | shot | one detection event of at least one photon; with one input photon and `min_detected_photons` 1, shots and samples nearly coincide |
 | `max_samples`, `max_shots` | the per-iteration stopping budgets; the job stops an iteration at whichever it reaches first |
-| credit | the account's billing unit; the Explorer allowance is shared by every platform |
+| credit | the account's billing unit to 2026-11-28; `plan` still prices a case in credits |
 
 ## The billing rule
+
+The rule of the credit plan, which charged every job up to 2026-11-28.
 
 Charge per job = 1 + price_per_shot x S, with price_per_shot = 1e-6 on
 qpu:belenos and qpu:ascella and 0 on the simulators, and
@@ -118,9 +164,11 @@ identify the local receipts outside the historical sample above.
 
 Each iteration allows up to 100,000 shots. The largest iteration limit
 caps the billed shots for each job at 100,000. The tariff reproduces the plan
-for both jobs. The observed usage deltas leave settlement unresolved.
-Reserve 2.200 credits across the pair until reconciliation. That amount
-includes the 2.076 estimate. A zero delta does not establish free execution.
+for both jobs. Both jobs ran after the
+offer record of 2026-11-30 and lasted 248 s. The change to seconds is the reading
+that fits both zero deltas (inference: the record's date is its creation, and no
+source dates the change for this account). Count the 248 s against December's
+600 s. The usage totals of 2026-12-22 still show no later credit charge.
 
 ## What bounds packing
 
@@ -155,10 +203,11 @@ photon filter):
 - credits = J (1 + 1e-6 h n) on a QPU, J on a simulator;
 - seconds = J k t(n) on qpu:belenos.
 
-Because the per-shot term is small next to the 1 credit per job, the
-optimum fills each job with as many iterations as the duration allows and
-then spends the remaining seconds on samples, which buy statistical power
-at 2e-6 credits per sample.
+The seconds are the budget. An iteration costs about 6.3 s before its first
+sample and 26 us for each one-photon sample, so a case with few iterations and
+many samples buys the most statistics per second, and a case with many settings
+pays mainly for its iterations. Under the credit rule the optimum was the
+fullest possible job, since each job cost 1 credit.
 
 ## Job shape on qpu:belenos
 
@@ -215,8 +264,8 @@ counts from `start_time`):
   rather than a reference iteration.
 - **Shape rule.** Take k = floor(0.9 x 300 / t) iterations at the measured
   per-iteration time t of the shape, then raise the samples per iteration
-  while the time stays within the margin, since each further sample costs
-  2e-6 credits at h = 2 and almost no time. When the statistical error is
+  while the time stays within the margin, since a one-photon sample adds
+  only 26 us. When the statistical error is
   dominated by something samples do not reduce, such as per-seed compiled-mesh
   error ([strategy.md](../notes/quandela/strategy.md) section 7, "Per-seed
   mesh variance of a share"), spend the iterations on more compilation
@@ -273,7 +322,8 @@ credits more.
   from the record, Perceval treats any requested mitigation as unknown to
   the server and runs its correction on the client, splitting the job into
   sub-computations.
-- **Simulator jobs are not free.** A completed sim:belenos job costs 1 credit; a
+- **Simulator jobs.** A completed sim:belenos job cost 1 credit to 2026-11-28 and
+  consumes no time under the present plan; it still waits for an approved case. A
   local Perceval SLOS run of the same experiment costs nothing and checks
   the circuit's ideal output.
 - **The shot budget caps the bill of an iterated job.** A job pays the
@@ -284,13 +334,12 @@ credits more.
 
 ## Before a submission
 
-1. Compute J, credits and seconds with the arithmetic above from the live
-   price and duration limit.
+1. Compute J and its seconds with the arithmetic above, and compare them with
+   what is left of the month's 600 s. A case that needs more spans months.
 2. Run the circuits locally (`bdsc_cases.py --local` for the BDSC case) so
-   no credit is spent finding a construction error.
+   no QPU time is spent finding a construction error.
 3. Run `qd_platform.py plan` and read its credit ceiling, payload version
    basis and body before the written case.
-4. Compare `qd_usage` before and after each job. A discrepancy with the
-   tariff leaves settlement open. Reserve the approved ceiling until a
-   dated statement or the portal confirms the charge. Check remaining
-   credit independently before planning another submission.
+4. Read `qd_usage` before and after each job: the growth of `duration_seconds`
+   on the QPU is the time charged. A growth of `credits` or `free_credits`
+   departs from the seconds plan and stops further submissions.

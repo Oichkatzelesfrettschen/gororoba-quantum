@@ -8,7 +8,7 @@ no repository file except your report. You run without a sandbox: run computatio
 Computation allowed:
 - **Build host (this machine).** At most one Singular or Python computation of yours at a time, under 8 GiB, in
   /tmp/codex-a5-final/. The session's own jobs are running here; never signal a process you did not start.
-- **Windows workstation laptop.** Reached as `ssh ALIENWARE 'wsl -e sh -c "..."'`; PowerShell expands `$` on the way,
+- **Windows workstation laptop.** Reached as `ssh XXXXXXXXX 'wsl -e sh -c "..."'`; PowerShell expands `$` on the way,
   so upload a script file and run it. At most 8 threads and 12 GiB there, in ~/a5/codex-final/. Its tmux sessions
   `vbd7`, `vbladder` and `vblevers` are the session's runs: read their outputs under ~/a5/engine/v13/out and
   ~/a5/probes/vb-levers/, never stop them.

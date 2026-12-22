@@ -53,7 +53,7 @@ All batches of these cases ran, and their runs are on main. None owes retention.
 
 Fourteen `origin/archive/*` branches exist; two of them touch Tuna-17 Quantum Inspire paths, and neither holds a case file outside main's history.
 
-- `archive/alienware-20261117/z46-pr944` is an ancestor of main. Its `circuits/` layout is reachable from history.
+- `archive/xxxxxxxxx-20261117/z46-pr944` is an ancestor of main. Its `circuits/` layout is reachable from history.
 - `qi-null-phase-scan-case` and `qi-null-rotation-scan-phase-refit` carry edits that main already holds: an empty diff and an identical blob.
 
 Each "never submitted" row reads absent from the retained runs of main and from the lab host's run directories; the
