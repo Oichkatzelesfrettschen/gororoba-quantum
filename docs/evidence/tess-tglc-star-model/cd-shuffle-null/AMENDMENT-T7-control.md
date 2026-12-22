@@ -13,4 +13,8 @@ Results of the revised controls (M = 16, 210 pairs):
 - C1, the flip of s[3][5] (t7_associator.py --flip35): 29 mismatches. It fails, as predicted.
 - C2, the random table, run as a scratch copy so no tracked file carries a non-QRNG seed: 182 mismatches. It fails, as predicted.
 
+C2 rerun with a QRNG seed (written 2026-12-22T17:17:37.011Z, before it ran): the tracked option `t7_associator.py --random` seeds numpy's default_rng with 43195, index 519 of docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json (allocated in docs/evidence/qrng_seeds/allocations.json), and replaces every entry off row 0 and column 0 by a +-1 draw. Predicted: more than 0 mismatches at M = 16. A count of 0 would mean the random table, like the transpose, fails to fail.
+
+Result of the C2 rerun (M = 16, 210 pairs): 191 mismatches. It fails, as predicted; the seed-0 scratch count of 182 above stays as the first run's record.
+
 Verdict: the check can fail. The claim holds as a finite exact check at M = 16 to 1024, with 0 mismatches at every level. It is unproved, and the fresh levels 512 and 1024 were predicted before they ran.

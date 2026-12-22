@@ -21,7 +21,7 @@ invariant under transposition (AMENDMENT-T7-control.md) and under a basis sign c
 eps_(a xor b) s(a, b): `t7_associator.py --twist`, which negates e_3, e_5, e_6, e_9 and e_12 and so changes 138
 table entries at M = 16 and 858 at M = 64, also gives 0 mismatches (exploratory, run after the record). The flip35
 control (29 mismatches, `t7_associator.py --flip35`) shows that the check rejects a table that is not such a twist;
-the random-table control (182) ran from a scratch copy with seed 0 and is not reproducible from the tracked script.
+the random-table control first ran from a scratch copy with seed 0 (182 mismatches); its tracked rerun, `--random` with QRNG seed 43195 (index 519 of docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json), gives 191 mismatches at M = 16. The per-a checks run through parallel.ordered_map, and the M = 256, 512 and 1024 replays on that path give the retained pair counts (64770, 260610, 1045506) with 0 mismatches.
 M = 256 lay inside the exploratory range of the prediction; the fresh levels are 512 and 1024. T7 is a replay of a proved
 statement, not evidence for an open one.
 
