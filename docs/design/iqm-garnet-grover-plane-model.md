@@ -205,7 +205,7 @@ unsupported runtime). The case now carries mark 011 arms, whose contrast with ma
   `docs/evidence/iqm-garnet-grover-positions/` live on other branches and were not read.
 - Cross-platform: the Tuna-17 interleaved characterization
   (`docs/notes/quantum_inspire/tuna17-interleaved-characterization-2026-11-20.md`) measured a fringe offset of +0.027 +- 0.008 rad
-  on q12 and a drive-and-readout context dependence on 15 qubits. The record shows that coherent offsets of a few hundredths
+  on q12 and flagged drive-and-readout contrasts on 15 qubits, unresolved between drive context and job-to-job scatter. The record shows that coherent offsets of a few hundredths
   of a radian occur on a different superconducting device; no translation to a Garnet CZ phase is valid (other gates,
   other calibration, other readout), so it is a plausibility statement only. IBM Heron records
   (`docs/notes/ibm_quantum/`) were not read in this round and carry no stated translation.

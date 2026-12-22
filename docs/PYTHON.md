@@ -259,7 +259,7 @@ Source: package metadata and imports read on the compute workstation and the bui
 | Provider MCP servers | mcp | `scripts/*_mcp_server.py` | provider guides |
 | Kaggle control, browser checks | kaggle, kagglesdk, requests; playwright, selenium | kernel push and status; rendered-viewer and session checks | [kaggle/README.md](notes/kaggle/README.md), [ci/requirements-browser.txt](../ci/requirements-browser.txt) |
 | AWS service calls and local stand-ins | host AWS packages | a build-host client, a console script, or a local stand-in named in the package note | [python-packages.md](notes/aws/python-packages.md), [aws/README.md](notes/aws/README.md) |
-| Process pools | `gororoba_quantum/parallel.py` | every CPU-bound loop over independent items; dask and joblib stay unused | below |
+| Process pools | `gororoba_quantum/parallel.py` | every CPU-bound loop over independent items, except one recorded under the 100 ms floor of `ci/AGENTS.md`; dask and joblib stay unused | below |
 
 A gate that needs a library outside the pin files retains its output with
 `--out` and checks that output with the pinned stack, as core-489 does for
