@@ -66,12 +66,12 @@ The searches found no Hopf-type structure on the sedenion or higher unit loops b
 | nullity(e_a + i e_b) = D/2 - nullity(e_a + e_b) for two-term operands (A5-629) | every dimension: the sector split of singular_sector_dynamics.md read on S+ and S- | all 465 pairs of A_5 |
 | Gram identity, spectrum, determinant, so(6,1) relations, kernel frame, covariance on the A_5 slice (A5-612 to A5-615) | yes for that slice: polynomial or matrix identities checked exactly | the A_5 slice only |
 | nullity >= 12 on the Euclidean cone (A5-623) | yes, over fields of characteristic 0 or above 32 | equality at two primes, seven Q(i) points, six other imaginary quadratic fields and 10 Q_p points (A5-635) |
-| Disjoint stars imply the so(m,1) relations (A5-617) | the sufficient direction | the converse on 51 slices and the families |
+| Disjoint stars imply the so(m,1) relations (A5-617) | the sufficient direction; the converse is false at dimension 16 (A5-768) | the converse on 51 full slices, the families and the three-dimensional sub-slices of A_5 |
 | The two families carry so(m,1) (A5-618, A5-626, A5-636, A5-637) | every n: the commutation-set lemma (L_a and L_tau commute exactly on T u (T ^ a ^ tau)) from the cd_sign recursion ([family proof](../evidence/a5-null-slice-family-proof/README.md)), then disjoint stars | lemma at n = 4 to 12; the first family: direct relations to 4096; the octonion-space family: direct relations to 4096 |
 | Octonion-space covariance algebra is G_2 for every n >= 6 (A5-642) | derivation extension (inside); four anchor cosets with n-independent signs (outside) | anchor tables and block signs n = 6 to 12; full coset intersection n = 6 to 10 |
 | Left tables of A_n generate M_(2^n)(Q) for n >= 3 (A5-633) | from scalar commutant and closure under transposition | commutant n = 1 to 10 |
 | (D - 2)(D - 4)(D + 6)/2 non-associating ordered basis triples (A5-634, A5-649) | every D: Theorem 1 of [cd_associator_defect_census.md](../notes/topics/cd_associator_defect_census.md) (2026-10-22); a second derivation through Proposition 4.5 of Albuquerque and Majid gives N(2D) = 4(D - 1)(D - 2)(D + 3) from N(D) ([census](../evidence/a5-left-table-census/README.md) statement 3) | D = 4 to 1024; phi = 1 off the generic triples to D = 64 |
-| Envelope M_16(R) and Cl(0,8) of the seven slice tables (A5-624, A5-625) | the A_5 slice (exact ranks) | dimension 32 only; other levels unchecked |
+| Envelope M_16(R) and Cl(0,8) of the seven slice tables (A5-624, A5-625) | the A_5 slice (exact ranks); at dimension 16 the algebra is M_4(C), the image of Cl(0,5) ([level doubling](../evidence/a5-level-doubling/README.md)) | dimensions 16 and 32; higher levels unchecked |
 | Two-term strata 15, 84, 126 and the strut criterion (A5-627) | A_5 (exhaustive) | other dimensions unchecked |
 
 ## Hardware observables for the complex strata

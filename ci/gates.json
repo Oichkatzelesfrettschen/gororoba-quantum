@@ -5353,6 +5353,17 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_level_doubling_checks.py --check docs/evidence/a5-level-doubling/result.json",
+      "name": "core-a5-level-doubling",
+      "seconds": 11.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-level-doubling/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_nullity_transitions.py --check docs/evidence/a5-nullity-transitions/result.json",
       "name": "core-a5-nullity-transitions",
       "seconds": 1000.0,

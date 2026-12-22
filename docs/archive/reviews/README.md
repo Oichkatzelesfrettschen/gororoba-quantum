@@ -20,6 +20,7 @@ repository-relative; a branch name stands for its worktree.
 | [cd_level_folds checked modulus](cd-levels-checked-modulus/README.md) | OddPrime: the primality test once per field |
 | [stiefel_pfaffian_identity twelve-base bound](stiefel-miller-rabin-bound/README.md) | Miller-Rabin docstring bound and the refuted pseudoprime finding |
 | [Codex review shared scripts](codex-review-shared-scripts/record.md) | The guide and runbooks run the scripts of gororoba-infrastructure |
+| [Code Review Rules](code-review-rules/record.md) | The section of the guide that the hosted review reads, its baseline and its test |
 | [Guide skill name](guide-skill-name/record.md) | The guide names the skill that holds the CI lane rule |
 | [TESS detector falsification](tess-detector-falsification/record.md) | Huber detector, unit-flux GLS, gap rule and the sector 19 blind search |
 | [Remote-crop ePSF templates](remote-epsf-template/record.md) | Bracketing crops, the field gate, binned injection reference and density bias |
@@ -467,9 +468,11 @@ The [batched GPU reduce review](gpu-batched-reduce/record.md) (pull request 1329
 
 The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull request 1343) records agy and the free opencode reader on the digit and accumulator bounds that `modular_echelon_gpu.py` states, each checked against the Lean source it cites.
 | [left-table-lean-citations/record.md](left-table-lean-citations/record.md) | agy Neon low and opencode Savant, then the Advisor, on the Lean citations of the left-table census: why the F_p instance is the published envelope theorem (PR 1351) |
+| [two-term-doubling-lean-citation/record.md](two-term-doubling-lean-citation/record.md) | agy Neon low and opencode Savant, then the Advisor, on ledger rows A5-177 and A5-262: the Lean citations of the two-term doubling rule and its failure in characteristic 2 (PR 1365) |
 | [qi-submit-routes-lease/record.md](qi-submit-routes-lease/record.md) | agy Neon low, opencode Savant and Nemotron, then the Advisor, read the four Quantum Inspire submit routes that take the account submit lease; the wording for the Ry emulator, the refusal of a second take and one test were corrected; pull request 1357 |
 | [anticommuting-units/record.md](anticommuting-units/record.md) | agy Neon low and opencode Savant, then the Advisor, on the count of maximal unit sets, the two-term criterion at every level and the vanishing differentials on O (PR 1347) |
 | [annihilator-differential/record.md](annihilator-differential/record.md) | agy Neon low and opencode Savant, then the Advisor, on the maps P L_b (I - P) of a sedenion annihilator and the first dense-equation batch of the archive audit (PR 1355) |
 | [norm-multiplicative-citation/record.md](norm-multiplicative-citation/record.md) | agy Neon low and opencode Savant, then the Advisor, on citing the Lean proofs of the norm-multiplicative bound in the crosswalk (PR 1354) |
 | [parallel-rule-floor/record.md](parallel-rule-floor/record.md) | agy Neon low and opencode Savant, then the Advisor, on the 100 ms floor of the process-pool rule (PR 1356) |
 | [lean-two-term-and-null-cone-citations/record.md](lean-two-term-and-null-cone-citations/record.md) | agy Neon low and opencode Savant, then the Advisor, on citing the Lean two-term law and split null-cone rule in rows A5-629 to A5-631 and A5-766 (PR 1361) |
+| [a5-level-doubling/review.md](a5-level-doubling/review.md) | agy Neon low and opencode Savant on the pair rule, the pencil doubling, the slice at dimension 16 and the star criterion (PR 1362) |
