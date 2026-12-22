@@ -1393,6 +1393,22 @@ def null_pass(world, family, scorers, offsets, log=print, limit=None, data_dir=N
     return {"maxima": best, "where": where, "at_max": at_max, "data": data_best}
 
 
+def outcome_class(p, s59, s73, pct, point_like, finite):
+    """The exclusive outcome of the records: noise above p 0.01; a discovery at p 0.001 or below with both sector
+    scores positive and at or above their null 95th percentiles, both stamps point-like and at least 999 finite null
+    realizations; a follow-up target otherwise."""
+    standard = bool(
+        p <= 0.001
+        and s59 > 0
+        and s73 > 0
+        and s59 >= pct[59]
+        and s73 >= pct[73]
+        and all(point_like.values())
+        and finite >= 999
+    )
+    return "noise" if p > 0.01 else ("discovery" if standard else "follow-up target")
+
+
 def p_value(observed, maxima):
     m = np.asarray(maxima, np.float64)
     m = m[np.isfinite(m)]
@@ -1616,16 +1632,7 @@ def score_cmd(root: Path, famdir: Path, ref: str):
         widths[sector] = stamp_width(residual, variance, track)
         iv = interval[sector]
         point_like[sector] = bool(iv is not None and iv[0] <= widths[sector] <= iv[1])
-    standard = bool(
-        p <= 0.001
-        and s59 > 0
-        and s73 > 0
-        and s59 >= pct[59]
-        and s73 >= pct[73]
-        and all(point_like.values())
-        and finite >= 999
-    )
-    outcome = "noise" if p > 0.01 else ("discovery" if standard else "follow-up target")
+    outcome = outcome_class(p, s59, s73, pct, point_like, finite)
     secondary = {}
     for name in ("S59only", "S73only"):
         v, where = meta["data"][name]

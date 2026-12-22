@@ -401,6 +401,21 @@ class ScoreTest(unittest.TestCase):
             self.assertAlmostEqual(score["p"], 1.0 / 41.0)
             self.assertGreater(meta["rejected_fraction"] + 1, 0)
 
+    def test_outcome_needs_999_finite_realizations_and_every_condition(self):
+        pct, point = {59: 1.0, 73: 1.0}, {59: True, 73: True}
+        self.assertEqual(cs.outcome_class(0.001, 2.0, 2.0, pct, point, 999), "discovery")
+        self.assertEqual(cs.outcome_class(0.001, 2.0, 2.0, pct, point, 998), "follow-up target")
+        self.assertEqual(cs.outcome_class(0.001, 2.0, 0.5, pct, point, 1000), "follow-up target")
+        self.assertEqual(cs.outcome_class(0.001, 2.0, -2.0, {59: 1.0, 73: -3.0}, point, 1000), "follow-up target")
+        self.assertEqual(cs.outcome_class(0.001, 2.0, 2.0, pct, {59: True, 73: False}, 1000), "follow-up target")
+        self.assertEqual(cs.outcome_class(0.002, 2.0, 2.0, pct, point, 1000), "follow-up target")
+        self.assertEqual(cs.outcome_class(0.0101, 9.0, 9.0, pct, point, 1000), "noise")
+
+    def test_p_value_skips_unfinished_realizations(self):
+        maxima = np.array([1.0, 2.0, np.nan, 3.0, np.nan])
+        self.assertAlmostEqual(cs.p_value(2.5, maxima), 2.0 / 4.0)
+        self.assertEqual(int(np.count_nonzero(np.isfinite(maxima))), 3)
+
     @pytest.mark.audit
     def test_pure_noise_p_values_are_uniform(self):
         ps = []
