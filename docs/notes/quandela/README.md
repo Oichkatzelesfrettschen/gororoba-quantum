@@ -225,7 +225,7 @@ records the dashboard route, browser probe and limits of the available count.
 
 ## Explorer plan, credits and notebooks
 
-Since 2026-11-30 the free Explorer plan gives 600 QPU seconds a month, shared by
+The free Explorer plan (offer record of 2026-11-30) gives 600 QPU seconds a month, shared by
 `qpu:belenos` and `qpu:ascella`, and credits no longer pay for jobs. The
 [billing guide](../../runbooks/quandela-credit-optimization.md#the-free-plan-in-seconds)
 holds the rules, the sources and how many jobs a month fits. The credit figures
@@ -268,7 +268,7 @@ rather than drawing fractional credits at the physical shot rate (1e-06 credits/
 billing zero credits. The same report gives `qpu:ascella` 36.6056 free credits across 38
 jobs (0.963 per job), so no per-job base of 1.0 plus a shot tariff fits the physical
 platform's total either. The precise contractual simulator tariff remains
-unresolved for that period; since 2026-11-30 the offer record marks simulators as consuming no time.
+unresolved for that period; the offer record of 2026-11-30 marks simulators as consuming no time.
 
 ## Platforms
 

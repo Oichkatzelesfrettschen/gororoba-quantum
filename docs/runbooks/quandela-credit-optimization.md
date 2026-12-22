@@ -6,9 +6,9 @@ long each job shape takes on `qpu:belenos`. The end-to-end procedure for
 designing, reviewing and running a case is
 [strategy.md](../notes/quandela/strategy.md) section 1b.
 
-Since 2026-11-30 the free plan is metered in seconds, not credits: 600 QPU
-seconds a month, shared by qpu:belenos and qpu:ascella ("The free plan in
-seconds"). Seconds set how much a month holds. The credit tariff below still
+The free plan is metered in seconds, not credits: 600 QPU seconds a month, shared
+by qpu:belenos and qpu:ascella ("The free plan in seconds"). The offer record dates
+from 2026-11-30; that this account changed on that day is an inference. Seconds set how much a month holds. The credit tariff below still
 prices `plan` and explains every job up to 2026-11-28.
 
 The credit tariff starts at 1 credit per completed job
@@ -35,8 +35,8 @@ record dates from 2026-11-30:
 | Too little time left | the job cannot be created; the Explorer plan cannot buy time |
 | Unused time | does not carry over |
 | Simulators | consume no time |
-| Job limits | 300 s a job, 1 running, 1 queued, lowest priority |
-| Jobs or runs a month | no stated count; seconds are the only monthly limit |
+| Job limits | 300 s a job, 1 running, 1 queued, `job_priority` 0 |
+| Jobs or runs a month | no count of jobs or runs is stated; the record still carries `monthly_quota` 200 from the credit plan |
 
 What 600 s hold, with jobs = floor(600 / seconds). Durations are the `duration` of
 retained `results.json` files, except the row marked as an estimate:
@@ -48,7 +48,7 @@ retained `results.json` files, except the row marked as an estimate:
 | qpu:belenos, 5 six-photon iterations | 213 to 245 | 2 | 97aaf094, 83074d81 and six more |
 | qpu:belenos, 24 one-photon iterations | 144 to 176 | 3 or 4 | a593971c, 8456bb3c and more |
 | qpu:belenos, 10 one-photon iterations | 64 | 9 | a3eb02eb |
-| qpu:belenos, one computation | 13 to 15 | 40 to 46 | aa4218f1, a5f0a8a4 |
+| qpu:belenos, one computation | 14 | 42 | aa4218f1, a5f0a8a4 |
 | qpu:ascella, 96 iterations | 288 to 289 | 2 | d54d0e9d, f27ad639 |
 | qpu:ascella, 72 iterations | 221 to 268 | 2 | fee9dd00, ffb03f3c |
 | qpu:ascella, 64 iterations | 186 to 194 | 3 | 6ef8e8db, 6400527c |
@@ -321,7 +321,7 @@ credits more.
   the server and runs its correction on the client, splitting the job into
   sub-computations.
 - **Simulator jobs.** A completed sim:belenos job cost 1 credit to 2026-11-28 and
-  consumes no time since 2026-11-30; it still waits for an approved case. A
+  consumes no time under the present plan; it still waits for an approved case. A
   local Perceval SLOS run of the same experiment costs nothing and checks
   the circuit's ideal output.
 - **The shot budget caps the bill of an iterated job.** A job pays the

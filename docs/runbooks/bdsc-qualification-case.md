@@ -502,3 +502,11 @@ the four directories under that tree for the plan (the estimate is 264.24 s per 
 `scripts/bdsc_diagnostic_v2_analysis.py --case results/quandela/cases/bdsc_diagnostic_v2_qpu_belenos/case.json` for
 `--matched-check`, `--admit-only` and the readout, and no new draw. A change to any bound source needs a rebuild of
 the tree, because each manifest binds the digests of `SOURCES` in the builder.
+
+**Status of version 2: closed without a job (owner, 2026-12-22, after an analysis of the stored runs).** Its three tests are
+decided on retained data with the stray clicks of mode 5 removed. `seed_superposition`, `seed_common` and
+`seed_interaction` read resolved under both treatments of that mode, on the diagnostic runs
+([bdsc_stray_mode_veto.json](../../results/quandela/bdsc_stray_mode_veto.json)) and on the stationarity runs
+([bdsc_stationarity_readout_pinned.json](../../results/quandela/bdsc_stationarity_readout_pinned.json)), and the branch reads
+`seed-interaction`. Six slots would sharpen effects that four slots resolve already. The four jobs would take about 984 s of a
+free plan of 600 s a month, and the stored manifests no longer match their bound sources.

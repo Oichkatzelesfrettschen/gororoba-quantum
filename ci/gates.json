@@ -4406,6 +4406,16 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/quandela/seed_recurrence.py --check",
+      "name": "core-belenos-seed-recurrence",
+      "seconds": 5.0,
+      "replays": [
+        "docs/evidence/quandela/seed_recurrence.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/qi_tuna17_interleaved_cases.py --analyze \"${TMPDIR:-/tmp}/interleaved-analysis.json\" results/quantum_inspire/runs/2026-11-19T1735Z-t17-characterization_interleaved_tuna_17-* --prediction results/quantum_inspire/cases/characterization_interleaved_tuna_17/prediction.json && cmp \"${TMPDIR:-/tmp}/interleaved-analysis.json\" results/quantum_inspire/characterization_interleaved_tuna_17_analysis.json && \"$PYTHON\" -B -W error docs/evidence/qi-tuna17-interleaved-rounds/round_fits.py \"${TMPDIR:-/tmp}/interleaved-round-fits.json\" && cmp \"${TMPDIR:-/tmp}/interleaved-round-fits.json\" docs/evidence/qi-tuna17-interleaved-rounds/round_fits.json && \"$PYTHON\" -B -W error docs/evidence/qi-tuna17-interleaved-rounds/q12_batches.py \"${TMPDIR:-/tmp}/interleaved-q12-batches.json\" && cmp \"${TMPDIR:-/tmp}/interleaved-q12-batches.json\" docs/evidence/qi-tuna17-interleaved-rounds/q12_batches.json && \"$PYTHON\" -B -W error docs/evidence/qi-tuna17-interleaved-rounds/hypothesis_tests.py --self-test && \"$PYTHON\" -B -W error docs/evidence/qi-tuna17-interleaved-rounds/hypothesis_tests.py \"${TMPDIR:-/tmp}/interleaved-hypothesis-tests.json\" && cmp \"${TMPDIR:-/tmp}/interleaved-hypothesis-tests.json\" docs/evidence/qi-tuna17-interleaved-rounds/hypothesis_tests.json && \"$PYTHON\" -B -W error docs/evidence/qi-tuna17-interleaved-rounds/circuit_repeats.py \"${TMPDIR:-/tmp}/interleaved-circuit-repeats.json\" && cmp \"${TMPDIR:-/tmp}/interleaved-circuit-repeats.json\" docs/evidence/qi-tuna17-interleaved-rounds/circuit_repeats.json && \"$PYTHON\" -B -W error docs/evidence/qi-tuna17-interleaved-rounds/readout_context.py \"${TMPDIR:-/tmp}/interleaved-readout-context.json\" && cmp \"${TMPDIR:-/tmp}/interleaved-readout-context.json\" docs/evidence/qi-tuna17-interleaved-rounds/readout_context.json",
       "name": "core-qi-tuna17-interleaved-replay",
       "seconds": 10.0,

@@ -36,7 +36,7 @@ Two further readings of the same batches ([readout_context.json](../../evidence/
 `readout_context.py` beside it) bound two rival explanations:
 
 - Readout of the neighbors alone: with the other class prepared in 1 right before readout, a qubit prepared in 0 moves by at
-  most 0.020 (q15). Each of the 27 flags is at least 3.4 times the shift of its qubit. The batch holds no circuit with every
+  most 0.020 (q15). The preparing pulses run in that circuit too, so the figure bounds both effects together. Each of the 27 flags is at least 3.4 times the shift of its qubit. The batch holds no circuit with every
   qubit in 1, so the shift of a qubit prepared in 1 stays unmeasured.
 - Job order: queue order and finish order agree in all 30 batches of the series, and each job enters the queue 0.03 to
   0.24 s after the previous one finishes.

@@ -18,7 +18,8 @@ record them:
 
 Read again on 2026-12-22 from the public dashboards: Tuna-9 shows calibration series again since 2026-12-02, and
 Tuna-17 reads offline with empty panels. That answers the first question of the earlier draft, whether the data would
-return, so the text below keeps the other two (owner, 2026-12-22).
+return, for Tuna-9 alone. The dashboard itself will show the return for Tuna-17, so the text below keeps the other two
+questions (owner, 2026-12-22).
 
 ## Text
 
