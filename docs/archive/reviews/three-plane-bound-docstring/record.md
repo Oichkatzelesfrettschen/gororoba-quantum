@@ -19,3 +19,9 @@ rows before it refused with a spent free limit).
 
 The run script reported a changed tree for the agy run: the change is the reader's own report file, which the checkout
 did not ignore, and `git status` shows no other.
+
+## Citation
+
+The docstring cites the merge commit of gororoba-math pull request 380, `eef190f10`, whose Lean source has the stated
+sha256. The full Lean gate (`sh ci/check.sh`) passed on the same tree and is posted there as `lean-full-gate`; this pull
+request merges after the `rocq` run of that commit is green, which makes it a fully gated commit of `main`.

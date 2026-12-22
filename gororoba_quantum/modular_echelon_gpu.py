@@ -22,7 +22,7 @@ the weighted sum stays below 130 p, both inside INT32.
 Proof. Lean checks, for 2 <= p <= 32513, the digit range and its limit 32513, the accumulator bound, the recombination
 inside INT32, the entry of one chunk and the entry over all chunks (`split_bound`, `int8_iff`, `acc_bound`,
 `combine_int32`, `kernel_product`, `mmEntry_eq` of `ThreePlane`): gororoba-math,
-lean/GororobaMath/Algebra/ThreePlaneDigits.lean at commit 137a92b35, sha256
+lean/GororobaMath/Algebra/ThreePlaneDigits.lean at commit eef190f10, sha256
 bb231ee130496ea200721de8e2c7375f9d909f2c5a61ae015959a83549401d0d. The elimination on top of the product is compared
 with FLINT, not proved.
 """
