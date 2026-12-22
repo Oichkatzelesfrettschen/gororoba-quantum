@@ -28,6 +28,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[2] / "gororoba_quantum"))
 
 import gls_forced_recovery as gfr  # noqa: E402
+
 import parallel  # noqa: E402
 from tess.dyadic_calibration import ivw_matched_amplitude  # noqa: E402
 from tess.gls_photometry import gls_matched_patch, gls_patch_amplitude  # noqa: E402
