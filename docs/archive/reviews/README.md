@@ -276,7 +276,6 @@ repository-relative; a branch name stands for its worktree.
 | [cataldo-kappa-uniform-stop/record.md](cataldo-kappa-uniform-stop/record.md) | codex gpt-6.2-sol high and agy Neon high, then the Advisor, on the stop report of the outer data uniform in kappa: obstructions of the remainder bound and the far side of C*, a finer kernel sample and its k = 0 limit |
 | [wheel-elimination-kinds/README.md](wheel-elimination-kinds/README.md) | agy Neon low and opencode subq-savant-1.4-free (T2 pair), then the grok session counsel, on the elimination kind theorem of `wheel_algebra.solve`: the leading-minor dichotomy, the positive semidefinite split on the first zero pivot, and the exact-rational boundary |
 | [draft-fast-checks/record.md](draft-fast-checks/record.md) | agy Neon low, opencode Savant, the Advisor and a hosted Codex round on running the test and arm jobs once a pull request is ready |
-||||||| a1f6f57e6
 | [wheel-common-meadow/record.md](wheel-common-meadow/record.md) | agy Neon low twice, opencode Savant, the Advisor and a hosted Codex round on the zero-pivot split of `wheel_algebra.solve` for every square matrix and its comparison with elimination over a common meadow |
 
 The [Tuna projector campaign review](tuna-projector-campaign-review.md) and its
