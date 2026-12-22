@@ -23,7 +23,7 @@ Cayley-Dickson sign table: left multiplication by a basis unit, read as an opera
 | Test | Record | State |
 |---|---|---|
 | T1 sign matrix Hadamard, T3 constant-source leakage | [prediction](PREDICTION-T1-T3.md), [result](RESULT-T1-T3.md) | T1 holds; T3 leakage exactly 0 (mechanism above) |
-| T4 shuffle maxima against the reversed pass, CCD 3 V4 | [prediction](PREDICTION-T4.md), [pilot amendment](AMENDMENT-T4-pilot.md) | pilot running |
+| T4 shuffle maxima against the reversed pass, CCD 3 V4 | [prediction](PREDICTION-T4.md), [pilot amendment](AMENDMENT-T4-pilot.md), [pilot result](RESULT-T4-pilot.md), [script](t4_analyze.py) | pilot: signed prediction (runs lower) fails at 0.562; unsigned 0.656 inconclusive; full set decides |
 | T5 two-term realizations against the zero-divisor corpus (exact) | [prediction](PREDICTION-T5.md), [result](RESULT-T5.md), [script](t5_two_term.py) | holds: the 42 zero-divisor pairs fail, the 63 others are orthogonal |
 
 The four prediction and amendment files were written in the session scratch before the runs they govern (their
