@@ -10,6 +10,7 @@ hardware backend type. Tier T3 (hardware submission code). The usage notes hold 
 |---|---|---|
 | agy, gemini-4-neon-low | 5fd62582a | 0; nine claims held |
 | opencode, subq-savant-1.4-free (Go), high | 5fd62582a | 6; static reading only, base revision not readable |
+| opencode, nemotron-3.5-lightning-free (Zen), chosen by the owner as the further T3 reader | ea5fdf8c1, with this record | 0 new; confirms dispositions 1 to 6 |
 
 ## Findings of the second reader
 
@@ -22,5 +23,7 @@ hardware backend type. Tier T3 (hardware submission code). The usage notes hold 
 | 5 | The interleaved series retries on any "N more" text, not on the two known messages | Boundary: every attempt repeats the idle read, and a run directory with a checkpoint and no receipt stops the series, so a retry cannot submit twice |
 | 6 | `docs/state/plans/tuna-readout-mapping-identifiability.json` pins a digest of `qi_mcp_server.py` | Refuted as a live pin: the plan names c289af0d at revision 55b6dcb88, and `main` already holds 10ac8919 before this change |
 
-The reader could not run the tests on the base revision. With `main`'s `qi_platform_wave.py` in place, three wave lease tests
+The first 16 hexadecimal digits of each edited file's sha256 on `main` appear in no tracked file of `main` (`git grep`).
+
+The second reader could not run the tests on the base revision. With `main`'s `qi_platform_wave.py` in place, three wave lease tests
 fail on the missing lease take or the unleased client, none on an import.
