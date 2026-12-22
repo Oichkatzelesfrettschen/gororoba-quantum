@@ -51,9 +51,18 @@ subgroups H != K the flats are not parallel, and the control finds odd blocks at
   gives the reason and removes the need for a census at any higher level.
 - **A checksum.** One wrong sign in a block of a compiled operator makes the product -1 and moves the block to an excluded class,
   whichever entry it is. Two wrong signs pass.
-- **Order of the high bits.** Each term of f reads its own bit and d of the bits below. Once a subgroup W embeds in the low m
-  bits, d(a|i) = d(a) on W for i >= m, so each later bit adds a term that depends only on its functional on W, and two later bits
-  with one functional cancel. The sign tables on W therefore take finitely many values over all n.
+- **Two equal high bits cancel on a subgroup.** Let W be a subgroup that embeds in the low m bits. For a, b in W the sum a + b lies in W, so
+  d(u|i) = d(u) there for i >= m, and bit i adds a term that depends only on its functional on W. Two later bits with one
+  functional cancel on W x W. The statement fails on parallel cosets of W, where a + b can vanish in the low bits.
+
+## Reading the parity on hardware
+
+One photon reads it. A coupler that sends the photon into columns 0 and 1 of a block with equal amplitude gives each row r the rate
+(1 + B_r0 B_r1) / a^2, for the scale a of the embedded block; the same on columns 2 and 3 gives the other four row products, and the
+eight products multiply to the parity. The scale a = 4 fits every sign block, so the reading needs no knowledge of the class. A two-photon
+reading of four-sign products costs about twice the time and a rate of order 1 / a^4. No job is proposed: the
+[Ascella four-term case](../../design/ascella-pathion-four-term-blocks-case.md) reads signed blocks of this kind, and the two
+[associator visibility](../../design/belenos-associator-visibility-case.md) jobs hold two-photon readings of Hadamard sign blocks on Belenos.
 
 ## Scope
 
@@ -61,6 +70,10 @@ subgroups H != K the flats are not parallel, and the control finds odd blocks at
   operand with other coefficients is not a function of the class.
 - It says nothing about the Rees algebras, fiber cones and real limit sets of the exceptional fibers of A_5; those rows keep their
   own computations.
-- Novelty is bounded by a search of this repository and gororoba-math for the statement (none found, 2026-12-22). The
-  [degree note](../../notes/cd_phase_degree.md) gives the algebraic degree of a sign row, a different fact. No literature search
-  for the parity statement is recorded.
+- Known ingredients: the doubling recursion and the altercommutative rule behind the closed form are Lemma 1 of
+  [the sign-rank note](../../notes/left_mult_sign_rank.md), after Albuquerque and Majid; [Ren and Zhao](../../notes/papers/2205.07986.md) give another
+  closed form, and [Bales](../../notes/1602.02843.md) periodic structure in the high bits. The sign-rank note proves an even count for whole rows
+  and columns, the case H = (Z/2)^n here.
+- The law for parallel flats of rank 2 <= k < n, and the exclusion of the three classes at every n, were found in no file of this repository or
+  gororoba-math (search and two readers, 2026-12-22). No literature search beyond the notes above is recorded, so the novelty is a repository
+  statement.

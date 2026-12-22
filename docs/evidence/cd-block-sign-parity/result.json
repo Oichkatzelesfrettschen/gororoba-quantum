@@ -1,32 +1,62 @@
 {
  "schema": "cd-block-sign-parity-v1",
  "closed_form_equals_cd_sign_through_A_8": true,
- "parallel_flats": {
-  "A_2": {
+ "parallel_flats": [
+  {
+   "bits": 2,
+   "rank": 2,
    "subgroups": 1,
    "odd": 0
   },
-  "A_3": {
+  {
+   "bits": 3,
+   "rank": 2,
    "subgroups": 7,
    "odd": 0
   },
-  "A_4": {
+  {
+   "bits": 4,
+   "rank": 2,
    "subgroups": 35,
    "odd": 0
   },
-  "A_5": {
+  {
+   "bits": 5,
+   "rank": 2,
    "subgroups": 155,
    "odd": 0
   },
-  "A_6": {
+  {
+   "bits": 6,
+   "rank": 2,
    "subgroups": 651,
    "odd": 0
   },
-  "A_7": {
+  {
+   "bits": 7,
+   "rank": 2,
    "subgroups": 2667,
    "odd": 0
+  },
+  {
+   "bits": 3,
+   "rank": 3,
+   "subgroups": 1,
+   "odd": 0
+  },
+  {
+   "bits": 4,
+   "rank": 3,
+   "subgroups": 15,
+   "odd": 0
+  },
+  {
+   "bits": 5,
+   "rank": 3,
+   "subgroups": 155,
+   "odd": 0
   }
- },
+ ],
  "classes": [
   {
    "gram_trace_powers": [

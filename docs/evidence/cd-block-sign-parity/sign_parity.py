@@ -2,7 +2,8 @@
 
 The exact checks behind README.md; the statement for every n rests on the proof there.
   closed_form: the bit formula of twist() equals cd_core.cd_sign on all pairs of A_1 to A_8.
-  parity: the sum of the twist over o + H and c + H, for every rank-2 subgroup H and every pair of cosets, A_2 to A_7.
+  parity: the sum of the twist over o + H and c + H, for every pair of cosets of every rank-2 subgroup H of A_2 to A_7
+    and of every rank-3 subgroup of A_3 to A_5.
   classes: the classes of 4 x 4 sign matrices under row and column permutation and negation, split by the product of
     the 16 entries, beside the classes that four-term flat operands reach at A_5.
   control: the same sum over o + H and c + K for two subgroups H != K of A_4, where the law fails.
@@ -26,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 
 import cd_core  # noqa: E402
+from parallel import ordered_map  # noqa: E402
 
 RECORD = Path(__file__).with_name("result.json")
 Class = tuple[tuple[int, ...], ...]
@@ -72,6 +74,11 @@ def canonical(block: np.ndarray) -> Class:
     return best
 
 
+def class_of(code: int) -> Class:
+    """The class of the sign matrix whose first entry is 1 and whose other entries are the bits of code."""
+    return canonical(np.array([1, *(1 - 2 * (code >> k & 1) for k in range(15))]).reshape(4, 4))
+
+
 def reached(bits: int) -> set[Class]:
     signs = 1 - 2 * table(bits)
     size = len(signs)
@@ -87,19 +94,38 @@ def reached(bits: int) -> set[Class]:
     return set(found.values())
 
 
+def closed_form_holds(bits: int) -> bool:
+    size = 1 << bits
+    return all(1 - 2 * twist(bits, a, b) == cd_core.cd_sign(size, a, b) for a in range(size) for b in range(size))
+
+
+def cubes(size: int) -> Iterator[tuple[int, ...]]:
+    seen = set()
+    for h in planes(size):
+        for r in range(1, size):
+            if r not in h:
+                seen.add(tuple(sorted({x ^ y for x in h for y in (0, r)})))
+    yield from sorted(seen)
+
+
+def odd_blocks(level: tuple[int, int]) -> dict[str, int]:
+    """Subgroups of one rank in A_bits and the odd coset pairs over all of them."""
+    bits, rank = level
+    signs = table(bits)
+    subgroups = list(planes(1 << bits) if rank == 2 else cubes(1 << bits))
+    return {
+        "bits": bits,
+        "rank": rank,
+        "subgroups": len(subgroups),
+        "odd": sum(odd_flats(signs, h, h) for h in subgroups),
+    }
+
+
 def record() -> dict[str, Any]:
-    closed = all(
-        1 - 2 * twist(n, a, b) == cd_core.cd_sign(1 << n, a, b)
-        for n in range(1, 9)
-        for a in range(1 << n)
-        for b in range(1 << n)
-    )
-    parity = {}
-    for n in range(2, 8):
-        signs = table(n)
-        subgroups = list(planes(1 << n))
-        parity[f"A_{n}"] = {"subgroups": len(subgroups), "odd": sum(odd_flats(signs, h, h) for h in subgroups)}
-    every = {canonical(np.array(v).reshape(4, 4)) for v in itertools.product((1, -1), repeat=16) if v[0] == 1}
+    closed = all(ordered_map(closed_form_holds, list(range(1, 9)), min_items=2))
+    levels = [(n, 2) for n in range(2, 8)] + [(n, 3) for n in range(3, 6)]
+    parity = ordered_map(odd_blocks, levels, min_items=2)
+    every = set(ordered_map(class_of, list(range(1 << 15))))
     at_a5 = reached(5)
     rows = [
         {
