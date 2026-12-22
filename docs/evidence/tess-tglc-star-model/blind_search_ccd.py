@@ -114,6 +114,38 @@ SHELL_FIRST = (0, 2, 6, 10)
 VARIANTS = re.compile(r"V0v|V1|V4w?|V[234]k[1-9][0-9]*")
 SEARCH3 = "search3"
 MODES = ("forward", "reverse", "inject", "flux", "grid", "grid7")
+# A Cayley-Dickson shuffle null: mode cdP or cdsP (unsigned or signed) for a unit P that keeps at least half the
+# bins live (1 <= P < 128 at 140 bins); cd_shuffle refuses any other unit.
+CD_MODE = re.compile(r"^cds?([1-9][0-9]{0,2})$")
+
+
+def cd_shuffle(n_bins, p, signed):
+    """Source bin and sign of each bin q under left multiplication by the unit e_p of the Cayley-Dickson algebra of
+    dimension 2^k >= n_bins: bin q takes the score images of bin p XOR q, times cd_sign(2^k, p, q) when signed, and
+    a bin whose partner lies outside the n_bins is empty (source -1). e_p (e_p e_q) = -e_q gives
+    cd_sign(p, q) = -cd_sign(p, p XOR q), so a signed realization sums a static residual to zero over each pair."""
+    from cd_core import cd_sign
+
+    dim = 1 << max(1, (n_bins - 1).bit_length())
+    if not 1 <= p < dim:
+        raise SystemExit(f"cd unit {p} outside 1 to {dim - 1}")
+    source = np.array([p ^ q if (p ^ q) < n_bins else -1 for q in range(n_bins)], dtype=np.int64)
+    if 2 * int((source >= 0).sum()) < n_bins:
+        raise SystemExit(f"cd unit {p} leaves {int((source >= 0).sum())} of {n_bins} bins live, below half")
+    sign = np.array([cd_sign(dim, p, q) if signed else 1 for q in range(n_bins)], dtype=np.float64)
+    return source, sign
+
+
+def apply_cd_shuffle(u, f, w, source, sign):
+    """The shuffled (u, f, w) of cd_shuffle's source and sign: u and f carry the sign, w does not."""
+    take = np.clip(source, 0, None)
+    live = (source >= 0)[:, None, None]
+    s = sign[:, None, None]
+    return (
+        np.where(live, s * u[take], 0.0),
+        np.where(live, s * f[take], 0.0),
+        np.where(live, w[take], 0.0),
+    )
 
 
 def set_ccd(value):
@@ -1292,6 +1324,9 @@ def search_core(binned, out, mode, i, j, detector="stage2", variant=None):
         )
     f, w = matched_filter(residual, variance, centre_kernel(grid))
     u = score_images(f, w)
+    cd = CD_MODE.match(mode)
+    if cd:
+        u, f, w = apply_cd_shuffle(u, f, w, *cd_shuffle(len(times), int(cd.group(1)), mode.startswith("cds")))
     support = (w > 0).astype(np.float64)
     span = float(times[-1] - times[0])
     trials, seen = [], set()
@@ -1372,8 +1407,8 @@ def search_core(binned, out, mode, i, j, detector="stage2", variant=None):
 
 
 def search_cmd(binned, out, mode, cores, detector="stage2", variant=None):
-    if mode not in MODES:
-        raise SystemExit("MODE is forward, reverse, inject, flux, grid or grid7")
+    if mode not in MODES and not CD_MODE.match(mode):
+        raise SystemExit("MODE is forward, reverse, inject, flux, grid, grid7, cdP or cdsP")
     for i, j in cores:
         if (search_folder(out, mode, detector, variant) / f"core-{i}-{j}.tsv").exists():
             continue
