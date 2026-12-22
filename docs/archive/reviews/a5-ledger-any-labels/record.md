@@ -207,6 +207,8 @@ no shell.
 | 5 | The reviewed text quotes the conclusion of Remark 3(iv) alone, so the argument credited in A5-765 is unverified | Savant | Refuted: arXiv 2403.18645v2, opened at the remark, reaches index two through n(x^m) = n(x)^m |
 | 6 | A5-040, A5-044 and A5-052 take the label of their successors, whose field their own text does not name | Savant | Boundary: the rule for superseded rows says so, and the three rows are superseded |
 | 7 | A5-235 reads `both` while its basis measures h_3 >= 551 at 32029 alone | Savant | Fixed: the verdict row cites A5-140, h_3 = 600 at 32009, above the bound 167 |
+| 8 | The producer maps the 44 named operands in a serial loop | hosted Codex | Fixed: `parallel.ordered_map` |
+| 9 | The finite-field dimensions of the operands with more than two terms rest on one computation | hosted Codex | Fixed: a second route, the recursive doubling product with its own elimination, recomputes each one; the self-test rejects F_3 nullity 4 for the rank path at t = 1/2 |
 
-Findings: 7. Fixed 5, refuted 1, boundary 1. The Advisor, last among the local readers, found nothing that changes a
+Findings: 9. Fixed 7, refuted 1, boundary 1. The Advisor, last among the local readers, found nothing that changes a
 label.

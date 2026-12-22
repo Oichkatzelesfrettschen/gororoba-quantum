@@ -3,7 +3,9 @@
 Checked: each operand below has the stated kernel dimension of left multiplication over Q; a two-term
 operand with coefficients +-1 has that dimension over F_3, F_5 and F_7 too, and D/2 over F_2; the 930 such
 operands of dimension 32 have the stated census. The dimensions of the other operands over the four primes
-are recorded without a stated value, and several differ from the one over Q.
+are recorded without a stated value, and several differ from the one over Q. A second route recomputes every
+finite-field dimension: the recursive doubling product in place of the sign function, and an elimination over
+F_p in place of flint.
 Signs come from cd_core.cd_sign. Arithmetic is exact (python-flint fmpz_mat and nmod_mat ranks). A rational
 operand is scaled by the common denominator of its coefficients; a prime that divides it is not defined.
 No random draw enters.
@@ -21,6 +23,7 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
+import numpy as np
 from flint import fmpz_mat, nmod_mat
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "gororoba_quantum"))
@@ -51,6 +54,45 @@ def kernel_dims(item):
         dims[f"F{p}"] = None if den % p == 0 else dim - nmod_mat(dim, dim, [x % p for x in flat], p).rank()
     unit = all(abs(Fraction(c)) == 1 for c in terms.values())
     return {"operand": label, "dim": dim, "stated": stated, "kernel": dims, "terms": len(terms), "unit": unit}
+
+
+def doubled(x, y, p):
+    """Products x y of the columns of x and y over F_p, by (a, b)(c, d) = (ac - conj(d) b, da + b conj(c))."""
+    if len(x) == 1:
+        return x * y % p
+    half = len(x) // 2
+    a, b, c, d = x[:half], x[half:], y[:half], y[half:]
+    bar = np.full((half, 1), -1)
+    bar[0] = 1
+    top = doubled(a, c, p) - doubled(bar * d, b, p)
+    return np.concatenate([top, doubled(d, a, p) + doubled(b, bar * c, p)]) % p
+
+
+def eliminated_rank(matrix, p):
+    rows, rank = matrix % p, 0
+    for col in range(rows.shape[1]):
+        pivots = np.flatnonzero(rows[rank:, col])
+        if not len(pivots):
+            continue
+        rows[[rank, rank + pivots[0]]] = rows[[rank + pivots[0], rank]]
+        rows[rank] = rows[rank] * pow(int(rows[rank, col]), -1, p) % p
+        rows[rank + 1 :] = (rows[rank + 1 :] - np.outer(rows[rank + 1 :, col], rows[rank])) % p
+        rank += 1
+        if rank == len(rows):
+            break
+    return rank
+
+
+def second_route(item):
+    """The finite-field dimensions of kernel_dims without cd_sign and without flint."""
+    _, dim, terms, _ = item
+    den = math.lcm(*(Fraction(c).denominator for c in terms.values()))
+    a = np.zeros((dim, 1), dtype=np.int64)
+    for i, c in terms.items():
+        a[i] = int(Fraction(c) * den)
+    unit = np.eye(dim, dtype=np.int64)
+    columns = np.broadcast_to(a, unit.shape)
+    return {f"F{p}": None if den % p == 0 else dim - eliminated_rank(doubled(columns % p, unit, p), p) for p in PRIMES}
 
 
 def two(i, j, s=1):
@@ -125,7 +167,7 @@ def census(dim=32):
 
 
 def build_result():
-    return {"operands": [kernel_dims(item) for item in items()], "two_term_census_32": census()}
+    return {"operands": parallel.ordered_map(kernel_dims, items(), min_items=2), "two_term_census_32": census()}
 
 
 def validate(result):
@@ -143,6 +185,12 @@ def validate(result):
     require(census32["F2"] == {"16": 930}, "census over F2")
 
 
+def check_second_route(result, second):
+    for row, dims in zip(result["operands"], second, strict=True):
+        first = {field: nu for field, nu in row["kernel"].items() if field != "Q"}
+        require(first == dims, f"{row['operand']}: {first} by flint, {dims} by the doubling product")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group(required=True)
@@ -151,8 +199,10 @@ def main():
     group.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     result = build_result()
+    second = parallel.ordered_map(second_route, items(), min_items=2)
+    validate(result)
+    check_second_route(result, second)
     if args.self_test:
-        validate(result)
         census32 = result["two_term_census_32"]
         rejected = []
         wrong_operand = dict(result, operands=[kernel_dims(("e1+e10 given e1+e18", 32, two(1, 18), 8))])
@@ -165,10 +215,16 @@ def main():
                 validate(mutant)
             except SystemExit as exc:
                 rejected.append(str(exc))
-        require(len(rejected) == 2, "mutant accepted")
+        wrong_field = json.loads(json.dumps(result))
+        path = next(r for r in wrong_field["operands"] if r["operand"] == "rank path t=1/2")
+        path["kernel"]["F3"] = path["kernel"]["Q"]
+        try:
+            check_second_route(wrong_field, second)
+        except SystemExit as exc:
+            rejected.append(str(exc))
+        require(len(rejected) == 3, "mutant accepted")
         print("self-test ok", rejected)
         return 0
-    validate(result)
     text = json.dumps(result, indent=1, sort_keys=True, allow_nan=False) + "\n"
     if args.out:
         with open(args.out, "w") as handle:
