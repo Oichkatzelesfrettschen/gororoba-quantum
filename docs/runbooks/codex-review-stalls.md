@@ -24,8 +24,9 @@ exit 5 when the repeated request also stalls, which leaves the next step to the 
 sh "$INFRA/workspace/codex_review_wait.sh" PR 3600 LOG
 ```
 
-`INFRA` names the gororoba-infrastructure checkout, and the script runs from
-this repository's checkout ([codex-review-loop.md](codex-review-loop.md)).
+[codex-review-loop.md](codex-review-loop.md) sets `INFRA`, the
+gororoba-infrastructure checkout; the script runs from this repository's
+checkout or a worktree of it.
 The script exits 0 when the review of the head and every check run on it have
 completed, 2 at the deadline, 3 after five consecutive poll failures, 4 when
 the pull request conflicts with its base, 5 on a second stall, 6 when the bot

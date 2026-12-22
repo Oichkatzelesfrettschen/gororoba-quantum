@@ -5,12 +5,14 @@ then the owner (AGENTS.md, "Reviews and merges"). No Copilot review is
 requested, assigned or watched on any PR (owner, 2026-11-17).
 
 The review scripts live in `workspace/` of the private gororoba-infrastructure
-repository, and every `workspace/` path below names a file there. Each script
-reads the repository from the `origin` of the current directory, so run it from
-this repository's checkout or worktree, with `INFRA` set to the
-gororoba-infrastructure checkout:
+repository, whose checkout sits beside this repository's primary checkout.
+Every `workspace/` path below, and every one a script prints, names a file
+there and runs as `"$INFRA/workspace/..."`. The shell scripts read the
+repository from the `origin` of the current directory, so run them from this
+repository's checkout or any worktree of it:
 
 ```sh
+INFRA=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/../gororoba-infrastructure
 "${PYTHON:-python3}" "$INFRA/workspace/codex_usage.py" && gh pr ready PR
 sh "$INFRA/workspace/codex_review_request.sh" PR
 sh "$INFRA/workspace/codex_review_wait.sh" PR 3600 LOG
@@ -54,8 +56,9 @@ follows [codex-review-stalls.md](codex-review-stalls.md).
   reaction, thread, and thread-comment connection, then re-reads the head and
   PR update marker, and summary to reject a changing snapshot. While the newest
   request is unanswered the verdict stays `pending`, and threads of the earlier
-  round print below it. A usage-limit reply of the bot newer than that request
-  reads `verdict=quota-limit`.
+  round print below it. A usage-limit reply of the bot reads
+  `verdict=quota-limit` when it is newer than that request and than any clean
+  receipt or completed summary of the head.
 
 ## One round, per PR
 

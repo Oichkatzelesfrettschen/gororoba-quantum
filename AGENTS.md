@@ -283,7 +283,8 @@ lives; read it before writing one.
   this repository's checkout. It posts `@Codex review` and refuses a request
   whose PR diff equals the last reviewed head's, that would open a second
   round, or that the shared Codex usage does not cover
-  (`workspace/codex_usage.py`, run before `gh pr ready`). The operator then
+  (`workspace/codex_usage.py`, run before `gh pr ready`); the runbook linked
+  below locates that checkout. The operator then
   answers and resolves every thread in one push, and reports the PR's
   state to the owner, who decides the merge or a further round: further
   automated rounds have found new edge cases without converging (PR #712 ran
