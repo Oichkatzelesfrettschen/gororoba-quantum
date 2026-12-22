@@ -20,6 +20,11 @@ Where to look:
 
 ## 1. Cost model (measured)
 
+The free plan is metered in QPU seconds: 600 a month for both QPUs together, under an offer record of 2026-11-30
+([the plan and what a month holds](../../runbooks/quandela-credit-optimization.md#the-free-plan-in-seconds)). The table below is the
+credit plan that charged every job up to 2026-11-28. Under seconds a job with many settings costs its own run time, about
+8 s plus 6 to 7 s for each one-photon setting, and packing saves the fixed part alone.
+
 | Item | Value | Authority |
 |---|---|---|
 | Per job, any Explorer platform | 1 credit, drawn as `free_credits` from the 200-credit monthly pool | token usage report after jobs e12075f3 (sim) and 7419efb8 (QPU) |

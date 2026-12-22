@@ -503,7 +503,8 @@ the four directories under that tree for the plan (the estimate is 264.24 s per 
 `--matched-check`, `--admit-only` and the readout, and no new draw. A change to any bound source needs a rebuild of
 the tree, because each manifest binds the digests of `SOURCES` in the builder.
 
-**Status of version 2: closed without a job (owner, 2026-12-22, after an analysis of the stored runs).** Its three tests are
+**Status of version 2, 2026-12-22: no job is needed for its three tests.** The owner asked for an analysis of the stored runs first,
+then for simulations with the measured noise. The three tests are
 decided on retained data with the stray clicks of mode 5 removed. `seed_superposition`, `seed_common` and
 `seed_interaction` read resolved under both treatments of that mode, on the diagnostic runs
 ([bdsc_stray_mode_veto.json](../../results/quandela/bdsc_stray_mode_veto.json)) and on the stationarity runs

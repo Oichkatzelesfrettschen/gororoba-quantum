@@ -9,7 +9,7 @@ plan reads the result:
 
 - Sixteen meshes of the first BDSC diagnostic job (2026-10-22T16:00Z) return byte for byte in eleven later jobs over 51 hours, while HOM
   moved between 75.5 and 90.3 % and transmittance between 4.27 and 5.99 %. The share errors recur with slopes 0.96 to 1.06 and
-  correlations 0.975 to 0.995. Within one prepared state, where the seed alone differs, the slopes are 0.98 to 1.08
+  correlations 0.975 to 0.995. Within one prepared state, where the seed and the preparation direction differ, the slopes are 0.98 to 1.08
   ([seed_recurrence.json](../evidence/quandela/seed_recurrence.json), exploratory: four seeds under four states on modes 0 and 12).
 - The replay of 2026-11-28 returned the two meshes of belenos_mesh job-16 byte for byte after the outage. Its circuit lights two
   outputs, so it says nothing about their error.

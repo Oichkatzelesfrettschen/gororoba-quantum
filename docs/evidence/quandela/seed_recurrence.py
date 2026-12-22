@@ -4,7 +4,7 @@ Exploratory: written on 2026-12-22 after the jobs were read. The first diagnosti
 settings with an ideal share of 1/2 on modes 0 and 12, four prepared states under four compilation seeds. For each
 later job that returns the same 16 computed circuits, the record gives the regression slope through the origin and the
 correlation of the 16 shares, centered over all settings (which removes the efficiency ratio of the two detectors) and
-centered within each prepared state (which removes a state effect and leaves the seed).
+centered within each prepared state (which removes a state effect and leaves the seed and the preparation direction).
 
 Usage: python3 docs/evidence/quandela/seed_recurrence.py (--out PATH | --check)
 """

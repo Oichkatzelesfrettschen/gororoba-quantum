@@ -72,7 +72,9 @@ carries `monthly_quota` 200 and a job example priced in credits.
 | `max_samples`, `max_shots` | the per-iteration stopping budgets; the job stops an iteration at whichever it reaches first |
 | credit | the account's billing unit; the Explorer allowance is shared by every platform |
 
-## The credit rule, to 2026-11-28
+## The billing rule
+
+The rule of the credit plan, which charged every job up to 2026-11-28.
 
 Charge per job = 1 + price_per_shot x S, with price_per_shot = 1e-6 on
 qpu:belenos and qpu:ascella and 0 on the simulators, and
