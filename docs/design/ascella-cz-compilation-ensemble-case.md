@@ -5,8 +5,8 @@ both requests, the platform read, the shot estimate, the plan reads and the fore
 `results/quandela/cases/ascella_cz_ensemble/` (section "The built case"). Each job waits for the owner's approval of the
 written case.
 
-**Read on 2026-12-22:** the tomography of 2026-11-09 answers the first question of this case from stored data, and no retained submission meets the 90 %
-rule below. The [design study](../evidence/quandela/ascella-cz-designs/README.md) holds the comparison and the designs that fit the free plan.
+**Read on 2026-12-22:** with the tomography of 2026-11-09 the stored runs show setting by setting differences that point to the serving mesh, and no
+retained submission meets the 90 % rule below. The [design study](../evidence/quandela/ascella-cz-designs/README.md) holds the comparison and the designs that fit the free plan.
 
 ## What the experiment asks
 

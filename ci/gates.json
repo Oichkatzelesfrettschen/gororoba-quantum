@@ -4417,6 +4417,16 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/quandela/opening-states/opening_states.py --check",
+      "name": "core-belenos-opening-states",
+      "seconds": 5.0,
+      "replays": [
+        "docs/evidence/quandela/opening-states/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/quandela/noise-model/noise_model.py --check",
       "name": "core-belenos-noise-model",
       "seconds": 30.0,

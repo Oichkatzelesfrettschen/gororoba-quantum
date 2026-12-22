@@ -1,19 +1,19 @@
 {
  "schema": "qd-box-kite-cases-v1",
- "family": "belenos_opening_budget",
- "job": "small-0",
+ "family": "belenos_input_override",
+ "job": "override",
  "platforms": [
   "qpu:belenos"
  ],
  "command": "sample_count",
  "gate_form": "unitary",
  "min_detected_photons": 1,
- "iterations": 4,
- "max_samples": 31500,
- "max_shots": 63000,
- "max_duration": 300,
+ "iterations": 6,
+ "max_samples": 60000,
+ "max_shots": 120000,
+ "max_duration": 90,
  "max_credits": 1.02,
- "expected_seconds": 37.36,
+ "expected_seconds": 51.96,
  "census": {
   "path": "docs/evidence/box_kite_census/census.json",
   "sha256": "36b820cf00c85e6889eeba9b1caf8a612bf2ff699208b5e19d3cef0c71d1f3c2"
@@ -228,48 +228,65 @@
  ],
  "settings": [
   {
-   "name": "e0-s20-n1500",
-   "compilation_seed": 20,
-   "max_samples": 1500,
-   "max_shots": 3000
+   "name": "e0-s46667-n10000",
+   "compilation_seed": 46667,
+   "input_mode": 20
   },
   {
    "name": "e1-s20-n10000",
    "compilation_seed": 20,
-   "max_samples": 10000,
-   "max_shots": 20000
+   "input_mode": 20
   },
   {
-   "name": "e2-s20-n10000",
-   "compilation_seed": 20,
-   "max_samples": 10000,
-   "max_shots": 20000
+   "name": "e2-s46667-n10000",
+   "compilation_seed": 46667,
+   "input_mode": 20
   },
   {
    "name": "e3-s20-n10000",
    "compilation_seed": 20,
-   "max_samples": 10000,
-   "max_shots": 20000
+   "input_mode": 20
+  },
+  {
+   "name": "e4-s46667-n10000",
+   "compilation_seed": 46667,
+   "input_mode": 20
+  },
+  {
+   "name": "e5-s20-n10000",
+   "compilation_seed": 20,
+   "input_mode": 20
   }
  ],
- "design": "docs/design/belenos-opening-budget-case.md",
+ "design": "docs/design/belenos-input-override-case.md",
+ "seed_source": {
+  "draw": "draw-2026-10-18T083548Z.json",
+  "index": 0,
+  "use": "D3 and D4 fresh mesh",
+  "raw_sha256": "cc8dbc7c781fb85e2adcd17ac35741a76f463a977495160f071bf9ff705d5e37",
+  "value": 46667
+ },
  "seeded_from": {
   "case": "belenos_mesh/job-16",
   "cases_sha256": "3cff3dec9eacb3e54b3657875507ee7f50f15bbf2bb4efe7290c838dae3d973b",
-  "use": "circuit.json byte for byte and compilation seed 20 (mesh 29dc6ef8)"
+  "use": "circuit.json byte for byte and compilation seeds 46667 and 20"
  },
  "preregistered": {
-  "question": "whether the sample budget of the opening setting decides the routing of mesh 29dc6ef8",
-  "observable": "tvd_cone_from_ideal of each setting (scripts/qd_belenos_cone.py run_cells)",
-  "setting": "passes at or below 0.2, fails at or above 0.5, intermediate between; void when the served mesh does not start with 29dc6ef8",
-  "order": "small-0, large-0, large-1, small-1, each submitted after the previous one is collected",
-  "stopping": "a void or intermediate opening, a small opening that fails, or a large opening that passes ends the series; the jobs left are not sent",
-  "readings": {
-   "budget": "both small openings pass and both large openings fail",
-   "not budget": "a small opening fails or a large opening passes",
-   "undecided": "an opening is void or intermediate, or the series is not complete"
+  "question": "whether naming the circuit's own input mode in every setting changes the routing of mesh 29dc6ef8",
+  "observable": "tvd_cone_from_ideal of the three seed-20 settings (scripts/qd_belenos_cone.py run_cells)",
+  "setting": "passes at or below 0.2, fails at or above 0.5, void on another mesh",
+  "readings_of_one_job": {
+   "right": "all three pass",
+   "wrong": "all three fail",
+   "mixed": "any other pattern"
   },
-  "persistence": "in each small job, the three later settings pass: a good opening holds without a new load; reported beside the reading and never part of it",
-  "prediction": "budget, with all six later settings passing"
+  "readings_of_the_series": {
+   "override works": "the override job reads right; the control is not sent",
+   "override breaks the routing": "the override job reads wrong and the control reads right",
+   "chip or service": "both read wrong",
+   "undecided": "either job reads mixed, or the control is missing after a wrong override job"
+  },
+  "prediction": "override breaks the routing",
+  "reported_beside": "the three settings on mesh 14a96ca6, which the retained replay reads at 0.11 to 0.12"
  }
 }

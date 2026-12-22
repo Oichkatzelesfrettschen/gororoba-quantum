@@ -5,13 +5,13 @@ served mesh carries an independent error of one standard deviation. The derivati
 each angle, at the served mesh, gives the spread of that share over meshes without a random number; the exact noise
 channel of qd_belenos_mesh gives its mean.
 
-  fit: the spread within a prepared state over the 16 superposition meshes of the first BDSC diagnostic job
-    (seed_recurrence.json), 12 degrees of freedom.
+  fit: the spread over compilation seeds within one circuit (a prepared state under one preparation template) of the 16
+    superposition meshes of the first BDSC diagnostic job: eight circuits, two seeds each, 8 degrees of freedom.
   test: the per-seed spread 0.0515 of the half blocks of the mode-swap case (claim
     qd-belenos-mode-swap-per-seed-mesh-variance, 68 degrees of freedom), and the mean distance of its extreme blocks
     from their ideal share, computed here from the retained counts.
-  opening: the total variation distance that the model gives mesh 29dc6ef8 at source 20 and 10,000 samples, beside the
-    limits 0.20 and 0.50 of the opening-budget case. First order: a sum of mean absolute deviations.
+  routing: what an error of the size of the half blocks does to mesh 29dc6ef8 from mode 20: the mean leak out of its two
+    bright modes and the spread of the share between them, beside wrong openings at a distance above 0.6.
 
 Usage: python3 docs/evidence/quandela/noise-model/noise_model.py (--out PATH | --check)
 """
@@ -23,6 +23,7 @@ import json
 import math
 import re
 import sys
+from collections import defaultdict
 from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import Any
@@ -39,13 +40,12 @@ import qd_belenos_mesh as mesh  # noqa: E402
 from parallel import ordered_map  # noqa: E402
 
 RECORD = Path(__file__).with_name("result.json")
-RECURRENCE = ROOT / "docs/evidence/quandela/seed_recurrence.json"
+FIT_RUN = "2026-10-22T160023Z-qpu_belenos-bdsc_diagnostic-b1-j1"
 RUNS = ROOT / "results/quandela/runs"
-OPENING_RUN = ROOT / "results/quandela/cases/belenos_job16_replay/job-00/results.json"
+ROUTING_RUN = ROOT / "results/quandela/cases/belenos_job16_replay/job-00/results.json"
 STEP = 1e-4
 SWAP_SPREAD, SWAP_FREEDOM = 0.0515, 68
-FIT_FREEDOM = 12
-OPENING_SOURCE, OPENING_SAMPLES = 20, 10000
+ROUTING_SOURCE = 20
 KINDS = ("coupler", "heater")
 Window = tuple[tuple[int, ...], tuple[int, ...]]
 Job = tuple[str, tuple[int, ...], tuple[Window, ...]]
@@ -105,15 +105,28 @@ def mean_distance(item: tuple[Job, str, float]) -> list[float]:
     ]
 
 
-def diagnostic_jobs() -> list[Job]:
-    run = RUNS / json.loads(RECURRENCE.read_text(encoding="utf-8"))["first"]
+def diagnostic() -> tuple[list[Job], float, int]:
+    """The superposition meshes of the fit run, the spread of their share within a circuit, and its freedom."""
+    run = RUNS / FIT_RUN
     settings = json.loads((run / "cases.json").read_text(encoding="utf-8"))["settings"]
     entries = json.loads((run / "results.json").read_text(encoding="utf-8"))["iterations"]
-    return [
-        (e["result_fields"]["computed_circuit"], sources(e["result_fields"]), (((0,), (0, 12)),))
-        for s, e in zip(settings, entries, strict=True)
-        if "counts" in e and s["ideal_selected_E0"] == 0.5
-    ]
+    jobs: list[Job] = []
+    groups: dict[str, list[float]] = defaultdict(list)
+    for setting, entry in zip(settings, entries, strict=True):
+        if "counts" not in entry or setting["ideal_selected_E0"] != 0.5:
+            continue
+        fields = entry["result_fields"]
+        jobs.append((fields["computed_circuit"], sources(fields), (((0,), (0, 12)),)))
+        hits = [0, 0]
+        for outcome, count in entry["counts"].items():
+            clicks = [int(v) for v in outcome.split(",")]
+            for k, mode in enumerate((0, 12)):
+                hits[k] += count if sum(clicks) == 1 and clicks[mode] == 1 else 0
+        circuit = json.dumps(setting["circuit_params"], sort_keys=True)
+        groups[circuit].append(hits[0] / sum(hits))
+    freedom = sum(len(v) - 1 for v in groups.values())
+    square = math.fsum((x - math.fsum(v) / len(v)) ** 2 for v in groups.values() for x in v)
+    return jobs, math.sqrt(square / freedom), freedom
 
 
 def swap_jobs(loaded: list[dict[str, Any]]) -> tuple[list[Job], list[Job]]:
@@ -138,43 +151,48 @@ def rms(values: Sequence[float]) -> float:
     return math.sqrt(math.fsum(v * v for v in values) / len(values))
 
 
-def opening_distance(sigma: float) -> dict[str, str]:
+def routing_error(sigma: float) -> dict[str, str]:
+    """Mesh 29dc6ef8 from mode 20: the mean light outside its two bright modes, exact, and the first-order spread of the
+    share between them. Their first derivatives vanish on the dark modes, so the leak needs the exact channel."""
     entry = next(
         e
-        for e in json.loads(OPENING_RUN.read_text(encoding="utf-8"))["iterations"]
+        for e in json.loads(ROUTING_RUN.read_text(encoding="utf-8"))["iterations"]
         if e["iteration"]["compilation_seed"] == 20
     )
-    total, gradient = slopes(entry["result_fields"]["computed_circuit"], (OPENING_SOURCE,))
-    error = sigma * np.linalg.norm(gradient["coupler"], axis=0)
-    counting = np.sqrt(total * (1 - total) / OPENING_SAMPLES)
-    both = np.sqrt(error**2 + counting**2)
+    text = entry["result_fields"]["computed_circuit"]
+    elements = mesh.decode(text)
+    phases = [v for kind, _, v in elements if kind == "ps"]
+    total, gradient = slopes(text, (ROUTING_SOURCE,))
+    bright = np.flatnonzero(total > 0.01)
+    noisy = mesh.channel(elements, phases, ROUTING_SOURCE, sigma_theta=sigma)
     return {
-        "from_mesh_error": f"{0.5 * math.sqrt(2 / math.pi) * error.sum():.3f}",
-        "with_counting": f"{0.5 * math.sqrt(2 / math.pi) * both.sum():.3f}",
-        "bound_all_modes_at_two_sigma": f"{0.5 * 2 * both.sum():.3f}",
+        "sigma_rad": f"{sigma:.4f}",
+        "bright_modes": ",".join(str(k) for k in bright),
+        "mean_leak": f"{1 - noisy[bright].sum():.3f}",
+        "spread_of_one_bright_mode": f"{sigma * np.linalg.norm(gradient['coupler'][:, bright[0]]):.3f}",
     }
 
 
 def record() -> dict[str, Any]:
-    fit_spread = float(json.loads(RECURRENCE.read_text(encoding="utf-8"))["share_sd_within_state"]) * math.sqrt(
-        16 / FIT_FREEDOM
-    )
+    fit_jobs, fit_spread, freedom = diagnostic()
     loaded = swap.load_runs(sorted(RUNS.glob("*-qpu_belenos-belenos_mode_swap_interleaved-job-*")))
     halves, extremes = swap_jobs(loaded)
-    fit_rows = [r for rows in ordered_map(share_gains, diagnostic_jobs()) for r in rows]
+    fit_rows = [r for rows in ordered_map(share_gains, fit_jobs) for r in rows]
     test_rows = [r for rows in ordered_map(share_gains, halves) for r in rows]
     cells = swap.collect_cells(loaded)
-    measured = [
-        abs(c["hit"] / c["n"] - cells["info"][key]["p"])
-        for (key, *_), c in cells["cells"].items()
-        if cells["info"][key]["p"] != 0.5
-    ]
+    pooled: dict[tuple[Any, ...], list[int]] = defaultdict(lambda: [0, 0])
+    for (key, layout, *_), c in cells["cells"].items():
+        if cells["info"][key]["p"] != 0.5:
+            pooled[(key, layout, c["mesh"])][0] += c["hit"]
+            pooled[(key, layout, c["mesh"])][1] += c["n"]
+    measured = [abs(hit / n - cells["info"][key]["p"]) for (key, *_), (hit, n) in pooled.items()]
     out: dict[str, Any] = {
         "schema": "belenos-noise-model-v1",
         "fit": {
             "meshes": len(fit_rows),
+            "degrees_of_freedom": freedom,
             "spread": f"{fit_spread:.4f}",
-            "relative_error": f"{1 / math.sqrt(2 * FIT_FREEDOM):.2f}",
+            "relative_error": f"{1 / math.sqrt(2 * freedom):.2f}",
         },
         "test": {
             "half_blocks": len(test_rows),
@@ -187,16 +205,20 @@ def record() -> dict[str, Any]:
     }
     for kind in KINDS:
         sigma = fit_spread / rms([r[kind] for r in fit_rows])
-        distance = [v for row in ordered_map(mean_distance, [(j, kind, sigma) for j in extremes]) for v in row]
-        out["models"][kind] = {
-            "sigma_rad": f"{sigma:.4f}",
-            "predicted_half_block_spread": f"{sigma * rms([r[kind] for r in test_rows]):.4f}",
-            "predicted_extreme_distance": f"{math.fsum(distance) / len(distance):.4f}",
-            "sigma_that_matches_the_test_spread": f"{SWAP_SPREAD / rms([r[kind] for r in test_rows]):.4f}",
+        matched = SWAP_SPREAD / rms([r[kind] for r in test_rows])
+        distance = {
+            s: math.fsum(v) / len(v)
+            for s in (sigma, matched)
+            for v in [[x for row in ordered_map(mean_distance, [(j, kind, s) for j in extremes]) for x in row]]
         }
-    out["opening_mesh_29dc6ef8"] = opening_distance(
-        float(out["models"]["coupler"]["sigma_that_matches_the_test_spread"])
-    )
+        out["models"][kind] = {
+            "sigma_from_the_fit": f"{sigma:.4f}",
+            "predicted_half_block_spread": f"{sigma * rms([r[kind] for r in test_rows]):.4f}",
+            "predicted_extreme_distance": f"{distance[sigma]:.4f}",
+            "sigma_from_the_half_blocks": f"{matched:.4f}",
+            "extreme_distance_at_that_sigma": f"{distance[matched]:.4f}",
+        }
+    out["routing_of_mesh_29dc6ef8"] = routing_error(float(out["models"]["coupler"]["sigma_from_the_half_blocks"]))
     return out
 
 

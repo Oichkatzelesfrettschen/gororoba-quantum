@@ -1000,9 +1000,11 @@ the couplers equaled Q1's throughout.
     1500-sample openings passed, in both job forms, interleaved in time
     with the failures. The rule was read off these same jobs, so the split
     is descriptive (docs/archive/handoffs/belenos-first-load-hypothesis-2026-10-18.md).
-    Open: a matched 1500 and 10000 opening pair at one hour, persistence
-    through consecutive large entries, the threshold, and whether opening
-    on another mesh prevents the failure.
+    Read on 2026-12-22 ([opening states](../../evidence/quandela/opening-states/README.md)): on 2026-11-28 an
+    opening at 1500 samples and one at 10000 reached one wrong state (distance
+    0.044), so the budget is not the cause. All 16 settings that followed
+    another mesh in their job, without an input override, passed: open on
+    another mesh and drop that setting. What sets the opening state is open.
 
 **Per-seed mesh variance of a share.** The compiled mesh is a function of the
 iteration's circuit parameters and compilation seed, and the observable moves
