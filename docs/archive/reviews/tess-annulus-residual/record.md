@@ -13,4 +13,5 @@ wrapper reports as a changed tree; the edit is one line of `detector-falsificati
 | 4 | The order of prediction and measurement is unverified without git | Savant | Refuted: 393f8f809 (13:00:07) precedes 787593e4a (13:17:27), and the script differs between them by one blank line |
 
 Findings: 4. Fixed 1, refuted 2, boundary 1. The first reader confirms claims 1 to 5 and recomputes every number of the
-results table.
+results table. Both readers falsify claim 6 at the sentence of finding 2. The Advisor, last among the local readers, found
+nothing that changes a result.
