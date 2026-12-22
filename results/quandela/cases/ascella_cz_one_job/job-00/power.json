@@ -149,6 +149,31 @@
    }
   },
   {
+   "scenario": "mesh 0.018, fractions of the forecast",
+   "change": {
+    "mesh": "0.0176",
+    "forecast": "1"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.999",
+    "no_dependence_seen": "0.000",
+    "undecided": "0.002"
+   }
+  },
+  {
+   "scenario": "mesh 0.029 on the interference settings alone",
+   "change": {
+    "mesh": "0.0294",
+    "forecast": "1",
+    "only_interference": "1"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.874",
+    "no_dependence_seen": "0.000",
+    "undecided": "0.126"
+   }
+  },
+  {
    "scenario": "interference spread 0.029",
    "change": {
     "interference": "0.0285"
@@ -166,7 +191,7 @@
    },
    "readings": {
     "mesh_sets_the_outcomes": "0.008",
-    "no_dependence_seen": "0.001",
+    "no_dependence_seen": "0.002",
     "undecided": "0.990"
    }
   }

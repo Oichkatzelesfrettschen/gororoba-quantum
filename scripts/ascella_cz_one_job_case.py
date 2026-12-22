@@ -8,10 +8,11 @@ setting read the change with the mesh, the repeats of an anchor read drift insid
 November read drift on one mesh over weeks.
 
 --build writes cases.json, circuit.json and power.json; --check compares them with a rebuild and binds the request;
+--admit PLAN refuses the live figures of a plan below the HOM floor or past the time cut;
 --analyze RUN prints the preregistered readings of the collected run. Nothing here contacts the provider: the job goes
 through scripts/qd_platform.py plan, submit and collect on the owner's approval.
 
-Usage: "$PYTHON" scripts/ascella_cz_one_job_case.py (--build | --check | --analyze RUN)
+Usage: "$PYTHON" scripts/ascella_cz_one_job_case.py (--build | --check | --admit PLAN | --analyze RUN)
 """
 
 from __future__ import annotations
@@ -71,8 +72,10 @@ NOVEMBER_HOM = 88.42
 # Changes of the correct fraction for the power study. "mesh" and "time" are normal spreads for each seed and for each
 # iteration; 0.0176 and 0.0294 are the stored spreads for one mesh (docs/evidence/quandela/ascella-cz-designs).
 # "straight" is the total of a line over the job, "wave" the amplitude and number of cycles, "spike" one iteration
-# moved, "interference" an iteration spread on the four settings that need two-photon interference alone (1.5 points of
-# HOM at 0.019 a point, the larger of two estimates), and "rail" the log-normal spread of the target rail's weight.
+# moved. "forecast" starts from 0.77 on the four interference settings and 0.98 on the others in place of one fraction,
+# and "only_interference" keeps the mesh spread to those four. "interference" is an iteration spread on them alone (1.5
+# points of HOM at 0.019 a point, the larger of two estimates), and "rail" the log-normal spread of the target rail's
+# weight.
 SCENARIOS: dict[str, dict[str, float]] = {
     "nothing changes": {},
     "mesh 0.018": {"mesh": 0.0176},
@@ -87,12 +90,15 @@ SCENARIOS: dict[str, dict[str, float]] = {
     "one wave of 0.03": {"wave": 0.03, "cycles": 1.0},
     "two waves of 0.025": {"wave": 0.025, "cycles": 2.0},
     "one iteration moved by 0.15": {"spike": 0.15},
+    "mesh 0.018, fractions of the forecast": {"mesh": 0.0176, "forecast": 1.0},
+    "mesh 0.029 on the interference settings alone": {"mesh": 0.0294, "forecast": 1.0, "only_interference": 1.0},
     "interference spread 0.029": {"interference": 0.0285},
     "rail weight spread 0.12": {"rail": 0.12},
 }
 POWER_DATASETS = 20000
 CORRECT_FRACTION = 0.87
 # The correct fraction of these four settings falls from 1 to 1/3 for distinguishable photons; the other four keep 1.
+FORECAST_FRACTIONS = (0.77, 0.98)
 INTERFERING = ("in-1+-ZX", "in-1--ZX", "in-+0-XZ", "in--0-XZ")
 require = ens.require
 
@@ -269,7 +275,10 @@ def power_item(item: tuple[Mapping[str, float], np.random.SeedSequence]) -> dict
     correct = np.full(size, CORRECT_FRACTION) + change.get("straight", 0.0) * (clock - 0.5)
     correct += change.get("wave", 0.0) * np.sin(2 * np.pi * change.get("cycles", 0.0) * clock)
     correct += generator.normal(0, change.get("time", 0.0), size)
-    correct += generator.normal(0, change.get("mesh", 0.0), size) * seeded
+    if change.get("forecast"):
+        correct += np.where(interferes, FORECAST_FRACTIONS[0], FORECAST_FRACTIONS[1]) - CORRECT_FRACTION
+    moved = seeded & interferes if change.get("only_interference") else seeded
+    correct += generator.normal(0, change.get("mesh", 0.0), size) * moved
     correct += generator.normal(0, change.get("interference", 0.0), size) * interferes
     correct[np.arange(POWER_DATASETS), generator.integers(ITERATIONS, size=POWER_DATASETS)] -= change.get("spike", 0.0)
     correct = np.clip(correct, 0.0, 1.0)
@@ -377,11 +386,26 @@ def check() -> None:
         manifest, qd_platform.sha256_bytes((CASE / "cases.json").read_bytes()), ens.PLATFORM
     )
     require(refusal is None, str(refusal))
-    worst = tomo.ITERATION_SECONDS * ITERATIONS + SCALE * (
-        ens.worst_case_seconds("job-00") - tomo.ITERATION_SECONDS * ITERATIONS
-    )
+    figures = tomo.perf_figures(ens.read_perfs())
+    worst = worst_seconds(figures["transmittance"], figures["clock_mhz"])
     require(worst <= ens.MAX_DURATION, f"every iteration at its cap takes {worst:.0f} s")
     print(f"{FAMILY}: {ITERATIONS} iterations bound, {EXPECTED_SECONDS} s expected, {worst:.0f} s at the shot cap")
+
+
+def worst_seconds(transmittance: float, clock_mhz: float) -> float:
+    """Seconds of the job when every iteration runs to its shot cap."""
+    rate = clock_mhz * 1e6 * (1.0 - (1.0 - transmittance) ** 2)
+    return tomo.ITERATION_SECONDS * ITERATIONS + SHOTS * ITERATIONS / rate
+
+
+def admit(perfs: Mapping[str, Any]) -> str:
+    """Refuse the live figures of a plan below the HOM floor or at a transmittance whose shot cap passes the cut."""
+    figures = tomo.perf_figures(dict(perfs))
+    hom, transmittance = 100 * figures["hom"], figures["transmittance"]
+    require(hom >= HOM_FLOOR, f"the HOM reads {hom:.2f} %, below the floor of {HOM_FLOOR:g} %")
+    worst = worst_seconds(transmittance, figures["clock_mhz"])
+    require(worst <= ens.MAX_DURATION, f"the shot cap takes {worst:.0f} s at a transmittance of {transmittance:.2%}")
+    return f"admitted: HOM {hom:.2f} %, {worst:.0f} s at the shot cap"
 
 
 def summarize(
@@ -451,10 +475,17 @@ def main() -> None:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--build", action="store_true")
     mode.add_argument("--check", action="store_true")
+    mode.add_argument("--admit", type=Path, metavar="PLAN", help="hold the saved output of qd_platform.py plan")
     mode.add_argument("--analyze", type=Path, metavar="RUN")
     args = parser.parse_args()
     if args.analyze:
         print(json.dumps(analyze(args.analyze), indent=1))
+        return
+    if args.admit:
+        plan = json.loads(args.admit.read_text(encoding="utf-8"))
+        wanted = qd_platform.sha256_bytes((CASE / "cases.json").read_bytes())
+        require(plan["cases_sha256"] == wanted, "the plan is of another case")
+        print(admit(plan["perfs_at_plan"]))
         return
     if args.build:
         CASE.mkdir(parents=True, exist_ok=True)

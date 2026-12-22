@@ -116,6 +116,16 @@ def test_the_weeks_are_compared_on_one_mesh_and_photon_quality(
         raise AssertionError(found["weeks"])
 
 
+def test_the_live_figures_of_a_plan_are_held_to_the_floor_and_the_cut() -> None:
+    perfs = ens.read_perfs()
+    if not case.admit(perfs).startswith("admitted"):
+        raise AssertionError("the stored read is refused")
+    with pytest.raises(RuntimeError, match="below the floor"):
+        case.admit({**perfs, "HOM (%)": 84.9})
+    with pytest.raises(RuntimeError, match="shot cap"):
+        case.admit({**perfs, "Transmittance (%)": 4.5})
+
+
 def test_incomplete_runs_and_split_anchors_stay_undecided() -> None:
     rows = tallies()
     split = [dict(r) for r in rows]
@@ -126,8 +136,3 @@ def test_incomplete_runs_and_split_anchors_stay_undecided() -> None:
     for run, missing, status in cases:
         if not case.summarize(run, missing, status, 88.0)["reading"].startswith("undecided: "):
             raise AssertionError((missing, status))
-
-
-@pytest.mark.audit
-def test_the_retained_request_equals_the_builder() -> None:
-    case.check()

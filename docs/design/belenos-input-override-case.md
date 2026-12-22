@@ -82,8 +82,12 @@ approval, `submit` with `--platform qpu:belenos --max-credits 1.02 --expected-se
 - A Belenos job that opens on another mesh may name one fixed input mode, the one its circuit already uses. An opening on mesh 29dc6ef8 with the field, and a named mode
   that differs from the circuit's, are untested.
 - The switching between modes 20 and 22 is the next suspect for the 45 failures of 2026-11-28. A change of the chip since that day is the other: those jobs and this one lie
-  24 days apart, and this job holds no switching to compare. A job that packs several inputs stays untested, and no further job is planned here.
+  24 days apart, and this job holds no switching to compare. The service version of the chip also changed, from mosaiq-belenos 2.9.5 in the last retained
+  surface read to 2.10.1.1 on 2026-12-22. A job that packs several inputs stays untested, and no further job is planned here.
 - The opening of job-00 on 2026-11-28, at 1,500 samples, failed before its job had switched anything. It counts against the rule that a small opening is safe only if
   the service prepares settings one by one and the chip has not changed since; neither is shown.
+
+The surface diff before the job exited 1. Its rows were new string fields of a later surface schema, software versions and the maintenance of Ascella; input modes, commands and
+the 300 s limit of Belenos were as the case assumes. The usage report rose by 43 s, the duration of the job, and not by its 90 s cap.
 
 Run: `results/quandela/runs/2026-12-22T205956Z-qpu_belenos-belenos_input_override-override`. Read it with `scripts/belenos_input_override.py --read`.
