@@ -35,14 +35,14 @@ a zero divisor yields infinity or bottom instead of raising.
 fails at x = infinity (infinity + infinity = bottom); the report's x - x =
 0x^2 (p. 5) holds instead.
 
-``solve`` runs Gaussian elimination in natural pivot order over wheel
-elements with no zero test inside the loop; the canonical form in
-``Wheel.__init__`` holds the only test. Two facts fix its output. The
-non-finite elements (x, 0) absorb addition and multiplication, because a sum
-and a product both take the second coordinate y y'; and the involution
-leaves the finite elements only at 0, where /0 = infinity. The natural pivot
-k is D_k / D_(k-1), the ratio of consecutive leading principal minors, while
-the earlier pivots are nonzero. So, for every square rational matrix and
+``solve`` runs Gaussian elimination in natural pivot order over wheel elements
+with no zero test inside the loop; the canonical form in ``Wheel.__init__``
+holds the only test. Two facts fix its output. The non-finite elements (x, 0)
+absorb addition and multiplication, because a sum and a product both take the
+second coordinate y y'; and the involution leaves the finite elements only at
+0, where /0 = infinity. Let D_1, ..., D_n be the leading principal minors and
+D_0 = 1. With pivots indexed from 0, the natural pivot k is D_(k+1) / D_k
+while the earlier pivots are nonzero. So, for every square rational matrix and
 every right side:
 
 - every component is finite exactly when every leading principal minor is
@@ -51,11 +51,11 @@ every right side:
   decides the rest.
 
   - k < n - 1: every component is bottom, whatever the right side. The first
-    zero pivot leaves every entry and right side below row k non-finite, so
-    the last component is a non-finite total times the reciprocal of a
-    non-finite pivot, (p, 0)(0, q) = (0, 0). Bottom then enters every other
-    component through back substitution, by (8) and (11) (p. 24: a term that
-    contains 0/0 equals 0/0).
+    zero pivot leaves every right side below row k, and every entry there in
+    columns k and later, non-finite, so the last component is a non-finite
+    total times the reciprocal of a non-finite pivot, (p, 0)(0, q) = (0, 0).
+    Bottom then enters every other component through back substitution, by (8)
+    and (11) (p. 24: a term that contains 0/0 equals 0/0).
   - k = n - 1: the last component is b'_(n-1) * /0 for the reduced right side
     b'. The earlier pivots are nonzero, so A has rank n - 1 and the system is
     consistent exactly when b'_(n-1) = 0. A consistent system gives bottom in
@@ -538,8 +538,8 @@ def self_test() -> int:
             require(all(w.finite and w.value() == q for w, q in zip(wheel, exact, strict=True)), f"Gram {gram}")
     print(f"{GRAM_TRIALS} Gram systems: positive definite equals Q, singular gives bottom in every component")
 
-    # Outside positive semidefinite systems with a right side in the column
-    # space the kinds carry no consistency information: both are inconsistent.
+    # Both systems are inconsistent: an early zero pivot returns bottom, which certifies nothing, and a zero
+    # last pivot returns infinity.
     limitation = solve([[0, -1], [0, -1]], [-1, 0])
     require([w.kind() for w in limitation] == ["bottom", "bottom"], f"nonsymmetric example: {limitation}")
     other = solve([[1, 1], [1, 1]], [1, 2])
@@ -550,7 +550,7 @@ def self_test() -> int:
         pass
     else:
         raise SystemExit("Fraction elimination accepted a zero pivot")
-    print("documented limitation: two inconsistent systems return bottom and infinity")
+    print("two inconsistent systems return bottom and infinity")
 
     def kinds_of(matrix: Sequence[Sequence[Fraction | int]], rhs: Sequence[Fraction | int]) -> list[str]:
         return [w.kind() for w in solve(matrix, rhs)]
