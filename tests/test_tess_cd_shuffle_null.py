@@ -72,6 +72,8 @@ class CdShuffle(unittest.TestCase):
             forward = cd_multiply(dim, basis(dim, p), np.pad(u[:, 0, 0], (0, dim - n)).tolist())
             once = ccd.apply_cd_shuffle(u, 2 * u, 3 * u, source, sign)
             np.testing.assert_array_equal(once[0][:, 0, 0], -np.asarray(forward[:n]))
+            np.testing.assert_array_equal(once[1][:, 0, 0], -2 * np.asarray(forward[:n]))
+            np.testing.assert_array_equal(once[2][:, 0, 0], 3 * np.abs(forward[:n]))
             twice = ccd.apply_cd_shuffle(*once, source, sign)
             live = (source >= 0)[:, None, None] * u
             for actual, expected in zip(twice, (-live, -2 * live, 3 * live), strict=True):
@@ -116,6 +118,7 @@ class CdShuffle(unittest.TestCase):
             np.testing.assert_array_equal(np.diag(twice_cov), np.full(16, 2))
             cross = twice_cov - 2 * np.eye(16, dtype=int)
             self.assertEqual(np.count_nonzero(cross), 8)
+            self.assertEqual(np.linalg.matrix_rank(matrix), 12)
             for a in np.flatnonzero(cross.any(axis=1)):
                 b = a ^ 1 ^ 10
                 self.assertEqual(abs(cross[a, b]), 2)
@@ -141,9 +144,74 @@ class CdShuffle(unittest.TestCase):
 
     def test_full_design_rejects_ambiguous_input(self) -> None:
         row = {"core": "0,1", "statistic": "snr", "rank": "1", "value": "2"}
-        for rows in ([], [row, row], [dict(row, value="nan")]):
+        for rows in ([], [row, row], [dict(row, value="nan")], [dict(row, value="inf")]):
             with self.assertRaises(SystemExit):
                 t4_full_analyze.top(rows, (0, 1))
+
+    def test_full_design_bands_and_adjacency(self) -> None:
+        cores, units = t4_full_analyze.CORES, t4_full_analyze.UNITS
+        ref = dict.fromkeys(cores, 0.0)
+
+        def family(below):
+            return {
+                (c, u): -1.0 if n * 4 + m < below else 1.0 for n, c in enumerate(cores) for m, u in enumerate(units)
+            }
+
+        # 224 comparisons: a mean within 0.094 of 0.5 is a count of 91 to 133, one past 0.141 a count to 80 or from 144.
+        for below, band in (
+            (80, "fails"),
+            (81, "inconclusive"),
+            (90, "inconclusive"),
+            (91, "holds"),
+            (133, "holds"),
+            (134, "inconclusive"),
+            (143, "inconclusive"),
+            (144, "fails"),
+        ):
+            result = t4_full_analyze.summarize(ref, family(below))
+            self.assertEqual((result["band"], result["mean"]), (band, below / 224))
+        # k is 4 on core rows 0 to 3 and 0 on rows 4 to 7, so 6 of the 84 adjacent pairs join unequal k.
+        rank = {c: 4 if c[0] < 4 else 0 for c in cores}
+        scores = {(c, u): -1.0 if m < rank[c] else 1.0 for c in cores for m, u in enumerate(units)}
+        result = t4_full_analyze.summarize(ref, scores)
+        pairs = [(rank[i, j], rank[a, b]) for i, j in cores for a, b in ((i + 1, j), (i, j + 1)) if (a, b) in rank]
+        self.assertEqual((result["pairs"], len(pairs)), (84, 84))
+        self.assertAlmostEqual(result["correlation"], np.corrcoef(np.array(pairs).T)[0, 1], places=12)
+        for bad in (float("nan"), float("inf")):
+            with self.assertRaises(ValueError):
+                t4_full_analyze.summarize(ref, scores | {(cores[0], 9): bad})
+            with self.assertRaises(ValueError):
+                t4_full_analyze.summarize(ref | {cores[0]: bad}, scores)
+
+    def test_full_design_reads_every_file(self) -> None:
+        import contextlib
+        import gzip
+        import io
+        import tempfile
+        from unittest import mock
+
+        def rows(cores, value):
+            return "core\tstatistic\trank\tvalue\n" + "".join(f"{i},{j}\tsnr\t1\t{value}\n" for i, j in cores)
+
+        cores = t4_full_analyze.CORES
+        with tempfile.TemporaryDirectory() as name:
+            stage2, evidence = Path(name, "stage2"), Path(name, "evidence")
+            evidence.mkdir()
+            with gzip.open(evidence / "peaks-reverse.tsv.gz", "wt") as h:
+                h.write(rows(cores, 6.0))
+            for family, value in (("cd", 5.0), ("cds", 7.0)):
+                for u in t4_full_analyze.UNITS:
+                    folder = stage2 / f"search3-V4-{family}{u}"
+                    folder.mkdir(parents=True)
+                    for c in cores:
+                        (folder / f"core-{c[0]}-{c[1]}.tsv").write_text(rows([c], value))
+            argv = ["t4_full_analyze.py", str(stage2), str(evidence)]
+            with mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(io.StringIO()):
+                out = t4_full_analyze.main()
+                self.assertEqual((out["cd"]["mean"], out["cds"]["mean"]), (1.0, 0.0))
+                (stage2 / "search3-V4-cds121" / "core-7-6.tsv").unlink()
+                with self.assertRaises(FileNotFoundError):
+                    t4_full_analyze.main()
 
     def test_mode_names(self) -> None:
         self.assertTrue(ccd.CD_MODE.match("cd1") and ccd.CD_MODE.match("cds127"))

@@ -14,7 +14,9 @@ Cayley-Dickson sign table: left multiplication by a basis unit, read as an opera
   multiplies them by the sign. The shuffle acts after the background, on (u, f, w): the background estimate is the
   forward one, and bin q carries the background-subtracted images of bin p XOR q.
 - For 2^k bins, time reversal t -> 2^k - 1 - t is XOR with 2^k - 1: this identifies the index maps. Equality of whole passes also requires preprocessing to commute with reversal.
-- e_p (e_p e_q) = -e_q for basis units at every level, so cd_sign(p, q) = -cd_sign(p, p XOR q): each pair of bins
+- e_p (e_p e_q) = -e_q for basis units p != 0 at every level (gororoba-math `lean/GororobaMath/CayleyDickson/Tower.lean`,
+  theorem `negSign_xor_right`, sha256 `9cff477ba586a4c7b3b7d9924022917007cb7ef5fc95cb634d8102bc3265bccb`, commit `6f2d08db3`),
+  so cd_sign(p, q) = -cd_sign(p, p XOR q): each pair of bins
   {q, p XOR q} carries opposite signs, and equal residuals sampled at the same pixel cancel pairwise. This uses skew symmetry alone.
 - The sign matrix is Hadamard at every level from 2 to 256 (T1), so distinct rows are orthogonal. Only nonidentity rows are balanced against the all-ones row.
 - At 140 bins only units p < 128 keep at least half the bins (128 or more); cd_shuffle refuses the rest. One family that
@@ -70,7 +72,8 @@ Do not change the pilot thresholds retrospectively.
 The [pilot reader](t4_analyze.py) selects the diagonal only. Run
 `python t4_full_analyze.py STAGE2 V4_EVIDENCE` with the [full reader](t4_full_analyze.py) for the
 [amendment](AMENDMENT-T4-full.md) and [erratum](ERRATUM-T4-full.md).
-The reader requires all 448 off-diagonal scores and 56 reverse references, each one finite.
+The reader stops on a missing file, a missing or repeated rank-1 row and a non-finite value among the 448 off-diagonal
+scores and 56 reverse references.
 It reports the fraction of cores below the reference for each unit beside the family mean,
 since units on opposite sides of the reference can average to 0.5.
 It retains strict comparisons even on ties, reports ties separately and labels

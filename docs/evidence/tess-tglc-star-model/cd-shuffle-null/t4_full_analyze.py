@@ -27,6 +27,8 @@ def top(rows, core):
 
 def summarize(ref, scores):
     """Counts of one family: ref maps a core to its reversed maximum, scores maps (core, unit) to a null maximum."""
+    if not all(math.isfinite(v) for v in [ref[c] for c in CORES] + [scores[c, u] for c in CORES for u in UNITS]):
+        raise ValueError("a reference or score is not finite")
     k = {c: sum(scores[c, u] < ref[c] for u in UNITS) for c in CORES}
     mean = sum(v / 4 for v in k.values()) / len(CORES)
     pairs = [(k[a], k[b]) for a in CORES for b in CORES if a < b and abs(a[0] - b[0]) + abs(a[1] - b[1]) == 1]
