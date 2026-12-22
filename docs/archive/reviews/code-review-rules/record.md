@@ -2,7 +2,8 @@
 
 The change adds the section "Code Review Rules" to `AGENTS.md`, which OpenAI's hosted Codex review reads
 ([documentation](https://developers.openai.com/codex/integrations/github)). The owner chose a trial in this repository alone
-(2026-12-22). `workspace/review_tier.py` reads tier T2, and T3 as a change of what the guide asks. Both readers read 97a232cc9 from one brief with six claims.
+(2026-12-22). `workspace/review_tier.py` reads tier T2, and T3 as a change of what the guide asks. Both readers read 97a232cc9 from one
+brief with six claims.
 
 ## Baseline and test
 
@@ -16,7 +17,7 @@ The next 20 pull requests with a hosted review are read against these counts. Th
 refuted ones do. The 8 findings on statements and behavior, 0.06 per reviewed pull request, are the kind it is written for, so a change
 in the mix of pull requests can move the total without it.
 
-The guide grows from 309 to 334 lines. A nested file would hide the section from most changes, since it applies to every directory.
+The guide grows from 308 to 333 lines. A nested file would hide the section from most changes, since it applies to every directory.
 
 ## Readers
 
@@ -41,4 +42,4 @@ Both readers found a precedent in the review records for each example of the sec
 ## The Advisor
 
 The Advisor read the head with these dispositions and upheld them. It asked for a sort by hand, the fixed and refuted counts, the tier and
-the size of the guide; this record holds each.
+the size of the guide; this record holds each. The owner was offered further readers and chose none (2026-12-22).
