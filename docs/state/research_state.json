@@ -17816,7 +17816,7 @@
     },
     {
       "id": "qi-tuna17-interleaved-characterization-verdicts",
-      "statement": "In the interleaved Tuna-17 series of 2026-11-20 and 2026-11-21 (30 batches, 90 jobs, 0 credits), the pooled interleaved T1 verdict is not_confirmed (tail statistic 0 against 200), because on 16 of 17 qubits the rounds disagree beyond their variance and every plateau and two-rate fit is rejected; 29 of 98 crosstalk contrasts flag at |z| > 3.49 on 15 distinct qubits, a drive-and-readout context dependence; and the q12 fringe offset reads +0.027 +- 0.008 rad at 0 cycles and +0.025 +- 0.010 rad at 25 cycles, null under the registered band, which falsifies the -0.15 rad prediction of the null-rotation scan refit.",
+      "statement": "In the interleaved Tuna-17 series of 2026-11-20 and 2026-11-21 (30 batches, 90 jobs, 0 credits), the pooled interleaved T1 verdict is not_confirmed (tail statistic 0 against 200), because on 16 of 17 qubits the rounds disagree beyond their variance and every plateau and two-rate fit is rejected; 29 of 98 crosstalk contrasts flag at |z| > 3.49 on 15 distinct qubits, the registered label being drive-and-readout context dependence; and the q12 fringe offset reads +0.027 +- 0.008 rad at 0 cycles and +0.025 +- 0.010 rad at 25 cycles, null under the registered band, which falsifies the -0.15 rad prediction of the null-rotation scan refit.",
       "domain": "hardware",
       "evidence_class": "preregistered hardware inference",
       "status": "established",
@@ -17832,7 +17832,7 @@
         },
         {
           "path": "docs/evidence/qi-tuna17-interleaved-rounds/circuit_repeats.json",
-          "sha256": "9fd28194cb8a1ea8015418475bcabb146d576b361f2219b70e99755c2cbd3448"
+          "sha256": "5dc83144ec6e7a699032a23469906abf81a60dbeaa0f79f280391890798e8514"
         }
       ],
       "documents": [

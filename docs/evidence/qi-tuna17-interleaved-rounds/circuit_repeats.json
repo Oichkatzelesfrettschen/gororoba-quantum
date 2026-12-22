@@ -320,17 +320,23 @@
   "shots": 393216,
   "expected_execution_seconds": 710.1,
   "flags": 27,
-  "critical_t": 4.269336,
+  "degrees_of_freedom": 6,
+  "critical_t": 4.596993,
+  "expected_q": {
+   "no_scatter": 1.0,
+   "random_walk": 15.4,
+   "independent_offsets": 94.4
+  },
   "batch_sd": {
    "random_walk": 0.041399,
    "independent_offsets": 0.131449
   },
   "effect_at_power_0.8": {
-   "random_walk": 0.079,
-   "independent_offsets": 0.25
+   "random_walk": 0.085,
+   "independent_offsets": 0.269
   },
   "flags_with_power_0.8": {
-   "random_walk": 7,
+   "random_walk": 5,
    "independent_offsets": 1
   },
   "rows": [
@@ -338,217 +344,217 @@
     "unit": "x90-128",
     "context": "A",
     "qubit": 4,
-    "retained": -0.144353,
-    "power_random_walk": 0.9998,
-    "power_independent_offsets": 0.2535
+    "retained": 0.131226,
+    "power_random_walk": 0.9958,
+    "power_independent_offsets": 0.1671
    },
    {
     "unit": "x90-128",
     "context": "A",
     "qubit": 5,
-    "retained": -0.056666,
-    "power_random_walk": 0.4422,
-    "power_independent_offsets": 0.023
+    "retained": 0.052246,
+    "power_random_walk": 0.3114,
+    "power_independent_offsets": 0.0178
    },
    {
     "unit": "x90-128",
     "context": "A",
     "qubit": 6,
-    "retained": -0.086051,
-    "power_random_walk": 0.8778,
-    "power_independent_offsets": 0.0618
+    "retained": 0.0802,
+    "power_random_walk": 0.7474,
+    "power_independent_offsets": 0.0455
    },
    {
     "unit": "x90-128",
     "context": "A",
     "qubit": 10,
-    "retained": 0.06259,
-    "power_random_walk": 0.5494,
-    "power_independent_offsets": 0.0285
+    "retained": -0.05835,
+    "power_random_walk": 0.408,
+    "power_independent_offsets": 0.0221
    },
    {
     "unit": "x90-128",
     "context": "A",
     "qubit": 11,
-    "retained": -0.060241,
-    "power_random_walk": 0.507,
-    "power_independent_offsets": 0.0262
+    "retained": 0.056152,
+    "power_random_walk": 0.3724,
+    "power_independent_offsets": 0.0205
    },
    {
     "unit": "x90-128",
     "context": "A",
     "qubit": 16,
-    "retained": 0.037316,
-    "power_random_walk": 0.1473,
-    "power_independent_offsets": 0.0107
+    "retained": -0.034424,
+    "power_random_walk": 0.1015,
+    "power_independent_offsets": 0.0089
    },
    {
     "unit": "x90-128",
     "context": "B",
     "qubit": 1,
-    "retained": 0.039757,
-    "power_random_walk": 0.1757,
-    "power_independent_offsets": 0.0118
+    "retained": -0.037476,
+    "power_random_walk": 0.1279,
+    "power_independent_offsets": 0.0101
    },
    {
     "unit": "x90-128",
     "context": "B",
     "qubit": 3,
-    "retained": -0.055921,
-    "power_random_walk": 0.4288,
-    "power_independent_offsets": 0.0224
+    "retained": 0.052979,
+    "power_random_walk": 0.3225,
+    "power_independent_offsets": 0.0183
    },
    {
     "unit": "x90-128",
     "context": "B",
     "qubit": 7,
-    "retained": 0.072894,
-    "power_random_walk": 0.721,
-    "power_independent_offsets": 0.0407
+    "retained": -0.065918,
+    "power_random_walk": 0.5333,
+    "power_independent_offsets": 0.0288
    },
    {
     "unit": "x90-128",
     "context": "B",
     "qubit": 8,
-    "retained": -0.053958,
-    "power_random_walk": 0.3938,
-    "power_independent_offsets": 0.0208
+    "retained": 0.050171,
+    "power_random_walk": 0.2806,
+    "power_independent_offsets": 0.0165
    },
    {
     "unit": "x90-128",
     "context": "B",
     "qubit": 13,
-    "retained": 0.079932,
-    "power_random_walk": 0.815,
-    "power_independent_offsets": 0.0511
+    "retained": -0.074829,
+    "power_random_walk": 0.6733,
+    "power_independent_offsets": 0.0385
    },
    {
     "unit": "x90-128",
     "context": "B",
     "qubit": 14,
-    "retained": 0.054293,
-    "power_random_walk": 0.3997,
-    "power_independent_offsets": 0.021
+    "retained": -0.050171,
+    "power_random_walk": 0.2806,
+    "power_independent_offsets": 0.0165
    },
    {
     "unit": "t1-1000",
     "context": "A",
     "qubit": 6,
-    "retained": -0.06038,
-    "power_random_walk": 0.5095,
-    "power_independent_offsets": 0.0264
+    "retained": -0.056274,
+    "power_random_walk": 0.3743,
+    "power_independent_offsets": 0.0206
    },
    {
     "unit": "t1-1000",
     "context": "A",
     "qubit": 11,
-    "retained": -0.039157,
-    "power_random_walk": 0.1684,
-    "power_independent_offsets": 0.0116
+    "retained": -0.036499,
+    "power_random_walk": 0.119,
+    "power_independent_offsets": 0.0097
    },
    {
     "unit": "t1-1000",
     "context": "A",
     "qubit": 12,
-    "retained": 0.055838,
-    "power_random_walk": 0.4273,
-    "power_independent_offsets": 0.0223
+    "retained": 0.053711,
+    "power_random_walk": 0.3338,
+    "power_independent_offsets": 0.0187
    },
    {
     "unit": "t1-1000",
     "context": "B",
     "qubit": 3,
-    "retained": 0.043551,
-    "power_random_walk": 0.2257,
-    "power_independent_offsets": 0.0138
+    "retained": 0.04126,
+    "power_random_walk": 0.1663,
+    "power_independent_offsets": 0.0117
    },
    {
     "unit": "t1-1000",
     "context": "B",
     "qubit": 7,
-    "retained": 0.05926,
-    "power_random_walk": 0.4892,
-    "power_independent_offsets": 0.0253
+    "retained": 0.053589,
+    "power_random_walk": 0.3319,
+    "power_independent_offsets": 0.0187
    },
    {
     "unit": "t1-250",
     "context": "A",
     "qubit": 4,
-    "retained": -0.038002,
-    "power_random_walk": 0.155,
-    "power_independent_offsets": 0.011
+    "retained": -0.034546,
+    "power_random_walk": 0.1025,
+    "power_independent_offsets": 0.0089
    },
    {
     "unit": "t1-250",
     "context": "B",
     "qubit": 3,
-    "retained": -0.043422,
-    "power_random_walk": 0.2239,
-    "power_independent_offsets": 0.0138
+    "retained": -0.041138,
+    "power_random_walk": 0.165,
+    "power_independent_offsets": 0.0116
    },
    {
     "unit": "t1-250",
     "context": "B",
     "qubit": 8,
-    "retained": -0.037022,
-    "power_random_walk": 0.1441,
-    "power_independent_offsets": 0.0106
+    "retained": -0.034424,
+    "power_random_walk": 0.1015,
+    "power_independent_offsets": 0.0089
    },
    {
     "unit": "t1-250",
     "context": "B",
     "qubit": 14,
-    "retained": -0.123778,
-    "power_random_walk": 0.9972,
-    "power_independent_offsets": 0.1663
+    "retained": -0.11438,
+    "power_random_walk": 0.9774,
+    "power_independent_offsets": 0.1148
    },
    {
     "unit": "x90-256",
     "context": "A",
     "qubit": 4,
-    "retained": -0.227608,
+    "retained": 0.206909,
     "power_random_walk": 1.0,
-    "power_independent_offsets": 0.7026
+    "power_independent_offsets": 0.5209
    },
    {
     "unit": "x90-256",
     "context": "A",
     "qubit": 5,
-    "retained": 0.04475,
-    "power_random_walk": 0.2429,
-    "power_independent_offsets": 0.0145
+    "retained": -0.04126,
+    "power_random_walk": 0.1663,
+    "power_independent_offsets": 0.0117
    },
    {
     "unit": "x90-256",
     "context": "A",
     "qubit": 6,
-    "retained": -0.099673,
-    "power_random_walk": 0.96,
-    "power_independent_offsets": 0.0915
+    "retained": 0.092896,
+    "power_random_walk": 0.8792,
+    "power_independent_offsets": 0.0659
    },
    {
     "unit": "x90-256",
     "context": "B",
     "qubit": 3,
-    "retained": 0.034789,
-    "power_random_walk": 0.1213,
-    "power_independent_offsets": 0.0096
+    "retained": -0.032959,
+    "power_random_walk": 0.0903,
+    "power_independent_offsets": 0.0084
    },
    {
     "unit": "x90-256",
     "context": "B",
     "qubit": 13,
-    "retained": -0.048377,
-    "power_random_walk": 0.2989,
-    "power_independent_offsets": 0.0168
+    "retained": 0.045288,
+    "power_random_walk": 0.2141,
+    "power_independent_offsets": 0.0137
    },
    {
     "unit": "x90-256",
     "context": "B",
     "qubit": 15,
-    "retained": -0.413465,
+    "retained": 0.382324,
     "power_random_walk": 1.0,
-    "power_independent_offsets": 0.9988
+    "power_independent_offsets": 0.9872
    }
   ]
  }

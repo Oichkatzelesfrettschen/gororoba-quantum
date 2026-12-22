@@ -21,16 +21,16 @@ exploratory: it was computed after the flags were read.
 - The all-17 circuit at 128 pulses ran in two batches 78.0 s apart with identical bytes. The two readings differ beyond
   the flag threshold of 3.49 on 15 of 17 qubits, with a root mean square difference of 0.140. The flag's job-level sigma is
   0.0034 on 14 qubits and at most 0.0055. It comes from readout anchors, which hold no ladder.
-- Of the 13 contrasts flagged at 128 pulses, 12 are smaller than the repeat difference of the same qubit. The exception is
-  q1, at 0.0375 against 0.0370.
+- Of the 13 contrasts flagged at 128 pulses (12 class contrasts and q2 of the q1/q2 pair), 12 are smaller than the repeat
+  difference of the same qubit. The exception is q1, at 0.0375 against 0.0370.
 - Repeated delay circuits of the interleaved arm, 191 to 729 s apart, differ by 0.039 to 0.105 (root mean square over
   qubits) at 0.5, 1 and 2 times T, by 0.013 to 0.014 at 4 T, and by 0.004 to 0.008 at 8 and 12 T.
 
 Three limits keep this short of a refutation. Each registered contrast compares jobs of one batch, about 8 to 20 s apart,
 and no batch repeats a driven circuit. Both repeated jobs ran third in their batches after different circuits, so elapsed
 time and job history are confounded. The 256-pulse and T1 conditions have no repeat: q15 moves by 0.002 between the
-128-pulse repeats and by 0.41 in its 256-pulse contrast. The flags are therefore unresolved between drive context and
-job-to-job scatter.
+128-pulse repeats and by 0.38 in its 256-pulse contrast (raw P(1); 0.41 after readout normalization). The flags are
+therefore unresolved between drive context and job-to-job scatter.
 
 ## Why a simulation cannot answer it
 
@@ -55,26 +55,35 @@ carries its contrast and a repeat of one driven circuit.
 Seconds follow the model of the predecessor (2.6 s per job, 0.53 ms per shot and the wait). The backend is Tuna-17 (type 7). At
 the predecessor's pace of about 70 s per batch, stage 1 spans about 75 minutes.
 
+The 256-pulse condition runs first and can be approved alone: 16 batches, 48 jobs, 98,304 shots, 176.9 s. It holds the two
+largest retained contrasts (q15 and q4) and gives the first scatter within a batch. The levels below stay those of 27 flags
+whether or not the other three conditions follow.
+
 Shots are a quarter of the predecessor's because scatter sets the error: the largest binomial standard error at 2,048 shots
 is 0.011, against a repeat difference of 0.140.
 
 ### Statistics
 
-- Contrast of a batch: the class reading minus the all-17 reading, in raw P(1). When the single job runs between the other
-  two, it is the mean of the two adjacent differences, which cancels a linear drift. When it runs first or last, it is the
-  adjacent difference. The executed order comes from `queued_at`: 4 of the 8 retained crosstalk batches ran out of their listed
-  order, so no batch is dropped for it. The record also gives the estimate from bracketed batches alone.
+- Contrast of a batch: each adjacent difference is the class reading minus the all-17 reading in raw P(1), whichever of the two
+  ran first. When the single job runs between the other two, the contrast is the mean of its two differences, and a linear
+  drift cancels. When it runs first or last, the contrast is its one adjacent difference, and a linear drift enters with the
+  sign of the order. The executed order comes from `queued_at`: 4 of the 8 retained crosstalk batches ran out of their listed
+  order, so no batch is dropped for it.
+- Drift: the eight contrasts of a flag are fitted by least squares with two terms, the effect and a drift per job slot. The
+  drift regressor is 0 for a bracketed batch, +1 when the class job follows its all-17 neighbor and -1 when it precedes
+  it. If every batch is bracketed the drift term is dropped and 6 degrees of freedom are kept. The record also gives the
+  mean of the bracketed batches alone.
 - Scatter of a batch: the difference between its two jobs of one circuit. Per condition, Q is the mean square of this
   difference over batches and qubits, divided by the variance the retained flag assumes (binomial plus twice the flag sigma
   squared).
-- Per flag: a one-sided t test of the eight batch contrasts against zero, in the retained sign, at 0.05 / 27. The critical value
-  is 4.269 at 7 degrees of freedom.
+- Per flag: a one-sided t test of the fitted effect against zero, in the sign of the retained raw P(1) contrast (`sizing.rows` of
+  the record), at 0.05 / 27. The critical value is 4.597 at 6 degrees of freedom.
 
 ### Decision rule
 
 Per flag, in this order:
 
-1. `reproduced`: t reaches 4.269 in the retained sign.
+1. `reproduced`: t reaches 4.597 in the retained sign.
 2. `bounded`: the one-sided 95 percent upper limit on the effect in the retained sign is below half the retained contrast.
 3. `unresolved`: neither.
 
@@ -89,20 +98,22 @@ their state at readout together.
 
 ### Predictions, recorded 2026-12-22 before any run
 
-- Q is at least 4 at both ladder conditions. Falsifier: Q at most 1.5 at both, which leaves the retained flag errors standing
-  and makes the flags drive context.
+- Q separates three readings of the scatter (`sizing.expected_q`): 1 when jobs of one batch do not scatter, 15 when the scatter
+  grows with elapsed time as a random walk, and 94 when each job draws its own offset. The retained repeat spans 78 s, so it
+  fixes none of the three at 8 to 16 s. Prediction: Q is at least 4 at both ladder conditions. Falsifier: Q at most 1.5 at both,
+  which leaves the retained flag errors standing within a batch.
 - At most 9 of the 27 flags are `reproduced`. Falsifier of the scatter reading: 14 or more.
-- q15 at 256 pulses is `reproduced`; its retained contrast of 0.41 is three times the repeat difference at 128 pulses.
+- q15 at 256 pulses is `reproduced`; its retained raw contrast of 0.38 is 2.7 times the repeat difference at 128 pulses.
 
 ### Power
 
 Two models of the scatter bracket the retained repeat. Both carry the 128-pulse value to every condition, which is an assumption
-that stage 1 itself tests.
+that stage 1 itself tests, and both take half the batches as bracketed and the others as balanced in drift sign.
 
 | Scatter model | Standard deviation of a batch contrast | Contrast found with power 0.8 | Flags with power 0.8 or more |
 |---|---|---|---|
-| Random walk, scaled from 78 s to 8 s | 0.041 | 0.079 | 7 of 27 |
-| Independent offset per job | 0.131 | 0.250 | 1 of 27 |
+| Random walk, scaled from 78 s to 8 s | 0.041 | 0.085 | 5 of 27 |
+| Independent offset per job | 0.131 | 0.269 | 1 of 27 |
 
 Under the second model a null series reads `unresolved` on most flags, and the useful result is the measured scatter. More
 batches, and not more shots, would raise the power.

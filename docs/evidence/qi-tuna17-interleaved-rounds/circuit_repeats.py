@@ -13,12 +13,18 @@ Blocks of the record.
   delay_repeats: per interleaved multiplier the root mean square over qubits of the differences between rounds.
   flags_against_repeat: every flagged 128-pulse contrast beside the repeat difference of the same qubit.
   sizing: power of a design of BATCHES batches per condition and class, each batch holding two jobs of one drive context
-    and one of the other. Per batch the statistic is the class reading minus the all-17 reading (the mean of the two
-    adjacent differences when the single job runs in the middle, the adjacent difference otherwise); per flag a
-    one-sided t test on BATCHES values with the retained sign, at FAMILY_LEVEL over the flags of the four conditions.
-    The scatter is an assumption bracketed by two models fitted to the 78 s repeat: a random walk scaled to the job
-    spacing, and independent job offsets. Both apply the 128-pulse scatter to every condition, half the batches are
-    taken as bracketed, and the shot term uses a population of 0.5.
+    and one of the other. Each batch gives one class-minus-all contrast in raw P(1): the mean of its two adjacent
+    differences when the single job runs in the middle, its one adjacent difference otherwise. A least-squares fit of
+    the contrast and one linear drift over the batches leaves BATCHES - 2 degrees of freedom; per flag the test is
+    one-sided in the retained sign at FAMILY_LEVEL over the flags of the four conditions. The scatter is an assumption
+    bracketed by two models fitted to the 78 s repeat. In a random walk with variance step per job, a bracketed
+    contrast is half the difference of two independent steps (variance step / 2) and an adjacent difference has
+    variance step. With independent job offsets of variance offset the two are 1.5 and 2 times offset. Both models
+    apply the 128-pulse scatter to every condition, half the batches are taken as bracketed with the others balanced
+    in drift sign, and the shot term uses a population of 0.5. expected_q is the mean square difference of the two jobs
+    of one context over the variance the flags assume (binomial at SHOTS plus twice the flag sigma squared, averaged
+    over qubits at the readings of the repeat): 1 without scatter, and 1 plus the scatter of each model, the repeated
+    jobs being two spacings apart in a bracketed batch and one otherwise.
 
 Usage: python3 docs/evidence/qi-tuna17-interleaved-rounds/circuit_repeats.py OUT.json
 """
@@ -49,6 +55,7 @@ LADDER = "xt-x90-128-all.cq"
 CONDITIONS = ("x90-128", "x90-256", "t1-250", "t1-1000")
 CLASSES = 2
 BATCHES = 8
+FREEDOM = BATCHES - 2
 JOBS_PER_BATCH = 3
 SHOTS = 2048
 FAMILY_LEVEL = 0.05
@@ -119,18 +126,19 @@ def delay_repeats(interleaved: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return ordered_map(delay_row, [(n, [b for b in interleaved if n in b["rows"]]) for n in names])
 
 
+def raw_contrast(crosstalk: list[dict[str, Any]], row: dict[str, Any]) -> float:
+    """Class minus all-17 reading of one contrast in raw P(1), the scale of the repeat difference and the scatter."""
+    p1 = next(b for b in crosstalk if b["meta"].get("unit") == row["unit"])["p1"]
+    unit, context, qubit = row["unit"], row["context"], row["qubit"]
+    return float(p1[f"xt-{unit}-{context}.cq"][qubit] - p1[f"xt-{unit}-all.cq"][qubit])
+
+
 def flags_against_repeat(
     crosstalk: list[dict[str, Any]], analysis: dict[str, Any], repeat: dict[str, Any]
 ) -> list[dict[str, Any]]:
-    """Raw P(1) contrasts, on the scale of the repeat difference."""
     moved = {r["qubit"]: abs(r["difference"]) for r in repeat["rows"]}
-    ladder = next(b for b in crosstalk if b["meta"].get("unit") == "x90-128")["p1"]
     rows = [
-        {
-            "qubit": r["qubit"],
-            "context": r["context"],
-            "contrast": ladder[f"xt-x90-128-{r['context']}.cq"][r["qubit"]] - ladder[LADDER][r["qubit"]],
-        }
+        {"qubit": r["qubit"], "context": r["context"], "contrast": raw_contrast(crosstalk, r)}
         for r in analysis["rows"]
         if r["unit"] == "x90-128" and r["flagged"]
     ]
@@ -153,12 +161,28 @@ def out_of_order(batches: list[dict[str, Any]]) -> int:
 
 
 def power(effect: float, sd: float, critical: float) -> float:
-    return float(stats.nct.sf(critical, BATCHES - 1, effect * math.sqrt(BATCHES) / sd))
+    return float(stats.nct.sf(critical, FREEDOM, effect * math.sqrt(BATCHES) / sd))
 
 
-def sizing(analysis: dict[str, Any], repeat: dict[str, Any]) -> dict[str, Any]:
+def expected_q(repeat: dict[str, Any], sigmas: dict[int, float], step: float) -> dict[str, float]:
+    assumed = math.fsum(
+        case.base.binomial_variance(r["first"], SHOTS)
+        + case.base.binomial_variance(r["second"], SHOTS)
+        + 2 * sigmas[r["qubit"]] ** 2
+        for r in repeat["rows"]
+    ) / len(repeat["rows"])
+    return {
+        "no_scatter": 1.0,
+        "random_walk": round(1 + 1.5 * step / assumed, 1),
+        "independent_offsets": round(1 + repeat["scatter_variance"] / assumed, 1),
+    }
+
+
+def sizing(
+    crosstalk: list[dict[str, Any]], analysis: dict[str, Any], repeat: dict[str, Any], sigmas: dict[int, float]
+) -> dict[str, Any]:
     flags = [r for r in analysis["rows"] if r["flagged"] and r["unit"] in CONDITIONS]
-    critical = float(stats.t.isf(FAMILY_LEVEL / len(flags), BATCHES - 1))
+    critical = float(stats.t.isf(FAMILY_LEVEL / len(flags), FREEDOM))
     scatter = repeat["scatter_variance"]
     shot = 0.25 / SHOTS
     step = scatter * JOB_SPACING_SECONDS / repeat["seconds_apart"]
@@ -172,9 +196,9 @@ def sizing(analysis: dict[str, Any], repeat: dict[str, Any]) -> dict[str, Any]:
             "unit": r["unit"],
             "context": r["context"],
             "qubit": r["qubit"],
-            "retained": round(r["half_value"] - r["all_value"], 6),
+            "retained": round(raw_contrast(crosstalk, r), 6),
             **{
-                f"power_{model}": round(power(abs(r["half_value"] - r["all_value"]), sd, critical), 4)
+                f"power_{model}": round(power(abs(raw_contrast(crosstalk, r)), sd, critical), 4)
                 for model, sd in deviations.items()
             },
         }
@@ -199,7 +223,9 @@ def sizing(analysis: dict[str, Any], repeat: dict[str, Any]) -> dict[str, Any]:
         "shots": jobs * SHOTS,
         "expected_execution_seconds": round(seconds, 1),
         "flags": len(flags),
+        "degrees_of_freedom": FREEDOM,
         "critical_t": round(critical, 6),
+        "expected_q": expected_q(repeat, sigmas, step),
         "batch_sd": {k: round(v, 6) for k, v in deviations.items()},
         "effect_at_power_0.8": {
             model: next(e / 1000 for e in range(1, 1000) if power(e / 1000, sd, critical) >= 0.8)
@@ -221,7 +247,7 @@ def main(out: Path) -> None:
         "delay_repeats": delay_repeats(read("interleaved_t1-batch-*", 18)),
         "flags_against_repeat": flags_against_repeat(crosstalk, analysis, repeat),
         "crosstalk_batches_out_of_listed_order": out_of_order(crosstalk),
-        "sizing": sizing(analysis, repeat),
+        "sizing": sizing(crosstalk, analysis, repeat, sigmas),
     }
     out.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
 
