@@ -18,6 +18,8 @@ from tess.blind_search import huber_kappa, matched_filter, score_images, shift_s
 
 BINS = 12
 SIDE = 48
+# Index 518 of draw-2026-12-21T200802Z.json, the seed of the pool reproducibility test.
+POOL_TEST_SEED = 3609
 
 
 def hash_noise(count: int, offset: float = 0.0) -> np.ndarray:
@@ -282,9 +284,8 @@ class Windows(unittest.TestCase):
     def test_pool_is_allowed_and_reproducible(self) -> None:
         allowed = np.ones((64, 64), dtype=bool)
         allowed[:, :32] = False
-        seed = int(abs(hash_noise(1, 5.0)[0]) * 1e6) + 1
-        first = fs.draw_pool(seed, [allowed, allowed], size=50)
-        again = fs.draw_pool(seed, [allowed, allowed], size=50)
+        first = fs.draw_pool(POOL_TEST_SEED, [allowed, allowed], size=50)
+        again = fs.draw_pool(POOL_TEST_SEED, [allowed, allowed], size=50)
         self.assertEqual(len(first), 2)
         for a, b in zip(first, again, strict=True):
             self.assertEqual(a.shape, (50, 2))

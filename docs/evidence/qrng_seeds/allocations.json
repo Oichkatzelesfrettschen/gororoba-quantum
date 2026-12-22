@@ -1989,6 +1989,13 @@
    "value": 18670,
    "record": "docs/evidence/anu_qrng/draw-2026-12-20T224850Z.json",
    "index": 6
+  },
+  {
+   "path": "tests/test_tess_in_grid_forced_scores.py",
+   "name": "POOL_TEST_SEED",
+   "value": 3609,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json",
+   "index": 518
   }
  ],
  "runtime": [
