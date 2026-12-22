@@ -23,7 +23,17 @@ The change adds `docs/evidence/a5-level-doubling/` with its script and test and 
 | 7 | Savant (low) | the witness reads the first key of a counter | Accepted: one key is required, and the record holds its nullities and both border flags |
 | 8 | Savant (wording) | the skew block in M_+ is C_z' | Accepted |
 
-A5-399 moved to proved after the reading, by a five-line argument in its basis; the readers of the next head see it.
+## Delta read
+
+agy `gemini-4-neon-low` read the fixes on 29ffb8022 from a brief with six points. It confirmed the irreducibility argument of A5-227
+with a second witness and Smith normal forms, the two Casimir operators, the determinant and the kernel frame, and the argument of
+A5-399, which moved to proved after the first pass.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 9 | (medium) the cone test reads the second prime by its keys alone | Accepted: both primes are compared in full |
+| 10 | (medium) the test leaves the map identities, the number of cone points, the commutant signature, the slice totals and the first exception unread | Accepted: each is stated |
+| 11 | (low) two lines of the null-slice program document keep the converse of A5-617 and call the level 16 unchecked | Accepted: both cite the record |
 
 ## Validation
 

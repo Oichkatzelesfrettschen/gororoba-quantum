@@ -40,19 +40,25 @@ def test_the_retained_values_at_dimension_sixteen() -> None:
     record = json.loads(RESULT.read_text())
     values = record["slice_at_sixteen"]
     require(values["support"] == [2, 4, 10, 12] and values["so_n_1_relations"][1] == 0, "so(2,1)")
-    require(len(values["a5_614"]["maps"]) == 4, "four maps")
-    require(all(row == [4, 4, True] for row in values["a5_614"]["kernel_spans"]), "kernel spans")
+    maps = {int(m): row for m, row in values["a5_614"]["maps"].items()}
+    require({m: row["target"] for m, row in maps.items()} == {2: 12, 4: 10, 10: 4, 12: 2}, "targets of the four maps")
+    require(all(row["t_x_coefficients_vanish"] and row["x_x_coefficients"] for row in maps.values()), "map identity")
+    require(values["a5_614"]["kernel_spans"] == [[4, 4, True]] * 4, "kernel spans")
     covariance = values["a5_615"]
     require((covariance["all"], covariance["rotations"], covariance["boosts"]) == (1, 1, 0), "covariance")
     require(covariance["determinant_law_points"] == [289, 289], "determinant")
-    require(all(sorted(v) == sorted(values["a5_623"]["32009"]) for v in values["a5_623"].values()), "cones")
-    nullities = {name: set(rows) for name, rows in values["a5_623"]["32009"].items()}
-    require(nullities["r^2 = t^2"] == {"nullity 4, rank L^2 12"}, "real cone")
-    require(nullities["r^2 + t^2 = 0"] == {"nullity 4, rank L^2 8"}, "imaginary cone")
-    require(nullities["r^2 = 0, t = 0"] == {"nullity 8, rank L^2 0"}, "isotropic space")
+    cones = {
+        "r^2 = t^2": {"nullity 4, rank L^2 12"},
+        "r^2 + t^2 = 0": {"nullity 4, rank L^2 8"},
+        "r^2 = 0, t = 0": {"nullity 8, rank L^2 0"},
+    }
+    for prime in checks.PRIMES:
+        read = {name: set(rows) for name, rows in values["a5_623"][str(prime)].items()}
+        require(read == cones, f"cones at p = {prime}")
     algebra = values["a5_624"]
     require((algebra["dimension"], algebra["center_dimension"], algebra["commutant_dimension"]) == (32, 2, 8), "M_4(C)")
     require(algebra["closed_under_transpose"] and algebra["center_holds_a_root_of_minus_one"], "center C")
+    require(algebra["commutant_trace_form_signature"] == [3, 4], "commutant M_2(C)")
     units = values["a5_625"]
     require((units["units"], units["monomial_rank"]) == (5, 32) and units["monomials_in_algebra"], "Cl(0, 5)")
     require(units["units_anticommute"] and units["units_square_to_minus_one"], "units")
@@ -61,6 +67,13 @@ def test_the_retained_values_at_dimension_sixteen() -> None:
     census = [(row["kernel"], row["pencil"], row["elements"]) for row in record["pencils"]["two_term_zero_divisors"]]
     require(census == [(4, 3, 84), (8, 7, 84)], "pencils at the two-term zero divisors")
     low, high = record["star_criterion"]
+    totals = [
+        (sum(r["slices"] for r in scan["slices"]), sum(r["slices"] for r in scan["slices"] if r["relations"]))
+        for scan in (low, high)
+    ]
+    require(totals == [(399, 140), (280, 196)], "sub-slices scanned and those with the relations")
+    require(sum(r["slices"] for r in low["slices"] if r["disjoint_stars"]) == 84, "disjoint stars at A_4")
+    require(low["first_exception"] == [9, [2, 4, 6]], "first exception")
     require((low["exceptions"], low["exceptions_with_adjoint_action"]) == (56, 56), "exceptions at A_4")
     require(low["exceptions_common_support"] == [0] and high["exceptions"] == 0, "supports")
 
