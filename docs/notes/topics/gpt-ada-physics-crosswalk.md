@@ -133,8 +133,8 @@ Consequences.
   Kitaev-Wen family on R^64, and the volume element of the product itself selects that half. In
   Cayley-Dickson terms, Craig's register is half of A_7 and is not A_6. The basis identities are kernel-checked [T]:
   `gororoba-math:lean/GororobaMath/CayleyDickson/ChainVolumeElement.lean` (commit `0efcf1ba2`, sha256
-  `9932756b9ff315719ee9ff95056f64e0538cb82f80b38212860f79ee25141e69`) proves over every
-  non-associative star ring that omega squares to the identity on each basis unit (`chainOmega_chainOmega_e`), sends no basis index to itself, hence a
+  `9932756b9ff315719ee9ff95056f64e0538cb82f80b38212860f79ee25141e69`) proves over every non-associative star ring that
+  omega squares to the identity on each basis unit (`chainOmega_chainOmega_e`), sends no basis index to itself, hence a
   zero diagonal (`chainAct_index_ne`), and commutes with each chain unit on the basis (`e_mul_chainOmega_e`).
 - At A_4 the span O + R e_8 gives eight anticommuting left multiplications on R^16, a Cl(0,8) action from the sedenion
   product itself. The persona-corpus note builds Cl(8) by doubling octonion left multiplication and records its failure
