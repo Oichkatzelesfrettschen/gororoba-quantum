@@ -19,6 +19,7 @@ repository-relative; a branch name stands for its worktree.
 | [cd_level_folds mod-p split fold](cd-levels-split-fold/README.md) | Three-case nullity over F_p at levels 0 to 3, its tests and repairs |
 | [cd_level_folds checked modulus](cd-levels-checked-modulus/README.md) | OddPrime: the primality test once per field |
 | [stiefel_pfaffian_identity twelve-base bound](stiefel-miller-rabin-bound/README.md) | Miller-Rabin docstring bound and the refuted pseudoprime finding |
+| [Codex review shared scripts](codex-review-shared-scripts/record.md) | The guide and runbooks run the scripts of gororoba-infrastructure |
 | [TESS detector falsification](tess-detector-falsification/record.md) | Huber detector, unit-flux GLS, gap rule and the sector 19 blind search |
 | [Remote-crop ePSF templates](remote-epsf-template/record.md) | Bracketing crops, the field gate, binned injection reference and density bias |
 | [ED138 registration](tess-calibration/record.md) | Five catalog ceilings and the support tests |
