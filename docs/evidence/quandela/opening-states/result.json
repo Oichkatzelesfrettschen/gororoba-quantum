@@ -1,0 +1,168 @@
+{
+ "schema": "belenos-opening-states-v1",
+ "largest_passing_distance": "0.165",
+ "least_failing_distance": "0.619",
+ "openings": [
+  {
+   "job": "2026-10-17T213646Z job-04",
+   "samples": 10000,
+   "override": false,
+   "distance_from_ideal": "0.880"
+  },
+  {
+   "job": "2026-10-18T025441Z job-04",
+   "samples": 10000,
+   "override": false,
+   "distance_from_ideal": "0.861"
+  },
+  {
+   "job": "2026-10-18T090333Z job-10",
+   "samples": 1500,
+   "override": false,
+   "distance_from_ideal": "0.137"
+  },
+  {
+   "job": "2026-10-18T090534Z job-12",
+   "samples": 1500,
+   "override": false,
+   "distance_from_ideal": "0.060"
+  },
+  {
+   "job": "2026-10-18T155323Z job-13",
+   "samples": 10000,
+   "override": false,
+   "distance_from_ideal": "0.845"
+  },
+  {
+   "job": "2026-10-18T190504Z job-14",
+   "samples": 10000,
+   "override": false,
+   "distance_from_ideal": "0.830"
+  },
+  {
+   "job": "2026-10-18T193509Z job-16",
+   "samples": 10000,
+   "override": false,
+   "distance_from_ideal": "0.828"
+  },
+  {
+   "job": "belenos_offcone_mechanisms/job-00",
+   "samples": 1500,
+   "override": true,
+   "distance_from_ideal": "0.643"
+  },
+  {
+   "job": "belenos_offcone_mechanisms/job-01",
+   "samples": 1500,
+   "override": true,
+   "distance_from_ideal": "0.861"
+  },
+  {
+   "job": "belenos_offcone_mechanisms/job-02",
+   "samples": 1500,
+   "override": true,
+   "distance_from_ideal": "0.871"
+  },
+  {
+   "job": "belenos_job16_replay/job-00",
+   "samples": 10000,
+   "override": false,
+   "distance_from_ideal": "0.619"
+  }
+ ],
+ "nearest_pairs_of_failing_openings": [
+  {
+   "distance": "0.042",
+   "jobs": [
+    "2026-10-18T190504Z job-14",
+    "2026-10-18T193509Z job-16"
+   ],
+   "samples": [
+    10000,
+    10000
+   ]
+  },
+  {
+   "distance": "0.044",
+   "jobs": [
+    "belenos_offcone_mechanisms/job-00",
+    "belenos_job16_replay/job-00"
+   ],
+   "samples": [
+    1500,
+    10000
+   ]
+  },
+  {
+   "distance": "0.104",
+   "jobs": [
+    "2026-10-17T213646Z job-04",
+    "2026-10-18T025441Z job-04"
+   ],
+   "samples": [
+    10000,
+    10000
+   ]
+  },
+  {
+   "distance": "0.104",
+   "jobs": [
+    "belenos_offcone_mechanisms/job-01",
+    "belenos_offcone_mechanisms/job-02"
+   ],
+   "samples": [
+    1500,
+    1500
+   ]
+  },
+  {
+   "distance": "0.397",
+   "jobs": [
+    "2026-10-18T025441Z job-04",
+    "belenos_job16_replay/job-00"
+   ],
+   "samples": [
+    10000,
+    10000
+   ]
+  },
+  {
+   "distance": "0.407",
+   "jobs": [
+    "2026-10-18T025441Z job-04",
+    "belenos_offcone_mechanisms/job-00"
+   ],
+   "samples": [
+    10000,
+    1500
+   ]
+  }
+ ],
+ "other_pairs_least_distance": "0.397",
+ "counts": {
+  "no override, opening at 10,000": {
+   "settings": 6,
+   "failing": 6
+  },
+  "no override, opening at 1,500": {
+   "settings": 2,
+   "failing": 0
+  },
+  "no override, later, same mesh so far": {
+   "settings": 6,
+   "failing": 1
+  },
+  "no override, after another mesh": {
+   "settings": 16,
+   "failing": 0
+  },
+  "override, opening": {
+   "settings": 3,
+   "failing": 3
+  },
+  "override, after another mesh": {
+   "settings": 42,
+   "failing": 42
+  }
+ }
+}
