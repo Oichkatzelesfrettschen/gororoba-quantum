@@ -12,7 +12,8 @@ Columns (tab-separated, first line is the header):
 - kind: equation | structure | method | operational.
 - fibers: the pairs Y -> Z the claim concerns, comma-separated, or `all`.
 - primes: 32003, 32009, 32029, 32057 (the third split prime of A5-560), `both` (32009 and 32029), `char0`,
-  `odd` (every field of characteristic other than 2), or `any` (a statement independent of the field).
+  `odd` (every field of characteristic other than 2), or `any` (a statement that names no coefficient field, or
+  one over every commutative ring that receives its integers, Z or Z[i], as its claim says).
 - claim: the statement, with equations written out.
 - status: one of STATUSES below.
 - basis: the deciding evidence in words (the measured numbers, the argument).

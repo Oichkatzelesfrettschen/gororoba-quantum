@@ -34,6 +34,11 @@ this identity at every element it enumerates, with the product computed from the
 - **Idempotents.** Let x be an idempotent other than 0 and 1. It is not a scalar (c^2 = c gives c = 0 or 1), so
   (2 Re(x) - 1) x = N(x) 1 forces Re(x) = 1/2 and N(x) = 0, that is N(v) = -1/4. Conversely such an x satisfies x^2 = x.
 
+Prior source: Flaut and Baias (arXiv 2403.18645v2) derive the identity as eq. (1.) for every algebra with a scalar
+involution, and the index 2 of every nilpotent as Remark 3(iv) for the Cayley-Dickson algebras over Z_p with every
+parameter -1. Aristidou, Brown and Chailos (2024, doi 10.24193/subbmath.2024.1.01) state both characterizations for
+the octonions over Z_p, as Theorems 3.1 and 3.9; the wording of 3.1 leaves out the idempotents 0 and 1.
+
 ## Statements, each checked by `--check`
 
 The enumeration covers (n, p) in {(2, 3), (2, 5), (2, 7), (3, 3), (3, 5), (3, 7), (4, 3)}; the largest case has
