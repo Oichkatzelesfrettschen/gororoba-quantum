@@ -21,7 +21,13 @@ lint and type-check configuration only.
 **Pull requests.** [.github/workflows/pr.yml](../.github/workflows/pr.yml)
 runs on every pull-request push, on every push to main (so the merged result is
 checked once) and on `workflow_dispatch`, cancels the run a newer pull-request
-push replaces, and holds five jobs that call
+push replaces, and holds the jobs below. A draft runs `lint`, `types`,
+`contracts` and `spelling` alone; marking it ready (`ready_for_review`) starts
+every job, and each push while it stays ready runs them all. A skipped
+required check counts as passed, so on a draft the `tests` and `arm` jobs carry
+another name and the required names stay unreported until the full set runs. A
+new required check that a draft skips needs the same. Dispatching the
+workflow on a draft's branch runs the full set on demand. The jobs call
 [ci/pr_checks.sh](pr_checks.sh) with its environment (loader TLS, one thread
 per native library, `GOROROBA_PINS_REQUIRED=1`):
 - `lint` installs the Ruff pin of ci/requirements-ci.txt and runs `ruff check`
@@ -41,6 +47,10 @@ per native library, `GOROROBA_PINS_REQUIRED=1`):
   (`TEST_SHARD`, the contract suites in the core shard), each after a bytecode
   precompile, with a 10-minute pytest step and a 6-minute contract-suites step;
   the `arm (macos-26)` check passes when both macOS shards pass.
+
+A sixth job, `spelling`, runs ci/check_us_spelling.py on the lines a pull request adds: a British variant in prose
+or source fails it, and ci/us_spelling_allow.txt lists the quoted titles, names and upstream identifiers that pass.
+The branch protection of main does not require it, so read it with the six required checks before a merge.
 
 Pull-request CI answers one question: does the change break the repository's
 own Python. Each test it runs builds its input or reads a small fixture and

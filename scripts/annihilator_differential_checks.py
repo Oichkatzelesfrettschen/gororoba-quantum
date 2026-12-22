@@ -23,6 +23,7 @@ import sympy as sp
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 from cd_core import cd_multiply_exact  # noqa: E402
+from parallel import ordered_map  # noqa: E402
 
 DIM = 16
 # An orthogonal basis of K, each vector of squared length 2.
@@ -124,20 +125,22 @@ def associator(p: list[int], q: list[int], r: list[int]) -> list[int | Fraction]
     return [u - v for u, v in zip(lhs, rhs, strict=True)]
 
 
+def anticommutator_cases(units: tuple[int, int]) -> int:
+    """{L_x, L_(y e8)}(c, d) = ([x, conj d, y], [y, conj c, x]) at x = e_i, y = e_j on the 16 basis vectors."""
+    i, j = units
+    lx, ly = left({i: 1}), left({8 + j: 1})
+    both = lx * ly + ly * lx
+    x, y, zero = vector(8, {i: 1}), vector(8, {j: 1}), [0] * 8
+    for k in range(DIM):
+        unit = vector(8, {k % 8: 1 if k % 8 == 0 else -1})
+        c, d = (unit, zero) if k < 8 else (zero, unit)
+        require(list(both[:, k]) == associator(x, d, y) + associator(y, c, x), f"units {i}, {j} at basis vector {k}")
+    return DIM
+
+
 def mixed_anticommutator() -> int:
-    """{L_x, L_(y e8)}(c, d) = ([x, conj d, y], [y, conj c, x]) for imaginary octonion units x, y."""
-    cases = 0
-    for i, j in itertools.product(range(1, 8), repeat=2):
-        lx, ly = left({i: 1}), left({8 + j: 1})
-        both = lx * ly + ly * lx
-        x, y, zero = vector(8, {i: 1}), vector(8, {j: 1}), [0] * 8
-        for k in range(DIM):
-            unit = vector(8, {k % 8: 1 if k % 8 == 0 else -1})
-            c, d = (unit, zero) if k < 8 else (zero, unit)
-            expected = associator(x, d, y) + associator(y, c, x)
-            require(list(both[:, k]) == expected, f"units {i}, {j} at basis vector {k}")
-            cases += 1
-    return cases
+    """The number of cases checked, over all pairs of imaginary octonion units; bilinearity gives the general x, y."""
+    return sum(ordered_map(anticommutator_cases, list(itertools.product(range(1, 8), repeat=2)), min_items=2))
 
 
 def derivations() -> list[sp.Matrix]:
@@ -186,22 +189,24 @@ def transport() -> dict[str, int]:
     return {"structures moved": moved}
 
 
+def filled_cells(s: int) -> int:
+    """Ordered pairs of distinct assessor planes of strut constant s in dimension 32 with a zero product."""
+    planes = [(a, a ^ (16 + s)) for a in range(1, 16) if a != s]
+    return sum(
+        any(
+            not any(cd_multiply_exact(32, vector(32, {a: 1, b: u}), vector(32, {c: 1, d: v})))
+            for u, v in itertools.product((1, -1), repeat=2)
+        )
+        for (a, b), (c, d) in itertools.permutations(planes, 2)
+        if a ^ c == b ^ d
+    )
+
+
 def overflow_octahedra() -> int:
     """The emanation tables of dimension 32 with strut constant 9 to 15 hold 72 cells, that is 3 octahedra, each."""
-    total = 0
-    for s in range(9, 16):
-        planes = [(a, a ^ (16 + s)) for a in range(1, 16) if a != s]
-        cells = sum(
-            any(
-                not any(cd_multiply_exact(32, vector(32, {a: 1, b: u}), vector(32, {c: 1, d: v})))
-                for u, v in itertools.product((1, -1), repeat=2)
-            )
-            for (a, b), (c, d) in itertools.permutations(planes, 2)
-            if a ^ c == b ^ d
-        )
-        require(cells == 72, f"strut constant {s}: {cells} cells")
-        total += cells // 24
-    return total
+    cells = ordered_map(filled_cells, list(range(9, 16)), min_items=2)
+    require(cells == [72] * 7, f"cells {cells}")
+    return sum(cells) // 24
 
 
 def all_checks() -> dict[str, object]:

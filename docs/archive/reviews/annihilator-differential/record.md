@@ -21,6 +21,8 @@ Pull request 1355, branch `archive/annihilator-differential`, tier T3 by size af
 
 6. grok, high effort, on 0059ced05: the reduction, the ideal and the coordinates of u hold, with controls of its own off the quadric and on split and generic pairs. One word fixed: at |s| = 1 two of the roots are 0, so the text no longer calls all of them nonzero. It places K in two further notes and finds the maps d_b in none.
 
+7. The hosted Codex round, two loops over independent items ran serially: fixed, both run through `parallel.py`. Their serial times were 199 ms and 179 ms on the build host, above the 100 ms floor; the other checks take 5 to 107 ms and hold no such loop.
+
 ## Measured
 
 The script exits 0 in 3 s. Eight tests pass. ruff and mypy: clean.

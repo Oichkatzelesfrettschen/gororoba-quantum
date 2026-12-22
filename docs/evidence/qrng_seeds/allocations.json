@@ -1907,6 +1907,13 @@
    "index": 3
   },
   {
+   "path": "scripts/a5_nilpotent_idempotent_counts.py",
+   "name": "GENERIC_SEED",
+   "value": 23436,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-19T195420Z.json",
+   "index": 0
+  },
+  {
    "path": "tests/test_a5_fiber_rank_v17.py",
    "name": "BATCH_SEED",
    "value": 37542,
