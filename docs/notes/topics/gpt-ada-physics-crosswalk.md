@@ -55,8 +55,9 @@ positive minimum at one ratio recurs at every ratio (witness: p, q, r = 1, 3, 4 
 9/200, positive local minimum near rho = 7.29) [E]. The narrowness is structural: an exponent gap
 small against the exponents puts q^2/(p r) close to 1. The paper reports Lambda/M_4^2 of about 7e-35 at its flux choice
 (N = 4, g_eff = 79966) [P], and ds-frontier's `reproduce.py` replays V/M_4^4 = 7.0188e-35 there on x86_64 [N]
-(results, P3). The numerical A C / B^2 at that point stays open: it needs the scaling ray of the three-term ansatz
-written in the seven length fields of ds-frontier.
+(results, P3). At that minimum A C / B^2 is 0.25108 with the shears set to zero and 0.25073 with the shears held at
+their minimum values [N], 21 and 14 percent of the way from the zero-energy end of the window to its upper end; the
+positive terms cancel against the negative one to one part in 456 at zero shear.
 
 Casimir term. The Casimir energy enters as the negative middle term of tier two, computed from a winding sum on the
 torus with antiperiodic fermions, a sourced quantity of the compact geometry. This contrasts with the
@@ -66,8 +67,8 @@ realizable source: the two notes share the Casimir sign and length scaling, not 
 E8 wall. ds-frontier's Lean appendix proves the wall periods, a joint flux congruence and the Chern-Simons
 quantization of the bulk flux; its Python cross-check `appendix-f/check_root_traces.py`, run from a clone of the
 repository on 2026-12-21, enumerates the 240 E8 roots and reports all 36 normalized trace entries equal,
-Tr248/30 = Tr27/3, on the six Cartan directions of SU(3)^3 in E6 [E]. The Lean build of the appendix was not run. The physical
-comparison in `compatible_wall` assumes the stated restriction laws [P]. gororoba-math's E8-bar is a germ-ideal stratum
+Tr248/30 = Tr27/3, on the six Cartan directions of SU(3)^3 in E6 [E]. The Lean build of the appendix
+exits 0 with 13 axiom reports of the three standard axioms (results, P3) [E]. The physical comparison in `compatible_wall` assumes the stated restriction laws [P]. gororoba-math's E8-bar is a germ-ideal stratum
 of the A_5 Rees scripts and its "root exchange" is the substitution i -> -i, so the shared name marks no shared object;
 this repository's Lie-E8 checks are the root splits of the
 [archive note](chatgpt-archive-verified-results.md#e7-e8-algebra-amplification-2025-02-19).
@@ -187,8 +188,6 @@ the surreal-noncommutative notes). Conversation text stays private; the table pa
 
 - A Lean statement and proof of the n + 5 bound for linear norm-multiplicative subspaces, beside the composition-algebra
   and Hurwitz-Radon formalization in gororoba-math.
-- The numerical A C / B^2 at the paper's flux choice: a fit of the ds-frontier energy along the scaling ray of the
-  three-term ansatz.
 - The FoldMerge candidate of the gororoba-open RPT-035 auto-scan: C-611 refutes the sedenion construction by the
   same obstruction, and the transfer onto O itself has no claim row yet.
 - The display-math lint and the fidelity gate of the two filed transcriptions.

@@ -89,7 +89,7 @@ A_6 left multiplication carries ten such generators. The A_7 chain carries eleve
 omega = L_1 ... L_11 squares to I, commutes with the chain and has trace 0, so each of its two 64-dimensional
 eigenspaces carries the eleven-generator family: the register is a half of A_7.
 
-## P3. Three-term volume potential: confirmed by the paper itself; coefficient replay not run
+## P3. Three-term volume potential: confirmed by the paper itself; coefficients recomputed inside the window
 
 The symbolic window 1/4 < A C / B^2 < 49/192 (equivalently 192/49 < B^2/(A C) < 4) holds, and the paper states the
 same window as its eq. (minimum-abcwindow). Both ends are open: at B^2/(A C) = 192/49 the stationary quadratic has a
@@ -117,9 +117,27 @@ against the reference 7.018805036716e-35), the platform and rounding effect the 
 `check_root_traces.py` reports all 36 entries agree; `lake build CheckBundle WallLevelChecks` exits 0 (3891 jobs);
 the four `lake env lean` runs exit 0 and print 13 axiom reports, each [propext, Classical.choice, Quot.sound].
 Deviation from a warning-free build: the build prints Mathlib linter warnings in the authors' modules (unused simp
-arguments, an unnecessary `<;>`), none an error and none a `sorry`. Not run: prediction 3, the value of A C / B^2
-from a fit along the scaling ray, because the three-term ansatz is not yet mapped onto ds-frontier's seven length
-fields.
+arguments, an unnecessary `<;>`), none an error and none a `sorry`.
+
+Coefficients (2026-12-22, prediction 3 of the same record: A C / B^2 inside the window, fit residual at most 1e-6).
+The paper's eqs. (minimum-rhoscaling) and (minimum-abccoefficients) write the three-term ansatz in the seven lengths.
+ds-frontier's `check_minimum.py` energy, sampled at 49 points |log rho| <= 0.12 on the ray through its fitted minimum
+(winding cutoff 3800, 943986 representatives, numpy 2.5.4, scipy 1.18.1), gives:
+
+| shears on the ray | A C / B^2 | fraction of the window above 1/4 | largest fit residual over V |
+|---|---|---|---|
+| zero, as in the paper's eq. (minimum-abc) | 0.2510760 | 0.207 | 7e-13 |
+| held at the minimum's values | 0.2507312 | 0.140 | 4.1e-8 |
+
+Both ratios lie inside (1/4, 49/192), so prediction 3 holds. The residual of the second row is the
+cross term of flux r_2 with the shear product d_w d_y, which scales as rho^(-39/2), outside the three exponents: a fourth
+basis function of that power lowers the residual to 9e-13 with coefficient -2.4435e-7, against -2.4437e-7 computed
+from the lengths and shears (cutoff 2200); the r_1 term, 1.6e-11, is negligible. The zero-shear coefficients evaluated
+from the paper's formulas agree with the fitted ones to 1e-14. At zero shear the positive terms
+exceed the remaining energy by (A + C)/(A - B + C) = 456. At fixed lengths the ratio grows as g_eff^2, so the window
+spans g_eff from 79794 to 80621 around the paper's 79966; this range ignores the readjustment of the lengths.
+`dst_ratio_at_printed_minimum` recomputes the first row from the paper's printed six-digit lengths with its own winding
+sum (cutoff 2200): 0.25108, radial minimum at rho = 1.0020; its test rejects g_eff = 79700 and 80700.
 
 ## P4. E8: confirmed
 
