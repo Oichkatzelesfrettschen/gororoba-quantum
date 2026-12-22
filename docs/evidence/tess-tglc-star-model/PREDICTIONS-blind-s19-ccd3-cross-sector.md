@@ -70,8 +70,8 @@ its threshold. A body that bright sits near the single-sector threshold of a lat
   near the fraction of them, above 0.001. An offset pair is therefore rejected and redrawn, before any score is read,
   when some member moved by it stays within 2 px of some unmoved member's track at every covered bin in both sectors;
   the check uses the family geometry alone, and the results report the rejected fraction.
-- Power: injections one at a time, each into its own copy of both cubes, of 0.45, 0.68 and 0.91 e/s along 16 members
-  spread evenly over the family, each scored like the data against its own copies' null.
+- Power: injections one at a time, each into its own copy of both cubes, of 0.45, 0.68 and 0.91 e/s along 16 off-lattice
+  test orbits spread evenly over the family's parameter space, each scored like the data against its own copies' null.
 
 ## Predictions
 
@@ -114,3 +114,28 @@ drew offsets with replacement. The second review round of PR 1332 found the 32 p
 offsets per sector and the shape criterion open to judgment after the data; the amendments above (64 px margin,
 offsets without replacement, the injection-interval shape rule, the lattice rule) were committed before any pixel of
 the two regions was fetched.
+
+## Amendments before any score: review
+
+Committed before any score, injection or null, after an adversarial read of the wide record found the same defect
+here: every realization, the data included, normalizes each member's sector score by the mean and standard
+deviation of the same member's scores over the other 1,000 realizations (leave one out over 1,001). The wording
+above normalized the data out of sample and each null realization in sample, which shrinks the null's tails and
+favors the data. The outcome classes of the wide record's review amendment apply here with J-2, J-3 and the
+discovery standard in place of W-2, W-3 and the same standard.
+
+## Amendments before any score: family size
+
+Committed before any score, injection or null, from score-free measurements on the workstation at
+`blind_s19_ccd3_cross_score.py` commit 72d70143b.
+
+- Size: about 8.0e7 members by Halton volume (admitted fraction 0.533 of its one slab), every member scorable in both
+  sectors; the enumerator emits about 58,000 members per second, about 23 minutes for the family.
+- Cost: at 1.7e-6 s per member per realization, 1,000 realizations take about 1.4e5 s (38 h) on one GPU. The family
+  runs as registered. Realizations may split across GPU hosts; each member's leave-one-out mean and standard
+  deviation then come from per-shard sums of the score and its square, which differ from a single pass only in
+  floating-point summation order.
+- Choices the record left open, as the scorer implements them: null offsets by the Chebyshev metric (16,416 offsets
+  from 8 to 64 px); the sector 95th null percentile of S taken at each realization's J maximum; the injection J taken
+  over the members near the injected track; the null-offset exclusion tested on 32 sampled base members per slab, so its
+  rejected fraction is a lower bound.
