@@ -19,11 +19,12 @@ inner dimension of KMAX3 = 65536 keeps every accumulator within 1,057,030,144 < 
 reach 2^30 itself. Each plane reduces mod p before weighting: the largest product h W14 is at most 32512 * 16384, and
 the weighted sum stays below 130 p, both inside INT32.
 
-Proof. Lean checks the digit range, the accumulator bound, the recombination inside INT32 and the entry of a chunked
-product for 2 <= p <= 32513 (`split_bound`, `acc_bound`, `combine_int32`, `combine_eq`, `mmEntry_eq` of
-`ThreePlane`): gororoba-math, lean/GororobaMath/Algebra/ThreePlaneDigits.lean, sha256
-bb231ee130496ea200721de8e2c7375f9d909f2c5a61ae015959a83549401d0d at commit 137a92b35. The elimination on top of the
-product is compared with FLINT, not proved.
+Proof. Lean checks, for 2 <= p <= 32513, the digit range and its limit 32513, the accumulator bound, the recombination
+inside INT32, the entry of one chunk and the entry over all chunks (`split_bound`, `int8_iff`, `acc_bound`,
+`combine_int32`, `kernel_product`, `mmEntry_eq` of `ThreePlane`): gororoba-math,
+lean/GororobaMath/Algebra/ThreePlaneDigits.lean at commit 137a92b35, sha256
+bb231ee130496ea200721de8e2c7375f9d909f2c5a61ae015959a83549401d0d. The elimination on top of the product is compared
+with FLINT, not proved.
 """
 
 from __future__ import annotations
