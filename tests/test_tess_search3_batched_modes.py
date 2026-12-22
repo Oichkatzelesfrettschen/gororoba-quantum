@@ -9,12 +9,13 @@ from __future__ import annotations
 
 import collections
 import contextlib
+import importlib.util
 import io
 import json
-import math
 import shutil
 import sys
 import tempfile
+import threading
 import unittest
 from collections.abc import Callable, Iterator
 from pathlib import Path
@@ -30,6 +31,9 @@ sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 import blind_search_ccd as ccd  # noqa: E402
 from astropy.wcs import WCS  # noqa: E402
 
+# GpuStack builds its tensors with torch, which the pinned CI environment does not install.
+HAS_TORCH = importlib.util.find_spec("torch") is not None
+
 BINS = 96
 # Pixels of 84 arcsec keep the parallax shifts of the 96 bins within 11 pixels; core (2, 2) of 16-pixel cores then has
 # margins of 14 pixels on every side.
@@ -38,8 +42,6 @@ COLUMNS, ROWS = (45, 106), (1, 62)
 CORE_I, CORE_J = 2, 2
 MODES = ("cd9", "cds9", "cd21")
 DETECTOR, VARIANT = "stage3", "V4"
-INTEGER_COLUMNS = {"rank", "column", "row", "shell"}
-TEXT_COLUMNS = {"core", "statistic"}
 FILES = (f"core-{CORE_I}-{CORE_J}.tsv", f"shells-core-{CORE_I}-{CORE_J}.tsv", f"core-{CORE_I}-{CORE_J}.npz")
 
 
@@ -175,16 +177,20 @@ def cpu_path() -> Iterator[collections.Counter[str]]:
     """The CPU path of search_cmd on the 96-bin field, with a call count of each stage that a core or a mode runs."""
     calls: collections.Counter[str] = collections.Counter()
     real_velocity_grid, real_clean_cube = ccd.velocity_grid, ccd.clean_cube
+    # The prefetch worker and the scoring thread both count, and += on a Counter is a read-modify-write.
+    lock = threading.Lock()
 
     def counted(name: str, function: Callable[..., Any]) -> Callable[..., Any]:
         def wrapper(*args: Any, **kwargs: Any) -> Any:
-            calls[name] += 1
+            with lock:
+                calls[name] += 1
             return function(*args, **kwargs)
 
         return wrapper
 
     def counted_stack(*args: Any, **kwargs: Any) -> CpuStack:
-        calls["GpuStack"] += 1
+        with lock:
+            calls["GpuStack"] += 1
         return CpuStack(*args, **kwargs)
 
     with contextlib.ExitStack() as stack:
@@ -201,6 +207,7 @@ def cpu_path() -> Iterator[collections.Counter[str]]:
         # V4 cleans on the GPU through gpu_clean_cube, which takes clean_cube's arguments and, at the 3-day window,
         # returns its arrays; the stand-in runs the CPU function and counts under its name.
         stack.enter_context(mock.patch.object(ccd, "gpu_clean_cube", counted("clean_cube", real_clean_cube)))
+        stack.enter_context(mock.patch.object(ccd, "clean_cube", counted("clean_cube", real_clean_cube)))
         yield calls
 
 
@@ -209,11 +216,7 @@ def read_table(path: Path) -> tuple[list[str], list[list[str]]]:
     return lines[0].split("\t"), [line.split("\t") for line in lines[1:]]
 
 
-def same_number(a: str, b: str, tolerance: float) -> bool:
-    x, y = float(a), float(b)
-    return (math.isnan(x) and math.isnan(y)) or x == y or abs(x - y) <= tolerance
-
-
+@unittest.skipUnless(HAS_TORCH, "needs torch for GpuStack on CPU tensors")
 class BatchedModes(unittest.TestCase):
     def setUp(self) -> None:
         self.directory = tempfile.TemporaryDirectory()
@@ -238,26 +241,22 @@ class BatchedModes(unittest.TestCase):
         return ccd.search_folder(out, mode, DETECTOR, VARIANT)
 
     def assert_same_files(self, a: Path, b: Path) -> int:
-        """Integer columns equal, float columns within 1e-6, npz maps within 1e-6; the number of peak rows compared."""
+        """Every npz array equal in dtype, shape and bytes, every table cell equal as text; the peak rows compared."""
         rows = 0
         for name in FILES:
             if name.endswith(".npz"):
                 with np.load(a / name) as left, np.load(b / name) as right:
                     self.assertEqual(sorted(left.files), sorted(right.files))
                     for key in left.files:
-                        np.testing.assert_allclose(left[key], right[key], rtol=0.0, atol=1e-6, equal_nan=True)
+                        self.assertEqual((left[key].dtype, left[key].shape), (right[key].dtype, right[key].shape), key)
+                        self.assertEqual(left[key].tobytes(), right[key].tobytes(), (name, key))
                 continue
             (head_a, table_a), (head_b, table_b) = read_table(a / name), read_table(b / name)
             self.assertEqual(head_a, head_b, name)
             self.assertEqual(len(table_a), len(table_b), name)
             for row_a, row_b in zip(table_a, table_b, strict=True):
                 for column, x, y in zip(head_a, row_a, row_b, strict=True):
-                    if column in TEXT_COLUMNS:
-                        self.assertEqual(x, y, (name, column))
-                    elif column in INTEGER_COLUMNS:
-                        self.assertEqual(int(x), int(y), (name, column))
-                    else:
-                        self.assertTrue(same_number(x, y, 1e-6), (name, column, x, y))
+                    self.assertEqual(x, y, (name, column))
             rows += len(table_a)
         return rows
 

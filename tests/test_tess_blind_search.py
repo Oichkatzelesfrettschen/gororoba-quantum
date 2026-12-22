@@ -217,6 +217,12 @@ class TestPeaks(unittest.TestCase):
 class TestMatchedFilterWorkers(unittest.TestCase):
     """The per-bin thread route of matched_filter returns the single call's bytes."""
 
+    def setUp(self) -> None:
+        # The gate runs each test in one slot (GOROROBA_WORKERS=1), which would bound every thread count to 1.
+        patcher = mock.patch.object(blind_search.parallel, "workers", lambda: 16)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     @staticmethod
     def _cube() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         residual = _gaussian_field((9, 40, 44))
@@ -242,6 +248,22 @@ class TestMatchedFilterWorkers(unittest.TestCase):
             threaded_f, threaded_w = matched_filter(residual, variance, kernel, workers=workers)
             self.assertTrue(self._same_bytes(f, threaded_f), workers)
             self.assertTrue(self._same_bytes(w, threaded_w), workers)
+
+    def test_the_process_budget_bounds_the_thread_count(self) -> None:
+        residual, variance, kernel = self._cube()
+        real = blind_search.correlate
+        bins: list[int] = []
+
+        def spy(values, weights, **kwargs):
+            bins.append(values.shape[0])
+            return real(values, weights, **kwargs)
+
+        with (
+            mock.patch.object(blind_search.parallel, "workers", lambda: 1),
+            mock.patch.object(blind_search, "correlate", spy),
+        ):
+            matched_filter(residual, variance, kernel, workers=4)
+        self.assertEqual(bins, [residual.shape[0]] * 2)
 
     def test_a_planted_flip_of_the_threaded_footprint_is_detected(self) -> None:
         residual, variance, kernel = self._cube()

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import gzip
+import importlib.util
 import io
 import json
 import os
@@ -114,7 +115,7 @@ class VariantTests(unittest.TestCase):
             return inner
 
         with (
-            mock.patch.object(b, "gpu_clean_cube", clean),
+            mock.patch.object(b, "window_clean", lambda: clean),
             mock.patch.object(b, "column_median_subtract", record("column", 1.0)),
             mock.patch.object(b, "box_median_subtract", record("box", 10.0)),
             mock.patch.object(b, "temporal_modes_subtract", record("modes", 100.0)),
@@ -122,6 +123,15 @@ class VariantTests(unittest.TestCase):
             residual, _ = b.stage3_background(cube, np.arange(6.0), "V4k3")
         self.assertEqual(calls, [("clean", 3.0), ("column",), ("box", 7), ("modes", 3)])
         np.testing.assert_allclose(residual, cube + 111.0)
+
+    def test_window_medians_take_the_gpu_route_only_with_a_cuda_device(self) -> None:
+        cuda = mock.Mock()
+        for available, expected in ((True, b.gpu_clean_cube), (False, b.clean_cube)):
+            cuda.cuda.is_available.return_value = available
+            with mock.patch.dict(sys.modules, {"torch": cuda}):
+                self.assertIs(b.window_clean(), expected)
+        with mock.patch.dict(sys.modules, {"torch": None}):
+            self.assertIs(b.window_clean(), b.clean_cube)
 
     def test_unknown_variant_is_refused_before_any_work(self) -> None:
         with self.assertRaises(ValueError):
@@ -368,6 +378,7 @@ def _emulated_partials(data: np.ndarray, first: np.ndarray, bins: np.ndarray, re
     return out
 
 
+@unittest.skipUnless(importlib.util.find_spec("torch") is not None, "needs torch")
 class PartialLogicTests(unittest.TestCase):
     def test_kernel_index_and_mask_logic_equals_the_loop_in_every_bit(self) -> None:
         import torch
@@ -414,13 +425,19 @@ class SearchStageTests(unittest.TestCase):
         # The orbit split at bin 11 leaves runs of 5, 5, 1 and 5, 5, 2 bins; the tracks clip against the padded image.
         self.assertEqual(sorted({e - a for a, e in runs}), [1, 2, 5])
         shifts = np.stack(_tracks(scorer.count, scorer.pad, 40))
-        chunks = {}
+        chunks, built = {}, {}
         for route in ("loop", "kernel"):
-            with mock.patch.object(b, "PARTIALS", route):
+            with (
+                mock.patch.object(b, "PARTIALS", route),
+                mock.patch.object(scorer, "build_partials", wraps=scorer.build_partials) as kernel,
+            ):
                 chunks[route] = [
                     (start, scorer.buffer[: sum(len(k[0]) for k in keys)].cpu().numpy())
                     for start, _, keys, _ in scorer.partial_chunks(shifts, runs, 3.0e6)
                 ]
+                built[route] = kernel.call_count
+        # The kernel route launches the Triton kernel for every chunk and the loop route never does.
+        self.assertEqual(built, {"loop": 0, "kernel": len(chunks["kernel"])})
         self.assertGreater(len(chunks["loop"]), 1)
         self.assertEqual([c[0] for c in chunks["loop"]], [c[0] for c in chunks["kernel"]])
         for (_, loop), (_, kernel) in zip(chunks["loop"], chunks["kernel"], strict=True):
@@ -431,20 +448,30 @@ class SearchStageTests(unittest.TestCase):
         many = _tracks(scorer.count, scorer.pad, 36)
         shells = np.arange(len(many)) * b.SHELLS // len(many)
         window = (4, 27, 3, 34)
-        maps = {}
+        maps, built = {}, {}
         for label, route, extra in (
             ("loop", "loop", {}),
             ("kernel", "kernel", {}),
             ("wide", "kernel", {"block": 64, "num_warps": 2}),
         ):
-            with mock.patch.object(b, "PARTIALS", route):
+            with (
+                mock.patch.object(b, "PARTIALS", route),
+                mock.patch.object(scorer, "build_partials", wraps=scorer.build_partials) as kernel,
+            ):
                 maps[label] = b.fused_search(
                     scorer, many, window, 1.3, 0.5 * scorer.count, group=5, budget_bytes=4.0e6, shell_of=shells, **extra
                 )
+                built[label] = kernel.call_count
+        self.assertEqual(built["loop"], 0)
+        self.assertGreater(min(built["kernel"], built["wide"]), 0)
         self.assertGreater(int(np.isfinite(maps["loop"]["robust"]).sum()), 100)
         for label in ("kernel", "wide"):
             for name, expected in maps["loop"].items():
-                np.testing.assert_array_equal(maps[label][name], expected, err_msg=f"{label} {name}")
+                got = np.ascontiguousarray(maps[label][name])
+                want = np.ascontiguousarray(expected)
+                self.assertEqual((got.dtype, got.shape), (want.dtype, want.shape), f"{label} {name}")
+                # Bytes, not values: +0.0 and -0.0 compare equal as numbers.
+                self.assertEqual(got.tobytes(), want.tobytes(), f"{label} {name}")
 
 
 @unittest.skipUnless(_cuda(), "needs a CUDA device and triton")

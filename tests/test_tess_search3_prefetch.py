@@ -22,7 +22,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from test_tess_search3_batched_modes import DETECTOR, VARIANT, build_field, ccd, cpu_path  # noqa: E402
+from test_tess_search3_batched_modes import DETECTOR, HAS_TORCH, VARIANT, build_field, ccd, cpu_path  # noqa: E402
 
 CORES = [(1, 1), (1, 2), (2, 2)]
 MODES = "cd9,cds9"
@@ -56,6 +56,7 @@ class Trace:
         return self.log.index((kind, core))
 
 
+@unittest.skipUnless(HAS_TORCH, "needs torch for GpuStack on CPU tensors")
 class PrefetchedCores(unittest.TestCase):
     def setUp(self) -> None:
         directory = tempfile.TemporaryDirectory()
@@ -137,6 +138,19 @@ class PrefetchedCores(unittest.TestCase):
         self.assertEqual(len(seq_log.splitlines()), len(pre_log.splitlines()))
         self.assertEqual(self.calls["prepare_core"], 2 * len(pair))
 
+    def test_a_repeated_core_is_prepared_and_written_once_with_prefetch(self) -> None:
+        once, repeated = self.fresh_out("once"), self.fresh_out("repeated")
+        first, second = CORES[:2]
+        self.run_search(once, "cd9", [first, second], prefetch=True)
+        prepared = self.calls["prepare_core"]
+        self.run_search(repeated, "cd9", [first, first, second, first], prefetch=True)
+        self.assertEqual(prepared, 2)
+        self.assertEqual(self.calls["prepare_core"] - prepared, 2)
+        for i, j in (first, second):
+            a = core_files(ccd.search_folder(once, "cd9", DETECTOR, VARIANT), i, j)
+            b = core_files(ccd.search_folder(repeated, "cd9", DETECTOR, VARIANT), i, j)
+            self.assertEqual(a, b, (i, j))
+
     def test_the_byte_comparison_rejects_another_mode(self) -> None:
         a, b = self.fresh_out("a"), self.fresh_out("b")
         self.run_search(a, "cd9", CORES[:1], prefetch=True)
@@ -171,8 +185,8 @@ class PrefetchedCores(unittest.TestCase):
             if core == first:
                 # Core 2 is prepared and waits; the worker must not start core 3 until core 2 is taken.
                 self.assertTrue(self.trace.prepared[second].wait(WAIT))
-                threading.Event().wait(0.5)
-                outstanding.append(self.trace.started[third].is_set())
+                # A worker free to run ahead starts core 3 as soon as core 2 is done; 2 s covers a loaded runner.
+                outstanding.append(self.trace.started[third].wait(2.0))
 
         with self.spies(on_score=hold) as trace:
             self.run_search(out, "cd9", CORES, prefetch=True)

@@ -1256,16 +1256,28 @@ def check_variant(variant):
     return variant
 
 
+def window_clean():
+    """gpu_clean_cube with a CUDA device, else clean_cube: the two return the same arrays."""
+    torch = sys.modules.get("torch")
+    if torch is None:
+        try:
+            torch = __import__("torch")
+        except ImportError:
+            return clean_cube
+    return gpu_clean_cube if torch.cuda.is_available() else clean_cube
+
+
 def stage3_background(cube, times, variant):
     """The residual and variance of a selection variant (PREDICTIONS-decorrelated-background.md and
     PREDICTIONS-han-background.md); V4kN is V4 less its top N temporal modes."""
     check_variant(variant)
+    clean = window_clean()
     if variant == "V4" or variant.startswith("V4k"):
-        residual, _ = gpu_clean_cube(
+        residual, _ = clean(
             cube, times, t_max_days=3.0, min_side_samples=MIN_SIDE_SAMPLES, variance_floor=VARIANCE_FLOOR
         )
     else:
-        residual, _ = gpu_clean_cube(cube, times, min_side_samples=MIN_SIDE_SAMPLES, variance_floor=VARIANCE_FLOOR)
+        residual, _ = clean(cube, times, min_side_samples=MIN_SIDE_SAMPLES, variance_floor=VARIANCE_FLOOR)
     if variant in ("V4", "V4w"):
         residual = box_median_subtract(column_median_subtract(residual), 7)
     elif variant == "V1":
@@ -1473,7 +1485,7 @@ def prepare_core(binned, out, mode, i, j, detector="stage2", variant=None):
             raise SystemExit("the stage 3 background is unset until its selection record decides it")
         residual, variance = stage3_background(cube, times, variant or BACKGROUND3)
     else:
-        residual, variance = gpu_clean_cube(
+        residual, variance = window_clean()(
             cube, times, min_side_samples=MIN_SIDE_SAMPLES, variance_floor=VARIANCE_FLOOR
         )
     f, w = matched_filter(residual, variance, centre_kernel(grid), workers=MATCHED_FILTER_WORKERS)
@@ -1641,11 +1653,13 @@ def split_modes(spec):
     return modes
 
 
-def _print_progress(i, j, modes, shared, mode, count, seconds):
-    """The log line of one search_core_modes report: a lone mode prints the line a single-mode run always printed."""
+def _print_progress(i, j, modes, members, shared, mode, count, seconds):
+    """The log line of one search_core_modes report: a lone mode prints the line a single-mode run always printed. A
+    preparation that serves more than one of members prints its own line. The seconds are each stage's own time, so
+    under prefetch a core's preparation overlaps the previous core's scoring and the sum exceeds the wall time."""
     if mode is None:
         shared.append(seconds)
-        if len(modes) > 1:
+        if len(members) > 1:
             print(f"core {i},{j}\t{count} distinct tracks\t{seconds:.0f} s\tshared preparation", flush=True)
         return
     torch = __import__("torch")
@@ -1661,8 +1675,10 @@ def _print_progress(i, j, modes, shared, mode, count, seconds):
 
 def preparation_units(out, modes, cores, detector="stage2", variant=None):
     """(i, j, todo, members) in the order a sequential run prepares: for each core, the modes without a core file
-    (todo), then each preparation_key's modes (members) once. A core's files are read as its first unit is drawn."""
-    for i, j in cores:
+    (todo), then each preparation_key's modes (members) once. A core's files are read as its first unit is drawn. A
+    repeated core is searched once: the sequential route skips it because its files exist, and the prefetch route draws
+    the next unit before the current one writes them."""
+    for i, j in dict.fromkeys(tuple(c) for c in cores):
         todo = [m for m in modes if not (search_folder(out, m, detector, variant) / f"core-{i}-{j}.tsv").exists()]
         groups = {}
         for mode in todo:
@@ -1690,6 +1706,9 @@ def search_cores(binned, out, modes, cores, detector="stage2", variant=None, pre
         return prepare_core(binned, out, members[0], i, j, detector, variant), time.time() - start
 
     units = preparation_units(out, modes, cores, detector, variant)
+    # The worker's CUDA work (the window medians and box medians of a preparation) and the scoring thread's kernels
+    # share the device's default stream, which PyTorch keeps one per device for every host thread, so they run in
+    # issue order. A preparation hands over host arrays only, each read back through a synchronizing copy.
     pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="prepare") if prefetch else None
     try:
         unit = next(units, None)
@@ -1700,7 +1719,7 @@ def search_cores(binned, out, modes, cores, detector="stage2", variant=None, pre
             if pool:
                 unit = next(units, None)
                 future = pool.submit(prepare, unit) if unit else None
-            report = functools.partial(_print_progress, i, j, todo, shared.setdefault((i, j), []))
+            report = functools.partial(_print_progress, i, j, todo, members, shared.setdefault((i, j), []))
             report(None, len(prep.trials), seconds)
             score_unit(prep, out, members, i, j, detector, variant, report)
             del prep
