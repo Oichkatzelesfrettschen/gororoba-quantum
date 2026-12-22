@@ -106,8 +106,20 @@ The tier-one potential A/L^9 - 2 sqrt(A B)/L^12 + B/L^15 equals the square L^-7 
 zero-energy endpoint of its own window. The radial exponents follow from the scaling ansatz: flux r_3 (two long
 directions) -24, flux r_1 and r_2 and the Casimir winding sum -21, wall flux -18.
 
-Not run: the numerical value of A C / B^2 at the paper's flux choice through ds-frontier's `reproduce.py`; the
-session's permission layer refused the remote package install and run. It stays an open item of the crosswalk note.
+Replay (2026-12-21, x86_64 WSL CachyOS workstation, Python 3.12 with the pinned requirements, Lean 4.35.0 with the
+pinned Mathlib; prediction recorded at 23:32:56Z before the run, sha256 91d88542c0bd276fc9c5d1fd06bf3b14b233c1d9b0b58e4d21fc227f2946605b,
+held in the workspace infrastructure records). ds-frontier 17e778f: 439 of 440 `SHA256SUMS` entries match, and the
+one miss is `.gitignore`, which the manifest lists and the tree lacks. `python reproduce.py --paper main.tex` exits 0:
+all 30 commands complete, the 35 further displays, three tables and both well grids agree with the manuscript, and the
+five figure-data files agree within rtol 2e-8. 5 of 17 reference transcripts match line for line; the 12 others
+differ in the trailing digits of floating-point output (relative size near 1e-12, for example V/M_4^4 = 7.018805036722e-35
+against the reference 7.018805036716e-35), the platform and rounding effect the runner names. `appendix-f`:
+`check_root_traces.py` reports all 36 entries agree; `lake build CheckBundle WallLevelChecks` exits 0 (3891 jobs);
+the four `lake env lean` runs exit 0 and print 13 axiom reports, each [propext, Classical.choice, Quot.sound].
+Deviation from a warning-free build: the build prints Mathlib linter warnings in the authors' modules (unused simp
+arguments, an unnecessary `<;>`), none an error and none a `sorry`. Not run: prediction 3, the value of A C / B^2
+from a fit along the scaling ray, because the three-term ansatz is not yet mapped onto ds-frontier's seven length
+fields.
 
 ## P4. E8: confirmed
 

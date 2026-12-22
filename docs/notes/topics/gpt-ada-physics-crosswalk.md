@@ -54,8 +54,9 @@ Unequal spacing leaves no window in A C / B^2 alone: rho -> lambda rho multiplie
 positive minimum at one ratio recurs at every ratio (witness: p, q, r = 1, 3, 4 and (A, B, C) = (10, 1000, 4500), ratio
 9/200, positive local minimum near rho = 7.29) [E]. The narrowness is structural: an exponent gap
 small against the exponents puts q^2/(p r) close to 1. The paper reports Lambda/M_4^2 of about 7e-35 at its flux choice
-(N = 4, g_eff = 79966) [P]; the numerical value of A C / B^2 there is not recomputed here (ds-frontier
-`python reproduce.py --paper main.tex`, not run, recorded in the results).
+(N = 4, g_eff = 79966) [P], and ds-frontier's `reproduce.py` replays V/M_4^4 = 7.0188e-35 there on x86_64 [N]
+(results, P3). The numerical A C / B^2 at that point stays open: it needs the scaling ray of the three-term ansatz
+written in the seven length fields of ds-frontier.
 
 Casimir term. The Casimir energy enters as the negative middle term of tier two, computed from a winding sum on the
 torus with antiperiodic fermions, a sourced quantity of the compact geometry. This contrasts with the
@@ -186,8 +187,8 @@ the surreal-noncommutative notes). Conversation text stays private; the table pa
 
 - A Lean statement and proof of the n + 5 bound for linear norm-multiplicative subspaces, beside the composition-algebra
   and Hurwitz-Radon formalization in gororoba-math.
-- The ds-frontier replay: `reproduce.py` against the arXiv source for the numerical A C / B^2 at the paper's flux
-  choice, and the Lean build of `appendix-f`.
+- The numerical A C / B^2 at the paper's flux choice: a fit of the ds-frontier energy along the scaling ray of the
+  three-term ansatz.
 - The FoldMerge candidate of the gororoba-open RPT-035 auto-scan: C-611 refutes the sedenion construction by the
   same obstruction, and the transfer onto O itself has no claim row yet.
 - The display-math lint and the fidelity gate of the two filed transcriptions.
