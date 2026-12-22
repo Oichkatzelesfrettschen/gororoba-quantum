@@ -19,13 +19,14 @@ more, with none between.
 The [first-load note](../../../archive/handoffs/belenos-first-load-hypothesis-2026-10-18.md) held that an opening at 10,000 samples fails and one at 1,500 passes, from
 seven openings of October. On 2026-11-28 an opening at 1,500 samples and one at 10,000 reached the same wrong state: their distributions lie 0.044
 apart, while failing openings outside the four nearest pairs lie at least 0.397 apart. The one at 1,500 samples belongs to a job with the input override,
-and the one at 10,000 to a job without it, so neither the budget nor the override sets that state. Three of the four nearest pairs are consecutive jobs of one session. A first
-setting therefore reads a state that the chip already holds, which the budget rule does not describe. What sets that state is open.
+and the one at 10,000 to a job without it, so neither the budget nor the override sets that state. Two of the four nearest pairs are jobs that ran back to back. A first setting
+therefore appears to read a state that the chip already holds (hypothesis), which the budget rule does not describe. What sets that state is open.
 
 ## Rule for a job on this mesh
 
-Open with a setting on another mesh, at the smallest budget, and drop it from the analysis. All 16 settings that followed another mesh without an input
-override passed. The rule rests on two jobs (belenos_mesh job-16 and its replay) and one mesh.
+Open with a setting on another mesh and drop it from the analysis. All 16 settings that followed another mesh without an input override passed. The
+rule rests on three jobs (11 settings of belenos_mesh job-16, 4 of its replay, 1 of job-09) and one mesh. In the first two the other mesh ran at 10,000 samples, so a cheaper load
+is untested.
 
 ## What stays open
 

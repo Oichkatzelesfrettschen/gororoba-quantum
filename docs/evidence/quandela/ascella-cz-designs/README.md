@@ -20,13 +20,14 @@ Open: a clean separation of mesh from drift, the stability of the chip inside on
 
 ## The submission rules
 
-- HOM above 90 %: none of the 26 retained qpu:ascella submissions meets it. They read 86.86 to 89.10 %.
-- HOM within one point of the reference: it moved by up to 1.82 points within a day, so a reference and a test in different months meet the rule
+- HOM above 90 %: none of the 55 retained qpu:ascella submissions meets it. They read 86.54 to 89.10 %.
+- HOM within one point of the reference: it moved by up to 2.56 points within a day, so a reference and a test in different months meet the rule
   by chance. The rule serves the comparison with a tomography alone.
 
 ## Designs
 
-Seconds use the measured 3.07 s an iteration at 4,000 samples, and 536 s for a tomography like that of November. The score error uses the spread 0.029.
+Seconds use the measured 3.07 s an iteration at 4,000 samples, and 536 s for a tomography like that of November. The score error uses the spread 0.029, from four settings (3 degrees of
+freedom), so it is uncertain by a factor near two.
 
 | Design | Jobs | Seconds | Fits 600 s | Error of one table score | Separates mesh from drift |
 |---|---:|---:|---|---:|---|
@@ -36,5 +37,5 @@ Seconds use the measured 3.07 s an iteration at 4,000 samples, and 536 s for a t
 | A new reference first, then the present two jobs | 4 | 904 | no | 0.0051 | yes |
 
 In the one-job design the repeated stored settings serve twice: they read drift inside the job, and they compare with November under the
-photon quality of the job itself. The other four truth-table settings prepare the state |-> and have no stored run. No plan of
-this repository waits for any of these answers.
+photon quality of the job itself. The job would first have to return the meshes of November for those seeds. The other four truth-table settings prepare the state |-> and have no stored run. No plan of
+this repository waits for any of these answers. On 2026-12-22 about 352 s of the month were left, less than the two jobs need.

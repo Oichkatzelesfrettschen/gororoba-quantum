@@ -22,9 +22,8 @@ was written.
 ## Wrong routing is another fault
 
 At 0.060 rad mesh 29dc6ef8 loses 0.029 of the light from its two bright modes in the mean, and the share of one bright mode spreads by 0.060. The wrong
-routing states of the [opening-state record](../opening-states/README.md) lie at distances of 0.62 to 0.90. The review of this record drew 50,000 random errors of
-that size and found none above 0.272, and a worst case of 0.38 when every coupler errs by at most 0.060 rad (reader's computation, not
-retained). Mesh error of the measured size does not produce those states.
+routing states of the [opening-state record](../opening-states/README.md) lie at distances of 0.62 to 0.90. A state at 0.62 has lost ten
+times the spread of a bright mode. The model gives no tail probability; it makes mesh error of the measured size an unlikely cause.
 
 ## Simulators
 

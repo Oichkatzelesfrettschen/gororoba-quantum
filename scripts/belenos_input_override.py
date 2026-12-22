@@ -66,7 +66,11 @@ def preregistered() -> dict[str, Any]:
         "question": "whether naming the circuit's own input mode in every setting changes the routing of mesh 29dc6ef8",
         "observable": "tvd_cone_from_ideal of the three seed-20 settings (scripts/qd_belenos_cone.py run_cells)",
         "setting": f"passes at or below {PASS_LIMIT}, fails at or above {FAIL_LIMIT}, void on another mesh",
-        "readings_of_one_job": {"right": "all three pass", "wrong": "all three fail", "mixed": "any other pattern"},
+        "readings_of_one_job": {
+            "right": "all six settings pass",
+            "wrong": "the three seed-20 settings fail and each seed-46667 setting passes or fails",
+            "mixed": "any other pattern, among them a void or intermediate load",
+        },
         "readings_of_the_series": {
             "override works": "the override job reads right; the control is not sent",
             "override breaks the routing": "the override job reads wrong and the control reads right",
@@ -74,7 +78,9 @@ def preregistered() -> dict[str, Any]:
             "undecided": "either job reads mixed, or the control is missing after a wrong override job",
         },
         "prediction": "override breaks the routing",
-        "reported_beside": "the three settings on mesh 14a96ca6, which the retained replay reads at 0.11 to 0.12",
+        "loads": "the three settings on mesh 14a96ca6, which the retained replay reads at 0.11 to 0.12",
+        "before a report to the provider": "the pair is repeated with the control job first, since a fault that comes "
+        "and goes with rate q gives this reading by chance with probability q (1 - q)",
     }
 
 
@@ -121,21 +127,30 @@ def verdict(distance: float | None, served: str, seed: int) -> str:
     return "fail" if distance >= FAIL_LIMIT else "intermediate"
 
 
-def job_reading(verdicts: Sequence[str]) -> str:
-    """right, wrong or mixed, from the verdicts of the seed-20 settings of one job."""
-    offcone.require(len(verdicts) == ENTRIES // 2, f"{len(verdicts)} seed-20 settings")
-    if set(verdicts) == {"pass"}:
+def job_reading(marks: Sequence[tuple[int, str]]) -> str:
+    """right, wrong or mixed, from (seed, verdict) of every setting of one job in order.
+
+    The settings of the other mesh are the loads. A load that is void or lies between the limits leaves the setting
+    after it without a known predecessor, and a job reads right only when both meshes route correctly."""
+    offcone.require([seed for seed, _ in marks] == [SEEDS[k % 2] for k in range(ENTRIES)], "settings out of order")
+    loads = {mark for seed, mark in marks if seed == replay.SEED_REFERENCE["value"]}
+    target = {mark for seed, mark in marks if seed == replay.SEED_Q1}
+    if loads == target == {"pass"}:
         return "right"
-    return "wrong" if set(verdicts) == {"fail"} else "mixed"
+    return "wrong" if target == {"fail"} and loads <= {"pass", "fail"} else "mixed"
 
 
 def series_reading(override: str, control: str | None) -> dict[str, Any]:
-    if override == "right":
-        return {"reading": "override works", "send_control": False}
-    if override == "wrong" and control in ("right", "wrong"):
-        result = "override breaks the routing" if control == "right" else "chip or service"
-        return {"reading": result, "send_control": False}
-    return {"reading": "undecided", "send_control": override == "wrong" and control is None}
+    """A control that was sent always counts: without a right control no reading names the field."""
+    if control is None:
+        result = "override works" if override == "right" else "undecided"
+        return {"reading": result, "send_control": override == "wrong"}
+    table = {
+        ("wrong", "right"): "override breaks the routing",
+        ("wrong", "wrong"): "chip or service",
+        ("right", "right"): "override works",
+    }
+    return {"reading": table.get((override, control), "undecided"), "send_control": False}
 
 
 def read(run: Path, job: str) -> dict[str, Any]:
@@ -154,12 +169,11 @@ def read(run: Path, job: str) -> dict[str, Any]:
         offcone.require(not problems, f"{run}: {problems}")
     cells = cone.run_cells(run)
     marks = [verdict(c["tvd_cone_from_ideal"], c["mesh_sha256"], c["compilation_seed"]) for c in cells]
-    target = [m for m, c in zip(marks, cells, strict=True) if c["compilation_seed"] == replay.SEED_Q1]
     return {
         "job": job,
         "distances": [c["tvd_cone_from_ideal"] for c in cells],
         "verdicts": marks,
-        "reading": job_reading(target),
+        "reading": job_reading([(c["compilation_seed"], m) for c, m in zip(cells, marks, strict=True)]),
     }
 
 

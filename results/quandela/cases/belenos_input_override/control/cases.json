@@ -270,9 +270,9 @@
   "observable": "tvd_cone_from_ideal of the three seed-20 settings (scripts/qd_belenos_cone.py run_cells)",
   "setting": "passes at or below 0.2, fails at or above 0.5, void on another mesh",
   "readings_of_one_job": {
-   "right": "all three pass",
-   "wrong": "all three fail",
-   "mixed": "any other pattern"
+   "right": "all six settings pass",
+   "wrong": "the three seed-20 settings fail and each seed-46667 setting passes or fails",
+   "mixed": "any other pattern, among them a void or intermediate load"
   },
   "readings_of_the_series": {
    "override works": "the override job reads right; the control is not sent",
@@ -281,6 +281,7 @@
    "undecided": "either job reads mixed, or the control is missing after a wrong override job"
   },
   "prediction": "override breaks the routing",
-  "reported_beside": "the three settings on mesh 14a96ca6, which the retained replay reads at 0.11 to 0.12"
+  "loads": "the three settings on mesh 14a96ca6, which the retained replay reads at 0.11 to 0.12",
+  "before a report to the provider": "the pair is repeated with the control job first, since a fault that comes and goes with rate q gives this reading by chance with probability q (1 - q)"
  }
 }

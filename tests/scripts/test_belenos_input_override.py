@@ -42,24 +42,29 @@ def test_both_jobs_send_their_seeds() -> None:
 
 
 @pytest.mark.parametrize(
-    ("verdicts", "wanted"),
+    ("loads", "target", "wanted"),
     [
-        (["pass"] * 3, "right"),
-        (["fail"] * 3, "wrong"),
-        (["fail", "fail", "pass"], "mixed"),
-        (["pass", "pass", "void"], "mixed"),
-        (["intermediate"] * 3, "mixed"),
+        (["pass"] * 3, ["pass"] * 3, "right"),
+        (["pass"] * 3, ["fail"] * 3, "wrong"),
+        (["fail"] * 3, ["fail"] * 3, "wrong"),
+        (["fail"] * 3, ["pass"] * 3, "mixed"),
+        (["void"] * 3, ["fail"] * 3, "mixed"),
+        (["pass", "intermediate", "pass"], ["fail"] * 3, "mixed"),
+        (["pass"] * 3, ["fail", "fail", "pass"], "mixed"),
     ],
 )
-def test_the_reading_of_one_job(verdicts: list[str], wanted: str) -> None:
-    if case.job_reading(verdicts) != wanted:
-        raise AssertionError(case.job_reading(verdicts))
+def test_the_reading_of_one_job(loads: list[str], target: list[str], wanted: str) -> None:
+    marks = [(case.SEEDS[i], (loads, target)[i][k]) for k in range(3) for i in range(2)]
+    if case.job_reading(marks) != wanted:
+        raise AssertionError(case.job_reading(marks))
 
 
 @pytest.mark.parametrize(
     ("override", "control", "reading", "send"),
     [
         ("right", None, "override works", False),
+        ("right", "right", "override works", False),
+        ("right", "wrong", "undecided", False),
         ("wrong", None, "undecided", True),
         ("wrong", "right", "override breaks the routing", False),
         ("wrong", "wrong", "chip or service", False),

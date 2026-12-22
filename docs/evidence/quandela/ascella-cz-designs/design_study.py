@@ -122,12 +122,14 @@ def homogeneity(old: dict[str, Any], new: dict[str, Any]) -> dict[str, Any]:
 
 
 def hom_history() -> dict[str, Any]:
-    reads = []
-    for path in sorted(RUNS.glob("*-qpu_ascella-*/submission.json")):
+    """The HOM at the plan of every retained qpu:ascella submission, one for each job id, in order of submission."""
+    found: dict[str, tuple[datetime.datetime, float]] = {}
+    for path in sorted((ROOT / "results/quandela").rglob("submission.json")):
         receipt = json.loads(path.read_text(encoding="utf-8"))
         value = (receipt.get("perfs_at_plan") or {}).get("HOM (%)")
-        if value is not None:
-            reads.append((datetime.datetime.strptime(path.parent.name[:18], "%Y-%m-%dT%H%M%SZ"), float(value)))
+        if receipt.get("platform") == "qpu:ascella" and value is not None:
+            found[receipt["job_id"]] = (datetime.datetime.fromisoformat(receipt["submitted_utc"]), float(value))
+    reads = sorted(found.values())
     day = datetime.timedelta(days=1)
     moves = [abs(b - a) for i, (s, a) in enumerate(reads) for t, b in reads[i + 1 :] if t - s <= day]
     values = [v for _, v in reads]

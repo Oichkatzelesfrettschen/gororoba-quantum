@@ -60,11 +60,11 @@
   }
  },
  "hom": {
-  "submissions": 26,
-  "least": "86.86",
+  "submissions": 55,
+  "least": "86.54",
   "most": "89.10",
   "above_90": 0,
-  "largest_change_within_a_day": "1.82"
+  "largest_change_within_a_day": "2.56"
  },
  "designs": [
   {

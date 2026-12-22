@@ -17,7 +17,9 @@ confounded. The answer decides whether a Belenos job may pack inputs, or needs o
 ## Why the chip has to answer
 
 The fault is in the service or the chip. No simulator shows it: sim:belenos serves other meshes and returns the ideal one, and random mesh error of the
-measured size does not reach the failing states ([noise model](../evidence/quandela/noise-model/README.md)). No retained job names the circuit's own input mode.
+measured size does not reach the failing states ([noise model](../evidence/quandela/noise-model/README.md)). Retained jobs that name inputs on a parameterized mesh
+(belenos_mesh job-02 to job-07, October) routed near their ideal, on other meshes and before the outage. No retained job names the input mode on this fixed circuit
+without also switching it.
 
 ## Design
 
@@ -25,17 +27,18 @@ measured size does not reach the failing states ([noise model](../evidence/quand
   seed-20 setting follows a load.
 - The override job adds `input_mode` 20, the mode the circuit already uses, to every setting. Nothing else differs from the control job, and nothing but the length
   and the starting seed differs from the retained replay, which reads its four such settings at 0.11 to 0.13.
-- Observable: `tvd_cone_from_ideal` of the three seed-20 settings. A setting passes at or below 0.20 and fails at or above 0.50; no retained
+- Observable: `tvd_cone_from_ideal` of all six settings. A setting passes at or below 0.20 and fails at or above 0.50; no retained
   setting lies between 0.165 and 0.619.
 
 | Override job | Control job | Reading | What changes |
 |---|---|---|---|
-| all three pass | not sent | override works | the switching between inputs is the next suspect; one fixed input may be named |
-| all three fail | all three pass | override breaks the routing | no Belenos job names input modes; the skill and strategy notes say so, and a report to Quandela can be drafted |
-| all three fail | all three fail | chip or service | the chip no longer routes this mesh as in November; the retained healthy settings lose their value as a reference |
+| all six pass | not sent | override works | the switching between inputs is the next suspect; one fixed input may be named |
+| the three seed-20 settings fail | all six pass | override breaks the routing | no Belenos job names input modes; the skill and strategy notes say so |
+| the three seed-20 settings fail | the three seed-20 settings fail | chip or service | the chip no longer routes this mesh as in November; the retained healthy settings lose their value as a reference |
 | any other pattern | | undecided | nothing |
 
-Prediction, recorded before any job: the override breaks the routing.
+A void or intermediate setting on mesh 14a96ca6 makes its job undecided, since the setting after it then has no known predecessor. Prediction,
+recorded before any job: the override breaks the routing. Its rival is the switching between inputs, which the October jobs keep alive.
 
 ## Budget
 
@@ -47,10 +50,12 @@ plan.
 
 - One mesh, one input mode, one circuit. A pass leaves the switching untested.
 - The override job is read first against a control of 2026-11-28. A change of the chip since then is told apart only when the control job runs.
-- The settings on mesh 14a96ca6 are reported beside the reading and decide nothing.
+- A fault that comes and goes with rate q gives "override breaks the routing" by chance with probability q (1 - q), at most 0.25, and a later job inherits the state
+  of the one before it. A report to the provider therefore waits for a second pair with the control job first.
 
 ## Procedure
 
-Before each job: `qd_surface.py diff`, `qd_usage` for the seconds of the month, then `qd_platform.py plan`; the platform must read available or running. On the owner's quoted
+Before each job: `qd_surface.py diff`, `qd_usage` for the seconds of the month, then `qd_platform.py plan` with
+`--admit-status running`; the platform must read available or running (it read calibration on 2026-12-22 at 20:07Z). On the owner's quoted
 approval, `submit` with `--platform qpu:belenos --max-credits 1.02 --expected-seconds 51.96 --per-job-credits 1 --admit-status running` and `collect`. Then
 `scripts/belenos_input_override.py --read RUN [CONTROL_RUN]`, whose `send_control` says whether the second job is due.
