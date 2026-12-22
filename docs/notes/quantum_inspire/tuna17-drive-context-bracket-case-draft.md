@@ -78,16 +78,18 @@ is 0.011, against a repeat difference of 0.140.
   difference over batches and qubits, divided by the variance the retained flag assumes (binomial plus twice the flag sigma
   squared).
 - Per flag: a one-sided t test of the fitted effect against zero, in the sign of the retained raw P(1) contrast (`sizing.rows` of
-  the record), at 0.05 / 27. The critical value is 4.597 at 6 degrees of freedom.
+  the record), at 0.05 / 27. The critical value is that of the fit: 4.597 at 6 degrees of freedom with the drift term, 4.269
+  at 7 without it.
 
 ### Decision rule
 
 Per flag, in this order:
 
-1. `reproduced`: t reaches 4.597 in the retained sign.
-2. `bounded`: with the effect multiplied by the retained sign, its one-sided 95 percent upper limit is below half the size of
+1. `unresolved`: effect and drift are collinear, so the fit does not separate them.
+2. `reproduced`: t reaches the critical value of its fit in the retained sign.
+3. `bounded`: with the effect multiplied by the retained sign, its one-sided 95 percent upper limit is below half the size of
    the retained contrast.
-3. `unresolved`: neither.
+4. `unresolved`: none of these.
 
 For the series:
 
@@ -133,7 +135,7 @@ Stage 2 is a separate approval. For each `reproduced` flag, eight batches repeat
 flags carried over: at six flags the two-sided level per flag is 0.05 / 6.
 
 - Prediction: the alone reading departs from the all-17 reading in the sign of the class contrast.
-- Falsifier: the upper limit of rule 2 holds for the alone contrast, so removing the class partners removes the
+- Falsifier: the upper limit of rule 3 holds for the alone contrast, so removing the class partners removes the
   effect and the partners' drive carries it.
 
 The first estimate of 3 jobs per flagged qubit (about 45 jobs) has no repeat of a driven circuit and could not separate a
