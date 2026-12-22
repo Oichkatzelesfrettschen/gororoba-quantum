@@ -94,6 +94,8 @@ CCD3_NULL_TRACK_SEED = 50013
 # The empirical null of a pixel needs this many supported trial-track scores pooled in its box; fewer leave it NaN.
 NULL_MIN_SAMPLES = 64
 ENGINE = "fused"
+# How a chunk's run partial sums are built: "kernel" in one Triton launch, "loop" as Python slice additions.
+PARTIALS = "kernel"
 # The stage 3 background variant, selected by PREDICTIONS-decorrelated-background.md and PREDICTIONS-han-background.md
 # (the only variant with a fixed-trial width of at most 1.5 and the largest injected significance).
 BACKGROUND3 = "V2k30"
@@ -461,9 +463,14 @@ class GpuStack:
 
         self.torch = torch
         count, height, width = f.shape
-        data = np.nan_to_num(np.stack([u, f, w, support]).astype(np.float32), nan=0.0, posinf=0.0, neginf=0.0)
         self.data = torch.zeros((4, count, height + 2 * pad, width + 2 * pad), dtype=torch.float32, device="cuda")
-        self.data[:, :, pad : pad + height, pad : pad + width] = torch.from_numpy(data).to("cuda")
+        # Each image goes over as float64 and is cast to float32 on the device before nan_to_num, the order of the
+        # host route (round to nearest even in both), so the bits are the host route's without three host copies.
+        for plane, image in enumerate((u, f, w, support)):
+            cast = torch.from_numpy(np.ascontiguousarray(image, dtype=np.float64)).to("cuda").to(torch.float32)
+            self.data[plane, :, pad : pad + height, pad : pad + width] = torch.nan_to_num(
+                cast, nan=0.0, posinf=0.0, neginf=0.0
+            )
         self.count, self.height, self.width, self.pad, self.split = count, height, width, pad, split
 
     def stack(self, dx, dy):
@@ -483,6 +490,42 @@ class GpuStack:
             for begin, end in ((0, self.split), (self.split, self.count))
             for a in range(begin, end, group)
         ]
+
+    def build_partials(self, buffer, runs, keys, counts, block=1024):
+        """Fill buffer[q] with the partial sum of pattern q of its run in one launch: bit-equal to the slice additions
+        of the loop route, which PARTIALS = "loop" keeps as the reference."""
+        group = max(e - a for a, e in runs)
+        total = sum(counts)
+        first = np.empty(total, dtype=np.int32)
+        bins = np.empty(total, dtype=np.int32)
+        rel = np.zeros((total, group, 2), dtype=np.int32)
+        at = 0
+        for (a, e), (patterns, _), size in zip(runs, keys, counts, strict=True):
+            first[at : at + size], bins[at : at + size] = a, e - a
+            rel[at : at + size, : e - a] = patterns.reshape(size, e - a, 2)
+            at += size
+        tables = tuple(self.torch.from_numpy(a).to("cuda") for a in (first, bins, rel))
+        self.launch_partials(buffer, tables, total, group, block)
+
+    def launch_partials(self, buffer, tables, total, group, block=1024):
+        hp, wp = self.data.shape[2], self.data.shape[3]
+        plane = hp * wp
+        _partials_kernel()[(total, triton_cdiv(plane, block))](
+            self.data, buffer, *tables, total, self.count * plane, plane, hp, wp, BLOCK=block, GROUP=group
+        )
+
+    def loop_partials(self, buffer, runs, keys, counts):
+        """The partial sums of build_partials as a Python loop of slice additions, the route it is checked against."""
+        hp, wp = self.data.shape[2], self.data.shape[3]
+        buffer.zero_()
+        first = 0
+        for (a, e), (patterns, _), size in zip(runs, keys, counts, strict=True):
+            stack = buffer[first : first + size]
+            for index, pattern in enumerate(patterns.reshape(size, e - a, 2)):
+                for t, (rx, ry) in zip(range(a, e), pattern, strict=True):
+                    y0, y1, x0, x1 = max(0, -ry), min(hp, hp - ry), max(0, -rx), min(wp, wp - rx)
+                    stack[index, :, y0:y1, x0:x1] += self.data[:, t, y0 + ry : y1 + ry, x0 + rx : x1 + rx]
+            first += size
 
     def partial_chunks(self, everything, runs, budget_bytes):
         """(start, chunk, keys, partials) per chunk of tracks whose run partial sums fit in budget_bytes."""
@@ -509,20 +552,16 @@ class GpuStack:
                 self.pool = None
                 self.pool = torch.empty(max(elements, int(budget_bytes // 4)), dtype=torch.float32, device="cuda")
             buffer = self.pool[:elements].view(sum(counts), 4, hp, wp)
-            buffer.zero_()
+            kernel = PARTIALS == "kernel" and self.data.is_cuda and 4 * self.count * hp * wp < 2**31
+            (self.build_partials if kernel else self.loop_partials)(buffer, runs, keys, counts)
             partials, first = [], 0
-            for (a, e), (patterns, _), size in zip(runs, keys, counts, strict=True):
-                stack = buffer[first : first + size]
-                for index, pattern in enumerate(patterns.reshape(size, e - a, 2)):
-                    for t, (rx, ry) in zip(range(a, e), pattern, strict=True):
-                        y0, y1, x0, x1 = max(0, -ry), min(hp, hp - ry), max(0, -rx), min(wp, wp - rx)
-                        stack[index, :, y0:y1, x0:x1] += self.data[:, t, y0 + ry : y1 + ry, x0 + rx : x1 + rx]
-                partials.append(stack)
+            for size in counts:
+                partials.append(buffer[first : first + size])
                 first += size
             self.buffer = buffer
             yield start, chunk, keys, partials
             # The caller drops its references before the next chunk, so one buffer lives at a time.
-            del buffer, partials, stack
+            del buffer, partials
             self.buffer = None
             start += len(chunk)
 
@@ -570,13 +609,72 @@ class GpuStack:
             del flats
 
 
-def _triton_kernel():
+def _require_unfused_triton():
     # Triton 3.9 warns unless multiply-add contraction is chosen; contraction off keeps the batched route's rounding.
     # Triton reads the flag when it loads; a module loaded earlier with fusion on would make the kernel round
     # differently from the batched torch route.
     if "triton" in sys.modules and os.environ.get("TRITON_DEFAULT_FP_FUSION") != "0":
         raise RuntimeError("triton was imported before TRITON_DEFAULT_FP_FUSION=0 was set")
     os.environ["TRITON_DEFAULT_FP_FUSION"] = "0"
+
+
+def _partials_kernel():
+    _require_unfused_triton()
+    import triton
+    import triton.language as tl
+
+    @triton.jit
+    def build_partials(
+        data,
+        out,
+        first,
+        count,
+        rel,
+        total,
+        tplane,
+        plane,
+        hp,
+        wp,
+        BLOCK: tl.constexpr,
+        GROUP: tl.constexpr,
+    ):
+        # Program (q, block) sums the bins of partial q at BLOCK flat pixels of a padded image, the four images in
+        # turn: a left-to-right float32 sum from +0.0 in bin order, as the slice additions of the loop route form it.
+        # A term outside the padded image is the +0.0 the loop route never adds; an acc of -0.0 cannot arise, since
+        # +0.0 + (-0.0) is +0.0, so adding that +0.0 leaves the sum's bits unchanged.
+        q = tl.program_id(0)
+        at = tl.program_id(1) * BLOCK + tl.arange(0, BLOCK)
+        live = at < plane
+        y = at // wp
+        x = at - y * wp
+        start = tl.load(first + q)
+        bins = tl.load(count + q)
+        a0 = tl.zeros((BLOCK,), tl.float32)
+        a1 = tl.zeros((BLOCK,), tl.float32)
+        a2 = tl.zeros((BLOCK,), tl.float32)
+        a3 = tl.zeros((BLOCK,), tl.float32)
+        for k in tl.static_range(GROUP):
+            rx = tl.load(rel + (q * GROUP + k) * 2)
+            ry = tl.load(rel + (q * GROUP + k) * 2 + 1)
+            yy = y + ry
+            xx = x + rx
+            ok = live & (k < bins) & (yy >= 0) & (yy < hp) & (xx >= 0) & (xx < wp)
+            src = ((start + k) * hp + yy) * wp + xx
+            a0 += tl.load(data + src, mask=ok, other=0.0)
+            a1 += tl.load(data + src + tplane, mask=ok, other=0.0)
+            a2 += tl.load(data + src + 2 * tplane, mask=ok, other=0.0)
+            a3 += tl.load(data + src + 3 * tplane, mask=ok, other=0.0)
+        dst = q.to(tl.int64) * 4 * plane + at
+        tl.store(out + dst, a0, mask=live)
+        tl.store(out + dst + plane, a1, mask=live)
+        tl.store(out + dst + 2 * plane, a2, mask=live)
+        tl.store(out + dst + 3 * plane, a3, mask=live)
+
+    return build_partials
+
+
+def _triton_kernel():
+    _require_unfused_triton()
     import triton
     import triton.language as tl
 
@@ -755,7 +853,9 @@ def shell_of_distance(delta):
     return int(np.searchsorted(shell_edges(), delta))
 
 
-def fused_search(gpu, shifts, window, kappa, min_cover, group=5, budget_bytes=6e9, block=128, shell_of=None):
+def fused_search(
+    gpu, shifts, window, kappa, min_cover, group=5, budget_bytes=6e9, block=128, shell_of=None, num_warps=4
+):
     """Per output pixel, the first track of largest robust score and of largest plain score, in one Triton kernel.
 
     shell_of gives each track's shell, 0 to SHELLS - 1 (every track in shell 0 when omitted); the kernel also keeps,
@@ -833,6 +933,7 @@ def fused_search(gpu, shifts, window, kappa, min_cover, group=5, budget_bytes=6e
             oh * ow,
             *shell_state.values(),
             BLOCK=block,
+            num_warps=num_warps,
         )
     return {name: tensor.cpu().numpy() for name, tensor in {**state, **shell_state}.items()}
 

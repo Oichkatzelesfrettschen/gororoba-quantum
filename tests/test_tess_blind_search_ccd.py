@@ -315,6 +315,89 @@ class ColumnMedianTests(unittest.TestCase):
         np.testing.assert_array_equal(out[keep], expected[keep])
 
 
+def _stack(count: int = 23, height: int = 31, width: int = 37, pad: int = 12, split: int = 11):
+    """A GpuStack of sine-hash images with NaN, infinite and overflowing float64 entries in every image."""
+    grid = np.arange(count * height * width, dtype=np.float64).reshape(count, height, width)
+    images = [
+        np.sin(0.37 * grid),
+        np.sin(0.37 * grid + 1.0),
+        1.5 + np.sin(0.11 * grid),
+        (np.sin(0.05 * grid + 1.0) > -0.6).astype(np.float64),
+    ]
+    for k, image in enumerate(images):
+        image[(grid % (131 + k)) == 0] = np.nan
+    images[0][(grid % 149) == 1] = np.inf
+    images[1][(grid % 151) == 1] = -np.inf
+    images[1][(grid % 157) == 2] = 1e300
+    scorer = b.GpuStack(images[0], images[1], images[2], images[3], split=split, pad=pad)
+    return scorer, images
+
+
+def _tracks(count: int, pad: int, n: int) -> list[np.ndarray]:
+    """Tracks whose relative patterns clip against the padded image (up to 2 pad - 2 columns and rows apart)."""
+    bins = np.arange(count)
+    return [
+        np.stack(
+            [
+                np.rint((pad - 1) * np.sin(0.21 * bins + 0.9 * k) * np.cos(0.05 * k)).astype(int),
+                np.rint((pad - 1) * np.cos(0.17 * bins - 0.7 * k)).astype(int),
+            ],
+            1,
+        )
+        for k in range(n)
+    ]
+
+
+@unittest.skipUnless(_cuda(), "needs a CUDA device and triton")
+class SearchStageTests(unittest.TestCase):
+    def test_device_cast_gives_the_bits_of_the_host_cast(self) -> None:
+        scorer, images = _stack()
+        count, height, width = images[0].shape
+        with np.errstate(over="ignore"):
+            host = np.nan_to_num(np.stack(images).astype(np.float32), nan=0.0, posinf=0.0, neginf=0.0)
+        got = scorer.data[:, :, scorer.pad : scorer.pad + height, scorer.pad : scorer.pad + width].cpu().numpy()
+        np.testing.assert_array_equal(got.view(np.int32), host.view(np.int32))
+        self.assertEqual(float(scorer.data[:, :, : scorer.pad].abs().sum()), 0.0)
+
+    def test_partial_kernel_equals_the_loop_in_every_bit(self) -> None:
+        scorer, _ = _stack()
+        runs = scorer.runs(5)
+        # The orbit split at bin 11 leaves runs of 5, 5, 1 and 5, 5, 2 bins; the tracks clip against the padded image.
+        self.assertEqual(sorted({e - a for a, e in runs}), [1, 2, 5])
+        shifts = np.stack(_tracks(scorer.count, scorer.pad, 40))
+        chunks = {}
+        for route in ("loop", "kernel"):
+            with mock.patch.object(b, "PARTIALS", route):
+                chunks[route] = [
+                    (start, scorer.buffer[: sum(len(k[0]) for k in keys)].cpu().numpy())
+                    for start, _, keys, _ in scorer.partial_chunks(shifts, runs, 3.0e6)
+                ]
+        self.assertGreater(len(chunks["loop"]), 1)
+        self.assertEqual([c[0] for c in chunks["loop"]], [c[0] for c in chunks["kernel"]])
+        for (_, loop), (_, kernel) in zip(chunks["loop"], chunks["kernel"], strict=True):
+            np.testing.assert_array_equal(loop.view(np.int32), kernel.view(np.int32))
+
+    def test_search_maps_are_equal_across_partial_routes_and_launch_shapes(self) -> None:
+        scorer, _ = _stack()
+        many = _tracks(scorer.count, scorer.pad, 36)
+        shells = np.arange(len(many)) * b.SHELLS // len(many)
+        window = (4, 27, 3, 34)
+        maps = {}
+        for label, route, extra in (
+            ("loop", "loop", {}),
+            ("kernel", "kernel", {}),
+            ("wide", "kernel", {"block": 64, "num_warps": 2}),
+        ):
+            with mock.patch.object(b, "PARTIALS", route):
+                maps[label] = b.fused_search(
+                    scorer, many, window, 1.3, 0.5 * scorer.count, group=5, budget_bytes=4.0e6, shell_of=shells, **extra
+                )
+        self.assertGreater(int(np.isfinite(maps["loop"]["robust"]).sum()), 100)
+        for label in ("kernel", "wide"):
+            for name, expected in maps["loop"].items():
+                np.testing.assert_array_equal(maps[label][name], expected, err_msg=f"{label} {name}")
+
+
 @unittest.skipUnless(_cuda(), "needs a CUDA device and triton")
 class WindowMedianTests(unittest.TestCase):
     def test_gpu_window_medians_equal_clean_cube_at_the_stage_3_window(self) -> None:
