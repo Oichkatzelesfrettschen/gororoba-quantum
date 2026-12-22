@@ -25,6 +25,18 @@ over every field (`any`). Tier T2 (structured data).
 Finding 3 counts once for both readers. The brief also covered work-tracking rows of another repository; findings on
 those are resolved there.
 
+## Advisor, on adcd85427
+
+It confirmed the six dispositions against the Lean text and raised two points on this change.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 7 | A5-262 is labeled `odd`, and its basis did not carry the cd_core ranks over Q to odd characteristic, as A5-177 does | Fixed in f4b8285ca |
+| 8 | This record had no Advisor section, and the pull-request text omitted the later fixes | Fixed in the commit that files this section, and in the pull-request text |
+
+It also asked for a search for other statements that the proof is pending: three archived reviews hold such a sentence as
+their finding of that date, and no current note does.
+
 ## Validation
 
 `ledger.py --check` exits 0. Over F_2, `rank_mod` of `scripts/a5_nilpotent_idempotent_counts.py` gives nullity 8 at
