@@ -30028,7 +30028,7 @@
   "readings": {
    "the serving mesh sets the outcomes": "at least two settings reject on five seeds and the ratio is 1.5 or more",
    "no mesh dependence seen": "no setting rejects on six seeds and no anchor rejects",
-   "undecided": "any other pattern, an anchor that returns more than one mesh, a job that does not complete, or an iteration with fewer than 200 eligible events"
+   "undecided": "any other pattern, an anchor that returns more than one mesh, a setting whose six seeds return fewer than six meshes, a job that does not complete, or an iteration with fewer than 200 eligible events"
   },
   "scores": "mean over the six seed indices of the rate-weighted score of each table, with a two-sided 0.95 Student-t interval on 5 degrees of freedom; reported beside the reading",
   "hom": "the job is submitted at a HOM of 85 % or more; the floor of 90 % is lifted for this case",
