@@ -35,9 +35,16 @@ the cross-card control ran on the same cube.
 ## The stage-order route
 
 [RESULT-T4-full.md](RESULT-T4-full.md) names a second route: the reversed pass reverses the cube before the background
-stage, and the shuffles act after it. On cores 0,1 and 5,2 the V4 background of the reversed cube equals the reversed
-background of the forward cube bit for bit, in values and in support. The background window depends on |t - t'| alone
-and asks the same support of both sides, so reversal exchanges the sides and keeps every median. The reversed pass is
-therefore itself a reordering of finished score images, and stage order does not separate it from the shuffles on
-these cores. The two still differ in the time axis: the reversed pass evaluates its tracks at mirrored bin times,
-while a shuffle keeps the forward times.
+stage, and the shuffles act after it. The background of a bin uses the bins at 1.5 to 3.0 days from it and asks the
+same support of both sides. At the 189 bin times the window masks of the reversed axis are the exact mirror of the
+forward ones, and the closest lag to a window edge is 1.9e-7 days. The medians and the pixel variance do not depend on bin order. So
+the background of the reversed cube is the reversed background on every core; on cores 0,1 and 5,2 the two agree bit
+for bit, in values and in support. Stage order does not separate the reversed pass from the shuffles.
+
+The two still differ in the time axis: the reversed pass evaluates its tracks at the mirrored times 2 t0 - t. The axes
+differ by at most 0.084 days at every bin but bin 94, which differs by 1.44 days. Over 840 trial tracks at each of two
+cores the integer shifts differ by at most one pixel outside bin 94, on about a quarter of the bins.
+
+Unit 127 does not preserve every lag, as the reading of [RESULT-T4-full.md](RESULT-T4-full.md) states. It reverses bins
+0 to 127, so the orbit gap between bins 94 and 95 falls at another place in the label order: half of the pairs of
+supported images carry a lag wrong by more than 0.06 days, while 98 percent of the pairs at most 0.5 days apart keep theirs.
