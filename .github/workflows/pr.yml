@@ -5,9 +5,10 @@ name: pr
 # deselected (pyproject.toml), its contract suites in a parallel job. The gates of ci/gates.json (record replays,
 # digest and source checks, research-script runs) run on demand, and no workflow compiles Rocq.
 # A job or step that reaches its timeout fails.
-# A draft pull request runs lint, types and contracts; marking it ready starts the full set, and each later push to it
-# runs the full set again. Branch protection counts a skipped required check as passed, so on a draft the tests and arm
-# jobs carry another name: the required names stay unreported until the full set has run.
+# A draft pull request runs lint, types, contracts and spelling; marking it ready starts the full set, and each later
+# push to it runs the full set again. Branch protection counts a skipped required check as passed. GitHub shows a
+# skipped job under its unevaluated `name` expression (run 50983637259), and an evaluated one would end in
+# `, once ready`, so on a draft no job reports the required `tests` or arm names.
 # workflow_dispatch serves a pull request that GITHUB_TOKEN opened, whose
 # pull_request event starts no workflow; check runs attach to the dispatched
 # commit, which is that pull request's head.
@@ -138,7 +139,8 @@ jobs:
             ${{ runner.temp }}/runner-profile.json
           if-no-files-found: ignore
 
-  tests:
+  # The job id differs from the required name, so no skipped job can report `tests`.
+  tests-summary:
     name: ${{ github.event.pull_request.draft && 'tests, once ready' || 'tests' }}
     needs: tests-shard
     if: ${{ always() && !github.event.pull_request.draft }}
