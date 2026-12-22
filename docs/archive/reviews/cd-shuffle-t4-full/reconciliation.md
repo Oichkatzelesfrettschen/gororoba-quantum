@@ -32,3 +32,13 @@ Readers: agy Neon low and opencode Savant on the first head; the Advisor last; o
 ## Advisor on the post-Codex head
 
 Sound: the parallel rewrite reproduces every retained count, and the QRNG rerun meets its recorded prediction. The review tier reads T3 at d088184ec because the change now touches the seed ledger.
+
+## Delta reader (owner choice: one free opencode reader), on dd38cd12b..d088184ec
+
+The pull request merged at 2026-12-22T19:20:41Z (d362f4e0a) before this read ran; its finding lands in a follow-up.
+
+| Finding | Disposition | Evidence |
+|---|---|---|
+| Nemotron 1: first_unit_check equals one iteration of the serial loop (not run in the reader's sandbox) | confirmed | the --flip35 replay gives the retained 29 mismatches, and M = 256, 512, 1024 give the retained pair counts with 0 mismatches |
+| Nemotron 2 to 5: the table is drawn once before the map; --random keeps row and column 0 and takes index 519 alone; the records agree on 191 and keep 182 as history; pairs equal (M-1)(M-2) | confirmed | as the reader states, with file and line |
+| Nemotron 6: the usage line reads the table options as exclusive, but the code accepts several, and --flip35 --random erases the flip | survives, fixed in the follow-up | t7_associator.py accepts at most one table option and exits 2 on a second |
