@@ -9,8 +9,8 @@ results of an earlier LLM-persona corpus; where the two overlap (L-infinity conv
 that note is the home and this one points to it.
 
 Tags: [E] computed (q-series from Eisenstein series, E8 root systems, Cayley-Dickson products through
-`gororoba_quantum/cd_core.py`, whose basis and sign convention fix every Cayley-Dickson count and defect below; every
-[E] value comes from [scripts/chatgpt_archive_checks.py](../../../scripts/chatgpt_archive_checks.py), which raises when
+`gororoba_quantum/cd_core.py`, whose basis and sign convention fix every Cayley-Dickson count and defect below; each
+[E] value comes from the script its section names, else from [scripts/chatgpt_archive_checks.py](../../../scripts/chatgpt_archive_checks.py), which raises when
 one fails, and [its test](../../../tests/scripts/test_chatgpt_archive_checks.py) runs in the `tests` check); [T] proved here in a line; [P] a published result, cited by paper and
 page; [R] settled by an existing repository note. Each section lists the conversation's checkable claims that
 survive and those that fail, and names the claims with no checkable content.
@@ -148,6 +148,63 @@ Fails:
   projected action of the complement of su(2) on K is not zero. [E]
 - 19 octahedra in the seven overflow emanation tables of dimension 32: each table holds 72 cells
   ([2008 trip-synchronicity note](../papers/0804.3416.md)), that is 3 octahedra, so the total is 21. [E][R]
+
+## Eight more conversations of the same ranking (created 2024-12, 2025-02 and 2026-03 to 2026-09)
+
+Two batches, each with a selection rule and a prediction written before any of its conversations was opened. The
+row-by-row verdicts stay with the owner's private export.
+
+| Batch and stratum | Ranks | Checkable claims | Hold | Published | In part | Fail | Undecided |
+|---|---|---|---|---|---|---|---|
+| 2A: 2026, density rank at most 150, at most 140,000 characters | 38, 83, 135 | 106 | 65 | 28 | 2 | 5 | 6 |
+| 2B: 2024-2025, the two shortest of ranks 2 to 23 | 6, 9 | 52 | 8 | 7 | 6 | 30 | 1 |
+| 3: 2024-2025, titles that name an algebra studied here | 59, 157, 189 | 91 | 23 | 24 | 8 | 35 | 1 |
+
+The predictions on truth hold: at least 70 percent of 2A (measured 88), at most 50 percent of 2B (29) and at least 50
+percent of 3 (52) hold or are published. The prediction on use failed as written. It counted each claim that holds, is
+absent here and in gororoba-math by keyword search and restates no cited result, and expected 1 to 5 in 2A and none in
+2B; the count is 41 and 6, most of them textbook lines that no note states. A narrower criterion replaces it: the claim
+settles or narrows a question a record states as open, exhibits an object a record cites, or refutes a record. It was
+chosen after batch 2 was read, so its count there, three in 2A and none in 2B, is exploratory. It was written down before
+batch 3 was opened, and there it finds none, as predicted, against 10 under the first count. The strata differ in size and topic as
+well as in year, so the split names no cause.
+
+The three claims concern the eigenvalue 1 of left multiplication. The [E] values below come from
+[scripts/eigenvalue_one_dimension_checks.py](../../../scripts/eigenvalue_one_dimension_checks.py) and [its
+test](../../../tests/scripts/test_eigenvalue_one_dimension_checks.py), a second implementation beside the exact checks
+of the audit.
+
+For a nonzero in A_n let M_a = L_a^T L_a / |a|^2 and Eig_1(a) its eigenspace of eigenvalue 1
+([0905.2987](../0905.2987.md)). For imaginary a it is the alternator {x : a(ax) = (aa)x}, since a(ax) = -L_a^T L_a x and
+(aa)x = -|a|^2 x. [T]
+
+Survives:
+- Six sums of four basis units of A_5 realize every dimension that Remark 4.5 of [math/0511691](../math-0511691.md)
+  reports for alternators there from computer calculations. With T the characteristic variable of L_a^T L_a, so that eigenvalue 1 is
+  the root T = 4: [E]
+
+  | a | dim Eig_1(a) | characteristic polynomial of L_a^T L_a |
+  |---|---|---|
+  | e1 + e2 + e12 + e25 | 4 | T^4 (T - 4)^4 (T - 2)^8 (T^2 - 16 T + 56)^4 (T^2 - 8 T + 8)^4 |
+  | e1 + e2 + e3 + e17 | 8 | (T - 4)^8 (T^2 - 8 T + 8)^12 |
+  | e1 + e2 + e9 + e24 | 12 | T^4 (T - 4)^12 (T^2 - 12 T + 16)^4 (T^2 - 8 T + 4)^4 |
+  | e1 + e2 + e3 + e9 | 16 | (T - 4)^16 (T^2 - 8 T + 8)^8 |
+  | e1 + e2 + e3 + e28 | 24 | (T - 4)^24 (T^2 - 8 T + 4)^4 |
+  | e1 + e2 + e3 + e4 | 32 | (T - 4)^32 |
+
+- The dimension 28 is excluded in A_5 by the trace: the eigenvalues sum to 32 and each multiplicity is a multiple of
+  4, so four remaining eigenvalues would equal 1. The same step excludes 2^n - 4 in every A_n; its integer part is
+  the Rocq theorem `alternator_no_codim4` of gororoba-math (`rocq/open/theories/AlternatorTraceExclusion.v`), which
+  takes both facts as given. In dimension 20 the trace leaves two patterns for the remaining 12 eigenvalues:
+  multiplicities (8, 4) with 2 l + m = 3, or (4, 4, 4) with l + m + n = 3. Whether 20 occurs stays open. [T]
+- Two published constructions, (a, 2a) with dimension 2 dim Eig_1(a) and (a, i a) with 8 + dim Eig_(1/2)(a), carry
+  the six elements to the dimensions 8, 16, 24, 32, 48 and 64 of A_6. The other values that Question 9.2 of [0905.2987](../0905.2987.md)
+  conjectures to occur there, 4, 12, 20, 28, 36, 40, 44 and 56, need other elements. [E]
+
+Fails:
+- A zero divisor with annihilator dimension k, moved to eigenvalue 1/2 by a multiple of the doubling unit and then
+  doubled, gives dimension 8 + k. At a = e1 + e2 + e12 + e13 with b = a + 2 e8 the prediction is 12 and the dimension is
+  8, since the formula needs b orthogonal to e0 and e8. [E]
 
 ## Wormhole, Casimir and zero-point-energy claims (2024-11 to 2025-02)
 
