@@ -308,7 +308,8 @@ def preregistered() -> dict[str, Any]:
             "the serving mesh sets the outcomes": f"at least two settings reject on five seeds and the ratio is "
             f"{SCATTER_RATIO:g} or more",
             "no mesh dependence seen": "no setting rejects on six seeds and no anchor rejects",
-            "undecided": "any other pattern, an anchor that returns more than one mesh, a job that does not "
+            "undecided": "any other pattern, an anchor that returns more than one mesh, a setting whose six seeds "
+            "return fewer than six meshes, a job that does not "
             f"complete, or an iteration with fewer than {ens.MIN_ELIGIBLE} eligible events",
         },
         "scores": f"mean over the six seed indices of the rate-weighted score of each table, with a two-sided "
@@ -535,6 +536,9 @@ def summarize(
         )
         for row in ens.base_settings()
     }
+    contrasts = {name: len({t["digest"] for t in m if t["digest"]}) for name, m in seeds.items()}
+    if min(contrasts.values()) < SEEDS:
+        return {"reading": "undecided: the seeds of a setting did not return six meshes", "meshes": contrasts}
     tables = [np.array([t["eligible"] for t in m]) for m in (*groups.values(), *seeds.values())]
     seed_tables = tables[len(groups) :]
     tables += [
@@ -562,6 +566,7 @@ def summarize(
     return {
         "reading": job_reading(drift, mesh, trimmed, ratio),
         "scatter_ratio": ratio,
+        "meshes": contrasts,
         "drift_p": drift,
         "mesh_p": mesh,
         "mesh_p_without_the_most_extreme_seed": trimmed,

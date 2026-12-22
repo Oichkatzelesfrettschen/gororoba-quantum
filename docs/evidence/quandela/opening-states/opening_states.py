@@ -31,19 +31,30 @@ import qd_belenos_mesh as mesh  # noqa: E402
 
 RECORD = Path(__file__).with_name("result.json")
 MESH, SOURCE, LIMIT = "29dc6ef8", 20, 0.4
-CASES = ROOT / "results/quandela/cases"
-KEPT = ("belenos_offcone_mechanisms/job-00", "belenos_offcone_mechanisms/job-01", "belenos_offcone_mechanisms/job-02")
-REPLAY = "belenos_job16_replay/job-00"
-ONE_INPUT = "2026-12-22T205956Z-qpu_belenos-belenos_input_override-override"
+RESULTS = ROOT / "results/quandela"
 
 
 def distance(a: np.ndarray, b: np.ndarray) -> float:
     return 0.5 * float(np.abs(a - b).sum())
 
 
-def has_counts(run: Path) -> bool:
-    path = run / "raw/result.json"
-    return path.exists() and json.loads(path.read_text(encoding="utf-8")).get("results") is not None
+def collected() -> list[tuple[str, Path]]:
+    """Every retained qpu:belenos run with counts, by its receipt and in order of submission, with a short name: the
+    directory of a run submitted from its case, the submission time and the job of any other."""
+    found = []
+    for receipt in RESULTS.rglob("submission.json"):
+        run = receipt.parent
+        submission = json.loads(receipt.read_text(encoding="utf-8"))
+        raw = run / "raw/result.json"
+        if submission.get("platform") != "qpu:belenos" or not raw.exists():
+            continue
+        if json.loads(raw.read_text(encoding="utf-8")).get("results") is None:
+            continue
+        name = f"{run.parent.name}/{run.name}"
+        if run.parent == RESULTS / "runs":
+            name = f"{run.name[:18]} {json.loads((run / 'cases.json').read_text(encoding='utf-8'))['job']}"
+        found.append((submission["submitted_utc"], name, run))
+    return [(name, run) for _, name, run in sorted(found)]
 
 
 def settings(run: Path) -> list[dict[str, Any]]:
@@ -52,6 +63,8 @@ def settings(run: Path) -> list[dict[str, Any]]:
     named = json.loads((run / "cases.json").read_text(encoding="utf-8")).get("settings") or [{}]
     rows, other = [], False
     for index, entry in enumerate(inner.get("results_list") or [inner]):
+        if "computed_circuit" not in entry or "computed_input" not in entry:
+            continue
         served = mesh.mesh_sha(entry["computed_circuit"])[:8]
         occupation = entry["computed_input"].rsplit("|", 1)[1].rstrip(">").split(",")
         photons = [k for k, n in enumerate(occupation) if n != "0"]
@@ -80,14 +93,7 @@ def settings(run: Path) -> list[dict[str, Any]]:
 
 
 def record() -> dict[str, Any]:
-    runs = sorted((ROOT / "results/quandela/runs").glob("*-qpu_belenos-b*-job-*"))
-    named = [(r.name[:18] + " " + r.name[-6:], r) for r in runs if has_counts(r)]
-    named += [(name, CASES / name) for name in (*KEPT, REPLAY)]
-    named.append(("belenos_input_override", ROOT / "results/quandela/runs" / ONE_INPUT))
-    rows = []
-    for name, run in named:
-        if json.loads((run / "submission.json").read_text(encoding="utf-8"))["platform"] == "qpu:belenos":
-            rows += [{"job": name, **row} for row in settings(run)]
+    rows = [{"job": name, **row} for name, run in collected() for row in settings(run)]
     distances = sorted(row["distance"] for row in rows)
     gap = [d for d in distances if 0.23 < d < 0.6]
     if gap:

@@ -31,7 +31,11 @@ def tallies(mesh: float = 0.0, drift: float = 0.0, same_mesh_as_november: bool =
                 "eligible": [int(n) for n in np.rint(law * 2000) + jitter],
                 "samples": 4000,
                 "shots": 200000,
-                "digest": case.november()[row["setting"]]["digest"] if anchor and same_mesh_as_november else "other",
+                "digest": (
+                    f"mesh of seed {row['compilation_seed']}"
+                    if not (anchor and same_mesh_as_november)
+                    else case.november()[row["setting"]]["digest"]
+                ),
             }
         )
     return rows
@@ -123,6 +127,16 @@ def test_the_weeks_are_compared_on_one_mesh_and_photon_quality(
     found = case.summarize(tallies(same_mesh_as_november=same_mesh), 0, "completed", hom)
     if {row["reading"] for row in found["weeks"].values()} != {wanted}:
         raise AssertionError(found["weeks"])
+
+
+def test_seeds_that_return_one_mesh_carry_no_mesh_reading() -> None:
+    rows = tallies(0.08)
+    same = [row for row in rows if row["role"] == "ensemble" and row["setting"] == "in-0+-ZX"]
+    for digest in (same[0]["digest"], None):
+        same[1]["digest"] = digest
+        found = case.summarize(rows, 0, "completed", 88.0)
+        if not found["reading"].startswith("undecided: the seeds") or found["meshes"]["in-0+-ZX"] != 5:
+            raise AssertionError(found)
 
 
 def test_the_live_figures_of_a_plan_are_held_to_the_floor_and_the_cut() -> None:

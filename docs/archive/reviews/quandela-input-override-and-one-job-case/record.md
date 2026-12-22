@@ -31,4 +31,12 @@ read the resolved head fb9f44dc0.
 
 The five-of-six rule, the ratio of 1.5, the drawn places, the submission gate and findings 21 to 23 came after the last local read; the simulations in power.json and the tests hold them.
 
-Findings: 23. Survives and fixed 18, narrowed 3, boundary 2.
+The one hosted Codex round read 269b4defc.
+
+| # | Finding | Raised by | Verdict | Evidence or fix |
+|---|---|---|---|---|
+| 24 | Seeds that return one mesh would still read as a contrast between meshes | hosted Codex | survives | a setting whose six seeds return fewer than six circuits leaves the job undecided; tested |
+| 25 | A test that does not reject excludes no spread | hosted Codex | survives | the reading states non-detection and points to the power table |
+| 26 | The opening record names one run by its path | hosted Codex | survives | runs are found by their receipts; the record is byte-identical |
+
+Findings: 26. Survives and fixed 21, narrowed 3, boundary 2.

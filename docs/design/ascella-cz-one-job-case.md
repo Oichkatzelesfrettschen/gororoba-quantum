@@ -32,8 +32,8 @@ The service compiles each setting anew from its seed, and the error of a real me
 | Condition | Reading | What follows |
 |---|---|---|
 | at least two settings differ between five of their seeds, and the scatter ratio is 1.5 or more | the serving mesh sets the outcomes | a gate score on Ascella needs several seeds; one-seed scores carry the mesh spread as error |
-| no setting differs between its six seeds and no anchor differs | no mesh dependence seen | a mesh spread of the stored size (0.018 or more over all settings) is excluded; drift is then the likelier cause of the difference between the tomographies |
-| any other pattern, or an incomplete job | undecided | nothing |
+| no setting differs between its six seeds and no anchor differs | no mesh dependence seen | the job detects no change with the mesh, and the table below says which changes it would have shown. It sets no upper bound: a rare bad mesh can be missing from 48 seeds. One-seed scores keep an open mesh error |
+| any other pattern, a setting whose six seeds return fewer than six meshes, or an incomplete job | undecided | nothing |
 
 - Each setting is tested at 0.01 / 8 and each anchor at 0.01 / 4, by a homogeneity test whose p-value comes from 100,000 tables drawn from the exact conditional null.
 - The first reading takes each setting without its most extreme seed. Retained Ascella jobs hold single settings that fall by 0.04 to 0.10 on one mesh, and two of them would
