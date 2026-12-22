@@ -51,6 +51,7 @@ needs a sector no estimator has scored. The retained records hold none for ED138
 104 and 2010 WD81 in sectors 19, 59 and 73. GLS scores exist for ED138 sectors 12, 39, 66 and 104; sector 93 has no
 GLS score, since its 140 pixel square leaves the science pixels, but the matched cleaner has scored it on a smaller
 square. Sector 86 places 2010 WD81 at columns 2102 to 2126, beyond science column 2092, so no fetch route gives it
-science pixels.
+science pixels; the TESScut request for that sector answered "Missing sector information for input target" (the
+probe of tno2_forced_recovery.py).
 
 Evidence class: measured on retained inputs, scored against a committed prediction.

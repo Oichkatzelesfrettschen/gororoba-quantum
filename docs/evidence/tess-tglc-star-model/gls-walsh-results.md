@@ -99,5 +99,5 @@ a prediction and fields outside these three sectors, and the ED138 sectors 12, 9
 
 Each per-sector S/N is unit-free, so the grid normalization leaves every per-sector score unchanged. The sector 59
 offset scatter (12.3 times its formal error, against 3.9 and 4.2) and its negative offset bias stay open (hypothesis:
-a residual constant along each track), which
-[annulus-residual-results.md](annulus-residual-results.md) refutes.
+a residual constant along each track);
+[annulus-residual-results.md](annulus-residual-results.md) refutes its annulus-pedestal form.

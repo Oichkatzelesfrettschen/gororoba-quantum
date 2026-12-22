@@ -27,16 +27,21 @@ below are medians over the 84 offset tracks; b and h are in the predictions' not
 | AR-2: removing the annulus level halves the sector 59 offset S/N magnitude | the magnitude rises from 13.11 to 24.38 | fails |
 | AR-3: sectors 19 and 73 have absolute b below 0.031 | 0.023 and 0.086 | fails for sector 73 |
 
-The constant-residual hypothesis is refuted for the pedestal form, the one form in which an annulus level reaches the
-amplitude; a level common to core and annulus cancels in the fit by construction.
+The annulus-pedestal form of the constant-residual hypothesis, the one form in which an annulus level reaches the
+amplitude, is refuted on AR-1; a level common to core and annulus cancels in the fit by construction.
 
 ## Reading
 
 Sector 59 has the same median annulus level as the unbiased sector 19, so the level does not mark the biased sector.
-Removing each bin's annulus level moves the median offset amplitude by -0.65, -0.84 and -1.81 in sectors 19, 59 and
-73. The shift is h times the level under inverse-variance weights, so that weighted level is negative in every sector
-and offsets part of the sector 59 bias where the hypothesis needs it to supply the bias. The removal also drives the
-unbiased sectors to large negative S/N, so it is a diagnostic and no correction.
+The core median follows the annulus median in sign in all three sectors, and a level that core and annulus share
+cancels in the fit. Removing it from the annulus alone therefore introduces a shift of its own: the median offset
+amplitude moves by -0.65, -0.84 and -1.81 in sectors 19, 59 and 73. The shift is similar in sectors 19 and 59, so the
+AR-2 statistic does not separate the biased sector either; AR-2 fails by its registered threshold, and the verdict
+rests on AR-1.
+
+Open: the median annulus level is positive in sectors 19 and 59 while the shift is negative. The tables keep
+per-track medians, so the inverse-variance-weighted level is unread. A per-bin table of h, b and weight, under its
+own prediction, separates a level that differs in the heavy bins from a skew of the annulus median.
 
 The cause of the sector 59 offset bias stays open. Hypothesis: it sits in a minority of bins that the Huber estimate
 down-weights (offset median -0.25 against -12.71 under the inverse-variance mean in the earlier retained bins). A
