@@ -192,7 +192,13 @@ the surreal-noncommutative notes). Conversation text stays private; the table pa
 
 - A Lean statement and proof of the n + 5 bound for linear norm-multiplicative subspaces, beside the composition-algebra
   and Hurwitz-Radon formalization in gororoba-math.
-- A transfer that deforms m_1 or m_2 on O. The gororoba-open registry refutes the FoldMerge candidate of RPT-035 in its
-  two undeformed readings: C-611 on the sedenions, and C-1804 on O with m_1 = 0 and the octonion product.
-- Conjecture from review, checked through n = 8: the 2^(n-3) maximal basis spans for every n >= 3, and the two-term
-  singularity criterion beyond A_6. Both want a proof by the doubling recursion.
+
+## Settled items
+
+The [record](../../evidence/gpt-ada-crosswalk/results.md) holds the proofs:
+
+- The number of maximal basis spans is 2^(n-3) for every n >= 3 (P7, step 7) [T].
+- L(e_i + s e_j) is singular exactly at non-anticommuting pairs for every n and both signs (P7, step 8) [T].
+- No uncurved A-infinity structure on O, ungraded or graded by Z or Z/2, has the octonion product as m_2, whatever its
+  m_1 (P5) [T]. The gororoba-open registry refutes the FoldMerge candidate of RPT-035 in C-611, on the sedenions, and
+  C-1804, on O with m_1 = 0; a transfer that changes m_2 is another product and leaves that candidate.
