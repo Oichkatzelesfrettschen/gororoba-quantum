@@ -4,10 +4,10 @@ Records, all committed before any t4-full score was read: [AMENDMENT-T4-full.md]
 
 | Family | Mean of k_c / 4 | Distance from 0.5 | Verdict | k_c histogram, 0 to 4 | Fraction below R_c per unit (9, 37, 83, 121) | Adjacent-core k_c correlation |
 |---|---:|---:|---|---|---|---:|
-| unsigned (cdP) | 0.714 | +4.6 sd | fails (H-u) | 4, 5, 6, 21, 20 | 0.714, 0.625, 0.786, 0.732 | -0.10 (84 pairs) |
-| signed (cdsP) | 0.723 | +4.8 sd | fails (H-s) | 2, 6, 13, 10, 25 | 0.661, 0.750, 0.768, 0.714 | +0.06 (84 pairs) |
+| unsigned (cdP) | 0.714 | +4.5 sd | fails (H-u) | 4, 5, 6, 21, 20 | 0.714, 0.625, 0.786, 0.732 | -0.10 (84 pairs) |
+| signed (cdsP) | 0.723 | +4.7 sd | fails (H-s) | 2, 6, 13, 10, 25 | 0.661, 0.750, 0.768, 0.714 | +0.06 (84 pairs) |
 
-The sd is 0.047, from k_c uniform on 0 to 4 over 56 cores; the hold band is 0.5 +- 0.094 and the fail band lies outside 0.5 +- 0.141. Under exchangeability each histogram bin holds 11.2 cores.
+The sd is 0.0472 = sqrt(0.125 / 56), from k_c uniform on 0 to 4 over 56 cores; the hold band is 0.5 +- 0.094 and the fail band lies outside 0.5 +- 0.141. Under exchangeability each histogram bin holds 11.2 cores.
 
 ## Reading
 
@@ -15,6 +15,7 @@ The sd is 0.047, from k_c uniform on 0 to 4 over 56 cores; the hold band is 0.5 
 - The 2-adic prediction holds on both of its counts. The unsigned mean is 0.714, at or above 0.594, and no unit's fraction falls below 0.366 (lowest 0.625). An XOR shuffle preserves 2-adic distance between bins rather than time lag; the modeled unsigned null widths are 0.87 to 0.93 of the forward width, and lower maxima follow.
 - The signed family also runs lower. Its pilot value 0.562 on the 8 diagonal cores (sd 0.125 at n = 4) lies 1.3 sd from the full value; the record made no signed prediction, since its width model shares its input with the measured cancellation.
 - The adjacent-core correlations are near zero, so shared input margins do not inflate the 56-core sd.
+- Two pipeline differences between the shuffle runs and the reversed pass offer other routes to lower maxima, and this run does not separate them from the 2-adic mechanism. First, cd_shuffle in blind_search_ccd.py zeroes each bin whose XOR partner lies at or past bin 140 (4 bins for unit 9, 12 for units 37, 83 and 121), while the reversed pass keeps all 140 bins. Second, the reversed pass reverses the cube before the background stage, while cdP and cdsP shuffle the score images after it. The per-unit fractions do not follow the dropped-bin count (unit 9: 0.714 with 4 bins dropped; unit 37: 0.625 with 12), which weighs against the first route alone, but four units cannot decide it.
 
 ## Consequence for the search
 
@@ -22,4 +23,4 @@ A family whose maxima run lower than the reversed pass would give p-values that 
 
 ## Open item
 
-Hypothesis: rescaling each unit's maxima by its modeled width ratio restores exchangeability. Falsifier: a rescaled mean outside the hold band on cores and units this run did not use. The check needs its own prediction record before any rescaled score is read; the present 448 runs have been read and cannot test it.
+Mechanism separation: rerun the reversed pass with the same bins zeroed as each unit drops, and a unit with the shuffle applied before the background stage; the mechanism whose control moves the mean toward 0.5 carries the effect. Then the rescaling hypothesis: rescaling each unit's maxima by its modeled width ratio restores exchangeability. Falsifier: a rescaled mean outside the hold band on cores and units this run did not use. The check needs its own prediction record before any rescaled score is read; the present 448 runs have been read and cannot test it.
