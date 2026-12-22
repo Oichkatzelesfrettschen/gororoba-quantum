@@ -515,5 +515,51 @@ class ScoreTest(unittest.TestCase):
                 self.assertFalse(excl.carries(np.array([4000, -3300]), np.array([-4500, 2200])))
 
 
+class ObservationBoundary(unittest.TestCase):
+    def test_empty_slab_counts_only_orbits_on_each_strip(self):
+        world = unittest.mock.Mock()
+        world.skies = {"a": unittest.mock.Mock(), "b": unittest.mock.Mock()}
+        for sky in world.skies.values():
+            sky.on_strip.side_effect = lambda x: x
+        masks = {"a": np.array([[True, True], [False, False]]), "b": np.zeros((2, 2), bool)}
+        with unittest.mock.patch.object(cs, "all_tracks", return_value=masks):
+            d = cs.uncovered_slab(world, np.zeros((2, 4)), None)
+        self.assertEqual(len(d["b"]), 0)
+        result = cs.quantiles([0.0, 0.0, *d["a"]])
+        self.assertEqual(result["without_member"], 1)
+        self.assertEqual(result["p90_px"], np.inf)
+        self.assertFalse(result["meets"])
+
+    def test_missing_joint_preserves_secondary(self):
+        with tempfile.TemporaryDirectory() as tmp, unittest.mock.patch.object(cs, "prepare", return_value=(None,) * 4):
+            root = Path(tmp)
+            ref = DRAW + "#4"
+            out = cs.null_directory(root, cs.parse_seed(ref)[2])
+            out.mkdir(exist_ok=True, parents=True)
+            missing = [-np.inf, [-1, -1]]
+            data = {"J": missing, "S59only": [3.0, [0, 1]], "S73only": missing}
+            (out / "meta.json").write_text(json.dumps({"data": data}))
+            np.savez(out / "maxima.npz", J=[-np.inf], S59only=[2.0])
+            result = cs.score_cmd(root, root, ref)
+            self.assertIsNone(result["p"])
+            self.assertEqual(result["secondary"]["S59only"]["p"], 0.5)
+            self.assertEqual(result["outcome"], "untested")
+
+    def test_injection_misses_keep_rows(self):
+        mock = unittest.mock.Mock
+        world = mock()
+        world.frame.slab_of.side_effect = [0, 1]
+        world.skies = {"a": mock(), "b": mock()}
+        space = mock(strips={59: ["a"], 73: ["b"]})
+        family = mock(slabs=[{"slab": 1, "keys": np.array([0]), "lat": None}])
+        with unittest.mock.patch.object(cs, "neighbor_candidates", return_value=(np.array([0]), np.array([False]))):
+            rows = cs._inject_batch(
+                family, space, world, None, [], [], np.ones((2, 4)), np.ones((2, 2), int), [0, 1], 1.0
+            )
+        self.assertEqual([r.split("\t")[0] for r in rows], ["0", "1"])
+        for r in rows:
+            self.assertEqual(r.split("\t")[3:7], ["1", "nan", "nan", "0"])
+
+
 if __name__ == "__main__":
     unittest.main()
