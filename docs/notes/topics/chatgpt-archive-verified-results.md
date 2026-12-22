@@ -9,8 +9,8 @@ results of an earlier LLM-persona corpus; where the two overlap (L-infinity conv
 that note is the home and this one points to it.
 
 Tags: [E] computed (q-series from Eisenstein series, E8 root systems, Cayley-Dickson products through
-`gororoba_quantum/cd_core.py`, whose basis and sign convention fix every Cayley-Dickson count and defect below; every
-[E] value comes from [scripts/chatgpt_archive_checks.py](../../../scripts/chatgpt_archive_checks.py), which raises when
+`gororoba_quantum/cd_core.py`, whose basis and sign convention fix every Cayley-Dickson count and defect below; each
+[E] value comes from the script its section names, else from [scripts/chatgpt_archive_checks.py](../../../scripts/chatgpt_archive_checks.py), which raises when
 one fails, and [its test](../../../tests/scripts/test_chatgpt_archive_checks.py) runs in the `tests` check); [T] proved here in a line; [P] a published result, cited by paper and
 page; [R] settled by an existing repository note. Each section lists the conversation's checkable claims that
 survive and those that fail, and names the claims with no checkable content.
@@ -162,12 +162,13 @@ come from [scripts/eigenvalue_one_dimension_checks.py](../../../scripts/eigenval
 test](../../../tests/scripts/test_eigenvalue_one_dimension_checks.py), a second implementation beside the exact checks
 of the audit.
 
-For a nonzero in A_n let M_a = L_a^T L_a / |a|^2 and Eig_1(a) its eigenspace of eigenvalue 1, the alternator of a
-([0905.2987](../0905.2987.md), [math/0511691](../math-0511691.md)).
+For a nonzero in A_n let M_a = L_a^T L_a / |a|^2 and Eig_1(a) its eigenspace of eigenvalue 1
+([0905.2987](../0905.2987.md)). For imaginary a it is the alternator {x : a(ax) = (aa)x}, since a(ax) = -L_a^T L_a x and
+(aa)x = -|a|^2 x. [T]
 
 Survives:
-- Six sums of four basis units of A_5 realize every dimension of Eig_1 that Biss, Christensen, Dugger and Isaksen
-  report from computer calculations there. With T the characteristic variable of L_a^T L_a, so that eigenvalue 1 is
+- Six sums of four basis units of A_5 realize every dimension that Remark 4.5 of [math/0511691](../math-0511691.md)
+  reports for alternators there from computer calculations. With T the characteristic variable of L_a^T L_a, so that eigenvalue 1 is
   the root T = 4: [E]
 
   | a | dim Eig_1(a) | characteristic polynomial of L_a^T L_a |
@@ -180,7 +181,8 @@ Survives:
   | e1 + e2 + e3 + e4 | 32 | (T - 4)^32 |
 
 - The dimension 28 is excluded in A_5 by the trace: the eigenvalues sum to 32 and each multiplicity is a multiple of
-  4, so four remaining eigenvalues would equal 1. In dimension 20 the trace leaves two patterns for the remaining 12
+  4, so four remaining eigenvalues would equal 1. Claim C-1627 of gororoba-open proves this for 2^n - 4 in every A_n.
+  In dimension 20 the trace leaves two patterns for the remaining 12
   eigenvalues: multiplicities (8, 4) with 2 l + m = 3, or (4, 4, 4) with l + m + n = 3. Whether 20 occurs stays open. [T]
 - Two published constructions, (a, 2a) with dimension 2 dim Eig_1(a) and (a, i a) with 8 + dim Eig_(1/2)(a), carry
   the six elements to the dimensions 8, 16, 24, 32, 48 and 64 of A_6. The other values Question 9.2 of the same

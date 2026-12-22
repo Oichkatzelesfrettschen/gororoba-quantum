@@ -14,6 +14,7 @@ repository-relative; a branch name stands for its worktree.
 | [Self-exclusion and Walsh diagnostic](tno2-dyadic-calibration/record.md) | Pixel predicate, Walsh scope, CD law statuses |
 | [GLS-Walsh photometry and dyadic detector](tno2-gls-walsh-optimizer/record.md) | GLS fit, unit-free guard, 2010 WD81 scores |
 | [GLS background-window ablation](gls-window-ablation/record.md) | 3.0 day lags, gap-edge variance |
+| [eigenvalue-one-witnesses/record.md](eigenvalue-one-witnesses/record.md) | agy Neon low and opencode Savant, then the Advisor, on the exact dimensions of the eigenvalue-one eigenspace on A_5 and the second dense-equation batch of the archive audit (PR 1374) |
 | [v17 blocked residual echelon](v17-blocked-residual-echelon/record.md) | Exact float64 budget, row-space equality and the modular-GEMM benchmark |
 | [cd_scaling bentness citation](cd-scaling-bentness-citation/record.md) | Lean proof of the sign-table Walsh square law |
 | [cd_level_folds mod-p split fold](cd-levels-split-fold/README.md) | Three-case nullity over F_p at levels 0 to 3, its tests and repairs |
