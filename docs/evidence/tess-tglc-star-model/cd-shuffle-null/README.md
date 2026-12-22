@@ -68,16 +68,16 @@ and calibrate the complete maximum on held-out null fields with the same selecti
 Do not change the pilot thresholds retrospectively.
 
 The [pilot reader](t4_analyze.py) selects the diagonal only. Run
-`python t4_full.py STAGE2 V4_EVIDENCE` with the [full reader](t4_full.py) for the
+`python t4_full_analyze.py STAGE2 V4_EVIDENCE` with the [full reader](t4_full_analyze.py) for the
 [amendment](AMENDMENT-T4-full.md) and [erratum](ERRATUM-T4-full.md).
-The reader requires all 448 off-diagonal scores and 56 reverse references.
+The reader requires all 448 off-diagonal scores and 56 reverse references, each one finite.
 It reports the fraction of cores below the reference for each unit beside the family mean,
 since units on opposite sides of the reference can average to 0.5.
 It retains strict comparisons even on ties, reports ties separately and labels
-the registered band without asserting validity. The additional descriptive
-correlation uses horizontally and vertically adjacent retained cores, counting
-both orientations. It is undefined for constant ranks. This convention was
-chosen after the design and does not change the registered thresholds.
+the registered band without asserting validity. The descriptive correlation counts each
+horizontally or vertically adjacent pair of retained cores once and is undefined for constant ranks.
+Both families fail the registered band ([full result](RESULT-T4-full.md)), so exchangeability with the
+reversed pass is rejected and the limit on a "holds" verdict does not enter that result.
 
 ## Records
 

@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 
 sys.path.insert(0, str(ROOT / "docs/evidence/tess-tglc-star-model/cd-shuffle-null"))
 import blind_search_ccd as ccd  # noqa: E402
-import t4_full  # noqa: E402
+import t4_full_analyze  # noqa: E402
 
 
 class CdShuffle(unittest.TestCase):
@@ -122,28 +122,28 @@ class CdShuffle(unittest.TestCase):
                 self.assertEqual(sorted([2 + cross[a, b], 2 - cross[a, b]]), [0, 4])
 
     def test_full_design_middle_rank_is_a_false_converse(self) -> None:
-        cores = t4_full.CORES
+        cores = t4_full_analyze.CORES
         self.assertEqual(len(set(cores)), 56)
         self.assertTrue(all(i != j for i, j in cores))
         ref = dict.fromkeys(cores, 0.0)
         scores = {(core, p): float(p - 60) for core in cores for p in (9, 37, 83, 121)}
-        result = t4_full.summarize(ref, scores)
-        self.assertEqual(result["registered_band"], "holds")
+        result = t4_full_analyze.summarize(ref, scores)
+        self.assertEqual(result["band"], "holds")
         self.assertEqual(result["histogram"], [0, 0, 56, 0, 0])
-        self.assertIsNone(result["edge_neighbor_correlation"])
-        self.assertEqual(
-            {p: u["fraction"] for p, u in result["per_unit"].items()}, {"9": 1, "37": 1, "83": 0, "121": 0}
-        )
-        self.assertEqual(sum(u["below"] for u in result["per_unit"].values()), result["below"])
+        self.assertTrue(np.isnan(result["correlation"]))
+        self.assertEqual(result["ties"], 0)
+        self.assertEqual(result["per_unit"], {9: 1, 37: 1, 83: 0, 121: 0})
+        tied = t4_full_analyze.summarize(ref, scores | {(cores[0], 9): 0.0})
+        self.assertEqual((tied["ties"], tied["histogram"]), (1, [0, 1, 55, 0, 0]))
         scores.pop((cores[-1], 121))
         with self.assertRaises(KeyError):
-            t4_full.summarize(ref, scores)
+            t4_full_analyze.summarize(ref, scores)
 
     def test_full_design_rejects_ambiguous_input(self) -> None:
         row = {"core": "0,1", "statistic": "snr", "rank": "1", "value": "2"}
         for rows in ([], [row, row], [dict(row, value="nan")]):
-            with self.assertRaises(ValueError):
-                t4_full.maximum(rows, (0, 1))
+            with self.assertRaises(SystemExit):
+                t4_full_analyze.top(rows, (0, 1))
 
     def test_mode_names(self) -> None:
         self.assertTrue(ccd.CD_MODE.match("cd1") and ccd.CD_MODE.match("cds127"))
