@@ -15,7 +15,7 @@ Record: [PREDICTIONS-blind-s19-ccd3-cross-sector.md](PREDICTIONS-blind-s19-ccd3-
 | Item | Prediction | Measured | Verdict |
 |---|---|---|---|
 | J-2 (the peak) | observed joint p above 0.01 | J = 4.514 at slab 0 member 46,088,278; p = 0.985 against 1,000 null maxima (median 5.095, 95th percentile 5.769, range 4.17 to 6.75) | holds: noise |
-| Discovery standard | p at or below 0.001 with both sector scores above their 95th null percentiles and point-like stamps | S59 = 3.60 (null 95th percentile 4.63), S73 = 2.78 (5.08); neither stamp point-like | not met |
+| Discovery standard | p at or below 0.001 with both sector scores above their 95th null percentiles and point-like stamps | p = 0.985; S59 = 3.60 (null 95th percentile 4.63), S73 = 2.78 (5.08). The shape rule is undefined here: it needs at least two recovered power injections for its width interval and none were recovered, so the point_like false entries of score.json are defaults, not measured failures (stamp widths 0.797 and 0.230) | not met on p and both sector scores |
 | J-1 (power) | at 0.68 e/s, at least 12 of 16 injections at p at or below 0.01 | 0 of 16 | fails |
 | J-3 (power at discovery) | at 0.91 e/s, at least 12 of 16 injections at p at or below 0.001 | 0 of 16 | fails |
 
@@ -32,10 +32,14 @@ Recovery curve, injections at p at or below 0.01:
 ## Reading
 
 - The core 5,7 peak is consistent with noise on this family: its joint statistic sits below 98.5 percent of the null maxima.
-- J-1 failing makes the record a bound only, as it pre-registered. The bound lies above 0.91 e/s: none of the three fluxes reaches half recovery at p 0.01, so the data exclude no body on the narrow family at or below 0.91 e/s.
-- The cause is the trials factor of 79.6 million members: the median null maximum (5.10) lies above the median J of a 0.91 e/s injection (4.48). The observed J (4.51) is the size a 0.91 e/s body typically gives, so the record cannot separate the peak from a body of that flux; the noise verdict and the power failure are one fact seen from two sides.
+- J-1 failing makes the record a bound only, as it pre-registered. The Bound item states the flux above which a body would have been found through the recovery at p 0.01; that recovery is 0, 0 and 1 of 16 at the three fluxes, so no tested flux qualifies and the data exclude no body on the narrow family at or below 0.91 e/s.
+- The low power follows from the trials factor of 79.6 million members: an injection is scored by the largest J among the members near its track (83 to 619 members), and that local J (median 4.48 at 0.91 e/s) is compared with null maxima taken over the whole family (median 5.10). The observed J is itself a whole-family maximum, so it is not compared with the injected local J here.
 - J-3 failing means the discovery standard cannot be met by a body at or below 0.91 e/s on this family. A larger flux grid, or a family with fewer members, is the route to a bound; either needs its own record.
+
+## Diagnostic: near and far offsets
+
+The record registers, as a diagnostic and not a gate, the null maxima from offsets of 8 to 24 px against those beyond 40 px. With the family's Chebyshev metric and both sectors' offsets in the class, 15 realizations fall in the near class and 372 in the far class. Near-offset maxima run lower: median 4.898 against 5.156 (two-sample Kolmogorov-Smirnov p = 0.009). Nearby noise therefore differs from distant noise in the direction that makes far offsets the more demanding null; with 15 near realizations the size of the difference is loose. The offsets are in [null-offsets.tsv](blind-s19-ccd3/cross-sector/narrow/null-offsets.tsv), in realization order beside [null-maxima.tsv](blind-s19-ccd3/cross-sector/narrow/null-maxima.tsv).
 
 ## Retained files
 
-[cross-sector/narrow/](blind-s19-ccd3/cross-sector/narrow/) holds score.json and meta.json (strict JSON, each non-finite value written as null; the scorer's own outputs, with -Infinity, stay in the run's scratch), family.json, the three injection tables, and null-maxima.tsv (the 1,000 realization maxima of J, S59only and S73only, and the sector scores at each J maximum).
+[cross-sector/narrow/](blind-s19-ccd3/cross-sector/narrow/) holds score.json and meta.json (strict JSON, each non-finite value written as null; the scorer's own outputs, with -Infinity, stay in the run's scratch), family.json, the three injection tables, null-offsets.tsv (the four pixel offsets of each realization), and null-maxima.tsv (the 1,000 realization maxima of J, S59only and S73only, and the sector scores at each J maximum).
