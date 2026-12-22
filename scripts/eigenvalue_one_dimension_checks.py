@@ -21,6 +21,7 @@ from flint import fmpz_mat, fmpz_poly
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 from cd_core import cd_multiply_exact  # noqa: E402
+from parallel import ordered_map  # noqa: E402
 
 DIM = 32
 # The indices of a = e_i + e_j + e_k + e_l and the factors (coefficients from degree 0, power) of the characteristic
@@ -72,33 +73,38 @@ def expected(factors: tuple[tuple[tuple[int, ...], int], ...]) -> fmpz_poly:
     return out
 
 
+def witness(item: tuple[tuple[int, ...], tuple[tuple[tuple[int, ...], int], ...]]) -> int:
+    """dim Eig_1 of one element of A_5, from the characteristic polynomial and from a rank."""
+    indices, factors = item
+    a = element(DIM, dict.fromkeys(indices, 1))
+    require(gram(a).charpoly() == expected(factors), f"characteristic polynomial of {indices}")
+    dimension = dict(factors)[(-4, 1)]
+    require(multiplicity(a, 1) == dimension, f"rank of {indices}")
+    return dimension
+
+
 def witnesses() -> dict[str, int]:
-    """dim Eig_1 of the six elements of A_5, from the characteristic polynomial and from a rank."""
-    out = {}
-    for indices, factors in WITNESSES.items():
-        a = element(DIM, dict.fromkeys(indices, 1))
-        require(gram(a).charpoly() == expected(factors), f"characteristic polynomial of {indices}")
-        dimension = dict(factors)[(-4, 1)]
-        require(multiplicity(a, 1) == dimension, f"rank of {indices}")
-        out["+".join(f"e{i}" for i in indices)] = dimension
-    return out
+    dimensions = ordered_map(witness, list(WITNESSES.items()), min_items=2)
+    return {"+".join(f"e{i}" for i in w): d for w, d in zip(WITNESSES, dimensions, strict=True)}
 
 
 def double(a: list[int], b: list[int]) -> list[int]:
     return [*a, *b]
 
 
+def doubled(indices: tuple[int, ...]) -> tuple[int, int]:
+    """dim Eig_1 of (a, 2a) and (a, i a) in A_6, i = e_16."""
+    a = element(DIM, dict.fromkeys(indices, 1))
+    dependent = multiplicity(double(a, [2 * x for x in a]), 1)
+    require(dependent == 2 * multiplicity(a, 1), f"(a, 2a) from {indices}")
+    rotated = multiplicity(double(a, [int(x) for x in cd_multiply_exact(DIM, element(DIM, {16: 1}), a)]), 1)
+    require(rotated == 8 + multiplicity(a, 1, 2), f"(a, i a) from {indices}")
+    return dependent, rotated
+
+
 def level_six() -> dict[str, object]:
-    """The dimensions of Eig_1 in A_6 that (a, 2a) and (a, i a) reach from the six elements, i = e_16."""
-    reached = set()
-    unit = element(DIM, {16: 1})
-    for indices in WITNESSES:
-        a = element(DIM, dict.fromkeys(indices, 1))
-        dependent = multiplicity(double(a, [2 * x for x in a]), 1)
-        require(dependent == 2 * multiplicity(a, 1), f"(a, 2a) from {indices}")
-        rotated = multiplicity(double(a, [int(x) for x in cd_multiply_exact(DIM, unit, a)]), 1)
-        require(rotated == 8 + multiplicity(a, 1, 2), f"(a, i a) from {indices}")
-        reached |= {dependent, rotated}
+    """The dimensions of Eig_1 in A_6 that the two constructions reach from the six elements."""
+    reached = {d for pair in ordered_map(doubled, list(WITNESSES), min_items=2) for d in pair}
     conjectured = [d for d in range(4, 65, 4) if d not in (52, 60)]
     return {"reached": sorted(reached), "not_reached": [d for d in conjectured if d not in reached]}
 
@@ -110,12 +116,12 @@ def failed_composition() -> dict[str, int]:
     """
     b = element(16, {1: 1, 2: 1, 12: 1, 13: 1, 8: 2})
     zero_divisor = element(16, {1: 1, 2: 1, 12: 1, 13: 1})
-    doubled = double(b, [int(x) for x in cd_multiply_exact(16, element(16, {8: 1}), b)])
+    twofold = double(b, [int(x) for x in cd_multiply_exact(16, element(16, {8: 1}), b)])
     result = {
         "annihilator": multiplicity(zero_divisor, 0),
         "eig_half": multiplicity(b, 1, 2),
         "predicted": 8 + multiplicity(b, 1, 2),
-        "eig_one_of_double": multiplicity(doubled, 1),
+        "eig_one_of_double": multiplicity(twofold, 1),
     }
     require(result == {"annihilator": 4, "eig_half": 4, "predicted": 12, "eig_one_of_double": 8}, str(result))
     return result

@@ -149,16 +149,28 @@ Fails:
 - 19 octahedra in the seven overflow emanation tables of dimension 32: each table holds 72 cells
   ([2008 trip-synchronicity note](../papers/0804.3416.md)), that is 3 octahedra, so the total is 21. [E][R]
 
-## Five more conversations of the same ranking (created 2024-12 and 2026-03 to 2026-09)
+## Eight more conversations of the same ranking (created 2024-12, 2025-02 and 2026-03 to 2026-09)
 
-The selection rule and a prediction were written before any of the five was opened. Stratum A takes three
-conversations of 2026 (ranks 38, 83 and 135: density rank at most 150, at most 140,000 characters); stratum B takes the
-two shortest of the ranks 2 to 23 created in 2024 or 2025 (ranks 6 and 9). The prediction: at least 70 percent of the
-checkable claims of A hold or are published and 1 to 5 bear on the repositories; at most 50 percent in B and none.
-Measured: 93 of 106 in A (65 hold, 28 published, 2 in part, 5 fail, 6 undecided) with three that bear, below; 15 of 52
-in B (8 hold, 7 published, 6 in part, 30 fail, 1 undecided) with none. The strata differ in size and topic as well as in
-year, so the split names no cause. The row-by-row verdicts stay with the owner's private export. The [E] values below
-come from [scripts/eigenvalue_one_dimension_checks.py](../../../scripts/eigenvalue_one_dimension_checks.py) and [its
+Two batches, each with a selection rule and a prediction written before any of its conversations was opened. The
+row-by-row verdicts stay with the owner's private export.
+
+| Batch and stratum | Ranks | Checkable claims | Hold | Published | In part | Fail | Undecided |
+|---|---|---|---|---|---|---|---|
+| 2A: 2026, density rank at most 150, at most 140,000 characters | 38, 83, 135 | 106 | 65 | 28 | 2 | 5 | 6 |
+| 2B: 2024-2025, the two shortest of ranks 2 to 23 | 6, 9 | 52 | 8 | 7 | 6 | 30 | 1 |
+| 3: 2024-2025, titles that name an algebra studied here | 59, 157, 189 | 91 | 23 | 24 | 8 | 35 | 1 |
+
+The predictions on truth hold: at least 70 percent of 2A (measured 88), at most 50 percent of 2B (29) and at least 50
+percent of 3 (52) hold or are published. The prediction on use failed as written. It counted each claim that holds, is
+absent here and in gororoba-math by keyword search and restates no cited result, and expected 1 to 5 in 2A and none in
+2B; the count is 41 and 6, most of them textbook lines that no note states. A narrower criterion replaces it: the claim
+settles or narrows a question a record states as open, exhibits an object a record cites, or refutes a record. It was
+chosen after batch 2 was read, so its count there, three in 2A and none in 2B, is exploratory. It was written down before
+batch 3 was opened, and there it finds none, as predicted, against 10 under the first count. The strata differ in size and topic as
+well as in year, so the split names no cause.
+
+The three claims concern the eigenvalue 1 of left multiplication. The [E] values below come from
+[scripts/eigenvalue_one_dimension_checks.py](../../../scripts/eigenvalue_one_dimension_checks.py) and [its
 test](../../../tests/scripts/test_eigenvalue_one_dimension_checks.py), a second implementation beside the exact checks
 of the audit.
 
@@ -181,12 +193,13 @@ Survives:
   | e1 + e2 + e3 + e4 | 32 | (T - 4)^32 |
 
 - The dimension 28 is excluded in A_5 by the trace: the eigenvalues sum to 32 and each multiplicity is a multiple of
-  4, so four remaining eigenvalues would equal 1. Claim C-1627 of gororoba-open proves this for 2^n - 4 in every A_n.
-  In dimension 20 the trace leaves two patterns for the remaining 12
-  eigenvalues: multiplicities (8, 4) with 2 l + m = 3, or (4, 4, 4) with l + m + n = 3. Whether 20 occurs stays open. [T]
+  4, so four remaining eigenvalues would equal 1. The same step excludes 2^n - 4 in every A_n; its integer part is
+  the Rocq theorem `alternator_no_codim4` of gororoba-math (`rocq/open/theories/AlternatorTraceExclusion.v`), which
+  takes both facts as given. In dimension 20 the trace leaves two patterns for the remaining 12 eigenvalues:
+  multiplicities (8, 4) with 2 l + m = 3, or (4, 4, 4) with l + m + n = 3. Whether 20 occurs stays open. [T]
 - Two published constructions, (a, 2a) with dimension 2 dim Eig_1(a) and (a, i a) with 8 + dim Eig_(1/2)(a), carry
-  the six elements to the dimensions 8, 16, 24, 32, 48 and 64 of A_6. The other values Question 9.2 of the same
-  paper conjectures to occur there, 4, 12, 20, 28, 36, 40, 44 and 56, need other elements. [E]
+  the six elements to the dimensions 8, 16, 24, 32, 48 and 64 of A_6. The other values that Question 9.2 of [0905.2987](../0905.2987.md)
+  conjectures to occur there, 4, 12, 20, 28, 36, 40, 44 and 56, need other elements. [E]
 
 Fails:
 - A zero divisor with annihilator dimension k, moved to eigenvalue 1/2 by a multiple of the doubling unit and then

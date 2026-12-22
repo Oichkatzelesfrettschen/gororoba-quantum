@@ -11,6 +11,11 @@ def test_witnesses_realize_the_reported_dimensions() -> None:
         raise AssertionError("dimensions of Eig_1 in A_5")
 
 
+def test_each_element_keeps_its_dimension() -> None:
+    if checks.witnesses()["e1+e2+e9+e24"] != 12 or checks.doubled((1, 2, 12, 25)) != (8, 16):
+        raise AssertionError("the dimension belongs to another element")
+
+
 def test_level_six_reach() -> None:
     if checks.level_six() != {"reached": [8, 16, 24, 32, 48, 64], "not_reached": [4, 12, 20, 28, 36, 40, 44, 56]}:
         raise AssertionError("dimensions reached in A_6")
