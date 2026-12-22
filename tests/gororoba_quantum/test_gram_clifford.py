@@ -1,5 +1,6 @@
 """Check the two operator channels, including a mutation invisible to the sum."""
 
+import itertools
 import sys
 from pathlib import Path
 
@@ -18,8 +19,8 @@ def test_channels():
         raise AssertionError("Tuna-17 basis convention")
     if anti[2, 13] or comm[2, 13] or (2 ^ 13) == (1 ^ 10):
         raise AssertionError("archived fixture has disjoint support")
-    if not np.array_equal(anti, b @ a + a @ b) or np.array_equal(comm, b @ a - a @ b):
-        raise AssertionError("order reversal must fix the sum and change the difference")
+    if not np.array_equal(b @ a + a @ b, anti) or not np.array_equal(b @ a - a @ b, -comm) or not comm.any():
+        raise AssertionError("order reversal must fix the sum and negate a nonzero difference")
 
 
 def test_certificate_rejects_lost_orientation(monkeypatch):
@@ -38,9 +39,43 @@ def test_certificate_rejects_lost_orientation(monkeypatch):
 
 
 def test_clifford_subset_and_failure():
-    a, b, c = (gram.left(16, i) for i in (1, 8, 10))
-    if np.any(a @ b + b @ a) or not np.any(a @ c + c @ a):
-        raise AssertionError("restricted Clifford relations")
+    eye = np.eye(16, dtype=int)
+    first = [gram.left(16, i) for i in range(1, 9)]
+    for k, a in enumerate(first):
+        if not np.array_equal(a @ a, -eye):
+            raise AssertionError(("square law", k + 1))
+        for m, b in enumerate(first[:k]):
+            if np.any(a @ b + b @ a):
+                raise AssertionError(("Cl(0,8) anticommutation", m + 1, k + 1))
+    a, c = gram.left(16, 1), gram.left(16, 10)
+    if not np.any(a @ c + c @ a):
+        raise AssertionError("the fifteen generators must fail at (1,10)")
+
+
+def test_full_sweep_counts_and_d64_block():
+    for signs in itertools.product((-1, 1), repeat=7):
+        gram.local(signs)
+    for n in (4, 8, 16, 32):
+        count = sum(gram.block((n, t)) for t in range(1, n))
+        if count != (n - 2) * (n - 4) * (n - 8) // 8:
+            raise AssertionError(("cancellation count", n, count))
+    gram.block((64, 33))
+
+
+def test_central_block_rejects_a_wrong_partition_or_sign():
+    def sign(i, j):
+        return gram.cd_core.cd_sign(16, i, j)
+
+    gram.check_partition(16, 8, list(range(1, 8)), sign)
+    for reps in ([1, 2, 3], []):
+        with pytest.raises(ValueError, match="partition"):
+            gram.check_partition(16, 8, reps, sign)
+
+    def flipped(i, j):
+        return -sign(i, j) if (i, j) == (3, 8) else sign(i, j)
+
+    with pytest.raises(ValueError, match="central"):
+        gram.check_partition(16, 8, list(range(1, 8)), flipped)
 
 
 def test_rejects_cross_block_leak(monkeypatch):

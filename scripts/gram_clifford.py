@@ -148,6 +148,7 @@ def check_partition(n, t, reps, sign):
     h = n // 2
     u = t % h
     if not u:
+        check(reps == list(range(1, h)), ("partition", n, t))
         for i, j in itertools.product(reps, repeat=2):
             check(ab(sign, t, i, j) == (0, int(i != j)), ("central", n, i, j))
         return

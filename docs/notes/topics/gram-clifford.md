@@ -6,7 +6,7 @@ Use the standard real tower and the signs of gororoba-math Tower.negSign. Write 
 
 Φ(H)[c,d] = Σ_w s(c,w)s(d,w)H[d+w,c+w] − H[c,d].
 
-Then ‖H‖_F ≤ ‖Φ(H)‖_F ≤ (D−2)‖H‖_F. Both endpoints are attained. This also holds in unweighted independent-entry coordinates since diagonal and off-diagonal spaces are invariant and Frobenius weighting is constant on each. This is a mathematical proof with an executable finite case check, pending independent review and formalization.
+Then ‖H‖_F ≤ ‖Φ(H)‖_F ≤ (D−2)‖H‖_F. Both endpoints are attained. This also holds in unweighted independent-entry coordinates since diagonal and off-diagonal spaces are invariant and Frobenius weighting is constant on each. This is a mathematical proof with an executable finite case check. The spectral induction on recursive blocks is machine-checked in gororoba-math (Lean and Rocq). The reindexing of the native signed XOR sum into those blocks is the argument below, not a formal proof.
 
 ## Clifford relations and the two channels
 
@@ -63,7 +63,7 @@ For k>0 this gives eigenvalue 1 on the zero-sum subspace and the roots of λ²�
 
 ## Where irrationality first appears in the reported block
 
-For (D,t)=(64,33), A is the doubled copy of B at (32,1). The latter has k=7, so its extra roots are (1±√57)/2. Transport through 4λ−1 gives 1±2√57. The factor is x²−2x−227. The phi_row block test in `gram_clifford.py` reconstructs each mixed block independently of the recurrence. Nonnegative coefficients of det(xI+MᵀM−I) exclude a positive real root and thus exclude singular values below one. Modular invertibility alone gives no such inequality.
+For (D,t)=(64,33), A is the doubled copy of B at (32,1). The latter has k=7, so its extra roots are (1±√57)/2. Transport through 4λ−1 gives 1±2√57. The factor is x²−2x−227. The phi_row block test in `gram_clifford.py` reconstructs each mixed block independently of the recurrence. It tests the gap of A for t=1..D−1 and checks the B channel entrywise against the native signs. The spectrum of B and the diagonal block t=0 rest on the induction above, not on the finite check. Nonnegative coefficients of det(xI+MᵀM−I) exclude a positive real root and thus exclude singular values below one. Modular invertibility alone gives no such inequality.
 
 ## Quantum controls and scope
 
