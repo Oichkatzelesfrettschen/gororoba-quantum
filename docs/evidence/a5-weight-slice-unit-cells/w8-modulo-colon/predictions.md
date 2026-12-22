@@ -5,7 +5,7 @@ A5-713 with two changes and no other: the colon `QU=quotient(HS,ideal(u));` beco
 `module MQ=modulo(ideal(u),HS); QU=ideal(matrix(MQ)); kill MQ;`, the modulo colon of the E8-bar v4 runs
 (`../../a5-exceptional-fibers/working/runs/e8-rees-fibers-v3-open-cells/README.md`, "Modulo colon"), which computes the
 same ideal HS : u for the principal ideal (u); and the two checkpoint files take per-cell names. The cell runs alone on
-the compute workstation (ALIENWARE WSL, 32 hardware threads, 54 GiB visible) under a 12 h timeout and a 26 GiB
+the compute workstation (XXXXXXXXX WSL, 32 hardware threads, 54 GiB visible) under a 12 h timeout and a 26 GiB
 address-space limit, the limits of A5-713.
 
 - U1: every line before the saturation (REL, GEN, UNIT, CERT unit_identity_bad, K quadrics, CERT pivot) equals the

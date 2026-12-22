@@ -79,7 +79,7 @@ Each mutant must be rejected for its named reason:
 
 ## Addendum after the first run (UTC 2026-11-30), written before the run of the extension
 
-First run of `offsheet_mechanism.py` at e91e88107 (ALIENWARE, 1352 pairs of test A, 72 real and 72 complex cases of
+First run of `offsheet_mechanism.py` at e91e88107 (XXXXXXXXX, 1352 pairs of test A, 72 real and 72 complex cases of
 test C): P-A0, P-A1, P-A2, P-A3, P-C1, P-C2 and P-C4 held, and P-C3 was refuted: in a complex family the quadratic
 1 + t0^2 t^2 divides the 28th invariant factor once and the 27th not at all (read on the first three complex cases
 before this addendum). The prediction text above stays as written. The extension tests the reading of that deviation
@@ -106,7 +106,7 @@ Predicted movement: P-A4, P-C5 and P-C6 true.
 
 ## Outcomes of the extension (UTC 2026-11-30)
 
-Run on ALIENWARE from the pushed head; the predictions above stay as written.
+Run on XXXXXXXXX from the pushed head; the predictions above stay as written.
 
 - P-A4 held: 227136 of 227136 pairs obey P-A0 to P-A3; dim pi_mu(coker) is 2 at the 8736 pairs of rank 26 and 0 at
   the 218400 pairs of rank 28 (8736 of product -1, 209664 of other products).

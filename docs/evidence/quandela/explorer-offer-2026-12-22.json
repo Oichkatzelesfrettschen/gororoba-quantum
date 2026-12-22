@@ -1,0 +1,54 @@
+{
+ "schema": "quandela-explorer-offer-v1",
+ "retrieved_utc": "2026-12-22T16:56Z",
+ "source": "https://api.account.quandela.com/api/public/offer/list",
+ "source_sha256": "af60b4822b4b6e73edd26daa858ee8cd8e51ce9d05a383639e5946b666066444",
+ "offer": {
+  "id": 115,
+  "name": "Explorer",
+  "description": "Free plan",
+  "created_date": "Mon, 30 Nov 2026 12:28:43 GMT",
+  "free_time_by_platform_type": {
+   "qpu": {
+    "period": "month",
+    "seconds": 600
+   }
+  },
+  "monthly_quota": 200,
+  "price_per_job": 1.0,
+  "price_notebook_per_sec": 0.0,
+  "max_duration_per_job": 300,
+  "max_concurrent_jobs": 1,
+  "max_job_queue": 1,
+  "job_priority": 0,
+  "minimum_reload_amount": 0.0,
+  "paid_offer": false,
+  "typical_job_note": "1 job of 800 000 shots on qpu:belenos =  1 + 800 000 * 0.000001 = 1.8 credits (from the 200 free monthly credits)",
+  "consumes_time": {
+   "qpu": true,
+   "gpu": false,
+   "simulator": false,
+   "algorunner": false
+  },
+  "platform_price_per_shot": {
+   "qpu:belenos": 1e-06,
+   "sim:belenos": 0.0,
+   "qpu:ascella": 1e-06,
+   "sim:ascella": 0.0,
+   "sim:slos": 0.0,
+   "sim:sampling": 0.0,
+   "sim:gpu:small": 0.0,
+   "sim:gpu:medium": 0.0
+  }
+ },
+ "billing_help": {
+  "source": "https://account.quandela.com/assets/index-C5PmWvf2.js",
+  "source_sha256": "a29d7557cbf169ae0614a43f168fdfb2355a3625b7415934329b16cd6313f653",
+  "quotes": [
+   "Credits are no longer used to pay for jobs.",
+   "When you launch a job, it reserves time on your balance for the platform type it runs on. When the job finishes, only the time it actually ran is charged and the rest is returned to your balance. If the job fails, the reserved time is returned.",
+   "Free time left at the end of a month does not carry over. Explorer cannot buy time.",
+   "if it is too low, you cannot create a new job"
+  ]
+ }
+}
