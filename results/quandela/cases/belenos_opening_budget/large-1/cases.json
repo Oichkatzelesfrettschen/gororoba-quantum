@@ -1,0 +1,257 @@
+{
+ "schema": "qd-box-kite-cases-v1",
+ "family": "belenos_opening_budget",
+ "job": "large-1",
+ "platforms": [
+  "qpu:belenos"
+ ],
+ "command": "sample_count",
+ "gate_form": "unitary",
+ "min_detected_photons": 1,
+ "iterations": 1,
+ "max_samples": 10000,
+ "max_shots": 20000,
+ "max_duration": 300,
+ "max_credits": 1.02,
+ "expected_seconds": 15.46,
+ "census": {
+  "path": "docs/evidence/box_kite_census/census.json",
+  "sha256": "36b820cf00c85e6889eeba9b1caf8a612bf2ff699208b5e19d3cef0c71d1f3c2"
+ },
+ "circuit": {
+  "file": "circuit.json",
+  "sha256": "69326bf0674a45e8c0005b10e2ac72cee36c122691ec0a5b542dbabb6e1fffb9"
+ },
+ "blocks": [
+  {
+   "config": "two_label-04",
+   "kind": "two_label",
+   "offset": 20,
+   "photons": [
+    20
+   ],
+   "m": [
+    [
+     1,
+     1
+    ],
+    [
+     -1,
+     -1
+    ]
+   ],
+   "t": 1,
+   "roles": [
+    "label_0",
+    "label_1",
+    "dilation",
+    "dilation"
+   ],
+   "ideal": [
+    "1/2",
+    "1/2",
+    "0",
+    "0"
+   ],
+   "p_algebra": "1",
+   "rows": [
+    [
+     "within_kite",
+     4
+    ],
+    [
+     "within_kite",
+     10
+    ],
+    [
+     "within_kite",
+     54
+    ],
+    [
+     "within_kite",
+     56
+    ],
+    [
+     "within_kite",
+     100
+    ],
+    [
+     "within_kite",
+     106
+    ],
+    [
+     "within_kite",
+     144
+    ],
+    [
+     "within_kite",
+     154
+    ],
+    [
+     "within_kite",
+     168
+    ],
+    [
+     "within_kite",
+     178
+    ],
+    [
+     "within_kite",
+     182
+    ],
+    [
+     "within_kite",
+     184
+    ],
+    [
+     "within_kite",
+     244
+    ],
+    [
+     "within_kite",
+     258
+    ],
+    [
+     "within_kite",
+     290
+    ],
+    [
+     "within_kite",
+     292
+    ],
+    [
+     "within_kite",
+     320
+    ],
+    [
+     "within_kite",
+     326
+    ],
+    [
+     "within_kite",
+     430
+    ],
+    [
+     "within_kite",
+     436
+    ],
+    [
+     "within_kite",
+     442
+    ],
+    [
+     "within_kite",
+     452
+    ],
+    [
+     "within_kite",
+     466
+    ],
+    [
+     "within_kite",
+     476
+    ],
+    [
+     "within_kite",
+     482
+    ],
+    [
+     "within_kite",
+     496
+    ],
+    [
+     "within_kite",
+     520
+    ],
+    [
+     "within_kite",
+     530
+    ],
+    [
+     "within_kite",
+     588
+    ],
+    [
+     "within_kite",
+     598
+    ],
+    [
+     "within_kite",
+     600
+    ],
+    [
+     "within_kite",
+     610
+    ],
+    [
+     "within_kite",
+     626
+    ],
+    [
+     "within_kite",
+     632
+    ],
+    [
+     "within_kite",
+     680
+    ],
+    [
+     "within_kite",
+     698
+    ],
+    [
+     "within_kite",
+     744
+    ],
+    [
+     "within_kite",
+     750
+    ],
+    [
+     "within_kite",
+     762
+    ],
+    [
+     "within_kite",
+     776
+    ],
+    [
+     "within_kite",
+     824
+    ],
+    [
+     "within_kite",
+     838
+    ]
+   ]
+  }
+ ],
+ "settings": [
+  {
+   "name": "e0-s20-n10000",
+   "compilation_seed": 20,
+   "max_samples": 10000,
+   "max_shots": 20000
+  }
+ ],
+ "design": "docs/design/belenos-opening-budget-case.md",
+ "seeded_from": {
+  "case": "belenos_mesh/job-16",
+  "cases_sha256": "3cff3dec9eacb3e54b3657875507ee7f50f15bbf2bb4efe7290c838dae3d973b",
+  "use": "circuit.json byte for byte and compilation seed 20 (mesh 29dc6ef8)"
+ },
+ "preregistered": {
+  "question": "whether the sample budget of the opening setting decides the routing of mesh 29dc6ef8",
+  "observable": "tvd_cone_from_ideal of each setting (scripts/qd_belenos_cone.py run_cells)",
+  "setting": "passes at or below 0.2, fails at or above 0.5, intermediate between; void when the served mesh does not start with 29dc6ef8",
+  "order": "small-0, large-0, large-1, small-1, each submitted after the previous one is collected",
+  "stopping": "a void or intermediate opening, a small opening that fails, or a large opening that passes ends the series; the jobs left are not sent",
+  "readings": {
+   "budget": "both small openings pass and both large openings fail",
+   "not budget": "a small opening fails or a large opening passes",
+   "undecided": "an opening is void or intermediate, or the series is not complete"
+  },
+  "persistence": "in each small job, the three later settings pass: a good opening holds without a new load; reported beside the reading and never part of it",
+  "prediction": "budget, with all six later settings passing"
+ }
+}

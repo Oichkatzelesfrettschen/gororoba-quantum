@@ -4417,6 +4417,27 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/quandela/noise-model/noise_model.py --check",
+      "name": "core-belenos-noise-model",
+      "seconds": 30.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/quandela/noise-model/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/quandela/ascella-cz-designs/design_study.py --check",
+      "name": "core-ascella-cz-design-study",
+      "seconds": 5.0,
+      "replays": [
+        "docs/evidence/quandela/ascella-cz-designs/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/quandela/seed_recurrence.py --check",
       "name": "core-belenos-seed-recurrence",
       "seconds": 5.0,
