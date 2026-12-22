@@ -401,28 +401,6 @@ class ScoreTest(unittest.TestCase):
             self.assertAlmostEqual(score["p"], 1.0 / 41.0)
             self.assertGreater(meta["rejected_fraction"] + 1, 0)
 
-    @pytest.mark.audit
-    def test_injection_cpu_batches_match_serial(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            ref = DRAW + "#4"
-            seed, _, tag = cs.parse_seed(ref)
-            root, _, out = self.build(tmp, seed)
-            run = cs.null_directory(out, tag)
-            run.mkdir(exist_ok=True)
-            offsets = np.array([[a, b, -a, -b] for a in (-4, 4) for b in (-4, 4)])
-            np.save(run / "offsets.npy", offsets)
-            np.savez(run / "maxima.npz", J=np.arange(len(offsets)))
-            path = out / f"injections-1-{tag}.tsv"
-
-            def run_trials(workers):
-                with unittest.mock.patch.object(cs.parallel, "workers", return_value=workers):
-                    cs.inject_cmd(root, out, ref, 1.0, 2, log=lambda *_: None)
-                return path.read_bytes()
-
-            serial = run_trials(1)
-            self.assertEqual(len(serial.splitlines()), 3)
-            self.assertEqual(serial, run_trials(2))
-
     def test_outcome_needs_999_finite_realizations_and_every_condition(self):
         pct, point = {59: 1.0, 73: 1.0}, {59: True, 73: True}
         self.assertEqual(cs.outcome_class(0.001, 2.0, 2.0, pct, point, 999), "discovery")
@@ -537,50 +515,149 @@ class ScoreTest(unittest.TestCase):
                 self.assertFalse(excl.carries(np.array([4000, -3300]), np.array([-4500, 2200])))
 
 
-class ObservationBoundary(unittest.TestCase):
-    def test_empty_slab_counts_only_orbits_on_each_strip(self):
-        world = unittest.mock.Mock()
-        world.skies = {"a": unittest.mock.Mock(), "b": unittest.mock.Mock()}
-        for sky in world.skies.values():
-            sky.on_strip.side_effect = lambda x: x
-        masks = {"a": np.array([[True, True], [False, False]]), "b": np.zeros((2, 2), bool)}
-        with unittest.mock.patch.object(cs, "all_tracks", return_value=masks):
-            d = cs.uncovered_slab(world, np.zeros((2, 4)), None)
-        self.assertEqual(len(d["b"]), 0)
-        result = cs.quantiles([0.0, 0.0, *d["a"]])
+class GuardTest(unittest.TestCase):
+    """Edge cases of the injection, covering and score commands, on the numpy path of the synthetic world."""
+
+    TAG = "2026-12-21T200802Z-4"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.patches = [
+            unittest.mock.patch.object(cs, "MODES", 4),
+            unittest.mock.patch.object(cs, "torch_device", lambda: None),
+        ]
+        for p in cls.patches:
+            p.start()
+        cs.SPACES["test"] = SPACE4
+        cls.world = World(SPACE4)
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.root, cls.out, _ = cls.build(Path(cls.tmp.name), 5)
+        null = cs.null_directory(cls.out, cls.TAG)
+        null.mkdir()
+        np.save(null / "offsets.npy", np.array([[20, 15, -18, 22], [-25, 30, 12, -9], [9, -40, 33, 17]]))
+        np.savez(
+            null / "maxima.npz",
+            J=np.linspace(0.5, 3.0, 6),
+            S59only=np.linspace(0.4, 2.5, 6),
+            S73only=np.full(6, np.nan),
+            at_max=np.zeros((6, 2)),
+        )
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+        for p in cls.patches:
+            p.stop()
+        cs.SPACES.pop("test", None)
+
+    @classmethod
+    def build(cls, tmp, noise):
+        root, binned, out = write_world(Path(tmp), cls.world, noise)
+        summary = cs.family_cmd(root, binned, "test", out, log=lambda *a: None, fetch=False, samples=1500, orbits=20)
+        return root, out, summary
+
+    def inject(self, count=3):
+        cs.inject_cmd(self.root, self.out, DRAW + "#4", 6.0, count, log=lambda *a: None)
+        path = self.out / f"injections-6-{self.TAG}.tsv"
+        return path, [r.split("\t") for r in path.read_text().splitlines()[1:]]
+
+    def test_missing_slab_keeps_selected_orbits(self):
+        prepare = cs.prepare
+
+        def empty_family(*args):
+            family, space, world, device = prepare(*args)
+            family.slabs = []
+            return family, space, world, device
+
+        with unittest.mock.patch.object(cs, "prepare", empty_family):
+            _, rows = self.inject()
+        self.assertEqual(len(rows), 3)
+        self.assertEqual([r[3:7] for r in rows], [["1", "nan", "nan", "0"]] * 3)
+
+    def test_zero_weight_on_first_infinite_distance(self):
+        result = cs.quantiles([0.0] * 10 + [np.inf])
         self.assertEqual(result["without_member"], 1)
-        self.assertEqual(result["p90_px"], np.inf)
-        self.assertFalse(result["meets"])
+        self.assertEqual(result["p90_px"], 0.0)
+        self.assertTrue(result["meets"])
+        self.assertEqual(cs.quantiles([0.0] * 9 + [np.inf])["p90_px"], np.inf)
 
-    def test_missing_joint_preserves_secondary(self):
-        with tempfile.TemporaryDirectory() as tmp, unittest.mock.patch.object(cs, "prepare", return_value=(None,) * 4):
-            root = Path(tmp)
-            ref = DRAW + "#4"
-            out = cs.null_directory(root, cs.parse_seed(ref)[2])
-            out.mkdir(exist_ok=True, parents=True)
-            missing = [-np.inf, [-1, -1]]
-            data = {"J": missing, "S59only": [3.0, [0, 1]], "S73only": missing}
-            (out / "meta.json").write_text(json.dumps({"data": data}))
-            np.savez(out / "maxima.npz", J=[-np.inf], S59only=[2.0])
-            result = cs.score_cmd(root, root, ref)
-            self.assertIsNone(result["p"])
-            self.assertEqual(result["secondary"]["S59only"]["p"], 0.5)
-            self.assertEqual(result["outcome"], "untested")
+    def test_injection_trials_dispatch_through_the_parallel_map_in_order(self):
+        import pickle
 
-    def test_injection_misses_keep_rows(self):
-        mock = unittest.mock.Mock
-        world = mock()
-        world.frame.slab_of.side_effect = [0, 1]
-        world.skies = {"a": mock(), "b": mock()}
-        space = mock(strips={59: ["a"], 73: ["b"]})
-        family = mock(slabs=[{"slab": 1, "keys": np.array([0]), "lat": None}])
-        with unittest.mock.patch.object(cs, "neighbor_candidates", return_value=(np.array([0]), np.array([False]))):
-            rows = cs._inject_batch(
-                family, space, world, None, [], [], np.ones((2, 4)), np.ones((2, 2), int), [0, 1], 1.0, 4
-            )
-        self.assertEqual([r.split("\t")[0] for r in rows], ["0", "1"])
+        import parallel
+
+        calls = []
+
+        def spy(function, items, min_items=64):
+            calls.append(len(items))
+            function = pickle.loads(pickle.dumps(function))
+            return [function(item) for item in items]
+
+        stub = lambda self, task: f"{task[0]}\t{task[1][0, 0]:.3f}\n"  # noqa: E731
+        with (
+            unittest.mock.patch.object(parallel, "ordered_map", spy),
+            unittest.mock.patch.object(cs.InjectTrial, "__call__", stub),
+        ):
+            _, rows = self.inject()
+        self.assertEqual(calls, [len(rows)])
+        self.assertGreater(len(rows), 1)
+        distances = [float(r[1]) for r in rows]
+        self.assertEqual(distances, sorted(distances))
+
+    @pytest.mark.audit
+    def test_injection_rows_match_across_the_process_pool_and_a_serial_loop(self):
+        import parallel
+
+        real = parallel.ordered_map
+        pooled = lambda function, items, min_items=64: real(function, items, min_items=1)  # noqa: E731
+        serial = lambda function, items, min_items=64: [function(item) for item in items]  # noqa: E731
+        with unittest.mock.patch.dict("os.environ", {"GOROROBA_WORKERS": "2"}):
+            with unittest.mock.patch.object(parallel, "ordered_map", pooled):
+                path, _ = self.inject(2)
+                first = path.read_bytes()
+            with unittest.mock.patch.object(parallel, "ordered_map", serial):
+                path, _ = self.inject(2)
+        self.assertEqual(first, path.read_bytes())
+
+    def test_a_slab_without_members_keeps_its_test_orbits_in_the_covering(self):
+        no_tested = lambda world, P, device=None: (np.zeros(len(P), bool), np.zeros(len(P), bool))  # noqa: E731
+        with tempfile.TemporaryDirectory() as tmp, unittest.mock.patch.object(cs, "scorable_flags", no_tested):
+            _, _, summary = self.build(Path(tmp), 5)
+        self.assertEqual(summary["members_total"], 0)
+        self.assertGreater(summary["test_orbits"]["count"], 0)
+        for key, q in summary["covering"].items():
+            self.assertGreater(q["orbits"], 0, key)
+            self.assertEqual(q["without_member"], q["orbits"], key)
+            self.assertFalse(q["meets"], key)
+
+    def test_injection_without_candidates_emits_a_non_recovery_row(self):
+        none = lambda lat, u, K, radius=1: (np.zeros((len(u), 0), np.int64), np.zeros((len(u), 0), bool))  # noqa: E731
+        with unittest.mock.patch.object(cs, "neighbor_candidates", none):
+            _, rows = self.inject(2)
+        self.assertGreater(len(rows), 0)
         for r in rows:
-            self.assertEqual(r.split("\t")[3:7], ["1", "nan", "nan", "0"])
+            self.assertEqual(r[2:], ["nan", "1", "nan", "nan", "0", "nan", "nan"])
+
+    def test_injection_with_no_member_near_the_orbit_emits_a_non_recovery_row(self):
+        with unittest.mock.patch.object(cs, "NEAR_PX", -1.0):
+            _, rows = self.inject(2)
+        self.assertGreater(len(rows), 0)
+        for r in rows:
+            self.assertEqual(r[2:5], ["nan", "1", "nan"])
+            self.assertEqual(r[6], "0")
+
+    def test_score_without_a_joint_maximum_reports_the_secondary_statistics_only(self):
+        null = cs.null_directory(self.out, self.TAG)
+        data = {"J": [-float("inf"), [-1, -1]], "S59only": [1.5, [0, 3]], "S73only": [-float("inf"), [-1, -1]]}
+        meta = {"seed": DRAW + "#4", "shard": [0, 1], "seconds": 1.0, "device": "numpy", "data": data}
+        (null / "meta.json").write_text(json.dumps(meta))
+        result = cs.score_cmd(self.root, self.out, DRAW + "#4")
+        for key in ("J", "p", "member", "params", "S59", "S73", "stamp_width", "point_like", "outcome"):
+            self.assertIsNone(result[key], key)
+        self.assertEqual(result["realizations"], 6)
+        self.assertEqual(result["secondary"]["S59only"]["member"], [0, 3])
+        self.assertAlmostEqual(result["secondary"]["S59only"]["p"], 4.0 / 7.0)
+        self.assertIsNone(result["secondary"]["S73only"]["p"])
 
 
 if __name__ == "__main__":
