@@ -10,7 +10,7 @@
   "state": "closed",
   "reconciliation": {
     "status": "verified",
-    "note": "The case ran as device job e2bf833e with mean character contrast 1.99732, and a second device job of the same case, 1277fa1d, with its simulator twin reads 1.997074 (claim ascella-octonion-character-qualification)."
+    "note": "The case ran as device job e2bf833e with mean character contrast 1.99732, and a second device job of the same case, 1277fa1d, reads 1.997074 beside a simulator twin at 2.0 (claim ascella-octonion-character-qualification)."
   },
   "steps": [
     {
@@ -20,9 +20,9 @@
       "state": "done",
       "receipts": [
         {
-          "result": "The case ran as device job e2bf833e with mean character contrast 1.99732, and a second device job of the same case, 1277fa1d, with its simulator twin reads 1.997074 (claim ascella-octonion-character-qualification).",
-          "observed_at": "2026-12-22T05:54:35.426506+00:00",
-          "revision": "f9423711708ff4c769997bafe8dac5f56f530607",
+          "result": "The case ran as device job e2bf833e with mean character contrast 1.99732, and a second device job of the same case, 1277fa1d, reads 1.997074 beside a simulator twin at 2.0 (claim ascella-octonion-character-qualification).",
+          "observed_at": "2026-12-22T05:59:31.168515+00:00",
+          "revision": "12fcaaf8c9e911c32d435b2667a92c249f7b8084",
           "evidence": [
             {
               "ref": "results/quandela/runs/2026-10-29T161356Z-sim_ascella-ascella_associator_character-job-00/analysis.json",
@@ -48,9 +48,9 @@
   ],
   "receipts": [
     {
-      "result": "The case ran as device job e2bf833e with mean character contrast 1.99732, and a second device job of the same case, 1277fa1d, with its simulator twin reads 1.997074 (claim ascella-octonion-character-qualification).",
-      "observed_at": "2026-12-22T05:54:35.426506+00:00",
-      "revision": "f9423711708ff4c769997bafe8dac5f56f530607",
+      "result": "The case ran as device job e2bf833e with mean character contrast 1.99732, and a second device job of the same case, 1277fa1d, reads 1.997074 beside a simulator twin at 2.0 (claim ascella-octonion-character-qualification).",
+      "observed_at": "2026-12-22T05:59:31.168515+00:00",
+      "revision": "12fcaaf8c9e911c32d435b2667a92c249f7b8084",
       "evidence": [
         {
           "ref": "results/quandela/runs/2026-10-29T161356Z-sim_ascella-ascella_associator_character-job-00/analysis.json",
