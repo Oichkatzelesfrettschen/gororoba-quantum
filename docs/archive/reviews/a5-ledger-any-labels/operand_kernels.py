@@ -1,7 +1,9 @@
 """Kernel dimensions of the sedenion-tower operands that the any-labeled A_5 ledger rows name.
 
-Claim checked: each operand below has the stated kernel dimension of left multiplication over Q, and the
-same dimension over F_3, F_5 and F_7; over F_2 the two-term operands have kernel dimension D/2.
+Checked: each operand below has the stated kernel dimension of left multiplication over Q; a two-term
+operand with coefficients +-1 has that dimension over F_3, F_5 and F_7 too, and D/2 over F_2; the 930 such
+operands of dimension 32 have the stated census. The dimensions of the other operands over the four primes
+are recorded without a stated value, and several differ from the one over Q.
 Signs come from cd_core.cd_sign. Arithmetic is exact (python-flint fmpz_mat and nmod_mat ranks). A rational
 operand is scaled by the common denominator of its coefficients; a prime that divides it is not defined.
 No random draw enters.

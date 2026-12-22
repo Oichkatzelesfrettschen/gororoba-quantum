@@ -3,8 +3,9 @@
 The record judges each row of
 [ledger.tsv](../../../evidence/a5-exceptional-fibers/ledger.tsv) whose primes column read `any` at
 commit 9b5a73af3 against the definition in `ledger.py`: a statement independent of the field.
-The change edits the primes cell alone: 53 rows read `char0`, 11 `both`,
-7 `32009`, and 23 keep `any`. Claim, status, basis and date cells keep their bytes.
+The label change edits the primes cell alone: 53 rows read `char0`, 11 `both`,
+7 `32009`, and 23 keep `any`. The same pull request adds prior sources to the basis cells of A5-661 and
+A5-765, two rows that read `odd` before and after.
 
 ## Rules, applied in order
 
@@ -13,7 +14,9 @@ The change edits the primes cell alone: 53 rows read `char0`, 11 `both`,
 3. A row about real operands, H-orbits, spectra, norms, or readings of circuits built from real operands
    reads `char0`. A row that joins several clauses takes the label of its narrowest clause.
 4. A row whose statement names no coefficient field, or holds over every ring that receives its integers,
-   keeps `any`.
+   keeps `any`. A5-453, A5-500 and A5-606 hold over every commutative ring that receives Z[i] and say so in
+   the claim; the vocabulary has no value for that class, and `char0` would drop the finite fields with a
+   square root of -1.
 5. A row whose deciding computation records no field keeps its label and reads UNRESOLVED below.
 
 A superseded row takes the label of the row that replaces it (A5-040, A5-044, A5-052), except where its own
