@@ -6,11 +6,14 @@ Usage: t4_bin_checks.py BINNED STAGE2
 
 import json
 import sys
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE.parent), str(HERE.parents[3] / "gororoba_quantum")]
 UNITS = (9, 37, 83, 121)
 
 
@@ -32,11 +35,36 @@ def lags(times, supported, unit):
     return float((error > 0.06).mean()), float((error[true <= 0.5] <= 0.06).mean())
 
 
+@dataclass(frozen=True)
+class PixelShifts:
+    """Whole-pixel shifts of one trial (distance, velocity) on each time axis of one core."""
+
+    wcs: Any
+    center: np.ndarray
+    axis: np.ndarray
+    middle: float
+    earth: np.ndarray
+    clocks: tuple[tuple[np.ndarray, np.ndarray], ...]
+
+    def __call__(self, trial):
+        import blind_search_ccd as ccd
+        import blind_search_s19 as s19
+
+        return [
+            np.rint(
+                s19.track_pixels(self.wcs, ccd.apparent_radec(times, seen, self.middle, self.earth, self.axis, *trial))
+                - self.center
+            )
+            for times, seen in self.clocks
+        ]
+
+
 def main():
-    sys.path.insert(0, str(HERE.parent))
     import blind_search_ccd as ccd
     import blind_search_s19 as s19
     from astropy.io import fits
+
+    import parallel
 
     binned, stage2 = sys.argv[1:]
     ccd.set_ccd("3")
@@ -72,21 +100,10 @@ def main():
         wcs = frame.slice((slice(sy0 + r0 - 1, sy1 + r0 - 1), slice(sx0 + c0 - 1, sx1 + c0 - 1)))
         center = np.array([cx0 - sx0, cy0 - sy0]) + (ccd.CORE - 1) / 2
         axis = ccd._unit(*wcs.all_pix2world(center[None], 0)[0])
-        shifts = []
-        for clock in (times, mirrored):
-            seen = s19.tess_positions(Path(stage2), ccd.SECTOR, clock)
-            shifts.append(
-                np.array(
-                    [
-                        np.rint(
-                            s19.track_pixels(wcs, ccd.apparent_radec(clock, seen, middle, earth, axis, d, v)) - center
-                        )
-                        for d in ccd.distance_grid()[::4]
-                        for v in ccd.velocity_grid(axis, d, span)[::7]
-                    ]
-                )
-            )
-        gap = np.abs(shifts[0] - shifts[1]).max(axis=2)
+        trials = [(d, v) for d in ccd.distance_grid()[::4] for v in ccd.velocity_grid(axis, d, span)[::7]]
+        clocks = tuple((clock, s19.tess_positions(Path(stage2), ccd.SECTOR, clock)) for clock in (times, mirrored))
+        shifts = np.array(parallel.ordered_map(PixelShifts(wcs, center, axis, middle, earth, clocks), trials))
+        gap = np.abs(shifts[:, 0] - shifts[:, 1]).max(axis=2)
         other = np.arange(count) != odd
         print(
             f"{core}: {len(gap)} tracks, shifts differ by at most {gap[:, other].max():.0f} px outside bin {odd}, "

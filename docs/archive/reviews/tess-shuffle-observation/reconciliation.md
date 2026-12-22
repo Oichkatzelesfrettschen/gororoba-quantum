@@ -50,5 +50,6 @@ Nemotron. Second pass, chosen by the owner: Grok, Kimi and a free Savant run on 
 | Advisor 1 | the correction in the result file overstates the lost-bin route | survives, fixed with this record | unit 9 loses no supported image, and the signed order does not follow the count |
 | Advisor 2 | two named mutants had not been rerun | survives, fixed with this record | eleven mutants run, all fail |
 | Advisor 3 | the window-edge margin is not in the script | survives, fixed with this record | the erratum says so |
+| Codex (hosted round on 82b5aa2ae) | t4_bin_checks.py computes 840 independent tracks per core in a serial loop | survives, fixed | parallel.ordered_map; the printed figures are unchanged |
 
 The cause of the low maxima stays open.
