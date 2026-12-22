@@ -16,8 +16,12 @@ tests, and its hypotheses (a, b nonzero, a != b) are the script's. The file cont
 native_decide (rg, at gororoba-math main 6b1982f56). The Lean build was not rerun for this record.
 
 What T7 shows, given the theorem: the 0 mismatches at M = 16 to 1024 (1,045,506 pairs at M = 1024) check that
-`cd_core.cd_sign` carries the sign convention of `Tower.negSign` across those levels, and the flip35 and random-table
-controls (29 and 182 mismatches) show that the check rejects a broken table. T7 is a replay of a proved
+`cd_core.cd_sign` gives the count of `Tower.negSign`'s algebra across those levels. The count is invariant under
+transposition (AMENDMENT-T7-control.md), so the runs cannot tell `cd_sign` from its transpose, the opposite algebra;
+they fix the convention up to that choice. The flip35 control (29 mismatches, `t7_associator.py --flip35`) shows that
+the check rejects a broken table; the random-table control (182) ran from a scratch copy with seed 0 and is not
+reproducible from the tracked script. M = 256 lay inside the exploratory range of the prediction; the fresh levels are
+512 and 1024. T7 is a replay of a proved
 statement, not evidence for an open one.
 
 ## Corrections to earlier records of this directory
