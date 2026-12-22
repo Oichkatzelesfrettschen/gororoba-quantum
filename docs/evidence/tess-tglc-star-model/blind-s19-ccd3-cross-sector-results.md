@@ -4,10 +4,10 @@ Record: [PREDICTIONS-blind-s19-ccd3-cross-sector.md](PREDICTIONS-blind-s19-ccd3-
 
 ## Run
 
-- Family: 79,629,356 members in one slab ([family.json](blind-s19-ccd3/cross-sector/narrow/family.json)).
-- Null: 1,000 realizations, split by chunk over two devices: shard 0/2 on an RTX 4090 (8,398 s) and shard 1/2 on an RTX 4070 Ti (10,088 s). `null-merge --shards 2` keeps each realization's larger maximum. Both shards hold the same seed and offsets; the 2,431 data chunks are complete, and the three chunks both shards wrote are byte-identical.
-- Null-offset exclusion: 4 of 1,004 drawn pairs rejected (0.4 percent), checked on 32 base members per slab.
-- Injections: 16 off-lattice test orbits at each of 0.45, 0.68 and 0.91 e/s, each in its own copy of the strips and scored against the same null; 242 s and 211 s per flux on the RTX 4070 Ti.
+- Family: 79,629,356 members in one slab ([family.json](blind-s19-ccd3/cross-sector/narrow/family.json)). Covering radius of the 3,000 test orbits: median 0.133 px, 90th percentile 0.229 px, largest 0.405 px in sector 59, and 0.178, 0.308 and 0.542 px in sector 73; every test orbit has a member, and both sectors meet the covering bar. The lattice-rule scan, which searches the 8 immediate neighbors of each member on the four-parameter narrow lattice, finds 9 of the 79,629,356 members without a neighbor within 1 px at every covered bin (`rule_failing` in family.json); a farther neighbor of those 9 is not searched.
+- Null: 1,000 realizations, split by chunk over two devices: shard 0/2 on an RTX 4090 (8,398 s) and shard 1/2 on an RTX 4070 Ti (10,088 s). `null-merge --shards 2` keeps each realization's larger maximum. Both shards hold the same seed and offsets. Each chunk belongs to one shard: the merged directory holds 1,216 even chunks from shard 0 and 1,215 odd chunks from shard 1, 2,431 in all, and the 1,216 shard-0 chunks match shard 0's own copy byte for byte.
+- Null-offset exclusion: 4 of 1,004 drawn pairs rejected (0.4 percent), checked on 32 sampled base members per slab, so the fraction is a lower bound, as the record states.
+- Injections: 16 off-lattice test orbits at each of 0.45, 0.68 and 0.91 e/s, each in its own copy of the strips and scored against the same null; 239 s, 242 s and 211 s for the three fluxes on the RTX 4070 Ti.
 - The narrow family has one slab, so the memberless-slab paths that PR 1360 fixed do not arise here.
 
 ## Outcome
@@ -15,7 +15,7 @@ Record: [PREDICTIONS-blind-s19-ccd3-cross-sector.md](PREDICTIONS-blind-s19-ccd3-
 | Item | Prediction | Measured | Verdict |
 |---|---|---|---|
 | J-2 (the peak) | observed joint p above 0.01 | J = 4.514 at slab 0 member 46,088,278; p = 0.985 against 1,000 null maxima (median 5.095, 95th percentile 5.769, range 4.17 to 6.75) | holds: noise |
-| Discovery standard | p at or below 0.001 with both sector scores above their 95th null percentiles and point-like stamps | p = 0.985; S59 = 3.60 (null 95th percentile 4.63), S73 = 2.78 (5.08). The shape rule is undefined here: it needs at least two recovered power injections for its width interval and none were recovered, so the point_like false entries of score.json are defaults, not measured failures (stamp widths 0.797 and 0.230) | not met on p and both sector scores |
+| Discovery standard | p at or below 0.001 with both sector scores above their 95th null percentiles and point-like stamps | p = 0.985; S59 = 3.60 (null 95th percentile 4.63), S73 = 2.78 (5.08). The shape rule is undefined here: it takes its width interval from at least two power injections recovered at the thresholds of the power items (0.68 e/s at p 0.01, 0.91 e/s at p 0.001), and none were (the one 0.91 e/s recovery at p 0.01 has p = 0.003), so the point_like false entries of score.json are defaults, not measured failures (stamp widths 0.797 and 0.230) | not met on p and both sector scores |
 | J-1 (power) | at 0.68 e/s, at least 12 of 16 injections at p at or below 0.01 | 0 of 16 | fails |
 | J-3 (power at discovery) | at 0.91 e/s, at least 12 of 16 injections at p at or below 0.001 | 0 of 16 | fails |
 
@@ -42,4 +42,4 @@ The record registers, as a diagnostic and not a gate, the null maxima from offse
 
 ## Retained files
 
-[cross-sector/narrow/](blind-s19-ccd3/cross-sector/narrow/) holds score.json and meta.json (strict JSON, each non-finite value written as null; the scorer's own outputs, with -Infinity, stay in the run's scratch), family.json, the three injection tables, null-offsets.tsv (the four pixel offsets of each realization), and null-maxima.tsv (the 1,000 realization maxima of J, S59only and S73only, and the sector scores at each J maximum).
+[cross-sector/narrow/](blind-s19-ccd3/cross-sector/narrow/) holds score.json and meta.json (strict JSON, each non-finite value written as null; the scorer's own outputs, with -Infinity, stay in the run's scratch), family.json, the three injection tables (the merged meta.json records `shard` [0, 1] by the merge command's convention for one whole pass, with `shards` 2 beside it), null-offsets.tsv (the four pixel offsets of each realization), and null-maxima.tsv (the 1,000 realization maxima of J, S59only and S73only, and the sector scores at each J maximum).
