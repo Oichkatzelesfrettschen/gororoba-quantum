@@ -2,8 +2,8 @@
 
 For nonzero distinct a, b < M, count x < M with (e_a e_x) e_b = e_a (e_x e_b) and compare with 4 + d_M(a, b).
 Usage: python3 t7_associator.py QUANTUM_ROOT M [--transpose | --flip35 | --twist | --random]
-At most one table option applies; a second, different option exits 2, since the options would compose in an unstated order and
---random redraws every entry that --flip35 or --twist sets.
+At most one table option applies; a second, different option exits 2, since the options would compose in an
+unstated order and --random redraws every entry that --flip35 or --twist sets.
 --twist applies the basis sign change e_i -> -e_i for i in {3, 5, 6, 9, 12}:
 s(a, b) -> eps_a eps_b eps_(a xor b) s(a, b).
 --random keeps row 0 and column 0 and replaces every other entry by +-1 from numpy's default_rng seeded with
