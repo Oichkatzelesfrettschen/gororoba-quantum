@@ -1,6 +1,6 @@
 # Results: narrow cross-sector record of the CCD 3 core 5,7 peak (sectors 59 and 73)
 
-Record: [PREDICTIONS-blind-s19-ccd3-cross-sector.md](PREDICTIONS-blind-s19-ccd3-cross-sector.md), with its amendments, committed before any score, injection or null. Scorer: [blind_s19_ccd3_cross_score.py](blind_s19_ccd3_cross_score.py) at bf6f4b7bd (on main). Seed: `qrng:docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json#514`, used once. Retained outputs: [cross-sector/narrow/](blind-s19-ccd3/cross-sector/narrow/).
+Record: [PREDICTIONS-blind-s19-ccd3-cross-sector.md](PREDICTIONS-blind-s19-ccd3-cross-sector.md), with its amendments, committed before any score, injection or null. Scorer: [blind_s19_ccd3_cross_score.py](blind_s19_ccd3_cross_score.py) at bf6f4b7bd (on main). Seed: `qrng:docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json#514` (value 9792), used once; index 515 (value 14787) seeded the one-realization timing run on the same family, whose output is not retained. Neither index has a row in docs/evidence/qrng_seeds/allocations.json: its `runtime` list admits references under results/ only, and its `allocations` and `reserved` lists need the value as a literal in the named file. Retained outputs: [cross-sector/narrow/](blind-s19-ccd3/cross-sector/narrow/).
 
 ## Run
 
@@ -42,4 +42,4 @@ The record registers, as a diagnostic and not a gate, the null maxima from offse
 
 ## Retained files
 
-[cross-sector/narrow/](blind-s19-ccd3/cross-sector/narrow/) holds score.json and meta.json (strict JSON, each non-finite value written as null; the scorer's own outputs, with -Infinity, stay in the run's scratch), family.json, the three injection tables (the merged meta.json records `shard` [0, 1] by the merge command's convention for one whole pass, with `shards` 2 beside it), null-offsets.tsv (the four pixel offsets of each realization), and null-maxima.tsv (the 1,000 realization maxima of J, S59only and S73only, and the sector scores at each J maximum).
+[cross-sector/narrow/](blind-s19-ccd3/cross-sector/narrow/) holds score.json and meta.json (strict JSON; the merged meta.json records `shard` [0, 1] by the merge command's convention for one whole pass, with `shards` 2 beside it; each non-finite value written as null; the scorer's own outputs, with -Infinity, stay in the run's scratch), family.json, the three injection tables, null-offsets.tsv (the four pixel offsets of each realization), and null-maxima.tsv (the 1,000 realization maxima of J, S59only and S73only, and the sector scores at each J maximum).
