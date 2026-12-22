@@ -1245,6 +1245,10 @@ def reserved_self_test(record_path: str, record: dict[str, Any]) -> int:
     if reserved_values("r.md", record_text):
         raise SystemExit("self-test: a Markdown record that names a seed yields detected literals")
     run([dict(row, path="r.md")], None, None, {"r.md": (record_text, reserved_values("r.md", record_text))})
+    manifest_text = f'{{"seed": {value}, "draw": "{name}"}}\n'
+    if reserved_values("r.json", manifest_text):
+        raise SystemExit("self-test: a JSON manifest with a seed key yields detected literals")
+    run([dict(row, path="r.json")], None, None, {"r.json": (manifest_text, reserved_values("r.json", manifest_text))})
     return len(refusals)
 
 
