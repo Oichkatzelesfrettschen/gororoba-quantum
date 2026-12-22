@@ -55,10 +55,10 @@ def centered(shares: np.ndarray, groups: list[str]) -> np.ndarray:
     return out
 
 
-def fit(old: np.ndarray, new: np.ndarray) -> dict[str, float]:
+def fit(old: np.ndarray, new: np.ndarray) -> dict[str, str]:
     return {
-        "slope": round(float(old @ new / (old @ old)), 3),
-        "correlation": round(float(old @ new / np.sqrt((old @ old) * (new @ new))), 3),
+        "slope": f"{old @ new / (old @ old):.3f}",
+        "correlation": f"{old @ new / np.sqrt((old @ old) * (new @ new)):.3f}",
     }
 
 
@@ -77,8 +77,8 @@ def record() -> dict[str, Any]:
         new = np.array([now[k][1] for k in keys])
         perfs = json.loads((run / "submission.json").read_text(encoding="utf-8"))["perfs_at_plan"]
         later[run.name] = {
-            "hom_percent": perfs["HOM (%)"],
-            "transmittance_percent": perfs["Transmittance (%)"],
+            "hom_percent": f"{perfs['HOM (%)']:.1f}",
+            "transmittance_percent": f"{perfs['Transmittance (%)']:.2f}",
             "over_all_settings": fit(centered(old, ["all"] * len(keys)), centered(new, ["all"] * len(keys))),
             "within_state": fit(centered(old, states), centered(new, states)),
         }
@@ -90,8 +90,8 @@ def record() -> dict[str, Any]:
         "first": FIRST,
         "meshes": len(keys),
         "meshes_per_state": dict(sorted(groups.items())),
-        "share_sd_within_state": round(float(centered(old, states).std()), 4),
-        "largest_binomial_error": round(0.5 / float(np.sqrt(min(first[k][2] for k in keys))), 4),
+        "share_sd_within_state": f"{centered(old, states).std():.4f}",
+        "largest_binomial_error": f"{0.5 / np.sqrt(min(first[k][2] for k in keys)):.4f}",
         "later": later,
     }
 
