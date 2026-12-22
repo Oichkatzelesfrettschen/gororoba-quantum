@@ -1,0 +1,5 @@
+group	core	cube	column	row	distance_au	peak_score	sigma	sigma_error	epsf_chi2	centroid_offset	epsf_sigma	bins	factor	recovered_shell	epsf_amplitude
+candidate	0,1	forward	185	278	30	6.1405	5.51023	0.896566	68.0149	1.41421	0.704249	189	0	False	1.448e-07
+candidate	4,7	forward	1081	1945	33	6.1501	2.32475	0.178152	12.1158	1.16633	0.547854	189	0	False	9.07559e-06
+candidate	5,0	forward	1548	86	30	6.1852	2.02199	0.197752	3.27011	1.00028	0.712341	189	0	False	2.13819e-07
+candidate	5,0	forward	1552	85	30	6.1965	3.4675	0.513272	6.39484	0.789781	0.712341	189	0	False	3.54904e-07
