@@ -403,7 +403,8 @@ The callers of the lease are `qi_replicated_series_run.sh`, `qi_bdsc_pauli_cases
 `qi_pathion_coset_coin_series_leased.py`, `qi_platform_wave.py` (`submit` and `series`, one lease per batch), the MCP
 tool `qi_submit_case` in `qi_mcp_server.py`, `qi_pathion_one_cz_null_submit.sh` and
 `qi_tuna17_interleaved_cases.py --submit`. The last two submit through `qi_platform_leased.py` and collect through
-`qi_platform.py`, and an emulator series runs with `QI_SUBMIT_LEASE_COMMAND` unset. The script's `QI_PLATFORM` override
+`qi_platform.py`, and a series on a type without the hardware flag runs with `QI_SUBMIT_LEASE_COMMAND`
+unset; `qi_replicated_series_run.sh` asks for the command on every type. The script's `QI_PLATFORM` override
 names a stand-in runner that leaves the lease. A refusal that names a lease held for N more seconds stops the script,
 and the interleaved series waits N + 1 seconds and tries again, at most ten times. Still outside it, each because retained records bind its bytes:
 the gates `qi_pathion_coset_block_series.py` and `qi_pathion_coset_coin_series.py` (Kaggle submission records; the

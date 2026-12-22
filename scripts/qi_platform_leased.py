@@ -27,9 +27,10 @@ clock at start, and submit() refuses with TimeoutError, before any request and b
 deadline has passed on entry or after the wait for SUBMIT_LOCK. A caller that retries after a pause passes the time
 it has left on each call.
 
-An emulator batch takes no lease and passes through unchanged. Collection and reconciliation stay
-qi_platform's. A route that calls qi_platform.submit or qi_platform_submission_deadline.submit directly stays
-outside the lease (docs/notes/quantum_inspire/usage.md, "Submit lease").
+A batch on a type without `is_hardware` takes no lease and passes through unchanged; the Ry emulator has the flag.
+Collection and reconciliation stay qi_platform's. A route that calls qi_platform.submit or
+qi_platform_submission_deadline.submit directly stays outside the lease (docs/notes/quantum_inspire/usage.md, "Submit
+lease").
 """
 
 from __future__ import annotations

@@ -5,7 +5,8 @@
 #
 # Each batch is submitted by qi_platform_leased.py submit, which takes the account's submit lease on a hardware backend
 # type, and collected by qi_platform.py collect. Without QI_SUBMIT_LEASE_COMMAND a hardware batch is refused before any
-# write to the service and an emulator batch runs. The submit refuses while the account's last hardware job finished less than the pause ago and reports
+# write to the service; a type the API does not flag as hardware (QX) runs. The submit refuses while the account's last
+# hardware job finished less than the pause ago and reports
 # "wait N more seconds"; this script sleeps that remainder plus one second and retries, at most ten refusals per batch,
 # and stops at the first refusal that names no remainder, the first failed collection or sanity check, and the tenth
 # refusal. One batch is submitted at a time and collected before the next, so at most one batch of the account is
