@@ -8,7 +8,8 @@ Each function computes one tagged number or identity of the note and raises when
 - the two three-term balances of the De Luca-Silverstein-Torroba volume potential (the tier-one perfect square and the
   tier-two window 1/4 < A C / B^2 < 49/192) and the radial exponents implied by its scaling ansatz;
 - the ratio A C / B^2 at the lengths and fluxes the paper prints, with the Casimir winding sum in double precision;
-- the octonion associator that the n = 3 Stasheff relation with m_1 = 0 forbids;
+- the octonion associator that the n = 3 Stasheff relation with m_1 = 0 forbids, and the derivations of O that leave
+  m_1 = 0 as the only differential beside the octonion product;
 - the conserved barycenter and the disagreement decay of the two-state FoldMerge update;
 - the two surreal sedenion zero-divisor pairs, in exact arithmetic that carries to every field of characteristic 0.
 
@@ -31,6 +32,7 @@ from typing import TypedDict
 
 import numpy as np
 import sympy as sp
+from sympy.polys.matrices import DomainMatrix
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
@@ -360,6 +362,55 @@ def stasheff_octonion() -> OctonionAssociator:
     }
 
 
+def graded_derivations(dim: int, odd: bool) -> list[list[Fraction]]:
+    """Basis of the linear maps D of A_n with D(ab) = D(a) b + s(a) a D(b), as row-major dim x dim matrices. With odd
+    False, s = 1 and D is any linear map; with odd True, D exchanges the two halves of A_n and s(a) = -1 on the upper
+    half, the superderivations of the grading that the last doubling defines."""
+    degree = [int(odd and index >= dim // 2) for index in range(dim)]
+    entries = [(r, c) for r in range(dim) for c in range(dim) if (degree[r] + degree[c] + odd) % 2 == 0]
+    position = {entry: k for k, entry in enumerate(entries)}
+    equations = []
+    for a, b, out in itertools.product(range(dim), repeat=3):
+        row = [0] * len(entries)
+        sign = -1 if degree[a] else 1
+        for entry, value in (
+            ((out, a ^ b), cd_sign(dim, a, b)),
+            ((out ^ b, a), -cd_sign(dim, out ^ b, b)),
+            ((out ^ a, b), -sign * cd_sign(dim, a, out ^ a)),
+        ):
+            if entry in position:
+                row[position[entry]] += value
+        if any(row):
+            equations.append(row)
+    kernel = DomainMatrix(equations, (len(equations), len(entries)), sp.ZZ).convert_to(sp.QQ).nullspace()
+    basis = []
+    for vector in kernel.to_Matrix().tolist():
+        matrix = [Fraction(0)] * (dim * dim)
+        for (r, c), value in zip(entries, vector, strict=True):
+            matrix[r * dim + c] = Fraction(int(value.p), int(value.q))
+        basis.append(matrix)
+    return basis
+
+
+def octonion_differentials() -> dict[str, int | bool]:
+    """The arity-two relation makes m_1 a derivation of m_2, and m_1^2 = 0. Every derivation of O is skew, so
+    D^T D = -D^2 = 0 gives D = 0; the odd superderivations of O = H + H e_4 vanish. The quaternions are the control:
+    they have odd superderivations."""
+    derivations = graded_derivations(8, odd=False)
+    skew = all(m[8 * r + c] == -m[8 * c + r] for m in derivations for r in range(8) for c in range(8))
+    result = {
+        "derivations": len(derivations),
+        "derivations_are_skew": skew,
+        "odd_superderivations": len(graded_derivations(8, odd=True)),
+        "quaternion_derivations": len(graded_derivations(4, odd=False)),
+        "quaternion_odd_superderivations": len(graded_derivations(4, odd=True)),
+    }
+    require(result["derivations"] == 14 and result["quaternion_derivations"] == 3, f"G_2 and so(3) {result}")
+    require(skew and result["odd_superderivations"] == 0, f"octonion differentials {result}")
+    require(result["quaternion_odd_superderivations"] == 2, f"quaternion control {result}")
+    return result
+
+
 def foldmerge_two_state() -> dict[str, str]:
     alpha, beta = Fraction(1, 3), Fraction(1, 5)
     u, v = Fraction(7), Fraction(-2)
@@ -413,6 +464,7 @@ def run(max_level: int) -> dict[str, object]:
         "dst_balances": dst_balances(),
         "dst_ratio_at_printed_minimum": dst_ratio_at_printed_minimum(),
         "stasheff_octonion": stasheff_octonion(),
+        "octonion_differentials": octonion_differentials(),
         "foldmerge_two_state": foldmerge_two_state(),
         "surreal_sedenion_zero_divisors": surreal_sedenion_zero_divisors(),
     }

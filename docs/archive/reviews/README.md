@@ -463,3 +463,5 @@ The [batched GPU reduce review](gpu-batched-reduce/record.md) (pull request 1329
 
 The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull request 1343) records agy and the free opencode reader on the digit and accumulator bounds that `modular_echelon_gpu.py` states, each checked against the Lean source it cites.
 | [left-table-lean-citations/record.md](left-table-lean-citations/record.md) | agy Neon low and opencode Savant, then the Advisor, on the Lean citations of the left-table census: why the F_p instance is the published envelope theorem (PR 1351) |
+||||||| aec2fe918
+| [anticommuting-units/record.md](anticommuting-units/record.md) | agy Neon low and opencode Savant, then the Advisor, on the count of maximal unit sets, the two-term criterion at every level and the vanishing differentials on O (PR 1347) |
